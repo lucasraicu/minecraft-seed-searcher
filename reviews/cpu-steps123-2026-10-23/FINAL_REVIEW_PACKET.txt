@@ -1,0 +1,438 @@
+Independent review packet. Candidate remains isolated. No edits or commands permitted. CPU12 full fixed-work paired records exact except separately checked newpolicy; speed~1.19x. 1968 full summary rows across8 saved worlds exact; bounded81center/size Realm parity. Serving first complete pair exact full rows/cursors/all72 product views on222 worlds. Warm broad direct5.912->2.355s HTTP4.384->2.088s; biomeOR5.787->1.929s/4.074->1.705s. Full3pairs underway, no finalclaims yet. Firstuse broad remains5s. Existing32MiB read +32MiB result cache unchanged. No persistedformat/DB migration; ephemeral marshal from validated packedprojection only. Original CAS source rehashed everyreuse including filterednonmatches.
+
+FILE query_fast.py
+"""Exact winner selection over verified projections; original scorer renders winners."""
+import math
+
+from . import scoring
+from .query import _rank_features, LCM
+from .registry import REGISTRY_V3
+from .request import validate_request_v3, load_request_v3
+
+
+def rank_v3(summaries, request, limit=1000, *, keep_keys=False, registry=None):
+    if type(limit) is not int or limit < 1:
+        raise ValueError('Limit must be a positive integer')
+    definition = REGISTRY_V3 if registry is None else registry
+    req = (load_request_v3(request, registry=definition) if isinstance(request, str)
+           else validate_request_v3(request, registry=definition))
+    features = {f['id']: f for f in definition['features']}
+    ow = list(definition.get('overworld_radii', (256, 512, 1024)))
+    nether = list(definition.get('nether_radii', (64, 128, 256)))
+    prepared = []
+    for row in req['rows']:
+        ids = [row['feature']] if row['kind']=='structure_count' else row['any_of']
+        dimension = features[ids[0]]['dimension']
+        inside = row['scope']['kind']=='inside_border'
+        radius = None if inside else row['scope']['radius']
+        scope = 3 if inside else (ow if dimension=='overworld' else nether).index(radius)
+        normalizer = (req['border_side']//2 if dimension=='overworld' else 512) if inside else radius
+        prepared.append((row, ids, scope, normalizer, None if inside else radius*radius))
+    required = [v for v in prepared if v[0]['rule']=='required']
+    preferred = [v for v in prepared if v[0]['rule']=='preferred']
+    matches, pending = {}, {}
+    for summary in summaries:
+        if summary.get('border_side') != req['border_side'] or req['anchor_mode'] not in summary.get('anchor_modes', []):
+            continue
+        feature_map = summary['features']
+        blocks = getattr(feature_map, 'blocks', None)
+        slots = feature_map.slots if blocks is not None else None
+        values = {}
+
+        def value(fid, scope):
+            key = (fid, scope)
+            if key in values:
+                return values[key]
+            if blocks is None:
+                data = feature_map[fid]
+                result = data['counts'][scope], data['complete'][scope], data['nearest_d2']
+            else:
+                slot, feature = slots[fid]
+                block = blocks[slot]
+                if not isinstance(block, list) or len(block) != 4:
+                    raise ValueError('Invalid packed feature block')
+                counts, complete, distance, witness = block
+                if feature['kind']=='biome_witness':
+                    if type(counts) is not int or not 0 <= counts <= 15:
+                        raise ValueError('Invalid packed biome mask')
+                    count = int(bool(counts & (1 << scope)))
+                else:
+                    if not isinstance(counts, list) or len(counts) != 4:
+                        raise ValueError('Invalid packed structure counts')
+                    count = counts[scope]
+                if type(complete) is not int or not 0 <= complete <= 15:
+                    raise ValueError('Invalid packed completeness mask')
+                if (witness is None) != (distance is None):
+                    raise ValueError('Incomplete packed witness')
+                result = count, bool(complete & (1 << scope)), distance
+            values[key] = result
+            return result
+
+        failed, unknown = False, False
+        for row, ids, scope, _, _ in required:
+            if row['kind']=='structure_count':
+                count, complete, _ = value(ids[0], scope)
+                if count < row['at_least']:
+                    if complete:
+                        failed = True
+                        break
+                    unknown = True
+            elif not any(value(fid, scope)[0] > 0 for fid in ids):
+                unknown = True
+        if failed:
+            continue
+        distance_tie = 0
+        for row, ids, scope, normalizer, radius2 in prepared:
+            nearest = None
+            for fid in ids:
+                count, _, d2 = value(fid, scope)
+                if count and d2 is not None and (radius2 is None or d2 <= radius2):
+                    nearest = d2 if nearest is None else min(nearest, d2)
+            distance_tie += (1000000 if nearest is None else
+                min(math.isqrt(nearest * 10**12)//normalizer, 1000000))
+        if preferred:
+            total = 0
+            for row, ids, scope, _, _ in preferred:
+                weight = row['importance']
+                if row['kind']=='structure_count':
+                    count = value(ids[0], scope)[0]
+                    total += weight * (min(count, row['at_least']) * LCM // row['at_least'])
+                elif any(value(fid, scope)[0] > 0 for fid in ids):
+                    total += weight * LCM
+        else:
+            total, _, _ = scoring.profile_units(summary['legacy'], req['fallback_profile'])
+        # Unary Decimal negation uses the caller's context exactly as the oracle.
+        key = (-total, distance_tie, int(summary['seed']) & ((1 << 64)-1),
+               summary['anchor'][0], summary['anchor'][1], summary['layout_id'])
+        destination = pending if unknown else matches
+        wid = summary['world_id']
+        if wid not in destination or key < destination[wid][0]:
+            destination[wid] = key, summary
+    winners = [row for _, row in matches.values()]
+    winners.extend(row for wid, (_, row) in pending.items() if wid not in matches)
+    # Exact original payload/contribution math and final ordering, on one row/world.
+    return _rank_features(winners, req, limit, keep_keys=keep_keys, registry=definition)
+
+
+FILE read_views.py
+"""Ephemeral immutable read models; original CAS and scorer remain authoritative.
+
+No query writes an index or starts extraction. Read models share CatalogService's
+existing serialized-cache allowance and are expendable after a process restart.
+"""
+import struct
+import hashlib
+import marshal
+import zlib
+from .registry import canonical_json,digest
+
+
+def cached_projection(service, store, entry, side, registry, *, mode=None, verified=None):
+    """Request-local decoded copies from a bounded immutable process-local cache.
+
+    Only validated packed rows are serialized here; marshal bytes never come from
+    disk or a client. Every reuse rehashes the original source CAS bytes. The cache
+    shares the existing allowance and is discarded completely on process restart.
+    """
+    reference = entry['summary_artifacts'][str(side)]
+    key = ('verified-packed-projection-v1', digest([entry, side, mode, store._query_validator_id()]))
+    cached = service._read_view_get(key)
+    if cached is not None:
+        header, compressed = cached
+        if (not isinstance(header, dict) or not isinstance(compressed,bytes)
+                or set(header) != {'revision','reference','mode','expanded_bytes','sha256'}
+                or header['revision'] != 'process-local-packed-rows-v1' or header['reference'] != reference
+                or header['mode'] != mode
+                or type(header['expanded_bytes']) is not int or not 0 <= header['expanded_bytes'] <= 16 << 20
+                or hashlib.sha256(compressed).hexdigest() != header['sha256']):
+            raise ValueError('Invalid cached projection binding/checksum')
+        if verified is None:
+            store.artifacts._read_verified_raw(reference)
+        elif (not isinstance(verified,tuple) or len(verified)!=2 or verified[0] != reference
+                or not isinstance(verified[1],bytes)):
+            raise ValueError('Verified source differs from cached projection')
+        try:
+            decoder = zlib.decompressobj()
+            raw = decoder.decompress(compressed, header['expanded_bytes']+1)
+            if (len(raw) != header['expanded_bytes'] or not decoder.eof
+                    or decoder.unused_data or decoder.unconsumed_tail):
+                raise ValueError('Cached projection expansion differs')
+            packed = marshal.loads(raw)
+        except (ValueError, EOFError, TypeError, zlib.error) as exc:
+            raise ValueError('Invalid process-local projection encoding') from exc
+        if not isinstance(packed, list) or len(packed) > 1024:
+            raise ValueError('Invalid cached projection rows')
+        return store._unpack_query_rows(packed, entry, registry, side, mode,
+                                       validate=False, lazy_features=True)
+    rows = store._projection(entry, side, mode, lazy_features=True, _verified=verified)
+    if all(isinstance(getattr(row['features'], 'blocks', None), list) for row in rows):
+        packed = [[r['layout_id'], r['anchor'], r['anchor_modes'], r['legacy'], r['features'].blocks]
+                  for r in rows]
+    else:
+        packed = store._pack_query_rows(rows, registry)
+    raw = marshal.dumps(packed)
+    if len(raw) <= 16 << 20:
+        compressed = zlib.compress(raw, 1)
+        header = dict(revision='process-local-packed-rows-v1', reference=reference, mode=mode,
+            expanded_bytes=len(raw), sha256=hashlib.sha256(compressed).hexdigest())
+        service._read_view_put(key, (header, compressed))
+    return rows
+
+
+def structure_rules(request,registry):
+    """Only proven complete structure failures can remove an anchor.
+
+    Missing biome witnesses always remain unknown; a biome ANY row cannot exclude
+    anything. Preferences cannot exclude anything either.
+    """
+    by_id={f['id']:f for f in registry['features']};rules=[]
+    for row in request['rows']:
+        if row['rule']!='required' or row['kind']!='structure_count':continue
+        fid=row['feature'];dimension=by_id[fid]['dimension'];scope=row['scope']
+        radii=registry.get('nether_radii',(64,128,256))if dimension=='nether'else registry.get('overworld_radii',(256,512,1024))
+        index=3 if scope['kind']=='inside_border'else list(radii).index(scope['radius'])
+        rules.append((fid,index,row['at_least']))
+    return rules
+
+
+def pack_masks(rows,registry):
+    features=[f['id']for f in registry['features']if f['kind']=='structure_count']
+    # Counts are factual uint32 values, never clipped to the UI maximum 32.
+    stride=len(rows)*20;parts=[]
+    for fid in features:
+        for row in rows:
+            blocks=getattr(row['features'],'blocks',None)
+            if blocks is not None:
+                slot,_=row['features'].slots[fid]
+                counts,complete,_,_=blocks[slot]
+            else:
+                block=row['features'][fid];counts=block['counts']
+                complete=sum(int(bool(v))<<i for i,v in enumerate(block['complete']))
+            parts.append(struct.pack('<5I',*counts,complete))
+    return dict(features=features,layouts=[r['layout_id']for r in rows],stride=stride),b''.join(parts)
+
+
+def candidate_layouts(header,columns,rules):
+    slots={fid:i for i,fid in enumerate(header['features'])};allowed=[]
+    for i,lid in enumerate(header['layouts']):
+        keep=True
+        for fid,scope,minimum in rules:
+            offset=slots[fid]*header['stride']+i*20
+            count=struct.unpack_from('<I',columns,offset+scope*4)[0]
+            complete=struct.unpack_from('<I',columns,offset+16)[0]
+            if count<minimum and complete&(1<<scope):keep=False;break
+        if keep:allowed.append(lid)
+    return set(allowed)
+
+
+def filtered_summaries(service,store,manifest,request,check):
+    """Warm typed masks avoid JSON decoding worlds with no possible anchor.
+
+    Every reused mask rehashes its bound projection, even when no rows survive.
+    Snapshot pages/bindings have already been checked by _query_snapshot. Cold
+    masks come through the original projection validation and are request-local.
+    """
+    registry=manifest.get('registry')
+    if registry is None:
+        from .registry import REGISTRY_V2
+        registry=REGISTRY_V2
+    rules=structure_rules(request,registry)
+    side=request['border_side'];mode=request['anchor_mode']
+    v3 = manifest.get('revision') == 'catalog-snapshot-v3'
+    if not rules:
+        if v3:
+            for entry in manifest['worlds']:
+                check()
+                if 'summary_artifacts' not in entry:
+                    for row in store.iter_query_summaries(dict(manifest,worlds=[entry]),side,mode,lazy_features=True):
+                        check();yield row
+                    continue
+                for row in cached_projection(service,store,entry,side,registry,mode=mode):
+                    if mode in row['anchor_modes']:check();yield row
+            return
+        for row in store.iter_query_summaries(manifest,side,mode,lazy_features=True):check();yield row
+        return
+    validator=store._query_validator_id()
+    for entry in manifest['worlds']:
+        check()
+        if 'summary_artifacts'not in entry:
+            # Old immutable snapshots retain the original fully verified path.
+            for row in store.iter_query_summaries(dict(manifest,worlds=[entry]),side,mode,lazy_features=True):yield row
+            continue
+        reference=entry['summary_artifacts'][str(side)]
+        key=('typed-structure-mask-compressed-v1' if v3 else 'typed-structure-mask-v1',digest([entry,side,mode,validator]))
+        cached=service._read_view_get(key)
+        rows=None
+        raw=None
+        if cached is not None:
+            # Includes length/SHA and symlink checks. Never trust stat/mtime alone.
+            raw=store.artifacts._read_verified_raw(reference)
+            header,columns=cached
+            if v3:
+                expected = header.get('expanded_bytes')
+                if (not isinstance(columns,bytes) or type(expected)is not int or not 0<=expected<=16<<20
+                        or hashlib.sha256(columns).hexdigest()!=header.get('sha256')):
+                    raise ValueError('Invalid cached structure mask')
+                try:
+                    decoder=zlib.decompressobj();columns=decoder.decompress(columns,expected+1)
+                    if len(columns)!=expected or not decoder.eof or decoder.unused_data or decoder.unconsumed_tail:
+                        raise ValueError('Invalid structure mask expansion')
+                except zlib.error as exc:raise ValueError('Invalid compressed structure mask') from exc
+        else:
+            rows=(cached_projection(service,store,entry,side,registry,mode=mode) if v3 else
+                  store._projection(entry,side,mode,lazy_features=True))
+            if v3:rows=[row for row in rows if mode in row['anchor_modes']]
+            header,columns=pack_masks(rows,registry)
+            if v3:
+                compressed=zlib.compress(columns,1)
+                bound=dict(header,expanded_bytes=len(columns),sha256=hashlib.sha256(compressed).hexdigest())
+                service._read_view_put(key,(bound,compressed))
+            else:service._read_view_put(key,(header,columns))
+        selected=candidate_layouts(header,columns,rules)
+        if not selected:continue
+        if rows is None:
+            rows=(cached_projection(service,store,entry,side,registry,mode=mode,verified=(reference,raw)) if v3 else
+                  store._projection(entry,side,mode,lazy_features=True,_verified=(reference,raw)))
+        for row in rows:
+            if row['layout_id']in selected:check();yield row
+
+
+FILE accelerators.py
+"""Explicit source-bound CPU implementations for new catalog configurations."""
+import hashlib
+from pathlib import Path
+
+from .registry import CONTRACT_ROOT, digest
+
+REVISION = 'catalog-cpu-accelerators-v1'
+_SOURCES = (
+    'catalog/accelerators.py', 'catalog/realm_evaluation_fast.py',
+    'catalog/summaries_v3_spatial.py', 'catalog/realm_evaluation.py',
+    'catalog/summaries.py', 'catalog/summaries_fast.py', 'catalog/calibration.py',
+    'catalog/geometry.py', 'catalog/models.py', 'catalog/codec.py',
+    'catalog/registry.py', 'catalog/anchors.py',
+    'catalog/biome_extension.py', 'realm/config.py', 'realm/blueprint.py',
+    'realm/dynamic.py', 'realm/biomes.py', 'realm/bounds.py', 'realm/sampling.py',
+)
+
+
+def pin():
+    from ..realm.config import dynamic_v3_blueprint_config
+    base = Path(__file__).resolve().parents[1]
+    calibration = CONTRACT_ROOT.parent/'v2/realm_calibration.json'
+    return dict(revision=REVISION,
+        sources={name: hashlib.sha256((base/name).read_bytes()).hexdigest() for name in _SOURCES},
+        calibration_sha256=hashlib.sha256(calibration.read_bytes()).hexdigest(),
+        blueprint_digest=digest(dynamic_v3_blueprint_config()))
+
+
+def validate_pin(value):
+    if not isinstance(value, dict) or value != pin():
+        raise ValueError('CPU accelerator source/configuration differs; use a new policy workspace')
+    return value
+
+
+DIFF automation.py
+--- 
++++ 
+@@ -37,8 +37,12 @@
+     validate_identity(value['identity'])
+     if value['identity']['seed']!='0':raise ValueError('Expected seed-independent identity template')
+     options=value['options']
+-    if not isinstance(options,dict) or set(options)-{'spawn','native_build','native_pin','derivation'} or not isinstance(options.get('spawn'),dict):
++    if not isinstance(options,dict) or set(options)-{'spawn','native_build','native_pin','derivation','accelerators'} or not isinstance(options.get('spawn'),dict):
+         raise ValueError('Missing pinned spawn configuration')
++    if 'accelerators' in options:
++        from .accelerators import validate_pin
++        if not v3 or 'derivation' in options:raise ValueError('Invalid CPU accelerator configuration')
++        validate_pin(options['accelerators'])
+     if 'derivation'in options and (not v3 or options['derivation']!=derivation_pin()):
+         raise ValueError('Derivation source differs; rebuild in a new policy workspace')
+     if set(options['spawn'])!={'executable','binary_sha256','source_sha256'}:raise ValueError('Invalid spawn configuration')
+@@ -63,11 +67,18 @@
+     SpawnEstimator(**options['spawn'])
+     if options['spawn']['source_sha256']!=identity['source_sha256']:raise ValueError('Estimator source differs')
+     options=dict(options,native_pin=realm_runtime_pin(options.get('native_build')))
+-    if catalog_registry is not None and 'derivation'not in options:
++    if 'accelerators' in options:
++        from .accelerators import validate_pin
++        if catalog_registry is None or 'derivation' in options:raise ValueError('Invalid CPU accelerator configuration')
++        validate_pin(options['accelerators'])
++    if catalog_registry is not None and 'derivation'not in options and 'accelerators'not in options:
+         # Existing roots retain their exact declared implementation. New roots
+         # explicitly bind the faster numerical-equivalent implementation.
+         existing=configuration(root)
+-        if existing is None:options['derivation']=derivation_pin()
++        if existing is None:
++            from .accelerators import pin
++            options['accelerators']=pin()
++        elif 'accelerators'in existing['options']:options['accelerators']=existing['options']['accelerators']
+         elif 'derivation'in existing['options']:options['derivation']=existing['options']['derivation']
+     value=dict(revision='catalog-automation-config-v2',identity=identity,options=options,
+                policy_revision=digest([automation_policy_revision(),identity,options]))
+@@ -309,7 +320,9 @@
+                     v3=config['revision']=='catalog-automation-config-v3';reg=policy_registry(root,config);extension=None
+                     if v3:
+                         from .summaries import summarize_v3
+-                        if 'derivation'in config['options']:
++                        if 'accelerators'in config['options']:
++                            from .summaries_v3_spatial import summarize_v3_spatial as summarize_v3
++                        elif 'derivation'in config['options']:
+                             from .summaries_fast import summarize_v3
+                         from .biome_extension import extract_extension
+                         from ..backend import Backend,biome_name,configure_native_threads
+
+
+DIFF harvest_native.py
+--- 
++++ 
+@@ -202,8 +202,11 @@
+     from ..realm.config import dynamic_v3_blueprint_config
+     from ..realm.native_batch import Prototype
+     options=request.get('options',{})
+-    if set(options)-{'spawn','native_build','native_pin'} or not isinstance(options.get('spawn'),dict):
++    if set(options)-{'spawn','native_build','native_pin','accelerators'} or not isinstance(options.get('spawn'),dict):
+         raise ValueError('Configure a pinned spawn estimator before public automation')
++    if 'accelerators' in options:
++        from .accelerators import validate_pin
++        validate_pin(options['accelerators'])
+     pin=options['spawn']
+     if set(pin)!={'executable','binary_sha256','source_sha256'}:raise ValueError('Invalid estimator configuration')
+     estimator=SpawnEstimator(**pin)
+@@ -253,6 +256,8 @@
+             checkpoint(obs)
+         _realm_layers_v2(obs,backend,deadline,checkpoint)
+         from .realm_evaluation import evaluate_large_realms
++        if 'accelerators' in options:
++            from .realm_evaluation_fast import evaluate_large_realms_fast as evaluate_large_realms
+         if time.monotonic()<deadline:
+             obs['realm']['larger_sizes']=evaluate_large_realms(obs,seconds=min(5,deadline-time.monotonic()))
+             checkpoint(obs)
+
+
+DIFF automation_query.py
+--- 
++++ 
+@@ -71,7 +71,7 @@
+                 from .read_views import filtered_summaries
+                 yield from filtered_summaries(service,store,manifest,req,check)
+             if v3:
+-                from .query import rank_v3
++                from .query_fast import rank_v3
+                 result=rank_v3(layouts(),req,limit=1000,keep_keys=True,registry=manifest['registry'])
+             else:result=rank_v2(layouts(),req,limit=1000,keep_keys=True)
+             ranked=result['results'];matched=result['matched_worlds']
+
+
+DIFF summaries_v3_spatial.py
+--- 
++++ 
+@@ -48,7 +48,7 @@
+         validate_extension(extension, obs)
+         source_extension_id = digest(extension)
+         ext_ow_biomes = extension['biomes']['overworld']
+-        ext_nether_biomes = extension['biomes']['nether']
++        # The validated extension schema contains Overworld evidence only.
+         ext_biome_names = extension['biome_names']
+ 
+     # 2. Legacy anchor handling

@@ -802,12 +802,13 @@ class AutomationStore:
         if not isinstance(worlds,list) or len(worlds)>max_slots or len(worlds)>value['population_worlds'] or not isinstance(members,list) or len(members)>max_slots:
             raise ValueError('Snapshot capacity exceeded')
         by_world={};headers=set()
+        registry_revision=registry.digest(value['registry']) if v3 else None
         for entry in worlds:
             fields={'world_id','identity','observation_id','artifact'}
             if v3:fields|={'registry_revision','sampling_profile_revision','source_extension_id'}
             if not isinstance(entry,dict) or set(entry) not in (fields,fields|{'summary_artifacts'}):raise ValueError('Invalid world reference')
             if v3:
-                if entry['registry_revision']!=registry.digest(value['registry']) or entry['sampling_profile_revision']!=value['sampling_profile_revision']:raise ValueError('Snapshot evidence revision mismatch')
+                if entry['registry_revision']!=registry_revision or entry['sampling_profile_revision']!=value['sampling_profile_revision']:raise ValueError('Snapshot evidence revision mismatch')
                 if entry['source_extension_id'] is not None:self._sha(entry['source_extension_id'])
             wid=self._sha(entry['world_id']);self._sha(entry['observation_id']);models.validate_identity(entry['identity'])
             if wid in by_world or models.world_id(entry['identity'])!=wid:raise ValueError('Duplicate or unbound world')
@@ -949,6 +950,25 @@ class AutomationStore:
         if 'product_status' in payload:manifest['product_status']=payload['product_status']
         return self._manifest(manifest)
 
+    def _publication_entry(self,receipt,registry_v3,*,v3):
+        """Build one verified entry; subclasses may reuse immutable metadata."""
+        wid=receipt['world_id']
+        entry={key:receipt[key] for key in ('world_id','identity','observation_id','artifact')}
+        bundle=self._bundle(self.artifacts.get_json(entry['artifact']),entry)
+        if v3:
+            source=bundle['summaries'][0]
+            if bundle['registry']!=registry_v3:raise ValueError('Mixed snapshot registries')
+            entry.update({k:source[k] for k in ('registry_revision','sampling_profile_revision','source_extension_id')})
+        entry['summary_artifacts']={str(side):self.artifacts.put_json(dict(
+            revision='catalog-query-projection-v5' if v3 else 'catalog-query-projection-v3',
+            **(dict(registry=registry_v3,sampling_profile_revision=entry['sampling_profile_revision'],source_extension_id=entry['source_extension_id']) if v3 else {}),
+            world_id=wid,identity=entry['identity'],
+            observation_id=entry['observation_id'],bundle_sha256=entry['artifact']['sha256'],
+            summary_validator_sha256=self._query_validator_id(),
+            row_count=sum(r['border_side']==side for r in bundle['summaries']),
+            border_side=side,rows=self._pack_query_rows([r for r in bundle['summaries'] if r['border_side']==side],registry_v3) if v3 else [r for r in bundle['summaries'] if r['border_side']==side])) for side in (2048,4096,8192)}
+        return entry
+
     def publish(self,ledger,*,fault=None,registry_v3=None,sampling_profile_revision=None,historically_complete=False):
         from .ingestion import atomic_json,verify_no_symlinks
         members=ledger.members();worlds=[]
@@ -959,20 +979,7 @@ class AutomationStore:
         for wid in winning:
             receipt=ledger.receipt(wid)
             if receipt is None:raise ValueError('Missing winning receipt')
-            entry={key:receipt[key] for key in ('world_id','identity','observation_id','artifact')}
-            bundle=self._bundle(self.artifacts.get_json(entry['artifact']),entry)
-            if v3:
-                source=bundle['summaries'][0]
-                if bundle['registry']!=registry_v3:raise ValueError('Mixed snapshot registries')
-                entry.update({k:source[k] for k in ('registry_revision','sampling_profile_revision','source_extension_id')})
-            entry['summary_artifacts']={str(side):self.artifacts.put_json(dict(
-                revision='catalog-query-projection-v5' if v3 else 'catalog-query-projection-v3',
-                **(dict(registry=registry_v3,sampling_profile_revision=entry['sampling_profile_revision'],source_extension_id=entry['source_extension_id']) if v3 else {}),
-                world_id=wid,identity=entry['identity'],
-                observation_id=entry['observation_id'],bundle_sha256=entry['artifact']['sha256'],
-                summary_validator_sha256=self._query_validator_id(),
-                row_count=sum(r['border_side']==side for r in bundle['summaries']),
-                border_side=side,rows=self._pack_query_rows([r for r in bundle['summaries'] if r['border_side']==side],registry_v3) if v3 else [r for r in bundle['summaries'] if r['border_side']==side])) for side in (2048,4096,8192)}
+            entry=self._publication_entry(receipt,registry_v3,v3=v3)
             worlds.append(entry)
         extra={}
         if v3:
@@ -1152,9 +1159,15 @@ class AutomationStore:
                 anchor=anchor,nether_anchor=[n//8 for n in anchor],anchor_modes=modes,border_side=side,layout_id=lid,features=values,legacy=legacy))
         return result
 
-    def _projection(self,entry,side,mode=None,*,lazy_features=False):
+    def _projection(self,entry,side,mode=None,*,lazy_features=False,_verified=None):
         """The immutable snapshot binds this derived view to its verified raw bundle."""
-        value=self.artifacts.get_json(entry['summary_artifacts'][str(side)])
+        reference=entry['summary_artifacts'][str(side)]
+        if _verified is not None:
+            if not isinstance(_verified,tuple) or len(_verified)!=2 or _verified[0]!=reference:
+                raise ValueError('Invalid verified reference')
+            value=self.artifacts._decode_verified_raw(reference,_verified[1])
+        else:
+            value=self.artifacts.get_json(reference)
         fields={'revision','world_id','identity','observation_id','bundle_sha256','border_side','rows'}
         if (not isinstance(value,dict) or
                 (value.get('revision'),frozenset(value)) not in (

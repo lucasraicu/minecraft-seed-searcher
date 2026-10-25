@@ -1,0 +1,32 @@
+[
+  {
+    "path": "server-addons/economy/src/core/registered_storage.ts",
+    "before_sha256": "9a6071f2ad9e82e87e082ef9ef7a1723211d6b5670e83ac8f5c3da2cec0f22f1",
+    "after_sha256": "1b490e8d671e1995925034059e737c975e9f04e4bc796643635cddfa1e450e5a"
+  },
+  {
+    "path": "server-addons/economy/src/core/storage.ts",
+    "before_sha256": "93d0ceadadd46989efa7b33bae0f8933da78b840b9d2d98237713b67dff93eb4",
+    "after_sha256": "6fcc35fe598c2d70761be8ae117305febf4c7d49d5ec10110a3d1778b662948a"
+  },
+  {
+    "path": "server-addons/economy/src/core/engine.ts",
+    "before_sha256": "801eb6f8a3a128f7f4a471ed0c7af82c6a3f188bbdc8eeae49f7df649a08c489",
+    "after_sha256": "13c421af70a360fa9b83ff911f327ec67aaeaed426860776cec6b23e78fd91f4"
+  },
+  {
+    "path": "server-addons/economy/src/core/ports.ts",
+    "before_sha256": "6fd0a3cab3651729c29db053e65801d34781f49745ef05832730bd9063a6f149",
+    "after_sha256": "51adf01fca43d9c8919d6f3b098da2e57cf21cd07311cbae70ad7acc6ecdda85"
+  },
+  {
+    "path": "server-addons/economy/tests/core/registered_storage_test.ts",
+    "before_sha256": "ab6a382d8007e1127324f588df606cc29905c0b0ca4be8dfeaed79bb906628cd",
+    "after_sha256": "c0fae80cd02f2158111aa46c93ebbac7c0416b41599cd56f8f2892d1c2fd9698"
+  },
+  {
+    "path": "server-addons/economy/tests/core/bank_safety_test.ts",
+    "before_sha256": null,
+    "after_sha256": "3cd41138dace3073aab09e24410c213dda744b5692fbac98478ce5e3d741ad9c"
+  }
+]

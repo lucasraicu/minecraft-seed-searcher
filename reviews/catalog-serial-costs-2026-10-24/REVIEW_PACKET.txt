@@ -1,0 +1,260 @@
+# Catalog checkpoint and refinement CPU plan
+
+Status: DRAFT for independent High critique and user approval. User said “Ok go ahead” to refresh phase profile then optimize checkpointing/Python refinement; this is the concrete implementation plan required by AGENTS.md, not yet approved.
+
+## Objective and boundaries
+Reduce complete-world elapsed time on top of the integrated four-thread OpenMP implementation without changing selected worlds, native sample coordinates/results, tile order, coverage, evidence, output summaries, acknowledged progress boundaries or crash recovery. Do not extrapolate fixed-work latency into sustained throughput. No GPU, DB engine/capacity study, schema/checkpoint format migration, additional world processes, staged admission, new searches, live harvesting or service restart. Preserve all inherited dirty edits and historical pins/readers. HEAD a5374ea; live PIDs8918/36961/17880 unchanged, personal completed, catalog paused. Worker queue idle, account dispatch not paused.
+
+## Architecture, order and ownership
+Codex owns implementation/integration/testing; one Gemini High worker critiques this plan read-only, no implementation ownership. Work is sequential because measurements determine changes. All experiments use isolated source snapshots of current dirty tree and fresh private roots, never the live root. Preserve baseline/source digests and native/libomp binaries. Explicitly select imported source in parent AND child: installed seed_runtime.pth otherwise redirects imports to primary.
+
+1. Refresh baseline. Reuse prior production_benchmark.py/production_trace.py machinery and archived known sparse/dense seeds5057215709995716245/4907165118633936246. Add benchmark-only timers/counters for deepcopy, validation, JSON encoding/hashing, atomic file write/fsync, provider identity validation/creation, sampling, tile encoding/decoding, queue operations and witness selection. Record inclusive/exclusive relationships; never add overlapping timers. Run one diagnostic record per world and separate unprofiled fixed-work baseline records. Measure profiler overhead. Local decision-clock trace replay preserves workload only; real timing/resource clocks remain real and native answers recomputed. Do not change production deadlines to manufacture gains.
+2. Implement only measured compatible improvements. (a) Add a private synchronous checkpoint sink path in extract.py for the internal harvest caller: validate observation, synchronously encode/write before any further mutation, avoid full deepcopy there. Public on_progress keeps its existing independent snapshot semantics; reject simultaneous callback/sink and test retention/mutation behavior. No async callback, borrowed state retention or skipped acknowledgements. Existing canonical checkpoint envelope/reader/checksum, atomic rename, file/directory fsync and frequency stay unchanged. Skip this optimization if measurement shows little benefit. (b) Amortize refinement provider identity checks and Backend creation within one extraction child/job and fixed identity/dimension, with explicit lifecycle/closure on success/exception/timeout. Never global-cache validation, share handle across threads/processes, weaken source pins, or change fenced queue claims. Preserve scalar provider path and default public worker behavior. Keep tile codec/queue/output contract unchanged. (c) If profile identifies a dominant local Python bookkeeping pass, remove duplicate traversals/reuse job-local immutable derived values while preserving exact nearest-point tie ordering, unknown values, dimension/Y handling and tile order. No native ABI/C changes, speculative full rewrite or reduced coverage. Anything requiring checkpoint format/durability/policy change returns for separate approval.
+3. Verify and integrate only demonstrated wins. Add targeted callback isolation, checkpoint reader compatibility, corrupted/truncated checkpoint, interrupted atomic write, resume equivalence, provider wrong-context rejection/closure, timeout/lease recovery and witness tie parity tests. Reuse existing native execution, refinement queue, extraction/recovery, config/pin and serving regressions. Compare exact expanded native work and final manifests using existing oracle, normalizing only already documented timing/source-policy metadata. Two known-world cases, three counterbalanced before/after pairs each (12 complete records), fresh roots and equal fixed work; report individual runs and medians, plus untraced diagnostic runs if budget fits. Compare complete logical outputs, checkpoint acknowledged states and restart outcomes, not just speed. Additional saved-world tile/witness fixtures cover both dimensions and heights. New source pins accepted only for fresh private configurations; old checkpoints remain historically pinned. No live repin/restart. Review final diff, primary preimages and integrity receipts before integration; rerun affected checks on primary.
+
+## Files and dependencies
+Candidate scope: src/seed_search/catalog/extract.py, harvest_native.py, refinement_worker_fast.py and native_execution.py/accelerators.py only if source binding needs declared dependency updates; new focused tests under tests/catalog/. Read unchanged refinement.py/refinement_queue.py/models.py/ingestion.py/registry.py as contract oracles. Add benchmark scripts/receipts/report under this review directory; update CODEX_HANDOFF.md. Any additional production file or architectural expansion needs a documented plan revision/approval. Do not modify baseline oracle/validators to accept a mismatch.
+
+## Acceptance, risks and resources
+Acceptance: all correctness/recovery/source-pin checks pass; exact work/results preserved; aim >=5% median complete-path reduction on both cases, no >3% regression on either. If gain is smaller/mixed, retain evidence and do not present as a qualified speedup; integrate only independently useful measured changes with explicit results and user decision if acceptance fails. No claimed numeric speedup in advance. Main risks: callback aliasing, retained borrowed observations, hidden nested timing, stale provider context, leaked Backend, lease expiry, source pin changes, CPU/noise effects, too narrow cohort. Keep original public callback semantics, bind reuse to job/context, close via context/finally, test faults, and disclose cohort limitations.
+
+Resource proposal: at most600s cumulative benchmark wall time for profile/setup/baseline; at most900s cumulative for candidate qualification including failed attempts, preparation and final matrix. Separate per-check correctness timeout120s, max aggregate check wall300s. Each experiment <=90s wall, child CPU cap retained/explicit, aggregate owned-process RSS<4GiB, new scratch<6GiB. Preflight projected full matrix plus verification reserve before launching; if budget cannot fit, stop/report and request revision, never reset ledger or silently relax checks. Worker model follows repository no-model-timeout policy; request concise review and poll to terminal. Medium implementation complexity; source snapshots needed because dirty tree is extensive. One critique worker only; no concurrent heavy benchmarking or duplicate tasks.
+
+Source excerpts (line numbers identify primary current state):
+
+--- src/seed_search/catalog/extract.py:99 ---
+def extract_observation_v2(identity,backend,*,name_for_id,previous=None,anchors=(),bounds=None,on_progress=None):
+    """One typed survey reused by all anchors/products; caller owns native budget."""
+    from .models import empty_observation_v2,validate_observation_v2
+    from .registry import FEATURES_V2
+    validate_identity(identity)
+    obs=empty_observation_v2(identity) if previous is None else copy.deepcopy(validate_observation_v2(previous))
+    wanted=copy.deepcopy(obs['bounds'] if bounds is None else bounds)
+    if obs['identity']!=identity or (previous is not None and obs['bounds']!=wanted):raise ValueError('V2 resume identity/bounds mismatch')
+    obs['bounds']=wanted
+    if anchors:
+        if previous is not None and obs['anchors']!=list(anchors):raise ValueError('V2 resume anchors differ')
+        obs['anchors']=copy.deepcopy(list(anchors))
+    validate_observation_v2(obs)
+    def publish():
+        if on_progress:
+            validate_observation_v2(obs)
+            on_progress(copy.deepcopy(obs))
+    for f in FEATURES_V2:
+        if f['kind']!='structure_count':continue
+        fid=f['id'];b=obs['bounds'][f['dimension']]
+        cov=obs['coverage'].get(fid,{})
+        if cov.get('status')=='complete' and cov.get('bounds')==b and cov.get('method_id')=='predictor_viable_starts_v1':continue
+        begin=time.monotonic()
+        try:
+            result=backend.structures(f['extractor_key'],(b[0],b[1],b[2]-1,b[3]-1),viable=True)
+            if len(result)>200000:raise ValueError('Structure cap')
+            unique=set()
+            for pt in result:
+                if len(pt)!=2 or any(isinstance(v,bool) or not isinstance(v,Integral) for v in pt):raise ValueError('Noninteger start')
+                x,z=map(int,pt)
+                if not inside(x,z,b):raise ValueError('Start outside survey')
+                unique.add((x,z))
+            obs['structures'][fid]=[list(p) for p in sorted(unique)]
+            partial=fid=='structure.stronghold'
+            obs['coverage'][fid]=dict(status='partial' if partial else 'complete',bounds=list(b),
+                method_id='predictor_bounded_strongholds_v2' if partial else 'predictor_viable_starts_v1')
+            obs['errors'].pop(fid,None)
+        except Exception as exc:
+            obs['structures'].pop(fid,None)
+            obs['coverage'][fid]=dict(status='failed',bounds=list(b),method_id='predictor_viable_starts_v1')
+            obs['errors'][fid]=f'{type(exc).__name__}: {exc}'[:500]
+        obs['metrics'][fid]=dict(wall_seconds=time.monotonic()-begin)
+        publish()
+    for dimension,y,did in [('overworld',63,0),('nether',64,-1)]:
+        features=[f for f in FEATURES_V2 if f['kind']=='biome_witness' and f['dimension']==dimension]
+        b=obs['bounds'][dimension];method=f'predictor_world_lattice_y{y}_stride64_v2'
+        if all(obs['coverage'].get(f['id'],{}).get('status')=='complete' and
+               obs['coverage'][f['id']]['method_id']==method for f in features):continue
+        # Keep additional layers and dense positive witnesses on resume.
+        obs['biomes'][dimension]=[p for p in obs['biomes'][dimension] if p[1]!=y or p[0]%64 or p[2]%64]
+        for f in features:obs['coverage'][f['id']]=dict(status='partial',bounds=list(b),method_id=method)
+        points=[[x,y,z] for z in range(-(-b[1]//64)*64,b[3],64) for x in range(-(-b[0]//64)*64,b[2],64)]
+        failed=None
+        if len(points)+len(obs['biomes'][dimension])>200000:failed='Biome point budget exceeded'
+        else:
+            for start in range(0,len(points),1024):
+                try:
+                    batch=points[start:start+1024];values=backend.biome_points(batch,dimension=did)
+                    if len(values)!=len(batch):raise ValueError('Truncated biome batch')
+                    validated=[]
+                    for p,v in zip(batch,values):
+                        if isinstance(v,bool) or not isinstance(v,Integral):raise ValueError('Noninteger biome')
+                        bid=integer(int(v),0,65535);name=name_for_id(bid)
+                        if not isinstance(name,str) or not name or len(name)>128:raise ValueError('Invalid biome name')
+                        if str(bid) in obs['biome_names'] and obs['biome_names'][str(bid)]!=name:raise ValueError('Biome namespace changed')
+                        obs['biome_names'][str(bid)]=name;validated.append(p+[bid])
+                    obs['biomes'][dimension].extend(validated)
+                except Exception as exc:
+                    failed=f'{type(exc).__name__}: {exc}'[:500];break
+                publish()
+        unknown=any(obs['biome_names'].get(str(p[3]),'unknown').startswith('unknown') for p in obs['biomes'][dimension])
+        for f in features:
+            obs['coverage'][f['id']]['status']='failed' if failed else ('partial' if unknown else 'complete')
+            if failed or unknown:obs['errors'][f['id']]=failed or 'Unknown biome mapping'
+            else:obs['errors'].pop(f['id'],None)
+        publish()
+    return validate_observation_v2(obs)
+--- src/seed_search/catalog/harvest_native.py:28 ---
+def checkpoint_observation(path, *, protocol=1):
+    path=verify_no_symlinks(path)
+    if path.stat().st_size>32<<20:raise ValueError('Oversized checkpoint')
+    value=json.loads(path.read_bytes())
+    if (not isinstance(value,dict) or set(value)!={'sha256','observation'} or
+            value['sha256']!=digest(value['observation'])):
+        raise ValueError('Checkpoint checksum mismatch')
+    if protocol==2:
+        from .models import validate_observation_v2
+        return validate_observation_v2(value['observation'])
+    return validate_observation(value['observation'])
+
+
+def save_checkpoint(path,value):
+    # Hash and embed the exact same canonical bytes. Previously the full survey
+    # was encoded once for its digest and again with expensive pretty indentation.
+    # The envelope and reader stay compatible; every progress callback still
+    # flushes/fsyncs its file and parent directory before returning.
+    from .registry import canonical_json
+    raw=canonical_json(value)
+    checksum=hashlib.sha256(raw).hexdigest().encode('ascii')
+    atomic_bytes(path,b'{"observation":'+raw+b',"sha256":"'+checksum+b'"}')
+
+
+--- src/seed_search/catalog/harvest_native.py:385 ---
+            for z in range((a[1]-r)//64*64,a[1]+r+1,64):
+                for x in range((a[0]-r)//64*64,a[0]+r+1,64):
+                    nearest=(max(x,min(a[0],x+63)),max(z,min(a[1],z+63)))
+                    if distance2(*nearest,a)<=r*r and inside(x,z,obs['bounds'][p['dimension']]) and inside(x+63,z+63,obs['bounds'][p['dimension']]):
+                        tiles.append((distance2(x+32,z+32,a),x,z,y))
+        requests.append((p,iter(sorted(tiles))))
+    progress=True
+    while progress and time.monotonic()<deadline:
+        progress=False
+        pending={p['id']:_refinement_biome_pending(p,spawn_reference(obs,p['dimension'])['coordinate'],indexed) for p,_ in requests}
+        for p,tiles in requests:
+            if not pending[p['id']]:continue
+            try:_,x,z,y=next(tiles)
+            except StopIteration:continue
+            progress=True
+            if time.monotonic()>=deadline:break
+            dimension=p['dimension']
+            context=dict(identity=obs['identity'],dimension=dimension,provider='procedural_model_v1',
+                observed_build=None,evidence_sha256=digest(['catalog-procedural-model-v2',obs['identity']]))
+            spec=dict(revision='catalog-refinement-job-v1',context=context,bounds=[x,z,x+64,z+64],y=y)
+            key=digest(spec);existing=q._path(key).exists()
+            if not existing and len(list(q.root.glob('*.json')))>=64:
+                meta['reason']='tile_budget_exhausted';checkpoint(obs);return
+            q.submit(context,[x,z,x+64,z+64],y)
+            result=q.result(key)
+            if result['status']!='complete':
+                seconds=min(60,int(deadline-time.monotonic()))
+                if seconds<1:meta['reason']='world_time_budget_exhausted';checkpoint(obs);return
+                if execution is None:
+                    execute_one(q,NativeProvider,seconds=seconds)
+                else:
+                    from functools import partial
+                    from .refinement_worker_fast import execute_one as execute_bulk, BulkNativeProvider
+                    try:
+                        execute_bulk(q,partial(BulkNativeProvider,threads=execution['threads']),
+                            seconds=seconds,quantum=execution['quantum'])
+                    except TimeoutError:
+                        meta['reason']='world_time_budget_exhausted'
+                        checkpoint(obs)
+                        return
+                result=q.result(key)
+            if result['status']!='complete':continue
+            tile=result['tile']
+            if tile['tile_id'] in loaded:continue
+            values=decode_tile(tile);best={};a=spawn_reference(obs,dimension)['coordinate']
+            for offset,bid in enumerate(values):
+                if bid is None:continue
+                px=x+offset%64;pz=z+offset//64
+                candidate=(distance2(px,pz,a),px,pz)
+                if bid not in best or candidate<best[bid]:best[bid]=candidate
+            for bid,(_,px,pz) in best.items():
+                obs['biome_names'][str(bid)]=canonical(biome_name(bid))
+                if (px,y,pz) not in known[dimension]:
+                    obs['biomes'][dimension].append([px,y,pz,bid]);known[dimension].add((px,y,pz))
+                    indexed[dimension][obs['biome_names'][str(bid)]].append((px,y,pz))
+            meta['tiles'].append(tile);loaded.add(tile['tile_id']);checkpoint(obs)
+    if time.monotonic()>=deadline:meta['reason']='world_time_budget_exhausted'
+    checkpoint(obs)
+
+
+def publish_observation(root, job, observation):
+    """Called under queue publication ownership; replay after publication is safe."""
+    from .segments import SegmentedCatalog
+    from .summaries import summarize
+    from .registry import canonical_json
+    require_complete(observation, job['identity'])
+    wid = world_id(observation['identity'])
+    with SegmentedCatalog(root) as store:
+        snapshots = store.snapshots()
+        parent = snapshots[-1]['snapshot_id'] if snapshots else None
+        if parent:
+--- src/seed_search/catalog/refinement_worker_fast.py:1 ---
+"""Pinned native bulk tiles; scalar/game-backed worker remains its own oracle."""
+import time
+from numbers import Integral
+from .refinement_worker import NativeProvider
+from .refinement import make_tile,decode_tile
+
+
+def execute_one(queue,provider_factory,*,seconds=60,quantum=1024):
+    if type(seconds) is not int or not 1<=seconds<=60:raise ValueError('Tile worker budget1..60s')
+    if type(quantum) is not int or quantum not in (256,1024):raise ValueError('Invalid native quantum')
+    claim=queue.claim(lease_seconds=seconds+30)
+    if claim is None:return dict(status='no_ready_work')
+    start=time.monotonic();spec=claim['spec'];ctx=spec['context']
+    if ctx['provider']!='procedural_model_v1':raise ValueError('Bulk native tiles require procedural model provider')
+    # Validate geometry/context/height before allocation or provider calls.
+    x,z,hx,hz=spec['bounds'];count=(hx-x)*(hz-z)
+    if not 1<=count<=4096:raise ValueError('Invalid native tile bounds')
+    make_tile(ctx,spec['bounds'],spec['y'],[None]*count)
+    def check():
+        if time.monotonic()-start>seconds:raise TimeoutError('Tile sampling wall budget')
+    values=[]
+    with provider_factory(ctx) as provider:
+        for first in range(0,count,quantum):
+            check()
+            points=[[x+i%(hx-x),spec['y'],z+i//(hx-x)] for i in range(first,min(count,first+quantum))]
+            batch=provider.sample_points(points)
+            if len(batch)!=len(points):raise ValueError('Truncated native tile batch')
+            if any(not isinstance(v,Integral) or isinstance(v,bool) for v in batch):
+                raise ValueError('Invalid native tile values')
+            values.extend(int(v) for v in batch)
+            check()
+        names={str(raw):provider.name(raw) for raw in set(values)}
+        tile=make_tile(ctx,spec['bounds'],spec['y'],values,biome_names=names)
+        decode_tile(tile);check()
+    # Error/crash leaves original fenced lease, never guessed completion.
+    queue.complete(claim,tile)
+    return dict(status='complete',task_id=claim['task_id'],tile_id=tile['tile_id'],seconds=time.monotonic()-start)
+
+
+class BulkNativeProvider(NativeProvider):
+    def __init__(self,context,*,threads):
+        super().__init__(context);self.threads=threads
+    def __enter__(self):
+        from ..backend import Backend,native_runtime,biome_name,model_metadata
+        from ..realm.native_identity import native_source_fingerprint
+        from .. import _native
+        from pathlib import Path
+        import hashlib
+        native_runtime()
+        ident=self.context['identity']
+        if (self.context['provider']!='procedural_model_v1' or ident['world_settings_id']!='default'
+                or ident['model_id']!=model_metadata()['model']):
+            raise ValueError('Unsupported native tile provider/model/settings')
+        if (native_source_fingerprint()!=ident['source_sha256'] or
+                hashlib.sha256(Path(_native.__file__).read_bytes()).hexdigest()!=ident['native_sha256']):
+            raise ValueError('Refinement runtime differs from requested observation')
+        self.backend=Backend(ident['seed'],threads=self.threads);self._name=biome_name
+        return self
+    def sample_points(self,points):
+        return self.backend.biome_points(points,dimension=0 if self.context['dimension']=='overworld' else -1)

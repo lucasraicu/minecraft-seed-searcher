@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "baseline_files_checked": 616,
+  "changed_baseline_files": [
+    "src/seed_search/catalog/automation.py",
+    "src/seed_search/catalog/query_workers.py",
+    "src/seed_search/catalog/automation_query.py",
+    "src/seed_search/catalog/harvest_native.py",
+    "src/seed_search/catalog/summaries_v3_spatial.py",
+    "src/seed_search/catalog/read_views.py",
+    "tests/catalog/test_summaries_v3_spatial.py",
+    "tests/catalog/test_catalog_startup.py",
+    "tests/catalog/test_versioned_derivation.py",
+    "tests/catalog/test_realm_evaluation_fast.py",
+    "reviews/cpu-steps123-2026-10-23/PLAN.md",
+    "reviews/remaining-audit-work-2026-10-23/rollout_receipts/personal_restart.log",
+    "CODEX_HANDOFF.md"
+  ],
+  "approved_metadata_changes": [
+    "CODEX_HANDOFF.md",
+    "reviews/cpu-steps123-2026-10-23/PLAN.md"
+  ],
+  "append_only_runtime_logs": [
+    "reviews/remaining-audit-work-2026-10-23/rollout_receipts/personal_restart.log"
+  ],
+  "missing": [],
+  "unexpected_changes": []
+}

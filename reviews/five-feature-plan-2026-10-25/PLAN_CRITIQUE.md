@@ -1,0 +1,25 @@
+# Revised plan — independent critique and reconciliation
+
+2026-10-25. Gemini review9f1d1dc69638 SUCCEEDED; explicit gemini-3.8-flash-high / effortHigh verified; process0, providerSUCCESS, denied_actions=[], changed_files=[], checks=[]. Bounded read-only attached context, no command grants. Worker ran no tests. Raw receipt: PLAN_WORKER_RESULT.json. Codex owns the final conclusions; worker links/line numbers are not treated as authoritative.
+
+## Findings and final disposition
+
+| Worker finding | Codex source check | Resolution in final documents |
+|---|---|---|
+| Repeated refill appends terminal lot IDs until a stall exceeds the shard limit | Confirmed engine listLot pushes at1233; buyLot marks SOLD at1757; storage.ts saveCategoryShards rejects an oversized single record. | Spec9 and plan phase3 now require bounded current lot indexes, reference-safe terminal retirement, preserved pre-migration backup and10,000-sale acceptance. No reuse of old sold IDs. |
+| Buffers obstruct draining and may require more than50 recovery entries | Confirmed releaseDrainedStalls at1006 requires native emptiness; abandon/foreclose only count active lots for quota; config50 vs162physical slots. Remaining DRAINING until collection is intentional entitlement protection, not itself a defect. | One bounded StockReturnRecord per stall with native binding references; teller collection remains possible after closure. No162ordinary recoveries or automatic deletion. Active-lot quota is preflighted separately. Fullbuffer/recoveryquota/offline/restart/eventual-release acceptance added. This is a concrete proposal for final plan approval. |
+| Pruning sale lifecycles could delete five receipt details | Draft already said five per account, but their physical schema location was not explicit enough. | AccountRecord.recentSales contains five independent snapshots plus separate unread aggregates/cursor. Add pruning and1,000unrelated-sales regression. |
+| Eight announcement commits in one tick could cause high write amplification | Confirmed engine.commit -> storage.saveAll serializes all categories. Worker has no performance measurement establishing watchdog failure. | Replace draft rate8 with one claim/send per tick, maxone notification saveAll per tick and zero idle commits; benchmark actual full-state work and lower documented rate if needed. No unmeasured latency claim. |
+| Consolidation needs restart rules | Draft already required journaled multi-slot moves, phase-fault tests and no ambiguous retries. | Make HELD-on-interruption explicit for every source/destination binding; operator reconciliation, no automatic rollback/roll-forward. Successful quantity conservation and no duplicate spendable entitlement under failures are distinct acceptance conditions. |
+| Remote health gates and category precedence incomplete | Draft explicitly required commissioned/maintenance/health checks and warned against canMutate. Source cardAllowed bounds are centered on commissioned CX/CZ, not globally[-1024,1024] as worker wrote. | Name canBrowseRemote/canTransferRemote separately, retain maintenance-safe browsing, define category precedence with item examples and Other fallback. Avoid both coordinate-only mutation authorization and imposing the physical48block bank radius on remote payments. |
+
+## Codex additional corrections
+
+- Persist fractional tax only with a financial commit. A HELD transaction can commit tax despite a delivery error return; recovery does not collect it twice. Clarified this after the worker's snapshot.
+- Bound waiting/disabled templates within the existing listing-slot limit, with template/currentLot counted once. This prevents unbounded template metadata without assuming a new listing count.
+- A world-property read-back is not an explicit disk-flush acknowledgement; runtime/storage.ts exposes no such call. Deduplication is bounded by retained saved state. Manual rollback or hard-crash loss of world data cannot be claimed to preserve notification markers. The accepted policy is no repeat attempts from retained claims, with the claim-before-send loss window disclosed.
+- User's final clarification establishes exact seller bundle quantity from assigned bank stock. No answer approved a stackable-only restriction or special-item queue; do not treat the clarification as either. Special-item identity is a required qualification step, with specific unsupported cases reported before any proposed gameplay restriction.
+
+## Scope and remaining qualification
+
+The critique is complete and its substantive objections have concrete plan responses. This is not a claim that migrations, restock or announcements are implemented or pass tests. Exact item identity for opaque/distinct items, native interruption behavior, actual notification timing/persistence and mobile/BDS behavior remain mandatory implementation qualification. Live deployment remains separately authorized. No additional worker critique is needed merely to repeat resolved findings; a consequential architecture change during implementation must be reviewed again.

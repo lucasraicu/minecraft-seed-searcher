@@ -39,6 +39,7 @@ require.extensions['.tsx'] = tsHook;
 
 // Import catalog modules
 const constants = require(path.resolve(webUiDir, 'src/catalog/constants.ts'));
+const featureMetadata = require('./catalog_feature_fixture.cjs')(constants);
 const validation = require(path.resolve(webUiDir, 'src/catalog/validation.ts'));
 const filterBuilder = require(path.resolve(webUiDir, 'src/catalog/FilterBuilder.tsx'));
 const detailModal = require(path.resolve(webUiDir, 'src/catalog/DetailModal.tsx'));
@@ -324,13 +325,17 @@ test('toggleBiomeSelectionInRow prevents selecting gated biomes in V3', () => {
     id: 'r1', rule: 'preferred', kind: 'biome_witness',
     any_of: ['biome.exact.plains'], scope: { kind: 'inside_border' },
   };
-  // Jagged peaks is gated
-  const result = filterBuilder.toggleBiomeSelectionInRow(row, 'biome.exact.jagged_peaks', true, true);
+  // Jagged peaks is gated in V3 metadata
+  const result = filterBuilder.toggleBiomeSelectionInRow(row, 'biome.exact.jagged_peaks', featureMetadata);
   assert.deepStrictEqual(result.any_of, ['biome.exact.plains']); // Unchanged
 
-  // Deep dark is gated
-  const resultCave = filterBuilder.toggleBiomeSelectionInRow(row, 'biome.exact.deep_dark', true, true);
+  // Deep dark is gated in V3 metadata
+  const resultCave = filterBuilder.toggleBiomeSelectionInRow(row, 'biome.exact.deep_dark', featureMetadata);
   assert.deepStrictEqual(resultCave.any_of, ['biome.exact.plains']); // Unchanged
+
+  // Unknown feature is also gated/unavailable with no static substitution
+  const resultUnknown = filterBuilder.toggleBiomeSelectionInRow(row, 'biome.exact.unknown_feature', featureMetadata);
+  assert.deepStrictEqual(resultUnknown.any_of, ['biome.exact.plains']); // Unchanged
 });
 
 test('toggleBiomeSelectionInRow enforces 16-alternative ceiling in V3', () => {
@@ -350,12 +355,12 @@ test('toggleBiomeSelectionInRow enforces 16-alternative ceiling in V3', () => {
   };
 
   // Attempting to add 17th biome is blocked
-  const result = filterBuilder.toggleBiomeSelectionInRow(row, 'biome.exact.cherry_grove', true, true);
+  const result = filterBuilder.toggleBiomeSelectionInRow(row, 'biome.exact.cherry_grove', featureMetadata);
   assert.strictEqual(result.any_of.length, 16);
   assert(!result.any_of.includes('biome.exact.cherry_grove'));
 
   // Deselecting an existing one works
-  const deselected = filterBuilder.toggleBiomeSelectionInRow(row, 'biome.exact.ocean', true, true);
+  const deselected = filterBuilder.toggleBiomeSelectionInRow(row, 'biome.exact.ocean', featureMetadata);
   assert.strictEqual(deselected.any_of.length, 15);
   assert(!deselected.any_of.includes('biome.exact.ocean'));
 });
@@ -365,7 +370,7 @@ test('selectBiomeGroupInRow adds group choice towards the 16 limit', () => {
     id: 'r1', rule: 'preferred', kind: 'biome_witness',
     any_of: ['biome.exact.cherry_grove'], scope: { kind: 'inside_border' },
   };
-  const withGroup = filterBuilder.selectBiomeGroupInRow(row, 'biome.group.forest', true);
+  const withGroup = filterBuilder.selectBiomeGroupInRow(row, 'biome.group.forest', featureMetadata);
   assert.deepStrictEqual(withGroup.any_of, ['biome.exact.cherry_grove', 'biome.group.forest']);
 });
 
@@ -413,8 +418,7 @@ test('FilterBuilder renders in V3 mode with expandable groups, search bar and ga
       rows,
       onChangeRows: () => {},
       onResetRows: () => {},
-      enableV2: true,
-      enableV3: true,
+      features: featureMetadata,
     })
   );
 
@@ -438,43 +442,43 @@ test('FilterBuilder renders in V3 mode with expandable groups, search bar and ga
   assert(html.includes('No actual portal claim'));
 });
 
-test('FilterBuilder renders in V2 and V1 legacy modes for full backwards compatibility', () => {
+test('FilterBuilder gates unknown metadata as unavailable without static substitution', () => {
   const rows = [
     {
       id: 'r1',
       rule: 'preferred',
       kind: 'biome_witness',
-      any_of: ['biome.cherry_grove'],
+      any_of: ['biome.exact.cherry_grove'],
       importance: 3,
       scope: { kind: 'inside_border' },
     },
   ];
 
-  // V2 render
-  const htmlV2 = ReactDOMServer.renderToString(
-    React.createElement(filterBuilder.FilterBuilder, {
-      rows,
-      onChangeRows: () => {},
-      onResetRows: () => {},
-      enableV2: true,
-      enableV3: false,
-    })
-  );
-  assert(htmlV2.includes('Overworld Biomes (9)'));
-  assert(htmlV2.includes('Nether Biomes (5)'));
+  // Pass sparse features: cherry_grove is available, but oceans and badlands are omitted (unknown)
+  const sparseFeatures = [
+    {
+      id: 'biome.exact.cherry_grove',
+      label: 'Cherry grove',
+      kind: 'biome_witness',
+      dimension: 'overworld',
+      category: 'Plains & Meadow',
+      available: true,
+      unavailable_reason: null,
+    },
+  ];
 
-  // V1 render
-  const htmlV1 = ReactDOMServer.renderToString(
+  const html = ReactDOMServer.renderToString(
     React.createElement(filterBuilder.FilterBuilder, {
       rows,
       onChangeRows: () => {},
       onResetRows: () => {},
-      enableV2: false,
-      enableV3: false,
+      features: sparseFeatures,
     })
   );
-  assert(!htmlV1.includes('v2-anchor-projection-notice'));
-  assert(!htmlV1.includes('Nether Biomes (5)'));
+
+  // Unknown biomes are rendered as gated/unavailable, not statically available
+  assert(html.includes('Ocean') && html.includes('(Gated)'));
+  assert(html.includes('Badlands') && html.includes('(Gated)'));
 });
 
 test('DetailModal renders witness XYZ coordinates and height evidence states', () => {
@@ -632,8 +636,8 @@ test('LaunchProductList renders witnesses with XYZ coordinates and height state 
 test('Snapshot metadata enables validated mountain choices and can gate a named group',()=>{
   const row={id:'activation',kind:'biome_witness',rule:'required',any_of:['biome.exact.forest'],scope:{kind:'inside_border'}};
   const enabled=[{id:'biome.exact.jagged_peaks',available:true}];
-  assert(filterBuilder.toggleBiomeSelectionInRow(row,'biome.exact.jagged_peaks',true,true,enabled).any_of.includes('biome.exact.jagged_peaks'));
-  assert.deepStrictEqual(filterBuilder.selectBiomeGroupInRow(row,'biome.group.forest',true,[{id:'biome.group.forest',available:false}]),row);
+  assert(filterBuilder.toggleBiomeSelectionInRow(row,'biome.exact.jagged_peaks',enabled).any_of.includes('biome.exact.jagged_peaks'));
+  assert.deepStrictEqual(filterBuilder.selectBiomeGroupInRow(row,'biome.group.forest',[{id:'biome.group.forest',available:false}]),row);
   assert(filterBuilder.filterBiomesBySearch(constants.V3_BIOME_GROUPS,'birch').some(f=>f.id==='biome.group.forest'));
 });
 test('Personal reserve selector is explicit and hidden for historical runs',()=>{

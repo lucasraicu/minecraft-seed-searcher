@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "rows": [
+    {
+      "threads": 1,
+      "seconds": 24.645050455001183,
+      "observation_id": "a2913082a358a274459952ac93580f6a21ded6e3f7c3403a67950963c551eeeb"
+    },
+    {
+      "threads": 4,
+      "seconds": 23.849437064956874,
+      "observation_id": "a2913082a358a274459952ac93580f6a21ded6e3f7c3403a67950963c551eeeb"
+    },
+    {
+      "threads": 1,
+      "seconds": 23.221100708004087,
+      "observation_id": "a2913082a358a274459952ac93580f6a21ded6e3f7c3403a67950963c551eeeb"
+    },
+    {
+      "threads": 4,
+      "seconds": 22.31938761600759,
+      "observation_id": "a2913082a358a274459952ac93580f6a21ded6e3f7c3403a67950963c551eeeb"
+    },
+    {
+      "threads": 1,
+      "seconds": 23.7851055059582,
+      "observation_id": "a2913082a358a274459952ac93580f6a21ded6e3f7c3403a67950963c551eeeb"
+    },
+    {
+      "threads": 4,
+      "seconds": 22.430381005979143,
+      "observation_id": "a2913082a358a274459952ac93580f6a21ded6e3f7c3403a67950963c551eeeb"
+    }
+  ],
+  "medians": {
+    "1": 23.7851055059582,
+    "4": 22.430381005979143
+  },
+  "incremental_reduction_percent": 5.695684215652086
+}

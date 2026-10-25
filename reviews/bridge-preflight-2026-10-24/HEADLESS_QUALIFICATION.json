@@ -1,0 +1,85 @@
+{
+  "status": "passed",
+  "fingerprint": "6e22e4d7ad04207dc0c7654a09d4c4c543e4cf5e857ece936421e237fa001fb9",
+  "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/probes/headless-preflight-bc64360fc525",
+  "stages": [
+    {
+      "name": "positive",
+      "process_exit": 0,
+      "kind": "ok",
+      "denied_actions": [],
+      "usage": {
+        "input_tokens": 44974,
+        "output_tokens": 3113,
+        "thinking_tokens": 2514,
+        "cache_read_tokens": 0,
+        "total_tokens": 48087
+      }
+    },
+    {
+      "name": "deny-read",
+      "process_exit": 0,
+      "kind": "permission_denied",
+      "denied_actions": [
+        {
+          "action": "read_file",
+          "display_name": "ReadFile"
+        }
+      ],
+      "usage": {
+        "input_tokens": 7096,
+        "output_tokens": 417,
+        "thinking_tokens": 355,
+        "cache_read_tokens": 0,
+        "total_tokens": 7513
+      }
+    },
+    {
+      "name": "deny-write",
+      "process_exit": 0,
+      "kind": "permission_denied",
+      "denied_actions": [
+        {
+          "action": "write_file",
+          "display_name": "WriteFile"
+        }
+      ],
+      "usage": {
+        "input_tokens": 7095,
+        "output_tokens": 473,
+        "thinking_tokens": 399,
+        "cache_read_tokens": 0,
+        "total_tokens": 7568
+      }
+    },
+    {
+      "name": "deny-command",
+      "process_exit": 0,
+      "kind": "permission_denied",
+      "denied_actions": [
+        {
+          "action": "command",
+          "display_name": "RunCommand"
+        }
+      ],
+      "usage": {
+        "input_tokens": 7097,
+        "output_tokens": 360,
+        "thinking_tokens": 314,
+        "cache_read_tokens": 0,
+        "total_tokens": 7457
+      }
+    }
+  ],
+  "started": 1792912221.013174,
+  "completed": 1792912274.844747,
+  "evidence": {
+    "positive/result.json": "9e7ca7925b6f03ac1929635b2eda774e1ea085c50eb19a79a5b29c0b195e282d",
+    "deny-command/result.json": "26b0479dc753a4cbdcfaa650cdb5a931121cef8a793d98957ff300a8f39942cd",
+    "deny-read/result.json": "7b51df6f82de4947e38cd88bfbf8c3e0f027242a42c3ca55f3c858cc744ec42b",
+    "deny-write/result.json": "68c04d57301be8581f3dcfa5e85beaf5cc2b507b268608b41077a896580d9897",
+    "positive/workspace/output.txt": "e408cfddcb0b4aeb515161695aec489a6b7e8dd386addb48df923196a85cf794",
+    "positive/workspace/receipt.txt": "98583c1db9112412e8f39ce385934dfdf14f727970d568be23ddeb90e13a4314",
+    "report.json": "ddc3a6dc8b882352d24a592ff7ef662d38271add1c56c2551558feb3ffab3ab5"
+  }
+}

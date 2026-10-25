@@ -1,0 +1,23 @@
+name: Public catalog UI
+on:
+  push:
+    paths: ['web-ui/**', 'tests/test_catalog*.cjs', 'tests/catalog_feature_fixture.cjs', 'tests/test_network_contracts.cjs', '.github/workflows/public-ui.yml']
+  pull_request:
+    paths: ['web-ui/**', 'tests/test_catalog*.cjs', 'tests/catalog_feature_fixture.cjs', 'tests/test_network_contracts.cjs', '.github/workflows/public-ui.yml']
+permissions:
+  contents: read
+jobs:
+  ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web-ui/package-lock.json
+      - run: npm ci
+        working-directory: web-ui
+      - run: npm run build:public && npm run verify:chunks && npm run build:local && npm run lint
+        working-directory: web-ui
+      - run: node tests/test_catalog_public_mode.cjs && node tests/test_catalog_public_ui.cjs && node tests/test_catalog_ui_contracts.cjs && node tests/test_catalog_pillar_interactions.cjs && node tests/test_catalog_biome_expansion.cjs && node tests/test_catalog_v2_filters.cjs && node tests/test_network_contracts.cjs

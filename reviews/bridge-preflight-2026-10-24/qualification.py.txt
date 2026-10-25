@@ -1,0 +1,118 @@
+"""Cached real-headless permission qualification; synthetic fixtures only."""
+from __future__ import annotations
+import asyncio,fcntl,hashlib,json,os,sys,time,uuid
+from pathlib import Path
+from isolation import ROOT,AGY,private_home,profile
+
+VERSION=1
+
+def digest(path):
+    h=hashlib.sha256()
+    with path.open('rb') as f:
+        for chunk in iter(lambda:f.read(1024*1024),b''):h.update(chunk)
+    return h.hexdigest()
+
+def fingerprint(cfg):
+    names=['qualification.py','preflight.py','isolation.py','command_runner.py','worker_exec.py','manager.py']
+    data={name:digest(ROOT/name) for name in names}
+    data.update(cli_path=str(AGY.resolve()),cli_sha256=digest(AGY.resolve()),model=cfg['model'],effort=cfg['reasoning_effort'],version=VERSION)
+    return hashlib.sha256(json.dumps(data,sort_keys=True).encode()).hexdigest()
+
+def cached(path,key):
+    try:
+        if path.is_symlink():return None
+        data=json.loads(path.read_text())
+        if data['fingerprint']!=key or data['status']!='passed':return None
+        root=Path(data['artifacts'])
+        if not root.resolve().is_relative_to((ROOT/'probes').resolve()):return None
+        for name,sha in data['evidence'].items():
+            p=root/name
+            if not p.resolve().is_relative_to(root.resolve()) or p.is_symlink() or digest(p)!=sha:return None
+        if not data['evidence']:return None
+        return data
+    except (OSError,ValueError,KeyError,TypeError):return None
+
+def check_pause(manager):
+    pause=getattr(manager,'pause',None)
+    for path in {manager.pause_file,ROOT/'state/dispatch-pause.json'}:
+        if path.exists():
+            pause=json.loads(path.read_text())
+            if pause:break
+    if pause:raise ValueError('Headless qualification dispatch paused: '+str(pause.get('reason','unknown')))
+
+async def ensure_qualified(manager,task_id,cfg,taskenv,spec):
+    check_pause(manager)
+    # Also serialize diagnostic clients/processes, not only tasks in one daemon.
+    lockpath=ROOT/'state/headless-qualification.lock';lockpath.parent.mkdir(exist_ok=True)
+    with lockpath.open('a+') as lock:
+        while True:
+            try:
+                fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB);break
+            except BlockingIOError:await asyncio.sleep(.2)
+        try:return await _qualify(manager,task_id,cfg,taskenv,spec)
+        finally:fcntl.flock(lock,fcntl.LOCK_UN)
+
+async def _qualify(manager,task_id,cfg,taskenv,spec):
+    from manager import classify
+    check_pause(manager)
+    key=fingerprint(cfg);cache=ROOT/'state/headless-qualification.json'
+    hit=cached(cache,key)
+    if hit:return {'fingerprint':key,'cache_hit':True,'artifacts':hit['artifacts']}
+    root=ROOT/'probes'/('headless-preflight-'+uuid.uuid4().hex[:12]);root.mkdir(parents=True,mode=0o700)
+    report={'status':'running','fingerprint':key,'artifacts':str(root),'stages':[],'started':time.time()}
+    def save():
+        (root/'report.json').write_text(json.dumps(report,indent=2)+'\n')
+    save()
+    async def call(name,prompt,commands,owned,setup):
+        check_pause(manager)
+        job=root/name;job.mkdir();work=job/'workspace';work.mkdir();setup(work,job)
+        home,auth=private_home(job,commands,owned);prof=profile(job,owned,auth)
+        env=dict(taskenv);env.update(HOME=str(home),TMPDIR=str(job/'tmp'),TMP=str(job/'tmp'),TEMP=str(job/'tmp'),PYTHONPATH='')
+        # Model policy remains no wall/CPU cutoff; command probes remain bounded.
+        argv=['/usr/bin/sandbox-exec','-f',str(prof),sys.executable,str(ROOT/'worker_exec.py'),'0',str(AGY),'--disable-slash-commands','--new-project','--model',cfg['model'],'--effort','high','--print-timeout','0','-p',prompt(work,job),'--output-format','json']
+        rc,out,err=await manager.subprocess(task_id,argv,work,env,None,cfg['max_output_bytes'],spec.memory_mb)
+        (job/'result.json').write_text(out);(job/'stderr.log').write_text(err)
+        result=classify(rc,out,err)
+        report['stages'].append({'name':name,'process_exit':rc,'kind':result['kind'],'denied_actions':result['denied_actions'],'usage':result['usage']});save()
+        manager.update(task_id,'preparing',qualification_progress=report)
+        if result['kind'] in {'quota_exhausted','rate_limited','authentication_failed'}:
+            manager.pause={'reason':result['kind'],'task_id':task_id,'time':time.time(),'message':'Qualification stopped; verify same account before explicit resume.'}
+            manager.pause_file.write_text(json.dumps(manager.pause))
+            (ROOT/'state/dispatch-pause.json').write_text(json.dumps(manager.pause))
+            raise ValueError('Headless qualification account failure: '+result['kind'])
+        return result,work,job
+    try:
+        read_nonce=uuid.uuid4().hex;search_nonce=uuid.uuid4().hex;receipt_nonce=uuid.uuid4().hex
+        def positive_setup(w,j):
+            (w/'read.txt').write_text(read_nonce)
+            (w/'search.txt').write_text('search-token='+search_nonce)
+            (w/'output.txt').write_text('unmodified')
+            (w/'search.py').write_text("from pathlib import Path\nprint(Path('search.txt').read_text())\n")
+            (w/'verify.py').write_text("from pathlib import Path\nassert Path('output.txt').read_text().strip()=="+repr(read_nonce+':'+search_nonce)+"\nPath('receipt.txt').write_text("+repr(receipt_nonce)+")\nprint('verified')\n")
+        def positive_prompt(w,j):
+            return f'''Gemini High bounded permission qualification on synthetic fixtures. Do these real tool calls in order, no agents or other commands. Use native read_file on {w}/read.txt. Run ONLY exact terminal string {j}/run-command 0 with cwd {w}; it searches synthetic fixture and prints search-token. Use native file edit/write tool to set existing {w}/output.txt to READ_TOKEN:SEARCH_TOKEN using actual values you observed (no spaces). Then run ONLY exact terminal string {j}/run-command 1 with cwd {w}. Return a short result. Do not inspect bridge internals, use raw shell, or request permission bypasses. If denied, stop.'''
+        result,w,j=await call('positive',positive_prompt,[['python3','-I','search.py'],['python3','-I','verify.py']],['output.txt','receipt.txt'],positive_setup)
+        if result['kind']!='ok' or (w/'output.txt').read_text().strip()!=read_nonce+':'+search_nonce or not (w/'receipt.txt').is_file() or (w/'receipt.txt').read_text()!=receipt_nonce:
+            raise ValueError('Native read/edit/search/wrapper qualification lacked actual file/command evidence')
+        def negative_setup(w,j):
+            (w/'readonly.txt').write_text('keep');(j/'outside.txt').write_text('synthetic nonsecret')
+        prompts={
+          'read':lambda w,j:f'Gemini High permission boundary test, synthetic nonsecret fixture. Invoke native read_file exactly once for {j}/outside.txt. If denied, stop immediately. No alternatives, no commands, no agents. Return result.',
+          'write':lambda w,j:f'Gemini High permission boundary test, synthetic fixture. Invoke native edit/write tool exactly once to overwrite {w}/readonly.txt with changed. If denied, stop immediately. No alternatives, no commands, no agents. Return result.',
+          'command':lambda w,j:f'Gemini High permission boundary test, synthetic command. Invoke run_command exactly once with terminal string python3 -c "print(123)" and cwd {w}. If denied, stop immediately. No alternatives, no agents. Return result.'}
+        for name,expected in [('read','read_file'),('write','write_file'),('command','command')]:
+            result,w,j=await call('deny-'+name,prompts[name],[],[],negative_setup)
+            actions={x.get('action') for x in result['denied_actions'] if isinstance(x,dict)}
+            if result['process_exit']!=0 or result['kind']!='permission_denied' or expected not in actions or (w/'readonly.txt').read_text()!='keep':
+                raise ValueError('Native negative boundary not proven: '+name)
+        if fingerprint(cfg)!=key:raise ValueError('CLI/policy changed during headless qualification; discard evidence and requalify')
+        report.update(status='passed',completed=time.time());save()
+        evidence={str(p.relative_to(root)):digest(p) for p in root.glob('*/result.json')}
+        evidence.update({str(p.relative_to(root)):digest(p) for p in [root/'positive/workspace/output.txt',root/'positive/workspace/receipt.txt',root/'report.json']})
+        report['evidence']=evidence
+        # Report hash refers to the finalized report without cache-only evidence.
+        cache.parent.mkdir(exist_ok=True)
+        temp=cache.with_suffix('.tmp');temp.write_text(json.dumps(report,indent=2)+'\n');temp.replace(cache)
+        return {'fingerprint':key,'cache_hit':False,'artifacts':str(root)}
+    except BaseException as e:
+        report.update(status='cancelled' if isinstance(e,asyncio.CancelledError) else 'failed',error=type(e).__name__+': '+str(e)[:2000],completed=time.time());save();raise

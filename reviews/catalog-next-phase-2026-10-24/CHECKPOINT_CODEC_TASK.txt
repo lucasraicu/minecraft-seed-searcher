@@ -1,0 +1,72 @@
+APPROVED plan PLAN.md StageA; user explicitly said I approve. Implement ONLY new
+src/seed_search/catalog/checkpoint_store.py and tests/catalog/test_checkpoint_store.py
+in worker snapshot. Codex owns extract/harvest/config binding and all experiments.
+No primary edits, agents, merge/push, source oracle edits or full benchmarks.
+
+Goal: explicit versioned durable incremental V2 observation checkpoint, canonical
+base + bounded checksummed deltas + atomically committed manifest. Preserve every
+synchronous durable acknowledgement; never milestone-only fsync. New format only.
+Use existing ingestion.atomic_bytes / verify_no_symlinks, registry.canonical_json /
+digest, models.validate_observation_v2 unchanged. Read imported helpers; no need
+to read huge unrelated modules. Use immutable canonical objects named by SHA256
+under path.with_suffix('.checkpoint')/objects, verify sizes/checksum on read.
+Do not guess appended data from mutable object identity or recursive diff.
+
+Required API:
+REVISION='catalog-checkpoint-delta-v1'
+Writer(path,binding,*,compact_every=16): binding JSON object frozen canonically.
+commit(obs,*,reset_dimensions=()) synchronously commits full logical state and
+returns small root POINTER DICT. Identity remains fixed per writer/binding.
+read(path,binding,*,validate=True)->materialized obs. Default validates via unchanged
+model. Explicit wrong revision/binding rejects; no legacy auto-detect or rollback.
+materialize(pointer,loader,binding,*,validate=True)->obs: loader(sha)->immutable bytes;
+pure read/replay/checksum/schema validation for benchmark archives/fault tests.
+Expose object directory via writer.objects Path and last pointer via writer.pointer.
+
+Schema design constraints:
+- State=all observation top-level keys except biomes replaced each commit (small
+structures/coverage/metrics/errors/realm/etc), plus explicit per-dimension biome
+list appends based on saved lengths. If reset_dimensions contains a dimension,
+REPLACE that list; otherwise append only new tail, reject shrinking. Caller is
+trusted to announce reset; no comparisons/scans of old huge list. No mutable state
+aliases retained: serialized bytes/lengths/hash metadata only. Caller-side shape
+validation remains; reader validates full materialized obs.
+- First commit or compaction serializes full base; other commits serialize delta
+with sequence, binding hash, preceding state-root hash, replacements and biome
+append/replace operations incl expected prior list lengths. Component/Merkle-style
+state root distinct from canonical full-observation digest (do not encode entire
+observation to hash every commit). Reader independently recomputes roots while
+replaying, verifies sequence/binding/expected lengths, exact allowed op/dim schema.
+- Bound serialized object size32MiB, reconstructed canonical observation32MiB,
+replay total128MiB, max32delta records, manifest sizes and sequence ints, list caps
+and no path traversal/symlinks. Read size before allocation. Corruption, truncation,
+dup/reorder, wrong binding must fail, never silently accept fallback generation.
+- Data/object fsync+directory durability precedes atomic manifest/root pointer
+fsync+directory and return. Write immutable manifest object and atomic root pointer
+(revision + manifest hash); preceding generation pointer saved atomically for GC.
+No partial write becomes acknowledged. Orphan files ignored. Retain previous
+committed root until verified replacement; GC only objects unreferenced by current
+AND previous manifests including their base/delta refs. Compaction every16records,
+reader works without needing all historical parent manifests (parent hash binding
+and sequence/root semantics suffice). Validate old referenced objects before GC.
+No async tasks/threads. Single writer per job guarded by existing parent lease;
+prevent stale same-path writers using expected pointer check plus file lock. Writer
+state updated only after successful commit; if write fails after root promotion,
+require new Writer/read before retry (fail closed), no guessed success.
+- If source/binding differs reject even if observation identity same. Explicit
+writer resumed from existing root reads/validates it, obtains lengths/component
+roots; next commit continues sequence (not reset to0). No old data overwritten.
+
+Tests: exact all-ack state vs snapshots across append/reset/nested replacement,
+caller mutation isolation, resume, compaction/GC/old generation retention,
+corruption/truncated/reordered/duplicate/wrongbinding/oversized values/symlinks,
+immutable object/root write failure with old acknowledged root safe, failure after
+promotion fail-closed, stale writer guard, and full model compatibility. Use valid
+empty_observation_v2(identity('1',model_id='MC_26_50',native_sha256='a'*64,
+source_sha256='b'*64)) fixtures; populated sampled points keep coverage partial.
+Keep module compact; no dependency installs. Exact permitted acceptance command:
+/Users/lucasraicu/.local/share/minecraft-seed-searcher/runtime/python3.13.15-sqlite3.54.1-20261023/venv/bin/python -c "import sys;sys.path.insert(0,'src');import pytest;raise SystemExit(pytest.main(['-q','tests/catalog/test_checkpoint_store.py']))"
+At most2acceptance attempts, <=120s wall per command, RSS<2GiB/output<1MiB. Report
+commands/durations and all failures for aggregate correctness budget900s. Repository
+worker model has no timeout; explicit Gemini High required, no lowering effort.
+Return concise changed paths, tests, limitations; no full code in response.

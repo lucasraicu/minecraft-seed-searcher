@@ -1,0 +1,34 @@
+{
+  "status": "UNRESOLVED",
+  "run_id": "81772e2748e7",
+  "image": {
+    "name": "bedrock-verification-poc:1.26.52.3",
+    "id": "sha256:cf479afd0ab8a8bb095f7aa71fd42064cf5ba7aff6c8a8f4f5503aac826511d8",
+    "prefix_verified": true
+  },
+  "container_started": true,
+  "server_started": true,
+  "receipt": null,
+  "errors": [
+    "log_fatal_pattern: [2026-10-24 10:25:37:574 ERROR] [Scripting] Plugin [Economy Bedrock Probe Pack - 1.0.0] - failed to create context.",
+    "log_fatal_pattern: [2026-10-24 10:25:37:574 ERROR] [Scripting] Plugin [Economy Bedrock Probe Pack] - module [Economy Bedrock Probe Pack - 1.0.0] requested invalid version [2.10.0-beta] of [@minecraft/server].",
+    "log_fatal_pattern: [2026-10-24 10:25:37:574 ERROR] [Scripting] Plugin [Economy Bedrock Probe Pack] - module [Economy Bedrock Probe Pack - 1.0.0] requested invalid version [2.2.0-beta] of [@minecraft/server-ui].",
+    "log_fatal_pattern: [2026-10-24 10:25:37:574 ERROR] [Scripting] Plugin [The land claim Addon[4.0.0] - 4.0.0] - failed to create context.",
+    "log_fatal_pattern: [2026-10-24 10:25:37:574 ERROR] [Scripting] Plugin [The land claim Addon[4.0.0]] - module [The land claim Addon[4.0.0] - 4.0.0] requested invalid version [2.10.0-beta] of [@minecraft/server].",
+    "log_fatal_pattern: [2026-10-24 10:25:37:574 ERROR] [Scripting] Plugin [The land claim Addon[4.0.0]] - module [The land claim Addon[4.0.0] - 4.0.0] requested invalid version [2.2.0-beta] of [@minecraft/server-ui].",
+    "log_fatal_pattern: [2026-10-24 10:25:37:908 ERROR] [Scripting] Plugin [Economy Bedrock Probe Pack - 1.0.0] - run failed, no runtime or context available.",
+    "log_fatal_pattern: [2026-10-24 10:25:37:908 ERROR] [Scripting] Plugin [The land claim Addon[4.0.0] - 4.0.0] - run failed, no runtime or context available."
+  ],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 95.87,
+    "cumulative_sec": 203.16,
+    "cap_sec": 1800.0,
+    "exceeded": false
+  }
+}

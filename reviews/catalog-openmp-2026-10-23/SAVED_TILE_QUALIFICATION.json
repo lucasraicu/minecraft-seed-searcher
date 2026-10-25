@@ -1,0 +1,121 @@
+{
+  "status": "PASS",
+  "saved_worlds": 8,
+  "complete_tiles": 16,
+  "native_points_per_arm": 65536,
+  "scalar_bulk1_bulk4_exact": true,
+  "rows": [
+    {
+      "seed": "8395430397596713336",
+      "dimension": "overworld",
+      "y": -48,
+      "points": 4096,
+      "tile_id": "8fa8f5caf5a148bc89d7ec4c24b602058a9091f873bdd49dcec79d8335cf166e"
+    },
+    {
+      "seed": "8395430397596713336",
+      "dimension": "nether",
+      "y": 64,
+      "points": 4096,
+      "tile_id": "0b38e381ac938baa3b520e01fbb2d2d6baa8645c71ee6045f9b1ea94e4bb04a8"
+    },
+    {
+      "seed": "4907165118633936246",
+      "dimension": "overworld",
+      "y": 0,
+      "points": 4096,
+      "tile_id": "56f602266531fcac23a3080ecb4c7280ef212ff5a668eae4a3353a59325fd4c4"
+    },
+    {
+      "seed": "4907165118633936246",
+      "dimension": "nether",
+      "y": 64,
+      "points": 4096,
+      "tile_id": "3822d21420fe58844556982fdabfabc65532eccb72b93fe6dc861d2aabe0983f"
+    },
+    {
+      "seed": "-1801427600850080065",
+      "dimension": "overworld",
+      "y": 63,
+      "points": 4096,
+      "tile_id": "444670cd33688ffb80d20e987bb3541363925a5d5ad6574a5fa89c3e8a123010"
+    },
+    {
+      "seed": "-1801427600850080065",
+      "dimension": "nether",
+      "y": 64,
+      "points": 4096,
+      "tile_id": "dc89ecec8c3532676264d6b9fb2b7f20e875e1f4715013ab7acf1072f46eea3d"
+    },
+    {
+      "seed": "1180700333375763740",
+      "dimension": "overworld",
+      "y": 160,
+      "points": 4096,
+      "tile_id": "fa935948ac6d685aa3ccc3f1983acfb8c8771b3d278058d2c1225d5747533c6d"
+    },
+    {
+      "seed": "1180700333375763740",
+      "dimension": "nether",
+      "y": 64,
+      "points": 4096,
+      "tile_id": "6a10f883323b3e05f3451fa05041990af3a1360595c49171c7c313cb14b03e58"
+    },
+    {
+      "seed": "8886532717472813680",
+      "dimension": "overworld",
+      "y": -48,
+      "points": 4096,
+      "tile_id": "a4862a6079bd9a2a969b145607ab20d48f76493b1f757ca36a6532b9ec14f0b0"
+    },
+    {
+      "seed": "8886532717472813680",
+      "dimension": "nether",
+      "y": 64,
+      "points": 4096,
+      "tile_id": "f309cc83ee0bcd4082d1f7f450addcd98fa31f63106d675e07e775edbefacea0"
+    },
+    {
+      "seed": "1945992401171986963",
+      "dimension": "overworld",
+      "y": 0,
+      "points": 4096,
+      "tile_id": "2d4a9c713a9879277e3852d3eb62ce58199380c3caa16d7e1900305e0ca9b931"
+    },
+    {
+      "seed": "1945992401171986963",
+      "dimension": "nether",
+      "y": 64,
+      "points": 4096,
+      "tile_id": "6ab4262aaaac8299ed599f1103f0716c89118ce71af54ac1dbb4e9333e025dac"
+    },
+    {
+      "seed": "5057215709995716245",
+      "dimension": "overworld",
+      "y": 63,
+      "points": 4096,
+      "tile_id": "a8195ee6e824d4ec47da8e5e3ed72de28a9a1453a4f9ad32abfb37439e58869c"
+    },
+    {
+      "seed": "5057215709995716245",
+      "dimension": "nether",
+      "y": 64,
+      "points": 4096,
+      "tile_id": "955aa0147d9c9f5fe7a393bf1d27f08716af0c3ae4cb717fead732243c2bc287"
+    },
+    {
+      "seed": "1372239888906548435",
+      "dimension": "overworld",
+      "y": 160,
+      "points": 4096,
+      "tile_id": "3f5e188ad5d6e579bda941a65a125e32c50d21b6258d9e59d3bb7fc080c6b14c"
+    },
+    {
+      "seed": "1372239888906548435",
+      "dimension": "nether",
+      "y": 64,
+      "points": 4096,
+      "tile_id": "e5795af20eae34606d7447ec1143e04ba290cf2be687d9678548be9e70c69404"
+    }
+  ]
+}

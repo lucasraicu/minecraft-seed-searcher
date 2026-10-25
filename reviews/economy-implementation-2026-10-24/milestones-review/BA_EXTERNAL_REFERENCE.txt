@@ -1,0 +1,282 @@
+External packs (scripts) · BedrockAdvancements (https://bedrockadvancements.com/docs/external-packs)
+citeturn10view0 [wordlim: 200] Crawled: today; Content type: text/html; Source: open({"ref_id":"https://bedrockadvancements.com/docs/external-packs","lineno":null}); Total lines: 139
+L0: 【0†BedrockAdvancements】 【1†Creator】 【2†Community packs】 【3†Translate】 【4†Docs】 【5†Download】
+L1: 
+L2: 【1†Start creating】
+L3: 
+L4: [Button: ☰]
+L5: 
+L6: [Input: Search the docs]
+L7: 
+L8: #### Start here
+L9: 
+L10:   * 【4†Welcome】
+L11:   * 【6†Installing】
+L12:   * 【7†Playing】
+L13:   * 【8†Commands】
+L14:   * 【9†Admin menu】
+L15:   * 【10†Upgrading from v1】
+L16:   * 【11†FAQ】
+L17: 
+L18: #### The creator
+L19: 
+L20:   * 【12†Your first pack】
+L21:   * 【13†The editor】
+L22:   * 【14†Goals】
+L23:   * 【15†Images and add-ons】
+L24:   * 【16†Languages】
+L25:   * 【17†Exporting】
+L26:   * 【18†Sharing and remixing】
+L27: #### Developers
+L28: 
+L29:   * 【19†Data-only packs】
+L30:   * 【20†Definition reference】
+L31:   * 【21†Trigger reference】
+L32:   * 【22†Map making】
+L33:   * 【23†External packs】
+L34:   * 【24†Script plugins】
+L35:   * 【25†API reference】
+L36:   * 【26†Translating】
+L37: 
+L38: #### Community
+L39: 
+L40:   * 【27†Helping translate】
+L41:   * 【28†Guidelines】
+L42: 
+L43: Developers
+L44: 
+L45: # External packs (scripts)
+L46: 
+L47: Your add-on has scripts? Register your advancements from them, report your own events, and listen for completions. No dependency on BedrockAdvancements.
+L48: ## 【29†#】Setup
+L49: Copy `scripts/baClient.js` from the 【30†example plugin pack】 into your scripts. Your pack needs `@minecraft/server` 2.0.0 or later. It doesn't need a dependency on BedrockAdvancements, and does nothing when it isn't installed.
+L50: 
+L51:     `import { BAClient } from "./baClient.js";
+L52: 
+L53:     const ba = new BAClient("fishing_plus", { pack: "Fishing+" });
+L54:     ba.register({
+L55:       tabs: [
+L56:         { id: "main", title: "Fishing+", icon: "textures/items/fishing_rod_uncast", background: "textures/blocks/prismarine_bricks" },
+L57:       ],
+L58:       advancements: [
+L59:         {
+L60:           id: "root", tab: "main", title: "Gone Fishing", description: "Craft a fishing rod",
+L61:           icon: "textures/items/fishing_rod_uncast",
+L62:           criteria: { rod: { trigger: "inventory_changed", item: "fishing_rod" } },
+L63:         },
+L64:         {
+L65:           id: "dawn", tab: "main", parent: "root", title: "Early Bird", description: "Cast at dawn",
+L66:           icon: "textures/items/clock_item", frame: "goal",
+L67:           criteria: { cast: { trigger: "event", event: "fishing_plus:dawn_cast" } },
+L68:         },
+L69:       ],
+L70:     });`
+L71: `register()` sends your definitions once the world is running, and again whenever BedrockAdvancements reloads (it announces itself with the `ba:ready` script event). Big payloads are split to fit the 2048-character script event limit automatically.
+L72: ## 【31†#】Reporting progress
+L73: 
+L74:     `ba.emit(player, "fishing_plus:dawn_cast");     // progresses { trigger: "event", event: "fishing_plus:dawn_cast" }
+L75:     ba.award(player, "fishing_plus:root", "rod");  // completes one goal
+L76:     ba.grant(player, "fishing_plus:root");         // completes the whole advancement
+L77:     ba.revoke(player, "fishing_plus:root");
+L78:     ba.open(player, "fishing_plus:main");          // opens the screen on your tab`
+L79: Pass a value with the event and a goal can require it: `{ trigger: "event", event: "fishing_plus:catch", data: "salmon" }` only counts `ba.emit(player, "fishing_plus:catch", "salmon")`. Add `count` to need it several times.
+L80: ## 【32†#】Listening for completions
+L81: 
+L82:     `ba.onCompleted((e) => {
+L83:       // e.player, e.playerId, e.id, e.tab, e.frame
+L84:       if (e.id === "fishing_plus:dawn") e.player.sendMessage("The fish are biting!");
+L85:     });`
+L86: 
+L87: ## 【33†#】Definitions
+L88: 
+L89: Definitions are JSON: the 【20†tab, advancement and criteria fields】, with any 【21†built-in trigger】 plus `event`. Functions (`test`, custom triggers) aren't available here; use a 【24†script plugin】 for those.
+L90: ## 【34†#】The raw script events
+L91: 
+L92: If you'd rather not use the helper, send these with `system.sendScriptEvent`:
+L93: Event  | Message
+L94: --- | ---
+L95: `ba:register`  | `{"plugin": "ns", "tabs": [...], "advancements": [...], "english": {...}}`
+L96: `ba:award`  | `{"player": "<name or id>", "id": "<advancement>", "criterion": "<name>"}`
+L97: `ba:grant` / `ba:revoke`  | `{"player": ..., "id": ...}`
+L98: `ba:event`  | `{"player": ..., "event": "<name>", "data": ..., "amount": 1}`
+L99: `ba:open`  | `{"player": ..., "tab": "<tab id>"}`
+L100: `ba:remove`  | `{"id": "<advancement>"}`
+L101: BedrockAdvancements sends `ba:ready` once the world has loaded (re-send your `ba:register` on it) and `ba:completed` with `{"player", "playerId", "id", "tab", "frame"}` on every completion.
+L102: 
+L103: 【22†PreviousMap making】 【24†NextScript plugins】
+L104: #### On this page
+L105: 
+L106:   * 【29†Setup】
+L107:   * 【31†Reporting progress】
+L108:   * 【32†Listening for completions】
+L109:   * 【33†Definitions】
+L110:   * 【34†The raw script events】
+L111: 
+L112: 【0†BedrockAdvancements】
+L113: 
+L114: Java Edition advancements for Minecraft Bedrock, a creator for your own, and a community to share them with.
+L115: 
+L116: #### Make
+L117: 
+L118:   * 【1†The creator】
+L119:   * 【2†Community packs】
+L120:   * 【12†Creator guide】
+L121:   * 【19†For developers】
+L122:   * 【3†Help translate】
+L123: 
+L124: #### Play
+L125: 
+L126:   * 【5†Download】
+L127:   * 【6†Installing】
+L128:   * 【8†Commands】
+L129:   * 【11†FAQ】
+L130:   * 【35†Changelog】
+L131: #### myGen
+L132: 
+L133:   * 【36†mygen.co.uk†www.mygen.co.uk】
+L134:   * 【37†Discord†discord.mygen.co.uk】
+L135:   * 【38†Terms】
+L136:   * 【39†Privacy】
+L137: 
+L138: © 2026 myGen. BedrockAdvancements is made by myGen. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
+--------------------------------------------------------------------------------
+Tabs, advancements and criteria · BedrockAdvancements (https://bedrockadvancements.com/docs/definitions)
+citeturn10view1 [wordlim: 200] Crawled: today; Content type: text/html; Source: open({"ref_id":"https://bedrockadvancements.com/docs/definitions","lineno":null}); Total lines: 137
+L0: 【0†BedrockAdvancements】 【1†Creator】 【2†Community packs】 【3†Translate】 【4†Docs】 【5†Download】
+L1: 
+L2: 【1†Start creating】
+L3: 
+L4: [Button: ☰]
+L5: 
+L6: [Input: Search the docs]
+L7: 
+L8: #### Start here
+L9: 
+L10:   * 【4†Welcome】
+L11:   * 【6†Installing】
+L12:   * 【7†Playing】
+L13:   * 【8†Commands】
+L14:   * 【9†Admin menu】
+L15:   * 【10†Upgrading from v1】
+L16:   * 【11†FAQ】
+L17: 
+L18: #### The creator
+L19: 
+L20:   * 【12†Your first pack】
+L21:   * 【13†The editor】
+L22:   * 【14†Goals】
+L23:   * 【15†Images and add-ons】
+L24:   * 【16†Languages】
+L25:   * 【17†Exporting】
+L26:   * 【18†Sharing and remixing】
+L27: #### Developers
+L28: 
+L29:   * 【19†Data-only packs】
+L30:   * 【20†Definition reference】
+L31:   * 【21†Trigger reference】
+L32:   * 【22†Map making】
+L33:   * 【23†External packs】
+L34:   * 【24†Script plugins】
+L35:   * 【25†API reference】
+L36:   * 【26†Translating】
+L37: 
+L38: #### Community
+L39: 
+L40:   * 【27†Helping translate】
+L41:   * 【28†Guidelines】
+L42: 
+L43: Developers
+L44: 
+L45: # Tabs, advancements and criteria
+L46: 
+L47: The fields of a tab, an advancement and a criterion. The same in data-only packs, external packs and script plugins.
+L48: ## 【29†#】Ids
+L49: 
+L50: Tabs and advancements have ids of the form `namespace:path`. Inside your pack, ids without a namespace get yours, so `"root"` becomes `my_pack:root`. Refer to other packs' advancements by their full id, for example `"parent": "minecraft:story/root"`.
+L51: 
+L52: Built-in namespaces: `minecraft:` (the tabs `story`, `nether`, `end`, `adventure`, `husbandry`) and `bedrock:` (the `achievements` tab). Don't use them for your own content.
+L53: ## 【30†#】Tabs
+L54: Field  | Meaning
+L55: --- | ---
+L56: `id`  | The tab's id.
+L57: `title`  | Plain text or a lang key.
+L58: `icon`  | Texture path for the tab button.
+L59: `background`  | Texture tiled behind the tree, at its own pixel size. 16×16 textures look like Java.
+L60: `order`  | Position among tabs. The Java tabs are 0 to 4, achievements 100. Without it, tabs come after those at 1000 plus their registration order. The screen has room for 15 tabs plus About.
+L61: `visibility`  | `"java"` (default): advancements appear as their parents are done, so the tab appears once its first advancement is. `"first"`: the same, but each tree's first advancement shows from the start (unless it's hidden), so players can see where to begin; the creator uses this for new tabs. `"all"`: everything shows from the start. `"first"` needs BedrockAdvancements 2.0.1; older versions treat it as `"java"`.
+L62: `unlockedBy`  | An advancement id (or a list): the tab is hidden, and its progress paused, for each player until they have it. Must be in another tab. Checked against saved progress, so it also applies offline, on lecterns and in the admin view.
+L63: `hideBuiltIn`  | `true`: your pack replaces the built-in tabs, so the Java advancement tabs and Bedrock achievements are hidden while it's loaded. On any one of your tabs is enough (the creator puts it on all of them). Players keep their progress on the hidden tabs but make no more, and a world's admin can still show them under Built-in tabs in the admin menu's Settings. Needs BedrockAdvancements 2.0.3; older versions ignore it.
+L64: `iconPack`  | The uuid of your resource pack, if it has the tab's icons. BedrockAdvancements' menus (built with the data-driven UI) can only show images from a pack they name: icons load from it at their own paths, plus `.png`, and vanilla icons from copies under `textures/ba_icons/` (`textures/items/diamond` → `textures/ba_icons/items/diamond.png`). Without it, only BedrockAdvancements' own icons show there. The creator sets it for you.
+L65: `layout`  | Script plugins: `"tree"` (Java's automatic layout, default), `"grid"`, `"manual"`, or `"list"` (rows with each one's description, like the Bedrock achievements tab, and the quickest to open).
+L66: A tab appears once one of its root advancements (one without a `parent`) is visible.
+L67: ## 【31†#】Advancements
+L68: Field  | Meaning
+L69: --- | ---
+L70: `id`, `tab`  | Its id and the tab it's in.
+L71: `parent`  | The advancement it comes after. Omit for a root, which starts a new tree. Keep trees to 9 steps across (the screen's width, which doesn't scroll sideways): a 10th step is off the edge.
+L72: `title`, `description`  | Plain text or lang keys.
+L73: `icon`  | Texture path.
+L74: `frame`  | `"task"` (default), `"goal"` or `"challenge"`.
+L75: `hidden`  | `true`: stays hidden until completed, and so do the ones after it.
+L76: `toast`, `announce`  | `false` turns off the toast, or the chat message and Discord post.
+L77: `rewards`  | `{ "xp": 100, "commands": ["give @s diamond 1"] }`. Commands run as the player.
+L78: `criterion` / `criteria`  | Data-only packs: the first goal in `criterion`. Elsewhere: `criteria`, an object of named goals.
+L79: `requirements`  | `"all"` (default), `"any"`, or Java-style groups: `[["a", "b"], ["c"]]` means (a or b) and c.
+L80: `requires`  | Any N of the goals (or groups), like "visit 17 of these biomes".
+L81: `discordIcon`  | An image URL for its Discord post. Without one, built-in and vanilla icons are shown from bedrockadvancements.com; the creator fills it in for your own images.
+L82: ## 【32†#】Criteria
+L83: 
+L84: A criterion is one goal: a `trigger` and that trigger's fields (see the 【21†trigger reference】), plus:
+L85: 
+L86: Field  | Meaning
+L87: --- | ---
+L88: `name`  | Its name within the advancement. Used by `award` and in progress.
+L89: `count`  | Do it N times (event triggers). The tooltip shows a counter.
+L90: `label`  | Its line in the progress checklist (text or a lang key).
+L91: `advancement`  | `ba:criterion` items only: which advancement it belongs to.
+L92: ## 【33†#】Matching ids
+L93: 
+L94: Fields that name items, blocks, mobs or biomes take:
+L95: 
+L96:   * an id: `"diamond"` or `"minecraft:diamond"` (`minecraft:` is implied);
+L97:   * a tag: `"#minecraft:logs"` (item and block tags);
+L98:   * a mob family: `"family:monster"`;
+L99:   * `"*"` for anything;
+L100:   * a list of any of these: any of them counts.
+L101: 【19†PreviousData-only packs】 【21†NextTrigger reference】
+L102: #### On this page
+L103: 
+L104:   * 【29†Ids】
+L105:   * 【30†Tabs】
+L106:   * 【31†Advancements】
+L107:   * 【32†Criteria】
+L108:   * 【33†Matching ids】
+L109: 
+L110: 【0†BedrockAdvancements】
+L111: 
+L112: Java Edition advancements for Minecraft Bedrock, a creator for your own, and a community to share them with.
+L113: 
+L114: #### Make
+L115: 
+L116:   * 【1†The creator】
+L117:   * 【2†Community packs】
+L118:   * 【12†Creator guide】
+L119:   * 【19†For developers】
+L120:   * 【3†Help translate】
+L121: 
+L122: #### Play
+L123: 
+L124:   * 【5†Download】
+L125:   * 【6†Installing】
+L126:   * 【8†Commands】
+L127:   * 【11†FAQ】
+L128:   * 【34†Changelog】
+L129: #### myGen
+L130: 
+L131:   * 【35†mygen.co.uk†www.mygen.co.uk】
+L132:   * 【36†Discord†discord.mygen.co.uk】
+L133:   * 【37†Terms】
+L134:   * 【38†Privacy】
+L135: 
+L136: © 2026 myGen. BedrockAdvancements is made by myGen. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
+--------------------------------------------------------------------------------

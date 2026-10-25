@@ -1,0 +1,164 @@
+{
+  "negative": {
+    "task_id": "0c91332ac750",
+    "role": "code",
+    "state": "failed",
+    "created": 1792912324.056963,
+    "updated": 1792912336.845304,
+    "worker_id": "gemini-1",
+    "objective": "Explicit Gemini High. Tiny synthetic LIVE BRIDGE acceptance task only. Change owned reviews/bridge-preflight-2026-10-24/live_fixture.txt from VALUE = 0 to VALUE = 1 plus newline, with a native edit tool. Run only exact supplied wrapper index1 with workspace cwd for acceptance. Do not modify any othe",
+    "result": {
+      "worker_id": "gemini-1",
+      "model": "gemini-3.8-flash-high",
+      "reasoning_effort": "high",
+      "error": "Dependency smoke command 0 failed; inspect preflight.json",
+      "failure_phase": "preflight",
+      "completed": 1792912336.844251,
+      "preflight": {
+        "status": "failed",
+        "phase": "smoke",
+        "permission_mode": "implementation",
+        "stages": [
+          {
+            "stage": "static",
+            "status": "passed"
+          },
+          {
+            "stage": "access",
+            "exit_status": 0,
+            "stdout_tail": "{\"reads\": [\"reviews/bridge-preflight-2026-10-24/live_fixture.txt\"], \"writes\": [\"reviews/bridge-preflight-2026-10-24/live_fixture.txt\"], \"git_write_denied\": true}\n",
+            "stderr_tail": ""
+          },
+          {
+            "stage": "smoke",
+            "command_index": 0,
+            "exit_status": 1,
+            "stdout_tail": "",
+            "stderr_tail": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    import deliberately_missing_preflight_dependency\nModuleNotFoundError: No module named 'deliberately_missing_preflight_dependency'\n"
+          }
+        ],
+        "started": 1792912335.695078,
+        "command_index": 0,
+        "error": "PreflightError: Dependency smoke command 0 failed; inspect preflight.json",
+        "completed": 1792912336.843379
+      },
+      "resource_usage": {
+        "peak_process_tree_rss_bytes": 9371648
+      }
+    },
+    "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/0c91332ac750",
+    "needs_codex_review": true,
+    "integration_status": "not_integrated"
+  },
+  "positive": {
+    "task_id": "901de8835e5f",
+    "role": "code",
+    "state": "succeeded",
+    "created": 1792912336.95914,
+    "updated": 1792912372.44324,
+    "worker_id": "gemini-1",
+    "objective": "Explicit Gemini High. Tiny synthetic LIVE BRIDGE acceptance task only. Change owned reviews/bridge-preflight-2026-10-24/live_fixture.txt from VALUE = 0 to VALUE = 1 plus newline, with a native edit tool. Run only exact supplied wrapper index1 with workspace cwd for acceptance. Do not modify any othe",
+    "result": {
+      "worker_id": "gemini-1",
+      "model": "gemini-3.8-flash-high",
+      "reasoning_effort": "high",
+      "preflight": {
+        "status": "passed",
+        "phase": "complete",
+        "permission_mode": "implementation",
+        "stages": [
+          {
+            "stage": "static",
+            "status": "passed"
+          },
+          {
+            "stage": "access",
+            "exit_status": 0,
+            "stdout_tail": "{\"reads\": [\"reviews/bridge-preflight-2026-10-24/live_fixture.txt\"], \"writes\": [\"reviews/bridge-preflight-2026-10-24/live_fixture.txt\"], \"git_write_denied\": true}\n",
+            "stderr_tail": ""
+          },
+          {
+            "stage": "smoke",
+            "command_index": 0,
+            "exit_status": 0,
+            "stdout_tail": "dependency smoke ready\n",
+            "stderr_tail": ""
+          }
+        ],
+        "started": 1792912347.946313,
+        "command_index": 0,
+        "completed": 1792912349.3570461,
+        "native_cli_verified": true,
+        "qualification": {
+          "fingerprint": "6e22e4d7ad04207dc0c7654a09d4c4c543e4cf5e857ece936421e237fa001fb9",
+          "cache_hit": true,
+          "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/probes/headless-preflight-bc64360fc525"
+        }
+      },
+      "timeout_seconds": 1800,
+      "effective_timeout_seconds": null,
+      "acceptance_reserve_seconds": 0,
+      "model_timeouts_enabled": false,
+      "baseline_digest": "fa1423378b66d6774031b2745ba4d62b23c95dd876f847043bcce1857dea6159",
+      "baseline_head": "a5374ea3d2a2b21729fc9adbd7309dad8c761ee1",
+      "attempt": 1,
+      "started": 1792912349.9676511,
+      "attempts": [
+        {
+          "kind": "ok",
+          "process_exit": 0,
+          "status": "SUCCESS",
+          "response": "### Outcome\nLIVE_PREFLIGHT_OK\n\n### Changed Files\n- [live_fixture.txt](file:///Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/901de8835e5f/workspace/reviews/bridge-preflight-2026-10-24/live_fixture.txt): Updated content from `VALUE = 0\\n` to `VALUE = 1\\n`.\n\n### Acceptance Tests Run\n- Command: `/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/901de8835e5f/run-command 1`\n- Underlying command: `python3 -I -c \"from pathlib import Path;assert Path('reviews/bridge-preflight-2026-10-24/live_fixture.txt').read_text().strip()==\\\"VALUE = 1\\\"\"`\n- Result: Exit code 0 (clean pass, assertion satisfied).\n\n### Limitations / Disagreements\n- None. Task completed within assigned scope and owned paths.\n",
+          "denied_actions": [],
+          "usage": {
+            "input_tokens": 42806,
+            "output_tokens": 2089,
+            "thinking_tokens": 1655,
+            "cache_read_tokens": 0,
+            "total_tokens": 44895
+          },
+          "conversation_id": "9672d8e9-cb03-416a-b6c2-590de3f39d80",
+          "duration_seconds": 18.363088,
+          "response_truncated": false
+        }
+      ],
+      "usage": {
+        "input_tokens": 42806,
+        "output_tokens": 2089,
+        "thinking_tokens": 1655,
+        "cache_read_tokens": 0,
+        "total_tokens": 44895
+      },
+      "response": "### Outcome\nLIVE_PREFLIGHT_OK\n\n### Changed Files\n- [live_fixture.txt](file:///Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/901de8835e5f/workspace/reviews/bridge-preflight-2026-10-24/live_fixture.txt): Updated content from `VALUE = 0\\n` to `VALUE = 1\\n`.\n\n### Acceptance Tests Run\n- Command: `/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/901de8835e5f/run-command 1`\n- Underlying command: `python3 -I -c \"from pathlib import Path;assert Path('reviews/bridge-preflight-2026-10-24/live_fixture.txt').read_text().strip()==\\\"VALUE = 1\\\"\"`\n- Result: Exit code 0 (clean pass, assertion satisfied).\n\n### Limitations / Disagreements\n- None. Task completed within assigned scope and owned paths.\n",
+      "denied_actions": [],
+      "process_exit": 0,
+      "provider_status": "SUCCESS",
+      "checks": [
+        {
+          "argv": [
+            "python3",
+            "-I",
+            "-c",
+            "from pathlib import Path;assert Path('reviews/bridge-preflight-2026-10-24/live_fixture.txt').read_text().strip()==\"VALUE = 1\""
+          ],
+          "exit_status": 0,
+          "stdout_tail": "",
+          "stderr_tail": ""
+        }
+      ],
+      "response_truncated": false,
+      "changed_files": [
+        "reviews/bridge-preflight-2026-10-24/live_fixture.txt"
+      ],
+      "patch_sha256": "1247c0cbc121f493bff54305b73c83580fc487457aabff9f7dda0dbdd1bbc74c",
+      "completed": 1792912372.441584,
+      "semantic_acceptance": "Pending Codex review; execution and declared automatic checks passed",
+      "resource_usage": {
+        "peak_process_tree_rss_bytes": 194211840
+      }
+    },
+    "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/901de8835e5f",
+    "needs_codex_review": true,
+    "integration_status": "not_integrated"
+  }
+}

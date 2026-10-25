@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "baseline_files_checked": 870,
+  "changed_baseline_files": [
+    "src/seed_search/catalog/refinement_worker_fast.py",
+    "src/seed_search/catalog/harvest_native.py",
+    "src/seed_search/catalog/extract.py"
+  ],
+  "missing_files": [],
+  "timed_source_exact": true,
+  "native_vendor_unchanged": true,
+  "snapshot_id": "cd76367cbd7a679322048d534821f3017e98c9d7f57e7569568f65183074109d",
+  "live_config_unchanged": true,
+  "harvest_logical_sha256": "6b356b6af704c0160639594439c2e5ca79533ba56fee5c212ace6974d7a8932b",
+  "legacy_databases_unchanged": true,
+  "personal_status": "completed",
+  "personal_pid": 8918,
+  "catalog_pid": 36961,
+  "vite_pid": 17880,
+  "live_catalog_state": "paused",
+  "live_jobs": 0,
+  "new_profile": "/Users/lucasraicu/Downloads/minecraft-catalog-serial-20261024/profiles/native-4",
+  "new_profile_state": "paused",
+  "new_profile_threads": 4,
+  "scratch_bytes": 161433338,
+  "integrated_checks": 208
+}

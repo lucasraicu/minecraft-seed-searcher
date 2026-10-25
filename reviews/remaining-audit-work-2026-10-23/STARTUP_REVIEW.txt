@@ -1,0 +1,63 @@
+Actual baseline222world measurements: old CLI eager snapshots enumeration24.95s; current-only parent priming3.28s. Pool constructor plus repeated parent priming10.23s. Current per-worker startup deadline5s succeeded but sequential two workers plus parent exceeds planned total5s. Proposed bounded correction: constructor uses ThreadPoolExecutor(max_workers=workers) with map(self._spawn,range(workers)); context waits all bounded starts before exceptclose cleanup. Existing _condition guards arrays and child ownership. CLI avoids repeated parent full index priming when query_workers is already ready; explicit query_processes=0 still validates current via _query_snapshot. No weakening perworker5s/query10s/caps. Needed tests realspawn both readiness, simultaneous failure cleanup; existing parent death/respawn tests. Is this safe/simple and within approved startup optimization? Find source-based races/alternatives. Source below only main and startup-failure tests; full worker source separate.
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--root', required=True)
+    parser.add_argument('--host', default='127.0.0.1')
+    parser.add_argument('--port', type=int, default=3001)
+    parser.add_argument('--public', action='store_true', default=False)
+    parser.add_argument('--allowed-host', action='append', dest='allowed_hosts', default=None)
+    parser.add_argument('--allowed-origin', action='append', dest='allowed_origins', default=None)
+    parser.add_argument('--query-processes', type=int, choices=(0, 1, 2), default=2)
+    parser.add_argument('--max-connections', type=int, default=16)
+    parser.add_argument('--read-deadline', type=float, default=10.0)
+    args = parser.parse_args(argv)
+
+    catalog = CatalogService(args.root, query_processes=args.query_processes)
+    previous = None
+
+    def stop(*_):
+        raise KeyboardInterrupt
+
+    try:
+        from .automation_query import available
+        if available(args.root):
+            from .store import AutomationStore
+            store = AutomationStore(args.root)
+            # Historical snapshots are validated when requested, not at startup.
+            catalog._query_snapshot(store, store._binding()['snapshot_id'])
+        if threading.current_thread() is threading.main_thread():
+            previous = signal.signal(signal.SIGTERM, stop)
+
+        handler_cls = make_handler(
+            catalog,
+            public=args.public,
+            allowed_origins=args.allowed_origins,
+            allowed_hosts=args.allowed_hosts,
+            read_deadline_seconds=args.read_deadline,
+        )
+        with SmallBoundedHTTPServer(
+            (args.host, args.port),
+            handler_cls,
+            max_connections=args.max_connections,
+            read_deadline_seconds=args.read_deadline,
+        ) as server:
+            mode_str = "Public" if args.public else "Private"
+            print(f'{mode_str} Catalog backend http://{args.host}:{server.server_port}', flush=True)
+            try:
+                server.serve_forever()
+            except KeyboardInterrupt:
+                pass
+    finally:
+        catalog.close()
+        if previous is not None:
+            signal.signal(signal.SIGTERM, previous)
+
+
+if __name__ == '__main__':
+    main()
+def test_startup_failure_does_not_leave_owned_children(tmp_path):
+    import multiprocessing
+    before={p.pid for p in multiprocessing.active_children()}
+    with pytest.raises((EOFError,OSError)):
+        CatalogService(tmp_path/'absent',query_processes=2)
+    assert {p.pid for p in multiprocessing.active_children()}==before

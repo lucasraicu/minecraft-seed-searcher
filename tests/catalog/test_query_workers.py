@@ -297,3 +297,26 @@ def test_startup_failure_does_not_leave_owned_children(tmp_path):
     with pytest.raises((EOFError,OSError)):
         CatalogService(tmp_path/'absent',query_processes=2)
     assert {p.pid for p in multiprocessing.active_children()}==before
+
+
+def test_two_startups_overlap_and_partial_failure_reaps_children(catalog,monkeypatch):
+    import multiprocessing
+    import threading
+    root,_=catalog;before={p.pid for p in multiprocessing.active_children()}
+    original=query_workers.QueryWorkerPool._spawn
+    barrier=threading.Barrier(2,timeout=2)
+    def overlap(self,slot):
+        barrier.wait()
+        original(self,slot)
+    monkeypatch.setattr(query_workers.QueryWorkerPool,'_spawn',overlap)
+    service=CatalogService(root,query_processes=2)
+    try:assert service.query_workers.status()['ready']==2
+    finally:service.close()
+    assert {p.pid for p in multiprocessing.active_children()}==before
+    def partial(self,slot):
+        if slot==1:raise OSError('injected second startup failure')
+        original(self,slot)
+    monkeypatch.setattr(query_workers.QueryWorkerPool,'_spawn',partial)
+    with pytest.raises(OSError,match='injected second'):
+        CatalogService(root,query_processes=2)
+    assert {p.pid for p in multiprocessing.active_children()}==before

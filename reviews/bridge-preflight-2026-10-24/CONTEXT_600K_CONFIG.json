@@ -1,0 +1,11 @@
+{
+  "model": "gpt-6.1-sol",
+  "configured_total_window": 631579,
+  "usable_window_target": 600000,
+  "effective_context_window_percent": 95,
+  "auto_compact_token_limit": 540000,
+  "catalog_max_context_window": 872000,
+  "codex_config_parse": "passed",
+  "backup": "/Users/lucasraicu/.codex/backups/config-before-600k-1792914038.toml",
+  "live_session_effective_window": "Not changed or claimed; restart Codex and inspect new session telemetry to confirm."
+}

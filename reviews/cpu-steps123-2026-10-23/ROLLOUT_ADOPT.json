@@ -1,0 +1,34 @@
+{
+  "status": "PASS",
+  "phase": "adopt",
+  "before": {
+    "control": "paused",
+    "harvest_logical_sha256": "6b356b6af704c0160639594439c2e5ca79533ba56fee5c212ace6974d7a8932b",
+    "current_sha256": "053eb480eae4e0dcde7c9caa68040c736c68a649fbe604228592d0340d1d59c0",
+    "configuration_sha256": "2d2109a3d4e06cd0b56addc132e0a61565a735516fbcc26ec7fe475b243ad972"
+  },
+  "legacy_database_files_unchanged": {
+    "catalog.sqlite": {
+      "bytes": 90112,
+      "sha256": "844bfc3ed8251511dc2f4afab6e93bc6a94770a9f62257531f09de0a565cd2ee"
+    },
+    "pilot.sqlite": {
+      "bytes": 4386816,
+      "sha256": "e1abb0083a161501af5c39234d7f977c844e64dffbaf39323d0bee208291be37"
+    }
+  },
+  "personal_result_sha256": "97521558f78165fb0b0234cc13f547174a180a37cc467be7278f08c30f2b8102",
+  "new_pid": 36961,
+  "startup_seconds": 3.4623946310020983,
+  "old_pid": 36778,
+  "original_pid": 9200,
+  "snapshot_id": "cd76367cbd7a679322048d534821f3017e98c9d7f57e7569568f65183074109d",
+  "personal_pid": 8918,
+  "vite_pid": 17880,
+  "after": {
+    "control": "paused",
+    "harvest_logical_sha256": "6b356b6af704c0160639594439c2e5ca79533ba56fee5c212ace6974d7a8932b",
+    "current_sha256": "053eb480eae4e0dcde7c9caa68040c736c68a649fbe604228592d0340d1d59c0",
+    "configuration_sha256": "2d2109a3d4e06cd0b56addc132e0a61565a735516fbcc26ec7fe475b243ad972"
+  }
+}

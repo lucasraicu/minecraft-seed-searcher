@@ -1,0 +1,22 @@
+{
+  "economy": {
+    "diamondToCoinRate": 10,
+    "maxBalanceCoins": 2000000000,
+    "minPriceCoins": 1,
+    "maxPriceCoins": 9999,
+    "maxLotsPerStall": 10,
+    "maxStallsPerAccount": 1,
+    "maxShardBytes": 30000,
+    "maxAuditLogEntries": 100
+  },
+  "bank": {
+    "layoutConfig": "config/bank-layout.json",
+    "requireExternalClaim": true,
+    "overworldCardRadius": 1024,
+    "maintenanceDefault": false
+  },
+  "permissions": {
+    "adminLevel": "Operator",
+    "commandPrefix": "!econ"
+  }
+}

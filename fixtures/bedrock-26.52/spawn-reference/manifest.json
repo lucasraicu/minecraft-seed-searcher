@@ -1,0 +1,8 @@
+{
+  "revision": "spawn-reference-fixture-v1",
+  "source": "Retained spawn-validation-2026-10-17 observations and persisted metadata; identical hashes verified across three preserved workspaces on 2026-10-22.",
+  "files": {
+    "bds-cohort.json": "f04d85325274db2c225c06f0b2f3dbf9a0bee26bc44018bb67e51c6d45748db1",
+    "persisted-metadata.json": "f7e47f246c7c0043227c97d4e1b8009b8d086019987fdef8e98386b048941163"
+  }
+}

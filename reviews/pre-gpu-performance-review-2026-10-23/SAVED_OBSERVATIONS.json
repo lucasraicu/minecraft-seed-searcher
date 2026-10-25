@@ -1,0 +1,81 @@
+{
+  "scope": "Two saved worlds; active registry and extension; two alternating summary pairs; ten fixed center/size evaluations per world. No new extraction, publication, or production dispatch change. Component timings, not end-to-end or population throughput.",
+  "snapshot_worlds": 222,
+  "worlds": [
+    {
+      "world_id": "0042faf2bf91bf770fdafc90838893a6d7bc6ec8b884bf9576eb7cfcb519e44e",
+      "seed": "8395430397596713336",
+      "biome_points": {
+        "nether": 400,
+        "overworld": 102400
+      },
+      "summary_trials": [
+        {
+          "implementation": "original",
+          "seconds": 2.719377172063105
+        }
+      ],
+      "realm_trials": [
+        {
+          "implementation": "original",
+          "seconds": 0.872563190991059
+        },
+        {
+          "implementation": "candidate",
+          "seconds": 0.08584593411069363
+        }
+      ],
+      "summary_failure": {
+        "implementation": "candidate",
+        "exception": "KeyError",
+        "message": "'nether'",
+        "extension_dimensions": [
+          "overworld"
+        ]
+      },
+      "summary_rows": 246,
+      "summary_medians": {
+        "original": 2.719377172063105
+      }
+    },
+    {
+      "world_id": "fff015b2cbc44c613598fe1c484d4ffdab994513dc9464a767a8cc6bf28d2543",
+      "seed": "1372239888906548435",
+      "biome_points": {
+        "nether": 400,
+        "overworld": 102400
+      },
+      "summary_trials": [
+        {
+          "implementation": "original",
+          "seconds": 3.0071965330280364
+        }
+      ],
+      "realm_trials": [
+        {
+          "implementation": "original",
+          "seconds": 0.13277872500475496
+        },
+        {
+          "implementation": "candidate",
+          "seconds": 0.09246346808504313
+        }
+      ],
+      "summary_failure": {
+        "implementation": "candidate",
+        "exception": "KeyError",
+        "message": "'nether'",
+        "extension_dimensions": [
+          "overworld"
+        ]
+      },
+      "summary_rows": 246,
+      "summary_medians": {
+        "original": 3.0071965330280364
+      }
+    }
+  ],
+  "elapsed_seconds": 13.122068805037998,
+  "summary_acceptance": "FAIL: candidate raised on saved production data",
+  "realm_acceptance": "PASS for twenty compared fixed centers; not full search parity"
+}

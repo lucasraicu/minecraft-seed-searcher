@@ -1,0 +1,13 @@
+{
+  "head": "a5374ea3d2a2b21729fc9adbd7309dad8c761ee1",
+  "production_preimages": {
+    "src/seed_search/catalog/extract.py": "92a6a88b3d6cec8712d6e56dd40db8a369a111e41d74b3bde4989fafcb47f1ad",
+    "src/seed_search/catalog/harvest_native.py": "14c6061c4fad5a377bb2cf1013a42690e5b1f0e047bde8b668cc33e53b063d1f",
+    "src/seed_search/catalog/refinement_worker_fast.py": "f5a95d99ab563392eeaa83189cb6c17f6f5af144cdcb1d5af97465cb170a6538",
+    "src/seed_search/catalog/native_execution.py": "c3e5acf7c17fe1c8201b638b3fa6f1206f6a66d437e5979c70929bcddbf1fffc",
+    "src/seed_search/catalog/accelerators.py": "a0467b6b784566b4776629ba473ffaf618780fce1a0a29c662657a3be6583c49"
+  },
+  "live_processes": " 8918    09:53:45   0.0 /Library/Frameworks/Python.framework/Versions/3.13/Resources/Python.app/Contents/MacOS/Python -u -m seed_search.web.server 3000\n17880 01-20:47:46   0.0 node /Users/lucasraicu/Downloads/minecraft-seed-searcher/web-ui/node_modules/.bin/vite --host 127.0.0.1 --port 5173\n36961    01:44:52   0.0 /Library/Frameworks/Python.framework/Versions/3.13/Resources/Python.app/Contents/MacOS/Python -u -m seed_search.catalog.http_server --root /Users/lucasraicu/.local/share/antigravity-worker-mcp/treasure-activation-approved-20261022/catalog --port 3001 --query-processes 2\n",
+  "worker_task": "30941a2b5728",
+  "state": "plan_review_pending; no implementation or benchmarks started"
+}

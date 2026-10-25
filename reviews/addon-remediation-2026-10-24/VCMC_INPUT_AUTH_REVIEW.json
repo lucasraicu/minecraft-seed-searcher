@@ -1,0 +1,49 @@
+{
+  "required_response": "JSONonly no tools.",
+  "trusted_channel": false,
+  "evidence": [
+    {
+      "anchor": "OFFSET 175508: VCMCRuntime['worldBridgeCommands']&&system['afterEvents']['scriptEventReceive']['subscribe'](({id:_0x2ecf31,sourceEntity:_0x1923bb,message:_0x45690e})=>{_0x63e754['applyBridgeEvent'](_0x2ecf31,_0x1923bb,_0x45690e);});",
+      "meaning": "External input route subscribes to scriptevent without checking sourceType (e.g. ScriptEventSource.Server). It unpacks only id, sourceEntity, and message, passing sourceEntity directly to applyBridgeEvent."
+    },
+    {
+      "anchor": "OFFSET 34121: if(_0x2f4dd3==='vcmc:bridge_verify_result'){this['receiveVerificationResult'](_0x8a179c,String(_0x44e354||'')['trim']());return;}",
+      "meaning": "applyBridgeEvent dispatches vcmc:bridge_verify_result directly into receiveVerificationResult(_0x8a179c, payload) without verifying whether _0x8a179c is the host, an operator, or a server."
+    },
+    {
+      "anchor": "OFFSET 41966: static['receiveVerificationResult'](_0xa19a,_0x362067){if(!(_0xa19a instanceof Player)||!_0xa19a['isValid'])return;try{this['_applyVerificationResult'](_0xa19a,_0x559130(_0x362067));}catch(_0x44931e){console['warn']('[VCMC]\\x20Invalid\\x20WORLD\\x20verification\\x20result:\\x20'+_0x44931e);}}",
+      "meaning": "The gate only checks (_0xa19a instanceof Player) && _0xa19a['isValid']. It does NOT verify HMAC, signature, roomToken, commandPermissionLevel, or host identity before delegating to _applyVerificationResult."
+    },
+    {
+      "anchor": "OFFSET 136855-138335: startup customCommandRegistry registrations",
+      "meaning": "Registers vcmc:capabilities and vcmc:identity with CommandPermissionLevel['Any'], and vcmc:stt and vcmc:admin with CommandPermissionLevel['GameDirectors']. No custom command vcmc:bridge_verify_result is registered here; verification downlink routes via scriptEventReceive."
+    },
+    {
+      "anchor": "OFFSET 9790: refreshBridgeHostIdentity() checking CommandPermissionLevel['Host']",
+      "meaning": "Code explicitly identifies the local host player via CommandPermissionLevel['Host'] and caches bridgeHostGamertag, demonstrating that host-based gating is supported by the addon model but omitted from receiveVerificationResult."
+    },
+    {
+      "anchor": "OFFSET 4910: static ['roomToken']='' and static ['pendingVerifications']=[]",
+      "meaning": "roomToken is declared as a static field but is unused in applyBridgeEvent and receiveVerificationResult. pendingVerifications exists, but its validation logic is encapsulated in _applyVerificationResult (truncated in snippets)."
+    }
+  ],
+  "host_trust_vs_cryptography": "A full HMAC or asymmetric cryptographic scheme is unnecessary if the local Bedrock bridge host is trusted within the world boundary. However, the channel is currently NOT trusted because no host/server-only gate exists in code: scriptEventReceive ignores sourceType, and receiveVerificationResult accepts any valid Player entity.",
+  "real_blockers": [
+    "Lack of sourceType gate: scriptEventReceive does not restrict input to ScriptEventSource.Server.",
+    "Server-incompatible entity check: receiveVerificationResult requires sourceEntity to be an instanceof Player. Direct server console/WebSocket scriptevents (which have sourceEntity undefined) are dropped, while any player-initiated scriptevent passes.",
+    "Missing host/operator authorization: neither bridgeHostGamertag nor CommandPermissionLevel['Host'] is verified before calling _applyVerificationResult.",
+    "Incomplete snippet visibility: the definition of _applyVerificationResult, handling of pendingVerifications, and implementations of VCMCRuntime.registerCommands/registerInbound are truncated or external."
+  ],
+  "minimal_patch_if_needed": [
+    {
+      "file": "reviews/addon-remediation-2026-10-24/VCMC_INPUT_AUTH_SOURCE.txt",
+      "old": "static['receiveVerificationResult'](_0xa19a,_0x362067){if(!(_0xa19a instanceof Player)||!_0xa19a['isValid'])return;try{this['_applyVerificationResult'](_0xa19a,_0x559130(_0x362067));}catch(_0x44931e){console['warn']('[VCMC]\\x20Invalid\\x20WORLD\\x20verification\\x20result:\\x20'+_0x44931e);}}",
+      "new": "static['receiveVerificationResult'](_0xa19a,_0x362067){if(!(_0xa19a instanceof Player)||!_0xa19a['isValid'])return;if(_0xa19a['name']!==this['bridgeHostGamertag']&&_0xa19a['commandPermissionLevel']!==CommandPermissionLevel['Host'])return;try{this['_applyVerificationResult'](_0xa19a,_0x559130(_0x362067));}catch(_0x44931e){console['warn']('[VCMC]\\x20Invalid\\x20WORLD\\x20verification\\x20result:\\x20'+_0x44931e);}}"
+    }
+  ],
+  "tests_needed": [
+    "Run /scriptevent vcmc:bridge_verify_result {\"verified\":true} from a non-host player with cheats enabled to observe if _applyVerificationResult processes the forged payload.",
+    "Execute /scriptevent vcmc:bridge_verify_result from headless server console to verify that sourceEntity=undefined is dropped by if(!(_0xa19a instanceof Player)).",
+    "Inspect _applyVerificationResult implementation to determine if pendingVerifications already enforces a nonce/challenge matching check."
+  ]
+}

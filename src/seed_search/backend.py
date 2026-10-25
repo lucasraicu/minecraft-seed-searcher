@@ -117,7 +117,9 @@ def sweep_raw(start,count,families,threads=1,mode="reference"):
     return out
 
 class Backend:
-    def __init__(self, seed: str | int, raw_cache_entries: int = 0):
+    def __init__(self, seed: str | int, raw_cache_entries: int = 0, *, threads: int | None = None):
+        if threads is not None and (type(threads) is not int or not 1 <= threads <= 36):
+            raise ValueError('Native threads must be 1–36')
         self.native_work={}
         self.seed = parse_seed(seed)
         if isinstance(raw_cache_entries,bool) or not isinstance(raw_cache_entries,int) or not 0<=raw_cache_entries<=256:
@@ -125,9 +127,13 @@ class Backend:
         self.raw_cache_entries=raw_cache_entries
         ensure_runtime_validated(ffi, lib)
         with _LOCK:
+            selected = _NATIVE_THREADS if threads is None else threads
+            if selected > 1 and not lib.ss_openmp_enabled():
+                raise ValueError('Native threading requires an explicitly built OpenMP runtime')
+            self.native_threads = selected
             ptr = lib.ss_create(self.seed & MASK64)
-            if ptr != ffi.NULL and _NATIVE_THREADS>1:
-                if lib.ss_set_threads(ptr,_NATIVE_THREADS)!=0:
+            if ptr != ffi.NULL and selected>1:
+                if lib.ss_set_threads(ptr,selected)!=0:
                     lib.ss_destroy(ptr)
                     raise ValueError('Native thread configuration unavailable')
         if ptr == ffi.NULL:

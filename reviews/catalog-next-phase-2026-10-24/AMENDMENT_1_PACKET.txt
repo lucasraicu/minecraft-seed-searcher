@@ -1,0 +1,247 @@
+# Amendment 1 — publication scaling before remaining continuous tests
+
+Status: DRAFT for independent Gemini High critique and user approval. Original
+A–E plan/caps approved; this changes order and the growth-optimization gate, not
+resource caps or live activation. No Stage C implementation started.
+
+## Completed evidence and reason
+
+Stage A integrated: sparse20.767→16.734s(19.42%less),dense21.151→18.246s(13.74%less),
+12fixed-work records,119exact acknowledgement states each,8savedworlds/40states,
+clone/compaction/process-kill tests;185primary checks pass. Live source/config/data
+preserved. Full report in progress; no overall completion claimed.
+
+Stage B first12-world real-clock campaign completed in311.215s,0.038559world/s,
+12attempted/completed/retained. Publication times after retained world1..12:
+1.524,3.455,4.581,6.542,8.413,9.457,11.053,12.867,14.607,16.330,18.515,21.290s.
+Sum publication~128.6s; summary derivation35.65s. These are measured stage times,
+not database engine attribution. Publication iterates every retained receipt,
+validates/rebuilds bundles and serializes/compresses projections each generation.
+
+Larger24-world starting-root preflight failed after7.42s on a fixture assertion:
+restaging historical bundles can change compressed CAS references. Corrected
+setup to copy/check original compressed artifacts and validate identical decoded
+bundles, with a bounded one-world proof; no silent hash normalization. The larger
+cohort has NOT run and no processes were killed. Both failed and successful setup
+attempts are charged. B budget already~342s/1200s before fixture proof. Using the
+observed publication growth to estimate a12job run starting at24 suggests~829s,
+plus setup and personal/query controls: it will not fit B's remaining cap. This
+estimate is a budget warning, not a production capacity extrapolation.
+
+## Requested sequence and scope
+
+A completed → B diagnostic completed → C measured publication optimization →
+finish B's two starting-size arms/coexistence on selected implementation → D → E.
+Original caps A1200/B1200/C900/D1200/E1200 +900correctness remain, never reset or
+transfer failed work. ExistingBfresh is pre-C baseline; repeat fresh12worlds after
+qualified C, then run larger24+12withheld and original9short personal controls.
+Project the complete remaining B workload after C before any mandatory matrix;
+if it still cannot fit, stop and present actual options. D/E remain in scope and
+are not declared done. No GPU/device execution, migration or live restart.
+
+C targets measured repeated publication work, not speculative new summary math.
+Use new source-bound, opt-in publication_fast.py alongside automation.py and
+native_execution.py profile binding (tests included). Keep store.py,artifacts.py,
+models.py,codec.py,read_views.py and scorer/validation oracles byte-unchanged so
+historical view validator IDs and immutable projection meanings remain stable.
+The existing AutomationStore.artifacts property creates a new ArtifactStore on
+each access; use an opt-in subclass/owned store instance for runner-local cache
+state rather than globally monkeypatching or assuming shared property instances.
+
+Prototype a bounded runner-local metadata cache of verified canonical bundle
+validation tokens and deterministic put_json results. Key by full canonical
+content hash, codec/compression level, registry/source-validator identity and
+root. Never use mutable object identity. On a hit, verify existing compressed
+CAS bytes against the cached manifest before reuse; reject corruption explicitly,
+recreate missing/pruned immutable objects from supplied canonical data only under
+the normal writer rules. Entry-to-world/observation/registry/extension bindings
+must still be checked on every bundle access. No cache of unchecked arbitrary
+caller dictionaries, no returned mutable aliases, no weakening get_json's hash /
+length/codec checks. Bound/evict cache metadata; no retained decoded-world corpus
+or unbounded RAM. Caches expire with the runner and do not alter backup/GC data.
+
+Initial validation must execute the existing unchanged validator. A cache hit is
+a proof reuse for byte-identical content, not a skip based on filename/stat alone.
+All corruption, missing-object, source-change, shared-root and stale-entry cases
+get meaningful tests. Enable via explicit publication revision in new execution
+profiles and bind the helper source transitively. Historical configs keep the
+original store implementation; no old checkpoint/config repin. Build before
+benchmarks in isolated snapshot, verify important results independently.
+
+## Revised C qualification (because fresh one-world roots hide O(N) cost)
+
+1. Freeze an8-world subset of B's existing checkpoint observations. Reuse exact
+   observations, summaries, offers and input order for three counterbalanced
+   before/after PUBLICATION sequences (48publication events total). Same actual
+   canonical data, fresh private roots; compare every generation's full manifest,
+   all packed projection payloads/source/evidence bindings, exact objective winners
+   and durable receipts. This replays existing facts to isolate publication; it is
+   NOT full native extraction throughput or new discoveries. Target>=25% median
+   cumulative publication reduction, no failed/corrupt/changed results.
+2. Retain the complete sparse/dense full native12record matrix to guard full-path
+   correctness and no>3% median regression in either case. Growth-only optimization
+   need not improve a fresh one-world root by5%; requiring that would reject a
+   scaling fix for a workload the earlier gate did not cover. Trace exact native
+   work and final outputs as before. All checkpoint producer/codec modules remain
+   byte-identical to qualified A; therefore disable qualification-only historical
+   acknowledgement archives in BOTH C timing arms (reuse A's checkpoint oracles,
+   rerun focused format/binding checks). No durability/work reduction.
+3. On qualification, integrate only scoped code and exact source pins, then finish
+   B with real native recomputation on both fresh and larger roots, actual query /
+   personal overlap and the unchanged stated limits. Report native, publication,
+   summary, total and completed/retained counts separately; no claim of repeated
+   large-campaign statistical certainty. If C does not qualify, leave it isolated
+   and ask how to finish B within its remaining budget; no relaxed success claim.
+
+C preflight proposal:8world publisher baseline roughly50–70s/sequence from observed
+curve; three pairs plus12native records~240s, setup/fault reserve~150s should fit
+900s. These are planning estimates; update from actual setup/pilot results before
+mandatory qualification. Do not treat a tuning pilot as a qualification replicate.
+No additional experiment cap requested. Correctness commands remain<=120s each
+and900s aggregate. MaxRSS6GiB/scratch12GiB, existing per-job caps unchanged.
+
+Codex implements/integrates/tests; one Gemini High neutral amendment critique,
+read-only with no file ownership/commands. Primary report/handoff will distinguish
+completed A, partial B, pending C/D/E and all retained failures. This amendment
+requires user approval under AGENTS before changing the approved sequencing/gate.
+
+--- src/seed_search/catalog/store.py:699 ---
+    def __init__(self,root):
+        from .ingestion import verify_no_symlinks
+        self.root=verify_no_symlinks(Path(root).absolute())
+        for name in _FORBIDDEN_PERSONAL_FILES:
+            if (self.root/name).exists():raise ValueError('Personal database root prohibited')
+        self.base=verify_no_symlinks(self.root/'automation')
+        self.objects_dir=self.base/'objects';self.snapshots_dir=self.base/'snapshots'
+        self.current_path=self.base/'current.json';self.quarantine_dir=self.base/'quarantine'
+        self.generations_dir=self.base/'generations'
+        self._artifacts=None
+        self._query_validator=None
+
+    @property
+    def artifacts(self):
+        if self._artifacts is None:self._artifacts=ArtifactStore(self.objects_dir)
+        return self._artifacts
+
+    @staticmethod
+    def _sha(value):
+        if not isinstance(value,str) or not _HEX64_RE.fullmatch(value):raise ValueError('Invalid SHA identity')
+        return value
+
+    def _query_validator_id(self):
+        if self._query_validator is None:
+            import hashlib
+            folder=Path(__file__).parent
+            self._query_validator=registry.digest([registry.REGISTRY_REVISION_V2,
+                {name:hashlib.sha256((folder/name).read_bytes()).hexdigest() for name in
+                 ('codec.py','anchors.py','geometry.py','models.py')}])
+        return self._query_validator
+
+    def _read(self,path,*,max_bytes=16384):
+--- src/seed_search/catalog/store.py:737 ---
+    def _bundle(self,value,entry=None):
+        from .models import validate_observation_v2
+        from .codec import validate_summary_v2
+        v3=isinstance(value,dict) and value.get('revision')=='catalog-world-bundle-v3'
+        fields={'revision','observation','summaries'}
+        if not isinstance(value,dict) or set(value)!=(fields|{'registry','extension_artifact'} if v3 else fields) or value['revision'] not in ('catalog-world-bundle-v2','catalog-world-bundle-v3'):
+            raise ValueError('Invalid world bundle')
+        obs=validate_observation_v2(value['observation']);oid=registry.digest(obs);wid=models.world_id(obs['identity'])
+        if entry is not None and (entry['world_id']!=wid or entry['identity']!=obs['identity'] or entry['observation_id']!=oid):
+            raise ValueError('World bundle source mismatch')
+        extension=None
+        if v3:
+            from .codec import validate_summary_v3
+            from .registry import digest
+            if not isinstance(value['registry'],dict) or value['registry'].get('revision')!='catalog-features-v3':raise ValueError('Invalid bundle registry')
+            if value['extension_artifact'] is not None:
+                extension=self.artifacts.get_json(value['extension_artifact'])
+                from .biome_extension import validate_extension
+                validate_extension(extension,obs)
+        rows=value['summaries']
+        if not isinstance(rows,list) or len(rows)>1024:raise ValueError('Summary count cap')
+        seen=set()
+        for row in rows:
+            if v3:
+                validate_summary_v3(row,registry=value['registry'])
+                expected_extension=registry.digest(extension) if extension is not None else None
+                if row['source_extension_id']!=expected_extension:raise ValueError('Extension source differs')
+                if entry is not None and 'registry_revision' in entry and any(row[k]!=entry[k] for k in ('registry_revision','sampling_profile_revision','source_extension_id')):raise ValueError('V3 snapshot binding differs')
+            else:validate_summary_v2(row)
+            if row['world_id']!=wid or row['seed']!=obs['identity']['seed'] or row['source_observation_id']!=oid:
+                raise ValueError('Summary source mismatch')
+            if row['layout_id'] in seen:raise ValueError('Duplicate layout')
+            seen.add(row['layout_id'])
+        return value
+
+    def stage(self,observation,summaries,*,extension=None,registry_v3=None):
+        value=dict(revision='catalog-world-bundle-v2',observation=observation,summaries=summaries)
+        if registry_v3 is not None:
+--- src/seed_search/catalog/store.py:953 ---
+    def publish(self,ledger,*,fault=None,registry_v3=None,sampling_profile_revision=None,historically_complete=False):
+        from .ingestion import atomic_json,verify_no_symlinks
+        members=ledger.members();worlds=[]
+        v3=getattr(ledger,'policy_contract',None) is not None
+        if v3 and registry_v3 is None:raise ValueError('V3registry required')
+        winning=sorted({row['world_id'] for row in members})
+        if winning!=sorted(ledger.retained_worlds()):raise ValueError('Retained union differs')
+        for wid in winning:
+            receipt=ledger.receipt(wid)
+            if receipt is None:raise ValueError('Missing winning receipt')
+            entry={key:receipt[key] for key in ('world_id','identity','observation_id','artifact')}
+            bundle=self._bundle(self.artifacts.get_json(entry['artifact']),entry)
+            if v3:
+                source=bundle['summaries'][0]
+                if bundle['registry']!=registry_v3:raise ValueError('Mixed snapshot registries')
+                entry.update({k:source[k] for k in ('registry_revision','sampling_profile_revision','source_extension_id')})
+            entry['summary_artifacts']={str(side):self.artifacts.put_json(dict(
+                revision='catalog-query-projection-v5' if v3 else 'catalog-query-projection-v3',
+                **(dict(registry=registry_v3,sampling_profile_revision=entry['sampling_profile_revision'],source_extension_id=entry['source_extension_id']) if v3 else {}),
+                world_id=wid,identity=entry['identity'],
+                observation_id=entry['observation_id'],bundle_sha256=entry['artifact']['sha256'],
+                summary_validator_sha256=self._query_validator_id(),
+                row_count=sum(r['border_side']==side for r in bundle['summaries']),
+                border_side=side,rows=self._pack_query_rows([r for r in bundle['summaries'] if r['border_side']==side],registry_v3) if v3 else [r for r in bundle['summaries'] if r['border_side']==side])) for side in (2048,4096,8192)}
+            worlds.append(entry)
+        extra={}
+        if v3:
+            from .reserve_policy import reserve_metadata
+            extra=dict(policy_contract=ledger.policy_contract,registry=registry_v3,
+                sampling_profile_revision=sampling_profile_revision,reserve_policy=reserve_metadata(historically_complete=historically_complete))
+--- src/seed_search/catalog/artifacts.py:135 ---
+    def put_json(self, payload: dict, codec: str = "gzip", *, compression_level: int = 9) -> dict:
+        """Deterministically serialize, compress, and atomically publish a JSON dictionary."""
+        if not isinstance(payload, dict):
+            raise ValueError("Payload must be a JSON dictionary")
+
+        try:
+            uncompressed = json.dumps(
+                payload,
+                sort_keys=True,
+                separators=(",", ":"),
+                allow_nan=False
+            ).encode("utf-8")
+        except (ValueError, TypeError) as exc:
+            raise ValueError(f"Non-JSON or nonfinite payload: {exc}") from exc
+
+        uncompressed_len = len(uncompressed)
+        if uncompressed_len > self.max_bytes:
+            raise ValueError(f"Uncompressed payload size {uncompressed_len} exceeds max_bytes {self.max_bytes}")
+
+        if type(compression_level) is not int or not 1 <= compression_level <= 9:
+            raise ValueError("Compression level must be1..9")
+        if codec == "gzip":
+            compressed = gzip.compress(uncompressed, compresslevel=compression_level, mtime=0)
+        elif codec == "zlib":
+            compressed = zlib.compress(uncompressed, level=compression_level)
+        else:
+            raise ValueError(f"Unsupported codec: {codec}")
+
+        compressed_len = len(compressed)
+        if compressed_len > self.max_bytes:
+            raise ValueError(f"Compressed payload size {compressed_len} exceeds max_bytes {self.max_bytes}")
+
+        sha256_hex = hashlib.sha256(compressed).hexdigest()
+        relative_key = f"{sha256_hex[:2]}/{sha256_hex}.json.gz"
+
+        manifest = {

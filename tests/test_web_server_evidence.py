@@ -156,6 +156,7 @@ def test_resume_uses_saved_identity_and_new_durable_rate(monkeypatch,tmp_path):
     result=manager.resume_sweep(name)
     assert result['ok']
     manager.monitor_thread.join(timeout=5)
+    assert calls[0][0] == server.sys.executable
     assert 'resume' in calls[0] and '--count' not in calls[0] and '--start-index' not in calls[0]
     assert calls[0][calls[0].index('--run')+1]==str(directory)
     assert manager.scanned_count==4 and manager.resume_baseline==4

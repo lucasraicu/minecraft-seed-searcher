@@ -1,0 +1,39 @@
+{
+  "status": "INTEGRATED",
+  "files": [
+    {
+      "path": "src/seed_search/backend.py",
+      "before_sha256": "e8c15a8e19dcb0c6dac885baf2798c35a56c9f23adb233386918bead16dd8adc",
+      "after_sha256": "c1afae851b4f86110a2ec3501ea460c5a5b8e3d22a87b3757a382221d16d7c15"
+    },
+    {
+      "path": "src/seed_search/catalog/refinement_worker_fast.py",
+      "before_sha256": null,
+      "after_sha256": "f5a95d99ab563392eeaa83189cb6c17f6f5af144cdcb1d5af97465cb170a6538"
+    },
+    {
+      "path": "src/seed_search/catalog/native_execution.py",
+      "before_sha256": null,
+      "after_sha256": "c3e5acf7c17fe1c8201b638b3fa6f1206f6a66d437e5979c70929bcddbf1fffc"
+    },
+    {
+      "path": "src/seed_search/catalog/automation.py",
+      "before_sha256": "1485561293b5d0c1d7c75fced96a45ec0e97ae200e6bbf1235fccdbaa6817938",
+      "after_sha256": "ef1e43a31fb015d211440c1bec6e6f8b2449d7fbcd346aba6dd8a5226e39afd9"
+    },
+    {
+      "path": "src/seed_search/catalog/harvest_native.py",
+      "before_sha256": "598d12380774ba021f9c8a853d1af0641528d898c4c55649105d2d9281d92f5d",
+      "after_sha256": "14c6061c4fad5a377bb2cf1013a42690e5b1f0e047bde8b668cc33e53b063d1f"
+    },
+    {
+      "path": "tests/catalog/test_native_execution.py",
+      "before_sha256": null,
+      "after_sha256": "f8eaff4efc976fc34c956441c8bd0d91d193e907be40e6e177f00b1dc94599c8"
+    }
+  ],
+  "reference": "/Users/lucasraicu/Downloads/minecraft-catalog-openmp-20261023/reference",
+  "timed_source": "/Users/lucasraicu/Downloads/minecraft-catalog-openmp-20261023/TIMED_SOURCE.json",
+  "native_vendor_unchanged": true,
+  "live_services_restarted": false
+}

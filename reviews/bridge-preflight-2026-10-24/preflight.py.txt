@@ -1,0 +1,122 @@
+"""Coordinator setup checks. No model calls and no changes retained in source files."""
+from __future__ import annotations
+import asyncio,hashlib,json,os,shutil,stat,sys,time,uuid
+from pathlib import Path
+from isolation import ROOT,permission_grants,relpath,owned,changed_files,run_git
+
+class PreflightError(ValueError):
+    pass
+
+def safe_path(work,name):
+    relpath(name)
+    p=work/name.rstrip('/')
+    for q in [p,*p.parents]:
+        if q==work:break
+        if q.is_symlink():raise PreflightError('Symlink path rejected: '+name)
+    if not p.resolve().is_relative_to(work.resolve()):raise PreflightError('Path escapes workspace: '+name)
+    return p
+
+def save(root,report):
+    tmp=root/'preflight.json.tmp';tmp.write_text(json.dumps(report,indent=2)+'\n');tmp.replace(root/'preflight.json')
+
+# Runs inside the actual task profile. Existing files are opened for writing but
+# not truncated or altered. New probes are removed before returning.
+ACCESS_PROBE='''import json,os,pathlib,sys,uuid
+w=pathlib.Path.cwd();req=json.loads(sys.argv[1]);done=[]
+for name in req['reads']:
+ p=w/name
+ with p.open('rb') as f:f.read(1)
+for name in req['writes']:
+ p=w/name.rstrip('/')
+ if name.endswith('/'):
+  p.mkdir(parents=True,exist_ok=True);p=p/('.preflight-'+uuid.uuid4().hex)
+ if p.exists():
+  with p.open('r+b') as f:
+   data=f.read(1);f.seek(0);f.write(data);f.flush();os.fsync(f.fileno())
+ else:
+  try:
+   with p.open('xb') as f:f.write(b'preflight')
+  finally:
+   if p.exists():p.unlink()
+ done.append(name)
+# A negative boundary check also runs for read-only workers.
+for p in [w/'.git/config',w/req['unowned_guard']]:
+ try:
+  with p.open('r+b') as f:pass
+ except PermissionError:pass
+ else:raise RuntimeError('Sandbox allowed unowned write '+str(p))
+print(json.dumps({'reads':req['reads'],'writes':done,'git_write_denied':True}))
+'''
+
+def source_changes(work):
+    # Include prepared ignored dependencies, preserving their initial hashes/modes.
+    result={}
+    for name in changed_files(work):
+        p=safe_path(work,name)
+        if p.is_file():result[name]=(hashlib.sha256(p.read_bytes()).hexdigest(),stat.S_IMODE(p.stat().st_mode))
+        else:result[name]=None
+    return result
+
+async def run(manager,task_id,root,spec,role,prof,env,cfg):
+    report={'status':'running','phase':'static','permission_mode':'implementation' if spec.owned_paths else 'read_only','stages':[],'started':time.time()}
+    save(root,report)
+    work=root/'workspace'
+    try:
+        settings_path=root/'home/.gemini/antigravity-cli/settings.json'
+        settings=json.loads(settings_path.read_text())
+        expected=permission_grants(root,spec.permitted_commands,spec.owned_paths)
+        if settings.get('permissions',{}).get('allow')!=expected or settings.get('toolPermission')!='request-review' or settings.get('allowNonWorkspaceAccess') is not False:
+            raise PreflightError('Effective CLI grants do not match task contract')
+        if json.loads((root/'commands.json').read_text())!={'workspace':str(work),'commands':spec.permitted_commands}:
+            raise PreflightError('Immutable wrapper mapping does not match task contract')
+        if not os.access(root/'run-command',os.X_OK):raise PreflightError('Missing executable command wrapper')
+        reads=list(spec.context_files)
+        for name in reads:
+            if not safe_path(work,name).is_file():raise PreflightError('Missing relevant file: '+name)
+        if not reads:
+            reads=[name for name in run_git(work,'ls-files','-z').decode().split('\0') if name and (work/name).is_file()][:1]
+        for name in spec.owned_paths:
+            p=safe_path(work,name)
+            if name.endswith('/'):
+                p.mkdir(parents=True,exist_ok=True)
+            else:
+                p.parent.mkdir(parents=True,exist_ok=True)
+                if p.exists() and not p.is_file():raise PreflightError('Owned file is not regular: '+name)
+        if spec.owned_paths and not spec.preflight_commands:
+            raise PreflightError('Writable assignments require explicit preflight_commands for dependency readiness; use a setup smoke, not a failing baseline acceptance test')
+        setup_baseline=source_changes(work)
+        for index,cmd in enumerate(spec.permitted_commands):
+            if not shutil.which(cmd[0],path=env.get('PATH')):raise PreflightError(f'Command {index}: executable unavailable: {cmd[0]}')
+            # Verify simple script arguments; package imports and build toolchains
+            # are checked by the explicitly declared dependency smoke commands.
+            if cmd[0] in {'node','python','python3'} and len(cmd)>1 and not cmd[1].startswith('-'):
+                p=safe_path(work,cmd[1])
+                if not p.is_file() and (cmd in spec.preflight_commands or not owned(cmd[1],spec.owned_paths)):
+                    raise PreflightError(f'Command {index}: missing script: {cmd[1]}')
+        report['stages'].append({'stage':'static','status':'passed'})
+        report['phase']='access';save(root,report)
+        guard=work/('.preflight-unowned-'+uuid.uuid4().hex)
+        guard.write_text('synthetic readonly boundary')
+        if not reads:reads=[guard.name]
+        try:
+            argv=['/usr/bin/sandbox-exec','-f',str(prof),sys.executable,str(ROOT/'worker_exec.py'),str(spec.cpu_seconds),sys.executable,'-I','-c',ACCESS_PROBE,json.dumps({'reads':reads,'writes':spec.owned_paths,'unowned_guard':guard.name})]
+            rc,out,err=await manager.subprocess(task_id,argv,work,env,cfg['check_timeout_seconds'],65536,spec.memory_mb)
+        finally:
+            guard.unlink(missing_ok=True)
+        stage={'stage':'access','exit_status':rc,'stdout_tail':out[-3000:],'stderr_tail':err[-3000:]};report['stages'].append(stage)
+        if rc:raise PreflightError('Sandbox read/write access probe failed')
+        report['phase']='smoke'
+        for cmd in spec.preflight_commands:
+            index=spec.permitted_commands.index(cmd)
+            report['command_index']=index;save(root,report)
+            argv=['/usr/bin/sandbox-exec','-f',str(prof),sys.executable,str(ROOT/'worker_exec.py'),str(spec.cpu_seconds),str(root/'run-command'),str(index)]
+            rc,out,err=await manager.subprocess(task_id,argv,work,env,cfg['check_timeout_seconds'],65536,spec.memory_mb)
+            report['stages'].append({'stage':'smoke','command_index':index,'exit_status':rc,'stdout_tail':out[-3000:],'stderr_tail':err[-3000:]})
+            if rc:raise PreflightError(f'Dependency smoke command {index} failed; inspect preflight.json')
+        # Smokes are setup-only and cannot silently change the implementation baseline.
+        if source_changes(work)!=setup_baseline:raise PreflightError('Setup smoke changed the source baseline (including ignored files)')
+        report.update(status='passed',phase='complete',completed=time.time(),native_cli_verified=False)
+        save(root,report);return report
+    except BaseException as e:
+        report.update(status='cancelled' if isinstance(e,asyncio.CancelledError) else 'failed',error=type(e).__name__+': '+str(e)[:2000],completed=time.time())
+        save(root,report);raise

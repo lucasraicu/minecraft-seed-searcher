@@ -1,0 +1,184 @@
+{
+  "objective": "Approved A\u2013E catalog roadmap",
+  "stage": "COMPLETE: approved A-E roadmap delivered and verified",
+  "approval": "I approve",
+  "base": "/Users/lucasraicu/Downloads/minecraft-catalog-next-20261024",
+  "caps": {
+    "A": 1200,
+    "B": 1320,
+    "C": 900,
+    "D": 1200,
+    "E": 1200,
+    "tests": 900
+  },
+  "prototype": "qualified source integrated; live config unchanged",
+  "review_task": "9b4b7c0f2e29",
+  "baseline_writes": 119,
+  "baseline_checkpoint_bytes": 151291293,
+  "pilot_pipeline_seconds": 17.82084119191859,
+  "pilot_acknowledgements_exact": 119,
+  "live_unchanged": true,
+  "next": "No required work remains in this roadmap. Keep live paused/default1. Future CPU serving/summary implementation or GPU execution requires its own reviewed concrete plan.",
+  "A": {
+    "sparse": 19.418734361665113,
+    "dense": 13.73543975376126
+  },
+  "selected_source": "/Users/lucasraicu/Downloads/minecraft-catalog-next-20261024/after-D",
+  "source_review": "9b4b7c0f2e29 failed permission_denied/empty, not counted",
+  "A_primary_checks": 185,
+  "B_continuous_fresh_seconds": 311.2148384900065,
+  "B_publication_first_last": [
+    1.5237776219146326,
+    21.28978387604002
+  ],
+  "B_starting_fixture": "failed compressed-reference identity check; fixed-copy one-world proof PASS",
+  "amendment": "AMENDMENT_1.md approved: Yes I approve",
+  "amendment_review": "fa94f3c3240b succeeded/High/exit0/denied[]",
+  "experiments_running": false,
+  "C_focused_checks": 55,
+  "C_source": "/Users/lucasraicu/Downloads/minecraft-catalog-next-20261024/candidate-C",
+  "C_failure": "First replay preflight correctly rejected historical config under new source; saved receipt evidence now read without repinning",
+  "C": {
+    "status": "PASS",
+    "publication_events": 48,
+    "publication_medians": {
+      "before": 60.023097670054995,
+      "after": 17.615018252050504
+    },
+    "publication_reduction_percent": 70.6529337274799,
+    "all_generations_exact": true,
+    "native_medians": {
+      "sparse": {
+        "before": 17.262954075005837,
+        "after": 17.01474339107517
+      },
+      "dense": {
+        "before": 17.52738078404218,
+        "after": 18.050289193051867
+      }
+    },
+    "native_records": 12,
+    "native_change_percent": {
+      "sparse": -1.4378227669042842,
+      "dense": 2.9833802063898185
+    }
+  },
+  "C_primary_checks": 192,
+  "B_spent_seconds": 457.56265373399947,
+  "B_ready_fixture": "/Users/lucasraicu/Downloads/minecraft-catalog-next-20261024/B-C-starting24",
+  "B_preflight": "743.448381 projected vs742.437346 remaining; stopped before matrix",
+  "amendment2": "APPROVED: B1320 seconds only; prior457.562654 spend retained",
+  "D_additional_review": "9b13550c8d4c succeeded/High/exit0/denied[]; D_DESIGN_REVIEW.md reconciles risks; no worker edits/checks",
+  "budgets": {
+    "A": {
+      "cap_seconds": 1200,
+      "consumed_seconds": 670.6017018241109
+    },
+    "B": {
+      "cap_seconds": 1320,
+      "consumed_seconds": 1093.6601314650616
+    },
+    "C": {
+      "cap_seconds": 900,
+      "consumed_seconds": 638.1857957190368
+    },
+    "D": {
+      "cap_seconds": 1200,
+      "consumed_seconds": 1081.697785250959
+    },
+    "E": {
+      "cap_seconds": 1200,
+      "consumed_seconds": 277.8408065857366
+    },
+    "tests": {
+      "cap_seconds": 900,
+      "consumed_seconds": 285.16891384389913
+    }
+  },
+  "verification_incident": "Preservation self-check initially rejected its own active tests ledger; corrected to allow only exact current PID/label, foreign running entries still reject. Failure retained/charged.",
+  "B_C_fresh_seconds": 205.25900365691632,
+  "B_C_fresh_worlds_per_second": 0.0584627216648562,
+  "B_C_starting24_seconds": 289.18630777997896,
+  "B_C_starting24_worlds_per_second": 0.0414957405560499,
+  "B_C_retained_growth": [
+    24,
+    36
+  ],
+  "B": {
+    "status": "PASS",
+    "fresh": {
+      "seconds": 205.25900365691632,
+      "worlds_per_second": 0.0584627216648562,
+      "attempted": 12,
+      "completed": 12,
+      "retained_worlds": 12,
+      "failed": 0,
+      "on_disk_bytes": 117679144
+    },
+    "starting24": {
+      "seconds": 289.18630777997896,
+      "worlds_per_second": 0.0414957405560499,
+      "attempted": 12,
+      "completed": 12,
+      "retained_worlds": 36,
+      "failed": 0,
+      "on_disk_bytes": 188733375
+    },
+    "personal_rates": {
+      "0": 74013.44234549429,
+      "1": 66994.44705380099,
+      "2": 68107.23385728603
+    },
+    "personal_loss_percent": {
+      "1": 9.483406080382895,
+      "2": 7.9799132441889515
+    },
+    "query_http_seconds": {
+      "samples": 6,
+      "p50": 4.267294849967584,
+      "p95_nearest_rank": 6.721506696077995,
+      "maximum": 6.721506696077995
+    },
+    "all_personal_fingerprints_exact": true,
+    "all_catalog_overlap_positive": true,
+    "budget": 1093.6601314650616
+  },
+  "D_tests": "Initial schema-order defect fixed;10PASS including SIGKILL recovery;192serialregressionsPASS",
+  "D_matrix": "First paired full manifests exact;71.526s serial vs56.038s twochild; remaining pairs pending",
+  "D_provisional": "Three pairs provisional median71.526vs57.215s (+25.01% throughput), preserved source D-provisional-source. Hardened totalworlddeadline includes buffer wait; rerunning fullmatrix on finalsource beforeadoption.",
+  "D_budget_spent": 440.55690932506695,
+  "D_final_matrix": "3counterbalanced4worldpairs: median71.424655vs55.609321s, +28.4401% throughput; controls pending",
+  "D_controls_incident": "First controls launched with default180s whole-suite limit; intentionally stopped owned run via SIGINT at44.34s (finally stopped owned children); charged48s. Restart v2 with250s command limit, unchanged1200s stagecap, unique roots/runs.",
+  "D": {
+    "status": "QUALIFIED",
+    "gates": {
+      "throughput": true,
+      "personal": true,
+      "query_p95": true
+    },
+    "full_parity": true,
+    "commit_order": [
+      "35bfcf7b4db9097a47784f26a6dd77498f3dd4c6d55fc11822f7e02a363c1024",
+      "41a19ca9e79784f9631ae92c639833aae76de891233a1b578642537e61d18dc8",
+      "4c66c7876acb3c80e1a3d5e59c4d372ebb9807ddff29b0eb88552877a85fe3c3",
+      "c2fcade2c03db39f981a171710e3c1a9487e70aabf14a55ac11f89fa6cca581d"
+    ],
+    "matrix_medians": {
+      "1": 71.42465453792829,
+      "2": 55.60932111402508
+    },
+    "throughput_gain_percent": 28.440076424372073,
+    "additional_personal_loss_percent": 4.907357656794876,
+    "query_p95": {
+      "1": 6.485837521031499,
+      "2": 3.934548125951551
+    },
+    "query_p95_regression_percent": -39.33631372674588,
+    "default_world_workers": 1,
+    "source": "/Users/lucasraicu/Downloads/minecraft-catalog-next-20261024/candidate-D"
+  },
+  "status": "complete",
+  "D_primary_checks": 203,
+  "E": "Database/GPU assessment complete. Keep SQLite+CAS; no experimental index adopted. All native-backed Backend operations7.95-8.54%wall in2diagnostics; optimistic infinite-removal bound1.086-1.093x.",
+  "verification": "FINAL_VERIFICATION.json PASS;203primary+11coordinator checks; live config/data/processes unchanged"
+}

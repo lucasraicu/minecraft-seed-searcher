@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "records": 12,
+  "medians": {
+    "sparse": {
+      "before": 20.76707003102638,
+      "after": 16.7343678670004
+    },
+    "dense": {
+      "before": 21.150849592057057,
+      "after": 18.2456873889314
+    }
+  },
+  "reductions": {
+    "sparse": 19.418734361665113,
+    "dense": 13.73543975376126
+  },
+  "acknowledged_checkpoints": {
+    "sparse": 119,
+    "dense": 119
+  }
+}

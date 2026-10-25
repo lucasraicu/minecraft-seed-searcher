@@ -1,0 +1,483 @@
+TAP version 13
+# Subtest: saveAllData refuses before successful load and does not write head
+ok 1 - saveAllData refuses before successful load and does not write head
+  ---
+  duration_ms: 4.977887
+  ...
+# Subtest: migration normalizes missing dimension, blank welcomeMessage, and retains custom text and members
+ok 2 - migration normalizes missing dimension, blank welcomeMessage, and retains custom text and members
+  ---
+  duration_ms: 2.71141
+  ...
+# Subtest: large Unicode legacy backup >32767 bytes chunks properly and verifies without overwriting
+ok 3 - large Unicode legacy backup >32767 bytes chunks properly and verifies without overwriting
+  ---
+  duration_ms: 3.756051
+  ...
+# Subtest: legacy backup failure halts migration, retains valid original claims in memory, and freezes writes
+ok 4 - legacy backup failure halts migration, retains valid original claims in memory, and freezes writes
+  ---
+  duration_ms: 1.340773
+  ...
+# Subtest: bad payload shape, missing claims, or future schema freezes storage and never resets to empty
+ok 5 - bad payload shape, missing claims, or future schema freezes storage and never resets to empty
+  ---
+  duration_ms: 4.835546
+  ...
+# Subtest: failed chunk write does not commit and preserves exact prior generation upon reload
+ok 6 - failed chunk write does not commit and preserves exact prior generation upon reload
+  ---
+  duration_ms: 3.40841
+  ...
+# Subtest: failed head write does not advance generation and freezes until reload
+ok 7 - failed head write does not advance generation and freezes until reload
+  ---
+  duration_ms: 1.976823
+  ...
+# Subtest: mandatory non-blank welcomeMessage default preserving valid text
+ok 8 - mandatory non-blank welcomeMessage default preserving valid text
+  ---
+  duration_ms: 1.315121
+  ...
+# Subtest: getClaimAt correctly resolves dimension matches and objects
+ok 9 - getClaimAt correctly resolves dimension matches and objects
+  ---
+  duration_ms: 1.375713
+  ...
+# Subtest: ProducerJS Tests: milestone-bridge producers
+    # Subtest: LandClaim milestone-bridge producer (\#4 Homestead)
+        # Subtest: verifies owner bed tap rejected and sleep observed emits once
+        ok 1 - verifies owner bed tap rejected and sleep observed emits once
+          ---
+          duration_ms: 4.37524
+          ...
+        # Subtest: rejects bedrock interaction as not a bed block
+        ok 2 - rejects bedrock interaction as not a bed block
+          ---
+          duration_ms: 1.197855
+          ...
+        # Subtest: rejects claim member who is not owner
+        ok 3 - rejects claim member who is not owner
+          ---
+          duration_ms: 1.0585
+          ...
+        # Subtest: clears active candidates and stops polling when isStorageReady becomes false
+        ok 4 - clears active candidates and stops polling when isStorageReady becomes false
+          ---
+          duration_ms: 1.217608
+          ...
+        # Subtest: clears candidate when player moves away or disconnects
+        ok 5 - clears candidate when player moves away or disconnects
+          ---
+          duration_ms: 2.284457
+          ...
+        1..5
+    ok 1 - LandClaim milestone-bridge producer (\#4 Homestead)
+      ---
+      duration_ms: 11.114944
+      type: 'suite'
+      ...
+    # Subtest: WorldBorder milestone-bridge producer (\#6 Bounced Back)
+        # Subtest: emits event preserving unrounded from 1024.1 coordinate with safe geometry
+        ok 1 - emits event preserving unrounded from 1024.1 coordinate with safe geometry
+          ---
+          duration_ms: 1.563923
+          ...
+        # Subtest: handles Nether repulsion with canonical dimension name
+        ok 2 - handles Nether repulsion with canonical dimension name
+          ---
+          duration_ms: 1.131601
+          ...
+        # Subtest: rejects teleport attempt if player is not at destination (validatedTP current ~ to)
+        ok 3 - rejects teleport attempt if player is not at destination (validatedTP current ~ to)
+          ---
+          duration_ms: 0.921304
+          ...
+        # Subtest: rejects attempt if from was not outside, to was outside, or current loc is outside
+        ok 4 - rejects attempt if from was not outside, to was outside, or current loc is outside
+          ---
+          duration_ms: 1.182992
+          ...
+        # Subtest: rejects invalid player or non-finite coordinate values
+        ok 5 - rejects invalid player or non-finite coordinate values
+          ---
+          duration_ms: 1.11523
+          ...
+        1..5
+    ok 2 - WorldBorder milestone-bridge producer (\#6 Bounced Back)
+      ---
+      duration_ms: 6.350552
+      type: 'suite'
+      ...
+    1..2
+ok 10 - ProducerJS Tests: milestone-bridge producers
+  ---
+  duration_ms: 19.415614
+  type: 'suite'
+  ...
+# Subtest: persistent quota regression scenarios
+ok 11 - persistent quota regression scenarios
+  ---
+  duration_ms: 9.772385
+  ...
+# Subtest: actual verified-result hook requires pending matching code and emits once
+ok 12 - actual verified-result hook requires pending matching code and emits once
+  ---
+  duration_ms: 3.078394
+  ...
+# Subtest: wrong identity, code, expired pending request or failed result cannot emit link
+ok 13 - wrong identity, code, expired pending request or failed result cannot emit link
+  ---
+  duration_ms: 4.15771
+  ...
+# [Claims] Storage head corrupted; freezing storage: SyntaxError: Unexpected token 'i', "invalid" is not valid JSON
+#     at JSON.parse (<anonymous>)
+#     at Object.loadAllData (database.js:205:29)
+#     at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/landclaim/tests/protection.test.js:120:18)
+#     at Test.runInAsyncScope (node:async_hooks:206:9)
+#     at Test.run (node:internal/test_runner/test:796:25)
+#     at Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+#     at Test.postRun (node:internal/test_runner/test:889:19)
+#     at Test.run (node:internal/test_runner/test:835:12)
+#     at async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+# Subtest: actual claim lookup isolates Overworld, Nether and End including legacy claims
+ok 14 - actual claim lookup isolates Overworld, Nether and End including legacy claims
+  ---
+  duration_ms: 6.847842
+  ...
+# Subtest: entry cannot mute name, welcome or outline, and dimension change exits claim
+ok 15 - entry cannot mute name, welcome or outline, and dimension change exits claim
+  ---
+  duration_ms: 3.35078
+  ...
+# Subtest: TNT protection cannot be disabled by owner flag and does not leak dimensions
+ok 16 - TNT protection cannot be disabled by owner flag and does not leak dimensions
+  ---
+  duration_ms: 2.104389
+  ...
+# Subtest: claim creation is denied outside Overworld before any confirmation or mutation
+ok 17 - claim creation is denied outside Overworld before any confirmation or mutation
+  ---
+  duration_ms: 2.389926
+  ...
+# Subtest: Nether block deletion cannot erase a legacy Overworld block log
+ok 18 - Nether block deletion cannot erase a legacy Overworld block log
+  ---
+  duration_ms: 1.717319
+  ...
+# Subtest: PvP owner setting cancels player damage without suppressing mob damage or potion effects
+ok 19 - PvP owner setting cancels player damage without suppressing mob damage or potion effects
+  ---
+  duration_ms: 1.351201
+  ...
+# Subtest: visitor block placement is canceled before mutation rather than deleting/refunding a placed block
+ok 20 - visitor block placement is canceled before mutation rather than deleting/refunding a placed block
+  ---
+  duration_ms: 1.60185
+  ...
+# Subtest: corrupt storage pauses Overworld mutations instead of leaving claims unprotected
+ok 21 - corrupt storage pauses Overworld mutations instead of leaving claims unprotected
+  ---
+  duration_ms: 4.153216
+  ...
+# Subtest: owners can change PvP and visitor interaction while TNT remains forced off
+ok 22 - owners can change PvP and visitor interaction while TNT remains forced off
+  ---
+  duration_ms: 9.088909
+  ...
+# Subtest: blank welcome is rejected and the invalid draft is retained for correction
+ok 23 - blank welcome is rejected and the invalid draft is retained for correction
+  ---
+  duration_ms: 1.480554
+  ...
+# Subtest: valid welcome saves trimmed text with no mute-entry toggle
+ok 24 - valid welcome saves trimmed text with no mute-entry toggle
+  ---
+  duration_ms: 1.10726
+  ...
+# Subtest: ownership change while a form is open prevents saving
+ok 25 - ownership change while a form is open prevents saving
+  ---
+  duration_ms: 1.811966
+  ...
+# Subtest: claim directory works without teleport points and menus have no fast travel
+ok 26 - claim directory works without teleport points and menus have no fast travel
+  ---
+  duration_ms: 2.08021
+  ...
+# Subtest: Config Defaults: chaseDamage is 14 and all destructive toggles are false
+ok 27 - Config Defaults: chaseDamage is 14 and all destructive toggles are false
+  ---
+  duration_ms: 0.995943
+  ...
+# Subtest: Destructive Guards: all destructive mutations are disallowed by policy
+ok 28 - Destructive Guards: all destructive mutations are disallowed by policy
+  ---
+  duration_ms: 0.188188
+  ...
+# Subtest: breakBlocksAlongPath runtime guard: zero blocks are mutated to air
+ok 29 - breakBlocksAlongPath runtime guard: zero blocks are mutated to air
+  ---
+  duration_ms: 0.292024
+  ...
+# Subtest: Door Opening Guard: stalker door routines do not modify open_bit
+ok 30 - Door Opening Guard: stalker door routines do not modify open_bit
+  ---
+  duration_ms: 0.184275
+  ...
+# Subtest: Fence Obstruction Bypass Guard: evil stalker spawnFence places no blocks
+ok 31 - Fence Obstruction Bypass Guard: evil stalker spawnFence places no blocks
+  ---
+  duration_ms: 0.242689
+  ...
+# Subtest: Ice Destruction Guard: ice break routines execute zero destructive commands
+ok 32 - Ice Destruction Guard: ice break routines execute zero destructive commands
+  ---
+  duration_ms: 0.212837
+  ...
+# Subtest: Knocker & Hunter Guard: window break and stuck break routines execute zero commands
+ok 33 - Knocker & Hunter Guard: window break and stuck break routines execute zero commands
+  ---
+  duration_ms: 0.238626
+  ...
+# Subtest: Dimension Guard: only Overworld is allowed for stalker encounters
+ok 34 - Dimension Guard: only Overworld is allowed for stalker encounters
+  ---
+  duration_ms: 0.189982
+  ...
+# Subtest: Nighttime Guard: encounters strictly allowed during night hours (12500..23499)
+ok 35 - Nighttime Guard: encounters strictly allowed during night hours (12500..23499)
+  ---
+  duration_ms: 0.234727
+  ...
+# Subtest: Encounter Lifecycle: Nether/End and Daytime players rejected
+ok 36 - Encounter Lifecycle: Nether/End and Daytime players rejected
+  ---
+  duration_ms: 0.325345
+  ...
+# Subtest: Encounter Lifecycle: concurrency gating while an encounter is active
+ok 37 - Encounter Lifecycle: concurrency gating while an encounter is active
+  ---
+  duration_ms: 0.369313
+  ...
+# Subtest: Encounter Lifecycle: at most ONE global encounter per night across all players
+ok 38 - Encounter Lifecycle: at most ONE global encounter per night across all players
+  ---
+  duration_ms: 0.334771
+  ...
+# Subtest: Stalker Repulsion Contract: status is unproven in Stalkers 3.0.1
+ok 39 - Stalker Repulsion Contract: status is unproven in Stalkers 3.0.1
+  ---
+  duration_ms: 0.324593
+  ...
+# Subtest: Stalker Repulsion Gating: rejects despawn, escape, proximity, and unproven claims
+ok 40 - Stalker Repulsion Gating: rejects despawn, escape, proximity, and unproven claims
+  ---
+  duration_ms: 0.401967
+  ...
+# Subtest: Source scan: verify main.js, config.js, and util.js contain required policy guards
+ok 41 - Source scan: verify main.js, config.js, and util.js contain required policy guards
+  ---
+  duration_ms: 1.376951
+  ...
+# Subtest: Strict 64/32 half-extent chunk policy with independent Nether and preserved centers
+ok 42 - Strict 64/32 half-extent chunk policy with independent Nether and preserved centers
+  ---
+  duration_ms: 1.040392
+  ...
+# Subtest: Geometry and distanceOutside calculations with positive, negative, and zero centers
+ok 43 - Geometry and distanceOutside calculations with positive, negative, and zero centers
+  ---
+  duration_ms: 1.225533
+  ...
+# Subtest: Authoritative bypass: ordinary survival players denied bypass via tags, UI, or settings
+ok 44 - Authoritative bypass: ordinary survival players denied bypass via tags, UI, or settings
+  ---
+  duration_ms: 0.597579
+  ...
+# Subtest: Nether to Overworld portal beyond OW boundary immediately returns player inside safely
+ok 45 - Nether to Overworld portal beyond OW boundary immediately returns player inside safely
+  ---
+  duration_ms: 1.849536
+  ...
+# Subtest: Resolve riding dismounts vehicle before corrective border teleport
+ok 46 - Resolve riding dismounts vehicle before corrective border teleport
+  ---
+  duration_ms: 0.22297
+  ...
+# Subtest: Walking, login, and respawn outside border trigger safe corrective teleport inside
+ok 47 - Walking, login, and respawn outside border trigger safe corrective teleport inside
+  ---
+  duration_ms: 0.889204
+  ...
+# Subtest: Disallow outside block and entity interactions including from inside reaching beyond border
+ok 48 - Disallow outside block and entity interactions including from inside reaching beyond border
+  ---
+  duration_ms: 1.261351
+  ...
+# Subtest: Safe loaded terrain validation, hazard rejection, and fail-safe retry for unloaded terrain
+ok 49 - Safe loaded terrain validation, hazard rejection, and fail-safe retry for unloaded terrain
+  ---
+  duration_ms: 5.037245
+  ...
+# Subtest: main border cannot be disabled, enlarged or bypassed by a named area
+ok 50 - main border cannot be disabled, enlarged or bypassed by a named area
+  ---
+  duration_ms: 1.012106
+  ...
+# [WorldBorder] Safe return queue full (20). Request dropped to prevent unbounded queue.
+# [WorldBorder] Player player-1 still mounted; deferring teleport.
+# [WorldBorder] Error during chunk load/safe teleport: Error: Async network/engine timeout during ticking area load
+#     at Object.createTickingArea (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:352:23)
+#     at Object.processSinglePlayerSafeReturn (evalmachine.<anonymous>:166:34)
+#     at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:365:35)
+#     at Test.runInAsyncScope (node:async_hooks:206:9)
+#     at Test.run (node:internal/test_runner/test:796:25)
+#     at Test.start (node:internal/test_runner/test:702:17)
+#     at node:internal/test_runner/test:1133:71
+#     at node:internal/per_context/primordials:482:82
+#     at new Promise (<anonymous>)
+#     at new SafePromise (node:internal/per_context/primordials:450:29)
+# [WorldBorder] Error during chunk load/safe teleport: Error: Async network/engine timeout during ticking area load
+#     at Object.createTickingArea (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:352:23)
+#     at Object.processSinglePlayerSafeReturn (evalmachine.<anonymous>:166:34)
+#     at async TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:365:25)
+#     at async Test.run (node:internal/test_runner/test:797:9)
+#     at async Promise.all (index 0)
+#     at async Suite.run (node:internal/test_runner/test:1135:7)
+#     at async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+# [WorldBorder] No safe solid landing spot found in loaded chunks for player player-1. Interaction remains blocked.
+# [WorldBorder] Border reconfigured during chunk load; cancelling stale teleport; the next monitor pass will use live geometry.
+# [WorldBorder] No safe solid landing spot found in loaded chunks for player p_fail. Interaction remains blocked.
+# Subtest: safe-teleport-loader geometry clamping
+    # Subtest: clamps 1024 size to 1021 with margin 3 and handles edge bounds
+    ok 1 - clamps 1024 size to 1021 with margin 3 and handles edge bounds
+      ---
+      duration_ms: 3.720276
+      ...
+    1..1
+ok 51 - safe-teleport-loader geometry clamping
+  ---
+  duration_ms: 5.113856
+  type: 'suite'
+  ...
+# Subtest: queue coalescing and capacity cap
+    # Subtest: coalesces duplicate player requests in-place and enforces max 20 queue cap
+    ok 1 - coalesces duplicate player requests in-place and enforces max 20 queue cap
+      ---
+      duration_ms: 2.410157
+      ...
+    1..1
+ok 52 - queue coalescing and capacity cap
+  ---
+  duration_ms: 2.566237
+  type: 'suite'
+  ...
+# Subtest: riding check prevents teleportation
+    # Subtest: blocks immediate safe return and sets failure cooldown when resolveRiding returns false
+    ok 1 - blocks immediate safe return and sets failure cooldown when resolveRiding returns false
+      ---
+      duration_ms: 2.655819
+      ...
+    # Subtest: aborts single player return and cleans up ticking area when resolveRiding is false after chunk load
+    ok 2 - aborts single player return and cleans up ticking area when resolveRiding is false after chunk load
+      ---
+      duration_ms: 1.743703
+      ...
+    1..2
+ok 53 - riding check prevents teleportation
+  ---
+  duration_ms: 4.590702
+  type: 'suite'
+  ...
+# Subtest: Overworld spawn fallback only
+    # Subtest: provides world spawn fallback only for Overworld returns and passes null in Nether
+    ok 1 - provides world spawn fallback only for Overworld returns and passes null in Nether
+      ---
+      duration_ms: 1.64836
+      ...
+    1..1
+ok 54 - Overworld spawn fallback only
+  ---
+  duration_ms: 1.915073
+  type: 'suite'
+  ...
+# Subtest: async chunk loading before terrain check
+    # Subtest: ensures ticking area is created before terrain checks and emits full telemetry on success
+    ok 1 - ensures ticking area is created before terrain checks and emits full telemetry on success
+      ---
+      duration_ms: 1.411189
+      ...
+    1..1
+ok 55 - async chunk loading before terrain check
+  ---
+  duration_ms: 1.577757
+  type: 'suite'
+  ...
+# Subtest: ticking area cleanup on faults and rejections
+    # Subtest: cleans up ticking area when createTickingArea rejects but engine created it
+    ok 1 - cleans up ticking area when createTickingArea rejects but engine created it
+      ---
+      duration_ms: 3.178899
+      ...
+    1..1
+ok 56 - ticking area cleanup on faults and rejections
+  ---
+  duration_ms: 3.296253
+  type: 'suite'
+  ...
+# Subtest: stale border config and dimension change cancellations
+    # Subtest: aborts teleport and cleans up when border geometry is modified during chunk load
+    ok 1 - aborts teleport and cleans up when border geometry is modified during chunk load
+      ---
+      duration_ms: 1.267582
+      ...
+    # Subtest: aborts return when player dimension changes during chunk load
+    ok 2 - aborts return when player dimension changes during chunk load
+      ---
+      duration_ms: 1.243849
+      ...
+    # Subtest: aborts return when player becomes invalid during chunk load
+    ok 3 - aborts return when player becomes invalid during chunk load
+      ---
+      duration_ms: 1.261106
+      ...
+    1..3
+ok 57 - stale border config and dimension change cancellations
+  ---
+  duration_ms: 4.670664
+  type: 'suite'
+  ...
+# Subtest: terrain scanning and boundary search
+    # Subtest: scans downwards from top bound in Overworld and from 125 in Nether
+    ok 1 - scans downwards from top bound in Overworld and from 125 in Nether
+      ---
+      duration_ms: 1.282194
+      ...
+    1..1
+ok 58 - terrain scanning and boundary search
+  ---
+  duration_ms: 1.409661
+  type: 'suite'
+  ...
+# Subtest: queue processing and cooldown lifecycle
+    # Subtest: processes queued requests, sets failure cooldowns on failed returns, and prevents re-entrant loops
+    ok 1 - processes queued requests, sets failure cooldowns on failed returns, and prevents re-entrant loops
+      ---
+      duration_ms: 1.413396
+      ...
+    1..1
+ok 59 - queue processing and cooldown lifecycle
+  ---
+  duration_ms: 1.532863
+  type: 'suite'
+  ...
+1..59
+# tests 71
+# suites 12
+# pass 71
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 185.53527

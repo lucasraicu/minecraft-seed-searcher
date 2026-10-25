@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "python": "3.13.15",
+  "sqlite": "3.54.1",
+  "integrated_files": 15,
+  "accelerator_source_count": 19,
+  "snapshot_id": "cd76367cbd7a679322048d534821f3017e98c9d7f57e7569568f65183074109d",
+  "catalog_pid": 36961,
+  "query_worker_count": 2,
+  "personal_pid": 8918,
+  "vite_pid": 17880,
+  "temporary_port_closed": true,
+  "modules": [
+    "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/accelerators.py",
+    "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/query_fast.py",
+    "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/read_views.py",
+    "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/query_workers.py"
+  ],
+  "metadata_scope": "Current capabilities + pinned snapshot metadata, as used by preview client"
+}

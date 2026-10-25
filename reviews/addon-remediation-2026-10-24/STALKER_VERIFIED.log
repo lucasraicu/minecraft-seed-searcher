@@ -1,0 +1,90 @@
+TAP version 13
+# Subtest: persistent quota regression scenarios
+ok 1 - persistent quota regression scenarios
+  ---
+  duration_ms: 7.577986
+  ...
+# Subtest: Config Defaults: chaseDamage is 14 and all destructive toggles are false
+ok 2 - Config Defaults: chaseDamage is 14 and all destructive toggles are false
+  ---
+  duration_ms: 0.854193
+  ...
+# Subtest: Destructive Guards: all destructive mutations are disallowed by policy
+ok 3 - Destructive Guards: all destructive mutations are disallowed by policy
+  ---
+  duration_ms: 0.173271
+  ...
+# Subtest: breakBlocksAlongPath runtime guard: zero blocks are mutated to air
+ok 4 - breakBlocksAlongPath runtime guard: zero blocks are mutated to air
+  ---
+  duration_ms: 0.254753
+  ...
+# Subtest: Door Opening Guard: stalker door routines do not modify open_bit
+ok 5 - Door Opening Guard: stalker door routines do not modify open_bit
+  ---
+  duration_ms: 0.159683
+  ...
+# Subtest: Fence Obstruction Bypass Guard: evil stalker spawnFence places no blocks
+ok 6 - Fence Obstruction Bypass Guard: evil stalker spawnFence places no blocks
+  ---
+  duration_ms: 0.219024
+  ...
+# Subtest: Ice Destruction Guard: ice break routines execute zero destructive commands
+ok 7 - Ice Destruction Guard: ice break routines execute zero destructive commands
+  ---
+  duration_ms: 0.190174
+  ...
+# Subtest: Knocker & Hunter Guard: window break and stuck break routines execute zero commands
+ok 8 - Knocker & Hunter Guard: window break and stuck break routines execute zero commands
+  ---
+  duration_ms: 0.254643
+  ...
+# Subtest: Dimension Guard: only Overworld is allowed for stalker encounters
+ok 9 - Dimension Guard: only Overworld is allowed for stalker encounters
+  ---
+  duration_ms: 0.182202
+  ...
+# Subtest: Nighttime Guard: encounters strictly allowed during night hours (12500..23499)
+ok 10 - Nighttime Guard: encounters strictly allowed during night hours (12500..23499)
+  ---
+  duration_ms: 0.235099
+  ...
+# Subtest: Encounter Lifecycle: Nether/End and Daytime players rejected
+ok 11 - Encounter Lifecycle: Nether/End and Daytime players rejected
+  ---
+  duration_ms: 0.321045
+  ...
+# Subtest: Encounter Lifecycle: concurrency gating while an encounter is active
+ok 12 - Encounter Lifecycle: concurrency gating while an encounter is active
+  ---
+  duration_ms: 0.331418
+  ...
+# Subtest: Encounter Lifecycle: at most ONE global encounter per night across all players
+ok 13 - Encounter Lifecycle: at most ONE global encounter per night across all players
+  ---
+  duration_ms: 0.33709
+  ...
+# Subtest: Stalker Repulsion Contract: status is unproven in Stalkers 3.0.1
+ok 14 - Stalker Repulsion Contract: status is unproven in Stalkers 3.0.1
+  ---
+  duration_ms: 0.291462
+  ...
+# Subtest: Stalker Repulsion Gating: rejects despawn, escape, proximity, and unproven claims
+ok 15 - Stalker Repulsion Gating: rejects despawn, escape, proximity, and unproven claims
+  ---
+  duration_ms: 0.403345
+  ...
+# Subtest: Source scan: verify main.js, config.js, and util.js contain required policy guards
+ok 16 - Source scan: verify main.js, config.js, and util.js contain required policy guards
+  ---
+  duration_ms: 1.35127
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 155.033263

@@ -1,0 +1,26 @@
+{
+  "client_report": "NetherNet InitialConnection-13",
+  "client_version": "1.26.52",
+  "client_device": "iPad8,5",
+  "current_endpoint": "10.45.2.197:19144",
+  "local_http": "HTTP/1.1 404 Not Found",
+  "local_tls": "TLS handshake failure, alert40, openssl exit1 inside owned container",
+  "player_join_seen": false,
+  "diagnosis": "Local TLS handshake failure independently reproduced; matching iOS/BDS reports. Actual phone-to-Mac packet path unverified; campus filtering and iPad local network permission also unresolved.",
+  "primary_report": "https://github.com/itzg/docker-minecraft-bedrock-server/issues/680",
+  "scope": "No public endpoint, TLS proxy, domain, VPN or campus-network bypass configured",
+  "installer_worker": {
+    "id": "644f12a52ede",
+    "bridge_state": "failed",
+    "process_exit": 0,
+    "provider_status": "ERROR",
+    "provider_error": "The stream was interrupted. Please continue the task you were working on.",
+    "denied_actions": [],
+    "integration": "not integrated; full proposal recoverable; known incorrect permission directory uses header UUID, must use script module UUID"
+  },
+  "ipad_local_network_permission": "enabled",
+  "next_check": "Choose reachable authorized test network/host; no more ungrounded port changes",
+  "ipad_safari_result": "Safari cannot open page because network connection was lost",
+  "host_http_reverified": "HTTP/1.1 404 Not Found",
+  "network_diagnosis": "Phone did not complete HTTP request to current server listener; host self-test succeeds. Campus isolation/routing is plausible, not proven. Separate local TLS alert40 remains reproducible."
+}

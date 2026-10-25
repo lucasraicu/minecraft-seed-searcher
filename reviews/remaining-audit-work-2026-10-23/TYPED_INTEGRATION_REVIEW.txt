@@ -1,0 +1,467 @@
+Approved typed integration candidate, external checkout ONLY. User excludes runtime fallbacks except saved seed data. Canonical validated source JSON retained; immutable trusted snapshot binds typed envelope; source and payload hashed every use including warm nonmatches. Full JSON decode is intentionally offline. Service cache API takes (header,bytes); dependencies live in header and count toward existing cache budget.
+
+--- src/seed_search/catalog/store.py
++++ src/seed_search/catalog/store.py
+@@ -707,6 +707,7 @@
+         self.generations_dir=self.base/'generations'
+         self._artifacts=None
+         self._query_validator=None
++        self._typed_codec=None
+ 
+     @property
+     def artifacts(self):
+@@ -726,6 +727,23 @@
+                 {name:hashlib.sha256((folder/name).read_bytes()).hexdigest() for name in
+                  ('codec.py','anchors.py','geometry.py','models.py')}])
+         return self._query_validator
++
++    def _typed_codec_id(self):
++        if self._typed_codec is None:
++            import hashlib
++            self._typed_codec=hashlib.sha256(Path(__file__).with_name('typed_projection.py').read_bytes()).hexdigest()
++        return self._typed_codec
++
++    def _write_typed_projection(self,source_reference):
++        """Offline derivative of a validated v5 projection; never a query rebuild."""
++        from .typed_projection import encode
++        source=self.artifacts.get_json(source_reference)
++        if source['revision']!='catalog-query-projection-v5':raise ValueError('Typed source must be v5')
++        metadata,payload=encode(source['rows'],source['registry'])
++        header={k:v for k,v in source.items() if k not in ('rows','revision')}
++        return self.artifacts.put_json(dict(header,revision='catalog-query-projection-typed-v1',
++            source_projection=source_reference,payload=self.artifacts.put_bytes(payload),
++            metadata=metadata,codec_sha256=self._typed_codec_id()))
+ 
+     def _read(self,path,*,max_bytes=16384):
+         from .ingestion import verify_no_symlinks,strict_json_loads
+@@ -973,6 +991,8 @@
+                 summary_validator_sha256=self._query_validator_id(),
+                 row_count=sum(r['border_side']==side for r in bundle['summaries']),
+                 border_side=side,rows=self._pack_query_rows([r for r in bundle['summaries'] if r['border_side']==side],registry_v3) if v3 else [r for r in bundle['summaries'] if r['border_side']==side])) for side in (2048,4096,8192)}
++            if v3:
++                entry['summary_artifacts']={side:self._write_typed_projection(ref) for side,ref in entry['summary_artifacts'].items()}
+             worlds.append(entry)
+         extra={}
+         if v3:
+@@ -1121,12 +1141,13 @@
+         slots={f['id']:(i,f) for i,f in enumerate(features)}
+         count_bits=tuple(tuple(int(bool(n&(1<<i))) for i in range(4)) for n in range(16))
+         complete_bits=tuple(tuple(bool(n&(1<<i)) for i in range(4)) for n in range(16))
++        from .typed_projection import LazyBlockSequence
+         for packed in rows:
+             if not isinstance(packed,list) or len(packed)!=5:raise ValueError('Invalid packed query row')
+             lid,anchor,modes,legacy,blocks=packed;self._sha(lid)
+             if (lid in seen or not isinstance(anchor,list) or len(anchor)!=2 or any(type(n)is not int or abs(n)>30000000 for n in anchor)
+                     or not isinstance(modes,list) or not modes or len(modes)!=len(set(modes)) or any(m not in ('origin','recommended','world_spawn_estimated','world_spawn_observed') for m in modes)
+-                    or not isinstance(legacy,dict) or not isinstance(blocks,list) or len(blocks)!=len(features)):raise ValueError('Invalid packed query scope')
++                    or not isinstance(legacy,dict) or type(blocks) not in (list,LazyBlockSequence) or len(blocks)!=len(features)):raise ValueError('Invalid packed query scope')
+             seen.add(lid)
+             if mode is not None and mode not in modes:continue
+             if lazy_features and not validate:
+@@ -1152,7 +1173,7 @@
+                 anchor=anchor,nether_anchor=[n//8 for n in anchor],anchor_modes=modes,border_side=side,layout_id=lid,features=values,legacy=legacy))
+         return result
+ 
+-    def _projection(self,entry,side,mode=None,*,lazy_features=False,_verified=None):
++    def _projection(self,entry,side,mode=None,*,lazy_features=False,_verified=None,_dependencies=None,_verified_dependencies=None):
+         """The immutable snapshot binds this derived view to its verified raw bundle."""
+         reference=entry['summary_artifacts'][str(side)]
+         if _verified is not None:
+@@ -1162,26 +1183,57 @@
+         else:
+             value=self.artifacts.get_json(reference)
+         fields={'revision','world_id','identity','observation_id','bundle_sha256','border_side','rows'}
++        typed_fields=frozenset((fields-{'rows'})|{'summary_validator_sha256','row_count','registry','sampling_profile_revision','source_extension_id','source_projection','payload','metadata','codec_sha256'})
++        is_typed=isinstance(value,dict) and value.get('revision')=='catalog-query-projection-typed-v1'
+         if (not isinstance(value,dict) or
+                 (value.get('revision'),frozenset(value)) not in (
+                     ('catalog-query-projection-v2',frozenset(fields)),
+                     ('catalog-query-projection-v3',frozenset(fields|{'summary_validator_sha256','row_count'})),
+                     ('catalog-query-projection-v4',frozenset(fields|{'summary_validator_sha256','row_count','registry','sampling_profile_revision','source_extension_id'})),
+-                    ('catalog-query-projection-v5',frozenset(fields|{'summary_validator_sha256','row_count','registry','sampling_profile_revision','source_extension_id'})))
++                    ('catalog-query-projection-v5',frozenset(fields|{'summary_validator_sha256','row_count','registry','sampling_profile_revision','source_extension_id'})),
++                    ('catalog-query-projection-typed-v1',typed_fields))
+                 or any(value[k]!=entry[k] for k in ('world_id','identity','observation_id'))
+                 or value['bundle_sha256']!=entry['artifact']['sha256'] or value['border_side']!=side
+-                or not isinstance(value['rows'],list) or len(value['rows'])>1024):raise ValueError('Invalid query projection binding')
+-        v3=value['revision'] in ('catalog-query-projection-v4','catalog-query-projection-v5')
+-        current=value['revision'] in ('catalog-query-projection-v3','catalog-query-projection-v4','catalog-query-projection-v5')
++                or (not is_typed and (not isinstance(value['rows'],list) or len(value['rows'])>1024))):raise ValueError('Invalid query projection binding')
++        v3=value['revision'] in ('catalog-query-projection-v4','catalog-query-projection-v5','catalog-query-projection-typed-v1')
++        current=value['revision'] in ('catalog-query-projection-v3','catalog-query-projection-v4','catalog-query-projection-v5','catalog-query-projection-typed-v1')
+         if v3 and (registry.digest(value['registry'])!=entry['registry_revision'] or any(value[k]!=entry[k] for k in ('sampling_profile_revision','source_extension_id'))):raise ValueError('Projected v3evidence differs')
+         if current:
+             self._sha(value['summary_validator_sha256'])
+-            if type(value['row_count']) is not int or value['row_count']!=len(value['rows']):raise ValueError('Projection row count mismatch')
++            if not is_typed:
++                if type(value['row_count']) is not int or value['row_count']!=len(value['rows']):raise ValueError('Projection row count mismatch')
++            else:
++                if type(value['row_count']) is not int or not 0<=value['row_count']<=1024:raise ValueError('Projection row count mismatch')
+         trusted=current and value['summary_validator_sha256']==self._query_validator_id()
+-        if value['revision']=='catalog-query-projection-v5':
+-            value=dict(value,rows=self._unpack_query_rows(value['rows'],entry,value['registry'],side,mode,validate=not trusted,lazy_features=lazy_features))
++        if is_typed:
++            self._sha(value['codec_sha256'])
++            if value['codec_sha256']!=self._typed_codec_id():raise ValueError('Codec checksum mismatch')
++            if not trusted:raise ValueError('Unsupported typed projection validator')
++            source_desc=value['source_projection'];payload_desc=value['payload']
++            for descriptor in (source_desc,payload_desc):self.artifacts._validate_manifest(descriptor)
++            if source_desc['codec'] not in ('gzip','zlib') or payload_desc['codec']!='raw':raise ValueError('Invalid typed dependency codec')
++            if not isinstance(value['metadata'],dict):raise ValueError('Invalid typed metadata')
++            if (value['metadata'].get('payload_hash')!=payload_desc['sha256']
++                    or value['metadata'].get('payload_length')!=payload_desc['byte_length']):raise ValueError('Typed payload binding mismatch')
++            def dependency_bytes(descriptor):
++                if _verified_dependencies is None:return self.artifacts._read_verified_raw(descriptor)
++                verified=_verified_dependencies.get(descriptor['relative_key'])
++                if (not isinstance(verified,tuple) or len(verified)!=2 or verified[0]!=descriptor
++                        or type(verified[1]) is not bytes or len(verified[1])!=descriptor['byte_length']):
++                    raise ValueError('Invalid verified dependency binding')
++                return verified[1]
++            dependency_bytes(source_desc)
++            payload_raw=dependency_bytes(payload_desc)
++            from .typed_projection import decode
++            decoded=decode(value['metadata'],payload_raw,value['registry'])
++            if value['row_count']!=len(decoded.rows):raise ValueError('Projection row count mismatch')
++            rows=self._unpack_query_rows(decoded.rows,entry,value['registry'],side,mode,validate=not trusted,lazy_features=lazy_features)
++        elif value['revision']=='catalog-query-projection-v5':
++            rows=self._unpack_query_rows(value['rows'],entry,value['registry'],side,mode,validate=not trusted,lazy_features=lazy_features)
++        else:
++            rows=value['rows']
+         seen=set()
+-        for row in value['rows']:
++        for row in rows:
+             if (not isinstance(row,dict) or row.get('world_id')!=entry['world_id'] or row.get('source_observation_id')!=entry['observation_id']
+                     or row.get('seed')!=entry['identity']['seed'] or row.get('border_side')!=side
+                     or row.get('layout_id') in seen):raise ValueError('Invalid projected summary source')
+@@ -1193,7 +1245,10 @@
+                 else:
+                     from .codec import validate_summary_v2
+                     validate_summary_v2(row)
+-        return value['rows']
++        if _dependencies is not None and is_typed:
++            _dependencies.append(source_desc)
++            _dependencies.append(payload_desc)
++        return rows
+ 
+     def iter_query_summaries(self,manifest,side,mode,*,lazy_features=False):
+         """Read only the requested border; old immutable snapshots use their bundles."""
+@@ -1270,7 +1325,8 @@
+                 for side,artifact in entry.get('summary_artifacts',{}).items():
+                     check()
+                     if artifact['relative_key'] not in protected:
+-                        for row in self._projection(entry,int(side)):
++                        deps=[]
++                        for row in self._projection(entry,int(side),_dependencies=deps):
+                             if row['revision']=='catalog-summary-v3':
+                                 from .codec import validate_summary_v3
+                                 validate_summary_v3(row,registry=manifest['registry'])
+@@ -1278,6 +1334,8 @@
+                                 from .codec import validate_summary_v2
+                                 validate_summary_v2(row)
+                         protected.add(artifact['relative_key'])
++                        for dep in deps:
++                            protected.add(dep['relative_key'])
+         if self.current_path.exists():self.snapshot()
+         pins_path=verify_no_symlinks(self.base/'pins.json')
+         if pins_path.exists():
+
+--- src/seed_search/catalog/read_views.py
++++ src/seed_search/catalog/read_views.py
+@@ -81,16 +81,20 @@
+         cached=service._read_view_get(key)
+         rows=None
+         raw=None
++        verified_dependencies=None
+         if cached is not None:
+             # Includes length/SHA and symlink checks. Never trust stat/mtime alone.
+             raw=store.artifacts._read_verified_raw(reference)
+             header,columns=cached
++            verified_dependencies={ref['relative_key']:(ref,store.artifacts._read_verified_raw(ref)) for ref in header['dependencies']}
+         else:
+-            rows=store._projection(entry,side,mode,lazy_features=True)
++            dependencies=[]
++            rows=store._projection(entry,side,mode,lazy_features=True,_dependencies=dependencies)
+             header,columns=pack_masks(rows,registry)
++            header['dependencies']=dependencies
+             service._read_view_put(key,(header,columns))
+         selected=candidate_layouts(header,columns,rules)
+         if not selected:continue
+-        if rows is None:rows=store._projection(entry,side,mode,lazy_features=True,_verified=(reference,raw))
++        if rows is None:rows=store._projection(entry,side,mode,lazy_features=True,_verified=(reference,raw),_verified_dependencies=verified_dependencies)
+         for row in rows:
+             if row['layout_id']in selected:check();yield row
+
+import copy
+import os
+import pytest
+from seed_search.catalog.store import AutomationStore
+from seed_search.catalog.registry import REGISTRY_V3, SAMPLING_PROFILE_REVISION_V3, digest
+from seed_search.catalog.models import world_id
+from test_expansion_storage import observation, extension
+from seed_search.catalog.summaries import summarize_v2, summarize_v3
+from seed_search.catalog.typed_projection import encode
+from seed_search.catalog.read_views import filtered_summaries
+from seed_search.catalog.query import rank_v3
+
+
+def case(tmp_path):
+    o = observation()
+    e = extension(o)
+    rows = summarize_v3(o, extension=e, base_summaries=summarize_v2(o))
+    rows = [r for r in rows if r['border_side'] == 2048]
+    store = AutomationStore(tmp_path)
+    entry = dict(
+        world_id=world_id(o['identity']),
+        identity=o['identity'],
+        observation_id=digest(o),
+        registry_revision=digest(REGISTRY_V3),
+        sampling_profile_revision=SAMPLING_PROFILE_REVISION_V3,
+        source_extension_id=digest(e),
+        artifact={'sha256': 'd' * 64},
+    )
+    return store, entry, rows
+
+
+def make_envelope(store, entry, rows, side=2048, *, mutate_envelope=None, mutate_payload=None, mutate_source=None):
+    packed = store._pack_query_rows(rows, REGISTRY_V3)
+    header = dict(
+        world_id=entry['world_id'],
+        identity=entry['identity'],
+        observation_id=entry['observation_id'],
+        bundle_sha256=entry['artifact']['sha256'],
+        border_side=side,
+        summary_validator_sha256=store._query_validator_id(),
+        row_count=len(rows),
+        registry=REGISTRY_V3,
+        sampling_profile_revision=SAMPLING_PROFILE_REVISION_V3,
+        source_extension_id=entry['source_extension_id'],
+    )
+    v5 = dict(header, revision='catalog-query-projection-v5', rows=packed)
+    if mutate_source: mutate_source(v5)
+    source_artifact = store.artifacts.put_json(v5)
+    meta, raw_bytes = encode(packed, REGISTRY_V3)
+    if mutate_payload: raw_bytes = mutate_payload(raw_bytes)
+    payload_artifact = store.artifacts.put_bytes(raw_bytes)
+    envelope = dict(
+        header,
+        revision='catalog-query-projection-typed-v1',
+        source_projection=source_artifact,
+        payload=payload_artifact,
+        metadata=meta,
+        codec_sha256=store._typed_codec_id(),
+    )
+    if mutate_envelope: mutate_envelope(envelope)
+    envelope_artifact = store.artifacts.put_json(envelope)
+    return envelope_artifact, source_artifact, payload_artifact
+
+
+def test_full_rows_lazy_mode_and_scorer_parity(tmp_path):
+    store, entry, rows = case(tmp_path)
+    env, _, _ = make_envelope(store, entry, rows, 2048)
+    bound = dict(entry, summary_artifacts={'2048': env})
+    assert store._projection(bound, 2048) == rows
+    assert store._projection(bound, 2048, 'origin') == [r for r in rows if 'origin' in r['anchor_modes']]
+    lazy = store._projection(bound, 2048, lazy_features=True)
+    req = dict(
+        request_revision='catalog-query-v3',
+        evidence_policy='predicted_observations_v3',
+        edition='bedrock',
+        game_build_id=entry['identity']['game_build_id'],
+        catalog_snapshot_id='a' * 64,
+        world_settings_id='default',
+        dimension='overworld',
+        anchor_mode='recommended',
+        border_side=2048,
+        fallback_profile='balanced_survival',
+        rows=[dict(rule='required', kind='biome_witness', any_of=['biome.exact.forest'], scope={'kind': 'inside_border'})],
+    )
+    assert rank_v3(rows, req) == rank_v3(lazy, req)
+
+
+def test_codec_corruption_and_mismatch_fails_explicit(tmp_path):
+    store, entry, rows = case(tmp_path)
+    env_bad_codec, _, _ = make_envelope(store, entry, rows, mutate_envelope=lambda e: e.__setitem__('codec_sha256', '0' * 64))
+    with pytest.raises(ValueError, match='Codec checksum mismatch'):
+        store._projection(dict(entry, summary_artifacts={'2048': env_bad_codec}), 2048)
+
+    env_ok, source_desc, payload_desc = make_envelope(store, entry, rows)
+    payload_path = (store.artifacts.root / payload_desc['relative_key'])
+    os.chmod(payload_path, 0o644)
+    with open(payload_path, 'r+b') as f:
+        f.seek(0)
+        f.write(b'\xff\xff\xff\xff')
+    with pytest.raises(ValueError):
+        store._projection(dict(entry, summary_artifacts={'2048': env_ok}), 2048)
+
+    store2, entry2, rows2 = case(tmp_path / 'del')
+    env2, _, payload2 = make_envelope(store2, entry2, rows2)
+    os.remove((store2.artifacts.root / payload2['relative_key']))
+    with pytest.raises((ValueError, FileNotFoundError)):
+        store2._projection(dict(entry2, summary_artifacts={'2048': env2}), 2048)
+
+    store3, entry3, rows3 = case(tmp_path / 'sym')
+    env3, _, payload3 = make_envelope(store3, entry3, rows3)
+    p_path = (store3.artifacts.root / payload3['relative_key'])
+    real_copy = p_path.parent / (p_path.name + '.real')
+    os.rename(p_path, real_copy)
+    os.symlink(real_copy, p_path)
+    with pytest.raises(ValueError):
+        store3._projection(dict(entry3, summary_artifacts={'2048': env3}), 2048)
+
+    store4, entry4, rows4 = case(tmp_path / 'src')
+    env4, source4, _ = make_envelope(store4, entry4, rows4)
+    s_path = (store4.artifacts.root / source4['relative_key'])
+    os.chmod(s_path, 0o644)
+    with open(s_path, 'r+b') as f:
+        f.seek(0)
+        f.write(b'\x00' * 16)
+    with pytest.raises(ValueError):
+        store4._projection(dict(entry4, summary_artifacts={'2048': env4}), 2048)
+
+
+def test_binding_mismatches_rejected(tmp_path):
+    store, entry, rows = case(tmp_path)
+    env, _, _ = make_envelope(store, entry, rows)
+    bound = dict(entry, summary_artifacts={'2048': env})
+    with pytest.raises(ValueError):
+        store._projection(dict(bound, world_id='w' * 64), 2048)
+    with pytest.raises(ValueError):
+        store._projection(dict(bound, registry_revision='0' * 64), 2048)
+    with pytest.raises(KeyError):
+        store._projection(bound, 4096)
+    env_bad_count, _, _ = make_envelope(store, entry, rows, mutate_envelope=lambda e: e.__setitem__('row_count', len(rows) + 1))
+    with pytest.raises(ValueError):
+        store._projection(dict(entry, summary_artifacts={'2048': env_bad_count}), 2048)
+
+
+@pytest.mark.parametrize('dependency',['source','payload'])
+def test_cache_warm_nonmatching_tamper(tmp_path,dependency):
+    from seed_search.catalog.service import CatalogService
+    store, entry, rows = case(tmp_path)
+    for row in rows:
+        row['features']['structure.fortress'].update(counts=[0]*4,complete=[True]*4,nearest_d2=None,witness=None)
+    env, source, payload = make_envelope(store, entry, rows)
+    bound = dict(entry, summary_artifacts={'2048': env})
+    manifest = dict(manifest_revision='catalog-manifest-v3', worlds=[bound], registry=REGISTRY_V3)
+    service = CatalogService()
+    impossible_req = dict(
+        border_side=2048,
+        anchor_mode='recommended',
+        rows=[dict(rule='required', kind='structure_count', feature='structure.fortress', scope={'kind': 'inside_border'}, at_least=1)],
+    )
+    out = list(filtered_summaries(service, store, manifest, impossible_req, lambda: None))
+    assert len(out) == 0
+    assert len(service.cache) == 1
+    ref=source if dependency=='source' else payload
+    p_path = (store.artifacts.root / ref['relative_key'])
+    os.chmod(p_path, 0o644)
+    with open(p_path, 'r+b') as f:
+        wire=f.read()
+        f.seek(0)
+        f.write(bytes([wire[0]^1])+wire[1:])
+    with pytest.raises(ValueError):
+        list(filtered_summaries(service, store, manifest, impossible_req, lambda: None))
+    service.close()
+
+
+def offer_v3(store,ledger,seed):
+    from seed_search.catalog.retention import automation_offers_v3
+    o=observation();o['identity']['seed']=str(seed);e=extension(o)
+    base=[r for r in summarize_v2(o) if r['anchor']==[0,0]]
+    rows=summarize_v3(o,extension=e,base_summaries=base)
+    artifact=store.stage(o,rows,extension=e,registry_v3=REGISTRY_V3)
+    ledger.offer(dict(world_id=world_id(o['identity']),identity=o['identity'],observation_id=digest(o),
+        artifact=artifact,evaluations=[],replay={}),automation_offers_v3(o,rows,[],registry=REGISTRY_V3))
+    return rows
+
+
+def publish_v3(store,ledger,**kwargs):
+    return store.publish(ledger,registry_v3=REGISTRY_V3,sampling_profile_revision=SAMPLING_PROFILE_REVISION_V3,**kwargs)
+
+
+@pytest.mark.parametrize('failure',['after_manifest','after_pointer'])
+def test_publication_recovery_history_gc_backup_and_concurrent_reads(tmp_path,monkeypatch,failure):
+    import shutil,sqlite3
+    from concurrent.futures import ThreadPoolExecutor
+    from seed_search.catalog.harvest import HarvestQueue,AutomationLedger
+    from seed_search.catalog.retention import automation_objectives_v3
+    from seed_search.catalog.reserve_policy import contract_id
+    root=tmp_path/'catalog';store=AutomationStore(root)
+    with HarvestQueue(root) as queue:
+        ledger=AutomationLedger(queue,policy_revision='a'*64,objectives=automation_objectives_v3(),policy_contract=contract_id())
+        with queue.ownership():
+            first=offer_v3(store,ledger,1)
+            with monkeypatch.context() as legacy:
+                legacy.setattr(store,'_write_typed_projection',lambda ref:ref)
+                old_sid=publish_v3(store,ledger)
+            old_manifest=store.snapshot(old_sid)
+            old_bytes=(store.snapshots_dir/(old_sid+'.json')).read_bytes()
+            assert publish_v3(store,ledger)==old_sid  # immutable generation is not replaced
+            assert store.snapshot(old_sid)==old_manifest
+            second=offer_v3(store,ledger,2)
+            def fail(stage):
+                if stage==failure:raise OSError('injected '+stage)
+            with pytest.raises(OSError,match='injected'):publish_v3(store,ledger,fault=fail)
+            restarted=AutomationStore(root)
+            new_sid=publish_v3(restarted,ledger)
+            assert new_sid!=old_sid
+            manifest=restarted.snapshot(new_sid)
+            nested=[]
+            for entry in manifest['worlds']:
+                for ref in entry['summary_artifacts'].values():
+                    envelope=restarted.artifacts.get_json(ref)
+                    assert envelope['revision']=='catalog-query-projection-typed-v1'
+                    nested.extend([ref,envelope['source_projection'],envelope['payload']])
+            orphan=restarted.artifacts.put_bytes(b'unreachable typed bytes')
+            report=restarted.cleanup(ledger,mode='reclaim')
+            assert orphan['relative_key'] in report['candidates']
+            for ref in nested:restarted.artifacts._read_verified_raw(ref)
+            assert (store.snapshots_dir/(old_sid+'.json')).read_bytes()==old_bytes
+            assert restarted.snapshot(old_sid)==old_manifest
+            def read(_):
+                return [list(restarted.iter_query_summaries(manifest,side,'origin')) for side in (2048,4096,8192)]
+            expected=[[r for r in first+second if r['border_side']==side] for side in (2048,4096,8192)]
+            def ordered(groups):return [sorted(rows,key=lambda r:r['world_id']) for rows in groups]
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                assert all(ordered(actual)==ordered(expected) for actual in pool.map(read,range(8)))
+            orphan2=restarted.artifacts.put_bytes(b'keep on failed validation')
+            protected_path=restarted.artifacts.root/nested[-1]['relative_key']
+            wire=protected_path.read_bytes();protected_path.write_bytes(bytes([wire[0]^1])+wire[1:])
+            with pytest.raises(ValueError):restarted.cleanup(ledger,mode='reclaim')
+            assert (restarted.artifacts.root/orphan2['relative_key']).is_file()
+            protected_path.write_bytes(wire)
+    # Closed database + immutable objects are copied, then read with a fresh store.
+    restored_root=tmp_path/'restored';shutil.copytree(root,restored_root)
+    with sqlite3.connect(restored_root/'harvest.sqlite') as db:
+        assert db.execute('PRAGMA integrity_check').fetchall()==[('ok',)]
+    restored=AutomationStore(restored_root);assert restored.snapshot(new_sid)==manifest
+    for side in (2048,4096,8192):
+        assert sorted(restored.iter_query_summaries(manifest,side,'origin'),key=lambda r:r['world_id'])==ordered(expected)[(2048,4096,8192).index(side)]
+
+
+def test_typed_validator_and_nested_descriptor_mismatch_fail(tmp_path):
+    store,entry,rows=case(tmp_path)
+    mutations=[lambda e:e.__setitem__('summary_validator_sha256','f'*64),
+        lambda e:e['source_projection'].__setitem__('extra',True),
+        lambda e:e['metadata'].__setitem__('payload_hash','f'*64),
+        lambda e:e['payload'].__setitem__('uncompressed_length',0)]
+    for mutate in mutations:
+        env,_,_=make_envelope(store,entry,rows,mutate_envelope=mutate)
+        with pytest.raises(ValueError):store._projection(dict(entry,summary_artifacts={'2048':env}),2048)
+
+
+def test_warm_matching_reads_each_bound_artifact_once(tmp_path,monkeypatch):
+    from collections import Counter
+    from seed_search.catalog.service import CatalogService
+    store,entry,rows=case(tmp_path);env,source,payload=make_envelope(store,entry,rows)
+    manifest=dict(worlds=[dict(entry,summary_artifacts={'2048':env})],registry=REGISTRY_V3)
+    request=dict(border_side=2048,anchor_mode='recommended',rows=[dict(rule='required',kind='structure_count',feature='structure.fortress',scope={'kind':'inside_border'},at_least=1)])
+    service=CatalogService();cold=list(filtered_summaries(service,store,manifest,request,lambda:None));assert cold
+    calls=[];original=store.artifacts._read_verified_raw
+    def counted(ref):calls.append(ref['relative_key']);return original(ref)
+    monkeypatch.setattr(store.artifacts,'_read_verified_raw',counted)
+    warm=list(filtered_summaries(service,store,manifest,request,lambda:None))
+    assert [r['layout_id'] for r in warm]==[r['layout_id'] for r in cold]
+    assert Counter(calls)==Counter(ref['relative_key'] for ref in (env,source,payload))
+    service.close()
+

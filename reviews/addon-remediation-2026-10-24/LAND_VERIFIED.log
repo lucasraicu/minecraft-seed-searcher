@@ -1,0 +1,130 @@
+TAP version 13
+# Subtest: saveAllData refuses before successful load and does not write head
+ok 1 - saveAllData refuses before successful load and does not write head
+  ---
+  duration_ms: 5.017695
+  ...
+# Subtest: migration normalizes missing dimension, blank welcomeMessage, and retains custom text and members
+ok 2 - migration normalizes missing dimension, blank welcomeMessage, and retains custom text and members
+  ---
+  duration_ms: 2.828861
+  ...
+# Subtest: large Unicode legacy backup >32767 bytes chunks properly and verifies without overwriting
+ok 3 - large Unicode legacy backup >32767 bytes chunks properly and verifies without overwriting
+  ---
+  duration_ms: 4.028433
+  ...
+# Subtest: legacy backup failure halts migration, retains valid original claims in memory, and freezes writes
+ok 4 - legacy backup failure halts migration, retains valid original claims in memory, and freezes writes
+  ---
+  duration_ms: 1.073534
+  ...
+# Subtest: bad payload shape, missing claims, or future schema freezes storage and never resets to empty
+ok 5 - bad payload shape, missing claims, or future schema freezes storage and never resets to empty
+  ---
+  duration_ms: 4.558343
+  ...
+# Subtest: failed chunk write does not commit and preserves exact prior generation upon reload
+ok 6 - failed chunk write does not commit and preserves exact prior generation upon reload
+  ---
+  duration_ms: 3.064329
+  ...
+# Subtest: failed head write does not advance generation and freezes until reload
+ok 7 - failed head write does not advance generation and freezes until reload
+  ---
+  duration_ms: 1.994327
+  ...
+# Subtest: mandatory non-blank welcomeMessage default preserving valid text
+ok 8 - mandatory non-blank welcomeMessage default preserving valid text
+  ---
+  duration_ms: 1.242216
+  ...
+# Subtest: getClaimAt correctly resolves dimension matches and objects
+ok 9 - getClaimAt correctly resolves dimension matches and objects
+  ---
+  duration_ms: 1.357167
+  ...
+# [Claims] Storage head corrupted; freezing storage: SyntaxError: Unexpected token 'i', "invalid" is not valid JSON
+#     at JSON.parse (<anonymous>)
+#     at Object.loadAllData (database.js:205:29)
+#     at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/landclaim/tests/protection.test.js:120:18)
+#     at Test.runInAsyncScope (node:async_hooks:206:9)
+#     at Test.run (node:internal/test_runner/test:796:25)
+#     at Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+#     at Test.postRun (node:internal/test_runner/test:889:19)
+#     at Test.run (node:internal/test_runner/test:835:12)
+#     at async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+# Subtest: actual claim lookup isolates Overworld, Nether and End including legacy claims
+ok 10 - actual claim lookup isolates Overworld, Nether and End including legacy claims
+  ---
+  duration_ms: 6.672299
+  ...
+# Subtest: entry cannot mute name, welcome or outline, and dimension change exits claim
+ok 11 - entry cannot mute name, welcome or outline, and dimension change exits claim
+  ---
+  duration_ms: 3.150553
+  ...
+# Subtest: TNT protection cannot be disabled by owner flag and does not leak dimensions
+ok 12 - TNT protection cannot be disabled by owner flag and does not leak dimensions
+  ---
+  duration_ms: 1.979578
+  ...
+# Subtest: claim creation is denied outside Overworld before any confirmation or mutation
+ok 13 - claim creation is denied outside Overworld before any confirmation or mutation
+  ---
+  duration_ms: 1.686706
+  ...
+# Subtest: Nether block deletion cannot erase a legacy Overworld block log
+ok 14 - Nether block deletion cannot erase a legacy Overworld block log
+  ---
+  duration_ms: 2.159156
+  ...
+# Subtest: PvP owner setting cancels player damage without suppressing mob damage or potion effects
+ok 15 - PvP owner setting cancels player damage without suppressing mob damage or potion effects
+  ---
+  duration_ms: 1.251427
+  ...
+# Subtest: visitor block placement is canceled before mutation rather than deleting/refunding a placed block
+ok 16 - visitor block placement is canceled before mutation rather than deleting/refunding a placed block
+  ---
+  duration_ms: 1.446436
+  ...
+# Subtest: corrupt storage pauses Overworld mutations instead of leaving claims unprotected
+ok 17 - corrupt storage pauses Overworld mutations instead of leaving claims unprotected
+  ---
+  duration_ms: 3.929645
+  ...
+# Subtest: owners can change PvP and visitor interaction while TNT remains forced off
+ok 18 - owners can change PvP and visitor interaction while TNT remains forced off
+  ---
+  duration_ms: 9.335322
+  ...
+# Subtest: blank welcome is rejected and the invalid draft is retained for correction
+ok 19 - blank welcome is rejected and the invalid draft is retained for correction
+  ---
+  duration_ms: 1.445761
+  ...
+# Subtest: valid welcome saves trimmed text with no mute-entry toggle
+ok 20 - valid welcome saves trimmed text with no mute-entry toggle
+  ---
+  duration_ms: 1.163291
+  ...
+# Subtest: ownership change while a form is open prevents saving
+ok 21 - ownership change while a form is open prevents saving
+  ---
+  duration_ms: 1.704811
+  ...
+# Subtest: claim directory works without teleport points and menus have no fast travel
+ok 22 - claim directory works without teleport points and menus have no fast travel
+  ---
+  duration_ms: 1.997653
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 134.830633

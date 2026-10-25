@@ -1,0 +1,20 @@
+TAP version 13
+# Subtest: actual verified-result hook requires pending matching code and emits once
+ok 1 - actual verified-result hook requires pending matching code and emits once
+  ---
+  duration_ms: 2.587404
+  ...
+# Subtest: wrong identity, code, expired pending request or failed result cannot emit link
+ok 2 - wrong identity, code, expired pending request or failed result cannot emit link
+  ---
+  duration_ms: 3.404283
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 99.362965

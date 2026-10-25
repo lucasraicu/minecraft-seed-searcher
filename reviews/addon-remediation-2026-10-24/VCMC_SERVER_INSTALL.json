@@ -1,0 +1,20 @@
+{
+  "source": {
+    "release": "https://github.com/narucreations1-hub/Voice-Chat-Minecraft-Bedrock-VCMC-Addon/releases/tag/v2.2.4",
+    "asset_url": "https://github.com/narucreations1-hub/Voice-Chat-Minecraft-Bedrock-VCMC-Addon/releases/download/v2.2.4/VCMC-SERVER.zip",
+    "sha256": "76ccd7d1e1f0dc5efdb5530399c2c249fe65279454f2a3b96709e30d8b48bb91",
+    "github_digest": "sha256:76ccd7d1e1f0dc5efdb5530399c2c249fe65279454f2a3b96709e30d8b48bb91",
+    "size": 168905
+  },
+  "old_bp": "58491bdc-4370-4c04-b34e-a363969b885f",
+  "new_bp": "3960504b-f277-484b-9c7b-c865e19bc50e",
+  "script_module_uuid": "e1bcc5eb-5c3f-4b21-bd19-165642d62b24",
+  "permission_scope": "config/e1bcc5eb-5c3f-4b21-bd19-165642d62b24/permissions.json",
+  "default_permissions_unchanged": true,
+  "world_db_preserved": true,
+  "accounts_and_roles_preserved": true,
+  "active_bp_count": 8,
+  "active_rp_count": 10,
+  "candidate_logic_sha256": "e402673fd7bf1d6b938acb544727067f87243497421237170818a77b943b3184",
+  "new_lan_ip": "10.45.2.197"
+}

@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "exit": 0,
+  "seconds": 29.777484342921525,
+  "source": "/Users/lucasraicu/Downloads/minecraft-seed-searcher",
+  "files": [
+    "tests/catalog/test_serial_costs.py",
+    "tests/catalog/test_native_execution.py",
+    "tests/catalog/test_observation_v2.py",
+    "tests/catalog/test_extract.py",
+    "tests/catalog/test_harvest.py",
+    "tests/catalog/test_harvest_process_recovery.py",
+    "tests/catalog/test_refinement_queue.py",
+    "tests/catalog/test_accuracy_refinement.py",
+    "tests/catalog/test_cpu_accelerators.py",
+    "tests/catalog/test_automation_runtime.py",
+    "tests/catalog/test_versioned_derivation.py",
+    "tests/catalog/test_biome_expansion_v3.py",
+    "tests/test_master_native.py",
+    "tests/test_native_runtime_guard.py",
+    "/Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/catalog-openmp-2026-10-23/test_logical_trace.py"
+  ],
+  "passed": 156
+}

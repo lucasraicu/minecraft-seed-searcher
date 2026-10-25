@@ -86,6 +86,7 @@ def test_web_bds_job_owns_exact_candidate_and_never_fabricates(monkeypatch,tmp_p
     assert not manager.verify_bds_candidate('1',None)['ok']
     result=manager.verify_bds_candidate('1',record['id'])
     assert result['ok'] and result['status']=='bds_verifying'
+    assert calls[0][0] == server.sys.executable
     assert '--candidate' in calls[0] and 'verify-biomes' in calls[0]
     assert 'bdsVerified' not in result
     assert not manager.verify_bds_candidate('1',record['id'])['ok']

@@ -71,7 +71,7 @@ def query(service,body):
                 from .read_views import filtered_summaries
                 yield from filtered_summaries(service,store,manifest,req,check)
             if v3:
-                from .query import rank_v3
+                from .query_fast import rank_v3
                 result=rank_v3(layouts(),req,limit=1000,keep_keys=True,registry=manifest['registry'])
             else:result=rank_v2(layouts(),req,limit=1000,keep_keys=True)
             ranked=result['results'];matched=result['matched_worlds']
@@ -147,6 +147,12 @@ def detail(service,sid,wid,lid):
         bundle=_store(service).world(sid,wid);obs=bundle['observation']
         definitions={f['id']:f for f in bundle.get('registry',{}).get('features',[])} if bundle['revision']=='catalog-world-bundle-v3' else FEATURE_BY_ID_V2
         summary=next((r for r in bundle['summaries'] if r['layout_id']==lid),None)
+        if summary is None and (lid==wid or lid not in {r['layout_id'] for r in bundle.get('summaries',[])}):
+            summary=next((r for r in bundle['summaries'] if r.get('border_side')==2048 and 'recommended' in r.get('anchor_modes',())),None)
+            if summary is None:
+                summary=next((r for r in bundle['summaries'] if r.get('border_side')==2048),None)
+            if summary is None and bundle.get('summaries'):
+                summary=bundle['summaries'][0]
         if summary is None:raise ServiceError('Layout not in pinned snapshot','not_found',404)
         layout=dict(summary,**{key:summary['legacy'][key] for key in ('counts','complete','structure_nearest_d2','biome_nearest_d2')})
         layout['anchor_mode']=summary['anchor_modes'][0]

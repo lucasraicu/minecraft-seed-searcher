@@ -1,0 +1,39 @@
+"""End-to-end diagnostic: tiny isolated source, real Manager and headless worker."""
+import asyncio,json,time
+from pathlib import Path
+import isolation,manager
+
+async def main():
+    root=manager.ROOT/'probes'/('preflight-e2e-'+str(int(time.time())));root.mkdir()
+    source=root/'source';source.mkdir();(source/'source.py').write_text('VALUE = 0\n')
+    isolation.run_git(source,'init','-q');isolation.run_git(source,'add','.');isolation.run_git(source,'-c','user.name=Fixture','-c','user.email=fixture@local','commit','-qm','fixture')
+    manager.STATE=root/'state';manager.snapshot=lambda taskroot:isolation.snapshot(taskroot,source)
+    m=manager.Manager()
+    try:
+        smoke=['python3','-I','-c','import json; print("setup ready")']
+        check=['python3','-I','-c','from pathlib import Path; assert Path("source.py").read_text()=="VALUE = 1\\n"']
+        # Keep a real newline in the assertion rather than a backslash+n value.
+        check[3]='from pathlib import Path; assert Path("source.py").read_text()=="VALUE = 1\\n"'.replace('\\\\n','\\n')
+        base={'objective':'Explicit Gemini High. Synthetic bridge end-to-end acceptance only. Edit owned source.py to exactly VALUE = 1 followed by a newline using native file tools. Run ONLY provided indexed wrapper for acceptance check (index1) with workspace cwd. No other commands, no bridge inspection, agents, skills, notification hooks or live actions. Return PREFLIGHT_E2E_OK and concise actual results.','acceptance_criteria':['source.py has exactly VALUE = 1 plus newline','Approved acceptance check passes; no other edits'],'context_files':['source.py'],'owned_paths':['source.py'],'permitted_commands':[smoke,check],'preflight_commands':[smoke],'checks':[check],'required_response':'PREFLIGHT_E2E_OK'}
+        bad=['python3','-I','-c','import deliberately_missing_preflight_dependency']
+        fail=dict(base,permitted_commands=[bad,check],preflight_commands=[bad]);t=await m.dispatch({'action':'submit','role':'code','spec':fail});await m.execute(t['task_id'],'gemini-1')
+        failure=await m.dispatch({'action':'status','task_id':t['task_id']})
+        assert failure['state']=='failed' and failure['result']['failure_phase']=='preflight'
+        assert not (manager.STATE/'jobs'/t['task_id']/'attempt-1.json').exists()
+        t=await m.dispatch({'action':'submit','role':'code','spec':base});await m.execute(t['task_id'],'gemini-1');success=await m.dispatch({'action':'status','task_id':t['task_id']})
+        (root/'RESULT.json').write_text(json.dumps({'setup_failure':failure,'implementation':success},indent=2))
+        assert success['state']=='succeeded',success['result'].get('error')
+        assert success['result']['preflight']['native_cli_verified']
+        assert success['result']['preflight']['qualification']['cache_hit']
+        assert success['result']['changed_files']==['source.py']
+        assert (source/'source.py').read_text()=='VALUE = 0\n'
+        print(json.dumps({'status':'PASS','artifacts':str(root),'failed_setup_without_model':failure['task_id'],'implementation':success['task_id'],'checks':success['result']['checks'],'denied_actions':success['result']['denied_actions']},indent=2))
+    finally:
+        if m.pause:
+            manager.STATE=manager.ROOT/'state'
+            from server import rpc
+            await rpc({'action':'control','operation':'pause','reason':m.pause['reason']})
+        m.db.close()
+        for h in list(m.log.handlers):h.close();m.log.removeHandler(h)
+
+if __name__=='__main__':asyncio.run(main())

@@ -63,6 +63,23 @@ export interface CatalogPreset {
   rows: PresetRow[];
   editable?: boolean;
   adds_hidden_requirements?: boolean;
+  description?: string;
+  priority?: 'high' | 'low' | 'optional';
+  disclaimer?: string;
+}
+
+export interface RareProductDefinition {
+  id: string;
+  pillar_id: 'rare';
+  kind: string;
+  label: string;
+  category: string;
+  criteria_summary: string;
+  availability_status: 'predicted' | 'gated';
+  missing_dependencies: string[];
+  evidence_needed: string[];
+  scope: Record<string, unknown>;
+  ranking?: Record<string, unknown>;
 }
 
 export interface CatalogProfile {
@@ -85,6 +102,7 @@ export interface CatalogStatusResponse {
 }
 
 export interface CatalogCapabilitiesResponse {
+  current_snapshot_id?: string | null;
   snapshot_id?: string;
   ok: boolean;
   revision?: string;
@@ -126,7 +144,7 @@ export interface CatalogSnapshotInfo {
   accuracy_anchor_modes?: AnchorMode[];
   snapshot_id: string;
   worlds: number;
-  layouts: number;
+  layouts: number | null;
   header: Record<string, unknown>;
 }
 
@@ -179,6 +197,11 @@ export interface CatalogCandidate {
   complete?: boolean[][] | boolean[];
   feature_complete?: Record<string, boolean> | boolean[] | Record<string, unknown>;
   bounds: [number, number, number, number]; // [lox, loz, hix, hiz]
+  anchor_mode?: AnchorMode;
+  pillar_id?: 'realm' | 'presets' | 'personalized' | 'rare';
+  product_id?: string;
+  product_label?: string;
+  metric?: Record<string, unknown>;
 }
 
 export interface CatalogQueryResponse {
@@ -216,11 +239,14 @@ export interface CatalogDetailResponse {
   anchor_roles?:AnchorEvidence[];
   accuracy?: {generation:string;interpretation:string;tiles:Array<{tile_id:string;provider:string;provider_id:string;bounds:number[];y:number;biome_names:Record<string,string>}>} | null;
   anchor_evidence?: AnchorEvidence | null;
+  sampling_profile_revision?: string;
+  source_extension_id?: string;
   ok: boolean;
   snapshot_id: string;
   world_id: string;
   identity: Record<string, unknown>;
   layout: {
+    layout_id?: string;
     border_side: number;
     anchor: [number, number] | string;
     anchor_mode?: AnchorMode;

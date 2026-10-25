@@ -1,0 +1,18 @@
+{
+  "scope": "Disposable mobile BDS only",
+  "installed_at": "20261025T000129Z",
+  "backup": "/Users/lucasraicu/Downloads/minecraft-economy-mobile-test-20261024/backup-before-owner-dig-20261025T000129Z",
+  "script_sha256": "37101e56da86339a7e21fdb74515e1353c469bf57e26f3d0a05015051c045290",
+  "behavior": "Owner mining releases stored contents via publisher transformation and clears marker to air without decorative grave drop; delayed repair events ignored during retrieval; other players remain denied",
+  "keys": "Reusable inventory lock and keep-on-death retained",
+  "tests": 46,
+  "admin_ui": "Human confirmed !admin opens after fully closing chat; logged route operator=true/UserBusy; no new admin source change needed",
+  "mobile_owner_dig_test": "pending",
+  "settings_roles_allowlist": "unchanged",
+  "restart_started_at": "2026-10-25T00:01:29.136637652Z",
+  "startup": "PASS",
+  "runtime_errors": [],
+  "economy_healthy": true,
+  "https_join_status": 200,
+  "vcmc_authenticated_sync": true
+}

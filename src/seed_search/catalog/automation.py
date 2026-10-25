@@ -37,8 +37,19 @@ def configuration(root):
     validate_identity(value['identity'])
     if value['identity']['seed']!='0':raise ValueError('Expected seed-independent identity template')
     options=value['options']
-    if not isinstance(options,dict) or set(options)-{'spawn','native_build','native_pin','derivation'} or not isinstance(options.get('spawn'),dict):
+    if not isinstance(options,dict) or set(options)-{'spawn','native_build','native_pin','derivation','accelerators','execution'} or not isinstance(options.get('spawn'),dict):
         raise ValueError('Missing pinned spawn configuration')
+    if 'execution' in options:
+        from .native_execution import validate_pin as validate_execution
+        validate_execution(options['execution'])
+        if options['execution']['native_sha256'] != value['identity']['native_sha256']:
+            raise ValueError('Execution native identity differs')
+        if 'accelerators' not in options or 'derivation' in options:
+            raise ValueError('Native execution requires explicit qualified CPU accelerators')
+    if 'accelerators' in options:
+        from .accelerators import validate_pin
+        if not v3 or 'derivation' in options:raise ValueError('Invalid CPU accelerator configuration')
+        validate_pin(options['accelerators'])
     if 'derivation'in options and (not v3 or options['derivation']!=derivation_pin()):
         raise ValueError('Derivation source differs; rebuild in a new policy workspace')
     if set(options['spawn'])!={'executable','binary_sha256','source_sha256'}:raise ValueError('Invalid spawn configuration')
@@ -63,11 +74,25 @@ def configure(root,identity,options,*,catalog_registry=None):
     SpawnEstimator(**options['spawn'])
     if options['spawn']['source_sha256']!=identity['source_sha256']:raise ValueError('Estimator source differs')
     options=dict(options,native_pin=realm_runtime_pin(options.get('native_build')))
-    if catalog_registry is not None and 'derivation'not in options:
+    if 'execution' in options:
+        from .native_execution import validate_pin as validate_execution
+        validate_execution(options['execution'])
+        if options['execution']['native_sha256'] != identity['native_sha256']:
+            raise ValueError('Execution native identity differs')
+        if 'accelerators' not in options or 'derivation' in options:
+            raise ValueError('Native execution requires explicit qualified CPU accelerators')
+    if 'accelerators' in options:
+        from .accelerators import validate_pin
+        if catalog_registry is None or 'derivation' in options:raise ValueError('Invalid CPU accelerator configuration')
+        validate_pin(options['accelerators'])
+    if catalog_registry is not None and 'derivation'not in options and 'accelerators'not in options:
         # Existing roots retain their exact declared implementation. New roots
         # explicitly bind the faster numerical-equivalent implementation.
         existing=configuration(root)
-        if existing is None:options['derivation']=derivation_pin()
+        if existing is None:
+            from .accelerators import pin
+            options['accelerators']=pin()
+        elif 'accelerators'in existing['options']:options['accelerators']=existing['options']['accelerators']
         elif 'derivation'in existing['options']:options['derivation']=existing['options']['derivation']
     value=dict(revision='catalog-automation-config-v2',identity=identity,options=options,
                policy_revision=digest([automation_policy_revision(),identity,options]))
@@ -224,16 +249,68 @@ def _next_retry_after(queue,now=None):
         return min(candidates) if candidates else None
 
 
+def _finish_world(root,config,store,queue,ledger,job,observation,*,begin,reserved,remaining,clock,publisher,progress):
+    """Shared serial enrichment and fenced durable publication, in offer order."""
+    from .summaries import summarize_v2
+    from .product_evaluation import evaluate_products
+    validate_observation_v2(observation)
+    if observation['identity']!=job['identity']:raise ValueError('Extracted identity differs')
+    v3=config['revision']=='catalog-automation-config-v3';reg=policy_registry(root,config);extension=None
+    if v3:
+        from .summaries import summarize_v3
+        if 'accelerators'in config['options']:
+            from .summaries_v3_spatial import summarize_v3_spatial as summarize_v3
+        elif 'derivation'in config['options']:
+            from .summaries_fast import summarize_v3
+        from .biome_extension import extract_extension
+        from ..backend import Backend,biome_name,configure_native_threads
+        from ..realm.biomes import canonical
+        configure_native_threads(1)
+        if any(f.get('available') and f['id'].startswith('biome.exact.') and f.get('eligible_y')!=[63] for f in reg['features']):
+            with Backend(observation['identity']['seed'], **({'threads':config['options']['execution']['threads']} if 'execution' in config['options'] else {})) as backend:
+                extension=extract_extension(observation,backend,name_for_id=lambda n:canonical(biome_name(n)),deadline=begin+reserved)
+        summaries=summarize_v3(observation,extension=extension,registry=reg)
+    else:summaries=summarize_v2(observation)
+    evaluations=evaluate_products(observation)
+    artifact=store.stage(observation,summaries,extension=extension,registry_v3=reg) if v3 else store.stage(observation,summaries)
+    partial=bool(observation['metrics'].get('resource_stop')) or any(
+        cov['status']=='failed' for cov in observation['coverage'].values())
+    receipt=dict(world_id=world_id(observation['identity']),identity=observation['identity'],
+        observation_id=digest(observation),artifact=artifact,evaluations=evaluations,
+        replay=dict(resumable=partial,task_id=job['task_id']))
+    if clock()-begin>=remaining:raise TimeoutError('Total public budget exhausted before publication')
+    with queue.publication(job):
+        if v3:
+            from .retention import automation_offers_v3
+            offers=automation_offers_v3(observation,summaries,evaluations,registry=reg)
+        else:offers=automation_offers(observation,summaries,evaluations)
+        ledger.offer(receipt,offers)
+        progress['membership_committed']=True
+        snapshot=publish(store,ledger,config) if publisher is None else publisher(store,ledger)
+        if partial:queue.fail(job,'partial observations published; bounded retry',partial=True)
+        else:queue.acknowledge(job,snapshot)
+
+
 def run(root,*,extract=None,publisher=None,clock=time.monotonic,wallclock=None,sleep=time.sleep,max_worlds=100):
     """Drain one finite budget, retaining its spend across crashes/restarts."""
     if type(max_worlds) is not int or not 1<=max_worlds<=100:raise ValueError('Expected 1..100 worlds')
     config=configuration(root)
     if config is None:raise ValueError('Configure public automation before dispatch')
+    if 'execution' in config['options']:
+        from .native_execution import require_environment
+        require_environment(config['options']['execution'])
+    if config['options'].get('execution',{}).get('world_workers')==2:
+        from .bounded_worlds import run as run_bounded
+        return run_bounded(root,config,extract=extract,publisher=publisher,clock=clock,wallclock=wallclock,sleep=sleep,max_worlds=max_worlds)
     from .store import AutomationStore
     from .harvest_native import extract_native,tree_bytes
     from .summaries import summarize_v2
     from .product_evaluation import evaluate_products
-    store=AutomationStore(root)
+    if config['options'].get('execution',{}).get('publication') == 'catalog-publication-entry-v1':
+        from .publication_fast import PublicationStore
+        store=PublicationStore(root)
+    else:
+        store=AutomationStore(root)
     queue_kwargs=dict(clock=wallclock) if wallclock is not None else {}
     with HarvestQueue(root,**queue_kwargs) as queue,queue.supervisor() as acquired:
         if not acquired:return dict(stop_reason='worker_already_running',completed=0)
@@ -300,44 +377,11 @@ def run(root,*,extract=None,publisher=None,clock=time.monotonic,wallclock=None,s
                 # Reserve before launching. A crash conservatively charges the reservation.
                 with queue.ownership(),queue.transaction():
                     queue.conn.execute('UPDATE automation_control SET consumed=consumed+? WHERE id=1',(reserved,))
-                begin=clock();membership_committed=False
+                begin=clock();progress=dict(membership_committed=False)
                 try:
                     observation=(extract(job,reserved) if extract else extract_native(job,reserved,
                         heartbeat=queue.heartbeat,protocol=2,options=config['options']))
-                    validate_observation_v2(observation)
-                    if observation['identity']!=job['identity']:raise ValueError('Extracted identity differs')
-                    v3=config['revision']=='catalog-automation-config-v3';reg=policy_registry(root,config);extension=None
-                    if v3:
-                        from .summaries import summarize_v3
-                        if 'derivation'in config['options']:
-                            from .summaries_fast import summarize_v3
-                        from .biome_extension import extract_extension
-                        from ..backend import Backend,biome_name,configure_native_threads
-                        from ..realm.biomes import canonical
-                        configure_native_threads(1)
-                        if any(f.get('available') and f['id'].startswith('biome.exact.') and f.get('eligible_y')!=[63] for f in reg['features']):
-                            with Backend(observation['identity']['seed']) as backend:
-                                extension=extract_extension(observation,backend,name_for_id=lambda n:canonical(biome_name(n)),deadline=begin+reserved)
-                        summaries=summarize_v3(observation,extension=extension,registry=reg)
-                    else:summaries=summarize_v2(observation)
-                    evaluations=evaluate_products(observation)
-                    artifact=store.stage(observation,summaries,extension=extension,registry_v3=reg) if v3 else store.stage(observation,summaries)
-                    partial=bool(observation['metrics'].get('resource_stop')) or any(
-                        cov['status']=='failed' for cov in observation['coverage'].values())
-                    receipt=dict(world_id=world_id(observation['identity']),identity=observation['identity'],
-                        observation_id=digest(observation),artifact=artifact,evaluations=evaluations,
-                        replay=dict(resumable=partial,task_id=job['task_id']))
-                    if clock()-begin>=remaining:raise TimeoutError('Total public budget exhausted before publication')
-                    with queue.publication(job):
-                        if v3:
-                            from .retention import automation_offers_v3
-                            offers=automation_offers_v3(observation,summaries,evaluations,registry=reg)
-                        else:offers=automation_offers(observation,summaries,evaluations)
-                        ledger.offer(receipt,offers)
-                        membership_committed=True
-                        snapshot=publish(store,ledger,config) if publisher is None else publisher(store,ledger)
-                        if partial:queue.fail(job,'partial observations published; bounded retry',partial=True)
-                        else:queue.acknowledge(job,snapshot)
+                    _finish_world(root,config,store,queue,ledger,job,observation,begin=begin,reserved=reserved,remaining=remaining,clock=clock,publisher=publisher,progress=progress)
                     completed+=1
                     if observation['metrics'].get('resource_stop'):
                         _pause(queue,'world time budget; explicit resume required');reason='world_budget';break
@@ -353,7 +397,7 @@ def run(root,*,extract=None,publisher=None,clock=time.monotonic,wallclock=None,s
                     try:queue.fail(job,f'{type(error).__name__}: {error}',partial=bool(job.get('checkpoint') and Path(job['checkpoint']).is_file()))
                     except ValueError:pass
                     failed+=1
-                    if membership_committed:
+                    if progress['membership_committed']:
                         _pause(queue,'membership committed; publication recovery required')
                         reason='publication_recovery_needed';break
                 finally:

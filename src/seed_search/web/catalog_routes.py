@@ -50,7 +50,10 @@ def get(handler,catalog=None):
             if set(params)-{'snapshot_id'} or ('snapshot_id' in params and len(params['snapshot_id'])!=1):
                 raise ServiceError('Expected one optional snapshot_id')
             return catalog.products(params['snapshot_id'][0] if 'snapshot_id' in params else None)
-        if path=='/api/catalog/snapshots':return catalog.snapshots()
+        if path=='/api/catalog/snapshots':
+            params=parse_qs(url.query,keep_blank_values=True)
+            if set(params)-{'snapshot_id'} or any(len(v)!=1 for v in params.values()):raise ServiceError('Expected one optional snapshot_id')
+            return catalog.snapshots(params['snapshot_id'][0]) if 'snapshot_id' in params else catalog.snapshots()
         if path=='/api/catalog/detail':
             params=parse_qs(url.query,keep_blank_values=True)
             if set(params)!={'snapshot_id','world_id','layout_id'} or any(len(v)!=1 for v in params.values()):

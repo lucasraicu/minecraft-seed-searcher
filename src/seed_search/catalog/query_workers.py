@@ -71,14 +71,17 @@ def _worker_main(channel, config):
     from .service import CatalogService, ServiceError
     try:
         service = CatalogService(config['root'], secret=config['secret'], cache_bytes=config['cache_bytes'])
-        with service._store() as store:
-            store.info()
-        # Load the compact immutable serving index before readiness.  Query result
-        # and projection caches remain cold.  Startup retains its original deadline.
+        # Select the same authoritative reader as service.query(). Automation
+        # snapshots do not open or migrate an unrelated legacy database in root.
         from .automation_query import available,_store
-        if available(service.root) and service.cache_bytes:
+        if available(service.root):
             automation_store=_store(service)
             service._query_snapshot(automation_store,automation_store._binding()['snapshot_id'])
+        else:
+            with service._store() as store:
+                store.info()
+        # Query result and projection caches remain cold. Startup retains its
+        # original deadline; corrupt automation bindings fail before readiness.
         _send(channel, dict(protocol=PROTOCOL, kind='ready', generation=config['generation']), config['startup_deadline'], MAX_REPLY)
         while True:
             job = _receive(channel, None, MAX_REQUEST)
@@ -160,8 +163,11 @@ class QueryWorkerPool:
         self.startup_seconds_actual = 0.
         start = time.monotonic()
         try:
-            for slot in range(workers):
-                self._spawn(slot)
+            from concurrent.futures import ThreadPoolExecutor
+            # Each spawn retains its own deadline; join all bounded attempts
+            # before closing any partially ready pool on failure.
+            with ThreadPoolExecutor(max_workers=workers) as startup:
+                list(startup.map(self._spawn, range(workers)))
         except Exception:
             self.close()
             raise

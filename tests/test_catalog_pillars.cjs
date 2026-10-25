@@ -9,7 +9,7 @@ const root=path.resolve(__dirname,'..');
 const req=createRequire(root+'/web-ui/package.json');
 const ts=req('typescript'),React=req('react');
 const {renderToStaticMarkup}=req('react-dom/server');
-const py=spawnSync(root+'/.venv/bin/python',['-c','import json;from seed_search.catalog.products import product_registry;print(json.dumps(product_registry()))'],
+const py=spawnSync(process.env.CATALOG_TEST_PYTHON || root+'/.venv/bin/python',['-c','import json;from seed_search.catalog.products import product_registry_v2;print(json.dumps(product_registry_v2()))'],
  {cwd:root,env:{...process.env,PYTHONPATH:path.join(root,'src')},encoding:'utf8'});
 assert.equal(py.status,0,py.stderr);
 const registry=JSON.parse(py.stdout);
@@ -30,7 +30,8 @@ for(const pillar of ['realm','presets','rare']){
  for(const p of expected)assert.ok(html.includes(p.label.replaceAll('&','&amp;').replaceAll("'",'&#x27;')),p.label);
  assert.ok(!html.includes('<select')&&!html.includes('type="range"'),'Fixed product pillars have no scope forms');
 }
-stateIndex=0;stateValues=[registry,'',registry.products.find(p=>p.kind==='preset').id];
+const gatedProduct={...registry.products.find(p=>p.kind==='preset'),availability_status:'gated',evidence_needed:['Required saved evidence'],missing_dependencies:[]};
+stateIndex=0;stateValues=[{...registry,products:[gatedProduct]},'',gatedProduct.id];
 const gated=renderToStaticMarkup(React.createElement(ProductPillar,{pillarId:'presets',snapshotId:'a'.repeat(64)}));
 assert.ok(gated.includes('Matching results are unavailable'));
 assert.ok(!gated.includes('Copy seed'),'Gated cards never invent matching worlds');

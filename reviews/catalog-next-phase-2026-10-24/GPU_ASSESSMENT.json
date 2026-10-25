@@ -1,0 +1,503 @@
+{
+  "status": "PASS",
+  "scope": "Single known sparse-world normal-clock CPU profile, native4, opt-in checkpoint/publication, no GPU device execution. Inclusive counters overlap; not population capacity.",
+  "pipeline_seconds": 15.129020894062705,
+  "child_seconds": 7.931989621953107,
+  "stages": {
+    "full_native_child": 7.931989621953107,
+    "extension": 0.20858780900016427,
+    "v3_summaries": 2.5277512030443177,
+    "publication": 1.8350585829466581
+  },
+  "profile": {
+    "source_fingerprint": {
+      "calls": 9,
+      "wall": 0.08980454807169735,
+      "cpu": 0.08980200000000166
+    },
+    "deepcopy_outer": {
+      "calls": 1373,
+      "wall": 0.025628923438489437,
+      "cpu": 0.02567500000000894
+    },
+    "deepcopy_from:seed_search.realm.config": {
+      "calls": 10,
+      "wall": 0.0005643038311973214,
+      "cpu": 0.0005619999999998404
+    },
+    "deepcopy_from:numpy.f2py.capi_maps": {
+      "calls": 1,
+      "wall": 6.130896508693695e-05,
+      "cpu": 6.20000000000065e-05
+    },
+    "deepcopy_from:scipy._lib._docscrape": {
+      "calls": 252,
+      "wall": 0.008843701332807541,
+      "cpu": 0.008665999999999952
+    },
+    "canonical_json": {
+      "calls": 4317,
+      "wall": 0.75761754414998,
+      "cpu": 0.7579280000000387
+    },
+    "deepcopy_from:seed_search.catalog.accuracy": {
+      "calls": 985,
+      "wall": 0.017834217404015362,
+      "cpu": 0.017909999999990323
+    },
+    "fsync": {
+      "calls": 1339,
+      "wall": 0.06493996968492866,
+      "cpu": 0.0382210000000065
+    },
+    "deepcopy_from:seed_search.catalog.checkpoint_store": {
+      "calls": 120,
+      "wall": 0.0018592666601762176,
+      "cpu": 0.0018750000000054001
+    },
+    "atomic_bytes": {
+      "calls": 193,
+      "wall": 0.20846589747816324,
+      "cpu": 0.2028559999999987
+    },
+    "backend_creation": {
+      "calls": 3,
+      "wall": 0.0005663210758939385,
+      "cpu": 0.0005679999999990137
+    },
+    "deepcopy_from:seed_search.catalog.extract": {
+      "calls": 2,
+      "wall": 3.644591197371483e-05,
+      "cpu": 3.6000000000036e-05
+    },
+    "observation_validation": {
+      "calls": 48,
+      "wall": 1.1542947636917233,
+      "cpu": 1.154214
+    },
+    "native_structures": {
+      "calls": 19,
+      "wall": 0.5475306529551744,
+      "cpu": 0.5474060000000002
+    },
+    "native_biome_points": {
+      "calls": 357,
+      "wall": 0.5939744805218652,
+      "cpu": 1.8812069999999907
+    },
+    "deepcopy_from:seed_search.catalog.refinement_worker_fast": {
+      "calls": 3,
+      "wall": 5.805911496281624e-05,
+      "cpu": 5.699999999997374e-05
+    },
+    "witness_pending": {
+      "calls": 72,
+      "wall": 0.09048926713876426,
+      "cpu": 0.09052100000000163
+    },
+    "queue_submit": {
+      "calls": 70,
+      "wall": 0.15302462480030954,
+      "cpu": 0.15134799999999693
+    },
+    "queue_result": {
+      "calls": 134,
+      "wall": 0.08334621705580503,
+      "cpu": 0.08336899999999936
+    },
+    "queue_claim": {
+      "calls": 64,
+      "wall": 0.37095583823975176,
+      "cpu": 0.3692200000000003
+    },
+    "tile_encoding_validation": {
+      "calls": 128,
+      "wall": 0.10981128155253828,
+      "cpu": 0.10984399999999983
+    },
+    "provider_enter": {
+      "calls": 2,
+      "wall": 0.05106769409030676,
+      "cpu": 0.0510609999999998
+    },
+    "tile_sampling": {
+      "calls": 256,
+      "wall": 0.345751368557103,
+      "cpu": 1.0322279999999964
+    },
+    "tile_decoding": {
+      "calls": 64,
+      "wall": 0.026037038885988295,
+      "cpu": 0.026012999999998954
+    },
+    "queue_complete": {
+      "calls": 64,
+      "wall": 0.14318239863496274,
+      "cpu": 0.14121500000000609
+    }
+  },
+  "wall_fractions": {
+    "native_biome_points": 0.039260602829557,
+    "native_structures": 0.036190752646131225,
+    "both_wrapped_calls": 0.07545135547568822
+  },
+  "compute_only_infinite_speedup_bound": {
+    "native_biome_points": 1.0408649868478246,
+    "native_structures": 1.0375497047216478,
+    "both_wrapped_calls": 1.0816088541393174
+  },
+  "packet_accounting": {
+    "seed_id_bytes": 8,
+    "canonical_bundle_wire_bytes": 516203,
+    "canonical_bundle_json_bytes": 5943849,
+    "biome_points": {
+      "nether": 435,
+      "overworld": 102512
+    },
+    "structures": 2533,
+    "summaries": 246,
+    "projection_wire_bytes": 168410,
+    "extension_wire_bytes": 11164
+  },
+  "decision": "Do not prioritize catalog GPU throughput work yet: wrapped biome+structure calls occupy only a small measured wall share. Prioritize CPU validation/serialization/summary/publication and cold serving; retain SQLite. A future personal seed/village screening GPU experiment is separate and must measure exact parity plus continuation/transfer; no fleet extrapolation.",
+  "expanded_profiles": [
+    {
+      "case": "sparse",
+      "pipeline_seconds": 14.836150119896047,
+      "backend_operations_seconds": 1.1790637525264174,
+      "backend_operations_cpu": 2.504648999999997,
+      "wall_fraction": 0.07947235253067653,
+      "optimistic_infinite_backend_speedup": 1.086333477054338,
+      "stages": {
+        "full_native_child": 7.974645424983464,
+        "extension": 0.19826380908489227,
+        "v3_summaries": 2.450485880021006,
+        "publication": 1.6723288069479167
+      },
+      "counters": {
+        "source_fingerprint": {
+          "calls": 9,
+          "wall": 0.09014565893448889,
+          "cpu": 0.090163999999999
+        },
+        "deepcopy_outer": {
+          "calls": 1373,
+          "wall": 0.024969653110019863,
+          "cpu": 0.025156000000007783
+        },
+        "deepcopy_from:seed_search.realm.config": {
+          "calls": 10,
+          "wall": 0.0005998428678140044,
+          "cpu": 0.0006000000000005445
+        },
+        "deepcopy_from:numpy.f2py.capi_maps": {
+          "calls": 1,
+          "wall": 6.797106470912695e-05,
+          "cpu": 6.80000000000125e-05
+        },
+        "deepcopy_from:scipy._lib._docscrape": {
+          "calls": 252,
+          "wall": 0.007723245769739151,
+          "cpu": 0.007691000000000003
+        },
+        "canonical_json": {
+          "calls": 4317,
+          "wall": 0.7842391127487645,
+          "cpu": 0.7848369999999991
+        },
+        "deepcopy_from:seed_search.catalog.accuracy": {
+          "calls": 985,
+          "wall": 0.018156487145461142,
+          "cpu": 0.018232000000018123
+        },
+        "fsync": {
+          "calls": 1339,
+          "wall": 0.06934093043673784,
+          "cpu": 0.04094200000000081
+        },
+        "deepcopy_from:seed_search.catalog.checkpoint_store": {
+          "calls": 120,
+          "wall": 0.0019774194806814194,
+          "cpu": 0.001980999999997568
+        },
+        "atomic_bytes": {
+          "calls": 193,
+          "wall": 0.20658287848345935,
+          "cpu": 0.1999000000000023
+        },
+        "backend_creation": {
+          "calls": 3,
+          "wall": 0.0005241339094936848,
+          "cpu": 0.0005249999999997756
+        },
+        "deepcopy_from:seed_search.catalog.extract": {
+          "calls": 2,
+          "wall": 3.0203023925423622e-05,
+          "cpu": 3.0999999999892225e-05
+        },
+        "observation_validation": {
+          "calls": 48,
+          "wall": 1.2479619411751628,
+          "cpu": 1.2479930000000021
+        },
+        "native_structures": {
+          "calls": 19,
+          "wall": 0.5677760941907763,
+          "cpu": 0.5678339999999997
+        },
+        "all_backend_operations": {
+          "calls": 406,
+          "wall": 1.1790637525264174,
+          "cpu": 2.504648999999997
+        },
+        "backend_op:structures": {
+          "calls": 19,
+          "wall": 0.5679650361416861,
+          "cpu": 0.5680140000000006
+        },
+        "native_biome_points": {
+          "calls": 357,
+          "wall": 0.6081423159921542,
+          "cpu": 1.9338110000000077
+        },
+        "backend_op:biome_points": {
+          "calls": 357,
+          "wall": 0.6119443360948935,
+          "cpu": 1.9374609999999899
+        },
+        "backend_op:igloo_basement": {
+          "calls": 26,
+          "wall": 0.0002314430894330144,
+          "cpu": 0.00023399999999940135
+        },
+        "backend_op:bastion_variant": {
+          "calls": 4,
+          "wall": 5.0171976909041405e-05,
+          "cpu": 5.100000000046734e-05
+        },
+        "deepcopy_from:seed_search.catalog.refinement_worker_fast": {
+          "calls": 3,
+          "wall": 5.752511788159609e-05,
+          "cpu": 5.599999999894578e-05
+        },
+        "witness_pending": {
+          "calls": 72,
+          "wall": 0.09243018552660942,
+          "cpu": 0.09246200000000115
+        },
+        "queue_submit": {
+          "calls": 70,
+          "wall": 0.15561772917862982,
+          "cpu": 0.1537199999999963
+        },
+        "queue_result": {
+          "calls": 134,
+          "wall": 0.08011692366562784,
+          "cpu": 0.08015200000000355
+        },
+        "queue_claim": {
+          "calls": 64,
+          "wall": 0.3651890268083662,
+          "cpu": 0.36243399999999504
+        },
+        "tile_encoding_validation": {
+          "calls": 128,
+          "wall": 0.12442695430945605,
+          "cpu": 0.12442499999999956
+        },
+        "provider_enter": {
+          "calls": 2,
+          "wall": 0.048201074940152466,
+          "cpu": 0.048201999999999856
+        },
+        "tile_sampling": {
+          "calls": 256,
+          "wall": 0.3515171540202573,
+          "cpu": 1.0454650000000019
+        },
+        "tile_decoding": {
+          "calls": 64,
+          "wall": 0.026335498318076134,
+          "cpu": 0.026361999999990005
+        },
+        "queue_complete": {
+          "calls": 64,
+          "wall": 0.15173959243111312,
+          "cpu": 0.14991299999999885
+        }
+      }
+    },
+    {
+      "case": "dense",
+      "pipeline_seconds": 15.677908092038706,
+      "backend_operations_seconds": 1.3392902984051034,
+      "backend_operations_cpu": 3.031622999999997,
+      "wall_fraction": 0.08542531889730873,
+      "optimistic_infinite_backend_speedup": 1.0934044213801244,
+      "stages": {
+        "full_native_child": 8.337274694931693,
+        "extension": 0.20545604592189193,
+        "v3_summaries": 2.730327832046896,
+        "publication": 1.797939865035005
+      },
+      "counters": {
+        "source_fingerprint": {
+          "calls": 7,
+          "wall": 0.07120216521434486,
+          "cpu": 0.07120200000000018
+        },
+        "deepcopy_outer": {
+          "calls": 1384,
+          "wall": 0.025696810567751527,
+          "cpu": 0.02584300000000242
+        },
+        "deepcopy_from:seed_search.realm.config": {
+          "calls": 10,
+          "wall": 0.0006131670670583844,
+          "cpu": 0.0006120000000005565
+        },
+        "deepcopy_from:numpy.f2py.capi_maps": {
+          "calls": 1,
+          "wall": 6.221304647624493e-05,
+          "cpu": 6.20000000000065e-05
+        },
+        "deepcopy_from:scipy._lib._docscrape": {
+          "calls": 252,
+          "wall": 0.007934600347653031,
+          "cpu": 0.007968000000000308
+        },
+        "canonical_json": {
+          "calls": 4515,
+          "wall": 0.7981324172578752,
+          "cpu": 0.7987029999999822
+        },
+        "deepcopy_from:seed_search.catalog.accuracy": {
+          "calls": 997,
+          "wall": 0.01870760298334062,
+          "cpu": 0.018770999999993987
+        },
+        "fsync": {
+          "calls": 1339,
+          "wall": 0.07340780762024224,
+          "cpu": 0.042249999999996124
+        },
+        "deepcopy_from:seed_search.catalog.checkpoint_store": {
+          "calls": 120,
+          "wall": 0.0019823942566290498,
+          "cpu": 0.0019919999999996607
+        },
+        "atomic_bytes": {
+          "calls": 193,
+          "wall": 0.21691296203061938,
+          "cpu": 0.2108820000000068
+        },
+        "backend_creation": {
+          "calls": 2,
+          "wall": 0.0003699780208989978,
+          "cpu": 0.00036900000000028577
+        },
+        "deepcopy_from:seed_search.catalog.extract": {
+          "calls": 2,
+          "wall": 2.9548071324825287e-05,
+          "cpu": 2.799999999991698e-05
+        },
+        "observation_validation": {
+          "calls": 48,
+          "wall": 1.1818448208505288,
+          "cpu": 1.1820400000000002
+        },
+        "native_structures": {
+          "calls": 19,
+          "wall": 0.5986390557372943,
+          "cpu": 0.5986709999999995
+        },
+        "all_backend_operations": {
+          "calls": 411,
+          "wall": 1.3392902984051034,
+          "cpu": 3.031622999999997
+        },
+        "backend_op:structures": {
+          "calls": 19,
+          "wall": 0.5988340948242694,
+          "cpu": 0.598851
+        },
+        "native_biome_points": {
+          "calls": 357,
+          "wall": 0.7374018731061369,
+          "cpu": 2.4298219999999775
+        },
+        "backend_op:biome_points": {
+          "calls": 357,
+          "wall": 0.7413327414542437,
+          "cpu": 2.4336179999999947
+        },
+        "backend_op:igloo_basement": {
+          "calls": 31,
+          "wall": 0.00022259936667978764,
+          "cpu": 0.00022599999999739495
+        },
+        "backend_op:bastion_variant": {
+          "calls": 4,
+          "wall": 3.4417957067489624e-05,
+          "cpu": 3.500000000000725e-05
+        },
+        "deepcopy_from:seed_search.catalog.refinement_worker_fast": {
+          "calls": 2,
+          "wall": 5.9606973081827164e-05,
+          "cpu": 6.000000000039307e-05
+        },
+        "witness_pending": {
+          "calls": 74,
+          "wall": 0.03738684603013098,
+          "cpu": 0.03741599999999767
+        },
+        "queue_submit": {
+          "calls": 73,
+          "wall": 0.15898929466493428,
+          "cpu": 0.15701299999999652
+        },
+        "queue_result": {
+          "calls": 137,
+          "wall": 0.08873677044175565,
+          "cpu": 0.08878299999999495
+        },
+        "queue_claim": {
+          "calls": 64,
+          "wall": 0.43520361790433526,
+          "cpu": 0.4334020000000036
+        },
+        "tile_encoding_validation": {
+          "calls": 128,
+          "wall": 0.1172902915859595,
+          "cpu": 0.11728500000000697
+        },
+        "provider_enter": {
+          "calls": 1,
+          "wall": 0.02542313898447901,
+          "cpu": 0.025419000000000302
+        },
+        "tile_sampling": {
+          "calls": 256,
+          "wall": 0.4832262226846069,
+          "cpu": 1.5465699999999964
+        },
+        "tile_decoding": {
+          "calls": 64,
+          "wall": 0.027522939024493098,
+          "cpu": 0.02753899999999465
+        },
+        "queue_complete": {
+          "calls": 64,
+          "wall": 0.1606002765474841,
+          "cpu": 0.1585850000000022
+        }
+      }
+    }
+  ],
+  "limitations": [
+    "Native-backed wrappers include Python conversion/guards, not just GPU-eligible instructions. Removing them entirely is optimistic. Other native paths (e.g. tiny private sweep/spawn adapter) are outside this aggregate.",
+    "Two known-world diagnostic profiles, not population/fleet capacity or a device benchmark.",
+    "Do not add overlapping inclusive counters. No GPU implementation/device execution authorized or performed."
+  ],
+  "recommendation": "Continue CPU summary/serialization/refinement bookkeeping and serving cold-start work before catalog GPU. At most propose a separate small personal seed/village screening GPU parity experiment; no catalog/fleet speed claim."
+}

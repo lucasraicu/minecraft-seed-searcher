@@ -1,0 +1,125 @@
+import asyncio,json,os,sys,tempfile,unittest
+from pathlib import Path
+from unittest.mock import AsyncMock,patch
+import isolation,manager,preflight,qualification
+from manager import TaskSpec
+
+class Contracts(unittest.TestCase):
+ def test_smoke_must_be_approved(self):
+  with self.assertRaisesRegex(ValueError,'preflight command'):
+   TaskSpec(objective='Check dependency setup',acceptance_criteria=['ready'],preflight_commands=[['python3','-V']])
+ def test_path_ambiguity_and_grant_injection_rejected(self):
+  for name in ['.','./','src//x','src/./x','src/x)','src/a\nb','/tmp/x','../x']:
+   with self.subTest(name=name),self.assertRaises(ValueError):isolation.relpath(name)
+ def test_symlink_ancestor_rejected(self):
+  with tempfile.TemporaryDirectory() as t:
+   w=Path(t)/'workspace';w.mkdir();(w/'link').symlink_to(Path(t),target_is_directory=True)
+   with self.assertRaisesRegex(ValueError,'Symlink'):preflight.safe_path(w,'link/x')
+
+class Preflight(unittest.IsolatedAsyncioTestCase):
+ async def asyncSetUp(self):
+  self.tmp=tempfile.TemporaryDirectory(dir=isolation.ROOT/'probes',prefix='preflight-test-');self.root=Path(self.tmp.name);self.work=self.root/'workspace';self.work.mkdir()
+  (self.work/'source.py').write_text('before\n')
+  isolation.run_git(self.work,'init','-q');isolation.run_git(self.work,'add','.');isolation.run_git(self.work,'-c','user.name=Test','-c','user.email=t@local','commit','-qm','baseline')
+  self.settings=self.root/'settings.json';self.settings.write_text(json.dumps({'max_concurrency':1,'model':'gemini-test-high','reasoning_effort':'high','max_queued':24}))
+  self.patches=[patch.object(manager,'STATE',self.root/'state'),patch.object(manager,'SETTINGS',self.settings)]
+  for p in self.patches:p.start()
+  self.m=manager.Manager()
+  self.task=await self.m.dispatch({'action':'submit','role':'research','spec':{'objective':'Test preflight only','acceptance_criteria':['setup checked']}});self.id=self.task['task_id']
+ async def asyncTearDown(self):
+  self.m.db.close()
+  for h in list(self.m.log.handlers):h.close();self.m.log.removeHandler(h)
+  for p in self.patches:p.stop()
+  self.tmp.cleanup()
+ def setup(self,commands=None,owned=None,smokes=None):
+  commands=commands or [];owned=owned or []
+  self.spec=TaskSpec(objective='Test dependency readiness',acceptance_criteria=['setup checked'],context_files=['source.py'],owned_paths=owned,permitted_commands=commands,preflight_commands=smokes or [])
+  home,auth=isolation.private_home(self.root,commands,owned);self.prof=isolation.profile(self.root,owned,auth)
+  self.env=dict(os.environ,HOME=str(home),TMPDIR=str(self.root/'tmp'),PYTHONDONTWRITEBYTECODE='1')
+ async def run_probe(self):return await preflight.run(self.m,self.id,self.root,self.spec,'code' if self.spec.owned_paths else 'research',self.prof,self.env,{'check_timeout_seconds':2})
+ def report(self):return json.loads((self.root/'preflight.json').read_text())
+ async def test_real_scoped_writes_and_commands_leave_source_unchanged(self):
+  cmd=['python3','-c','import json;print("ready")'];self.setup([cmd],['source.py','generated/','new/file.py'],[cmd])
+  result=await self.run_probe();self.assertEqual(result['status'],'passed');self.assertFalse(result['native_cli_verified']);self.assertEqual((self.work/'source.py').read_text(),'before\n');self.assertFalse((self.work/'new/file.py').exists());self.assertTrue((self.work/'generated').is_dir())
+  self.assertEqual(isolation.run_git(self.work,'status','--porcelain'),b'')
+ async def test_readonly_gets_no_write_grants_and_proves_boundary(self):
+  self.setup();r=await self.run_probe();self.assertEqual(r['permission_mode'],'read_only')
+  grants=json.loads((self.root/'home/.gemini/antigravity-cli/settings.json').read_text())['permissions']['allow'];self.assertFalse(any(x.startswith('write_file(') for x in grants));self.assertEqual((self.work/'source.py').read_text(),'before\n')
+ async def test_writable_requires_dependency_smoke(self):
+  self.setup(owned=['source.py'])
+  with self.assertRaisesRegex(ValueError,'explicit preflight_commands'):await self.run_probe()
+  self.assertEqual(self.report()['phase'],'static')
+ async def test_mismatched_mapping_fails_without_subprocess(self):
+  self.setup();(self.root/'commands.json').write_text('{}')
+  with patch.object(self.m,'subprocess',new_callable=AsyncMock) as sub:
+   with self.assertRaisesRegex(ValueError,'mapping'):await self.run_probe()
+   sub.assert_not_called()
+ async def test_grant_mismatch_fails(self):
+  self.setup();p=self.root/'home/.gemini/antigravity-cli/settings.json';s=json.loads(p.read_text());s['permissions']['allow'].append('write_file(*)');p.write_text(json.dumps(s))
+  with self.assertRaisesRegex(ValueError,'grants'):await self.run_probe()
+ async def test_missing_dependency_fails_before_model(self):
+  cmd=['python3','-I','-c','import deliberately_nonexistent_worker_dependency'];self.setup([cmd],['source.py'],[cmd])
+  with self.assertRaisesRegex(ValueError,'smoke command 0 failed'):await self.run_probe()
+  self.assertEqual(self.report()['command_index'],0);self.assertIn('ModuleNotFoundError',self.report()['stages'][-1]['stderr_tail'])
+ async def test_missing_script_fails_static(self):
+  cmd=['node','missing.js'];self.setup([cmd])
+  with self.assertRaisesRegex(ValueError,'missing script'):await self.run_probe()
+ async def test_red_acceptance_is_not_run_as_setup(self):
+  cmd=['python3','-c','raise SystemExit(99)'];self.setup([cmd]);self.spec.checks=[cmd]
+  self.assertEqual((await self.run_probe())['status'],'passed')
+ async def test_changed_source_smoke_fails(self):
+  cmd=['python3','-c',"from pathlib import Path;Path('source.py').write_text('changed')"];self.setup([cmd],['source.py'],[cmd])
+  with self.assertRaisesRegex(ValueError,'changed the source baseline'):await self.run_probe()
+ async def test_new_owned_acceptance_script_is_allowed_before_creation(self):
+  smoke=['python3','-I','-c','import json'];check=['python3','new.py'];self.setup([smoke,check],['new.py'],[smoke]);self.spec.checks=[check]
+  self.assertEqual((await self.run_probe())['status'],'passed');self.assertFalse((self.work/'new.py').exists())
+ async def test_missing_owned_smoke_script_is_still_rejected(self):
+  cmd=['python3','new.py'];self.setup([cmd],['new.py'],[cmd])
+  with self.assertRaisesRegex(ValueError,'missing script'):await self.run_probe()
+ async def test_ignored_smoke_output_does_not_silently_change_baseline(self):
+  (self.work/'.gitignore').write_text('ignored.txt\n');isolation.run_git(self.work,'add','.gitignore');isolation.run_git(self.work,'-c','user.name=Test','-c','user.email=t@local','commit','-qm','ignore')
+  cmd=['python3','-c',"from pathlib import Path;Path('ignored.txt').write_text('new')"];self.setup([cmd],['ignored.txt'],[cmd])
+  with self.assertRaisesRegex(ValueError,'including ignored files'):await self.run_probe()
+ async def test_unowned_probe_catches_broad_workspace_write_grant(self):
+  self.setup();text=self.prof.read_text();text=text.replace('(deny file-write* (require-all','(deny file-write* (require-all (require-not (subpath '+json.dumps(str(self.work))+'))',1);self.prof.write_text(text)
+  with self.assertRaisesRegex(ValueError,'access probe failed'):await self.run_probe()
+  self.assertIn('Sandbox allowed unowned write',self.report()['stages'][-1]['stderr_tail'])
+ async def test_nested_only_source_still_has_read_probe(self):
+  (self.work/'nested').mkdir();(self.work/'source.py').rename(self.work/'nested/source.py');isolation.run_git(self.work,'add','--all');isolation.run_git(self.work,'-c','user.name=Test','-c','user.email=t@local','commit','-qm','nested')
+  self.setup();self.spec.context_files=[];result=await self.run_probe()
+  access=json.loads(result['stages'][1]['stdout_tail']);self.assertEqual(access['reads'],['nested/source.py'])
+ async def test_qualification_honors_account_pause_without_model_call(self):
+  self.setup();self.m.pause={'reason':'quota_exhausted'}
+  with patch.object(self.m,'subprocess',new_callable=AsyncMock) as sub:
+   with self.assertRaisesRegex(ValueError,'dispatch paused'):await qualification.ensure_qualified(self.m,self.id,self.m.settings(),self.env,self.spec)
+   sub.assert_not_called()
+ async def test_timeout_persisted_and_process_killed(self):
+  cmd=['python3','-c','import time;time.sleep(5)'];self.setup([cmd],['source.py'],[cmd])
+  with self.assertRaises(TimeoutError):await self.run_probe()
+  self.assertEqual(self.report()['status'],'failed');self.assertFalse(self.m.processes)
+ async def test_cancel_persisted_and_process_killed(self):
+  cmd=['python3','-c','import time;time.sleep(5)'];self.setup([cmd],['source.py'],[cmd]);task=asyncio.create_task(self.run_probe())
+  for _ in range(100):
+   if (self.root/'preflight.json').exists() and self.report()['phase']=='smoke':break
+   await asyncio.sleep(.02)
+  await asyncio.sleep(.1);task.cancel()
+  with self.assertRaises(asyncio.CancelledError):await task
+  self.assertEqual(self.report()['status'],'cancelled');self.assertFalse(self.m.processes)
+ async def test_execute_setup_failure_never_dispatches_model(self):
+  with patch.object(manager,'snapshot',side_effect=lambda root:isolation.snapshot(root,self.work)),patch.object(manager,'prompt_for',return_value='test'),patch('preflight.run',new=AsyncMock(side_effect=preflight.PreflightError('dependency setup failed'))),patch.object(self.m,'subprocess',new_callable=AsyncMock) as sub:
+   await self.m.execute(self.id,'gemini-test')
+  row=await self.m.dispatch({'action':'status','task_id':self.id});self.assertEqual(row['state'],'failed');self.assertEqual(row['result']['failure_phase'],'preflight');sub.assert_not_called()
+
+class Cache(unittest.TestCase):
+ def test_cache_requires_matching_fingerprint_and_intact_evidence(self):
+  with tempfile.TemporaryDirectory(dir=isolation.ROOT/'probes') as t:
+   root=Path(t);e=root/'proof';e.write_text('verified');p=root/'cache.json';p.write_text(json.dumps({'fingerprint':'abc','status':'passed','artifacts':str(root),'evidence':{'proof':qualification.digest(e)}}))
+   self.assertIsNotNone(qualification.cached(p,'abc'));self.assertIsNone(qualification.cached(p,'different'));e.write_text('changed');self.assertIsNone(qualification.cached(p,'abc'))
+ def test_cache_invalidates_on_policy_or_cli_change(self):
+  cfg={'model':'gemini-test-high','reasoning_effort':'high'}
+  with patch.object(qualification,'digest',return_value='a'):a=qualification.fingerprint(cfg)
+  with patch.object(qualification,'digest',side_effect=lambda p:'b' if p.name=='isolation.py' else 'a'):b=qualification.fingerprint(cfg)
+  with patch.object(qualification,'digest',side_effect=lambda p:'b' if p==qualification.AGY.resolve() else 'a'):c=qualification.fingerprint(cfg)
+  self.assertNotEqual(a,b);self.assertNotEqual(a,c)
+
+if __name__=='__main__':unittest.main()

@@ -1,0 +1,425 @@
+Approved StageA delta checkpoint prototype source review. Read only supplied actual code; no tools/edits/delegation. Existing fsync acknowledgements cannot be weakened. New profile opt-in; old readers and validator unchanged. Writer changes all small top-level components and explicitly appends/resets biome lists; extraction callbacks validate full obs as before, later checkpoints had no per-write full validation before. New reader validates entire materialized obs. Capture every ack state independently for parity, not timed full hashing. Detect concrete corruption/lifecycle/clone/schema/durability gaps.
+
+--- checkpoint_store.py ---
+"""Opt-in per-job bounded immutable checkpoint chain, never a legacy reader."""
+import copy
+import fcntl
+import hashlib
+import json
+import re
+from pathlib import Path
+from .ingestion import atomic_bytes,verify_no_symlinks
+from .registry import canonical_json,digest
+from .models import validate_observation_v2
+
+REVISION='catalog-checkpoint-delta-v1'
+MAX_OBJECT=32<<20
+MAX_REPLAY=128<<20
+MAX_DELTAS=32
+DIMS=('overworld','nether')
+
+
+def _sha(raw):return hashlib.sha256(raw).hexdigest()
+def _hex(value):
+    if not isinstance(value,str) or not re.fullmatch('[0-9a-f]{64}',value):raise ValueError('Invalid checkpoint hash')
+    return value
+
+def _integer(value):
+    if type(value) is not int or not 1<=value<=1000000000:raise ValueError('Invalid checkpoint sequence')
+    return value
+
+def _bytes(path,cap=MAX_OBJECT):
+    p=verify_no_symlinks(path)
+    if not p.is_file() or p.stat().st_size>cap:raise ValueError('Checkpoint object size/type')
+    raw=p.read_bytes()
+    if len(raw)>cap:raise ValueError('Checkpoint object grew')
+    return raw
+
+def _json(raw):
+    if type(raw) is not bytes or len(raw)>MAX_OBJECT:raise ValueError('Checkpoint object size/type')
+    def reject(_):raise ValueError('Nonfinite checkpoint JSON')
+    return json.loads(raw,parse_constant=reject)
+
+def _pointer(path):
+    return _json(_bytes(path,4096))
+
+def _parts(path):return verify_no_symlinks(Path(path).with_suffix('.checkpoint'))/'objects'
+
+def _top(obs):return {k:v for k,v in obs.items() if k!='biomes'}
+
+def _state(obs):return dict(top=digest(_top(obs)),biomes={d:digest(['base',obs['biomes'][d]]) for d in DIMS})
+
+def _root(state):return digest(state)
+
+
+def _manifest(pointer,loader,binding):
+    if not isinstance(pointer,dict) or set(pointer)!={'revision','manifest'} or pointer['revision']!=REVISION:
+        raise ValueError('Explicit checkpoint revision differs')
+    ident=_hex(pointer['manifest']);raw=loader(ident)
+    if _sha(raw)!=ident:raise ValueError('Checkpoint manifest checksum')
+    m=_json(raw)
+    fields={'revision','binding','sequence','base','base_sequence','deltas','parent','state','identity_sha256'}
+    if not isinstance(m,dict) or set(m)!=fields or m['revision']!=REVISION or m['binding']!=digest(binding):
+        raise ValueError('Checkpoint binding/schema differs')
+    _integer(m['sequence']);_integer(m['base_sequence']);_hex(m['base']);_hex(m['identity_sha256'])
+    if m['parent'] is not None:_hex(m['parent'])
+    if not isinstance(m['deltas'],list) or len(m['deltas'])>MAX_DELTAS or len(set(m['deltas']))!=len(m['deltas']):
+        raise ValueError('Checkpoint delta count/duplicate')
+    for sha in m['deltas']:_hex(sha)
+    if m['base_sequence']+len(m['deltas'])!=m['sequence']:raise ValueError('Checkpoint sequence differs')
+    return m
+
+
+def _replay(pointer,loader,binding,validate):
+    used=[0]
+    def load(sha):
+        raw=loader(_hex(sha));used[0]+=len(raw)
+        if used[0]>MAX_REPLAY or _sha(raw)!=sha:raise ValueError('Checkpoint replay/checksum limit')
+        return _json(raw)
+    m=_manifest(pointer,loader,binding);base=load(m['base'])
+    if (not isinstance(base,dict) or set(base)!={'revision','binding','sequence','observation','state'}
+            or base['revision']!=REVISION+'-base' or base['binding']!=digest(binding)
+            or base['sequence']!=m['base_sequence']):raise ValueError('Checkpoint base differs')
+    _integer(base['sequence'])
+    obs=base['observation'];state=_state(obs)
+    if state!=base['state']:raise ValueError('Checkpoint base state hash')
+    for sequence,sha in enumerate(m['deltas'],m['base_sequence']+1):
+        delta=load(sha)
+        if (not isinstance(delta,dict) or set(delta)!={'revision','binding','sequence','previous','top','biomes','state'}
+                or delta['revision']!=REVISION+'-delta' or delta['binding']!=digest(binding)
+                or delta['sequence']!=sequence or delta['previous']!=_root(state)):
+            raise ValueError('Checkpoint delta sequence/parent differs')
+        _integer(delta['sequence'])
+        if not isinstance(delta['top'],dict) or 'biomes' in delta['top']:raise ValueError('Checkpoint top schema')
+        if not isinstance(delta['biomes'],dict) or set(delta['biomes'])!=set(DIMS):raise ValueError('Checkpoint dimensions')
+        top=delta['top'];biomes=obs['biomes']
+        hashes=dict(state['biomes'])
+        for d in DIMS:
+            op=delta['biomes'][d]
+            if not isinstance(op,dict) or set(op)!={'kind','start','values'} or not isinstance(op['values'],list):
+                raise ValueError('Checkpoint append schema')
+            if type(op['start']) is not int or op['start']!=len(biomes[d]):raise ValueError('Checkpoint append frontier')
+            if op['kind']=='reset':
+                biomes[d]=op['values'];hashes[d]=digest(['base',op['values']])
+            elif op['kind']=='append':
+                biomes[d].extend(op['values'])
+                if op['values']:hashes[d]=digest(['append',hashes[d],op['start'],op['values']])
+            else:raise ValueError('Checkpoint operation kind')
+            if len(biomes[d])>200000:raise ValueError('Checkpoint biome cap')
+        obs=dict(top,biomes=biomes);state=dict(top=digest(top),biomes=hashes)
+        if state!=delta['state']:raise ValueError('Checkpoint delta state hash')
+    if state!=m['state'] or digest(obs['identity'])!=m['identity_sha256']:raise ValueError('Checkpoint final state differs')
+    if len(canonical_json(obs))>MAX_OBJECT:raise ValueError('Materialized checkpoint cap')
+    if validate:validate_observation_v2(obs)
+    return obs,m
+
+
+def materialize(pointer,loader,binding,*,validate=True):
+    return _replay(pointer,loader,binding,validate)[0]
+
+
+def read(path,binding,*,validate=True):
+    objects=_parts(path);lock=verify_no_symlinks(objects.parent/'writer.lock')
+    with lock.open('a+b') as handle:
+        fcntl.flock(handle,fcntl.LOCK_SH)
+        try:return materialize(_pointer(path),lambda sha:_bytes(objects/(_hex(sha)+'.json')),binding,validate=validate)
+        finally:fcntl.flock(handle,fcntl.LOCK_UN)
+
+
+class Writer:
+    """One fenced job generation owns this writer. Mutation hints are explicit."""
+    def __init__(self,path,binding,*,compact_every=16):
+        if type(compact_every) is not int or not 1<=compact_every<=MAX_DELTAS:raise ValueError('Checkpoint compaction bound')
+        self.path=verify_no_symlinks(path);self.objects=_parts(self.path)
+        self.objects.mkdir(parents=True,exist_ok=True);verify_no_symlinks(self.objects)
+        self.previous=self.path.with_suffix('.previous');self.lock=self.objects.parent/'writer.lock'
+        self.binding=copy.deepcopy(binding);self.compact_every=compact_every;self.poisoned=False
+        self.pointer=None;self.meta=None;self.lengths=None
+        verify_no_symlinks(self.lock)
+        with self.lock.open('a+b') as handle:
+            fcntl.flock(handle,fcntl.LOCK_SH)
+            try:
+                if self.path.exists():
+                    self.pointer=_pointer(self.path)
+                    obs,self.meta=_replay(self.pointer,self._load,self.binding,True)
+                    self.lengths={d:len(obs['biomes'][d]) for d in DIMS}
+            finally:fcntl.flock(handle,fcntl.LOCK_UN)
+
+    def _load(self,sha):return _bytes(self.objects/(_hex(sha)+'.json'))
+
+    def _put(self,value):
+        raw=canonical_json(value)
+        if len(raw)>MAX_OBJECT:raise ValueError('Checkpoint object cap')
+        sha=_sha(raw);p=self.objects/(sha+'.json')
+        if p.exists():
+            if _bytes(p)!=raw:raise ValueError('Immutable checkpoint object differs')
+        else:atomic_bytes(p,raw)
+        return sha
+
+    def _refs(self,pointer):
+        m=_manifest(pointer,self._load,self.binding)
+        refs={pointer['manifest'],m['base'],*m['deltas']}
+        for sha in refs:
+            if _sha(self._load(sha))!=sha:raise ValueError('Checkpoint GC refuses corrupt reference')
+        return refs
+
+    def _gc(self):
+        keep=self._refs(self.pointer)
+        if self.previous.exists():keep|=self._refs(_pointer(self.previous))
+        for p in self.objects.glob('*.json'):
+            verify_no_symlinks(p)
+            if p.stem not in keep:p.unlink()
+
+    def commit(self,obs,*,reset_dimensions=()):
+        if self.poisoned:raise RuntimeError('Reopen checkpoint writer after failed commit')
+        if not isinstance(reset_dimensions,(list,tuple)) or any(d not in DIMS for d in reset_dimensions):raise ValueError('Checkpoint reset dimensions')
+        verify_no_symlinks(self.lock)
+        with self.lock.open('a+b') as handle:
+            fcntl.flock(handle,fcntl.LOCK_EX)
+            try:
+                current=_pointer(self.path) if self.path.exists() else None
+                if current!=self.pointer:raise ValueError('Stale checkpoint writer')
+                self.poisoned=True
+                if self.meta is not None and digest(obs['identity'])!=self.meta['identity_sha256']:raise ValueError('Checkpoint identity changed')
+                seq=1 if self.meta is None else self.meta['sequence']+1;_integer(seq)
+                compact=self.meta is None or len(self.meta['deltas'])>=self.compact_every
+                if compact:
+                    state=_state(obs)
+                    base=self._put(dict(revision=REVISION+'-base',binding=digest(self.binding),sequence=seq,observation=obs,state=state))
+                    deltas=[];base_seq=seq
+                else:
+                    hashes=dict(self.meta['state']['biomes']);ops={}
+                    for d in DIMS:
+                        old=self.lengths[d];points=obs['biomes'][d]
+                        if d in reset_dimensions:
+                            values=points;kind='reset';hashes[d]=digest(['base',values])
+                        else:
+                            if len(points)<old:raise ValueError('Unannounced checkpoint list reset')
+                            values=points[old:];kind='append'
+                            if values:hashes[d]=digest(['append',hashes[d],old,values])
+                        ops[d]=dict(kind=kind,start=old,values=values)
+                    top=_top(obs);state=dict(top=digest(top),biomes=hashes)
+                    delta=self._put(dict(revision=REVISION+'-delta',binding=digest(self.binding),sequence=seq,previous=_root(self.meta['state']),top=top,biomes=ops,state=state))
+                    base=self.meta['base'];base_seq=self.meta['base_sequence'];deltas=self.meta['deltas']+[delta]
+                meta=dict(revision=REVISION,binding=digest(self.binding),sequence=seq,base=base,base_sequence=base_seq,deltas=deltas,parent=None if current is None else current['manifest'],state=state,identity_sha256=digest(obs['identity']))
+                pointer=dict(revision=REVISION,manifest=self._put(meta))
+                if current is not None:atomic_bytes(self.previous,canonical_json(current))
+                atomic_bytes(self.path,canonical_json(pointer))
+                self.pointer=pointer;self.meta=meta;self.lengths={d:len(obs['biomes'][d]) for d in DIMS}
+                if compact:self._gc()
+                self.poisoned=False
+                return copy.deepcopy(pointer)
+            finally:fcntl.flock(handle,fcntl.LOCK_UN)
+
+
+def _clone(source,target,binding):
+    """Copy the complete committed current/previous referenced set, root last."""
+    source=verify_no_symlinks(source);target=verify_no_symlinks(target)
+    obj=_parts(source);dest=_parts(target);dest.mkdir(parents=True,exist_ok=True)
+    pointer=_pointer(source);manifest=_manifest(pointer,lambda sha:_bytes(obj/(sha+'.json')),binding)
+    refs={pointer['manifest'],manifest['base'],*manifest['deltas']}
+    previous=source.with_suffix('.previous');old=None
+    if previous.exists():
+        old=_pointer(previous);m=_manifest(old,lambda sha:_bytes(obj/(sha+'.json')),binding)
+        refs|={old['manifest'],m['base'],*m['deltas']}
+    for sha in refs:
+        raw=_bytes(obj/(sha+'.json'))
+        if _sha(raw)!=sha:raise ValueError('Checkpoint clone checksum')
+        atomic_bytes(dest/(sha+'.json'),raw)
+    if old is not None:atomic_bytes(target.with_suffix('.previous'),canonical_json(old))
+    atomic_bytes(target,canonical_json(pointer))
+    read(target,binding)
+
+
+def clone(source,target,binding):
+    objects=_parts(source);lock=verify_no_symlinks(objects.parent/'writer.lock')
+    with lock.open('a+b') as handle:
+        fcntl.flock(handle,fcntl.LOCK_SH)
+        try:return _clone(source,target,binding)
+        finally:fcntl.flock(handle,fcntl.LOCK_UN)
+
+--- before/src/seed_search/catalog/extract.py
++++ after/src/seed_search/catalog/extract.py
+@@ -96,11 +96,11 @@
+     return validate_observation(obs)
+ 
+ 
+-def extract_observation_v2(identity,backend,*,name_for_id,previous=None,anchors=(),bounds=None,on_progress=None,_checkpoint_bytes=None):
++def extract_observation_v2(identity,backend,*,name_for_id,previous=None,anchors=(),bounds=None,on_progress=None,_checkpoint_bytes=None,_checkpoint_state=None):
+     """One typed survey reused by all anchors/products; caller owns native budget."""
+     from .models import empty_observation_v2,validate_observation_v2
+     from .registry import FEATURES_V2,canonical_json
+-    if on_progress is not None and _checkpoint_bytes is not None:
++    if sum(v is not None for v in (on_progress,_checkpoint_bytes,_checkpoint_state))>1:
+         raise ValueError('Choose progress snapshots or the private checkpoint sink')
+     validate_identity(identity)
+     obs=empty_observation_v2(identity) if previous is None else copy.deepcopy(validate_observation_v2(previous))
+@@ -111,10 +111,12 @@
+         if previous is not None and obs['anchors']!=list(anchors):raise ValueError('V2 resume anchors differ')
+         obs['anchors']=copy.deepcopy(list(anchors))
+     validate_observation_v2(obs)
+-    def publish():
+-        if on_progress is not None or _checkpoint_bytes is not None:
++    def publish(*,reset_dimensions=()):
++        if on_progress is not None or _checkpoint_bytes is not None or _checkpoint_state is not None:
+             validate_observation_v2(obs)
+-            if _checkpoint_bytes is not None:
++            if _checkpoint_state is not None:
++                _checkpoint_state(obs,reset_dimensions=reset_dimensions)
++            elif _checkpoint_bytes is not None:
+                 # Immutable payload cannot alias or mutate the live survey. The
+                 # internal sink finishes its durable write before we continue.
+                 _checkpoint_bytes(canonical_json(obs))
+@@ -155,7 +157,7 @@
+         obs['biomes'][dimension]=[p for p in obs['biomes'][dimension] if p[1]!=y or p[0]%64 or p[2]%64]
+         for f in features:obs['coverage'][f['id']]=dict(status='partial',bounds=list(b),method_id=method)
+         points=[[x,y,z] for z in range(-(-b[1]//64)*64,b[3],64) for x in range(-(-b[0]//64)*64,b[2],64)]
+-        failed=None
++        failed=None;reset_pending=True
+         if len(points)+len(obs['biomes'][dimension])>200000:failed='Biome point budget exceeded'
+         else:
+             for start in range(0,len(points),1024):
+@@ -172,11 +174,11 @@
+                     obs['biomes'][dimension].extend(validated)
+                 except Exception as exc:
+                     failed=f'{type(exc).__name__}: {exc}'[:500];break
+-                publish()
++                publish(reset_dimensions=(dimension,) if reset_pending else ());reset_pending=False
+         unknown=any(obs['biome_names'].get(str(p[3]),'unknown').startswith('unknown') for p in obs['biomes'][dimension])
+         for f in features:
+             obs['coverage'][f['id']]['status']='failed' if failed else ('partial' if unknown else 'complete')
+             if failed or unknown:obs['errors'][f['id']]=failed or 'Unknown biome mapping'
+             else:obs['errors'].pop(f['id'],None)
+-        publish()
++        publish(reset_dimensions=(dimension,) if reset_pending else ())
+     return validate_observation_v2(obs)
+
+--- before/src/seed_search/catalog/harvest_native.py
++++ after/src/seed_search/catalog/harvest_native.py
+@@ -25,7 +25,15 @@
+             'record_adapter_sha256','record_sources_sha256','policy_sha256')}
+ 
+ 
+-def checkpoint_observation(path, *, protocol=1):
++def _checkpoint_binding(execution):
++    return {'execution':digest(execution)}
++
++
++def checkpoint_observation(path, *, protocol=1, execution=None):
++    if execution is not None and execution.get('checkpoint')=='catalog-checkpoint-delta-v1':
++        if protocol!=2:raise ValueError('Delta checkpoints require protocol2')
++        from .checkpoint_store import read
++        return read(path,_checkpoint_binding(execution))
+     path=verify_no_symlinks(path)
+     if path.stat().st_size>32<<20:raise ValueError('Oversized checkpoint')
+     value=json.loads(path.read_bytes())
+@@ -144,7 +152,7 @@
+     if previous != checkpoint and previous.exists() and not checkpoint.exists():
+         if not previous.is_relative_to(root/'staging') or previous.stat().st_size > 32 << 20:
+             raise ValueError('Invalid previous checkpoint')
+-        value = checkpoint_observation(previous,protocol=protocol)
++        value = checkpoint_observation(previous,protocol=protocol,execution=(options or {}).get('execution'))
+         if value['identity'] != job['identity']:raise ValueError('Checkpoint identity mismatch')
+         old_settings=previous.with_suffix('.settings.json')
+         saved=json.loads(old_settings.read_bytes()).get('execution') if old_settings.is_file() else None
+@@ -154,7 +162,10 @@
+             if not old_settings.is_file() or saved != options['execution']:
+                 raise ValueError('Previous checkpoint execution profile differs')
+             atomic_json(checkpoint.with_suffix('.settings.json'),json.loads(old_settings.read_bytes()))
+-        save_checkpoint(checkpoint, value)
++        if (options or {}).get('execution',{}).get('checkpoint')=='catalog-checkpoint-delta-v1':
++            from .checkpoint_store import clone
++            clone(previous,checkpoint,_checkpoint_binding(options['execution']))
++        else:save_checkpoint(checkpoint,value)
+     log = checkpoint.with_suffix('.log')
+     verify_no_symlinks(log)
+     seconds = min(float(remaining_seconds), caps['world_seconds'])
+@@ -192,16 +203,19 @@
+             if not checkpoint.is_file() or checkpoint.stat().st_size > 32 << 20:
+                 raise ValueError('Missing or oversized harvest checkpoint')
+             if tree_bytes(root) > caps['output_bytes']:raise OSError('Harvest output cap reached')
+-            value=checkpoint_observation(checkpoint,protocol=protocol)
++            value=checkpoint_observation(checkpoint,protocol=protocol,execution=(options or {}).get('execution'))
+             if value['identity']!=job['identity']:raise ValueError('Extraction identity mismatch')
+             return require_complete(value,job['identity']) if protocol==1 else value
+         except TimeoutError:
+             if protocol!=2 or not checkpoint.exists():raise
+             _stop_owned_child(process)
+-            value=checkpoint_observation(checkpoint,protocol=2)
++            value=checkpoint_observation(checkpoint,protocol=2,execution=(options or {}).get('execution'))
+             if value['identity']!=job['identity']:raise ValueError('Partial checkpoint identity differs')
+             value['metrics']['resource_stop']='world_time_budget_exhausted'
+-            save_checkpoint(checkpoint,value)
++            if (options or {}).get('execution',{}).get('checkpoint')=='catalog-checkpoint-delta-v1':
++                from .checkpoint_store import Writer
++                Writer(checkpoint,_checkpoint_binding(options['execution'])).commit(value)
++            else:save_checkpoint(checkpoint,value)
+             return value
+         finally:
+             _stop_owned_child(process)
+@@ -243,7 +257,7 @@
+     started=time.monotonic();deadline=started+request['seconds']
+     estimated=estimator.estimate(actual)
+     anchor=dict(mode=estimated['mode'],coordinate=estimated['coordinate'],source_id=estimated['anchor_id'])
+-    previous=checkpoint_observation(path,protocol=2) if path.exists() else None
++    previous=checkpoint_observation(path,protocol=2,execution=options.get('execution')) if path.exists() else None
+     boxes=dict(overworld=list(ENVELOPE),nether=[-640,-640,640,640])
+     pending_scopes=[]
+     for dimension,center,half in [('overworld',anchor['coordinate'],4096),
+@@ -258,14 +272,21 @@
+         saved=json.loads(settings.read_bytes()).get('execution') if settings.is_file() else None
+         if saved != options.get('execution'):
+             raise ValueError('Checkpoint execution profile differs')
+-    def checkpoint(value):save_checkpoint(path,value)
++    writer=None
++    if options.get('execution',{}).get('checkpoint')=='catalog-checkpoint-delta-v1':
++        from .checkpoint_store import Writer
++        writer=Writer(path,_checkpoint_binding(options['execution']))
++    def checkpoint(value,*,reset_dimensions=()):
++        if writer is not None:writer.commit(value,reset_dimensions=reset_dimensions)
++        else:save_checkpoint(path,value)
+     atomic_json(path.with_suffix('.settings.json'),dict(native_threads=options.get('execution',{}).get('threads',1),numeric_threads=1,
+         nice=os.getpriority(os.PRIO_PROCESS,0),protocol=2,
+         **({'execution':options['execution']} if 'execution' in options else {})))
+     with Backend(actual['seed'], **({'threads':options['execution']['threads']} if 'execution' in options else {})) as backend:
+         obs=extract_observation_v2(actual,backend,name_for_id=lambda bid:canonical(biome_name(bid)),
+             previous=previous,anchors=previous['anchors'] if previous is not None else [anchor],bounds=boxes,
+-            **({'_checkpoint_bytes':lambda raw:_save_checkpoint_bytes(path,raw)} if 'execution' in options else {'on_progress':checkpoint}))
++            **({'_checkpoint_state':checkpoint} if writer is not None else
++               ({'_checkpoint_bytes':lambda raw:_save_checkpoint_bytes(path,raw)} if 'execution' in options else {'on_progress':checkpoint})))
+         obs['metrics']['pending_scopes']=pending_scopes
+         checkpoint(obs)
+         from .realm_observations import extract_realm_inventory
+
+--- before/src/seed_search/catalog/native_execution.py
++++ after/src/seed_search/catalog/native_execution.py
+@@ -7,10 +7,11 @@
+ SOURCES = ('backend.py','catalog/native_execution.py','catalog/refinement_worker_fast.py',
+     'catalog/refinement_worker.py','catalog/refinement.py','catalog/refinement_queue.py',
+     'catalog/harvest_native.py','catalog/automation.py','catalog/extract.py',
+-    'catalog/biome_extension.py','catalog/ingestion.py','catalog/accuracy.py')
++    'catalog/biome_extension.py','catalog/ingestion.py','catalog/accuracy.py','catalog/checkpoint_store.py')
+ 
+ 
+-def pin(threads=1, quantum=1024):
++def pin(threads=1, quantum=1024, *, checkpoint=None):
++    if checkpoint not in (None,'catalog-checkpoint-delta-v1'):raise ValueError('Invalid checkpoint execution revision')
+     if type(threads) is not int or threads not in (1,2,4,8):
+         raise ValueError('Catalog native threads must be 1,2,4 or8')
+     if type(quantum) is not int or quantum not in (256,1024):
+@@ -22,13 +23,14 @@
+         raise ValueError('Explicit OpenMP runtime required')
+     base = Path(__file__).resolve().parents[1]
+     return dict(revision=REVISION,threads=threads,quantum=quantum,
++        **({'checkpoint':checkpoint} if checkpoint is not None else {}),
+         openmp_environment=dict(KMP_BLOCKTIME='0',OMP_MAX_ACTIVE_LEVELS='1'),
+         native_sha256=hashlib.sha256(Path(_native.__file__).read_bytes()).hexdigest(),
+         runtime=runtime,sources={name:hashlib.sha256((base/name).read_bytes()).hexdigest() for name in SOURCES})
+ 
+ 
+ def validate_pin(value):
+-    if not isinstance(value,dict) or value != pin(value.get('threads'),value.get('quantum')):
++    if not isinstance(value,dict) or value != pin(value.get('threads'),value.get('quantum'),checkpoint=value.get('checkpoint')):
+         raise ValueError('Catalog execution source/runtime/profile differs; use a new workspace')
+     return value
+ 

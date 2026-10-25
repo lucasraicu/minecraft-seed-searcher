@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "source": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/web-sweep-20261020-143452-e5161c27/realm.sqlite",
+  "destination": "/Users/lucasraicu/Downloads/minecraft-remaining-audit-20261023/personal-recovery-20261023/runs/web-sweep-20261020-143452-e5161c27/realm.sqlite",
+  "runtime": "3.54.1",
+  "pid": 91321,
+  "loaded_server_sha256": "854a31adb02556fa3427ab3e4e3a809942d339ae3f82ae913737b09c44c0659a",
+  "logical_sha256": "389996750d91387b23ce54976a7312edc5d28d7f2312183e4b5428b6a15b186d",
+  "tables": {
+    "candidates": 1,
+    "discovery_tasks": 2,
+    "inventory_work": 0,
+    "meta": 11,
+    "observations": 0,
+    "ranges": 1,
+    "retention_receipts": 1,
+    "seeds": 1,
+    "terrain_observation_bytes": 0,
+    "terrain_pool_members": 0,
+    "terrain_pools": 0,
+    "terrain_priority_queue": 0,
+    "terrain_work": 0,
+    "terrain_work_attempts": 0,
+    "top_candidates": 1,
+    "variant_tasks": 0,
+    "variants": 0
+  },
+  "seconds": 0.18194586597383022,
+  "limitations": [
+    "Data backup/restore only; full reproducible launch capsule and live restart remain pending."
+  ]
+}

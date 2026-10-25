@@ -21,7 +21,6 @@ import { FunnelModal } from './components/FunnelModal';
 import { buildSweepRequest } from './utils/sweep';
 import {
   requestJson,
-  resolvePublicCatalogRoot,
   TimeoutError,
   calculateBackoff,
   determineConnectionStatus,
@@ -30,6 +29,8 @@ import {
   validCandidatePage,
   snapshotMismatch,
 } from './utils/network';
+import { resolvePublicCatalogRoot } from './utils/network_operator';
+import { PublicHarvestStatus } from './catalog/PublicHarvestStatus';
 
 const VALID_TELEMETRY_STATUSES: TelemetryState['status'][] = [
   'idle',
@@ -818,10 +819,22 @@ function App() {
   }, []);
   return <>
     <nav aria-label="Workspace" className="flex gap-2 border-b border-slate-700 bg-slate-950 px-4 py-2">
-      <a href="#sweep" aria-current={tab === 'sweep' ? 'page' : undefined} className={`rounded px-4 py-2 ${tab === 'sweep' ? 'bg-emerald-700 text-white' : 'text-slate-300'}`}>Sweep</a>
-      <a href={catalogLocation.current} aria-current={tab === 'catalog' ? 'page' : undefined} className={`rounded px-4 py-2 ${tab === 'catalog' ? 'bg-emerald-700 text-white' : 'text-slate-300'}`}>Catalog <span className="text-xs opacity-70">Private pilot</span></a>
+      <a href="#sweep" aria-current={tab === 'sweep' ? 'page' : undefined} className={`rounded px-4 py-2 ${tab === 'sweep' ? 'bg-emerald-700 text-white' : 'text-slate-300'}`}>Personal Search</a>
+      <a href={catalogLocation.current} aria-current={tab === 'catalog' ? 'page' : undefined} className={`rounded px-4 py-2 ${tab === 'catalog' ? 'bg-emerald-700 text-white' : 'text-slate-300'}`}>Public Catalog</a>
     </nav>
-    <div hidden={tab !== 'sweep'}>{sweepVisited && <SweepWorkspace active={tab === 'sweep'} />}</div>
+    <div hidden={tab !== 'sweep'}>
+      {sweepVisited && (
+        <>
+          <SweepWorkspace active={tab === 'sweep'} />
+          <div className="border-t border-slate-800 p-4 bg-slate-950">
+            <details className="text-xs text-slate-400">
+              <summary className="cursor-pointer hover:text-slate-200">Operator Public Worker Controls</summary>
+              <div className="mt-2"><PublicHarvestStatus /></div>
+            </details>
+          </div>
+        </>
+      )}
+    </div>
     <div hidden={tab !== 'catalog'}>{catalogVisited && <Suspense fallback={<p role="status" className="p-6">Loading Catalog…</p>}><CatalogWorkspace /></Suspense>}</div>
   </>;
 }

@@ -10,7 +10,7 @@ from seed_search.preflight import benchmark, compare_observations, points_grid
 
 
 def test_benchmark_rejects_unbounded_seed_count_before_sampling(tmp_path):
-    cfg, hash_ = load_config("runs/sweep-readiness/config/sweep.yaml")
+    cfg, hash_ = load_config("tests/fixtures/sweep.yaml")
     with pytest.raises(ValueError, match="limited"):
         benchmark(cfg, hash_, tmp_path, count=11)
     assert not list(tmp_path.iterdir())
@@ -18,7 +18,7 @@ def test_benchmark_rejects_unbounded_seed_count_before_sampling(tmp_path):
 
 @pytest.mark.parametrize("change", ["large_search", "negative_weight"])
 def test_config_rejects_invalid_search_settings(tmp_path, change):
-    cfg, _ = load_config("runs/sweep-readiness/config/sweep.yaml")
+    cfg, _ = load_config("tests/fixtures/sweep.yaml")
     if change == "large_search":
         cfg["search"]["large_search_enabled"] = True
     else:

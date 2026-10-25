@@ -1,0 +1,116 @@
+{
+  "container": "economy-mobile-test-20261024",
+  "source_root": "/Users/lucasraicu/Downloads/minecraft-seed-searcher",
+  "changes": [
+    {
+      "pack": "pack_b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c",
+      "relative": "items/advancements_book.json",
+      "source": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/advancements/items/advancements_book.json",
+      "before_sha256": "882a4e2fb260d73c94858db485080a229a149637e900fef877c2d7bb121ad6d0",
+      "after_sha256": "95eca6363b1680091180522a160648efb0f13944e6eebf3327de376b8d010ea9"
+    },
+    {
+      "pack": "pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931",
+      "relative": "scripts/main.js",
+      "source": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/stalkers/scripts/main.js",
+      "before_sha256": "704ced4b7b8bcf4e61377e23d846a72518e58d3ef69669b8dbf4214672b6eab4",
+      "after_sha256": "057ba5ec0df404b6b601ac87f0b7e078964e46bd2e1b4a05661e9aed4d31469c"
+    },
+    {
+      "pack": "pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931",
+      "relative": "scripts/util.js",
+      "source": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/stalkers/scripts/util.js",
+      "before_sha256": "7d6a69e2f048f65683e24a6815bc846ae344e2015dd19fb03348b9da2508b8b7",
+      "after_sha256": "e6683c88e37af741a6d3453ffced361d18ec98901bb5d392ddfd32df4c44bd44"
+    }
+  ],
+  "reason": "User requested running test server with all latest implemented changes; new economy expansion remains documentation only.",
+  "players_before_stop": 0,
+  "compatibility_node_tail": [
+    "# tests 107",
+    "# suites 3",
+    "# pass 107",
+    "# fail 0",
+    "# cancelled 0",
+    "# skipped 0",
+    "# todo 0",
+    "# duration_ms 188.773445"
+  ],
+  "compatibility_python_tail": [
+    "Ran 33 tests in 0.162s",
+    "",
+    "OK",
+    "Overlay build complete. 1 target(s) built.",
+    "Provenance manifest: /var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/agy_build_test_nexpoph4/output/delta-provenance-manifest.json"
+  ],
+  "backup": "/Users/lucasraicu/Downloads/minecraft-economy-mobile-test-20261024/backup-before-readiness-refresh-20261025T080946Z",
+  "stopped_cleanly": true,
+  "installed": true,
+  "restart_requested": true,
+  "verification": {
+    "time_utc": "2026-10-25T08:11:28.728743+00:00",
+    "running": true,
+    "startup_no_errors": true,
+    "economy_runtime": {
+      "healthy": true,
+      "invariantHolds": true,
+      "discrepancyCoins": 0,
+      "commissioned": false,
+      "maintenance": true,
+      "totalAccounts": 2,
+      "totalCoins": 0,
+      "reserveDiamonds": 0,
+      "activeStalls": 0,
+      "activeLots": 0,
+      "quarantineCount": 0,
+      "pendingQuarantineCount": 0,
+      "currentGeneration": 7,
+      "shardCount": 6,
+      "warnings": [],
+      "tick": 782375,
+      "commandsRegistered": true,
+      "chatAliasesAvailable": true,
+      "bankStructureHash": "2c5f18278afa3ecd7c02190899827fa480239550ae0532ba2dfd22b13023e2b7"
+    },
+    "compatibility_tests": {
+      "node": 107,
+      "python": 33,
+      "failed": 0
+    },
+    "installed_source_hashes_match": true,
+    "pack_config_files_compared": 4348,
+    "only_changed_files": [
+      "behavior_packs/pack_b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c/items/advancements_book.json",
+      "behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+      "behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js"
+    ],
+    "world_replaced": false,
+    "roles_allowlist_network_unchanged": true,
+    "join_http": 200,
+    "join": {
+      "name": "Economy Mobile Test",
+      "protocol": 2193,
+      "version": "1.26.52",
+      "level": "Bank",
+      "players": 0,
+      "maxPlayers": 10,
+      "gameType": 0
+    },
+    "tailscale_backend": "Running",
+    "tailscale_peers": [
+      {
+        "name": "ipad-pro-12-9-gen-3.tailf1f04e.ts.net.",
+        "online": false
+      },
+      {
+        "name": "iphone172.tailf1f04e.ts.net.",
+        "online": true
+      }
+    ],
+    "hostname": "ioans-imac-pro.tailf1f04e.ts.net",
+    "minecraft_port": 443,
+    "mobile_client_join_this_task": "Not yet performed",
+    "economy_new_expansion": "Specification/plan only, not implemented",
+    "scope_note": "Current economy source was bundled in memory before restart and matched its installed bundle; VCMC dedicated-server variant deliberately preserved, not replaced with World overlay."
+  }
+}

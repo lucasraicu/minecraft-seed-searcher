@@ -1,0 +1,391 @@
+Independent final source review packet. Approvedplan: bounded native OpenMP1/2/4/8; old pins/seeds/durability unchanged; noC/binarychanges. New profile explicit, not default, no liveactivation. Candidateisolated. 104focused testsPASS21.43s; complete4096tile digests exactscalar vsquantum256/1024 andthreads1/2/4/8 OW/Netherheights. First4fullpipelinepilots exactlogicalnative trace +fullmanifestexceptnewpolicy. Final1vs4selection repeats running; full12records andcoexistence pending, no speedclaim yet. Mach stablethread identifiers show1/2/4/8 nativeactive threadCPU steady state. Scalar oracle unchanged, no sampledanswers cached. Independentreviewtarget: concretecorrectness/sourcebinding/resume/lifecycle risks; no fabricated absentcode.
+
+FILE catalog/native_execution.py
+"""Explicit immutable execution profiles for new native catalog workspaces."""
+import hashlib
+from pathlib import Path
+from .registry import digest
+
+REVISION = 'catalog-native-bulk-openmp-v1'
+SOURCES = ('backend.py','catalog/native_execution.py','catalog/refinement_worker_fast.py',
+    'catalog/refinement_worker.py','catalog/refinement.py','catalog/refinement_queue.py',
+    'catalog/harvest_native.py','catalog/automation.py','catalog/extract.py',
+    'catalog/biome_extension.py','catalog/ingestion.py','catalog/accuracy.py')
+
+
+def pin(threads=1, quantum=1024):
+    if type(threads) is not int or threads not in (1,2,4,8):
+        raise ValueError('Catalog native threads must be 1,2,4 or8')
+    if type(quantum) is not int or quantum not in (256,1024):
+        raise ValueError('Native refinement quantum must be256 or1024')
+    from .. import _native
+    from ..backend import native_runtime
+    runtime = native_runtime()
+    if threads > 1 and not runtime['openmp']:
+        raise ValueError('Explicit OpenMP runtime required')
+    base = Path(__file__).resolve().parents[1]
+    return dict(revision=REVISION,threads=threads,quantum=quantum,
+        openmp_environment=dict(KMP_BLOCKTIME='0',OMP_MAX_ACTIVE_LEVELS='1'),
+        native_sha256=hashlib.sha256(Path(_native.__file__).read_bytes()).hexdigest(),
+        runtime=runtime,sources={name:hashlib.sha256((base/name).read_bytes()).hexdigest() for name in SOURCES})
+
+
+def validate_pin(value):
+    if not isinstance(value,dict) or value != pin(value.get('threads'),value.get('quantum')):
+        raise ValueError('Catalog execution source/runtime/profile differs; use a new workspace')
+    return value
+
+
+def threads(options):
+    profile=options.get('execution')
+    return 1 if profile is None else validate_pin(profile)['threads']
+
+
+FILE catalog/refinement_worker_fast.py
+"""Pinned native bulk tiles; scalar/game-backed worker remains its own oracle."""
+import time
+from numbers import Integral
+from .refinement_worker import NativeProvider
+from .refinement import make_tile,decode_tile
+
+
+def execute_one(queue,provider_factory,*,seconds=60,quantum=1024):
+    if type(seconds) is not int or not 1<=seconds<=60:raise ValueError('Tile worker budget1..60s')
+    if type(quantum) is not int or quantum not in (256,1024):raise ValueError('Invalid native quantum')
+    claim=queue.claim(lease_seconds=seconds+30)
+    if claim is None:return dict(status='no_ready_work')
+    start=time.monotonic();spec=claim['spec'];ctx=spec['context']
+    if ctx['provider']!='procedural_model_v1':raise ValueError('Bulk native tiles require procedural model provider')
+    # Validate geometry/context/height before allocation or provider calls.
+    x,z,hx,hz=spec['bounds'];count=(hx-x)*(hz-z)
+    if not 1<=count<=4096:raise ValueError('Invalid native tile bounds')
+    make_tile(ctx,spec['bounds'],spec['y'],[None]*count)
+    def check():
+        if time.monotonic()-start>seconds:raise TimeoutError('Tile sampling wall budget')
+    values=[]
+    with provider_factory(ctx) as provider:
+        for first in range(0,count,quantum):
+            check()
+            points=[[x+i%(hx-x),spec['y'],z+i//(hx-x)] for i in range(first,min(count,first+quantum))]
+            batch=provider.sample_points(points)
+            if len(batch)!=len(points):raise ValueError('Truncated native tile batch')
+            if any(not isinstance(v,Integral) or isinstance(v,bool) for v in batch):
+                raise ValueError('Invalid native tile values')
+            values.extend(int(v) for v in batch)
+            check()
+        names={str(raw):provider.name(raw) for raw in set(values)}
+        tile=make_tile(ctx,spec['bounds'],spec['y'],values,biome_names=names)
+        decode_tile(tile);check()
+    # Error/crash leaves original fenced lease, never guessed completion.
+    queue.complete(claim,tile)
+    return dict(status='complete',task_id=claim['task_id'],tile_id=tile['tile_id'],seconds=time.monotonic()-start)
+
+
+class BulkNativeProvider(NativeProvider):
+    def __init__(self,context,*,threads):
+        super().__init__(context);self.threads=threads
+    def __enter__(self):
+        from ..backend import Backend,native_runtime,biome_name,model_metadata
+        from ..realm.native_identity import native_source_fingerprint
+        from .. import _native
+        from pathlib import Path
+        import hashlib
+        native_runtime()
+        ident=self.context['identity']
+        if (self.context['provider']!='procedural_model_v1' or ident['world_settings_id']!='default'
+                or ident['model_id']!=model_metadata()['model']):
+            raise ValueError('Unsupported native tile provider/model/settings')
+        if (native_source_fingerprint()!=ident['source_sha256'] or
+                hashlib.sha256(Path(_native.__file__).read_bytes()).hexdigest()!=ident['native_sha256']):
+            raise ValueError('Refinement runtime differs from requested observation')
+        self.backend=Backend(ident['seed'],threads=self.threads);self._name=biome_name
+        return self
+    def sample_points(self,points):
+        return self.backend.biome_points(points,dimension=0 if self.context['dimension']=='overworld' else -1)
+
+
+DIFF backend.py
+--- 
++++ 
+@@ -114,23 +114,29 @@
+         status=lib.ss_sweep_raw_mode(start,count,_buffer(types,'int[]'),_buffer(bounds,'int[]'),len(families),threads,
+                                 _buffer(out,'int[]'),out.size,modes[mode])
+     if status!=0:raise ValueError('Raw sweep invalid runtime, regions or output capacity')
+     return out
+ 
+ class Backend:
+-    def __init__(self, seed: str | int, raw_cache_entries: int = 0):
++    def __init__(self, seed: str | int, raw_cache_entries: int = 0, *, threads: int | None = None):
++        if threads is not None and (type(threads) is not int or not 1 <= threads <= 36):
++            raise ValueError('Native threads must be 1–36')
+         self.native_work={}
+         self.seed = parse_seed(seed)
+         if isinstance(raw_cache_entries,bool) or not isinstance(raw_cache_entries,int) or not 0<=raw_cache_entries<=256:
+             raise ValueError('Raw layout cache must contain 0–256 entries')
+         self.raw_cache_entries=raw_cache_entries
+         ensure_runtime_validated(ffi, lib)
+         with _LOCK:
++            selected = _NATIVE_THREADS if threads is None else threads
++            if selected > 1 and not lib.ss_openmp_enabled():
++                raise ValueError('Native threading requires an explicitly built OpenMP runtime')
++            self.native_threads = selected
+             ptr = lib.ss_create(self.seed & MASK64)
+-            if ptr != ffi.NULL and _NATIVE_THREADS>1:
+-                if lib.ss_set_threads(ptr,_NATIVE_THREADS)!=0:
++            if ptr != ffi.NULL and selected>1:
++                if lib.ss_set_threads(ptr,selected)!=0:
+                     lib.ss_destroy(ptr)
+                     raise ValueError('Native thread configuration unavailable')
+         if ptr == ffi.NULL:
+             raise MemoryError("Could not allocate generator")
+         self._ctx = ffi.gc(ptr, lib.ss_destroy)
+ 
+
+
+DIFF catalog/automation.py
+--- 
++++ 
+@@ -34,14 +34,21 @@
+     if v3:fields|={'registry_artifact','policy_contract'}
+     if not isinstance(value,dict) or set(value)!=fields or value['revision'] not in ('catalog-automation-config-v2','catalog-automation-config-v3'):
+         raise ValueError('Invalid automation configuration')
+     validate_identity(value['identity'])
+     if value['identity']['seed']!='0':raise ValueError('Expected seed-independent identity template')
+     options=value['options']
+-    if not isinstance(options,dict) or set(options)-{'spawn','native_build','native_pin','derivation','accelerators'} or not isinstance(options.get('spawn'),dict):
++    if not isinstance(options,dict) or set(options)-{'spawn','native_build','native_pin','derivation','accelerators','execution'} or not isinstance(options.get('spawn'),dict):
+         raise ValueError('Missing pinned spawn configuration')
++    if 'execution' in options:
++        from .native_execution import validate_pin as validate_execution
++        validate_execution(options['execution'])
++        if options['execution']['native_sha256'] != value['identity']['native_sha256']:
++            raise ValueError('Execution native identity differs')
++        if 'accelerators' not in options or 'derivation' in options:
++            raise ValueError('Native execution requires explicit qualified CPU accelerators')
+     if 'accelerators' in options:
+         from .accelerators import validate_pin
+         if not v3 or 'derivation' in options:raise ValueError('Invalid CPU accelerator configuration')
+         validate_pin(options['accelerators'])
+     if 'derivation'in options and (not v3 or options['derivation']!=derivation_pin()):
+         raise ValueError('Derivation source differs; rebuild in a new policy workspace')
+@@ -64,12 +71,19 @@
+     from .harvest_native import realm_runtime_pin
+     validate_identity(identity)
+     if identity['seed']!='0':raise ValueError('Expected template identity')
+     SpawnEstimator(**options['spawn'])
+     if options['spawn']['source_sha256']!=identity['source_sha256']:raise ValueError('Estimator source differs')
+     options=dict(options,native_pin=realm_runtime_pin(options.get('native_build')))
++    if 'execution' in options:
++        from .native_execution import validate_pin as validate_execution
++        validate_execution(options['execution'])
++        if options['execution']['native_sha256'] != identity['native_sha256']:
++            raise ValueError('Execution native identity differs')
++        if 'accelerators' not in options or 'derivation' in options:
++            raise ValueError('Native execution requires explicit qualified CPU accelerators')
+     if 'accelerators' in options:
+         from .accelerators import validate_pin
+         if catalog_registry is None or 'derivation' in options:raise ValueError('Invalid CPU accelerator configuration')
+         validate_pin(options['accelerators'])
+     if catalog_registry is not None and 'derivation'not in options and 'accelerators'not in options:
+         # Existing roots retain their exact declared implementation. New roots
+@@ -326,13 +340,13 @@
+                             from .summaries_fast import summarize_v3
+                         from .biome_extension import extract_extension
+                         from ..backend import Backend,biome_name,configure_native_threads
+                         from ..realm.biomes import canonical
+                         configure_native_threads(1)
+                         if any(f.get('available') and f['id'].startswith('biome.exact.') and f.get('eligible_y')!=[63] for f in reg['features']):
+-                            with Backend(observation['identity']['seed']) as backend:
++                            with Backend(observation['identity']['seed'], **({'threads':config['options']['execution']['threads']} if 'execution' in config['options'] else {})) as backend:
+                                 extension=extract_extension(observation,backend,name_for_id=lambda n:canonical(biome_name(n)),deadline=begin+reserved)
+                         summaries=summarize_v3(observation,extension=extension,registry=reg)
+                     else:summaries=summarize_v2(observation)
+                     evaluations=evaluate_products(observation)
+                     artifact=store.stage(observation,summaries,extension=extension,registry_v3=reg) if v3 else store.stage(observation,summaries)
+                     partial=bool(observation['metrics'].get('resource_stop')) or any(
+
+
+DIFF catalog/harvest_native.py
+--- 
++++ 
+@@ -101,23 +101,27 @@
+     if path.exists():
+         if path.stat().st_size > 32 << 20:raise ValueError('Oversized checkpoint')
+         previous = checkpoint_observation(path)
+         if previous['identity'] != actual:raise ValueError('Checkpoint identity mismatch')
+     atomic_json(path.with_suffix('.settings.json'), dict(native_threads=1, numeric_threads=1,
+                 nice=os.getpriority(os.PRIO_PROCESS, 0) if hasattr(os, 'getpriority') else None))
+-    with Backend(actual['seed']) as backend:
++    with Backend(actual['seed'], **({'threads':options['execution']['threads']} if 'execution' in options else {})) as backend:
+         observation = extract_observation(actual, backend,
+             name_for_id=lambda bid:canonical(biome_name(bid)), previous=previous,
+             on_progress=lambda value:save_checkpoint(path, value))
+     require_complete(observation, actual)
+     return 0
+ 
+ 
+ def extract_native(job, remaining_seconds, *, heartbeat=None, protocol=1, options=None):
+     """Only the directly owned child process group is signaled; never a DB PID."""
+     if type(protocol) is not int or protocol not in (1,2):raise ValueError('Unknown harvest protocol')
++    if 'execution' in (options or {}):
++        from .native_execution import validate_pin as validate_execution
++        validate_execution(options['execution'])
++        if protocol != 2:raise ValueError('Native execution requires protocol2')
+     caps = job['caps']
+     checkpoint = verify_no_symlinks(job['checkpoint'])
+     checkpoint.parent.mkdir(parents=True, exist_ok=True)
+     root = verify_no_symlinks(job['root'])
+     if protocol==1 and (root/'pilot.sqlite').is_file():
+         from .segments import SegmentedCatalog
+@@ -132,19 +136,30 @@
+     previous = verify_no_symlinks(job.get('previous_checkpoint', checkpoint))
+     if previous != checkpoint and previous.exists() and not checkpoint.exists():
+         if not previous.is_relative_to(root/'staging') or previous.stat().st_size > 32 << 20:
+             raise ValueError('Invalid previous checkpoint')
+         value = checkpoint_observation(previous,protocol=protocol)
+         if value['identity'] != job['identity']:raise ValueError('Checkpoint identity mismatch')
++        old_settings=previous.with_suffix('.settings.json')
++        saved=json.loads(old_settings.read_bytes()).get('execution') if old_settings.is_file() else None
++        if saved != (options or {}).get('execution'):
++            raise ValueError('Previous checkpoint execution profile differs')
++        if 'execution' in (options or {}):
++            if not old_settings.is_file() or saved != options['execution']:
++                raise ValueError('Previous checkpoint execution profile differs')
++            atomic_json(checkpoint.with_suffix('.settings.json'),json.loads(old_settings.read_bytes()))
+         save_checkpoint(checkpoint, value)
+     log = checkpoint.with_suffix('.log')
+     verify_no_symlinks(log)
+     seconds = min(float(remaining_seconds), caps['world_seconds'])
+     if seconds <= 0:raise TimeoutError('Harvest wall budget exhausted')
+     if tree_bytes(root) >= caps['output_bytes']:raise OSError('Harvest output cap reached')
+     env = dict(os.environ)
++    if 'execution' in (options or {}):
++        env['KMP_BLOCKTIME']='0'
++        env['OMP_MAX_ACTIVE_LEVELS']='1'
+     for key in ('OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','VECLIB_MAXIMUM_THREADS'):
+         env[key] = '1'
+     env['PYTHONPATH'] = str(Path(__file__).resolve().parents[2])
+     started = time.monotonic()
+     process = None
+     with log.open('wb') as output:
+@@ -199,14 +214,20 @@
+     from .extract import extract_observation_v2
+     from ..backend import Backend,biome_name
+     from ..realm.biomes import canonical
+     from ..realm.config import dynamic_v3_blueprint_config
+     from ..realm.native_batch import Prototype
+     options=request.get('options',{})
+-    if set(options)-{'spawn','native_build','native_pin','accelerators'} or not isinstance(options.get('spawn'),dict):
++    if set(options)-{'spawn','native_build','native_pin','accelerators','execution'} or not isinstance(options.get('spawn'),dict):
+         raise ValueError('Configure a pinned spawn estimator before public automation')
++    if 'execution' in options:
++        from .native_execution import validate_pin as validate_execution
++        validate_execution(options['execution'])
++        if options['execution']['native_sha256'] != actual['native_sha256']:
++            raise ValueError('Execution native identity differs')
++        if 'accelerators' not in options:raise ValueError('Native execution requires qualified CPU accelerators')
+     if 'accelerators' in options:
+         from .accelerators import validate_pin
+         validate_pin(options['accelerators'])
+     pin=options['spawn']
+     if set(pin)!={'executable','binary_sha256','source_sha256'}:raise ValueError('Invalid estimator configuration')
+     estimator=SpawnEstimator(**pin)
+@@ -220,16 +241,22 @@
+             ('nether',[n//8 for n in anchor['coordinate']],512)]:
+         b=boxes[dimension];wanted=[min(b[0],center[0]-half),min(b[1],center[1]-half),
+                                   max(b[2],center[0]+half),max(b[3],center[1]+half)]
+         if wanted[2]-wanted[0]<=14000 and wanted[3]-wanted[1]<=14000:boxes[dimension]=wanted
+         else:pending_scopes.append(dict(dimension=dimension,bounds=wanted,reason='outlier_enrichment_budget'))
+     if previous is not None and previous['bounds']!=boxes:raise ValueError('Resume survey bounds changed')
++    if previous is not None:
++        settings=path.with_suffix('.settings.json')
++        saved=json.loads(settings.read_bytes()).get('execution') if settings.is_file() else None
++        if saved != options.get('execution'):
++            raise ValueError('Checkpoint execution profile differs')
+     def checkpoint(value):save_checkpoint(path,value)
+-    atomic_json(path.with_suffix('.settings.json'),dict(native_threads=1,numeric_threads=1,
+-        nice=os.getpriority(os.PRIO_PROCESS,0),protocol=2))
+-    with Backend(actual['seed']) as backend:
++    atomic_json(path.with_suffix('.settings.json'),dict(native_threads=options.get('execution',{}).get('threads',1),numeric_threads=1,
++        nice=os.getpriority(os.PRIO_PROCESS,0),protocol=2,
++        **({'execution':options['execution']} if 'execution' in options else {})))
++    with Backend(actual['seed'], **({'threads':options['execution']['threads']} if 'execution' in options else {})) as backend:
+         obs=extract_observation_v2(actual,backend,name_for_id=lambda bid:canonical(biome_name(bid)),
+             previous=previous,anchors=previous['anchors'] if previous is not None else [anchor],bounds=boxes,on_progress=checkpoint)
+         obs['metrics']['pending_scopes']=pending_scopes
+         checkpoint(obs)
+         from .realm_observations import extract_realm_inventory
+         if time.monotonic()<deadline:
+@@ -258,13 +285,13 @@
+         from .realm_evaluation import evaluate_large_realms
+         if 'accelerators' in options:
+             from .realm_evaluation_fast import evaluate_large_realms_fast as evaluate_large_realms
+         if time.monotonic()<deadline:
+             obs['realm']['larger_sizes']=evaluate_large_realms(obs,seconds=min(5,deadline-time.monotonic()))
+             checkpoint(obs)
+-        _refine_v2(obs,backend,path,deadline,checkpoint)
++        _refine_v2(obs,backend,path,deadline,checkpoint,execution=options.get('execution'))
+         if time.monotonic()>=deadline or obs['metrics'].get('refinement',{}).get('reason')=='world_time_budget_exhausted':
+             obs['metrics']['resource_stop']='world_time_budget_exhausted'
+     validate_observation_v2(obs);checkpoint(obs)
+     return 0
+ 
+ 
+@@ -306,13 +333,13 @@
+         levels=((-48,0) if family in FAMILIES['cave_families'] else (63,160)) if record else ((64,) if dimension=='nether' else (63,))
+         if not any(y in levels and distance2(x,z,anchor)<=product['radius']**2
+                    for name in families[family] for x,y,z in index[dimension].get(name,())):return True
+     return False
+ 
+ 
+-def _refine_v2(obs,backend,path,deadline,checkpoint):
++def _refine_v2(obs,backend,path,deadline,checkpoint,*,execution=None):
+     """Shared bounded tile queue, four-height coarse record pass, positive witnesses."""
+     from .product_evaluation import DEFINITIONS,spawn_reference,structure_points
+     from .geometry import inside,distance2
+     from .refinement_queue import RefinementQueue
+     from .refinement_worker import execute_one,NativeProvider
+     from .refinement import decode_tile
+@@ -376,13 +403,19 @@
+                 meta['reason']='tile_budget_exhausted';checkpoint(obs);return
+             q.submit(context,[x,z,x+64,z+64],y)
+             result=q.result(key)
+             if result['status']!='complete':
+                 seconds=min(60,int(deadline-time.monotonic()))
+                 if seconds<1:meta['reason']='world_time_budget_exhausted';checkpoint(obs);return
+-                execute_one(q,NativeProvider,seconds=seconds)
++                if execution is None:
++                    execute_one(q,NativeProvider,seconds=seconds)
++                else:
++                    from functools import partial
++                    from .refinement_worker_fast import execute_one as execute_bulk, BulkNativeProvider
++                    execute_bulk(q,partial(BulkNativeProvider,threads=execution['threads']),
++                        seconds=seconds,quantum=execution['quantum'])
+                 result=q.result(key)
+             if result['status']!='complete':continue
+             tile=result['tile']
+             if tile['tile_id'] in loaded:continue
+             values=decode_tile(tile);best={};a=spawn_reference(obs,dimension)['coordinate']
+             for offset,bid in enumerate(values):
+
+
+UNCHANGED configure() V3 construction lines
+        from .reserve_policy import contract_id
+        from .store import AutomationStore
+        value.update(revision='catalog-automation-config-v3',registry_artifact=AutomationStore(root).artifacts.put_json(catalog_registry),policy_contract=contract_id())
+        value['policy_revision']=digest([automation_policy_revision_v3(registry=catalog_registry),identity,options,value['policy_contract'],digest(catalog_registry)])
+    path=_configuration_path(root)
+    if path.exists() and configuration(root)!=value:raise ValueError('Immutable automation configuration differs')
+    atomic_json(path,value)
+    configuration(root)
+    with HarvestQueue(root) as queue:
+        ledger=_ledger(queue,value)
+        with queue.ownership(),queue.transaction():
+            queue.conn.execute('CREATE TABLE IF NOT EXISTS automation_control (id INTEGER PRIMARY KEY CHECK(id=1), state TEXT NOT NULL, consumed REAL NOT NULL, reason TEXT)')
+            queue.conn.execute("INSERT OR IGNORE INTO automation_control VALUES(1,'active',0,NULL)")
+    return status(root)
+
+
+def policy_registry(root,config):
+    if config['revision']!='catalog-automation-config-v3':return None
+    from .store import AutomationStore

@@ -1,0 +1,15 @@
+{
+  "status": "PLANNING_COMPLETE_AWAITING_APPROVAL",
+  "implementation_started": false,
+  "head": "a5374ea3d2a2b21729fc9adbd7309dad8c761ee1",
+  "critique_task_id": "8861616f1ca9",
+  "critique_model": "gemini-3.8-flash-high",
+  "critique_effort": "high",
+  "critique_process_exit": 0,
+  "denied_actions": [],
+  "documents_sha256": {
+    "PLAN.md": "44f6ca80f00c29bdea1da3d27b59bbc591412443d7763a7bf82a218251d7bc20",
+    "GEMINI_CRITIQUE.json": "ea9e0631afd39aad273c3d086b23bcb377a020367dcda2176ee7bd299ea32577",
+    "REVIEW.md": "9a70b9ba21932557fc072d9dece65c8dc29d77304c97c50981e83052c4346991"
+  }
+}

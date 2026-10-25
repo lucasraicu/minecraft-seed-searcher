@@ -1,0 +1,15 @@
+# Bank placement deployment defect repaired
+
+2026-10-25. User asked why live bank placement fails. Live logs showed repeated UserBusy admin-menu retries, but the final placement exception was only sent to the player; the precise message from the original attempt was requested and not received during diagnosis. Do not conflate menu delays with a proven final exception.
+
+Independent inspection found a concrete placement blocker: deployed economy BP contained only structures/bank.mcstructure (the immutable authoring baseline), while layout and runtime request economy:bank_empty. Correct release economy_bp.mcpack already contains structures/economy/bank_empty.mcstructure and bank-empty-manifest.json. Prior deployment copied the authored BP directory, bypassing the packager's runtime-path substitution. Earlier source/deployment hash checks compared to that same incorrect authoring directory, so passing them did not establish native asset availability. Correct diagnosis is a missing runtime asset, not a new flat-ground issue. Exact user's former exception is unknown.
+
+Added read-only native startup asset availability/size diagnostics in src/main.ts and console logging for final placement exceptions in gameplay/admin_ui.ts. These diagnose actual StructureManager.get behavior rather than relying on configured hashes or mock assets. Typecheck, all134gameplay tests, build, validate:pack, package and verify:dist PASS.
+
+Gracefully stopped owned server (exit0), created stopped paired backup at /Users/lucasraicu/Downloads/minecraft-economy-mobile-test-20261024/backup-before-bank-asset-20261025T084424Z, and installed the complete verified economy_bp.mcpack contents in the existing BP UUID directory. Kept all other packs, world, config, OP roles and network settings. Installed delta: new main.js diagnostics, removed baseline structures/bank.mcstructure, added packaged runtime bank_empty.mcstructure and manifest. No resource pack/version changes. Current asset SHA2562c5f18278afa3ecd7c02190899827fa480239550ae0532ba2dfd22b13023e2b7.
+
+Actual BDS1.26.52.3 startup at08:44:34UTC reports ECONOMY_BANK_ASSET identifier economy:bank_empty, available:true, size33x32x37. Healthy ledger/invarianttrue, VCMC ready, no startup ERROR, HTTPSjoin200/version1.26.52. Real bank placement remains an operator-selected action and was not executed by this diagnosis/repair. User can rerun placement; new error logging will identify any further issue.
+
+Future deployments must install verified packaged BP contents, not the source economy_bp authoring tree. For script-only refreshes preserve the installed runtime structures. Native availability diagnostic is the required deployment acceptance evidence for this asset. Earlier source-tree equality is superseded as the wrong whole-pack acceptance reference.
+
+Evidence: DEPLOYMENT.json, STARTUP.log, GAMEPLAY.log, RELEASE.log here; external staging under Downloads/minecraft-bank-asset-20261025. No five-feature expansion work, automatic placement or commissioning.

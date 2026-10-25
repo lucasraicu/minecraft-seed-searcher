@@ -1,0 +1,16 @@
+{
+  "qualification": {
+    "cap_seconds": 900,
+    "consumed_seconds": 403.0093430959387,
+    "attempts": 20,
+    "failures": 0,
+    "peak_rss_bytes": 373907456
+  },
+  "fullpath": {
+    "cap_seconds": 900,
+    "consumed_seconds": 505.22110143699683,
+    "attempts": 21,
+    "failures": 0,
+    "peak_rss_bytes": 644808704
+  }
+}

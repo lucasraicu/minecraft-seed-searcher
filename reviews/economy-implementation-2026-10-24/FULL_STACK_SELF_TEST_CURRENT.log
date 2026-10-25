@@ -1,0 +1,12 @@
+test_early_parser_no_false_fail (__main__.FullStackSelfTest.test_early_parser_no_false_fail) ... ok
+test_log_parser_healthy_runtime (__main__.FullStackSelfTest.test_log_parser_healthy_runtime) ... ok
+test_log_parser_missing_runtime_fails (__main__.FullStackSelfTest.test_log_parser_missing_runtime_fails) ... ok
+test_nbt_roundtrip_and_experiments (__main__.FullStackSelfTest.test_nbt_roundtrip_and_experiments) ... ok
+test_parser_rejects_malformed_string_true (__main__.FullStackSelfTest.test_parser_rejects_malformed_string_true) ... ok
+test_safe_extract_path_traversal (__main__.FullStackSelfTest.test_safe_extract_path_traversal) ... ok
+test_vcmc_and_milestones_selection (__main__.FullStackSelfTest.test_vcmc_and_milestones_selection) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.010s
+
+OK

@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "publication_events": 48,
+  "publication_medians": {
+    "before": 60.023097670054995,
+    "after": 17.615018252050504
+  },
+  "publication_reduction_percent": 70.6529337274799,
+  "all_generations_exact": true,
+  "native_medians": {
+    "sparse": {
+      "before": 17.262954075005837,
+      "after": 17.01474339107517
+    },
+    "dense": {
+      "before": 17.52738078404218,
+      "after": 18.050289193051867
+    }
+  },
+  "native_records": 12,
+  "native_change_percent": {
+    "sparse": -1.4378227669042842,
+    "dense": 2.9833802063898185
+  }
+}

@@ -58,6 +58,15 @@ class RevStr:
         return f"RevStr({self.s!r})"
 
 
+def _first_not_none(*values):
+    for value in values:
+        if value is not None:
+            if isinstance(value, bool):
+                raise ValueError('Boolean rank value')
+            return int(value)
+    return 0
+
+
 class Top50Tracker:
     """Bounded in-memory priority queue maintaining the top N candidates."""
 
@@ -115,35 +124,32 @@ class Top50Tracker:
             else:
                 tier = 2
 
-        score = int(
-            record.get('baseline_score_observed')
-            or anchor.get('baseline_score_observed')
-            or record.get('baseline_score')
-            or anchor.get('baseline_score')
-            or record.get('smart_score')
-            or anchor.get('smart_score')
-            or (record.get('ranking', {}).get('score') if isinstance(record.get('ranking'), dict) else None)
-            or (anchor.get('ranking', {}).get('score') if isinstance(anchor.get('ranking'), dict) else None)
-            or 0
+        score = _first_not_none(
+            record.get('baseline_score_observed'),
+            anchor.get('baseline_score_observed'),
+            record.get('baseline_score'),
+            anchor.get('baseline_score'),
+            record.get('smart_score'),
+            anchor.get('smart_score'),
+            (record.get('ranking', {}).get('score') if isinstance(record.get('ranking'), dict) else None),
+            (anchor.get('ranking', {}).get('score') if isinstance(anchor.get('ranking'), dict) else None)
         )
 
         deficits = record.get('deficit_categories') or anchor.get('deficit_categories')
         misses = len(deficits) if isinstance(deficits, list) else int(record.get('unmet_requirements', anchor.get('unmet_requirements', 0)))
 
-        radial_key = int(
-            record.get('radial_key')
-            or anchor.get('radial_key')
-            or (record.get('ranking', {}).get('radial_key') if isinstance(record.get('ranking'), dict) else None)
-            or (anchor.get('ranking', {}).get('radial_key') if isinstance(anchor.get('ranking'), dict) else None)
-            or 0
+        radial_key = _first_not_none(
+            record.get('radial_key'),
+            anchor.get('radial_key'),
+            (record.get('ranking', {}).get('radial_key') if isinstance(record.get('ranking'), dict) else None),
+            (anchor.get('ranking', {}).get('radial_key') if isinstance(anchor.get('ranking'), dict) else None)
         )
 
-        orig_dist_sq = int(
-            record.get('origin_distance_squared')
-            or anchor.get('origin_distance_squared')
-            or (record.get('ranking', {}).get('origin_distance_squared') if isinstance(record.get('ranking'), dict) else None)
-            or (anchor.get('ranking', {}).get('origin_distance_squared') if isinstance(anchor.get('ranking'), dict) else None)
-            or 0
+        orig_dist_sq = _first_not_none(
+            record.get('origin_distance_squared'),
+            anchor.get('origin_distance_squared'),
+            (record.get('ranking', {}).get('origin_distance_squared') if isinstance(record.get('ranking'), dict) else None),
+            (anchor.get('ranking', {}).get('origin_distance_squared') if isinstance(anchor.get('ranking'), dict) else None)
         )
 
         center = record.get('evaluation_center') or anchor.get('evaluation_center')
@@ -283,14 +289,13 @@ class Top50Tracker:
                     if s is None:
                         s = anchor.get('seed')
                     raw_seed = str(s) if s is not None else ''
-                    score = int(
-                        anchor.get('baseline_score_observed')
-                        or anchor.get('baseline_score')
-                        or rec.get('baseline_score_observed')
-                        or rec.get('baseline_score')
-                        or (anchor.get('ranking', {}).get('score') if isinstance(anchor.get('ranking'), dict) else None)
-                        or (rec.get('ranking', {}).get('score') if isinstance(rec.get('ranking'), dict) else None)
-                        or 0
+                    score = _first_not_none(
+                        anchor.get('baseline_score_observed'),
+                        anchor.get('baseline_score'),
+                        rec.get('baseline_score_observed'),
+                        rec.get('baseline_score'),
+                        (anchor.get('ranking', {}).get('score') if isinstance(anchor.get('ranking'), dict) else None),
+                        (rec.get('ranking', {}).get('score') if isinstance(rec.get('ranking'), dict) else None)
                     )
                     rows.append((rank, raw_seed, score, json.dumps(rec)))
                 if rows:

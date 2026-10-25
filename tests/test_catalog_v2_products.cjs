@@ -326,7 +326,7 @@ test('ProductPillar renders historical registry payloads including gated records
   );
   assert.ok(htmlPresets.includes('Sixteen fixed play-style presets'));
   assert.ok(htmlPresets.includes('Preset 1 Launch'));
-  assert.ok(htmlPresets.includes('Browse launch results'));
+  assert.ok(htmlPresets.includes('Browse saved results'));
   assert.ok(htmlPresets.includes('Launch'));
 
   // Render Rare pillar
@@ -339,10 +339,10 @@ test('ProductPillar renders historical registry payloads including gated records
   );
   assert.ok(htmlRare.includes('Launch Record 1'));
   assert.ok(htmlRare.includes('Deferred Record 1'));
-  assert.ok(htmlRare.includes('Browse launch results'));
+  assert.ok(htmlRare.includes('Browse saved results'));
   assert.ok(htmlRare.includes('Evidence pending · View criteria'));
   assert.ok(htmlRare.includes('Gated'));
-  assert.ok(htmlRare.includes('Research'));
+  assert.ok(htmlRare.includes('Rankings describe this catalog'));
 
   // Render Realm pillar
   const htmlRealm = ReactDOMServer.renderToStaticMarkup(
@@ -353,13 +353,13 @@ test('ProductPillar renders historical registry payloads including gated records
     })
   );
   assert.ok(htmlRealm.includes('Realm/Server Seeds'));
-  assert.ok(htmlRealm.includes('845 OW / 265 luxury / 140 Nether'));
-  assert.ok(htmlRealm.includes('Separate 2048, 4096 and 8192 Overworld boards'));
+  assert.ok(htmlRealm.includes('fixed 1024-block Nether square'));
+  assert.ok(htmlRealm.includes('2048, 4096 or 8192-block Overworld board'));
 });
 
 test('Current backend registry renders seventeen records without terrain-heavy cards', () => {
   const root=path.resolve(__dirname,'..');
-  const output=spawnSync(path.join(root,'.venv/bin/python'),['-c',
+  const output=spawnSync(process.env.CATALOG_TEST_PYTHON || path.join(root,'.venv/bin/python'),['-c',
     'import json; from seed_search.catalog.products import product_registry_v2; print(json.dumps(product_registry_v2()))'],
     {cwd:root,env:{...process.env,PYTHONPATH:path.join(root,'src')},encoding:'utf8',timeout:10000});
   assert.equal(output.status,0,output.stderr || String(output.error || 'registry failed'));
@@ -518,7 +518,7 @@ test('LaunchProductList renders 20 rows with signed64 strings, witnesses, metric
   // 1. Check Realm 2048 qualification notice
   assert.ok(html.includes('Realm 2048 Qualification'));
   assert.ok(html.includes('845 Overworld, 265 luxury biomes and 140 Nether'));
-  assert.ok(html.includes('Larger Overworld boards have separate calibrated requirements'));
+  assert.ok(html.includes('Larger Overworld boards have separate criteria'));
 
   // 2. Check Disclaimers (never claim physical census / verified portal / walkability)
   assert.ok(html.includes('predicted start coordinates, not a physical census'));

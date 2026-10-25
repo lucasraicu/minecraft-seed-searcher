@@ -1,3 +1,4 @@
+from pathlib import Path
 """Comprehensive tests for Web Server Backend & Telemetry Hardening."""
 import io
 import json
@@ -39,6 +40,24 @@ class FakeProc:
     def kill(self):
         self.killed = True
         self.returncode = -9
+
+
+def test_scan_child_keeps_server_runtime_with_replaced_pythonpath(tmp_path, monkeypatch):
+    old_python = tmp_path / '.venv' / 'bin' / 'python'
+    old_python.parent.mkdir(parents=True)
+    old_python.write_text('obsolete runtime must not be selected')
+    monkeypatch.setattr(server, 'PROJECT_ROOT', tmp_path)
+    command = server.SweepManager._scan_command(tmp_path / 'policy.yaml', tmp_path, 1, 0, 1, 1, 0)
+    assert command[0] == sys.executable
+    env = server.SweepManager._launch_environment()
+    env['PYTHONPATH'] = str(tmp_path / 'src')
+    probe = subprocess.run([command[0], '-c',
+        'import json,sqlite3,_sqlite3;print(json.dumps([sqlite3.sqlite_version,'
+        'sqlite3.connect(":memory:").execute("select sqlite_source_id()").fetchone()[0],_sqlite3.__file__]))'],
+        env=env, capture_output=True, text=True, timeout=10, check=True)
+    import _sqlite3
+    assert json.loads(probe.stdout) == [sqlite3.sqlite_version,
+        sqlite3.connect(':memory:').execute('select sqlite_source_id()').fetchone()[0], _sqlite3.__file__]
 
 
 def test_start_sweep_cleanup_on_popen_failure(monkeypatch, tmp_path):
@@ -391,3 +410,275 @@ def test_biome_grid_river_prediction_never_requests_terrain(monkeypatch):
     assert handler.responses == [200]
     assert data['names']['7'] == 'river' and data['names']['8'] == 'frozen_river'
     assert data['approx_height'] is None
+
+
+def _make_legacy_test_db(db_path, num_rows=3):
+    with sqlite3.connect(db_path) as conn:
+        conn.execute("CREATE TABLE candidates (id TEXT PRIMARY KEY, idx TEXT, seed TEXT, qualification TEXT, result TEXT)")
+        conn.execute("CREATE TABLE variants (candidate_id TEXT, variant TEXT, center TEXT, result TEXT, PRIMARY KEY(candidate_id, variant, center))")
+        conn.execute("""
+            CREATE VIEW candidate_leaderboard_view AS
+            SELECT id, idx, seed, qualification, result,
+                   CAST(json_extract(result, '$.retention.classification') AS TEXT) AS retention_classification,
+                   CAST(json_extract(result, '$.ranking_tier') AS INTEGER) AS ranking_tier,
+                   CAST(json_extract(result, '$.unmet_requirements') AS INTEGER) AS unmet_requirements,
+                   CAST(json_extract(result, '$.smart_score') AS REAL) AS smart_score
+            FROM candidates
+        """)
+        for i in range(num_rows):
+            raw = {
+                "ranking_tier": 0, "unmet_requirements": 0, "smart_score": 100.0 - i,
+                "marine_stage": {"status": "PREDICTED"}
+            }
+            conn.execute("INSERT INTO candidates VALUES (?, ?, ?, 'PREDICTED', ?)",
+                         (f"c{i}", str(i), f"100{i}", json.dumps(raw)))
+
+
+def test_candidate_page_legacy_db_primary_and_reserve(tmp_path):
+    run_dir = tmp_path / "legacy-run"
+    run_dir.mkdir()
+    _make_legacy_test_db(run_dir / "realm.sqlite", num_rows=3)
+
+    manager = server.SweepManager()
+    manager.run_dir = run_dir
+    manager.run_id = "legacy-run"
+
+    # Primary view returns legacy candidates page (3 rows)
+    primary = manager.candidate_page(view="primary")
+    assert primary['total'] == 3
+    assert len(primary['candidates']) == 3
+    assert 'candidate_policy' not in primary
+
+    # Reserve view returns empty
+    reserve = manager.candidate_page(view="reserve")
+    assert reserve['total'] == 0
+    assert reserve['candidates'] == []
+
+    # API handler returns 200 for both views
+    from unittest.mock import MagicMock
+    class MockGet:
+        def __init__(self, path):
+            self.path = path
+            self.wfile = io.BytesIO()
+            self.headers = {}
+            self.server = MagicMock(server_port=3000)
+            self.responses = []
+        def send_response(self, code, message=None): self.responses.append(code)
+        def send_header(self, k, v): pass
+        def end_headers(self): pass
+
+    old_manager = server.MANAGER
+    server.MANAGER = manager
+    try:
+        h_pri = MockGet('/api/candidates?view=primary')
+        server.WebSearchHandler.do_GET(h_pri)
+        assert h_pri.responses == [200]
+        data_pri = json.loads(h_pri.wfile.getvalue().decode())
+        assert data_pri['total'] == 3
+        assert len(data_pri['candidates']) == 3
+
+        h_res = MockGet('/api/candidates?view=reserve')
+        server.WebSearchHandler.do_GET(h_res)
+        assert h_res.responses == [200]
+        data_res = json.loads(h_res.wfile.getvalue().decode())
+        assert data_res['total'] == 0
+        assert data_res['candidates'] == []
+    finally:
+        server.MANAGER = old_manager
+
+
+def test_candidate_page_modern_valid_factor2_and_paging(tmp_path):
+    run_dir = tmp_path / "modern-factor2-run"
+    run_dir.mkdir()
+    db_path = run_dir / "realm.sqlite"
+    _make_legacy_test_db(db_path, num_rows=2)
+
+    with sqlite3.connect(db_path) as conn:
+        conn.execute("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT)")
+        policy_data = {
+            "top_k": 2,
+            "candidate_capacity": 4,
+            "reserve_factor": 2,
+            "historically_complete": True,
+        }
+        conn.execute("INSERT INTO meta VALUES ('top_selection', ?)", (json.dumps(policy_data),))
+        conn.execute("CREATE TABLE top_candidates (rank INTEGER PRIMARY KEY, seed TEXT, score REAL, result TEXT)")
+        for r in range(1, 5):
+            res_obj = {
+                "ranking_tier": 0,
+                "unmet_requirements": 0,
+                "anchors": [{"id": f"tc-{r}", "ranking_tier": 0, "unmet_requirements": 0}],
+            }
+            conn.execute("INSERT INTO top_candidates VALUES (?, ?, ?, ?)",
+                         (r, f"200{r}", 90.0 - r, json.dumps(res_obj)))
+
+    manager = server.SweepManager()
+    manager.run_dir = run_dir
+    manager.run_id = "modern-factor2-run"
+
+    # Primary returns top_k=2 candidates (ranks 1, 2)
+    primary = manager.candidate_page(view="primary", limit=10, offset=0)
+    assert primary['total'] == 2
+    assert primary['primary_count'] == 2
+    assert primary['reserve_count'] == 2
+    assert primary['view'] == 'primary'
+    assert len(primary['candidates']) == 2
+    assert [c['seed'] for c in primary['candidates']] == ['2001', '2002']
+
+    # Reserve returns reserve_count=2 candidates (ranks 3, 4)
+    reserve = manager.candidate_page(view="reserve", limit=10, offset=0)
+    assert reserve['total'] == 2
+    assert reserve['view'] == 'reserve'
+    assert len(reserve['candidates']) == 2
+    assert [c['seed'] for c in reserve['candidates']] == ['2003', '2004']
+
+    # Paging: limit=1, offset=1 on primary -> 1 candidate (rank 2)
+    paged = manager.candidate_page(view="primary", limit=1, offset=1)
+    assert paged['total'] == 2
+    assert paged['limit'] == 1
+    assert paged['offset'] == 1
+    assert len(paged['candidates']) == 1
+    assert paged['candidates'][0]['seed'] == '2002'
+
+
+def test_candidate_page_modern_valid_factor1(tmp_path):
+    run_dir = tmp_path / "modern-factor1-run"
+    run_dir.mkdir()
+    db_path = run_dir / "realm.sqlite"
+    _make_legacy_test_db(db_path, num_rows=3)
+
+    with sqlite3.connect(db_path) as conn:
+        conn.execute("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT)")
+        policy_data = {
+            "top_k": 3,
+            "candidate_capacity": 3,
+            "reserve_factor": 1,
+            "historically_complete": True,
+        }
+        conn.execute("INSERT INTO meta VALUES ('top_selection', ?)", (json.dumps(policy_data),))
+
+    manager = server.SweepManager()
+    manager.run_dir = run_dir
+    manager.run_id = "modern-factor1-run"
+
+    # Valid factor 1 preserves legacy logic
+    primary = manager.candidate_page(view="primary")
+    assert primary['total'] == 3
+    assert len(primary['candidates']) == 3
+
+    # Reserve view is empty
+    reserve = manager.candidate_page(view="reserve")
+    assert reserve['total'] == 0
+    assert reserve['candidates'] == []
+
+
+def test_candidate_page_corruption_and_missing_reserve_explicit_503(tmp_path):
+    from unittest.mock import MagicMock
+    class MockGet:
+        def __init__(self, path):
+            self.path = path
+            self.wfile = io.BytesIO()
+            self.headers = {}
+            self.server = MagicMock(server_port=3000)
+            self.responses = []
+        def send_response(self, code, message=None): self.responses.append(code)
+        def send_header(self, k, v): pass
+        def end_headers(self): pass
+
+    old_manager = server.MANAGER
+
+    # Case 1: Malformed declared policy
+    run_malformed = tmp_path / "run-malformed"
+    run_malformed.mkdir()
+    with sqlite3.connect(run_malformed / "realm.sqlite") as conn:
+        conn.execute("CREATE TABLE candidates (id TEXT PRIMARY KEY, idx TEXT, seed TEXT, qualification TEXT, result TEXT)")
+        conn.execute("CREATE VIEW candidate_leaderboard_view AS SELECT id, idx, seed, qualification, result, 0 AS ranking_tier, 0 AS unmet_requirements, 50.0 AS smart_score FROM candidates")
+        conn.execute("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT)")
+        conn.execute("INSERT INTO meta VALUES ('top_selection', 'bad-json-value')")
+
+    m_malformed = server.SweepManager()
+    m_malformed.run_dir = run_malformed
+    m_malformed.run_id = "run-malformed"
+
+    with pytest.raises(server.CandidateReserveError):
+        m_malformed.candidate_page(view="primary")
+
+    server.MANAGER = m_malformed
+    try:
+        h = MockGet('/api/candidates?view=primary')
+        server.WebSearchHandler.do_GET(h)
+        assert h.responses == [503]
+        err = json.loads(h.wfile.getvalue().decode())
+        assert 'Malformed' in err['error'] or 'reserve' in err['error']
+    finally:
+        server.MANAGER = old_manager
+
+    # Case 2: Missing reserve table top_candidates for factor 2
+    run_missing = tmp_path / "run-missing-tbl"
+    run_missing.mkdir()
+    with sqlite3.connect(run_missing / "realm.sqlite") as conn:
+        conn.execute("CREATE TABLE candidates (id TEXT PRIMARY KEY, idx TEXT, seed TEXT, qualification TEXT, result TEXT)")
+        conn.execute("CREATE VIEW candidate_leaderboard_view AS SELECT id, idx, seed, qualification, result, 0 AS ranking_tier, 0 AS unmet_requirements, 50.0 AS smart_score FROM candidates")
+        conn.execute("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT)")
+        conn.execute("INSERT INTO meta VALUES ('top_selection', ?)",
+                     (json.dumps({"top_k": 2, "candidate_capacity": 4, "reserve_factor": 2, "historically_complete": True}),))
+
+    m_missing = server.SweepManager()
+    m_missing.run_dir = run_missing
+    m_missing.run_id = "run-missing-tbl"
+
+    with pytest.raises(server.CandidateReserveError):
+        m_missing.candidate_page(view="primary")
+
+    server.MANAGER = m_missing
+    try:
+        h = MockGet('/api/candidates?view=primary')
+        server.WebSearchHandler.do_GET(h)
+        assert h.responses == [503]
+    finally:
+        server.MANAGER = old_manager
+
+    # Case 3: Corrupt row in top_candidates
+    run_corrupt = tmp_path / "run-corrupt-row"
+    run_corrupt.mkdir()
+    with sqlite3.connect(run_corrupt / "realm.sqlite") as conn:
+        conn.execute("CREATE TABLE candidates (id TEXT PRIMARY KEY, idx TEXT, seed TEXT, qualification TEXT, result TEXT)")
+        conn.execute("CREATE VIEW candidate_leaderboard_view AS SELECT id, idx, seed, qualification, result, 0 AS ranking_tier, 0 AS unmet_requirements, 50.0 AS smart_score FROM candidates")
+        conn.execute("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT)")
+        conn.execute("INSERT INTO meta VALUES ('top_selection', ?)",
+                     (json.dumps({"top_k": 2, "candidate_capacity": 4, "reserve_factor": 2, "historically_complete": True}),))
+        conn.execute("CREATE TABLE top_candidates (rank INTEGER PRIMARY KEY, seed TEXT, score REAL, result TEXT)")
+        conn.execute("INSERT INTO top_candidates VALUES (1, '123', 90.0, 'corrupt-raw-json')")
+
+    m_corrupt = server.SweepManager()
+    m_corrupt.run_dir = run_corrupt
+    m_corrupt.run_id = "run-corrupt-row"
+
+    with pytest.raises(server.CandidateReserveError):
+        m_corrupt.candidate_page(view="primary")
+
+    server.MANAGER = m_corrupt
+    try:
+        h = MockGet('/api/candidates?view=primary')
+        server.WebSearchHandler.do_GET(h)
+        assert h.responses == [503]
+    finally:
+        server.MANAGER = old_manager
+
+
+def test_candidate_page_call_compatibility(monkeypatch):
+    manager = server.SweepManager()
+    manager.run_dir = Path("/tmp/fake")
+    manager.run_id = "fake-run"
+
+    called = []
+    def mock_read_candidate_page(run_dir, run_id, generation, limit, offset):
+        called.append((run_dir, run_id, generation, limit, offset))
+        return {'candidates': [], 'total': 0, 'offset': offset, 'limit': limit}
+
+    monkeypatch.setattr(manager, '_read_candidate_page', mock_read_candidate_page)
+    res = manager.candidate_page(50, 10)
+    assert len(called) == 1
+    assert called[0][3] == 50
+    assert called[0][4] == 10
+    assert res['total'] == 0

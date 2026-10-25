@@ -1,0 +1,178 @@
+{"target":{"bedrock":"26.52","bds":"1.26.52.3","beta_apis":"explicitly approved","economy_script_api":{"server":"2.11.0-beta","server_ui":"2.3.0-beta"}},"archives":[{"file":"BedrockAdvancements-2.0.6.mcaddon","matches_lock":true,"headers":[{"name":"BedrockAdvancements","uuid":"b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c","version":[2,0,6],"min_engine_version":[1,26,0],"dependencies":[{"module_name":"@minecraft/server","version":"2.10.0"},{"module_name":"@minecraft/server-ui","version":"2.2.0"},{"uuid":"c7d8e9f1-4a5b-6c2d-3e4f-9a8b7c6d5e4f","version":[2,0,6]}]},{"name":"BedrockAdvancements Resources","uuid":"c7d8e9f1-4a5b-6c2d-3e4f-9a8b7c6d5e4f","version":[2,0,6],"min_engine_version":[1,26,0],"dependencies":[{"uuid":"b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c","version":[2,0,6]}]}]},{"file":"BedrockWorldBorder_v410.mcaddon","matches_lock":true,"headers":[{"name":"BedrockWorldBorder","uuid":"3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab","version":[4,1,0],"min_engine_version":[1,26,50],"dependencies":[{"module_name":"@minecraft/server","version":"2.10.0"},{"module_name":"@minecraft/server-ui","version":"2.2.0"},{"uuid":"a7f3c8e2-5d91-4b3a-9c6f-2e8d4a1b7f9c","version":[4,1,0]}]},{"name":"BedrockWorldBorder Resources","uuid":"a7f3c8e2-5d91-4b3a-9c6f-2e8d4a1b7f9c","version":[4,1,0],"min_engine_version":[1,26,50],"dependencies":[{"uuid":"3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab","version":[4,1,0]}]}]},{"file":"Brewing Potion Guide 1.5.0.mcpack","matches_lock":true,"headers":[{"name":"Brewing Potion Guide v1.4.0 DEV AV","uuid":"d4a9f04d-9f14-4b2c-a2a1-c7e612381c33","version":[1,5,0],"min_engine_version":[1,21,100],"dependencies":[]}]},{"file":"ClearGlass.mcpack","matches_lock":true,"headers":[{"name":"Clear Glass","uuid":"5499ad8a-8bd0-43a5-9751-c0f89a841aa4","version":[0,0,1],"min_engine_version":[1,17,0],"dependencies":[]}]},{"file":"Dynamic Light [V4.1].mcaddon","matches_lock":true,"headers":[{"name":"Dynamic Lightning [\u00a7cv4.1\u00a7r]","uuid":"657087d5-3a90-4ea6-b7dc-10ae07e31ce5","version":[4,1,0],"min_engine_version":[1,21,20],"dependencies":[{"uuid":"f94c7e73-0928-4acf-904f-70920c796729","version":[4,1,0]},{"module_name":"@minecraft/server","version":"2.7.0"}]},{"name":"Dynamic Lightning [\u00a7cv4.1\u00a7r]","uuid":"f94c7e73-0928-4acf-904f-70920c796729","version":"4.1.0","min_engine_version":"1.26.10","dependencies":[]}]},{"file":"Gravestones V2.0.8.mcaddon","matches_lock":true,"headers":[{"name":"\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8","uuid":"b17af4d5-486d-480e-8d1f-f864c9a33a20","version":[1,0,0],"min_engine_version":[1,21,0],"dependencies":[{"uuid":"0db99973-12b3-4c67-abbb-90e4726e73e1","version":[1,0,0]}]},{"name":"\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8","uuid":"0db99973-12b3-4c67-abbb-90e4726e73e1","version":[1,0,0],"min_engine_version":[1,21,0],"dependencies":[{"module_name":"@minecraft/server","version":"1.13.0"},{"uuid":"b17af4d5-486d-480e-8d1f-f864c9a33a20","version":[1,0,0]}]}]},{"file":"The land claim Addon[4.0.0].mcaddon","matches_lock":true,"headers":[{"name":"The land claim Addon[4.0.0]","uuid":"c99fc491-08bc-4c78-9fd3-378352949a2c","version":[4,0,0],"min_engine_version":[1,26,0],"dependencies":[{"uuid":"3a50d43c-7306-4b15-8e24-7f925e365105","version":[4,0,0]}]},{"name":"The land claim Addon[4.0.0]","uuid":"3a50d43c-7306-4b15-8e24-7f925e365105","version":[4,0,0],"min_engine_version":[1,26,0],"dependencies":[{"module_name":"@minecraft/server","version":"2.10.0-beta"},{"module_name":"@minecraft/server-ui","version":"2.2.0-beta"},{"uuid":"c99fc491-08bc-4c78-9fd3-378352949a2c","version":[4,0,0]}]}]},{"file":"Twixxel's Stalkers 3.0.1 by PnTMC [Add-on] - V26+.mcaddon","matches_lock":true,"headers":[{"name":"Twixxel's Stalkers [3.0.1]","uuid":"a4c9e6d2-1f8b-4a5c-b7e3-9d0f2a8c6154","version":[3,0,1],"min_engine_version":[1,21,90],"dependencies":[{"uuid":"f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931","version":[3,0,1]}]},{"name":"Twixxel's Stalkers [3.0.1]","uuid":"f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931","version":[3,0,1],"min_engine_version":[1,21,90],"dependencies":[{"module_name":"@minecraft/server","version":"2.0.0"},{"module_name":"@minecraft/server-ui","version":"2.0.0"},{"uuid":"a4c9e6d2-1f8b-4a5c-b7e3-9d0f2a8c6154","version":[3,0,1]}]}]},{"file":"VCMC-Addon-2.2.4.mcaddon","matches_lock":true,"headers":[{"name":"\u00a75VCMC \u00a79Realms \u00a77v2.2.4","uuid":"51e19c42-4822-446f-ae73-146d77925a6f","version":[2,2,4],"min_engine_version":[1,21,0],"dependencies":[{"uuid":"73f2c582-9ff0-4fc1-a7a7-8c77bb18f44c","version":[2,2,4]},{"module_name":"@minecraft/server","version":"2.4.0"},{"module_name":"@minecraft/server-ui","version":"2.0.0"}]},{"name":"\u00a75VCMC \u00a7bRP \u00a77v2.2.4","uuid":"73f2c582-9ff0-4fc1-a7a7-8c77bb18f44c","version":[2,2,4],"min_engine_version":[1,21,0],"dependencies":[]},{"name":"\u00a75VCMC \u00a79World \u00a77v2.2.4","uuid":"58491bdc-4370-4c04-b34e-a363969b885f","version":[2,2,4],"min_engine_version":[1,21,0],"dependencies":[{"uuid":"73f2c582-9ff0-4fc1-a7a7-8c77bb18f44c","version":[2,2,4]},{"module_name":"@minecraft/server","version":"2.4.0"},{"module_name":"@minecraft/server-ui","version":"2.0.0"}]}]}],"path_overlaps":{"behavior_packs/item_catalog/crafting_item_catalog.json":[{"pack":"\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8","sha256":"a4a41d0279734894d315f5204bf50c3d1aabacc81e5c74d44ec41437a06b42ae"},{"pack":"Dynamic Lightning [\u00a7cv4.1\u00a7r]","sha256":"d0292de594bc3ffecafcbef49a273609298d281963fce448f720336b4195f897"}],"behavior_packs/scripts/config.js":[{"pack":"The land claim Addon[4.0.0]","sha256":"e9778537902be9d2a9da7b076ff4a06eb7cbb11ec9bf3b7645f1d35852cd9e63"},{"pack":"Twixxel's Stalkers [3.0.1]","sha256":"b9507b9ad0644a881ae37ba6da8cb7d9a96420707ada2ecab23a2337b1018c03"}],"behavior_packs/scripts/main.js":[{"pack":"The land claim Addon[4.0.0]","sha256":"a4b8efed49a757d6dac10c8ffb2916c8973681e2b25adf908de902b19a7fa5af"},{"pack":"BedrockWorldBorder","sha256":"379a9741e20c151995b13287cc2a2381dee8d7ae5692778093c145ed9f025d7c"},{"pack":"pack.name","sha256":"8434ac5c03d5316fb2171bdf42164bcd048fe55eeebc44d29c2ae86041292e62"},{"pack":"BedrockAdvancements","sha256":"047a6beee27078de9f7eb9bba8dcbaad549eb0d3b8e21768c03d75be12a7715d"},{"pack":"Twixxel's Stalkers [3.0.1]","sha256":"2dd1909d876fe499c6808ad4306ea576c8188771a6f7337103b6f091463a26a4"}],"behavior_packs/scripts/utils.js":[{"pack":"The land claim Addon[4.0.0]","sha256":"aa1813e70994872d7e26b8731e9f8ad3570a08d9d20c7cec8c947f5cfa792fd1"},{"pack":"BedrockWorldBorder","sha256":"3aca411bb79449a241c57e37a2a851d4f63aedd7253a5cadc388313686433765"}],"behavior_packs/LICENSE":[{"pack":"BedrockWorldBorder","sha256":"230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"},{"pack":"BedrockAdvancements","sha256":"2b689a3a00db1a24227c4f4bb6af3068cedcd8eb4981dcaff9dc5ddef09c2f95"}],"resource_packs/textures/item_texture.json":[{"pack":"pack.name","sha256":"f5310d6212d08283277feee0c4a4ce4920d98e165d24561950cd98b9995d0431"},{"pack":"Clear Glass","sha256":"b63b4fe4a40af49c00eb74ecefcd2f97df5d40f1383578556b2973f9473c58b3"},{"pack":"\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8","sha256":"f98bac88442beb5ad7cf9133ce9667bab7b84b6544509ae3c54bfa27864f6d6a"},{"pack":"BedrockAdvancements Resources","sha256":"ba1b234e1315863a72ed71ca51c6392889d7425ebedf8edd82014900d1c5ebe7"},{"pack":"Dynamic Lightning [\u00a7cv4.1\u00a7r]","sha256":"753b8295f768656823a0080d28e3a2e4757b69e3a2c083ece9b1c50c41cd40e3"}],"resource_packs/textures/terrain_texture.json":[{"pack":"Clear Glass","sha256":"fccf8c450ab0f552d12b98970e982eef4073e0965a3c7d6916e76d0a5e3f08dd"},{"pack":"\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8","sha256":"2b3f8498d62c6ed09e6fd8775e1afa850bfbf4bc2efc36763ca68f75a6091b53"},{"pack":"BedrockAdvancements Resources","sha256":"b20516cd95762c1101b0dfe15c05ec7d3664e3f282ff0f276838ec0cc47e3bdc"},{"pack":"Dynamic Lightning [\u00a7cv4.1\u00a7r]","sha256":"fbc811d7ea0b260a9948d44e975c2c4095a2cf12c69c7e6eb544612ec5123bf3"}],"resource_packs/ui/server_form.json":[{"pack":"\u00a75VCMC \u00a7bRP \u00a77v2.2.4","sha256":"f871530de52c5bee9f6939cf62c01d99bf9434eeaeba1bbe6e03e9f2d80e618d"},{"pack":"BedrockAdvancements Resources","sha256":"46c96277adae93164462408e643879b508d13116b0c15327bcd46b20dced3739"}],"resource_packs/ui/hud_screen.json":[{"pack":"\u00a75VCMC \u00a7bRP \u00a77v2.2.4","sha256":"f414377152501943ce14987994ae116750a6e546804e7c66fd14bf72cb882bf8"},{"pack":"Twixxel's Stalkers [3.0.1]","sha256":"8e2f266b63021ee454b325c4497a58a39df5fb1133b31fa624a3e4f76f5e967d"},{"pack":"BedrockAdvancements Resources","sha256":"cc3bba7db44abafca9be626e001c73ee8811ada1c349bae2359ac6396f2ec78d"}],"resource_packs/sounds/sound_definitions.json":[{"pack":"Twixxel's Stalkers [3.0.1]","sha256":"0a054508279d882b5466925f92b2b72cbfd8a484fb424e19e6553247f2c54130"},{"pack":"BedrockAdvancements Resources","sha256":"65b0b4be9f6daa106e46eb3bd35049c5a08d6f6eda922ff6af41a079e1f8cd85"}],"resource_packs/LICENSE":[{"pack":"BedrockWorldBorder Resources","sha256":"230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"},{"pack":"BedrockAdvancements Resources","sha256":"2b689a3a00db1a24227c4f4bb6af3068cedcd8eb4981dcaff9dc5ddef09c2f95"}],"resource_packs/blocks.json":[{"pack":"\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8","sha256":"051230dda8f0fcaaecf42bb5fe545c7248c210406eae7534913b30c919a507b3"},{"pack":"Dynamic Lightning [\u00a7cv4.1\u00a7r]","sha256":"fcf6d8ce7110e770734fa15473344dfd4a58ef365063fd798c7990981ab5c767"}],"resource_packs/ui/_ui_defs.json":[{"pack":"BedrockAdvancements Resources","sha256":"f147236b1425c40ebe75e96fcf01ea0f6a20ec626d658fcc0c838ae9b8adcb80"},{"pack":"Brewing Potion Guide v1.4.0 DEV AV","sha256":"4fd2ba337e40fcd0d31c8ee7da24937d93747c78aed5e1ec7f3c144cd7541e59"}]},"cross_pack_identifier_groups":{},"ui_files":[{"pack":"\u00a75VCMC \u00a7bRP \u00a77v2.2.4","path":"pack_73f2c582-9ff0-4fc1-a7a7-8c77bb18f44c/ui/server_form.json","bytes":35132},{"pack":"\u00a75VCMC \u00a7bRP \u00a77v2.2.4","path":"pack_73f2c582-9ff0-4fc1-a7a7-8c77bb18f44c/ui/hud_screen.json","bytes":7113},{"pack":"Twixxel's Stalkers [3.0.1]","path":"pack_a4c9e6d2-1f8b-4a5c-b7e3-9d0f2a8c6154/ui/hud_screen.json","bytes":7310},{"pack":"BedrockAdvancements Resources","path":"pack_c7d8e9f1-4a5b-6c2d-3e4f-9a8b7c6d5e4f/ui/ba_toast.json","bytes":8258},{"pack":"BedrockAdvancements Resources","path":"pack_c7d8e9f1-4a5b-6c2d-3e4f-9a8b7c6d5e4f/ui/ba_screen.json","bytes":712437},{"pack":"BedrockAdvancements Resources","path":"pack_c7d8e9f1-4a5b-6c2d-3e4f-9a8b7c6d5e4f/ui/server_form.json","bytes":1706},{"pack":"BedrockAdvancements Resources","path":"pack_c7d8e9f1-4a5b-6c2d-3e4f-9a8b7c6d5e4f/ui/_ui_defs.json","bytes":71},{"pack":"BedrockAdvancements Resources","path":"pack_c7d8e9f1-4a5b-6c2d-3e4f-9a8b7c6d5e4f/ui/hud_screen.json","bytes":3431},{"pack":"Brewing Potion Guide v1.4.0 DEV AV","path":"pack_d4a9f04d-9f14-4b2c-a2a1-c7e612381c33/ui/brewing_stand_screen.json","bytes":883},{"pack":"Brewing Potion Guide v1.4.0 DEV AV","path":"pack_d4a9f04d-9f14-4b2c-a2a1-c7e612381c33/ui/_ui_defs.json","bytes":86}]}
+FILE /Users/lucasraicu/Downloads/minecraft-seed-searcher/SERVER_SETUP_GUIDE.md
+1: # Bedrock Dedicated Server: Production Deployment & Setup Guide
+2: *20-Player Server • 2048×2048 Overworld / 1024×1024 Nether • VCMC Proximity Voice Chat • BedrockAdvancements • IP Masking • Dynamic Lighting • Console Cross-Play*
+3: 
+4: ---
+5: 
+8: 2. [Server Configuration (`server.properties`)](#2-server-configuration-serverproperties)
+9: 3. [IP Masking & DDoS Protection (Hiding Your Home IP for Free)](#3-ip-masking--ddos-protection-hiding-your-home-ip-for-free)
+10: 4. [Addon Installation & Script Permissions](#4-addon-installation--script-permissions)
+11: 5. [Applying the Final Seed & First Boot](#5-applying-the-final-seed--first-boot)
+12: 6. [In-Game Configuration (Border & Rules)](#6-in-game-configuration-border--rules)
+13: 7. [World Border Rules & Exploit Prevention (Player Policy)](#7-world-border-rules--exploit-prevention-player-policy)
+14: 8. [Advancements & The "Signature 7" Pack](#8-advancements--the-signature-7-pack)
+15: 9. [Recommended Quality-of-Life (QOL) Addons](#9-recommended-quality-of-life-qol-addons)
+16: 10. [Seamless Client Connection Guide](#10-seamless-client-connection-guide)
+17: 11. [Host Maintenance & Verification Checklist](#11-host-maintenance--verification-checklist)
+25: 
+26: ### Core Mandatory Addons (The Base 7):
+27: * **Bedrock World Border** (by *myGen*): Behavior Pack (`.mcpack` / `.zip`) and Resource Pack enforcing 2048×2048 Overworld and 1024×1024 Nether.
+28: * **VCMC Proximity Voice Chat**: Official Bedrock server pack (`behavior_packs/vcmc_bp` and `resource_packs/vcmc_rp`) with companion app.
+29: * **BedrockAdvancements** (by *myGen*): Base engine pack bringing Java-style advancements, toast notifications, and progress trees to Bedrock.
+30: * **Server Milestones Pack (`Server_Milestones.mcpack`)**: Custom expansion pack adding our 7 signature server achievements.
+31: * **Raiyon's Dynamic Light**: Real-time handheld and off-hand dynamic lighting (Script API 1.21+).
+32: * **The Land Claim Addon** (by *NasaRemix & Areed*): Non-invasive UI-based homestead territory protection and chest locking (teleport button removed).
+33: * **Clear Glass** (from *Bedrock Tweaks*): Clean transparent window textures removing default diagonal glare scratches (~50 KB).
+34: * **Brewing Guide** (by *DevAV*): Direct visual potion recipe overlay in the Brewing Stand interface (~200 KB resource pack).
+35: 
+36: ### Optional Modular Addons (Enable / Disable as Desired):
+37: * **(Optional) Twixxel's Stalkers** (by *PnTMC*): Psychological night horror entity; strictly Overworld-only with 7-heart jump-scare damage (14 HP), guaranteed 1-hit vanish, and 30-minute global cooldown.
+38: * **(Optional) GraveStones** (by *Effect99*): Anti-despawn death chest protection with coordinate tracking key (no teleportation).
+39: 
+40: ### Platform & Cross-Play Tools:
+41: * **Minecraft Bedrock Dedicated Server (BDS)**: Official binary release (1.21+ / live target 1.26.x).
+42: * **Console Bridge App (for console players)**: *BedrockTogether* (free on iOS/Android).
+43: 
+44: ---
+99: 
+100: 1. **Download:** Go to [playit.gg](https://playit.gg) and download the free program for your operating system (Windows/Linux/macOS).
+101: 2. **Run & Claim:** Run the application. Click the claim link generated in the terminal to bind it to your free Playit account.
+102: 3. **Create Bedrock Tunnel:** 
+103:    * In your Playit dashboard, select **Add Tunnel**.
+104:    * Tunnel Type: **Minecraft Bedrock (UDP)**.
+121: ---
+122: 
+123: ## 4. Addon Installation & Script Permissions
+124: 
+125: ### Step 1: Install Pack Files
+126: Copy all behavior and resource packs into their respective server directories:
+134: │   ├── server_milestones_bp/
+135: │   ├── raiyons_dynamic_light_bp/
+136: │   ├── land_claim_bp/
+137: │   ├── gravestones_bp/ (optional)
+138: │   └── stalker_bp/ (optional)
+139: └── resource_packs/
+140:     ├── world_border_rp/
+141:     ├── vcmc_rp/
+143:     ├── server_milestones_rp/
+144:     ├── raiyons_dynamic_light_rp/
+145:     ├── land_claim_rp/
+146:     ├── clear_glass_rp/
+147:     ├── brewing_guide_rp/
+148:     ├── gravestones_rp/ (optional)
+149:     └── stalker_rp/ (optional)
+150: ```
+151: 
+152: Add the UUIDs for all packs into your world manifest files:
+154: * `worlds/world/world_resource_packs.json`
+155: 
+156: ### Step 2: Grant Script Network Permissions (CRITICAL FOR VCMC)
+157: Bedrock Dedicated Server restricts addon network access by default. Without this module, VCMC cannot establish a voice bridge.
+158: 
+159: Create or edit **`config/default/permissions.json`**:
+160: 
+161: ```json
+162: {
+163:   "allowed_modules": [
+164:     "@minecraft/server",
+165:     "@minecraft/server-gametest",
+166:     "@minecraft/server-ui",
+167:     "@minecraft/server-admin",
+168:     "@minecraft/server-net"
+169:   ]
+170: }
+171: ```
+172: 
+173: ### Step 3: Grant Operator Permissions
+174: In the root `permissions.json` file of the server, add your Xbox User ID (XUID) as an operator so you can execute the setup commands:
+175: 
+176: ```json
+177: [
+204: ### 1. General Game Rules
+205: ```mcfunction
+206: /gamerule playerssleepingpercentage 25
+207: /gamerule showcoordinates true
+208: 
+209: # ONLY run this if using the optional GraveStones addon:
+210: # /gamerule keepInventory true
+211: ```
+212: *(With 20 players, 5 players sleeping passes the night instead of requiring unanimous sleep. `keepInventory true` is only needed if GraveStones is installed to transfer items into graves behind the scenes).*
+213: 
+214: ### 2. World Border Configuration (2048 × 2048 Overworld / 1024 × 1024 Nether)
+215: Replace `<CX>` and `<CZ>` with the certified blueprint centroid for your chosen seed:
+216: 
+217: ```mcfunction
+218: # 1. Enable Overworld and Nether borders
+219: /scriptevent worldborder:enable overworld
+220: /scriptevent worldborder:enable nether
+221: 
+222: # 2. Set Overworld to 2048x2048 blocks (2048 / 16 = 128 chunks)
+223: # Replace <CX> <CZ> with your certified Overworld center coordinates
+224: /scriptevent worldborder:size overworld 128
+225: /scriptevent worldborder:center overworld <CX> <CZ>
+226: 
+227: # 3. Set Nether to 1024x1024 blocks (1024 / 16 = 64 chunks)
+228: # Replace <NETHER_CX> <NETHER_CZ> with the 8:1 scaled integer center (CX/8, CZ/8)
+229: /scriptevent worldborder:size nether 64
+230: /scriptevent worldborder:center nether <NETHER_CX> <NETHER_CZ>
+231: 
+232: # 4. Enforce safe teleport and block interaction protection outside the border
+233: /scriptevent worldborder:action all teleport
+234: /scriptevent worldborder:interaction all on
+235: 
+236: # 5. Enable a 25-block boundary warning wall and verify status
+244: ## 7. World Border Rules & Exploit Prevention (Player Policy)
+245: 
+246: While the addon technically enforces boundaries via physics knockbacks and teleport scripts, players will inevitably attempt to test the limits.
+247: 
+248: ### How the Addon Handles Exploit Attempts
+249: * **Ender Pearls & Chorus Fruit:** If a player throws a pearl through the particle wall, the moment they arrive on coordinates outside the boundary, the script immediately detects the violation and **teleports them back inside facing inward**.
+250: * **Vehicle / Bed Glitches:** If players push a boat or minecart across the border line or place a bed so the wake-up tile pushes them outward, the addon's `interaction on` setting disables block breaking and container opening outside, and dismounting immediately triggers the teleport rebound.
+251: * **The Nether Portal 8:1 Traversal Trap:**
+252:   * $1\text{ block in the Nether} = 8\text{ blocks in the Overworld}$.
+253:   * The Overworld border radius is $1{,}024\text{m}$. That means an Overworld border coordinate ($X = C_X \pm 1024$) maps to only **$X = C_X/8 \pm 128$ in the Nether**.
+254:   * Because our playable Nether border is $1{,}024 \times 1{,}024$ (radius $512\text{m}$), players can legally walk out to Nether coordinate $X = C_X/8 \pm 300$ inside the Nether.
+255:   * **Warning:** If a player builds a portal at Nether $X = C_X/8 \pm 300$, stepping through will generate an Overworld exit portal at $X = C_X \pm 2400$ (**outside the Overworld border**).
+256:   * The instant they load into the Overworld, the addon detects they are out of bounds and **snaps them back inside to $X = C_X \pm 1020$**. They will be stranded inside, separated from their portal, and unable to return.
+257: 
+258: ---
+259: 
+264: 
+265: 1. **The Border is Final:**
+266:    * The playable world is strictly bounded to **2048×2048 in the Overworld** and **1024×1024 in the Nether**.
+267:    * Any attempt to deliberately bypass, breach, or glitch through the particle border via Ender Pearls, Chorus Fruit, vehicles (boats/minecarts), beds, or desync exploits is strictly prohibited.
+268: 
+269: 2. **Nether Exploration & Portal Linking (The 8:1 Ratio):**
+270:    * The Nether is 100% open and explorable across its entire **1024×1024 boundary**.
+271:    * However, because 1 Nether block = 8 Overworld blocks, any portal built beyond **±128 blocks from the Nether Center** will exit outside the 2048×2048 Overworld border.
+272:    * If you ignite a portal in the deep Nether, the Overworld border will snap you back inside, leaving your portal stranded outside. To return safely to the Overworld, use portals built within **±128 blocks of center**.
+273: 
+274: 3. **Illegal Land & Loot:**
+275:    * Any terrain, structures, or loot generated outside the particle wall are off-limits. Any items acquired past the boundary will be confiscated and deleted.
+276: 
+277: 4. **Desync / Teleport Loop Protocol:**
+278:    * If network lag or an accidental collision causes you to get stuck in a visual teleport loop at the border wall, relog immediately or ping an Admin in `#server-help` to reset your coordinates to the central town spawn.
+279: ```
+280: 
+281: ---
+282: 
+283: ## 8. Advancements & The "Signature 7" Pack
+284: 
+285: The server runs **BedrockAdvancements** by *myGen*. This provides:
+286: * **100+ standard Java/Bedrock advancements** pre-loaded (all standard survival progression steps).
+289: * **Server-Wide Chat Announcements:** Just like Java Edition, achievements broadcast to public chat by default (*"Player has completed the challenge [Edge of the Known World]"*).
+290: 
+291: ### The Signature 7 Custom Milestones
+292: 
+293: Our custom companion pack (**`Server_Milestones.mcpack`**) injects a dedicated **"Server Milestones"** tab alongside the vanilla trees:
+294: 
+296: | :-: | :--- | :---: | :--- | :--- |
+297: | **1** | **"Welcome to the SMP"** | `task` | Join the world and step into the central starter town. | Radius $\le 64\text{m}$ of $(C_X, C_Z)$ |
+298: | **2** | **"Loud & Clear"** | `task` | Successfully link to VCMC proximity voice chat. | Event: `/vcmc:verify` completed |
+299: | **3** | **"Night Owl"** | `task` | Sleep in a bed and help skip the night under the 25% sleep rule. | Event: Bed sleep cycle |
+300: | **4** | **"Staking Your Claim"** | `goal` | Place and sleep in a bed at your own homestead outside town. | Distance $> 200\text{m}$ from $(C_X, C_Z)$ |
+301: | **5** | **"Edge of the Known World"** | `challenge` | Discover and approach the Overworld 2048×2048 world border. | Distance $\ge 1{,}014\text{m}$ from $C_X$ or $C_Z$ |
+302: | **6** | **"Bounced Back"** | `task` | Get safely repelled by the world border particle wall. | Event: `worldborder:action:teleport` |
+
+FILE /Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_58491bdc-4370-4c04-b34e-a363969b885f/scripts/logic.js

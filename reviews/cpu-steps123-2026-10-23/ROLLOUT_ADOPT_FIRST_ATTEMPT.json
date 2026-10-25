@@ -1,0 +1,12 @@
+{
+  "status": "ROLLED_BACK",
+  "phase": "adopt",
+  "before": {
+    "control": "paused",
+    "harvest_logical_sha256": "6b356b6af704c0160639594439c2e5ca79533ba56fee5c212ace6974d7a8932b",
+    "current_sha256": "053eb480eae4e0dcde7c9caa68040c736c68a649fbe604228592d0340d1d59c0",
+    "configuration_sha256": "2d2109a3d4e06cd0b56addc132e0a61565a735516fbcc26ec7fe475b243ad972"
+  },
+  "restored_pid": 36778,
+  "startup_seconds": 3.6774664339609444
+}

@@ -49,6 +49,11 @@ script.runInContext(sandbox);
 
 const network = moduleObj.exports;
 
+const operatorModule = {exports:{}};
+const operatorCode = ts.transpileModule(fs.readFileSync(path.resolve(__dirname,'../web-ui/src/utils/network_operator.ts'),'utf8'), {compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+vm.runInNewContext(operatorCode,{module:operatorModule,exports:operatorModule.exports,require:name=>name==='./network'?network:require(name)});
+const operatorNetwork = operatorModule.exports;
+
 // Helper to compare objects across VM realms
 function assertDeepEqual(actual, expected, message) {
   assert.deepStrictEqual(JSON.parse(JSON.stringify(actual)), JSON.parse(JSON.stringify(expected)), message);
@@ -501,22 +506,22 @@ async function runTests() {
   console.log('✓ Test 18: Unbounded request controls rejected');
   const noFetch = async () => { throw new Error('Unexpected catalog lookup'); };
   const personalOnly = { count: 100, catalogEnabled: false };
-  assert.equal(await network.resolvePublicCatalogRoot(personalOnly, { fetchFn: noFetch }), personalOnly);
+  assert.equal(await operatorNetwork.resolvePublicCatalogRoot(personalOnly, { fetchFn: noFetch }), personalOnly);
   const explicit = { catalogEnabled: true, catalogRoot: '/chosen/catalog' };
-  assert.equal(await network.resolvePublicCatalogRoot(explicit, { fetchFn: noFetch }), explicit);
+  assert.equal(await operatorNetwork.resolvePublicCatalogRoot(explicit, { fetchFn: noFetch }), explicit);
   const before = { catalogEnabled: true, count: 100 };
-  const current = await network.resolvePublicCatalogRoot(before, {fetchFn: async (url, options) => {
+  const current = await operatorNetwork.resolvePublicCatalogRoot(before, {fetchFn: async (url, options) => {
     assert.equal(url, '/api/catalog/automation-status'); assert.equal(options.method, 'GET');
     return createMockResponse({ body: { ok: true, configured: true, catalog_root: '/new/policy/catalog' } });
   }});
   assertDeepEqual(current, { ...before, catalogRoot: '/new/policy/catalog' });
   assert.equal(before.catalogRoot, undefined, 'Do not mutate saved personal controls');
   for (const body of [{ok:true,configured:false}, {ok:true,configured:true,catalog_root:'relative'}, {ok:false}]) {
-    await assert.rejects(network.resolvePublicCatalogRoot(before,
+    await assert.rejects(operatorNetwork.resolvePublicCatalogRoot(before,
       {fetchFn: async () => createMockResponse({body})}), /configured public catalog folder/);
   }
   const aborted=new AbortController();aborted.abort();
-  await assert.rejects(network.resolvePublicCatalogRoot(before, {signal:aborted.signal,fetchFn:noFetch}));
+  await assert.rejects(operatorNetwork.resolvePublicCatalogRoot(before, {signal:aborted.signal,fetchFn:noFetch}));
   console.log('✓ Test 19: Active catalog destination, explicit overrides, personal isolation and abort');
   const appSource=fs.readFileSync(path.resolve(__dirname,'../web-ui/src/App.tsx'),'utf8');
   const appTree=ts.createSourceFile('App.tsx',appSource,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);

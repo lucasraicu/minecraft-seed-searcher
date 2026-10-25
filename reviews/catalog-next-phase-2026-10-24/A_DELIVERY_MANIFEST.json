@@ -1,0 +1,34 @@
+{
+  "status": "INTEGRATED",
+  "stage": "A",
+  "files": [
+    {
+      "path": "src/seed_search/catalog/checkpoint_store.py",
+      "before_sha256": null,
+      "after_sha256": "826e0dd81a0d38da9b069bb22899cc419dea94e3ca457fca6a9525b6aba9bdd0"
+    },
+    {
+      "path": "src/seed_search/catalog/extract.py",
+      "before_sha256": "ddaffb33996547ff8220f6c5b1e5e69e83cf38d837bee3626e4a0268d46412ff",
+      "after_sha256": "a25e6837f87b233e3a03b239d24028ca02a4f7ee5b2bd334b1d8c7ecf425e014"
+    },
+    {
+      "path": "src/seed_search/catalog/harvest_native.py",
+      "before_sha256": "22b704946b2a6e291635623f5dc59e82a115ea7e370ee06d5fa2c57773ce6d90",
+      "after_sha256": "536f1ee923e302d6d42b476c0332f6ef9c1e48e6b8b4542d51c86152eb45b382"
+    },
+    {
+      "path": "src/seed_search/catalog/native_execution.py",
+      "before_sha256": "c3e5acf7c17fe1c8201b638b3fa6f1206f6a66d437e5979c70929bcddbf1fffc",
+      "after_sha256": "b7f1204b4e0f8cb2b05f973cf65d213032b83b24c90a82c3f86666c7884d465d"
+    },
+    {
+      "path": "tests/catalog/test_checkpoint_store.py",
+      "before_sha256": null,
+      "after_sha256": "51750035f7f91d064ce65d3aeff259d0f3114d064f86385eab2f651787397f65"
+    }
+  ],
+  "selected_source": "/Users/lucasraicu/Downloads/minecraft-catalog-next-20261024/after-A",
+  "checkpoint": "catalog-checkpoint-delta-v1",
+  "threads": 4
+}

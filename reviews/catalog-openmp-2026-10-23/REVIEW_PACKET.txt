@@ -1,0 +1,317 @@
+Exact source excerpts for neutral plan critique. No commands, edits or tools requested. Existing binary is OpenMP enabled;18physical36logical CPUs; livecatalog paused. No planned C/native binary changes. Generic/gamebacked scalar behavior and strict durability preserved.
+
+FILE src/seed_search/backend.py:22-47
+_NATIVE_THREADS=1
+
+def native_runtime():
+    from .realm.native_identity import validate_compiled_sources
+    validate_compiled_sources(ffi,lib)
+    import hashlib
+    from pathlib import Path
+    ptr=lib.ss_openmp_library()
+    path=Path(ffi.string(ptr).decode()) if ptr!=ffi.NULL else None
+    return {'openmp':bool(lib.ss_openmp_enabled()),
+            'runtime_sha256':hashlib.sha256(path.read_bytes()).hexdigest() if path else None,
+            'policy':'outer-columns-static-min256-v1'}
+
+def configure_native_threads(threads=1):
+    """Set defaults for new handles; numerical-library thread limits stay separate."""
+    global _NATIVE_THREADS
+    if isinstance(threads,bool) or not isinstance(threads,int) or not 1<=threads<=36:
+        raise ValueError('Native threads must be 1–36')
+    with _LOCK:
+        if threads>1 and not lib.ss_openmp_enabled():
+            raise ValueError('Native threading requires an explicitly built OpenMP runtime')
+        _NATIVE_THREADS=threads
+
+
+def measure(operation,points=None):
+    """Inclusive API timing; counters describe executed work, not eligibility."""
+
+FILE src/seed_search/backend.py:118-138
+
+class Backend:
+    def __init__(self, seed: str | int, raw_cache_entries: int = 0):
+        self.native_work={}
+        self.seed = parse_seed(seed)
+        if isinstance(raw_cache_entries,bool) or not isinstance(raw_cache_entries,int) or not 0<=raw_cache_entries<=256:
+            raise ValueError('Raw layout cache must contain 0–256 entries')
+        self.raw_cache_entries=raw_cache_entries
+        ensure_runtime_validated(ffi, lib)
+        with _LOCK:
+            ptr = lib.ss_create(self.seed & MASK64)
+            if ptr != ffi.NULL and _NATIVE_THREADS>1:
+                if lib.ss_set_threads(ptr,_NATIVE_THREADS)!=0:
+                    lib.ss_destroy(ptr)
+                    raise ValueError('Native thread configuration unavailable')
+        if ptr == ffi.NULL:
+            raise MemoryError("Could not allocate generator")
+        self._ctx = ffi.gc(ptr, lib.ss_destroy)
+
+    def close(self):
+        with _LOCK:
+
+FILE src/seed_search/backend.py:175-192
+        return {"biomes":biomes,"climate":climate,"approx_height":approx}
+
+    @measure('biome_points',lambda a,k:len(a[0]))
+    def biome_points(self, xyz, dimension=0):
+        points=np.asarray(xyz)
+        if dimension not in (0,-1,1) or points.ndim!=2 or points.shape[1]!=3 or len(points)>100000 or not np.issubdtype(points.dtype,np.integer):
+            raise ValueError('Expected up to 100,000 integer X/Y/Z points in a supported dimension')
+        if np.any(points<-(1<<30)) or np.any(points>=(1<<30)):raise ValueError('Point outside safe range')
+        points=np.ascontiguousarray(points,dtype=np.int32);out=np.empty(len(points),dtype=np.int32)
+        with _LOCK:
+            code=lib.ss_biome_points(self._handle(),dimension,_buffer(points,'int[]'),len(points),_buffer(out,'int[]'))
+        if code:raise RuntimeError(f'Native biome error {code}')
+        return out
+
+    @measure('heights',lambda a,k:len(a[0]))
+    def heights(self, xz, vertical_step: int = 8):
+        points=np.asarray(xz)
+        if points.ndim != 2 or points.shape[1] != 2 or len(points)>100_000:
+
+FILE native/bridge.c:288-330
+int ss_biome_points(SeedContext *ctx,int dimension,const int *xyz,int n,int *biomes) {
+    if (n<0 || !ss_generator(ctx,dimension) || (n && (!xyz || !biomes))) return -1;
+    /* End point queries otherwise build overlapping 27-cell height halos for
+     * every point. Share one bounded reference map for dense batches. The
+     * exact End planar Voronoi and negative-coordinate rules remain.
+     * All temporary memory belongs to this call, before any parallel loop. */
+    if (dimension==DIM_END && n>=256 && n<=100000) {
+        int *cells=malloc((size_t)n*4*sizeof(*cells));
+        if (cells) {
+            int x0=INT_MAX,z0=INT_MAX,x1=INT_MIN,z1=INT_MIN;
+            for (int i=0;i<n;i++) {
+                Range r={1,xyz[3*i],xyz[3*i+2],1,1,xyz[3*i+1],1},s=getVoronoiSrcRange(r);
+                cells[4*i]=s.x;cells[4*i+1]=s.z;cells[4*i+2]=s.sx;cells[4*i+3]=s.sz;
+                int cx=floordiv(s.x,4),cz=floordiv(s.z,4);
+                int hx=floordiv(s.x+s.sx-1,4),hz=floordiv(s.z+s.sz-1,4);
+                if(cx<x0)x0=cx;if(hx>x1)x1=hx;
+                if(cz<z0)z0=cz;if(hz>z1)z1=hz;
+            }
+            int64_t w=(int64_t)x1-x0+1,h=(int64_t)z1-z0+1,area=w*h;
+            if(w<=1024 && h<=1024 && area<=65536 && area<=(int64_t)n*128) {
+                int *map=malloc((size_t)area*sizeof(*map));
+                if(map) {
+                    mapEndBiome(&ctx->end.en,map,x0,z0,(int)w,(int)h);
+                    for(int i=0;i<n;i++) {
+                        int px=cells[4*i],pz=cells[4*i+1],pw=cells[4*i+2],ph=cells[4*i+3],src[9];
+                        for(int j=0;j<ph;j++)for(int k=0;k<pw;k++)
+                            src[j*pw+k]=map[(floordiv(pz+j,4)-z0)*w+floordiv(px+k,4)-x0];
+                        mapVoronoiPlane(ctx->end.sha,biomes+i,src,xyz[3*i],xyz[3*i+2],1,1,xyz[3*i+1],px,pz,pw,ph);
+                    }
+                    free(map);free(cells);return 0;
+                }
+            }
+            free(cells);
+        }
+    }
+#ifdef _OPENMP
+    #pragma omp parallel for schedule(static) num_threads(ctx->threads) if(ctx->threads>1 && n>=256)
+#endif
+    for (int i=0;i<n;i++) biomes[i]=ss_biome(ctx,dimension,xyz[3*i],xyz[3*i+1],xyz[3*i+2]);
+    return 0;
+}
+#include "filters.inc"
+int ss_scan(SeedContext *ctx,int type,int x0,int z0,int x1,int z1,
+
+FILE src/seed_search/catalog/refinement_worker.py:1-53
+"""Explicit offline one-tile worker. HTTP never imports or invokes this entry point."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import time
+from .refinement_queue import RefinementQueue
+from .refinement import sample_tile,decode_tile,make_tile
+
+
+def execute_one(queue,provider_factory,*,seconds=60):
+    if type(seconds)is not int or not 1<=seconds<=60:raise ValueError('Tile worker budget1..60s')
+    claim=queue.claim(lease_seconds=seconds+30)
+    if claim is None:return dict(status='no_ready_work')
+    start=time.monotonic();spec=claim['spec']
+    # A crash/exception leaves a fenced, expiring claim. No guessed completion.
+    with provider_factory(spec['context'])as provider:
+        def sample(x,y,z):
+            if time.monotonic()-start>seconds:raise TimeoutError('Tile sampling wall budget')
+            return provider.sample(x,y,z)
+        tile=sample_tile(spec['context'],spec['bounds'],spec['y'],sample)
+        values=decode_tile(tile)
+        names={str(raw):provider.name(raw)for raw in set(values)if raw is not None}
+        tile=make_tile(spec['context'],spec['bounds'],spec['y'],list(values),biome_names=names)
+    if time.monotonic()-start>seconds:raise TimeoutError('Tile worker wall budget')
+    queue.complete(claim,tile)
+    return dict(status='complete',task_id=claim['task_id'],tile_id=tile['tile_id'],seconds=time.monotonic()-start)
+
+
+class NativeProvider:
+    def __init__(self,context):self.context=context
+    def __enter__(self):
+        if self.context['provider']!='procedural_model_v1':raise ValueError('This CLI only runs native model tiles; game-backed providers need an explicit offline oracle')
+        from ..backend import Backend,native_runtime,biome_name,model_metadata
+        from ..realm.native_identity import native_source_fingerprint
+        from .. import _native
+        native_runtime()
+        ident=self.context['identity']
+        if ident['world_settings_id']!='default' or ident['model_id']!=model_metadata()['model']:
+            raise ValueError('Native refinement does not implement these world settings/model')
+        if (native_source_fingerprint()!=ident['source_sha256'] or
+            hashlib.sha256(Path(_native.__file__).read_bytes()).hexdigest()!=ident['native_sha256']):
+            raise ValueError('Refinement runtime differs from requested observation')
+        self.backend=Backend(ident['seed']);self._name=biome_name
+        return self
+    def __exit__(self,*args):self.backend.close()
+    def sample(self,x,y,z):return self.backend.biome(x,y,z,dimension=0 if self.context['dimension']=='overworld' else -1)
+    def name(self,raw):return self._name(raw)
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--spool',type=Path,required=True)
+    parser.add_argument('--descriptor',type=Path);parser.add_argument('--execute-one',action='store_true')
+
+FILE src/seed_search/catalog/refinement.py:84-92
+
+
+def sample_tile(context,bounds,y,sampler,*,max_blocks=MAX_BLOCKS):
+    """Offline explicit bounded work only; caller owns provider and cancellation."""
+    x,z,hx,hz=_bounds(bounds,cap=min(integer(max_blocks,1,MAX_BLOCKS),MAX_BLOCKS))
+    ctx=validate_context(context);provider_id(ctx);_height(ctx,y)
+    return make_tile(ctx,bounds,y,[sampler(px,y,pz) for pz in range(z,hz) for px in range(x,hx)])
+
+
+
+FILE src/seed_search/catalog/harvest_native.py:41-49
+def save_checkpoint(path,value):
+    # Hash and embed the exact same canonical bytes. Previously the full survey
+    # was encoded once for its digest and again with expensive pretty indentation.
+    # The envelope and reader stay compatible; every progress callback still
+    # flushes/fsyncs its file and parent directory before returning.
+    from .registry import canonical_json
+    raw=canonical_json(value)
+    checksum=hashlib.sha256(raw).hexdigest().encode('ascii')
+    atomic_bytes(path,b'{"observation":'+raw+b',"sha256":"'+checksum+b'"}')
+
+FILE src/seed_search/catalog/harvest_native.py:70-99
+    import resource
+    for key in ('OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','VECLIB_MAXIMUM_THREADS'):
+        os.environ[key] = '1'
+    request = json.loads(sys.stdin.buffer.read(16385))
+    parent_pid=request['parent_pid']
+    def watch_parent():
+        while True:
+            if os.getppid()!=parent_pid:os._exit(75)
+            time.sleep(.25)
+    threading.Thread(target=watch_parent,daemon=True).start()
+    seconds = request['seconds']
+    resource.setrlimit(resource.RLIMIT_CPU, (max(1, math.ceil(seconds)), max(1, math.ceil(seconds))))
+    try:os.nice(10)
+    except (OSError, AttributeError):pass
+    from .. import _native
+    from ..backend import Backend, configure_native_threads, native_runtime, model_metadata, biome_name
+    from ..realm.native_identity import native_source_fingerprint
+    from ..realm.biomes import canonical
+    from .models import identity
+    from .extract import extract_observation
+    native_runtime()
+    expected = request['identity']
+    actual = identity(expected['seed'], model_id=model_metadata()['model'],
+                      native_sha256=hashlib.sha256(Path(_native.__file__).read_bytes()).hexdigest(),
+                      source_sha256=native_source_fingerprint())
+    if actual != expected:raise ValueError('Native extraction build identity mismatch')
+    configure_native_threads(1)
+    path = verify_no_symlinks(checkpoint)
+    if request.get('protocol',1)==2:
+        return _child_v2(request,path,actual)
+
+FILE src/seed_search/catalog/harvest_native.py:312-339
+def _refine_v2(obs,backend,path,deadline,checkpoint):
+    """Shared bounded tile queue, four-height coarse record pass, positive witnesses."""
+    from .product_evaluation import DEFINITIONS,spawn_reference,structure_points
+    from .geometry import inside,distance2
+    from .refinement_queue import RefinementQueue
+    from .refinement_worker import execute_one,NativeProvider
+    from .refinement import decode_tile
+    from ..backend import biome_name
+    from ..realm.biomes import canonical
+    anchor=spawn_reference(obs,'overworld')
+    if anchor is None:return
+    known={d:{tuple(p[:3]) for p in pts} for d,pts in obs['biomes'].items()}
+    meta=obs['metrics'].setdefault('refinement',dict(tiles=[],coarse_done=False,reason=None))
+    if not meta['coarse_done']:
+        ax,az=anchor['overworld']
+        coords=[[x,y,z] for y in (-48,0,160)
+            for z in range(-(-(az-1000)//64)*64,az+1001,64)
+            for x in range(-(-(ax-1000)//64)*64,ax+1001,64)
+            if distance2(x,z,[ax,az])<=1000**2 and inside(x,z,obs['bounds']['overworld']) and (x,y,z) not in known['overworld']]
+        for first in range(0,len(coords),1024):
+            if time.monotonic()>=deadline:meta['reason']='world_time_budget_exhausted';checkpoint(obs);return
+            points=coords[first:first+1024];values=backend.biome_points(points)
+            if len(values)!=len(points):raise ValueError('Truncated record biome batch')
+            for p,bid in zip(points,values):
+                bid=int(bid);obs['biome_names'][str(bid)]=canonical(biome_name(bid))
+                obs['biomes']['overworld'].append(p+[bid]);known['overworld'].add(tuple(p))
+            checkpoint(obs)
+        meta['coarse_done']=True;checkpoint(obs)
+
+FILE src/seed_search/catalog/harvest_native.py:371-401
+            context=dict(identity=obs['identity'],dimension=dimension,provider='procedural_model_v1',
+                observed_build=None,evidence_sha256=digest(['catalog-procedural-model-v2',obs['identity']]))
+            spec=dict(revision='catalog-refinement-job-v1',context=context,bounds=[x,z,x+64,z+64],y=y)
+            key=digest(spec);existing=q._path(key).exists()
+            if not existing and len(list(q.root.glob('*.json')))>=64:
+                meta['reason']='tile_budget_exhausted';checkpoint(obs);return
+            q.submit(context,[x,z,x+64,z+64],y)
+            result=q.result(key)
+            if result['status']!='complete':
+                seconds=min(60,int(deadline-time.monotonic()))
+                if seconds<1:meta['reason']='world_time_budget_exhausted';checkpoint(obs);return
+                execute_one(q,NativeProvider,seconds=seconds)
+                result=q.result(key)
+            if result['status']!='complete':continue
+            tile=result['tile']
+            if tile['tile_id'] in loaded:continue
+            values=decode_tile(tile);best={};a=spawn_reference(obs,dimension)['coordinate']
+            for offset,bid in enumerate(values):
+                if bid is None:continue
+                px=x+offset%64;pz=z+offset//64
+                candidate=(distance2(px,pz,a),px,pz)
+                if bid not in best or candidate<best[bid]:best[bid]=candidate
+            for bid,(_,px,pz) in best.items():
+                obs['biome_names'][str(bid)]=canonical(biome_name(bid))
+                if (px,y,pz) not in known[dimension]:
+                    obs['biomes'][dimension].append([px,y,pz,bid]);known[dimension].add((px,y,pz))
+                    indexed[dimension][obs['biome_names'][str(bid)]].append((px,y,pz))
+            meta['tiles'].append(tile);loaded.add(tile['tile_id']);checkpoint(obs)
+    if time.monotonic()>=deadline:meta['reason']='world_time_budget_exhausted'
+    checkpoint(obs)
+
+
+FILE native/blueprint_batch.inc:580-604
+    int next=0;
+#ifdef _OPENMP
+    #pragma omp parallel num_threads(threads) if(threads>1)
+#endif
+    {
+#ifdef _OPENMP
+        #pragma omp single
+        batch->effective_threads=omp_get_num_threads();
+#else
+        batch->effective_threads=1;
+#endif
+        NBWorker w={0};w.ctx=ss_create(0);w.p=p;w.allocated_bytes=&allocated_bytes;
+        /* Atomic chunk claiming preserves dynamic load balancing without the
+         * newer compiler's dispatch-deinit ABI absent in the pinned libomp. */
+        while(1) {
+            int first;
+#ifdef _OPENMP
+            #pragma omp atomic capture
+#endif
+            {first=next;next+=NB_WORK_CHUNK;}
+            if(first>=count)break;
+            int end=first+NB_WORK_CHUNK;if(end>count)end=count;
+            for(int i=first;i<end;i++) {
+                w.fixture=fixtures?fixtures+i:NULL;
+                NB_PROFILE_BIND(&w,profiles,i);
+

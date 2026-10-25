@@ -1,0 +1,540 @@
+ACTUAL SOURCE server-addons/economy/src/core/types.ts:1-52
+/**
+ * Central Bank & Player Economy - Core Domain Types
+ * Strict, independent domain types with zero external or Minecraft dependencies.
+ */
+
+export interface EconomyConfig {
+  readonly maxBalanceCoins: number;
+  readonly minPriceCoins: number;
+  readonly maxPriceCoins: number;
+  readonly maxLotsPerStall: number;
+  readonly maxStallsPerAccount: number;
+  readonly diamondToCoinRate: number;
+  readonly maxShardBytes: number;
+  readonly maxAuditLogEntries: number;
+  readonly maxDisplayNameLength: number;
+  readonly maxRecoveriesPerAccount: number;
+  readonly maxTotalRecoveries: number;
+}
+
+export const DEFAULT_ECONOMY_CONFIG: EconomyConfig = {
+  maxBalanceCoins: 2_000_000_000,
+  minPriceCoins: 1,
+  maxPriceCoins: 9999,
+  maxLotsPerStall: 10,
+  maxStallsPerAccount: 1,
+  diamondToCoinRate: 10,
+  maxShardBytes: 30_000,
+  maxAuditLogEntries: 100,
+  maxDisplayNameLength: 32,
+  maxRecoveriesPerAccount: 50,
+  maxTotalRecoveries: 1000,
+};
+
+export interface AccountRecord {
+  readonly accountId: string;
+  displayName: string;
+  coins: number;
+  revision: number;
+  firstListingMilestonePending: boolean;
+  hasListedBefore: boolean;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface StallLocation {
+  readonly dimension: string;
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+}
+
+export interface StallRecord {
+
+ACTUAL SOURCE server-addons/economy/src/core/ledger.ts:1-120
+/**
+ * Central Bank & Player Economy - Authoritative In-Memory Ledger
+ * Encapsulates the core world-property state and invariant calculations.
+ */
+
+import type {
+  AccountRecord,
+  BankCommissionRecord,
+  DiagnosticsReport,
+  EconomyConfig,
+  LeaderboardEntry,
+  LotRecord,
+  OperationRecord,
+  QuarantineRecord,
+  StallRecord,
+} from './types.js';
+
+export class Ledger {
+  public accounts = new Map<string, AccountRecord>();
+  public stalls = new Map<string, StallRecord>();
+  public lots = new Map<string, LotRecord>();
+  public recoveries = new Map<string, QuarantineRecord>();
+  public operations: OperationRecord[] = [];
+  public reserveDiamonds = 0;
+  public generation = 0;
+  public bankCommission: BankCommissionRecord | null = null;
+  public corrupted = false;
+  public corruptionReason?: string;
+
+  constructor(public readonly config: EconomyConfig) {}
+
+  public loadFromParsed(data: {
+    generation: number;
+    reserveDiamonds: number;
+    bankCommission: BankCommissionRecord | null;
+    accounts: AccountRecord[];
+    stalls: StallRecord[];
+    lots: LotRecord[];
+    recoveries: QuarantineRecord[];
+    operations: OperationRecord[];
+  }): void {
+    this.generation = data.generation;
+    this.reserveDiamonds = data.reserveDiamonds;
+    this.bankCommission = data.bankCommission;
+
+    this.accounts.clear();
+    for (const acc of data.accounts) {
+      this.accounts.set(acc.accountId, acc);
+    }
+
+    this.stalls.clear();
+    for (const stall of data.stalls) {
+      this.stalls.set(stall.stallId, stall);
+    }
+
+    this.lots.clear();
+    for (const lot of data.lots) {
+      this.lots.set(lot.lotId, lot);
+    }
+
+    this.recoveries.clear();
+    for (const rec of data.recoveries) {
+      this.recoveries.set(rec.recoveryId, rec);
+    }
+
+    this.operations = [...data.operations];
+    this.pruneOperations();
+    this.corrupted = false;
+    delete this.corruptionReason;
+  }
+
+  public markCorrupted(reason: string): void {
+    this.corrupted = true;
+    this.corruptionReason = reason;
+  }
+
+  public calculateTotalCoins(): number {
+    let total = 0;
+    for (const acc of this.accounts.values()) {
+      total += acc.coins;
+    }
+    return total;
+  }
+
+  public checkInvariant(): {
+    holds: boolean;
+    totalCoins: number;
+    expectedReserveCoins: number;
+    diff: number;
+  } {
+    const totalCoins = this.calculateTotalCoins();
+    const expectedReserveCoins = this.reserveDiamonds * this.config.diamondToCoinRate;
+    const diff = totalCoins - expectedReserveCoins;
+    return {
+      holds: diff === 0,
+      totalCoins,
+      expectedReserveCoins,
+      diff,
+    };
+  }
+
+  public getLeaderboard(limit = 100): LeaderboardEntry[] {
+    const sorted = Array.from(this.accounts.values())
+      .sort((a, b) => b.coins - a.coins)
+      .slice(0, limit);
+
+    return sorted.map((acc, index) => ({
+      rank: index + 1,
+      accountId: acc.accountId,
+      displayName: acc.displayName,
+      coins: acc.coins,
+      diamondEquivalent: Math.floor(acc.coins / this.config.diamondToCoinRate),
+    }));
+  }
+
+  public getChatTopAccounts(): LeaderboardEntry[] {
+    return this.getLeaderboard(5);
+  }
+
+  public getHologramTopAccounts(): LeaderboardEntry[] {
+
+ACTUAL SOURCE server-addons/economy/src/core/storage.ts:15-75
+  StallRecord,
+} from './types.js';
+import { EconomyError } from './types.js';
+
+export const CURRENT_SCHEMA_VERSION = 1;
+
+export function computeChecksum(str: string): string {
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  for (let i = 0; i < str.length; i++) {
+    const code = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ (code & 0xff), 0x01000193);
+    h2 = Math.imul(h2 ^ ((code >> 8) & 0xff), 0x5bd1e995);
+  }
+  return (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
+}
+
+export function utf8ByteLength(str: string): number {
+  let s = 0;
+  for (let i = 0; i < str.length; i++) {
+    const code = str.charCodeAt(i);
+    if (code <= 0x7f) s += 1;
+    else if (code <= 0x7ff) s += 2;
+    else if (code >= 0xd800 && code <= 0xdbff) {
+      s += 4;
+      i++;
+    } else s += 3;
+  }
+  return s;
+}
+
+export interface ShardDescriptor {
+  readonly key: string;
+  readonly byteLength: number;
+  readonly checksum: string;
+}
+
+export interface MetaShardData {
+  readonly schemaVersion: number;
+  readonly generation: number;
+  readonly reserveDiamonds: number;
+  readonly bankCommission: BankCommissionRecord | null;
+  readonly accountShardCount: number;
+  readonly stallShardCount: number;
+  readonly lotShardCount: number;
+  readonly recoveryShardCount: number;
+  readonly opShardCount: number;
+  readonly shards?: ShardDescriptor[];
+  readonly metaChecksum?: string;
+}
+
+export interface LoadedLedgerData {
+  readonly schemaVersion: number;
+  readonly generation: number;
+  readonly reserveDiamonds: number;
+  readonly bankCommission: BankCommissionRecord | null;
+  readonly accounts: AccountRecord[];
+  readonly stalls: StallRecord[];
+  readonly lots: LotRecord[];
+  readonly recoveries: QuarantineRecord[];
+  readonly operations: OperationRecord[];
+
+ACTUAL SOURCE server-addons/economy/src/core/storage.ts:115-145
+      );
+    }
+
+    if (typeof meta !== 'object' || meta === null) {
+      throw new EconomyError('CORRUPTED_DATA', "Meta shard 'econ_meta' is not an object");
+    }
+
+    if (meta.schemaVersion !== CURRENT_SCHEMA_VERSION) {
+      throw new EconomyError(
+        'CORRUPTED_DATA',
+        `Unsupported schema version ${meta.schemaVersion}; expected ${CURRENT_SCHEMA_VERSION}`
+      );
+    }
+
+    if (!Number.isSafeInteger(meta.generation) || meta.generation < 0) {
+      throw new EconomyError('CORRUPTED_DATA', `Invalid generation in meta: ${meta.generation}`);
+    }
+
+    if (!Number.isSafeInteger(meta.reserveDiamonds) || meta.reserveDiamonds < 0) {
+      throw new EconomyError(
+        'CORRUPTED_DATA',
+        `Invalid reserveDiamonds in meta: ${meta.reserveDiamonds}`
+      );
+    }
+
+    const shardBytesUsage: Record<string, number> = {
+      econ_meta: utf8ByteLength(metaRaw),
+    };
+
+    // If explicit shard descriptors exist, verify each shard's checksum and referenced integrity
+    if (Array.isArray(meta.shards)) {
+
+ACTUAL SOURCE server-addons/economy/src/core/storage.ts:265-286
+    );
+    const opShardCount = this.saveCategoryShards(
+      'econ_op',
+      generation,
+      data.operations,
+      shardBytesUsage,
+      shardDescriptors
+    );
+
+    const meta: MetaShardData = {
+      schemaVersion: CURRENT_SCHEMA_VERSION,
+      generation,
+      reserveDiamonds: data.reserveDiamonds,
+      bankCommission: data.bankCommission,
+      accountShardCount,
+      stallShardCount,
+      lotShardCount,
+      recoveryShardCount,
+      opShardCount,
+      shards: shardDescriptors,
+      metaChecksum: computeChecksum(JSON.stringify(shardDescriptors)),
+    };
+
+ACTUAL SOURCE server-addons/economy/src/core/storage.ts:418-450
+      }
+    }
+  }
+
+  private validateAccountRecord(val: unknown): AccountRecord {
+    if (typeof val !== 'object' || val === null) {
+      throw new EconomyError('CORRUPTED_DATA', 'Invalid account record: not an object');
+    }
+    const rec = val as Partial<AccountRecord>;
+    if (typeof rec.accountId !== 'string' || rec.accountId.length === 0) {
+      throw new EconomyError('CORRUPTED_DATA', 'Account record missing accountId');
+    }
+    if (
+      typeof rec.coins !== 'number' ||
+      !Number.isSafeInteger(rec.coins) ||
+      rec.coins < 0 ||
+      rec.coins > 2_000_000_000
+    ) {
+      throw new EconomyError('CORRUPTED_DATA', `Account ${rec.accountId} has invalid coins: ${rec.coins}`);
+    }
+    if (typeof rec.revision !== 'number' || !Number.isSafeInteger(rec.revision) || rec.revision < 0) {
+      throw new EconomyError('CORRUPTED_DATA', `Account ${rec.accountId} has invalid revision`);
+    }
+    return {
+      accountId: rec.accountId,
+      displayName: typeof rec.displayName === 'string' ? rec.displayName : rec.accountId,
+      coins: rec.coins,
+      revision: rec.revision,
+      firstListingMilestonePending: Boolean(rec.firstListingMilestonePending),
+      hasListedBefore: Boolean(rec.hasListedBefore),
+      createdAt: typeof rec.createdAt === 'number' ? rec.createdAt : Date.now(),
+      updatedAt: typeof rec.updatedAt === 'number' ? rec.updatedAt : Date.now(),
+    };
+
+ACTUAL SOURCE server-addons/economy/src/core/engine.ts:570-596
+        this.commit();
+      } catch (err) {
+        return fail('STORAGE_ERROR', `Failed to commit display name update: ${String(err)}`);
+      }
+      return ok(acc);
+    });
+  }
+
+  public getBalance(accountId: string): EconomyResult<BalanceReport> {
+    const acc = this.ledger.accounts.get(accountId);
+    if (!acc) return fail('ACCOUNT_NOT_FOUND', `Account '${accountId}' not found`);
+
+    return ok({
+      coins: acc.coins,
+      diamondEquivalent: Math.floor(acc.coins / this.config.diamondToCoinRate),
+      firstListingMilestonePending: acc.firstListingMilestonePending,
+      revision: acc.revision,
+    });
+  }
+
+  public clearMilestonePending(accountId: string): EconomyResult<void> {
+    const blocked = this.checkReady(accountId);
+    if (blocked) return blocked;
+
+    return this.locker.withLocks([`acc:${accountId}`], () => {
+      const acc = this.ledger.accounts.get(accountId);
+      if (!acc) return fail('ACCOUNT_NOT_FOUND', `Account '${accountId}' not found`);
+
+ACTUAL SOURCE server-addons/economy/src/core/engine.ts:1490-1608
+        timestamp: intent.timestamp,
+      });
+    });
+  }
+
+  public buyLot(
+    buyerAccountId: string,
+    lotId: string,
+    options?: { expectedRevision?: number; expectedPrice?: number }
+  ): EconomyResult<BuyReceipt> {
+    const buyerBlocked = this.checkReady(buyerAccountId);
+    if (buyerBlocked) return buyerBlocked;
+
+    const prelimLot = this.ledger.lots.get(lotId);
+    if (!prelimLot) return fail('LOT_NOT_FOUND', `Lot '${lotId}' not found`);
+
+    const sellerBlocked = this.checkReady(prelimLot.sellerAccountId);
+    if (sellerBlocked) return sellerBlocked;
+
+    const lockKeys = [
+      `acc:${buyerAccountId}`,
+      `acc:${prelimLot.sellerAccountId}`,
+      `lot:${lotId}`,
+    ];
+
+    return this.locker.withLocks(lockKeys, () => {
+      const lot = this.ledger.lots.get(lotId);
+      if (!lot) return fail('LOT_NOT_FOUND', `Lot '${lotId}' not found`);
+      if (lot.status !== 'ACTIVE') {
+        return fail('LOT_NOT_ACTIVE', `Lot '${lotId}' is no longer active (status: ${lot.status})`);
+      }
+
+      if (options?.expectedRevision !== undefined && lot.revision !== options.expectedRevision) {
+        return fail('STALE_REVISION', `Stale lot revision: expected ${options.expectedRevision}, actual ${lot.revision}`);
+      }
+      if (options?.expectedPrice !== undefined && lot.priceCoins !== options.expectedPrice) {
+        return fail('STALE_PRICE', `Stale lot price: expected ${options.expectedPrice}, actual ${lot.priceCoins}`);
+      }
+
+      if (buyerAccountId === lot.sellerAccountId) {
+        return fail('CANNOT_BUY_OWN_LOT', 'Sellers cannot purchase their own lots');
+      }
+
+      const buyer = this.getOrCreateAccount(buyerAccountId, buyerAccountId);
+      if (buyer.coins < lot.priceCoins) {
+        return fail('INSUFFICIENT_FUNDS', `Buyer has ${buyer.coins} coins; lot requires ${lot.priceCoins} coins`);
+      }
+
+      const seller = this.getOrCreateAccount(lot.sellerAccountId, lot.sellerAccountId);
+      if (seller.coins + lot.priceCoins > this.config.maxBalanceCoins) {
+        return fail('BALANCE_OVERFLOW', 'Seller account would exceed maximum balance cap');
+      }
+
+      const escrowItem = this.escrowPort.peek(lot.escrowSlotKey);
+      if (!escrowItem) {
+        return fail('ESCROW_ERROR', `Missing escrow item for lot '${lotId}'`);
+      }
+
+      const capacity = this.inventoryPort.getAvailableCapacity(buyerAccountId, escrowItem, lot.count);
+      if (capacity < lot.count) {
+        return fail(
+          'INSUFFICIENT_ITEM_SPACE',
+          `Buyer inventory only has capacity for ${capacity} items; requires ${lot.count}`
+        );
+      }
+
+      // Qualify recovery capacity BEFORE taking coins or modifying escrow
+      const capErr = this.checkRecoveryCapacity(buyerAccountId, 1);
+      if (capErr) return capErr;
+
+      // Persist intent before effects
+      let intent: OperationRecord;
+      try {
+        intent = this.createAndPersistIntent(
+          'BUY',
+          buyerAccountId,
+          {
+            stallId: lot.stallId,
+            lotId,
+            sellerAccountId: lot.sellerAccountId,
+            priceCoins: lot.priceCoins,
+            count: lot.count,
+          },
+          [buyerAccountId, lot.sellerAccountId]
+        );
+      } catch (err) {
+        if (err instanceof EconomyError) {
+          return fail(err.code, err.message, err.context);
+        }
+        return fail('STORAGE_ERROR', `Failed to persist buy intent: ${String(err)}`);
+      }
+
+      // Strictly conserved coin transfer
+      buyer.coins -= lot.priceCoins;
+      buyer.revision++;
+      buyer.updatedAt = Date.now();
+
+      seller.coins += lot.priceCoins;
+      seller.revision++;
+      seller.updatedAt = Date.now();
+
+      let item: TItem;
+      try {
+        item = this.escrowPort.withdraw(lot.escrowSlotKey);
+      } catch (err) {
+        this.quarantineOperation(intent, `Escrow withdraw threw: ${String(err)}`);
+        try {
+          this.commit(true);
+        } catch (_) {}
+        this.freezeGateway(`Escrow withdraw threw during buy: ${String(err)}`);
+        return fail('READ_ONLY_MODE', `Escrow withdrawal threw unexpectedly; gateway frozen: ${String(err)}`);
+      }
+
+      let addRes: ItemDeliveryResult<TItem> | undefined;
+      let addException: unknown = undefined;
+
+      try {
+        addRes = this.inventoryPort.addItem(buyerAccountId, item);
+      } catch (err) {
+
+ACTUAL SOURCE server-addons/economy/src/core/engine.ts:2030-2087
+    if (blocked) return blocked;
+
+    if (!Number.isSafeInteger(amount) || amount <= 0 || amount % this.config.diamondToCoinRate !== 0) {
+      return fail(
+        'INVALID_AMOUNT',
+        `Admin take amount must be a positive integer multiple of ${this.config.diamondToCoinRate}`
+      );
+    }
+
+    return this.locker.withLocks([`acc:${targetAccountId}`, 'global:reserve'], () => {
+      const target = this.ledger.accounts.get(targetAccountId);
+      if (!target) return fail('ACCOUNT_NOT_FOUND', `Account '${targetAccountId}' not found`);
+
+      if (target.coins < amount) {
+        return fail('INSUFFICIENT_FUNDS', `Target account has ${target.coins} coins; requires ${amount}`);
+      }
+
+      const reserveDecrease = amount / this.config.diamondToCoinRate;
+      if (this.ledger.reserveDiamonds < reserveDecrease) {
+        return fail('INSUFFICIENT_RESERVE', 'Bank reserve has insufficient diamonds for backed deduction');
+      }
+
+      let intent: OperationRecord;
+      try {
+        intent = this.createAndPersistIntent(
+          'ADMIN_TAKE',
+          adminId,
+          { targetAccountId, amount, reason, reserveDecrease },
+          [targetAccountId]
+        );
+      } catch (err) {
+        return fail('STORAGE_ERROR', `Failed to persist admin take intent: ${String(err)}`);
+      }
+
+      target.coins -= amount;
+      target.revision++;
+      target.updatedAt = Date.now();
+      this.ledger.reserveDiamonds -= reserveDecrease;
+      intent.status = 'COMMITTED';
+
+      try {
+        this.commit();
+      } catch (err) {
+        return fail('STORAGE_ERROR', `Storage failure during admin take commit: ${String(err)}`);
+      }
+
+      return ok({
+        opId: intent.opId,
+        targetAccountId,
+        amountCoins: amount,
+        reserveChangeDiamonds: -reserveDecrease,
+        newBalanceCoins: target.coins,
+        newReserveDiamonds: this.ledger.reserveDiamonds,
+        timestamp: intent.timestamp,
+      });
+    });
+  }
+

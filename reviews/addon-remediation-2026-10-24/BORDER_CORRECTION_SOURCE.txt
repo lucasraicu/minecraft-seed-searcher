@@ -1,0 +1,612 @@
+FILE WorldBorderManager.js SELECTED methods
+
+    init() {
+        system.runTimeout(() => {
+            this.loadConfig();
+            this.loadAreas();
+            this.loadWhitelist();
+            this.lastResizeStep = Date.now();
+            this.startPlayerMonitoring();
+            this.registerPlayerCleanup();
+            this.registerInteractionPrevention();
+            this.registerExplosionProtection();
+            this.registerDimensionChangeTracking();
+        }, DEFAULTS.INIT_DELAY);
+    }
+
+    registerInteractionPrevention() {
+        /**
+         * Region whose interaction rules apply to this player, or null if
+         * nothing restricts them right now.
+         */
+        const restrictingRegion = (player) => {
+            if (this.hasBypass(player)) return null;
+            const resolved = this.resolvePlayerRegion(player);
+            const region = resolved ? resolved.region : this.getMainRegion(getDimensionKey(player.dimension.id));
+            if (!region || !region.settings.enabled || !region.settings.preventInteraction) return null;
+            return region;
+        };
+
+        const tell = (player, region) => system.run(() => {
+            try { player.onScreenDisplay.setActionBar(MESSAGES.INTERACTION_PREVENTED(this.borderNames(region))); } catch {}
+        });
+
+        // Prevent block breaking outside border
+        world.beforeEvents.playerBreakBlock.subscribe((event) => {
+            const region = restrictingRegion(event.player);
+            if (!region) return;
+            const playerOutside = this.isLocationOutsideBorder(event.player.location, region.settings);
+            const blockOutside = this.isBlockOutsideBorder(event.block.location, region.settings);
+            if (playerOutside || blockOutside) {
+                event.cancel = true;
+                tell(event.player, region);
+                if (playerOutside) {
+                    system.run(() => this.teleportPlayerBack(event.player, event.player.location, region.settings, region));
+                }
+            }
+        });
+
+        // Prevent using a block outside the border, and placing a block (or
+        // emptying a bucket) into the space outside it. Placing goes through
+        // this event too: the clicked block can be inside while the new block
+        // lands on its far face, outside.
+        world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
+            const region = restrictingRegion(event.player);
+            if (!region) return;
+
+            const playerOutside = this.isLocationOutsideBorder(event.player.location, region.settings);
+            let blocked = playerOutside || this.isBlockOutsideBorder(event.block.location, region.settings);
+            if (!blocked && event.itemStack) {
+                const offset = FACE_OFFSETS[event.blockFace];
+                if (offset) {
+                    const { x, y, z } = event.block.location;
+                    blocked = this.isBlockOutsideBorder({ x: x + offset.x, y: y + offset.y, z: z + offset.z }, region.settings);
+                }
+            }
+            if (blocked) {
+                event.cancel = true;
+                if (event.isFirstEvent) tell(event.player, region);
+                if (playerOutside) {
+                    system.run(() => this.teleportPlayerBack(event.player, event.player.location, region.settings, region));
+                }
+            }
+        });
+
+        // Fallback for anything placed some other way: undo it afterwards
+        world.afterEvents.playerPlaceBlock.subscribe((event) => {
+            const player = event.player;
+            const region = restrictingRegion(player);
+            if (!region) return;
+            if (!this.isBlockOutsideBorder(event.block.location, region.settings)) return;
+
+            try {
+                const placedBlock = event.block;
+                const itemStack = placedBlock.permutation.getItemStack(1);
+                placedBlock.setType('minecraft:air');
+                // Give the block back, except in creative where it was never used up
+                if (itemStack && player.getGameMode() !== GameMode.Creative) {
+                    player.dimension.spawnItem(itemStack, player.location);
+                }
+                tell(player, region);
+            } catch (error) {
+                console.warn('Failed to prevent block placement:', error);
+            }
+        });
+
+        // Prevent interacting with entities outside the border or while outside
+        try {
+            world.beforeEvents.playerInteractWithEntity?.subscribe((event) => {
+                const player = event.player;
+                const region = restrictingRegion(player);
+                if (!region) return;
+
+                const playerOutside = this.isLocationOutsideBorder(player.location, region.settings);
+                const targetOutside = event.target ? this.isLocationOutsideBorder(event.target.location, region.settings) : false;
+
+                if (playerOutside || targetOutside) {
+                    event.cancel = true;
+                    tell(player, region);
+                    if (playerOutside) {
+                        system.run(() => this.teleportPlayerBack(player, player.location, region.settings, region));
+                    }
+                }
+            });
+        } catch {}
+
+        // Prevent hitting/attacking entities outside the border or while outside
+        try {
+            world.beforeEvents.entityHitEntity?.subscribe((event) => {
+                const player = event.damagingEntity;
+                if (!player || player.typeId !== 'minecraft:player') return;
+                const region = restrictingRegion(player);
+                if (!region) return;
+
+                const playerOutside = this.isLocationOutsideBorder(player.location, region.settings);
+                const targetOutside = event.hitEntity ? this.isLocationOutsideBorder(event.hitEntity.location, region.settings) : false;
+
+                if (playerOutside || targetOutside) {
+                    event.cancel = true;
+                    tell(player, region);
+                    if (playerOutside) {
+                        system.run(() => this.teleportPlayerBack(player, player.location, region.settings, region));
+                    }
+                }
+            });
+        } catch {}
+
+        // Prevent item usage outside the border
+        try {
+            world.beforeEvents.itemUse?.subscribe((event) => {
+                const player = event.source;
+                if (!player || player.typeId !== 'minecraft:player') return;
+                const region = restrictingRegion(player);
+                if (!region) return;
+
+                if (this.isLocationOutsideBorder(player.location, region.settings)) {
+                    event.cancel = true;
+                    tell(player, region);
+                    system.run(() => this.teleportPlayerBack(player, player.location, region.settings, region));
+                }
+            });
+        } catch {}
+
+        // Prevent item usage on blocks outside the border
+        try {
+            world.beforeEvents.itemUseOn?.subscribe((event) => {
+                const player = event.source;
+                if (!player || player.typeId !== 'minecraft:player') return;
+                const region = restrictingRegion(player);
+                if (!region) return;
+
+                const playerOutside = this.isLocationOutsideBorder(player.location, region.settings);
+                const blockLoc = event.block?.location;
+                const blockOutside = blockLoc ? this.isBlockOutsideBorder(blockLoc, region.settings) : false;
+                let faceOutside = false;
+                if (blockLoc && event.blockFace !== undefined) {
+                    const offset = FACE_OFFSETS[event.blockFace];
+                    if (offset) {
+                        faceOutside = this.isBlockOutsideBorder({ x: blockLoc.x + offset.x, y: blockLoc.y + offset.y, z: blockLoc.z + offset.z }, region.settings);
+                    }
+                }
+
+                if (playerOutside || blockOutside || faceOutside) {
+                    event.cancel = true;
+                    tell(player, region);
+                    if (playerOutside) {
+                        system.run(() => this.teleportPlayerBack(player, player.location, region.settings, region));
+                    }
+                }
+            });
+        } catch {}
+    }
+
+    resolvePlayerRegion(player) {
+        const dimKey = getDimensionKey(player.dimension.id);
+        const location = player.location;
+        const regions = this.getRegions(dimKey).filter(r => r.settings.enabled);
+        if (!regions.length) return null;
+
+        const previousId = this.currentRegion.get(player.id);
+        const containing = regions.filter(r => this.distanceOutside(location, r.settings) <= 0);
+
+        let region = containing.find(r => r.id === previousId);
+        if (!region && containing.length) {
+            region = containing.reduce((a, b) => (this.geometry(b.settings).size > this.geometry(a.settings).size ? b : a));
+        }
+
+        if (region) {
+            this.trackRegion(player, region);
+            return { region, inside: true };
+        }
+
+        // Outside everything: return them to where they came from
+        let last = regions.find(r => r.id === previousId);
+        if (!last) {
+            last = regions.find(r => r.isMain);
+            if (!last) return null;
+            this.trackRegion(player, last);
+        }
+        return { region: last, inside: false };
+    }
+
+    enforceImmediateBorderReturn(player, reason = 'immediate') {
+        if (!player || !player.isValid) return;
+        if (this.hasBypass(player)) return;
+
+        const resolved = this.resolvePlayerRegion(player);
+        if (!resolved) return;
+
+        const { region } = resolved;
+        const borderConfig = region.settings;
+        if (!borderConfig || !borderConfig.enabled) return;
+
+        const location = player.location;
+        const outside = this.distanceOutside(location, borderConfig);
+        if (outside > 0) {
+            this.teleportPlayerBack(player, location, borderConfig, region);
+            this.events.emit(BorderEvents.PLAYER_CROSS_BORDER, {
+                player,
+                dimension: region.dimension,
+                region: region.id,
+                reason,
+            });
+        }
+    }
+
+    teleportPlayerBack(player, currentLocation, borderConfig, region, attempts = 5) {
+        if (!player || !player.isValid) return;
+
+        // Resolve riding: dismount so teleport succeeds without desync or leaving player mounted outside
+        resolveRiding(player);
+
+        const geometry = this.geometry(borderConfig);
+        const dimKey = region.dimension;
+        const persistedMap = this.lastValidInBoundsPosition.get(player.id);
+        const persistedPos = persistedMap ? persistedMap[dimKey] : null;
+
+        let spawnFallback = null;
+        try {
+            const spawnLoc = world.getDefaultSpawnLocation?.();
+            if (spawnLoc) {
+                spawnFallback = { x: spawnLoc.x, y: spawnLoc.y, z: spawnLoc.z };
+            }
+        } catch {}
+
+        const destination = findSafeBorderDestination(player, geometry, persistedPos, spawnFallback);
+
+        if (destination) {
+            try {
+                player.teleport(destination);
+                player.onScreenDisplay.setActionBar(MESSAGES.AT_BORDER(this.borderNames(region)));
+                player.playSound(SOUNDS.BORDER_HIT, { volume: 0.5, pitch: 0.8 });
+                this.recentPortalReturns.set(player.id, system.currentTick);
+                this.events.emit(BorderEvents.PLAYER_TELEPORTED, { player, from: currentLocation, to: destination });
+            } catch (error) {
+                console.warn('Failed to teleport player back:', error);
+                if (attempts > 1) {
+                    this.scheduleTeleportRetry(player, borderConfig, region, attempts - 1);
+                }
+            }
+        } else {
+            // Terrain unloaded or unavailable: FAIL-SAFE RETRY without blind teleport into blocks/lava/void
+            if (attempts > 1) {
+                this.scheduleTeleportRetry(player, borderConfig, region, attempts - 1);
+            } else {
+                // Last resort center recovery
+                this.teleportToCenter(player, region);
+            }
+        }
+    }
+
+    scheduleTeleportRetry(player, borderConfig, region, remainingAttempts) {
+        if (!player || !player.isValid) return;
+        system.runTimeout(() => {
+            try {
+                if (!player.isValid) return;
+                const outside = this.distanceOutside(player.location, borderConfig);
+                if (outside > 0) {
+                    this.teleportPlayerBack(player, player.location, borderConfig, region, remainingAttempts);
+                }
+            } catch {}
+        }, 2);
+    }
+
+    teleportToCenter(player, region) {
+        const { centerX, centerZ } = this.geometry(region.settings);
+        const x = Math.floor(centerX) + 0.5;
+        const z = Math.floor(centerZ) + 0.5;
+        const dimension = world.getDimension(`minecraft:${region.dimension === 'end' ? 'the_end' : region.dimension}`);
+        const startY = region.dimension === 'nether' ? 64 : 100;
+
+        player.teleport({ x, y: startY, z }, { dimension });
+        try { player.addEffect('slow_falling', 100, { showParticles: false }); } catch {}
+
+        const land = (attempts) => system.runTimeout(() => {
+            try {
+                if (!player.isValid) return;
+                let y = null;
+                if (region.dimension === 'nether') {
+                    y = findGround(dimension, x, z, startY, 64);
+                } else {
+                    const top = dimension.getTopmostBlock({ x, z });
+                    if (top && top.location.y < dimension.heightRange.max - 1) y = top.location.y + 1;
+                }
+                if (y !== null) {
+                    player.teleport({ x, y, z }, { dimension });
+                    player.removeEffect('slow_falling');
+                } else if (attempts > 1) {
+                    land(attempts - 1);
+                }
+            } catch {}
+        }, 10);
+        land(10);
+    }
+
+FILE server-policy.js SELECTED functions
+
+export function isHazardousBlock(block) {
+    if (!block) return false;
+    const typeId = block.typeId || '';
+
+    // Lava and liquid hazards
+    if (block.isLiquid && typeId !== 'minecraft:water' && typeId !== 'minecraft:flowing_water') {
+        return true;
+    }
+
+    // Fire, magma, and portals (portals cause infinite teleport loops)
+    if (typeId.includes('fire') ||
+        typeId === 'minecraft:magma_block' ||
+        typeId.includes('portal') ||
+        typeId.includes('gateway') ||
+        typeId === 'minecraft:lava' ||
+        typeId === 'minecraft:flowing_lava') {
+        return true;
+    }
+
+    return false;
+}
+
+export function isPassableSpace(block) {
+    if (!block) return false;
+    if (isHazardousBlock(block)) return false;
+    if (block.isAir) return true;
+    if (block.isLiquid) {
+        return block.typeId === 'minecraft:water' || block.typeId === 'minecraft:flowing_water';
+    }
+    try {
+        return typeof block.canBeDestroyedByLiquidSpread === 'function' &&
+            block.canBeDestroyedByLiquidSpread('Water');
+    } catch {
+        return false;
+    }
+}
+
+export function isSolidSafeGround(block) {
+    if (!block) return false;
+    if (block.isAir || block.isLiquid) return false;
+    if (isHazardousBlock(block)) return false;
+    if (isPassableSpace(block)) return false;
+    return true;
+}
+
+export function resolveRiding(player) {
+    if (!player || !player.isValid) return;
+    try {
+        const riding = player.getComponent?.('minecraft:riding') || player.getComponent?.('riding');
+        if (riding) {
+            player.runCommandAsync?.('ride @s stop_riding');
+        }
+    } catch {}
+}
+
+AVAILABLE helpers findSafeBorderDestination(player, geometry, persistedPos, spawnFallback) returns validated position|null by checking loaded blocks. isSafeLandingSpot(dimension,x,y,z) exported in server-policy.js. geometry fields centerX,centerZ,size. Main regions returned getMainRegion(dimKey), settings in this.config[dimKey]. Dimension key overworld/nether/end; canonicalminecraft:the_end forEnd.
+
+export class TickingAreaManager {
+    private constructor();
+    /**
+     * @remarks
+     * The number of currently ticking chunks in this manager.
+     *
+     */
+    readonly chunkCount: number;
+    /**
+     * @remarks
+     * The maximum number of allowed ticking chunks. Overlapping
+     * ticking area chunks do count towards total.
+     *
+     */
+    readonly maxChunkCount: number;
+    /**
+     * @remarks
+     * Creates a ticking area. Promise will return when all the
+     * chunks in the area are loaded and ticking.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @throws This function can throw errors.
+     *
+     * {@link minecraftcommon.EngineError}
+     *
+     * {@link TickingAreaError}
+     */
+    createTickingArea(identifier: string, options: TickingAreaOptions): Promise<void>;
+    /**
+     * @remarks
+     * Gets all ticking areas added by this manager.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @throws This function can throw errors.
+     *
+     * {@link minecraftcommon.EngineError}
+     */
+    getAllTickingAreas(): TickingArea[];
+    /**
+     * @remarks
+     * Tries to get specific ticking area by identifier.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @throws This function can throw errors.
+     *
+     * {@link minecraftcommon.EngineError}
+     */
+    getTickingArea(identifier: string | TickingArea): TickingArea | undefined;
+    /**
+     * @remarks
+     * Returns true if the manager has enough chunk capacity for
+     * the ticking area and false otherwise. Will also return false
+     * if the length or width exceeds the 255 chunk limit.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     */
+    hasCapacity(options: TickingAreaOptions): boolean;
+    /**
+     * @remarks
+     * Returns true if the identifier is already in the manager and
+     * false otherwise.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     */
+    hasTickingArea(identifier: string): boolean;
+    /**
+     * @remarks
+     * Removes all ticking areas added by this manager.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @throws This function can throw errors.
+     *
+     * {@link minecraftcommon.EngineError}
+     */
+    removeAllTickingAreas(): void;
+    /**
+     * @remarks
+     * Removes specific ticking area by unique identifier.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @throws This function can throw errors.
+     *
+     * {@link minecraftcommon.EngineError}
+     *
+     * {@link TickingAreaError}
+     */
+    removeTickingArea(identifier: string | TickingArea): void;
+}
+
+/**
+ * @beta
+ * A named point in time on a world clock that can occur once
+ * or periodically.
+ */
+
+
+export interface TickingAreaOptions {
+    /**
+     * @remarks
+     * The dimension the ticking area will be in.
+     *
+     */
+    dimension: Dimension;
+    /**
+     * @remarks
+     * Corner block location of the bounding box.
+     *
+     */
+    from: Vector3;
+    /**
+     * @remarks
+     * Opposite corner block location of the bounding box.
+     *
+     */
+    to: Vector3;
+}
+
+/**
+ * @beta
+ * Options for creating time markers for world clocks.
+ */
+
+
+export class EntityRidingComponent extends EntityComponent {
+    private constructor();
+    /**
+     * @remarks
+     * The entity this entity is currently riding on.
+     *
+     * @throws This property can throw when used.
+     */
+    readonly entityRidingOn: Entity;
+    static readonly componentId = 'minecraft:riding';
+}
+
+/**
+ * Defines the interactions with this entity for Saturation.
+ * Wraps the `minecraft.player.saturation` attribute.
+ */
+// @ts-ignore Class inheritance allowed for native defined classes
+export class EntitySaturationComponent extends EntityAttributeComponent {
+    private constructor();
+    static readonly componentId = 'minecraft:player.saturation';
+}
+
+/**
+ * Sets the entity's visual size.
+ */
+// @ts-ignore Class inheritance allowed for native defined classes
+
+
+export class EntityHurtBeforeEvent {
+    private constructor();
+    cancel: boolean;
+    /**
+     * @remarks
+     * Describes the amount of damage that will be caused.
+     *
+     */
+    damage: number;
+    /**
+     * @remarks
+     * Source information on the entity that may have applied this
+     * damage.
+     *
+     */
+    readonly damageSource: EntityDamageSource;
+    /**
+     * @remarks
+     * Entity that will be hurt.
+     *
+     */
+    readonly hurtEntity: Entity;
+}
+
+/**
+ * Manages callbacks that are connected to when an entity will
+ * be hurt.
+ */
+
+
+export class PlayerPlaceBlockBeforeEvent extends BlockEvent {
+    private constructor();
+    /**
+     * @remarks
+     * If set to true, cancels the block place event.
+     *
+     */
+    cancel: boolean;
+    /**
+     * @remarks
+     * The face of the block that the new block is being placed on.
+     *
+     */
+    readonly face: Direction;
+    /**
+     * @remarks
+     * Location relative to the bottom north-west corner of the
+     * block where the new block is being placed onto.
+     *
+     */
+    readonly faceLocation: Vector3;
+    /**
+     * @remarks
+     * The block permutation that will be placed if the event is
+     * not cancelled.
+     *
+     */
+    readonly permutationToPlace: BlockPermutation;
+    /**
+     * @remarks
+     * Player that is placing the block for this event.
+     *
+     */
+    readonly player: Player;
+}
+
+/**
+ * @beta
+ * Manages callbacks that are connected to before a block is
+ * placed by a player.
+ */

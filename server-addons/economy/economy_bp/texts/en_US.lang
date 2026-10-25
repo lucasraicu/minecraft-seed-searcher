@@ -1,0 +1,8 @@
+pack.name=Central Bank & Player Economy
+pack.description=Official server central bank, player shop stalls, offline transactions, and ledger system.
+item.economy:bank_card.name=Bank Card
+entity.economy:teller.name=Bank Teller
+entity.economy:display.name=Economy Hologram Display
+
+tile.economy:market_stall.name=Market Stall Barrel
+item.economy:bank_storage_double_chest.name=Bank Storage Double Chest Builder

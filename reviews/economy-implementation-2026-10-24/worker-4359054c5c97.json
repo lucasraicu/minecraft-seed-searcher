@@ -1,0 +1,70 @@
+{
+  "task_id": "4359054c5c97",
+  "role": "code",
+  "state": "failed",
+  "created": 1792830484.837688,
+  "updated": 1792830513.903341,
+  "worker_id": "gemini-4",
+  "objective": "Explicit Gemini High. Approved economy plan/offload. Implement independent safe headless BDS capability/smoke harness ONLY; coordinator executes real BDS later. Own tools/bedrock/, tests/bedrock/, docs/AUTOMATED_TESTING.md. Read attached phase0 context and existing src/seed_search/realm/bds_tools en",
+  "result": {
+    "worker_id": "gemini-4",
+    "model": "gemini-3.8-flash-high",
+    "reasoning_effort": "high",
+    "timeout_seconds": 1800,
+    "effective_timeout_seconds": null,
+    "acceptance_reserve_seconds": 0,
+    "model_timeouts_enabled": false,
+    "baseline_digest": "2551843a558a8024b1110f16c6132484b4417771b05e8108385a65460036f185",
+    "baseline_head": "a5374ea3d2a2b21729fc9adbd7309dad8c761ee1",
+    "attempt": 1,
+    "started": 1792830495.525571,
+    "attempts": [
+      {
+        "kind": "permission_denied",
+        "process_exit": 0,
+        "status": "SUCCESS",
+        "response": "",
+        "denied_actions": [
+          {
+            "action": "command",
+            "display_name": "RunCommand"
+          }
+        ],
+        "usage": {
+          "input_tokens": 24379,
+          "output_tokens": 1416,
+          "thinking_tokens": 1194,
+          "cache_read_tokens": 34235,
+          "total_tokens": 25795
+        },
+        "conversation_id": "b645b664-9801-4dc2-b8d4-be138d3a5c9f",
+        "duration_seconds": 13.969764,
+        "response_truncated": false
+      }
+    ],
+    "usage": {
+      "input_tokens": 24379,
+      "output_tokens": 1416,
+      "thinking_tokens": 1194,
+      "cache_read_tokens": 34235,
+      "total_tokens": 25795
+    },
+    "response": "",
+    "denied_actions": [
+      {
+        "action": "command",
+        "display_name": "RunCommand"
+      }
+    ],
+    "process_exit": 0,
+    "provider_status": "SUCCESS",
+    "error": "Antigravity result rejected: permission_denied",
+    "completed": 1792830513.903105,
+    "resource_usage": {
+      "peak_process_tree_rss_bytes": 184532992
+    }
+  },
+  "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/4359054c5c97",
+  "needs_codex_review": true,
+  "integration_status": "not_integrated"
+}

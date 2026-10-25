@@ -80,7 +80,9 @@ def test_top_k_resume_rebuilds_from_committed_candidates(tmp_path, checkpoint, n
         # Validate the current fixture with fresh Python observations, rather than
         # preserve a pre-refinement golden value from a different source revision.
         oracle = evaluate_dynamic_seed(0, SURVIVOR, cfg)['anchors'][0]
-        assert oracle['baseline_score_observed'] == 336
+        # Current refined center [-624,-784]: 95 core +70 optional +125 luxury
+        # +37 hub +25 scenic +25 village spread =377; see GOLDEN_SCORE.json.
+        assert oracle['baseline_score_observed'] == 377
         assert db.execute('SELECT seed,score FROM top_candidates').fetchone() == (str(SURVIVOR), oracle['baseline_score_observed'])
         assert db.execute('SELECT count(*) FROM candidates').fetchone()[0] == 1
 

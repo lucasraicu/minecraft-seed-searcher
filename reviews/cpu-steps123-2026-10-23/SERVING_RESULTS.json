@@ -1,0 +1,152 @@
+{
+  "status": "PASS",
+  "complete_pairs": 3,
+  "all_ordered_outputs_cursors_and_72_product_views_exact": true,
+  "cold_definition": "First use of this query shape in sequential trial; prior query shapes may have populated shared projections. Only origin is fresh-process projection-cold. Result cache explicitly empty for all cold/warm samples.",
+  "startup_direct": {
+    "before": [
+      3.0893193860538304,
+      3.736648768070154,
+      3.0023755490547046
+    ],
+    "after": [
+      2.984298942028545,
+      2.9199296720325947,
+      3.2915900360094383
+    ]
+  },
+  "startup_two_worker": {
+    "before": [
+      3.545817168895155,
+      3.609841238008812,
+      3.4060093850130215
+    ],
+    "after": [
+      3.426988504943438,
+      3.541000997996889,
+      3.395805365056731
+    ]
+  },
+  "measurements": [
+    {
+      "path": "direct",
+      "case": "origin",
+      "before_cold": 2.7930703380843624,
+      "after_cold": 3.122675677994266,
+      "cold_reduction_percent": -11.800824899238481,
+      "before_warm": 2.9607106930343434,
+      "after_warm": 0.4683057890506461,
+      "warm_reduction_percent": 84.18265620641598,
+      "before_hit": 0.11252830398734659,
+      "after_hit": 0.11396781797520816
+    },
+    {
+      "path": "direct",
+      "case": "broad-recommended",
+      "before_cold": 5.9147878770018,
+      "after_cold": 5.977342749945819,
+      "cold_reduction_percent": -1.057601290948229,
+      "before_warm": 6.274159332970157,
+      "after_warm": 2.4430722940014675,
+      "warm_reduction_percent": 61.0613603457066,
+      "before_hit": 0.12228324997704476,
+      "after_hit": 0.12199751695152372
+    },
+    {
+      "path": "direct",
+      "case": "mixed-variants",
+      "before_cold": 4.84189915296156,
+      "after_cold": 1.80520273395814,
+      "cold_reduction_percent": 62.71705219523246,
+      "before_warm": 0.5636329960543662,
+      "after_warm": 0.3609796790406108,
+      "warm_reduction_percent": 35.954835581380365,
+      "before_hit": 0.17351669003255665,
+      "after_hit": 0.07614129001740366
+    },
+    {
+      "path": "direct",
+      "case": "biome-or",
+      "before_cold": 6.2089202490169555,
+      "after_cold": 1.8846953479805961,
+      "cold_reduction_percent": 69.64536066832238,
+      "before_warm": 6.2121080190408975,
+      "after_warm": 1.9285229640081525,
+      "warm_reduction_percent": 68.955418062645,
+      "before_hit": 0.11179350304882973,
+      "after_hit": 0.1115382119314745
+    },
+    {
+      "path": "direct",
+      "case": "selective",
+      "before_cold": 0.2406032340368256,
+      "after_cold": 0.22970086196437478,
+      "cold_reduction_percent": 4.531265806170404,
+      "before_warm": 0.23507166397757828,
+      "after_warm": 0.24374166002962738,
+      "warm_reduction_percent": -3.688235283379826,
+      "before_hit": 0.07954181300010532,
+      "after_hit": 0.07627112104091793
+    },
+    {
+      "path": "http",
+      "case": "origin",
+      "before_cold": 2.511518726008944,
+      "after_cold": 2.8868780730990693,
+      "cold_reduction_percent": -14.945512577826126,
+      "before_warm": 2.4321019960334525,
+      "after_warm": 0.41762166807893664,
+      "warm_reduction_percent": 82.82877655788937,
+      "before_hit": 0.14171600004192442,
+      "after_hit": 0.1569910510443151
+    },
+    {
+      "path": "http",
+      "case": "broad-recommended",
+      "before_cold": 5.048526900936849,
+      "after_cold": 5.209880583919585,
+      "cold_reduction_percent": -3.196054733367726,
+      "before_warm": 5.018063485971652,
+      "after_warm": 2.0878204070031643,
+      "warm_reduction_percent": 58.39390209311197,
+      "before_hit": 0.14387276803608984,
+      "after_hit": 0.1502781530143693
+    },
+    {
+      "path": "http",
+      "case": "mixed-variants",
+      "before_cold": 3.324246970936656,
+      "after_cold": 1.7074954150011763,
+      "cold_reduction_percent": 48.63512158002917,
+      "before_warm": 0.4533556259702891,
+      "after_warm": 0.36216595000587404,
+      "warm_reduction_percent": 20.11438057468625,
+      "before_hit": 0.08916898304596543,
+      "after_hit": 0.09919955197256058
+    },
+    {
+      "path": "http",
+      "case": "biome-or",
+      "before_cold": 4.1527857889886945,
+      "after_cold": 1.7743877349421382,
+      "cold_reduction_percent": 57.272351016828026,
+      "before_warm": 4.231130198924802,
+      "after_warm": 1.7085619699209929,
+      "warm_reduction_percent": 59.61925325873531,
+      "before_hit": 0.14983871299773455,
+      "after_hit": 0.13349355198442936
+    },
+    {
+      "path": "http",
+      "case": "selective",
+      "before_cold": 0.23373249301221222,
+      "after_cold": 0.24519760895054787,
+      "cold_reduction_percent": -4.905229816607748,
+      "before_warm": 0.23608898103702813,
+      "after_warm": 0.2543520909966901,
+      "warm_reduction_percent": -7.735689264039647,
+      "before_hit": 0.08914882701355964,
+      "after_hit": 0.0785693060606718
+    }
+  ]
+}

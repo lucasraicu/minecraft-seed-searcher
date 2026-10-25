@@ -96,10 +96,12 @@ def extract_observation(identity, backend, *, name_for_id, previous=None, on_pro
     return validate_observation(obs)
 
 
-def extract_observation_v2(identity,backend,*,name_for_id,previous=None,anchors=(),bounds=None,on_progress=None):
+def extract_observation_v2(identity,backend,*,name_for_id,previous=None,anchors=(),bounds=None,on_progress=None,_checkpoint_bytes=None,_checkpoint_state=None):
     """One typed survey reused by all anchors/products; caller owns native budget."""
     from .models import empty_observation_v2,validate_observation_v2
-    from .registry import FEATURES_V2
+    from .registry import FEATURES_V2,canonical_json
+    if sum(v is not None for v in (on_progress,_checkpoint_bytes,_checkpoint_state))>1:
+        raise ValueError('Choose progress snapshots or the private checkpoint sink')
     validate_identity(identity)
     obs=empty_observation_v2(identity) if previous is None else copy.deepcopy(validate_observation_v2(previous))
     wanted=copy.deepcopy(obs['bounds'] if bounds is None else bounds)
@@ -109,10 +111,17 @@ def extract_observation_v2(identity,backend,*,name_for_id,previous=None,anchors=
         if previous is not None and obs['anchors']!=list(anchors):raise ValueError('V2 resume anchors differ')
         obs['anchors']=copy.deepcopy(list(anchors))
     validate_observation_v2(obs)
-    def publish():
-        if on_progress:
+    def publish(*,reset_dimensions=()):
+        if on_progress is not None or _checkpoint_bytes is not None or _checkpoint_state is not None:
             validate_observation_v2(obs)
-            on_progress(copy.deepcopy(obs))
+            if _checkpoint_state is not None:
+                _checkpoint_state(obs,reset_dimensions=reset_dimensions)
+            elif _checkpoint_bytes is not None:
+                # Immutable payload cannot alias or mutate the live survey. The
+                # internal sink finishes its durable write before we continue.
+                _checkpoint_bytes(canonical_json(obs))
+            else:
+                on_progress(copy.deepcopy(obs))
     for f in FEATURES_V2:
         if f['kind']!='structure_count':continue
         fid=f['id'];b=obs['bounds'][f['dimension']]
@@ -148,7 +157,7 @@ def extract_observation_v2(identity,backend,*,name_for_id,previous=None,anchors=
         obs['biomes'][dimension]=[p for p in obs['biomes'][dimension] if p[1]!=y or p[0]%64 or p[2]%64]
         for f in features:obs['coverage'][f['id']]=dict(status='partial',bounds=list(b),method_id=method)
         points=[[x,y,z] for z in range(-(-b[1]//64)*64,b[3],64) for x in range(-(-b[0]//64)*64,b[2],64)]
-        failed=None
+        failed=None;reset_pending=True
         if len(points)+len(obs['biomes'][dimension])>200000:failed='Biome point budget exceeded'
         else:
             for start in range(0,len(points),1024):
@@ -165,11 +174,11 @@ def extract_observation_v2(identity,backend,*,name_for_id,previous=None,anchors=
                     obs['biomes'][dimension].extend(validated)
                 except Exception as exc:
                     failed=f'{type(exc).__name__}: {exc}'[:500];break
-                publish()
+                publish(reset_dimensions=(dimension,) if reset_pending else ());reset_pending=False
         unknown=any(obs['biome_names'].get(str(p[3]),'unknown').startswith('unknown') for p in obs['biomes'][dimension])
         for f in features:
             obs['coverage'][f['id']]['status']='failed' if failed else ('partial' if unknown else 'complete')
             if failed or unknown:obs['errors'][f['id']]=failed or 'Unknown biome mapping'
             else:obs['errors'].pop(f['id'],None)
-        publish()
+        publish(reset_dimensions=(dimension,) if reset_pending else ())
     return validate_observation_v2(obs)

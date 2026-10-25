@@ -1,0 +1,13 @@
+[check] Dispatching mode: build
+PREPARE OK: Wrote generated assets (SHA: e572d384b4d7a72a5527d0adaa2b883e446587729bdf7c2912fbfebbd0f3cfbe). Original preserved.
+[build] Ensuring asset files exist...
+Generated /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/economy_rp/textures/items/bank_card.png (156 bytes)
+Generated /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/economy_bp/pack_icon.png (322 bytes)
+Generated /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/economy_rp/pack_icon.png (324 bytes)
+[build] Compiling /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/main.ts -> /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/economy_bp/scripts/main.js
+
+  server-addons/economy/economy_bp/scripts/main.js  360.7kb
+
+⚡ Done in 23ms
+[build] Build completed successfully.
+[build] PASS: Bundle created at /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/economy_bp/scripts/main.js

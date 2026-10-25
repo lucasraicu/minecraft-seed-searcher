@@ -209,16 +209,17 @@ class HarvestQueue:
         result['campaign_id']=member[0] if member else None
         return result
 
-    def claim(self, worker_id, *, now=None, lease_seconds=150):
+    def claim(self, worker_id, *, now=None, lease_seconds=150,task_id=None):
         if not isinstance(worker_id,str) or not 1 <= len(worker_id) <= 128:raise ValueError('Invalid worker ID')
         if type(lease_seconds) not in (int,float) or not math.isfinite(lease_seconds) or not 0 < lease_seconds <= 600:raise ValueError('Invalid lease')
+        if task_id is not None and not _hex(task_id):raise ValueError('Invalid selected task ID')
         now=self._time(now)
         self.expand()
         with self.ownership(),self.transaction():
             rows=self.conn.execute("""SELECT j.* FROM jobs j WHERE
               (j.state IN ('pending','partial','deferred') OR (j.state='leased' AND j.expires<=?))
               AND j.next_after<=? AND EXISTS(SELECT 1 FROM membership m JOIN campaigns c ON c.id=m.campaign_id
-              WHERE m.task_id=j.id AND c.state='active') ORDER BY j.id""",(now,now)).fetchall()
+              WHERE m.task_id=j.id AND c.state='active') AND (? IS NULL OR j.id=?) ORDER BY j.id""",(now,now,task_id,task_id)).fetchall()
             for row in rows:
                 caps=json.loads(row['caps'])
                 if row['attempts'] >= caps['max_attempts']:
@@ -305,7 +306,9 @@ def _validate_rank_item(item):
     if isinstance(item, float):
         raise ValueError('Floats are prohibited in rank keys')
     if type(item) is int:
-        return (0, Fraction(item, 1))
+        # Python integers compare exactly with Fraction; keep ordinary counts
+        # as integers instead of allocating a rational for every membership.
+        return (0, item)
     if isinstance(item, str):
         return (1, item)
     if isinstance(item, dict):

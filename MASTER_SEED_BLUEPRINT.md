@@ -166,7 +166,7 @@ $$\mathbf{Total\ Smart\ Score} = \text{Core Surplus (600)} + \text{Optional Stru
 
 - **No Deficit Minuses (-):** You never subtract points. The deficit penalty is strictly $0$, and Miss Budget is $B = 0$ (`max_misses = 0`).
 - **Hard Floor = Baseline Entry Ticket:** Meeting every hard floor guarantees baseline qualification. A seed below any floor is fatal.
-- **Top-50 Ratchet Cutoff Bar ($S_{50}$):** The in-memory Top-50 Tracker maintains a size-50 min-heap. Once 50 candidates are found, the 50th score ($S_{50}$) automatically acts as an upper-bound cutoff to prune non-competitive seeds in C before allocation.
+- **Top-50 Ratchet Cutoff Bar ($S_{50}$):** New Top-50 runs retain 100 distinct candidates: 50 primary and 50 reserve. The pruning cutoff stays inactive until all 100 retained slots are filled, then uses the worst retained candidate and complete tie ordering. Historical 50-capacity runs retain their recorded policy and cannot silently resume with capacity 100.
 
 #### A. Core Structure Surplus Schedule (13 Categories | $F = 0\text{ pts}$ | 600 Pts Max)
 Structure points start accumulating the moment a structure exceeds its Guaranteed Hard Floor ($F$). All categories have concave diminishing returns and hard caps:

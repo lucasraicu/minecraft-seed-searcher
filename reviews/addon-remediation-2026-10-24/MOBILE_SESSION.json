@@ -1,0 +1,56 @@
+{
+  "session": {
+    "purpose": "User-authorized disposable Docker mobile test server",
+    "source_staging": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/remediation-stack-2",
+    "container": "economy-mobile-test-20261024",
+    "image": "bedrock-verification-poc:1.26.52.3",
+    "lan_ip": "10.45.2.197",
+    "port": 19144,
+    "allowlisted": [
+      "ExultantSiren92",
+      "ManualCoin7571"
+    ],
+    "operator": null,
+    "second_account": "ManualCoin7571",
+    "probe_excluded": true,
+    "transport": "nethernet",
+    "manual_client_session_separate_from_automated_soak_budget": true,
+    "excluded_probe_uuid": "23549377-3e2b-461e-bc74-5db187462774",
+    "signaling_tcp_port": 19144,
+    "gameplay_udp_ports": "19134-19143",
+    "network_correction": "BDS log rejects RakNet in this release; restored required NetherNet before mobile connection",
+    "startup_verified": true,
+    "signaling_lan_http_verified": true,
+    "client_join_verified": false,
+    "bank_commissioned": false,
+    "started_at": "2026-10-24T21:10:01.791647+00:00",
+    "status": "RUNNING_AWAITING_MOBILE_CLIENT",
+    "requested_operator": "ExultantSiren92",
+    "operator_status": "pending first authenticated join",
+    "vcmc_voice_ready": "server setup verified; actual two-client audio pending",
+    "vcmc_blocker": null,
+    "vcmc_variant": "Server",
+    "vcmc_bp_uuid": "3960504b-f277-484b-9c7b-c865e19bc50e",
+    "vcmc_permission_module_uuid": "e1bcc5eb-5c3f-4b21-bd19-165642d62b24",
+    "vcmc_relay_authenticated_sync": true,
+    "network": "eduroam",
+    "lan_signaling_http_verified": true
+  },
+  "root": "/Users/lucasraicu/Downloads/minecraft-economy-mobile-test-20261024",
+  "worker_proposals": {
+    "5fef14f35fcf": {
+      "model": null,
+      "reasoning_effort": null,
+      "process_exit": null,
+      "denied_actions": null,
+      "integration": "pending review; not applied"
+    },
+    "8cb1104cb69d": {
+      "model": null,
+      "reasoning_effort": null,
+      "process_exit": null,
+      "denied_actions": null,
+      "integration": "pending review; not applied"
+    }
+  }
+}

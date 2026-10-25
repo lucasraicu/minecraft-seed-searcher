@@ -1,0 +1,10 @@
+{
+  "manifest.json": "100db3cc6e98fd5e0c630bb83cb745251fde8efbab50edd861242153953823ca",
+  "scripts/database.js": "754e86ee339c2089d13c23b1e612f7535f744fadd313a4e613e2e7f8398fcc77",
+  "scripts/protection-manager.js": "4777a977f7161562a3fb107ac229f0cd5e002fe59fe3a3e2a338405b734c9cab",
+  "scripts/ui-main.js": "aa1cb0a575c386ebfff227cdab4a58b055bd2d9db9d07d750792e691d9a250ed",
+  "scripts/config.js": "e9778537902be9d2a9da7b076ff4a06eb7cbb11ec9bf3b7645f1d35852cd9e63",
+  "scripts/main.js": "a4b8efed49a757d6dac10c8ffb2916c8973681e2b25adf908de902b19a7fa5af",
+  "scripts/ui-admin.js": "3650bfa987106580b5640c5f1d690c3581c415a91b909660534da991a625150f",
+  "scripts/utils.js": "aa1813e70994872d7e26b8731e9f8ad3570a08d9d20c7cec8c947f5cfa792fd1"
+}

@@ -1,0 +1,37 @@
+{
+  "started_utc": "2026-10-25T08:44:24.052844+00:00",
+  "container": "economy-mobile-test-20261024",
+  "cause": "Installed authoring pack baseline structures/bank.mcstructure instead of packaged runtime economy:bank_empty asset",
+  "artifact": "economy_bp.mcpack",
+  "asset_sha256": "2c5f18278afa3ecd7c02190899827fa480239550ae0532ba2dfd22b13023e2b7",
+  "backup": "/Users/lucasraicu/Downloads/minecraft-economy-mobile-test-20261024/backup-before-bank-asset-20261025T084424Z",
+  "verification": {
+    "native_bank_asset": {
+      "identifier": "economy:bank_empty",
+      "available": true,
+      "size": {
+        "z": 37,
+        "y": 32,
+        "x": 33
+      }
+    },
+    "installed_changes": [
+      "behavior_packs/pack_8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d/scripts/main.js",
+      "behavior_packs/pack_8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d/structures/economy/bank-empty-manifest.json",
+      "behavior_packs/pack_8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d/structures/bank.mcstructure",
+      "behavior_packs/pack_8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d/structures/economy/bank_empty.mcstructure"
+    ],
+    "join": {
+      "name": "Economy Mobile Test",
+      "protocol": 2193,
+      "version": "1.26.52",
+      "level": "Bank",
+      "players": 0,
+      "maxPlayers": 10,
+      "gameType": 0
+    },
+    "startup_no_errors": true,
+    "actual_bank_placement": "Not attempted; operator selects and confirms site",
+    "tests": "typecheck/gameplay134/build/validate/package/verifyPASS"
+  }
+}

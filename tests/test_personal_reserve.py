@@ -133,3 +133,37 @@ def test_pruned_pipeline_retains_two_k_against_unpruned_fullsort(tmp_path):
     assert len(json.loads((tmp_path/'reserves.json').read_text()))==2
     assert all(c is None for i,c in cutoffs if i<4)
     assert any(c is not None for _,c in cutoffs)
+
+
+@pytest.mark.parametrize('on_anchor', [False, True])
+def test_numeric_zero_beats_conflicting_fallback(on_anchor):
+    value = dict(baseline_score_observed=0, baseline_score=10, radial_key=0,
+                 origin_distance_squared=0, ranking=dict(score=10, radial_key=9, origin_distance_squared=16))
+    rec = dict(anchors=[value]) if on_anchor else value
+    key = Top50Tracker()._extract_key(rec)
+    assert (key[1], key[3], key[4]) == (0, 0, 0)
+
+
+@pytest.mark.parametrize('field', ['baseline_score_observed', 'radial_key', 'origin_distance_squared'])
+def test_boolean_rank_rejected(field):
+    with pytest.raises(ValueError):
+        Top50Tracker()._extract_key({field: False})
+
+
+def test_none_rank_uses_next_value():
+    key = Top50Tracker()._extract_key(dict(baseline_score_observed=None, baseline_score='10',
+        radial_key=None, origin_distance_squared=None, ranking=dict(radial_key=9, origin_distance_squared=16)))
+    assert (key[1], key[3], key[4]) == (10, -9, -16)
+
+
+def test_zero_score_survives_sqlite_persistence_with_stale_fallback():
+    tracker=Top50Tracker()
+    item=record(1,0)
+    item['anchors'][0]['baseline_score']=10
+    assert tracker.observe(item)
+    with sqlite3.connect(':memory:') as db:
+        tracker.save_to_sqlite(db)
+        seed,score,raw=db.execute('SELECT seed,score,result FROM top_candidates').fetchone()
+        assert (seed,score)==('1',0)
+        restored=Top50Tracker();restored.observe(json.loads(raw))
+        assert restored._extract_key(restored.top_records()[0])==tracker._extract_key(item)

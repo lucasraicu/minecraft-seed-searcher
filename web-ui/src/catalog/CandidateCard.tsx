@@ -44,7 +44,7 @@ export function CandidateCard({
     .sort((a,b)=>b[1]-a[1]).slice(0,3);
 
   return (
-    <div className="flex flex-col bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-lg p-4 transition-colors shadow-sm">
+    <div className="catalog-candidate flex flex-col bg-slate-950 border border-slate-700 hover:border-slate-500 rounded-xl p-5 transition-colors">
       {candidate.anchor_evidence && <p className="text-xs text-amber-200 mb-2">{ANCHOR_LABELS[candidate.anchor_evidence.mode]} · X/Z reference, not player landing</p>}
       {/* Top row: Seed String + Copy + Favorite */}
       <div className="flex items-start justify-between gap-2">
@@ -52,7 +52,7 @@ export function CandidateCard({
           <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
             Bedrock Seed
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span
               className="font-mono text-base font-bold text-emerald-400 select-all break-all tracking-tight"
               title={candidate.seed}
@@ -63,7 +63,7 @@ export function CandidateCard({
               type="button"
               onClick={handleCopySeed}
               aria-label={`Copy seed string ${candidate.seed}`}
-              className="inline-flex items-center px-2 py-0.5 text-xs font-medium rounded bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition-colors shrink-0"
+              className="inline-flex items-center px-2 py-0.5 text-xs font-medium rounded bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition-colors shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
             >
               {copied ? (
                 <span className="text-emerald-400 flex items-center gap-1 font-semibold">
@@ -80,10 +80,11 @@ export function CandidateCard({
           type="button"
           onClick={() => onToggleFavorite(candidate)}
           aria-label={isFavorite ? 'Remove from favorites' : 'Save to favorites'}
-          className={`p-1.5 rounded transition-colors shrink-0 ${
+          aria-pressed={isFavorite}
+          className={`p-1.5 rounded transition-colors shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
             isFavorite
               ? 'text-amber-400 hover:text-amber-300 bg-amber-400/10'
-              : 'text-slate-500 hover:text-slate-300 hover:bg-slate-800'
+              : 'text-slate-400 hover:text-slate-300 hover:bg-slate-800'
           }`}
         >
           <svg className="w-5 h-5 fill-current" viewBox="0 0 20 20">
@@ -95,8 +96,19 @@ export function CandidateCard({
       {/* Middle row: Badges, authorative Score & Utility units */}
       <div className="flex flex-wrap items-center gap-2 mt-3 text-xs">
         <span className="inline-flex items-center px-2 py-0.5 rounded bg-emerald-950/60 text-emerald-300 border border-emerald-800 font-semibold">
-          Score: {typeof candidate.score === 'number' ? candidate.score.toFixed(1) : candidate.score}
+          {candidate.pillar_id === 'realm'
+            ? `Realm Score: ${candidate.metric?.score ?? candidate.score}/1250`
+            : candidate.pillar_id === 'rare'
+            ? `Rare Record: ${candidate.score}`
+            : candidate.pillar_id === 'presets'
+            ? 'Preset Match'
+            : `Custom Score: ${typeof candidate.score === 'number' ? candidate.score.toFixed(1) : candidate.score}/100`}
         </span>
+        {candidate.pillar_id && (
+          <span className="inline-flex items-center px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 capitalize">
+            {candidate.pillar_id === 'personalized' ? 'Personalized' : candidate.pillar_id}
+          </span>
+        )}
         {candidate.utility_units !== undefined && (
           <span className="inline-flex items-center px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
             Utility: {candidate.utility_units}
@@ -137,11 +149,12 @@ export function CandidateCard({
           onClick={() => onToggleCompare(candidate)}
           disabled={!isCompared && !canCompare}
           aria-label={isCompared ? 'Remove from comparison' : 'Add to comparison'}
-          className={`px-2.5 py-1 text-xs font-medium rounded border transition-colors ${
+          aria-pressed={isCompared}
+          className={`px-2.5 py-1 text-xs font-medium rounded border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
             isCompared
-              ? 'bg-emerald-600 text-white border-emerald-500'
+              ? 'bg-emerald-950 text-emerald-200 border-emerald-500'
               : !canCompare
-              ? 'bg-slate-800 text-slate-500 border-slate-700 cursor-not-allowed'
+              ? 'bg-slate-800 text-slate-400 border-slate-700 cursor-not-allowed'
               : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'
           }`}
         >
@@ -151,7 +164,7 @@ export function CandidateCard({
         <button
           type="button"
           onClick={() => onInspect(candidate)}
-          className="px-3 py-1 text-xs font-semibold rounded bg-emerald-600 hover:bg-emerald-500 text-slate-950 transition-colors"
+          className="px-3 py-1 text-xs font-semibold rounded catalog-primary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
         >
           Inspect Details &rarr;
         </button>

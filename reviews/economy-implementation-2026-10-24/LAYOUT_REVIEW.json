@@ -1,0 +1,36 @@
+{
+  "findings": [
+    "Of 69 shulkers, 48 are orange shulkers located at y=13..15 in dense 3-high vertical stacks (y=13, 14, 15) resting on quartz and capped by quartz_stairs; these represent back-office/vault bulk storage, not accessible retail counters.",
+    "Only 5 shulkers currently match signs within distance <= 3.0 blocks because 64 shulkers are located far from existing wall signs or separated by structural walls.",
+    "70 original wall signs exist; notably, 20 signs form an aligned grid at y=1 (x=10..28, z=11 and z=16/17) and 16 at y=1 (z=21 and z=24), representing pre-built lobby transaction booths or teller rows.",
+    "Colored shulkers (light_blue, brown, pink, lime) at y=3 and y=15 sit above droppers with adjacent item frames, indicating dedicated exchange/teller counters.",
+    "White shulkers at (4,1,9) and (6,1,9) are coupled to stone buttons and hoppers, functioning as automated intake/dispense units rather than player shop stalls."
+  ],
+  "recommended_layout_policy": {
+    "scope_rule": "Decouple public retail stalls from bank vault storage. Do not force all 69 shulkers into public shops; size public stalls to verified accessible counters (target >=20 players).",
+    "source_preservation": "Strictly preserve original structure blocks and original signs; zero overwriting of bank geometry.",
+    "tiered_stalls": {
+      "tier_1_teller_counters": "10 colored counter shulkers at y=3 and y=15, paired with original or supplemental signs.",
+      "tier_2_lobby_expansion": "Utilize the 20 pre-aligned wall signs at y=1 (x=10..28, z=11,16/17) for public shop chest locations placed only into verified air spaces with solid support, achieving 20+ player stalls.",
+      "tier_3_vault_reserve": "Reserve y=13..15 orange shulker clusters for backend bank liquidity/vault reserves, hidden from the public player retail catalog."
+    },
+    "sign_placement_rule": "Supplemental signs may only be placed in VERIFIED air blocks with solid structural backing. If a stall has no valid air block for a sign, fallback to a floating entity label (e.g. area_effect_cloud / text display) rather than modifying bank geometry.",
+    "capacity_limit": "Enforce maximum 10 lots per stall in container configuration."
+  },
+  "exact_algorithms": {
+    "stall_qualification": "For each candidate container (x,y,z): 1) verify blockType is valid shulker_box or chest; 2) verify neighbor above is air or non-solid to allow opening; 3) verify neighbor in facing direction is air (player interaction clearance); 4) exclude mechanical blocks (e.g. buttons/hoppers attached).",
+    "sign_association": "1) Check for existing sign at (x, y+1, z) or within distance <= 2.0 with line of sight; 2) If absent, test (x, y+1, z) for 'minecraft:air' with at least one adjacent solid block; 3) If valid, queue supplemental runtime sign placement; 4) If invalid, assign floating text entity label directly above chest.",
+    "stall_id_persistence": "Derive immutable canonical stall IDs using coordinate keys `stall_x{x}_y{y}_z{z}` stored in a persistent `stall_registry.json`. Map runtime sequential IDs (e.g. Stall #1..20) as display aliases to prevent coordinate drift across updates."
+  },
+  "necessary_additional_geometry_queries": [
+    "Query container and sign facing/rotation metadata (Bedrock block states) to confirm player orientation and text readability.",
+    "Query air clearances and floor blocks (y-1) along player approach corridors to verify collision-free walking paths to each stall.",
+    "Query block states around the 20 y=1 signs (x=10..28, z=11,16/17) to determine if chest slots exist or can be placed in verified air under/beside each sign.",
+    "Query Bedrock opening bounding boxes for y=13..15 shulker stacks to confirm whether vertically stacked shulkers can open."
+  ],
+  "acceptance_gaps": [
+    "Client reachability gap: Coordinate data alone cannot prove player walkability, locked vault door barriers, or line-of-sight without live BDS client validation.",
+    "Shulker lid obstruction: In Bedrock engine, shulker boxes cannot open if blocked above by a solid block or another container; vertically stacked orange shulkers at y=13 and y=14 are physically inoperable unless oriented sideways.",
+    "Sign height ergonomics: Signs at y=1 are near floor level and may be visually awkward or obstructed by counters from player eye height (y=1.62)."
+  ]
+}

@@ -1,0 +1,232 @@
+{
+  "verified": false,
+  "name": "central_bank_footprint_33x37",
+  "dimensions": {
+    "width": 33,
+    "height": 32,
+    "length": 37
+  },
+  "centroidOffset": {
+    "x": 16,
+    "y": 0,
+    "z": 18
+  },
+  "escrowVault": {
+    "yOffset": -3,
+    "barrelCount": 80,
+    "totalSlots": 2160,
+    "enclosure": "minecraft:barrier"
+  },
+  "shulkers": [
+    {
+      "id": "stall_01",
+      "x": 4,
+      "y": 1,
+      "z": 6
+    },
+    {
+      "id": "stall_02",
+      "x": 6,
+      "y": 1,
+      "z": 6
+    },
+    {
+      "id": "stall_03",
+      "x": 8,
+      "y": 1,
+      "z": 6
+    },
+    {
+      "id": "stall_04",
+      "x": 10,
+      "y": 1,
+      "z": 6
+    },
+    {
+      "id": "stall_05",
+      "x": 12,
+      "y": 1,
+      "z": 6
+    },
+    {
+      "id": "stall_06",
+      "x": 14,
+      "y": 1,
+      "z": 6
+    },
+    {
+      "id": "stall_07",
+      "x": 18,
+      "y": 1,
+      "z": 6
+    },
+    {
+      "id": "stall_08",
+      "x": 20,
+      "y": 1,
+      "z": 6
+    },
+    {
+      "id": "stall_09",
+      "x": 22,
+      "y": 1,
+      "z": 6
+    },
+    {
+      "id": "stall_10",
+      "x": 24,
+      "y": 1,
+      "z": 6
+    },
+    {
+      "id": "stall_11",
+      "x": 26,
+      "y": 1,
+      "z": 6
+    },
+    {
+      "id": "stall_12",
+      "x": 28,
+      "y": 1,
+      "z": 6
+    },
+    {
+      "id": "stall_13",
+      "x": 4,
+      "y": 1,
+      "z": 12
+    },
+    {
+      "id": "stall_14",
+      "x": 28,
+      "y": 1,
+      "z": 12
+    },
+    {
+      "id": "stall_15",
+      "x": 4,
+      "y": 1,
+      "z": 18
+    },
+    {
+      "id": "stall_16",
+      "x": 28,
+      "y": 1,
+      "z": 18
+    },
+    {
+      "id": "stall_17",
+      "x": 4,
+      "y": 1,
+      "z": 24
+    },
+    {
+      "id": "stall_18",
+      "x": 28,
+      "y": 1,
+      "z": 24
+    },
+    {
+      "id": "stall_19",
+      "x": 4,
+      "y": 1,
+      "z": 30
+    },
+    {
+      "id": "stall_20",
+      "x": 6,
+      "y": 1,
+      "z": 30
+    },
+    {
+      "id": "stall_21",
+      "x": 8,
+      "y": 1,
+      "z": 30
+    },
+    {
+      "id": "stall_22",
+      "x": 10,
+      "y": 1,
+      "z": 30
+    },
+    {
+      "id": "stall_23",
+      "x": 12,
+      "y": 1,
+      "z": 30
+    },
+    {
+      "id": "stall_24",
+      "x": 14,
+      "y": 1,
+      "z": 30
+    },
+    {
+      "id": "stall_25",
+      "x": 18,
+      "y": 1,
+      "z": 30
+    },
+    {
+      "id": "stall_26",
+      "x": 20,
+      "y": 1,
+      "z": 30
+    },
+    {
+      "id": "stall_27",
+      "x": 22,
+      "y": 1,
+      "z": 30
+    },
+    {
+      "id": "stall_28",
+      "x": 24,
+      "y": 1,
+      "z": 30
+    },
+    {
+      "id": "stall_29",
+      "x": 26,
+      "y": 1,
+      "z": 30
+    },
+    {
+      "id": "stall_30",
+      "x": 28,
+      "y": 1,
+      "z": 30
+    }
+  ],
+  "tellers": [
+    {
+      "typeId": "economy:teller",
+      "x": 15,
+      "y": 1,
+      "z": 12
+    },
+    {
+      "typeId": "economy:teller",
+      "x": 17,
+      "y": 1,
+      "z": 12
+    }
+  ],
+  "displays": [
+    {
+      "typeId": "economy:display",
+      "x": 16,
+      "y": 2,
+      "z": 10
+    }
+  ],
+  "terminals": [
+    {
+      "typeId": "minecraft:ender_chest",
+      "x": 16,
+      "y": 1,
+      "z": 8
+    }
+  ]
+}

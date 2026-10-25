@@ -1,0 +1,469 @@
+/**
+ * Central Bank & Player Economy — Teller Menus & Interactions
+ * Implements deposit, withdrawal, wealth registry link, bank card issuing,
+ * and recovery claims with strict session lifecycle and proximity checks.
+ */
+
+import {
+  ActionFormData,
+  MessageFormData,
+  ModalFormData,
+  type ActionFormResponse,
+  type MessageFormResponse,
+  type ModalFormResponse,
+} from "@minecraft/server-ui";
+import { ItemStack, type Player } from "@minecraft/server";
+import type { EconomyPlatform, QuarantineRecord } from "./types.js";
+import {
+  SessionManager,
+  isPlayerInProximity,
+  validateIntegerText,
+} from "./validation.js";
+import { openTerminalLeaderboard } from "./leaderboard_ui.js";
+
+// Per-player bank card issue cooldown tracking (60s)
+const cardIssueCooldowns = new Map<string, number>();
+const CARD_COOLDOWN_MS = 60_000;
+
+/**
+ * Main entry point for teller interaction.
+ * Triggered when a player interacts with the persistent teller entity.
+ */
+export async function openTellerMenu(
+  player: Player,
+  platform: EconomyPlatform
+): Promise<void> {
+  if (!player.isValid) return;
+
+  if (!SessionManager.acquire(player, "teller")) {
+    player.sendMessage("§e[Central Bank] You already have an active menu open.");
+    return;
+  }
+
+  try {
+    const accountId = platform.account(player);
+    const balRes = platform.engine.getBalance(accountId);
+    const coins = balRes.ok ? balRes.value.coins : 0;
+    const diamonds = Math.floor(coins / 10);
+
+    const isMaintenance = platform.bank.isMaintenance();
+    const canMutate = platform.bank.canMutate(player);
+
+    let statusHeader = `§7Account Balance: §6${coins.toLocaleString()} coins §7(§b${diamonds.toLocaleString()} diamonds§7)`;
+    if (isMaintenance) {
+      statusHeader += "\n§c⚠ Bank is currently undergoing scheduled maintenance. Financial transactions are paused.";
+    } else if (!canMutate) {
+      statusHeader += "\n§e⚠ Bank teller services are currently restricted (verify proximity and gateway readiness).";
+    }
+
+    const form = new ActionFormData()
+      .title("§6Central Bank Teller")
+      .body(`§eWelcome to the Central Bank of the SMP, §f${player.name}§e!\n\n${statusHeader}\n\n§7Exchange rate: §f1 diamond = 10 coins§7. Choose an option:`)
+      .button("§aDeposit Diamonds\n§8Exchange diamonds for coins", "textures/items/diamond")
+      .button("§bWithdraw Diamonds\n§8Redeem coins for diamonds", "textures/items/diamond")
+      .button("§eWealth Registry\n§8View server rankings", "textures/items/book_written")
+      .button("§6Issue Bank Card\n§8Portable balance & shop tracker", "textures/items/paper")
+      .button("§dRecover Items\n§8Retrieve quarantined goods", "textures/items/chest");
+
+    const res: ActionFormResponse = await form.show(player);
+    if (res.canceled || res.selection === undefined) return;
+
+    switch (res.selection) {
+      case 0:
+        await handleDepositFlow(player, platform, accountId);
+        break;
+      case 1:
+        await handleWithdrawFlow(player, platform, accountId);
+        break;
+      case 2:
+        await openTerminalLeaderboard(player, platform, 0);
+        break;
+      case 3:
+        await handleCardIssueFlow(player, platform);
+        break;
+      case 4:
+        await handleRecoveryFlow(player, platform, accountId);
+        break;
+    }
+  } finally {
+    SessionManager.release(player);
+  }
+}
+
+/**
+ * Handles diamond deposit flow.
+ */
+async function handleDepositFlow(
+  player: Player,
+  platform: EconomyPlatform,
+  accountId: string
+): Promise<void> {
+  if (!player.isValid) return;
+
+  if (!platform.bank.canMutate(player)) {
+    await showMessage(
+      player,
+      "§cTransaction Unavailable",
+      "The Central Bank cannot process deposits right now (maintenance or gateway paused).",
+      "Back to Teller"
+    );
+    return;
+  }
+
+  const diamondCount = platform.inventory.countDiamonds(player.id);
+  if (diamondCount <= 0) {
+    // TRUTHFUL FIX: No invalid zero sliders!
+    const backRes = await showMessage(
+      player,
+      "§cNo Diamonds Available",
+      "You do not have any ordinary diamonds in your inventory to deposit.\n\n§7Rate: 1 diamond = 10 coins.",
+      "Back to Teller"
+    );
+    if (backRes === 0) await openTellerMenu(player, platform);
+    return;
+  }
+
+  // Input modal: quantity of diamonds
+  const modal = new ModalFormData()
+    .title("§6Deposit Diamonds")
+    .slider(
+      `Select diamonds to deposit (Available: ${diamondCount}):`,
+      1,
+      diamondCount,
+      { defaultValue: 1 }
+    )
+    .submitButton("Review Deposit");
+
+  const modalRes: ModalFormResponse = await modal.show(player);
+  if (modalRes.canceled || !modalRes.formValues) return;
+
+  const rawQty = modalRes.formValues[0];
+  const depositQuantity = typeof rawQty === "number" ? Math.floor(rawQty) : 1;
+  if (depositQuantity < 1 || depositQuantity > diamondCount) {
+    player.sendMessage("§cInvalid deposit quantity.");
+    return;
+  }
+
+  const coinsCredited = depositQuantity * 10;
+
+  // Confirmation screen
+  const confirmForm = new MessageFormData()
+    .title("§6Confirm Diamond Deposit")
+    .body(
+      `§eDeposit Summary:\n\n` +
+      `§7Diamonds to Deposit: §b${depositQuantity} diamonds\n` +
+      `§7Coins to Credit: §6+${coinsCredited} coins\n` +
+      `§7Exchange Rate: §f1 diamond = 10 coins\n\n` +
+      `§fDo you confirm this exchange?`
+    )
+    .button1("§aConfirm Deposit")
+    .button2("§cCancel");
+
+  const confirmRes: MessageFormResponse = await confirmForm.show(player);
+  if (confirmRes.selection !== 0) {
+    player.sendMessage("§7Deposit cancelled.");
+    return;
+  }
+
+  // REACQUIRE STATE AFTER EVERY AWAIT
+  if (!player.isValid) return;
+  if (!platform.bank.canMutate(player)) {
+    player.sendMessage("§cDeposit failed: bank availability changed.");
+    return;
+  }
+
+  const freshDiamonds = platform.inventory.countDiamonds(player.id);
+  if (freshDiamonds < depositQuantity) {
+    player.sendMessage("§cDeposit failed: diamond count in inventory changed.");
+    return;
+  }
+
+  // Execute deposit via Engine
+  const result = platform.engine.deposit(accountId, depositQuantity);
+  if (!result.ok) {
+    player.sendMessage(`§cDeposit failed: ${result.error.message}`);
+    return;
+  }
+
+  // Deduct diamonds from player inventory
+  platform.inventory.removeDiamonds(player.id, depositQuantity);
+  platform.bank.refreshDisplays();
+
+  await showMessage(
+    player,
+    "§aDeposit Successful",
+    `§7Credited: §6+${result.value.coinsCredited} coins\n` +
+    `§7New Balance: §6${result.value.newBalanceCoins} coins\n` +
+    `§8Operation ID: ${result.value.opId}`,
+    "Close"
+  );
+}
+
+/**
+ * Handles diamond withdrawal flow.
+ */
+async function handleWithdrawFlow(
+  player: Player,
+  platform: EconomyPlatform,
+  accountId: string
+): Promise<void> {
+  if (!player.isValid) return;
+
+  if (!platform.bank.canMutate(player)) {
+    await showMessage(
+      player,
+      "§cTransaction Unavailable",
+      "The Central Bank cannot process withdrawals right now (maintenance or gateway paused).",
+      "Back to Teller"
+    );
+    return;
+  }
+
+  const balRes = platform.engine.getBalance(accountId);
+  const coins = balRes.ok ? balRes.value.coins : 0;
+  const maxDiamondsByCoins = Math.floor(coins / 10);
+
+  if (maxDiamondsByCoins <= 0) {
+    // TRUTHFUL FIX: No invalid zero sliders!
+    const backRes = await showMessage(
+      player,
+      "§cInsufficient Balance",
+      `Your balance is §6${coins} coins§c.\nMinimum withdrawal is 10 coins (1 diamond).`,
+      "Back to Teller"
+    );
+    if (backRes === 0) await openTellerMenu(player, platform);
+    return;
+  }
+
+  const capacity = platform.inventory.getDiamondCapacity(player.id);
+  if (capacity <= 0) {
+    await showMessage(
+      player,
+      "§cInventory Full",
+      "Your inventory has no room to receive diamonds. Please make space before withdrawing.",
+      "Back to Teller"
+    );
+    return;
+  }
+
+  const allowedDiamonds = Math.min(maxDiamondsByCoins, capacity);
+
+  const modal = new ModalFormData()
+    .title("§bWithdraw Diamonds")
+    .slider(
+      `Select diamonds to withdraw (Max: ${allowedDiamonds}):`,
+      1,
+      allowedDiamonds,
+      { defaultValue: 1 }
+    )
+    .submitButton("Review Withdrawal");
+
+  const modalRes: ModalFormResponse = await modal.show(player);
+  if (modalRes.canceled || !modalRes.formValues) return;
+
+  const rawQty = modalRes.formValues[0];
+  const withdrawDiamonds = typeof rawQty === "number" ? Math.floor(rawQty) : 1;
+  if (withdrawDiamonds < 1 || withdrawDiamonds > allowedDiamonds) {
+    player.sendMessage("§cInvalid withdrawal quantity.");
+    return;
+  }
+
+  const coinsToDebit = withdrawDiamonds * 10;
+
+  const confirmForm = new MessageFormData()
+    .title("§bConfirm Diamond Withdrawal")
+    .body(
+      `§eWithdrawal Summary:\n\n` +
+      `§7Diamonds to Receive: §b${withdrawDiamonds} diamonds\n` +
+      `§7Coins to Debit: §6-${coinsToDebit} coins\n` +
+      `§7Remaining Balance: §6${coins - coinsToDebit} coins\n\n` +
+      `§fDo you confirm this withdrawal?`
+    )
+    .button1("§aConfirm Withdrawal")
+    .button2("§cCancel");
+
+  const confirmRes: MessageFormResponse = await confirmForm.show(player);
+  if (confirmRes.selection !== 0) {
+    player.sendMessage("§7Withdrawal cancelled.");
+    return;
+  }
+
+  // REACQUIRE STATE AFTER EVERY AWAIT
+  if (!player.isValid) return;
+  if (!platform.bank.canMutate(player)) {
+    player.sendMessage("§cWithdrawal failed: bank availability changed.");
+    return;
+  }
+
+  const freshCapacity = platform.inventory.getDiamondCapacity(player.id);
+  if (freshCapacity < withdrawDiamonds) {
+    player.sendMessage("§cWithdrawal failed: inventory capacity changed.");
+    return;
+  }
+
+  // Execute withdrawal in Engine
+  const result = platform.engine.withdraw(accountId, coinsToDebit);
+  if (!result.ok) {
+    player.sendMessage(`§cWithdrawal failed: ${result.error.message}`);
+    return;
+  }
+
+  // Add diamonds to player inventory without drops
+  platform.inventory.addDiamonds(player.id, result.value.diamondCountDispensed);
+  platform.bank.refreshDisplays();
+
+  await showMessage(
+    player,
+    "§aWithdrawal Successful",
+    `§7Dispensed: §b${result.value.diamondCountDispensed} diamonds\n` +
+    `§7Coins Debited: §6-${result.value.coinsDebited}\n` +
+    `§7New Balance: §6${result.value.newBalanceCoins} coins\n` +
+    `§8Operation ID: ${result.value.opId}`,
+    "Close"
+  );
+}
+
+/**
+ * Handles Bank Card issuance with bounded cooldown and item space check.
+ */
+async function handleCardIssueFlow(
+  player: Player,
+  platform: EconomyPlatform
+): Promise<void> {
+  if (!player.isValid) return;
+
+  const now = Date.now();
+  const lastIssued = cardIssueCooldowns.get(player.id) ?? 0;
+  if (now - lastIssued < CARD_COOLDOWN_MS) {
+    const remainingSec = Math.ceil((CARD_COOLDOWN_MS - (now - lastIssued)) / 1000);
+    await showMessage(
+      player,
+      "§cCard Issuance Cooldown",
+      `Please wait §e${remainingSec} seconds§7 before requesting another Bank Card.`,
+      "Back to Teller"
+    );
+    return;
+  }
+
+  // Check if player already carries a bank card
+  const alreadyHasCard = platform.inventory.hasItem(
+    player.id,
+    (item) => item.typeId === "economy:bank_card",
+    1
+  );
+
+  if (alreadyHasCard) {
+    await showMessage(
+      player,
+      "§eBank Card In Inventory",
+      "You already have a Central Bank Card in your inventory.\nCards are reusable and read-only.",
+      "Back to Teller"
+    );
+    return;
+  }
+
+  try {
+    const cardStack = new ItemStack("economy:bank_card", 1);
+    const delivery = platform.inventory.addItem(player.id, cardStack);
+
+    if (!delivery.success || delivery.overflowCount > 0) {
+      await showMessage(
+        player,
+        "§cInventory Full",
+        "Your inventory has no empty slots to receive the Bank Card.",
+        "Back to Teller"
+      );
+      return;
+    }
+
+    cardIssueCooldowns.set(player.id, now);
+    player.sendMessage(
+      "§a[Central Bank] Bank Card issued! You can use it within the 2048x2048 Overworld zone to inspect your balance and stall listings."
+    );
+  } catch {
+    player.sendMessage("§cUnable to issue Bank Card at this time.");
+  }
+}
+
+/**
+ * Handles recovery claim flow for quarantined goods.
+ */
+async function handleRecoveryFlow(
+  player: Player,
+  platform: EconomyPlatform,
+  accountId: string
+): Promise<void> {
+  if (!player.isValid) return;
+
+  const recoveries = platform.engine.getRecoveryEntries(accountId);
+  const pending = recoveries.filter((r) => r.status === "PENDING");
+
+  if (pending.length === 0) {
+    await showMessage(
+      player,
+      "§dItem Recovery Vault",
+      "No pending recovery items found for your account.\nAll transactions are clean and reconciled.",
+      "Back to Teller"
+    );
+    return;
+  }
+
+  const form = new ActionFormData()
+    .title("§dPending Item Recoveries")
+    .body(`§eFound §f${pending.length}§e quarantined item(s) awaiting claim:\nSelect an item to claim to your inventory:`);
+
+  for (const r of pending) {
+    const itemName = r.itemPreview.nameTag || r.itemPreview.typeId;
+    form.button(`§f${itemName} x${r.count}\n§7Reason: ${r.reason}`, "textures/items/chest");
+  }
+
+  const res: ActionFormResponse = await form.show(player);
+  if (res.canceled || res.selection === undefined) return;
+
+  const selectedEntry = pending[res.selection];
+  if (!selectedEntry) return;
+
+  const confirmForm = new MessageFormData()
+    .title("§dClaim Quarantined Item")
+    .body(
+      `§eItem Details:\n` +
+      `§7Item: §f${selectedEntry.itemPreview.nameTag || selectedEntry.itemPreview.typeId} x${selectedEntry.count}\n` +
+      `§7Reason: §7${selectedEntry.reason}\n` +
+      `§7Recovery ID: §8${selectedEntry.recoveryId}\n\n` +
+      `§fClaim this item into your inventory?`
+    )
+    .button1("§aClaim Item")
+    .button2("§cCancel");
+
+  const confirmRes: MessageFormResponse = await confirmForm.show(player);
+  if (confirmRes.selection !== 0) return;
+
+  // REACQUIRE AFTER AWAIT
+  if (!player.isValid) return;
+  if (!platform.bank.canMutate(player)) {
+    player.sendMessage("§cClaim failed: bank conditions changed.");
+    return;
+  }
+
+  const claimRes = platform.engine.claimRecoveryItem(accountId, selectedEntry.recoveryId);
+  if (!claimRes.ok) {
+    player.sendMessage(`§cClaim failed: ${claimRes.error.message}`);
+    return;
+  }
+
+  player.sendMessage(`§a[Recovery] Successfully retrieved §f${selectedEntry.itemPreview.typeId} x${claimRes.value.count}§a!`);
+}
+
+/**
+ * Utility helper to display a simple MessageFormData notice.
+ */
+async function showMessage(
+  player: Player,
+  title: string,
+  body: string,
+  buttonText: string
+): Promise<number | undefined> {
+  const form = new MessageFormData().title(title).body(body).button1(buttonText).button2("Close");
+  const res: MessageFormResponse = await form.show(player);
+  return res.selection;
+}

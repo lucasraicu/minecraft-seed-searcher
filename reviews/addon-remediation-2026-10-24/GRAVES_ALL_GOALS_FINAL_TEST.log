@@ -1,0 +1,222 @@
+TAP version 13
+# Subtest: profile enables and reveals all built-in goals without granting progress or changing other preferences
+ok 1 - profile enables and reveals all built-in goals without granting progress or changing other preferences
+  ---
+  duration_ms: 3.653373
+  ...
+# Subtest: completed profile is idempotent and preserves later admin choices
+ok 2 - completed profile is idempotent and preserves later admin choices
+  ---
+  duration_ms: 0.931401
+  ...
+# Subtest: interrupted profile is retried instead of marking incomplete settings as applied
+ok 3 - interrupted profile is retried instead of marking incomplete settings as applied
+  ---
+  duration_ms: 2.685286
+  ...
+# Subtest: VM module initialization: imports stripped and actual handlers captured without production changes
+ok 4 - VM module initialization: imports stripped and actual handlers captured without production changes
+  ---
+  duration_ms: 3.711098
+  ...
+# Subtest: canonical Player.name labels when nameTag blank
+    # Subtest: syncGraveOwnerLabel sets canonical name when nameTag blank
+    ok 1 - syncGraveOwnerLabel sets canonical name when nameTag blank
+      ---
+      duration_ms: 1.478728
+      ...
+    # Subtest: uses canonical Player.name even if player.nameTag has custom title
+    ok 2 - uses canonical Player.name even if player.nameTag has custom title
+      ---
+      duration_ms: 1.042996
+      ...
+    # Subtest: preserves existing saved dynamic property if already known
+    ok 3 - preserves existing saved dynamic property if already known
+      ---
+      duration_ms: 0.997874
+      ...
+    1..3
+ok 5 - canonical Player.name labels when nameTag blank
+  ---
+  duration_ms: 4.137077
+  ...
+# Subtest: legacy online/offline owner resolution on later immovable event
+    # Subtest: offline player resolution parses legacy nameTag format
+    ok 1 - offline player resolution parses legacy nameTag format
+      ---
+      duration_ms: 2.141779
+      ...
+    # Subtest: legacy nameTag with embedded section formatting codes is cleansed
+    ok 2 - legacy nameTag with embedded section formatting codes is cleansed
+      ---
+      duration_ms: 0.980157
+      ...
+    # Subtest: online player resolution discovers online player via grave tag and caches canonical property
+    ok 3 - online player resolution discovers online player via grave tag and caches canonical property
+      ---
+      duration_ms: 1.102567
+      ...
+    # Subtest: offline player without legacy name or saved property falls back to pending
+    ok 4 - offline player without legacy name or saved property falls back to pending
+      ---
+      duration_ms: 1.038286
+      ...
+    # Subtest: teleports grave entity to coords on immovable event
+    ok 5 - teleports grave entity to coords on immovable event
+      ---
+      duration_ms: 1.725555
+      ...
+    # Subtest: grave:model event sets block permutation destructible state 1
+    ok 6 - grave:model event sets block permutation destructible state 1
+      ---
+      duration_ms: 1.148773
+      ...
+    1..6
+ok 6 - legacy online/offline owner resolution on later immovable event
+  ---
+  duration_ms: 9.188438
+  ...
+# Subtest: owner ID tag authorization unaffected by displayname
+    # Subtest: stranger spoofing display name is denied removal via breakGrave
+    ok 1 - stranger spoofing display name is denied removal via breakGrave
+      ---
+      duration_ms: 1.435356
+      ...
+    # Subtest: stranger spoofing display name is denied removal via itemStartUseOn and entityHitBlock signals
+    ok 2 - stranger spoofing display name is denied removal via itemStartUseOn and entityHitBlock signals
+      ---
+      duration_ms: 1.113987
+      ...
+    # Subtest: owner who renamed display name retains authorization
+    ok 3 - owner who renamed display name retains authorization
+      ---
+      duration_ms: 2.225946
+      ...
+    1..3
+ok 7 - owner ID tag authorization unaffected by displayname
+  ---
+  duration_ms: 5.249299
+  ...
+# Subtest: all nine block types across 3 dimensions cancel mining for active/locked graves including OP
+ok 8 - all nine block types across 3 dimensions cancel mining for active/locked graves including OP
+  ---
+  duration_ms: 1.824042
+  ...
+# Subtest: deferred messaging only after before-event
+ok 9 - deferred messaging only after before-event
+  ---
+  duration_ms: 1.231486
+  ...
+# Subtest: decorative unlocked noentity allowed
+    # Subtest: mining unlocked grave without entity is allowed
+    ok 1 - mining unlocked grave without entity is allowed
+      ---
+      duration_ms: 0.949831
+      ...
+    # Subtest: breakGrave on unlocked grave without entity confirms unlocked status
+    ok 2 - breakGrave on unlocked grave without entity confirms unlocked status
+      ---
+      duration_ms: 0.954448
+      ...
+    1..2
+ok 10 - decorative unlocked noentity allowed
+  ---
+  duration_ms: 2.283037
+  ...
+# Subtest: locked missingentity fails closed
+    # Subtest: playerBreakBlock cancels mining if entity is missing and block:destructible is 1
+    ok 1 - playerBreakBlock cancels mining if entity is missing and block:destructible is 1
+      ---
+      duration_ms: 0.979249
+      ...
+    # Subtest: breakGrave displays unavailable message and fails closed when entity is missing
+    ok 2 - breakGrave displays unavailable message and fails closed when entity is missing
+      ---
+      duration_ms: 0.945814
+      ...
+    # Subtest: state lookup exception fails closed during playerBreakBlock
+    ok 3 - state lookup exception fails closed during playerBreakBlock
+      ---
+      duration_ms: 0.966506
+      ...
+    1..3
+ok 11 - locked missingentity fails closed
+  ---
+  duration_ms: 3.330097
+  ...
+# Subtest: stranger with normalkey/admin_key/admin tag cannot remove
+    # Subtest: stranger with matching coords normal key is rejected
+    ok 1 - stranger with matching coords normal key is rejected
+      ---
+      duration_ms: 1.02396
+      ...
+    # Subtest: stranger with admin key variant lore is rejected
+    ok 2 - stranger with admin key variant lore is rejected
+      ---
+      duration_ms: 1.034039
+      ...
+    1..2
+ok 12 - stranger with normalkey/admin_key/admin tag cannot remove
+  ---
+  duration_ms: 2.407478
+  ...
+# Subtest: owner correct boundkey can original retrieval
+    # Subtest: retrieves items, spawns particles, plays sounds, and retains reusable key
+    ok 1 - retrieves items, spawns particles, plays sounds, and retains reusable key
+      ---
+      duration_ms: 1.136248
+      ...
+    # Subtest: owner can retrieve with a key pointing at a different grave
+    ok 2 - owner can retrieve with a key pointing at a different grave
+      ---
+      duration_ms: 1.054089
+      ...
+    # Subtest: owner can retrieve directly with an unbound key
+    ok 3 - owner can retrieve directly with an unbound key
+      ---
+      duration_ms: 1.008053
+      ...
+    1..3
+ok 13 - owner correct boundkey can original retrieval
+  ---
+  duration_ms: 3.812694
+  ...
+# Subtest: empty player death retains graveentity protected state and receives key
+ok 14 - empty player death retains graveentity protected state and receives key
+  ---
+  duration_ms: 1.896599
+  ...
+# Subtest: worldInitialize and keepInventory registration handlers
+ok 15 - worldInitialize and keepInventory registration handlers
+  ---
+  duration_ms: 1.014248
+  ...
+# Subtest: two deaths retain one reusable key that retrieves both graves, with duplicate events fenced
+ok 16 - two deaths retain one reusable key that retrieves both graves, with duplicate events fenced
+  ---
+  duration_ms: 1.739137
+  ...
+# Subtest: death with all 36 slots occupied by keys refreshes a key without losing inventory
+ok 17 - death with all 36 slots occupied by keys refreshes a key without losing inventory
+  ---
+  duration_ms: 1.089762
+  ...
+# Subtest: an admin key cannot retrieve even an owned grave; a normal key cannot retrieve mixed owners
+ok 18 - an admin key cannot retrieve even an owned grave; a normal key cannot retrieve mixed owners
+  ---
+  duration_ms: 0.921897
+  ...
+# Subtest: legacy label remains visible across repeated updates while the owner is offline
+ok 19 - legacy label remains visible across repeated updates while the owner is offline
+  ---
+  duration_ms: 0.878296
+  ...
+1..19
+# tests 41
+# suites 0
+# pass 41
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 185.522085

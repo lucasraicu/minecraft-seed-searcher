@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "exit": 0,
+  "source": "/Users/lucasraicu/Downloads/minecraft-seed-searcher",
+  "test_files": [
+    "test_cpu_accelerators",
+    "test_summaries_v3_spatial",
+    "test_realm_evaluation_fast",
+    "test_cached_projection",
+    "test_query_fast",
+    "test_automation_runtime",
+    "test_versioned_derivation",
+    "test_harvest_process_recovery",
+    "test_accuracy_process_recovery",
+    "test_biome_expansion_v3",
+    "test_automation_query",
+    "test_guarded_read_views",
+    "test_query_safety",
+    "test_query_workers",
+    "test_catalog_startup",
+    "test_public_bootstrap",
+    "test_public_http_boundary",
+    "test_http_catalog",
+    "test_result_cache",
+    "test_packed_v3_projection",
+    "test_typed_projection",
+    "test_reserve_v3",
+    "test_product_api"
+  ],
+  "seconds": 57.172187068965286
+}

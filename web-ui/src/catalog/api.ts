@@ -1,11 +1,10 @@
 import { validStructureEvidence } from './evidenceValidation';
 /**
- * Bounded API client for Private Catalog endpoints.
+ * Bounded API client for public catalog reads.
  * Conforms to reviews/catalog-private-pilot-2026-10-20/INTERFACES.md.
  */
 import { requestJson, AbortError, HttpError } from '../utils/network';
 import type {
-  CatalogStatusResponse,
   CatalogCapabilitiesResponse,
   CatalogSnapshotsResponse,
   CatalogQueryRequestBody,
@@ -15,23 +14,6 @@ import type {
 
 const BASE_URL = '/api/catalog';
 const DEFAULT_TIMEOUT_MS = 12000;
-
-export async function fetchCatalogStatus(signal?: AbortSignal): Promise<CatalogStatusResponse> {
-  try {
-    const res = await requestJson<CatalogStatusResponse>(`${BASE_URL}/status`, {
-      method: 'GET',
-      timeoutMs: DEFAULT_TIMEOUT_MS,
-      signal,
-    });
-    return res.data;
-  } catch (error) {
-    if (error instanceof AbortError) throw error;
-    if (error instanceof HttpError && error.responseBody && typeof error.responseBody === 'object') {
-      return error.responseBody as CatalogStatusResponse;
-    }
-    throw error;
-  }
-}
 
 export async function fetchCatalogCapabilities(signal?: AbortSignal, snapshotId?: string): Promise<CatalogCapabilitiesResponse> {
   try {
@@ -50,9 +32,9 @@ export async function fetchCatalogCapabilities(signal?: AbortSignal, snapshotId?
   }
 }
 
-export async function fetchCatalogSnapshots(signal?: AbortSignal): Promise<CatalogSnapshotsResponse> {
+export async function fetchCatalogSnapshots(signal: AbortSignal, snapshotId: string): Promise<CatalogSnapshotsResponse> {
   try {
-    const res = await requestJson<CatalogSnapshotsResponse>(`${BASE_URL}/snapshots`, {
+    const res = await requestJson<CatalogSnapshotsResponse>(`${BASE_URL}/snapshots?snapshot_id=${encodeURIComponent(snapshotId)}`, {
       method: 'GET',
       timeoutMs: DEFAULT_TIMEOUT_MS,
       signal,

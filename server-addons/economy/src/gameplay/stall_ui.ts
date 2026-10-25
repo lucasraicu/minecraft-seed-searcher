@@ -1,0 +1,870 @@
+/**
+ * Central Bank & Player Economy — Market Stall UI & Shop Interactions
+ * Implements stall claiming, owner listing (delist/reprice/list/abandon),
+ * and buyer purchase flows with strict inventory reacquisition and milestone #8 triggers.
+ */
+
+import {
+  ActionFormData,
+  MessageFormData,
+  ModalFormData,
+  type ActionFormResponse,
+  type MessageFormResponse,
+  type ModalFormResponse,
+} from "@minecraft/server-ui";
+import { type Player, type Block, type EntityInventoryComponent } from "@minecraft/server";
+import { isPortableItem } from "./portable_items.js";
+import type {
+  EconomyPlatform,
+  StallRecord,
+  LotRecord,
+} from "./types.js";
+import {
+  SessionManager,
+  sanitizeDisplayName,
+  validateIntegerText,
+  isPlayerInProximity,
+} from "./validation.js";
+import type { ServerMilestonesCompanion } from "./advancements.js";
+
+/**
+ * Compares an original scanned ItemStack with a fresh ItemStack at listing confirmation.
+ * Verifies observable properties: typeId, nameTag, amount, lore, durability damage,
+ * canPlaceOn, canDestroy, and dynamic properties without relying on isStackableWith (which
+ * returns false for unstackable items such as tools, books, maps, and weapons).
+ *
+ * NOTE ON UNOBSERVABLE PAYLOAD LIMITS:
+ * Bedrock Scripting API ItemStacks do not expose raw unobservable NBT payloads (e.g. internal
+ * potion effects or complex firework data). Comparison checks all SDK-accessible fields.
+ */
+function matchesOriginalItem(original: any, fresh: any): boolean {
+  if (!original || !fresh) return false;
+  try {
+    const view = (item: any) => ({
+      typeId: item.typeId, nameTag: item.nameTag, amount: item.amount,
+      lore: item.getLore?.() ?? [],
+      damage: item.getComponent?.("minecraft:durability")?.damage,
+      enchantments: (item.getComponent?.("minecraft:enchantable")?.getEnchantments?.() ?? [])
+        .map((e: any) => `${e.type.id}:${e.level}`).sort(),
+      canPlaceOn: [...(item.getCanPlaceOn?.() ?? [])].sort(),
+      canDestroy: [...(item.getCanDestroy?.() ?? [])].sort(),
+      properties: [...(item.getDynamicPropertyIds?.() ?? [])].sort().map((id: string) => {
+        const value = item.getDynamicProperty(id);
+        return [id, typeof value === "object" && value !== null ? { x: value.x, y: value.y, z: value.z } : value];
+      }),
+    });
+    if (JSON.stringify(view(original)) !== JSON.stringify(view(fresh))) return false;
+    // Stackable items permit the engine's stronger opaque metadata comparison.
+    if (original.isStackable === true && fresh.isStackable === true) return original.isStackableWith(fresh);
+    return true;
+  } catch { return false; }
+}
+
+/**
+ * Handles block interaction on a registered market stall chest.
+ */
+export async function handleStallInteraction(
+  player: Player,
+  block: Block,
+  platform: EconomyPlatform,
+  milestonesCompanion?: ServerMilestonesCompanion
+): Promise<void> {
+  if (!player.isValid) return;
+
+  const stallMeta = platform.bank.stallAt(block);
+  if (!stallMeta) return;
+
+  if (!SessionManager.acquire(player, "stall")) {
+    player.sendMessage("§e[Market Stall] You already have an open menu.");
+    return;
+  }
+
+  const playerId = player.id;
+  try {
+    const accountId = platform.account(player);
+    const ledger = platform.engine.getLedger();
+    const stall = ledger.stalls.get(stallMeta.id);
+
+    if (!stall) {
+      // Unclaimed stall
+      if (!platform.bank.canMutate(player)) {
+        await showNotice(
+          player,
+          "§cStall Inactive",
+          "Market stall interactions are currently unavailable (bank maintenance, uncommissioned, or gateway paused)."
+        );
+        return;
+      }
+      await handleClaimFlow(player, stallMeta.id, stallMeta.location, platform);
+    } else if (stall.ownerAccountId === accountId) {
+      // Owner interaction
+      await handleOwnerMenu(player, stall, stallMeta.location, platform, milestonesCompanion);
+    } else {
+      // Buyer interaction (allows readonly catalog browsing during maintenance)
+      await handleBuyerMenu(player, stall, stallMeta.location, platform);
+    }
+  } finally {
+    SessionManager.release(playerId);
+  }
+}
+
+/**
+ * Stall Claiming Flow
+ */
+async function handleClaimFlow(
+  player: Player,
+  stallId: string,
+  location: { dimension: string; x: number; y: number; z: number },
+  platform: EconomyPlatform
+): Promise<void> {
+  if (!player.isValid) return;
+  const accountId = platform.account(player);
+
+  let draftName = `${player.name}'s Shop`;
+  let sanitized = "";
+
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const prompt = attempt > 0
+      ? "§cStall name cannot be empty.\n§rEnter a display name for your new stall (max 24 characters):"
+      : "Enter a display name for your new stall (max 24 characters):";
+
+    const modal = new ModalFormData()
+      .title("§6Claim Market Stall")
+      .textField(prompt, "e.g. Diamond Emporium", { defaultValue: draftName })
+      .submitButton("Confirm Claim");
+
+    const res: ModalFormResponse = await modal.show(player);
+    if (res.canceled || !res.formValues) return;
+
+    const rawName = String(res.formValues[0] ?? "");
+    draftName = rawName;
+    sanitized = sanitizeDisplayName(rawName, 24);
+    if (sanitized.length > 0) break;
+    if (attempt === 4) {
+      player.sendMessage("§cStall name cannot be empty.");
+      return;
+    }
+  }
+
+  // Confirmation
+  const confirm = new MessageFormData()
+    .title("§6Confirm Stall Claim")
+    .body(
+      `§eClaim Details:\n\n` +
+      `§7Stall ID: §f${stallId}\n` +
+      `§7Shop Name: §f${sanitized}\n` +
+      `§7Owner: §f${player.name}\n\n` +
+      `§fClaim this market stall?`
+    )
+    .button1("§aClaim Stall")
+    .button2("§cCancel");
+
+  const confirmRes: MessageFormResponse = await confirm.show(player);
+  if (confirmRes.selection !== 0) return;
+
+  // REACQUIRE AFTER AWAIT
+  if (!player.isValid) return;
+  if (!isPlayerInProximity(player, location, 8)) {
+    player.sendMessage("§cClaim failed: you moved too far from the market stall.");
+    return;
+  }
+  if (!platform.bank.canMutate(player)) {
+    player.sendMessage("§cClaim failed: bank conditions changed.");
+    return;
+  }
+
+  const claimRes = platform.engine.claimStall(accountId, stallId, sanitized, location);
+  if (!claimRes.ok) {
+    player.sendMessage(`§cClaim failed: ${claimRes.error.message}`);
+    return;
+  }
+
+  platform.bank.refreshDisplays();
+  player.sendMessage(`§a[Market Stall] Successfully claimed §f${sanitized}§a! Tap again to manage your listings.`);
+}
+
+/**
+ * Owner Management Menu
+ */
+async function handleOwnerMenu(
+  player: Player,
+  stall: StallRecord,
+  stallLocation: { dimension: string; x: number; y: number; z: number },
+  platform: EconomyPlatform,
+  milestonesCompanion?: ServerMilestonesCompanion
+): Promise<void> {
+  if (!player.isValid) return;
+
+  const activeLotCount = stall.lotIds.filter(id=>platform.engine.getLedger().lots.get(id)?.status === "ACTIVE").length;
+  const account = platform.engine.getAccount(stall.ownerAccountId);
+  const grossSales = account?.lifetimeSalesCoins ?? 0;
+
+  const form = new ActionFormData()
+    .title(`§6Stall: ${stall.displayName}`)
+    .body(
+      `§7Stall ID: §8${stall.stallId}\n` +
+      `§7Active Listings: §e${activeLotCount} / ${platform.engine.getConfig().maxLotsPerStall}\n` +
+      `§7Lifetime sales (since bank upgrade): §6${grossSales} coins\n\n` +
+      `§fSelect a management action:`
+    )
+    .button("§aView Active Listings\n§8Reprice or delist items", "textures/items/book_written")
+    .button("§6List New Lot\n§8Offer an item from inventory", "textures/items/emerald")
+    .button("§eRename Stall\n§8Update shop display name", "textures/items/sign")
+    .button("§cAbandon Stall\n§8Close shop and return goods", "textures/ui/cancel");
+
+  const res: ActionFormResponse = await form.show(player);
+  if (res.canceled || res.selection === undefined) return;
+
+  switch (res.selection) {
+    case 0:
+      await handleOwnerListingsList(player, stall, stallLocation, platform);
+      break;
+    case 1:
+      await handleOwnerCreateListing(player, stall, stallLocation, platform, milestonesCompanion);
+      break;
+    case 2:
+      await handleOwnerRename(player, stall, stallLocation, platform);
+      break;
+    case 3:
+      await handleOwnerAbandon(player, stall, stallLocation, platform);
+      break;
+  }
+}
+
+/**
+ * Displays active listings for the stall owner to reprice or delist.
+ */
+async function handleOwnerListingsList(
+  player: Player,
+  stall: StallRecord,
+  stallLocation: { dimension: string; x: number; y: number; z: number },
+  platform: EconomyPlatform
+): Promise<void> {
+  if (!player.isValid) return;
+  const ledger = platform.engine.getLedger();
+
+  const lots: LotRecord[] = [];
+  for (const lotId of stall.lotIds) {
+    const lot = ledger.lots.get(lotId);
+    if (lot && lot.status === "ACTIVE") {
+      lots.push(lot);
+    }
+  }
+
+  if (lots.length === 0) {
+    await showNotice(player, "§6Active Listings", "You currently have no active items listed in this stall.");
+    return;
+  }
+
+  const form = new ActionFormData()
+    .title("§6Your Active Listings")
+    .body(`§7Select an item to reprice or delist:`);
+
+  for (const lot of lots) {
+    const name = lot.itemPreview.nameTag || lot.itemPreview.typeId;
+    form.button(`§f${name} x${lot.count}\n§6${lot.priceCoins} coins`, "textures/items/chest");
+  }
+
+  const res: ActionFormResponse = await form.show(player);
+  if (res.canceled || res.selection === undefined) return;
+
+  const selectedLot = lots[res.selection];
+  if (!selectedLot) return;
+
+  await handleLotOptions(player, selectedLot, stall, stallLocation, platform);
+}
+
+/**
+ * Owner options for a specific listing: Reprice or Delist.
+ */
+async function handleLotOptions(
+  player: Player,
+  lot: LotRecord,
+  stall: StallRecord,
+  stallLocation: { dimension: string; x: number; y: number; z: number },
+  platform: EconomyPlatform
+): Promise<void> {
+  if (!player.isValid) return;
+  const itemName = lot.itemPreview.nameTag || lot.itemPreview.typeId;
+
+  const form = new ActionFormData()
+    .title(`§6Listing: ${itemName}`)
+    .body(
+      `§7Item: §f${itemName} x${lot.count}\n` +
+      `§7Current Price: §6${lot.priceCoins} coins\n` +
+      `§7Revision: §8${lot.revision}\n\n` +
+      `§fChoose an action:`
+    )
+    .button("§eReprice Lot\n§8Change coin price", "textures/items/gold_ingot")
+    .button("§cDelist Lot\n§8Return item to inventory", "textures/ui/cancel");
+
+  const res: ActionFormResponse = await form.show(player);
+  if (res.canceled || res.selection === undefined) return;
+
+  if (res.selection === 0) {
+    // Reprice
+    let draftPrice = String(lot.priceCoins);
+    let validatedPrice: ReturnType<typeof validateIntegerText> = { valid: false, error: "" };
+
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const prompt = validatedPrice.error
+        ? `§c${validatedPrice.error}\n§rEnter new integer price (1–9999 coins for entire lot of ${lot.count} items):`
+        : `Enter new integer price (1–9999 coins for entire lot of ${lot.count} items):`;
+
+      const modal = new ModalFormData()
+        .title("§eReprice Lot")
+        .textField(prompt, "1–9999", { defaultValue: draftPrice })
+        .submitButton("Confirm New Price");
+
+      const modalRes: ModalFormResponse = await modal.show(player);
+      if (modalRes.canceled || !modalRes.formValues) return;
+
+      const rawPrice = String(modalRes.formValues[0] ?? "");
+      draftPrice = rawPrice;
+      validatedPrice = validateIntegerText(rawPrice, 1, 9999, "Price");
+      if (validatedPrice.valid) break;
+      if (attempt === 4) {
+        player.sendMessage(`§c${validatedPrice.error}`);
+        return;
+      }
+    }
+
+    if (!validatedPrice.valid) return;
+    const confirm = new MessageFormData()
+      .title("§eConfirm Reprice")
+      .body(
+        `§7Item: §f${itemName} x${lot.count}\n` +
+        `§7Old Price: §6${lot.priceCoins} coins (whole lot)\n` +
+        `§7New Price: §6${validatedPrice.value} coins (whole lot)\n\n` +
+        `§fConfirm price update?`
+      )
+      .button1("§aUpdate Price")
+      .button2("§cCancel");
+
+    const cRes: MessageFormResponse = await confirm.show(player);
+    if (cRes.selection !== 0) return;
+
+    // REACQUIRE AFTER AWAIT
+    if (!player.isValid) return;
+    if (!isPlayerInProximity(player, stallLocation, 8)) {
+      player.sendMessage("§cReprice failed: you moved too far from the market stall.");
+      return;
+    }
+    if (!platform.bank.canMutate(player)) {
+      player.sendMessage("§cReprice failed: bank conditions changed.");
+      return;
+    }
+
+    const accountId = platform.account(player);
+    const repriceRes = platform.engine.repriceLot(
+      accountId,
+      lot.lotId,
+      validatedPrice.value,
+      lot.revision
+    );
+
+    if (!repriceRes.ok) {
+      player.sendMessage(`§cReprice failed: ${repriceRes.error.message}`);
+      return;
+    }
+
+    platform.bank.refreshDisplays();
+    player.sendMessage(`§a[Market Stall] Lot repriced to §6${validatedPrice.value} coins§a.`);
+  } else if (res.selection === 1) {
+    // Delist
+    const confirm = new MessageFormData()
+      .title("§cConfirm Delist")
+      .body(
+        `§7Item: §f${itemName} x${lot.count}\n` +
+        `§7Price: §6${lot.priceCoins} coins\n\n` +
+        `§fDelist this lot and return the items to your inventory?`
+      )
+      .button1("§cDelist Lot")
+      .button2("§7Cancel");
+
+    const cRes: MessageFormResponse = await confirm.show(player);
+    if (cRes.selection !== 0) return;
+
+    // REACQUIRE AFTER AWAIT
+    if (!player.isValid) return;
+    if (!isPlayerInProximity(player, stallLocation, 8)) {
+      player.sendMessage("§cDelist failed: you moved too far from the market stall.");
+      return;
+    }
+    if (!platform.bank.canMutate(player)) {
+      player.sendMessage("§cDelist failed: bank conditions changed.");
+      return;
+    }
+
+    const accountId = platform.account(player);
+    const delistRes = platform.engine.delistLot(accountId, lot.lotId, lot.revision);
+    if (!delistRes.ok) {
+      player.sendMessage(`§cDelist failed: ${delistRes.error.message}`);
+      return;
+    }
+
+    platform.bank.refreshDisplays();
+    player.sendMessage(`§a[Market Stall] Lot delisted. Returned §f${delistRes.value.returnedCount} items§a.`);
+  }
+}
+
+/**
+ * Listing a new lot from the owner's inventory.
+ */
+async function handleOwnerCreateListing(
+  player: Player,
+  stall: StallRecord,
+  stallLocation: { dimension: string; x: number; y: number; z: number },
+  platform: EconomyPlatform,
+  milestonesCompanion?: ServerMilestonesCompanion
+): Promise<void> {
+  if (!player.isValid) return;
+
+  if (stall.lotIds.length >= 10) {
+    await showNotice(player, "§cListing Limit Reached", "This stall already has the maximum of 10 active listings.");
+    return;
+  }
+
+  let draftQty = "1";
+  let draftPrice = "10";
+  let trackedItemOriginal: any = null;
+  let trackedSlot = -1;
+  let inlineError = "";
+
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const invComp = player.getComponent("minecraft:inventory") as EntityInventoryComponent | undefined;
+    if (!invComp || !invComp.container) {
+      player.sendMessage("§cUnable to access player inventory.");
+      return;
+    }
+
+    const container = invComp.container;
+    const eligibleSlots: {
+      slot: number;
+      typeId: string;
+      nameTag?: string;
+      amount: number;
+      originalItem: any;
+    }[] = [];
+
+    for (let slot = 0; slot < container.size; slot++) {
+      const item = container.getItem(slot);
+      if (item && !isPortableItem(item)) {
+        const cloned = typeof (item as any).clone === "function" ? (item as any).clone() : item;
+        eligibleSlots.push({
+          slot,
+          typeId: item.typeId,
+          nameTag: item.nameTag,
+          amount: item.amount,
+          originalItem: cloned,
+        });
+      }
+    }
+
+    if (eligibleSlots.length === 0) {
+      await showNotice(player, "§cNo Items", "You do not have any eligible items in your inventory to sell.");
+      return;
+    }
+
+    let defaultIndex = 0;
+    if (trackedItemOriginal !== null) {
+      const sameSlotIdx = eligibleSlots.findIndex(
+        (s) => s.slot === trackedSlot && matchesOriginalItem(trackedItemOriginal, s.originalItem)
+      );
+      if (sameSlotIdx !== -1) {
+        defaultIndex = sameSlotIdx;
+      } else {
+        const fallbackIdx = eligibleSlots.findIndex((s) => matchesOriginalItem(trackedItemOriginal, s.originalItem));
+        if (fallbackIdx !== -1) {
+          defaultIndex = fallbackIdx;
+        } else if (inlineError) {
+          player.sendMessage("§cThe selected item changed. Open a new listing to select it again; no items were removed.");
+          return;
+        }
+      }
+    }
+
+    const slotOptions = eligibleSlots.map(
+      (s) => `Slot ${s.slot}: ${s.nameTag || s.typeId} (x${s.amount})`
+    );
+
+    const prompt = inlineError ? `§c${inlineError}\n§rSelect item from inventory:` : "Select item from inventory:";
+
+    const modal = new ModalFormData()
+      .title("§6List Item For Sale")
+      .dropdown(prompt, slotOptions, { defaultValueIndex: Math.min(defaultIndex, slotOptions.length - 1) })
+      .textField("Quantity to sell (1 to stack count):", "1", { defaultValue: draftQty })
+      .textField("Total price for the entire lot (1–9999 coins):", "10", { defaultValue: draftPrice })
+      .submitButton("Review Listing");
+
+    const modalRes: ModalFormResponse = await modal.show(player);
+    if (modalRes.canceled || !modalRes.formValues) return;
+
+    const selectedIndex = typeof modalRes.formValues[0] === "number" ? modalRes.formValues[0] : 0;
+    const chosenSlotMeta = eligibleSlots[selectedIndex];
+    if (!chosenSlotMeta) return;
+
+    const rawQty = String(modalRes.formValues[1] ?? "");
+    const rawPrice = String(modalRes.formValues[2] ?? "");
+    draftQty = rawQty;
+    draftPrice = rawPrice;
+    trackedItemOriginal = chosenSlotMeta.originalItem;
+    trackedSlot = chosenSlotMeta.slot;
+
+    const validatedQty = validateIntegerText(rawQty, 1, chosenSlotMeta.amount, "Quantity");
+    if (!validatedQty.valid) {
+      inlineError = validatedQty.error;
+      continue;
+    }
+
+    const validatedPrice = validateIntegerText(rawPrice, 1, 9999, "Price");
+    if (!validatedPrice.valid) {
+      inlineError = validatedPrice.error;
+      continue;
+    }
+
+    const listingQty = validatedQty.value;
+    const listingPrice = validatedPrice.value;
+
+    // Confirmation dialog
+    const itemName = chosenSlotMeta.nameTag || chosenSlotMeta.typeId;
+    const confirm = new MessageFormData()
+      .title("§6Confirm Listing")
+      .body(
+        `§eListing Summary:\n\n` +
+        `§7Item: §f${itemName} x${listingQty}\n` +
+        `§7Slot: §8${chosenSlotMeta.slot}\n` +
+        `§7Price for Entire Lot: §6${listingPrice} coins (whole lot)\n\n` +
+        `§fPlace this lot into Central Bank escrow?`
+      )
+      .button1("§aConfirm Listing")
+      .button2("§cCancel");
+
+    const confirmRes: MessageFormResponse = await confirm.show(player);
+    if (confirmRes.selection !== 0) return;
+
+    // CRITICAL RULE: REACQUIRE AFTER EVERY AWAIT
+    if (!player.isValid) return;
+    if (!isPlayerInProximity(player, stallLocation, 8)) {
+      player.sendMessage("§cListing failed: you moved too far from the market stall.");
+      return;
+    }
+    if (!platform.bank.canMutate(player)) {
+      player.sendMessage("§cListing failed: bank conditions changed.");
+      return;
+    }
+
+    const accountId = platform.account(player);
+    const freshStack = platform.inventory.selectStack(accountId, chosenSlotMeta.slot);
+    if (
+      !freshStack ||
+      !matchesOriginalItem(chosenSlotMeta.originalItem, freshStack) ||
+      freshStack.amount < listingQty
+    ) {
+      player.sendMessage("§cListing failed: the selected item slot was moved or modified.");
+      return;
+    }
+
+    const listRes = platform.engine.listLot(
+      accountId,
+      stall.stallId,
+      freshStack,
+      listingPrice,
+      listingQty
+    );
+
+    if (!listRes.ok) {
+      player.sendMessage(`§cListing failed: ${listRes.error.message}`);
+      return;
+    }
+
+    platform.bank.refreshDisplays();
+    player.sendMessage(
+      `§a[Market Stall] Successfully listed §f${itemName} x${listingQty} §afor §6${listingPrice} coins (whole lot)§a!`
+    );
+
+    // Check Milestone #8 trigger!
+    if (listRes.value.firstListingMilestonePending && milestonesCompanion) {
+      milestonesCompanion.awardMilestone8(player, accountId);
+    }
+    return;
+  }
+}
+
+/**
+ * Stall Renaming Flow
+ */
+async function handleOwnerRename(
+  player: Player,
+  stall: StallRecord,
+  stallLocation: { dimension: string; x: number; y: number; z: number },
+  platform: EconomyPlatform
+): Promise<void> {
+  if (!player.isValid) return;
+
+  let draftName = stall.displayName;
+  let sanitized = "";
+
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const prompt = attempt > 0
+      ? "§cStall name cannot be empty.\n§rNew Shop Name (max 24 characters):"
+      : "New Shop Name (max 24 characters):";
+
+    const modal = new ModalFormData()
+      .title("§eRename Market Stall")
+      .textField(prompt, "Stall name", { defaultValue: draftName })
+      .submitButton("Update Name");
+
+    const res: ModalFormResponse = await modal.show(player);
+    if (res.canceled || !res.formValues) return;
+
+    const rawName = String(res.formValues[0] ?? "");
+    draftName = rawName;
+    sanitized = sanitizeDisplayName(rawName, 24);
+    if (sanitized.length > 0) break;
+    if (attempt === 4) {
+      player.sendMessage("§cStall name cannot be empty.");
+      return;
+    }
+  }
+
+  // REACQUIRE AFTER AWAIT
+  if (!player.isValid) return;
+  if (!isPlayerInProximity(player, stallLocation, 8)) {
+    player.sendMessage("§cRename failed: you moved too far from the market stall.");
+    return;
+  }
+  if (!platform.bank.canMutate(player)) {
+    player.sendMessage("§cRename failed: bank conditions changed.");
+    return;
+  }
+
+  const accountId = platform.account(player);
+  const renameRes = platform.engine.renameStall(accountId, stall.stallId, sanitized);
+  if (!renameRes.ok) {
+    player.sendMessage(`§cRename failed: ${renameRes.error.message}`);
+    return;
+  }
+
+  platform.bank.refreshDisplays();
+  player.sendMessage(`§a[Market Stall] Renamed stall to §f${sanitized}§a.`);
+}
+
+/**
+ * Stall Abandonment Flow
+ */
+async function handleOwnerAbandon(
+  player: Player,
+  stall: StallRecord,
+  stallLocation: { dimension: string; x: number; y: number; z: number },
+  platform: EconomyPlatform
+): Promise<void> {
+  if (!player.isValid) return;
+
+  const confirm = new MessageFormData()
+    .title("§c⚠ Abandon Market Stall")
+    .body(
+      `§cWarning: Abandoning your stall will relinquish your ownership immediately.\n\n` +
+      `§7All ${stall.lotIds.length} active listing(s) will be closed.\n` +
+      `§7Unsold goods will be returned to your inventory or recovery vault.\n\n` +
+      `§fAre you sure you want to abandon this stall?`
+    )
+    .button1("§cAbandon Stall")
+    .button2("§7Cancel");
+
+  const res: MessageFormResponse = await confirm.show(player);
+  if (res.selection !== 0) return;
+
+  // REACQUIRE AFTER AWAIT
+  if (!player.isValid) return;
+  if (!isPlayerInProximity(player, stallLocation, 8)) {
+    player.sendMessage("§cAbandon failed: you moved too far from the market stall.");
+    return;
+  }
+  if (!platform.bank.canMutate(player)) {
+    player.sendMessage("§cAbandon failed: bank conditions changed.");
+    return;
+  }
+
+  const accountId = platform.account(player);
+  const abandonRes = platform.engine.abandonStall(accountId, stall.stallId);
+  if (!abandonRes.ok) {
+    player.sendMessage(`§cAbandon failed: ${abandonRes.error.message}`);
+    return;
+  }
+
+  platform.bank.refreshDisplays();
+  player.sendMessage("§e[Market Stall] You have abandoned this market stall. Unsold goods have been safely returned.");
+}
+
+/**
+ * Buyer Catalog & Purchase Flow
+ */
+async function handleBuyerMenu(
+  player: Player,
+  stall: StallRecord,
+  stallLocation: { dimension: string; x: number; y: number; z: number },
+  platform: EconomyPlatform
+): Promise<void> {
+  if (!player.isValid) return;
+  const ledger = platform.engine.getLedger();
+
+  const lots: LotRecord[] = [];
+  for (const lotId of stall.lotIds) {
+    const lot = ledger.lots.get(lotId);
+    if (lot && lot.status === "ACTIVE") {
+      lots.push(lot);
+    }
+  }
+
+  const ownerAccount = platform.engine.getAccount(stall.ownerAccountId);
+  const ownerName = ownerAccount?.displayName || "Unknown Merchant";
+
+  if (lots.length === 0) {
+    await showNotice(
+      player,
+      `§6${stall.displayName}`,
+      `§7Owner: §e${ownerName}\n\n§8(No items currently listed for sale in this stall)`
+    );
+    return;
+  }
+
+  const form = new ActionFormData()
+    .title(`§6${stall.displayName}`)
+    .body(`§7Merchant: §e${ownerName}\n§fSelect an item to purchase:`);
+
+  for (const lot of lots) {
+    const name = lot.itemPreview.nameTag || lot.itemPreview.typeId;
+    form.button(`§f${name} x${lot.count}\n§6${lot.priceCoins} coins`, "textures/items/chest");
+  }
+
+  const res: ActionFormResponse = await form.show(player);
+  if (res.canceled || res.selection === undefined) return;
+
+  const chosenLot = lots[res.selection];
+  if (!chosenLot) return;
+
+  await handleBuyerPurchaseConfirmation(player, chosenLot, stall, stallLocation, platform);
+}
+
+/**
+ * Purchase confirmation dialog for buyer.
+ */
+async function handleBuyerPurchaseConfirmation(
+  player: Player,
+  lot: LotRecord,
+  stall: StallRecord,
+  stallLocation: { dimension: string; x: number; y: number; z: number },
+  platform: EconomyPlatform
+): Promise<void> {
+  if (!player.isValid) return;
+
+  const buyerAccountId = platform.account(player);
+  if (buyerAccountId === stall.ownerAccountId) {
+    player.sendMessage("§cPurchase failed: you cannot purchase items from your own stall.");
+    return;
+  }
+
+  const balRes = platform.engine.getBalance(buyerAccountId);
+  if (!balRes.ok) { player.sendMessage(`§cAccount unavailable: ${balRes.error.message}`); return; }
+  const buyerCoins = balRes.value.coins;
+
+  if (buyerCoins < lot.priceCoins) {
+    player.sendMessage(
+      `§cPurchase unavailable: insufficient coin balance (price: §6${lot.priceCoins} coins§c, balance: §6${buyerCoins} coins§c).`
+    );
+    return;
+  }
+
+  const itemName = lot.itemPreview.nameTag || lot.itemPreview.typeId;
+  let metadataSummary = "";
+
+  if (lot.itemPreview.enchantmentsSummary && lot.itemPreview.enchantmentsSummary.length > 0) {
+    metadataSummary += `\n§dEnchantments: §7${lot.itemPreview.enchantmentsSummary.join(", ")}`;
+  }
+  if (lot.itemPreview.damage !== undefined && lot.itemPreview.maxDamage) {
+    metadataSummary += `\n§7Durability: §f${lot.itemPreview.maxDamage - lot.itemPreview.damage} / ${lot.itemPreview.maxDamage}`;
+  }
+  if (lot.itemPreview.lore && lot.itemPreview.lore.length > 0) {
+    metadataSummary += `\n§7Lore: §o${lot.itemPreview.lore.join(" ")}§r`;
+  }
+
+  const confirm = new MessageFormData()
+    .title("§6Confirm Purchase")
+    .body(
+      `§ePurchase Summary:\n\n` +
+      `§7Item: §f${itemName} x${lot.count}${metadataSummary}\n\n` +
+      `§7Price for Entire Lot: §6${lot.priceCoins} coins (whole lot)\n` +
+      `§7Available: §6${buyerCoins} coins\n` +
+      `§7Available after purchase: §6${buyerCoins - lot.priceCoins} coins\n\n` +
+      `§fConfirm purchase?`
+    )
+    .button1("§aConfirm Purchase")
+    .button2("§cCancel");
+
+  const cRes: MessageFormResponse = await confirm.show(player);
+  if (cRes.selection !== 0) return;
+
+  // REACQUIRE AFTER AWAIT
+  if (!player.isValid) return;
+  if (!isPlayerInProximity(player, stallLocation, 8)) {
+    player.sendMessage("§cPurchase failed: you moved too far from the market stall.");
+    return;
+  }
+  if (!platform.bank.canMutate(player)) {
+    player.sendMessage("§cPurchase failed: bank conditions changed.");
+    return;
+  }
+
+  const ledger = platform.engine.getLedger();
+  const currentLot = ledger.lots.get(lot.lotId);
+  if (!currentLot || currentLot.status !== "ACTIVE" || currentLot.stallId !== stall.stallId) {
+    player.sendMessage("§cPurchase failed: this lot is no longer available.");
+    return;
+  }
+
+  const freshBuyerAccountId = platform.account(player);
+  if (freshBuyerAccountId === stall.ownerAccountId) {
+    player.sendMessage("§cPurchase failed: you cannot purchase items from your own stall.");
+    return;
+  }
+
+  const freshBalRes = platform.engine.getBalance(freshBuyerAccountId);
+  if (!freshBalRes.ok) { player.sendMessage(`§cAccount unavailable: ${freshBalRes.error.message}`); return; }
+  const freshBuyerCoins = freshBalRes.value.coins;
+  if (freshBuyerCoins < currentLot.priceCoins) {
+    player.sendMessage("§cPurchase failed: insufficient coin balance.");
+    return;
+  }
+
+  // Execute buyLot with expectedRevision and expectedPrice checks
+  const buyRes = platform.engine.buyLot(freshBuyerAccountId, currentLot.lotId, {
+    expectedRevision: currentLot.revision,
+    expectedPrice: currentLot.priceCoins,
+  });
+
+  if (!buyRes.ok) {
+    player.sendMessage(`§cPurchase failed: ${buyRes.error.message}`);
+    return;
+  }
+
+  platform.bank.refreshDisplays();
+
+  if (buyRes.value.quarantined) {
+    player.sendMessage(
+      `§e[Market Stall] Purchase successful! However, your inventory had insufficient space for the item, so it was placed in the Central Bank recovery vault (Recovery ID: §8${buyRes.value.recoveryId}§e).`
+    );
+  } else {
+    player.sendMessage(
+      `§a[Market Stall] Successfully purchased §f${itemName} x${buyRes.value.count} §afor §6${buyRes.value.priceCoins} coins§a!`
+    );
+  }
+}
+
+/**
+ * Utility helper to display a simple notice message.
+ */
+async function showNotice(player: Player, title: string, body: string): Promise<void> {
+  const form = new MessageFormData().title(title).body(body).button1("OK").button2("Close");
+  await form.show(player);
+}

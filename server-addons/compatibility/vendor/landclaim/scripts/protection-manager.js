@@ -1,0 +1,457 @@
+import { world, system } from "@minecraft/server";
+import { ALL_DATA, isStorageReady, saveAllData, getClaimAt, getPlayerData } from "./database.js";
+import { INSPECTOR_TOOL, CLICK_DELAY_MS, PROTECTED_BLOCKS, CLAIM_DEPTH, DEFAULT_CLAIM_TOOL, SHOW_BORDER_PARTICLES_ON_ENTRY, HEAL_IN_CLAIMS } from "./config.js";
+import { isAdmin, visualizeClaim } from "./utils.js";
+import { MessageFormData } from "@minecraft/server-ui";
+import { forceShow } from "./utils.js";
+
+export const playerSelections = new Map();
+export const adminsInClaimMode = new Set();
+export const activeClaimingPlayers = new Set();
+const lastClickTime = new Map();
+const playerLocationCache = new Map();
+
+function unavailable(event) {
+    if (isStorageReady() || event.player?.dimension.id !== "minecraft:overworld") return false;
+    event.cancel = true;
+    system.run(() => event.player.sendMessage("§cClaim storage unavailable; building and interactions are paused until restored."));
+    return true;
+}
+
+export function initializeProtection() {
+
+    world.afterEvents.playerPlaceBlock.subscribe(ev => {
+        const { block, player } = ev;
+        const key = `log:${block.dimension.id}:${block.location.x},${block.location.y},${block.location.z}`;
+        const legacyKey = `log:${block.location.x},${block.location.y},${block.location.z}`;
+        const value = `${player.name}|${Date.now()}`;
+        system.run(() => {
+            try { world.setDynamicProperty(key, value); } catch (e) { }
+            if (block.dimension.id === "minecraft:overworld") {
+                try { world.setDynamicProperty(legacyKey, undefined); } catch (e) { }
+            }
+        });
+    });
+
+    world.beforeEvents.playerBreakBlock.subscribe(ev => {
+        if (unavailable(ev)) return;
+        const { player, block, itemStack } = ev;
+        const tool = ALL_DATA.globalSettings.claimTool || DEFAULT_CLAIM_TOOL;
+        const isClaiming = activeClaimingPlayers.has(player.name) || adminsInClaimMode.has(player.name);
+
+        if (itemStack?.typeId === tool || isClaiming) {
+            ev.cancel = true;
+            const now = Date.now();
+            if (now - (lastClickTime.get(player.name) || 0) < CLICK_DELAY_MS) return;
+            lastClickTime.set(player.name, now);
+            system.run(() => handleClaimTool(player, block.location));
+            return;
+        }
+
+        const claim = getClaimAt(block.location, block.dimension.id);
+        if (claim && claim.owner !== player.name && ((claim.banned || []).includes(player.name) || !claim.members || !claim.members.includes(player.name)) && !isAdmin(player)) {
+            ev.cancel = true;
+            system.run(() => showHudNotice(player, `§cYou cannot break blocks in '${claim.name}' (${claim.owner})`));
+        }
+    });
+
+    world.afterEvents.playerBreakBlock.subscribe(ev => {
+        const { block, player, brokenBlockPermutation } = ev;
+
+        const key = `log:${block.dimension.id}:${block.location.x},${block.location.y},${block.location.z}`;
+        const legacyKey = `log:${block.location.x},${block.location.y},${block.location.z}`;
+        system.run(() => {
+            try { world.setDynamicProperty(key, undefined); } catch (e) { }
+            if (block.dimension.id === "minecraft:overworld") {
+                try { world.setDynamicProperty(legacyKey, undefined); } catch (e) { }
+            }
+        });
+
+        const claim = getClaimAt(block.location, block.dimension.id);
+        if (claim) {
+            if (!claim.logs) claim.logs = [];
+
+            const blockName = brokenBlockPermutation ? brokenBlockPermutation.type.id.replace("minecraft:", "") : "unknown";
+
+            claim.logs.unshift({
+                player: player.name,
+                block: blockName,
+                x: block.location.x,
+                y: block.location.y,
+                z: block.location.z,
+                time: Date.now()
+            });
+
+            if (claim.logs.length > 25) {
+                claim.logs = claim.logs.slice(0, 25);
+            }
+
+            system.run(saveAllData);
+        }
+    });
+
+    world.beforeEvents.playerInteractWithBlock.subscribe(ev => {
+        if (unavailable(ev)) return;
+        const { player, block, itemStack } = ev;
+
+        if (itemStack?.typeId === INSPECTOR_TOOL) {
+            if (isAdmin(player)) {
+                ev.cancel = true;
+                const now = Date.now();
+                if (now - (lastClickTime.get(player.name) || 0) < CLICK_DELAY_MS) return;
+                lastClickTime.set(player.name, now);
+
+                system.run(() => {
+                    if (player.isSneaking) {
+                        const key = `log:${block.dimension.id}:${block.location.x},${block.location.y},${block.location.z}`;
+                        let logData = world.getDynamicProperty(key);
+                        if (!logData && block.dimension.id === "minecraft:overworld") {
+                            const legacyKey = `log:${block.location.x},${block.location.y},${block.location.z}`;
+                            logData = world.getDynamicProperty(legacyKey);
+                            if (logData) {
+                                try {
+                                    world.setDynamicProperty(key, logData);
+                                    world.setDynamicProperty(legacyKey, undefined);
+                                } catch (e) { }
+                            }
+                        }
+
+                        let msg = `§6=== Block History ===\n`;
+                        if (logData) {
+                            const [loggerName, timeStr] = logData.split('|');
+                            const timeDiff = Date.now() - parseInt(timeStr);
+                            const minsAgo = Math.floor(timeDiff / 60000);
+                            const hoursAgo = Math.floor(minsAgo / 60);
+                            const daysAgo = Math.floor(hoursAgo / 24);
+
+                            let timeText = `${minsAgo} mins ago`;
+                            if (daysAgo > 0) timeText = `${daysAgo} days ago`;
+                            else if (hoursAgo > 0) timeText = `${hoursAgo} hours ago`;
+                            else if (minsAgo < 1) timeText = "Just now";
+
+                            msg += `§fType: §e${block.typeId.replace("minecraft:", "")}\n`;
+                            msg += `§fPlaced By: §b${loggerName}\n`;
+                            msg += `§fWhen: §7${timeText}`;
+                        } else {
+                            msg += `§7No history found for this block.\n§8(It may have been placed before the logger was added)`;
+                        }
+                        player.sendMessage(msg);
+                    }
+                    else {
+                        const claim = getClaimAt(block.location, block.dimension.id);
+                        let msg = `§6=== 🕵️ Claim Inspector ===\n`;
+
+                        if (claim) {
+                            const width = claim.max.x - claim.min.x + 1;
+                            const length = claim.max.z - claim.min.z + 1;
+
+                            msg += `§eName: §f${claim.name}\n`;
+                            msg += `§eOwner: §b${claim.owner}\n`;
+                            msg += `§eSize: §7${width}x${length} (ID: #${claim.id})\n`;
+                            msg += `§eMembers: §f${claim.members ? claim.members.length : 0} §8| §eBanned: §c${claim.banned ? claim.banned.length : 0}\n`;
+                            msg += `§eFlags: §7PvP:${claim.flags?.pvp ? "§aOn" : "§cOff"} | TNT:${claim.flags?.tnt ? "§aOn" : "§cOff"} | Interact:${claim.flags?.interact ? "§aOn" : "§cOff"}`;
+
+                            visualizeClaim(
+                                player.dimension,
+                                { ...claim.min, y: block.location.y },
+                                { ...claim.max, y: block.location.y }
+                            );
+                        } else {
+                            msg += `§a🌲 Wilderness\n§7This land is not claimed.\n§8Coords: ${block.location.x}, ${block.location.y}, ${block.location.z}`;
+                        }
+                        player.sendMessage(msg);
+                    }
+                });
+            }
+            return;
+        }
+
+        const tool = ALL_DATA.globalSettings.claimTool || DEFAULT_CLAIM_TOOL;
+        const isClaiming = activeClaimingPlayers.has(player.name) || adminsInClaimMode.has(player.name);
+
+        if (itemStack?.typeId === tool || isClaiming) {
+            ev.cancel = true;
+            const now = Date.now();
+            if (now - (lastClickTime.get(player.name) || 0) < CLICK_DELAY_MS) {
+                return;
+            }
+            lastClickTime.set(player.name, now);
+            system.run(() => handleClaimTool(player, block.location));
+            return;
+        }
+
+        const claim = getClaimAt(block.location, block.dimension.id);
+        if (!claim) return;
+        if (claim.owner !== player.name && !isAdmin(player) && (claim.banned || []).includes(player.name)) {
+            ev.cancel = true;
+            system.run(() => player.sendMessage("§cYou are banned from this claim."));
+            return;
+        }
+
+        const isOwner = claim.owner === player.name;
+        const isMember = claim.members && claim.members.includes(player.name);
+        const canBypass = isAdmin(player);
+        if (isOwner || isMember || canBypass) {
+            return;
+        }
+
+        if (itemStack?.typeId === 'minecraft:flint_and_steel') {
+            ev.cancel = true;
+            system.run(() => showHudNotice(player, `§cYou cannot use flint and steel in '${claim.name}'.`));
+            return;
+        }
+
+        const blockId = block.typeId;
+
+        if (
+            PROTECTED_BLOCKS.has(blockId) ||
+            blockId.endsWith("shulker_box") ||
+            blockId.endsWith("barrel")
+        ) {
+            ev.cancel = true;
+            system.run(() => showHudNotice(player, `§cProtected Container.`));
+            return;
+        }
+
+        if (claim.flags && claim.flags?.interact === false) {
+            ev.cancel = true;
+            system.run(() => showHudNotice(player, `§cInteraction is disabled in '${claim.name}'.`));
+            return;
+        } else if (!claim.flags) {
+            ev.cancel = true;
+            system.run(() => showHudNotice(player, `§cInteraction is disabled in this old claim.`));
+            return;
+        }
+    });
+
+    world.beforeEvents.playerPlaceBlock.subscribe(ev => {
+        if (unavailable(ev)) return;
+        const { player, block } = ev;
+        const claim = getClaimAt(block.location, block.dimension.id);
+        if (claim && claim.owner !== player.name && ((claim.banned || []).includes(player.name) || !claim.members || !claim.members.includes(player.name)) && !isAdmin(player)) {
+            ev.cancel = true;
+            system.run(() => player.sendMessage(`§cYou cannot place blocks in '${claim.name}' (${claim.owner})`));
+        }
+    });
+
+    world.beforeEvents.explosion.subscribe(event => {
+        const allowedBlocks = event.getImpactedBlocks().filter(block => {
+            const claim = getClaimAt(block.location, block.dimension.id);
+            return isStorageReady() ? !claim : block.dimension.id !== "minecraft:overworld";
+        });
+        event.setImpactedBlocks(allowedBlocks);
+    });
+
+    world.beforeEvents.entityHurt.subscribe(event => {
+        const victim = event.hurtEntity;
+        const attacker = event.damageSource?.damagingEntity;
+        if (victim?.typeId !== "minecraft:player" || attacker?.typeId !== "minecraft:player") return;
+        const claim = getClaimAt(victim.location, victim.dimension.id);
+        if ((!isStorageReady() && victim.dimension.id === "minecraft:overworld") || claim?.flags?.pvp === false) event.cancel = true;
+    });
+
+    system.runInterval(() => {
+        if (!isStorageReady()) return;
+        for (const player of Array.from(world.getPlayers())) {
+            const claim = getClaimAt(player.location, player.dimension.id);
+
+            if (HEAL_IN_CLAIMS && claim) {
+                if (claim.owner === player.name || (claim.members && claim.members.includes(player.name))) {
+                    player.addEffect("regeneration", 60, { amplifier: 0, showParticles: false });
+                }
+            }
+        }
+    }, 20);
+
+    system.runInterval(() => {
+        if (!isStorageReady()) return;
+        for (const player of Array.from(world.getPlayers())) {
+            const playerName = player.name;
+            const currentClaim = getClaimAt(player.location, player.dimension.id);
+
+            if (currentClaim && currentClaim.banned && currentClaim.banned.includes(playerName) && !isAdmin(player)) {
+                const centerX = (currentClaim.min.x + currentClaim.max.x) / 2;
+                const centerZ = (currentClaim.min.z + currentClaim.max.z) / 2;
+                const dirX = player.location.x - centerX;
+                const dirZ = player.location.z - centerZ;
+
+                const length = Math.hypot(dirX, dirZ) || 1;
+                player.applyKnockback({ x: dirX / length * 2, z: dirZ / length * 2 }, 0.3);
+                showHudNotice(player, `§cYOU ARE BANNED FROM '${currentClaim.name}'!`);
+                player.playSound('mob.enderdragon.hit', { pitch: 0.5, volume: 0.5 });
+                continue;
+            }
+
+            const lastKnownClaim = playerLocationCache.get(playerName);
+            const isDifferentClaim = !lastKnownClaim || lastKnownClaim.id !== currentClaim?.id ||
+                lastKnownClaim.owner !== currentClaim?.owner ||
+                (lastKnownClaim.dimension || "minecraft:overworld") !== (currentClaim?.dimension || "minecraft:overworld");
+
+            if (!lastKnownClaim && currentClaim) {
+                const claimHeader = `§e~ Entering '${currentClaim.name}' (${currentClaim.owner}) ~`;
+                const welcome = (currentClaim.welcomeMessage && currentClaim.welcomeMessage.trim().length > 0)
+                    ? currentClaim.welcomeMessage.trim()
+                    : `Welcome to ${currentClaim.name}!`;
+                showHudNotice(player, `${claimHeader}\n§f${welcome}`);
+                player.playSound('random.orb', { pitch: 1.0, volume: 0.5 });
+
+                {
+                    visualizeClaim(player.dimension, { ...currentClaim.min, y: player.location.y }, { ...currentClaim.max, y: player.location.y });
+                }
+            }
+            else if (lastKnownClaim && !currentClaim) {
+                if (!lastKnownClaim.muteMessages) {
+                    const message = lastKnownClaim.farewellMessage || `§a~ Leaving '${lastKnownClaim.name}' ~`;
+                    showHudNotice(player, message);
+                    player.playSound('random.orb', { pitch: 0.5, volume: 0.5 });
+                }
+            }
+            else if (lastKnownClaim && currentClaim && isDifferentClaim) {
+                const claimHeader = `§e~ Entering '${currentClaim.name}' (${currentClaim.owner}) ~`;
+                const welcome = (currentClaim.welcomeMessage && currentClaim.welcomeMessage.trim().length > 0)
+                    ? currentClaim.welcomeMessage.trim()
+                    : `Welcome to ${currentClaim.name}!`;
+                showHudNotice(player, `${claimHeader}\n§f${welcome}`);
+                player.playSound('random.orb', { pitch: 1.0, volume: 0.5 });
+
+                {
+                    visualizeClaim(player.dimension, { ...currentClaim.min, y: player.location.y }, { ...currentClaim.max, y: player.location.y });
+                }
+            }
+            playerLocationCache.set(playerName, currentClaim);
+        }
+    }, 10);
+}
+
+function handleClaimTool(player, location) {
+    if (!isStorageReady()) return player.sendMessage("§cClaim storage unavailable.");
+    if (player.dimension.id !== "minecraft:overworld") {
+        player.sendMessage("§cClaims can only be created in the Overworld.");
+        playerSelections.delete(player.name);
+        activeClaimingPlayers.delete(player.name);
+        return;
+    }
+
+    let selection = playerSelections.get(player.name) || {};
+    const safeLocation = { x: location.x, y: location.y, z: location.z };
+
+    if (!selection.pos1) {
+        selection.pos1 = safeLocation;
+        playerSelections.set(player.name, selection);
+        player.sendMessage(`§a[Claim] Position 1 set at ${safeLocation.x}, ${safeLocation.y}, ${safeLocation.z}. Punch or Interact with another block for Corner #2.`);
+    } else {
+        selection.pos2 = safeLocation;
+        playerSelections.delete(player.name);
+
+        activeClaimingPlayers.delete(player.name);
+
+        const pData = getPlayerData(player.name);
+        const isAdminClaiming = adminsInClaimMode.has(player.name);
+        const playerClaims = ALL_DATA.claims.filter(c => c.owner === player.name);
+
+        if (!isAdminClaiming && playerClaims.length >= pData.limits.claims) {
+            return player.sendMessage(`§cYou have reached your claim limit of ${pData.limits.claims}.`);
+        }
+
+        const min = { x: Math.min(selection.pos1.x, selection.pos2.x), z: Math.min(selection.pos1.z, selection.pos2.z) };
+        const max = { x: Math.max(selection.pos1.x, selection.pos2.x), z: Math.max(selection.pos1.z, selection.pos2.z) };
+        const sizeX = max.x - min.x + 1;
+        const sizeZ = max.z - min.z + 1;
+        const maxSize = pData.limits.maxSize;
+
+        if (!isAdminClaiming && (sizeX > maxSize.x || sizeZ > maxSize.z)) {
+            return player.sendMessage(`§cClaim too large! Your max size is ${maxSize.x}x${maxSize.z}. This is ${sizeX}x${sizeZ}.`);
+        }
+
+        for (const claim of ALL_DATA.claims) {
+            if ((claim.dimension || "minecraft:overworld") !== "minecraft:overworld") continue;
+            if (max.x >= claim.min.x && min.x <= claim.max.x && max.z >= claim.min.z && min.z <= claim.max.z) {
+                if (typeof claim.baseY === 'number' && selection.pos1.y < (claim.baseY + 320) && selection.pos2.y > (claim.baseY - CLAIM_DEPTH)) {
+                    return player.sendMessage("§cThis area overlaps another claim!");
+                } else if (typeof claim.baseY !== 'number') {
+                    return player.sendMessage("§cThis area overlaps another claim!");
+                }
+            }
+        }
+
+        visualizeClaim(player.dimension, selection.pos1, selection.pos2);
+
+        system.run(async () => {
+            const form = new MessageFormData().title("Confirm Claim").body(`Create a ${sizeX}x${sizeZ} claim?`).button2("§aCreate").button1("Cancel");
+            const res = await forceShow(player, form);
+            if (res.selection === 1) {
+                if (!isStorageReady() || !player.isValid || player.dimension.id !== "minecraft:overworld" || (isAdminClaiming && !isAdmin(player))) return;
+                // Confirm against current claims and limits after the asynchronous form.
+                const limitsNow = getPlayerData(player.name).limits;
+                if (!isAdminClaiming && (ALL_DATA.claims.filter(c => c.owner === player.name).length >= limitsNow.claims || sizeX > limitsNow.maxSize.x || sizeZ > limitsNow.maxSize.z)) {
+                    return player.sendMessage("§cClaim limits changed while this menu was open. Please select the area again.");
+                }
+                if (ALL_DATA.claims.some(c => (c.dimension || "minecraft:overworld") === "minecraft:overworld" && max.x >= c.min.x && min.x <= c.max.x && max.z >= c.min.z && min.z <= c.max.z)) {
+                    return player.sendMessage("§cThis area overlaps a current claim. Please select another area.");
+                }
+                const owner = isAdminClaiming ? "Server" : player.name;
+                const ownerClaims = ALL_DATA.claims.filter(c => c.owner === owner);
+                const newId = (ownerClaims.length > 0 ? Math.max(...ownerClaims.map(c => c.id)) : 0) + 1;
+                const claimName = `${owner} Claim #${newId}`;
+                const newClaim = {
+                    id: newId,
+                    owner,
+                    name: claimName,
+                    dimension: "minecraft:overworld",
+                    min,
+                    max,
+                    baseY: Math.floor(selection.pos1.y),
+                    flags: { interact: true, tnt: false, pvp: false },
+                    tpPoint: null,
+                    isPublished: false,
+                    welcomeMessage: `Welcome to ${claimName}!`,
+                    farewellMessage: null,
+                    muteMessages: false,
+                    visitors: [],
+                    members: [],
+                    banned: [],
+                    logs: [],
+                    upvotes: [],
+                    downvotes: []
+                };
+                ALL_DATA.claims.push(newClaim);
+                if (isAdminClaiming) adminsInClaimMode.delete(player.name);
+                if (!saveAllData()) return player.sendMessage("§cClaim change was not saved. Storage is paused; ask an operator to restore or reload it.");
+                player.sendMessage(`§aClaim "${newClaim.name}" created!`);
+            } else {
+                player.sendMessage("§eClaim creation canceled.");
+                if (isAdminClaiming) adminsInClaimMode.delete(player.name);
+            }
+        });
+    }
+}
+
+/*
+╔═════════════════════════════════════════════════════════════════════════════╗
+║                                                                             ║
+║      Created by Nasa x Remix - Nasaremix studios                            ║
+║                                                                             ║
+║      CurseForge: https://curseforge.com/members/nasaremix/projects          ║
+║      MCPEDL:     https://mcpedl.com/user/nasa-x-remix/                      ║
+║      ModBay:     https://modbay.org/user/nasaxremix/                        ║
+║      Discord:    https://discord.gg/6rjTGkRBzP                              ║
+║      YouTube:    https://youtube.com/@Nasaremixstudios                      ║
+║                                                                             ║
+╚═════════════════════════════════════════════════════════════════════════════╝
+*/
+/*
+ _______                                                 .__                   __            .___.__              
+ \      \ _____    ___________    _______   ____   _____ |__|__  ___   _______/  |_ __ __  __| _/|__| ____  ______
+ /   |   \\__  \  /  ___/\__  \   \_  __ \_/ __ \ /     \|  \  \/  /  /  ___/\   __\  |  \/ __ | |  |/  _ \/  ___/
+/    |    \/ __ \_\___ \  / __ \_  |  | \/\  ___/|  Y Y  \  |>    <   \___ \  |  | |  |  / /_/ | |  (  <_> )___ \ 
+\____|__  (____  /____  >(____  /  |__|    \___  >__|_|  /__/__/\_ \ /____  > |__| |____/\____ | |__|\____/____  >
+        \/     \/     \/      \/               \/      \/         \/      \/                  \/               \/ 
+*/
+// Let the economy HUD yield while a warning or navigation message is visible.
+function showHudNotice(player, text) {
+    try {
+        system.sendScriptEvent("economy:hud_notice", JSON.stringify({ player: player.id, ticks: 80 }));
+    } catch { /* The original message still works without the economy bridge. */ }
+    player.onScreenDisplay.setActionBar(text);
+}
+

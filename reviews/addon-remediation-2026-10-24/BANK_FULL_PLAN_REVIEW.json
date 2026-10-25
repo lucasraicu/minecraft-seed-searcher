@@ -1,0 +1,77 @@
+{
+  "date": "2026-10-24",
+  "task": "Review and fully specify the bank implementation plan with improvement options",
+  "scope": "documentation only",
+  "plan": "reviews/addon-remediation-2026-10-24/BANK_IMPLEMENTATION_PLAN.md",
+  "sha256": "3d8d7497a25d5485749a67929410fba3c0a6e033e16dcbd770fb5c896b66a08f",
+  "word_count": 6842,
+  "design": {
+    "stalls": 20,
+    "double_chests_per_stall": 3,
+    "double_chests_total": 60,
+    "native_chest_blocks": 120,
+    "slots_per_stall": 162,
+    "slots_total": 3240,
+    "baseline_active_lots_per_stall": 10
+  },
+  "workers": [
+    {
+      "task_id": "55e5d5bf50e8",
+      "role": "source critique: economy",
+      "model": "gemini-3.8-flash-high",
+      "reasoning_effort": "high",
+      "state": "succeeded",
+      "process_exit": 0,
+      "denied_actions": [],
+      "acceptance": "selected findings accepted; unsafe recovery/feature assumptions rejected"
+    },
+    {
+      "task_id": "9b5a05e1272d",
+      "role": "source critique: physical bank",
+      "model": "gemini-3.8-flash-high",
+      "reasoning_effort": "high",
+      "state": "succeeded",
+      "process_exit": 0,
+      "denied_actions": [],
+      "acceptance": "selected findings accepted; unsafe placement/API/uptime claims rejected"
+    },
+    {
+      "task_id": "5d6014e937a1",
+      "role": "isolated documentation writer",
+      "model": "gemini-3.8-flash-high",
+      "reasoning_effort": "high",
+      "state": "succeeded",
+      "process_exit": 0,
+      "denied_actions": [],
+      "acceptance": "shape check passed but full rewrite rejected on semantic review; patch not applied"
+    }
+  ],
+  "verification": {
+    "document_sections": 15,
+    "fences_balanced": true,
+    "required_contracts_present": true,
+    "unsafe_draft_claims_absent": true,
+    "existing_command_paths_checked": [
+      "node server-addons/economy/tools/check.mjs typecheck",
+      "node server-addons/economy/tools/check.mjs test",
+      "node server-addons/economy/tools/check.mjs build",
+      "node server-addons/economy/tools/check.mjs validate:pack",
+      "node server-addons/economy/tools/check.mjs package",
+      "node server-addons/economy/tools/check.mjs verify:dist",
+      "python3 -m unittest discover -s server-addons/compatibility/tests -p 'test_*.py'",
+      "node --test server-addons/compatibility/tests/grave_owner_test.mjs server-addons/compatibility/tests/advancements_profile_test.mjs"
+    ],
+    "code_or_engine_tests_run": false
+  },
+  "runtime_changed": false,
+  "restart_performed": false,
+  "implementation_approval": "Existing baseline approval preserved; optional features remain unselected",
+  "open_gates": [
+    "actual upstairs fit",
+    "native pair and alias engine qualification",
+    "lossless grave fallback and full-stack protection",
+    "new migration/failure tests",
+    "actual two-device acceptance"
+  ],
+  "resolution_notes": "bank-plan-inputs/review-resolution.txt"
+}

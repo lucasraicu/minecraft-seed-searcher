@@ -1,0 +1,28 @@
+"""Explicit diagnostic entry point; never opens the live coordinator task database."""
+import asyncio,json,os,tempfile
+from pathlib import Path
+import manager
+from qualification import ensure_qualified
+
+async def main():
+    with tempfile.TemporaryDirectory(prefix='qualification-coordinator-',dir=manager.ROOT/'probes') as t:
+        manager.STATE=Path(t)/'state'
+        m=manager.Manager()
+        try:
+            spec=manager.TaskSpec(objective='Qualify synthetic headless permissions',acceptance_criteria=['Actual positive and negative evidence'],memory_mb=2048)
+            task=await m.dispatch({'action':'submit','role':'research','spec':spec.model_dump()})
+            env={k:v for k,v in os.environ.items() if k in {'PATH','LANG','LC_ALL','TERM'}}
+            env.update(PYTHONDONTWRITEBYTECODE='1',CI='1',NO_COLOR='1')
+            result=await ensure_qualified(m,task['task_id'],m.settings(),env,spec)
+            print(json.dumps(result,indent=2))
+        finally:
+            # Propagate account failures to live dispatch, without switching accounts.
+            if m.pause:
+                manager.STATE=manager.ROOT/'state'
+                from server import rpc
+                await rpc({'action':'control','operation':'pause','reason':m.pause['reason']})
+                print('Live dispatch paused after qualification account failure.')
+            m.db.close()
+            for h in list(m.log.handlers):h.close();m.log.removeHandler(h)
+
+if __name__=='__main__':asyncio.run(main())

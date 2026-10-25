@@ -5,7 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:local": "vite --mode workspace",
+    "dev:public": "vite --mode public",
     "build": "tsc -b && vite build",
+    "build:local": "tsc -b && vite build --mode workspace",
+    "build:public": "tsc -b && vite build --mode public",
+    "verify:chunks": "node scripts/verify_chunks.cjs",
     "lint": "oxlint",
     "preview": "vite preview"
   },

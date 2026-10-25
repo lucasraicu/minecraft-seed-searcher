@@ -1,9 +1,50 @@
 """Read the existing source-tree contracts, without enabling product flags."""
-from pathlib import Path
+import atexit
+from contextlib import ExitStack
 import hashlib
+import importlib.resources as ilr
 import json
+from pathlib import Path
 
-CONTRACT_ROOT = Path(__file__).resolve().parents[3] / 'docs/catalog/v1'
+_exit_stack = ExitStack()
+atexit.register(_exit_stack.close)
+
+
+def _resolve_contract_root(source_candidate: Path | None = None) -> Path:
+    """Resolve the directory containing v1 contracts as a pathlib.Path.
+
+    Checks:
+    1. Canonical editable source tree docs/catalog/v1.
+    2. Installed package resources under seed_search.catalog._contracts/v1
+       using importlib.resources and a module-lifetime ExitStack + as_file.
+    Fails clearly with FileNotFoundError if resources are missing.
+    """
+    if source_candidate is None:
+        source_candidate = Path(__file__).resolve().parents[3] / "docs" / "catalog" / "v1"
+    else:
+        source_candidate = Path(source_candidate)
+
+    if (source_candidate / "feature_registry.json").is_file():
+        return source_candidate
+
+    # Installed package via importlib.resources
+    try:
+        contracts_traversable = ilr.files("seed_search.catalog") / "_contracts"
+        if (contracts_traversable / "v1" / "feature_registry.json").is_file():
+            resolved = _exit_stack.enter_context(ilr.as_file(contracts_traversable))
+            candidate = Path(resolved) / "v1"
+            if (candidate / "feature_registry.json").is_file():
+                return candidate
+    except Exception:
+        pass
+
+    raise FileNotFoundError(
+        f"Catalog contracts not found in editable source ({source_candidate}) "
+        f"or installed package resources (seed_search.catalog._contracts/v1)"
+    )
+
+
+CONTRACT_ROOT = _resolve_contract_root()
 
 
 def canonical_json(value):
@@ -40,5 +81,3 @@ FEATURE_BY_ID_V3 = {f['id']: f for f in FEATURES_V3}
 REGISTRY_REVISION_V3 = digest(REGISTRY_V3)
 SAMPLING_PROFILES_V3 = json.loads((CONTRACT_ROOT.parent / 'v3' / 'sampling_profiles.json').read_text())
 SAMPLING_PROFILE_REVISION_V3 = digest(SAMPLING_PROFILES_V3)
-
-

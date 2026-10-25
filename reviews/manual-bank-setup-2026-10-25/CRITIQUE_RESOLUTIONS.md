@@ -1,0 +1,38 @@
+# Consolidated Critique Resolutions: Manual Bank Setup & Job Board
+
+## 1. Scope Realignment & Migration Policy
+- **Derived Template Only**: All live-block patching, live geometry removal, and active bank migrations are completely rejected. Per `SCOPE_ADDITIONS.md`, this project modifies only the derived fresh structure template (`bank-empty.mcstructure`), its Python generator pipeline, and runtime/UI code for future bank placements. Preexisting banks remain untouched via runtime layout versioning (`layoutVersion` / `sourceHash` metadata fallback).
+- **Entity Cleanup Scope**: Blanket tag deletion (e.g., pruning all `economy:bank` tags across the volume) is rejected. Cleanup is strictly constrained to provably owned entity identifiers with validated lineage. Preexisting banks are never modified.
+
+## 2. Operator Setup & Automatic Spawning Architecture
+- **Manual vs. Automatic Split**: Earlier proposals for an operator `TellerLinker` wand and manual 5-teller checklist are superseded and rejected. Operators manually spawn and link ONLY 20 barrel stalls and upstairs double chest storage (60 stall pairs + 1 dedicated owner job pair).
+- **Automatic 5-Teller Spawning**: All 5 tellers spawn automatically at fixed source-relative block offsets `(11, 1, 12)`, `(15, 1, 12)`, `(19, 1, 12)`, `(23, 1, 12)`, `(27, 1, 12)` directly in front of preserved staff chairs. Entities are centered at $x+0.5, z+0.5$ facing South (`+Z`).
+- **Teller Menu Decoupling**: Leaderboard displays and menu actions are removed from EVERY teller in the new layout; rankings are hosted exclusively on the Right entrance wallboard. Exactly 10 chairs (5 staff at $z=11$, 5 customer at $z \in \{16, 17\}$) and 5 teller counter bays are explicitly preserved.
+
+## 3. Wallboard Roles, Stall Labels & Transaction Feedback
+- **Three Distinct Wallboards**: The obsolete "two leaderboards" draft is replaced with 3 distinct board roles: Left entrance wall ($x=2$) hosts the Market Listings Directory; Right entrance wall ($x=32$, correcting reviewer error $x=30$ which is air) hosts the Wealth Leaderboard; former ATM/Tickets wall ($z=14$) hosts the Job Bounty Board. All boards use clickable wall blocks, short floating nametags ($\le 24$ chars/line, 4–5 lines for mobile safety), and modal forms.
+- **Floating Stall Labels**: Barrel stalls feature dedicated nametag entities showing shop/owner, stall number, active listing count (not misleading item count), and vacant/sold-out status. "Restocking soon" promises are rejected.
+- **Confirmed-Commit Feedback**: Sounds and small particle bursts trigger ONLY after confirmed state commit (deposit, withdrawal, purchase, earnings collection, job fulfillment). Held, refused, cancelled, or unproven actions never play success feedback. Tier cards, treasury redirects and bounty tax are not approved. Auto-restock and public sale announcements belong to the earlier separate economy-expansion plan and remain deferred; they are not rejected here. Feedback identifiers require runtime qualification.
+
+## 4. Differentiated Claim Policies & Truthful Teleport Handling
+- **Bank Administrative vs. Player Claims**: Bank protection is an explicit server OP policy, distinct from ordinary player claims in `landclaim`. Ordinary claims retain owner/member bypass, editable `interact`/`pvp` flags, and server presets (max 6 claims, depth 35, 75x75, 15 members); bank denials are not forced onto player claims.
+- **Bank Administrative Invariants**: Non-OP interaction is whitelisted strictly to 5 tellers, 20 stalls, and 3 wallboards. Non-OP block breaking and placing are unconditionally denied. All explosion damage within bank bounds is blocked, including OP-triggered. Public lobby ($z > 14$) walking is permitted; doors are not locked shut. Staff quarters ($z < 14$, teller feet $z=12$, chairs $z=11$) and upstairs ($y \ge 6$) are strictly non-OP restricted, rejecting reviewer `b22f47b7e51a`'s inverted world coordinates.
+- **Teleport SDK Realities & Limitations**: The pinned Bedrock Scripting API has NO general `beforeEvents.teleport`. `world.beforeEvents.itemUse` can preventively cancel pearl throws, chorus fruit eating, and wind charge usage initiated inside bank bounds. However, external pearls landing inside, external chorus fruit warps, portals, and script warps cannot be prevented upfront. This SDK gap is truthfully disclosed. A 1-tick reactive boundary guard (`system.runInterval`) checks coordinates and immediately displaces unauthorized intruders in staff quarters or bank perimeters back to the public entrance landing.
+
+## 5. Monetary Invariant, Account Caps & Escrow Accounting
+- **Conservation Invariant**: System currency satisfies $\sum (\text{available} + \text{pending}) + \sum J = 10 \times \text{reserveDiamonds}$ ($C + J = 10R$).
+- **Per-Account Headroom Check**: The balance cap is enforced per account: $(\text{available} + \text{pending} + \text{ownHeldJobRewards}) \le \text{maxBalanceCoins}$, guaranteeing that cancelled or expired jobs can be fully refunded without overflowing the cap.
+- **Explicit Ledger Escrow & HELD State**: Held job reward funds are tracked in an explicit ledger field (`job_held_coins`). If a native container delivery fails or the server restarts during intent, funds remain held in quarantine until verified or administratively resolved. Spendable operations (`adminTake`) cannot deduct active job escrow.
+
+## 6. Dedicated Poster Storage & Geometry Qualification
+- **Dedicated Partitioning**: Exactly 1 dedicated native double chest (54 slots) upstairs per poster in namespace `jobstock_<bankId>_<posterUuid>`, completely isolated from the 60 stall chests in `RegisteredStorage`. Different posters never share chests.
+- **Capacity Qualification Gate**: Supporting up to 20 dedicated double chests upstairs is an explicit proposal subject to physical geometry and corridor clearance qualification. If 20 double chests cannot fit alongside 60 stall chests while preserving corridors and chairs, it must be reported to the user for a product decision rather than silently expanding structure dimensions.
+
+## 7. Antigravity Implementation Work Plan (No Codex Glue)
+- Implementation is partitioned into 5 disjoint waves assigned fully to Antigravity coding workers, covering all existing repo callers (`bank.ts`, `main.ts`, `gameplay/index.ts`, `teller_ui.ts`, `core/engine.ts`, `types.ts`, `storage.ts`, `ports.ts`, manifests, and landclaim compatibility).
+- Codex performs orchestration, review, and integration only, with zero feature glue code.
+- Verification targets real test suites (`tests/core`, `tests/bank`, `tests/gameplay`, `server-addons/compatibility/tests`) under pinned Node 20, TypeScript 5.9.3, and esbuild 0.25.12 dependencies.
+
+## 8. Final independent corrections
+
+Codex corrected the final author's acceptance-test-as-preflight examples to setup-only package/tool dependency smokes, and corrected the SDK pin to2.11.0-beta.1.26.50-stable. Expanded ownership to generated runtime layout, inventories, manifests/assets, all schema/engine/caller paths and appropriate follow-up owners. Corrected cap checks to apply to every incoming credit, not posting only. The actual fingerprint is a custom checksum, not a proven CRC/Adler algorithm. Corrected unauthorized incoming/outgoing/staff movement to distinct safe destinations; generic ejection into the bank is not equivalent to denying entry. One tick is a scheduling target, not a lag-independent promise. Candidate rocket/Riptide hooks, sounds, particles and mobile visuals remain unqualified until tested. Exact native failures and deferred older features must not be described as already implemented or rejected. No new feature tests or game changes were performed during planning.

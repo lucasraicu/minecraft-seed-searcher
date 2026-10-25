@@ -1,0 +1,948 @@
+{
+  "sparse": {
+    "status": "PASS",
+    "seed": "5057215709995716245",
+    "trace_mode": "none",
+    "seconds": 18.59085022599902,
+    "stages": {
+      "full_native_child": 11.630324390018359,
+      "extension": 0.22387992299627513,
+      "v3_summaries": 2.5703571169869974,
+      "publication": 1.5388811329612508
+    },
+    "result": {
+      "completed": 1,
+      "failed": 0,
+      "stop_reason": "max_worlds",
+      "maintenance": null,
+      "control": {
+        "state": "active",
+        "consumed": 18.44959284493234,
+        "reason": null
+      },
+      "queue": {
+        "revision": "catalog-harvest-status-v1",
+        "jobs": {
+          "complete": 1
+        },
+        "campaigns": [
+          {
+            "id": "355dce88e4822416da7fd57a13a3488707c02fc7d2fa81601fb949462136bf02",
+            "state": "active",
+            "scheduled_samples": 1,
+            "target_count": "1"
+          }
+        ]
+      }
+    },
+    "snapshot_id": "4be2b8f04a9473890cb96fee50cb23bbaa0c487ea180d453f9c40ec6a07cca0b",
+    "child_stages": {
+      "spawn_estimation": 0.017770697013475,
+      "base_extraction": 1.8405582550913095,
+      "checkpoint": 4.701341966982,
+      "realm_inventory": 0.3151219569845125,
+      "private_native_sweep": 0.0004915599711239338,
+      "realm_height_planes": 0.5139293780084699,
+      "large_realm_fast": 0.8334286670433357,
+      "refinement": 6.299227574956603
+    },
+    "checkpoint_acknowledgements": [
+      "633c98022d9be6d561c867eadb0728260fe067370b8de7727b8c0f1a5b7c462a",
+      "fb06a14762b0c5de70835a8e621d772a4e859e1e61119c675d868d07a1d2d2d7",
+      "d18b90f1aaa92d803223e5b19c5b878897ec1b851cb5e6caebe50b3f1ae50b49",
+      "2e3e64de2c9f59c08f619b9ab2c21d03ae2f94f4bab2b9f36b815b85bbb67075",
+      "30e590bb2f5cb08c3e2a9625b363b8821fbac8343510ddeb7dd238478b699b5a",
+      "49b3abb86dffb3a34b34ece32c3da47256baaa8dd87157e71b45b157366d8b96",
+      "4c2b35add0430feadc2297abb32f2f89721b8ed90bc74e5c89eae41bbf555922",
+      "be92986a495eba8d1ebe601a6faf802f4164b84d10a7461bd24bbc1fe946824b",
+      "915fb4b0334dd5c79f762286324f9c0f304bc16bde5a319a82a361fe4d836857",
+      "73b2fc36800a92fa1c5c65153b01139fd396b62f3ed6e233fa692d6137d9ddf7",
+      "df8fc9b6e82e65e08aff78a1e5b75cd32e693d64730b05346aa3252ab74bc7b5",
+      "24e181065ce0a9a3bc9f2859c99ea248460092bfdb9f0b844dbd0d8bf955fe22",
+      "6547257d0b852f0f797a032db0973c80f50206c250e5c17aead1c43f9f1c8c32",
+      "448ab787565dadb0b3688a9fed1221967176f7707c608c73a2fded0f0549062b",
+      "17d298c944192429eaf1b5170e41b6b24e41d1c44116350225863fcaf535159d",
+      "702ea1859340b07a56ce5d6ae1554f72c44d060cf30c5e8e195e9eb8f935669d",
+      "0ac96fa923f6a9db40cd80141f518ec0910211ffc17dfcc483e428e17ca86651",
+      "4704bd63ef9711cec81c5630bca0baf97476c993a9fe1464e87bfeaca7a41788",
+      "13cee56d4190c391aa2997a92892858d32390552b47aed0c9151cdd10d5d4d40",
+      "488c0ad0128740edccaad238d117c99ccfc25326977ac4d4b2077291c1e6528b",
+      "87a659cdce681bea8dfc3647eb3536c139bf1879b904b498cfb9efbdeab53a94",
+      "e6fd3a6c233c45d2446e052285d55e039ff50562200b717312f59f88e7e3982e",
+      "ec43111315c6134aeee7ec9ac66d81a8ddde0e936f4dc555b84681962d473be1",
+      "4919a1386448b41d3a0a4872622d2495741f88e7f127bfc2cf79b9ec09f72e7c",
+      "ad7f28e32b49bbe9d166594f95e5f266c63db08792f1299f756187be4d7447b8",
+      "29b99015e327ea10677489cd9c26975a26582cc92ef3a6dea20eaa36b6767198",
+      "3f639569c45096e5a8fd672ecfc705f714de789326c505efbcad4579d7ccd38c",
+      "452b4bb2e8058ec4e8a2e1394b640b9c07ff9a1261af73ee0fc1412203f35875",
+      "72f39af99a6f063e32e959e07424adf86b6e7aaaff50792f98c81b3ae4cff60d",
+      "fc65bb905d33fa3c7930ec6b73abb9bd9483b8cf8e5bef1e31b4a8229af79c8d",
+      "32da03cda81962135b2b483323c47a92413e2db416eafee942b89479fd009fcd",
+      "648107752c9806bc0d7146a0e7b5b3cb4768a0788afe7636b925dee9f39c3779",
+      "79e21c17bfe5aa03c4f02ae5f7ba2fbaf0d49262c42acc73135a9c023e7d6317",
+      "4d16cad6fe115e06664fea4e6583a81d3902a38c644a54bb9424b7363e8af764",
+      "58abbd7e94bc7c62b62ff137bd88c6e7724ac830e98fb8ea9b691c2d9bb8de9a",
+      "3e1b8cf3ef82a1d1cd53270fe8840bd25f999446b4329095dc0e011ad429e6eb",
+      "69c0f39b762c5ea1d2b607911a19bf0e0af6ab7bc2bc15319cf1e280a8d0e048",
+      "8abad4373f8f1964d41b4791d88bfdc9772301656af16934d1141370980114bb",
+      "622d88d1516b90e7647b6f1e46d06ca6ca154a5e2531e2c17741abe5b420c1f1",
+      "474c70e9d1bcbdc1350c10119db655c91ca43b7379553dce9b92a7acdfed489d",
+      "4156cbf18b41f72b9123146f31501c3f9acd6d2aabde14ce896874af2b37d32e",
+      "68236d1d3da8f21ec104f378211faf857468587b3ae4614b7bde9a635c07eb36",
+      "c5c9ecb3dbcdd49aea7ac7e3f239ee9bed5e71879991cd128d4cd5e27c9c08ee",
+      "0122b9c3e93a5e4d2d5341f8cd8c0816ae1d5a3112991716686d0e24dcf9d523",
+      "7612604716e242506f33e42239638260df4c49e3f65224a941e9a77f1cd4e68a",
+      "664e668ea7fd67d4641117f46ab857f0f8b1518ceeb5a51b536a879b26ab14bd",
+      "e31922fb9d76807cb0bdacc4296b8cbf368ccfd2750bac17c7094deab5b7b76a",
+      "36c8369bddfabc5f4b6c5e28baff9582e5e6e474844720424db848b720530443",
+      "81c1696414912e8d1eef3646bc6b3a4f842c5d2a9c9205c681c4ff08fdc70e4d",
+      "a96e90647ba13ac1ea637b7395b41eb7c4d1951cd5ed70b546da0df50d1b9e13",
+      "0af922bd5d335c03908d5a17797d83198f2023d6f30dc0a40b63e24b729ca24b",
+      "7f0f772c597e51827c309a684c9d0468329b766751e6192b30c10719ae38dcf3",
+      "a889fe3cb8586ddce1d7cd47cd7464bd4bb5209f41a93cd92524d5070d01b52e",
+      "1d1bbd60410976a0054f1e4e74c6e0f0f9a6d6471f15a0feae2eda5d9fdcb0c5",
+      "6e49eb222ac9895007588f8555d8461662e1a53f767493a1c906ba9f39cb6cd7",
+      "6df88c60071d0c3c45a01fc4559b2ced967ddf852c3d26ce4d4fd4f7d6272910",
+      "45d414c3ca7507d88a5591245e94bf578276d61b8ec88a54e3c3a3a9e7919393",
+      "d6e2bf74764add97da0277ca35e4ace534526fb1e98879e7e62976b112d4c20c",
+      "f3b3af2a947817551f2d4f9b79db5e4795e5682f7ef9b5aaba2ae46c417f7505",
+      "0693de3ee472b9b8846204c839e8cc858671fcea15a39d7805f040b7415cab18",
+      "6b4a328b4d736c057e77792a953eacc67330611fc0dbd0bf69b28dcfffdcbb38",
+      "17ae54781e863960e59a15db79261b81c1229297310fa8a68f00b4938260f80e",
+      "2a3652ce0effd5c5d7503510f3ae3c875f534c6ba94883a2ed35835bed1c93d8",
+      "cb8cd27308f22d1fa8a9410e3759a51c0e5a82f5552415fc5d5dd38f981c75a6",
+      "1c758bd619dc17ac2818be6d8b8679875cde37d621cc1474af50e4c947e9c32f",
+      "d0b857811d921fb07595001bf2ce093676be64ae53fabd5a317a175b765e3a2f",
+      "55465314d164a92cbdaa50d2a2b2c6cdcefdb5546c81146e9cd8a8efc186bbe7",
+      "bb821294e8abffaba70241b14b6969bdde5d206b8eed868e86a0861d2e159e9b",
+      "f72299575f852d440c0b7914cb881b220a36414e4958f705559ae85f5bf4197d",
+      "7eca4576951371c23c29062f5e63c4895f2b908f8370e1318d847ee32fe6f9ba",
+      "734b3b613068460eb922f6b3033288d4b1317ccfc94852845c0e5a8709f9064f",
+      "3a8ba26b63ee94f53af2bf5c01f298cbe8892d21d80772bb961b1800403ef809",
+      "b5ba2e2c07f2e68cbec838fcf5435504a42482fe037da587f148e9c0bf05edc2",
+      "87e5d45cef8741fc7c8b051588af71517272a471dcfcf858718d72b77a75f81a",
+      "ea214d76a78062717cd5085d995cce03f1629885729ef5ec9ccf2b763ee83e05",
+      "cd04b28af44c8d7733bb4ce82e2b5f80e949c7206ca03214f084de9b578aae5d",
+      "54b32a1347b4007a775177be9c21758ae77fe0fe29a7ed90eb9267330c5b3c91",
+      "7cb9307268cf423777960e472c3beccc00985bd52756857f1576678c0a77f898",
+      "40e664647c76e29737df3627b62e6da1647f21d51098a9e23b6d05ab7383bf8f",
+      "b8d3603099292052958b9906bdfa7ae707fbbe0917a54cbd39141c21ec298457",
+      "374750562ff72bf063a7fa52a7d2b5a447043e53a5d965e53deccecababfed0e",
+      "1e028de71de585783c229694c839a9d99d0c88d64b91f8d21694e768b802ba5b",
+      "5ac6ec1d7f987f95bb40110d37a1d261cc498fbc24333c5b05f52834719bc890",
+      "12f245ace7be122189127f73538d19981886e47fc98a9cae4607903f2265c600",
+      "c092f4db1985b407a5b133d237e1c83e8e50b7a6cf2da33efe8c28a04a51f365",
+      "916bbed7bde95e2baac87782ca3d8f7ef1c25f6046c9d8c614d7079c73a1a531",
+      "6936d46923bfd0658bbc0e8b427bf467202cead31f36fe6881ad3171b84da073",
+      "ccada3c33cb1c719db71afacd6548fb4cc5b9c62f7fbcb73471eed3d53bca6f5",
+      "ab0a2f8816f9317f95bbab135269c4e09d3898e39de441a6fbb1140dc4459084",
+      "b3a74a8eb6cbec5a9b3af58a69184bd00420ef557e5408303dc5586d68d685cb",
+      "3a954deefe8c9f2d4c2af72ff3acf7d5758b3e7d6d2c7154a4c4368c84c00f97",
+      "9aa59b1031685b6e380b3f6bbdaef2b72a5ed0952b86ed9db6f2100c958dab3a",
+      "427fcc6ab068525047c965904adef0e4367457addda58d34eb616eee5cd1d245",
+      "7f8c097ea14abb1fc7cc9f588d1533062a74b00c5cd8c144306a1b8d2c11b9e6",
+      "8b27748efd6402baaa002437a83004fbff2c5005052b234d3fec71dd14b962f7",
+      "eadd7eb71fd829d88447e376e81b7b3dd2fd240b5bf9c0c60b6020c6eb1eb6b7",
+      "ac4c8b9b18b58d621059ce31499182a02a45f472d2b4e6ef319f2d0c10e51b0f",
+      "54fb81777838b9e4b5d869bdf213df5bb7f2ca90fbabc4b43e20cbddbe0db98c",
+      "10fb98cf335ea967df99b351d446eda078ac33f0e63ccf2d7bb7fa971b4ba550",
+      "fc2c9b361ebcb99cf6368ed3777e652c2cc71c3415aa7b2b36a92f231eb36020",
+      "b71018bb8ad3143d66f5917bcb8f17982ab5a05a2b90eb655698a508e93bf248",
+      "03405d98c3d5af6f2ddeba943d55b99d6164c98bf9b8ebc887e004180b74e0e4",
+      "0f3e7c86ede86331cf3614534fded55dc2a2e5d3fe5f7d9fe5bdc7c17b8f9ca5",
+      "6501562deda7c4585aaa986fa3a66378caafeb627d28743952d44ab6a2e1d9a1",
+      "6a24ffe67784c8d476840f89f8dbc5c08d6da6703f4eaa857204bc97545c36c7",
+      "3861d49c5beb342ba4db5b7fb9ceff1ee4227505f718ca55d8fab0d740d60ed1",
+      "eeae7869806b6de96ab65a4b79cc1e9c719c9ee6639e48372bae3085c659b966",
+      "a544caedaee984017ce25f51dfa2c251bde5a90c15854820bd94d3cc8f123f14",
+      "93fab90c13475f0b295eff3de9face6754ad44e8eaeb2afacdc46d2ed838c034",
+      "8b37c851033479c915c667873cc817abe2c6c2e09bf529a124b5200452b01e9c",
+      "e615b6d81f5116964f7370e46eacac655838411c518b3d4eb97d7dbe7ae015cf",
+      "8c5aa305bf69adfb9dfe0b422875d55738eb3ab1975fbe957492b754508fe78f",
+      "64aec8dc9ded5243d728e5621654333ab0fd77f0794bc93267992a33b26b2785",
+      "68f42075e5f54f85bb7a086cdf05f86436a656077449e27f313f7bf3a487d07e",
+      "1b8d9a7ab146efdf40b9a4f5dd2d4d87eaeff8503a1c39208c8b3e3f857823ff",
+      "13c1caf5154cc0a8077878cd1351158c22e7c845af2360e6fd25ad8c60b2abce",
+      "3a30dc214e1506cbf6e8d5741484939251ee396da5f6126f24efcf00532a64d1",
+      "23c218072e67b468d3463bb266a00ae2e063bb31bd1f8071145e27b5a8111b9e",
+      "23c218072e67b468d3463bb266a00ae2e063bb31bd1f8071145e27b5a8111b9e"
+    ],
+    "observation_id": "fef3ae527224de760390eae984d33ce4bccd794863d8ad0a428f02122f5c326d",
+    "bundle_sha256": "3a4391a3978b3d5704ec60dfb6207aa6878a0f8477a16724ee7108f556caeced",
+    "configuration": {
+      "identity": {
+        "edition": "bedrock",
+        "extractor_revision": "cpu-catalog-reference-v1",
+        "game_build_id": "research:26.50",
+        "model_id": "26.50",
+        "native_sha256": "c18610aa8008a27eb130808b18d69099d023771182b55b8c731054883d765f63",
+        "registry_revision": "fe40dc8d937d0491c2e006af3d2b48db2fc7425ee711e0125416e4b2ccbb4bf9",
+        "seed": "0",
+        "source_sha256": "72694b1420170b4582358eef577cc252c11e138daec817bbf97d4af68e645c1a",
+        "world_settings_id": "default"
+      },
+      "options": {
+        "native_build": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-2048/native-corrected-openmp-2026-10-21",
+        "native_pin": {
+          "extension_sha256": "3fbb286e4f06a4726e3c1e7216a5aad4d30f2abc6b0bf7b97532bf085b372687",
+          "runtime_sha256": "af4f16ce7fb34f8e444d328b105adead0b655768e32aadbf438972d8e79f92f6",
+          "record_adapter_sha256": "8fc017ef21d4e0bfdf5eddb715a707e9b1b9e54efd368834602516d594d542ac",
+          "record_sources_sha256": {
+            "native_records.py": "ab5e936e07601c125d8642793d87405fc054ff51a15e4c539f16bfdb6d0cdc49",
+            "native_encoding.py": "508a471ab44b82a7e12a87aab243e431e154f8cfc25415af443d1a8c606f9808"
+          },
+          "policy_sha256": "4472d9225853df396bb8fb236516f46c1fbcf555547882df5913d19401eadb02"
+        },
+        "spawn": {
+          "binary_sha256": "7763211a78bf626caaa645a19b9293af6d9cd4eec14f9a88c2039728f8a27704",
+          "executable": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/spawn-correction-approved-20261021/world-spawn-reference",
+          "source_sha256": "72694b1420170b4582358eef577cc252c11e138daec817bbf97d4af68e645c1a"
+        },
+        "accelerators": {
+          "revision": "catalog-cpu-accelerators-v1",
+          "sources": {
+            "catalog/accelerators.py": "a0467b6b784566b4776629ba473ffaf618780fce1a0a29c662657a3be6583c49",
+            "catalog/realm_evaluation_fast.py": "b833049618759ad7530678e8919448bc8be530074a7c4f5880d97dd489b7418b",
+            "catalog/summaries_v3_spatial.py": "e4428fab23db44dbe5a7a39f3bce912c15b11d79406f3896eb3b4e7c269bf21f",
+            "catalog/realm_evaluation.py": "65bc792aa519739e9ac9d5dc8bd7031a72fcc5dc0f36b28ea258e18cda4bc4a5",
+            "catalog/summaries.py": "975215fdb13926d3f4996a28ca4cfd13c20ac6ac015aabf2ec880b894de9eacf",
+            "catalog/summaries_fast.py": "ca14b7a704f686bf5c90bcc163879dd7d80bf2dcf6f8760093c8fd02914e9412",
+            "catalog/calibration.py": "62c396330cbfaf19dfc21eba2f95c1e19e8e2ec08140cb8114a2b2003d4c60b6",
+            "catalog/geometry.py": "9ced7b55b10b20740583b1cc779081257691e2a5451b09c7ff0f7d6e79ac72d2",
+            "catalog/models.py": "0677c560d37393866d62a8c0a8f78be2cc81a785537e513f5670c362e89165b3",
+            "catalog/codec.py": "8278af0dfe0bc3d078a4abf0c6865c694aca043489996f5e165ccf598cf5732b",
+            "catalog/registry.py": "e2da9b0d50e34ba3251a897ad6c8465fe9ac868c767e52747c5f9798442b1ccd",
+            "catalog/anchors.py": "929fd5db45fa361aed0ca6f7c8bfdfa59adf6b96a48a0846ef69231ae4831d99",
+            "catalog/biome_extension.py": "ff9c6096e7eda58ddb342bdd1714230ff000d2870be73b58010e226e19d8ba5c",
+            "realm/config.py": "f299593b5df646b60191de1405737e98c9718f1c586229ef3d807f694571f7ed",
+            "realm/blueprint.py": "b1920f0d6441a48b6ab2559f82b26dcb784d9fddf52e2f2aca25c7f202162001",
+            "realm/dynamic.py": "db945e39db47842bbe878684316864913d53ddb82353d4704e66cd8ede6a296c",
+            "realm/biomes.py": "7a5554adc9d6e8f327468012ee33736de75f3177299539ee01cf547aaac14c30",
+            "realm/bounds.py": "8516e3dbbec7c2ceed04d1623808da2c46a3af7a4c77c9edfdc6f5a265b39aaf",
+            "realm/sampling.py": "8fe1b29488cfce4595d5741995cd49d22e466fd5cc31b0729fac817c3fcb06ad"
+          },
+          "calibration_sha256": "d44840e4753ea66ec23dc07e3be2ecc109681392271adadccba8401fc30f5294",
+          "blueprint_digest": "a02f34b08a7ab91380e47d9c137c18ced289b36ba9786d65c771c7777a7d8431"
+        },
+        "execution": {
+          "revision": "catalog-native-bulk-openmp-v1",
+          "threads": 4,
+          "quantum": 1024,
+          "openmp_environment": {
+            "KMP_BLOCKTIME": "0",
+            "OMP_MAX_ACTIVE_LEVELS": "1"
+          },
+          "native_sha256": "c18610aa8008a27eb130808b18d69099d023771182b55b8c731054883d765f63",
+          "runtime": {
+            "openmp": true,
+            "runtime_sha256": "af4f16ce7fb34f8e444d328b105adead0b655768e32aadbf438972d8e79f92f6",
+            "policy": "outer-columns-static-min256-v1"
+          },
+          "sources": {
+            "backend.py": "c1afae851b4f86110a2ec3501ea460c5a5b8e3d22a87b3757a382221d16d7c15",
+            "catalog/native_execution.py": "c3e5acf7c17fe1c8201b638b3fa6f1206f6a66d437e5979c70929bcddbf1fffc",
+            "catalog/refinement_worker_fast.py": "b5707e1fdff10a2bfc1cf4be700290129b622169772dbcac025fb02ac8fdbdd2",
+            "catalog/refinement_worker.py": "cfe16bff731b396f8f612653b6c71fbaa78849a2c37e810daba2aed5eebfedb6",
+            "catalog/refinement.py": "76fae925e5ed05f37dfabbd73f9f53917991f300a6a2d5d6189025bc9c7f4ebf",
+            "catalog/refinement_queue.py": "a42112f6541c105ade6d227831f682c998665e95184ef80eed5cf34f4548314b",
+            "catalog/harvest_native.py": "22b704946b2a6e291635623f5dc59e82a115ea7e370ee06d5fa2c57773ce6d90",
+            "catalog/automation.py": "ef1e43a31fb015d211440c1bec6e6f8b2449d7fbcd346aba6dd8a5226e39afd9",
+            "catalog/extract.py": "ddaffb33996547ff8220f6c5b1e5e69e83cf38d837bee3626e4a0268d46412ff",
+            "catalog/biome_extension.py": "ff9c6096e7eda58ddb342bdd1714230ff000d2870be73b58010e226e19d8ba5c",
+            "catalog/ingestion.py": "8b80b100c279029374c4cd0500004d3e4c9e3d84d7a9cdaf90c2a87e67e2b3b6",
+            "catalog/accuracy.py": "6f5df05aabce3e21e7bde161a25d8b641ed7e47d1cd19c29d252642c10781992"
+          }
+        }
+      },
+      "policy_contract": "0fe1c271856420827d1c8330bbd0d8a13e3f19aaa4bc0af475192d0a26d71ec0",
+      "policy_revision": "f94965228b6f23dedfffa5e136a51df4de7e58e3cae390278916866c3d6ca226",
+      "registry_artifact": {
+        "byte_length": 2589,
+        "codec": "gzip",
+        "relative_key": "af/af9c30a7076cef93aa9bb96bbe7d315b71aab35f03f02ad258cf86a4e0cf33c1.json.gz",
+        "sha256": "af9c30a7076cef93aa9bb96bbe7d315b71aab35f03f02ad258cf86a4e0cf33c1",
+        "uncompressed_length": 23478
+      },
+      "revision": "catalog-automation-config-v3"
+    },
+    "summary_rows": 246,
+    "memberships": 1013,
+    "biome_points": {
+      "nether": 435,
+      "overworld": 102512
+    },
+    "larger_sizes": {
+      "calibration_id": "01650ee337c92c2c4b02df9cedc0719901179ab7a7117f6d3935c4d0dd2d366c",
+      "candidate_policy": "grid81-plus-coordinate-events-v1",
+      "center_step": 8,
+      "domain": [
+        -1024,
+        -1024,
+        1024,
+        1024
+      ],
+      "luxury_side": "selected_overworld",
+      "nether_side": 1024,
+      "revision": "catalog-large-realm-evaluation-v1",
+      "sizes": {
+        "4096": {
+          "candidates_evaluated": 670,
+          "center": [
+            528,
+            912
+          ],
+          "components": {
+            "bonus_total": 512,
+            "core_surplus": 125,
+            "deficit_penalty": 0,
+            "final_score": 512,
+            "hub_bonus": 12,
+            "luxury_biomes": 240,
+            "nether_core_bonus": 10,
+            "optional_bonus": 75,
+            "scenic_bonus": 25,
+            "score_revision": "dynamic-envelope-2048-v3",
+            "treasure_bastion_bonus": 0,
+            "village_spread_bonus": 25
+          },
+          "counts": {
+            "ancient_city": 1,
+            "bastion": 3,
+            "buried_treasure": 110,
+            "desert_pyramid": 1,
+            "fortress": 2,
+            "igloo": 0,
+            "jungle_temple": 1,
+            "mansion": 0,
+            "mineshaft": 207,
+            "monument": 6,
+            "ocean_ruin": 59,
+            "outpost": 4,
+            "ruined_portal": 38,
+            "shipwreck": 24,
+            "stronghold": 3,
+            "swamp_hut": 0,
+            "trail_ruins": 6,
+            "trial_chamber": 55,
+            "village": 14
+          },
+          "floors": {
+            "ancient_city": 5,
+            "bastion": 2,
+            "desert_pyramid": 1,
+            "fortress": 1,
+            "mansion": 1,
+            "mineshaft": 165,
+            "monument": 1,
+            "outpost": 1,
+            "ruined_portal": 36,
+            "shipwreck": 18,
+            "stronghold": 1,
+            "trial_chamber": 44,
+            "village": 18
+          },
+          "group_scores": {
+            "luxury_biomes": 240,
+            "nether": 50,
+            "overworld": 222
+          },
+          "missing": 3,
+          "missing_nether_biomes": [],
+          "missing_overworld_biomes": [],
+          "missing_structures": [
+            "ancient_city",
+            "mansion",
+            "village"
+          ],
+          "reason": null,
+          "score": 512,
+          "score_complete": true,
+          "search_budget_exhausted": false,
+          "shortfall": 9,
+          "spread_witness": [
+            [
+              -1448,
+              2952
+            ],
+            [
+              -984,
+              -920
+            ],
+            [
+              696,
+              1880
+            ]
+          ],
+          "status": "no_match"
+        },
+        "8192": {
+          "candidates_evaluated": 304,
+          "center": [
+            992,
+            944
+          ],
+          "components": {
+            "bonus_total": 564,
+            "core_surplus": 140,
+            "deficit_penalty": 0,
+            "final_score": 564,
+            "hub_bonus": 4,
+            "luxury_biomes": 265,
+            "nether_core_bonus": 10,
+            "optional_bonus": 120,
+            "scenic_bonus": 0,
+            "score_revision": "dynamic-envelope-2048-v3",
+            "treasure_bastion_bonus": 0,
+            "village_spread_bonus": 25
+          },
+          "counts": {
+            "ancient_city": 17,
+            "bastion": 3,
+            "buried_treasure": 560,
+            "desert_pyramid": 1,
+            "fortress": 2,
+            "igloo": 13,
+            "jungle_temple": 6,
+            "mansion": 1,
+            "mineshaft": 997,
+            "monument": 23,
+            "ocean_ruin": 196,
+            "outpost": 8,
+            "ruined_portal": 165,
+            "shipwreck": 99,
+            "stronghold": 4,
+            "swamp_hut": 0,
+            "trail_ruins": 29,
+            "trial_chamber": 218,
+            "village": 56
+          },
+          "floors": {
+            "ancient_city": 19,
+            "bastion": 2,
+            "desert_pyramid": 1,
+            "fortress": 1,
+            "mansion": 1,
+            "mineshaft": 881,
+            "monument": 1,
+            "outpost": 1,
+            "ruined_portal": 154,
+            "shipwreck": 84,
+            "stronghold": 1,
+            "trial_chamber": 197,
+            "village": 61
+          },
+          "group_scores": {
+            "luxury_biomes": 265,
+            "nether": 50,
+            "overworld": 249
+          },
+          "missing": 2,
+          "missing_nether_biomes": [],
+          "missing_overworld_biomes": [],
+          "missing_structures": [
+            "ancient_city",
+            "village"
+          ],
+          "reason": null,
+          "score": 564,
+          "score_complete": true,
+          "search_budget_exhausted": false,
+          "shortfall": 7,
+          "spread_witness": [
+            [
+              -3064,
+              2408
+            ],
+            [
+              -2456,
+              -2984
+            ],
+            [
+              1160,
+              2904
+            ]
+          ],
+          "status": "no_match"
+        }
+      },
+      "wall_seconds": 0.8286229070508853
+    },
+    "source": "/Users/lucasraicu/Downloads/minecraft-catalog-serial-20261024/candidate/src/seed_search/catalog/automation.py",
+    "scope": "Actual configured V3 extraction through durable publication; private known-world replay"
+  },
+  "dense": {
+    "status": "PASS",
+    "seed": "4907165118633936246",
+    "trace_mode": "none",
+    "seconds": 18.61165710107889,
+    "stages": {
+      "full_native_child": 12.020856162067503,
+      "extension": 0.20380032202228904,
+      "v3_summaries": 2.4491320330416784,
+      "publication": 1.4592545550549403
+    },
+    "result": {
+      "completed": 1,
+      "failed": 0,
+      "stop_reason": "max_worlds",
+      "maintenance": null,
+      "control": {
+        "state": "active",
+        "consumed": 18.482556457049213,
+        "reason": null
+      },
+      "queue": {
+        "revision": "catalog-harvest-status-v1",
+        "jobs": {
+          "complete": 1
+        },
+        "campaigns": [
+          {
+            "id": "e2fe554570a309b1f3870d37396e5c4b38eeab110dd6014d76b458b0d80c77a3",
+            "state": "active",
+            "scheduled_samples": 1,
+            "target_count": "1"
+          }
+        ]
+      }
+    },
+    "snapshot_id": "a8ab15392a63eb7bbf67c7642bc5f50b35a7ec4ce29dc00cec2d4c0e64e134b1",
+    "child_stages": {
+      "spawn_estimation": 0.018051753053441644,
+      "base_extraction": 1.9019493639934808,
+      "checkpoint": 4.724138254066929,
+      "realm_inventory": 0.2797183060320094,
+      "private_native_sweep": 0.000416987924836576,
+      "realm_height_planes": 0.542550910031423,
+      "large_realm_fast": 1.2007961879717186,
+      "refinement": 6.47356477600988
+    },
+    "checkpoint_acknowledgements": [
+      "19b9667721d02c1e17582eed3ba1612aae58101a9cba4a63c7fc667bbedcdeb6",
+      "e15286789ff51a4f39da3bc3a5471ee4d0302ce1d0676d1229dbb87edea6f9a9",
+      "358fadc67a2d8f697cb924c7ee19eb9bfe2bf9a22fdb99b51d6c91c032a5d6e1",
+      "b43ea03942cb963ccdf12cf396c77d163bc6550ce824fa1ca1bf47d39524d1cf",
+      "0210218763343e5d793d6dacf0b79369fda6114201a603506f97ffc13ff2b8f1",
+      "5f3307cde2bce6055f46a623a7c5b1fbedb02f85f3333cef55eb878f835823ee",
+      "5624df63860fc9d81500a3bc1d03f62e688ce3785398624d418a2adb4cd46922",
+      "1b6998ebc8c69469bb592ee3a63becdd5b50ae4bf11233c5a90fc0cca361fe39",
+      "3f3d9146f825cb222b273788ca92c05b1608755ec2cff7a879dfff2724c2a718",
+      "8a0a8f342affd16d188ff1f6f17d451ebf6fd0ca3b8ad71e601c47250e8ad490",
+      "26110c5896207ea191b7c02a945e5fed1dd58e8406ce016a79bf77fbe3143951",
+      "3f3d7e81a07429b7ad09c231c1c5421e092e1aa7d8a14eaa09dfff3b647350a9",
+      "b0228a556d681bee7951adce159dc218e15687b0f2353e62da565e08c64c9cad",
+      "ac4e04d4856c60ddde34d6c4fa1ddf73f3bb789f98ae7e53801b4c508744b6e8",
+      "654fd38b949ff5dc74e8db6a4114c6ef0235c59db4d07b7ba78ace1236f717f4",
+      "9f077f4d19290dbbe9bac3532cafbc2215d9bd5c0af090b572338f1f3febf706",
+      "093bee091960135d0aff709c9f1028376144515563b011b5a11aaf73c739c1c8",
+      "7e0255539473251d4f004be2211cdaea8c896aee466ee2459a07bdeebf725e26",
+      "5016abd6393bffa3d325719c62884a854270c2e199b8ff4dc2bca7e91abd9132",
+      "09cb32e469d374657c1e0c1d7c7a6fa902cbae318bc325ffaca37bdb3dd9473e",
+      "92ae903fa9b3ebb535a89bd5e6b923b4a1371fe502b62ba3c9dea00e49ea364e",
+      "70248b7e41eb689c82f0fe48940ad6cfef08ca3f329856568a5075cf55b8d30c",
+      "011493d5f1864c2f6e23189e2bbf534e667d510a546bffd2a6864c018b9342a0",
+      "38fac8de7423be19972919b3e8451360dbd447220c4674f4eaa3614916fdece3",
+      "49c74cf4c741ca7581762aa9518a937c4a119b4758c2d208c14906d9ed389a11",
+      "776a59ff73256036f9ef004aacdcb182b8e6246f8c6634eaace43d7d44f0721b",
+      "420aa94b2790448c959d1ee03f17fb2c381a5bd1be41fa63ec9d3a09909576e8",
+      "8d86b070e5b0f3f2e77c56fe6662d97cf5a9d1e022888faa7fa9195bb38c6799",
+      "44aa541cae582b0e5b0d8b7eaa5b72d3c4c6a91dd913a37067af778b2b26f06e",
+      "1dd9a0fbabfe040d6b5f0561402abc7a023133445273a689d9bf40118ba22c9a",
+      "5abfff29dafa6b1c98835aa257b56527719309273ffa3a8718878172ff2349a4",
+      "c89a2854432252f5b1dea6256bbb6ed9a8692da725c5907c4815bfb0937959cc",
+      "53d73317f4cf26af47657b4ea4c9372e98f4a17127c12209fc2a05a0e9a27f4c",
+      "be4c8607c235878aa2950d5e192e8a2b519f4e903837ea35fd9f2d8a4e3a8df7",
+      "aa099c85003ae9f741b450d20a07a074c9e074dbaf97259c46ee00efb969f67c",
+      "e68b31b89678992aa333ed7348f0a7fed01317af124f19ff8bf7fac6c2decab4",
+      "ae1f553a934b7535f0647263d5b31c35ae5f47fae475a2bb065c6bad92f87818",
+      "02c8804fda8dc6500979aa62008f61412bb15c033d78fc8749005a65dfc7c172",
+      "674924a1bde64ef341a4d1096a4c87ad717c0436278eb6a7989e8bca46df53ba",
+      "9897ff5e24d2a6eeaa8a1362829ba0d763bf2adbfd7d29c0ec259e4ec88f70b2",
+      "202cf2ecb7e20a5f10e79ef6aacf0af68a71ed11c7ea8f4265d26a73b4ade652",
+      "641bf159ddc4d314932ecdf2502d70001e438358be1ae6730ead480736d777b4",
+      "c814eb80cca44d6b730ca6e857a4cf2bdf284e7274d2f895e9dbd93afedb3f07",
+      "8d5372dcb12c37ffc466ae218f0f1667af2ce6f88fd347b1188dd20eb138adf1",
+      "489f646b836705a4b5f3908bf3c315f653f6d9d8dfa9de91056155ed619b4ec9",
+      "fd2f1f70694b535bf897e5e55fc68d9d6463ffe3f05d6ecaac8eabe8d59114e4",
+      "06d440699d7f4f8328669aac7b448dc38e5a169a5acca2b11bb4395340046517",
+      "077cf8f88fc1190f8934310b3156ff88a1d3c95c0be07c0b3493624b8a46f14a",
+      "aede59080bcb68eaa23a66aefb03ad044d7c46b6e42ad07edb03bbc3041bc0c5",
+      "982f65f7810f5dd6c738e411850104ca9af619434671d1869971b63023d777da",
+      "3d4763d3691bafce17f7c16c7f1054553553027aed39c662af93a56bfd51f5d2",
+      "29c059f8b647982978a3d54600da3718940b88418bc14d2ef43fac4d9b51baac",
+      "1c19591ae57ab93280dbd756deb0c881edfb78050c6a3e9b0539f22b4c2b637a",
+      "8dc9f28be7cb721cfc11cadf2a06e8413cfa8455e80184f5ce0b04a1efe7c4b7",
+      "8c8196a9dea77ba15224c69e803a08c6d12f90a045c858686aa60dfe14276159",
+      "140940c8ca955a950cacc9cb6f5af89f1d16055fc9e498eb2a7bcdde711f90c4",
+      "b4c362cf93b91d9fb791c5a0f1c22a41f7bc58a31e4e9f724c8301939051b63d",
+      "20be213bdae9205bd74f072e3df11251e8114c8dcf9e9d2e0dc16e99fced9b1c",
+      "9199a1af463e4a41a8e94cd76e592c5848dea403b668075f965678fa50f2aa7c",
+      "732e64fb4f584d4327a33644b0cf5b8739cd094383a23748b3dc02d27952058b",
+      "50080562c60cad1c1365b7c8b2c3a408e874df438a03a357308b9d1852e71816",
+      "a55b6144560988c4051eea9c73c2a10d17d443c8de706a3a11b48b036908c1b8",
+      "65beba922af66a3bf4e120382c7cd4e5a5bf922860f41704556530de20dc6ae2",
+      "da393ed11c6993a1096be44ee7f4ff40deb8b3f9a6ff69633e936c2c9603e9f7",
+      "d9fbb704775165f7f99025d566e258eb046d114c366de44f7a32e96dd59ddd48",
+      "1469ec54b73f510421f0a740672a1f95943342cbe11d116ca461bb8baaea3488",
+      "eb3d6541f0240bca003b328e14de2d8e40b3d66ebbd9fa9b387527b767398e4a",
+      "b75a17ef3c232611e7eeff64530a81f65dff737b1bc2ff50f2d3398d0712530a",
+      "1549674288b99c344dfa8b2619fe5a6a0c1f18782efcd2ed1ccd6d213b088767",
+      "7b193edd880ad70e81180acf02d758a43d91e2b970d92c7bc95134fa6c7a7619",
+      "29a569ddea1be4fd112cb56a26214f641c0842319c83ac6640344b2b49652104",
+      "820b1c400b90040e23a76585f91f93b7bb0f5f57dbdfa68996a1763a0bd5d9b7",
+      "c34d3069339fcd1b74fc85a4a67af5282c1bdecd4a748a4eb669b216eb0cd3a3",
+      "eca1a5bd8b17b0b8847e6dbc494ba81b6acd85bfc59367a47ccf2b976436c279",
+      "8d0f3f8a56e76852599218a6ec0f79a7a9fcf8ce8c0283702d2cf46f761ab963",
+      "b3fbcd1e25ecd83a3dc970679a3c30f5b7123c71666b0b3ed538613079ff0701",
+      "85b63d08d1dff3a34b69bb3b54c9d5bfee0101540384160cdec7bdebbdf9bd45",
+      "576a7eabe41e1d0f182cb4124419b579dde6c10ffb42f923e538c11a7dd97392",
+      "a1d27f30413473928731d965bf7edd265728db3632ffe112f483e28cd27d83db",
+      "47e0e4bd26919d54e5a1b4fafe5aadefffb64d5b7fdb3eeb7c35900ef80e9d1a",
+      "6e3081605f078a7e8c5deb8c08a27cd21bb6eaa2c2ab679b23d201242a1fe8e2",
+      "7ea8486874d0e67ed9d8f088fe8b71333a1b87f96069138cf4694914c531ce05",
+      "a0521be7f42d447f64b0a5b24ebad0c83fb155d6fd0f882c8f4dd373fcdc2965",
+      "2fd1e31dfea16cef9504c1b38373c685d1c2b5013726b29ce7bbc52a532b290e",
+      "ecc2bc9edf386e386b93019a113f81dab0765f7b19e69d5293d8de3c4a55cae1",
+      "b2fa0cdbf4d84f41d41bf44b116f9e56c5587670d3d6c442e20ad99d865aa81f",
+      "43fdae6a28aaa7b4e8506c748fbf01837dd18e5a0ab16e93a9d378d5cb68a4e0",
+      "3fb0dfef005fe7b403436d4b9c0b5cbb6c9554308f9eee413c5a2df3afa0aba1",
+      "8d02ca98554ea5fbb03718605c6bed16f966dc29308a3433232bfc32f4ace818",
+      "a088a52b4cbf653580930abca099e742537040db707b9d0c558bbebcdc81058a",
+      "da5bb82f61a23eb6519374d713bdca9f94b6dbbf6d7c3621b8006005219c7298",
+      "7fe069eb0d27d6880149c668f9effb2a692f8dcc21e06f386da28c3f3523f38b",
+      "308fe9e681ee98358d75f5ca38ce1de08d5731da91e447c81963fa5d6c259e6b",
+      "24baeb79a269d986e3ea49ec265ed1aa9f3db8278979fc23c8289e527e7e9380",
+      "7a4cfa7b5982888f82cef35bc7b0f7506fce74151b2e28e9da277ab3606e2f76",
+      "db3a58f20e964c2a2fab1b90da97139816c533653aaf687e05e9d95ec5960828",
+      "ff8711719086ab66d26c843cdff01445af395291ce42c67412fc47bf21aa0b0d",
+      "5fac553187598ad3f69c9cc24695b747ac1d5f3af76e15b5afcd2177a2fe0eab",
+      "758259bd2766b01b7a0f6764a830bd09304d900d6e79123b471dd150152879c9",
+      "b89c9cf72eea2605e02a8c7797c3993edd7f0dc31d49e7ba22fc6d37d0837516",
+      "089c86820473e939b4e1188d8493d50d99573a9ce4c575ec72bbd0dc771d0c7e",
+      "957e3963da3fa7761e18c0b083fee6a31688ce96081a589ceacabdf653320dc3",
+      "dace05d187b7058442c8551e597c89475a859126650956412e78be60c19f4967",
+      "205b584847c0f689af877e7e72e24bc065eee03f2862612f08c56462bb19beaf",
+      "b5cd58384ba8fc76a87cf892b06aaba6fe70fbc57d088f961a2d3912f575b90d",
+      "be506ead2f7e288daeb6b3b4a9af2741390cbf9dd58c2823dd80617fac6cab4b",
+      "79e68faeb711df9225ccd4be4a742945fce41b9c0252296a8619ec489e7cdbcf",
+      "bfb84d5c4406e2aaae6238fc7f94893b70d60cdca44b5ab047091128ae982732",
+      "bdb007dd35755afd20e2912d5754571e2920c0c61ffdd3b81e129dc4034a991d",
+      "c248494af9998505725115ff69131e94b47f96edf7690bae2fd1a95a63163036",
+      "75e95f4ff31a95fb04e1f7c929e77773256036529edc7396fa7c764d39caf919",
+      "740fc35d4773a9f5977764626cf46f31e120c380486aac0a9c576a0571f82ef0",
+      "08044e3f31a50650415dd260c5bcbfdf79eaf91c90219fd32b47dea0a4ca2cc4",
+      "2a951bdd7e98dd7e7d4f5be24beabc7711185dd782011f22c671c5876bb2a9cb",
+      "42b6e1510fd11ca6a7d4a58c3988a288141f5b381621ce1f34e3e0922d3f5bf5",
+      "4b2b095e49fff470d69cde92e435b6db1a020a32bd4ae3fef5ffbcd90ec6a885",
+      "e0ffbdb973447c15f20c9df1689e964574512d0af844397c6d3823971ede2ec4",
+      "6ff99c752b96693ec3b0e5ce9862494644a8e68ff3a0330f9c6129c9288755ec",
+      "6ff99c752b96693ec3b0e5ce9862494644a8e68ff3a0330f9c6129c9288755ec"
+    ],
+    "observation_id": "7d02948bd0c569eece47665f7cd846ce0e5f3549e1aa916654ce85ecf9f0b41b",
+    "bundle_sha256": "012adc8ee1fd3528de788415b63b6471256a1f85423bd421a0c87b818ff97b1b",
+    "configuration": {
+      "identity": {
+        "edition": "bedrock",
+        "extractor_revision": "cpu-catalog-reference-v1",
+        "game_build_id": "research:26.50",
+        "model_id": "26.50",
+        "native_sha256": "c18610aa8008a27eb130808b18d69099d023771182b55b8c731054883d765f63",
+        "registry_revision": "fe40dc8d937d0491c2e006af3d2b48db2fc7425ee711e0125416e4b2ccbb4bf9",
+        "seed": "0",
+        "source_sha256": "72694b1420170b4582358eef577cc252c11e138daec817bbf97d4af68e645c1a",
+        "world_settings_id": "default"
+      },
+      "options": {
+        "native_build": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-2048/native-corrected-openmp-2026-10-21",
+        "native_pin": {
+          "extension_sha256": "3fbb286e4f06a4726e3c1e7216a5aad4d30f2abc6b0bf7b97532bf085b372687",
+          "runtime_sha256": "af4f16ce7fb34f8e444d328b105adead0b655768e32aadbf438972d8e79f92f6",
+          "record_adapter_sha256": "8fc017ef21d4e0bfdf5eddb715a707e9b1b9e54efd368834602516d594d542ac",
+          "record_sources_sha256": {
+            "native_records.py": "ab5e936e07601c125d8642793d87405fc054ff51a15e4c539f16bfdb6d0cdc49",
+            "native_encoding.py": "508a471ab44b82a7e12a87aab243e431e154f8cfc25415af443d1a8c606f9808"
+          },
+          "policy_sha256": "4472d9225853df396bb8fb236516f46c1fbcf555547882df5913d19401eadb02"
+        },
+        "spawn": {
+          "binary_sha256": "7763211a78bf626caaa645a19b9293af6d9cd4eec14f9a88c2039728f8a27704",
+          "executable": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/spawn-correction-approved-20261021/world-spawn-reference",
+          "source_sha256": "72694b1420170b4582358eef577cc252c11e138daec817bbf97d4af68e645c1a"
+        },
+        "accelerators": {
+          "revision": "catalog-cpu-accelerators-v1",
+          "sources": {
+            "catalog/accelerators.py": "a0467b6b784566b4776629ba473ffaf618780fce1a0a29c662657a3be6583c49",
+            "catalog/realm_evaluation_fast.py": "b833049618759ad7530678e8919448bc8be530074a7c4f5880d97dd489b7418b",
+            "catalog/summaries_v3_spatial.py": "e4428fab23db44dbe5a7a39f3bce912c15b11d79406f3896eb3b4e7c269bf21f",
+            "catalog/realm_evaluation.py": "65bc792aa519739e9ac9d5dc8bd7031a72fcc5dc0f36b28ea258e18cda4bc4a5",
+            "catalog/summaries.py": "975215fdb13926d3f4996a28ca4cfd13c20ac6ac015aabf2ec880b894de9eacf",
+            "catalog/summaries_fast.py": "ca14b7a704f686bf5c90bcc163879dd7d80bf2dcf6f8760093c8fd02914e9412",
+            "catalog/calibration.py": "62c396330cbfaf19dfc21eba2f95c1e19e8e2ec08140cb8114a2b2003d4c60b6",
+            "catalog/geometry.py": "9ced7b55b10b20740583b1cc779081257691e2a5451b09c7ff0f7d6e79ac72d2",
+            "catalog/models.py": "0677c560d37393866d62a8c0a8f78be2cc81a785537e513f5670c362e89165b3",
+            "catalog/codec.py": "8278af0dfe0bc3d078a4abf0c6865c694aca043489996f5e165ccf598cf5732b",
+            "catalog/registry.py": "e2da9b0d50e34ba3251a897ad6c8465fe9ac868c767e52747c5f9798442b1ccd",
+            "catalog/anchors.py": "929fd5db45fa361aed0ca6f7c8bfdfa59adf6b96a48a0846ef69231ae4831d99",
+            "catalog/biome_extension.py": "ff9c6096e7eda58ddb342bdd1714230ff000d2870be73b58010e226e19d8ba5c",
+            "realm/config.py": "f299593b5df646b60191de1405737e98c9718f1c586229ef3d807f694571f7ed",
+            "realm/blueprint.py": "b1920f0d6441a48b6ab2559f82b26dcb784d9fddf52e2f2aca25c7f202162001",
+            "realm/dynamic.py": "db945e39db47842bbe878684316864913d53ddb82353d4704e66cd8ede6a296c",
+            "realm/biomes.py": "7a5554adc9d6e8f327468012ee33736de75f3177299539ee01cf547aaac14c30",
+            "realm/bounds.py": "8516e3dbbec7c2ceed04d1623808da2c46a3af7a4c77c9edfdc6f5a265b39aaf",
+            "realm/sampling.py": "8fe1b29488cfce4595d5741995cd49d22e466fd5cc31b0729fac817c3fcb06ad"
+          },
+          "calibration_sha256": "d44840e4753ea66ec23dc07e3be2ecc109681392271adadccba8401fc30f5294",
+          "blueprint_digest": "a02f34b08a7ab91380e47d9c137c18ced289b36ba9786d65c771c7777a7d8431"
+        },
+        "execution": {
+          "revision": "catalog-native-bulk-openmp-v1",
+          "threads": 4,
+          "quantum": 1024,
+          "openmp_environment": {
+            "KMP_BLOCKTIME": "0",
+            "OMP_MAX_ACTIVE_LEVELS": "1"
+          },
+          "native_sha256": "c18610aa8008a27eb130808b18d69099d023771182b55b8c731054883d765f63",
+          "runtime": {
+            "openmp": true,
+            "runtime_sha256": "af4f16ce7fb34f8e444d328b105adead0b655768e32aadbf438972d8e79f92f6",
+            "policy": "outer-columns-static-min256-v1"
+          },
+          "sources": {
+            "backend.py": "c1afae851b4f86110a2ec3501ea460c5a5b8e3d22a87b3757a382221d16d7c15",
+            "catalog/native_execution.py": "c3e5acf7c17fe1c8201b638b3fa6f1206f6a66d437e5979c70929bcddbf1fffc",
+            "catalog/refinement_worker_fast.py": "b5707e1fdff10a2bfc1cf4be700290129b622169772dbcac025fb02ac8fdbdd2",
+            "catalog/refinement_worker.py": "cfe16bff731b396f8f612653b6c71fbaa78849a2c37e810daba2aed5eebfedb6",
+            "catalog/refinement.py": "76fae925e5ed05f37dfabbd73f9f53917991f300a6a2d5d6189025bc9c7f4ebf",
+            "catalog/refinement_queue.py": "a42112f6541c105ade6d227831f682c998665e95184ef80eed5cf34f4548314b",
+            "catalog/harvest_native.py": "22b704946b2a6e291635623f5dc59e82a115ea7e370ee06d5fa2c57773ce6d90",
+            "catalog/automation.py": "ef1e43a31fb015d211440c1bec6e6f8b2449d7fbcd346aba6dd8a5226e39afd9",
+            "catalog/extract.py": "ddaffb33996547ff8220f6c5b1e5e69e83cf38d837bee3626e4a0268d46412ff",
+            "catalog/biome_extension.py": "ff9c6096e7eda58ddb342bdd1714230ff000d2870be73b58010e226e19d8ba5c",
+            "catalog/ingestion.py": "8b80b100c279029374c4cd0500004d3e4c9e3d84d7a9cdaf90c2a87e67e2b3b6",
+            "catalog/accuracy.py": "6f5df05aabce3e21e7bde161a25d8b641ed7e47d1cd19c29d252642c10781992"
+          }
+        }
+      },
+      "policy_contract": "0fe1c271856420827d1c8330bbd0d8a13e3f19aaa4bc0af475192d0a26d71ec0",
+      "policy_revision": "f94965228b6f23dedfffa5e136a51df4de7e58e3cae390278916866c3d6ca226",
+      "registry_artifact": {
+        "byte_length": 2589,
+        "codec": "gzip",
+        "relative_key": "af/af9c30a7076cef93aa9bb96bbe7d315b71aab35f03f02ad258cf86a4e0cf33c1.json.gz",
+        "sha256": "af9c30a7076cef93aa9bb96bbe7d315b71aab35f03f02ad258cf86a4e0cf33c1",
+        "uncompressed_length": 23478
+      },
+      "revision": "catalog-automation-config-v3"
+    },
+    "summary_rows": 246,
+    "memberships": 877,
+    "biome_points": {
+      "nether": 400,
+      "overworld": 102516
+    },
+    "larger_sizes": {
+      "calibration_id": "01650ee337c92c2c4b02df9cedc0719901179ab7a7117f6d3935c4d0dd2d366c",
+      "candidate_policy": "grid81-plus-coordinate-events-v1",
+      "center_step": 8,
+      "domain": [
+        -1024,
+        -1024,
+        1024,
+        1024
+      ],
+      "luxury_side": "selected_overworld",
+      "nether_side": 1024,
+      "revision": "catalog-large-realm-evaluation-v1",
+      "sizes": {
+        "4096": {
+          "candidates_evaluated": 535,
+          "center": [
+            -824,
+            -968
+          ],
+          "components": {
+            "bonus_total": 448,
+            "core_surplus": 135,
+            "deficit_penalty": 0,
+            "final_score": 448,
+            "hub_bonus": 28,
+            "luxury_biomes": 120,
+            "nether_core_bonus": 10,
+            "optional_bonus": 130,
+            "scenic_bonus": 0,
+            "score_revision": "dynamic-envelope-2048-v3",
+            "treasure_bastion_bonus": 0,
+            "village_spread_bonus": 25
+          },
+          "counts": {
+            "ancient_city": 1,
+            "bastion": 3,
+            "buried_treasure": 158,
+            "desert_pyramid": 0,
+            "fortress": 1,
+            "igloo": 5,
+            "jungle_temple": 1,
+            "mansion": 0,
+            "mineshaft": 227,
+            "monument": 2,
+            "ocean_ruin": 50,
+            "outpost": 5,
+            "ruined_portal": 40,
+            "shipwreck": 25,
+            "stronghold": 3,
+            "swamp_hut": 2,
+            "trail_ruins": 5,
+            "trial_chamber": 54,
+            "village": 19
+          },
+          "floors": {
+            "ancient_city": 5,
+            "bastion": 2,
+            "desert_pyramid": 1,
+            "fortress": 1,
+            "mansion": 1,
+            "mineshaft": 165,
+            "monument": 1,
+            "outpost": 1,
+            "ruined_portal": 36,
+            "shipwreck": 18,
+            "stronghold": 1,
+            "trial_chamber": 44,
+            "village": 18
+          },
+          "group_scores": {
+            "luxury_biomes": 120,
+            "nether": 30,
+            "overworld": 298
+          },
+          "missing": 4,
+          "missing_nether_biomes": [],
+          "missing_overworld_biomes": [
+            "desert"
+          ],
+          "missing_structures": [
+            "ancient_city",
+            "desert_pyramid",
+            "mansion"
+          ],
+          "reason": null,
+          "score": 448,
+          "score_complete": true,
+          "search_budget_exhausted": false,
+          "shortfall": 6,
+          "spread_witness": [
+            [
+              -2584,
+              -760
+            ],
+            [
+              -2536,
+              -2424
+            ],
+            [
+              -376,
+              -1384
+            ]
+          ],
+          "status": "no_match"
+        },
+        "8192": {
+          "candidates_evaluated": 521,
+          "center": [
+            -960,
+            976
+          ],
+          "components": {
+            "bonus_total": 534,
+            "core_surplus": 175,
+            "deficit_penalty": 0,
+            "final_score": 534,
+            "hub_bonus": 4,
+            "luxury_biomes": 210,
+            "nether_core_bonus": 10,
+            "optional_bonus": 90,
+            "scenic_bonus": 0,
+            "score_revision": "dynamic-envelope-2048-v3",
+            "treasure_bastion_bonus": 20,
+            "village_spread_bonus": 25
+          },
+          "counts": {
+            "ancient_city": 19,
+            "bastion": 4,
+            "buried_treasure": 540,
+            "desert_pyramid": 0,
+            "fortress": 2,
+            "igloo": 9,
+            "jungle_temple": 2,
+            "mansion": 1,
+            "mineshaft": 1028,
+            "monument": 14,
+            "ocean_ruin": 164,
+            "outpost": 12,
+            "ruined_portal": 165,
+            "shipwreck": 92,
+            "stronghold": 6,
+            "swamp_hut": 4,
+            "trail_ruins": 26,
+            "trial_chamber": 216,
+            "village": 48
+          },
+          "floors": {
+            "ancient_city": 19,
+            "bastion": 2,
+            "desert_pyramid": 1,
+            "fortress": 1,
+            "mansion": 1,
+            "mineshaft": 881,
+            "monument": 1,
+            "outpost": 1,
+            "ruined_portal": 154,
+            "shipwreck": 84,
+            "stronghold": 1,
+            "trial_chamber": 197,
+            "village": 61
+          },
+          "group_scores": {
+            "luxury_biomes": 210,
+            "nether": 85,
+            "overworld": 239
+          },
+          "missing": 3,
+          "missing_nether_biomes": [],
+          "missing_overworld_biomes": [
+            "desert"
+          ],
+          "missing_structures": [
+            "desert_pyramid",
+            "village"
+          ],
+          "reason": null,
+          "score": 534,
+          "score_complete": true,
+          "search_budget_exhausted": false,
+          "shortfall": 14,
+          "spread_witness": [
+            [
+              -4808,
+              -1336
+            ],
+            [
+              -3960,
+              3512
+            ],
+            [
+              -920,
+              -1992
+            ]
+          ],
+          "status": "no_match"
+        }
+      },
+      "wall_seconds": 1.1946418919833377
+    },
+    "source": "/Users/lucasraicu/Downloads/minecraft-catalog-serial-20261024/candidate/src/seed_search/catalog/automation.py",
+    "scope": "Actual configured V3 extraction through durable publication; private known-world replay"
+  }
+}

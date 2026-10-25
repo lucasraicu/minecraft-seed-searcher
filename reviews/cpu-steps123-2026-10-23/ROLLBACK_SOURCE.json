@@ -1,0 +1,8 @@
+{
+  "status": "PREPARED",
+  "source": "/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023/rollback",
+  "reference": "/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023/reference",
+  "only_source_difference": "src/seed_search/catalog/query_workers.py",
+  "old_sha256": "cb66229650143485a5f051000478318c10b5a497ebc13ba17c2f62cdea61eaec",
+  "routing_repair_sha256": "0e8656e9f52fd829139d2dd89d21f67f399abf2070307f8868326de4f577780e"
+}

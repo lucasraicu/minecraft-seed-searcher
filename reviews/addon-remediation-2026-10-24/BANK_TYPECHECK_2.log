@@ -1,0 +1,5 @@
+[check] Dispatching mode: typecheck
+[typecheck] Running tsc with /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tsconfig.json...
+[check] ERROR executing mode 'typecheck': Command failed: /Users/lucasraicu/.nvm/versions/node/v20.20.2/bin/node /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/node_modules/typescript/bin/tsc --project /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tsconfig.json
+stdout: src/runtime/bank_storage.ts(73,135): error TS2353: Object literal may only specify known properties, and 'facing_direction' does not exist in type 'ChestStates'.
+

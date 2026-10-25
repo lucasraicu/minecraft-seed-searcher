@@ -1,0 +1,300 @@
+{
+  "status": "STUDY_COMPLETE_KEEP_SQLITE",
+  "http": {
+    "status": "PASS",
+    "scope": "Complete guarded HTTP/cursor/scorer parity on same222worlds; true cold process request outcomes recorded separately; projection-cold and warm misses with verified context preloaded; warm OS caches; concurrent metadata-replay writer, not native ingestion",
+    "arms": {
+      "baseline": {
+        "startup_seconds": 0.26204481290187687,
+        "cold_process": {
+          "status": "FAILED",
+          "http_status": 503,
+          "seconds": 10.040445156977512,
+          "error": {
+            "ok": false,
+            "error": "Catalog query time allowance exhausted",
+            "code": "query_timeout"
+          }
+        },
+        "context_prime_seconds": 0.07095806009601802,
+        "queries": [
+          {
+            "name": "broad-recommended",
+            "cold_seconds": 4.820009252987802,
+            "warm_miss_seconds": 2.026047476916574,
+            "all_pages_seconds": 2.51710541988723,
+            "cache_hit_seconds": 0.1222561780596152
+          },
+          {
+            "name": "mixed-variants",
+            "cold_seconds": 4.889914612984285,
+            "warm_miss_seconds": 0.3517461789306253,
+            "all_pages_seconds": 0.3517461789306253,
+            "cache_hit_seconds": 0.08385293802712113
+          },
+          {
+            "name": "biome-or",
+            "cold_seconds": 5.158297332003713,
+            "warm_miss_seconds": 1.6694490970112383,
+            "all_pages_seconds": 2.1395728489151224,
+            "cache_hit_seconds": 0.11675676994491369
+          },
+          {
+            "name": "selective",
+            "cold_seconds": 5.258592937956564,
+            "warm_miss_seconds": 0.2544050950091332,
+            "all_pages_seconds": 0.2544050950091332,
+            "cache_hit_seconds": 0.07587430696003139
+          }
+        ],
+        "concurrent_seconds": [
+          1.2276328810257837,
+          2.0958573900861666
+        ],
+        "writer_commits": 548,
+        "writer_max_seconds": 0.08502071094699204
+      },
+      "dense": {
+        "startup_seconds": 0.3368868549587205,
+        "cold_process": {
+          "status": "FAILED",
+          "http_status": 503,
+          "seconds": 10.07972193195019,
+          "error": {
+            "ok": false,
+            "error": "Catalog query time allowance exhausted",
+            "code": "query_timeout"
+          }
+        },
+        "context_prime_seconds": 0.07670844905078411,
+        "queries": [
+          {
+            "name": "broad-recommended",
+            "cold_seconds": 5.172517851926386,
+            "warm_miss_seconds": 1.9810007619671524,
+            "all_pages_seconds": 2.5278498058905825,
+            "cache_hit_seconds": 0.13621365593280643
+          },
+          {
+            "name": "mixed-variants",
+            "cold_seconds": 4.742197401006706,
+            "warm_miss_seconds": 0.38575216801837087,
+            "all_pages_seconds": 0.38575216801837087,
+            "cache_hit_seconds": 0.10080606304109097
+          },
+          {
+            "name": "biome-or",
+            "cold_seconds": 5.020457905018702,
+            "warm_miss_seconds": 1.7722639880375937,
+            "all_pages_seconds": 2.377419841242954,
+            "cache_hit_seconds": 0.1571430469630286
+          },
+          {
+            "name": "selective",
+            "cold_seconds": 5.245183852035552,
+            "warm_miss_seconds": 0.27313781902194023,
+            "all_pages_seconds": 0.27313781902194023,
+            "cache_hit_seconds": 0.09947484801523387
+          }
+        ],
+        "concurrent_seconds": [
+          1.2709383009932935,
+          1.962071603978984
+        ],
+        "writer_commits": 556,
+        "writer_max_seconds": 0.08607893600128591
+      },
+      "duckdb": {
+        "startup_seconds": 0.3409012430347502,
+        "cold_process": {
+          "status": "FAILED",
+          "http_status": 503,
+          "seconds": 10.080431547015905,
+          "error": {
+            "ok": false,
+            "error": "Catalog query time allowance exhausted",
+            "code": "query_timeout"
+          }
+        },
+        "context_prime_seconds": 0.0667693130671978,
+        "queries": [
+          {
+            "name": "broad-recommended",
+            "cold_seconds": 4.638163138995878,
+            "warm_miss_seconds": 2.0707632079720497,
+            "all_pages_seconds": 2.6935115047963336,
+            "cache_hit_seconds": 0.16377637605182827
+          },
+          {
+            "name": "mixed-variants",
+            "cold_seconds": 5.434332458069548,
+            "warm_miss_seconds": 0.39829348598141223,
+            "all_pages_seconds": 0.39829348598141223,
+            "cache_hit_seconds": 0.10563755698967725
+          },
+          {
+            "name": "biome-or",
+            "cold_seconds": 4.824512209976092,
+            "warm_miss_seconds": 1.6501955650746822,
+            "all_pages_seconds": 2.2273821361595765,
+            "cache_hit_seconds": 0.13907472498249263
+          },
+          {
+            "name": "selective",
+            "cold_seconds": 5.723214323981665,
+            "warm_miss_seconds": 0.2725754469865933,
+            "all_pages_seconds": 0.2725754469865933,
+            "cache_hit_seconds": 0.09956668398808688
+          }
+        ],
+        "concurrent_seconds": [
+          1.2579295879695565,
+          1.9815488860476762
+        ],
+        "writer_commits": 566,
+        "writer_max_seconds": 0.07776603393722326
+      },
+      "parquet": {
+        "startup_seconds": 0.30639932001940906,
+        "cold_process": {
+          "status": "FAILED",
+          "http_status": 503,
+          "seconds": 10.079762518056668,
+          "error": {
+            "ok": false,
+            "error": "Catalog query time allowance exhausted",
+            "code": "query_timeout"
+          }
+        },
+        "context_prime_seconds": 0.06756947794929147,
+        "queries": [
+          {
+            "name": "broad-recommended",
+            "cold_seconds": 4.554483044077642,
+            "warm_miss_seconds": 1.8783664950169623,
+            "all_pages_seconds": 2.4639022471383214,
+            "cache_hit_seconds": 0.13840808905661106
+          },
+          {
+            "name": "mixed-variants",
+            "cold_seconds": 6.110949896974489,
+            "warm_miss_seconds": 0.3817679890198633,
+            "all_pages_seconds": 0.3817679890198633,
+            "cache_hit_seconds": 0.10106296092271805
+          },
+          {
+            "name": "biome-or",
+            "cold_seconds": 4.903769640950486,
+            "warm_miss_seconds": 1.6823219880461693,
+            "all_pages_seconds": 2.289249903988093,
+            "cache_hit_seconds": 0.15715435694437474
+          },
+          {
+            "name": "selective",
+            "cold_seconds": 5.9364871280267835,
+            "warm_miss_seconds": 0.281145476968959,
+            "all_pages_seconds": 0.281145476968959,
+            "cache_hit_seconds": 0.09967757493723184
+          }
+        ],
+        "concurrent_seconds": [
+          1.333412736072205,
+          2.0395651960279793
+        ],
+        "writer_commits": 576,
+        "writer_max_seconds": 0.08025894104503095
+      }
+    }
+  },
+  "correctness": {
+    "status": "PASS",
+    "admission_checks": 1212,
+    "random_unknown_threshold_cases": 100,
+    "real_chunks": 222,
+    "same_length_corruption_rejected": true,
+    "restore_hashes_exact": true,
+    "backup_seconds": 0.032085792045108974,
+    "bitmap_dense_bytes": 2442,
+    "bitmap_roaring_bytes": 5246,
+    "bitmap_scope": "Per-world layout admission for one real count/coverage predicate; excludes witnesses, source records and index headers",
+    "intersection_only": {
+      "dense": {
+        "microseconds_per_intersection_and_count": 0.764995499048382,
+        "iterations": 10000
+      },
+      "roaring": {
+        "microseconds_per_intersection_and_count": 2.6134768966585398,
+        "iterations": 10000
+      }
+    },
+    "intersection_cardinality": 16437,
+    "intersection_rows": 17983,
+    "pyroaring_version": "1.2.0"
+  },
+  "recovery": {
+    "status": "PASS",
+    "process_kills": [
+      {
+        "engine": "sqlite",
+        "phase": "commit",
+        "status": "PASS"
+      },
+      {
+        "engine": "sqlite",
+        "phase": "uncommitted",
+        "status": "PASS"
+      },
+      {
+        "engine": "duckdb",
+        "phase": "commit",
+        "status": "PASS"
+      },
+      {
+        "engine": "duckdb",
+        "phase": "uncommitted",
+        "status": "PASS"
+      }
+    ],
+    "sqlite_backup_seconds": 0.0013572319876402617,
+    "duckdb_checkpoint_copy_restore": true,
+    "scope": "Bounded receipt durability/backup proofs; reused prior writer-conflict/MVCC tests, no networked coordination claim"
+  },
+  "index_build": {
+    "build_seconds": 11.30825168499723,
+    "decode_pack_csv_seconds": 9.827129935962148,
+    "duckdb_index_parquet_seconds": 1.349675928009674,
+    "files": {
+      "columns.bin": {
+        "bytes": 6833540,
+        "sha256": "8a2f7a33bd41cc97c909e44eb0530286498e8b0426b9ea09ca4062cbfb25db2d"
+      },
+      "facts.duckdb": {
+        "bytes": 2109440,
+        "sha256": "ce1cef72051e227c41dc5ee1b5c851e9c7d16e3e827c5aa4301c0f3cab0e80c5"
+      },
+      "facts.parquet": {
+        "bytes": 943902,
+        "sha256": "e61e2de54333a26800854703dce5129026d30e7eb9bdbf7e7b5bf0ddcca9442e"
+      }
+    },
+    "mode": "recommended",
+    "registry_digest": "c65202c6f9f3da17be52d095308f4bd3748e6b3b7caf15d499f3588a717eb707",
+    "revision": "catalog-index-experiment-v1",
+    "rows": 17983,
+    "side": 8192,
+    "snapshot_id": "cd76367cbd7a679322048d534821f3017e98c9d7f57e7569568f65183074109d",
+    "versions": {
+      "duckdb": "2.0.0",
+      "numpy": "2.5.3"
+    }
+  },
+  "adoption": "No database migration or derived-index production integration. Keep SQLite control + immutable CAS + existing guarded views; measured custom/DuckDB variants do not justify extra lifecycle complexity.",
+  "remaining_risks": [
+    "True cold API query timed out in all four arms; projection-cold queries with verified context preloaded passed. This study does not fix that service readiness/decoding issue.",
+    "Only one HTTP trial per arm; small differences are not robust speed wins. Filesystem cache warm; no cold-disk/power-loss/fleet claim.",
+    "Concurrent writer replays validated entry metadata into a separate experimental table; it is not full native ingestion or a writer saturation test. Stage B measured full ingestion separately.",
+    "Experimental index lacks production backup/GC/generation integration; SQLite/DuckDB commit-kill and immutable-index checksum/restore proofs are bounded.",
+    "Dense versus Roaring intersection is an isolated kernel; empty initial predicate result retained, additional nonempty16437/17983-row case measured separately.",
+    "HTTP index comparison used guarded in-process service, not live two-worker topology; private B/D controls cover two-worker coexistence separately."
+  ]
+}

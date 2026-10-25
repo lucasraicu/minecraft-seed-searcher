@@ -1,0 +1,72 @@
+### Outcome and Evidence
+
+Strict world-border policy hardening and safe-return enforcement have been implemented in the isolated vendor WorldBorder 4.1 source snapshot under `server-addons/compatibility/vendor/worldborder/`.
+
+All 8 tests in the comprehensive mock test suite pass via `node --test`:
+```
+✔ Strict 64/32 half-extent chunk policy with independent Nether and preserved centers (1.056183ms)
+✔ Geometry and distanceOutside calculations with positive, negative, and zero centers (1.209151ms)
+✔ Authoritative bypass: ordinary survival players denied bypass via tags, UI, or settings (0.57616ms)
+✔ Nether to Overworld portal beyond OW boundary immediately returns player inside safely (1.506999ms)
+✔ Resolve riding dismounts vehicle before corrective border teleport (0.233294ms)
+✔ Walking, login, and respawn outside border trigger safe corrective teleport inside (0.87979ms)
+✔ Disallow outside block and entity interactions including from inside reaching beyond border (1.242062ms)
+✔ Safe loaded terrain validation, hazard rejection, and fail-safe retry for unloaded terrain (5.1725ms)
+ℹ tests 8, pass 8, fail 0 (duration: 169.45ms)
+```
+
+Syntax validation checks for both [`WorldBorderManager.js`](file:///Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/2cae84245745/workspace/server-addons/compatibility/vendor/worldborder/scripts/WorldBorderManager.js) and [`constants.js`](file:///Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/2cae84245745/workspace/server-addons/compatibility/vendor/worldborder/scripts/constants.js) exited with code 0 (`node --check`).
+
+---
+
+### Exact Boundary, Safe-Return, and Latency Semantics
+
+1. **Exact Boundary Semantics**:
+   - **Overworld**: Half-extent configured at `sizeChunks = 64` (1024 blocks half-width from center, 2048 blocks total width). `enabled: true`, `action: 'teleport'`, `preventInteraction: true`.
+   - **Nether**: Independent boundary at `sizeChunks = 32` (512 blocks half-width from center, 1024 blocks total width). `followOverworld: false`, `enabled: true`, `action: 'teleport'`, `preventInteraction: true`. The 8:1 portal mapping does not truncate Nether half-extent to 128; 512 is preserved.
+   - **End**: Retains configured/default settings; no arbitrary new limit is imposed.
+   - **Configured Center Coordinates**: Maintained across config loading and policy application (e.g. positive, negative, or zero centers are preserved and not silently overwritten to 0). Admin setup remains functional without requiring cheats (`cheatsRequired: false`).
+   - **Authoritative Survival Bypass Policy**: Ordinary survival players (Members/Visitors) cannot bypass the border via tags, UI, or settings. Only verified operators or creative/spectator players explicitly recorded on the whitelist are permitted bypass.
+
+2. **Safe-Return & Anti-Loop Semantics**:
+   - **Portal Grace Removal**: The 200-tick (10s) grace countdown window that previously permitted outside roaming/interactions after dimension change has been eliminated (`DIMENSION_CHANGE_GRACE_TICKS: 0`). Nether-to-Overworld portal exits landing beyond the 1024 Overworld boundary immediately trigger safe return inside.
+   - **Riding Resolution**: [`resolveRiding()`](file:///Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/2cae84245745/workspace/server-addons/compatibility/vendor/worldborder/scripts/server-policy.js#L210-L226) dismounts players from vehicles (boats, minecarts, horses) prior to corrective teleport, preventing vehicle desync and stuck mounts.
+   - **Safe Terrain Validation**: Validates loaded solid ground, 2 passable vertical air spaces for feet and head, rejection of hazards (lava, fire, soul fire, magma blocks, portal blocks), and Nether ceiling bounds ($1 \le y \le 126$, avoiding the bedrock roof and void).
+   - **Multi-Stage Fallback & Fail-Safe Retry**:
+     1. Clamped position inset $\ge 2$ blocks inside the border with radial search towards the center.
+     2. Persisted safe in-bounds position in that dimension if edge terrain is hazardous.
+     3. Validated dimension spawn fallback.
+     4. Fail-safe retry: If chunks are unloaded or terrain is unavailable, rather than teleporting blindly into void/blocks/lava, a retry is scheduled on a short timer while interaction guards remain active.
+
+3. **Unavoidable Engine Latency Semantics**:
+   - In the Bedrock Script API (`@minecraft/server`), player movement, dimension transitions, and spawning do not expose pre-event cancellation hooks (there are no `beforePlayerMove`, `beforePlayerDimensionChange`, or `beforePlayerSpawn` signals).
+   - Consequently, an unavoidable after-event engine latency (typically 1 tick) exists between the client arrival at an out-of-bounds position and the script detecting the violation to issue a corrective teleport.
+   - However, because all block and entity interactions offer before-events (`playerBreakBlock`, `playerInteractWithBlock`, `playerInteractWithEntity`, `entityHitEntity`, `itemUse`, `itemUseOn`, `explosion`), all interaction attempts outside the boundary or reaching across it are canceled before affecting the world, closing the interaction exploit window.
+
+---
+
+### Changed Files
+
+- [`server-addons/compatibility/vendor/worldborder/scripts/server-policy.js`](file:///Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/2cae84245745/workspace/server-addons/compatibility/vendor/worldborder/scripts/server-policy.js): Authoritative policy module implementing 64/32 chunk policy, center preservation, operator-only bypass enforcement, riding resolution, safe terrain validation, and destination fallback resolution.
+- [`server-addons/compatibility/vendor/worldborder/scripts/constants.js`](file:///Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/2cae84245745/workspace/server-addons/compatibility/vendor/worldborder/scripts/constants.js): Set `DIMENSION_CHANGE_GRACE_TICKS: 0`, default Overworld to 64 chunks enabled, Nether to 32 chunks independent (`followOverworld: false`).
+- [`server-addons/compatibility/vendor/worldborder/scripts/utils.js`](file:///Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/2cae84245745/workspace/server-addons/compatibility/vendor/worldborder/scripts/utils.js): Enhanced `isPassable` and `isGround` to reject hazardous lava, fire, magma, and portal blocks.
+- [`server-addons/compatibility/vendor/worldborder/scripts/WorldBorderManager.js`](file:///Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/2cae84245745/workspace/server-addons/compatibility/vendor/worldborder/scripts/WorldBorderManager.js): Integrated server policy, removed 10s portal grace countdown, added immediate dimension/spawn return handling, expanded interaction before-events to cover entities and item usage, added in-bounds position persistence, riding resolution, and fail-safe unloaded chunk retries.
+- [`server-addons/compatibility/vendor/worldborder/scripts/Menu.js`](file:///Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/2cae84245745/workspace/server-addons/compatibility/vendor/worldborder/scripts/Menu.js): Updated whitelist description to clarify operator-only bypass policy.
+- [`server-addons/compatibility/vendor/worldborder/tests/policy.test.js`](file:///Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/2cae84245745/workspace/server-addons/compatibility/vendor/worldborder/tests/policy.test.js): Comprehensive mock regression test suite covering positive/negative centers, edge coordinates, portal transitions, movement/login/respawn, interaction prevention, bypass rules, and unloaded terrain handling.
+
+---
+
+### Tests Run
+
+1. `node --test server-addons/compatibility/vendor/worldborder/tests/policy.test.js` (Permitted command 0): **8 tests passed, 0 failed**.
+2. `node --check server-addons/compatibility/vendor/worldborder/scripts/WorldBorderManager.js` (Permitted command 1): **Syntax check passed (exit code 0)**.
+3. `node --check server-addons/compatibility/vendor/worldborder/scripts/constants.js` (Permitted command 2): **Syntax check passed (exit code 0)**.
+
+---
+
+### Remaining Limitations and Required Response Literal
+
+- Tool failures: Initial multi-line replacements on vendor source files containing CRLF line endings were rejected by `edit_file`; resolved cleanly by normalizing line endings and targeting unique anchors.
+- Headless mock verification only: BDS integration and real-client multiplayer verification remain external pipeline gates.
+
+Concise files/test results and exact boundary/safe-return/latency semantics. Report tool failures accurately. No client-tested claim.

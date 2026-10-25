@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "case": "broad-recommended",
+  "cold_seconds": [
+    4.984388111974113,
+    5.00588309194427
+  ],
+  "warm_miss_seconds": [
+    1.9404012280283496,
+    1.9987412040354684
+  ],
+  "all_result_cache_misses": true,
+  "query_seconds": 10.0,
+  "startup_seconds": 3.590598294045776
+}

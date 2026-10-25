@@ -1,0 +1,29 @@
+{
+  "checks": "PASS: artifact consistency, probe syntax, observed HTTP status/cache labels, reproduced saved-data failures, existing six tests, terminal High reviewer, service presence",
+  "head": "a5374ea3d2a2b21729fc9adbd7309dad8c761ee1",
+  "source_sha256": {
+    "src/seed_search/catalog/automation.py": "9a0a8e8c3b6ef544fb44ffccc22113813377091d7bd7ec496d6ccfef01163ce3",
+    "src/seed_search/catalog/harvest_native.py": "c5fe48811e3b3fb9d3416d71ecedcb8b96db3c48ac542614b2d5e019da29186c",
+    "src/seed_search/catalog/summaries_v3_spatial.py": "507c463859835b48efe976c637d30bab9f1cda99b938c58be16905e444221473",
+    "src/seed_search/catalog/biome_extension.py": "ff9c6096e7eda58ddb342bdd1714230ff000d2870be73b58010e226e19d8ba5c",
+    "reviews/remaining-audit-work-2026-10-23/fixed_work_runner.py": "e22a579786cf02241e6b6edd10119ffba8584bc46a6c1554d621996518564194",
+    "reviews/remaining-audit-work-2026-10-23/measure_storage_capacity.py": "0cad4f76ff4be1a79409dcb0d4b5ecb7f81b588e099891ac5f5b65a033315119"
+  },
+  "artifacts_sha256": {
+    "GEMINI_REVIEW.json": "4c4483f0f23cdb00c8ccee01dfb61167c5f63f92276c37c3e623699977b5d6ee",
+    "saved-observations.log": "e1c4a058d9c4eb93596c8c57b2e673c48a26f73591cbe3f2b3abd3afe8eb1604",
+    "probe_saved_observations.py": "39d2449314e7030eae67e2d0dc1f8f5a8aec8ffe298e43b5e0f1270f8b59801c",
+    "SAVED_OBSERVATIONS.json": "cb2f2ade4a8c494e74268e2a901ca1a249cf813c67342f043616a754080ecf73",
+    "REPORT.md": "465d8a7dc65254f636157d22ff583a51c81587551f20548112f550807e17dc5a",
+    "LIVE_HTTP.json": "66447299fa357caadf859df0f54b11c0388fcf2a6dfd89afa223662eef391517",
+    "saved-observations-first-failure.log": "5cd5db84e7ab9fd8d3cdfe73d5427b581c2c9045d0935a7f47977198358cf70b",
+    "accelerator-tests.log": "768001a57b179d6bddd806f94793412b9c1c9ca175ebd503499987794cfddf07",
+    "probe_live_queries.py": "e66b80d406fc67dab7ce4962e72363ce9008449748e922be323bd92ea68e8dc4"
+  },
+  "preserved_pids": [
+    8918,
+    9200,
+    17880
+  ],
+  "limits": "No new production record extraction, GPU run, cold-disk or concurrent-miss benchmark; historical performance is explicitly labeled."
+}

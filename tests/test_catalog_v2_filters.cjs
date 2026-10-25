@@ -48,6 +48,7 @@ function loadTsModule(filePath, customExports = {}) {
 }
 
 const constants = loadTsModule(path.resolve('web-ui/src/catalog/constants.ts'));
+const featureMetadata = require('./catalog_feature_fixture.cjs')(constants);
 const filterBuilder = loadTsModule(path.resolve('web-ui/src/catalog/FilterBuilder.tsx'), { constants });
 
 let totalTests = 0;
@@ -249,7 +250,7 @@ test('switchBiomeDimension enforces single-dimension and normalizes radius', () 
 
   // Switch back to Overworld
   const owBiomeRowBack = filterBuilder.switchBiomeDimension(netherBiomeRow, 'overworld');
-  assert.deepStrictEqual(owBiomeRowBack.any_of, ['biome.cherry_grove']);
+  assert.deepStrictEqual(owBiomeRowBack.any_of, ['biome.exact.cherry_grove']);
   assert.strictEqual(owBiomeRowBack.scope.radius, 512); // 128 normalized to 512
 
   // Compatible radius 256 is retained across dimension switches
@@ -267,12 +268,12 @@ test('toggleBiomeSelectionInRow prevents mixed-dimension biome OR and switches d
     any_of: ['biome.cherry_grove'],
     scope: { kind: 'inside_border' },
   };
-  row = filterBuilder.toggleBiomeSelectionInRow(row, 'biome.plains', false);
+  row = filterBuilder.toggleBiomeSelectionInRow(row, 'biome.plains', featureMetadata);
   assert.deepStrictEqual(row.any_of, ['biome.cherry_grove', 'biome.plains']);
-  row = filterBuilder.toggleBiomeSelectionInRow(row, 'biome.cherry_grove', false);
+  row = filterBuilder.toggleBiomeSelectionInRow(row, 'biome.cherry_grove', featureMetadata);
   assert.deepStrictEqual(row.any_of, ['biome.plains']);
   // Cannot uncheck the last remaining biome
-  row = filterBuilder.toggleBiomeSelectionInRow(row, 'biome.plains', false);
+  row = filterBuilder.toggleBiomeSelectionInRow(row, 'biome.plains', featureMetadata);
   assert.deepStrictEqual(row.any_of, ['biome.plains']);
 
   // V2 mode: Same dimension toggle works
@@ -284,89 +285,28 @@ test('toggleBiomeSelectionInRow prevents mixed-dimension biome OR and switches d
     importance: 3,
     scope: { kind: 'near_base', radius: 1024 },
   };
-  v2Row = filterBuilder.toggleBiomeSelectionInRow(v2Row, 'biome.badlands', true);
+  v2Row = filterBuilder.toggleBiomeSelectionInRow(v2Row, 'biome.badlands', featureMetadata);
   assert.deepStrictEqual(v2Row.any_of, ['biome.cherry_grove', 'biome.badlands']);
 
   // V2 mode: Clicking a Nether biome switches dimension!
   // Mixed-dimension OR is IMPOSSIBLE: Overworld biomes are replaced by the clicked Nether biome.
-  v2Row = filterBuilder.toggleBiomeSelectionInRow(v2Row, 'biome.crimson_forest', true);
+  v2Row = filterBuilder.toggleBiomeSelectionInRow(v2Row, 'biome.crimson_forest', featureMetadata);
   assert.deepStrictEqual(v2Row.any_of, ['biome.crimson_forest']);
   assert.strictEqual(v2Row.scope.radius, 128); // incompatible 1024 reset to 128
 
   // V2 mode: Within Nether, toggle works
-  v2Row = filterBuilder.toggleBiomeSelectionInRow(v2Row, 'biome.warped_forest', true);
+  v2Row = filterBuilder.toggleBiomeSelectionInRow(v2Row, 'biome.warped_forest', featureMetadata);
   assert.deepStrictEqual(v2Row.any_of, ['biome.crimson_forest', 'biome.warped_forest']);
 
   // V2 mode: Clicking Overworld biome switches dimension back!
-  v2Row = filterBuilder.toggleBiomeSelectionInRow(v2Row, 'biome.snowy', true);
+  v2Row = filterBuilder.toggleBiomeSelectionInRow(v2Row, 'biome.snowy', featureMetadata);
   assert.deepStrictEqual(v2Row.any_of, ['biome.snowy']);
   assert.strictEqual(v2Row.scope.radius, 512); // incompatible 128 reset to 512
 });
 
 console.log('=== Suite 3: React DOM Server Render Tests ===');
 
-test('Legacy FilterBuilder (enableV2=false): never offers new features or Nether radii', () => {
-  const legacyRows = [
-    {
-      id: 'row-ow-struct',
-      rule: 'preferred',
-      kind: 'structure_count',
-      feature: 'structure.village',
-      at_least: 1,
-      importance: 3,
-      scope: { kind: 'near_base', radius: 512 },
-    },
-    {
-      id: 'row-ow-biome',
-      rule: 'preferred',
-      kind: 'biome_witness',
-      any_of: ['biome.cherry_grove'],
-      importance: 3,
-      scope: { kind: 'inside_border' },
-    },
-  ];
-
-  const html = ReactDOMServer.renderToString(
-    React.createElement(filterBuilder.FilterBuilder, {
-      rows: legacyRows,
-      onChangeRows: () => {},
-      onResetRows: () => {},
-      enableV2: false,
-    })
-  );
-
-  // Must include legacy structures & biomes
-  assert(html.includes('Village'), 'Should render Village');
-  assert(html.includes('Cherry grove'), 'Should render Cherry grove');
-  assert(html.includes('Near Base'), 'Should render Near Base');
-  assert(html.includes('Inside Border'), 'Should render Inside Border');
-  assert(html.includes('value="512"'), 'Should render 512m radius option');
-  assert(html.includes('value="256"'), 'Should render 256m radius option');
-  assert(html.includes('value="1024"'), 'Should render 1024m radius option');
-
-  // Must NOT include V2 structures
-  assert(!html.includes('Stronghold'), 'Legacy must NOT include Stronghold');
-  assert(!html.includes('Nether fortress'), 'Legacy must NOT include Nether fortress');
-  assert(!html.includes('Bastion remnant'), 'Legacy must NOT include Bastion remnant');
-
-  // Must NOT include V2 Nether biomes
-  assert(!html.includes('Nether Wastes'), 'Legacy must NOT include Nether Wastes');
-  assert(!html.includes('Crimson Forest'), 'Legacy must NOT include Crimson Forest');
-  assert(!html.includes('Warped Forest'), 'Legacy must NOT include Warped Forest');
-  assert(!html.includes('Soul Sand Valley'), 'Legacy must NOT include Soul Sand Valley');
-  assert(!html.includes('Basalt Deltas'), 'Legacy must NOT include Basalt Deltas');
-
-  // Must NOT include Nether radii
-  assert(!html.includes('value="64"'), 'Legacy must NOT include 64m');
-  assert(!html.includes('value="128"'), 'Legacy must NOT include 128m');
-
-  // Must NOT include Nether text, floor8 projection, or portal notice
-  assert(!html.includes('floor(OW/8)'), 'Legacy must NOT include floor8');
-  assert(!html.includes('no actual portal claim') && !html.includes('No actual portal claim'), 'Legacy must NOT include portal claim notice');
-  assert(!html.includes('Fixed 1024m Square'), 'Legacy must NOT include Fixed 1024m Square');
-});
-
-test('V2 FilterBuilder (enableV2=true): exposes 31 features, groups OW/Nether, renders distinct radii and portal cleartext', () => {
+test('FilterBuilder (v3-only): renders features from required metadata, distinct radii and portal cleartext', () => {
   const v2Rows = [
     {
       id: 'row-nether-struct',
@@ -400,26 +340,25 @@ test('V2 FilterBuilder (enableV2=true): exposes 31 features, groups OW/Nether, r
       rows: v2Rows,
       onChangeRows: () => {},
       onResetRows: () => {},
-      enableV2: true,
+      features: featureMetadata,
     })
   );
 
-  // Exposes V2 additions
-  assert(html.includes('Stronghold'), 'V2 must include Stronghold');
-  assert(html.includes('Nether fortress'), 'V2 must include Nether fortress');
-  assert(html.includes('Bastion remnant'), 'V2 must include Bastion remnant');
-  assert(html.includes('Nether Wastes'), 'V2 must include Nether Wastes');
-  assert(html.includes('Crimson Forest'), 'V2 must include Crimson Forest');
-  assert(html.includes('Warped Forest'), 'V2 must include Warped Forest');
-  assert(html.includes('Soul Sand Valley'), 'V2 must include Soul Sand Valley');
-  assert(html.includes('Basalt Deltas'), 'V2 must include Basalt Deltas');
+  // Exposes features from registry
+  assert(html.includes('Stronghold'), 'Must include Stronghold');
+  assert(html.includes('Nether fortress'), 'Must include Nether fortress');
+  assert(html.includes('Bastion remnant'), 'Must include Bastion remnant');
+  assert(html.includes('Nether Wastes'), 'Must include Nether Wastes');
+  assert(html.includes('Crimson Forest'), 'Must include Crimson Forest');
+  assert(html.includes('Warped Forest'), 'Must include Warped Forest');
+  assert(html.includes('Soul Sand Valley'), 'Must include Soul Sand Valley');
+  assert(html.includes('Basalt Deltas'), 'Must include Basalt Deltas');
 
   // Clearly groups OW and Nether in structures
   assert(html.includes('<optgroup label="Overworld">'), 'Must have Overworld optgroup');
   assert(html.includes('<optgroup label="Nether">'), 'Must have Nether optgroup');
 
-  // Clearly groups OW and Nether in biomes
-  assert(html.includes('Overworld Biomes (9)'), 'Must have Overworld biomes heading');
+  // Nether Biomes heading when row is Nether
   assert(html.includes('Nether Biomes (5)'), 'Must have Nether biomes heading');
 
   // Enforces single-dimension notice in biome row
@@ -432,28 +371,52 @@ test('V2 FilterBuilder (enableV2=true): exposes 31 features, groups OW/Nether, r
   assert(html.includes('value="256"'), 'Must render 256m Nether radius option');
 
   // Visible cleartext requirements:
-  // 1. All requirements share chosen OW anchor and its floor8 projection
   assert(html.includes('floor(OW/8)'), 'Must reference floor(OW/8) projection');
-  // 2. Visible cleartext: no actual portal claim
   assert(
     html.includes('No actual portal claim') || html.includes('no actual portal claim'),
     'Must render visible cleartext: no actual portal claim'
   );
-  // 3. Fixed 1024m square reference in cleartext notice
   assert(html.includes('fixed 1024m square'), 'Must state fixed 1024m square');
 });
 
-test('Default enableV2 prop evaluates to false', () => {
-  const htmlWithoutProp = ReactDOMServer.renderToString(
+test('FilterBuilder (v3-only): unknown metadata is explicitly unavailable and cannot substitute static availability', () => {
+  const testRows = [
+    {
+      id: 'row-struct',
+      rule: 'preferred',
+      kind: 'structure_count',
+      feature: 'structure.fortress',
+      at_least: 1,
+      importance: 3,
+      scope: { kind: 'near_base', radius: 128 },
+    },
+  ];
+
+  // Pass sparse features omitting fortress
+  const sparseFeatures = [
+    {
+      id: 'structure.village',
+      label: 'Village',
+      kind: 'structure_count',
+      dimension: 'overworld',
+      category: 'Overworld',
+      available: true,
+      unavailable_reason: null,
+    },
+  ];
+
+  const html = ReactDOMServer.renderToString(
     React.createElement(filterBuilder.FilterBuilder, {
-      rows: [],
+      rows: testRows,
       onChangeRows: () => {},
       onResetRows: () => {},
+      features: sparseFeatures,
     })
   );
-  assert(!htmlWithoutProp.includes('Nether fortress'), 'Default prop must not enable V2');
-  assert(!htmlWithoutProp.includes('floor(OW/8)'), 'Default prop must not show floor(OW/8)');
-  assert(!htmlWithoutProp.includes('No actual portal claim'), 'Default prop must not show portal claim');
+
+  // Unknown fortress is disabled and marked unavailable, not statically enabled
+  assert(html.includes('Nether fortress') && html.includes('disabled=""'), 'Unknown structure must be disabled');
+  assert(html.includes('Notice: Feature unavailable in snapshot.') || html.includes('This structure filter is currently unavailable.'), 'Must render unavailable notice');
 });
 
 console.log(`\n========================================`);

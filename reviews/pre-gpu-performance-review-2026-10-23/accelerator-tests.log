@@ -1,0 +1,8 @@
+...
+Original Realm evaluation: 114.28ms, Fast Realm evaluation: 55.76ms
+Speedup: 2.05x
+..
+Original summarize_v3: 258.03ms, Spatial summarize_v3: 280.31ms
+Speedup: 0.92x
+.
+6 passed in 1.60s

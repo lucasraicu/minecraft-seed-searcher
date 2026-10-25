@@ -1,0 +1,35 @@
+{
+  "status": "INTEGRATED",
+  "stage": "C",
+  "files": [
+    {
+      "path": "src/seed_search/catalog/automation.py",
+      "before_sha256": "ef1e43a31fb015d211440c1bec6e6f8b2449d7fbcd346aba6dd8a5226e39afd9",
+      "after_sha256": "7306cb2b7ec5f69eca127c28cd256eb396a5d90a9c94934cd671080ff86e63a6"
+    },
+    {
+      "path": "src/seed_search/catalog/store.py",
+      "before_sha256": "77ce20eeaebe121bade658646b92b99c4d219bb860006758a810004a83ecc069",
+      "after_sha256": "1fba265b48478fb6fd566d3bc2e09fada1c20f92b04540619f098096d54311c2"
+    },
+    {
+      "path": "src/seed_search/catalog/native_execution.py",
+      "before_sha256": "b7f1204b4e0f8cb2b05f973cf65d213032b83b24c90a82c3f86666c7884d465d",
+      "after_sha256": "429955255efde9049d969ada457bc056bc3055fc9aee29d1d4a959b787865b97"
+    },
+    {
+      "path": "src/seed_search/catalog/publication_fast.py",
+      "before_sha256": null,
+      "after_sha256": "d97ab8fbe077a5726f6522a76603294e1cee9329aea78d8330920a6bb8492d03"
+    },
+    {
+      "path": "tests/catalog/test_publication_fast.py",
+      "before_sha256": null,
+      "after_sha256": "a4c0b81252f511566894970623f08430c987d4c2601d5fa0fb2a28a1b6f8a97f"
+    }
+  ],
+  "selected_source": "/Users/lucasraicu/Downloads/minecraft-catalog-next-20261024/after-C",
+  "checkpoint": "catalog-checkpoint-delta-v1",
+  "publication": "catalog-publication-entry-v1",
+  "threads": 4
+}

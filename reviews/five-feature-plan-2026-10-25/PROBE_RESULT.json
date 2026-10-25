@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "scope": "Current-source behavior; proposed features are not implemented",
+  "results": {
+    "market_tax": {
+      "invariant": {
+        "holds": false,
+        "totalCoins": 195,
+        "expectedReserveCoins": 200,
+        "diff": -5
+      },
+      "reloadRefused": true
+    },
+    "cashout_fee": {
+      "invariant": {
+        "holds": false,
+        "totalCoins": 189,
+        "expectedReserveCoins": 190,
+        "diff": -1
+      },
+      "reloadRefused": true
+    },
+    "persistence": {
+      "recentSalesDropped": true,
+      "burnCounterDropped": true
+    },
+    "newOperationType": {
+      "reloadRefused": true
+    }
+  }
+}

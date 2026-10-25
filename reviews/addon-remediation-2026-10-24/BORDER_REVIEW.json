@@ -1,0 +1,75 @@
+{
+  "required_response": "JSON blockers/nonblockers/edits/missing_tests only.",
+  "blockers": [
+    {
+      "file": "server-policy.js",
+      "trigger": "Player lands on natural Overworld terrain containing grass, flowers, or snow layers; or stands over void/air on floating non-solid blocks (torches, signs, wires, rails).",
+      "evidence": "Line 144 invents non-existent SDK method block.canBeDestroyedByLiquidSpread('Water'). In @minecraft/server (including 2.11beta) this method does not exist on Block, so the try/catch evaluates to false. Consequently, isPassableSpace() returns false for all non-air/non-water blocks (grass, ferns, flowers). This causes isSafeLandingSpot() to reject almost all natural Overworld terrain. Furthermore, line 160 defines isSolidSafeGround() as anything not air, not liquid, not hazardous, and not passable. Because non-solid partial blocks (torches, signs, rails, redstone wire) return false from isPassableSpace(), isSolidSafeGround() incorrectly classifies them as solid safe ground, allowing players to be dropped onto floating torches over the void.",
+      "fix": "Remove canBeDestroyedByLiquidSpread. Recognize non-solid passable space using block.isSolid === false or explicit typeId checks for passable vegetation (grass, flowers, ferns, saplings). In isSolidSafeGround, require block.isSolid !== false and explicitly exclude partial/hanging/non-solid blocks."
+    },
+    {
+      "file": "server-policy.js",
+      "trigger": "Player exits a Nether portal in the Overworld beyond the 1024 border (e.g. Nether x=400 maps to Overworld x=3200).",
+      "evidence": "Bedrock Script API dimension.getBlock() only evaluates loaded chunks within active simulation distance; on distant unloaded chunks it returns undefined or throws. In findSafeBorderDestination(), the clamped border candidate (x=1021), radial candidates, persistedValidPos, and spawnFallback are thousands of blocks away in unloaded chunks, so isSafeLandingSpot() returns false for all candidates, returning null. In WorldBorderManager.teleportPlayerBack(), scheduleTeleportRetry runs 5 retries at 2-tick intervals (10 ticks total). Waiting 2 ticks does not load distant chunks without player presence or ticking areas. After 5 retries, the code drops into teleportToCenter() which blind-teleports to unloaded center coordinates without terrain validation. The claimed safe-return guarantee is unfulfilled in actual client/server operation when destination chunks are unloaded.",
+      "fix": "Acknowledge operational fallback limitation: scripts cannot inspect unloaded chunks via getBlock. When all loaded checks return null, implement an explicit fallback tier: teleport to persistedValidPos or dimension spawn as trusted prior coordinates (with safe default height) rather than spinning in futile 2-tick retries before unvalidated center teleport."
+    },
+    {
+      "file": "WorldBorderManager.js",
+      "trigger": "Player in a named subregion (e.g. pvp_arena) is knocked or teleports outside the world border; or an admin configures a named region with bounds beyond the authoritative 1024/512 limit.",
+      "evidence": "In resolvePlayerRegion(), line 189: if a player is outside all regions, it retrieves 'let last = regions.find(r => r.id === previousId)'. If previousId was a named subregion inside the border, 'last' is that subregion rather than the main dimension border (isMain). Enforcement then uses the subregion's settings (which may have action: 'damage' or a small radius). Additionally, if a named region is configured with extents exceeding 1024/512, containing.length > 0 matches the named region, shielding the player from the authoritative border policy.",
+      "fix": "Ensure the authoritative main dimension border (isMain) always takes precedence. If the player is outside the main border, resolvePlayerRegion must enforce the main border policy regardless of previousId. Named regions must never grant permission beyond the main border."
+    },
+    {
+      "file": "server-policy.js",
+      "trigger": "Player crosses border while riding an entity (horse, boat, minecart).",
+      "evidence": "In resolveRiding(), line 206 calls player.runCommandAsync?.('ride @s stop_riding') which executes asynchronously in a future tick. However, teleportPlayerBack() immediately calls player.teleport(destination) in the very same tick. In Bedrock Script API, calling teleport() on a player actively riding an entity either throws a script exception or causes severe client/server desync and rubberbanding back to the mount outside the border.",
+      "fix": "Dismount must complete prior to teleportation. Defer teleportation to the subsequent tick when riding component is active, allowing ride @s stop_riding to take effect before player.teleport() executes."
+    }
+  ],
+  "nonblockers": [
+    {
+      "file": "WorldBorderManager.js",
+      "trigger": "Dimension change tracking and portal grace cleanup.",
+      "evidence": "dimensionChangeTracker is updated in registerDimensionChangeTracking() and startPlayerMonitoring(), and deleted in checkPlayerPosition(), but is never read anywhere in the codebase. Similarly, recentPortalReturns is written in teleportPlayerBack() but never queried. They are dead state.",
+      "fix": "Either implement portal return debounce checks using recentPortalReturns or remove the unused map allocations."
+    },
+    {
+      "file": "server-policy.js",
+      "trigger": "Candidate landing column contains powder snow, campfires, sweet berry bushes, or cactus.",
+      "evidence": "isHazardousBlock() checks lava, fire, magma, and portals, but omits powder_snow (freezes and traps player), sweet_berry_bush, cactus, and campfire/soul_campfire.",
+      "fix": "Expand hazard checks to match powder_snow, campfire, cactus, sweet_berry, and wither_rose."
+    },
+    {
+      "file": "WorldBorderManager.js",
+      "trigger": "Nether border safe return attempts spawn fallback.",
+      "evidence": "world.getDefaultSpawnLocation() returns Overworld spawn coordinates. In teleportPlayerBack(), spawnFallback is provided unconditionally, causing findSafeBorderDestination to search for safe landing in the Nether at Overworld spawn (x, z) coordinates.",
+      "fix": "Only provide world.getDefaultSpawnLocation() fallback when region.dimension is 'overworld'."
+    },
+    {
+      "file": "server-policy.js",
+      "trigger": "Player position calculation near border edge.",
+      "evidence": "distanceOutside() calculates Math.max(abs(x - cx), abs(z - cz)) - size using player location center. Because player collision width is 0.6 blocks (0.3 half-width), player hitbox extends 0.3 blocks beyond border before distanceOutside > 0 triggers.",
+      "fix": "Document or add 0.3 bounding box clearance margin if strict edge clipping prevention is required."
+    }
+  ],
+  "edits": [
+    {
+      "file": "server-policy.js",
+      "old": "export function isHazardousBlock(block) {\n    if (!block) return false;\n    const typeId = block.typeId || '';\n\n    // Lava and liquid hazards\n    if (block.isLiquid && typeId !== 'minecraft:water' && typeId !== 'minecraft:flowing_water') {\n        return true;\n    }\n\n    // Fire, magma, and portals (portals cause infinite teleport loops)\n    if (typeId.includes('fire') ||\n        typeId === 'minecraft:magma_block' ||\n        typeId.includes('portal') ||\n        typeId.includes('gateway') ||\n        typeId === 'minecraft:lava' ||\n        typeId === 'minecraft:flowing_lava') {\n        return true;\n    }\n\n    return false;\n}\n\n/**\n * Check if a block can be safely stood in (feet or head space).\n *\n * @param {import('@minecraft/server').Block|null|undefined} block\n * @returns {boolean}\n */\nexport function isPassableSpace(block) {\n    if (!block) return false;\n    if (isHazardousBlock(block)) return false;\n    if (block.isAir) return true;\n    if (block.isLiquid) {\n        return block.typeId === 'minecraft:water' || block.typeId === 'minecraft:flowing_water';\n    }\n    try {\n        return typeof block.canBeDestroyedByLiquidSpread === 'function' &&\n            block.canBeDestroyedByLiquidSpread('Water');\n    } catch {\n        return false;\n    }\n}\n\n/**\n * Check if a block is solid, non-hazardous ground that can support a standing player.\n *\n * @param {import('@minecraft/server').Block|null|undefined} block\n * @returns {boolean}\n */\nexport function isSolidSafeGround(block) {\n    if (!block) return false;\n    if (block.isAir || block.isLiquid) return false;\n    if (isHazardousBlock(block)) return false;\n    if (isPassableSpace(block)) return false;\n    return true;\n}",
+      "new": "export function isHazardousBlock(block) {\n    if (!block) return false;\n    const typeId = block.typeId || '';\n\n    // Lava and liquid hazards\n    if (block.isLiquid && typeId !== 'minecraft:water' && typeId !== 'minecraft:flowing_water') {\n        return true;\n    }\n\n    // Fire, magma, powder snow, campfires, and portals\n    if (typeId.includes('fire') ||\n        typeId.includes('campfire') ||\n        typeId === 'minecraft:magma_block' ||\n        typeId === 'minecraft:powder_snow' ||\n        typeId.includes('portal') ||\n        typeId.includes('gateway') ||\n        typeId === 'minecraft:lava' ||\n        typeId === 'minecraft:flowing_lava' ||\n        typeId === 'minecraft:cactus' ||\n        typeId.includes('sweet_berry') ||\n        typeId === 'minecraft:wither_rose') {\n        return true;\n    }\n\n    return false;\n}\n\n/**\n * Check if a block can be safely stood in (feet or head space).\n *\n * @param {import('@minecraft/server').Block|null|undefined} block\n * @returns {boolean}\n */\nexport function isPassableSpace(block) {\n    if (!block) return false;\n    if (isHazardousBlock(block)) return false;\n    if (block.isAir) return true;\n    if (block.isLiquid) {\n        return block.typeId === 'minecraft:water' || block.typeId === 'minecraft:flowing_water';\n    }\n    if (typeof block.isSolid === 'boolean' && !block.isSolid) {\n        return true;\n    }\n    const id = block.typeId || '';\n    return id.includes('grass') || id.includes('flower') || id.includes('fern') ||\n        id.includes('sapling') || id.includes('torch') || id === 'minecraft:snow_layer';\n}\n\n/**\n * Check if a block is solid, non-hazardous ground that can support a standing player.\n *\n * @param {import('@minecraft/server').Block|null|undefined} block\n * @returns {boolean}\n */\nexport function isSolidSafeGround(block) {\n    if (!block) return false;\n    if (block.isAir || block.isLiquid) return false;\n    if (isHazardousBlock(block)) return false;\n    if (isPassableSpace(block)) return false;\n    if (typeof block.isSolid === 'boolean') {\n        return block.isSolid;\n    }\n    const id = block.typeId || '';\n    if (id.includes('torch') || id.includes('wire') || id.includes('rail') ||\n        id.includes('sign') || id.includes('carpet') || id.includes('plate')) {\n        return false;\n    }\n    return true;\n}"
+    },
+    {
+      "file": "WorldBorderManager.js",
+      "old": "        // Outside everything: return them to where they came from\n        let last = regions.find(r => r.id === previousId);\n        if (!last) {\n            last = regions.find(r => r.isMain);\n            if (!last) return null;\n            this.trackRegion(player, last);\n        }\n        return { region: last, inside: false };",
+      "new": "        // Outside everything: authoritative main border must enforce policy\n        const mainRegion = regions.find(r => r.isMain);\n        const target = mainRegion || regions.find(r => r.id === previousId) || regions[0];\n        if (!target) return null;\n        this.trackRegion(player, target);\n        return { region: target, inside: false };"
+    }
+  ],
+  "missing_tests": [
+    "test_unloaded_chunk_safe_destination_fallback: Verify behavior when border, spawn, and persisted positions are in unloaded chunks (getBlock returns undefined) and assert operational fallback without unhandled exception.",
+    "test_passable_ground_detection_with_foliage: Verify that short_grass, tall_grass, and snow layers at feet height do not cause isSafeLandingSpot to fail, and verify floating torches/signs over air are rejected as ground.",
+    "test_riding_entity_dismount_before_teleport: Verify that a mounted player crossing the border is dismounted prior to player.teleport() execution to avoid desync/exception.",
+    "test_nether_portal_exit_outside_overworld_border: Client/live test verifying that entering Nether portal at Nether x=400 (inside Nether 512 border) correctly emerges in Overworld and is placed inside Overworld 1024 border without loop.",
+    "test_named_region_cannot_shield_outside_main_border: Verify that player outside main 1024 border is returned to main border even if previously tracked inside a named subregion.",
+    "test_hazard_rejection_powder_snow_and_campfires: Verify isHazardousBlock correctly rejects powder_snow, campfires, and sweet berry bushes."
+  ]
+}

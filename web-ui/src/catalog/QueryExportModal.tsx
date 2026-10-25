@@ -1,5 +1,5 @@
 import { useDialogFocus } from './useDialogFocus';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import type { CatalogQueryPayload, CatalogCandidate, FeedbackExportPayload } from './types';
 
 interface QueryExportModalProps {
@@ -22,17 +22,8 @@ export function QueryExportModal({
   const [userNotes, setUserNotes] = useState('');
   const [isCopied, setIsCopied] = useState(false);
   const [copyError, setCopyError] = useState('');
-  const [participant, setParticipant] = useState('');
-  const [source, setSource] = useState<'player' | 'developer' | 'synthetic'>('player');
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+
 
   useDialogFocus(isOpen);
 
@@ -84,14 +75,15 @@ export function QueryExportModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 overflow-y-auto"
       role="dialog"
+      onKeyDown={e => { if (e.key === 'Escape' && !e.nativeEvent.isComposing) { e.preventDefault(); e.stopPropagation(); onClose(); } }}
       aria-modal="true"
       aria-labelledby="feedback-export-title"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-2xl bg-slate-900 border border-slate-800 rounded-xl shadow-2xl overflow-hidden flex flex-col my-8"
+        className="relative w-full max-w-2xl max-h-[90vh] bg-slate-900 rounded-xl shadow-2xl overflow-hidden flex flex-col my-8"
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
@@ -101,7 +93,7 @@ export function QueryExportModal({
               <span className="text-emerald-400">Export Query &amp; Feedback</span>
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
-              Client-only annotated JSON export &bull; No remote telemetry &bull; Private &amp; offline
+              Save your query, results and notes as a file. Nothing is sent by this export.
             </p>
           </div>
           <button
@@ -117,12 +109,12 @@ export function QueryExportModal({
         </div>
 
         {/* Body */}
-        <div className="p-6 space-y-4 text-xs">
+        <div className="p-6 space-y-4 text-xs overflow-y-auto">
           {/* Query Summary Info */}
           <div className="p-3 bg-slate-950 rounded-lg border border-slate-800 space-y-1.5">
             <div className="flex justify-between">
               <span className="text-slate-400">Snapshot:</span>
-              <span className="font-mono text-emerald-400">{queryPayload.catalog_snapshot_id}</span>
+              <span className="font-mono text-emerald-400 break-all min-w-0">{queryPayload.catalog_snapshot_id}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-slate-400">Border &bull; Anchor:</span>
@@ -158,21 +150,6 @@ export function QueryExportModal({
             />
           </div>
 
-          <div className="space-y-2 border-t border-slate-800 pt-3">
-            <label className="block">Participant pseudonym (optional, no real name needed)
-              <input aria-label="Participant pseudonym" value={participant} maxLength={80} onChange={e=>setParticipant(e.target.value)} className="block w-full mt-1 p-2 bg-slate-950 border border-slate-700 rounded" />
-            </label>
-            <label className="block">Request source
-              <select aria-label="Request source" value={source} onChange={e=>setSource(e.target.value as typeof source)} className="ml-2 bg-slate-950 p-1 border border-slate-700 rounded">
-                <option value="player">Player supplied</option><option value="developer">Developer supplied</option><option value="synthetic">Synthetic test</option>
-              </select>
-            </label>
-            <button type="button" disabled={!participant.trim()} className="px-3 py-2 rounded bg-slate-800 disabled:opacity-40" onClick={()=>{
-              const blob=new Blob([JSON.stringify([{participant:participant.trim(),request:queryPayload,annotation:userNotes,source}],null,2)],{type:'application/json'});
-              const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='catalog-participant-request.json';a.click();URL.revokeObjectURL(url);
-            }}>Download participant request</button>
-            <p className="text-slate-400">This separate file can be imported for a participant-grouped holdout. No data is sent automatically.</p>
-          </div>
           {copyError && <p role="alert" className="text-amber-300">{copyError}</p>}
 
           <p className="text-[11px] text-slate-400 italic">
@@ -201,7 +178,7 @@ export function QueryExportModal({
             <button
               type="button"
               onClick={handleDownload}
-              className="px-4 py-1.5 text-xs font-semibold rounded bg-emerald-600 hover:bg-emerald-500 text-slate-950 transition-colors"
+              className="px-4 py-1.5 text-xs font-semibold rounded catalog-primary transition-colors"
             >
               Download JSON
             </button>

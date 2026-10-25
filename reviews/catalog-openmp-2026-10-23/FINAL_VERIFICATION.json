@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "baseline_files_checked": 694,
+  "changed_baseline_files": [
+    "src/seed_search/backend.py",
+    "src/seed_search/catalog/automation.py",
+    "src/seed_search/catalog/harvest_native.py"
+  ],
+  "missing_files": [],
+  "integrated_files": 6,
+  "native_vendor_unchanged": true,
+  "snapshot_id": "cd76367cbd7a679322048d534821f3017e98c9d7f57e7569568f65183074109d",
+  "live_config_unchanged": true,
+  "harvest_logical_sha256": "6b356b6af704c0160639594439c2e5ca79533ba56fee5c212ace6974d7a8932b",
+  "legacy_database_files_unchanged": true,
+  "personal_pid": 8918,
+  "catalog_pid": 36961,
+  "vite_pid": 17880,
+  "personal_status": "completed",
+  "live_catalog_state": "paused",
+  "private_profiles_paused": true,
+  "live_jobs": 0
+}

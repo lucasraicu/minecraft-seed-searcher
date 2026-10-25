@@ -1,0 +1,327 @@
+Reference helper only; prior VALID/corruption conclusions are unproven. Preserve original bank; strict full parse required.
+
+class NBTError(Exception):
+    """Base class for NBT parsing errors."""
+
+class NBTTruncationError(NBTError):
+    """Raised when data ends unexpectedly before a tag or length is fully read."""
+
+class NBTBoundsError(NBTError):
+    """Raised when a length, count, or recursion depth exceeds safety limits."""
+
+class NBTFormatError(NBTError):
+    """Raised when tag type, format, or structure is invalid."""
+
+class NBTReader:
+    """Read-only Little-Endian NBT parser with bounds enforcement."""
+
+    def __init__(self, data: bytes, max_depth: int = MAX_DEPTH, tolerant: bool = False) -> None:
+        self.data = data
+        self.offset = 0
+        self.length = len(data)
+        self.max_depth = max_depth
+        self.tolerant = tolerant
+
+    def _ensure(self, n: int) -> None:
+        if self.offset + n > self.length:
+            raise NBTTruncationError(
+                f"Unexpected EOF: needed {n} bytes at offset {self.offset}, "
+                f"but only {self.length - self.offset} bytes remain"
+            )
+
+    def read_byte(self) -> int:
+        self._ensure(1)
+        val = struct.unpack("<b", self.data[self.offset : self.offset + 1])[0]
+        self.offset += 1
+        return val
+
+    def read_ubyte(self) -> int:
+        self._ensure(1)
+        val = self.data[self.offset]
+        self.offset += 1
+        return val
+
+    def read_short(self) -> int:
+        self._ensure(2)
+        val = struct.unpack("<h", self.data[self.offset : self.offset + 2])[0]
+        self.offset += 2
+        return val
+
+    def read_ushort(self) -> int:
+        self._ensure(2)
+        val = struct.unpack("<H", self.data[self.offset : self.offset + 2])[0]
+        self.offset += 2
+        return val
+
+    def read_int(self) -> int:
+        self._ensure(4)
+        val = struct.unpack("<i", self.data[self.offset : self.offset + 4])[0]
+        self.offset += 4
+        return val
+
+    def read_long(self) -> int:
+        self._ensure(8)
+        val = struct.unpack("<q", self.data[self.offset : self.offset + 8])[0]
+        self.offset += 8
+        return val
+
+    def read_float(self) -> float:
+        self._ensure(4)
+        val = struct.unpack("<f", self.data[self.offset : self.offset + 4])[0]
+        self.offset += 4
+        return val
+
+    def read_double(self) -> float:
+        self._ensure(8)
+        val = struct.unpack("<d", self.data[self.offset : self.offset + 8])[0]
+        self.offset += 8
+        return val
+
+    def read_byte_array(self) -> bytes:
+        count = self.read_int()
+        if count < 0:
+            raise NBTFormatError(f"Negative byte array length: {count}")
+        if count > MAX_ARRAY_LEN:
+            raise NBTBoundsError(f"Byte array length {count} exceeds MAX_ARRAY_LEN {MAX_ARRAY_LEN}")
+        self._ensure(count)
+        val = self.data[self.offset : self.offset + count]
+        self.offset += count
+        return val
+
+    def read_string(self) -> str:
+        slen = self.read_ushort()
+        if slen > MAX_STRING_LEN:
+            raise NBTBoundsError(f"String length {slen} exceeds MAX_STRING_LEN {MAX_STRING_LEN}")
+        self._ensure(slen)
+        raw = self.data[self.offset : self.offset + slen]
+        self.offset += slen
+        return raw.decode("utf-8", errors="replace")
+
+    def read_list(self, depth: int) -> list:
+        if depth > self.max_depth:
+            raise NBTBoundsError(f"Nesting depth {depth} exceeds max_depth {self.max_depth}")
+        item_type = self.read_ubyte()
+        if item_type < 0 or item_type > 12:
+            raise NBTFormatError(f"Invalid list item type: {item_type}")
+        count = self.read_int()
+        if count < 0:
+            raise NBTFormatError(f"Negative list length: {count}")
+        if count > MAX_LIST_LEN:
+            raise NBTBoundsError(f"List length {count} exceeds MAX_LIST_LEN {MAX_LIST_LEN}")
+
+        # Basic size pre-check for primitive types
+        min_sizes = {
+            TAG_BYTE: 1,
+            TAG_SHORT: 2,
+            TAG_INT: 4,
+            TAG_LONG: 8,
+            TAG_FLOAT: 4,
+            TAG_DOUBLE: 8,
+        }
+        if item_type in min_sizes:
+            self._ensure(count * min_sizes[item_type])
+
+        items = []
+        for _ in range(count):
+            items.append(self.read_payload(item_type, depth + 1))
+        return items
+
+    def read_compound(self, depth: int) -> dict:
+        if depth > self.max_depth:
+            raise NBTBoundsError(f"Nesting depth {depth} exceeds max_depth {self.max_depth}")
+        res: Dict[str, Any] = {}
+        keys_read = 0
+        while True:
+            if self.offset >= self.length:
+                if self.tolerant:
+                    break
+                raise NBTTruncationError(
+                    f"Unexpected EOF in compound at offset {self.offset}, expected TAG_End or tag type"
+                )
+            tag_type = self.read_ubyte()
+            if tag_type == TAG_END:
+                break
+            if tag_type < 0 or tag_type > 12:
+                if self.tolerant:
+                    break
+                raise NBTFormatError(
+                    f"Invalid tag type {tag_type} in compound at offset {self.offset - 1}, last 5 keys: {list(res.keys())[-5:]}"
+                )
+            name = self.read_string()
+            try:
+                val = self.read_payload(tag_type, depth + 1)
+                res[name] = val
+            except NBTTruncationError:
+                if self.tolerant:
+                    break
+                raise
+            keys_read += 1
+            if keys_read > MAX_COMPOUND_KEYS:
+                raise NBTBoundsError(f"Compound keys count exceeded {MAX_COMPOUND_KEYS}")
+        return res
+
+    def read_int_array(self) -> list:
+        count = self.read_int()
+        if count < 0:
+            raise NBTFormatError(f"Negative int array length: {count}")
+        if count > MAX_ARRAY_LEN:
+            raise NBTBoundsError(f"Int array length {count} exceeds MAX_ARRAY_LEN {MAX_ARRAY_LEN}")
+        self._ensure(count * 4)
+        vals = list(
+            struct.unpack(f"<{count}i", self.data[self.offset : self.offset + count * 4])
+        )
+        self.offset += count * 4
+        return vals
+
+    def read_long_array(self) -> list:
+        count = self.read_int()
+        if count < 0:
+            raise NBTFormatError(f"Negative long array length: {count}")
+        if count > MAX_ARRAY_LEN:
+            raise NBTBoundsError(f"Long array length {count} exceeds MAX_ARRAY_LEN {MAX_ARRAY_LEN}")
+        self._ensure(count * 8)
+        vals = list(
+            struct.unpack(f"<{count}q", self.data[self.offset : self.offset + count * 8])
+        )
+        self.offset += count * 8
+        return vals
+
+    def read_payload(self, tag_type: int, depth: int) -> Any:
+        if tag_type == TAG_BYTE:
+            return self.read_byte()
+        if tag_type == TAG_SHORT:
+            return self.read_short()
+        if tag_type == TAG_INT:
+            return self.read_int()
+        if tag_type == TAG_LONG:
+            return self.read_long()
+        if tag_type == TAG_FLOAT:
+            return self.read_float()
+        if tag_type == TAG_DOUBLE:
+            return self.read_double()
+        if tag_type == TAG_BYTE_ARRAY:
+            return self.read_byte_array()
+        if tag_type == TAG_STRING:
+            return self.read_string()
+        if tag_type == TAG_LIST:
+            return self.read_list(depth)
+        if tag_type == TAG_COMPOUND:
+            return self.read_compound(depth)
+        if tag_type == TAG_INT_ARRAY:
+            return self.read_int_array()
+        if tag_type == TAG_LONG_ARRAY:
+            return self.read_long_array()
+        raise NBTFormatError(f"Unsupported tag type: {tag_type}")
+
+    def parse_root(self) -> Tuple[str, dict]:
+        tag_type = self.read_ubyte()
+        if tag_type != TAG_COMPOUND:
+            raise NBTFormatError(f"Expected root tag TAG_Compound (10), got {tag_type}")
+        name = self.read_string()
+        payload = self.read_compound(depth=0)
+        return name, payload
+
+def load_nbt_from_bytes(data: bytes, max_depth: int = MAX_DEPTH, tolerant: bool = False) -> Tuple[str, dict]:
+    """Parse Bedrock Little-Endian NBT from raw bytes."""
+    if len(data) > MAX_FILE_SIZE:
+        raise NBTBoundsError(f"NBT data size {len(data)} exceeds limit of {MAX_FILE_SIZE} bytes")
+    if len(data) < 3:
+        raise NBTTruncationError("Data too short to contain root NBT tag")
+
+    # Check for compression headers if present
+    if data[:2] == b"\x1f\x8b":
+        import gzip
+
+        data = gzip.decompress(data)
+    elif data[:2] in (b"\x78\x9c", b"\x78\x01", b"\x78\xda"):
+        import zlib
+
+        data = zlib.decompress(data)
+
+    reader = NBTReader(data, max_depth=max_depth, tolerant=tolerant)
+    return reader.parse_root()
+
+class NBTWriter:
+    """Little-Endian NBT serializer for self-test fixtures."""
+
+    def __init__(self) -> None:
+        self.buf = io.BytesIO()
+
+    def write_tag(self, tag_type: int, name: str, value: Any) -> None:
+        self.buf.write(struct.pack("B", tag_type))
+        name_bytes = name.encode("utf-8")
+        self.buf.write(struct.pack("<H", len(name_bytes)))
+        self.buf.write(name_bytes)
+        self.write_payload(tag_type, value)
+
+    def write_payload(self, tag_type: int, value: Any) -> None:
+        if tag_type == TAG_BYTE:
+            self.buf.write(struct.pack("<b", value))
+        elif tag_type == TAG_SHORT:
+            self.buf.write(struct.pack("<h", value))
+        elif tag_type == TAG_INT:
+            self.buf.write(struct.pack("<i", value))
+        elif tag_type == TAG_LONG:
+            self.buf.write(struct.pack("<q", value))
+        elif tag_type == TAG_FLOAT:
+            self.buf.write(struct.pack("<f", value))
+        elif tag_type == TAG_DOUBLE:
+            self.buf.write(struct.pack("<d", value))
+        elif tag_type == TAG_BYTE_ARRAY:
+            self.buf.write(struct.pack("<i", len(value)))
+            self.buf.write(value)
+        elif tag_type == TAG_STRING:
+            sb = value.encode("utf-8")
+            self.buf.write(struct.pack("<H", len(sb)))
+            self.buf.write(sb)
+        elif tag_type == TAG_LIST:
+            item_type, items = value
+            self.buf.write(struct.pack("B", item_type))
+            self.buf.write(struct.pack("<i", len(items)))
+            for item in items:
+                self.write_payload(item_type, item)
+        elif tag_type == TAG_COMPOUND:
+            for k, (t, v) in value.items():
+                self.write_tag(t, k, v)
+            self.buf.write(b"\x00")
+        elif tag_type == TAG_INT_ARRAY:
+            self.buf.write(struct.pack("<i", len(value)))
+            for iv in value:
+                self.buf.write(struct.pack("<i", iv))
+        elif tag_type == TAG_LONG_ARRAY:
+            self.buf.write(struct.pack("<i", len(value)))
+            for lv in value:
+                self.buf.write(struct.pack("<q", lv))
+        else:
+            raise ValueError(f"Unknown tag type: {tag_type}")
+
+    def to_bytes(self, root_name: str, root_compound: dict) -> bytes:
+        self.buf = io.BytesIO()
+        self.write_tag(TAG_COMPOUND, root_name, root_compound)
+        return self.buf.getvalue()
+
+def dechunk_bank_stream(raw_data: bytes) -> Tuple[bytes, List[Dict[str, Any]]]:
+    """De-chunk the extraction tool stream artifact.
+
+    The snapshot bank.mcstructure contains a 32 KiB stream chunk artifact where
+    every 32,768 bytes, 7 bytes of a userspace memory pointer (0x7ff9...) and tag 0x03
+    were spliced into the buffer by an extraction POC.
+    """
+    corrupt_slices = []
+    # Search for repeating 0xf9 0x7f 0x03 pattern
+    for i in range(len(raw_data) - 6):
+        if raw_data[i + 4] == 0xf9 and raw_data[i + 5] == 0x7f and raw_data[i + 6] == 0x03:
+            corrupt_slices.append({
+                "start_offset": i,
+                "end_offset": i + 7,
+                "bytes_hex": raw_data[i : i + 7].hex(),
+            })
+
+    clean_buf = bytearray()
+    last_idx = 0
+    for cs in corrupt_slices:
+        clean_buf.extend(raw_data[last_idx : cs["start_offset"]])
+        last_idx = cs["end_offset"]
+    clean_buf.extend(raw_data[last_idx:])
+
+    return bytes(clean_buf), corrupt_slices

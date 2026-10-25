@@ -1,0 +1,1372 @@
+{
+  "status": "PASS",
+  "query_gate": true,
+  "personal_records_exact": true,
+  "rows": [
+    {
+      "trial": 0,
+      "arm": "0",
+      "count": 262144,
+      "start": 0,
+      "wall_seconds": 3.5727659210097045,
+      "input_seeds_per_second": 73372.8449598274,
+      "cpu_seconds": 86.052403,
+      "execution": {
+        "kind": "native",
+        "threads": 34,
+        "batch_size": 16384,
+        "newly_committed": 262144,
+        "wall_seconds": 3.484374594059773,
+        "batch_latency_sample_scope": "last 4096 completed batches",
+        "batch_latency_p50_seconds": 0.6305044854525477,
+        "batch_latency_p95_seconds": 0.7894070550100878,
+        "retention": "survivors",
+        "max_misses": 0,
+        "checkpointed_scanned_inputs_per_second": 75234.16123137507,
+        "center_refinement": "native-grid-16-local-8-v1"
+      },
+      "candidate_policy": {
+        "top_k": 50,
+        "candidate_capacity": 100,
+        "reserve_factor": 2,
+        "historically_complete": true
+      },
+      "fingerprint": {
+        "completed": 262144,
+        "ranges": [
+          [
+            "00000000000000000000",
+            "00000000000000016384",
+            "complete"
+          ],
+          [
+            "00000000000000016384",
+            "00000000000000032768",
+            "complete"
+          ],
+          [
+            "00000000000000032768",
+            "00000000000000049152",
+            "complete"
+          ],
+          [
+            "00000000000000049152",
+            "00000000000000065536",
+            "complete"
+          ],
+          [
+            "00000000000000065536",
+            "00000000000000081920",
+            "complete"
+          ],
+          [
+            "00000000000000081920",
+            "00000000000000098304",
+            "complete"
+          ],
+          [
+            "00000000000000098304",
+            "00000000000000114688",
+            "complete"
+          ],
+          [
+            "00000000000000114688",
+            "00000000000000131072",
+            "complete"
+          ],
+          [
+            "00000000000000131072",
+            "00000000000000147456",
+            "complete"
+          ],
+          [
+            "00000000000000147456",
+            "00000000000000163840",
+            "complete"
+          ],
+          [
+            "00000000000000163840",
+            "00000000000000180224",
+            "complete"
+          ],
+          [
+            "00000000000000180224",
+            "00000000000000196608",
+            "complete"
+          ],
+          [
+            "00000000000000196608",
+            "00000000000000212992",
+            "complete"
+          ],
+          [
+            "00000000000000212992",
+            "00000000000000229376",
+            "complete"
+          ],
+          [
+            "00000000000000229376",
+            "00000000000000245760",
+            "complete"
+          ],
+          [
+            "00000000000000245760",
+            "00000000000000262144",
+            "complete"
+          ]
+        ],
+        "counts": {
+          "discarded_inputs": 262144,
+          "discovered_anchors": 0,
+          "retained_anchors": 0,
+          "retained_inputs": 0,
+          "scanned_inputs": 262144
+        },
+        "records": 0,
+        "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "run": "/Users/lucasraicu/Downloads/minecraft-catalog-openmp-20261023/personal-controls/personal-0-0",
+      "interval": [
+        843153.577371497,
+        843157.191994506
+      ],
+      "catalog_threads": 0,
+      "queries": []
+    },
+    {
+      "trial": 0,
+      "arm": "1",
+      "count": 262144,
+      "start": 0,
+      "wall_seconds": 4.065509312902577,
+      "input_seeds_per_second": 64479.990039142685,
+      "cpu_seconds": 86.315546,
+      "execution": {
+        "kind": "native",
+        "threads": 34,
+        "batch_size": 16384,
+        "newly_committed": 262144,
+        "wall_seconds": 3.9670625849394128,
+        "batch_latency_sample_scope": "last 4096 completed batches",
+        "batch_latency_p50_seconds": 0.7068959555472247,
+        "batch_latency_p95_seconds": 0.8734945399919525,
+        "retention": "survivors",
+        "max_misses": 0,
+        "checkpointed_scanned_inputs_per_second": 66080.1271437475,
+        "center_refinement": "native-grid-16-local-8-v1"
+      },
+      "candidate_policy": {
+        "top_k": 50,
+        "candidate_capacity": 100,
+        "reserve_factor": 2,
+        "historically_complete": true
+      },
+      "fingerprint": {
+        "completed": 262144,
+        "ranges": [
+          [
+            "00000000000000000000",
+            "00000000000000016384",
+            "complete"
+          ],
+          [
+            "00000000000000016384",
+            "00000000000000032768",
+            "complete"
+          ],
+          [
+            "00000000000000032768",
+            "00000000000000049152",
+            "complete"
+          ],
+          [
+            "00000000000000049152",
+            "00000000000000065536",
+            "complete"
+          ],
+          [
+            "00000000000000065536",
+            "00000000000000081920",
+            "complete"
+          ],
+          [
+            "00000000000000081920",
+            "00000000000000098304",
+            "complete"
+          ],
+          [
+            "00000000000000098304",
+            "00000000000000114688",
+            "complete"
+          ],
+          [
+            "00000000000000114688",
+            "00000000000000131072",
+            "complete"
+          ],
+          [
+            "00000000000000131072",
+            "00000000000000147456",
+            "complete"
+          ],
+          [
+            "00000000000000147456",
+            "00000000000000163840",
+            "complete"
+          ],
+          [
+            "00000000000000163840",
+            "00000000000000180224",
+            "complete"
+          ],
+          [
+            "00000000000000180224",
+            "00000000000000196608",
+            "complete"
+          ],
+          [
+            "00000000000000196608",
+            "00000000000000212992",
+            "complete"
+          ],
+          [
+            "00000000000000212992",
+            "00000000000000229376",
+            "complete"
+          ],
+          [
+            "00000000000000229376",
+            "00000000000000245760",
+            "complete"
+          ],
+          [
+            "00000000000000245760",
+            "00000000000000262144",
+            "complete"
+          ]
+        ],
+        "counts": {
+          "discarded_inputs": 262144,
+          "discovered_anchors": 0,
+          "retained_anchors": 0,
+          "retained_inputs": 0,
+          "scanned_inputs": 262144
+        },
+        "records": 0,
+        "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "run": "/Users/lucasraicu/Downloads/minecraft-catalog-openmp-20261023/personal-controls/personal-0-1",
+      "interval": [
+        843165.084800937,
+        843169.201782453
+      ],
+      "catalog_threads": 1,
+      "queries": [
+        {
+          "status": "PASS",
+          "interval": [
+            843165.472735146,
+            843172.167875883
+          ],
+          "result_cache_hit": false,
+          "wall_seconds": 6.662640242953785
+        },
+        {
+          "status": "PASS",
+          "interval": [
+            843165.247533693,
+            843169.351249951
+          ],
+          "result_cache_hit": false,
+          "wall_seconds": 3.847529763006605
+        }
+      ],
+      "native_batches": 256,
+      "native_batch_overlap_seconds": 0.36289486358873546,
+      "native_phase": [
+        843165.079332523,
+        843175.363355723
+      ],
+      "native_phase_overlap_seconds": 4.116981516010128,
+      "catalog_pipeline_seconds": 25.225368906976655
+    },
+    {
+      "trial": 0,
+      "arm": "4",
+      "count": 262144,
+      "start": 0,
+      "wall_seconds": 3.8805694250622764,
+      "input_seeds_per_second": 67552.97258875688,
+      "cpu_seconds": 86.29079,
+      "execution": {
+        "kind": "native",
+        "threads": 34,
+        "batch_size": 16384,
+        "newly_committed": 262144,
+        "wall_seconds": 3.7785541290650144,
+        "batch_latency_sample_scope": "last 4096 completed batches",
+        "batch_latency_p50_seconds": 0.6817520824843086,
+        "batch_latency_p95_seconds": 0.8493549259146675,
+        "retention": "survivors",
+        "max_misses": 0,
+        "checkpointed_scanned_inputs_per_second": 69376.8015610951,
+        "center_refinement": "native-grid-16-local-8-v1"
+      },
+      "candidate_policy": {
+        "top_k": 50,
+        "candidate_capacity": 100,
+        "reserve_factor": 2,
+        "historically_complete": true
+      },
+      "fingerprint": {
+        "completed": 262144,
+        "ranges": [
+          [
+            "00000000000000000000",
+            "00000000000000016384",
+            "complete"
+          ],
+          [
+            "00000000000000016384",
+            "00000000000000032768",
+            "complete"
+          ],
+          [
+            "00000000000000032768",
+            "00000000000000049152",
+            "complete"
+          ],
+          [
+            "00000000000000049152",
+            "00000000000000065536",
+            "complete"
+          ],
+          [
+            "00000000000000065536",
+            "00000000000000081920",
+            "complete"
+          ],
+          [
+            "00000000000000081920",
+            "00000000000000098304",
+            "complete"
+          ],
+          [
+            "00000000000000098304",
+            "00000000000000114688",
+            "complete"
+          ],
+          [
+            "00000000000000114688",
+            "00000000000000131072",
+            "complete"
+          ],
+          [
+            "00000000000000131072",
+            "00000000000000147456",
+            "complete"
+          ],
+          [
+            "00000000000000147456",
+            "00000000000000163840",
+            "complete"
+          ],
+          [
+            "00000000000000163840",
+            "00000000000000180224",
+            "complete"
+          ],
+          [
+            "00000000000000180224",
+            "00000000000000196608",
+            "complete"
+          ],
+          [
+            "00000000000000196608",
+            "00000000000000212992",
+            "complete"
+          ],
+          [
+            "00000000000000212992",
+            "00000000000000229376",
+            "complete"
+          ],
+          [
+            "00000000000000229376",
+            "00000000000000245760",
+            "complete"
+          ],
+          [
+            "00000000000000245760",
+            "00000000000000262144",
+            "complete"
+          ]
+        ],
+        "counts": {
+          "discarded_inputs": 262144,
+          "discovered_anchors": 0,
+          "retained_anchors": 0,
+          "retained_inputs": 0,
+          "scanned_inputs": 262144
+        },
+        "records": 0,
+        "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "run": "/Users/lucasraicu/Downloads/minecraft-catalog-openmp-20261023/personal-controls/personal-0-4",
+      "interval": [
+        843192.776134485,
+        843196.716771339
+      ],
+      "catalog_threads": 4,
+      "queries": [
+        {
+          "status": "PASS",
+          "interval": [
+            843193.167879802,
+            843196.459962387
+          ],
+          "result_cache_hit": false,
+          "wall_seconds": 3.2659942420432344
+        },
+        {
+          "status": "PASS",
+          "interval": [
+            843192.94426429,
+            843196.56338083
+          ],
+          "result_cache_hit": false,
+          "wall_seconds": 3.367731161066331
+        }
+      ],
+      "native_batches": 256,
+      "native_batch_overlap_seconds": 0.2876733470475301,
+      "native_phase": [
+        843192.781701436,
+        843202.326026996
+      ],
+      "native_phase_overlap_seconds": 3.935069902916439,
+      "catalog_pipeline_seconds": 23.1898492409382
+    },
+    {
+      "trial": 1,
+      "arm": "4",
+      "count": 262144,
+      "start": 262144,
+      "wall_seconds": 3.9262630190933123,
+      "input_seeds_per_second": 66766.79548089385,
+      "cpu_seconds": 87.139467,
+      "execution": {
+        "kind": "native",
+        "threads": 34,
+        "batch_size": 16384,
+        "newly_committed": 262144,
+        "wall_seconds": 3.8342948550125584,
+        "batch_latency_sample_scope": "last 4096 completed batches",
+        "batch_latency_p50_seconds": 0.6574331445153803,
+        "batch_latency_p95_seconds": 0.7561671340372413,
+        "retention": "survivors",
+        "max_misses": 0,
+        "checkpointed_scanned_inputs_per_second": 68368.24237898663,
+        "center_refinement": "native-grid-16-local-8-v1"
+      },
+      "candidate_policy": {
+        "top_k": 50,
+        "candidate_capacity": 100,
+        "reserve_factor": 2,
+        "historically_complete": true
+      },
+      "fingerprint": {
+        "completed": 262144,
+        "ranges": [
+          [
+            "00000000000000262144",
+            "00000000000000278528",
+            "complete"
+          ],
+          [
+            "00000000000000278528",
+            "00000000000000294912",
+            "complete"
+          ],
+          [
+            "00000000000000294912",
+            "00000000000000311296",
+            "complete"
+          ],
+          [
+            "00000000000000311296",
+            "00000000000000327680",
+            "complete"
+          ],
+          [
+            "00000000000000327680",
+            "00000000000000344064",
+            "complete"
+          ],
+          [
+            "00000000000000344064",
+            "00000000000000360448",
+            "complete"
+          ],
+          [
+            "00000000000000360448",
+            "00000000000000376832",
+            "complete"
+          ],
+          [
+            "00000000000000376832",
+            "00000000000000393216",
+            "complete"
+          ],
+          [
+            "00000000000000393216",
+            "00000000000000409600",
+            "complete"
+          ],
+          [
+            "00000000000000409600",
+            "00000000000000425984",
+            "complete"
+          ],
+          [
+            "00000000000000425984",
+            "00000000000000442368",
+            "complete"
+          ],
+          [
+            "00000000000000442368",
+            "00000000000000458752",
+            "complete"
+          ],
+          [
+            "00000000000000458752",
+            "00000000000000475136",
+            "complete"
+          ],
+          [
+            "00000000000000475136",
+            "00000000000000491520",
+            "complete"
+          ],
+          [
+            "00000000000000491520",
+            "00000000000000507904",
+            "complete"
+          ],
+          [
+            "00000000000000507904",
+            "00000000000000524288",
+            "complete"
+          ]
+        ],
+        "counts": {
+          "baseline_pending": 0,
+          "baseline_predicted": 1,
+          "confirmed_rejections": 0,
+          "discarded_inputs": 262143,
+          "discovered_anchors": 1,
+          "evaluation_centers": 1,
+          "retained_anchors": 1,
+          "retained_inputs": 1,
+          "scanned_inputs": 262144,
+          "stronghold_anchors": 2,
+          "unresolved_discovery": 0,
+          "unresolved_stronghold_coverage": 1
+        },
+        "records": 1,
+        "records_sha256": "fa3fd1921fe33dfb4a86e75aa2e90e6649eb3c339dfb847044ed100fe352cefa"
+      },
+      "run": "/Users/lucasraicu/Downloads/minecraft-catalog-openmp-20261023/personal-controls/personal-1-4",
+      "interval": [
+        843219.274419088,
+        843223.293213375
+      ],
+      "catalog_threads": 4,
+      "queries": [
+        {
+          "status": "PASS",
+          "interval": [
+            843219.648593744,
+            843223.057078194
+          ],
+          "result_cache_hit": false,
+          "wall_seconds": 3.3826903119916096
+        },
+        {
+          "status": "PASS",
+          "interval": [
+            843219.647841797,
+            843223.136044677
+          ],
+          "result_cache_hit": false,
+          "wall_seconds": 3.4620903400937095
+        }
+      ],
+      "native_batches": 256,
+      "native_batch_overlap_seconds": 0.20303569838870317,
+      "native_phase": [
+        843219.27018175,
+        843228.619091087
+      ],
+      "native_phase_overlap_seconds": 4.018794286996126,
+      "catalog_pipeline_seconds": 23.1985306419665
+    },
+    {
+      "trial": 1,
+      "arm": "1",
+      "count": 262144,
+      "start": 262144,
+      "wall_seconds": 3.9334826259873807,
+      "input_seeds_per_second": 66644.2501278868,
+      "cpu_seconds": 87.153726,
+      "execution": {
+        "kind": "native",
+        "threads": 34,
+        "batch_size": 16384,
+        "newly_committed": 262144,
+        "wall_seconds": 3.845005032955669,
+        "batch_latency_sample_scope": "last 4096 completed batches",
+        "batch_latency_p50_seconds": 0.6679436000413261,
+        "batch_latency_p95_seconds": 0.7576037589460611,
+        "retention": "survivors",
+        "max_misses": 0,
+        "checkpointed_scanned_inputs_per_second": 68177.80412591268,
+        "center_refinement": "native-grid-16-local-8-v1"
+      },
+      "candidate_policy": {
+        "top_k": 50,
+        "candidate_capacity": 100,
+        "reserve_factor": 2,
+        "historically_complete": true
+      },
+      "fingerprint": {
+        "completed": 262144,
+        "ranges": [
+          [
+            "00000000000000262144",
+            "00000000000000278528",
+            "complete"
+          ],
+          [
+            "00000000000000278528",
+            "00000000000000294912",
+            "complete"
+          ],
+          [
+            "00000000000000294912",
+            "00000000000000311296",
+            "complete"
+          ],
+          [
+            "00000000000000311296",
+            "00000000000000327680",
+            "complete"
+          ],
+          [
+            "00000000000000327680",
+            "00000000000000344064",
+            "complete"
+          ],
+          [
+            "00000000000000344064",
+            "00000000000000360448",
+            "complete"
+          ],
+          [
+            "00000000000000360448",
+            "00000000000000376832",
+            "complete"
+          ],
+          [
+            "00000000000000376832",
+            "00000000000000393216",
+            "complete"
+          ],
+          [
+            "00000000000000393216",
+            "00000000000000409600",
+            "complete"
+          ],
+          [
+            "00000000000000409600",
+            "00000000000000425984",
+            "complete"
+          ],
+          [
+            "00000000000000425984",
+            "00000000000000442368",
+            "complete"
+          ],
+          [
+            "00000000000000442368",
+            "00000000000000458752",
+            "complete"
+          ],
+          [
+            "00000000000000458752",
+            "00000000000000475136",
+            "complete"
+          ],
+          [
+            "00000000000000475136",
+            "00000000000000491520",
+            "complete"
+          ],
+          [
+            "00000000000000491520",
+            "00000000000000507904",
+            "complete"
+          ],
+          [
+            "00000000000000507904",
+            "00000000000000524288",
+            "complete"
+          ]
+        ],
+        "counts": {
+          "baseline_pending": 0,
+          "baseline_predicted": 1,
+          "confirmed_rejections": 0,
+          "discarded_inputs": 262143,
+          "discovered_anchors": 1,
+          "evaluation_centers": 1,
+          "retained_anchors": 1,
+          "retained_inputs": 1,
+          "scanned_inputs": 262144,
+          "stronghold_anchors": 2,
+          "unresolved_discovery": 0,
+          "unresolved_stronghold_coverage": 1
+        },
+        "records": 1,
+        "records_sha256": "fa3fd1921fe33dfb4a86e75aa2e90e6649eb3c339dfb847044ed100fe352cefa"
+      },
+      "run": "/Users/lucasraicu/Downloads/minecraft-catalog-openmp-20261023/personal-controls/personal-1-1",
+      "interval": [
+        843246.097561317,
+        843250.10933168
+      ],
+      "catalog_threads": 1,
+      "queries": [
+        {
+          "status": "PASS",
+          "interval": [
+            843246.234169448,
+            843249.690164812
+          ],
+          "result_cache_hit": false,
+          "wall_seconds": 3.2008311999961734
+        },
+        {
+          "status": "PASS",
+          "interval": [
+            843246.456112776,
+            843249.8521317
+          ],
+          "result_cache_hit": false,
+          "wall_seconds": 3.3775232170009986
+        }
+      ],
+      "native_batches": 256,
+      "native_batch_overlap_seconds": 0.4397184634581208,
+      "native_phase": [
+        843246.096347828,
+        843256.027691884
+      ],
+      "native_phase_overlap_seconds": 4.011770362965763,
+      "catalog_pipeline_seconds": 24.296646613976918
+    },
+    {
+      "trial": 1,
+      "arm": "0",
+      "count": 262144,
+      "start": 262144,
+      "wall_seconds": 3.7849035169929266,
+      "input_seeds_per_second": 69260.41808544466,
+      "cpu_seconds": 87.267957,
+      "execution": {
+        "kind": "native",
+        "threads": 34,
+        "batch_size": 16384,
+        "newly_committed": 262144,
+        "wall_seconds": 3.7016946909716353,
+        "batch_latency_sample_scope": "last 4096 completed batches",
+        "batch_latency_p50_seconds": 0.6237874505459331,
+        "batch_latency_p95_seconds": 0.7412381749600172,
+        "retention": "survivors",
+        "max_misses": 0,
+        "checkpointed_scanned_inputs_per_second": 70817.29366805003,
+        "center_refinement": "native-grid-16-local-8-v1"
+      },
+      "candidate_policy": {
+        "top_k": 50,
+        "candidate_capacity": 100,
+        "reserve_factor": 2,
+        "historically_complete": true
+      },
+      "fingerprint": {
+        "completed": 262144,
+        "ranges": [
+          [
+            "00000000000000262144",
+            "00000000000000278528",
+            "complete"
+          ],
+          [
+            "00000000000000278528",
+            "00000000000000294912",
+            "complete"
+          ],
+          [
+            "00000000000000294912",
+            "00000000000000311296",
+            "complete"
+          ],
+          [
+            "00000000000000311296",
+            "00000000000000327680",
+            "complete"
+          ],
+          [
+            "00000000000000327680",
+            "00000000000000344064",
+            "complete"
+          ],
+          [
+            "00000000000000344064",
+            "00000000000000360448",
+            "complete"
+          ],
+          [
+            "00000000000000360448",
+            "00000000000000376832",
+            "complete"
+          ],
+          [
+            "00000000000000376832",
+            "00000000000000393216",
+            "complete"
+          ],
+          [
+            "00000000000000393216",
+            "00000000000000409600",
+            "complete"
+          ],
+          [
+            "00000000000000409600",
+            "00000000000000425984",
+            "complete"
+          ],
+          [
+            "00000000000000425984",
+            "00000000000000442368",
+            "complete"
+          ],
+          [
+            "00000000000000442368",
+            "00000000000000458752",
+            "complete"
+          ],
+          [
+            "00000000000000458752",
+            "00000000000000475136",
+            "complete"
+          ],
+          [
+            "00000000000000475136",
+            "00000000000000491520",
+            "complete"
+          ],
+          [
+            "00000000000000491520",
+            "00000000000000507904",
+            "complete"
+          ],
+          [
+            "00000000000000507904",
+            "00000000000000524288",
+            "complete"
+          ]
+        ],
+        "counts": {
+          "baseline_pending": 0,
+          "baseline_predicted": 1,
+          "confirmed_rejections": 0,
+          "discarded_inputs": 262143,
+          "discovered_anchors": 1,
+          "evaluation_centers": 1,
+          "retained_anchors": 1,
+          "retained_inputs": 1,
+          "scanned_inputs": 262144,
+          "stronghold_anchors": 2,
+          "unresolved_discovery": 0,
+          "unresolved_stronghold_coverage": 1
+        },
+        "records": 1,
+        "records_sha256": "fa3fd1921fe33dfb4a86e75aa2e90e6649eb3c339dfb847044ed100fe352cefa"
+      },
+      "run": "/Users/lucasraicu/Downloads/minecraft-catalog-openmp-20261023/personal-controls/personal-1-0",
+      "interval": [
+        843266.589045918,
+        843270.445966516
+      ],
+      "catalog_threads": 0,
+      "queries": []
+    },
+    {
+      "trial": 2,
+      "arm": "1",
+      "count": 262144,
+      "start": 524288,
+      "wall_seconds": 4.009585294057615,
+      "input_seeds_per_second": 65379.3299742268,
+      "cpu_seconds": 87.08884,
+      "execution": {
+        "kind": "native",
+        "threads": 34,
+        "batch_size": 16384,
+        "newly_committed": 262144,
+        "wall_seconds": 3.9150574119994417,
+        "batch_latency_sample_scope": "last 4096 completed batches",
+        "batch_latency_p50_seconds": 0.7012190549867228,
+        "batch_latency_p95_seconds": 0.8440255280584097,
+        "retention": "survivors",
+        "max_misses": 0,
+        "checkpointed_scanned_inputs_per_second": 66957.89420521463,
+        "center_refinement": "native-grid-16-local-8-v1"
+      },
+      "candidate_policy": {
+        "top_k": 50,
+        "candidate_capacity": 100,
+        "reserve_factor": 2,
+        "historically_complete": true
+      },
+      "fingerprint": {
+        "completed": 262144,
+        "ranges": [
+          [
+            "00000000000000524288",
+            "00000000000000540672",
+            "complete"
+          ],
+          [
+            "00000000000000540672",
+            "00000000000000557056",
+            "complete"
+          ],
+          [
+            "00000000000000557056",
+            "00000000000000573440",
+            "complete"
+          ],
+          [
+            "00000000000000573440",
+            "00000000000000589824",
+            "complete"
+          ],
+          [
+            "00000000000000589824",
+            "00000000000000606208",
+            "complete"
+          ],
+          [
+            "00000000000000606208",
+            "00000000000000622592",
+            "complete"
+          ],
+          [
+            "00000000000000622592",
+            "00000000000000638976",
+            "complete"
+          ],
+          [
+            "00000000000000638976",
+            "00000000000000655360",
+            "complete"
+          ],
+          [
+            "00000000000000655360",
+            "00000000000000671744",
+            "complete"
+          ],
+          [
+            "00000000000000671744",
+            "00000000000000688128",
+            "complete"
+          ],
+          [
+            "00000000000000688128",
+            "00000000000000704512",
+            "complete"
+          ],
+          [
+            "00000000000000704512",
+            "00000000000000720896",
+            "complete"
+          ],
+          [
+            "00000000000000720896",
+            "00000000000000737280",
+            "complete"
+          ],
+          [
+            "00000000000000737280",
+            "00000000000000753664",
+            "complete"
+          ],
+          [
+            "00000000000000753664",
+            "00000000000000770048",
+            "complete"
+          ],
+          [
+            "00000000000000770048",
+            "00000000000000786432",
+            "complete"
+          ]
+        ],
+        "counts": {
+          "discarded_inputs": 262144,
+          "discovered_anchors": 0,
+          "retained_anchors": 0,
+          "retained_inputs": 0,
+          "scanned_inputs": 262144
+        },
+        "records": 0,
+        "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "run": "/Users/lucasraicu/Downloads/minecraft-catalog-openmp-20261023/personal-controls/personal-2-1",
+      "interval": [
+        843278.343801477,
+        843282.398980301
+      ],
+      "catalog_threads": 1,
+      "queries": [
+        {
+          "status": "PASS",
+          "interval": [
+            843278.729819625,
+            843282.268346305
+          ],
+          "result_cache_hit": false,
+          "wall_seconds": 3.4917823049472645
+        },
+        {
+          "status": "PASS",
+          "interval": [
+            843278.499475678,
+            843282.359524897
+          ],
+          "result_cache_hit": false,
+          "wall_seconds": 3.6139189259847626
+        }
+      ],
+      "native_batches": 256,
+      "native_batch_overlap_seconds": 0.5500617751386017,
+      "native_phase": [
+        843278.3483819,
+        843288.555149465
+      ],
+      "native_phase_overlap_seconds": 4.050598400994204,
+      "catalog_pipeline_seconds": 24.786313554970548
+    },
+    {
+      "trial": 2,
+      "arm": "0",
+      "count": 262144,
+      "start": 524288,
+      "wall_seconds": 3.6958848170470446,
+      "input_seeds_per_second": 70928.61736136275,
+      "cpu_seconds": 86.838596,
+      "execution": {
+        "kind": "native",
+        "threads": 34,
+        "batch_size": 16384,
+        "newly_committed": 262144,
+        "wall_seconds": 3.619785688002594,
+        "batch_latency_sample_scope": "last 4096 completed batches",
+        "batch_latency_p50_seconds": 0.6447307879570872,
+        "batch_latency_p95_seconds": 0.7378384649055079,
+        "retention": "survivors",
+        "max_misses": 0,
+        "checkpointed_scanned_inputs_per_second": 72419.7570228672,
+        "center_refinement": "native-grid-16-local-8-v1"
+      },
+      "candidate_policy": {
+        "top_k": 50,
+        "candidate_capacity": 100,
+        "reserve_factor": 2,
+        "historically_complete": true
+      },
+      "fingerprint": {
+        "completed": 262144,
+        "ranges": [
+          [
+            "00000000000000524288",
+            "00000000000000540672",
+            "complete"
+          ],
+          [
+            "00000000000000540672",
+            "00000000000000557056",
+            "complete"
+          ],
+          [
+            "00000000000000557056",
+            "00000000000000573440",
+            "complete"
+          ],
+          [
+            "00000000000000573440",
+            "00000000000000589824",
+            "complete"
+          ],
+          [
+            "00000000000000589824",
+            "00000000000000606208",
+            "complete"
+          ],
+          [
+            "00000000000000606208",
+            "00000000000000622592",
+            "complete"
+          ],
+          [
+            "00000000000000622592",
+            "00000000000000638976",
+            "complete"
+          ],
+          [
+            "00000000000000638976",
+            "00000000000000655360",
+            "complete"
+          ],
+          [
+            "00000000000000655360",
+            "00000000000000671744",
+            "complete"
+          ],
+          [
+            "00000000000000671744",
+            "00000000000000688128",
+            "complete"
+          ],
+          [
+            "00000000000000688128",
+            "00000000000000704512",
+            "complete"
+          ],
+          [
+            "00000000000000704512",
+            "00000000000000720896",
+            "complete"
+          ],
+          [
+            "00000000000000720896",
+            "00000000000000737280",
+            "complete"
+          ],
+          [
+            "00000000000000737280",
+            "00000000000000753664",
+            "complete"
+          ],
+          [
+            "00000000000000753664",
+            "00000000000000770048",
+            "complete"
+          ],
+          [
+            "00000000000000770048",
+            "00000000000000786432",
+            "complete"
+          ]
+        ],
+        "counts": {
+          "discarded_inputs": 262144,
+          "discovered_anchors": 0,
+          "retained_anchors": 0,
+          "retained_inputs": 0,
+          "scanned_inputs": 262144
+        },
+        "records": 0,
+        "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "run": "/Users/lucasraicu/Downloads/minecraft-catalog-openmp-20261023/personal-controls/personal-2-0",
+      "interval": [
+        843299.711746921,
+        843303.446643315
+      ],
+      "catalog_threads": 0,
+      "queries": []
+    },
+    {
+      "trial": 2,
+      "arm": "4",
+      "count": 262144,
+      "start": 524288,
+      "wall_seconds": 4.040863660979085,
+      "input_seeds_per_second": 64873.26027141524,
+      "cpu_seconds": 87.03858,
+      "execution": {
+        "kind": "native",
+        "threads": 34,
+        "batch_size": 16384,
+        "newly_committed": 262144,
+        "wall_seconds": 3.9475546550238505,
+        "batch_latency_sample_scope": "last 4096 completed batches",
+        "batch_latency_p50_seconds": 0.7164483165252022,
+        "batch_latency_p95_seconds": 0.8614654490957037,
+        "retention": "survivors",
+        "max_misses": 0,
+        "checkpointed_scanned_inputs_per_second": 66406.68031445309,
+        "center_refinement": "native-grid-16-local-8-v1"
+      },
+      "candidate_policy": {
+        "top_k": 50,
+        "candidate_capacity": 100,
+        "reserve_factor": 2,
+        "historically_complete": true
+      },
+      "fingerprint": {
+        "completed": 262144,
+        "ranges": [
+          [
+            "00000000000000524288",
+            "00000000000000540672",
+            "complete"
+          ],
+          [
+            "00000000000000540672",
+            "00000000000000557056",
+            "complete"
+          ],
+          [
+            "00000000000000557056",
+            "00000000000000573440",
+            "complete"
+          ],
+          [
+            "00000000000000573440",
+            "00000000000000589824",
+            "complete"
+          ],
+          [
+            "00000000000000589824",
+            "00000000000000606208",
+            "complete"
+          ],
+          [
+            "00000000000000606208",
+            "00000000000000622592",
+            "complete"
+          ],
+          [
+            "00000000000000622592",
+            "00000000000000638976",
+            "complete"
+          ],
+          [
+            "00000000000000638976",
+            "00000000000000655360",
+            "complete"
+          ],
+          [
+            "00000000000000655360",
+            "00000000000000671744",
+            "complete"
+          ],
+          [
+            "00000000000000671744",
+            "00000000000000688128",
+            "complete"
+          ],
+          [
+            "00000000000000688128",
+            "00000000000000704512",
+            "complete"
+          ],
+          [
+            "00000000000000704512",
+            "00000000000000720896",
+            "complete"
+          ],
+          [
+            "00000000000000720896",
+            "00000000000000737280",
+            "complete"
+          ],
+          [
+            "00000000000000737280",
+            "00000000000000753664",
+            "complete"
+          ],
+          [
+            "00000000000000753664",
+            "00000000000000770048",
+            "complete"
+          ],
+          [
+            "00000000000000770048",
+            "00000000000000786432",
+            "complete"
+          ]
+        ],
+        "counts": {
+          "discarded_inputs": 262144,
+          "discovered_anchors": 0,
+          "retained_anchors": 0,
+          "retained_inputs": 0,
+          "scanned_inputs": 262144
+        },
+        "records": 0,
+        "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "run": "/Users/lucasraicu/Downloads/minecraft-catalog-openmp-20261023/personal-controls/personal-2-4",
+      "interval": [
+        843310.763790472,
+        843314.847372826
+      ],
+      "catalog_threads": 4,
+      "queries": [
+        {
+          "status": "PASS",
+          "interval": [
+            843311.132481618,
+            843314.813543497
+          ],
+          "result_cache_hit": false,
+          "wall_seconds": 3.623418075032532
+        },
+        {
+          "status": "PASS",
+          "interval": [
+            843311.131816458,
+            843314.841541654
+          ],
+          "result_cache_hit": false,
+          "wall_seconds": 3.647606790997088
+        }
+      ],
+      "native_batches": 256,
+      "native_batch_overlap_seconds": 0.2264312185579911,
+      "native_phase": [
+        843310.764531137,
+        843320.02951681
+      ],
+      "native_phase_overlap_seconds": 4.082841688999906,
+      "catalog_pipeline_seconds": 22.8609974560095
+    }
+  ],
+  "median_personal_rates": {
+    "0": 70928.61736136275,
+    "1": 65379.3299742268,
+    "4": 66766.79548089385
+  },
+  "incremental_personal_loss_percent": -0.18387985876033852,
+  "paired_losses_percent": [
+    -4.765792531526025,
+    -0.18387985876033852,
+    0.7740515282292693
+  ],
+  "shared4_qualified": true
+}

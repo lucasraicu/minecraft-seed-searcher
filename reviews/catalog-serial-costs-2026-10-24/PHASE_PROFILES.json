@@ -1,0 +1,480 @@
+{
+  "detail-reference-sparse": {
+    "seconds": 15.140349706984125,
+    "cpu": 16.302122999999998,
+    "counters": {
+      "source_fingerprint": {
+        "calls": 133,
+        "wall": 1.437140938360244,
+        "cpu": 1.4357710000000001
+      },
+      "deepcopy_outer": {
+        "calls": 1231,
+        "wall": 1.1319834610912949,
+        "cpu": 1.124492999999958
+      },
+      "deepcopy_from:seed_search.realm.config": {
+        "calls": 10,
+        "wall": 0.0005166241899132729,
+        "cpu": 0.0005149999999995436
+      },
+      "deepcopy_from:numpy.f2py.capi_maps": {
+        "calls": 1,
+        "wall": 5.7869008742272854e-05,
+        "cpu": 5.8000000000002494e-05
+      },
+      "deepcopy_from:scipy._lib._docscrape": {
+        "calls": 252,
+        "wall": 0.008037292631343007,
+        "cpu": 0.008017000000000385
+      },
+      "canonical_json": {
+        "calls": 3424,
+        "wall": 4.290487989666872,
+        "cpu": 4.279268000000046
+      },
+      "deepcopy_from:seed_search.catalog.accuracy": {
+        "calls": 921,
+        "wall": 0.01693374349270016,
+        "cpu": 0.017059999999972764
+      },
+      "fsync": {
+        "calls": 624,
+        "wall": 0.12992146774195135,
+        "cpu": 0.034137000000003526
+      },
+      "atomic_bytes": {
+        "calls": 193,
+        "wall": 0.22465572028886527,
+        "cpu": 0.21185599999998872
+      },
+      "backend_creation": {
+        "calls": 65,
+        "wall": 0.00890591333154589,
+        "cpu": 0.008885000000000587
+      },
+      "deepcopy_from:seed_search.catalog.extract": {
+        "calls": 47,
+        "wall": 1.1099286240059882,
+        "cpu": 1.1022209999999992
+      },
+      "observation_validation": {
+        "calls": 48,
+        "wall": 1.4545049628941342,
+        "cpu": 1.447436000000002
+      },
+      "checkpoint_atomic_bytes": {
+        "calls": 119,
+        "wall": 0.6674420307390392,
+        "cpu": 0.5503729999999923
+      },
+      "witness_pending": {
+        "calls": 72,
+        "wall": 0.09805276023689657,
+        "cpu": 0.09793799999999742
+      },
+      "queue_submit": {
+        "calls": 70,
+        "wall": 0.18691326782573014,
+        "cpu": 0.18116900000000413
+      },
+      "queue_result": {
+        "calls": 134,
+        "wall": 0.08277383958920836,
+        "cpu": 0.08270800000001
+      },
+      "queue_claim": {
+        "calls": 64,
+        "wall": 0.37993091833777726,
+        "cpu": 0.3768449999999959
+      },
+      "tile_encoding_validation": {
+        "calls": 128,
+        "wall": 0.14054379879962653,
+        "cpu": 0.1402930000000051
+      },
+      "provider_enter": {
+        "calls": 64,
+        "wall": 1.7032092525623739,
+        "cpu": 1.7017369999999934
+      },
+      "tile_sampling": {
+        "calls": 256,
+        "wall": 0.657633492606692,
+        "cpu": 1.3296739999999927
+      },
+      "tile_decoding": {
+        "calls": 64,
+        "wall": 0.02668030932545662,
+        "cpu": 0.026652999999997817
+      },
+      "queue_complete": {
+        "calls": 64,
+        "wall": 0.15599370386917144,
+        "cpu": 0.15161799999999204
+      }
+    },
+    "note": "Inclusive counters overlap; deepcopy recursion suppressed; native sampling includes logical trace overhead"
+  },
+  "detail-reference-dense": {
+    "seconds": 15.71298597601708,
+    "cpu": 17.257984,
+    "counters": {
+      "source_fingerprint": {
+        "calls": 133,
+        "wall": 1.476961140637286,
+        "cpu": 1.4758880000000112
+      },
+      "deepcopy_outer": {
+        "calls": 1243,
+        "wall": 0.9933031024411321,
+        "cpu": 0.993523999999993
+      },
+      "deepcopy_from:seed_search.realm.config": {
+        "calls": 10,
+        "wall": 0.0005618820432573557,
+        "cpu": 0.0005600000000015037
+      },
+      "deepcopy_from:numpy.f2py.capi_maps": {
+        "calls": 1,
+        "wall": 7.458706386387348e-05,
+        "cpu": 7.6000000000076e-05
+      },
+      "deepcopy_from:scipy._lib._docscrape": {
+        "calls": 252,
+        "wall": 0.008232697495259345,
+        "cpu": 0.008198999999998402
+      },
+      "canonical_json": {
+        "calls": 3625,
+        "wall": 4.335795459570363,
+        "cpu": 4.330300000000048
+      },
+      "deepcopy_from:seed_search.catalog.accuracy": {
+        "calls": 933,
+        "wall": 0.017833322403021157,
+        "cpu": 0.0179480000000114
+      },
+      "fsync": {
+        "calls": 624,
+        "wall": 0.11410709423944354,
+        "cpu": 0.034289999999986054
+      },
+      "atomic_bytes": {
+        "calls": 193,
+        "wall": 0.29913159762509167,
+        "cpu": 0.2192909999999858
+      },
+      "backend_creation": {
+        "calls": 65,
+        "wall": 0.009241477237083018,
+        "cpu": 0.009210000000001606
+      },
+      "deepcopy_from:seed_search.catalog.extract": {
+        "calls": 47,
+        "wall": 0.970228758873418,
+        "cpu": 0.9701870000000001
+      },
+      "observation_validation": {
+        "calls": 48,
+        "wall": 1.4254096939694136,
+        "cpu": 1.4193330000000008
+      },
+      "checkpoint_atomic_bytes": {
+        "calls": 119,
+        "wall": 0.6280353014590219,
+        "cpu": 0.5661679999999888
+      },
+      "witness_pending": {
+        "calls": 74,
+        "wall": 0.03854978200979531,
+        "cpu": 0.0385730000000013
+      },
+      "queue_submit": {
+        "calls": 73,
+        "wall": 0.213893465930596,
+        "cpu": 0.19164000000000314
+      },
+      "queue_result": {
+        "calls": 137,
+        "wall": 0.08952693233732134,
+        "cpu": 0.0895479999999953
+      },
+      "queue_claim": {
+        "calls": 64,
+        "wall": 0.45443387795239687,
+        "cpu": 0.40891400000001177
+      },
+      "tile_encoding_validation": {
+        "calls": 128,
+        "wall": 0.13606783736031502,
+        "cpu": 0.13601100000000432
+      },
+      "provider_enter": {
+        "calls": 64,
+        "wall": 1.7484961932059377,
+        "cpu": 1.7470869999999996
+      },
+      "tile_sampling": {
+        "calls": 256,
+        "wall": 0.8072056616656482,
+        "cpu": 1.8609880000000087
+      },
+      "tile_decoding": {
+        "calls": 64,
+        "wall": 0.02785081451293081,
+        "cpu": 0.027829999999992694
+      },
+      "queue_complete": {
+        "calls": 64,
+        "wall": 0.17238088545855135,
+        "cpu": 0.16057599999999006
+      }
+    },
+    "note": "Inclusive counters overlap; deepcopy recursion suppressed; native sampling includes logical trace overhead"
+  },
+  "detail-candidate-sparse": {
+    "seconds": 12.018840658012778,
+    "cpu": 13.300713,
+    "counters": {
+      "source_fingerprint": {
+        "calls": 9,
+        "wall": 0.09629174100700766,
+        "cpu": 0.09629900000000097
+      },
+      "deepcopy_outer": {
+        "calls": 1253,
+        "wall": 0.024030751432292163,
+        "cpu": 0.024197000000003688
+      },
+      "deepcopy_from:seed_search.realm.config": {
+        "calls": 10,
+        "wall": 0.000590947805903852,
+        "cpu": 0.0005899999999993133
+      },
+      "deepcopy_from:numpy.f2py.capi_maps": {
+        "calls": 1,
+        "wall": 6.68639549985528e-05,
+        "cpu": 6.699999999992823e-05
+      },
+      "deepcopy_from:scipy._lib._docscrape": {
+        "calls": 252,
+        "wall": 0.007896236493252218,
+        "cpu": 0.007870999999999961
+      },
+      "canonical_json": {
+        "calls": 3616,
+        "wall": 4.235741455922835,
+        "cpu": 4.237060999999985
+      },
+      "deepcopy_from:seed_search.catalog.accuracy": {
+        "calls": 985,
+        "wall": 0.018634834443219006,
+        "cpu": 0.018767000000000977
+      },
+      "fsync": {
+        "calls": 624,
+        "wall": 0.10137319669593126,
+        "cpu": 0.033318000000004955
+      },
+      "atomic_bytes": {
+        "calls": 193,
+        "wall": 0.2223474020138383,
+        "cpu": 0.21481799999999818
+      },
+      "backend_creation": {
+        "calls": 3,
+        "wall": 0.0005426829447969794,
+        "cpu": 0.0005410000000006798
+      },
+      "deepcopy_from:seed_search.catalog.extract": {
+        "calls": 2,
+        "wall": 3.4011900424957275e-05,
+        "cpu": 3.399999999997849e-05
+      },
+      "observation_validation": {
+        "calls": 48,
+        "wall": 1.2611406524665654,
+        "cpu": 1.2610530000000022
+      },
+      "checkpoint_atomic_bytes": {
+        "calls": 119,
+        "wall": 0.6231295086909086,
+        "cpu": 0.5614989999999963
+      },
+      "deepcopy_from:seed_search.catalog.refinement_worker_fast": {
+        "calls": 3,
+        "wall": 6.169301923364401e-05,
+        "cpu": 5.9999999999504894e-05
+      },
+      "witness_pending": {
+        "calls": 72,
+        "wall": 0.10020185529720038,
+        "cpu": 0.10021600000000586
+      },
+      "queue_submit": {
+        "calls": 70,
+        "wall": 0.19201549026183784,
+        "cpu": 0.18920799999999716
+      },
+      "queue_result": {
+        "calls": 134,
+        "wall": 0.08735586330294609,
+        "cpu": 0.08734000000000375
+      },
+      "queue_claim": {
+        "calls": 64,
+        "wall": 0.3858315283432603,
+        "cpu": 0.38349100000000824
+      },
+      "tile_encoding_validation": {
+        "calls": 128,
+        "wall": 0.1455015621613711,
+        "cpu": 0.14479499999999224
+      },
+      "provider_enter": {
+        "calls": 2,
+        "wall": 0.05478320096153766,
+        "cpu": 0.05478900000000042
+      },
+      "tile_sampling": {
+        "calls": 256,
+        "wall": 0.672223515692167,
+        "cpu": 1.3773040000000005
+      },
+      "tile_decoding": {
+        "calls": 64,
+        "wall": 0.028147266944870353,
+        "cpu": 0.028178999999997956
+      },
+      "queue_complete": {
+        "calls": 64,
+        "wall": 0.16135756310541183,
+        "cpu": 0.15905100000000427
+      }
+    },
+    "note": "Inclusive counters overlap; deepcopy recursion suppressed; native sampling includes logical trace overhead"
+  },
+  "detail-candidate-dense": {
+    "seconds": 12.651372037013061,
+    "cpu": 14.268784,
+    "counters": {
+      "source_fingerprint": {
+        "calls": 7,
+        "wall": 0.07461441413033754,
+        "cpu": 0.07458600000000032
+      },
+      "deepcopy_outer": {
+        "calls": 1264,
+        "wall": 0.024560600519180298,
+        "cpu": 0.02473000000002512
+      },
+      "deepcopy_from:seed_search.realm.config": {
+        "calls": 10,
+        "wall": 0.0005611247615888715,
+        "cpu": 0.0005619999999993963
+      },
+      "deepcopy_from:numpy.f2py.capi_maps": {
+        "calls": 1,
+        "wall": 7.745902985334396e-05,
+        "cpu": 7.699999999999374e-05
+      },
+      "deepcopy_from:scipy._lib._docscrape": {
+        "calls": 252,
+        "wall": 0.008113527204841375,
+        "cpu": 0.00808800000000054
+      },
+      "canonical_json": {
+        "calls": 3817,
+        "wall": 4.190924321883358,
+        "cpu": 4.192321999999923
+      },
+      "deepcopy_from:seed_search.catalog.accuracy": {
+        "calls": 997,
+        "wall": 0.019280943903140724,
+        "cpu": 0.01937900000001469
+      },
+      "fsync": {
+        "calls": 624,
+        "wall": 0.10164724988862872,
+        "cpu": 0.03284599999999649
+      },
+      "atomic_bytes": {
+        "calls": 193,
+        "wall": 0.22325654258020222,
+        "cpu": 0.21516700000001054
+      },
+      "backend_creation": {
+        "calls": 2,
+        "wall": 0.0004125470295548439,
+        "cpu": 0.000412000000000301
+      },
+      "deepcopy_from:seed_search.catalog.extract": {
+        "calls": 2,
+        "wall": 3.481691237539053e-05,
+        "cpu": 3.500000000000725e-05
+      },
+      "observation_validation": {
+        "calls": 48,
+        "wall": 1.2695035173092037,
+        "cpu": 1.2685950000000004
+      },
+      "checkpoint_atomic_bytes": {
+        "calls": 119,
+        "wall": 0.6183109168196097,
+        "cpu": 0.5573620000000062
+      },
+      "deepcopy_from:seed_search.catalog.refinement_worker_fast": {
+        "calls": 2,
+        "wall": 4.9285939894616604e-05,
+        "cpu": 4.899999999974369e-05
+      },
+      "witness_pending": {
+        "calls": 74,
+        "wall": 0.038578160339966416,
+        "cpu": 0.038553000000003834
+      },
+      "queue_submit": {
+        "calls": 73,
+        "wall": 0.18985027412418276,
+        "cpu": 0.1865660000000009
+      },
+      "queue_result": {
+        "calls": 137,
+        "wall": 0.08984779578167945,
+        "cpu": 0.08986100000000707
+      },
+      "queue_claim": {
+        "calls": 64,
+        "wall": 0.41465731151401997,
+        "cpu": 0.4121349999999957
+      },
+      "tile_encoding_validation": {
+        "calls": 128,
+        "wall": 0.13945072353817523,
+        "cpu": 0.1394229999999892
+      },
+      "provider_enter": {
+        "calls": 1,
+        "wall": 0.027253467007540166,
+        "cpu": 0.02725400000000011
+      },
+      "tile_sampling": {
+        "calls": 256,
+        "wall": 0.8012293903157115,
+        "cpu": 1.8600929999999938
+      },
+      "tile_decoding": {
+        "calls": 64,
+        "wall": 0.027958397986367345,
+        "cpu": 0.027973999999993282
+      },
+      "queue_complete": {
+        "calls": 64,
+        "wall": 0.16521022864617407,
+        "cpu": 0.1628199999999973
+      }
+    },
+    "note": "Inclusive counters overlap; deepcopy recursion suppressed; native sampling includes logical trace overhead"
+  }
+}

@@ -1,0 +1,11 @@
+...................../Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/zipfile/__init__.py:1661: UserWarning: Duplicate name: 'scripts/script.js'
+  return self._open_to_write(zinfo, force_zip64=force_zip64)
+./Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/zipfile/__init__.py:1661: UserWarning: Duplicate name: 'scripts/dup.js'
+  return self._open_to_write(zinfo, force_zip64=force_zip64)
+........
+----------------------------------------------------------------------
+Ran 30 tests in 0.174s
+
+OK
+Overlay build complete. 1 target(s) built.
+Provenance manifest: /var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/agy_build_test_kjh26a11/output/delta-provenance-manifest.json

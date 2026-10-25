@@ -1,0 +1,460 @@
+Final independent review of approved serial-cost optimization, code still isolated. Full source before/after deltas below. Output semantics, checkpoint frequency/envelope/fsync and fenced leases must be preserved. Immutable bytes sink enabled only for execution-profile V2, public progress snapshots and V1 unchanged. Native session context managers own per-dimension providers and validate full context. Existing native_execution SOURCES already binds all changed modules, new configs only; no old live root repinned. Runtime extension shared/correctly hashed, not required to reside in snapshot. Existing smoke regressions passed, 17 new checks pass; 12-run exact trace/manifest/acknowledged-checkpoint parity matrix in progress. Review concrete bugs, not speculative rewriting. No tools, commands, edits or delegation.
+
+--- before/src/seed_search/catalog/extract.py
++++ after/src/seed_search/catalog/extract.py
+@@ -96,10 +96,12 @@
+     return validate_observation(obs)
+ 
+ 
+-def extract_observation_v2(identity,backend,*,name_for_id,previous=None,anchors=(),bounds=None,on_progress=None):
++def extract_observation_v2(identity,backend,*,name_for_id,previous=None,anchors=(),bounds=None,on_progress=None,_checkpoint_bytes=None):
+     """One typed survey reused by all anchors/products; caller owns native budget."""
+     from .models import empty_observation_v2,validate_observation_v2
+-    from .registry import FEATURES_V2
++    from .registry import FEATURES_V2,canonical_json
++    if on_progress is not None and _checkpoint_bytes is not None:
++        raise ValueError('Choose progress snapshots or the private checkpoint sink')
+     validate_identity(identity)
+     obs=empty_observation_v2(identity) if previous is None else copy.deepcopy(validate_observation_v2(previous))
+     wanted=copy.deepcopy(obs['bounds'] if bounds is None else bounds)
+@@ -110,9 +112,14 @@
+         obs['anchors']=copy.deepcopy(list(anchors))
+     validate_observation_v2(obs)
+     def publish():
+-        if on_progress:
++        if on_progress is not None or _checkpoint_bytes is not None:
+             validate_observation_v2(obs)
+-            on_progress(copy.deepcopy(obs))
++            if _checkpoint_bytes is not None:
++                # Immutable payload cannot alias or mutate the live survey. The
++                # internal sink finishes its durable write before we continue.
++                _checkpoint_bytes(canonical_json(obs))
++            else:
++                on_progress(copy.deepcopy(obs))
+     for f in FEATURES_V2:
+         if f['kind']!='structure_count':continue
+         fid=f['id'];b=obs['bounds'][f['dimension']]
+
+--- before/src/seed_search/catalog/harvest_native.py
++++ after/src/seed_search/catalog/harvest_native.py
+@@ -44,7 +44,12 @@
+     # The envelope and reader stay compatible; every progress callback still
+     # flushes/fsyncs its file and parent directory before returning.
+     from .registry import canonical_json
+-    raw=canonical_json(value)
++    _save_checkpoint_bytes(path,canonical_json(value))
++
++
++def _save_checkpoint_bytes(path,raw):
++    """Internal sink for canonical bytes from the synchronous survey publisher."""
++    if not isinstance(raw,bytes):raise TypeError('Checkpoint payload must be immutable bytes')
+     checksum=hashlib.sha256(raw).hexdigest().encode('ascii')
+     atomic_bytes(path,b'{"observation":'+raw+b',"sha256":"'+checksum+b'"}')
+ 
+@@ -259,7 +264,8 @@
+         **({'execution':options['execution']} if 'execution' in options else {})))
+     with Backend(actual['seed'], **({'threads':options['execution']['threads']} if 'execution' in options else {})) as backend:
+         obs=extract_observation_v2(actual,backend,name_for_id=lambda bid:canonical(biome_name(bid)),
+-            previous=previous,anchors=previous['anchors'] if previous is not None else [anchor],bounds=boxes,on_progress=checkpoint)
++            previous=previous,anchors=previous['anchors'] if previous is not None else [anchor],bounds=boxes,
++            **({'_checkpoint_bytes':lambda raw:_save_checkpoint_bytes(path,raw)} if 'execution' in options else {'on_progress':checkpoint}))
+         obs['metrics']['pending_scopes']=pending_scopes
+         checkpoint(obs)
+         from .realm_observations import extract_realm_inventory
+@@ -388,58 +394,62 @@
+                     if distance2(*nearest,a)<=r*r and inside(x,z,obs['bounds'][p['dimension']]) and inside(x+63,z+63,obs['bounds'][p['dimension']]):
+                         tiles.append((distance2(x+32,z+32,a),x,z,y))
+         requests.append((p,iter(sorted(tiles))))
+-    progress=True
+-    while progress and time.monotonic()<deadline:
+-        progress=False
+-        pending={p['id']:_refinement_biome_pending(p,spawn_reference(obs,p['dimension'])['coordinate'],indexed) for p,_ in requests}
+-        for p,tiles in requests:
+-            if not pending[p['id']]:continue
+-            try:_,x,z,y=next(tiles)
+-            except StopIteration:continue
+-            progress=True
+-            if time.monotonic()>=deadline:break
+-            dimension=p['dimension']
+-            context=dict(identity=obs['identity'],dimension=dimension,provider='procedural_model_v1',
+-                observed_build=None,evidence_sha256=digest(['catalog-procedural-model-v2',obs['identity']]))
+-            spec=dict(revision='catalog-refinement-job-v1',context=context,bounds=[x,z,x+64,z+64],y=y)
+-            key=digest(spec);existing=q._path(key).exists()
+-            if not existing and len(list(q.root.glob('*.json')))>=64:
+-                meta['reason']='tile_budget_exhausted';checkpoint(obs);return
+-            q.submit(context,[x,z,x+64,z+64],y)
+-            result=q.result(key)
+-            if result['status']!='complete':
+-                seconds=min(60,int(deadline-time.monotonic()))
+-                if seconds<1:meta['reason']='world_time_budget_exhausted';checkpoint(obs);return
+-                if execution is None:
+-                    execute_one(q,NativeProvider,seconds=seconds)
+-                else:
+-                    from functools import partial
+-                    from .refinement_worker_fast import execute_one as execute_bulk, BulkNativeProvider
+-                    try:
+-                        execute_bulk(q,partial(BulkNativeProvider,threads=execution['threads']),
+-                            seconds=seconds,quantum=execution['quantum'])
+-                    except TimeoutError:
+-                        meta['reason']='world_time_budget_exhausted'
+-                        checkpoint(obs)
+-                        return
++    from contextlib import nullcontext
++    from .refinement_worker_fast import BulkNativeSession
++    # Session ownership covers every early return, timeout and failed queue write.
++    with (BulkNativeSession(obs['identity'],threads=execution['threads'])
++          if execution is not None else nullcontext()) as session:
++        progress=True
++        while progress and time.monotonic()<deadline:
++            progress=False
++            pending={p['id']:_refinement_biome_pending(p,spawn_reference(obs,p['dimension'])['coordinate'],indexed) for p,_ in requests}
++            for p,tiles in requests:
++                if not pending[p['id']]:continue
++                try:_,x,z,y=next(tiles)
++                except StopIteration:continue
++                progress=True
++                if time.monotonic()>=deadline:break
++                dimension=p['dimension']
++                context=dict(identity=obs['identity'],dimension=dimension,provider='procedural_model_v1',
++                    observed_build=None,evidence_sha256=digest(['catalog-procedural-model-v2',obs['identity']]))
++                spec=dict(revision='catalog-refinement-job-v1',context=context,bounds=[x,z,x+64,z+64],y=y)
++                key=digest(spec);existing=q._path(key).exists()
++                if not existing and len(list(q.root.glob('*.json')))>=64:
++                    meta['reason']='tile_budget_exhausted';checkpoint(obs);return
++                q.submit(context,[x,z,x+64,z+64],y)
+                 result=q.result(key)
+-            if result['status']!='complete':continue
+-            tile=result['tile']
+-            if tile['tile_id'] in loaded:continue
+-            values=decode_tile(tile);best={};a=spawn_reference(obs,dimension)['coordinate']
+-            for offset,bid in enumerate(values):
+-                if bid is None:continue
+-                px=x+offset%64;pz=z+offset//64
+-                candidate=(distance2(px,pz,a),px,pz)
+-                if bid not in best or candidate<best[bid]:best[bid]=candidate
+-            for bid,(_,px,pz) in best.items():
+-                obs['biome_names'][str(bid)]=canonical(biome_name(bid))
+-                if (px,y,pz) not in known[dimension]:
+-                    obs['biomes'][dimension].append([px,y,pz,bid]);known[dimension].add((px,y,pz))
+-                    indexed[dimension][obs['biome_names'][str(bid)]].append((px,y,pz))
+-            meta['tiles'].append(tile);loaded.add(tile['tile_id']);checkpoint(obs)
+-    if time.monotonic()>=deadline:meta['reason']='world_time_budget_exhausted'
+-    checkpoint(obs)
++                if result['status']!='complete':
++                    seconds=min(60,int(deadline-time.monotonic()))
++                    if seconds<1:meta['reason']='world_time_budget_exhausted';checkpoint(obs);return
++                    if execution is None:
++                        execute_one(q,NativeProvider,seconds=seconds)
++                    else:
++                        from .refinement_worker_fast import execute_one as execute_bulk
++                        try:
++                            execute_bulk(q,session,
++                                seconds=seconds,quantum=execution['quantum'])
++                        except TimeoutError:
++                            meta['reason']='world_time_budget_exhausted'
++                            checkpoint(obs)
++                            return
++                    result=q.result(key)
++                if result['status']!='complete':continue
++                tile=result['tile']
++                if tile['tile_id'] in loaded:continue
++                values=decode_tile(tile);best={};a=spawn_reference(obs,dimension)['coordinate']
++                for offset,bid in enumerate(values):
++                    if bid is None:continue
++                    px=x+offset%64;pz=z+offset//64
++                    candidate=(distance2(px,pz,a),px,pz)
++                    if bid not in best or candidate<best[bid]:best[bid]=candidate
++                for bid,(_,px,pz) in best.items():
++                    obs['biome_names'][str(bid)]=canonical(biome_name(bid))
++                    if (px,y,pz) not in known[dimension]:
++                        obs['biomes'][dimension].append([px,y,pz,bid]);known[dimension].add((px,y,pz))
++                        indexed[dimension][obs['biome_names'][str(bid)]].append((px,y,pz))
++                meta['tiles'].append(tile);loaded.add(tile['tile_id']);checkpoint(obs)
++        if time.monotonic()>=deadline:meta['reason']='world_time_budget_exhausted'
++        checkpoint(obs)
+ 
+ 
+ def publish_observation(root, job, observation):
+
+--- before/src/seed_search/catalog/refinement_worker_fast.py
++++ after/src/seed_search/catalog/refinement_worker_fast.py
+@@ -58,3 +58,54 @@
+         return self
+     def sample_points(self,points):
+         return self.backend.biome_points(points,dimension=0 if self.context['dimension']=='overworld' else -1)
++
++
++class BulkNativeSession:
++    """One job/thread owns providers; a tile borrows one without closing it.
++
++    Full contexts are frozen on first use per dimension. There is no global
++    validation cache, and every new session validates its actual native runtime.
++    """
++    def __init__(self,identity,*,threads):
++        from copy import deepcopy
++        from .models import validate_identity
++        if type(threads) is not int or threads not in (1,2,4,8):
++            raise ValueError('Invalid session threads')
++        self._identity=deepcopy(validate_identity(identity));self._threads=threads
++        self._providers={};self._owner=None;self._used=False
++
++    def __enter__(self):
++        import os,threading
++        from contextlib import ExitStack
++        if self._used:raise RuntimeError('Native session cannot be reopened')
++        self._used=True;self._owner=(os.getpid(),threading.get_ident())
++        self._stack=ExitStack()
++        return self
++
++    def _require_owner(self):
++        import os,threading
++        if self._owner!=(os.getpid(),threading.get_ident()):
++            raise RuntimeError('Native session is closed or belongs to another process/thread')
++
++    def __call__(self,context):
++        from copy import deepcopy
++        from contextlib import nullcontext
++        from .accuracy import validate_context
++        from .registry import canonical_json
++        self._require_owner();ctx=validate_context(context)
++        if ctx['identity']!=self._identity or ctx['provider']!='procedural_model_v1':
++            raise ValueError('Native session context differs')
++        dimension=ctx['dimension'];key=canonical_json(ctx)
++        if dimension not in self._providers:
++            provider=self._stack.enter_context(BulkNativeProvider(deepcopy(ctx),threads=self._threads))
++            self._providers[dimension]=(key,provider)
++        old_key,provider=self._providers[dimension]
++        if key!=old_key or canonical_json(provider.context)!=old_key:
++            raise ValueError('Native session context differs')
++        return nullcontext(provider)
++
++    def __exit__(self,*args):
++        self._require_owner()
++        try:return self._stack.__exit__(*args)
++        finally:
++            self._owner=None;self._providers.clear()
+
+--- Tests ---
+"""Behavioral checks for immutable progress and job-scoped native ownership."""
+import copy,hashlib,json,threading
+from pathlib import Path
+from types import SimpleNamespace
+import pytest
+from seed_search.catalog import extract as extraction,harvest_native,refinement_worker_fast as worker
+from seed_search.catalog.models import identity,empty_observation_v2
+from seed_search.catalog.refinement_queue import RefinementQueue
+from seed_search.catalog.refinement import decode_tile
+from seed_search.catalog.registry import canonical_json
+
+
+def ident():return identity('123',model_id='MC_26_50',native_sha256='a'*64,source_sha256='b'*64)
+
+class Stub:
+    def __init__(self):self.calls=0
+    def structures(self,*a,**kw):self.calls+=1;return [[0,0]]
+    def biome_points(self,points,dimension):self.calls+=1;return [1 if dimension==0 else 8]*len(points)
+
+def survey(backend,**kw):
+    return extraction.extract_observation_v2(ident(),backend,name_for_id=lambda i:'plains' if i==1 else 'nether_wastes',bounds={'overworld':[-64,-64,65,65],'nether':[-64,-64,65,65]},**kw)
+
+@pytest.fixture
+def frozen_clock(monkeypatch):monkeypatch.setattr(extraction,'time',SimpleNamespace(monotonic=lambda:100))
+
+
+def test_immutable_sink_matches_every_public_snapshot_and_result(frozen_clock):
+    snapshots=[];before=survey(Stub(),on_progress=snapshots.append)
+    payloads=[];after=survey(Stub(),_checkpoint_bytes=payloads.append)
+    assert before==after
+    assert payloads==[canonical_json(s) for s in snapshots]
+    assert all(type(p) is bytes for p in payloads)
+    saved=payloads[0];after['structures'].clear()
+    assert payloads[0]==saved and json.loads(payloads[0])==snapshots[0]
+    assert not snapshots[0]['biomes']['overworld'] and snapshots[-1]['biomes']['overworld']
+
+
+def test_public_callback_mutation_cannot_change_extraction(frozen_clock):
+    def mutate(s):s['identity']['seed']='0';s['structures'].clear()
+    assert survey(Stub(),on_progress=mutate)==survey(Stub())
+
+
+def test_sink_and_callback_rejected_before_work():
+    backend=Stub()
+    with pytest.raises(ValueError,match='Choose progress'):survey(backend,on_progress=lambda _:None,_checkpoint_bytes=lambda _:None)
+    assert backend.calls==0
+
+
+def test_sink_write_failure_is_not_acknowledged():
+    backend=Stub();seen=[]
+    def fail(raw):seen.append(raw);raise OSError('durable write failed')
+    with pytest.raises(OSError,match='durable write'):survey(backend,_checkpoint_bytes=fail)
+    assert backend.calls==1 and len(seen)==1
+
+
+def test_sink_resume_has_same_remaining_work_as_public_path(frozen_clock):
+    snapshots=[];survey(Stub(),_checkpoint_bytes=snapshots.append)
+    prior=json.loads(snapshots[5]);untouched=copy.deepcopy(prior)
+    left=Stub();right=Stub();raw=[];copied=[]
+    a=survey(left,previous=prior,_checkpoint_bytes=raw.append)
+    b=survey(right,previous=prior,on_progress=copied.append)
+    assert a==b and prior==untouched and left.calls==right.calls
+    assert raw==[canonical_json(s) for s in copied]
+
+
+def test_checkpoint_bytes_envelope_and_reader_compatibility(tmp_path):
+    obs=empty_observation_v2(ident());a=tmp_path/'old.json';b=tmp_path/'new.json'
+    harvest_native.save_checkpoint(a,obs);harvest_native._save_checkpoint_bytes(b,canonical_json(obs))
+    assert a.read_bytes()==b.read_bytes()
+    assert harvest_native.checkpoint_observation(b,protocol=2)==obs
+    for bad in (b'',b'{',b'{"observation":{},"sha256":"wrong"}'):
+        b.write_bytes(bad)
+        with pytest.raises((ValueError,KeyError)):harvest_native.checkpoint_observation(b,protocol=2)
+    with pytest.raises(TypeError):harvest_native._save_checkpoint_bytes(b,bytearray(b'{}'))
+
+
+def test_atomic_replace_failure_keeps_previous_checkpoint(tmp_path,monkeypatch):
+    from seed_search.catalog import ingestion
+    p=tmp_path/'checkpoint.json';obs=empty_observation_v2(ident());harvest_native.save_checkpoint(p,obs);old=p.read_bytes()
+    def fail(*a):raise OSError('replace interrupted')
+    monkeypatch.setattr(ingestion.os,'replace',fail)
+    with pytest.raises(OSError,match='interrupted'):harvest_native._save_checkpoint_bytes(p,canonical_json(obs))
+    assert p.read_bytes()==old and not list(tmp_path.glob('.*.tmp.*'))
+    assert harvest_native.checkpoint_observation(p,protocol=2)==obs
+
+
+def test_directory_fsync_failure_is_reported_and_checkpoint_remains_readable(tmp_path,monkeypatch):
+    from seed_search.catalog import ingestion
+    p=tmp_path/'checkpoint.json';obs=empty_observation_v2(ident());calls=[];original=ingestion.os.fsync
+    def fail_second(fd):
+        calls.append(fd)
+        if len(calls)==2:raise OSError('directory fsync interrupted')
+        return original(fd)
+    monkeypatch.setattr(ingestion.os,'fsync',fail_second)
+    with pytest.raises(OSError,match='directory fsync'):harvest_native._save_checkpoint_bytes(p,canonical_json(obs))
+    assert len(calls)==2 and harvest_native.checkpoint_observation(p,protocol=2)==obs
+
+
+def context(dimension='overworld',seed='-1'):
+    from seed_search import _native
+    from seed_search.backend import model_metadata
+    from seed_search.realm.native_identity import native_source_fingerprint
+    return dict(identity=identity(seed,model_id=model_metadata()['model'],native_sha256=hashlib.sha256(Path(_native.__file__).read_bytes()).hexdigest(),source_sha256=native_source_fingerprint()),dimension=dimension,provider='procedural_model_v1',observed_build=None,evidence_sha256='c'*64)
+
+
+@pytest.mark.parametrize('stop',['normal','error','timeout'])
+def test_session_closes_all_handles_on_all_exit_kinds(monkeypatch,stop):
+    opened=[];closed=[]
+    original_enter=worker.BulkNativeProvider.__enter__;original_exit=worker.BulkNativeProvider.__exit__
+    def enter(self):opened.append(self);return original_enter(self)
+    def exit(self,*a):closed.append(self);return original_exit(self,*a)
+    monkeypatch.setattr(worker.BulkNativeProvider,'__enter__',enter);monkeypatch.setattr(worker.BulkNativeProvider,'__exit__',exit)
+    ctx=context();session=worker.BulkNativeSession(ctx['identity'],threads=4)
+    try:
+        with session:
+            for dim in ('overworld','nether','overworld'):
+                with session(dict(ctx,dimension=dim)) as provider:provider.sample_points([[0,63,0]])
+            if stop=='error':raise ValueError('test error')
+            if stop=='timeout':raise TimeoutError('test timeout')
+    except (ValueError,TimeoutError):
+        if stop=='normal':raise
+    assert len(opened)==2 and list(reversed(opened))==closed
+    with pytest.raises(RuntimeError):session(ctx)
+    with pytest.raises(RuntimeError):session.__enter__()
+
+
+def test_session_rejects_context_changes_and_other_thread():
+    ctx=context()
+    with worker.BulkNativeSession(ctx['identity'],threads=4) as session:
+        with session(ctx):pass
+        for wrong in (dict(ctx,evidence_sha256='d'*64),dict(ctx,identity=dict(ctx['identity'],seed='0')),dict(ctx,provider='bds_script_api_v1',observed_build='1.26.52.3')):
+            with pytest.raises(ValueError,match='context differs'):session(wrong)
+        result=[]
+        def other():
+            try:session(ctx)
+            except RuntimeError:result.append('rejected')
+        t=threading.Thread(target=other);t.start();t.join();assert result==['rejected']
+        ctx['evidence_sha256']='e'*64
+        with pytest.raises(ValueError,match='context differs'):session(ctx)
+
+
+def test_new_session_revalidates_runtime_and_failed_second_provider_closes_first(monkeypatch):
+    from seed_search.realm import native_identity
+    ctx=context();exits=[];original=worker.BulkNativeProvider.__exit__
+    def close(self,*a):exits.append(self.context['dimension']);return original(self,*a)
+    monkeypatch.setattr(worker.BulkNativeProvider,'__exit__',close)
+    with pytest.raises(ValueError,match='runtime differs|native sources changed'):
+        with worker.BulkNativeSession(ctx['identity'],threads=4) as session:
+            with session(ctx):pass
+            monkeypatch.setattr(native_identity,'native_source_fingerprint',lambda:'0'*64)
+            session(dict(ctx,dimension='nether'))
+    assert exits==['overworld']
+    with pytest.raises(ValueError,match='runtime differs|native sources changed'):
+        with worker.BulkNativeSession(ctx['identity'],threads=4) as session:session(ctx)
+
+
+@pytest.mark.parametrize('dimension,y',[('overworld',-48),('overworld',63),('overworld',160),('nether',64)])
+def test_session_tiles_match_standalone_and_expired_claim_recovers(tmp_path,dimension,y):
+    from functools import partial
+    ctx=context(dimension);bounds=[-33,-17,31,47]
+    standalone=RefinementQueue(tmp_path/'standalone');key=standalone.submit(ctx,bounds,y)
+    worker.execute_one(standalone,partial(worker.BulkNativeProvider,threads=4))
+    now=[100];q=RefinementQueue(tmp_path/'session',clock=lambda:now[0]);q.submit(ctx,bounds,y)
+    with worker.BulkNativeSession(ctx['identity'],threads=4) as session:
+        # Fail after a real claim; original generation remains fenced.
+        def bad(c):raise TimeoutError('sampling interrupted')
+        with pytest.raises(TimeoutError):worker.execute_one(q,bad,seconds=1)
+        assert q.result(key)['status']=='active' and q.claim() is None
+        now[0]=132;worker.execute_one(q,session,seconds=1)
+    assert q.result(key)['tile']==standalone.result(key)['tile']
+    assert len(decode_tile(q.result(key)['tile']))==4096
+
+--- Original lifecycle and callback contracts ---
+"""Explicit offline one-tile worker. HTTP never imports or invokes this entry point."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import time
+from .refinement_queue import RefinementQueue
+from .refinement import sample_tile,decode_tile,make_tile
+
+
+def execute_one(queue,provider_factory,*,seconds=60):
+    if type(seconds)is not int or not 1<=seconds<=60:raise ValueError('Tile worker budget1..60s')
+    claim=queue.claim(lease_seconds=seconds+30)
+    if claim is None:return dict(status='no_ready_work')
+    start=time.monotonic();spec=claim['spec']
+    # A crash/exception leaves a fenced, expiring claim. No guessed completion.
+    with provider_factory(spec['context'])as provider:
+        def sample(x,y,z):
+            if time.monotonic()-start>seconds:raise TimeoutError('Tile sampling wall budget')
+            return provider.sample(x,y,z)
+        tile=sample_tile(spec['context'],spec['bounds'],spec['y'],sample)
+        values=decode_tile(tile)
+        names={str(raw):provider.name(raw)for raw in set(values)if raw is not None}
+        tile=make_tile(spec['context'],spec['bounds'],spec['y'],list(values),biome_names=names)
+    if time.monotonic()-start>seconds:raise TimeoutError('Tile worker wall budget')
+    queue.complete(claim,tile)
+    return dict(status='complete',task_id=claim['task_id'],tile_id=tile['tile_id'],seconds=time.monotonic()-start)
+
+
+class NativeProvider:
+    def __init__(self,context):self.context=context
+    def __enter__(self):
+        if self.context['provider']!='procedural_model_v1':raise ValueError('This CLI only runs native model tiles; game-backed providers need an explicit offline oracle')
+        from ..backend import Backend,native_runtime,biome_name,model_metadata
+        from ..realm.native_identity import native_source_fingerprint
+        from .. import _native
+        native_runtime()
+        ident=self.context['identity']
+        if ident['world_settings_id']!='default' or ident['model_id']!=model_metadata()['model']:
+            raise ValueError('Native refinement does not implement these world settings/model')
+        if (native_source_fingerprint()!=ident['source_sha256'] or
+            hashlib.sha256(Path(_native.__file__).read_bytes()).hexdigest()!=ident['native_sha256']):
+            raise ValueError('Refinement runtime differs from requested observation')
+        self.backend=Backend(ident['seed']);self._name=biome_name
+        return self
+    def __exit__(self,*args):self.backend.close()
+    def sample(self,x,y,z):return self.backend.biome(x,y,z,dimension=0 if self.context['dimension']=='overworld' else -1)
+    def name(self,raw):return self._name(raw)
+
+

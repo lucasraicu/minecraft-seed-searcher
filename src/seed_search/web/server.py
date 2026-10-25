@@ -35,6 +35,11 @@ from seed_search.realm.config import dynamic_blueprint_config, dynamic_v2_bluepr
 from seed_search.realm.runner import process_tree_resources
 from seed_search.realm.spawn import player_inspection_statuses
 
+
+class CandidateReserveError(sqlite3.Error):
+    """Raised when declared candidate reserve policy is malformed or reserve tables are missing or corrupt."""
+
+
 # Base paths
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 DIST_DIR = PROJECT_ROOT / "web-ui" / "dist"
@@ -238,8 +243,7 @@ class SweepManager:
 
     @staticmethod
     def _scan_command(policy_path, run_dir, count, start_index, threads, batch_size, max_misses, *, catalog_root=None):
-        python = PROJECT_ROOT / '.venv' / 'bin' / 'python'
-        command=[str(python) if python.exists() else sys.executable, '-m', 'seed_search',
+        command=[sys.executable, '-m', 'seed_search',
                 '--config', str(policy_path), 'scan', '--count', str(count),
                 '--start-index', str(start_index), '--output', str(run_dir), '--executor', 'native',
                 '--native-build', str(DEFAULT_NATIVE_BUILD), '--native-threads', str(threads),
@@ -480,8 +484,7 @@ class SweepManager:
                 self._last_candidates_sig=None
                 self.candidates = []
                 self._query_sqlite_progress()
-                python=PROJECT_ROOT/'.venv'/'bin'/'python'
-                cmd=[str(python) if python.exists() else sys.executable,'-m','seed_search','resume',
+                cmd=[sys.executable,'-m','seed_search','resume',
                      '--run',str(directory),'--native-build',str(identity['native_build']),'--prediction-scale']
                 receipt=self._launch_receipt(cmd,self.effective_config,{
                     'count':identity['count'],'start_index':str(identity['start_index']),
@@ -749,25 +752,59 @@ class SweepManager:
             """, (limit, offset))
             top_rows = cur.fetchall()
             reserve_meta = {}
-            policy_row = conn.execute("SELECT value FROM meta WHERE key='top_selection'").fetchone()
+            cur.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='meta'")
+            has_meta = bool(cur.fetchone())
+            policy_row = cur.execute("SELECT value FROM meta WHERE key='top_selection'").fetchone() if has_meta else None
             if policy_row:
                 from seed_search.realm.reserve import selection_policy
-                saved = json.loads(policy_row[0])
-                policy = selection_policy(saved['top_k'], saved=saved)
-                if policy['reserve_factor'] == 2 and policy['top_k']:
-                    total_retained = conn.execute("SELECT count(*) FROM top_candidates").fetchone()[0]
-                    primary_count = min(policy['top_k'], total_retained)
-                    reserve_count = max(0,total_retained-policy['top_k'])
-                    lo,hi = (0,policy['top_k']) if view == 'primary' else (policy['top_k'],policy['candidate_capacity'])
-                    retained = conn.execute("SELECT rank,seed,score,result FROM top_candidates WHERE rank>? AND rank<=? ORDER BY rank LIMIT ? OFFSET ?", (lo,hi,limit,offset)).fetchall()
-                    top_rows=[]
-                    for rank,seed,score,raw in retained:
-                        record=json.loads(raw); anchor=record['anchors'][0]
-                        top_rows.append((anchor.get('id',seed),seed,score,json.dumps(anchor),record.get('ranking_tier',anchor.get('ranking_tier')),record.get('unmet_requirements',anchor.get('unmet_requirements',0))))
+                try:
+                    saved = json.loads(policy_row[0])
+                    if not isinstance(saved, dict):
+                        raise ValueError("Saved candidate policy must be a dict")
+                    policy = selection_policy(saved.get('top_k'), saved=saved)
+                except Exception as exc:
+                    raise CandidateReserveError(f"Malformed declared candidate reserve policy: {exc}") from exc
+                if policy['reserve_factor'] == 2 and policy['top_k'] > 0:
+                    cur.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='top_candidates'")
+                    if not cur.fetchone():
+                        raise CandidateReserveError("Missing reserve table 'top_candidates'")
+                    try:
+                        cur.execute("SELECT count(*) FROM top_candidates")
+                        cand_row = cur.fetchone()
+                        total_retained = cand_row[0] if cand_row and cand_row[0] is not None else 0
+                        primary_count = min(policy['top_k'], total_retained)
+                        reserve_count = max(0, total_retained - policy['top_k'])
+                        lo, hi = (0, policy['top_k']) if view == 'primary' else (policy['top_k'], policy['candidate_capacity'])
+                        retained = cur.execute(
+                            "SELECT rank,seed,score,result FROM top_candidates WHERE rank>? AND rank<=? ORDER BY rank LIMIT ? OFFSET ?",
+                            (lo, hi, limit, offset),
+                        ).fetchall()
+                        reserve_rows = []
+                        for rank, seed, score, raw in retained:
+                            record = json.loads(raw)
+                            anchor = record['anchors'][0]
+                            reserve_rows.append((
+                                anchor.get('id', seed),
+                                seed,
+                                score,
+                                json.dumps(anchor),
+                                record.get('ranking_tier', anchor.get('ranking_tier')),
+                                record.get('unmet_requirements', anchor.get('unmet_requirements', 0)),
+                            ))
+                    except Exception as exc:
+                        raise CandidateReserveError(f"Corrupt candidate reserve data: {exc}") from exc
+                    top_rows = reserve_rows
                     total = primary_count if view == 'primary' else reserve_count
-                    reserve_meta = dict(candidate_policy=policy,primary_count=primary_count,reserve_count=reserve_count,view=view,evidence_status='predicted')
+                    reserve_meta = dict(
+                        candidate_policy=policy,
+                        primary_count=primary_count,
+                        reserve_count=reserve_count,
+                        view=view,
+                        evidence_status='predicted',
+                    )
             if view == 'reserve' and not reserve_meta:
-                top_rows=[];total=0
+                top_rows = []
+                total = 0
 
             v_map = {}
             if has_variants and top_rows:
@@ -971,8 +1008,7 @@ class SweepManager:
                 # provider locking and cache identity before publishing observations.
                 point_path=self.run_dir/f'web-surface-points-{uuid.uuid4().hex}.json'
                 point_path.write_text(json.dumps(points)+'\n')
-                python=PROJECT_ROOT/'.venv'/'bin'/'python'
-                cmd=[str(python) if python.exists() else sys.executable,'-m','seed_search',
+                cmd=[sys.executable,'-m','seed_search',
                      'verify-biomes','--run',str(self.run_dir),'--candidate',candidate_id,'--points',str(point_path)]
                 env=self._launch_environment()
                 previous=self.status

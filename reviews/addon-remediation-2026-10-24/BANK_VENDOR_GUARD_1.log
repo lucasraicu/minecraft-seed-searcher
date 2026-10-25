@@ -1,0 +1,491 @@
+TAP version 13
+# Subtest: VM module initialization: imports stripped and actual handlers captured without production changes
+ok 1 - VM module initialization: imports stripped and actual handlers captured without production changes
+  ---
+  duration_ms: 3.765405
+  ...
+# Subtest: canonical Player.name labels when nameTag blank
+    # Subtest: syncGraveOwnerLabel sets canonical name when nameTag blank
+    ok 1 - syncGraveOwnerLabel sets canonical name when nameTag blank
+      ---
+      duration_ms: 1.435851
+      ...
+    # Subtest: uses canonical Player.name even if player.nameTag has custom title
+    ok 2 - uses canonical Player.name even if player.nameTag has custom title
+      ---
+      duration_ms: 1.204429
+      ...
+    # Subtest: preserves existing saved dynamic property if already known
+    ok 3 - preserves existing saved dynamic property if already known
+      ---
+      duration_ms: 2.035957
+      ...
+    1..3
+ok 2 - canonical Player.name labels when nameTag blank
+  ---
+  duration_ms: 5.276302
+  ...
+# Subtest: legacy online/offline owner resolution on later immovable event
+    # Subtest: offline player resolution parses legacy nameTag format
+    not ok 1 - offline player resolution parses legacy nameTag format
+      ---
+      duration_ms: 2.528759
+      location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:421:11'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly equal:
+        + actual - expected
+        
+        + '§cOldLegend§r\nR.I.P'
+        - "§eOldLegend's Grave§r\n§7R.I.P"
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: |-
+        §eOldLegend's Grave§r
+        §7R.I.P
+      actual: |-
+        §cOldLegend§r
+        R.I.P
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:435:12)
+        Test.runInAsyncScope (node:async_hooks:206:9)
+        Test.run (node:internal/test_runner/test:796:25)
+        Test.start (node:internal/test_runner/test:702:17)
+        TestContext.test (node:internal/test_runner/test:292:20)
+        TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:421:11)
+        Test.runInAsyncScope (node:async_hooks:206:9)
+        Test.run (node:internal/test_runner/test:796:25)
+        Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+        Test.postRun (node:internal/test_runner/test:889:19)
+      ...
+    # Subtest: legacy nameTag with embedded section formatting codes is cleansed
+    not ok 2 - legacy nameTag with embedded section formatting codes is cleansed
+      ---
+      duration_ms: 1.135934
+      location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:438:11'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly equal:
+        + actual - expected
+        
+        + '§c§lBoldHero§r\nR.I.P'
+        - "§eBoldHero's Grave§r\n§7R.I.P"
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: |-
+        §eBoldHero's Grave§r
+        §7R.I.P
+      actual: |-
+        §c§lBoldHero§r
+        R.I.P
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:451:12)
+        Test.runInAsyncScope (node:async_hooks:206:9)
+        Test.run (node:internal/test_runner/test:796:25)
+        Test.start (node:internal/test_runner/test:702:17)
+        TestContext.test (node:internal/test_runner/test:292:20)
+        TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:438:11)
+        async Test.run (node:internal/test_runner/test:797:9)
+        async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+      ...
+    # Subtest: online player resolution discovers online player via grave tag and caches canonical property
+    not ok 3 - online player resolution discovers online player via grave tag and caches canonical property
+      ---
+      duration_ms: 1.160892
+      location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:454:11'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly equal:
+        + actual - expected
+        
+        + undefined
+        - 'ModernHero'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 'ModernHero'
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:475:12)
+        Test.runInAsyncScope (node:async_hooks:206:9)
+        Test.run (node:internal/test_runner/test:796:25)
+        Test.start (node:internal/test_runner/test:702:17)
+        TestContext.test (node:internal/test_runner/test:292:20)
+        TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:454:11)
+        async Test.run (node:internal/test_runner/test:797:9)
+        async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+      ...
+    # Subtest: offline player without legacy name or saved property falls back to pending
+    not ok 4 - offline player without legacy name or saved property falls back to pending
+      ---
+      duration_ms: 1.180098
+      location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:479:11'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly equal:
+        + actual - expected
+        
+        + ''
+        - '§eGravestone§r\n§7Owner name pending'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: |-
+        §eGravestone§r
+        §7Owner name pending
+      actual: ''
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:492:12)
+        Test.runInAsyncScope (node:async_hooks:206:9)
+        Test.run (node:internal/test_runner/test:796:25)
+        Test.start (node:internal/test_runner/test:702:17)
+        TestContext.test (node:internal/test_runner/test:292:20)
+        TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:479:11)
+        async Test.run (node:internal/test_runner/test:797:9)
+        async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+      ...
+    # Subtest: teleports grave entity to coords on immovable event
+    not ok 5 - teleports grave entity to coords on immovable event
+      ---
+      duration_ms: 2.598016
+      location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:495:11'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly deep-equal:
+        + actual - expected
+        
+          {
+        +   x: 100,
+        +   y: 100,
+        +   z: 100
+        -   x: 12.5,
+        -   y: 64.1,
+        -   z: 15.5
+          }
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected:
+        x: 12.5
+        y: 64.1
+        z: 15.5
+      actual:
+        x: 100
+        y: 100
+        z: 100
+      operator: 'deepStrictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:508:12)
+        Test.runInAsyncScope (node:async_hooks:206:9)
+        Test.run (node:internal/test_runner/test:796:25)
+        Test.start (node:internal/test_runner/test:702:17)
+        TestContext.test (node:internal/test_runner/test:292:20)
+        TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:495:11)
+        async Test.run (node:internal/test_runner/test:797:9)
+        async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+      ...
+    # Subtest: grave:model event sets block permutation destructible state 1
+    not ok 6 - grave:model event sets block permutation destructible state 1
+      ---
+      duration_ms: 10.609602
+      location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:511:11'
+      failureType: 'testCodeFailure'
+      error: |-
+        The expression evaluated to a falsy value:
+        
+          assert.ok(
+            graveEntity.commands.some((c) => c.includes('setblock ~ ~ ~ effect99:stone_grave ["block:destructible"=1]'))
+          )
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:523:12)
+        Test.runInAsyncScope (node:async_hooks:206:9)
+        Test.run (node:internal/test_runner/test:796:25)
+        Test.start (node:internal/test_runner/test:702:17)
+        TestContext.test (node:internal/test_runner/test:292:20)
+        TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:511:11)
+        async Test.run (node:internal/test_runner/test:797:9)
+        async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+      ...
+    1..6
+not ok 3 - legacy online/offline owner resolution on later immovable event
+  ---
+  duration_ms: 20.139269
+  location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:420:1'
+  failureType: 'subtestsFailed'
+  error: '6 subtests failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: owner ID tag authorization unaffected by displayname
+    # Subtest: stranger spoofing display name is denied removal via breakGrave
+    ok 1 - stranger spoofing display name is denied removal via breakGrave
+      ---
+      duration_ms: 1.642791
+      ...
+    # Subtest: stranger spoofing display name is denied removal via itemStartUseOn and entityHitBlock signals
+    ok 2 - stranger spoofing display name is denied removal via itemStartUseOn and entityHitBlock signals
+      ---
+      duration_ms: 1.265694
+      ...
+    # Subtest: owner who renamed display name retains authorization
+    ok 3 - owner who renamed display name retains authorization
+      ---
+      duration_ms: 1.431569
+      ...
+    1..3
+ok 4 - owner ID tag authorization unaffected by displayname
+  ---
+  duration_ms: 4.876586
+  ...
+# Subtest: all nine block types across 3 dimensions cancel mining for active/locked graves including OP
+ok 5 - all nine block types across 3 dimensions cancel mining for active/locked graves including OP
+  ---
+  duration_ms: 1.990004
+  ...
+# Subtest: deferred messaging only after before-event
+ok 6 - deferred messaging only after before-event
+  ---
+  duration_ms: 1.214039
+  ...
+# Subtest: decorative unlocked noentity allowed
+    # Subtest: mining unlocked grave without entity is allowed
+    ok 1 - mining unlocked grave without entity is allowed
+      ---
+      duration_ms: 1.081514
+      ...
+    # Subtest: breakGrave on unlocked grave without entity confirms unlocked status
+    ok 2 - breakGrave on unlocked grave without entity confirms unlocked status
+      ---
+      duration_ms: 1.063057
+      ...
+    1..2
+ok 7 - decorative unlocked noentity allowed
+  ---
+  duration_ms: 2.534538
+  ...
+# Subtest: locked missingentity fails closed
+    # Subtest: playerBreakBlock cancels mining if entity is missing and block:destructible is 1
+    ok 1 - playerBreakBlock cancels mining if entity is missing and block:destructible is 1
+      ---
+      duration_ms: 1.0665
+      ...
+    # Subtest: breakGrave displays unavailable message and fails closed when entity is missing
+    ok 2 - breakGrave displays unavailable message and fails closed when entity is missing
+      ---
+      duration_ms: 0.984589
+      ...
+    # Subtest: state lookup exception fails closed during playerBreakBlock
+    ok 3 - state lookup exception fails closed during playerBreakBlock
+      ---
+      duration_ms: 1.85781
+      ...
+    1..3
+ok 8 - locked missingentity fails closed
+  ---
+  duration_ms: 4.36381
+  ...
+# Subtest: stranger with normalkey/admin_key/admin tag cannot remove
+    # Subtest: stranger with matching coords normal key is rejected
+    ok 1 - stranger with matching coords normal key is rejected
+      ---
+      duration_ms: 0.974893
+      ...
+    # Subtest: stranger with admin key variant lore is rejected
+    ok 2 - stranger with admin key variant lore is rejected
+      ---
+      duration_ms: 0.902267
+      ...
+    1..2
+ok 9 - stranger with normalkey/admin_key/admin tag cannot remove
+  ---
+  duration_ms: 2.192443
+  ...
+# Subtest: owner correct boundkey can original retrieval
+    # Subtest: retrieves items, spawns particles, plays sounds, and retains reusable key
+    ok 1 - retrieves items, spawns particles, plays sounds, and retains reusable key
+      ---
+      duration_ms: 1.123762
+      ...
+    # Subtest: owner can retrieve with a key pointing at a different grave
+    ok 2 - owner can retrieve with a key pointing at a different grave
+      ---
+      duration_ms: 1.047786
+      ...
+    # Subtest: owner can retrieve directly with an unbound key
+    ok 3 - owner can retrieve directly with an unbound key
+      ---
+      duration_ms: 1.01744
+      ...
+    1..3
+ok 10 - owner correct boundkey can original retrieval
+  ---
+  duration_ms: 3.732584
+  ...
+# Subtest: empty player death retains graveentity protected state and receives key
+not ok 11 - empty player death retains graveentity protected state and receives key
+  ---
+  duration_ms: 1.938292
+  location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:985:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    undefined !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:1013:10)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: worldInitialize and keepInventory registration handlers
+ok 12 - worldInitialize and keepInventory registration handlers
+  ---
+  duration_ms: 0.952651
+  ...
+# Subtest: two deaths retain one reusable key that retrieves both graves, with duplicate events fenced
+not ok 13 - two deaths retain one reusable key that retrieves both graves, with duplicate events fenced
+  ---
+  duration_ms: 1.782136
+  location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:1060:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    +   [],
+    +   []
+    -   [
+    -     'spawn_item'
+    -   ],
+    -   [
+    -     'spawn_item'
+    -   ]
+      ]
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      0: 'spawn_item'
+    1:
+      0: 'spawn_item'
+  actual:
+    0:
+    1:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:1082:10)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: death with all 36 slots occupied by keys refreshes a key without losing inventory
+ok 14 - death with all 36 slots occupied by keys refreshes a key without losing inventory
+  ---
+  duration_ms: 1.166011
+  ...
+# Subtest: an admin key cannot retrieve even an owned grave; a normal key cannot retrieve mixed owners
+ok 15 - an admin key cannot retrieve even an owned grave; a normal key cannot retrieve mixed owners
+  ---
+  duration_ms: 0.911384
+  ...
+# Subtest: legacy label remains visible across repeated updates while the owner is offline
+ok 16 - legacy label remains visible across repeated updates while the owner is offline
+  ---
+  duration_ms: 0.976545
+  ...
+# Subtest: new death keys use the native non-droppable inventory lock and keep-on-death flag
+ok 17 - new death keys use the native non-droppable inventory lock and keep-on-death flag
+  ---
+  duration_ms: 1.064643
+  ...
+# Subtest: login and periodic migration protect existing keys in every inventory slot and offhand
+ok 18 - login and periodic migration protect existing keys in every inventory slot and offhand
+  ---
+  duration_ms: 1.324919
+  ...
+# Subtest: a key in the offhand stays with the player through death without creating another key
+ok 19 - a key in the offhand stays with the player through death without creating another key
+  ---
+  duration_ms: 2.224303
+  ...
+# Subtest: owner digging with a tool releases contents and removes the grave; queued repair cannot recreate it
+ok 20 - owner digging with a tool releases contents and removes the grave; queued repair cannot recreate it
+  ---
+  duration_ms: 1.000194
+  ...
+# Subtest: before-break owner retrieval waits until outside restricted execution and rechecks ownership
+ok 21 - before-break owner retrieval waits until outside restricted execution and rechecks ownership
+  ---
+  duration_ms: 0.959799
+  ...
+# Subtest: saveAllData refuses before successful load and does not write head
+ok 22 - saveAllData refuses before successful load and does not write head
+  ---
+  duration_ms: 5.180861
+  ...
+# Subtest: migration normalizes missing dimension, blank welcomeMessage, and retains custom text and members
+ok 23 - migration normalizes missing dimension, blank welcomeMessage, and retains custom text and members
+  ---
+  duration_ms: 2.812383
+  ...
+# Subtest: large Unicode legacy backup >32767 bytes chunks properly and verifies without overwriting
+ok 24 - large Unicode legacy backup >32767 bytes chunks properly and verifies without overwriting
+  ---
+  duration_ms: 3.550955
+  ...
+# Subtest: legacy backup failure halts migration, retains valid original claims in memory, and freezes writes
+ok 25 - legacy backup failure halts migration, retains valid original claims in memory, and freezes writes
+  ---
+  duration_ms: 0.979714
+  ...
+# Subtest: bad payload shape, missing claims, or future schema freezes storage and never resets to empty
+ok 26 - bad payload shape, missing claims, or future schema freezes storage and never resets to empty
+  ---
+  duration_ms: 4.212326
+  ...
+# Subtest: failed chunk write does not commit and preserves exact prior generation upon reload
+ok 27 - failed chunk write does not commit and preserves exact prior generation upon reload
+  ---
+  duration_ms: 3.030928
+  ...
+# Subtest: failed head write does not advance generation and freezes until reload
+ok 28 - failed head write does not advance generation and freezes until reload
+  ---
+  duration_ms: 1.963077
+  ...
+# Subtest: mandatory non-blank welcomeMessage default preserving valid text
+ok 29 - mandatory non-blank welcomeMessage default preserving valid text
+  ---
+  duration_ms: 1.290675
+  ...
+# Subtest: getClaimAt correctly resolves dimension matches and objects
+ok 30 - getClaimAt correctly resolves dimension matches and objects
+  ---
+  duration_ms: 1.307537
+  ...
+1..30
+# tests 52
+# suites 0
+# pass 43
+# fail 9
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 193.98327

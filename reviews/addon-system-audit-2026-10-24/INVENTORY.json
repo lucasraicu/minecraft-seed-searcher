@@ -1,0 +1,2614 @@
+{
+  "target": {
+    "bedrock": "26.52",
+    "bds": "1.26.52.3",
+    "beta_apis": "explicitly approved",
+    "economy_script_api": {
+      "server": "2.11.0-beta",
+      "server_ui": "2.3.0-beta"
+    }
+  },
+  "archives": [
+    {
+      "file": "BedrockAdvancements-2.0.6.mcaddon",
+      "sha256": "7fb24a64a7c517879009ceb1daf25e9dee21f30091faf9f900984e37f26dd0e3",
+      "matches_lock": true,
+      "headers": [
+        {
+          "name": "BedrockAdvancements",
+          "uuid": "b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c",
+          "version": [
+            2,
+            0,
+            6
+          ],
+          "min_engine_version": [
+            1,
+            26,
+            0
+          ],
+          "dependencies": [
+            {
+              "module_name": "@minecraft/server",
+              "version": "2.10.0"
+            },
+            {
+              "module_name": "@minecraft/server-ui",
+              "version": "2.2.0"
+            },
+            {
+              "uuid": "c7d8e9f1-4a5b-6c2d-3e4f-9a8b7c6d5e4f",
+              "version": [
+                2,
+                0,
+                6
+              ]
+            }
+          ]
+        },
+        {
+          "name": "BedrockAdvancements Resources",
+          "uuid": "c7d8e9f1-4a5b-6c2d-3e4f-9a8b7c6d5e4f",
+          "version": [
+            2,
+            0,
+            6
+          ],
+          "min_engine_version": [
+            1,
+            26,
+            0
+          ],
+          "dependencies": [
+            {
+              "uuid": "b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c",
+              "version": [
+                2,
+                0,
+                6
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "BedrockWorldBorder_v410.mcaddon",
+      "sha256": "5901cd159a5e8b6bea278cd7080305452f3e74b3388d99438eaa10de132bbdff",
+      "matches_lock": true,
+      "headers": [
+        {
+          "name": "BedrockWorldBorder",
+          "uuid": "3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab",
+          "version": [
+            4,
+            1,
+            0
+          ],
+          "min_engine_version": [
+            1,
+            26,
+            50
+          ],
+          "dependencies": [
+            {
+              "module_name": "@minecraft/server",
+              "version": "2.10.0"
+            },
+            {
+              "module_name": "@minecraft/server-ui",
+              "version": "2.2.0"
+            },
+            {
+              "uuid": "a7f3c8e2-5d91-4b3a-9c6f-2e8d4a1b7f9c",
+              "version": [
+                4,
+                1,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "BedrockWorldBorder Resources",
+          "uuid": "a7f3c8e2-5d91-4b3a-9c6f-2e8d4a1b7f9c",
+          "version": [
+            4,
+            1,
+            0
+          ],
+          "min_engine_version": [
+            1,
+            26,
+            50
+          ],
+          "dependencies": [
+            {
+              "uuid": "3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab",
+              "version": [
+                4,
+                1,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "Brewing Potion Guide 1.5.0.mcpack",
+      "sha256": "710a869450af9f310aaf7fafc01343c52c97b216df9c47c604ca6e7c64aca71b",
+      "matches_lock": true,
+      "headers": [
+        {
+          "name": "Brewing Potion Guide v1.4.0 DEV AV",
+          "uuid": "d4a9f04d-9f14-4b2c-a2a1-c7e612381c33",
+          "version": [
+            1,
+            5,
+            0
+          ],
+          "min_engine_version": [
+            1,
+            21,
+            100
+          ],
+          "dependencies": []
+        }
+      ]
+    },
+    {
+      "file": "ClearGlass.mcpack",
+      "sha256": "ea997203bf0743eac71ffcae95de2ae235cb2786c67cd86c157407b2a8b8aad0",
+      "matches_lock": true,
+      "headers": [
+        {
+          "name": "Clear Glass",
+          "uuid": "5499ad8a-8bd0-43a5-9751-c0f89a841aa4",
+          "version": [
+            0,
+            0,
+            1
+          ],
+          "min_engine_version": [
+            1,
+            17,
+            0
+          ],
+          "dependencies": []
+        }
+      ]
+    },
+    {
+      "file": "Dynamic Light [V4.1].mcaddon",
+      "sha256": "8917f70558ee294a2ef0881c523bec584f6c00c2d2334857da12540490118006",
+      "matches_lock": true,
+      "headers": [
+        {
+          "name": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+          "uuid": "657087d5-3a90-4ea6-b7dc-10ae07e31ce5",
+          "version": [
+            4,
+            1,
+            0
+          ],
+          "min_engine_version": [
+            1,
+            21,
+            20
+          ],
+          "dependencies": [
+            {
+              "uuid": "f94c7e73-0928-4acf-904f-70920c796729",
+              "version": [
+                4,
+                1,
+                0
+              ]
+            },
+            {
+              "module_name": "@minecraft/server",
+              "version": "2.7.0"
+            }
+          ]
+        },
+        {
+          "name": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+          "uuid": "f94c7e73-0928-4acf-904f-70920c796729",
+          "version": "4.1.0",
+          "min_engine_version": "1.26.10",
+          "dependencies": []
+        }
+      ]
+    },
+    {
+      "file": "Gravestones V2.0.8.mcaddon",
+      "sha256": "ea5bfc500f47c8bf08b75c0e49ff77aba3401d20c62f66e38700614b4ccb1e6f",
+      "matches_lock": true,
+      "headers": [
+        {
+          "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8",
+          "uuid": "b17af4d5-486d-480e-8d1f-f864c9a33a20",
+          "version": [
+            1,
+            0,
+            0
+          ],
+          "min_engine_version": [
+            1,
+            21,
+            0
+          ],
+          "dependencies": [
+            {
+              "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+              "version": [
+                1,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8",
+          "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+          "version": [
+            1,
+            0,
+            0
+          ],
+          "min_engine_version": [
+            1,
+            21,
+            0
+          ],
+          "dependencies": [
+            {
+              "module_name": "@minecraft/server",
+              "version": "1.13.0"
+            },
+            {
+              "uuid": "b17af4d5-486d-480e-8d1f-f864c9a33a20",
+              "version": [
+                1,
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "The land claim Addon[4.0.0].mcaddon",
+      "sha256": "6b81c51aeebce5350adba399953c9d345b2cbc0a705055d0c980ef4cd0f9e41a",
+      "matches_lock": true,
+      "headers": [
+        {
+          "name": "The land claim Addon[4.0.0]",
+          "uuid": "c99fc491-08bc-4c78-9fd3-378352949a2c",
+          "version": [
+            4,
+            0,
+            0
+          ],
+          "min_engine_version": [
+            1,
+            26,
+            0
+          ],
+          "dependencies": [
+            {
+              "uuid": "3a50d43c-7306-4b15-8e24-7f925e365105",
+              "version": [
+                4,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "The land claim Addon[4.0.0]",
+          "uuid": "3a50d43c-7306-4b15-8e24-7f925e365105",
+          "version": [
+            4,
+            0,
+            0
+          ],
+          "min_engine_version": [
+            1,
+            26,
+            0
+          ],
+          "dependencies": [
+            {
+              "module_name": "@minecraft/server",
+              "version": "2.10.0-beta"
+            },
+            {
+              "module_name": "@minecraft/server-ui",
+              "version": "2.2.0-beta"
+            },
+            {
+              "uuid": "c99fc491-08bc-4c78-9fd3-378352949a2c",
+              "version": [
+                4,
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "Twixxel's Stalkers 3.0.1 by PnTMC [Add-on] - V26+.mcaddon",
+      "sha256": "2c6ca19d16102615920cc906ada9cfc4fce1fd545636e3f6991272ddca9d9b0e",
+      "matches_lock": true,
+      "headers": [
+        {
+          "name": "Twixxel's Stalkers [3.0.1]",
+          "uuid": "a4c9e6d2-1f8b-4a5c-b7e3-9d0f2a8c6154",
+          "version": [
+            3,
+            0,
+            1
+          ],
+          "min_engine_version": [
+            1,
+            21,
+            90
+          ],
+          "dependencies": [
+            {
+              "uuid": "f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931",
+              "version": [
+                3,
+                0,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Twixxel's Stalkers [3.0.1]",
+          "uuid": "f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931",
+          "version": [
+            3,
+            0,
+            1
+          ],
+          "min_engine_version": [
+            1,
+            21,
+            90
+          ],
+          "dependencies": [
+            {
+              "module_name": "@minecraft/server",
+              "version": "2.0.0"
+            },
+            {
+              "module_name": "@minecraft/server-ui",
+              "version": "2.0.0"
+            },
+            {
+              "uuid": "a4c9e6d2-1f8b-4a5c-b7e3-9d0f2a8c6154",
+              "version": [
+                3,
+                0,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "VCMC-Addon-2.2.4.mcaddon",
+      "sha256": "a0569d5246820fc789fa725fb9d93534039ed16ca4ff5c660fd6610ea3d08ca2",
+      "matches_lock": true,
+      "headers": [
+        {
+          "name": "\u00a75VCMC \u00a79Realms \u00a77v2.2.4",
+          "uuid": "51e19c42-4822-446f-ae73-146d77925a6f",
+          "version": [
+            2,
+            2,
+            4
+          ],
+          "min_engine_version": [
+            1,
+            21,
+            0
+          ],
+          "dependencies": [
+            {
+              "uuid": "73f2c582-9ff0-4fc1-a7a7-8c77bb18f44c",
+              "version": [
+                2,
+                2,
+                4
+              ]
+            },
+            {
+              "module_name": "@minecraft/server",
+              "version": "2.4.0"
+            },
+            {
+              "module_name": "@minecraft/server-ui",
+              "version": "2.0.0"
+            }
+          ]
+        },
+        {
+          "name": "\u00a75VCMC \u00a7bRP \u00a77v2.2.4",
+          "uuid": "73f2c582-9ff0-4fc1-a7a7-8c77bb18f44c",
+          "version": [
+            2,
+            2,
+            4
+          ],
+          "min_engine_version": [
+            1,
+            21,
+            0
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "\u00a75VCMC \u00a79World \u00a77v2.2.4",
+          "uuid": "58491bdc-4370-4c04-b34e-a363969b885f",
+          "version": [
+            2,
+            2,
+            4
+          ],
+          "min_engine_version": [
+            1,
+            21,
+            0
+          ],
+          "dependencies": [
+            {
+              "uuid": "73f2c582-9ff0-4fc1-a7a7-8c77bb18f44c",
+              "version": [
+                2,
+                2,
+                4
+              ]
+            },
+            {
+              "module_name": "@minecraft/server",
+              "version": "2.4.0"
+            },
+            {
+              "module_name": "@minecraft/server-ui",
+              "version": "2.0.0"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "staged_packs": [
+    {
+      "kind": "behavior_packs",
+      "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8",
+      "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+      "root": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1",
+      "dependencies": [
+        {
+          "module_name": "@minecraft/server",
+          "version": "1.13.0"
+        },
+        {
+          "uuid": "b17af4d5-486d-480e-8d1f-f864c9a33a20",
+          "version": [
+            1,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "behavior_packs",
+      "name": "The land claim Addon[4.0.0]",
+      "uuid": "3a50d43c-7306-4b15-8e24-7f925e365105",
+      "root": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105",
+      "dependencies": [
+        {
+          "module_name": "@minecraft/server",
+          "version": "2.11.0-beta"
+        },
+        {
+          "module_name": "@minecraft/server-ui",
+          "version": "2.3.0-beta"
+        },
+        {
+          "uuid": "c99fc491-08bc-4c78-9fd3-378352949a2c",
+          "version": [
+            4,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "behavior_packs",
+      "name": "BedrockWorldBorder",
+      "uuid": "3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab",
+      "root": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab",
+      "dependencies": [
+        {
+          "module_name": "@minecraft/server",
+          "version": "2.10.0"
+        },
+        {
+          "module_name": "@minecraft/server-ui",
+          "version": "2.2.0"
+        },
+        {
+          "uuid": "a7f3c8e2-5d91-4b3a-9c6f-2e8d4a1b7f9c",
+          "version": [
+            4,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "behavior_packs",
+      "name": "\u00a75VCMC \u00a79World \u00a77v2.2.4",
+      "uuid": "58491bdc-4370-4c04-b34e-a363969b885f",
+      "root": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_58491bdc-4370-4c04-b34e-a363969b885f",
+      "dependencies": [
+        {
+          "uuid": "73f2c582-9ff0-4fc1-a7a7-8c77bb18f44c",
+          "version": [
+            2,
+            2,
+            4
+          ]
+        },
+        {
+          "module_name": "@minecraft/server",
+          "version": "2.4.0"
+        },
+        {
+          "module_name": "@minecraft/server-ui",
+          "version": "2.0.0"
+        }
+      ]
+    },
+    {
+      "kind": "behavior_packs",
+      "name": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+      "uuid": "657087d5-3a90-4ea6-b7dc-10ae07e31ce5",
+      "root": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_657087d5-3a90-4ea6-b7dc-10ae07e31ce5",
+      "dependencies": [
+        {
+          "uuid": "f94c7e73-0928-4acf-904f-70920c796729",
+          "version": [
+            4,
+            1,
+            0
+          ]
+        },
+        {
+          "module_name": "@minecraft/server",
+          "version": "2.7.0"
+        }
+      ]
+    },
+    {
+      "kind": "behavior_packs",
+      "name": "pack.name",
+      "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+      "root": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+      "dependencies": [
+        {
+          "uuid": "1c6e5d47-8a9b-4f0e-2d34-5a6b7c8d9e0a",
+          "version": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "module_name": "@minecraft/server",
+          "version": "2.11.0-beta"
+        },
+        {
+          "module_name": "@minecraft/server-ui",
+          "version": "2.3.0-beta"
+        }
+      ]
+    },
+    {
+      "kind": "behavior_packs",
+      "name": "BedrockAdvancements",
+      "uuid": "b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c",
+      "root": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c",
+      "dependencies": [
+        {
+          "module_name": "@minecraft/server",
+          "version": "2.10.0"
+        },
+        {
+          "module_name": "@minecraft/server-ui",
+          "version": "2.2.0"
+        },
+        {
+          "uuid": "c7d8e9f1-4a5b-6c2d-3e4f-9a8b7c6d5e4f",
+          "version": [
+            2,
+            0,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "behavior_packs",
+      "name": "Twixxel's Stalkers [3.0.1]",
+      "uuid": "f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931",
+      "root": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931",
+      "dependencies": [
+        {
+          "module_name": "@minecraft/server",
+          "version": "2.0.0"
+        },
+        {
+          "module_name": "@minecraft/server-ui",
+          "version": "2.0.0"
+        },
+        {
+          "uuid": "a4c9e6d2-1f8b-4a5c-b7e3-9d0f2a8c6154",
+          "version": [
+            3,
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "resource_packs",
+      "name": "pack.name",
+      "uuid": "1c6e5d47-8a9b-4f0e-2d34-5a6b7c8d9e0a",
+      "root": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_1c6e5d47-8a9b-4f0e-2d34-5a6b7c8d9e0a",
+      "dependencies": [
+        {
+          "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+          "version": [
+            1,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "resource_packs",
+      "name": "Clear Glass",
+      "uuid": "5499ad8a-8bd0-43a5-9751-c0f89a841aa4",
+      "root": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_5499ad8a-8bd0-43a5-9751-c0f89a841aa4",
+      "dependencies": null
+    },
+    {
+      "kind": "resource_packs",
+      "name": "\u00a75VCMC \u00a7bRP \u00a77v2.2.4",
+      "uuid": "73f2c582-9ff0-4fc1-a7a7-8c77bb18f44c",
+      "root": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_73f2c582-9ff0-4fc1-a7a7-8c77bb18f44c",
+      "dependencies": []
+    },
+    {
+      "kind": "resource_packs",
+      "name": "Twixxel's Stalkers [3.0.1]",
+      "uuid": "a4c9e6d2-1f8b-4a5c-b7e3-9d0f2a8c6154",
+      "root": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_a4c9e6d2-1f8b-4a5c-b7e3-9d0f2a8c6154",
+      "dependencies": [
+        {
+          "uuid": "f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931",
+          "version": [
+            3,
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "resource_packs",
+      "name": "BedrockWorldBorder Resources",
+      "uuid": "a7f3c8e2-5d91-4b3a-9c6f-2e8d4a1b7f9c",
+      "root": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_a7f3c8e2-5d91-4b3a-9c6f-2e8d4a1b7f9c",
+      "dependencies": [
+        {
+          "uuid": "3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab",
+          "version": [
+            4,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "resource_packs",
+      "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8",
+      "uuid": "b17af4d5-486d-480e-8d1f-f864c9a33a20",
+      "root": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_b17af4d5-486d-480e-8d1f-f864c9a33a20",
+      "dependencies": [
+        {
+          "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+          "version": [
+            1,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "resource_packs",
+      "name": "BedrockAdvancements Resources",
+      "uuid": "c7d8e9f1-4a5b-6c2d-3e4f-9a8b7c6d5e4f",
+      "root": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_c7d8e9f1-4a5b-6c2d-3e4f-9a8b7c6d5e4f",
+      "dependencies": [
+        {
+          "uuid": "b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c",
+          "version": [
+            2,
+            0,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "resource_packs",
+      "name": "The land claim Addon[4.0.0]",
+      "uuid": "c99fc491-08bc-4c78-9fd3-378352949a2c",
+      "root": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_c99fc491-08bc-4c78-9fd3-378352949a2c",
+      "dependencies": [
+        {
+          "uuid": "3a50d43c-7306-4b15-8e24-7f925e365105",
+          "version": [
+            4,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "resource_packs",
+      "name": "Brewing Potion Guide v1.4.0 DEV AV",
+      "uuid": "d4a9f04d-9f14-4b2c-a2a1-c7e612381c33",
+      "root": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_d4a9f04d-9f14-4b2c-a2a1-c7e612381c33",
+      "dependencies": []
+    },
+    {
+      "kind": "resource_packs",
+      "name": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+      "uuid": "f94c7e73-0928-4acf-904f-70920c796729",
+      "root": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_f94c7e73-0928-4acf-904f-70920c796729",
+      "dependencies": []
+    }
+  ],
+  "overlapping_paths": {
+    "behavior_packs/item_catalog/crafting_item_catalog.json": [
+      {
+        "pack": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8",
+        "sha256": "a4a41d0279734894d315f5204bf50c3d1aabacc81e5c74d44ec41437a06b42ae"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "sha256": "d0292de594bc3ffecafcbef49a273609298d281963fce448f720336b4195f897"
+      }
+    ],
+    "behavior_packs/scripts/config.js": [
+      {
+        "pack": "The land claim Addon[4.0.0]",
+        "sha256": "e9778537902be9d2a9da7b076ff4a06eb7cbb11ec9bf3b7645f1d35852cd9e63"
+      },
+      {
+        "pack": "Twixxel's Stalkers [3.0.1]",
+        "sha256": "b9507b9ad0644a881ae37ba6da8cb7d9a96420707ada2ecab23a2337b1018c03"
+      }
+    ],
+    "behavior_packs/scripts/main.js": [
+      {
+        "pack": "The land claim Addon[4.0.0]",
+        "sha256": "a4b8efed49a757d6dac10c8ffb2916c8973681e2b25adf908de902b19a7fa5af"
+      },
+      {
+        "pack": "BedrockWorldBorder",
+        "sha256": "379a9741e20c151995b13287cc2a2381dee8d7ae5692778093c145ed9f025d7c"
+      },
+      {
+        "pack": "pack.name",
+        "sha256": "8434ac5c03d5316fb2171bdf42164bcd048fe55eeebc44d29c2ae86041292e62"
+      },
+      {
+        "pack": "BedrockAdvancements",
+        "sha256": "047a6beee27078de9f7eb9bba8dcbaad549eb0d3b8e21768c03d75be12a7715d"
+      },
+      {
+        "pack": "Twixxel's Stalkers [3.0.1]",
+        "sha256": "2dd1909d876fe499c6808ad4306ea576c8188771a6f7337103b6f091463a26a4"
+      }
+    ],
+    "behavior_packs/scripts/utils.js": [
+      {
+        "pack": "The land claim Addon[4.0.0]",
+        "sha256": "aa1813e70994872d7e26b8731e9f8ad3570a08d9d20c7cec8c947f5cfa792fd1"
+      },
+      {
+        "pack": "BedrockWorldBorder",
+        "sha256": "3aca411bb79449a241c57e37a2a851d4f63aedd7253a5cadc388313686433765"
+      }
+    ],
+    "behavior_packs/LICENSE": [
+      {
+        "pack": "BedrockWorldBorder",
+        "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
+      },
+      {
+        "pack": "BedrockAdvancements",
+        "sha256": "2b689a3a00db1a24227c4f4bb6af3068cedcd8eb4981dcaff9dc5ddef09c2f95"
+      }
+    ],
+    "resource_packs/textures/item_texture.json": [
+      {
+        "pack": "pack.name",
+        "sha256": "f5310d6212d08283277feee0c4a4ce4920d98e165d24561950cd98b9995d0431"
+      },
+      {
+        "pack": "Clear Glass",
+        "sha256": "b63b4fe4a40af49c00eb74ecefcd2f97df5d40f1383578556b2973f9473c58b3"
+      },
+      {
+        "pack": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8",
+        "sha256": "f98bac88442beb5ad7cf9133ce9667bab7b84b6544509ae3c54bfa27864f6d6a"
+      },
+      {
+        "pack": "BedrockAdvancements Resources",
+        "sha256": "ba1b234e1315863a72ed71ca51c6392889d7425ebedf8edd82014900d1c5ebe7"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "sha256": "753b8295f768656823a0080d28e3a2e4757b69e3a2c083ece9b1c50c41cd40e3"
+      }
+    ],
+    "resource_packs/textures/terrain_texture.json": [
+      {
+        "pack": "Clear Glass",
+        "sha256": "fccf8c450ab0f552d12b98970e982eef4073e0965a3c7d6916e76d0a5e3f08dd"
+      },
+      {
+        "pack": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8",
+        "sha256": "2b3f8498d62c6ed09e6fd8775e1afa850bfbf4bc2efc36763ca68f75a6091b53"
+      },
+      {
+        "pack": "BedrockAdvancements Resources",
+        "sha256": "b20516cd95762c1101b0dfe15c05ec7d3664e3f282ff0f276838ec0cc47e3bdc"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "sha256": "fbc811d7ea0b260a9948d44e975c2c4095a2cf12c69c7e6eb544612ec5123bf3"
+      }
+    ],
+    "resource_packs/ui/server_form.json": [
+      {
+        "pack": "\u00a75VCMC \u00a7bRP \u00a77v2.2.4",
+        "sha256": "f871530de52c5bee9f6939cf62c01d99bf9434eeaeba1bbe6e03e9f2d80e618d"
+      },
+      {
+        "pack": "BedrockAdvancements Resources",
+        "sha256": "46c96277adae93164462408e643879b508d13116b0c15327bcd46b20dced3739"
+      }
+    ],
+    "resource_packs/ui/hud_screen.json": [
+      {
+        "pack": "\u00a75VCMC \u00a7bRP \u00a77v2.2.4",
+        "sha256": "f414377152501943ce14987994ae116750a6e546804e7c66fd14bf72cb882bf8"
+      },
+      {
+        "pack": "Twixxel's Stalkers [3.0.1]",
+        "sha256": "8e2f266b63021ee454b325c4497a58a39df5fb1133b31fa624a3e4f76f5e967d"
+      },
+      {
+        "pack": "BedrockAdvancements Resources",
+        "sha256": "cc3bba7db44abafca9be626e001c73ee8811ada1c349bae2359ac6396f2ec78d"
+      }
+    ],
+    "resource_packs/sounds/sound_definitions.json": [
+      {
+        "pack": "Twixxel's Stalkers [3.0.1]",
+        "sha256": "0a054508279d882b5466925f92b2b72cbfd8a484fb424e19e6553247f2c54130"
+      },
+      {
+        "pack": "BedrockAdvancements Resources",
+        "sha256": "65b0b4be9f6daa106e46eb3bd35049c5a08d6f6eda922ff6af41a079e1f8cd85"
+      }
+    ],
+    "resource_packs/LICENSE": [
+      {
+        "pack": "BedrockWorldBorder Resources",
+        "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
+      },
+      {
+        "pack": "BedrockAdvancements Resources",
+        "sha256": "2b689a3a00db1a24227c4f4bb6af3068cedcd8eb4981dcaff9dc5ddef09c2f95"
+      }
+    ],
+    "resource_packs/blocks.json": [
+      {
+        "pack": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8",
+        "sha256": "051230dda8f0fcaaecf42bb5fe545c7248c210406eae7534913b30c919a507b3"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "sha256": "fcf6d8ce7110e770734fa15473344dfd4a58ef365063fd798c7990981ab5c767"
+      }
+    ],
+    "resource_packs/ui/_ui_defs.json": [
+      {
+        "pack": "BedrockAdvancements Resources",
+        "sha256": "f147236b1425c40ebe75e96fcf01ea0f6a20ec626d658fcc0c838ae9b8adcb80"
+      },
+      {
+        "pack": "Brewing Potion Guide v1.4.0 DEV AV",
+        "sha256": "4fd2ba337e40fcd0d31c8ee7da24937d93747c78aed5e1ec7f3c144cd7541e59"
+      }
+    ]
+  },
+  "duplicate_identifiers": {
+    "behavior_packs:effect99:key": [
+      {
+        "pack": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8",
+        "path": "recipes/key.json",
+        "sha256": "3b9ec48c37246cda27e798b1b2524717bc97e96b5f929b2e8e84831ef1243eef"
+      },
+      {
+        "pack": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8",
+        "path": "items/key.json",
+        "sha256": "55cc9981fdb79db19b7606445593625e87b3f10403bb918ef167861f7c1091d2"
+      }
+    ],
+    "behavior_packs:effect99:admin_key": [
+      {
+        "pack": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8",
+        "path": "recipes/admin_key.json",
+        "sha256": "cb6cc38b04ab43e600eaa55f143eaffb9fc26797dd26344ccaeb25df527bfc13"
+      },
+      {
+        "pack": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8",
+        "path": "items/admin_key.json",
+        "sha256": "5f809c326c05c9e797915f897ba3d6d91ba1e38383a1548feccaf944c21d8a86"
+      }
+    ],
+    "behavior_packs:ray:purple_torch": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/torches/purple.json",
+        "sha256": "91d6fe99114ee46b80de74edc5fab1fba5ade9d32b543012c63c9a12b49d8951"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/torches/purple_torch.json",
+        "sha256": "2c71bfa6f69015c88120f77b6add9a4ba837dd7d5d15ef219ff1ed2e64b861a1"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "blocks/torches/purple.json",
+        "sha256": "d72ea70aa02d13b67101647571f8b0c40014db4faeef953bc537bf581cb6f9fd"
+      }
+    ],
+    "behavior_packs:ray:cyan_torch": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/torches/cyan.json",
+        "sha256": "39c82f4b803a5ea6931c09a8581bdd2dc9e5be71dbc61de36f9fab87343c5725"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/torches/cyan_torch.json",
+        "sha256": "6e31e427c2420bcfcd1f3a53612b8e92c4c3762ca2a13e4634c66d3d54afbcea"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "blocks/torches/cyan.json",
+        "sha256": "d1e05817a1a9511ecbdfe2d25ab6ad8f2ec1c57c83f4a6c3c13064c0e4149789"
+      }
+    ],
+    "behavior_packs:ray:sea_torch": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/torches/sea.json",
+        "sha256": "b31d93e47bd421e3bd56842b6181a9090f006294f47c23874ef37fe14d07eee2"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/torches/sea_torch.json",
+        "sha256": "54dc946786e1d269c007b0240cf06e0e599a39ea8fc82e38d1f4ff85670f23f2"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "blocks/torches/sea.json",
+        "sha256": "86d09ecbd2c163159aa78b32ea8ebd12e6ee3b3c493dc5ed9b2988b3672e5772"
+      }
+    ],
+    "behavior_packs:ray:black_torch": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/torches/black.json",
+        "sha256": "89dc05e4c0c107e82a2820078e82e59140237a55df74ab586bf87f65f4aa8670"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/torches/black_torch.json",
+        "sha256": "5f775901a50a31403c25e2b93c0f6425864902ff12494fe135e1858bdf48f1b6"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "blocks/torches/black.json",
+        "sha256": "e85adcb2c4f792c3a75ab104d9e2a63839612c0f611e534299e63d7b11eb53c7"
+      }
+    ],
+    "behavior_packs:ray:red_torch": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/torches/red.json",
+        "sha256": "8d6b5de1d8c3cc0847709b349c821bf0cc13326b82d401468038f106924983a6"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/torches/red_torch.json",
+        "sha256": "dc6fe8ccd265fd1cd5965211c57a031d7adc4a1ae15ad61bc5334b8c1934accf"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "blocks/torches/red.json",
+        "sha256": "1f4e0a56eab3cf05ff58470c3da872bf382029b957b4cc57c0224b0dbb291c70"
+      }
+    ],
+    "behavior_packs:ray:lime_torch": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/torches/lime.json",
+        "sha256": "bc1cc0266525f5878e7ba49e26a2f6cd76a13f5342b94d3623f5c17fc49ea361"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/torches/lime_torch.json",
+        "sha256": "4844300f4cc877bb7e583a6dab5e689604c707133b91ee868a620ab40958c67c"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "blocks/torches/lime.json",
+        "sha256": "18e41ad39273796064d53ebd74f4d122151b01a6b11a6dc71cbed4bc53525822"
+      }
+    ],
+    "behavior_packs:ray:orange_torch": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/torches/orange.json",
+        "sha256": "9d84df84b837dffa1077f7b2e260cf464c5ae495a426463dd5559f480198884e"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/torches/orange_torch.json",
+        "sha256": "c12c941d3cc26db895eade48893bcb39ff48a71b55ed238b624da5066c4cd551"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "blocks/torches/orange.json",
+        "sha256": "22b8ff6a25b234d04797757c93511c11afa969487f0a8069ea92076e79b8f3c0"
+      }
+    ],
+    "behavior_packs:ray:green_torch": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/torches/green.json",
+        "sha256": "18ceb034c75d2a751eb1df2910916e1222cff40e2f974efaf090566ce54964b3"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/torches/green_torch.json",
+        "sha256": "1e675b5d487061eaefc2483c68bf655e82ae5868d61ad4cc234790de7cca3272"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "blocks/torches/green.json",
+        "sha256": "fc396706d1f6673be501f6109c839c13ad12d8a11db3f9e05bec327dfbbd9a01"
+      }
+    ],
+    "behavior_packs:ray:brown_torch": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/torches/brown.json",
+        "sha256": "1359eb9b5246a520803f617a9e579297aaf7b6e73fb01146f45ed293dc22d734"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/torches/brown_torch.json",
+        "sha256": "60556390901baab0c446b8fd07c8e6184774a66400fa4ac255e058bdfbe14988"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "blocks/torches/brown.json",
+        "sha256": "64d6df3c1441ef7f84b19157330a2e497e44bd52d3e62f344391dd30ab124a02"
+      }
+    ],
+    "behavior_packs:ray:light_gray_torch": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/torches/light_gray.json",
+        "sha256": "4a1acc38abbd19d9a6cbbb19597f8cdfd6fa28d09c53a3132c6dfb847f22c2b8"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/torches/light_gray_torch.json",
+        "sha256": "1808f1528de29830050ea46f82b277ead4c15ef9ea641b58d521184411ac411f"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "blocks/torches/light_gray.json",
+        "sha256": "9c499bc67f674efab29984bc84e4c4377d7e75055b27adcab6f8296739e0e911"
+      }
+    ],
+    "behavior_packs:ray:blue_torch": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/torches/blue.json",
+        "sha256": "7c466be6fcde0fe3efb4331a166ec13ed9ddabf6f3f8f3902c277bef6ca96275"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/torches/blue_torch.json",
+        "sha256": "15515fa3839df2c29c4a9244afc7e1c34b6c99378f88b3e5afcab028d9d30121"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "blocks/torches/blue.json",
+        "sha256": "c7e81b9fcd7b6db083bcf9fd9c087f10ed720f9a61b76744c87522adaeff36be"
+      }
+    ],
+    "behavior_packs:ray:yellow_torch": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/torches/yellow.json",
+        "sha256": "643dfbedaf2b42e5fdf970e76945b7f1a21268ffcc78642a6adf61771c0afbdd"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/torches/yellow_torch.json",
+        "sha256": "501f45042de673b74c8f31811b14b4a414cf9d3993767741b0c2b6d3289221d0"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "blocks/torches/yellow.json",
+        "sha256": "9d3232ff8d7ca5b39a7622806a2194555ccf5126ed7bf86e5c46d2e26480a541"
+      }
+    ],
+    "behavior_packs:ray:white_torch": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/torches/white.json",
+        "sha256": "20ada16e3e32a9a13ae79531e26461328a1d2007aaabcb8cbb5647dfe879d644"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/torches/white_torch.json",
+        "sha256": "33969dbd9e9dc6d3d49aab76c122bfbed34637b3b3694e99f736e87d05be9f40"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "blocks/torches/white.json",
+        "sha256": "98ab360f6ea546a4665603b6fd39bcafb5a6a7e83edcc790fe268fd977e71da4"
+      }
+    ],
+    "behavior_packs:ray:pink_torch": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/torches/pink.json",
+        "sha256": "5d52b7246a06a27f2c5ef82154e32fdbb41c44256c5a1afafafa669f72b36520"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/torches/pink_torch.json",
+        "sha256": "36730fc5b2c0bfb05089bab630eb448395b37408b615773f80829459370ad394"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "blocks/torches/pink.json",
+        "sha256": "f7e30a9f59feeaabbb7358257f1d438f339d1b2d9bf7fa388f1fb36ab3064722"
+      }
+    ],
+    "behavior_packs:ray:magenta_torch": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/torches/magenta.json",
+        "sha256": "4992d68ad3eba54995ec0349c7b95810e374260dd5a197c2579182c5b23d0bb4"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/torches/magenta_torch.json",
+        "sha256": "0d67834b1f2d4de4cd47a22e00286a8a41df7bc15e1902f5e997423fc77b0fc1"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "blocks/torches/magenta.json",
+        "sha256": "c5cf5eec7b9c18e0269fd195deeff7021445ae76a2237e274c4cfbb111418bb3"
+      }
+    ],
+    "behavior_packs:ray:light_blue_torch": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/torches/light_blue.json",
+        "sha256": "834fa28b5b1e36a265f7ba2d89d6b74b7289cd8e60d4c6865d4d14dbbb5415f1"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/torches/light_blue_torch.json",
+        "sha256": "20b7d33f7d8f76d58d7bb628c1294f27dddb0a7f641ed1cf8845aa554367c49b"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "blocks/torches/light_blue.json",
+        "sha256": "b41a63007573b171008f0bbfc657de00d2c4d3dcd5cb79d73ea0d1646d351ee1"
+      }
+    ],
+    "behavior_packs:ray:gray_torch": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/torches/gray.json",
+        "sha256": "d85151bec016cbb636bf6bc858df5a9c0e183ddd1dd1c7d93ed520fb4a455bba"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/torches/gray_torch.json",
+        "sha256": "eb70e184fc2be31d9c11c4c3d71db758171ac72ea07b3ced6e58e3e8e6da4546"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "blocks/torches/gray.json",
+        "sha256": "f0da0be2c8aa5e963ac68eeec7801a264d293816b5bcdfe48a8ee465de5218fb"
+      }
+    ],
+    "behavior_packs:miner:diamond_helmet_purple": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/diamond/purple.json",
+        "sha256": "de690379a768500644d483e1286d8822ca8ab37dd06bb81a9c254e3ada417600"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/diamond/purple.json",
+        "sha256": "e9d3c8861a231d77203a128f94f070e1c40819dcc33ebadc4b3eaced0c84c595"
+      }
+    ],
+    "behavior_packs:miner:diamond_helmet_cyan": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/diamond/cyan.json",
+        "sha256": "66da3d822dd5b99b829fcfbab67bc564dc96eca1b7628e55c334bd43a9ebe014"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/diamond/cyan.json",
+        "sha256": "2eea22343c0408247591fa043358e9640b92cbefc8dd3b52fd67fe45e46acb4a"
+      }
+    ],
+    "behavior_packs:miner:diamond_helmet_sea": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/diamond/sea.json",
+        "sha256": "45270d5200ce15527788aee19bc219ebbf5688067d1045e34697f78f9753a697"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/diamond/sea.json",
+        "sha256": "a070bfd5b243d6eb66a31c2766d43ce0121dad43fdaaaf9d7bce525166f1c10f"
+      }
+    ],
+    "behavior_packs:miner:diamond_helmet_black": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/diamond/black.json",
+        "sha256": "5faa33f40eebe3c1cfab4e2db6fa1eed51bb3299beec00fbd2ba81a22bc29ed6"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/diamond/black.json",
+        "sha256": "07a479d3fd5229e238372d6a1b9ec772753265bbd747d5b56c96101060b4b8d0"
+      }
+    ],
+    "behavior_packs:miner:diamond_helmet_red": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/diamond/red.json",
+        "sha256": "11192093f4687ffe69f1f163297a8167d22d33792aa392f5caf3edd3a8a68cec"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/diamond/red.json",
+        "sha256": "bce743f1516eab5ca976aac2c6f8551988505c403bbd88df0e18b4ef8a445415"
+      }
+    ],
+    "behavior_packs:miner:diamond_helmet_lime": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/diamond/lime.json",
+        "sha256": "a5ee801b5413604466745f4235dce8a70627f5325e4990ce2bb9ca14e9b8d567"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/diamond/lime.json",
+        "sha256": "29d59f2ee5a0f8191eea16589727b4707d4d85ecc2ff21991c838067284033da"
+      }
+    ],
+    "behavior_packs:miner:diamond_helmet_orange": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/diamond/orange.json",
+        "sha256": "aa7a635c8b87f24e9cd08b1e9e84ec79329e50bcc6083f8dc4d79d0a87292401"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/diamond/orange.json",
+        "sha256": "788e03277a3cd77fb03b1d4882ad8ea576a7f9633ef8c83df2f7ae1de87731ec"
+      }
+    ],
+    "behavior_packs:miner:diamond_helmet_green": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/diamond/green.json",
+        "sha256": "9042f4a32e0275486112cfae97f504584af64428a190a11c866d062747109c91"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/diamond/green.json",
+        "sha256": "49d3a873311c2d37b7276b9b5bc3e66e193ae8678ebb5618552dec96f6d9f78a"
+      }
+    ],
+    "behavior_packs:miner:diamond_helmet_brown": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/diamond/brown.json",
+        "sha256": "77814ba1beaeb1183207499956a2762cc21416033253c31a1c2d2070d01f1596"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/diamond/brown.json",
+        "sha256": "75185396e86c5ab8baf67c85ee48c37c446421747891dd4d8de8633769529b9a"
+      }
+    ],
+    "behavior_packs:miner:diamond_helmet_light_gray": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/diamond/light_gray.json",
+        "sha256": "d763b30ff732bb2c266963c802987ba68269d0f024118c851ff1baae1b549ea4"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/diamond/light_gray.json",
+        "sha256": "740c479f043f4b194ea5201f3f142813fc72d7485b283b1e8c0f00ebd231b8b8"
+      }
+    ],
+    "behavior_packs:miner:diamond_helmet_blue": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/diamond/blue.json",
+        "sha256": "196f24abba912235897960a19dba41cfab6de8b9850f41b0793148ef23028beb"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/diamond/blue.json",
+        "sha256": "fc220177d25305dee50836a3d527497fd604717a65ddcc3a11fa61edff8a9a75"
+      }
+    ],
+    "behavior_packs:miner:diamond_helmet_yellow": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/diamond/yellow.json",
+        "sha256": "d203c1ef9cf9a8a94cf4e4b7fa1701d4eec00955e10bdd960e2cef30173bbd4b"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/diamond/yellow.json",
+        "sha256": "c2a58d4cce8e97bdbcb2daa44b06adb69e08f3ef68300b22cd18f88c30be098c"
+      }
+    ],
+    "behavior_packs:miner:diamond_helmet_white": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/diamond/white.json",
+        "sha256": "48be5a77e676e79edd7d9bc8d9d6bca4e23fd20b1be987b897aa6bd80332e3af"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/diamond/white.json",
+        "sha256": "f09a4ef288b98e9f2e79cdb0b2949f696cb4ad8e464ec1f679dc5ea8eee20fd9"
+      }
+    ],
+    "behavior_packs:miner:diamond_helmet_soul": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/diamond/soul.json",
+        "sha256": "065dd870326d383de497b038664a386e9d625e599ea28b4c2616259c50077fc7"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/diamond/soul.json",
+        "sha256": "dc1401bd3e87372418cb5bc0d459d9669ab4febe1eed6c7e968ee12976ffa879"
+      }
+    ],
+    "behavior_packs:miner:diamond_helmet_pink": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/diamond/pink.json",
+        "sha256": "186d853c53512d06e50386ca593cf6f6671d4b46e25e5553f9119b0a58366aa4"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/diamond/pink.json",
+        "sha256": "8f75244df9c2b8eee91d8dfddb18127205d74ff9a6ead66fb9dae80a384cd4fe"
+      }
+    ],
+    "behavior_packs:miner:diamond_helmet_redstone": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/diamond/redstone.json",
+        "sha256": "2c84f994f1c50d65661367b0a4c1675c259d6a9d3807a1e175eb6b9aeabc0242"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/diamond/redstone.json",
+        "sha256": "4e44081f17d654b7db5d24acf754fce677079c26051b72fea150b3837d9d803b"
+      }
+    ],
+    "behavior_packs:miner:diamond_helmet_magenta": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/diamond/magenta.json",
+        "sha256": "90f0cd6333c4642e870db82c6cbd917b516aa55e1dae9c44289dd58a13ae5c34"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/diamond/magenta.json",
+        "sha256": "8fc8ae555f59d36b81dfce2b2cdd9d4ad771cf1ff921e35f649e19bb17554d51"
+      }
+    ],
+    "behavior_packs:miner:diamond_helmet_light_blue": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/diamond/light_blue.json",
+        "sha256": "60558ddf320a002033274ffe849f68a2ea56b6d68ddff95759c7776702ac00ed"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/diamond/light_blue.json",
+        "sha256": "d5a77a8d65525d98448acf8bd8002225a0365b4c1f0d0d370d7ed8e071518670"
+      }
+    ],
+    "behavior_packs:miner:diamond_helmet_gray": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/diamond/gray.json",
+        "sha256": "e93a32b0364118d1af876b4d586b2f56fa9d44f9ea996d1b5919cff3f6f3a2e6"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/diamond/gray.json",
+        "sha256": "0117c6ec9567e7604acade470418ec3d938509846a77d1f8e3c72f80fa914a02"
+      }
+    ],
+    "behavior_packs:miner:diamond_helmet_copper": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/diamond/copper.json",
+        "sha256": "5056cdcf33e4b1f106b0e5ee565cae71b6ca8a07bf781fd7a1aa5fc1bbb65ae6"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/diamond/copper.json",
+        "sha256": "c66771d52beb9fce19001b9fee17c2d91dc6b90c3cd3b6c03924cf7cac47a71b"
+      }
+    ],
+    "behavior_packs:miner:copper_helmet_purple": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/copper/purple.json",
+        "sha256": "b0df55eeac7efe80cbb31ba35851d7b5095feadde7d92d488cf9bde18fe8b851"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/copper/purple.json",
+        "sha256": "5756214a44d6a7a170c16651fcac2ae2d9a3598897b6e9e8379e8d95bff2f097"
+      }
+    ],
+    "behavior_packs:miner:copper_helmet_cyan": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/copper/cyan.json",
+        "sha256": "fedd54ae8aab9bbc9358c9ed23efa9fb2728f48a9c1a54d9ea389fec5bc849ea"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/copper/cyan.json",
+        "sha256": "0019f0781137f48d16e46c9c07d6e8c7b78f9d649fd2fb38e46b6f7e88d5e9bc"
+      }
+    ],
+    "behavior_packs:miner:copper_helmet_sea": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/copper/sea.json",
+        "sha256": "12a418410de39b5cbf3f8dab5b4d8a9d705e4f5d07318ce890d20ad5000a53ed"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/copper/sea.json",
+        "sha256": "004e5842ff6a3459aab2c1270a22f78657ab159b824b3310612636b87534753e"
+      }
+    ],
+    "behavior_packs:miner:copper_helmet_black": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/copper/black.json",
+        "sha256": "6ff915391d7c6c974dfce414d2cc9533a3e09d89192cf51ca45606eeb06434d0"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/copper/black.json",
+        "sha256": "310987eb065b55533b1a7dd53e09c875598fe8e7c409c5d9345ec337b19badf6"
+      }
+    ],
+    "behavior_packs:miner:copper_helmet_red": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/copper/red.json",
+        "sha256": "d5f4d1696be8621875fc9a3a00f873a616df22bb03c5d196b8283131887cda18"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/copper/red.json",
+        "sha256": "d97ea7385559e2c3e3b115a30f053f278df590acdc099d1a0f9af22bec2a5706"
+      }
+    ],
+    "behavior_packs:miner:copper_helmet_lime": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/copper/lime.json",
+        "sha256": "48bbb1527b4f252ba0718e26ace9b50e56e91b9f8023b4776551437b00864bc9"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/copper/lime.json",
+        "sha256": "07df37278949f6eb1aa6eee8fd7d4b9be67e7e0a52f44a255dbf2f5d36d8781e"
+      }
+    ],
+    "behavior_packs:miner:copper_helmet_orange": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/copper/orange.json",
+        "sha256": "7bed75a11a323a8937b55568b6d454b95bb7785c25a5fe8531a5fe8e8dc16339"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/copper/orange.json",
+        "sha256": "13d3ace2dafca3a30bdb40e7daa59128c02c7aa06a7e0efb5efa446dd16d79d0"
+      }
+    ],
+    "behavior_packs:miner:copper_helmet_green": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/copper/green.json",
+        "sha256": "d679aee370faa870c49d0a73622fe396ee32418e6d887d558de67f910b5bb8ff"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/copper/green.json",
+        "sha256": "45d5bafb59772ff37fc03a9e029d88dd300f8f2987f3729bc11eb2cc0fec4d84"
+      }
+    ],
+    "behavior_packs:miner:copper_helmet_brown": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/copper/brown.json",
+        "sha256": "ef1d5faf0d028a2d544bc2bfec4e4bc46dd54060468fae9961fd310a3dc53b0f"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/copper/brown.json",
+        "sha256": "18b3ce41a245eba125cda1cc8271d181aff9a6cc835df925aca5e960bef75e5d"
+      }
+    ],
+    "behavior_packs:miner:copper_helmet_light_gray": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/copper/light_gray.json",
+        "sha256": "b46e7b72e65c863ee23802e69336f7106c315b0c90cd72ac5cfabc585716c9be"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/copper/light_gray.json",
+        "sha256": "d7f924b3a33e6ce9ffad1a9f5d55580fee69e12bb73eb15dcc50800af72e6703"
+      }
+    ],
+    "behavior_packs:miner:copper_helmet_blue": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/copper/blue.json",
+        "sha256": "3d01890b346fea2d3a9f15ba82d9255adde533c77a19aa38a3f8bf5a02865b60"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/copper/blue.json",
+        "sha256": "57428a88921aabd733c22bb16e558df396169364bbe14cea498a1abc9f82d263"
+      }
+    ],
+    "behavior_packs:miner:copper_helmet_yellow": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/copper/yellow.json",
+        "sha256": "08e9db52862847fa6392528bae9cd3f227f6ea95237717eafa9f33ca1228b46f"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/copper/yellow.json",
+        "sha256": "810a03f613e8494f376f622032d690e6579cb0d97d9f614df818814fbad0ebf2"
+      }
+    ],
+    "behavior_packs:miner:copper_helmet_white": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/copper/white.json",
+        "sha256": "425f899e76198593ecd7b6cbe75cbb3e49ddac5b1a7c285609ebe2c5ce605f84"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/copper/white.json",
+        "sha256": "a44f229fae7491b8f6ba6a9508db78b757a455b96d37925f1dc03534301f67d3"
+      }
+    ],
+    "behavior_packs:miner:copper_helmet_soul": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/copper/soul.json",
+        "sha256": "46f1005740fbc3aadf54b25bbb83f96c3fcd8488729962821adc5896ba13a866"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/copper/soul.json",
+        "sha256": "bfac852051d8d4cdad1b54335892cf5a0eba67de9372bebc8c8610a4cebe8dde"
+      }
+    ],
+    "behavior_packs:miner:copper_helmet_pink": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/copper/pink.json",
+        "sha256": "62086f7bfc162600ef409b871c6986ef267ddc382dc957ee1e7c782d4fb90df5"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/copper/pink.json",
+        "sha256": "ab61e56ebc1fe704c9b226033765ff4cc0887b8fd9dbce5833f52416b229a489"
+      }
+    ],
+    "behavior_packs:miner:copper_helmet_redstone": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/copper/redstone.json",
+        "sha256": "25964b403ad6dbb4fe27ab33ebee496a12a2d99adeae5cd96535c0a12a31b63a"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/copper/redstone.json",
+        "sha256": "e7c54fb72b0fe786a7bf32fa1a01f38cd065654f1f97b1b97e26daf0a3a0c1be"
+      }
+    ],
+    "behavior_packs:miner:copper_helmet_magenta": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/copper/magenta.json",
+        "sha256": "23879d2d3cb7d77fc23bef9bf39f5054b420e6eb6b85748af9683437914ed648"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/copper/magenta.json",
+        "sha256": "9372c857e4e5cc35c932fbf82a3814018bea1ec09d0aa807bbc32a81b402d89d"
+      }
+    ],
+    "behavior_packs:miner:copper_helmet_light_blue": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/copper/light_blue.json",
+        "sha256": "9dd532c08551c246a3986b244f6b81e194052520f46303dd9d8dfc11c5ec5f95"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/copper/light_blue.json",
+        "sha256": "8ea831858e6e3ea766748f10ed562b70b436c246f669aa5fa4b4513fc6196012"
+      }
+    ],
+    "behavior_packs:miner:copper_helmet_gray": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/copper/gray.json",
+        "sha256": "3ad2a8c49fbbb35e58bc7dcb858bbbb1dfa6f7a9879dcad2488eed66ac1b1fa5"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/copper/gray.json",
+        "sha256": "70d6b8659e75bbe03a7832bc7b2ccfce439996f64b1d57ff676925a74fbfe2d8"
+      }
+    ],
+    "behavior_packs:miner:copper_helmet_copper": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/copper/copper.json",
+        "sha256": "ee952c22bf0500638f828974160567d1f17b9ba85403d4ee00c0c21fb275a664"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/copper/copper.json",
+        "sha256": "3a6749a8e6cf8f7b2f2b75e6b657940a71d704bd5f1233c95c3dcedf0da765a9"
+      }
+    ],
+    "behavior_packs:miner:golden_helmet_purple": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/golden/purple.json",
+        "sha256": "a553d2484f0c9a052ddfd50be2c3345a8e6e354eada26ec75f37f86217b0a8ea"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/golden/purple.json",
+        "sha256": "ca577651a02914cf4431f4b324d942c33df4efd9ecf7b42c065d2d292059b754"
+      }
+    ],
+    "behavior_packs:miner:golden_helmet_cyan": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/golden/cyan.json",
+        "sha256": "43af06ee50900de034b70462a4901d51a3520a38317c5feba4f551452af52c1d"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/golden/cyan.json",
+        "sha256": "f2ba44a95c5671bd0f7b95137802254215588882513dd962f9998004144707b0"
+      }
+    ],
+    "behavior_packs:miner:golden_helmet_sea": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/golden/sea.json",
+        "sha256": "a7a8d3c5662c4f77f4545623528ec919c5cc231b3b74a08e5f709f909f5f94cc"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/golden/sea.json",
+        "sha256": "0bbb57eb4a128b55a42599ef86fea9ad308a71bd7825fb3cce7dd2c0fca1ac92"
+      }
+    ],
+    "behavior_packs:miner:golden_helmet_black": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/golden/black.json",
+        "sha256": "a30c4ddc8245e480258a135460533edd04706313a1e3415a4344465bc74754c9"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/golden/black.json",
+        "sha256": "6e65024a3db8c08773b047df8c3258f592864d645fd3eac5e461b070e9276ee5"
+      }
+    ],
+    "behavior_packs:miner:golden_helmet_red": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/golden/red.json",
+        "sha256": "3704e0cb19add1c46dbc4af74cf7de0cfd9ac9d0b2d4de88cfbc5fb1eb2edc08"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/golden/red.json",
+        "sha256": "38df4c0556964206e08981cd009639cf4d97c06de2d7fbd734e928ff13581f77"
+      }
+    ],
+    "behavior_packs:miner:golden_helmet_lime": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/golden/lime.json",
+        "sha256": "ad51c6c4903c5a57bb8b55106b07b34fc889613d644d5e7281cf03678d91485a"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/golden/lime.json",
+        "sha256": "c6afd062f3eb70eebe0a64f51804d8a7d5a8f8477c5a885683f705dd69453d06"
+      }
+    ],
+    "behavior_packs:miner:golden_helmet_orange": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/golden/orange.json",
+        "sha256": "7afbfada7b6b7cc7110c1d5aaaac9b3db924dc50800b191508e19718ef860137"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/golden/orange.json",
+        "sha256": "30e600c8e52ccbb196d530aa2b1642bc6248ef00498017cf6fa2c7072cc90961"
+      }
+    ],
+    "behavior_packs:miner:golden_helmet_green": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/golden/green.json",
+        "sha256": "f37ed313e7a885f0f677ddbdff8964e097c3df834d92f857156874bb6d5b9d63"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/golden/green.json",
+        "sha256": "52240d7725e6af7fda73208deb7854640cf7544ae73b50213722d1c70f9561f7"
+      }
+    ],
+    "behavior_packs:miner:golden_helmet_brown": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/golden/brown.json",
+        "sha256": "de31cae40d2ba9c41a4b36f412c4ab6fe461192d4517ed6ebfb43b9dea2693ab"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/golden/brown.json",
+        "sha256": "b41ad63c9e56d6b42e039b2d52556c44ad2386be295ac9ed852fab4915a4df13"
+      }
+    ],
+    "behavior_packs:miner:golden_helmet_light_gray": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/golden/light_gray.json",
+        "sha256": "67ecaa696919285e32010bcd6a3982c83632c700a930037d9a467f547a4a6aa4"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/golden/light_gray.json",
+        "sha256": "65cea9c137e4fabb8404f852d4090a81f588c233d4cae3661a94de00a6292510"
+      }
+    ],
+    "behavior_packs:miner:golden_helmet_blue": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/golden/blue.json",
+        "sha256": "9b291620c2750adbb0464e513d11a742f5fe08a21f233f86de820f7fdb1525a7"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/golden/blue.json",
+        "sha256": "964f113b9efb57f606c344bb83acf38163c29a1c13a20da5941bd12e29d62fa9"
+      }
+    ],
+    "behavior_packs:miner:golden_helmet_yellow": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/golden/yellow.json",
+        "sha256": "069889ef6e771cd9588b9c5da910d97032c37ea1ecda82d95661e7b76e804cd9"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/golden/yellow.json",
+        "sha256": "37be518c8c40afec18baac0203ce748a24f5b3ba13c490bed7f2b280783cbbe6"
+      }
+    ],
+    "behavior_packs:miner:golden_helmet_white": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/golden/white.json",
+        "sha256": "ce61c1df3d5d4897314019bbd6f89b916ef240e06f51b3d740934e51d945fa6d"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/golden/white.json",
+        "sha256": "28fab03c288069ecfef82246b3e2e819aee84154b10c89b83739ed85941a0797"
+      }
+    ],
+    "behavior_packs:miner:golden_helmet_soul": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/golden/soul.json",
+        "sha256": "2edf5915c0e6a421afee1876d3d0239ac60bcc6a1c29851cfe28f69c2c131b23"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/golden/soul.json",
+        "sha256": "0e770d0e66435400bec52cbbf2ec4522920552ed1058df7c05d07d383590973f"
+      }
+    ],
+    "behavior_packs:miner:golden_helmet_pink": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/golden/pink.json",
+        "sha256": "829ad5335522773db10987a5586d67fae85aa256e3af47e30ae30a49c95bc033"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/golden/pink.json",
+        "sha256": "2083c00cb3d6e27454a61c68f7f2d81f756d54c1a795af6a0187f0919a560b53"
+      }
+    ],
+    "behavior_packs:miner:golden_helmet_redstone": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/golden/redstone.json",
+        "sha256": "f0f55874836b938a72f0f8dc4019bc89e2c7209e2362154e1a5422a80967cc14"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/golden/redstone.json",
+        "sha256": "32fbb59ac57c2271cb32bc87ce7069ce1f24621e0a9312c7d7e53aa061ae10d8"
+      }
+    ],
+    "behavior_packs:miner:golden_helmet_magenta": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/golden/magenta.json",
+        "sha256": "350fb0f96d8d377746088e31239e44f60f2ffd04d3f876c3814898b5ff2605a4"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/golden/magenta.json",
+        "sha256": "0a68396d528b0b68704bd2a5bfc206438ae78709ccde4a56379cc50994107c46"
+      }
+    ],
+    "behavior_packs:miner:golden_helmet_light_blue": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/golden/light_blue.json",
+        "sha256": "a68cf5b4a3a7844df739dae22a60574bc6317b6c53546b6b024ca5c7a56b6ca5"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/golden/light_blue.json",
+        "sha256": "c6f05a3d46b4d72d27b13c52743f90109f65f9067050cff3c7987b0c6301d6d5"
+      }
+    ],
+    "behavior_packs:miner:golden_helmet_gray": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/golden/gray.json",
+        "sha256": "89e5726c8d9d79ea0a8db6c9814d9bbfd6bc47696d4d24cdf0af842ec54262df"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/golden/gray.json",
+        "sha256": "b003351e0d9db7783630c6aea03243c0911cc23d983802da6f8466218cb33019"
+      }
+    ],
+    "behavior_packs:miner:golden_helmet_copper": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/golden/copper.json",
+        "sha256": "228976115e8f66c5ef2ab33d0a7ba5a198bb56d0ca904f59c26e670f5436069c"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/golden/copper.json",
+        "sha256": "c1847666c35d2e6cb678708fa30a2fb8de1dfb175d5a123aa3af52ecc216ff30"
+      }
+    ],
+    "behavior_packs:miner:iron_helmet_purple": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/iron/purple.json",
+        "sha256": "3dced2c33586585dd9f8157736d5bc3b9cee5a01ce9f177bc608d9dd9909d029"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/iron/purple.json",
+        "sha256": "7d5a3e60b164fee6ef72a6748c36f7a307f9dcc11a69ad7ebcce6eac68982efa"
+      }
+    ],
+    "behavior_packs:miner:iron_helmet_cyan": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/iron/cyan.json",
+        "sha256": "35483c1e74d3dd339745c5d6244cc7ed1c83e0dc531af948d87f1bde9ea4b680"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/iron/cyan.json",
+        "sha256": "f2e570d9f8f4b8eb655e132cdc4abecdae67c3dd26bf14d1e9d254a3aa3713c3"
+      }
+    ],
+    "behavior_packs:miner:iron_helmet_sea": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/iron/sea.json",
+        "sha256": "03a9d5a9d242c5e8174f35c7b0fd9e9c93da6baff482fb8d184b15ef69ffb5af"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/iron/sea.json",
+        "sha256": "c85bc95eb72a7f60d02f4c709bbedb8b2ea963abdd477bafd1b0647c69750978"
+      }
+    ],
+    "behavior_packs:miner:iron_helmet_black": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/iron/black.json",
+        "sha256": "3ee1513693df0e39b036141611c29c519a0882ef6c5293299930154f861400ae"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/iron/black.json",
+        "sha256": "cf303fd1560f8724383b0108b878b472b750fd007ccbe557aa069e80691173ee"
+      }
+    ],
+    "behavior_packs:miner:iron_helmet_red": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/iron/red.json",
+        "sha256": "452da69414a185b4b97741563574fbef575d430b203a8aa25c654d19ba12e81b"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/iron/red.json",
+        "sha256": "ee30e0432293dc24f39cb892c2923aec6116a7003c16b53bcfaf8706c936fde7"
+      }
+    ],
+    "behavior_packs:miner:iron_helmet_lime": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/iron/lime.json",
+        "sha256": "b16f4f857e2dac678abc5c4459e399a7818d368012e5787bcff75f918f7ab6c6"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/iron/lime.json",
+        "sha256": "f9fd2e0da42b804da0af495d6879e83eb45421c11fd8abf6a8b1720d8c731a65"
+      }
+    ],
+    "behavior_packs:miner:iron_helmet_orange": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/iron/orange.json",
+        "sha256": "36bebae7e09dacfb6df339a04a72e765e4f58265cae07da22bf5808b82e5f581"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/iron/orange.json",
+        "sha256": "8ff8ece60ec409152caa0e0f7c6923b4a9277b6a9cca37e26ff778abb9f6b646"
+      }
+    ],
+    "behavior_packs:miner:iron_helmet_green": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/iron/green.json",
+        "sha256": "0b769f51bed0e8926bb5599c0b81ee63e0bc5cfc78662f7a89077e7e070256bc"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/iron/green.json",
+        "sha256": "38f7c8ea07f7a7e0b0e9d17b69a936e4d45ca30bf311a017054f0ab2a9870c3d"
+      }
+    ],
+    "behavior_packs:miner:iron_helmet_brown": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/iron/brown.json",
+        "sha256": "ed46ece3060228b7d8ac5760e88edeb5ec821ec3abd94b08a1f0818d421723f4"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/iron/brown.json",
+        "sha256": "862514bc74e0286eecbf3e556051c52a49787ba6b1717896055baf21a483bd2e"
+      }
+    ],
+    "behavior_packs:miner:iron_helmet_light_gray": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/iron/light_gray.json",
+        "sha256": "8eb3b12f671aa3e2926f9b62655d262cd9ab0ffdea10f59373b793125270c71d"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/iron/light_gray.json",
+        "sha256": "5d46440299f4500ff2d4c2d0be20cd2c565a1cb4c02ccbf1c839be3bdefbb8f7"
+      }
+    ],
+    "behavior_packs:miner:iron_helmet_blue": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/iron/blue.json",
+        "sha256": "9e21538cfbd18e86ccbc52c4d934a1d61e7a175f06453391286b771246c1efbf"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/iron/blue.json",
+        "sha256": "2b0bfab498d4feebc7c8d882d2ff41a1d3c08268da33c789b306e13f06b4e210"
+      }
+    ],
+    "behavior_packs:miner:iron_helmet_yellow": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/iron/yellow.json",
+        "sha256": "c9a211738ff59b60b0f33270ad85cefb854b01eb2aaaf17bc557b38f2497f3df"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/iron/yellow.json",
+        "sha256": "e5649db71ae31f974eded921a4f81a10090db9eb2174d6174542bf0406c3464f"
+      }
+    ],
+    "behavior_packs:miner:iron_helmet_white": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/iron/white.json",
+        "sha256": "f18230a77659d70b8e3b0dadd6e8f903e159a70e5a186ff26bc1648b5092c39d"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/iron/white.json",
+        "sha256": "253b501fa1ef418d597546602cb3d4b82e8c7994cee7fbacfe29892c3ebae5a2"
+      }
+    ],
+    "behavior_packs:miner:iron_helmet_soul": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/iron/soul.json",
+        "sha256": "731d438f985e06166eed8cd33e44e83ea1d8e3a383121f73f2b05f5307df9ada"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/iron/soul.json",
+        "sha256": "de8702f722509a4ec819778240fa8871b9d89d052f40c8442c784117a93bb628"
+      }
+    ],
+    "behavior_packs:miner:iron_helmet_pink": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/iron/pink.json",
+        "sha256": "b49e0ea6527e1d501e7758650075c0cb2f285049a1d34950c873bbeee68c4c04"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/iron/pink.json",
+        "sha256": "47e82e62b42cdf8f8e2b37fcf9a9784178fa1fd3ab96989b53bd0beb59ebbe4b"
+      }
+    ],
+    "behavior_packs:miner:iron_helmet_redstone": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/iron/redstone.json",
+        "sha256": "ed2dc8baa99d6ed69927cb2878f6b563a628038989875b9827583e06e7ad5b85"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/iron/redstone.json",
+        "sha256": "30fc0ed83e0a2f9874b266581ba4a3f959ead9d862dcc7dd27641f012e1a6bd1"
+      }
+    ],
+    "behavior_packs:miner:iron_helmet_magenta": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/iron/magenta.json",
+        "sha256": "c15cd09fe7b11143a2758c5199a64bdb7659d2534ec6b82e21b115691e85854b"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/iron/magenta.json",
+        "sha256": "fe478a21bb46d60eace5eab9a1636b9c4f119943db64e00f00fdd1a67e147514"
+      }
+    ],
+    "behavior_packs:miner:iron_helmet_light_blue": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/iron/light_blue.json",
+        "sha256": "9e93092592d364a85a9009dd144120e2e4aa43de3f2e6433ad830793bdf49eec"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/iron/light_blue.json",
+        "sha256": "25e5cf91ac19a010d9a8cd46504bb103b279dc7ae7cda6224879682c4fe32a63"
+      }
+    ],
+    "behavior_packs:miner:iron_helmet_gray": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/iron/gray.json",
+        "sha256": "c8ea4d96755aa9c0c1cfaa448b4ce5ca23d40369639c37ae779ca17965ec326d"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/iron/gray.json",
+        "sha256": "ec4fb4e9c3bf272385f6c898617f73d993640b72b3408bff2a5906e2ab8a2438"
+      }
+    ],
+    "behavior_packs:miner:iron_helmet_copper": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/iron/copper.json",
+        "sha256": "5e0575a378bcca70714838ab1342c753615f233859930f995350b2eaf7382422"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/iron/copper.json",
+        "sha256": "55b0529e476fe2294c1452da5c90d893af3734fb8266621de2a74e616befaeb9"
+      }
+    ],
+    "behavior_packs:miner:netherite_helmet_purple": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/netherite/purple.json",
+        "sha256": "3810b773410838775fa257775f34b275b9bc9a8a01ea3971e68431d16909370e"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/netherite/c/purple.json",
+        "sha256": "bbeffe9e42b3e96aa21b9da24dc6c7a2c79569d43329d437aa59ef04d172953c"
+      }
+    ],
+    "behavior_packs:miner:netherite_helmet_cyan": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/netherite/cyan.json",
+        "sha256": "bcfcbcbc568966bd7a9040fc2f9719fc59e8ba2cd18c41e453ed861c9bda0272"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/netherite/c/cyan.json",
+        "sha256": "7511946b5edf22a565205e58560f5de70c44282cac2e31a3647afeb7616bd8b5"
+      }
+    ],
+    "behavior_packs:miner:netherite_helmet_sea": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/netherite/sea.json",
+        "sha256": "61641629cec471bdf20f3ab8490328b28377f541f77bcfb362f9a9d96a764840"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/netherite/c/sea.json",
+        "sha256": "0c5a570b4529611f7dadf1ddb6da068724e3d5a84d21830f230cc0dcbcf58d6a"
+      }
+    ],
+    "behavior_packs:miner:netherite_helmet_black": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/netherite/black.json",
+        "sha256": "9b99cda33e045de61a4938f8079d7d8ddfeba71387f396634257107a38077546"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/netherite/c/black.json",
+        "sha256": "c35ded820d9adf9eb5f9cf2c40e3945c2a70cb2ad9e320c1faaa687bc9f99b0f"
+      }
+    ],
+    "behavior_packs:miner:netherite_helmet_red": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/netherite/red.json",
+        "sha256": "f57ce7906997dd2dedb33e754524c7a1910fa52a51cd3839bb068be351d7e1be"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/netherite/c/red.json",
+        "sha256": "8b8d85b1e5ad62638ceee788b3bd08f6767d097f2f36aae3c984525b334eb483"
+      }
+    ],
+    "behavior_packs:miner:netherite_helmet_lime": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/netherite/lime.json",
+        "sha256": "ec517906a296d7cfb74fa69da73166824946bf3e8e247e9588760e4aa5c30ccf"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/netherite/c/lime.json",
+        "sha256": "69900582ca989124aaa9df5c9c0b7310963e767e333d97c6531607878680fd98"
+      }
+    ],
+    "behavior_packs:miner:netherite_helmet_orange": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/netherite/orange.json",
+        "sha256": "2b7114d79dcc6a9a228a052334816c39375b88bd842a36cd8b69f7725db33260"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/netherite/c/orange.json",
+        "sha256": "20c3d61324937547d0168f5aaf9d8147209448c5230cc3fe69fb2cc553570366"
+      }
+    ],
+    "behavior_packs:miner:netherite_helmet_green": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/netherite/green.json",
+        "sha256": "be6091ae63828ea1c31100e46ac404f87e9af586a159584f12b758fc72c0bb2c"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/netherite/c/green.json",
+        "sha256": "299875e55a3f0f93792c053ed5e240f978d396cd88e160e55937e79f5eda5af9"
+      }
+    ],
+    "behavior_packs:miner:netherite_helmet_brown": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/netherite/brown.json",
+        "sha256": "cd96b47b050e859b3ab5c18cf72ec69ae6d0040f81666e621722951195f77fc3"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/netherite/c/brown.json",
+        "sha256": "152ac820fc77cbbf7c23e039bac7cdef99ea0d7bb477c8e25794b486f3021ad8"
+      }
+    ],
+    "behavior_packs:miner:netherite_helmet_light_gray": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/netherite/light_gray.json",
+        "sha256": "bc95589570ecdbe695dd86e96cb90043e1632b499604d6785aecdddaa85bc656"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/netherite/c/light_gray.json",
+        "sha256": "e0652b9e6113e91ce151e0c28ddfd28d90ca592090806ce0258af3a557d08270"
+      }
+    ],
+    "behavior_packs:miner:netherite_helmet_blue": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/netherite/blue.json",
+        "sha256": "f278a4d9cdd4c07f4788f48e864558a8921e9d2b9caa36ef224a8509a38f8f46"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/netherite/c/blue.json",
+        "sha256": "d1c5439f15f8a888ddab2f1d7395413ba4ff105df43dc64e451a4525eff52291"
+      }
+    ],
+    "behavior_packs:miner:netherite_helmet_yellow": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/netherite/yellow.json",
+        "sha256": "86f2a63be4d6dc2824e57ccff344806ec6aa1872da80b63c2de596b635ba7200"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/netherite/c/yellow.json",
+        "sha256": "d8585bed487bf6fc1c9104f3c3602568d7bc373e157f768ba20c6b8aa2bf927d"
+      }
+    ],
+    "behavior_packs:miner:netherite_helmet_white": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/netherite/white.json",
+        "sha256": "dbe16135fb4014aff8bc5564b2b245fa96b8c1bad9fcbb3ead16f7f07449bac6"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/netherite/c/white.json",
+        "sha256": "534f6952ba767c01d36de1bb5373f38bd6a1ed5ce6cbed27fe2bd55240ae84eb"
+      }
+    ],
+    "behavior_packs:miner:netherite_helmet_soul": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/netherite/soul.json",
+        "sha256": "b16d2c352033fed8a00c3bc815cbd7e6bcbec46eb9d9af97bf54c704af917363"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/netherite/c/soul.json",
+        "sha256": "83d57821d5d818108c2cefd1e2afb561acede0f708edaffb7172764455b93016"
+      }
+    ],
+    "behavior_packs:miner:netherite_helmet_pink": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/netherite/pink.json",
+        "sha256": "f4ef3792f710a752d1586c9d0c416f9b2ee9c72f9fed3d361a9aa714a358e1cf"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/netherite/c/pink.json",
+        "sha256": "dd1d8e7af2342dfbacc15869f5eb9a292a937ef7b2d0e539a8c61c027c425ea3"
+      }
+    ],
+    "behavior_packs:miner:netherite_helmet_redstone": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/netherite/redstone.json",
+        "sha256": "8a3fa5e8e10d2f10500f9ce15dab59635f6d719efee328c530cc763e0e3bd14d"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/netherite/c/redstone.json",
+        "sha256": "01f9745ab6bd8f8b9bb279c5f74b5da2d6e7103e39f90cba6a0fa24b5f5b835e"
+      }
+    ],
+    "behavior_packs:miner:netherite_helmet_magenta": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/netherite/magenta.json",
+        "sha256": "31de9162b12633297f0728c1949447f33d527853e33cbf16779594ec6cc11e90"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/netherite/c/magenta.json",
+        "sha256": "e36b02644629b74c36ebe14b68e0a07b62624146a04b3452296c937b00194652"
+      }
+    ],
+    "behavior_packs:miner:netherite_helmet_light_blue": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/netherite/light_blue.json",
+        "sha256": "fae320f7c26236154feb1575e10dee981f3d305c1bf0cac805b9462ed468c35f"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/netherite/c/light_blue.json",
+        "sha256": "21ff99e3455090d1571556e6840e9bf60c84f68dc1d594713d490f5e64a78b26"
+      }
+    ],
+    "behavior_packs:miner:netherite_helmet_gray": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/netherite/gray.json",
+        "sha256": "410501aab7169a9046f92b0e7aeffd28324358625ac1a2932e9942893b85cba8"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/netherite/c/gray.json",
+        "sha256": "53f9d4f86956498acd874ca55107940e03213bb12de3d35cd2d6f5cadced2167"
+      }
+    ],
+    "behavior_packs:miner:netherite_helmet_copper": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/netherite/copper.json",
+        "sha256": "b9b357f3d3a6f8888209f240b01ab400664aba9876d370a497634f08a6756fbb"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/netherite/c/copper.json",
+        "sha256": "0faf5d0ee3b765f5e6bf937b211030ce11ae34943927cdd4985791a10ffa3448"
+      }
+    ],
+    "behavior_packs:miner:golden_helmet": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/base/gold.json",
+        "sha256": "ceb4ed8aee71534ffa4bf5cfd8a1002b6ad2de6e67adc85bbbc5355685a821e8"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/golden/torch.json",
+        "sha256": "bfdf9909da6f3c925fc78e6d43e3234ca1f88082082c2543cb20d9bfaa61ab24"
+      }
+    ],
+    "behavior_packs:miner:netherite_helmet": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/base/netherite.json",
+        "sha256": "6e540c228b8023bf9d13df66fd15aac7c1660a8156ad3b7d95231d9c2e53786a"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/netherite/c/torch.json",
+        "sha256": "156fdb77347413a56f77893d42c8063fb46312160929a7e52f2605de19e9da82"
+      }
+    ],
+    "behavior_packs:miner:iron_helmet": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/base/iron.json",
+        "sha256": "539d1d29db39c4b36da422a5d9b7a5daf28e575483c676e5fdf2f9002c08f117"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/iron/torch.json",
+        "sha256": "e860825ab365407668661d3759110d4db3af61f8b0071bec3caa182b97819e9b"
+      }
+    ],
+    "behavior_packs:miner:diamond_helmet": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/base/diamond.json",
+        "sha256": "fa9021993367d7ce2bfe3957b5ad95633e4ec96a29d32173d84c50d9f6751151"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/diamond/torch.json",
+        "sha256": "9a61b48f6edda50185e5eaa380bdd76fa963f09c3842d058a841ec97fc5d7235"
+      }
+    ],
+    "behavior_packs:miner:copper_helmet": [
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "items/helmets/base/copper.json",
+        "sha256": "282d9dce50c1b474c7a1ac153c1c486f348a0c0a19b156c69c73057b3ff72626"
+      },
+      {
+        "pack": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "path": "recipes/copper/torch.json",
+        "sha256": "fb621c43cadf8acf53c0ec0bfeae7686bdf33b9ca7e33dea30c6fd7bc2047b8a"
+      }
+    ],
+    "behavior_packs:ba:advancements_book": [
+      {
+        "pack": "BedrockAdvancements",
+        "path": "recipes/advancements_book.json",
+        "sha256": "9002dbc51c135c821703d3b9dbcb349f6fb7b8b890b4414da8d72a5676a64535"
+      },
+      {
+        "pack": "BedrockAdvancements",
+        "path": "items/advancements_book.json",
+        "sha256": "882a4e2fb260d73c94858db485080a229a149637e900fef877c2d7bb121ad6d0"
+      }
+    ]
+  },
+  "resource_ui_files": [
+    {
+      "pack": "\u00a75VCMC \u00a7bRP \u00a77v2.2.4",
+      "path": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_73f2c582-9ff0-4fc1-a7a7-8c77bb18f44c/ui/server_form.json",
+      "bytes": 35132
+    },
+    {
+      "pack": "\u00a75VCMC \u00a7bRP \u00a77v2.2.4",
+      "path": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_73f2c582-9ff0-4fc1-a7a7-8c77bb18f44c/ui/hud_screen.json",
+      "bytes": 7113
+    },
+    {
+      "pack": "Twixxel's Stalkers [3.0.1]",
+      "path": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_a4c9e6d2-1f8b-4a5c-b7e3-9d0f2a8c6154/ui/hud_screen.json",
+      "bytes": 7310
+    },
+    {
+      "pack": "BedrockAdvancements Resources",
+      "path": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_c7d8e9f1-4a5b-6c2d-3e4f-9a8b7c6d5e4f/ui/ba_toast.json",
+      "bytes": 8258
+    },
+    {
+      "pack": "BedrockAdvancements Resources",
+      "path": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_c7d8e9f1-4a5b-6c2d-3e4f-9a8b7c6d5e4f/ui/ba_screen.json",
+      "bytes": 712437
+    },
+    {
+      "pack": "BedrockAdvancements Resources",
+      "path": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_c7d8e9f1-4a5b-6c2d-3e4f-9a8b7c6d5e4f/ui/server_form.json",
+      "bytes": 1706
+    },
+    {
+      "pack": "BedrockAdvancements Resources",
+      "path": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_c7d8e9f1-4a5b-6c2d-3e4f-9a8b7c6d5e4f/ui/_ui_defs.json",
+      "bytes": 71
+    },
+    {
+      "pack": "BedrockAdvancements Resources",
+      "path": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_c7d8e9f1-4a5b-6c2d-3e4f-9a8b7c6d5e4f/ui/hud_screen.json",
+      "bytes": 3431
+    },
+    {
+      "pack": "Brewing Potion Guide v1.4.0 DEV AV",
+      "path": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_d4a9f04d-9f14-4b2c-a2a1-c7e612381c33/ui/brewing_stand_screen.json",
+      "bytes": 883
+    },
+    {
+      "pack": "Brewing Potion Guide v1.4.0 DEV AV",
+      "path": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_d4a9f04d-9f14-4b2c-a2a1-c7e612381c33/ui/_ui_defs.json",
+      "bytes": 86
+    }
+  ],
+  "note": "Staging is exact last BDS delivery test, with only LandClaim two dependency fields retargeted; not live installation. Path overlaps are candidates, not automatically conflicts; atlas/UI definitions can merge."
+}

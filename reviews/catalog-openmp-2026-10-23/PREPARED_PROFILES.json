@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "profiles": [
+    {
+      "status": "PREPARED_PAUSED",
+      "root": "/Users/lucasraicu/Downloads/minecraft-catalog-openmp-20261023/profiles/native-1",
+      "threads": 1,
+      "policy_revision": "fb464e37e9305914f666e8669278659e7d0ea6f1918e88a42e9dadbad240f19b",
+      "execution_revision": "catalog-native-bulk-openmp-v1",
+      "registry_revision": "c65202c6f9f3da17be52d095308f4bd3748e6b3b7caf15d499f3588a717eb707",
+      "started_harvesting": false
+    },
+    {
+      "status": "PREPARED_PAUSED",
+      "root": "/Users/lucasraicu/Downloads/minecraft-catalog-openmp-20261023/profiles/native-4",
+      "threads": 4,
+      "policy_revision": "da6519f9d58854ed09bd403c2323e90aa1a2d67e2cb06473044e4d7e8a3bfe6d",
+      "execution_revision": "catalog-native-bulk-openmp-v1",
+      "registry_revision": "c65202c6f9f3da17be52d095308f4bd3748e6b3b7caf15d499f3588a717eb707",
+      "started_harvesting": false
+    }
+  ],
+  "live_configuration_sha256": "2d2109a3d4e06cd0b56addc132e0a61565a735516fbcc26ec7fe475b243ad972",
+  "live_modified": false,
+  "campaigns_started": false
+}

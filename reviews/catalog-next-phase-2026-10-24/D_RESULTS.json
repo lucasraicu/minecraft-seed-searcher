@@ -1,0 +1,28 @@
+{
+  "status": "QUALIFIED",
+  "gates": {
+    "throughput": true,
+    "personal": true,
+    "query_p95": true
+  },
+  "full_parity": true,
+  "commit_order": [
+    "35bfcf7b4db9097a47784f26a6dd77498f3dd4c6d55fc11822f7e02a363c1024",
+    "41a19ca9e79784f9631ae92c639833aae76de891233a1b578642537e61d18dc8",
+    "4c66c7876acb3c80e1a3d5e59c4d372ebb9807ddff29b0eb88552877a85fe3c3",
+    "c2fcade2c03db39f981a171710e3c1a9487e70aabf14a55ac11f89fa6cca581d"
+  ],
+  "matrix_medians": {
+    "1": 71.42465453792829,
+    "2": 55.60932111402508
+  },
+  "throughput_gain_percent": 28.440076424372073,
+  "additional_personal_loss_percent": 4.907357656794876,
+  "query_p95": {
+    "1": 6.485837521031499,
+    "2": 3.934548125951551
+  },
+  "query_p95_regression_percent": -39.33631372674588,
+  "default_world_workers": 1,
+  "source": "/Users/lucasraicu/Downloads/minecraft-catalog-next-20261024/candidate-D"
+}

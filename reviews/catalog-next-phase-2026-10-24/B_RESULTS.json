@@ -1,0 +1,39 @@
+{
+  "status": "PASS",
+  "fresh": {
+    "seconds": 205.25900365691632,
+    "worlds_per_second": 0.0584627216648562,
+    "attempted": 12,
+    "completed": 12,
+    "retained_worlds": 12,
+    "failed": 0,
+    "on_disk_bytes": 117679144
+  },
+  "starting24": {
+    "seconds": 289.18630777997896,
+    "worlds_per_second": 0.0414957405560499,
+    "attempted": 12,
+    "completed": 12,
+    "retained_worlds": 36,
+    "failed": 0,
+    "on_disk_bytes": 188733375
+  },
+  "personal_rates": {
+    "0": 74013.44234549429,
+    "1": 66994.44705380099,
+    "2": 68107.23385728603
+  },
+  "personal_loss_percent": {
+    "1": 9.483406080382895,
+    "2": 7.9799132441889515
+  },
+  "query_http_seconds": {
+    "samples": 6,
+    "p50": 4.267294849967584,
+    "p95_nearest_rank": 6.721506696077995,
+    "maximum": 6.721506696077995
+  },
+  "all_personal_fingerprints_exact": true,
+  "all_catalog_overlap_positive": true,
+  "budget": 1093.6601314650616
+}

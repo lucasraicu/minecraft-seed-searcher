@@ -1,0 +1,28 @@
+src/gameplay/stall_ui.ts(335,42): error TS2339: Property 'value' does not exist on type 'IntegerValidationResult'.
+  Property 'value' does not exist on type '{ readonly valid: false; readonly error: string; }'.
+src/gameplay/stall_ui.ts(359,22): error TS2339: Property 'value' does not exist on type 'IntegerValidationResult'.
+  Property 'value' does not exist on type '{ readonly valid: false; readonly error: string; }'.
+src/gameplay/stall_ui.ts(369,77): error TS2339: Property 'value' does not exist on type 'IntegerValidationResult'.
+  Property 'value' does not exist on type '{ readonly valid: false; readonly error: string; }'.
+node:internal/errors:984
+  const err = new Error(message);
+              ^
+
+Error: Command failed: /Users/lucasraicu/.nvm/versions/node/v20.20.2/bin/node /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/node_modules/typescript/bin/tsc --project /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tsconfig.json
+    at genericNodeError (node:internal/errors:984:15)
+    at wrappedFn (node:internal/errors:538:14)
+    at checkExecSyncError (node:child_process:891:11)
+    at execFileSync (node:child_process:927:15)
+    at file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tools/gameplay_check.mjs:13:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:325:25)
+    at async ModuleLoader.import (node:internal/modules/esm/loader:606:24)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  status: 2,
+  signal: null,
+  output: [ null, null, null ],
+  pid: 2163,
+  stdout: null,
+  stderr: null
+}
+
+Node.js v20.20.2

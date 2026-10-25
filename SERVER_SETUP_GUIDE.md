@@ -153,22 +153,21 @@ Add the UUIDs for all packs into your world manifest files:
 * `worlds/world/world_behavior_packs.json`
 * `worlds/world/world_resource_packs.json`
 
-### Step 2: Grant Script Network Permissions (CRITICAL FOR VCMC)
-Bedrock Dedicated Server restricts addon network access by default. Without this module, VCMC cannot establish a voice bridge.
+### Step 2: Enable the modules used by the supplied stack
+The supplied VCMC 2.2.4 **World** behavior pack declares `@minecraft/server` and `@minecraft/server-ui`. It uses its external companion bridge; its manifest does not request `@minecraft/server-net`. Configure the companion separately and verify account linking and microphone operation in the test world.
 
-Create or edit **`config/default/permissions.json`**:
+Use only the required modules in **`config/default/permissions.json`**:
 
 ```json
 {
   "allowed_modules": [
     "@minecraft/server",
-    "@minecraft/server-gametest",
-    "@minecraft/server-ui",
-    "@minecraft/server-admin",
-    "@minecraft/server-net"
+    "@minecraft/server-ui"
   ]
 }
 ```
+
+The local compatibility candidates use approved Beta APIs on BDS **1.26.52.3**. Enable Beta APIs in the disposable qualification world; a later live installation requires a matching backup and the same qualified pack versions.
 
 ### Step 3: Grant Operator Permissions
 In the root `permissions.json` file of the server, add your Xbox User ID (XUID) as an operator so you can execute the setup commands:
@@ -219,14 +218,14 @@ Replace `<CX>` and `<CZ>` with the certified blueprint centroid for your chosen 
 /scriptevent worldborder:enable overworld
 /scriptevent worldborder:enable nether
 
-# 2. Set Overworld to 2048x2048 blocks (2048 / 16 = 128 chunks)
+# 2. Set Overworld to 2048x2048 blocks (half-extent: 1024 / 16 = 64 chunks)
 # Replace <CX> <CZ> with your certified Overworld center coordinates
-/scriptevent worldborder:size overworld 128
+/scriptevent worldborder:size overworld 64
 /scriptevent worldborder:center overworld <CX> <CZ>
 
-# 3. Set Nether to 1024x1024 blocks (1024 / 16 = 64 chunks)
-# Replace <NETHER_CX> <NETHER_CZ> with the 8:1 scaled integer center (CX/8, CZ/8)
-/scriptevent worldborder:size nether 64
+# 3. Set Nether to 1024x1024 blocks (half-extent: 512 / 16 = 32 chunks)
+# Replace <NETHER_CX> <NETHER_CZ> with the 8:1 scaled integer center (floor(CX/8), floor(CZ/8))
+/scriptevent worldborder:size nether 32
 /scriptevent worldborder:center nether <NETHER_CX> <NETHER_CZ>
 
 # 4. Enforce safe teleport and block interaction protection outside the border
@@ -452,13 +451,13 @@ Console platforms restrict direct IP connections. Players can connect seamlessly
 
 - [ ] `server.properties` verified: `view-distance=32`, `tick-distance=4`, `max-players=25`, `max-threads=0`.
 - [ ] IP Masking active (Playit.gg agent running OR Oracle Cloud + Rathole reverse proxy active).
-- [ ] `config/default/permissions.json` has `"@minecraft/server-net"` enabled.
+- [ ] Required Script API modules are allowed; VCMC World companion linking and microphone operation are verified.
 - [ ] Final seed set in `server.properties` and fresh `worlds/world` created.
 - [ ] Operator XUID added to root `permissions.json`.
 - [ ] In-game setup executed:
   - [ ] `/gamerule playerssleepingpercentage 25` applied.
-  - [ ] `/scriptevent worldborder:size overworld 128` applied with center `<CX> <CZ>`.
-  - [ ] `/scriptevent worldborder:size nether 64` applied with center `<CX/8> <CZ/8>`.
+  - [ ] `/scriptevent worldborder:size overworld 64` applied with center `<CX> <CZ>`.
+  - [ ] `/scriptevent worldborder:size nether 32` applied with center `<CX/8> <CZ/8>`.
   - [ ] `/scriptevent worldborder:status` verified in console/chat.
 - [ ] Addons loaded:
   - [ ] Bedrock World Border (myGen) active.

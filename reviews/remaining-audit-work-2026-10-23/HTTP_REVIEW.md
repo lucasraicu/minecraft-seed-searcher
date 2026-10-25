@@ -1,0 +1,5 @@
+# HTTP foundation review
+
+Worker5bdab4fca1ae produced the source/tests with only syntax validation. Codex independent run:26pass/1fail(private oversizedbody413vs400). Added full-sendbuffer overload test:failedafter0.200s expected<0.1s. Fixed overload using a single nonblocking raw-socket send, preserving private400/public413; restored strictdefaultHostport; bounded Content-Length parsing; keyword-onlyhandleroptions. Final28tests passed13.87s in isolatedfixedSQLiteenvironment. Logs external http-foundation.log,overload-red.log,http-corrected.log.
+
+Highreview8fab1927ffc4 confirmed overloadbug; suggested0.5sblockingfix rejected because acceptloopmustnotblock. Its keepaliveclaim was rejected against actualstdlib: protocoldefaultHTTP/1.0 gates keepalive even forHTTP/1.1requests. Its bufferedwriterclaim is not used bythishandler: StreamRequestHandler.setup uses_SocketWriter forwbufsize0. Sharedread_body alreadyrejectsduplicateJSONkeys/nonfiniteJSON; parse_constant=None suggestionincorrect. Privatepreviewkeeps existingadministrative routes; onlyexplicitpublicmode applies deny-by-default. No realproxy orfullcatalogparity claimed yet.

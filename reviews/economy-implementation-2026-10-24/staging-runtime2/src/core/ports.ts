@@ -1,0 +1,137 @@
+/**
+ * Central Bank & Player Economy - External Ports
+ * Strongly-typed synchronous interfaces isolating the core domain logic
+ * from Minecraft runtime (ItemStacks, entities, world properties, UI).
+ */
+
+import type { ItemPreview } from './types.js';
+
+export interface ItemSupportCheck {
+  readonly supported: boolean;
+  readonly reason?: string;
+}
+
+export interface ItemDeliveryResult<TItem = unknown> {
+  readonly success: boolean;
+  readonly overflowCount: number;
+  readonly deliveredCount?: number;
+  readonly remainderCount?: number;
+  readonly remainderItem?: TItem;
+  readonly errorReason?: string;
+  readonly ambiguous?: boolean;
+}
+
+export interface InventoryPort<TItem> {
+  /**
+   * Verifies if an item is eligible for economy listing.
+   * Unsupported items are rejected BEFORE removal from inventory.
+   */
+  isSupportedItem(item: TItem): ItemSupportCheck;
+
+  /**
+   * Produces a lightweight, serializable preview for UI displays.
+   */
+  createPreview(item: TItem): ItemPreview;
+
+  /**
+   * Returns how many units of itemTemplate can safely fit in the inventory.
+   * Must qualify capacity BEFORE removing coins or escrowed items.
+   */
+  getAvailableCapacity(holderId: string, itemTemplate: TItem, requestedCount: number): number;
+
+  /**
+   * Capacity check specifically for standard Minecraft diamonds.
+   */
+  getDiamondCapacity(holderId: string): number;
+
+  /**
+   * Counts ordinary un-renamed diamonds in the inventory.
+   */
+  countDiamonds(holderId: string): number;
+
+  /**
+   * Removes diamonds from inventory.
+   */
+  removeDiamonds(holderId: string, count: number): { success: boolean; removedCount: number };
+
+  /**
+   * Adds diamonds to inventory without ground drops.
+   */
+  addDiamonds(holderId: string, count: number): { success: boolean; addedCount: number };
+
+  /**
+   * Checks whether the holder has at least `count` matching items.
+   */
+  hasItem(holderId: string, itemMatcher: (item: TItem) => boolean, count: number): boolean;
+
+  /**
+   * Removes item from holder inventory.
+   * Returns the actual item handle for escrow deposit.
+   */
+  removeItem(
+    holderId: string,
+    matcherOrSlot: number | ((item: TItem) => boolean),
+    count: number
+  ): {
+    success: boolean;
+    item?: TItem;
+    errorReason?: string;
+  };
+
+  /**
+   * Adds item directly into holder inventory.
+   * NEVER drops items to ground.
+   * Distinguishes known delivered/remainder from ambiguous effects.
+   */
+  addItem(holderId: string, item: TItem): ItemDeliveryResult<TItem>;
+}
+
+export interface EscrowPort<TItem> {
+  /**
+   * Holds the real ItemStack handle in protected escrow storage.
+   */
+  deposit(slotKey: string, item: TItem): void;
+
+  /**
+   * Removes and returns the ItemStack handle from escrow.
+   */
+  withdraw(slotKey: string): TItem;
+
+  /**
+   * Inspects the ItemStack handle in escrow without modifying it.
+   */
+  peek(slotKey: string): TItem | undefined;
+
+  /**
+   * Returns true if an escrow slot exists and contains an item.
+   */
+  has(slotKey: string): boolean;
+
+  /**
+   * Contract to duplicate/clone an item with 100% fidelity
+   * (lore, custom tags, enchants, damage, aux).
+   */
+  cloneItem(item: TItem): TItem;
+}
+
+export interface StoragePort {
+  /**
+   * Synchronously loads a raw shard string by key.
+   */
+  loadShard(key: string): string | null;
+
+  /**
+   * Synchronously saves a raw shard string.
+   */
+  saveShard(key: string, data: string): void;
+
+  /**
+   * Synchronously deletes a shard.
+   */
+  deleteShard(key: string): void;
+
+  /**
+   * Lists all shard keys matching an optional prefix.
+   */
+  listShardKeys(prefix?: string): string[];
+}

@@ -90,3 +90,41 @@ def test_pinned_board_cursor_survives_concurrent_current_publication(catalog):
  assert old_second['snapshot_id']==sid and old_second['results'][0]['seed']=='2'
  from seed_search.catalog.service import ServiceError
  with pytest.raises(ServiceError,match='Cursor'):service.product_results(dict(body,snapshot_id=new_sid,cursor=first['next_cursor']))
+
+
+def test_warm_projection_reads_each_matching_digest_once(catalog,monkeypatch):
+ from collections import Counter
+ service,sid=catalog;store=AutomationStore(service.root);m=service._query_snapshot(store,sid);req=request(service,sid)
+ cold=list(filtered_summaries(service,store,m,req,lambda:None));assert len(cold)==164
+ calls=[];original=store.artifacts._read_verified_raw
+ def counted(ref):
+  calls.append(ref['sha256']);return original(ref)
+ monkeypatch.setattr(store.artifacts,'_read_verified_raw',counted)
+ warm=list(filtered_summaries(service,store,m,req,lambda:None))
+ assert Counter(calls)==Counter({e['summary_artifacts']['2048']['sha256']:1 for e in m['worlds']})
+ assert rank_v2(warm,req,keep_keys=True)==rank_v2(cold,req,keep_keys=True)
+
+
+def test_warm_nonmatching_projection_still_verifies_wire(catalog,monkeypatch):
+ from seed_search.catalog import read_views
+ service,sid=catalog;store=AutomationStore(service.root);m=service._query_snapshot(store,sid);req=request(service,sid)
+ list(filtered_summaries(service,store,m,req,lambda:None))
+ monkeypatch.setattr(read_views,'candidate_layouts',lambda *_:set())
+ monkeypatch.setattr(store.artifacts,'_decode_verified_raw',lambda *_:pytest.fail('Nonmatching warm mask decompressed'))
+ assert list(filtered_summaries(service,store,m,req,lambda:None))==[]
+ ref=m['worlds'][0]['summary_artifacts']['2048'];p=store.artifacts.root/ref['relative_key'];wire=p.read_bytes()
+ p.write_bytes(wire[:-1]+bytes([wire[-1]^1]))
+ with pytest.raises(ValueError,match='sha256 mismatch'):list(filtered_summaries(service,store,m,req,lambda:None))
+
+
+def test_projection_reference_binding_and_concurrent_request_isolation(catalog):
+ from concurrent.futures import ThreadPoolExecutor
+ service,sid=catalog;store=AutomationStore(service.root);m=service._query_snapshot(store,sid);req=request(service,sid)
+ entry=m['worlds'][0];ref=entry['summary_artifacts']['2048'];raw=store.artifacts._read_verified_raw(ref)
+ for bad in ([ref,raw],(dict(ref,sha256='0'*64),raw),(ref,)):
+  with pytest.raises(ValueError,match='Invalid verified reference'):store._projection(entry,2048,_verified=bad)
+ list(filtered_summaries(service,store,m,req,lambda:None))
+ def run(_):return list(filtered_summaries(service,store,m,req,lambda:None))
+ with ThreadPoolExecutor(max_workers=2) as pool:a,b=pool.map(run,range(2))
+ assert rank_v2(a,req,keep_keys=True)==rank_v2(b,req,keep_keys=True)
+ before=b[0]['layout_id'];a[0]['layout_id']='mutated';assert b[0]['layout_id']==before

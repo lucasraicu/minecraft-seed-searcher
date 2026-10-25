@@ -17,8 +17,8 @@ def setup(monkeypatch):
  return identity('0',model_id='MC_26_50',native_sha256='a'*64,source_sha256='b'*64),dict(spawn=dict(executable='/mock',binary_sha256='c'*64,source_sha256='b'*64))
 
 
-def test_new_policy_pins_accelerator_and_rejects_changed_source(tmp_path,monkeypatch):
- ident,options=setup(monkeypatch);automation.configure(tmp_path,ident,options,catalog_registry=REGISTRY_V3)
+def test_explicit_old_policy_pins_derivation_and_rejects_changed_source(tmp_path,monkeypatch):
+ ident,options=setup(monkeypatch);automation.configure(tmp_path,ident,dict(options,derivation=automation.derivation_pin()),catalog_registry=REGISTRY_V3)
  cfg=automation.configuration(tmp_path);assert cfg['options']['derivation']==automation.derivation_pin()
  old=copy.deepcopy(cfg);automation.configure(tmp_path,ident,options,catalog_registry=REGISTRY_V3)
  assert automation.configuration(tmp_path)==old
@@ -27,7 +27,7 @@ def test_new_policy_pins_accelerator_and_rejects_changed_source(tmp_path,monkeyp
 
 
 def test_existing_legacy_policy_is_not_silently_upgraded(tmp_path,monkeypatch):
- ident,options=setup(monkeypatch);automation.configure(tmp_path,ident,options,catalog_registry=REGISTRY_V3)
+ ident,options=setup(monkeypatch);automation.configure(tmp_path,ident,dict(options,derivation=automation.derivation_pin()),catalog_registry=REGISTRY_V3)
  cfg=automation.configuration(tmp_path);cfg['options'].pop('derivation')
  cfg['policy_revision']=digest([automation_policy_revision_v3(registry=REGISTRY_V3),ident,cfg['options'],cfg['policy_contract'],digest(REGISTRY_V3)])
  legacy=tmp_path/'legacy'

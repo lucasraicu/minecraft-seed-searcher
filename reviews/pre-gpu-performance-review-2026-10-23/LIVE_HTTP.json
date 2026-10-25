@@ -1,0 +1,248 @@
+{
+  "started_utc": "2026-10-24T04:09:14.334531+00:00",
+  "scope": "Live loopback HTTP, sequential, existing five requests repeated three times; cache state observed, not reset; no harvesting or writes; not a load test or p95.",
+  "reference_sha256": "7b9dd5887cb53d5cc7a0befc6c4e6e937d18f8775b420dd925c283b8ba3157c2",
+  "samples": [
+    {
+      "name": "origin",
+      "attempt": 1,
+      "status": 200,
+      "http_seconds": 2.9199636180419475,
+      "response_bytes": 203286,
+      "stats": {
+        "wall_seconds": 2.8663046839646995,
+        "result_cache_hit": false,
+        "policy_revision": "1b3ff7b9cd1897444ff3747825c7f1ac6eba4ccbcc544b2a0f6ff23a39835e9b"
+      },
+      "matched_worlds": 222,
+      "results_count": 20,
+      "error": null,
+      "code": null
+    },
+    {
+      "name": "origin",
+      "attempt": 2,
+      "status": 200,
+      "http_seconds": 0.12413651193492115,
+      "response_bytes": 203286,
+      "stats": {
+        "wall_seconds": 0.10568287095520645,
+        "result_cache_hit": true,
+        "policy_revision": "1b3ff7b9cd1897444ff3747825c7f1ac6eba4ccbcc544b2a0f6ff23a39835e9b"
+      },
+      "matched_worlds": 222,
+      "results_count": 20,
+      "error": null,
+      "code": null
+    },
+    {
+      "name": "origin",
+      "attempt": 3,
+      "status": 200,
+      "http_seconds": 0.1166418599896133,
+      "response_bytes": 203286,
+      "stats": {
+        "wall_seconds": 0.10190972103737295,
+        "result_cache_hit": true,
+        "policy_revision": "1b3ff7b9cd1897444ff3747825c7f1ac6eba4ccbcc544b2a0f6ff23a39835e9b"
+      },
+      "matched_worlds": 222,
+      "results_count": 20,
+      "error": null,
+      "code": null
+    },
+    {
+      "name": "broad-recommended",
+      "attempt": 1,
+      "status": 200,
+      "http_seconds": 4.800020041060634,
+      "response_bytes": 202983,
+      "stats": {
+        "wall_seconds": 4.778574633062817,
+        "result_cache_hit": false,
+        "policy_revision": "1b3ff7b9cd1897444ff3747825c7f1ac6eba4ccbcc544b2a0f6ff23a39835e9b"
+      },
+      "matched_worlds": 222,
+      "results_count": 20,
+      "error": null,
+      "code": null
+    },
+    {
+      "name": "broad-recommended",
+      "attempt": 2,
+      "status": 200,
+      "http_seconds": 0.1380832790164277,
+      "response_bytes": 202984,
+      "stats": {
+        "wall_seconds": 0.11617916100658476,
+        "result_cache_hit": true,
+        "policy_revision": "1b3ff7b9cd1897444ff3747825c7f1ac6eba4ccbcc544b2a0f6ff23a39835e9b"
+      },
+      "matched_worlds": 222,
+      "results_count": 20,
+      "error": null,
+      "code": null
+    },
+    {
+      "name": "broad-recommended",
+      "attempt": 3,
+      "status": 200,
+      "http_seconds": 0.1269526220858097,
+      "response_bytes": 202984,
+      "stats": {
+        "wall_seconds": 0.10887566802557558,
+        "result_cache_hit": true,
+        "policy_revision": "1b3ff7b9cd1897444ff3747825c7f1ac6eba4ccbcc544b2a0f6ff23a39835e9b"
+      },
+      "matched_worlds": 222,
+      "results_count": 20,
+      "error": null,
+      "code": null
+    },
+    {
+      "name": "mixed-variants",
+      "attempt": 1,
+      "status": 200,
+      "http_seconds": 3.216312550008297,
+      "response_bytes": 172224,
+      "stats": {
+        "wall_seconds": 3.2001954599982128,
+        "result_cache_hit": false,
+        "policy_revision": "1b3ff7b9cd1897444ff3747825c7f1ac6eba4ccbcc544b2a0f6ff23a39835e9b"
+      },
+      "matched_worlds": 17,
+      "results_count": 17,
+      "error": null,
+      "code": null
+    },
+    {
+      "name": "mixed-variants",
+      "attempt": 2,
+      "status": 200,
+      "http_seconds": 0.10356851201504469,
+      "response_bytes": 172223,
+      "stats": {
+        "wall_seconds": 0.0878878339426592,
+        "result_cache_hit": true,
+        "policy_revision": "1b3ff7b9cd1897444ff3747825c7f1ac6eba4ccbcc544b2a0f6ff23a39835e9b"
+      },
+      "matched_worlds": 17,
+      "results_count": 17,
+      "error": null,
+      "code": null
+    },
+    {
+      "name": "mixed-variants",
+      "attempt": 3,
+      "status": 200,
+      "http_seconds": 0.09584466507658362,
+      "response_bytes": 172224,
+      "stats": {
+        "wall_seconds": 0.08066441502887756,
+        "result_cache_hit": true,
+        "policy_revision": "1b3ff7b9cd1897444ff3747825c7f1ac6eba4ccbcc544b2a0f6ff23a39835e9b"
+      },
+      "matched_worlds": 17,
+      "results_count": 17,
+      "error": null,
+      "code": null
+    },
+    {
+      "name": "biome-or",
+      "attempt": 1,
+      "status": 200,
+      "http_seconds": 4.554481964907609,
+      "response_bytes": 192057,
+      "stats": {
+        "wall_seconds": 4.534041199018247,
+        "result_cache_hit": false,
+        "policy_revision": "1b3ff7b9cd1897444ff3747825c7f1ac6eba4ccbcc544b2a0f6ff23a39835e9b"
+      },
+      "matched_worlds": 222,
+      "results_count": 20,
+      "error": null,
+      "code": null
+    },
+    {
+      "name": "biome-or",
+      "attempt": 2,
+      "status": 200,
+      "http_seconds": 0.12490298901684582,
+      "response_bytes": 192057,
+      "stats": {
+        "wall_seconds": 0.1092828830005601,
+        "result_cache_hit": true,
+        "policy_revision": "1b3ff7b9cd1897444ff3747825c7f1ac6eba4ccbcc544b2a0f6ff23a39835e9b"
+      },
+      "matched_worlds": 222,
+      "results_count": 20,
+      "error": null,
+      "code": null
+    },
+    {
+      "name": "biome-or",
+      "attempt": 3,
+      "status": 200,
+      "http_seconds": 0.12578461808152497,
+      "response_bytes": 192058,
+      "stats": {
+        "wall_seconds": 0.10852269094903022,
+        "result_cache_hit": true,
+        "policy_revision": "1b3ff7b9cd1897444ff3747825c7f1ac6eba4ccbcc544b2a0f6ff23a39835e9b"
+      },
+      "matched_worlds": 222,
+      "results_count": 20,
+      "error": null,
+      "code": null
+    },
+    {
+      "name": "selective",
+      "attempt": 1,
+      "status": 200,
+      "http_seconds": 0.22669369808863848,
+      "response_bytes": 617,
+      "stats": {
+        "wall_seconds": 0.22380928904749453,
+        "result_cache_hit": false,
+        "policy_revision": "1b3ff7b9cd1897444ff3747825c7f1ac6eba4ccbcc544b2a0f6ff23a39835e9b"
+      },
+      "matched_worlds": 0,
+      "results_count": 0,
+      "error": null,
+      "code": null
+    },
+    {
+      "name": "selective",
+      "attempt": 2,
+      "status": 200,
+      "http_seconds": 0.07753287500236183,
+      "response_bytes": 616,
+      "stats": {
+        "wall_seconds": 0.07547153695486486,
+        "result_cache_hit": true,
+        "policy_revision": "1b3ff7b9cd1897444ff3747825c7f1ac6eba4ccbcc544b2a0f6ff23a39835e9b"
+      },
+      "matched_worlds": 0,
+      "results_count": 0,
+      "error": null,
+      "code": null
+    },
+    {
+      "name": "selective",
+      "attempt": 3,
+      "status": 200,
+      "http_seconds": 0.07610576204024255,
+      "response_bytes": 616,
+      "stats": {
+        "wall_seconds": 0.07411537901498377,
+        "result_cache_hit": true,
+        "policy_revision": "1b3ff7b9cd1897444ff3747825c7f1ac6eba4ccbcc544b2a0f6ff23a39835e9b"
+      },
+      "matched_worlds": 0,
+      "results_count": 0,
+      "error": null,
+      "code": null
+    }
+  ],
+  "finished_utc": "2026-10-24T04:09:31.226599+00:00"
+}

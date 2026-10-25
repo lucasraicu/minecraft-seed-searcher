@@ -1,0 +1,23 @@
+{
+  "profile": {
+    "cap_seconds": 600,
+    "consumed_seconds": 208.3282935519237,
+    "attempts": 9,
+    "failures": 0,
+    "peak_rss_bytes": 381894656
+  },
+  "qualification": {
+    "cap_seconds": 900,
+    "consumed_seconds": 387.4914788780734,
+    "attempts": 18,
+    "failures": 0,
+    "peak_rss_bytes": 379883520
+  },
+  "tests": {
+    "cap_seconds": 300,
+    "consumed_seconds": 237.39954194301248,
+    "attempts": 10,
+    "failures": 3,
+    "peak_rss_bytes": 408391680
+  }
+}

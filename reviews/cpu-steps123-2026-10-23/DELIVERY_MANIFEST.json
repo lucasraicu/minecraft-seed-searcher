@@ -1,0 +1,93 @@
+{
+  "status": "INTEGRATED",
+  "files": [
+    {
+      "path": "src/seed_search/catalog/query_fast.py",
+      "before_sha256": null,
+      "after_sha256": "f3538f9c54e483fb5fb9d054f2b2cf81aa7517d2e5b04bdd1623c7116ac8da11"
+    },
+    {
+      "path": "src/seed_search/catalog/automation.py",
+      "before_sha256": "9a0a8e8c3b6ef544fb44ffccc22113813377091d7bd7ec496d6ccfef01163ce3",
+      "after_sha256": "1485561293b5d0c1d7c75fced96a45ec0e97ae200e6bbf1235fccdbaa6817938"
+    },
+    {
+      "path": "src/seed_search/catalog/automation_query.py",
+      "before_sha256": "319e8dd5133b0da38582ca14325c4f505d9d2597f53a40b38c9d50e9198aa9d3",
+      "after_sha256": "07c7b1e0faf4d10dbfeae13d6a9548be36218aa7be0dd1b0cdb6c313ee639275"
+    },
+    {
+      "path": "src/seed_search/catalog/harvest_native.py",
+      "before_sha256": "c5fe48811e3b3fb9d3416d71ecedcb8b96db3c48ac542614b2d5e019da29186c",
+      "after_sha256": "598d12380774ba021f9c8a853d1af0641528d898c4c55649105d2d9281d92f5d"
+    },
+    {
+      "path": "src/seed_search/catalog/summaries_v3_spatial.py",
+      "before_sha256": "507c463859835b48efe976c637d30bab9f1cda99b938c58be16905e444221473",
+      "after_sha256": "e4428fab23db44dbe5a7a39f3bce912c15b11d79406f3896eb3b4e7c269bf21f"
+    },
+    {
+      "path": "src/seed_search/catalog/read_views.py",
+      "before_sha256": "0b5457f36c16e2e3ed3639eeb11af8712851b16b7efecf6f30328a7c66d09334",
+      "after_sha256": "5a36cf58a22952c0606df94a5f911aeb79d4ed1ca1771da656074615747c4a2b"
+    },
+    {
+      "path": "src/seed_search/catalog/accelerators.py",
+      "before_sha256": null,
+      "after_sha256": "a0467b6b784566b4776629ba473ffaf618780fce1a0a29c662657a3be6583c49"
+    },
+    {
+      "path": "tests/catalog/test_summaries_v3_spatial.py",
+      "before_sha256": "14b59090b6abcdf9c907238163b0e5f27b1f05938dcc79ba3fab98220c472065",
+      "after_sha256": "fb0805dd62fbea818d0c40ceafc12829154513736152cd29cab181196570e1e9"
+    },
+    {
+      "path": "tests/catalog/test_cpu_accelerators.py",
+      "before_sha256": null,
+      "after_sha256": "ab260cac0628ce30a0a6da4aee00abee335c44de1c294320c2cd3299f384feef"
+    },
+    {
+      "path": "tests/catalog/test_cached_projection.py",
+      "before_sha256": null,
+      "after_sha256": "d40f71fa2c8dad3f9a4bb86a178f7bf0496faf4fe2b226914ead430061b09591"
+    },
+    {
+      "path": "tests/catalog/test_versioned_derivation.py",
+      "before_sha256": "28f4b734d4390cbb9f886c8acb5038e51781430e04628c4e1b82981689e2d3f2",
+      "after_sha256": "87d7a9b34888830ec88378ea573b46ef95e42693e9fc0b47e4ed17497df9ec68"
+    },
+    {
+      "path": "tests/catalog/test_realm_evaluation_fast.py",
+      "before_sha256": "029d802737a621a6d9d44c6a2d9702dd650d667d2312fd217ca2b60b849ad887",
+      "after_sha256": "13be3b3a87706d8cf490631a164e4296fe5224f22a4ad45c69d1b65a7c8d3a03"
+    },
+    {
+      "path": "tests/catalog/test_query_fast.py",
+      "before_sha256": null,
+      "after_sha256": "713a5caca97ff63a76fbb6ba6f26fb25344008997e822d2f1b6f725bcf418729"
+    },
+    {
+      "path": "src/seed_search/catalog/query_workers.py",
+      "before_sha256": "cb66229650143485a5f051000478318c10b5a497ebc13ba17c2f62cdea61eaec",
+      "after_sha256": "0e8656e9f52fd829139d2dd89d21f67f399abf2070307f8868326de4f577780e",
+      "reason": "Detached qualification exposed pre-existing automation startup incorrectly opening legacy store; reader routing repaired, legacy DB preserved"
+    },
+    {
+      "path": "tests/catalog/test_catalog_startup.py",
+      "before_sha256": "98c4a427caede224f235fce45aacc07c5d5999c21253b94fe0b78e94254a402a",
+      "after_sha256": "07e4a2ea50ccde8d403090762b30ca1a017825dc880761b6bc7d67c955daf152",
+      "reason": "Detached qualification exposed pre-existing automation startup incorrectly opening legacy store; reader routing repaired, legacy DB preserved"
+    }
+  ],
+  "rollback_source": "/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023/rollback",
+  "saved_source_checkpoint": "/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023/SOURCE_CHECKPOINT.json",
+  "preserved_historical_modules": [
+    "realm_evaluation.py",
+    "summaries.py",
+    "summaries_fast.py",
+    "retention.py",
+    "extract.py",
+    "models.py"
+  ],
+  "rollback_startup_prerequisite": "ROLLBACK_SOURCE.json records the sole difference from frozen baseline reader"
+}

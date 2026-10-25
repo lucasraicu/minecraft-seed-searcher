@@ -1,0 +1,125 @@
+{
+  "status": "PASS",
+  "records": 12,
+  "medians": {
+    "sparse": {
+      "before": 30.926070921006612,
+      "after": 26.070416747010313
+    },
+    "dense": {
+      "before": 33.06324974889867,
+      "after": 27.71013372996822
+    }
+  },
+  "speedups": {
+    "sparse": 1.186251498052985,
+    "dense": 1.1931826122203486
+  },
+  "scope": "Three counterbalanced complete finite-work production pairs per known world; actual native execution/durable publication; changed policy verified explicitly",
+  "full_manifest_parity": {
+    "status": "PASS",
+    "records": 12,
+    "normalization": "Only independently checked policy_revision; all other manifest values exact"
+  },
+  "qualification": {
+    "status": "PASS",
+    "saved_worlds": 8,
+    "accelerator_pin": {
+      "revision": "catalog-cpu-accelerators-v1",
+      "sources": {
+        "catalog/accelerators.py": "a0467b6b784566b4776629ba473ffaf618780fce1a0a29c662657a3be6583c49",
+        "catalog/realm_evaluation_fast.py": "b833049618759ad7530678e8919448bc8be530074a7c4f5880d97dd489b7418b",
+        "catalog/summaries_v3_spatial.py": "e4428fab23db44dbe5a7a39f3bce912c15b11d79406f3896eb3b4e7c269bf21f",
+        "catalog/realm_evaluation.py": "65bc792aa519739e9ac9d5dc8bd7031a72fcc5dc0f36b28ea258e18cda4bc4a5",
+        "catalog/summaries.py": "975215fdb13926d3f4996a28ca4cfd13c20ac6ac015aabf2ec880b894de9eacf",
+        "catalog/summaries_fast.py": "ca14b7a704f686bf5c90bcc163879dd7d80bf2dcf6f8760093c8fd02914e9412",
+        "catalog/calibration.py": "62c396330cbfaf19dfc21eba2f95c1e19e8e2ec08140cb8114a2b2003d4c60b6",
+        "catalog/geometry.py": "9ced7b55b10b20740583b1cc779081257691e2a5451b09c7ff0f7d6e79ac72d2",
+        "catalog/models.py": "0677c560d37393866d62a8c0a8f78be2cc81a785537e513f5670c362e89165b3",
+        "catalog/codec.py": "8278af0dfe0bc3d078a4abf0c6865c694aca043489996f5e165ccf598cf5732b",
+        "catalog/registry.py": "e2da9b0d50e34ba3251a897ad6c8465fe9ac868c767e52747c5f9798442b1ccd",
+        "catalog/anchors.py": "929fd5db45fa361aed0ca6f7c8bfdfa59adf6b96a48a0846ef69231ae4831d99",
+        "catalog/biome_extension.py": "ff9c6096e7eda58ddb342bdd1714230ff000d2870be73b58010e226e19d8ba5c",
+        "realm/config.py": "f299593b5df646b60191de1405737e98c9718f1c586229ef3d807f694571f7ed",
+        "realm/blueprint.py": "b1920f0d6441a48b6ab2559f82b26dcb784d9fddf52e2f2aca25c7f202162001",
+        "realm/dynamic.py": "db945e39db47842bbe878684316864913d53ddb82353d4704e66cd8ede6a296c",
+        "realm/biomes.py": "7a5554adc9d6e8f327468012ee33736de75f3177299539ee01cf547aaac14c30",
+        "realm/bounds.py": "8516e3dbbec7c2ceed04d1623808da2c46a3af7a4c77c9edfdc6f5a265b39aaf",
+        "realm/sampling.py": "8fe1b29488cfce4595d5741995cd49d22e466fd5cc31b0729fac817c3fcb06ad"
+      },
+      "calibration_sha256": "d44840e4753ea66ec23dc07e3be2ecc109681392271adadccba8401fc30f5294",
+      "blueprint_digest": "a02f34b08a7ab91380e47d9c137c18ced289b36ba9786d65c771c7777a7d8431"
+    },
+    "scope": "All V3 rows plus complete bounded center search; original semantic oracle; wall_seconds only excluded from center-search output",
+    "world_results": [
+      {
+        "seed": "8395430397596713336",
+        "summary_rows": 246,
+        "original_seconds": 7.093501104973257,
+        "candidate_seconds": 2.8502990240231156,
+        "summary_digest": "304cd72f489b8c0bac5ffe9c55b0d03012ec231a57e626ee4876e05aa663699f",
+        "extension": true
+      },
+      {
+        "seed": "4907165118633936246",
+        "summary_rows": 246,
+        "original_seconds": 8.040201255935244,
+        "candidate_seconds": 2.847203109995462,
+        "summary_digest": "f0c62759528630919ca0307ec06efd99e4d75ea5fc710be4753c7cc07588656f",
+        "extension": true
+      },
+      {
+        "seed": "-1801427600850080065",
+        "summary_rows": 246,
+        "original_seconds": 7.678142241900787,
+        "candidate_seconds": 3.030042837955989,
+        "summary_digest": "d24c21813a9727ee2a2c65e951fe7aacb58e97fd7d9515f8c4a686412529cb39",
+        "extension": true
+      },
+      {
+        "seed": "1180700333375763740",
+        "summary_rows": 246,
+        "original_seconds": 8.120163102983497,
+        "candidate_seconds": 2.833747110911645,
+        "summary_digest": "81cde75d8f01b6d76a13785d6df7836aa3c77d0a5b4f1de29847f17ef1d255ae",
+        "extension": true
+      },
+      {
+        "seed": "8886532717472813680",
+        "summary_rows": 246,
+        "original_seconds": 8.532229125965387,
+        "candidate_seconds": 3.0395450089126825,
+        "summary_digest": "5bf04ec4e73b268b757fe6d810d094df572bd8aae757ce7452d176b5fc5ae783",
+        "extension": true
+      },
+      {
+        "seed": "1945992401171986963",
+        "summary_rows": 246,
+        "original_seconds": 7.9000142640434206,
+        "candidate_seconds": 3.2100404769880697,
+        "summary_digest": "063ecfd5815a518f65e1102301b73297531e58aa6883ab4a43cdd793bea2a765",
+        "extension": true
+      },
+      {
+        "seed": "5057215709995716245",
+        "summary_rows": 246,
+        "original_seconds": 7.613013911060989,
+        "candidate_seconds": 3.0422697470057756,
+        "summary_digest": "8eb79b6cba7d5f3e8a9a35b4b19b1053194a44df405a767255b90c5aad789626",
+        "extension": true
+      },
+      {
+        "seed": "1372239888906548435",
+        "summary_rows": 246,
+        "original_seconds": 8.403539673076011,
+        "candidate_seconds": 3.014073329977691,
+        "summary_digest": "726b23b30e5c4aa1c52dd853d12331474fce577d85097c2d5a1f5197e9036fba",
+        "extension": true
+      }
+    ]
+  },
+  "budget": {
+    "cap_seconds": 600,
+    "consumed_seconds": 541.3259321587393
+  }
+}

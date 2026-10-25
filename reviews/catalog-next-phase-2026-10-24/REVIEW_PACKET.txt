@@ -1,0 +1,421 @@
+# Catalog remaining CPU work, throughput and final GPU/storage assessment
+
+Status: DRAFT for Gemini High critique and concrete user approval. User authorized
+progress through the remaining CPU roadmap and explicitly added database comparison
+at the end, including custom bitmap storage and DuckDB. The pasted scenario is
+input to investigate, not accepted performance/correctness evidence.
+
+## Objective and constraints
+
+Improve useful complete-world throughput while preserving exact observations,
+coverage/unknown semantics, anchor/scoped scoring, retention ordering, durable
+acknowledgements, source pins, saved history and personal-search results. Establish
+which actual native work warrants a future GPU experiment; compare storage choices
+against the resulting measured workload. No guaranteed speedup or winning engine.
+Current matched fixed-work medians: sparse19.823s/dense22.198s,208checks passing.
+Live personal8918 completed; catalog36961 paused/zerojobs; Vite17880 unchanged.
+HEADa5374ea with extensive inherited dirty work. Three unrelated Gemini tasks were
+observed active (420eb6ad2a7a,576be47cdbd3,c504a0a31eb2); leave them untouched.
+
+All experiments use disposable private roots and frozen dirty-tree snapshots,
+known saved seeds/fixtures only. No new discovery campaign, trillion-seed search,
+live service restart/activation, old-root repin, migration, networked database
+service or GPU device execution. Preserve live configuration/database/snapshot
+hashes. Native binaries/ABI remain unchanged unless a later reviewed amendment
+explicitly authorizes native implementation. No merge/commit/push/reset/stash.
+
+## Assignments and dependencies
+
+Codex owns architecture, bounded implementation, source reconciliation, integration,
+resource ledger, tests and final decisions. One Gemini High worker critiques this
+plan read-only using remaining queue capacity; no worker owns implementation now.
+Stages A–E are sequential; do not overlap performance measurements with each other
+or owned tests. Existing unrelated processes/workers are not stopped or modified;
+record host load and exclude contaminated performance samples transparently with
+failures/retries charged, never silently discard inconvenient timings.
+
+### A. Versioned incremental checkpoint prototype and qualification (high complexity)
+
+First instrument bytes and CPU at each of the119current acknowledgement boundaries.
+Reuse catalog-serial-costs benchmark and exact ordered native-work/output oracle.
+Prototype an explicitly opt-in checkpoint store for NEW source-pinned V2 execution
+workspaces; old full-JSON reader/writer and public callback contract remain intact.
+Proposed format: immutable canonical base plus bounded, ordered, checksummed delta
+records and an atomically replaced committed-generation manifest. Deltas represent
+explicit dirty component replacements/list appends; mutation hints come from the
+extractor/harvest stages, never guessed from mutable object identity. If a complete
+recursive diff costs more than serialization, reject it rather than adopting it.
+
+Each progress callback is still a synchronous durable acknowledgement: write/fsync
+new immutable delta data, fsync its directory, atomically publish/fsync the manifest
+and directory, then return. Bind identity, source/configuration, sequence, parent
+hash, payload length/hash and reconstructed state identity. Reader follows only
+committed generations, validates chain/sizes/schema before replay and validates the
+materialized observation with unchanged validators. Unreferenced tails never become
+acknowledged work. Bound journal length/bytes/replay work, compact periodically to
+an immutable base, retain the prior committed generation until the replacement is
+verified, and safely reclaim only unreferenced data. Corruption is explicit failure;
+never silently roll back an acknowledged generation or infer absence from missing
+coverage. Child-generation handoff copies the complete referenced checkpoint set;
+original protocol1 and old V2 JSON resume remain readable under historical pins.
+Export exact legacy full observation at existing publication/API boundaries.
+
+Do not re-encode the full observation merely to hash every delta: use a manifest /
+component hash tree with explicit dirty tracking; full materialized canonical hash
+is a qualification oracle/final publication check. Format hash and canonical
+observation hash are distinct and versioned. If this complexity cannot be qualified
+within the cap, leave prototype isolated and report; do not weaken recovery gates.
+
+Candidate ownership: new catalog/checkpoint_store.py; extract.py,harvest_native.py,
+automation.py,native_execution.py (explicit profile/config/source binding), and
+focused tests. Extend source dependency pins transitively for new modules. Existing
+models.py/ingestion.py/refinement.py/scoring and frozen validation oracles stay
+unchanged. Fresh execution pin plus explicit checkpoint revision determines the
+reader, never permissive format auto-detection or repinning saved data.
+
+Acceptance: exact state at every old acknowledgement, exact expanded native work,
+final manifests except independently verified new source/policy metadata; reader
+compatibility, child retry/resume, stale generation fencing, oversized/truncated/
+corrupted chain, reorder/duplication, failures/kills around every durable step,
+compaction/restore/GC and disk-full/short-write behavior. Three counterbalanced
+before/after pairs on each of sparse/dense known worlds (12complete records), plus
+saved-world coverage. Adopt only >=5% median full-path reduction on both cases,
+no regression/reduced work. Otherwise leave optimization unadopted and continue
+measurements on last qualified implementation, clearly reporting the outcome.
+
+### B. Continuous known-world throughput and personal coexistence (medium complexity)
+
+Use the accepted implementation from A, otherwise current baseline. Freeze a
+12-world diverse cohort from saved worlds, including sparse/dense/outlier anchors.
+Measure real-clock continuous queue/extract/enrich/publish/retention operation,
+not multiplied single-world latency. Report admitted, attempted, completed,
+retained unique worlds and failures separately, actual bytes written/on disk,
+checkpoint/replay CPU, commit/fsync, queue length, memory and publication latency.
+
+Use a fresh starting root for the first run. For a second starting-size arm,
+construct a validated private subset of the saved222-world corpus with the timed
+cohort withheld, using existing publication/retention contracts; ingest withheld
+worlds so cardinality really can grow. Report actual retained counts (policy may
+reject some), not assumed counts. If constructing a source/policy-compatible subset
+cannot be done faithfully within budget, use the existing222-world copy for a
+clearly labelled duplicate/update workload and do not claim catalog growth. Never
+fabricate unseen seed facts or rename synthetic worlds as real discoveries.
+
+Known-input personal replay controls: three counterbalanced triples of personal
+alone /personal plus accepted single catalog worker /personal plus catalog and two
+query workers. Keep personal thread settings/work/ranges/results fixed, establish
+actual native overlap and compare retained records/receipts exactly. Queries include
+broad/selective/cold and warm result-cache misses, anchored to pinned snapshots.
+Report all intervals, p50/p95/query maxima and personal seeds/s with denominators.
+This is a bounded continuous campaign test, not hours-long capacity proof.
+No live personal process is restarted, resumed or reconfigured.
+
+### C. Measured summary/publication CPU optimization (medium complexity)
+
+On B's actual cost breakdown, optimize repeated decoding/derived lookup/summary
+assembly if materially dominant. Keep existing exact scorer and summary oracle,
+all layout rows/witnesses, deterministic ties and immutable publication semantics.
+Potential files: summaries_v3_spatial.py,biome_extension.py,artifacts.py,store.py,
+automation.py and matching source pins/tests, only for measured hotspots. No global
+mutable cache or old artifact relabeling; derived caches bind content/source/revision
+and have corruption/GC/restore lifecycle tests. If no supported optimization fits,
+report that and keep code unchanged. Isolated candidate, meaningful component tests,
+then same12record full matrix >=5% median both cases and no correctness regression
+before integration. Existing failed typed-projection results are a negative control,
+not permission to revive an unqualified path or omit full API work.
+
+### D. Bounded multi-world extraction trial (high complexity)
+
+Implement a private opt-in coordinator with at most TWO extraction children first.
+One publication/retention owner; per-job isolated spool/checkpoint generations,
+existing fenced leases/idempotent receipts. Buffer at most two completed outcomes;
+commit in descriptor/input order, so completion order never changes retained tie
+results, frontiers or restart semantics. Bound admission by CPU, RSS, disk and writer
+queue; no unbounded future/result collection. Child timeout/crash remains scoped to
+its own process group; never signal PIDs read from shared database state.
+
+Files: automation.py,harvest.py,harvest_native.py, new bounded scheduler helper and
+source pins/tests. Production default remains one child; larger pools and live
+activation are excluded. Compare1x4threads vs2x2threads at equal aggregate native
+team budget, then2x4 only if headroom and cap permit. Measure actual process-tree
+CPU/memory, native activity and writer wait; requested thread counts alone are not
+proof. Other private sweep/numerical pools stay bounded to avoid nested thread
+oversubscription. Repeat personal/query controls with identical personal input.
+
+Acceptance: exact committed observations/order/objective winners/receipts vs serial,
+no lost/duplicate acknowledged jobs across out-of-order completion, crashes, lease
+expiry, cancellation, publication failure and restart; demonstrate >=20% median
+completed-world throughput gain on repeated continuous cohorts at equal CPU budget,
+<=5% additional personal throughput loss vs the measured shared one-worker baseline
+(report total loss vs personal-alone too), and no >10% query p95 regression or query
+beyond the existing10s allowance. If these fail, keep one worker; do not tune away
+work/coverage or weaken requirements to manufacture scaling. Do not promise two
+workers scale linearly. Integrate code only if it qualifies and remains opt-in.
+
+### E. Joint GPU-target assessment and database/index comparison (medium/high)
+
+Only after A–D, freeze the measured architecture/workload. Separate three roles:
+checkpoint/control durability; immutable observations/evidence; query serving index.
+Do not assume one engine must own all three. Reuse existing SQLite/DuckDB/mmap
+predicate results (milliseconds) and prior full API negative results (seconds).
+Verify installed versions and primary official documentation at research time.
+Compare the existing fixed SQLite+CAS baseline against DuckDB/Parquet analytical
+views and a custom versioned bitmap/columnar immutable serving artifact alongside
+SQLite control storage. Evaluate Roaring vs dense bitmaps where useful; dependency
+installation may occur only in isolated environments with exact versions. A wholly
+custom transactional engine is research/cost comparison only, not implementation
+of a new WAL/recovery/database service. Consider PostgreSQL/RocksDB only if measured
+coordination/access patterns warrant them; no unnecessary five-engine bake-off.
+
+Use real saved layout rows at current scale; labelled synthetic multipliers for
+larger stress sizes never establish seed quality, retention yield or sustained
+production capacity. Compare complete guarded HTTP queries including candidate
+materialization, scoring, per-world best-anchor selection, TopK, serialization,
+cold startup and concurrent reads/ingestion, plus build/rebuild bytes/time, writer
+wait/write amplification, durable publication, crash/restore, backup and GC.
+Cache-hit and warm projection timings are separate from cold result-cache misses.
+
+Bitmap correctness: index compatible layout/anchor/border/dimension/scope rows,
+not world-wide OR flags. Required rows intersect, alternatives OR within a row;
+Preferred rows remain ranking contributions. Add threshold/count and coverage /
+unknown semantics as needed, preserve unknown candidates for refinement; absence
+requires actual completeness. Presence bits cannot certify basement/spawn safety,
+unsupported radii, distances or exact score. Exact counts, coordinates/witnesses,
+source/evidence and original scorer remain authoritative. Prove superset admission
+(no false negatives) and full final-result/order parity. Select per-world best
+anchor after compatible-row filtering. Dynamic feature registry, not a hardcoded30.
+
+Audit pasted pipeline assumptions explicitly: present query_fast ranks verified
+layout rows, not table[16389] in a2^30array. Bitmap AND candidate filtering is useful
+but not full search latency; benchmark microseconds rather than repeating estimates.
+GPU biomes require actual model/noise work, not just PRNG math. No measured600Mseed/s,
+99.99% rejection,60000survivors/s,480KB/s packet or27.7minute total exists here. Eight
+bytes transfers only seed IDs, not30feature facts/counts/distances/coverage/evidence.
+Measure survivor packet layout/bytes, retained-value quality, false-negative risk,
+CPU continuation and finite queues before any fleet extrapolation. Bounded heaps
+alone do not avoid feature computation or preserve all future flexible searches.
+No trillion-seed campaign/16-device execution or specific retained-world yield.
+
+Deliver a decision matrix with measured end-to-end winners, correctness/operations
+costs and confidence limits; “keep SQLite plus derived index” is a valid outcome.
+Recommend a future single-device GPU experiment only for native kernels with real
+cost share, regularity, transfer/continuation accounting and exact boundary parity
+requirements. Actual GPU implementation/device tests and database migration require
+a separate concrete reviewed plan; no device/host access is authorized here.
+
+## Budgets, acceptance and escalation
+
+Per-stage cumulative experiment wall caps, including setup/preflight/import probes,
+failed runs/retries, baseline and full qualification: A1200s, B1200s, C900s, D1200s,
+E1200s (95minutes maximum experiment wall, not predicted task completion time).
+Correctness checks: additional900s aggregate, <=120s per command (<=180s for a
+specified crash/recovery matrix), no unnecessary broad reruns. Max owned-process
+aggregate RSS6GiB, new scratch12GiB, bounded per-command output8MiB. Each production
+experiment <=180s and child aggregate CPU/wall caps remain enforced; continuous
+runs can use a supervised parent with per-job180s and stage budget. Native team
+and personal/query allocations are recorded explicitly, with unrelated host load.
+
+Keep persistent ledgers; no resets/increases, charge all failed attempts. Project
+complete mandatory matrix plus checks before starting each stage. If a cap cannot
+fit, stop that stage and ask for a concrete revision; no partial matrix speed claim.
+No new permission needed for routine choices inside this approved architecture,
+qualified isolated fixes, scoped tests or preserving an unadopted prototype. Major
+contract/ownership changes beyond this plan require an amended critique/approval.
+No engine migration or GPU run is implied by a research recommendation.
+
+Deliver source preimage/postimage manifest, meaningful tests/fault evidence, per-run
+full outputs/bytes/timing receipts, final report with outcome for each stage,
+reconciled Gemini critique and factual A–J handoff. Preserve unrelated Bank work
+and workers. Notify completion only when all approved required stages are resolved.
+
+SOURCE EVIDENCE:
+
+--- src/seed_search/catalog/harvest_native.py:28 ---
+def checkpoint_observation(path, *, protocol=1):
+    path=verify_no_symlinks(path)
+    if path.stat().st_size>32<<20:raise ValueError('Oversized checkpoint')
+    value=json.loads(path.read_bytes())
+    if (not isinstance(value,dict) or set(value)!={'sha256','observation'} or
+            value['sha256']!=digest(value['observation'])):
+        raise ValueError('Checkpoint checksum mismatch')
+    if protocol==2:
+        from .models import validate_observation_v2
+        return validate_observation_v2(value['observation'])
+    return validate_observation(value['observation'])
+
+
+def save_checkpoint(path,value):
+    # Hash and embed the exact same canonical bytes. Previously the full survey
+    # was encoded once for its digest and again with expensive pretty indentation.
+    # The envelope and reader stay compatible; every progress callback still
+    # flushes/fsyncs its file and parent directory before returning.
+    from .registry import canonical_json
+    _save_checkpoint_bytes(path,canonical_json(value))
+
+
+def _save_checkpoint_bytes(path,raw):
+    """Internal sink for canonical bytes from the synchronous survey publisher."""
+    if not isinstance(raw,bytes):raise TypeError('Checkpoint payload must be immutable bytes')
+    checksum=hashlib.sha256(raw).hexdigest().encode('ascii')
+    atomic_bytes(path,b'{"observation":'+raw+b',"sha256":"'+checksum+b'"}')
+
+
+def require_complete(observation, expected):
+
+--- src/seed_search/catalog/extract.py:99 ---
+def extract_observation_v2(identity,backend,*,name_for_id,previous=None,anchors=(),bounds=None,on_progress=None,_checkpoint_bytes=None):
+    """One typed survey reused by all anchors/products; caller owns native budget."""
+    from .models import empty_observation_v2,validate_observation_v2
+    from .registry import FEATURES_V2,canonical_json
+    if on_progress is not None and _checkpoint_bytes is not None:
+        raise ValueError('Choose progress snapshots or the private checkpoint sink')
+    validate_identity(identity)
+    obs=empty_observation_v2(identity) if previous is None else copy.deepcopy(validate_observation_v2(previous))
+    wanted=copy.deepcopy(obs['bounds'] if bounds is None else bounds)
+    if obs['identity']!=identity or (previous is not None and obs['bounds']!=wanted):raise ValueError('V2 resume identity/bounds mismatch')
+    obs['bounds']=wanted
+    if anchors:
+        if previous is not None and obs['anchors']!=list(anchors):raise ValueError('V2 resume anchors differ')
+        obs['anchors']=copy.deepcopy(list(anchors))
+    validate_observation_v2(obs)
+    def publish():
+        if on_progress is not None or _checkpoint_bytes is not None:
+            validate_observation_v2(obs)
+            if _checkpoint_bytes is not None:
+                # Immutable payload cannot alias or mutate the live survey. The
+                # internal sink finishes its durable write before we continue.
+                _checkpoint_bytes(canonical_json(obs))
+            else:
+                on_progress(copy.deepcopy(obs))
+    for f in FEATURES_V2:
+        if f['kind']!='structure_count':continue
+        fid=f['id'];b=obs['bounds'][f['dimension']]
+        cov=obs['coverage'].get(fid,{})
+
+--- src/seed_search/catalog/automation.py:30 ---
+    if path.stat().st_size>16384:raise ValueError('Oversized automation configuration')
+    value=strict_json_loads(path.read_bytes())
+    v3=isinstance(value,dict) and value.get('revision')=='catalog-automation-config-v3'
+    fields={'revision','identity','options','policy_revision'}
+    if v3:fields|={'registry_artifact','policy_contract'}
+    if not isinstance(value,dict) or set(value)!=fields or value['revision'] not in ('catalog-automation-config-v2','catalog-automation-config-v3'):
+        raise ValueError('Invalid automation configuration')
+    validate_identity(value['identity'])
+    if value['identity']['seed']!='0':raise ValueError('Expected seed-independent identity template')
+    options=value['options']
+    if not isinstance(options,dict) or set(options)-{'spawn','native_build','native_pin','derivation','accelerators','execution'} or not isinstance(options.get('spawn'),dict):
+        raise ValueError('Missing pinned spawn configuration')
+    if 'execution' in options:
+        from .native_execution import validate_pin as validate_execution
+        validate_execution(options['execution'])
+        if options['execution']['native_sha256'] != value['identity']['native_sha256']:
+            raise ValueError('Execution native identity differs')
+        if 'accelerators' not in options or 'derivation' in options:
+            raise ValueError('Native execution requires explicit qualified CPU accelerators')
+    if 'accelerators' in options:
+        from .accelerators import validate_pin
+        if not v3 or 'derivation' in options:raise ValueError('Invalid CPU accelerator configuration')
+        validate_pin(options['accelerators'])
+    if 'derivation'in options and (not v3 or options['derivation']!=derivation_pin()):
+        raise ValueError('Derivation source differs; rebuild in a new policy workspace')
+    if set(options['spawn'])!={'executable','binary_sha256','source_sha256'}:raise ValueError('Invalid spawn configuration')
+    if not isinstance(options.get('native_pin'),dict):raise ValueError('Missing private Realm runtime pin')
+    if v3:
+        from .retention import automation_policy_revision_v3
+        from .reserve_policy import validate_contract
+        validate_contract(value['policy_contract']);reg=policy_registry(root,value)
+        expected=digest([automation_policy_revision_v3(registry=reg),value['identity'],options,value['policy_contract'],digest(reg)])
+    else:expected=digest([automation_policy_revision(),value['identity'],options])
+    if value['policy_revision']!=expected:
+        raise ValueError('Automation policy or native identity differs; rebuild in a new policy workspace')
+    return value
+
+
+
+--- src/seed_search/catalog/query_fast.py:31 ---
+    for summary in summaries:
+        if summary.get('border_side') != req['border_side'] or req['anchor_mode'] not in summary.get('anchor_modes', []):
+            continue
+        feature_map = summary['features']
+        blocks = getattr(feature_map, 'blocks', None)
+        slots = feature_map.slots if blocks is not None else None
+        values = {}
+
+        def value(fid, scope):
+            key = (fid, scope)
+            if key in values:
+                return values[key]
+            if blocks is None:
+                data = feature_map[fid]
+                result = data['counts'][scope], data['complete'][scope], data['nearest_d2']
+            else:
+                slot, feature = slots[fid]
+                block = blocks[slot]
+                if not isinstance(block, list) or len(block) != 4:
+                    raise ValueError('Invalid packed feature block')
+                counts, complete, distance, witness = block
+                if feature['kind']=='biome_witness':
+                    if type(counts) is not int or not 0 <= counts <= 15:
+                        raise ValueError('Invalid packed biome mask')
+                    count = int(bool(counts & (1 << scope)))
+                else:
+                    if not isinstance(counts, list) or len(counts) != 4:
+                        raise ValueError('Invalid packed structure counts')
+                    count = counts[scope]
+                if type(complete) is not int or not 0 <= complete <= 15:
+                    raise ValueError('Invalid packed completeness mask')
+                if (witness is None) != (distance is None):
+                    raise ValueError('Incomplete packed witness')
+                result = count, bool(complete & (1 << scope)), distance
+            values[key] = result
+            return result
+
+        failed, unknown = False, False
+        for row, ids, scope, _, _ in required:
+            if row['kind']=='structure_count':
+                count, complete, _ = value(ids[0], scope)
+                if count < row['at_least']:
+                    if complete:
+                        failed = True
+                        break
+                    unknown = True
+            elif not any(value(fid, scope)[0] > 0 for fid in ids):
+                unknown = True
+        if failed:
+            continue
+        distance_tie = 0
+        for row, ids, scope, normalizer, radius2 in prepared:
+            nearest = None
+            for fid in ids:
+                count, _, d2 = value(fid, scope)
+                if count and d2 is not None and (radius2 is None or d2 <= radius2):
+                    nearest = d2 if nearest is None else min(nearest, d2)
+            distance_tie += (1000000 if nearest is None else
+                min(math.isqrt(nearest * 10**12)//normalizer, 1000000))
+        if preferred:
+            total = 0
+            for row, ids, scope, _, _ in preferred:
+                weight = row['importance']
+                if row['kind']=='structure_count':
+                    count = value(ids[0], scope)[0]
+                    total += weight * (min(count, row['at_least']) * LCM // row['at_least'])
+                elif any(value(fid, scope)[0] > 0 for fid in ids):
+                    total += weight * LCM
+        else:
+            total, _, _ = scoring.profile_units(summary['legacy'], req['fallback_profile'])
+        # Unary Decimal negation uses the caller's context exactly as the oracle.
+        key = (-total, distance_tie, int(summary['seed']) & ((1 << 64)-1),
+               summary['anchor'][0], summary['anchor'][1], summary['layout_id'])
+        destination = pending if unknown else matches
+        wid = summary['world_id']
+
+--- docs/catalog/proposals/Public_Catalog_Master_Plan.md:106 ---
+| Anchor | World + dimension + anchor kind + integer X/Z + provenance | Preserve origin, each settlement center and any supported spawn reference |
+| Layout summary | Observation + anchor + geometry revision + square side or supported travel scope | Counts, distances, witness references and complete/unknown state for that layout |
+| Derived index | Ordered layout payload identities + policy/geometry/registry/index revisions | Candidate selection over the same layout rows |
+| Pillar membership | Snapshot + pillar/preset/record revision + qualifying layout + score/metric + evidence | Browse multiple pillars without duplicating observations |
+| Published generation | Immutable root and ordered segment manifests; source/policy identities and checksums | Stable paging, sharing, atomic promotion and recovery |
+
+The existing pilot stores **81 × 3 = 243 layouts/world**, with a **364-byte packed summary payload per layout**, plus metadata and shared raw observations. That is 88,452 summary payload bytes/world before compression and metadata, not a one-card/world storage promise. New dimensions, radii, spawn layouts or feature slots require explicit schema/coverage revisions and measured sizing.
+
+A nearest-distance value and one count cannot answer “three villages within 512 blocks.” Use the existing per-scope counts for supported thresholds or exact coordinate evaluation for an extended request. Missing coverage is unknown, not absence. Summaries can be rebuilt from raw observations; they are not copies of generated blocks.

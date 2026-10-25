@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { requestJson } from '../utils/network';
+import type { CatalogCandidate, CatalogFavorite, BorderSide, AnchorMode } from './types';
+import { MAX_COMPARE_SEEDS } from './constants';
 
 export type PillarId = 'realm' | 'presets' | 'personalized' | 'rare';
 
@@ -191,11 +193,21 @@ export function LaunchProductList({
   snapshotId,
   initialData,
   initialError,
+  comparedCandidates = [],
+  favorites = [],
+  onToggleCompare,
+  onToggleFavorite,
+  onInspect,
 }: {
   product: Product;
   snapshotId: string;
   initialData?: ProductResultsV2Response;
   initialError?: string;
+  comparedCandidates?: CatalogCandidate[];
+  favorites?: CatalogFavorite[];
+  onToggleCompare?: (candidate: CatalogCandidate) => void;
+  onToggleFavorite?: (candidate: CatalogCandidate) => void;
+  onInspect?: (candidate: CatalogCandidate) => void;
 }) {
   const [cursor, setCursor] = useState<string | undefined>(undefined);
   const [cursorStack, setCursorStack] = useState<string[]>([]);
@@ -325,7 +337,7 @@ export function LaunchProductList({
           <p className="text-slate-300">
             Maximum score: 1,250 points — 845 Overworld, 265 luxury biomes and 140 Nether.
           </p>
-          {realmSide===2048?<p>Larger Overworld boards have separate calibrated requirements; the personal 2048 scoring formula is unchanged.</p>:<p>Overworld scope: {realmSide} × {realmSide}. Nether scope remains 1024 × 1024. Rankings use the declared calibrated count thresholds and supported settlement centers.</p>}
+          {realmSide===2048?<p>Larger Overworld boards have separate criteria for their world size.</p>:<p>Overworld scope: {realmSide} × {realmSide}. Nether scope remains 1024 × 1024. Rankings use the declared calibrated count thresholds and supported settlement centers.</p>}
         </aside>
       )}
 
@@ -391,15 +403,96 @@ export function LaunchProductList({
             const isWitnessOpen = inspectedWorld === row.world_id;
             const owCoord = row.anchor.overworld;
             const netherCoord = row.anchor?.nether;
+            const halfSide = isRealm ? Math.floor(realmSide / 2) : (row.scope?.radius || 1024);
+
+            const candidateForViewer: CatalogCandidate = {
+              seed: row.seed,
+              world_id: row.world_id,
+              layout_id: (row as unknown as { layout_id?: string }).layout_id || row.world_id,
+              snapshot_id: snapshotId,
+              pillar_id: product?.pillar_id,
+              product_id: product?.id,
+              product_label: product?.label,
+              metric: row.metric,
+              border_side: (isRealm ? realmSide : ((row.scope?.radius || 1024) * 2)) as BorderSide,
+              anchor_mode: (row.anchor?.mode as AnchorMode) || 'recommended',
+              anchor: owCoord || [0, 0],
+              score: typeof row.metric?.score === 'number' ? Number(row.metric.score) : typeof row.rank?.[0] === 'number' ? row.rank[0] : 100,
+              bounds: [owCoord[0] - halfSide, owCoord[1] - halfSide, owCoord[0] + halfSide, owCoord[1] + halfSide],
+              utility_units: row.metric?.count !== undefined ? String(row.metric.count) : '1',
+              distance_tie: 0,
+              contributions: (row.witnesses || []).map(w => ({
+                feature: w.feature,
+                rule: 'preferred',
+                kind: w.feature.startsWith('structure.') ? 'structure_count' : 'biome_witness',
+                utility_units: 1,
+                max_units: 1,
+                status: 'known',
+              })),
+            };
+
+            const favId = `${snapshotId}:${row.world_id}:${candidateForViewer.layout_id}`;
+            const isFav = (favorites || []).some(f => f.id === favId || (f.world_id === row.world_id && f.snapshot_id === snapshotId));
+            const isComp = (comparedCandidates || []).some(c => c.world_id === row.world_id && (c.snapshot_id === snapshotId || !c.snapshot_id));
+            const canComp = (comparedCandidates || []).length < (MAX_COMPARE_SEEDS || 4);
 
             return (
               <article key={row.world_id} className="rounded-lg bg-slate-950 border border-slate-700 p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex flex-wrap items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-2">
                     <strong>#{rowNumber}</strong>
                     <code className="break-all select-all font-mono text-emerald-300">{row.seed}</code>
+                    <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-300">
+                      {product?.pillar_id === 'realm'
+                        ? 'Realm Board'
+                        : product?.pillar_id === 'rare'
+                        ? 'Rare Record'
+                        : 'Play-Style Preset'}
+                    </span>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
+                    {/* Favorite Button */}
+                    <button
+                      type="button"
+                      onClick={() => onToggleFavorite?.(candidateForViewer)}
+                      aria-label={isFav ? 'Remove from favorites' : 'Save to favorites'}
+                      aria-pressed={isFav}
+                      className={`p-2 rounded-lg border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                        isFav
+                          ? 'text-amber-400 bg-amber-400/10 border-amber-500/50'
+                          : 'text-slate-400 hover:text-slate-200 bg-slate-900 border-slate-700 hover:border-slate-500'
+                      }`}
+                    >
+                      <svg className="w-4 h-4 fill-current" viewBox="0 0 20 20" aria-hidden="true">
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                      </svg>
+                    </button>
+                    {/* Compare Button */}
+                    <button
+                      type="button"
+                      className={`${BUTTON} ${
+                        isComp
+                          ? 'bg-emerald-950 text-emerald-200 border-emerald-500'
+                          : !canComp
+                          ? 'border-slate-800 text-slate-500 cursor-not-allowed opacity-50'
+                          : 'border-slate-700 hover:border-slate-500 text-slate-300'
+                      }`}
+                      disabled={!isComp && !canComp}
+                      aria-label={isComp ? 'Remove from comparison' : 'Add to comparison'}
+                      aria-pressed={isComp}
+                      onClick={() => onToggleCompare?.(candidateForViewer)}
+                    >
+                      {isComp ? 'In Compare' : 'Compare'}
+                    </button>
+                    {/* Inspect Details Button */}
+                    <button
+                      type="button"
+                      className={`${BUTTON} catalog-primary`}
+                      onClick={() => onInspect?.(candidateForViewer)}
+                    >
+                      Inspect Details &rarr;
+                    </button>
+                    {/* Copy Seed Button */}
                     <button
                       type="button"
                       className={`${BUTTON} border-slate-700 hover:border-slate-500`}
@@ -418,6 +511,7 @@ export function LaunchProductList({
                     >
                       {copied?.worldId === row.world_id && !copied.failed ? 'Copied' : 'Copy seed'}
                     </button>
+                    {/* Witnesses Toggle */}
                     <button
                       type="button"
                       className={`${BUTTON} border-slate-700 hover:border-slate-500`}
@@ -427,6 +521,26 @@ export function LaunchProductList({
                       {isWitnessOpen ? 'Hide witnesses' : `View witnesses (${row.witnesses?.length || 0})`}
                     </button>
                   </div>
+                </div>
+
+                {/* Pillar Score Display & Differentiation */}
+                <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
+                  {isRealm && row.metric?.score !== undefined ? (
+                    <span className="inline-flex items-center px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800 font-semibold">
+                      Realm Score: {String(row.metric.score)} / 1250
+                    </span>
+                  ) : product?.pillar_id === 'rare' ? (
+                    <span className="inline-flex items-center px-2 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-800 font-semibold">
+                      Rare Record Measure: {Array.isArray(row.rank) && row.rank.length > 0 ? formatRankItem(row.rank[0]) : 'Match'}
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center px-2 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-800 font-semibold">
+                      Preset Match
+                    </span>
+                  )}
+                  <span className="text-[11px] text-slate-500 italic">
+                    Pillar scores reflect distinct evaluation criteria and are not directly comparable across different pillars.
+                  </span>
                 </div>
 
                 {copied?.worldId === row.world_id && (

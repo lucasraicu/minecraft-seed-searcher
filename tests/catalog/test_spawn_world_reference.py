@@ -16,7 +16,10 @@ def reference_helper(tmp_path_factory):
 
 
 def retained_controls():
-    base=ROOT/'reviews/spawn-validation-2026-10-17'
+    base=ROOT/'fixtures/bedrock-26.52/spawn-reference'
+    manifest=json.loads((base/'manifest.json').read_text())
+    for name,expected in manifest['files'].items():
+        assert hashlib.sha256((base/name).read_bytes()).hexdigest()==expected
     observed=json.loads((base/'bds-cohort.json').read_text())
     saved={r['label']:r for r in json.loads((base/'persisted-metadata.json').read_text())}
     expected={}

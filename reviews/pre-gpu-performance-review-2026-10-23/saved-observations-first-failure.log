@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/pre-gpu-performance-review-2026-10-23/probe_saved_observations.py", line 80, in <module>
+    main()
+    ~~~~^^
+  File "/Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/pre-gpu-performance-review-2026-10-23/probe_saved_observations.py", line 46, in main
+    value = function(obs, extension=extension, registry=bundle['registry'])
+  File "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/summaries_v3_spatial.py", line 51, in summarize_v3_spatial
+    ext_nether_biomes = extension['biomes']['nether']
+                        ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+KeyError: 'nether'

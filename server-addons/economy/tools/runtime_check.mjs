@@ -1,0 +1,235 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+import { spawn } from 'node:child_process';
+
+const require = createRequire(import.meta.url);
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const rootDir = path.resolve(__dirname, '..');
+const generatedDir = path.resolve(rootDir, 'tests/runtime/.generated');
+
+function runCmd(bin, args, cwd) {
+  return new Promise((resolve, reject) => {
+    const p = spawn(bin, args, { cwd, stdio: 'inherit' });
+    const timer = setTimeout(() => {
+      p.kill();
+      reject(new Error(`Command timed out after 120s: ${bin} ${args.join(' ')}`));
+    }, 120000);
+    p.on('close', code => {
+      clearTimeout(timer);
+      if (code === 0) resolve();
+      else reject(new Error(`Command failed (${code}): ${bin} ${args.join(' ')}`));
+    });
+  });
+}
+
+export async function generateFixturesAndBuild() {
+  fs.mkdirSync(generatedDir, { recursive: true });
+  const mockPath = path.resolve(generatedDir, 'mock_minecraft.mjs');
+  const mockBankPath = path.resolve(generatedDir, 'mock_bank.mjs');
+  fs.writeFileSync(mockBankPath, 'export class BankRuntime {}\n');
+
+  const mockCode = `
+const worldProps = new Map();
+const players = [];
+const dims = new Map();
+
+export class ItemStack {
+  constructor(typeId, amount = 1) {
+    this.typeId = typeId;
+    this.amount = amount;
+    this.maxAmount = 64;
+    this.nameTag = undefined;
+    this._lore = [];
+    this._dp = new Map();
+    this._damage = 0;
+    this._enchants = [];
+    this._comps = new Map();
+    this.__payload = undefined;
+  }
+  getLore() { return [...this._lore]; }
+  setLore(l) { this._lore = l ? [...l] : []; }
+  getDynamicProperty(k) { return this._dp.get(k); }
+  setDynamicProperty(k, v) { if (v === undefined) this._dp.delete(k); else this._dp.set(k, v); }
+  getDynamicPropertyIds() { return [...this._dp.keys()]; }
+  getComponent(id) {
+    if (id === 'durability') return { damage: this._damage };
+    if (id === 'enchantable') return { getEnchantments: () => [...this._enchants] };
+    return this._comps.get(id);
+  }
+  clone() {
+    const c = new ItemStack(this.typeId, this.amount);
+    c.maxAmount = this.maxAmount;
+    c.nameTag = this.nameTag;
+    c._lore = [...this._lore];
+    c._dp = new Map(this._dp);
+    c._damage = this._damage;
+    c._enchants = this._enchants.map(e => ({ ...e }));
+    for (const [k, v] of this._comps.entries()) c._comps.set(k, JSON.parse(JSON.stringify(v)));
+    if (this.__payload !== undefined) {
+      c.__payload = typeof this.__payload === 'object' && this.__payload !== null
+        ? JSON.parse(JSON.stringify(this.__payload)) : this.__payload;
+    }
+    return c;
+  }
+  isStackableWith(o) {
+    if (!o || this.maxAmount === 1 || o.maxAmount === 1 || this.typeId !== o.typeId || this.nameTag !== o.nameTag) return false;
+    if (this._lore.length !== o._lore.length || this._damage !== o._damage) return false;
+    for (let i = 0; i < this._lore.length; i++) if (this._lore[i] !== o._lore[i]) return false;
+    if (this._dp.size !== o._dp.size) return false;
+    for (const [k, v] of this._dp.entries()) if (o._dp.get(k) !== v) return false;
+    if (JSON.stringify(this.__payload) !== JSON.stringify(o.__payload)) return false;
+    return true;
+  }
+}
+
+export class Container {
+  constructor(size) {
+    this.size = size;
+    this.slots = new Array(size).fill(undefined);
+    this.throwOnSet = new Map();
+    this.throwOnAdd = false;
+  }
+  getItem(s) {
+    if (s < 0 || s >= this.size) return undefined;
+    const it = this.slots[s];
+    return it ? it.clone() : undefined;
+  }
+  setItem(s, it) {
+    if (s < 0 || s >= this.size) throw new Error('Slot out of bounds');
+    if (this.throwOnSet.has(s)) throw new Error(this.throwOnSet.get(s));
+    this.slots[s] = it ? it.clone() : undefined;
+  }
+  addItem(it) {
+    if (this.throwOnAdd) throw new Error('Container addItem write fault');
+    if (!it || it.amount <= 0) return undefined;
+    let rem = it.amount;
+    const max = it.maxAmount || 64;
+    for (let i = 0; i < this.size && rem > 0; i++) {
+      const cur = this.slots[i];
+      if (cur && cur.isStackableWith(it) && cur.amount < max) {
+        const add = Math.min(rem, max - cur.amount);
+        cur.amount += add;
+        rem -= add;
+      }
+    }
+    for (let i = 0; i < this.size && rem > 0; i++) {
+      if (!this.slots[i]) {
+        const add = Math.min(rem, max);
+        const placed = it.clone();
+        placed.amount = add;
+        this.slots[i] = placed;
+        rem -= add;
+      }
+    }
+    if (rem === 0) return undefined;
+    const remIt = it.clone();
+    remIt.amount = rem;
+    return remIt;
+  }
+}
+
+export class Player {
+  constructor(id) {
+    this.id = id;
+    this._dp = new Map();
+    this.container = new Container(36);
+  }
+  getDynamicProperty(k) { return this._dp.get(k); }
+  setDynamicProperty(k, v) { if (v === undefined) this._dp.delete(k); else this._dp.set(k, v); }
+  getComponent(id) {
+    if (id === 'inventory') return { container: this.container };
+    return undefined;
+  }
+}
+
+export class Block {
+  constructor(typeId = 'minecraft:barrel', size = 27) {
+    this.typeId = typeId;
+    this.container = new Container(size);
+  }
+  getComponent(id) {
+    if (id === 'inventory') return { container: this.container };
+    return undefined;
+  }
+}
+
+export class Dimension {
+  constructor(id) {
+    this.id = id;
+    this.blocks = new Map();
+  }
+  getBlock(c) {
+    return this.blocks.get(c.x + ',' + c.y + ',' + c.z);
+  }
+}
+
+export const world = {
+  getDynamicProperty(k) { return worldProps.get(k); },
+  setDynamicProperty(k, v) { if (v === undefined) worldProps.delete(k); else worldProps.set(k, v); },
+  getAllPlayers() { return [...players]; },
+  getDimension(id) {
+    if (!dims.has(id)) dims.set(id, new Dimension(id));
+    return dims.get(id);
+  }
+};
+
+export const system = { currentTick: 0 };
+
+export const mockControl = {
+  reset() {
+    worldProps.clear();
+    players.length = 0;
+    dims.clear();
+    dims.set('overworld', new Dimension('overworld'));
+    system.currentTick = 0;
+  },
+  addPlayer(p) { players.push(p); return p; },
+  setBlock(dimId, coords, b) {
+    const dim = world.getDimension(dimId);
+    const key = coords.x + ',' + coords.y + ',' + coords.z;
+    if (b === undefined) dim.blocks.delete(key);
+    else dim.blocks.set(key, b);
+  }
+};
+`;
+  fs.writeFileSync(mockPath, mockCode);
+
+  const esbuild = require('esbuild');
+  await esbuild.build({
+    entryPoints: {
+      inventory: path.resolve(rootDir, 'src/runtime/inventory.ts'),
+      escrow: path.resolve(rootDir, 'src/runtime/escrow.ts'),
+      storage: path.resolve(rootDir, 'src/runtime/storage.ts')
+    },
+    outdir: generatedDir,
+    bundle: true,
+    platform: 'node',
+    format: 'esm',
+    outExtension: { '.js': '.mjs' },
+    external: [mockPath],
+    alias: {
+      '@minecraft/server': mockPath
+    }
+  });
+}
+
+async function main() {
+  const tscBin = require.resolve('typescript/bin/tsc');
+  const addonTsconfig = path.resolve(rootDir, 'tsconfig.json');
+  if (fs.existsSync(addonTsconfig)) {
+    await runCmd(process.execPath, [tscBin, '--project', addonTsconfig, '--noEmit'], rootDir);
+  }
+  await generateFixturesAndBuild();
+  const testFile = path.resolve(rootDir, 'tests/runtime/runtime.test.mjs');
+  await runCmd(process.execPath, ['--test', testFile], rootDir);
+}
+
+if (process.argv[1] === __filename) {
+  main().catch(err => {
+    console.error(err);
+    process.exit(1);
+  });
+}

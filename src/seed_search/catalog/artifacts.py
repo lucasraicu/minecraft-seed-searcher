@@ -9,7 +9,7 @@ import tempfile
 import zlib
 
 _HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
-_CONTENT_ADDR_RE = re.compile(r"^[0-9a-f]{2}/[0-9a-f]{64}(\.json)?\.gz$")
+_CONTENT_ADDR_RE = re.compile(r"^[0-9a-f]{2}/[0-9a-f]{64}((\.json)?\.gz|\.bin)$")
 _EXPECTED_MANIFEST_FIELDS = {"sha256", "relative_key", "byte_length", "uncompressed_length", "codec"}
 
 
@@ -110,7 +110,7 @@ class ArtifactStore:
             raise ValueError(f"Invalid sha256 in manifest: {sha}")
 
         codec = manifest["codec"]
-        if codec not in ("gzip", "zlib"):
+        if codec not in ("gzip", "zlib", "raw"):
             raise ValueError(f"Unsupported codec in manifest: {codec}")
 
         byte_length = manifest["byte_length"]
@@ -121,8 +121,12 @@ class ArtifactStore:
         if type(uncompressed_length) is not int or uncompressed_length < 0 or uncompressed_length > self.max_bytes:
             raise ValueError(f"Invalid uncompressed_length in manifest: {uncompressed_length}")
 
+        if codec == "raw" and byte_length != uncompressed_length:
+            raise ValueError(f"Raw codec byte_length {byte_length} must equal uncompressed_length {uncompressed_length}")
+
         relative_key = manifest["relative_key"]
-        if relative_key != f'{sha[:2]}/{sha}.json.gz':
+        expected_key = f"{sha[:2]}/{sha}.bin" if codec == "raw" else f"{sha[:2]}/{sha}.json.gz"
+        if relative_key != expected_key:
             raise ValueError(f"relative_key does not match sha256: {relative_key}")
 
         # Validate that path is safe
@@ -204,7 +208,61 @@ class ArtifactStore:
 
         return manifest
 
-    def _read_verified_raw(self,manifest):
+    def put_bytes(self, data: bytes) -> dict:
+        """Deterministically write and atomically publish immutable raw bytes."""
+        if type(data) is not bytes:
+            raise ValueError("Payload must be immutable bytes")
+        data_len = len(data)
+        if data_len > self.max_bytes:
+            raise ValueError(f"Payload size {data_len} exceeds max_bytes {self.max_bytes}")
+
+        sha256_hex = hashlib.sha256(data).hexdigest()
+        relative_key = f"{sha256_hex[:2]}/{sha256_hex}.bin"
+
+        manifest = {
+            "sha256": sha256_hex,
+            "relative_key": relative_key,
+            "byte_length": data_len,
+            "uncompressed_length": data_len,
+            "codec": "raw",
+        }
+
+        target_path = self._safe_resolve_key(relative_key)
+        if target_path.exists():
+            # Reject existing corrupt object
+            with open(target_path, "rb") as f:
+                existing = f.read(self.max_bytes + 1)
+            if len(existing) != data_len or hashlib.sha256(existing).hexdigest() != sha256_hex:
+                raise ValueError(f"Existing artifact at {relative_key} is corrupt")
+            return manifest
+
+        target_path.parent.mkdir(parents=True, exist_ok=True)
+        _fsync_dir(self.root)
+        _fsync_dir(target_path.parent)
+
+        if self._tmp_dir.is_symlink():
+            raise ValueError("Symlink staging directory is not allowed")
+        temp_path = None
+        try:
+            with tempfile.NamedTemporaryFile(dir=self._tmp_dir, delete=False) as tf:
+                temp_path = Path(tf.name)
+                tf.write(data)
+                tf.flush()
+                os.fsync(tf.fileno())
+
+            os.replace(temp_path, target_path)
+            temp_path = None
+            _fsync_dir(target_path.parent)
+        finally:
+            if temp_path and temp_path.exists():
+                try:
+                    temp_path.unlink()
+                except OSError:
+                    pass
+
+        return manifest
+
+    def _read_verified_raw(self, manifest):
         """Check the immutable wire bytes without allocating the decoded JSON tree."""
         self._validate_manifest(manifest)
         target_path = self._safe_resolve_key(manifest["relative_key"], check_exists=True)
@@ -223,10 +281,11 @@ class ArtifactStore:
 
         return data
 
-    def get_json(self, manifest: dict) -> dict:
-        """Validate manifest, read, decompress within bounds, and strictly parse JSON dictionary."""
-        data=self._read_verified_raw(manifest)
+    def _decode_verified_raw(self, manifest: dict, data: bytes) -> dict:
+        """Decode request-local wire bytes already checked by _read_verified_raw."""
         codec = manifest["codec"]
+        if codec == "raw":
+            raise ValueError("Raw binary artifact cannot be decoded as JSON")
         if codec == "gzip":
             decompressor = zlib.decompressobj(16 + zlib.MAX_WBITS)
         elif codec == "zlib":
@@ -261,6 +320,12 @@ class ArtifactStore:
             raise ValueError("Decoded JSON root is not a dictionary")
 
         return payload
+
+    def get_json(self, manifest: dict) -> dict:
+        """Validate manifest, read, decompress within bounds, and strictly parse JSON dictionary."""
+        if isinstance(manifest, dict) and manifest.get("codec") == "raw":
+            raise ValueError("Raw binary artifact cannot be decoded as JSON")
+        return self._decode_verified_raw(manifest, self._read_verified_raw(manifest))
 
     def copy_raw_to(
         self,

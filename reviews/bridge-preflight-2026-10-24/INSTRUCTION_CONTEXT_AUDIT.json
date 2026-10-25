@@ -1,0 +1,12 @@
+{
+  "thread_id": "01a171cd-51f7-71e3-8ccc-6f140b485f3e",
+  "session_file": "/Users/lucasraicu/.codex/sessions/2026/10/24/rollout-2026-10-24T23-44-03-01a171cd-51f7-71e3-8ccc-6f140b485f3e.jsonl",
+  "telemetry": {
+    "timestamp": "2026-10-25T07:34:43.344Z",
+    "effective_context_tokens": 475000
+  },
+  "configured_model": "gpt-6.1-sol",
+  "model_context_window_override": null,
+  "model_auto_compact_token_limit_override": null,
+  "changes": "Instruction exception and orchestrator-only completion hook; no model/context config changes"
+}

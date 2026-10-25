@@ -1,0 +1,19 @@
+{
+  "seed": "-3336796033057908633",
+  "evaluation_center": [
+    -624,
+    -784
+  ],
+  "score": 377,
+  "components": {
+    "core_surplus": 95,
+    "optional_bonus": 70,
+    "luxury_biomes": 125,
+    "hub_bonus": 37,
+    "nether_core_bonus": 0,
+    "scenic_bonus": 25,
+    "village_spread_bonus": 25,
+    "treasure_bastion_bonus": 0
+  },
+  "scope": "Current source scalar observation breakdown; native committed score equality checked by four existing recovery cases. The old336 expectation no longer matches this oracle; historical336 component provenance is unavailable, so no exact41-point causal attribution is claimed."
+}

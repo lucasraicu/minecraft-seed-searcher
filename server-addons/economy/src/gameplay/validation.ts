@@ -1,0 +1,140 @@
+/**
+ * Central Bank & Player Economy — UI Validation & Session Management
+ * Strict numeric parsing, string sanitization, and session lifecycle guards.
+ */
+
+import type { Player } from "@minecraft/server";
+import type { IntegerValidationResult, PlayerFormSession } from "./types.js";
+
+/**
+ * Validates integer text strictly.
+ * Disallows parseInt truncation ("12abc" -> 12), decimals, negative values, and scientific notation.
+ */
+export function validateIntegerText(
+  input: string | undefined | null,
+  min: number,
+  max: number,
+  fieldName = "Value"
+): IntegerValidationResult {
+  if (input === undefined || input === null) {
+    return { valid: false, error: `${fieldName} is required.` };
+  }
+
+  const trimmed = input.trim();
+  if (trimmed === "") {
+    return { valid: false, error: `${fieldName} cannot be empty.` };
+  }
+
+  // Strict integer regex: either "0" or nonzero digit followed by digits. No signs, decimals, or suffixes.
+  if (!/^(?:0|[1-9]\d*)$/.test(trimmed)) {
+    return {
+      valid: false,
+      error: `${fieldName} must be a valid whole number (no decimals or non-numeric characters).`,
+    };
+  }
+
+  const parsed = Number(trimmed);
+  if (!Number.isSafeInteger(parsed)) {
+    return { valid: false, error: `${fieldName} exceeds maximum supported integer range.` };
+  }
+
+  if (parsed < min) {
+    return { valid: false, error: `${fieldName} must be at least ${min}.` };
+  }
+
+  if (parsed > max) {
+    return { valid: false, error: `${fieldName} cannot exceed ${max}.` };
+  }
+
+  return { valid: true, value: parsed };
+}
+
+/**
+ * Sanitizes user-provided display names (e.g., stall names).
+ * Strips formatting codes (§), control characters, and enforces length bounds.
+ */
+export function sanitizeDisplayName(name: string | undefined | null, maxLength = 24): string {
+  if (!name) return "";
+  // Strip color/format codes (§0-§f, §k-§r) and control codes
+  const stripped = name.replace(/§[0-9a-fk-or]/gi, "").replace(/[\x00-\x1F\x7F]/g, "").trim();
+  return stripped.slice(0, maxLength);
+}
+
+/**
+ * Manages active player form interactions to prevent overlapping dialogs,
+ * stale session state, or memory leaks across disconnect/death.
+ */
+export class SessionManager {
+  private static readonly activeSessions = new Map<string, PlayerFormSession>();
+  private static readonly SESSION_TIMEOUT_MS = 60_000;
+
+  /**
+   * Attempts to acquire a form session for a player.
+   * If a prior session timed out (>60s), it is automatically superseded.
+   */
+  public static acquire(player: Player, formType: string): boolean {
+    const existing = this.activeSessions.get(player.id);
+    const now = Date.now();
+
+    if (existing) {
+      if (now - existing.startedAt > this.SESSION_TIMEOUT_MS) {
+        // Stale session expired, release and proceed
+        this.activeSessions.delete(player.id);
+      } else {
+        return false; // Busy with active form
+      }
+    }
+
+    this.activeSessions.set(player.id, {
+      playerId: player.id,
+      formType,
+      startedAt: now,
+    });
+    return true;
+  }
+
+  /**
+   * Releases an active session. Must be called in finally block after form completion/cancellation.
+   */
+  public static release(playerOrId: Player | string): void {
+    const id = typeof playerOrId === "string" ? playerOrId : playerOrId.id;
+    this.activeSessions.delete(id);
+  }
+
+  /**
+   * Checks whether a player currently has an active session.
+   */
+  public static isBusy(player: Player): boolean {
+    const existing = this.activeSessions.get(player.id);
+    if (!existing) return false;
+    if (Date.now() - existing.startedAt > this.SESSION_TIMEOUT_MS) {
+      this.activeSessions.delete(player.id);
+      return false;
+    }
+    return true;
+  }
+}
+
+/**
+ * Checks whether the player is still valid, in the specified dimension, and within maxDistance blocks.
+ */
+export function isPlayerInProximity(
+  player: Player,
+  location: { readonly dimension?: string; readonly x: number; readonly y: number; readonly z: number },
+  maxDistance = 8
+): boolean {
+  try {
+    if (!player.isValid) return false;
+    if (location.dimension && player.dimension.id !== location.dimension) return false;
+
+    const loc = player.location;
+    const dx = loc.x - location.x;
+    const dy = loc.y - location.y;
+    const dz = loc.z - location.z;
+    const distSq = dx * dx + dy * dy + dz * dz;
+
+    return distSq <= maxDistance * maxDistance;
+  } catch {
+    return false;
+  }
+}

@@ -1,0 +1,117 @@
+[
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 221,
+    "excerpt": "\t\t\t\t\tconst block = dim.getBlock({ x: bx, y: by, z: bz })\n\t\t\t\t\tif (!block || isAir(block) || UNBREAKABLE.has(block.typeId)) continue\n\t\t\t\t\tblock.setType(\"minecraft:air\")\n\t\t\t\t}\n\t\t\t}"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 32,
+    "excerpt": "\tchaseDamage: 10,\n\tchaseFovThreshold: 60,\n\tchaseBreakBlocks: true,\n\tblockBreakEnabled: true,\n\thunterBreakBlocks: true,"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 33,
+    "excerpt": "\tchaseFovThreshold: 60,\n\tchaseBreakBlocks: true,\n\tblockBreakEnabled: true,\n\thunterBreakBlocks: true,\n\tknockerBreakBlocks: true,"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 35,
+    "excerpt": "\tblockBreakEnabled: true,\n\thunterBreakBlocks: true,\n\tknockerBreakBlocks: true,\n\tcloseEnabled: true,\n\tdistantEnabled: true,"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 113,
+    "excerpt": "\t\"waterHeadEnabled\",\n\t\"holeStalker2Enabled\",\n\t\"chaseBreakBlocks\",\n\t\"blockBreakEnabled\",\n\t\"hunterBreakBlocks\","
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 114,
+    "excerpt": "\t\"holeStalker2Enabled\",\n\t\"chaseBreakBlocks\",\n\t\"blockBreakEnabled\",\n\t\"hunterBreakBlocks\",\n\t\"knockerBreakBlocks\","
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 116,
+    "excerpt": "\t\"blockBreakEnabled\",\n\t\"hunterBreakBlocks\",\n\t\"knockerBreakBlocks\",\n\t\"closeEnabled\",\n\t\"distantEnabled\","
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 360,
+    "excerpt": "\t\tsubtitle: \"\",\n\t\tfields: [\n\t\t\t{ key: \"blockBreakEnabled\", label: \"Allow block breaking\", type: \"toggle\" },\n\t\t\t{ key: \"easterEggEnabled\", label: \"Easter egg\", type: \"toggle\" },\n\t\t\t{ key: \"encGapMinMinutes\", label: \"Encounters: min minutes\", type: \"slider\", min: 1, max: 120, step: 1 },"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 427,
+    "excerpt": "\t\tfields: [\n\t\t\t{ key: \"knockerEnabled\", label: \"Enabled\", type: \"toggle\" },\n\t\t\t{ key: \"knockerBreakBlocks\", label: \"Break glass, doors, lights\", type: \"toggle\", breakToggle: true }\n\t\t]\n\t},"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 475,
+    "excerpt": "\t\t\t{ key: \"chaseDamage\", label: \"Damage\", type: \"slider\", min: 0, max: 100, step: 1 },\n\t\t\t{ key: \"chaseFovThreshold\", label: \"View angle (degrees)\", type: \"slider\", min: 10, max: 180, step: 5 },\n\t\t\t{ key: \"chaseBreakBlocks\", label: \"Break blocks on the path\", type: \"toggle\", breakToggle: true },\n\t\t\t{ key: \"chaseBreakAmount\", label: \"Break height\", type: \"slider\", min: 1, max: 8, step: 1 },\n\t\t\t{ key: \"chaseBreakWidth\", label: \"Break width\", type: \"slider\", min: 5, max: 7, step: 1 }"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 625,
+    "excerpt": "\tlet form = new ModalFormData().title(section.modalTitle)\n\tif (text) form = form.label(text)\n\tif (section.fields.some((field) => field.breakToggle) && !cfg.blockBreakEnabled) {\n\t\tform = form.label(\"\u00a77Block breaking is off in General.\")\n\t}"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 634,
+    "excerpt": "\tconst visible = []\n\tfor (const field of ordered) {\n\t\tif (field.breakToggle && !cfg.blockBreakEnabled) continue\n\t\tvisible.push(field)\n\t\tconst val = cfg[field.key]"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 1039,
+    "excerpt": "\nfunction esDestroyBlock(dim, x, y, z) {\n\tdim.runCommand(`setblock ${Math.floor(x)} ${Math.floor(y)} ${Math.floor(z)} air destroy`)\n}\n"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 1321,
+    "excerpt": "\t\t\t\tconst blk = this.dim.getBlock(pos)\n\t\t\t\tif (!blk || (!blk.isAir && !blk.isLiquid)) continue\n\t\t\t\tblk.setPermutation(fencePerm)\n\t\t\t\tconst cap = { ...pos }\n\t\t\t\tsystem.runTimeout(() => {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 1325,
+    "excerpt": "\t\t\t\tsystem.runTimeout(() => {\n\t\t\t\t\tconst cur = this.dim.getBlock(cap)\n\t\t\t\t\tif (cur && cur.typeId === \"minecraft:nether_brick_fence\") cur.setPermutation(airPerm)\n\t\t\t\t}, FENCE_LIFETIME)\n\t\t\t}"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 1833,
+    "excerpt": "\nfunction destroyBlock(dim, x, y, z) {\n\tdim.runCommand(`setblock ${Math.floor(x)} ${Math.floor(y)} ${Math.floor(z)} air destroy`)\n}\nconst KNOCKER_BREAK_RADIUS = 20"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 1974,
+    "excerpt": "\te.setDynamicProperty(\"pntmc:last_z\", f.z)\n\te.setDynamicProperty(\"pntmc:stuck_t\", stuck)\n\tif (stuck >= 12 && getStalkerConfig().blockBreakEnabled && getStalkerConfig().hunterBreakBlocks && breakHunterBlockingBlock(e, p)) {\n\t\te.setDynamicProperty(\"pntmc:stuck_t\", 0)\n\t\te.setDynamicProperty(\"pntmc:brk_cd\", 4)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 2506,
+    "excerpt": "\t\tconst b = dim.getBlock({ x: dx, y: dy + oy, z: dz })\n\t\tif (b?.typeId?.includes(\"door\") && b.permutation.getState(\"open_bit\") === false) {\n\t\t\tb.setPermutation(b.permutation.withState(\"open_bit\", true))\n\t\t\topened = true\n\t\t}"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 2834,
+    "excerpt": "\t\tif (kc >= 18 && wt >= 8) {\n\t\t\tconst brk = getStalkerConfig()\n\t\t\tif (brk.blockBreakEnabled && brk.knockerBreakBlocks) breakKnockerWindowArea(e.dimension, loc.x, loc.y, loc.z)\n\t\t\tscream(e, SND.knock_scream)\n\t\t\tsndAt(e, SND.knock_glass_scare)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 4161,
+    "excerpt": "\t\tif (foot && entity.dimension.isChunkLoaded(foot)) {\n\t\t\tconst block = entity.dimension.getBlock(foot)\n\t\t\tif (block && ICE_BLOCKS.includes(block.typeId)) entity.dimension.runCommand(`setblock ${foot.x} ${foot.y} ${foot.z} air destroy`)\n\t\t}\n\t\tentity.triggerEvent(\"pntmc:ice_chase\")"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 4280,
+    "excerpt": "\t\t\tconst block = job.dim.getBlock(pos)\n\t\t\tif (!block || !ICE_BLOCKS.includes(block.typeId)) continue\n\t\t\tjob.dim.runCommand(`setblock ${cell.x} ${cell.y} ${cell.z} air destroy`)\n\t\t}\n\t\tif (job.i < job.cells.length) busy = true"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 4419,
+    "excerpt": "\t\t\t\tif (entity.dimension.isChunkLoaded(foot)) {\n\t\t\t\t\tconst block = entity.dimension.getBlock(foot)\n\t\t\t\t\tif (block && ICE_BLOCKS.includes(block.typeId)) entity.dimension.runCommand(`setblock ${foot.x} ${foot.y} ${foot.z} air destroy`)\n\t\t\t\t}\n\t\t\t}"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 5306,
+    "excerpt": "\t\tz: tloc.z + (dirZ / len) * newDist\n\t}\n\tif (chaseCfg.blockBreakEnabled && chaseCfg.chaseBreakBlocks) breakBlocksAlongPath(dim, eloc, newPos, chaseCfg.chaseBreakAmount, chaseCfg.chaseBreakWidth)\n\tconst ground = findGround(dim, newPos.x, newPos.y, newPos.z, 8)\n\tconst finalPos = ground"
+  }
+]

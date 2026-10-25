@@ -1,0 +1,26 @@
+{
+  "status": "INTEGRATED",
+  "files": [
+    {
+      "path": "src/seed_search/catalog/extract.py",
+      "before_sha256": "92a6a88b3d6cec8712d6e56dd40db8a369a111e41d74b3bde4989fafcb47f1ad",
+      "after_sha256": "ddaffb33996547ff8220f6c5b1e5e69e83cf38d837bee3626e4a0268d46412ff"
+    },
+    {
+      "path": "src/seed_search/catalog/harvest_native.py",
+      "before_sha256": "14c6061c4fad5a377bb2cf1013a42690e5b1f0e047bde8b668cc33e53b063d1f",
+      "after_sha256": "22b704946b2a6e291635623f5dc59e82a115ea7e370ee06d5fa2c57773ce6d90"
+    },
+    {
+      "path": "src/seed_search/catalog/refinement_worker_fast.py",
+      "before_sha256": "f5a95d99ab563392eeaa83189cb6c17f6f5af144cdcb1d5af97465cb170a6538",
+      "after_sha256": "b5707e1fdff10a2bfc1cf4be700290129b622169772dbcac025fb02ac8fdbdd2"
+    },
+    {
+      "path": "tests/catalog/test_serial_costs.py",
+      "before_sha256": null,
+      "after_sha256": "3d86fb08a4dcdfdb43eabba66699b9dd9cc20ab3435e37a576ec4c4614382088"
+    }
+  ],
+  "reference": "/Users/lucasraicu/Downloads/minecraft-catalog-serial-20261024/reference"
+}

@@ -1,0 +1,91 @@
+{
+  "task_id": "2e2046fcbf8a",
+  "role": "research",
+  "state": "failed",
+  "created": 1792919110.762728,
+  "updated": 1792919145.78093,
+  "worker_id": "gemini-1",
+  "objective": "Explicit Gemini High. Permission mode bounded READ-ONLY research+neutralplancritique, noedits/ownedpaths/commands/network/delegation/liveworldaccess/codex_done. User authorized fullimplementation viaAntigravity after finalplanapproval, now adds workingJOBbountyboard rules exactly in JOB_BOARD_DECISI",
+  "result": {
+    "worker_id": "gemini-1",
+    "model": "gemini-3.8-flash-high",
+    "reasoning_effort": "high",
+    "preflight": {
+      "status": "passed",
+      "phase": "complete",
+      "permission_mode": "read_only",
+      "stages": [
+        {
+          "stage": "static",
+          "status": "passed"
+        },
+        {
+          "stage": "access",
+          "exit_status": 0,
+          "stdout_tail": "{\"reads\": [\"reviews/manual-bank-setup-2026-10-25/JOB_BOARD_DECISIONS.md\", \"reviews/manual-bank-setup-2026-10-25/DRAFT_PLAN.md\", \"server-addons/economy/src/core/engine.ts\", \"server-addons/economy/src/core/storage.ts\", \"server-addons/economy/src/core/types.ts\", \"server-addons/economy/src/core/registered_storage.ts\", \"server-addons/economy/src/core/ports.ts\", \"server-addons/economy/src/runtime/inventory.ts\", \"server-addons/economy/src/runtime/bank_storage.ts\"], \"writes\": [], \"git_write_denied\": true}\n",
+          "stderr_tail": ""
+        }
+      ],
+      "started": 1792919121.085951,
+      "completed": 1792919121.8619149,
+      "native_cli_verified": false
+    },
+    "timeout_seconds": 1800,
+    "effective_timeout_seconds": null,
+    "acceptance_reserve_seconds": 0,
+    "model_timeouts_enabled": false,
+    "baseline_digest": "b5bebf1e65f257ff6e609c22f1167bd6eae73432d55f0c665ab42f743cdda02b",
+    "baseline_head": "a5374ea3d2a2b21729fc9adbd7309dad8c761ee1",
+    "attempt": 1,
+    "started": 1792919121.864022,
+    "attempts": [
+      {
+        "kind": "permission_denied",
+        "process_exit": 0,
+        "status": "SUCCESS",
+        "response": "",
+        "denied_actions": [
+          {
+            "action": "command",
+            "display_name": "RunCommand"
+          }
+        ],
+        "usage": {
+          "input_tokens": 67360,
+          "output_tokens": 2096,
+          "thinking_tokens": 1887,
+          "cache_read_tokens": 123290,
+          "total_tokens": 69456
+        },
+        "conversation_id": "84850840-eb7e-4959-a57a-a7e48a3cdc41",
+        "duration_seconds": 20.613543,
+        "response_truncated": false
+      }
+    ],
+    "usage": {
+      "input_tokens": 67360,
+      "output_tokens": 2096,
+      "thinking_tokens": 1887,
+      "cache_read_tokens": 123290,
+      "total_tokens": 69456
+    },
+    "response": "",
+    "denied_actions": [
+      {
+        "action": "command",
+        "display_name": "RunCommand"
+      }
+    ],
+    "process_exit": 0,
+    "provider_status": "SUCCESS",
+    "error": "Antigravity result rejected: permission_denied",
+    "failure_phase": "model",
+    "completed": 1792919145.779667,
+    "resource_usage": {
+      "peak_process_tree_rss_bytes": 203055104
+    }
+  },
+  "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/2e2046fcbf8a",
+  "needs_codex_review": true,
+  "integration_status": "not_integrated"
+}

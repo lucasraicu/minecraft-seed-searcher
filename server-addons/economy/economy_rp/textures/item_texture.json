@@ -1,0 +1,12 @@
+{
+  "resource_pack_name": "economy_rp",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "economy_bank_card": {
+      "textures": "textures/items/bank_card"
+    },
+    "economy_storage_builder": {
+      "textures": "textures/items/minecart_chest"
+    }
+  }
+}

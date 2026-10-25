@@ -1,0 +1,10 @@
+{
+  "files": {
+    "src/seed_search/backend.py": "c1afae851b4f86110a2ec3501ea460c5a5b8e3d22a87b3757a382221d16d7c15",
+    "src/seed_search/catalog/refinement_worker_fast.py": "f5a95d99ab563392eeaa83189cb6c17f6f5af144cdcb1d5af97465cb170a6538",
+    "src/seed_search/catalog/native_execution.py": "d17d2cd8d6d575b2b640e2148d2952ef92f8129026f75d90cbde89478e3cc307",
+    "src/seed_search/catalog/automation.py": "65b9ca8670913bec95dd55236ac81e33256ed053ce396fb867c83ce25e35db2a",
+    "src/seed_search/catalog/harvest_native.py": "b922034f1f6cd6faa6d432c769134eba1e0d6321b1ecb69f4c83e1f2619bbe00"
+  },
+  "scope": "Exact candidate implementation used for12complete production records before reviewed error-path repairs; scalar and successfulprotocol2 tile code unchanged by laterfixes"
+}

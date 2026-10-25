@@ -113,18 +113,27 @@ class CatalogService:
     def capabilities(self,snapshot_id=None):
         presets=json.loads((CONTRACT_ROOT/'ui_presets.json').read_text())['presets']
         from .registry import REGISTRY_V2
-        extra={}
+        extra={'current_snapshot_id': None} if snapshot_id is None else {}
         from .automation_query import available,_store
+        if snapshot_id is not None and not available(self.root,snapshot_id):
+            raise ServiceError('Snapshot unavailable','not_found',404)
         if available(self.root,snapshot_id):
             store=_store(self);sid=store._binding(snapshot_id)['snapshot_id']
             manifest=self._query_snapshot(store,sid)
             if manifest['revision']=='catalog-snapshot-v3':
-                extra=dict(registry_v3=manifest['registry'],request_revision='catalog-query-v3',snapshot_id=sid,reserve_policy=manifest['reserve_policy'])
+                extra.update(registry_v3=manifest['registry'],request_revision='catalog-query-v3',snapshot_id=sid,reserve_policy=manifest['reserve_policy'])
+            if snapshot_id is None:
+                extra['current_snapshot_id']=sid
         return dict(ok=True,**extra,registry_v2=REGISTRY_V2,nether_near_radii=[64,128,256],registry={k:REGISTRY[k] for k in ('categories','features')},presets=presets,
             profiles=[{'id':p} for p in PROFILES],border_sides=list(SIDES),near_radii=list(RADII),
             anchor_modes=['recommended','origin'],max_rows=12,max_compare=4,evidence_label=EVIDENCE)
 
-    def snapshots(self):
+    def snapshots(self,snapshot_id=None):
+        if snapshot_id is not None:
+            from .automation_query import available,_store,_info_fields
+            if not available(self.root,snapshot_id):
+                raise ServiceError('Snapshot unavailable','not_found',404)
+            return dict(ok=True,snapshots=[_info_fields(self._query_snapshot(_store(self),snapshot_id),snapshot_id)])
         from .automation_query import available,info,_store
         rows=[]
         if self.root is not None:

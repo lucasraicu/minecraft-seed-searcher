@@ -1,0 +1,139 @@
+[core_check] Starting validation...
+[core_check] tsconfig: /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tsconfig.core.json
+[core_check] Running strict TypeScript type checking...
+[core_check] TypeScript strict type check PASSED (0 errors).
+[core_check] Compiling with esbuild...
+[core_check] Compilation succeeded -> /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated
+[core_check] Running unit tests...
+[core_check] Found 7 test files:
+  - engine_accounts_test.js
+  - engine_durability_repairs_test.js
+  - engine_earnings_test.js
+  - engine_failures_test.js
+  - engine_shops_test.js
+  - engine_teller_test.js
+  - storage_sharding_test.js
+▶ EconomyEngine - Accounts and Identities
+  ✔ creates and retrieves accounts with sanitized display names (3.58482ms)
+  ✔ queries account balances and derived diamond equivalent (0.743125ms)
+  ✔ credits offline accounts and persists changes across reconnects (2.781234ms)
+  ✔ computes accurate leaderboard rankings and top summaries (1.785314ms)
+✔ EconomyEngine - Accounts and Identities (10.697571ms)
+▶ EconomyEngine - Durability Repairs, Immutability & Fault Conservation
+  ✔ sideeffect-then-throw: uncertain error yields blocked incident without whole-item duping (10.293034ms)
+  ✔ partial add: escrows ONLY proven untouched remainder and conserves total quantity (2.723271ms)
+  ✔ fails storage at EACH generation boundary and reloads safely with complete referenced integrity (5.261503ms)
+  ✔ interrupted intent prevents reissue and startup fences unresolved operations (0.859896ms)
+  ✔ stock-full abandon/recovery safely assigns unsold lots to owner recovery and serializes with buy (5.082166ms)
+  ✔ enforces bounded recovery capacity guards (1.650978ms)
+  ✔ regression: partialwithnoremainder blocks incident without whole-item clone (1.356282ms)
+  ✔ regression: sideeffectthrowtotalphysicalquantity (nonclaimable duplicate counts) (1.582033ms)
+  ✔ regression: restarttwice+tryallmutators persists fences and blocks unsafe mutations (1.990992ms)
+  ✔ regression: escrowthrow freezes gateway safely without uncaught escape (1.373518ms)
+  ✔ regression: capacityfull noeffects verifies capacity BEFORE modifying balances or escrow (1.666971ms)
+  ✔ regression: opaqueitempayloadsurvives verifies deep custom data preserves fidelity (4.003595ms)
+  ✔ regression: actualsideeffectthenportthrow +2restarts/mutations persists restrictions and conserves coins/items (4.660896ms)
+  ✔ regression: beforeeffectthrow +2restarts/mutations preserves clean state without leaks (2.326094ms)
+  ✔ regression: oldfenceafter>maxAuditLogEntries unrelatedoperations+2restarts preserves fence and never prunes unresolved (9.146545ms)
+✔ EconomyEngine - Durability Repairs, Immutability & Fault Conservation (56.136651ms)
+▶ Pending earnings, wealth and schema migration
+  ✔ credits offline sellers, ranks pending immediately, and collects once without changing wealth/reserve (10.838323ms)
+  ✔ rejects combined wealth overflow and takes available before pending (2.692472ms)
+  ✔ preserves competition ranks through collection with deterministic account tie ordering (1.347148ms)
+  ✔ migrates checksummed version 1 balances without retroactive pending or rewriting IDs (1.563566ms)
+  ✔ refuses malformed version 2 fields and bad version 1 reserve before any persistence (5.43409ms)
+  ✔ fences failed collection final commits across restart without duplicating proceeds (2.243837ms)
+✔ Pending earnings, wealth and schema migration (25.679289ms)
+▶ EconomyEngine - Concurrency, Stale UI, Failure Injection & Recovery
+  ✔ prevents double-purchase when two buyers race for the same lot (9.771667ms)
+  ✔ detects and rejects stale prices and stale revisions (2.375435ms)
+  ✔ fails closed on external ambiguity and preserves items in quarantine queue (3.126524ms)
+  ✔ guarantees 100% clone fidelity across inventory and escrow boundaries (2.970262ms)
+  ✔ admin forecloses stall and moves active lot items to owner quarantine queue (1.337527ms)
+  ✔ bounds rolling audit log and tracks before/after revisions (2.476435ms)
+  ✔ detects concurrent lock contention under deterministic resource locking (1.087494ms)
+✔ EconomyEngine - Concurrency, Stale UI, Failure Injection & Recovery (24.969721ms)
+▶ EconomyEngine - Stalls and Shop Listings
+  ✔ manages bank commissioning and decommission status (3.802782ms)
+  ✔ enforces 1 stall per account and stall claiming/renaming/abandoning (3.588645ms)
+  ✔ handles item listing, 20 lots limit, and partial-stack transfer semantics (28.110852ms)
+  ✔ rejects unsupported item types BEFORE removal from seller inventory (0.518651ms)
+  ✔ delists lots and restores items to seller inventory with capacity verification (1.573168ms)
+  ✔ buys lot, transfers coins to offline seller, conserves total money (1.814537ms)
+✔ EconomyEngine - Stalls and Shop Listings (40.970327ms)
+▶ EconomyEngine - Teller (1:10 Ratio, Leftovers & Conservation)
+  ✔ deposits diamonds at 1:10 ratio and preserves reserve invariant (3.625616ms)
+  ✔ rejects deposit if player lacks requested diamonds (0.785809ms)
+  ✔ withdraws diamonds with leftover remainder remaining in balance (2.050135ms)
+  ✔ rejects withdrawal if inventory has no capacity BEFORE taking coins (0.523799ms)
+  ✔ handles backed admin give and take in multiples of 10 preserving invariants (1.010512ms)
+✔ EconomyEngine - Teller (1:10 Ratio, Leftovers & Conservation) (9.452486ms)
+[FAIL] splits accounts across multiple shards when exceeding byte budget
+Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:
+
+false !== true
+
+    at new Promise (<anonymous>)
+    at Array.map (<anonymous>) {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'testCodeFailure',
+  cause: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated/tests/core/storage_sharding_test.js:37:12)
+      at Test.runInAsyncScope (node:async_hooks:206:9)
+      at Test.run (node:internal/test_runner/test:796:25)
+      at Test.start (node:internal/test_runner/test:702:17)
+      at node:internal/test_runner/test:1133:71
+      at node:internal/per_context/primordials:482:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:450:29)
+      at node:internal/per_context/primordials:482:9
+      at Array.map (<anonymous>) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual'
+  }
+}
+▶ Storage & Sharding - Byte Budgets, Generation, Corruption & Durability
+  ✖ splits accounts across multiple shards when exceeding byte budget (11.437906ms)
+    AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    
+    false !== true
+    
+        at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated/tests/core/storage_sharding_test.js:37:12)
+        at Test.runInAsyncScope (node:async_hooks:206:9)
+        at Test.run (node:internal/test_runner/test:796:25)
+        at Test.start (node:internal/test_runner/test:702:17)
+        at node:internal/test_runner/test:1133:71
+        at node:internal/per_context/primordials:482:82
+        at new Promise (<anonymous>)
+        at new SafePromise (node:internal/per_context/primordials:450:29)
+        at node:internal/per_context/primordials:482:9
+        at Array.map (<anonymous>) {
+      generatedMessage: true,
+      code: 'ERR_ASSERTION',
+      actual: false,
+      expected: true,
+      operator: 'strictEqual'
+    }
+
+[FAIL] Storage & Sharding - Byte Budgets, Generation, Corruption & Durability
+[Error [ERR_TEST_FAILURE]: 1 subtest failed] {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'subtestsFailed',
+  cause: '1 subtest failed'
+}
+  ✔ rejects corrupted JSON and enters read-only mode without wiping data (0.554569ms)
+  ✔ rejects unsupported future schema versions (0.281945ms)
+  ✔ tracks monotonic logical generation counter on commits (1.202611ms)
+✖ Storage & Sharding - Byte Budgets, Generation, Corruption & Durability (14.909382ms)
+
+==================================================
+[core_check] Test Summary: 47/49 passed (2 failed)
+[core_check] Total duration: 1.82s
+[core_check] Memory heap used: 58.60 MB
+==================================================

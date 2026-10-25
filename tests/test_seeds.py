@@ -17,7 +17,7 @@ def test_index_seeds_unique_and_reproducible():
     assert seed_from_index(0)==0
 
 def test_config_has_new_wood_requirement_and_bounded_grid():
-    c,_=load_config("runs/sweep-readiness/config/sweep.yaml")
+    c,_=load_config("tests/fixtures/sweep.yaml")
     assert not c["search"]["large_search_enabled"]
     assert not c["wood"]["island"]["abundance_required"]
     assert "abundant_accessible_wood_on_surrounding_land" in c["verification"]["final_required_checks"]

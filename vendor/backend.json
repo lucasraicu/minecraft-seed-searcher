@@ -4,16 +4,16 @@
   "source_archive_sha256": "289f3407e32a0fa980a296d057f3b54ba3c56b684f72ade2e5efbe487a8d3e99",
   "files": {
     "LICENSE": "894d391566a3bb235b1df6c278960b2083769076b0199a0a367c771b05a74120",
-    "biomenoise.c": "90f571a731665fde0ecbdcf274eeb2ce77f57e16e12be5a59174fc6be4447a33",
-    "biomenoise.h": "88bf0c88bd714e7a4ab1c56a9bbd75afeb439870d407e95a725a867350835492",
+    "biomenoise.c": "b2e1e9ba3034141332a77ef6858502d830dfa438cc32547467572932472c65fb",
+    "biomenoise.h": "2c525d07bcf26872d16c5a032cab44cb98dc0e432af0d7bca2e413101b26ad65",
     "biomes.c": "61cd1c00a30de610f2f86974db32e6c1a2c688bdacd285aa6228a930942fc92e",
     "biomes.h": "3231c509e8129d2f6782e8dcfa83fc4e039e688fdf5c0c6e24cbdaea17fe45a4",
-    "cave.c": "60e7cf3080d6e743b9d8b4b2c83d5806971e0980d801fce8f67bf444f15fb8ce",
-    "cave.h": "2b39e7e56ad3e76aca0d6566b94c69d437fd556ca210be2ece6cdcba2fec12b1",
-    "finders.c": "7a76a74fdb412673d54cdbb5bb35336e119d33085ae22b79fd2e42635d1d0315",
+    "cave.c": "29d2e5c2002c8ccf42700a6f992dd9253028f43260e1f6ef14b4acd71430ee3e",
+    "cave.h": "5b06d84e1adf1c0e2211e8b34f55c7d3bcc14a7015122572d61c51dbd939e7e4",
+    "finders.c": "df15ccffd1d806bf702a770a483bff71d1eaeed6f76e229929551ea48c33f152",
     "finders.h": "b91dae02e695274c32ac9f65423d40dcee967b99fe2336fbc29f6cf3a0fb1b78",
-    "generator.c": "4123a3a28c1298af8449cd11de1c4687ed4bcd87329b200a189fec9d665b6247",
-    "generator.h": "6f0a9ffef0a977cbf2ceb5c541dec513e14b4d65afbe008ad06efa3333b3e0f0",
+    "generator.c": "5dc4098d2927b1cc2bf0545dbeea6fe2806e4aa62683c5adb665126ef8e7b582",
+    "generator.h": "5b366ec16199ef8f8c27660f7c51bab93cae625815b1c154aea0296b488fe06b",
     "layers.c": "60274d97f424b898690297ba7dfad564499a337b708b5ea4961f46a5967a3c9a",
     "layers.h": "22bb14b45657a196e166c0bbebc122d736be81ea109b087dabb9766f1cea06a6",
     "mt.c": "d7ac7183f7816654815488624c29bc86c458bd9ae41f9b355d1171b83ef10fe0",
@@ -137,6 +137,43 @@
         "mt.c": {
           "upstream_sha256": "853e8b94e2fb024f2c9489d08144fa81e502d641bbb8f2f35c7b5d3b1a59358b",
           "patched_sha256": "d7ac7183f7816654815488624c29bc86c458bd9ae41f9b355d1171b83ef10fe0"
+        }
+      }
+    },
+    {
+      "id": "bedrock-block-y-voronoi-preliminary-surface-v1",
+      "reason": "Record the existing MC_26_50 block-Y climate sampling, preliminary surface and structure viability, and Bedrock Voronoi additions in the published source. Metadata reconciliation only; no algorithm changes.",
+      "base_commit": "84a83ba3ad23eb8b7190063581d997b7edbeff02",
+      "target_commit": "a5374ea3d2a2b21729fc9adbd7309dad8c761ee1",
+      "evidence": "reviews/audit-implementation-2026-10-22/M1_CONTEXT.md; reviews/pre-gpu-implementation-2026-10-22/REFERENCE_FREEZE.json",
+      "files": {
+        "biomenoise.c": {
+          "upstream_sha256": "90f571a731665fde0ecbdcf274eeb2ce77f57e16e12be5a59174fc6be4447a33",
+          "patched_sha256": "b2e1e9ba3034141332a77ef6858502d830dfa438cc32547467572932472c65fb"
+        },
+        "biomenoise.h": {
+          "upstream_sha256": "88bf0c88bd714e7a4ab1c56a9bbd75afeb439870d407e95a725a867350835492",
+          "patched_sha256": "2c525d07bcf26872d16c5a032cab44cb98dc0e432af0d7bca2e413101b26ad65"
+        },
+        "cave.c": {
+          "upstream_sha256": "60e7cf3080d6e743b9d8b4b2c83d5806971e0980d801fce8f67bf444f15fb8ce",
+          "patched_sha256": "29d2e5c2002c8ccf42700a6f992dd9253028f43260e1f6ef14b4acd71430ee3e"
+        },
+        "cave.h": {
+          "upstream_sha256": "2b39e7e56ad3e76aca0d6566b94c69d437fd556ca210be2ece6cdcba2fec12b1",
+          "patched_sha256": "5b06d84e1adf1c0e2211e8b34f55c7d3bcc14a7015122572d61c51dbd939e7e4"
+        },
+        "finders.c": {
+          "upstream_sha256": "7a76a74fdb412673d54cdbb5bb35336e119d33085ae22b79fd2e42635d1d0315",
+          "patched_sha256": "df15ccffd1d806bf702a770a483bff71d1eaeed6f76e229929551ea48c33f152"
+        },
+        "generator.c": {
+          "upstream_sha256": "4123a3a28c1298af8449cd11de1c4687ed4bcd87329b200a189fec9d665b6247",
+          "patched_sha256": "5dc4098d2927b1cc2bf0545dbeea6fe2806e4aa62683c5adb665126ef8e7b582"
+        },
+        "generator.h": {
+          "upstream_sha256": "6f0a9ffef0a977cbf2ceb5c541dec513e14b4d65afbe008ad06efa3333b3e0f0",
+          "patched_sha256": "5b366ec16199ef8f8c27660f7c51bab93cae625815b1c154aea0296b488fe06b"
         }
       }
     }

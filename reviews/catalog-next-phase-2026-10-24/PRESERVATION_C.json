@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "scope": "StageA/C delivery and partialB preservation; awaiting B cap decision; roadmap not complete",
+  "live_unchanged": true,
+  "snapshot_id": "cd76367cbd7a679322048d534821f3017e98c9d7f57e7569568f65183074109d",
+  "live_catalog": "paused/zerojobs",
+  "personal": "completed",
+  "pids": [
+    8918,
+    36961,
+    17880
+  ],
+  "other_changes_preserved": [],
+  "budgets": {
+    "A": {
+      "consumed_seconds": 670.6017018241109,
+      "cap_seconds": 1200,
+      "attempts": 17,
+      "failed_attempts": 0
+    },
+    "B": {
+      "consumed_seconds": 457.56265373399947,
+      "cap_seconds": 1200,
+      "attempts": 5,
+      "failed_attempts": 1
+    },
+    "C": {
+      "consumed_seconds": 638.1857957190368,
+      "cap_seconds": 900,
+      "attempts": 21,
+      "failed_attempts": 1
+    },
+    "tests": {
+      "consumed_seconds": 152.53741275190572,
+      "cap_seconds": 900,
+      "attempts": 10,
+      "failed_attempts": 2
+    }
+  }
+}

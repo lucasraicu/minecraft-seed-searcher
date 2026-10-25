@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "exit": 0,
+  "seconds": 1.034434278961271,
+  "source": "/Users/lucasraicu/Downloads/minecraft-catalog-serial-20261024/candidate",
+  "files": [
+    "tests/catalog/test_serial_costs.py"
+  ]
+}

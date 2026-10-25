@@ -25,7 +25,15 @@ def realm_runtime_pin(native_build=None,*,prototype=None):
             'record_adapter_sha256','record_sources_sha256','policy_sha256')}
 
 
-def checkpoint_observation(path, *, protocol=1):
+def _checkpoint_binding(execution):
+    return {'execution':digest(execution)}
+
+
+def checkpoint_observation(path, *, protocol=1, execution=None):
+    if execution is not None and execution.get('checkpoint')=='catalog-checkpoint-delta-v1':
+        if protocol!=2:raise ValueError('Delta checkpoints require protocol2')
+        from .checkpoint_store import read
+        return read(path,_checkpoint_binding(execution))
     path=verify_no_symlinks(path)
     if path.stat().st_size>32<<20:raise ValueError('Oversized checkpoint')
     value=json.loads(path.read_bytes())
@@ -44,7 +52,12 @@ def save_checkpoint(path,value):
     # The envelope and reader stay compatible; every progress callback still
     # flushes/fsyncs its file and parent directory before returning.
     from .registry import canonical_json
-    raw=canonical_json(value)
+    _save_checkpoint_bytes(path,canonical_json(value))
+
+
+def _save_checkpoint_bytes(path,raw):
+    """Internal sink for canonical bytes from the synchronous survey publisher."""
+    if not isinstance(raw,bytes):raise TypeError('Checkpoint payload must be immutable bytes')
     checksum=hashlib.sha256(raw).hexdigest().encode('ascii')
     atomic_bytes(path,b'{"observation":'+raw+b',"sha256":"'+checksum+b'"}')
 
@@ -97,6 +110,8 @@ def _child(checkpoint):
     path = verify_no_symlinks(checkpoint)
     if request.get('protocol',1)==2:
         return _child_v2(request,path,actual)
+    if 'execution' in (request.get('options') or {}):
+        raise ValueError('Native execution requires protocol2')
     previous = None
     if path.exists():
         if path.stat().st_size > 32 << 20:raise ValueError('Oversized checkpoint')
@@ -115,6 +130,10 @@ def _child(checkpoint):
 def extract_native(job, remaining_seconds, *, heartbeat=None, protocol=1, options=None):
     """Only the directly owned child process group is signaled; never a DB PID."""
     if type(protocol) is not int or protocol not in (1,2):raise ValueError('Unknown harvest protocol')
+    if 'execution' in (options or {}):
+        from .native_execution import validate_pin as validate_execution
+        validate_execution(options['execution'])
+        if protocol != 2:raise ValueError('Native execution requires protocol2')
     caps = job['caps']
     checkpoint = verify_no_symlinks(job['checkpoint'])
     checkpoint.parent.mkdir(parents=True, exist_ok=True)
@@ -133,15 +152,29 @@ def extract_native(job, remaining_seconds, *, heartbeat=None, protocol=1, option
     if previous != checkpoint and previous.exists() and not checkpoint.exists():
         if not previous.is_relative_to(root/'staging') or previous.stat().st_size > 32 << 20:
             raise ValueError('Invalid previous checkpoint')
-        value = checkpoint_observation(previous,protocol=protocol)
+        value = checkpoint_observation(previous,protocol=protocol,execution=(options or {}).get('execution'))
         if value['identity'] != job['identity']:raise ValueError('Checkpoint identity mismatch')
-        save_checkpoint(checkpoint, value)
+        old_settings=previous.with_suffix('.settings.json')
+        saved=json.loads(old_settings.read_bytes()).get('execution') if old_settings.is_file() else None
+        if saved != (options or {}).get('execution'):
+            raise ValueError('Previous checkpoint execution profile differs')
+        if 'execution' in (options or {}):
+            if not old_settings.is_file() or saved != options['execution']:
+                raise ValueError('Previous checkpoint execution profile differs')
+            atomic_json(checkpoint.with_suffix('.settings.json'),json.loads(old_settings.read_bytes()))
+        if (options or {}).get('execution',{}).get('checkpoint')=='catalog-checkpoint-delta-v1':
+            from .checkpoint_store import clone
+            clone(previous,checkpoint,_checkpoint_binding(options['execution']))
+        else:save_checkpoint(checkpoint,value)
     log = checkpoint.with_suffix('.log')
     verify_no_symlinks(log)
     seconds = min(float(remaining_seconds), caps['world_seconds'])
     if seconds <= 0:raise TimeoutError('Harvest wall budget exhausted')
     if tree_bytes(root) >= caps['output_bytes']:raise OSError('Harvest output cap reached')
     env = dict(os.environ)
+    if 'execution' in (options or {}):
+        env['KMP_BLOCKTIME']='0'
+        env['OMP_MAX_ACTIVE_LEVELS']='1'
     for key in ('OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','VECLIB_MAXIMUM_THREADS'):
         env[key] = '1'
     env['PYTHONPATH'] = str(Path(__file__).resolve().parents[2])
@@ -170,16 +203,19 @@ def extract_native(job, remaining_seconds, *, heartbeat=None, protocol=1, option
             if not checkpoint.is_file() or checkpoint.stat().st_size > 32 << 20:
                 raise ValueError('Missing or oversized harvest checkpoint')
             if tree_bytes(root) > caps['output_bytes']:raise OSError('Harvest output cap reached')
-            value=checkpoint_observation(checkpoint,protocol=protocol)
+            value=checkpoint_observation(checkpoint,protocol=protocol,execution=(options or {}).get('execution'))
             if value['identity']!=job['identity']:raise ValueError('Extraction identity mismatch')
             return require_complete(value,job['identity']) if protocol==1 else value
         except TimeoutError:
             if protocol!=2 or not checkpoint.exists():raise
             _stop_owned_child(process)
-            value=checkpoint_observation(checkpoint,protocol=2)
+            value=checkpoint_observation(checkpoint,protocol=2,execution=(options or {}).get('execution'))
             if value['identity']!=job['identity']:raise ValueError('Partial checkpoint identity differs')
             value['metrics']['resource_stop']='world_time_budget_exhausted'
-            save_checkpoint(checkpoint,value)
+            if (options or {}).get('execution',{}).get('checkpoint')=='catalog-checkpoint-delta-v1':
+                from .checkpoint_store import Writer
+                Writer(checkpoint,_checkpoint_binding(options['execution'])).commit(value)
+            else:save_checkpoint(checkpoint,value)
             return value
         finally:
             _stop_owned_child(process)
@@ -202,15 +238,26 @@ def _child_v2(request,path,actual):
     from ..realm.config import dynamic_v3_blueprint_config
     from ..realm.native_batch import Prototype
     options=request.get('options',{})
-    if set(options)-{'spawn','native_build','native_pin'} or not isinstance(options.get('spawn'),dict):
+    if set(options)-{'spawn','native_build','native_pin','accelerators','execution'} or not isinstance(options.get('spawn'),dict):
         raise ValueError('Configure a pinned spawn estimator before public automation')
+    if 'execution' in options:
+        from .native_execution import validate_pin as validate_execution
+        validate_execution(options['execution'])
+        from .native_execution import require_environment
+        require_environment(options['execution'])
+        if options['execution']['native_sha256'] != actual['native_sha256']:
+            raise ValueError('Execution native identity differs')
+        if 'accelerators' not in options:raise ValueError('Native execution requires qualified CPU accelerators')
+    if 'accelerators' in options:
+        from .accelerators import validate_pin
+        validate_pin(options['accelerators'])
     pin=options['spawn']
     if set(pin)!={'executable','binary_sha256','source_sha256'}:raise ValueError('Invalid estimator configuration')
     estimator=SpawnEstimator(**pin)
     started=time.monotonic();deadline=started+request['seconds']
     estimated=estimator.estimate(actual)
     anchor=dict(mode=estimated['mode'],coordinate=estimated['coordinate'],source_id=estimated['anchor_id'])
-    previous=checkpoint_observation(path,protocol=2) if path.exists() else None
+    previous=checkpoint_observation(path,protocol=2,execution=options.get('execution')) if path.exists() else None
     boxes=dict(overworld=list(ENVELOPE),nether=[-640,-640,640,640])
     pending_scopes=[]
     for dimension,center,half in [('overworld',anchor['coordinate'],4096),
@@ -220,12 +267,26 @@ def _child_v2(request,path,actual):
         if wanted[2]-wanted[0]<=14000 and wanted[3]-wanted[1]<=14000:boxes[dimension]=wanted
         else:pending_scopes.append(dict(dimension=dimension,bounds=wanted,reason='outlier_enrichment_budget'))
     if previous is not None and previous['bounds']!=boxes:raise ValueError('Resume survey bounds changed')
-    def checkpoint(value):save_checkpoint(path,value)
-    atomic_json(path.with_suffix('.settings.json'),dict(native_threads=1,numeric_threads=1,
-        nice=os.getpriority(os.PRIO_PROCESS,0),protocol=2))
-    with Backend(actual['seed']) as backend:
+    if previous is not None:
+        settings=path.with_suffix('.settings.json')
+        saved=json.loads(settings.read_bytes()).get('execution') if settings.is_file() else None
+        if saved != options.get('execution'):
+            raise ValueError('Checkpoint execution profile differs')
+    writer=None
+    if options.get('execution',{}).get('checkpoint')=='catalog-checkpoint-delta-v1':
+        from .checkpoint_store import Writer
+        writer=Writer(path,_checkpoint_binding(options['execution']))
+    def checkpoint(value,*,reset_dimensions=()):
+        if writer is not None:writer.commit(value,reset_dimensions=reset_dimensions)
+        else:save_checkpoint(path,value)
+    atomic_json(path.with_suffix('.settings.json'),dict(native_threads=options.get('execution',{}).get('threads',1),numeric_threads=1,
+        nice=os.getpriority(os.PRIO_PROCESS,0),protocol=2,
+        **({'execution':options['execution']} if 'execution' in options else {})))
+    with Backend(actual['seed'], **({'threads':options['execution']['threads']} if 'execution' in options else {})) as backend:
         obs=extract_observation_v2(actual,backend,name_for_id=lambda bid:canonical(biome_name(bid)),
-            previous=previous,anchors=previous['anchors'] if previous is not None else [anchor],bounds=boxes,on_progress=checkpoint)
+            previous=previous,anchors=previous['anchors'] if previous is not None else [anchor],bounds=boxes,
+            **({'_checkpoint_state':checkpoint} if writer is not None else
+               ({'_checkpoint_bytes':lambda raw:_save_checkpoint_bytes(path,raw)} if 'execution' in options else {'on_progress':checkpoint})))
         obs['metrics']['pending_scopes']=pending_scopes
         checkpoint(obs)
         from .realm_observations import extract_realm_inventory
@@ -253,10 +314,12 @@ def _child_v2(request,path,actual):
             checkpoint(obs)
         _realm_layers_v2(obs,backend,deadline,checkpoint)
         from .realm_evaluation import evaluate_large_realms
+        if 'accelerators' in options:
+            from .realm_evaluation_fast import evaluate_large_realms_fast as evaluate_large_realms
         if time.monotonic()<deadline:
             obs['realm']['larger_sizes']=evaluate_large_realms(obs,seconds=min(5,deadline-time.monotonic()))
             checkpoint(obs)
-        _refine_v2(obs,backend,path,deadline,checkpoint)
+        _refine_v2(obs,backend,path,deadline,checkpoint,execution=options.get('execution'))
         if time.monotonic()>=deadline or obs['metrics'].get('refinement',{}).get('reason')=='world_time_budget_exhausted':
             obs['metrics']['resource_stop']='world_time_budget_exhausted'
     validate_observation_v2(obs);checkpoint(obs)
@@ -304,7 +367,7 @@ def _refinement_biome_pending(product,anchor,index):
     return False
 
 
-def _refine_v2(obs,backend,path,deadline,checkpoint):
+def _refine_v2(obs,backend,path,deadline,checkpoint,*,execution=None):
     """Shared bounded tile queue, four-height coarse record pass, positive witnesses."""
     from .product_evaluation import DEFINITIONS,spawn_reference,structure_points
     from .geometry import inside,distance2
@@ -352,47 +415,62 @@ def _refine_v2(obs,backend,path,deadline,checkpoint):
                     if distance2(*nearest,a)<=r*r and inside(x,z,obs['bounds'][p['dimension']]) and inside(x+63,z+63,obs['bounds'][p['dimension']]):
                         tiles.append((distance2(x+32,z+32,a),x,z,y))
         requests.append((p,iter(sorted(tiles))))
-    progress=True
-    while progress and time.monotonic()<deadline:
-        progress=False
-        pending={p['id']:_refinement_biome_pending(p,spawn_reference(obs,p['dimension'])['coordinate'],indexed) for p,_ in requests}
-        for p,tiles in requests:
-            if not pending[p['id']]:continue
-            try:_,x,z,y=next(tiles)
-            except StopIteration:continue
-            progress=True
-            if time.monotonic()>=deadline:break
-            dimension=p['dimension']
-            context=dict(identity=obs['identity'],dimension=dimension,provider='procedural_model_v1',
-                observed_build=None,evidence_sha256=digest(['catalog-procedural-model-v2',obs['identity']]))
-            spec=dict(revision='catalog-refinement-job-v1',context=context,bounds=[x,z,x+64,z+64],y=y)
-            key=digest(spec);existing=q._path(key).exists()
-            if not existing and len(list(q.root.glob('*.json')))>=64:
-                meta['reason']='tile_budget_exhausted';checkpoint(obs);return
-            q.submit(context,[x,z,x+64,z+64],y)
-            result=q.result(key)
-            if result['status']!='complete':
-                seconds=min(60,int(deadline-time.monotonic()))
-                if seconds<1:meta['reason']='world_time_budget_exhausted';checkpoint(obs);return
-                execute_one(q,NativeProvider,seconds=seconds)
+    from contextlib import nullcontext
+    from .refinement_worker_fast import BulkNativeSession
+    # Session ownership covers every early return, timeout and failed queue write.
+    with (BulkNativeSession(obs['identity'],threads=execution['threads'])
+          if execution is not None else nullcontext()) as session:
+        progress=True
+        while progress and time.monotonic()<deadline:
+            progress=False
+            pending={p['id']:_refinement_biome_pending(p,spawn_reference(obs,p['dimension'])['coordinate'],indexed) for p,_ in requests}
+            for p,tiles in requests:
+                if not pending[p['id']]:continue
+                try:_,x,z,y=next(tiles)
+                except StopIteration:continue
+                progress=True
+                if time.monotonic()>=deadline:break
+                dimension=p['dimension']
+                context=dict(identity=obs['identity'],dimension=dimension,provider='procedural_model_v1',
+                    observed_build=None,evidence_sha256=digest(['catalog-procedural-model-v2',obs['identity']]))
+                spec=dict(revision='catalog-refinement-job-v1',context=context,bounds=[x,z,x+64,z+64],y=y)
+                key=digest(spec);existing=q._path(key).exists()
+                if not existing and len(list(q.root.glob('*.json')))>=64:
+                    meta['reason']='tile_budget_exhausted';checkpoint(obs);return
+                q.submit(context,[x,z,x+64,z+64],y)
                 result=q.result(key)
-            if result['status']!='complete':continue
-            tile=result['tile']
-            if tile['tile_id'] in loaded:continue
-            values=decode_tile(tile);best={};a=spawn_reference(obs,dimension)['coordinate']
-            for offset,bid in enumerate(values):
-                if bid is None:continue
-                px=x+offset%64;pz=z+offset//64
-                candidate=(distance2(px,pz,a),px,pz)
-                if bid not in best or candidate<best[bid]:best[bid]=candidate
-            for bid,(_,px,pz) in best.items():
-                obs['biome_names'][str(bid)]=canonical(biome_name(bid))
-                if (px,y,pz) not in known[dimension]:
-                    obs['biomes'][dimension].append([px,y,pz,bid]);known[dimension].add((px,y,pz))
-                    indexed[dimension][obs['biome_names'][str(bid)]].append((px,y,pz))
-            meta['tiles'].append(tile);loaded.add(tile['tile_id']);checkpoint(obs)
-    if time.monotonic()>=deadline:meta['reason']='world_time_budget_exhausted'
-    checkpoint(obs)
+                if result['status']!='complete':
+                    seconds=min(60,int(deadline-time.monotonic()))
+                    if seconds<1:meta['reason']='world_time_budget_exhausted';checkpoint(obs);return
+                    if execution is None:
+                        execute_one(q,NativeProvider,seconds=seconds)
+                    else:
+                        from .refinement_worker_fast import execute_one as execute_bulk
+                        try:
+                            execute_bulk(q,session,
+                                seconds=seconds,quantum=execution['quantum'])
+                        except TimeoutError:
+                            meta['reason']='world_time_budget_exhausted'
+                            checkpoint(obs)
+                            return
+                    result=q.result(key)
+                if result['status']!='complete':continue
+                tile=result['tile']
+                if tile['tile_id'] in loaded:continue
+                values=decode_tile(tile);best={};a=spawn_reference(obs,dimension)['coordinate']
+                for offset,bid in enumerate(values):
+                    if bid is None:continue
+                    px=x+offset%64;pz=z+offset//64
+                    candidate=(distance2(px,pz,a),px,pz)
+                    if bid not in best or candidate<best[bid]:best[bid]=candidate
+                for bid,(_,px,pz) in best.items():
+                    obs['biome_names'][str(bid)]=canonical(biome_name(bid))
+                    if (px,y,pz) not in known[dimension]:
+                        obs['biomes'][dimension].append([px,y,pz,bid]);known[dimension].add((px,y,pz))
+                        indexed[dimension][obs['biome_names'][str(bid)]].append((px,y,pz))
+                meta['tiles'].append(tile);loaded.add(tile['tile_id']);checkpoint(obs)
+        if time.monotonic()>=deadline:meta['reason']='world_time_budget_exhausted'
+        checkpoint(obs)
 
 
 def publish_observation(root, job, observation):

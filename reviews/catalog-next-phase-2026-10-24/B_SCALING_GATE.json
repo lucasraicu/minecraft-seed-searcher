@@ -1,0 +1,31 @@
+{
+  "status": "STAGE_B_PAUSED_FOR_AMENDMENT",
+  "reason": "Complete larger-root run plus coexistence will not fit approved B cap; normal per-campaign600s also at risk",
+  "fresh_seconds": 311.2148384900065,
+  "fresh_worlds_per_second": 0.038558572779573086,
+  "publication_seconds": [
+    1.5237776219146326,
+    3.454725151997991,
+    4.5805457880487666,
+    6.542276859981939,
+    8.412932249950245,
+    9.45742066402454,
+    11.053327047964558,
+    12.866983931977302,
+    14.606657480006106,
+    16.329713520011865,
+    18.515132845030166,
+    21.28978387604002
+  ],
+  "diagnostic_publication_growth_seconds_per_world": 1.7969096594659442,
+  "rough_larger_root12_job_projection_seconds": 828.7248204161984,
+  "projection_is_not_measured_throughput": true,
+  "stopped_owned_label": null,
+  "live_untouched": true,
+  "recommended_order": "A completed; B diagnostic completed; C optimization; finish B; D; E",
+  "no_budget_increase_requested": true,
+  "actual_larger_arm_failure": "Fixture restaging changed compressed CAS references; assertion stopped before native jobs.",
+  "fixture_copy_proof": "PASS: one historical world copied byte-identically with validated snapshot publication",
+  "processes_killed": false,
+  "B_spent_seconds": 350.4944671909325
+}

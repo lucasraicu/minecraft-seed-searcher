@@ -1,0 +1,227 @@
+{
+  "status": "PASS",
+  "run_id": "1ba394c78bde",
+  "image": {
+    "name": "bedrock-verification-poc:1.26.52.3",
+    "id": "sha256:cf479afd0ab8a8bb095f7aa71fd42064cf5ba7aff6c8a8f4f5503aac826511d8",
+    "prefix_verified": true
+  },
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "native-double-chest-v1",
+    "pairs": [
+      {
+        "facing": 2,
+        "a": {
+          "x": 4098,
+          "y": 260,
+          "z": 4098
+        },
+        "b": {
+          "x": 4099,
+          "y": 260,
+          "z": 4098
+        },
+        "sizes": [
+          54,
+          54
+        ],
+        "slots": [
+          {
+            "slot": 0,
+            "aliases": [
+              0
+            ],
+            "read": true
+          },
+          {
+            "slot": 26,
+            "aliases": [
+              26
+            ],
+            "read": true
+          },
+          {
+            "slot": 27,
+            "aliases": [
+              27
+            ],
+            "read": true
+          },
+          {
+            "slot": 53,
+            "aliases": [
+              53
+            ],
+            "read": true
+          }
+        ],
+        "method": "setPermutation",
+        "joined54": true
+      },
+      {
+        "facing": 3,
+        "a": {
+          "x": 4104,
+          "y": 260,
+          "z": 4098
+        },
+        "b": {
+          "x": 4105,
+          "y": 260,
+          "z": 4098
+        },
+        "sizes": [
+          54,
+          54
+        ],
+        "slots": [
+          {
+            "slot": 0,
+            "aliases": [
+              0
+            ],
+            "read": true
+          },
+          {
+            "slot": 26,
+            "aliases": [
+              26
+            ],
+            "read": true
+          },
+          {
+            "slot": 27,
+            "aliases": [
+              27
+            ],
+            "read": true
+          },
+          {
+            "slot": 53,
+            "aliases": [
+              53
+            ],
+            "read": true
+          }
+        ],
+        "method": "setPermutation",
+        "joined54": true
+      },
+      {
+        "facing": 4,
+        "a": {
+          "x": 4110,
+          "y": 260,
+          "z": 4098
+        },
+        "b": {
+          "x": 4110,
+          "y": 260,
+          "z": 4099
+        },
+        "sizes": [
+          54,
+          54
+        ],
+        "slots": [
+          {
+            "slot": 0,
+            "aliases": [
+              0
+            ],
+            "read": true
+          },
+          {
+            "slot": 26,
+            "aliases": [
+              26
+            ],
+            "read": true
+          },
+          {
+            "slot": 27,
+            "aliases": [
+              27
+            ],
+            "read": true
+          },
+          {
+            "slot": 53,
+            "aliases": [
+              53
+            ],
+            "read": true
+          }
+        ],
+        "method": "setPermutation",
+        "joined54": true
+      },
+      {
+        "facing": 5,
+        "a": {
+          "x": 4116,
+          "y": 260,
+          "z": 4098
+        },
+        "b": {
+          "x": 4116,
+          "y": 260,
+          "z": 4099
+        },
+        "sizes": [
+          54,
+          54
+        ],
+        "slots": [
+          {
+            "slot": 0,
+            "aliases": [
+              0
+            ],
+            "read": true
+          },
+          {
+            "slot": 26,
+            "aliases": [
+              26
+            ],
+            "read": true
+          },
+          {
+            "slot": 27,
+            "aliases": [
+              27
+            ],
+            "read": true
+          },
+          {
+            "slot": 53,
+            "aliases": [
+              53
+            ],
+            "read": true
+          }
+        ],
+        "method": "setPermutation",
+        "joined54": true
+      }
+    ],
+    "errors": [],
+    "passed": true
+  },
+  "errors": [],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 11.44,
+    "cumulative_sec": 316.85,
+    "cap_sec": 1800.0,
+    "exceeded": false
+  }
+}

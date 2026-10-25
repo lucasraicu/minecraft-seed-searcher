@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "archived_sqlite": "3.50.4",
+  "current_sqlite": "3.54.1",
+  "runId": "web-sweep-20261020-143452-e5161c27",
+  "candidatesFound": 1,
+  "loadedServerSourceSha256": "854a31adb02556fa3427ab3e4e3a809942d339ae3f82ae913737b09c44c0659a",
+  "limitations": [
+    "Archived server source matches live hash; remaining imported modules are archived files, not attested live module hashes.",
+    "Existing renderer uses current wall time for discoveredAt (server.py:1344); only that presentation field is excluded from reader comparison. Durable rows remain exact.",
+    "No live process restarted."
+  ]
+}
