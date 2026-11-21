@@ -1,5 +1,9 @@
 # Server framework — Bedrock 1.26.60.6
 
+New computer: follow the [Docker test-world installation and transfer procedure](../../docs/DOCKER_TEST_WORLD.md).
+Recorded running-state statements below describe historical verification; check
+Docker and the current host before assuming the test server is running now.
+
 **Active world: Framework 1.3.1 Empty Test 20261029**, freshly generated flat Creative world, no preplaced structures or old state. User specifically requested empty. Existing1.3.1packs and connection unchanged. See [fresh world verification](source/reviews/empty-framework-world-2026-10-29/VERIFICATION.json) and [setup notes](source/reviews/empty-framework-world-2026-10-29/README.md). Earlier world receipts below are historical.
 
 Current installed update: **economy1.3.1 setup usability and gazebo**, user-approved installation/restart verified2026-10-29. All19installedpacks/bothworldpacklists/4778pairedbackupfiles verified; startuphealthy/invarianttrue/zero discrepancy/noerrors. See [installation receipt](source/reviews/competitive-survival-2026-10-28/SETUP_USABILITY_INSTALLATION.json), [independent verification](source/reviews/competitive-survival-2026-10-28/SETUP_USABILITY_POST_INSTALLATION.json), and [operator guide](source/reviews/competitive-survival-2026-10-28/SETUP_USABILITY_OPERATOR_GUIDE.md). Actualphone/iPadacceptancepending. Thetownisstillbeingbuilt;final64mapsandDay0remainpending. Older1.1–1.3.0receipts below are historical.

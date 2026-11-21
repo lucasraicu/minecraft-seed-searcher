@@ -874,3 +874,24 @@ external state remains separate and current core failures remain open. This
 checkpoint does not complete outstanding gameplay, native, map, GPU or
 mathematical audit goals. A small follow-up documentation commit records this
 verification; verify remote HEAD after pushing it.
+
+### Docker test-world continuation procedure — 2026-11-21
+
+User requested Docker installation/test-world setup instructions as a follow-up
+to the authorized cross-computer checkpoint. Added `docs/DOCKER_TEST_WORLD.md`,
+linked from the continuation guide and version README. Covers supported Docker
+installation/amd64 considerations, exact image save/load and clean-stopped paired
+world/config/pack transfer, alternative hash-pinned engine build plus fresh flat
+Creative/Beta APIs export, current19-pack release hashes, NetherNet TCP/UDP and
+new-host Tailscale addressing, allowlist/operator access and startup/device checks.
+No server backup, restart, installation, native campaign or world mutation was
+performed. Docker inspect failed because the local daemon socket is unavailable;
+current running state and destination behavior are unverified, despite historical
+running receipts. Existing external properties/world metadata were read only.
+Verified11Bashblocks/7Pythonsnippets syntax; disposable offline fresh-world staging,
+all19packhashes/bothworldlists/networkrewrite and rejection of existing destination
+or invalidIP PASS. Real Docker save/load/build/network/client checks remain manual
+procedure steps, not a claimed runtime qualification. Prior core-test failures
+remain open. Documentation-only follow-up belongs to the authorized commit/push
+migration assignment; Git history and remote HEAD establish publication. No
+product-source fixes or approval changes.

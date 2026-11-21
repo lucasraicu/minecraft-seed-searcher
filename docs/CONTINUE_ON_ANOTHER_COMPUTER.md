@@ -84,6 +84,10 @@ are not portable. Frontend setup is documented in `web-ui/README.md`.
 
 ## State that a clone does not transfer
 
+For Docker installation, the exact test-world/image transfer, a fresh-world
+alternative, Tailscale networking and startup checks, follow
+[the Docker test-world procedure](DOCKER_TEST_WORLD.md).
+
 - Running servers, containers, their live world/player databases, private server
   configuration and backups outside the repository. The version README records
   the original server root. Use a proper server backup workflow for a world
