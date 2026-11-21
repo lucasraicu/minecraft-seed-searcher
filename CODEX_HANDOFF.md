@@ -865,6 +865,12 @@ stopped at core786/793,7failureentries(fourtests+threecontainingsuites); origina
 workspace freshly reproduced the SAME failures. Affected COWpublication count,
 withdrawalfundrouting,salesettlement; later npmtest suites not reached. No source
 fixes or new native runs. Whitespace check flags inherited vendor/report formatting;
-preserved historical files. Commit/push and remote-clone verification next; do not
-infer success until checked. This checkpoint does not complete outstanding
-gameplay, native, map, GPU or mathematical audit goals.
+preserved historical files. Checkpoint b9ebb2f6de5ec8b0cdb136f28cad211e94c04d52
+committed/pushed tomain; fresh shallow GitHubSSHclone independently verified:
+local/remote/cloneHEADidentical, original+cloneclean, all15796trackedfilespresent,
+sealedarchive3868hashesPASS, all582currenteconomyfiles byte-identical to tested
+cleanstagedsnapshot. Source can be cloned for continued development after setup;
+external state remains separate and current core failures remain open. This
+checkpoint does not complete outstanding gameplay, native, map, GPU or
+mathematical audit goals. A small follow-up documentation commit records this
+verification; verify remote HEAD after pushing it.

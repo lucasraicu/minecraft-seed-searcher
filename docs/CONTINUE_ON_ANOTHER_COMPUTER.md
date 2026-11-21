@@ -13,6 +13,13 @@ git log -1 --oneline
 GitHub SSH access is required for that URL. HTTPS is an alternative:
 `https://github.com/lucasraicu/minecraft-seed-searcher.git`.
 
+Checkpoint `b9ebb2f` was pushed and cloned freshly from GitHub on November 21,
+2026. The clone contained all 15,796 tracked files, matched the pushed commit,
+passed the frozen-archive verification and reproduced the exact 582 current
+economy files used for the clean-copy checks below. A subsequent documentation
+commit records this result. This confirms source transfer on the original Mac;
+the destination computer's OS, tools and credentials still need setup.
+
 Read `AGENTS.md` and `CODEX_HANDOFF.md` first. For current server development,
 also read `server-framework/1.26.60.6/README.md` and
 `server-framework/1.26.60.6/source/CODEX_HANDOFF.md`. The current server source
