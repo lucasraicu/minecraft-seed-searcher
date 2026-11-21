@@ -1,0 +1,27 @@
+{
+	"format_version": "1.10.0",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "pntmc:cave_stalker",
+			"materials": { "default": "entity_alphatest" },
+			"textures": {
+				"default": "textures/pntmcstalkers/stalkers/cave_stalker"
+			},
+			"geometry": {
+				"default": "geometry.pntmc_sp_1"
+			},
+			"render_controllers": ["controller.render.pntmc_cave_stalker"],
+			"animations": {
+				"look_at_target": "animation.pntmc_stalker.look_at_target",
+				"normaldespawn": "animation.pntmc_stalker.normaldespawn"
+			},
+			"scripts": {
+				"scale": "1.8",
+				"animate": [
+					"look_at_target",
+					{ "normaldespawn": "query.property('pntmc:anim') == 1" }
+				]
+			}
+		}
+	}
+}

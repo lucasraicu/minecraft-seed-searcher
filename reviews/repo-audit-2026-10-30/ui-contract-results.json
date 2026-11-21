@@ -1,0 +1,67 @@
+[
+  {
+    "test": "tests/test_catalog_accuracy_ui.cjs",
+    "exit": 0,
+    "seconds": 0.83
+  },
+  {
+    "test": "tests/test_catalog_biome_expansion.cjs",
+    "exit": 0,
+    "seconds": 0.824
+  },
+  {
+    "test": "tests/test_catalog_evidence_integration.cjs",
+    "exit": 0,
+    "seconds": 0.615
+  },
+  {
+    "test": "tests/test_catalog_evidence_ui.cjs",
+    "exit": 0,
+    "seconds": 0.399
+  },
+  {
+    "test": "tests/test_catalog_evidence_validation.cjs",
+    "exit": 0,
+    "seconds": 0.35
+  },
+  {
+    "test": "tests/test_catalog_pillar_interactions.cjs",
+    "exit": 0,
+    "seconds": 0.456
+  },
+  {
+    "test": "tests/test_catalog_pillars.cjs",
+    "exit": 0,
+    "seconds": 0.561
+  },
+  {
+    "test": "tests/test_catalog_public_mode.cjs",
+    "exit": 0,
+    "seconds": 0.921
+  },
+  {
+    "test": "tests/test_catalog_public_ui.cjs",
+    "exit": 1,
+    "seconds": 1.043
+  },
+  {
+    "test": "tests/test_catalog_ui_contracts.cjs",
+    "exit": 0,
+    "seconds": 0.457
+  },
+  {
+    "test": "tests/test_catalog_v2_filters.cjs",
+    "exit": 0,
+    "seconds": 0.509
+  },
+  {
+    "test": "tests/test_catalog_v2_products.cjs",
+    "exit": 0,
+    "seconds": 0.78
+  },
+  {
+    "test": "tests/test_network_contracts.cjs",
+    "exit": 0,
+    "seconds": 0.78
+  }
+]

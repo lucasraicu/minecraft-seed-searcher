@@ -84,6 +84,9 @@ export const EXTERNAL_MILESTONES_STATUS: Record<string, ExternalMilestoneDiagnos
 
 export type ExternalMilestoneVerifier = (player: Player, eventData: unknown) => boolean;
 
+export type MilestoneConfirmedListener = (player: Player, milestoneId: string) => void;
+export type PendingRetryProvider = (player: Player) => void;
+
 interface ExternalHookEntry {
   readonly milestone: string;
   readonly verifier?: ExternalMilestoneVerifier;
@@ -107,9 +110,50 @@ export const ALLOWED_MILESTONE_IDS: readonly string[] = [
   "server_milestones:bounced_back",
   "server_milestones:nether_frontier",
   "server_milestones:open_for_business",
+  "server_milestones:market_maker",
+  "server_milestones:special_delivery",
+  "server_milestones:dont_blink",
+  "server_milestones:central_banker",
+  "server_milestones:back_in_stock",
+  "server_milestones:help_wanted",
+  "server_milestones:reliable_courier",
+  "server_milestones:back_from_the_dead",
 ] as const;
 
 export const ALLOWED_MILESTONE_SET = new Set<string>(ALLOWED_MILESTONE_IDS);
+
+export const MAX_CONFIRMED_MILESTONES = ALLOWED_MILESTONE_IDS.length;
+export const APPLICATION_UTF8_BUDGET = 1024;
+
+/**
+ * Calculates exact UTF-8 byte length of a string without Node Buffer or TextEncoder dependency.
+ */
+export function getUtf8ByteLength(str: string): number {
+  if (typeof str !== "string") return 0;
+  let bytes = 0;
+  const len = str.length;
+  for (let i = 0; i < len; i++) {
+    const code = str.charCodeAt(i);
+    if (code <= 0x7f) {
+      bytes += 1;
+    } else if (code <= 0x7ff) {
+      bytes += 2;
+    } else if (code >= 0xd800 && code <= 0xdbff) {
+      if (i + 1 < len) {
+        const next = str.charCodeAt(i + 1);
+        if (next >= 0xdc00 && next <= 0xdfff) {
+          bytes += 4;
+          i++;
+          continue;
+        }
+      }
+      bytes += 3;
+    } else {
+      bytes += 3;
+    }
+  }
+  return bytes;
+}
 
 export function normalizeMilestoneId(id: string): string {
   return id.startsWith("server_milestones:") ? id : `server_milestones:${id}`;
@@ -145,7 +189,7 @@ export class BAClient {
     if (!this.listenerInstalled) {
       this.listenerInstalled = true;
       system.afterEvents.scriptEventReceive.subscribe((event) => {
-        if (event.sourceType !== ScriptEventSource.Server || event.sourceEntity) return;
+        if (event.sourceType !== ScriptEventSource.Server || event.sourceEntity || (event as any).sourceBlock) return;
         if (event.id === "ba:ready") {
           if (this.registeredDefinitions) {
             this.sendRegistrationChunks(this.registeredDefinitions);
@@ -424,7 +468,122 @@ export const SERVER_MILESTONES_DEFINITIONS: BADefinitions = {
       frame: "goal",
       criteria: { list: { trigger: "event", event: "server_milestones:first_listing" } },
     },
+    {
+      id: "market_maker",
+      tab: "server_milestones",
+      parent: "open_for_business",
+      title: "Market Maker",
+      description: "Accumulate 500 coins in verified completed gross stall sales.",
+      icon: "textures/items/gold_ingot",
+      frame: "goal",
+      criteria: { gross_sales: { trigger: "event", event: "server_milestones:market_maker" } },
+    },
+    {
+      id: "special_delivery",
+      tab: "server_milestones",
+      parent: "welcome_to_smp",
+      title: "Special Delivery",
+      description: "Fulfill and deliver your first paid eligible Special Request.",
+      icon: "textures/items/bundle",
+      frame: "task",
+      criteria: { fulfilled_request: { trigger: "event", event: "server_milestones:special_delivery" } },
+    },
+    {
+      id: "dont_blink",
+      tab: "server_milestones",
+      parent: "welcome_to_smp",
+      title: "Don't Blink",
+      description: "Maintain eye contact with a Stalker mob in the Overworld until it retreats.",
+      icon: "textures/items/ender_pearl",
+      frame: "challenge",
+      criteria: { stalker_retreat: { trigger: "event", event: "server_milestones:dont_blink" } },
+    },
+    {
+      id: "central_banker",
+      tab: "server_milestones",
+      parent: "open_for_business",
+      title: "Central Banker",
+      description: "Accumulate 500 verified wealth coins across available, pending, and funded request rewards.",
+      icon: "textures/items/diamond",
+      frame: "challenge",
+      criteria: { verified_wealth: { trigger: "event", event: "server_milestones:central_banker" } },
+    },
+    {
+      id: "back_in_stock",
+      tab: "server_milestones",
+      parent: "open_for_business",
+      title: "Back in Stock",
+      description: "Complete the first delivered sale of an auto-refilled restocked bundle.",
+      icon: "textures/items/hopper",
+      frame: "task",
+      criteria: { auto_restock_sale: { trigger: "event", event: "server_milestones:back_in_stock" } },
+    },
+    {
+      id: "help_wanted",
+      tab: "server_milestones",
+      parent: "special_delivery",
+      title: "Help Wanted",
+      description: "Have your own posted request fulfilled and paid by another player.",
+      icon: "textures/items/sign",
+      frame: "task",
+      criteria: { request_paid: { trigger: "event", event: "server_milestones:help_wanted" } },
+    },
+    {
+      id: "reliable_courier",
+      tab: "server_milestones",
+      parent: "special_delivery",
+      title: "Reliable Courier",
+      description: "Complete 5 distinct job requests total (same poster allowed).",
+      icon: "textures/items/feather",
+      frame: "goal",
+      criteria: { requests_completed: { trigger: "event", event: "server_milestones:reliable_courier" } },
+    },
+    {
+      id: "back_from_the_dead",
+      tab: "server_milestones",
+      parent: "welcome_to_smp",
+      title: "Back from the Dead",
+      description: "Use a Grave Key on your own nonempty grave to release stored items.",
+      icon: "textures/items/totem",
+      frame: "goal",
+      criteria: { grave_released: { trigger: "event", event: "server_milestones:back_from_the_dead" } },
+    },
   ],
+  english: {
+    "server_milestones.title": "Server Milestones",
+    "server_milestones:welcome_to_smp.title": "Welcome to the SMP",
+    "server_milestones:welcome_to_smp.description": "Join the server and step into the central starter town.",
+    "server_milestones:loud_and_clear.title": "Loud & Clear",
+    "server_milestones:loud_and_clear.description": "Successfully link your account to VCMC proximity voice chat.",
+    "server_milestones:night_owl.title": "Night Owl",
+    "server_milestones:night_owl.description": "Sleep in a bed and help skip the night under the 25% sleep rule.",
+    "server_milestones:staking_your_claim.title": "Staking Your Claim",
+    "server_milestones:staking_your_claim.description": "Sleep in a bed at your own homestead outside the starter town (>200m).",
+    "server_milestones:edge_of_known_world.title": "Edge of the Known World",
+    "server_milestones:edge_of_known_world.description": "Discover and approach the Overworld 2048x2048 world border.",
+    "server_milestones:bounced_back.title": "Bounced Back",
+    "server_milestones:bounced_back.description": "Get safely repelled by the world border particle wall.",
+    "server_milestones:nether_frontier.title": "Nether Frontier",
+    "server_milestones:nether_frontier.description": "Reach the outer edge of the 1024x1024 Nether boundary.",
+    "server_milestones:open_for_business.title": "Open for Business",
+    "server_milestones:open_for_business.description": "List your first item lot for sale in a Central Bank market stall.",
+    "server_milestones:market_maker.title": "Market Maker",
+    "server_milestones:market_maker.description": "Accumulate 500 coins in verified completed gross stall sales.",
+    "server_milestones:special_delivery.title": "Special Delivery",
+    "server_milestones:special_delivery.description": "Fulfill and deliver your first paid eligible Special Request.",
+    "server_milestones:dont_blink.title": "Don't Blink",
+    "server_milestones:dont_blink.description": "Maintain eye contact with a Stalker mob in the Overworld until it retreats.",
+    "server_milestones:central_banker.title": "Central Banker",
+    "server_milestones:central_banker.description": "Accumulate 500 verified wealth coins across available, pending, and funded request rewards.",
+    "server_milestones:back_in_stock.title": "Back in Stock",
+    "server_milestones:back_in_stock.description": "Complete the first delivered sale of an auto-refilled restocked bundle.",
+    "server_milestones:help_wanted.title": "Help Wanted",
+    "server_milestones:help_wanted.description": "Have your own posted request fulfilled and paid by another player.",
+    "server_milestones:reliable_courier.title": "Reliable Courier",
+    "server_milestones:reliable_courier.description": "Complete 5 distinct job requests total (same poster allowed).",
+    "server_milestones:back_from_the_dead.title": "Back from the Dead",
+    "server_milestones:back_from_the_dead.description": "Use a Grave Key on your own nonempty grave to release stored items.",
+  },
 };
 
 /**
@@ -438,6 +597,8 @@ export class ServerMilestonesCompanion {
   private readonly confirmedMilestones = new Set<string>();
   private readonly sleepCandidates = new Map<string, SleepCandidate>();
   private readonly proximityGrantAttempts = new Map<string, number>();
+  private readonly milestoneConfirmedListeners: MilestoneConfirmedListener[] = [];
+  private readonly pendingRetryProviders: PendingRetryProvider[] = [];
   private lastTimeOfDay = -1;
 
   constructor(platform: EconomyPlatform) {
@@ -481,7 +642,7 @@ export class ServerMilestonesCompanion {
 
     // Script event listener for registered external integration hooks
     system.afterEvents.scriptEventReceive.subscribe((event) => {
-      if (event.sourceType !== ScriptEventSource.Server || event.sourceEntity) return;
+      if (event.sourceType !== ScriptEventSource.Server || event.sourceEntity || (event as any).sourceBlock) return;
       this.handleExternalScriptEvent(event.id, event.message);
     });
 
@@ -511,6 +672,32 @@ export class ServerMilestonesCompanion {
       ? milestoneId
       : `server_milestones:${milestoneId}`;
     this.externalHooks.set(scriptEventId, { milestone: cleanMilestone, verifier });
+  }
+
+  public onMilestoneConfirmed(callback: MilestoneConfirmedListener): void {
+    this.milestoneConfirmedListeners.push(callback);
+  }
+
+  public registerPendingRetryProvider(provider: PendingRetryProvider): void {
+    this.pendingRetryProviders.push(provider);
+  }
+
+  public grantMilestone(player: Player, milestoneId: string): boolean {
+    if (!player.isValid) return false;
+    const cleanId = normalizeMilestoneId(milestoneId);
+    if (!ALLOWED_MILESTONE_SET.has(cleanId)) return false;
+    return this.ba.grant(player, cleanId);
+  }
+
+  public notifyMilestoneConfirmed(player: Player, milestoneId: string): void {
+    const cleanId = normalizeMilestoneId(milestoneId);
+    for (const listener of this.milestoneConfirmedListeners) {
+      try {
+        listener(player, cleanId);
+      } catch {
+        // Safe fail-closed: listener errors do not disrupt companion
+      }
+    }
   }
 
   /**
@@ -583,19 +770,29 @@ export class ServerMilestonesCompanion {
   }
 
   /**
-   * Retries awarding Milestone #8 if the account has firstListingMilestonePending set to true.
+   * Retries awarding Milestone #8 if the account has firstListingMilestonePending set to true,
+   * and runs registered vendor pending retry providers for online players.
    */
   public retryPendingMilestone(player: Player): void {
     if (!player.isValid) return;
     try {
       const accountId = this.platform.account(player);
-      if (!accountId) return;
-      const acc = this.platform.engine.getAccount(accountId);
-      if (acc && acc.firstListingMilestonePending) {
-        this.awardMilestone8(player, accountId);
+      if (accountId) {
+        const acc = this.platform.engine.getAccount(accountId);
+        if (acc && acc.firstListingMilestonePending) {
+          this.awardMilestone8(player, accountId);
+        }
       }
     } catch {
       // Engine or account lookup not ready
+    }
+
+    for (const provider of this.pendingRetryProviders) {
+      try {
+        provider(player);
+      } catch {
+        // Ignore provider errors
+      }
     }
   }
 
@@ -614,16 +811,23 @@ export class ServerMilestonesCompanion {
       const holder = player as unknown as { getDynamicProperty?: (id: string) => unknown };
       if (typeof holder.getDynamicProperty !== "function") return result;
       const raw = holder.getDynamicProperty(CONFIRMED_MILESTONES_PROPERTY);
-      if (typeof raw !== "string" || raw.length === 0 || raw.length > 1024) return result;
+      if (
+        typeof raw !== "string" ||
+        raw.length === 0 ||
+        raw.length > APPLICATION_UTF8_BUDGET ||
+        getUtf8ByteLength(raw) > APPLICATION_UTF8_BUDGET
+      ) {
+        return result;
+      }
 
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length <= 8) {
+      if (Array.isArray(parsed) && parsed.length <= MAX_CONFIRMED_MILESTONES) {
         for (const item of parsed) {
           if (typeof item === "string") {
             const normalized = normalizeMilestoneId(item);
             if (ALLOWED_MILESTONE_SET.has(normalized)) {
               result.add(normalized);
-              if (result.size >= 8) break;
+              if (result.size >= MAX_CONFIRMED_MILESTONES) break;
             }
           } 
         }
@@ -634,10 +838,10 @@ export class ServerMilestonesCompanion {
     return result;
   }
 
-  public persistConfirmedMilestone(player: Player, milestoneId: string): void {
-    if (!player.isValid) return;
+  public persistConfirmedMilestone(player: Player, milestoneId: string): boolean {
+    if (!player.isValid) return false;
     const normalized = normalizeMilestoneId(milestoneId);
-    if (!ALLOWED_MILESTONE_SET.has(normalized)) return;
+    if (!ALLOWED_MILESTONE_SET.has(normalized)) return false;
 
     try {
       const holder = player as unknown as { setDynamicProperty?: (id: string, val: unknown) => void };
@@ -645,16 +849,34 @@ export class ServerMilestonesCompanion {
         console.warn(
           `[ServerMilestones] setDynamicProperty unavailable on player ${player.id}. Milestone '${normalized}' retained in memory only.`
         );
-        return;
+        return false;
       }
       const existing = this.loadPersistedMilestones(player);
       existing.add(normalized);
       const serialized = JSON.stringify(Array.from(existing));
+      if (
+        serialized.length > APPLICATION_UTF8_BUDGET ||
+        getUtf8ByteLength(serialized) > APPLICATION_UTF8_BUDGET
+      ) {
+        console.warn(
+          `[ServerMilestones] Serialized confirmed milestones exceeded ${APPLICATION_UTF8_BUDGET} bytes for player ${player.id}. Retained in memory only.`
+        );
+        return false;
+      }
       holder.setDynamicProperty(CONFIRMED_MILESTONES_PROPERTY, serialized);
+      const readback = this.loadPersistedMilestones(player);
+      if (!readback.has(normalized)) {
+        console.warn(
+          `[ServerMilestones] Readback verification failed for player ${player.id} milestone '${normalized}'. Retained in memory only.`
+        );
+        return false;
+      }
+      return true;
     } catch (err) {
       console.warn(
         `[ServerMilestones] Failed to persist dynamic property for player ${player.id}: ${err instanceof Error ? err.message : String(err)}. Retained in memory only.`
       );
+      return false;
     }
   }
 
@@ -685,6 +907,7 @@ export class ServerMilestonesCompanion {
   /**
    * Handles incoming ba:completed events.
    * Persists trusted BA completed acks for allowed milestones and clears pending milestone #8.
+   * For other milestones with registered confirmation listeners, notifies them after verified durable persistence.
    */
   private handleCompletedEvent(event: BACompletedEvent): void {
     const rawId = typeof event.id === "string" ? event.id : "";
@@ -698,33 +921,41 @@ export class ServerMilestonesCompanion {
     const dedupeKey = `${player.id}:${normalized}`;
     const wasAlreadyConfirmed = this.confirmedMilestones.has(dedupeKey);
     this.confirmedMilestones.add(dedupeKey);
-    this.persistConfirmedMilestone(player, normalized);
+    const persisted = this.persistConfirmedMilestone(player, normalized);
+    if (!persisted && typeof (player as any).setDynamicProperty === "function") {
+      this.confirmedMilestones.delete(dedupeKey);
+    }
 
-    if (normalized !== "server_milestones:open_for_business") {
+    if (normalized === "server_milestones:open_for_business") {
+      try {
+        const accountId = this.platform.account(player);
+        if (!accountId) return;
+
+        const account = this.platform.engine.getAccount(accountId);
+        if (!account) return;
+
+        if (account.firstListingMilestonePending) {
+          if (wasAlreadyConfirmed) {
+            this.platform.engine.clearMilestonePending(accountId);
+            return;
+          }
+
+          const cleared = this.platform.engine.clearMilestonePending(accountId);
+          if (!cleared.ok) return;
+          player.sendMessage(
+            "§a[Milestone Unlocked] §2Open for Business!§r Your first listing is live in the Central Bank."
+          );
+        }
+      } catch {
+        // Engine error during clear
+      }
       return;
     }
 
-    try {
-      const accountId = this.platform.account(player);
-      if (!accountId) return;
-
-      const account = this.platform.engine.getAccount(accountId);
-      if (!account) return;
-
-      if (account.firstListingMilestonePending) {
-        if (wasAlreadyConfirmed) {
-          this.platform.engine.clearMilestonePending(accountId);
-          return;
-        }
-
-        const cleared = this.platform.engine.clearMilestonePending(accountId);
-        if (!cleared.ok) return;
-        player.sendMessage(
-          "§a[Milestone Unlocked] §2Open for Business!§r Your first listing is live in the Central Bank."
-        );
-      }
-    } catch {
-      // Engine error during clear
+    // Only notify vendor completion / ACK listeners if confirmed DP was read back successfully (durable)
+    const isDurable = this.loadPersistedMilestones(player).has(normalized);
+    if (isDurable) {
+      this.notifyMilestoneConfirmed(player, normalized);
     }
   }
 
@@ -910,7 +1141,7 @@ export class ServerMilestonesCompanion {
   }
 
   /**
-   * Handles registered external script events for Milestones #2 and #6.
+   * Handles registered external script events for external milestone hooks.
    */
   private handleExternalScriptEvent(eventId: string, message: string, sourceEntity?: unknown): void {
     const hook = this.externalHooks.get(eventId);
@@ -922,8 +1153,12 @@ export class ServerMilestonesCompanion {
     } else {
       try {
         const parsed = JSON.parse(message);
-        if (parsed.player) {
-          player = world.getAllPlayers().find((p) => p.name === parsed.player || p.id === parsed.player);
+        const pid = typeof parsed.playerId === "string" ? parsed.playerId : "";
+        const pname = typeof parsed.player === "string" ? parsed.player : "";
+        if (pid) {
+          player = world.getAllPlayers().find((p) => p.id === pid);
+        } else if (pname) {
+          player = world.getAllPlayers().find((p) => p.name === pname || p.id === pname);
         }
       } catch {
         // Not a JSON payload
@@ -931,6 +1166,12 @@ export class ServerMilestonesCompanion {
     }
 
     if (!player || !player.isValid) return;
+
+    // If milestone is already confirmed durably, run confirmation cleanup and do not grant again
+    if (this.loadPersistedMilestones(player).has(hook.milestone)) {
+      this.notifyMilestoneConfirmed(player, hook.milestone);
+      return;
+    }
 
     if (hook.verifier) {
       let eventData: unknown = message;

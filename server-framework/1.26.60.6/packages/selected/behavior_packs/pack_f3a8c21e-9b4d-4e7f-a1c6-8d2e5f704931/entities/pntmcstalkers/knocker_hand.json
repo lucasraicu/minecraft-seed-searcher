@@ -1,0 +1,52 @@
+{
+	"format_version": "1.21.0",
+	"minecraft:entity": {
+		"description": {
+			"identifier": "pntmc:knocker_hand",
+			"is_spawnable": false,
+			"is_summonable": true,
+			"is_experimental": false,
+			"properties": {
+				"pntmc:hand_slot": {
+					"type": "int",
+					"range": [0, 2],
+					"default": 1,
+					"client_sync": true
+				},
+				"pntmc:hand_side": {
+					"type": "int",
+					"range": [-1, 1],
+					"default": 0,
+					"client_sync": true
+				},
+				"pntmc:hand_slide": {
+					"type": "int",
+					"range": [0, 14],
+					"default": 0,
+					"client_sync": true
+				}
+			}
+		},
+		"component_groups": {
+			"pntmc:despawn": { "minecraft:instant_despawn": {} }
+		},
+		"components": {
+			"minecraft:type_family": {
+				"family": ["pntmc", "knocker_hand", "mob"]
+			},
+			"minecraft:health": { "value": 1, "max": 1 },
+			"minecraft:damage_sensor": {
+				"triggers": [{ "cause": "all", "deals_damage": false }]
+			},
+			"minecraft:knockback_resistance": { "value": 1 },
+			"minecraft:collision_box": { "width": 0, "height": 0 },
+			"minecraft:physics": { "has_gravity": false, "has_collision": false },
+			"minecraft:pushable": { "is_pushable": false, "is_pushable_by_piston": false },
+			"minecraft:behavior.float": { "priority": 0 },
+			"minecraft:conditional_bandwidth_optimization": {}
+		},
+		"events": {
+			"pntmc:despawn": { "add": { "component_groups": ["pntmc:despawn"] } }
+		}
+	}
+}

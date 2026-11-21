@@ -1,0 +1,9 @@
+{
+  "status": "PASS_OBSERVATIONS_ONLY",
+  "inputs": {
+    "server-addons/economy/tools/bedrock/native_arena_potions_probe.js": "6e0005c0bf5416c592a89f54b930023500a78904eb7847eee9d679f8c63c0280"
+  },
+  "bundleSha256": "4d549288328d31889e8afc4c329c3b5961e7c1b0e923dd598ce5b2321922d4fb",
+  "result": "reviews/colosseum-fix-implementation-2026-10-26/NATIVE_ARENA_POTION_OBSERVATIONS_20261027.json",
+  "productionSafetyQualified": false
+}

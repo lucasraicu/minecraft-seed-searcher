@@ -21,6 +21,17 @@ import {
 import type { EconomyPlatform } from "./types.js";
 import { getRankedLeaderboard } from "./leaderboard_ui.js";
 import { openAdminMenu } from "./admin_ui.js";
+import { handleCombatChatCommand } from "./combat_integration.js";
+import { getVerifiedWealthRanking } from "./verified_wealth_snapshot.js";
+import {
+  createDailyWealthAnnouncementScheduler,
+  createBedrockWorldDayPort,
+  createBedrockAudiencePort,
+  createBedrockBroadcastPort,
+  createBedrockDynamicPropertyStoragePort,
+  type RankedWealthEntry,
+  type RankingSnapshotResult,
+} from "./daily_wealth_announcements.js";
 
 // Rate limiting for !rich / !leaderboard (10 seconds cooldown per player)
 const richCooldowns = new Map<string, number>();
@@ -407,7 +418,19 @@ export function initializeChatAndBroadcasts(platform: EconomyPlatform): void {
         lower === "!balance" ||
         lower === "!bank" ||
         lower === "!shop" ||
-        lower === "!admin"
+        lower === "!admin" ||
+        lower === "!arena" ||
+        lower === "!colosseum" ||
+        lower === "!bounty" ||
+        lower === "!bounties" ||
+        lower === "!mega" ||
+        lower === "!lottery" ||
+        lower === "!daily" ||
+        lower === "!treasury" ||
+        lower === "!auction" ||
+        lower === "!auctionclaims" ||
+        lower === "!slayer" ||
+        lower === "!glory"
       ) {
         // CANCELED: suppress public chat broadcast of command
         ev.cancel = true;
@@ -424,22 +447,26 @@ export function initializeChatAndBroadcasts(platform: EconomyPlatform): void {
     // Players use native /economy:* custom slash commands instead
   }
 
-  // Periodic 30-minute public leaderboard broadcast (36,000 ticks = 30 minutes)
-  system.runInterval(() => {
-    // Only broadcast when players are online
-    if (world.getAllPlayers().length === 0) return;
+  // Daily-only world-day wealth announcement scheduler (observes world-day transitions every 20 ticks)
+  // Approved spec removes old 30-min parallel broadcast while preserving on-demand player command aliases.
+  try {
+    const dailyScheduler = createDailyWealthAnnouncementScheduler({
+      worldId: "overworld",
+      worldDayPort: createBedrockWorldDayPort(world),
+      audiencePort: createBedrockAudiencePort(world),
+      broadcastPort: createBedrockBroadcastPort(world),
+      rankingSnapshotPort: {
+        getWealthRanking(): RankingSnapshotResult {
+          return getVerifiedWealthRanking(platform);
+        },
+      },
+      storagePort: createBedrockDynamicPropertyStoragePort(world),
+    });
 
-    const data = getRankedLeaderboard(platform);
-    const top5 = data.entries.slice(0, 5);
-
-    let broadcast = `§6[SMP Wealth Registry]§r Top Account Holdings:\n`;
-    for (const e of top5) {
-      broadcast += ` §e#${e.rank} §f${e.displayName} §7— §6${e.coins.toLocaleString()} coins §7(§b${e.diamonds} dia§7)\n`;
-    }
-    broadcast += `§7Total Circulating Coins: §6${data.totalCoins.toLocaleString()} §7(§b${data.totalDiamonds.toLocaleString()} diamonds§7)`;
-
-    world.sendMessage(broadcast);
-  }, 36_000);
+    dailyScheduler.install();
+  } catch (err) {
+    console.warn(`[ECONOMY] Failed to initialize daily wealth scheduler: ${String(err)}`);
+  }
 }
 
 /**
@@ -507,6 +534,10 @@ function handleChatAlias(sender: Player, message: string, platform: EconomyPlatf
       );
       break;
     }
+
+    default:
+      void handleCombatChatCommand(sender, cmd);
+      break;
   }
 }
 
@@ -525,6 +556,14 @@ function executeLeaderboardCommand(player: Player | undefined, platform: Economy
       return;
     }
     richCooldowns.set(player.id, now);
+  }
+
+  const snapshot = getVerifiedWealthRanking(platform);
+  if (snapshot.status !== "healthy") {
+    const unavail = "§c[SMP Wealth Registry] Wealth rankings are temporarily unavailable.";
+    if (player && player.isValid) player.sendMessage(unavail);
+    else world.sendMessage(unavail);
+    return;
   }
 
   const data = getRankedLeaderboard(platform);

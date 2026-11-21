@@ -1,0 +1,11 @@
+{
+  "host_machine": "x86_64",
+  "docker_info": "x86_64 linux CPUs=4 Memory=8323657728",
+  "live_container_identity": "8a84c0c65a9b9b1c1fbd7d49aa84410cb9da5342e4a433a22defc9b505ef38c4 2026-10-25T19:16:03.789558002Z",
+  "probe_container_limits": {
+    "cpus": 4,
+    "memory": "4g",
+    "host_ports_published": false
+  },
+  "note": "Live test server remains running concurrently; global harness lock serializes probes. This is a matched local test environment, not a general hardware performance claim."
+}

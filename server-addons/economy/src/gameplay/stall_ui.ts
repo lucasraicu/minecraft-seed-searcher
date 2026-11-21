@@ -1,3 +1,4 @@
+import {openRestockMenu} from './restock_ui.js';
 /**
  * Central Bank & Player Economy — Market Stall UI & Shop Interactions
  * Implements stall claiming, owner listing (delist/reprice/list/abandon),
@@ -26,6 +27,8 @@ import {
   isPlayerInProximity,
 } from "./validation.js";
 import type { ServerMilestonesCompanion } from "./advancements.js";
+import { playTransactionSuccessFeedback,notifyMarketStorageFull } from "./transaction_feedback.js";
+import { requireBankAccess } from './bank_access.js';
 
 /**
  * Compares an original scanned ItemStack with a fresh ItemStack at listing confirmation.
@@ -70,6 +73,7 @@ export async function handleStallInteraction(
   milestonesCompanion?: ServerMilestonesCompanion
 ): Promise<void> {
   if (!player.isValid) return;
+  if (!requireBankAccess(player, platform)) return;
 
   const stallMeta = platform.bank.stallAt(block);
   if (!stallMeta) return;
@@ -93,6 +97,10 @@ export async function handleStallInteraction(
           "§cStall Inactive",
           "Market stall interactions are currently unavailable (bank maintenance, uncommissioned, or gateway paused)."
         );
+        return;
+      }
+      if (platform.services) {
+        player.sendMessage('§eVisit a bank teller → Bank Card Services to open your stall and receive your storage column.');
         return;
       }
       await handleClaimFlow(player, stallMeta.id, stallMeta.location, platform);
@@ -153,10 +161,11 @@ async function handleClaimFlow(
       `§eClaim Details:\n\n` +
       `§7Stall ID: §f${stallId}\n` +
       `§7Shop Name: §f${sanitized}\n` +
-      `§7Owner: §f${player.name}\n\n` +
+      `§7Owner: §f${player.name}\n` +
+      `§7Claim Fee: §610 coins §8(5 listing capacity)\n\n` +
       `§fClaim this market stall?`
     )
-    .button1("§aClaim Stall")
+    .button1("§aClaim Stall (10c)")
     .button2("§cCancel");
 
   const confirmRes: MessageFormResponse = await confirm.show(player);
@@ -198,37 +207,146 @@ async function handleOwnerMenu(
   const activeLotCount = stall.lotIds.filter(id=>platform.engine.getLedger().lots.get(id)?.status === "ACTIVE").length;
   const account = platform.engine.getAccount(stall.ownerAccountId);
   const grossSales = account?.lifetimeSalesCoins ?? 0;
+  const currentTier = stall.tier ?? 5;
+  const canUpgrade = currentTier < 20;
+  const nextTier = currentTier === 5 ? 10 : 20;
+  const upgradeCost = nextTier === 10 ? 10 : 20;
 
   const form = new ActionFormData()
     .title(`§6Stall: ${stall.displayName}`)
     .body(
       `§7Stall ID: §8${stall.stallId}\n` +
-      `§7Active Listings: §e${activeLotCount} / ${platform.engine.getConfig().maxLotsPerStall}\n` +
+      `§7Active Listings: §e${activeLotCount} / ${currentTier}\n` +
+      `§7Capacity Tier: §b${currentTier} Lots\n` +
       `§7Lifetime sales (since bank upgrade): §6${grossSales} coins\n\n` +
       `§fSelect a management action:`
     )
     .button("§aView Active Listings\n§8Reprice or delist items", "textures/items/book_written")
     .button("§6List New Lot\n§8Offer an item from inventory", "textures/items/emerald")
-    .button("§eRename Stall\n§8Update shop display name", "textures/items/sign")
-    .button("§cAbandon Stall\n§8Close shop and return goods", "textures/ui/cancel");
+    .button("§eRename Stall\n§8Update shop display name", "textures/items/sign");
+
+  if (canUpgrade) {
+    form.button(`§bUpgrade Capacity (${currentTier} → ${nextTier})\n§8Cost: ${upgradeCost} coins`, "textures/items/emerald");
+  }
+
+  form.button("§cAbandon Stall\n§8Close shop and return goods", "textures/ui/cancel");
+  if(platform.restock)form.button("§bAutomatic Restocking\n§8Templates and protected buffer stock", "textures/items/chest");
 
   const res: ActionFormResponse = await form.show(player);
   if (res.canceled || res.selection === undefined) return;
 
-  switch (res.selection) {
-    case 0:
-      await handleOwnerListingsList(player, stall, stallLocation, platform);
-      break;
-    case 1:
-      await handleOwnerCreateListing(player, stall, stallLocation, platform, milestonesCompanion);
-      break;
-    case 2:
-      await handleOwnerRename(player, stall, stallLocation, platform);
-      break;
-    case 3:
-      await handleOwnerAbandon(player, stall, stallLocation, platform);
-      break;
+  if (res.selection === 0) {
+    await handleOwnerListingsList(player, stall, stallLocation, platform);
+  } else if (res.selection === 1) {
+    await handleOwnerCreateListing(player, stall, stallLocation, platform, milestonesCompanion);
+  } else if (res.selection === 2) {
+    await handleOwnerRename(player, stall, stallLocation, platform);
+  } else if (canUpgrade && res.selection === 3) {
+    if (platform.services) {
+      player.sendMessage('§eVisit a bank teller → Bank Card Services to buy listing upgrades.');
+      return;
+    }
+    await handleOwnerUpgradeCapacity(player, stall, stallLocation, platform, nextTier, upgradeCost);
+  } else if(platform.restock&&res.selection===(canUpgrade?5:4)){
+    await openRestockMenu(player,platform,stall);
+  } else {
+    await handleOwnerAbandon(player, stall, stallLocation, platform);
   }
+}
+
+async function handleOwnerUpgradeCapacity(
+  player: Player,
+  stall: StallRecord,
+  stallLocation: { dimension: string; x: number; y: number; z: number },
+  platform: EconomyPlatform,
+  nextTier: number,
+  cost: number
+): Promise<void> {
+  if (!player.isValid) return;
+  if (!requireBankAccess(player, platform)) return;
+  if (!isPlayerInProximity(player, stallLocation, 8)) {
+    player.sendMessage("§cUpgrade failed: you moved too far from the market stall.");
+    return;
+  }
+  if (!platform.bank.canMutate(player)) {
+    player.sendMessage("§cUpgrade failed: bank conditions changed.");
+    return;
+  }
+
+  const initialAccountId = platform.account(player);
+  if (initialAccountId !== stall.ownerAccountId) {
+    player.sendMessage("§cUpgrade failed: only the stall owner can upgrade listing capacity.");
+    return;
+  }
+
+  const account = platform.engine.getAccount(initialAccountId);
+  if (!account || account.coins < cost) {
+    player.sendMessage(`§cInsufficient coins: Upgrading to ${nextTier} lots costs ${cost} coins, but you only have ${account?.coins ?? 0} coins.`);
+    return;
+  }
+
+  const currentStallRevision = stall.revision;
+  const currentStallTier = stall.tier ?? 5;
+  const quotedTier = nextTier;
+  const quotedCost = cost;
+  const requestNonce = String((account.lastUpgradeSequence ?? 0) + 1);
+
+  const confirm = new MessageFormData()
+    .title("§6Confirm Capacity Upgrade")
+    .body(
+      `§eUpgrade Stall Listing Capacity\n\n` +
+      `§7Current Capacity: §f${currentStallTier} lots\n` +
+      `§7Upgraded Capacity: §a${quotedTier} lots\n` +
+      `§7Upgrade Fee: §6${quotedCost} coins\n\n` +
+      `§fDeduct ${quotedCost} coins from your central bank balance to upgrade?`
+    )
+    .button1(`§aUpgrade (${quotedCost}c)`)
+    .button2("§cCancel");
+
+  const res = await confirm.show(player);
+  if (res.selection !== 0 || !player.isValid) return;
+
+  // REACQUIRE AFTER AWAIT
+  if (!isPlayerInProximity(player, stallLocation, 8)) {
+    player.sendMessage("§cUpgrade failed: you moved too far from the market stall.");
+    return;
+  }
+  if (!platform.bank.canMutate(player)) {
+    player.sendMessage("§cUpgrade failed: bank conditions changed.");
+    return;
+  }
+
+  const freshAccountId = platform.account(player);
+  if (freshAccountId !== stall.ownerAccountId) {
+    player.sendMessage("§cUpgrade failed: authenticated player account changed.");
+    return;
+  }
+
+  if (!requireBankAccess(player, platform)) {
+    player.sendMessage("§cUpgrade failed: bank card or access revoked.");
+    return;
+  }
+
+  const freshAccount = platform.engine.getAccount(freshAccountId);
+  if (!freshAccount || freshAccount.coins < quotedCost) {
+    player.sendMessage(`§cUpgrade failed: insufficient coins.`);
+    return;
+  }
+
+  const upgradeRes = platform.engine.upgradeStall(freshAccountId, stall.stallId, {
+    expectedTier: quotedTier,
+    expectedRevision: currentStallRevision,
+    expectedCost: quotedCost,
+    requestId: requestNonce,
+  });
+
+  if (!upgradeRes.ok) {
+    player.sendMessage(`§cUpgrade failed: ${upgradeRes.error.message}`);
+    return;
+  }
+
+  platform.bank.refreshDisplays();
+  player.sendMessage(`§a[Market Stall] Successfully upgraded stall capacity to §f${upgradeRes.value.newTier}§a lots!`);
 }
 
 /**
@@ -356,6 +474,15 @@ async function handleLotOptions(
     }
 
     const accountId = platform.account(player);
+    const restockTemplate=platform.restock?.templates().find(template=>template.currentLotId===lot.lotId&&template.owner===accountId);
+    if(restockTemplate&&platform.restock){
+      if(!requireBankAccess(player,platform))return;
+      try{
+        platform.restock.reprice(accountId,restockTemplate.id,restockTemplate.revision,lot.revision,validatedPrice.value,platform.restock.gateway.nextSequence(`restock_price:${accountId}`),Date.now());
+        platform.bank.refreshDisplays();player.sendMessage(`§aListing and future restock bundles repriced to ${validatedPrice.value} coins.`);
+      }catch(error){player.sendMessage(`§cReprice: ${String(error)}`);}
+      return;
+    }
     const repriceRes = platform.engine.repriceLot(
       accountId,
       lot.lotId,
@@ -420,8 +547,26 @@ async function handleOwnerCreateListing(
 ): Promise<void> {
   if (!player.isValid) return;
 
-  if (stall.lotIds.length >= 10) {
-    await showNotice(player, "§cListing Limit Reached", "This stall already has the maximum of 10 active listings.");
+  const ledger = platform.engine.getLedger();
+  const currentStall = ledger.stalls.get(stall.stallId) ?? stall;
+  let activeLotCount = 0;
+  for (const lotId of currentStall.lotIds) {
+    const lot = ledger.lots.get(lotId);
+    if (lot && lot.status === "ACTIVE") {
+      activeLotCount++;
+    }
+  }
+
+  const maxLots = currentStall.tier !== undefined
+    ? Math.min(currentStall.tier, platform.engine.getConfig().maxLotsPerStall)
+    : platform.engine.getConfig().maxLotsPerStall;
+
+  if (activeLotCount >= maxLots) {
+    await showNotice(
+      player,
+      "§cListing Limit Reached",
+      `This stall already has the maximum of ${maxLots} active listings.`
+    );
     return;
   }
 
@@ -582,6 +727,8 @@ async function handleOwnerCreateListing(
     player.sendMessage(
       `§a[Market Stall] Successfully listed §f${itemName} x${listingQty} §afor §6${listingPrice} coins (whole lot)§a!`
     );
+
+    notifyMarketStorageFull(player,platform,accountId);
 
     // Check Milestone #8 trigger!
     if (listRes.value.firstListingMilestonePending && milestonesCompanion) {
@@ -855,6 +1002,10 @@ async function handleBuyerPurchaseConfirmation(
       `§e[Market Stall] Purchase successful! However, your inventory had insufficient space for the item, so it was placed in the Central Bank recovery vault (Recovery ID: §8${buyRes.value.recoveryId}§e).`
     );
   } else {
+    playTransactionSuccessFeedback(player, platform, {
+      opId: buyRes.value.opId,
+      buyerAccountId: buyRes.value.buyerAccountId ?? freshBuyerAccountId,
+    }, { sound: "random.orb" });
     player.sendMessage(
       `§a[Market Stall] Successfully purchased §f${itemName} x${buyRes.value.count} §afor §6${buyRes.value.priceCoins} coins§a!`
     );

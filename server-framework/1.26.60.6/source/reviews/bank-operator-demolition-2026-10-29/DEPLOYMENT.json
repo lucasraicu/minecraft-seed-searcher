@@ -1,0 +1,25 @@
+{
+  "backup": "/Users/lucasraicu/Downloads/minecraft-framework-1.26.60.6-test-20261028/backup-before-operator-demolition-20261029",
+  "cleanStopExit": 0,
+  "edits": [
+    {
+      "path": "/Users/lucasraicu/Downloads/minecraft-framework-1.26.60.6-test-20261028/server/behavior_packs/pack_8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d/scripts/main.js",
+      "before": "9805b65199013078047cb89a4d92a31d6bd2fab2671897da96eec28398720840",
+      "after": "f0c690d7a23be1ae20868477554400f77284db19db8af78de21ceb30405a8f0c"
+    },
+    {
+      "path": "/Users/lucasraicu/Downloads/minecraft-framework-1.26.60.6-test-20261028/server/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/protection-manager.js",
+      "before": "b3542d74ba504a3101fbf99b8ee99f9fd122028127e743571c0bb29641e0d40f",
+      "after": "a91f1c054bfd317f85d35468083e4d6d1331acaedd30d9362f7064adcaa55716"
+    }
+  ],
+  "worldFilesUnchangedWhileStopped": true,
+  "status": "ENABLED",
+  "player": "ManualCoin7571",
+  "tag": "economy:bank_demolition",
+  "tagReadbackVerified": true,
+  "operatorReadbackVerified": true,
+  "startupHealthy": true,
+  "joinEndpointHTTP": 200,
+  "acceptance": "13 scoped permission/custody cases and strict TypeScript PASS; actual client breaking not observed"
+}

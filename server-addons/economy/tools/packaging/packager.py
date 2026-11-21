@@ -24,6 +24,7 @@ import zipfile
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 from bank_template import validate_bundle, validate_empty_root, json_bytes, sha as template_sha
+from auction_qualification import check as verify_auction_qualification
 
 UUID_REGEX = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.I)
 
@@ -33,8 +34,8 @@ EXPECTED_ORIGINAL_BANK_SIZE = 271242
 EXPECTED_RECONSTRUCTED_BANK_SHA256 = "e572d384b4d7a72a5527d0adaa2b883e446587729bdf7c2912fbfebbd0f3cfbe"
 EXPECTED_BANK_SHA256 = EXPECTED_RECONSTRUCTED_BANK_SHA256
 EXPECTED_BANK_SIZE = 271242
-EXPECTED_EMPTY_BANK_SHA256 = "2c5f18278afa3ecd7c02190899827fa480239550ae0532ba2dfd22b13023e2b7"
-EXPECTED_EMPTY_BANK_SIZE = 224448
+EXPECTED_EMPTY_BANK_SHA256 = "66b94034a582b124c6fd75f362f86b37d46251872d95e892b387a78b9edb44e2"
+EXPECTED_EMPTY_BANK_SIZE = 216371
 
 CANONICAL_DIMENSIONS = [33, 32, 37]
 CANONICAL_VOLUME = 33 * 32 * 37  # 39072 blocks
@@ -46,6 +47,47 @@ MAX_COMPRESSION_RATIO = 100
 
 EXCLUDED_NAMES = {".DS_Store", "Thumbs.db", "__pycache__", ".git", "node_modules"}
 EXCLUDED_EXTS = {".pyc", ".pem", ".key", ".ts", ".map"}
+
+APPROVED_DISTRIBUTABLE_STRUCTURES = {
+    "structures/bank.mcstructure",
+    "structures/arena_colosseum.mcstructure",
+    "structures/bounty_board_monument.mcstructure",
+    "structures/world_map_monument.mcstructure",
+    "structures/lottery_final.mcstructure",
+    "structures/nether_portal_hub.mcstructure",
+    "structures/city_fountain.mcstructure",
+    "structures/lamp_post_medieval.mcstructure",
+}
+
+
+def is_approved_distributable_structure(rel_path: str) -> bool:
+    norm = rel_path.replace("\\", "/").lstrip("/")
+    for bp_prefix in ("behavior_packs/economy_bp/", "behavior_packs/Central_Bank_Economy_BP/"):
+        if norm.startswith(bp_prefix):
+            norm = norm[len(bp_prefix):]
+            break
+    if norm in ("structures/economy/bank_empty.mcstructure", "templates/bank-empty.mcstructure"):
+        return True
+    if norm in APPROVED_DISTRIBUTABLE_STRUCTURES:
+        return True
+    parts = norm.split("/")
+    if len(parts) >= 2 and parts[0] == "structures":
+        base = parts[-1]
+        if base != "bank.mcstructure" and f"structures/{base}" in APPROVED_DISTRIBUTABLE_STRUCTURES:
+            return True
+    return False
+
+
+def validate_structure_nbt(data: bytes, base_dir: Path | None = None) -> None:
+    try:
+        reader_cls = _load_nbt_reader(base_dir)
+        _, root = reader_cls(bytes(data), tolerant=False).parse_root(strict_eof=True)
+    except Exception as e:
+        raise ValueError(f"Invalid strict NBT: {e}") from e
+    if not isinstance(root, dict):
+        raise ValueError("Root compound must be a dictionary")
+    if "size" not in root or "structure" not in root:
+        raise ValueError("Missing required structure components (size, structure)")
 
 
 def compute_sha256(data: bytes) -> str:
@@ -268,7 +310,16 @@ def should_exclude(rel: Path) -> bool:
     return False
 
 
+def validate_grounded_asset(name, data):
+    if name.endswith('.mcstructure'):
+        from structure_grounding import SOURCES, grounded
+        base=Path(name).stem
+        if base in SOURCES and data!=grounded(base):
+            raise ValueError(f'Stale or tampered grounded structure alias: {name}')
+
+
 def write_zip_entry(zf: zipfile.ZipFile, arcname: str, data: bytes) -> None:
+    validate_grounded_asset(arcname, data)
     zinfo = zipfile.ZipInfo(filename=arcname, date_time=FIXED_ZIP_DATETIME)
     zinfo.compress_type = zipfile.ZIP_DEFLATED
     zinfo.external_attr = STANDARD_FILE_PERMS
@@ -286,10 +337,11 @@ def add_dir_to_zip(zf: zipfile.ZipFile, source_dir: Path, archive_prefix: str = 
                 continue
             posix_rel = rel.as_posix()
             if is_bp and posix_rel.endswith(".mcstructure"):
-                # Generated, validated empty template is injected separately.
-                if posix_rel != "structures/bank.mcstructure":
+                if not is_approved_distributable_structure(posix_rel):
                     raise ValueError(f"Unexpected distributable structure: {posix_rel}")
-                continue
+                # Generated, validated empty template is injected separately.
+                if posix_rel == "structures/bank.mcstructure":
+                    continue
             entries.append((posix_rel, p))
     entries.sort(key=lambda x: x[0])
     for posix_rel, p in entries:
@@ -419,8 +471,14 @@ def validate_archive_structure(
                 if "structures/economy/bank_empty.mcstructure" not in bp_names:
                     raise ValueError(f"Nested BP missing structures/economy/bank_empty.mcstructure in {archive_path.name}")
 
-                if any(n.endswith('.mcstructure') and n!='structures/economy/bank_empty.mcstructure' for n in bp_names):
-                    raise ValueError('Unvalidated structure in nested distribution')
+                for n in bp_names:
+                    if n.endswith('.mcstructure'):
+                        validate_grounded_asset(n, bp_zf.read(n))
+                        if n == 'structures/economy/bank_empty.mcstructure':
+                            continue
+                        if not is_approved_distributable_structure(n) or n.endswith('structures/bank.mcstructure'):
+                            raise ValueError(f'Unvalidated structure in nested distribution: {n}')
+                        validate_structure_nbt(bp_zf.read(n), base_dir=archive_path.parent.parent)
                 bp_m = _validate_manifest_json(bp_zf.read("manifest.json"), "BP", bp_entry)
                 script_mod = next((m for m in bp_m.get("modules", []) if m.get("type") == "script"), None)
                 if not script_mod:
@@ -524,6 +582,7 @@ def validate_archive_structure(
                     raise ValueError('Exported fresh template differs from runtime template')
 
         for entry in namelist:
+            if entry.endswith('.mcstructure'): validate_grounded_asset(entry, zf.read(entry))
             if entry.endswith("structures/economy/bank_empty.mcstructure"):
                 bank_bytes = zf.read(entry)
                 if len(bank_bytes) != expected_bank_size:
@@ -533,11 +592,16 @@ def validate_archive_structure(
                     raise ValueError(f"Bank SHA mismatch in {archive_path.name}:{entry} (expected {expected_bank_sha}, got {actual_sha})")
                 validate_mcstructure_data(bank_bytes, base_dir=archive_path.parent.parent)
                 _validate_template(zf, entry)
-            elif entry.endswith(".mcstructure") and entry != "templates/bank-empty.mcstructure":
-                raise ValueError("Unvalidated structure in distribution")
+            elif entry.endswith(".mcstructure"):
+                if entry == "templates/bank-empty.mcstructure":
+                    continue
+                if not is_approved_distributable_structure(entry) or entry.endswith("structures/bank.mcstructure"):
+                    raise ValueError(f"Unvalidated structure in distribution: {entry}")
+                validate_structure_nbt(zf.read(entry), base_dir=archive_path.parent.parent)
 
 
 def build_packages(economy_dir: Path) -> dict:
+    auction_capability_sha = verify_auction_qualification(economy_dir)
     bp_dir = economy_dir / "economy_bp"
     rp_dir = economy_dir / "economy_rp"
     dist_dir = economy_dir / "dist"
@@ -556,6 +620,8 @@ def build_packages(economy_dir: Path) -> dict:
         raise ValueError("Source baseline bank.mcstructure integrity check failed")
 
     prov, canonical_bank = load_and_verify_provenance(economy_dir)
+    from structure_grounding import verify as verify_grounded
+    verify_grounded()
     fresh_bank, template_manifest = validate_bundle(economy_dir)
     canon_sha = compute_sha256(fresh_bank)
     canon_size = len(fresh_bank)
@@ -563,6 +629,8 @@ def build_packages(economy_dir: Path) -> dict:
         raise ValueError("Unreviewed empty template hash or size")
 
     script_text = (bp_dir / 'scripts/main.js').read_text()
+    if auction_capability_sha not in script_text:
+        raise ValueError('Compiled runtime lacks current native auction capability; rebuild before packaging')
     if canon_sha not in script_text or 'economy:bank_empty' not in script_text:
         raise ValueError('Compiled runtime does not contain current fresh template binding; rebuild before packaging')
     qual_data = load_and_verify_qualification(economy_dir)
@@ -632,6 +700,7 @@ def build_packages(economy_dir: Path) -> dict:
         for source, destination in [
             ("config/compatibility-lock.json", "docs/compatibility-lock.json"),
             ("generated/bank-provenance.json", "docs/bank-provenance.json"),
+            ("generated/auction-native-qualification.json", "docs/auction-native-qualification.json"),
             ("config/bank-layout.json", "docs/bank-layout.json"),
         ]:
             write_zip_entry(zf, destination, (economy_dir / source).read_bytes())
@@ -694,6 +763,7 @@ def build_packages(economy_dir: Path) -> dict:
         },
         "build_target": "Bedrock Dedicated Server 1.26.52.3",
         "is_production_ready": is_production_ready,
+        "auction_native_qualification_sha256": auction_capability_sha,
         "qualification": qual_data,
         "script_api": {
             "server": "2.11.0-beta",

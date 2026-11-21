@@ -1,0 +1,9 @@
+{
+  "legacy_sha256": "99eff589c844622e865b6541426afd35cbe5e2ca38341d67ede8ec40d52f96ce",
+  "canonical_sha256": "5941773036fb2bcbc2969639046e192069af2b56520de9ed96f982c363feb78a",
+  "changed_block_positions": 453,
+  "all_changes_y0_sandstone_to_grass": true,
+  "aboveground_blocks_and_states_unchanged": true,
+  "layers_compared": 2,
+  "source_files_written": false
+}

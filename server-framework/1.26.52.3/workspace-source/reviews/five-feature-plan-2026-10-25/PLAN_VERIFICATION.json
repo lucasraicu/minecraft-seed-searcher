@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "scope": "Documentation/source-preservation and specification arithmetic only; no new feature implementation tests",
+  "worker": "9f1d1dc69638",
+  "worker_exit": 0,
+  "source_files_unchanged_against_worker_snapshot": 34,
+  "tax_sequences_checked": 5,
+  "withdrawal_examples_checked": 4,
+  "fixed_bundle_examples_checked": 3,
+  "original_spec_preserved_in": "INPUT_SPEC.md",
+  "original_artifact_matches_revised_spec": true,
+  "hashes": {
+    "INPUT_SPEC.md": "4bbba9c16e6022db5810e2881412088c662e2ee227ea2a1ebd7f6ce036260e21",
+    "REVISED_FEATURE_SPECIFICATION.md": "1572fcb9d40f212944f55acdc60852429f5eb86d6b438f61b9b78ea13d5aa658",
+    "IMPLEMENTATION_PLAN.md": "a0f70fd04ff8ceb4a3e712275e233da21b82ae2dcac698ca224cf68b4b215481",
+    "PLAN_CRITIQUE.md": "7422ffd683993bd2baf70cb734b519d0d2e03111d8ccf9774cd783656978898a"
+  }
+}

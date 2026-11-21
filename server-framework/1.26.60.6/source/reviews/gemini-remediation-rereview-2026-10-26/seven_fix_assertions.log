@@ -1,0 +1,12 @@
+{
+  "fixes_verified": {
+    "zero_coin_stall_claim_blocked": true,
+    "paid_stall_claim_10_coins_debited": true,
+    "tier_5_listing_limit_enforced": true,
+    "stall_tier_upgrade_and_expansion_verified": true,
+    "arena_native_id_lookup_resolved": true,
+    "foreign_stale_compass_rejected": true,
+    "market_session_lock_released_cleanly": true
+  }
+}
+

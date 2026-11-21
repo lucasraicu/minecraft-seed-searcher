@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "candidate": "RELEASE_STACK.json",
+  "clientQualified": false,
+  "installationApproved": true,
+  "installed": true,
+  "observations": [],
+  "pending": [
+    "authenticated operator setup and upstairs construction",
+    "gradual actual storefront placement/linking and retained-chair crowding",
+    "nonOP owner/buyer and exact original custody",
+    "phone/iPad forms/labels/raw shelf interactions",
+    "physical multiplayer arena input/returns/gear",
+    "actual staff reserve registration/stocking",
+    "reviewed rollout and explicit competition launch as authorized"
+  ],
+  "installationReceipt": "ADMIN_BLOCK_EDIT_INSTALLATION.json",
+  "postInstallationVerification": "ADMIN_BLOCK_EDIT_POST_INSTALLATION.json"
+}

@@ -1,6 +1,7 @@
+import {openTemplateShop} from './template_shop_ui.js';
 /**
  * Central Bank & Player Economy — Teller Menus & Interactions
- * Implements deposit, withdrawal, wealth registry link, bank card issuing,
+ * Implements deposit, withdrawal, bank card issuing,
  * and recovery claims with strict session lifecycle and proximity checks.
  */
 
@@ -19,8 +20,13 @@ import {
   isPlayerInProximity,
   validateIntegerText,
 } from "./validation.js";
-import { openTerminalLeaderboard } from "./leaderboard_ui.js";
 import { protectPortableItem } from "./portable_items.js";
+import { playTransactionSuccessFeedback } from "./transaction_feedback.js";
+import { BANK_CARD_OWNER_PROPERTY, bindUnboundBankCards, hasAccountBankCard } from './bank_access.js';
+import { handleTransferFlow } from './transfers_ui.js';
+import { openAuctionService } from './crown_finance_adapter.js';
+import { openPlayerServicesMenu } from './player_services_ui.js';
+import { showCapturedSaleNotice } from './sale_notices.js';
 
 // Per-player bank card issue cooldown tracking (60s)
 const cardIssueCooldowns = new Map<string, number>();
@@ -44,12 +50,12 @@ export async function openTellerMenu(
     return;
   }
 
-  let ownsSession = true;
   try {
     for (let iter = 0; iter < MAX_TELLER_ITERATIONS; iter++) {
       if (!player.isValid) return;
 
       const accountId = platform.account(player);
+      if (iter === 0) showCapturedSaleNotice(player, platform);
       const balRes = platform.engine.getBalance(accountId);
       if (!balRes.ok) {
         await showMessage(player, "Account Unavailable", `Your balance could not be loaded: ${balRes.error.message}. Please try again later.`, "Close");
@@ -76,16 +82,22 @@ export async function openTellerMenu(
         .body(`§eWelcome to the Central Bank of the SMP, §f${player.name}§e!\n\n${statusHeader}\n\n§7Exchange rate: §f1 diamond = 10 coins§7. Choose an option:`)
         .button("§aDeposit Diamonds\n§8Exchange diamonds for coins", "textures/items/diamond")
         .button("§bWithdraw Diamonds\n§8Redeem coins for diamonds", "textures/items/diamond")
-        .button("§eWealth Registry\n§8View server rankings", "textures/items/book_written")
         .button("§6Issue Bank Card\n§8Portable balance & shop tracker", "textures/items/paper")
         .button("§dRecover Items\n§8Retrieve quarantined goods", "textures/items/chest")
-        .button("§aCollect Earnings\n§8Move pending coins to available", "textures/items/gold_ingot");
+        .button("§aCollect Earnings\n§8Move pending coins to available", "textures/items/gold_ingot")
+        .button("§bTransfer Coins\n§8Send to a registered player", "textures/items/gold_nugget")
+        .button("§6Crown Auction & Rewards\n§8Browse, bid, collect saved rewards", "textures/items/diamond")
+        .button("§bBank Card Services\n§8Enable stalls, Special Requests & upgrades", "textures/items/paper")
+        .button("§6Netherite Upgrade Template\n§8100 coins each", "textures/items/netherite_upgrade_smithing_template");
 
       const res: ActionFormResponse = await form.show(player);
       if (res.canceled || res.selection === undefined) return;
 
       let reopenTeller = false;
       switch (res.selection) {
+        case 8:
+          await openTemplateShop(player,platform);
+          break;
         case 0:
           reopenTeller = await handleDepositFlow(player, platform, accountId);
           break;
@@ -93,18 +105,22 @@ export async function openTellerMenu(
           reopenTeller = await handleWithdrawFlow(player, platform, accountId);
           break;
         case 2:
-          SessionManager.release(sessionPlayerId);
-          ownsSession = false;
-          await openTerminalLeaderboard(player, platform, 0);
-          return;
-        case 3:
           reopenTeller = await handleCardIssueFlow(player, platform);
           break;
-        case 5:
+        case 4:
           reopenTeller = await handleEarningsFlow(player, platform, accountId);
           break;
-        case 4:
+        case 3:
           reopenTeller = await handleRecoveryFlow(player, platform, accountId);
+          break;
+        case 5:
+          await handleTransferFlow(player, platform, 'teller');
+          break;
+        case 7:
+          await openPlayerServicesMenu(player, platform);
+          break;
+        case 6:
+          await openAuctionService(player,platform,false,true);
           break;
       }
 
@@ -113,7 +129,7 @@ export async function openTellerMenu(
       }
     }
   } finally {
-    if (ownsSession) SessionManager.release(sessionPlayerId);
+    SessionManager.release(sessionPlayerId);
   }
 }
 
@@ -137,6 +153,12 @@ async function handleEarningsFlow(player: Player, platform: EconomyPlatform, acc
   const result = platform.engine.collectEarnings(accountId, balance.value.revision);
   if (!result.ok) { player.sendMessage(`§cCollection failed: ${result.error.message}`); return false; }
   platform.bank.refreshDisplays();
+  if (result.value.collectedCoins > 0) {
+    playTransactionSuccessFeedback(player, platform, {
+      opId: result.value.opId,
+      accountId,
+    }, { sound: "random.orb" });
+  }
   return (await showMessage(player, "Earnings collected", `${result.value.collectedCoins.toLocaleString()} coins are now available.\nAvailable: ${result.value.availableCoins.toLocaleString()} coins.`, "Back to Teller")) === 0;
 }
 
@@ -235,6 +257,7 @@ async function handleDepositFlow(
   }
 
   platform.bank.refreshDisplays();
+  playTransactionSuccessFeedback(player, platform, result.value, { sound: "random.orb" });
 
   const successRes = await showMessage(
     player,
@@ -273,14 +296,16 @@ async function handleWithdrawFlow(
     return false;
   }
   const coins = balRes.value.coins;
-  const maxDiamondsByCoins = Math.floor(coins / 10);
+  const useFeePolicy = platform.engine.getConfig?.()?.storageBackend === 'cow';
+  const coinCostPerDiamond = useFeePolicy ? 11 : 10;
+  const maxDiamondsByCoins = Math.floor(coins / coinCostPerDiamond);
 
   if (maxDiamondsByCoins <= 0) {
     // TRUTHFUL FIX: No invalid zero sliders!
     const backRes = await showMessage(
       player,
       "§cInsufficient Balance",
-      `Your balance is §6${coins} coins§c.\nMinimum withdrawal is 10 coins (1 diamond).`,
+      `Your balance is §6${coins} coins§c.\nMinimum withdrawal is ${coinCostPerDiamond} coins (1 diamond${useFeePolicy ? ' plus the 1-coin fee' : ''}).`,
       "Back to Teller"
     );
     return backRes === 0;
@@ -319,7 +344,7 @@ async function handleWithdrawFlow(
     return false;
   }
 
-  const coinsToDebit = withdrawDiamonds * 10;
+  const coinsToDebit = withdrawDiamonds * coinCostPerDiamond;
 
   const confirmForm = new MessageFormData()
     .title("§bConfirm Diamond Withdrawal")
@@ -327,6 +352,7 @@ async function handleWithdrawFlow(
       `§eWithdrawal Summary:\n\n` +
       `§7Diamonds to Receive: §b${withdrawDiamonds} diamonds\n` +
       `§7Coins to Debit: §6-${coinsToDebit} coins\n` +
+      (useFeePolicy ? `§7Included withdrawal fee: §6${withdrawDiamonds} coins\n` : '') +
       `§7Remaining Balance: §6${coins - coinsToDebit} coins\n\n` +
       `§fDo you confirm this withdrawal?`
     )
@@ -353,13 +379,15 @@ async function handleWithdrawFlow(
   }
 
   // Execute withdrawal in Engine
-  const result = platform.engine.withdraw(accountId, coinsToDebit);
+  const result = useFeePolicy ? platform.engine.withdrawDiamonds(accountId, withdrawDiamonds)
+    : platform.engine.withdraw(accountId, coinsToDebit);
   if (!result.ok) {
     player.sendMessage(`§cWithdrawal failed: ${result.error.message}`);
     return false;
   }
 
   platform.bank.refreshDisplays();
+  playTransactionSuccessFeedback(player, platform, result.value, { sound: "random.orb" });
 
   const successRes = await showMessage(
     player,
@@ -386,6 +414,25 @@ async function handleCardIssueFlow(
     return false;
   }
 
+  const accountId = platform.account(player);
+  const activationRequired = platform.engine.getConfig?.()?.storageBackend === 'cow';
+  if (activationRequired) {
+    const activation = platform.engine.activateBankCard(accountId);
+    if (!activation.ok) {
+      player.sendMessage(`§c[Central Bank] Card activation could not be saved: ${activation.error.message}`);
+      return false;
+    }
+    try { bindUnboundBankCards(player, accountId); }
+    catch {
+      player.sendMessage('§e[Central Bank] Account activation is saved. Card pairing is pending; return to this teller when your inventory is accessible.');
+      return false;
+    }
+    if (hasAccountBankCard(player, accountId)) {
+      player.sendMessage('§a[Central Bank] Your Bank Card is activated. No stall or storage column was assigned; enable a service at the teller when ready.');
+      return false;
+    }
+  }
+
   const now = Date.now();
   const lastIssued = cardIssueCooldowns.get(player.id) ?? 0;
   if (now - lastIssued < CARD_COOLDOWN_MS) {
@@ -400,7 +447,7 @@ async function handleCardIssueFlow(
   }
 
   // Check if player already carries a bank card
-  const alreadyHasCard = platform.inventory.hasItem(
+  const alreadyHasCard = !activationRequired && platform.inventory.hasItem(
     platform.account(player),
     (item) => item.typeId === "economy:bank_card",
     1
@@ -418,6 +465,7 @@ async function handleCardIssueFlow(
 
   try {
     const cardStack = new ItemStack("economy:bank_card", 1);
+    if (activationRequired) cardStack.setDynamicProperty(BANK_CARD_OWNER_PROPERTY, accountId);
     protectPortableItem(cardStack);
     const delivery = platform.inventory.addItem(platform.account(player), cardStack);
 
@@ -425,7 +473,9 @@ async function handleCardIssueFlow(
       const backRes = await showMessage(
         player,
         "§cInventory Full",
-        "Your inventory has no empty slots to receive the Bank Card.",
+        activationRequired
+          ? "Your account is activated, but your inventory has no empty slot for its Bank Card. Free a slot; card delivery and pairing will retry automatically. No stall or storage column was assigned."
+          : "Your inventory has no empty slots to receive the Bank Card.",
         "Back to Teller"
       );
       return backRes === 0;
@@ -511,6 +561,11 @@ async function handleRecoveryFlow(
   if (!claimRes.ok) {
     player.sendMessage(`§cClaim failed: ${claimRes.error.message}`);
     return false;
+  }
+
+  // Confirmed commit and full delivery only (no partial delivery feedback)
+  if (claimRes.value.count === selectedEntry.count) {
+    playTransactionSuccessFeedback(player, platform, claimRes.value, { sound: "note.harp" });
   }
 
   player.sendMessage(`§a[Recovery] Successfully retrieved §f${selectedEntry.itemPreview.typeId} x${claimRes.value.count}§a!`);

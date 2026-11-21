@@ -1,5 +1,5 @@
 # Bedrock Dedicated Server: Production Deployment & Setup Guide
-*20-Player Server • 2048×2048 Overworld / 1024×1024 Nether • VCMC Proximity Voice Chat • BedrockAdvancements • IP Masking • Dynamic Lighting • Console Cross-Play*
+*20-Player Target • 2048×2048 Overworld / 1024×1024 Nether • VCMC Dedicated Server Proximity Voice Chat • BedrockAdvancements • Central Bank & Economy (16 Milestone Entries) • IP Masking • Dynamic Lighting • Console Cross-Play*
 
 ---
 
@@ -11,11 +11,11 @@
 5. [Applying the Final Seed & First Boot](#5-applying-the-final-seed--first-boot)
 6. [In-Game Configuration (Border & Rules)](#6-in-game-configuration-border--rules)
 7. [World Border Rules & Exploit Prevention (Player Policy)](#7-world-border-rules--exploit-prevention-player-policy)
-8. [Advancements & The "Signature 7" Pack](#8-advancements--the-signature-7-pack)
+8. [Advancements & Server Milestones (Embedded 8 vs. Target 16)](#8-advancements--server-milestones-embedded-8-vs-target-16)
 9. [Recommended Quality-of-Life (QOL) Addons](#9-recommended-quality-of-life-qol-addons)
-10. [Seamless Client Connection Guide](#10-seamless-client-connection-guide)
+10. [Client Connection & Cross-Play Guide](#10-client-connection--cross-play-guide)
 11. [Host Maintenance & Verification Checklist](#11-host-maintenance--verification-checklist)
-12. [Launch Day Preparation, Automated Backups & Allowlist](#12-launch-day-preparation-automated-backups--allowlist)
+12. [Launch Day Preparation, Stopped Paired Backups & Allowlist](#12-launch-day-preparation-stopped-paired-backups--allowlist)
 
 ---
 
@@ -23,19 +23,22 @@
 
 This deployment guide operationalizes the active [`MASTER_SEED_BLUEPRINT.md`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/MASTER_SEED_BLUEPRINT.md) specification for a 15–20 player Minecraft Bedrock Dedicated Server (BDS).
 
-### Core Mandatory Addons (The Base 7):
-* **Bedrock World Border** (by *myGen*): Behavior Pack (`.mcpack` / `.zip`) and Resource Pack enforcing 2048×2048 Overworld and 1024×1024 Nether.
-* **VCMC Proximity Voice Chat**: Official Bedrock server pack (`behavior_packs/vcmc_bp` and `resource_packs/vcmc_rp`) with companion app.
+> [!NOTE]
+> View distance (32 chunks) and 20 concurrent players represent configuration target ceilings rather than certified performance guarantees. Platform support targets all Bedrock editions; phone and iPad touch clients are available for verification pilot testing, but have not been newly tested for this deployment, while console LAN proxies, controller/keyboard input mapping, and external voice apps across diverse platforms remain unverified until tested.
+
+### Core Mandatory Addons:
+* **Bedrock World Border** (by *myGen*): Behavior Pack (`.mcpack` / `.zip`) and Resource Pack enforcing 2048×2048 Overworld and 1024×1024 Nether boundaries.
+* **VCMC Dedicated Server Voice Chat**: Selected official Bedrock dedicated server pack (`VCMC-SERVER.zip`, Server BP UUID `3960504b-f277-484b-9c7b-c865e19bc50e` v2.2.4; Resource Pack UUID `73f2c582-9ff0-4fc1-a7a7-8c77bb18f44c` v2.2.4) utilizing `@minecraft/server-net` for authenticated relay synchronization with the audio backend.
 * **BedrockAdvancements** (by *myGen*): Base engine pack bringing Java-style advancements, toast notifications, and progress trees to Bedrock.
-* **Server Milestones Pack (`Server_Milestones.mcpack`)**: Custom expansion pack adding our 7 signature server achievements.
+* **Central Bank & Player Economy Pack**: Core economy and trading engine (`economy_bp` UUID `8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d` v1.0.1; `economy_rp` UUID `1c6e5d47-8a9b-4f0e-2d34-5a6b7c8d9e0a` v1.0.1) featuring embedded Milestone Companion tracking the current 8 active server milestones (including "Open for Business"). Replaces and supersedes the legacy standalone 7-milestone companion (`Server_Milestones.mcpack`).
 * **Raiyon's Dynamic Light**: Real-time handheld and off-hand dynamic lighting (Script API 1.21+).
 * **The Land Claim Addon** (by *NasaRemix & Areed*): Non-invasive UI-based homestead territory protection and chest locking (teleport button removed).
 * **Clear Glass** (from *Bedrock Tweaks*): Clean transparent window textures removing default diagonal glare scratches (~50 KB).
 * **Brewing Guide** (by *DevAV*): Direct visual potion recipe overlay in the Brewing Stand interface (~200 KB resource pack).
 
 ### Optional Modular Addons (Enable / Disable as Desired):
-* **(Optional) Twixxel's Stalkers** (by *PnTMC*): Psychological night horror entity; strictly Overworld-only with 7-heart jump-scare damage (14 HP), guaranteed 1-hit vanish, and 30-minute global cooldown.
-* **(Optional) GraveStones** (by *Effect99*): Anti-despawn death chest protection with coordinate tracking key (no teleportation).
+* **(Optional) Twixxel's Stalkers** (by *PnTMC*): Psychological night horror watcher entity (Twixxel's Stalkers 3.0.1); strictly Overworld nighttime only, single global encounter per night with concurrency gating, 14 chase damage (7 hearts), direct eye-contact retreat (Milestone 11), zero destructive block modifications (`canBreakBlocks() === false`, `canOpenDoors() === false`).
+* **(Optional) GraveStones** (by *Effect99*): Anti-despawn death chest protection with coordinate tracking key (no teleportation; requires `/gamerule keepInventory true`).
 
 ### Platform & Cross-Play Tools:
 * **Minecraft Bedrock Dedicated Server (BDS)**: Official binary release (1.21+ / live target 1.26.x).
@@ -61,7 +64,7 @@ difficulty=normal
 allow-cheats=false
 
 # Visual & Simulation Distance
-# 32 is the hard ceiling for Bedrock multiplayer (do not attempt higher)
+# 32 is the configuration maximum ceiling for Bedrock multiplayer (not a performance guarantee)
 view-distance=32
 
 # CRITICAL: Keep tick-distance at 4 (the official BDS factory default).
@@ -92,7 +95,7 @@ allow-list=true
 
 When hosting from home, **never give out your raw home IP address**. Anyone who has your IP can see your approximate physical location, and a simple network flood (DDoS) can crash your entire household's internet connection.
 
-Because Minecraft Bedrock requires **UDP traffic (port 19132)**, free web reverse proxies (like Cloudflare free CDN or TCPShield) do not work. Below are the two proven, 100% free options that fully support Bedrock UDP and 20+ concurrent players.
+Because Minecraft Bedrock requires **UDP traffic (port 19132)**, free web reverse proxies (like Cloudflare free CDN or TCPShield) do not work. Below are the two proven options that fully support Bedrock UDP.
 
 ### Option A: Playit.gg (Recommended / 2-Minute Setup)
 *Best for: Zero technical setup, no credit card, no router port-forwarding needed.*
@@ -110,13 +113,13 @@ Because Minecraft Bedrock requires **UDP traffic (port 19132)**, free web revers
 *Best for: Admins who want players to connect via the clean standard port `19132` (or a custom domain like `play.mysmp.com`).*
 
 1. **Create Free Cloud VM:** Sign up for an **Oracle Cloud Always Free** account and launch a free Ubuntu instance (includes 10 TB free monthly bandwidth).
-2. **Install Rathole:** Download [Rathole](https://github.com/rapiz1/rathole) (an ultra-fast, open-source UDP reverse proxy written in Rust) on both your Oracle VM and your home server PC.
+2. **Install Rathole:** Download [Rathole](https://github.com/rapiz1/rathole) (an open-source UDP reverse proxy written in Rust) on both your Oracle VM and your home server PC.
 3. **Configure Routing:**
    * On the Oracle Cloud VM (`server.toml`), bind incoming UDP port `19132`.
    * On your home PC (`client.toml`), point Rathole to the Oracle VM.
-4. **Result:** All 20 players connect directly to your Oracle VM’s IP on standard port `19132`. Rathole forwards the UDP packets to your home PC in less than 2 milliseconds. Your home IP is never exposed.
+4. **Result:** Players connect directly to your Oracle VM’s IP on standard port `19132`. Rathole forwards UDP packets to your home PC. Your home IP is never exposed.
 
-*Bandwidth Verification:* A 20-player server uses ~5 Mbps during active play. Both options comfortably handle up to 50–100+ Mbps with zero bottlenecks.
+*Bandwidth Note:* While normal play typically requires ~5 Mbps during active play, overall stability depends on network routing and host overhead; monitor connection quality under peak concurrency.
 
 ---
 
@@ -129,9 +132,9 @@ Copy all behavior and resource packs into their respective server directories:
 bedrock_server/
 ├── behavior_packs/
 │   ├── world_border_bp/
-│   ├── vcmc_bp/
+│   ├── vcmc_server_bp/
 │   ├── bedrock_advancements_bp/
-│   ├── server_milestones_bp/
+│   ├── economy_bp/
 │   ├── raiyons_dynamic_light_bp/
 │   ├── land_claim_bp/
 │   ├── gravestones_bp/ (optional)
@@ -140,7 +143,7 @@ bedrock_server/
     ├── world_border_rp/
     ├── vcmc_rp/
     ├── bedrock_advancements_rp/
-    ├── server_milestones_rp/
+    ├── economy_rp/
     ├── raiyons_dynamic_light_rp/
     ├── land_claim_rp/
     ├── clear_glass_rp/
@@ -149,28 +152,57 @@ bedrock_server/
     └── stalker_rp/ (optional)
 ```
 
-Add the UUIDs for all packs into your world manifest files:
-* `worlds/world/world_behavior_packs.json`
-* `worlds/world/world_resource_packs.json`
+> [!IMPORTANT]
+> **Do not install the legacy standalone `Server_Milestones.mcpack` (`server_milestones_bp` / `server_milestones_rp`).** The current 8 server milestones (including "Open for Business") are embedded directly inside `economy_bp` (`server-addons/economy/economy_bp`). Installing the legacy standalone pack causes duplicate registration conflicts.
 
-### Step 2: Enable the modules used by the supplied stack
-The supplied VCMC 2.2.4 **World** behavior pack declares `@minecraft/server` and `@minecraft/server-ui`. It uses its external companion bridge; its manifest does not request `@minecraft/server-net`. Configure the companion separately and verify account linking and microphone operation in the test world.
+Add the verified UUIDs for all packs into your world configuration files:
+* `worlds/<level-name>/world_behavior_packs.json`
+* `worlds/<level-name>/world_resource_packs.json`
 
-Use only the required modules in **`config/default/permissions.json`**:
+Key active pack UUIDs and versions:
+* **VCMC Dedicated Server BP**: UUID `3960504b-f277-484b-9c7b-c865e19bc50e`, version `[2, 2, 4]`
+* **VCMC Resource Pack**: UUID `73f2c582-9ff0-4fc1-a7a7-8c77bb18f44c`, version `[2, 2, 4]`
+* **Central Bank & Economy BP**: UUID `8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d`, version `[1, 0, 1]`
+* **Central Bank & Economy RP**: UUID `1c6e5d47-8a9b-4f0e-2d34-5a6b7c8d9e0a`, version `[1, 0, 1]`
 
-```json
-{
-  "allowed_modules": [
-    "@minecraft/server",
-    "@minecraft/server-ui"
-  ]
-}
-```
+### Step 2: Enable Script API Modules
+The selected deployment uses the dedicated **VCMC Server** variant (`VCMC-SERVER.zip`, source SHA-256 `76ccd7d1e1f0dc5efdb5530399c2c249fe65279454f2a3b96709e30d8b48bb91`), which relies on `@minecraft/server-net` for authenticated relay synchronization with the voice server backend.
 
-The local compatibility candidates use approved Beta APIs on BDS **1.26.52.3**. Enable Beta APIs in the disposable qualification world; a later live installation requires a matching backup and the same qualified pack versions.
+> [!NOTE]
+> Distinguish this dedicated Server variant from the separate VCMC World overlay variant and older test harnesses (such as `full_stack.py`, which targeted the World overlay without server-net). Do not claim the dedicated Server variant is already qualified across all harnesses; rather, configure the task-scoped module permissions necessary for its operation.
+
+Per the official Microsoft [Bedrock Server Scripting Documentation](https://learn.microsoft.com/en-us/minecraft/creator/documents/bedrockserver/scripting?view=minecraft-bedrock-stable), module permissions can be configured globally or scoped to specific script modules by placing configuration files in subfolders named after the script module's UUID (from its `manifest.json`):
+
+1. **Default Module Permissions (`config/default/permissions.json`):**
+   Grant standard, non-networked script modules to all general addons by default:
+   ```json
+   {
+     "allowed_modules": [
+       "@minecraft/server",
+       "@minecraft/server-ui"
+     ]
+   }
+   ```
+   *Do NOT grant `@minecraft/server-net` in the default permissions file, as doing so would provide unneeded outbound network capabilities to every installed addon.*
+
+2. **Scoped VCMC Script Module Permissions (`config/e1bcc5eb-5c3f-4b21-bd19-165642d62b24/permissions.json`):**
+   As declared in `server-addons/compatibility/dedicated/vcmc-server/manifest.json`, the VCMC dedicated server script module has UUID `e1bcc5eb-5c3f-4b21-bd19-165642d62b24`. Configure network access strictly for this specific module:
+   ```json
+   {
+     "allowed_modules": [
+       "@minecraft/server",
+       "@minecraft/server-ui",
+       "@minecraft/server-net"
+     ]
+   }
+   ```
+
+*(Note: This specifies the target deployment configuration; no claim is made that actual server deployment permissions or live runtime files were modified during this guide task).*
+
+The compatibility candidates target approved Beta APIs on BDS **1.26.52.3**. Beta APIs must be enabled on the server for Script API functionality.
 
 ### Step 3: Grant Operator Permissions
-In the root `permissions.json` file of the server, add your Xbox User ID (XUID) as an operator so you can execute the setup commands:
+In the root `permissions.json` file of the server, add your Xbox User ID (XUID) as an operator:
 
 ```json
 [
@@ -186,13 +218,18 @@ In the root `permissions.json` file of the server, add your Xbox User ID (XUID) 
 
 ## 5. Applying the Final Seed & First Boot
 
-1. Ensure the server is shut down.
-2. If `worlds/world` exists from prior testing, archive or remove it to generate a clean world from the final seed.
-3. In `server.properties`, set:
+1. **Gracefully Stop Server:** Ensure the server is fully shut down and verify process termination before modifying world files or seed properties.
+2. **Existing World Handling (No Casual Deletion / No Unauthorized Wipe):**
+   * Determine `level-name` from `server.properties` (e.g. `level-name=world`).
+   * **Never casually delete, wipe, or reseed an existing world.** No world wipe is authorized without an explicit verified paired backup and independent administrative review.
+   * If `worlds/<level-name>` exists from prior testing or development, first execute an authoritative stopped paired backup (with full pack/config state and SHA-256 hash manifest). Then conduct a separate, concrete seed and world review before deciding whether to archive or retire that world state.
+   * If generating a new production world from the final seed, set a new, distinct `level-name` in `server.properties` (or move the verified archived world safely outside the server directory), preserving prior test data intact.
+3. **Configure Final Approved Seed:**
+   * In `server.properties`, verify and configure the approved seed:
    ```properties
    level-seed=YOUR_FINAL_SEED_HERE
    ```
-4. Start the server to generate the world and load the behavior/resource packs.
+4. **Boot and Initial Generation:** Start the server to generate the world and load the behavior/resource packs.
 
 ---
 
@@ -262,11 +299,11 @@ While the addon technically enforces boundaries via physics knockbacks and telep
 ### 🌐 Server World Border & Exploit Rules
 
 1. **The Border is Final:**
-   * The playable world is strictly bounded to **2048×2048 in the Overworld** and **1024×1024 in the Nether**.
+   * The playable world is strictly bounded to **2048×2048 in the Overworld** and **1024×1024 in the Nether**.\
    * Any attempt to deliberately bypass, breach, or glitch through the particle border via Ender Pearls, Chorus Fruit, vehicles (boats/minecarts), beds, or desync exploits is strictly prohibited.
 
 2. **Nether Exploration & Portal Linking (The 8:1 Ratio):**
-   * The Nether is 100% open and explorable across its entire **1024×1024 boundary**.
+   * The Nether is 100% open and explorable across its entire **1024×1024 boundary**.\
    * However, because 1 Nether block = 8 Overworld blocks, any portal built beyond **±128 blocks from the Nether Center** will exit outside the 2048×2048 Overworld border.
    * If you ignite a portal in the deep Nether, the Overworld border will snap you back inside, leaving your portal stranded outside. To return safely to the Overworld, use portals built within **±128 blocks of center**.
 
@@ -279,35 +316,49 @@ While the addon technically enforces boundaries via physics knockbacks and telep
 
 ---
 
-## 8. Advancements & The "Signature 7" Pack
+## 8. Advancements & Server Milestones (16 Source Entries)
 
-The server runs **BedrockAdvancements** by *myGen*. This provides:
-* **100+ standard Java/Bedrock advancements** pre-loaded (all standard survival progression steps).
-* **The Book of Advancements:** Crafted by surrounding a normal Book with 4 Amethyst Shards. Can be browsed in inventory or placed on a Lectern.
-* **On-Screen Toasts:** Visual sliding banners appear privately on the screen of the player who completed the goal.
-* **Server-Wide Chat Announcements:** Just like Java Edition, achievements broadcast to public chat by default (*"Player has completed the challenge [Edge of the Known World]"*).
+The server runs **BedrockAdvancements** by *myGen* alongside the custom milestone system embedded within the **Central Bank & Player Economy** pack (`economy_bp`).
 
-### The Signature 7 Custom Milestones
+* **BedrockAdvancements Engine:** Pre-loaded standard survival progression steps, The Book of Advancements (crafted with Book + 4 Amethyst Shards), on-screen toasts, and chat announcements.
+* **Embedded Server Milestones Companion:** Injects the dedicated **"Server Milestones"** (`server_milestones`) tab.
 
-Our custom companion pack (**`Server_Milestones.mcpack`**) injects a dedicated **"Server Milestones"** tab alongside the vanilla trees:
+### The Original 8 Embedded Milestones:
 
-| # | Milestone Name | Frame Type | Trigger Description | Coordinate Logic |
-| :-: | :--- | :---: | :--- | :--- |
-| **1** | **"Welcome to the SMP"** | `task` | Join the world and step into the central starter town. | Radius $\le 64\text{m}$ of $(C_X, C_Z)$ |
-| **2** | **"Loud & Clear"** | `task` | Successfully link to VCMC proximity voice chat. | Event: `/vcmc:verify` completed |
-| **3** | **"Night Owl"** | `task` | Sleep in a bed and help skip the night under the 25% sleep rule. | Event: Bed sleep cycle |
-| **4** | **"Staking Your Claim"** | `goal` | Place and sleep in a bed at your own homestead outside town. | Distance $> 200\text{m}$ from $(C_X, C_Z)$ |
-| **5** | **"Edge of the Known World"** | `challenge` | Discover and approach the Overworld 2048×2048 world border. | Distance $\ge 1{,}014\text{m}$ from $C_X$ or $C_Z$ |
-| **6** | **"Bounced Back"** | `task` | Get safely repelled by the world border particle wall. | Event: `worldborder:action:teleport` |
-| **7** | **"Nether Frontier"** | `challenge` | Reach the outer edge of the 1024×1024 Nether boundary. | Nether distance $\ge 504\text{m}$ from center |
+| # | Milestone ID | Milestone Name | Frame | Trigger Condition & Logic |
+| :-: | :--- | :--- | :---: | :--- |
+| **1** | `welcome_to_smp` | **"Welcome to the SMP"** | `task` | Join the world and enter starter town (Overworld radius $\le 64\text{m}$ of $(C_X, C_Z)$). |
+| **2** | `loud_and_clear` | **"Loud & Clear"** | `task` | Link account to VCMC proximity voice chat (`/vcmc:verify` completed / relay sync). |
+| **3** | `night_owl` | **"Night Owl"** | `task` | Sleep in a bed and help skip the night under the 25% sleep rule (confirmed dawn transition). |
+| **4** | `staking_your_claim` | **"Staking Your Claim"** | `goal` | Sleep in a bed at your own homestead outside town ($> 200\text{m}$ from $(C_X, C_Z)$). |
+| **5** | `edge_of_known_world` | **"Edge of the Known World"** | `challenge` | Discover and approach the Overworld border ($|X - C_X| \ge 1{,}014\text{m}$ or $|Z - C_Z| \ge 1{,}014\text{m}$). |
+| **6** | `bounced_back` | **"Bounced Back"** | `task` | Safely repelled by the world border particle wall (`worldborder:action:teleport`). |
+| **7** | `nether_frontier` | **"Nether Frontier"** | `challenge` | Reach outer edge of the Nether boundary ($|X_{nether} - C_{X}/8| \ge 504\text{m}$ or $|Z_{nether} - C_{Z}/8| \ge 504\text{m}$). |
+| **8** | `open_for_business` | **"Open for Business"** | `goal` | List your first item lot for sale in a Central Bank market stall (`server_milestones:open_for_business`). |
 
-*Note on Compilation:* Because milestones #1, #4, #5, and #7 require exact center coordinates, `Server_Milestones.mcpack` is compiled directly after the final seed and its certified centroid $(C_X, C_Z)$ are confirmed from the blueprint search.
+> [!NOTE]
+> The standalone `Server_Milestones.mcpack` is legacy and superseded. Do not install it; All 16 milestone entries are embedded and registered directly by `economy_bp`; runtime/client qualification is separate from catalog registration.
+
+### Additional Milestones 9–16 (Catalog and Producers Implemented; Qualification Pending):
+
+The source now includes the additional eight entries and their financial, request, restock and vendor retry/acknowledgement bridges. Source tests verify the 500-coin thresholds and five distinct completed requests with the same poster allowed. **Catalog registration and passing source tests do not certify actual device presentation or every native encounter. Nothing in this guide authorizes production deployment.**
+
+| # | Milestone | Qualification Specification |
+| :-: | :--- | :--- |
+| **9** | **Market Maker** | 500 verified delivered gross sales coins. |
+| **10** | **Special Delivery** | First fulfilled eligible special request, reward committed. |
+| **11** | **Don't Blink** | Genuine Overworld Stalker direct eye-contact retreat with qualified vendor encounter proof, not timeout or debug. |
+| **12** | **Central Banker** | 500 verified wealth coins (available balance + pending earnings + funded request rewards). |
+| **13** | **Back in Stock** | First delivered sale of an auto-refilled stock bundle. |
+| **14** | **Help Wanted** | Own request fulfilled and paid by another player (supports offline posters). |
+| **15** | **Reliable Courier** | 5 distinct completed Special Requests; the same poster is allowed. |
+| **16** | **Back from the Dead** | First key use successfully releases own nonempty grave contents (`economy:grave_key_released`). |
+
+*Implementation Status:* The extended catalog and producers, Daily/Mega lottery services and 20-column assignment are implemented in the development source. Component/native evidence has defined limits: arena golden-heart knockout safety, actual maps, final integrated performance/recovery and client acceptance remain incomplete. Consult the current qualification report and `CODEX_HANDOFF.md`; build success is not production or all-device certification. Live deployment still requires its separate review.
 
 ---
 
 ## 9. Recommended Quality-of-Life (QOL) Addons
-
-To keep the 20-player server engaging and eliminate common causes of burnout, the following two addons are configured:
 
 ### 1. Raiyon's Dynamic Light (Visual Exploration)
 * **What it Does:** Holding a torch, lantern, soul torch, or glowstone in the main hand or off-hand casts moving real-time illumination (Light Level 14–15).
@@ -331,7 +382,7 @@ To keep the 20-player server engaging and eliminate common causes of burnout, th
 
 ### 4. Brewing Guide (by DevAV)
 * **What it Does:** Overlays a visual recipe and ingredient tree directly inside the Brewing Stand interface.
-* **Convenience:** Displays how to brew every potion (Invisibility, Strength, Weakness, Water Breathing, Speed, etc.) and ingredient modifiers (Redstone for duration, Glowstone for potency, Gunpowder for splash) without needing to alt-tab or look up external wikis.
+* **Convenience:** Displays how to brew every potion and ingredient modifiers without alt-tabbing to external wikis.
 * **Lightweight:** Pure UI resource pack (~200 KB), zero CPU overhead, works seamlessly on mobile, PC, and consoles.
 
 ### 5. (Optional) GraveStones (by Effect99) — Survival Death Protection
@@ -340,83 +391,33 @@ To keep the 20-player server engaging and eliminate common causes of burnout, th
 * **Lava & Void Proof:** Prevents gear from burning in lava or falling into the End void ($Y=1$ safety platform).
 * **Anti-Theft:** Only the player holding the unique key can unlock the grave.
 * **Engine Rule Requirement:** Requires `/gamerule keepInventory true`. The engine rule is used purely behind the scenes to transfer items into the grave without spilling on the ground; **players still respawn naked with an empty inventory**.
-* **Modular / Optional:** If you prefer pure vanilla death penalties (where items drop on the ground and can despawn after 5 minutes), simply leave this addon uninstalled and keep `keepInventory false`.
+* **Modular / Optional:** If you prefer pure vanilla death penalties (where items drop on the ground and can despawn after 5 minutes), leave this addon uninstalled and keep `keepInventory false`.
 
 ### 6. (Optional) Twixxel's Stalkers (by PnTMC) — Psychological Night Horror
-* **What it Does:** Introduces a rare, eerie watcher entity that silently observes players at night from afar (behind trees, ridge lines, or through glass base windows) and disappears when stared at or approached.
-* **Multiplayer Dynamics & Concurrency:**
-  * **One at a Time:** The addon script uses an internal global cooldown timer and targets **only one player at a time**. It will **not** spam 20 stalkers across your server.
-  * **Visible to Everyone:** The Stalker is a true server-side network entity (`pntmc:stalker`). Any other player looking in the same direction can see it standing behind their friend, creating hilarious and terrifying organic reactions on **VCMC proximity voice chat**.
-  * **Target Switching:** While spawned, it focuses on its chosen target. However, if a second player attacks it or gets significantly closer than the original target, the entity's target selector re-evaluates and switches focus to the closer player. If the original target logs off, dies, or sleeps, the entity despawns or redirects. On every fresh spawn cycle, the script randomly selects a new target from all active Overworld players.
-* **Spawn Timing & Conditions (When Does it Spawn?):**
-  * **Night Time & Low Light:** Spawns during the Minecraft night cycle (time $> 13000$ ticks) or inside deep unlit caves (block light level $\le 7$).
-  * **Perimeter Distance:** Spawns at a perimeter of **24–48 blocks away** from the target player, specifically seeking spots with partial line of sight (behind tree trunks, over hill ridges, or right outside window glass).
-  * **Overworld Only Enforcement:** Strictly restricted to `minecraft:overworld` via `behavior_packs/stalker_bp/spawn_rules/stalker.json` (or script check `player.dimension.id === "minecraft:overworld"`). It will never spawn in the Nether or End.
-* **Despawn Triggers (How to Make It Despawn):**
-  * **Player Eye Contact (Stare-Down):** Center your crosshair directly on its body/face and stare at it for $\approx 1.5–2$ seconds. The script registers the eye-contact vector, emits a loud screech, bursts into dark smoke particles, and instantly despawns (`entity.remove()`).
-  * **Charging It (Sprinting Closer):** If you sprint directly toward it, crossing within **$\approx 12$ blocks** triggers its proximity flee response, causing it to vanish before you can touch it.
-  * **Illumination & Sleeping:** Placing torches/lanterns nearby raises block light above 7, blocking attack pathing. Sleeping in a bed (under the 25% sleep rule) triggers daybreak, which immediately despawns it silently.
-  * **Slaying It:** Shooting it from range with a bow/crossbow or hitting it mid-charge kills it (20–40 HP), granting XP and permanently despawning it for that cycle.
-  * **Admin Emergency Command:** If an active stalker ever bugs out or an admin needs to banish it instantly, execute this in server console or chat:
+* **What it Does:** Introduces a rare, eerie watcher entity that silently observes players at night from afar (behind trees, ridge lines, or through base windows) and disappears when stared at.
+* **Multiplayer Dynamics & Lifecycle (Actual Vendor Scripts):**
+  * **Strict Nighttime & Overworld Policy:** Restricted exclusively to `minecraft:overworld` during the Minecraft night cycle (ticks 12500–23499).
+  * **Single Global Encounter Per Night:** The server policy (`server-policy.js`) enforces `MAX_GLOBAL_ENCOUNTERS_PER_NIGHT = 1`, managed by `EncounterLifecycleManager` and persisted via world dynamic property `stalkers:encounter_lifecycle_v1`. Concurrency gating prevents any second encounter while one is active, and day/night transitions reset the allowance. It will never spawn multiple stalkers across the server.
+  * **Zero Destructive Block Modifications:** Strict safe-house policy enforces `canBreakBlocks() === false`, `canOpenDoors() === false`, `canPlaceFences() === false`, and `canBreakIce() === false`. Stalkers cannot break blocks, phase through solid walls, or open closed doors. Closing wooden doors, trapdoors, or fence gates keeps players physically safe.
+  * **Damage Calibration:** Chase damage is configured to 14 (7 hearts). Unarmored players drop to 3 hearts; armor mitigates incoming damage.
+  * **Player Defense & Retreat Semantics:**
+    * *No Player-Initiated Physical Repulsion:* Stalkers 3.0.1 contains no player-initiated physical repulsion (`stalkRepel` is an internal mechanic that teleports the player away, not repulsion of the entity; despawn timeouts or proximity triggers do not constitute repulsion).
+    * *Eye-Contact Retreat:* Genuine player-induced retreat occurs via sustained direct crosshair eye-contact stare: cave stalker (~30 ticks) and tree peek (~40 ticks) trigger an audited retreat event (`economy:stalker_eye_contact_retreat` for Milestone 11).
+    * *No Weapon Slaying / XP Drops:* The vendor script does not support player weapon slaying (bows, crossbows, or melee weapons do not deal health-bar lethal damage or drop XP). Unsupported claims of weapon kills or custom hit-event vanish scripts are ungrounded in vendor code.
+    * *Despawn on Daylight / Sleep:* Daybreak or passing the night via bed sleep immediately despawns active stalker entities.
+  * **Admin Emergency Command:** If an active stalker ever bugs out or an admin needs to banish it instantly:
     ```mcfunction
     /kill @e[type=pntmc:stalker]
     ```
-* **AI Behavior & Attack Conditions (When Does It Charge?):**
-  * **Case 1: Stare-Down (Repelled):** Player looks directly at it $\rightarrow$ Stalker screeches, turns to smoke, and vanishes. (Player successfully defends themselves).
-  * **Case 2: Seen, Then Back Turned (The Ambush):** If a player catches a glimpse of it (crosshair passes over it) but then turns their back, ignores it, or runs away into the dark $\rightarrow$ The Stalker enters aggressive ambush mode, initiates a **silent high-speed sprint charge**, and hits for **7 hearts (14 HP)** with a jumpscare sting + temporary Darkness before instantly vanishing.
-  * **Case 3: What If the Player Never Sees It? (Oblivious Target):** If the player is busy crafting, organizing chests, mining, or facing away and never registers line of sight during the 60–90 second observation window, **it will NOT charge**. Charging an unaware player feels cheap. Instead, it plays a faint eerie whisper/wind sound, **silently dissolves into the shadows, and immediately retargets another active Overworld player** (or resets into its cooldown). The entity never remains stuck outside an empty wall or an AFK player.
-* **Can the Stalker Enter Houses? (Base Safety):**
-  * **No Wall Phasing or Block Breaking:** The Stalker possesses standard solid collision boxes. It **cannot** phase through walls, break blocks, or glitch through glass.
-  * **Closed Doors Protect You:** It cannot open closed wooden doors, iron doors, trapdoors, or fence gates. Closing your doors keeps you 100% physically safe.
-  * **Interior Light Repulsion:** It will not enter well-lit rooms (light level $\ge 8$). Standard home lighting (torches, lanterns) keeps indoor spaces safe.
-  * **Open Doors in Darkness:** If a player leaves their front door wide open and the room is pitch black, it can pathfind inside. Keep your front doors shut!
-  * **Window Watching Synergy (Clear Glass):** Its intended design is lurking in the dark garden outside and staring *through* windows. With our **Clear Glass** pack active, players looking out their windows will get a crystal-clear, terrifying view of the Stalker staring right at them through the glass!
-* **Combat Mechanics (Attacking & Defending):**
-  * **How We Attack It:** 
-    * *Ranged Sniping:* Players can shoot it with a Bow or Crossbow from 30+ blocks away before it triggers its flee mechanic.
-    * *Cornering / Charge Counter:* If caught in a narrow cave tunnel or during its sprint charge, players can strike it with a sword or axe.
-* **Damage Calibration: 7 Hearts (14 HP) + Guaranteed 1-Hit Vanish:**
-  * In Minecraft Bedrock, 1 heart = 2 HP. To configure exactly **7 hearts** of base damage, edit `behavior_packs/stalker_bp/entities/stalker.json`:
-    ```json
-    "minecraft:attack": {
-      "damage": 14
-    }
-    ```
-  * **Guaranteed 1-Hit Vanish Guard (Impossible to Hit Twice):**
-    To ensure players never get double-tapped in cave corners or desync traps, enforce instant deletion on hit in `behavior_packs/stalker_bp/scripts/main.js`:
-    ```javascript
-    // 1-Hit Guaranteed Vanish: Deletes stalker immediately on first contact
-    world.afterEvents.entityHitEntity.subscribe((event) => {
-        if (event.damagingEntity?.typeId === "pntmc:stalker") {
-            // Spawn jump-scare smoke particles at impact location
-            event.hitEntity.dimension.spawnParticle("minecraft:huge_explosion_emitter", event.damagingEntity.location);
-            // Instantly delete the entity so a second strike is impossible
-            event.damagingEntity.remove();
-        }
-    });
-    ```
-  * **Armor Damage Breakdown (Survival Impact):**
-    * *Unarmored Player (Naked):* Takes 7 hearts, dropping to **3 hearts (6 HP)**. Pure adrenaline spike and panic, but 100% guaranteed survival for a full-health player!
-    * *Full Iron Armor (60% reduction):* Takes $14 \times 0.40 = 5.6\text{ HP}$ ($\approx 2.8$ hearts), leaving them with **7.2 hearts**.
-    * *Full Diamond Armor (80% reduction):* Takes $14 \times 0.20 = 2.8\text{ HP}$ ($\approx 1.4$ hearts), leaving them with **8.6 hearts**.
-* **Enforced 30-Minute Global Cooldown (`36000` Ticks):**
-  * The server enforces a strict **30-minute global cooldown** between stalker appearances.
-  * In `behavior_packs/stalker_bp/scripts/main.js` (or `config.js`):
-    ```javascript
-    // Enforced 30-minute server cooldown (30 min * 60 sec * 20 ticks = 36000 ticks)
-    const STALKER_COOLDOWN_TICKS = 36000;
-    ```
-  * *Why 30 minutes is optimal:* It strikes at most 1–2 times per real-time hour across the entire 20-player community. It guarantees that every encounter remains rare, shocking, and atmospheric, rather than becoming annoying spam.
-* **Server Tick Rules:**
-  * **Server Random Tick Speed (`/gamerule randomtickspeed`):** Keep strictly at **`1`** (Bedrock factory default). Do NOT raise this to 3 on a 20-player server.
-  * **Server Simulation Distance (`tick-distance`):** Keep strictly at **`4`** in `server.properties`.
-* **Modular / Optional:** Completely toggleable. Simply drop `stalker_bp/` and `stalker_rp/` into the server or leave them out according to community preference.
 
 ---
 
-## 10. Seamless Client Connection Guide
+## 10. Client Connection & Cross-Play Guide
 
-Share these instructions with your players based on their hardware:
+Share these instructions with players based on their hardware.
+
+> [!NOTE]
+> All Bedrock platforms are targeted. Phone (iOS/Android) and iPad touch devices are available for validation testing, but have not been newly tested for this specific build. Console connections via LAN proxy, controller/keyboard input mapping, and external VCMC companion voice apps across different operating systems remain unverified until formally tested.
 
 ### A. Windows PC, Android, and iOS Players
 1. Open Minecraft Bedrock.
@@ -425,7 +426,7 @@ Share these instructions with your players based on their hardware:
 4. Click **Play** or **Save**.
 
 ### B. Console Players (PlayStation 4/5, Xbox, Nintendo Switch)
-Console platforms restrict direct IP connections. Players can connect seamlessly via the free **BedrockTogether** app:
+Console platforms restrict direct IP connections. Players can connect via the free **BedrockTogether** app:
 
 1. **Download the App:** Install **BedrockTogether** (free on iOS App Store & Google Play). *(Alternatives: MC Server Connector, MC LAN Proxy, MCXboxBroadcast).*
 2. **Wi-Fi Connection:** Connect the mobile device running the app to the **same Wi-Fi network** as the console.
@@ -439,20 +440,20 @@ Console platforms restrict direct IP connections. Players can connect seamlessly
    * Click to join.
    * *(Once the world loads, the player can safely close the phone app).*
 
-### C. Setting Up VCMC Proximity Voice Chat (All Players)
-1. Download the **VCMC App** on PC, Android, or mobile.
+### C. Setting Up VCMC Proximity Voice Chat
+1. Download the **VCMC App** on PC, Android, or mobile device.
 2. Open the app and connect to your server's designated room.
 3. Copy the personal verification command from the app (e.g., `/vcmc:verify <code>`).
-4. Paste that command into Minecraft chat. Proximity audio will activate immediately with spatial distance falloff.
+4. Paste that command into Minecraft chat. Proximity audio will activate via the authenticated server relay.
 
 ---
 
 ## 11. Host Maintenance & Verification Checklist
 
-- [ ] `server.properties` verified: `view-distance=32`, `tick-distance=4`, `max-players=25`, `max-threads=0`.
-- [ ] IP Masking active (Playit.gg agent running OR Oracle Cloud + Rathole reverse proxy active).
-- [ ] Required Script API modules are allowed; VCMC World companion linking and microphone operation are verified.
-- [ ] Final seed set in `server.properties` and fresh `worlds/world` created.
+- [ ] `server.properties` verified: `view-distance=32`, `tick-distance=4`, `max-players=25`, `max-threads=0`, `level-name` noted.
+- [ ] IP Masking active (Playit.gg tunnel active OR Oracle Cloud + Rathole reverse proxy active).
+- [ ] Task-scoped Script API modules granted: default modules (`@minecraft/server`, `@minecraft/server-ui`) in `config/default/permissions.json`, with `@minecraft/server-net` strictly scoped to VCMC script module in `config/e1bcc5eb-5c3f-4b21-bd19-165642d62b24/permissions.json`.
+- [ ] Final seed set in `server.properties` with verified paired backup of any prior world state, following concrete seed/world review (no casual world wipes).
 - [ ] Operator XUID added to root `permissions.json`.
 - [ ] In-game setup executed:
   - [ ] `/gamerule playerssleepingpercentage 25` applied.
@@ -461,118 +462,94 @@ Console platforms restrict direct IP connections. Players can connect seamlessly
   - [ ] `/scriptevent worldborder:status` verified in console/chat.
 - [ ] Addons loaded:
   - [ ] Bedrock World Border (myGen) active.
-  - [ ] VCMC proximity voice chat active.
+  - [ ] VCMC Dedicated Server variant active (`VCMC-SERVER.zip`, UUID `3960504b-f277-484b-9c7b-c865e19bc50e`).
   - [ ] BedrockAdvancements (base pack) active.
-  - [ ] `Server_Milestones.mcpack` active with custom tab visible in the Book of Advancements.
+  - [ ] Central Bank & Economy (`economy_bp` / `economy_rp`) active with all 16 milestone entries visible in Book of Advancements; verify actual grants and saved acknowledgements separately.
   - [ ] Raiyon's Dynamic Light active.
   - [ ] The Land Claim Addon (NasaRemix & Areed) active.
   - [ ] Clear Glass resource pack active.
   - [ ] Brewing Guide (DevAV) resource pack active.
   - [ ] *(Optional)* GraveStones (Effect99) active with `/gamerule keepInventory true`.
-  - [ ] *(Optional)* Twixxel's Stalkers (PnTMC) active (Overworld only, 7-heart damage, 1-hit vanish, 30-min cooldown verified).
+  - [ ] *(Optional)* Twixxel's Stalkers (PnTMC 3.0.1) active (Overworld only, 1 encounter/night limit, 14 chase damage, eye-contact retreat verified).
 - [ ] Boundary rules posted to server Discord `#rules`.
-- [ ] Pre-generate terrain inside the 2048×2048 area prior to launch day to eliminate on-the-fly chunk generation lag.
-- [ ] `allow-list=true` enabled in `server.properties` and 20 player Gamertags added.
-- [ ] Automated backup script (`backup.bat` / `backup.sh`) tested with `backups/backup.log` verified.
+- [ ] Terrain exploration candidates flown inside 2048×2048 boundary with observed chunk coverage verified prior to launch day.
+- [ ] `allow-list=true` enabled in `server.properties` and player Gamertags added.
+- [ ] Stopped-server paired backup procedure verified: BDS stopped, paired world + packs + configs archived with SHA-256 hash manifest, and disposable restore verified.
 
 ---
 
-## 12. Launch Day Preparation, Automated Backups & Allowlist
+## 12. Launch Day Preparation, Stopped Paired Backups & Allowlist
 
-To ensure the server operates at a flawless 20.0 TPS and is completely protected against griefers and corruption, implement these three operational best practices:
+To ensure operational stability and prevent world corruption or griefing, implement these three operational procedures:
 
-### 1. Pre-Generating Chunks (The Launch Day Lag Shield)
-* **The Problem:** On Day 1, 20 players will log in simultaneously and scatter in all directions exploring the world. Generating new chunks on the fly (calculating terrain noise, biomes, cave carvers, ores, and structures) for 20 players at once will push CPU usage to 100% and drop TPS down into the single digits.
-* **The Solution:** Because our playable world is strictly bounded to **2048×2048** (128 chunks across = 16,384 total chunks), you can **pre-generate the entire world in 10–15 minutes** before players ever join!
-* **How to Pre-Generate:**
-  1. Log in with your Operator account before opening the server to friends.
-  2. Switch to Creative or Spectator mode: `/gamemode creative`.
-  3. Fly in a snake or spiral pattern across the $2048 \times 2048$ box (from $C_X - 1000$ to $C_X + 1000$), or use an auto-teleport macro hopping in 128-block increments ($X, Z$).
-  4. Once pre-generated, all 16,384 chunks are permanently written to disk in `worlds/world/db/`. When players join on launch day, chunks load instantly from disk in milliseconds with **zero CPU worldgen lag** and locked at **20.0 TPS**.
+### 1. Pre-Generating Chunks (Mitigating Initial Generation Spikes)
+* **The Problem:** On launch day, 20 players joining simultaneously and exploring in different directions trigger heavy procedural terrain noise, biome calculation, cave generation, and structure placement. Generating chunks concurrently on the fly spikes CPU usage and can severely drop server TPS.
+* **The Generation Strategy:** The playable Overworld is bounded to **2048×2048** (128 chunks across, representing a candidate area of up to 16,384 total chunks). An operator can traverse this area before opening the server to players to generate terrain beforehand.
+* **Candidate Exploration Procedure & Observed Coverage Verification:**
+  1. Log in with your Operator account before opening the server to general players.
+  2. Switch to Spectator or Creative mode: `/gamemode creative`.
+  3. Fly across the $2048 \times 2048$ candidate bounding box (from $C_X - 1000$ to $C_X + 1000$), traversing along systematic flight paths (e.g. 128-block grid lanes across $X$ and $Z$).
+  4. **Require Observed Coverage Proof:** Do not assume that completing a flight grid automatically generates every one of the 16,384 chunks. Chunks are written to LevelDB storage in `worlds/<level-name>/db/` as they are loaded and ticked. Operators should verify observed coverage proof (such as inspecting generated LevelDB chunk keys or observing terrain presence across boundary quadrants) rather than treating pregeneration as an unverified automatic guarantee.
 
-* **Can We Add a Mod to Keep Previously Visited Chunks Rendered in the Horizon?**
-  * **The Java Reality:** On Java Edition, mods like *Bobby* or *Distant Horizons* save visited chunks client-side to render extended Level-of-Detail (LOD) vistas far past the server render distance.
-  * **Why Bobby / Distant Horizons Cannot Run as Bedrock Addons:**
-    * Bedrock is written in native C++ using the closed **RenderDragon** graphics engine.
-    * Bedrock client security and console platforms (PlayStation, Xbox, Switch, iOS) do not allow third-party client mods to intercept server network packets or inject custom LOD terrain meshes into local disk storage. Any third-party memory-injection hacks break console cross-play and fail on BDS.
-  * **Why You Do Not Need It on Our Server:**
-    * Because we have already set **`view-distance=32`** in `server.properties` and enabled **`client-side-chunk-generation-enabled=true`**, Bedrock natively renders a massive **512-block radius** around every player!
-    * That is a **$1{,}024 \times 1{,}024$ circular field of vision**.
-    * In our compact $2048 \times 2048$ world, standing near the center with a 32-chunk view distance allows players to literally see **halfway to the entire world border in all directions natively**!
-    * Once chunks are pre-generated, the server feeds these pre-built chunks to client GPUs in fractions of a second, delivering the ultimate panoramic horizon without needing unstable third-party client mods.
+* **Horizon Rendering & RenderDragon:**
+  * Bedrock uses the native C++ **RenderDragon** graphics engine. Third-party Java mods (*Bobby*, *Distant Horizons*) cannot run as Bedrock addons, and client memory-injection mods break console cross-play and fail on BDS.
+  * Setting **`view-distance=32`** in `server.properties` and enabling **`client-side-chunk-generation-enabled=true`** configures an upper visual distance target ceiling (theoretically up to ~512 blocks). However, client devices, memory limits, and platform throttles vary widely; setting this value does not guarantee a full 512-block visual radius or ensure sustained client CPU/frame-rate performance across all devices.
 
-### 2. Automated World Backups with Persistent Logging (Peace of Mind)
-Bedrock Dedicated Server does not have an automatic backup engine. If power blinks, Windows updates, or a corrupt block occurs, you need a quick restore point with a verifiable audit log.
+### 2. Stopped-Server Paired-Backup Procedure (Consistent State & Integrity)
 
-#### For Windows Host (`backup.bat`):
-Create `backup.bat` inside your server folder:
-```bat
-@echo off
-setlocal enabledelayedexpansion
-set "BACKUP_DIR=backups"
-set "LOG_FILE=%BACKUP_DIR%\backup.log"
-if not exist "%BACKUP_DIR%" mkdir "%BACKUP_DIR%"
+> [!CAUTION]
+> **Live/Online Backup State & Stopped Paired Requirement:**
+> BDS writes continuously to LevelDB databases (`worlds/<level-name>/db/`). Capturing a running world folder using uncoordinated live archive commands (`tar`, `zip`) is not established to produce a consistent or recoverable state, as open journal files and active compaction can lead to torn writes or database corruption unless a qualified, coordinated live backup mechanism is employed (which is not part of our operational procedure). Furthermore, archiving the world folder in isolation without exact paired behavior packs, resource packs, configurations, and identity lists produces an unverified, potentially desynchronized restore state.
+> For this deployment, our operational standard strictly requires the verified stopped-server paired-backup procedure detailed below before any maintenance, migration, or public launch. Speculative automated scripts with unattended deletion pruning are strictly prohibited.
 
-for /f "tokens=2-4 delims=/ " %%a in ('date /t') do (set mydate=%%c-%%a-%%b)
-for /f "tokens=1-2 delims=/:" %%a in ('time /t') do (set mytime=%%a%%b)
-set "ARCHIVE_NAME=world-backup-%mydate%-%mytime%.zip"
+#### Authoritative Stopped Paired-Backup Lifecycle:
 
-echo [%date% %time%] Starting backup of worlds\world... >> "%LOG_FILE%"
-tar -a -c -f "%BACKUP_DIR%\%ARCHIVE_NAME%" "worlds\world"
+1. **Gracefully Stop the BDS Process / Container:**
+   * Issue the graceful `stop` command in the BDS server console (or send `SIGTERM` to the container).
+   * **Verify Process Termination:** Confirm via process table (`pgrep bedrock_server`) or container status (`docker inspect`) that the server process has completely exited. Do not proceed until LevelDB file locks and file descriptors are fully released.
 
-if exist "%BACKUP_DIR%\%ARCHIVE_NAME%" (
-    for %%F in ("%BACKUP_DIR%\%ARCHIVE_NAME%") do set /a size_mb=%%~zF/1048576
-    echo [%date% %time%] [SUCCESS] Created %ARCHIVE_NAME% (!size_mb! MB) >> "%LOG_FILE%"
-    echo [Backup Complete] Saved to %BACKUP_DIR%\%ARCHIVE_NAME% (!size_mb! MB)
-) else (
-    echo [%date% %time%] [ERROR] Failed to create backup archive! >> "%LOG_FILE%"
-    echo [Backup Failed] Check permissions!
-)
-```
+2. **Dynamically Determine Active Level Name:**
+   * Read `server.properties` to extract `level-name` (e.g. `level-name=world`). Never hardcode or assume `worlds/world`. The target directory is `worlds/<level-name>`.
 
-#### For Linux / macOS Host (`backup.sh`):
-Create `backup.sh` inside your server folder and make it executable (`chmod +x backup.sh`):
-```bash
-#!/bin/bash
-BACKUP_DIR="./backups"
-LOG_FILE="$BACKUP_DIR/backup.log"
-mkdir -p "$BACKUP_DIR"
+3. **Preflight Storage Check:**
+   * Verify adequate free disk space on the backup destination storage before copying. If disk space is insufficient, abort immediately to avoid truncated archives.
 
-TIMESTAMP=$(date +"%Y-%m-%d_%H-%M-%S")
-ARCHIVE_NAME="world-backup-$TIMESTAMP.tar.gz"
+4. **Capture Paired World & Configuration Artifacts:**
+   A complete restore point requires capturing the world along with its exact dependencies and server configuration:
+   * **Full World Directory:** `worlds/<level-name>/`
+   * **Exact Behavior Packs:** `behavior_packs/`
+   * **Exact Resource Packs:** `resource_packs/`
+   * **World Pack Bindings:** `worlds/<level-name>/world_behavior_packs.json` and `worlds/<level-name>/world_resource_packs.json`
+   * **Server Configuration:** `server.properties`
+   * **Permissions & Configurations:** `permissions.json`, `allowlist.json`, and the complete `config/` tree (capturing both `config/default/permissions.json` and pack-specific subfolders such as `config/e1bcc5eb-5c3f-4b21-bd19-165642d62b24/permissions.json`)
 
-echo "[$(date '+%Y-%m-%d %H:%M:%S')] Starting backup of worlds/world..." >> "$LOG_FILE"
-tar -czf "$BACKUP_DIR/$ARCHIVE_NAME" worlds/world
+5. **Generate SHA-256 Checksum Manifest:**
+   * Compute SHA-256 cryptographic hashes for the paired archive and every included critical artifact.
+   * Write the hashes to a dedicated manifest file (e.g., `backup_<timestamp>.sha256`).
 
-if [ -f "$BACKUP_DIR/$ARCHIVE_NAME" ]; then
-    SIZE_MB=$(du -m "$BACKUP_DIR/$ARCHIVE_NAME" | cut -f1)
-    # Prune backups older than 7 days (keep latest 28 runs on a 6-hour schedule)
-    PRUNED=$(ls -t "$BACKUP_DIR"/world-backup-*.tar.gz | tail -n +29 | wc -l)
-    ls -t "$BACKUP_DIR"/world-backup-*.tar.gz | tail -n +29 | xargs -r rm --
-    echo "[$(date '+%Y-%m-%d %H:%M:%S')] [SUCCESS] Created $ARCHIVE_NAME (${SIZE_MB} MB) | Pruned $PRUNED old archive(s)." >> "$LOG_FILE"
-    echo "[Backup Complete] Saved to $BACKUP_DIR/$ARCHIVE_NAME (${SIZE_MB} MB)"
-else
-    echo "[$(date '+%Y-%m-%d %H:%M:%S')] [ERROR] Failed to create backup archive!" >> "$LOG_FILE"
-fi
-```
+6. **Archive Validation & Preservation:**
+   * Test the integrity of the generated archive file before completing the backup.
+   * **Never prune or overwrite the last known-good backup.** Retain existing verified restore points. If process shutdown, copying, or hash calculation encounters any error, reject the backup, preserve previous backups, and investigate before restarting.
 
-#### What the Log Looks Like (`backups/backup.log`):
-```text
-[2026-10-22 04:00:00] Starting backup of worlds/world...
-[2026-10-22 04:00:03] [SUCCESS] Created world-backup-2026-10-22_04-00-00.tar.gz (48 MB) | Pruned 0 old archive(s).
-[2026-10-22 10:00:00] Starting backup of worlds/world...
-[2026-10-22 10:00:03] [SUCCESS] Created world-backup-2026-10-22_10-00-00.tar.gz (51 MB) | Pruned 1 old archive(s).
-```
+7. **Disposable Paired Restore Verification:**
+   * Before certifying any backup as a production restore point, perform a trial restore into an isolated disposable test instance.
+   * Verify database integrity, account identities, pack version parity, and economy ledger balances in the restored instance.
+
+8. **Restart & Rollback Review:**
+   * Once the backup is verified and stored safely, restart the BDS process.
+   * If a restoration is required due to corruption, follow an explicit rollback review: stop the server, restore the verified paired archive, validate SHA-256 checksums, and confirm integrity before bringing the server back online.
+
+*(Note: No server stop, restart, or backup was executed during this documentation task).*
 
 ### 3. Server Allowlist / Whitelist Security
-Automated port-scanning bots constantly scan Playit.gg tunnels and public UDP ports looking for open Bedrock servers to join, spam chat, or drop illegal items. Enforcing an allowlist guarantees only your 20 invited friends can ever enter.
+Automated port-scanning bots constantly scan Playit.gg tunnels and public UDP ports looking for open Bedrock servers to join, spam chat, or drop illegal items. Enforcing an allowlist guarantees only invited players can enter.
 
 * **Step 1: Enable in `server.properties`:**
   ```properties
   allow-list=true
   ```
-* **Step 2: Add Your Players via Console or In-Game:**
-  As Operator, add each of your 20 friends by their official Xbox Gamertag:
+* **Step 2: Add Players via Console or In-Game:**
+  As Operator, add each friend by their official Xbox Gamertag:
   ```mcfunction
   /whitelist on
   /whitelist add GamerTag1
@@ -581,7 +558,7 @@ Automated port-scanning bots constantly scan Playit.gg tunnels and public UDP po
   /whitelist reload
   ```
 * **Step 3: Direct File Editing (`allowlist.json`):**
-  Alternatively, you can populate the root `allowlist.json` file directly while the server is stopped:
+  Alternatively, populate the root `allowlist.json` file directly while the server is stopped:
   ```json
   [
     {
@@ -594,4 +571,14 @@ Automated port-scanning bots constantly scan Playit.gg tunnels and public UDP po
     }
   ]
   ```
-* **Result:** Handshakes from unlisted Gamertags, network crawlers, or rogue scanners are instantly dropped at the network boundary with the message *"You are not whitelisted on this server!"* Only approved players can connect.
+* **Result:** Handshakes from unlisted Gamertags or network crawlers are instantly dropped at the network boundary with the message *"You are not whitelisted on this server!"* Only approved players can connect.
+
+
+### Current civic structure placement (packs1.0.7, October28)
+
+Use `/economy:admin → Structure Placement` for Arena, Lottery Gazebo and Nether Portal Hub. **Place new** actually loads the structure and registers it after checking the footprint/claims; **Register existing** checks a previously loaded structure. Enter **Center X / Base Y / Center Z** plus rotation, not the minimum corner. On the current flat world use baseY4forarena/gazebo and baseY3forNetherhub. Stand outside the clear, level, loaded footprint before confirming. Town corner marking remains in Town & Civic Structures. Arena geometry still requires restart to load and its combat qualification remains gated. See `reviews/civic-admin-placement-2026-10-28/README.md` for the full current operator guide and evidence.
+
+
+### Active runtime after the26.60migration
+
+Current framework source/packages are versioned under `server-framework/1.26.60.6/`; the old framework is frozen under `server-framework/1.26.52.3/`. The active Creative/day test server is `minecraft-framework-1.26.60.6-test-20261028` at the same private address/443. Old hardcoded deployment scripts target older worlds; use the version-specific deployment receipts, preserve world copies and never downgrade the new DB. Economy pack1.1.0includes32auctionpearls. Automated checks passed; actualiPadjoin/admin-menu acceptance remains pending. See the new framework README and feature matrix.

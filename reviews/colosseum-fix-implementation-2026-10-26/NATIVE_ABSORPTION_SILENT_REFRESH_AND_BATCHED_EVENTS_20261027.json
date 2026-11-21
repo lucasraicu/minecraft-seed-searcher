@@ -1,0 +1,352 @@
+{
+  "status": "PASS",
+  "run_id": "1438c9c5bb47",
+  "image": "bedrock-verification-poc:1.26.52.3",
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "native-absorption-tracking-v1",
+    "status": "PASS",
+    "cases": [
+      {
+        "id": "deplete-and-lethal",
+        "events": [
+          {
+            "kind": "script-grant-attempt",
+            "amplifier": 0,
+            "duration": 600
+          },
+          {
+            "kind": "before-grant",
+            "type": "Absorption",
+            "duration": 600
+          },
+          {
+            "kind": "grant",
+            "type": "minecraft:absorption",
+            "eventAmplifier": 0,
+            "eventDuration": 600,
+            "actualAmplifier": 0,
+            "actualDuration": 600
+          },
+          {
+            "kind": "script-health-before-damage",
+            "health": 20
+          },
+          {
+            "kind": "hit",
+            "eventDamage": 3,
+            "rawHealth": 17,
+            "callbackHealth": 20
+          },
+          {
+            "kind": "health-change",
+            "old": 20,
+            "new": 20
+          },
+          {
+            "kind": "script-health-before-damage",
+            "health": 20
+          },
+          {
+            "kind": "hit",
+            "eventDamage": 20,
+            "rawHealth": 0,
+            "callbackHealth": 1
+          },
+          {
+            "kind": "health-change",
+            "old": 20,
+            "new": 1
+          },
+          {
+            "kind": "script-health-before-damage",
+            "health": 1
+          },
+          {
+            "kind": "hit",
+            "eventDamage": 2,
+            "rawHealth": -1,
+            "callbackHealth": 0
+          },
+          {
+            "kind": "health-change",
+            "old": 1,
+            "new": -1
+          }
+        ],
+        "deaths": 1
+      },
+      {
+        "id": "shorter-same-level-refresh",
+        "events": [
+          {
+            "kind": "script-grant-attempt",
+            "amplifier": 0,
+            "duration": 600
+          },
+          {
+            "kind": "before-grant",
+            "type": "Absorption",
+            "duration": 600
+          },
+          {
+            "kind": "grant",
+            "type": "minecraft:absorption",
+            "eventAmplifier": 0,
+            "eventDuration": 600,
+            "actualAmplifier": 0,
+            "actualDuration": 600
+          },
+          {
+            "kind": "script-health-before-damage",
+            "health": 20
+          },
+          {
+            "kind": "hit",
+            "eventDamage": 3,
+            "rawHealth": 17,
+            "callbackHealth": 20
+          },
+          {
+            "kind": "health-change",
+            "old": 20,
+            "new": 20
+          },
+          {
+            "kind": "script-grant-attempt",
+            "amplifier": 0,
+            "duration": 100
+          },
+          {
+            "kind": "script-health-before-damage",
+            "health": 20
+          },
+          {
+            "kind": "hit",
+            "eventDamage": 5,
+            "rawHealth": 15,
+            "callbackHealth": 20
+          },
+          {
+            "kind": "health-change",
+            "old": 20,
+            "new": 20
+          }
+        ],
+        "deaths": 0
+      },
+      {
+        "id": "ignored-lower-level",
+        "events": [
+          {
+            "kind": "script-grant-attempt",
+            "amplifier": 1,
+            "duration": 600
+          },
+          {
+            "kind": "before-grant",
+            "type": "Absorption II",
+            "duration": 600
+          },
+          {
+            "kind": "grant",
+            "type": "minecraft:absorption",
+            "eventAmplifier": 1,
+            "eventDuration": 600,
+            "actualAmplifier": 1,
+            "actualDuration": 600
+          },
+          {
+            "kind": "script-health-before-damage",
+            "health": 20
+          },
+          {
+            "kind": "hit",
+            "eventDamage": 5,
+            "rawHealth": 15,
+            "callbackHealth": 20
+          },
+          {
+            "kind": "health-change",
+            "old": 20,
+            "new": 20
+          },
+          {
+            "kind": "script-grant-attempt",
+            "amplifier": 0,
+            "duration": 100
+          },
+          {
+            "kind": "script-health-before-damage",
+            "health": 20
+          },
+          {
+            "kind": "hit",
+            "eventDamage": 4,
+            "rawHealth": 16,
+            "callbackHealth": 20
+          },
+          {
+            "kind": "health-change",
+            "old": 20,
+            "new": 20
+          }
+        ],
+        "deaths": 0
+      },
+      {
+        "id": "stronger-upgrade",
+        "events": [
+          {
+            "kind": "script-grant-attempt",
+            "amplifier": 0,
+            "duration": 600
+          },
+          {
+            "kind": "before-grant",
+            "type": "Absorption",
+            "duration": 600
+          },
+          {
+            "kind": "grant",
+            "type": "minecraft:absorption",
+            "eventAmplifier": 0,
+            "eventDuration": 600,
+            "actualAmplifier": 0,
+            "actualDuration": 600
+          },
+          {
+            "kind": "script-health-before-damage",
+            "health": 20
+          },
+          {
+            "kind": "hit",
+            "eventDamage": 3,
+            "rawHealth": 17,
+            "callbackHealth": 20
+          },
+          {
+            "kind": "health-change",
+            "old": 20,
+            "new": 20
+          },
+          {
+            "kind": "script-grant-attempt",
+            "amplifier": 1,
+            "duration": 100
+          },
+          {
+            "kind": "script-health-before-damage",
+            "health": 20
+          },
+          {
+            "kind": "hit",
+            "eventDamage": 7,
+            "rawHealth": 13,
+            "callbackHealth": 20
+          },
+          {
+            "kind": "health-change",
+            "old": 20,
+            "new": 20
+          },
+          {
+            "kind": "script-health-before-damage",
+            "health": 20
+          },
+          {
+            "kind": "hit",
+            "eventDamage": 2,
+            "rawHealth": 18,
+            "callbackHealth": 20
+          },
+          {
+            "kind": "health-change",
+            "old": 20,
+            "new": 20
+          }
+        ],
+        "deaths": 0
+      },
+      {
+        "id": "same-tick-hits",
+        "events": [
+          {
+            "kind": "script-grant-attempt",
+            "amplifier": 1,
+            "duration": 600
+          },
+          {
+            "kind": "before-grant",
+            "type": "Absorption II",
+            "duration": 600
+          },
+          {
+            "kind": "grant",
+            "type": "minecraft:absorption",
+            "eventAmplifier": 1,
+            "eventDuration": 600,
+            "actualAmplifier": 1,
+            "actualDuration": 600
+          },
+          {
+            "kind": "hit",
+            "eventDamage": 5,
+            "rawHealth": 15,
+            "callbackHealth": 19
+          },
+          {
+            "kind": "hit",
+            "eventDamage": 4,
+            "rawHealth": 16,
+            "callbackHealth": 19
+          },
+          {
+            "kind": "health-change",
+            "old": 20,
+            "new": 20
+          },
+          {
+            "kind": "health-change",
+            "old": 20,
+            "new": 19
+          }
+        ],
+        "deaths": 0
+      }
+    ],
+    "errors": [],
+    "liveWorldModified": false,
+    "observationsOnly": true
+  },
+  "errors": [],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 18.92,
+    "cumulative_sec": 4919.22,
+    "cap_sec": 5257.79,
+    "exceeded": false,
+    "campaign_id": "combat-finance-capabilities-2026-10-26"
+  },
+  "campaign": "combat-finance-capabilities-2026-10-26",
+  "timeoutSeconds": 60,
+  "maximumAdditionalBudgetSeconds": 900,
+  "usedAutomatedSeconds": 4900.3,
+  "budgetPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/budget.json",
+  "bundleSha256": "dcabbea7ab22241bfc34740f72e361569358a2166049d414901c099b28f40c16",
+  "baseLevelSha256": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729",
+  "approvalRecorded": true,
+  "liveWorldModified": false,
+  "pairedBackupPath": null,
+  "restoredBackupPath": null,
+  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/combat-capabilities-0aa155039c",
+  "clientRenderingQualified": false,
+  "graveLogoutCustodyQualified": false,
+  "silentStalkerQualified": false
+}

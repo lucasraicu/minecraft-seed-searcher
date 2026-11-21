@@ -1,0 +1,12 @@
+{
+  "attempt_index": 7,
+  "run_id": "main_r1_p16_10100_att07",
+  "run_kind": "MAIN",
+  "profile_mode": "MINIMAL",
+  "candidate_mask": "10100",
+  "population": 16,
+  "repeat_index": 1,
+  "sample_limit": 55,
+  "total_samples": 55,
+  "gating_purpose": "matrix_qualification"
+}

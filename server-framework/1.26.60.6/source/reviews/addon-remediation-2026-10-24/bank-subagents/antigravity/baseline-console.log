@@ -1,0 +1,278 @@
+TAP version 13
+# Subtest: VM module initialization: imports stripped and actual handlers captured without production changes
+ok 1 - VM module initialization: imports stripped and actual handlers captured without production changes
+  ---
+  duration_ms: 3.567759
+  ...
+# Subtest: canonical Player.name labels when nameTag blank
+    # Subtest: syncGraveOwnerLabel sets canonical name when nameTag blank
+    ok 1 - syncGraveOwnerLabel sets canonical name when nameTag blank
+      ---
+      duration_ms: 1.442945
+      ...
+    # Subtest: uses canonical Player.name even if player.nameTag has custom title
+    ok 2 - uses canonical Player.name even if player.nameTag has custom title
+      ---
+      duration_ms: 1.066412
+      ...
+    # Subtest: preserves existing saved dynamic property if already known
+    ok 3 - preserves existing saved dynamic property if already known
+      ---
+      duration_ms: 1.766625
+      ...
+    1..3
+ok 2 - canonical Player.name labels when nameTag blank
+  ---
+  duration_ms: 4.81555
+  ...
+# Subtest: legacy online/offline owner resolution on later immovable event
+    # Subtest: offline player resolution parses legacy nameTag format
+    ok 1 - offline player resolution parses legacy nameTag format
+      ---
+      duration_ms: 1.179449
+      ...
+    # Subtest: legacy nameTag with embedded section formatting codes is cleansed
+    ok 2 - legacy nameTag with embedded section formatting codes is cleansed
+      ---
+      duration_ms: 0.899869
+      ...
+    # Subtest: online player resolution discovers online player via grave tag and caches canonical property
+    ok 3 - online player resolution discovers online player via grave tag and caches canonical property
+      ---
+      duration_ms: 0.97602
+      ...
+    # Subtest: offline player without legacy name or saved property falls back to pending
+    ok 4 - offline player without legacy name or saved property falls back to pending
+      ---
+      duration_ms: 1.064715
+      ...
+    # Subtest: teleports grave entity to coords on immovable event
+    ok 5 - teleports grave entity to coords on immovable event
+      ---
+      duration_ms: 1.485662
+      ...
+    # Subtest: grave:model event sets block permutation destructible state 1
+    ok 6 - grave:model event sets block permutation destructible state 1
+      ---
+      duration_ms: 1.186635
+      ...
+    1..6
+ok 3 - legacy online/offline owner resolution on later immovable event
+  ---
+  duration_ms: 7.726984
+  ...
+# Subtest: owner ID tag authorization unaffected by displayname
+    # Subtest: stranger spoofing display name is denied removal via breakGrave
+    ok 1 - stranger spoofing display name is denied removal via breakGrave
+      ---
+      duration_ms: 2.03398
+      ...
+    # Subtest: stranger spoofing display name is denied removal via itemStartUseOn and entityHitBlock signals
+    ok 2 - stranger spoofing display name is denied removal via itemStartUseOn and entityHitBlock signals
+      ---
+      duration_ms: 0.92019
+      ...
+    # Subtest: owner who renamed display name retains authorization
+    ok 3 - owner who renamed display name retains authorization
+      ---
+      duration_ms: 1.204355
+      ...
+    1..3
+ok 4 - owner ID tag authorization unaffected by displayname
+  ---
+  duration_ms: 4.583187
+  ...
+# Subtest: all nine block types across 3 dimensions cancel mining for active/locked graves including OP
+ok 5 - all nine block types across 3 dimensions cancel mining for active/locked graves including OP
+  ---
+  duration_ms: 1.631635
+  ...
+# Subtest: deferred messaging only after before-event
+ok 6 - deferred messaging only after before-event
+  ---
+  duration_ms: 1.122069
+  ...
+# Subtest: decorative unlocked noentity allowed
+    # Subtest: mining unlocked grave without entity is allowed
+    ok 1 - mining unlocked grave without entity is allowed
+      ---
+      duration_ms: 0.832996
+      ...
+    # Subtest: breakGrave on unlocked grave without entity confirms unlocked status
+    ok 2 - breakGrave on unlocked grave without entity confirms unlocked status
+      ---
+      duration_ms: 0.935345
+      ...
+    1..2
+ok 7 - decorative unlocked noentity allowed
+  ---
+  duration_ms: 2.103664
+  ...
+# Subtest: locked missingentity fails closed
+    # Subtest: playerBreakBlock cancels mining if entity is missing and block:destructible is 1
+    ok 1 - playerBreakBlock cancels mining if entity is missing and block:destructible is 1
+      ---
+      duration_ms: 0.959607
+      ...
+    # Subtest: breakGrave displays unavailable message and fails closed when entity is missing
+    ok 2 - breakGrave displays unavailable message and fails closed when entity is missing
+      ---
+      duration_ms: 0.864637
+      ...
+    # Subtest: state lookup exception fails closed during playerBreakBlock
+    ok 3 - state lookup exception fails closed during playerBreakBlock
+      ---
+      duration_ms: 0.909736
+      ...
+    1..3
+ok 8 - locked missingentity fails closed
+  ---
+  duration_ms: 3.114723
+  ...
+# Subtest: stranger with normalkey/admin_key/admin tag cannot remove
+    # Subtest: stranger with matching coords normal key is rejected
+    ok 1 - stranger with matching coords normal key is rejected
+      ---
+      duration_ms: 0.861012
+      ...
+    # Subtest: stranger with admin key variant lore is rejected
+    ok 2 - stranger with admin key variant lore is rejected
+      ---
+      duration_ms: 0.873533
+      ...
+    1..2
+ok 9 - stranger with normalkey/admin_key/admin tag cannot remove
+  ---
+  duration_ms: 2.037235
+  ...
+# Subtest: owner correct boundkey can original retrieval
+    # Subtest: retrieves items, spawns particles, plays sounds, and retains reusable key
+    ok 1 - retrieves items, spawns particles, plays sounds, and retains reusable key
+      ---
+      duration_ms: 0.98846
+      ...
+    # Subtest: owner can retrieve with a key pointing at a different grave
+    ok 2 - owner can retrieve with a key pointing at a different grave
+      ---
+      duration_ms: 0.900465
+      ...
+    # Subtest: owner can retrieve directly with an unbound key
+    ok 3 - owner can retrieve directly with an unbound key
+      ---
+      duration_ms: 1.73246
+      ...
+    1..3
+ok 10 - owner correct boundkey can original retrieval
+  ---
+  duration_ms: 4.14023
+  ...
+# Subtest: empty player death retains graveentity protected state and receives key
+ok 11 - empty player death retains graveentity protected state and receives key
+  ---
+  duration_ms: 1.721609
+  ...
+# Subtest: worldInitialize and keepInventory registration handlers
+ok 12 - worldInitialize and keepInventory registration handlers
+  ---
+  duration_ms: 0.857299
+  ...
+# Subtest: two deaths retain one reusable key that retrieves both graves, with duplicate events fenced
+ok 13 - two deaths retain one reusable key that retrieves both graves, with duplicate events fenced
+  ---
+  duration_ms: 1.73797
+  ...
+# Subtest: death with all 36 slots occupied by keys refreshes a key without losing inventory
+ok 14 - death with all 36 slots occupied by keys refreshes a key without losing inventory
+  ---
+  duration_ms: 1.010252
+  ...
+# Subtest: an admin key cannot retrieve even an owned grave; a normal key cannot retrieve mixed owners
+ok 15 - an admin key cannot retrieve even an owned grave; a normal key cannot retrieve mixed owners
+  ---
+  duration_ms: 0.85273
+  ...
+# Subtest: legacy label remains visible across repeated updates while the owner is offline
+ok 16 - legacy label remains visible across repeated updates while the owner is offline
+  ---
+  duration_ms: 0.795749
+  ...
+# Subtest: new death keys use the native non-droppable inventory lock and keep-on-death flag
+ok 17 - new death keys use the native non-droppable inventory lock and keep-on-death flag
+  ---
+  duration_ms: 0.998758
+  ...
+# Subtest: login and periodic migration protect existing keys in every inventory slot and offhand
+ok 18 - login and periodic migration protect existing keys in every inventory slot and offhand
+  ---
+  duration_ms: 1.0202
+  ...
+# Subtest: a key in the offhand stays with the player through death without creating another key
+ok 19 - a key in the offhand stays with the player through death without creating another key
+  ---
+  duration_ms: 1.039875
+  ...
+# Subtest: owner digging with a tool releases contents and removes the grave; queued repair cannot recreate it
+ok 20 - owner digging with a tool releases contents and removes the grave; queued repair cannot recreate it
+  ---
+  duration_ms: 0.935535
+  ...
+# Subtest: before-break owner retrieval waits until outside restricted execution and rechecks ownership
+ok 21 - before-break owner retrieval waits until outside restricted execution and rechecks ownership
+  ---
+  duration_ms: 0.910774
+  ...
+# Subtest: saveAllData refuses before successful load and does not write head
+ok 22 - saveAllData refuses before successful load and does not write head
+  ---
+  duration_ms: 3.674861
+  ...
+# Subtest: migration normalizes missing dimension, blank welcomeMessage, and retains custom text and members
+ok 23 - migration normalizes missing dimension, blank welcomeMessage, and retains custom text and members
+  ---
+  duration_ms: 3.271613
+  ...
+# Subtest: large Unicode legacy backup >32767 bytes chunks properly and verifies without overwriting
+ok 24 - large Unicode legacy backup >32767 bytes chunks properly and verifies without overwriting
+  ---
+  duration_ms: 2.52297
+  ...
+# Subtest: legacy backup failure halts migration, retains valid original claims in memory, and freezes writes
+ok 25 - legacy backup failure halts migration, retains valid original claims in memory, and freezes writes
+  ---
+  duration_ms: 0.977007
+  ...
+# Subtest: bad payload shape, missing claims, or future schema freezes storage and never resets to empty
+ok 26 - bad payload shape, missing claims, or future schema freezes storage and never resets to empty
+  ---
+  duration_ms: 4.360916
+  ...
+# Subtest: failed chunk write does not commit and preserves exact prior generation upon reload
+ok 27 - failed chunk write does not commit and preserves exact prior generation upon reload
+  ---
+  duration_ms: 2.939065
+  ...
+# Subtest: failed head write does not advance generation and freezes until reload
+ok 28 - failed head write does not advance generation and freezes until reload
+  ---
+  duration_ms: 1.76454
+  ...
+# Subtest: mandatory non-blank welcomeMessage default preserving valid text
+ok 29 - mandatory non-blank welcomeMessage default preserving valid text
+  ---
+  duration_ms: 1.19848
+  ...
+# Subtest: getClaimAt correctly resolves dimension matches and objects
+ok 30 - getClaimAt correctly resolves dimension matches and objects
+  ---
+  duration_ms: 1.22895
+  ...
+1..30
+# tests 52
+# suites 0
+# pass 52
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 180.711634
+

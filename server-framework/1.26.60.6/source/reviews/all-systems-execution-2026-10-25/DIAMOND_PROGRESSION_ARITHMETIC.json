@@ -1,0 +1,47 @@
+{
+  "status": "proposal_not_implemented",
+  "area_blocks": 4194304,
+  "full_chunk_area_equivalents": 16384,
+  "actual_seed_ore_count": null,
+  "ore_scenarios_not_estimates": [
+    {
+      "assumed_ore_per_chunk": 10,
+      "area_equivalent_ore_total": 163840
+    },
+    {
+      "assumed_ore_per_chunk": 30,
+      "area_equivalent_ore_total": 491520
+    },
+    {
+      "assumed_ore_per_chunk": 50,
+      "area_equivalent_ore_total": 819200
+    }
+  ],
+  "packages": [
+    {
+      "name": "steady",
+      "coins_per_deposit_diamond": 10,
+      "stall_total": 55,
+      "request_upgrade_total": 30,
+      "combined_coins": 85,
+      "diamond_equivalent": 8.5
+    },
+    {
+      "name": "gentle",
+      "coins_per_deposit_diamond": 10,
+      "stall_total": 45,
+      "request_upgrade_total": 15,
+      "combined_coins": 60,
+      "diamond_equivalent": 6.0
+    },
+    {
+      "name": "finer_denomination",
+      "coins_per_deposit_diamond": 20,
+      "stall_total": 55,
+      "request_upgrade_total": 30,
+      "combined_coins": 85,
+      "diamond_equivalent": 4.25
+    }
+  ],
+  "new_unlock_fee_destination": "PROPOSED lottery100%; approved tax split unchanged"
+}

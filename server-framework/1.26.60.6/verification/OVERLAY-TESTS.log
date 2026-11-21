@@ -1,0 +1,17 @@
+./Users/lucasraicu/Downloads/minecraft-seed-searcher/server-framework/1.26.60.6/source/server-addons/compatibility/tests/test_book_overlay.py:537: ResourceWarning: unclosed file <_io.BufferedReader name='/var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/book_overlay_test_g6k_znc9/out1/BedrockAdvancements-2.0.6.mcaddon'>
+  self.assertEqual(open(f1, "rb").read(), open(f2, "rb").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-framework/1.26.60.6/source/server-addons/compatibility/tests/test_book_overlay.py:537: ResourceWarning: unclosed file <_io.BufferedReader name='/var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/book_overlay_test_g6k_znc9/out2/BedrockAdvancements-2.0.6.mcaddon'>
+  self.assertEqual(open(f1, "rb").read(), open(f2, "rb").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.............................../Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/zipfile/__init__.py:1661: UserWarning: Duplicate name: 'scripts/script.js'
+  return self._open_to_write(zinfo, force_zip64=force_zip64)
+./Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/zipfile/__init__.py:1661: UserWarning: Duplicate name: 'scripts/dup.js'
+  return self._open_to_write(zinfo, force_zip64=force_zip64)
+........
+----------------------------------------------------------------------
+Ran 41 tests in 0.259s
+
+OK
+Overlay build complete. 1 target(s) built.
+Provenance manifest: /var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/agy_build_test_aut6_a4z/output/delta-provenance-manifest.json

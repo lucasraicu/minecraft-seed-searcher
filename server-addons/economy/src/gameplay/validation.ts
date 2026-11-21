@@ -16,6 +16,23 @@ export function validateIntegerText(
   max: number,
   fieldName = "Value"
 ): IntegerValidationResult {
+  return validateWholeNumberText(input, min, max, fieldName, false);
+}
+
+/** Signed absolute block coordinates; money and quantity parsing stays unsigned. */
+export function validateCoordinateText(
+  input: string | undefined | null,
+  min: number,
+  max: number,
+  fieldName = "Coordinate"
+): IntegerValidationResult {
+  return validateWholeNumberText(input, min, max, fieldName, true);
+}
+
+function validateWholeNumberText(
+  input: string | undefined | null, min: number, max: number,
+  fieldName: string, signed: boolean
+): IntegerValidationResult {
   if (input === undefined || input === null) {
     return { valid: false, error: `${fieldName} is required.` };
   }
@@ -25,8 +42,8 @@ export function validateIntegerText(
     return { valid: false, error: `${fieldName} cannot be empty.` };
   }
 
-  // Strict integer regex: either "0" or nonzero digit followed by digits. No signs, decimals, or suffixes.
-  if (!/^(?:0|[1-9]\d*)$/.test(trimmed)) {
+  // Coordinates allow a minus sign; amounts retain their strict unsigned syntax.
+  if (!(signed ? /^(?:0|-?[1-9]\d*)$/ : /^(?:0|[1-9]\d*)$/).test(trimmed)) {
     return {
       valid: false,
       error: `${fieldName} must be a valid whole number (no decimals or non-numeric characters).`,
@@ -69,24 +86,26 @@ export class SessionManager {
   private static readonly SESSION_TIMEOUT_MS = 60_000;
 
   /**
-   * Attempts to acquire a form session for a player.
+   * Attempts to acquire a form session for a player or player ID.
    * If a prior session timed out (>60s), it is automatically superseded.
    */
-  public static acquire(player: Player, formType: string): boolean {
-    const existing = this.activeSessions.get(player.id);
+  public static acquire(playerOrId: Player | string, formType: string): boolean {
+    const id = typeof playerOrId === "string" ? playerOrId : playerOrId?.id;
+    if (!id) return false;
+    const existing = this.activeSessions.get(id);
     const now = Date.now();
 
     if (existing) {
       if (now - existing.startedAt > this.SESSION_TIMEOUT_MS) {
         // Stale session expired, release and proceed
-        this.activeSessions.delete(player.id);
+        this.activeSessions.delete(id);
       } else {
         return false; // Busy with active form
       }
     }
 
-    this.activeSessions.set(player.id, {
-      playerId: player.id,
+    this.activeSessions.set(id, {
+      playerId: id,
       formType,
       startedAt: now,
     });

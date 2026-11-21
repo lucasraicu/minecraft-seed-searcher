@@ -1,0 +1,9 @@
+{
+  "mask": "10100",
+  "focused_optimization": true,
+  "scope": "selected prototype; not deployed or production financially qualified",
+  "p95_worst_ms": 53.3,
+  "max_ms": 56,
+  "gate_passed": false,
+  "report_sha256": "78077c9b58a4f8385d4a2feb40107de308e171547ab5211d0306f3e7c58dc99f"
+}

@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tools/prepare_bank.py", line 588, in <module>
+    main()
+    ~~~~^^
+  File "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tools/prepare_bank.py", line 584, in main
+    sys.exit(prepare_outputs())
+             ~~~~~~~~~~~~~~~^^
+  File "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tools/prepare_bank.py", line 525, in prepare_outputs
+    layout_data, meta = extract_bank_layout(reconstructed)
+                        ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tools/prepare_bank.py", line 472, in extract_bank_layout
+    apply_retail_overlay(layout_json, meta, root)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tools/layout_overlay.py", line 128, in apply_retail_overlay
+    if at(x,y,z)!= "minecraft:air" or at(sx,sy,sz)!= "minecraft:air": raise ValueError("Retail overlay would overwrite original geometry")
+                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Retail overlay would overwrite original geometry

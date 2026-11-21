@@ -1,0 +1,7 @@
+{
+  "src/runtime/bank_storage.ts": "7caffa0accc5931e15cd76d720f8769e583e13546186d94cc10888469a27b6e2",
+  "src/runtime/layout.ts": "21614f47ce1d096b56913adc6df3cae498774e5e15b4c62454f348295e7fdd4f",
+  "generated/bank-empty.mcstructure": "2c5f18278afa3ecd7c02190899827fa480239550ae0532ba2dfd22b13023e2b7",
+  "tools/bedrock/bank_layout_probe.ts": "0f67630490182b6aa69f8d29079d06a8c13280ccaa346f3d8f36d0ca4e4e814d",
+  "tools/bedrock/bank_layout_probe.py": "28fb1bb4ad4fde36d8f1e0d4411c45c15015f8d05125151246358f210f90a884"
+}

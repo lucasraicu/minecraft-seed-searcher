@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "status": "STOPPED_BACKUP_MAP_INVENTORY_ONLY",
+  "backup": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-competitive-775c7fdb85",
+  "backupManifestSha256": "79fe0f77b7324486cff6f07b7324518fce1afda93c21382a734518cf916fcdf2",
+  "captureReceiptSha256": "af0f952453ae5dab35f875d93b79f286a232f7badf075f899c6a877125c7b379",
+  "world": "Bedrock level",
+  "dependencyVersion": "2.0.1a0.post250609161017",
+  "auditorSha256": "608a96eaabb3b1cfc623dda85f3d91766a3bc607add7b812756e9c986c503075",
+  "nativeKeysRead": 10,
+  "nativeMapRecords": 0,
+  "maps": [],
+  "frames": [],
+  "unsupportedMapKeys": [],
+  "originalBackupReverified": true,
+  "liveDatabaseOpened": false,
+  "sourceDatabaseOpenedByLibrary": false,
+  "clientTested": false,
+  "finalQualified": false,
+  "day0Frozen": false
+}

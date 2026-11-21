@@ -1,0 +1,105 @@
+{
+  "checks": [
+    {
+      "phase": "absorption",
+      "status": "PASS",
+      "receipt": "source/reviews/framework-1.26.60.6-qualification/RESULT_absorption_7.json",
+      "chargedSeconds": 16.09,
+      "sourceInputs": 63,
+      "stagedPackFiles": 106,
+      "realClientTested": false
+    },
+    {
+      "phase": "arena",
+      "status": "PASS",
+      "receipt": "source/reviews/framework-1.26.60.6-qualification/RESULT_arena_9.json",
+      "chargedSeconds": 22.6,
+      "sourceInputs": 63,
+      "stagedPackFiles": 106,
+      "realClientTested": false
+    },
+    {
+      "phase": "auction_capture",
+      "status": "PASS",
+      "receipt": "source/reviews/framework-1.26.60.6-qualification/RESULT_auction_capture_1.json",
+      "chargedSeconds": 18.75,
+      "sourceInputs": 26,
+      "stagedPackFiles": 53,
+      "realClientTested": false
+    },
+    {
+      "phase": "auction_restore",
+      "status": "PASS",
+      "receipt": "source/reviews/framework-1.26.60.6-qualification/RESULT_auction_restore_2.json",
+      "chargedSeconds": 16.7,
+      "sourceInputs": 21,
+      "stagedPackFiles": 3085,
+      "realClientTested": false
+    },
+    {
+      "phase": "civic",
+      "status": "PASS",
+      "receipt": "source/reviews/framework-1.26.60.6-qualification/RESULT_civic_3.json",
+      "chargedSeconds": 13.77,
+      "sourceInputs": 34,
+      "stagedPackFiles": 64,
+      "realClientTested": false
+    },
+    {
+      "phase": "fullstack",
+      "status": "PASS",
+      "receipt": "source/reviews/framework-1.26.60.6-qualification/RESULT_fullstack_10.json",
+      "chargedSeconds": 19.59,
+      "sourceInputs": 1,
+      "stagedPackFiles": 1699,
+      "realClientTested": false
+    },
+    {
+      "phase": "fullstack_restore",
+      "status": "PASS",
+      "receipt": "source/reviews/framework-1.26.60.6-qualification/RESULT_fullstack_restore_11.json",
+      "chargedSeconds": 19.92,
+      "sourceInputs": 1,
+      "stagedPackFiles": 4731,
+      "realClientTested": false
+    },
+    {
+      "phase": "grave",
+      "status": "PASS",
+      "receipt": "source/reviews/framework-1.26.60.6-qualification/RESULT_grave_8.json",
+      "chargedSeconds": 13.87,
+      "sourceInputs": 2,
+      "stagedPackFiles": 106,
+      "realClientTested": false
+    },
+    {
+      "phase": "remaining_powers",
+      "status": "PASS",
+      "receipt": "source/reviews/framework-1.26.60.6-qualification/RESULT_remaining_powers_6.json",
+      "chargedSeconds": 18.15,
+      "sourceInputs": 57,
+      "stagedPackFiles": 53,
+      "realClientTested": false
+    },
+    {
+      "phase": "rotations",
+      "status": "PASS",
+      "receipt": "source/reviews/framework-1.26.60.6-qualification/RESULT_rotations_4.json",
+      "chargedSeconds": 12.73,
+      "sourceInputs": 1,
+      "stagedPackFiles": 53,
+      "realClientTested": false
+    },
+    {
+      "phase": "storage",
+      "status": "PASS",
+      "receipt": "source/reviews/framework-1.26.60.6-qualification/RESULT_storage_5.json",
+      "chargedSeconds": 14.86,
+      "sourceInputs": 32,
+      "stagedPackFiles": 53,
+      "realClientTested": false
+    }
+  ],
+  "allElevenPassed": true,
+  "oldEvidenceReusedAsNewPass": false
+}

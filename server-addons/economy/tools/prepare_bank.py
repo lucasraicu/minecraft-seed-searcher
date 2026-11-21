@@ -481,7 +481,7 @@ def generate_layout_ts(layout_dict: Dict[str, Any]) -> str:
         "export interface StallSign {\n  x: number;\n  y: number;\n  z: number;\n  distance?: number;\n}\n\n"
         "export interface StallShulker {\n  id: string;\n  x: number;\n  y: number;\n  z: number;\n  blockType: string;\n  sign?: StallSign;\n}\n\n"
         "export interface InteractiveEntity {\n  typeId: string;\n  x: number;\n  y: number;\n  z: number;\n}\n\n"
-        "export interface BankLayout {\n  sourceStructureHash?: string;\n  registrationAnchors?: { x: number; y: number; z: number; typeId: string }[];\n  layoutVersion?: number;\n  staffMinY?: number;\n  storagePairs?: import('./bank_storage.js').StoragePairSpec[];\n  verified: boolean;\n  name: string;\n  structureHash: string;\n  dimensions: {\n    width: number;\n    height: number;\n    length: number;\n  };\n  centroidOffset: {\n    x: number;\n    y: number;\n    z: number;\n  };\n  shulkers: StallShulker[];\n  tellers: InteractiveEntity[];\n  displays: InteractiveEntity[];\n  terminals: InteractiveEntity[];\n  overlay?: { x: number; y: number; z: number; typeId: string; states?: Record<string, string | number | boolean> }[];\n}\n\n"
+        "export interface BankLayout {\n  enforceStateBinding?: boolean;\n  sourceStructureHash?: string;\n  registrationAnchors?: { x: number; y: number; z: number; typeId: string }[];\n  layoutVersion?: number;\n  staffMinY?: number;\n  storagePairs?: import('./bank_storage.js').StoragePairSpec[];\n  verified: boolean;\n  name: string;\n  structureHash: string;\n  dimensions: {\n    width: number;\n    height: number;\n    length: number;\n  };\n  centroidOffset: {\n    x: number;\n    y: number;\n    z: number;\n  };\n  shulkers: StallShulker[];\n  tellers: InteractiveEntity[];\n  displays: InteractiveEntity[];\n  terminals: InteractiveEntity[];\n  overlay?: { x: number; y: number; z: number; typeId: string; states?: Record<string, string | number | boolean> }[];\n}\n\n"
         f"export const BANK_LAYOUT: BankLayout = {json_str};\n"
     )
 
@@ -526,7 +526,12 @@ def prepare_outputs() -> int:
     sys.path.insert(0, str(TOOLS_DIR / "packaging"))
     from bank_template import (build_empty_template, registration_anchors,
                                          companion_manifest, json_bytes, sha)
-    empty_template, sanitization = build_empty_template(reconstructed)
+    from runtime_bank_design import build_runtime_template, TELLERS, TERMINALS
+    empty_template, sanitization = build_runtime_template(reconstructed)
+    layout_data['tellers'] = TELLERS
+    layout_data['terminals'] = TERMINALS
+    layout_data['displays'] = []
+    layout_data['enforceStateBinding'] = True
     empty_root = NBTReader(empty_template).parse_root()[1]
     layout_data['sourceStructureHash'] = layout_data['structureHash']
     layout_data['structureHash'] = sha(empty_template)
@@ -584,14 +589,63 @@ def prepare_outputs() -> int:
     return 0
 
 
+def prepare_remodeled_outputs() -> int:
+    raw_path = ADDON_DIR / "economy_bp" / "structures" / "bank.mcstructure"
+    if not raw_path.is_file():
+        raise FileNotFoundError(f"Missing original structure at {raw_path}")
+
+    raw_bytes = raw_path.read_bytes()
+    clean = dechunk_raw_bytes(raw_bytes)
+    cand_bytes, origin, derived_z = parse_candidate_and_derive_origin(clean)
+    reconstructed = reconstruct_asset(cand_bytes, origin)
+    proofs = load_and_verify_proofs(REPO_DIR)
+    source_world_sha = find_source_world_sha(REPO_DIR)
+
+    sys.path.insert(0, str(TOOLS_DIR / "packaging"))
+    from bank_template import (
+        build_empty_template,
+        build_remodeled_candidate,
+        companion_remodeled_manifest,
+        json_bytes,
+        sha,
+    )
+
+    empty_template, _ = build_empty_template(reconstructed)
+    candidate_bytes, candidate_receipt = build_remodeled_candidate(reconstructed)
+    manifest = companion_remodeled_manifest(
+        candidate_bytes,
+        empty_template=empty_template,
+        canonical=reconstructed,
+        remodel_receipt=candidate_receipt["remodel"],
+    )
+
+    gen_dir = ADDON_DIR / "generated"
+    gen_dir.mkdir(parents=True, exist_ok=True)
+    (gen_dir / "bank-runtime-remodeled.mcstructure").write_bytes(candidate_bytes)
+    (gen_dir / "bank-runtime-remodeled-manifest.json").write_bytes(json_bytes(manifest))
+
+    print(
+        f"PREPARE-REMODELED OK: Wrote candidate assets (SHA: {candidate_receipt['candidateSha256']}). "
+        f"Status: native-unqualified."
+    )
+    return 0
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Bank asset reconstruction and layout preparation.")
     parser.add_argument("--self-test", action="store_true", help="Run verification tests.")
     parser.add_argument("--prepare", action="store_true", help="Reconstruct asset and write outputs (default).")
+    parser.add_argument(
+        "--prepare-remodeled",
+        action="store_true",
+        help="Reconstruct raw source, proofs, and build remodeled candidate.",
+    )
     args = parser.parse_args()
 
     if args.self_test:
         sys.exit(run_self_test())
+    elif args.prepare_remodeled:
+        sys.exit(prepare_remodeled_outputs())
     else:
         sys.exit(prepare_outputs())
 

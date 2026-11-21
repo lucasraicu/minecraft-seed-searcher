@@ -107,6 +107,24 @@ export class RegisteredStorage<T> implements EscrowPort<T> {
     if(c.getItem(record.slot)!==undefined)throw new Error('Stock removal verification failed');
     record.phase='WITHDRAWN';this.save(unit);return item;
   }
+  /** Only a caller's persisted transfer intent may replace its explicitly owned
+   * buffer. A partial write leaves the slot journal uncertain rather than reusable. */
+  replaceOwned(key:string,expectedFingerprint:string,replacement?:T):void {
+    const {unit,record}=this.binding(key),current=this.peek(key);
+    if(record.phase!=='STORED'||current===undefined||this.fingerprint(current)!==expectedFingerprint)throw new Error('Owned buffer changed');
+    const c=this.getContainer(unit);
+    record.phase=replacement===undefined?'TAKE_INTENT':'WRITE_INTENT';
+    if(replacement!==undefined)record.fingerprint=this.fingerprint(replacement);
+    this.save(unit);c.setItem(record.slot,replacement===undefined?undefined:this.clone(replacement));
+    const actual=c.getItem(record.slot);
+    if(replacement===undefined?actual!==undefined:actual===undefined||this.fingerprint(actual)!==record.fingerprint)throw new Error('Owned buffer replacement unverified');
+    record.phase=replacement===undefined?'WITHDRAWN':'STORED';this.save(unit);
+  }
+  owns(key:string,stallId:string):boolean {this.load();return this.bindings.get(key)?.unit.stallId===stallId;}
+  hasFreeSlot(stallId:string):boolean {
+    this.load();const units=this.units.filter(u=>u.stallId===stallId);if(units.length!==3)throw new Error('Unknown stall storage domain');
+    return units.some(unit=>{const reserved=new Set(this.journals.get(unit.unitId)!.records.map(r=>r.slot)),c=this.getContainer(unit);for(let slot=0;slot<54;slot++)if(!reserved.has(slot)&&c.getItem(slot)===undefined)return true;return false;});
+  }
   release(key:string):void {
     const {unit,record}=this.binding(key);
     if(!['RESERVED','WITHDRAWN'].includes(record.phase) || this.getContainer(unit).getItem(record.slot)!==undefined)throw new Error('Cannot release occupied or uncertain stock');

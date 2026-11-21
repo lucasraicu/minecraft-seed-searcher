@@ -1,0 +1,57 @@
+{
+  "inputs": {
+    "server-addons/economy/src/gameplay/arena_checkpoint.ts": {
+      "bytes": 8710,
+      "imports": [],
+      "format": "esm"
+    },
+    "server-addons/economy/tools/bedrock/native_arena_checkpoint_probe.js": {
+      "bytes": 5119,
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server-gametest",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "server-addons/economy/src/gameplay/arena_checkpoint.ts",
+          "kind": "import-statement",
+          "original": "../../src/gameplay/arena_checkpoint.js"
+        }
+      ],
+      "format": "esm"
+    }
+  },
+  "outputs": {
+    "reviews/colosseum-fix-implementation-2026-10-26/native_arena_checkpoint_bundle.js": {
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server-gametest",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "exports": [],
+      "entryPoint": "server-addons/economy/tools/bedrock/native_arena_checkpoint_probe.js",
+      "inputs": {
+        "server-addons/economy/tools/bedrock/native_arena_checkpoint_probe.js": {
+          "bytesInOutput": 5936
+        },
+        "server-addons/economy/src/gameplay/arena_checkpoint.ts": {
+          "bytesInOutput": 7401
+        }
+      },
+      "bytes": 13541
+    }
+  }
+}

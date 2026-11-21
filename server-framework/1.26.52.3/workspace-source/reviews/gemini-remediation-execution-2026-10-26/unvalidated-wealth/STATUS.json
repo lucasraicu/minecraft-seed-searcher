@@ -1,0 +1,7 @@
+{
+  "worker": "3167072ee0e6",
+  "status": "FAILED_QUOTA",
+  "integrated": false,
+  "independent_gameplay_check": "FAIL",
+  "review_issue": "wealth adapter silently coerces bad balances/hold errors to0; no acceptance"
+}

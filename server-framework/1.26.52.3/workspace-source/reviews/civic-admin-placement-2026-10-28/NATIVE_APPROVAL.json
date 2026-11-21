@@ -1,0 +1,25 @@
+{
+  "scope": "civic-placement-rotations-v1",
+  "approved": true,
+  "source": "User: Approve one \u226435-second placement check",
+  "maximumRuns": 1,
+  "usedRuns": 1,
+  "maximumTimeoutSeconds": 35,
+  "capUnchangedSeconds": 6257.79,
+  "baselineUsedSeconds": 5963.46,
+  "lastStatus": "PASS",
+  "attempts": [
+    {
+      "result": "PASS",
+      "budget": {
+        "category": "automated",
+        "charged_sec": 13.77,
+        "cumulative_sec": 5977.23,
+        "cap_sec": 6257.79,
+        "exceeded": false,
+        "campaign_id": "combat-finance-capabilities-2026-10-26"
+      },
+      "scratch": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/civic-placement-rotations-7fe41b3c4a"
+    }
+  ]
+}

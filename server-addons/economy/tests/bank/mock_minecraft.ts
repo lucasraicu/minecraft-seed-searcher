@@ -1,3 +1,10 @@
+export class ItemStack {
+  private properties = new Map<string, unknown>();
+  constructor(public typeId: string, public amount = 1) {}
+  getDynamicProperty(key: string): unknown { return this.properties.get(key); }
+  setDynamicProperty(key: string, value: unknown): void { this.properties.set(key, value); }
+}
+
 export const PlayerPermissionLevel = {
   Visitor: 0,
   Member: 1,
@@ -90,8 +97,14 @@ export class MockEntity {
   hasTag(t: string) { return this.tags.has(t); }
   addTag(t: string) { this.tags.add(t); }
   removeTag(t: string) { this.tags.delete(t); }
-  teleport(loc: { x: number; y: number; z: number }) { this.location = { ...loc }; }
+  teleport(loc: { x: number; y: number; z: number }, _opts?: any) { this.location = { ...loc }; }
   remove() { this.isValid = false; }
+  getComponent(id: string) {
+    if (id === 'inventory' || id === 'minecraft:inventory') {
+      return { container: { size: 36, getItem: () => undefined } };
+    }
+    return undefined;
+  }
 }
 
 class BeforeEventSignal<T> {
@@ -119,8 +132,13 @@ class MockDimension {
   getTopmostBlock(pos: { x: number; z: number }) {
     return this.getBlock({ x: pos.x, y: 64, z: pos.z }) || new MockBlock(this, { x: pos.x, y: 64, z: pos.z }, "minecraft:grass_block");
   }
-  getEntities() {
-    return mockHost.entities.filter(e => e.dimension.id === this.id && e.isValid);
+  getEntities(filter?: { type?: string; tags?: string[] }) {
+    return mockHost.entities.filter(e => {
+      if (e.dimension.id !== this.id || !e.isValid) return false;
+      if (filter?.type && e.typeId !== filter.type) return false;
+      if (filter?.tags && !filter.tags.every(t => e.hasTag(t))) return false;
+      return true;
+    });
   }
   spawnEntity(typeId: string, loc: { x: number; y: number; z: number }) {
     const ent = new MockEntity(typeId, loc, this);
@@ -174,6 +192,8 @@ export const mockHost = {
     world.beforeEvents.playerInteractWithBlock.listeners = [];
     world.beforeEvents.playerInteractWithEntity.listeners = [];
     world.beforeEvents.entityHurt.listeners = [];
+    world.beforeEvents.itemUse.listeners = [];
+    world.beforeEvents.itemUseOn.listeners = [];
   }
 };
 
@@ -196,7 +216,9 @@ export const world = {
     explosion: new BeforeEventSignal<any>(),
     playerInteractWithBlock: new BeforeEventSignal<any>(),
     playerInteractWithEntity: new BeforeEventSignal<any>(),
-    entityHurt: new BeforeEventSignal<any>()
+    entityHurt: new BeforeEventSignal<any>(),
+    itemUse: new BeforeEventSignal<any>(),
+    itemUseOn: new BeforeEventSignal<any>()
   }
 };
 

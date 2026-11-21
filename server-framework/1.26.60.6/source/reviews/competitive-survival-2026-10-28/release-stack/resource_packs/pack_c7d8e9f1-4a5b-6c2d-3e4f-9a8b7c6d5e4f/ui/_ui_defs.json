@@ -1,0 +1,6 @@
+{
+  "ui_defs": [
+    "ui/ba_screen.json",
+    "ui/ba_toast.json"
+  ]
+}

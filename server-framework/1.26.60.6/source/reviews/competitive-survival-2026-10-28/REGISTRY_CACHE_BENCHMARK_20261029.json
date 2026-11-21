@@ -1,0 +1,46 @@
+{
+  "environment": "v20.20.2",
+  "scope": "Node comparison of the pre-cache codec read path and current native adapter, not BDS tick qualification",
+  "columns": 40,
+  "bytes": 22831,
+  "iterations": 500,
+  "medianRuns": 5,
+  "before": {
+    "medianMilliseconds": 252.89789900000005,
+    "samplesMilliseconds": [
+      251.374297,
+      251.57920400000012,
+      252.89789900000005,
+      260.806053,
+      271.03469700000005
+    ],
+    "propertyReadsPer500Calls": 3500
+  },
+  "after": {
+    "medianMilliseconds": 84.613697,
+    "samplesMilliseconds": [
+      83.68419499999982,
+      83.796153,
+      84.613697,
+      85.2475649999999,
+      85.68082099999992
+    ],
+    "propertyReadsPer500Calls": 3500
+  },
+  "speedup": 2.9888529631319627,
+  "allReferencedPropertiesStillRead": true,
+  "inputs": {
+    "server-addons/economy/tests/runtime/.generated/mock_minecraft.mjs": "e9927ca0651bd93f3c9404681e94594c5ed123c5f0d2ff99e0bfeaea2d97d547",
+    "server-addons/economy/src/core/market_listing.ts": "c47daade9b055860da33b69959c4ec87cf05e58d9ff655ae498575c5fedd87e8",
+    "server-addons/economy/src/core/types.ts": "574b5df51a1e52e07a5ccfb60ef369d7cc4e4ef38eb4d242a5d9175bf7b7df6a",
+    "server-addons/economy/src/core/cow_runtime.mjs": "214e4a913926a2543b390a20e9eda5f5422193cb0bdf0f0d38e4789dca25f85e",
+    "server-addons/economy/src/core/financial_state.ts": "dbceae00997d4ac3eaad6376143c6224386a689197341b93621b8cc5ec0db451",
+    "server-addons/economy/src/core/lottery_schedule.ts": "c633dc61f85e50e0ce11d2f3254007910c83e8b5ed3695c0485b62f21935b8cb",
+    "server-addons/economy/src/core/auction_calendar.ts": "146656e1f038f6af885f1c27a900e05c0bcd979fb8a4329690deb07f666c9561",
+    "server-addons/economy/src/core/cow_storage.ts": "d8dd90862734e150eeb8888b6e7d72a28aa1375b7910e39be356409b32263dfe",
+    "server-addons/economy/src/core/sale_receipts.ts": "8f435baa51f6adfd6a47ddcba3e70a3d24da55889b63bdef2e49dbcd501b5704",
+    "server-addons/economy/src/core/storage.ts": "1f613d953a82e83195f80b212cb75b6c381afb67c6c9d45dc5e28e0097c6c3b8",
+    "server-addons/economy/src/core/column_registry_codec.ts": "7b72c828012c4dda82ffb2ddc100afc91fd82003d87b27720490ce1f12d13e1c",
+    "server-addons/economy/src/runtime/native_registry_store.ts": "1b63b8582ebae1c3512d2df2739e7a1115bf20698a170581d07a9bbd8a9e0c21"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "status": "PASS",
+  "bundleSha256": "d151c77a8c53b1977d2836bbca3783307f8216a7f372f31a929e4f597ad95dee",
+  "inputs": {
+    "server-addons/economy/src/core/financial_state.ts": "dbceae00997d4ac3eaad6376143c6224386a689197341b93621b8cc5ec0db451",
+    "server-addons/economy/src/core/lottery_schedule.ts": "c633dc61f85e50e0ce11d2f3254007910c83e8b5ed3695c0485b62f21935b8cb",
+    "server-addons/economy/src/core/auction_calendar.ts": "764ffe1b7b42fb85171d01571243b4c8f05daf2b70b8b6a9c1a4d4bb5c694217",
+    "server-addons/economy/src/core/ledger.ts": "26aed716e698657ae40773d1f3ce65f0e529a2123877a964314329cf3378585d",
+    "server-addons/economy/src/core/types.ts": "022610c9dc5b6ba1ba2feb67a54f0a96535d182ed31b34f1ba9e0043cfab08f6",
+    "server-addons/economy/src/core/locks.ts": "9dd8de959521a8e2bf64957c0194f2a0a7ed4a860ef2f59e3ec9335c5b8e2cea",
+    "server-addons/economy/src/core/ports.ts": "51adf01fca43d9c8919d6f3b098da2e57cf21cd07311cbae70ad7acc6ecdda85",
+    "server-addons/economy/src/core/cow_runtime.mjs": "214e4a913926a2543b390a20e9eda5f5422193cb0bdf0f0d38e4789dca25f85e",
+    "server-addons/economy/src/core/cow_storage.ts": "d8dd90862734e150eeb8888b6e7d72a28aa1375b7910e39be356409b32263dfe",
+    "server-addons/economy/src/core/sale_receipts.ts": "ae91778388d4113d9e9e32b641a45639c25729de1e0f21900381a101b7e4f2a6",
+    "server-addons/economy/src/core/storage.ts": "6b5a37b909ce89823cc8547d71f360479b1db8ff679c9952e813c8998a178ba7",
+    "server-addons/economy/src/core/fee_policy.ts": "0148bda4b6053773b30b2e2a9a4cbac2a4f391c66b3fceceab28b1a2cd1f63ad",
+    "server-addons/economy/src/core/fee_router.ts": "74fb186d5ce1fadcaf9e48487ca46d6aed1e5a77cf26a5b3d1aebdd7f9edee8d",
+    "server-addons/economy/src/core/engine.ts": "f01e195373474879da7d6132f71f19dd69b4ddc5ce0a76c2560c05d76abe93a6",
+    "server-addons/economy/src/runtime/storage.ts": "2e5e0a25f68154c342e560c76c3dcae98ad0faed63eee49d53c9416dc4f4e094",
+    "server-addons/economy/src/runtime/inventory.ts": "10a1dff21e23d7c295044aff4db02248a2114905d4b538451317e43e1b04d82d",
+    "server-addons/economy/tools/bedrock/native_current_finance_timing_probe.js": "78ff2e531beb2926d08df523002217ea72ece1bb065e204c838f44436ff4c2d9"
+  },
+  "stagedFiles": {
+    "behavior_packs/economy_probe/items/bank_card.json": "e9dd90582bf5bbe4c2e48150618f34aec444d2ae59b93afa4e2526f3be24dfdb",
+    "behavior_packs/economy_probe/items/bounty_compass.json": "0580c7a3534190eb7d0e143c04759937290d57ef5dba53974b760922b8f10b3a",
+    "behavior_packs/economy_probe/manifest.json": "612089ef4805f3e78f38d34e0a8d107220fd47f57227404a76e1c6e844d90a6f",
+    "behavior_packs/economy_probe/scripts/probe.js": "d151c77a8c53b1977d2836bbca3783307f8216a7f372f31a929e4f597ad95dee",
+    "config/default/permissions.json": "0bd3ca5bf813803707768428a432b8637b41664639e68791ee21871079a92c3a"
+  },
+  "result": "reviews/colosseum-fix-implementation-2026-10-26/NATIVE_CURRENT_FINANCE_TIMING_20261027.json",
+  "independentlyRecomputedTransactionMs": {
+    "p50": 41,
+    "p95": 50,
+    "max": 57
+  },
+  "userDecision": "User accepts missing25ms target; raw measured target result remains unchanged",
+  "qualificationLimits": [
+    "Single run/small transfer fixture, not a load or memory-leak certificate",
+    "Not comparable to the older synthetic mixed-workflow fixture",
+    "No claim that this is integrated server tick overhead or a final release performance pass"
+  ]
+}

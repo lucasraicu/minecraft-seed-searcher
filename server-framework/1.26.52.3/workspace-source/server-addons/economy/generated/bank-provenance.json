@@ -1,0 +1,653 @@
+{
+  "proof_kind": "reconstructed",
+  "native_bds_export": false,
+  "runtime_load_verified": true,
+  "geometry_verified": true,
+  "intact_prefix_preserved": true,
+  "source_raw_sha256": "6b88ac76da283002f465f0094832d6f50b1cb070996280ca75f2f153aad3b7f3",
+  "source_world_sha256": "01e5c0774cf8fc3da908219c3f3f6dea6863b37699005b590b8870d23d57a121",
+  "candidate_sha256": "e572d384b4d7a72a5527d0adaa2b883e446587729bdf7c2912fbfebbd0f3cfbe",
+  "intermediate_candidate_sha256": "07522b7f5ed40d7b29f5ef5ce0c8c9f857f9206fa7672714d79250dcd6502959",
+  "final_sha256": "e572d384b4d7a72a5527d0adaa2b883e446587729bdf7c2912fbfebbd0f3cfbe",
+  "size": 271242,
+  "dimensions": [
+    33,
+    32,
+    37
+  ],
+  "block_parity": {
+    "status": "FAIL",
+    "total_indices": 39072,
+    "matching_indices": 39064,
+    "difference_count": 8,
+    "unknown_count": 0,
+    "differences": [
+      {
+        "index": 4787,
+        "position": [
+          227,
+          66,
+          283
+        ],
+        "expected": {
+          "name": "minecraft:dropper",
+          "states": {
+            "facing_direction": 1,
+            "triggered_bit": 0
+          }
+        },
+        "actual": {
+          "name": "minecraft:dropper",
+          "states": {
+            "facing_direction": 1,
+            "triggered_bit": 1
+          }
+        }
+      },
+      {
+        "index": 14272,
+        "position": [
+          235,
+          66,
+          296
+        ],
+        "expected": {
+          "name": "minecraft:dropper",
+          "states": {
+            "facing_direction": 1,
+            "triggered_bit": 0
+          }
+        },
+        "actual": {
+          "name": "minecraft:dropper",
+          "states": {
+            "facing_direction": 1,
+            "triggered_bit": 1
+          }
+        }
+      },
+      {
+        "index": 18465,
+        "position": [
+          238,
+          84,
+          271
+        ],
+        "expected": {
+          "name": "minecraft:air",
+          "states": {}
+        },
+        "actual": {
+          "name": "minecraft:iron_trapdoor",
+          "states": {
+            "direction": 1,
+            "upside_down_bit": 0,
+            "open_bit": 0
+          }
+        }
+      },
+      {
+        "index": 19612,
+        "position": [
+          239,
+          83,
+          271
+        ],
+        "expected": {
+          "name": "minecraft:lever",
+          "states": {
+            "lever_direction": "down_north_south",
+            "open_bit": 1
+          }
+        },
+        "actual": {
+          "name": "minecraft:lever",
+          "states": {
+            "lever_direction": "down_north_south",
+            "open_bit": 0
+          }
+        }
+      },
+      {
+        "index": 19660,
+        "position": [
+          239,
+          84,
+          282
+        ],
+        "expected": {
+          "name": "minecraft:birch_fence",
+          "states": {
+            "minecraft:connection_east": 1,
+            "minecraft:connection_north": 1,
+            "minecraft:connection_south": 1,
+            "minecraft:connection_west": 0
+          }
+        },
+        "actual": {
+          "name": "minecraft:birch_fence",
+          "states": {
+            "minecraft:connection_west": 0,
+            "minecraft:connection_south": 1,
+            "minecraft:connection_east": 0,
+            "minecraft:connection_north": 1
+          }
+        }
+      },
+      {
+        "index": 19663,
+        "position": [
+          239,
+          84,
+          285
+        ],
+        "expected": {
+          "name": "minecraft:birch_fence",
+          "states": {
+            "minecraft:connection_east": 1,
+            "minecraft:connection_north": 1,
+            "minecraft:connection_south": 1,
+            "minecraft:connection_west": 1
+          }
+        },
+        "actual": {
+          "name": "minecraft:birch_fence",
+          "states": {
+            "minecraft:connection_west": 1,
+            "minecraft:connection_south": 0,
+            "minecraft:connection_east": 1,
+            "minecraft:connection_north": 1
+          }
+        }
+      },
+      {
+        "index": 20848,
+        "position": [
+          240,
+          84,
+          286
+        ],
+        "expected": {
+          "name": "minecraft:birch_fence",
+          "states": {
+            "minecraft:connection_east": 1,
+            "minecraft:connection_north": 1,
+            "minecraft:connection_south": 1,
+            "minecraft:connection_west": 1
+          }
+        },
+        "actual": {
+          "name": "minecraft:birch_fence",
+          "states": {
+            "minecraft:connection_west": 0,
+            "minecraft:connection_south": 1,
+            "minecraft:connection_east": 1,
+            "minecraft:connection_north": 1
+          }
+        }
+      },
+      {
+        "index": 26112,
+        "position": [
+          245,
+          66,
+          296
+        ],
+        "expected": {
+          "name": "minecraft:dropper",
+          "states": {
+            "facing_direction": 1,
+            "triggered_bit": 0
+          }
+        },
+        "actual": {
+          "name": "minecraft:dropper",
+          "states": {
+            "facing_direction": 1,
+            "triggered_bit": 1
+          }
+        }
+      }
+    ],
+    "source_differences_explicit": "39064/39072 from BANK_FULL_BLOCK_PARITY.json, no false exact parity"
+  },
+  "proof_refs": {
+    "bank_java_tail_proof": "reviews/economy-implementation-2026-10-24/BANK_JAVA_TAIL_PROOF.json",
+    "third_bds_probe": "reviews/economy-implementation-2026-10-24/THIRD_BDS_PROBE.json",
+    "bank_full_block_parity": "reviews/economy-implementation-2026-10-24/BANK_FULL_BLOCK_PARITY.json"
+  },
+  "meta": {
+    "stalls_count": 20,
+    "paired_stalls_count": 20,
+    "wall_signs_count": 70,
+    "unpaired_wall_signs_count": 65,
+    "unpaired_wall_signs": [
+      {
+        "x": 4,
+        "y": 1,
+        "z": 24,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 4,
+        "y": 3,
+        "z": 6,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 4,
+        "y": 3,
+        "z": 15,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 6,
+        "y": 3,
+        "z": 6,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 7,
+        "y": 3,
+        "z": 15,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 8,
+        "y": 1,
+        "z": 21,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 8,
+        "y": 1,
+        "z": 24,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 8,
+        "y": 17,
+        "z": 7,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 9,
+        "y": 1,
+        "z": 21,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 9,
+        "y": 1,
+        "z": 24,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 9,
+        "y": 3,
+        "z": 7,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 9,
+        "y": 3,
+        "z": 11,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 10,
+        "y": 1,
+        "z": 11,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 10,
+        "y": 1,
+        "z": 16,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 11,
+        "y": 4,
+        "z": 15,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 12,
+        "y": 1,
+        "z": 11,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 12,
+        "y": 1,
+        "z": 16,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 12,
+        "y": 3,
+        "z": 6,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 12,
+        "y": 3,
+        "z": 28,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 13,
+        "y": 1,
+        "z": 21,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 13,
+        "y": 1,
+        "z": 24,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 14,
+        "y": 1,
+        "z": 11,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 14,
+        "y": 1,
+        "z": 17,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 14,
+        "y": 13,
+        "z": 9,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 14,
+        "y": 13,
+        "z": 11,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 14,
+        "y": 13,
+        "z": 13,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 14,
+        "y": 13,
+        "z": 15,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 15,
+        "y": 4,
+        "z": 15,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 15,
+        "y": 13,
+        "z": 3,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 16,
+        "y": 1,
+        "z": 11,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 16,
+        "y": 1,
+        "z": 17,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 16,
+        "y": 15,
+        "z": 15,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 17,
+        "y": 13,
+        "z": 19,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 17,
+        "y": 17,
+        "z": 7,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 18,
+        "y": 1,
+        "z": 2,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 18,
+        "y": 1,
+        "z": 11,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 18,
+        "y": 1,
+        "z": 16,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 18,
+        "y": 13,
+        "z": 18,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 18,
+        "y": 13,
+        "z": 20,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 19,
+        "y": 1,
+        "z": 3,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 19,
+        "y": 4,
+        "z": 15,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 19,
+        "y": 13,
+        "z": 19,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 20,
+        "y": 1,
+        "z": 11,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 20,
+        "y": 1,
+        "z": 16,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 20,
+        "y": 17,
+        "z": 4,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 20,
+        "y": 17,
+        "z": 5,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 21,
+        "y": 1,
+        "z": 21,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 21,
+        "y": 1,
+        "z": 24,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 22,
+        "y": 1,
+        "z": 11,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 22,
+        "y": 1,
+        "z": 17,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 22,
+        "y": 3,
+        "z": 28,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 23,
+        "y": 4,
+        "z": 15,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 24,
+        "y": 1,
+        "z": 11,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 24,
+        "y": 1,
+        "z": 17,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 25,
+        "y": 1,
+        "z": 21,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 25,
+        "y": 1,
+        "z": 24,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 26,
+        "y": 1,
+        "z": 11,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 26,
+        "y": 1,
+        "z": 16,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 26,
+        "y": 1,
+        "z": 21,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 26,
+        "y": 1,
+        "z": 24,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 27,
+        "y": 4,
+        "z": 15,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 28,
+        "y": 1,
+        "z": 11,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 28,
+        "y": 1,
+        "z": 16,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 30,
+        "y": 1,
+        "z": 24,
+        "blockType": "minecraft:wall_sign"
+      },
+      {
+        "x": 30,
+        "y": 3,
+        "z": 15,
+        "blockType": "minecraft:wall_sign"
+      }
+    ],
+    "vault_shulkers_count": 1,
+    "terminals_count": 1,
+    "teller_position": {
+      "x": 16.5,
+      "y": 2.0,
+      "z": 15.5
+    },
+    "source_container_candidates_count": 69,
+    "source_sign_pairing_count": 5,
+    "retail_overlay": {
+      "original_source_containers_preserved": 69,
+      "original_labels_count": 70,
+      "new_retail_stalls_count": 20,
+      "new_overlay_blocks_count": 38,
+      "reachability_after_overlay_tiles": 201,
+      "teller_start": [
+        16.5,
+        2,
+        15.5
+      ],
+      "validation_status": "conservative_geometry_validated_client_path_verification_pending"
+    },
+    "storage_geometry": {
+      "pairs": 60,
+      "stalls": 20,
+      "slots": 3240,
+      "floorPairs": {
+        "13": 48,
+        "20": 12
+      },
+      "geometry": "supported cells, clear lids, joining gaps and connected same-floor approaches",
+      "remainingChecks": [
+        "real-client stair access and visual review",
+        "native joining and reopening on pinned BDS"
+      ]
+    }
+  }
+}

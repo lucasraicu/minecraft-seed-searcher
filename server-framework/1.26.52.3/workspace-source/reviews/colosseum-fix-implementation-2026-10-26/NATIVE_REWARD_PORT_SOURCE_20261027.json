@@ -1,0 +1,9 @@
+{
+  "purpose": "Native queued-reward port, Totem ordering and absorption observations; not complete arena/Phoenix qualification",
+  "resultFile": "NATIVE_QUEUED_REWARDS_AND_TOTEM_PASS_20261027.json",
+  "bundleSha256": "32e12cbe1f4e0f5b8c6a17582d04a352c8155fc1451b8a92db8e8cf5b2d1dbc1",
+  "inputs": {
+    "server-addons/economy/tools/bedrock/native_power_capabilities_probe.js": "e9ad32c83eaf56f735e9c324eec1b17a0ef582ed71d84dbbbe555f59a540bdb8",
+    "server-addons/economy/src/runtime/combat_effects.ts": "32d6319a6adfabb5f77bb9d06fd622e60e67abfcf8004ce7ebb36359943f6f66"
+  }
+}

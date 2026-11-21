@@ -1,0 +1,44 @@
+Dimension.runCommand(commandString:string):CommandResult;
+export enum StructureSaveMode {
+    Memory = 'Memory',
+    World = 'World'
+}
+export class Structure extends ISerializable {
+    private constructor();
+    readonly id: string;
+    readonly isValid: boolean;
+    readonly size: Vector3;
+    getBlockPermutation(location: Vector3): BlockPermutation | undefined;
+    getIsWaterlogged(location: Vector3): boolean;
+    saveAs(identifier: string, saveMode?: StructureSaveMode): Structure;
+    saveToWorld(): void;
+    setBlockPermutation(location: Vector3, blockPermutation?: BlockPermutation, waterlogged?: boolean): void;
+}
+export class StructureManager {
+    private constructor();
+    createEmpty(identifier: string, size: Vector3, saveMode?: StructureSaveMode): Structure;
+    createFromWorld(identifier: string, dimension: Dimension, from: Vector3, to: Vector3, options?: StructureCreateOptions): Structure;
+    delete(structure: string | Structure): boolean;
+    get(identifier: string): Structure | undefined;
+    getPackStructureIds(): string[];
+    getWorldStructureIds(): string[];
+    place(structure: string | Structure, dimension: Dimension, location: Vector3, options?: StructurePlaceOptions): void;
+    placeJigsaw(pool: string, targetJigsaw: string, maxDepth: number, dimension: Dimension, location: Vector3, options?: JigsawPlaceOptions): BlockBoundingBox;
+    placeJigsawStructure(identifier: string, dimension: Dimension, location: Vector3, options?: JigsawStructurePlaceOptions): BlockBoundingBox;
+}
+export interface StructureCreateOptions {
+    includeBlocks?: boolean;
+    includeEntities?: boolean;
+    saveMode?: StructureSaveMode;
+}
+export interface StructurePlaceOptions {
+    animationMode?: StructureAnimationMode;
+    animationSeconds?: number;
+    includeBlocks?: boolean;
+    includeEntities?: boolean;
+    integrity?: number;
+    integritySeed?: string;
+    mirror?: StructureMirrorAxis;
+    rotation?: StructureRotation;
+    waterlogged?: boolean;
+}

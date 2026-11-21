@@ -76,7 +76,8 @@ describe('MinecraftInventory Adapter', () => {
     lored.setLore(['Custom Lore']);
     c.setItem(2, lored);
     const dped = new ItemStack('minecraft:diamond', 5);
-    dped.setDynamicProperty('tag', 'val');
+    // Defensive malformed/imported metadata fixture: native setters reject stackable items.
+    dped._dp.set('tag', 'val');
     c.setItem(3, dped);
     const damaged = new ItemStack('minecraft:diamond', 5);
     damaged._damage = 2;

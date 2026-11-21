@@ -1,0 +1,27 @@
+{
+  "core_passed": 536,
+  "gameplay_passed": 351,
+  "reproductions": {
+    "reproduced": {
+      "market_session_leaks_across_players": true,
+      "zero_coin_stall_claim": true,
+      "zero_coin_six_active_listings": 6,
+      "arena_native_id_lookup_missing": true,
+      "foreign_stale_compass_satisfies_presence_check": true
+    }
+  },
+  "native_runs": 0,
+  "production_edits": false,
+  "new_user_features_preserved": true,
+  "source_sha256": {
+    "src/gameplay/financial_gameplay.ts": "e5440b44fc1de0d68de29ac90ff3ec06c2f485bfbb89c14a8f0c997d0cc6b608",
+    "src/gameplay/combat_integration.ts": "6768888ac9c0b6178fc5fdcfb1c0810bf71323a4194513632964ba61437914a5",
+    "src/runtime/combat_runtime.ts": "e968dd4dcba567d7b7f221084a9c716e033f24e7714b6f4076f83d9c5a32dda5",
+    "src/runtime/tracker_compass.ts": "5bf7ff3157e92580e501c2dd1220d0076aa7648e6e377d3365fb56fa80a283b6",
+    "src/core/engine.ts": "15e1eb74bb93308fc599d61d069a03532d13d6140a9f928c45ac29d3482dcbce",
+    "src/gameplay/leaderboard_ui.ts": "5d8fc13b872caee907478a99110c86d7999fe1bd3db5f11df84a60315d4c65f1",
+    "src/gameplay/index.ts": "f450efd3ceaf8cf97a18b482b283fd768b2e1c2ae318b682630d503aa6498f02",
+    "src/gameplay/crown_finance_adapter.ts": "25f5b5371530b8a7045747416c1c3400c92a6ca49cd7cd671b2ad53537f4e321",
+    "src/runtime/crown_items.ts": "7826eb585d8476e3437523723a6fdbf4a98bdf94f10394de70563abefaccf7ce"
+  }
+}

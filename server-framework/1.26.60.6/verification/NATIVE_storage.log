@@ -1,0 +1,41 @@
+NO LOG FILE! - setting up server logging...
+[2026-10-29 00:53:15:478 INFO] Starting Server
+[2026-10-29 00:53:15:478 INFO] Version: 1.26.60.6
+[2026-10-29 00:53:15:478 INFO] Session ID: 89a21621-6834-46d0-8cbe-307ff1853752
+[2026-10-29 00:53:15:478 INFO] Build ID: 52886190
+[2026-10-29 00:53:15:478 INFO] Branch: r/26_u6
+[2026-10-29 00:53:15:478 INFO] Commit ID: 41512d4dd85848ccc1661436a414f90f617bb630
+[2026-10-29 00:53:15:478 INFO] Configuration: Publish
+[2026-10-29 00:53:15:478 INFO] Contents of server.properties: {"allow-cheats":"true","content-log-file-enabled":"true","default-player-permission-level":"member","difficulty":"normal","gamemode":"survival","level-name":"Bedrock level","level-seed":"12345","max-players":"10","max-threads":"4","online-mode":"true","player-idle-timeout":"30","server-name":"EconomyVerification","server-port":"19132","server-portv6":"19133","texturepack-required":"false","tick-distance":"4","transport":"nethernet","view-distance":"32","white-list":"false"}
+[2026-10-29 00:53:15:478 INFO] Level Name: Bedrock level
+[2026-10-29 00:53:15:478 INFO] Profiler config ('bootstrap.json') load result: success=1, errorMessage=(null)
+[2026-10-29 00:53:15:480 INFO] No CDN config file found at: cdn_config.json for dedicated server
+[2026-10-29 00:53:15:480 INFO] Game mode: 0 Survival
+[2026-10-29 00:53:15:480 INFO] Difficulty: 2 NORMAL
+[2026-10-29 00:53:15:483 INFO] Content logging to console is enabled.
+[2026-10-29 00:53:15:485 INFO] 
+
+#####################################################
+#                                                   #
+#               LOADING VANILLA WORLD               #
+#                                                   #
+#####################################################
+[2026-10-29 00:53:16:051 INFO] Content logging to disk is enabled. Writing log to: ./ContentLog2026-10-29_00-53-16.txt
+[2026-10-29 00:53:16:052 INFO] Experiment(s) active: gtst
+[2026-10-29 00:53:16:052 INFO] Opening level 'worlds/Bedrock level/db'
+[2026-10-29 00:53:16:054 INFO] Accepting clients on [::]:19132
+[2026-10-29 00:53:16:103 INFO] Pack Stack - [00] Central Bank & Player Economy (id: 831f5fa0-8288-4da2-98f4-a12a5f72a931, version: 1.1.0) @ behavior_packs/economy_probe
+[2026-10-29 00:53:17:172 INFO] Signed in to signaling service successfully
+[2026-10-29 00:53:17:320 INFO] Waiting for Minecraft services...
+[2026-10-29 00:53:17:621 INFO] Server started.
+[2026-10-29 00:53:17:621 INFO] ================ TELEMETRY MESSAGE ===================
+[2026-10-29 00:53:17:621 INFO] Server Telemetry is currently not enabled. 
+[2026-10-29 00:53:17:621 INFO] Enabling this telemetry helps us improve the game.
+[2026-10-29 00:53:17:621 INFO] 
+[2026-10-29 00:53:17:621 INFO] To enable this feature, add the line 'emit-server-telemetry=true'
+[2026-10-29 00:53:17:621 INFO] to the server.properties file in the handheld/src-server directory
+[2026-10-29 00:53:17:621 INFO] ======================================================
+[2026-10-29 00:53:19:091 INFO] Player Spawned: StorageNativeA xuid: , pfid: 
+[2026-10-29 00:53:19:093 INFO] Player Spawned: StorageNativeB xuid: , pfid: 
+[2026-10-29 00:53:22:919 WARN] [Scripting] [ECONOMY_RECEIPT]{"probe":"storage-claims-native-v1","status":"PASS","checks":{"nativeCardsRejectForeignOwner":true,"native80Pairs20ExclusiveColumns":true,"nativeRequestsExactPendingAndWholeCollection":true,"nativeExactRestockAndIsolatedBufferReturn":true,"nativeSpecialQueueVisibleIdentityAndApproval":true,"nativePartialAndInterruptedClaimNoReplay":true},"errors":[],"liveWorldModified":false,"clientAuthenticationQualified":false}
+

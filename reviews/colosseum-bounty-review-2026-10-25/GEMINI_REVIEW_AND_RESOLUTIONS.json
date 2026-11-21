@@ -1,0 +1,34 @@
+{
+  "taskId": "4bba8be3c3ae",
+  "bridgeState": "succeeded",
+  "model": "gemini-3.8-flash-high",
+  "reasoningEffort": "high",
+  "processExit": 0,
+  "providerStatus": "SUCCESS",
+  "deniedActions": [],
+  "changedFiles": [],
+  "response": "### Gemini High Review: Revised Colosseum & Bounty Plan\n\n**Status**: Bounded READ-ONLY review. **No implementation approval.** Approved bounded isolated probes (runtime qualification, structure loading, compass API feasibility) may precede production integration; financial ledger changes remain gated on verified storage qualification.\n\n---\n\n### 1. Material Correctness & Accounting Invariant Defects\n\n1. **Combat Fee Routing vs. Draw/Abort Invariant Break**:\n   Section 4.2 directs all combat fees to fill the 100-coin lottery pot, then burn the remainder (`burn = F - fund`). If fees are routed at staging or match start, any subsequent draw, arena crash, or voided match cannot issue a 100% stake refund without violating the conservation invariant $C + J_{total} + L + B = 10R$ (since burned coins cannot be resurrected and lottery funds cannot be clawed back).\n   *Required Correction*: Fee extraction and routing must be deferred until match resolution (`RESULT_COMMITTED`). Staged stakes must reside wholly in $J_{arena}$; aborted matches refund stakes directly from escrow with zero fee debit.\n\n2. **Unbacked Survivor Bonus Deficit**:\n   The plan mandates an Outlaw survivor bond return plus bonus (D2/D3), but Section 4.2 directs 100% of combat fees to $L_{unallocated}$ and burn $B$. In a closed economy with no unbacked minting, no funds exist in reserve to pay a survivor bonus. An explicit bonus funding source (e.g., an Outlaw Bonus Reserve carved out of fees or a dedicated treasury liability) must be architected before D3 can settle.\n\n3. **Wilderness Disconnect Penalty & Duplication Exploit**:\n   `PlayerLeaveBeforeEvent` is restricted (read-only execution; cannot mutate inventory or drop items), while `PlayerLeaveAfterEvent` lacks a Player entity reference. Attempting to spawn a grave on disconnect without natively removing items from the saved player profile guarantees item duplication on reconnect. Wilderness combat-logging penalties via Script API cannot be physical item graves; they must be implemented as financial forfeits or persistent reconnect state penalties.\n\n4. **Zero-Loss Durability Paradox**:\n   Cancelling lethal damage in `EntityHurtBeforeEvent` prevents knockout death, but native Bedrock applies armor/thorns durability wear on all preceding non-lethal hits during combat. Because the plan explicitly forbids lossy JSON inventory restoration, personal gear zero-degradation is impossible without custom native server hooks. Loaner combat kits (D14) must be treated as the primary architecture rather than a speculative fallback.\n\n---\n\n### 2. Distinction: User Decisions Needed vs. Proposed Engineering Rules\n\n* **User Gameplay Decisions Needed (Product Authority)**:\n  * **D3**: Survivor bonus amount and funding source; definition of 24h survival time (real elapsed vs. active online play) and downtime handling.\n  * **D4**: Whether arena knockouts satisfy player bounties or Outlaw episodes.\n  * **D5**: Arena disconnect forfeit rules (payout to remaining teammate vs. refund) and wilderness combat-log penalty policy.\n  * **D6 & D7**: Bounty stacking/caps (per target vs. aggregate) and reward increment granularity (e.g., restricting rewards to integers/multiples of 10 to avoid fractional fee carries).\n  * **D8**: Anti-farming rules (hunter/target cooldowns, alt detection policy, assist distribution).\n\n* **Proposed Engineering Rules (Implementation Constraints)**:\n  * **Ledger Invariant Isolation**: Subdivide $J_{total} = J_{jobs} + J_{bounties} + J_{arena}$; retain all stakes in $J_{arena}$ until outcome commit.\n  * **Two-Phase Knockout Mitigation**: Synchronously flag eliminated status in memory inside restricted pre-hurt callbacks; defer healing, effects, and teleports to writable `system.run` callbacks.\n  * **Asset Packaging**: Migrate source `.mcstructure` assets from root `structures/` into `economy_bp/structures/` with namespaced identifiers prior to in-game qualification.\n\n---\n\n### 3. Acceptance & Performance Gaps\n\nPre-hurt callbacks execute synchronously on the main BDS server tick. Tracking 150-block proximity across multiple hunters and evaluating active combat tags must have strict CPU-budget thresholds in Section 10 to prevent tick stutter during high-population encounters.\n\nCOLOSSEUM_REVIEW_COMPLETE\n",
+  "dispositions": [
+    {
+      "finding": "Delay house fee until result commit",
+      "decision": "Accepted and explicitly added. Full refund paths must not require reversing irreversible fees; draw/forfeit fee policy remains open."
+    },
+    {
+      "finding": "Survivor bonus funding",
+      "decision": "Already open; latest user-approved evening rule supersedes24h and returnsprincipal. Bonus retention/source remains unresolved; no invented treasury or fee carveout."
+    },
+    {
+      "finding": "Immediate disconnect grave impossibility",
+      "decision": "Retain restricted-execution and native custody proof gates. Do not turn worker categorical feasibility statements into independently proven facts or approve fallback penalties."
+    },
+    {
+      "finding": "Zero-wear personal gear impossible; loaner kits mandatory",
+      "decision": "Categorical impossibility not established by supplied evidence. Keep zero-wear/native custody qualification and explicit approval before a kit substitution."
+    },
+    {
+      "finding": "Combat CPU threshold",
+      "decision": "Accepted as required frozen workload/budgets before implementation/benchmarking; no invented CPU limit."
+    }
+  ],
+  "newUserDecisionAfterSnapshot": "User confirmed later source's9:30PMChicagoexpiry/return,8:30PMrollover,fourhourcancellationlock. Revised after critique; exactboundariesandOutlawrolloverremainopen."
+}

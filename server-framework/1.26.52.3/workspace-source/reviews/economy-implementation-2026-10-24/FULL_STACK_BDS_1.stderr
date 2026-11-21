@@ -1,0 +1,38 @@
+Traceback (most recent call last):
+  File "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tools/bedrock/full_stack.py", line 152, in discover_packs
+    data = json.loads(mf.read_text(encoding="utf-8"))
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py", line 348, in decode
+    raise JSONDecodeError("Extra data", s, end)
+json.decoder.JSONDecodeError: Extra data: line 72 column 1 (char 1077)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tools/bedrock/full_stack.py", line 513, in <module>
+    main()
+    ~~~~^^
+  File "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tools/bedrock/full_stack.py", line 508, in main
+    result = run_full_stack_harness(root_path=validated_root, addon_path=addon_p, packs_path=packs_p, bank_path=bank_p, source_world_path=sw_p, timeout_sec=args.timeout, category=args.category, budget_file=args.budget_file)
+  File "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tools/bedrock/full_stack.py", line 369, in run_full_stack_harness
+    res = harness.run_bds_harness(
+        root_path=root_path,
+    ...<4 lines>...
+        budget_file=budget_file,
+    )
+  File "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tools/bedrock/harness.py", line 336, in run_bds_harness
+    setup_staging(root_path, probe_js_path, bank_path)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tools/bedrock/full_stack.py", line 353, in custom_setup_staging
+    meta = setup_full_stack_staging(
+        root_path=r_path,
+    ...<4 lines>...
+        source_world_path=source_world_path,
+    )
+  File "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tools/bedrock/full_stack.py", line 262, in setup_full_stack_staging
+    arch_manifests = discover_packs(archives_dest)
+  File "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tools/bedrock/full_stack.py", line 154, in discover_packs
+    raise ValueError(f"Malformed manifest JSON at {mf}: {e}")
+ValueError: Malformed manifest JSON at /Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-1/scratch_staging/archives/arch_The land claim Addon[4.0.0]/The land claim Addon[4.0.0] BP/manifest.json: Extra data: line 72 column 1 (char 1077)

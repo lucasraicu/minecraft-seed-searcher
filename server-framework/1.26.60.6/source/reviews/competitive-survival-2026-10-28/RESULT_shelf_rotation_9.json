@@ -1,0 +1,126 @@
+{
+  "status": "PASS",
+  "run_id": "0a5b12009c54",
+  "image": {
+    "name": "bedrock-verification-poc:1.26.60.6",
+    "id": "sha256:83500bb2c4b8cbd7a1a796fa3ae88b82a3e88264b3ec38973059c594328c64a2",
+    "prefix_verified": true
+  },
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "competitive-nine-native-samples-v1",
+    "status": "PASS",
+    "observationsOnly": true,
+    "checks": {
+      "nineDistinctNativeSamples": true,
+      "sixHiddenThreeDisplayed": true,
+      "stackableLoreMarkerPreventsMerging": true,
+      "originalMetadataRestored": true,
+      "emptyTransitWithoutShelfDestruction": true
+    },
+    "errors": [],
+    "rounds": [
+      {
+        "displayed": [
+          3,
+          4,
+          5
+        ],
+        "hidden": [
+          0,
+          1,
+          2,
+          6,
+          7,
+          8
+        ]
+      },
+      {
+        "displayed": [
+          6,
+          7,
+          8
+        ],
+        "hidden": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "displayed": [
+          0,
+          1,
+          2
+        ],
+        "hidden": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      }
+    ],
+    "recovered": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ]
+  },
+  "errors": [],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 15.88,
+    "cumulative_sec": 6314.95,
+    "cap_sec": 7000,
+    "exceeded": false,
+    "campaign_id": "competitive-survival-2026-10-28"
+  },
+  "inputs": {
+    "source/reviews/competitive-survival-2026-10-28/shelf_rotation.js": "eeda190fb118a1ab4f92cda9f1e68e559523efea2ac1b79ee2d35bcf1efa51a1",
+    "source/reviews/competitive-survival-2026-10-28/native_check.py": "9ea204a5752a7f66856b35a7ec7a68be692194bdf25ba449a81cc3994e5d7982",
+    "source/server-addons/economy/tools/bedrock/harness.py": "5148916134f94dbb22e714281aaf549d278bbc5ab6efd9d1dc940bdc620829bc",
+    "runtime/IMAGE.json": "ee49b458afc976e055b700caf6fa2f3a4788bb5d20e8bb88b07647515b06c916",
+    "source/server-addons/economy/src/core/types.ts": "946cb445c180d9a931ada381dd9253f0740452e37f1b01cee269659afae4b55e",
+    "source/server-addons/economy/src/core/cow_runtime.mjs": "214e4a913926a2543b390a20e9eda5f5422193cb0bdf0f0d38e4789dca25f85e",
+    "source/server-addons/economy/src/core/financial_state.ts": "dbceae00997d4ac3eaad6376143c6224386a689197341b93621b8cc5ec0db451",
+    "source/server-addons/economy/src/core/lottery_schedule.ts": "c633dc61f85e50e0ce11d2f3254007910c83e8b5ed3695c0485b62f21935b8cb",
+    "source/server-addons/economy/src/core/auction_calendar.ts": "146656e1f038f6af885f1c27a900e05c0bcd979fb8a4329690deb07f666c9561",
+    "source/server-addons/economy/src/core/cow_storage.ts": "d8dd90862734e150eeb8888b6e7d72a28aa1375b7910e39be356409b32263dfe",
+    "source/server-addons/economy/src/core/sale_receipts.ts": "8f435baa51f6adfd6a47ddcba3e70a3d24da55889b63bdef2e49dbcd501b5704",
+    "source/server-addons/economy/src/core/storage.ts": "6b5a37b909ce89823cc8547d71f360479b1db8ff679c9952e813c8998a178ba7",
+    "source/server-addons/economy/src/runtime/item_fingerprint.ts": "84fbd800575dd6395c764ffe73dfb22ff8fca1d319663e8515f94e47cdd6e5a3",
+    "source/server-addons/economy/src/runtime/display_sample_identity.ts": "47fd4fd42103300dcb405720bfc9a8c40ad324c36c3e44ee9467df585cb48a1b",
+    "source/reviews/competitive-survival-2026-10-28/shelf_rotation.ts": "c99b64e3e3f74c50c4c823636e8d99b5778e7d109adf6e029e526f01e03cef35"
+  },
+  "imagePinned": {
+    "name": "bedrock-verification-poc:1.26.60.6",
+    "id": "sha256:83500bb2c4b8cbd7a1a796fa3ae88b82a3e88264b3ec38973059c594328c64a2",
+    "created": "2026-10-29T00:37:05.00140686Z",
+    "downloadLock": "DOWNLOAD_LOCK.json",
+    "baseImageId": "sha256:cf479afd0ab8a8bb095f7aa71fd42064cf5ba7aff6c8a8f4f5503aac826511d8"
+  },
+  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-shelf_rotation-ddb02c39",
+  "stagedPackHashes": {
+    "behavior_packs/economy_probe/manifest.json": "068217aa6b6ac2da10139e01dbaf080d11f87f900fb324c188c3c89b94ecccc4",
+    "behavior_packs/economy_probe/scripts/probe.js": "eeda190fb118a1ab4f92cda9f1e68e559523efea2ac1b79ee2d35bcf1efa51a1"
+  },
+  "clientTested": false
+}

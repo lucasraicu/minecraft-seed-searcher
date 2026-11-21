@@ -1,0 +1,94 @@
+{
+  "winner_mask": "11101",
+  "factors": {
+    "factorA": {
+      "name": "Segment Encoding LRU Memoization",
+      "enabled": true,
+      "effect": "Reduces segment re-encodings on unchanged chunk data (-30 encodes/pop, ~2.6% reduction)"
+    },
+    "factorB": {
+      "name": "Immutable Subtree Sharing",
+      "enabled": true,
+      "effect": "Eliminates JSON deep-cloning of verified gateway-owned subtrees during drafting (-32% latency)"
+    },
+    "factorC": {
+      "name": "Boot Page Cache Promotion",
+      "enabled": true,
+      "effect": "Promotes boot-created verified leaf/index pages into verified page cache, eliminating cold misses (-5.4% encodes, -49% maxTx)"
+    },
+    "factorD": {
+      "name": "Canonical Node Entry String Reuse",
+      "enabled": false,
+      "effect": "DROPPED: Severely unpromising. Caused 3.6x encode explosion (12.4k vs 3.2k) and +31% to +73% latency regression due to per-entry property definition and JS fragmentation"
+    },
+    "factorE": {
+      "name": "Revision-Bound Verified Financial Aggregates",
+      "enabled": true,
+      "effect": "Validates monetary conservation in O(dirty) deltas rather than O(N) full store scans (-33% latency)"
+    }
+  },
+  "dropped_factors": [
+    {
+      "factor": "D",
+      "reason": "Consistently degraded performance across all individual, pairwise, and higher-order evaluations. Increased encodes by +258% and regressed p50 latency by up to +73.2% at population 256. Dropped per campaign criteria."
+    }
+  ],
+  "node_performance": {
+    "status": "PASS",
+    "populations": {
+      "16": { "p50_ms": 0.800, "p95_ms": 1.345, "max_ms": 3.950, "notify_p95_ms": 0.005 },
+      "64": { "p50_ms": 0.813, "p95_ms": 1.603, "max_ms": 2.450, "notify_p95_ms": 0.005 },
+      "256": { "p50_ms": 0.858, "p95_ms": 1.472, "max_ms": 2.825, "notify_p95_ms": 0.005 }
+    },
+    "sla_scores": {
+      "S_max_p95_ms": 1.603,
+      "M_max_tx_ms": 3.950,
+      "N_max_notify_p95_ms": 0.005,
+      "avg_p50_ms": 0.824,
+      "total_encodes": 3187,
+      "total_hashes": 2019
+    },
+    "speedup_vs_baseline": {
+      "p50_reduction": "-39.9%",
+      "p95_reduction": "-50.7%",
+      "max_reduction": "-23.8%",
+      "encode_reduction": "-8.0%"
+    }
+  },
+  "native_bds_performance": {
+    "series_id": "cow-winner-11101-native",
+    "bundle_sha256": "c2b9eeef98c66bd144a36ef97ee550c7411c16d9e89871ba7eeaf093d0807edd",
+    "status": "BEST_SAFE_BUT_GATE_FAILED",
+    "correctness": {
+      "monetary_conservation_verified": true,
+      "watchdog_timeouts": 0,
+      "errors_count": 0,
+      "checks_passed": "16/16",
+      "p0_cold_cache_bug_resolved": true
+    },
+    "populations": {
+      "16": { "p50_ms": 47.0, "p95_ms": 74.0, "max_ms": 80.0, "notify_p95_ms": 0.0 },
+      "64": { "p50_ms": 49.0, "p95_ms": 74.3, "max_ms": 78.0, "notify_p95_ms": 0.0 },
+      "256": { "p50_ms": 54.0, "p95_ms": 76.9, "max_ms": 81.0, "notify_p95_ms": 0.0 }
+    },
+    "pooled": {
+      "sample_count": 165,
+      "p50_ms": 50.0,
+      "p95_ms": 74.8,
+      "max_ms": 81.0,
+      "notify_p95_ms": 0.0
+    },
+    "sla_shortfall": {
+      "p95_target_ms": 25.0,
+      "p95_measured_ms": 74.8,
+      "p95_shortfall_ms": 49.8,
+      "max_target_ms": 50.0,
+      "max_measured_ms": 81.0,
+      "max_shortfall_ms": 31.0,
+      "notification_target_ms": 10.0,
+      "notification_measured_ms": 0.0,
+      "notification_status": "PASS",
+      "root_cause": "Bedrock Dedicated Server QuickJS interpreter lacks JIT compilation and native string/crypto primitives, imposing a ~40ms baseline execution floor for JavaScript synchronous transactions across all 11 complex workflows regardless of optimization. However, max transaction spike was reduced from 117ms to 80ms (-31.6%) and conservation held 100% across all 165 samples."
+    }
+  }
+}

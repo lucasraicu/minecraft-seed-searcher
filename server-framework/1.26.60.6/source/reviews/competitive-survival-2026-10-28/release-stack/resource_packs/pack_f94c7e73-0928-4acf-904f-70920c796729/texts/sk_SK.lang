@@ -1,0 +1,23 @@
+item.iron_miner_helmet.name=Železná banícka prilba
+item.copper_miner_helmet.name=Medená banícka prilba
+item.netherite_miner_helmet.name=Netheritová banícka prilba
+item.golden_miner_helmet.name=Zlatá banícka prilba
+item.diamond_miner_helmet.name=Diamantová banícka prilba
+item.leather_miner_helmet.name=Kožená banícka prilba
+
+rdl:itemGroup.name.iron_miner_helmet.name=Železná banícka prilba
+rdl:itemGroup.name.copper_miner_helmet.name=Medená banícka prilba
+rdl:itemGroup.name.netherite_miner_helmet.name=Netheritová banícka prilba
+rdl:itemGroup.name.golden_miner_helmet.name=Zlatá banícka prilba
+rdl:itemGroup.name.diamond_miner_helmet.name=Diamantová banícka prilba
+rdl:itemGroup.name.leather_miner_helmet.name=Kožená banícka prilba
+tile.redstone_torch.name=Redstone pochodeň\n§cPoužiť predmet pre presun do vedľajšej ruky.
+tile.torch.name=Pochodeň\n§cPoužiť predmet pre presun do vedľajšej ruky.
+tile.copper_torch.name=Medená pochodeň\n§cPoužiť predmet pre presun do vedľajšej ruky.
+tile.soul_torch.name=Pochodeň duší\n§cPoužiť predmet pre presun do vedľajšej ruky.
+item.bucketlava.name=Vedro lávy\n§cPoužiť predmet pre presun do vedľajšej ruky.
+
+item.rdl_torch.name=Pochodeň
+item.rdl_redstone_torch.name=Redstone pochodeň
+item.rdl_copper_torch.name=Medená pochodeň
+item.rdl_soul_torch.name=Pochodeň duší

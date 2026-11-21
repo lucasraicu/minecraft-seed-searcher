@@ -1,5 +1,46 @@
+import { openGraveRecovery } from './grave-recovery-menu.js'
+import { ArenaRespawns } from './arena-respawn.js'
+import { CombatLogGraves } from './combat-log-recovery.js'
+import { createCombatLogPort } from './combat-log-port.js'
 import { world, EquipmentSlot, ItemStack, ItemLockMode, system, MolangVariableMap } from "@minecraft/server"
 const equipmentSlots = [EquipmentSlot.Head, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Feet, EquipmentSlot.Offhand]
+const arenaRespawns = new ArenaRespawns(world);
+
+system.afterEvents.scriptEventReceive.subscribe(event => {
+    if(event.id!=='economy:arena_respawn' || event.sourceType!=='Server' || event.sourceEntity || event.sourceBlock)return;
+    let data;
+    try{
+        if(event.message.length>2048)return;
+        data=JSON.parse(event.message);
+        if(data?.version!==1 || !['ARM','ACTIVATE','FINISH'].includes(data.action) ||
+            typeof data.playerId!=='string'||data.playerId.length>128||typeof data.matchId!=='string'||!data.matchId||data.matchId.length>128||
+            typeof data.requestId!=='string'||!data.requestId||data.requestId.length>128)return;
+        const player=world.getAllPlayers().find(value=>value.id===data.playerId);
+        if(data.action==='ARM'){
+            if(!player)throw Error('Arena player is offline');
+            if(world.gameRules.keepInventory!==true)throw Error('Grave inventory retention rule is not active');
+            arenaRespawns.arm(player,data.matchId,data.entrance);
+        }else if(data.action==='ACTIVATE'){
+            if(!player)throw Error('Arena player is offline');
+            arenaRespawns.activate(player,data.matchId);
+        }else{
+            // A same-tick final-death callback may still be queued in this pack.
+            // Complete membership only after all death producers have observed it.
+            system.runTimeout(()=>{
+                try{
+                    if(player?.isValid!==false&&player)arenaRespawns.finish(player,data.matchId);
+                    else arenaRespawns.finishOffline(data.playerId,data.matchId);
+                    world.getDimension('minecraft:overworld').runCommand('scriptevent economy:arena_respawn_ack '+JSON.stringify({version:1,playerId:data.playerId,matchId:data.matchId,requestId:data.requestId,ready:true}));
+                }catch(error){console.warn('[Grave] Arena spawn restore held: '+String(error));}
+            },2);
+            return;
+        }
+        world.getDimension('minecraft:overworld').runCommand('scriptevent economy:arena_respawn_ack '+JSON.stringify({version:1,playerId:data.playerId,matchId:data.matchId,requestId:data.requestId,ready:true}));
+    }catch(error){
+        if(data?.requestId)try{world.getDimension('minecraft:overworld').runCommand('scriptevent economy:arena_respawn_ack '+JSON.stringify({version:1,playerId:data.playerId,matchId:data.matchId,requestId:data.requestId,ready:false}));}catch{ }
+        console.warn('[Grave] Arena admission held: '+String(error));
+    }
+});
 
 // Bank exclusion is shared by a server-origin event because dynamic properties
 // are isolated between behavior pack UUIDs. Persist it in this pack for reloads.
@@ -100,7 +141,37 @@ const graves = [
 ]
 
 // These access items remain movable inside the inventory, but cannot be dropped.
-const portableItems = new Set(['effect99:key', 'economy:bank_card', 'ba:advancements_book'])
+// Bounty compasses stay available to economy's death revocation even when this
+// handler runs first; never bury an expired, inventory-locked license in a grave.
+const portableItems = new Set(['effect99:key', 'economy:bank_card', 'ba:advancements_book', 'economy:bounty_compass'])
+const combatLogGraves = new CombatLogGraves(world,createCombatLogPort(world,arenaRespawns,insideBank,equipmentSlots,portableItems));
+function acknowledgeCombatLog(record) {
+    if(!record)return;
+    const phase=record.phase==='GRAVE_READY'&&record.retrievalUnlocked!==true?'HELD':record.phase;
+    world.getDimension('minecraft:overworld').runCommand('scriptevent economy:combat_log_ack '+JSON.stringify({
+        version:1,request:record.request,phase,
+        ...(phase==='GRAVE_READY'||phase==='COMPLETE'?{death:true,graveId:record.graveId}:{}),
+    }));
+}
+system.afterEvents.scriptEventReceive.subscribe(event=>{
+    if(event.id!=='economy:combat_log'||event.sourceType!=='Server'||event.sourceEntity||event.sourceBlock)return;
+    let packet;
+    try{
+        if(event.message.length>2048)return;
+        packet=JSON.parse(event.message);if(!['EXECUTE','STATUS','COMPLETE'].includes(packet.action))return;
+        const record=packet.action==='EXECUTE'?combatLogGraves.execute(packet.request):
+            packet.action==='COMPLETE'?combatLogGraves.complete(packet.request):combatLogGraves.status(packet.request);
+        acknowledgeCombatLog(record);
+    }catch(error){
+        try{
+            if(packet?.request){
+                const record=combatLogGraves.status(packet.request);
+                world.getDimension('minecraft:overworld').runCommand('scriptevent economy:combat_log_ack '+JSON.stringify({version:1,request:packet.request,phase:record?'HELD':'REJECTED',reason:String(error).slice(0,400)}));
+            }
+        }catch{/* Invalid identities cannot produce a trusted recovery receipt. */}
+        console.warn('[Grave] Combat-log execution remains unresolved: '+String(error));
+    }
+});
 function protectGraveKey(item) {
     if (!portableItems.has(item?.typeId)) return false
     if (item.lockMode === ItemLockMode.inventory && item.keepOnDeath === true) return false
@@ -120,7 +191,121 @@ function protectPlayerGraveKeys(player) {
     if (protectGraveKey(offhand)) equipment.setEquipment(EquipmentSlot.Offhand, offhand)
 }
 
-world.afterEvents.playerSpawn.subscribe(({ player }) => protectPlayerGraveKeys(player))
+const PENDING_GRAVE_KEY_RELEASE_DP = "economy:grave_key_release_pending";
+const ORPHAN_GRAVE_KEY_RELEASE_PREFIX = "economy:grave_orphan:";
+
+function getUtf8ByteLength(str) {
+    if (typeof str !== 'string') return 0;
+    let bytes = 0;
+    for (let i = 0; i < str.length; i++) {
+        const code = str.charCodeAt(i);
+        if (code < 0x80) {
+            bytes += 1;
+        } else if (code < 0x800) {
+            bytes += 2;
+        } else if (code >= 0xD800 && code <= 0xDBFF) {
+            bytes += 4;
+            i++;
+        } else {
+            bytes += 3;
+        }
+    }
+    return bytes;
+}
+
+function validateReleasePayload(raw, expectedPlayerId) {
+    if (typeof raw !== 'string') return null;
+    if (getUtf8ByteLength(raw) > 1024) return null;
+    try {
+        const data = JSON.parse(raw);
+        if (!data || typeof data !== 'object') return null;
+        if (data.version !== 1) return null;
+        const pid = data.playerId ?? data.player;
+        if (typeof pid !== 'string' || pid !== expectedPlayerId) return null;
+        if (data.playerId && data.playerId !== expectedPlayerId) return null;
+        if (data.player && data.player !== expectedPlayerId) return null;
+        if (typeof data.encounterId !== 'string' || data.encounterId.length === 0 || data.encounterId.length > 128) return null;
+        if (typeof data.dimension !== 'string' || data.dimension.length === 0 || data.dimension.length > 64) return null;
+        if (!Number.isSafeInteger(data.quantity) || data.quantity <= 0) return null;
+        if (typeof data.itemCount !== 'undefined' && (!Number.isSafeInteger(data.itemCount) || data.itemCount < 0)) return null;
+        if (typeof data.time !== 'undefined' && (!Number.isSafeInteger(data.time) || data.time <= 0)) return null;
+        return data;
+    } catch (_) {
+        return null;
+    }
+}
+
+function reloadAndRetryPendingRelease(player) {
+    if (!player || (typeof player.isValid === 'boolean' && !player.isValid)) return;
+    if (typeof player.id !== 'string' || !player.id) return;
+
+    const orphanKey = `${ORPHAN_GRAVE_KEY_RELEASE_PREFIX}${player.id}`;
+
+    // Reload world orphan fallback DP if valid identity/schema
+    let orphanRaw;
+    try {
+        if (typeof world.getDynamicProperty === 'function') {
+            orphanRaw = world.getDynamicProperty(orphanKey);
+        }
+    } catch (_) {}
+
+    if (orphanRaw && typeof orphanRaw === 'string') {
+        const validOrphan = validateReleasePayload(orphanRaw, player.id);
+        if (validOrphan) {
+            // Promote to player pending if player pending is empty or invalid
+            try {
+                if (typeof player.getDynamicProperty === 'function' && typeof player.setDynamicProperty === 'function') {
+                    const existingPlayerPending = player.getDynamicProperty(PENDING_GRAVE_KEY_RELEASE_DP);
+                    if (!existingPlayerPending || !validateReleasePayload(existingPlayerPending, player.id)) {
+                        player.setDynamicProperty(PENDING_GRAVE_KEY_RELEASE_DP, orphanRaw);
+                    }
+                }
+            } catch (_) {}
+        }
+    }
+
+    // Now inspect player pending (or orphan if player pending is still empty)
+    let payloadToEmit = null;
+    let rawToEmit = null;
+
+    try {
+        if (typeof player.getDynamicProperty === 'function') {
+            const playerPendingRaw = player.getDynamicProperty(PENDING_GRAVE_KEY_RELEASE_DP);
+            if (playerPendingRaw && typeof playerPendingRaw === 'string') {
+                const validated = validateReleasePayload(playerPendingRaw, player.id);
+                if (validated) {
+                    payloadToEmit = validated;
+                    rawToEmit = playerPendingRaw;
+                }
+            }
+        }
+    } catch (_) {}
+
+    if (!payloadToEmit && orphanRaw && typeof orphanRaw === 'string') {
+        const validated = validateReleasePayload(orphanRaw, player.id);
+        if (validated) {
+            payloadToEmit = validated;
+            rawToEmit = orphanRaw;
+        }
+    }
+
+    if (payloadToEmit && rawToEmit) {
+        try {
+            const dim = (player.dimension && typeof player.dimension.runCommand === 'function')
+                ? player.dimension
+                : world.getDimension(payloadToEmit.dimension || 'minecraft:overworld');
+            dim.runCommand('scriptevent economy:grave_key_released ' + rawToEmit);
+        } catch (_) {}
+    }
+}
+
+world.afterEvents.playerSpawn.subscribe(({ player }) => {
+    try{arenaRespawns.afterSpawn(player);}catch(error){console.warn('[Grave] Arena return held: '+String(error));}
+    protectPlayerGraveKeys(player);
+    try {
+        reloadAndRetryPendingRelease(player);
+    } catch (_) {}
+})
 
 // The publisher's player-id tag controls ownership; names are display-only.
 function syncGraveOwnerLabel(grave, owner) {
@@ -154,7 +339,7 @@ world.beforeEvents.playerBreakBlock.subscribe(event => {
     const player = event.player
     const block = event.block
     system.run(() => {
-        try { breakGrave(player, block, true) } catch { }
+        try { return breakGrave(player, block, true) } catch { }
     })
 })
 
@@ -336,18 +521,181 @@ function graveCardMessage(player, item) {
 system.runInterval(() => {
     for (const player of world.getAllPlayers()) {
         try {
-            protectPlayerGraveKeys(player)
-            const item = player.getComponent('inventory').container.getItem(player.selectedSlotIndex)
-            if (item?.typeId !== 'effect99:key') continue
-            let message
+            protectPlayerGraveKeys(player);
+            reloadAndRetryPendingRelease(player);
+            const item = player.getComponent('inventory')?.container?.getItem(player.selectedSlotIndex);
+            if (item?.typeId !== 'effect99:key') continue;
+            let message;
             try { message = graveCardMessage(player, item) }
             catch { message = '§7Grave status is unavailable.\nYour card still opens your graves.' }
-            showHudNotice(player, message)
+            showHudNotice(player, message);
         } catch { /* A player may disconnect during the update. */ }
     }
 }, 20)
 
+function countGraveContainerItems(active) {
+    let quantity = 0;
+    let slotCount = 0;
+    let ambiguous = false;
+
+    if (!Array.isArray(active) || active.length === 0) {
+        return { quantity: 0, slotCount: 0, ambiguous: true };
+    }
+
+    for (const entity of active) {
+        try {
+            const containerComp = entity?.getComponent?.('inventory');
+            const container = containerComp?.container;
+            if (!container) {
+                ambiguous = true;
+                continue;
+            }
+            const size = typeof container.size === 'number' && container.size > 0 && container.size <= 100
+                ? container.size
+                : 42;
+            for (let s = 0; s < size; s++) {
+                let stack;
+                try {
+                    stack = container.getItem(s);
+                } catch (_) {
+                    ambiguous = true;
+                    continue;
+                }
+                if (stack !== undefined && stack !== null) {
+                    slotCount++;
+                    if (typeof stack.amount === 'number' && Number.isSafeInteger(stack.amount) && stack.amount > 0) {
+                        quantity += stack.amount;
+                    } else {
+                        ambiguous = true;
+                    }
+                }
+            }
+        } catch (_) {
+            ambiguous = true;
+        }
+    }
+    return { quantity, slotCount, ambiguous };
+}
+
+function recordAndEmitGraveKeyRelease(player, dimension, active, quantity, slotCount, phase = 'spawn_item_triggered') {
+    if (!player || (typeof player.isValid === 'boolean' && !player.isValid)) return;
+    if (typeof player.id !== 'string' || !player.id || player.id.length > 64) return;
+    if (!Number.isSafeInteger(quantity) || quantity <= 0 || quantity > 1000000) return;
+    if (!Number.isSafeInteger(slotCount) || slotCount <= 0 || slotCount > 1000) return;
+    if (!Array.isArray(active) || active.length === 0 || active.length > 16) return;
+
+    for (const ent of active) {
+        if (!ent || typeof ent.id !== 'string' || ent.id.length === 0 || ent.id.length > 64) return;
+    }
+
+    const primaryGrave = active[0];
+    const encounterId = `${player.id}:${active.map(e => e.id).join('+')}:${Date.now()}`;
+    if (encounterId.length > 128) return;
+
+    const dimId = normalizeDimensionId(dimension);
+    if (typeof dimId !== 'string' || dimId.length === 0 || dimId.length > 64) return;
+
+    const payload = {
+        version: 1,
+        encounterId,
+        graveId: primaryGrave.id,
+        graveIds: active.map(e => e.id),
+        playerId: player.id,
+        player: player.id,
+        dimension: dimId,
+        quantity,
+        itemCount: slotCount,
+        time: Date.now(),
+        releasePhase: phase,
+        provenReleasePhase: phase,
+    };
+
+    const raw = JSON.stringify(payload);
+    if (getUtf8ByteLength(raw) > 1024) return;
+
+    let playerDpSaved = false;
+    try {
+        if (typeof player.setDynamicProperty === 'function') {
+            player.setDynamicProperty(PENDING_GRAVE_KEY_RELEASE_DP, raw);
+            if (player.getDynamicProperty(PENDING_GRAVE_KEY_RELEASE_DP) === raw) {
+                playerDpSaved = true;
+            }
+        }
+    } catch (_) {
+        playerDpSaved = false;
+    }
+
+    if (!playerDpSaved) {
+        let worldDpSaved = false;
+        try {
+            if (typeof world.setDynamicProperty === 'function') {
+                const orphanKey = `${ORPHAN_GRAVE_KEY_RELEASE_PREFIX}${player.id}`;
+                world.setDynamicProperty(orphanKey, raw);
+                if (typeof world.getDynamicProperty === 'function' && world.getDynamicProperty(orphanKey) === raw) {
+                    worldDpSaved = true;
+                }
+            }
+        } catch (_) {
+            worldDpSaved = false;
+        }
+
+        if (!worldDpSaved) return;
+        return;
+    }
+
+    // Emit event safely via dimension.runCommand (NO system.sendScriptEvent)
+    // Never interpolate player names into command strings
+    try {
+        const emitDim = (dimension && typeof dimension.runCommand === 'function')
+            ? dimension
+            : (player.dimension && typeof player.dimension.runCommand === 'function')
+                ? player.dimension
+                : world.getDimension('minecraft:overworld');
+        emitDim.runCommand('scriptevent economy:grave_key_released ' + raw);
+    } catch (_) {
+        // Event emit failure leaves durable pending for future BA companion retry
+    }
+}
+
 system.afterEvents.scriptEventReceive.subscribe(e => {
+    if ((e.id === 'economy:grave_key_release_ack' || e.id === 'economy:grave_key_released_ack') &&
+        e.sourceType === 'Server' && !e.sourceEntity && !e.sourceBlock) {
+        try {
+            const data = JSON.parse(e.message);
+            const targetPlayerId = data?.playerId ?? data?.player;
+            const ackEncounterId = data?.encounterId;
+            if (typeof targetPlayerId === 'string' && targetPlayerId.length > 0 &&
+                typeof ackEncounterId === 'string' && ackEncounterId.length > 0) {
+
+                const targetPlayer = world.getAllPlayers().find(p => p.id === targetPlayerId);
+                if (targetPlayer && typeof targetPlayer.getDynamicProperty === 'function' && typeof targetPlayer.setDynamicProperty === 'function') {
+                    const pendingRaw = targetPlayer.getDynamicProperty(PENDING_GRAVE_KEY_RELEASE_DP);
+                    if (pendingRaw) {
+                        try {
+                            const parsed = JSON.parse(String(pendingRaw));
+                            if (parsed && parsed.encounterId === ackEncounterId) {
+                                targetPlayer.setDynamicProperty(PENDING_GRAVE_KEY_RELEASE_DP, undefined);
+                            }
+                        } catch (_) {}
+                    }
+                }
+
+                if (typeof world.getDynamicProperty === 'function' && typeof world.setDynamicProperty === 'function') {
+                    const orphanKey = `${ORPHAN_GRAVE_KEY_RELEASE_PREFIX}${targetPlayerId}`;
+                    const orphanRaw = world.getDynamicProperty(orphanKey);
+                    if (orphanRaw) {
+                        try {
+                            const parsedOrphan = JSON.parse(String(orphanRaw));
+                            if (parsedOrphan && parsedOrphan.encounterId === ackEncounterId) {
+                                world.setDynamicProperty(orphanKey, undefined);
+                            }
+                        } catch (_) {}
+                    }
+                }
+            }
+        } catch (_) {}
+        return;
+    }
     const entity = e.sourceEntity
     if (!entity || entity.typeId !== 'entity:grave_inventory') return
     // A queued model-repair event must not rebuild a grave being retrieved.
@@ -366,11 +714,11 @@ function centerCoords({ x, y, z }) {
 }
 
 world.afterEvents.itemStartUseOn.subscribe(i => {
-    try { const block = i.block; if (graves.includes(block.typeId)) breakGrave(i.source, block) } catch (e) { }
+    try { const block = i.block; if (graves.includes(block.typeId)) return breakGrave(i.source, block) } catch (e) { }
 })
 
 world.afterEvents.entityHitBlock.subscribe(e => {
-    try { const block = e.hitBlock; if (graves.includes(block.typeId)) breakGrave(e.damagingEntity, block, true) } catch (e) { }
+    try { const block = e.hitBlock; if (graves.includes(block.typeId)) return breakGrave(e.damagingEntity, block, true) } catch (e) { }
 })
 
 function breakGrave(player, block, ownerMining = false) {
@@ -387,32 +735,37 @@ function breakGrave(player, block, ownerMining = false) {
             : "§7There are no stored items in this decorative gravestone.")
         return
     }
-    const inventory = player.getComponent('inventory').container
-    const item = inventory.getItem(player.selectedSlotIndex)
+    const inventory = player.getComponent('inventory')?.container
+    const item = inventory?.getItem(player.selectedSlotIndex)
     if (!ownerMining && (!item || item.typeId !== 'effect99:key')) {
         showHudNotice(player, "§7Use a grave key to retrieve your items.")
         return
     }
-    // A key is reusable; only the grave's player-id tag authorizes retrieval.
-    // Transformation is deferred by the engine, so fence repeated hit/use events.
-    if (active.some(entity => entity.getDynamicProperty("economy:retrieving") === true)) return
-    for (const entity of active) entity.setDynamicProperty("economy:retrieving", true)
-    for (const entity of active) entity.triggerEvent("spawn_item")
-    const { x, y, z } = block.location
-    const dimension = block.dimension
-    // Remove the marker without dropping a decorative grave item. The publisher's
-    // transformation above releases the stored inventory and despawns its nameplate.
-    dimension.setBlockType({ x, y, z }, 'minecraft:air')
-    for (const grave of active) {
-        try { forgetGrave(grave.id) } catch { /* Navigation must not interrupt retrieval. */ }
-    }
-    try { markLegacyCleared(player.id, dimension.id, x, y, z) } catch { /* Navigation must not interrupt retrieval. */ }
-    world.playSound('random.break', { x, y, z }, { volume: 0.5 })
-    world.playSound('block.end_portal.spawn', { x, y, z }, { pitch: 1.5 })
-    for (let i = 0; i < 12; i++) {
-        dimension.spawnParticle('effect99:souls', { x: x + 0.5, y: y + 0.5, z: z + 0.5 }, new MolangVariableMap())
-    }
-    showHudNotice(player, "§aGravestone removed and items released. Your reusable key is kept.")
+    const keyed = item?.typeId === 'effect99:key';
+    return openGraveRecovery(player, block, active, {
+        getGraves: () => graveInventories(block),
+        retrieved: (grave, quantity, slotCount) => {
+            if (keyed) recordAndEmitGraveKeyRelease(player, block.dimension, [grave], quantity, slotCount, 'inventory_transfer_verified');
+        },
+        removeEmpty: () => {
+            for (const grave of active) {
+                const stored=grave.getComponent('inventory')?.container;
+                if (!grave.hasTag(player.id) || !stored) throw Error('Grave ownership or inventory unavailable');
+                for(let slot=0;slot<stored.size;slot++)if(stored.getItem(slot))throw Error('Grave still contains items');
+            }
+            for (const grave of active) grave.setDynamicProperty('economy:retrieving', true);
+            block.dimension.setBlockType(block.location, 'minecraft:air');
+            if(block.dimension.getBlock(block.location)?.typeId !== 'minecraft:air')throw Error('Grave marker removal failed');
+            for(const grave of active){grave.remove();forgetGrave(grave.id);}
+            markLegacyCleared(player.id, block.dimension.id, block.location.x, block.location.y, block.location.z);
+            try { world.playSound('random.break', block.location, {volume:0.5}); } catch { }
+            try { world.playSound('block.end_portal.spawn', block.location, {pitch:1.5}); } catch { }
+            for(let i=0;i<12;i++)try{
+                block.dimension.spawnParticle('effect99:souls', {...block.location,x:block.location.x+0.5,y:block.location.y+0.5,z:block.location.z+0.5},new MolangVariableMap());
+            }catch{ }
+            showHudNotice(player, '§aGravestone removed. Your reusable key is kept.');
+        },
+    });
 }
 
 world.afterEvents.entityDie.subscribe(e => {
@@ -421,6 +774,7 @@ world.afterEvents.entityDie.subscribe(e => {
         const dimension = entity?.dimension
 
         if (entity?.typeId === 'minecraft:player') {
+            const arenaDeath=arenaRespawns.beforeDeath(entity);
             let { x, y, z } = entity.location
             x = Math.floor(x) + 0.5; y = (dimension?.id === 'minecraft:the_end') ? Math.max(Math.floor(y), 1) : Math.floor(y); z = Math.floor(z) + 0.5
             let block = dimension.getBlock({ x, y, z })
@@ -469,6 +823,7 @@ world.afterEvents.entityDie.subscribe(e => {
             syncGraveOwnerLabel(graveEntity, entity)
             graveEntity.addTag(entity.id)
             graveEntity.setDynamicProperty("coords", setLocation)
+            combatLogGraves.bindGrave(entity,graveEntity)
             if (bankPlacementPending) graveEntity.setDynamicProperty("bank_placement_pending", true)
 
             if (!bankPlacementPending && block.typeId != 'minecraft:air') {
@@ -479,8 +834,10 @@ world.afterEvents.entityDie.subscribe(e => {
             if (!bankPlacementPending) dimension.setBlockType({ x, y, z }, graves[graveRank])
             graveEntity.setProperty("grave:model", graveRank)
 
-            for (let i = 0; i < Math.min(entity.addLevels(0) * 7, 100); i++) dimension.spawnEntity('minecraft:xp_orb', { x, y: y + 0.25, z })
-            entity.addLevels(-entity.addLevels(0) - 1)
+            if(!arenaDeath){
+                for (let i = 0; i < Math.min(entity.addLevels(0) * 7, 100); i++) dimension.spawnEntity('minecraft:xp_orb', { x, y: y + 0.25, z })
+                entity.addLevels(-entity.addLevels(0) - 1)
+            }
 
             let isEmpty = true
 
@@ -524,21 +881,25 @@ world.afterEvents.entityDie.subscribe(e => {
             }
             try { rememberGrave(graveEntity, entity.id) } catch { /* Contents and ownership are independent of navigation. */ }
             try { unmarkLegacyCleared(entity.id, dimension.id, setLocation.x, setLocation.y, setLocation.z) } catch { }
+            acknowledgeCombatLog(combatLogGraves.confirmCustody(entity,graveEntity));
         }
     }
     catch (e) { }
 })
 
-world.beforeEvents.worldInitialize.subscribe(i => {
+const graveStartup=system.beforeEvents?.startup ?? world.beforeEvents.worldInitialize;
+graveStartup.subscribe(i => {
     i.blockComponentRegistry.registerCustomComponent(`block:interact`, {
-        onPlayerInteract: function interact() { }
+        onPlayerInteract: function interact({player,block}) { return breakGrave(player,block,true) }
     })
 })
 
-world.afterEvents.worldInitialize.subscribe(() => {
+function initializeGraveRetention() {
     world.getDimension('overworld').runCommand('gamerule keepinventory true')
     world.gameRules.keepInventory = true
-})
+}
+if(world.afterEvents.worldInitialize?.subscribe)world.afterEvents.worldInitialize.subscribe(initializeGraveRetention);
+else system.run(initializeGraveRetention);
 
 // Let the economy HUD yield while a warning or navigation message is visible.
 function showHudNotice(player, text) {

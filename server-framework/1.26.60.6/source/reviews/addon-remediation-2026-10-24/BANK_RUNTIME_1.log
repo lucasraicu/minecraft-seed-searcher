@@ -1,0 +1,67 @@
+✘ [ERROR] No matching export in "server-addons/economy/tests/bank/mock_minecraft.ts" for import "ScriptEventSource"
+
+    server-addons/economy/src/runtime/bank_protection_bridge.ts:1:21:
+      1 │ import {world,system,ScriptEventSource} from '@minecraft/server';
+        ╵                      ~~~~~~~~~~~~~~~~~
+
+✘ [ERROR] No matching export in "server-addons/economy/tests/bank/mock_minecraft.ts" for import "BlockVolume"
+
+    server-addons/economy/src/runtime/bank.ts:7:2:
+      7 │   BlockVolume,
+        ╵   ~~~~~~~~~~~
+
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+Error: Build failed with 2 errors:
+server-addons/economy/src/runtime/bank.ts:7:2: ERROR: No matching export in "server-addons/economy/tests/bank/mock_minecraft.ts" for import "BlockVolume"
+server-addons/economy/src/runtime/bank_protection_bridge.ts:1:21: ERROR: No matching export in "server-addons/economy/tests/bank/mock_minecraft.ts" for import "ScriptEventSource"
+    at failureErrorWithLog (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/node_modules/esbuild/lib/main.js:1467:15)
+    at /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/node_modules/esbuild/lib/main.js:926:25
+    at /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/node_modules/esbuild/lib/main.js:878:52
+    at buildResponseToResult (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/node_modules/esbuild/lib/main.js:924:7)
+    at /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/node_modules/esbuild/lib/main.js:951:16
+    at responseCallbacks.<computed> (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/node_modules/esbuild/lib/main.js:603:9)
+    at handleIncomingPacket (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/node_modules/esbuild/lib/main.js:658:12)
+    at Socket.readFromStdout (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/node_modules/esbuild/lib/main.js:581:7)
+    at Socket.emit (node:events:524:28)
+    at addChunk (node:internal/streams/readable:561:12) {
+  errors: [
+    {
+      detail: undefined,
+      id: '',
+      location: {
+        column: 2,
+        file: 'server-addons/economy/src/runtime/bank.ts',
+        length: 11,
+        line: 7,
+        lineText: '  BlockVolume,',
+        namespace: '',
+        suggestion: ''
+      },
+      notes: [],
+      pluginName: '',
+      text: 'No matching export in "server-addons/economy/tests/bank/mock_minecraft.ts" for import "BlockVolume"'
+    },
+    {
+      detail: undefined,
+      id: '',
+      location: {
+        column: 21,
+        file: 'server-addons/economy/src/runtime/bank_protection_bridge.ts',
+        length: 17,
+        line: 1,
+        lineText: "import {world,system,ScriptEventSource} from '@minecraft/server';",
+        namespace: '',
+        suggestion: ''
+      },
+      notes: [],
+      pluginName: '',
+      text: 'No matching export in "server-addons/economy/tests/bank/mock_minecraft.ts" for import "ScriptEventSource"'
+    }
+  ],
+  warnings: []
+}
+
+Node.js v20.20.2

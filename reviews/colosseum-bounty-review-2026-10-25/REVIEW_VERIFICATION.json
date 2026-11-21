@@ -1,0 +1,111 @@
+{
+  "scope": "Markdown plan review only",
+  "localLinksChecked": [
+    "reviews/manual-bank-setup-2026-10-25/LOTTERY_FINAL_FUNDING_AND_SCHEDULE.md",
+    "reviews/manual-bank-setup-2026-10-25/DAILY_WEALTH_ANNOUNCEMENT.md",
+    "reviews/manual-bank-setup-2026-10-25/COMBINED_IMPLEMENTATION_PLAN.md",
+    "reviews/manual-bank-setup-2026-10-25/PLAYER_STORAGE_COLUMNS_AND_FINAL_OPTIMIZATION.md",
+    "reviews/colosseum-bounty-review-2026-10-25/ASSET_INSPECTION.json",
+    "reviews/colosseum-bounty-review-2026-10-25/ORIGINAL_COLOSSEUM_AND_BOUNTY_SYSTEM_PLAN.md",
+    "reviews/colosseum-bounty-review-2026-10-25/EXTERNAL_PLAN_CHANGED_DURING_REVIEW.md",
+    "reviews/colosseum-bounty-review-2026-10-25/EXTERNAL_PLAN_DRIFT.diff",
+    "reviews/colosseum-bounty-review-2026-10-25/EXTERNAL_ADDED_RULES.md",
+    "reviews/colosseum-bounty-review-2026-10-25/ADDED_RULES.diff",
+    "reviews/colosseum-bounty-review-2026-10-25/ELO_ARITHMETIC.json"
+  ],
+  "codeFencesBalanced": true,
+  "assetsRechecked": true,
+  "originalSnapshotPreserved": true,
+  "externalSourceDrift": "Preserved later snapshot and diff; user clarification requested, no new external policy assumed approved.",
+  "wagerArithmetic": [
+    {
+      "players": 2,
+      "stake": 5,
+      "pot": 10,
+      "fee": 1,
+      "payout": 9,
+      "winnerShare": 9
+    },
+    {
+      "players": 2,
+      "stake": 10,
+      "pot": 20,
+      "fee": 2,
+      "payout": 18,
+      "winnerShare": 18
+    },
+    {
+      "players": 2,
+      "stake": 25,
+      "pot": 50,
+      "fee": 5,
+      "payout": 45,
+      "winnerShare": 45
+    },
+    {
+      "players": 4,
+      "stake": 5,
+      "pot": 20,
+      "fee": 2,
+      "payout": 18,
+      "winnerShare": 9
+    },
+    {
+      "players": 4,
+      "stake": 10,
+      "pot": 40,
+      "fee": 4,
+      "payout": 36,
+      "winnerShare": 18
+    },
+    {
+      "players": 4,
+      "stake": 25,
+      "pot": 100,
+      "fee": 10,
+      "payout": 90,
+      "winnerShare": 45
+    }
+  ],
+  "reviewAttempts": [
+    {
+      "taskId": "47a3515c5683",
+      "state": "failed",
+      "error": "Required response evidence is missing",
+      "disposition": "Partial findings independently assessed; false SDK claim rejected."
+    },
+    {
+      "taskId": "4bba8be3c3ae",
+      "state": "succeeded",
+      "model": "gemini-3.8-flash-high",
+      "reasoningEffort": "high",
+      "deniedActions": [],
+      "disposition": "Accepted outcome-time fee extraction; native impossibility assertions not independently established."
+    },
+    {
+      "taskId": "67d099f94585",
+      "state": "succeeded",
+      "model": "gemini-3.8-flash-high",
+      "reasoningEffort": "high",
+      "deniedActions": [],
+      "disposition": "Added-rules review corroborates revised handling; remaining policy questions explicit."
+    }
+  ],
+  "implementationTestsRun": false,
+  "nativeProbesRun": false,
+  "openDecisions": "See current D3-D15 decision register; some now partly resolved by added rules/chat. No implementation approval.",
+  "documentSha256": "b809e2c6b264fd5d0b5bc463705795595803ba4772f3056e254dd99d1e079ad6",
+  "reviewedAddedSourceSha256": "de2afc8900847e2f384609c2c378d183c31092a1fc01f0dd5d6dade054d231c2",
+  "eloArithmetic": "four1v1 and mixed-floor2v2 examples independently calculated; ELO_ARITHMETIC.json",
+  "userConfirmed": [
+    "Own-balance OutlawBond max25, fullavailable below10",
+    "Allcombatfees cappedlotteryfillthenburn",
+    "21:30Chicagoexpiry/Outlawreturn,20:30rollover,4hourcancellock",
+    "2v2disconnect eliminatesonlydisconnectedparticipant",
+    "Elowinnernormalgain; loserclampedat500"
+  ],
+  "documentWords": 6382,
+  "assetHashesRechecked": true,
+  "reviewState": "Latest explicit user clarifications integrated and checked against previous independent critiques; no new implementation/native/client tests or approval.",
+  "latestRuleVerification": "USER_RULE_RESOLUTIONS.json: three solo-purse amounts, six draw-refund cases and ten integer bounty-fee amounts checked. Doclinks/fences/stale-rule checks pass."
+}

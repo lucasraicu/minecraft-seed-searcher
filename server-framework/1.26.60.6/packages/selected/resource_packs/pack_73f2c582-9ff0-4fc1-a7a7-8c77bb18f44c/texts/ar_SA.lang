@@ -1,0 +1,11 @@
+vcmc.book.intro=§lبدء VCMC السريع§r\nانسخ أمر التحقق الذي يعرضه التطبيق والصقه في الدردشة.\n\nيجب أن يكون اسمك متطابقًا تمامًا في VCMC وMinecraft.
+vcmc.book.user.main=§l§1/vcmc:menu§r\nيفتح قائمة الصوت.\n\n§1/vcmc:verify <الرمز>§r\nيربط Minecraft بالتطبيق.\n\n§1/vcmc:book [user|admin]§r\nيعيد هذا الدليل.
+vcmc.book.user.audio=§lالصوت الشخصي§r\n§1/vcmc:m§r يكتم الميكروفون.\n\n§1/vcmc:d§r يعطّل أو يعيد سماع الصوت.
+vcmc.book.user.groups=§lمجموعات الصوت§r\n§1/vcmc:groups§r يدير المجموعات.\n\n§1/vcmc:groups-settings§r يغيّر إعدادات مجموعتك.
+vcmc.book.admin.main=§l§1/vcmc:menu§r\nقائمة اللاعب.\n\n§l§1/vcmc:admin§r\nإعدادات الخادم.\n\n§1/vcmc:verify§r يربط التطبيق.\n§1/vcmc:book§r يعيد الدليل.
+vcmc.book.admin.user=§lأوامر اللاعب§r\n§1/vcmc:m§r كتم نفسك\n§1/vcmc:d§r تعطيل السماع\n§1/vcmc:groups§r إدارة مجموعتك\n§1/vcmc:groups-settings§r ضبط المجموعة.
+vcmc.book.admin.moderation=§lالإشراف§r\n§1/vcmc:mute§r يفرض الكتم.\n§1/vcmc:deafen§r يفرض تعطيل السماع.\n§1/vcmc:groups-admin§r يدير كل المجموعات.
+vcmc.book.admin.voice=§lصوت الخادم§r\n§1/vcmc:stt§r يتحكم في تحويل الكلام.\n\n§1/vcmc:megaphone§r يتحكم في مكبر الصوت.
+vcmc.book.admin.effects=§lالمؤثرات الصوتية§r\n§1/vcmc:sfx§r يدير المؤثرات.\n\n§1/vcmc:sfx-player§r يعيّن أو يزيل مؤثرًا.
+vcmc.book.admin.policy=§lسياسات الصوت§r\n§1/vcmc:force-volume§r يفرض مستوى الصوت.\n\n§1/vcmc:force-distance§r يفرض مسافة السماع.
+vcmc.book.footer=§lمعلومات إضافية§r\nراجع وثائق VCMC لمعرفة الصياغة والأمثلة الكاملة.\n\nاحذف §1vcmc:§r فقط إذا لم تستخدم إضافة أخرى الأمر نفسه.

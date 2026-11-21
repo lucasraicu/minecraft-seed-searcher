@@ -6,8 +6,10 @@
  * 2. Chase damage configured to 14.
  * 3. Enforces Overworld-only nighttime encounters.
  * 4. At most ONE global encounter per night using actual lifecycle state (not per-player assumptions).
- * 5. Documented unproven player repulsion semantics: Stalkers 3.0.1 contains no player-initiated repulsion,
- *    and despawn/escape/stalker-teleporting-player does not count as repulsion.
+ * 5. Documented stalker retreat vs repulsion semantics: Stalkers 3.0.1 contains no player-initiated
+ *    physical repulsion (stalkRepel teleports player away; despawn/timeout/proximity is not repulsion).
+ *    Genuine player-caused retreats occur via direct eye-contact stare: cave stalker (~30 ticks)
+ *    and tree peek (~40 ticks) produce economy:stalker_eye_contact_retreat for Milestone 11.
  */
 
 export const SERVER_POLICY = {
@@ -61,9 +63,13 @@ export function canBreakIce() {
  */
 export function isOverworld(dimOrEntity) {
 	if (!dimOrEntity) return false
-	const id = dimOrEntity.dimension?.id ?? dimOrEntity.id ?? dimOrEntity
-	if (typeof id !== "string") return false
-	return id === "minecraft:overworld" || id === "overworld"
+	try {
+		const id = dimOrEntity.dimension?.id ?? dimOrEntity.id ?? dimOrEntity
+		if (typeof id !== "string") return false
+		return id === "minecraft:overworld" || id === "overworld"
+	} catch {
+		return false
+	}
 }
 
 /**
@@ -370,21 +376,26 @@ export const globalEncounterLifecycle = new EncounterLifecycleManager()
  * Diagnostic and contract definition for Stalker Repulsion.
  *
  * Exhaustive audit evidence:
- * Stalkers 3.0.1 contains NO player-initiated stalker repulsion mechanics.
+ * Stalkers 3.0.1 contains NO player-initiated physical stalker repulsion mechanics.
  * The `stalkRepel` routine teleports the PLAYER away when the player approaches within
  * proximity distance (the stalker repels the player, not vice versa). Despawn on timeout
  * or proximity is escape/despawn, not repulsion.
  *
- * Emitting a fake repulsion event on despawn or escape is strictly prohibited.
+ * Blanket 'no player repulsion' is updated: genuine player eye-contact caused retreats
+ * (cave stalker stare retreat ~30 ticks in tickCave and tree peek stare retreat ~40 ticks
+ * in tickTreePeekEntity/startTreeRetreat) are qualified and handled separately via
+ * STALKER_EYE_CONTACT_CONTRACT (economy:stalker_eye_contact_retreat).
+ *
+ * Emitting a fake repulsion event on despawn or escape under economy:stalker_repulsed remains strictly prohibited.
  */
 export const STALKER_REPULSION_CONTRACT = {
 	eventId: "economy:stalker_repulsed",
 	status: "unproven_in_stalkers_3.0.1",
 	reason:
-		"Stalkers 3.0.1 contains no player-initiated stalker repulsion mechanism. " +
+		"Stalkers 3.0.1 contains no player-initiated physical stalker repulsion mechanism. " +
 		"The 'stalkRepel' routine is the stalker forcing the player away via teleportation upon proximity. " +
 		"Despawn on timeout or proximity is escape/despawn, not repulsion. " +
-		"Under explicit project rules, unproven repulsion events must not be fabricated.",
+		"Genuine player eye-contact caused retreats are handled under STALKER_EYE_CONTACT_CONTRACT.",
 	feasibleIntegration:
 		"If genuine player defense mechanics are implemented (e.g. warding item, attack, or safe-house barrier interaction), " +
 		"emitStalkerRepulsedEvent() can emit economy:stalker_repulsed with verified player identification and proof token."
@@ -393,43 +404,418 @@ export const STALKER_REPULSION_CONTRACT = {
 /**
  * Emits the trusted server-origin script event 'economy:stalker_repulsed'
  * ONLY if genuinely proven with valid player and non-despawn proof.
+ * Preserves strict reject semantics for backwards compatibility.
  */
 export function emitStalkerRepulsedEvent(systemInstance, player, proof) {
-	if (!player || typeof player !== "object" || !player.id) {
-		return { ok: false, reason: "invalid_player" }
-	}
+	try {
+		if (!player || typeof player !== "object" || !player.id) {
+			return { ok: false, reason: "invalid_player" }
+		}
 
-	if (typeof proof !== "string" || proof.trim().length === 0) {
-		return { ok: false, reason: "missing_proof" }
-	}
+		if (typeof proof !== "string" || proof.trim().length === 0) {
+			return { ok: false, reason: "missing_proof" }
+		}
 
-	const lower = proof.toLowerCase()
-	if (
-		lower.includes("despawn") ||
-		lower.includes("escape") ||
-		lower.includes("proximity") ||
-		lower.includes("timeout") ||
-		lower.includes("unproven") ||
-		lower.includes("stalker_repels_player")
-	) {
-		return {
-			ok: false,
-			reason: "invalid_repulsion_semantics",
-			details: "Despawn, escape, or stalker-teleporting-player cannot be counted as player repulsion.",
-			proof
+		const lower = proof.toLowerCase()
+		if (
+			lower.includes("despawn") ||
+			lower.includes("escape") ||
+			lower.includes("proximity") ||
+			lower.includes("timeout") ||
+			lower.includes("unproven") ||
+			lower.includes("stalker_repels_player")
+		) {
+			return {
+				ok: false,
+				reason: "invalid_repulsion_semantics",
+				details: "Despawn, escape, or stalker-teleporting-player cannot be counted as player repulsion.",
+				proof
+			}
+		}
+
+		if (systemInstance && typeof systemInstance.sendScriptEvent === "function") {
+			const payload = JSON.stringify({
+				player: player.name ?? player.id,
+				playerId: player.id,
+				proof,
+				timestamp: Date.now()
+			})
+			systemInstance.sendScriptEvent("economy:stalker_repulsed", payload)
+			return { ok: true, emitted: true, eventId: "economy:stalker_repulsed" }
+		}
+
+		return { ok: false, reason: "event_system_unavailable" }
+	} catch (err) {
+		return { ok: false, reason: "invalid_player", error: err instanceof Error ? err.message : String(err) }
+	}
+}
+
+/**
+ * Milestone 11 ("Don't Blink") Eye-Contact Retreat Contract and Producer.
+ *
+ * Genuine eye-contact retreat criteria:
+ * 1. Player directly maintains eye contact (in player view / fov) with an eligible stalker.
+ * 2. Eligible Overworld vendor entities:
+ *    - 'pntmc:cave_stalker' in tickCave: looked at for >= 30 ticks causing stare retreat despawn.
+ *    - 'pntmc:tree_peek' in tickTreePeekEntity/startTreeRetreat: looked at for >= 40 ticks causing physical retreat.
+ * 3. Rejects timeouts (life >= max), proximity despawns, stalkRepel player teleportation,
+ *    and debug/scripted removals.
+ * 4. Durably records bounded pending milestone evidence (economy:stalker_eye_contact_pending)
+ *    on the player dynamic property BEFORE dispatching the script event.
+ * 5. Fails closed on persistence failure (no false grant or event emission).
+ * 6. Deduplicates per encounter (exact-once emission).
+ */
+export const STALKER_EYE_CONTACT_EVENT_ID = "economy:stalker_eye_contact_retreat"
+export const STALKER_EYE_CONTACT_PENDING_PROP = "economy:stalker_eye_contact_pending"
+export const MAX_EYE_CONTACT_PAYLOAD_BYTES = 1024
+export const MAX_EMITTED_ENCOUNTERS_HISTORY = 64
+
+/**
+ * Calculates the exact UTF-8 byte length of a JavaScript string.
+ * Local SDK-safe implementation without Node Buffer or TextEncoder dependency.
+ * Correctly accounts for 1-byte ASCII (0..0x7F), 2-byte (0x80..0x7FF),
+ * 3-byte (0x800..0xFFFF BMP excluding surrogates, and lone surrogates),
+ * and 4-byte astral code points represented by surrogate pairs (0xD800..0xDBFF + 0xDC00..0xDFFF).
+ *
+ * @param {string} str - Input string
+ * @returns {number} Byte length in UTF-8
+ */
+export function getUtf8ByteLength(str) {
+	if (typeof str !== "string") return 0
+	let bytes = 0
+	const len = str.length
+	for (let i = 0; i < len; i++) {
+		const code = str.charCodeAt(i)
+		if (code <= 0x7f) {
+			bytes += 1
+		} else if (code <= 0x7ff) {
+			bytes += 2
+		} else if (code >= 0xd800 && code <= 0xdbff) {
+			if (i + 1 < len) {
+				const next = str.charCodeAt(i + 1)
+				if (next >= 0xdc00 && next <= 0xdfff) {
+					bytes += 4
+					i++
+					continue
+				}
+			}
+			bytes += 3
+		} else {
+			bytes += 3
 		}
 	}
+	return bytes
+}
 
-	if (systemInstance && typeof systemInstance.sendScriptEvent === "function") {
-		const payload = JSON.stringify({
-			player: player.name ?? player.id,
-			playerId: player.id,
-			proof,
-			timestamp: Date.now()
-		})
-		systemInstance.sendScriptEvent("economy:stalker_repulsed", payload)
-		return { ok: true, emitted: true, eventId: "economy:stalker_repulsed" }
+export const STALKER_EYE_CONTACT_CONTRACT = {
+	eventId: STALKER_EYE_CONTACT_EVENT_ID,
+	pendingProperty: STALKER_EYE_CONTACT_PENDING_PROP,
+	version: 1,
+	status: "implemented_milestone_11",
+	eligibleEntities: ["pntmc:cave_stalker", "pntmc:tree_peek"],
+	requiredDimension: "minecraft:overworld",
+	minDurationTicks: {
+		"pntmc:cave_stalker": 30,
+		"pntmc:tree_peek": 40
+	},
+	description:
+		"Trusted server-origin event emitted when a player maintains genuine direct eye contact with an eligible " +
+		"Overworld stalker entity until the stalker retreats. Bounded player pending milestone evidence is durably " +
+		"recorded prior to event dispatch to support companion retry and ACK lifecycle."
+}
+
+const emittedEncounters = new Set()
+
+export function hasEmittedEncounter(encounterId) {
+	if (!encounterId) return false
+	return emittedEncounters.has(encounterId)
+}
+
+export function recordEmittedEncounter(encounterId) {
+	if (!encounterId) return
+	if (emittedEncounters.size >= MAX_EMITTED_ENCOUNTERS_HISTORY) {
+		const first = emittedEncounters.values().next().value
+		if (first) emittedEncounters.delete(first)
 	}
+	emittedEncounters.add(encounterId)
+}
 
-	return { ok: false, reason: "event_system_unavailable" }
+export function resetEmittedEncountersForTesting() {
+	emittedEncounters.clear()
+}
+
+/**
+ * Emits the trusted server-origin event 'economy:stalker_eye_contact_retreat'
+ * and records durable player pending milestone state.
+ * Always nonthrowing and fails closed on all proof / persistence failures with bounded error code.
+ *
+ * @param {object} systemInstance - Bedrock system instance (with sendScriptEvent)
+ * @param {object} player - Minecraft player instance
+ * @param {object} entity - Stalker entity instance
+ * @param {object} details - Details including durationTicks, reason, encounterId, debug flag
+ */
+export function emitStalkerEyeContactRetreatEvent(systemInstance, player, entity, details = {}) {
+	try {
+		const safeDetails = details && typeof details === "object" ? details : {}
+
+		// 1. Validate player
+		let playerId
+		let playerValid
+		try {
+			if (!player || typeof player !== "object") {
+				return { ok: false, reason: "invalid_player" }
+			}
+			playerId = player.id
+			playerValid = player.isValid
+		} catch (err) {
+			return {
+				ok: false,
+				reason: "invalid_player",
+				error: err instanceof Error ? err.message : String(err)
+			}
+		}
+		if (!playerId || playerValid === false) {
+			return { ok: false, reason: "invalid_player" }
+		}
+
+		// 2. Validate entity
+		let entityId
+		let entityTypeId
+		let entityValid
+		try {
+			if (!entity || typeof entity !== "object") {
+				return { ok: false, reason: "invalid_entity" }
+			}
+			entityId = entity.id
+			entityTypeId = entity.typeId
+			entityValid = entity.isValid
+		} catch (err) {
+			return {
+				ok: false,
+				reason: "invalid_entity",
+				error: err instanceof Error ? err.message : String(err)
+			}
+		}
+		if (!entityId || !entityTypeId || entityValid === false) {
+			return { ok: false, reason: "invalid_entity" }
+		}
+		if (!STALKER_EYE_CONTACT_CONTRACT.eligibleEntities.includes(entityTypeId)) {
+			return { ok: false, reason: "ineligible_entity_type", typeId: entityTypeId }
+		}
+
+		// 3. Overworld check for both player and entity
+		let pDim
+		let eDim
+		try {
+			pDim = player.dimension
+			eDim = entity.dimension
+		} catch (err) {
+			return {
+				ok: false,
+				reason: "proof_read_failure",
+				error: err instanceof Error ? err.message : String(err)
+			}
+		}
+		if (!isOverworld(pDim) || !isOverworld(eDim)) {
+			return { ok: false, reason: "dimension_not_overworld" }
+		}
+
+		// 4. Debug / scripted check
+		let isDebug = false
+		try {
+			if (safeDetails.debug === true) {
+				isDebug = true
+			} else if (typeof entity.hasTag === "function" && entity.hasTag("pntmc_debug")) {
+				isDebug = true
+			} else if (typeof entity.getDynamicProperty === "function") {
+				if (
+					entity.getDynamicProperty("pntmc:debug") === true ||
+					entity.getDynamicProperty("pntmc:scripted") === true
+				) {
+					isDebug = true
+				}
+			}
+		} catch (err) {
+			return {
+				ok: false,
+				reason: "proof_read_failure",
+				error: err instanceof Error ? err.message : String(err)
+			}
+		}
+		if (isDebug) {
+			return { ok: false, reason: "debug_or_scripted_not_eligible" }
+		}
+
+		// 5. Negative / invalid retreat semantics (timeouts, proximity, stalkRepel)
+		if (safeDetails.timeout === true || safeDetails.proximity === true || safeDetails.stalkRepel === true) {
+			return { ok: false, reason: "invalid_retreat_semantics" }
+		}
+		const reason = typeof safeDetails.reason === "string" ? safeDetails.reason : "eye_contact_retreat"
+		const lowerReason = reason.toLowerCase()
+		if (
+			lowerReason.includes("timeout") ||
+			lowerReason.includes("proximity") ||
+			lowerReason.includes("stalk_repel") ||
+			lowerReason.includes("stalker_repels_player") ||
+			lowerReason.includes("teleport") ||
+			lowerReason.includes("debug") ||
+			lowerReason.includes("despawn_timeout")
+		) {
+			return { ok: false, reason: "invalid_retreat_semantics", details: reason }
+		}
+
+		// 6. Duration check
+		const durationTicks = typeof safeDetails.durationTicks === "number" ? safeDetails.durationTicks : 0
+		const minTicks = STALKER_EYE_CONTACT_CONTRACT.minDurationTicks[entityTypeId] ?? 30
+		if (!Number.isFinite(durationTicks) || durationTicks < minTicks) {
+			return { ok: false, reason: "insufficient_stare_duration", durationTicks, requiredTicks: minTicks }
+		}
+
+		// 7. Dedup check (exact-once per encounter)
+		let spawnTick = 0
+		try {
+			if (typeof entity.getDynamicProperty === "function") {
+				spawnTick = (entity.getDynamicProperty("pntmc:stk_spawn_tick") ?? entity.getDynamicProperty("pntmc:spawn_tick")) ?? 0
+				if (entity.getDynamicProperty("economy:eye_contact_emitted") === true) {
+					return { ok: false, reason: "encounter_already_emitted", encounterId: `${entityTypeId}:${entityId}:${spawnTick}` }
+				}
+			}
+		} catch (err) {
+			return {
+				ok: false,
+				reason: "proof_read_failure",
+				error: err instanceof Error ? err.message : String(err)
+			}
+		}
+
+		const encounterId = typeof safeDetails.encounterId === "string" && safeDetails.encounterId.trim().length > 0
+			? safeDetails.encounterId.trim()
+			: `${entityTypeId}:${entityId}:${spawnTick}`
+
+		if (hasEmittedEncounter(encounterId)) {
+			return { ok: false, reason: "encounter_already_emitted", encounterId }
+		}
+
+		// 8. Construct sanitized, capped JSON payload
+		let playerName = ""
+		try {
+			playerName = String(player.name ?? playerId).slice(0, 64)
+		} catch (err) {
+			return {
+				ok: false,
+				reason: "proof_read_failure",
+				error: err instanceof Error ? err.message : String(err)
+			}
+		}
+
+		const payloadObj = {
+			version: 1,
+			eventId: STALKER_EYE_CONTACT_EVENT_ID,
+			player: playerName,
+			playerId: String(playerId).slice(0, 64),
+			entityType: String(entityTypeId),
+			entityId: String(entityId).slice(0, 64),
+			dimension: "minecraft:overworld",
+			durationTicks: Math.floor(durationTicks),
+			encounterId: String(encounterId).slice(0, 1024),
+			reason: String(reason).slice(0, 1024),
+			timestamp: Date.now()
+		}
+
+		let payloadJson
+		try {
+			payloadJson = JSON.stringify(payloadObj)
+		} catch (err) {
+			return {
+				ok: false,
+				reason: "payload_serialization_failure",
+				error: err instanceof Error ? err.message : String(err)
+			}
+		}
+
+		if (getUtf8ByteLength(payloadJson) > MAX_EYE_CONTACT_PAYLOAD_BYTES) {
+			return { ok: false, reason: "payload_exceeds_byte_limit" }
+		}
+
+		// 9. Durably record bounded player pending milestone evidence BEFORE event dispatch (fail closed)
+		if (typeof player.setDynamicProperty === "function") {
+			try {
+				player.setDynamicProperty(STALKER_EYE_CONTACT_PENDING_PROP, payloadJson)
+			} catch (err) {
+				return {
+					ok: false,
+					reason: "persistence_failure",
+					error: err instanceof Error ? err.message : String(err)
+				}
+			}
+		} else {
+			return { ok: false, reason: "persistence_unavailable" }
+		}
+
+		// Mark encounter as emitted
+		if (typeof entity.setDynamicProperty === "function") {
+			try {
+				entity.setDynamicProperty("economy:eye_contact_emitted", true)
+			} catch {}
+		}
+		recordEmittedEncounter(encounterId)
+
+		// 10. Dispatch event (catch throw so durable pending is retained and normal retreat proceeds)
+		let eventDispatched = false
+		let eventError = null
+		if (systemInstance && typeof systemInstance.sendScriptEvent === "function") {
+			try {
+				systemInstance.sendScriptEvent(STALKER_EYE_CONTACT_EVENT_ID, payloadJson)
+				eventDispatched = true
+			} catch (err) {
+				eventError = err instanceof Error ? err.message : String(err)
+			}
+		} else {
+			eventError = "event_system_unavailable"
+		}
+
+		return {
+			ok: true,
+			emitted: eventDispatched,
+			eventId: STALKER_EYE_CONTACT_EVENT_ID,
+			pendingRecorded: true,
+			eventError,
+			payload: payloadObj
+		}
+	} catch (topErr) {
+		return {
+			ok: false,
+			reason: "unexpected_error",
+			error: topErr instanceof Error ? topErr.message : String(topErr)
+		}
+	}
+}
+
+/**
+ * Reads pending eye-contact milestone evidence from player dynamic property.
+ */
+export function getStalkerEyeContactPending(player) {
+	if (!player) return null
+	try {
+		if (typeof player.getDynamicProperty !== "function") return null
+		const raw = player.getDynamicProperty(STALKER_EYE_CONTACT_PENDING_PROP)
+		if (typeof raw !== "string" || !raw) return null
+		return JSON.parse(raw)
+	} catch {
+		return null
+	}
+}
+
+/**
+ * Clears pending eye-contact milestone evidence from player dynamic property upon ACK.
+ */
+export function clearStalkerEyeContactPending(player) {
+	if (!player) return false
+	try {
+		if (typeof player.setDynamicProperty !== "function") return false
+		player.setDynamicProperty(STALKER_EYE_CONTACT_PENDING_PROP, undefined)
+		return true
+	} catch {
+		return false
+	}
 }

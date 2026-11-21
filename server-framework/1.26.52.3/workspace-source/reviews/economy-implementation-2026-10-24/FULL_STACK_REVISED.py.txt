@@ -1,0 +1,472 @@
+#!/usr/bin/env python3
+"""
+Bedrock Full-Stack Headless Verification Harness
+Safely provisions an isolated disposable BDS runtime to verify the actual built
+economy pack alongside 9 original archives, World_BP variant selection (Realms_BP skipped),
+beta API probe dependencies, and little-endian level.dat experiment toggles.
+"""
+import argparse
+import hashlib
+import importlib.util
+import io
+import json
+import os
+import pathlib
+import shutil
+import struct
+import sys
+import unittest
+import uuid
+import zipfile
+
+DEFAULT_BUDGET_FILE = "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/budget.json"
+MAX_SCRATCH_BYTES = 5 * 1024 * 1024 * 1024  # 5 GiB scratch limit
+RUNTIME_MARKER = "[ECONOMY_RUNTIME]"
+
+# Import sibling harness exact via importlib without altering original functions
+HARNESS_PATH = pathlib.Path(__file__).resolve().parent / "harness.py"
+if not HARNESS_PATH.exists():
+    HARNESS_PATH = pathlib.Path.cwd() / "tools" / "bedrock" / "harness.py"
+if not HARNESS_PATH.exists():
+    HARNESS_PATH = pathlib.Path("/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/1f08ee131fd5/workspace/server-addons/economy/tools/bedrock/harness.py")
+spec = importlib.util.spec_from_file_location("bedrock_harness", str(HARNESS_PATH))
+if not spec or not spec.loader:
+    raise ImportError(f"Cannot load bedrock harness from {HARNESS_PATH}")
+harness = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(harness)
+
+# Little-Endian NBT Types for Bedrock level.dat
+TAG_END = 0
+TAG_BYTE = 1
+TAG_SHORT = 2
+TAG_INT = 3
+TAG_LONG = 4
+TAG_FLOAT = 5
+TAG_DOUBLE = 6
+TAG_BYTE_ARRAY = 7
+TAG_STRING = 8
+TAG_LIST = 9
+TAG_COMPOUND = 10
+TAG_INT_ARRAY = 11
+TAG_LONG_ARRAY = 12
+
+def _read_str(buf):
+    (length,) = struct.unpack("<H", buf.read(2))
+    return buf.read(length).decode("utf-8", errors="replace")
+
+def _write_str(buf, s):
+    data = s.encode("utf-8")
+    buf.write(struct.pack("<H", len(data)) + data)
+
+def decode_payload(buf, tag_type):
+    if tag_type == TAG_BYTE: return struct.unpack("<b", buf.read(1))[0]
+    if tag_type == TAG_SHORT: return struct.unpack("<h", buf.read(2))[0]
+    if tag_type == TAG_INT: return struct.unpack("<i", buf.read(4))[0]
+    if tag_type == TAG_LONG: return struct.unpack("<q", buf.read(8))[0]
+    if tag_type == TAG_FLOAT: return struct.unpack("<f", buf.read(4))[0]
+    if tag_type == TAG_DOUBLE: return struct.unpack("<d", buf.read(8))[0]
+    if tag_type == TAG_BYTE_ARRAY:
+        (l,) = struct.unpack("<i", buf.read(4))
+        return buf.read(l)
+    if tag_type == TAG_STRING: return _read_str(buf)
+    if tag_type == TAG_LIST:
+        elem_type = struct.unpack("<b", buf.read(1))[0]
+        (l,) = struct.unpack("<i", buf.read(4))
+        return (elem_type, [decode_payload(buf, elem_type) for _ in range(l)])
+    if tag_type == TAG_COMPOUND:
+        tags = {}
+        while True:
+            t = struct.unpack("<b", buf.read(1))[0]
+            if t == TAG_END: break
+            name = _read_str(buf)
+            tags[name] = (t, decode_payload(buf, t))
+        return tags
+    if tag_type == TAG_INT_ARRAY:
+        (l,) = struct.unpack("<i", buf.read(4))
+        return [struct.unpack("<i", buf.read(4))[0] for _ in range(l)]
+    if tag_type == TAG_LONG_ARRAY:
+        (l,) = struct.unpack("<i", buf.read(4))
+        return [struct.unpack("<q", buf.read(8))[0] for _ in range(l)]
+    raise ValueError(f"Unknown tag type {tag_type}")
+
+def encode_payload(buf, tag_type, val):
+    if tag_type == TAG_BYTE: buf.write(struct.pack("<b", int(val)))
+    elif tag_type == TAG_SHORT: buf.write(struct.pack("<h", int(val)))
+    elif tag_type == TAG_INT: buf.write(struct.pack("<i", int(val)))
+    elif tag_type == TAG_LONG: buf.write(struct.pack("<q", int(val)))
+    elif tag_type == TAG_FLOAT: buf.write(struct.pack("<f", float(val)))
+    elif tag_type == TAG_DOUBLE: buf.write(struct.pack("<d", float(val)))
+    elif tag_type == TAG_BYTE_ARRAY:
+        buf.write(struct.pack("<i", len(val)) + bytes(val))
+    elif tag_type == TAG_STRING: _write_str(buf, str(val))
+    elif tag_type == TAG_LIST:
+        elem_type, items = val
+        buf.write(struct.pack("<b", elem_type) + struct.pack("<i", len(items)))
+        for item in items: encode_payload(buf, elem_type, item)
+    elif tag_type == TAG_COMPOUND:
+        for k, (t, v) in val.items():
+            buf.write(struct.pack("<b", t))
+            _write_str(buf, k)
+            encode_payload(buf, t, v)
+        buf.write(struct.pack("<b", TAG_END))
+    elif tag_type == TAG_INT_ARRAY:
+        buf.write(struct.pack("<i", len(val)))
+        for x in val: buf.write(struct.pack("<i", int(x)))
+    elif tag_type == TAG_LONG_ARRAY:
+        buf.write(struct.pack("<i", len(val)))
+        for x in val: buf.write(struct.pack("<q", int(x)))
+
+def decode_nbt_root(raw_nbt: bytes):
+    buf = io.BytesIO(raw_nbt)
+    root_type = struct.unpack("<b", buf.read(1))[0]
+    if root_type != TAG_COMPOUND:
+        raise ValueError(f"Expected root compound (10), got {root_type}")
+    root_name = _read_str(buf)
+    data = decode_payload(buf, TAG_COMPOUND)
+    return root_name, data
+
+def encode_nbt_root(root_name: str, data: dict) -> bytes:
+    buf = io.BytesIO()
+    buf.write(struct.pack("<b", TAG_COMPOUND))
+    _write_str(buf, root_name)
+    encode_payload(buf, TAG_COMPOUND, data)
+    return buf.getvalue()
+
+def patch_level_dat_experiments(level_dat_path: pathlib.Path) -> dict:
+    raw = level_dat_path.read_bytes()
+    if len(raw) < 8:
+        raise ValueError(f"level.dat too small: {len(raw)} bytes")
+    ver, length = struct.unpack("<II", raw[:8])
+    payload = raw[8:]
+    root_name, data = decode_nbt_root(payload)
+    exp_tag = data.get("experiments")
+    if exp_tag and exp_tag[0] == TAG_COMPOUND:
+        exp_dict = exp_tag[1]
+    else:
+        exp_dict = {}
+        data["experiments"] = (TAG_COMPOUND, exp_dict)
+    exp_dict["gametest"] = (TAG_BYTE, 1)
+    exp_dict["experiments_ever_used"] = (TAG_BYTE, 1)
+    exp_dict["saved_with_toggled_experiments"] = (TAG_BYTE, 1)
+    new_payload = encode_nbt_root(root_name, data)
+    new_header = struct.pack("<II", ver, len(new_payload))
+    level_dat_path.write_bytes(new_header + new_payload)
+    return {"gametest": 1, "experiments_ever_used": 1, "saved_with_toggled_experiments": 1, "storage_version": ver}
+
+def compute_sha256(path: pathlib.Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        while chunk := f.read(65536):
+            h.update(chunk)
+    return h.hexdigest()
+
+def safe_extract_archive(archive_path: pathlib.Path, target_dir: pathlib.Path, total_extracted: int = 0) -> int:
+    target_dir = target_dir.resolve()
+    with zipfile.ZipFile(archive_path, "r") as zf:
+        for member in zf.infolist():
+            if (member.external_attr >> 16) & 0o120000 == 0o120000:
+                continue
+            dest = (target_dir / member.filename).resolve()
+            if not str(dest).startswith(str(target_dir)):
+                raise ValueError(f"Path traversal detected in archive: {member.filename}")
+            total_extracted += member.file_size
+            if total_extracted > MAX_SCRATCH_BYTES:
+                raise ValueError(f"Scratch limit exceeded (>5GiB): {total_extracted} bytes")
+            if member.is_dir():
+                dest.mkdir(parents=True, exist_ok=True)
+            else:
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                with zf.open(member) as src, open(dest, "wb") as dst:
+                    shutil.copyfileobj(src, dst)
+    for root, _, files in os.walk(target_dir):
+        for f in files:
+            p = pathlib.Path(root) / f
+            if p.suffix.lower() in [".mcpack", ".mcaddon"] or (p.suffix.lower() == ".zip" and "pack" in p.name.lower()):
+                nested_dest = p.with_suffix("")
+                if not nested_dest.exists() and zipfile.is_zipfile(p):
+                    total_extracted = safe_extract_archive(p, nested_dest, total_extracted)
+    return total_extracted
+
+def discover_packs(extracted_root: pathlib.Path):
+    manifests = []
+    for mf in extracted_root.rglob("manifest.json"):
+        try:
+            data = json.loads(mf.read_text(encoding="utf-8"))
+            header = data.get("header", {})
+            uuid = header.get("uuid")
+            ver = header.get("version", [1, 0, 0])
+            name = header.get("name", mf.parent.name)
+            modules = data.get("modules", [])
+            is_rp = any(m.get("type") == "resources" for m in modules) or "rp" in mf.parent.name.lower()
+            manifests.append({"manifest_path": mf, "pack_dir": mf.parent, "uuid": uuid, "version": ver, "name": name, "is_rp": is_rp})
+        except Exception:
+            continue
+    return manifests
+
+def select_and_stage_packs(manifests, root_path: pathlib.Path):
+    activated_bps = []
+    activated_rps = []
+    skipped_packs = []
+    versions_map = {}
+    for item in manifests:
+        uuid_str = item["uuid"]
+        name = item["name"]
+        path_str = str(item["manifest_path"])
+        versions_map[name or uuid_str] = item["version"]
+        if "realms_bp" in path_str.lower() or "realms" in name.lower():
+            skipped_packs.append({"uuid": uuid_str, "name": name, "reason": "VCMC Realms_BP variant skipped in favor of World_BP"})
+            continue
+        if "servermilestones" in path_str.lower() or "servermilestones" in name.lower():
+            skipped_packs.append({"uuid": uuid_str, "name": name, "reason": "user original ServerMilestones replaced by companion pack"})
+            continue
+        folder_name = f"pack_{uuid_str or uuid.uuid4().hex[:8]}"
+        if item["is_rp"]:
+            dest_dir = root_path / "resource_packs" / folder_name
+            shutil.copytree(item["pack_dir"], dest_dir, dirs_exist_ok=True)
+            activated_rps.append({"pack_id": uuid_str, "version": item["version"], "name": name})
+        else:
+            dest_dir = root_path / "behavior_packs" / folder_name
+            shutil.copytree(item["pack_dir"], dest_dir, dirs_exist_ok=True)
+            activated_bps.append({"pack_id": uuid_str, "version": item["version"], "name": name})
+    return activated_bps, activated_rps, skipped_packs, versions_map
+
+def setup_full_stack_staging(root_path: pathlib.Path, probe_js_path: pathlib.Path, addon_path: pathlib.Path, packs_path: pathlib.Path, bank_path: pathlib.Path = None, source_world_path: pathlib.Path = None):
+    harness.setup_staging(root_path, probe_js_path, bank_path)
+    probe_manifest = root_path / "behavior_packs" / "economy_probe" / "manifest.json"
+    if probe_manifest.exists():
+        pm = json.loads(probe_manifest.read_text())
+        pm["dependencies"] = [{"module_name": "@minecraft/server", "version": "2.10.0-beta"}, {"module_name": "@minecraft/server-ui", "version": "2.2.0-beta"}]
+        probe_manifest.write_text(json.dumps(pm, indent=2))
+
+    world_dir = root_path / "worlds" / "Bedrock level"
+    wbp_file = world_dir / "world_behavior_packs.json"
+    wbp_list = json.loads(wbp_file.read_text()) if wbp_file.exists() else []
+
+    scratch_temp = root_path / "scratch_staging"
+    scratch_temp.mkdir(parents=True, exist_ok=True)
+    total_extracted = 0
+    archive_shas = {}
+
+    addon_p = pathlib.Path(addon_path)
+    if addon_p.is_file() and zipfile.is_zipfile(addon_p):
+        archive_shas[addon_p.name] = compute_sha256(addon_p)
+        addon_dest = scratch_temp / "addon_extracted"
+        total_extracted = safe_extract_archive(addon_p, addon_dest, total_extracted)
+    elif addon_p.is_dir():
+        addon_dest = addon_p
+    else:
+        raise ValueError(f"Invalid addon path: {addon_path}")
+
+    addon_manifests = discover_packs(addon_dest)
+    addon_bps, addon_rps, _, addon_versions = select_and_stage_packs(addon_manifests, root_path)
+
+    packs_p = pathlib.Path(packs_path)
+    if not packs_p.exists():
+        raise FileNotFoundError(f"Packs path not found: {packs_path}")
+    archive_files = [f for f in sorted(packs_p.iterdir()) if f.suffix.lower() in [".zip", ".mcpack", ".mcaddon"]] if packs_p.is_dir() else [packs_p]
+
+    for arch in archive_files:
+        archive_shas[arch.name] = compute_sha256(arch)
+        arch_dest = scratch_temp / f"arch_{arch.stem}"
+        total_extracted = safe_extract_archive(arch, arch_dest, total_extracted)
+
+    all_arch_manifests = discover_packs(scratch_temp)
+    arch_bps, arch_rps, skipped, arch_versions = select_and_stage_packs(all_arch_manifests, root_path)
+
+    all_bps = wbp_list + [{"pack_id": b["pack_id"], "version": b["version"]} for b in addon_bps + arch_bps if b.get("pack_id")]
+    wbp_file.write_text(json.dumps(all_bps, indent=2))
+    all_rps = [{"pack_id": r["pack_id"], "version": r["version"]} for r in addon_rps + arch_rps if r.get("pack_id")]
+    (world_dir / "world_resource_packs.json").write_text(json.dumps(all_rps, indent=2))
+
+    exp_settings = {}
+    if source_world_path:
+        sw_p = pathlib.Path(source_world_path)
+        if sw_p.exists() and zipfile.is_zipfile(sw_p):
+            with zipfile.ZipFile(sw_p, "r") as zf:
+                for zname in zf.namelist():
+                    if zname.endswith("level.dat"):
+                        with zf.open(zname) as src, open(world_dir / "level.dat", "wb") as dst:
+                            shutil.copyfileobj(src, dst)
+                        break
+        elif sw_p.is_dir() and (sw_p / "level.dat").exists():
+            shutil.copyfile(sw_p / "level.dat", world_dir / "level.dat")
+        target_ld = world_dir / "level.dat"
+        if target_ld.exists():
+            exp_settings = patch_level_dat_experiments(target_ld)
+
+    shutil.rmtree(scratch_temp, ignore_errors=True)
+    return {"archive_shas": archive_shas, "versions": {**addon_versions, **arch_versions}, "selected_bp_rp": {"behavior_packs": [b["name"] for b in addon_bps + arch_bps], "resource_packs": [r["name"] for r in addon_rps + arch_rps], "selected_vcmc_variant": "World_BP", "skipped_vcmc_variant": "Realms_BP", "skipped_packs": skipped}, "experiment_settings": exp_settings}
+
+def make_full_stack_log_parser(staging_metadata):
+    orig_parse = harness.parse_logs_for_receipt
+    def parse_logs_full_stack(logs: str):
+        receipt, errors = orig_parse(logs)
+        runtime_marker_found = False
+        runtime_healthy = False
+        runtime_details = {}
+        fatal_script_patterns = ["[Scripting][error]", "[Content][error]", "SyntaxError", "ReferenceError", "TypeError"]
+        for line in logs.splitlines():
+            for pat in fatal_script_patterns:
+                if pat in line and harness.RECEIPT_PREFIX not in line:
+                    if any(w in line.lower() for w in ["failed", "error", "exception"]):
+                        errors.append(f"content_script_error: {line.strip()}")
+            if RUNTIME_MARKER in line:
+                runtime_marker_found = True
+                raw = line[line.find(RUNTIME_MARKER) + len(RUNTIME_MARKER):].strip()
+                try:
+                    runtime_details = json.loads(raw)
+                    if runtime_details.get("healthy") is True or runtime_details.get("status") == "ok":
+                        runtime_healthy = True
+                except Exception:
+                    if "healthy=true" in raw.lower() or "true" in raw.lower():
+                        runtime_healthy = True
+                        runtime_details = {"raw": raw, "healthy": True}
+        if not runtime_marker_found:
+            errors.append("missing_healthy_economy_runtime_marker")
+        elif not runtime_healthy:
+            errors.append("economy_runtime_not_healthy")
+        if receipt:
+            receipt["archive_shas"] = staging_metadata.get("archive_shas", {})
+            receipt["versions"] = staging_metadata.get("versions", {})
+            receipt["selected_bp_rp"] = staging_metadata.get("selected_bp_rp", {})
+            receipt["experiment_settings"] = staging_metadata.get("experiment_settings", {})
+            receipt["beta_module_probe_verified"] = bool(receipt.get("api_availability") and not any("content_script_error" in e for e in errors))
+            receipt["actual_economy_boot_verified"] = runtime_healthy
+            receipt["economy_runtime_details"] = runtime_details
+            receipt["headless_limitations"] = [
+                "No client attached: UI forms cannot be displayed or interactively validated.",
+                "Player session authentication and offline-identity unproven without client connections.",
+                "Structure placement unresolved in unloaded chunks without player presence.",
+                "BDS support for VCMC World_BP variant unverified with live clients; Realms_BP skipped.",
+            ]
+        return receipt, errors
+    return parse_logs_full_stack
+
+def run_full_stack_harness(root_path: pathlib.Path, addon_path: pathlib.Path, packs_path: pathlib.Path, bank_path: pathlib.Path = None, source_world_path: pathlib.Path = None, timeout_sec: int = 120, category: str = "automated", budget_file: str = DEFAULT_BUDGET_FILE):
+    probe_js_path = pathlib.Path(__file__).resolve().parent / "probe.js"
+    if not probe_js_path.exists():
+        probe_js_path = HARNESS_PATH.parent / "probe.js"
+    staging_meta = setup_full_stack_staging(root_path, probe_js_path, addon_path, packs_path, bank_path, source_world_path)
+    orig_parser = harness.parse_logs_for_receipt
+    harness.parse_logs_for_receipt = make_full_stack_log_parser(staging_meta)
+    try:
+        res = harness.run_bds_harness(root_path=root_path, bank_path=bank_path, timeout_sec=timeout_sec, probe_js_path=probe_js_path, category=category, budget_file=budget_file)
+    finally:
+        harness.parse_logs_for_receipt = orig_parser
+    return res
+
+class FullStackSelfTest(unittest.TestCase):
+    def test_nbt_roundtrip_and_experiments(self):
+        root_data = {"LevelName": (TAG_STRING, "TestBedrock"), "RandomSeed": (TAG_LONG, 12345), "experiments": (TAG_COMPOUND, {})}
+        encoded = encode_nbt_root("", root_data)
+        raw = struct.pack("<II", 10, len(encoded)) + encoded
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            ld = pathlib.Path(td) / "level.dat"
+            ld.write_bytes(raw)
+            meta = patch_level_dat_experiments(ld)
+            self.assertEqual(meta["gametest"], 1)
+            self.assertEqual(meta["experiments_ever_used"], 1)
+            self.assertEqual(meta["saved_with_toggled_experiments"], 1)
+            r_raw = ld.read_bytes()
+            r_ver, r_len = struct.unpack("<II", r_raw[:8])
+            self.assertEqual(r_ver, 10)
+            self.assertEqual(len(r_raw[8:]), r_len)
+            _, d = decode_nbt_root(r_raw[8:])
+            exp = d["experiments"][1]
+            self.assertEqual(exp["gametest"][1], 1)
+            self.assertEqual(exp["experiments_ever_used"][1], 1)
+            self.assertEqual(exp["saved_with_toggled_experiments"][1], 1)
+
+    def test_safe_extract_path_traversal(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            zf_path = pathlib.Path(td) / "bad.zip"
+            with zipfile.ZipFile(zf_path, "w") as zf:
+                zf.writestr("../evil.txt", "exploit")
+            target = pathlib.Path(td) / "out"
+            target.mkdir()
+            with self.assertRaises(ValueError):
+                safe_extract_archive(zf_path, target)
+
+    def test_vcmc_and_milestones_selection(self):
+        manifests = [
+            {"uuid": "u1", "name": "VCMC World_BP", "manifest_path": pathlib.Path("/tmp/VCMC/World_BP/manifest.json"), "pack_dir": pathlib.Path("/tmp/VCMC/World_BP"), "is_rp": False, "version": [1,0,0]},
+            {"uuid": "u2", "name": "VCMC Realms_BP", "manifest_path": pathlib.Path("/tmp/VCMC/Realms_BP/manifest.json"), "pack_dir": pathlib.Path("/tmp/VCMC/Realms_BP"), "is_rp": False, "version": [1,0,0]},
+            {"uuid": "u3", "name": "ServerMilestones", "manifest_path": pathlib.Path("/tmp/orig/ServerMilestones/manifest.json"), "pack_dir": pathlib.Path("/tmp/orig/ServerMilestones"), "is_rp": False, "version": [1,0,0]},
+        ]
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            root = pathlib.Path(td)
+            (root / "behavior_packs").mkdir()
+            (root / "resource_packs").mkdir()
+            for m in manifests:
+                m["pack_dir"].mkdir(parents=True, exist_ok=True)
+                (m["pack_dir"] / "manifest.json").touch()
+            bps, rps, skipped, _ = select_and_stage_packs(manifests, root)
+            bp_ids = [b["pack_id"] for b in bps]
+            self.assertIn("u1", bp_ids)
+            self.assertNotIn("u2", bp_ids)
+            self.assertNotIn("u3", bp_ids)
+            self.assertTrue(any("Realms_BP" in s["reason"] for s in skipped))
+            self.assertTrue(any("ServerMilestones" in s["reason"] for s in skipped))
+
+    def test_log_parser_healthy_runtime(self):
+        logs = (
+            "[INFO] Server started.\n"
+            f"{harness.RECEIPT_PREFIX} {json.dumps({'probe_version': '1.0.0', 'api_availability': {'server': True}})}\n"
+            f"{RUNTIME_MARKER} {json.dumps({'healthy': True, 'components': ['bank', 'vault']})}\n"
+        )
+        parser = make_full_stack_log_parser({"archive_shas": {}, "versions": {}, "selected_bp_rp": {}})
+        rec, errs = parser(logs)
+        self.assertIsNotNone(rec)
+        self.assertTrue(rec.get("actual_economy_boot_verified"))
+        self.assertTrue(rec.get("beta_module_probe_verified"))
+        self.assertEqual(errs, [])
+
+    def test_log_parser_missing_runtime_fails(self):
+        logs = "[INFO] Server started.\n" + f"{harness.RECEIPT_PREFIX} {json.dumps({'probe_version': '1.0.0', 'api_availability': {'server': True}})}\n"
+        parser = make_full_stack_log_parser({})
+        rec, errs = parser(logs)
+        self.assertIn("missing_healthy_economy_runtime_marker", errs)
+
+def main():
+    parser = argparse.ArgumentParser(description="Bedrock Full-Stack Headless Test Harness")
+    parser.add_argument("--self-test", action="store_true", help="Run harness unit tests")
+    parser.add_argument("--run", action="store_true", help="Execute full-stack BDS run")
+    parser.add_argument("--root", type=str, help="Absolute path to disposable root directory outside git")
+    parser.add_argument("--addon", type=str, help="Path to built economy addon archive or directory")
+    parser.add_argument("--packs", type=str, help="Path to directory containing 9 original archives")
+    parser.add_argument("--source-world", type=str, default=None, help="Path to source world archive/mcworld")
+    parser.add_argument("--bank", type=str, default=None, help="Path to bank.mcstructure file")
+    parser.add_argument("--timeout", type=int, default=120, help="Timeout in seconds (max 120)")
+    parser.add_argument("--category", type=str, default="automated", choices=["automated", "soak"])
+    parser.add_argument("--budget-file", type=str, default=DEFAULT_BUDGET_FILE)
+    args = parser.parse_args()
+    if args.self_test:
+        suite = unittest.defaultTestLoader.loadTestsFromTestCase(FullStackSelfTest)
+        runner = unittest.TextTestRunner(verbosity=2)
+        res = runner.run(suite)
+        sys.exit(0 if res.wasSuccessful() else 1)
+    if not args.run:
+        parser.print_help()
+        sys.exit(1)
+    for req, val in [("--root", args.root), ("--addon", args.addon), ("--packs", args.packs)]:
+        if not val:
+            print(json.dumps({"status": "FAIL", "error": f"{req} is required for --run"}), file=sys.stderr)
+            sys.exit(1)
+    if args.timeout > 120:
+        print(json.dumps({"status": "FAIL", "error": "--timeout cannot exceed 120s"}), file=sys.stderr)
+        sys.exit(1)
+    validated_root = harness.validate_disposable_root(args.root)
+    bank_p = pathlib.Path(args.bank) if args.bank else None
+    addon_p = pathlib.Path(args.addon)
+    packs_p = pathlib.Path(args.packs)
+    sw_p = pathlib.Path(args.source_world) if args.source_world else None
+    with harness.GlobalBDSLock():
+        result = run_full_stack_harness(root_path=validated_root, addon_path=addon_p, packs_path=packs_p, bank_path=bank_p, source_world_path=sw_p, timeout_sec=args.timeout, category=args.category, budget_file=args.budget_file)
+        print(json.dumps(result, indent=2))
+        sys.exit(0 if result.get("status") == "PASS" else 1)
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,3 @@
+[check] Dispatching mode: typecheck
+[typecheck] Running tsc with /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-framework/1.26.60.6/source/server-addons/economy/tsconfig.json...
+[typecheck] PASS: TypeScript strict compilation succeeded with 0 errors.

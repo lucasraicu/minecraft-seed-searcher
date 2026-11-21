@@ -1,0 +1,21 @@
+[core_check] Starting validation...
+[core_check] tsconfig: /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tsconfig.core.json
+[core_check] Running strict TypeScript type checking...
+[core_check] TypeScript type check failed with 17 error(s):
+  /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/core/engine.ts:1210:9 - Cannot find name 'intent'.
+  /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/core/engine.ts:1213:22 - Block-scoped variable 'lotId' used before its declaration.
+  /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/core/engine.ts:1213:22 - Variable 'lotId' is used before being assigned.
+  /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/core/engine.ts:1213:29 - Block-scoped variable 'escrowSlotKey' used before its declaration.
+  /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/core/engine.ts:1213:29 - Variable 'escrowSlotKey' is used before being assigned.
+  /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/core/engine.ts:1220:37 - Block-scoped variable 'escrowSlotKey' used before its declaration.
+  /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/core/engine.ts:1220:37 - Variable 'escrowSlotKey' is used before being assigned.
+  /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/core/engine.ts:1223:34 - Cannot find name 'intent'.
+  /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/core/engine.ts:1233:34 - Cannot find name 'intent'.
+  /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/core/engine.ts:1241:39 - Block-scoped variable 'escrowSlotKey' used before its declaration.
+  /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/core/engine.ts:1241:39 - Variable 'escrowSlotKey' is used before being assigned.
+  /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/core/engine.ts:1242:9 - Cannot find name 'intent'.
+  /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/core/engine.ts:1243:9 - Cannot find name 'intent'.
+  /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/core/engine.ts:1256:34 - Cannot find name 'intent'.
+  /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/core/engine.ts:1290:7 - Cannot find name 'intent'.
+  /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/core/engine.ts:1298:15 - Cannot find name 'intent'.
+  /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/core/engine.ts:1307:20 - Cannot find name 'intent'.

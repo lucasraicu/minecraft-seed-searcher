@@ -1,0 +1,32 @@
+{
+  "task": "52b4fa9f5cdb",
+  "state": "FAILED required response literal mismatch; preserved",
+  "review": "Owned changes manually inspected; baseline hashes verified; independent tests pending",
+  "files": [
+    {
+      "path": "server-addons/economy/tools/qualification/cow/publication.mjs",
+      "baseline": "7739a7998852641e991d862d23fc424ea90d15561d3b2a1ad069a15d0d027620",
+      "recovered": "ab3f716814a4adda0cad91a74583e681f1ba30389e3588892368b3070fac8978"
+    },
+    {
+      "path": "server-addons/economy/tools/qualification/cow/gateway.mjs",
+      "baseline": "2afda9df6e5b36f347dac2b37e6bc5eef4cf46e76587aee2e5d1d591e99e97de",
+      "recovered": "db27df5f40948ec462aed83526404115001814f95a2f8209ee9a64e0854d8975"
+    },
+    {
+      "path": "server-addons/economy/tests/qualification/cow_persistence_test.mjs",
+      "baseline": "5852c213ca02f9bcde192d6c3720b0f98ca241b91f92c26dbe72591f88c2819f",
+      "recovered": "697ab7fedec77f7a4c7b67b475ee5046cccc2473b455751e0b6f2284cfb40993"
+    },
+    {
+      "path": "reviews/all-systems-execution-2026-10-25/cow_probe_bundle.js",
+      "baseline": "ef5312ad0c890a54a20f5aaea245519dccef644cfea3cff1e2b1089f1de18a90",
+      "recovered": "e9e13b5d92aa92a6eb5886d38f1dba278e2ecc76675f2f9b2f6687cf6e8fdce3"
+    },
+    {
+      "path": "reviews/all-systems-execution-2026-10-25/COW_PROTOTYPE_IMPLEMENTATION.md",
+      "baseline": "dca938a36a8eb59210bc8aac805520155c9d6dfc2f08716d680972ef5dcf03cf",
+      "recovered": "0cebaacc80d2fdea420c878c0db0ca396e38dd4031ab5abf2dcd2a5092c79209"
+    }
+  ]
+}

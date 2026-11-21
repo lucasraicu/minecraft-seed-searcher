@@ -1,0 +1,1038 @@
+{
+  "schema": 1,
+  "target": {
+    "bedrock": "26.52",
+    "bds": "1.26.52.3",
+    "beta_apis": "explicitly approved",
+    "economy_script_api": {
+      "server": "2.11.0-beta",
+      "server_ui": "2.3.0-beta"
+    }
+  },
+  "source": "Observed original user archives; metadata only, no runtime compatibility claim",
+  "archives": [
+    {
+      "file": "BedrockAdvancements-2.0.6.mcaddon",
+      "size": 1821016,
+      "sha256": "7fb24a64a7c517879009ceb1daf25e9dee21f30091faf9f900984e37f26dd0e3",
+      "manifests": [
+        {
+          "origin": "BedrockAdvancements-2.0.6.mcaddon!BedrockAdvancements_BP/manifest.json",
+          "format_version": 2,
+          "header": {
+            "name": "BedrockAdvancements",
+            "description": "Java Edition advancements for Bedrock, with a plugin API for custom tabs and advancements.\nBy myGen - bedrockadvancements.com",
+            "uuid": "b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c",
+            "version": [
+              2,
+              0,
+              6
+            ],
+            "min_engine_version": [
+              1,
+              26,
+              0
+            ]
+          },
+          "modules": [
+            {
+              "type": "script",
+              "uuid": "d9f5a6b3-8e2c-4d71-b3f8-9c5e7a2d4f8b",
+              "version": [
+                2,
+                0,
+                6
+              ],
+              "entry": "scripts/main.js",
+              "language": "javascript"
+            },
+            {
+              "type": "data",
+              "uuid": "f2a7c8d4-6b3e-4f92-a5c1-8d4f9e2b7a6c",
+              "version": [
+                2,
+                0,
+                6
+              ],
+              "entry": "",
+              "language": ""
+            }
+          ],
+          "dependencies": [
+            {
+              "module_name": "@minecraft/server",
+              "version": "2.10.0"
+            },
+            {
+              "module_name": "@minecraft/server-ui",
+              "version": "2.2.0"
+            },
+            {
+              "uuid": "c7d8e9f1-4a5b-6c2d-3e4f-9a8b7c6d5e4f",
+              "version": [
+                2,
+                0,
+                6
+              ]
+            }
+          ],
+          "capabilities": [],
+          "subpacks": [],
+          "metadata": {
+            "authors": [
+              "Rob 'myGen' Hall"
+            ],
+            "license": "All rights reserved",
+            "url": "https://bedrockadvancements.com"
+          }
+        },
+        {
+          "origin": "BedrockAdvancements-2.0.6.mcaddon!BedrockAdvancements_RP/manifest.json",
+          "format_version": 2,
+          "header": {
+            "name": "BedrockAdvancements Resources",
+            "description": "Java Edition advancements for Bedrock - resources.\nBy myGen - bedrockadvancements.com",
+            "uuid": "c7d8e9f1-4a5b-6c2d-3e4f-9a8b7c6d5e4f",
+            "version": [
+              2,
+              0,
+              6
+            ],
+            "min_engine_version": [
+              1,
+              26,
+              0
+            ]
+          },
+          "modules": [
+            {
+              "type": "resources",
+              "uuid": "e8f9a1b2-5c6d-3e4f-7a8b-9c1d2e3f4a5b",
+              "version": [
+                2,
+                0,
+                6
+              ],
+              "entry": "",
+              "language": ""
+            }
+          ],
+          "dependencies": [
+            {
+              "uuid": "b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c",
+              "version": [
+                2,
+                0,
+                6
+              ]
+            }
+          ],
+          "capabilities": [
+            "pbr"
+          ],
+          "subpacks": [],
+          "metadata": {
+            "authors": [
+              "Rob 'myGen' Hall"
+            ],
+            "license": "All rights reserved",
+            "url": "https://bedrockadvancements.com"
+          }
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "file": "BedrockWorldBorder_v410.mcaddon",
+      "size": 730914,
+      "sha256": "5901cd159a5e8b6bea278cd7080305452f3e74b3388d99438eaa10de132bbdff",
+      "manifests": [
+        {
+          "origin": "BedrockWorldBorder_v410.mcaddon!BedrockWorldBorder_BP/manifest.json",
+          "format_version": 2,
+          "header": {
+            "name": "BedrockWorldBorder",
+            "description": "Java-style world border with chunk-based sizing and visual wall particles",
+            "uuid": "3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab",
+            "version": [
+              4,
+              1,
+              0
+            ],
+            "min_engine_version": [
+              1,
+              26,
+              50
+            ]
+          },
+          "modules": [
+            {
+              "type": "script",
+              "uuid": "8bfa6b92-4109-4122-ba4f-aca99d125001",
+              "version": [
+                4,
+                1,
+                0
+              ],
+              "entry": "scripts/main.js",
+              "language": "javascript"
+            }
+          ],
+          "dependencies": [
+            {
+              "module_name": "@minecraft/server",
+              "version": "2.10.0"
+            },
+            {
+              "module_name": "@minecraft/server-ui",
+              "version": "2.2.0"
+            },
+            {
+              "uuid": "a7f3c8e2-5d91-4b3a-9c6f-2e8d4a1b7f9c",
+              "version": [
+                4,
+                1,
+                0
+              ]
+            }
+          ],
+          "capabilities": [],
+          "subpacks": [],
+          "metadata": {
+            "authors": [
+              "Rob 'myGen' Hall"
+            ],
+            "license": "GPL-3.0-or-later",
+            "url": "https://www.mygen.co.uk"
+          }
+        },
+        {
+          "origin": "BedrockWorldBorder_v410.mcaddon!BedrockWorldBorder_RP/manifest.json",
+          "format_version": 2,
+          "header": {
+            "name": "BedrockWorldBorder Resources",
+            "description": "Resource pack for BedrockWorldBorder - contains particle effects for world border visualization",
+            "uuid": "a7f3c8e2-5d91-4b3a-9c6f-2e8d4a1b7f9c",
+            "version": [
+              4,
+              1,
+              0
+            ],
+            "min_engine_version": [
+              1,
+              26,
+              50
+            ]
+          },
+          "modules": [
+            {
+              "type": "resources",
+              "uuid": "b9e2f7a1-6c4d-4e8b-a3f5-1d9c8b2e6a4f",
+              "version": [
+                4,
+                1,
+                0
+              ],
+              "entry": "",
+              "language": ""
+            }
+          ],
+          "dependencies": [
+            {
+              "uuid": "3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab",
+              "version": [
+                4,
+                1,
+                0
+              ]
+            }
+          ],
+          "capabilities": [
+            "pbr"
+          ],
+          "subpacks": [],
+          "metadata": {
+            "authors": [
+              "Rob 'myGen' Hall"
+            ],
+            "license": "GPL-3.0-or-later",
+            "url": "https://www.mygen.co.uk"
+          }
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "file": "Brewing Potion Guide 1.5.0.mcpack",
+      "size": 205234,
+      "sha256": "710a869450af9f310aaf7fafc01343c52c97b216df9c47c604ca6e7c64aca71b",
+      "manifests": [
+        {
+          "origin": "Brewing Potion Guide 1.5.0.mcpack!manifest.json",
+          "format_version": 2,
+          "header": {
+            "name": "Brewing Potion Guide v1.4.0 DEV AV",
+            "description": "DEV AV\n - Brewing potion Guide\n",
+            "uuid": "d4a9f04d-9f14-4b2c-a2a1-c7e612381c33",
+            "version": [
+              1,
+              5,
+              0
+            ],
+            "min_engine_version": [
+              1,
+              21,
+              100
+            ]
+          },
+          "modules": [
+            {
+              "type": "resources",
+              "uuid": "d76e058e-99aa-45b1-872e-bf7b2d6b23da",
+              "version": [
+                1,
+                3,
+                0
+              ],
+              "entry": "",
+              "language": ""
+            }
+          ],
+          "dependencies": [],
+          "capabilities": [],
+          "subpacks": [],
+          "metadata": {
+            "authors": [
+              "DEV AV"
+            ],
+            "license": "",
+            "url": ""
+          }
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "file": "ClearGlass.mcpack",
+      "size": 229217,
+      "sha256": "ea997203bf0743eac71ffcae95de2ae235cb2786c67cd86c157407b2a8b8aad0",
+      "manifests": [
+        {
+          "origin": "ClearGlass.mcpack!ClearGlass/manifest.json",
+          "format_version": 2,
+          "header": {
+            "name": "Clear Glass",
+            "description": "Clear class to make your builds look alot cleaner without the edge lines of normal class. by Yazdan",
+            "uuid": "5499ad8a-8bd0-43a5-9751-c0f89a841aa4",
+            "version": [
+              0,
+              0,
+              1
+            ],
+            "min_engine_version": [
+              1,
+              17,
+              0
+            ]
+          },
+          "modules": [
+            {
+              "type": "resources",
+              "uuid": "5ea6e49c-6331-476d-97ab-5637ffb62fdc",
+              "version": [
+                0,
+                0,
+                1
+              ],
+              "entry": null,
+              "language": null
+            }
+          ],
+          "dependencies": [],
+          "capabilities": [],
+          "subpacks": [],
+          "metadata": {
+            "authors": [],
+            "license": "",
+            "url": ""
+          }
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "file": "Dynamic Light [V4.1].mcaddon",
+      "size": 493215,
+      "sha256": "8917f70558ee294a2ef0881c523bec584f6c00c2d2334857da12540490118006",
+      "manifests": [
+        {
+          "origin": "Dynamic Light [V4.1].mcaddon!DynamicLightB/manifest.json",
+          "format_version": 2,
+          "header": {
+            "name": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+            "description": "By Raiyon 1.21.90-v26+",
+            "uuid": "657087d5-3a90-4ea6-b7dc-10ae07e31ce5",
+            "version": [
+              4,
+              1,
+              0
+            ],
+            "min_engine_version": [
+              1,
+              21,
+              20
+            ]
+          },
+          "modules": [
+            {
+              "type": "script",
+              "uuid": "90f3c156-5061-4037-8692-5c76a66ca072",
+              "version": [
+                4,
+                1,
+                0
+              ],
+              "entry": "scripts/index.js",
+              "language": "javascript"
+            },
+            {
+              "type": "data",
+              "uuid": "1f1ff98b-a3a6-43e5-b722-2961a5943351",
+              "version": [
+                4,
+                1,
+                0
+              ],
+              "entry": "",
+              "language": ""
+            }
+          ],
+          "dependencies": [
+            {
+              "uuid": "f94c7e73-0928-4acf-904f-70920c796729",
+              "version": [
+                4,
+                1,
+                0
+              ]
+            },
+            {
+              "module_name": "@minecraft/server",
+              "version": "2.7.0"
+            }
+          ],
+          "capabilities": [],
+          "subpacks": [],
+          "metadata": {
+            "authors": [],
+            "license": "",
+            "url": ""
+          }
+        },
+        {
+          "origin": "Dynamic Light [V4.1].mcaddon!DynamicLightR/manifest.json",
+          "format_version": 3,
+          "header": {
+            "name": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+            "description": "By Raiyon 1.21.90-v26+",
+            "uuid": "f94c7e73-0928-4acf-904f-70920c796729",
+            "version": "4.1.0",
+            "min_engine_version": "1.26.10"
+          },
+          "modules": [
+            {
+              "type": "resources",
+              "uuid": "87d5e5a5-8fcd-4780-9f28-66b38ddd7dbf",
+              "version": "4.1.0",
+              "entry": "",
+              "language": ""
+            }
+          ],
+          "dependencies": [],
+          "capabilities": [
+            "pbr"
+          ],
+          "subpacks": [],
+          "metadata": {
+            "authors": [],
+            "license": "",
+            "url": ""
+          }
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "file": "Gravestones V2.0.8.mcaddon",
+      "size": 118585,
+      "sha256": "ea5bfc500f47c8bf08b75c0e49ff77aba3401d20c62f66e38700614b4ccb1e6f",
+      "manifests": [
+        {
+          "origin": "Gravestones V2.0.8.mcaddon!Grave_R/manifest.json",
+          "format_version": 2,
+          "header": {
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8",
+            "description": "\u00a77By Effect99",
+            "uuid": "b17af4d5-486d-480e-8d1f-f864c9a33a20",
+            "version": [
+              1,
+              0,
+              0
+            ],
+            "min_engine_version": [
+              1,
+              21,
+              0
+            ]
+          },
+          "modules": [
+            {
+              "type": "resources",
+              "uuid": "d495b00f-f996-41d7-b57c-0cf4f77e297b",
+              "version": [
+                1,
+                0,
+                0
+              ],
+              "entry": "",
+              "language": ""
+            }
+          ],
+          "dependencies": [
+            {
+              "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+              "version": [
+                1,
+                0,
+                0
+              ]
+            }
+          ],
+          "capabilities": [],
+          "subpacks": [],
+          "metadata": {
+            "authors": [],
+            "license": "",
+            "url": ""
+          }
+        },
+        {
+          "origin": "Gravestones V2.0.8.mcaddon!Grave_B/manifest.json",
+          "format_version": 2,
+          "header": {
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8",
+            "description": "\u00a77By Effect99",
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "version": [
+              1,
+              0,
+              0
+            ],
+            "min_engine_version": [
+              1,
+              21,
+              0
+            ]
+          },
+          "modules": [
+            {
+              "type": "data",
+              "uuid": "487f6e23-afa7-490d-a124-023449f8a641",
+              "version": [
+                1,
+                0,
+                0
+              ],
+              "entry": "",
+              "language": ""
+            },
+            {
+              "type": "script",
+              "uuid": "0ca4aec2-207b-4670-80e7-090020e99bb4",
+              "version": [
+                1,
+                0,
+                0
+              ],
+              "entry": "scripts/grave.js",
+              "language": ""
+            }
+          ],
+          "dependencies": [
+            {
+              "module_name": "@minecraft/server",
+              "version": "1.13.0"
+            },
+            {
+              "uuid": "b17af4d5-486d-480e-8d1f-f864c9a33a20",
+              "version": [
+                1,
+                0,
+                0
+              ]
+            }
+          ],
+          "capabilities": [],
+          "subpacks": [],
+          "metadata": {
+            "authors": [
+              "Effect99"
+            ],
+            "license": "",
+            "url": ""
+          }
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "file": "The land claim Addon[4.0.0].mcaddon",
+      "size": 514620,
+      "sha256": "6b81c51aeebce5350adba399953c9d345b2cbc0a705055d0c980ef4cd0f9e41a",
+      "manifests": [
+        {
+          "origin": "The land claim Addon[4.0.0].mcaddon!The land claim Addon[4.0.0] RP/manifest.json",
+          "format_version": 2,
+          "header": {
+            "name": "The land claim Addon[4.0.0]",
+            "description": "This addon introduces a new land claim system great for servers and realms",
+            "uuid": "c99fc491-08bc-4c78-9fd3-378352949a2c",
+            "version": [
+              4,
+              0,
+              0
+            ],
+            "min_engine_version": [
+              1,
+              26,
+              0
+            ]
+          },
+          "modules": [
+            {
+              "type": "resources",
+              "uuid": "8ced863a-83bc-4d4e-9df8-91bbbdb8b687",
+              "version": [
+                4,
+                0,
+                0
+              ],
+              "entry": "",
+              "language": ""
+            }
+          ],
+          "dependencies": [
+            {
+              "uuid": "3a50d43c-7306-4b15-8e24-7f925e365105",
+              "version": [
+                4,
+                0,
+                0
+              ]
+            }
+          ],
+          "capabilities": [],
+          "subpacks": [],
+          "metadata": {
+            "authors": [
+              "nasa x remix - nasaremix studios"
+            ],
+            "license": "",
+            "url": ""
+          }
+        },
+        {
+          "origin": "The land claim Addon[4.0.0].mcaddon!The land claim Addon[4.0.0] BP/manifest.json",
+          "format_version": 2,
+          "header": {
+            "name": "The land claim Addon[4.0.0]",
+            "description": "This addon introduces a new land claim system great for servers and realms",
+            "uuid": "3a50d43c-7306-4b15-8e24-7f925e365105",
+            "version": [
+              4,
+              0,
+              0
+            ],
+            "min_engine_version": [
+              1,
+              26,
+              0
+            ]
+          },
+          "modules": [
+            {
+              "type": "data",
+              "uuid": "6bf982cf-f966-4e4e-8011-45cc0d6d3ec5",
+              "version": [
+                4,
+                0,
+                0
+              ],
+              "entry": "",
+              "language": ""
+            },
+            {
+              "type": "script",
+              "uuid": "244cee87-4ede-4604-8cbe-be452e1c86cc",
+              "version": [
+                4,
+                0,
+                0
+              ],
+              "entry": "scripts/main.js",
+              "language": "javascript"
+            }
+          ],
+          "dependencies": [
+            {
+              "module_name": "@minecraft/server",
+              "version": "2.10.0-beta"
+            },
+            {
+              "module_name": "@minecraft/server-ui",
+              "version": "2.2.0-beta"
+            },
+            {
+              "uuid": "c99fc491-08bc-4c78-9fd3-378352949a2c",
+              "version": [
+                4,
+                0,
+                0
+              ]
+            }
+          ],
+          "capabilities": [],
+          "subpacks": [],
+          "metadata": {
+            "authors": [
+              "nasa x remix - nasaremix studios"
+            ],
+            "license": "",
+            "url": ""
+          }
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "file": "Twixxel's Stalkers 3.0.1 by PnTMC [Add-on] - V26+.mcaddon",
+      "size": 23820206,
+      "sha256": "2c6ca19d16102615920cc906ada9cfc4fce1fd545636e3f6991272ddca9d9b0e",
+      "manifests": [
+        {
+          "origin": "Twixxel's Stalkers 3.0.1 by PnTMC [Add-on] - V26+.mcaddon!Twixxel's Stalkers 3.0.1 by PnTMC [RP]/manifest.json",
+          "format_version": 2,
+          "header": {
+            "name": "Twixxel's Stalkers [3.0.1]",
+            "description": "Add-On Developed by PnTMC",
+            "uuid": "a4c9e6d2-1f8b-4a5c-b7e3-9d0f2a8c6154",
+            "version": [
+              3,
+              0,
+              1
+            ],
+            "min_engine_version": [
+              1,
+              21,
+              90
+            ]
+          },
+          "modules": [
+            {
+              "type": "resources",
+              "uuid": "e8b1f73c-5d2a-4c9e-8a4f-3b6d0e7c9285",
+              "version": [
+                3,
+                0,
+                1
+              ],
+              "entry": "",
+              "language": ""
+            }
+          ],
+          "dependencies": [
+            {
+              "uuid": "f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931",
+              "version": [
+                3,
+                0,
+                1
+              ]
+            }
+          ],
+          "capabilities": [],
+          "subpacks": [],
+          "metadata": {
+            "authors": [
+              "PnTMC"
+            ],
+            "license": "All Rights Reserved",
+            "url": "https://www.youtube.com/@PnTMCvn"
+          }
+        },
+        {
+          "origin": "Twixxel's Stalkers 3.0.1 by PnTMC [Add-on] - V26+.mcaddon!Twixxel's Stalkers 3.0.1 by PnTMC [BP]/manifest.json",
+          "format_version": 2,
+          "header": {
+            "name": "Twixxel's Stalkers [3.0.1]",
+            "description": "Add-On Developed by PnTMC",
+            "uuid": "f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931",
+            "version": [
+              3,
+              0,
+              1
+            ],
+            "min_engine_version": [
+              1,
+              21,
+              90
+            ]
+          },
+          "modules": [
+            {
+              "type": "data",
+              "uuid": "6a1d9c48-2f7b-4b3e-9e5a-1c8d4f6a2037",
+              "version": [
+                3,
+                0,
+                1
+              ],
+              "entry": "",
+              "language": ""
+            },
+            {
+              "type": "script",
+              "uuid": "b7e2f459-0c3a-4d8e-8f1b-5a9e6c2d7148",
+              "version": [
+                3,
+                0,
+                1
+              ],
+              "entry": "scripts/main.js",
+              "language": "javascript"
+            }
+          ],
+          "dependencies": [
+            {
+              "module_name": "@minecraft/server",
+              "version": "2.0.0"
+            },
+            {
+              "module_name": "@minecraft/server-ui",
+              "version": "2.0.0"
+            },
+            {
+              "uuid": "a4c9e6d2-1f8b-4a5c-b7e3-9d0f2a8c6154",
+              "version": [
+                3,
+                0,
+                1
+              ]
+            }
+          ],
+          "capabilities": [],
+          "subpacks": [],
+          "metadata": {
+            "authors": [
+              "PnTMC"
+            ],
+            "license": "All Rights Reserved",
+            "url": "https://www.youtube.com/@PnTMCvn"
+          }
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "file": "VCMC-Addon-2.2.4.mcaddon",
+      "size": 298264,
+      "sha256": "a0569d5246820fc789fa725fb9d93534039ed16ca4ff5c660fd6610ea3d08ca2",
+      "manifests": [
+        {
+          "origin": "VCMC-Addon-2.2.4.mcaddon!VCMC - REALMS/manifest.json",
+          "format_version": 2,
+          "header": {
+            "name": "\u00a75VCMC \u00a79Realms \u00a77v2.2.4",
+            "description": "\u00a77Realm-side helper for VCMC proximity voice.\n\u00a77Voice and position data travel through the local VCMC Realms proxy; this pack does not open network connections.\n\u00a78Version v2.2.4\n\n\u00a7l\u00a7bBy Naru\n\u00a7r\u00a7chttps://youtube.com/@naruboy?si=ej-YCdPczmjtW5Ap.",
+            "uuid": "51e19c42-4822-446f-ae73-146d77925a6f",
+            "version": [
+              2,
+              2,
+              4
+            ],
+            "min_engine_version": [
+              1,
+              21,
+              0
+            ]
+          },
+          "modules": [
+            {
+              "type": "script",
+              "uuid": "ef174d3f-6fd9-4086-9e96-8e0e098fd81f",
+              "version": [
+                2,
+                2,
+                4
+              ],
+              "entry": "scripts/logic.js",
+              "language": "javascript"
+            }
+          ],
+          "dependencies": [
+            {
+              "uuid": "73f2c582-9ff0-4fc1-a7a7-8c77bb18f44c",
+              "version": [
+                2,
+                2,
+                4
+              ]
+            },
+            {
+              "module_name": "@minecraft/server",
+              "version": "2.4.0"
+            },
+            {
+              "module_name": "@minecraft/server-ui",
+              "version": "2.0.0"
+            }
+          ],
+          "capabilities": [],
+          "subpacks": [],
+          "metadata": {
+            "authors": [
+              "Naru"
+            ],
+            "license": "",
+            "url": ""
+          }
+        },
+        {
+          "origin": "VCMC-Addon-2.2.4.mcaddon!VCMC - RP/manifest.json",
+          "format_version": 2,
+          "header": {
+            "name": "\u00a75VCMC \u00a7bRP \u00a77v2.2.4",
+            "description": "\u00a77Assets for proximity audio.\n\u00a7b[!] \u00a77Requires the \u00a75VCMC \u00a77companion app, available on \u00a7fGoogle Play Store\u00a77\n\u00a78Version v2.2.4\n\n\u00a7l\u00a7bBy Naru\n\u00a7r\u00a7chttps://youtube.com/@naruboy?si=ej-YCdPczmjtW5Ap.",
+            "uuid": "73f2c582-9ff0-4fc1-a7a7-8c77bb18f44c",
+            "version": [
+              2,
+              2,
+              4
+            ],
+            "min_engine_version": [
+              1,
+              21,
+              0
+            ]
+          },
+          "modules": [
+            {
+              "type": "resources",
+              "uuid": "d28bdf47-719d-41af-b4bc-95c7d819f34d",
+              "version": [
+                2,
+                2,
+                4
+              ],
+              "entry": "",
+              "language": ""
+            }
+          ],
+          "dependencies": [],
+          "capabilities": [],
+          "subpacks": [],
+          "metadata": {
+            "authors": [
+              "Naru"
+            ],
+            "license": "",
+            "url": ""
+          }
+        },
+        {
+          "origin": "VCMC-Addon-2.2.4.mcaddon!VCMC - WORLD/manifest.json",
+          "format_version": 2,
+          "header": {
+            "name": "\u00a75VCMC \u00a79World \u00a77v2.2.4",
+            "description": "\u00a77Enables proximity audio features.\n\u00a7b[!] \u00a77Requires the \u00a75VCMC \u00a77companion app, available on \u00a7fGoogle Play Store\u00a77\n\u00a78Version v2.2.4\n\n\u00a7l\u00a7bBy Naru\n\u00a7r\u00a7chttps://youtube.com/@naruboy?si=ej-YCdPczmjtW5Ap.",
+            "uuid": "58491bdc-4370-4c04-b34e-a363969b885f",
+            "version": [
+              2,
+              2,
+              4
+            ],
+            "min_engine_version": [
+              1,
+              21,
+              0
+            ]
+          },
+          "modules": [
+            {
+              "type": "script",
+              "uuid": "59650534-544c-4225-b2be-15953fd191ee",
+              "version": [
+                2,
+                2,
+                4
+              ],
+              "entry": "scripts/logic.js",
+              "language": "javascript"
+            }
+          ],
+          "dependencies": [
+            {
+              "uuid": "73f2c582-9ff0-4fc1-a7a7-8c77bb18f44c",
+              "version": [
+                2,
+                2,
+                4
+              ]
+            },
+            {
+              "module_name": "@minecraft/server",
+              "version": "2.4.0"
+            },
+            {
+              "module_name": "@minecraft/server-ui",
+              "version": "2.0.0"
+            }
+          ],
+          "capabilities": [],
+          "subpacks": [],
+          "metadata": {
+            "authors": [
+              "Naru"
+            ],
+            "license": "",
+            "url": ""
+          }
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    }
+  ],
+  "compatibility_findings": {
+    "original_full_stack": "FAIL on pinned BDS: Land Claim declares obsolete beta dependencies",
+    "authorized_disposable_manifest_retarget": "PASS startup after server2.11beta/ui2.3beta; originals unchanged",
+    "economy_only_beta": "PASS actual BDS; commands, chat before-event, forms constructors, DP and structure available",
+    "remaining": "Actual authenticated client, claim/public UI/hazards and payload fidelity; no server-ready claim"
+  },
+  "local_test_changes": [
+    {
+      "pack_id": "3a50d43c-7306-4b15-8e24-7f925e365105",
+      "file": "manifest.json",
+      "module_name": "@minecraft/server",
+      "before": "2.10.0-beta",
+      "after": "2.11.0-beta"
+    },
+    {
+      "pack_id": "3a50d43c-7306-4b15-8e24-7f925e365105",
+      "file": "manifest.json",
+      "module_name": "@minecraft/server-ui",
+      "before": "2.2.0-beta",
+      "after": "2.3.0-beta"
+    }
+  ],
+  "original_archives_modified": false
+}

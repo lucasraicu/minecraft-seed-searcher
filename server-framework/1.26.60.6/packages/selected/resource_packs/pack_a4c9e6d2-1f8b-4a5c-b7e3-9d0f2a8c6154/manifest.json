@@ -1,0 +1,25 @@
+{
+  "format_version": 2,
+  "metadata": {
+    "authors": ["PnTMC"],
+    "license": "All Rights Reserved",
+    "url": "https://www.youtube.com/@PnTMCvn"
+  },
+  "header"        : {
+    "name": "Twixxel's Stalkers [3.0.1]",
+    "description": "Add-On Developed by PnTMC",
+    "uuid": "a4c9e6d2-1f8b-4a5c-b7e3-9d0f2a8c6154",
+    "min_engine_version": [1, 21, 90],
+    "version": [3, 0, 1]
+  },
+  "modules"       : [
+    {
+      "type"   : "resources",
+      "uuid"   : "e8b1f73c-5d2a-4c9e-8a4f-3b6d0e7c9285",
+      "version": [3, 0, 1]
+    }
+  ],
+  "dependencies"  : [
+    { "uuid": "f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931", "version": [3, 0, 1] }
+  ]
+}

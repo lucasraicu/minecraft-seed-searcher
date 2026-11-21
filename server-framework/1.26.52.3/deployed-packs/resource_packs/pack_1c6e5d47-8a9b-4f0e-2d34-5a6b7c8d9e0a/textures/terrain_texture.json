@@ -1,0 +1,38 @@
+{
+  "resource_pack_name": "economy_rp",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "economy_stall_side": {
+      "textures": "textures/blocks/barrel_side"
+    },
+    "economy_stall_top": {
+      "textures": "textures/blocks/barrel_top"
+    },
+    "economy_stall_bottom": {
+      "textures": "textures/blocks/barrel_bottom"
+    },
+    "economy_market_board": {
+      "textures": "textures/blocks/market_board"
+    },
+    "economy_wealth_board": {
+      "textures": "textures/blocks/wealth_board"
+    },
+    "economy_job_board": {
+      "textures": "textures/blocks/job_board"
+    },
+    "economy_lottery_terminal_side": {
+      "textures": "textures/blocks/gilded_blackstone"
+    },
+    "economy_lottery_terminal_top": {
+      "textures": "textures/blocks/lodestone_top"
+    },
+    "economy_lottery_terminal_bottom": {
+      "textures": "textures/blocks/crying_obsidian"
+    },
+    "economy_lottery_terminal_front": {
+      "textures": "textures/blocks/respawn_anchor_top_off"
+    }
+  }
+}

@@ -1,12 +1,16 @@
+import {itemFingerprint} from './item_fingerprint.js';
+export {itemFingerprint} from './item_fingerprint.js';
 import {world, BlockPermutation, ItemStack, type Container, type Dimension} from '@minecraft/server';
 import {RegisteredStorage, type StorageUnit} from '../core/registered_storage.js';
 import {computeChecksum, utf8ByteLength} from '../core/storage.js';
 import type {EscrowPort, StoragePort} from '../core/ports.js';
 import type {BankState} from './bank.js';
+import {readColumnSetup,NativeColumnWitness} from './player_columns.js';
+import type {ColumnRegistry} from '../core/player_storage_columns.js';
 export interface Point {x:number;y:number;z:number;}
 export interface StoragePairSpec extends StorageUnit {a:Point;b:Point;facing:number;approach:Point;}
 interface RegisteredPair extends StoragePairSpec {phase:'PLANNED'|'BUILDING'|'READY';}
-export interface BankStorageRegistry {version:1;bankId:string;dimension:string;origin:Point;layoutHash:string;phase:'BUILDING'|'READY';units:RegisteredPair[];checksum?:string;}
+export interface BankStorageRegistry {version:1;bankId:string;dimension:string;origin:Point;layoutHash:string;phase:'BUILDING'|'READY';units:RegisteredPair[];checksum?:string;columnRegistryHash?:string;}
 const KEY='bedrock_econ:bank_storage_registry';
 const absolute=(origin:Point,point:Point):Point=>({x:origin.x+point.x,y:origin.y+point.y,z:origin.z+point.z});
 const coord=(p:Point)=>`${p.x},${p.y},${p.z}`;
@@ -42,6 +46,11 @@ function validateUnits(units:readonly StoragePairSpec[]):void {
  }
 }
 function validateExpected(reg:BankStorageRegistry,pairs?:readonly StoragePairSpec[]):void {
+ if(reg.columnRegistryHash){
+  const setup=readColumnSetup({origin:reg.origin,dimension:reg.dimension} as BankState);
+  if(setup.phase!=='READY'||setup.bankId!==reg.bankId||computeChecksum(JSON.stringify(setup))!==reg.columnRegistryHash||JSON.stringify(reg.units)!==JSON.stringify(columnMarketPairs(reg.origin,setup)))throw new Error('Player column registry changed');
+  return;
+ }
  if(!pairs)return;
  validateUnits(pairs);
  if(reg.layoutHash!==computeChecksum(JSON.stringify(pairs)))throw new Error('Bank registry layout version mismatch');
@@ -61,6 +70,27 @@ export function readStorageRegistry(state?:BankState,pairs?:readonly StoragePair
  if(reg.units.some(u=>!['PLANNED','BUILDING','READY'].includes(u.phase)) || (reg.phase==='READY' && reg.units.some(u=>u.phase!=='READY')))throw new Error('Invalid storage readiness phases');
  validateExpected(reg,pairs);
  return reg;
+}
+function columnMarketPairs(origin:Point,registry:ColumnRegistry):RegisteredPair[]{
+ const relative=(p:Point)=>({x:p.x-origin.x,y:p.y-origin.y,z:p.z-origin.z});
+ return registry.columns.flatMap(column=>column.units.filter(unit=>unit.role!=='job').map(unit=>{
+  const front=unit.facing===2?{x:0,z:-1}:unit.facing===3?{x:0,z:1}:unit.facing===4?{x:-1,z:0}:{x:1,z:0};
+  const a=relative(unit.a),b=relative(unit.b);
+  return {unitId:unit.unitId,stallId:column.stallId,a,b,facing:unit.facing,approach:{x:a.x+front.x,y:a.y,z:a.z+front.z},phase:'READY' as const};
+ }));
+}
+/** Publish only the verified market subset; request chests remain outside market escrow. */
+export function registerColumnMarketStorage(state:BankState,registry:ColumnRegistry):void {
+ const current=readColumnSetup(state);
+ if(current.phase!=='READY'||JSON.stringify(current)!==JSON.stringify(registry))throw new Error('Finish registering all eighty chests first');
+ const units=columnMarketPairs(state.origin,registry);validateUnits(units);
+ const candidate:BankStorageRegistry={version:1,bankId:registry.bankId,dimension:registry.dimension,origin:{...state.origin},layoutHash:computeChecksum(JSON.stringify(units)),phase:'READY',units,columnRegistryHash:computeChecksum(JSON.stringify(registry))};
+ const existing=readStorageRegistry(state);
+ if(existing&&existing.bankId!==candidate.bankId)throw new Error('Existing market storage requires an explicit migration before replacement');
+ const witness=new NativeColumnWitness();
+ for(const column of registry.columns)for(const unit of column.units){const w=witness.queryUnitWitness(registry.dimension,unit);if(!w.loaded||!w.halvesMatched||w.emptySlotsCount!==54)throw new Error('All new storage must be verified and empty');}
+ for(const unit of units)pairContainer(candidate,unit);
+ save(candidate);
 }
 function containerAt(dim:Dimension,p:Point):Container {
  const block=dim.getBlock(p);if(!block || block.typeId!=='minecraft:chest')throw new Error(`Native chest unavailable at ${coord(p)}`);
@@ -158,14 +188,7 @@ export function finishStorageConstruction(state:BankState,unitId?:string):void {
  }
  if(reg.units.every(u=>u.phase==='READY'))reg.phase='READY';save(reg);
 }
-export function itemFingerprint(item:ItemStack):string {
- const durability=item.getComponent('durability') as {damage?:number}|undefined;
- const enchantable=item.getComponent('enchantable') as {getEnchantments():{type:{id:string};level:number}[]}|undefined;
- return computeChecksum(JSON.stringify({type:item.typeId,amount:item.amount,name:item.nameTag,lore:item.getLore(),damage:durability?.damage,
-  enchants:enchantable?.getEnchantments().map(e=>[e.type.id,e.level]).sort(),
-  dynamic:item.getDynamicPropertyIds().sort().map(k=>[k,item.getDynamicProperty(k)]),
-  canDestroy:item.getCanDestroy().sort(),canPlace:item.getCanPlaceOn().sort(),tags:item.getTags().sort(),lock:item.lockMode,keep:item.keepOnDeath}));
-}
+
 export class BankChestEscrow implements EscrowPort<ItemStack> {
  private cached?:RegisteredStorage<ItemStack>;
  private bankId?:string;
@@ -184,6 +207,9 @@ export class BankChestEscrow implements EscrowPort<ItemStack> {
   return this.cached!;
  }
  reserve(key:string,stall:string):void{this.active().reserve(key,stall);}
+ replaceOwned(key:string,fingerprint:string,item?:ItemStack):void{this.active().replaceOwned(key,fingerprint,item);}
+ owns(key:string,stall:string):boolean{return this.active().owns(key,stall);}
+ hasFreeSlot(stall:string):boolean{return this.active().hasFreeSlot(stall);}
  release(key:string):void{this.active().release(key);}
  deposit(key:string,item:ItemStack):void{this.active().deposit(key,item);}
  withdraw(key:string):ItemStack{return this.active().withdraw(key);}

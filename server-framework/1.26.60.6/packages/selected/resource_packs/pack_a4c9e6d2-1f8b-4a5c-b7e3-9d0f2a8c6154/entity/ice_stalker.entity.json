@@ -1,0 +1,31 @@
+{
+	"format_version": "1.10.0",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "pntmc:ice_stalker",
+			"materials": { "default": "entity_alphatest" },
+			"textures": {
+				"default": "textures/pntmcstalkers/stalkers/ice_stalker"
+			},
+			"geometry": {
+				"default": "geometry.pntmc_ice_stalker"
+			},
+			"render_controllers": ["controller.render.default"],
+			"animations": {
+				"look_at_target": "animation.pntmc_stalker.look_at_target",
+				"underground": "animation.pntmc_ice_stalker.idleunderground",
+				"rise": "animation.pntmc_ice_stalker.up",
+				"run": "animation.pntmc_ice_stalker.run"
+			},
+			"scripts": {
+				"scale": "4.0",
+				"animate": [
+					"look_at_target",
+					{ "underground": "query.property('pntmc:ice_state') == 'idle'" },
+					{ "rise": "query.property('pntmc:ice_state') == 'up'" },
+					{ "run": "query.property('pntmc:ice_state') == 'chasing'" }
+				]
+			}
+		}
+	}
+}

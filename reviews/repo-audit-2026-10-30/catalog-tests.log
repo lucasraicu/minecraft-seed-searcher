@@ -1,0 +1,154 @@
+........................................................................ [  8%]
+......................................F................................. [ 16%]
+........................................................................ [ 25%]
+........................................................................ [ 33%]
+........................................................................ [ 42%]
+........................................F.F............................. [ 50%]
+........................................................................ [ 59%]
+........................................................................ [ 67%]
+........................................................................ [ 76%]
+........................................................................ [ 84%]
+........................................................................ [ 93%]
+..................................................F.......               [100%]
+=================================== FAILURES ===================================
+______ test_parent_sigkill_preserves_buffer_and_conservative_reservation _______
+
+prepare = <function prepare.<locals>.create at 0x1176cf920>
+tmp_path = PosixPath('/private/var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/pytest-of-lucasraicu/pytest-3/test_parent_sigkill_preserves_0')
+
+    def test_parent_sigkill_preserves_buffer_and_conservative_reservation(prepare,tmp_path):
+        root,cfg,ids=prepare()
+        packet=root/'test-config.json';packet.write_text(json.dumps(cfg))
+        script="""import json,os,sys,time
+    from pathlib import Path
+    sys.path.insert(0,os.environ['CATALOG_TEST_SOURCE']+'/src')
+    from seed_search.catalog import bounded_worlds as w
+    from seed_search.catalog.models import empty_observation_v2
+    from seed_search.catalog.harvest import HarvestQueue
+    root=Path(sys.argv[1]);cfg=json.loads((root/'test-config.json').read_text())
+    with HarvestQueue(root) as q:ids=[r[0] for r in q.conn.execute('SELECT id FROM jobs ORDER BY id')]
+    def extract(job,seconds):
+     if job['task_id']==ids[0]:time.sleep(90)
+     return empty_observation_v2(job['identity'])
+    w.run(root,cfg,extract=extract,max_worlds=4)
+    """
+        with (root/'parent.log').open('wb') as log:
+            parent=subprocess.Popen([sys.executable,'-c',script,str(root)],stdout=log,stderr=log,start_new_session=True)
+            try:
+                deadline=time.monotonic()+8
+                while not list((root/'staging'/ids[1]).glob('*/bounded-outcome.ref.json')):
+>                   assert parent.poll() is None
+E                   AssertionError: assert 1 is None
+E                    +  where 1 = poll()
+E                    +    where poll = <Popen: returncode: 1 args: ['/Users/lucasraicu/Downloads/minecraft-seed-sea...>.poll
+
+tests/catalog/test_bounded_worlds.py:128: AssertionError
+________ test_child_rejects_profile_change_before_checkpoint_reuse[1-2] ________
+
+tmp_path = PosixPath('/private/var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/pytest-of-lucasraicu/pytest-3/test_child_rejects_profile_cha0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1112b8590>
+requested = 1, saved = 2
+
+    @pytest.mark.parametrize('requested,saved',[(1,2),(None,2),(2,None)])
+    def test_child_rejects_profile_change_before_checkpoint_reuse(tmp_path,monkeypatch,requested,saved):
+        import json
+        from seed_search.catalog import harvest_native,spawn_estimator,accelerators
+        from seed_search.catalog.registry import ENVELOPE
+        path=tmp_path/'observation.json';path.write_text('{}')
+        monkeypatch.setattr(harvest_native,'checkpoint_observation',lambda *a,**kw:dict(bounds=dict(overworld=list(ENVELOPE),nether=[-640,-640,640,640])))
+        class Estimator:
+            def __init__(self,**kw):pass
+            def estimate(self,ident):return dict(mode='world_spawn_estimated',coordinate=[0,0],anchor_id='c'*64)
+        monkeypatch.setattr(spawn_estimator,'SpawnEstimator',Estimator)
+        options=dict(spawn=dict(executable='/mock',binary_sha256='a'*64,source_sha256='b'*64),accelerators=accelerators.pin())
+        if requested:options['execution']=execution.pin(requested)
+        settings={'execution':execution.pin(saved)} if saved else {}
+        path.with_suffix('.settings.json').write_text(json.dumps(settings))
+>       with pytest.raises(ValueError,match='Checkpoint execution profile differs'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'Checkpoint execution profile differs'
+E         Actual message: 'Launch catalog runner with its pinned OpenMP environment before loading the native runtime'
+
+tests/catalog/test_native_execution.py:124: AssertionError
+______ test_child_rejects_profile_change_before_checkpoint_reuse[2-None] _______
+
+tmp_path = PosixPath('/private/var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/pytest-of-lucasraicu/pytest-3/test_child_rejects_profile_cha2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x113a37150>
+requested = 2, saved = None
+
+    @pytest.mark.parametrize('requested,saved',[(1,2),(None,2),(2,None)])
+    def test_child_rejects_profile_change_before_checkpoint_reuse(tmp_path,monkeypatch,requested,saved):
+        import json
+        from seed_search.catalog import harvest_native,spawn_estimator,accelerators
+        from seed_search.catalog.registry import ENVELOPE
+        path=tmp_path/'observation.json';path.write_text('{}')
+        monkeypatch.setattr(harvest_native,'checkpoint_observation',lambda *a,**kw:dict(bounds=dict(overworld=list(ENVELOPE),nether=[-640,-640,640,640])))
+        class Estimator:
+            def __init__(self,**kw):pass
+            def estimate(self,ident):return dict(mode='world_spawn_estimated',coordinate=[0,0],anchor_id='c'*64)
+        monkeypatch.setattr(spawn_estimator,'SpawnEstimator',Estimator)
+        options=dict(spawn=dict(executable='/mock',binary_sha256='a'*64,source_sha256='b'*64),accelerators=accelerators.pin())
+        if requested:options['execution']=execution.pin(requested)
+        settings={'execution':execution.pin(saved)} if saved else {}
+        path.with_suffix('.settings.json').write_text(json.dumps(settings))
+>       with pytest.raises(ValueError,match='Checkpoint execution profile differs'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'Checkpoint execution profile differs'
+E         Actual message: 'Launch catalog runner with its pinned OpenMP environment before loading the native runtime'
+
+tests/catalog/test_native_execution.py:124: AssertionError
+________ test_http_metadata_initialization_failure_closes_owned_workers ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1112b82f0>
+tmp_path = PosixPath('/private/var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/pytest-of-lucasraicu/pytest-3/test_http_metadata_initializat0')
+
+    def test_http_metadata_initialization_failure_closes_owned_workers(monkeypatch,tmp_path):
+        from seed_search.catalog import http_server,automation_query
+        closed=[]
+        class Broken:
+            def snapshots(self):raise ValueError('Corrupt saved metadata')
+            def close(self):closed.append(True)
+        monkeypatch.setattr(http_server,'CatalogService',lambda *a,**k:Broken())
+        monkeypatch.setattr(automation_query,'available',lambda *a:True)
+        with pytest.raises(ValueError,match='Corrupt saved metadata'):
+>           http_server.main(['--root',str(tmp_path)])
+
+tests/catalog/test_verified_query_index.py:61: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+argv = ['--root', '/private/var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/pytest-of-lucasraicu/pytest-3/test_http_metadata_initializat0']
+
+    def main(argv=None):
+        parser = argparse.ArgumentParser(description=__doc__)
+        parser.add_argument('--root', required=True)
+        parser.add_argument('--host', default='127.0.0.1')
+        parser.add_argument('--port', type=int, default=3001)
+        parser.add_argument('--public', action='store_true', default=False)
+        parser.add_argument('--allowed-host', action='append', dest='allowed_hosts', default=None)
+        parser.add_argument('--allowed-origin', action='append', dest='allowed_origins', default=None)
+        parser.add_argument('--query-processes', type=int, choices=(0, 1, 2), default=2)
+        parser.add_argument('--max-connections', type=int, default=16)
+        parser.add_argument('--read-deadline', type=float, default=10.0)
+        args = parser.parse_args(argv)
+    
+        catalog = CatalogService(args.root, query_processes=args.query_processes)
+        previous = None
+    
+        def stop(*_):
+            raise KeyboardInterrupt
+    
+        try:
+            from .automation_query import available
+>           if available(args.root) and catalog.query_workers is None:
+                                        ^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Broken' object has no attribute 'query_workers'
+
+src/seed_search/catalog/http_server.py:465: AttributeError
+=========================== short test summary info ============================
+FAILED tests/catalog/test_bounded_worlds.py::test_parent_sigkill_preserves_buffer_and_conservative_reservation
+FAILED tests/catalog/test_native_execution.py::test_child_rejects_profile_change_before_checkpoint_reuse[1-2]
+FAILED tests/catalog/test_native_execution.py::test_child_rejects_profile_change_before_checkpoint_reuse[2-None]
+FAILED tests/catalog/test_verified_query_index.py::test_http_metadata_initialization_failure_closes_owned_workers
+4 failed, 846 passed in 351.86s (0:05:51)

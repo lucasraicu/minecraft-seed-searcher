@@ -1,0 +1,51 @@
+{
+  "status": "FAIL",
+  "run_id": "44b492a08f68",
+  "image": "bedrock-verification-poc:1.26.52.3",
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "storage-claims-native-v1",
+    "status": "FAIL",
+    "checks": {
+      "nativeCardsRejectForeignOwner": true
+    },
+    "errors": [
+      "UnsupportedFunctionalityError: Unsupported functionality: Cannot set dynamic properties on stackable items."
+    ],
+    "liveWorldModified": false,
+    "clientAuthenticationQualified": false
+  },
+  "errors": [
+    "Native storage/claim failure qualification incomplete",
+    "UnsupportedFunctionalityError: Unsupported functionality: Cannot set dynamic properties on stackable items."
+  ],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 17.44,
+    "cumulative_sec": 4640.77,
+    "cap_sec": 4957.79,
+    "exceeded": false,
+    "campaign_id": "combat-finance-capabilities-2026-10-26"
+  },
+  "campaign": "combat-finance-capabilities-2026-10-26",
+  "timeoutSeconds": 60,
+  "maximumAdditionalBudgetSeconds": 600,
+  "usedAutomatedSeconds": 4623.33,
+  "budgetPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/budget.json",
+  "bundleSha256": "e6c0027a9ae4273f3249dcca1c245f806c44b664ab0828688e0192da18d8b407",
+  "baseLevelSha256": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729",
+  "approvalRecorded": true,
+  "liveWorldModified": false,
+  "pairedBackupPath": null,
+  "restoredBackupPath": null,
+  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/combat-capabilities-891c28f488",
+  "clientRenderingQualified": false,
+  "graveLogoutCustodyQualified": false,
+  "silentStalkerQualified": false
+}

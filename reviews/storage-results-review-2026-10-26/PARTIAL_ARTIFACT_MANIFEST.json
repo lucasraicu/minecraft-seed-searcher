@@ -1,0 +1,24 @@
+{
+  "4794d1ef6ff8": {
+    "status": "UNVALIDATED_QUOTA_FAILURE; not integrated or native-qualified",
+    "changed_owned_files_archived": [
+      {
+        "path": "server-addons/economy/tools/qualification/cow/profiling.mjs",
+        "sha256": "5ee99be52ba26c09bf9fc0c799c6efe76915d19de77af40112dc9b227362cb5d",
+        "bytes": 8772
+      }
+    ],
+    "original_workspace": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/4794d1ef6ff8/workspace"
+  },
+  "29e4f67cf296": {
+    "status": "UNVALIDATED_QUOTA_FAILURE; not integrated or native-qualified",
+    "changed_owned_files_archived": [
+      {
+        "path": "server-addons/economy/tools/bedrock/harness.py",
+        "sha256": "f2a4796ace612afbc74ad39190e86dc51957614325edf09384d153fe276d55dd",
+        "bytes": 31666
+      }
+    ],
+    "original_workspace": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/29e4f67cf296/workspace"
+  }
+}

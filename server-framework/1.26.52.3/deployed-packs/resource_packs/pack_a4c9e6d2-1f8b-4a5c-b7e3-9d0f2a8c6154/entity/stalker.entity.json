@@ -1,0 +1,57 @@
+{
+	"format_version": "1.10.0",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "pntmc:stalker",
+			"materials": {
+				"default": "entity_alphatest"
+			},
+			"textures": {
+				"stalker0": "textures/pntmcstalkers/stalkers/stalkerjumpscare",
+				"stalker1": "textures/pntmcstalkers/stalkers/stalker1",
+				"stalker2": "textures/pntmcstalkers/stalkers/stalker2",
+				"stalker3": "textures/pntmcstalkers/stalkers/stalker3",
+				"stalker4": "textures/pntmcstalkers/stalkers/stalker4",
+				"stalker5": "textures/pntmcstalkers/stalkers/stalker5",
+				"stalker6": "textures/pntmcstalkers/stalkers/stalker6",
+				"stalker7": "textures/pntmcstalkers/stalkers/stalker7",
+				"stalker8": "textures/pntmcstalkers/stalkers/stalker8",
+				"stalker9": "textures/pntmcstalkers/stalkers/stalker9",
+				"stalker10": "textures/pntmcstalkers/stalkers/stalker10"
+			},
+			"geometry": {
+				"default": "geometry.pntmc_stalker",
+				"corner": "geometry.pntmc_stalker_corner"
+			},
+			"render_controllers": ["controller.render.pntmc_stalker"],
+			"animations": {
+				"look_at_target": "animation.pntmc_stalker.look_at_target",
+				"jumpscare": "animation.pntmc_stalker.jumpscare"
+			},
+			"scripts": {
+				"initialize": [
+					"variable.stalker_h = 4.0;",
+					"variable.stalker_h = query.property('pntmc:image_index') == 0 ? 5.0 : variable.stalker_h;",
+					"variable.stalker_h = query.property('pntmc:image_index') == 1 ? 4.0 : variable.stalker_h;",
+					"variable.stalker_h = query.property('pntmc:image_index') == 2 ? 8.0 : variable.stalker_h;",
+					"variable.stalker_h = query.property('pntmc:image_index') == 3 ? 4.0 : variable.stalker_h;",
+					"variable.stalker_h = query.property('pntmc:image_index') == 4 ? 4.0 : variable.stalker_h;",
+					"variable.stalker_h = query.property('pntmc:image_index') == 5 ? 3.0 : variable.stalker_h;",
+					"variable.stalker_h = query.property('pntmc:image_index') == 6 ? 5.0 : variable.stalker_h;",
+					"variable.stalker_h = query.property('pntmc:image_index') == 7 ? 4.0 : variable.stalker_h;",
+					"variable.stalker_h = query.property('pntmc:image_index') == 8 ? 4.0 : variable.stalker_h;",
+					"variable.stalker_h = query.property('pntmc:image_index') == 9 ? 5.0 : variable.stalker_h;",
+					"variable.stalker_h = query.property('pntmc:image_index') == 10 ? 5.0 : variable.stalker_h;",
+					"variable.scale_mul = 1.0;",
+					"variable.scale_mul = query.property('pntmc:scale_tier') == 1 ? 1.25 : variable.scale_mul;",
+					"variable.scale_mul = query.property('pntmc:scale_tier') == 2 ? 1.5 : variable.scale_mul;"
+				],
+				"scale": "query.property('pntmc:window_stalk') ? query.property('pntmc:window_scale_x10') / 10.0 : variable.stalker_h / 2.0 * variable.scale_mul * 1.8",
+				"animate": [
+					"look_at_target",
+					{ "jumpscare": "query.property('pntmc:play_jumpscare')" }
+				]
+			}
+		}
+	}
+}

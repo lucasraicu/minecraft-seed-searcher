@@ -1,0 +1,142 @@
+{
+  "role": "research",
+  "findings": [
+    {
+      "id": "LC-01-TELEPORT-ENABLED",
+      "severity": "high",
+      "confidence": "confirmed",
+      "evidence": "pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/ui-main.js:76-77, 117, 449, 467: 'form.button(\"Teleport\\n\u00a78Warp to claim center\");' / 'player.teleport(tp);' and published claim 'form.button(\"\u00a7aTeleport to this Claim\");'",
+      "trigger": "Player selects teleport buttons in Land Claim owner editor or published claim directory UI.",
+      "impact": "Directly breaches pure survival no-teleport policy; enables fast travel, combat escapes, and exploration bypasses.",
+      "recommendation": "Remove Teleport and Set Teleport Point buttons and action handlers (cases 0, 3 in showClaimEditor and case 0 in showPublishedClaimInfo); strip tpPoint persistence.",
+      "acceptance": "UI menus contain no teleport options; selecting claims does not invoke player.teleport()."
+    },
+    {
+      "id": "LC-02-OVERWORLD-UNRESTRICTED",
+      "severity": "medium",
+      "confidence": "probable",
+      "evidence": "pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/config.js:29-37 & ui-main.js: Excerpts expose CLAIM_DEPTH=35 and claim coordinates without dimension restrictions.",
+      "trigger": "Player executes claim creation tool or /scriptevent nasa:claims in Nether or The End.",
+      "impact": "Violates Overworld-only claim policy; allows grief-protection abuse on Nether roofs and End gateways.",
+      "recommendation": "Add strict dimension guard in claim creation and inspector handlers: require player.dimension.id === 'minecraft:overworld'.",
+      "acceptance": "Attempting to create or inspect claims outside Overworld displays an error message and aborts."
+    },
+    {
+      "id": "LC-03-PASSIVE-HEALING",
+      "severity": "low",
+      "confidence": "confirmed",
+      "evidence": "pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/config.js:37: 'export const HEAL_IN_CLAIMS = true;'",
+      "trigger": "Injured player standing within any active claim boundary.",
+      "impact": "Provides artificial health regeneration, undermining survival difficulty, hunger mechanics, and combat balancing.",
+      "recommendation": "Set HEAL_IN_CLAIMS = false in config.js.",
+      "acceptance": "Players inside claims do not receive passive regeneration outside standard vanilla hunger saturation."
+    },
+    {
+      "id": "GS-01-FORCED-KEEPINVENTORY",
+      "severity": "critical",
+      "confidence": "confirmed",
+      "evidence": "pack_0db99973-12b3-4c67-abbb-90e4726e73e1/scripts/grave.js:193-196: 'world.getDimension(\"overworld\").runCommand(\"gamerule keepinventory true\"); world.gameRules.keepInventory = true;'",
+      "trigger": "World initialization / server startup.",
+      "impact": "Forces global keepInventory=true across server. If grave.js throws or catches in entityDie ('catch (e) { }'), player keeps all items on respawn with zero penalty, breaking death risk and duplicating items.",
+      "recommendation": "Remove forced keepInventory gamerule command from worldInitialize. Rely on vanilla death drop handling or handle inventory capture without permanently forcing global gamerules.",
+      "acceptance": "Server keepInventory gamerule remains false; death drops transfer to grave entity without globally mutating world rules."
+    },
+    {
+      "id": "GS-02-TERRAIN-MUTATION",
+      "severity": "medium",
+      "confidence": "confirmed",
+      "evidence": "pack_0db99973-12b3-4c67-abbb-90e4726e73e1/scripts/grave.js:132-135, 148-150: 'entity.runCommand(`fill ~1 ~1 ~1 ~-1 ~-1 ~-1 magma replace lava`)' and 'dimension.runCommand(`fill ${x + 1} 0 ${z + 1} ${x - 1} 0 ${z - 1} minecraft:end_stone`)'",
+      "trigger": "Player death in lava or below Y=1 in The End.",
+      "impact": "Mutates natural terrain by replacing 27-block volume of lava with permanent magma blocks and generating End stone platforms; griefable and modifies environment permanently.",
+      "recommendation": "Remove fill magma/end_stone commands. Spawn gravestone as an isolated floating marker or attach to nearest solid surface without modifying environment blocks.",
+      "acceptance": "Dying in lava spawns grave without converting surrounding lava to magma."
+    },
+    {
+      "id": "GS-03-KEY-PREMATURE-DESTRUCTION",
+      "severity": "low",
+      "confidence": "confirmed",
+      "evidence": "pack_0db99973-12b3-4c67-abbb-90e4726e73e1/scripts/grave.js:34-36: 'if (distance <= 6 && !graves.includes(player.dimension.getBlock({ x: dx, y: dy, z: dz }).typeId) ...) { inventory.setItem(player.selectedSlotIndex, undefined); }'",
+      "trigger": "Player approaches within 6 blocks of death coordinates if grave was already broken, obstructed, or glitched.",
+      "impact": "Silently destroys key without confirmation, permanently depriving player of death coordinate lore.",
+      "recommendation": "Do not delete key unless grave inventory was successfully unlocked and emptied.",
+      "acceptance": "Key is retained in inventory if no grave inventory exists or if retrieval was unsuccessful."
+    },
+    {
+      "id": "ST-01-DAMAGE-MISMATCH",
+      "severity": "medium",
+      "confidence": "confirmed",
+      "evidence": "pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js:30: 'chaseDamage: 10,'",
+      "trigger": "Stalker entity hits a player during chase event.",
+      "impact": "Deals 10 damage instead of the mandated 14 damage (7 hearts) pure survival specification.",
+      "recommendation": "Change chaseDamage from 10 to 14 in config.js.",
+      "acceptance": "config.chaseDamage === 14; stalker chase attacks inflict base 14 damage."
+    },
+    {
+      "id": "ST-02-BLOCK-BREAKING-SAFEHOUSE",
+      "severity": "high",
+      "confidence": "confirmed",
+      "evidence": "pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js:32-35, 42-43: 'chaseBreakBlocks: true', 'blockBreakEnabled: true', 'hunterBreakBlocks: true', 'knockerBreakBlocks: true', 'chaseBreakAmount: 4', 'chaseBreakWidth: 5'",
+      "trigger": "Stalker chase or break event near player safe houses or claimed land.",
+      "impact": "Stalkers smash 5-wide corridors through player bases, ignoring LandClaim protections and destroying player structures.",
+      "recommendation": "Set chaseBreakBlocks, blockBreakEnabled, hunterBreakBlocks, and knockerBreakBlocks to false in config.js.",
+      "acceptance": "Stalker events navigate around or stop at blocks without destroying player blocks or breaching safe house claims."
+    },
+    {
+      "id": "ST-03-SPAWN-CONDITIONS-EXCESS",
+      "severity": "medium",
+      "confidence": "confirmed",
+      "evidence": "pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js:72, 106: 'evilStalkerNightOnly: true' is the only night constraint, while chase, close, distant, knocker, behind, and ambientWatch lack night/darkness restrictions.",
+      "trigger": "Daytime gameplay, illuminated bases, or non-Overworld dimensions.",
+      "impact": "Stalkers can trigger during bright day and in Nether/End contrary to Overworld/night/darkness survival policy.",
+      "recommendation": "Ensure stalker trigger engine enforces dimension === 'overworld', night time (ticks 13000-23000), and block light level <= 7.",
+      "acceptance": "No stalker encounters trigger during daylight or in Nether/End."
+    },
+    {
+      "id": "ST-04-GLOBAL-SINGLETON-UNVERIFIED",
+      "severity": "medium",
+      "confidence": "uncertain_excerpt_omission",
+      "evidence": "pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js contains per-stalker timing and player-distance variables; spawn manager logic omitted from excerpt.",
+      "trigger": "Multiple players active on server simultaneously.",
+      "impact": "If runtime manager spawns entities per-player rather than as a global singleton, server performance and policy ('one global entity') are compromised.",
+      "recommendation": "Verify stalker spawn engine checks dimension.getEntities({ families: ['stalker'] }).length === 0 before spawning.",
+      "acceptance": "At most one stalker entity exists across the entire server at any instant."
+    },
+    {
+      "id": "INT-01-BANK-ESCROW-PROTECTION",
+      "severity": "medium",
+      "confidence": "confirmed",
+      "evidence": "pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/config.js:46-104: PROTECTED_BLOCKS contains static list of vanilla blocks; bank escrow blocks/entities omitted.",
+      "trigger": "Player interacts with bank escrow containers or vault nodes inside claimed areas.",
+      "impact": "If bank escrow uses non-standard blocks or custom entities, non-members could bypass protection or be locked out undesirably.",
+      "recommendation": "Audit bank escrow block/entity identifiers and explicitly add them to PROTECTED_BLOCKS or dedicated whitelist.",
+      "acceptance": "Bank escrow containers are fully protected from unauthorized access inside claims."
+    },
+    {
+      "id": "INT-02-OPERATOR-BYPASS-UNLOGGED",
+      "severity": "low",
+      "confidence": "confirmed",
+      "evidence": "pack_0db99973-12b3-4c67-abbb-90e4726e73e1/scripts/grave.js:108: 'player.hasTag(\"admin\") || (item && item.typeId === \"effect99:admin_key\")'; pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/config.js:33: 'ADMIN_TAG = \"admin\"'",
+      "trigger": "Staff member with 'admin' tag or 'effect99:admin_key' interacts with player claims or graves.",
+      "impact": "Unrestricted, unlogged access to any player's gravestone items and claims; potential for undetected administrative abuse.",
+      "recommendation": "Add server audit log via system.runCommand / console.warn whenever an admin bypasses a grave or claim lock.",
+      "acceptance": "Admin key and admin tag interactions emit structured log events recording actor, target player, and coordinates."
+    }
+  ],
+  "strengths": [
+    "GraveStones key retrieval strictly uses action bar coordinate display and distance calculation without player teleportation (grave.js:18-32).",
+    "LandClaim provides an extensive PROTECTED_BLOCKS Set encompassing 50+ vanilla containers, workstations, and redstone triggers (config.js:46-104).",
+    "GraveStones implements ownership verification via player.id entity tags and lore coordinate verification before unlocking items (grave.js:77-89)."
+  ],
+  "limits": [
+    "VENDOR_SOURCE.txt contains partial excerpts; full runtime execution files (stalker spawn loop, LandClaim event subscriptions) are omitted from context.",
+    "Presence or absence of dynamic-light scripts and bank escrow implementation files cannot be verified from provided excerpts.",
+    "Singleton stalker entity enforcement cannot be confirmed without inspecting the unsupplied stalker spawn manager script."
+  ],
+  "plan": [
+    "Phase 1 (LandClaim): Strip teleportation UI buttons and handlers from ui-main.js; enforce Overworld-only dimension check on claim actions; set HEAL_IN_CLAIMS = false.",
+    "Phase 2 (GraveStones): Eliminate forced keepInventory gamerule override in worldInitialize; remove destructive fill magma and end_stone terrain mutations in entityDie.",
+    "Phase 3 (Stalkers): Set chaseDamage: 14; set blockBreakEnabled, chaseBreakBlocks, hunterBreakBlocks, knockerBreakBlocks to false; enforce darkness, night, and Overworld spawn limits.",
+    "Phase 4 (Integration): Add bank escrow container identifiers to PROTECTED_BLOCKS; ensure dynamic-light items do not conflict with stalker darkness checks; add logging for admin bypasses.",
+    "Phase 5 (Verification Specification): Draft automated test specs for claim boundaries, grave item retrieval without teleport, and single-stalker night spawning."
+  ]
+}

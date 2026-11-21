@@ -1,0 +1,59 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.pntmc_onlyhead.emerge": {
+			"animation_length": 1,
+			"bones": {
+				"root": {
+					"position": {
+						"0.0": [0, -32, 0],
+						"1.0": [0, "query.property('pntmc:skin') == 2 ? 8 : 0", 0]
+					}
+				}
+			}
+		},
+		"animation.pntmc_onlyhead.emerge_water": {
+			"animation_length": 1,
+			"anim_time_update": "query.anim_time + query.delta_time * 2.5",
+			"bones": {
+				"root": {
+					"position": {
+						"0.0": [0, -24, 0],
+						"1.0": [0, "query.property('pntmc:skin') == 2 ? 8 : 0", 0]
+					}
+				}
+			}
+		},
+		"animation.pntmc_onlyhead.burrow": {
+			"animation_length": 1,
+			"bones": {
+				"root": {
+					"position": {
+						"0.0": [0, "query.property('pntmc:skin') == 2 ? 8 : 0", 0],
+						"1.0": [0, -32, 0]
+					}
+				}
+			}
+		},
+		"animation.pntmc_onlyhead.burrow_water": {
+			"animation_length": 1,
+			"anim_time_update": "query.anim_time + query.delta_time * 2.5",
+			"bones": {
+				"root": {
+					"position": {
+						"0.0": [0, "query.property('pntmc:skin') == 2 ? 8 : 0", 0],
+						"1.0": [0, -32, 0]
+					}
+				}
+			}
+		},
+		"animation.pntmc_onlyhead.hold_little": {
+			"loop": true,
+			"bones": {
+				"root": {
+					"position": [0, 8, 0]
+				}
+			}
+		}
+	}
+}

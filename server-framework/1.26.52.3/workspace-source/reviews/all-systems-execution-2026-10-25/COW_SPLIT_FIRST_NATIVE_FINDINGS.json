@@ -1,0 +1,125 @@
+{
+  "16": {
+    "status": "FAIL",
+    "errors": [],
+    "stats": {
+      "16": {
+        "count": 55,
+        "min": 39,
+        "max": 144,
+        "p50": 59,
+        "p95": 126.9,
+        "avg": 63.127
+      }
+    },
+    "phase": {
+      "16": {
+        "draft_p50": 0,
+        "intent_tree_p50": 16,
+        "intent_journal_p50": 0,
+        "final_tree_p50": 31,
+        "final_journal_p50": 0,
+        "notification_p50": 0,
+        "read_traverse_p50": 7,
+        "copy_clone_p50": 0,
+        "serialize_hash_p50": 26,
+        "publish_readback_p50": 0,
+        "meta_publish_readback_p50": 0,
+        "journals_p50": 0,
+        "invariant_validation_p50": 7,
+        "cache_promotion_p50": 0,
+        "segmentation_p50": 0,
+        "unattributed_residual_p50": 7
+      }
+    },
+    "budget": {
+      "category": "automated",
+      "charged_sec": 56.71,
+      "cumulative_sec": 833.82,
+      "cap_sec": 1800.0,
+      "exceeded": false
+    }
+  },
+  "64": {
+    "status": "FAIL",
+    "errors": [],
+    "stats": {
+      "64": {
+        "count": 55,
+        "min": 39,
+        "max": 126,
+        "p50": 54,
+        "p95": 124.3,
+        "avg": 59.4
+      }
+    },
+    "phase": {
+      "64": {
+        "draft_p50": 0,
+        "intent_tree_p50": 16,
+        "intent_journal_p50": 0,
+        "final_tree_p50": 27,
+        "final_journal_p50": 0,
+        "notification_p50": 0,
+        "read_traverse_p50": 7,
+        "copy_clone_p50": 0,
+        "serialize_hash_p50": 25,
+        "publish_readback_p50": 0,
+        "meta_publish_readback_p50": 0,
+        "journals_p50": 0,
+        "invariant_validation_p50": 7,
+        "cache_promotion_p50": 1,
+        "segmentation_p50": 0,
+        "unattributed_residual_p50": 7
+      }
+    },
+    "budget": {
+      "category": "automated",
+      "charged_sec": 58.91,
+      "cumulative_sec": 892.73,
+      "cap_sec": 1800.0,
+      "exceeded": false
+    }
+  },
+  "256": {
+    "status": "FAIL",
+    "errors": [],
+    "stats": {
+      "256": {
+        "count": 55,
+        "min": 41,
+        "max": 180,
+        "p50": 56,
+        "p95": 135,
+        "avg": 64.527
+      }
+    },
+    "phase": {
+      "256": {
+        "draft_p50": 0,
+        "intent_tree_p50": 16,
+        "intent_journal_p50": 0,
+        "final_tree_p50": 31,
+        "final_journal_p50": 0,
+        "notification_p50": 0,
+        "read_traverse_p50": 7,
+        "copy_clone_p50": 0,
+        "serialize_hash_p50": 28,
+        "publish_readback_p50": 0,
+        "meta_publish_readback_p50": 0,
+        "journals_p50": 0,
+        "invariant_validation_p50": 8,
+        "cache_promotion_p50": 1,
+        "segmentation_p50": 0,
+        "unattributed_residual_p50": 8
+      }
+    },
+    "budget": {
+      "category": "automated",
+      "charged_sec": 78.79,
+      "cumulative_sec": 971.52,
+      "cap_sec": 1800.0,
+      "exceeded": false
+    }
+  }
+}

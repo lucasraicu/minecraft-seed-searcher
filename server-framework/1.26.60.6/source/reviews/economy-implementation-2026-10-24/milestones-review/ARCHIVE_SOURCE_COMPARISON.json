@@ -1,0 +1,33 @@
+{
+  "archive_sha256": "18217c53fe1e39e280be4503f3b434498ba6dd056b990fa5b5067f789d53c061",
+  "files": [
+    {
+      "entry": "manifest.json",
+      "archive_sha256": "7980db3b75c7909656b009f5a1d37b60f4d0cfff0eaf62b773d088cf6e1032c4",
+      "source_sha256": "b8e912a4bea4c1bf57811c1231dca991f1d722c1ff811a2b8305824383aaac55",
+      "normalized_equal": true,
+      "bytes": 693
+    },
+    {
+      "entry": "scripts/main.js",
+      "archive_sha256": "94bec2cf0628e73c95a2ad2b3411f124e4b16e35824669e8dd37100c299ef435",
+      "source_sha256": "882abfc793c7c58b0fa012ffd529c81019063628a56650bf16d74ef2861d8b88",
+      "normalized_equal": true,
+      "bytes": 7453
+    },
+    {
+      "entry": "scripts/config.js",
+      "archive_sha256": "b82e2e164bb02f48aad986c0c063b4c9f3162313aa6d76304769a2677b100167",
+      "source_sha256": "0450bc2dfb748db57b72b67c5e54fbe1ae5489a15c0db69013a3c247e8ee12ce",
+      "normalized_equal": true,
+      "bytes": 835
+    },
+    {
+      "entry": "scripts/milestones.js",
+      "archive_sha256": "64ad3ae22bf808c1296f80b77b26bce3c3d67e4ebd75c4a8b7f5bf2dd1b5bb92",
+      "source_sha256": "70a870619e8e5ddc0618852bfd6be0ae2e6c294d397683bb8362bb64853861ac",
+      "normalized_equal": true,
+      "bytes": 2260
+    }
+  ]
+}

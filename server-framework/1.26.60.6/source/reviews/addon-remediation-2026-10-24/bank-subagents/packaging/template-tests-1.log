@@ -1,0 +1,14 @@
+E.......
+======================================================================
+ERROR: test_actual_source_obstruction_support_lid_and_water_rejected (__main__.TestFreshBankTemplate.test_actual_source_obstruction_support_lid_and_water_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/lucasraicu/Downloads/bank-codex-parallel-20261024/packaging/server-addons/economy/tests/packaging/bank_template_test.py", line 53, in test_actual_source_obstruction_support_lid_and_water_rejected
+    p=(point[0],point[1]+dy,point[2]);view.layers[layer][view.index(p)]=view.names.index(name)
+                                      ~~~~~~~~~~~^^^^^^^
+IndexError: list index out of range
+
+----------------------------------------------------------------------
+Ran 8 tests in 2.429s
+
+FAILED (errors=1)

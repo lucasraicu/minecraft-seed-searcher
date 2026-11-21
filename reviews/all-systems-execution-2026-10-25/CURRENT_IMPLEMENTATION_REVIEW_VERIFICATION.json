@@ -1,0 +1,56 @@
+{
+  "status": "review_complete_awaiting_storage_architecture_approval",
+  "review_only_no_gameplay_source_changes": true,
+  "product_answers_recorded": {
+    "closure": "operator handled; no fixed shutdown",
+    "missed_unstarted_draw": "wait next nightly draw",
+    "grandfathering": "none, new progression for everyone"
+  },
+  "independent_reviews": [
+    {
+      "task_id": "e2e297dd2c32",
+      "effort": "High",
+      "process_exit": 0,
+      "denied_actions": [],
+      "edits": false
+    },
+    {
+      "task_id": "bf5c55ce48a3",
+      "effort": "High",
+      "process_exit": 0,
+      "denied_actions": [],
+      "edits": false
+    }
+  ],
+  "fee_cap_cases_passed": 10201,
+  "tax_carry_cases_passed": 160,
+  "timezone_host_examples_not_BDS_certification": [
+    {
+      "local_draw": "2026-10-25T22:00:00-05:00",
+      "utc_draw": "2026-10-26T03:00:00+00:00"
+    },
+    {
+      "local_draw": "2026-11-01T22:00:00-06:00",
+      "utc_draw": "2026-11-02T04:00:00+00:00"
+    },
+    {
+      "local_draw": "2027-03-14T22:00:00-05:00",
+      "utc_draw": "2027-03-15T03:00:00+00:00"
+    }
+  ],
+  "files": {
+    "reviews/manual-bank-setup-2026-10-25/CURRENT_IMPLEMENTATION_REVIEW.md": "dc9bdd8aba5ba4cd6f22bbc2312edf0801bf1b224996b411a56a141f6c78c5d7",
+    "reviews/manual-bank-setup-2026-10-25/PAID_CAPACITY_PROGRESSION.md": "7aaee44316844403fc625ac34c0500c7f7e1d748bb03721259ae7fc7e761ad66",
+    "reviews/manual-bank-setup-2026-10-25/TELLER_ACTIVATION_AND_ASSIGNMENT.md": "e91c6d7c7effdd4fd889a1b40c89e472168fb79b63cd4d41848678818b7681e5",
+    "reviews/manual-bank-setup-2026-10-25/LOTTERY_FINAL_FUNDING_AND_SCHEDULE.md": "c243bd19590d6a9213575079d12154abf7fb4c8000cd0338bb8df80abe6d9736",
+    "reviews/all-systems-execution-2026-10-25/PERSISTENCE_ARCHITECTURE_AMENDMENT.md": "7d0670abb7c2a6ec22a4ca98ed1a5d628fc54fb97406596539f708d3975cf985"
+  },
+  "qualification_gates": [
+    "changed-page native full-workflow persistence benchmark",
+    "80 actual chest-pair usability",
+    "map grid/native behavior",
+    "timezone support in BDS",
+    "phone/iPad and later other-input device checks"
+  ],
+  "no_live_deployment_authorized": true
+}

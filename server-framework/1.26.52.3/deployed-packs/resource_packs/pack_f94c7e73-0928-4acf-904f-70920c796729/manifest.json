@@ -1,0 +1,21 @@
+{
+   "format_version": 3,
+   "header": {
+      "name": "Dynamic Lightning [§cv4.1§r]",
+      "description": "By Raiyon 1.21.90-v26+",
+      "uuid": "f94c7e73-0928-4acf-904f-70920c796729",
+      "version": "4.1.0",
+      "min_engine_version": "1.26.10"
+   },
+   "capabilities": ["pbr"],
+   "modules": [
+      {
+         "type": "resources",
+         "uuid": "87d5e5a5-8fcd-4780-9f28-66b38ddd7dbf",
+         "version": "4.1.0"
+      }
+   ],
+   "metadata": {
+      "product_type": "addon"
+   }
+}

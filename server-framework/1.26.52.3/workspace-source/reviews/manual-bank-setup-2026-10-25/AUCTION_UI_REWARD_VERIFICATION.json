@@ -1,0 +1,38 @@
+{
+  "scope": "Auction menus and reward preparation; independent survey correctness fixes",
+  "gameplay": {
+    "passed": 346,
+    "failed": 0,
+    "includes_production_typecheck": true,
+    "log": "/tmp/crown-gameplay-final.log"
+  },
+  "reward_tests": {
+    "passed": 8,
+    "failed": 0,
+    "native_sdk_simulated": true,
+    "log": "/tmp/crown-rewards-final.log"
+  },
+  "survey_tests": {
+    "passed": 49,
+    "failed": 0,
+    "log": "/tmp/crown-survey-tests.log"
+  },
+  "native_probe_bundled": true,
+  "native_probe_executed": false,
+  "live_deployment": false,
+  "shared_financial_integration_owner": "Other bounty/finance chat",
+  "overall_plan_complete": false,
+  "sha256": {
+    "server-addons/economy/src/core/crown_rewards.ts": "1482eb7b11077067324287fe799a3a857f142145645a72cfe40bf66e09c90de1",
+    "server-addons/economy/src/gameplay/crown_auction_ui.ts": "a97083024427805117dece2115f7712ca22534e62af89c04db4e8350275ab0ea",
+    "server-addons/economy/src/runtime/crown_items.ts": "dec08f1402472c9bac7611863c56b2f6232c6c12aaf25da9a39ea9b23e837ca8",
+    "server-addons/economy/tests/core/crown_rewards_test.ts": "a082807ef37cb8c353cefa80230a38dc95030e8fa49dfa8218c4bd0906243aac",
+    "server-addons/economy/tests/gameplay/crown_auction_ui_test.ts": "21649f298d24ea7a0ea49e9c1df5fe336fa39090180dc926c35b880d8b106181",
+    "server-addons/economy/tests/crown/crown_items_test.ts": "a03b633d3b50ee06c564f4986613ecf7c71ba17572e851fc9e5ad7a0c0ab07be",
+    "server-addons/economy/tests/crown/mock_crown_minecraft.ts": "4333790e45fda650ee89686003b00f2d9605abba0b0c95649637206c214455dc",
+    "server-addons/economy/tools/crown_check.mjs": "e5f26882ab77ea6d8c3ae325aaffdd33670897cadcdfd050008f0ba369d643cf",
+    "server-addons/economy/tools/bedrock/crown_rewards_probe.ts": "e83935a79db4cabd78051fd0344e7c19dda32de5f90f83a87bbefdf314f84960",
+    "scripts/auto_surveyor.py": "7940bcea4cec1fd46486885e684b733a3cbdacd74994631ef17cf4ee2222a680",
+    "tests/auto_surveyor_test.py": "f22d0b5f33201db62064848af048e84c1358668e112f6b44f4f5a81081bcc4d1"
+  }
+}

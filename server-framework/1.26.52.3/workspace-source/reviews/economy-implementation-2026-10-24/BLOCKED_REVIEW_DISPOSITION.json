@@ -1,0 +1,10 @@
+{
+  "worker": "9fad534d76b2",
+  "bridge_state": "failed reported_permission_failure",
+  "process_exit": 0,
+  "provider_status": "SUCCESS",
+  "denied_actions": [],
+  "model": "gemini-3.8-flash-high",
+  "effort": "high",
+  "disposition": "Full response recovered and reviewed as untrusted proposal, not worker execution success. Corrected import path, actual beta form options, actual world mock, audit union, operator ID, BLOCKED-only UI (worker wrongly included PENDING), full incident snapshot and exact boolean attestations. 16 actual form tests independently passed; total gameplay86."
+}

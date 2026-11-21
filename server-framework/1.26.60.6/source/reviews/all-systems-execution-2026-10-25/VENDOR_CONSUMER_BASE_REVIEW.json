@@ -1,0 +1,12 @@
+{
+  "task_id": "0b1f6f78dd43",
+  "patch_sha256": "7bcdbb6f30c174991b971a9a63c6305b11e3f88a6b8947745af6061c96726185",
+  "independent_gameplay": "179/179 PASS",
+  "status": "integrated base; review corrections required before completion",
+  "findings": [
+    "new proof replacement test did not assert preserved pendingB",
+    "confirmation listeners omit expected encounter and may clear/ACK replacement proof",
+    "alreadyconfirmed cleanup must validate bounded real producer payload before clear or ACK"
+  ],
+  "followup_task": "6e7e509671f9"
+}

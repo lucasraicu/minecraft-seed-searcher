@@ -1,0 +1,41 @@
+NO LOG FILE! - setting up server logging...
+[2026-10-29 00:55:24:603 INFO] Starting Server
+[2026-10-29 00:55:24:603 INFO] Version: 1.26.60.6
+[2026-10-29 00:55:24:603 INFO] Session ID: f613ad11-81e8-4bf2-a7c9-6367a2a3f083
+[2026-10-29 00:55:24:603 INFO] Build ID: 52886190
+[2026-10-29 00:55:24:603 INFO] Branch: r/26_u6
+[2026-10-29 00:55:24:603 INFO] Commit ID: 41512d4dd85848ccc1661436a414f90f617bb630
+[2026-10-29 00:55:24:603 INFO] Configuration: Publish
+[2026-10-29 00:55:24:603 INFO] Contents of server.properties: {"allow-cheats":"true","content-log-file-enabled":"true","default-player-permission-level":"member","difficulty":"normal","gamemode":"survival","level-name":"Bedrock level","level-seed":"12345","max-players":"10","max-threads":"4","online-mode":"true","player-idle-timeout":"30","server-name":"EconomyVerification","server-port":"19132","server-portv6":"19133","texturepack-required":"false","tick-distance":"4","transport":"nethernet","view-distance":"32","white-list":"false"}
+[2026-10-29 00:55:24:603 INFO] Level Name: Bedrock level
+[2026-10-29 00:55:24:603 INFO] Profiler config ('bootstrap.json') load result: success=1, errorMessage=(null)
+[2026-10-29 00:55:24:605 INFO] No CDN config file found at: cdn_config.json for dedicated server
+[2026-10-29 00:55:24:605 INFO] Game mode: 0 Survival
+[2026-10-29 00:55:24:605 INFO] Difficulty: 2 NORMAL
+[2026-10-29 00:55:24:608 INFO] Content logging to console is enabled.
+[2026-10-29 00:55:24:610 INFO] 
+
+#####################################################
+#                                                   #
+#               LOADING VANILLA WORLD               #
+#                                                   #
+#####################################################
+[2026-10-29 00:55:25:169 INFO] Content logging to disk is enabled. Writing log to: ./ContentLog2026-10-29_00-55-25.txt
+[2026-10-29 00:55:25:170 INFO] Experiment(s) active: gtst
+[2026-10-29 00:55:25:170 INFO] Opening level 'worlds/Bedrock level/db'
+[2026-10-29 00:55:25:171 INFO] Accepting clients on [::]:19132
+[2026-10-29 00:55:25:218 INFO] Pack Stack - [00] Central Bank & Player Economy (id: 075744a2-44f1-46a5-bc99-30de20f222ca, version: 1.1.0) @ behavior_packs/economy_probe
+[2026-10-29 00:55:25:539 INFO] Signed in to signaling service successfully
+[2026-10-29 00:55:26:405 INFO] Waiting for Minecraft services...
+[2026-10-29 00:55:26:706 INFO] Server started.
+[2026-10-29 00:55:26:706 INFO] ================ TELEMETRY MESSAGE ===================
+[2026-10-29 00:55:26:706 INFO] Server Telemetry is currently not enabled. 
+[2026-10-29 00:55:26:706 INFO] Enabling this telemetry helps us improve the game.
+[2026-10-29 00:55:26:706 INFO] 
+[2026-10-29 00:55:26:706 INFO] To enable this feature, add the line 'emit-server-telemetry=true'
+[2026-10-29 00:55:26:706 INFO] to the server.properties file in the handheld/src-server directory
+[2026-10-29 00:55:26:706 INFO] ======================================================
+[2026-10-29 00:55:28:175 INFO] Player Spawned: CriticalNativeA xuid: , pfid: 
+[2026-10-29 00:55:28:177 INFO] Player Spawned: CriticalNativeB xuid: , pfid: 
+[2026-10-29 00:55:35:518 WARN] [Scripting] [ECONOMY_RECEIPT]{"probe":"native-remaining-powers-v1","status":"PASS","cases":[{"id":"tier4_control","hits":[{"damage":7,"targetRawHealth":13,"cause":"entityAttack","onGround":true,"falling":false,"climbing":false,"inWater":false,"flying":false,"gliding":false,"sprinting":false,"velocityY":0,"blindness":false}],"meleeEvents":1,"preAttack":{"onGround":true,"falling":false,"velocityY":0},"attackAccepted":true,"criticalConsumed":false,"slownessApplied":false,"healthAfter":13,"fireTicks":0},{"id":"tier5_flame","hits":[{"damage":7,"targetRawHealth":13,"cause":"entityAttack","onGround":true,"falling":false,"climbing":false,"inWater":false,"flying":false,"gliding":false,"sprinting":false,"velocityY":0,"blindness":false}],"meleeEvents":1,"preAttack":{"onGround":true,"falling":false,"velocityY":0},"attackAccepted":true,"criticalConsumed":false,"slownessApplied":false,"healthAfter":13,"fireTicks":38,"healthAfterBurn":12},{"id":"tier7_critical_flame","hits":[{"damage":10.5,"targetRawHealth":8.5,"cause":"entityAttack","onGround":false,"falling":true,"climbing":false,"inWater":false,"flying":false,"gliding":false,"sprinting":false,"velocityY":-0.078399658203125,"blindness":false}],"meleeEvents":1,"preAttack":{"onGround":false,"falling":true,"velocityY":-0.078399658203125},"attackAccepted":true,"criticalConsumed":true,"slownessApplied":true,"slownessDuration":30,"healthAfter":8.5,"fireTicks":38,"healthAfterBurn":7.5}],"errors":[],"portAndMeleeIntegrationOnly":true,"clientRenderingQualified":false,"privateParticleVisibilityQualified":false,"installedPvpAuthorizationQualified":false,"liveWorldModified":false,"privateParticleApiAccepted":true}
+

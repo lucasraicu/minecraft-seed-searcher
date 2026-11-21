@@ -1,0 +1,96 @@
+{
+  "feasible": true,
+  "actual_signals": [
+    {
+      "signal": "_applyVerificationResult status branch",
+      "scope": "internal method parameter",
+      "values": [
+        "verified",
+        "code_not_found",
+        "gamertag_mismatch",
+        "room_mismatch"
+      ],
+      "authoritative_for_account_link": true,
+      "externally_observable": false
+    },
+    {
+      "signal": "player.sendMessage(t(lang, 'verify_success'))",
+      "scope": "client chat display",
+      "authoritative_for_account_link": true,
+      "externally_observable": false
+    },
+    {
+      "signal": "Scoreboard objective 'vcmc_voice'",
+      "scope": "world scoreboard",
+      "values": {
+        "-3": "deafened",
+        "-2": "disconnected",
+        "-1": "muted (off)",
+        "0": "connected idle",
+        "1..64": "speaking volume level"
+      },
+      "authoritative_for_account_link": false,
+      "note": "Indicates WebRTC/mic connection only; does not require or prove /vcmc:verify account linking; can be manipulated by any scriptevent/radar sync command"
+    },
+    {
+      "signal": "Title HUD ('vcmc_on;', 'vcmc_off;', 'vcmc_deaf;', 'vcmc_di;')",
+      "scope": "client title display",
+      "authoritative_for_account_link": false,
+      "note": "Reflects mic connection state only"
+    },
+    {
+      "signal": "NameTag prefix icons (\\uE700, \\uE701, \\uE703, \\uE704, \\uE705)",
+      "scope": "entity nametag",
+      "authoritative_for_account_link": false,
+      "note": "Reflects mic/speaking state only"
+    },
+    {
+      "signal": "Dynamic Properties (player)",
+      "scope": "none",
+      "authoritative_for_account_link": false,
+      "note": "Zero player dynamic property reads or writes exist in vcmc_logic.js"
+    },
+    {
+      "signal": "Script Events (server-origin)",
+      "scope": "system.sendScriptEvent",
+      "authoritative_for_account_link": false,
+      "note": "Only 'vcmc:stt_final' exists in codebase; no event is emitted on account link"
+    }
+  ],
+  "proposed_contract": {
+    "dynamic_property": {
+      "target": "Player",
+      "identifier": "vcmc:account_linked",
+      "type": "boolean",
+      "persistence": "survives reconnects and world reloads",
+      "read_method": "player.getDynamicProperty('vcmc:account_linked') === true"
+    },
+    "script_event": {
+      "event_id": "vcmc:account_linked",
+      "payload": "JSON string: {\"player\":\"<gamertag>\",\"status\":\"verified\"}",
+      "direction": "server-origin broadcast",
+      "subscribe_method": "system.afterEvents.scriptEventReceive.subscribe(ev => { if (ev.id === 'vcmc:account_linked') { ... } })"
+    },
+    "anti_spoof_guarantee": "Signal is emitted ONLY after _applyVerificationResult verifies that the incoming result code matches an active code stored in this.pendingVerifications for that specific player gamertag (60s expiry)."
+  },
+  "exact_patch_if_feasible": [
+    {
+      "file": "reviews/addon-remediation-2026-10-24/vendor-evidence/vcmc_logic.js",
+      "old": "const _0x14a837={'verified':'verify_success','code_not_found':'verify_code_not_found','gamertag_mismatch':'verify_gamertag_mismatch','room_mismatch':'verify_room_mismatch'};return _0x63e754['sendMessage'](_0x2fbcb9,t(this['langOf'](_0x2fbcb9),_0x14a837[_0x313797?.['status']]||'verify_failed',_0x313797?.['status']==='gamertag_mismatch'?{'minecraft':_0x2fbcb9['name']}:undefined),!![]),!![];",
+      "new": "const _0x14a837={'verified':'verify_success','code_not_found':'verify_code_not_found','gamertag_mismatch':'verify_gamertag_mismatch','room_mismatch':'verify_room_mismatch'};if(_0x313797?.['status']==='verified'){try{_0x2fbcb9['setDynamicProperty']('vcmc:account_linked',!![]);}catch(_e){};try{system['sendScriptEvent']('vcmc:account_linked',JSON['stringify']({'player':_0x2fbcb9['name'],'status':'verified'}));}catch(_e){}}return _0x63e754['sendMessage'](_0x2fbcb9,t(this['langOf'](_0x2fbcb9),_0x14a837[_0x313797?.['status']]||'verify_failed',_0x313797?.['status']==='gamertag_mismatch'?{'minecraft':_0x2fbcb9['name']}:undefined),!![]),!![];"
+    }
+  ],
+  "limitations": [
+    "Unpatched vendor VCMC 2.2.4 provides no API, property, or event for account link; milestone 2 cannot be automated without this patch or manual operator attestation.",
+    "Mic connection ('vcmc_voice' scoreboard >= -1) must NOT be used as a proxy for account link; guests can connect voice without account verification, and radar sync commands can be sent without /vcmc:verify.",
+    "Verification requires the companion app relay to be online to consume the verification queue and downlink the result; if the companion is offline, codes expire after 60,000ms.",
+    "The patch must be applied to the active behavior pack script (`vcmc_logic.js`) deployed on BDS, rather than an external wrapper, because _0x63e754 is private to the bundle."
+  ],
+  "tests_needed": [
+    "Positive verification test: run /vcmc:verify with valid code, simulate companion downlink vr with status 'verified', verify player dynamic property 'vcmc:account_linked' becomes true and scriptevent 'vcmc:account_linked' is received.",
+    "Negative / timeout test: simulate downlink vr after 60s expiration or with mismatched code, assert verification is rejected and property/event are not set.",
+    "Negative / spoof test: emit scriptevent directly without prior /vcmc:verify in queue, assert rejected by pendingVerifications check.",
+    "Disassociation test: connect voice (receiveVoiceState 'on' or radar-sync), assert 'vcmc_voice' scoreboard updates to 0 but 'vcmc:account_linked' remains unset.",
+    "Persistence test: confirm player.getDynamicProperty('vcmc:account_linked') remains true after player disconnect and reconnect."
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "backup": "/Users/lucasraicu/Downloads/minecraft-economy-mobile-test-20261024/backup-before-bank-redesign-20261025T050703Z",
+  "created_utc": "20261025T050703Z",
+  "container": "economy-mobile-test-20261024",
+  "state": "stopped for bounded isolated probes",
+  "immutable_source_archives": true,
+  "packs_config_world_copied": true,
+  "source_snapshot": "/Users/lucasraicu/Downloads/minecraft-economy-mobile-test-20261024/backup-before-bank-redesign-20261025T050703Z/source-economy"
+}

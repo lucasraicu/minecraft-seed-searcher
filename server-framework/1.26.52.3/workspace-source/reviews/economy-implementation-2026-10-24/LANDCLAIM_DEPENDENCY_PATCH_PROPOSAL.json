@@ -1,0 +1,27 @@
+{
+  "status": "authorized_disposable_test_only",
+  "archive": "The land claim Addon[4.0.0].mcaddon",
+  "bp_header_uuid": "3a50d43c-7306-4b15-8e24-7f925e365105",
+  "version": [
+    4,
+    0,
+    0
+  ],
+  "changes": [
+    {
+      "module_name": "@minecraft/server",
+      "before": "2.10.0-beta",
+      "after": "2.11.0-beta"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "before": "2.2.0-beta",
+      "after": "2.3.0-beta"
+    }
+  ],
+  "scope": "Disposable compatibility copy only; original archives and live installation preserved; no redistribution authorization inferred",
+  "evidence": "FULL_STACK_BDS_2.json and fullstack-2/bds_logs.txt",
+  "license": "No license terms identified in supplied archive; inspect publisher terms before distributing any derived third-party pack",
+  "consequence": "Version retarget does not prove removed/changed APIs compatible; actual boot and client claim/protection tests required",
+  "authorization": "User Continue in response to scoped two-field disposable-copy proposal and pending question"
+}

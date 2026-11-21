@@ -1,0 +1,981 @@
+{
+   "resource_pack_name": "RDL",
+   "texture_name": "atlas.items",
+   "texture_data": {
+      "rdl_sea_torch": {
+         "textures": "textures/blocks/torch/sea_torch"
+      },
+      "rdl_light_gray_torch": {
+         "textures": "textures/blocks/torch/light_gray_torch"
+      },
+      "rdl_gray_torch": {
+         "textures": "textures/blocks/torch/gray_torch"
+      },
+      "rdl_black_torch": {
+         "textures": "textures/blocks/torch/black_torch"
+      },
+      "rdl_brown_torch": {
+         "textures": "textures/blocks/torch/brown_torch"
+      },
+      "rdl_red_torch": {
+         "textures": "textures/blocks/torch/red_torch"
+      },
+      "rdl_orange_torch": {
+         "textures": "textures/blocks/torch/orange_torch"
+      },
+      "rdl_yellow_torch": {
+         "textures": "textures/blocks/torch/yellow_torch"
+      },
+      "rdl_green_torch": {
+         "textures": "textures/blocks/torch/green_torch"
+      },
+      "rdl_cyan_torch": {
+         "textures": "textures/blocks/torch/cyan_torch"
+      },
+      "rdl_light_blue_torch": {
+         "textures": "textures/blocks/torch/light_blue_torch"
+      },
+      "rdl_blue_torch": {
+         "textures": "textures/blocks/torch/blue_torch"
+      },
+      "rdl_purple_torch": {
+         "textures": "textures/blocks/torch/purple_torch"
+      },
+      "rdl_magenta_torch": {
+         "textures": "textures/blocks/torch/magenta_torch"
+      },
+      "rdl_pink_torch": {
+         "textures": "textures/blocks/torch/pink_torch"
+      },
+      "rdl_white_torch": {
+         "textures": ["textures/blocks/torch/white_torch"]
+      },
+      "rdl_lime_torch": {
+         "textures": ["textures/blocks/torch/lime_torch"]
+      },
+      "rdl_miner_netherite_helmet": {
+         "textures": ["textures/items/helmets/netherite"]
+      },
+      "rdl_miner_diamond_helmet": {
+         "textures": ["textures/items/helmets/diamond"]
+      },
+      "rdl_miner_iron_helmet": {
+         "textures": ["textures/items/helmets/iron"]
+      },
+      "rdl_miner_copper_helmet": {
+         "textures": ["textures/items/helmets/copper"]
+      },
+      "rdl_miner_turtle_helmet": {
+         "textures": ["textures/items/helmets/turtle"]
+      },
+      "rdl_miner_golden_helmet": {
+         "textures": ["textures/items/helmets/golden"]
+      },
+      "rdl_miner_chainmail_helmet": {
+         "textures": ["textures/items/helmets/chainmail"]
+      },
+      "rdl_miner_leather_helmet": {
+         "textures": ["textures/items/helmets/leather"]
+      },
+      "rdl_miner_diamond_white_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/diamond",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#white"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_diamond_light_gray_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/diamond",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#light_gray"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_diamond_gray_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/diamond",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#gray"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_diamond_black_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/diamond",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#black"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_diamond_brown_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/diamond",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#brown"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_diamond_red_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/diamond",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#red"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_diamond_orange_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/diamond",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#orange"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_diamond_yellow_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/diamond",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#yellow"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_diamond_lime_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/diamond",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#lime"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_diamond_green_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/diamond",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#green"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_diamond_cyan_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/diamond",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#cyan"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_diamond_light_blue_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/diamond",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#light_blue"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_diamond_blue_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/diamond",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#blue"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_diamond_purple_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/diamond",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#purple"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_diamond_magenta_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/diamond",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#magenta"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_diamond_pink_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/diamond",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#pink"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_diamond_redstone_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/diamond",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#redstone"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_diamond_soul_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/diamond",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#soul"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_diamond_sea_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/diamond",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#sea"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_diamond_copper_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/diamond",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#copper"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_netherite_white_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/netherite",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#white"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_netherite_light_gray_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/netherite",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#light_gray"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_netherite_gray_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/netherite",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#gray"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_netherite_black_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/netherite",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#black"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_netherite_brown_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/netherite",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#brown"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_netherite_red_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/netherite",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#red"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_netherite_orange_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/netherite",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#orange"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_netherite_yellow_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/netherite",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#yellow"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_netherite_lime_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/netherite",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#lime"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_netherite_green_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/netherite",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#green"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_netherite_cyan_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/netherite",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#cyan"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_netherite_light_blue_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/netherite",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#light_blue"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_netherite_blue_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/netherite",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#blue"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_netherite_purple_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/netherite",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#purple"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_netherite_magenta_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/netherite",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#magenta"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_netherite_pink_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/netherite",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#pink"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_netherite_redstone_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/netherite",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#redstone"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_netherite_soul_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/netherite",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#soul"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_netherite_sea_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/netherite",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#sea"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_netherite_copper_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/netherite",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#copper"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_iron_white_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/iron",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#white"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_iron_light_gray_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/iron",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#light_gray"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_iron_gray_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/iron",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#gray"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_iron_black_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/iron",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#black"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_iron_brown_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/iron",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#brown"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_iron_red_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/iron",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#red"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_iron_orange_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/iron",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#orange"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_iron_yellow_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/iron",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#yellow"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_iron_lime_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/iron",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#lime"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_iron_green_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/iron",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#green"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_iron_cyan_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/iron",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#cyan"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_iron_light_blue_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/iron",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#light_blue"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_iron_blue_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/iron",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#blue"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_iron_purple_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/iron",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#purple"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_iron_magenta_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/iron",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#magenta"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_iron_pink_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/iron",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#pink"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_iron_redstone_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/iron",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#redstone"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_iron_soul_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/iron",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#soul"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_iron_sea_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/iron",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#sea"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_iron_copper_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/iron",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#copper"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_copper_white_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/copper",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#white"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_copper_light_gray_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/copper",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#light_gray"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_copper_gray_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/copper",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#gray"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_copper_black_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/copper",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#black"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_copper_brown_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/copper",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#brown"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_copper_red_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/copper",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#red"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_copper_orange_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/copper",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#orange"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_copper_yellow_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/copper",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#yellow"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_copper_lime_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/copper",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#lime"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_copper_green_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/copper",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#green"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_copper_cyan_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/copper",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#cyan"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_copper_light_blue_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/copper",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#light_blue"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_copper_blue_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/copper",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#blue"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_copper_purple_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/copper",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#purple"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_copper_magenta_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/copper",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#magenta"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_copper_pink_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/copper",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#pink"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_copper_redstone_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/copper",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#redstone"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_copper_soul_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/copper",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#soul"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_copper_sea_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/copper",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#sea"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_copper_copper_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/copper",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#copper"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_golden_white_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/golden",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#white"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_golden_light_gray_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/golden",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#light_gray"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_golden_gray_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/golden",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#gray"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_golden_black_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/golden",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#black"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_golden_brown_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/golden",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#brown"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_golden_red_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/golden",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#red"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_golden_orange_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/golden",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#orange"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_golden_yellow_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/golden",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#yellow"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_golden_lime_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/golden",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#lime"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_golden_green_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/golden",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#green"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_golden_cyan_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/golden",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#cyan"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_golden_light_blue_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/golden",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#light_blue"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_golden_blue_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/golden",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#blue"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_golden_purple_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/golden",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#purple"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_golden_magenta_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/golden",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#magenta"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_golden_pink_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/golden",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#pink"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_golden_redstone_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/golden",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#redstone"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_golden_soul_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/golden",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#soul"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_golden_sea_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/golden",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#sea"
+            }
+         ],
+         "additive": true
+      },
+      "rdl_miner_golden_copper_helmet": {
+         "textures": [
+            "textures/items/helmets/dyeable_icons/golden",
+            {
+               "path": "textures/items/helmets/dyeable_icons/torch/#copper"
+            }
+         ],
+         "additive": true
+      }
+   }
+}

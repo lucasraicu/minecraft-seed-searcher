@@ -1,0 +1,72 @@
+{
+  "status": "PASS",
+  "run_id": "bdf30d586656",
+  "image": {
+    "name": "bedrock-verification-poc:1.26.60.6",
+    "id": "sha256:83500bb2c4b8cbd7a1a796fa3ae88b82a3e88264b3ec38973059c594328c64a2",
+    "prefix_verified": true
+  },
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "native-map-item-capability-v1",
+    "status": "PASS",
+    "checks": {
+      "nativeMapOriginalCreatedByUse": true,
+      "nativeMapOriginalInWitness": true
+    },
+    "errors": [],
+    "fixtureOnly": true,
+    "clientTested": false,
+    "finalTownSnapshot": false,
+    "nativeUseAccepted": true,
+    "observedItems": [
+      {
+        "slot": 0,
+        "type": "minecraft:filled_map",
+        "count": 1
+      }
+    ],
+    "witness": {
+      "dimension": "minecraft:overworld",
+      "x": 10,
+      "y": 75,
+      "z": 8,
+      "slot": 0
+    }
+  },
+  "errors": [],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 12.61,
+    "cumulative_sec": 14400.7,
+    "cap_sec": 15000,
+    "exceeded": false,
+    "campaign_id": "competitive-survival-2026-10-28"
+  },
+  "pairedBackupPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-competitive-3a17ec6901",
+  "pairedBackupManifestSha256": "c72080b9796a4d72c322e4835f37b2728260d292dc530fb990f5df6bb7ac9ce1",
+  "inputs": {
+    "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-framework/1.26.60.6/source/reviews/competitive-survival-2026-10-28/map_native_capability.js": "4d36005303a2e3599b38bf5efd15832635d18e07be5d648effdd5c208b27ca8b",
+    "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-framework/1.26.60.6/source/reviews/competitive-survival-2026-10-28/map_native_capability.py": "65003c70be1e17bc1c581fddca47d0144fc5fe9848acccbce29dc9d905c05a85",
+    "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-framework/1.26.60.6/source/server-addons/economy/tools/bedrock/harness.py": "315242cc9eb3323954470958a34fec9b11e3659ce0d01d514e4614e515ef9f4d",
+    "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-framework/1.26.60.6/source/reviews/colosseum-fix-implementation-2026-10-26/stopped_native_backup.py": "536cf2c840f31aa87d4a8fa301c143fdda9d84abfa3d0eab39c1aa86ef854037",
+    "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-framework/1.26.60.6/runtime/IMAGE.json": "ee49b458afc976e055b700caf6fa2f3a4788bb5d20e8bb88b07647515b06c916",
+    "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/bank-layout-probe-1/worlds/Bedrock level/level.dat": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729"
+  },
+  "imagePinned": {
+    "name": "bedrock-verification-poc:1.26.60.6",
+    "id": "sha256:83500bb2c4b8cbd7a1a796fa3ae88b82a3e88264b3ec38973059c594328c64a2",
+    "created": "2026-10-29T00:37:05.00140686Z",
+    "downloadLock": "DOWNLOAD_LOCK.json",
+    "baseImageId": "sha256:cf479afd0ab8a8bb095f7aa71fd42064cf5ba7aff6c8a8f4f5503aac826511d8"
+  },
+  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-map-capability-58ed5718",
+  "clientTested": false,
+  "finalTownSnapshot": false
+}

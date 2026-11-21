@@ -1,0 +1,60 @@
+{
+  "emptyValidation": {
+    "entities": 0,
+    "itemMovingBlocks": 0,
+    "itemPayloads": 0,
+    "occupiedInventories": 0
+  },
+  "fixtures": {
+    "counterBaysCount": 5,
+    "customerChairsCount": 15,
+    "quartzWallBlocksCount": 140,
+    "staffChairsCount": 15,
+    "wallsVerified": true
+  },
+  "kind": "remodeled-bank-candidate-manifest",
+  "provenance": {
+    "approvedChangesCount": 61,
+    "candidateSha256": "83f1bcdf52efe65c60f20e9887b955df632e98801c9024d469e48e378d942a9a",
+    "canonicalSourceSha256": "e572d384b4d7a72a5527d0adaa2b883e446587729bdf7c2912fbfebbd0f3cfbe",
+    "emptyInputSha256": "2c5f18278afa3ecd7c02190899827fa480239550ae0532ba2dfd22b13023e2b7",
+    "metadataDeletionsCount": 31,
+    "preservedCustomerChairsCount": 15,
+    "preservedQuartzBackingBlocks": 140,
+    "preservedStaffChairsCount": 15
+  },
+  "qualification": {
+    "activeConfigPromoted": false,
+    "mapGridCoverageQualified": false,
+    "nativeBdsVerified": false,
+    "runtimePipelineWired": false
+  },
+  "remodelDiffSummary": {
+    "groupCounts": {
+      "extra_removals": 3,
+      "group1_front_benches": 40,
+      "group2_freestanding": 10,
+      "group3_atm_tickets": 8
+    },
+    "layerChangedCounts": {
+      "0": 61
+    },
+    "obsoleteMetadataDeleted": 31,
+    "replacedWithAir": 57,
+    "replacedWithQuartz": 4,
+    "totalModified": 61
+  },
+  "schemaVersion": 1,
+  "status": "native-unqualified",
+  "structure": {
+    "dimensions": {
+      "height": 32,
+      "length": 37,
+      "width": 33
+    },
+    "file": "bank-runtime-remodeled.mcstructure",
+    "identifier": "economy:bank_runtime_remodeled",
+    "sha256": "83f1bcdf52efe65c60f20e9887b955df632e98801c9024d469e48e378d942a9a",
+    "sizeBytes": 216100
+  }
+}

@@ -1,0 +1,130 @@
+def validate_mcstructure_data(data: bytes, base_dir: Path | None = None) -> dict:
+    if not isinstance(data, (bytes, bytearray)):
+        raise ValueError("MCStructure data must be bytes")
+    reader_cls = _load_nbt_reader(base_dir)
+    reader = reader_cls(bytes(data), tolerant=False)
+    root_parsed = reader.parse_root(strict_eof=True)
+    if isinstance(root_parsed, tuple) and len(root_parsed) == 2:
+        _, root_dict = root_parsed
+    elif isinstance(root_parsed, dict):
+        root_dict = root_parsed
+    else:
+        raise ValueError("MCStructure root tag must be a TAG_Compound dictionary")
+    if not isinstance(root_dict, dict):
+        raise ValueError("MCStructure root tag must be a TAG_Compound dictionary")
+
+    def _get_entry(comp: dict, key: str, expected_type: int | None = None):
+        if "compound_get" in globals() and callable(globals()["compound_get"]):
+            val = globals()["compound_get"](comp, key)
+        else:
+            val = comp.get(key)
+        if val is None:
+            raise ValueError(f"MCStructure missing required tag '{key}'")
+        if not isinstance(val, tuple) or len(val) != 2 or not isinstance(val[0], int):
+            raise ValueError(f"MCStructure tag '{key}' must be typed (tag_type, payload) tuple")
+        t, payload = val
+        if expected_type is not None and t != expected_type:
+            raise ValueError(f"MCStructure tag '{key}' expected type {expected_type}, got {t}")
+        return t, payload
+
+    # format_version must be actual TAG_Int (type 3) with value 2
+    _, fv = _get_entry(root_dict, "format_version", 3)
+    if not isinstance(fv, int) or isinstance(fv, bool) or fv != 2:
+        raise ValueError(f"MCStructure format_version must be TAG_Int 2, got {fv}")
+
+    # size: TAG_List (type 9) of TAG_Int (type 3) [33, 32, 37]
+    _, size_payload = _get_entry(root_dict, "size", 9)
+    if not isinstance(size_payload, tuple) or len(size_payload) != 2:
+        raise ValueError("MCStructure size TAG_List payload must be (elem_type, items)")
+    st, s_items = size_payload
+    if st != 3:
+        raise ValueError(f"MCStructure size elements must be TAG_Int (3), got {st}")
+    if not isinstance(s_items, (list, tuple)) or len(s_items) != 3:
+        raise ValueError(f"MCStructure size must contain 3 ints, got {s_items}")
+    size = [x[1] if (isinstance(x, tuple) and len(x) == 2 and isinstance(x[0], int)) else x for x in s_items]
+    if not all(isinstance(x, int) and not isinstance(x, bool) for x in size):
+        raise ValueError(f"MCStructure size entries must be ints, got {size}")
+    if size != CANONICAL_DIMENSIONS:
+        raise ValueError(f"MCStructure dimensions mismatch: expected {CANONICAL_DIMENSIONS}, got {size}")
+
+    # structure_world_origin: TAG_List (type 9) of TAG_Int (type 3) length 3
+    _, orig_payload = _get_entry(root_dict, "structure_world_origin", 9)
+    if not isinstance(orig_payload, tuple) or len(orig_payload) != 2:
+        raise ValueError("MCStructure origin TAG_List payload must be (elem_type, items)")
+    ot, o_items = orig_payload
+    if ot != 3:
+        raise ValueError(f"MCStructure origin elements must be TAG_Int (3), got {ot}")
+    if not isinstance(o_items, (list, tuple)) or len(o_items) != 3:
+        raise ValueError(f"MCStructure origin must contain 3 ints, got {o_items}")
+    origin = [x[1] if (isinstance(x, tuple) and len(x) == 2 and isinstance(x[0], int)) else x for x in o_items]
+    if not all(isinstance(x, int) and not isinstance(x, bool) for x in origin):
+        raise ValueError(f"MCStructure origin entries must be ints, got {origin}")
+
+    # structure: TAG_Compound (type 10)
+    _, structure = _get_entry(root_dict, "structure", 10)
+    if not isinstance(structure, dict):
+        raise ValueError("MCStructure 'structure' payload must be a dict")
+
+    # palette.default.block_palette: TAG_Compound -> TAG_Compound -> TAG_List of TAG_Compound
+    _, palette_comp = _get_entry(structure, "palette", 10)
+    if not isinstance(palette_comp, dict):
+        raise ValueError("MCStructure 'palette' payload must be a dict")
+    _, default_pal = _get_entry(palette_comp, "default", 10)
+    if not isinstance(default_pal, dict):
+        raise ValueError("MCStructure default palette payload must be a dict")
+    _, bp_payload = _get_entry(default_pal, "block_palette", 9)
+    if not isinstance(bp_payload, tuple) or len(bp_payload) != 2:
+        raise ValueError("MCStructure block_palette payload must be (elem_type, items)")
+    bp_type, palette = bp_payload
+    if bp_type != 10:
+        raise ValueError(f"MCStructure block_palette elements must be TAG_Compound (10), got {bp_type}")
+    if not isinstance(palette, (list, tuple)) or len(palette) == 0:
+        raise ValueError("MCStructure missing or empty block_palette")
+    palette_size = len(palette)
+
+    # block_indices: TAG_List of TAG_List of TAG_Int, 2 layers, each 39072 ints
+    vol = CANONICAL_VOLUME
+    _, bi_payload = _get_entry(structure, "block_indices", 9)
+    if not isinstance(bi_payload, tuple) or len(bi_payload) != 2:
+        raise ValueError("MCStructure block_indices payload must be (elem_type, items)")
+    bi_type, layers = bi_payload
+    if bi_type != 9:
+        raise ValueError(f"MCStructure block_indices elements must be TAG_List (9), got {bi_type}")
+    if not isinstance(layers, (list, tuple)) or len(layers) != 2:
+        raise ValueError(f"MCStructure block_indices must have exactly 2 layers, got {len(layers) if isinstance(layers, (list, tuple)) else 'non-list'}")
+
+    for layer_idx, layer_raw in enumerate(layers):
+        l_payload = layer_raw[1] if (isinstance(layer_raw, tuple) and len(layer_raw) == 2 and layer_raw[0] == 9) else layer_raw
+        if not isinstance(l_payload, tuple) or len(l_payload) != 2:
+            raise ValueError(f"Block indices layer {layer_idx} payload must be (elem_type, items)")
+        lt, indices = l_payload
+        if lt != 3:
+            raise ValueError(f"Block indices layer {layer_idx} elements must be TAG_Int (3), got {lt}")
+        if not isinstance(indices, (list, tuple)):
+            raise ValueError(f"Block indices layer {layer_idx} is not a list/tuple")
+        if len(indices) != vol:
+            raise ValueError(f"Block indices layer {layer_idx} length {len(indices)} != volume {vol}")
+        for idx_val in indices:
+            idx = idx_val[1] if (isinstance(idx_val, tuple) and len(idx_val) == 2 and isinstance(idx_val[0], int)) else idx_val
+            if not isinstance(idx, int) or isinstance(idx, bool):
+                raise ValueError(f"Block index in layer {layer_idx} is not an int: {idx}")
+            if idx != -1 and not (0 <= idx < palette_size):
+                raise ValueError(f"Block index {idx} out of palette bounds [-1, {palette_size - 1}]")
+
+    # entities: TAG_List of TAG_Compound
+    _, ent_payload = _get_entry(structure, "entities", 9)
+    if not isinstance(ent_payload, tuple) or len(ent_payload) != 2:
+        raise ValueError("MCStructure entities payload must be (elem_type, items)")
+    ent_type, entities = ent_payload
+    if ent_type not in (0, 10):
+        raise ValueError(f"MCStructure entities elements must be TAG_Compound (10) or TAG_End (0), got {ent_type}")
+    if not isinstance(entities, (list, tuple)):
+        raise ValueError("MCStructure entities must be list/tuple")
+
+    return {
+        "format_version": fv,
+        "size": size,
+        "structure_world_origin": origin,
+        "palette_count": palette_size,
+        "entities_count": len(entities),
+    }

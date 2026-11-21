@@ -1,0 +1,16 @@
+import {createRequire} from 'node:module';
+import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+import {resolve,dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
+const base=resolve(dirname(fileURLToPath(import.meta.url)),'..'),root=resolve(base,'source'),out=resolve(root,'reviews/framework-1.26.60.6-qualification');
+const phase=process.argv[2],entries={auction_capture:'native_isolated_auction_probe.js',auction_restore:'native_current_auction_restore_probe.js',storage:'native_storage_claims_probe.js',remaining_powers:'native_remaining_powers_probe.js',absorption:'native_approved_absorption_probe.js',grave:'native_grave_round_trip_probe.js',arena:'native_arena_two_versus_two_probe.js'};
+const entry=entries[phase]?resolve(root,'server-addons/economy/tools/bedrock',entries[phase]):phase==='screens'?resolve(root,'reviews/bank-wall-screens-2026-10-28/native_probe.ts'):phase==='civic'?resolve(root,'reviews/bank-runtime-integration-2026-10-28/native_probe.ts'):phase==='rotations'?resolve(root,'reviews/civic-admin-placement-2026-10-28/native_rotations.js'):phase==='fullstack'||phase==='fullstack_restore'?resolve(base,'runtime/fullstack_probe.js'):undefined;
+if(!entry)throw Error('Unknown migration phase');
+mkdirSync(out,{recursive:true});const req=createRequire(resolve(root,'server-addons/economy/package.json')),outfile=resolve(out,phase+'_bundle.js');
+const build=req('esbuild').buildSync({absWorkingDir:root,entryPoints:[entry],outfile,bundle:true,platform:'neutral',format:'esm',target:'es2022',external:['@minecraft/server','@minecraft/server-ui','@minecraft/server-gametest'],metafile:true});
+const inputs=Object.fromEntries(Object.keys(build.metafile.inputs).map(p=>[p,createHash('sha256').update(readFileSync(resolve(root,p))).digest('hex')]));
+const productionInputs=Object.keys(inputs).filter(p=>p.startsWith('server-addons/economy/src/'));
+const manifest={phase,bundleSha256:createHash('sha256').update(readFileSync(outfile)).digest('hex'),inputs,productionInputs,auctionInputs:productionInputs,image:'bedrock-verification-poc:1.26.60.6'};
+writeFileSync(resolve(out,'SOURCE_'+phase+'.json'),JSON.stringify(manifest,null,2)+'\n');
+console.log(JSON.stringify({phase,inputs:Object.keys(inputs).length,productionInputs:productionInputs.length,bundleSha256:manifest.bundleSha256}));

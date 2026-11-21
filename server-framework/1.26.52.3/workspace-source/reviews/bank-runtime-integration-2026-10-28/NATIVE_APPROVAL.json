@@ -1,0 +1,58 @@
+{
+  "scope": "civic-bank-template-v1",
+  "approved": true,
+  "source": "User: i approve of all checks and then make the town land claim customizable by being able to manually placing two corners",
+  "maximumRuns": 3,
+  "maximumTimeoutSeconds": 35,
+  "usedRuns": 3,
+  "capUnchangedSeconds": 6257.79,
+  "stopAfterFirstPass": true,
+  "lastStatus": "PASS",
+  "attempts": [
+    {
+      "result": "FAIL",
+      "budget": {
+        "category": "automated",
+        "charged_sec": 12.65,
+        "cumulative_sec": 5935.83,
+        "cap_sec": 6257.79,
+        "exceeded": false,
+        "campaign_id": "combat-finance-capabilities-2026-10-26"
+      },
+      "scratch": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/civic-bank-template-0306c29391"
+    },
+    {
+      "result": "FAIL",
+      "budget": {
+        "category": "automated",
+        "charged_sec": 13.83,
+        "cumulative_sec": 5949.66,
+        "cap_sec": 6257.79,
+        "exceeded": false,
+        "campaign_id": "combat-finance-capabilities-2026-10-26"
+      },
+      "scratch": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/civic-bank-template-ddefcadca5"
+    },
+    {
+      "result": "PASS",
+      "budget": {
+        "category": "automated",
+        "charged_sec": 13.8,
+        "cumulative_sec": 5963.46,
+        "cap_sec": 6257.79,
+        "exceeded": false,
+        "campaign_id": "combat-finance-capabilities-2026-10-26"
+      },
+      "scratch": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/civic-bank-template-7cea78fd07"
+    }
+  ],
+  "amendments": [
+    {
+      "source": "User: I approve (reply to one additional native retry request)",
+      "additionalRuns": 1,
+      "maximumTimeoutSeconds": 35,
+      "capUnchangedSeconds": 6257.79,
+      "scope": "Existing corrected civic-bank-template-v1 check only; stop after first PASS"
+    }
+  ]
+}

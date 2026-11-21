@@ -1,0 +1,70 @@
+{
+	"format_version": "1.21.0",
+	"minecraft:entity": {
+		"description": {
+			"identifier": "pntmc:only_head",
+			"is_spawnable": false,
+			"is_summonable": true,
+			"is_experimental": false,
+			"properties": {
+				"pntmc:skin": {
+					"type": "int",
+					"range": [0, 2],
+					"default": 0,
+					"client_sync": true
+				},
+				"pntmc:anim": {
+					"type": "int",
+					"range": [0, 2],
+					"default": 0,
+					"client_sync": true
+				},
+				"pntmc:mode": {
+					"type": "int",
+					"range": [0, 1],
+					"default": 0,
+					"client_sync": true
+				}
+			}
+		},
+		"component_groups": {
+			"pntmc:despawn": { "minecraft:instant_despawn": {} },
+			"pntmc:water_scare": {
+				"minecraft:fire_immune": {},
+				"minecraft:breathable": {
+					"breathes_air": true,
+					"breathes_water": true,
+					"breathes_lava": true,
+					"generates_bubbles": false
+				},
+				"minecraft:timer": {
+					"looping": false,
+					"time": 5,
+					"time_down_event": { "event": "pntmc:despawn", "target": "self" }
+				}
+			}
+		},
+		"components": {
+			"minecraft:type_family": {
+				"family": ["pntmc", "only_head", "mob"]
+			},
+			"minecraft:health": { "value": 1, "max": 1 },
+			"minecraft:damage_sensor": {
+				"triggers": [{ "cause": "all", "deals_damage": false }]
+			},
+			"minecraft:knockback_resistance": { "value": 1 },
+			"minecraft:collision_box": { "width": 0, "height": 0 },
+			"minecraft:physics": { "has_gravity": false, "has_collision": false },
+			"minecraft:pushable": { "is_pushable": false, "is_pushable_by_piston": false },
+			"minecraft:movement": { "value": 0 },
+			"minecraft:nameable": {}
+		},
+		"events": {
+			"pntmc:despawn": { "add": { "component_groups": ["pntmc:despawn"] } },
+			"pntmc:water_scare": {
+				"set_property": { "pntmc:mode": 1 },
+				"add": { "component_groups": ["pntmc:water_scare"] }
+			}
+		}
+	}
+}

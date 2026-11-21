@@ -1,0 +1,16 @@
+{
+  "resultFile": "NATIVE_TROPHY_AND_REWARD_PORT_PASS_20261027.json",
+  "bundleSha256": "e993497c13dc7e718f2782bf8835d0cb118d6a1760b52ca120a9a3afee2580d9",
+  "inputs": {
+    "server-addons/economy/tools/bedrock/native_power_capabilities_probe.js": "366e9ea4f9a5b90890e33b7927118363f173b23ca1c14ef19067a429112a11bf",
+    "server-addons/economy/src/runtime/combat_effects.ts": "32d6319a6adfabb5f77bb9d06fd622e60e67abfcf8004ce7ebb36359943f6f66",
+    "server-addons/economy/src/runtime/combat_trophies.ts": "0cc03f5510fe3f96f97b30794f30bbb124bcaa937b0bc7411966dc43ac70c747",
+    "server-addons/economy/src/runtime/item_fingerprint.ts": "84fbd800575dd6395c764ffe73dfb22ff8fca1d319663e8515f94e47cdd6e5a3",
+    "server-addons/economy/src/core/bounty_engine.ts": "12cce0f9dc02cb1c8fbff5e004dcbc1715c46f370517f46c65239c95a838815e"
+  },
+  "limitations": [
+    "No interactive client validation",
+    "No end-to-end native financial trophy claim/restart qualification",
+    "Arena absorption and durable Phoenix remain unqualified"
+  ]
+}

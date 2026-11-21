@@ -46,14 +46,8 @@
       "length": 37,
       "width": 33
     },
-    "displays": [
-      {
-        "typeId": "economy:display",
-        "x": 16.5,
-        "y": 4.0,
-        "z": 15.5
-      }
-    ],
+    "displays": [],
+    "enforceStateBinding": true,
     "layoutVersion": 2,
     "name": "economy:bank_empty",
     "overlay": [
@@ -1846,31 +1840,142 @@
         "unitId": "s20C"
       }
     ],
-    "structureHash": "2c5f18278afa3ecd7c02190899827fa480239550ae0532ba2dfd22b13023e2b7",
+    "structureHash": "66b94034a582b124c6fd75f362f86b37d46251872d95e892b387a78b9edb44e2",
     "tellers": [
       {
         "typeId": "economy:teller",
-        "x": 16.5,
-        "y": 2.0,
-        "z": 15.5
+        "x": 11.5,
+        "y": 1,
+        "z": 12.5
+      },
+      {
+        "typeId": "economy:teller",
+        "x": 15.5,
+        "y": 1,
+        "z": 12.5
+      },
+      {
+        "typeId": "economy:teller",
+        "x": 19.5,
+        "y": 1,
+        "z": 12.5
+      },
+      {
+        "typeId": "economy:teller",
+        "x": 23.5,
+        "y": 1,
+        "z": 12.5
+      },
+      {
+        "typeId": "economy:teller",
+        "x": 27.5,
+        "y": 1,
+        "z": 12.5
       }
     ],
     "terminals": [
       {
-        "typeId": "minecraft:enchanting_table",
-        "x": 29,
-        "y": 1,
-        "z": 4
+        "typeId": "economy:market_board",
+        "x": 3,
+        "y": 2,
+        "z": 22
+      },
+      {
+        "typeId": "economy:wealth_board",
+        "x": 31,
+        "y": 2,
+        "z": 22
+      },
+      {
+        "typeId": "economy:job_board",
+        "x": 4,
+        "y": 3,
+        "z": 15
       }
     ],
     "verified": true
   },
-  "layoutSha256": "bcad152bb3d8db7281b4e3171fd48d7bfa54bc9d2ff61d448531f79c1cb1e960",
+  "layoutSha256": "ad54c1649468142da8d4bf47c2370506c2aa1c514ef237b6a59c3f1c1dbe52ec",
   "layoutVersion": 2,
   "sanitization": {
+    "activeDesign": {
+      "benchRemovalCells": 40,
+      "boards": [
+        {
+          "backing": [
+            2,
+            2,
+            22
+          ],
+          "direction": "east",
+          "typeId": "economy:market_board",
+          "x": 3,
+          "y": 2,
+          "z": 22
+        },
+        {
+          "backing": [
+            32,
+            2,
+            22
+          ],
+          "direction": "west",
+          "typeId": "economy:wealth_board",
+          "x": 31,
+          "y": 2,
+          "z": 22
+        },
+        {
+          "backing": [
+            4,
+            3,
+            14
+          ],
+          "direction": "south",
+          "typeId": "economy:job_board",
+          "x": 4,
+          "y": 3,
+          "z": 15
+        }
+      ],
+      "nativeQualified": false,
+      "tellers": [
+        {
+          "typeId": "economy:teller",
+          "x": 11.5,
+          "y": 1,
+          "z": 12.5
+        },
+        {
+          "typeId": "economy:teller",
+          "x": 15.5,
+          "y": 1,
+          "z": 12.5
+        },
+        {
+          "typeId": "economy:teller",
+          "x": 19.5,
+          "y": 1,
+          "z": 12.5
+        },
+        {
+          "typeId": "economy:teller",
+          "x": 23.5,
+          "y": 1,
+          "z": 12.5
+        },
+        {
+          "typeId": "economy:teller",
+          "x": 27.5,
+          "y": 1,
+          "z": 12.5
+        }
+      ]
+    },
     "clearedItemFrames": 23,
     "emptiedInventories": 35,
     "originalAndNormalizedSourcePreserved": true,
+    "remodeledTemplateSha256": "83f1bcdf52efe65c60f20e9887b955df632e98801c9024d469e48e378d942a9a",
     "removedEntities": 20,
     "removedInventoryStacks": 431,
     "replacedBlocks": [
@@ -1894,15 +1999,16 @@
       }
     ],
     "runtimeLoadVerified": false,
+    "runtimePipelineWired": true,
     "sourceSha256": "e572d384b4d7a72a5527d0adaa2b883e446587729bdf7c2912fbfebbd0f3cfbe",
-    "templateSha256": "2c5f18278afa3ecd7c02190899827fa480239550ae0532ba2dfd22b13023e2b7"
+    "templateSha256": "66b94034a582b124c6fd75f362f86b37d46251872d95e892b387a78b9edb44e2"
   },
   "schemaVersion": 1,
   "sourceStructureSha256": "e572d384b4d7a72a5527d0adaa2b883e446587729bdf7c2912fbfebbd0f3cfbe",
   "structure": {
     "file": "bank-empty.mcstructure",
     "identifier": "economy:bank_empty",
-    "sha256": "2c5f18278afa3ecd7c02190899827fa480239550ae0532ba2dfd22b13023e2b7",
-    "sizeBytes": 224448
+    "sha256": "66b94034a582b124c6fd75f362f86b37d46251872d95e892b387a78b9edb44e2",
+    "sizeBytes": 216371
   }
 }

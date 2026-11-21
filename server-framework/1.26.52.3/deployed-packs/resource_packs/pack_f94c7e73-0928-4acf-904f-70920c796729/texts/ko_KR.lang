@@ -1,0 +1,23 @@
+item.iron_miner_helmet.name=철 광부 헬멧
+item.copper_miner_helmet.name=구리 광부 헬멧
+item.netherite_miner_helmet.name=네더라이트 광부 헬멧
+item.golden_miner_helmet.name=금 광부 헬멧
+item.diamond_miner_helmet.name=다이아몬드 광부 헬멧
+item.leather_miner_helmet.name=가죽 광부 헬멧
+
+rdl:itemGroup.name.iron_miner_helmet.name=철 광부 헬멧
+rdl:itemGroup.name.copper_miner_helmet.name=구리 광부 헬멧
+rdl:itemGroup.name.netherite_miner_helmet.name=네더라이트 광부 헬멧
+rdl:itemGroup.name.golden_miner_helmet.name=금 광부 헬멧
+rdl:itemGroup.name.diamond_miner_helmet.name=다이아몬드 광부 헬멧
+rdl:itemGroup.name.leather_miner_helmet.name=가죽 광부 헬멧
+tile.redstone_torch.name=레드스톤 횃불\n§c보조 손으로 이동하려면 아이템을 사용하세요.
+tile.torch.name=횃불\n§c보조 손으로 이동하려면 아이템을 사용하세요.
+tile.copper_torch.name=구리 횃불\n§c보조 손으로 이동하려면 아이템을 사용하세요.
+tile.soul_torch.name=영혼 횃불\n§c보조 손으로 이동하려면 아이템을 사용하세요.
+item.bucketlava.name=용암 양동이\n§c보조 손으로 이동하려면 아이템을 사용하세요.
+
+item.rdl_torch.name=횃불
+item.rdl_redstone_torch.name=레드스톤 횃불
+item.rdl_copper_torch.name=구리 횃불
+item.rdl_soul_torch.name=영혼 횃불

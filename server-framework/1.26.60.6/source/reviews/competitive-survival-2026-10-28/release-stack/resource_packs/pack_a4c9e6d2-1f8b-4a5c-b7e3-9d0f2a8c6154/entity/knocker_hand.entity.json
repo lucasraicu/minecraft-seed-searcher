@@ -1,0 +1,27 @@
+{
+	"format_version": "1.10.0",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "pntmc:knocker_hand",
+			"materials": { "default": "entity_alphatest" },
+			"textures": {
+				"knocker_hand1": "textures/pntmcstalkers/stalkers/knocker_hand1",
+				"knocker_hand2": "textures/pntmcstalkers/stalkers/knocker_hand2"
+			},
+			"geometry": {
+				"hand1": "geometry.pntmc_stalkerhand",
+				"hand2": "geometry.pntmc_stalkerhand"
+			},
+			"render_controllers": ["controller.render.pntmc_knocker_hand"],
+			"animations": {
+				"left": "animation.pntmc_stalkerhand.left"
+			},
+			"scripts": {
+				"scale": "1.0",
+				"animate": [
+					{ "left": "query.property('pntmc:hand_side') < 0" }
+				]
+			}
+		}
+	}
+}

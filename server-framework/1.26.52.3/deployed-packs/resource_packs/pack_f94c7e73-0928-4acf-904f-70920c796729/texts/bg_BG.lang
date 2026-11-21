@@ -1,0 +1,23 @@
+item.iron_miner_helmet.name=Железна миньорска каска
+item.copper_miner_helmet.name=Медна миньорска каска
+item.netherite_miner_helmet.name=Незеритова миньорска каска
+item.golden_miner_helmet.name=Златна миньорска каска
+item.diamond_miner_helmet.name=Диамантена миньорска каска
+item.leather_miner_helmet.name=Кожена миньорска каска
+
+rdl:itemGroup.name.iron_miner_helmet.name=Железна миньорска каска
+rdl:itemGroup.name.copper_miner_helmet.name=Медна миньорска каска
+rdl:itemGroup.name.netherite_miner_helmet.name=Незеритова миньорска каска
+rdl:itemGroup.name.golden_miner_helmet.name=Златна миньорска каска
+rdl:itemGroup.name.diamond_miner_helmet.name=Диамантена миньорска каска
+rdl:itemGroup.name.leather_miner_helmet.name=Кожена миньорска каска
+tile.redstone_torch.name=Редстоун факла\n§cИзползвай предмета за смяна в другата ръка.
+tile.torch.name=Факла\n§cИзползвай предмета за смяна в другата ръка.
+tile.copper_torch.name=Медна факла\n§cИзползвай предмета за смяна в другата ръка.
+tile.soul_torch.name=Факла на душите\n§cИзползвай предмета за смяна в другата ръка.
+item.bucketlava.name=Кофа с лава\n§cИзползвай предмета за смяна в другата ръка.
+
+item.rdl_torch.name=Факла
+item.rdl_redstone_torch.name=Редстоун факла
+item.rdl_copper_torch.name=Медна факла
+item.rdl_soul_torch.name=Факла на душите

@@ -1,0 +1,41 @@
+export interface BlockCoord {
+    readonly x: number;
+    readonly y: number;
+    readonly z: number;
+}
+export interface BlockBounds {
+    readonly min: BlockCoord;
+    readonly max: BlockCoord;
+}
+export interface BankCommissionRecord {
+    readonly commissioned: boolean;
+    readonly origin: BlockCoord;
+    readonly bounds: BlockBounds;
+    readonly structureHash: string;
+    readonly dimension: string;
+    readonly commissionedAt: number;
+    readonly commissionedBy: string;
+}
+export interface LeaderboardEntry {
+    readonly rank: number;
+    readonly accountId: string;
+    readonly displayName: string;
+    readonly coins: number;
+    readonly diamondEquivalent: number;
+}
+export interface DiagnosticsReport {
+    readonly healthy: boolean;
+    readonly totalAccounts: number;
+    readonly totalCoins: number;
+    readonly reserveDiamonds: number;
+    readonly invariantHolds: boolean;
+    readonly discrepancyCoins: number;
+    readonly activeStalls: number;
+    readonly activeLots: number;
+    readonly quarantineCount: number;
+    readonly pendingQuarantineCount: number;
+    readonly currentGeneration: number;
+    readonly shardCount: number;
+    readonly shardBytesUsage: Record<string, number>;
+    readonly warnings: string[];
+}

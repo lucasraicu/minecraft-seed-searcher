@@ -1,0 +1,15 @@
+{
+  "status": "plan_updated_not_gameplay_implemented",
+  "implementation_paused": true,
+  "columns": 20,
+  "market_double_chests_per_column": 3,
+  "job_double_chests_per_column": 1,
+  "nominal_total_slots": 4320,
+  "first_service_reserves_whole_column": true,
+  "spatial_design_owner": "user/operator",
+  "native_pairing_and_ownership_checks_retained": true,
+  "bank_card_pairing_tests_required_not_run": true,
+  "final_optimization_stage_required_not_run": true,
+  "verification": "document links, required contracts, capacity arithmetic and size guard only",
+  "sha256": "7169bc602b60157f1d6b32c02770a78822db7df95494e8febc40b5c4f870cc96"
+}

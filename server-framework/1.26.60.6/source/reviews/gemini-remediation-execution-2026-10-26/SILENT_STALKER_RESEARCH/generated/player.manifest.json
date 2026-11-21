@@ -1,0 +1,14 @@
+{
+  "status": "TEST_ONLY_UNQUALIFIED_NOT_SHIPPED",
+  "sourceSha256": "91d833706b33477293053921af7604c29c687b33e7064130342b37e3b6614434",
+  "prototypeSha256": "6c23e7614fb7ef211fb7a4968f815bbf384cf4b139988e1a4f50603a8cc97a92",
+  "sourceTag": "v1.26.50.4",
+  "exactPinnedServerMatch": false,
+  "nativeTested": false,
+  "audioTested": false,
+  "limitations": [
+    "Large movement sound offset may reduce frequency rather than eliminate footsteps",
+    "No broad sound_volume or vibration_damper",
+    "Native/player compatibility and two-client audio proof required before production review"
+  ]
+}

@@ -1,0 +1,14 @@
+# Seller upstairs storage feedback — user clarification 2026-10-25
+
+The user clarified that “inventory full” means the seller's THREE exclusive upstairs market double chests (3 × 54 = 162 slots), not the active-listing cap or personal inventory. Keep the 20 ACTIVE listings limit separate.
+
+Required behavior for native stock deposit/listing admission:
+
+- Also notify the owner once when a confirmed stock transfer fills the last usable empty BUFFER slot. Say **“Your stall storage has no empty slots. Matching stacks may still have room.”** If all eligible native stack capacity is exhausted, use the full-storage message below. Deduplicate the occupied/full transition; allow a later notification after capacity becomes available and fills again. Do not label partially filled compatible stacks unusable or send an alert before the stock commit is confirmed.
+- If the proposed stock transfer cannot fit into eligible seller-owned storage, refuse before removing anything from the player's inventory. Show a private message: **“Your stall storage is full. Sell or retrieve some stock to make room.”**
+- Check actual compatible native stack capacity, reservations and slot roles rather than assuming 162 occupied slots always means zero capacity. If compatible ordinary stacks can legally merge into eligible seller BUFFER slots, allow a proven complete deposit. Never merge into LISTING, RECOVERY, special-item queue or another operation's reserved custody merely to create room.
+- Preserve all existing stock, ownership and operation fences. Capacity refusal must not spill items, overwrite slots, debit money, or consume another operation's items. Native write ambiguity after admission still follows the existing durable recovery contract; no false atomic-transfer promise.
+- The deposit UI should show usable seller stock capacity and a clear refusal when full; distinguish full storage from fenced/unavailable storage or unavailable containers. Successful sales and existing eligible auto-restock continue normally; full storage does not itself cancel listings or delete stock. Capacity alerts are owner-directed and bounded; they never block offline sale settlement or native recovery.
+- Include actual native/mocked custody regression cases for fully occupied incompatible buffers, compatible partial-stack room, reserved/recovery exclusions, exact-fit capacity and stale capacity between form opening and confirmation. The fullness notification is private feedback on the attempted action, not recurring server-wide chat spam.
+
+This is a clarification within the approved storage/UI scope, not a new storage limit or permission to remodel the live bank. Apply in owners A/B/D work and final integration acceptance. The one separate job-storage chest retains its separate ownership/capacity rules.

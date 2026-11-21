@@ -1,0 +1,1372 @@
+{
+  "inputs": {
+    "src/core/financial_state.ts": {
+      "bytes": 4105,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/core/lottery_schedule.ts": {
+      "bytes": 25645,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/core/auction_calendar.ts": {
+      "bytes": 9035,
+      "imports": [
+        {
+          "path": "src/core/lottery_schedule.ts",
+          "kind": "import-statement",
+          "original": "./lottery_schedule.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/ledger.ts": {
+      "bytes": 10406,
+      "imports": [
+        {
+          "path": "src/core/financial_state.ts",
+          "kind": "import-statement",
+          "original": "./financial_state.js"
+        },
+        {
+          "path": "src/core/auction_calendar.ts",
+          "kind": "import-statement",
+          "original": "./auction_calendar.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/types.ts": {
+      "bytes": 11576,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/core/locks.ts": {
+      "bytes": 1770,
+      "imports": [
+        {
+          "path": "src/core/types.ts",
+          "kind": "import-statement",
+          "original": "./types.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/ports.ts": {
+      "bytes": 4232,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/core/cow_runtime.mjs": {
+      "bytes": 161024,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/core/cow_storage.ts": {
+      "bytes": 14197,
+      "imports": [
+        {
+          "path": "src/core/types.ts",
+          "kind": "import-statement",
+          "original": "./types.js"
+        },
+        {
+          "path": "src/core/cow_runtime.mjs",
+          "kind": "import-statement",
+          "original": "./cow_runtime.mjs"
+        },
+        {
+          "path": "src/core/financial_state.ts",
+          "kind": "import-statement",
+          "original": "./financial_state.js"
+        },
+        {
+          "path": "src/core/auction_calendar.ts",
+          "kind": "import-statement",
+          "original": "./auction_calendar.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/sale_receipts.ts": {
+      "bytes": 3554,
+      "imports": [
+        {
+          "path": "src/core/financial_state.ts",
+          "kind": "import-statement",
+          "original": "./financial_state.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/storage.ts": {
+      "bytes": 31796,
+      "imports": [
+        {
+          "path": "src/core/types.ts",
+          "kind": "import-statement",
+          "original": "./types.js"
+        },
+        {
+          "path": "src/core/cow_storage.ts",
+          "kind": "import-statement",
+          "original": "./cow_storage.js"
+        },
+        {
+          "path": "src/core/sale_receipts.ts",
+          "kind": "import-statement",
+          "original": "./sale_receipts.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/fee_policy.ts": {
+      "bytes": 32151,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/core/fee_router.ts": {
+      "bytes": 1499,
+      "imports": [
+        {
+          "path": "src/core/financial_state.ts",
+          "kind": "import-statement",
+          "original": "./financial_state.js"
+        },
+        {
+          "path": "src/core/lottery_schedule.ts",
+          "kind": "import-statement",
+          "original": "./lottery_schedule.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/engine.ts": {
+      "bytes": 122679,
+      "imports": [
+        {
+          "path": "src/core/ledger.ts",
+          "kind": "import-statement",
+          "original": "./ledger.js"
+        },
+        {
+          "path": "src/core/locks.ts",
+          "kind": "import-statement",
+          "original": "./locks.js"
+        },
+        {
+          "path": "src/core/ports.ts",
+          "kind": "import-statement",
+          "original": "./ports.js"
+        },
+        {
+          "path": "src/core/storage.ts",
+          "kind": "import-statement",
+          "original": "./storage.js"
+        },
+        {
+          "path": "src/core/fee_policy.ts",
+          "kind": "import-statement",
+          "original": "./fee_policy.js"
+        },
+        {
+          "path": "src/core/sale_receipts.ts",
+          "kind": "import-statement",
+          "original": "./sale_receipts.js"
+        },
+        {
+          "path": "src/core/financial_state.ts",
+          "kind": "import-statement",
+          "original": "./financial_state.js"
+        },
+        {
+          "path": "src/core/fee_router.ts",
+          "kind": "import-statement",
+          "original": "./fee_router.js"
+        },
+        {
+          "path": "src/core/fee_router.ts",
+          "kind": "import-statement",
+          "original": "./fee_router.js"
+        },
+        {
+          "path": "src/core/lottery_schedule.ts",
+          "kind": "import-statement",
+          "original": "./lottery_schedule.js"
+        },
+        {
+          "path": "src/core/auction_calendar.ts",
+          "kind": "import-statement",
+          "original": "./auction_calendar.js"
+        },
+        {
+          "path": "src/core/types.ts",
+          "kind": "import-statement",
+          "original": "./types.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/runtime/item_fingerprint.ts": {
+      "bytes": 1170,
+      "imports": [
+        {
+          "path": "src/core/storage.ts",
+          "kind": "import-statement",
+          "original": "../core/storage.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/runtime/storage.ts": {
+      "bytes": 6104,
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../core/ports.js",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/runtime/inventory.ts": {
+      "bytes": 13436,
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../core/ports.js",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../core/types.js",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/runtime/owned_combat_effects.ts": {
+      "bytes": 6777,
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/runtime/streak_passives.ts": {
+      "bytes": 1135,
+      "imports": [
+        {
+          "path": "src/runtime/owned_combat_effects.ts",
+          "kind": "import-statement",
+          "original": "./owned_combat_effects.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/combat_encounters.ts": {
+      "bytes": 2005,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/core/phoenix_recovery.ts": {
+      "bytes": 4754,
+      "imports": [
+        {
+          "path": "./financial_gateway.js",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/combat_trophies.ts": {
+      "bytes": 5149,
+      "imports": [
+        {
+          "path": "./financial_gateway.js",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/bounty_engine.ts": {
+      "bytes": 41821,
+      "imports": [
+        {
+          "path": "src/core/lottery_schedule.ts",
+          "kind": "import-statement",
+          "original": "./lottery_schedule.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/runtime/combat_trophies.ts": {
+      "bytes": 2475,
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/core/bounty_engine.ts",
+          "kind": "import-statement",
+          "original": "../core/bounty_engine.js"
+        },
+        {
+          "path": "src/runtime/item_fingerprint.ts",
+          "kind": "import-statement",
+          "original": "./item_fingerprint.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/financial_gateway.ts": {
+      "bytes": 12724,
+      "imports": [
+        {
+          "path": "src/core/financial_state.ts",
+          "kind": "import-statement",
+          "original": "./financial_state.js"
+        },
+        {
+          "path": "src/core/fee_router.ts",
+          "kind": "import-statement",
+          "original": "./fee_router.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/treasury_policy.ts": {
+      "bytes": 1103,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/core/royal_treasury.ts": {
+      "bytes": 39806,
+      "imports": [
+        {
+          "path": "src/core/treasury_policy.ts",
+          "kind": "import-statement",
+          "original": "./treasury_policy.js"
+        },
+        {
+          "path": "src/core/lottery_schedule.ts",
+          "kind": "import-statement",
+          "original": "./lottery_schedule.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/mega_lottery.ts": {
+      "bytes": 27073,
+      "imports": [
+        {
+          "path": "src/core/lottery_schedule.ts",
+          "kind": "import-statement",
+          "original": "./lottery_schedule.js"
+        },
+        {
+          "path": "src/core/royal_treasury.ts",
+          "kind": "import-statement",
+          "original": "./royal_treasury.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/lottery_services.ts": {
+      "bytes": 12977,
+      "imports": [
+        {
+          "path": "src/core/financial_gateway.ts",
+          "kind": "import-statement",
+          "original": "./financial_gateway.js"
+        },
+        {
+          "path": "src/core/financial_state.ts",
+          "kind": "import-statement",
+          "original": "./financial_state.js"
+        },
+        {
+          "path": "src/core/lottery_schedule.ts",
+          "kind": "import-statement",
+          "original": "./lottery_schedule.js"
+        },
+        {
+          "path": "src/core/mega_lottery.ts",
+          "kind": "import-statement",
+          "original": "./mega_lottery.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/combat_effects.ts": {
+      "bytes": 5688,
+      "imports": [
+        {
+          "path": "./financial_gateway.js",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/runtime/combat_effects.ts": {
+      "bytes": 4393,
+      "imports": [
+        {
+          "path": "src/runtime/owned_combat_effects.ts",
+          "kind": "import-statement",
+          "original": "./owned_combat_effects.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/colosseum_engine.ts": {
+      "bytes": 31127,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/core/streak_powers.ts": {
+      "bytes": 32231,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/core/hunt_issuance.ts": {
+      "bytes": 12156,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/core/combat_services.ts": {
+      "bytes": 40974,
+      "imports": [
+        {
+          "path": "src/core/combat_encounters.ts",
+          "kind": "import-statement",
+          "original": "./combat_encounters.js"
+        },
+        {
+          "path": "src/core/combat_trophies.ts",
+          "kind": "import-statement",
+          "original": "./combat_trophies.js"
+        },
+        {
+          "path": "src/core/combat_effects.ts",
+          "kind": "import-statement",
+          "original": "./combat_effects.js"
+        },
+        {
+          "path": "src/core/financial_gateway.ts",
+          "kind": "import-statement",
+          "original": "./financial_gateway.js"
+        },
+        {
+          "path": "src/core/financial_state.ts",
+          "kind": "import-statement",
+          "original": "./financial_state.js"
+        },
+        {
+          "path": "src/core/bounty_engine.ts",
+          "kind": "import-statement",
+          "original": "./bounty_engine.js"
+        },
+        {
+          "path": "src/core/colosseum_engine.ts",
+          "kind": "import-statement",
+          "original": "./colosseum_engine.js"
+        },
+        {
+          "path": "src/core/streak_powers.ts",
+          "kind": "import-statement",
+          "original": "./streak_powers.js"
+        },
+        {
+          "path": "src/core/lottery_services.ts",
+          "kind": "import-statement",
+          "original": "./lottery_services.js"
+        },
+        {
+          "path": "src/core/hunt_issuance.ts",
+          "kind": "import-statement",
+          "original": "./hunt_issuance.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/combat_log_recovery.ts": {
+      "bytes": 10637,
+      "imports": [
+        {
+          "path": "./financial_gateway.js",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/runtime/combat_log_departures.ts": {
+      "bytes": 3542,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/gameplay/combat_log_coordinator.ts": {
+      "bytes": 4932,
+      "imports": [
+        {
+          "path": "src/runtime/combat_log_departures.ts",
+          "kind": "import-statement",
+          "original": "../runtime/combat_log_departures.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/gameplay/combat_log_native.ts": {
+      "bytes": 6629,
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/core/combat_log_recovery.ts",
+          "kind": "import-statement",
+          "original": "../core/combat_log_recovery.js"
+        },
+        {
+          "path": "src/gameplay/combat_log_coordinator.ts",
+          "kind": "import-statement",
+          "original": "./combat_log_coordinator.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/gameplay/treasury_alerts.ts": {
+      "bytes": 1557,
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/core/treasury_policy.ts",
+          "kind": "import-statement",
+          "original": "../core/treasury_policy.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/pvp_policy.ts": {
+      "bytes": 1392,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/runtime/tracker_compass.ts": {
+      "bytes": 49138,
+      "imports": [
+        {
+          "path": "src/core/royal_treasury.ts",
+          "kind": "import-statement",
+          "original": "../core/royal_treasury.js"
+        },
+        {
+          "path": "src/core/bounty_engine.ts",
+          "kind": "import-statement",
+          "original": "../core/bounty_engine.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/gameplay/wealth_hud.ts": {
+      "bytes": 2533,
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/crown_rewards.ts": {
+      "bytes": 2893,
+      "imports": [
+        {
+          "path": "src/core/auction_calendar.ts",
+          "kind": "import-statement",
+          "original": "./auction_calendar.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/runtime/crown_items.ts": {
+      "bytes": 5575,
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/core/crown_rewards.ts",
+          "kind": "import-statement",
+          "original": "../core/crown_rewards.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/runtime/crown_delivery.ts": {
+      "bytes": 1552,
+      "imports": [
+        {
+          "path": "src/runtime/crown_items.ts",
+          "kind": "import-statement",
+          "original": "./crown_items.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/gameplay/bank_access.ts": {
+      "bytes": 2859,
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/gameplay/validation.ts": {
+      "bytes": 4513,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/gameplay/crown_auction_ui.ts": {
+      "bytes": 13999,
+      "imports": [
+        {
+          "path": "@minecraft/server-ui",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/core/auction_calendar.ts",
+          "kind": "import-statement",
+          "original": "../core/auction_calendar.js"
+        },
+        {
+          "path": "src/core/lottery_schedule.ts",
+          "kind": "import-statement",
+          "original": "../core/lottery_schedule.js"
+        },
+        {
+          "path": "src/gameplay/validation.ts",
+          "kind": "import-statement",
+          "original": "./validation.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/gameplay/crown_finance_adapter.ts": {
+      "bytes": 7089,
+      "imports": [
+        {
+          "path": "src/runtime/crown_delivery.ts",
+          "kind": "import-statement",
+          "original": "../runtime/crown_delivery.js"
+        },
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/gameplay/bank_access.ts",
+          "kind": "import-statement",
+          "original": "./bank_access.js"
+        },
+        {
+          "path": "src/gameplay/crown_auction_ui.ts",
+          "kind": "import-statement",
+          "original": "./crown_auction_ui.js"
+        },
+        {
+          "path": "src/runtime/crown_items.ts",
+          "kind": "import-statement",
+          "original": "../runtime/crown_items.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/gameplay/slayer_standings.ts": {
+      "bytes": 27856,
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server-ui",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/gameplay/validation.ts",
+          "kind": "import-statement",
+          "original": "./validation.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/gameplay/combat_ui.ts": {
+      "bytes": 43241,
+      "imports": [
+        {
+          "path": "@minecraft/server-ui",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/gameplay/validation.ts",
+          "kind": "import-statement",
+          "original": "./validation.js"
+        },
+        {
+          "path": "src/gameplay/slayer_standings.ts",
+          "kind": "import-statement",
+          "original": "./slayer_standings.js"
+        },
+        {
+          "path": "src/core/royal_treasury.ts",
+          "kind": "import-statement",
+          "original": "../core/royal_treasury.js"
+        },
+        {
+          "path": "src/core/bounty_engine.ts",
+          "kind": "import-statement",
+          "original": "../core/bounty_engine.js"
+        },
+        {
+          "path": "src/core/colosseum_engine.ts",
+          "kind": "import-statement",
+          "original": "../core/colosseum_engine.js"
+        },
+        {
+          "path": "src/core/mega_lottery.ts",
+          "kind": "import-statement",
+          "original": "../core/mega_lottery.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/gameplay/financial_gameplay.ts": {
+      "bytes": 52577,
+      "imports": [
+        {
+          "path": "src/runtime/streak_passives.ts",
+          "kind": "import-statement",
+          "original": "../runtime/streak_passives.js"
+        },
+        {
+          "path": "src/core/combat_encounters.ts",
+          "kind": "import-statement",
+          "original": "../core/combat_encounters.js"
+        },
+        {
+          "path": "src/core/phoenix_recovery.ts",
+          "kind": "import-statement",
+          "original": "../core/phoenix_recovery.js"
+        },
+        {
+          "path": "src/runtime/owned_combat_effects.ts",
+          "kind": "import-statement",
+          "original": "../runtime/owned_combat_effects.js"
+        },
+        {
+          "path": "src/core/combat_trophies.ts",
+          "kind": "import-statement",
+          "original": "../core/combat_trophies.js"
+        },
+        {
+          "path": "src/runtime/combat_trophies.ts",
+          "kind": "import-statement",
+          "original": "../runtime/combat_trophies.js"
+        },
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server-ui",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/core/financial_gateway.ts",
+          "kind": "import-statement",
+          "original": "../core/financial_gateway.js"
+        },
+        {
+          "path": "src/core/lottery_services.ts",
+          "kind": "import-statement",
+          "original": "../core/lottery_services.js"
+        },
+        {
+          "path": "src/core/combat_effects.ts",
+          "kind": "import-statement",
+          "original": "../core/combat_effects.js"
+        },
+        {
+          "path": "src/runtime/combat_effects.ts",
+          "kind": "import-statement",
+          "original": "../runtime/combat_effects.js"
+        },
+        {
+          "path": "src/core/combat_services.ts",
+          "kind": "import-statement",
+          "original": "../core/combat_services.js"
+        },
+        {
+          "path": "src/gameplay/combat_log_native.ts",
+          "kind": "import-statement",
+          "original": "./combat_log_native.js"
+        },
+        {
+          "path": "src/core/colosseum_engine.ts",
+          "kind": "import-statement",
+          "original": "../core/colosseum_engine.js"
+        },
+        {
+          "path": "src/core/treasury_policy.ts",
+          "kind": "import-statement",
+          "original": "../core/treasury_policy.js"
+        },
+        {
+          "path": "src/gameplay/treasury_alerts.ts",
+          "kind": "import-statement",
+          "original": "./treasury_alerts.js"
+        },
+        {
+          "path": "src/core/hunt_issuance.ts",
+          "kind": "import-statement",
+          "original": "../core/hunt_issuance.js"
+        },
+        {
+          "path": "src/core/pvp_policy.ts",
+          "kind": "import-statement",
+          "original": "../core/pvp_policy.js"
+        },
+        {
+          "path": "src/core/bounty_engine.ts",
+          "kind": "import-statement",
+          "original": "../core/bounty_engine.js"
+        },
+        {
+          "path": "src/runtime/tracker_compass.ts",
+          "kind": "import-statement",
+          "original": "../runtime/tracker_compass.js"
+        },
+        {
+          "path": "src/gameplay/wealth_hud.ts",
+          "kind": "import-statement",
+          "original": "./wealth_hud.js"
+        },
+        {
+          "path": "src/gameplay/crown_finance_adapter.ts",
+          "kind": "import-statement",
+          "original": "./crown_finance_adapter.js"
+        },
+        {
+          "path": "src/gameplay/validation.ts",
+          "kind": "import-statement",
+          "original": "./validation.js"
+        },
+        {
+          "path": "src/gameplay/bank_access.ts",
+          "kind": "import-statement",
+          "original": "./bank_access.js"
+        },
+        {
+          "path": "src/gameplay/combat_ui.ts",
+          "kind": "import-statement",
+          "original": "./combat_ui.js"
+        },
+        {
+          "path": "src/gameplay/slayer_standings.ts",
+          "kind": "import-statement",
+          "original": "./slayer_standings.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/runtime/melee_evidence.ts": {
+      "bytes": 1983,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/runtime/phoenix_interceptions.ts": {
+      "bytes": 1043,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/gameplay/arena_checkpoint.ts": {
+      "bytes": 9736,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/runtime/combat_recovery_store.ts": {
+      "bytes": 40875,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/runtime/combat_runtime.ts": {
+      "bytes": 99791,
+      "imports": [
+        {
+          "path": "src/core/colosseum_engine.ts",
+          "kind": "import-statement",
+          "original": "../core/colosseum_engine.js"
+        },
+        {
+          "path": "src/core/streak_powers.ts",
+          "kind": "import-statement",
+          "original": "../core/streak_powers.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/runtime/combat_lifecycle.ts": {
+      "bytes": 5313,
+      "imports": [
+        {
+          "path": "src/runtime/combat_recovery_store.ts",
+          "kind": "import-statement",
+          "original": "./combat_recovery_store.js"
+        },
+        {
+          "path": "src/runtime/combat_runtime.ts",
+          "kind": "import-statement",
+          "original": "./combat_runtime.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/gameplay/combat_integration.ts": {
+      "bytes": 57486,
+      "imports": [
+        {
+          "path": "src/runtime/melee_evidence.ts",
+          "kind": "import-statement",
+          "original": "../runtime/melee_evidence.js"
+        },
+        {
+          "path": "src/runtime/phoenix_interceptions.ts",
+          "kind": "import-statement",
+          "original": "../runtime/phoenix_interceptions.js"
+        },
+        {
+          "path": "src/gameplay/combat_log_native.ts",
+          "kind": "import-statement",
+          "original": "./combat_log_native.js"
+        },
+        {
+          "path": "src/gameplay/arena_checkpoint.ts",
+          "kind": "import-statement",
+          "original": "./arena_checkpoint.js"
+        },
+        {
+          "path": "src/runtime/owned_combat_effects.ts",
+          "kind": "import-statement",
+          "original": "../runtime/owned_combat_effects.js"
+        },
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/gameplay/financial_gameplay.ts",
+          "kind": "import-statement",
+          "original": "./financial_gameplay.js"
+        },
+        {
+          "path": "../core/colosseum_engine.js",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/runtime/storage.ts",
+          "kind": "import-statement",
+          "original": "../runtime/storage.js"
+        },
+        {
+          "path": "src/runtime/combat_lifecycle.ts",
+          "kind": "import-statement",
+          "original": "../runtime/combat_lifecycle.js"
+        },
+        {
+          "path": "src/runtime/combat_runtime.ts",
+          "kind": "import-statement",
+          "original": "../runtime/combat_runtime.js"
+        },
+        {
+          "path": "src/runtime/tracker_compass.ts",
+          "kind": "import-statement",
+          "original": "../runtime/tracker_compass.js"
+        },
+        {
+          "path": "src/core/bounty_engine.ts",
+          "kind": "import-statement",
+          "original": "../core/bounty_engine.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "tools/bedrock/native_combat_log_capture_probe.js": {
+      "bytes": 10651,
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server-gametest",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/core/engine.ts",
+          "kind": "import-statement",
+          "original": "../../src/core/engine.js"
+        },
+        {
+          "path": "src/runtime/item_fingerprint.ts",
+          "kind": "import-statement",
+          "original": "../../src/runtime/item_fingerprint.js"
+        },
+        {
+          "path": "src/runtime/storage.ts",
+          "kind": "import-statement",
+          "original": "../../src/runtime/storage.js"
+        },
+        {
+          "path": "src/runtime/inventory.ts",
+          "kind": "import-statement",
+          "original": "../../src/runtime/inventory.js"
+        },
+        {
+          "path": "src/gameplay/financial_gameplay.ts",
+          "kind": "import-statement",
+          "original": "../../src/gameplay/financial_gameplay.js"
+        },
+        {
+          "path": "src/gameplay/combat_integration.ts",
+          "kind": "import-statement",
+          "original": "../../src/gameplay/combat_integration.js"
+        }
+      ],
+      "format": "esm"
+    }
+  },
+  "outputs": {
+    "../../reviews/colosseum-fix-implementation-2026-10-26/native_combat_log_capture_bundle.js": {
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server-gametest",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server-ui",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server-ui",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server-ui",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server-ui",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "exports": [],
+      "entryPoint": "tools/bedrock/native_combat_log_capture_probe.js",
+      "inputs": {
+        "tools/bedrock/native_combat_log_capture_probe.js": {
+          "bytesInOutput": 10988
+        },
+        "src/core/financial_state.ts": {
+          "bytesInOutput": 3099
+        },
+        "src/core/lottery_schedule.ts": {
+          "bytesInOutput": 9282
+        },
+        "src/core/auction_calendar.ts": {
+          "bytesInOutput": 7619
+        },
+        "src/core/ledger.ts": {
+          "bytesInOutput": 8572
+        },
+        "src/core/types.ts": {
+          "bytesInOutput": 667
+        },
+        "src/core/locks.ts": {
+          "bytesInOutput": 1378
+        },
+        "src/core/ports.ts": {
+          "bytesInOutput": 205
+        },
+        "src/core/cow_runtime.mjs": {
+          "bytesInOutput": 160439
+        },
+        "src/core/cow_storage.ts": {
+          "bytesInOutput": 12105
+        },
+        "src/core/sale_receipts.ts": {
+          "bytesInOutput": 3260
+        },
+        "src/core/storage.ts": {
+          "bytesInOutput": 27193
+        },
+        "src/core/fee_policy.ts": {
+          "bytesInOutput": 7484
+        },
+        "src/core/fee_router.ts": {
+          "bytesInOutput": 1144
+        },
+        "src/core/engine.ts": {
+          "bytesInOutput": 115093
+        },
+        "src/runtime/item_fingerprint.ts": {
+          "bytesInOutput": 776
+        },
+        "src/runtime/storage.ts": {
+          "bytesInOutput": 5851
+        },
+        "src/runtime/inventory.ts": {
+          "bytesInOutput": 11686
+        },
+        "src/runtime/owned_combat_effects.ts": {
+          "bytesInOutput": 6116
+        },
+        "src/runtime/streak_passives.ts": {
+          "bytesInOutput": 978
+        },
+        "src/core/combat_encounters.ts": {
+          "bytesInOutput": 1726
+        },
+        "src/core/phoenix_recovery.ts": {
+          "bytesInOutput": 4356
+        },
+        "src/core/combat_trophies.ts": {
+          "bytesInOutput": 1810
+        },
+        "src/runtime/combat_trophies.ts": {
+          "bytesInOutput": 76
+        },
+        "src/core/bounty_engine.ts": {
+          "bytesInOutput": 2297
+        },
+        "src/gameplay/financial_gameplay.ts": {
+          "bytesInOutput": 32974
+        },
+        "src/core/financial_gateway.ts": {
+          "bytesInOutput": 11472
+        },
+        "src/core/treasury_policy.ts": {
+          "bytesInOutput": 883
+        },
+        "src/core/royal_treasury.ts": {
+          "bytesInOutput": 5075
+        },
+        "src/core/mega_lottery.ts": {
+          "bytesInOutput": 9664
+        },
+        "src/core/lottery_services.ts": {
+          "bytesInOutput": 11959
+        },
+        "src/core/combat_effects.ts": {
+          "bytesInOutput": 5084
+        },
+        "src/runtime/combat_effects.ts": {
+          "bytesInOutput": 3584
+        },
+        "src/core/colosseum_engine.ts": {
+          "bytesInOutput": 18673
+        },
+        "src/core/streak_powers.ts": {
+          "bytesInOutput": 16429
+        },
+        "src/core/hunt_issuance.ts": {
+          "bytesInOutput": 8673
+        },
+        "src/core/combat_services.ts": {
+          "bytesInOutput": 38362
+        },
+        "src/gameplay/combat_log_native.ts": {
+          "bytesInOutput": 6620
+        },
+        "src/core/combat_log_recovery.ts": {
+          "bytesInOutput": 10012
+        },
+        "src/runtime/combat_log_departures.ts": {
+          "bytesInOutput": 3038
+        },
+        "src/gameplay/combat_log_coordinator.ts": {
+          "bytesInOutput": 3522
+        },
+        "src/gameplay/treasury_alerts.ts": {
+          "bytesInOutput": 1261
+        },
+        "src/core/pvp_policy.ts": {
+          "bytesInOutput": 628
+        },
+        "src/runtime/tracker_compass.ts": {
+          "bytesInOutput": 9903
+        },
+        "src/gameplay/wealth_hud.ts": {
+          "bytesInOutput": 136
+        },
+        "src/runtime/crown_items.ts": {
+          "bytesInOutput": 94
+        },
+        "src/gameplay/crown_finance_adapter.ts": {
+          "bytesInOutput": 53
+        },
+        "src/gameplay/bank_access.ts": {
+          "bytesInOutput": 69
+        },
+        "src/gameplay/crown_auction_ui.ts": {
+          "bytesInOutput": 87
+        },
+        "src/gameplay/combat_ui.ts": {
+          "bytesInOutput": 150
+        },
+        "src/gameplay/slayer_standings.ts": {
+          "bytesInOutput": 736
+        },
+        "src/runtime/melee_evidence.ts": {
+          "bytesInOutput": 1682
+        },
+        "src/runtime/phoenix_interceptions.ts": {
+          "bytesInOutput": 806
+        },
+        "src/gameplay/arena_checkpoint.ts": {
+          "bytesInOutput": 8565
+        },
+        "src/gameplay/combat_integration.ts": {
+          "bytesInOutput": 45118
+        },
+        "src/runtime/combat_recovery_store.ts": {
+          "bytesInOutput": 29320
+        },
+        "src/runtime/combat_runtime.ts": {
+          "bytesInOutput": 76819
+        },
+        "src/runtime/combat_lifecycle.ts": {
+          "bytesInOutput": 3788
+        }
+      },
+      "bytes": 771512
+    }
+  }
+}

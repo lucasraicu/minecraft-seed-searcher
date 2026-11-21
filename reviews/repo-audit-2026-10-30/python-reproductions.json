@@ -1,0 +1,31 @@
+{
+  "gpu_wrong_job_accepted": {
+    "receipt": "ACKNOWLEDGED",
+    "submitted_ack": true,
+    "continuation": [
+      [
+        "different-run",
+        "7",
+        "400"
+      ]
+    ]
+  },
+  "gpu_cancelled_job_acknowledged": {
+    "cancelled": true,
+    "continuation": [
+      "continued"
+    ],
+    "acknowledged": true
+  },
+  "tier_unsafe_score_cutoff": {
+    "cutoff": 800,
+    "better_qualified_score": 100,
+    "tracker_accepts": true,
+    "score_pruner_would_reject": true
+  },
+  "catalog_unknown_layout_substituted": {
+    "requested": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "returned": "8f07296c7538a181b4a9fd5ce2eb6b9926bc70f57b44a567cf884eed7b40fe1c",
+    "ok": true
+  }
+}

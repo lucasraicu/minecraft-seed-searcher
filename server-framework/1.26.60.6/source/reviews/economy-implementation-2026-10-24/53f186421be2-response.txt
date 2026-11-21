@@ -1,0 +1,92 @@
+{
+  "findings": [
+    {
+      "severity": "CRITICAL",
+      "file": "server-addons/economy/src/gameplay/stall_ui.ts",
+      "trigger": "Player opens listing form with dirt in slot 3, swaps slot 3 with netherite/diamonds while modal or confirm dialog is open, then submits form.",
+      "exact_old": "  const freshStack = platform.inventory.selectStack(player.id, chosenSlotMeta.slot);\n  if (!freshStack || freshStack.amount < listingQty) {\n    player.sendMessage(\"§cListing failed: the selected item slot was moved or modified.\");\n    return;\n  }",
+      "exact_new": "  const freshStack = platform.inventory.selectStack(player.id, chosenSlotMeta.slot);\n  if (\n    !freshStack ||\n    freshStack.typeId !== chosenSlotMeta.typeId ||\n    freshStack.nameTag !== chosenSlotMeta.nameTag ||\n    freshStack.amount < listingQty\n  ) {\n    player.sendMessage(\"§cListing failed: the selected item slot was moved or modified.\");\n    return;\n  }",
+      "rationale": "Only checking amount allows players to substitute entirely different items into the target slot during async form awaits, listing high-value items at cheap prices or vice versa."
+    },
+    {
+      "severity": "HIGH",
+      "file": "server-addons/economy/src/gameplay/validation.ts",
+      "trigger": "Player disconnects or dies while a menu form is awaiting. Minecraft engine invalidates player object. `finally` block executes `SessionManager.release(player)`.",
+      "exact_old": "  public static acquire(player: Player, formType: string): boolean {\n    const existing = this.activeSessions.get(player.id);\n    const now = Date.now();\n\n    if (existing) {\n      if (now - existing.startedAt > this.SESSION_TIMEOUT_MS) {\n        // Stale session expired, release and proceed\n        this.activeSessions.delete(player.id);\n      } else {\n        return false; // Busy with active form\n      }\n    }\n\n    this.activeSessions.set(player.id, {\n      playerId: player.id,\n      formType,\n      startedAt: now,\n    });\n    return true;\n  }\n\n  /**\n   * Releases an active session. Must be called in finally block after form completion/cancellation.\n   */\n  public static release(player: Player): void {\n    this.activeSessions.delete(player.id);\n  }\n\n  /**\n   * Checks whether a player currently has an active session.\n   */\n  public static isBusy(player: Player): boolean {\n    const existing = this.activeSessions.get(player.id);\n    if (!existing) return false;\n    if (Date.now() - existing.startedAt > this.SESSION_TIMEOUT_MS) {\n      this.activeSessions.delete(player.id);\n      return false;\n    }\n    return true;\n  }",
+      "exact_new": "  public static acquire(player: Player, formType: string): boolean {\n    if (!player?.isValid) return false;\n    const existing = this.activeSessions.get(player.id);\n    const now = Date.now();\n\n    if (existing) {\n      if (now - existing.startedAt > this.SESSION_TIMEOUT_MS) {\n        // Stale session expired, release and proceed\n        this.activeSessions.delete(player.id);\n      } else {\n        return false; // Busy with active form\n      }\n    }\n\n    this.activeSessions.set(player.id, {\n      playerId: player.id,\n      formType,\n      startedAt: now,\n    });\n    return true;\n  }\n\n  /**\n   * Releases an active session. Must be called in finally block after form completion/cancellation.\n   */\n  public static release(player: Player | string): void {\n    try {\n      const id = typeof player === \"string\" ? player : (player?.isValid ? player.id : undefined);\n      if (id) {\n        this.activeSessions.delete(id);\n      }\n    } catch {\n      // Safe no-op on invalid player instance\n    }\n  }\n\n  /**\n   * Checks whether a player currently has an active session.\n   */\n  public static isBusy(player: Player): boolean {\n    if (!player?.isValid) return false;\n    const existing = this.activeSessions.get(player.id);\n    if (!existing) return false;\n    if (Date.now() - existing.startedAt > this.SESSION_TIMEOUT_MS) {\n      this.activeSessions.delete(player.id);\n      return false;\n    }\n    return true;\n  }",
+      "rationale": "Accessing `player.id` on an invalid player instance throws a native Bedrock exception in `finally`, causing unhandled rejection and leaving the session locked in `activeSessions` for up to 60s."
+    },
+    {
+      "severity": "HIGH",
+      "file": "server-addons/economy/src/gameplay/stall_ui.ts",
+      "trigger": "Player disconnects while awaiting form; `SessionManager.release(player)` in `finally` passes invalid Player instance.",
+      "exact_old": "  if (!SessionManager.acquire(player, \"stall\")) {\n    player.sendMessage(\"§e[Market Stall] You already have an open menu.\");\n    return;\n  }\n\n  try {",
+      "exact_new": "  const playerId = player.id;\n  if (!SessionManager.acquire(player, \"stall\")) {\n    player.sendMessage(\"§e[Market Stall] You already have an open menu.\");\n    return;\n  }\n\n  try {",
+      "rationale": "Capturing `playerId` string synchronously before async operations ensures `SessionManager.release(playerId)` cleanly cleans up even if `player.isValid` becomes false."
+    },
+    {
+      "severity": "HIGH",
+      "file": "server-addons/economy/src/gameplay/stall_ui.ts",
+      "trigger": "Player session cleanup in `handleStallInteraction` finally block.",
+      "exact_old": "  } finally {\n    SessionManager.release(player);\n  }",
+      "exact_new": "  } finally {\n    SessionManager.release(playerId);\n  }",
+      "rationale": "Passes the immutable string ID to prevent evaluating native properties on invalid player references."
+    },
+    {
+      "severity": "HIGH",
+      "file": "server-addons/economy/src/gameplay/stall_ui.ts",
+      "trigger": "A customer interacts with a market stall while Central Bank is uncommissioned or in maintenance mode, or remote catalog browsing is attempted.",
+      "exact_old": "    const accountId = platform.account(player);\n    const canMutate = platform.bank.canMutate(player);\n\n    if (!canMutate) {\n      await showNotice(\n        player,\n        \"§cStall Inactive\",\n        \"Market stall interactions are currently unavailable (bank maintenance, uncommissioned, or gateway paused).\"\n      );\n      return;\n    }\n\n    const ledger = platform.engine.getLedger();\n    const stall = ledger.stalls.get(stallMeta.id);\n\n    if (!stall) {\n      // Unclaimed stall\n      await handleClaimFlow(player, stallMeta.id, stallMeta.location, platform);\n    } else if (stall.ownerAccountId === accountId) {\n      // Owner interaction\n      await handleOwnerMenu(player, stall, platform, milestonesCompanion);\n    } else {\n      // Buyer interaction\n      await handleBuyerMenu(player, stall, platform);\n    }",
+      "exact_new": "    const accountId = platform.account(player);\n    const ledger = platform.engine.getLedger();\n    const stall = ledger.stalls.get(stallMeta.id);\n\n    if (!stall) {\n      // Unclaimed stall requires mutation capability\n      if (!platform.bank.canMutate(player)) {\n        await showNotice(\n          player,\n          \"§cStall Inactive\",\n          \"Market stall claiming is currently unavailable (bank maintenance, uncommissioned, or gateway paused).\"\n        );\n        return;\n      }\n      await handleClaimFlow(player, stallMeta.id, stallMeta.location, platform);\n    } else if (stall.ownerAccountId === accountId) {\n      // Owner interaction\n      await handleOwnerMenu(player, stall, platform, milestonesCompanion);\n    } else {\n      // Buyer interaction: read-only catalog browsing is allowed; mutations are gated in confirmation\n      await handleBuyerMenu(player, stall, platform);\n    }",
+      "rationale": "Viewing shop catalog is a read-only action. Gating `handleStallInteraction` with `canMutate` blocks read-only browsing during maintenance; mutation gates must restrict mutations instead."
+    },
+    {
+      "severity": "HIGH",
+      "file": "server-addons/economy/src/gameplay/stall_ui.ts",
+      "trigger": "Stall owner attempts to buy lots from their own stall in `handleBuyerPurchaseConfirmation`.",
+      "exact_old": "  const buyerAccountId = platform.account(player);\n  const balRes = platform.engine.getBalance(buyerAccountId);\n  const buyerCoins = balRes.ok ? balRes.value.coins : 0;",
+      "exact_new": "  const buyerAccountId = platform.account(player);\n  if (stall.ownerAccountId === buyerAccountId) {\n    player.sendMessage(\"§cYou cannot purchase items from your own stall.\");\n    return;\n  }\n  const balRes = platform.engine.getBalance(buyerAccountId);\n  if (!balRes.ok) {\n    player.sendMessage(`§cUnable to retrieve balance: ${balRes.error.message}`);\n    return;\n  }\n  const buyerCoins = balRes.value.coins;",
+      "rationale": "Prevents self-purchases (wash trading / milestone farming) and prevents silent balance degradation to 0 when `balRes.ok` is false."
+    },
+    {
+      "severity": "HIGH",
+      "file": "server-addons/economy/src/gameplay/stall_ui.ts",
+      "trigger": "Player opens purchase confirmation dialog, walks/teleports away, or spends coins on another trade before confirming.",
+      "exact_old": "  // REACQUIRE AFTER AWAIT\n  if (!player.isValid) return;\n  if (!platform.bank.canMutate(player)) {\n    player.sendMessage(\"§cPurchase failed: bank conditions changed.\");\n    return;\n  }\n\n  if (buyerCoins < lot.priceCoins) {\n    player.sendMessage(\"§cPurchase failed: insufficient coin balance.\");\n    return;\n  }",
+      "exact_new": "  // REACQUIRE AFTER AWAIT\n  if (!player.isValid) return;\n  if (!isPlayerInProximity(player, stall.location)) {\n    player.sendMessage(\"§cPurchase failed: out of range of stall.\");\n    return;\n  }\n  if (!platform.bank.canMutate(player)) {\n    player.sendMessage(\"§cPurchase failed: bank conditions changed.\");\n    return;\n  }\n\n  const freshBal = platform.engine.getBalance(buyerAccountId);\n  if (!freshBal.ok || freshBal.value.coins < lot.priceCoins) {\n    player.sendMessage(\"§cPurchase failed: insufficient coin balance.\");\n    return;\n  }",
+      "rationale": "Validates `isPlayerInProximity` at the mutation gate and queries `getBalance` fresh after await to eliminate stale coin checks."
+    },
+    {
+      "severity": "MEDIUM",
+      "file": "server-addons/economy/src/gameplay/stall_ui.ts",
+      "trigger": "Missing proximity helper import in stall_ui module.",
+      "exact_old": "import {\n  SessionManager,\n  sanitizeDisplayName,\n  validateIntegerText,\n} from \"./validation.js\";",
+      "exact_new": "import {\n  SessionManager,\n  sanitizeDisplayName,\n  validateIntegerText,\n  isPlayerInProximity,\n} from \"./validation.js\";",
+      "rationale": "Exposes existing proximity validator from validation.ts for mutation gating."
+    },
+    {
+      "severity": "HIGH",
+      "file": "server-addons/economy/src/gameplay/stall_ui.ts",
+      "trigger": "Player opens listing form, walks away, or player becomes invalid after modal submit.",
+      "exact_old": "  // CRITICAL RULE: REACQUIRE AFTER EVERY AWAIT\n  // Call selectStack freshly immediately before synchronous engine.listLot!\n  if (!player.isValid) return;\n  if (!platform.bank.canMutate(player)) {\n    player.sendMessage(\"§cListing failed: bank conditions changed.\");\n    return;\n  }",
+      "exact_new": "  // CRITICAL RULE: REACQUIRE AFTER EVERY AWAIT\n  // Call selectStack freshly immediately before synchronous engine.listLot!\n  if (!player.isValid) return;\n  if (!isPlayerInProximity(player, stall.location)) {\n    player.sendMessage(\"§cListing failed: out of range of stall.\");\n    return;\n  }\n  if (!platform.bank.canMutate(player)) {\n    player.sendMessage(\"§cListing failed: bank conditions changed.\");\n    return;\n  }",
+      "rationale": "Enforces proximity boundary check on listing lot mutations after async await dialogs."
+    },
+    {
+      "severity": "HIGH",
+      "file": "server-addons/economy/src/gameplay/stall_ui.ts",
+      "trigger": "Player walks away from unclaimed stall while claim confirmation dialog is open.",
+      "exact_old": "  // REACQUIRE AFTER AWAIT\n  if (!player.isValid) return;\n  if (!platform.bank.canMutate(player)) {\n    player.sendMessage(\"§cClaim failed: bank conditions changed.\");\n    return;\n  }\n\n  const claimRes = platform.engine.claimStall(accountId, stallId, sanitized, location);",
+      "exact_new": "  // REACQUIRE AFTER AWAIT\n  if (!player.isValid) return;\n  if (!isPlayerInProximity(player, location)) {\n    player.sendMessage(\"§cClaim failed: out of range of stall.\");\n    return;\n  }\n  if (!platform.bank.canMutate(player)) {\n    player.sendMessage(\"§cClaim failed: bank conditions changed.\");\n    return;\n  }\n\n  const claimRes = platform.engine.claimStall(accountId, stallId, sanitized, location);",
+      "rationale": "Ensures claiming cannot happen remotely across dimensions or beyond 8 blocks."
+    }
+  ],
+  "tests": [
+    "Verify `selectStack` rejects when slot typeId or nameTag changes between selection and confirmation.",
+    "Verify `SessionManager.release` cleanly deletes session without throwing when `player.isValid === false`.",
+    "Verify `handleBuyerMenu` opens read-only catalog when `platform.bank.canMutate(player)` returns false.",
+    "Verify `handleBuyerPurchaseConfirmation` fails with 'out of range' when player moves >8 blocks or changes dimension.",
+    "Verify owner cannot purchase their own lot in buyer confirmation flow.",
+    "Verify buyer balance is re-fetched fresh after modal await and does not rely on stale pre-modal cache."
+  ]
+}

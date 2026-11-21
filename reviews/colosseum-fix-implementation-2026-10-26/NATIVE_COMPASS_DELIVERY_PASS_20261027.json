@@ -1,0 +1,76 @@
+{
+  "status": "PASS",
+  "run_id": "bb396f3d59d7",
+  "image": "bedrock-verification-poc:1.26.52.3",
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "native-compass-delivery-v1",
+    "status": "PASS",
+    "checks": {
+      "nativePaidFullInventoryLockAndIdentity": true,
+      "nativePaidColdLedgerNoDuplicate": true,
+      "nativeThrowBeforeAfterNoBlindReplay": true,
+      "nativeInterruptedIntentHeld": true,
+      "nativeAutomaticLoginEntitlementAndDelivery": true,
+      "nativeOffhandAndExactRemoval": true
+    },
+    "cases": [
+      {
+        "mode": "before",
+        "nativeWrites": 1,
+        "physicalCompasses": 0,
+        "status": "AMBIGUOUS_BLOCKED"
+      },
+      {
+        "mode": "after",
+        "nativeWrites": 1,
+        "physicalCompasses": 1,
+        "status": "AMBIGUOUS_BLOCKED"
+      }
+    ],
+    "errors": [],
+    "liveWorldModified": false,
+    "clientRenderingQualified": false,
+    "offhandObservation": {
+      "accepted": true,
+      "typeId": "economy:bounty_compass",
+      "hunter": "automatic",
+      "license": "hunt_automatic_target_ep1_free"
+    }
+  },
+  "errors": [],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 18.62,
+    "cumulative_sec": 5095.82,
+    "cap_sec": 5257.79,
+    "exceeded": false,
+    "campaign_id": "combat-finance-capabilities-2026-10-26"
+  },
+  "campaign": "combat-finance-capabilities-2026-10-26",
+  "timeoutSeconds": 40,
+  "maximumAdditionalBudgetSeconds": 900,
+  "usedAutomatedSeconds": 5077.2,
+  "budgetPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/budget.json",
+  "bundleSha256": "7cc4f29cf191c30e160c5fb082ae5903f3b819fc3bb8b909d6b632b37ceef5d3",
+  "baseLevelSha256": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729",
+  "approvalRecorded": true,
+  "liveWorldModified": false,
+  "itemAssetsSha256": {
+    "bank_card.json": "e9dd90582bf5bbe4c2e48150618f34aec444d2ae59b93afa4e2526f3be24dfdb",
+    "bounty_compass.json": "0580c7a3534190eb7d0e143c04759937290d57ef5dba53974b760922b8f10b3a"
+  },
+  "compassScopeApproved": true,
+  "pairedBackupPath": null,
+  "restoredBackupPath": null,
+  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/combat-capabilities-307da48f2d",
+  "clientRenderingQualified": false,
+  "graveLogoutCustodyQualified": false,
+  "silentStalkerQualified": false
+}

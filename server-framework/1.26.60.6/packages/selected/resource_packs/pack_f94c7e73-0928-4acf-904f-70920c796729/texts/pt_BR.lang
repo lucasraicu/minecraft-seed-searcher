@@ -1,0 +1,23 @@
+item.iron_miner_helmet.name=Capacete de minerador de ferro
+item.copper_miner_helmet.name=Capacete de minerador de cobre
+item.netherite_miner_helmet.name=Capacete de minerador de netherita
+item.golden_miner_helmet.name=Capacete de minerador dourado
+item.diamond_miner_helmet.name=Capacete de minerador de diamante
+item.leather_miner_helmet.name=Capacete de minerador de couro
+
+rdl:itemGroup.name.iron_miner_helmet.name=Capacete de minerador de ferro
+rdl:itemGroup.name.copper_miner_helmet.name=Capacete de minerador de cobre
+rdl:itemGroup.name.netherite_miner_helmet.name=Capacete de minerador de netherita
+rdl:itemGroup.name.golden_miner_helmet.name=Capacete de minerador dourado
+rdl:itemGroup.name.diamond_miner_helmet.name=Capacete de minerador de diamante
+rdl:itemGroup.name.leather_miner_helmet.name=Capacete de minerador de couro
+tile.redstone_torch.name=Tocha de redstone\n§cUsar item para trocar para a mão secundária.
+tile.torch.name=Tocha\n§cUsar item para trocar para a mão secundária.
+tile.copper_torch.name=Tocha de cobre\n§cUsar item para trocar para a mão secundária.
+tile.soul_torch.name=Tocha da alma\n§cUsar item para trocar para a mão secundária.
+item.bucketlava.name=Balde de lava\n§cUsar item para trocar para a mão secundária.
+
+item.rdl_torch.name=Tocha
+item.rdl_redstone_torch.name=Tocha de redstone
+item.rdl_copper_torch.name=Tocha de cobre
+item.rdl_soul_torch.name=Tocha da alma

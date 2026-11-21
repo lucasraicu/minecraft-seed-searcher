@@ -1,0 +1,58 @@
+{
+  "status": "requirements_recorded_not_gameplay_implemented",
+  "stall_tiers": [
+    {
+      "listings": 5,
+      "additional_coins": 10,
+      "cumulative_coins": 10
+    },
+    {
+      "listings": 10,
+      "additional_coins": 10,
+      "cumulative_coins": 20
+    },
+    {
+      "listings": 20,
+      "additional_coins": 20,
+      "cumulative_coins": 40
+    }
+  ],
+  "request_tiers": [
+    {
+      "open_requests": 1,
+      "additional_coins": 0
+    },
+    {
+      "open_requests": 5,
+      "additional_coins": 10
+    }
+  ],
+  "combined_coins": 50,
+  "new_fee_destination": "lottery_pot",
+  "existing_tax_policy_changed": false,
+  "source_feature_implemented": false,
+  "files": {
+    "PAID_CAPACITY_PROGRESSION.md": "442709c0a826048a37376e22c0cb7988b9076b5f78a97b56bd020199f1771eee",
+    "COMBINED_IMPLEMENTATION_PLAN.md": "7044ca9b31b17f9a17e094eff6e9e591109fb56cd2d6ca1731de04a2ff67ccb0",
+    "ALL_SYSTEMS_RELEASE_PLAN.md": "c20b57d551e282f47e993f7f908f1713cdcf5492971571dcfe1776baa0c96b98",
+    "TELLER_ACTIVATION_AND_ASSIGNMENT.md": "d31e5a759f12ba4fc304db0b909dda7a6fdce89eb36ab01527ebef647b5ecd85"
+  },
+  "independent_review": {
+    "task_id": "b1dca036a9ed",
+    "model_effort": "High",
+    "status": "succeeded",
+    "process_exit": 0,
+    "denied_actions": [],
+    "changed_files": [],
+    "findings_resolved_in_addendum": true
+  },
+  "teller_activation_choices": "approved: free, carry not held, legacy update once; registered-pool automatic assignment on service enablement",
+  "teller_flow_review": {
+    "task_id": "b105f57b603f",
+    "effort": "High",
+    "process_exit": 0,
+    "denied_actions": [],
+    "changed_files": [],
+    "resolved": true
+  }
+}

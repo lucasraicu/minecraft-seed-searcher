@@ -20,6 +20,7 @@ import type {
 } from "./.generated/runtime/platform.js";
 
 export enum ScriptEventSource { Server = "Server", Entity = "Entity", Block = "Block", NPCDialogue = "NPCDialogue" }
+export const StructureRotation={None:'None',Rotate90:'Rotate90',Rotate180:'Rotate180',Rotate270:'Rotate270'} as const;
 export enum EquipmentSlot { Head = "Head", Chest = "Chest", Legs = "Legs", Feet = "Feet", Offhand = "Offhand", Mainhand = "Mainhand" }
 export enum ItemLockMode { none = "none", inventory = "inventory", slot = "slot" }
 
@@ -93,8 +94,22 @@ export interface CustomCommandResult {
 export class ItemStack {
   public lockMode = "none";
   public keepOnDeath = false;
+  public maxAmount = 64;
+  public nameTag?: string;
+  public isStackableWith(other:ItemStack):boolean {return this.typeId===other.typeId&&this.nameTag===other.nameTag&&this.maxAmount>1;}
+  public getComponent(_id:string):undefined {return undefined;}
   constructor(public typeId: string, public amount: number = 1) {}
 }
+
+export const ItemTypes = {getAll:()=>[{id:'minecraft:carrot'},{id:'minecraft:potato'}]};
+
+// Shared gameplay tests must not silently qualify native Crown item capabilities.
+// The dedicated Crown runner owns faithful native-shaped item construction tests.
+export const EnchantmentTypes = { get: (_id: string) => undefined };
+export const Potions = {
+  resolve: () => { throw new Error('Native potion preparation unavailable in shared gameplay mock'); },
+  getEffectType: () => undefined,
+};
 
 export enum ItemLockMode { inventory = "inventory", none = "none", slot = "slot" }
 export enum EquipmentSlot { Offhand = "Offhand" }
@@ -185,6 +200,7 @@ export const system = {
   run: (fn: Function) => { fn(); },
   runInterval: (fn: Function, ticks: number) => 0,
   runTimeout: (fn: Function, ticks: number) => 0,
+  clearRun: (_id:number) => {},
   sendScriptEvent: (id: string, message: string) => {},
 };
 
@@ -199,6 +215,7 @@ export interface MockItemStack {
 }
 
 export class MockPlayer {
+  getEffects():Array<{typeId:string;amplifier:number;duration:number}>{return [];}
   public id: string;
   public name: string;
   public isValid = true;

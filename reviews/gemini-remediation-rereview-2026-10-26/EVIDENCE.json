@@ -1,0 +1,26 @@
+{
+  "date": "2026-10-26",
+  "core_pass": 536,
+  "gameplay_pass": 351,
+  "seven_fix_assertions": "PASS",
+  "adverse_reproductions": {
+    "reproduced": {
+      "purchased_tier_and_column_disappear_on_cold_load": true,
+      "same_upgrade_charged_again_after_restart": true,
+      "stale_upgrade_request_can_charge_next_tier": true
+    }
+  },
+  "production_changes": false,
+  "native_runs": 0,
+  "artifact_hashes_match_current_receipt": true,
+  "source_sha256": {
+    "core/storage.ts": "00b166e77dabb192d07fffc6b21c63d209d07331e576c95c142e6eabd2b38163",
+    "core/engine.ts": "c70c318f253891f0f4b318286c9d5cb05c1c51f63064a4a8f553456008fca635",
+    "gameplay/index.ts": "9d911444c93a7af0ec5cb5d8cdceec19724f15498fde550bcfda9f966ce67511",
+    "gameplay/financial_gameplay.ts": "4b8878ba9c033a54f1c956aab8848d2a1b18e97f8603b91ccf140dbfe497595e",
+    "gameplay/stall_ui.ts": "0651ca97de7ac4e1e5bca897fa592672d07094abbbae4a2ae4f36e6ee924cc40",
+    "gameplay/chat_and_commands.ts": "337e4a67148f56d6f88ad5fbba3d6f104d5d9be43ce11b41eff17e79d14831d5",
+    "gameplay/combat_integration.ts": "0c1190b8640d50d007c85e3bf0a7d8ec714ae7fa0898b1b5079628bd6d3b8da3",
+    "gameplay/crown_finance_adapter.ts": "5f6ed45854657221e3aa469047d260ad9b1e1f4bfb0c63f8755356e74e646aef"
+  }
+}

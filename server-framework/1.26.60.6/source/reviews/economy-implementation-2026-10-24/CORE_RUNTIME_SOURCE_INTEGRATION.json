@@ -1,0 +1,99 @@
+{
+  "core_task": "3d8601edaf47",
+  "runtime_proposals": [
+    "d35c33a66244",
+    "8a1fc96853f8"
+  ],
+  "main": "unchanged inert bootstrap; not released",
+  "coordinator_correction": "Unified inventory identity binding keys with platform keys",
+  "files": [
+    {
+      "path": "server-addons/economy/src/core/storage.ts",
+      "sha256": "7103e431a2a512d1593641daa34e30b0c9c22d39845148592c700d0f97b6e4bb"
+    },
+    {
+      "path": "server-addons/economy/src/core/engine.ts",
+      "sha256": "96c7f6ab961336715889d8af89f91721df776765545e2229014ba42bee99643c"
+    },
+    {
+      "path": "server-addons/economy/src/core/types.ts",
+      "sha256": "ed17ee799df9a299ba18849a5650d0e479eaec82a9c9d21a9ab77aff886001f3"
+    },
+    {
+      "path": "server-addons/economy/src/core/ledger.ts",
+      "sha256": "55c9a9bd0a5750c65c7db8f6df2d795f2736f1e4766dc2c959c101f6d3b11b6b"
+    },
+    {
+      "path": "server-addons/economy/src/core/locks.ts",
+      "sha256": "9dd8de959521a8e2bf64957c0194f2a0a7ed4a860ef2f59e3ec9335c5b8e2cea"
+    },
+    {
+      "path": "server-addons/economy/src/core/ports.ts",
+      "sha256": "4ae1bdea95eed0bb783a726ef916d7a1dfdcc86caeb4b00b075d23790e650885"
+    },
+    {
+      "path": "server-addons/economy/src/core/index.ts",
+      "sha256": "e28512ad5f2715eac8c981ccb95874ced941425b54137352ade82d13fcfa83f9"
+    },
+    {
+      "path": "server-addons/economy/tests/core/engine_teller_test.ts",
+      "sha256": "ebb492b32d8a3f1c4e23b0745554245a10eac12d66e98eb233300279330872d5"
+    },
+    {
+      "path": "server-addons/economy/tests/core/engine_failures_test.ts",
+      "sha256": "944656dcddd5a68118da9921ffb8fa33aa36ffd956b201b0aca00838b0b1cdda"
+    },
+    {
+      "path": "server-addons/economy/tests/core/node_types.d.ts",
+      "sha256": "780479fbe7add62bacb71025856c7b4e73a803cae3760438e53d5362414443f8"
+    },
+    {
+      "path": "server-addons/economy/tests/core/engine_shops_test.ts",
+      "sha256": "ce17c4de744f94f44ace17abc328920f1645c62da3a54d25aa9227742781d7dc"
+    },
+    {
+      "path": "server-addons/economy/tests/core/engine_durability_repairs_test.ts",
+      "sha256": "436cbc85438d892a2517e78938d5915ccc9376b9d98b0adc5872e0fb0c0b691a"
+    },
+    {
+      "path": "server-addons/economy/tests/core/storage_sharding_test.ts",
+      "sha256": "9265507bc3973b7055fc43e12f7f6891e3ddda297e2ab43ba6dbf748041a3907"
+    },
+    {
+      "path": "server-addons/economy/tests/core/engine_accounts_test.ts",
+      "sha256": "b4b16ec774fcb39b22e81f7864cfd905a72f722421b4489eef7ccdce468fd70c"
+    },
+    {
+      "path": "server-addons/economy/tests/core/mock_ports.ts",
+      "sha256": "96cc812f4c9a0df5dedeffba5686a3777a886bf393788d937f227dd4d5c1bc9f"
+    },
+    {
+      "path": "server-addons/economy/tools/core_check.mjs",
+      "sha256": "60fa0992d5da4869a07b2fbb6ed14e282f4e56a84ca9655706b1e01567ddef3d"
+    },
+    {
+      "path": "server-addons/economy/tsconfig.core.json",
+      "sha256": "5577fc4acc74111ce43da25827b19f49ba627ee82cf6e244f17fe0aeb38f6a91"
+    },
+    {
+      "path": "server-addons/economy/src/runtime/inventory.ts",
+      "sha256": "bde28d98521f5b677a9f79035a85f51f3e7d214956b0b199f2b1ce1fd89f7e1b"
+    },
+    {
+      "path": "server-addons/economy/src/runtime/escrow.ts",
+      "sha256": "1f02031a387f06c2cff90cf0de02d347dd6dc8d29665bad92c50b6b83bf49850"
+    },
+    {
+      "path": "server-addons/economy/src/runtime/storage.ts",
+      "sha256": "a528fdc5e85823b791e02e91208611ea8ddabbff67fe910d4fe91ada3fef4d3f"
+    },
+    {
+      "path": "server-addons/economy/src/runtime/platform.ts",
+      "sha256": "4af0df41351a2a58c08c30785b74fa7ec0b702a8e0f910624890b1c59ee80c7e"
+    },
+    {
+      "path": "server-addons/economy/src/runtime/bank.ts",
+      "sha256": "71837f4fe47d0fe6f18eebe274a81b00b3306addd0f2625d66d08f07da3dd70c"
+    }
+  ]
+}

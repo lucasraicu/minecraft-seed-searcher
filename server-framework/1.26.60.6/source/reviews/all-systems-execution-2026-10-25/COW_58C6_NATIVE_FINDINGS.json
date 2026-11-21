@@ -1,0 +1,103 @@
+{
+  "source": "cow_native_58c6_diagnostic.json and actual sample_end progress",
+  "errors": 0,
+  "samples": 165,
+  "gate": "FAIL performance",
+  "p95_16_64_256": [
+    158.3,
+    149.5,
+    163.3
+  ],
+  "max": 196,
+  "phase_breakdown_rejected": "lines600-603 are fixed percentages of tree timings, not measurements",
+  "workflows": [
+    {
+      "workflow": "buy_receipt_restock",
+      "n": 15,
+      "median": 60,
+      "max": 91,
+      "finalMedian": 37,
+      "bytesMedian": 27208
+    },
+    {
+      "workflow": "deposit",
+      "n": 15,
+      "median": 40,
+      "max": 49,
+      "finalMedian": 22,
+      "bytesMedian": 16914
+    },
+    {
+      "workflow": "draw_prize_claim",
+      "n": 15,
+      "median": 68,
+      "max": 79,
+      "finalMedian": 42,
+      "bytesMedian": 30761
+    },
+    {
+      "workflow": "job_delivery",
+      "n": 15,
+      "median": 66,
+      "max": 90,
+      "finalMedian": 40,
+      "bytesMedian": 28987
+    },
+    {
+      "workflow": "job_pickup",
+      "n": 15,
+      "median": 162,
+      "max": 196,
+      "finalMedian": 141,
+      "bytesMedian": 43639
+    },
+    {
+      "workflow": "lottery_ticket_burn",
+      "n": 15,
+      "median": 52,
+      "max": 59,
+      "finalMedian": 32,
+      "bytesMedian": 23691
+    },
+    {
+      "workflow": "offline_credit",
+      "n": 15,
+      "median": 49,
+      "max": 58,
+      "finalMedian": 26,
+      "bytesMedian": 21000
+    },
+    {
+      "workflow": "return_162_manifest",
+      "n": 15,
+      "median": 132,
+      "max": 145,
+      "finalMedian": 110,
+      "bytesMedian": 39887
+    },
+    {
+      "workflow": "split_overflow_churn",
+      "n": 15,
+      "median": 51,
+      "max": 58,
+      "finalMedian": 25,
+      "bytesMedian": 23018
+    },
+    {
+      "workflow": "transfer",
+      "n": 15,
+      "median": 45,
+      "max": 53,
+      "finalMedian": 25,
+      "bytesMedian": 19759
+    },
+    {
+      "workflow": "withdraw",
+      "n": 15,
+      "median": 44,
+      "max": 47,
+      "finalMedian": 24,
+      "bytesMedian": 18412
+    }
+  ]
+}

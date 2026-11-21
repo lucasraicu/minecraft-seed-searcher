@@ -1,0 +1,570 @@
+diff --git a/server-addons/economy/src/core/combat_services.ts b/server-addons/economy/src/core/combat_services.ts
+index 058c2a0..b51d4ac 100644
+--- a/server-addons/economy/src/core/combat_services.ts
++++ b/server-addons/economy/src/core/combat_services.ts
+@@ -4,6 +4,18 @@ import { calculateBountyExpiry,calculatePostingFee,isBountyGracePeriod } from '.
+ import { createMatch,settleMatch,cancelMatch,type ColosseumMatch,type ColosseumMode,type StakeTier } from './colosseum_engine.js';
+ import { createInitialStreakState,processWildernessBountyKill,processStreakReset,type PlayerStreakState,type StreakKillResult } from './streak_powers.js';
+ import { queueRewardNotice } from './lottery_services.js';
++import {
++  createHuntIssuanceIntent,
++  witnessHuntDelivery,
++  recordHuntSpaceBlocked,
++  recordHuntAmbiguousBlocked,
++  revokeHunterAllIssuances,
++  revokeTargetAllIssuances,
++  getHuntIssuance,
++  getHunterIssuances,
++  type HuntIssuanceRecord,
++  type HuntDeliveryWitness,
++} from './hunt_issuance.js';
+ 
+ interface Contribution { id:string;poster:string;amount:number;fee:number;posted:number;unlock:number;expires:number;survivalForfeited?:boolean; }
+ export interface FundedBounty { target:string;episode:number;civic:number;civicExpiry:number;nextContribution:number;contributions:Contribution[]; }
+@@ -19,6 +31,8 @@ export interface AcceptedHunt {
+   readonly acceptedAt: number;
+   readonly cost?: number;
+   readonly trackerPaid?: boolean;
++  readonly issuanceId?: string;
++  readonly issuanceStatus?: string;
+ }
+ const profileId=(account:string)=>`combat:profile:${account}`;
+ const bountyId=(account:string)=>`combat:bounty:${account}`;
+@@ -32,6 +46,7 @@ function revokeHunterLicenses(draft:FinancialDraft,hunter:string):void {
+   for(const t of targets)draft.removeEmpty(huntKey(hunter,t));
+   draft.removeEmpty(hunterLicensesKey(hunter));
+   draft.removeEmpty(`combat:hunt:${hunter}`);
++  revokeHunterAllIssuances(draft,hunter,draft.now);
+ }
+ 
+ function revokeTargetHunts(draft:FinancialDraft,target:string,episode:number):void {
+@@ -45,6 +60,7 @@ function revokeTargetHunts(draft:FinancialDraft,target:string,episode:number):vo
+     if(legacy?.target===target)draft.removeEmpty(`combat:hunt:${h}`);
+   }
+   draft.removeEmpty(targetHuntersKey(target,episode));
++  revokeTargetAllIssuances(draft,target,episode,draft.now);
+ }
+ 
+ function releaseStreakReserve(draft:FinancialDraft,account:string):void {
+@@ -126,27 +142,42 @@ export class CombatServices<TItem=unknown> {
+     const all=this.acceptedHunts(hunter,now);
+     return all.length>0?all[all.length-1]:undefined;
+   }
+-  acceptHunt(hunter:string,target:string,sequence:number,now:number):Readonly<{accepted:boolean;target:string;licenseId:string;cost:number}> {
++  acceptHunt(hunter:string,target:string,sequence:number,now:number,isFreeRampage=false):Readonly<{accepted:boolean;target:string;licenseId:string;cost:number;issuanceId?:string}> {
+     if(hunter===target||isBountyGracePeriod(now))throw new Error('Hunt acceptance pauses during grace');
+-    return this.gateway.transact({issuer:`hunt:${hunter}`,sequence,body:{target,action:'accept'},now},draft=>{
++    return this.gateway.transact({issuer:`hunt:${hunter}`,sequence,body:{target,action:isFreeRampage?'open_deputize':'accept'},now},draft=>{
+       if(profile(draft,hunter).arenaMatch)throw new Error('Leave the arena before accepting a hunt');
+       const state=readBounty(draft,target);
+       if(!this.isWanted(target,now))throw new Error('Target has no active funded bounty');
++      if(isFreeRampage) {
++        const isRampageTarget=state.civic>0||profile(draft,target).streak.currentStreak>=5;
++        if(!isRampageTarget)throw new Error('Target is not in Rampage state');
++      }
+ 
+       const existing=draft.data<AcceptedHunt>(huntKey(hunter,target));
++      const existingIssuance=getHuntIssuance(draft,hunter,target,state.episode);
+       if(existing&&existing.episode===state.episode){
+-        return {accepted:true,target,licenseId:existing.licenseId??`hunt_${hunter}_${target}`,cost:0};
++        return {accepted:true,target,licenseId:existing.licenseId??`hunt_${hunter}_${target}`,cost:0,issuanceId:existingIssuance?.issuanceId};
+       }
+ 
+-      draft.debit(hunter,2);
+-      draft.routeFee(2,now);
++      const cost=isFreeRampage?0:2;
++      if(!isFreeRampage){
++        draft.debit(hunter,2);
++        draft.routeFee(2,now);
++      }
+ 
+       const currentProfile=profile(draft,hunter),required=currentProfile.streak.currentStreak<5?250:200;
+       const already=draft.hold(streakReserveId(hunter))?.coins??0;
+-      if(already<required)draft.move(ROYAL_FREE_HOLD,streakReserveId(hunter),'ROYAL_TREASURY',required-already,hunter);
++      if(already<required){
++        const needed=required-already;
++        const freeHold=draft.hold(ROYAL_FREE_HOLD)?.coins??0;
++        if(freeHold<needed){
++          throw new Error(`Insufficient royal treasury reserve to back hunt: required ${needed}, available ${freeHold}`);
++        }
++        draft.move(ROYAL_FREE_HOLD,streakReserveId(hunter),'ROYAL_TREASURY',needed,hunter);
++      }
+ 
+-      const licenseId=`hunt_${hunter}_${target}_ep${state.episode}_${now}`;
+-      const record:AcceptedHunt={licenseId,hunter,target,episode:state.episode,acceptedAt:now,cost:2,trackerPaid:true};
++      const licenseId=isFreeRampage?`hunt_${hunter}_${target}_ep${state.episode}_free`:`hunt_${hunter}_${target}_ep${state.episode}_${now}`;
++      const record:AcceptedHunt={licenseId,hunter,target,episode:state.episode,acceptedAt:now,cost,trackerPaid:true};
+       draft.state(huntKey(hunter,target),record);
+       draft.state(`combat:hunt:${hunter}`,record);
+ 
+@@ -155,7 +186,18 @@ export class CombatServices<TItem=unknown> {
+       const targetHunters=draft.data<string[]>(targetHuntersKey(target,state.episode))??[];
+       if(!targetHunters.includes(hunter))draft.state(targetHuntersKey(target,state.episode),[...targetHunters,hunter]);
+ 
+-      return {accepted:true,target,licenseId,cost:2};
++      const issuance=createHuntIssuanceIntent(draft,{
++        hunter,
++        target,
++        episode:state.episode,
++        licenseId,
++        kind:isFreeRampage?'FREE_RAMPAGE':'PAID',
++        cost,
++        now,
++        status:'INTENT'
++      });
++
++      return {accepted:true,target,licenseId,cost,issuanceId:issuance.issuanceId};
+     });
+   }
+   purchaseTracker(hunter:string,_sequence:number,now:number):Readonly<{target:string;cost:number}> {
+@@ -370,4 +412,28 @@ export class CombatServices<TItem=unknown> {
+       draft.reduce(key,result.houseFee);draft.routeFee(result.houseFee);draft.put(key,'ARENA_ESCROW',0,settled);return {matchId:outcome.matchId,settled:true};
+     });
+   }
++  recordIssuanceDelivery(hunter:string,target:string,episode:number,witness:HuntDeliveryWitness,now:number):Readonly<HuntIssuanceRecord> {
++    const issuer=`hunt_deliv:${hunter}`;
++    return this.gateway.transact({issuer,sequence:this.gateway.nextSequence(issuer),body:{target,episode,action:'witness_delivery'},now},draft=>{
++      return witnessHuntDelivery(draft,hunter,target,episode,witness,now);
++    });
++  }
++  recordIssuanceSpaceBlocked(hunter:string,target:string,episode:number,now:number,reason='INVENTORY_FULL'):Readonly<HuntIssuanceRecord> {
++    const issuer=`hunt_space:${hunter}`;
++    return this.gateway.transact({issuer,sequence:this.gateway.nextSequence(issuer),body:{target,episode,action:'space_blocked'},now},draft=>{
++      return recordHuntSpaceBlocked(draft,hunter,target,episode,now,reason);
++    });
++  }
++  recordIssuanceAmbiguousBlocked(hunter:string,target:string,episode:number,reason:string,now:number):Readonly<HuntIssuanceRecord> {
++    const issuer=`hunt_ambig:${hunter}`;
++    return this.gateway.transact({issuer,sequence:this.gateway.nextSequence(issuer),body:{target,episode,reason,action:'ambig_blocked'},now},draft=>{
++      return recordHuntAmbiguousBlocked(draft,hunter,target,episode,reason,now);
++    });
++  }
++  getIssuance(hunter:string,target:string,episode:number):HuntIssuanceRecord|undefined {
++    return getHuntIssuance(this.gateway,hunter,target,episode);
++  }
++  hunterIssuances(hunter:string):readonly HuntIssuanceRecord[] {
++    return getHunterIssuances(this.gateway,hunter);
++  }
+ }
+diff --git a/server-addons/economy/src/gameplay/financial_gameplay.ts b/server-addons/economy/src/gameplay/financial_gameplay.ts
+index 13ca90f..78a19bb 100644
+--- a/server-addons/economy/src/gameplay/financial_gameplay.ts
++++ b/server-addons/economy/src/gameplay/financial_gameplay.ts
+@@ -5,6 +5,7 @@ import { FinancialGateway,ROYAL_FREE_HOLD } from '../core/financial_gateway.js';
+ import { LotteryServices,type RewardNotice } from '../core/lottery_services.js';
+ import { CombatServices } from '../core/combat_services.js';
+ import { cancelMatch,type ColosseumMatch } from '../core/colosseum_engine.js';
++import { canRetryDelivery } from '../core/hunt_issuance.js';
+ import { isPlayerAttackAllowed,validHunterAttribution } from '../core/pvp_policy.js';
+ import { isBountyGracePeriod } from '../core/bounty_engine.js';
+ import { isHoldingTrackerCompass,formatTrackerCompassHud,getHeldBountyCompassTarget,cleanupPlayerBountyCompasses,hasPlayerBountyCompass } from '../runtime/tracker_compass.js';
+@@ -25,13 +26,14 @@ export interface ArenaAdmissionPort {
+   eligible(accountId:string):boolean;
+   admit(match:ColosseumMatch):void;
+ }
+-interface Installed {
++export interface Installed {
+   platform:EconomyPlatform;gateway:FinancialGateway;lottery:LotteryServices;combat:CombatServices;
+   online:Map<string,{account:string;player:Player}>;arena?:ArenaAdmissionPort;
+   classify?:(player:Player)=>'PLAZA_SAFE'|'ARENA'|'WILDERNESS';
+   deathProducer:boolean;lastError?:string;stop:Array<()=>void>;
+ }
+ let installed:Installed|undefined;
++export function getInstalledForTesting():Installed|undefined { return installed; }
+ export function financialServices():Installed|undefined {return installed;}
+ function available(state:Installed):boolean {
+   try{return state.platform.bank.isMaintenance()===false&&state.platform.engine.getBankCommission()?.commissioned===true&&state.gateway.ready;}
+@@ -80,13 +82,24 @@ function resolveAttackingPlayer(source?: EntityDamageSource): Player | undefined
+   return undefined;
+ }
+ 
+-function createBountyCompass(targetName: string, targetAccount: string, hunterAccount: string, licenseId: string, episode = 1): ItemStack {
++export function createBountyCompass(
++  targetName: string,
++  targetAccount: string,
++  hunterAccount: string,
++  licenseId: string,
++  episode = 1
++): ItemStack {
++  if (!targetAccount || !hunterAccount || !licenseId || !Number.isSafeInteger(episode) || episode < 1) {
++    throw new Error('Invalid bounty compass parameters');
++  }
++
+   let item: ItemStack;
+   try {
+     item = new ItemStack('economy:bounty_compass', 1);
+-  } catch {
+-    item = new ItemStack('minecraft:compass', 1);
++  } catch (err) {
++    throw new Error(`Custom bounty compass item unsupported: ${String(err)}`);
+   }
++
+   try {
+     item.nameTag = `§6Bounty Compass: ${targetName}`;
+     (item as any).lockMode = ItemLockMode.inventory;
+@@ -95,10 +108,129 @@ function createBountyCompass(targetName: string, targetAccount: string, hunterAc
+     item.setDynamicProperty('economy:hunter', hunterAccount);
+     item.setDynamicProperty('economy:license_id', licenseId);
+     item.setDynamicProperty('economy:episode', episode);
+-  } catch {}
++  } catch (err) {
++    throw new Error(`Dynamic properties or item lock unsupported: ${String(err)}`);
++  }
++
++  // Strict readback verification of lockMode, keepOnDeath, and dynamic properties
++  if ((item as any).lockMode !== ItemLockMode.inventory) {
++    throw new Error('Bounty compass lockMode is not inventory');
++  }
++  if ((item as any).keepOnDeath !== true) {
++    throw new Error('Bounty compass keepOnDeath is not true');
++  }
++  if (
++    item.getDynamicProperty('economy:target') !== targetAccount ||
++    item.getDynamicProperty('economy:hunter') !== hunterAccount ||
++    item.getDynamicProperty('economy:license_id') !== licenseId ||
++    item.getDynamicProperty('economy:episode') !== episode
++  ) {
++    throw new Error('Bounty compass property verification failed');
++  }
++
+   return item;
+ }
+ 
++export function deliverBountyCompass(
++  state: Installed,
++  player: Player,
++  hunterAccount: string,
++  targetAccount: string,
++  targetName: string,
++  episode: number,
++  licenseId: string,
++  isFree: boolean
++): { delivered: boolean; spaceBlocked?: boolean; ambiguous?: boolean } {
++  if (!player.isValid) return { delivered: false };
++  const inv = (player.getComponent('minecraft:inventory') ?? player.getComponent('inventory')) as {
++    container?: {
++      emptySlotsCount?: number;
++      size?: number;
++      getItem?(slot: number): any;
++      addItem(item: ItemStack): any;
++    };
++  } | undefined;
++
++  if (!inv?.container) {
++    state.combat.recordIssuanceAmbiguousBlocked(hunterAccount, targetAccount, episode, 'CONTAINER_UNAVAILABLE', Date.now());
++    return { delivered: false, ambiguous: true };
++  }
++
++  let emptyCount = inv.container.emptySlotsCount;
++  if (emptyCount === undefined && typeof inv.container.getItem === 'function') {
++    emptyCount = 0;
++    const size = typeof inv.container.size === 'number' ? inv.container.size : 36;
++    for (let i = 0; i < size; i++) {
++      if (!inv.container.getItem(i)) emptyCount++;
++    }
++  }
++
++  if (emptyCount !== undefined && emptyCount <= 0) {
++    state.combat.recordIssuanceSpaceBlocked(hunterAccount, targetAccount, episode, Date.now(), 'INVENTORY_FULL');
++    player.sendMessage('§e[Hunt] Your inventory is full. Your tracking compass will be delivered when space is available.');
++    return { delivered: false, spaceBlocked: true };
++  }
++
++  let compass: ItemStack;
++  try {
++    compass = createBountyCompass(targetName, targetAccount, hunterAccount, licenseId, episode);
++  } catch (err) {
++    state.combat.recordIssuanceAmbiguousBlocked(hunterAccount, targetAccount, episode, 'ITEM_CREATION_FAILED: ' + String(err), Date.now());
++    player.sendMessage('§c[Hunt] Failed to create custom bounty compass: unsupported native capability.');
++    return { delivered: false, ambiguous: true };
++  }
++
++  let leftover: any;
++  let addThrew = false;
++  let addErr: any;
++  try {
++    leftover = inv.container.addItem(compass);
++  } catch (err) {
++    addThrew = true;
++    addErr = err;
++  }
++
++  if (addThrew) {
++    state.combat.recordIssuanceAmbiguousBlocked(hunterAccount, targetAccount, episode, 'ADD_ITEM_THROW: ' + String(addErr), Date.now());
++    player.sendMessage('§c[Hunt] Delivery could not be verified; automatic retry blocked.');
++    return { delivered: false, ambiguous: true };
++  }
++
++  if (leftover && (leftover as any).amount > 0) {
++    state.combat.recordIssuanceAmbiguousBlocked(hunterAccount, targetAccount, episode, 'ADD_ITEM_REMAINDER', Date.now());
++    player.sendMessage('§c[Hunt] Partial delivery detected; automatic retry blocked.');
++    return { delivered: false, ambiguous: true };
++  }
++
++  if (!hasPlayerBountyCompass(player, targetAccount, hunterAccount, episode)) {
++    state.combat.recordIssuanceAmbiguousBlocked(hunterAccount, targetAccount, episode, 'READBACK_FAILED', Date.now());
++    player.sendMessage('§c[Hunt] Inventory readback verification failed; automatic retry blocked.');
++    return { delivered: false, ambiguous: true };
++  }
++
++  state.combat.recordIssuanceDelivery(
++    hunterAccount,
++    targetAccount,
++    episode,
++    {
++      typeId: 'economy:bounty_compass',
++      licenseId,
++      target: targetAccount,
++      hunter: hunterAccount,
++      episode,
++      deliveredAt: Date.now(),
++    },
++    Date.now()
++  );
++
++  player.sendMessage(
++    isFree
++      ? `§6[Manhunt] Active Rampage Compass issued tracking §c${targetName}§6!`
++      : `§a[Hunt] Accepted ${targetName}. Compass added to inventory.`
++  );
++  return { delivered: true };
++}
++
+ function distributeRampageCompasses(state: Installed, targetAccount: string): void {
+   const targetName = name(state, targetAccount);
+   const bounty = state.combat.bounties().find(b => b.target === targetAccount);
+@@ -108,41 +240,25 @@ function distributeRampageCompasses(state: Installed, targetAccount: string): vo
+     if (hunterAccount === targetAccount) continue;
+     if (!player.isValid) continue;
+     if (hasPlayerBountyCompass(player, targetAccount, hunterAccount, episode)) continue;
+-    ensureAcceptedHunt(state, hunterAccount, targetAccount, now);
+-    const inv = player.getComponent('inventory') as { container?: { emptySlotsCount?: number; addItem(item: ItemStack): any } } | undefined;
+-    if (inv?.container) {
+-      if (inv.container.emptySlotsCount !== undefined && inv.container.emptySlotsCount <= 0) continue;
+-      const licenseId = `hunt_${hunterAccount}_${targetAccount}_ep${episode}_open`;
+-      const compass = createBountyCompass(targetName, targetAccount, hunterAccount, licenseId, episode);
+-      try {
+-        const leftover = inv.container.addItem(compass);
+-        if (!leftover || (leftover as any).amount === 0) {
+-          player.sendMessage(`§6[Manhunt] A Bounty Compass tracking §c${targetName}§6 was added to your inventory!`);
+-        }
+-      } catch {}
++    const existingIssuance = state.combat.getIssuance(hunterAccount, targetAccount, episode);
++    if (existingIssuance?.status === 'AMBIGUOUS_BLOCKED' || existingIssuance?.status === 'DELIVERED') continue;
++    try {
++      ensureAcceptedHunt(state, hunterAccount, targetAccount, now);
++    } catch (err) {
++      console.warn(`[ECONOMY_COMBAT] Free Rampage entitlement failed for ${hunterAccount}: ${String(err)}`);
++      continue;
+     }
++    const licenseId = `hunt_${hunterAccount}_${targetAccount}_ep${episode}_free`;
++    deliverBountyCompass(state, player, hunterAccount, targetAccount, targetName, episode, licenseId, true);
+   }
+ }
+ 
+ function ensureAcceptedHunt(state: Installed, hunterAccount: string, targetAccount: string, now: number): void {
+-  try {
+-    if (state.combat.isAcceptedHunter(hunterAccount, targetAccount, now)) return;
+-    const bounty = state.combat.bounties().find(b => b.target === targetAccount);
+-    if (!bounty || !state.combat.isWanted(targetAccount, now)) return;
+-    const licenseId = `hunt_${hunterAccount}_${targetAccount}_ep${bounty.episode}_open`;
+-    const sequence = state.gateway.nextSequence(`hunt:${hunterAccount}`);
+-    state.gateway.transact({ issuer: `hunt:${hunterAccount}`, sequence, body: { target: targetAccount, action: 'open_deputize' }, now }, draft => {
+-      const existing = draft.data<any>(`combat:hunt:${hunterAccount}:${targetAccount}`);
+-      if (existing && existing.episode === bounty.episode) return;
+-      const record = { licenseId, hunter: hunterAccount, target: targetAccount, episode: bounty.episode, acceptedAt: now, cost: 0, trackerPaid: true };
+-      draft.state(`combat:hunt:${hunterAccount}:${targetAccount}`, record);
+-      draft.state(`combat:hunt:${hunterAccount}`, record);
+-      const currentLicenses = draft.data<string[]>(`combat:hunter_licenses:${hunterAccount}`) ?? [];
+-      if (!currentLicenses.includes(targetAccount)) draft.state(`combat:hunter_licenses:${hunterAccount}`, [...currentLicenses, targetAccount]);
+-      const targetHunters = draft.data<string[]>(`combat:target_hunters:${targetAccount}:${bounty.episode}`) ?? [];
+-      if (!targetHunters.includes(hunterAccount)) draft.state(`combat:target_hunters:${targetAccount}:${bounty.episode}`, [...targetHunters, hunterAccount]);
+-    });
+-  } catch {}
++  if (state.combat.isAcceptedHunter(hunterAccount, targetAccount, now)) return;
++  const bounty = state.combat.bounties().find(b => b.target === targetAccount);
++  if (!bounty || !state.combat.isWanted(targetAccount, now)) return;
++  const sequence = state.gateway.nextSequence(`hunt:${hunterAccount}`);
++  state.combat.acceptHunt(hunterAccount, targetAccount, sequence, now, true);
+ }
+ 
+ export function installFinancialGameplay(platform:EconomyPlatform):void {
+@@ -164,20 +280,17 @@ export function installFinancialGameplay(platform:EconomyPlatform):void {
+         const isRampage=b.civic>0||state.combat.profile(b.target).streak.currentStreak>=5;
+         if(b.target!==account&&isRampage&&state.combat.isWanted(b.target,Date.now())){
+           if(!hasPlayerBountyCompass(player,b.target,account,b.episode)){
+-            ensureAcceptedHunt(state,account,b.target,Date.now());
+-            const inv=player.getComponent('inventory') as { container?: { emptySlotsCount?: number; addItem(item: ItemStack): any } } | undefined;
+-            if(inv?.container){
+-              if(inv.container.emptySlotsCount !== undefined && inv.container.emptySlotsCount <= 0) continue;
+-              const targetName=name(state,b.target);
+-              const licenseId=`hunt_${account}_${b.target}_ep${b.episode}_open`;
+-              const compass=createBountyCompass(targetName,b.target,account,licenseId,b.episode);
+-              try{
+-                const leftover = inv.container.addItem(compass);
+-                if (!leftover || (leftover as any).amount === 0) {
+-                  player.sendMessage(`§6[Manhunt] Active Rampage Compass issued tracking §c${targetName}§6!`);
+-                }
+-              }catch{}
++            const existingIssuance = state.combat.getIssuance(account, b.target, b.episode);
++            if (existingIssuance?.status === 'AMBIGUOUS_BLOCKED' || existingIssuance?.status === 'DELIVERED') continue;
++            try {
++              ensureAcceptedHunt(state,account,b.target,Date.now());
++            } catch (err) {
++              console.warn(`[ECONOMY_COMBAT] Free Rampage entitlement failed on login for ${account}: ${String(err)}`);
++              continue;
+             }
++            const targetName=name(state,b.target);
++            const licenseId=`hunt_${account}_${b.target}_ep${b.episode}_free`;
++            deliverBountyCompass(state, player, account, b.target, targetName, b.episode, licenseId, true);
+           }
+         }
+       }
+@@ -375,6 +488,22 @@ export function installFinancialGameplay(platform:EconomyPlatform):void {
+       for(const [key,expiry] of retaliation)if(expiry<=Date.now())retaliation.delete(key);
+       for(const binding of state.online.values()){
+         const p=binding.player;if(!p?.isValid)continue;
++        const issuances=state.combat.hunterIssuances(binding.account);
++        for(const iss of issuances){
++          if(iss.status==='PENDING_INVENTORY_SPACE'&&canRetryDelivery(iss)){
++            if(!state.combat.isWanted(iss.target,Date.now()))continue;
++            const inv=(p.getComponent('minecraft:inventory') ?? p.getComponent('inventory')) as {container?:{emptySlotsCount?:number;size?:number;getItem?(slot:number):any;addItem(item:ItemStack):any}}|undefined;
++            let emptyCount=inv?.container?.emptySlotsCount;
++            if(emptyCount===undefined&&typeof inv?.container?.getItem==='function'){
++              emptyCount=0;
++              const size=typeof inv.container.size==='number'?inv.container.size:36;
++              for(let i=0;i<size;i++)if(!inv.container.getItem(i))emptyCount++;
++            }
++            if(emptyCount!==undefined&&emptyCount>0){
++              deliverBountyCompass(state,p,iss.hunter,iss.target,name(state,iss.target),iss.episode,iss.licenseId,iss.kind==='FREE_RAMPAGE');
++            }
++          }
++        }
+         const prof=state.combat.profile(binding.account);
+         const wanted=state.combat.isWanted(binding.account,Date.now());
+         const isCombatTagged=tags.has(binding.account)||Array.from(tags.values()).some(t=>t.hunter===binding.account);
+@@ -429,8 +558,17 @@ export async function handleFinancialCommand(player:Player,command:string):Promi
+       if(!state.arena?.qualified){player.sendMessage('§c[Colosseum] Service unavailable: native knockout and inventory protection not qualified.');return true;}
+       await openColosseumMainMenu(player,{balance:state.platform.engine.getAccount(account)!.coins,onQueue:(mode,stake)=>{
+         if(!validPlayer(state,player,account)||!state.arena?.qualified)throw Error('Player session or arena readiness changed');
++        if(!state.arena.eligible(account))throw Error('Player equipment or admission ineligible');
+         const queued=state.combat.joinArena(account,mode,stake,state.gateway.nextSequence(`arena:${account}`),Date.now(),id=>state.arena!.eligible(id));
+-        if(queued.matchId){const match=state.combat.matches().find(m=>m.matchId===queued.matchId)!;state.arena.admit(match);}
++        if(queued.matchId){
++          const match=state.combat.matches().find(m=>m.matchId===queued.matchId)!;
++          try {
++            state.arena.admit(match);
++          } catch (admitErr) {
++            state.combat.settleArena(cancelMatch(match, 'Staging admission failed: ' + String(admitErr), Date.now()), Date.now());
++            throw admitErr;
++          }
++        }
+         player.sendMessage(queued.matchId?'§a[Colosseum] Stakes reserved; match staging.':'§a[Colosseum] Stake reserved; waiting for matching players.');
+       }});return true;
+     }
+@@ -481,7 +619,7 @@ async function bountyMenu(state:Installed,player:Player,account:string):Promise<
+       .button('Accept hunt & receive compass — 2 coins').button('Close').show(player);
+     if(menu.canceled||!validPlayer(state,player,account))return;
+     if(menu.selection===0){
+-      const inv=player.getComponent('inventory') as { container?: { emptySlotsCount?: number; size?: number; getItem?(slot: number): any; addItem(item: ItemStack): any } } | undefined;
++      const inv=(player.getComponent('minecraft:inventory') ?? player.getComponent('inventory')) as { container?: { emptySlotsCount?: number; size?: number; getItem?(slot: number): any; addItem(item: ItemStack): any } } | undefined;
+       const targetBounty = bounties.find(b => b.target === target);
+       const episode = targetBounty?.episode ?? 1;
+       if(hasPlayerBountyCompass(player,target,account,episode)){
+@@ -505,17 +643,7 @@ async function bountyMenu(state:Installed,player:Player,account:string):Promise<
+         return;
+       }
+       const receipt=state.combat.acceptHunt(account,target,sequence,Date.now());
+-      const compass=createBountyCompass(name(state,target),target,account,receipt.licenseId,episode);
+-      let delivered = false;
+-      try{
+-        const leftover = inv.container.addItem(compass);
+-        delivered = !leftover || (leftover as any).amount === 0;
+-      }catch{}
+-      if (delivered) {
+-        player.sendMessage(receipt.cost>0?`§a[Hunt] Accepted ${name(state,target)} for ${receipt.cost} coins. Compass added to inventory.`:`§a[Hunt] License active. Compass replaced.`);
+-      } else {
+-        player.sendMessage(`§a[Hunt] Accepted ${name(state,target)} for ${receipt.cost} coins. Warning: Could not deliver compass to inventory.`);
+-      }
++      deliverBountyCompass(state, player, account, target, name(state, target), episode, receipt.licenseId, false);
+     }
+     return;
+   }
+diff --git a/server-addons/economy/src/runtime/tracker_compass.ts b/server-addons/economy/src/runtime/tracker_compass.ts
+index aba2ed2..c626943 100644
+--- a/server-addons/economy/src/runtime/tracker_compass.ts
++++ b/server-addons/economy/src/runtime/tracker_compass.ts
+@@ -704,12 +704,12 @@ export function getHeldBountyCompassTarget(player: BedrockPlayerLike): string |
+  */
+ export function cleanupPlayerBountyCompasses(
+   player: BedrockPlayerLike,
+-  filter?: { target?: string; hunter?: string; licenseId?: string }
++  filter?: { target?: string; hunter?: string; licenseId?: string; episode?: number }
+ ): number {
+   if (!player || player.isValid === false) return 0;
+   let removed = 0;
+   try {
+-    const inv = player.getComponent?.('inventory') as {
++    const inv = (player.getComponent?.('minecraft:inventory') ?? player.getComponent?.('inventory')) as {
+       container?: {
+         size?: number;
+         getItem?(slot: number): { typeId?: string; getDynamicProperty?(key: string): unknown } | undefined;
+@@ -728,6 +728,7 @@ export function cleanupPlayerBountyCompasses(
+       const itemTarget = item.getDynamicProperty?.('economy:target') ?? item.getDynamicProperty?.('target');
+       const itemHunter = item.getDynamicProperty?.('economy:hunter') ?? item.getDynamicProperty?.('hunter');
+       const itemLicense = item.getDynamicProperty?.('economy:license_id') ?? item.getDynamicProperty?.('license_id');
++      const itemEpisode = item.getDynamicProperty?.('economy:episode') ?? item.getDynamicProperty?.('episode');
+ 
+       // If it's not custom compass and has no bounty dynamic properties, do not touch regular compasses
+       if (!isCustomCompass && !itemTarget && !itemHunter && !itemLicense) return false;
+@@ -735,6 +736,7 @@ export function cleanupPlayerBountyCompasses(
+       if (filter?.target && itemTarget && filter.target !== itemTarget) return false;
+       if (filter?.hunter && itemHunter && filter.hunter !== itemHunter) return false;
+       if (filter?.licenseId && itemLicense && filter.licenseId !== itemLicense) return false;
++      if (filter?.episode !== undefined && itemEpisode !== undefined && filter.episode !== itemEpisode) return false;
+ 
+       return true;
+     };
+@@ -771,7 +773,7 @@ export function cleanupPlayerBountyCompasses(
+ /**
+  * Checks whether the player already holds or carries a valid bounty tracking compass
+  * targeting a specific player account. Validates owner and episode when present to prevent
+- * foreign or stale compasses from satisfying the possession check.
++ * foreign, forged, or stale compasses from satisfying the possession check.
+  */
+ export function hasPlayerBountyCompass(
+   player: BedrockPlayerLike,
+@@ -789,23 +791,28 @@ export function hasPlayerBountyCompass(
+       if (itemTarget !== targetAccount) return false;
+ 
+       const itemHunter = item.getDynamicProperty?.('economy:hunter');
+-      if (itemHunter) {
++      if (itemHunter !== undefined) {
+         if (!ownerId || itemHunter !== ownerId) {
+           // Foreign compass belonging to another hunter
+           return false;
+         }
++      } else if (expectedHunter !== undefined) {
++        // Expected hunter specified; compass lacking owner dynamic property is forged/invalid
++        return false;
+       }
+ 
+       const itemEpisode = item.getDynamicProperty?.('economy:episode');
+-      if (expectedEpisode !== undefined && itemEpisode !== undefined && itemEpisode !== expectedEpisode) {
+-        // Stale compass from a previous bounty episode
+-        return false;
++      if (expectedEpisode !== undefined) {
++        if (itemEpisode === undefined || itemEpisode !== expectedEpisode) {
++          // Stale compass from a previous bounty episode or missing episode
++          return false;
++        }
+       }
+ 
+       return true;
+     };
+ 
+-    const inv = player.getComponent?.('inventory') as {
++    const inv = (player.getComponent?.('minecraft:inventory') ?? player.getComponent?.('inventory')) as {
+       container?: {
+         size?: number;
+         getItem?(slot: number): { typeId?: string; getDynamicProperty?(key: string): unknown } | undefined;

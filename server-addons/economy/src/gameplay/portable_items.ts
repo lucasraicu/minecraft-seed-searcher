@@ -1,6 +1,9 @@
 import { EquipmentSlot, ItemLockMode, ItemStack, system, world, type Player } from "@minecraft/server";
+import type { EconomyPlatform } from './types.js';
+import { bindUnboundBankCards } from './bank_access.js';
 
-const PORTABLE_ITEMS = new Set(["economy:bank_card", "ba:advancements_book", "effect99:key"]);
+const ACCESS_ITEMS: readonly string[] = Object.freeze(["economy:bank_card", "ba:advancements_book", "effect99:key"]);
+const PORTABLE_ITEMS = new Set([...ACCESS_ITEMS, "economy:bounty_compass"]);
 
 export function isPortableItem(item: { typeId: string } | undefined): boolean {
   return Boolean(item && PORTABLE_ITEMS.has(item.typeId));
@@ -47,7 +50,7 @@ export function ensurePlayerPortableItems(player: Player): void {
     }
     const offhand = player.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Offhand);
     if (isPortableItem(offhand)) present.add(offhand!.typeId);
-    for (const typeId of PORTABLE_ITEMS) {
+    for (const typeId of ACCESS_ITEMS) {
       if (present.has(typeId)) continue;
       const slot = emptySlots.shift();
       if (slot === undefined) break; // Retry after space is available.
@@ -69,21 +72,27 @@ export function ensurePlayerPortableItems(player: Player): void {
   }
 }
 
-function refreshPortableItems(player: Player): void {
+function refreshPortableItems(player: Player, platform?: EconomyPlatform): void {
   protectPlayerPortableItems(player);
   ensurePlayerPortableItems(player);
+  if (platform?.engine.getConfig?.()?.storageBackend === 'cow') {
+    try {
+      const accountId = platform.account(player);
+      if (platform.engine.getAccount(accountId)?.bankCardActivated) bindUnboundBankCards(player, accountId);
+    } catch { /* Inventory/session not ready; next refresh retries without granting access. */ }
+  }
 }
 
-export function installPortableItemProtection(): void {
+export function installPortableItemProtection(platform?: EconomyPlatform): void {
   world.afterEvents.playerSpawn.subscribe(({ player }) => {
-    system.run(() => refreshPortableItems(player));
+    system.run(() => refreshPortableItems(player, platform));
   });
   world.afterEvents.playerInventoryItemChange.subscribe(({ player }) => {
-    system.run(() => refreshPortableItems(player));
+    system.run(() => refreshPortableItems(player, platform));
   });
   // Upgrade existing items on hot reload and catch offhand changes too.
   system.runInterval(() => {
-    for (const player of world.getAllPlayers()) refreshPortableItems(player);
+    for (const player of world.getAllPlayers()) refreshPortableItems(player, platform);
   }, 20);
-  for (const player of world.getAllPlayers()) refreshPortableItems(player);
+  for (const player of world.getAllPlayers()) refreshPortableItems(player, platform);
 }

@@ -1,0 +1,111 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.pntmc_underbed_stalker",
+				"texture_width": 16,
+				"texture_height": 16,
+				"visible_bounds_width": 3,
+				"visible_bounds_height": 1.5,
+				"visible_bounds_offset": [0, 0.25, 0]
+			},
+			"bones": [
+				{
+					"name": "fullbody",
+					"pivot": [0, 0, 0]
+				},
+				{
+					"name": "head",
+					"parent": "fullbody",
+					"pivot": [0, 1.6, -5],
+					"cubes": [
+						{"origin": [-1, 0, -5.7], "size": [2, 4, 0], "pivot": [1, -12, -5], "rotation": [-2.5, 0, 0], "uv": [1, 0]}
+					]
+				},
+				{
+					"name": "leftleg",
+					"parent": "fullbody",
+					"pivot": [0.4, 0, -1],
+					"cubes": [
+						{"origin": [-0.3, -2, 8], "size": [1, 9, 0], "pivot": [0, -1, 7], "rotation": [90, 0, 0], "uv": [13, 1]}
+					]
+				},
+				{
+					"name": "leftarm",
+					"parent": "fullbody",
+					"pivot": [0.8, 1, -4]
+				},
+				{
+					"name": "leftarm1",
+					"parent": "leftarm",
+					"pivot": [0.8, 1, -4],
+					"cubes": [
+						{"origin": [2, 5.4, -4], "size": [2, 5, 0], "pivot": [4, 5, -3], "rotation": [0, 0, -130], "uv": [11, 11], "mirror": true}
+					]
+				},
+				{
+					"name": "leftarm2",
+					"parent": "leftarm1",
+					"pivot": [3.8, 3.2, -4],
+					"cubes": [
+						{"origin": [2.8, 0.5, -4], "size": [2, 4, 0], "uv": [3, 8], "mirror": true}
+					]
+				},
+				{
+					"name": "lefthand",
+					"parent": "leftarm2",
+					"pivot": [4, 0.7, -4],
+					"cubes": [
+						{"origin": [-3.4, -20.6, 23], "size": [2, 4, 0], "pivot": [1, -26, -2], "rotation": [-115, 0, 180], "uv": [3, 12], "mirror": true}
+					]
+				},
+				{
+					"name": "rightarm",
+					"parent": "fullbody",
+					"pivot": [-0.8, 1, -4]
+				},
+				{
+					"name": "rightarm1",
+					"parent": "rightarm",
+					"pivot": [-0.6, 1.6, -3],
+					"cubes": [
+						{"origin": [-7.5, 4.1, -4], "size": [2, 5, 0], "pivot": [-5.5, 3.7, -3], "rotation": [0, 0, 132.5], "uv": [11, 11], "mirror": true}
+					]
+				},
+				{
+					"name": "rightarm2",
+					"parent": "rightarm1",
+					"pivot": [-3.8, 3.4, -4],
+					"cubes": [
+						{"origin": [-5, 0.2, -4], "size": [2, 4, 0], "uv": [3, 8], "mirror": true}
+					]
+				},
+				{
+					"name": "righthand",
+					"parent": "rightarm2",
+					"pivot": [-3.7, 0.5, -4],
+					"cubes": [
+						{"origin": [-5, 25.1, 1.1], "size": [2, 4, 0], "pivot": [-0.5, 18.7, -24], "rotation": [-65, 0, 0], "uv": [3, 12], "mirror": true}
+					]
+				},
+				{
+					"name": "body",
+					"parent": "fullbody",
+					"pivot": [0, 0, -1],
+					"cubes": [
+						{"origin": [-1.5, 2, 1], "size": [3, 6, 0], "pivot": [0, 0, 2], "rotation": [70, 0, 0], "uv": [7, 0]}
+					]
+				},
+				{
+					"name": "rightleg",
+					"parent": "fullbody",
+					"pivot": [-0.4, 0, -1],
+					"cubes": [
+						{"origin": [-0.3, 0, 8], "size": [1, 9, 0], "pivot": [0, 1, 7], "rotation": [90, 0, 180], "uv": [13, 1]}
+					]
+				}
+			]
+		}
+	]
+}

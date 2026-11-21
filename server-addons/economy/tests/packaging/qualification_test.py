@@ -256,17 +256,22 @@ class TestPackagingDeterminismAndSafety(unittest.TestCase):
 
     def test_bds_export_binding_and_only_empty_structure_distributed(self):
         with zipfile.ZipFile(self.out1 / 'Central_Bank_Economy_BDS.zip') as zf:
-            runtime='behavior_packs/economy_bp/structures/economy/bank_empty.mcstructure'
-            self.assertEqual(zf.read(runtime),zf.read('templates/bank-empty.mcstructure'))
-            self.assertEqual({n for n in zf.namelist() if n.endswith('.mcstructure')},
-                             {runtime,'templates/bank-empty.mcstructure'})
-            entries={n:zf.read(n) for n in zf.namelist()}
-        entries['templates/bank-empty.mcstructure']=b'occupied-or-stale-export'
-        target=self.base_tmp/'mismatched-export.zip'
-        with zipfile.ZipFile(target,'w') as zf:
-            for name,data in entries.items():zf.writestr(name,data)
-        with self.assertRaisesRegex(ValueError,'Exported fresh template differs'):
-            self.packager.validate_archive_structure(target,'bds_zip')
+            runtime = 'behavior_packs/economy_bp/structures/economy/bank_empty.mcstructure'
+            self.assertEqual(zf.read(runtime), zf.read('templates/bank-empty.mcstructure'))
+            mcstructures = {n for n in zf.namelist() if n.endswith('.mcstructure')}
+            self.assertIn(runtime, mcstructures)
+            self.assertIn('templates/bank-empty.mcstructure', mcstructures)
+            self.assertFalse(any(n.endswith('structures/bank.mcstructure') for n in mcstructures))
+            for s in mcstructures:
+                self.assertTrue(self.packager.is_approved_distributable_structure(s), f"Unapproved structure: {s}")
+            entries = {n: zf.read(n) for n in zf.namelist()}
+        entries['templates/bank-empty.mcstructure'] = b'occupied-or-stale-export'
+        target = self.base_tmp / 'mismatched-export.zip'
+        with zipfile.ZipFile(target, 'w') as zf:
+            for name, data in entries.items():
+                zf.writestr(name, data)
+        with self.assertRaisesRegex(ValueError, 'Exported fresh template differs'):
+            self.packager.validate_archive_structure(target, 'bds_zip')
 
     def test_sha256sums_integrity(self):
         sums_text = (self.out1 / "SHA256SUMS").read_text(encoding="utf-8")
@@ -281,6 +286,16 @@ class TestPackagingDeterminismAndSafety(unittest.TestCase):
         self.packager.validate_archive_structure(self.out1 / "economy_bp.mcpack", "bp_mcpack")
         self.packager.validate_archive_structure(self.out1 / "economy_rp.mcpack", "rp_mcpack")
         self.packager.validate_archive_structure(self.out1 / "Central_Bank_Economy_BDS.zip", "bds_zip")
+
+    def test_combat_structures_present_in_distribution_artifacts(self):
+        with zipfile.ZipFile(self.out1 / "economy_bp.mcpack") as zf:
+            bp_names = set(zf.namelist())
+            self.assertIn("structures/economy/arena_colosseum.mcstructure", bp_names)
+            self.assertIn("structures/economy/bounty_board_monument.mcstructure", bp_names)
+        with zipfile.ZipFile(self.out1 / "Central_Bank_Economy_BDS.zip") as zf:
+            bds_names = set(zf.namelist())
+            self.assertIn("behavior_packs/economy_bp/structures/economy/arena_colosseum.mcstructure", bds_names)
+            self.assertIn("behavior_packs/economy_bp/structures/economy/bounty_board_monument.mcstructure", bds_names)
 
 
 class TestNegativeMutations(unittest.TestCase):

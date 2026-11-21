@@ -1,0 +1,158 @@
+{
+  "status": "FAIL",
+  "run_id": "6c649c2f8a47",
+  "image": "bedrock-verification-poc:1.26.52.3",
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "native-fatal-sensor-v1",
+    "status": "PASS",
+    "cases": [
+      {
+        "variant": "on_damage",
+        "id": "nonlethal",
+        "damage": 5,
+        "deaths": 0,
+        "expectedKO": false,
+        "accepted": true,
+        "valid": true,
+        "health": 15,
+        "ko": false
+      },
+      {
+        "variant": "on_damage",
+        "id": "lethal",
+        "damage": 25,
+        "deaths": 0,
+        "expectedKO": true,
+        "accepted": true,
+        "valid": true,
+        "health": 20,
+        "ko": true
+      },
+      {
+        "variant": "on_damage",
+        "id": "shield-survives",
+        "damage": 25,
+        "shield": true,
+        "deaths": 0,
+        "expectedKO": false,
+        "accepted": true,
+        "valid": true,
+        "health": 20,
+        "ko": true
+      },
+      {
+        "variant": "on_damage",
+        "id": "shield-lethal",
+        "damage": 100,
+        "shield": true,
+        "deaths": 0,
+        "expectedKO": true,
+        "accepted": true,
+        "valid": true,
+        "health": 20,
+        "ko": true
+      },
+      {
+        "variant": "trigger",
+        "id": "nonlethal",
+        "damage": 5,
+        "deaths": 0,
+        "expectedKO": false,
+        "accepted": true,
+        "valid": true,
+        "health": 15,
+        "ko": false
+      },
+      {
+        "variant": "trigger",
+        "id": "lethal",
+        "damage": 25,
+        "deaths": 1,
+        "expectedKO": true,
+        "accepted": true,
+        "valid": true,
+        "health": 0,
+        "ko": false
+      },
+      {
+        "variant": "trigger",
+        "id": "shield-survives",
+        "damage": 25,
+        "shield": true,
+        "deaths": 0,
+        "expectedKO": false,
+        "accepted": true,
+        "valid": true,
+        "health": 3,
+        "ko": false
+      },
+      {
+        "variant": "trigger",
+        "id": "shield-lethal",
+        "damage": 100,
+        "shield": true,
+        "deaths": 1,
+        "expectedKO": true,
+        "accepted": true,
+        "valid": true,
+        "health": 0,
+        "ko": false
+      },
+      {
+        "variant": "control",
+        "id": "shield-survives",
+        "damage": 25,
+        "shield": true,
+        "deaths": 0,
+        "expectedKO": false,
+        "accepted": true,
+        "valid": true,
+        "health": 3,
+        "ko": false
+      }
+    ],
+    "errors": [],
+    "observationsOnly": true,
+    "liveWorldModified": false,
+    "playerQualified": false,
+    "on_damageCandidate": false,
+    "triggerCandidate": false
+  },
+  "errors": [
+    "log_fatal_pattern: [2026-10-27 16:56:37:337 ERROR] [Json] Bedrock level | actor_definitions | behavior_packs/economy_probe | qualification:fatal_trigger | minecraft:entity | components | minecraft:damage_sensor | triggers | filters | child 'filters' not valid here."
+  ],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 16.68,
+    "cumulative_sec": 5112.5,
+    "cap_sec": 5257.79,
+    "exceeded": false,
+    "campaign_id": "combat-finance-capabilities-2026-10-26"
+  },
+  "campaign": "combat-finance-capabilities-2026-10-26",
+  "timeoutSeconds": 20,
+  "maximumAdditionalBudgetSeconds": 900,
+  "usedAutomatedSeconds": 5095.82,
+  "budgetPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/budget.json",
+  "bundleSha256": "82ad42f29d8bb7215f40518d20dbf514b768192f24620b87fb963634b9b8260b",
+  "baseLevelSha256": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729",
+  "approvalRecorded": true,
+  "liveWorldModified": false,
+  "itemAssetsSha256": {
+    "bank_card.json": "e9dd90582bf5bbe4c2e48150618f34aec444d2ae59b93afa4e2526f3be24dfdb",
+    "bounty_compass.json": "0580c7a3534190eb7d0e143c04759937290d57ef5dba53974b760922b8f10b3a"
+  },
+  "pairedBackupPath": null,
+  "restoredBackupPath": null,
+  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/combat-capabilities-447bf6bcab",
+  "clientRenderingQualified": false,
+  "graveLogoutCustodyQualified": false,
+  "silentStalkerQualified": false
+}

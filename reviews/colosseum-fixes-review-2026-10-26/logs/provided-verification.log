@@ -1,0 +1,9 @@
+--- Verifying Codex 11 Issues Fixes ---
+✔ Issue 5 FIXED: Sequential opposing final hits in shared resolution boundary resolve to DRAW.
+✔ Issue 4 FIXED: Authoritative live health overrides cached values and intercepts lethal damage.
+✔ Issue 3 FIXED: Zero synchronous mutations in pre-hurt; all mutations queued and executed in writable tick phase.
+✔ Issue 9 FIXED: Disconnect recovery state persists across CombatRuntime rebuilds.
+✔ Issue 2 FIXED: Cancellation preserves refund liabilities until settled with exact balancing deltas.
+✔ Issue 11 FIXED: Treasury health recognizes legitimate fee replenishment as solvent.
+✔ Issue 10 FIXED: Ascension requires funded civic collateral and never invents 50c from thin air.
+--- ALL VERIFICATIONS PASSED ---

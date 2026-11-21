@@ -1,0 +1,101 @@
+{
+  "guide": {
+    "task_id": "a19bfdc42fdd",
+    "effort": "High",
+    "process_exit": 0,
+    "denied_actions": [],
+    "integrated": true,
+    "independent_guide_check": "PASS",
+    "followup": "f2ae14a42633 scoped permissions/backup wording/world preservation",
+    "followup_integrated": "f2ae14a42633"
+  },
+  "schedule": {
+    "task_id": "fc83c7720507",
+    "effort": "High",
+    "process_exit": 0,
+    "denied_actions": [],
+    "integrated_pure_helper_not_engine_wired": true,
+    "independent_core_tests": {
+      "passed": 144,
+      "failed": 0
+    },
+    "worker_typecheck": "PASS",
+    "independent_review": "34e3f08fe65b completed, concrete findings corrected",
+    "followup_integrated": "b33e29aa3f70",
+    "independent_typecheck": "PASS",
+    "still_not_engine_wired": true
+  },
+  "lobby": {
+    "task_id": "064ac09b0610",
+    "followup": "121dffea2f79",
+    "effort": "High",
+    "process_exit": 0,
+    "denied_actions": [],
+    "independent_tests": {
+      "passed": 9,
+      "failed": 0
+    },
+    "module_integrated_not_pipeline_wired": true,
+    "source_hash_pinned": true,
+    "primary_changes": 61,
+    "deleted_obsolete_metadata": 31,
+    "all_layer_invariants_tested": true
+  },
+  "columns": {
+    "task": "6196e3f1ad60",
+    "High": true,
+    "process_exit": 0,
+    "denied_actions": [],
+    "pure_contract_integrated": true,
+    "independent_core_passed": 188,
+    "independent_typecheck": "PASS",
+    "native_card_pairing_complete": false,
+    "review": "e130 completed, strict immutable facade/binding fixes applied",
+    "followup_integrated": "6db154ef3fd5"
+  },
+  "gazebo": {
+    "task": "2306f3839e35",
+    "followup": "0ea5578db00a",
+    "High": true,
+    "process_exit": 0,
+    "denied_actions": [],
+    "integrated": true,
+    "independent_asset_tests_passed": 18,
+    "all_three_copies_canonical": true,
+    "legacy_preimage_changed_y0_only": 453,
+    "native_placement_complete": false
+  },
+  "boards": {
+    "asset_task": "d913c8aac3d1",
+    "probe_task": "072f95c2a7ba",
+    "independent_structural_tests": 9,
+    "native_bds_result": "PASS",
+    "native_placements": 13,
+    "native_client_rendering": "unverified",
+    "live_world_modified": false,
+    "result": "boards_native_result.json"
+  },
+  "survey": {
+    "task": "939af62be4ff",
+    "independent_tests": 24,
+    "candidate_integrated_unqualified": true,
+    "blocking_review_findings": [
+      "dryrun writes reusable progress",
+      "stdin delivery not teleport proof",
+      "qualification unbound to actual world/route",
+      "return/progress validation"
+    ],
+    "followup_dispatched": true
+  },
+  "fee_policy": {
+    "task": "ec3486b2285b",
+    "High": true,
+    "process_exit": 0,
+    "denied_actions": [],
+    "pure_math_integrated": true,
+    "independent_core_tests": 240,
+    "independent_typecheck": "PASS",
+    "financial_gateway_wired": false,
+    "review": "independent review dispatched"
+  }
+}

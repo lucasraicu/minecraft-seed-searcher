@@ -1,0 +1,23 @@
+{
+	"format_version": "1.10.0",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "pntmc:hole_peek",
+			"materials": { "default": "entity_alphatest" },
+			"textures": {
+				"default": "textures/pntmcstalkers/stalkers/holestalker"
+			},
+			"geometry": {
+				"default": "geometry.pntmc_holestalker"
+			},
+			"render_controllers": ["controller.render.pntmc_hole_peek"],
+			"animations": {
+				"look_at_target": "animation.pntmc_holestalker.look_at_target"
+			},
+			"scripts": {
+				"scale": "1.5",
+				"animate": ["look_at_target"]
+			}
+		}
+	}
+}

@@ -1,0 +1,363 @@
+{
+  "status": "RUNNING_READY_FOR_MANUAL_CLIENT_TESTING",
+  "newRoot": "/Users/lucasraicu/Downloads/minecraft-framework-flat-test-20261027",
+  "oldRootUntouched": "/Users/lucasraicu/Downloads/minecraft-economy-mobile-test-20261024/server",
+  "oldWatchedFiles": {
+    "worlds/Bedrock level/level.dat": "0d11471412b88771f793f8902bb043efe360d31a488f01534cb1082c0be3c9c3",
+    "worlds/Bedrock level/world_behavior_packs.json": "8772a42294bfa7b044913ed0fdc0aa81cb81607ca83365f1389c6d86a35053d3",
+    "worlds/Bedrock level/world_resource_packs.json": "ee5337f58cc5d81abcadd270226e08abecedd63e4d56fc15ba4de72a6a38ce21",
+    "permissions.json": "b90fc74e72e778081ad50f360f3fa5e505cc1623ec14cd8ab433cee3156a2a10",
+    "allowlist.json": "7eaaf2971207706836d0e7ded5651fa3e2f19ac021c83eec737d08a042e9c2b0",
+    "server.properties": "1606bd21553290659b8284db414cc4d19961a539e3a5f07052e792455cbd0dac"
+  },
+  "image": "bedrock-verification-poc:1.26.52.3",
+  "world": "Flat Framework Test",
+  "generator": 2,
+  "flatLayers": {
+    "biome_id": 1,
+    "block_layers": [
+      {
+        "block_name": "minecraft:air",
+        "count": 64
+      },
+      {
+        "block_name": "minecraft:bedrock",
+        "count": 1
+      },
+      {
+        "block_name": "minecraft:dirt",
+        "count": 2
+      },
+      {
+        "block_name": "minecraft:grass_block",
+        "count": 1
+      }
+    ],
+    "encoding_version": 6,
+    "preset_id": null,
+    "structure_options": null,
+    "world_version": "version.pre_1_18"
+  },
+  "spawn": [
+    0,
+    4,
+    0
+  ],
+  "seed": 12345,
+  "economyMainSha256": "ce2d374a13a079dfcc31f1e3ea2f0dc34f517205e4bcd8e8ea5f44cc24967046",
+  "activePacks": [
+    {
+      "category": "behavior_packs",
+      "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+      "name": "pack.name",
+      "version": [
+        1,
+        0,
+        2
+      ],
+      "source": "current economy_bp.mcpack",
+      "fileCount": 32,
+      "treeSha256": "1dc1de7affd2fd9fb54681fde559ed2bcd6e08df34d5b19ad648300164dce608"
+    },
+    {
+      "category": "behavior_packs",
+      "uuid": "b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c",
+      "name": "BedrockAdvancements",
+      "version": [
+        2,
+        0,
+        6
+      ],
+      "source": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/BedrockAdvancements-2.0.6.mcaddon",
+      "fileCount": 62,
+      "treeSha256": "5739104eddfe0db9f81ebc3da53bcf2ad043514f8bd45ffec14de94316cef3fe"
+    },
+    {
+      "category": "behavior_packs",
+      "uuid": "3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab",
+      "name": "BedrockWorldBorder",
+      "version": [
+        4,
+        1,
+        0
+      ],
+      "source": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/BedrockWorldBorder_v410.mcaddon",
+      "fileCount": 15,
+      "treeSha256": "b5a81d0db06663b8dcb106f29b392ad716e71bf7dcc1b38fb392bca426d81338"
+    },
+    {
+      "category": "behavior_packs",
+      "uuid": "657087d5-3a90-4ea6-b7dc-10ae07e31ce5",
+      "name": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+      "version": [
+        4,
+        1,
+        0
+      ],
+      "source": "preserved selected installed addon pack_657087d5-3a90-4ea6-b7dc-10ae07e31ce5",
+      "fileCount": 317,
+      "treeSha256": "ddb7e01b5359355906ddd7744726c5b218492231ec56dab1f72c2c6737533f11"
+    },
+    {
+      "category": "behavior_packs",
+      "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+      "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8",
+      "version": [
+        1,
+        0,
+        0
+      ],
+      "source": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/Gravestones V2.0.8.mcaddon",
+      "fileCount": 23,
+      "treeSha256": "c8cf2e0573ccba03a08ae690b2b0cd7acb28a25295feba4c77778edad1f6f4ea"
+    },
+    {
+      "category": "behavior_packs",
+      "uuid": "3a50d43c-7306-4b15-8e24-7f925e365105",
+      "name": "The land claim Addon[4.0.0]",
+      "version": [
+        4,
+        0,
+        0
+      ],
+      "source": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/The land claim Addon[4.0.0].mcaddon",
+      "fileCount": 11,
+      "treeSha256": "e5e3eb476cde3ff8561ecfc68b9d357ab16e962738c2c231ef15759d54080029"
+    },
+    {
+      "category": "behavior_packs",
+      "uuid": "f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931",
+      "name": "Twixxel's Stalkers [3.0.1]",
+      "version": [
+        3,
+        0,
+        1
+      ],
+      "source": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/Twixxel's Stalkers 3.0.1 by PnTMC [Add-on] - V26+.mcaddon",
+      "fileCount": 34,
+      "treeSha256": "8ff9fe6a7afe79fc682e51cf64c79d497432173a275477e6e557ebf6b9ea9eba"
+    },
+    {
+      "category": "behavior_packs",
+      "uuid": "3960504b-f277-484b-9c7b-c865e19bc50e",
+      "name": "\u00a75VCMC \u00a79Server \u00a77v2.2.4",
+      "version": [
+        2,
+        2,
+        4
+      ],
+      "source": "preserved selected installed addon pack_3960504b-f277-484b-9c7b-c865e19bc50e",
+      "fileCount": 7,
+      "treeSha256": "65ba5e608980e8d486255be0f5d0d9ad4eb23a7006f3014d559396c6b22f7464"
+    },
+    {
+      "category": "resource_packs",
+      "uuid": "1c6e5d47-8a9b-4f0e-2d34-5a6b7c8d9e0a",
+      "name": "pack.name",
+      "version": [
+        1,
+        0,
+        2
+      ],
+      "source": "current economy_rp.mcpack",
+      "fileCount": 15,
+      "treeSha256": "77ffd8f9cd2d1a02060d285d06c6a03d5ab9eab2630506a5d4af316b89c690d0"
+    },
+    {
+      "category": "resource_packs",
+      "uuid": "c7d8e9f1-4a5b-6c2d-3e4f-9a8b7c6d5e4f",
+      "name": "BedrockAdvancements Resources",
+      "version": [
+        2,
+        0,
+        6
+      ],
+      "source": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/BedrockAdvancements-2.0.6.mcaddon",
+      "fileCount": 364,
+      "treeSha256": "49c744306ea0f7635f8e99bd6d9cc94845d4afbc9c1b1f73bdeb2ae8affd308f"
+    },
+    {
+      "category": "resource_packs",
+      "uuid": "a7f3c8e2-5d91-4b3a-9c6f-2e8d4a1b7f9c",
+      "name": "BedrockWorldBorder Resources",
+      "version": [
+        4,
+        1,
+        0
+      ],
+      "source": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/BedrockWorldBorder_v410.mcaddon",
+      "fileCount": 150,
+      "treeSha256": "523cfde66bcab1a322d5ca7a4d75e6444ec75bb374f5e20daa75d50fc348fa0a"
+    },
+    {
+      "category": "resource_packs",
+      "uuid": "d4a9f04d-9f14-4b2c-a2a1-c7e612381c33",
+      "name": "Brewing Potion Guide v1.4.0 DEV AV",
+      "version": [
+        1,
+        5,
+        0
+      ],
+      "source": "preserved selected installed addon pack_d4a9f04d-9f14-4b2c-a2a1-c7e612381c33",
+      "fileCount": 21,
+      "treeSha256": "cf0c9b8ffc872f5077be6d5316acb5bf5eb1493cc9d11cf4cf6d510bc54a795c"
+    },
+    {
+      "category": "resource_packs",
+      "uuid": "5499ad8a-8bd0-43a5-9751-c0f89a841aa4",
+      "name": "Clear Glass",
+      "version": [
+        0,
+        0,
+        1
+      ],
+      "source": "preserved selected installed addon pack_5499ad8a-8bd0-43a5-9751-c0f89a841aa4",
+      "fileCount": 25,
+      "treeSha256": "14ac1e4857438b04f268ffc033f17e5744ce5c785283741e9b7a7d6d16e7f3c1"
+    },
+    {
+      "category": "resource_packs",
+      "uuid": "f94c7e73-0928-4acf-904f-70920c796729",
+      "name": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+      "version": [
+        4,
+        1,
+        0
+      ],
+      "source": "preserved selected installed addon pack_f94c7e73-0928-4acf-904f-70920c796729",
+      "fileCount": 365,
+      "treeSha256": "7eaa3083e578baba153c9823e756ebc321b9a226d6026791b0c2be3a253b559f"
+    },
+    {
+      "category": "resource_packs",
+      "uuid": "b17af4d5-486d-480e-8d1f-f864c9a33a20",
+      "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8",
+      "version": [
+        1,
+        0,
+        0
+      ],
+      "source": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/Gravestones V2.0.8.mcaddon",
+      "fileCount": 30,
+      "treeSha256": "47b2d4a649b1d09c2c14222bba8b41ce78894d7a53c26c215d3d7cb5ea93679a"
+    },
+    {
+      "category": "resource_packs",
+      "uuid": "c99fc491-08bc-4c78-9fd3-378352949a2c",
+      "name": "The land claim Addon[4.0.0]",
+      "version": [
+        4,
+        0,
+        0
+      ],
+      "source": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/The land claim Addon[4.0.0].mcaddon",
+      "fileCount": 4,
+      "treeSha256": "87795ccbe1b6dd5d1b9e11af522fa4e2d1832094470412f70218e53fc4bf46d5"
+    },
+    {
+      "category": "resource_packs",
+      "uuid": "a4c9e6d2-1f8b-4a5c-b7e3-9d0f2a8c6154",
+      "name": "Twixxel's Stalkers [3.0.1]",
+      "version": [
+        3,
+        0,
+        1
+      ],
+      "source": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/Twixxel's Stalkers 3.0.1 by PnTMC [Add-on] - V26+.mcaddon",
+      "fileCount": 167,
+      "treeSha256": "b1ca51885890574e360cfe000a223b8a5b30d370367c5cfc1b759d57d2e3d8b6"
+    },
+    {
+      "category": "resource_packs",
+      "uuid": "73f2c582-9ff0-4fc1-a7a7-8c77bb18f44c",
+      "name": "\u00a75VCMC \u00a7bRP \u00a77v2.2.4",
+      "version": [
+        2,
+        2,
+        4
+      ],
+      "source": "preserved selected installed addon pack_73f2c582-9ff0-4fc1-a7a7-8c77bb18f44c",
+      "fileCount": 48,
+      "treeSha256": "1f176d4893e0b109465bab653399465888c74c905118988e6f16707be13c63cd"
+    },
+    {
+      "category": "behavior_packs",
+      "uuid": "48e422e3-d218-5676-a842-ab941b8f5fae",
+      "name": "TEST ONLY - Silent Movement Prototype",
+      "version": [
+        0,
+        0,
+        1
+      ],
+      "source": "separate default-OFF TEST-only Silent Stalker prototype",
+      "fileCount": 2,
+      "treeSha256": "e315647645baca85e85e1ef2496e4d1fe167a43672fa10415ae6eb16e215614c"
+    }
+  ],
+  "testOnlySilentPrototypeInstalled": true,
+  "silentPrototypeDefaultEnabled": false,
+  "operatorsCopied": 2,
+  "manualClientSessionSeparateFromAutomatedCampaign": true,
+  "originalWorldStateCopied": false,
+  "liveDeployment": false,
+  "limitations": [
+    "Services still require valid operator placement/registration/commissioning",
+    "Silent Stalker automatic license activation remains unqualified; manual events only",
+    "Flat terrain height and connectivity require startup readback; not yet claimed"
+  ],
+  "cleanBackup": "/Users/lucasraicu/Downloads/minecraft-framework-flat-test-20261027/backup-ready-for-client-testing",
+  "cleanBackupFileCount": 1707,
+  "backupRestoreHashesVerified": true,
+  "flatTerrainNativeVerified": true,
+  "flatGrassY": 3,
+  "oldWatchedFilesUnchanged": true,
+  "scriptStartupHealthy": true,
+  "frameworkHealthy": true,
+  "commandsRegistered": true,
+  "bankCommissioned": false,
+  "bankMaintenance": true,
+  "operatorCount": 2,
+  "httpsEndpoint": "ioans-imac-pro.tailf1f04e.ts.net",
+  "port": 443,
+  "tailscaleRequired": true,
+  "clientJoinVerified": false,
+  "economyPackVersion": [
+    1,
+    0,
+    2
+  ],
+  "startupAfterVersionUpdateVerified": true,
+  "runtimeReadback": {
+    "healthy": true,
+    "invariantHolds": true,
+    "discrepancyCoins": 0,
+    "commissioned": false,
+    "maintenance": true,
+    "totalAccounts": 0,
+    "totalCoins": 0,
+    "reserveDiamonds": 0,
+    "activeStalls": 0,
+    "activeLots": 0,
+    "quarantineCount": 0,
+    "pendingQuarantineCount": 0,
+    "currentGeneration": 2,
+    "shardCount": 15,
+    "warnings": [],
+    "tick": 14418,
+    "commandsRegistered": true,
+    "chatAliasesAvailable": true,
+    "bankStructureHash": "2c5f18278afa3ecd7c02190899827fa480239550ae0532ba2dfd22b13023e2b7"
+  },
+  "currentStartupLogSha256": "674b9379e5dd3ef23edc74ece163f10e97379377dd01de2486fc34c489a143cf",
+  "startupErrors": [],
+  "oldWorldAndPackagesReplaced": false,
+  "testWorldStructuresPreplaced": false,
+  "nativeTestCampaignUnchanged": true,
+  "maxPlayers": 25,
+  "sleepPercentage": 25,
+  "allUpdatedAddonsAudited": true,
+  "activeBehaviorPacks": 9,
+  "activeResourcePacks": 10,
+  "serverMilestoneDefinitions": 16,
+  "newWorldOnly": true
+}

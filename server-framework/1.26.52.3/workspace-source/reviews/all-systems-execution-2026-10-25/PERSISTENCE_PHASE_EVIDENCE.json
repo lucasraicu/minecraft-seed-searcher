@@ -1,0 +1,78 @@
+{
+  "16": {
+    "intent_serialize_end": {
+      "n": 5,
+      "medianMs": 327,
+      "minMs": 310,
+      "maxMs": 374
+    },
+    "intent_publish_end": {
+      "n": 5,
+      "medianMs": 2,
+      "minMs": 2,
+      "maxMs": 2
+    },
+    "intent_verify_end": {
+      "n": 5,
+      "medianMs": 319,
+      "minMs": 309,
+      "maxMs": 341
+    },
+    "final_serialize_end": {
+      "n": 5,
+      "medianMs": 324,
+      "minMs": 314,
+      "maxMs": 357
+    },
+    "final_publish_end": {
+      "n": 5,
+      "medianMs": 2,
+      "minMs": 1,
+      "maxMs": 2
+    },
+    "final_verify_end": {
+      "n": 5,
+      "medianMs": 325,
+      "minMs": 304,
+      "maxMs": 330
+    }
+  },
+  "64": {
+    "intent_serialize_end": {
+      "n": 5,
+      "medianMs": 1238,
+      "minMs": 1225,
+      "maxMs": 1336
+    },
+    "intent_publish_end": {
+      "n": 5,
+      "medianMs": 5,
+      "minMs": 4,
+      "maxMs": 5
+    },
+    "intent_verify_end": {
+      "n": 5,
+      "medianMs": 1280,
+      "minMs": 1238,
+      "maxMs": 1379
+    },
+    "final_serialize_end": {
+      "n": 5,
+      "medianMs": 1265,
+      "minMs": 1255,
+      "maxMs": 1318
+    },
+    "final_publish_end": {
+      "n": 5,
+      "medianMs": 5,
+      "minMs": 5,
+      "maxMs": 5
+    },
+    "final_verify_end": {
+      "n": 5,
+      "medianMs": 1252,
+      "minMs": 1231,
+      "maxMs": 1275
+    }
+  }
+}

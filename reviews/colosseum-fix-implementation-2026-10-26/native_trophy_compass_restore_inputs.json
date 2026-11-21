@@ -1,0 +1,610 @@
+{
+  "inputs": {
+    "src/core/financial_state.ts": {
+      "bytes": 4105,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/core/lottery_schedule.ts": {
+      "bytes": 25645,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/core/auction_calendar.ts": {
+      "bytes": 9035,
+      "imports": [
+        {
+          "path": "src/core/lottery_schedule.ts",
+          "kind": "import-statement",
+          "original": "./lottery_schedule.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/ledger.ts": {
+      "bytes": 10406,
+      "imports": [
+        {
+          "path": "src/core/financial_state.ts",
+          "kind": "import-statement",
+          "original": "./financial_state.js"
+        },
+        {
+          "path": "src/core/auction_calendar.ts",
+          "kind": "import-statement",
+          "original": "./auction_calendar.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/types.ts": {
+      "bytes": 11576,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/core/locks.ts": {
+      "bytes": 1770,
+      "imports": [
+        {
+          "path": "src/core/types.ts",
+          "kind": "import-statement",
+          "original": "./types.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/ports.ts": {
+      "bytes": 4232,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/core/cow_runtime.mjs": {
+      "bytes": 161024,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/core/cow_storage.ts": {
+      "bytes": 14197,
+      "imports": [
+        {
+          "path": "src/core/types.ts",
+          "kind": "import-statement",
+          "original": "./types.js"
+        },
+        {
+          "path": "src/core/cow_runtime.mjs",
+          "kind": "import-statement",
+          "original": "./cow_runtime.mjs"
+        },
+        {
+          "path": "src/core/financial_state.ts",
+          "kind": "import-statement",
+          "original": "./financial_state.js"
+        },
+        {
+          "path": "src/core/auction_calendar.ts",
+          "kind": "import-statement",
+          "original": "./auction_calendar.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/sale_receipts.ts": {
+      "bytes": 3554,
+      "imports": [
+        {
+          "path": "src/core/financial_state.ts",
+          "kind": "import-statement",
+          "original": "./financial_state.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/storage.ts": {
+      "bytes": 31796,
+      "imports": [
+        {
+          "path": "src/core/types.ts",
+          "kind": "import-statement",
+          "original": "./types.js"
+        },
+        {
+          "path": "src/core/cow_storage.ts",
+          "kind": "import-statement",
+          "original": "./cow_storage.js"
+        },
+        {
+          "path": "src/core/sale_receipts.ts",
+          "kind": "import-statement",
+          "original": "./sale_receipts.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/fee_policy.ts": {
+      "bytes": 32151,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/core/fee_router.ts": {
+      "bytes": 1499,
+      "imports": [
+        {
+          "path": "src/core/financial_state.ts",
+          "kind": "import-statement",
+          "original": "./financial_state.js"
+        },
+        {
+          "path": "src/core/lottery_schedule.ts",
+          "kind": "import-statement",
+          "original": "./lottery_schedule.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/engine.ts": {
+      "bytes": 122080,
+      "imports": [
+        {
+          "path": "src/core/ledger.ts",
+          "kind": "import-statement",
+          "original": "./ledger.js"
+        },
+        {
+          "path": "src/core/locks.ts",
+          "kind": "import-statement",
+          "original": "./locks.js"
+        },
+        {
+          "path": "src/core/ports.ts",
+          "kind": "import-statement",
+          "original": "./ports.js"
+        },
+        {
+          "path": "src/core/storage.ts",
+          "kind": "import-statement",
+          "original": "./storage.js"
+        },
+        {
+          "path": "src/core/fee_policy.ts",
+          "kind": "import-statement",
+          "original": "./fee_policy.js"
+        },
+        {
+          "path": "src/core/sale_receipts.ts",
+          "kind": "import-statement",
+          "original": "./sale_receipts.js"
+        },
+        {
+          "path": "src/core/financial_state.ts",
+          "kind": "import-statement",
+          "original": "./financial_state.js"
+        },
+        {
+          "path": "src/core/fee_router.ts",
+          "kind": "import-statement",
+          "original": "./fee_router.js"
+        },
+        {
+          "path": "src/core/fee_router.ts",
+          "kind": "import-statement",
+          "original": "./fee_router.js"
+        },
+        {
+          "path": "src/core/lottery_schedule.ts",
+          "kind": "import-statement",
+          "original": "./lottery_schedule.js"
+        },
+        {
+          "path": "src/core/auction_calendar.ts",
+          "kind": "import-statement",
+          "original": "./auction_calendar.js"
+        },
+        {
+          "path": "src/core/types.ts",
+          "kind": "import-statement",
+          "original": "./types.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/financial_gateway.ts": {
+      "bytes": 11362,
+      "imports": [
+        {
+          "path": "src/core/financial_state.ts",
+          "kind": "import-statement",
+          "original": "./financial_state.js"
+        },
+        {
+          "path": "src/core/fee_router.ts",
+          "kind": "import-statement",
+          "original": "./fee_router.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/combat_encounters.ts": {
+      "bytes": 2005,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/core/combat_trophies.ts": {
+      "bytes": 5149,
+      "imports": [
+        {
+          "path": "./financial_gateway.js",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/combat_effects.ts": {
+      "bytes": 5688,
+      "imports": [
+        {
+          "path": "./financial_gateway.js",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/bounty_engine.ts": {
+      "bytes": 41821,
+      "imports": [
+        {
+          "path": "src/core/lottery_schedule.ts",
+          "kind": "import-statement",
+          "original": "./lottery_schedule.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/colosseum_engine.ts": {
+      "bytes": 31127,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/core/streak_powers.ts": {
+      "bytes": 32231,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/core/treasury_policy.ts": {
+      "bytes": 1103,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/core/royal_treasury.ts": {
+      "bytes": 39806,
+      "imports": [
+        {
+          "path": "src/core/treasury_policy.ts",
+          "kind": "import-statement",
+          "original": "./treasury_policy.js"
+        },
+        {
+          "path": "src/core/lottery_schedule.ts",
+          "kind": "import-statement",
+          "original": "./lottery_schedule.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/mega_lottery.ts": {
+      "bytes": 27073,
+      "imports": [
+        {
+          "path": "src/core/lottery_schedule.ts",
+          "kind": "import-statement",
+          "original": "./lottery_schedule.js"
+        },
+        {
+          "path": "src/core/royal_treasury.ts",
+          "kind": "import-statement",
+          "original": "./royal_treasury.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/lottery_services.ts": {
+      "bytes": 12977,
+      "imports": [
+        {
+          "path": "src/core/financial_gateway.ts",
+          "kind": "import-statement",
+          "original": "./financial_gateway.js"
+        },
+        {
+          "path": "src/core/financial_state.ts",
+          "kind": "import-statement",
+          "original": "./financial_state.js"
+        },
+        {
+          "path": "src/core/lottery_schedule.ts",
+          "kind": "import-statement",
+          "original": "./lottery_schedule.js"
+        },
+        {
+          "path": "src/core/mega_lottery.ts",
+          "kind": "import-statement",
+          "original": "./mega_lottery.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/hunt_issuance.ts": {
+      "bytes": 12156,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/core/combat_services.ts": {
+      "bytes": 40367,
+      "imports": [
+        {
+          "path": "src/core/combat_encounters.ts",
+          "kind": "import-statement",
+          "original": "./combat_encounters.js"
+        },
+        {
+          "path": "src/core/combat_trophies.ts",
+          "kind": "import-statement",
+          "original": "./combat_trophies.js"
+        },
+        {
+          "path": "src/core/combat_effects.ts",
+          "kind": "import-statement",
+          "original": "./combat_effects.js"
+        },
+        {
+          "path": "src/core/financial_gateway.ts",
+          "kind": "import-statement",
+          "original": "./financial_gateway.js"
+        },
+        {
+          "path": "src/core/financial_state.ts",
+          "kind": "import-statement",
+          "original": "./financial_state.js"
+        },
+        {
+          "path": "src/core/bounty_engine.ts",
+          "kind": "import-statement",
+          "original": "./bounty_engine.js"
+        },
+        {
+          "path": "src/core/colosseum_engine.ts",
+          "kind": "import-statement",
+          "original": "./colosseum_engine.js"
+        },
+        {
+          "path": "src/core/streak_powers.ts",
+          "kind": "import-statement",
+          "original": "./streak_powers.js"
+        },
+        {
+          "path": "src/core/lottery_services.ts",
+          "kind": "import-statement",
+          "original": "./lottery_services.js"
+        },
+        {
+          "path": "src/core/hunt_issuance.ts",
+          "kind": "import-statement",
+          "original": "./hunt_issuance.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/runtime/item_fingerprint.ts": {
+      "bytes": 1170,
+      "imports": [
+        {
+          "path": "src/core/storage.ts",
+          "kind": "import-statement",
+          "original": "../core/storage.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/runtime/storage.ts": {
+      "bytes": 6104,
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../core/ports.js",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/runtime/inventory.ts": {
+      "bytes": 13436,
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../core/ports.js",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../core/types.js",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "tools/bedrock/native_trophy_compass_restore_probe.js": {
+      "bytes": 3422,
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/core/engine.ts",
+          "kind": "import-statement",
+          "original": "../../src/core/engine.js"
+        },
+        {
+          "path": "src/core/financial_gateway.ts",
+          "kind": "import-statement",
+          "original": "../../src/core/financial_gateway.js"
+        },
+        {
+          "path": "src/core/combat_services.ts",
+          "kind": "import-statement",
+          "original": "../../src/core/combat_services.js"
+        },
+        {
+          "path": "src/core/combat_trophies.ts",
+          "kind": "import-statement",
+          "original": "../../src/core/combat_trophies.js"
+        },
+        {
+          "path": "src/runtime/item_fingerprint.ts",
+          "kind": "import-statement",
+          "original": "../../src/runtime/item_fingerprint.js"
+        },
+        {
+          "path": "src/runtime/storage.ts",
+          "kind": "import-statement",
+          "original": "../../src/runtime/storage.js"
+        },
+        {
+          "path": "src/runtime/inventory.ts",
+          "kind": "import-statement",
+          "original": "../../src/runtime/inventory.js"
+        }
+      ],
+      "format": "esm"
+    }
+  },
+  "outputs": {
+    "../../reviews/colosseum-fix-implementation-2026-10-26/native_trophy_compass_restore_bundle.js": {
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "exports": [],
+      "entryPoint": "tools/bedrock/native_trophy_compass_restore_probe.js",
+      "inputs": {
+        "tools/bedrock/native_trophy_compass_restore_probe.js": {
+          "bytesInOutput": 3252
+        },
+        "src/core/financial_state.ts": {
+          "bytesInOutput": 3095
+        },
+        "src/core/lottery_schedule.ts": {
+          "bytesInOutput": 9282
+        },
+        "src/core/auction_calendar.ts": {
+          "bytesInOutput": 7617
+        },
+        "src/core/ledger.ts": {
+          "bytesInOutput": 8569
+        },
+        "src/core/types.ts": {
+          "bytesInOutput": 667
+        },
+        "src/core/locks.ts": {
+          "bytesInOutput": 1368
+        },
+        "src/core/ports.ts": {
+          "bytesInOutput": 205
+        },
+        "src/core/cow_runtime.mjs": {
+          "bytesInOutput": 160337
+        },
+        "src/core/cow_storage.ts": {
+          "bytesInOutput": 12069
+        },
+        "src/core/sale_receipts.ts": {
+          "bytesInOutput": 3260
+        },
+        "src/core/storage.ts": {
+          "bytesInOutput": 27167
+        },
+        "src/core/fee_policy.ts": {
+          "bytesInOutput": 7434
+        },
+        "src/core/fee_router.ts": {
+          "bytesInOutput": 1140
+        },
+        "src/core/engine.ts": {
+          "bytesInOutput": 114478
+        },
+        "src/core/financial_gateway.ts": {
+          "bytesInOutput": 10366
+        },
+        "src/core/combat_encounters.ts": {
+          "bytesInOutput": 483
+        },
+        "src/core/combat_trophies.ts": {
+          "bytesInOutput": 4626
+        },
+        "src/core/combat_effects.ts": {
+          "bytesInOutput": 2305
+        },
+        "src/core/bounty_engine.ts": {
+          "bytesInOutput": 2295
+        },
+        "src/core/colosseum_engine.ts": {
+          "bytesInOutput": 11899
+        },
+        "src/core/streak_powers.ts": {
+          "bytesInOutput": 13361
+        },
+        "src/core/treasury_policy.ts": {
+          "bytesInOutput": 150
+        },
+        "src/core/royal_treasury.ts": {
+          "bytesInOutput": 190
+        },
+        "src/core/lottery_services.ts": {
+          "bytesInOutput": 871
+        },
+        "src/core/hunt_issuance.ts": {
+          "bytesInOutput": 8646
+        },
+        "src/core/combat_services.ts": {
+          "bytesInOutput": 37998
+        },
+        "src/runtime/item_fingerprint.ts": {
+          "bytesInOutput": 776
+        },
+        "src/runtime/storage.ts": {
+          "bytesInOutput": 5821
+        },
+        "src/runtime/inventory.ts": {
+          "bytesInOutput": 11686
+        }
+      },
+      "bytes": 472375
+    }
+  }
+}

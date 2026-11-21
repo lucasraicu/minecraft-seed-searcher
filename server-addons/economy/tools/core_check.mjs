@@ -90,6 +90,8 @@ try {
     sourcemap: true,
   });
   console.log(`[core_check] Compilation succeeded -> ${outDir}`);
+  const cowRuntime = path.resolve(rootDir, 'src/core/cow_runtime.mjs');
+  if (fs.existsSync(cowRuntime)) fs.copyFileSync(cowRuntime, path.resolve(outDir, 'src/core/cow_runtime.mjs'));
 } catch (err) {
   console.error('[core_check] esbuild compilation failed:', err);
   process.exit(1);

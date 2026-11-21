@@ -140,3 +140,11 @@ describe("Validation & Session Management", () => {
     });
   });
 });
+
+import {validateCoordinateText} from '../../src/gameplay/validation.js';
+it('signed coordinate validation preserves unsigned money validation and strict syntax',()=>{
+  for(const value of ['-30000000','-100','0','30000000']) assert.equal(validateCoordinateText(value,-30000000,30000000).valid,true,value);
+  for(const value of ['-30000001','30000001','1.5','~','1e2','12abc','', '9007199254740993']) assert.equal(validateCoordinateText(value,-30000000,30000000).valid,false,value);
+  assert.equal(validateIntegerText('-100',-30000000,30000000).valid,false);
+  assert.equal(validateIntegerText('-10',1,100).valid,false);
+});

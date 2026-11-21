@@ -1,0 +1,19 @@
+{
+  "task_id": "873fda91f310",
+  "receipt": "cow_native_873_real_profile.json",
+  "status": "FAIL performance, zero workflow errors",
+  "samples": 165,
+  "p95_16_64_256": [
+    153.9,
+    147.8,
+    148
+  ],
+  "max_16_64_256": [
+    183,
+    166,
+    176
+  ],
+  "native_budget_used_seconds": 625.13,
+  "detailed_phase_status": "UNAVAILABLE: tree/publication timing guarded on typeof performance; no Date.now fallback in Bedrock. Zero fields are not actual measured zero costs.",
+  "safety_followup": "GC newaudit/previousroot SWEEP bug and actualglobalpagecache remain with9571202d30c9"
+}

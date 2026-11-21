@@ -1,3 +1,6 @@
+import {openCivicSetup} from './civic_setup.js';
+import {BANK_LAYOUT} from '../runtime/layout.js';
+import {openStructurePlacement} from './civic_placement_ui.js';
 /**
  * Central Bank & Player Economy — Administrative UI
  * Implements bank status/diagnostics, placement preview & registration,
@@ -20,6 +23,7 @@ import type { EconomyPlatform, QuarantineRecord } from "./types.js";
 import {
   SessionManager,
   validateIntegerText,
+  validateCoordinateText,
 } from "./validation.js";
 import { reviewBlockedRecovery } from "./blocked_recovery_review.js";
 import { openRecoveryTools } from "./admin_recovery_tools.js";
@@ -102,13 +106,18 @@ export async function openAdminMenu(
       .button("§dAudit Log & Quarantines\n§8Review operations & incident proofs", "textures/items/paper")
       .button("§5Recovery & Diagnostics\n§8Fenced ops & machine diagnostics", "textures/items/recovery_compass_item")
       .button("§bMilestone Attestation Gateway\n§8Operator proof audit & BA sync", "textures/items/totem")
-      .button("§7Close", "textures/ui/cancel");
+      .button("§bStructure Placement\n§8Arena, Lottery Gazebo & Nether Hub", "textures/items/compass_item")
+      .button("§7Close", "textures/ui/cancel")
+      .button("§bTown & Civic Structures\n§8Mark town corners or register structures", "textures/items/compass_item");
 
     const res = await showAdminFormWithRetry(player, form);
     if (!res || res.selection === undefined) return;
     actionStarted = true;
 
     switch (res.selection) {
+      case 10:
+        await openCivicSetup(player);
+        break;
       case 0:
         await handleDiagnosticsFlow(player, platform);
         break;
@@ -129,6 +138,9 @@ export async function openAdminMenu(
         break;
       case 6:
         await openRecoveryTools(player, platform, undefined, "fenced");
+        break;
+      case 8:
+        await openStructurePlacement(player, platform);
         break;
       case 7:
         await openRecoveryTools(player, platform, undefined, "milestones");
@@ -198,7 +210,7 @@ async function handleSetupFlow(
     .title("§bBank Setup & Commissioning")
     .body("§fSelect bank setup stage:")
     .button("§e1. Placement Preview\n§8Survey terrain & verify bounds", "textures/items/compass_item")
-    .button("§b2. Register Manual Placement\n§8Record centroid coordinates", "textures/items/sign")
+    .button("§b2. Register Manual Placement\n§8Record structure origin", "textures/items/sign")
     .button("§a3. Commission Bank\n§8Confirm external claim & activate", "textures/items/emerald")
     .button("§7Back to Admin", "textures/ui/cancel");
 
@@ -209,19 +221,19 @@ async function handleSetupFlow(
     // Placement preview
     const modal = new ModalFormData()
       .title("§eBank Placement Preview")
-      .textField("Centroid X Coordinate:", "0", { defaultValue: "0" })
-      .textField("Centroid Z Coordinate:", "0", { defaultValue: "0" })
+      .textField("Structure origin X (whole number; negatives allowed):", "0", { defaultValue: "0" })
+      .textField("Structure origin Z (whole number; negatives allowed):", "0", { defaultValue: "0" })
       .submitButton("Calculate Bounds");
 
     const mRes: ModalFormResponse = await modal.show(player);
     if (mRes.canceled || !mRes.formValues) return;
 
-    const vX = validateIntegerText(String(mRes.formValues[0]), -30000000, 30000000, "Centroid X");
+    const vX = validateCoordinateText(String(mRes.formValues[0]), -30000000, 30000000, "Origin X");
     if (!vX.valid) {
       player.sendMessage(`§c${vX.error}`);
       return;
     }
-    const vZ = validateIntegerText(String(mRes.formValues[1]), -30000000, 30000000, "Centroid Z");
+    const vZ = validateCoordinateText(String(mRes.formValues[1]), -30000000, 30000000, "Origin Z");
     if (!vZ.valid) {
       player.sendMessage(`§c${vZ.error}`);
       return;
@@ -229,7 +241,7 @@ async function handleSetupFlow(
 
     let preview: ReturnType<EconomyPlatform["bank"]["previewPlacement"]>;
     try {
-      preview = platform.bank.previewPlacement(player, vX.value, vZ.value);
+      preview = platform.bank.previewPlacement(player, vX.value + BANK_LAYOUT.centroidOffset.x, vZ.value + BANK_LAYOUT.centroidOffset.z);
     } catch (error: unknown) {
       const reason = adminErrorMessage(error);
       console.warn(`[ECONOMY_ADMIN] Placement blocked: ${reason}`);
@@ -243,7 +255,6 @@ async function handleSetupFlow(
       .body(
         `§7Summary:\n${preview.summary}\n\n` +
         `§7Calculated Ground Y: §f${preview.groundY}\n` +
-        `§7Token: §8${preview.token}\n\n` +
         `§cNotice: Placing the bank imports the 33x32x37 structure template.\n` +
         `§fProceed with placement?`
       )
@@ -267,27 +278,29 @@ async function handleSetupFlow(
     // Manual Register
     const modal = new ModalFormData()
       .title("§bRegister Bank Placement")
-      .textField("Centroid X:", "0", { defaultValue: "0" })
-      .textField("Ground Y:", "64", { defaultValue: "64" })
-      .textField("Centroid Z:", "0", { defaultValue: "0" })
+      .textField("Structure origin X (same as structure load; unrotated):", "0", { defaultValue: "0" })
+      .textField("Structure origin Y (the Y used in structure load):", "4", { defaultValue: "4" })
+      .textField("Structure origin Z (same as structure load; unrotated):", "0", { defaultValue: "0" })
       .submitButton("Register Bank Coordinates");
 
     const mRes: ModalFormResponse = await modal.show(player);
     if (mRes.canceled || !mRes.formValues) return;
 
-    const vX = validateIntegerText(String(mRes.formValues[0]), -30000000, 30000000, "Centroid X");
-    const vY = validateIntegerText(String(mRes.formValues[1]), -64, 320, "Ground Y");
-    const vZ = validateIntegerText(String(mRes.formValues[2]), -30000000, 30000000, "Centroid Z");
+    const vX = validateCoordinateText(String(mRes.formValues[0]), -30000000, 30000000, "Origin X");
+    const vY = validateCoordinateText(String(mRes.formValues[1]), -64, 320, "Ground Y");
+    const vZ = validateCoordinateText(String(mRes.formValues[2]), -30000000, 30000000, "Origin Z");
 
     if (!vX.valid || !vY.valid || !vZ.valid) {
-      player.sendMessage("§cInvalid coordinate inputs.");
+      for (const result of [vX, vY, vZ]) {
+        if (!result.valid) player.sendMessage(`§c${result.error}`);
+      }
       return;
     }
 
     if (!player.isValid || player.playerPermissionLevel !== PlayerPermissionLevel.Operator) return;
 
     try {
-      platform.bank.register(player, vX.value, vY.value, vZ.value);
+      platform.bank.register(player, vX.value + BANK_LAYOUT.centroidOffset.x, vY.value, vZ.value + BANK_LAYOUT.centroidOffset.z);
       player.sendMessage("§a[Central Bank] Registration verified and recorded.");
     } catch (e: any) {
       player.sendMessage(`§cRegistration failed: ${e.message}`);

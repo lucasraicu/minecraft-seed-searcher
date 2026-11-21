@@ -1,0 +1,82 @@
+{
+  "container": "minecraft-civic-flat-test-20261028",
+  "root": "/Users/lucasraicu/Downloads/minecraft-civic-flat-test-20261028",
+  "oldContainer": "minecraft-framework-flat-test-20261027",
+  "oldCleanStopExit": 0,
+  "newBlankFlatWorld": true,
+  "status": "RUNNING_VERIFIED_FOR_MANUAL_TESTING",
+  "connectionUnchanged": {
+    "address": "ioans-imac-pro.tailf1f04e.ts.net",
+    "port": 443,
+    "requiresTailscale": true
+  },
+  "runtime": {
+    "healthy": true,
+    "invariantHolds": true,
+    "discrepancyCoins": 0,
+    "commissioned": false,
+    "maintenance": true,
+    "totalAccounts": 0,
+    "totalCoins": 0,
+    "reserveDiamonds": 0,
+    "activeStalls": 0,
+    "activeLots": 0,
+    "quarantineCount": 0,
+    "pendingQuarantineCount": 0,
+    "currentGeneration": 2,
+    "shardCount": 15,
+    "warnings": [],
+    "tick": 1868,
+    "commandsRegistered": true,
+    "chatAliasesAvailable": true,
+    "bankStructureHash": "88451233f56a096bce01d45979815906c7f0a95dc6c4d6fb87dc68a22054f982"
+  },
+  "assets": [
+    {
+      "identifier": "economy:arena_colosseum",
+      "available": true,
+      "size": {
+        "z": 43,
+        "y": 24,
+        "x": 43
+      }
+    },
+    {
+      "identifier": "economy:lottery_final",
+      "available": true,
+      "size": {
+        "z": 31,
+        "y": 10,
+        "x": 31
+      }
+    },
+    {
+      "identifier": "mystructure:nether_portal_hub",
+      "available": true,
+      "size": {
+        "z": 25,
+        "y": 37,
+        "x": 27
+      }
+    }
+  ],
+  "privateJoinHttp": 200,
+  "realClientTested": false,
+  "nativeRetryPending": false,
+  "sourceReceipt": "BUILD_RECEIPT.json",
+  "terrainReadback": "grassY3/airY4, confirmed after temporary chunk preload removed; initial unloaded diagnostic errors are not script failures",
+  "readyBackup": "NEW_WORLD_READY_BACKUP.json",
+  "readyBackupFiles": 4387,
+  "latestStartup": "NEW_WORLD_FINAL_STARTUP.log",
+  "finalStartupErrors": 0,
+  "nativeVerification": {
+    "status": "PASS",
+    "receipt": "NATIVE_RESULT_3.json",
+    "log": "NATIVE_RUN_3.log",
+    "chargedSeconds": 13.8,
+    "cumulativeSeconds": 5963.46,
+    "capSeconds": 6257.79,
+    "manualWorldModifiedByProbe": false,
+    "fullReleaseQualified": false
+  }
+}

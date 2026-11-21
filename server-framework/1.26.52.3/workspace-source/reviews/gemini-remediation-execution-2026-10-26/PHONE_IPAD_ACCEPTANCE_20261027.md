@@ -1,0 +1,31 @@
+# Phone/iPad acceptance — pending actual clients
+
+No results are claimed by this checklist. Use a separately reviewed disposable client-test candidate with the exact economy/compatibility receipts. Do not replace the existing test/live world or change its permissions automatically. Features still behind a qualification gate require a reviewed development fixture before testing; an unavailable path is NOT a pass.
+
+Record device/OS, Minecraft build, authenticated account, pack/main hash, world identity, OP/member role and actual result for each case. Use two distinct authenticated accounts for concurrent trading/PvP; one operator and one member are needed for permission tests. Other PC/controller/console coverage remains pending.
+
+| Case | Actual client acceptance |
+|---|---|
+| Identity/rejoin | Activate the card at a teller, reconnect with the same authenticated account, verify original balance/card/stall/column ownership. The other account cannot use a copied or foreign card. No manual test rebinding counts as this result. |
+| Service progression | Card carried in inventory/offhand; activation alone allocates no column. First stall enablement reserves one column and charges10coins for5listings; +10for10, +20for20. Requests enable1free, +10for5 and reuse the same column. Unfinished setup/full capacity gives clear errors and no fee. |
+| Storage/protection | Register20four-double-chest columns after operator placement; verify one exclusive column per player, three market chests and separate request chest. Member cannot tamper with another column, bank blocks or staff area. OP privileges do not substitute for member-denial tests. |
+| Requests | Post a funded request, fulfill its entire quantity from the other account, verify exact items, pending teller earnings, poster collection and insufficient-inventory refusal. Check cancellation and displayed three-day deadline. |
+| Restock | Seller chooses exact amount/price. Repeated purchases refill only complete bundles from that owner's stock. Shortage never reduces bundle size or consumes listing/recovery/request custody. Approved special items remain individually queued. |
+| Menus | Touch navigation/cancel/reopen and simultaneous users on five tellers/three boards. Listings, wealth and Special Requests open their intended menus; no stuck form lock. Check small-phone readability and iPad layout. |
+| Feedback | Floating labels, commit-only sounds/particles, one public completed-sale announcement, private receipts and whole/fractional tax presentation. Failed/held transactions do not announce success. |
+| Wealth | Available+pending+own held request rewards count once; Treasury/other players' holds do not. After sleep/new day, verify day counter and richest-player message once. |
+| Treasury | Actual physical admin deposits total1280diamonds/12800coins, without personal credit. A legitimately low free reserve privately warns OP only; reserved funds excluded. Use disposable backed transactions, never balance edits. |
+| Compasses | Paid and automatic grants, full inventory/retry, offhand, inventory lock/removal, owner/target identity and relog without duplicate charge/item. Verify real authenticated account continuity. |
+| Arena | Physical entrance accept, shared3minute window, actual30second title countdown, combat confined to pit; member/spectator protections and approved potions. Actual deaths/graves/XP,2v2 elimination, normal gear wear, home-spawn restoration. Wilderness streak/powers excluded. |
+| Powers | Streak3+: white wind trail while moving, not stationary; streak5+: flame aura. Neither streak visual appears while arena-admitted or fighting; arena departure starts a fresh trail. Phoenix: Totem priority, actual Absorption survival preserves its charge, effect expiry then eligible Phoenix use; arena suppression. Silent Stalker: follow SILENT_STALKER_RESEARCH/TEST_PACK_README.md with a stationary second listener; compare OFF/ON/OFF on identical surfaces and verify unrelated player/nonmovement sounds stay normal. No automatic-license claim from manual events. |
+| Combat-log reconnect | Actual licensed wilderness hit, disconnect inside10seconds, reconnect SAME authenticated account with original inventory. Verify one grave near saved logout position, normal XP rules, one financial outcome and account release; arena/shutdown excluded. Native simulated rebinding does not certify this. |
+| Grave recovery | Owner collects original items directly into inventory; full inventory leaves leftovers in grave, no ground drops. Other account denied. Remove button previews remaining items and requires permanent-discard confirmation. Empty grave disappears. |
+| Auction/lotteries | Physical24catalog rewards and one-time claims in actual menus; full inventory stays safe. Chicago schedule/status, Daily/Mega distinctions and offline account credit/private receipt. Native item proofs do not certify form input/navigation. |
+
+## Day0 map handoff
+
+The operator first finishes arena/bank/plaza/other structures in the FINAL launch world. Then survey/verify64tiles and native alignment, lock every displayed map, and confirm terrain image remains unchanged after a controlled edit/restart. Do not survey/freeze the current test world. Do not reset world time or move the border without a separate decision. Player-marker behavior must be observed, not assumed from map locking.
+
+## Remaining gates
+
+Phoenix now passes native tests for the approved policy: Totems first, Absorption works normally while Phoenix waits without spending its charge, then Phoenix becomes eligible after Absorption ends. Verify actual client presentation and charge behavior; remaining golden hearts are never guessed. Silent Stalker movement-vibration suppression and restoration pass native tests, but audible footsteps, nonmovement compatibility and automatic activation remain unqualified. Use only the separate disposable TEST pack for its two-client audio procedure; it is not in the main release. Other native power proofs retain their recorded scope. Final combined world+BP+RP backup/restore, source-matched release candidate and separate deployment review remain mandatory.25ms latency target is explicitly non-blocking; current50ms p95/57ms max is a small16-account transfer fixture, not a full-server performance guarantee.

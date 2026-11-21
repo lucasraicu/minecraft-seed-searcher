@@ -1,0 +1,7 @@
+{
+  "handoffPlanExists": true,
+  "startPromptExists": true,
+  "sourceDriftAfterCheckpoint": [],
+  "implementationComplete": false,
+  "handoffComplete": true
+}

@@ -1,0 +1,979 @@
+## ============================================================================
+## BedrockAdvancements: 日本語 (ja_JP) 言語ファイル
+## ============================================================================
+##
+## 翻訳者: 翻訳を作成するには、このファイルをコピーして、ロケール
+## コードにリネームしてください（例: fr_FR.lang, de_DE.lang, es_ES.lang）。
+##
+## 値（= の後のテキスト）のみを翻訳してください。キー名は変更しないでください。
+##
+## 以下は翻訳しないでください:
+##   - フォーマットコード: §e §r §c §l §6 §7 §8 §a §b §d §5 §f など
+##   - 改行: \n
+##   - パラメータ: %1 %2 %3 %1$s（実行時に置き換えられます）
+##   - グローバルリセットダイアログの CONFIRM という単語 — CONFIRM のままにしてください
+##
+## このファイルは UTF-8（BOM なし）で保存してください。
+##
+## Translated by: Zin Sinra
+## URL:
+## ============================================================================
+
+## Accessibility / About
+accessibility.screenName.achievements=進捗
+accessibility.tabName.about=概要
+accessibility.about.creator=制作者: myGen
+accessibility.about.discord=Discordに参加しよう！ @ discord.mygen.co.uk
+
+## Achievements (Bedrock Edition)
+## These are legacy Bedrock Edition achievements, listed alphabetically.
+## Keys use achievement.<id> for the name and achievement.<id>.desc for the description.
+achievement.ahoy=アホイ!
+achievement.ahoy.desc=難破船を見つけよう
+achievement.alternativeFuel=代替燃料
+achievement.alternativeFuel.desc=かまどの燃料に昆布ブロックを使う。
+achievement.acquireIron=メタルに決めろ
+achievement.acquireIron.desc=鉄インゴットを製錬する。
+achievement.archer=弓兵
+achievement.archer.desc=弓と矢でクリーパーを倒す。
+achievement.artificialSelection=人工的選択
+achievement.artificialSelection.desc=馬とロバからラバを繁殖させよう。
+achievement.atlantis=アトランティス?
+achievement.atlantis.desc=海底遺跡を見つけよう
+achievement.bakeCake=絵に描いた○○○
+achievement.bakeCake.desc=小麦に砂糖、ミルク、それから卵!
+achievement.beamMeUp=ビームで飛ばして
+achievement.beamMeUp.desc=エンダーパールを 1 回投げるだけで 100 メートル以上テレポートしよう。
+achievement.beeOurGuest=ミツバチをお迎え
+achievement.beeOurGuest.desc=ミツバチを刺激しないように、焚き火を使って養蜂箱からビンにハチミツを集める。
+achievement.birthdaySong=お誕生日の歌
+achievement.birthdaySong.desc=アレイが音符ブロックにケーキを落とすようにさせる
+achievement.blaze_rod=炎の中へ
+achievement.blaze_rod.desc=ロッドからブレイズを解放しよう。
+achievement.bodyGuard=ボディー ガード
+achievement.bodyGuard.desc=アイアン ゴーレムを作ろう。
+achievement.bookcase=司書
+achievement.bookcase.desc=本棚を作ってエンチャントテーブルを強化しましょう。
+achievement.breedCow=再繁殖
+achievement.breedCow.desc=小麦を与えて牛を2頭繁殖させよう。
+achievement.buildBetterPickaxe=アップグレード
+achievement.buildBetterPickaxe.desc=より良いツルハシを作成する。
+achievement.buildFurnace=ホットトピック
+achievement.buildFurnace.desc=8つの丸石ブロックを素材に、かまどを作ろう。
+achievement.buildHoe=いざ農業!
+achievement.buildHoe.desc=木の板材と棒を素材に、クワを作ろう。
+achievement.buildPickaxe=いざ採掘!
+achievement.buildPickaxe.desc=木の板材と棒を素材に、ツルハシを作ろう。
+achievement.buildSword=いざ突撃!
+achievement.buildSword.desc=木の板材と棒を素材に、剣を作ろう。
+achievement.buildWorkBench=土台作り
+achievement.buildWorkBench.desc=木の板材4ブロックを素材に、作業台を作ろう。
+achievement.bullseye=ブルズアイ
+achievement.bullseye.desc=ターゲット ブロックの的の中心を打つ
+achievement.buyLowSellHigh=安く買って高く売る
+achievement.buyLowSellHigh.desc=可能な範囲で最善の価格で取引しよう
+achievement.camouflage=カモフラージュ
+achievement.camouflage.desc=ある種類のモブの頭部を装備して、そのモブを倒そう。
+achievement.carefulRestoration=慎重な修復
+achievement.carefulRestoration.desc=4 つの陶器の破片から飾り壺を作る
+achievement.castaway=漂流者
+achievement.castaway.desc=乾燥コンブだけを食べて、ゲーム内時間で 3 日過ごそう
+achievement.cavesAndCliffs=洞窟と崖
+achievement.cavesAndCliffs.desc=世界の頂点（限界高度）から世界の底へ落下し、生き残る。
+achievement.cheatingDeath=九死に一生
+achievement.cheatingDeath.desc=不死のトーテムを使って、死をまのがれよう
+achievement.chestfulOfCobblestone=丸石がいっぱい
+achievement.chestfulOfCobblestone.desc=丸石を 1,728 個集めてチェストに入れましょう。
+achievement.cookFish=美味しい魚
+achievement.cookFish.desc=魚を釣って調理しよう!
+achievement.coverMeInDebris=がれきのカバー
+achievement.coverMeInDebris.desc=ネザライトの防具一式を装備する
+achievement.craftersCraftingCrafters=クラフターをクラフトするクラフター
+achievement.craftersCraftingCrafters.desc=クラフターがクラフターをクラフトする時、近くにいなさい
+achievement.diamonds=ダイヤモンド!
+achievement.diamonds.desc=鉄の道具を使ってダイヤモンドをゲットする。
+achievement.diamondsToYou=ダイヤモンドをあなたに!
+achievement.diamondsToYou.desc=他のプレイヤーにダイヤモンドを投げよう。
+achievement.disenchanted=エンチャント解除
+achievement.disenchanted.desc=砥石を使って、エンチャントされたアイテムから経験値を手に入れよう
+achievement.dispenseWithThis=発射はこれで
+achievement.dispenseWithThis.desc=発射装置を作ろう。
+achievement.doABarrelRoll=バレルロール!
+achievement.doABarrelRoll.desc=激流を使って加速しよう
+achievement.drySpell=乾燥魔法
+achievement.drySpell.desc=スポンジをかまどで乾かそう。
+achievement.echolocation=エコーロケーション
+achievement.echolocation.desc=イルカに魚をあげて、宝の場所まで案内してもらおう
+achievement.enchantments=エンチャントの使い手
+achievement.enchantments.desc=本、黒曜石、ダイヤモンドを使ってエンチャントテーブルを作ろう。
+achievement.exploreAllBiomes=冒険の時間
+achievement.exploreAllBiomes.desc=すべてのバイオームを発見しよう。
+achievement.feelingIll=気分が悪い
+achievement.feelingIll.desc=エヴォーカーを倒そう
+achievement.feelsLikeHome=アットホームな感じ
+achievement.feelsLikeHome.desc=オーバーワールドのマグマ溜まりでストライダーを長く乗りこなす。
+achievement.flyPig=ブタさんの飛ぶ頃に
+achievement.flyPig.desc=ブタに乗って崖から落ちよう。
+achievement.freeDiver=スキン ダイバー
+achievement.freeDiver.desc=水中に 2 分間潜ろう。
+achievement.freightStation=貨物駅
+achievement.freightStation.desc=ホッパーを使って、アイテムをチェスト付きトロッコからチェストへと移動しよう。
+achievement.fruitOnTheLoom=どこかで見たロゴ
+achievement.fruitOnTheLoom.desc=エンチャントされたリンゴのステンシルを使って旗を作ろう
+achievement.fullBeacon=ビーコン使い
+achievement.fullBeacon.desc=ビーコンを作ってフルパワーにしよう
+achievement.ghast=仕返し
+achievement.ghast.desc=火の玉でガストを倒そう。
+achievement.greatViewFromUpHere=上からのいい眺め
+achievement.greatViewFromUpHere.desc=シュルカーの攻撃で 50 ブロックの高さに上昇しよう。
+achievement.haveAShearfulDay=毛刈り日和
+achievement.haveAShearfulDay.desc=ハサミを使って羊から羊毛を刈ろう。
+achievement.heartTransplanter=心臓移植装置
+achievement.heartTransplanter.desc=2 つのペールオークの原木ブロックの間の正しい位置にクリーキングの心臓を配置する
+achievement.hotTouristDestination=ホットな観光地
+achievement.hotTouristDestination.desc=すべてのネザーバイオームを訪れる
+achievement.imAMarineBiologist=我こそ海洋生物学者
+achievement.imAMarineBiologist.desc=バケツに魚を入れよう
+achievement.inception=発端
+achievement.inception.desc=ピストンで別のピストンを押し、それから元のピストンをそのピストンで引こう。
+achievement.ironBelly=強靭なお腹
+achievement.ironBelly.desc=腐肉で飢えをしのごう。
+achievement.ironMan=アイアンマン
+achievement.ironMan.desc=鉄の防具を全身に装備しよう。
+achievement.itsASign=看板を作ろう!
+achievement.itsASign.desc=オークの看板を作って設置しよう
+achievement.itSpreads=拡散
+achievement.itSpreads.desc=カタリストの隣のモブを倒す
+achievement.iveGotABadFeeling=嫌な予感がする
+achievement.iveGotABadFeeling.desc=ピリジャーのリーダーを倒そう。
+achievement.killCow=牛転がし
+achievement.killCow.desc=革を手に入れよう。
+achievement.killEnemy=モンスターハンター
+achievement.killEnemy.desc=モンスターを攻撃して倒そう。
+achievement.killTheBeast=怪物を倒せ!
+achievement.killTheBeast.desc=ラヴェジャーを倒そう
+achievement.killWither=はじまり。
+achievement.killWither.desc=ウィザーを倒そう
+achievement.leaderOfThePack=群れのリーダー
+achievement.leaderOfThePack.desc=5 匹のオオカミと友達になろう。
+achievement.letItGo=ありの～ままの～!
+achievement.letItGo.desc=氷渡りのブーツを装備して、海に張った氷の上を 1 ブロック歩こう。
+achievement.lionHunter=ライオン ハンター
+achievement.lionHunter.desc=ヤマネコになつかれよう。
+achievement.makeBread=パンを焼く
+achievement.makeBread.desc=小麦からパンを作ろう。
+achievement.mapRoom=マップ ルーム
+achievement.mapRoom.desc=完全に探索が完了した隣接する地図を、9 つの 3 x 3 の正方形フレームに入れよう
+achievement.masterTrader=取引の達人
+achievement.masterTrader.desc=エメラルドを 1,000 個取引しよう
+achievement.meGold=自分だけのお宝!
+achievement.meGold.desc=隠し財宝を掘り出そう
+achievement.mineWood=木を手に入れよう
+achievement.mineWood.desc=木のブロックが出てくるまで衝撃を与えよう。
+achievement.moarTools=ツールスミス
+achievement.moarTools.desc=すべての道具を 1 タイプずつ作ろう。
+achievement.mobKabob=モブ ケバブ
+achievement.mobKabob.desc=槍を装備した状態で、一度の突撃攻撃を 5 体のモブに命中させる
+achievement.uhOh=おっと。
+achievement.uhOh.desc=硫黄キューブに TNT ブロックを吸収させる。
+achievement.moskstraumen=モスケンの渦潮
+achievement.moskstraumen.desc=コンジットを起動しよう
+achievement.onARail=世界のトロッコから
+achievement.onARail.desc=トロッコに乗って、スタート地点から一定方向に 500 m 以上進もう。
+achievement.onePickleTwoPickle=シーピクルスが 1 つ、2 つ、3 つ、4 つ...
+achievement.onePickleTwoPickle.desc=4 つのシーピクルスをまとめて置こう
+achievement.ooohShiny=わーキレイ!
+achievement.ooohShiny.desc=金を使ってピグリンの気をそらす
+achievement.openInventory=インベントリ ゲット
+achievement.openInventory.desc=インベントリを開く。
+achievement.organizationalWizard=組織的な魔術師
+achievement.organizationalWizard.desc=金床を使ってシュルカー ボックスに名前を付けよう
+achievement.overkill=強力な破壊力
+achievement.overkill.desc=一叩きでハート 9 つ分のダメージを与えよう。
+achievement.overOverkill=オーバーオーバーキル
+achievement.overOverkill.desc=メイスの一撃でハート 50 のダメージを与える
+achievement.overpowered=圧倒的な力
+achievement.overpowered.desc=エンチャントされたリンゴを食べよう
+achievement.passingTheTime=暇つぶし
+achievement.passingTheTime.desc=100 日間プレイしよう。
+achievement.plantingThePast=過去を植える
+achievement.plantingThePast.desc=スニッファーの種を蒔く
+achievement.plethoraOfCats=ネコまみれ
+achievement.plethoraOfCats.desc=20 匹の野良ネコと仲良くなろう
+achievement.porkChop=ポーク チョップ
+achievement.porkChop.desc=ポークチョップを調理して食べる。
+achievement.portal=ネザーへ
+achievement.portal.desc=ネザーポータルを作ろう
+achievement.potion=町のお薬屋さん
+achievement.potion.desc=ポーションを醸造しよう。
+achievement.potPlanter=鉢植えガーデナー
+achievement.potPlanter.desc=植木鉢を作って設置しよう。
+achievement.rabbitSeason=ウサギのシーズン
+achievement.rabbitSeason.desc=ウサギの肉を調理して食べる
+achievement.rainbowCollection=虹色コレクション
+achievement.rainbowCollection.desc=全 16 色の羊毛を集めよう。
+achievement.renewableEnergy=再生可能エネルギー
+achievement.renewableEnergy.desc=木炭で木の幹を精錬し、もっと木炭を作ろう。
+achievement.revaulting=再保管
+achievement.revaulting.desc=不吉な試練の鍵で不気味な宝物庫を開ける
+achievement.saddleUp=装鞍
+achievement.saddleUp.desc=ウマを手なずける。
+achievement.sailTheSevenSeas=7 つの海の航海
+achievement.sailTheSevenSeas.desc=全種類の海洋バイオームを訪れよう
+achievement.sleepWithTheFishes=海の藻屑
+achievement.sleepWithTheFishes.desc=水中で 1 日過ごそう。
+achievement.smeltEverything=何でも溶かしてしまおう!
+achievement.smeltEverything.desc=3 つのホッパーを使って、3 つのチェストをかまどにつなげよう。
+achievement.smithingWithStyle=スタイリッシュな鍛冶
+achievement.smithingWithStyle.desc=次の鍛冶テンプレートを 1 回以上使用する: 尖塔風の装飾、ブタの鼻の模様の装飾、あばら模様の装飾、監獄風の装飾、静寂の装飾、ヴェックス風の装飾、潮流風の装飾、先駆者風の装飾
+achievement.sneak100=スニーク 100
+achievement.sneak100.desc=スカルク センサーを起動せずに横に忍び寄る
+achievement.snipeSkeleton=スナイパー対決
+achievement.snipeSkeleton.desc=50 m 以上離れたところから弓と矢でスケルトンを倒す。
+achievement.soIGotThatGoingForMe=やりたいことをやった
+achievement.soIGotThatGoingForMe.desc=5 頭以上のラマを連れたキャラバンを率いよう
+achievement.soundOfMusic=サウンド オブ ミュージック
+achievement.soundOfMusic.desc=ジュークボックスの音楽で牧草地を盛り上げる。
+achievement.soundTheAlarm=警鐘を鳴らせ!
+achievement.soundTheAlarm.desc=村人が怪我をした後、村で鐘を鳴らす。
+achievement.spawnWither=はじまり?
+achievement.spawnWither.desc=ウィザーをスポーンさせる
+achievement.starTrader=スター トレーダー
+achievement.starTrader.desc=限界高度で村人と取引する。
+achievement.stayHydrated=水分補給だ!
+achievement.stayHydrated.desc=乾いたガスト ブロックを水の中へ
+achievement.stayinFrosty=熱に負けない
+achievement.stayinFrosty.desc=火炎耐性効果がある間に溶岩の中を泳ごう。
+achievement.stickySituation=はちみつの甘さに魅せられて
+achievement.stickySituation.desc=ハチミツブロックを滑り降りて、落下速度を遅くする。
+achievement.superFuel=スーパー燃料
+achievement.superFuel.desc=かまどを溶岩でパワーアップしよう。
+achievement.tasteOfYourOwnMedicine=やられたらやり返せ
+achievement.tasteOfYourOwnMedicine.desc=スプラッシュ ポーションでウィッチに毒を与えよう。
+achievement.theDeepEnd=地中の果て
+achievement.theDeepEnd.desc=エルダー ガーディアンを倒そう
+achievement.theEnd=おしまい?
+achievement.theEnd.desc=エンドポータルに入りましょう。
+achievement.theEnd2=おしまい
+achievement.theEnd2.desc=エンダードラゴンを倒す
+achievement.theEnd3=おしまい... 再び...
+achievement.theEnd3.desc=エンダー ドラゴンをリスポーンさせる
+achievement.theHaggler=商売人
+achievement.theHaggler.desc=村人との取引で、30 個のエメラルドを手に入れるか、支払おう。
+achievement.theHealingPowerOfFriendship=友情の癒しの力!
+achievement.theHealingPowerOfFriendship.desc=ウーパールーパーとチームを組んで戦いに勝つ
+achievement.tieDyeOutfit=絞り染め衣装
+achievement.tieDyeOutfit.desc=大釜を使って革の防具の4つの異なる装備を染めよう。
+achievement.timeForStew=シチューの時間
+achievement.timeForStew.desc=誰かに怪しげなシチューを提供する。
+achievement.topOfTheWorld=世界の頂点
+achievement.topOfTheWorld.desc=限界の高さまで足場を置こう。
+achievement.totalBeelocation=ミツバチのお引越し
+achievement.totalBeelocation.desc=シルクタッチを使って、3 匹のミツバチが入ったミツバチの巣を移動して設置する。
+achievement.trampoline=トランポリン
+achievement.trampoline.desc=スライムブロックから 30 ブロック以上跳ね上がろう。
+achievement.treasureHunter=トレジャー ハンター
+achievement.treasureHunter.desc=製図家の村人から地図を入手して、その地図で見つかった建物に入ろう。
+achievement.waxOnWaxOff=磨きあり、磨きなし
+achievement.waxOnWaxOff.desc=すべての銅ブロックに磨く加工をしその後磨きを除去する!!!
+achievement.wereBeingAttacked=こちらは攻撃されている!
+achievement.wereBeingAttacked.desc=ピリジャーの襲撃を起こそう。
+achievement.whateverFloatsYourGoat=ヤギが浮くならなんでもあり
+achievement.whateverFloatsYourGoat.desc=ヤギとボートに乗って浮く
+achievement.whereHaveYouBeen=どこに行ってたの?
+achievement.whereHaveYouBeen.desc=朝、手なずけたネコからプレゼントをもらおう。
+achievement.whoNeedsRockets=ロケットなんて必要?
+achievement.whoNeedsRockets.desc=ウィンドチャージで 8 ブロック上へ飛び上がる
+achievement.withOurPowersCombined=力を合わせて!
+achievement.withOurPowersCombined.desc=インベントリに 3 つのカエルライトをすべてそろえる
+achievement.youNeedAMint=お口が臭いです
+achievement.youNeedAMint.desc=ガラスビンにドラゴンの息を集める。
+achievement.zombieDoctor=ゾンビの医者
+achievement.zombieDoctor.desc=村人ゾンビを治療しよう。
+achievement.zoologist=動物学者
+achievement.zoologist.desc=2 匹のパンダに竹をあげよう。
+achievement.unknown=???
+achievement.uninitScore=--
+
+## Biomes
+## Bedrock does not expose biome translations to addons, so we must define our own.
+biome.minecraft.ice_plains=雪原
+biome.minecraft.ice_plains_spikes=氷樹
+biome.minecraft.cold_taiga=雪のタイガ
+biome.minecraft.grove=林
+biome.minecraft.snowy_slopes=雪の斜面
+biome.minecraft.jagged_peaks=尖った山頂
+biome.minecraft.frozen_peaks=凍った山頂
+biome.minecraft.extreme_hills=吹きさらしの丘
+biome.minecraft.extreme_hills_plus_trees=吹きさらしの森
+biome.minecraft.extreme_hills_mutated=吹きさらしの砂利の丘
+biome.minecraft.taiga=タイガ
+biome.minecraft.mega_taiga=マツの原生林
+biome.minecraft.redwood_taiga_mutated=トウヒの原生林
+biome.minecraft.stone_beach=石だらけの海岸
+biome.minecraft.plains=平原
+biome.minecraft.sunflower_plains=ヒマワリ平原
+biome.minecraft.forest=森林
+biome.minecraft.flower_forest=花の森
+biome.minecraft.birch_forest=シラカバの森
+biome.minecraft.birch_forest_mutated=シラカバの原生林
+biome.minecraft.roofed_forest=暗い森
+biome.minecraft.swampland=沼地
+biome.minecraft.mangrove_swamp=マングローブの沼地
+biome.minecraft.jungle=ジャングル
+biome.minecraft.jungle_edge=まばらなジャングル
+biome.minecraft.bamboo_jungle=竹林
+biome.minecraft.pale_garden=ペールガーデン
+biome.minecraft.beach=砂浜
+biome.minecraft.mushroom_island=キノコ島
+biome.minecraft.meadow=草地
+biome.minecraft.cherry_grove=サクラの林
+biome.minecraft.stony_peaks=石だらけの山頂
+biome.minecraft.desert=砂漠
+biome.minecraft.savanna=サバンナ
+biome.minecraft.savanna_plateau=サバンナの高原
+biome.minecraft.savanna_mutated=吹きさらしのサバンナ
+biome.minecraft.mesa=荒野
+biome.minecraft.mesa_plateau_stone=森のある荒野
+biome.minecraft.mesa_bryce=侵食された荒野
+biome.minecraft.river=河川
+biome.minecraft.frozen_river=凍った川
+biome.minecraft.cold_beach=雪の砂浜
+biome.minecraft.ocean=海洋
+biome.minecraft.deep_ocean=深海
+biome.minecraft.frozen_ocean=凍った海
+biome.minecraft.deep_frozen_ocean=凍った深海
+biome.minecraft.cold_ocean=冷たい海
+biome.minecraft.deep_cold_ocean=冷たい深海
+biome.minecraft.lukewarm_ocean=ぬるい海
+biome.minecraft.deep_lukewarm_ocean=ぬるい深海
+biome.minecraft.warm_ocean=暖かい海
+biome.minecraft.deep_dark=ディープダーク
+biome.minecraft.dripstone_caves=鍾乳洞
+biome.minecraft.lush_caves=繁茂した洞窟
+biome.minecraft.sulfur_caves=硫黄の洞窟
+biome.minecraft.nether_wastes=ネザーの荒地
+biome.minecraft.soulsand_valley=ソウルサンドの谷
+biome.minecraft.crimson_forest=真紅の森
+biome.minecraft.warped_forest=歪んだ森
+biome.minecraft.basalt_deltas=玄武岩の三角州
+biome.minecraft.the_end=ジ・エンド
+
+## Vanilla Advancements - Minecraft
+advancement.minecraft.root.title=Minecraft
+advancement.minecraft.root.desc=ゲームのストーリーと核心
+advancement.minecraft.stone_age.title=石器時代
+advancement.minecraft.stone_age.desc=真新しいツルハシで石を採掘する
+advancement.minecraft.getting_an_upgrade.title=アップグレード
+advancement.minecraft.getting_an_upgrade.desc=より良いツルハシをつくる
+advancement.minecraft.acquire_hardware.title=金属を手に入れる
+advancement.minecraft.acquire_hardware.desc=鉄インゴットを製錬する
+advancement.minecraft.isnt_it_iron_pick.title=鉄のツルハシで決まり
+advancement.minecraft.isnt_it_iron_pick.desc=ツルハシを強化する
+advancement.minecraft.hot_stuff.title=ホットスタッフ
+advancement.minecraft.hot_stuff.desc=バケツを溶岩で満たす
+advancement.minecraft.suit_up.title=装備せよ
+advancement.minecraft.suit_up.desc=鉄の防具で身を守る
+advancement.minecraft.diamonds.title=ダイヤモンド！
+advancement.minecraft.diamonds.desc=ダイヤモンドを手に入れる
+advancement.minecraft.ice_bucket_challenge.title=アイス・バケツ・チャレンジ
+advancement.minecraft.ice_bucket_challenge.desc=黒曜石を手に入れる
+advancement.minecraft.not_today_thank_you.title=今日はやめておきます
+advancement.minecraft.not_today_thank_you.desc=盾で飛び道具を跳ね返す
+advancement.minecraft.enchanter.title=エンチャントの使い手
+advancement.minecraft.enchanter.desc=エンチャントテーブルでアイテムをエンチャントする
+advancement.minecraft.cover_me_with_diamonds.title=ダイヤモンドで私を覆って
+advancement.minecraft.cover_me_with_diamonds.desc=ダイヤモンドの防具は命を救います
+advancement.minecraft.we_need_to_go_deeper.title=さらなる深みへ
+advancement.minecraft.we_need_to_go_deeper.desc=ネザーポータルを作り、着火し、入る
+advancement.minecraft.eye_spy.title=アイ・スパイ
+advancement.minecraft.eye_spy.desc=エンダーアイを追いかける
+advancement.minecraft.zombie_doctor.title=ゾンビドクター
+advancement.minecraft.zombie_doctor.desc=村人ゾンビを弱らせてから治療する
+advancement.minecraft.the_end.title=おしまい？
+advancement.minecraft.the_end.desc=エンドポータルに入る
+
+## Vanilla Advancements - Nether
+advancement.nether.root.title=ネザー
+advancement.nether.root.desc=夏服を持って来る
+advancement.nether.this_boat_has_legs.title=足のついたボート
+advancement.nether.this_boat_has_legs.desc=歪んだキノコ付きの棒を持ってストライダーに乗る
+advancement.nether.oh_shiny.title=わーいぴかぴか！
+advancement.nether.oh_shiny.desc=金でピグリンの気をそらす
+advancement.nether.who_is_cutting_onions.title=玉ねぎを切っているのは誰？
+advancement.nether.who_is_cutting_onions.desc=泣く黒曜石を手に入れる
+advancement.nether.a_terrible_fortress.title=恐ろしい要塞
+advancement.nether.a_terrible_fortress.desc=ネザー要塞に侵入する
+advancement.nether.subspace_bubble.title=亜空間バブル
+advancement.nether.subspace_bubble.desc=ネザーを利用してオーバーワールドでの7kmを移動する
+advancement.nether.hidden_in_the_depths.title=深淵に隠されしもの
+advancement.nether.hidden_in_the_depths.desc=古代の残骸を手に入れる
+advancement.nether.those_were_the_days.title=兵どもが夢の跡
+advancement.nether.those_were_the_days.desc=砦の遺跡へ入る
+advancement.nether.return_to_sender.title=差出人に返送
+advancement.nether.return_to_sender.desc=火の玉をガストに打ち返す
+advancement.nether.hot_tourist_destinations.title=ホットな観光地
+advancement.nether.hot_tourist_destinations.desc=すべての種類のネザーのバイオームを探検する
+advancement.nether.feels_like_home.title=実家のような安心感
+advancement.nether.feels_like_home.desc=オーバーワールドの溶岩湖で長ーーーくストライダーを乗りこなす
+advancement.nether.not_quite_nine_lives.title=人に九生なし
+advancement.nether.not_quite_nine_lives.desc=リスポーンアンカーを最大までチャージする
+advancement.nether.into_fire.title=炎の中へ
+advancement.nether.into_fire.desc=ブレイズロッドを手に入れる
+advancement.nether.spooky_scary_skeleton.title=不気味で怖いスケルトン
+advancement.nether.spooky_scary_skeleton.desc=ウィザースケルトンの頭蓋骨を手に入れる
+advancement.nether.cover_me_in_debris.title=残骸で私を覆って
+advancement.nether.cover_me_in_debris.desc=ネザライトの防具一式を手に入れる
+advancement.nether.war_pigs.title=ブタ戦争
+advancement.nether.war_pigs.desc=砦の遺跡にあるチェストを開ける
+advancement.nether.uneasy_alliance.title=不安な同盟
+advancement.nether.uneasy_alliance.desc=ガストをネザーから救出し、安全にオーバーワールドに持ち帰り…そして倒す。
+advancement.nether.local_brewery.title=町のお薬屋さん
+advancement.nether.local_brewery.desc=ポーションを醸造する
+advancement.nether.withering_heights.title=荒が丘
+advancement.nether.withering_heights.desc=ウィザーを召喚する
+advancement.nether.a_furious_cocktail.title=猛烈なカクテル
+advancement.nether.a_furious_cocktail.desc=すべての種類のポーション効果の付与を同時に受ける
+advancement.nether.bring_home_the_beacon.title=生活のビーコン
+advancement.nether.bring_home_the_beacon.desc=ビーコンを準備して起動させる
+advancement.nether.how_did_we_get_here.title=どうやってここまで？
+advancement.nether.how_did_we_get_here.desc=すべての種類の効果の付与を同時に受ける
+advancement.nether.beaconator.title=ビーコネーター
+advancement.nether.beaconator.desc=最大パワーのビーコンを作る
+
+## Vanilla Advancements - The End
+advancement.the_end.root.title=ジ・エンド
+advancement.the_end.root.desc=それともはじまり？
+advancement.the_end.free_the_end.title=エンドの解放
+advancement.the_end.free_the_end.desc=幸運を祈る
+advancement.the_end.you_need_a_mint.title=口臭に気をつけよう
+advancement.the_end.you_need_a_mint.desc=ガラス瓶にドラゴンの息を集める
+advancement.the_end.the_end_again.title=おしまい…再び…
+advancement.the_end.the_end_again.desc=エンダードラゴンを復活させる
+advancement.the_end.remote_getaway.title=遠方への逃走
+advancement.the_end.remote_getaway.desc=島を脱出する
+advancement.the_end.the_next_generation.title=ザ・ネクストジェネレーション
+advancement.the_end.the_next_generation.desc=ドラゴンの卵を持つ
+advancement.the_end.the_city_at_the_end_of_the_game.title=ゲームの果ての都市
+advancement.the_end.the_city_at_the_end_of_the_game.desc=入りたまえ、何が起こるだろうか？
+advancement.the_end.great_view_from_up_here.title=ここからの素晴らしい眺め
+advancement.the_end.great_view_from_up_here.desc=シュルカーの攻撃で50ブロック以上浮遊する
+advancement.the_end.skys_the_limit.title=空はどこまでも高く
+advancement.the_end.skys_the_limit.desc=エリトラを見つける
+
+## Vanilla Advancements - Husbandry
+advancement.husbandry.root.title=農業
+advancement.husbandry.root.desc=この世界は友達と食べ物でいっぱいです
+advancement.husbandry.fishy_business.title=生臭い仕事
+advancement.husbandry.fishy_business.desc=魚を釣る
+advancement.husbandry.the_parrots_and_the_bats.title=コウノトリの贈り物
+advancement.husbandry.the_parrots_and_the_bats.desc=動物を繁殖させる
+advancement.husbandry.total_beelocation.title=綿蜜な引越し
+advancement.husbandry.total_beelocation.desc=シルクタッチを使用して、3匹のミツバチが中に入っているハチの巣を移動する
+advancement.husbandry.best_friends_forever.title=永遠の親友となるだろう
+advancement.husbandry.best_friends_forever.desc=動物を手懐ける
+advancement.husbandry.whatever_floats_your_goat.title=あなたのヤギたい様に！
+advancement.husbandry.whatever_floats_your_goat.desc=ヤギと一緒にボートに乗り、浮かぶ
+advancement.husbandry.bee_our_guest.title=秘蜜の晩餐会
+advancement.husbandry.bee_our_guest.desc=焚き火を利用して、ミツバチを怒らせずにガラス瓶にハチミツを採取する
+advancement.husbandry.glow_and_behold.title=この輝きに驚くことなかれ！
+advancement.husbandry.glow_and_behold.desc=看板の文字を発光させる
+advancement.husbandry.youve_got_a_friend_in_me.title=君はともだち
+advancement.husbandry.youve_got_a_friend_in_me.desc=アレイにアイテムを運んできてもらう
+advancement.husbandry.bukkit_bukkit.title=おけおけ
+advancement.husbandry.bukkit_bukkit.desc=バケツでオタマジャクシを捕まえる
+advancement.husbandry.stay_hydrated.title=水分補給を忘れずに！
+advancement.husbandry.stay_hydrated.desc=乾燥したガストを水中に設置する
+advancement.husbandry.a_seedy_place.title=種だらけの場所
+advancement.husbandry.a_seedy_place.desc=種を植え、成長を観察する
+advancement.husbandry.smells_interesting.title=興味深い匂い
+advancement.husbandry.smells_interesting.desc=スニッファーの卵を手に入れる
+advancement.husbandry.tactical_fishing.title=戦術的漁業
+advancement.husbandry.tactical_fishing.desc=魚を捕る... 釣竿なしで！
+advancement.husbandry.two_by_two.title=二匹ずつ
+advancement.husbandry.two_by_two.desc=すべての種類の動物を繁殖させる
+advancement.husbandry.shear_brilliance.title=キレがいいね
+advancement.husbandry.shear_brilliance.desc=ハサミを使ってオオカミから鎧を外す
+advancement.husbandry.uh_oh.title=あ、まずい
+advancement.husbandry.uh_oh.desc=サルファーキューブにTNTブロックを吸収させる
+advancement.husbandry.good_as_new.title=まるで新品
+advancement.husbandry.good_as_new.desc=アルマジロのウロコを使って損傷したオオカミの鎧を修復する
+advancement.husbandry.a_complete_catalogue.title=猫大全集
+advancement.husbandry.a_complete_catalogue.desc=すべての種類のネコを手懐ける
+advancement.husbandry.the_whole_pack.title=ワンチーム
+advancement.husbandry.the_whole_pack.desc=すべての種類のオオカミを手懐ける
+advancement.husbandry.wax_on.title=錆止め
+advancement.husbandry.wax_on.desc=銅ブロックにハニカムを塗る！
+advancement.husbandry.serious_dedication.title=真面目な献身
+advancement.husbandry.serious_dedication.desc=ネザライトインゴットでクワを強化し、己の人生の選択について考え直す
+advancement.husbandry.birthday_song.title=バースデー・ソング
+advancement.husbandry.birthday_song.desc=アレイに音符ブロックの場所へケーキを落としてもらう
+advancement.husbandry.little_sniffs.title=可愛らしい鼻の音
+advancement.husbandry.little_sniffs.desc=子供のスニッファーに餌を与える
+advancement.husbandry.when_the_squad_hops_into_town.title=みんなで町に跳び込もう
+advancement.husbandry.when_the_squad_hops_into_town.desc=それぞれの種類のカエルをリードで繋ぐ
+advancement.husbandry.a_balanced_diet.title=バランスの取れた食事
+advancement.husbandry.a_balanced_diet.desc=身体にどんな影響があろうと、食べられるものはすべて食べる
+advancement.husbandry.the_cutest_predator.title=いちばんカワイイ捕食者
+advancement.husbandry.the_cutest_predator.desc=バケツでウーパールーパーを捕る
+advancement.husbandry.the_healing_power_of_friendship.title=友情の癒しパワー！
+advancement.husbandry.the_healing_power_of_friendship.desc=ウーパールーパーと共に戦い、勝利する
+advancement.husbandry.wax_off.title=錆止め落とし
+advancement.husbandry.wax_off.desc=銅ブロックの錆止めをこすり落とす！
+advancement.husbandry.with_our_powers_combined.title=僕たちの力を合わせて！
+advancement.husbandry.with_our_powers_combined.desc=全種類のフロッグライトをインベントリに入れる
+advancement.husbandry.planting_the_past.title=遥か古の植物
+advancement.husbandry.planting_the_past.desc=スニッファーが見つけた古代の植物の種を植える
+
+## Vanilla Advancements - Adventure
+advancement.adventure.root.title=冒険
+advancement.adventure.root.desc=冒険、探索、戦闘
+advancement.adventure.surge_protector.title=危機一髪
+advancement.adventure.surge_protector.desc=火事を起こすことなく不慮の電撃から村人を守る
+advancement.adventure.minecraft_trials_edition.title=Minecraft: トライアル版
+advancement.adventure.minecraft_trials_edition.desc=試練の間に足を踏み入れる
+advancement.adventure.heart_transplanter.title=心臓移植者
+advancement.adventure.heart_transplanter.desc=クリーキングの心臓を2つのペールオークの原木の間に正しい向きで配置する
+advancement.adventure.sneak_100.title=スニーク100
+advancement.adventure.sneak_100.desc=スカルクセンサーまたはウォーデンの近くでスニークして感知されないようにする
+advancement.adventure.isnt_it_scute.title=可鱗でしょう？
+advancement.adventure.isnt_it_scute.desc=アルマジロにブラシを使い、アルマジロのウロコを手に入れる
+advancement.adventure.monster_hunter.title=モンスターハンター
+advancement.adventure.monster_hunter.desc=敵対的なモンスターを倒す
+advancement.adventure.is_it_a_bird.title=あれは鳥？
+advancement.adventure.is_it_a_bird.desc=望遠鏡を通してオウムを見る
+advancement.adventure.respecting_the_remnants.title=文明の面影に敬意を
+advancement.adventure.respecting_the_remnants.desc=怪しげなブロックをブラシで払って、壺の欠片を手に入れる
+advancement.adventure.caves_and_cliffs.title=洞窟と崖
+advancement.adventure.caves_and_cliffs.desc=ワールドの頂上（限界高度）からワールドの底へ落下し、生き残る
+advancement.adventure.country_lode_take_me_home.title=この道をずっとゆけば
+advancement.adventure.country_lode_take_me_home.desc=ロードストーンにコンパスを使用する
+advancement.adventure.voluntary_exile.title=自主的な亡命
+advancement.adventure.voluntary_exile.desc=襲撃隊の大将を倒す。当分の間村から離れて過ごされてみてはいかがでしょうか...
+advancement.adventure.sweet_dreams.title=良い夢見てね
+advancement.adventure.sweet_dreams.desc=ベッドで眠り、リスポーン地点を設定する
+advancement.adventure.crafting_a_new_look.title=おニューの衣装
+advancement.adventure.crafting_a_new_look.desc=鍛冶台で防具に装飾を施す。
+advancement.adventure.what_a_deal.title=良い取引だ！
+advancement.adventure.what_a_deal.desc=村人と取引をする
+advancement.adventure.sticky_situation.title=べとべとな状況
+advancement.adventure.sticky_situation.desc=ハチミツブロックに飛び込み、落下を阻止する
+advancement.adventure.crafters_crafting_crafters.title=自動作業台製自動作業台
+advancement.adventure.crafters_crafting_crafters.desc=自動作業台が自動作業台を作る様子を観察する
+advancement.adventure.ol_betsy.title=おてんば
+advancement.adventure.ol_betsy.desc=クロスボウを撃つ
+advancement.adventure.the_power_of_books.title=本は力なり
+advancement.adventure.the_power_of_books.desc=模様入りの本棚からレッドストーンコンパレーターを介して信号を読み取る
+advancement.adventure.who_needs_rockets.title=ロケットいらず
+advancement.adventure.who_needs_rockets.desc=ウィンドチャージを使って8ブロック以上飛び上がる
+advancement.adventure.over_overkill.title=超・やり過ぎ
+advancement.adventure.over_overkill.desc=メイスを使って一撃でハート50個分のダメージを与える
+advancement.adventure.blowback.title=逆風
+advancement.adventure.blowback.desc=ブリーズの放ったウィンドチャージを弾き返してブリーズを倒す
+advancement.adventure.lighten_up.title=明るくなーれ
+advancement.adventure.lighten_up.desc=斧で銅の電球の錆をとる
+advancement.adventure.under_lock_and_key.title=錠と鍵に隠されしもの
+advancement.adventure.under_lock_and_key.desc=宝物庫に試練の鍵を使用する
+advancement.adventure.postmortal.title=死を超えて
+advancement.adventure.postmortal.desc=不死のトーテムを使用して死を免れる
+advancement.adventure.a_throwaway_joke.title=もったいぶった一言
+advancement.adventure.a_throwaway_joke.desc=トライデントを投げつける。注意：唯一の武器を捨てることは良い考えではありません。
+advancement.adventure.take_aim.title=狙いを定めて
+advancement.adventure.take_aim.desc=弓と矢で何かを撃つ
+advancement.adventure.it_spreads.title=「それ」は侵食する
+advancement.adventure.it_spreads.desc=スカルクカタリストの近くでMobを倒す
+advancement.adventure.monsters_hunted.title=モンスター狩りの達人
+advancement.adventure.monsters_hunted.desc=すべての種類の敵対的なモンスターを倒す
+advancement.adventure.mob_kabob.title=Mobケバブ
+advancement.adventure.mob_kabob.desc=槍を構えて突撃し、一度に当てる
+advancement.adventure.is_it_a_balloon.title=あれは風船？
+advancement.adventure.is_it_a_balloon.desc=望遠鏡を通してガストを見る
+advancement.adventure.careful_restoration.title=丁寧な修復作業
+advancement.adventure.careful_restoration.desc=4つの壷の欠片を使って飾り壺を作る
+advancement.adventure.hero_of_the_village.title=村の英雄
+advancement.adventure.hero_of_the_village.desc=襲撃から村を守る
+advancement.adventure.light_as_a_rabbit.title=ウサギのように軽く
+advancement.adventure.light_as_a_rabbit.desc=粉雪の上を歩く...沈むことなく
+advancement.adventure.adventuring_time.title=冒険の時間
+advancement.adventure.adventuring_time.desc=すべての種類のバイオームを発見する
+advancement.adventure.sound_of_music.title=サウンド・オブ・ミュージック
+advancement.adventure.sound_of_music.desc=ジュークボックスの音楽で草地を盛り上げる
+advancement.adventure.smithing_with_style.title=オシャレな鍛冶職人
+advancement.adventure.smithing_with_style.desc=尖塔風、ブタの鼻風、あばら模様、監獄風、静寂、ヴェックス風、潮流風、先駆者風の防具装飾を、それぞれ最低一回以上施す
+advancement.adventure.hired_help.title=お手伝いさん
+advancement.adventure.hired_help.desc=村を守ってもらうためにアイアンゴーレムを召喚する
+advancement.adventure.star_trader.title=星の商人
+advancement.adventure.star_trader.desc=建築限界高度で村人と取引をする
+advancement.adventure.two_birds_one_arrow.title=一石二鳥
+advancement.adventure.two_birds_one_arrow.desc=矢を貫通させて2体のファントムを倒す
+advancement.adventure.whos_the_pillager_now.title=どっちが略奪者？
+advancement.adventure.whos_the_pillager_now.desc=ピリジャーを奴らの手段で懲らしめる
+advancement.adventure.arbalistic.title=クロスボウの達人
+advancement.adventure.arbalistic.desc=5種類のMobをクロスボウを使って一度に倒す
+advancement.adventure.revaulting.title=怪錠
+advancement.adventure.revaulting.desc=不吉な宝物庫に不吉な試練の鍵を使用する
+advancement.adventure.very_very_frightening.title=とてもとても恐ろしい
+advancement.adventure.very_very_frightening.desc=雷で村人を打つ
+advancement.adventure.sniper_duel.title=スナイパー対決
+advancement.adventure.sniper_duel.desc=50m以上離れた場所からスケルトンを倒す
+advancement.adventure.bullseye.title=的中
+advancement.adventure.bullseye.desc=30ブロック以上離れた場所から的の中心に命中させる
+advancement.adventure.is_it_a_plane.title=あれは飛行機？
+advancement.adventure.is_it_a_plane.desc=望遠鏡を通してエンダードラゴンを見る
+
+## Variant Names (wolf, cat, frog variants for progress messages)
+ba.variant.wolf.pale=白色
+ba.variant.wolf.ashen=灰色
+ba.variant.wolf.black=黒色
+ba.variant.wolf.chestnut=栗色
+ba.variant.wolf.rusty=赤茶
+ba.variant.wolf.snowy=雪
+ba.variant.wolf.spotted=まだら
+ba.variant.wolf.striped=しま
+ba.variant.wolf.woods=森
+ba.variant.cat.white=白
+ba.variant.cat.tuxedo=タキシード
+ba.variant.cat.red=レッド
+ba.variant.cat.siamese=シャム
+ba.variant.cat.british_shorthair=ブリティッシュショートヘア
+ba.variant.cat.calico=三毛
+ba.variant.cat.persian=ペルシャ
+ba.variant.cat.ragdoll=ラグドール
+ba.variant.cat.tabby=トラ
+ba.variant.cat.black=黒
+ba.variant.cat.jellie=ジェリー
+ba.variant.frog.temperate=温帯種
+ba.variant.frog.cold=冷帯種
+ba.variant.frog.warm=熱帯種
+ba.variant.unknown=種類不明
+
+## Custom Items & Blocks
+item.ba:advancements_book.name=進捗の本
+tile.ba:advancement_lectern.name=進捗の書見台
+
+## Tab Titles (shown on the advancement UI frame)
+ba.tab.minecraft=Minecraft
+ba.tab.nether=ネザー
+ba.tab.the_end=ジ・エンド
+ba.tab.adventure=冒険
+ba.tab.husbandry=農業
+ba.tab.achievements=実績
+ba.tab.about=概要
+
+## Category Info
+ba.category.minecraft.title=Minecraft
+ba.category.minecraft.desc=ゲームの核心
+ba.category.nether.title=ネザー
+ba.category.nether.desc=夏服を持って来る
+ba.category.the_end.title=ジ・エンド
+ba.category.the_end.desc=それともはじまり？
+ba.category.adventure.title=冒険
+ba.category.adventure.desc=冒険、探索、戦闘
+ba.category.husbandry.title=農業
+ba.category.husbandry.desc=この世界は友達と食べ物でいっぱいです
+ba.category.achievements.title=実績
+ba.category.achievements.desc=Bedrock Editionの実績
+
+## Achievement Subcategories
+ba.achievements.subcategory.getting_started=はじめに
+ba.achievements.subcategory.exploring=ワールドの探検
+ba.achievements.subcategory.mining=採掘
+ba.achievements.subcategory.farming=農業と畜産
+ba.achievements.subcategory.culinary=料理の功績
+ba.achievements.subcategory.building=建築と装飾
+ba.achievements.subcategory.village=村と略奪者
+ba.achievements.subcategory.magic=魔法みたい
+ba.achievements.subcategory.redstone=レッドストーン
+ba.achievements.subcategory.aquatic=アクアティック
+ba.achievements.subcategory.zoology=動物学
+ba.achievements.subcategory.gear=戦闘準備
+ba.achievements.subcategory.combat=戦闘
+ba.achievements.subcategory.nether=ネザー
+ba.achievements.subcategory.the_end=ジ・エンド
+ba.achievements.subcategory.other=その他
+
+## Toast Notifications
+ba.toast.goal=§e挑戦完了！
+ba.toast.challenge=§d目標達成！
+ba.toast.achievement=§b実績解放！
+ba.toast.advancement=§e進捗達成！
+
+## Broadcast & Progress Messages
+## %1 = player name, %2 = advancement name (in brackets)
+## ba.progress: %1 = category, %2 = current count, %3 = total count, %4 = percentage
+ba.broadcast.goal=§f%1は挑戦§a[%2]§fを完了した
+ba.broadcast.challenge=§f%1は目標§a[%2]§fを達成した
+ba.broadcast.achievement=§f%1は実績§a[%2]§fを解放した
+ba.broadcast.advancement=§f%1は進捗§a[%2]§fを達成した
+ba.progress=§7[§e%1§7] §f進行度: §a%2§7/§a%3 §7(§f%4§7)
+
+## Progress Detail View
+ba.progress.title=§l§e進捗の詳細
+ba.progress.select=§7進捗を選択して、残りの項目を確認しましょう:
+ba.progress.close=閉じる
+ba.progress.back_to_list=§e< リストに戻る
+ba.progress.summary=%2件中%1件達成
+ba.progress.completed=達成済み
+ba.progress.remaining=未達成
+ba.progress.no_progress=§7まだいずれの進捗も開始していません。\n\n§8バイオームを探索したり、食べ物を食べたり、動物を手なずけたり、モブを狩ったりして追跡を開始しましょう！
+
+## Admin UI - Main Menu
+ba.admin.menu.title=§l§6管理者メニュー
+ba.admin.menu.body=§7BedrockAdvancementsの管理設定\n\n
+ba.admin.menu.view_advancements=§e進捗を見る\n§r§8プレイヤーの進捗データを表示
+ba.admin.menu.grant_advancement=§a進捗付与\n§r§8手動でプレイヤーに付与
+ba.admin.menu.statistics=§b進捗統計\n§r§8全体の統計を見る
+ba.admin.menu.debug_enable=§aデバッグ有効化\n§r§8デバッグモードの切り替え
+ba.admin.menu.debug_disable=§cデバッグ無効化\n§r§8デバッグモードの切り替え
+ba.admin.menu.achievements_enable=§a実績有効化\n§r§8実績の有効／無効
+ba.admin.menu.achievements_disable=§c実績無効化\n§r§8実績の有効／無効
+ba.admin.menu.creative_enable=§aクリエイティブ付与ON\n§r§8クリエイティブモードでの進捗達成
+ba.admin.menu.creative_disable=§cクリエイティブ付与OFF\n§r§8クリエイティブモードでの進捗達成
+ba.admin.menu.floating_text=§d浮遊テキスト設定\n§r§8書見台の表示設定
+ba.admin.menu.reset=§c全進捗リセット\n§r§8全データ削除
+
+## Admin UI - View Advancements
+## %1 = player name, %2 = category name, %3 = count
+ba.admin.view.title=§l§eプレイヤーの進捗データ
+ba.admin.view.no_data_title=§l§eデータなし
+ba.admin.view.no_data_body=§c現在、進捗データを持つプレイヤーはいません。\n\n§7このリストに表示されるには、プレイヤーは少なくとも1つの進捗を達成する必要があります。
+ba.admin.view.select_player=§7プレイヤーを選択してください:
+ba.admin.view.invalid_player=§cプレイヤーが選択されていません。
+ba.admin.view.player_title=§l§e%1の進捗
+ba.admin.view.no_data=§cこのプレイヤーの進捗データは見つかりませんでした。
+ba.admin.view.total=§7達成済み: §e%1§7 個\n\n
+ba.admin.view.select_category=§7進捗カテゴリーを選択してください:\n\n
+ba.admin.view.category_button=§e%1\n§r§8%2/%3 達成済み
+ba.admin.view.reset_player_button=§c⚠ 全進捗をリセット\n§r§8このプレイヤーの進捗を全て削除します
+ba.admin.view.category_title=§l§e%1 - %2
+ba.admin.view.category_desc=§7%1\n\n
+ba.admin.view.unlocked_count=§7達成済み: §e%1§7/§e%2\n\n
+ba.admin.view.no_unlocked=§cこのカテゴリではまだ進捗が達成されていません。\n
+ba.admin.view.click_to_revoke=§7クリックして進捗を取り消す:\n\n
+ba.admin.view.unknown_date=日付不明
+ba.admin.view.adv_button=§f%1\n§r§8%2
+
+## Admin UI - Grant Advancement
+## %1 = player name, %2 = advancement description, %3 = player name (confirm dialog)
+ba.admin.grant.title=§l§a進捗付与
+ba.admin.grant.no_players=§c現在、オンラインのプレイヤーはいません。
+ba.admin.grant.select_player=§7進捗を付与するプレイヤーを選択:
+ba.admin.grant.invalid_player=§cプレイヤーが選択されていません。
+ba.admin.grant.category_title=§l§a%1への付与
+ba.admin.grant.category_body=§7カテゴリーを選択:\n\n
+ba.admin.grant.category_button=§e%1\n§r§8残り%2
+ba.admin.grant.list_title=§l§a付与 - %1
+ba.admin.grant.all_unlocked=§a%1はすでにこのカテゴリーの全ての進捗を達成しています！
+ba.admin.grant.select_adv=§e%1§7に付与する進捗を選択してください\n\n§8未達成の進捗:%2 個\n
+ba.admin.grant.adv_button=§f%1\n§r§8%2
+ba.admin.grant.confirm_title=§l§a付与の承認
+ba.admin.grant.confirm_body=§7以下の進捗を選択したプレイヤーに付与しますか？\n\n§e%1\n§8%2\n\n§7プレイヤー: §e%3§7?\n\n§7これにより、進捗の全フローが起動します。\n§7(トースト通知, 全体通知, Discord通知, 経験値報酬)
+ba.admin.grant.confirm_button=§a進捗を付与
+ba.admin.grant.success=§e%1§aを§e%2§aに付与しました
+ba.admin.grant.failed=§e%2§cに§e%1§cを付与できませんでした — すでに達成している可能性があります。
+
+## Admin UI - Revoke
+## %1 = advancement name, %2 = player name
+ba.admin.revoke.title=§l§c進捗の取り消し
+ba.admin.revoke.body=§7以下の進捗を取り消しますか？:\n\n§e%1\n\n§7達成者: §e%2§7?\n\n§cこの操作は元に戻せません。
+ba.admin.revoke.button=§c進捗を取り消す
+ba.admin.revoke.success=§e%2§aの進捗「§e%1」§aを正常に取り消しました
+
+## Admin UI - Reset Player
+## %1 = player name
+ba.admin.reset_player.title=§l§c⚠ 全進捗のリセット
+ba.admin.reset_player.body=§7本当に以下のプレイヤーの進捗を§e全て§7リセットしますか？\n\n§e%1\n\n§cこの操作を行うと、このプレイヤーの進捗がすべて削除されます！\n§cこの操作は元に戻せません。
+ba.admin.reset_player.button=全進捗をリセット
+ba.admin.reset_player.success=§e%1§aのすべての進捗を正常にリセットしました
+
+## Admin UI - Statistics
+## %1 = category/advancement name, %2 = stat value
+ba.admin.stats.title=§l§b進捗統計
+ba.admin.stats.body=§7進捗統計を確認したいカテゴリーを選択してください:\n\n
+ba.admin.stats.category_button=§e%1\n§r§8%2
+ba.admin.stats.category_title=§l§b%1 統計
+ba.admin.stats.category_body=§7詳細な統計を確認したい進捗を選択してください:\n\n
+ba.admin.stats.adv_button=§f%1\n§r§8%2
+ba.admin.stats.detail_title=§l§b%1
+ba.admin.stats.detail_desc=§7%1\n\n
+ba.admin.stats.detail_separator=§7━━━━━━━━━━━━━━━━━━━━\n\n
+ba.admin.stats.total_players=§7総プレイヤー: §e%1\n
+ba.admin.stats.players_unlocked=§7達成済みプレイヤー: §e%1\n
+ba.admin.stats.unlock_rate=§7達成率: §e%1%\n\n
+ba.admin.stats.first_player=§7初達成者: §e%1\n
+ba.admin.stats.first_unlock=§7初達成日: §e%1\n\n
+ba.admin.stats.players_list=§7達成者:\n
+ba.admin.stats.player_entry=§e%1. §f%2\n
+ba.admin.stats.and_more=§7...他%1人\n
+ba.admin.stats.no_players=§7まだ誰もこの進捗を達成していません。\n
+
+## Admin UI - Global Reset
+## The user must type CONFIRM exactly to proceed. Do NOT translate "CONFIRM".
+## %1 = user input (failed dialog) or deleted count (result)
+ba.admin.global_reset.title=§l§c⚠ 全進捗をリセット
+ba.admin.global_reset.body=§7これにより、このワールドの§c全プレイヤー§7の進捗が§c完全に削除§7されます！\n\n§cこの操作はもとに戻せません！\n\n§7確認するには、下のボックスに§eCONFIRM§7と入力してください:
+ba.admin.global_reset.placeholder=CONFIRM と入力してください
+ba.admin.global_reset.complete_title=§l§aリセット完了
+ba.admin.global_reset.complete_body=§aワールドから全ての進捗が完全に削除されました。\n\n§7全てのプレイヤーの進捗がリセットされました。
+ba.admin.global_reset.failed_title=§l§c確認に失敗
+ba.admin.global_reset.failed_body=§c入力内容: §e%1\n\n§7続行するには§eCONFIRM§7を正確に入力してください。\n\n§7リセットはキャンセルされました。
+ba.admin.global_reset.result=§aリセット完了: §e%1§a件のデータが削除されました。 (進捗 + 追跡データ)
+
+## Admin UI - Floating Text
+## %1 = display mode or position value
+ba.admin.ft.title=§l§d浮遊テキストの設定
+ba.admin.ft.body=§7進捗の書見台に表示される浮遊テキストの設定.\n\n
+ba.admin.ft.toggle_enable=§a浮遊テキストを有効化\n§r§8書見台上のテキスト表示
+ba.admin.ft.toggle_disable=§c浮遊テキストを無効化\n§r§8書見台上のテキスト表示
+ba.admin.ft.ray_enable=§a壁を透過\n§r§8壁越しでのテキスト表示
+ba.admin.ft.ray_disable=§c壁を不透過\n§r§8壁越しでのテキスト表示
+ba.admin.ft.mode_button=§e表示モード: §f%1\n§r§8切り替え: Minimal / Normal
+ba.admin.ft.position_button=§e表示位置: §f%1\n§r§8切り替え: Above / Below
+ba.admin.ft.status_enabled=§7浮遊テキストを§a有効§7にしました
+ba.admin.ft.status_disabled=§7浮遊テキストを§c無効§7にしました
+ba.admin.ft.ray_enabled=§7壁の透過を§a有効§7にしました
+ba.admin.ft.ray_disabled=§7壁の透過を§c無効§7にしました
+ba.admin.ft.mode_set=§7表示モードを§e%1§7に変更しました
+ba.admin.ft.position_set=§7テキスト位置を§e%1§7に変更しました
+
+## Admin UI - Toggles
+ba.admin.toggle.debug_enabled=§7デバッグ有効
+ba.admin.toggle.debug_disabled=§7デバッグ無効
+ba.admin.toggle.ach_enabled=§7Bedrock実績§a有効
+ba.admin.toggle.ach_disabled=§7Bedrock実績§c無効
+ba.admin.toggle.ach_stop=§8パフォーマンスを最適化するため、実績のトリガーは次のワールド読み込み時に停止します
+ba.admin.toggle.ach_start=§8世界を再読み込みして、実績のトリガーを起動してください
+ba.admin.toggle.creative_enabled=§7クリエイティブモードでの付与を§a有効化
+ba.admin.toggle.creative_enabled_desc=§8クリエイティブモードでも進捗を達成できます
+ba.admin.toggle.creative_disabled=§7クリエイティブモードでの付与を§c無効化
+ba.admin.toggle.creative_disabled_desc=§8クリエイティブモードでは進捗を達成できません
+
+## Common Navigation
+ba.admin.back=戻る
+ba.admin.back_menu=管理者メニューへ
+ba.admin.back_players=プレイヤー選択画面へ
+ba.admin.back_categories=カテゴリー画面へ
+ba.admin.back_advancements=進捗画面へ
+ba.admin.cancel=キャンセル
+
+## BedrockAdvancements 2.0
+ba.gui.advancements=進捗
+ba.toast.task=§e進捗達成！
+ba.gui.empty=§7まだ何もありません。探検しに行こう！
+ba.details.tab=タブ: %1
+ba.details.frame.task=進捗
+ba.details.frame.goal=目標
+ba.details.frame.challenge=挑戦
+ba.details.completed=%1に達成
+ba.details.progress=進行状況: %1/%2
+ba.details.not_completed=未達成
+ba.details.reward_xp=報酬: %1経験値
+ba.details.back=戻る
+ba.details.close=閉じる
+ba.book.menu.title=§l進捗の本
+ba.book.dd.advancements=進捗
+ba.book.dd.advancements.tip=進捗画面を開く
+ba.book.dd.in_progress=進行中
+ba.book.dd.in_progress.tip=やるべきこと
+ba.book.dd.admin=管理メニュー
+ba.book.dd.admin.tip=プレイヤー、統計、設定
+ba.lectern.placed=§7あなたの§5進捗の本§7を書見台に置きました。
+ba.admin.menu.settings=§b設定\n§r§8進捗のワールドオプション
+ba.settings.title=§l進捗の設定
+ba.settings.builtinTabs=組み込みタブ（Javaの進捗と実績）
+ba.settings.builtinTabs.auto_shown=自動：表示
+ba.settings.builtinTabs.auto_hidden=自動：%1 により非表示
+ba.settings.builtinTabs.show=常に表示
+ba.settings.builtinTabs.hide=常に非表示
+ba.settings.javaAdvancements=Javaの進捗タブ
+ba.settings.achievements=統合版実績タブ
+ba.settings.creativeProgress=クリエイティブモードのプレイヤーが進捗を獲得
+ba.settings.announce=チャットで進捗を通知
+ba.settings.toasts=進捗のポップアップを表示
+ba.settings.xpRewards=経験値報酬を与える
+ba.settings.revealAll=すべての進捗を表示（非表示やロックなし）
+ba.settings.discord=Discordに進捗を投稿（BedrockRelay）
+ba.settings.floatingText=進捗の書見台の上に浮遊テキスト
+ba.settings.floatingTextRaycast=壁の後ろの書見台テキストを非表示
+ba.settings.debug=デバッグログ
+ba.settings.floatingTextMode=書見台テキスト
+ba.settings.floatingTextPosition=書見台テキストの位置
+ba.settings.mode.normal=名前と進行状況
+ba.settings.mode.minimal=名前のみ
+ba.settings.position.above=書見台の上
+ba.settings.position.below=書見台の下
+ba.settings.save=保存
+ba.settings.saved=§7進捗の設定を保存しました
+
+## BedrockAdvancements 2.0
+ba.lectern.not_yours=§cこの進捗の書見台は%1のものです
+
+## BedrockAdvancements 2.0
+ba.details.frame.achievement=実績
+
+## From Minecraft's own translations
+ba.admin.dd.player=プレイヤー
+
+## BedrockAdvancements 2.0
+ba.admin.dd.summary=§7%1人のプレイヤー · %3タブに%2個の進捗
+ba.admin.dd.players=プレイヤー
+ba.admin.dd.players.tip=プレイヤーの進捗を表示、付与、取り消し
+ba.admin.dd.statistics=統計
+ba.admin.dd.statistics.tip=誰が何を解除したか
+ba.admin.dd.settings=設定
+ba.admin.dd.settings.tip=ワールド設定、変更時に保存されます
+ba.admin.dd.reset=すべてリセット
+ba.admin.dd.reset.tip=全プレイヤーの進捗を削除
+ba.admin.dd.back=戻る
+ba.admin.dd.player_status=§e%1 §r(%2§r): §e%3 §r個の進捗
+ba.admin.dd.online=§aオンライン
+ba.admin.dd.offline=§7オフライン
+ba.admin.dd.tab_button=%1 (%2/%3)
+ba.admin.dd.tab_off=%1（オフ）
+ba.admin.dd.reset_player=このプレイヤーをリセット
+ba.admin.dd.player_tab_title=%1: %2
+ba.admin.dd.player_tab_help=§7進捗をオン/オフに切り替えてから、変更を適用してください。
+ba.admin.dd.done_on=%1に解除
+ba.admin.dd.apply=%1件の変更を適用
+ba.admin.dd.apply_none=変更なし
+ba.admin.dd.apply_title=変更を適用
+ba.admin.dd.apply_body=§e%3§rに§e%1 §r個の進捗を付与し、§e%2 §r個を取り消しますか?\n\n§7付与すると全ての処理が実行されます: トースト、チャット、Discordと報酬。
+ba.admin.dd.apply_yes=適用
+ba.admin.dd.applied=§a§e%3§aに§e%1 §a個の進捗を付与し、§e%2 §a個を取り消しました。
+ba.admin.dd.tab=タブ
+ba.admin.dd.stats_pick=§7詳細を表示するには下の進捗を選択してください。
+ba.admin.dd.stats_button=%1 (%2/%3)
+ba.admin.dd.stats_detail_title=§l§b%1§r\n
+ba.admin.dd.settings_help=§7変更は実行後すぐに保存されます。
+ba.admin.dd.reset_all_button=すべてリセット
+ba.admin.dd.page=§7ページ %1/%2
+ba.admin.dd.prev=前のページ
+ba.admin.dd.next=次のページ
+
+## BedrockAdvancements 2.0
+ba.admin.dd.about=概要
+ba.admin.dd.about.tip=バージョン、エディション、クレジット、リンク
+ba.admin.dd.about_title=BedrockAdvancementsについて
+ba.admin.dd.about_version=§7バージョン §f%1
+ba.admin.dd.about_edition=§7エディション §f%1
+ba.admin.dd.about_standard=標準版
+ba.admin.dd.about_beta=ベータ版
+ba.admin.dd.about_exact_structures=§a正確な構造物検出が有効です (ベータ機能)
+ba.admin.dd.about_exact_crafting=§a正確なクラフト検出が有効です (ベータ機能)
+ba.admin.dd.about_credits=クレジット
+ba.admin.dd.about_website=§7ウェブサイト §fbedrockadvancements.com
+ba.admin.dd.about_translate=§7翻訳にご協力ください §fbedrockadvancements.com/translate
+
+## From Minecraft's own translations
+biome.minecraft.dappled_forest=まだらな森
+
+## BedrockAdvancements 2.0
+ba.book.dd.summary=§7%2件中%1件進捗達成
+ba.book.dd.toasts=進捗のポップアップを表示
+ba.book.dd.toasts.tip=自分のみ: 他のプレイヤーは変更されません
+
+## BedrockAdvancements 2.0
+ba.settings.debugOutput=デバッグ出力
+ba.settings.debugOutput.console=コンテンツログ
+ba.settings.debugOutput.chat=管理者チャット
+ba.settings.debugOutput.both=コンテンツログと管理者チャット

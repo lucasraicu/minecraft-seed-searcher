@@ -1,0 +1,314 @@
+[core_check] Starting validation...
+[core_check] tsconfig: /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tsconfig.core.json
+[core_check] Running strict TypeScript type checking...
+[core_check] TypeScript strict type check PASSED (0 errors).
+[core_check] Compiling with esbuild...
+[core_check] Compilation succeeded -> /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated
+[core_check] Running unit tests...
+[core_check] Found 6 test files:
+  - engine_accounts_test.js
+  - engine_durability_repairs_test.js
+  - engine_failures_test.js
+  - engine_shops_test.js
+  - engine_teller_test.js
+  - storage_sharding_test.js
+▶ EconomyEngine - Accounts and Identities
+  ✔ creates and retrieves accounts with sanitized display names (3.412131ms)
+  ✔ queries account balances and derived diamond equivalent (0.687193ms)
+  ✔ credits offline accounts and persists changes across reconnects (2.649438ms)
+  ✔ computes accurate leaderboard rankings and top summaries (1.613995ms)
+✔ EconomyEngine - Accounts and Identities (10.035747ms)
+[FAIL] sideeffect-then-throw: uncertain error yields blocked incident without whole-item duping
+Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:
+
+0 !== 50
+
+    at new Promise (<anonymous>)
+    at Array.map (<anonymous>) {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'testCodeFailure',
+  cause: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 50
+  
+      at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated/tests/core/engine_durability_repairs_test.js:28:12)
+      at Test.runInAsyncScope (node:async_hooks:206:9)
+      at Test.run (node:internal/test_runner/test:796:25)
+      at Test.start (node:internal/test_runner/test:702:17)
+      at node:internal/test_runner/test:1133:71
+      at node:internal/per_context/primordials:482:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:450:29)
+      at node:internal/per_context/primordials:482:9
+      at Array.map (<anonymous>) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 50,
+    operator: 'strictEqual'
+  }
+}
+▶ EconomyEngine - Durability Repairs, Immutability & Fault Conservation
+  ✖ sideeffect-then-throw: uncertain error yields blocked incident without whole-item duping (11.106203ms)
+    AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    
+    0 !== 50
+    
+        at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated/tests/core/engine_durability_repairs_test.js:28:12)
+        at Test.runInAsyncScope (node:async_hooks:206:9)
+        at Test.run (node:internal/test_runner/test:796:25)
+        at Test.start (node:internal/test_runner/test:702:17)
+        at node:internal/test_runner/test:1133:71
+        at node:internal/per_context/primordials:482:82
+        at new Promise (<anonymous>)
+        at new SafePromise (node:internal/per_context/primordials:450:29)
+        at node:internal/per_context/primordials:482:9
+        at Array.map (<anonymous>) {
+      generatedMessage: true,
+      code: 'ERR_ASSERTION',
+      actual: 0,
+      expected: 50,
+      operator: 'strictEqual'
+    }
+
+  ✔ partial add: escrows ONLY proven untouched remainder and conserves total quantity (3.053325ms)
+  ✔ fails storage at EACH generation boundary and reloads safely with complete referenced integrity (6.23557ms)
+  ✔ interrupted intent prevents reissue and startup fences unresolved operations (0.899076ms)
+  ✔ stock-full abandon/recovery safely assigns unsold lots to owner recovery and serializes with buy (5.280667ms)
+  ✔ enforces bounded recovery capacity guards (1.845545ms)
+  ✔ regression: partialwithnoremainder blocks incident without whole-item clone (1.658943ms)
+  ✔ regression: sideeffectthrowtotalphysicalquantity (nonclaimable duplicate counts) (1.722555ms)
+  ✔ regression: restarttwice+tryallmutators persists fences and blocks unsafe mutations (2.343913ms)
+  ✔ regression: escrowthrow freezes gateway safely without uncaught escape (1.36103ms)
+  ✔ regression: capacityfull noeffects verifies capacity BEFORE modifying balances or escrow (1.500799ms)
+  ✔ regression: opaqueitempayloadsurvives verifies deep custom data preserves fidelity (3.047884ms)
+[FAIL] regression: actualsideeffectthenportthrow +2restarts/mutations persists restrictions and conserves coins/items
+[Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:
+
+0 !== 50
+] {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'testCodeFailure',
+  cause: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 50
+  
+      at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated/tests/core/engine_durability_repairs_test.js:595:12)
+      at Test.runInAsyncScope (node:async_hooks:206:9)
+      at Test.run (node:internal/test_runner/test:796:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
+      at Test.postRun (node:internal/test_runner/test:889:19)
+      at Test.run (node:internal/test_runner/test:835:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:526:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 50,
+    operator: 'strictEqual'
+  }
+}
+[FAIL] EconomyEngine - Durability Repairs, Immutability & Fault Conservation
+[Error [ERR_TEST_FAILURE]: 2 subtests failed] {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'subtestsFailed',
+  cause: '2 subtests failed'
+}
+  ✖ regression: actualsideeffectthenportthrow +2restarts/mutations persists restrictions and conserves coins/items (2.620102ms)
+    AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    
+    0 !== 50
+    
+        at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated/tests/core/engine_durability_repairs_test.js:595:12)
+        at Test.runInAsyncScope (node:async_hooks:206:9)
+        at Test.run (node:internal/test_runner/test:796:25)
+        at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
+        at Test.postRun (node:internal/test_runner/test:889:19)
+        at Test.run (node:internal/test_runner/test:835:12)
+        at async Suite.processPendingSubtests (node:internal/test_runner/test:526:7) {
+      generatedMessage: true,
+      code: 'ERR_ASSERTION',
+      actual: 0,
+      expected: 50,
+      operator: 'strictEqual'
+    }
+
+  ✔ regression: beforeeffectthrow +2restarts/mutations preserves clean state without leaks (2.548861ms)
+  ✔ regression: oldfenceafter>maxAuditLogEntries unrelatedoperations+2restarts preserves fence and never prunes unresolved (8.448337ms)
+✖ EconomyEngine - Durability Repairs, Immutability & Fault Conservation (55.884832ms)
+▶ EconomyEngine - Concurrency, Stale UI, Failure Injection & Recovery
+  ✔ prevents double-purchase when two buyers race for the same lot (8.636228ms)
+  ✔ detects and rejects stale prices and stale revisions (1.970125ms)
+[FAIL] fails closed on external ambiguity and preserves items in quarantine queue
+[Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:
+
+0 !== 60
+] {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'testCodeFailure',
+  cause: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 60
+  
+      at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated/tests/core/engine_failures_test.js:87:12)
+      at Test.runInAsyncScope (node:async_hooks:206:9)
+      at Test.run (node:internal/test_runner/test:796:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
+      at Test.postRun (node:internal/test_runner/test:889:19)
+      at Test.run (node:internal/test_runner/test:835:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:526:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 60,
+    operator: 'strictEqual'
+  }
+}
+  ✖ fails closed on external ambiguity and preserves items in quarantine queue (2.978421ms)
+    AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    
+    0 !== 60
+    
+        at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated/tests/core/engine_failures_test.js:87:12)
+        at Test.runInAsyncScope (node:async_hooks:206:9)
+        at Test.run (node:internal/test_runner/test:796:25)
+        at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
+        at Test.postRun (node:internal/test_runner/test:889:19)
+        at Test.run (node:internal/test_runner/test:835:12)
+        at async Suite.processPendingSubtests (node:internal/test_runner/test:526:7) {
+      generatedMessage: true,
+      code: 'ERR_ASSERTION',
+      actual: 0,
+      expected: 60,
+      operator: 'strictEqual'
+    }
+
+  ✔ guarantees 100% clone fidelity across inventory and escrow boundaries (2.457975ms)
+  ✔ admin forecloses stall and moves active lot items to owner quarantine queue (1.28026ms)
+  ✔ bounds rolling audit log and tracks before/after revisions (2.181442ms)
+  ✔ detects concurrent lock contention under deterministic resource locking (0.885643ms)
+[FAIL] EconomyEngine - Concurrency, Stale UI, Failure Injection & Recovery
+[Error [ERR_TEST_FAILURE]: 1 subtest failed] {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'subtestsFailed',
+  cause: '1 subtest failed'
+}
+✖ EconomyEngine - Concurrency, Stale UI, Failure Injection & Recovery (22.028413ms)
+▶ EconomyEngine - Stalls and Shop Listings
+  ✔ manages bank commissioning and decommission status (3.849866ms)
+  ✔ enforces 1 stall per account and stall claiming/renaming/abandoning (4.112471ms)
+[FAIL] handles item listing, 10 lots limit, and partial-stack transfer semantics
+[Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:
+
+true !== false
+] {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'testCodeFailure',
+  cause: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated/tests/core/engine_shops_test.js:132:12)
+      at Test.runInAsyncScope (node:async_hooks:206:9)
+      at Test.run (node:internal/test_runner/test:796:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
+      at Test.postRun (node:internal/test_runner/test:889:19)
+      at Test.run (node:internal/test_runner/test:835:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:526:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual'
+  }
+}
+  ✖ handles item listing, 10 lots limit, and partial-stack transfer semantics (9.791981ms)
+    AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    
+    true !== false
+    
+        at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated/tests/core/engine_shops_test.js:132:12)
+        at Test.runInAsyncScope (node:async_hooks:206:9)
+        at Test.run (node:internal/test_runner/test:796:25)
+        at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
+        at Test.postRun (node:internal/test_runner/test:889:19)
+        at Test.run (node:internal/test_runner/test:835:12)
+        at async Suite.processPendingSubtests (node:internal/test_runner/test:526:7) {
+      generatedMessage: true,
+      code: 'ERR_ASSERTION',
+      actual: true,
+      expected: false,
+      operator: 'strictEqual'
+    }
+
+  ✔ rejects unsupported item types BEFORE removal from seller inventory (0.468457ms)
+  ✔ delists lots and restores items to seller inventory with capacity verification (1.651971ms)
+[FAIL] buys lot, transfers coins to offline seller, conserves total money
+[Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:
+
+0 !== 75
+] {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'testCodeFailure',
+  cause: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 75
+  
+      at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated/tests/core/engine_shops_test.js:235:12)
+      at Test.runInAsyncScope (node:async_hooks:206:9)
+      at Test.run (node:internal/test_runner/test:796:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
+      at Test.postRun (node:internal/test_runner/test:889:19)
+      at Test.run (node:internal/test_runner/test:835:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:526:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 75,
+    operator: 'strictEqual'
+  }
+}
+  ✖ buys lot, transfers coins to offline seller, conserves total money (2.065195ms)
+    AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    
+    0 !== 75
+    
+        at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated/tests/core/engine_shops_test.js:235:12)
+        at Test.runInAsyncScope (node:async_hooks:206:9)
+        at Test.run (node:internal/test_runner/test:796:25)
+        at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
+        at Test.postRun (node:internal/test_runner/test:889:19)
+        at Test.run (node:internal/test_runner/test:835:12)
+        at async Suite.processPendingSubtests (node:internal/test_runner/test:526:7) {
+      generatedMessage: true,
+      code: 'ERR_ASSERTION',
+      actual: 0,
+      expected: 75,
+      operator: 'strictEqual'
+    }
+
+[FAIL] EconomyEngine - Stalls and Shop Listings
+[Error [ERR_TEST_FAILURE]: 2 subtests failed] {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'subtestsFailed',
+  cause: '2 subtests failed'
+}
+✖ EconomyEngine - Stalls and Shop Listings (23.616053ms)
+▶ EconomyEngine - Teller (1:10 Ratio, Leftovers & Conservation)
+  ✔ deposits diamonds at 1:10 ratio and preserves reserve invariant (3.400571ms)
+  ✔ rejects deposit if player lacks requested diamonds (0.938402ms)
+  ✔ withdraws diamonds with leftover remainder remaining in balance (2.40882ms)
+  ✔ rejects withdrawal if inventory has no capacity BEFORE taking coins (0.53109ms)
+  ✔ handles backed admin give and take in multiples of 10 preserving invariants (1.089701ms)
+✔ EconomyEngine - Teller (1:10 Ratio, Leftovers & Conservation) (9.762031ms)
+▶ Storage & Sharding - Byte Budgets, Generation, Corruption & Durability
+  ✔ splits accounts across multiple shards when exceeding byte budget (10.774158ms)
+  ✔ rejects corrupted JSON and enters read-only mode without wiping data (0.668011ms)
+  ✔ rejects unsupported future schema versions (0.348146ms)
+  ✔ tracks monotonic logical generation counter on commits (1.278596ms)
+✔ Storage & Sharding - Byte Budgets, Generation, Corruption & Durability (14.482745ms)
+
+==================================================
+[core_check] Test Summary: 36/44 passed (8 failed)
+[core_check] Total duration: 1.65s
+[core_check] Memory heap used: 54.46 MB
+==================================================

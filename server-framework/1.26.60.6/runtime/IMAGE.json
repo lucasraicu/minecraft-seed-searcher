@@ -1,0 +1,7 @@
+{
+  "name": "bedrock-verification-poc:1.26.60.6",
+  "id": "sha256:83500bb2c4b8cbd7a1a796fa3ae88b82a3e88264b3ec38973059c594328c64a2",
+  "created": "2026-10-29T00:37:05.00140686Z",
+  "downloadLock": "DOWNLOAD_LOCK.json",
+  "baseImageId": "sha256:cf479afd0ab8a8bb095f7aa71fd42064cf5ba7aff6c8a8f4f5503aac826511d8"
+}

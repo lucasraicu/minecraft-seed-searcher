@@ -1,0 +1,11 @@
+{
+  "status": "OBSERVED_CANDIDATES_REJECTED",
+  "bundleSha256": "82ad42f29d8bb7215f40518d20dbf514b768192f24620b87fb963634b9b8260b",
+  "inputs": {
+    "server-addons/economy/tools/bedrock/native_fatal_sensor_probe.js": "434125ce1d542ea6079d31f4f51b8481c0bb8321294a435af65196b2d6c0c5c7",
+    "reviews/colosseum-fix-implementation-2026-10-26/native_capability_check.py": "135f1758f40ff0842ed4e3b3ba314e57775278fc2e246032877afc8c4e1402b9"
+  },
+  "playerDefinitionChanged": false,
+  "nativeResult": "reviews/colosseum-fix-implementation-2026-10-26/NATIVE_FATAL_SENSOR_REJECTED_20261027.json",
+  "qualification": "No player or arena qualification; overall harness FAIL retained"
+}

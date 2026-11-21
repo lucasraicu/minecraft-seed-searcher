@@ -1,0 +1,62 @@
+{
+  "baseline": {
+    "core": {
+      "passed": 92
+    },
+    "gameplay": {
+      "passed": 134,
+      "preexistingWarnings": [
+        "duplicate playerInventoryItemChange key in test mock"
+      ]
+    },
+    "typecheck": "PASS",
+    "compatibilityPython": {
+      "baselinePassed": 33,
+      "afterAF1Passed": 41
+    },
+    "bank": {
+      "passed": 40
+    },
+    "runtime": {
+      "exit_status": 0
+    }
+  },
+  "native": {
+    "genericChestOrientationGap": "PASS; four facings, not full80proof"
+  },
+  "featuresComplete": false,
+  "liveDeployment": false,
+  "dependencyManifest": {
+    "sha256": "56a4b44d884267b4ad72d1bd3abcf3cde6af48599456a1c4ae91fed45fd3d7b1",
+    "bytes": 7286484,
+    "node": "20.20.2",
+    "packages": {
+      "typescript": "5.9.3",
+      "esbuild": "0.25.12",
+      "@esbuild/darwin-x64": "0.25.12",
+      "@minecraft/server": "2.11.0-beta.1.26.50-stable",
+      "@minecraft/server-ui": "2.3.0-beta.1.26.50-stable",
+      "@minecraft/common": "1.3.0"
+    },
+    "files": 148,
+    "temporary": true,
+    "purpose": "Immutable offline task-snapshot dependencies; remove after all implementation workers finish, never publish.",
+    "node_runtime_path": "/private/tmp/minecraft-economy-node-afea68f4c6280aa3/node",
+    "node_runtime_sha256": "afea68f4c6280aa32707b2c037084931114a72b5c65412371244e060390c1fc6"
+  },
+  "notes": [
+    "All checks use pinned isolated dependencies; no publication or deployment.",
+    "Legacy broad gameplay test predicates are not substitutes for new real-producer tests."
+  ],
+  "stalkerProducerCandidate": {
+    "passed": 36,
+    "realClientOrBACompanionQualified": false,
+    "reviewFollowup": "314b40fcaafc"
+  },
+  "pendingQualificationCorrections": {
+    "geometry": "01ea280f7190 actual stair access and80 native pairs",
+    "persistence": "494fa6f53910 fulltwo commits,metadata-last,strictbudgets,ticktiming",
+    "stalker": "314b40fcaafc UTF8 andnative-read exceptions",
+    "grave": "f33c57a14e43 keyedownnonemptyrelease"
+  }
+}

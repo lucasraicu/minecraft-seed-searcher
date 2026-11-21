@@ -1,0 +1,11 @@
+vcmc.book.intro=§lVCMC HIZLI BAŞLANGIÇ§r\nUygulamanın verdiği doğrulama komutunu kopyalayıp sohbete yapıştır.\n\nVCMC ve Minecraft adın tamamen aynı olmalıdır.
+vcmc.book.user.main=§l§1/vcmc:menu§r\nSes menüsünü açar.\n\n§1/vcmc:verify <kod>§r\nMinecraft'ı uygulamaya bağlar.\n\n§1/vcmc:book [user|admin]§r\nKılavuzu yeniden verir.
+vcmc.book.user.audio=§lKİŞİSEL SES§r\n§1/vcmc:m§r mikrofonunu susturur.\n\n§1/vcmc:d§r sesi kapatır veya açar.
+vcmc.book.user.groups=§lSES GRUPLARI§r\n§1/vcmc:groups§r grupları yönetir.\n\n§1/vcmc:groups-settings§r kendi grubunu ayarlar.
+vcmc.book.admin.main=§l§1/vcmc:menu§r\nOyuncu ses menüsü.\n\n§l§1/vcmc:admin§r\nSunucu ayarları.\n\n§1/vcmc:verify§r uygulamayı bağlar.\n§1/vcmc:book§r kılavuzu geri verir.
+vcmc.book.admin.user=§lOYUNCU KOMUTLARI§r\n§1/vcmc:m§r kendini sustur\n§1/vcmc:d§r sesi kapat\n§1/vcmc:groups§r grubu yönet\n§1/vcmc:groups-settings§r grubu ayarla.
+vcmc.book.admin.moderation=§lYÖNETİM§r\n§1/vcmc:mute§r zorla susturur.\n§1/vcmc:deafen§r zorla sesi kapatır.\n§1/vcmc:groups-admin§r tüm grupları yönetir.
+vcmc.book.admin.voice=§lSUNUCU SESİ§r\n§1/vcmc:stt§r konuşma metnini yönetir.\n\n§1/vcmc:megaphone§r megafonu yönetir.
+vcmc.book.admin.effects=§lSES EFEKTLERİ§r\n§1/vcmc:sfx§r efektleri yönetir.\n\n§1/vcmc:sfx-player§r efekt atar veya kaldırır.
+vcmc.book.admin.policy=§lSES KURALLARI§r\n§1/vcmc:force-volume§r sesi zorlar.\n\n§1/vcmc:force-distance§r işitme mesafesini zorlar.
+vcmc.book.footer=§lDAHA FAZLA BİLGİ§r\nTam sözdizimi ve örnekler için VCMC belgelerine bak.\n\n§1vcmc:§r önekini yalnızca başka eklenti aynı komutu kullanmıyorsa kaldır.

@@ -1,0 +1,25 @@
+## Twixxels Stalkers
+
+entity.pntmc:ambient_system.name=Ambient Stalker System
+entity.pntmc:ambient_watch.name=Stalker
+entity.pntmc:cave_stalker.name=Stalker
+entity.pntmc:chicken_stalker.name=Chicken Stalker
+entity.pntmc:evil_stalker.name=Evil Stalker
+entity.pntmc:hand_peek.name=Stalker
+entity.pntmc:hole_peek.name=Stalker
+entity.pntmc:hole_stalker2.name=Stalker
+entity.pntmc:horror_woman.name=Stalker
+entity.pntmc:ice_stalker.name=Stalker
+entity.pntmc:knocker_hand.name=Knocker
+entity.pntmc:little_stalker.name=Stalker
+entity.pntmc:only_head.name=Stalker
+entity.pntmc:shadow_stalker.name=Shadow Stalker
+entity.pntmc:sit_seat.name=Bed Hide
+entity.pntmc:stalk_hunt.name=Stalker
+entity.pntmc:stalk_peek.name=Stalker
+entity.pntmc:stalker.name=Stalker
+entity.pntmc:stalker_door.name=Stalker
+entity.pntmc:tree_peek.name=Stalker
+entity.pntmc:underbed_stalker.name=Stalker
+
+action.hint.exit.pntmc:sit_seat=Jump/Sneak to exit the bed

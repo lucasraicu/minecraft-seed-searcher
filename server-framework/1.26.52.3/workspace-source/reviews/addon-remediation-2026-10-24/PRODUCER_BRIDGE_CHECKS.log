@@ -1,0 +1,81 @@
+TAP version 13
+# Subtest: ProducerJS Tests: milestone-bridge producers
+    # Subtest: LandClaim milestone-bridge producer (\#4 Homestead)
+        # Subtest: verifies owner bed tap rejected and sleep observed emits once
+        ok 1 - verifies owner bed tap rejected and sleep observed emits once
+          ---
+          duration_ms: 3.841661
+          ...
+        # Subtest: rejects bedrock interaction as not a bed block
+        ok 2 - rejects bedrock interaction as not a bed block
+          ---
+          duration_ms: 1.03419
+          ...
+        # Subtest: rejects claim member who is not owner
+        ok 3 - rejects claim member who is not owner
+          ---
+          duration_ms: 0.91653
+          ...
+        # Subtest: clears active candidates and stops polling when isStorageReady becomes false
+        ok 4 - clears active candidates and stops polling when isStorageReady becomes false
+          ---
+          duration_ms: 0.919268
+          ...
+        # Subtest: clears candidate when player moves away or disconnects
+        ok 5 - clears candidate when player moves away or disconnects
+          ---
+          duration_ms: 1.948208
+          ...
+        1..5
+    ok 1 - LandClaim milestone-bridge producer (\#4 Homestead)
+      ---
+      duration_ms: 9.511968
+      type: 'suite'
+      ...
+    # Subtest: WorldBorder milestone-bridge producer (\#6 Bounced Back)
+        # Subtest: emits event preserving unrounded from 1024.1 coordinate with safe geometry
+        ok 1 - emits event preserving unrounded from 1024.1 coordinate with safe geometry
+          ---
+          duration_ms: 1.297866
+          ...
+        # Subtest: handles Nether repulsion with canonical dimension name
+        ok 2 - handles Nether repulsion with canonical dimension name
+          ---
+          duration_ms: 0.954695
+          ...
+        # Subtest: rejects teleport attempt if player is not at destination (validatedTP current ~ to)
+        ok 3 - rejects teleport attempt if player is not at destination (validatedTP current ~ to)
+          ---
+          duration_ms: 0.746442
+          ...
+        # Subtest: rejects attempt if from was not outside, to was outside, or current loc is outside
+        ok 4 - rejects attempt if from was not outside, to was outside, or current loc is outside
+          ---
+          duration_ms: 1.051688
+          ...
+        # Subtest: rejects invalid player or non-finite coordinate values
+        ok 5 - rejects invalid player or non-finite coordinate values
+          ---
+          duration_ms: 1.074401
+          ...
+        1..5
+    ok 2 - WorldBorder milestone-bridge producer (\#6 Bounced Back)
+      ---
+      duration_ms: 5.516208
+      type: 'suite'
+      ...
+    1..2
+ok 1 - ProducerJS Tests: milestone-bridge producers
+  ---
+  duration_ms: 16.691611
+  type: 'suite'
+  ...
+1..1
+# tests 10
+# suites 3
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 111.828931

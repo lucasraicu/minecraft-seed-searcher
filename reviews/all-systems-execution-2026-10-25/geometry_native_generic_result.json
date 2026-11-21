@@ -1,0 +1,143 @@
+{
+  "status": "PASS",
+  "run_id": "f43dc02e8003",
+  "image": {
+    "name": "bedrock-verification-poc:1.26.52.3",
+    "id": "sha256:cf479afd0ab8a8bb095f7aa71fd42064cf5ba7aff6c8a8f4f5503aac826511d8",
+    "prefix_verified": true
+  },
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "all-systems-geometry-probe-v1",
+    "timestamp": "2026-10-25T18:46:44.080Z",
+    "candidateRegistry": {
+      "stallPairsTarget": 60,
+      "jobPairsTarget": 20,
+      "totalPairsTarget": 80
+    },
+    "facingsTested": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "pairs": [
+      {
+        "facing": 2,
+        "label": "North_Facing",
+        "a": {
+          "x": 5004,
+          "y": 240,
+          "z": 5004
+        },
+        "b": {
+          "x": 5005,
+          "y": 240,
+          "z": 5004
+        },
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "slotAliasingOk": true,
+        "lidClear": true
+      },
+      {
+        "facing": 3,
+        "label": "South_Facing",
+        "a": {
+          "x": 5012,
+          "y": 240,
+          "z": 5004
+        },
+        "b": {
+          "x": 5013,
+          "y": 240,
+          "z": 5004
+        },
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "slotAliasingOk": true,
+        "lidClear": true
+      },
+      {
+        "facing": 4,
+        "label": "West_Facing",
+        "a": {
+          "x": 5020,
+          "y": 240,
+          "z": 5004
+        },
+        "b": {
+          "x": 5020,
+          "y": 240,
+          "z": 5005
+        },
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "slotAliasingOk": true,
+        "lidClear": true
+      },
+      {
+        "facing": 5,
+        "label": "East_Facing",
+        "a": {
+          "x": 5028,
+          "y": 240,
+          "z": 5004
+        },
+        "b": {
+          "x": 5028,
+          "y": 240,
+          "z": 5005
+        },
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "slotAliasingOk": true,
+        "lidClear": true
+      }
+    ],
+    "joiningGapTest": {
+      "attempted": true,
+      "isolatedChestsDoNotMerge": true,
+      "detail": "Chests separated by 1 block formed independent 54-slot double chests without merging"
+    },
+    "invariants": {
+      "doubleChest54Slots": true,
+      "bidirectionalSlotAliasing": true,
+      "clearLidsUnobstructed": true,
+      "joiningGapPreserved": true
+    },
+    "passed": true,
+    "errors": [],
+    "executionStatus": "DISPOSABLE_PROBE_STANDALONE_READY"
+  },
+  "errors": [],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 13.94,
+    "cumulative_sec": 13.94,
+    "cap_sec": 1800.0,
+    "exceeded": false
+  },
+  "qualificationScriptSha256": "c0c5d846a44596d776256678e1c34d8f8365653d330c5073a90459745445152a",
+  "baseLevelDatSha256": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729",
+  "liveWorldModified": false,
+  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/geometry-1"
+}

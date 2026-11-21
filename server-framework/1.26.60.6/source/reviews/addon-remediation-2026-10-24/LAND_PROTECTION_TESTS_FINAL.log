@@ -1,0 +1,55 @@
+TAP version 13
+# Subtest: actual claim lookup isolates Overworld, Nether and End including legacy claims
+ok 1 - actual claim lookup isolates Overworld, Nether and End including legacy claims
+  ---
+  duration_ms: 4.983014
+  ...
+# Subtest: entry cannot mute name, welcome or outline, and dimension change exits claim
+not ok 2 - entry cannot mute name, welcome or outline, and dimension change exits claim
+  ---
+  duration_ms: 9.26844
+  location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/landclaim/tests/protection.test.js:52:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(f.player.notices.some(message => message.includes('Leaving')))
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/landclaim/tests/protection.test.js:59:10)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: TNT protection cannot be disabled by owner flag and does not leak dimensions
+ok 3 - TNT protection cannot be disabled by owner flag and does not leak dimensions
+  ---
+  duration_ms: 1.597905
+  ...
+# Subtest: claim creation is denied outside Overworld before any confirmation or mutation
+ok 4 - claim creation is denied outside Overworld before any confirmation or mutation
+  ---
+  duration_ms: 1.215803
+  ...
+# Subtest: Nether block deletion cannot erase a legacy Overworld block log
+ok 5 - Nether block deletion cannot erase a legacy Overworld block log
+  ---
+  duration_ms: 1.694036
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 4
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 121.485259

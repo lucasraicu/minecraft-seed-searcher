@@ -1,0 +1,60 @@
+{
+  "status": "PASS_CURRENT_OWNED_OVERLAYS_MATCH_NEW_FLAT_WORLD",
+  "checks": [
+    {
+      "vendor": "landclaim",
+      "ownedFileCount": 10,
+      "actualSourceAndInstalledMatch": true
+    },
+    {
+      "vendor": "worldborder",
+      "ownedFileCount": 13,
+      "actualSourceAndInstalledMatch": true
+    },
+    {
+      "vendor": "stalkers",
+      "ownedFileCount": 5,
+      "actualSourceAndInstalledMatch": true
+    },
+    {
+      "vendor": "grave",
+      "ownedFileCount": 7,
+      "actualSourceAndInstalledMatch": true
+    },
+    {
+      "vendor": "advancements",
+      "ownedFileCount": 4,
+      "actualSourceAndInstalledMatch": true
+    }
+  ],
+  "dedicatedVcmcOwnedFilesMatch": true,
+  "oldWorldTouched": false,
+  "serverMilestoneDefinitions": [
+    "welcome_to_smp",
+    "loud_and_clear",
+    "night_owl",
+    "staking_your_claim",
+    "edge_of_known_world",
+    "bounced_back",
+    "nether_frontier",
+    "open_for_business",
+    "market_maker",
+    "special_delivery",
+    "dont_blink",
+    "central_banker",
+    "back_in_stock",
+    "help_wanted",
+    "reliable_courier",
+    "back_from_the_dead"
+  ],
+  "serverMilestoneDefinitionCount": 16,
+  "milestonesRegisteredByCurrentEconomy": "Latest sixteen definitions; obsolete standalone Signature7 pack intentionally not enabled to avoid duplicates",
+  "activeBehaviorPacks": 9,
+  "activeResourcePacks": 10,
+  "dedicatedVcmcVariant": "Server",
+  "additionalRetainedResources": [
+    "Brewing Potion Guide",
+    "Clear Glass"
+  ],
+  "clientFunctionalityNotYetCertified": true
+}

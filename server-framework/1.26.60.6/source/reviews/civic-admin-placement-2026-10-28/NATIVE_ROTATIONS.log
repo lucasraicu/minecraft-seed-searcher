@@ -1,0 +1,39 @@
+NO LOG FILE! - setting up server logging...
+[2026-10-28 23:33:03:925 INFO] Starting Server
+[2026-10-28 23:33:03:925 INFO] Version: 1.26.52.3
+[2026-10-28 23:33:03:925 INFO] Session ID: 7eac94c8-9b8e-404e-afa3-b2ba1330b341
+[2026-10-28 23:33:03:925 INFO] Build ID: 51798919
+[2026-10-28 23:33:03:925 INFO] Branch: r/26_u5
+[2026-10-28 23:33:03:925 INFO] Commit ID: 54116bb5ee0b7aee0b5591efbcc8bc3cf64f168a
+[2026-10-28 23:33:03:925 INFO] Configuration: Publish
+[2026-10-28 23:33:03:925 INFO] Contents of server.properties: {}
+[2026-10-28 23:33:03:925 INFO] Level Name: Bedrock level
+[2026-10-28 23:33:03:925 INFO] Profiler config ('bootstrap.json') load result: success=1, errorMessage=(null)
+[2026-10-28 23:33:03:927 INFO] No CDN config file found at: cdn_config.json for dedicated server
+[2026-10-28 23:33:03:927 INFO] Game mode: 0 Survival
+[2026-10-28 23:33:03:927 INFO] Difficulty: 2 NORMAL
+[2026-10-28 23:33:03:930 INFO] Content logging to console is enabled.
+[2026-10-28 23:33:03:932 INFO] 
+
+#####################################################
+#                                                   #
+#               LOADING VANILLA WORLD               #
+#                                                   #
+#####################################################
+[2026-10-28 23:33:04:586 INFO] Content logging to disk is enabled. Writing log to: ContentLog2026-10-28_23-33-04
+[2026-10-28 23:33:04:587 INFO] Experiment(s) active: gtst
+[2026-10-28 23:33:04:587 INFO] Opening level 'worlds/Bedrock level/db'
+[2026-10-28 23:33:04:589 INFO] Accepting clients on [::]:19132
+[2026-10-28 23:33:04:639 INFO] Pack Stack - [00] Central Bank & Player Economy (id: c060d429-448c-4d6b-a472-756e286492b1, version: 1.0.6) @ behavior_packs/economy_probe
+[2026-10-28 23:33:04:929 INFO] Signed in to signaling service successfully
+[2026-10-28 23:33:05:880 INFO] Waiting for Minecraft services...
+[2026-10-28 23:33:06:080 INFO] Server started.
+[2026-10-28 23:33:06:081 INFO] ================ TELEMETRY MESSAGE ===================
+[2026-10-28 23:33:06:081 INFO] Server Telemetry is currently not enabled. 
+[2026-10-28 23:33:06:081 INFO] Enabling this telemetry helps us improve the game.
+[2026-10-28 23:33:06:081 INFO] 
+[2026-10-28 23:33:06:081 INFO] To enable this feature, add the line 'emit-server-telemetry=true'
+[2026-10-28 23:33:06:081 INFO] to the server.properties file in the handheld/src-server directory
+[2026-10-28 23:33:06:081 INFO] ======================================================
+[2026-10-28 23:33:10:542 WARN] [Scripting] [ECONOMY_RECEIPT]{"probe":"native-civic-placement-rotations-v1","status":"PASS","checks":{"arena_0":true,"arena_90":true,"arena_180":true,"arena_270":true,"gazebo_0":true,"gazebo_90":true,"gazebo_180":true,"gazebo_270":true,"nether_hub_0":true,"nether_hub_90":true,"nether_hub_180":true,"nether_hub_270":true},"offsets":[{"kind":"arena","rotation":0,"apiLocationOffset":{"x":0,"z":0}},{"kind":"arena","rotation":90,"apiLocationOffset":{"x":0,"z":0}},{"kind":"arena","rotation":180,"apiLocationOffset":{"x":0,"z":0}},{"kind":"arena","rotation":270,"apiLocationOffset":{"x":0,"z":0}},{"kind":"gazebo","rotation":0,"apiLocationOffset":{"x":0,"z":0}},{"kind":"gazebo","rotation":90,"apiLocationOffset":{"x":0,"z":0}},{"kind":"gazebo","rotation":180,"apiLocationOffset":{"x":0,"z":0}},{"kind":"gazebo","rotation":270,"apiLocationOffset":{"x":0,"z":0}},{"kind":"nether_hub","rotation":0,"apiLocationOffset":{"x":0,"z":0}},{"kind":"nether_hub","rotation":90,"apiLocationOffset":{"x":0,"z":0}},{"kind":"nether_hub","rotation":180,"apiLocationOffset":{"x":0,"z":0}},{"kind":"nether_hub","rotation":270,"apiLocationOffset":{"x":0,"z":0}}],"errors":[],"clientTested":false}
+

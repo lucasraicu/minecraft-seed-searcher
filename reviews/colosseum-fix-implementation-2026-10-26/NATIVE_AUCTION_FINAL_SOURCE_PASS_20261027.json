@@ -1,0 +1,721 @@
+{
+  "status": "PASS",
+  "run_id": "3eb60f617758",
+  "image": "bedrock-verification-poc:1.26.52.3",
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "combat-finance-native-capabilities-v1",
+    "checks": {
+      "nativeRewardPreparationAttempted": true,
+      "realDiamondDepositAndTreasury": true,
+      "nativeCOWLotteryAtomicReadback": true,
+      "nativeFullInventoryClaimUnchanged": true,
+      "nativeAll24ClaimsDeliveredAndColdRootReplayBlocked": true,
+      "nativeRewardCustodyManifestSaved": true,
+      "nativePostDamageHealthNoFalseKnockout": true,
+      "actualPlayerPreHurtIntercepted": true,
+      "zeroSynchronousWorldWrites": true,
+      "noDoubleNativeNonlethalDamage": true,
+      "nativeInventoryAndEquipmentRetained": true,
+      "ordinaryEquipmentWearPermitted": true,
+      "nativeBiomeAvailable": true
+    },
+    "rewards": [
+      {
+        "day": 1,
+        "prepared": true,
+        "observed": [
+          {
+            "typeId": "minecraft:diamond_pickaxe",
+            "amount": 1,
+            "damage": 0,
+            "enchantments": {
+              "unbreaking": 3,
+              "efficiency": 4
+            },
+            "unexpectedMetadata": false
+          }
+        ]
+      },
+      {
+        "day": 2,
+        "prepared": true,
+        "observed": [
+          {
+            "typeId": "minecraft:fishing_rod",
+            "amount": 1,
+            "damage": 0,
+            "enchantments": {
+              "luck_of_the_sea": 3,
+              "unbreaking": 3,
+              "lure": 3,
+              "mending": 1
+            },
+            "unexpectedMetadata": false
+          }
+        ]
+      },
+      {
+        "day": 3,
+        "prepared": true,
+        "observed": [
+          {
+            "typeId": "minecraft:diamond_horse_armor",
+            "amount": 1,
+            "damage": 0,
+            "enchantments": {},
+            "unexpectedMetadata": false
+          },
+          {
+            "typeId": "minecraft:saddle",
+            "amount": 1,
+            "damage": 0,
+            "enchantments": {},
+            "unexpectedMetadata": false
+          }
+        ]
+      },
+      {
+        "day": 4,
+        "prepared": true,
+        "observed": [
+          {
+            "typeId": "minecraft:ender_chest",
+            "amount": 2,
+            "damage": 0,
+            "enchantments": {},
+            "unexpectedMetadata": false
+          }
+        ]
+      },
+      {
+        "day": 5,
+        "prepared": true,
+        "observed": [
+          {
+            "typeId": "minecraft:bow",
+            "amount": 1,
+            "damage": 0,
+            "enchantments": {
+              "flame": 1,
+              "unbreaking": 3,
+              "power": 4,
+              "infinity": 1
+            },
+            "unexpectedMetadata": false
+          }
+        ]
+      },
+      {
+        "day": 6,
+        "prepared": true,
+        "observed": [
+          {
+            "typeId": "minecraft:bundle",
+            "amount": 1,
+            "damage": 0,
+            "enchantments": {},
+            "unexpectedMetadata": false,
+            "contents": [
+              {
+                "typeId": "minecraft:bookshelf",
+                "amount": 15,
+                "damage": 0,
+                "enchantments": {},
+                "unexpectedMetadata": false
+              },
+              {
+                "typeId": "minecraft:enchanting_table",
+                "amount": 1,
+                "damage": 0,
+                "enchantments": {},
+                "unexpectedMetadata": false
+              },
+              {
+                "typeId": "minecraft:lapis_lazuli",
+                "amount": 48,
+                "damage": 0,
+                "enchantments": {},
+                "unexpectedMetadata": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "day": 7,
+        "prepared": true,
+        "observed": [
+          {
+            "typeId": "minecraft:netherite_ingot",
+            "amount": 1,
+            "damage": 0,
+            "enchantments": {},
+            "unexpectedMetadata": false
+          }
+        ]
+      },
+      {
+        "day": 8,
+        "prepared": true,
+        "observed": [
+          {
+            "typeId": "minecraft:gold_block",
+            "amount": 8,
+            "damage": 0,
+            "enchantments": {},
+            "unexpectedMetadata": false
+          }
+        ]
+      },
+      {
+        "day": 9,
+        "prepared": true,
+        "observed": [
+          {
+            "typeId": "minecraft:enchanted_book",
+            "amount": 1,
+            "damage": 0,
+            "enchantments": {
+              "fortune": 3
+            },
+            "unexpectedMetadata": false
+          }
+        ]
+      },
+      {
+        "day": 10,
+        "prepared": true,
+        "observed": [
+          {
+            "typeId": "minecraft:diamond_boots",
+            "amount": 1,
+            "damage": 0,
+            "enchantments": {
+              "feather_falling": 4,
+              "unbreaking": 3
+            },
+            "unexpectedMetadata": false
+          }
+        ]
+      },
+      {
+        "day": 11,
+        "prepared": true,
+        "observed": [
+          {
+            "typeId": "minecraft:bundle",
+            "amount": 1,
+            "damage": 0,
+            "enchantments": {},
+            "unexpectedMetadata": false,
+            "contents": [
+              {
+                "typeId": "minecraft:brewing_stand",
+                "amount": 1,
+                "damage": 0,
+                "enchantments": {},
+                "unexpectedMetadata": false
+              },
+              {
+                "typeId": "minecraft:blaze_powder",
+                "amount": 8,
+                "damage": 0,
+                "enchantments": {},
+                "unexpectedMetadata": false
+              },
+              {
+                "typeId": "minecraft:nether_wart",
+                "amount": 8,
+                "damage": 0,
+                "enchantments": {},
+                "unexpectedMetadata": false
+              },
+              {
+                "typeId": "minecraft:fermented_spider_eye",
+                "amount": 8,
+                "damage": 0,
+                "enchantments": {},
+                "unexpectedMetadata": false
+              },
+              {
+                "typeId": "minecraft:gunpowder",
+                "amount": 8,
+                "damage": 0,
+                "enchantments": {},
+                "unexpectedMetadata": false
+              },
+              {
+                "typeId": "minecraft:glass_bottle",
+                "amount": 16,
+                "damage": 0,
+                "enchantments": {},
+                "unexpectedMetadata": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "day": 12,
+        "prepared": true,
+        "observed": [
+          {
+            "typeId": "minecraft:ender_pearl",
+            "amount": 16,
+            "damage": 0,
+            "enchantments": {},
+            "unexpectedMetadata": false
+          }
+        ]
+      },
+      {
+        "day": 13,
+        "prepared": true,
+        "observed": [
+          {
+            "typeId": "minecraft:totem_of_undying",
+            "amount": 1,
+            "damage": 0,
+            "enchantments": {},
+            "unexpectedMetadata": false
+          }
+        ]
+      },
+      {
+        "day": 14,
+        "prepared": true,
+        "observed": [
+          {
+            "typeId": "minecraft:golden_apple",
+            "amount": 2,
+            "damage": 0,
+            "enchantments": {},
+            "unexpectedMetadata": false
+          },
+          {
+            "typeId": "minecraft:splash_potion",
+            "amount": 1,
+            "damage": 0,
+            "enchantments": {},
+            "potion": "weakness",
+            "unexpectedMetadata": false
+          },
+          {
+            "typeId": "minecraft:splash_potion",
+            "amount": 1,
+            "damage": 0,
+            "enchantments": {},
+            "potion": "weakness",
+            "unexpectedMetadata": false
+          }
+        ]
+      },
+      {
+        "day": 15,
+        "prepared": true,
+        "observed": [
+          {
+            "typeId": "minecraft:bundle",
+            "amount": 1,
+            "damage": 0,
+            "enchantments": {},
+            "unexpectedMetadata": false,
+            "contents": [
+              {
+                "typeId": "minecraft:hopper",
+                "amount": 8,
+                "damage": 0,
+                "enchantments": {},
+                "unexpectedMetadata": false
+              },
+              {
+                "typeId": "minecraft:observer",
+                "amount": 8,
+                "damage": 0,
+                "enchantments": {},
+                "unexpectedMetadata": false
+              },
+              {
+                "typeId": "minecraft:sticky_piston",
+                "amount": 8,
+                "damage": 0,
+                "enchantments": {},
+                "unexpectedMetadata": false
+              },
+              {
+                "typeId": "minecraft:repeater",
+                "amount": 8,
+                "damage": 0,
+                "enchantments": {},
+                "unexpectedMetadata": false
+              },
+              {
+                "typeId": "minecraft:comparator",
+                "amount": 8,
+                "damage": 0,
+                "enchantments": {},
+                "unexpectedMetadata": false
+              },
+              {
+                "typeId": "minecraft:redstone_block",
+                "amount": 8,
+                "damage": 0,
+                "enchantments": {},
+                "unexpectedMetadata": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "day": 16,
+        "prepared": true,
+        "observed": [
+          {
+            "typeId": "minecraft:enchanted_book",
+            "amount": 1,
+            "damage": 0,
+            "enchantments": {
+              "silk_touch": 1
+            },
+            "unexpectedMetadata": false
+          }
+        ]
+      },
+      {
+        "day": 17,
+        "prepared": true,
+        "observed": [
+          {
+            "typeId": "minecraft:trident",
+            "amount": 1,
+            "damage": 0,
+            "enchantments": {
+              "impaling": 4,
+              "unbreaking": 3,
+              "loyalty": 3
+            },
+            "unexpectedMetadata": false
+          }
+        ]
+      },
+      {
+        "day": 18,
+        "prepared": true,
+        "observed": [
+          {
+            "typeId": "minecraft:wolf_armor",
+            "amount": 1,
+            "damage": 0,
+            "enchantments": {},
+            "unexpectedMetadata": false
+          },
+          {
+            "typeId": "minecraft:armadillo_scute",
+            "amount": 32,
+            "damage": 0,
+            "enchantments": {},
+            "unexpectedMetadata": false
+          }
+        ]
+      },
+      {
+        "day": 19,
+        "prepared": true,
+        "observed": [
+          {
+            "typeId": "minecraft:enchanted_book",
+            "amount": 1,
+            "damage": 0,
+            "enchantments": {
+              "mending": 1
+            },
+            "unexpectedMetadata": false
+          }
+        ]
+      },
+      {
+        "day": 20,
+        "prepared": true,
+        "observed": [
+          {
+            "typeId": "minecraft:blue_ice",
+            "amount": 64,
+            "damage": 0,
+            "enchantments": {},
+            "unexpectedMetadata": false
+          }
+        ]
+      },
+      {
+        "day": 21,
+        "prepared": true,
+        "observed": [
+          {
+            "typeId": "minecraft:diamond_helmet",
+            "amount": 1,
+            "damage": 0,
+            "enchantments": {
+              "respiration": 3,
+              "aqua_affinity": 1,
+              "unbreaking": 3
+            },
+            "unexpectedMetadata": false
+          }
+        ]
+      },
+      {
+        "day": 22,
+        "prepared": true,
+        "observed": [
+          {
+            "typeId": "minecraft:experience_bottle",
+            "amount": 64,
+            "damage": 0,
+            "enchantments": {},
+            "unexpectedMetadata": false
+          }
+        ]
+      },
+      {
+        "day": 23,
+        "prepared": true,
+        "observed": [
+          {
+            "typeId": "minecraft:enchanted_golden_apple",
+            "amount": 1,
+            "damage": 0,
+            "enchantments": {},
+            "unexpectedMetadata": false
+          }
+        ]
+      },
+      {
+        "day": 24,
+        "prepared": true,
+        "observed": [
+          {
+            "typeId": "minecraft:diamond_sword",
+            "amount": 1,
+            "damage": 0,
+            "enchantments": {
+              "sharpness": 5,
+              "looting": 3,
+              "unbreaking": 3,
+              "mending": 1
+            },
+            "unexpectedMetadata": false
+          }
+        ]
+      }
+    ],
+    "errors": [],
+    "liveWorldModified": false,
+    "clientRenderingQualified": false,
+    "graveLogoutCustodyQualified": false,
+    "silentStalkerQualified": false,
+    "claims": [
+      {
+        "day": 1,
+        "claimId": "claim:crown:native_claims:1",
+        "delivered": true,
+        "manifest": "[{\"typeId\":\"minecraft:diamond_pickaxe\",\"amount\":1,\"damage\":0,\"enchantments\":{\"unbreaking\":3,\"efficiency\":4},\"unexpectedMetadata\":false}]",
+        "coldRootReplayBlocked": true
+      },
+      {
+        "day": 2,
+        "claimId": "claim:crown:native_claims:2",
+        "delivered": true,
+        "manifest": "[{\"typeId\":\"minecraft:fishing_rod\",\"amount\":1,\"damage\":0,\"enchantments\":{\"luck_of_the_sea\":3,\"unbreaking\":3,\"lure\":3,\"mending\":1},\"unexpectedMetadata\":false}]",
+        "coldRootReplayBlocked": true
+      },
+      {
+        "day": 3,
+        "claimId": "claim:crown:native_claims:3",
+        "delivered": true,
+        "manifest": "[{\"typeId\":\"minecraft:diamond_horse_armor\",\"amount\":1,\"damage\":0,\"enchantments\":{},\"unexpectedMetadata\":false},{\"typeId\":\"minecraft:saddle\",\"amount\":1,\"damage\":0,\"enchantments\":{},\"unexpectedMetadata\":false}]",
+        "coldRootReplayBlocked": true
+      },
+      {
+        "day": 4,
+        "claimId": "claim:crown:native_claims:4",
+        "delivered": true,
+        "manifest": "[{\"typeId\":\"minecraft:ender_chest\",\"amount\":2,\"damage\":0,\"enchantments\":{},\"unexpectedMetadata\":false}]",
+        "coldRootReplayBlocked": true
+      },
+      {
+        "day": 5,
+        "claimId": "claim:crown:native_claims:5",
+        "delivered": true,
+        "manifest": "[{\"typeId\":\"minecraft:bow\",\"amount\":1,\"damage\":0,\"enchantments\":{\"flame\":1,\"unbreaking\":3,\"power\":4,\"infinity\":1},\"unexpectedMetadata\":false}]",
+        "coldRootReplayBlocked": true
+      },
+      {
+        "day": 6,
+        "claimId": "claim:crown:native_claims:6",
+        "delivered": true,
+        "manifest": "[{\"typeId\":\"minecraft:bundle\",\"amount\":1,\"damage\":0,\"enchantments\":{},\"unexpectedMetadata\":false,\"contents\":[{\"typeId\":\"minecraft:bookshelf\",\"amount\":15,\"damage\":0,\"enchantments\":{},\"unexpectedMetadata\":false},{\"typeId\":\"minecraft:enchanting_table\",\"amount\":1,\"damage\":0,\"enchantments\":{},\"unexpectedMetadata\":false},{\"typeId\":\"minecraft:lapis_lazuli\",\"amount\":48,\"damage\":0,\"enchantments\":{},\"unexpectedMetadata\":false}]}]",
+        "coldRootReplayBlocked": true
+      },
+      {
+        "day": 7,
+        "claimId": "claim:crown:native_claims:7",
+        "delivered": true,
+        "manifest": "[{\"typeId\":\"minecraft:netherite_ingot\",\"amount\":1,\"damage\":0,\"enchantments\":{},\"unexpectedMetadata\":false}]",
+        "coldRootReplayBlocked": true
+      },
+      {
+        "day": 8,
+        "claimId": "claim:crown:native_claims:8",
+        "delivered": true,
+        "manifest": "[{\"typeId\":\"minecraft:gold_block\",\"amount\":8,\"damage\":0,\"enchantments\":{},\"unexpectedMetadata\":false}]",
+        "coldRootReplayBlocked": true
+      },
+      {
+        "day": 9,
+        "claimId": "claim:crown:native_claims:9",
+        "delivered": true,
+        "manifest": "[{\"typeId\":\"minecraft:enchanted_book\",\"amount\":1,\"damage\":0,\"enchantments\":{\"fortune\":3},\"unexpectedMetadata\":false}]",
+        "coldRootReplayBlocked": true
+      },
+      {
+        "day": 10,
+        "claimId": "claim:crown:native_claims:10",
+        "delivered": true,
+        "manifest": "[{\"typeId\":\"minecraft:diamond_boots\",\"amount\":1,\"damage\":0,\"enchantments\":{\"feather_falling\":4,\"unbreaking\":3},\"unexpectedMetadata\":false}]",
+        "coldRootReplayBlocked": true
+      },
+      {
+        "day": 11,
+        "claimId": "claim:crown:native_claims:11",
+        "delivered": true,
+        "manifest": "[{\"typeId\":\"minecraft:bundle\",\"amount\":1,\"damage\":0,\"enchantments\":{},\"unexpectedMetadata\":false,\"contents\":[{\"typeId\":\"minecraft:brewing_stand\",\"amount\":1,\"damage\":0,\"enchantments\":{},\"unexpectedMetadata\":false},{\"typeId\":\"minecraft:blaze_powder\",\"amount\":8,\"damage\":0,\"enchantments\":{},\"unexpectedMetadata\":false},{\"typeId\":\"minecraft:nether_wart\",\"amount\":8,\"damage\":0,\"enchantments\":{},\"unexpectedMetadata\":false},{\"typeId\":\"minecraft:fermented_spider_eye\",\"amount\":8,\"damage\":0,\"enchantments\":{},\"unexpectedMetadata\":false},{\"typeId\":\"minecraft:gunpowder\",\"amount\":8,\"damage\":0,\"enchantments\":{},\"unexpectedMetadata\":false},{\"typeId\":\"minecraft:glass_bottle\",\"amount\":16,\"damage\":0,\"enchantments\":{},\"unexpectedMetadata\":false}]}]",
+        "coldRootReplayBlocked": true
+      },
+      {
+        "day": 12,
+        "claimId": "claim:crown:native_claims:12",
+        "delivered": true,
+        "manifest": "[{\"typeId\":\"minecraft:ender_pearl\",\"amount\":16,\"damage\":0,\"enchantments\":{},\"unexpectedMetadata\":false}]",
+        "coldRootReplayBlocked": true
+      },
+      {
+        "day": 13,
+        "claimId": "claim:crown:native_claims:13",
+        "delivered": true,
+        "manifest": "[{\"typeId\":\"minecraft:totem_of_undying\",\"amount\":1,\"damage\":0,\"enchantments\":{},\"unexpectedMetadata\":false}]",
+        "coldRootReplayBlocked": true
+      },
+      {
+        "day": 14,
+        "claimId": "claim:crown:native_claims:14",
+        "delivered": true,
+        "manifest": "[{\"typeId\":\"minecraft:golden_apple\",\"amount\":2,\"damage\":0,\"enchantments\":{},\"unexpectedMetadata\":false},{\"typeId\":\"minecraft:splash_potion\",\"amount\":1,\"damage\":0,\"enchantments\":{},\"potion\":\"weakness\",\"unexpectedMetadata\":false},{\"typeId\":\"minecraft:splash_potion\",\"amount\":1,\"damage\":0,\"enchantments\":{},\"potion\":\"weakness\",\"unexpectedMetadata\":false}]",
+        "coldRootReplayBlocked": true
+      },
+      {
+        "day": 15,
+        "claimId": "claim:crown:native_claims:15",
+        "delivered": true,
+        "manifest": "[{\"typeId\":\"minecraft:bundle\",\"amount\":1,\"damage\":0,\"enchantments\":{},\"unexpectedMetadata\":false,\"contents\":[{\"typeId\":\"minecraft:hopper\",\"amount\":8,\"damage\":0,\"enchantments\":{},\"unexpectedMetadata\":false},{\"typeId\":\"minecraft:observer\",\"amount\":8,\"damage\":0,\"enchantments\":{},\"unexpectedMetadata\":false},{\"typeId\":\"minecraft:sticky_piston\",\"amount\":8,\"damage\":0,\"enchantments\":{},\"unexpectedMetadata\":false},{\"typeId\":\"minecraft:repeater\",\"amount\":8,\"damage\":0,\"enchantments\":{},\"unexpectedMetadata\":false},{\"typeId\":\"minecraft:comparator\",\"amount\":8,\"damage\":0,\"enchantments\":{},\"unexpectedMetadata\":false},{\"typeId\":\"minecraft:redstone_block\",\"amount\":8,\"damage\":0,\"enchantments\":{},\"unexpectedMetadata\":false}]}]",
+        "coldRootReplayBlocked": true
+      },
+      {
+        "day": 16,
+        "claimId": "claim:crown:native_claims:16",
+        "delivered": true,
+        "manifest": "[{\"typeId\":\"minecraft:enchanted_book\",\"amount\":1,\"damage\":0,\"enchantments\":{\"silk_touch\":1},\"unexpectedMetadata\":false}]",
+        "coldRootReplayBlocked": true
+      },
+      {
+        "day": 17,
+        "claimId": "claim:crown:native_claims:17",
+        "delivered": true,
+        "manifest": "[{\"typeId\":\"minecraft:trident\",\"amount\":1,\"damage\":0,\"enchantments\":{\"impaling\":4,\"unbreaking\":3,\"loyalty\":3},\"unexpectedMetadata\":false}]",
+        "coldRootReplayBlocked": true
+      },
+      {
+        "day": 18,
+        "claimId": "claim:crown:native_claims:18",
+        "delivered": true,
+        "manifest": "[{\"typeId\":\"minecraft:wolf_armor\",\"amount\":1,\"damage\":0,\"enchantments\":{},\"unexpectedMetadata\":false},{\"typeId\":\"minecraft:armadillo_scute\",\"amount\":32,\"damage\":0,\"enchantments\":{},\"unexpectedMetadata\":false}]",
+        "coldRootReplayBlocked": true
+      },
+      {
+        "day": 19,
+        "claimId": "claim:crown:native_claims:19",
+        "delivered": true,
+        "manifest": "[{\"typeId\":\"minecraft:enchanted_book\",\"amount\":1,\"damage\":0,\"enchantments\":{\"mending\":1},\"unexpectedMetadata\":false}]",
+        "coldRootReplayBlocked": true
+      },
+      {
+        "day": 20,
+        "claimId": "claim:crown:native_claims:20",
+        "delivered": true,
+        "manifest": "[{\"typeId\":\"minecraft:blue_ice\",\"amount\":64,\"damage\":0,\"enchantments\":{},\"unexpectedMetadata\":false}]",
+        "coldRootReplayBlocked": true
+      },
+      {
+        "day": 21,
+        "claimId": "claim:crown:native_claims:21",
+        "delivered": true,
+        "manifest": "[{\"typeId\":\"minecraft:diamond_helmet\",\"amount\":1,\"damage\":0,\"enchantments\":{\"respiration\":3,\"aqua_affinity\":1,\"unbreaking\":3},\"unexpectedMetadata\":false}]",
+        "coldRootReplayBlocked": true
+      },
+      {
+        "day": 22,
+        "claimId": "claim:crown:native_claims:22",
+        "delivered": true,
+        "manifest": "[{\"typeId\":\"minecraft:experience_bottle\",\"amount\":64,\"damage\":0,\"enchantments\":{},\"unexpectedMetadata\":false}]",
+        "coldRootReplayBlocked": true
+      },
+      {
+        "day": 23,
+        "claimId": "claim:crown:native_claims:23",
+        "delivered": true,
+        "manifest": "[{\"typeId\":\"minecraft:enchanted_golden_apple\",\"amount\":1,\"damage\":0,\"enchantments\":{},\"unexpectedMetadata\":false}]",
+        "coldRootReplayBlocked": true
+      },
+      {
+        "day": 24,
+        "claimId": "claim:crown:native_claims:24",
+        "delivered": true,
+        "manifest": "[{\"typeId\":\"minecraft:diamond_sword\",\"amount\":1,\"damage\":0,\"enchantments\":{\"sharpness\":5,\"looting\":3,\"unbreaking\":3,\"mending\":1},\"unexpectedMetadata\":false}]",
+        "coldRootReplayBlocked": true
+      }
+    ],
+    "biome": "minecraft:forest",
+    "status": "PASS_TESTED_CAPABILITIES"
+  },
+  "errors": [],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 21.15,
+    "cumulative_sec": 4813.34,
+    "cap_sec": 4957.79,
+    "exceeded": false,
+    "campaign_id": "combat-finance-capabilities-2026-10-26"
+  },
+  "campaign": "combat-finance-capabilities-2026-10-26",
+  "timeoutSeconds": 25,
+  "maximumAdditionalBudgetSeconds": 600,
+  "usedAutomatedSeconds": 4792.19,
+  "budgetPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/budget.json",
+  "bundleSha256": "6a1f004be878441a3d30e426cba93684f4bc181b39ddb7cc61d86eac84c0cd12",
+  "baseLevelSha256": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729",
+  "approvalRecorded": true,
+  "liveWorldModified": false,
+  "pairedBackupPath": null,
+  "restoredBackupPath": null,
+  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/combat-capabilities-2c6c890190",
+  "clientRenderingQualified": false,
+  "graveLogoutCustodyQualified": false,
+  "silentStalkerQualified": false
+}

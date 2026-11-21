@@ -1,0 +1,9 @@
+# Remediation in progress
+
+User approved all audited fixes, strict OW/Nether border with portal return, owner PvP/visitor/name/members, mandatory welcome and entry name/outline. Originals unchanged; no live deployment.
+
+Integrated: LandClaim dimension-aware protection, atomic snapshot storage/legacy immutable backup, mandatory notices/welcome, currentBeta forms/knockback, no claim fasttravel, owner/admin postawait checks, actualPvP cancellation, beforeplacement protection.22focused checksPASS. Builder deterministic locked overlays27testsPASS and actualLandClaimcandidate buildPASS. Economy recoverywriteoff, failedbalance, exactadminalias, tellerBack/leaderboarddetails, invalidstall drafts/affordability andprolongedsleep/BAack durability staged; finalregressions log identifieslateststate. Previous91gameplaytestsPASS beforestall/milestoneedits. Stalkers safehouse/damage14/globalOWnight quota plusrestartpersistence16checksPASS. Border correctedmaincap/noOWNetherbypass/realbeforeevents/chunkloader staged; correctedloaderregressions andSDKintegrationpending.
+
+Workerresults/proposals retained; no broad success on bridge failures. Currentrunningtasks to poll: d7cba5c2c022 VCMCverifiedlinksecurity;8f9d2d0b9a18 borderloaderVMtests;7b8f4ace4328 correctedmilestonebridges. AllHigh. Originalborder2cae/Stalkers2367 succeeded andindependentlytested initialversions; twoHighreviewers' nonexistentgetDay/liquidSpreadclaims rejected withpinnedSDK evidence. Correctedstorage7b6c integratedwithadditionalvalidation; earlierstorage e6ec rejected. VCMC firstresearch0ec identified actualverifiedbranch butconsumertrustneedsindependentreview.
+
+Remaining: borderloader/fullstackBDS tests, trustworthy#2/#4/#6bridges, UI/hazard/load/clientqualification, candidatearchives/docs/provenance. No newBDSbudget spent yet. Realclients unavailable; no visual/multiplayercertification claimed.

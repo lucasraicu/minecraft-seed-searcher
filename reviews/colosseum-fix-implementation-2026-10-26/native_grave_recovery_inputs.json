@@ -1,0 +1,57 @@
+{
+  "inputs": {
+    "server-addons/compatibility/vendor/grave/scripts/grave-recovery.js": {
+      "bytes": 5731,
+      "imports": [],
+      "format": "esm"
+    },
+    "server-addons/economy/tools/bedrock/native_grave_recovery_probe.js": {
+      "bytes": 5325,
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server-gametest",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "server-addons/compatibility/vendor/grave/scripts/grave-recovery.js",
+          "kind": "import-statement",
+          "original": "../../../compatibility/vendor/grave/scripts/grave-recovery.js"
+        }
+      ],
+      "format": "esm"
+    }
+  },
+  "outputs": {
+    "reviews/colosseum-fix-implementation-2026-10-26/native_grave_recovery_bundle.js": {
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server-gametest",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "exports": [],
+      "entryPoint": "server-addons/economy/tools/bedrock/native_grave_recovery_probe.js",
+      "inputs": {
+        "server-addons/economy/tools/bedrock/native_grave_recovery_probe.js": {
+          "bytesInOutput": 5903
+        },
+        "server-addons/compatibility/vendor/grave/scripts/grave-recovery.js": {
+          "bytesInOutput": 5002
+        }
+      },
+      "bytes": 11117
+    }
+  }
+}

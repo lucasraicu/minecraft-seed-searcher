@@ -1,0 +1,36 @@
+{
+  "status": "daily_wealth_plan_addition_verified",
+  "user_confirmed": "Each new Minecraft day: Day N has begun, followed by richest player and coin total",
+  "replaces": "real-world hourly suggestion",
+  "implementation_status": "standby_not_approved",
+  "source_changes_by_task": false,
+  "feature_or_native_tests_run": false,
+  "pinned_declaration_evidence": "@minecraft/server/index.d.ts World.getDay: new worlds start at day0",
+  "original_eight_decisions_unchanged": true,
+  "checks": [
+    "Original document checks passed",
+    "Required addendum linked from main plan",
+    "Requested message format and daily/recovery contract checked",
+    "Decision hash unchanged",
+    "No tracked runtime/setup-guide code edits",
+    "Whitespace checks passed"
+  ],
+  "documents": {
+    "COMBINED_IMPLEMENTATION_PLAN.md": {
+      "bytes": 59977,
+      "sha256": "9e11e2d46a42d5a7a846466fbaefae0228b430bc18869dc1dfe3c7d3c50093d5"
+    },
+    "COMBINED_REVIEW_RESOLUTIONS.md": {
+      "bytes": 36659,
+      "sha256": "8fba9a6f72fdc21ec0dc575ca615fa12b93aaa6d7422664fb7d72d7f40c5a833"
+    },
+    "DAILY_WEALTH_ANNOUNCEMENT.md": {
+      "bytes": 6198,
+      "sha256": "b441bfbc86a813e23f467efa00eb4ae5b5e78dbb7ad4b008a0bed790729cdc17"
+    },
+    "COMBINED_SCOPE_DECISIONS.md": {
+      "bytes": 4421,
+      "sha256": "eac08a37782759032fcf782c9424f79712fc92a573bb7bb21218634f81c07fff"
+    }
+  }
+}

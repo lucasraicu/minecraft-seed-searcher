@@ -1,0 +1,44 @@
+{
+  "workers": [
+    {
+      "task_id": "55698c90658a",
+      "scope": "LandClaim policy/dimensions/UI API",
+      "state": "failed",
+      "model": "gemini-3.8-flash-high",
+      "effort": "high",
+      "ownership": "isolated snapshot; no primary integration",
+      "reason": "ReadFile denied; exit0 empty SUCCESS is not usable"
+    },
+    {
+      "task_id": "2cae84245745",
+      "scope": "WorldBorder strict safe-return/interaction enforcement",
+      "state": "running",
+      "model": "gemini-3.8-flash-high",
+      "effort": "high",
+      "ownership": "isolated snapshot; no primary integration"
+    },
+    {
+      "task_id": "23676552d676",
+      "scope": "Stalkers survival protection/lifecycle",
+      "state": "running",
+      "model": "gemini-3.8-flash-high",
+      "effort": "high",
+      "ownership": "isolated snapshot; no primary integration"
+    },
+    {
+      "task_id": "181058dc6fe8",
+      "scope": "Hash-bound compatibility overlay builder",
+      "state": "running",
+      "model": "gemini-3.8-flash-high",
+      "effort": "high",
+      "ownership": "isolated snapshot; no primary integration"
+    },
+    {
+      "task_id": "d6c0f45cf441",
+      "scope": "Tool-free exact LandClaim database/protection proposal, full source attached",
+      "state": "running",
+      "model": "gemini-3.8-flash-high",
+      "effort": "high"
+    }
+  ]
+}

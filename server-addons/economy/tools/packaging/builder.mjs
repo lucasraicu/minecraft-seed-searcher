@@ -19,10 +19,19 @@ export function buildAddon() {
   const require = createRequire(import.meta.url);
   const esbuild = require('esbuild');
 
+  // Native auction capabilities may not survive changes to tested custody/ledger sources.
+  execFileSync('python3', [resolve(economyDir, 'tools/packaging/auction_qualification.py')], { stdio: 'inherit', timeout: 120000 });
+
   // Fail before bundling if the authored layout or fresh template is invalid.
   execFileSync('python3', [resolve(economyDir, 'tools/prepare_bank.py'), '--prepare'], { stdio: 'inherit', timeout: 120000 });
 
+  execFileSync('python3', [resolve(economyDir, 'tools/packaging/structure_grounding.py')], { stdio: 'inherit', timeout: 120000 });
+  execFileSync('python3', [resolve(economyDir, 'tools/packaging/arena_geometry.py')], { stdio: 'inherit', timeout: 120000 });
+
+  execFileSync('python3', [resolve(economyDir, 'tools/packaging/civic_catalog.py')], { stdio: 'inherit', timeout: 120000 });
+
   // Ensure assets are up-to-date
+  execFileSync('python3', [resolve(__dirname, 'board_labels.py')], { stdio: 'inherit', timeout: 120000 });
   const assetGen = resolve(__dirname, 'generate_assets.py');
   if (existsSync(assetGen)) {
     console.log('[build] Ensuring asset files exist...');

@@ -1,0 +1,186 @@
+{
+  "inputs": [
+    {
+      "path": "server-addons/economy/src/core/lottery_schedule.ts",
+      "sha256": "c633dc61f85e50e0ce11d2f3254007910c83e8b5ed3695c0485b62f21935b8cb"
+    },
+    {
+      "path": "server-addons/economy/src/core/auction_calendar.ts",
+      "sha256": "764ffe1b7b42fb85171d01571243b4c8f05daf2b70b8b6a9c1a4d4bb5c694217"
+    },
+    {
+      "path": "server-addons/economy/src/core/crown_rewards.ts",
+      "sha256": "1482eb7b11077067324287fe799a3a857f142145645a72cfe40bf66e09c90de1"
+    },
+    {
+      "path": "server-addons/economy/src/runtime/crown_items.ts",
+      "sha256": "4164099d5f8b7b082a19c226e9b037b827211bb964f9f40d0c07442321d0c212"
+    },
+    {
+      "path": "server-addons/economy/src/runtime/crown_delivery.ts",
+      "sha256": "ebb99fa440218b945abf813fba56f905de4dd0aeb75b5041eb0e4c7ce649ee70"
+    },
+    {
+      "path": "server-addons/economy/src/core/colosseum_engine.ts",
+      "sha256": "b4ecb0a7b24478cade92162b5d4c220a387301a3c18c8352f3b8b1cca2e5a5fe"
+    },
+    {
+      "path": "server-addons/economy/src/core/streak_powers.ts",
+      "sha256": "bd64d3368890b71af61e653dc76f6cb1daad1b12b4ed678c967871378f774034"
+    },
+    {
+      "path": "server-addons/economy/src/runtime/combat_runtime.ts",
+      "sha256": "eb6cf779da50927cfe94b3fad809aacbb47f170a10e98c81261698a06af7c989"
+    },
+    {
+      "path": "server-addons/economy/src/core/financial_state.ts",
+      "sha256": "dbceae00997d4ac3eaad6376143c6224386a689197341b93621b8cc5ec0db451"
+    },
+    {
+      "path": "server-addons/economy/src/core/fee_router.ts",
+      "sha256": "74fb186d5ce1fadcaf9e48487ca46d6aed1e5a77cf26a5b3d1aebdd7f9edee8d"
+    },
+    {
+      "path": "server-addons/economy/src/core/financial_gateway.ts",
+      "sha256": "7ee57372c70526d28b575ec5ff069a56b38c29187bfe0e13171d7d06d5bee7df"
+    },
+    {
+      "path": "server-addons/economy/src/core/treasury_policy.ts",
+      "sha256": "684b138a7bb1dce1a6dfb5d757c266084bfe46251c0149f50e9fa43a7493f94d"
+    },
+    {
+      "path": "server-addons/economy/src/core/royal_treasury.ts",
+      "sha256": "0c31b8f0c876756255797b4a88c91f00360a929440b2afd807e40b7ae09bc7c8"
+    },
+    {
+      "path": "server-addons/economy/src/core/mega_lottery.ts",
+      "sha256": "dc4f6cfe1db95c1b55b6b841ee442d0c5939772000c2592a76382b34e646b406"
+    },
+    {
+      "path": "server-addons/economy/src/core/lottery_services.ts",
+      "sha256": "0bc1cc4b00fb8e1f921c974b5311554f5ef10ec9cf276c21b7971d4d7aa2d219"
+    },
+    {
+      "path": "server-addons/economy/src/core/bounty_engine.ts",
+      "sha256": "12cce0f9dc02cb1c8fbff5e004dcbc1715c46f370517f46c65239c95a838815e"
+    },
+    {
+      "path": "server-addons/economy/src/core/hunt_issuance.ts",
+      "sha256": "da6668775a2903a76e36e55720da394c2f0059256d92e6ae502f96445eebdc25"
+    },
+    {
+      "path": "server-addons/economy/src/core/combat_services.ts",
+      "sha256": "e232b14f52e018f6b4e250d1079d0c15bc0742c06c289064dd7b5356bdbd0094"
+    },
+    {
+      "path": "server-addons/economy/src/gameplay/treasury_alerts.ts",
+      "sha256": "05ca816d217dbdca682f209140eae0ec38953730139f8991e4512c32d05c3ffe"
+    },
+    {
+      "path": "server-addons/economy/src/core/pvp_policy.ts",
+      "sha256": "9d6c2b4c319d02b0d8dac6c73533210e85760d9a1148507126aa6ab8a75c0f3c"
+    },
+    {
+      "path": "server-addons/economy/src/runtime/tracker_compass.ts",
+      "sha256": "80b95d37b99d68422069441f06b584091867f4c7fff63f64af3bfbd0f5dcaa06"
+    },
+    {
+      "path": "server-addons/economy/src/gameplay/wealth_hud.ts",
+      "sha256": "3d4257b7325a04aa0e0559ea1d16c929cf308d20539230a953ae60ae71adbaa3"
+    },
+    {
+      "path": "server-addons/economy/src/gameplay/bank_access.ts",
+      "sha256": "2eda244e6f8411a676f402c408d29b34b2d814715e70754d50ee4b8f668e3470"
+    },
+    {
+      "path": "server-addons/economy/src/gameplay/validation.ts",
+      "sha256": "0ea9252d9ba5a8bfedc60b7a0f94fde75a52b79952d8e5490ead854aa978e12e"
+    },
+    {
+      "path": "server-addons/economy/src/gameplay/crown_auction_ui.ts",
+      "sha256": "a97083024427805117dece2115f7712ca22534e62af89c04db4e8350275ab0ea"
+    },
+    {
+      "path": "server-addons/economy/src/gameplay/crown_finance_adapter.ts",
+      "sha256": "b24aacda7d57e60942fc9c7d8cf2dfae56bf44b258af91cd06aedd76d9e74570"
+    },
+    {
+      "path": "server-addons/economy/src/gameplay/slayer_standings.ts",
+      "sha256": "cb7446c34c1da1da8989ae339a7f977e7dc50fdd2a86581b91e258be2d0fcfeb"
+    },
+    {
+      "path": "server-addons/economy/src/gameplay/combat_ui.ts",
+      "sha256": "9ba2800460e9f3db082b417e22fe88d60f866a646f7b38ed05528a44ee21b07b"
+    },
+    {
+      "path": "server-addons/economy/src/gameplay/financial_gameplay.ts",
+      "sha256": "ba43d7275d717da600d2ed63e350dac53cc001667a778fae542b3549b847fec9"
+    },
+    {
+      "path": "server-addons/economy/src/runtime/storage.ts",
+      "sha256": "2f7fd33d6c54ced85eec09dbd43a258843f89c50e5cf3ec05c4ef25ed6c33716"
+    },
+    {
+      "path": "server-addons/economy/src/runtime/combat_recovery_store.ts",
+      "sha256": "0df7c873c41ca82b3a390ff02144797af1622446711c8cb8df85e1f55e1a2626"
+    },
+    {
+      "path": "server-addons/economy/src/runtime/combat_lifecycle.ts",
+      "sha256": "68c5324ce9651b1e9c25d6f2e62a6bc3b6f4c96e46c8b527e4178bcad46942a8"
+    },
+    {
+      "path": "server-addons/economy/src/gameplay/combat_integration.ts",
+      "sha256": "16981d3b454dde9b67428591632f2639d8c2f755dca4da5a92fd2eab7f1adf93"
+    },
+    {
+      "path": "server-addons/economy/src/core/ledger.ts",
+      "sha256": "26aed716e698657ae40773d1f3ce65f0e529a2123877a964314329cf3378585d"
+    },
+    {
+      "path": "server-addons/economy/src/core/types.ts",
+      "sha256": "022610c9dc5b6ba1ba2feb67a54f0a96535d182ed31b34f1ba9e0043cfab08f6"
+    },
+    {
+      "path": "server-addons/economy/src/core/locks.ts",
+      "sha256": "9dd8de959521a8e2bf64957c0194f2a0a7ed4a860ef2f59e3ec9335c5b8e2cea"
+    },
+    {
+      "path": "server-addons/economy/src/core/ports.ts",
+      "sha256": "51adf01fca43d9c8919d6f3b098da2e57cf21cd07311cbae70ad7acc6ecdda85"
+    },
+    {
+      "path": "server-addons/economy/src/core/cow_runtime.mjs",
+      "sha256": "214e4a913926a2543b390a20e9eda5f5422193cb0bdf0f0d38e4789dca25f85e"
+    },
+    {
+      "path": "server-addons/economy/src/core/cow_storage.ts",
+      "sha256": "d8dd90862734e150eeb8888b6e7d72a28aa1375b7910e39be356409b32263dfe"
+    },
+    {
+      "path": "server-addons/economy/src/core/sale_receipts.ts",
+      "sha256": "ae91778388d4113d9e9e32b641a45639c25729de1e0f21900381a101b7e4f2a6"
+    },
+    {
+      "path": "server-addons/economy/src/core/storage.ts",
+      "sha256": "6b5a37b909ce89823cc8547d71f360479b1db8ff679c9952e813c8998a178ba7"
+    },
+    {
+      "path": "server-addons/economy/src/core/fee_policy.ts",
+      "sha256": "0148bda4b6053773b30b2e2a9a4cbac2a4f391c66b3fceceab28b1a2cd1f63ad"
+    },
+    {
+      "path": "server-addons/economy/src/core/engine.ts",
+      "sha256": "f01e195373474879da7d6132f71f19dd69b4ddc5ce0a76c2560c05d76abe93a6"
+    },
+    {
+      "path": "server-addons/economy/src/runtime/inventory.ts",
+      "sha256": "10a1dff21e23d7c295044aff4db02248a2114905d4b538451317e43e1b04d82d"
+    },
+    {
+      "path": "server-addons/economy/tools/bedrock/combat_finance_capability_probe.js",
+      "sha256": "4509fb25950cb4477e029cd145d06766d4e52c53e43e6c8c562525abfb6a9e7d"
+    }
+  ],
+  "bundleSha256": "878d0f10c9ef943ad69970173da5ae4713d3b2e2fb6795aa00b62eac8390d589",
+  "liveWorldModified": false
+}

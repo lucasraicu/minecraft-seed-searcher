@@ -1,0 +1,235 @@
+{
+	"namespace": "hud",
+	"hud_actionbar_text": {
+		"$atext": "$actionbar_text",
+		"visible": "(not (('%.5s' * $atext) = 'pntmc'))"
+	},
+	"root_panel": {
+		"modifications": [
+			{
+				"array_name": "controls",
+				"operation": "insert_front",
+				"value": [
+					{
+						"pntmc_stk_evil_scare_factory@hud.pntmc_stk_evil_scare_factory": {}
+					},
+					{
+						"pntmc_stk_flash_factory@hud.pntmc_stk_flash_factory": {}
+					},
+					{
+						"pntmces_title_overlay@hud.pntmces_title_overlay": {}
+					},
+					{
+						"pntmc_stk_bed_scare_factory@hud.pntmc_stk_bed_scare_factory": {}
+					}
+				]
+			}
+		]
+	},
+	"hud_title_text/title_frame/title": {
+		"modifications": [
+			{
+				"array_name": "bindings",
+				"operation": "insert_back",
+				"value": {
+					"binding_type": "view",
+					"source_property_name": "(not (('%.5s' * #text) = 'pntmc'))",
+					"target_property_name": "#visible"
+				}
+			}
+		]
+	},
+	"pntmc_stk_aesprite": {
+		"anim_type": "aseprite_flip_book",
+		"initial_uv": [0, 0]
+	},
+	"pntmc_stk_evil_scare": {
+		"type": "image",
+		"texture": "textures/pntmcstalkers/stalkers/screens/evilstalkerjumpscare",
+		"anchor_from": "center",
+		"anchor_to": "center",
+		"size": ["100%", "100%"],
+		"fill": true,
+		"$fit_to_width": true,
+		"alpha": 1,
+		"layer": 999999,
+		"uv": "@hud.pntmc_stk_aesprite",
+		"uv_size": [1280, 720],
+		"anims": ["@hud.pntmc_stk_evil_scare_wait"],
+		"$atext": "$actionbar_text",
+		"visible": "($atext = 'pntmcstkevil')"
+	},
+	"pntmc_stk_evil_scare_factory": {
+		"type": "panel",
+		"factory": {
+			"name": "hud_actionbar_text_factory",
+			"control_ids": {
+				"hud_actionbar_text": "pntmc_stk_evil_scare@hud.pntmc_stk_evil_scare"
+			}
+		}
+	},
+	"pntmc_stk_evil_scare_wait": {
+		"anim_type": "wait",
+		"duration": 3.5,
+		"next": "@hud.pntmc_stk_evil_scare_out"
+	},
+	"pntmc_stk_evil_scare_out": {
+		"anim_type": "alpha",
+		"easing": "in_quart",
+		"duration": 0,
+		"from": 1,
+		"to": 0
+	},
+	"pntmc_stk_flash": {
+		"type": "image",
+		"texture": "textures/pntmcstalkers/stalkers/screens/pntmchuntflash",
+		"anchor_from": "center",
+		"anchor_to": "center",
+		"size": ["100%", "100%"],
+		"fill": true,
+		"$fit_to_width": true,
+		"alpha": 0.5,
+		"layer": 50,
+		"anims": ["@hud.pntmc_stk_flash_wait"],
+		"$atext": "$actionbar_text",
+		"visible": "($atext = 'pntmcstkflash')"
+	},
+	"pntmc_stk_flash_factory": {
+		"type": "panel",
+		"factory": {
+			"name": "hud_actionbar_text_factory",
+			"control_ids": {
+				"hud_actionbar_text": "pntmc_stk_flash@hud.pntmc_stk_flash"
+			}
+		}
+	},
+	"pntmc_stk_flash_wait": {
+		"anim_type": "wait",
+		"duration": 0.3,
+		"next": "@hud.pntmc_stk_flash_out"
+	},
+	"pntmc_stk_flash_out": {
+		"anim_type": "alpha",
+		"easing": "in_quart",
+		"duration": 0,
+		"from": 0.5,
+		"to": 0
+	},
+	"pntmc_stk_bed_scare": {
+		"type": "image",
+		"texture": "textures/pntmcstalkers/stalkers/screens/underbedjumpscare",
+		"anchor_from": "center",
+		"anchor_to": "center",
+		"size": ["100%", "100%"],
+		"fill": true,
+		"$fit_to_width": true,
+		"alpha": 1,
+		"layer": 999999,
+		"anims": ["@hud.pntmc_stk_bed_scare_wait"],
+		"$atext": "$actionbar_text",
+		"visible": "($atext = 'pntmcstkbed')"
+	},
+	"pntmc_stk_bed_scare_factory": {
+		"type": "panel",
+		"factory": {
+			"name": "hud_actionbar_text_factory",
+			"control_ids": {
+				"hud_actionbar_text": "pntmc_stk_bed_scare@hud.pntmc_stk_bed_scare"
+			}
+		}
+	},
+	"pntmc_stk_bed_scare_wait": {
+		"anim_type": "wait",
+		"duration": 3,
+		"next": "@hud.pntmc_stk_bed_scare_out"
+	},
+	"pntmc_stk_bed_scare_out": {
+		"anim_type": "alpha",
+		"easing": "in_quart",
+		"duration": 0,
+		"from": 1,
+		"to": 0
+	},
+
+	"pntmces_ov_w": { "anim_type": "wait", "duration": 0.02, "next": "@hud.pntmces_ov_o1" },
+	"pntmces_ov_o1": { "anim_type": "offset", "easing": "linear", "duration": 0.03, "from": [0, 0], "to": [4, -2], "next": "@hud.pntmces_ov_o2" },
+	"pntmces_ov_o2": { "anim_type": "offset", "easing": "linear", "duration": 0.03, "from": [4, -2], "to": [-4, 2], "next": "@hud.pntmces_ov_o3" },
+	"pntmces_ov_o3": { "anim_type": "offset", "easing": "linear", "duration": 0.03, "from": [-4, 2], "to": [2, 4], "next": "@hud.pntmces_ov_o4" },
+	"pntmces_ov_o4": { "anim_type": "offset", "easing": "linear", "duration": 0.03, "from": [2, 4], "to": [-2, -4], "next": "@hud.pntmces_ov_o5" },
+	"pntmces_ov_o5": { "anim_type": "offset", "easing": "linear", "duration": 0.03, "from": [-2, -4], "to": [0, 0], "next": "@hud.pntmces_ov_w" },
+
+	"pntmces_txt_w": { "anim_type": "wait", "duration": 0.02, "next": "@hud.pntmces_txt_o1" },
+	"pntmces_txt_o1": { "anim_type": "offset", "easing": "linear", "duration": 0.03, "from": [0, 0], "to": [5, -3], "next": "@hud.pntmces_txt_o2" },
+	"pntmces_txt_o2": { "anim_type": "offset", "easing": "linear", "duration": 0.03, "from": [5, -3], "to": [-5, 2], "next": "@hud.pntmces_txt_o3" },
+	"pntmces_txt_o3": { "anim_type": "offset", "easing": "linear", "duration": 0.03, "from": [-5, 2], "to": [3, 5], "next": "@hud.pntmces_txt_o4" },
+	"pntmces_txt_o4": { "anim_type": "offset", "easing": "linear", "duration": 0.03, "from": [3, 5], "to": [-3, -5], "next": "@hud.pntmces_txt_o5" },
+	"pntmces_txt_o5": { "anim_type": "offset", "easing": "linear", "duration": 0.03, "from": [-3, -5], "to": [5, 3], "next": "@hud.pntmces_txt_o6" },
+	"pntmces_txt_o6": { "anim_type": "offset", "easing": "linear", "duration": 0.03, "from": [5, 3], "to": [-5, -2], "next": "@hud.pntmces_txt_o7" },
+	"pntmces_txt_o7": { "anim_type": "offset", "easing": "linear", "duration": 0.03, "from": [-5, -2], "to": [2, -5], "next": "@hud.pntmces_txt_o8" },
+	"pntmces_txt_o8": { "anim_type": "offset", "easing": "linear", "duration": 0.03, "from": [2, -5], "to": [0, 0], "next": "@hud.pntmces_txt_w" },
+	"pntmces_title_overlay": {
+		"type": "panel",
+		"anchor_from": "center",
+		"anchor_to": "center",
+		"size": ["100%", "100%"],
+		"layer": 8,
+		"alpha": 1,
+		"bindings": [
+			{ "binding_type": "global", "binding_name": "#hud_title_text_string" },
+			{
+				"binding_type": "view",
+				"source_property_name": "(('%.8s' * #hud_title_text_string) = 'pntmces.')",
+				"target_property_name": "#visible"
+			}
+		],
+		"controls": [
+			{
+				"pntmces_huntoverlay": {
+					"type": "image",
+					"texture": "textures/pntmcstalkers/stalkers/screens/pntmchuntoverlay",
+					"anchor_from": "center",
+					"anchor_to": "center",
+					"size": ["100%", "100%"],
+					"fill": true,
+					"$fit_to_width": true,
+					"layer": 1,
+					"alpha": 0.85,
+					"anims": ["@hud.pntmces_ov_w"],
+					"bindings": [
+						{ "binding_type": "global", "binding_name": "#hud_title_text_string" },
+						{
+							"binding_type": "view",
+							"source_property_name": "(('%.8s' * #hud_title_text_string) = 'pntmces.')",
+							"target_property_name": "#visible"
+						}
+					]
+				}
+			},
+			{
+				"pntmces_title_wrap": {
+					"type": "panel",
+					"anchor_from": "center",
+					"anchor_to": "center",
+					"offset": [0, 0],
+					"size": ["100%", "100%"],
+					"layer": 1,
+					"clips_children": false,
+					"controls": [
+						{
+							"pntmces_donothide": {
+								"type": "image",
+								"texture": "textures/pntmcstalkers/stalkers/screens/donothidetext_evilstalker",
+								"anchor_from": "center",
+								"anchor_to": "center",
+								"size": ["64%", "36%"],
+								"fill": true,
+								"layer": 2,
+								"anims": ["@hud.pntmces_txt_w"]
+							}
+						}
+					]
+				}
+			}
+		]
+	}
+}

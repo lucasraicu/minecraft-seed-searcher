@@ -1,0 +1,36 @@
+{
+  "status": "DEVELOPMENT_ARTIFACT_CONSISTENCY_PASS_NOT_FULL_GOAL_COMPLETE",
+  "date": "2026-10-27",
+  "mainSha256": "5c370c840032e9e15720cc7f50c4fa28b78eb41da813e015037ff7c976ac7cf2",
+  "sourceInputs": 173,
+  "artifacts": [
+    {
+      "archive": "Central_Bank_Economy.mcaddon",
+      "sha256": "c47b5a05d74b9d365c984916ba7903d12d3e145bbaf9ce2c4814ade489bcd7ce",
+      "compiledMainEntriesVerified": 1
+    },
+    {
+      "archive": "Central_Bank_Economy_BDS.zip",
+      "sha256": "c0221e1b8db7d5a658e6581a821b7d6bc491473bbe73669a9f9c0465c61ffd1a",
+      "compiledMainEntriesVerified": 1
+    },
+    {
+      "archive": "economy_bp.mcpack",
+      "sha256": "dbb50a2a30b153b99dc503f01449ca7df3c66bdafb828e5065e49413dc62975e",
+      "compiledMainEntriesVerified": 1
+    },
+    {
+      "archive": "economy_rp.mcpack",
+      "sha256": "d8fca0fc8208ed812a0cd2d9cfc3971d7503f73af5c8ec1e59a6c57369100b24",
+      "compiledMainEntriesVerified": 0
+    }
+  ],
+  "compatibilityArchives": 5,
+  "unchangedSinceReceipts": true,
+  "productionCombatLogEnabled": false,
+  "phoneIpadTested": false,
+  "day0MapsPopulated": false,
+  "nativeRuntimeUsedSeconds": 5742.72,
+  "nativeRuntimeCapSeconds": 5957.79,
+  "nativeRunGrantsRemaining": 0
+}

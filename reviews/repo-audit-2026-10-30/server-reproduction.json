@@ -1,0 +1,7 @@
+{
+  "temporaryUnavailable": "HELD",
+  "afterRecoveryTick": "HELD",
+  "serviceAvailable": false,
+  "afterManualReconcile": "READY",
+  "actorsCreated": 1
+}

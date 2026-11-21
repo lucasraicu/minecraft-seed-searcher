@@ -1,0 +1,146 @@
+{
+  "status": "FAIL",
+  "diagnostic_only_not_gate_qualification": true,
+  "stage": "256-account initial tree construction before measured transaction",
+  "failure": "10010ms watchdog in computeChecksum -> allocatePageKey -> packNode -> buildTreeFromEntries -> initFreshChunked",
+  "final_receipt": null,
+  "completed_sample_events": [
+    {
+      "event": "sample_end",
+      "population": 16,
+      "sample": 0,
+      "full_transaction_ms": 98,
+      "intent_commit_ms": 25,
+      "final_commit_ms": 73,
+      "writes_count": 16,
+      "bytes_written": 18892,
+      "tick_delta": 1
+    },
+    {
+      "event": "sample_end",
+      "population": 16,
+      "sample": 1,
+      "full_transaction_ms": 75,
+      "intent_commit_ms": 27,
+      "final_commit_ms": 48,
+      "writes_count": 13,
+      "bytes_written": 14454,
+      "tick_delta": 1
+    },
+    {
+      "event": "sample_end",
+      "population": 16,
+      "sample": 2,
+      "full_transaction_ms": 92,
+      "intent_commit_ms": 33,
+      "final_commit_ms": 59,
+      "writes_count": 13,
+      "bytes_written": 14722,
+      "tick_delta": 1
+    },
+    {
+      "event": "sample_end",
+      "population": 16,
+      "sample": 3,
+      "full_transaction_ms": 92,
+      "intent_commit_ms": 34,
+      "final_commit_ms": 58,
+      "writes_count": 13,
+      "bytes_written": 15050,
+      "tick_delta": 1
+    },
+    {
+      "event": "sample_end",
+      "population": 16,
+      "sample": 4,
+      "full_transaction_ms": 118,
+      "intent_commit_ms": 32,
+      "final_commit_ms": 86,
+      "writes_count": 15,
+      "bytes_written": 19639,
+      "tick_delta": 1
+    },
+    {
+      "event": "population_end",
+      "population": 16,
+      "targets_met": false,
+      "summary": {
+        "full_tx_p50": 92,
+        "full_tx_p95": 114,
+        "full_tx_max": 118,
+        "avg_writes": 14,
+        "avg_bytes": 16551.4
+      }
+    },
+    {
+      "event": "sample_end",
+      "population": 64,
+      "sample": 0,
+      "full_transaction_ms": 86,
+      "intent_commit_ms": 15,
+      "final_commit_ms": 70,
+      "writes_count": 18,
+      "bytes_written": 18599,
+      "tick_delta": 1
+    },
+    {
+      "event": "sample_end",
+      "population": 64,
+      "sample": 1,
+      "full_transaction_ms": 59,
+      "intent_commit_ms": 16,
+      "final_commit_ms": 42,
+      "writes_count": 15,
+      "bytes_written": 13506,
+      "tick_delta": 1
+    },
+    {
+      "event": "sample_end",
+      "population": 64,
+      "sample": 2,
+      "full_transaction_ms": 66,
+      "intent_commit_ms": 19,
+      "final_commit_ms": 47,
+      "writes_count": 15,
+      "bytes_written": 13774,
+      "tick_delta": 1
+    },
+    {
+      "event": "sample_end",
+      "population": 64,
+      "sample": 3,
+      "full_transaction_ms": 63,
+      "intent_commit_ms": 19,
+      "final_commit_ms": 44,
+      "writes_count": 15,
+      "bytes_written": 14102,
+      "tick_delta": 1
+    },
+    {
+      "event": "sample_end",
+      "population": 64,
+      "sample": 4,
+      "full_transaction_ms": 86,
+      "intent_commit_ms": 22,
+      "final_commit_ms": 64,
+      "writes_count": 18,
+      "bytes_written": 16684,
+      "tick_delta": 1
+    },
+    {
+      "event": "population_end",
+      "population": 64,
+      "targets_met": false,
+      "summary": {
+        "full_tx_p50": 66,
+        "full_tx_p95": 86,
+        "full_tx_max": 86,
+        "avg_writes": 16.2,
+        "avg_bytes": 15333
+      }
+    }
+  ],
+  "live_world_modified": false,
+  "native_receipt_path": "cow_native_result.json",
+  "remaining_known_correctness_findings": "COW_INDEPENDENT_REVIEW_FINDINGS.md"
+}

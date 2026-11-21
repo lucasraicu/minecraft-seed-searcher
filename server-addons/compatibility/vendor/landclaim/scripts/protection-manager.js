@@ -1,5 +1,6 @@
-import { world, system } from "@minecraft/server";
+import { world, system, PlayerPermissionLevel } from "@minecraft/server";
 import { ALL_DATA, isStorageReady, saveAllData, getClaimAt, getPlayerData } from "./database.js";
+import { isBankClaim, isAuthorizedBankFixtureBlock, isVerifiedBankZone } from "./bank-bridge.js";
 import { INSPECTOR_TOOL, CLICK_DELAY_MS, PROTECTED_BLOCKS, CLAIM_DEPTH, DEFAULT_CLAIM_TOOL, SHOW_BORDER_PARTICLES_ON_ENTRY, HEAL_IN_CLAIMS } from "./config.js";
 import { isAdmin, visualizeClaim } from "./utils.js";
 import { MessageFormData } from "@minecraft/server-ui";
@@ -188,10 +189,33 @@ export function initializeProtection() {
             return;
         }
 
+        // Native operators may interact in civic structures without obtaining
+        // claim-tool/admin demolition permissions.
+        if (isBankClaim(claim) && player.playerPermissionLevel === PlayerPermissionLevel.Operator) return;
+
         const isOwner = claim.owner === player.name;
         const isMember = claim.members && claim.members.includes(player.name);
         const canBypass = isAdmin(player);
         if (isOwner || isMember || canBypass) {
+            return;
+        }
+
+        if (isBankClaim(claim)) {
+            try {
+                if (itemStack?.typeId && ['minecraft:ender_pearl', 'minecraft:chorus_fruit', 'minecraft:wind_charge', 'minecraft:flint_and_steel', 'minecraft:fire_charge', 'minecraft:lava_bucket'].includes(itemStack.typeId)) {
+                    ev.cancel = true;
+                    system.run(() => showHudNotice(player, `§cUse of this item is prohibited in '${claim.name}'.`));
+                    return;
+                }
+                if (!isAuthorizedBankFixtureBlock(block, claim)) {
+                    ev.cancel = true;
+                    system.run(() => showHudNotice(player, `§cInteraction is disabled in '${claim.name}'.`));
+                    return;
+                }
+            } catch (err) {
+                ev.cancel = true;
+                return;
+            }
             return;
         }
 
@@ -236,10 +260,17 @@ export function initializeProtection() {
 
     world.beforeEvents.explosion.subscribe(event => {
         const allowedBlocks = event.getImpactedBlocks().filter(block => {
+            const inBank = isVerifiedBankZone(block.location, block.dimension.id);
+            if (inBank) return false;
             const claim = getClaimAt(block.location, block.dimension.id);
+            if (claim && isBankClaim(claim)) return false;
             return isStorageReady() ? !claim : block.dimension.id !== "minecraft:overworld";
         });
-        event.setImpactedBlocks(allowedBlocks);
+        if (typeof event.setImpactedBlocks === 'function') {
+            event.setImpactedBlocks(allowedBlocks);
+        } else if (allowedBlocks.length < event.getImpactedBlocks().length) {
+            event.cancel = true;
+        }
     });
 
     world.beforeEvents.entityHurt.subscribe(event => {
@@ -247,12 +278,29 @@ export function initializeProtection() {
         const attacker = event.damageSource?.damagingEntity;
         if (victim?.typeId !== "minecraft:player" || attacker?.typeId !== "minecraft:player") return;
         const claim = getClaimAt(victim.location, victim.dimension.id);
+        if (claim && isBankClaim(claim)) return;
         if ((!isStorageReady() && victim.dimension.id === "minecraft:overworld") || claim?.flags?.pvp === false) event.cancel = true;
     });
+
+    if (world.beforeEvents?.itemUse?.subscribe) {
+        world.beforeEvents.itemUse.subscribe(ev => {
+            const { source: player, itemStack } = ev;
+            if (!itemStack?.typeId || !player) return;
+            const claim = getClaimAt(player.location, player.dimension.id);
+            if (claim && isBankClaim(claim)) {
+                if (isAdmin(player)) return;
+                if (['minecraft:ender_pearl', 'minecraft:chorus_fruit', 'minecraft:wind_charge', 'minecraft:flint_and_steel', 'minecraft:fire_charge', 'minecraft:lava_bucket'].includes(itemStack.typeId)) {
+                    ev.cancel = true;
+                    system.run(() => showHudNotice(player, `§cUse of this item is prohibited in '${claim.name}'.`));
+                }
+            }
+        });
+    }
 
     system.runInterval(() => {
         if (!isStorageReady()) return;
         for (const player of Array.from(world.getPlayers())) {
+            if (!player?.isValid) continue;
             const claim = getClaimAt(player.location, player.dimension.id);
 
             if (HEAL_IN_CLAIMS && claim) {
@@ -266,6 +314,7 @@ export function initializeProtection() {
     system.runInterval(() => {
         if (!isStorageReady()) return;
         for (const player of Array.from(world.getPlayers())) {
+            if (!player?.isValid) continue;
             const playerName = player.name;
             const currentClaim = getClaimAt(player.location, player.dimension.id);
 
@@ -287,13 +336,38 @@ export function initializeProtection() {
                 lastKnownClaim.owner !== currentClaim?.owner ||
                 (lastKnownClaim.dimension || "minecraft:overworld") !== (currentClaim?.dimension || "minecraft:overworld");
 
+            // Central Bank uses the front-door welcome dialog. Keep the shared
+            // sounds at the actual doors; suppress claim chimes, titles and smoke.
+            const central = claim => claim?.owner === 'Server' && claim.name === 'Central Bank';
+            if ((central(currentClaim)||currentClaim?.civicManaged===true) && (!lastKnownClaim || isDifferentClaim)) {
+                playerLocationCache.set(playerName, currentClaim);
+                continue;
+            }
+            if ((central(lastKnownClaim)||lastKnownClaim?.civicManaged===true) && !currentClaim) {
+                playerLocationCache.set(playerName, currentClaim);
+                continue;
+            }
+
             if (!lastKnownClaim && currentClaim) {
                 const claimHeader = `§e~ Entering '${currentClaim.name}' (${currentClaim.owner}) ~`;
+                const defaultWelcome = isBankClaim(currentClaim)
+                    ? "Protected Zone: No destruction, block breaking, or teleportation."
+                    : `Welcome to ${currentClaim.name}!`;
                 const welcome = (currentClaim.welcomeMessage && currentClaim.welcomeMessage.trim().length > 0)
                     ? currentClaim.welcomeMessage.trim()
-                    : `Welcome to ${currentClaim.name}!`;
+                    : defaultWelcome;
                 showHudNotice(player, `${claimHeader}\n§f${welcome}`);
-                player.playSound('random.orb', { pitch: 1.0, volume: 0.5 });
+                if (isBankClaim(currentClaim) && player.onScreenDisplay?.setTitle) {
+                    try {
+                        player.onScreenDisplay.setTitle(`§6${currentClaim.name}§r`, {
+                            subtitle: `§f${welcome}`,
+                            fadeInDuration: 10,
+                            stayDuration: 60,
+                            fadeOutDuration: 20
+                        });
+                    } catch (_) {}
+                }
+                player.playSound(currentClaim.owner === 'Server' ? 'note.bell' : 'random.orb', { pitch: currentClaim.owner === 'Server' ? 1.15 : 1.0, volume: 0.45 });
 
                 {
                     visualizeClaim(player.dimension, { ...currentClaim.min, y: player.location.y }, { ...currentClaim.max, y: player.location.y });
@@ -303,16 +377,29 @@ export function initializeProtection() {
                 if (!lastKnownClaim.muteMessages) {
                     const message = lastKnownClaim.farewellMessage || `§a~ Leaving '${lastKnownClaim.name}' ~`;
                     showHudNotice(player, message);
-                    player.playSound('random.orb', { pitch: 0.5, volume: 0.5 });
+                    player.playSound(lastKnownClaim.owner === 'Server' ? 'note.bell' : 'random.orb', { pitch: lastKnownClaim.owner === 'Server' ? 0.8 : 0.5, volume: 0.45 });
                 }
             }
             else if (lastKnownClaim && currentClaim && isDifferentClaim) {
                 const claimHeader = `§e~ Entering '${currentClaim.name}' (${currentClaim.owner}) ~`;
+                const defaultWelcome = isBankClaim(currentClaim)
+                    ? "Protected Zone: No destruction, block breaking, or teleportation."
+                    : `Welcome to ${currentClaim.name}!`;
                 const welcome = (currentClaim.welcomeMessage && currentClaim.welcomeMessage.trim().length > 0)
                     ? currentClaim.welcomeMessage.trim()
-                    : `Welcome to ${currentClaim.name}!`;
+                    : defaultWelcome;
                 showHudNotice(player, `${claimHeader}\n§f${welcome}`);
-                player.playSound('random.orb', { pitch: 1.0, volume: 0.5 });
+                if (isBankClaim(currentClaim) && player.onScreenDisplay?.setTitle) {
+                    try {
+                        player.onScreenDisplay.setTitle(`§6${currentClaim.name}§r`, {
+                            subtitle: `§f${welcome}`,
+                            fadeInDuration: 10,
+                            stayDuration: 60,
+                            fadeOutDuration: 20
+                        });
+                    } catch (_) {}
+                }
+                player.playSound(currentClaim.owner === 'Server' ? 'note.bell' : 'random.orb', { pitch: currentClaim.owner === 'Server' ? 1.15 : 1.0, volume: 0.45 });
 
                 {
                     visualizeClaim(player.dimension, { ...currentClaim.min, y: player.location.y }, { ...currentClaim.max, y: player.location.y });

@@ -1,0 +1,261 @@
+--- 
++++ 
+@@ -35,10 +35,10 @@
+         case "stats": system.run(() => showStatisticsMenu(player)); break;
+         case "info":
+-            const claim = getClaimAt(player.location);
++            const claim = getClaimAt(player.location, player.dimension.id);
+             if (claim) {
+                 const sizeX = claim.max.x - claim.min.x + 1;
+                 const sizeZ = claim.max.z - claim.min.z + 1;
+                 const membersString = claim.members && claim.members.length > 0 ? claim.members.join(', ') : "None";
+-                const body = `Owner: ${claim.owner}\nSize: ${sizeX}x${sizeZ}\nMembers: ${membersString}\nPublished: ${claim.isPublished ? "§aYes" : "§cNo"}`;
++                const body = `Owner: ${claim.owner}\nCoordinates: (${claim.min.x}, ${claim.min.z}) to (${claim.max.x}, ${claim.max.z})\nSize: ${sizeX}x${sizeZ}\nMembers: ${membersString}\nPublished: ${claim.isPublished ? "§aYes" : "§cNo"}`;
+ 
+                 system.run(() => new MessageFormData().title(`Info: ${claim.name}`).body(body).button1("Close").button2("Okay").show(player));
+@@ -68,5 +68,5 @@
+     const sizeX = claim.max.x - claim.min.x + 1;
+     const sizeZ = claim.max.z - claim.min.z + 1;
+-    const body = `Owner: ${claim.owner}\nSize: ${sizeX}x${sizeZ}\nPublished: ${claim.isPublished ? "§aYes" : "§cNo"}`;
++    const body = `Owner: ${claim.owner}\nCoordinates: (${claim.min.x}, ${claim.min.z}) to (${claim.max.x}, ${claim.max.z})\nSize: ${sizeX}x${sizeZ}\nPublished: ${claim.isPublished ? "§aYes" : "§cNo"}`;
+     const form = new ActionFormData().title(`Manage: ${claim.name}`).body(body);
+     const publishButtonText = claim.isPublished ? "§cUnpublish Claim\n§8Make private" : "§aPublish Claim\n§8Make visible to public";
+@@ -74,6 +74,4 @@
+     form.button(publishButtonText);
+     form.button("Set Custom Messages\n§8Entry & Exit texts");
+-    form.button("Teleport\n§8Warp to claim center");
+-    form.button("Set Teleport Point\n§8Set warp to here");
+     form.button("Visualize Area\n§8Show particles at border");
+     form.button("Manage Flags\n§8PvP, TNT, Interaction");
+@@ -89,5 +87,5 @@
+     let selection = res.selection;
+ 
+-    if (res.canceled || selection === 12) {
++    if (res.canceled || selection === 10) {
+         if (fromAdmin) {
+             if (claim.owner === 'Server') return system.run(() => showServerClaimsList(player));
+@@ -99,39 +97,21 @@
+     switch (selection) {
+         case 0:
+-            if (!claim.tpPoint) {
+-                player.sendMessage("§cYou must set a teleport point before you can publish a claim.");
+-            } else {
+-                claim.isPublished = !claim.isPublished;
+-                saveAllData();
+-                player.sendMessage(claim.isPublished ? "§aYour claim is now published!" : "§eYour claim is no longer published.");
+-            }
++            claim.isPublished = !claim.isPublished;
++            saveAllData();
++            player.sendMessage(claim.isPublished ? "§aYour claim is now published!" : "§eYour claim is no longer published.");
+             system.run(() => showClaimEditor(player, claim, fromAdmin, adminContext));
+             break;
+         case 1: system.run(() => showManageMessagesMenu(player, claim, fromAdmin, adminContext)); break;
+         case 2:
+-            const tp = claim.tpPoint;
+-            if (!tp || typeof tp.x !== 'number' || typeof tp.y !== 'number' || typeof tp.z !== 'number') {
+-                player.sendMessage("§cThis claim does not have a valid teleport point. Please set one.");
+-                return system.run(() => showClaimEditor(player, claim, fromAdmin, adminContext));
+-            }
+-            player.teleport(tp);
+-            break;
+-        case 3:
+-            claim.tpPoint = { x: player.location.x, y: player.location.y, z: player.location.z };
+-            saveAllData();
+-            player.sendMessage("§aTeleport point set to your exact current location!");
+-            system.run(() => showClaimEditor(player, claim, fromAdmin, adminContext));
+-            break;
+-        case 4:
+             visualizeClaim(player.dimension, { ...claim.min, y: player.location.y }, { ...claim.max, y: player.location.y });
+             system.run(() => showClaimEditor(player, claim, fromAdmin, adminContext));
+             break;
+-        case 5: system.run(() => manageFlags(player, claim, fromAdmin, adminContext)); break;
+-        case 6: system.run(() => manageClaimMembers(player, claim, fromAdmin, adminContext)); break;
+-        case 7: system.run(() => manageClaimBans(player, claim, fromAdmin, adminContext)); break;
+-        case 8: system.run(() => showClaimLogs(player, claim, fromAdmin, adminContext)); break;
+-        case 9: system.run(() => renameClaim(player, claim, fromAdmin, adminContext)); break;
+-        case 10: system.run(() => transferClaimMenu(player, claim, fromAdmin, adminContext)); break;
+-        case 11: system.run(() => deleteClaim(player, claim, fromAdmin, adminContext)); break;
++        case 3: system.run(() => manageFlags(player, claim, fromAdmin, adminContext)); break;
++        case 4: system.run(() => manageClaimMembers(player, claim, fromAdmin, adminContext)); break;
++        case 5: system.run(() => manageClaimBans(player, claim, fromAdmin, adminContext)); break;
++        case 6: system.run(() => showClaimLogs(player, claim, fromAdmin, adminContext)); break;
++        case 7: system.run(() => renameClaim(player, claim, fromAdmin, adminContext)); break;
++        case 8: system.run(() => transferClaimMenu(player, claim, fromAdmin, adminContext)); break;
++        case 9: system.run(() => deleteClaim(player, claim, fromAdmin, adminContext)); break;
+     }
+ }
+@@ -145,5 +125,5 @@
+ 
+     const form = new ModalFormData().title("Transfer Ownership")
+-        .dropdown("Select a player to give this claim to:", allPlayers);
++        .dropdown("Select a player to give this claim to:", allPlayers, { defaultValueIndex: 0 });
+ 
+     const res = await forceShow(player, form);
+@@ -203,11 +183,10 @@
+     if (!claim.flags) claim.flags = {};
+     if (typeof claim.flags.interact !== 'boolean') claim.flags.interact = false;
+-    if (typeof claim.flags.tnt !== 'boolean') claim.flags.tnt = false;
++    claim.flags.tnt = false;
+     if (typeof claim.flags.pvp !== 'boolean') claim.flags.pvp = false;
+     const form = new ActionFormData().title("Manage Flags").body("Click a flag to toggle its status on or off.");
+     const interactStatus = claim.flags.interact ? "§aAllowed" : "§cDenied";
+     form.button(`Non-member Interaction\n§rStatus: ${interactStatus}`);
+-    const tntStatus = claim.flags.tnt ? "§aAllowed" : "§cDenied";
+-    form.button(`§cTNT Explosions\n§rStatus: ${tntStatus}`);
++    form.button("§cTNT Explosions\n§rStatus: §cDenied (Server Enforced)");
+     const pvpStatus = claim.flags.pvp ? "§aAllowed" : "§cDenied";
+     form.button(`§4Player vs. Player (PvP)\n§rStatus: ${pvpStatus}`);
+@@ -217,5 +196,7 @@
+     switch (res.selection) {
+         case 0: claim.flags.interact = !claim.flags.interact; break;
+-        case 1: claim.flags.tnt = !claim.flags.tnt; break;
++        case 1:
++            player.sendMessage("§cTNT explosions are permanently disabled by server policy.");
++            break;
+         case 2: claim.flags.pvp = !claim.flags.pvp; break;
+     }
+@@ -224,15 +205,34 @@
+ }
+ 
+-async function showManageMessagesMenu(player, claim, fromAdmin, adminContext) {
++async function showManageMessagesMenu(player, claim, fromAdmin, adminContext, draft = null) {
++    const defaultWelcome = draft ? draft.welcome : (claim.welcomeMessage || `Welcome to ${claim.name}!`);
++    const defaultFarewell = draft ? draft.farewell : (claim.farewellMessage || "");
+     const form = new ModalFormData().title("Set Custom Messages")
+-        .toggle("Mute Entry/Exit Actionbar Messages", claim.muteMessages || false)
+-        .textField("Welcome Message (shows on enter)", "Leave blank for default", claim.welcomeMessage || "")
+-        .textField("Farewell Message (shows on leave)", "Leave blank for default", claim.farewellMessage || "");
++        .textField("Welcome Message (required, shows on enter):", "Enter welcome message", { defaultValue: defaultWelcome })
++        .textField("Farewell Message (optional, shows on leave):", "Leave blank for none", { defaultValue: defaultFarewell });
+     const res = await forceShow(player, form);
+     if (res.canceled) return system.run(() => showClaimEditor(player, claim, fromAdmin, adminContext));
+ 
+-    claim.muteMessages = res.formValues[0];
+-    claim.welcomeMessage = res.formValues[1] || null;
+-    claim.farewellMessage = res.formValues[2] || null;
++    const rawWelcome = typeof res.formValues?.[0] === 'string' ? res.formValues[0] : "";
++    const rawFarewell = typeof res.formValues?.[1] === 'string' ? res.formValues[1] : "";
++    const trimmedWelcome = rawWelcome.trim();
++    const trimmedFarewell = rawFarewell.trim();
++
++    if (trimmedWelcome.length === 0) {
++        player.sendMessage("§cWelcome message cannot be empty. Please enter a valid message.");
++        return system.run(() => showManageMessagesMenu(player, claim, fromAdmin, adminContext, { welcome: rawWelcome, farewell: rawFarewell }));
++    }
++    if (trimmedWelcome.length > 100) {
++        player.sendMessage("§cWelcome message cannot exceed 100 characters.");
++        return system.run(() => showManageMessagesMenu(player, claim, fromAdmin, adminContext, { welcome: rawWelcome, farewell: rawFarewell }));
++    }
++    if (trimmedFarewell.length > 100) {
++        player.sendMessage("§cFarewell message cannot exceed 100 characters.");
++        return system.run(() => showManageMessagesMenu(player, claim, fromAdmin, adminContext, { welcome: rawWelcome, farewell: rawFarewell }));
++    }
++
++    delete claim.muteMessages;
++    claim.welcomeMessage = trimmedWelcome;
++    claim.farewellMessage = trimmedFarewell.length > 0 ? trimmedFarewell : null;
+     saveAllData();
+     player.sendMessage("§aMessage settings updated!");
+@@ -240,14 +240,20 @@
+ }
+ 
+-async function renameClaim(player, claim, fromAdmin, adminContext) {
+-    const form = new ModalFormData().title("Rename Claim").textField("Enter a new name for the claim:", "Claim Name", claim.name);
+-    const res = await forceShow(player, form);
+-    if (res.canceled || !res.formValues?.[0]) return system.run(() => showClaimEditor(player, claim, fromAdmin, adminContext));
+-    const newName = res.formValues[0];
+-    if (!newName || newName.trim().length === 0) {
++async function renameClaim(player, claim, fromAdmin, adminContext, draftName = null) {
++    const defaultName = draftName !== null ? draftName : claim.name;
++    const form = new ModalFormData().title("Rename Claim").textField("Enter a new name for the claim:", "Claim Name", { defaultValue: defaultName });
++    const res = await forceShow(player, form);
++    if (res.canceled) return system.run(() => showClaimEditor(player, claim, fromAdmin, adminContext));
++    const rawName = typeof res.formValues?.[0] === 'string' ? res.formValues[0] : "";
++    const trimmedName = rawName.trim();
++    if (trimmedName.length === 0) {
+         player.sendMessage("§cClaim name cannot be empty. Please try again.");
+-        return system.run(() => renameClaim(player, claim, fromAdmin, adminContext));
+-    }
+-    claim.name = newName.trim();
++        return system.run(() => renameClaim(player, claim, fromAdmin, adminContext, rawName));
++    }
++    if (trimmedName.length > 32) {
++        player.sendMessage("§cClaim name cannot exceed 32 characters. Please try again.");
++        return system.run(() => renameClaim(player, claim, fromAdmin, adminContext, rawName));
++    }
++    claim.name = trimmedName;
+     saveAllData();
+     player.sendMessage("§aClaim successfully renamed!");
+@@ -301,5 +307,5 @@
+     const form = new ModalFormData().title("Add Member");
+     const names = candidates.map(p => p.name);
+-    form.dropdown("Select Player to Add:", names);
++    form.dropdown("Select Player to Add:", names, { defaultValueIndex: 0 });
+ 
+     const res = await forceShow(player, form);
+@@ -373,5 +379,5 @@
+     const form = new ModalFormData().title("Ban Online Player");
+     const names = banCandidates.map(p => p.name);
+-    form.dropdown("Select Player to Ban:", names);
++    form.dropdown("Select Player to Ban:", names, { defaultValueIndex: 0 });
+ 
+     const res = await forceShow(player, form);
+@@ -385,5 +391,5 @@
+         const targetPlayer = allPlayers.find(p => p.name === selectedName);
+         if (targetPlayer) {
+-            const tClaim = getClaimAt(targetPlayer.location);
++            const tClaim = getClaimAt(targetPlayer.location, targetPlayer.dimension.id);
+             if (tClaim && tClaim.id === claim.id) {
+                 const centerX = (claim.min.x + claim.max.x) / 2;
+@@ -418,5 +424,5 @@
+ 
+ export async function showPublishedClaimsList(player) {
+-    const publishedClaims = ALL_DATA.claims.filter(c => c.isPublished && c.tpPoint);
++    const publishedClaims = ALL_DATA.claims.filter(c => c.isPublished);
+     const form = new ActionFormData().title("Published Claims");
+     if (publishedClaims.length === 0) {
+@@ -430,5 +436,5 @@
+             const score = claim.upvotes.length - claim.downvotes.length;
+             const scoreColor = score > 0 ? "§a" : score < 0 ? "§c" : "§7";
+-            form.button(`§f${claim.name}§r\n§7Owner: ${claim.owner} | §b${claim.visitors.length} Visits | Score: ${scoreColor}${score}`);
++            form.button(`§f${claim.name}§r [${claim.min.x}, ${claim.min.z}]\n§7Owner: ${claim.owner} | §b${claim.visitors.length} Visits | Score: ${scoreColor}${score}`);
+         });
+     }
+@@ -445,28 +451,14 @@
+     const sizeX = claim.max.x - claim.min.x + 1;
+     const sizeZ = claim.max.z - claim.min.z + 1;
+-    const body = `Owner: ${claim.owner}\nSize: ${sizeX}x${sizeZ} blocks\n\n§bUnique Visitors: ${claim.visitors.length}\n§aUpvotes: ${claim.upvotes.length} §8| §cDownvotes: ${claim.downvotes.length}`;
++    const body = `Owner: ${claim.owner}\nCoordinates: (${claim.min.x}, ${claim.min.z}) to (${claim.max.x}, ${claim.max.z})\nSize: ${sizeX}x${sizeZ} blocks\n\n§bUnique Visitors: ${claim.visitors.length}\n§aUpvotes: ${claim.upvotes.length} §8| §cDownvotes: ${claim.downvotes.length}`;
+     const form = new ActionFormData().title(claim.name).body(body);
+-    form.button("§aTeleport to this Claim");
+     form.button("§2Vote Up");
+     form.button("§cVote Down");
+     form.button("§8Back to List");
+     const res = await forceShow(player, form);
+-    if (res.canceled || res.selection === 3) return system.run(() => showPublishedClaimsList(player));
++    if (res.canceled || res.selection === 2) return system.run(() => showPublishedClaimsList(player));
+     const playerName = player.name;
+     switch (res.selection) {
+         case 0:
+-            const tp = claim.tpPoint;
+-            if (!tp || typeof tp.x !== 'number' || typeof tp.y !== 'number' || typeof tp.z !== 'number') {
+-                player.sendMessage("§cThis claim has an invalid teleport point. Cannot teleport.");
+-                return system.run(() => showPublishedClaimInfo(player, claim));
+-            }
+-            if (playerName !== claim.owner && !claim.visitors.includes(playerName)) {
+-                claim.visitors.push(playerName);
+-                saveAllData();
+-            }
+-            player.teleport(tp);
+-            player.sendMessage(`§aTeleporting to '${claim.name}'...`);
+-            break;
+-        case 1:
+             if (playerName === claim.owner) {
+                 player.sendMessage("§cYou cannot vote on your own claim.");
+@@ -480,5 +472,5 @@
+             }
+             return system.run(() => showPublishedClaimInfo(player, claim));
+-        case 2:
++        case 1:
+             if (playerName === claim.owner) {
+                 player.sendMessage("§cYou cannot vote on your own claim.");

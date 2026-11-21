@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "containerRunning": true,
+  "changedPacks": 2,
+  "changedFiles": 2,
+  "exactInstalledPacksVerified": 19,
+  "pairedBackupFilesVerified": 4775,
+  "bothWorldPackListsMatch": true,
+  "worldDataUnchangedWhileStopped": true,
+  "startupErrors": [],
+  "healthy": true,
+  "invariantHolds": true,
+  "discrepancyCoins": 0,
+  "candidateSha256": "77693c9aca8dec899daf0d4ebc5a51e21d8adedaf7d2e347042dbe990391d323",
+  "pairedBackup": "/Users/lucasraicu/Downloads/minecraft-framework-1.26.60.6-test-20261028/admin-block-edit-rollout-20261029-d13b4a3826/paired-before",
+  "operatorBlockOverrideInstalled": true,
+  "clientBlockEditingObserved": false
+}

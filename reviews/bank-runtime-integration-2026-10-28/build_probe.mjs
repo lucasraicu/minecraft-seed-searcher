@@ -1,0 +1,4 @@
+import {createRequire} from 'node:module';import {dirname,resolve} from 'node:path';import {fileURLToPath} from 'node:url';import {writeFileSync,readFileSync} from 'node:fs';import {createHash} from 'node:crypto';
+const dir=dirname(fileURLToPath(import.meta.url)),root=resolve(dir,'../..'),req=createRequire(resolve(root,'server-addons/economy/package.json'));
+const result=req('esbuild').buildSync({entryPoints:[resolve(dir,'native_probe.ts')],outfile:resolve(dir,'native_probe_bundle.js'),bundle:true,format:'esm',platform:'neutral',target:'es2022',external:['@minecraft/server','@minecraft/server-ui','@minecraft/server-gametest'],metafile:true});
+const inputs=Object.fromEntries(Object.keys(result.metafile.inputs).map(p=>[p,createHash('sha256').update(readFileSync(p)).digest('hex')]));writeFileSync(resolve(dir,'NATIVE_FROZEN_INPUTS.json'),JSON.stringify(inputs,null,2)+'\n');

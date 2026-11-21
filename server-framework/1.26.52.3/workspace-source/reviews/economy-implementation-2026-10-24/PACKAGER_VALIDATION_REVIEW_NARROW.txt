@@ -1,0 +1,235 @@
+def validate_mcstructure_data(data: bytes, base_dir: Path | None = None) -> dict:
+    if not isinstance(data, (bytes, bytearray)):
+        raise ValueError("MCStructure data must be bytes")
+    reader_cls = _load_nbt_reader(base_dir)
+    reader = reader_cls(bytes(data), tolerant=False)
+    root_parsed = reader.parse_root(strict_eof=True)
+    nbt = unwrap_root(root_parsed)
+    if not isinstance(nbt, dict):
+        raise ValueError("MCStructure root tag must be a TAG_Compound dictionary")
+
+    fmt_ver = compound_get(nbt, "format_version")
+    fmt_ver = unwrap_value(fmt_ver)
+    if fmt_ver != 2:
+        raise ValueError(f"MCStructure format_version must be 2, got {fmt_ver}")
+
+    size_raw = compound_get(nbt, "size")
+    if not isinstance(size_raw, (list, tuple)) or len(size_raw) != 3:
+        raise ValueError(f"MCStructure size must be 3 ints, got {size_raw}")
+    size = [unwrap_value(x) for x in size_raw]
+    if not all(isinstance(x, int) for x in size):
+        raise ValueError(f"MCStructure size entries must be ints, got {size}")
+    if size != CANONICAL_DIMENSIONS:
+        raise ValueError(f"MCStructure dimensions mismatch: expected {CANONICAL_DIMENSIONS}, got {size}")
+
+    origin_raw = compound_get(nbt, "structure_world_origin")
+    if not isinstance(origin_raw, (list, tuple)) or len(origin_raw) != 3:
+        raise ValueError(f"MCStructure structure_world_origin must be 3 ints, got {origin_raw}")
+    origin = [unwrap_value(x) for x in origin_raw]
+    if not all(isinstance(x, int) for x in origin):
+        raise ValueError(f"MCStructure structure_world_origin entries must be ints, got {origin}")
+
+    structure = compound_get(nbt, "structure")
+    if not isinstance(structure, (dict, tuple)):
+        raise ValueError("MCStructure missing 'structure' compound")
+
+    palette_comp = compound_get(structure, "palette")
+    default_pal = compound_get(palette_comp, "default")
+    palette = compound_get(default_pal, "block_palette")
+    if not isinstance(palette, (list, tuple)) or len(palette) == 0:
+        raise ValueError("MCStructure missing or empty block_palette")
+    palette_size = len(palette)
+
+    block_indices = compound_get(structure, "block_indices")
+    if not isinstance(block_indices, (list, tuple)) or len(block_indices) == 0:
+        raise ValueError("MCStructure missing or invalid block_indices")
+
+    vol = size[0] * size[1] * size[2]
+    if vol != CANONICAL_VOLUME:
+        raise ValueError(f"Expected canonical volume {CANONICAL_VOLUME}, got {vol}")
+
+    for layer_idx, layer_raw in enumerate(block_indices):
+        layer = unwrap_value(layer_raw)
+        if not isinstance(layer, (list, tuple)):
+            raise ValueError(f"Block indices layer {layer_idx} is not a list/tuple")
+        if len(layer) != vol:
+            raise ValueError(f"Block indices layer {layer_idx} length {len(layer)} != volume {vol}")
+        for idx_raw in layer:
+            idx = unwrap_value(idx_raw)
+            if not isinstance(idx, int):
+                raise ValueError(f"Block index in layer {layer_idx} is not an int: {idx}")
+            if idx != -1 and not (0 <= idx < palette_size):
+                raise ValueError(f"Block index {idx} out of palette bounds [0, {palette_size - 1}]")
+
+    entities = compound_get(structure, "entities") or []
+    entities = unwrap_value(entities)
+
+    return {
+        "format_version": fmt_ver,
+        "size": size,
+        "structure_world_origin": origin,
+        "palette_count": palette_size,
+        "entities_count": len(entities) if isinstance(entities, (list, tuple)) else 0,
+    }
+
+
+def load_and_verify_provenance(economy_dir: Path) -> tuple[dict, bytes]:
+    prov_path = economy_dir / "generated" / "bank-provenance.json"
+    if not prov_path.is_file():
+        raise ValueError(f"Missing canonical bank provenance file: {prov_path}")
+    try:
+        prov = json.loads(prov_path.read_text(encoding="utf-8"))
+    except Exception as e:
+        raise ValueError(f"Failed to parse bank provenance JSON: {e}")
+
+    required_fields = ["candidate_sha256", "size", "dimensions", "runtime_load_verified"]
+    for req in required_fields:
+        if req not in prov:
+            raise ValueError(f"bank-provenance.json missing required field '{req}'")
+
+    if prov.get("runtime_load_verified") is not True:
+        raise ValueError("bank-provenance.json runtime_load_verified must be true")
+
+    if prov.get("dimensions") != CANONICAL_DIMENSIONS:
+        raise ValueError(f"bank-provenance.json dimensions expected {CANONICAL_DIMENSIONS}, got {prov.get('dimensions')}")
+
+    native_export = prov.get("native_bds_export")
+    if native_export is True:
+        pass
+    else:
+        if prov.get("geometry_verified") is not True:
+            raise ValueError("Reconstructed provenance requires geometry_verified == true")
+        if prov.get("intact_prefix_preserved") is not True:
+            raise ValueError("Reconstructed provenance requires intact_prefix_preserved == true")
+        src_raw = prov.get("source_raw_sha256") or prov.get("source_world_sha256")
+        if src_raw != EXPECTED_ORIGINAL_BANK_SHA256:
+            raise ValueError(
+                f"Provenance source raw SHA mismatch: expected {EXPECTED_ORIGINAL_BANK_SHA256}, got {src_raw}"
+            )
+
+    bank_path = economy_dir / "generated" / "bank.mcstructure"
+    if not bank_path.is_file():
+        raise ValueError(f"Missing canonical bank structure file: {bank_path}")
+    bank_bytes = bank_path.read_bytes()
+
+    if len(bank_bytes) != prov["size"]:
+        raise ValueError(f"Canonical bank size mismatch: provenance {prov['size']} != actual {len(bank_bytes)}")
+    if len(bank_bytes) != EXPECTED_BANK_SIZE:
+        raise ValueError(f"Canonical bank size mismatch: expected {EXPECTED_BANK_SIZE} != actual {len(bank_bytes)}")
+
+    actual_sha = compute_sha256(bank_bytes)
+    if actual_sha != prov["candidate_sha256"]:
+        raise ValueError(f"Canonical bank SHA256 mismatch: provenance {prov['candidate_sha256']} != actual {actual_sha}")
+    if actual_sha != EXPECTED_BANK_SHA256:
+        raise ValueError(f"Canonical bank SHA256 mismatch: expected {EXPECTED_BANK_SHA256} != actual {actual_sha}")
+
+    validate_mcstructure_data(bank_bytes, base_dir=economy_dir)
+    return prov, bank_bytes
+
+
+def load_and_verify_qualification(economy_dir: Path) -> dict:
+    qual_path = economy_dir / "generated" / "qualification.json"
+    if not qual_path.is_file():
+        raise ValueError(f"Missing required release qualification report: {qual_path}")
+    try:
+        qual = json.loads(qual_path.read_text(encoding="utf-8"))
+    except Exception as e:
+        raise ValueError(f"Failed to parse qualification JSON: {e}")
+
+    for req in ["release_status", "passed_checks", "remaining_checks"]:
+        if req not in qual:
+            raise ValueError(f"qualification.json missing required schema field: {req}")
+
+    if not isinstance(qual["passed_checks"], list) or not isinstance(qual["remaining_checks"], list):
+        raise ValueError("qualification.json passed_checks and remaining_checks must be lists")
+
+    status = str(qual["release_status"]).strip().lower()
+    if status not in ("candidate", "ready", "rc", "ga", "production", "release"):
+        raise ValueError(f"Invalid release_status in qualification.json: {qual['release_status']}")
+
+    if status in ("ready", "ga", "production", "release") and len(qual["remaining_checks"]) > 0:
+        raise ValueError("Release status 'ready' requires remaining_checks to be empty")
+
+    return qual
+
+
+def should_exclude(rel: Path) -> bool:
+    for part in rel.parts:
+        if part in EXCLUDED_NAMES or part.startswith(".env"):
+            return True
+    if rel.suffix.lower() in EXCLUDED_EXTS:
+        return True
+    return False
+
+
+def write_zip_entry(zf: zipfile.ZipFile, arcname: str, data: bytes) -> None:
+    zinfo = zipfile.ZipInfo(filename=arcname, date_time=FIXED_ZIP_DATETIME)
+    zinfo.compress_type = zipfile.ZIP_DEFLATED
+    zinfo.external_attr = STANDARD_FILE_PERMS
+    zinfo.create_system = 3
+    zf.writestr(zinfo, data, compresslevel=9)
+
+
+def add_dir_to_zip(zf: zipfile.ZipFile, source_dir: Path, archive_prefix: str = "", is_bp: bool = False) -> None:
+    entries = []
+    for root, _, files in os.walk(source_dir):
+        for f in files:
+            p = Path(root) / f
+            rel = p.relative_to(source_dir)
+            if should_exclude(rel):
+                continue
+            posix_rel = rel.as_posix()
+            if is_bp and posix_rel == "structures/bank.mcstructure":
+                continue
+            entries.append((posix_rel, p))
+    entries.sort(key=lambda x: x[0])
+    for posix_rel, p in entries:
+        arcname = f"{archive_prefix}/{posix_rel}".lstrip("/")
+        write_zip_entry(zf, arcname, p.read_bytes())
+
+
+def validate_zip_safety(zf: zipfile.ZipFile, archive_name: str) -> list[str]:
+    infolist = zf.infolist()
+    if not infolist:
+        raise ValueError(f"Archive {archive_name} is empty")
+    namelist = [info.filename for info in infolist]
+    if len(namelist) != len(set(namelist)):
+        raise ValueError(f"Duplicate entry paths detected in archive {archive_name}")
+
+    total_uncompressed = 0
+    for info in infolist:
+        name = info.filename
+        if name.startswith("/") or name.startswith("\\"):
+            raise ValueError(f"Security: leading slash in entry: {name}")
+        if len(name) >= 2 and name[1] == ":" and name[0].isalpha():
+            raise ValueError(f"Security: Windows drive letter in entry: {name}")
+        if "\\" in name:
+            raise ValueError(f"Security: backslash not permitted in zip entry: {name}")
+        parts = Path(name).parts
+        if ".." in parts or any(part == ".." for part in name.split("/")):
+            raise ValueError(f"Security: directory traversal '..' in entry: {name}")
+        if (info.external_attr >> 16) & 0o170000 == 0o120000:
+            raise ValueError(f"Security: symlink entry not permitted: {name}")
+        if info.flag_bits & 0x1:
+            raise ValueError(f"Security: encrypted entry not permitted: {name}")
+        total_uncompressed += info.file_size
+        if info.file_size > 1024 and info.file_size / max(info.compress_size, 1) > MAX_COMPRESSION_RATIO:
+            raise ValueError(f"Security: suspicious compression ratio in entry {name}")
+
+    if total_uncompressed > MAX_UNCOMPRESSED_SIZE:
+        raise ValueError(f"Security: uncompressed size ({total_uncompressed} bytes) exceeds limit ({MAX_UNCOMPRESSED_SIZE}) in {archive_name}")
+
+    for name in namelist:
+        if name.endswith("structures/bank.mcstructure"):
+            raise ValueError(
+                f"Malformed original bank structure found in archive {archive_name}:{name}; "
+                "original baseline bank must never be distributed!"
+            )
+
+    corrupted = zf.testzip()
+    if corrupted:
+        raise ValueError(f"Archive {archive_name} CRC-32 check failed on entry: {corrupted}")
+
+    return namelist
+
+

@@ -1,0 +1,62 @@
+{
+  "container": "economy-mobile-test-20261024",
+  "before_bundle_sha256": "7320fa2110ac9f77665f8e11ac60daaeece133671f4ce092ea74646e6cc10506",
+  "after_bundle_sha256": "ebbacfa13e7a8adb2b0cce296810ccca7c601980a8349007eb5c80d5bd722961",
+  "source_files": [
+    "server-addons/economy/src/gameplay/portable_items.ts",
+    "server-addons/economy/tests/gameplay/portable_items_test.ts"
+  ],
+  "tests": "gameplay134PASS/typecheckPASS",
+  "release_checks": [
+    "build",
+    "validate:pack",
+    "package",
+    "verify:dist"
+  ],
+  "started_utc": "2026-10-25T08:17:21.505355+00:00",
+  "backup": "/Users/lucasraicu/Downloads/minecraft-economy-mobile-test-20261024/backup-before-portable-issuance-20261025T081722Z",
+  "stopped_cleanly": true,
+  "verification": {
+    "running": true,
+    "startup_no_errors": true,
+    "economy": {
+      "healthy": true,
+      "invariantHolds": true,
+      "discrepancyCoins": 0,
+      "commissioned": false,
+      "maintenance": true,
+      "totalAccounts": 2,
+      "totalCoins": 0,
+      "reserveDiamonds": 0,
+      "activeStalls": 0,
+      "activeLots": 0,
+      "quarantineCount": 0,
+      "pendingQuarantineCount": 0,
+      "currentGeneration": 7,
+      "shardCount": 6,
+      "warnings": [],
+      "tick": 791286,
+      "commandsRegistered": true,
+      "chatAliasesAvailable": true,
+      "bankStructureHash": "2c5f18278afa3ecd7c02190899827fa480239550ae0532ba2dfd22b13023e2b7"
+    },
+    "join": {
+      "name": "Economy Mobile Test",
+      "protocol": 2193,
+      "version": "1.26.52",
+      "level": "Bank",
+      "players": 0,
+      "maxPlayers": 10,
+      "gameType": 0
+    },
+    "only_installed_changes": [
+      "behavior_packs/pack_8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d/scripts/main.js"
+    ],
+    "pack_config_files_compared": 4348,
+    "both_accounts_operator": true,
+    "new_items_verified_in_live_inventory": [],
+    "device_item_use_drop_death_testing": "Pending actual client interaction; no claim of completed manual QA",
+    "grave_regressions": "58PASS",
+    "verified_utc": "2026-10-25T08:17:56.061335+00:00"
+  }
+}

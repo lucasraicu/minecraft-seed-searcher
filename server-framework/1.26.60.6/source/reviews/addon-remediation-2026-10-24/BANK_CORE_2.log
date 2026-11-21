@@ -1,0 +1,11 @@
+[core_check] Starting validation...
+[core_check] tsconfig: /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tsconfig.core.json
+[core_check] Running strict TypeScript type checking...
+[core_check] TypeScript type check failed with 7 error(s):
+  /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/engine_earnings_test.ts:13:20 - Property 'adminGive' does not exist on type 'EconomyEngine<MockItemStack>'.
+  /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/engine_earnings_test.ts:39:56 - Expected 2-3 arguments, but got 4.
+  /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/engine_earnings_test.ts:60:56 - Expected 2-3 arguments, but got 4.
+  /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/engine_earnings_test.ts:61:22 - Property 'adminGive' does not exist on type 'EconomyEngine<MockItemStack>'.
+  /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/engine_earnings_test.ts:62:22 - Property 'adminTake' does not exist on type 'EconomyEngine<MockItemStack>'.
+  /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/engine_earnings_test.ts:65:25 - Property 'adminGive' does not exist on type 'EconomyEngine<MockItemStack>'.
+  /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/engine_earnings_test.ts:108:56 - Expected 2-3 arguments, but got 4.

@@ -1,0 +1,18 @@
+{
+	"format_version": "1.10.0",
+	"render_controllers": {
+		"controller.render.pntmc_only_head": {
+			"arrays": {
+				"textures": {
+					"Array.skins": ["Texture.onlyhead1", "Texture.onlyhead2", "Texture.little"]
+				},
+				"geometries": {
+					"Array.geos": ["Geometry.head", "Geometry.head", "Geometry.little"]
+				}
+			},
+			"geometry": "Array.geos[math.clamp(query.property('pntmc:skin'), 0, 2)]",
+			"materials": [{ "*": "Material.default" }],
+			"textures": ["Array.skins[math.clamp(query.property('pntmc:skin'), 0, 2)]"]
+		}
+	}
+}

@@ -1,0 +1,13 @@
+{
+  "started": true,
+  "server_variant_loaded": true,
+  "relay_authenticated_sync": true,
+  "errors": [],
+  "economy": {
+    "healthy": true,
+    "invariantHolds": true,
+    "discrepancyCoins": 0,
+    "commissioned": false
+  },
+  "lan_signaling_http": "HTTP/1.1 404 Not Found"
+}

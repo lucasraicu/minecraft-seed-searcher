@@ -1,0 +1,51 @@
+{
+  "task_id": "69ffceaca7d5",
+  "role": "code",
+  "state": "failed",
+  "created": 1792953506.820145,
+  "updated": 1792953526.5939,
+  "worker_id": "gemini-2",
+  "objective": "Explicit Gemini High reasoning. APPROVED IMPLEMENTATION Stage0 persistence-envelope qualification prototype; no feature coding beyond owned prototypes until benchmark gates. User approved consolidated plans/tuning, read IMPLEMENTATION_APPROVAL.md. Full task-scoped coding: native read/search snapshot",
+  "result": {
+    "worker_id": "gemini-2",
+    "model": "gemini-3.8-flash-high",
+    "reasoning_effort": "high",
+    "error": "Dependency smoke command 0 failed; inspect preflight.json",
+    "failure_phase": "preflight",
+    "completed": 1792953526.592351,
+    "preflight": {
+      "status": "failed",
+      "phase": "smoke",
+      "permission_mode": "implementation",
+      "stages": [
+        {
+          "stage": "static",
+          "status": "passed"
+        },
+        {
+          "stage": "access",
+          "exit_status": 0,
+          "stdout_tail": "{\"reads\": [\"reviews/manual-bank-setup-2026-10-25/IMPLEMENTATION_APPROVAL.md\", \"reviews/manual-bank-setup-2026-10-25/ALL_SYSTEMS_RELEASE_PLAN.md\", \"server-addons/economy/src/core/storage.ts\", \"reviews/all-systems-execution-2026-10-25/worker_check.py\", \"server-addons/economy/tools/bedrock/harness.py\"], \"writes\": [\"server-addons/economy/tools/qualification/persistence_envelope.mjs\", \"server-addons/economy/tools/bedrock/persistence_envelope_probe.js\", \"server-addons/economy/tests/qualification/persistence_envelope_test.mjs\", \"reviews/all-systems-execution-2026-10-25/persistence_probe_bundle.js\", \"reviews/all-systems-execution-2026-10-25/STAGE0_PERSISTENCE_PROTOCOL.md\"], \"git_write_denied\": true}\n",
+          "stderr_tail": ""
+        },
+        {
+          "stage": "smoke",
+          "command_index": 0,
+          "exit_status": 1,
+          "stdout_tail": "",
+          "stderr_tail": "Traceback (most recent call last):\n  File \"/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/69ffceaca7d5/workspace/reviews/all-systems-execution-2026-10-25/worker_check.py\", line 119, in <module>\n    if __name__=='__main__':raise SystemExit(main())\n                                             ~~~~^^\n  File \"/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/69ffceaca7d5/workspace/reviews/all-systems-execution-2026-10-25/worker_check.py\", line 117, in main\n    return runtime_check(action)\n  File \"/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/69ffceaca7d5/workspace/reviews/all-systems-execution-2026-10-25/worker_check.py\", line 42, in runtime_check\n    shutil.copyfileobj(src,out)\n    ~~~~~~~~~~~~~~~~~~^^^^^^^^^\n  File \"/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/shutil.py\", line 204, in copyfileobj\n    fdst_write(buf)\n    ~~~~~~~~~~^^^^^\nOSError: [Errno 27] File too large\n"
+        }
+      ],
+      "started": 1792953520.8671958,
+      "command_index": 0,
+      "error": "PreflightError: Dependency smoke command 0 failed; inspect preflight.json",
+      "completed": 1792953526.591477
+    },
+    "resource_usage": {
+      "peak_process_tree_rss_bytes": 64319488
+    }
+  },
+  "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/69ffceaca7d5",
+  "needs_codex_review": true,
+  "integration_status": "not_integrated"
+}

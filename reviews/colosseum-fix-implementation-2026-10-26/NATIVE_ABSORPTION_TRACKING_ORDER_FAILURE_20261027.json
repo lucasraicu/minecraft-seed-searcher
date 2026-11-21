@@ -1,0 +1,199 @@
+{
+  "status": "FAIL",
+  "run_id": "f6bdac795554",
+  "image": "bedrock-verification-poc:1.26.52.3",
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "native-absorption-tracking-v1",
+    "status": "PASS",
+    "cases": [
+      {
+        "id": "deplete-and-lethal",
+        "events": [
+          {
+            "kind": "grant",
+            "type": "minecraft:absorption",
+            "eventAmplifier": 0,
+            "eventDuration": 600,
+            "actualAmplifier": 0,
+            "actualDuration": 600
+          },
+          {
+            "kind": "hit",
+            "eventDamage": 3,
+            "rawHealth": 17,
+            "finalHealth": 20,
+            "absorbed": 3
+          },
+          {
+            "kind": "hit",
+            "eventDamage": 20,
+            "rawHealth": 0,
+            "finalHealth": 1,
+            "absorbed": 1
+          },
+          {
+            "kind": "hit",
+            "eventDamage": 2,
+            "rawHealth": -1,
+            "finalHealth": 0,
+            "absorbed": 1
+          }
+        ],
+        "deaths": 1
+      },
+      {
+        "id": "shorter-same-level-refresh",
+        "events": [
+          {
+            "kind": "grant",
+            "type": "minecraft:absorption",
+            "eventAmplifier": 0,
+            "eventDuration": 600,
+            "actualAmplifier": 0,
+            "actualDuration": 600
+          },
+          {
+            "kind": "hit",
+            "eventDamage": 3,
+            "rawHealth": 17,
+            "finalHealth": 20,
+            "absorbed": 3
+          },
+          {
+            "kind": "hit",
+            "eventDamage": 3,
+            "rawHealth": 17,
+            "finalHealth": 20,
+            "absorbed": 3
+          }
+        ],
+        "deaths": 0
+      },
+      {
+        "id": "ignored-lower-level",
+        "events": [
+          {
+            "kind": "grant",
+            "type": "minecraft:absorption",
+            "eventAmplifier": 1,
+            "eventDuration": 600,
+            "actualAmplifier": 1,
+            "actualDuration": 600
+          },
+          {
+            "kind": "hit",
+            "eventDamage": 5,
+            "rawHealth": 15,
+            "finalHealth": 20,
+            "absorbed": 5
+          },
+          {
+            "kind": "hit",
+            "eventDamage": 4,
+            "rawHealth": 16,
+            "finalHealth": 20,
+            "absorbed": 4
+          }
+        ],
+        "deaths": 0
+      },
+      {
+        "id": "stronger-upgrade",
+        "events": [
+          {
+            "kind": "grant",
+            "type": "minecraft:absorption",
+            "eventAmplifier": 0,
+            "eventDuration": 600,
+            "actualAmplifier": 0,
+            "actualDuration": 600
+          },
+          {
+            "kind": "hit",
+            "eventDamage": 3,
+            "rawHealth": 17,
+            "finalHealth": 20,
+            "absorbed": 3
+          },
+          {
+            "kind": "hit",
+            "eventDamage": 7,
+            "rawHealth": 13,
+            "finalHealth": 20,
+            "absorbed": 7
+          },
+          {
+            "kind": "hit",
+            "eventDamage": 2,
+            "rawHealth": 18,
+            "finalHealth": 20,
+            "absorbed": 2
+          }
+        ],
+        "deaths": 0
+      },
+      {
+        "id": "same-tick-hits",
+        "events": [
+          {
+            "kind": "grant",
+            "type": "minecraft:absorption",
+            "eventAmplifier": 1,
+            "eventDuration": 600,
+            "actualAmplifier": 1,
+            "actualDuration": 600
+          },
+          {
+            "kind": "hit",
+            "eventDamage": 5,
+            "rawHealth": 15
+          },
+          {
+            "kind": "hit",
+            "eventDamage": 4,
+            "rawHealth": 16,
+            "finalHealth": 19,
+            "absorbed": 3
+          }
+        ],
+        "deaths": 0
+      }
+    ],
+    "errors": [],
+    "liveWorldModified": false,
+    "observationsOnly": true
+  },
+  "errors": [
+    "log_fatal_pattern: [2026-10-27 10:39:10:606 ERROR] [Scripting] [Economy Bedrock Probe Pack] Error: Missing before-hit record    at after (probe.js:21)"
+  ],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 24.68,
+    "cumulative_sec": 4900.3,
+    "cap_sec": 5257.79,
+    "exceeded": false,
+    "campaign_id": "combat-finance-capabilities-2026-10-26"
+  },
+  "campaign": "combat-finance-capabilities-2026-10-26",
+  "timeoutSeconds": 60,
+  "maximumAdditionalBudgetSeconds": 900,
+  "usedAutomatedSeconds": 4875.62,
+  "budgetPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/budget.json",
+  "bundleSha256": "b9e77bb749a0429072618553e57d7bc7050325b651ffb72088e75ac3ef846e36",
+  "baseLevelSha256": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729",
+  "approvalRecorded": true,
+  "liveWorldModified": false,
+  "pairedBackupPath": null,
+  "restoredBackupPath": null,
+  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/combat-capabilities-c4f25c0066",
+  "clientRenderingQualified": false,
+  "graveLogoutCustodyQualified": false,
+  "silentStalkerQualified": false
+}

@@ -107,7 +107,7 @@ describe('EconomyEngine - Stalls and Shop Listings', () => {
       x: 0,
       y: 64,
       z: 0,
-    });
+    }, { tier: 20 });
 
     const inv = inventory.getOrCreateInventory('merchant_alice');
     // Add a full stack of 64 iron ingots

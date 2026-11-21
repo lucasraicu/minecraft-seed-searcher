@@ -1,0 +1,156 @@
+{
+  "status": "FAIL",
+  "run_id": "124188f43b71",
+  "image": "bedrock-verification-poc:1.26.52.3",
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "native-damage-order-v1",
+    "status": "FAIL",
+    "cases": [
+      {
+        "mode": "heal-after-hurt",
+        "damage": 100,
+        "events": [
+          {
+            "kind": "before",
+            "damage": 100,
+            "health": -80
+          },
+          {
+            "kind": "after-hurt",
+            "damage": 100,
+            "health": 0
+          },
+          {
+            "kind": "health",
+            "old": 20,
+            "new": -80
+          },
+          {
+            "kind": "death"
+          }
+        ],
+        "deaths": 1,
+        "healAttempted": true,
+        "health": 0,
+        "item": "minecraft:diamond_sword"
+      },
+      {
+        "mode": "heal-health-change",
+        "damage": 100,
+        "events": [
+          {
+            "kind": "before",
+            "damage": 100,
+            "health": -80
+          },
+          {
+            "kind": "after-hurt",
+            "damage": 100,
+            "health": 0
+          },
+          {
+            "kind": "health",
+            "old": 20,
+            "new": -80
+          },
+          {
+            "kind": "death"
+          }
+        ],
+        "deaths": 1,
+        "healAttempted": true,
+        "health": 0,
+        "item": "minecraft:diamond_sword"
+      },
+      {
+        "mode": "zero-before",
+        "damage": 25,
+        "absorption": true,
+        "events": [
+          {
+            "kind": "before",
+            "damage": 25,
+            "health": -5
+          },
+          {
+            "kind": "after-hurt",
+            "damage": 0,
+            "health": 20
+          },
+          {
+            "kind": "health",
+            "old": 20,
+            "new": 20
+          }
+        ],
+        "deaths": 0,
+        "health": 20,
+        "item": "minecraft:diamond_sword"
+      },
+      {
+        "mode": "observe",
+        "damage": 25,
+        "absorption": true,
+        "events": [
+          {
+            "kind": "before",
+            "damage": 25,
+            "health": -5
+          },
+          {
+            "kind": "after-hurt",
+            "damage": 25,
+            "health": 3
+          },
+          {
+            "kind": "health",
+            "old": 20,
+            "new": 3
+          }
+        ],
+        "deaths": 0,
+        "health": 3,
+        "item": "minecraft:diamond_sword"
+      }
+    ],
+    "errors": [
+      "InvalidArgumentError: Invalid value passed to argument [0]. 'qualification:minimum_health' is not a valid entity type."
+    ],
+    "observationsOnly": true,
+    "liveWorldModified": false
+  },
+  "errors": [
+    "InvalidArgumentError: Invalid value passed to argument [0]. 'qualification:minimum_health' is not a valid entity type.",
+    "Native damage-order observations incomplete"
+  ],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 12.55,
+    "cumulative_sec": 4863.23,
+    "cap_sec": 5257.79,
+    "exceeded": false,
+    "campaign_id": "combat-finance-capabilities-2026-10-26"
+  },
+  "campaign": "combat-finance-capabilities-2026-10-26",
+  "timeoutSeconds": 60,
+  "maximumAdditionalBudgetSeconds": 900,
+  "usedAutomatedSeconds": 4850.68,
+  "budgetPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/budget.json",
+  "bundleSha256": "80719e391a822682da721b376a9815568077b926780a7aca59e5dc28f45d1aa6",
+  "baseLevelSha256": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729",
+  "approvalRecorded": true,
+  "liveWorldModified": false,
+  "pairedBackupPath": null,
+  "restoredBackupPath": null,
+  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/combat-capabilities-81a5a98a1a",
+  "clientRenderingQualified": false,
+  "graveLogoutCustodyQualified": false,
+  "silentStalkerQualified": false
+}

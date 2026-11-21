@@ -1,0 +1,65 @@
+{
+  "status": "FAIL",
+  "run_id": "bae551bfa7c6",
+  "image": "bedrock-verification-poc:1.26.52.3",
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "native-installed-arena-combat-v1",
+    "status": "FAIL",
+    "checks": {},
+    "errors": [
+      "Error: Insufficient royal treasury reserve to back hunt: required 250, available 0"
+    ],
+    "observations": [],
+    "physicalCheckpointInputQualified": false,
+    "fullSpectatorProtectionQualified": false,
+    "clientRenderingQualified": false,
+    "qualificationFixture": true,
+    "liveWorldModified": false
+  },
+  "errors": [
+    "Error: Insufficient royal treasury reserve to back hunt: required 250, available 0",
+    "Native installed arena combat integration incomplete"
+  ],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 17.35,
+    "cumulative_sec": 5282.31,
+    "cap_sec": 5557.79,
+    "exceeded": false,
+    "campaign_id": "combat-finance-capabilities-2026-10-26"
+  },
+  "campaign": "combat-finance-capabilities-2026-10-26",
+  "timeoutSeconds": 60,
+  "maximumAdditionalBudgetSeconds": 1200,
+  "usedAutomatedSeconds": 5264.96,
+  "budgetPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/budget.json",
+  "bundleSha256": "f40c13ea2a8329c7597c6d9b0dd3785d0fa7c9a8de2620fefbfeb0e3f8716c4a",
+  "baseLevelSha256": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729",
+  "approvalRecorded": true,
+  "liveWorldModified": false,
+  "itemAssetsSha256": {
+    "bank_card.json": "e9dd90582bf5bbe4c2e48150618f34aec444d2ae59b93afa4e2526f3be24dfdb",
+    "bounty_compass.json": "0580c7a3534190eb7d0e143c04759937290d57ef5dba53974b760922b8f10b3a"
+  },
+  "graveOverlaySha256": {
+    "server-addons/compatibility/vendor/grave/manifest.json": "acc8f63d2990a826b2139c291982064ffde1cdf034f331b29dd2d4f0156b51a8",
+    "server-addons/compatibility/vendor/grave/scripts/arena-respawn.js": "6afb9602e1a8de49129b13f4b70a8f78047f92e7d5b1e876dab32bfc8fb5224e",
+    "server-addons/compatibility/vendor/grave/scripts/grave-recovery-menu.js": "cfe02bbc797b5044d840d5e90de3e250dbcfc1671332529d8eb86b7871e93c85",
+    "server-addons/compatibility/vendor/grave/scripts/grave-recovery.js": "63c72e70b4b9e1df2ebe0855ab7d75b7fc8db827589818baf4da792a9c464f9c",
+    "server-addons/compatibility/vendor/grave/scripts/grave.js": "abfa202eda366c368a5c9ce44b883d2a57b031e252bdf909eb96188750186424"
+  },
+  "gravePublisherArchiveSha256": "ea5bfc500f47c8bf08b75c0e49ff77aba3401d20c62f66e38700614b4ccb1e6f",
+  "pairedBackupPath": null,
+  "restoredBackupPath": null,
+  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/combat-capabilities-377f598b91",
+  "clientRenderingQualified": false,
+  "graveLogoutCustodyQualified": false,
+  "silentStalkerQualified": false
+}

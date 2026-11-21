@@ -1,0 +1,13 @@
+{
+  "storage_failed_task": "9571202d30c9",
+  "storage_denied_argv": "raw python3 -c search persistence_envelope.mjs for econ_ret/ret_0/manifestId",
+  "storage_owned_source_changes": 0,
+  "repair": "cow-inspect bounded wrapper includes needed envelope search; envelope added as context",
+  "storage_retry": "0b2852518f6d",
+  "vendor_failed_task": "6e7e509671f9",
+  "vendor_provider_exit": 0,
+  "vendor_actual_denied_actions": [],
+  "vendor_recovery": "4owned baseline hashes verified, reviewed manually; failedstatepreserved",
+  "vendor_followup": "ffc2db98a922",
+  "no_auth_quota_errors": true
+}

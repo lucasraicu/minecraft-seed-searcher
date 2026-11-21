@@ -1,0 +1,709 @@
+FILE server-policy.js
+/**
+ * Authoritative Server World Border Policy & Hardening Module
+ *
+ * Implements strict survival world-border policy:
+ * - Overworld: half-extent 64 chunks (1024 blocks), width 2048 blocks.
+ * - Nether: half-extent 32 chunks (512 blocks), width 1024 blocks, independent (followOverworld=false).
+ *   Note: 8:1 Nether coordinate mapping does NOT force Nether border to 128 blocks; 512 is preserved.
+ * - End: no arbitrary new limit (preserves configured / default settings).
+ * - Center coordinates: preserved across config loads (not silently reset to 0); admin setup supported.
+ * - Ordinary player bypass: disallowed via tags, UI, or settings in survival mode.
+ * - Safe return: loaded terrain validation, persisted valid in-bounds position fallback,
+ *   validated spawn fallback, and fail-safe retry (never teleports into blocks/lava/void).
+ * - Interaction prevention: strict before-event cancellation for block breaking, block interaction,
+ *   block placement, entity interaction, entity attacks, and item usage outside the border.
+ * - Riding resolution: dismounts player before corrective teleport to prevent vehicle desync.
+ * - Portal loop prevention: prevents infinite oscillation between Nether and Overworld portals.
+ *
+ * Engine Latency Semantics:
+ * In the Minecraft Bedrock Script API (@minecraft/server), player movement, dimension change,
+ * and spawn provide ONLY after-events (world.afterEvents.playerDimensionChange, playerSpawn)
+ * or polling (system.runInterval); there are NO pre-event cancellation hooks (e.g. beforePlayerMove).
+ * Consequently, there is an unavoidable after-event engine latency between the engine completing
+ * the transition/movement and the script detecting the out-of-bounds position to issue a corrective
+ * teleport. However, because ALL block and entity interactions offer beforeEvents with event.cancel=true,
+ * this policy cancels every interaction attempt outside the border, completely eliminating any
+ * gameplay or economy exploit window during that latency.
+ *
+ * @module server-policy
+ */
+
+import { PlayerPermissionLevel, GameMode } from '@minecraft/server';
+import { CHUNK_SIZE } from './constants.js';
+
+export const SERVER_BORDER_POLICY = {
+    overworld: {
+        sizeChunks: 64, // 1024 blocks half-extent (2048 total width)
+        enabled: true,
+        action: 'teleport',
+        preventInteraction: true,
+    },
+    nether: {
+        sizeChunks: 32, // 512 blocks half-extent (1024 total width)
+        followOverworld: false, // Independent Nether border; 8:1 portal mapping does not force 128
+        enabled: true,
+        action: 'teleport',
+        preventInteraction: true,
+    },
+};
+
+/**
+ * Apply authoritative server policy onto the manager configuration.
+ * Preserves configured center coordinates (centerX, centerZ) without silently resetting them.
+ * Does not impose arbitrary limits on the End.
+ *
+ * @param {Record<string, any>} config - Configuration object with dimension keys
+ * @returns {Record<string, any>} Updated config
+ */
+export function applyServerBorderPolicy(config) {
+    if (!config) return config;
+
+    // Overworld: 64 chunks half-extent, enabled, teleport, prevent interaction
+    if (config.overworld) {
+        const savedX = config.overworld.centerX;
+        const savedZ = config.overworld.centerZ;
+        config.overworld.enabled = SERVER_BORDER_POLICY.overworld.enabled;
+        config.overworld.sizeChunks = SERVER_BORDER_POLICY.overworld.sizeChunks;
+        config.overworld.action = SERVER_BORDER_POLICY.overworld.action;
+        config.overworld.preventInteraction = SERVER_BORDER_POLICY.overworld.preventInteraction;
+        config.overworld.centerX = typeof savedX === 'number' && Number.isFinite(savedX) ? savedX : 0;
+        config.overworld.centerZ = typeof savedZ === 'number' && Number.isFinite(savedZ) ? savedZ : 0;
+        delete config.overworld.resize;
+    }
+
+    // Nether: 32 chunks half-extent, independent, enabled, teleport, prevent interaction
+    if (config.nether) {
+        const savedX = config.nether.centerX;
+        const savedZ = config.nether.centerZ;
+        config.nether.enabled = SERVER_BORDER_POLICY.nether.enabled;
+        config.nether.sizeChunks = SERVER_BORDER_POLICY.nether.sizeChunks;
+        config.nether.followOverworld = SERVER_BORDER_POLICY.nether.followOverworld;
+        config.nether.action = SERVER_BORDER_POLICY.nether.action;
+        config.nether.preventInteraction = SERVER_BORDER_POLICY.nether.preventInteraction;
+        config.nether.centerX = typeof savedX === 'number' && Number.isFinite(savedX) ? savedX : 0;
+        config.nether.centerZ = typeof savedZ === 'number' && Number.isFinite(savedZ) ? savedZ : 0;
+        delete config.nether.resize;
+    }
+
+    // End: retains configured/default settings; no arbitrary new limit
+    return config;
+}
+
+/**
+ * Determine whether a player is permitted to bypass the world border.
+ * Authoritative survival policy: ordinary players CANNOT bypass via tags, UI, or settings.
+ * Only verified operators or creative/spectator players explicitly on the whitelist are permitted.
+ *
+ * @param {import('@minecraft/server').Player} player
+ * @param {Set<string>} whitelistLookup
+ * @returns {boolean}
+ */
+export function isPlayerBypassPermitted(player, whitelistLookup) {
+    if (!player || !player.isValid) return false;
+
+    // Check operator privileges or non-survival creative/spectator mode
+    const permLevel = player.playerPermissionLevel;
+    const isOp = permLevel === PlayerPermissionLevel?.Operator ||
+                 permLevel === 2 ||
+                 player.isOp?.() === true;
+
+    let gameMode = null;
+    try {
+        gameMode = player.getGameMode?.();
+    } catch {}
+
+    const isPrivileged = isOp ||
+        gameMode === GameMode?.creative ||
+        gameMode === GameMode?.spectator ||
+        gameMode === 'creative' ||
+        gameMode === 'spectator';
+
+    // Ordinary survival players cannot bypass under any circumstances
+    if (!isPrivileged) return false;
+
+    // Privileged operators/creative players must also be explicitly whitelisted
+    const name = String(player.name ?? '').toLowerCase();
+    return whitelistLookup ? whitelistLookup.has(name) : false;
+}
+
+/**
+ * Check if a block represents a dangerous hazard that players must not be landed in or on.
+ *
+ * @param {import('@minecraft/server').Block|null|undefined} block
+ * @returns {boolean} True if hazardous
+ */
+export function isHazardousBlock(block) {
+    if (!block) return false;
+    const typeId = block.typeId || '';
+
+    // Lava and liquid hazards
+    if (block.isLiquid && typeId !== 'minecraft:water' && typeId !== 'minecraft:flowing_water') {
+        return true;
+    }
+
+    // Fire, magma, and portals (portals cause infinite teleport loops)
+    if (typeId.includes('fire') ||
+        typeId === 'minecraft:magma_block' ||
+        typeId.includes('portal') ||
+        typeId.includes('gateway') ||
+        typeId === 'minecraft:lava' ||
+        typeId === 'minecraft:flowing_lava') {
+        return true;
+    }
+
+    return false;
+}
+
+/**
+ * Check if a block can be safely stood in (feet or head space).
+ *
+ * @param {import('@minecraft/server').Block|null|undefined} block
+ * @returns {boolean}
+ */
+export function isPassableSpace(block) {
+    if (!block) return false;
+    if (isHazardousBlock(block)) return false;
+    if (block.isAir) return true;
+    if (block.isLiquid) {
+        return block.typeId === 'minecraft:water' || block.typeId === 'minecraft:flowing_water';
+    }
+    try {
+        return typeof block.canBeDestroyedByLiquidSpread === 'function' &&
+            block.canBeDestroyedByLiquidSpread('Water');
+    } catch {
+        return false;
+    }
+}
+
+/**
+ * Check if a block is solid, non-hazardous ground that can support a standing player.
+ *
+ * @param {import('@minecraft/server').Block|null|undefined} block
+ * @returns {boolean}
+ */
+export function isSolidSafeGround(block) {
+    if (!block) return false;
+    if (block.isAir || block.isLiquid) return false;
+    if (isHazardousBlock(block)) return false;
+    if (isPassableSpace(block)) return false;
+    return true;
+}
+
+/**
+ * Validate that a coordinate represents a loaded, safe landing spot:
+ * - Chunk is loaded (blocks are readable)
+ * - Ground underneath is solid and non-hazardous
+ * - Feet and head blocks are passable and non-hazardous
+ * - In Nether, strictly within 1 <= y <= 126 (never on bedrock roof or in void)
+ *
+ * @param {import('@minecraft/server').Dimension} dimension
+ * @param {number} x
+ * @param {number} y - Feet height
+ * @param {number} z
+ * @returns {boolean}
+ */
+export function isSafeLandingSpot(dimension, x, y, z) {
+    if (!dimension) return false;
+    const bx = Math.floor(x);
+    const by = Math.floor(y);
+    const bz = Math.floor(z);
+
+    const { min = -64, max = 320 } = dimension.heightRange || {};
+    if (by <= min || by >= max - 1) return false;
+
+    // Nether ceiling/floor guard
+    const isNether = (dimension.id || '').includes('nether');
+    if (isNether && (by < 2 || by > 125)) {
+        return false;
+    }
+
+    try {
+        const ground = dimension.getBlock({ x: bx, y: by - 1, z: bz });
+        const feet = dimension.getBlock({ x: bx, y: by, z: bz });
+        const head = dimension.getBlock({ x: bx, y: by + 1, z: bz });
+
+        if (!ground || !feet || !head) return false;
+        if (!isSolidSafeGround(ground)) return false;
+        if (!isPassableSpace(feet)) return false;
+        if (!isPassableSpace(head)) return false;
+
+        return true;
+    } catch {
+        // Chunk is unloaded or out of reach
+        return false;
+    }
+}
+
+/**
+ * Search up and down a column for a safe landing spot.
+ *
+ * @param {import('@minecraft/server').Dimension} dimension
+ * @param {number} x
+ * @param {number} z
+ * @param {number} startY
+ * @param {number} searchRange
+ * @returns {number|null} Safe feet Y, or null if unavailable
+ */
+export function findSafeLandingInColumn(dimension, x, z, startY, searchRange = 48) {
+    const isNether = (dimension?.id || '').includes('nether');
+    const minY = isNether ? 2 : (dimension?.heightRange?.min ?? -64) + 1;
+    const maxY = isNether ? 125 : (dimension?.heightRange?.max ?? 320) - 2;
+
+    const base = Math.min(maxY, Math.max(minY, Math.floor(startY)));
+
+    for (let offset = 0; offset <= searchRange; offset++) {
+        const candidates = offset === 0 ? [base] : [base + offset, base - offset];
+        for (const candidateY of candidates) {
+            if (candidateY < minY || candidateY > maxY) continue;
+            if (isSafeLandingSpot(dimension, x, candidateY, z)) {
+                return candidateY;
+            }
+        }
+    }
+    return null;
+}
+
+/**
+ * Resolve riding entities before teleporting a player.
+ * Dismounts the player to avoid teleport failure, vehicle desync, or leaving player mounted outside.
+ *
+ * @param {import('@minecraft/server').Player} player
+ */
+export function resolveRiding(player) {
+    if (!player || !player.isValid) return;
+    try {
+        const riding = player.getComponent?.('minecraft:riding') || player.getComponent?.('riding');
+        if (riding) {
+            player.runCommandAsync?.('ride @s stop_riding');
+        }
+    } catch {}
+}
+
+/**
+ * Robust multi-stage destination finder for safely returning a player inside the border:
+ * 1. Clamped position: clamped just inside boundary (inset by >=2 blocks to clear portal frames)
+ *    and searches for validated terrain.
+ * 2. Radial search: if edge is unloaded or unsafe, steps radially towards center.
+ * 3. Persisted in-bounds fallback: if available and validated in this dimension.
+ * 4. Validated spawn fallback: dimension spawn or player spawn fallback if inside and safe.
+ * 5. Returns null if all terrain is currently unavailable (triggers fail-safe retry without blind teleport).
+ *
+ * @param {import('@minecraft/server').Player} player
+ * @param {{centerX: number, centerZ: number, size: number}} geometry
+ * @param {object|null} persistedValidPos
+ * @param {object|null} spawnFallback
+ * @returns {{x: number, y: number, z: number}|null}
+ */
+export function findSafeBorderDestination(player, geometry, persistedValidPos, spawnFallback) {
+    if (!player || !player.isValid || !player.dimension) return null;
+
+    const { centerX, centerZ, size } = geometry;
+    const loc = player.location;
+    const dimension = player.dimension;
+
+    // Step 1 & 2: Clamped position with safe radial search towards center
+    const inset = Math.max(2, Math.min(size / 4, 3));
+    const limit = Math.max(1, size - inset);
+    const clamp = (val, center) => Math.min(center + limit, Math.max(center - limit, val));
+
+    const clampedX = clamp(loc.x, centerX);
+    const clampedZ = clamp(loc.z, centerZ);
+
+    // Vector towards center for radial stepping if edge is obstructed
+    const dx = centerX - clampedX;
+    const dz = centerZ - clampedZ;
+    const dist = Math.sqrt(dx * dx + dz * dz);
+    const stepX = dist > 0 ? (dx / dist) * 2 : 0;
+    const stepZ = dist > 0 ? (dz / dist) * 2 : 0;
+
+    // Check clamped column and up to 3 radial steps inward
+    for (let i = 0; i < 4; i++) {
+        const testX = Math.floor(clampedX + stepX * i) + 0.5;
+        const testZ = Math.floor(clampedZ + stepZ * i) + 0.5;
+        const safeY = findSafeLandingInColumn(dimension, testX, testZ, loc.y, 48);
+        if (safeY !== null) {
+            return { x: testX, y: safeY, z: testZ };
+        }
+    }
+
+    // Step 3: Persisted valid in-bounds position in this dimension
+    if (persistedValidPos && typeof persistedValidPos.x === 'number') {
+        const px = Math.floor(persistedValidPos.x) + 0.5;
+        const pz = Math.floor(persistedValidPos.z) + 0.5;
+        const py = persistedValidPos.y;
+        if (isSafeLandingSpot(dimension, px, py, pz)) {
+            return { x: px, y: py, z: pz };
+        }
+        const safeY = findSafeLandingInColumn(dimension, px, pz, py, 24);
+        if (safeY !== null) {
+            return { x: px, y: safeY, z: pz };
+        }
+    }
+
+    // Step 4: Validated spawn fallback
+    if (spawnFallback && typeof spawnFallback.x === 'number') {
+        const sx = Math.floor(spawnFallback.x) + 0.5;
+        const sz = Math.floor(spawnFallback.z) + 0.5;
+        const sy = spawnFallback.y;
+        // Verify spawn is inside border
+        const outsideX = Math.abs(sx - centerX);
+        const outsideZ = Math.abs(sz - centerZ);
+        if (Math.max(outsideX, outsideZ) < size) {
+            if (isSafeLandingSpot(dimension, sx, sy, sz)) {
+                return { x: sx, y: sy, z: sz };
+            }
+            const safeY = findSafeLandingInColumn(dimension, sx, sz, sy, 32);
+            if (safeY !== null) {
+                return { x: sx, y: safeY, z: sz };
+            }
+        }
+    }
+
+    // All candidates currently unavailable or unloaded; caller must schedule retry
+    return null;
+}
+
+FILE WorldBorderManager.js SELECTED methods
+
+
+
+
+
+    registerDimensionChangeTracking() {
+        try {
+            world.afterEvents.playerDimensionChange.subscribe((event) => {
+                const player = event.player;
+                if (!player) return;
+                this.dimensionChangeTracker.set(player.id, system.currentTick);
+                system.run(() => {
+                    try {
+                        if (player.isValid) this.enforceImmediateBorderReturn(player, 'dimension_change');
+                    } catch {}
+                });
+            });
+        } catch (e) {
+            console.warn('Failed to register dimension change tracking:', e);
+        }
+        // A player who respawns or joins outside the border is put back
+        // inside rather than damaged, so a spawn point outside a Damage
+        // border can't trap them in a death loop.
+        world.afterEvents.playerSpawn.subscribe((event) => {
+            const player = event.player;
+            if (!player) return;
+            this.justSpawned.add(player.id);
+            system.run(() => {
+                try {
+                    if (player.isValid) this.enforceImmediateBorderReturn(player, event.initialSpawn ? 'login' : 'respawn');
+                } catch {}
+            });
+        });
+    }
+
+    registerPlayerCleanup() {
+        world.afterEvents.playerLeave.subscribe((event) => {
+            this.dimensionChangeTracker.delete(event.playerId);
+            this.lastKnownDimension.delete(event.playerId);
+            this.currentRegion.delete(event.playerId);
+            this.knockbackStreak.delete(event.playerId);
+            this.justSpawned.delete(event.playerId);
+            this.lastValidInBoundsPosition.delete(event.playerId);
+            this.recentPortalReturns.delete(event.playerId);
+            this.events.emit(BorderEvents.PLAYER_CLEANUP, { playerId: event.playerId });
+        });
+    }
+
+    geometry(settings) {
+        if (this.followsOverworld(settings)) {
+            const overworld = this.geometry(this.config.overworld);
+            return {
+                centerX: overworld.centerX / NETHER_SCALE,
+                centerZ: overworld.centerZ / NETHER_SCALE,
+                size: overworld.size / NETHER_SCALE,
+            };
+        }
+        return { centerX: settings.centerX, centerZ: settings.centerZ, size: this.currentSize(settings) };
+    }
+
+    distanceOutside(location, settings) {
+        const { centerX, centerZ, size } = this.geometry(settings);
+        const x = Math.abs(location.x - centerX);
+        const z = Math.abs(location.z - centerZ);
+        return Math.max(x, z) - size;
+    }
+
+    loadConfig() {
+        try {
+            const savedConfig = world.getDynamicProperty(STORAGE_KEYS.CONFIG);
+            if (savedConfig) {
+                const parsedConfig = JSON.parse(String(savedConfig));
+                for (const dim in this.config) {
+                    if (parsedConfig[dim]) {
+                        const savedCenterX = parsedConfig[dim].centerX;
+                        const savedCenterZ = parsedConfig[dim].centerZ;
+                        this.config[dim] = { ...this.config[dim], ...parsedConfig[dim] };
+                        if (savedCenterX !== undefined) this.config[dim].centerX = savedCenterX;
+                        if (savedCenterZ !== undefined) this.config[dim].centerZ = savedCenterZ;
+
+                        // Migration: convert old 'size' (blocks) to 'sizeChunks'
+                        if (parsedConfig[dim].size && !parsedConfig[dim].sizeChunks) {
+                            this.config[dim].sizeChunks = Math.ceil(parsedConfig[dim].size / CHUNK_SIZE);
+                            delete this.config[dim].size;
+                        }
+                        this.normalizeSettings(this.config[dim]);
+                    }
+                }
+            }
+        } catch (error) {
+            console.warn('Failed to load world border config, using defaults');
+        }
+        applyServerBorderPolicy(this.config);
+    }
+
+    normalizeSettings(settings) {
+        // Pre-4.0 numbered styles no longer exist -> revert to default
+        if (!PARTICLE_STYLES.OPTIONS.includes(settings.particleStyle)) settings.particleStyle = 'default';
+        if (!ACTIONS.OPTIONS.includes(settings.action)) settings.action = 'teleport';
+        const r = settings.resize;
+        if (r && !(r.durationMs > 0 && Number.isFinite(r.fromBlocks) && Number.isFinite(r.toBlocks) && Number.isFinite(r.elapsedMs))) {
+            delete settings.resize;
+        }
+    }
+
+    getPlayerRegion(player) {
+        const id = this.currentRegion.get(player.id);
+        if (!id) return null;
+        const region = this.getRegion(id);
+        if (!region || region.dimension !== getDimensionKey(player.dimension.id)) return null;
+        return region;
+    }
+
+    resolvePlayerRegion(player) {
+        const dimKey = getDimensionKey(player.dimension.id);
+        const location = player.location;
+        const regions = this.getRegions(dimKey).filter(r => r.settings.enabled);
+        if (!regions.length) return null;
+
+        const previousId = this.currentRegion.get(player.id);
+        const containing = regions.filter(r => this.distanceOutside(location, r.settings) <= 0);
+
+        let region = containing.find(r => r.id === previousId);
+        if (!region && containing.length) {
+            region = containing.reduce((a, b) => (this.geometry(b.settings).size > this.geometry(a.settings).size ? b : a));
+        }
+
+        if (region) {
+            this.trackRegion(player, region);
+            return { region, inside: true };
+        }
+
+        // Outside everything: return them to where they came from
+        let last = regions.find(r => r.id === previousId);
+        if (!last) {
+            last = regions.find(r => r.isMain);
+            if (!last) return null;
+            this.trackRegion(player, last);
+        }
+        return { region: last, inside: false };
+    }
+
+    hasBypass(player) {
+        return isPlayerBypassPermitted(player, this.whitelistLookup);
+    }
+
+    startPlayerMonitoring() {
+        // Resizes and position enforcement
+        system.runInterval(() => {
+            this.stepResizes();
+
+            for (const player of world.getPlayers()) {
+                try {
+                    // Track dimension changes BEFORE the enabled check,
+                    // so we detect changes even when the source dimension's border is disabled
+                    const currentDim = player.dimension.id;
+                    const lastDim = this.lastKnownDimension.get(player.id);
+                    if (lastDim !== undefined && lastDim !== currentDim) {
+                        // Always update with current tick — a stale entry from a previous
+                        // dimension change (e.g. overworld→nether) must not block a fresh
+                        // grace period for the return trip (nether→overworld)
+                        this.dimensionChangeTracker.set(player.id, system.currentTick);
+                    }
+                    this.lastKnownDimension.set(player.id, currentDim);
+
+                    const resolved = this.resolvePlayerRegion(player);
+                    if (!resolved) {
+                        this.justSpawned.delete(player.id);
+                        continue;
+                    }
+                    this.checkPlayerPosition(player, resolved);
+                } catch (error) {
+                    // Player left mid-loop; carry on with the rest
+                }
+            }
+        }, DEFAULTS.WARNING_CHECK_INTERVAL);
+
+        // Wall particle rendering - every enabled region in the player's
+        // dimension, so nearby/overlapping areas are all visible. Still walls
+        // refresh every second, moving ones twice a second; walls out of
+        // visibility range are skipped inside drawWalls.
+        system.runInterval(() => {
+            const pass = this.wallPass++;
+            for (const player of world.getPlayers()) {
+                try {
+                    const dimKey = getDimensionKey(player.dimension.id);
+                    for (const region of this.getRegions(dimKey)) {
+                        const s = region.settings;
+                        if (!s.enabled || !s.particlesEnabled) continue;
+                        const direction = this.resizeDirection(s);
+                        if (!isWallDue(pass, direction !== 0)) continue;
+                        drawWalls(player, this.geometry(s), s, direction);
+                    }
+                } catch (error) {
+                    // Player left mid-loop
+                }
+            }
+        }, WALL.LOOP_TICKS);
+    }
+
+    enforceImmediateBorderReturn(player, reason = 'immediate') {
+        if (!player || !player.isValid) return;
+        if (this.hasBypass(player)) return;
+
+        const resolved = this.resolvePlayerRegion(player);
+        if (!resolved) return;
+
+        const { region } = resolved;
+        const borderConfig = region.settings;
+        if (!borderConfig || !borderConfig.enabled) return;
+
+        const location = player.location;
+        const outside = this.distanceOutside(location, borderConfig);
+        if (outside > 0) {
+            this.teleportPlayerBack(player, location, borderConfig, region);
+            this.events.emit(BorderEvents.PLAYER_CROSS_BORDER, {
+                player,
+                dimension: region.dimension,
+                region: region.id,
+                reason,
+            });
+        }
+    }
+
+    checkPlayerPosition(player, resolved) {
+        const { region } = resolved;
+        const borderConfig = region.settings;
+        if (!borderConfig.enabled) return;
+
+        const location = player.location;
+        const outside = this.distanceOutside(location, borderConfig);
+        const eventInfo = { player, dimension: region.dimension, region: region.id };
+        const hasBypass = this.hasBypass(player);
+
+        if (outside <= 0) {
+            this.knockbackStreak.delete(player.id);
+            this.justSpawned.delete(player.id);
+            this.dimensionChangeTracker.delete(player.id);
+
+            // Persist valid in-bounds position in this dimension
+            const dimKey = region.dimension;
+            let playerPositions = this.lastValidInBoundsPosition.get(player.id);
+            if (!playerPositions) {
+                playerPositions = {};
+                this.lastValidInBoundsPosition.set(player.id, playerPositions);
+            }
+            playerPositions[dimKey] = { x: location.x, y: location.y, z: location.z };
+
+            const size = this.geometry(borderConfig).size;
+            // Never warn across more than the outer half of a small border
+            const warnDistance = Math.min(borderConfig.warnDistance, size / 2);
+            if (borderConfig.warning && -outside < warnDistance) {
+                const distanceToBarrier = Math.floor(-outside);
+                player.onScreenDisplay.setActionBar(MESSAGES.APPROACHING_BORDER(this.borderNames(region), distanceToBarrier));
+                this.events.emit(BorderEvents.PLAYER_NEAR_BORDER, { ...eventInfo, distance: distanceToBarrier });
+            }
+            return;
+        }
+
+        if (hasBypass) {
+            player.onScreenDisplay.setActionBar(MESSAGES.BEYOND_BORDER(this.borderNames(region), Math.floor(outside)));
+            return;
+        }
+
+        // Outside without bypass: portal grace is removed; strictly return inside
+        this.dimensionChangeTracker.delete(player.id);
+        this.justSpawned.delete(player.id);
+
+        if (borderConfig.action === 'damage') {
+            this.applyBorderDamage(player, outside, borderConfig, region);
+        } else if (borderConfig.action === 'knockback') {
+            const streak = (this.knockbackStreak.get(player.id) ?? 0) + 1;
+            if (streak > DEFAULTS.KNOCKBACK_ATTEMPTS) {
+                this.knockbackStreak.delete(player.id);
+                this.teleportPlayerBack(player, location, borderConfig, region);
+            } else {
+                this.knockbackStreak.set(player.id, streak);
+                this.applyKnockbackToPlayer(player, location, borderConfig, region);
+            }
+        } else {
+            this.teleportPlayerBack(player, location, borderConfig, region);
+        }
+        this.events.emit(BorderEvents.PLAYER_CROSS_BORDER, eventInfo);
+    }
+
+    teleportPlayerBack(player, currentLocation, borderConfig, region, attempts = 5) {
+        if (!player || !player.isValid) return;
+
+        // Resolve riding: dismount so teleport succeeds without desync or leaving player mounted outside
+        resolveRiding(player);
+
+        const geometry = this.geometry(borderConfig);
+        const dimKey = region.dimension;
+        const persistedMap = this.lastValidInBoundsPosition.get(player.id);
+        const persistedPos = persistedMap ? persistedMap[dimKey] : null;
+
+        let spawnFallback = null;
+        try {
+            const spawnLoc = world.getDefaultSpawnLocation?.();
+            if (spawnLoc) {
+                spawnFallback = { x: spawnLoc.x, y: spawnLoc.y, z: spawnLoc.z };
+            }
+        } catch {}
+
+        const destination = findSafeBorderDestination(player, geometry, persistedPos, spawnFallback);
+
+        if (destination) {
+            try {
+                player.teleport(destination);
+                player.onScreenDisplay.setActionBar(MESSAGES.AT_BORDER(this.borderNames(region)));
+                player.playSound(SOUNDS.BORDER_HIT, { volume: 0.5, pitch: 0.8 });
+                this.recentPortalReturns.set(player.id, system.currentTick);
+                this.events.emit(BorderEvents.PLAYER_TELEPORTED, { player, from: currentLocation, to: destination });
+            } catch (error) {
+                console.warn('Failed to teleport player back:', error);
+                if (attempts > 1) {
+                    this.scheduleTeleportRetry(player, borderConfig, region, attempts - 1);
+                }
+            }
+        } else {
+            // Terrain unloaded or unavailable: FAIL-SAFE RETRY without blind teleport into blocks/lava/void
+            if (attempts > 1) {
+                this.scheduleTeleportRetry(player, borderConfig, region, attempts - 1);
+            } else {
+                // Last resort center recovery
+                this.teleportToCenter(player, region);
+            }
+        }
+    }
+
+    scheduleTeleportRetry(player, borderConfig, region, remainingAttempts) {
+        if (!player || !player.isValid) return;
+        system.runTimeout(() => {
+            try {
+                if (!player.isValid) return;
+                const outside = this.distanceOutside(player.location, borderConfig);
+                if (outside > 0) {
+                    this.teleportPlayerBack(player, player.location, borderConfig, region, remainingAttempts);
+                }
+            } catch {}
+        }, 2);
+    }

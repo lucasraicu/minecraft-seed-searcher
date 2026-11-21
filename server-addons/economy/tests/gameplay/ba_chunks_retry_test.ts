@@ -200,6 +200,14 @@ test("BAClient - chunks SERVER_MILESTONES_DEFINITIONS (>1800 chars) using ~key:i
     "bounced_back",
     "nether_frontier",
     "open_for_business",
+    "market_maker",
+    "special_delivery",
+    "dont_blink",
+    "central_banker",
+    "back_in_stock",
+    "help_wanted",
+    "reliable_courier",
+    "back_from_the_dead",
   ]);
 });
 

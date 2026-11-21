@@ -1,0 +1,12 @@
+{
+  "attempt_index": 2,
+  "run_id": "diag_p64_00000_att02",
+  "run_kind": "DIAGNOSTIC",
+  "profile_mode": "DETAILED",
+  "candidate_mask": "00000",
+  "population": 64,
+  "repeat_index": 0,
+  "sample_limit": 55,
+  "total_samples": 55,
+  "gating_purpose": "detailed_nested_breakdown"
+}

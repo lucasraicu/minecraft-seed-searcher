@@ -1,0 +1,21 @@
+{
+  "checked": "2026-10-24",
+  "download_folder": "/Users/lucasraicu/Downloads/server-packs",
+  "sources": {
+    "land_claim": "https://www.curseforge.com/minecraft-bedrock/scripts/the-land-claim-addon",
+    "advancements": "https://bedrockadvancements.com/download",
+    "advancements_install": "https://bedrockadvancements.com/docs/install",
+    "advancements_docs": "https://bedrockadvancements.com/docs",
+    "border": "https://www.curseforge.com/minecraft-bedrock/addons/bedrock-world-border",
+    "voice": "https://www.curseforge.com/minecraft-bedrock/addons/vcmc-proximity-voice-chat",
+    "light": "https://mcpedl.com/raiyons-dynamic-light-addon/",
+    "glass": "https://bedrocktweaks.net/resource-packs/",
+    "brewing": "https://www.curseforge.com/minecraft-bedrock/texture-packs/brewing-potions-guide",
+    "graves_optional": "https://www.curseforge.com/minecraft-bedrock/addons/grave-add-on"
+  },
+  "notes": [
+    "VCMC current author page requires Experimental APIs and server-net for dedicated Server pack; no setting changed.",
+    "BedrockAdvancements author documents external pack extension APIs; inspect official docs before implementing adapter.",
+    "Server Milestones is custom; exact PnTMC Stalkers listing not verified."
+  ]
+}

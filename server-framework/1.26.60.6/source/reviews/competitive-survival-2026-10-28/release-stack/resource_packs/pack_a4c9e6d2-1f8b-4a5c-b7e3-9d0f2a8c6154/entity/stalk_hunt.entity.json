@@ -1,0 +1,52 @@
+{
+	"format_version": "1.10.0",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "pntmc:stalk_hunt",
+			"materials": { "default": "entity_alphatest" },
+			"textures": {
+				"hunter": "textures/pntmcstalkers/stalkers/hunter",
+				"hunter_run": "textures/pntmcstalkers/stalkers/hunter_run",
+				"smiler": "textures/pntmcstalkers/stalkers/smiler",
+				"phase1_idle": "textures/pntmcstalkers/stalkers/phase1_idle",
+				"phase1_chase": "textures/pntmcstalkers/stalkers/stalker1",
+				"phase1_door": "textures/pntmcstalkers/stalkers/phase1_door",
+				"knocker": "textures/pntmcstalkers/stalkers/knocker",
+				"knocker_hand1": "textures/pntmcstalkers/stalkers/knocker_hand1",
+				"knocker_hand2": "textures/pntmcstalkers/stalkers/knocker_hand2",
+				"knocker_window1": "textures/pntmcstalkers/stalkers/knocker_window1",
+				"knocker_window2": "textures/pntmcstalkers/stalkers/knocker_window2"
+			},
+			"geometry": {
+				"default": "geometry.pntmc_sh_0",
+				"g0": "geometry.pntmc_sh_0",
+				"g1": "geometry.pntmc_sh_1",
+				"g2": "geometry.pntmc_sh_2",
+				"g3": "geometry.pntmc_sh_3",
+				"g4": "geometry.pntmc_sh_4",
+				"g5": "geometry.pntmc_sh_5",
+				"g6": "geometry.pntmc_sh_10",
+				"g7": "geometry.pntmc_sh_11",
+				"g8": "geometry.pntmc_sh_12",
+				"hand1": "geometry.pntmc_stalkerhand",
+				"hand2": "geometry.pntmc_stalkerhand"
+			},
+			"render_controllers": ["controller.render.pntmc_stalk_hunt"],
+			"animations": {
+				"look_at_target": "animation.pntmc_stalker.look_at_target",
+				"normaldespawn": "animation.pntmc_stalker.normaldespawn",
+				"hunterchase": "animation.pntmc_stalker.hunterchase"
+			},
+			"scripts": {
+				"scale": "query.property('pntmc:kn_window') ? 1.05 : ((query.property('pntmc:variant') == 6) ? 1.5 : 1.8)",
+				"animate": [
+					"look_at_target",
+					{
+						"hunterchase": "query.property('pntmc:running') && (query.property('pntmc:variant') == 0 || query.property('pntmc:variant') == 1)"
+					},
+					{ "normaldespawn": "query.property('pntmc:anim') == 1 && !query.property('pntmc:kn_window') && query.property('pntmc:variant') != 6" }
+				]
+			}
+		}
+	}
+}

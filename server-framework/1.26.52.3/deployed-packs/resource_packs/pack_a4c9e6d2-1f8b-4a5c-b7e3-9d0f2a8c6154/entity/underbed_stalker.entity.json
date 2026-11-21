@@ -1,0 +1,27 @@
+{
+	"format_version": "1.10.0",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "pntmc:underbed_stalker",
+			"materials": { "default": "entity_alphatest" },
+			"textures": {
+				"default": "textures/pntmcstalkers/stalkers/underbedstalker"
+			},
+			"geometry": {
+				"default": "geometry.pntmc_underbed_stalker"
+			},
+			"render_controllers": ["controller.render.default"],
+			"animations": {
+				"emerge": "animation.pntmc_underbed.emerge",
+				"crawl": "animation.pntmc_underbed.crawl"
+			},
+			"scripts": {
+				"scale": "2.5",
+				"animate": [
+					{ "emerge": "query.property('pntmc:anim') == 1" },
+					{ "crawl": "query.property('pntmc:anim') == 2" }
+				]
+			}
+		}
+	}
+}

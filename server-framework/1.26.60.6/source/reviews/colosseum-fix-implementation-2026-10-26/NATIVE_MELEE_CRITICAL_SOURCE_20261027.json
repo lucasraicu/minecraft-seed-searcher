@@ -1,0 +1,11 @@
+{
+  "bundleSha256": "a9973b412505b8be8f6c51151a0bfa6ff6511eff594180e1abdb1f51132be0d5",
+  "inputs": {
+    "server-addons/economy/src/runtime/melee_evidence.ts": "6f7ce10c76c1b8f07de6fb2f630da10cad0bdd0a2d516c7f1facac6f732c4a95",
+    "server-addons/economy/src/core/colosseum_engine.ts": "b4ecb0a7b24478cade92162b5d4c220a387301a3c18c8352f3b8b1cca2e5a5fe",
+    "server-addons/economy/src/core/streak_powers.ts": "bd64d3368890b71af61e653dc76f6cb1daad1b12b4ed678c967871378f774034",
+    "server-addons/economy/src/runtime/combat_runtime.ts": "2a8927915b5079f90ffb9192101a03c0f72a4c605fc9e269bdc28cd34fcfa2c9",
+    "server-addons/economy/src/runtime/owned_combat_effects.ts": "89d55633aca6f7d4aec67d5f4c8c9253b4aa0dd3e97da10ab6bef9588e0a7737",
+    "server-addons/economy/tools/bedrock/native_melee_critical_probe.js": "bff753491be33818240cc0714c00b32b9ed2352ab57944901d520d1f1037900e"
+  }
+}

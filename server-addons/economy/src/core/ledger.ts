@@ -14,6 +14,8 @@ import type {
   QuarantineRecord,
   StallRecord,
 } from './types.js';
+import { emptyMonetaryState, validateMonetaryState, validatePublicHold, checkedCoinSum, type MonetaryState, type PublicHoldRecord } from './financial_state.js';
+import { validateAuctionCalendar, validateCrownRecord, type AuctionCalendarConfig, type CrownAuctionState, type CrownAuctionClaim } from './auction_calendar.js';
 
 export function totalWealth(account: Pick<AccountRecord, 'coins' | 'pendingCoins'>): number {
   return account.coins + account.pendingCoins;
@@ -30,6 +32,11 @@ export class Ledger {
   public recoveries = new Map<string, QuarantineRecord>();
   public operations: OperationRecord[] = [];
   public reserveDiamonds = 0;
+  public monetary: MonetaryState = emptyMonetaryState();
+  public publicHolds = new Map<string, PublicHoldRecord>();
+  public auctionCalendar: AuctionCalendarConfig | null = null;
+  public auctions = new Map<string, CrownAuctionState>();
+  public auctionClaims = new Map<string, CrownAuctionClaim>();
   public generation = 0;
   public bankCommission: BankCommissionRecord | null = null;
   public corrupted = false;
@@ -46,10 +53,29 @@ export class Ledger {
     lots: LotRecord[];
     recoveries: QuarantineRecord[];
     operations: OperationRecord[];
+    monetary?: MonetaryState;
+    publicHolds?: PublicHoldRecord[];
+    auctionCalendar?: AuctionCalendarConfig | null;
+    auctions?: CrownAuctionState[];
+    auctionClaims?: CrownAuctionClaim[];
   }): void {
     this.generation = data.generation;
     this.reserveDiamonds = data.reserveDiamonds;
     this.bankCommission = data.bankCommission;
+    this.monetary = validateMonetaryState(data.monetary ?? emptyMonetaryState());
+    this.publicHolds.clear();
+    for (const record of data.publicHolds ?? []) {
+      const hold = validatePublicHold(record);
+      if (this.publicHolds.has(hold.holdId)) throw new Error('Duplicate public hold identity');
+      this.publicHolds.set(hold.holdId, hold);
+    }
+    this.auctionCalendar = data.auctionCalendar ? validateAuctionCalendar(data.auctionCalendar) : null;
+    this.auctions.clear();this.auctionClaims.clear();
+    for(const raw of [...(data.auctions ?? []),...(data.auctionClaims ?? [])]) {
+      const record=validateCrownRecord(raw);
+      if(this.auctions.has(record.id)||this.auctionClaims.has(record.id))throw new Error('Duplicate auction record');
+      if(record.recordType==='AUCTION')this.auctions.set(record.id,record);else this.auctionClaims.set(record.id,record);
+    }
 
     this.accounts.clear();
     for (const acc of data.accounts) {
@@ -98,9 +124,30 @@ export class Ledger {
   } {
     const totalCoins = this.calculateTotalCoins();
     const expectedReserveCoins = this.reserveDiamonds * this.config.diamondToCoinRate;
-    const diff = totalCoins - expectedReserveCoins;
+    const monetary = validateMonetaryState(this.monetary);
+    const obligations = checkedCoinSum(Object.values(monetary), 'all monetary obligations');
+    const actualPublicHeld = checkedCoinSum(Array.from(this.publicHolds.values(), hold => {
+      const valid = validatePublicHold(hold);return valid.status === 'HELD' ? valid.coins : 0;
+    }), 'public held coins');
+    const totalLiabilities = checkedCoinSum([totalCoins, obligations], 'currency invariant');
+    for(const auction of this.auctions.values()) {
+      const checked=validateCrownRecord(auction);
+      if(checked.recordType!=='AUCTION')throw new Error('Wrong auction record type');
+      const held=this.publicHolds.get(`bid:${auction.id}`);
+      if(auction.status==='OPEN'&&auction.currentBid>0) {
+        if(!held||held.kind!=='AUCTION_ESCROW'||held.ownerAccountId!==auction.highBidderAccountId||held.coins!==auction.currentBid||held.status!=='HELD') {
+          throw new Error('Active auction bid does not match its funded hold');
+        }
+      }else if(held)throw new Error('Closed/unfunded auction still owns bid escrow');
+    }
+    for(const claim of this.auctionClaims.values()) {
+      validateCrownRecord(claim);
+      const auction=this.auctions.get(claim.auctionId);
+      if(!auction||auction.status!=='SETTLED'||auction.highBidderAccountId!==claim.winnerAccountId||auction.currentBid!==claim.winningBidAmount||auction.day!==claim.day)throw new Error('Auction claim has no matching settlement');
+    }
+    const diff = totalLiabilities - expectedReserveCoins;
     return {
-      holds: Number.isSafeInteger(totalCoins) && Number.isSafeInteger(expectedReserveCoins) && diff === 0,
+      holds: Number.isSafeInteger(totalCoins) && Number.isSafeInteger(expectedReserveCoins) && diff === 0 && actualPublicHeld === monetary.publicHeldCoins,
       totalCoins,
       expectedReserveCoins,
       diff,
@@ -150,6 +197,14 @@ export class Ledger {
   }
 
   public pruneOperations(): void {
+    const pinnedOperations = new Set<string>();
+    for (const recovery of this.recoveries.values()) {
+      if (recovery.status === 'PENDING' || recovery.status === 'BLOCKED') pinnedOperations.add(recovery.opId);
+    }
+    for (const hold of this.publicHolds.values()) if (hold.status === 'HELD' && hold.operationId) pinnedOperations.add(hold.operationId);
+    for (const op of this.operations) {
+      if (op.type === 'BUY' && op.details.saleCompleted === true && op.details.saleAnnouncementClaimed !== true) pinnedOperations.add(op.opId);
+    }
     const resolved: OperationRecord[] = [];
     for (const op of this.operations) {
       if (op.status !== 'PENDING' && op.status !== 'QUARANTINED') {
@@ -162,7 +217,7 @@ export class Ledger {
         resolved.slice(-this.config.maxAuditLogEntries).map((o) => o.opId)
       );
       this.operations = this.operations.filter(
-        (op) => op.status === 'PENDING' || op.status === 'QUARANTINED' || keptResolvedIds.has(op.opId)
+        (op) => op.status === 'PENDING' || op.status === 'QUARANTINED' || pinnedOperations.has(op.opId) || keptResolvedIds.has(op.opId)
       );
     }
   }

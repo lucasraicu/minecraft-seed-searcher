@@ -1,0 +1,32 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.pntmc_stalker_door",
+				"texture_width": 64,
+				"texture_height": 64,
+				"visible_bounds_width": 5,
+				"visible_bounds_height": 5.5,
+				"visible_bounds_offset": [0, 1.75, 0]
+			},
+			"bones": [
+				{
+					"name": "root",
+					"pivot": [0, 1, 0],
+					"cubes": [
+						{
+							"origin": [-25.9, -10, 0],
+							"size": [32, 36, 0],
+							"pivot": [-9.9, 4, 0],
+							"rotation": [0, 0, 47.5],
+							"uv": {
+								"north": {"uv": [20.4375, 0], "uv_size": [24, 29.1875]}
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

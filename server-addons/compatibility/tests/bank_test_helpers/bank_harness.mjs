@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import {installGraveRecovery} from '../grave_recovery_vm.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -68,6 +69,11 @@ export class MockContainer {
       targetContainer.setItem(toSlot, item);
       this.setItem(fromSlot, undefined);
     }
+  }
+  transferItem(fromSlot,targetContainer) {
+    const item=this.getItem(fromSlot);if(!item)return;
+    const leftover=targetContainer.addItem(item);
+    this.setItem(fromSlot,leftover);return leftover;
   }
 }
 
@@ -194,6 +200,10 @@ export class MockEntity {
   }
   triggerEvent(eventName) {
     this.triggeredEvents.push(eventName);
+  }
+  remove() {
+    this.removed=true;
+    if(this.dimension)this.dimension.entities=this.dimension.entities.filter(entity=>entity!==this);
   }
   teleport(loc, opts) {
     this.location = { ...loc };
@@ -529,6 +539,7 @@ export function createGraveBankModule({ world, system } = {}) {
   const rawSource = fs.readFileSync(GRAVE_SCRIPT_PATH, 'utf8');
   const strippedSource = rawSource.replace(/^\s*import\s+.*?;?\s*$/gm, '// [stripped import]');
 
+  installGraveRecovery(context);
   vm.runInContext(strippedSource, context);
 
   return {

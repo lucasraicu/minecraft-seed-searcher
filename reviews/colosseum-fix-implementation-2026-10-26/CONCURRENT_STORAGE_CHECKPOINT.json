@@ -1,0 +1,26 @@
+{
+  "fullSuite": "463/465 core, fails migration assertion in cow_engine_integration_test; suite wrapper also counted failed",
+  "ownership": "Concurrent development integration; not edited by combat correction assignment",
+  "sources": [
+    {
+      "path": "server-addons/economy/src/core/engine.ts",
+      "sha256": "a483bd091f95189e748138df985524370554653122eb24ab9fa715d8835e173a",
+      "secondsSinceEdit": 146
+    },
+    {
+      "path": "server-addons/economy/src/core/storage.ts",
+      "sha256": "5fb8d56d605da504d72b6e090179df70f42489b66cafc3088b2cc803285c413b",
+      "secondsSinceEdit": 146
+    },
+    {
+      "path": "server-addons/economy/src/core/cow_storage.ts",
+      "sha256": "281cf2f805c75741f14387677c2de2ad62bfa3356feb6a498793d4cf959b9c67",
+      "secondsSinceEdit": 172
+    },
+    {
+      "path": "server-addons/economy/tests/core/cow_engine_integration_test.ts",
+      "sha256": "513fa53eee23dabefc62a4c743133604fd84c4ac98dea4647736ee5d99320dd1",
+      "secondsSinceEdit": 53
+    }
+  ]
+}

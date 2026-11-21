@@ -1,0 +1,51 @@
+TAP version 13
+# Subtest: actual claim lookup isolates Overworld, Nether and End including legacy claims
+ok 1 - actual claim lookup isolates Overworld, Nether and End including legacy claims
+  ---
+  duration_ms: 5.253249
+  ...
+# Subtest: entry cannot mute name, welcome or outline, and dimension change exits claim
+not ok 2 - entry cannot mute name, welcome or outline, and dimension change exits claim
+  ---
+  duration_ms: 1.579375
+  location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/landclaim/tests/protection.test.js:52:1'
+  failureType: 'testCodeFailure'
+  error: 'player.removeEffect is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    protection-manager.js:240:24
+    file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/landclaim/tests/protection.test.js:54:35
+    Array.forEach (<anonymous>)
+    TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/landclaim/tests/protection.test.js:54:15)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: TNT protection cannot be disabled by owner flag and does not leak dimensions
+ok 3 - TNT protection cannot be disabled by owner flag and does not leak dimensions
+  ---
+  duration_ms: 2.894496
+  ...
+# Subtest: claim creation is denied outside Overworld before any confirmation or mutation
+ok 4 - claim creation is denied outside Overworld before any confirmation or mutation
+  ---
+  duration_ms: 1.472227
+  ...
+# Subtest: Nether block deletion cannot erase a legacy Overworld block log
+ok 5 - Nether block deletion cannot erase a legacy Overworld block log
+  ---
+  duration_ms: 1.252709
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 4
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 116.716563

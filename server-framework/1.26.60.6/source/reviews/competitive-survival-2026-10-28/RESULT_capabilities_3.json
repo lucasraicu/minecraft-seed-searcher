@@ -1,0 +1,154 @@
+{
+  "status": "FAIL",
+  "run_id": "c1b64231a131",
+  "image": {
+    "name": "bedrock-verification-poc:1.26.60.6",
+    "id": "sha256:83500bb2c4b8cbd7a1a796fa3ae88b82a3e88264b3ec38973059c594328c64a2",
+    "prefix_verified": true
+  },
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "competitive-capabilities-v1",
+    "status": "PASS",
+    "checks": {
+      "preDamageIsNotFinalLethality": true,
+      "effectCallbackLacksProvenance": true,
+      "shelfThreeSlotReadWrite": false,
+      "ordinaryCachePotionIdentity": true
+    },
+    "observations": [
+      {
+        "id": "absorption-survival",
+        "before": [
+          {
+            "damage": 25,
+            "health": -5,
+            "cause": "entityAttack",
+            "source": "-55834574846",
+            "keys": [],
+            "absorption": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "Absorption II",
+            "keys": [
+              "effectType"
+            ],
+            "sourcePresent": false
+          }
+        ],
+        "deaths": 0,
+        "actualHealth": 3
+      },
+      {
+        "id": "self-drink",
+        "before": [],
+        "effects": [
+          {
+            "type": "Speed",
+            "keys": [
+              "effectType"
+            ],
+            "sourcePresent": false
+          }
+        ],
+        "deaths": 0,
+        "applied": [
+          "minecraft:speed"
+        ]
+      },
+      {
+        "id": "outside-splash",
+        "before": [],
+        "effects": [
+          {
+            "type": "Speed",
+            "keys": [
+              "effectType"
+            ],
+            "sourcePresent": false
+          }
+        ],
+        "deaths": 0,
+        "applied": [
+          "minecraft:speed"
+        ]
+      }
+    ],
+    "errors": [],
+    "clientTested": false,
+    "productionQualified": false,
+    "shelf": {
+      "size": null,
+      "states": {
+        "minecraft:cardinal_direction": "south",
+        "powered_shelf_type": 0,
+        "powered_bit": false
+      },
+      "components": [
+        "minecraft:precipitation_interactions",
+        "minecraft:instrument_sound",
+        "minecraft:movable",
+        "minecraft:vibration_properties"
+      ]
+    },
+    "potions": [
+      {
+        "name": "swiftness",
+        "typeId": "minecraft:potion",
+        "amount": 1,
+        "maxAmount": 1,
+        "effect": "minecraft:swiftness",
+        "delivery": "Consume",
+        "durationTicks": 3600
+      },
+      {
+        "name": "fire_resistance",
+        "typeId": "minecraft:potion",
+        "amount": 1,
+        "maxAmount": 1,
+        "effect": "minecraft:fire_resistance",
+        "delivery": "Consume",
+        "durationTicks": 3600
+      }
+    ],
+    "limitations": [
+      "No safe knockout mechanism qualified: raw pre-hurt damage overstates absorption lethality.",
+      "Effect callback lacks provenance; ranked source isolation remains unqualified.",
+      "Shelf read/write is not protection, rotation or player-interaction qualification."
+    ]
+  },
+  "errors": [
+    "Incomplete capability observations"
+  ],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 15.86,
+    "cumulative_sec": 6218.15,
+    "cap_sec": 7000,
+    "exceeded": false,
+    "campaign_id": "competitive-survival-2026-10-28"
+  },
+  "inputs": {
+    "source/reviews/competitive-survival-2026-10-28/capabilities.js": "34de2e6558ac9d7728748f6a4b9d08a44d7bf1a4a66fd7966769dfdd41fba573",
+    "source/reviews/competitive-survival-2026-10-28/native_check.py": "750d0e99d9b005878c4dd4b356f761a4e0525480e1664ba21e97320251bd5f52",
+    "source/server-addons/economy/tools/bedrock/harness.py": "5148916134f94dbb22e714281aaf549d278bbc5ab6efd9d1dc940bdc620829bc",
+    "runtime/IMAGE.json": "ee49b458afc976e055b700caf6fa2f3a4788bb5d20e8bb88b07647515b06c916"
+  },
+  "imagePinned": {
+    "name": "bedrock-verification-poc:1.26.60.6",
+    "id": "sha256:83500bb2c4b8cbd7a1a796fa3ae88b82a3e88264b3ec38973059c594328c64a2",
+    "created": "2026-10-29T00:37:05.00140686Z",
+    "downloadLock": "DOWNLOAD_LOCK.json",
+    "baseImageId": "sha256:cf479afd0ab8a8bb095f7aa71fd42064cf5ba7aff6c8a8f4f5503aac826511d8"
+  },
+  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-capabilities-e2877c7f",
+  "clientTested": false
+}

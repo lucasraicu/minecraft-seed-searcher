@@ -1,0 +1,19 @@
+{
+	"format_version": "1.10.0",
+	"render_controllers": {
+		"controller.render.pntmc_knocker_hand": {
+			"arrays": {
+				"textures": {
+					"Array.hands": ["Texture.knocker_hand1", "Texture.knocker_hand2"]
+				},
+				"geometries": {
+					"Array.hgeos": ["Geometry.hand1", "Geometry.hand2"]
+				}
+			},
+			"geometry": "Array.hgeos[math.clamp(query.property('pntmc:hand_slot') - 1, 0, 1)]",
+			"materials": [{ "*": "Material.default" }],
+			"textures": ["Array.hands[math.clamp(query.property('pntmc:hand_slot') - 1, 0, 1)]"],
+			"part_visibility": [{ "*": "query.property('pntmc:hand_slot') > 0" }]
+		}
+	}
+}

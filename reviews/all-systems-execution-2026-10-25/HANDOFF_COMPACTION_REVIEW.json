@@ -1,0 +1,18 @@
+{
+  "task_id": "eef5552c7214",
+  "bridge_status": "failed_reported_permission_failure",
+  "process_status_from_provider": "SUCCESS",
+  "actual_denied_actions": [],
+  "false_positive_match": "Denied action",
+  "archive_sha256": "235ec4c00154210a0b66242ea2577b4c8e48e5998b5ef4d9fa1ed67892817b4c",
+  "original_history_preserved": true,
+  "manual_artifact_review_performed": true,
+  "factual_corrections": [
+    "primary path",
+    "all-systems plan path",
+    "test suite components",
+    "zero watchdog target",
+    "current active column task",
+    "unrelated process claims"
+  ]
+}

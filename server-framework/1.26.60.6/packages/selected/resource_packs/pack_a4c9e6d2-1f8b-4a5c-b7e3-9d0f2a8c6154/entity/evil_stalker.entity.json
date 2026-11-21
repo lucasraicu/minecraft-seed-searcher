@@ -1,0 +1,27 @@
+{
+	"format_version": "1.10.0",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "pntmc:evil_stalker",
+			"materials": { "default": "entity_alphatest" },
+			"textures": {
+				"default": "textures/pntmcstalkers/stalkers/evilstalker"
+			},
+			"geometry": {
+				"default": "geometry.pntmc_sh_1"
+			},
+			"render_controllers": ["controller.render.pntmc_evil_stalker"],
+			"animations": {
+				"look_at_target": "animation.pntmc_stalker.look_at_target",
+				"hunterchase": "animation.pntmc_stalker.hunterchase"
+			},
+			"scripts": {
+				"scale": "1.8",
+				"animate": [
+					"look_at_target",
+					{ "hunterchase": "query.property('pntmc:running') == 1" }
+				]
+			}
+		}
+	}
+}

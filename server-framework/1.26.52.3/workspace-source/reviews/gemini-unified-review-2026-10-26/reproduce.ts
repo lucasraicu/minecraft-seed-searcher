@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import {EconomyEngine} from '../../server-addons/economy/src/core/engine.js';
+import {MockStoragePort,MockInventoryPort,MockEscrowPort} from '../../server-addons/economy/tests/core/mock_ports.js';
+import {CombatRuntime} from '../../server-addons/economy/src/runtime/combat_runtime.js';
+import {SessionManager} from '../../server-addons/economy/src/gameplay/validation.js';
+import {hasPlayerBountyCompass} from '../../server-addons/economy/src/runtime/tracker_compass.js';
+const storage=new MockStoragePort(),inventory=new MockInventoryPort(),escrow=new MockEscrowPort();
+const engine=new EconomyEngine(storage,escrow,inventory,{storageBackend:'cow'});
+assert.equal(engine.initialize().ok,true);
+engine.getOrCreateAccount('seller','Seller');
+assert.equal(engine.activateBankCard('seller').ok,true);
+const claim=engine.claimStall('seller','stall1','Shop',{dimension:'overworld',x:0,y:64,z:0});
+assert.equal(claim.ok,true);
+assert.equal(engine.getAccount('seller')!.coins,0);
+let count=0;
+for(let i=0;i<6;i++){
+ const item={id:`item${i}`,typeId:'minecraft:carrot',amount:16};
+ inventory.getOrCreateInventory('seller').items.push(item);
+ const listed=engine.listLot('seller','stall1',item,10,1);
+ assert.equal(listed.ok,true,JSON.stringify(listed));count++;
+}
+const runtime=new CombatRuntime({} as any);
+runtime.registerMatch({matchId:'match1',participants:[{playerId:'account-alice'},{playerId:'account-bob'}]} as any);
+assert.ok(runtime.getPlayerActiveMatch('account-alice'));
+assert.equal(runtime.getPlayerActiveMatch('native-entity-alice'),undefined);
+const foreign={typeId:'economy:bounty_compass',getDynamicProperty:(key:string)=>key==='economy:target'?'target1':key==='economy:hunter'?'another-owner':'stale-license'};
+const player={getComponent:(key:string)=>key==='inventory'?{container:{size:1,getItem:()=>foreign}}:undefined};
+assert.equal(hasPlayerBountyCompass(player as any,'target1'),true);
+assert.equal(SessionManager.acquire('native-one' as any,'market_board'),true);
+SessionManager.release('native-one');
+assert.equal(SessionManager.acquire('native-two' as any,'market_board'),false);
+console.log(JSON.stringify({reproduced:{market_session_leaks_across_players:true,zero_coin_stall_claim:claim.ok,zero_coin_six_active_listings:count,arena_native_id_lookup_missing:true,foreign_stale_compass_satisfies_presence_check:true}},null,2));

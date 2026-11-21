@@ -358,7 +358,7 @@ describe("Teller UI Gateway & Single Inventory Effect Regression Suite", () => {
     };
     const platform = createMockPlatform(state);
 
-    queueAction(3); // Choose Issue Bank Card
+    queueAction(2); // Choose Issue Bank Card
 
     await openTellerMenu(player as any, platform);
 
@@ -389,7 +389,7 @@ describe("Teller UI Gateway & Single Inventory Effect Regression Suite", () => {
     };
     const platform = createMockPlatform(state);
 
-    queueAction(3); // Choose Issue Bank Card
+    queueAction(2); // Choose Issue Bank Card
     queueMessage(0); // Close Full Inventory Notice
 
     await openTellerMenu(player as any, platform);

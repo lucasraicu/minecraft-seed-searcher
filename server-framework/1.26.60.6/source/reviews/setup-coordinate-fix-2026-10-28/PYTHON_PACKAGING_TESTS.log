@@ -1,0 +1,9 @@
+......................................................................./Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/zipfile/__init__.py:1661: UserWarning: Duplicate name: 'test.txt'
+  return self._open_to_write(zinfo, force_zip64=force_zip64)
+.............................
+----------------------------------------------------------------------
+Ran 100 tests in 13.837s
+
+OK
+FAIL: Canonical source verification failed: Canonical source lottery_final.mcstructure SHA256 mismatch: expected 0000000000000000000000000000000000000000000000000000000000000000, got 5941773036fb2bcbc2969639046e192069af2b56520de9ed96f982c363feb78a
+PASS: All 3 BP copies match canonical pin 5941773036fb2bcbc2969639046e192069af2b56520de9ed96f982c363feb78a (93068B, 31x11x31, 697 grass Y0 [453 perimeter + 244 interior], 0 sandstone)

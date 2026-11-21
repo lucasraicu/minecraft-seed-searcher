@@ -15,6 +15,10 @@ import type {
   StallRecord,
 } from './types.js';
 import { EconomyError } from './types.js';
+import { CowLedgerStorage, type LedgerSnapshot, type PersistencePhase, type PersistedCategory } from './cow_storage.js';
+import type { MonetaryState, PublicHoldRecord } from './financial_state.js';
+import { validatedSalesFields } from './sale_receipts.js';
+import type { AuctionCalendarConfig, CrownAuctionState, CrownAuctionClaim } from './auction_calendar.js';
 
 export const CURRENT_SCHEMA_VERSION = 2;
 
@@ -64,6 +68,11 @@ export interface MetaShardData {
 }
 
 export interface LoadedLedgerData {
+  readonly auctionCalendar?: AuctionCalendarConfig | null;
+  readonly auctions?: CrownAuctionState[];
+  readonly auctionClaims?: CrownAuctionClaim[];
+  readonly monetary?: MonetaryState;
+  readonly publicHolds?: PublicHoldRecord[];
   readonly schemaVersion: number;
   readonly generation: number;
   readonly reserveDiamonds: number;
@@ -76,11 +85,21 @@ export interface LoadedLedgerData {
   readonly shardBytesUsage: Record<string, number>;
 }
 
-export class StorageManager {
+export class LegacyStorageManager {
   constructor(
     private readonly storagePort: StoragePort,
     private readonly config: EconomyConfig
   ) {}
+
+  public validateCowRecord(category: PersistedCategory, record: unknown): unknown {
+    switch (category) {
+      case 'econ_acc': return this.validateAccountRecord(record, 2);
+      case 'econ_stl': return this.validateStallRecord(record, 2);
+      case 'econ_lot': return this.validateLotRecord(record, 2);
+      case 'econ_rec': return this.validateQuarantineRecord(record, 2);
+      case 'econ_op': return this.validateOperationRecord(record, 2);
+    }
+  }
 
   public loadAll(): LoadedLedgerData | null {
     // 1. Inspect any unversioned or stray shards in storage for corrupted JSON (e.g. corruption fault tests)
@@ -222,6 +241,10 @@ export class StorageManager {
       recoveries.map(r => r.recoveryId), operations.map(r => r.opId)]) {
       if (new Set(ids).size !== ids.length) throw new EconomyError('CORRUPTED_DATA', 'Duplicate persisted record identity');
     }
+    const definedColumns = stalls.map(r => r.columnId).filter((c): c is string => typeof c === 'string' && c.length > 0);
+    if (new Set(definedColumns).size !== definedColumns.length) {
+      throw new EconomyError('CORRUPTED_DATA', 'Duplicate persisted stall column identity');
+    }
     return {
       schemaVersion: meta.schemaVersion,
       generation: meta.generation,
@@ -249,6 +272,11 @@ export class StorageManager {
     const shardBytesUsage: Record<string, number> = {};
     const shardDescriptors: ShardDescriptor[] = [];
     const generation = data.generation;
+
+    const saveStallColumns = data.stalls.map(r => r.columnId).filter((c): c is string => typeof c === 'string' && c.length > 0);
+    if (new Set(saveStallColumns).size !== saveStallColumns.length) {
+      throw new EconomyError('CORRUPTED_DATA', 'Duplicate stall column identity');
+    }
 
     // Save all category shards under generation-scoped keys
     const accountShardCount = this.saveCategoryShards(
@@ -466,14 +494,28 @@ export class StorageManager {
       if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) throw new EconomyError('CORRUPTED_DATA', `Account ${rec.accountId} has invalid ${name}`);
     }
     if (rec.coins + pendingCoins! > this.config.maxBalanceCoins) throw new EconomyError('CORRUPTED_DATA', 'Combined account balance exceeds cap');
+    if (rec.lastTransferSequence !== undefined && (!Number.isSafeInteger(rec.lastTransferSequence) || rec.lastTransferSequence < 0)) {
+      throw new EconomyError('CORRUPTED_DATA', 'Invalid persisted transfer sequence');
+    }
+    if(rec.lastRoyalDepositSequence!==undefined&&(!Number.isSafeInteger(rec.lastRoyalDepositSequence)||rec.lastRoyalDepositSequence<0))throw new EconomyError('CORRUPTED_DATA','Invalid Royal deposit sequence');
+    if(rec.lastAuctionBidSequence!==undefined&&(!Number.isSafeInteger(rec.lastAuctionBidSequence)||rec.lastAuctionBidSequence<0))throw new EconomyError('CORRUPTED_DATA','Invalid auction bid sequence');
+    if(rec.lastUpgradeSequence!==undefined&&(!Number.isSafeInteger(rec.lastUpgradeSequence)||rec.lastUpgradeSequence<0))throw new EconomyError('CORRUPTED_DATA','Invalid persisted upgrade sequence');
+    if(rec.centralBankerMilestoneEligible!==undefined&&typeof rec.centralBankerMilestoneEligible!=='boolean')throw new EconomyError('CORRUPTED_DATA','Invalid Central Banker eligibility');
     return {
+      ...(rec.centralBankerMilestoneEligible!==undefined?{centralBankerMilestoneEligible:rec.centralBankerMilestoneEligible}:{}),
       accountId: rec.accountId,
+      lastRoyalDepositSequence:rec.lastRoyalDepositSequence,
       pendingCoins: pendingCoins!,
       lifetimeSalesCoins: lifetimeSalesCoins!,
       salesTrackedSince: salesTrackedSince!,
       displayName: typeof rec.displayName === 'string' ? rec.displayName : rec.accountId,
       coins: rec.coins,
       revision: rec.revision,
+      lastTransferSequence: rec.lastTransferSequence ?? 0,
+      lastAuctionBidSequence: rec.lastAuctionBidSequence ?? 0,
+      lastUpgradeSequence: rec.lastUpgradeSequence ?? 0,
+      bankCardActivated: rec.bankCardActivated === true,
+      ...validatedSalesFields(rec),
       firstListingMilestonePending: Boolean(rec.firstListingMilestonePending),
       hasListedBefore: Boolean(rec.hasListedBefore),
       createdAt: typeof rec.createdAt === 'number' ? rec.createdAt : Date.now(),
@@ -492,6 +534,12 @@ export class StorageManager {
     if (!Array.isArray(rec.lotIds)) {
       throw new EconomyError('CORRUPTED_DATA', `Stall ${rec.stallId} lotIds must be an array`);
     }
+    if (rec.tier !== undefined && (typeof rec.tier !== 'number' || !Number.isSafeInteger(rec.tier) || (rec.tier !== 5 && rec.tier !== 10 && rec.tier !== 20))) {
+      throw new EconomyError('CORRUPTED_DATA', `Stall ${rec.stallId} has invalid tier: ${rec.tier}`);
+    }
+    if (rec.columnId !== undefined && (typeof rec.columnId !== 'string' || rec.columnId.length === 0 || rec.columnId.length > 64)) {
+      throw new EconomyError('CORRUPTED_DATA', `Stall ${rec.stallId} has invalid columnId: ${rec.columnId}`);
+    }
     if (schemaVersion === 2 && (
       !['ACTIVE', 'DRAINING'].includes(rec.status as string) ||
       !Number.isSafeInteger(rec.revision) || rec.revision! < 0 ||
@@ -499,6 +547,7 @@ export class StorageManager {
       rec.lotIds.some(id => typeof id !== 'string' || id.length === 0) ||
       new Set(rec.lotIds).size !== rec.lotIds.length
     )) throw new EconomyError('CORRUPTED_DATA', `Invalid version 2 stall ${rec.stallId}`);
+    const tier: 5 | 10 | 20 = rec.tier !== undefined ? (rec.tier as 5 | 10 | 20) : 5;
     return {
       status: rec.status === 'DRAINING' ? 'DRAINING' : 'ACTIVE',
       stallId: rec.stallId,
@@ -506,6 +555,8 @@ export class StorageManager {
       displayName: typeof rec.displayName === 'string' ? rec.displayName : rec.stallId,
       location: rec.location ?? { dimension: 'overworld', x: 0, y: 0, z: 0 },
       revision: typeof rec.revision === 'number' ? rec.revision : 1,
+      tier,
+      ...(rec.columnId !== undefined ? { columnId: rec.columnId } : {}),
       lotIds: rec.lotIds,
       createdAt: typeof rec.createdAt === 'number' ? rec.createdAt : Date.now(),
       updatedAt: typeof rec.updatedAt === 'number' ? rec.updatedAt : Date.now(),
@@ -598,7 +649,7 @@ export class StorageManager {
       throw new EconomyError('CORRUPTED_DATA', 'Operation record missing opId or type');
     }
     const validStatuses = ['COMMITTED', 'FAILED', 'QUARANTINED', 'PENDING'];
-    const validTypes = ['COLLECT_EARNINGS', 'DEPOSIT', 'WITHDRAW', 'CLAIM_STALL', 'RENAME_STALL', 'ABANDON_STALL',
+    const validTypes = ['ROYAL_DEPOSIT','AUCTION_CONFIGURE','AUCTION_OPEN','AUCTION_BID','AUCTION_SETTLE','AUCTION_CLAIM','ACTIVATE_CARD', 'TRANSFER', 'COLLECT_EARNINGS', 'DEPOSIT', 'WITHDRAW', 'CLAIM_STALL', 'UPGRADE_STALL', 'RENAME_STALL', 'ABANDON_STALL',
       'FORECLOSE_STALL', 'LIST', 'REPRICE', 'DELIST', 'BUY', 'RECOVERY_CLAIM', 'ADMIN_GIVE', 'ADMIN_TAKE', 'COMMISSION_BANK', 'DECOMMISSION_BANK'];
     if (schemaVersion === 2 && (!validStatuses.includes(rec.status as string) || !validTypes.includes(rec.type) ||
       !rec.opId || !Number.isSafeInteger(rec.generation) || rec.generation! < 0 ||
@@ -607,6 +658,40 @@ export class StorageManager {
     const status = validStatuses.includes(rec.status as string)
       ? (rec.status as any)
       : 'COMMITTED';
+
+    if (rec.type === 'TRANSFER') {
+      const details = rec.details;
+      if (!details || typeof details.requestId !== 'string' || !/^[1-9][0-9]{0,14}$/.test(details.requestId) ||
+          typeof details.recipientId !== 'string' || !details.recipientId || details.recipientId === rec.initiatorAccountId ||
+          !Number.isSafeInteger(details.amountCoins) || (details.amountCoins as number) < 1 ||
+          !Array.isArray(rec.affectedAccounts) || !rec.affectedAccounts.includes(rec.initiatorAccountId!) ||
+          !rec.affectedAccounts.includes(details.recipientId)) {
+        throw new EconomyError('CORRUPTED_DATA', `Invalid transfer journal ${rec.opId}`);
+      }
+      if (details.receipt !== undefined) {
+        const receipt = details.receipt as Partial<import('./types.js').TransferReceipt>;
+        if (!receipt || typeof receipt !== 'object' || receipt.opId !== rec.opId || receipt.requestId !== details.requestId ||
+            receipt.senderAccountId !== rec.initiatorAccountId || receipt.recipientAccountId !== details.recipientId ||
+            receipt.amountCoins !== details.amountCoins || receipt.timestamp !== rec.timestamp ||
+            !Number.isSafeInteger(receipt.senderAvailableCoins) || receipt.senderAvailableCoins! < 0 ||
+            !Number.isSafeInteger(receipt.recipientAvailableCoins) || receipt.recipientAvailableCoins! < 0) {
+          throw new EconomyError('CORRUPTED_DATA', `Invalid transfer receipt ${rec.opId}`);
+        }
+      }
+    }
+
+    if (rec.type === 'UPGRADE_STALL') {
+      const details = rec.details;
+      if (details && details.receipt !== undefined) {
+        const receipt = details.receipt as Partial<import('./types.js').UpgradeReceipt>;
+        if (!receipt || typeof receipt !== 'object' || receipt.opId !== rec.opId ||
+            receipt.accountId !== rec.initiatorAccountId ||
+            !Number.isSafeInteger(receipt.previousTier) || !Number.isSafeInteger(receipt.newTier) ||
+            !Number.isSafeInteger(receipt.cost)) {
+          throw new EconomyError('CORRUPTED_DATA', `Invalid upgrade receipt ${rec.opId}`);
+        }
+      }
+    }
 
     return {
       opId: rec.opId,
@@ -622,4 +707,40 @@ export class StorageManager {
       failureReason: rec.failureReason,
     };
   }
+}
+
+/** Selects the development COW backend explicitly; can always read a COW restart. */
+export class StorageManager {
+  private readonly legacy: LegacyStorageManager;
+  private readonly cow: CowLedgerStorage;
+  private useCow: boolean;
+  constructor(private readonly port: StoragePort, config: EconomyConfig) {
+    this.legacy = new LegacyStorageManager(port, config);
+    this.cow = new CowLedgerStorage(port, (category, record) => this.legacy.validateCowRecord(category, record));
+    this.useCow = config.storageBackend === 'cow';
+  }
+  public loadAll(): LoadedLedgerData | null {
+    const raw = this.port.loadShard('econ_meta');
+    if (raw !== null) {
+      const meta: unknown = JSON.parse(raw);
+      if (meta && typeof meta === 'object' && 'schemaVersion' in meta && meta.schemaVersion === 3) {
+        this.useCow = true;
+        return this.cow.loadAll();
+      }
+    }
+    return this.legacy.loadAll();
+  }
+  public saveAll(data: LedgerSnapshot, phase: PersistencePhase = 'FINAL'): Record<string, number> {
+    if (!this.useCow && (Object.values(data.monetary ?? {}).some(value => value !== 0) || data.publicHolds?.length)) {
+      throw new EconomyError('STORAGE_ERROR', 'Extended financial liabilities require the COW backend');
+    }
+    if (!this.useCow && (data.auctionCalendar || data.auctions?.length || data.auctionClaims?.length)) {
+      throw new EconomyError('STORAGE_ERROR', 'Auction records require the COW backend');
+    }
+    return this.useCow ? this.cow.saveAll(data, phase) : this.legacy.saveAll(data);
+  }
+  public collectGarbage(): { phase: string; swept: number } {
+    return this.useCow ? this.cow.collectGarbage() : { phase: 'LEGACY', swept: 0 };
+  }
+  public isCowEnabled(): boolean { return this.useCow; }
 }

@@ -1,0 +1,145 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.pntmc_stalker.look_at_target": {
+			"loop": true,
+			"bones": {
+				"root": {
+					"relative_to": {
+						"rotation": "entity"
+					},
+					"rotation": ["q.rotation_to_camera(0) * 0.15", "-query.body_y_rotation + query.rotation_to_camera(1)", 0]
+				}
+			}
+		},
+		"animation.pntmc_stalker.jumpscare": {
+			"loop": false,
+			"animation_length": 3,
+			"bones": {
+				"root": {
+					"scale": {
+						"0.0": [1, 1, 1],
+						"0.15": [1.15, 1.15, 1],
+						"2.8": [1.15, 1.15, 1],
+						"3.0": [1, 1, 1]
+					}
+				}
+			}
+		},
+		"animation.pntmc_stalker.normaldespawn": {
+			"animation_length": 7,
+			"bones": {
+				"root": {
+					"position": {
+						"0.0": {
+							"post": [0, 0, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"0.75": {
+							"post": [0, -52, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"7.0": {
+							"post": [0, -52, 0],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				}
+			}
+		},
+		"animation.pntmc_stalker.littlestalker_disappear": {
+			"animation_length": 1.5,
+			"bones": {
+				"root": {
+					"position": {
+						"0.0": [0, 0, 0],
+						"0.375": [0, 0, 30],
+						"1.5": [0, 0, 30]
+					}
+				}
+			}
+		},
+		"animation.pntmc_stalker.hunterchase": {
+			"loop": true,
+			"animation_length": 0.5,
+			"bones": {
+				"root": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.0417": [0, 0, 3.5],
+						"0.125": [0, 0, 0],
+						"0.2083": [0, 0, -3.5],
+						"0.25": [0, 0, 0],
+						"0.2917": [0, 0, 3.5],
+						"0.375": [0, 0, 0],
+						"0.4583": [0, 0, -3.5],
+						"0.5": [0, 0, 0]
+					}
+				}
+			}
+		},
+		"animation.pntmc_stalker.normaldespawn2": {
+			"animation_length": 7,
+			"bones": {
+				"root": {
+					"position": {
+						"0.0": {
+							"post": [0, 0, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"0.75": {
+							"post": [0, 52, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"7.0": {
+							"post": [0, 52, 0],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				}
+			}
+		},
+		"animation.pntmc_stalker.win_peek3_despawn": {
+			"animation_length": 7,
+			"bones": {
+				"root": {
+					"position": {
+						"0.0": {
+							"post": [0, 0, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"0.75": {
+							"post": [0, -43, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"7.0": {
+							"post": [0, -43, 0],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				}
+			}
+		},
+		"animation.pntmc_stalker.win_peek4_despawn2": {
+			"animation_length": 7,
+			"bones": {
+				"root": {
+					"position": {
+						"0.0": {
+							"post": [0, 0, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"0.75": {
+							"post": [0, 29, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"7.0": {
+							"post": [0, 29, 0],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				}
+			}
+		}
+	}
+}

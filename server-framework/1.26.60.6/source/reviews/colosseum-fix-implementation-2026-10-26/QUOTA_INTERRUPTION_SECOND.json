@@ -1,0 +1,27 @@
+{
+  "task": "7366f46f2e5b",
+  "state": "failed",
+  "error": "RESOURCE_EXHAUSTED 429 Individual quota reached",
+  "reportedReset": "107h25m50s in attempt-1.stderr.log (not a live countdown)",
+  "workerChangesComparedToPrimary": "none across all three owned paths",
+  "dispatchPolicy": "No new dispatch/account switch/retry until user confirms readiness or selects direct Codex",
+  "runningAtCheckpoint": [
+    "5fcaafab5a65"
+  ],
+  "pending": [
+    "runtime hardening review",
+    "monotonic recovery load/reentrancy correction",
+    "adapter production lifecycle wiring in ADAPTER_PHASE2.md"
+  ],
+  "integratedTests": {
+    "core": 459,
+    "runtime": 162,
+    "bank": 136,
+    "gameplay": 314,
+    "packaging": 32,
+    "packChecks": 21,
+    "independentRegressions": 8
+  },
+  "knownRemainingDefect": "KNOWN_REMAINING_REPRODUCTION.json",
+  "financialAndNativeGates": "closed; not deployment-ready"
+}

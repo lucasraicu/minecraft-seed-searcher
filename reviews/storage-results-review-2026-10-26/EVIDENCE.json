@@ -1,0 +1,472 @@
+{
+  "review_date": "2026-10-26",
+  "verdict": "NOT_APPROVED; native winner unproven; correctness and latency gates failed",
+  "node_matrix_rows": 96,
+  "node_masks": 32,
+  "node_rank_by_max_p95_then_max": [
+    {
+      "mask": "01100",
+      "max_p95_ms": 1.47,
+      "max_ms": 4.011
+    },
+    {
+      "mask": "10100",
+      "max_p95_ms": 1.483,
+      "max_ms": 3.585
+    },
+    {
+      "mask": "00100",
+      "max_p95_ms": 1.584,
+      "max_ms": 2.639
+    },
+    {
+      "mask": "10000",
+      "max_p95_ms": 1.592,
+      "max_ms": 5.757
+    },
+    {
+      "mask": "11101",
+      "max_p95_ms": 1.603,
+      "max_ms": 3.95
+    },
+    {
+      "mask": "00001",
+      "max_p95_ms": 1.637,
+      "max_ms": 3.348
+    },
+    {
+      "mask": "01101",
+      "max_p95_ms": 1.792,
+      "max_ms": 2.253
+    },
+    {
+      "mask": "10001",
+      "max_p95_ms": 1.808,
+      "max_ms": 3.676
+    },
+    {
+      "mask": "01001",
+      "max_p95_ms": 1.82,
+      "max_ms": 3.81
+    },
+    {
+      "mask": "01000",
+      "max_p95_ms": 1.865,
+      "max_ms": 3.133
+    },
+    {
+      "mask": "11001",
+      "max_p95_ms": 1.886,
+      "max_ms": 4.503
+    },
+    {
+      "mask": "00101",
+      "max_p95_ms": 1.893,
+      "max_ms": 3.988
+    },
+    {
+      "mask": "10110",
+      "max_p95_ms": 2.26,
+      "max_ms": 3.686
+    },
+    {
+      "mask": "01110",
+      "max_p95_ms": 2.475,
+      "max_ms": 3.456
+    },
+    {
+      "mask": "10010",
+      "max_p95_ms": 2.505,
+      "max_ms": 3.455
+    },
+    {
+      "mask": "00110",
+      "max_p95_ms": 2.527,
+      "max_ms": 3.589
+    },
+    {
+      "mask": "01010",
+      "max_p95_ms": 2.544,
+      "max_ms": 3.846
+    },
+    {
+      "mask": "00111",
+      "max_p95_ms": 2.549,
+      "max_ms": 3.41
+    },
+    {
+      "mask": "01111",
+      "max_p95_ms": 2.565,
+      "max_ms": 4.292
+    },
+    {
+      "mask": "10111",
+      "max_p95_ms": 2.619,
+      "max_ms": 3.287
+    },
+    {
+      "mask": "00010",
+      "max_p95_ms": 2.652,
+      "max_ms": 3.639
+    },
+    {
+      "mask": "01011",
+      "max_p95_ms": 2.702,
+      "max_ms": 4.545
+    },
+    {
+      "mask": "11111",
+      "max_p95_ms": 2.763,
+      "max_ms": 4.438
+    },
+    {
+      "mask": "10101",
+      "max_p95_ms": 2.884,
+      "max_ms": 4.434
+    },
+    {
+      "mask": "11010",
+      "max_p95_ms": 2.891,
+      "max_ms": 4.405
+    },
+    {
+      "mask": "11100",
+      "max_p95_ms": 2.948,
+      "max_ms": 5.951
+    },
+    {
+      "mask": "11110",
+      "max_p95_ms": 2.996,
+      "max_ms": 5.539
+    },
+    {
+      "mask": "11011",
+      "max_p95_ms": 3.019,
+      "max_ms": 5.2
+    },
+    {
+      "mask": "00011",
+      "max_p95_ms": 3.131,
+      "max_ms": 4.831
+    },
+    {
+      "mask": "10011",
+      "max_p95_ms": 3.181,
+      "max_ms": 5.275
+    },
+    {
+      "mask": "00000",
+      "max_p95_ms": 3.253,
+      "max_ms": 5.186
+    },
+    {
+      "mask": "11000",
+      "max_p95_ms": 3.286,
+      "max_ms": 7.634
+    }
+  ],
+  "native_receipts": [
+    {
+      "population": 16,
+      "host_status": "FAIL",
+      "host_errors": [
+        "probe_acceptance_failed"
+      ],
+      "receipt_passed": false,
+      "mask": "11101",
+      "bundle_sha256": "c2b9eeef98c66bd144a36ef97ee550c7411c16d9e89871ba7eeaf093d0807edd",
+      "sample_count": 55,
+      "full_transaction": {
+        "count": 55,
+        "min": 35,
+        "max": 80,
+        "p50": 47,
+        "p95": 74,
+        "avg": 49.855
+      },
+      "targets_met": false,
+      "accounting_errors": []
+    },
+    {
+      "population": 64,
+      "host_status": "FAIL",
+      "host_errors": [
+        "probe_acceptance_failed"
+      ],
+      "receipt_passed": false,
+      "mask": "11101",
+      "bundle_sha256": "c2b9eeef98c66bd144a36ef97ee550c7411c16d9e89871ba7eeaf093d0807edd",
+      "sample_count": 55,
+      "full_transaction": {
+        "count": 55,
+        "min": 35,
+        "max": 78,
+        "p50": 47,
+        "p95": 74.3,
+        "avg": 49.4
+      },
+      "targets_met": false,
+      "accounting_errors": []
+    },
+    {
+      "population": 256,
+      "host_status": "FAIL",
+      "host_errors": [
+        "probe_acceptance_failed"
+      ],
+      "receipt_passed": false,
+      "mask": "11101",
+      "bundle_sha256": "c2b9eeef98c66bd144a36ef97ee550c7411c16d9e89871ba7eeaf093d0807edd",
+      "sample_count": 55,
+      "full_transaction": {
+        "count": 55,
+        "min": 40,
+        "max": 81,
+        "p50": 52,
+        "p95": 76.9,
+        "avg": 53.727
+      },
+      "targets_met": false,
+      "accounting_errors": []
+    }
+  ],
+  "source_sha256_at_review": {
+    "server-addons/economy/tools/qualification/cow/gateway.mjs": "822208cadfefcf22e1ed7c33bd0deaa54eae14d107e416daa351c476a94b58eb",
+    "server-addons/economy/tools/qualification/cow/constants.mjs": "825bdce29c56d51c1cce93781464528d38ed349ebaad74ad020c7f0f055430b3",
+    "reviews/all-systems-execution-2026-10-25/cow_probe_bundle.js": "41e4015380ab17fd575ba97ed0f0e607f2c4265b2619f20036b18dc21431ffe7",
+    "reviews/storage-performance-campaign-2026-10-26/COMPARISON.csv": "45fd676e3621c288173ce82712f90f6888d0c9f1aa1bf9fa7a9ade05fa001db6",
+    "reviews/storage-results-review-2026-10-26/reproduce.mjs": "ec7090fade0a67e27492b2c76acdab5977dd733e80863122d29a9aebf42d6fa9"
+  },
+  "independent_checks": {
+    "qualification_js": {
+      "passed": 129,
+      "failed": 0
+    },
+    "cow_runner_tests": {
+      "passed": 21,
+      "failed": 0
+    },
+    "correctness_defect_reproductions": {
+      "factorE": {
+        "candidateAccepted": {
+          "C": 1000,
+          "J": 10,
+          "L": 0,
+          "B": 0,
+          "R": 101,
+          "totalLiabilities": 1010
+        },
+        "fullScanRejected": "MONETARY_CONSERVATION_ERROR: Invalid escrowCoins in job j: -5 [same draft, E off]"
+      },
+      "factorB": {
+        "callerRecordRetained": true,
+        "stagedCoins": 500,
+        "preEncodedCoins": 10
+      },
+      "interpretation": "Both reviewed correctness defects reproduced; this is not a qualification pass."
+    }
+  },
+  "independent_worker": {
+    "task_id": "9dcdc93b4fab",
+    "model": "gemini-3.8-flash-high",
+    "reasoning_effort": "high",
+    "state": "failed",
+    "reason": "RunCommand denied; empty response; no review conclusion accepted"
+  },
+  "native_budget_at_review": {
+    "automated_used_sec": 1382.89,
+    "soak_used_sec": 0.0,
+    "runs": [
+      {
+        "timestamp": 1792954013.9486232,
+        "category": "automated",
+        "charged_sec": 13.94,
+        "cumulative_sec": 13.94,
+        "cap_sec": 1800.0
+      },
+      {
+        "timestamp": 1792955046.980812,
+        "category": "automated",
+        "charged_sec": 12.85,
+        "cumulative_sec": 26.79,
+        "cap_sec": 1800.0
+      },
+      {
+        "timestamp": 1792955569.1514308,
+        "category": "automated",
+        "charged_sec": 70.78,
+        "cumulative_sec": 97.57,
+        "cap_sec": 1800.0
+      },
+      {
+        "timestamp": 1792955872.0219579,
+        "category": "automated",
+        "charged_sec": 12.83,
+        "cumulative_sec": 110.4,
+        "cap_sec": 1800.0
+      },
+      {
+        "timestamp": 1792956456.456424,
+        "category": "automated",
+        "charged_sec": 55.06,
+        "cumulative_sec": 165.46,
+        "cap_sec": 1800.0
+      },
+      {
+        "timestamp": 1792956602.580634,
+        "category": "automated",
+        "charged_sec": 0.16,
+        "cumulative_sec": 165.62,
+        "cap_sec": 1800.0
+      },
+      {
+        "timestamp": 1792956654.564626,
+        "category": "automated",
+        "charged_sec": 15.06,
+        "cumulative_sec": 180.68,
+        "cap_sec": 1800.0
+      },
+      {
+        "timestamp": 1792966337.882407,
+        "category": "automated",
+        "charged_sec": 66.11,
+        "cumulative_sec": 246.79,
+        "cap_sec": 1800.0
+      },
+      {
+        "timestamp": 1792973176.986185,
+        "category": "automated",
+        "charged_sec": 11.61,
+        "cumulative_sec": 258.4,
+        "cap_sec": 1800.0
+      },
+      {
+        "timestamp": 1792973559.4080372,
+        "category": "automated",
+        "charged_sec": 120.5,
+        "cumulative_sec": 378.9,
+        "cap_sec": 1800.0
+      },
+      {
+        "timestamp": 1792974841.009063,
+        "category": "automated",
+        "charged_sec": 121.54,
+        "cumulative_sec": 500.44,
+        "cap_sec": 1800.0
+      },
+      {
+        "timestamp": 1792976275.3596501,
+        "category": "automated",
+        "charged_sec": 124.69,
+        "cumulative_sec": 625.13,
+        "cap_sec": 1800.0
+      },
+      {
+        "timestamp": 1792980819.151098,
+        "category": "automated",
+        "charged_sec": 125.57,
+        "cumulative_sec": 750.7,
+        "cap_sec": 1800.0
+      },
+      {
+        "timestamp": 1792980845.484853,
+        "category": "automated",
+        "charged_sec": 13.78,
+        "cumulative_sec": 764.48,
+        "cap_sec": 1800.0
+      },
+      {
+        "timestamp": 1792982216.47162,
+        "category": "automated",
+        "charged_sec": 12.63,
+        "cumulative_sec": 777.11,
+        "cap_sec": 1800.0
+      },
+      {
+        "timestamp": 1792982721.44819,
+        "category": "automated",
+        "charged_sec": 56.71,
+        "cumulative_sec": 833.82,
+        "cap_sec": 1800.0
+      },
+      {
+        "timestamp": 1792982808.7833521,
+        "category": "automated",
+        "charged_sec": 58.91,
+        "cumulative_sec": 892.73,
+        "cap_sec": 1800.0
+      },
+      {
+        "timestamp": 1792982916.801457,
+        "category": "automated",
+        "charged_sec": 78.79,
+        "cumulative_sec": 971.52,
+        "cap_sec": 1800.0
+      },
+      {
+        "timestamp": 1792994716.1786802,
+        "category": "automated",
+        "charged_sec": 54.38,
+        "cumulative_sec": 1025.9,
+        "cap_sec": 1800.0
+      },
+      {
+        "timestamp": 1792995405.546498,
+        "category": "automated",
+        "charged_sec": 53.4,
+        "cumulative_sec": 1079.3,
+        "cap_sec": 1800.0
+      },
+      {
+        "timestamp": 1792996032.624492,
+        "category": "automated",
+        "charged_sec": 10.48,
+        "cumulative_sec": 1089.78,
+        "cap_sec": 1800.0
+      },
+      {
+        "timestamp": 1792996764.013933,
+        "category": "automated",
+        "charged_sec": 10.43,
+        "cumulative_sec": 1100.21,
+        "cap_sec": 1800.0
+      },
+      {
+        "timestamp": 1792996904.633518,
+        "category": "automated",
+        "charged_sec": 53.18,
+        "cumulative_sec": 1153.39,
+        "cap_sec": 1800.0
+      },
+      {
+        "timestamp": 1793000736.412249,
+        "category": "automated",
+        "charged_sec": 53.28,
+        "cumulative_sec": 1206.67,
+        "cap_sec": 1800.0
+      },
+      {
+        "timestamp": 1793000795.2954319,
+        "category": "automated",
+        "charged_sec": 51.01,
+        "cumulative_sec": 1257.68,
+        "cap_sec": 1800.0
+      },
+      {
+        "timestamp": 1793000860.394173,
+        "category": "automated",
+        "charged_sec": 54.23,
+        "cumulative_sec": 1311.91,
+        "cap_sec": 1800.0
+      },
+      {
+        "timestamp": 1793000935.92803,
+        "category": "automated",
+        "charged_sec": 70.98,
+        "cumulative_sec": 1382.89,
+        "cap_sec": 1800.0
+      }
+    ]
+  },
+  "new_native_runs_executed_by_review": 0
+}

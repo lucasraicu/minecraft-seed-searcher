@@ -1,0 +1,63 @@
+{
+  "sequentialSameTimestampFinalHits": {
+    "first": "ARENA_ZERO_LOSS_KO",
+    "second": "ARENA_ELIMINATED_CANCELLED",
+    "actualOutcome": "team_b",
+    "expected": "DRAW when final opposing hits belong to the same resolution boundary",
+    "reason": "First callback finalizes GG; second is suppressed before it can join a simultaneous draw."
+  },
+  "staleHealth": {
+    "actualLiveHealth": 5,
+    "incomingDamage": 6,
+    "result": "ARENA_NON_LETHAL",
+    "cancelled": false,
+    "trackedAfter": 14,
+    "reason": "Internal cache overrides fresh environment health; the lethal live hit is allowed."
+  },
+  "synchronousPreHurtEffects": {
+    "action": "ARENA_ZERO_LOSS_KO",
+    "writesBeforeHandlerReturns": [
+      "restore:b",
+      "restore:a",
+      "restore:b",
+      "broadcast"
+    ],
+    "reason": "Handler calls writable environment ports synchronously; no deferred-effect queue/scheduler is implemented."
+  },
+  "recoveryState": {
+    "beforeRestart": true,
+    "afterRestart": false,
+    "reason": "Pending restoration and matches are in-memory only; rebuilding the runtime loses logout recovery."
+  },
+  "megaCancelledRefund": {
+    "beforeLiability": 210,
+    "cancelDeltaC": 10,
+    "liabilityAfterCancellation": 0,
+    "pendingRefund": {
+      "accountId": "onlyBuyer",
+      "ticketCount": 1,
+      "refundCoins": 10,
+      "status": "PENDING"
+    },
+    "subsequentSettlement": {
+      "refundCoins": 10,
+      "status": "CREDITED",
+      "hasMonetaryDeltas": false
+    },
+    "reason": "Cancellation already credits C and clears refund liability while returning PENDING records; later settlement returns the amount again without a balancing delta. Cannot safely defer cap-blocked refunds or know which stage credits funds."
+  },
+  "falseTreasuryInsolvency": {
+    "globalInvariantHolds": true,
+    "globalBackingDiamonds": 1005,
+    "treasuryGenesisBacking": 1000,
+    "treasuryAfterFee": 10050,
+    "reportedStatus": "INSOLVENT",
+    "reason": "50 previously issued/backed player coins move to Treasury; its local genesis backing counter is not the global backing for a transfer."
+  },
+  "defaultedAscensionCollateral": {
+    "withoutCollateralEvidence": 250,
+    "explicitZeroCollateral": 200,
+    "assumedCivicHold": 50,
+    "reason": "Missing/invalid optional civic amount silently creates a 50-coin payout component instead of requiring funded hold evidence."
+  }
+}

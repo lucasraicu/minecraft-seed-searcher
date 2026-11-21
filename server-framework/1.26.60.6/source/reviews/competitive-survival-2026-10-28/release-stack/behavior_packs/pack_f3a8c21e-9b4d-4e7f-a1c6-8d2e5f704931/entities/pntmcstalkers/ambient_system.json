@@ -1,0 +1,84 @@
+{
+	"format_version": "1.21.0",
+	"minecraft:entity": {
+		"description": {
+			"identifier": "pntmc:ambient_system",
+			"is_spawnable": false,
+			"is_summonable": true,
+			"is_experimental": false
+		},
+		"component_groups": {
+			"pntmc:despawn": {
+				"minecraft:instant_despawn": {}
+			}
+		},
+		"components": {
+			"minecraft:type_family": {
+				"family": ["pntmc", "ambient_system", "command"]
+			},
+			"minecraft:collision_box": {
+				"width": 0.0,
+				"height": 0.0
+			},
+			"minecraft:health": {
+				"value": 999999,
+				"max": 999999
+			},
+			"minecraft:movement": {
+				"value": 0.0
+			},
+			"minecraft:knockback_resistance": {
+				"value": 1.0,
+				"max": 1.0
+			},
+			"minecraft:physics": {
+				"has_gravity": true,
+				"has_collision": false
+			},
+			"minecraft:scale": {
+				"value": 0.0
+			},
+			"minecraft:fire_immune": {},
+			"minecraft:damage_sensor": {
+				"triggers": [{ "deals_damage": false }]
+			},
+			"minecraft:timer": {
+				"looping": true,
+				"time": 5.0,
+				"time_down_event": {
+					"event": "pntmc:ambient_roll",
+					"target": "self"
+				}
+			}
+		},
+		"events": {
+			"pntmc:ambient_roll": {
+				"randomize": [
+					{
+						"weight": 3,
+						"queue_command": {
+							"command": ["function pntmcstalkers/ambient_none1"]
+						}
+					},
+					{
+						"weight": 3,
+						"queue_command": {
+							"command": ["function pntmcstalkers/ambient_none2"]
+						}
+					},
+					{
+						"weight": 1,
+						"queue_command": {
+							"command": ["function pntmcstalkers/ambient_spawn"]
+						}
+					}
+				]
+			},
+			"pntmc:despawn": {
+				"add": {
+					"component_groups": ["pntmc:despawn"]
+				}
+			}
+		}
+	}
+}

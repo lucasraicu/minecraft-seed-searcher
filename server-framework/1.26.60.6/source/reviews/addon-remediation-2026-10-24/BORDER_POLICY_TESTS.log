@@ -1,0 +1,63 @@
+TAP version 13
+# Subtest: Strict 64/32 half-extent chunk policy with independent Nether and preserved centers
+ok 1 - Strict 64/32 half-extent chunk policy with independent Nether and preserved centers
+  ---
+  duration_ms: 1.075036
+  ...
+# Subtest: Geometry and distanceOutside calculations with positive, negative, and zero centers
+ok 2 - Geometry and distanceOutside calculations with positive, negative, and zero centers
+  ---
+  duration_ms: 1.431824
+  ...
+# Subtest: Authoritative bypass: ordinary survival players denied bypass via tags, UI, or settings
+ok 3 - Authoritative bypass: ordinary survival players denied bypass via tags, UI, or settings
+  ---
+  duration_ms: 0.610654
+  ...
+# Subtest: Nether to Overworld portal beyond OW boundary immediately returns player inside safely
+ok 4 - Nether to Overworld portal beyond OW boundary immediately returns player inside safely
+  ---
+  duration_ms: 1.490884
+  ...
+# Subtest: Resolve riding dismounts vehicle before corrective border teleport
+ok 5 - Resolve riding dismounts vehicle before corrective border teleport
+  ---
+  duration_ms: 0.235008
+  ...
+# Subtest: Walking, login, and respawn outside border trigger safe corrective teleport inside
+ok 6 - Walking, login, and respawn outside border trigger safe corrective teleport inside
+  ---
+  duration_ms: 0.825975
+  ...
+# Subtest: Disallow outside block and entity interactions including from inside reaching beyond border
+ok 7 - Disallow outside block and entity interactions including from inside reaching beyond border
+  ---
+  duration_ms: 1.131661
+  ...
+# Subtest: Safe loaded terrain validation, hazard rejection, and fail-safe retry for unloaded terrain
+not ok 8 - Safe loaded terrain validation, hazard rejection, and fail-safe retry for unloaded terrain
+  ---
+  duration_ms: 0.409312
+  location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/policy.test.js:548:1'
+  failureType: 'testCodeFailure'
+  error: 'isAir is not defined'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ReferenceError'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/policy.test.js:555:23)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 7
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 170.47014

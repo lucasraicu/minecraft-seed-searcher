@@ -1,0 +1,12 @@
+{
+  "closedModalRenderThrows": {
+    "name": "SecurityError",
+    "message": "Storage access denied"
+  },
+  "staleCandidate": {
+    "poolChangedTo": [
+      "222"
+    ],
+    "selectedAfterReopen": "111"
+  }
+}

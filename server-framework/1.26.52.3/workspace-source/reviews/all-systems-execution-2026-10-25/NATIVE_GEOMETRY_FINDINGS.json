@@ -1,0 +1,95 @@
+{
+  "nativeContainerPairsPassed": 80,
+  "nativePass": false,
+  "nativeErrors": [
+    "Four selected approach cells contain iron trapdoors; original bank blocks must not be removed silently."
+  ],
+  "frontAlternatives": [
+    {
+      "unitId": "job_05",
+      "frontOptions": [
+        {
+          "x": 17,
+          "y": 20,
+          "z": 21,
+          "foot": "minecraft:iron_trapdoor",
+          "head": "minecraft:air",
+          "clearAirStanding": false
+        },
+        {
+          "x": 18,
+          "y": 20,
+          "z": 21,
+          "foot": "minecraft:air",
+          "head": "minecraft:air",
+          "clearAirStanding": true
+        }
+      ]
+    },
+    {
+      "unitId": "job_07",
+      "frontOptions": [
+        {
+          "x": 26,
+          "y": 20,
+          "z": 23,
+          "foot": "minecraft:iron_trapdoor",
+          "head": "minecraft:air",
+          "clearAirStanding": false
+        },
+        {
+          "x": 27,
+          "y": 20,
+          "z": 23,
+          "foot": "minecraft:iron_trapdoor",
+          "head": "minecraft:air",
+          "clearAirStanding": false
+        }
+      ]
+    },
+    {
+      "unitId": "job_09",
+      "frontOptions": [
+        {
+          "x": 26,
+          "y": 20,
+          "z": 23,
+          "foot": "minecraft:iron_trapdoor",
+          "head": "minecraft:air",
+          "clearAirStanding": false
+        },
+        {
+          "x": 27,
+          "y": 20,
+          "z": 23,
+          "foot": "minecraft:iron_trapdoor",
+          "head": "minecraft:air",
+          "clearAirStanding": false
+        }
+      ]
+    },
+    {
+      "unitId": "job_10",
+      "frontOptions": [
+        {
+          "x": 26,
+          "y": 20,
+          "z": 5,
+          "foot": "minecraft:iron_trapdoor",
+          "head": "minecraft:air",
+          "clearAirStanding": false
+        },
+        {
+          "x": 27,
+          "y": 20,
+          "z": 5,
+          "foot": "minecraft:iron_trapdoor",
+          "head": "minecraft:air",
+          "clearAirStanding": false
+        }
+      ]
+    }
+  ],
+  "routeCaveat": "Existing static graph treats door/gate/trapdoor name substrings as passable regardless of permutation; not a proven physical player route.",
+  "nativeResult": "geometry_native_result.json"
+}

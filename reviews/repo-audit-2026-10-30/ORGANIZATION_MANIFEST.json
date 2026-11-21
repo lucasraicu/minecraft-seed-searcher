@@ -1,0 +1,105 @@
+{
+  "date_local": "2026-10-30",
+  "purpose": "One review folder for current audits/plans and explicitly dated supporting GPU/database evidence",
+  "originals_preserved": true,
+  "copies": [
+    {
+      "source": "docs/gpu/PERSONAL_2048_V100_EXECUTION_PLAN.md",
+      "organized_copy": "gpu/PERSONAL_2048_V100_EXECUTION_PLAN.md",
+      "source_sha256": "06b38319437b92beda8eccfca18d3bc22df60baec2a5e2a13cee7c37df83d322",
+      "copy_sha256": "8f2683cebf4e710ef3e4ac325a37c05a65d03c45227c965a9ec44970cb19f531",
+      "transformation": "provenance note and rebased Markdown links"
+    },
+    {
+      "source": "docs/gpu/HOST_READINESS.md",
+      "organized_copy": "gpu/HOST_READINESS.md",
+      "source_sha256": "533e47a93bfb62841a0985d71440e06bedd7be249aded525d9e14f2275602d62",
+      "copy_sha256": "fd4002fbf48b2860b97340f55655a276fb72629c258c141560af462fe68e1b12",
+      "transformation": "provenance note and rebased Markdown links"
+    },
+    {
+      "source": "docs/gpu/GPU_CONTRACT_V1.md",
+      "organized_copy": "gpu/GPU_CONTRACT_V1.md",
+      "source_sha256": "0451d7c6a8fa6790621366aaa6e2f7bb9f3108c52adef2982e152ed61fee3662",
+      "copy_sha256": "899e62191d1f3c800656aa0bc5a64cfbb13c421252a419b799778083a929809d",
+      "transformation": "provenance note and rebased Markdown links"
+    },
+    {
+      "source": "docs/gpu/gpu_contract_v1.json",
+      "organized_copy": "gpu/gpu_contract_v1.json",
+      "source_sha256": "741410f02f666850731b7d004313fa9971dcbbe2ed5c07e1747ee1c558d0df00",
+      "copy_sha256": "741410f02f666850731b7d004313fa9971dcbbe2ed5c07e1747ee1c558d0df00",
+      "transformation": "byte-identical copy"
+    },
+    {
+      "source": "docs/catalog/DATABASE_COMPARISON.md",
+      "organized_copy": "database/DATABASE_COMPARISON.md",
+      "source_sha256": "32d644aa8b55ef31abc0a0bc9eac3a24e13a837e1c7d41831769a4ac32f574aa",
+      "copy_sha256": "43ad89a2df244108b014419ac2ec1e9ebd4a55d5468362bb6467d5f7de968043",
+      "transformation": "provenance note and rebased Markdown links"
+    },
+    {
+      "source": "reviews/pre-gpu-implementation-2026-10-22/DATABASE_EXPERIMENT.md",
+      "organized_copy": "database/DATABASE_EXPERIMENT.md",
+      "source_sha256": "0ac49328119767db0438eabf3d6c3090687af140b23e73b24ee17b2f006c8352",
+      "copy_sha256": "12679ce8393b2c3b71cfaf6222940c5f4f103da0cbe64195808e980ce9351ed5",
+      "transformation": "provenance note and rebased Markdown links"
+    },
+    {
+      "source": "reviews/pre-gpu-implementation-2026-10-22/DATABASE_COMPARISON.json",
+      "organized_copy": "database/DATABASE_COMPARISON.json",
+      "source_sha256": "b1a125b1ee3e2d8c943b676b5d76bcd086beea0a577fc1854d6bbb53cb456bd3",
+      "copy_sha256": "b1a125b1ee3e2d8c943b676b5d76bcd086beea0a577fc1854d6bbb53cb456bd3",
+      "transformation": "byte-identical copy"
+    },
+    {
+      "source": "reviews/pre-gpu-implementation-2026-10-22/DATABASE_RECOVERY.json",
+      "organized_copy": "database/DATABASE_RECOVERY.json",
+      "source_sha256": "4101b7cb91362a9d62d256b37a75ce64ee4c78c1e332f718ff52c2f6652866fa",
+      "copy_sha256": "4101b7cb91362a9d62d256b37a75ce64ee4c78c1e332f718ff52c2f6652866fa",
+      "transformation": "byte-identical copy"
+    },
+    {
+      "source": "reviews/pre-gpu-implementation-2026-10-22/SQLITE_PRIVATE_RUNTIME.json",
+      "organized_copy": "database/SQLITE_PRIVATE_RUNTIME.json",
+      "source_sha256": "17eb77fbd51e5fe6b1985e3b375a09d0c8988be81a1316fbd0cd37b0f971e07d",
+      "copy_sha256": "17eb77fbd51e5fe6b1985e3b375a09d0c8988be81a1316fbd0cd37b0f971e07d",
+      "transformation": "byte-identical copy"
+    },
+    {
+      "source": "reviews/catalog-next-phase-2026-10-24/DATABASE_GPU_DECISION.md",
+      "organized_copy": "database/DATABASE_GPU_DECISION_20261024.md",
+      "source_sha256": "00aa590f020864cb2e119309a2b86b87435420a3cb4f081506fb6f4dc8f0c6d2",
+      "copy_sha256": "ed30a47f2a9d79700721c773e3212bc98019db079f72db277320972bb868bc2c",
+      "transformation": "provenance note and rebased Markdown links"
+    },
+    {
+      "source": "docs/PRE_GPU_READINESS_PLAN.md",
+      "organized_copy": "references/PRE_GPU_READINESS_PLAN.md",
+      "source_sha256": "16b974a8de8791e38fdca5a82d336ec9c702a92d2515a3fe9e21250a6d77721d",
+      "copy_sha256": "5610c831ff4d6925ebeda5878b69f74f35cc2c3b262f2a22e34bf733eab3c4e9",
+      "transformation": "provenance note and rebased Markdown links"
+    },
+    {
+      "source": "reviews/pre-gpu-implementation-2026-10-22/REPORT.md",
+      "organized_copy": "references/READINESS_EXECUTION_REPORT_20261022.md",
+      "source_sha256": "c23548292de43b1cc1eb0cee7795cec7d62d7a84235c1c6aa52443bd4c3c7239",
+      "copy_sha256": "6ead58d3d7a9232061189e257a2bb6de3adfac9a2765cb4833c06805ef3ab019",
+      "transformation": "provenance note and rebased Markdown links"
+    },
+    {
+      "source": "reviews/current-framework-benchmark-2026-10-22/REPORT.md",
+      "organized_copy": "references/CPU_BENCHMARK_20261022.md",
+      "source_sha256": "951cf6a49be0ae1a73200ce1958a3c348ed67bcd96a987894f05ed7413e0a7ab",
+      "copy_sha256": "594804716c92a03ea3a9f507e0cda95f15af0a1f0e765bf7bb50bdaa7453ed69",
+      "transformation": "provenance note and rebased Markdown links"
+    },
+    {
+      "source": "reviews/storage-query-profile-2026-10-22/REPORT.md",
+      "organized_copy": "references/STORAGE_QUERY_PROFILE_20261022.md",
+      "source_sha256": "c2fcd7b9917e4be90e8205ad5f2ffe7c6c96404d664b9bb8c7b276f50ee31618",
+      "copy_sha256": "06a8f889e1e5d1dabde59f6810e779b1a6a4d1bb2a247ae1f266b90b792e269d",
+      "transformation": "provenance note and rebased Markdown links"
+    }
+  ]
+}

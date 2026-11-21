@@ -1,0 +1,10 @@
+{
+  "worker": "89160e4075c9",
+  "state": "succeeded",
+  "model": "gemini-3.8-flash-high",
+  "effort": "high",
+  "process_exit": 0,
+  "denied_actions": [],
+  "disposition": "No source blockers identified. Accepted bounded preflight/binding findings and crash/manual-recovery limits. Rejected broad assurance that no financial duplication exploit exists and assertion that worker verified prior tests: tool-free static review cannot establish either. Coordinator full suite independently passed.",
+  "additional_coordinator_finding": "Worker assurance that nested containers were always rejected was incorrect: runtime only refused when an inventory component was exposed. Coordinator changed guard to unconditional shulker/bundle refusal, added real adapter regression for absent components, disclosed broad-item acceptance issue. Final artifact regenerated and boot check repeated."
+}

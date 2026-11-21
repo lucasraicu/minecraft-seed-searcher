@@ -1,0 +1,139 @@
+{
+  "status": "PASS",
+  "run_id": "58c779c090af",
+  "image": {
+    "name": "bedrock-verification-poc:1.26.52.3",
+    "id": "sha256:cf479afd0ab8a8bb095f7aa71fd42064cf5ba7aff6c8a8f4f5503aac826511d8",
+    "prefix_verified": true
+  },
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "native-world-day-probe-v1",
+    "protocol": "stage0_world_day_clock_qualification",
+    "probe_version": "1.0.0",
+    "timestamp": "2026-10-26T06:39:17.184Z",
+    "target_api": "@minecraft/server 2.11.0-beta",
+    "clock_only": true,
+    "sleep_verified": false,
+    "sleep_status": "CLIENT_REQUIRED",
+    "client_sleep_required": true,
+    "api_availability": {
+      "getDay": true,
+      "getTimeOfDay": true,
+      "getAbsoluteTime": true,
+      "setAbsoluteTime": true,
+      "setTimeOfDay": true,
+      "gameRules": true,
+      "doDayLightCycle": true
+    },
+    "day_41_to_display_42_verified": true,
+    "natural_transition_verified": true,
+    "frozen_daylight_verified": true,
+    "admin_time_probes_verified": true,
+    "evidence": {
+      "initial_state": {
+        "absoluteTime": 577001,
+        "timeOfDay": 1001,
+        "day": 24,
+        "doDayLightCycle": false
+      },
+      "day_41_check": {
+        "set_absolute_ticks": 984000,
+        "observed_absolute_ticks": 984000,
+        "observed_day": 41,
+        "display_day": 42,
+        "observed_time_of_day": 0
+      },
+      "natural_transition": {
+        "pre_transition": {
+          "abs": 1007999,
+          "day": 41,
+          "time": 23999
+        },
+        "post_transition": {
+          "abs": 1008002,
+          "day": 42,
+          "time": 2
+        },
+        "ticks_advanced": 3,
+        "natural_dawn_window": true
+      },
+      "frozen_daylight": {
+        "freeze_start": {
+          "abs": 1008002,
+          "time": 2,
+          "day": 42
+        },
+        "freeze_end": {
+          "abs": 1008002,
+          "time": 2,
+          "day": 42
+        },
+        "ticks_advanced": 0,
+        "frozen_held": true
+      },
+      "admin_time_forward": {
+        "operation": "ADMIN_TIME_JUMP_FORWARD",
+        "is_sleep_skip": false,
+        "from_abs": 1008002,
+        "target_abs": 1056002,
+        "result_abs": 1056002,
+        "result_day": 44,
+        "result_time": 2
+      },
+      "admin_time_backward": {
+        "operation": "ADMIN_TIME_JUMP_BACKWARD",
+        "is_sleep_skip": false,
+        "from_abs": 1056002,
+        "target_abs": 1032002,
+        "result_abs": 1032002,
+        "result_day": 43,
+        "result_time": 2
+      },
+      "admin_set_time_of_day": {
+        "operation": "ADMIN_SET_TIME_OF_DAY_NOON",
+        "set_time": 6000,
+        "observed_time": 6000,
+        "observed_day": 43
+      },
+      "final_restored_state": {
+        "restored_abs": 577001,
+        "restored_day": 24,
+        "restored_time": 1001,
+        "restored_doDayLightCycle": false,
+        "restored_daylight_cycle": false
+      }
+    },
+    "disclosures": [
+      "Stage 0 clock-only qualification: verifies getDay(), getTimeOfDay(), getAbsoluteTime(), natural dawn boundary, and frozen daylight cycle.",
+      "Sleep-based day skip qualification requires connected client player(s) and 25% multiplayer sleep rule verification; headless BDS cannot simulate player bed sleep.",
+      "Administrative time changes (setAbsoluteTime / setTimeOfDay) are verified as manual clock mutations and are NEVER labeled or certified as sleep skips.",
+      "Daily wealth announcements must use high-water mark deduplication to prevent announcement flood on forward jumps and replay on backward time changes."
+    ],
+    "passed": true,
+    "errors": [],
+    "executionStatus": "DISPOSABLE_PROBE_STANDALONE_READY"
+  },
+  "errors": [],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 10.43,
+    "cumulative_sec": 1100.21,
+    "cap_sec": 1800.0,
+    "exceeded": false
+  },
+  "qualificationScriptSha256": "3e2718fb7badec4ec2fc068f23e35086934bf5ec6943bb8afe442c29820a8ba1",
+  "baseLevelDatSha256": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729",
+  "liveWorldModified": false,
+  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/day-1",
+  "clockOnly": true,
+  "sleepVerified": false,
+  "sleepStatus": "CLIENT_REQUIRED",
+  "protocol": "stage0_world_day_clock_qualification"
+}

@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "dimensions": [
+    {
+      "id": "overworld",
+      "loaded": true,
+      "blockReadable": true,
+      "removed": true
+    },
+    {
+      "id": "nether",
+      "loaded": true,
+      "blockReadable": true,
+      "removed": true
+    }
+  ],
+  "error": null
+}

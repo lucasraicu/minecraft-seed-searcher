@@ -1,0 +1,10 @@
+{
+  "scope": "Read-only docker export from an unstarted container; no BDS process or native time consumed",
+  "image": "bedrock-verification-poc:1.26.52.3",
+  "serverBinaryPath": "opt/bds/bedrock_server",
+  "playerDefinitionFound": false,
+  "entrypointCopiesFrom": "/opt/bds",
+  "entrypointCopiesTo": "/srv/bds",
+  "temporaryContainerRemoved": true,
+  "interpretation": "No extractable player definition in inspected image filesystem; not proof that an override is unsupported"
+}

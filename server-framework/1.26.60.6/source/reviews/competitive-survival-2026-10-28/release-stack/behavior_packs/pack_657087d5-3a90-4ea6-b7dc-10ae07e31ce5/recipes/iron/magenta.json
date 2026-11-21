@@ -1,0 +1,30 @@
+{
+    "format_version": "1.17",
+    "minecraft:recipe_shaped": {
+        "description": {
+            "identifier": "miner:iron_helmet_magenta"
+        },
+        "tags": [
+            "crafting_table"
+        ],
+        "pattern": [
+            "T",
+            "L",
+            "H"
+        ],
+        "key": {
+            "H": {
+                "item": "minecraft:iron_helmet"
+            },
+            "L": {
+                "item": "minecraft:lead"
+            },
+            "T": {
+                "item": "ray:magenta_torch"
+            }
+        },
+        "result": {
+            "item": "miner:iron_helmet_magenta"
+        }
+    }
+}

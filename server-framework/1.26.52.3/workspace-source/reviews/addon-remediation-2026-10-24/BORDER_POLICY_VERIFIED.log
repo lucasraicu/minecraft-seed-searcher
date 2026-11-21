@@ -1,0 +1,50 @@
+TAP version 13
+# Subtest: Strict 64/32 half-extent chunk policy with independent Nether and preserved centers
+ok 1 - Strict 64/32 half-extent chunk policy with independent Nether and preserved centers
+  ---
+  duration_ms: 1.292424
+  ...
+# Subtest: Geometry and distanceOutside calculations with positive, negative, and zero centers
+ok 2 - Geometry and distanceOutside calculations with positive, negative, and zero centers
+  ---
+  duration_ms: 1.396606
+  ...
+# Subtest: Authoritative bypass: ordinary survival players denied bypass via tags, UI, or settings
+ok 3 - Authoritative bypass: ordinary survival players denied bypass via tags, UI, or settings
+  ---
+  duration_ms: 0.641546
+  ...
+# Subtest: Nether to Overworld portal beyond OW boundary immediately returns player inside safely
+ok 4 - Nether to Overworld portal beyond OW boundary immediately returns player inside safely
+  ---
+  duration_ms: 1.66416
+  ...
+# Subtest: Resolve riding dismounts vehicle before corrective border teleport
+ok 5 - Resolve riding dismounts vehicle before corrective border teleport
+  ---
+  duration_ms: 0.276985
+  ...
+# Subtest: Walking, login, and respawn outside border trigger safe corrective teleport inside
+ok 6 - Walking, login, and respawn outside border trigger safe corrective teleport inside
+  ---
+  duration_ms: 1.05177
+  ...
+# Subtest: Disallow outside block and entity interactions including from inside reaching beyond border
+ok 7 - Disallow outside block and entity interactions including from inside reaching beyond border
+  ---
+  duration_ms: 1.425618
+  ...
+# Subtest: Safe loaded terrain validation, hazard rejection, and fail-safe retry for unloaded terrain
+ok 8 - Safe loaded terrain validation, hazard rejection, and fail-safe retry for unloaded terrain
+  ---
+  duration_ms: 6.168599
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 186.071854

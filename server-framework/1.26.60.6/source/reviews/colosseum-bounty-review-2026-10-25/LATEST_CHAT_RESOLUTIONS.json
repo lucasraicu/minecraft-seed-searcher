@@ -1,0 +1,228 @@
+{
+  "confirmed": [
+    "10genesis diamonds fundDaily50+civic50; no surplus",
+    "New50/50/200economy intentionally replaces old policy",
+    "Tickets enterwaterfall; dailyquorum2/Megaquorum3; carryover",
+    "Civic immediate partialmin(50,G), continuous topup",
+    "Mega Saturday then nextday retries untilready",
+    "Streakpowers wildernessonly, suppressedinratedarena",
+    "Ascension should useownhead civic/player pools plusfundedreserve; exactentitlement/priority/capshortfallpending"
+  ],
+  "open": [
+    "Dailyvsactivecivicpriority/multipleOutlawallocation",
+    "Ascensionadditional100vstopuptotal100; cap/source/shortfall",
+    "Arena10thKOAscensioncashout exception",
+    "Mega salesgate/nextcycleanchor confirmation",
+    "Otherexplicit Q7-Q10 edge decisions"
+  ],
+  "arithmeticCases": [
+    {
+      "initialReserve": 0,
+      "initialHold": 0,
+      "eligibleFeeAfterPriority": 0,
+      "topup": 0,
+      "rest": 0,
+      "payout": 0
+    },
+    {
+      "initialReserve": 0,
+      "initialHold": 0,
+      "eligibleFeeAfterPriority": 1,
+      "topup": 1,
+      "rest": 0,
+      "payout": 1
+    },
+    {
+      "initialReserve": 0,
+      "initialHold": 0,
+      "eligibleFeeAfterPriority": 10,
+      "topup": 10,
+      "rest": 0,
+      "payout": 10
+    },
+    {
+      "initialReserve": 0,
+      "initialHold": 0,
+      "eligibleFeeAfterPriority": 50,
+      "topup": 50,
+      "rest": 0,
+      "payout": 50
+    },
+    {
+      "initialReserve": 0,
+      "initialHold": 0,
+      "eligibleFeeAfterPriority": 100,
+      "topup": 50,
+      "rest": 50,
+      "payout": 50
+    },
+    {
+      "initialReserve": 1,
+      "initialHold": 1,
+      "eligibleFeeAfterPriority": 0,
+      "topup": 0,
+      "rest": 0,
+      "payout": 1
+    },
+    {
+      "initialReserve": 1,
+      "initialHold": 1,
+      "eligibleFeeAfterPriority": 1,
+      "topup": 1,
+      "rest": 0,
+      "payout": 2
+    },
+    {
+      "initialReserve": 1,
+      "initialHold": 1,
+      "eligibleFeeAfterPriority": 10,
+      "topup": 10,
+      "rest": 0,
+      "payout": 11
+    },
+    {
+      "initialReserve": 1,
+      "initialHold": 1,
+      "eligibleFeeAfterPriority": 50,
+      "topup": 49,
+      "rest": 1,
+      "payout": 50
+    },
+    {
+      "initialReserve": 1,
+      "initialHold": 1,
+      "eligibleFeeAfterPriority": 100,
+      "topup": 49,
+      "rest": 51,
+      "payout": 50
+    },
+    {
+      "initialReserve": 15,
+      "initialHold": 15,
+      "eligibleFeeAfterPriority": 0,
+      "topup": 0,
+      "rest": 0,
+      "payout": 15
+    },
+    {
+      "initialReserve": 15,
+      "initialHold": 15,
+      "eligibleFeeAfterPriority": 1,
+      "topup": 1,
+      "rest": 0,
+      "payout": 16
+    },
+    {
+      "initialReserve": 15,
+      "initialHold": 15,
+      "eligibleFeeAfterPriority": 10,
+      "topup": 10,
+      "rest": 0,
+      "payout": 25
+    },
+    {
+      "initialReserve": 15,
+      "initialHold": 15,
+      "eligibleFeeAfterPriority": 50,
+      "topup": 35,
+      "rest": 15,
+      "payout": 50
+    },
+    {
+      "initialReserve": 15,
+      "initialHold": 15,
+      "eligibleFeeAfterPriority": 100,
+      "topup": 35,
+      "rest": 65,
+      "payout": 50
+    },
+    {
+      "initialReserve": 49,
+      "initialHold": 49,
+      "eligibleFeeAfterPriority": 0,
+      "topup": 0,
+      "rest": 0,
+      "payout": 49
+    },
+    {
+      "initialReserve": 49,
+      "initialHold": 49,
+      "eligibleFeeAfterPriority": 1,
+      "topup": 1,
+      "rest": 0,
+      "payout": 50
+    },
+    {
+      "initialReserve": 49,
+      "initialHold": 49,
+      "eligibleFeeAfterPriority": 10,
+      "topup": 1,
+      "rest": 9,
+      "payout": 50
+    },
+    {
+      "initialReserve": 49,
+      "initialHold": 49,
+      "eligibleFeeAfterPriority": 50,
+      "topup": 1,
+      "rest": 49,
+      "payout": 50
+    },
+    {
+      "initialReserve": 49,
+      "initialHold": 49,
+      "eligibleFeeAfterPriority": 100,
+      "topup": 1,
+      "rest": 99,
+      "payout": 50
+    },
+    {
+      "initialReserve": 50,
+      "initialHold": 50,
+      "eligibleFeeAfterPriority": 0,
+      "topup": 0,
+      "rest": 0,
+      "payout": 50
+    },
+    {
+      "initialReserve": 50,
+      "initialHold": 50,
+      "eligibleFeeAfterPriority": 1,
+      "topup": 0,
+      "rest": 1,
+      "payout": 50
+    },
+    {
+      "initialReserve": 50,
+      "initialHold": 50,
+      "eligibleFeeAfterPriority": 10,
+      "topup": 0,
+      "rest": 10,
+      "payout": 50
+    },
+    {
+      "initialReserve": 50,
+      "initialHold": 50,
+      "eligibleFeeAfterPriority": 50,
+      "topup": 0,
+      "rest": 50,
+      "payout": 50
+    },
+    {
+      "initialReserve": 50,
+      "initialHold": 50,
+      "eligibleFeeAfterPriority": 100,
+      "topup": 0,
+      "rest": 100,
+      "payout": 50
+    }
+  ],
+  "genesis": {
+    "diamonds": 10,
+    "daily": 50,
+    "civic": 50,
+    "mega": 0,
+    "ascension": 0
+  },
+  "qualification": "Document arithmetic only; no implementation or native/client tests"
+}

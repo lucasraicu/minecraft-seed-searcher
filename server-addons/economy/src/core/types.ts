@@ -4,6 +4,8 @@
  */
 
 export interface EconomyConfig {
+  /** Development source selection; legacy remains available for migration/reference tests. */
+  readonly storageBackend?: 'legacy' | 'cow';
   readonly maxBalanceCoins: number;
   readonly minPriceCoins: number;
   readonly maxPriceCoins: number;
@@ -39,6 +41,22 @@ export interface AccountRecord {
   lifetimeSalesCoins: number;
   salesTrackedSince: number;
   revision: number;
+  /** Monotonic internal transfer request nonce; prevents replay after audit pruning. */
+  lastTransferSequence?: number;
+  lastRoyalDepositSequence?:number;
+  lastAuctionBidSequence?: number;
+  lastUpgradeSequence?: number;
+  bankCardActivated?: boolean;
+  /** Durable500coin milestone eligibility; spending later cannot erase it. */
+  centralBankerMilestoneEligible?: boolean;
+  marketTaxRemainder?: number;
+  recentSales?: DetailedSaleReceipt[];
+  salesCompletionSequence?: number;
+  salesAcknowledgedSequence?: number;
+  unreadSaleCount?: number;
+  unreadSaleGrossCoins?: number;
+  unreadSaleTaxCoins?: number;
+  unreadSaleNetCoins?: number;
   firstListingMilestonePending: boolean;
   hasListedBefore: boolean;
   createdAt: number;
@@ -60,6 +78,8 @@ export interface StallRecord {
   location: StallLocation;
   revision: number;
   lotIds: string[];
+  tier?: 5 | 10 | 20;
+  columnId?: string;
   createdAt: number;
   updatedAt: number;
 }
@@ -112,10 +132,15 @@ export interface BankCommissionRecord {
 }
 
 export type OperationType =
+  | 'ROYAL_DEPOSIT'
+  | 'AUCTION_CONFIGURE' | 'AUCTION_OPEN' | 'AUCTION_BID' | 'AUCTION_SETTLE' | 'AUCTION_CLAIM'
+  | 'ACTIVATE_CARD'
+  | 'TRANSFER'
   | 'COLLECT_EARNINGS'
   | 'DEPOSIT'
   | 'WITHDRAW'
   | 'CLAIM_STALL'
+  | 'UPGRADE_STALL'
   | 'RENAME_STALL'
   | 'ABANDON_STALL'
   | 'FORECLOSE_STALL'
@@ -209,7 +234,48 @@ export interface DepositReceipt {
   readonly timestamp: number;
 }
 
+export interface DetailedSaleReceipt {
+  readonly saleId: string;
+  readonly completionSequence: number;
+  readonly buyerDisplayName: string;
+  readonly itemDisplayName: string;
+  readonly bundleCount: number;
+  readonly grossCoins: number;
+  readonly taxCoins: number;
+  readonly netCoins: number;
+  readonly timestamp: number;
+}
+
+export interface SaleNoticeSnapshot {
+  readonly throughSequence: number;
+  readonly count: number;
+  readonly grossCoins: number;
+  readonly taxCoins: number;
+  readonly netCoins: number;
+}
+
+export interface SaleAnnouncement {
+  readonly opId: string;
+  readonly buyerDisplayName: string;
+  readonly sellerDisplayName: string;
+  readonly itemDisplayName: string;
+  readonly count: number;
+  readonly priceCoins: number;
+}
+
+export interface TransferReceipt {
+  readonly opId: string;
+  readonly requestId: string;
+  readonly senderAccountId: string;
+  readonly recipientAccountId: string;
+  readonly amountCoins: number;
+  readonly senderAvailableCoins: number;
+  readonly recipientAvailableCoins: number;
+  readonly timestamp: number;
+}
+
 export interface WithdrawReceipt {
+  readonly feeCoins?: number;
   readonly opId: string;
   readonly accountId: string;
   readonly coinsDebited: number;
@@ -218,6 +284,31 @@ export interface WithdrawReceipt {
   readonly newBalanceCoins: number;
   readonly reserveDiamonds: number;
   readonly timestamp: number;
+}
+
+export interface UpgradeReceipt {
+  readonly opId: string;
+  readonly stallId: string;
+  readonly accountId: string;
+  readonly previousTier: number;
+  readonly newTier: number;
+  readonly cost: number;
+  readonly requestId?: string;
+  readonly timestamp: number;
+}
+
+export interface UpgradeStallOptions {
+  expectedTier?: number;
+  expectedRevision?: number;
+  expectedCost?: number;
+  requestId?: string | number;
+  requestNonce?: string | number;
+}
+
+export interface ColumnAllocationPort {
+  allocateColumn(stallId: string, ownerAccountId: string): string | null;
+  releaseColumn(columnId: string, stallId: string): void;
+  isRegisteredColumn(columnId: string): boolean;
 }
 
 export interface ListReceipt {

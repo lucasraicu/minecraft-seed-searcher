@@ -1,0 +1,151 @@
+{
+  "status": "PASS",
+  "run_id": "b3901bb5a51f",
+  "image": "bedrock-verification-poc:1.26.52.3",
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "native-damage-order-v1",
+    "status": "PASS",
+    "cases": [
+      {
+        "mode": "heal-after-hurt",
+        "damage": 100,
+        "events": [
+          {
+            "kind": "before",
+            "damage": 100,
+            "health": -80
+          },
+          {
+            "kind": "after-hurt",
+            "damage": 100,
+            "health": 0
+          },
+          {
+            "kind": "health",
+            "old": 20,
+            "new": -80
+          },
+          {
+            "kind": "death"
+          }
+        ],
+        "deaths": 1,
+        "healAttempted": true,
+        "health": 0,
+        "item": "minecraft:diamond_sword"
+      },
+      {
+        "mode": "heal-health-change",
+        "damage": 100,
+        "events": [
+          {
+            "kind": "before",
+            "damage": 100,
+            "health": -80
+          },
+          {
+            "kind": "after-hurt",
+            "damage": 100,
+            "health": 0
+          },
+          {
+            "kind": "health",
+            "old": 20,
+            "new": -80
+          },
+          {
+            "kind": "death"
+          }
+        ],
+        "deaths": 1,
+        "healAttempted": true,
+        "health": 0,
+        "item": "minecraft:diamond_sword"
+      },
+      {
+        "mode": "zero-before",
+        "damage": 25,
+        "absorption": true,
+        "events": [
+          {
+            "kind": "before",
+            "damage": 25,
+            "health": -5
+          },
+          {
+            "kind": "after-hurt",
+            "damage": 0,
+            "health": 20
+          },
+          {
+            "kind": "health",
+            "old": 20,
+            "new": 20
+          }
+        ],
+        "deaths": 0,
+        "health": 20,
+        "item": "minecraft:diamond_sword"
+      },
+      {
+        "mode": "observe",
+        "damage": 25,
+        "absorption": true,
+        "events": [
+          {
+            "kind": "before",
+            "damage": 25,
+            "health": -5
+          },
+          {
+            "kind": "after-hurt",
+            "damage": 25,
+            "health": 3
+          },
+          {
+            "kind": "health",
+            "old": 20,
+            "new": 3
+          }
+        ],
+        "deaths": 0,
+        "health": 3,
+        "item": "minecraft:diamond_sword"
+      }
+    ],
+    "errors": [],
+    "observationsOnly": true,
+    "liveWorldModified": false
+  },
+  "errors": [],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 12.58,
+    "cumulative_sec": 4850.68,
+    "cap_sec": 5257.79,
+    "exceeded": false,
+    "campaign_id": "combat-finance-capabilities-2026-10-26"
+  },
+  "campaign": "combat-finance-capabilities-2026-10-26",
+  "timeoutSeconds": 60,
+  "maximumAdditionalBudgetSeconds": 900,
+  "usedAutomatedSeconds": 4838.1,
+  "budgetPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/budget.json",
+  "bundleSha256": "f9af884ea59186c094554224aee5cfca6fce5e92c22664f84f4c449094fa47fe",
+  "baseLevelSha256": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729",
+  "approvalRecorded": true,
+  "liveWorldModified": false,
+  "pairedBackupPath": null,
+  "restoredBackupPath": null,
+  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/combat-capabilities-5004954ac6",
+  "clientRenderingQualified": false,
+  "graveLogoutCustodyQualified": false,
+  "silentStalkerQualified": false
+}

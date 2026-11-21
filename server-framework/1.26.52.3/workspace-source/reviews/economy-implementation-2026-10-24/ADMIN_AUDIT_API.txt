@@ -1,0 +1,72 @@
+export interface OperatorAuditRecord {
+  timestamp: number;
+  operatorId: string;
+  operatorName: string;
+  action: "RECONCILE_DISMISS" | "RECONCILE_RESOLVE" | "MILESTONE_AWARD" | "MILESTONE_RECONCILE_8";
+  targetId: string;
+  reason: string;
+  status: "ATTEMPTED" | "COMMITTED" | "FAILED";
+  error?: string;
+}
+
+export const AUDIT_PROPERTY_KEY = "bank:op_audit_records";
+export const MAX_AUDIT_RECORDS = 100;
+export const MAX_CHUNK_LENGTH = 1800;
+
+let adminMilestonesCompanion: AdminMilestonesCompanion | null = null;
+
+export function setAdminMilestonesCompanion(companion: AdminMilestonesCompanion | null): void {
+  adminMilestonesCompanion = companion;
+}
+
+export function getAdminMilestonesCompanion(): AdminMilestonesCompanion | null {
+  return adminMilestonesCompanion;
+}
+
+export function isOperator(player: Player): boolean {
+  return Boolean(
+    player &&
+    player.isValid &&
+    player.playerPermissionLevel === PlayerPermissionLevel.Operator
+  );
+}
+
+export function readAuditRecords(): OperatorAuditRecord[] {
+  const raw = world.getDynamicProperty(AUDIT_PROPERTY_KEY);
+  if (raw === undefined) return [];
+  if (typeof raw !== "string") throw new Error("Operator audit property has invalid type");
+  const records = JSON.parse(raw);
+  if (!Array.isArray(records) || records.length > MAX_AUDIT_RECORDS || records.some(record => !record || typeof record.reason !== "string" || typeof record.operatorId !== "string" || typeof record.action !== "string")) throw new Error("Operator audit is corrupt; restore matching backup before changes");
+  return records;
+}
+
+export function appendAuditRecord(record: OperatorAuditRecord): boolean {
+  try {
+    const records = readAuditRecords();
+    records.push({ ...record, reason: record.reason.slice(0, 512), error: record.error?.slice(0, 256) });
+    while (records.length > MAX_AUDIT_RECORDS || JSON.stringify(records).length > 9500) records.shift();
+    const payload = JSON.stringify(records);
+    world.setDynamicProperty(AUDIT_PROPERTY_KEY, payload);
+    return world.getDynamicProperty(AUDIT_PROPERTY_KEY) === payload;
+  } catch { return false; }
+}
+
+function recoveryReady(platform: EconomyPlatform): boolean {
+  const engine = platform.engine;
+  if (!platform.bank.isMaintenance() || !engine.getDiagnostics().invariantHolds || engine.isFrozen() || engine.getLedger().corrupted) return false;
+  for (let index = 0; index < 80; index++) {
+    const container = platform.bank.getEscrowContainer(index);
+    if (!container || container.size !== 27) return false;
+  }
+  return true;
+}
+
+export function chunkText(text: string, maxLen = MAX_CHUNK_LENGTH): string[] {
+  if (!text || text.length === 0) return ["{}"];
+  const chunks: string[] = [];
+  for (let i = 0; i < text.length; i += maxLen) {
+    chunks.push(text.slice(i, i + maxLen));
+  }
+  return chunks;
+}
+

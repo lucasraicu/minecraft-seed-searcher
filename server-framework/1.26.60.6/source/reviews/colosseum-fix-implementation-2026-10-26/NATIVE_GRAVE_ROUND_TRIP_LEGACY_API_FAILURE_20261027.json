@@ -1,0 +1,62 @@
+{
+  "status": "FAIL",
+  "run_id": "6dd6c3b03c5b",
+  "image": "bedrock-verification-poc:1.26.52.3",
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "native-grave-round-trip-v1",
+    "status": "FAIL",
+    "checks": {},
+    "errors": [
+      "Error: Missing or negative actual Grave acknowledgement: {\"version\":1,\"playerId\":\"-55834574847\",\"matchId\":\"round_trip\",\"requestId\":\"arm1\",\"ready\":false}"
+    ],
+    "liveWorldModified": false,
+    "clientFormsQualified": false
+  },
+  "errors": [
+    "Error: Missing or negative actual Grave acknowledgement: {\"version\":1,\"playerId\":\"-55834574847\",\"matchId\":\"round_trip\",\"requestId\":\"arm1\",\"ready\":false}",
+    "Native actual Grave/XP/respawn round trip incomplete",
+    "log_fatal_pattern: [2026-10-27 17:51:22:487 ERROR] [Scripting] [\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8] TypeError: cannot read property 'getComponent' of undefined    at protectPlayerGraveKeys (grave.js:144)"
+  ],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 17.36,
+    "cumulative_sec": 5146.59,
+    "cap_sec": 5557.79,
+    "exceeded": false,
+    "campaign_id": "combat-finance-capabilities-2026-10-26"
+  },
+  "campaign": "combat-finance-capabilities-2026-10-26",
+  "timeoutSeconds": 40,
+  "maximumAdditionalBudgetSeconds": 1200,
+  "usedAutomatedSeconds": 5129.23,
+  "budgetPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/budget.json",
+  "bundleSha256": "750ba6d556a4e27f5dd25f50f54d75479d4cfb9d4eb6f99f6569b418995146f7",
+  "baseLevelSha256": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729",
+  "approvalRecorded": true,
+  "liveWorldModified": false,
+  "itemAssetsSha256": {
+    "bank_card.json": "e9dd90582bf5bbe4c2e48150618f34aec444d2ae59b93afa4e2526f3be24dfdb",
+    "bounty_compass.json": "0580c7a3534190eb7d0e143c04759937290d57ef5dba53974b760922b8f10b3a"
+  },
+  "graveOverlaySha256": {
+    "server-addons/compatibility/vendor/grave/manifest.json": "d7a14921730c4df6d9bececca2568204db3798db9b30195fa50e96ab658f85f4",
+    "server-addons/compatibility/vendor/grave/scripts/arena-respawn.js": "95f649c28f3af8535bde43367bfe79fae01205a7b5ac56238a8de14072ab9779",
+    "server-addons/compatibility/vendor/grave/scripts/grave-recovery-menu.js": "cfe02bbc797b5044d840d5e90de3e250dbcfc1671332529d8eb86b7871e93c85",
+    "server-addons/compatibility/vendor/grave/scripts/grave-recovery.js": "63c72e70b4b9e1df2ebe0855ab7d75b7fc8db827589818baf4da792a9c464f9c",
+    "server-addons/compatibility/vendor/grave/scripts/grave.js": "29c2a6c1f9b3720da20da5964e310a6c648825f27394ffb59b9447bdc898492a"
+  },
+  "gravePublisherArchiveSha256": "ea5bfc500f47c8bf08b75c0e49ff77aba3401d20c62f66e38700614b4ccb1e6f",
+  "pairedBackupPath": null,
+  "restoredBackupPath": null,
+  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/combat-capabilities-5490d3cbbf",
+  "clientRenderingQualified": false,
+  "graveLogoutCustodyQualified": false,
+  "silentStalkerQualified": false
+}

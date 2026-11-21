@@ -1,0 +1,24 @@
+{
+  "backup": "/Users/lucasraicu/Downloads/minecraft-framework-1.26.60.6-test-20261028/backup-before-operator-placement-20261029",
+  "cleanStopExit": 0,
+  "edits": [
+    {
+      "path": "/Users/lucasraicu/Downloads/minecraft-framework-1.26.60.6-test-20261028/server/behavior_packs/pack_8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d/scripts/main.js",
+      "before": "f0c690d7a23be1ae20868477554400f77284db19db8af78de21ceb30405a8f0c",
+      "after": "ec06ed18ea70378e580ef5fb0600c7b9a3b506c263332f98850d299c8e326198"
+    },
+    {
+      "path": "/Users/lucasraicu/Downloads/minecraft-framework-1.26.60.6-test-20261028/server/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/protection-manager.js",
+      "before": "a91f1c054bfd317f85d35468083e4d6d1331acaedd30d9362f7064adcaa55716",
+      "after": "e45ba59b8441835fb787e49b0dd82207ab699b84476d9ea1beabc7486de0c283"
+    }
+  ],
+  "worldFilesUnchangedWhileStopped": true,
+  "status": "ENABLED",
+  "player": "ManualCoin7571",
+  "tag": "economy:bank_demolition",
+  "startupHealthy": true,
+  "joinEndpointHTTP": 200,
+  "checks": "Strict TypeScript, staged JavaScript syntax, 14 placement cases and 13 demolition regressions PASS",
+  "limitation": "Actual client placement not observed; existing player tag retained through clean saved restart."
+}

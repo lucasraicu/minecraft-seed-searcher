@@ -1,0 +1,116 @@
+{
+  "status": "FAIL",
+  "run_id": "3f2cb1f08fe8",
+  "image": {
+    "name": "bedrock-verification-poc:1.26.60.6",
+    "id": "sha256:83500bb2c4b8cbd7a1a796fa3ae88b82a3e88264b3ec38973059c594328c64a2",
+    "prefix_verified": true
+  },
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "competitive-capabilities-v1",
+    "status": "FAIL",
+    "checks": {
+      "preDamageIsNotFinalLethality": true,
+      "effectCallbackLacksProvenance": true
+    },
+    "observations": [
+      {
+        "id": "absorption-survival",
+        "before": [
+          {
+            "damage": 25,
+            "health": -5,
+            "cause": "entityAttack",
+            "source": "-55834574846",
+            "keys": [],
+            "absorption": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "Absorption II",
+            "keys": [
+              "effectType"
+            ],
+            "sourcePresent": false
+          }
+        ],
+        "deaths": 0,
+        "actualHealth": 3
+      },
+      {
+        "id": "self-drink",
+        "before": [],
+        "effects": [
+          {
+            "type": "Speed",
+            "keys": [
+              "effectType"
+            ],
+            "sourcePresent": false
+          }
+        ],
+        "deaths": 0,
+        "applied": [
+          "minecraft:speed"
+        ]
+      },
+      {
+        "id": "outside-splash",
+        "before": [],
+        "effects": [
+          {
+            "type": "Speed",
+            "keys": [
+              "effectType"
+            ],
+            "sourcePresent": false
+          }
+        ],
+        "deaths": 0,
+        "applied": [
+          "minecraft:speed"
+        ]
+      }
+    ],
+    "errors": [
+      "Error: Birch shelf has no native three-slot container"
+    ],
+    "clientTested": false,
+    "productionQualified": false
+  },
+  "errors": [
+    "Error: Birch shelf has no native three-slot container",
+    "Incomplete capability observations"
+  ],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 15.82,
+    "cumulative_sec": 6202.29,
+    "cap_sec": 7000,
+    "exceeded": false,
+    "campaign_id": "competitive-survival-2026-10-28"
+  },
+  "inputs": {
+    "source/reviews/competitive-survival-2026-10-28/capabilities.js": "2ae256118b9552dca1b02b491181c005083b9247ca69d7a99908279604ef981f",
+    "source/reviews/competitive-survival-2026-10-28/native_check.py": "750d0e99d9b005878c4dd4b356f761a4e0525480e1664ba21e97320251bd5f52",
+    "source/server-addons/economy/tools/bedrock/harness.py": "5148916134f94dbb22e714281aaf549d278bbc5ab6efd9d1dc940bdc620829bc",
+    "runtime/IMAGE.json": "ee49b458afc976e055b700caf6fa2f3a4788bb5d20e8bb88b07647515b06c916"
+  },
+  "imagePinned": {
+    "name": "bedrock-verification-poc:1.26.60.6",
+    "id": "sha256:83500bb2c4b8cbd7a1a796fa3ae88b82a3e88264b3ec38973059c594328c64a2",
+    "created": "2026-10-29T00:37:05.00140686Z",
+    "downloadLock": "DOWNLOAD_LOCK.json",
+    "baseImageId": "sha256:cf479afd0ab8a8bb095f7aa71fd42064cf5ba7aff6c8a8f4f5503aac826511d8"
+  },
+  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-capabilities-1944b7c3",
+  "clientTested": false
+}

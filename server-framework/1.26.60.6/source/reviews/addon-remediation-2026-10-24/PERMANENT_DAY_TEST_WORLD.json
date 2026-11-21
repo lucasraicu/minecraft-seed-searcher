@@ -1,0 +1,13 @@
+{
+  "scope": "Disposable mobile test world only",
+  "user_request": "Make game always day; reports cheats-not-enabled message",
+  "time_set": "day",
+  "daytime_verified": 1001,
+  "doDaylightCycle_verified": false,
+  "allow_cheats": false,
+  "console_time_commands": "accepted",
+  "admin_registration_verified": "Actual deployed economy:admin GameDirectors/cheatsRequired:false",
+  "console_admin_status": "works; bank uncommissioned",
+  "pending_clarification": "Did cheats error come from economy:admin or vanilla command? Does operator !admin open menu?",
+  "night_tests": "deferred while permanent daytime is requested"
+}

@@ -1,0 +1,58 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "\u00a75VCMC \u00a79World \u00a77v2.2.4",
+    "description": "\u00a77Enables proximity audio features.\n\u00a7b[!] \u00a77Requires the \u00a75VCMC \u00a77companion app, available on \u00a7fGoogle Play Store\u00a77\n\u00a78Version v2.2.4\n\n\u00a7l\u00a7bBy Naru\n\u00a7r\u00a7chttps://youtube.com/@naruboy?si=ej-YCdPczmjtW5Ap.",
+    "uuid": "58491bdc-4370-4c04-b34e-a363969b885f",
+    "version": [
+      2,
+      2,
+      4
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      0
+    ]
+  },
+  "modules": [
+    {
+      "type": "script",
+      "uuid": "59650534-544c-4225-b2be-15953fd191ee",
+      "version": [
+        2,
+        2,
+        4
+      ],
+      "entry": "scripts/logic.js",
+      "language": "javascript"
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "73f2c582-9ff0-4fc1-a7a7-8c77bb18f44c",
+      "version": [
+        2,
+        2,
+        4
+      ]
+    },
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.11.0-beta"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "2.0.0"
+    }
+  ],
+  "capabilities": [],
+  "subpacks": [],
+  "metadata": {
+    "authors": [
+      "Naru"
+    ],
+    "license": "",
+    "url": ""
+  }
+}

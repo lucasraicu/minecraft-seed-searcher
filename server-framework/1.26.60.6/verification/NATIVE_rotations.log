@@ -1,0 +1,39 @@
+NO LOG FILE! - setting up server logging...
+[2026-10-29 00:51:37:679 INFO] Starting Server
+[2026-10-29 00:51:37:679 INFO] Version: 1.26.60.6
+[2026-10-29 00:51:37:679 INFO] Session ID: 0a1a92ca-f7a5-4d46-837d-d4491a01bbca
+[2026-10-29 00:51:37:679 INFO] Build ID: 52886190
+[2026-10-29 00:51:37:679 INFO] Branch: r/26_u6
+[2026-10-29 00:51:37:679 INFO] Commit ID: 41512d4dd85848ccc1661436a414f90f617bb630
+[2026-10-29 00:51:37:679 INFO] Configuration: Publish
+[2026-10-29 00:51:37:680 INFO] Contents of server.properties: {"allow-cheats":"true","content-log-file-enabled":"true","default-player-permission-level":"member","difficulty":"normal","gamemode":"survival","level-name":"Bedrock level","level-seed":"12345","max-players":"10","max-threads":"4","online-mode":"true","player-idle-timeout":"30","server-name":"EconomyVerification","server-port":"19132","server-portv6":"19133","texturepack-required":"false","tick-distance":"4","transport":"nethernet","view-distance":"32","white-list":"false"}
+[2026-10-29 00:51:37:680 INFO] Level Name: Bedrock level
+[2026-10-29 00:51:37:680 INFO] Profiler config ('bootstrap.json') load result: success=1, errorMessage=(null)
+[2026-10-29 00:51:37:682 INFO] No CDN config file found at: cdn_config.json for dedicated server
+[2026-10-29 00:51:37:682 INFO] Game mode: 0 Survival
+[2026-10-29 00:51:37:682 INFO] Difficulty: 2 NORMAL
+[2026-10-29 00:51:37:685 INFO] Content logging to console is enabled.
+[2026-10-29 00:51:37:687 INFO] 
+
+#####################################################
+#                                                   #
+#               LOADING VANILLA WORLD               #
+#                                                   #
+#####################################################
+[2026-10-29 00:51:38:257 INFO] Content logging to disk is enabled. Writing log to: ./ContentLog2026-10-29_00-51-38.txt
+[2026-10-29 00:51:38:258 INFO] Experiment(s) active: gtst
+[2026-10-29 00:51:38:259 INFO] Opening level 'worlds/Bedrock level/db'
+[2026-10-29 00:51:38:260 INFO] Accepting clients on [::]:19132
+[2026-10-29 00:51:38:308 INFO] Pack Stack - [00] Central Bank & Player Economy (id: bdb3a38d-d853-47eb-8505-1f27401287a7, version: 1.1.0) @ behavior_packs/economy_probe
+[2026-10-29 00:51:38:626 INFO] Signed in to signaling service successfully
+[2026-10-29 00:51:39:547 INFO] Waiting for Minecraft services...
+[2026-10-29 00:51:39:847 INFO] Server started.
+[2026-10-29 00:51:39:847 INFO] ================ TELEMETRY MESSAGE ===================
+[2026-10-29 00:51:39:847 INFO] Server Telemetry is currently not enabled. 
+[2026-10-29 00:51:39:847 INFO] Enabling this telemetry helps us improve the game.
+[2026-10-29 00:51:39:847 INFO] 
+[2026-10-29 00:51:39:847 INFO] To enable this feature, add the line 'emit-server-telemetry=true'
+[2026-10-29 00:51:39:847 INFO] to the server.properties file in the handheld/src-server directory
+[2026-10-29 00:51:39:847 INFO] ======================================================
+[2026-10-29 00:51:43:562 WARN] [Scripting] [ECONOMY_RECEIPT]{"probe":"native-civic-placement-rotations-v1","status":"PASS","checks":{"arena_0":true,"arena_90":true,"arena_180":true,"arena_270":true,"gazebo_0":true,"gazebo_90":true,"gazebo_180":true,"gazebo_270":true,"nether_hub_0":true,"nether_hub_90":true,"nether_hub_180":true,"nether_hub_270":true},"offsets":[{"kind":"arena","rotation":0,"apiLocationOffset":{"x":0,"z":0}},{"kind":"arena","rotation":90,"apiLocationOffset":{"x":0,"z":0}},{"kind":"arena","rotation":180,"apiLocationOffset":{"x":0,"z":0}},{"kind":"arena","rotation":270,"apiLocationOffset":{"x":0,"z":0}},{"kind":"gazebo","rotation":0,"apiLocationOffset":{"x":0,"z":0}},{"kind":"gazebo","rotation":90,"apiLocationOffset":{"x":0,"z":0}},{"kind":"gazebo","rotation":180,"apiLocationOffset":{"x":0,"z":0}},{"kind":"gazebo","rotation":270,"apiLocationOffset":{"x":0,"z":0}},{"kind":"nether_hub","rotation":0,"apiLocationOffset":{"x":0,"z":0}},{"kind":"nether_hub","rotation":90,"apiLocationOffset":{"x":0,"z":0}},{"kind":"nether_hub","rotation":180,"apiLocationOffset":{"x":0,"z":0}},{"kind":"nether_hub","rotation":270,"apiLocationOffset":{"x":0,"z":0}}],"errors":[],"clientTested":false}
+

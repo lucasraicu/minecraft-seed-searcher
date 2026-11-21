@@ -1,0 +1,1848 @@
+[runtime_check] Starting runtime checks and test execution...
+[runtime_check] Running TypeScript strict typecheck...
+[runtime_check] Generating runtime fixtures and building bundles...
+[runtime_check] Discovered 15 runtime test suites:
+  - tests/runtime/runtime.test.mjs
+  - tests/runtime/.generated/tests/arena_geometry_test.mjs
+  - tests/runtime/.generated/tests/arena_identity_boundary_test.mjs
+  - tests/runtime/.generated/tests/arena_native_deaths_test.mjs
+  - tests/runtime/.generated/tests/combat_lifecycle_test.mjs
+  - tests/runtime/.generated/tests/combat_log_departures_test.mjs
+  - tests/runtime/.generated/tests/combat_recovery_store_test.mjs
+  - tests/runtime/.generated/tests/combat_runtime_test.mjs
+  - tests/runtime/.generated/tests/combat_trophy_recovery_test.mjs
+  - tests/runtime/.generated/tests/player_columns_test.mjs
+  - tests/runtime/.generated/tests/request_custody_test.mjs
+  - tests/runtime/.generated/tests/restock_custody_test.mjs
+  - tests/runtime/.generated/tests/storage_auction_capacity_test.mjs
+  - tests/runtime/.generated/tests/storage_native_index_test.mjs
+  - tests/runtime/.generated/tests/tracker_compass_test.mjs
+[runtime_check] Executing runtime test suite: tests/runtime/runtime.test.mjs
+TAP version 13
+# Subtest: MinecraftInventory Adapter
+    # Subtest: resolves account bindings and rejects duplicate or conflicting reverse bindings
+    ok 1 - resolves account bindings and rejects duplicate or conflicting reverse bindings
+      ---
+      duration_ms: 1.63995
+      ...
+    # Subtest: filters ordinary diamonds from named, lore, dynamic property, enchant, and damaged items
+    ok 2 - filters ordinary diamonds from named, lore, dynamic property, enchant, and damaged items
+      ---
+      duration_ms: 0.899295
+      ...
+    # Subtest: enforces selection expiration on tick advance preventing stale replay
+    ok 3 - enforces selection expiration on tick advance preventing stale replay
+      ---
+      duration_ms: 0.485037
+      ...
+    # Subtest: addItem calculates exact remainder and preserves ambiguous: true on write throw
+    ok 4 - addItem calculates exact remainder and preserves ambiguous: true on write throw
+      ---
+      duration_ms: 0.631794
+      ...
+    # Subtest: selects and removes an unstackable written book using its current-tick slot binding
+    ok 5 - selects and removes an unstackable written book using its current-tick slot binding
+      ---
+      duration_ms: 0.939789
+      ...
+    # Subtest: preserves opaque custom payload and rejects nested container items without flattening
+    ok 6 - preserves opaque custom payload and rejects nested container items without flattening
+      ---
+      duration_ms: 0.413855
+      ...
+    1..6
+ok 1 - MinecraftInventory Adapter
+  ---
+  duration_ms: 12.667874
+  type: 'suite'
+  ...
+# Subtest: BarrelEscrowPort Adapter
+    # Subtest: persists mapping and retrieves item across adapter recreation
+    ok 1 - persists mapping and retrieves item across adapter recreation
+      ---
+      duration_ms: 1.103499
+      ...
+    # Subtest: deposit strictly rejects overwriting existing slotKey even if peek is empty
+    ok 2 - deposit strictly rejects overwriting existing slotKey even if peek is empty
+      ---
+      duration_ms: 0.286807
+      ...
+    # Subtest: peek and withdraw fail closed on corrupt metadata, out of bounds, or reverse binding mismatch
+    ok 3 - peek and withdraw fail closed on corrupt metadata, out of bounds, or reverse binding mismatch
+      ---
+      duration_ms: 1.179902
+      ...
+    # Subtest: peek and withdraw fail closed on unloaded barrel block
+    ok 4 - peek and withdraw fail closed on unloaded barrel block
+      ---
+      duration_ms: 0.381636
+      ...
+    # Subtest: has proves physical item presence and rejects phantom approval
+    ok 5 - has proves physical item presence and rejects phantom approval
+      ---
+      duration_ms: 0.271579
+      ...
+    # Subtest: getContainer rejects invalid containers or non-barrel blocks
+    ok 6 - getContainer rejects invalid containers or non-barrel blocks
+      ---
+      duration_ms: 0.582226
+      ...
+    # Subtest: withdraw clear throw preserves incident and avoids double physical item
+    ok 7 - withdraw clear throw preserves incident and avoids double physical item
+      ---
+      duration_ms: 0.34332
+      ...
+    1..7
+ok 2 - BarrelEscrowPort Adapter
+  ---
+  duration_ms: 4.618265
+  type: 'suite'
+  ...
+# Subtest: WorldStoragePort Adapter
+    # Subtest: handles multi-byte non-ASCII UTF-8 and enforces 30k byte boundary
+    ok 1 - handles multi-byte non-ASCII UTF-8 and enforces 30k byte boundary
+      ---
+      duration_ms: 2.553037
+      ...
+    # Subtest: listShardKeys and deleteShard maintain index integrity without cross-key reset
+    ok 2 - listShardKeys and deleteShard maintain index integrity without cross-key reset
+      ---
+      duration_ms: 0.448184
+      ...
+    # Subtest: fails closed on corrupt shard index property
+    ok 3 - fails closed on corrupt shard index property
+      ---
+      duration_ms: 0.291803
+      ...
+    1..3
+ok 3 - WorldStoragePort Adapter
+  ---
+  duration_ms: 3.490109
+  type: 'suite'
+  ...
+1..3
+# tests 16
+# suites 3
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 121.463568
+[runtime_check] Executing runtime test suite: tests/runtime/.generated/tests/arena_geometry_test.mjs
+TAP version 13
+# Subtest: source-derived arena rotation0 protects public entry separately from the fighting floor
+ok 1 - source-derived arena rotation0 protects public entry separately from the fighting floor
+  ---
+  duration_ms: 4.744877
+  ...
+# Subtest: source-derived arena rotation90 protects public entry separately from the fighting floor
+ok 2 - source-derived arena rotation90 protects public entry separately from the fighting floor
+  ---
+  duration_ms: 0.612707
+  ...
+# Subtest: source-derived arena rotation180 protects public entry separately from the fighting floor
+ok 3 - source-derived arena rotation180 protects public entry separately from the fighting floor
+  ---
+  duration_ms: 0.890471
+  ...
+# Subtest: source-derived arena rotation270 protects public entry separately from the fighting floor
+ok 4 - source-derived arena rotation270 protects public entry separately from the fighting floor
+  ---
+  duration_ms: 0.886726
+  ...
+# Subtest: arena placement rejects changed source hashes, fractional origins and invalid rotations
+ok 5 - arena placement rejects changed source hashes, fractional origins and invalid rotations
+  ---
+  duration_ms: 0.381638
+  ...
+# Subtest: staging moves every fighter to a reviewed start before combat can begin
+ok 6 - staging moves every fighter to a reviewed start before combat can begin
+  ---
+  duration_ms: 2.355241
+  ...
+# Subtest: an obstructed spawn rejects all staging before any fighter teleport
+ok 7 - an obstructed spawn rejects all staging before any fighter teleport
+  ---
+  duration_ms: 0.581508
+  ...
+# Subtest: unverified partial teleports stay in staging and cancellation queues return to the entryway
+ok 8 - unverified partial teleports stay in staging and cancellation queues return to the entryway
+  ---
+  duration_ms: 1.106194
+  ...
+# Subtest: qualified post-damage health avoids false knockouts on nonfatal damage while rejecting missing observations
+ok 9 - qualified post-damage health avoids false knockouts on nonfatal damage while rejecting missing observations
+  ---
+  duration_ms: 1.618873
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 111.498822
+[runtime_check] Executing runtime test suite: tests/runtime/.generated/tests/arena_identity_boundary_test.mjs
+TAP version 13
+# Subtest: Arena Identity Boundary & Fail-Closed Runtime Verification
+    # Subtest: resolves bidirectional identity mapping correctly
+    ok 1 - resolves bidirectional identity mapping correctly
+      ---
+      duration_ms: 1.561445
+      ...
+    # Subtest: Finding 2: validateArenaEquipment fails closed when native custody is unproved in production
+    ok 2 - Finding 2: validateArenaEquipment fails closed when native custody is unproved in production
+      ---
+      duration_ms: 0.364988
+      ...
+    # Subtest: handles match registration and lookups with distinct entity and account IDs
+    ok 3 - handles match registration and lookups with distinct entity and account IDs
+      ---
+      duration_ms: 0.659856
+      ...
+    # Subtest: Finding 2: staging pre-validation aborts atomically on gear read failure without partial mutation
+    ok 4 - Finding 2: staging pre-validation aborts atomically on gear read failure without partial mutation
+      ---
+      duration_ms: 1.342754
+      ...
+    # Subtest: zero displayname authority: hurt events resolve combatants by Bedrock entity ID mapped to account ID
+    ok 5 - zero displayname authority: hurt events resolve combatants by Bedrock entity ID mapped to account ID
+      ---
+      duration_ms: 1.566944
+      ...
+    # Subtest: arena defeat cancels death, creates no grave consequence and returns both fighters to the entryway with normal gear wear
+    ok 6 - arena defeat cancels death, creates no grave consequence and returns both fighters to the entryway with normal gear wear
+      ---
+      duration_ms: 3.089071
+      ...
+    # Subtest: handles simultaneous knockout resolving to DRAW with distinct entity and account IDs
+    ok 7 - handles simultaneous knockout resolving to DRAW with distinct entity and account IDs
+      ---
+      duration_ms: 0.777335
+      ...
+    # Subtest: wilderness combat log disconnect records authoritative account ID, ignoring untrusted display names
+    ok 8 - wilderness combat log disconnect records authoritative account ID, ignoring untrusted display names
+      ---
+      duration_ms: 0.816551
+      ...
+    # Subtest: stale session token fencing strictly rejects deferred mutations from prior incarnations
+    ok 9 - stale session token fencing strictly rejects deferred mutations from prior incarnations
+      ---
+      duration_ms: 0.565078
+      ...
+    # Subtest: preserves commissioned bank zone as PLAZA_SAFE even when arena is uncommissioned
+    ok 10 - preserves commissioned bank zone as PLAZA_SAFE even when arena is uncommissioned
+      ---
+      duration_ms: 0.430881
+      ...
+    1..10
+ok 1 - Arena Identity Boundary & Fail-Closed Runtime Verification
+  ---
+  duration_ms: 13.068371
+  type: 'suite'
+  ...
+1..1
+# tests 10
+# suites 1
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 111.98156
+[runtime_check] Executing runtime test suite: tests/runtime/.generated/tests/arena_native_deaths_test.mjs
+TAP version 13
+# Subtest: native arena never predicts death from red health, absorption or damage
+ok 1 - native arena never predicts death from red health, absorption or damage
+  ---
+  duration_ms: 3.13762
+  ...
+# Subtest: confirmed death ends 1v1 once, preserving the vanilla death instead of healing
+ok 2 - confirmed death ends 1v1 once, preserving the vanilla death instead of healing
+  ---
+  duration_ms: 1.55593
+  ...
+# Subtest: same-tick opposing final deaths are a draw regardless of callback order
+ok 3 - same-tick opposing final deaths are a draw regardless of callback order
+  ---
+  duration_ms: 0.352301
+  ...
+# Subtest: 2v2 continues after the first death; collecting items cannot restore eligibility
+ok 4 - 2v2 continues after the first death; collecting items cannot restore eligibility
+  ---
+  duration_ms: 0.467827
+  ...
+# Subtest: spectators, friendly fire and cross-boundary attacks are blocked in both directions
+ok 5 - spectators, friendly fire and cross-boundary attacks are blocked in both directions
+  ---
+  duration_ms: 0.458561
+  ...
+# Subtest: the public Colosseum protection includes seats and entrance, beyond the fighting floor
+ok 6 - the public Colosseum protection includes seats and entrance, beyond the fighting floor
+  ---
+  duration_ms: 0.216815
+  ...
+# Subtest: crowd potion damage is allowed only on live fighters, while attacks/arrows and eliminated targets stay protected
+ok 7 - crowd potion damage is allowed only on live fighters, while attacks/arrows and eliminated targets stay protected
+  ---
+  duration_ms: 0.421424
+  ...
+# Subtest: an inactive public arena has no combat or unsolicited results
+ok 8 - an inactive public arena has no combat or unsolicited results
+  ---
+  duration_ms: 1.19471
+  ...
+# Subtest: boundary enforcement returns only living fighters to their assigned pit positions without healing
+ok 9 - boundary enforcement returns only living fighters to their assigned pit positions without healing
+  ---
+  duration_ms: 1.226435
+  ...
+# Subtest: native invalidation before playerLeave has a bounded window without fencing the remaining team
+ok 10 - native invalidation before playerLeave has a bounded window without fencing the remaining team
+  ---
+  duration_ms: 1.634759
+  ...
+# Subtest: persistently unreadable fighter positions still fail closed after two boundary checks
+ok 11 - persistently unreadable fighter positions still fail closed after two boundary checks
+  ---
+  duration_ms: 0.720627
+  ...
+# Subtest: qualified external wilderness recovery owns one penalty without legacy evidence or early streak reset
+ok 12 - qualified external wilderness recovery owns one penalty without legacy evidence or early streak reset
+  ---
+  duration_ms: 0.448452
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 115.745176
+[runtime_check] Executing runtime test suite: tests/runtime/.generated/tests/combat_lifecycle_test.mjs
+TAP version 13
+# Subtest: cold Node process loads persisted disconnect evidence; completed work stays completed after another cold start
+ok 1 - cold Node process loads persisted disconnect evidence; completed work stays completed after another cold start
+  ---
+  duration_ms: 162.739353
+  ...
+# Subtest: pending grave is retained after settlement-only acknowledgment and reconnect without a consumer
+ok 2 - pending grave is retained after settlement-only acknowledgment and reconnect without a consumer
+  ---
+  duration_ms: 3.687553
+  ...
+# Subtest: distinct native entity IDs persist one account consequence and reconnect through a new entity
+ok 3 - distinct native entity IDs persist one account consequence and reconnect through a new entity
+  ---
+  duration_ms: 1.702739
+  ...
+# Subtest: stale session never invokes a recovery consumer; mismatched receipts fence without clearing evidence
+ok 4 - stale session never invokes a recovery consumer; mismatched receipts fence without clearing evidence
+  ---
+  duration_ms: 1.29198
+  ...
+# Subtest: ambiguous external effect or root failure fences and cannot announce completion
+ok 5 - ambiguous external effect or root failure fences and cannot announce completion
+  ---
+  duration_ms: 1.79032
+  ...
+# Subtest: stable plaza identity and origin session survive reload; successful verified recovery commits its acknowledgment
+ok 6 - stable plaza identity and origin session survive reload; successful verified recovery commits its acknowledgment
+  ---
+  duration_ms: 1.507916
+  ...
+# Subtest: malformed persisted root closes recovery instead of reseeding it
+ok 7 - malformed persisted root closes recovery instead of reseeding it
+  ---
+  duration_ms: 0.738905
+  ...
+# Subtest: known publication cannot regress through a valid older root
+ok 8 - known publication cannot regress through a valid older root
+  ---
+  duration_ms: 0.499706
+  ...
+# Subtest: cold restart with a deleted root retains slot evidence and cannot initialize an empty registry
+ok 9 - cold restart with a deleted root retains slot evidence and cannot initialize an empty registry
+  ---
+  duration_ms: 0.781726
+  ...
+# Subtest: reentrant codec operations are rejected without publication
+ok 10 - reentrant codec operations are rejected without publication
+  ---
+  duration_ms: 0.475721
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 277.613863
+[runtime_check] Executing runtime test suite: tests/runtime/.generated/tests/combat_log_departures_test.mjs
+TAP version 13
+# Subtest: only accepted damage tags both participants; exact ten-second expiry and arena exclusion
+ok 1 - only accepted damage tags both participants; exact ten-second expiry and arena exclusion
+  ---
+  duration_ms: 1.692
+  ...
+# Subtest: before-leave only snapshots; missing before-leave does not infer a penalty from an absent player
+ok 2 - before-leave only snapshots; missing before-leave does not infer a penalty from an absent player
+  ---
+  duration_ms: 0.191491
+  ...
+# Subtest: shutdown before writable confirmation cancels departed candidates and scheduled work
+ok 3 - shutdown before writable confirmation cancels departed candidates and scheduled work
+  ---
+  duration_ms: 0.259735
+  ...
+# Subtest: one actual departure confirms once with its original dimension/location/session even when observations mutate
+ok 4 - one actual departure confirms once with its original dimension/location/session even when observations mutate
+  ---
+  duration_ms: 0.287122
+  ...
+# Subtest: new accepted hits refresh both players; clock regression and excessive live tag capacity reject
+ok 5 - new accepted hits refresh both players; clock regression and excessive live tag capacity reject
+  ---
+  duration_ms: 0.561579
+  ...
+# Subtest: actual death clears stale tags and before-leave candidates
+ok 6 - actual death clears stale tags and before-leave candidates
+  ---
+  duration_ms: 0.249009
+  ...
+# Subtest: actual death arriving after playerLeave but before its writable confirmation cancels the pending penalty
+ok 7 - actual death arriving after playerLeave but before its writable confirmation cancels the pending penalty
+  ---
+  duration_ms: 0.274339
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 95.693028
+[runtime_check] Executing runtime test suite: tests/runtime/.generated/tests/combat_recovery_store_test.mjs
+TAP version 13
+# Subtest: CombatRecoveryStore: Durable Transport & Two-Slot Protocol
+    # Subtest: Suite 1: Fresh Process Cold-Start Recovery (Zero Volatile Globals)
+        # Subtest: persists recovery state across independent child processes without shared globals
+        ok 1 - persists recovery state across independent child processes without shared globals
+          ---
+          duration_ms: 231.594841
+          ...
+        1..1
+    ok 1 - Suite 1: Fresh Process Cold-Start Recovery (Zero Volatile Globals)
+      ---
+      duration_ms: 232.14383
+      type: 'suite'
+      ...
+    # Subtest: Suite 2: Two-Slot Publication & Alternating Slot Protocol
+        # Subtest: returns empty result on clean storage without shards
+        ok 1 - returns empty result on clean storage without shards
+          ---
+          duration_ms: 1.516019
+          ...
+        # Subtest: alternates between slot 0 and slot 1 with monotonic sequence numbers
+        ok 2 - alternates between slot 0 and slot 1 with monotonic sequence numbers
+          ---
+          duration_ms: 4.816011
+          ...
+        1..2
+    ok 2 - Suite 2: Two-Slot Publication & Alternating Slot Protocol
+      ---
+      duration_ms: 6.605373
+      type: 'suite'
+      ...
+    # Subtest: Suite 3: Unpublished Slot Failure (Preserves Last Known Valid Snapshot)
+        # Subtest: preserves active slot 0 when write to unpublished slot 1 throws error
+        ok 1 - preserves active slot 0 when write to unpublished slot 1 throws error
+          ---
+          duration_ms: 3.372052
+          ...
+        # Subtest: preserves active slot when readback verification of unpublished slot mismatches
+        ok 2 - preserves active slot when readback verification of unpublished slot mismatches
+          ---
+          duration_ms: 2.857296
+          ...
+        1..2
+    ok 3 - Suite 3: Unpublished Slot Failure (Preserves Last Known Valid Snapshot)
+      ---
+      duration_ms: 7.228447
+      type: 'suite'
+      ...
+    # Subtest: Suite 4: Ambiguous Root Publication Fencing (Prevents Rollback to Spent Acks)
+        # Subtest: fences store when root write throws error to prevent rollback to spent acks
+        ok 1 - fences store when root write throws error to prevent rollback to spent acks
+          ---
+          duration_ms: 2.49386
+          ...
+        # Subtest: fences store when root readback verification mismatches
+        ok 2 - fences store when root readback verification mismatches
+          ---
+          duration_ms: 2.590209
+          ...
+        1..2
+    ok 4 - Suite 4: Ambiguous Root Publication Fencing (Prevents Rollback to Spent Acks)
+      ---
+      duration_ms: 5.377465
+      type: 'suite'
+      ...
+    # Subtest: Suite 5: Corrupt Root Fails Closed (No Silent Rollback)
+        # Subtest: fails closed on corrupt non-JSON root shard
+        ok 1 - fails closed on corrupt non-JSON root shard
+          ---
+          duration_ms: 1.472772
+          ...
+        # Subtest: fails closed when root descriptor checksum is tampered
+        ok 2 - fails closed when root descriptor checksum is tampered
+          ---
+          duration_ms: 2.413348
+          ...
+        # Subtest: fails closed when root points to non-existent active slot
+        ok 3 - fails closed when root points to non-existent active slot
+          ---
+          duration_ms: 2.114007
+          ...
+        1..3
+    ok 5 - Suite 5: Corrupt Root Fails Closed (No Silent Rollback)
+      ---
+      duration_ms: 6.188232
+      type: 'suite'
+      ...
+    # Subtest: Suite 6: Corrupt Slot Envelope & Integrity Verification
+        # Subtest: fails closed when slot checksum does not match root slotChecksum
+        ok 1 - fails closed when slot checksum does not match root slotChecksum
+          ---
+          duration_ms: 2.052034
+          ...
+        # Subtest: fails closed when envelope payload checksum is mismatched
+        ok 2 - fails closed when envelope payload checksum is mismatched
+          ---
+          duration_ms: 2.293469
+          ...
+        1..2
+    ok 6 - Suite 6: Corrupt Slot Envelope & Integrity Verification
+      ---
+      duration_ms: 4.475757
+      type: 'suite'
+      ...
+    # Subtest: Suite 7: Explicit Versioning (Root, Envelope, Codec Schema)
+        # Subtest: fails closed on unsupported rootVersion
+        ok 1 - fails closed on unsupported rootVersion
+          ---
+          duration_ms: 2.112392
+          ...
+        # Subtest: fails closed on codec schemaVersion mismatch
+        ok 2 - fails closed on codec schemaVersion mismatch
+          ---
+          duration_ms: 1.862724
+          ...
+        1..2
+    ok 7 - Suite 7: Explicit Versioning (Root, Envelope, Codec Schema)
+      ---
+      duration_ms: 4.139167
+      type: 'suite'
+      ...
+    # Subtest: Suite 8: Bounded Size & Oversize Envelope Enforcement
+        # Subtest: rejects payload exceeding maxEnvelopeBytes and preserves previous state
+        ok 1 - rejects payload exceeding maxEnvelopeBytes and preserves previous state
+          ---
+          duration_ms: 2.1805
+          ...
+        1..1
+    ok 8 - Suite 8: Bounded Size & Oversize Envelope Enforcement
+      ---
+      duration_ms: 2.270903
+      type: 'suite'
+      ...
+    # Subtest: Suite 9: Domain Codec Validation & Anti-Permissive Defaults
+        # Subtest: rejects identity dummy codecs that bypass domain validation
+        ok 1 - rejects identity dummy codecs that bypass domain validation
+          ---
+          duration_ms: 1.138322
+          ...
+        # Subtest: rejects codecs that accept null or undefined in validate()
+        ok 2 - rejects codecs that accept null or undefined in validate()
+          ---
+          duration_ms: 1.568134
+          ...
+        # Subtest: fails closed when domain data fails validate() before save
+        ok 3 - fails closed when domain data fails validate() before save
+          ---
+          duration_ms: 1.447429
+          ...
+        # Subtest: fails closed with fatal error when codec.validate() throws an exception
+        ok 4 - fails closed with fatal error when codec.validate() throws an exception
+          ---
+          duration_ms: 1.275681
+          ...
+        1..4
+    ok 9 - Suite 9: Domain Codec Validation & Anti-Permissive Defaults
+      ---
+      duration_ms: 5.637871
+      type: 'suite'
+      ...
+    # Subtest: Suite 10: Stale Concurrency & Optimistic Concurrency Conflicts
+        # Subtest: fails closed when save() is called with mismatched expectedSequence
+        ok 1 - fails closed when save() is called with mismatched expectedSequence
+          ---
+          duration_ms: 1.839821
+          ...
+        # Subtest: fails closed when storage root sequence was updated by another process
+        ok 2 - fails closed when storage root sequence was updated by another process
+          ---
+          duration_ms: 2.709992
+          ...
+        1..2
+    ok 10 - Suite 10: Stale Concurrency & Optimistic Concurrency Conflicts
+      ---
+      duration_ms: 4.744554
+      type: 'suite'
+      ...
+    # Subtest: Suite 11: Strictly Non-Monetary Storage Boundary
+        # Subtest: strictly forbids financial keywords in recovery namespace configuration
+        ok 1 - strictly forbids financial keywords in recovery namespace configuration
+          ---
+          duration_ms: 1.471328
+          ...
+        # Subtest: rejects invalid, empty, or excessively long namespaces
+        ok 2 - rejects invalid, empty, or excessively long namespaces
+          ---
+          duration_ms: 1.042485
+          ...
+        # Subtest: accepts valid bounded non-monetary namespaces
+        ok 3 - accepts valid bounded non-monetary namespaces
+          ---
+          duration_ms: 1.893563
+          ...
+        1..3
+    ok 11 - Suite 11: Strictly Non-Monetary Storage Boundary
+      ---
+      duration_ms: 4.572628
+      type: 'suite'
+      ...
+    # Subtest: Suite 12: Pure Helpers (Checksum & UTF-8 Byte Measurement)
+        # Subtest: produces deterministic 16-character hex checksums
+        ok 1 - produces deterministic 16-character hex checksums
+          ---
+          duration_ms: 1.072753
+          ...
+        # Subtest: accurately computes UTF-8 byte length across ASCII and multi-byte characters
+        ok 2 - accurately computes UTF-8 byte length across ASCII and multi-byte characters
+          ---
+          duration_ms: 0.897893
+          ...
+        1..2
+    ok 12 - Suite 12: Pure Helpers (Checksum & UTF-8 Byte Measurement)
+      ---
+      duration_ms: 2.063385
+      type: 'suite'
+      ...
+    # Subtest: Suite 13: Tampered Root with Same Sequence Fails Closed Before Writes
+        # Subtest: fails closed when root is tampered with same sequence number and does not write unpublished slot
+        ok 1 - fails closed when root is tampered with same sequence number and does not write unpublished slot
+          ---
+          duration_ms: 2.307711
+          ...
+        1..1
+    ok 13 - Suite 13: Tampered Root with Same Sequence Fails Closed Before Writes
+      ---
+      duration_ms: 2.377464
+      type: 'suite'
+      ...
+    # Subtest: Suite 14: Deleted Root Fails Closed and Fences After Known Publication
+        # Subtest: fences and fails closed when root is deleted during load() after previous publication
+        ok 1 - fences and fails closed when root is deleted during load() after previous publication
+          ---
+          duration_ms: 1.943786
+          ...
+        # Subtest: fences and fails closed when root is deleted before save() after previous publication
+        ok 2 - fences and fails closed when root is deleted before save() after previous publication
+          ---
+          duration_ms: 1.974894
+          ...
+        1..2
+    ok 14 - Suite 14: Deleted Root Fails Closed and Fences After Known Publication
+      ---
+      duration_ms: 4.00871
+      type: 'suite'
+      ...
+    # Subtest: Suite 15: Codec Decode Failure & Roundtrip Verification Rejects Before Any Writes
+        # Subtest: rejects save when codec.decode throws during roundtrip verification before write
+        ok 1 - rejects save when codec.decode throws during roundtrip verification before write
+          ---
+          duration_ms: 1.276779
+          ...
+        # Subtest: rejects save when roundtrip decoded data fails domain validation before write
+        ok 2 - rejects save when roundtrip decoded data fails domain validation before write
+          ---
+          duration_ms: 1.12742
+          ...
+        # Subtest: rejects save when roundtrip decoded data is unequal to input domain data
+        ok 3 - rejects save when roundtrip decoded data is unequal to input domain data
+          ---
+          duration_ms: 1.210162
+          ...
+        # Subtest: rejects save when roundtrip re-encoding is non-canonical
+        ok 4 - rejects save when roundtrip re-encoding is non-canonical
+          ---
+          duration_ms: 1.231447
+          ...
+        1..4
+    ok 15 - Suite 15: Codec Decode Failure & Roundtrip Verification Rejects Before Any Writes
+      ---
+      duration_ms: 4.982409
+      type: 'suite'
+      ...
+    # Subtest: Suite 16: SafeInteger and NaN / Finite Field Enforcement
+        # Subtest: rejects non-safe-integer or NaN maxEnvelopeBytes in constructor
+        ok 1 - rejects non-safe-integer or NaN maxEnvelopeBytes in constructor
+          ---
+          duration_ms: 1.132065
+          ...
+        # Subtest: rejects non-safe-integer schemaVersion in createStrictDomainCodec
+        ok 2 - rejects non-safe-integer schemaVersion in createStrictDomainCodec
+          ---
+          duration_ms: 1.010835
+          ...
+        # Subtest: rejects non-safe-integer or NaN expectedSequence in save()
+        ok 3 - rejects non-safe-integer or NaN expectedSequence in save()
+          ---
+          duration_ms: 1.118286
+          ...
+        # Subtest: fails closed when root record contains non-safe-integer sequenceNumber on load()
+        ok 4 - fails closed when root record contains non-safe-integer sequenceNumber on load()
+          ---
+          duration_ms: 2.032162
+          ...
+        1..4
+    ok 16 - Suite 16: SafeInteger and NaN / Finite Field Enforcement
+      ---
+      duration_ms: 5.443309
+      type: 'suite'
+      ...
+    # Subtest: Suite 17: Load Limits & Oversize Shard Enforcement (Root & Slot)
+        # Subtest: fails closed when raw root shard exceeds MAX_ROOT_BYTES on load()
+        ok 1 - fails closed when raw root shard exceeds MAX_ROOT_BYTES on load()
+          ---
+          duration_ms: 1.358004
+          ...
+        # Subtest: fails closed when active slot shard exceeds maxEnvelopeBytes on load()
+        ok 2 - fails closed when active slot shard exceeds maxEnvelopeBytes on load()
+          ---
+          duration_ms: 2.476537
+          ...
+        1..2
+    ok 17 - Suite 17: Load Limits & Oversize Shard Enforcement (Root & Slot)
+      ---
+      duration_ms: 3.939194
+      type: 'suite'
+      ...
+    # Subtest: Suite 18: Immutability of Returned Snapshots and Metadata (Deep Freeze)
+        # Subtest: deeply freezes loaded state and protects against external mutation
+        ok 1 - deeply freezes loaded state and protects against external mutation
+          ---
+          duration_ms: 2.682544
+          ...
+        # Subtest: freezes returned metadata objects from save() and getMetadata()
+        ok 2 - freezes returned metadata objects from save() and getMetadata()
+          ---
+          duration_ms: 1.800915
+          ...
+        1..2
+    ok 18 - Suite 18: Immutability of Returned Snapshots and Metadata (Deep Freeze)
+      ---
+      duration_ms: 4.586883
+      type: 'suite'
+      ...
+    # Subtest: Suite 19: Fatal Codec Validation Probe in Constructor (No Silent Catch)
+        # Subtest: throws INVALID_CONFIG with cause when codec.validate(null) throws an error
+        ok 1 - throws INVALID_CONFIG with cause when codec.validate(null) throws an error
+          ---
+          duration_ms: 1.068894
+          ...
+        # Subtest: throws INVALID_CONFIG with cause when codec.validate(undefined) throws an error
+        ok 2 - throws INVALID_CONFIG with cause when codec.validate(undefined) throws an error
+          ---
+          duration_ms: 1.114344
+          ...
+        1..2
+    ok 19 - Suite 19: Fatal Codec Validation Probe in Constructor (No Silent Catch)
+      ---
+      duration_ms: 2.280055
+      type: 'suite'
+      ...
+    # Subtest: Suite 20: Pre-Publication Root Identity Recheck Prevents Overwriting External Change
+        # Subtest: fails closed and avoids overwriting root when root identity changes during slot write
+        ok 1 - fails closed and avoids overwriting root when root identity changes during slot write
+          ---
+          duration_ms: 2.472926
+          ...
+        1..1
+    ok 20 - Suite 20: Pre-Publication Root Identity Recheck Prevents Overwriting External Change
+      ---
+      duration_ms: 2.547101
+      type: 'suite'
+      ...
+    1..20
+ok 1 - CombatRecoveryStore: Durable Transport & Two-Slot Protocol
+  ---
+  duration_ms: 317.256669
+  type: 'suite'
+  ...
+1..1
+# tests 44
+# suites 21
+# pass 44
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 442.104549
+[runtime_check] Executing runtime test suite: tests/runtime/.generated/tests/combat_runtime_test.mjs
+TAP version 13
+# Subtest: Colosseum Combat Runtime & Zero-Loss Adapter
+    # Subtest: Zone Classification & Spatial Boundaries
+        # Subtest: classifies PLAZA_SAFE inside plaza bounds
+        ok 1 - classifies PLAZA_SAFE inside plaza bounds
+          ---
+          duration_ms: 1.217045
+          ...
+        # Subtest: classifies ARENA inside colosseum bounds
+        ok 2 - classifies ARENA inside colosseum bounds
+          ---
+          duration_ms: 0.224229
+          ...
+        # Subtest: classifies WILDERNESS outside protected zones
+        ok 3 - classifies WILDERNESS outside protected zones
+          ---
+          duration_ms: 0.213873
+          ...
+        # Subtest: classifies other dimensions as WILDERNESS unconditionally
+        ok 4 - classifies other dimensions as WILDERNESS unconditionally
+          ---
+          duration_ms: 0.206974
+          ...
+        # Subtest: supports custom zone configurations
+        ok 5 - supports custom zone configurations
+          ---
+          duration_ms: 0.258106
+          ...
+        1..5
+    ok 1 - Zone Classification & Spatial Boundaries
+      ---
+      duration_ms: 2.838196
+      type: 'suite'
+      ...
+    # Subtest: Plaza Safe Zone Protection
+        # Subtest: cancels all incoming combat damage in PLAZA_SAFE
+        ok 1 - cancels all incoming combat damage in PLAZA_SAFE
+          ---
+          duration_ms: 0.73595
+          ...
+        # Subtest: denies melee attack originating from or targeting PLAZA_SAFE
+        ok 2 - denies melee attack originating from or targeting PLAZA_SAFE
+          ---
+          duration_ms: 0.454959
+          ...
+        # Subtest: allows PLAZA_SAFE combat when isBountyCombatAllowed predicate authorizes bounty hunt (No Safe Harbor)
+        ok 3 - allows PLAZA_SAFE combat when isBountyCombatAllowed predicate authorizes bounty hunt (No Safe Harbor)
+          ---
+          duration_ms: 0.4933
+          ...
+        1..3
+    ok 2 - Plaza Safe Zone Protection
+      ---
+      duration_ms: 1.9264
+      type: 'suite'
+      ...
+    # Subtest: Arena Zero-Loss KO Interception (1v1)
+        # Subtest: allows non-lethal damage in arena and updates tracked health without cancelling
+        ok 1 - allows non-lethal damage in arena and updates tracked health without cancelling
+          ---
+          duration_ms: 1.800062
+          ...
+        # Subtest: intercepts lethal damage: cancels damage, marks eliminated, restores full 20 HP and enters GG phase
+        ok 2 - intercepts lethal damage: cancels damage, marks eliminated, restores full 20 HP and enters GG phase
+          ---
+          duration_ms: 1.138202
+          ...
+        # Subtest: cancels any further damage to eliminated fighters or during GG phase
+        ok 3 - cancels any further damage to eliminated fighters or during GG phase
+          ---
+          duration_ms: 0.563616
+          ...
+        # Subtest: rejects outsider damage from entities not part of the active match
+        ok 4 - rejects outsider damage from entities not part of the active match
+          ---
+          duration_ms: 0.348451
+          ...
+        1..4
+    ok 3 - Arena Zero-Loss KO Interception (1v1)
+      ---
+      duration_ms: 4.80135
+      type: 'suite'
+      ...
+    # Subtest: Arena Zero-Loss KO Interception (2v2)
+        # Subtest: first KO in 2v2 does NOT heal active fighters; active fighters continue with current HP
+        ok 1 - first KO in 2v2 does NOT heal active fighters; active fighters continue with current HP
+          ---
+          duration_ms: 0.70535
+          ...
+        # Subtest: strictly cancels friendly fire between teammates in 2v2
+        ok 2 - strictly cancels friendly fire between teammates in 2v2
+          ---
+          duration_ms: 0.375349
+          ...
+        # Subtest: second KO on team transitions match to GG and restores ALL fighters to full 20 HP
+        ok 3 - second KO on team transitions match to GG and restores ALL fighters to full 20 HP
+          ---
+          duration_ms: 0.6846
+          ...
+        1..3
+    ok 4 - Arena Zero-Loss KO Interception (2v2)
+      ---
+      duration_ms: 1.926388
+      type: 'suite'
+      ...
+    # Subtest: GG Phase & Safe Plaza Return
+        # Subtest: cancels all damage during the 6-second GG celebration window
+        ok 1 - cancels all damage during the 6-second GG celebration window
+          ---
+          duration_ms: 0.508299
+          ...
+        # Subtest: settles match after 6 seconds and teleports participants to designated safe plaza spawn point
+        ok 2 - settles match after 6 seconds and teleports participants to designated safe plaza spawn point
+          ---
+          duration_ms: 1.323973
+          ...
+        1..2
+    ok 5 - GG Phase & Safe Plaza Return
+      ---
+      duration_ms: 1.96055
+      type: 'suite'
+      ...
+    # Subtest: Arena Disconnect Handling
+        # Subtest: disconnected 1v1 player forfeits immediately to opponent
+        ok 1 - disconnected 1v1 player forfeits immediately to opponent
+          ---
+          duration_ms: 0.823806
+          ...
+        # Subtest: disconnected 2v2 player is eliminated; solo clutch partner receives entire 90% team purse
+        ok 2 - disconnected 2v2 player is eliminated; solo clutch partner receives entire 90% team purse
+          ---
+          duration_ms: 0.708406
+          ...
+        # Subtest: disconnected arena participant recovers at safe plaza on reconnect with full health
+        ok 3 - disconnected arena participant recovers at safe plaza on reconnect with full health
+          ---
+          duration_ms: 0.433549
+          ...
+        1..3
+    ok 6 - Arena Disconnect Handling
+      ---
+      duration_ms: 2.122314
+      type: 'suite'
+      ...
+    # Subtest: Arena Draw Resolution
+        # Subtest: draw on match exceeding 5 minutes (>300,000ms): 100% full refunds, 0 house fee, 0 Elo changes
+        ok 1 - draw on match exceeding 5 minutes (>300,000ms): 100% full refunds, 0 house fee, 0 Elo changes
+          ---
+          duration_ms: 0.488247
+          ...
+        # Subtest: draw on simultaneous final knockouts: 100% full refunds and zero loss
+        ok 2 - draw on simultaneous final knockouts: 100% full refunds and zero loss
+          ---
+          duration_ms: 0.533542
+          ...
+        1..2
+    ok 7 - Arena Draw Resolution
+      ---
+      duration_ms: 1.129793
+      type: 'suite'
+      ...
+    # Subtest: Wilderness Combat Tagging & Combat Logging
+        # Subtest: applies 10-second combat tag to both hunter and target on damaging hit
+        ok 1 - applies 10-second combat tag to both hunter and target on damaging hit
+          ---
+          duration_ms: 0.249029
+          ...
+        # Subtest: refreshes 10-second combat tag on subsequent attacks
+        ok 2 - refreshes 10-second combat tag on subsequent attacks
+          ---
+          duration_ms: 0.206243
+          ...
+        # Subtest: combat logging: tagged player disconnecting in wilderness triggers streak reset with cause TAGGED_DISCONNECT_EXECUTION
+        ok 3 - combat logging: tagged player disconnecting in wilderness triggers streak reset with cause TAGGED_DISCONNECT_EXECUTION
+          ---
+          duration_ms: 0.511336
+          ...
+        # Subtest: disconnecting without combat tag incurs zero penalty
+        ok 4 - disconnecting without combat tag incurs zero penalty
+          ---
+          duration_ms: 0.171301
+          ...
+        1..4
+    ok 8 - Wilderness Combat Tagging & Combat Logging
+      ---
+      duration_ms: 1.344346
+      type: 'suite'
+      ...
+    # Subtest: Wilderness Streak Powers Application
+        # Subtest: applies Flame Strikes (2.5s fire) for streak 5+ attacker
+        ok 1 - applies Flame Strikes (2.5s fire) for streak 5+ attacker
+          ---
+          duration_ms: 0.287387
+          ...
+        # Subtest: applies Slowness I (1.5s) on jump crits for streak 7+ attacker
+        ok 2 - applies Slowness I (1.5s) on jump crits for streak 7+ attacker
+          ---
+          duration_ms: 0.252113
+          ...
+        # Subtest: Phoenix Defiance intercepts fatal wilderness hit: restores 8 HP, Speed II for 4s, pushes enemies ~5 blocks, plays temple gong
+        ok 3 - Phoenix Defiance intercepts fatal wilderness hit: restores 8 HP, Speed II for 4s, pushes enemies ~5 blocks, plays temple gong
+          ---
+          duration_ms: 0.52169
+          ...
+        # Subtest: held totem resolves before Phoenix without consuming charge or resetting streak
+        ok 4 - held totem resolves before Phoenix without consuming charge or resetting streak
+          ---
+          duration_ms: 0.37109
+          ...
+        # Subtest: Absorption lets vanilla resolve damage and Totems without spending Phoenix; effect expiry restores eligibility
+        ok 5 - Absorption lets vanilla resolve damage and Totems without spending Phoenix; effect expiry restores eligibility
+          ---
+          duration_ms: 0.632749
+          ...
+        # Subtest: Phoenix Defiance cannot trigger twice on the same streak; subsequent fatal hit kills and resets streak
+        ok 6 - Phoenix Defiance cannot trigger twice on the same streak; subsequent fatal hit kills and resets streak
+          ---
+          duration_ms: 0.282728
+          ...
+        1..6
+    ok 9 - Wilderness Streak Powers Application
+      ---
+      duration_ms: 3.256698
+      type: 'suite'
+      ...
+    # Subtest: Strict Arena Perk Suppression
+        # Subtest: strips active potion buffs upon entering arena staging/combat
+        ok 1 - strips active potion buffs upon entering arena staging/combat
+          ---
+          duration_ms: 0.331346
+          ...
+        # Subtest: strictly suppresses Flame Strikes inside arena even with streak >= 5
+        ok 2 - strictly suppresses Flame Strikes inside arena even with streak >= 5
+          ---
+          duration_ms: 0.285537
+          ...
+        # Subtest: strictly suppresses jump-crit Slowness inside arena even with streak >= 7
+        ok 3 - strictly suppresses jump-crit Slowness inside arena even with streak >= 7
+          ---
+          duration_ms: 0.26237
+          ...
+        # Subtest: strictly suppresses Phoenix Defiance in arena; fatal damage triggers zero-loss KO instead
+        ok 4 - strictly suppresses Phoenix Defiance in arena; fatal damage triggers zero-loss KO instead
+          ---
+          duration_ms: 0.270621
+          ...
+        1..4
+    ok 10 - Strict Arena Perk Suppression
+      ---
+      duration_ms: 1.271159
+      type: 'suite'
+      ...
+    # Subtest: Cross-Zone Interference & Zero Durability Wear
+        # Subtest: cancels projectile damage launched from wilderness into arena
+        ok 1 - cancels projectile damage launched from wilderness into arena
+          ---
+          duration_ms: 0.255616
+          ...
+        # Subtest: cancels damage when attacker is inside PLAZA_SAFE attacking outside
+        ok 2 - cancels damage when attacker is inside PLAZA_SAFE attacking outside
+          ---
+          duration_ms: 0.135992
+          ...
+        # Subtest: disconnect during STAGING cancels match with 100% full refunds
+        ok 3 - disconnect during STAGING cancels match with 100% full refunds
+          ---
+          duration_ms: 0.372562
+          ...
+        # Subtest: guarantees zero armor durability loss by restoring durability snapshots
+        ok 4 - guarantees zero armor durability loss by restoring durability snapshots
+          ---
+          duration_ms: 0.271184
+          ...
+        # Subtest: applies passive Speed I and Night Vision in wilderness for streak 5+
+        ok 5 - applies passive Speed I and Night Vision in wilderness for streak 5+
+          ---
+          duration_ms: 0.222293
+          ...
+        1..5
+    ok 11 - Cross-Zone Interference & Zero Durability Wear
+      ---
+      duration_ms: 1.394557
+      type: 'suite'
+      ...
+    # Subtest: Codex Audit Regression Suites (Findings 2, 3, 4, 5, 8, 9)
+        # Subtest: Finding 3: pre-hurt handler executes ZERO synchronous world mutations; mutations deferred to writable phase
+        ok 1 - Finding 3: pre-hurt handler executes ZERO synchronous world mutations; mutations deferred to writable phase
+          ---
+          duration_ms: 0.695649
+          ...
+        # Subtest: Finding 4: Authoritative live health overrides cached values and intercepts lethal damage
+        ok 2 - Finding 4: Authoritative live health overrides cached values and intercepts lethal damage
+          ---
+          duration_ms: 0.423595
+          ...
+        # Subtest: Finding 5: Sequential opposing final hits in same tick resolution boundary resolve to DRAW in both orders
+        ok 3 - Finding 5: Sequential opposing final hits in same tick resolution boundary resolve to DRAW in both orders
+          ---
+          duration_ms: 0.584744
+          ...
+        # Subtest: Finding 8: Fails closed and never synthesizes fake diamond armor preimage when port unavailable
+        ok 4 - Finding 8: Fails closed and never synthesizes fake diamond armor preimage when port unavailable
+          ---
+          duration_ms: 0.192702
+          ...
+        # Subtest: Finding 9: Durable reconnect recovery across restarts and wilderness tagged disconnect evidence
+        ok 5 - Finding 9: Durable reconnect recovery across restarts and wilderness tagged disconnect evidence
+          ---
+          duration_ms: 1.312808
+          ...
+        1..5
+    ok 12 - Codex Audit Regression Suites (Findings 2, 3, 4, 5, 8, 9)
+      ---
+      duration_ms: 3.381355
+      type: 'suite'
+      ...
+    # Subtest: Restricted Port Setter & No Synchronous Native Health Writes (F2)
+        # Subtest: executes zero synchronous native health writes during lethal pre-hurt callback
+        ok 1 - executes zero synchronous native health writes during lethal pre-hurt callback
+          ---
+          duration_ms: 0.443283
+          ...
+        # Subtest: executes zero synchronous native health writes during non-lethal pre-hurt hit
+        ok 2 - executes zero synchronous native health writes during non-lethal pre-hurt hit
+          ---
+          duration_ms: 0.28467
+          ...
+        1..2
+    ok 13 - Restricted Port Setter & No Synchronous Native Health Writes (F2)
+      ---
+      duration_ms: 0.830192
+      type: 'suite'
+      ...
+    # Subtest: Arena Equipment Custody Gate & Admission Failures (F5)
+        # Subtest: fails closed when environment port is missing entirely
+        ok 1 - fails closed when environment port is missing entirely
+          ---
+          duration_ms: 0.532407
+          ...
+        # Subtest: fails closed when isArenaCustodyQualified is not declared or returns false
+        ok 2 - fails closed when isArenaCustodyQualified is not declared or returns false
+          ---
+          duration_ms: 0.250962
+          ...
+        # Subtest: fails closed when setArmorDurability writeback capability is absent
+        ok 3 - fails closed when setArmorDurability writeback capability is absent
+          ---
+          duration_ms: 0.278525
+          ...
+        # Subtest: fails closed when armor snapshot capture fails
+        ok 4 - fails closed when armor snapshot capture fails
+          ---
+          duration_ms: 0.250752
+          ...
+        1..4
+    ok 14 - Arena Equipment Custody Gate & Admission Failures (F5)
+      ---
+      duration_ms: 1.450816
+      type: 'suite'
+      ...
+    # Subtest: Tick-Bound Resolution, 2v2 Trade Wins & Protected GG Phase (F4)
+        # Subtest: preserves valid 2v2 survivor win when an opponent was knocked out in same tick (no false DRAW)
+        ok 1 - preserves valid 2v2 survivor win when an opponent was knocked out in same tick (no false DRAW)
+          ---
+          duration_ms: 0.791214
+          ...
+        # Subtest: strictly cancels non-lethal hit during protected GG celebration phase
+        ok 2 - strictly cancels non-lethal hit during protected GG celebration phase
+          ---
+          duration_ms: 1.203977
+          ...
+        # Subtest: resolves DRAW only when both teams have zero surviving fighters in same tick
+        ok 3 - resolves DRAW only when both teams have zero surviving fighters in same tick
+          ---
+          duration_ms: 0.484002
+          ...
+        # Subtest: different resolutionTick does not resolve as simultaneous even within 50ms wall clock
+        ok 4 - different resolutionTick does not resolve as simultaneous even within 50ms wall clock
+          ---
+          duration_ms: 0.264366
+          ...
+        1..4
+    ok 15 - Tick-Bound Resolution, 2v2 Trade Wins & Protected GG Phase (F4)
+      ---
+      duration_ms: 2.88079
+      type: 'suite'
+      ...
+    # Subtest: Durable Recovery & Partial Consequence Acknowledgment (F3)
+        # Subtest: reconnect lookup does not discard pending evidence and returns combatLogExecuted false
+        ok 1 - reconnect lookup does not discard pending evidence and returns combatLogExecuted false
+          ---
+          duration_ms: 0.317892
+          ...
+        # Subtest: partial acknowledgment retains evidence record until both grave and settlement are complete
+        ok 2 - partial acknowledgment retains evidence record until both grave and settlement are complete
+          ---
+          duration_ms: 0.315799
+          ...
+        # Subtest: fails closed on malformed recovery import data
+        ok 3 - fails closed on malformed recovery import data
+          ---
+          duration_ms: 0.289684
+          ...
+        1..3
+    ok 16 - Durable Recovery & Partial Consequence Acknowledgment (F3)
+      ---
+      duration_ms: 1.031024
+      type: 'suite'
+      ...
+    # Subtest: Review Follow-up Hardening & Negative Cases (Gaps 1-6)
+        # Subtest: qualificationchangesbetweenstaging/active: rejects active start if qualification revoked after staging
+        ok 1 - qualificationchangesbetweenstaging/active: rejects active start if qualification revoked after staging
+          ---
+          duration_ms: 0.373799
+          ...
+        # Subtest: invalidsecondrecordatomicimport: rejects import and preserves prior state on malformed second record
+        ok 2 - invalidsecondrecordatomicimport: rejects import and preserves prior state on malformed second record
+          ---
+          duration_ms: 0.709753
+          ...
+        # Subtest: deepmutation: export returns deep frozen state and import isolates external object mutations
+        ok 3 - deepmutation: export returns deep frozen state and import isolates external object mutations
+          ---
+          duration_ms: 0.643135
+          ...
+        # Subtest: duplicateIDs: rejects duplicate victimAccountId, settlementId, or plazaRestorations in import
+        ok 4 - duplicateIDs: rejects duplicate victimAccountId, settlementId, or plazaRestorations in import
+          ---
+          duration_ms: 0.791728
+          ...
+        # Subtest: repeateddisconnect: preserves original settlementId and unacked consequence on repeated tagged disconnect
+        ok 5 - repeateddisconnect: preserves original settlementId and unacked consequence on repeated tagged disconnect
+          ---
+          duration_ms: 0.391815
+          ...
+        # Subtest: stableplazaack/wrongID: keeps plaza restoration pending until correct stable restorationID acknowledgment
+        ok 6 - stableplazaack/wrongID: keeps plaza restoration pending until correct stable restorationID acknowledgment
+          ---
+          duration_ms: 0.437987
+          ...
+        # Subtest: deferredportfailurequeue: retains failed and remaining mutations on port error without dropping queue
+        ok 7 - deferredportfailurequeue: retains failed and remaining mutations on port error without dropping queue
+          ---
+          duration_ms: 0.469181
+          ...
+        # Subtest: twoconcurrentmatch mutualKOs same tick: two concurrent matches resolve mutual KOs in same tick without interference
+        ok 8 - twoconcurrentmatch mutualKOs same tick: two concurrent matches resolve mutual KOs in same tick without interference
+          ---
+          duration_ms: 0.428034
+          ...
+        # Subtest: invalidtick: resolutionTick explicit invalid fails closed and requires safe non-negative integer
+        ok 9 - invalidtick: resolutionTick explicit invalid fails closed and requires safe non-negative integer
+          ---
+          duration_ms: 0.419394
+          ...
+        # Subtest: Nativefinancialqualification remainsfalse untilactualproof: confirms non-monetary marker boundary and no money bypass
+        ok 10 - Nativefinancialqualification remainsfalse untilactualproof: confirms non-monetary marker boundary and no money bypass
+          ---
+          duration_ms: 0.422013
+          ...
+        1..10
+    ok 17 - Review Follow-up Hardening & Negative Cases (Gaps 1-6)
+      ---
+      duration_ms: 5.367476
+      type: 'suite'
+      ...
+    # Subtest: queued effects are bound to the original session even when the periodic tick runs after reconnect
+    ok 18 - queued effects are bound to the original session even when the periodic tick runs after reconnect
+      ---
+      duration_ms: 0.255324
+      ...
+    # Subtest: settlement retains the verified equipment preimage until its queued restoration executes
+    ok 19 - settlement retains the verified equipment preimage until its queued restoration executes
+      ---
+      duration_ms: 0.470892
+      ...
+    # Subtest: rejects malformed or cross-player equipment preimages before staging changes
+    ok 20 - rejects malformed or cross-player equipment preimages before staging changes
+      ---
+      duration_ms: 0.422802
+      ...
+    1..20
+ok 1 - Colosseum Combat Runtime & Zero-Loss Adapter
+  ---
+  duration_ms: 41.765953
+  type: 'suite'
+  ...
+1..1
+# tests 72
+# suites 18
+# pass 72
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 176.476711
+[runtime_check] Executing runtime test suite: tests/runtime/.generated/tests/combat_trophy_recovery_test.mjs
+TAP version 13
+# Subtest: write-before-throw trophy is acknowledged from one exact saved receipt after cold ledger reload, without another item
+ok 1 - write-before-throw trophy is acknowledged from one exact saved receipt after cold ledger reload, without another item
+  ---
+  duration_ms: 32.750748
+  ...
+# Subtest: different entitlement, duplicates, stale player or missing receipt cannot acknowledge an uncertain trophy
+ok 2 - different entitlement, duplicates, stale player or missing receipt cannot acknowledge an uncertain trophy
+  ---
+  duration_ms: 7.357011
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 136.614813
+[runtime_check] Executing runtime test suite: tests/runtime/.generated/tests/player_columns_test.mjs
+TAP version 13
+# Subtest: pairing proves both native handles and removes the marker before saving READY
+ok 1 - pairing proves both native handles and removes the marker before saving READY
+  ---
+  duration_ms: 3.824685
+  ...
+# Subtest: unrelated54slot containers never qualify and interrupted pairing is not retried
+ok 2 - unrelated54slot containers never qualify and interrupted pairing is not retried
+  ---
+  duration_ms: 0.758379
+  ...
+# Subtest: partial manual registration survives reload and rejects duplicate roles without touching items
+ok 3 - partial manual registration survives reload and rejects duplicate roles without touching items
+  ---
+  duration_ms: 1.332694
+  ...
+# Subtest: occupied chests are rejected before any pairing intent or marker write
+ok 4 - occupied chests are rejected before any pairing intent or marker write
+  ---
+  duration_ms: 0.560822
+  ...
+# Subtest: all80 simulated native chest pairs register as20exclusive columns and survive financial cold reload
+ok 5 - all80 simulated native chest pairs register as20exclusive columns and survive financial cold reload
+  ---
+  duration_ms: 60.192854
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 165.625776
+[runtime_check] Executing runtime test suite: tests/runtime/.generated/tests/request_custody_test.mjs
+TAP version 13
+# Subtest: native request plan transfers the full exact quantity and collects only its recorded slots
+ok 1 - native request plan transfers the full exact quantity and collects only its recorded slots
+  ---
+  duration_ms: 4.650974
+  ...
+# Subtest: shortages and full request storage reject before any item write
+ok 2 - shortages and full request storage reject before any item write
+  ---
+  duration_ms: 0.713205
+  ...
+# Subtest: full player inventory blocks entire collection and preserves the stored delivery
+ok 3 - full player inventory blocks entire collection and preserves the stored delivery
+  ---
+  duration_ms: 0.833878
+  ...
+# Subtest: an item change after preparation reports no effect and writes nothing
+ok 4 - an item change after preparation reports no effect and writes nothing
+  ---
+  duration_ms: 1.087341
+  ...
+# Subtest: a failed destination write propagates uncertainty after source mutation
+ok 5 - a failed destination write propagates uncertainty after source mutation
+  ---
+  duration_ms: 0.41656
+  ...
+# Subtest: ordinary matching excludes renamed stacks and stored manifests cannot belong to another request
+ok 6 - ordinary matching excludes renamed stacks and stored manifests cannot belong to another request
+  ---
+  duration_ms: 0.237003
+  ...
+# Subtest: fulfillment packs ordinary fragments into the fewest newly owned storage slots
+ok 7 - fulfillment packs ordinary fragments into the fewest newly owned storage slots
+  ---
+  duration_ms: 0.39254
+  ...
+# Subtest: collection succeeds with zero empty inventory slots when matching stacks have enough space
+ok 8 - collection succeeds with zero empty inventory slots when matching stacks have enough space
+  ---
+  duration_ms: 1.255438
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 101.60356
+[runtime_check] Executing runtime test suite: tests/runtime/.generated/tests/restock_custody_test.mjs
+TAP version 13
+# Subtest: native restock repacks only explicitly owned buffers and preserves listing and recovery stock
+ok 1 - native restock repacks only explicitly owned buffers and preserves listing and recovery stock
+  ---
+  duration_ms: 6.615913
+  ...
+# Subtest: cross-stall or listing keys cannot be passed as buffer stock
+ok 2 - cross-stall or listing keys cannot be passed as buffer stock
+  ---
+  duration_ms: 1.542493
+  ...
+# Subtest: a changed buffer fails before any repack operation
+ok 3 - a changed buffer fails before any repack operation
+  ---
+  duration_ms: 0.567294
+  ...
+# Subtest: full162slot storage rejects a buffer deposit before taking the player item
+ok 4 - full162slot storage rejects a buffer deposit before taking the player item
+  ---
+  duration_ms: 15.134496
+  ...
+# Subtest: interrupted native replacement remains uncertain after cold journal reload
+ok 5 - interrupted native replacement remains uncertain after cold journal reload
+  ---
+  duration_ms: 0.740416
+  ...
+# Subtest: buffer return requires whole-stack capacity and preserves exact native payload
+ok 6 - buffer return requires whole-stack capacity and preserves exact native payload
+  ---
+  duration_ms: 0.644277
+  ...
+# Subtest: special queue readable identity distinguishes different enchantments before approval or transfer
+ok 7 - special queue readable identity distinguishes different enchantments before approval or transfer
+  ---
+  duration_ms: 0.500473
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 117.114333
+[runtime_check] Executing runtime test suite: tests/runtime/.generated/tests/storage_auction_capacity_test.mjs
+TAP version 13
+# Subtest: actual WorldStoragePort capacity across the complete24day auction lifecycle
+ok 1 - actual WorldStoragePort capacity across the complete24day auction lifecycle
+  ---
+  duration_ms: 321.624071
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 428.12127
+[runtime_check] Executing runtime test suite: tests/runtime/.generated/tests/storage_native_index_test.mjs
+TAP version 13
+# Subtest: native storage enumeration supports more than30KBof key names without a growing duplicate index
+ok 1 - native storage enumeration supports more than30KBof key names without a growing duplicate index
+  ---
+  duration_ms: 8.65281
+  ...
+# Subtest: native adoption preserves legacy shards, discovers physical orphan keys, and excludes unrelated properties
+ok 2 - native adoption preserves legacy shards, discovers physical orphan keys, and excludes unrelated properties
+  ---
+  duration_ms: 0.908837
+  ...
+# Subtest: corrupt legacy index fails closed before native adoption
+ok 3 - corrupt legacy index fails closed before native adoption
+  ---
+  duration_ms: 0.526694
+  ...
+# Subtest: native enumeration failures and missing capabilities never fall back to a stale legacy index
+ok 4 - native enumeration failures and missing capabilities never fall back to a stale legacy index
+  ---
+  duration_ms: 0.29032
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 95.789765
+[runtime_check] Executing runtime test suite: tests/runtime/.generated/tests/tracker_compass_test.mjs
+TAP version 13
+# Subtest: Tracker Compass & Target Abilities Runtime Suite
+    # Subtest: Authoritative Constants & Parameters
+        # Subtest: declares exact license cost and sampling intervals
+        ok 1 - declares exact license cost and sampling intervals
+          ---
+          duration_ms: 1.782737
+          ...
+        # Subtest: declares exact Heartbeat warning radius, message, and sound cue
+        ok 2 - declares exact Heartbeat warning radius, message, and sound cue
+          ---
+          duration_ms: 0.189249
+          ...
+        # Subtest: declares exact Adrenaline Dash parameters
+        ok 3 - declares exact Adrenaline Dash parameters
+          ---
+          duration_ms: 0.115959
+          ...
+        # Subtest: declares exact Executioner Sense parameters
+        ok 4 - declares exact Executioner Sense parameters
+          ---
+          duration_ms: 0.110223
+          ...
+        # Subtest: declares exact Turn the Tables parameters
+        ok 5 - declares exact Turn the Tables parameters
+          ---
+          duration_ms: 0.107146
+          ...
+        1..5
+    ok 1 - Authoritative Constants & Parameters
+      ---
+      duration_ms: 3.041051
+      type: 'suite'
+      ...
+    # Subtest: Spatial Approximation & Cardinal Directions
+        # Subtest: calculates all 8 cardinal directions matching Minecraft coordinates (+X East, +Z South)
+        ok 1 - calculates all 8 cardinal directions matching Minecraft coordinates (+X East, +Z South)
+          ---
+          duration_ms: 0.25047
+          ...
+        # Subtest: formats approximate distance rounded to 10m or 50m intervals
+        ok 2 - formats approximate distance rounded to 10m or 50m intervals
+          ---
+          duration_ms: 0.224719
+          ...
+        # Subtest: formats biome identifier into clean capitalized words
+        ok 3 - formats biome identifier into clean capitalized words
+          ---
+          duration_ms: 0.228541
+          ...
+        1..3
+    ok 2 - Spatial Approximation & Cardinal Directions
+      ---
+      duration_ms: 0.980103
+      type: 'suite'
+      ...
+    # Subtest: Action-Bar HUD Display Fallback
+        # Subtest: formats normal target tracking display with distance, direction, and biome
+        ok 1 - formats normal target tracking display with distance, direction, and biome
+          ---
+          duration_ms: 0.286193
+          ...
+        # Subtest: displays Signal Lost (Offline) when target is offline
+        ok 2 - displays Signal Lost (Offline) when target is offline
+          ---
+          duration_ms: 0.267157
+          ...
+        # Subtest: displays Signal Lost (Different Dimension) when dimensions do not match
+        ok 3 - displays Signal Lost (Different Dimension) when dimensions do not match
+          ---
+          duration_ms: 0.137398
+          ...
+        # Subtest: displays Signal Lost (Unavailable) when coordinates are missing or invalid
+        ok 4 - displays Signal Lost (Unavailable) when coordinates are missing or invalid
+          ---
+          duration_ms: 0.212175
+          ...
+        1..4
+    ok 3 - Action-Bar HUD Display Fallback
+      ---
+      duration_ms: 1.099215
+      type: 'suite'
+      ...
+    # Subtest: Tracker Compass License & Date-Aware Fee Routing
+        # Subtest: issues license costing 2 coins via date-aware fee router on weekday (Daily Lottery)
+        ok 1 - issues license costing 2 coins via date-aware fee router on weekday (Daily Lottery)
+          ---
+          duration_ms: 1.226881
+          ...
+        # Subtest: routes 100% of license fee to Royal Treasury on Saturday
+        ok 2 - routes 100% of license fee to Royal Treasury on Saturday
+          ---
+          duration_ms: 0.360768
+          ...
+        # Subtest: is idempotent when hunter purchases license for the same target again
+        ok 3 - is idempotent when hunter purchases license for the same target again
+          ---
+          duration_ms: 0.485028
+          ...
+        # Subtest: revokes previous license when hunter purchases license for a different target
+        ok 4 - revokes previous license when hunter purchases license for a different target
+          ---
+          duration_ms: 0.497936
+          ...
+        # Subtest: strictly forbids a player from hunting themselves
+        ok 5 - strictly forbids a player from hunting themselves
+          ---
+          duration_ms: 0.489507
+          ...
+        # Subtest: revokes all licenses for target on target death
+        ok 6 - revokes all licenses for target on target death
+          ---
+          duration_ms: 0.38846
+          ...
+        # Subtest: revokes hunter license on hunter death
+        ok 7 - revokes hunter license on hunter death
+          ---
+          duration_ms: 0.381508
+          ...
+        # Subtest: revokes licenses upon evening survival maturity (21:30 Chicago)
+        ok 8 - revokes licenses upon evening survival maturity (21:30 Chicago)
+          ---
+          duration_ms: 0.314915
+          ...
+        1..8
+    ok 4 - Tracker Compass License & Date-Aware Fee Routing
+      ---
+      duration_ms: 4.454271
+      type: 'suite'
+      ...
+    # Subtest: Sampling Interval & Radar Overdrive
+        # Subtest: uses normal 30-second sampling interval for target streaks 0 through 6
+        ok 1 - uses normal 30-second sampling interval for target streaks 0 through 6
+          ---
+          duration_ms: 0.918917
+          ...
+        # Subtest: accelerates to 5-second Radar Overdrive for target streaks 7 through 9
+        ok 2 - accelerates to 5-second Radar Overdrive for target streaks 7 through 9
+          ---
+          duration_ms: 0.123881
+          ...
+        # Subtest: evaluates sample expiration correctly under normal vs overdrive rates
+        ok 3 - evaluates sample expiration correctly under normal vs overdrive rates
+          ---
+          duration_ms: 0.144972
+          ...
+        # Subtest: caches and retrieves target position samples in TrackerCompassManager
+        ok 4 - caches and retrieves target position samples in TrackerCompassManager
+          ---
+          duration_ms: 0.297557
+          ...
+        1..4
+    ok 5 - Sampling Interval & Radar Overdrive
+      ---
+      duration_ms: 1.625295
+      type: 'suite'
+      ...
+    # Subtest: Huntee Defensive Abilities: Heartbeat Warning
+        # Subtest: triggers warning when an active licensed hunter enters within 150 blocks radius
+        ok 1 - triggers warning when an active licensed hunter enters within 150 blocks radius
+          ---
+          duration_ms: 0.743251
+          ...
+        # Subtest: does not trigger warning when hunter is beyond 150 blocks
+        ok 2 - does not trigger warning when hunter is beyond 150 blocks
+          ---
+          duration_ms: 0.138197
+          ...
+        # Subtest: does not trigger warning if hunter is in a different dimension
+        ok 3 - does not trigger warning if hunter is in a different dimension
+          ---
+          duration_ms: 0.135587
+          ...
+        # Subtest: does not trigger warning if hunter does not have an active tracking license
+        ok 4 - does not trigger warning if hunter does not have an active tracking license
+          ---
+          duration_ms: 0.113516
+          ...
+        # Subtest: rate-limits warning to at most once per 5 seconds and coalesces multiple hunters
+        ok 5 - rate-limits warning to at most once per 5 seconds and coalesces multiple hunters
+          ---
+          duration_ms: 0.169105
+          ...
+        1..5
+    ok 6 - Huntee Defensive Abilities: Heartbeat Warning
+      ---
+      duration_ms: 1.513874
+      type: 'suite'
+      ...
+    # Subtest: Huntee Defensive Abilities: Adrenaline Dash
+        # Subtest: grants Speed II for 5s on first valid damage from active tracking hunter in wilderness
+        ok 1 - grants Speed II for 5s on first valid damage from active tracking hunter in wilderness
+          ---
+          duration_ms: 0.253766
+          ...
+        # Subtest: strictly enforces 120-second cooldown on subsequent hits
+        ok 2 - strictly enforces 120-second cooldown on subsequent hits
+          ---
+          duration_ms: 0.140851
+          ...
+        # Subtest: rejects zero damage or non-positive damage amounts
+        ok 3 - rejects zero damage or non-positive damage amounts
+          ---
+          duration_ms: 0.108658
+          ...
+        # Subtest: rejects damage outside wilderness (e.g. Colosseum arena)
+        ok 4 - rejects damage outside wilderness (e.g. Colosseum arena)
+          ---
+          duration_ms: 0.093614
+          ...
+        # Subtest: rejects damage from attacker without an active tracking license
+        ok 5 - rejects damage from attacker without an active tracking license
+          ---
+          duration_ms: 0.164626
+          ...
+        # Subtest: persists cooldown against relog abuse via state export/import
+        ok 6 - persists cooldown against relog abuse via state export/import
+          ---
+          duration_ms: 0.392438
+          ...
+        1..6
+    ok 7 - Huntee Defensive Abilities: Adrenaline Dash
+      ---
+      duration_ms: 1.325463
+      type: 'suite'
+      ...
+    # Subtest: Huntee Defensive Abilities: Executioner Sense
+        # Subtest: emits red particle trail when target health is below 4 hearts (8 HP) to licensed hunter
+        ok 1 - emits red particle trail when target health is below 4 hearts (8 HP) to licensed hunter
+          ---
+          duration_ms: 0.240782
+          ...
+        # Subtest: does not emit particles when target health is at or above 8 HP
+        ok 2 - does not emit particles when target health is at or above 8 HP
+          ---
+          duration_ms: 0.14829
+          ...
+        # Subtest: strictly hides particle trail from viewers without active tracking license
+        ok 3 - strictly hides particle trail from viewers without active tracking license
+          ---
+          duration_ms: 0.114789
+          ...
+        # Subtest: unknown or dead health is not evidence of a living low-health target
+        ok 4 - unknown or dead health is not evidence of a living low-health target
+          ---
+          duration_ms: 0.145597
+          ...
+        1..4
+    ok 8 - Huntee Defensive Abilities: Executioner Sense
+      ---
+      duration_ms: 0.788808
+      type: 'suite'
+      ...
+    # Subtest: Turn the Tables Defense Settlement
+        # Subtest: heals target +3 hearts (6 HP), transfers min(5, balance), and revokes hunter license
+        ok 1 - heals target +3 hearts (6 HP), transfers min(5, balance), and revokes hunter license
+          ---
+          duration_ms: 0.738726
+          ...
+        # Subtest: clamps heal to targetMaxHp when target is already near full health
+        ok 2 - clamps heal to targetMaxHp when target is already near full health
+          ---
+          duration_ms: 0.253442
+          ...
+        # Subtest: transfers remaining hunter balance when hunter has less than 5 coins
+        ok 3 - transfers remaining hunter balance when hunter has less than 5 coins
+          ---
+          duration_ms: 0.208722
+          ...
+        # Subtest: rejects Turn the Tables if counter-kill occurred in Arena rather than wilderness
+        ok 4 - rejects Turn the Tables if counter-kill occurred in Arena rather than wilderness
+          ---
+          duration_ms: 0.191317
+          ...
+        # Subtest: rejects Turn the Tables if slain entity was not an active licensed hunter
+        ok 5 - rejects Turn the Tables if slain entity was not an active licensed hunter
+          ---
+          duration_ms: 0.194908
+          ...
+        1..5
+    ok 9 - Turn the Tables Defense Settlement
+      ---
+      duration_ms: 1.765955
+      type: 'suite'
+      ...
+    # Subtest: Bedrock Platform Helpers & Dynamic Property Integration
+        # Subtest: isHoldingTrackerCompass identifies compass in main hand correctly
+        ok 1 - isHoldingTrackerCompass identifies compass in main hand correctly
+          ---
+          duration_ms: 0.50438
+          ...
+        # Subtest: cleanupPlayerBountyCompasses purges matching bounty compasses from container and hands
+        ok 2 - cleanupPlayerBountyCompasses purges matching bounty compasses from container and hands
+          ---
+          duration_ms: 0.426663
+          ...
+        # Subtest: held tracking rejects incomplete or vanilla identities and filtered cleanup requires exact fields
+        ok 3 - held tracking rejects incomplete or vanilla identities and filtered cleanup requires exact fields
+          ---
+          duration_ms: 0.264328
+          ...
+        # Subtest: safely renders action bar, plays sound, applies effects, and spawns particles
+        ok 4 - safely renders action bar, plays sound, applies effects, and spawns particles
+          ---
+          duration_ms: 0.320229
+          ...
+        # Subtest: syncs and persists Adrenaline cooldown via Bedrock dynamic property
+        ok 5 - syncs and persists Adrenaline cooldown via Bedrock dynamic property
+          ---
+          duration_ms: 0.273002
+          ...
+        # Subtest: hasPlayerBountyCompass accurately detects held or inventory bounty compasses to prevent duplicates
+        ok 6 - hasPlayerBountyCompass accurately detects held or inventory bounty compasses to prevent duplicates
+          ---
+          duration_ms: 0.417144
+          ...
+        1..6
+    ok 10 - Bedrock Platform Helpers & Dynamic Property Integration
+      ---
+      duration_ms: 2.435414
+      type: 'suite'
+      ...
+    1..10
+ok 1 - Tracker Compass & Target Abilities Runtime Suite
+  ---
+  duration_ms: 20.427988
+  type: 'suite'
+  ...
+1..1
+# tests 50
+# suites 11
+# pass 50
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 141.569963
+[runtime_check] All 15 runtime test suites completed successfully.

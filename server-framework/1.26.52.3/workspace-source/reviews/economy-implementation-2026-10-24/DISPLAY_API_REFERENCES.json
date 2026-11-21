@@ -1,0 +1,5 @@
+{
+  "nameable": "https://learn.microsoft.com/en-us/minecraft/creator/reference/content/entityreference/examples/entitycomponents/minecraftcomponent_nameable?view=minecraft-bedrock-stable",
+  "empty_bones": "https://learn.microsoft.com/en-us/minecraft/creator/documents/attachables?view=minecraft-bedrock-stable",
+  "change": "Explicit always_show nameplate; cube-free owned geometry for display; actual client appearance remains unverified"
+}

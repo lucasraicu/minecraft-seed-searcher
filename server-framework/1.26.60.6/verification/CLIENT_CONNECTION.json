@@ -1,0 +1,14 @@
+{
+  "status": "USER_CONFIRMED_IPAD_JOIN_AND_ADMIN_MENU_PASS",
+  "evidence": [
+    "[2026-10-29 01:08:36:217 INFO] Player connected: ManualCoin7571, xuid: 2535454833687622",
+    "[2026-10-29 01:08:50:779 INFO] Player Spawned: ManualCoin7571 xuid: 2535454833687622, pfid: A80247B09BEF3DCB"
+  ],
+  "engine": "1.26.60.6",
+  "userPreviouslyReportedClient": "v26.60 iPad",
+  "clientDeviceIdentityDirectlyProven": false,
+  "inGameAdminMenuUserConfirmationPending": false,
+  "portableItemIssueObserved": true,
+  "userConfirmation": "Joined and admin menu opens",
+  "adminMenuUserConfirmed": true
+}

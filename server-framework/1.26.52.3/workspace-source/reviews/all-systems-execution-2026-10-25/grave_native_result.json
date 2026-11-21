@@ -1,0 +1,70 @@
+{
+  "status": "PASS",
+  "run_id": "faa1429380a5",
+  "image": {
+    "name": "bedrock-verification-poc:1.26.52.3",
+    "id": "sha256:cf479afd0ab8a8bb095f7aa71fd42064cf5ba7aff6c8a8f4f5503aac826511d8",
+    "prefix_verified": true
+  },
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "native-grave-transformation-v1",
+    "timestamp": "2026-10-25T19:17:43.652Z",
+    "target_api": "@minecraft/server 2.11.0-beta",
+    "source_archive_sha256": "ea5bfc500f47c8bf08b75c0e49ff77aba3401d20c62f66e38700614b4ccb1e6f",
+    "entry_sha256": "2a3a47be8f6cb7de4e963410781ed60aaec85c3ed420b585dfde90269d7545a4",
+    "entity_type": "entity:grave_inventory",
+    "inventory_size": 42,
+    "seeded_items": [
+      {
+        "typeId": "minecraft:diamond",
+        "amount": 3,
+        "slot": 0
+      },
+      {
+        "typeId": "minecraft:iron_ingot",
+        "amount": 10,
+        "slot": 5
+      },
+      {
+        "typeId": "minecraft:golden_apple",
+        "amount": 1,
+        "slot": 37
+      }
+    ],
+    "initial_container_verified": true,
+    "spawn_item_triggered": true,
+    "native_transformation_observed": true,
+    "entity_despawned": true,
+    "items_dropped_count": 3,
+    "dropped_quantities": {
+      "minecraft:diamond": 3,
+      "minecraft:iron_ingot": 10,
+      "minecraft:golden_apple": 1
+    },
+    "real_stored_items_dropped": true,
+    "scriptevent_dispatched": true,
+    "server_ack_received": true,
+    "passed": true,
+    "errors": [],
+    "executionStatus": "DISPOSABLE_PROBE_STANDALONE_READY"
+  },
+  "errors": [],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 12.83,
+    "cumulative_sec": 110.4,
+    "cap_sec": 1800.0,
+    "exceeded": false
+  },
+  "qualificationScriptSha256": "b76ae68fdee23927a6f7f513cac8458366349810a742c1b99d2888054276d2de",
+  "baseLevelDatSha256": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729",
+  "liveWorldModified": false,
+  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/grave-1"
+}

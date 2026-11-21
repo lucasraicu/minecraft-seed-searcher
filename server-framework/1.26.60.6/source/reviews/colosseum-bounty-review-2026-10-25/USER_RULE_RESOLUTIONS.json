@@ -1,0 +1,194 @@
+{
+  "source": "Explicit user reply in current conversation on2026-10-25; requirement clarification only, no combat implementation approval.",
+  "confirmed": {
+    "disconnected2v2": "Individual elimination; no winner payout or Elo gain. Remaining solo winner receives full90percentteam purse.",
+    "outlawBond": "Abolished. Zero coins seized from player accounts. Reaching 5 kills triggers global Rampage announcement and automatically stakes the 50-Coin Civic Bounty from the Game Bounty Pot.",
+    "targetCap": "Dual-Pool model: 50-coin Server Civic Pot + up to 50 coins Player-Posted Pool = exactly 100 coins max aggregate jackpot per target.",
+    "survivalPayoff": "If Outlaw survives until 21:30 Chicago, Outlaw receives 100% of the 50-Coin Civic Bounty + 50% of player bounties (up to 25 coins) = up to 75 coins total cash. Remaining 50% of player bounties refund to posters. Game Pot drops to 0 and naturally refills back to 50 from fees. If slain before 21:30, Hunter gets 100% of both pools (up to 100 coins) and Poster gets Outlaw's severed head.",
+    "feeWaterfall": "Streamlined fee waterfall: Daily Lottery Pot (cap 50, draws nightly 22:00 Chicago, 5c/ticket max 2, min 2 buyers) -> Grand Mega Jackpot Reserve (cap 200, Saturday 22:00 Chicago, 10c/ticket max 3, min 3 buyers) -> Permanent Burn. Both Rampage (50c) and Ascension (100c) are backed by the Royal Treasury (10,000c each), so fees flow directly into community jackpots!",
+    "rolloverRule": "Contracts posted before 20:30 expire 21:30 same-day; contracts posted after 20:30 roll over to 21:30 following calendar date. 4-hour manual cancellation lock.",
+    "bountyAmounts": "10through100 inclusive in multiples10; exact10percentfee.",
+    "draw": "Active match exceeds5minutes or simultaneousfinalopposingKOs: fulloriginalstakerefunds, zerofeesandElo.",
+    "hunterAbilities": "Compass tracking (30s interval; accelerates to 5s Radar Overdrive on 7+ kill targets), Silent Stalker (silenced footsteps within 100m of target), Executioner Sense (red blood trail on target below 4 hearts).",
+    "hunteeAbilities": "Heartbeat Warning (rhythmic cue within 150m), Adrenaline Dash (5s Speed II on first hunter damage, 2m cooldown), Turn the Tables (killing hunter gives +3 Hearts and 5-coin reward transferred directly from defeated hunter's bank account min(5, balance); bounty pool remains 100% intact).",
+    "trackerFallback": "Approved held-compass actionbar direction/distance/biome ifnativeblockfree retargeting unavailable; crossplatform reliability requires actualqualification.",
+    "eloExclusivity": "Glory Elo is 100% exclusive to Colosseum Arena matches (1v1 & 2v2). Zero Elo is ever awarded or deducted from wilderness bounties.",
+    "killstreakPowers": "Cumulative across Colosseum and open world: 3-4=Speed I (5s) + full hunger on kill; 5-6=Permanent Speed I + Night Vision + Flame Strikes (2.5s burn) + 2 Golden Hearts on kill; 7-9=Thunderclap Crits (1.5s Slowness I on jump crit) + Phoenix Defiance (1-time shockwave + 4 hearts + Speed II for 4s) + 5s Hunter Radar Overdrive; 10=Gladiator Ascension (100-coin jackpot + Hall of Fame + graceful streak/power reset to 0).",
+    "megaJackpot": "Grand Mega Jackpot: Exactly 200 Coins ($20 Diamonds) guaranteed every Saturday at 22:00 Chicago, supplied directly from the Royal Event Treasury. Dedicated 10c Mega tickets (max 3/player) flow directly into the Royal Treasury to reimburse the payout. Requires min 3 distinct buyers (rolls over to next Saturday if < 3).",
+    "dailyLottery": "Variable Daily Lottery ($L_daily): Starts at 0 every morning at 00:00. Funded in real time by that day's 5c tickets (max 2/player) and all commercial transaction fees. Hard ceiling at 100 coins ($10 Diamonds). Excess fees beyond 100 coins burn permanently. Drawn nightly at 22:00 Chicago (min 2 distinct buyers; rolls over to tomorrow if < 2).",
+    "ticketPayments": "Ticket payments (5c Daily, 10c Mega) recycle directly into the 4-tier fee waterfall: Daily Pot (50) -> Game Bounty Pot (50) -> Mega Jackpot (200) -> Permanent Burn. Ticket revenue helps fund the next cycle's pots; only overflows when all 300c in reserves are full.",
+    "lotteryQuorum": {
+      "dailyLottery": "Minimum 2 distinct player accounts required to draw. If < 2 buyers, 50c pot and tickets roll over to next night 22:00 Chicago.",
+      "megaJackpot": "Minimum 3 distinct player accounts required to draw. If < 3 buyers, 200c pot and tickets roll over to following Saturday 22:00 Chicago."
+    },
+    "ascensionReserve": "Pre-seeded with 10,000 Coins (1,000 Diamonds) by the Central Bank Royal Treasury (effectively infinite for realm lifetime). Every 10-kill Gladiator Ascension is guaranteed the full 100-Coin Cash Jackpot (10 Diamonds) immediately and automatically. Zero shortfalls, zero IOUs, 100% diamond backed. In wilderness, sweeps active bounty escrow (up to 100) + 100c bonus = up to 200c total. In arena, awards 100c bonus + Elo, while wilderness bounty remains on board.",
+    "civicTopUpPriority": "Waterfall sequence: Daily Lottery (50) -> Active Civic Bounty (top-up to 50) -> Mega Reserve (200) -> Permanent Burn. While an Outlaw is active with < 50 civic pot, all fees above Daily 50 flow directly into the active bounty until it hits 50.",
+    "megaCycleRules": "Mega ticket sales (10c) and incoming fees immediately route to cycle N+1 (Daily 50 -> Game Pot 50 -> Next Mega Reserve) the instant Round N hits 200c. Round N prize is strictly locked at 200c. Zero fee waste, zero downtime.",
+    "arenaAscensionBountyRule": "Arena knockouts can NEVER claim or cash out Bounty Board escrow (Rule D4). A 10-kill Ascension inside the arena awards the 100-Coin Ascension Jackpot + Glory Elo + Hall of Fame, but leaves active Bounty Board escrow untouched. Wilderness Ascension awards both the active bounty escrow and the 100c jackpot.",
+    "civicBountyReserve": "Pre-seeded with 10,000 Coins (1,000 Diamonds) by Central Bank Royal Treasury (same as Ascension). Every 5-kill Wilderness Rampage is 100% guaranteed an immediate, full 50-Coin Civic Bounty ($5 Diamonds). Zero partial pots, zero shortfalls, zero top-up delays. Invariant 100% diamond backed.",
+    "civicRampageDomainRule": "Civic 50-Coin Bounty is exclusive to Wilderness Rampages. Colosseum arena duels cannot be used to stage or spawn a 50-coin civic bounty on the board (prevents safe arena-to-bounty farming).",
+    "economicArchitecture": "Two-Pillar Architecture: 1. Unified Royal Event Treasury (10,000 Coins / 1,000 Diamonds backing) linking Civic Rampage (50c), Gladiator Ascension (200c, up to 300c in wilderness), and Saturday Mega Jackpot (200c). All three are 100% guaranteed full payouts. 10c Mega tickets reimburse the Treasury. 2. Organic Variable Daily Lottery: Starts at 0 each morning, funded 100% organically by daily 5c tickets, 5% stall sales tax, 10% Colosseum cuts, 1c ATM withdrawal fees, and 2c compass licenses. Capped at 100 coins. All excess collected beyond 100 coins that day is permanently burned (Bt).",
+    "royalTreasury": "Unified Royal Event Treasury (T_royal = 10,000 Coins / 1,000 Diamonds). Pre-seeded and backed by the Central Bank Royal Vault. Guarantees 50c Wilderness Rampages, 200c Gladiator Ascensions, and 200c Saturday Mega Jackpots without shortfalls, delays, or unbacked debt.",
+    "feeBurnRule": "Deflationary overflow burn: Once the Daily Lottery Pot hits 100 coins on any given day, all subsequent commercial fees and ticket revenue collected that day are permanently burned (delta C = -P, delta Bt = +P), protecting diamond scarcity.",
+    "ascensionJackpot": "200-Coin Gladiator Ascension Crown Jackpot ($20 Diamonds). Guaranteed from the Royal Event Treasury (10,000c). Wilderness Ascension sweeps active bounty escrow (50 Civic + up to 50 Player = 100c) + 200c Crown Bonus = Up to 300 Coins ($30 Diamonds) total payout! Arena Ascension awards 200c Crown Bonus + Glory Elo + Hall of Fame, leaving Bounty Board escrow intact. All streak powers gracefully reset to 0."
+  },
+  "soloWinnerArithmetic": [
+    {
+      "stakePerPlayer": 5,
+      "totalPot": 20,
+      "houseFee": 2,
+      "soloWinnerCoins": 18,
+      "disconnectedWinnerCoins": 0,
+      "disconnectedWinnerPositiveElo": 0
+    },
+    {
+      "stakePerPlayer": 10,
+      "totalPot": 40,
+      "houseFee": 4,
+      "soloWinnerCoins": 36,
+      "disconnectedWinnerCoins": 0,
+      "disconnectedWinnerPositiveElo": 0
+    },
+    {
+      "stakePerPlayer": 25,
+      "totalPot": 100,
+      "houseFee": 10,
+      "soloWinnerCoins": 90,
+      "disconnectedWinnerCoins": 0,
+      "disconnectedWinnerPositiveElo": 0
+    }
+  ],
+  "drawArithmetic": [
+    {
+      "participants": 2,
+      "stake": 5,
+      "refunds": [
+        5,
+        5
+      ],
+      "houseFee": 0,
+      "lottery": 0,
+      "burn": 0,
+      "eloEach": 0
+    },
+    {
+      "participants": 4,
+      "stake": 5,
+      "refunds": [
+        5,
+        5,
+        5,
+        5
+      ],
+      "houseFee": 0,
+      "lottery": 0,
+      "burn": 0,
+      "eloEach": 0
+    },
+    {
+      "participants": 2,
+      "stake": 10,
+      "refunds": [
+        10,
+        10
+      ],
+      "houseFee": 0,
+      "lottery": 0,
+      "burn": 0,
+      "eloEach": 0
+    },
+    {
+      "participants": 4,
+      "stake": 10,
+      "refunds": [
+        10,
+        10,
+        10,
+        10
+      ],
+      "houseFee": 0,
+      "lottery": 0,
+      "burn": 0,
+      "eloEach": 0
+    },
+    {
+      "participants": 2,
+      "stake": 25,
+      "refunds": [
+        25,
+        25
+      ],
+      "houseFee": 0,
+      "lottery": 0,
+      "burn": 0,
+      "eloEach": 0
+    },
+    {
+      "participants": 4,
+      "stake": 25,
+      "refunds": [
+        25,
+        25,
+        25,
+        25
+      ],
+      "houseFee": 0,
+      "lottery": 0,
+      "burn": 0,
+      "eloEach": 0
+    }
+  ],
+  "bountyFeeArithmetic": [
+    {
+      "reward": 10,
+      "postingFee": 1,
+      "totalCost": 11
+    },
+    {
+      "reward": 20,
+      "postingFee": 2,
+      "totalCost": 22
+    },
+    {
+      "reward": 30,
+      "postingFee": 3,
+      "totalCost": 33
+    },
+    {
+      "reward": 40,
+      "postingFee": 4,
+      "totalCost": 44
+    },
+    {
+      "reward": 50,
+      "postingFee": 5,
+      "totalCost": 55
+    },
+    {
+      "reward": 60,
+      "postingFee": 6,
+      "totalCost": 66
+    },
+    {
+      "reward": 70,
+      "postingFee": 7,
+      "totalCost": 77
+    },
+    {
+      "reward": 80,
+      "postingFee": 8,
+      "totalCost": 88
+    },
+    {
+      "reward": 90,
+      "postingFee": 9,
+      "totalCost": 99
+    },
+    {
+      "reward": 100,
+      "postingFee": 10,
+      "totalCost": 110
+    }
+  ],
+  "remaining": "See decision register; target100cap/Outlawinteraction, DC Elo losses on defeat, exactboundaries/scoring and other explicit launch choices remain open."
+}

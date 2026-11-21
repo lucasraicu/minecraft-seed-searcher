@@ -1,0 +1,14 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.pntmc_stalkerhandpeek.up": {
+			"loop": true,
+			"bones": {
+				"root": {
+					"rotation": [0, 0, 180],
+					"position": [0, 17, 0]
+				}
+			}
+		}
+	}
+}

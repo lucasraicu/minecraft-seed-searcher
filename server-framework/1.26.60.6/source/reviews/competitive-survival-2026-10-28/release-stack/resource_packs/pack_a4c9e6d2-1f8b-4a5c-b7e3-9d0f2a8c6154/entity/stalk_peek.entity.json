@@ -1,0 +1,39 @@
+{
+	"format_version": "1.10.0",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "pntmc:stalk_peek",
+			"materials": { "default": "entity_alphatest" },
+			"textures": {
+				"cave": "textures/pntmcstalkers/stalkers/cave_stalker",
+				"little": "textures/pntmcstalkers/stalkers/little_stalker",
+				"window_peek": "textures/pntmcstalkers/stalkers/window_peek",
+				"window_peek2": "textures/pntmcstalkers/stalkers/window_peek2",
+				"window_peek3": "textures/pntmcstalkers/stalkers/window_peek3",
+				"window_peek4": "textures/pntmcstalkers/stalkers/window_peek4"
+			},
+			"geometry": {
+				"default": "geometry.pntmc_sp_1",
+				"g0": "geometry.pntmc_sp_1",
+				"g1": "geometry.pntmc_sp_2",
+				"g2": "geometry.pntmc_sp_3",
+				"g3": "geometry.pntmc_sp_4",
+				"g4": "geometry.pntmc_sp_5"
+			},
+			"render_controllers": ["controller.render.pntmc_stalk_peek"],
+			"animations": {
+				"look_at_target": "animation.pntmc_stalker.look_at_target",
+				"normaldespawn": "animation.pntmc_stalker.normaldespawn",
+				"normaldespawn2": "animation.pntmc_stalker.normaldespawn2"
+			},
+			"scripts": {
+				"scale": "query.property('pntmc:scale_x10') / 10.0",
+				"animate": [
+					{ "look_at_target": "query.property('pntmc:anim') == 0" },
+					{ "normaldespawn": "query.property('pntmc:anim') == 1" },
+					{ "normaldespawn2": "query.property('pntmc:anim') == 2" }
+				]
+			}
+		}
+	}
+}

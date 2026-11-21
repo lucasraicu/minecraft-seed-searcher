@@ -1,4 +1,16 @@
+import {civicFixture} from './civic_zones.js';
+import {showScreenNotice} from './hud_notice.js';
+import {updateBankPresentation} from './bank_presentation.js';
 import {installBankProtectionBridge,requestBankProtection,bankProtectionReady} from './bank_protection_bridge.js';
+import {
+  classifyBankZone,
+  isInsideBank,
+  isMovementItem,
+  isDestructiveItem,
+  isExtractionHazard,
+  isAuthorizedWallboard,
+  isAuthorizedLotteryTerminal
+} from './bank_access_policy.js';
 import {
   world,
   system,
@@ -10,6 +22,7 @@ import {
   Container,
   BlockPermutation,
   PlayerPermissionLevel,
+  ScriptEventSource,
   BlockInventoryComponent,
   BlockSignComponent
 } from '@minecraft/server';
@@ -17,6 +30,7 @@ import {beginStorageConstruction,finishStorageConstruction,preflightStorageConst
 import { EconomyEngine } from '../core/engine.js';
 
 export interface BankState {
+  structureHash?: string;
   cx: number;
   cz: number;
   origin: { x: number; y: number; z: number };
@@ -46,6 +60,7 @@ export interface BankOverlayBlock {
 }
 
 export interface BankLayoutConfig {
+  enforceStateBinding?: boolean;
   layoutVersion?: number;
   staffMinY?: number;
   storagePairs?: StoragePairSpec[];
@@ -203,7 +218,26 @@ export function createBankRuntime(customLayout?: BankLayoutConfig): BankRuntime 
     return parsed as BankState;
   }
 
+  function stateMatchesLayout(state: BankState): boolean {
+    const layout=getActiveLayout();
+    return !layout.enforceStateBinding || state.structureHash===layout.structureHash;
+  }
+
+  function assertRegistrationAvailable(): void {
+    const existing=getState();
+    const commissioned=world.getDynamicProperty('bedrock_econ:commissioned')===true;
+    if(!existing && !commissioned)return;
+    // An uncommissioned older empty template may be superseded through the
+    // explicit placement/registration flow; never migrate an operational bank.
+    const diag=activeEngine?.getDiagnostics();
+    if(existing && getActiveLayout().enforceStateBinding && !stateMatchesLayout(existing) && !commissioned &&
+       !activeEngine?.getBankCommission() && diag?.totalCoins===0 && diag.activeStalls===0 && diag.activeLots===0 &&
+       world.getDynamicProperty('bedrock_econ:bank_storage_registry')===undefined)return;
+    throw Error('Registration blocked: existing commissioned bank or state already present; replacement is currently unsupported');
+  }
+
   function isMaintenance(): boolean {
+    const state=getState();if(state && !stateMatchesLayout(state))return true;
     const comm = world.getDynamicProperty('bedrock_econ:commissioned') === true;
     if (!comm) return true;
     const raw = world.getDynamicProperty('bedrock_econ:maintenance_mode');
@@ -220,9 +254,9 @@ export function createBankRuntime(customLayout?: BankLayoutConfig): BankRuntime 
   function canMutate(player: Player): boolean {
     const layout = getActiveLayout();
     const state = getState();
-    if (!state) return false;
+    if (!state || !stateMatchesLayout(state)) return false;
 
-    if (getActiveLayout().layoutVersion === 2 && !bankProtectionReady(state)) return false;
+    if (getActiveLayout().layoutVersion === 2 && !bankProtectionReady(state, getActiveLayout())) return false;
     const commProp = world.getDynamicProperty('bedrock_econ:commissioned') === true;
     if (!commProp) return false;
     if (activeEngine) {
@@ -247,7 +281,10 @@ export function createBankRuntime(customLayout?: BankLayoutConfig): BankRuntime 
       return false;
     }
 
-    if (layout.layoutVersion === 2) return ploc.y < state.origin.y + (layout.staffMinY ?? 6) && storageReady(state, layout.storagePairs);
+    if (layout.layoutVersion === 2) {
+      if (!isOperator(player) && ploc.z - state.origin.z < 14) return false;
+      return ploc.y < state.origin.y + (layout.staffMinY ?? 6) && storageReady(state, layout.storagePairs);
+    }
 
     for (let i = 0; i < 80; i++) {
       const vx = state.origin.x + 1 + (i % 16) * 2;
@@ -263,12 +300,18 @@ export function createBankRuntime(customLayout?: BankLayoutConfig): BankRuntime 
   function stallAt(block: Block): { id: string; location: { dimension: string; x: number; y: number; z: number } } | undefined {
     const layout = getActiveLayout();
     const state = getState();
-    if (!state || block.dimension.id !== state.dimension) return undefined;
+    if (!state || !block?.typeId || block.dimension.id !== state.dimension) return undefined;
     const relX = block.location.x - state.origin.x;
     const relY = block.location.y - state.origin.y;
     const relZ = block.location.z - state.origin.z;
     const match = layout.shulkers.find(s => s.x === relX && s.y === relY && s.z === relZ);
     if (!match) return undefined;
+    const expectedType = match.blockType ?? (layout.layoutVersion === 2 ? 'economy:market_stall' : undefined);
+    if (expectedType) {
+      if (block.typeId !== expectedType) return undefined;
+    } else if (!block.typeId.includes('shulker_box')) {
+      return undefined;
+    }
     return {
       id: match.id,
       location: { dimension: state.dimension, x: block.location.x, y: block.location.y, z: block.location.z }
@@ -276,46 +319,64 @@ export function createBankRuntime(customLayout?: BankLayoutConfig): BankRuntime 
   }
 
   function isTerminal(block: Block): boolean {
+    if(block && civicFixture(block))return true;
     const layout = getActiveLayout();
     const state = getState();
-    if (!state || block.dimension.id !== state.dimension) return false;
-    const relX = block.location.x - state.origin.x;
-    const relY = block.location.y - state.origin.y;
-    const relZ = block.location.z - state.origin.z;
-    return layout.terminals.some(t => t.x === relX && t.y === relY && t.z === relZ);
+    if (!block?.typeId) return false;
+    if (state && block.dimension.id === state.dimension) {
+      const relX = block.location.x - state.origin.x;
+      const relY = block.location.y - state.origin.y;
+      const relZ = block.location.z - state.origin.z;
+      if (layout.layoutVersion !== 2) {
+        if (layout.terminals.some(t => t.x === relX && t.y === relY && t.z === relZ && t.typeId === block.typeId)) return true;
+      }
+      if (isAuthorizedWallboard(block, state, layout)) return true;
+    }
+    if (block.typeId === 'economy:lottery_terminal') {
+      return isAuthorizedLotteryTerminal(block as any);
+    }
+    return false;
   }
 
   function isTeller(entity: Entity): boolean {
-    if (!entity || !entity.isValid) return false;
-    if (entity.typeId !== 'economy:teller') return false;
-    if (!entity.hasTag('economy:bank')) return false;
-    const state = getState();
-    if (!state) return false;
-    if (entity.dimension.id !== state.dimension) return false;
-    const layout = getActiveLayout();
-    const loc = entity.location;
-    return layout.tellers.some(t => {
-      const tx = state.origin.x + t.x;
-      const ty = state.origin.y + t.y;
-      const tz = state.origin.z + t.z;
-      return (
-        Math.abs(loc.x - tx) <= 1.5 &&
-        Math.abs(loc.y - ty) <= 2.0 &&
-        Math.abs(loc.z - tz) <= 1.5
-      );
-    });
+    try {
+      if (!entity || !entity.isValid) return false;
+      if (entity.typeId !== 'economy:teller') return false;
+      if (!entity.hasTag('economy:bank')) return false;
+      const state = getState();
+      if (!state) return false;
+      if (entity.dimension.id !== state.dimension) return false;
+      const layout = getActiveLayout();
+      const loc = entity.location;
+      return layout.tellers.some(t => {
+        const tx = state.origin.x + t.x;
+        const ty = state.origin.y + t.y;
+        const tz = state.origin.z + t.z;
+        return (
+          Math.abs(loc.x - tx) <= 1.5 &&
+          Math.abs(loc.y - ty) <= 2.0 &&
+          Math.abs(loc.z - tz) <= 1.5
+        );
+      });
+    } catch {
+      return false;
+    }
   }
 
   function canUseTeller(player: Player): boolean {
-    if (!player.isValid || !canMutate(player)) return false;
-    const state = getState();
-    if (!state || player.location.y >= state.origin.y + 6) return false;
-    const dim = world.getDimension(state.dimension);
-    return dim.getEntities({type: 'economy:teller', tags: ['economy:bank']}).some(entity => {
-      if (!isTeller(entity)) return false;
-      const a = player.location, b = entity.location;
-      return (a.x-b.x)**2 + (a.y-b.y)**2 + (a.z-b.z)**2 <= 64;
-    });
+    try {
+      if (!player || !player.isValid || !canMutate(player)) return false;
+      const state = getState();
+      if (!state || player.location.y >= state.origin.y + 6) return false;
+      const dim = world.getDimension(state.dimension);
+      return dim.getEntities({type: 'economy:teller', tags: ['economy:bank']}).some(entity => {
+        if (!isTeller(entity)) return false;
+        const a = player.location, b = entity.location;
+        return (a.x-b.x)**2 + (a.y-b.y)**2 + (a.z-b.z)**2 <= 64;
+      });
+    } catch {
+      return false;
+    }
   }
 
   function cardAllowed(player: Player): boolean {
@@ -328,6 +389,7 @@ export function createBankRuntime(customLayout?: BankLayoutConfig): BankRuntime 
   }
 
   function previewPlacement(player: Player, cx: number, cz: number): PlacementPreview {
+    assertRegistrationAvailable();
     if (!isOperator(player)) throw new Error('Operator permission required');
     if (player.dimension.id !== 'minecraft:overworld') {
       throw new Error('Bank placement only allowed in minecraft:overworld');
@@ -368,7 +430,7 @@ export function createBankRuntime(customLayout?: BankLayoutConfig): BankRuntime 
       cz,
       groundY,
       origin,
-      summary: `Placement preview centroid (${cx}, ${cz}) origin (${originX}, ${groundY}, ${originZ}) size ${layout.dimensions.width}x${layout.dimensions.height}x${layout.dimensions.length}`,
+      summary: `Placement preview origin (${originX}, ${groundY}, ${originZ}) size ${layout.dimensions.width}x${layout.dimensions.height}x${layout.dimensions.length}`,
       token,
       expiresAt: Date.now() + 60000
     };
@@ -409,6 +471,7 @@ export function createBankRuntime(customLayout?: BankLayoutConfig): BankRuntime 
       throw new Error('Structure asset dimension mismatch with layout configuration');
     }
 
+    assertRegistrationAvailable();
     world.structureManager.place(structure, player.dimension, preview.origin);
     register(player, preview.cx, preview.groundY, preview.cz);
   }
@@ -422,11 +485,7 @@ export function createBankRuntime(customLayout?: BankLayoutConfig): BankRuntime 
       throw new Error('Centroid coordinates and ground Y must be finite integers');
     }
 
-    const existingState = getState();
-    const isCommissioned = world.getDynamicProperty('bedrock_econ:commissioned') === true;
-    if (existingState || isCommissioned) {
-      throw new Error('Registration blocked: existing commissioned bank or state already present; replacement is currently unsupported');
-    }
+    assertRegistrationAvailable();
 
     const layout = getActiveLayout();
     if (!layout.verified) {
@@ -481,6 +540,7 @@ export function createBankRuntime(customLayout?: BankLayoutConfig): BankRuntime 
 
     const buffer = 2;
     const state: BankState = {
+      structureHash: layout.structureHash,
       cx,
       cz,
       origin,
@@ -500,7 +560,8 @@ export function createBankRuntime(customLayout?: BankLayoutConfig): BankRuntime 
     };
     if (layout.layoutVersion === 2) preflightStorageConstruction(state,layout.storagePairs??[]);
     world.setDynamicProperty('bedrock_econ:bank_state', JSON.stringify(state));
-    if (layout.layoutVersion === 2) requestBankProtection(state);
+    if (layout.layoutVersion === 2) requestBankProtection(state, false, layout);
+    refreshDisplays();
     world.setDynamicProperty('bedrock_econ:maintenance_mode', true);
   }
 
@@ -518,6 +579,7 @@ export function createBankRuntime(customLayout?: BankLayoutConfig): BankRuntime 
     }
     const state = getState();
     if (!state) throw new Error('Bank state must be registered before commissioning');
+    if (!stateMatchesLayout(state)) throw Error('This bank uses an older template. Place and register the remodeled bank before commissioning; the old building is not automatically changed.');
 
     const dim = world.getDimension(state.dimension);
 
@@ -610,11 +672,11 @@ export function createBankRuntime(customLayout?: BankLayoutConfig): BankRuntime 
       const carts=dim.getEntities({type:'minecraft:hopper_minecart'}).some(entity=>entity.typeId==='minecraft:hopper_minecart' && entity.location.x>=min.x && entity.location.x<=max.x && entity.location.y>=min.y && entity.location.y<=max.y && entity.location.z>=min.z && entity.location.z<=max.z);
       if(carts)throw new Error('Remove extraction hopper minecarts within 12 blocks of the bank before commissioning.');
     }
-    if (layout.layoutVersion === 2 && !bankProtectionReady(state)) {
-      requestBankProtection(state,true);
+    if (layout.layoutVersion === 2 && !bankProtectionReady(state, layout)) {
+      requestBankProtection(state,true,layout);
       system.runTimeout(()=>{
         try {
-          if(!bankProtectionReady(state))throw new Error('Land Claim and Grave protection must both acknowledge this bank. Check overlapping claims and addon logs.');
+          if(!bankProtectionReady(state, layout))throw new Error('Land Claim and Grave protection must both acknowledge this bank. Check overlapping claims and addon logs.');
           const status=commission(player,claimConfirmed);
           if(status==='ready' && player.isValid)player.sendMessage('§a[Central Bank] Protection verified; the bank is open.');
         }catch(error){if(player.isValid)player.sendMessage(`§cBank remains closed: ${String(error)}`);}
@@ -624,14 +686,7 @@ export function createBankRuntime(customLayout?: BankLayoutConfig): BankRuntime 
 
     if (layout.layoutVersion === 2) applyRetailOverlay();
     if (layout.layoutVersion === 2 && !storageReady(state,layout.storagePairs)) {
-      const ready = beginStorageConstruction(state, layout.storagePairs ?? []);
-      if (!ready) {
-        system.runTimeout(() => {
-          try {finishStorageConstruction(state);const status=commission(player,claimConfirmed);if(status==='ready' && player.isValid)player.sendMessage('§a[Central Bank] Storage verified; the bank is open.');}
-          catch (error) {world.setDynamicProperty('bedrock_econ:maintenance_mode',true);console.warn(`[Central Bank] Storage held: ${String(error)}`);if(player.isValid)player.sendMessage(`§cBank remains closed: ${String(error)}`);}
-        },4);
-        return 'preparing';
-      }
+      throw new Error('Place and link all twenty upstairs storage columns with the storage setup tool before commissioning. Each needs three market double chests and one Special Requests double chest.');
     }
 
     if (layout.layoutVersion !== 2) applyRetailOverlay();
@@ -734,7 +789,7 @@ export function createBankRuntime(customLayout?: BankLayoutConfig): BankRuntime 
     } catch {
       return;
     }
-    if (!state) return;
+    if (!state || !stateMatchesLayout(state)) return;
 
     let dim: Dimension;
     try {
@@ -753,10 +808,8 @@ export function createBankRuntime(customLayout?: BankLayoutConfig): BankRuntime 
       if (!block) continue;
       const sign = block.getComponent('minecraft:sign') as BlockSignComponent | undefined;
       if (!sign) continue;
-      const stall = activeEngine?.getLedger().stalls.get(spec.id);
-      const owner = stall?.ownerAccountId ? activeEngine?.getAccount(stall.ownerAccountId)?.displayName : undefined;
-      const clean = (text: string) => text.replace(/§./g, '').replace(/[\x00-\x1f\x7f]/g, '').slice(0, 24);
-      sign.setText(stall?.ownerAccountId ? `${clean(stall.displayName)}\n${clean(owner ?? 'Merchant')}\nTap to browse` : 'Market Stall\nAvailable\nTap to claim');
+      // These authored signs are decoration, not additional market directories.
+      sign.setText('');
       sign.setWaxed(true);
     }
     const centroid = {
@@ -791,8 +844,8 @@ export function createBankRuntime(customLayout?: BankLayoutConfig): BankRuntime 
         e.isValid &&
         e.typeId === tellerSpec.typeId &&
         e.hasTag('economy:bank') &&
-        Math.abs(e.location.x - targetLoc.x) <= 2.5 &&
-        Math.abs(e.location.z - targetLoc.z) <= 2.5
+        (layout.enforceStateBinding ? e.hasTag(`economy:teller_slot_${i}`) :
+          Math.abs(e.location.x - targetLoc.x) <= 2.5 && Math.abs(e.location.z - targetLoc.z) <= 2.5)
       );
 
       if (matching.length === 0) {
@@ -800,6 +853,7 @@ export function createBankRuntime(customLayout?: BankLayoutConfig): BankRuntime 
           const spawned = dim.spawnEntity<string>(tellerSpec.typeId, targetLoc);
           spawned.addTag('economy:bank');
           spawned.addTag('economy:teller');
+          spawned.addTag(`economy:teller_slot_${i}`);
           spawned.nameTag = '§b§lBank Teller§r';
         } catch {
           // Diagnostic safe ignore
@@ -900,6 +954,15 @@ export function createBankRuntime(customLayout?: BankLayoutConfig): BankRuntime 
 
   function installProtection(): void {
     installBankProtectionBridge();
+    system.afterEvents.scriptEventReceive.subscribe(event=>{
+      if(event.id!=='economy:bank_presentation_upgrade'||event.sourceType!==ScriptEventSource.Server||event.sourceEntity||event.sourceBlock)return;
+      system.run(()=>{try{
+        const state=getState(),layout=getActiveLayout();if(!state||!layout.structureHash)throw Error('Bank registration missing');
+        const next=updateBankPresentation(state,layout.structureHash,world.getDimension(state.dimension));
+        refreshDisplays();requestBankProtection(next,false,layout);
+        console.warn(`[BANK_PRESENTATION] ${JSON.stringify({status:'PASS',origin:next.origin,customerChairWorldZ:next.origin.z+17,structureHash:next.structureHash})}`);
+      }catch(error){console.warn(`[BANK_PRESENTATION] ${JSON.stringify({status:'REFUSED',error:String(error)})}`);}});
+    });
     // Interaction denial is immediate; position enforcement also catches flying,
     // pearls and command/portal arrivals on the next server tick.
     system.runInterval(() => {
@@ -910,10 +973,18 @@ export function createBankRuntime(customLayout?: BankLayoutConfig): BankRuntime 
         for(const player of world.getAllPlayers()) {
           if(isOperator(player) || player.dimension.id!==state.dimension)continue;
           const p=player.location;
-          if(p.x<state.bounds.min.x || p.x>state.bounds.max.x+1 || p.z<state.bounds.min.z || p.z>state.bounds.max.z+1 || p.y<state.origin.y+(getActiveLayout().staffMinY??6) || p.y>state.bounds.max.y+1)continue;
+          if(p.x<state.bounds.min.x || p.x>state.bounds.max.x+1 || p.z<state.bounds.min.z || p.z>state.bounds.max.z+1)continue;
+          const zone = classifyBankZone(p, state, getActiveLayout().staffMinY);
+          if (zone === 'public_concourse' || zone === 'outside') continue;
+
           const feet=dim.getBlock(landing),head=dim.getBlock({...landing,y:landing.y+1}),floor=dim.getBlock({...landing,y:landing.y-1});
           if(feet?.isAir && head?.isAir && floor?.isSolid) {
-            player.teleport(landing,{dimension:dim});player.sendMessage('§eBank storage is staff-only. Manage stock at your stall downstairs.');
+            player.teleport(landing,{dimension:dim});
+            if (zone === 'staff_storage') {
+              player.sendMessage('§eBank storage is staff-only. Manage stock at your stall downstairs.');
+            } else {
+              player.sendMessage('§eBank counter and staff areas are restricted. Please remain in the lobby.');
+            }
           } else {world.setDynamicProperty('bedrock_econ:maintenance_mode',true);}
         }
       } catch (error) {console.warn(`[Central Bank] Access guard: ${String(error)}`);}
@@ -922,7 +993,7 @@ export function createBankRuntime(customLayout?: BankLayoutConfig): BankRuntime 
       reconciliationIntervalId = system.runInterval(() => {
         try {
           reconcileEntitiesAndDisplays();
-          const state=getState();if(state && getActiveLayout().layoutVersion===2)requestBankProtection(state);
+          const state=getState();if(state && getActiveLayout().layoutVersion===2)requestBankProtection(state, false, getActiveLayout());
         } catch {
           // Limited diagnostic safe handle
         }
@@ -942,15 +1013,14 @@ export function createBankRuntime(customLayout?: BankLayoutConfig): BankRuntime 
       let reg;
       try {reg = getActiveLayout().layoutVersion === 2 ? readStorageRegistry(state,getActiveLayout().storagePairs) : undefined;}
       catch (_) {event.cancel=true;return;}
-      if (reg?.units.some(u=>[u.a,u.b].some(p=>p.x+state!.origin.x===x && p.y+state!.origin.y===y && p.z+state!.origin.z===z))) {event.cancel=true;return;}
+      if (reg?.units.some(u=>[u.a,u.b].some(p=>p.x+state!.origin.x===x && p.y+state!.origin.y===y && p.z+state!.origin.z===z))) {event.cancel=true;system.run(()=>showScreenNotice(event.player,'§cYou cannot destroy blocks in Central Bank.§r'));return;}
       if (
         x >= state.bounds.min.x && x <= state.bounds.max.x &&
         y >= state.bounds.min.y && y <= state.bounds.max.y &&
         z >= state.bounds.min.z && z <= state.bounds.max.z
       ) {
-        if (!isMaintenance() || !isOperator(event.player)) {
-          event.cancel = true;
-        }
+        event.cancel = true; // Operator access is interaction-only, not demolition.
+        system.run(()=>showScreenNotice(event.player,'§cYou cannot destroy blocks in Central Bank.§r'));
       }
     });
 
@@ -970,7 +1040,7 @@ export function createBankRuntime(customLayout?: BankLayoutConfig): BankRuntime 
         point.x >= state!.bounds.min.x && point.x <= state!.bounds.max.x &&
         point.y >= state!.bounds.min.y && point.y <= state!.bounds.max.y &&
         point.z >= state!.bounds.min.z && point.z <= state!.bounds.max.z;
-      if ((inside(origin) || inside(target)) && (!isMaintenance() || !isOperator(event.player))) event.cancel = true;
+      if (inside(origin) || inside(target)) event.cancel = true;
       if ((inside(origin) || inside(target)) && /hopper|piston|chest|barrel/.test(event.permutationToPlace.type.id)) event.cancel=true;
       if (getActiveLayout().layoutVersion === 2 && /hopper|piston|rail/.test(event.permutationToPlace.type.id) &&
           target.x>=state.bounds.min.x-12 && target.x<=state.bounds.max.x+12 && target.z>=state.bounds.min.z-12 && target.z<=state.bounds.max.z+12 && target.y>=state.bounds.min.y-12 && target.y<=state.bounds.max.y+12) event.cancel=true;
@@ -987,13 +1057,34 @@ export function createBankRuntime(customLayout?: BankLayoutConfig): BankRuntime 
       if (!state || event.dimension.id !== state.dimension) return;
       const min = state.bounds.min;
       const max = state.bounds.max;
-      for (const b of event.getImpactedBlocks()) {
-        if (b.x >= min.x && b.x <= max.x && b.y >= min.y && b.y <= max.y && b.z >= min.z && b.z <= max.z) {
-          event.cancel = true;
-          return;
-        }
+      const insideBank = (b: { x: number; y: number; z: number }) =>
+        b.x >= min.x && b.x <= max.x && b.y >= min.y && b.y <= max.y && b.z >= min.z && b.z <= max.z;
+      const impacted = event.getImpactedBlocks ? event.getImpactedBlocks() : [];
+      const hasInside = impacted.some(insideBank);
+      if (!hasInside) return;
+      if (typeof (event as any).setImpactedBlocks === 'function') {
+        const allowed = impacted.filter((b: any) => !insideBank(b));
+        (event as any).setImpactedBlocks(allowed);
+      } else {
+        event.cancel = true;
       }
     });
+
+    const cancelRestrictedItem = (player: Player, itemStack?: any, targetBlock?: Block): boolean => {
+      if (!itemStack?.typeId) return false;
+      let state: BankState | undefined;
+      try { state = getState(); } catch { return true; }
+      if (!state || player.dimension.id !== state.dimension) return false;
+      const pLoc = player.location;
+      const inBank = isInsideBank(pLoc, state, true) || (targetBlock !== undefined && isInsideBank(targetBlock.location, state));
+      if (!inBank) return false;
+      const typeId = itemStack.typeId;
+      if (isMovementItem(typeId)) {
+        if (!isOperator(player)) return true;
+      }
+      if (isDestructiveItem(typeId) || isExtractionHazard(typeId)) return true;
+      return false;
+    };
 
     world.beforeEvents.playerInteractWithBlock.subscribe(event => {
       let state: BankState | undefined;
@@ -1003,46 +1094,92 @@ export function createBankRuntime(customLayout?: BankLayoutConfig): BankRuntime 
         event.cancel = true;
         return;
       }
-      if (!state || event.block.dimension.id !== state.dimension) return;
-      const { x, y, z } = event.block.location;
-      if (getActiveLayout().layoutVersion===2 && event.itemStack?.typeId==='minecraft:hopper_minecart' &&
-          x>=state.bounds.min.x-12 && x<=state.bounds.max.x+12 && y>=state.bounds.min.y-12 && y<=state.bounds.max.y+12 && z>=state.bounds.min.z-12 && z<=state.bounds.max.z+12) {
-        event.cancel=true;return;
-      }
+      try {
+        if (!state || event.block.dimension.id !== state.dimension) return;
+        const { x, y, z } = event.block.location;
+        const inBank = x >= state.bounds.min.x && x <= state.bounds.max.x &&
+                       y >= state.bounds.min.y && y <= state.bounds.max.y &&
+                       z >= state.bounds.min.z && z <= state.bounds.max.z;
 
-      if (
-        x < state.bounds.min.x || x > state.bounds.max.x ||
-        y < state.bounds.min.y || y > state.bounds.max.y ||
-        z < state.bounds.min.z || z > state.bounds.max.z
-      ) {
-        return;
-      }
+        if (getActiveLayout().layoutVersion===2 && event.itemStack?.typeId==='minecraft:hopper_minecart' &&
+            x>=state.bounds.min.x-12 && x<=state.bounds.max.x+12 && y>=state.bounds.min.y-12 && y<=state.bounds.max.y+12 && z>=state.bounds.min.z-12 && z<=state.bounds.max.z+12) {
+          event.cancel=true;return;
+        }
 
-      if (getActiveLayout().layoutVersion === 2 && y >= state.origin.y + (getActiveLayout().staffMinY ?? 6)) {
-        // No direct storage access, including OP while trading. Maintenance OP
-        // access is reserved for inspected repairs and never bypasses claims.
-        if (!isMaintenance() || !isOperator(event.player)) { event.cancel=true; return; }
-      }
+        // Cancel prohibited items on bank blocks before action via supported playerInteractWithBlock
+        if (event.itemStack && cancelRestrictedItem(event.player, event.itemStack, event.block)) {
+          event.cancel = true;
+          event.player?.sendMessage?.('§cUse of this item is prohibited inside the bank.');
+          return;
+        }
 
-      if (y >= state.bounds.min.y && y <= state.origin.y - 1) {
-        if (!isMaintenance() || !isOperator(event.player)) {
+        if (!inBank) {
+          return;
+        }
+
+        // Operators may inspect every block/container; destructive item and
+        // extraction restrictions above remain unchanged.
+        if (isOperator(event.player)) return;
+        const layout = getActiveLayout();
+        const isOp = isOperator(event.player);
+        const maint = isMaintenance();
+
+        if (layout.layoutVersion === 2 && y >= state.origin.y + (layout.staffMinY ?? 6)) {
+          // No direct storage access, including OP while trading. Maintenance OP
+          // access is reserved for inspected repairs and never bypasses claims.
+          if (!maint || !isOp) { event.cancel=true; return; }
+        }
+
+        if (y >= state.bounds.min.y && y <= state.origin.y - 1) {
+          if (!maint || !isOp) {
+            event.cancel = true;
+            return;
+          }
+        }
+
+        if (!isOp) {
+          if (layout.layoutVersion === 2 && z - state.origin.z < 14) {
+            event.cancel = true;
+            return;
+          }
+
+          const stall = stallAt(event.block);
+          const term = isTerminal(event.block);
+          if (stall || term) {
+            event.cancel = true;
+            return;
+          }
+
+          // In public concourse (local z >= 14), allow map board cartography table and frame inspection
+          if (
+            layout.layoutVersion === 2 &&
+            z - state.origin.z >= 14 &&
+            ['minecraft:cartography_table', 'minecraft:frame', 'minecraft:glow_frame', 'minecraft:lectern'].includes(event.block.typeId)
+          ) {
+            return;
+          }
+
+          // All other block interactions in bank denied for non-OP
           event.cancel = true;
           return;
         }
-      }
 
-      const stall = stallAt(event.block);
-      const term = isTerminal(event.block);
-      const inv = event.block.getComponent('minecraft:inventory') as BlockInventoryComponent | undefined;
-      if (stall || term || inv) {
-        if (!isMaintenance() || !isOperator(event.player)) {
-          event.cancel = true;
-          return;
+        const stall = stallAt(event.block);
+        const term = isTerminal(event.block);
+        const inv = event.block.getComponent('minecraft:inventory') as BlockInventoryComponent | undefined;
+        if (stall || term || inv) {
+          if (!maint) {
+            event.cancel = true;
+            return;
+          }
         }
+      } catch {
+        event.cancel = true;
       }
     });
 
     world.beforeEvents.playerInteractWithEntity.subscribe(event => {
+      if (isOperator(event.player)) return;
       let state: BankState | undefined;
       try {
         state = getState();
@@ -1050,12 +1187,31 @@ export function createBankRuntime(customLayout?: BankLayoutConfig): BankRuntime 
         event.cancel = true;
         return;
       }
-      if (!state || event.target.dimension.id !== state.dimension) return;
-      if (
-        event.target.typeId === 'economy:display' ||
-        event.target.hasTag('economy:display') ||
-        isTeller(event.target)
-      ) {
+      try {
+        if (!state || event.target.dimension.id !== state.dimension) return;
+        const targetLoc = event.target.location;
+        if (!isInsideBank(targetLoc, state, true)) return;
+
+        if (
+          event.target.typeId === 'economy:display' ||
+          event.target.hasTag('economy:display') ||
+          isTeller(event.target)
+        ) {
+          event.cancel = true;
+          return;
+        }
+
+        if (
+          ['minecraft:frame', 'minecraft:glow_frame', 'minecraft:item_frame'].includes(event.target.typeId) &&
+          targetLoc.z - state.origin.z >= 14
+        ) {
+          return;
+        }
+
+        if (!isOperator(event.player)) {
+          event.cancel = true;
+        }
+      } catch {
         event.cancel = true;
       }
     });
@@ -1067,15 +1223,46 @@ export function createBankRuntime(customLayout?: BankLayoutConfig): BankRuntime 
       } catch {
         return;
       }
-      if (!state || event.hurtEntity.dimension.id !== state.dimension) return;
-      if (
-        event.hurtEntity.hasTag('economy:bank') ||
-        event.hurtEntity.typeId === 'economy:display' ||
-        isTeller(event.hurtEntity)
-      ) {
-        event.cancel = true;
+      try {
+        if (!state || event.hurtEntity.dimension.id !== state.dimension) return;
+        if (
+          event.hurtEntity.hasTag('economy:bank') ||
+          event.hurtEntity.typeId === 'economy:display' ||
+          isTeller(event.hurtEntity)
+        ) {
+          event.cancel = true;
+        }
+      } catch {
+        try {
+          if (state && event.hurtEntity && isInsideBank(event.hurtEntity.location, state, true)) {
+            event.cancel = true;
+          }
+        } catch {}
       }
     });
+
+    const beforeEventsObj = world.beforeEvents as any;
+    if (beforeEventsObj.itemUse) {
+      beforeEventsObj.itemUse.subscribe((event: any) => {
+        try {
+          if (cancelRestrictedItem(event.source, event.itemStack)) {
+            event.cancel = true;
+            event.source?.sendMessage?.('§cUse of this item is prohibited inside the bank.');
+          }
+        } catch {}
+      });
+    }
+
+    if (beforeEventsObj.itemUseOn) {
+      beforeEventsObj.itemUseOn.subscribe((event: any) => {
+        try {
+          if (cancelRestrictedItem(event.source, event.itemStack, event.block)) {
+            event.cancel = true;
+            event.source?.sendMessage?.('§cUse of this item is prohibited inside the bank.');
+          }
+        } catch {}
+      });
+    }
   }
 
   return {

@@ -1,0 +1,27 @@
+{
+	"format_version": "1.10.0",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "pntmc:hand_peek",
+			"materials": { "default": "entity_alphatest" },
+			"textures": {
+				"default": "textures/pntmcstalkers/stalkers/knocker_hand2"
+			},
+			"geometry": {
+				"default": "geometry.pntmc_stalkerhandpeek"
+			},
+			"render_controllers": ["controller.render.pntmc_hand_peek"],
+			"animations": {
+				"look_at_target": "animation.pntmc_stalker.look_at_target",
+				"up": "animation.pntmc_stalkerhandpeek.up"
+			},
+			"scripts": {
+				"scale": "2.0",
+				"animate": [
+					{ "look_at_target": "query.property('pntmc:point_up') == 0" },
+					{ "up": "query.property('pntmc:point_up') == 1" }
+				]
+			}
+		}
+	}
+}

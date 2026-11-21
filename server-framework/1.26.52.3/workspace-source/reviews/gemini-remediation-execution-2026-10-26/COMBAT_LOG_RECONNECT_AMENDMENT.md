@@ -1,0 +1,34 @@
+# Tagged-disconnect reconnect recovery
+
+2026-10-27. Direct Codex; no Gemini, live deployment, world edits or account changes.
+
+## Approved gameplay
+
+User approved recording a wilderness combat-log consequence and applying it when the same account reconnects. User selected the recorded disconnect location for the grave, with a nearby safe position if obstructed. Valid authorized PvP damage tags both participants for10seconds; accepted damage refreshes the tag. Arena disconnects stay under arena rules and never create a combat-log grave. Server shutdown/crash is not proof of deliberate departure.
+
+## Concrete implementation
+
+1. **Departure evidence** — `gameplay/financial_gameplay.ts`, `gameplay/combat_integration.ts` and a bounded `core/combat_log_recovery.ts` record capture authenticated account, native incarnation/life sequence, original dimension/location, tagged opponent, accepted-hit timestamp and a unique consequence ID. Read-only before-leave captures native location/identity; after-leave queues a writable confirmation. `system.beforeEvents.shutdown` cancels unconfirmed departure candidates in memory. Startup does not infer a departure from an absent player, an armed combat tag, or an unclean shutdown. Unsupported/missing shutdown capability prevents automatic execution rather than guessing. Already durably confirmed real departures survive a later restart. Capacity/read errors fail closed.
+2. **Reconnect admission** — before normal arena/bank/hunt service enablement, load this account's consequence. Revalidate original financial life sequence and current authenticated native session. Fence gameplay and new economic operations while execution is unresolved, including another disconnect. An unrelated account/entity cannot claim or acknowledge it. Record `READY` then `EXECUTING` durably before requesting the vendor action; no inventory snapshots or offline item reconstruction.
+3. **Actual death/grave** — a server-origin, correlated cross-pack request to a new Grave helper validates the account/entity/consequence, verified nearby safe destination in the recorded dimension, bank/protected exclusion and non-arena membership. If the destination cannot be safely loaded/verified, keep pending and notify the player/operator. Teleport/read back the real player, then issue one native death. The normal Grave producer moves the actual remaining inventory/equipment and applies normal wilderness XP rules. It marks the real grave with the consequence ID and sends an acknowledgement only after verifying completed custody; empty inventories require an explicit empty-custody acknowledgement. Portable cards/keys/compasses keep their existing rules.
+4. **Durable financial result** — only the matching actual death may resolve the existing `pendingDeath` path. It uses the same victim life sequence and original tagged opponent attribution; payments, bounty expiry, grace and eligibility still follow existing authoritative rules at settlement. It must not create retroactive bounty eligibility or reserve an expired bounty indefinitely. Capture a correlation before invoking native death so listener ordering cannot discard attribution. Payment and grave acknowledgements are separate; the consequence clears only after both verified outcomes. Duplicate events/requests cannot grant Slayer credit, money, items or a second death.
+5. **Uncertain execution** — after a crash in `EXECUTING`, inspect correlated grave/death/financial receipts. Never invoke native death again merely because an acknowledgement is missing. Inconclusive results become `HELD` for operator review, retaining original evidence. Never copy an old inventory into a second grave. Existing recovery records migrate conservatively: records without verified location/life evidence are held, not fabricated or discarded.
+
+## Files, order and independent work
+
+First the pure durable state/identity validator and core failure/replay tests; then financial capture/admission; then Grave request/death/custody acknowledgement; then runtime subscription/cleanup and typed acknowledgements. Paths: new `src/core/combat_log_recovery.ts`, `src/gameplay/combat_log_recovery.ts`, existing financial/combat integration and life/death service code, vendor Grave helper/entrypoint, compatibility build allowlist, corresponding core/gameplay/runtime/Grave tests and qualification probes. Preserve existing source edits and archive hashes. The previously verified map/package work is independent.
+
+## Self-review: consequential risks
+
+- Before-leave has restricted execution; no native writes/financial commits there. After-leave has no usable player inventory. Persistent confirmation occurs only in permitted writable execution.
+- Shutdown event ordering and native death/grave observer ordering require actual qualification. A mock event name or a script PASS cannot prove absence of shutdown false positives.
+- The current Grave producer performs equipment copy/clear operations. Their interrupted states need intent/receipt fencing before this new consumer can claim crash-safe custody; do not blindly rerun partial moves or accept a generic grave-exists check as full custody proof.
+- A reconnect may have a changed entity ID; use authenticated account plus persisted life sequence/session guards, not gamertag lookup. Home spawn remains normal wilderness behavior, not the arena's temporary entrance rule.
+- Normal bounty expiry continues. Deferred death is not a promise of an indefinitely reserved hunter payout.
+- Any missing proof keeps this feature gated, with a visible pending/held explanation, rather than enabling a destructive best-effort penalty.
+
+## Verification and acceptance
+
+Core: exact10second boundary, accepted-hit-only refresh, repeated departure, foreign account, changed life/session, shutdown cancellation, old evidence migration, capacity and failed commits. Integration: reconnect fence, empty/normal/full equipment, all dimensions, obstructed/unloaded location, arena exclusion, actual death plus real owner grave, portable items, unchanged unrelated accounts, delayed/duplicate acknowledgements, expired bounty and unchanged money invariant. Failure injection: before native death, after death before grave ACK, partial item movement, financial commit failure, disconnect/restart during each phase; no duplicate items, charge, award or execution. Native: real leave/reconnect and clean stopped restore with exact packs, plus shutdown with online tagged players. Physical client test must cover authenticated reconnect/session identity. Test-only simulated identity is not sufficient for that claim.
+
+This is substantial cross-pack work. Gameplay/location approval is recorded above; obtain approval of this concrete implementation amendment before coding. Existing native run grants are exhausted. Any new native batch needs a separate bounded resource approval; this document does not expand the5957.79second cap.

@@ -1,0 +1,42 @@
+{
+  "status": "DEVELOPMENT_ARTIFACT_CONSISTENCY_PASS_NOT_FULL_GOAL_COMPLETE",
+  "date": "2026-10-27",
+  "mainSha256": "05c99c42a9d18a496abfc53fb6b4a6757e1d1fbe0c71231f07d8d4ed67e2a9ff",
+  "sourceInputs": 173,
+  "artifacts": [
+    {
+      "archive": "Central_Bank_Economy.mcaddon",
+      "sha256": "17729d8be8f6e3daf073fa0ff65552fca9686637aed85d953ec40b04606b466f",
+      "compiledMainEntriesVerified": 1
+    },
+    {
+      "archive": "Central_Bank_Economy_BDS.zip",
+      "sha256": "27398ca05120a773b93af521cfdbef83e6f304e8b48ab7e274b94cb061f063a0",
+      "compiledMainEntriesVerified": 1
+    },
+    {
+      "archive": "economy_bp.mcpack",
+      "sha256": "0a3bb0d04408dc499282d61ed8989b3a3374db0aad23121a991ff960aaed8270",
+      "compiledMainEntriesVerified": 1
+    },
+    {
+      "archive": "economy_rp.mcpack",
+      "sha256": "d8fca0fc8208ed812a0cd2d9cfc3971d7503f73af5c8ec1e59a6c57369100b24",
+      "compiledMainEntriesVerified": 0
+    }
+  ],
+  "compatibilityArchives": 5,
+  "unchangedSinceReceipts": true,
+  "productionCombatLogEnabled": false,
+  "phoneIpadTested": false,
+  "day0MapsPopulated": false,
+  "nativeRuntimeUsedSeconds": 5875.07,
+  "nativeRuntimeCapSeconds": 6257.79,
+  "nativeRunGrantsRemaining": 1,
+  "nativeRemainingGrantScope": "Targeted retry only: phoenix-stalker-final-v2",
+  "phoenixApprovedAbsorptionPolicyNativePassed": true,
+  "silentStalkerMovementVibrationsNativePassed": true,
+  "silentStalkerFootstepAudioTested": false,
+  "silentStalkerAutomaticActivationTested": false,
+  "silentStalkerIncludedInProductionPack": false
+}

@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "scope": "Planning artifact verification only; feature implementation pending final approval",
+  "reviewed_worker": "1e12bb2732a9",
+  "actual_worker_execution": {
+    "high": true,
+    "preflight": "passed",
+    "process_exit": 0,
+    "denied": [],
+    "written_files": [
+      "reviews/manual-bank-setup-2026-10-25/CRITIQUE_RESOLUTIONS.md",
+      "reviews/manual-bank-setup-2026-10-25/IMPLEMENTATION_PLAN.md"
+    ],
+    "checks": [
+      0
+    ]
+  },
+  "source_files_unchanged": 43,
+  "final_primary_hashes": {
+    "IMPLEMENTATION_PLAN.md": "164e308fabdfe5ac390cb5dff2213ade9f132d7bbc7b03433ce2cfc935c081d6",
+    "CRITIQUE_RESOLUTIONS.md": "512161b130a71abe6226ecc249345320efd4908647e81563e776794e15a3314e",
+    "SCOPE_ADDITIONS.md": "e238314af3c2002ddea3783fd7a68eb653e7e6038a056113d147cb4e2eae1ad1",
+    "FINAL_REVIEW_CORRECTIONS.md": "6dc243cf2279e0b6376852651e466b774e87aef944ab042ea384dbea63711b69"
+  },
+  "human_validation": "Codex reconciled source-backed review findings and final writer errors; no new game tests or client QA claimed."
+}

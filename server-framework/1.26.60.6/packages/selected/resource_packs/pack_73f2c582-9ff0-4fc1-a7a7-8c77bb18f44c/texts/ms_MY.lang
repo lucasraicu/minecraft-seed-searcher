@@ -1,0 +1,11 @@
+vcmc.book.intro=§lMULA PANTAS VCMC§r\nSalin arahan pengesahan daripada aplikasi dan tampalkannya dalam sembang.\n\nNama dalam VCMC dan Minecraft mesti sama tepat.
+vcmc.book.user.main=§l§1/vcmc:menu§r\nMembuka menu suara.\n\n§1/vcmc:verify <kod>§r\nMenghubungkan Minecraft dengan aplikasi.\n\n§1/vcmc:book [user|admin]§r\nMendapatkan panduan semula.
+vcmc.book.user.audio=§lAUDIO PERIBADI§r\n§1/vcmc:m§r membisukan mikrofon anda.\n\n§1/vcmc:d§r mematikan atau memulihkan pendengaran.
+vcmc.book.user.groups=§lKUMPULAN SUARA§r\n§1/vcmc:groups§r mengurus kumpulan.\n\n§1/vcmc:groups-settings§r mengubah tetapan kumpulan anda.
+vcmc.book.admin.main=§l§1/vcmc:menu§r\nMenu suara pemain.\n\n§l§1/vcmc:admin§r\nTetapan pelayan.\n\n§1/vcmc:verify§r menghubungkan aplikasi.\n§1/vcmc:book§r mendapatkan panduan.
+vcmc.book.admin.user=§lARAHAN PEMAIN§r\n§1/vcmc:m§r bisukan diri\n§1/vcmc:d§r matikan pendengaran\n§1/vcmc:groups§r urus kumpulan\n§1/vcmc:groups-settings§r tetapkan kumpulan.
+vcmc.book.admin.moderation=§lMODERASI§r\n§1/vcmc:mute§r memaksa bisu.\n§1/vcmc:deafen§r memaksa pendengaran ditutup.\n§1/vcmc:groups-admin§r mengurus semua kumpulan.
+vcmc.book.admin.voice=§lSUARA PELAYAN§r\n§1/vcmc:stt§r mengawal transkripsi.\n\n§1/vcmc:megaphone§r mengawal megafon.
+vcmc.book.admin.effects=§lKESAN SUARA§r\n§1/vcmc:sfx§r mengurus kesan.\n\n§1/vcmc:sfx-player§r menetapkan atau membuang kesan.
+vcmc.book.admin.policy=§lDASAR SUARA§r\n§1/vcmc:force-volume§r memaksa kelantangan.\n\n§1/vcmc:force-distance§r memaksa jarak dengar.
+vcmc.book.footer=§lMAKLUMAT LANJUT§r\nRujuk dokumentasi VCMC untuk sintaks dan contoh lengkap.\n\nBuang §1vcmc:§r hanya jika tiada tambahan lain menggunakan arahan yang sama.

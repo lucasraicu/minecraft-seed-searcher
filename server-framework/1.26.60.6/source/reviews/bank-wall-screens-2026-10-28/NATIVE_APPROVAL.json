@@ -1,0 +1,21 @@
+{
+  "approved": true,
+  "scope": "bank-wall-screens-v1",
+  "source": "User: Approve wall screens and checks",
+  "baselineUsedSeconds": 6164.26,
+  "maximumRuns": 2,
+  "maximumTimeoutSeconds": 35,
+  "maximumAdditionalChargedSeconds": 150,
+  "sharedCapSeconds": 6857.79,
+  "cleanupReserveSeconds": 140,
+  "usedRuns": 1,
+  "chargedSeconds": 11.79,
+  "attempts": [
+    {
+      "phase": "screens",
+      "status": "PASS",
+      "chargedSeconds": 11.79,
+      "scratch": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/migration-2660-screens-6c2bf8d3"
+    }
+  ]
+}

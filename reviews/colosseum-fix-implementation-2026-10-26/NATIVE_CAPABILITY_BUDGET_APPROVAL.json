@@ -1,0 +1,338 @@
+{
+  "campaign": "combat-finance-capabilities-2026-10-26",
+  "approved": true,
+  "source": "Explicit user answer: Approve up to 300 seconds",
+  "baselineAutomatedSeconds": 4357.79,
+  "additionalSeconds": 1900,
+  "absoluteAutomatedCapSeconds": 6257.79,
+  "scope": "Prepared native combat/finance/reward capability checks in disposable worlds only; no production deployment or fresh performance search",
+  "amendments": [
+    {
+      "date": "2026-10-27",
+      "approved": true,
+      "additionalSeconds": 300,
+      "previousCapSeconds": 4657.79,
+      "newCapSeconds": 4957.79,
+      "source": "Explicit user answer: Approve the additional 300 seconds",
+      "scope": "Disposable storage, reward-claim, compass and arena checks; no live-world changes"
+    },
+    {
+      "date": "2026-10-27",
+      "approved": true,
+      "additionalSeconds": 300,
+      "previousCapSeconds": 4957.79,
+      "newCapSeconds": 5257.79,
+      "source": "Explicit user answer: Approve 300 additional seconds",
+      "scope": "Disposable Phoenix recovery, effect ownership and arena damage handling tests only; no live-world changes"
+    },
+    {
+      "date": "2026-10-27",
+      "approved": true,
+      "additionalSeconds": 300,
+      "previousCapSeconds": 5257.79,
+      "newCapSeconds": 5557.79,
+      "source": "User: continue where you left off. I approve of your ammendment",
+      "scope": "Disposable actual arena death, grave recovery/discard, XP and temporary respawn tests; no live-world changes"
+    },
+    {
+      "date": "2026-10-27",
+      "approved": true,
+      "additionalSeconds": 400,
+      "previousCapSeconds": 5557.79,
+      "newCapSeconds": 5957.79,
+      "source": "User: ok go ahead and keep working. i fully approve (responding to the pending 400-second batch request)",
+      "scope": "Arena final native verification batch: 2v2 armor, simultaneous deaths/disconnects, stopped paired world/BP/RP recovery; targeted fixes only; no live changes"
+    },
+    {
+      "date": "2026-10-27",
+      "approved": true,
+      "additionalSeconds": 300,
+      "previousCapSeconds": 5957.79,
+      "newCapSeconds": 6257.79,
+      "source": "User: Approve the additional 300 seconds and five runs",
+      "liveWorldChanges": false
+    }
+  ],
+  "scopeApprovals": [
+    {
+      "date": "2026-10-27",
+      "scope": "compass-delivery-v1",
+      "approved": true,
+      "maximumRuns": 1,
+      "maximumTimeoutSeconds": 40,
+      "source": "Explicit user answer: Approve the 40-second compass test",
+      "capUnchangedSeconds": 5257.79,
+      "liveWorldChanges": false,
+      "usedRuns": 1,
+      "result": "FAIL_OFFHAND_IDENTITY",
+      "chargedSeconds": 19.98,
+      "cumulativeAfterRunSeconds": 5077.2,
+      "resultPath": "reviews/colosseum-fix-implementation-2026-10-26/NATIVE_COMPASS_DELIVERY_FIRST_FAILURE_20261027.json"
+    },
+    {
+      "date": "2026-10-27",
+      "scope": "compass-delivery-v1",
+      "approved": true,
+      "maximumRuns": 1,
+      "usedRuns": 1,
+      "maximumTimeoutSeconds": 40,
+      "source": "Explicit user answer: Approve one 40-second retest",
+      "capUnchangedSeconds": 5257.79,
+      "liveWorldChanges": false,
+      "purpose": "Verify offhand asset fix and explicit equipment readback after first native failure",
+      "attempts": [
+        {
+          "timeoutSeconds": 40,
+          "bundleSha256": "7cc4f29cf191c30e160c5fb082ae5903f3b819fc3bb8b909d6b632b37ceef5d3",
+          "itemAssetsSha256": {
+            "bank_card.json": "e9dd90582bf5bbe4c2e48150618f34aec444d2ae59b93afa4e2526f3be24dfdb",
+            "bounty_compass.json": "0580c7a3534190eb7d0e143c04759937290d57ef5dba53974b760922b8f10b3a"
+          }
+        }
+      ],
+      "result": "PASS_SIX_CHECKS",
+      "chargedSeconds": 18.62,
+      "cumulativeAfterRunSeconds": 5095.82,
+      "resultPath": "reviews/colosseum-fix-implementation-2026-10-26/NATIVE_COMPASS_DELIVERY_PASS_20261027.json"
+    },
+    {
+      "date": "2026-10-27",
+      "scope": "arena-final-verification-v1",
+      "approved": true,
+      "maximumRuns": 8,
+      "usedRuns": 8,
+      "maximumTimeoutSeconds": 40,
+      "source": "User: ok go ahead and keep working. i fully approve (responding to the pending 400-second batch request)",
+      "liveWorldChanges": false,
+      "attempts": [
+        {
+          "timeoutSeconds": 40,
+          "bundleSha256": "d9cf834767aaec749cfcb1e7b85710ac3213906988574e90af0caac7bb749f9f",
+          "phase": "native_arena_two_versus_two_bundle.js"
+        },
+        {
+          "timeoutSeconds": 40,
+          "bundleSha256": "de6c74f9ee96c0d3c8341942cf9ec8b448f892896165083447d8f96d84a72dff",
+          "phase": "native_arena_two_versus_two_bundle.js"
+        },
+        {
+          "timeoutSeconds": 40,
+          "bundleSha256": "e6e6cadd4aecd0f94198a6894bdb08dfb5951919ea8c0a0fac20811f98435a34",
+          "phase": "native_arena_team_simultaneous_bundle.js"
+        },
+        {
+          "timeoutSeconds": 40,
+          "bundleSha256": "baf3c9befb9ce7d8d3386be99e87e22e7b167578d7126cdbb96d95936a60d9cf",
+          "phase": "native_arena_team_disconnect_bundle.js"
+        },
+        {
+          "timeoutSeconds": 40,
+          "bundleSha256": "3e9d5fd5866135858d51e5ccfbf517fb8eed1221d02edf73a9c7592e5b2352bf",
+          "phase": "native_arena_team_disconnect_bundle.js"
+        },
+        {
+          "timeoutSeconds": 40,
+          "bundleSha256": "70c647e3f453e6cf4c948185d3671c1782990f502656a252f7a521f426ea5c2e",
+          "phase": "native_arena_team_disconnect_bundle.js"
+        },
+        {
+          "timeoutSeconds": 40,
+          "bundleSha256": "a0d68bb3f4d538dfc7e05a22266b81170a9aca8485c6d78d69ceb0f8df0d122d",
+          "phase": "native_arena_stopped_capture_bundle.js"
+        },
+        {
+          "timeoutSeconds": 40,
+          "bundleSha256": "9cb538c54dfabb78dd50755e80dbf12c045b0d4123cd933f4575c4371e78bc9e",
+          "phase": "native_arena_stopped_restore_bundle.js"
+        }
+      ]
+    },
+    {
+      "date": "2026-10-27",
+      "scope": "remaining-systems-acceptance-v1",
+      "approved": true,
+      "maximumRuns": 5,
+      "usedRuns": 5,
+      "maximumTimeoutSeconds": 40,
+      "capUnchangedSeconds": 5957.79,
+      "source": "User: Approve five runs within the existing cap",
+      "liveWorldChanges": false,
+      "scopeDetails": "Installed wilderness/Phoenix, trophy/compass stopped recovery, current selected-method transaction timing; targeted corrections only",
+      "attempts": [
+        {
+          "timeoutSeconds": 40,
+          "bundleSha256": "6083f0d017ffd58be22ad035b67d423b66942f1d923856eb49267ecf0d7d2356",
+          "phase": "native_trophy_compass_persistence_bundle.js"
+        },
+        {
+          "timeoutSeconds": 40,
+          "bundleSha256": "5e1f5cd836d283e02db5bfeea796f923dc31241bec0862b38eb92258721e8460",
+          "phase": "native_trophy_compass_persistence_bundle.js"
+        },
+        {
+          "timeoutSeconds": 40,
+          "bundleSha256": "2c1a18153d9dd214d0cc99a4f6d118e337a2e4da9287d87ebbee1be3eef3feda",
+          "phase": "native_trophy_compass_restore_bundle.js"
+        },
+        {
+          "timeoutSeconds": 40,
+          "bundleSha256": "b4c289d2dc29068cb5f8be1b2174c00e55ef437926c625c2dc429f6ceb60a165",
+          "phase": "native_installed_wilderness_bundle.js"
+        },
+        {
+          "timeoutSeconds": 40,
+          "bundleSha256": "d151c77a8c53b1977d2836bbca3783307f8216a7f372f31a929e4f597ad95dee",
+          "phase": "native_current_finance_timing_bundle.js"
+        }
+      ]
+    },
+    {
+      "date": "2026-10-27",
+      "scope": "post-combat-log-source-v1",
+      "approved": true,
+      "maximumRuns": 4,
+      "usedRuns": 4,
+      "maximumTimeoutSeconds": 40,
+      "capUnchangedSeconds": 5957.79,
+      "source": "Explicit user answer: Approve four runs within the existing cap",
+      "liveWorldChanges": false,
+      "scopeDetails": "Reconnect/grave server protocol and tagged shutdown/stopped restore; current all24 auction delivery/failure/stopped restore after shared engine changes. Authenticated clients excluded.",
+      "attempts": [
+        {
+          "timeoutSeconds": 40,
+          "bundleSha256": "8163bae6f89cf33f8c9465cb2c5143a7bd224faae72a7379e6fd876b45a88fb4",
+          "phase": "native_combat_log_capture_bundle.js"
+        },
+        {
+          "timeoutSeconds": 40,
+          "bundleSha256": "8163bae6f89cf33f8c9465cb2c5143a7bd224faae72a7379e6fd876b45a88fb4",
+          "phase": "native_combat_log_capture_bundle.js"
+        },
+        {
+          "timeoutSeconds": 40,
+          "bundleSha256": "cb0469fe3897d044a6ab00142c948d1b6f1a608a92e55403741cec128d698775",
+          "phase": "native_combat_log_restore_bundle.js"
+        },
+        {
+          "timeoutSeconds": 40,
+          "bundleSha256": "a759561370b2e276a0ffea4ebd77e9f4fa5c2236ed93dc36e0ee1e4d59e7f198",
+          "phase": "native_current_auction_bundle.js"
+        }
+      ]
+    },
+    {
+      "date": "2026-10-27",
+      "scope": "auction-current-final-restore-v1",
+      "approved": true,
+      "maximumRuns": 1,
+      "usedRuns": 1,
+      "maximumTimeoutSeconds": 40,
+      "capUnchangedSeconds": 5957.79,
+      "source": "Explicit user answer: Approve one 40-second auction restore",
+      "liveWorldChanges": false,
+      "attempts": [
+        {
+          "timeoutSeconds": 40,
+          "bundleSha256": "c69fce9f133026542ae5488ffc04d6db4236f34e86ff71e8465f0eb096a60575",
+          "phase": "native_current_auction_restore_bundle.js"
+        }
+      ]
+    },
+    {
+      "date": "2026-10-27",
+      "scope": "approved-phoenix-final-v1",
+      "approved": true,
+      "maximumRuns": 3,
+      "usedRuns": 1,
+      "maximumTimeoutSeconds": 35,
+      "capUnchangedSeconds": 5957.79,
+      "source": "User: I approve to all test and make sure both work",
+      "liveWorldChanges": false,
+      "purpose": "Prepared Phoenix/auction batch",
+      "attempts": [
+        {
+          "timeoutSeconds": 35,
+          "bundleSha256": "446b38d939320aba47e471ada42ee148e78f127c652b4d5bbb866516b9de1849",
+          "phase": "native_approved_absorption_bundle.js"
+        }
+      ]
+    },
+    {
+      "date": "2026-10-27",
+      "scope": "silent-stalker-prototype-v1",
+      "approved": true,
+      "maximumRuns": 1,
+      "usedRuns": 1,
+      "maximumTimeoutSeconds": 35,
+      "capUnchangedSeconds": 5957.79,
+      "source": "User: I approve to all test and make sure both work",
+      "liveWorldChanges": false,
+      "purpose": "TEST-only Silent Stalker movement-vibration native qualification; client audio remains separate",
+      "attempts": [
+        {
+          "timeoutSeconds": 35,
+          "bundleSha256": "a7cbcb31f8a78016f217d6d2ff5ded48d2baf63042ff557f3f7b12c72bc028fe",
+          "phase": "native_movement_probe_bundle.js"
+        }
+      ]
+    },
+    {
+      "date": "2026-10-27",
+      "scope": "phoenix-stalker-final-v2",
+      "approved": true,
+      "maximumRuns": 5,
+      "usedRuns": 5,
+      "maximumTimeoutSeconds": 35,
+      "capUnchangedSeconds": 6257.79,
+      "source": "User: Approve the additional 300 seconds and five runs",
+      "liveWorldChanges": false,
+      "scopeDetails": "Silent Stalker restoration fix, isolated auction capture/restore, targeted retries; no client audio certification",
+      "attempts": [
+        {
+          "timeoutSeconds": 35,
+          "bundleSha256": "a7cbcb31f8a78016f217d6d2ff5ded48d2baf63042ff557f3f7b12c72bc028fe",
+          "phase": "native_movement_probe_bundle.js"
+        },
+        {
+          "timeoutSeconds": 35,
+          "bundleSha256": "a7cbcb31f8a78016f217d6d2ff5ded48d2baf63042ff557f3f7b12c72bc028fe",
+          "phase": "native_movement_probe_bundle.js"
+        },
+        {
+          "timeoutSeconds": 35,
+          "bundleSha256": "a70fa66ee00fa66b707ec03664df88faa899eec44c2604874792189aff51c154",
+          "phase": "native_isolated_auction_bundle.js"
+        },
+        {
+          "timeoutSeconds": 35,
+          "bundleSha256": "c69fce9f133026542ae5488ffc04d6db4236f34e86ff71e8465f0eb096a60575",
+          "phase": "native_current_auction_restore_bundle.js"
+        },
+        {
+          "timeoutSeconds": 35,
+          "bundleSha256": "1f3bf8fdd6a81c4c1950144110184b87fda269bcafbf4804af33d5c80935bb7b",
+          "phase": "native_approved_absorption_bundle.js"
+        }
+      ]
+    },
+    {
+      "date": "2026-10-27",
+      "scope": "remaining-power-ports-v1",
+      "approved": true,
+      "maximumRuns": 2,
+      "usedRuns": 1,
+      "maximumTimeoutSeconds": 35,
+      "capUnchangedSeconds": 6257.79,
+      "source": "User: Approve two runs within the existing cap",
+      "liveWorldChanges": false,
+      "purpose": "Prepared remaining-power native port checks; stop after first PASS, second only targeted retry",
+      "attempts": [
+        {
+          "timeoutSeconds": 35,
+          "bundleSha256": "03cea00857dc8129ea0d7f4883489fcf283ba20a728cae118d51e01aacdf3843",
+          "phase": "native_remaining_powers_bundle.js"
+        }
+      ]
+    }
+  ]
+}

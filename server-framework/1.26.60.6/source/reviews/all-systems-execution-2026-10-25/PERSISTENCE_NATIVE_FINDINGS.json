@@ -1,0 +1,107 @@
+{
+  "qualification": "FAIL",
+  "timingSource": "actual native BDS1.26.52.3 bounded progress logs; no terminal receipt survived",
+  "samples": [
+    {
+      "event": "sample_end",
+      "population": 16,
+      "sample": 0,
+      "full_transaction_ms": 1386,
+      "tick_delta": 1
+    },
+    {
+      "event": "sample_end",
+      "population": 16,
+      "sample": 1,
+      "full_transaction_ms": 1325,
+      "tick_delta": 1
+    },
+    {
+      "event": "sample_end",
+      "population": 16,
+      "sample": 2,
+      "full_transaction_ms": 1254,
+      "tick_delta": 1
+    },
+    {
+      "event": "sample_end",
+      "population": 16,
+      "sample": 3,
+      "full_transaction_ms": 1278,
+      "tick_delta": 1
+    },
+    {
+      "event": "sample_end",
+      "population": 16,
+      "sample": 4,
+      "full_transaction_ms": 1340,
+      "tick_delta": 1
+    },
+    {
+      "event": "sample_end",
+      "population": 64,
+      "sample": 0,
+      "full_transaction_ms": 5015,
+      "tick_delta": 1
+    },
+    {
+      "event": "sample_end",
+      "population": 64,
+      "sample": 1,
+      "full_transaction_ms": 4997,
+      "tick_delta": 1
+    },
+    {
+      "event": "sample_end",
+      "population": 64,
+      "sample": 2,
+      "full_transaction_ms": 5046,
+      "tick_delta": 1
+    },
+    {
+      "event": "sample_end",
+      "population": 64,
+      "sample": 3,
+      "full_transaction_ms": 5231,
+      "tick_delta": 1
+    },
+    {
+      "event": "sample_end",
+      "population": 64,
+      "sample": 4,
+      "full_transaction_ms": 5176,
+      "tick_delta": 1
+    }
+  ],
+  "completedPopulations": [
+    {
+      "event": "population_end",
+      "population": 16,
+      "targets_met": false,
+      "summary": {
+        "full_tx_p50": 1325,
+        "full_tx_p95": 1376.8,
+        "full_tx_max": 1386
+      }
+    },
+    {
+      "event": "population_end",
+      "population": 64,
+      "targets_met": false,
+      "summary": {
+        "full_tx_p50": 5046,
+        "full_tx_p95": 5220,
+        "full_tx_max": 5231
+      }
+    }
+  ],
+  "failurePhase": "256-account fixture generation, outside measured transaction",
+  "priorFailurePhase": "Quadratic version previously hung in measured intent packer",
+  "targets": {
+    "transactionP95Ms": 25,
+    "transactionMaxMs": 50
+  },
+  "noLiveWorldModified": true,
+  "actualLogPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/persistence-1/bds_logs.txt",
+  "requiresArchitectureReview": true
+}

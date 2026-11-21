@@ -1,0 +1,11 @@
+{
+  "phase": "grave",
+  "bundleSha256": "d4b23f5a27d590a381a17c41b87403403f7776de9e88da3d0e084660af3adeb9",
+  "inputs": {
+    "server-addons/compatibility/vendor/grave/scripts/grave-recovery.js": "63c72e70b4b9e1df2ebe0855ab7d75b7fc8db827589818baf4da792a9c464f9c",
+    "server-addons/economy/tools/bedrock/native_grave_round_trip_probe.js": "cd7c8a4d5d57cfa2934d89a0a0845c06b7f71d0ea5713271e837a36f131e967b"
+  },
+  "productionInputs": [],
+  "auctionInputs": [],
+  "image": "bedrock-verification-poc:1.26.60.6"
+}

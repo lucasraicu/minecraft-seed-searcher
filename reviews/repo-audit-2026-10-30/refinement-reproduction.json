@@ -1,0 +1,41 @@
+{
+  "0": {
+    "rc": 0,
+    "found": true,
+    "rank": [
+      -65,
+      188823118,
+      0,
+      0,
+      0
+    ],
+    "coarse_points": 15129,
+    "fine_points": 0
+  },
+  "8": {
+    "rc": 0,
+    "found": true,
+    "rank": [
+      -90,
+      187612342,
+      64,
+      8,
+      0
+    ],
+    "coarse_points": 60025,
+    "fine_points": 0
+  },
+  "16": {
+    "rc": 0,
+    "found": true,
+    "rank": [
+      -65,
+      188823118,
+      0,
+      0,
+      0
+    ],
+    "coarse_points": 15129,
+    "fine_points": 0
+  }
+}

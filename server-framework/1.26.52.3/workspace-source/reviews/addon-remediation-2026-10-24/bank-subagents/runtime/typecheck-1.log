@@ -1,0 +1,5 @@
+[check] Dispatching mode: typecheck
+[typecheck] Running tsc with /Users/lucasraicu/Downloads/bank-codex-parallel-20261024/runtime/server-addons/economy/tsconfig.json...
+[check] ERROR executing mode 'typecheck': Command failed: /Users/lucasraicu/.nvm/versions/node/v20.20.2/bin/node /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/node_modules/typescript/bin/tsc --project /Users/lucasraicu/Downloads/bank-codex-parallel-20261024/runtime/server-addons/economy/tsconfig.json
+stdout: src/runtime/bank.ts(579,38): error TS18048: 'layout.overlay' is possibly 'undefined'.
+

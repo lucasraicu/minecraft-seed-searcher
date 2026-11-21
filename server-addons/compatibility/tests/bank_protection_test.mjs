@@ -1116,7 +1116,7 @@ test('Multiple deaths during safe-terrain outage retry into distinct grave locat
 // PRIORITY 5: OWNER-ONLY RECOVERY & REUSABLE KEY BEHAVIOR PRESERVED
 // ============================================================================
 
-test('Owner can retrieve retried grave outside bank; stranger is denied', (t) => {
+test('Owner retrieves retried grave directly into inventory outside bank; stranger is denied', async (t) => {
   const world = new MockWorld();
   const system = new MockSystem();
   const graveMod = createGraveBankModule({ world, system });
@@ -1177,8 +1177,11 @@ test('Owner can retrieve retried grave outside bank; stranger is denied', (t) =>
   const ownerKey = player.inventory.getItem(0);
   assert.equal(ownerKey?.typeId, 'effect99:key');
 
-  graveMod.breakGrave(player, graveBlock);
+  player.location={x:98.5,y:11,z:120.5};
+  await graveMod.breakGrave(player, graveBlock);
   assert.equal(graveBlock.typeId, 'minecraft:air', 'Grave block removed upon owner retrieval');
-  assert.ok(graveEntity.triggeredEvents.includes('spawn_item'), 'spawn_item triggered to release items');
+  assert.equal(graveEntity.triggeredEvents.includes('spawn_item'),false,'Direct recovery must never release ground items');
+  assert.ok([...player.inventory.slots.values()].some(item=>item.typeId==='minecraft:beacon'&&item.amount===1),'Original beacon returned to owner inventory');
+  assert.equal(graveEntity.removed,true,'Empty grave entity removed only after collection');
   assert.equal(player.inventory.getItem(0)?.typeId, 'effect99:key', 'Reusable key kept in inventory');
 });

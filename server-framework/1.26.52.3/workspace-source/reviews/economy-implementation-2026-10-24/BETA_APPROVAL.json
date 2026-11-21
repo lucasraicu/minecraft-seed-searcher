@@ -1,0 +1,6 @@
+{
+  "date": "2026-10-24",
+  "user_approval": "ok go ahead and use beta apis",
+  "scope": "Beta APIs permitted for supplied addon stack compatibility; disposable tests authorized, live server changes remain separate.",
+  "reason": "Land Claim4.0.0 declares2.10.0-beta and2.2.0-beta"
+}

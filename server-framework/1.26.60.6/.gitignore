@@ -1,0 +1,15 @@
+# Regenerate dependency/build caches from the versioned lockfiles.
+**/node_modules/
+**/__pycache__/
+**/.generated/
+**/.cache/
+**/.pytest_cache/
+**/*.pyc
+**/.DS_Store
+
+# Private runtime state remains in external deployment roots.
+.env
+.env.*
+*.pem
+*.key
+*.p12

@@ -1,0 +1,43 @@
+{
+  "release_status": "candidate",
+  "qualification_scope": "Development source snapshot,2026-10-27. Actual-death arena amendment approved; not release-ready, no live deployment/device certification. Archived native receipts bind their exact source snapshots and explicitly exclude physical checkpoint input. Compiled distributions require rebuilding after these source changes.",
+  "passed_checks": [
+    "Current source:622core,463gameplay,15runtime suites/strict TypeScript PASS. All compatibilityJavaScript181tests and compatibilityPython41tests PASS. Other archived component receipts retain their own source scope.",
+    "Current strict TypeScript compilation and157 JavaScript qualification tests pass.",
+    "Exact auction source/evidence certificate validates all24 native reward days; tested delivery closure and archived native evidence, not full installation or client proof.",
+    "Archived disposable native receipts verify1280 real diamond Treasury deposit, all24 reward delivery/full-inventory/cold replay and stopped paired world+BP restore at their recorded source snapshots.",
+    "Archived native storage receipt verifies80pairs/20exclusivecolumns, cards, requests, exact restock/special queue and uncertain claims at its recorded source snapshot.",
+    "Archived native power/helper receipts verify Totem-first/four-heart Phoenix/uncertain restart spending, owned effects and common falling critical cases at recorded snapshots; not full current installed gameplay.",
+    "Source integration: private executioner API has no public fallback; Adrenaline five-second owned SpeedII with persisted120second cooldown, expired/offline and arena exclusions pass mock/native-port tests. No new native/client qualification is claimed.",
+    "Native compass retest PASS: paid/full inventory, inventory lock/identity, fresh-ledger no replay, throw-before/after ambiguity holds, saved INTENT hold, actual automatic login grant/entitlement and offhand/exact removal. Recorded source/assets and pinned BDS only; not stopped-process or device proof.",
+    "Trophy receipt/observed-delivery acknowledgement tests pass. Current Grave106tests and compatibilityPython41tests pass; global native direct transfer/discard and arena XP/home-spawn modules are implemented. Older five-overlay receipt does not cover the new modules.",
+    "Native actual Grave BP+RP death/XP/entrance/home recovery PASS with exact staged file hashes. Container recovery proved partial/full capacity and original nonstackable metadata. Client forms and stopped-process restoration remain excluded.",
+    "Native server readiness protocol PASS with scripted readiness inputs: ARM/ACTIVATE acknowledgement,600tick countdown and62title calls. Physical simulated block input did not emit the event and remains unqualified.",
+    "Native installed arena finance/combat PASS under explicit test readiness: registered opponents damage, outsider/wanted protection, spectator weakness/InstantHarming/poison permitted, absorption/Totem survival, actual death/grave/XP and correct payout.",
+    "Native fresh engine/service reload between saved GG result and payment PASS: winner preserved, paid once, surviving home spawn restored. This is NOT a stopped-server restore.",
+    "Native final arena batch: 2v2 normal armor wear/eliminated protection/payouts/home restoration, simultaneous finals full refunds, disconnect solo-clutch payout, and clean stopped world+BP+RP restore preserving graves, exact winner payment and offline spawn records PASS. Each receipt binds its exact source snapshot. Scripted checkpoint/countdown; authenticated return and client forms remain excluded.",
+    "Native installed wilderness callbacks PASS at recorded source: unauthorized damage blocked, licensed hunter damage, Totem-first/no-absorption Phoenix8HP and durable spent charge, actual wilderness death/grave. Remaining absorption shield and other powers remain unqualified.",
+    "Native financial trophy claims and stopped reward fixture PASS: full inventory remains pending; long native manifests and observed-delivery acknowledgement; ambiguous delivery held; paid/automatic compass identities/entitlements and original stacks survive paired stopped world/packs restore without replay. Seeded trophy records do not certify the bounty-kill producer.",
+    "Current actual16-account COW transfer fixture:64samples after8warmups, p5041ms/p9550ms/max57ms; backed accounting and cold replay PASS. User explicitly accepts missing25ms target. Single transfer fixture is not comparable to the older synthetic mixed-workflow benchmark or full server load.",
+    "Fresh current-engine native all24reward delivery/full-inventory/cold replay plus real partial/post-write-failure checks PASS. Exact stopped restore preserves24physical rewards, zero redelivery and held uncertain claims. Source-bound auction certificate regenerated only after inspecting fresh source/capture/restore evidence; paired-source/failure tamper tests added.",
+    "Native installed reconnect server protocol PASS: actual accepted-hit departure records/fences, explicit rebound simulated actor inventory/armor into ownergrave near recorded location, single bounty payment and account release. Actual clean shutdown while another player remains tagged creates no root or legacy penalty, verified after stopped restore. NOT authenticated reconnect or restoration of the disconnected original inventory. Production reconnect gate remainsfalse.",
+    "Stable Grave2.10safe-location fallback uses known vanilla fullcubes when preview isSolid is absent; unsupported floors remain held, not guessed. Actual native retest and focused10receiver/port tests PASS."
+  ],
+  "remaining_checks": [
+    "Arena physical checkpoint/phone input, authenticated offline return, remaining projectile cases and final combined acceptance remain. Production arena gate stays disabled. Native2v2/simultaneous/disconnect/stopped-process fixture checks passed at recorded sources.",
+    "Full independently installed wilderness/Phoenix qualification, effect-overlap recovery and remaining hunter abilities. The native arena path is proved only within its recorded test readiness scope.",
+    "Combat-log native server protocol/custody/payment/shutdown/stopped restore passed with explicit fresh simulated-account rebinding. Actual authenticated phone/iPad reconnect and original offline inventory must be verified before enabling production; old insufficient legacy evidence remains for review.",
+    "Compass stopped-process issuance/identity fixture passed; full native player/grave lifecycle and actual device removal/lock checks remain.",
+    "Native financial trophy claim/recovery and stopped fixture passed; actual bounty-kill producer and device Hall/presentation acceptance remain. Named head does not reproduce target skin.",
+    "Actual populated64map alignment and fixed Server Day0 snapshot: native locking, unchanged terrain after edits/restart and frame protection. User superseded live updates; mock waypoints are not map qualification.",
+    "Authenticated multiplayer/offline identity, simultaneous input, final integrated native recovery and combined-load behavior (25ms target waived by user; current transfer timing measured).",
+    "Scoped stopped world/packs receipts passed; final combined release world+BP+RP/device backup and final integrated package acceptance remain.",
+    "Actual phone/iPad gameplay/input/resource rendering and purchase/claim checks; Windows/controller/consoles not yet tested.",
+    "Separate concrete deployment review; no live deployment authorized."
+  ],
+  "native_arena_qualified": false,
+  "live_deployment_approved": false,
+  "historical_baseline_sha256": "4de289ed2f90032d662658511e5647fd68b64f41d1eae3ba0e7768898c6e1d8c",
+  "native_combat_log_protocol_qualified": true,
+  "native_authenticated_reconnect_qualified": false
+}

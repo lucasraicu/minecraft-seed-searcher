@@ -1,0 +1,44 @@
+{
+  "inputs": {
+    "server-addons/economy/tools/bedrock/native_arena_potions_probe.js": {
+      "bytes": 3553,
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server-gametest",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    }
+  },
+  "outputs": {
+    "reviews/colosseum-fix-implementation-2026-10-26/native_arena_potions_bundle.js": {
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server-gametest",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "exports": [],
+      "entryPoint": "server-addons/economy/tools/bedrock/native_arena_potions_probe.js",
+      "inputs": {
+        "server-addons/economy/tools/bedrock/native_arena_potions_probe.js": {
+          "bytesInOutput": 4126
+        }
+      },
+      "bytes": 4195
+    }
+  }
+}

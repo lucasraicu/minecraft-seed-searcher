@@ -1,0 +1,110 @@
+public getConfig(): EconomyConfig
+
+public getLedger(): Ledger
+
+public isFrozen(): boolean
+
+public getFrozenReason(): string | undefined
+
+public initialize(): EconomyResult<DiagnosticsReport>
+
+public commit(): void
+
+public commissionBank(
+    adminId: string,
+    origin: BlockCoord,
+    bounds: BlockBounds,
+    structureHash: string,
+    dimension: string
+  ): EconomyResult<BankCommissionRecord>
+
+public decommissionBank(adminId: string): EconomyResult<void>
+
+public getBankCommission(): BankCommissionRecord | null
+
+public getOrCreateAccount(accountId: string, displayName: string): AccountRecord
+
+public getAccount(accountId: string): AccountRecord | null
+
+public updateDisplayName(accountId: string, newDisplayName: string): EconomyResult<AccountRecord>
+
+public getBalance(accountId: string): EconomyResult<BalanceReport>
+
+public clearMilestonePending(accountId: string): EconomyResult<void>
+
+public deposit(accountId: string, diamondCount: number): EconomyResult<DepositReceipt>
+
+public withdraw(accountId: string, coinAmount: number): EconomyResult<WithdrawReceipt>
+
+public claimStall(
+    accountId: string,
+    stallId: string,
+    displayName: string,
+    location: StallLocation
+  ): EconomyResult<StallRecord>
+
+public renameStall(accountId: string, stallId: string, newDisplayName: string): EconomyResult<StallRecord>
+
+public abandonStall(accountId: string, stallId: string): EconomyResult<void>
+
+public forecloseStall(adminId: string, stallId: string, reason: string): EconomyResult<ForecloseReceipt>
+
+public listLot(
+    sellerAccountId: string,
+    stallId: string,
+    item: TItem,
+    priceCoins: number,
+    count: number
+  ): EconomyResult<ListReceipt>
+
+public repriceLot(
+    sellerAccountId: string,
+    lotId: string,
+    newPriceCoins: number,
+    expectedRevision?: number
+  ): EconomyResult<LotRecord>
+
+public delistLot(
+    sellerAccountId: string,
+    lotId: string,
+    expectedRevision?: number
+  ): EconomyResult<DelistReceipt>
+
+public buyLot(
+    buyerAccountId: string,
+    lotId: string,
+    options?:
+
+public getRecoveryEntries(accountId: string): QuarantineRecord[]
+
+public claimRecoveryItem(accountId: string, recoveryId: string): EconomyResult<ClaimRecoveryReceipt>
+
+public reviewRecoveryIncident(
+    adminId: string,
+    recoveryId: string,
+    action: 'APPROVE' | 'REJECT'
+  ): EconomyResult<QuarantineRecord>
+
+public adminGiveCoins(
+    adminId: string,
+    targetAccountId: string,
+    amount: number,
+    reason: string
+  ): EconomyResult<AdminReceipt>
+
+public adminTakeCoins(
+    adminId: string,
+    targetAccountId: string,
+    amount: number,
+    reason: string
+  ): EconomyResult<AdminReceipt>
+
+public getLeaderboard(limit = 100): LeaderboardEntry[]
+
+public getChatTopAccounts(): LeaderboardEntry[]
+
+public getHologramTopAccounts(): LeaderboardEntry[]
+
+public getDiagnostics(): DiagnosticsReport
+
+public getAuditLog(limit = 50): OperationRecord[]

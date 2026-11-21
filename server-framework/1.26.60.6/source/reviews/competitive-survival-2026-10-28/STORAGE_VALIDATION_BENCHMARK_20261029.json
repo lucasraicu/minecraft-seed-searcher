@@ -1,0 +1,30 @@
+{
+  "scope": "Actual pure60unit validators; Node/V8 only, not BDS tick certification",
+  "repetitions": 200,
+  "medianOf": 5,
+  "beforeMs": 53.60888399999999,
+  "afterMs": 20.179106000000047,
+  "speedup": 2.6566530747199537,
+  "validationParity": [
+    [
+      "ACCEPT",
+      "ACCEPT"
+    ],
+    [
+      "Exactly three storage units per 20 stalls required",
+      "Exactly three storage units per 20 stalls required"
+    ],
+    [
+      "Invalid or duplicate storage unit",
+      "Invalid or duplicate storage unit"
+    ],
+    [
+      "Duplicate or invalid chest coordinates",
+      "Duplicate or invalid chest coordinates"
+    ],
+    [
+      "Storage approach must face its pair",
+      "Storage approach must face its pair"
+    ]
+  ]
+}

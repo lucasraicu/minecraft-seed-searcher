@@ -1,0 +1,20 @@
+{
+	"format_version": "1.10.0",
+	"render_controllers": {
+		"controller.render.pntmc_tree_peek": {
+			"arrays": {
+				"textures": {
+					"Array.skins": [
+						"Texture.peek0",
+						"Texture.peek1",
+						"Texture.peek2",
+						"Texture.peek3"
+					]
+				}
+			},
+			"geometry": "Geometry.default",
+			"materials": [{ "*": "Material.default" }],
+			"textures": ["Array.skins[math.clamp(query.property('pntmc:variant'), 0, 3)]"]
+		}
+	}
+}

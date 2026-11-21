@@ -1,0 +1,235 @@
+[2026-10-29 01:54:08:872 INFO] Server stop requested.
+[2026-10-29 01:54:08:924 INFO] Stopping server...
+Quit correctly
+NO LOG FILE! - setting up server logging...
+[2026-10-29 01:54:14:945 INFO] Starting Server
+[2026-10-29 01:54:14:946 INFO] Version: 1.26.60.6
+[2026-10-29 01:54:14:946 INFO] Session ID: de1bc223-d4c9-4fa9-934a-454eff99b20a
+[2026-10-29 01:54:14:946 INFO] Build ID: 52886190
+[2026-10-29 01:54:14:946 INFO] Branch: r/26_u6
+[2026-10-29 01:54:14:946 INFO] Commit ID: 41512d4dd85848ccc1661436a414f90f617bb630
+[2026-10-29 01:54:14:946 INFO] Configuration: Publish
+[2026-10-29 01:54:14:947 INFO] Contents of server.properties: {"allow-cheats":"true","allow-list":"true","content-log-console-output-enabled":"true","content-log-file-enabled":"true","default-player-permission-level":"member","difficulty":"normal","enable-lan-visibility":"true","force-gamemode":"true","gamemode":"creative","level-name":"Civic Creative Day Test","level-seed":"12345","max-players":"25","max-threads":"4","online-mode":"true","player-idle-timeout":"30","server-name":"Civic Creative Day Test","server-port":"19144","server-portv6":"19133","server-udp-ports":"100.108.91.84:19134-19143:19134-19143","texturepack-required":"true","tick-distance":"4","transport":"nethernet","view-distance":"32"}
+[2026-10-29 01:54:14:948 INFO] Level Name: Civic Creative Day Test
+[2026-10-29 01:54:14:948 INFO] Profiler config ('bootstrap.json') load result: success=1, errorMessage=(null)
+[2026-10-29 01:54:14:952 INFO] No CDN config file found at: cdn_config.json for dedicated server
+[2026-10-29 01:54:14:952 INFO] Game mode: 1 Creative
+[2026-10-29 01:54:14:952 INFO] Difficulty: 2 NORMAL
+[2026-10-29 01:54:14:963 INFO] Content logging to console is enabled.
+[2026-10-29 01:54:14:992 INFO] 
+
+#####################################################
+#                                                   #
+#               LOADING VANILLA WORLD               #
+#                                                   #
+#####################################################
+[2026-10-29 01:54:16:889 INFO] Content logging to disk is enabled. Writing log to: ./ContentLog2026-10-29_01-54-16.txt
+[2026-10-29 01:54:16:893 INFO] Experiment(s) active: gtst
+[2026-10-29 01:54:16:894 INFO] Opening level 'worlds/Civic Creative Day Test/db'
+[2026-10-29 01:54:16:912 INFO] Accepting clients on [::]:19144
+[2026-10-29 01:54:17:932 INFO] Pack Stack - [00] Central Bank & Player Economy (id: 8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d, version: 1.2.2) @ behavior_packs/pack_8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d
+[2026-10-29 01:54:17:932 INFO] Pack Stack - [01] BedrockAdvancements (id: b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c, version: 2.0.6) @ behavior_packs/pack_b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c
+[2026-10-29 01:54:17:932 INFO] Pack Stack - [02] BedrockWorldBorder (id: 3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab, version: 4.1.0) @ behavior_packs/pack_3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab
+[2026-10-29 01:54:17:932 INFO] Pack Stack - [03] §l§7Grave Add-On §rV2.0.8 (id: 0db99973-12b3-4c67-abbb-90e4726e73e1, version: 1.0.0) @ behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1
+[2026-10-29 01:54:17:932 INFO] Pack Stack - [04] The land claim Addon[4.0.0] (id: 3a50d43c-7306-4b15-8e24-7f925e365105, version: 4.0.0) @ behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105
+[2026-10-29 01:54:17:932 INFO] Pack Stack - [05] Twixxel's Stalkers [3.0.1] (id: f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931, version: 3.0.1) @ behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931
+[2026-10-29 01:54:17:932 INFO] Pack Stack - [06] Dynamic Lightning [§cv4.1§r] (id: 657087d5-3a90-4ea6-b7dc-10ae07e31ce5, version: 4.1.0) @ behavior_packs/pack_657087d5-3a90-4ea6-b7dc-10ae07e31ce5
+[2026-10-29 01:54:17:932 INFO] Pack Stack - [07] §5VCMC §9Server §7v2.2.4 (id: 3960504b-f277-484b-9c7b-c865e19bc50e, version: 2.2.4) @ behavior_packs/pack_3960504b-f277-484b-9c7b-c865e19bc50e
+[2026-10-29 01:54:17:932 INFO] Pack Stack - [08] TEST ONLY - Silent Movement Prototype (id: 48e422e3-d218-5676-a842-ab941b8f5fae, version: 0.0.1) @ behavior_packs/pack_48e422e3-d218-5676-a842-ab941b8f5fae
+[2026-10-29 01:54:18:655 INFO] [Scripting] §7[§9WorldBorder - myGen.co.uk§7] - [§9v4.1.0§7] - [§9Rob '§emyGen§9' Hall§7] - [§9Loaded successfully!§7]
+
+
+[2026-10-29 01:54:18:838 WARN] [Scripting] [ECONOMY_COMMANDS] registered
+
+
+[2026-10-29 01:54:18:839 WARN] [Scripting] Custom Command alias [admin] already in use. Required to use full name [ba:admin].
+
+
+[2026-10-29 01:54:18:842 WARN] [Scripting] Custom Command alias [menu] already in use. Required to use full name [vcmc:menu].
+
+
+[2026-10-29 01:54:18:842 WARN] [Scripting] Custom Command alias [admin] already in use. Required to use full name [vcmc:admin].
+
+
+[2026-10-29 01:54:19:652 INFO] Signed in to signaling service successfully
+[2026-10-29 01:54:21:244 INFO] Server started.
+[2026-10-29 01:54:21:245 INFO] ================ TELEMETRY MESSAGE ===================
+[2026-10-29 01:54:21:245 INFO] Server Telemetry is currently not enabled. 
+[2026-10-29 01:54:21:245 INFO] Enabling this telemetry helps us improve the game.
+[2026-10-29 01:54:21:245 INFO] 
+[2026-10-29 01:54:21:245 INFO] To enable this feature, add the line 'emit-server-telemetry=true'
+[2026-10-29 01:54:21:245 INFO] to the server.properties file in the handheld/src-server directory
+[2026-10-29 01:54:21:245 INFO] ======================================================
+[2026-10-29 01:54:21:468 WARN] [Scripting] [ECONOMY_COMMANDS] chat aliases subscribed
+
+
+[2026-10-29 01:54:21:473 WARN] [Scripting] [ECONOMY_BANK_ASSET] {"identifier":"economy:bank_empty","available":true,"size":{"z":37,"y":32,"x":33}}
+
+
+[2026-10-29 01:54:21:477 WARN] [Scripting] [ECONOMY_CIVIC_ASSET] {"identifier":"economy:arena_colosseum","available":true,"size":{"z":43,"y":24,"x":43}}
+
+
+[2026-10-29 01:54:21:479 WARN] [Scripting] [ECONOMY_CIVIC_ASSET] {"identifier":"economy:lottery_final","available":true,"size":{"z":31,"y":10,"x":31}}
+
+
+[2026-10-29 01:54:21:481 WARN] [Scripting] [ECONOMY_CIVIC_ASSET] {"identifier":"mystructure:nether_portal_hub","available":true,"size":{"z":25,"y":37,"x":27}}
+
+
+[2026-10-29 01:54:21:482 WARN] [Scripting] [ECONOMY_RUNTIME] {"healthy":true,"invariantHolds":true,"discrepancyCoins":0,"commissioned":false,"registered":true,"maintenance":true,"totalAccounts":1,"totalCoins":0,"reserveDiamonds":0,"activeStalls":0,"activeLots":0,"quarantineCount":0,"pendingQuarantineCount":0,"currentGeneration":4,"shardCount":17,"warnings":[],"tick":136017,"commandsRegistered":true,"chatAliasesAvailable":true,"bankStructureHash":"5485c52236f2f4f0a48471539e24ed97a400f2f7652ef1b739bffcab57eb5f84"}
+
+
+[2026-10-29 01:54:21:482 WARN] [Scripting] [ECONOMY_SETUP] Bank is in maintenance. Operator: /economy:admin for placement, claim certification and commissioning.
+
+
+[2026-10-29 01:54:21:689 INFO] [Scripting] §7[§aBedrock Advancements§7] - [§3v2.0.6§7] - [§3Rob '§emyGen§3' Hall§7] - [§ewww.myGen.co.uk§7] - [§3Loaded successfully!§7]
+
+
+[2026-10-29 01:54:22:300 WARN] [Scripting] [ECONOMY_VCMC] Authenticated relay synchronization ready
+
+
+[2026-10-29 01:54:31:794 INFO] Added ticking area from -16, 0, -16 to 47, 0, 47 marked for preload.
+1/10 ticking areas in use.
+[2026-10-29 01:54:37:015 INFO] Successfully found the block at 12,6,26.
+[2026-10-29 01:54:37:065 INFO] Script event economy:bank_presentation_upgrade has been sent
+[2026-10-29 01:54:37:094 WARN] [Scripting] [BANK_PRESENTATION] {"status":"PASS","origin":{"x":0,"y":4,"z":0},"customerChairWorldZ":17,"structureHash":"5485c52236f2f4f0a48471539e24ed97a400f2f7652ef1b739bffcab57eb5f84"}
+
+
+[2026-10-29 01:54:44:249 INFO] Successfully found the block at 5,7,28.
+[2026-10-29 01:54:44:300 INFO] Successfully found the block at 11,7,28.
+[2026-10-29 01:54:44:349 INFO] Successfully found the block at 14,7,28.
+[2026-10-29 01:54:44:399 INFO] Successfully found the block at 17,7,28.
+[2026-10-29 01:54:44:449 INFO] Successfully found the block at 20,7,28.
+[2026-10-29 01:54:44:499 INFO] Successfully found the block at 23,7,28.
+[2026-10-29 01:54:44:549 INFO] Successfully found the block at 29,7,28.
+[2026-10-29 01:54:44:599 INFO] Successfully found the block at 12,7,28.
+[2026-10-29 01:54:44:649 INFO] Successfully found the block at 12,5,28.
+[2026-10-29 01:54:44:699 INFO] Successfully found the block at 12,5,26.
+[2026-10-29 01:54:44:749 INFO] Successfully found the block at 12,6,27.
+[2026-10-29 01:54:44:800 INFO] Successfully found the block at 12,6,26.
+[2026-10-29 01:54:44:849 INFO] Successfully found the block at 12,5,27.
+[2026-10-29 01:54:44:899 INFO] Successfully found the block at 22,7,28.
+[2026-10-29 01:54:44:949 INFO] Successfully found the block at 22,5,28.
+[2026-10-29 01:54:44:999 INFO] Successfully found the block at 22,5,26.
+[2026-10-29 01:54:45:049 INFO] Successfully found the block at 22,6,27.
+[2026-10-29 01:54:45:099 INFO] Successfully found the block at 22,6,26.
+[2026-10-29 01:54:45:149 INFO] Successfully found the block at 22,5,27.
+[2026-10-29 01:54:45:200 INFO] Successfully found the block at 3,7,16.
+[2026-10-29 01:54:45:249 INFO] Successfully found the block at 3,7,17.
+[2026-10-29 01:54:45:299 INFO] Successfully found the block at 3,7,18.
+[2026-10-29 01:54:45:354 INFO] Successfully found the block at 3,7,19.
+[2026-10-29 01:54:45:404 INFO] Successfully found the block at 3,7,20.
+[2026-10-29 01:54:45:454 INFO] Successfully found the block at 3,7,21.
+[2026-10-29 01:54:45:504 INFO] Successfully found the block at 3,7,22.
+[2026-10-29 01:54:45:554 INFO] Successfully found the block at 3,7,23.
+[2026-10-29 01:54:45:604 INFO] Successfully found the block at 3,7,24.
+[2026-10-29 01:54:45:654 INFO] Successfully found the block at 3,7,25.
+[2026-10-29 01:54:45:704 INFO] Successfully found the block at 3,8,16.
+[2026-10-29 01:54:45:754 INFO] Successfully found the block at 3,8,17.
+[2026-10-29 01:54:45:804 INFO] Successfully found the block at 3,8,18.
+[2026-10-29 01:54:45:854 INFO] Successfully found the block at 3,8,19.
+[2026-10-29 01:54:45:904 INFO] Successfully found the block at 3,8,20.
+[2026-10-29 01:54:45:954 INFO] Successfully found the block at 3,8,21.
+[2026-10-29 01:54:46:004 INFO] Successfully found the block at 3,8,22.
+[2026-10-29 01:54:46:054 INFO] Successfully found the block at 3,8,23.
+[2026-10-29 01:54:46:104 INFO] Successfully found the block at 3,8,24.
+[2026-10-29 01:54:46:154 INFO] Successfully found the block at 3,8,25.
+[2026-10-29 01:54:46:204 INFO] Successfully found the block at 3,9,16.
+[2026-10-29 01:54:46:254 INFO] Successfully found the block at 3,9,17.
+[2026-10-29 01:54:46:305 INFO] Successfully found the block at 3,9,18.
+[2026-10-29 01:54:46:354 INFO] Successfully found the block at 3,9,19.
+[2026-10-29 01:54:46:404 INFO] Successfully found the block at 3,9,20.
+[2026-10-29 01:54:46:454 INFO] Successfully found the block at 3,9,21.
+[2026-10-29 01:54:46:504 INFO] Successfully found the block at 3,9,22.
+[2026-10-29 01:54:46:554 INFO] Successfully found the block at 3,9,23.
+[2026-10-29 01:54:46:604 INFO] Successfully found the block at 3,9,24.
+[2026-10-29 01:54:46:659 INFO] Successfully found the block at 3,9,25.
+[2026-10-29 01:54:46:709 INFO] Successfully found the block at 3,10,16.
+[2026-10-29 01:54:46:759 INFO] Successfully found the block at 3,10,17.
+[2026-10-29 01:54:46:809 INFO] Successfully found the block at 3,10,18.
+[2026-10-29 01:54:46:859 INFO] Successfully found the block at 3,10,19.
+[2026-10-29 01:54:46:909 INFO] Successfully found the block at 3,10,20.
+[2026-10-29 01:54:46:959 INFO] Successfully found the block at 3,10,21.
+[2026-10-29 01:54:47:009 INFO] Successfully found the block at 3,10,22.
+[2026-10-29 01:54:47:059 INFO] Successfully found the block at 3,10,23.
+[2026-10-29 01:54:47:109 INFO] Successfully found the block at 3,10,24.
+[2026-10-29 01:54:47:159 INFO] Successfully found the block at 3,10,25.
+[2026-10-29 01:54:47:209 INFO] Successfully found the block at 3,11,16.
+[2026-10-29 01:54:47:260 INFO] Successfully found the block at 3,11,17.
+[2026-10-29 01:54:47:309 INFO] Successfully found the block at 3,11,18.
+[2026-10-29 01:54:47:360 INFO] Successfully found the block at 3,11,19.
+[2026-10-29 01:54:47:409 INFO] Successfully found the block at 3,11,20.
+[2026-10-29 01:54:47:459 INFO] Successfully found the block at 3,11,21.
+[2026-10-29 01:54:47:509 INFO] Successfully found the block at 3,11,22.
+[2026-10-29 01:54:47:559 INFO] Successfully found the block at 3,11,23.
+[2026-10-29 01:54:47:609 INFO] Successfully found the block at 3,11,24.
+[2026-10-29 01:54:47:659 INFO] Successfully found the block at 3,11,25.
+[2026-10-29 01:54:47:709 INFO] Successfully found the block at 31,7,16.
+[2026-10-29 01:54:47:759 INFO] Successfully found the block at 31,7,17.
+[2026-10-29 01:54:47:809 INFO] Successfully found the block at 31,7,18.
+[2026-10-29 01:54:47:864 INFO] Successfully found the block at 31,7,19.
+[2026-10-29 01:54:47:914 INFO] Successfully found the block at 31,7,20.
+[2026-10-29 01:54:47:964 INFO] Successfully found the block at 31,7,21.
+[2026-10-29 01:54:48:014 INFO] Successfully found the block at 31,7,22.
+[2026-10-29 01:54:48:065 INFO] Successfully found the block at 31,7,23.
+[2026-10-29 01:54:48:114 INFO] Successfully found the block at 31,7,24.
+[2026-10-29 01:54:48:164 INFO] Successfully found the block at 31,7,25.
+[2026-10-29 01:54:48:214 INFO] Successfully found the block at 31,8,16.
+[2026-10-29 01:54:48:264 INFO] Successfully found the block at 31,8,17.
+[2026-10-29 01:54:48:315 INFO] Successfully found the block at 31,8,18.
+[2026-10-29 01:54:48:365 INFO] Successfully found the block at 31,8,19.
+[2026-10-29 01:54:48:414 INFO] Successfully found the block at 31,8,20.
+[2026-10-29 01:54:48:465 INFO] Successfully found the block at 31,8,21.
+[2026-10-29 01:54:48:514 INFO] Successfully found the block at 31,8,22.
+[2026-10-29 01:54:48:564 INFO] Successfully found the block at 31,8,23.
+[2026-10-29 01:54:48:614 INFO] Successfully found the block at 31,8,24.
+[2026-10-29 01:54:48:664 INFO] Successfully found the block at 31,8,25.
+[2026-10-29 01:54:48:714 INFO] Successfully found the block at 31,9,16.
+[2026-10-29 01:54:48:764 INFO] Successfully found the block at 31,9,17.
+[2026-10-29 01:54:48:814 INFO] Successfully found the block at 31,9,18.
+[2026-10-29 01:54:48:864 INFO] Successfully found the block at 31,9,19.
+[2026-10-29 01:54:48:914 INFO] Successfully found the block at 31,9,20.
+[2026-10-29 01:54:48:964 INFO] Successfully found the block at 31,9,21.
+[2026-10-29 01:54:49:014 INFO] Successfully found the block at 31,9,22.
+[2026-10-29 01:54:49:064 INFO] Successfully found the block at 31,9,23.
+[2026-10-29 01:54:49:114 INFO] Successfully found the block at 31,9,24.
+[2026-10-29 01:54:49:169 INFO] Successfully found the block at 31,9,25.
+[2026-10-29 01:54:49:219 INFO] Successfully found the block at 31,10,16.
+[2026-10-29 01:54:49:269 INFO] Successfully found the block at 31,10,17.
+[2026-10-29 01:54:49:319 INFO] Successfully found the block at 31,10,18.
+[2026-10-29 01:54:49:369 INFO] Successfully found the block at 31,10,19.
+[2026-10-29 01:54:49:419 INFO] Successfully found the block at 31,10,20.
+[2026-10-29 01:54:49:469 INFO] Successfully found the block at 31,10,21.
+[2026-10-29 01:54:49:519 INFO] Successfully found the block at 31,10,22.
+[2026-10-29 01:54:49:569 INFO] Successfully found the block at 31,10,23.
+[2026-10-29 01:54:49:619 INFO] Successfully found the block at 31,10,24.
+[2026-10-29 01:54:49:669 INFO] Successfully found the block at 31,10,25.
+[2026-10-29 01:54:49:719 INFO] Successfully found the block at 31,11,16.
+[2026-10-29 01:54:49:769 INFO] Successfully found the block at 31,11,17.
+[2026-10-29 01:54:49:819 INFO] Successfully found the block at 31,11,18.
+[2026-10-29 01:54:49:869 INFO] Successfully found the block at 31,11,19.
+[2026-10-29 01:54:49:919 INFO] Successfully found the block at 31,11,20.
+[2026-10-29 01:54:49:969 INFO] Successfully found the block at 31,11,21.
+[2026-10-29 01:54:50:019 INFO] Successfully found the block at 31,11,22.
+[2026-10-29 01:54:50:069 INFO] Successfully found the block at 31,11,23.
+[2026-10-29 01:54:50:119 INFO] Successfully found the block at 31,11,24.
+[2026-10-29 01:54:50:169 INFO] Successfully found the block at 31,11,25.
+[2026-10-29 01:54:50:219 INFO] Successfully found the block at 3,7,15.
+[2026-10-29 01:54:50:269 INFO] Successfully found the block at 4,7,15.
+[2026-10-29 01:54:50:319 INFO] Successfully found the block at 5,7,15.
+[2026-10-29 01:54:50:369 INFO] Successfully found the block at 6,7,15.
+[2026-10-29 01:54:50:419 INFO] Successfully found the block at 7,7,15.
+[2026-10-29 01:54:50:474 INFO] Successfully found the block at 8,7,15.
+[2026-10-29 01:54:50:524 INFO] Successfully found the block at 3,8,15.
+[2026-10-29 01:54:50:574 INFO] Successfully found the block at 4,8,15.
+[2026-10-29 01:54:50:624 INFO] Successfully found the block at 5,8,15.
+[2026-10-29 01:54:50:674 INFO] Successfully found the block at 6,8,15.
+[2026-10-29 01:54:50:725 INFO] Successfully found the block at 7,8,15.
+[2026-10-29 01:54:50:774 INFO] Successfully found the block at 8,8,15.
+[2026-10-29 01:54:50:824 INFO] Script event economy:bank_runtime_audit has been sent
+[2026-10-29 01:54:50:837 WARN] [Scripting] [BANK_RUNTIME_AUDIT] {"stateHash":"5485c52236f2f4f0a48471539e24ed97a400f2f7652ef1b739bffcab57eb5f84","layoutHash":"5485c52236f2f4f0a48471539e24ed97a400f2f7652ef1b739bffcab57eb5f84","stateMatches":true,"rawMaintenance":false,"effectiveMaintenance":true,"coreCommission":null,"protectionReady":false,"storageReady":false,"storageRegistry":false,"tellers":[{"location":{"z":12.5,"y":5,"x":11.5},"authorized":true},{"location":{"z":12.5,"y":5,"x":15.5},"authorized":true},{"location":{"z":12.5,"y":5,"x":19.5},"authorized":true},{"location":{"z":12.5,"y":5,"x":23.5},"authorized":true},{"location":{"z":12.5,"y":5,"x":27.5},"authorized":true}],"players":[],"screens":[]}
+
+
+[2026-10-29 01:54:50:874 INFO] Removed ticking area(s)
+- bank_facade_update: -16 0 -16 to 47 0 47 Preload
+
+0/10 ticking areas in use.

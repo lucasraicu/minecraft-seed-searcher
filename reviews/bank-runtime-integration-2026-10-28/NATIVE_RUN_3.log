@@ -1,0 +1,41 @@
+NO LOG FILE! - setting up server logging...
+[2026-10-28 18:44:11:139 INFO] Starting Server
+[2026-10-28 18:44:11:139 INFO] Version: 1.26.52.3
+[2026-10-28 18:44:11:139 INFO] Session ID: ad48fdf8-4ee6-4c6f-81d4-912d4772d8d5
+[2026-10-28 18:44:11:139 INFO] Build ID: 51798919
+[2026-10-28 18:44:11:139 INFO] Branch: r/26_u5
+[2026-10-28 18:44:11:139 INFO] Commit ID: 54116bb5ee0b7aee0b5591efbcc8bc3cf64f168a
+[2026-10-28 18:44:11:139 INFO] Configuration: Publish
+[2026-10-28 18:44:11:140 INFO] Contents of server.properties: {}
+[2026-10-28 18:44:11:140 INFO] Level Name: Bedrock level
+[2026-10-28 18:44:11:140 INFO] Profiler config ('bootstrap.json') load result: success=1, errorMessage=(null)
+[2026-10-28 18:44:11:141 INFO] No CDN config file found at: cdn_config.json for dedicated server
+[2026-10-28 18:44:11:142 INFO] Game mode: 0 Survival
+[2026-10-28 18:44:11:142 INFO] Difficulty: 2 NORMAL
+[2026-10-28 18:44:11:144 INFO] Content logging to console is enabled.
+[2026-10-28 18:44:11:146 INFO] 
+
+#####################################################
+#                                                   #
+#               LOADING VANILLA WORLD               #
+#                                                   #
+#####################################################
+[2026-10-28 18:44:11:796 INFO] Content logging to disk is enabled. Writing log to: ContentLog2026-10-28_18-44-11
+[2026-10-28 18:44:11:797 INFO] Experiment(s) active: gtst
+[2026-10-28 18:44:11:797 INFO] Opening level 'worlds/Bedrock level/db'
+[2026-10-28 18:44:11:798 INFO] Accepting clients on [::]:19132
+[2026-10-28 18:44:11:845 INFO] Pack Stack - [00] Central Bank & Player Economy (id: f4cf0841-c435-41ed-815e-8e2e2ac26c21, version: 1.0.4) @ behavior_packs/economy_probe
+[2026-10-28 18:44:11:845 INFO] Pack Stack - [01] The land claim Addon[4.0.0] (id: 3a50d43c-7306-4b15-8e24-7f925e365105, version: 4.0.0) @ behavior_packs/claim_3a50d43c-7306-4b15-8e24-7f925e365105
+[2026-10-28 18:44:12:317 INFO] Signed in to signaling service successfully
+[2026-10-28 18:44:13:470 INFO] Waiting for Minecraft services...
+[2026-10-28 18:44:13:570 INFO] Server started.
+[2026-10-28 18:44:13:570 INFO] ================ TELEMETRY MESSAGE ===================
+[2026-10-28 18:44:13:570 INFO] Server Telemetry is currently not enabled. 
+[2026-10-28 18:44:13:570 INFO] Enabling this telemetry helps us improve the game.
+[2026-10-28 18:44:13:570 INFO] 
+[2026-10-28 18:44:13:570 INFO] To enable this feature, add the line 'emit-server-telemetry=true'
+[2026-10-28 18:44:13:570 INFO] to the server.properties file in the handheld/src-server directory
+[2026-10-28 18:44:13:570 INFO] ======================================================
+[2026-10-28 18:44:16:796 INFO] Player Spawned: CivicProof xuid: , pfid: 
+[2026-10-28 18:44:18:315 WARN] [Scripting] [ECONOMY_RECEIPT]{"probe":"native-civic-bank-template-v1","status":"PASS","checks":{"nativeTemplateAndColdReplay":true,"nativeTownHostileAndPassivePolicy":true,"nativeRemodeledBankBoardsFiveTellers":true,"nativeGroundedAssetsPlaced":true,"nativeGroundedAssetsAvailable":true},"errors":[],"clientTested":false,"fullArenaQualified":false,"zones":[{"id":"civic:town","kind":"town","name":"Central Town","dimension":"minecraft:overworld","min":{"x":112,"y":-64,"z":112},"max":{"x":140,"y":319,"z":140},"fixtures":[]}]}
+

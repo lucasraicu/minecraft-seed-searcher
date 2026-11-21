@@ -1,0 +1,77 @@
+interface SleepCandidate {
+  readonly player: Player;
+  readonly bedLocation: { readonly x: number; readonly y: number; readonly z: number };
+  readonly startTick: number;
+}
+
+  private handleBlockInteraction(player: Player, block: Block): void {
+    try {
+      if (!player.isValid || !block.isValid) return;
+
+      const typeId = block.typeId;
+      const isActualBed = typeId.endsWith("_bed") || typeId === "minecraft:bed";
+      if (!isActualBed) return;
+
+      if (player.dimension.id !== "minecraft:overworld") return;
+
+      let timeOfDay = -1;
+      try {
+        timeOfDay = world.getTimeOfDay();
+      } catch {
+        // getTimeOfDay unavailable
+      }
+
+      // Night time in Bedrock tick cycle is ~12541 to 23458
+      if (timeOfDay >= 12500 && timeOfDay <= 23500) {
+        this.sleepCandidates.set(player.id, {
+          player,
+          bedLocation: { x: block.location.x, y: block.location.y, z: block.location.z },
+          startTick: system.currentTick,
+        });
+      }
+    } catch {
+      // Ignored
+    }
+  }
+
+  /**
+   * Validates actual sleep completion by tracking night-to-dawn transition under the 25% sleep rule.
+   * Avoids false sound or toast before confirmed dawn skip.
+   */
+  private checkSleepTransitions(): void {
+    let currentTime = -1;
+    try {
+      currentTime = world.getTimeOfDay();
+    } catch {
+      return;
+    }
+
+    if (this.lastTimeOfDay >= 0) {
+      const isNight = this.lastTimeOfDay >= 12500 && this.lastTimeOfDay <= 23500;
+      const isDawn = currentTime < 1000 || (currentTime < this.lastTimeOfDay && this.lastTimeOfDay > 20000);
+
+      if (isNight && isDawn) {
+        for (const [playerId, candidate] of this.sleepCandidates) {
+          if (!candidate.player.isValid) continue;
+
+          const playerObj = candidate.player as unknown as { readonly isSleeping?: boolean };
+          const verifiedSleeping = playerObj.isSleeping === true;
+
+          if (verifiedSleeping) {
+            this.ba.grant(candidate.player, "server_milestones:night_owl");
+          }
+        }
+        this.sleepCandidates.clear();
+      }
+    }
+
+    this.lastTimeOfDay = currentTime;
+
+    const currentTick = system.currentTick;
+    for (const [playerId, candidate] of this.sleepCandidates) {
+      if (currentTick - candidate.startTick > 300 || !candidate.player.isValid) {
+        this.sleepCandidates.delete(playerId);
+      }
+    }
+  }
+

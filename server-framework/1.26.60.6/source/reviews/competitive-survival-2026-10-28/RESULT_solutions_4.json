@@ -1,0 +1,117 @@
+{
+  "status": "PASS",
+  "run_id": "d9bf161059e3",
+  "image": {
+    "name": "bedrock-verification-poc:1.26.60.6",
+    "id": "sha256:83500bb2c4b8cbd7a1a796fa3ae88b82a3e88264b3ec38973059c594328c64a2",
+    "prefix_verified": true
+  },
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "competitive-native-solutions-v1",
+    "status": "PASS",
+    "checks": {
+      "nativeShelfCustodyRoundTrip": true
+    },
+    "errors": [],
+    "observationsOnly": true,
+    "replaceCommand": {},
+    "hopperInsert": {
+      "remaining": null,
+      "shelfComponents": [
+        "minecraft:precipitation_interactions",
+        "minecraft:instrument_sound",
+        "minecraft:movable",
+        "minecraft:vibration_properties"
+      ]
+    },
+    "shelfItemWithData": {
+      "typeId": "minecraft:birch_shelf",
+      "components": [
+        "minecraft:block_actor_dynamic_properties"
+      ],
+      "inventorySize": null
+    },
+    "minecartExtraction": {
+      "observed": {
+        "typeId": "minecraft:shield",
+        "amount": 1,
+        "name": "Actual custody witness",
+        "lore": [
+          "Exact original sample"
+        ],
+        "marker": "original",
+        "damage": 7
+      },
+      "location": {
+        "z": 120.5,
+        "y": 79.45999908447266,
+        "x": 130.5
+      },
+      "inputEmpty": true
+    },
+    "playerComponents": [
+      "minecraft:movement",
+      "minecraft:equippable",
+      "minecraft:ender_inventory",
+      "minecraft:cursor_inventory",
+      "minecraft:inventory",
+      "minecraft:player.exhaustion",
+      "minecraft:health",
+      "minecraft:player.hunger",
+      "minecraft:player.saturation",
+      "minecraft:rideable",
+      "minecraft:type_family",
+      "minecraft:underwater_movement",
+      "minecraft:lava_movement",
+      "minecraft:is_hidden_when_invisible",
+      "minecraft:breathable",
+      "minecraft:can_climb"
+    ],
+    "absorptionQueries": {
+      "minecraft:absorption": null,
+      "minecraft:absorption_health": null,
+      "minecraft:absorption_amount": null,
+      "minecraft:attributes": null
+    },
+    "health": {
+      "min": 0,
+      "max": 20
+    },
+    "minHealthEntity": {
+      "min": 1,
+      "after": 1,
+      "valid": true
+    }
+  },
+  "errors": [],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 11.49,
+    "cumulative_sec": 6229.64,
+    "cap_sec": 7000,
+    "exceeded": false,
+    "campaign_id": "competitive-survival-2026-10-28"
+  },
+  "inputs": {
+    "source/reviews/competitive-survival-2026-10-28/solutions.js": "17c381c7162cac65cb7c0183611911c50bbafa3a0b9b73e29c52cd0bc65afedc",
+    "source/reviews/competitive-survival-2026-10-28/native_check.py": "7a4ff2e81c3b2ff564040428282ca4bab292b1227c53cdb69bd0da9b068ed8de",
+    "source/server-addons/economy/tools/bedrock/harness.py": "5148916134f94dbb22e714281aaf549d278bbc5ab6efd9d1dc940bdc620829bc",
+    "runtime/IMAGE.json": "ee49b458afc976e055b700caf6fa2f3a4788bb5d20e8bb88b07647515b06c916"
+  },
+  "imagePinned": {
+    "name": "bedrock-verification-poc:1.26.60.6",
+    "id": "sha256:83500bb2c4b8cbd7a1a796fa3ae88b82a3e88264b3ec38973059c594328c64a2",
+    "created": "2026-10-29T00:37:05.00140686Z",
+    "downloadLock": "DOWNLOAD_LOCK.json",
+    "baseImageId": "sha256:cf479afd0ab8a8bb095f7aa71fd42064cf5ba7aff6c8a8f4f5503aac826511d8"
+  },
+  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-solutions-a311f54d",
+  "clientTested": false
+}

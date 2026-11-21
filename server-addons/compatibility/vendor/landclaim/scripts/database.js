@@ -434,7 +434,7 @@ export function getClaimAt(location, dimensionId) {
     if (typeof targetDim !== 'string' || targetDim.length === 0) return undefined;
     if (!Array.isArray(ALL_DATA.claims)) return undefined;
 
-    return ALL_DATA.claims.find(claim => {
+    return ALL_DATA.claims.filter(claim => {
         const claimDim = claim.dimension || 'minecraft:overworld';
         if (claimDim !== targetDim) return false;
         const inXZ = location.x >= claim.min.x && location.x <= claim.max.x &&
@@ -444,7 +444,7 @@ export function getClaimAt(location, dimensionId) {
             return location.y >= (claim.baseY - CLAIM_DEPTH);
         }
         return true;
-    });
+    }).sort((a,b)=>(a.max.x-a.min.x+1)*(a.max.z-a.min.z+1)-(b.max.x-b.min.x+1)*(b.max.z-b.min.z+1))[0];
 }
 
 /*

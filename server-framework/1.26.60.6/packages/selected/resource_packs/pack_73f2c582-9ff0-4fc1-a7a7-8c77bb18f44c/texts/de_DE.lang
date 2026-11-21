@@ -1,0 +1,11 @@
+vcmc.book.intro=§lVCMC SCHNELLSTART§r\nKopiere den Prüfungsbefehl aus der App und füge ihn in den Chat ein.\n\nDein Name muss in VCMC und Minecraft exakt gleich sein.
+vcmc.book.user.main=§l§1/vcmc:menu§r\nÖffnet das Sprachmenü.\n\n§1/vcmc:verify <Code>§r\nVerknüpft Minecraft mit der App.\n\n§1/vcmc:book [user|admin]§r\nGibt den Leitfaden erneut.
+vcmc.book.user.audio=§lPERSÖNLICHER TON§r\n§1/vcmc:m§r schaltet dein Mikro stumm.\n\n§1/vcmc:d§r schaltet den Sprachchat taub oder hörbar.
+vcmc.book.user.groups=§lSPRACHGRUPPEN§r\n§1/vcmc:groups§r verwaltet Gruppen.\n\n§1/vcmc:groups-settings§r ändert deine Gruppe.
+vcmc.book.admin.main=§l§1/vcmc:menu§r\nSprachmenü.\n\n§l§1/vcmc:admin§r\nServereinstellungen.\n\n§1/vcmc:verify§r verknüpft die App.\n§1/vcmc:book§r gibt den Leitfaden.
+vcmc.book.admin.user=§lSPIELERBEFEHLE§r\n§1/vcmc:m§r Mikro stumm\n§1/vcmc:d§r taub schalten\n§1/vcmc:groups§r Gruppe verwalten\n§1/vcmc:groups-settings§r Gruppe ändern.
+vcmc.book.admin.moderation=§lMODERATION§r\n§1/vcmc:mute§r erzwingt Stummschaltung.\n§1/vcmc:deafen§r erzwingt Taubschaltung.\n§1/vcmc:groups-admin§r verwaltet alle Gruppen.
+vcmc.book.admin.voice=§lSERVERTON§r\n§1/vcmc:stt§r steuert Spracherkennung.\n\n§1/vcmc:megaphone§r steuert das Megafon.
+vcmc.book.admin.effects=§lSPRACHEFFEKTE§r\n§1/vcmc:sfx§r verwaltet Effekte.\n\n§1/vcmc:sfx-player§r weist Effekte zu oder entfernt sie.
+vcmc.book.admin.policy=§lSPRACHREGELN§r\n§1/vcmc:force-volume§r erzwingt Lautstärke.\n\n§1/vcmc:force-distance§r erzwingt Hörweite.
+vcmc.book.footer=§lMEHR INFORMATIONEN§r\nSyntax und Beispiele stehen in der VCMC-Dokumentation.\n\nLasse §1vcmc:§r nur weg, wenn kein anderes Add-on denselben Befehl nutzt.

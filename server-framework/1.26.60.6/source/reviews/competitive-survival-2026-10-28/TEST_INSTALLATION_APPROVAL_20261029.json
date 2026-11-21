@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "date": "2026-10-29",
+  "status": "APPROVED_PENDING_FINAL_VERIFICATION",
+  "question": "Approve installing the verified1.3.0candidate into the existing Bank Layout Test world with a clean restart and verified paired rollback backup? Both worlds, inventories, chairs and armrests will be preserved.",
+  "answer": "Approve test-world install and restart",
+  "source": "Actual user async question reply",
+  "scope": "Install the final verified1.3.0test candidate into the existing Bank Layout Test server, clean restart and paired rollback backup; preserve both worlds/inventories/chairs/armrests. Complete ongoing source qualification and update the concrete review/hash before execution.",
+  "publicReleaseAuthorized": false,
+  "automaticCompetitionLaunchAuthorized": false
+}

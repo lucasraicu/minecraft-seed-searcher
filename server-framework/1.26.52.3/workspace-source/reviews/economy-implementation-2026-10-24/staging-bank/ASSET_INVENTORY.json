@@ -1,0 +1,6619 @@
+{
+  "scan_metadata": {
+    "generator": "server-addons/economy/tools/inspect_environment.py",
+    "workspace": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/c504a0a31eb2/workspace",
+    "status": "COMPLETE"
+  },
+  "bank_structure": {
+    "status": "VALID_DECHUNKED_ANALYSIS",
+    "path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/c504a0a31eb2/workspace/server-addons/economy/economy_bp/structures/bank.mcstructure",
+    "file_size_bytes": 271242,
+    "sha256": "6b88ac76da283002f465f0094832d6f50b1cb070996280ca75f2f153aad3b7f3",
+    "format_version": 2,
+    "dimensions": {
+      "x": 33,
+      "y": 32,
+      "z": 37,
+      "total_blocks": 39072
+    },
+    "captured_world_origin": [
+      223,
+      65,
+      269
+    ],
+    "coordinate_indexing_formula": "(lx * 32 + ly) * 37 + lz",
+    "raw_stream_corruption_evidence": {
+      "description": "Repeating 32 KiB extraction chunk buffer artifact (0x7ff9... pointer splice)",
+      "corrupt_chunk_count": 8,
+      "corrupt_slices": [
+        {
+          "start_offset": 9310,
+          "end_offset": 9317,
+          "bytes_hex": "f0c66006f97f03"
+        },
+        {
+          "start_offset": 42078,
+          "end_offset": 42085,
+          "bytes_hex": "2bcdcad6f97f03"
+        },
+        {
+          "start_offset": 74846,
+          "end_offset": 74853,
+          "bytes_hex": "a3fa2659f97f03"
+        },
+        {
+          "start_offset": 107614,
+          "end_offset": 107621,
+          "bytes_hex": "c84f359bf97f03"
+        },
+        {
+          "start_offset": 140382,
+          "end_offset": 140389,
+          "bytes_hex": "a21e8eb1f97f03"
+        },
+        {
+          "start_offset": 173150,
+          "end_offset": 173157,
+          "bytes_hex": "2025f102f97f03"
+        },
+        {
+          "start_offset": 205918,
+          "end_offset": 205925,
+          "bytes_hex": "f628f829f97f03"
+        },
+        {
+          "start_offset": 238686,
+          "end_offset": 238693,
+          "bytes_hex": "3de9810ff97f03"
+        }
+      ],
+      "clean_stream_size_bytes": 271186,
+      "clean_stream_trailing_status": "Truncated at offset 271186 during last ShulkerBox 'z' coordinate; parsed gracefully with tolerant reader"
+    },
+    "palette_summary": {
+      "unique_palette_entries": 192,
+      "block_types_detected": 67,
+      "top_blocks": [
+        [
+          "minecraft:air",
+          26958
+        ],
+        [
+          "minecraft:quartz_block",
+          5835
+        ],
+        [
+          "minecraft:chiseled_quartz_block",
+          2004
+        ],
+        [
+          "minecraft:quartz_slab",
+          1175
+        ],
+        [
+          "minecraft:quartz_pillar",
+          479
+        ],
+        [
+          "minecraft:sea_lantern",
+          286
+        ],
+        [
+          "minecraft:quartz_stairs",
+          247
+        ],
+        [
+          "minecraft:lit_redstone_lamp",
+          186
+        ],
+        [
+          "minecraft:iron_block",
+          181
+        ],
+        [
+          "minecraft:redstone_block",
+          180
+        ],
+        [
+          "minecraft:glass_pane",
+          158
+        ],
+        [
+          "minecraft:trapdoor",
+          136
+        ],
+        [
+          "minecraft:iron_trapdoor",
+          122
+        ],
+        [
+          "minecraft:bookshelf",
+          93
+        ],
+        [
+          "minecraft:birch_fence",
+          89
+        ]
+      ]
+    },
+    "block_palette": [
+      {
+        "index": 0,
+        "name": "minecraft:air",
+        "states": {},
+        "version": 18168865
+      },
+      {
+        "index": 1,
+        "name": "minecraft:quartz_block",
+        "states": {
+          "pillar_axis": "y"
+        },
+        "version": 18168865
+      },
+      {
+        "index": 2,
+        "name": "minecraft:chiseled_quartz_block",
+        "states": {
+          "pillar_axis": "y"
+        },
+        "version": 18168865
+      },
+      {
+        "index": 3,
+        "name": "minecraft:quartz_slab",
+        "states": {
+          "minecraft:vertical_half": "top"
+        },
+        "version": 18168865
+      },
+      {
+        "index": 4,
+        "name": "minecraft:quartz_stairs",
+        "states": {
+          "minecraft:corner": "none",
+          "upside_down_bit": 1,
+          "weirdo_direction": 2
+        },
+        "version": 18168865
+      },
+      {
+        "index": 5,
+        "name": "minecraft:iron_block",
+        "states": {},
+        "version": 18168865
+      },
+      {
+        "index": 6,
+        "name": "minecraft:lit_redstone_lamp",
+        "states": {},
+        "version": 18168865
+      },
+      {
+        "index": 7,
+        "name": "minecraft:redstone_block",
+        "states": {},
+        "version": 18168865
+      },
+      {
+        "index": 8,
+        "name": "minecraft:flower_pot",
+        "states": {
+          "update_bit": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 9,
+        "name": "minecraft:hopper",
+        "states": {
+          "facing_direction": 3,
+          "toggle_bit": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 10,
+        "name": "minecraft:light_gray_shulker_box",
+        "states": {},
+        "version": 18168865
+      },
+      {
+        "index": 11,
+        "name": "minecraft:dropper",
+        "states": {
+          "facing_direction": 5,
+          "triggered_bit": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 12,
+        "name": "minecraft:trapdoor",
+        "states": {
+          "direction": 3,
+          "open_bit": 1,
+          "upside_down_bit": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 13,
+        "name": "minecraft:jungle_log",
+        "states": {
+          "pillar_axis": "y"
+        },
+        "version": 18168865
+      },
+      {
+        "index": 14,
+        "name": "minecraft:stone_button",
+        "states": {
+          "button_pressed_bit": 0,
+          "facing_direction": 3
+        },
+        "version": 18168865
+      },
+      {
+        "index": 15,
+        "name": "minecraft:tripwire_hook",
+        "states": {
+          "attached_bit": 0,
+          "direction": 3,
+          "powered_bit": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 16,
+        "name": "minecraft:tripwire_hook",
+        "states": {
+          "attached_bit": 0,
+          "direction": 2,
+          "powered_bit": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 17,
+        "name": "minecraft:dropper",
+        "states": {
+          "facing_direction": 0,
+          "triggered_bit": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 18,
+        "name": "minecraft:jungle_leaves",
+        "states": {
+          "persistent_bit": 1,
+          "update_bit": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 19,
+        "name": "minecraft:light_blue_shulker_box",
+        "states": {},
+        "version": 18168865
+      },
+      {
+        "index": 20,
+        "name": "minecraft:quartz_pillar",
+        "states": {
+          "pillar_axis": "y"
+        },
+        "version": 18168865
+      },
+      {
+        "index": 21,
+        "name": "minecraft:iron_trapdoor",
+        "states": {
+          "direction": 2,
+          "open_bit": 0,
+          "upside_down_bit": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 22,
+        "name": "minecraft:quartz_stairs",
+        "states": {
+          "minecraft:corner": "none",
+          "upside_down_bit": 1,
+          "weirdo_direction": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 23,
+        "name": "minecraft:end_rod",
+        "states": {
+          "facing_direction": 4
+        },
+        "version": 18168865
+      },
+      {
+        "index": 24,
+        "name": "minecraft:quartz_slab",
+        "states": {
+          "minecraft:vertical_half": "bottom"
+        },
+        "version": 18168865
+      },
+      {
+        "index": 25,
+        "name": "minecraft:white_stained_glass_pane",
+        "states": {
+          "minecraft:connection_east": 1,
+          "minecraft:connection_north": 1,
+          "minecraft:connection_south": 1,
+          "minecraft:connection_west": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 26,
+        "name": "minecraft:white_stained_glass_pane",
+        "states": {
+          "minecraft:connection_east": 0,
+          "minecraft:connection_north": 1,
+          "minecraft:connection_south": 1,
+          "minecraft:connection_west": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 27,
+        "name": "minecraft:white_stained_glass_pane",
+        "states": {
+          "minecraft:connection_east": 0,
+          "minecraft:connection_north": 1,
+          "minecraft:connection_south": 0,
+          "minecraft:connection_west": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 28,
+        "name": "minecraft:crafting_table",
+        "states": {},
+        "version": 18168865
+      },
+      {
+        "index": 29,
+        "name": "minecraft:orange_shulker_box",
+        "states": {},
+        "version": 18168865
+      },
+      {
+        "index": 30,
+        "name": "minecraft:bookshelf",
+        "states": {},
+        "version": 18168865
+      },
+      {
+        "index": 31,
+        "name": "minecraft:quartz_stairs",
+        "states": {
+          "minecraft:corner": "none",
+          "upside_down_bit": 0,
+          "weirdo_direction": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 32,
+        "name": "minecraft:cauldron",
+        "states": {
+          "cauldron_liquid": "water",
+          "fill_level": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 33,
+        "name": "minecraft:quartz_stairs",
+        "states": {
+          "minecraft:corner": "none",
+          "upside_down_bit": 0,
+          "weirdo_direction": 3
+        },
+        "version": 18168865
+      },
+      {
+        "index": 34,
+        "name": "minecraft:birch_door",
+        "states": {
+          "door_hinge_bit": 1,
+          "minecraft:cardinal_direction": "east",
+          "open_bit": 0,
+          "upper_block_bit": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 35,
+        "name": "minecraft:white_shulker_box",
+        "states": {},
+        "version": 18168865
+      },
+      {
+        "index": 36,
+        "name": "minecraft:redstone_torch",
+        "states": {
+          "torch_facing_direction": "south"
+        },
+        "version": 18168865
+      },
+      {
+        "index": 37,
+        "name": "minecraft:dropper",
+        "states": {
+          "facing_direction": 1,
+          "triggered_bit": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 38,
+        "name": "minecraft:wooden_button",
+        "states": {
+          "button_pressed_bit": 0,
+          "facing_direction": 3
+        },
+        "version": 18168865
+      },
+      {
+        "index": 39,
+        "name": "minecraft:wall_sign",
+        "states": {
+          "facing_direction": 4
+        },
+        "version": 18168865
+      },
+      {
+        "index": 40,
+        "name": "minecraft:trapdoor",
+        "states": {
+          "direction": 0,
+          "open_bit": 1,
+          "upside_down_bit": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 41,
+        "name": "minecraft:trapdoor",
+        "states": {
+          "direction": 2,
+          "open_bit": 0,
+          "upside_down_bit": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 42,
+        "name": "minecraft:birch_door",
+        "states": {
+          "door_hinge_bit": 1,
+          "minecraft:cardinal_direction": "east",
+          "open_bit": 0,
+          "upper_block_bit": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 43,
+        "name": "minecraft:stone_button",
+        "states": {
+          "button_pressed_bit": 0,
+          "facing_direction": 2
+        },
+        "version": 18168865
+      },
+      {
+        "index": 44,
+        "name": "minecraft:dropper",
+        "states": {
+          "facing_direction": 3,
+          "triggered_bit": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 45,
+        "name": "minecraft:heavy_weighted_pressure_plate",
+        "states": {
+          "redstone_signal": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 46,
+        "name": "minecraft:wooden_button",
+        "states": {
+          "button_pressed_bit": 0,
+          "facing_direction": 5
+        },
+        "version": 18168865
+      },
+      {
+        "index": 47,
+        "name": "minecraft:wall_sign",
+        "states": {
+          "facing_direction": 3
+        },
+        "version": 18168865
+      },
+      {
+        "index": 48,
+        "name": "minecraft:frame",
+        "states": {
+          "facing_direction": 5,
+          "item_frame_map_bit": 0,
+          "item_frame_photo_bit": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 49,
+        "name": "minecraft:stone_button",
+        "states": {
+          "button_pressed_bit": 0,
+          "facing_direction": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 50,
+        "name": "minecraft:end_rod",
+        "states": {
+          "facing_direction": 5
+        },
+        "version": 18168865
+      },
+      {
+        "index": 51,
+        "name": "minecraft:end_rod",
+        "states": {
+          "facing_direction": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 52,
+        "name": "minecraft:sea_lantern",
+        "states": {},
+        "version": 18168865
+      },
+      {
+        "index": 53,
+        "name": "minecraft:quartz_stairs",
+        "states": {
+          "minecraft:corner": "none",
+          "upside_down_bit": 0,
+          "weirdo_direction": 2
+        },
+        "version": 18168865
+      },
+      {
+        "index": 54,
+        "name": "minecraft:trapdoor",
+        "states": {
+          "direction": 2,
+          "open_bit": 0,
+          "upside_down_bit": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 55,
+        "name": "minecraft:trapdoor",
+        "states": {
+          "direction": 3,
+          "open_bit": 0,
+          "upside_down_bit": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 56,
+        "name": "minecraft:cauldron",
+        "states": {
+          "cauldron_liquid": "water",
+          "fill_level": 6
+        },
+        "version": 18168865
+      },
+      {
+        "index": 57,
+        "name": "minecraft:acacia_fence",
+        "states": {
+          "minecraft:connection_east": 0,
+          "minecraft:connection_north": 0,
+          "minecraft:connection_south": 1,
+          "minecraft:connection_west": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 58,
+        "name": "minecraft:acacia_fence",
+        "states": {
+          "minecraft:connection_east": 0,
+          "minecraft:connection_north": 1,
+          "minecraft:connection_south": 1,
+          "minecraft:connection_west": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 59,
+        "name": "minecraft:acacia_fence",
+        "states": {
+          "minecraft:connection_east": 1,
+          "minecraft:connection_north": 1,
+          "minecraft:connection_south": 0,
+          "minecraft:connection_west": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 60,
+        "name": "minecraft:acacia_fence",
+        "states": {
+          "minecraft:connection_east": 1,
+          "minecraft:connection_north": 0,
+          "minecraft:connection_south": 0,
+          "minecraft:connection_west": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 61,
+        "name": "minecraft:acacia_fence",
+        "states": {
+          "minecraft:connection_east": 1,
+          "minecraft:connection_north": 0,
+          "minecraft:connection_south": 1,
+          "minecraft:connection_west": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 62,
+        "name": "minecraft:acacia_fence",
+        "states": {
+          "minecraft:connection_east": 0,
+          "minecraft:connection_north": 1,
+          "minecraft:connection_south": 0,
+          "minecraft:connection_west": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 63,
+        "name": "minecraft:birch_stairs",
+        "states": {
+          "minecraft:corner": "none",
+          "upside_down_bit": 0,
+          "weirdo_direction": 2
+        },
+        "version": 18168865
+      },
+      {
+        "index": 64,
+        "name": "minecraft:frame",
+        "states": {
+          "facing_direction": 3,
+          "item_frame_map_bit": 0,
+          "item_frame_photo_bit": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 65,
+        "name": "minecraft:quartz_stairs",
+        "states": {
+          "minecraft:corner": "inner_right",
+          "upside_down_bit": 0,
+          "weirdo_direction": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 66,
+        "name": "minecraft:light_gray_stained_glass_pane",
+        "states": {
+          "minecraft:connection_east": 1,
+          "minecraft:connection_north": 0,
+          "minecraft:connection_south": 0,
+          "minecraft:connection_west": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 67,
+        "name": "minecraft:trapdoor",
+        "states": {
+          "direction": 0,
+          "open_bit": 0,
+          "upside_down_bit": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 68,
+        "name": "minecraft:acacia_fence",
+        "states": {
+          "minecraft:connection_east": 0,
+          "minecraft:connection_north": 0,
+          "minecraft:connection_south": 0,
+          "minecraft:connection_west": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 69,
+        "name": "minecraft:acacia_fence",
+        "states": {
+          "minecraft:connection_east": 1,
+          "minecraft:connection_north": 0,
+          "minecraft:connection_south": 0,
+          "minecraft:connection_west": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 70,
+        "name": "minecraft:glass_pane",
+        "states": {
+          "minecraft:connection_east": 1,
+          "minecraft:connection_north": 0,
+          "minecraft:connection_south": 0,
+          "minecraft:connection_west": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 71,
+        "name": "minecraft:iron_trapdoor",
+        "states": {
+          "direction": 3,
+          "open_bit": 0,
+          "upside_down_bit": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 72,
+        "name": "minecraft:quartz_double_slab",
+        "states": {
+          "minecraft:vertical_half": "bottom"
+        },
+        "version": 18168865
+      },
+      {
+        "index": 73,
+        "name": "minecraft:white_stained_glass_pane",
+        "states": {
+          "minecraft:connection_east": 1,
+          "minecraft:connection_north": 0,
+          "minecraft:connection_south": 0,
+          "minecraft:connection_west": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 74,
+        "name": "minecraft:dark_oak_stairs",
+        "states": {
+          "minecraft:corner": "none",
+          "upside_down_bit": 0,
+          "weirdo_direction": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 75,
+        "name": "minecraft:birch_fence",
+        "states": {
+          "minecraft:connection_east": 1,
+          "minecraft:connection_north": 1,
+          "minecraft:connection_south": 1,
+          "minecraft:connection_west": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 76,
+        "name": "minecraft:birch_fence",
+        "states": {
+          "minecraft:connection_east": 1,
+          "minecraft:connection_north": 1,
+          "minecraft:connection_south": 1,
+          "minecraft:connection_west": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 77,
+        "name": "minecraft:birch_fence",
+        "states": {
+          "minecraft:connection_east": 0,
+          "minecraft:connection_north": 1,
+          "minecraft:connection_south": 1,
+          "minecraft:connection_west": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 78,
+        "name": "minecraft:birch_fence",
+        "states": {
+          "minecraft:connection_east": 0,
+          "minecraft:connection_north": 1,
+          "minecraft:connection_south": 1,
+          "minecraft:connection_west": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 79,
+        "name": "minecraft:birch_fence",
+        "states": {
+          "minecraft:connection_east": 1,
+          "minecraft:connection_north": 1,
+          "minecraft:connection_south": 0,
+          "minecraft:connection_west": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 80,
+        "name": "minecraft:tripwire_hook",
+        "states": {
+          "attached_bit": 0,
+          "direction": 1,
+          "powered_bit": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 81,
+        "name": "minecraft:lever",
+        "states": {
+          "lever_direction": "west",
+          "open_bit": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 82,
+        "name": "minecraft:stone_button",
+        "states": {
+          "button_pressed_bit": 0,
+          "facing_direction": 4
+        },
+        "version": 18168865
+      },
+      {
+        "index": 83,
+        "name": "minecraft:dropper",
+        "states": {
+          "facing_direction": 3,
+          "triggered_bit": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 84,
+        "name": "minecraft:quartz_stairs",
+        "states": {
+          "minecraft:corner": "none",
+          "upside_down_bit": 1,
+          "weirdo_direction": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 85,
+        "name": "minecraft:white_stained_glass_pane",
+        "states": {
+          "minecraft:connection_east": 1,
+          "minecraft:connection_north": 0,
+          "minecraft:connection_south": 0,
+          "minecraft:connection_west": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 86,
+        "name": "minecraft:light_gray_stained_glass_pane",
+        "states": {
+          "minecraft:connection_east": 0,
+          "minecraft:connection_north": 0,
+          "minecraft:connection_south": 1,
+          "minecraft:connection_west": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 87,
+        "name": "minecraft:light_gray_stained_glass_pane",
+        "states": {
+          "minecraft:connection_east": 0,
+          "minecraft:connection_north": 1,
+          "minecraft:connection_south": 0,
+          "minecraft:connection_west": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 88,
+        "name": "minecraft:dark_oak_slab",
+        "states": {
+          "minecraft:vertical_half": "top"
+        },
+        "version": 18168865
+      },
+      {
+        "index": 89,
+        "name": "minecraft:dark_oak_stairs",
+        "states": {
+          "minecraft:corner": "none",
+          "upside_down_bit": 1,
+          "weirdo_direction": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 90,
+        "name": "minecraft:iron_bars",
+        "states": {
+          "minecraft:connection_east": 1,
+          "minecraft:connection_north": 0,
+          "minecraft:connection_south": 1,
+          "minecraft:connection_west": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 91,
+        "name": "minecraft:iron_trapdoor",
+        "states": {
+          "direction": 1,
+          "open_bit": 0,
+          "upside_down_bit": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 92,
+        "name": "minecraft:trapdoor",
+        "states": {
+          "direction": 1,
+          "open_bit": 0,
+          "upside_down_bit": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 93,
+        "name": "minecraft:iron_trapdoor",
+        "states": {
+          "direction": 1,
+          "open_bit": 0,
+          "upside_down_bit": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 94,
+        "name": "minecraft:birch_door",
+        "states": {
+          "door_hinge_bit": 1,
+          "minecraft:cardinal_direction": "north",
+          "open_bit": 0,
+          "upper_block_bit": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 95,
+        "name": "minecraft:iron_door",
+        "states": {
+          "door_hinge_bit": 1,
+          "minecraft:cardinal_direction": "north",
+          "open_bit": 0,
+          "upper_block_bit": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 96,
+        "name": "minecraft:wall_sign",
+        "states": {
+          "facing_direction": 5
+        },
+        "version": 18168865
+      },
+      {
+        "index": 97,
+        "name": "minecraft:birch_door",
+        "states": {
+          "door_hinge_bit": 1,
+          "minecraft:cardinal_direction": "north",
+          "open_bit": 0,
+          "upper_block_bit": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 98,
+        "name": "minecraft:iron_door",
+        "states": {
+          "door_hinge_bit": 1,
+          "minecraft:cardinal_direction": "north",
+          "open_bit": 0,
+          "upper_block_bit": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 99,
+        "name": "minecraft:white_stained_glass_pane",
+        "states": {
+          "minecraft:connection_east": 0,
+          "minecraft:connection_north": 0,
+          "minecraft:connection_south": 0,
+          "minecraft:connection_west": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 100,
+        "name": "minecraft:dark_oak_stairs",
+        "states": {
+          "minecraft:corner": "none",
+          "upside_down_bit": 0,
+          "weirdo_direction": 3
+        },
+        "version": 18168865
+      },
+      {
+        "index": 101,
+        "name": "minecraft:birch_slab",
+        "states": {
+          "minecraft:vertical_half": "top"
+        },
+        "version": 18168865
+      },
+      {
+        "index": 102,
+        "name": "minecraft:iron_bars",
+        "states": {
+          "minecraft:connection_east": 1,
+          "minecraft:connection_north": 0,
+          "minecraft:connection_south": 1,
+          "minecraft:connection_west": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 103,
+        "name": "minecraft:wall_sign",
+        "states": {
+          "facing_direction": 2
+        },
+        "version": 18168865
+      },
+      {
+        "index": 104,
+        "name": "minecraft:acacia_fence",
+        "states": {
+          "minecraft:connection_east": 0,
+          "minecraft:connection_north": 0,
+          "minecraft:connection_south": 0,
+          "minecraft:connection_west": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 105,
+        "name": "minecraft:stone_button",
+        "states": {
+          "button_pressed_bit": 0,
+          "facing_direction": 5
+        },
+        "version": 18168865
+      },
+      {
+        "index": 106,
+        "name": "minecraft:white_stained_glass_pane",
+        "states": {
+          "minecraft:connection_east": 1,
+          "minecraft:connection_north": 1,
+          "minecraft:connection_south": 1,
+          "minecraft:connection_west": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 107,
+        "name": "minecraft:white_stained_glass_pane",
+        "states": {
+          "minecraft:connection_east": 0,
+          "minecraft:connection_north": 1,
+          "minecraft:connection_south": 1,
+          "minecraft:connection_west": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 108,
+        "name": "minecraft:light_gray_stained_glass_pane",
+        "states": {
+          "minecraft:connection_east": 1,
+          "minecraft:connection_north": 0,
+          "minecraft:connection_south": 0,
+          "minecraft:connection_west": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 109,
+        "name": "minecraft:dark_oak_stairs",
+        "states": {
+          "minecraft:corner": "none",
+          "upside_down_bit": 1,
+          "weirdo_direction": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 110,
+        "name": "minecraft:iron_bars",
+        "states": {
+          "minecraft:connection_east": 0,
+          "minecraft:connection_north": 0,
+          "minecraft:connection_south": 1,
+          "minecraft:connection_west": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 111,
+        "name": "minecraft:birch_planks",
+        "states": {},
+        "version": 18168865
+      },
+      {
+        "index": 112,
+        "name": "minecraft:quartz_stairs",
+        "states": {
+          "minecraft:corner": "none",
+          "upside_down_bit": 1,
+          "weirdo_direction": 3
+        },
+        "version": 18168865
+      },
+      {
+        "index": 113,
+        "name": "minecraft:dark_oak_stairs",
+        "states": {
+          "minecraft:corner": "none",
+          "upside_down_bit": 0,
+          "weirdo_direction": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 114,
+        "name": "minecraft:acacia_fence",
+        "states": {
+          "minecraft:connection_east": 1,
+          "minecraft:connection_north": 1,
+          "minecraft:connection_south": 1,
+          "minecraft:connection_west": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 115,
+        "name": "minecraft:birch_stairs",
+        "states": {
+          "minecraft:corner": "none",
+          "upside_down_bit": 0,
+          "weirdo_direction": 3
+        },
+        "version": 18168865
+      },
+      {
+        "index": 116,
+        "name": "minecraft:iron_door",
+        "states": {
+          "door_hinge_bit": 1,
+          "minecraft:cardinal_direction": "east",
+          "open_bit": 1,
+          "upper_block_bit": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 117,
+        "name": "minecraft:light_weighted_pressure_plate",
+        "states": {
+          "redstone_signal": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 118,
+        "name": "minecraft:iron_door",
+        "states": {
+          "door_hinge_bit": 1,
+          "minecraft:cardinal_direction": "east",
+          "open_bit": 1,
+          "upper_block_bit": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 119,
+        "name": "minecraft:lever",
+        "states": {
+          "lever_direction": "north",
+          "open_bit": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 120,
+        "name": "minecraft:redstone_lamp",
+        "states": {},
+        "version": 18168865
+      },
+      {
+        "index": 121,
+        "name": "minecraft:white_stained_glass_pane",
+        "states": {
+          "minecraft:connection_east": 0,
+          "minecraft:connection_north": 0,
+          "minecraft:connection_south": 1,
+          "minecraft:connection_west": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 122,
+        "name": "minecraft:birch_stairs",
+        "states": {
+          "minecraft:corner": "none",
+          "upside_down_bit": 1,
+          "weirdo_direction": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 123,
+        "name": "minecraft:iron_door",
+        "states": {
+          "door_hinge_bit": 0,
+          "minecraft:cardinal_direction": "north",
+          "open_bit": 1,
+          "upper_block_bit": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 124,
+        "name": "minecraft:iron_door",
+        "states": {
+          "door_hinge_bit": 0,
+          "minecraft:cardinal_direction": "north",
+          "open_bit": 1,
+          "upper_block_bit": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 125,
+        "name": "minecraft:gold_block",
+        "states": {},
+        "version": 18168865
+      },
+      {
+        "index": 126,
+        "name": "minecraft:iron_door",
+        "states": {
+          "door_hinge_bit": 1,
+          "minecraft:cardinal_direction": "east",
+          "open_bit": 0,
+          "upper_block_bit": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 127,
+        "name": "minecraft:iron_door",
+        "states": {
+          "door_hinge_bit": 1,
+          "minecraft:cardinal_direction": "east",
+          "open_bit": 0,
+          "upper_block_bit": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 128,
+        "name": "minecraft:green_concrete",
+        "states": {},
+        "version": 18168865
+      },
+      {
+        "index": 129,
+        "name": "minecraft:redstone_torch",
+        "states": {
+          "torch_facing_direction": "north"
+        },
+        "version": 18168865
+      },
+      {
+        "index": 130,
+        "name": "minecraft:quartz_stairs",
+        "states": {
+          "minecraft:corner": "none",
+          "upside_down_bit": 0,
+          "weirdo_direction": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 131,
+        "name": "minecraft:brown_shulker_box",
+        "states": {},
+        "version": 18168865
+      },
+      {
+        "index": 132,
+        "name": "minecraft:birch_stairs",
+        "states": {
+          "minecraft:corner": "none",
+          "upside_down_bit": 1,
+          "weirdo_direction": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 133,
+        "name": "minecraft:iron_door",
+        "states": {
+          "door_hinge_bit": 0,
+          "minecraft:cardinal_direction": "east",
+          "open_bit": 1,
+          "upper_block_bit": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 134,
+        "name": "minecraft:iron_door",
+        "states": {
+          "door_hinge_bit": 0,
+          "minecraft:cardinal_direction": "east",
+          "open_bit": 1,
+          "upper_block_bit": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 135,
+        "name": "minecraft:birch_stairs",
+        "states": {
+          "minecraft:corner": "none",
+          "upside_down_bit": 0,
+          "weirdo_direction": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 136,
+        "name": "minecraft:iron_bars",
+        "states": {
+          "minecraft:connection_east": 0,
+          "minecraft:connection_north": 1,
+          "minecraft:connection_south": 0,
+          "minecraft:connection_west": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 137,
+        "name": "minecraft:end_rod",
+        "states": {
+          "facing_direction": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 138,
+        "name": "minecraft:stone_pressure_plate",
+        "states": {
+          "redstone_signal": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 139,
+        "name": "minecraft:iron_door",
+        "states": {
+          "door_hinge_bit": 0,
+          "minecraft:cardinal_direction": "east",
+          "open_bit": 0,
+          "upper_block_bit": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 140,
+        "name": "minecraft:iron_door",
+        "states": {
+          "door_hinge_bit": 0,
+          "minecraft:cardinal_direction": "east",
+          "open_bit": 0,
+          "upper_block_bit": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 141,
+        "name": "minecraft:lever",
+        "states": {
+          "lever_direction": "north",
+          "open_bit": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 142,
+        "name": "minecraft:spruce_stairs",
+        "states": {
+          "minecraft:corner": "none",
+          "upside_down_bit": 0,
+          "weirdo_direction": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 143,
+        "name": "minecraft:spruce_planks",
+        "states": {},
+        "version": 18168865
+      },
+      {
+        "index": 144,
+        "name": "minecraft:ladder",
+        "states": {
+          "facing_direction": 3
+        },
+        "version": 18168865
+      },
+      {
+        "index": 145,
+        "name": "minecraft:birch_double_slab",
+        "states": {
+          "minecraft:vertical_half": "bottom"
+        },
+        "version": 18168865
+      },
+      {
+        "index": 146,
+        "name": "minecraft:light_gray_stained_glass_pane",
+        "states": {
+          "minecraft:connection_east": 0,
+          "minecraft:connection_north": 0,
+          "minecraft:connection_south": 1,
+          "minecraft:connection_west": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 147,
+        "name": "minecraft:light_gray_stained_glass_pane",
+        "states": {
+          "minecraft:connection_east": 0,
+          "minecraft:connection_north": 1,
+          "minecraft:connection_south": 0,
+          "minecraft:connection_west": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 148,
+        "name": "minecraft:dark_oak_door",
+        "states": {
+          "door_hinge_bit": 1,
+          "minecraft:cardinal_direction": "west",
+          "open_bit": 0,
+          "upper_block_bit": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 149,
+        "name": "minecraft:spruce_stairs",
+        "states": {
+          "minecraft:corner": "inner_right",
+          "upside_down_bit": 1,
+          "weirdo_direction": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 150,
+        "name": "minecraft:dark_oak_door",
+        "states": {
+          "door_hinge_bit": 1,
+          "minecraft:cardinal_direction": "west",
+          "open_bit": 0,
+          "upper_block_bit": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 151,
+        "name": "minecraft:lever",
+        "states": {
+          "lever_direction": "down_north_south",
+          "open_bit": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 152,
+        "name": "minecraft:birch_fence",
+        "states": {
+          "minecraft:connection_east": 1,
+          "minecraft:connection_north": 0,
+          "minecraft:connection_south": 1,
+          "minecraft:connection_west": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 153,
+        "name": "minecraft:birch_fence",
+        "states": {
+          "minecraft:connection_east": 1,
+          "minecraft:connection_north": 1,
+          "minecraft:connection_south": 0,
+          "minecraft:connection_west": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 154,
+        "name": "minecraft:iron_trapdoor",
+        "states": {
+          "direction": 2,
+          "open_bit": 0,
+          "upside_down_bit": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 155,
+        "name": "minecraft:spruce_slab",
+        "states": {
+          "minecraft:vertical_half": "bottom"
+        },
+        "version": 18168865
+      },
+      {
+        "index": 156,
+        "name": "minecraft:spruce_stairs",
+        "states": {
+          "minecraft:corner": "none",
+          "upside_down_bit": 1,
+          "weirdo_direction": 3
+        },
+        "version": 18168865
+      },
+      {
+        "index": 157,
+        "name": "minecraft:spruce_stairs",
+        "states": {
+          "minecraft:corner": "none",
+          "upside_down_bit": 0,
+          "weirdo_direction": 2
+        },
+        "version": 18168865
+      },
+      {
+        "index": 158,
+        "name": "minecraft:pink_shulker_box",
+        "states": {},
+        "version": 18168865
+      },
+      {
+        "index": 159,
+        "name": "minecraft:iron_trapdoor",
+        "states": {
+          "direction": 0,
+          "open_bit": 0,
+          "upside_down_bit": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 160,
+        "name": "minecraft:spruce_stairs",
+        "states": {
+          "minecraft:corner": "outer_left",
+          "upside_down_bit": 0,
+          "weirdo_direction": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 161,
+        "name": "minecraft:brown_stained_glass",
+        "states": {},
+        "version": 18168865
+      },
+      {
+        "index": 162,
+        "name": "minecraft:spruce_stairs",
+        "states": {
+          "minecraft:corner": "inner_left",
+          "upside_down_bit": 1,
+          "weirdo_direction": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 163,
+        "name": "minecraft:lime_shulker_box",
+        "states": {},
+        "version": 18168865
+      },
+      {
+        "index": 164,
+        "name": "minecraft:iron_bars",
+        "states": {
+          "minecraft:connection_east": 1,
+          "minecraft:connection_north": 1,
+          "minecraft:connection_south": 0,
+          "minecraft:connection_west": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 165,
+        "name": "minecraft:spruce_stairs",
+        "states": {
+          "minecraft:corner": "none",
+          "upside_down_bit": 0,
+          "weirdo_direction": 3
+        },
+        "version": 18168865
+      },
+      {
+        "index": 166,
+        "name": "minecraft:spruce_stairs",
+        "states": {
+          "minecraft:corner": "none",
+          "upside_down_bit": 0,
+          "weirdo_direction": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 167,
+        "name": "minecraft:iron_door",
+        "states": {
+          "door_hinge_bit": 0,
+          "minecraft:cardinal_direction": "west",
+          "open_bit": 1,
+          "upper_block_bit": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 168,
+        "name": "minecraft:iron_door",
+        "states": {
+          "door_hinge_bit": 0,
+          "minecraft:cardinal_direction": "west",
+          "open_bit": 1,
+          "upper_block_bit": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 169,
+        "name": "minecraft:birch_stairs",
+        "states": {
+          "minecraft:corner": "none",
+          "upside_down_bit": 0,
+          "weirdo_direction": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 170,
+        "name": "minecraft:spruce_stairs",
+        "states": {
+          "minecraft:corner": "inner_right",
+          "upside_down_bit": 0,
+          "weirdo_direction": 3
+        },
+        "version": 18168865
+      },
+      {
+        "index": 171,
+        "name": "minecraft:spruce_stairs",
+        "states": {
+          "minecraft:corner": "outer_right",
+          "upside_down_bit": 0,
+          "weirdo_direction": 3
+        },
+        "version": 18168865
+      },
+      {
+        "index": 172,
+        "name": "minecraft:light_gray_stained_glass_pane",
+        "states": {
+          "minecraft:connection_east": 1,
+          "minecraft:connection_north": 1,
+          "minecraft:connection_south": 0,
+          "minecraft:connection_west": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 173,
+        "name": "minecraft:light_gray_stained_glass_pane",
+        "states": {
+          "minecraft:connection_east": 1,
+          "minecraft:connection_north": 0,
+          "minecraft:connection_south": 1,
+          "minecraft:connection_west": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 174,
+        "name": "minecraft:light_gray_stained_glass_pane",
+        "states": {
+          "minecraft:connection_east": 0,
+          "minecraft:connection_north": 1,
+          "minecraft:connection_south": 1,
+          "minecraft:connection_west": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 175,
+        "name": "minecraft:iron_door",
+        "states": {
+          "door_hinge_bit": 1,
+          "minecraft:cardinal_direction": "south",
+          "open_bit": 1,
+          "upper_block_bit": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 176,
+        "name": "minecraft:iron_door",
+        "states": {
+          "door_hinge_bit": 1,
+          "minecraft:cardinal_direction": "south",
+          "open_bit": 1,
+          "upper_block_bit": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 177,
+        "name": "minecraft:light_gray_stained_glass_pane",
+        "states": {
+          "minecraft:connection_east": 0,
+          "minecraft:connection_north": 0,
+          "minecraft:connection_south": 0,
+          "minecraft:connection_west": 1
+        },
+        "version": 18168865
+      },
+      {
+        "index": 178,
+        "name": "minecraft:oak_double_slab",
+        "states": {
+          "minecraft:vertical_half": "bottom"
+        },
+        "version": 18168865
+      },
+      {
+        "index": 179,
+        "name": "minecraft:oak_slab",
+        "states": {
+          "minecraft:vertical_half": "top"
+        },
+        "version": 18168865
+      },
+      {
+        "index": 180,
+        "name": "minecraft:oak_stairs",
+        "states": {
+          "minecraft:corner": "none",
+          "upside_down_bit": 1,
+          "weirdo_direction": 3
+        },
+        "version": 18168865
+      },
+      {
+        "index": 181,
+        "name": "minecraft:oak_stairs",
+        "states": {
+          "minecraft:corner": "none",
+          "upside_down_bit": 1,
+          "weirdo_direction": 2
+        },
+        "version": 18168865
+      },
+      {
+        "index": 182,
+        "name": "minecraft:oak_planks",
+        "states": {},
+        "version": 18168865
+      },
+      {
+        "index": 183,
+        "name": "minecraft:iron_trapdoor",
+        "states": {
+          "direction": 0,
+          "open_bit": 0,
+          "upside_down_bit": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 184,
+        "name": "minecraft:iron_trapdoor",
+        "states": {
+          "direction": 3,
+          "open_bit": 0,
+          "upside_down_bit": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 185,
+        "name": "minecraft:enchanting_table",
+        "states": {},
+        "version": 18168865
+      },
+      {
+        "index": 186,
+        "name": "minecraft:trapdoor",
+        "states": {
+          "direction": 1,
+          "open_bit": 1,
+          "upside_down_bit": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 187,
+        "name": "minecraft:wooden_button",
+        "states": {
+          "button_pressed_bit": 0,
+          "facing_direction": 4
+        },
+        "version": 18168865
+      },
+      {
+        "index": 188,
+        "name": "minecraft:frame",
+        "states": {
+          "facing_direction": 4,
+          "item_frame_map_bit": 0,
+          "item_frame_photo_bit": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 189,
+        "name": "minecraft:white_stained_glass_pane",
+        "states": {
+          "minecraft:connection_east": 1,
+          "minecraft:connection_north": 0,
+          "minecraft:connection_south": 1,
+          "minecraft:connection_west": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 190,
+        "name": "minecraft:white_stained_glass_pane",
+        "states": {
+          "minecraft:connection_east": 1,
+          "minecraft:connection_north": 1,
+          "minecraft:connection_south": 0,
+          "minecraft:connection_west": 0
+        },
+        "version": 18168865
+      },
+      {
+        "index": 191,
+        "name": "minecraft:dropper",
+        "states": {
+          "facing_direction": 4,
+          "triggered_bit": 0
+        },
+        "version": 18168865
+      }
+    ],
+    "interactive_summary": {
+      "shulker_box_count": 69,
+      "sign_count": 70,
+      "dropper_count": 28,
+      "hopper_count": 2,
+      "other_interactive_count": 50,
+      "entity_count": 20,
+      "detected_shop_stalls_count": 69
+    },
+    "interactive_blocks": {
+      "shulker_boxes": [
+        {
+          "structure_relative_coord": [
+            9,
+            13,
+            21
+          ],
+          "world_coord": [
+            232,
+            78,
+            290
+          ],
+          "linear_index": 11158,
+          "id": "ShulkerBox",
+          "facing": 2,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            11,
+            13,
+            21
+          ],
+          "world_coord": [
+            234,
+            78,
+            290
+          ],
+          "linear_index": 13526,
+          "id": "ShulkerBox",
+          "facing": 2,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            11,
+            13,
+            23
+          ],
+          "world_coord": [
+            234,
+            78,
+            292
+          ],
+          "linear_index": 13528,
+          "id": "ShulkerBox",
+          "facing": 3,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            11,
+            14,
+            21
+          ],
+          "world_coord": [
+            234,
+            79,
+            290
+          ],
+          "linear_index": 13563,
+          "id": "ShulkerBox",
+          "facing": 2,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            11,
+            14,
+            23
+          ],
+          "world_coord": [
+            234,
+            79,
+            292
+          ],
+          "linear_index": 13565,
+          "id": "ShulkerBox",
+          "facing": 3,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            11,
+            15,
+            21
+          ],
+          "world_coord": [
+            234,
+            80,
+            290
+          ],
+          "linear_index": 13600,
+          "id": "ShulkerBox",
+          "facing": 2,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            11,
+            15,
+            23
+          ],
+          "world_coord": [
+            234,
+            80,
+            292
+          ],
+          "linear_index": 13602,
+          "id": "ShulkerBox",
+          "facing": 3,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            12,
+            13,
+            23
+          ],
+          "world_coord": [
+            235,
+            78,
+            292
+          ],
+          "linear_index": 14712,
+          "id": "ShulkerBox",
+          "facing": 3,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            12,
+            14,
+            23
+          ],
+          "world_coord": [
+            235,
+            79,
+            292
+          ],
+          "linear_index": 14749,
+          "id": "ShulkerBox",
+          "facing": 3,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            12,
+            15,
+            2
+          ],
+          "world_coord": [
+            235,
+            80,
+            271
+          ],
+          "linear_index": 14765,
+          "id": "ShulkerBox",
+          "facing": 4,
+          "item_count": 27
+        },
+        {
+          "structure_relative_coord": [
+            12,
+            15,
+            23
+          ],
+          "world_coord": [
+            235,
+            80,
+            292
+          ],
+          "linear_index": 14786,
+          "id": "ShulkerBox",
+          "facing": 3,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            13,
+            15,
+            2
+          ],
+          "world_coord": [
+            236,
+            80,
+            271
+          ],
+          "linear_index": 15949,
+          "id": "ShulkerBox",
+          "facing": 5,
+          "item_count": 27
+        },
+        {
+          "structure_relative_coord": [
+            17,
+            15,
+            2
+          ],
+          "world_coord": [
+            240,
+            80,
+            271
+          ],
+          "linear_index": 20685,
+          "id": "ShulkerBox",
+          "facing": 4,
+          "item_count": 27
+        },
+        {
+          "structure_relative_coord": [
+            18,
+            15,
+            2
+          ],
+          "world_coord": [
+            241,
+            80,
+            271
+          ],
+          "linear_index": 21869,
+          "id": "ShulkerBox",
+          "facing": 5,
+          "item_count": 6
+        },
+        {
+          "structure_relative_coord": [
+            20,
+            13,
+            15
+          ],
+          "world_coord": [
+            243,
+            78,
+            284
+          ],
+          "linear_index": 24176,
+          "id": "ShulkerBox",
+          "facing": 2,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            20,
+            14,
+            15
+          ],
+          "world_coord": [
+            243,
+            79,
+            284
+          ],
+          "linear_index": 24213,
+          "id": "ShulkerBox",
+          "facing": 2,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            20,
+            15,
+            15
+          ],
+          "world_coord": [
+            243,
+            80,
+            284
+          ],
+          "linear_index": 24250,
+          "id": "ShulkerBox",
+          "facing": 2,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            21,
+            3,
+            2
+          ],
+          "world_coord": [
+            244,
+            68,
+            271
+          ],
+          "linear_index": 24977,
+          "id": "ShulkerBox",
+          "facing": 4,
+          "item_count": 27
+        },
+        {
+          "structure_relative_coord": [
+            22,
+            3,
+            2
+          ],
+          "world_coord": [
+            245,
+            68,
+            271
+          ],
+          "linear_index": 26161,
+          "id": "ShulkerBox",
+          "facing": 5,
+          "item_count": 27
+        },
+        {
+          "structure_relative_coord": [
+            22,
+            13,
+            7
+          ],
+          "world_coord": [
+            245,
+            78,
+            276
+          ],
+          "linear_index": 26536,
+          "id": "ShulkerBox",
+          "facing": 5,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            22,
+            13,
+            8
+          ],
+          "world_coord": [
+            245,
+            78,
+            277
+          ],
+          "linear_index": 26537,
+          "id": "ShulkerBox",
+          "facing": 5,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            22,
+            13,
+            20
+          ],
+          "world_coord": [
+            245,
+            78,
+            289
+          ],
+          "linear_index": 26549,
+          "id": "ShulkerBox",
+          "facing": 5,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            22,
+            13,
+            21
+          ],
+          "world_coord": [
+            245,
+            78,
+            290
+          ],
+          "linear_index": 26550,
+          "id": "ShulkerBox",
+          "facing": 5,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            22,
+            13,
+            25
+          ],
+          "world_coord": [
+            245,
+            78,
+            294
+          ],
+          "linear_index": 26554,
+          "id": "ShulkerBox",
+          "facing": 5,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            22,
+            13,
+            26
+          ],
+          "world_coord": [
+            245,
+            78,
+            295
+          ],
+          "linear_index": 26555,
+          "id": "ShulkerBox",
+          "facing": 5,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            22,
+            14,
+            7
+          ],
+          "world_coord": [
+            245,
+            79,
+            276
+          ],
+          "linear_index": 26573,
+          "id": "ShulkerBox",
+          "facing": 5,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            22,
+            14,
+            8
+          ],
+          "world_coord": [
+            245,
+            79,
+            277
+          ],
+          "linear_index": 26574,
+          "id": "ShulkerBox",
+          "facing": 5,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            22,
+            14,
+            20
+          ],
+          "world_coord": [
+            245,
+            79,
+            289
+          ],
+          "linear_index": 26586,
+          "id": "ShulkerBox",
+          "facing": 5,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            22,
+            14,
+            21
+          ],
+          "world_coord": [
+            245,
+            79,
+            290
+          ],
+          "linear_index": 26587,
+          "id": "ShulkerBox",
+          "facing": 5,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            22,
+            14,
+            25
+          ],
+          "world_coord": [
+            245,
+            79,
+            294
+          ],
+          "linear_index": 26591,
+          "id": "ShulkerBox",
+          "facing": 5,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            22,
+            14,
+            26
+          ],
+          "world_coord": [
+            245,
+            79,
+            295
+          ],
+          "linear_index": 26592,
+          "id": "ShulkerBox",
+          "facing": 5,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            22,
+            15,
+            7
+          ],
+          "world_coord": [
+            245,
+            80,
+            276
+          ],
+          "linear_index": 26610,
+          "id": "ShulkerBox",
+          "facing": 5,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            22,
+            15,
+            8
+          ],
+          "world_coord": [
+            245,
+            80,
+            277
+          ],
+          "linear_index": 26611,
+          "id": "ShulkerBox",
+          "facing": 5,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            22,
+            15,
+            20
+          ],
+          "world_coord": [
+            245,
+            80,
+            289
+          ],
+          "linear_index": 26623,
+          "id": "ShulkerBox",
+          "facing": 5,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            22,
+            15,
+            21
+          ],
+          "world_coord": [
+            245,
+            80,
+            290
+          ],
+          "linear_index": 26624,
+          "id": "ShulkerBox",
+          "facing": 5,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            22,
+            15,
+            25
+          ],
+          "world_coord": [
+            245,
+            80,
+            294
+          ],
+          "linear_index": 26628,
+          "id": "ShulkerBox",
+          "facing": 5,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            22,
+            15,
+            26
+          ],
+          "world_coord": [
+            245,
+            80,
+            295
+          ],
+          "linear_index": 26629,
+          "id": "ShulkerBox",
+          "facing": 5,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            24,
+            3,
+            2
+          ],
+          "world_coord": [
+            247,
+            68,
+            271
+          ],
+          "linear_index": 28529,
+          "id": "ShulkerBox",
+          "facing": 4,
+          "item_count": 27
+        },
+        {
+          "structure_relative_coord": [
+            25,
+            3,
+            2
+          ],
+          "world_coord": [
+            248,
+            68,
+            271
+          ],
+          "linear_index": 29713,
+          "id": "ShulkerBox",
+          "facing": 5,
+          "item_count": 6
+        },
+        {
+          "structure_relative_coord": [
+            27,
+            1,
+            2
+          ],
+          "world_coord": [
+            250,
+            66,
+            271
+          ],
+          "linear_index": 32007,
+          "id": "ShulkerBox",
+          "facing": 3,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            27,
+            2,
+            2
+          ],
+          "world_coord": [
+            250,
+            67,
+            271
+          ],
+          "linear_index": 32044,
+          "id": "ShulkerBox",
+          "facing": 3,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            27,
+            3,
+            2
+          ],
+          "world_coord": [
+            250,
+            68,
+            271
+          ],
+          "linear_index": 32081,
+          "id": "ShulkerBox",
+          "facing": 3,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            3,
+            1,
+            11
+          ],
+          "world_coord": [
+            226,
+            66,
+            280
+          ],
+          "linear_index": 3600,
+          "id": "ShulkerBox",
+          "facing": 1,
+          "item_count": 19
+        },
+        {
+          "structure_relative_coord": [
+            31,
+            1,
+            6
+          ],
+          "world_coord": [
+            254,
+            66,
+            275
+          ],
+          "linear_index": 36747,
+          "id": "ShulkerBox",
+          "facing": 4,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            31,
+            2,
+            6
+          ],
+          "world_coord": [
+            254,
+            67,
+            275
+          ],
+          "linear_index": 36784,
+          "id": "ShulkerBox",
+          "facing": 4,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            3,
+            3,
+            19
+          ],
+          "world_coord": [
+            226,
+            68,
+            288
+          ],
+          "linear_index": 3682,
+          "id": "ShulkerBox",
+          "facing": 2,
+          "item_count": 27
+        },
+        {
+          "structure_relative_coord": [
+            31,
+            3,
+            6
+          ],
+          "world_coord": [
+            254,
+            68,
+            275
+          ],
+          "linear_index": 36821,
+          "id": "ShulkerBox",
+          "facing": 4,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            31,
+            3,
+            19
+          ],
+          "world_coord": [
+            254,
+            68,
+            288
+          ],
+          "linear_index": 36834,
+          "id": "ShulkerBox",
+          "facing": 2,
+          "item_count": 27
+        },
+        {
+          "structure_relative_coord": [
+            3,
+            13,
+            10
+          ],
+          "world_coord": [
+            226,
+            78,
+            279
+          ],
+          "linear_index": 4043,
+          "id": "ShulkerBox",
+          "facing": 5,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            3,
+            13,
+            15
+          ],
+          "world_coord": [
+            226,
+            78,
+            284
+          ],
+          "linear_index": 4048,
+          "id": "ShulkerBox",
+          "facing": 5,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            3,
+            13,
+            20
+          ],
+          "world_coord": [
+            226,
+            78,
+            289
+          ],
+          "linear_index": 4053,
+          "id": "ShulkerBox",
+          "facing": 5,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            3,
+            13,
+            23
+          ],
+          "world_coord": [
+            226,
+            78,
+            292
+          ],
+          "linear_index": 4056,
+          "id": "ShulkerBox",
+          "facing": 5,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            3,
+            13,
+            26
+          ],
+          "world_coord": [
+            226,
+            78,
+            295
+          ],
+          "linear_index": 4059,
+          "id": "ShulkerBox",
+          "facing": 5,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            3,
+            14,
+            10
+          ],
+          "world_coord": [
+            226,
+            79,
+            279
+          ],
+          "linear_index": 4080,
+          "id": "ShulkerBox",
+          "facing": 5,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            3,
+            14,
+            15
+          ],
+          "world_coord": [
+            226,
+            79,
+            284
+          ],
+          "linear_index": 4085,
+          "id": "ShulkerBox",
+          "facing": 5,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            3,
+            14,
+            20
+          ],
+          "world_coord": [
+            226,
+            79,
+            289
+          ],
+          "linear_index": 4090,
+          "id": "ShulkerBox",
+          "facing": 5,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            3,
+            14,
+            23
+          ],
+          "world_coord": [
+            226,
+            79,
+            292
+          ],
+          "linear_index": 4093,
+          "id": "ShulkerBox",
+          "facing": 5,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            3,
+            14,
+            26
+          ],
+          "world_coord": [
+            226,
+            79,
+            295
+          ],
+          "linear_index": 4096,
+          "id": "ShulkerBox",
+          "facing": 5,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            3,
+            15,
+            10
+          ],
+          "world_coord": [
+            226,
+            80,
+            279
+          ],
+          "linear_index": 4117,
+          "id": "ShulkerBox",
+          "facing": 5,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            3,
+            15,
+            15
+          ],
+          "world_coord": [
+            226,
+            80,
+            284
+          ],
+          "linear_index": 4122,
+          "id": "ShulkerBox",
+          "facing": 5,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            3,
+            15,
+            20
+          ],
+          "world_coord": [
+            226,
+            80,
+            289
+          ],
+          "linear_index": 4127,
+          "id": "ShulkerBox",
+          "facing": 5,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            3,
+            15,
+            23
+          ],
+          "world_coord": [
+            226,
+            80,
+            292
+          ],
+          "linear_index": 4130,
+          "id": "ShulkerBox",
+          "facing": 5,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            3,
+            15,
+            26
+          ],
+          "world_coord": [
+            226,
+            80,
+            295
+          ],
+          "linear_index": 4133,
+          "id": "ShulkerBox",
+          "facing": 5,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            4,
+            1,
+            9
+          ],
+          "world_coord": [
+            227,
+            66,
+            278
+          ],
+          "linear_index": 4782,
+          "id": "ShulkerBox",
+          "facing": 2,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            5,
+            13,
+            21
+          ],
+          "world_coord": [
+            228,
+            78,
+            290
+          ],
+          "linear_index": 6422,
+          "id": "ShulkerBox",
+          "facing": 2,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            5,
+            14,
+            21
+          ],
+          "world_coord": [
+            228,
+            79,
+            290
+          ],
+          "linear_index": 6459,
+          "id": "ShulkerBox",
+          "facing": 2,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            5,
+            15,
+            21
+          ],
+          "world_coord": [
+            228,
+            80,
+            290
+          ],
+          "linear_index": 6496,
+          "id": "ShulkerBox",
+          "facing": 2,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            6,
+            1,
+            9
+          ],
+          "world_coord": [
+            229,
+            66,
+            278
+          ],
+          "linear_index": 7150,
+          "id": "ShulkerBox",
+          "facing": 2,
+          "item_count": 0
+        },
+        {
+          "structure_relative_coord": [
+            7,
+            13,
+            21
+          ],
+          "world_coord": [
+            230,
+            78,
+            290
+          ],
+          "linear_index": 8790,
+          "id": "ShulkerBox",
+          "facing": 2,
+          "item_count": 0
+        }
+      ],
+      "signs": [
+        {
+          "structure_relative_coord": [
+            8,
+            17,
+            7
+          ],
+          "world_coord": [
+            231,
+            82,
+            276
+          ],
+          "linear_index": 10108,
+          "id": "Sign",
+          "text": "\nConference\nRoom\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            9,
+            1,
+            21
+          ],
+          "world_coord": [
+            232,
+            66,
+            290
+          ],
+          "linear_index": 10714,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            9,
+            1,
+            24
+          ],
+          "world_coord": [
+            232,
+            66,
+            293
+          ],
+          "linear_index": 10717,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            9,
+            3,
+            7
+          ],
+          "world_coord": [
+            232,
+            68,
+            276
+          ],
+          "linear_index": 10774,
+          "id": "Sign",
+          "text": "\nBathroom\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            9,
+            3,
+            11
+          ],
+          "world_coord": [
+            232,
+            68,
+            280
+          ],
+          "linear_index": 10778,
+          "id": "Sign",
+          "text": "\nATM&Tickets\nmachine\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            10,
+            1,
+            11
+          ],
+          "world_coord": [
+            233,
+            66,
+            280
+          ],
+          "linear_index": 11888,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            10,
+            1,
+            16
+          ],
+          "world_coord": [
+            233,
+            66,
+            285
+          ],
+          "linear_index": 11893,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            11,
+            4,
+            15
+          ],
+          "world_coord": [
+            234,
+            69,
+            284
+          ],
+          "linear_index": 13187,
+          "id": "Sign",
+          "text": "\nTeller\n1\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            12,
+            1,
+            11
+          ],
+          "world_coord": [
+            235,
+            66,
+            280
+          ],
+          "linear_index": 14256,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            12,
+            1,
+            16
+          ],
+          "world_coord": [
+            235,
+            66,
+            285
+          ],
+          "linear_index": 14261,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            12,
+            3,
+            6
+          ],
+          "world_coord": [
+            235,
+            68,
+            275
+          ],
+          "linear_index": 14325,
+          "id": "Sign",
+          "text": "\nTreasury&\nStrong Room\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            12,
+            3,
+            28
+          ],
+          "world_coord": [
+            235,
+            68,
+            297
+          ],
+          "linear_index": 14347,
+          "id": "Sign",
+          "text": "\nATM\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            13,
+            1,
+            21
+          ],
+          "world_coord": [
+            236,
+            66,
+            290
+          ],
+          "linear_index": 15450,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            13,
+            1,
+            24
+          ],
+          "world_coord": [
+            236,
+            66,
+            293
+          ],
+          "linear_index": 15453,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            14,
+            1,
+            11
+          ],
+          "world_coord": [
+            237,
+            66,
+            280
+          ],
+          "linear_index": 16624,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            14,
+            1,
+            17
+          ],
+          "world_coord": [
+            237,
+            66,
+            286
+          ],
+          "linear_index": 16630,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            14,
+            13,
+            2
+          ],
+          "world_coord": [
+            237,
+            78,
+            271
+          ],
+          "linear_index": 17059,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            14,
+            13,
+            9
+          ],
+          "world_coord": [
+            237,
+            78,
+            278
+          ],
+          "linear_index": 17066,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            14,
+            13,
+            11
+          ],
+          "world_coord": [
+            237,
+            78,
+            280
+          ],
+          "linear_index": 17068,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            14,
+            13,
+            13
+          ],
+          "world_coord": [
+            237,
+            78,
+            282
+          ],
+          "linear_index": 17070,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            14,
+            13,
+            15
+          ],
+          "world_coord": [
+            237,
+            78,
+            284
+          ],
+          "linear_index": 17072,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            15,
+            4,
+            15
+          ],
+          "world_coord": [
+            238,
+            69,
+            284
+          ],
+          "linear_index": 17923,
+          "id": "Sign",
+          "text": "\nTeller\n2\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            15,
+            13,
+            3
+          ],
+          "world_coord": [
+            238,
+            78,
+            272
+          ],
+          "linear_index": 18244,
+          "id": "Sign",
+          "text": "\nRecycle\nBin\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            16,
+            1,
+            11
+          ],
+          "world_coord": [
+            239,
+            66,
+            280
+          ],
+          "linear_index": 18992,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            16,
+            1,
+            17
+          ],
+          "world_coord": [
+            239,
+            66,
+            286
+          ],
+          "linear_index": 18998,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            16,
+            13,
+            2
+          ],
+          "world_coord": [
+            239,
+            78,
+            271
+          ],
+          "linear_index": 19427,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            16,
+            15,
+            15
+          ],
+          "world_coord": [
+            239,
+            80,
+            284
+          ],
+          "linear_index": 19514,
+          "id": "Sign",
+          "text": "\nCEO\nMr. steve2443\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            17,
+            13,
+            19
+          ],
+          "world_coord": [
+            240,
+            78,
+            288
+          ],
+          "linear_index": 20628,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            17,
+            17,
+            7
+          ],
+          "world_coord": [
+            240,
+            82,
+            276
+          ],
+          "linear_index": 20764,
+          "id": "Sign",
+          "text": "\nCEO\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            18,
+            1,
+            2
+          ],
+          "world_coord": [
+            241,
+            66,
+            271
+          ],
+          "linear_index": 21351,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            18,
+            1,
+            11
+          ],
+          "world_coord": [
+            241,
+            66,
+            280
+          ],
+          "linear_index": 21360,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            18,
+            1,
+            16
+          ],
+          "world_coord": [
+            241,
+            66,
+            285
+          ],
+          "linear_index": 21365,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            18,
+            13,
+            18
+          ],
+          "world_coord": [
+            241,
+            78,
+            287
+          ],
+          "linear_index": 21811,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            18,
+            13,
+            20
+          ],
+          "world_coord": [
+            241,
+            78,
+            289
+          ],
+          "linear_index": 21813,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            19,
+            1,
+            3
+          ],
+          "world_coord": [
+            242,
+            66,
+            272
+          ],
+          "linear_index": 22536,
+          "id": "Sign",
+          "text": "\nRecycle\nBin\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            19,
+            4,
+            15
+          ],
+          "world_coord": [
+            242,
+            69,
+            284
+          ],
+          "linear_index": 22659,
+          "id": "Sign",
+          "text": "\nTeller\n3\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            19,
+            13,
+            19
+          ],
+          "world_coord": [
+            242,
+            78,
+            288
+          ],
+          "linear_index": 22996,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            20,
+            1,
+            2
+          ],
+          "world_coord": [
+            243,
+            66,
+            271
+          ],
+          "linear_index": 23719,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            20,
+            1,
+            11
+          ],
+          "world_coord": [
+            243,
+            66,
+            280
+          ],
+          "linear_index": 23728,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            20,
+            1,
+            16
+          ],
+          "world_coord": [
+            243,
+            66,
+            285
+          ],
+          "linear_index": 23733,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            20,
+            17,
+            4
+          ],
+          "world_coord": [
+            243,
+            82,
+            273
+          ],
+          "linear_index": 24313,
+          "id": "Sign",
+          "text": "\nOffice\nRoom\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            20,
+            17,
+            5
+          ],
+          "world_coord": [
+            243,
+            82,
+            274
+          ],
+          "linear_index": 24314,
+          "id": "Sign",
+          "text": "\nOffice\nRoom\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            21,
+            1,
+            21
+          ],
+          "world_coord": [
+            244,
+            66,
+            290
+          ],
+          "linear_index": 24922,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            21,
+            1,
+            24
+          ],
+          "world_coord": [
+            244,
+            66,
+            293
+          ],
+          "linear_index": 24925,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            22,
+            1,
+            11
+          ],
+          "world_coord": [
+            245,
+            66,
+            280
+          ],
+          "linear_index": 26096,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            22,
+            1,
+            17
+          ],
+          "world_coord": [
+            245,
+            66,
+            286
+          ],
+          "linear_index": 26102,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            22,
+            3,
+            28
+          ],
+          "world_coord": [
+            245,
+            68,
+            297
+          ],
+          "linear_index": 26187,
+          "id": "Sign",
+          "text": "\nATM\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            23,
+            4,
+            15
+          ],
+          "world_coord": [
+            246,
+            69,
+            284
+          ],
+          "linear_index": 27395,
+          "id": "Sign",
+          "text": "\nTeller\n4\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            24,
+            1,
+            11
+          ],
+          "world_coord": [
+            247,
+            66,
+            280
+          ],
+          "linear_index": 28464,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            24,
+            1,
+            17
+          ],
+          "world_coord": [
+            247,
+            66,
+            286
+          ],
+          "linear_index": 28470,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            25,
+            1,
+            21
+          ],
+          "world_coord": [
+            248,
+            66,
+            290
+          ],
+          "linear_index": 29658,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            25,
+            1,
+            24
+          ],
+          "world_coord": [
+            248,
+            66,
+            293
+          ],
+          "linear_index": 29661,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            26,
+            1,
+            11
+          ],
+          "world_coord": [
+            249,
+            66,
+            280
+          ],
+          "linear_index": 30832,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            26,
+            1,
+            16
+          ],
+          "world_coord": [
+            249,
+            66,
+            285
+          ],
+          "linear_index": 30837,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            26,
+            1,
+            21
+          ],
+          "world_coord": [
+            249,
+            66,
+            290
+          ],
+          "linear_index": 30842,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            26,
+            1,
+            24
+          ],
+          "world_coord": [
+            249,
+            66,
+            293
+          ],
+          "linear_index": 30845,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            27,
+            4,
+            15
+          ],
+          "world_coord": [
+            250,
+            69,
+            284
+          ],
+          "linear_index": 32131,
+          "id": "Sign",
+          "text": "\nTeller\n5\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            28,
+            1,
+            11
+          ],
+          "world_coord": [
+            251,
+            66,
+            280
+          ],
+          "linear_index": 33200,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            28,
+            1,
+            16
+          ],
+          "world_coord": [
+            251,
+            66,
+            285
+          ],
+          "linear_index": 33205,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            30,
+            1,
+            21
+          ],
+          "world_coord": [
+            253,
+            66,
+            290
+          ],
+          "linear_index": 35578,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            30,
+            1,
+            24
+          ],
+          "world_coord": [
+            253,
+            66,
+            293
+          ],
+          "linear_index": 35581,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            30,
+            3,
+            15
+          ],
+          "world_coord": [
+            253,
+            68,
+            284
+          ],
+          "linear_index": 35646,
+          "id": "Sign",
+          "text": "DO NOT ENTER!\nRestricted\nAccess\nPersonnel only\n"
+        },
+        {
+          "structure_relative_coord": [
+            4,
+            1,
+            21
+          ],
+          "world_coord": [
+            227,
+            66,
+            290
+          ],
+          "linear_index": 4794,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            4,
+            1,
+            24
+          ],
+          "world_coord": [
+            227,
+            66,
+            293
+          ],
+          "linear_index": 4797,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            4,
+            3,
+            6
+          ],
+          "world_coord": [
+            227,
+            68,
+            275
+          ],
+          "linear_index": 4853,
+          "id": "Sign",
+          "text": "\nWC\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            4,
+            3,
+            15
+          ],
+          "world_coord": [
+            227,
+            68,
+            284
+          ],
+          "linear_index": 4862,
+          "id": "Sign",
+          "text": "\nATM\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            6,
+            3,
+            6
+          ],
+          "world_coord": [
+            229,
+            68,
+            275
+          ],
+          "linear_index": 7221,
+          "id": "Sign",
+          "text": "\nWC\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            7,
+            3,
+            15
+          ],
+          "world_coord": [
+            230,
+            68,
+            284
+          ],
+          "linear_index": 8414,
+          "id": "Sign",
+          "text": "\nTickets\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            8,
+            1,
+            21
+          ],
+          "world_coord": [
+            231,
+            66,
+            290
+          ],
+          "linear_index": 9530,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        },
+        {
+          "structure_relative_coord": [
+            8,
+            1,
+            24
+          ],
+          "world_coord": [
+            231,
+            66,
+            293
+          ],
+          "linear_index": 9533,
+          "id": "Sign",
+          "text": "\n\n\n\n"
+        }
+      ],
+      "droppers": [
+        {
+          "structure_relative_coord": [
+            12,
+            1,
+            27
+          ],
+          "world_coord": [
+            235,
+            66,
+            296
+          ],
+          "linear_index": 14272,
+          "id": "Dropper"
+        },
+        {
+          "structure_relative_coord": [
+            12,
+            2,
+            26
+          ],
+          "world_coord": [
+            235,
+            67,
+            295
+          ],
+          "linear_index": 14308,
+          "id": "Dropper"
+        },
+        {
+          "structure_relative_coord": [
+            12,
+            13,
+            2
+          ],
+          "world_coord": [
+            235,
+            78,
+            271
+          ],
+          "linear_index": 14691,
+          "id": "Dropper"
+        },
+        {
+          "structure_relative_coord": [
+            12,
+            14,
+            2
+          ],
+          "world_coord": [
+            235,
+            79,
+            271
+          ],
+          "linear_index": 14728,
+          "id": "Dropper"
+        },
+        {
+          "structure_relative_coord": [
+            13,
+            13,
+            2
+          ],
+          "world_coord": [
+            236,
+            78,
+            271
+          ],
+          "linear_index": 15875,
+          "id": "Dropper"
+        },
+        {
+          "structure_relative_coord": [
+            13,
+            14,
+            2
+          ],
+          "world_coord": [
+            236,
+            79,
+            271
+          ],
+          "linear_index": 15912,
+          "id": "Dropper"
+        },
+        {
+          "structure_relative_coord": [
+            17,
+            13,
+            2
+          ],
+          "world_coord": [
+            240,
+            78,
+            271
+          ],
+          "linear_index": 20611,
+          "id": "Dropper"
+        },
+        {
+          "structure_relative_coord": [
+            17,
+            14,
+            2
+          ],
+          "world_coord": [
+            240,
+            79,
+            271
+          ],
+          "linear_index": 20648,
+          "id": "Dropper"
+        },
+        {
+          "structure_relative_coord": [
+            18,
+            13,
+            2
+          ],
+          "world_coord": [
+            241,
+            78,
+            271
+          ],
+          "linear_index": 21795,
+          "id": "Dropper"
+        },
+        {
+          "structure_relative_coord": [
+            18,
+            14,
+            2
+          ],
+          "world_coord": [
+            241,
+            79,
+            271
+          ],
+          "linear_index": 21832,
+          "id": "Dropper"
+        },
+        {
+          "structure_relative_coord": [
+            21,
+            1,
+            2
+          ],
+          "world_coord": [
+            244,
+            66,
+            271
+          ],
+          "linear_index": 24903,
+          "id": "Dropper"
+        },
+        {
+          "structure_relative_coord": [
+            21,
+            2,
+            2
+          ],
+          "world_coord": [
+            244,
+            67,
+            271
+          ],
+          "linear_index": 24940,
+          "id": "Dropper"
+        },
+        {
+          "structure_relative_coord": [
+            22,
+            1,
+            2
+          ],
+          "world_coord": [
+            245,
+            66,
+            271
+          ],
+          "linear_index": 26087,
+          "id": "Dropper"
+        },
+        {
+          "structure_relative_coord": [
+            22,
+            1,
+            27
+          ],
+          "world_coord": [
+            245,
+            66,
+            296
+          ],
+          "linear_index": 26112,
+          "id": "Dropper"
+        },
+        {
+          "structure_relative_coord": [
+            22,
+            2,
+            2
+          ],
+          "world_coord": [
+            245,
+            67,
+            271
+          ],
+          "linear_index": 26124,
+          "id": "Dropper"
+        },
+        {
+          "structure_relative_coord": [
+            22,
+            2,
+            26
+          ],
+          "world_coord": [
+            245,
+            67,
+            295
+          ],
+          "linear_index": 26148,
+          "id": "Dropper"
+        },
+        {
+          "structure_relative_coord": [
+            24,
+            1,
+            2
+          ],
+          "world_coord": [
+            247,
+            66,
+            271
+          ],
+          "linear_index": 28455,
+          "id": "Dropper"
+        },
+        {
+          "structure_relative_coord": [
+            24,
+            2,
+            2
+          ],
+          "world_coord": [
+            247,
+            67,
+            271
+          ],
+          "linear_index": 28492,
+          "id": "Dropper"
+        },
+        {
+          "structure_relative_coord": [
+            25,
+            1,
+            2
+          ],
+          "world_coord": [
+            248,
+            66,
+            271
+          ],
+          "linear_index": 29639,
+          "id": "Dropper"
+        },
+        {
+          "structure_relative_coord": [
+            25,
+            2,
+            2
+          ],
+          "world_coord": [
+            248,
+            67,
+            271
+          ],
+          "linear_index": 29676,
+          "id": "Dropper"
+        },
+        {
+          "structure_relative_coord": [
+            3,
+            1,
+            19
+          ],
+          "world_coord": [
+            226,
+            66,
+            288
+          ],
+          "linear_index": 3608,
+          "id": "Dropper"
+        },
+        {
+          "structure_relative_coord": [
+            3,
+            2,
+            19
+          ],
+          "world_coord": [
+            226,
+            67,
+            288
+          ],
+          "linear_index": 3645,
+          "id": "Dropper"
+        },
+        {
+          "structure_relative_coord": [
+            31,
+            1,
+            19
+          ],
+          "world_coord": [
+            254,
+            66,
+            288
+          ],
+          "linear_index": 36760,
+          "id": "Dropper"
+        },
+        {
+          "structure_relative_coord": [
+            31,
+            2,
+            19
+          ],
+          "world_coord": [
+            254,
+            67,
+            288
+          ],
+          "linear_index": 36797,
+          "id": "Dropper"
+        },
+        {
+          "structure_relative_coord": [
+            4,
+            1,
+            14
+          ],
+          "world_coord": [
+            227,
+            66,
+            283
+          ],
+          "linear_index": 4787,
+          "id": "Dropper"
+        },
+        {
+          "structure_relative_coord": [
+            4,
+            2,
+            13
+          ],
+          "world_coord": [
+            227,
+            67,
+            282
+          ],
+          "linear_index": 4823,
+          "id": "Dropper"
+        },
+        {
+          "structure_relative_coord": [
+            7,
+            1,
+            14
+          ],
+          "world_coord": [
+            230,
+            66,
+            283
+          ],
+          "linear_index": 8339,
+          "id": "Dropper"
+        },
+        {
+          "structure_relative_coord": [
+            7,
+            2,
+            14
+          ],
+          "world_coord": [
+            230,
+            67,
+            283
+          ],
+          "linear_index": 8376,
+          "id": "Dropper"
+        }
+      ],
+      "hoppers": [
+        {
+          "structure_relative_coord": [
+            3,
+            1,
+            9
+          ],
+          "world_coord": [
+            226,
+            66,
+            278
+          ],
+          "linear_index": 3598,
+          "id": "Hopper"
+        },
+        {
+          "structure_relative_coord": [
+            5,
+            1,
+            9
+          ],
+          "world_coord": [
+            228,
+            66,
+            278
+          ],
+          "linear_index": 5966,
+          "id": "Hopper"
+        }
+      ],
+      "doors_and_trapdoors": [],
+      "other_interactive": [
+        {
+          "structure_relative_coord": [
+            10,
+            14,
+            2
+          ],
+          "world_coord": [
+            233,
+            79,
+            271
+          ],
+          "linear_index": 12360,
+          "id": "FlowerPot"
+        },
+        {
+          "structure_relative_coord": [
+            11,
+            3,
+            28
+          ],
+          "world_coord": [
+            234,
+            68,
+            297
+          ],
+          "linear_index": 13163,
+          "id": "ItemFrame"
+        },
+        {
+          "structure_relative_coord": [
+            11,
+            15,
+            28
+          ],
+          "world_coord": [
+            234,
+            80,
+            297
+          ],
+          "linear_index": 13607,
+          "id": "ItemFrame"
+        },
+        {
+          "structure_relative_coord": [
+            12,
+            14,
+            9
+          ],
+          "world_coord": [
+            235,
+            79,
+            278
+          ],
+          "linear_index": 14735,
+          "id": "FlowerPot"
+        },
+        {
+          "structure_relative_coord": [
+            12,
+            14,
+            21
+          ],
+          "world_coord": [
+            235,
+            79,
+            290
+          ],
+          "linear_index": 14747,
+          "id": "FlowerPot"
+        },
+        {
+          "structure_relative_coord": [
+            12,
+            15,
+            3
+          ],
+          "world_coord": [
+            235,
+            80,
+            272
+          ],
+          "linear_index": 14766,
+          "id": "ItemFrame"
+        },
+        {
+          "structure_relative_coord": [
+            13,
+            15,
+            3
+          ],
+          "world_coord": [
+            236,
+            80,
+            272
+          ],
+          "linear_index": 15950,
+          "id": "ItemFrame"
+        },
+        {
+          "structure_relative_coord": [
+            14,
+            3,
+            28
+          ],
+          "world_coord": [
+            237,
+            68,
+            297
+          ],
+          "linear_index": 16715,
+          "id": "ItemFrame"
+        },
+        {
+          "structure_relative_coord": [
+            14,
+            15,
+            28
+          ],
+          "world_coord": [
+            237,
+            80,
+            297
+          ],
+          "linear_index": 17159,
+          "id": "ItemFrame"
+        },
+        {
+          "structure_relative_coord": [
+            15,
+            13,
+            2
+          ],
+          "world_coord": [
+            238,
+            78,
+            271
+          ],
+          "linear_index": 18243,
+          "id": "Cauldron"
+        },
+        {
+          "structure_relative_coord": [
+            17,
+            3,
+            28
+          ],
+          "world_coord": [
+            240,
+            68,
+            297
+          ],
+          "linear_index": 20267,
+          "id": "ItemFrame"
+        },
+        {
+          "structure_relative_coord": [
+            17,
+            15,
+            3
+          ],
+          "world_coord": [
+            240,
+            80,
+            272
+          ],
+          "linear_index": 20686,
+          "id": "ItemFrame"
+        },
+        {
+          "structure_relative_coord": [
+            18,
+            15,
+            3
+          ],
+          "world_coord": [
+            241,
+            80,
+            272
+          ],
+          "linear_index": 21870,
+          "id": "ItemFrame"
+        },
+        {
+          "structure_relative_coord": [
+            19,
+            1,
+            2
+          ],
+          "world_coord": [
+            242,
+            66,
+            271
+          ],
+          "linear_index": 22535,
+          "id": "Cauldron"
+        },
+        {
+          "structure_relative_coord": [
+            20,
+            3,
+            28
+          ],
+          "world_coord": [
+            243,
+            68,
+            297
+          ],
+          "linear_index": 23819,
+          "id": "ItemFrame"
+        },
+        {
+          "structure_relative_coord": [
+            20,
+            14,
+            2
+          ],
+          "world_coord": [
+            243,
+            79,
+            271
+          ],
+          "linear_index": 24200,
+          "id": "FlowerPot"
+        },
+        {
+          "structure_relative_coord": [
+            20,
+            14,
+            7
+          ],
+          "world_coord": [
+            243,
+            79,
+            276
+          ],
+          "linear_index": 24205,
+          "id": "FlowerPot"
+        },
+        {
+          "structure_relative_coord": [
+            20,
+            15,
+            28
+          ],
+          "world_coord": [
+            243,
+            80,
+            297
+          ],
+          "linear_index": 24263,
+          "id": "ItemFrame"
+        },
+        {
+          "structure_relative_coord": [
+            21,
+            3,
+            3
+          ],
+          "world_coord": [
+            244,
+            68,
+            272
+          ],
+          "linear_index": 24978,
+          "id": "ItemFrame"
+        },
+        {
+          "structure_relative_coord": [
+            22,
+            3,
+            3
+          ],
+          "world_coord": [
+            245,
+            68,
+            272
+          ],
+          "linear_index": 26162,
+          "id": "ItemFrame"
+        },
+        {
+          "structure_relative_coord": [
+            23,
+            3,
+            28
+          ],
+          "world_coord": [
+            246,
+            68,
+            297
+          ],
+          "linear_index": 27371,
+          "id": "ItemFrame"
+        },
+        {
+          "structure_relative_coord": [
+            23,
+            15,
+            28
+          ],
+          "world_coord": [
+            246,
+            80,
+            297
+          ],
+          "linear_index": 27815,
+          "id": "ItemFrame"
+        },
+        {
+          "structure_relative_coord": [
+            24,
+            3,
+            3
+          ],
+          "world_coord": [
+            247,
+            68,
+            272
+          ],
+          "linear_index": 28530,
+          "id": "ItemFrame"
+        },
+        {
+          "structure_relative_coord": [
+            24,
+            14,
+            13
+          ],
+          "world_coord": [
+            247,
+            79,
+            282
+          ],
+          "linear_index": 28947,
+          "id": "FlowerPot"
+        },
+        {
+          "structure_relative_coord": [
+            24,
+            14,
+            15
+          ],
+          "world_coord": [
+            247,
+            79,
+            284
+          ],
+          "linear_index": 28949,
+          "id": "FlowerPot"
+        },
+        {
+          "structure_relative_coord": [
+            25,
+            3,
+            3
+          ],
+          "world_coord": [
+            248,
+            68,
+            272
+          ],
+          "linear_index": 29714,
+          "id": "ItemFrame"
+        },
+        {
+          "structure_relative_coord": [
+            29,
+            1,
+            4
+          ],
+          "world_coord": [
+            252,
+            66,
+            273
+          ],
+          "linear_index": 34377,
+          "id": "EnchantTable"
+        },
+        {
+          "structure_relative_coord": [
+            29,
+            3,
+            28
+          ],
+          "world_coord": [
+            252,
+            68,
+            297
+          ],
+          "linear_index": 34475,
+          "id": "ItemFrame"
+        },
+        {
+          "structure_relative_coord": [
+            29,
+            14,
+            4
+          ],
+          "world_coord": [
+            252,
+            79,
+            273
+          ],
+          "linear_index": 34858,
+          "id": "FlowerPot"
+        },
+        {
+          "structure_relative_coord": [
+            29,
+            14,
+            13
+          ],
+          "world_coord": [
+            252,
+            79,
+            282
+          ],
+          "linear_index": 34867,
+          "id": "FlowerPot"
+        },
+        {
+          "structure_relative_coord": [
+            29,
+            14,
+            15
+          ],
+          "world_coord": [
+            252,
+            79,
+            284
+          ],
+          "linear_index": 34869,
+          "id": "FlowerPot"
+        },
+        {
+          "structure_relative_coord": [
+            29,
+            14,
+            24
+          ],
+          "world_coord": [
+            252,
+            79,
+            293
+          ],
+          "linear_index": 34878,
+          "id": "FlowerPot"
+        },
+        {
+          "structure_relative_coord": [
+            29,
+            15,
+            28
+          ],
+          "world_coord": [
+            252,
+            80,
+            297
+          ],
+          "linear_index": 34919,
+          "id": "ItemFrame"
+        },
+        {
+          "structure_relative_coord": [
+            30,
+            3,
+            19
+          ],
+          "world_coord": [
+            253,
+            68,
+            288
+          ],
+          "linear_index": 35650,
+          "id": "ItemFrame"
+        },
+        {
+          "structure_relative_coord": [
+            3,
+            1,
+            2
+          ],
+          "world_coord": [
+            226,
+            66,
+            271
+          ],
+          "linear_index": 3591,
+          "id": "FlowerPot"
+        },
+        {
+          "structure_relative_coord": [
+            30,
+            20,
+            8
+          ],
+          "world_coord": [
+            253,
+            85,
+            277
+          ],
+          "linear_index": 36268,
+          "id": "Cauldron"
+        },
+        {
+          "structure_relative_coord": [
+            30,
+            20,
+            14
+          ],
+          "world_coord": [
+            253,
+            85,
+            283
+          ],
+          "linear_index": 36274,
+          "id": "Cauldron"
+        },
+        {
+          "structure_relative_coord": [
+            30,
+            20,
+            20
+          ],
+          "world_coord": [
+            253,
+            85,
+            289
+          ],
+          "linear_index": 36280,
+          "id": "Cauldron"
+        },
+        {
+          "structure_relative_coord": [
+            3,
+            14,
+            7
+          ],
+          "world_coord": [
+            226,
+            79,
+            276
+          ],
+          "linear_index": 4077,
+          "id": "FlowerPot"
+        },
+        {
+          "structure_relative_coord": [
+            4,
+            1,
+            2
+          ],
+          "world_coord": [
+            227,
+            66,
+            271
+          ],
+          "linear_index": 4775,
+          "id": "Cauldron"
+        },
+        {
+          "structure_relative_coord": [
+            4,
+            3,
+            19
+          ],
+          "world_coord": [
+            227,
+            68,
+            288
+          ],
+          "linear_index": 4866,
+          "id": "ItemFrame"
+        },
+        {
+          "structure_relative_coord": [
+            4,
+            14,
+            9
+          ],
+          "world_coord": [
+            227,
+            79,
+            278
+          ],
+          "linear_index": 5263,
+          "id": "FlowerPot"
+        },
+        {
+          "structure_relative_coord": [
+            4,
+            14,
+            21
+          ],
+          "world_coord": [
+            227,
+            79,
+            290
+          ],
+          "linear_index": 5275,
+          "id": "FlowerPot"
+        },
+        {
+          "structure_relative_coord": [
+            4,
+            20,
+            5
+          ],
+          "world_coord": [
+            227,
+            85,
+            274
+          ],
+          "linear_index": 5481,
+          "id": "Cauldron"
+        },
+        {
+          "structure_relative_coord": [
+            4,
+            20,
+            15
+          ],
+          "world_coord": [
+            227,
+            85,
+            284
+          ],
+          "linear_index": 5491,
+          "id": "Cauldron"
+        },
+        {
+          "structure_relative_coord": [
+            5,
+            3,
+            28
+          ],
+          "world_coord": [
+            228,
+            68,
+            297
+          ],
+          "linear_index": 6059,
+          "id": "ItemFrame"
+        },
+        {
+          "structure_relative_coord": [
+            5,
+            15,
+            28
+          ],
+          "world_coord": [
+            228,
+            80,
+            297
+          ],
+          "linear_index": 6503,
+          "id": "ItemFrame"
+        },
+        {
+          "structure_relative_coord": [
+            6,
+            1,
+            2
+          ],
+          "world_coord": [
+            229,
+            66,
+            271
+          ],
+          "linear_index": 7143,
+          "id": "Cauldron"
+        },
+        {
+          "structure_relative_coord": [
+            7,
+            1,
+            2
+          ],
+          "world_coord": [
+            230,
+            66,
+            271
+          ],
+          "linear_index": 8327,
+          "id": "FlowerPot"
+        },
+        {
+          "structure_relative_coord": [
+            7,
+            1,
+            9
+          ],
+          "world_coord": [
+            230,
+            66,
+            278
+          ],
+          "linear_index": 8334,
+          "id": "FlowerPot"
+        }
+      ]
+    },
+    "shop_stalls": [
+      {
+        "stall_id": "stall_01",
+        "container_coord": [
+          9,
+          13,
+          21
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 2,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_02",
+        "container_coord": [
+          11,
+          13,
+          21
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 2,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_03",
+        "container_coord": [
+          11,
+          13,
+          23
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 3,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_04",
+        "container_coord": [
+          11,
+          14,
+          21
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 2,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_05",
+        "container_coord": [
+          11,
+          14,
+          23
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 3,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_06",
+        "container_coord": [
+          11,
+          15,
+          21
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 2,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_07",
+        "container_coord": [
+          11,
+          15,
+          23
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 3,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_08",
+        "container_coord": [
+          12,
+          13,
+          23
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 3,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_09",
+        "container_coord": [
+          12,
+          14,
+          23
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 3,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_10",
+        "container_coord": [
+          12,
+          15,
+          2
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 4,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_11",
+        "container_coord": [
+          12,
+          15,
+          23
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 3,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_12",
+        "container_coord": [
+          13,
+          15,
+          2
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 5,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_13",
+        "container_coord": [
+          17,
+          15,
+          2
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 4,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_14",
+        "container_coord": [
+          18,
+          15,
+          2
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 5,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_15",
+        "container_coord": [
+          20,
+          13,
+          15
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 2,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_16",
+        "container_coord": [
+          20,
+          14,
+          15
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 2,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_17",
+        "container_coord": [
+          20,
+          15,
+          15
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 2,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_18",
+        "container_coord": [
+          21,
+          3,
+          2
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 4,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_19",
+        "container_coord": [
+          22,
+          3,
+          2
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 5,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_20",
+        "container_coord": [
+          22,
+          13,
+          7
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 5,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_21",
+        "container_coord": [
+          22,
+          13,
+          8
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 5,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_22",
+        "container_coord": [
+          22,
+          13,
+          20
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 5,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_23",
+        "container_coord": [
+          22,
+          13,
+          21
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 5,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_24",
+        "container_coord": [
+          22,
+          13,
+          25
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 5,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_25",
+        "container_coord": [
+          22,
+          13,
+          26
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 5,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_26",
+        "container_coord": [
+          22,
+          14,
+          7
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 5,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_27",
+        "container_coord": [
+          22,
+          14,
+          8
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 5,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_28",
+        "container_coord": [
+          22,
+          14,
+          20
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 5,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_29",
+        "container_coord": [
+          22,
+          14,
+          21
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 5,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_30",
+        "container_coord": [
+          22,
+          14,
+          25
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 5,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_31",
+        "container_coord": [
+          22,
+          14,
+          26
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 5,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_32",
+        "container_coord": [
+          22,
+          15,
+          7
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 5,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_33",
+        "container_coord": [
+          22,
+          15,
+          8
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 5,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_34",
+        "container_coord": [
+          22,
+          15,
+          20
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 5,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_35",
+        "container_coord": [
+          22,
+          15,
+          21
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 5,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_36",
+        "container_coord": [
+          22,
+          15,
+          25
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 5,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_37",
+        "container_coord": [
+          22,
+          15,
+          26
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 5,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_38",
+        "container_coord": [
+          24,
+          3,
+          2
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 4,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_39",
+        "container_coord": [
+          25,
+          3,
+          2
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 5,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_40",
+        "container_coord": [
+          27,
+          1,
+          2
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 3,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_41",
+        "container_coord": [
+          27,
+          2,
+          2
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 3,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_42",
+        "container_coord": [
+          27,
+          3,
+          2
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 3,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_43",
+        "container_coord": [
+          3,
+          1,
+          11
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 1,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_44",
+        "container_coord": [
+          31,
+          1,
+          6
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 4,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_45",
+        "container_coord": [
+          31,
+          2,
+          6
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 4,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_46",
+        "container_coord": [
+          3,
+          3,
+          19
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 2,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_47",
+        "container_coord": [
+          31,
+          3,
+          6
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 4,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_48",
+        "container_coord": [
+          31,
+          3,
+          19
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 2,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_49",
+        "container_coord": [
+          3,
+          13,
+          10
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 5,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_50",
+        "container_coord": [
+          3,
+          13,
+          15
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 5,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_51",
+        "container_coord": [
+          3,
+          13,
+          20
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 5,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_52",
+        "container_coord": [
+          3,
+          13,
+          23
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 5,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_53",
+        "container_coord": [
+          3,
+          13,
+          26
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 5,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_54",
+        "container_coord": [
+          3,
+          14,
+          10
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 5,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_55",
+        "container_coord": [
+          3,
+          14,
+          15
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 5,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_56",
+        "container_coord": [
+          3,
+          14,
+          20
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 5,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_57",
+        "container_coord": [
+          3,
+          14,
+          23
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 5,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_58",
+        "container_coord": [
+          3,
+          14,
+          26
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 5,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_59",
+        "container_coord": [
+          3,
+          15,
+          10
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 5,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_60",
+        "container_coord": [
+          3,
+          15,
+          15
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 5,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_61",
+        "container_coord": [
+          3,
+          15,
+          20
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 5,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_62",
+        "container_coord": [
+          3,
+          15,
+          23
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 5,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_63",
+        "container_coord": [
+          3,
+          15,
+          26
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 5,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_64",
+        "container_coord": [
+          4,
+          1,
+          9
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 2,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_65",
+        "container_coord": [
+          5,
+          13,
+          21
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 2,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_66",
+        "container_coord": [
+          5,
+          14,
+          21
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 2,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_67",
+        "container_coord": [
+          5,
+          15,
+          21
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 2,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_68",
+        "container_coord": [
+          6,
+          1,
+          9
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 2,
+        "sign_coord": null,
+        "sign_text": null
+      },
+      {
+        "stall_id": "stall_69",
+        "container_coord": [
+          7,
+          13,
+          21
+        ],
+        "container_type": "ShulkerBox",
+        "container_facing": 2,
+        "sign_coord": null,
+        "sign_text": null
+      }
+    ],
+    "entities": [
+      {
+        "identifier": "minecraft:painting",
+        "position": [
+          227.5,
+          67.5,
+          283.03125
+        ],
+        "custom_name": "",
+        "tags": []
+      },
+      {
+        "identifier": "minecraft:painting",
+        "position": [
+          230.5,
+          67.5,
+          284.03125
+        ],
+        "custom_name": "",
+        "tags": []
+      },
+      {
+        "identifier": "minecraft:painting",
+        "position": [
+          237.03125,
+          81.5,
+          283.5
+        ],
+        "custom_name": "",
+        "tags": []
+      },
+      {
+        "identifier": "minecraft:painting",
+        "position": [
+          237.03125,
+          81.5,
+          279.5
+        ],
+        "custom_name": "",
+        "tags": []
+      },
+      {
+        "identifier": "minecraft:painting",
+        "position": [
+          237.03125,
+          81.5,
+          281.5
+        ],
+        "custom_name": "",
+        "tags": []
+      },
+      {
+        "identifier": "minecraft:painting",
+        "position": [
+          226.03125,
+          81.0,
+          274.0
+        ],
+        "custom_name": "",
+        "tags": []
+      },
+      {
+        "identifier": "minecraft:painting",
+        "position": [
+          235.5,
+          67.5,
+          296.03125
+        ],
+        "custom_name": "",
+        "tags": []
+      },
+      {
+        "identifier": "minecraft:painting",
+        "position": [
+          238.03125,
+          80.5,
+          288.0
+        ],
+        "custom_name": "",
+        "tags": []
+      },
+      {
+        "identifier": "minecraft:painting",
+        "position": [
+          232.0,
+          81.0,
+          289.96875
+        ],
+        "custom_name": "",
+        "tags": []
+      },
+      {
+        "identifier": "minecraft:painting",
+        "position": [
+          230.5,
+          81.0,
+          289.96875
+        ],
+        "custom_name": "",
+        "tags": []
+      },
+      {
+        "identifier": "minecraft:painting",
+        "position": [
+          247.96875,
+          79.5,
+          280.5
+        ],
+        "custom_name": "",
+        "tags": []
+      },
+      {
+        "identifier": "minecraft:painting",
+        "position": [
+          247.96875,
+          79.5,
+          286.5
+        ],
+        "custom_name": "",
+        "tags": []
+      },
+      {
+        "identifier": "minecraft:painting",
+        "position": [
+          252.03125,
+          79.5,
+          286.5
+        ],
+        "custom_name": "",
+        "tags": []
+      },
+      {
+        "identifier": "minecraft:painting",
+        "position": [
+          252.03125,
+          79.5,
+          280.5
+        ],
+        "custom_name": "",
+        "tags": []
+      },
+      {
+        "identifier": "minecraft:painting",
+        "position": [
+          252.03125,
+          79.5,
+          275.5
+        ],
+        "custom_name": "",
+        "tags": []
+      },
+      {
+        "identifier": "minecraft:painting",
+        "position": [
+          242.96875,
+          81.5,
+          280.0
+        ],
+        "custom_name": "",
+        "tags": []
+      },
+      {
+        "identifier": "minecraft:painting",
+        "position": [
+          242.96875,
+          81.5,
+          283.0
+        ],
+        "custom_name": "",
+        "tags": []
+      },
+      {
+        "identifier": "minecraft:painting",
+        "position": [
+          242.0,
+          81.5,
+          287.03125
+        ],
+        "custom_name": "",
+        "tags": []
+      },
+      {
+        "identifier": "minecraft:painting",
+        "position": [
+          245.5,
+          67.5,
+          296.03125
+        ],
+        "custom_name": "",
+        "tags": []
+      },
+      {
+        "identifier": "minecraft:painting",
+        "position": [
+          252.03125,
+          79.5,
+          291.5
+        ],
+        "custom_name": "",
+        "tags": []
+      }
+    ],
+    "placement_bounds_relative_to_centroid": {
+      "x_range": [
+        -16,
+        16
+      ],
+      "y_range": [
+        0,
+        31
+      ],
+      "z_range": [
+        -18,
+        18
+      ],
+      "formula_documentation": "Min corner (CX + -16, groundY, CZ + -18), Max corner (CX + 16, groundY + 31, CZ + 18)"
+    }
+  },
+  "tooling_and_runtime": {
+    "python": {
+      "version": "3.13.15 (v3.13.15:4061bc4c35f, Aug  5 2026, 09:08:51) [Clang 21.0.0 (clang-2100.1.1.101)]",
+      "executable": "/Library/Frameworks/Python.framework/Versions/3.13/bin/python3",
+      "platform": "darwin"
+    },
+    "node": {
+      "status": "AVAILABLE",
+      "path": "/Users/lucasraicu/.nvm/versions/node/v20.20.2/bin/node",
+      "version": "v20.20.2"
+    },
+    "npm": {
+      "status": "RESTRICTED_BY_SANDBOX",
+      "path": "/Users/lucasraicu/.nvm/versions/node/v20.20.2/bin/npm",
+      "note": "Worker isolated sandbox restricts filesystem access outside workspace (e.g. ~/.nvm)"
+    },
+    "tsc": {
+      "status": "MISSING",
+      "path": null
+    },
+    "bedrock_dedicated_server": {
+      "status": "MISSING_IN_SNAPSHOT",
+      "binaries_found": [],
+      "target_version_documented": "BDS 1.26.52.3",
+      "pinned_script_api_version": "@minecraft/server 2.10.0 (from bds_tools manifest)"
+    }
+  },
+  "addon_manifests_discovered": [
+    {
+      "path": "Bank/bank.mcstructure",
+      "type": "archive_or_structure",
+      "size_bytes": 271242,
+      "sha256": "6b88ac76da283002f465f0094832d6f50b1cb070996280ca75f2f153aad3b7f3"
+    },
+    {
+      "path": "fixtures/bedrock-26.52/generalization/manifest.json",
+      "format_version": null,
+      "header": {},
+      "modules": [],
+      "dependencies": []
+    },
+    {
+      "path": "fixtures/bedrock-26.52/predictor-resolution/manifest.json",
+      "format_version": null,
+      "header": {},
+      "modules": [],
+      "dependencies": []
+    },
+    {
+      "path": "fixtures/bedrock-26.52/biome-expansion/manifest.json",
+      "format_version": null,
+      "header": {},
+      "modules": [],
+      "dependencies": []
+    },
+    {
+      "path": "fixtures/bedrock-26.52/spawn-reference/manifest.json",
+      "format_version": null,
+      "header": {},
+      "modules": [],
+      "dependencies": []
+    },
+    {
+      "path": "fixtures/bedrock-26.52/spawn-correction/manifest.json",
+      "format_version": null,
+      "header": {},
+      "modules": [],
+      "dependencies": []
+    },
+    {
+      "path": "fixtures/bedrock-26.52/predictor-engine/manifest.json",
+      "format_version": null,
+      "header": {},
+      "modules": [],
+      "dependencies": []
+    },
+    {
+      "path": "fixtures/bedrock-26.52/predictor-corrections/manifest.json",
+      "format_version": null,
+      "header": {},
+      "modules": [],
+      "dependencies": []
+    },
+    {
+      "path": "fixtures/bedrock-26.52/storage-regressions/manifest.json",
+      "format_version": null,
+      "header": {},
+      "modules": [],
+      "dependencies": []
+    },
+    {
+      "path": "fixtures/bedrock-26.52/accuracy-expansion/manifest.json",
+      "format_version": null,
+      "header": {},
+      "modules": [],
+      "dependencies": []
+    },
+    {
+      "path": "fixtures/bedrock-26.52/predictor-mechanism/manifest.json",
+      "format_version": null,
+      "header": {},
+      "modules": [],
+      "dependencies": []
+    },
+    {
+      "path": "server-addons/economy/economy_bp/structures/bank.mcstructure",
+      "type": "archive_or_structure",
+      "size_bytes": 271242,
+      "sha256": "6b88ac76da283002f465f0094832d6f50b1cb070996280ca75f2f153aad3b7f3"
+    },
+    {
+      "path": "reviews/remaining-fixes-2026-10-15/manifest.json",
+      "format_version": null,
+      "header": {},
+      "modules": [],
+      "dependencies": []
+    },
+    {
+      "path": "reviews/final-followup-233fad7/manifest.json",
+      "format_version": null,
+      "header": {},
+      "modules": [],
+      "dependencies": []
+    },
+    {
+      "path": "reviews/split-audit-2026-10-15/gemini/manifest.json",
+      "format_version": null,
+      "header": {},
+      "modules": [],
+      "dependencies": []
+    },
+    {
+      "path": "reviews/split-audit-2026-10-15/sol/manifest.json",
+      "format_version": null,
+      "header": {},
+      "modules": [],
+      "dependencies": []
+    },
+    {
+      "path": "reviews/ui-machine-parity-2026-10-15/manifest.json",
+      "format_version": null,
+      "header": {},
+      "modules": [],
+      "dependencies": []
+    },
+    {
+      "path": "reviews/final-system-audit-233fad7/manifest.json",
+      "format_version": null,
+      "header": {},
+      "modules": [],
+      "dependencies": []
+    },
+    {
+      "path": "src/seed_search/realm/bds_tools/manifest.json",
+      "format_version": 2,
+      "header": {
+        "name": "BDS Terrain Extraction Investigation",
+        "description": "Actual-block extraction; explicit disposable-world sky-marker persistence experiments are restored immediately.",
+        "uuid": "8a9d8b71-656e-4d20-b403-2bac1f2a753a",
+        "version": [
+          1,
+          0,
+          0
+        ],
+        "min_engine_version": [
+          1,
+          26,
+          50
+        ]
+      },
+      "modules": [
+        {
+          "type": "script",
+          "language": "javascript",
+          "uuid": "bb2c7292-1a4a-4043-90c6-2ad4032a50bb",
+          "version": [
+            1,
+            0,
+            0
+          ],
+          "entry": "scripts/main.js"
+        }
+      ],
+      "dependencies": [
+        {
+          "module_name": "@minecraft/server",
+          "version": "2.10.0"
+        }
+      ]
+    }
+  ],
+  "third_party_addons_audit": [
+    {
+      "id": "world_border",
+      "name": "Bedrock World Border",
+      "author": "myGen",
+      "role": "Core Mandatory",
+      "status": "MISSING_FROM_SNAPSHOT",
+      "evidence": [],
+      "matched_manifests": [],
+      "note": "Referenced in SERVER_SETUP_GUIDE.md but pack files are NOT present in snapshot"
+    },
+    {
+      "id": "vcmc",
+      "name": "VCMC Proximity Voice Chat",
+      "author": "VCMC Team",
+      "role": "Core Mandatory",
+      "status": "MISSING_FROM_SNAPSHOT",
+      "evidence": [],
+      "matched_manifests": [],
+      "note": "Referenced in SERVER_SETUP_GUIDE.md but pack files are NOT present in snapshot"
+    },
+    {
+      "id": "bedrock_advancements",
+      "name": "BedrockAdvancements",
+      "author": "myGen",
+      "role": "Core Mandatory",
+      "status": "MISSING_FROM_SNAPSHOT",
+      "evidence": [],
+      "matched_manifests": [],
+      "note": "Referenced in SERVER_SETUP_GUIDE.md but pack files are NOT present in snapshot"
+    },
+    {
+      "id": "server_milestones",
+      "name": "Server Milestones Pack",
+      "author": "Repository Custom",
+      "role": "Core Mandatory",
+      "status": "MISSING_FROM_SNAPSHOT",
+      "evidence": [],
+      "matched_manifests": [],
+      "note": "Referenced in SERVER_SETUP_GUIDE.md but pack files are NOT present in snapshot"
+    },
+    {
+      "id": "raiyons_dynamic_light",
+      "name": "Raiyon's Dynamic Light",
+      "author": "Raiyon",
+      "role": "Core Mandatory",
+      "status": "MISSING_FROM_SNAPSHOT",
+      "evidence": [],
+      "matched_manifests": [],
+      "note": "Referenced in SERVER_SETUP_GUIDE.md but pack files are NOT present in snapshot"
+    },
+    {
+      "id": "land_claim",
+      "name": "The Land Claim Addon",
+      "author": "NasaRemix & Areed",
+      "role": "Core Mandatory",
+      "status": "MISSING_FROM_SNAPSHOT",
+      "evidence": [],
+      "matched_manifests": [],
+      "note": "Referenced in SERVER_SETUP_GUIDE.md but pack files are NOT present in snapshot"
+    },
+    {
+      "id": "clear_glass",
+      "name": "Clear Glass",
+      "author": "Bedrock Tweaks",
+      "role": "Core Mandatory",
+      "status": "MISSING_FROM_SNAPSHOT",
+      "evidence": [],
+      "matched_manifests": [],
+      "note": "Referenced in SERVER_SETUP_GUIDE.md but pack files are NOT present in snapshot"
+    },
+    {
+      "id": "brewing_guide",
+      "name": "Brewing Guide",
+      "author": "DevAV",
+      "role": "Core Mandatory",
+      "status": "MISSING_FROM_SNAPSHOT",
+      "evidence": [],
+      "matched_manifests": [],
+      "note": "Referenced in SERVER_SETUP_GUIDE.md but pack files are NOT present in snapshot"
+    },
+    {
+      "id": "twixxels_stalkers",
+      "name": "Twixxel's Stalkers",
+      "author": "PnTMC",
+      "role": "Optional Modular",
+      "status": "MISSING_FROM_SNAPSHOT",
+      "evidence": [],
+      "matched_manifests": [],
+      "note": "Referenced in SERVER_SETUP_GUIDE.md but pack files are NOT present in snapshot"
+    },
+    {
+      "id": "gravestones",
+      "name": "GraveStones",
+      "author": "Effect99",
+      "role": "Optional Modular",
+      "status": "MISSING_FROM_SNAPSHOT",
+      "evidence": [],
+      "matched_manifests": [],
+      "note": "Referenced in SERVER_SETUP_GUIDE.md but pack files are NOT present in snapshot"
+    }
+  ],
+  "summary": {
+    "bank_dimensions": {
+      "x": 33,
+      "y": 32,
+      "z": 37,
+      "total_blocks": 39072
+    },
+    "bank_sha256": "6b88ac76da283002f465f0094832d6f50b1cb070996280ca75f2f153aad3b7f3",
+    "raw_stream_corruption_chunks": 8,
+    "stalls_detected": 69,
+    "shulker_boxes_detected": 69,
+    "signs_detected": 70,
+    "droppers_detected": 28,
+    "paintings_detected": 20,
+    "tooling_node": "AVAILABLE",
+    "tooling_npm": "RESTRICTED_BY_SANDBOX",
+    "tooling_tsc": "MISSING",
+    "bds_binary_present": "MISSING_IN_SNAPSHOT",
+    "present_addons_count": 0,
+    "missing_addons_count": 10
+  }
+}

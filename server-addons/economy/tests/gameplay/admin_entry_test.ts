@@ -26,7 +26,7 @@ async function scenario(mode: string) {
     if (mode !== "recover" || calls === 1) {
       return { canceled: true, cancelationReason: "UserBusy" } as any;
     }
-    return { canceled: false, selection: 8 } as any;
+    return { canceled: false, selection: 9 } as any;
   };
   ModalFormData.prototype.show = async () => {
     mutationForms++;
@@ -133,3 +133,19 @@ test("unexpected submenu failure reports the action error instead of telling the
     assert.equal(SessionManager.isBusy(player as any), false);
   } finally { ActionFormData.prototype.show = show; }
 });
+
+for (const values of [["-100", "-4", "-200"], ["12.5", "4", "200"]]) {
+  test(`bank manual registration validates coordinate fields: ${values.join(',')}`, async () => {
+    const {platform}=createMockPlatform(),player=new MockPlayer(`bank-${values[0]}`,"Operator",true);
+    const show=ActionFormData.prototype.show,modal=ModalFormData.prototype.show;
+    let calls=0;const registered:unknown[][]=[];
+    ActionFormData.prototype.show=async()=>({canceled:false,selection:++calls===1?1:1} as any);
+    ModalFormData.prototype.show=async()=>({canceled:false,formValues:values} as any);
+    (platform.bank as any).register=(_player:unknown,...coords:unknown[])=>registered.push(coords);
+    try {
+      await openAdminMenu(player as any,platform);
+      if(values[0]==='-100') assert.deepEqual(registered,[[-84,-4,-182]]);
+      else {assert.equal(registered.length,0);assert.ok(player.messagesSent.some(m=>m.includes('Origin X')&&m.includes('whole number')));}
+    } finally {ActionFormData.prototype.show=show;ModalFormData.prototype.show=modal;}
+  });
+}

@@ -1,0 +1,31 @@
+{
+  "status": "CONFIRMED_GUIDE_DOUBLE_SIZE",
+  "source_file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab/scripts/WorldBorderManager.js",
+  "methods": [
+    "    chunksToBlocks(chunks) {\n        return chunks * CHUNK_SIZE;\n    }",
+    "    currentSize(settings) {\n        const resize = settings.resize;\n        if (!resize) return this.chunksToBlocks(settings.sizeChunks);\n        const progress = Math.min(1, Math.max(0, resize.elapsedMs / resize.durationMs));\n        return resize.fromBlocks + (resize.toBlocks - resize.fromBlocks) * progress;\n    }",
+    "    geometry(settings) {\n        if (this.followsOverworld(settings)) {\n            const overworld = this.geometry(this.config.overworld);\n            return {\n                centerX: overworld.centerX / NETHER_SCALE,\n                centerZ: overworld.centerZ / NETHER_SCALE,\n                size: overworld.size / NETHER_SCALE,\n            };\n        }\n        return { centerX: settings.centerX, centerZ: settings.centerZ, size: this.currentSize(settings) };\n    }",
+    "    distanceOutside(location, settings) {\n        const { centerX, centerZ, size } = this.geometry(settings);\n        const x = Math.abs(location.x - centerX);\n        const z = Math.abs(location.z - centerZ);\n        return Math.max(x, z) - size;\n    }"
+  ],
+  "results": [
+    {
+      "dimension": "overworld",
+      "guide_size_chunks": 128,
+      "intended_half_extent": 1024,
+      "actual_half_extent": 2048,
+      "just_past_intended_edge_distanceOutside": -1023,
+      "inside_actual_border": true,
+      "corrected_chunks": 64
+    },
+    {
+      "dimension": "nether",
+      "guide_size_chunks": 64,
+      "intended_half_extent": 512,
+      "actual_half_extent": 1024,
+      "just_past_intended_edge_distanceOutside": -511,
+      "inside_actual_border": true,
+      "corrected_chunks": 32
+    }
+  ],
+  "scope": "Actual selected class methods executed in isolated VM; no world modified; independent fixed borders as guide commands configure."
+}

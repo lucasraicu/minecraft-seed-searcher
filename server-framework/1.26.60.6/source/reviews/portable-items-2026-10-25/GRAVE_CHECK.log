@@ -1,0 +1,307 @@
+TAP version 13
+# Subtest: grave card has a clear idle message with no death history
+ok 1 - grave card has a clear idle message with no death history
+  ---
+  duration_ms: 4.720424
+  ...
+# Subtest: cleared legacy coordinates stop displaying death navigation
+ok 2 - cleared legacy coordinates stop displaying death navigation
+  ---
+  duration_ms: 1.474557
+  ...
+# Subtest: cleared legacy navigation survives reload and dimension unload
+ok 3 - cleared legacy navigation survives reload and dimension unload
+  ---
+  duration_ms: 1.628642
+  ...
+# Subtest: grave retrieval persists cleared legacy coordinate across reload and unload
+ok 4 - grave retrieval persists cleared legacy coordinate across reload and unload
+  ---
+  duration_ms: 2.165534
+  ...
+# Subtest: unknown unloaded legacy targets display not loaded message
+ok 5 - unknown unloaded legacy targets display not loaded message
+  ---
+  duration_ms: 1.948996
+  ...
+# Subtest: cleared legacy coordinates do not clear other owners navigation
+ok 6 - cleared legacy coordinates do not clear other owners navigation
+  ---
+  duration_ms: 0.817009
+  ...
+# Subtest: multiple graves: active newer grave takes precedence over legacy fallback
+ok 7 - multiple graves: active newer grave takes precedence over legacy fallback
+  ---
+  duration_ms: 1.12895
+  ...
+# Subtest: new death at reused coordinates unmarks cleared legacy and restores navigation
+ok 8 - new death at reused coordinates unmarks cleared legacy and restores navigation
+  ---
+  duration_ms: 1.074447
+  ...
+# Subtest: bounded cleared legacy records cap at maximum capacity
+ok 9 - bounded cleared legacy records cap at maximum capacity
+  ---
+  duration_ms: 2.545244
+  ...
+# Subtest: recorded graves in unloaded dimensions remain active across a reload
+ok 10 - recorded graves in unloaded dimensions remain active across a reload
+  ---
+  duration_ms: 2.144334
+  ...
+# Subtest: clearing one grave keeps an older grave available, then becomes idle after the last
+ok 11 - clearing one grave keeps an older grave available, then becomes idle after the last
+  ---
+  duration_ms: 0.851539
+  ...
+# Subtest: another player's graves do not change your card status
+ok 12 - another player's graves do not change your card status
+  ---
+  duration_ms: 0.678725
+  ...
+# Subtest: the grave transfer retains every access item while ordinary loot remains unprotected
+ok 13 - the grave transfer retains every access item while ordinary loot remains unprotected
+  ---
+  duration_ms: 1.12218
+  ...
+# Subtest: API1.13 HUD notice dispatches scriptevent command via dimension and sets action bar
+ok 14 - API1.13 HUD notice dispatches scriptevent command via dimension and sets action bar
+  ---
+  duration_ms: 1.018643
+  ...
+# Subtest: HUD notice preserves action bar display when dimension.runCommand fails
+ok 15 - HUD notice preserves action bar display when dimension.runCommand fails
+  ---
+  duration_ms: 0.718581
+  ...
+# Subtest: VM module initialization: imports stripped and actual handlers captured without production changes
+ok 16 - VM module initialization: imports stripped and actual handlers captured without production changes
+  ---
+  duration_ms: 3.773786
+  ...
+# Subtest: canonical Player.name labels when nameTag blank
+    # Subtest: syncGraveOwnerLabel sets canonical name when nameTag blank
+    ok 1 - syncGraveOwnerLabel sets canonical name when nameTag blank
+      ---
+      duration_ms: 1.425914
+      ...
+    # Subtest: uses canonical Player.name even if player.nameTag has custom title
+    ok 2 - uses canonical Player.name even if player.nameTag has custom title
+      ---
+      duration_ms: 1.964599
+      ...
+    # Subtest: preserves existing saved dynamic property if already known
+    ok 3 - preserves existing saved dynamic property if already known
+      ---
+      duration_ms: 0.968382
+      ...
+    1..3
+ok 17 - canonical Player.name labels when nameTag blank
+  ---
+  duration_ms: 4.88742
+  ...
+# Subtest: legacy online/offline owner resolution on later immovable event
+    # Subtest: offline player resolution parses legacy nameTag format
+    ok 1 - offline player resolution parses legacy nameTag format
+      ---
+      duration_ms: 1.14672
+      ...
+    # Subtest: legacy nameTag with embedded section formatting codes is cleansed
+    ok 2 - legacy nameTag with embedded section formatting codes is cleansed
+      ---
+      duration_ms: 0.962962
+      ...
+    # Subtest: online player resolution discovers online player via grave tag and caches canonical property
+    ok 3 - online player resolution discovers online player via grave tag and caches canonical property
+      ---
+      duration_ms: 1.013085
+      ...
+    # Subtest: offline player without legacy name or saved property falls back to pending
+    ok 4 - offline player without legacy name or saved property falls back to pending
+      ---
+      duration_ms: 1.016364
+      ...
+    # Subtest: teleports grave entity to coords on immovable event
+    ok 5 - teleports grave entity to coords on immovable event
+      ---
+      duration_ms: 2.513321
+      ...
+    # Subtest: grave:model event sets block permutation destructible state 1
+    ok 6 - grave:model event sets block permutation destructible state 1
+      ---
+      duration_ms: 1.244999
+      ...
+    1..6
+ok 18 - legacy online/offline owner resolution on later immovable event
+  ---
+  duration_ms: 8.827757
+  ...
+# Subtest: owner ID tag authorization unaffected by displayname
+    # Subtest: stranger spoofing display name is denied removal via breakGrave
+    ok 1 - stranger spoofing display name is denied removal via breakGrave
+      ---
+      duration_ms: 1.533942
+      ...
+    # Subtest: stranger spoofing display name is denied removal via itemStartUseOn and entityHitBlock signals
+    ok 2 - stranger spoofing display name is denied removal via itemStartUseOn and entityHitBlock signals
+      ---
+      duration_ms: 1.119017
+      ...
+    # Subtest: owner who renamed display name retains authorization
+    ok 3 - owner who renamed display name retains authorization
+      ---
+      duration_ms: 1.656492
+      ...
+    1..3
+ok 19 - owner ID tag authorization unaffected by displayname
+  ---
+  duration_ms: 4.770545
+  ...
+# Subtest: all nine block types across 3 dimensions cancel mining for active/locked graves including OP
+ok 20 - all nine block types across 3 dimensions cancel mining for active/locked graves including OP
+  ---
+  duration_ms: 2.13845
+  ...
+# Subtest: deferred messaging only after before-event
+ok 21 - deferred messaging only after before-event
+  ---
+  duration_ms: 1.783011
+  ...
+# Subtest: decorative unlocked noentity allowed
+    # Subtest: mining unlocked grave without entity is allowed
+    ok 1 - mining unlocked grave without entity is allowed
+      ---
+      duration_ms: 1.211414
+      ...
+    # Subtest: breakGrave on unlocked grave without entity confirms unlocked status
+    ok 2 - breakGrave on unlocked grave without entity confirms unlocked status
+      ---
+      duration_ms: 1.209824
+      ...
+    1..2
+ok 22 - decorative unlocked noentity allowed
+  ---
+  duration_ms: 2.836137
+  ...
+# Subtest: locked missingentity fails closed
+    # Subtest: playerBreakBlock cancels mining if entity is missing and block:destructible is 1
+    ok 1 - playerBreakBlock cancels mining if entity is missing and block:destructible is 1
+      ---
+      duration_ms: 1.166308
+      ...
+    # Subtest: breakGrave displays unavailable message and fails closed when entity is missing
+    ok 2 - breakGrave displays unavailable message and fails closed when entity is missing
+      ---
+      duration_ms: 1.064158
+      ...
+    # Subtest: state lookup exception fails closed during playerBreakBlock
+    ok 3 - state lookup exception fails closed during playerBreakBlock
+      ---
+      duration_ms: 2.044839
+      ...
+    1..3
+ok 23 - locked missingentity fails closed
+  ---
+  duration_ms: 4.736362
+  ...
+# Subtest: stranger with normalkey/admin_key/admin tag cannot remove
+    # Subtest: stranger with matching coords normal key is rejected
+    ok 1 - stranger with matching coords normal key is rejected
+      ---
+      duration_ms: 1.130999
+      ...
+    # Subtest: stranger with admin key variant lore is rejected
+    ok 2 - stranger with admin key variant lore is rejected
+      ---
+      duration_ms: 1.031618
+      ...
+    1..2
+ok 24 - stranger with normalkey/admin_key/admin tag cannot remove
+  ---
+  duration_ms: 2.526458
+  ...
+# Subtest: owner correct boundkey can original retrieval
+    # Subtest: retrieves items, spawns particles, plays sounds, and retains reusable key
+    ok 1 - retrieves items, spawns particles, plays sounds, and retains reusable key
+      ---
+      duration_ms: 1.355268
+      ...
+    # Subtest: owner can retrieve with a key pointing at a different grave
+    ok 2 - owner can retrieve with a key pointing at a different grave
+      ---
+      duration_ms: 1.091676
+      ...
+    # Subtest: owner can retrieve directly with an unbound key
+    ok 3 - owner can retrieve directly with an unbound key
+      ---
+      duration_ms: 1.044201
+      ...
+    1..3
+ok 25 - owner correct boundkey can original retrieval
+  ---
+  duration_ms: 4.01403
+  ...
+# Subtest: empty player death retains graveentity protected state and receives key
+ok 26 - empty player death retains graveentity protected state and receives key
+  ---
+  duration_ms: 2.220534
+  ...
+# Subtest: worldInitialize and keepInventory registration handlers
+ok 27 - worldInitialize and keepInventory registration handlers
+  ---
+  duration_ms: 1.003915
+  ...
+# Subtest: two deaths retain one reusable key that retrieves both graves, with duplicate events fenced
+ok 28 - two deaths retain one reusable key that retrieves both graves, with duplicate events fenced
+  ---
+  duration_ms: 2.075441
+  ...
+# Subtest: death with all 36 slots occupied by keys refreshes a key without losing inventory
+ok 29 - death with all 36 slots occupied by keys refreshes a key without losing inventory
+  ---
+  duration_ms: 1.117511
+  ...
+# Subtest: an admin key cannot retrieve even an owned grave; a normal key cannot retrieve mixed owners
+ok 30 - an admin key cannot retrieve even an owned grave; a normal key cannot retrieve mixed owners
+  ---
+  duration_ms: 1.941539
+  ...
+# Subtest: legacy label remains visible across repeated updates while the owner is offline
+ok 31 - legacy label remains visible across repeated updates while the owner is offline
+  ---
+  duration_ms: 0.901039
+  ...
+# Subtest: new death keys use the native non-droppable inventory lock and keep-on-death flag
+ok 32 - new death keys use the native non-droppable inventory lock and keep-on-death flag
+  ---
+  duration_ms: 0.970517
+  ...
+# Subtest: login and periodic migration protect existing keys in every inventory slot and offhand
+ok 33 - login and periodic migration protect existing keys in every inventory slot and offhand
+  ---
+  duration_ms: 1.064472
+  ...
+# Subtest: a key in the offhand stays with the player through death without creating another key
+ok 34 - a key in the offhand stays with the player through death without creating another key
+  ---
+  duration_ms: 1.000224
+  ...
+# Subtest: owner digging with a tool releases contents and removes the grave; queued repair cannot recreate it
+ok 35 - owner digging with a tool releases contents and removes the grave; queued repair cannot recreate it
+  ---
+  duration_ms: 0.920757
+  ...
+# Subtest: before-break owner retrieval waits until outside restricted execution and rechecks ownership
+ok 36 - before-break owner retrieval waits until outside restricted execution and rechecks ownership
+  ---
+  duration_ms: 0.919701
+  ...
+1..36
+# tests 58
+# suites 0
+# pass 58
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 178.960315

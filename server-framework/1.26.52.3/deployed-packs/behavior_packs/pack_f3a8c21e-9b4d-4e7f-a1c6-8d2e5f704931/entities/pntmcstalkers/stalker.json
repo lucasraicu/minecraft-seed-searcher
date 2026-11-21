@@ -1,0 +1,100 @@
+{
+	"format_version": "1.21.0",
+	"minecraft:entity": {
+		"description": {
+			"identifier": "pntmc:stalker",
+			"is_spawnable": false,
+			"is_summonable": true,
+			"is_experimental": false,
+			"properties": {
+				"pntmc:mode": {
+					"type": "enum",
+					"values": ["stalk", "behind", "chase"],
+					"default": "stalk",
+					"client_sync": true
+				},
+				"pntmc:image_index": {
+					"type": "int",
+					"range": [0, 10],
+					"default": 1,
+					"client_sync": true
+				},
+				"pntmc:corner_geo": {
+					"type": "bool",
+					"default": false,
+					"client_sync": true
+				},
+				"pntmc:scale_tier": {
+					"type": "int",
+					"range": [0, 2],
+					"default": 0,
+					"client_sync": true
+				},
+				"pntmc:play_jumpscare": {
+					"type": "bool",
+					"default": false,
+					"client_sync": true
+				},
+				"pntmc:window_stalk": {
+					"type": "bool",
+					"default": false,
+					"client_sync": true
+				},
+				"pntmc:window_scale_x10": {
+					"type": "int",
+					"range": [10, 30],
+					"default": 20,
+					"client_sync": true
+				}
+			}
+		},
+		"component_groups": {
+			"pntmc:despawn": {
+				"minecraft:instant_despawn": {}
+			}
+		},
+		"components": {
+			"minecraft:type_family": {
+				"family": ["pntmc", "stalker", "mob"]
+			},
+			"minecraft:health": {
+				"value": 1,
+				"max": 1
+			},
+			"minecraft:damage_sensor": {
+				"triggers": [
+					{
+						"cause": "all",
+						"deals_damage": false
+					}
+				]
+			},
+			"minecraft:knockback_resistance": {
+				"value": 1
+			},
+			"minecraft:collision_box": {
+				"width": 0,
+				"height": 0
+			},
+			"minecraft:physics": {
+				"has_gravity": false,
+				"has_collision": false
+			},
+			"minecraft:pushable": {
+				"is_pushable": false,
+				"is_pushable_by_piston": false
+			},
+			"minecraft:movement": {
+				"value": 0
+			},
+			"minecraft:nameable": {}
+		},
+		"events": {
+			"pntmc:despawn": {
+				"add": {
+					"component_groups": ["pntmc:despawn"]
+				}
+			}
+		}
+	}
+}

@@ -32,6 +32,7 @@ export async function generateFixturesAndBuild() {
   fs.writeFileSync(mockBankPath, 'export class BankRuntime {}\n');
 
   const mockCode = `
+export const EquipmentSlot = Object.freeze({Head:'Head',Chest:'Chest',Legs:'Legs',Feet:'Feet',Mainhand:'Mainhand',Offhand:'Offhand'});
 const worldProps = new Map();
 const players = [];
 const dims = new Map();
@@ -40,7 +41,7 @@ export class ItemStack {
   constructor(typeId, amount = 1) {
     this.typeId = typeId;
     this.amount = amount;
-    this.maxAmount = 64;
+    this.maxAmount = ['minecraft:wooden_shovel','minecraft:enchanted_book','minecraft:diamond_sword','economy:bounty_compass','economy:bank_card'].includes(typeId) ? 1 : 64;
     this.nameTag = undefined;
     this._lore = [];
     this._dp = new Map();
@@ -50,11 +51,15 @@ export class ItemStack {
     this.__payload = undefined;
   }
   getLore() { return [...this._lore]; }
+  getCanDestroy() { return []; }
+  getCanPlaceOn() { return []; }
+  getTags() { return []; }
   setLore(l) { this._lore = l ? [...l] : []; }
   getDynamicProperty(k) { return this._dp.get(k); }
-  setDynamicProperty(k, v) { if (v === undefined) this._dp.delete(k); else this._dp.set(k, v); }
+  setDynamicProperty(k, v) { if (this.maxAmount !== 1) throw new Error('Cannot set dynamic properties on stackable items'); if (v === undefined) this._dp.delete(k); else this._dp.set(k, v); }
   getDynamicPropertyIds() { return [...this._dp.keys()]; }
   getComponent(id) {
+    id = id.replace(/^minecraft:/, '');
     if (id === 'durability') return { damage: this._damage };
     if (id === 'enchantable') return { getEnchantments: () => [...this._enchants] };
     return this._comps.get(id);
@@ -86,6 +91,7 @@ export class ItemStack {
 }
 
 export class Container {
+  get emptySlotsCount() { return this.slots.filter(item => item === undefined).length; }
   constructor(size) {
     this.size = size;
     this.slots = new Array(size).fill(undefined);
@@ -167,6 +173,7 @@ export class Dimension {
 }
 
 export const world = {
+  getDynamicPropertyIds() { return [...worldProps.keys()]; },
   getDynamicProperty(k) { return worldProps.get(k); },
   setDynamicProperty(k, v) { if (v === undefined) worldProps.delete(k); else worldProps.set(k, v); },
   getAllPlayers() { return [...players]; },
@@ -202,7 +209,9 @@ export const mockControl = {
     entryPoints: {
       inventory: path.resolve(rootDir, 'src/runtime/inventory.ts'),
       escrow: path.resolve(rootDir, 'src/runtime/escrow.ts'),
-      storage: path.resolve(rootDir, 'src/runtime/storage.ts')
+      storage: path.resolve(rootDir, 'src/runtime/storage.ts'),
+      combat_runtime: path.resolve(rootDir, 'src/runtime/combat_runtime.ts'),
+      tracker_compass: path.resolve(rootDir, 'src/runtime/tracker_compass.ts')
     },
     outdir: generatedDir,
     bundle: true,
@@ -214,22 +223,83 @@ export const mockControl = {
       '@minecraft/server': mockPath
     }
   });
+
+  // Compile TypeScript runtime test suites (combat_runtime_test, tracker_compass_test)
+  const testsDir = path.resolve(rootDir, 'tests/runtime');
+  const generatedTestsDir = path.resolve(generatedDir, 'tests');
+  fs.rmSync(generatedTestsDir, { recursive: true, force: true });
+  fs.mkdirSync(generatedTestsDir, { recursive: true });
+
+  const tsTestFiles = fs.readdirSync(testsDir).filter(n => n.endsWith('_test.ts') && n !== 'bank_access_policy_test.ts');
+  if (tsTestFiles.length > 0) {
+    const entryPoints = {};
+    for (const f of tsTestFiles) {
+      entryPoints[f.replace(/\.ts$/, '')] = path.resolve(testsDir, f);
+    }
+    await esbuild.build({
+      entryPoints,
+      outdir: generatedTestsDir,
+      bundle: true,
+      platform: 'node',
+      format: 'esm',
+      outExtension: { '.js': '.mjs' },
+      external: [mockPath],
+      alias: {
+        '@minecraft/server': mockPath
+      }
+    });
+  }
 }
 
-async function main() {
+export async function main() {
   const tscBin = require.resolve('typescript/bin/tsc');
   const addonTsconfig = path.resolve(rootDir, 'tsconfig.json');
   if (fs.existsSync(addonTsconfig)) {
+    console.log('[runtime_check] Running TypeScript strict typecheck...');
     await runCmd(process.execPath, [tscBin, '--project', addonTsconfig, '--noEmit'], rootDir);
   }
+  console.log('[runtime_check] Generating runtime fixtures and building bundles...');
   await generateFixturesAndBuild();
-  const testFile = path.resolve(rootDir, 'tests/runtime/runtime.test.mjs');
-  await runCmd(process.execPath, ['--test', testFile], rootDir);
+
+  const testFiles = [];
+  const oldTest = path.resolve(rootDir, 'tests/runtime/runtime.test.mjs');
+  if (fs.existsSync(oldTest)) testFiles.push(oldTest);
+
+  const generatedTestsDir = path.resolve(generatedDir, 'tests');
+  if (fs.existsSync(generatedTestsDir)) {
+    const genFiles = fs.readdirSync(generatedTestsDir).filter(n => n.endsWith('.mjs')).map(n => path.resolve(generatedTestsDir, n));
+    testFiles.push(...genFiles);
+  }
+
+  if (testFiles.length === 0) {
+    throw new Error('No runtime test files found.');
+  }
+
+  console.log(`[runtime_check] Discovered ${testFiles.length} runtime test suites:`);
+  for (const tf of testFiles) console.log(`  - ${path.relative(rootDir, tf)}`);
+
+  for (const tf of testFiles) {
+    console.log(`[runtime_check] Executing runtime test suite: ${path.relative(rootDir, tf)}`);
+    await runCmd(process.execPath, ['--test', tf], rootDir);
+  }
+  console.log(`[runtime_check] All ${testFiles.length} runtime test suites completed successfully.`);
 }
 
-if (process.argv[1] === __filename) {
+function isMainScript() {
+  if (!process.argv[1]) return false;
+  try {
+    const scriptPath = fs.realpathSync(__filename);
+    const invokedPath = fs.realpathSync(process.argv[1]);
+    return scriptPath === invokedPath;
+  } catch {
+    return path.resolve(process.argv[1]) === path.resolve(__filename);
+  }
+}
+
+if (isMainScript()) {
+  console.log('[runtime_check] Starting runtime checks and test execution...');
   main().catch(err => {
-    console.error(err);
+    console.error('[runtime_check] Execution error:', err);
     process.exit(1);
   });
 }

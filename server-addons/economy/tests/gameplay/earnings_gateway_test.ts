@@ -58,7 +58,7 @@ function fixture(withSale = true) {
   actionResponse = () => {
     if (choseEarnings) return { canceled: true };
     choseEarnings = true;
-    return { canceled: false, selection: 5 };
+    return { canceled: false, selection: 4 };
   };
   return { ...env, seller, buyer, sellerId, buyerId, sale, collects: () => collects };
 }

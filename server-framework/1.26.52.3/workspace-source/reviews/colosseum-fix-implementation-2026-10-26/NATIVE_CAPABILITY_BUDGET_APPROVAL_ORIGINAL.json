@@ -1,0 +1,9 @@
+{
+  "campaign": "combat-finance-capabilities-2026-10-26",
+  "approved": true,
+  "source": "Explicit user answer: Approve up to 300 seconds",
+  "baselineAutomatedSeconds": 4357.79,
+  "additionalSeconds": 300,
+  "absoluteAutomatedCapSeconds": 4657.79,
+  "scope": "Prepared native combat/finance/reward capability checks in disposable worlds only; no production deployment or fresh performance search"
+}

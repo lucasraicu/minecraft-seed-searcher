@@ -1,0 +1,7 @@
+{
+  "status": "DIAGNOSTIC_ONLY",
+  "input_sha256": "07522b7f5ed40d7b29f5ef5ce0c8c9f857f9206fa7672714d79250dcd6502959",
+  "size": 271242,
+  "sha256": "e572d384b4d7a72a5527d0adaa2b883e446587729bdf7c2912fbfebbd0f3cfbe",
+  "change": "Added required structure_world_origin from surveyed source region; one original primary layer retained. No native-export claim; no release acceptance."
+}

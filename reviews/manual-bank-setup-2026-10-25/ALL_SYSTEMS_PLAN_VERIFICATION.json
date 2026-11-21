@@ -1,0 +1,75 @@
+{
+  "date": "2026-10-25",
+  "status": "documentation verified; final implementation/tuning approval pending",
+  "baseline_files_verified": 3987,
+  "expected_modified_baseline_paths": [
+    "CODEX_HANDOFF.md",
+    "MAP_AND_LOTTERY_HANDOFF.md",
+    "reviews/manual-bank-setup-2026-10-25/COMBINED_IMPLEMENTATION_PLAN.md",
+    "reviews/manual-bank-setup-2026-10-25/MAP_AND_LOTTERY_HANDOFF.md",
+    "reviews/manual-bank-setup-2026-10-25/all_systems_doc_check.py"
+  ],
+  "bank_sections_3_3_through_10_1_preserved_verbatim": true,
+  "all_original_acceptance_and_qa_cases_preserved": true,
+  "document_links_checked": 10,
+  "plan_arithmetic_cases": 30002,
+  "conservation_trace": [
+    "baseline",
+    "withdraw100",
+    "buy4tickets",
+    "fundjob",
+    "sale400tax20",
+    "reserveprize",
+    "winnerclaim",
+    "cappedwinnerhold_no_second_round_spending",
+    "automaticcredit",
+    "jobpayment"
+  ],
+  "worker_author": "421162898305",
+  "worker_critic": "bc251679c959",
+  "failed_readonly_attempt": "30301eb8790e",
+  "implementation_or_native_device_tests_run": false,
+  "source_assets_live_world_changed": false,
+  "files": [
+    {
+      "path": "reviews/manual-bank-setup-2026-10-25/COMBINED_IMPLEMENTATION_PLAN.md",
+      "bytes": 59783,
+      "sha256": "6efd1b881dcce5958fd5bbeb01627e60cc4868522908feea69898a7b62bfd7f4"
+    },
+    {
+      "path": "reviews/manual-bank-setup-2026-10-25/ALL_SYSTEMS_RELEASE_PLAN.md",
+      "bytes": 34280,
+      "sha256": "ed338e3d0c44a5cbf877af573091c9e197008f9d9d8940523d35ba55d16a86ca"
+    },
+    {
+      "path": "reviews/manual-bank-setup-2026-10-25/BANK_ECONOMY_ACCEPTANCE_CASES.md",
+      "bytes": 4986,
+      "sha256": "be078f0e59567693180346c5bf5e6f8203e7b7cd7c91947e3f1c82a98a496d5e"
+    },
+    {
+      "path": "reviews/manual-bank-setup-2026-10-25/ALL_SYSTEMS_REVIEW_RESOLUTIONS.md",
+      "bytes": 6794,
+      "sha256": "c7062602661167b5f4c2696d5289ed955aba80a14e463e8586b7986762a65b98"
+    },
+    {
+      "path": "reviews/manual-bank-setup-2026-10-25/ALL_SYSTEMS_REVISION_BRIEF.md",
+      "bytes": 7019,
+      "sha256": "31a38b014eb0dafb76d4e39bfffaba023ca35bd228ab85d04272395aaa3c126c"
+    },
+    {
+      "path": "reviews/manual-bank-setup-2026-10-25/all_systems_doc_check.py",
+      "bytes": 1806,
+      "sha256": "10abb7649acfba9821e21a25476fdc6ee8ecd9fd847b4f23164189b4119caccd"
+    },
+    {
+      "path": "MAP_AND_LOTTERY_HANDOFF.md",
+      "bytes": 18809,
+      "sha256": "256314219933b52d50753cdf9301bf8b08bb09983ddd8ace89f04a1a64faa921"
+    },
+    {
+      "path": "reviews/manual-bank-setup-2026-10-25/MAP_AND_LOTTERY_HANDOFF.md",
+      "bytes": 18734,
+      "sha256": "26b61a1ea91ac025fabb5ce21425dc8a57fbd44139a276cb34c50f3356fe003a"
+    }
+  ]
+}

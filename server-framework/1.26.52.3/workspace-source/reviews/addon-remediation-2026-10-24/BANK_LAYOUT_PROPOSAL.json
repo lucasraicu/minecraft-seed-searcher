@@ -1,0 +1,24 @@
+{
+  "status": "Conceptual proposal requested by user; not implemented or coordinate-certified",
+  "public_ground_floor": {
+    "market": "18 player stalls, one per player initially, 10 active listings each; signs show owner/shop name; owner lists real items and total-lot prices through stall UI",
+    "banking": "ATM/teller counter uses banking menu for diamond deposits, diamond withdrawals, balance and card; sales credit coin balance automatically",
+    "collection": "Recover undelivered purchased/returned items through banking menu; not a separate coin-claim requirement",
+    "information": "Entrance instructions, 1 diamond = 10 coins, wealth display; clear central walkway and stairs"
+  },
+  "restricted_upper_floor": {
+    "stock": "80 barrels in four groups of 20, with maintenance aisles; exact positions require survey",
+    "access": "Server/admin-only stock room; protected containers and automation access; no public storage interface",
+    "item_authority": "Actual listed item stored in one assigned barrel slot; stall shows listing metadata",
+    "alternative_containers": "Ordinary chests possible only after container validation/mapping changes; barrels match current 27-slot indexing"
+  },
+  "coin_flow": "Deposit diamonds to mint pegged account coins or earn coins from sales. Automatic seller credit even offline. Teller withdraws diamonds in multiples of10coins. No physical coin chest or seller collection trip.",
+  "required_changes_before_use": [
+    "Survey upstairs and assign stable explicit container coordinates.",
+    "Replace current underground vault location calculations and preflight requirements with surveyed storage locations.",
+    "Update commissioning/protection/chunk-load checks, tests and bank asset/config consistently.",
+    "Qualify placement, public interfaces, private stock protection and two-account trade/recovery; preserve any existing stock before relocation."
+  ],
+  "scope": "Building/layout proposal only; no world edits, architecture implementation, vault excavation or restart authorized by conceptual question. Existing ADMIN_ACTION_ERROR patch remains staged and restart held.",
+  "prior_gemini": "8a34c2612d16 High consulted central storage + stall UI recommendation; this upstairs physical arrangement has not had a new independent critique."
+}

@@ -1,0 +1,33 @@
+[
+  {
+    "name": "arena_colosseum",
+    "bpPresent": true,
+    "sameAsSource": true
+  },
+  {
+    "name": "bounty_board_monument",
+    "bpPresent": true,
+    "sameAsSource": true
+  },
+  {
+    "artifact": "economy_bp.mcpack",
+    "combatAssets": [
+      "structures/economy/arena_colosseum.mcstructure",
+      "structures/economy/bounty_board_monument.mcstructure"
+    ]
+  },
+  {
+    "artifact": "Central_Bank_Economy_BDS.zip",
+    "combatAssets": [
+      "behavior_packs/economy_bp/structures/economy/arena_colosseum.mcstructure",
+      "behavior_packs/economy_bp/structures/economy/bounty_board_monument.mcstructure"
+    ]
+  },
+  {
+    "artifact": "Central_Bank_Economy.mcaddon",
+    "combatAssets": [
+      "economy_bp.mcpack!structures/economy/arena_colosseum.mcstructure",
+      "economy_bp.mcpack!structures/economy/bounty_board_monument.mcstructure"
+    ]
+  }
+]

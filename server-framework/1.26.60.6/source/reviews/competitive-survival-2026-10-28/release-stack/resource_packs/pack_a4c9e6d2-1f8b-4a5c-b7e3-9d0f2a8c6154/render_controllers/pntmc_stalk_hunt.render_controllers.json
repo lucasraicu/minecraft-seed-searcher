@@ -1,0 +1,31 @@
+{
+	"format_version": "1.10.0",
+	"render_controllers": {
+		"controller.render.pntmc_stalk_hunt": {
+			"arrays": {
+				"textures": {
+					"Array.skins": [
+						"Texture.hunter",
+						"Texture.hunter_run",
+						"Texture.smiler",
+						"Texture.phase1_idle",
+						"Texture.phase1_chase",
+						"Texture.phase1_door",
+						"Texture.knocker",
+						"Texture.knocker_window1",
+						"Texture.knocker_window2"
+					]
+				},
+				"geometries": {
+					"Array.geos": [
+						"Geometry.g0", "Geometry.g1", "Geometry.g2", "Geometry.g3", "Geometry.g4",
+						"Geometry.g5", "Geometry.g6", "Geometry.g7", "Geometry.g8"
+					]
+				}
+			},
+			"geometry": "Array.geos[math.clamp(query.property('pntmc:variant'), 0, 8)]",
+			"materials": [{ "*": "Material.default" }],
+			"textures": ["Array.skins[math.clamp(query.property('pntmc:variant'), 0, 8)]"]
+		}
+	}
+}

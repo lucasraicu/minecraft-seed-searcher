@@ -1,0 +1,11 @@
+vcmc.book.intro=§lVCMC QUICK START§r\nTo use VCMC, copy the verification command shown by the app and paste it into chat.\n\nYour name must be exactly the same in VCMC and Minecraft.
+vcmc.book.user.main=§l§1/vcmc:menu§r\nOpens the voice menu.\n\n§1/vcmc:verify <code>§r\nLinks Minecraft with your app.\n\n§1/vcmc:book [user|admin]§r\nGets this guide again.
+vcmc.book.user.audio=§lPERSONAL AUDIO§r\n§1/vcmc:m [true|false]§r\nMutes your microphone.\n\n§1/vcmc:d [true|false]§r\nDeafens or undeafens your voice chat.
+vcmc.book.user.groups=§lVOICE GROUPS§r\n§1/vcmc:groups§r opens groups. Use create, join, leave, list or delete.\n\n§1/vcmc:groups-settings§r changes settings for a group you own.
+vcmc.book.admin.main=§l§1/vcmc:menu§r\nPlayer voice menu.\n\n§l§1/vcmc:admin§r\nServer voice settings.\n\n§1/vcmc:verify <code>§r links the app.\n§1/vcmc:book [user|admin]§r restores a guide.
+vcmc.book.admin.user=§lPLAYER COMMANDS§r\n§1/vcmc:m§r mute yourself\n§1/vcmc:d§r deafen yourself\n§1/vcmc:groups§r manage your group\n§1/vcmc:groups-settings§r edit your group's voice routing.
+vcmc.book.admin.moderation=§lMODERATION§r\n§1/vcmc:mute <players> <true|false>§r\n§1/vcmc:deafen <players> <true|false>§r\n§1/vcmc:groups-admin§r manages every group and its members.
+vcmc.book.admin.voice=§lSERVER VOICE§r\n§1/vcmc:stt <mode>§r controls speech-to-text.\n\n§1/vcmc:megaphone <players> <true|false>§r controls global megaphone audio.
+vcmc.book.admin.effects=§lVOICE EFFECTS§r\n§1/vcmc:sfx§r creates, deletes or lists custom effects.\n\n§1/vcmc:sfx-player§r assigns or clears an effect for selected players.
+vcmc.book.admin.policy=§lVOICE POLICIES§r\n§1/vcmc:force-volume§r forces global or per-player volume.\n\n§1/vcmc:force-distance§r forces a listener's hearing distance.
+vcmc.book.footer=§lMORE INFORMATION§r\nRead the VCMC documentation for complete syntax and examples.\n\nYou may omit the §1vcmc:§r prefix only when no other add-on or plugin uses the same command name.

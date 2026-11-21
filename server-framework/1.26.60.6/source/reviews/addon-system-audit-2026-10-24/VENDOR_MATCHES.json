@@ -1,0 +1,1627 @@
+[
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/protection-manager.js",
+    "line": 77,
+    "text": "    world.beforeEvents.playerInteractWithBlock.subscribe(ev => {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/protection-manager.js",
+    "line": 125,
+    "text": "                            msg += `\u00a7eFlags: \u00a77PvP:${claim.flags.pvp ? \"\u00a7aOn\" : \"\u00a7cOff\"} | TNT:${claim.flags.tnt ? \"\u00a7aOn\" : \"\u00a7cOff\"} | Interact:${claim.flags.interact ? \"\u00a7aOn\" : \"\u00a7cOff\"}`;"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/protection-manager.js",
+    "line": 128,
+    "text": "                                player.dimension,"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/protection-manager.js",
+    "line": 184,
+    "text": "        if (claim.flags && claim.flags.interact === false) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/protection-manager.js",
+    "line": 186,
+    "text": "            system.run(() => player.onScreenDisplay.setActionBar(`\u00a7cInteraction is disabled in '${claim.name}'.`));"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/protection-manager.js",
+    "line": 190,
+    "text": "            system.run(() => player.onScreenDisplay.setActionBar(`\u00a7cInteraction is disabled in this old claim.`));"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/protection-manager.js",
+    "line": 259,
+    "text": "                    visualizeClaim(player.dimension, { ...currentClaim.min, y: player.location.y }, { ...currentClaim.max, y: player.location.y });"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/protection-manager.js",
+    "line": 277,
+    "text": "                    visualizeClaim(player.dimension, { ...currentClaim.min, y: player.location.y }, { ...currentClaim.max, y: player.location.y });"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/protection-manager.js",
+    "line": 292,
+    "text": "        player.sendMessage(`\u00a7a[Claim] Position 1 set at ${safeLocation.x}, ${safeLocation.y}, ${safeLocation.z}. Punch or Interact with another block for Corner #2.`);"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/protection-manager.js",
+    "line": 327,
+    "text": "        visualizeClaim(player.dimension, selection.pos1, selection.pos2);"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/protection-manager.js",
+    "line": 338,
+    "text": "                    flags: { interact: true, tnt: false, pvp: false },"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/ui-main.js",
+    "line": 13,
+    "text": "    form.button(\"\u00a76Published Claims\\n\u00a78Visit public player claims\", \"textures/items/compass_item\");"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/ui-main.js",
+    "line": 30,
+    "text": "            player.sendMessage(\"\u00a7a[Claim Mode] \u00a7ePunch (Left-Click) or Interact (Right-Click) with a block to set \u00a7lCorner 1\u00a7r.\");"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/ui-main.js",
+    "line": 72,
+    "text": "    const publishButtonText = claim.isPublished ? \"\u00a7cUnpublish Claim\\n\u00a78Make private\" : \"\u00a7aPublish Claim\\n\u00a78Make visible to public\";"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/ui-main.js",
+    "line": 76,
+    "text": "    form.button(\"Teleport\\n\u00a78Warp to claim center\");"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/ui-main.js",
+    "line": 77,
+    "text": "    form.button(\"Set Teleport Point\\n\u00a78Set warp to here\");"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/ui-main.js",
+    "line": 79,
+    "text": "    form.button(\"Manage Flags\\n\u00a78PvP, TNT, Interaction\");"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/ui-main.js",
+    "line": 102,
+    "text": "                player.sendMessage(\"\u00a7cYou must set a teleport point before you can publish a claim.\");"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/ui-main.js",
+    "line": 114,
+    "text": "                player.sendMessage(\"\u00a7cThis claim does not have a valid teleport point. Please set one.\");"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/ui-main.js",
+    "line": 117,
+    "text": "            player.teleport(tp);"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/ui-main.js",
+    "line": 122,
+    "text": "            player.sendMessage(\"\u00a7aTeleport point set to your exact current location!\");"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/ui-main.js",
+    "line": 126,
+    "text": "            visualizeClaim(player.dimension, { ...claim.min, y: player.location.y }, { ...claim.max, y: player.location.y });"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/ui-main.js",
+    "line": 204,
+    "text": "    if (typeof claim.flags.interact !== 'boolean') claim.flags.interact = false;"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/ui-main.js",
+    "line": 208,
+    "text": "    const interactStatus = claim.flags.interact ? \"\u00a7aAllowed\" : \"\u00a7cDenied\";"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/ui-main.js",
+    "line": 209,
+    "text": "    form.button(`Non-member Interaction\\n\u00a7rStatus: ${interactStatus}`);"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/ui-main.js",
+    "line": 218,
+    "text": "        case 0: claim.flags.interact = !claim.flags.interact; break;"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/ui-main.js",
+    "line": 449,
+    "text": "    form.button(\"\u00a7aTeleport to this Claim\");"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/ui-main.js",
+    "line": 460,
+    "text": "                player.sendMessage(\"\u00a7cThis claim has an invalid teleport point. Cannot teleport.\");"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/ui-main.js",
+    "line": 467,
+    "text": "            player.teleport(tp);"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/ui-main.js",
+    "line": 468,
+    "text": "            player.sendMessage(`\u00a7aTeleporting to '${claim.name}'...`);"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/config.js",
+    "line": 24,
+    "text": "* PROTECTED_BLOCKS         : A predefined, bulletproof list of interactive blocks (chests, furnaces, doors, hoppers, buttons, etc.) that are strictly locked to non-members inside a claimed area."
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/ui-admin.js",
+    "line": 18,
+    "text": "            player.sendMessage(\"\u00a7eADMIN CLAIM MODE ENABLED: Punch or Interact with blocks to set corners for a server claim.\");"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/utils.js",
+    "line": 16,
+    "text": "export function visualizeClaim(dimension, pos1, pos2, overrideY = null) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/utils.js",
+    "line": 28,
+    "text": "                    dimension.spawnParticle(\"minecraft:campfire_smoke_particle\", { x, y: y + 1, z: minZ });"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/utils.js",
+    "line": 29,
+    "text": "                    dimension.spawnParticle(\"minecraft:campfire_smoke_particle\", { x, y: y + 1, z: maxZ });"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/utils.js",
+    "line": 34,
+    "text": "                    dimension.spawnParticle(\"minecraft:campfire_smoke_particle\", { x: minX, y: y + 1, z });"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/utils.js",
+    "line": 35,
+    "text": "                    dimension.spawnParticle(\"minecraft:campfire_smoke_particle\", { x: maxX, y: y + 1, z });"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1/scripts/grave.js",
+    "line": 18,
+    "text": "        const inventory = player.getComponent('inventory').container"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1/scripts/grave.js",
+    "line": 19,
+    "text": "        const item = inventory.getItem(player.selectedSlotIndex)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1/scripts/grave.js",
+    "line": 37,
+    "text": "                        inventory.setItem(player.selectedSlotIndex, undefined)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1/scripts/grave.js",
+    "line": 49,
+    "text": "    else if (e.id === \"grave:immovable\") entity.teleport(entity.getDynamicProperty(\"coords\") ?? centerCoords(entity.location), { keepVelocity: false })"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1/scripts/grave.js",
+    "line": 66,
+    "text": "    const inventory = player.getComponent('inventory').container"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1/scripts/grave.js",
+    "line": 67,
+    "text": "    const item = inventory.getItem(player.selectedSlotIndex)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1/scripts/grave.js",
+    "line": 84,
+    "text": "                if (entity.typeId === 'entity:grave_inventory') {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1/scripts/grave.js",
+    "line": 97,
+    "text": "                            inventory.setItem(player.selectedSlotIndex, undefined)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1/scripts/grave.js",
+    "line": 106,
+    "text": "                inventory.setItem(player.selectedSlotIndex, undefined)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1/scripts/grave.js",
+    "line": 109,
+    "text": "            if (entity.typeId === 'entity:grave_inventory') {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1/scripts/grave.js",
+    "line": 114,
+    "text": "                    inventory.setItem(player.selectedSlotIndex, item)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1/scripts/grave.js",
+    "line": 131,
+    "text": "            if (entity.typeId === 'entity:grave_inventory') {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1/scripts/grave.js",
+    "line": 152,
+    "text": "world.afterEvents.entityDie.subscribe(e => {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1/scripts/grave.js",
+    "line": 193,
+    "text": "            const inventory = entity.getComponent(\"inventory\").container"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1/scripts/grave.js",
+    "line": 194,
+    "text": "            const graveEntity = dimension.spawnEntity('entity:grave_inventory', { x, y, z })"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1/scripts/grave.js",
+    "line": 195,
+    "text": "            const graveInventory = graveEntity.getComponent(\"inventory\").container"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1/scripts/grave.js",
+    "line": 214,
+    "text": "                const item = inventory.getItem(i)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1/scripts/grave.js",
+    "line": 216,
+    "text": "                inventory.moveItem(i, i, graveInventory)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1/scripts/grave.js",
+    "line": 223,
+    "text": "                graveInventory.setItem(i, item)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1/scripts/grave.js",
+    "line": 235,
+    "text": "                inventory.addItem(key)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1/scripts/grave.js",
+    "line": 249,
+    "text": "    world.getDimension('overworld').runCommand('gamerule keepinventory true')"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1/scripts/grave.js",
+    "line": 250,
+    "text": "    world.gameRules.keepInventory = true"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_657087d5-3a90-4ea6-b7dc-10ae07e31ce5/scripts/light.js",
+    "line": 1,
+    "text": "function _0x4252(_0x492684,_0x3fcd27){_0x492684=_0x492684-0x1d3;const _0x5e28f1=_0x5e28();let _0x42521c=_0x5e28f1[_0x492684];return _0x42521c;}const _0x1e7eb6=_0x4252;(function(_0x4eec9e,_0x23e471){const _0x38df1b=_0x4252,_0x5b004e=_0x4eec9e();while(!![]){try{const _0x46c8f5=parseInt(_0x38df1b(0x1e3))/0x1*(-parseInt(_0x38df1b(0x1f2))/0x2)+-parseInt(_0x38df1b(0x1fb))/0x3+parseInt(_0x38df1b(0x1e0))/0x4*(-parseInt(_0x38df1b(0x1d9))/0x5)+-parseInt(_0"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 264,
+    "text": "export const STALKER_DOOR_ID = \"pntmc:stalker_door\""
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 269,
+    "text": "\tdoor: 100,"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 283,
+    "text": "const DOOR_WATCH_FAR_DESPAWN = 32"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 284,
+    "text": "const DOOR_WATCH_FACE_FOV = 50"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 285,
+    "text": "const DOOR_WATCH_RENDER_HEIGHT = 3.5"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 291,
+    "text": "function isDoorBlock(block) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 294,
+    "text": "\treturn id.includes(\"door\") && !id.includes(\"trapdoor\")"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 297,
+    "text": "function getDoorOpenBit(block) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 298,
+    "text": "\tif (!block || !isDoorBlock(block)) return null"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 302,
+    "text": "function getDoorBaseCoords(dim, bx, by, bz) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 303,
+    "text": "\tconst door = getBlock(dim, bx, by, bz)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 304,
+    "text": "\tif (!isDoorBlock(door)) return null"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 305,
+    "text": "\t\tif (door.permutation.getState(\"upper_block_bit\") === true) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 309,
+    "text": "\tif (isDoorBlock(below)) return { x: bx, y: by - 1, z: bz }"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 313,
+    "text": "function findNearestDoorBlock(dim, x, y, z, radius) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 325,
+    "text": "\t\t\t\tconst door = getBlock(dim, bx, by, bz)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 326,
+    "text": "\t\t\t\tif (!isDoorBlock(door)) continue"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 327,
+    "text": "\t\t\t\tconst base = getDoorBaseCoords(dim, bx, by, bz)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 447,
+    "text": "function isDoorClosedAt(dim, bx, by, bz) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 448,
+    "text": "\tconst base = getDoorBaseCoords(dim, bx, by, bz)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 450,
+    "text": "\treturn getDoorOpenBit(getBlock(dim, base.x, base.y, base.z)) === false"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 453,
+    "text": "export function findDoorWatchSpot(dim, player, minD, maxD) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 467,
+    "text": "\t\t\t\tconst door = getBlock(dim, bx, by, bz)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 468,
+    "text": "\t\t\t\tif (!isDoorBlock(door)) continue"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 469,
+    "text": "\t\t\t\tif (!isDoorClosedAt(dim, bx, by, bz)) continue"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 470,
+    "text": "\t\t\t\tconst doorBase = getDoorBaseCoords(dim, bx, by, bz) ?? { x: bx, y: by, z: bz }"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 471,
+    "text": "\t\t\t\tconst doorDist = distHoriz(doorBase.x + 0.5, doorBase.z + 0.5, px, pz)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 472,
+    "text": "\t\t\t\tif (doorDist > maxD + 6) continue"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 473,
+    "text": "\t\t\t\tconst doorInView = isInPlayerView("
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 475,
+    "text": "\t\t\t\t\t{ x: doorBase.x + 0.5, y: doorBase.y, z: doorBase.z + 0.5 },"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 480,
+    "text": "\t\t\t\tif (!doorInView && doorDist > 10) continue"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 501,
+    "text": "\t\t\t\t\t\tstyle: \"door\","
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 502,
+    "text": "\t\t\t\t\t\tscore: STYLE_PICK_WEIGHT.door,"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 503,
+    "text": "\t\t\t\t\t\tuseDoorEntity: true,"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 504,
+    "text": "\t\t\t\t\t\tdoorBlock: doorBase"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 671,
+    "text": "\t\t\t\t\t\tuseDoorEntity: false"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 1098,
+    "text": "\t\tuseDoorEntity: false"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 1127,
+    "text": "\tif (cfg.stalkDoorEnabled) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 1128,
+    "text": "\t\tconst doorMax = Math.min(maxD, cfg.stalkDoorMaxDistance ?? 14)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 1129,
+    "text": "\t\tif (doorMax >= minD) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 1130,
+    "text": "\t\t\tconst door = findDoorWatchSpot(dim, player, minD, doorMax)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 1131,
+    "text": "\t\t\tif (door) candidates.push(door)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 1431,
+    "text": "export function storeDoorWatchBlock(entity, doorBlock) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 1432,
+    "text": "\tif (!entity?.isValid || !doorBlock) return"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 1433,
+    "text": "\t\tentity.setDynamicProperty(\"pntmc:door_block_x\", doorBlock.x)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 1434,
+    "text": "\tentity.setDynamicProperty(\"pntmc:door_block_y\", doorBlock.y)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 1435,
+    "text": "\tentity.setDynamicProperty(\"pntmc:door_block_z\", doorBlock.z)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 1438,
+    "text": "export function shouldDespawnDoorWatch(dim, entity) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 1440,
+    "text": "\tif (isDoorWatchDoorOpen(dim, entity)) return true"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 1453,
+    "text": "\t\t\t\tDOOR_WATCH_RENDER_HEIGHT,"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 1454,
+    "text": "\t\t\t\tDOOR_WATCH_FACE_FOV,"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 1462,
+    "text": "\tif (nearestDist > DOOR_WATCH_FAR_DESPAWN) return true"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 1466,
+    "text": "export function isDoorWatchDoorOpen(dim, entity) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 1468,
+    "text": "\tlet x = entity.getDynamicProperty(\"pntmc:door_block_x\")"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 1469,
+    "text": "\tlet y = entity.getDynamicProperty(\"pntmc:door_block_y\")"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 1470,
+    "text": "\tlet z = entity.getDynamicProperty(\"pntmc:door_block_z\")"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 1473,
+    "text": "\t\tconst found = findNearestDoorBlock(dim, loc.x, loc.y, loc.z, 3)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 1479,
+    "text": "\tconst base = getDoorBaseCoords(dim, x, y, z) ?? { x, y, z }"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 1480,
+    "text": "\tif (getDoorOpenBit(getBlock(dim, base.x, base.y, base.z)) === true) return true"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 1483,
+    "text": "\t\tif (!isDoorBlock(neighbor)) continue"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 1484,
+    "text": "\t\tconst wing = getDoorBaseCoords(dim, base.x + ox, base.y, base.z + oz)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 1486,
+    "text": "\t\tif (getDoorOpenBit(getBlock(dim, wing.x, wing.y, wing.z)) === true) return true"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 1491,
+    "text": "export function doorWatchMatchesClicked(dim, entity, bx, by, bz) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 1492,
+    "text": "\tif (!isDoorWatchEntity(entity)) return false"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 1493,
+    "text": "\tconst clicked = getDoorBaseCoords(dim, bx, by, bz)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 1495,
+    "text": "\tlet x = entity.getDynamicProperty(\"pntmc:door_block_x\")"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 1496,
+    "text": "\tlet y = entity.getDynamicProperty(\"pntmc:door_block_y\")"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 1497,
+    "text": "\tlet z = entity.getDynamicProperty(\"pntmc:door_block_z\")"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 1499,
+    "text": "\tconst watched = getDoorBaseCoords(dim, x, y, z) ?? { x, y, z }"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 1530,
+    "text": "\tif (entity.typeId === STALKER_DOOR_ID) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 1531,
+    "text": "\t\tif (placement.doorBlock) storeDoorWatchBlock(entity, placement.doorBlock)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 1541,
+    "text": "export function isDoorWatchEntity(entity) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 1543,
+    "text": "\treturn entity.typeId === STALKER_DOOR_ID"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/util.js",
+    "line": 1546,
+    "text": "export function playDoorKnock(player) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 21,
+    "text": "\tbehindScareCooldownMinMinutes: 10,"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 22,
+    "text": "\tbehindScareCooldownMaxMinutes: 12,"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 23,
+    "text": "\tchaseCooldownMinMinutes: 20,"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 24,
+    "text": "\tchaseCooldownMaxMinutes: 25,"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 30,
+    "text": "\tchaseDamage: 10,"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 53,
+    "text": "\tstalkDoorEnabled: true,"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 60,
+    "text": "\tstalkDoorMaxDistance: 14,"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 69,
+    "text": "\tevilStalkerCooldownMinMinutes: 20,"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 70,
+    "text": "\tevilStalkerCooldownMaxMinutes: 30,"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 93,
+    "text": "\t\"stalkDoorEnabled\","
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 135,
+    "text": "\tbehindScareCooldownMinMinutes: [1, 300],"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 136,
+    "text": "\tbehindScareCooldownMaxMinutes: [2, 300],"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 137,
+    "text": "\tchaseCooldownMinMinutes: [1, 300],"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 138,
+    "text": "\tchaseCooldownMaxMinutes: [2, 300],"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 144,
+    "text": "\tchaseDamage: [0, 100],"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 153,
+    "text": "\tstalkDoorMaxDistance: [5, 30],"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 154,
+    "text": "\tevilStalkerCooldownMinMinutes: [5, 300],"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 155,
+    "text": "\tevilStalkerCooldownMaxMinutes: [10, 300],"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 195,
+    "text": "\t\t[\"behindScareCooldownMinMinutes\", \"behindScareCooldownMaxMinutes\"],"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 196,
+    "text": "\t\t[\"chaseCooldownMinMinutes\", \"chaseCooldownMaxMinutes\"],"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 198,
+    "text": "\t\t[\"evilStalkerCooldownMinMinutes\", \"evilStalkerCooldownMaxMinutes\"]"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 212,
+    "text": "\tif (raw.behindScareCooldownMinutes !== undefined && raw.behindScareCooldownMinMinutes === undefined) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 213,
+    "text": "\t\tconst v = Number(raw.behindScareCooldownMinutes)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 214,
+    "text": "\t\tout.behindScareCooldownMinMinutes = v"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 215,
+    "text": "\t\tout.behindScareCooldownMaxMinutes = v"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 217,
+    "text": "\tif (raw.chaseCooldownMinutes !== undefined && raw.chaseCooldownMinMinutes === undefined) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 218,
+    "text": "\t\tconst v = Number(raw.chaseCooldownMinutes)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 219,
+    "text": "\t\tout.chaseCooldownMinMinutes = v"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 220,
+    "text": "\t\tout.chaseCooldownMaxMinutes = v"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 227,
+    "text": "\tif (raw.evilStalkerCooldownMinutes !== undefined && raw.evilStalkerCooldownMinMinutes === undefined) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 228,
+    "text": "\t\tconst v = Number(raw.evilStalkerCooldownMinutes)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 229,
+    "text": "\t\tout.evilStalkerCooldownMinMinutes = v"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 230,
+    "text": "\t\tout.evilStalkerCooldownMaxMinutes = v"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 298,
+    "text": "\t\t[\"behindScareCooldownMinMinutes\", \"behindScareCooldownMaxMinutes\"],"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 299,
+    "text": "\t\t[\"chaseCooldownMinMinutes\", \"chaseCooldownMaxMinutes\"],"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 301,
+    "text": "\t\t[\"evilStalkerCooldownMinMinutes\", \"evilStalkerCooldownMaxMinutes\"]"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 322,
+    "text": "export function behindScareCooldownTicks() {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 323,
+    "text": "\treturn randomRangeMinutesTicks(\"behindScareCooldownMinMinutes\", \"behindScareCooldownMaxMinutes\")"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 326,
+    "text": "export function chaseCooldownTicks() {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 327,
+    "text": "\treturn randomRangeMinutesTicks(\"chaseCooldownMinMinutes\", \"chaseCooldownMaxMinutes\")"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 344,
+    "text": "export function evilStalkerCooldownTicks() {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 345,
+    "text": "\treturn randomRangeMinutesTicks(\"evilStalkerCooldownMinMinutes\", \"evilStalkerCooldownMaxMinutes\")"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 365,
+    "text": "\t\t\t{ key: \"stalkRollMaxMinutes\", label: \"Stalk roll: max minutes\", type: \"slider\", min: 2, max: 180, step: 1 },"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 366,
+    "text": "\t\t\t{ key: \"behindScareCooldownMinMinutes\", label: \"Behind: min minutes\", type: \"slider\", min: 1, max: 300, step: 1 },"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 367,
+    "text": "\t\t\t{ key: \"behindScareCooldownMaxMinutes\", label: \"Behind: max minutes\", type: \"slider\", min: 2, max: 300, step: 1 },"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 368,
+    "text": "\t\t\t{ key: \"chaseCooldownMinMinutes\", label: \"Chase: min minutes\", type: \"slider\", min: 1, max: 300, step: 1 },"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 369,
+    "text": "\t\t\t{ key: \"chaseCooldownMaxMinutes\", label: \"Chase: max minutes\", type: \"slider\", min: 2, max: 300, step: 1 },"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 372,
+    "text": "\t\t\t{ key: \"evilStalkerCooldownMinMinutes\", label: \"Evil Stalker: min minutes\", type: \"slider\", min: 5, max: 300, step: 5 },"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 373,
+    "text": "\t\t\t{ key: \"evilStalkerCooldownMaxMinutes\", label: \"Evil Stalker: max minutes\", type: \"slider\", min: 10, max: 300, step: 5 }"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 427,
+    "text": "\t\t\t{ key: \"knockerBreakBlocks\", label: \"Break glass, doors, lights\", type: \"toggle\", breakToggle: true }"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 473,
+    "text": "\t\t\t{ key: \"chaseDamage\", label: \"Damage\", type: \"slider\", min: 0, max: 100, step: 1 },"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 485,
+    "text": "\tdoor: {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 486,
+    "text": "\t\tmodalTitle: \"Door\","
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 487,
+    "text": "\t\tsubtitle: \"Outside a door\","
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 489,
+    "text": "\t\t\t{ key: \"stalkDoorEnabled\", label: \"Enabled\", type: \"toggle\" },"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 490,
+    "text": "\t\t\t{ key: \"stalkDoorMaxDistance\", label: \"Search distance\", type: \"slider\", min: 5, max: 30, step: 1 }"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+    "line": 601,
+    "text": "\t[\"door\", \"Door\"],"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 6,
+    "text": "\tEntityDamageCause,"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 15,
+    "text": "\tbehindScareCooldownTicks,"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 17,
+    "text": "\tchaseCooldownTicks,"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 20,
+    "text": "\tevilStalkerCooldownTicks,"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 29,
+    "text": "\tSTALKER_DOOR_ID,"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 31,
+    "text": "\tfindDoorWatchSpot,"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 38,
+    "text": "\tisDoorWatchEntity,"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 42,
+    "text": "\tplayDoorKnock,"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 44,
+    "text": "\tshouldDespawnDoorWatch,"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 62,
+    "text": "\tdoorWatchMatchesClicked"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 69,
+    "text": "\twindowDoorChance: 0.5,"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 104,
+    "text": "\twaterHeadFailCooldown: 200,"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 105,
+    "text": "\twaterHeadCooldownMin: 12000,"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 106,
+    "text": "\twaterHeadCooldownMax: 18000,"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 112,
+    "text": "\twaterHeadOverworld: true,"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 131,
+    "text": "\tholeStalker2Cooldown: 12000,"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 134,
+    "text": "\tholeStalker2Overworld: true,"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 185,
+    "text": "\tconst dim = world.getDimension(\"overworld\")"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 604,
+    "text": "\t\tif (ev.damageSource.cause !== EntityDamageCause.suffocation) return"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 1016,
+    "text": "\t\"minecraft:netherite_block\","
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 1312,
+    "text": "\t\tfencePerm = BlockPermutation.resolve(\"minecraft:nether_brick_fence\")"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 1325,
+    "text": "\t\t\t\t\tif (cur && cur.typeId === \"minecraft:nether_brick_fence\") cur.setPermutation(airPerm)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 1406,
+    "text": "\t\tfor (const dimId of [\"overworld\", \"nether\", \"the_end\"]) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 1421,
+    "text": "\t\tconst cd = evilStalkerCooldownTicks()"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 1427,
+    "text": "\t\tesNextRoll = n + evilStalkerCooldownTicks()"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 1479,
+    "text": "\tdoor_knock: \"pntmc.stalker.door_knock\","
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 1488,
+    "text": "\tdoor_open: \"random.door_open\","
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 1589,
+    "text": "\tsndAt(e, SND.door_knock)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 1675,
+    "text": "\t\tif (st === \"door\" && (e.getDynamicProperty(\"pntmc:saw\") ?? 0)) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 1854,
+    "text": "\tif (typeId.includes(\"door\") || typeId.includes(\"trapdoor\")) return true"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 1886,
+    "text": "\t\"minecraft:netherite_block\","
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 2072,
+    "text": "\t\"minecraft:netherrack\","
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 2198,
+    "text": "const HAND_PEEK_DAMAGE = 0.05"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 2218,
+    "text": "\t\tp.applyDamage(HAND_PEEK_DAMAGE, { cause: EntityDamageCause.override })"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 2258,
+    "text": "const HOLE_PEEK_DAMAGE = 0.05"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 2276,
+    "text": "\t\tp.applyDamage(HOLE_PEEK_DAMAGE, { cause: EntityDamageCause.override })"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 2363,
+    "text": "\tconst door = findDoorWatchSpot(p.dimension, p, 2, 6)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 2364,
+    "text": "\tif (!door) return null"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 2365,
+    "text": "\tconst loc = { x: door.x, y: door.y, z: door.z }"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 2366,
+    "text": "\tconst e = spawnHuntEntity(p.dimension, loc, HT.knocker, \"knocker\", p.id, \"door\")"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 2375,
+    "text": "\t\tif (door?.doorBlock) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 2376,
+    "text": "\t\t\tconst toDoorX = door.doorBlock.x + 0.5 - loc.x"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 2377,
+    "text": "\t\t\tconst toDoorZ = door.doorBlock.z + 0.5 - loc.z"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 2383,
+    "text": "\t\t\thandSide = toDoorX * rightX + toDoorZ * rightZ >= 0 ? 1 : -1"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 2388,
+    "text": "\t\tif (door?.doorBlock) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 2389,
+    "text": "\t\t\te.setDynamicProperty(\"pntmc:dx\", door.doorBlock.x)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 2390,
+    "text": "\t\t\te.setDynamicProperty(\"pntmc:dy\", door.doorBlock.y)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 2391,
+    "text": "\t\t\te.setDynamicProperty(\"pntmc:dz\", door.doorBlock.z)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 2397,
+    "text": "function findKnockerHandSpot(dim, doorBlock, player) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 2398,
+    "text": "\tconst dx = doorBlock.x"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 2399,
+    "text": "\tconst dy = doorBlock.y"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 2400,
+    "text": "\tconst dz = doorBlock.z"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 2422,
+    "text": "\t\t\t\tif (b && !isAir(b) && !id.includes(\"door\") && !id.includes(\"glass\")) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 2496,
+    "text": "function openDoorAt(e) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 2505,
+    "text": "\t\tif (b?.typeId?.includes(\"door\") && b.permutation.getState(\"open_bit\") === false) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 2511,
+    "text": "\t\tdim.playSound(SND.door_open, { x: dx + 0.5, y: dy + 0.5, z: dz + 0.5 }, { volume: 1, pitch: 1 })"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 2740,
+    "text": "\tconst st = e.getDynamicProperty(STATE) ?? \"door\""
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 2744,
+    "text": "\tif (st === \"door\") {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 2768,
+    "text": "\t\t\t\t\topenDoorAt(e)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 3039,
+    "text": "\t\tconst src = ev.damageSource?.damagingEntity"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 3078,
+    "text": "\t\"pntmc:stalker_door\","
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 3091,
+    "text": "const DOOR_VIEW_CHECK_TICKS = 25"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 3113,
+    "text": "let globalEventCooldownUntil = 0"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 3136,
+    "text": "\t\tglobalEventCooldownUntil = now + GLOBAL_EVENT_GAP"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 3142,
+    "text": "\tif (!isGlobalEventRunning() && now >= globalEventCooldownUntil && globalEventQueue.length === 0) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 3158,
+    "text": "\t\tglobalEventCooldownUntil = now + GLOBAL_EVENT_GAP"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 3162,
+    "text": "\tif (now < globalEventCooldownUntil) return"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 3201,
+    "text": "\tif (entity.typeId === \"pntmc:stalker\" || entity.typeId === STALKER_DOOR_ID || entity.typeId === \"pntmc:tree_peek\") {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 3209,
+    "text": "\tfor (const name of [\"overworld\", \"nether\", \"the_end\"]) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 3221,
+    "text": "\tif (entity.typeId !== STALKER_DOOR_ID) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 3224,
+    "text": "\tif (entity.typeId !== STALKER_DOOR_ID) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 3251,
+    "text": "function spawnDoorStalkerAt(dim, loc, yaw) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 3254,
+    "text": "\tentity = dim.spawnEntity(STALKER_DOOR_ID, spawnLoc)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 3278,
+    "text": "\tfor (const dimId of [\"overworld\", \"nether\", \"the_end\"]) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 3583,
+    "text": "export function triggerDoorWatchStalk(player) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 3587,
+    "text": "\tconst placement = findDoorWatchSpot(player.dimension, player, 2, 16)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 3590,
+    "text": "\t\t\t\"No spot: stand inside near a closed door (within ~16b). Command: /pntmc:stalkerdebug door\""
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 3591,
+    "text": "\t\tconsole.warn(`[stalker door] ${msg}`)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 3594,
+    "text": "\tconst entity = spawnDoorStalkerAt("
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 3600,
+    "text": "\t\tconst msg = \"Spawn failed (check BP entity pntmc:stalker_door).\""
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 3601,
+    "text": "\t\tconsole.warn(`[stalker door] ${msg}`)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 3605,
+    "text": "\tplayDoorKnock(player)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 3606,
+    "text": "\treturn { ok: true, message: \"Door stalk spawned \u2014 listen for knock.\", id: entity.id }"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 3664,
+    "text": "\tif (placement?.useDoorEntity) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 3665,
+    "text": "\t\tentity = spawnDoorStalkerAt("
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 3672,
+    "text": "\t\t\tplayDoorKnock(player)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 3873,
+    "text": "\t\tif (id.includes(\"glass\") || id.includes(\"fence\") || id.includes(\"door\")) continue"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 4042,
+    "text": "\tconst players = world.getPlayers().filter((p) => p.isValid && isPlayerAlive(p) && p.dimension.id === \"minecraft:overworld\")"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 4455,
+    "text": "\t\tif (!isPlayerAlive(player) || player.dimension.id !== \"minecraft:overworld\") continue"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 4461,
+    "text": "\t\t\tif (who.dimension.id !== \"minecraft:overworld\") return"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 4473,
+    "text": "\t\tfor (const entity of world.getDimension(\"overworld\").getEntities({ type: ICE_ID })) noteIce(entity)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 4500,
+    "text": "\treturn block.getLightLevel()"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 4588,
+    "text": "\tif (id.includes(\"door\") || id.includes(\"trapdoor\") || id.includes(\"carpet\") || id.includes(\"snow\")) return false"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 4834,
+    "text": "\tif (!debug && TUNING.waterHeadOverworld && player.dimension.id !== \"minecraft:overworld\") return \"not in the overworld\""
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 4859,
+    "text": "\t\tconst wait = TUNING.waterHeadCooldownMin + Math.floor(Math.random() * (TUNING.waterHeadCooldownMax - TUNING.waterHeadCooldownMin + 1))"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 4886,
+    "text": "\t\tif (TUNING.waterHeadOverworld && player.dimension.id !== \"minecraft:overworld\") continue"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 4889,
+    "text": "\t\t\tplayer.setDynamicProperty(\"pntmc:wh_until\", now + TUNING.waterHeadFailCooldown)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 4897,
+    "text": "\t\t\tif (who.isValid) who.setDynamicProperty(\"pntmc:wh_until\", world.getAbsoluteTime() + TUNING.waterHeadFailCooldown)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 4900,
+    "text": "\t\tif (!queued && who.isValid) who.setDynamicProperty(\"pntmc:wh_until\", now + TUNING.waterHeadFailCooldown)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 5011,
+    "text": "\t\tconst nearDoor = findDoorWatchSpot(sample.dimension, sample, 0, 10)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 5012,
+    "text": "\t\tif (nearDoor) sound = \"pntmc.stalker.break_event_4\""
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 5050,
+    "text": "function runWindowStalkDoorEvent(player) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 5051,
+    "text": "\tconst door = findDoorWatchSpot(player.dimension, player, 2, 18)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 5052,
+    "text": "\tif (!door) return"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 5053,
+    "text": "\tconst doorEnt = spawnDoorStalkerAt("
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 5055,
+    "text": "\t\t{ x: door.x, y: door.y, z: door.z },"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 5056,
+    "text": "\t\tdoor.yaw"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 5058,
+    "text": "\tif (doorEnt) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 5059,
+    "text": "\t\tapplyStalkSpawnMeta(doorEnt, door)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 5060,
+    "text": "\t\tplayDoorKnock(player)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 5072,
+    "text": "\tif (Math.random() < TUNING.windowDoorChance) runWindowStalkDoorEvent(player)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 5184,
+    "text": "\tif (isDoorWatchEntity(entity)) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 5185,
+    "text": "\t\tconst lastCheck = entity.getDynamicProperty(\"pntmc:door_view_chk\") ?? 0"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 5187,
+    "text": "\t\tif (tick - lastCheck >= DOOR_VIEW_CHECK_TICKS) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 5188,
+    "text": "\t\t\tentity.setDynamicProperty(\"pntmc:door_view_chk\", tick)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 5189,
+    "text": "\t\t\tif (shouldDespawnDoorWatch(dim, entity)) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 5235,
+    "text": "\tif (!isDoorWatchEntity(entity) && age >= cfg.stalkLifetimeTicks) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 5276,
+    "text": "\t\ttarget.applyDamage(chaseCfg.chaseDamage)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 5332,
+    "text": "\t\tif (entity.typeId !== STALKER_ID && entity.typeId !== STALKER_DOOR_ID) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 5336,
+    "text": "\t\tif (entity.typeId === STALKER_DOOR_ID) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 5369,
+    "text": "\tnextBehindTicks = behindScareCooldownTicks()"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 5370,
+    "text": "\tnextChaseTicks = chaseCooldownTicks()"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 5373,
+    "text": "\tglobalEventCooldownUntil = 0"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 5392,
+    "text": "\t\tnextBehindTicks = behindScareCooldownTicks()"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 5408,
+    "text": "\t\tnextChaseTicks = chaseCooldownTicks()"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 5492,
+    "text": "\t\t\tcooldownUntil: 0,"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 5604,
+    "text": "\t\trow.cooldownUntil = nowTick() + TUNING.holeStalker2Cooldown"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 5660,
+    "text": "\tif (nowTick() < row.cooldownUntil) return"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 5674,
+    "text": "\t\tconst over = !TUNING.holeStalker2Overworld || player.dimension.id === \"minecraft:overworld\""
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 5783,
+    "text": "\t\"door\","
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 5876,
+    "text": "\tif (eventId === \"door\") return triggerDoorWatchStalk(player)"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 5973,
+    "text": "\t\tif (!block.typeId.includes(\"door\") || block.typeId.includes(\"trapdoor\")) return"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 5980,
+    "text": "\t\t\tfor (const entity of dim.getEntities({ type: STALKER_DOOR_ID })) {"
+  },
+  {
+    "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/main.js",
+    "line": 5981,
+    "text": "\t\t\t\tif (!doorWatchMatchesClicked(dim, entity, bx, by, bz)) continue"
+  }
+]

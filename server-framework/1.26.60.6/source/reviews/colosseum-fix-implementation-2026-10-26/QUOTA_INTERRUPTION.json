@@ -1,0 +1,56 @@
+{
+  "status": "quota_exhausted",
+  "providerResetEstimate": "~108hours53minutes at failure; providerestimate only",
+  "model": "gemini-3.8-flash-high",
+  "reasoningEffort": "high",
+  "dispatch": "paused",
+  "queuedTask": "8cd3abaa728f",
+  "workers": [
+    {
+      "taskId": "5ddb3b680de5",
+      "workspace": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/5ddb3b680de5/workspace",
+      "ownedFiles": [
+        {
+          "path": "server-addons/economy/src/runtime/combat_runtime.ts",
+          "exists": true,
+          "changedFromPrimary": false,
+          "primarySha256": "bad194f4e2bc876aca1cabc929749f915a295434b1e5e0c0c5a1a1c63fef37fb",
+          "workerSha256": "bad194f4e2bc876aca1cabc929749f915a295434b1e5e0c0c5a1a1c63fef37fb"
+        },
+        {
+          "path": "server-addons/economy/tests/runtime/combat_runtime_test.ts",
+          "exists": true,
+          "changedFromPrimary": false,
+          "primarySha256": "5d8d3ba4d0b594e1ff2e4f459f0b572bc3974b7a10ff1e4fff4b8bda93ba33ee",
+          "workerSha256": "5d8d3ba4d0b594e1ff2e4f459f0b572bc3974b7a10ff1e4fff4b8bda93ba33ee"
+        }
+      ],
+      "partialReports": []
+    },
+    {
+      "taskId": "405ad48bbff1",
+      "workspace": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/405ad48bbff1/workspace",
+      "ownedFiles": [
+        {
+          "path": "server-addons/economy/src/gameplay/combat_ui.ts",
+          "exists": true,
+          "changedFromPrimary": false,
+          "primarySha256": "69577399a8f493f1b642826da92377cd74e0c0ff3b25107614ad5c95c9a917a4",
+          "workerSha256": "69577399a8f493f1b642826da92377cd74e0c0ff3b25107614ad5c95c9a917a4"
+        },
+        {
+          "path": "server-addons/economy/tests/gameplay/combat_ui_test.ts",
+          "exists": true,
+          "changedFromPrimary": false,
+          "primarySha256": "0740648a44f48ab7edef3a115422ea5420b5de81373d7e21ca8a64caf924f137",
+          "workerSha256": "0740648a44f48ab7edef3a115422ea5420b5de81373d7e21ca8a64caf924f137"
+        }
+      ],
+      "partialReports": []
+    }
+  ],
+  "resumePolicy": "No retries/accountswithoutexplicitconfirmationthesameaccountisready; preserveisolatedsnapshots and inspectbeforeintegration.",
+  "queuedTaskState": "cancelled_before_execution",
+  "implementationComplete": false,
+  "productionChangesIntegrated": false
+}

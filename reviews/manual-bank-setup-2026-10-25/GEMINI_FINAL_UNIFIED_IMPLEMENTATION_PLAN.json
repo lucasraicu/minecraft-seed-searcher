@@ -1,0 +1,45 @@
+{
+  "date": "2026-10-26",
+  "output": "reviews/manual-bank-setup-2026-10-25/GEMINI_FINAL_UNIFIED_IMPLEMENTATION_PLAN.md",
+  "output_sha256": "4d8b063e30dfb7002c71342831bbd6e34d8b54aeeb0a117d7284a4ae0be7d9ac",
+  "sources": {
+    "reviews/manual-bank-setup-2026-10-25/GEMINI_REMAINING_IMPLEMENTATION_PLAN.md": "4148d3d4f6de41d55a23acdfbfcb6be7bd03a5e4ef18a26a96b1c6e6517fe9d2",
+    "reviews/colosseum-fix-implementation-2026-10-26/GEMINI_REMAINING_IMPLEMENTATION_HANDOFF.md": "4b1cdff4a1ec3e9bc79eee959ccaa4db40b8619902adcbd55ca17efff675b901"
+  },
+  "sections_preserved": [
+    "bank progression/columns",
+    "Special Requests/restock",
+    "unified financial schema",
+    "Daily/Mega/Treasury",
+    "auction/rewards/claims",
+    "two-session bounties",
+    "paid multi-target compasses",
+    "PvP/death attribution",
+    "arena/gear/KO/Elo",
+    "powers/trophies",
+    "milestones1-16",
+    "day/sales notices",
+    "bank UI/protection",
+    "maps/gazebo",
+    "native budget/results",
+    "packaging/device/performance/release"
+  ],
+  "conflicts_resolved": [
+    "variable Daily prize",
+    "two-session bounty timing",
+    "paid multi-target hunts",
+    "latest native failure/evidence",
+    "latest test snapshot",
+    "separate capability budget cap",
+    "aggregate includes map/bank scope"
+  ],
+  "implementation_or_native_execution_performed": false,
+  "validation": {
+    "work_packages": 12,
+    "source_plans_unchanged": true,
+    "source_checkpoint_verification_log_hashes_match": true,
+    "format_check": "PASS",
+    "rule_conflict_review": "PASS",
+    "implementation_performed": false
+  }
+}

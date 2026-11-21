@@ -1,0 +1,221 @@
+{
+  "status": "PASS",
+  "run_id": "f95cf0e67d0a",
+  "image": "bedrock-verification-poc:1.26.52.3",
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "native-melee-critical-v1",
+    "status": "PASS",
+    "cases": [
+      {
+        "id": "ground",
+        "hits": [
+          {
+            "damage": 7,
+            "targetRawHealth": 13,
+            "cause": "entityAttack",
+            "onGround": true,
+            "falling": false,
+            "climbing": false,
+            "inWater": false,
+            "flying": false,
+            "gliding": false,
+            "sprinting": false,
+            "velocityY": 0,
+            "blindness": false
+          }
+        ],
+        "meleeEvents": 1,
+        "preAttack": {
+          "onGround": true,
+          "falling": false,
+          "velocityY": 0
+        },
+        "attackAccepted": true,
+        "criticalConsumed": false,
+        "slownessApplied": false,
+        "healthAfter": 13
+      },
+      {
+        "id": "falling",
+        "hits": [
+          {
+            "damage": 10.5,
+            "targetRawHealth": 9.5,
+            "cause": "entityAttack",
+            "onGround": false,
+            "falling": true,
+            "climbing": false,
+            "inWater": false,
+            "flying": false,
+            "gliding": false,
+            "sprinting": false,
+            "velocityY": -0.078399658203125,
+            "blindness": false
+          }
+        ],
+        "meleeEvents": 1,
+        "preAttack": {
+          "onGround": false,
+          "falling": true,
+          "velocityY": -0.078399658203125
+        },
+        "attackAccepted": true,
+        "criticalConsumed": true,
+        "slownessApplied": true,
+        "slownessDuration": 30,
+        "healthAfter": 9.5
+      },
+      {
+        "id": "falling-blind",
+        "hits": [
+          {
+            "damage": 7,
+            "targetRawHealth": 13,
+            "cause": "entityAttack",
+            "onGround": false,
+            "falling": true,
+            "climbing": false,
+            "inWater": false,
+            "flying": false,
+            "gliding": false,
+            "sprinting": false,
+            "velocityY": -0.078399658203125,
+            "blindness": true
+          }
+        ],
+        "meleeEvents": 1,
+        "preAttack": {
+          "onGround": false,
+          "falling": true,
+          "velocityY": -0.078399658203125
+        },
+        "attackAccepted": true,
+        "criticalConsumed": false,
+        "slownessApplied": false,
+        "healthAfter": 13
+      },
+      {
+        "id": "ground-blind",
+        "hits": [
+          {
+            "damage": 7,
+            "targetRawHealth": 13,
+            "cause": "entityAttack",
+            "onGround": true,
+            "falling": false,
+            "climbing": false,
+            "inWater": false,
+            "flying": false,
+            "gliding": false,
+            "sprinting": false,
+            "velocityY": 0,
+            "blindness": true
+          }
+        ],
+        "meleeEvents": 1,
+        "preAttack": {
+          "onGround": true,
+          "falling": false,
+          "velocityY": 0
+        },
+        "attackAccepted": true,
+        "criticalConsumed": false,
+        "slownessApplied": false,
+        "healthAfter": 13
+      },
+      {
+        "id": "falling-sprint",
+        "hits": [
+          {
+            "damage": 10.5,
+            "targetRawHealth": 9.5,
+            "cause": "entityAttack",
+            "onGround": false,
+            "falling": true,
+            "climbing": false,
+            "inWater": false,
+            "flying": false,
+            "gliding": false,
+            "sprinting": true,
+            "velocityY": -0.078399658203125,
+            "blindness": false
+          }
+        ],
+        "meleeEvents": 1,
+        "preAttack": {
+          "onGround": false,
+          "falling": true,
+          "velocityY": -0.078399658203125
+        },
+        "attackAccepted": true,
+        "criticalConsumed": true,
+        "slownessApplied": true,
+        "slownessDuration": 30,
+        "healthAfter": 9.5
+      },
+      {
+        "id": "ground-sprint",
+        "hits": [
+          {
+            "damage": 7,
+            "targetRawHealth": 13,
+            "cause": "entityAttack",
+            "onGround": true,
+            "falling": false,
+            "climbing": false,
+            "inWater": false,
+            "flying": false,
+            "gliding": false,
+            "sprinting": true,
+            "velocityY": 0,
+            "blindness": false
+          }
+        ],
+        "meleeEvents": 1,
+        "preAttack": {
+          "onGround": true,
+          "falling": false,
+          "velocityY": 0
+        },
+        "attackAccepted": true,
+        "criticalConsumed": false,
+        "slownessApplied": false,
+        "healthAfter": 13
+      }
+    ],
+    "errors": [],
+    "observationsOnly": true,
+    "liveWorldModified": false
+  },
+  "errors": [],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 16.86,
+    "cumulative_sec": 5057.22,
+    "cap_sec": 5257.79,
+    "exceeded": false,
+    "campaign_id": "combat-finance-capabilities-2026-10-26"
+  },
+  "campaign": "combat-finance-capabilities-2026-10-26",
+  "timeoutSeconds": 40,
+  "maximumAdditionalBudgetSeconds": 900,
+  "usedAutomatedSeconds": 5040.36,
+  "budgetPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/budget.json",
+  "bundleSha256": "a9973b412505b8be8f6c51151a0bfa6ff6511eff594180e1abdb1f51132be0d5",
+  "baseLevelSha256": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729",
+  "approvalRecorded": true,
+  "liveWorldModified": false,
+  "pairedBackupPath": null,
+  "restoredBackupPath": null,
+  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/combat-capabilities-08f48c1668",
+  "clientRenderingQualified": false,
+  "graveLogoutCustodyQualified": false,
+  "silentStalkerQualified": false
+}

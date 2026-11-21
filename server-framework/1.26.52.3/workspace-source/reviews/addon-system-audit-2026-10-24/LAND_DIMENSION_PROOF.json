@@ -1,0 +1,11 @@
+{
+  "status": "CONFIRMED_DIMENSION_BLIND_LOOKUP",
+  "file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/database.js",
+  "functionSource": "function getClaimAt(location) {\r\n    return ALL_DATA.claims.find(claim => {\r\n        const inXZ = location.x >= claim.min.x && location.x <= claim.max.x &&\r\n            location.z >= claim.min.z && location.z <= claim.max.z;\r\n        if (!inXZ) return false;\r\n        if (typeof claim.baseY === 'number') {\r\n            return location.y >= (claim.baseY - CLAIM_DEPTH);\r\n        }\r\n        return true;\r\n    });\r\n}",
+  "results": {
+    "minecraft:overworld": "owner",
+    "minecraft:nether": "owner",
+    "minecraft:the_end": "owner"
+  },
+  "scope": "Executed actual pure lookup function in isolated VM. Actual event callbacks pass block.location without dimension; source confirmed, not a live client test."
+}

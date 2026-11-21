@@ -1,0 +1,68 @@
+test_real_lock_and_vendor_integrity (test_build.TestCompatibilityLockAndVendorResolution.test_real_lock_and_vendor_integrity) ... ERROR
+test_bad_hash_rejection (test_build.TestCompatibilityOverlayBuilder.test_bad_hash_rejection)
+Reject archive when original SHA256 does not match lock metadata. ... ok
+test_cli_execution (test_build.TestCompatibilityOverlayBuilder.test_cli_execution)
+Test CLI main entry point. ... ok
+test_copy_untouched_archives_flag (test_build.TestCompatibilityOverlayBuilder.test_copy_untouched_archives_flag)
+Test optional copying of non-overlaid locked archives with hash check. ... ok
+test_deterministic_reruns (test_build.TestCompatibilityOverlayBuilder.test_deterministic_reruns)
+Verify byte-for-byte identical output ZIP archives on deterministic reruns. ... ok
+test_direct_pack_layout (test_build.TestCompatibilityOverlayBuilder.test_direct_pack_layout)
+Test root direct .mcpack layout. ... ok
+test_directory_in_mcaddon_overlay_and_provenance (test_build.TestCompatibilityOverlayBuilder.test_directory_in_mcaddon_overlay_and_provenance)
+Test standard directory-in-mcaddon layout, hash verification, and delta provenance. ... ok
+test_duplicate_ambiguous_manifests_rejection (test_build.TestCompatibilityOverlayBuilder.test_duplicate_ambiguous_manifests_rejection)
+Reject archive containing multiple manifests with identical target UUID. ... ok
+test_duplicate_vendor_overlay_uuids_rejection (test_build.TestCompatibilityOverlayBuilder.test_duplicate_vendor_overlay_uuids_rejection)
+Reject vendor directory if two vendor overlays declare the same UUID. ... ok
+test_malformed_archive_manifest_json_rejection (test_build.TestCompatibilityOverlayBuilder.test_malformed_archive_manifest_json_rejection)
+Reject build if manifest inside archive is corrupted/invalid JSON. ... ok
+test_missing_archive_in_packs_dir_rejection (test_build.TestCompatibilityOverlayBuilder.test_missing_archive_in_packs_dir_rejection)
+Reject build with clear error if original archive is missing from packs_dir. ... ok
+test_nested_mcpack_layout (test_build.TestCompatibilityOverlayBuilder.test_nested_mcpack_layout)
+Test nested .mcpack inside .mcaddon outer archive layout. ... ok
+test_output_dir_equals_packs_dir_rejection (test_build.TestCompatibilityOverlayBuilder.test_output_dir_equals_packs_dir_rejection)
+Reject build if output_dir is identical to packs_dir. ... ok
+test_preserved_untouched_files_fidelity (test_build.TestCompatibilityOverlayBuilder.test_preserved_untouched_files_fidelity)
+Verify 100% byte fidelity for arbitrary payload assets across deep hierarchies. ... ok
+test_resource_pack_target_rejection (test_build.TestCompatibilityOverlayBuilder.test_resource_pack_target_rejection)
+Reject overlay if the target UUID points to a Resource Pack instead of Behavior Pack. ... ok
+test_traversal_rejection_in_archive (test_build.TestCompatibilityOverlayBuilder.test_traversal_rejection_in_archive)
+Reject archive containing path traversal entries. ... ok
+test_traversal_rejection_in_nested_archive (test_build.TestCompatibilityOverlayBuilder.test_traversal_rejection_in_nested_archive)
+Reject archive where a nested .mcpack contains traversal. ... ok
+test_traversal_rejection_in_vendor (test_build.TestCompatibilityOverlayBuilder.test_traversal_rejection_in_vendor)
+Reject vendor overlay directory containing path traversal. ... ok
+test_unsupported_overlay_files_rejection (test_build.TestCompatibilityOverlayBuilder.test_unsupported_overlay_files_rejection)
+Reject vendor overlay containing files outside manifest.json and scripts/. ... ok
+test_jsonc_parsing_complex_strings (test_builder_regressions.TestBuilderRegressions.test_jsonc_parsing_complex_strings) ... ok
+test_multi_overlay_same_archive_rejected_before_writes (test_builder_regressions.TestBuilderRegressions.test_multi_overlay_same_archive_rejected_before_writes) ... ok
+test_reject_duplicate_zip_entries (test_builder_regressions.TestBuilderRegressions.test_reject_duplicate_zip_entries) ... /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/zipfile/__init__.py:1661: UserWarning: Duplicate name: 'scripts/script.js'
+  return self._open_to_write(zinfo, force_zip64=force_zip64)
+ok
+test_reject_nested_duplicate_zip_entries (test_builder_regressions.TestBuilderRegressions.test_reject_nested_duplicate_zip_entries) ... /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/zipfile/__init__.py:1661: UserWarning: Duplicate name: 'scripts/dup.js'
+  return self._open_to_write(zinfo, force_zip64=force_zip64)
+ok
+test_reject_preexisting_alias_to_locked_original (test_builder_regressions.TestBuilderRegressions.test_reject_preexisting_alias_to_locked_original) ... ok
+test_untouched_script_preserved (test_builder_regressions.TestBuilderRegressions.test_untouched_script_preserved) ... ok
+test_vendor_root_tests_ignored_and_unknown_rejected (test_builder_regressions.TestBuilderRegressions.test_vendor_root_tests_ignored_and_unknown_rejected) ... ok
+test_vendor_symlink_outside_root_rejected (test_builder_regressions.TestBuilderRegressions.test_vendor_symlink_outside_root_rejected) ... ok
+
+======================================================================
+ERROR: test_real_lock_and_vendor_integrity (test_build.TestCompatibilityLockAndVendorResolution.test_real_lock_and_vendor_integrity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/test_build.py", line 44, in test_real_lock_and_vendor_integrity
+    vendor_overlays = build.inspect_vendor_overlays(vendor_dir)
+  File "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/build.py", line 313, in inspect_vendor_overlays
+    raise UnsupportedOverlayError(
+    ...<2 lines>...
+    )
+build.UnsupportedOverlayError: Vendor overlay 'landclaim' contains unsupported file 'tests/protection.test.js'. Only 'manifest.json' and files under 'scripts/' are permitted.
+
+----------------------------------------------------------------------
+Ran 27 tests in 0.126s
+
+FAILED (errors=1)
+Overlay build complete. 1 target(s) built.
+Provenance manifest: /var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/agy_build_test_5i1pab_a/output/delta-provenance-manifest.json

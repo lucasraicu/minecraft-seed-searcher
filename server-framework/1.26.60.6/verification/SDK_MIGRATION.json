@@ -1,0 +1,18 @@
+{
+  "serverSdk": "2.12.0-beta.1.26.60-stable",
+  "uiSdk": "2.4.0-beta.1.26.60-stable",
+  "reason": "Stable UI2.3.0 excludes prerelease server SDK in its declared peer range; matching official beta SDK pair installs without peer overrides. Native engine availability still to verify.",
+  "changedManifests": [
+    "server-addons/economy/economy_rp/manifest.json",
+    "server-addons/economy/economy_bp/manifest.json",
+    "server-addons/compatibility/vendor/vcmc/manifest.json",
+    "server-addons/compatibility/vendor/landclaim/manifest.json",
+    "server-addons/compatibility/vendor/worldborder/manifest.json",
+    "server-addons/compatibility/dedicated/vcmc-server/manifest.json"
+  ],
+  "economyPackVersion": [
+    1,
+    1,
+    0
+  ]
+}

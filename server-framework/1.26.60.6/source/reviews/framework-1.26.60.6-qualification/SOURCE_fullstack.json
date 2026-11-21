@@ -1,0 +1,10 @@
+{
+  "phase": "fullstack",
+  "bundleSha256": "08cd596bf60e92ceeaafe0e2505978113b7957995412a81bfe76b3ef57014466",
+  "inputs": {
+    "../runtime/fullstack_probe.js": "faf58b8dff42b338adadb84562a7291e2e9f9ff0093feed8994a386a038b0ea5"
+  },
+  "productionInputs": [],
+  "auctionInputs": [],
+  "image": "bedrock-verification-poc:1.26.60.6"
+}

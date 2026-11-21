@@ -1,0 +1,73 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.pntmc_underbed.emerge": {
+			"animation_length": 1.5,
+			"bones": {
+				"fullbody": {
+					"position": {
+						"0.0": [0, -8, 4],
+						"1.0": [0, 0, 4],
+						"1.5": [0, 0, 4]
+					},
+					"scale": {
+						"0.0": [0, 0, 0],
+						"1.0": {
+							"pre": [0, 0, 0],
+							"post": [1, 1, 1]
+						}
+					}
+				}
+			}
+		},
+		"animation.pntmc_underbed.crawl": {
+			"loop": true,
+			"animation_length": 0.4,
+			"bones": {
+				"leftleg": {
+					"rotation": {
+						"0.0": [3, 0, 0],
+						"0.2": [-3, 0, 0],
+						"0.4": [3, 0, 0]
+					}
+				},
+				"rightleg": {
+					"rotation": {
+						"0.0": [-3, 0, 0],
+						"0.2": [3, 0, 0],
+						"0.4": [-3, 0, 0]
+					}
+				},
+				"leftarm": {
+					"rotation": {
+						"0.0": [-25, 0, 0],
+						"0.2": [25, 0, 0],
+						"0.4": [-25, 0, 0]
+					}
+				},
+				"rightarm": {
+					"rotation": {
+						"0.0": [25, 0, 0],
+						"0.2": [-25, 0, 0],
+						"0.4": [25, 0, 0]
+					}
+				},
+				"head": {
+					"rotation": ["q.rotation_to_camera(0)", "q.rotation_to_camera(1)", 0],
+					"position": {
+						"0.0": [0, -0.1, 0],
+						"0.2": [0, 0, 0],
+						"0.4": [0, -0.1, 0]
+					}
+				},
+				"body": {
+					"rotation": {
+						"0.0": [2.5, 0, 0],
+						"0.2": [0, 0, 0],
+						"0.4": [2.5, 0, 0]
+					}
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,123 @@
+async function handleAuditQuarantineFlow(
+  player: Player,
+  platform: EconomyPlatform
+): Promise<void> {
+  if (!player.isValid) return;
+
+  const form = new ActionFormData()
+    .title("§dAudit Log & Quarantines")
+    .body("§fSelect audit function:")
+    .button("§eRecent Operations Log\n§8Inspect last 20 ledger operations", "textures/items/book_written")
+    .button("§dQuarantined Incidents\n§8Review and resolve quarantined goods", "textures/items/chest")
+    .button("§7Back to Admin", "textures/ui/cancel");
+
+  const res: ActionFormResponse = await form.show(player);
+  if (res.canceled || res.selection === undefined) return;
+
+  if (res.selection === 0) {
+    // Operations log
+    const ops = platform.engine.getAuditLog(20);
+    let logText = `§6Last ${ops.length} Operations:\n\n`;
+
+    for (const op of ops) {
+      logText +=
+        `§7[${new Date(op.timestamp).toLocaleTimeString()}] §e${op.type} §f(${op.status})\n` +
+        ` §7Actor: §8${op.initiatorAccountId} §7| Op: §8${op.opId}\n` +
+        (op.failureReason ? ` §cError: ${op.failureReason}\n` : "");
+    }
+
+    const logForm = new MessageFormData()
+      .title("§eAudit Operations Log")
+      .body(logText)
+      .button1("Back")
+      .button2("Close");
+
+    const lRes: MessageFormResponse = await logForm.show(player);
+    if (lRes.selection === 0) await handleAuditQuarantineFlow(player, platform);
+  } else if (res.selection === 1) {
+    // Quarantined incidents review
+    const ledger = platform.engine.getLedger();
+    const pendingIncidents: QuarantineRecord[] = [];
+
+    for (const q of ledger.recoveries.values()) {
+      if (q.status === "PENDING") {
+        pendingIncidents.push(q);
+      }
+    }
+
+    if (pendingIncidents.length === 0) {
+      const emptyForm = new MessageFormData()
+        .title("§dQuarantine Review")
+        .body("§aNo pending quarantined incidents. All transaction deliveries are reconciled.")
+        .button1("Back")
+        .button2("Close");
+
+      const eRes: MessageFormResponse = await emptyForm.show(player);
+      if (eRes.selection === 0) await handleAuditQuarantineFlow(player, platform);
+      return;
+    }
+
+    const qForm = new ActionFormData()
+      .title("§dPending Quarantined Incidents")
+      .body(`§eFound ${pendingIncidents.length} pending incident(s):\nSelect an incident to review proof:`);
+
+    for (const q of pendingIncidents) {
+      qForm.button(
+        `§f${q.itemPreview.typeId} x${q.count}\n§7Owner: ${q.ownerAccountId}`,
+        "textures/items/chest"
+      );
+    }
+
+    const qRes: ActionFormResponse = await qForm.show(player);
+    if (qRes.canceled || qRes.selection === undefined) return;
+
+    const chosen = pendingIncidents[qRes.selection];
+    if (!chosen) return;
+
+    // Inspect proof: verify escrowSlotKey and itemPreview authenticity
+    const hasEscrowProof = false; // Record metadata alone never proves an untouched delivery.
+
+
+    const detailForm = new MessageFormData()
+      .title("§dIncident Proof Review")
+      .body(
+        `§eIncident Record:\n\n` +
+        `§7Recovery ID: §8${chosen.recoveryId}\n` +
+        `§7Owner: §f${chosen.ownerAccountId}\n` +
+        `§7Item: §f${chosen.itemPreview.typeId} x${chosen.count}\n` +
+        `§7Escrow Key: §8${chosen.escrowSlotKey}\n` +
+        `§7Reason: §7${chosen.reason}\n` +
+        `§7Created: §7${new Date(chosen.createdAt).toLocaleString()}\n\n` +
+        `§fCore Supported Proof: §cMANUAL INVESTIGATION REQUIRED\n\n` +
+        `§cWARNING: Never APPROVE unknown delivery without verified core evidence.`
+      )
+      .button1("§7Close — Proof Required")
+      .button2("§7Keep Blocked");
+
+    const dRes: MessageFormResponse = await detailForm.show(player);
+
+    if (!player.isValid || player.playerPermissionLevel !== PlayerPermissionLevel.Operator) return;
+
+    if (dRes.selection === 0) {
+      if (!hasEscrowProof) {
+        player.sendMessage("§cCannot approve incident: missing core supported proof.");
+        return;
+      }
+      const reviewRes = platform.engine.reviewRecoveryIncident(player.name, chosen.recoveryId, "APPROVE");
+      if (reviewRes.ok) {
+        player.sendMessage(`§a[Admin] Incident ${chosen.recoveryId} approved with verified proof.`);
+      } else {
+        player.sendMessage(`§cReview error: ${reviewRes.error.message}`);
+      }
+    } else if (dRes.selection === 1) {
+      player.sendMessage("§eIncident remains blocked. Preserve evidence and follow the recovery guide.");
+      return;
+      const reviewRes = platform.engine.reviewRecoveryIncident(player.name, chosen.recoveryId, "REJECT");
+      if (reviewRes.ok) {
+        player.sendMessage(`§e[Admin] Incident ${chosen.recoveryId} rejected and written off.`);
+      } else {
+        player.sendMessage(`§cReview error: ${reviewRes.error.message}`);
+      }
+    }
+  }
+}

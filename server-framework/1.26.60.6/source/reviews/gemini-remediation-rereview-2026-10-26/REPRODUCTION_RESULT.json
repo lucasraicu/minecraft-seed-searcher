@@ -1,0 +1,7 @@
+{
+  "reproduced": {
+    "purchased_tier_and_column_disappear_on_cold_load": true,
+    "same_upgrade_charged_again_after_restart": true,
+    "stale_upgrade_request_can_charge_next_tier": true
+  }
+}

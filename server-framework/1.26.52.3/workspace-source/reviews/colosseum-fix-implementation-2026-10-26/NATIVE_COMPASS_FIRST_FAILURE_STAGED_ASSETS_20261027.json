@@ -1,0 +1,15 @@
+{
+  "nativeResult": "reviews/colosseum-fix-implementation-2026-10-26/NATIVE_COMPASS_DELIVERY_FIRST_FAILURE_20261027.json",
+  "observedStagedAssets": {
+    "bounty_compass": {
+      "sha256": "93c012b8346110900c6da505951176bdf4f4958e4c9a57d375db229226387dcf",
+      "allowOffHand": null,
+      "path": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/combat-capabilities-d541960113/behavior_packs/economy_probe/items/bounty_compass.json"
+    },
+    "bank_card": {
+      "sha256": "5dc0e144d6e0d459c225812abb6a1564faaaf11d87c2536f99365179c6cbdb6a",
+      "allowOffHand": null,
+      "path": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/combat-capabilities-d541960113/behavior_packs/economy_probe/items/bank_card.json"
+    }
+  }
+}

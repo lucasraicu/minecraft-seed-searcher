@@ -1,0 +1,30 @@
+{
+    "format_version": "1.17",
+    "minecraft:recipe_shaped": {
+        "description": {
+            "identifier": "miner:golden_helmet_yellow"
+        },
+        "tags": [
+            "crafting_table"
+        ],
+        "pattern": [
+            "T",
+            "L",
+            "H"
+        ],
+        "key": {
+            "H": {
+                "item": "minecraft:golden_helmet"
+            },
+            "L": {
+                "item": "minecraft:lead"
+            },
+            "T": {
+                "item": "ray:yellow_torch"
+            }
+        },
+        "result": {
+            "item": "miner:golden_helmet_yellow"
+        }
+    }
+}

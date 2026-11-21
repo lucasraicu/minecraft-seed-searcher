@@ -1,0 +1,700 @@
+FILE server-policy.js
+/**
+ * Server Safety and Safe-House / Bank Policy Enforcement for Twixxel's Stalkers 3.0.1.
+ *
+ * Implements strict survival safe-house/bank policies:
+ * 1. Zero destructive block changes (no block break, no opening doors, no ice breaking, no fence placement/deletion).
+ * 2. Chase damage configured to 14.
+ * 3. Enforces Overworld-only nighttime encounters.
+ * 4. At most ONE global encounter per night using actual lifecycle state (not per-player assumptions).
+ * 5. Documented unproven player repulsion semantics: Stalkers 3.0.1 contains no player-initiated repulsion,
+ *    and despawn/escape/stalker-teleporting-player does not count as repulsion.
+ */
+
+export const SERVER_POLICY = {
+	SAFE_HOUSE_PREVENT_BLOCK_BREAK: true,
+	SAFE_HOUSE_PREVENT_DOOR_OPEN: true,
+	SAFE_HOUSE_PREVENT_FENCE_TRAP: true,
+	SAFE_HOUSE_PREVENT_ICE_BREAK: true,
+	SAFE_HOUSE_PREVENT_OBSTRUCTION_BYPASS: true,
+	CHASE_DAMAGE: 14,
+	OVERWORLD_ONLY: true,
+	NIGHT_TIME_ONLY: true,
+	MAX_GLOBAL_ENCOUNTERS_PER_NIGHT: 1,
+	NIGHT_START_TIME: 12500,
+	NIGHT_END_TIME: 23500
+}
+
+/**
+ * Returns whether any stalker routine is permitted to break blocks.
+ * Always false under survival safe-house policy.
+ */
+export function canBreakBlocks() {
+	return !SERVER_POLICY.SAFE_HOUSE_PREVENT_BLOCK_BREAK
+}
+
+/**
+ * Returns whether stalkers are permitted to open doors or toggle door permutations.
+ * Always false under survival safe-house policy.
+ */
+export function canOpenDoors() {
+	return !SERVER_POLICY.SAFE_HOUSE_PREVENT_DOOR_OPEN
+}
+
+/**
+ * Returns whether stalkers may place temporary obstruction fences or replace world blocks.
+ * Always false under survival safe-house policy (prevents deleting player blocks on cleanup).
+ */
+export function canPlaceFences() {
+	return !SERVER_POLICY.SAFE_HOUSE_PREVENT_FENCE_TRAP
+}
+
+/**
+ * Returns whether stalkers may destroy ice blocks.
+ * Always false under survival safe-house policy.
+ */
+export function canBreakIce() {
+	return !SERVER_POLICY.SAFE_HOUSE_PREVENT_ICE_BREAK
+}
+
+/**
+ * Checks whether an entity or dimension is in the Overworld.
+ */
+export function isOverworld(dimOrEntity) {
+	if (!dimOrEntity) return false
+	const id = dimOrEntity.dimension?.id ?? dimOrEntity.id ?? dimOrEntity
+	if (typeof id !== "string") return false
+	return id === "minecraft:overworld" || id === "overworld"
+}
+
+/**
+ * Checks whether the given Minecraft time of day falls strictly within nighttime.
+ * Night cycle in Bedrock is ticks 12500..23499.
+ */
+export function isNightTime(timeOfDay) {
+	if (typeof timeOfDay !== "number" || Number.isNaN(timeOfDay)) return false
+	return timeOfDay >= SERVER_POLICY.NIGHT_START_TIME && timeOfDay < SERVER_POLICY.NIGHT_END_TIME
+}
+
+/**
+ * Global Encounter Lifecycle Manager.
+ * Coordinates global encounter limits across all players:
+ * - At most 1 global encounter per night.
+ * - Active lifecycle state tracking (IDLE -> ACTIVE -> COMPLETED).
+ * - Concurrency gating: no new encounter while any encounter is already active.
+ * - Day/night transitions reset the single encounter allowance.
+ */
+export class EncounterLifecycleManager {
+	constructor() {
+		this.activeEncounter = null
+		this.encountersThisNight = 0
+		this.currentNightDay = -1
+		this.isNight = false
+		this.history = []
+	}
+
+	/**
+	 * Synchronizes the current world day and time of day to detect day/night transitions.
+	 */
+	syncTimeOfDay(timeOfDay, day = 0) {
+		const nightNow = isNightTime(timeOfDay)
+		if (!this.isNight && nightNow) {
+			// Day-to-night transition: new night started
+			this.isNight = true
+			if (this.currentNightDay !== day) {
+				this.currentNightDay = day
+				this.encountersThisNight = 0
+			}
+		} else if (this.isNight && !nightNow) {
+			// Night-to-day transition: night ended
+			this.isNight = false
+			if (this.activeEncounter !== null) {
+				// Clean up any stale active encounter lingering past dawn
+				this.endEncounter(this.activeEncounter.type, "dawn_timeout")
+			}
+		}
+	}
+
+	/**
+	 * Evaluates whether an encounter can be initiated according to policy:
+	 * 1. Dimension must be Overworld.
+	 * 2. Time must be nighttime.
+	 * 3. No other encounter is currently active.
+	 * 4. At most 1 global encounter has occurred this night.
+	 */
+	canStartEncounter({ player, dimension, timeOfDay, day = 0, type = "unknown" } = {}) {
+		const dim = dimension ?? player?.dimension
+		if (!isOverworld(dim)) {
+			return { allowed: false, reason: "dimension_not_overworld", type }
+		}
+
+		if (!isNightTime(timeOfDay)) {
+			return { allowed: false, reason: "not_nighttime", type }
+		}
+
+		if (this.activeEncounter !== null) {
+			return {
+				allowed: false,
+				reason: "encounter_already_active",
+				activeType: this.activeEncounter.type,
+				type
+			}
+		}
+
+		// Ensure day counter is tracked
+		if (this.currentNightDay !== day) {
+			this.currentNightDay = day
+			this.encountersThisNight = 0
+			this.isNight = true
+		}
+
+		if (this.encountersThisNight >= SERVER_POLICY.MAX_GLOBAL_ENCOUNTERS_PER_NIGHT) {
+			return {
+				allowed: false,
+				reason: "night_encounter_limit_reached",
+				encountersThisNight: this.encountersThisNight,
+				type
+			}
+		}
+
+		return { allowed: true, type }
+	}
+
+	/**
+	 * Records the start of an encounter, setting active state and consuming the night's allowance.
+	 */
+	startEncounter(type, player, tick = 0, timeOfDay = 13000, day = 0) {
+		const check = this.canStartEncounter({ player, dimension: player?.dimension, timeOfDay, day, type })
+		if (!check.allowed) return false
+
+		this.activeEncounter = {
+			type,
+			targetId: player?.id ?? null,
+			targetName: player?.name ?? null,
+			startedAtTick: tick,
+			startedAtDay: day
+		}
+		this.encountersThisNight++
+		this.isNight = true
+		this.currentNightDay = day
+		return true
+	}
+
+	/**
+	 * Records the end of an encounter, transitioning lifecycle state back to IDLE.
+	 * The night's encounter count remains consumed until dawn skips.
+	 */
+	endEncounter(type, reason = "completed") {
+		if (this.activeEncounter !== null) {
+			if (type && this.activeEncounter.type !== type) {
+				// Don't accidentally clear a different active encounter
+				return false
+			}
+			this.history.push({
+				...this.activeEncounter,
+				endedAt: Date.now(),
+				reason
+			})
+			this.activeEncounter = null
+			return true
+		}
+		return false
+	}
+
+	/**
+	 * Returns whether any global encounter is currently running in its active lifecycle.
+	 */
+	isAnyEncounterActive() {
+		return this.activeEncounter !== null
+	}
+
+	/**
+	 * Returns current state snapshot.
+	 */
+	getState() {
+		return {
+			activeEncounter: this.activeEncounter ? { ...this.activeEncounter } : null,
+			encountersThisNight: this.encountersThisNight,
+			currentNightDay: this.currentNightDay,
+			isNight: this.isNight
+		}
+	}
+
+	/**
+	 * Resets all state (for tests and environment reload).
+	 */
+	resetForTesting() {
+		this.activeEncounter = null
+		this.encountersThisNight = 0
+		this.currentNightDay = -1
+		this.isNight = false
+		this.history = []
+	}
+}
+
+export const globalEncounterLifecycle = new EncounterLifecycleManager()
+
+/**
+ * Diagnostic and contract definition for Stalker Repulsion.
+ *
+ * Exhaustive audit evidence:
+ * Stalkers 3.0.1 contains NO player-initiated stalker repulsion mechanics.
+ * The `stalkRepel` routine teleports the PLAYER away when the player approaches within
+ * proximity distance (the stalker repels the player, not vice versa). Despawn on timeout
+ * or proximity is escape/despawn, not repulsion.
+ *
+ * Emitting a fake repulsion event on despawn or escape is strictly prohibited.
+ */
+export const STALKER_REPULSION_CONTRACT = {
+	eventId: "economy:stalker_repulsed",
+	status: "unproven_in_stalkers_3.0.1",
+	reason:
+		"Stalkers 3.0.1 contains no player-initiated stalker repulsion mechanism. " +
+		"The 'stalkRepel' routine is the stalker forcing the player away via teleportation upon proximity. " +
+		"Despawn on timeout or proximity is escape/despawn, not repulsion. " +
+		"Under explicit project rules, unproven repulsion events must not be fabricated.",
+	feasibleIntegration:
+		"If genuine player defense mechanics are implemented (e.g. warding item, attack, or safe-house barrier interaction), " +
+		"emitStalkerRepulsedEvent() can emit economy:stalker_repulsed with verified player identification and proof token."
+}
+
+/**
+ * Emits the trusted server-origin script event 'economy:stalker_repulsed'
+ * ONLY if genuinely proven with valid player and non-despawn proof.
+ */
+export function emitStalkerRepulsedEvent(systemInstance, player, proof) {
+	if (!player || typeof player !== "object" || !player.id) {
+		return { ok: false, reason: "invalid_player" }
+	}
+
+	if (typeof proof !== "string" || proof.trim().length === 0) {
+		return { ok: false, reason: "missing_proof" }
+	}
+
+	const lower = proof.toLowerCase()
+	if (
+		lower.includes("despawn") ||
+		lower.includes("escape") ||
+		lower.includes("proximity") ||
+		lower.includes("timeout") ||
+		lower.includes("unproven") ||
+		lower.includes("stalker_repels_player")
+	) {
+		return {
+			ok: false,
+			reason: "invalid_repulsion_semantics",
+			details: "Despawn, escape, or stalker-teleporting-player cannot be counted as player repulsion.",
+			proof
+		}
+	}
+
+	if (systemInstance && typeof systemInstance.sendScriptEvent === "function") {
+		const payload = JSON.stringify({
+			player: player.name ?? player.id,
+			playerId: player.id,
+			proof,
+			timestamp: Date.now()
+		})
+		systemInstance.sendScriptEvent("economy:stalker_repulsed", payload)
+		return { ok: true, emitted: true, eventId: "economy:stalker_repulsed" }
+	}
+
+	return { ok: false, reason: "event_system_unavailable" }
+}
+
+ACTUAL source diff
+--- util.js
++++ util.js
+@@ -2,2 +2,3 @@
+ import { getStalkerConfig } from "./config.js"
++import { canBreakBlocks } from "./server-policy.js"
+ const UNBREAKABLE = new Set([
+@@ -196,2 +197,3 @@
+ export function breakBlocksAlongPath(dim, from, to, height = 4, width = 5) {
++	if (!canBreakBlocks()) return
+ 	const dx = to.x - from.x
+--- config.js
++++ config.js
+@@ -29,8 +29,8 @@
+ 	chaseAttackRange: 2,
+-	chaseDamage: 10,
++	chaseDamage: 14,
+ 	chaseFovThreshold: 60,
+-	chaseBreakBlocks: true,
+-	blockBreakEnabled: true,
+-	hunterBreakBlocks: true,
+-	knockerBreakBlocks: true,
++	chaseBreakBlocks: false,
++	blockBreakEnabled: false,
++	hunterBreakBlocks: false,
++	knockerBreakBlocks: false,
+ 	closeEnabled: true,
+--- main.js
++++ main.js
+@@ -11,2 +11,13 @@
+ } from "@minecraft/server"
++import {
++	canBreakBlocks,
++	canOpenDoors,
++	canPlaceFences,
++	canBreakIce,
++	isOverworld,
++	isNightTime,
++	globalEncounterLifecycle,
++	emitStalkerRepulsedEvent,
++	STALKER_REPULSION_CONTRACT
++} from "./server-policy.js"
+ import {
+@@ -642,2 +653,3 @@
+ 	if (seq.entity?.isValid) seq.entity.triggerEvent("pntmc:despawn")
++	globalEncounterLifecycle.endEncounter("underbed", "completed")
+ }
+@@ -757,2 +769,8 @@
+ 	if (ubSeq.has(player.id)) return
++	let tod = 0
++	try { tod = world.getTimeOfDay() } catch {}
++	let day = 0
++	try { day = world.getDay() } catch {}
++	if (!globalEncounterLifecycle.canStartEncounter({ player, dimension: player?.dimension, timeOfDay: tod, day, type: "underbed" }).allowed) return
++	globalEncounterLifecycle.startEncounter("underbed", player, system.currentTick, tod, day)
+ 	const useFirst = Math.random() < 0.5
+@@ -882,3 +900,3 @@
+ 		for (const player of world.getAllPlayers()) {
+-			if (!(player instanceof Player) || !player.isValid) continue
++			if (!(player instanceof Player) || !player.isValid || !isOverworld(player.dimension)) continue
+ 			if (player.getDynamicProperty(DP_START_DAY) == null) {
+@@ -1031,2 +1049,3 @@
+ function canBreak(typeId) {
++	if (!canBreakBlocks()) return false
+ 	if (!typeId || NO_BREAK.has(typeId)) return false
+@@ -1038,2 +1057,3 @@
+ function esDestroyBlock(dim, x, y, z) {
++	if (!canBreakBlocks()) return
+ 	dim.runCommand(`setblock ${Math.floor(x)} ${Math.floor(y)} ${Math.floor(z)} air destroy`)
+@@ -1042,2 +1062,3 @@
+ function breakBlockingBlock(mob, player) {
++	if (!canBreakBlocks()) return false
+ 	const dim = mob.dimension
+@@ -1084,2 +1105,3 @@
+ function tickBlockBreaking(mob, player) {
++	if (!canBreakBlocks()) return
+ 	let cd = mob.getDynamicProperty("pntmc:brk_cd") ?? 0
+@@ -1301,2 +1323,3 @@
+ 	spawnFence(primary) {
++		if (!canPlaceFences()) return
+ 		const yaw = (primary.getRotation().y * Math.PI) / 180
+@@ -1377,2 +1400,3 @@
+ 	active.delete(playerId)
++	globalEncounterLifecycle.endEncounter("evil", "completed")
+ 	console.warn(`[evilStalker] stopped (player died): ${playerId}`)
+@@ -1433,6 +1457,11 @@
+ 		if (Math.random() * 100 >= cfg.evilStalkerChance) return
+-		const plist = world.getAllPlayers().filter((p) => p.isValid)
++		const plist = world.getAllPlayers().filter((p) => p.isValid && isOverworld(p.dimension))
+ 		if (!plist.length) return
+ 		const target = plist[Math.floor(Math.random() * plist.length)]
+-		queueGlobalEvent("evil", () => startEvilStalker(target))
++		let tod = 0
++		try { tod = world.getTimeOfDay() } catch {}
++		let day = 0
++		try { day = world.getDay() } catch {}
++		if (!globalEncounterLifecycle.canStartEncounter({ player: target, dimension: target.dimension, timeOfDay: tod, day, type: "evil" }).allowed) return
++		queueGlobalEvent("evil", () => startEvilStalker(target), target)
+ 	}, 200)
+@@ -1832,2 +1861,3 @@
+ function destroyBlock(dim, x, y, z) {
++	if (!canBreakBlocks()) return
+ 	dim.runCommand(`setblock ${Math.floor(x)} ${Math.floor(y)} ${Math.floor(z)} air destroy`)
+@@ -1851,2 +1881,3 @@
+ function isKnockerBreakable(typeId) {
++	if (!canBreakBlocks()) return false
+ 	if (!typeId || typeId === "minecraft:air") return false
+@@ -1859,2 +1890,3 @@
+ function breakKnockerWindowArea(dim, x, y, z) {
++	if (!canBreakBlocks()) return
+ 	const gx = Math.floor(x)
+@@ -1908,2 +1940,3 @@
+ function breakHunterBlockingBlock(e, p) {
++	if (!canBreakBlocks()) return false
+ 	const dim = e.dimension
+@@ -2103,2 +2136,3 @@
+ function clearMineLittleSpawn(dim, ax, ay, az, nx, ny, nz) {
++	if (!canBreakBlocks()) return
+ 	const bx = ax - nx
+@@ -2502,7 +2536,9 @@
+ 	let opened = false
+-	for (const oy of [0, 1, -1]) {
+-		const b = dim.getBlock({ x: dx, y: dy + oy, z: dz })
+-		if (b?.typeId?.includes("door") && b.permutation.getState("open_bit") === false) {
+-			b.setPermutation(b.permutation.withState("open_bit", true))
+-			opened = true
++	if (canOpenDoors()) {
++		for (const oy of [0, 1, -1]) {
++			const b = dim.getBlock({ x: dx, y: dy + oy, z: dz })
++			if (b?.typeId?.includes("door") && b.permutation.getState("open_bit") === false) {
++				b.setPermutation(b.permutation.withState("open_bit", true))
++				opened = true
++			}
+ 		}
+@@ -2511,2 +2547,4 @@
+ 		dim.playSound(SND.door_open, { x: dx + 0.5, y: dy + 0.5, z: dz + 0.5 }, { volume: 1, pitch: 1 })
++	} else {
++		dim.playSound("pntmc.stalker.break_event_4", { x: dx + 0.5, y: dy + 0.5, z: dz + 0.5 }, { volume: 1, pitch: 1 })
+ 	}
+@@ -2985,3 +3023,3 @@
+ 	if (n < nextSpawnAt) return
+-	const plist = players().filter((p) => p.isValid)
++	const plist = players().filter((p) => p.isValid && isOverworld(p.dimension))
+ 	if (!plist.length) {
+@@ -2991,2 +3029,10 @@
+ 	const p = plist[Math.floor(Math.random() * plist.length)]
++	let tod = 0
++	try { tod = world.getTimeOfDay() } catch {}
++	let day = 0
++	try { day = world.getDay() } catch {}
++	if (!globalEncounterLifecycle.canStartEncounter({ player: p, dimension: p.dimension, timeOfDay: tod, day, type: "enc" }).allowed) {
++		scheduleNext(n)
++		return
++	}
+ 	scheduleNext(n)
+@@ -3117,2 +3163,3 @@
+ function isGlobalEventRunning() {
++	if (globalEncounterLifecycle.isAnyEncounterActive()) return true
+ 	if (globalEventRunnerBusy) return true
+@@ -3126,2 +3173,4 @@
+ 	if (active.size > 0) return true
++	if (iceIds.size > 0) return true
++	if (ubSeq.size > 0) return true
+ 	return false
+@@ -3129,16 +3178,39 @@
+ 
+-function runGlobalEventNow(label, run) {
++function runGlobalEventNow(label, run, targetPlayer) {
+ 	const now = nowTick()
++	let tod = 0
++	try { tod = world.getTimeOfDay() } catch {}
++	let day = 0
++	try { day = world.getDay() } catch {}
++	globalEncounterLifecycle.startEncounter(label, targetPlayer, now, tod, day)
+ 	globalEventRunnerBusy = true
+-	run()
+-	globalEventRunnerBusy = false
++	try {
++		run()
++	} finally {
++		globalEventRunnerBusy = false
++	}
+ 	if (!isGlobalEventRunning()) {
+ 		globalEventCooldownUntil = now + GLOBAL_EVENT_GAP
+-	}
+-}
+-
+-function queueGlobalEvent(label, run) {
++		globalEncounterLifecycle.endEncounter(label, "completed")
++	}
++}
++
++function queueGlobalEvent(label, run, targetPlayer) {
+ 	const now = nowTick()
++	let tod = 0
++	try { tod = world.getTimeOfDay() } catch {}
++	let day = 0
++	try { day = world.getDay() } catch {}
++	const check = globalEncounterLifecycle.canStartEncounter({
++		player: targetPlayer,
++		dimension: targetPlayer?.dimension,
++		timeOfDay: tod,
++		day,
++		type: label
++	})
++	if (!check.allowed) {
++		return false
++	}
+ 	if (!isGlobalEventRunning() && now >= globalEventCooldownUntil && globalEventQueue.length === 0) {
+-		runGlobalEventNow(label, run)
++		runGlobalEventNow(label, run, targetPlayer)
+ 		return true
+@@ -3149,3 +3221,3 @@
+ 	}
+-	globalEventQueue.push({ label, run })
++	globalEventQueue.push({ label, run, target: targetPlayer })
+ 	return true
+@@ -3154,2 +3226,8 @@
+ function tickGlobalEventCoordinator() {
++	let tod = 0
++	try { tod = world.getTimeOfDay() } catch {}
++	let day = 0
++	try { day = world.getDay() } catch {}
++	globalEncounterLifecycle.syncTimeOfDay(tod, day)
++
+ 	const running = isGlobalEventRunning()
+@@ -3158,2 +3236,5 @@
+ 		globalEventCooldownUntil = now + GLOBAL_EVENT_GAP
++		if (globalEncounterLifecycle.activeEncounter) {
++			globalEncounterLifecycle.endEncounter(globalEncounterLifecycle.activeEncounter.type, "completed")
++		}
+ 	}
+@@ -3164,3 +3245,14 @@
+ 	const item = globalEventQueue.shift()
+-	runGlobalEventNow(item.label, item.run)
++	if (item) {
++		const check = globalEncounterLifecycle.canStartEncounter({
++			player: item.target,
++			dimension: item.target?.dimension,
++			timeOfDay: tod,
++			day,
++			type: item.label
++		})
++		if (check.allowed) {
++			runGlobalEventNow(item.label, item.run, item.target)
++		}
++	}
+ }
+@@ -4137,5 +4229,6 @@
+ 		const row = iceMem.get(entity.id)
+-		if (row) queueIceBreak(row, row.dim, true)
++		if (canBreakIce() && row) queueIceBreak(row, row.dim, true)
+ 		iceIds.delete(entity.id)
+ 		iceMem.delete(entity.id)
++		globalEncounterLifecycle.endEncounter("ice", "completed")
+ 	}
+@@ -4158,3 +4251,3 @@
+ 		const foot = row.center
+-		if (foot && entity.dimension.isChunkLoaded(foot)) {
++		if (canBreakIce() && foot && entity.dimension.isChunkLoaded(foot)) {
+ 			const block = entity.dimension.getBlock(foot)
+@@ -4266,2 +4359,10 @@
+ function tickIceBreaks() {
++	if (!canBreakIce()) {
++		iceBreaks.length = 0
++		if (iceBreakLoop !== null) {
++			system.clearRun(iceBreakLoop)
++			iceBreakLoop = null
++		}
++		return
++	}
+ 	const n = nowTick()
+@@ -4416,3 +4517,3 @@
+ 				const foot = row.center
+-				if (entity.dimension.isChunkLoaded(foot)) {
++				if (canBreakIce() && entity.dimension.isChunkLoaded(foot)) {
+ 					const block = entity.dimension.getBlock(foot)
+@@ -4434,3 +4535,3 @@
+ 				row.stuckWarned = true
+-				queueIceBreak(row, entity.dimension, true)
++				if (canBreakIce()) queueIceBreak(row, entity.dimension, true)
+ 			} else if (!row.breaking && row.breakCells && n >= row.nextWatch) {
+@@ -4444,3 +4545,3 @@
+ 				}
+-				if (outside) queueIceBreak(row, entity.dimension, false)
++				if (outside && canBreakIce()) queueIceBreak(row, entity.dimension, false)
+ 			}
+@@ -4453,4 +4554,8 @@
+ 	if (!cfg.iceStalkerEnabled || iceIds.size) return
++	let tod = 0
++	try { tod = world.getTimeOfDay() } catch {}
++	let day = 0
++	try { day = world.getDay() } catch {}
+ 	for (const player of world.getPlayers()) {
+-		if (!isPlayerAlive(player) || player.dimension.id !== "minecraft:overworld") continue
++		if (!isPlayerAlive(player) || !isOverworld(player.dimension)) continue
+ 		if (active.has(player.id)) continue
+@@ -4458,5 +4563,6 @@
+ 		const who = player
++		if (!globalEncounterLifecycle.canStartEncounter({ player: who, dimension: who.dimension, timeOfDay: tod, day, type: "ice" }).allowed) return
+ 		queueGlobalEvent("ice", () => {
+ 			if (!who.isValid || active.has(who.id) || iceIds.size) return
+-			if (who.dimension.id !== "minecraft:overworld") return
++			if (!isOverworld(who.dimension)) return
+ 			const pos = findIceSpawn(who)
+@@ -4464,3 +4570,3 @@
+ 			spawnIceStalker(who, pos)
+-		})
++		}, who)
+ 		return
+@@ -4827,2 +4933,3 @@
+ 	waterHeadOwner = ""
++	globalEncounterLifecycle.endEncounter("waterhead", "completed")
+ }
+@@ -4883,5 +4990,9 @@
+ 	const now = world.getAbsoluteTime()
++	let tod = 0
++	try { tod = world.getTimeOfDay() } catch {}
++	let day = 0
++	try { day = world.getDay() } catch {}
+ 	for (const player of world.getPlayers()) {
+ 		if (!isPlayerAlive(player) || player.getGameMode() === GameMode.spectator) continue
+-		if (TUNING.waterHeadOverworld && player.dimension.id !== "minecraft:overworld") continue
++		if (!isOverworld(player.dimension)) continue
+ 		if (now < (player.getDynamicProperty("pntmc:wh_until") ?? 0)) continue
+@@ -4892,2 +5003,5 @@
+ 		const who = player
++		if (!globalEncounterLifecycle.canStartEncounter({ player: who, dimension: who.dimension, timeOfDay: tod, day, type: "waterhead" }).allowed) {
++			continue
++		}
+ 		const queued = queueGlobalEvent("waterhead", () => {
+@@ -4898,3 +5012,3 @@
+ 			console.warn(`[waterhead] ${reason} — player=${who.name}`)
+-		})
++		}, who)
+ 		if (!queued && who.isValid) who.setDynamicProperty("pntmc:wh_until", now + TUNING.waterHeadFailCooldown)
+@@ -5214,3 +5328,3 @@
+ 	if (nearest && nearestDist <= cfg.proximityDespawn && Math.random() < TUNING.closeNightChance) {
+-		world.setTimeOfDay(TUNING.closeNightTime)
++		// Close stalker night time manipulation disabled under safe-house policy
+ 	}
+@@ -5275,3 +5389,3 @@
+ 	if (dist <= chaseCfg.chaseAttackRange) {
+-		target.applyDamage(chaseCfg.chaseDamage)
++		target.applyDamage(chaseCfg.chaseDamage ?? 14)
+ 	}
+@@ -5305,3 +5419,3 @@
+ 	}
+-	if (chaseCfg.blockBreakEnabled && chaseCfg.chaseBreakBlocks) breakBlocksAlongPath(dim, eloc, newPos, chaseCfg.chaseBreakAmount, chaseCfg.chaseBreakWidth)
++	if (canBreakBlocks() && chaseCfg.blockBreakEnabled && chaseCfg.chaseBreakBlocks) breakBlocksAlongPath(dim, eloc, newPos, chaseCfg.chaseBreakAmount, chaseCfg.chaseBreakWidth)
+ 	const ground = findGround(dim, newPos.x, newPos.y, newPos.z, 8)
+@@ -5380,6 +5494,6 @@
+ 	const now = nowTick()
+-	const players = world.getPlayers().filter((p) => p.isValid)
++	const players = world.getPlayers().filter((p) => p.isValid && isOverworld(p.dimension))
+ 	if (!players.length) return
+ 	if (getStalkerConfig().breakEventEnabled && now - lastBreakEventTick >= nextBreakTicks) {
+-		queueGlobalEvent("break", () => playBreakEventToAll(players))
++		queueGlobalEvent("break", () => playBreakEventToAll(players), players[0])
+ 		lastBreakEventTick = now
+@@ -5389,3 +5503,3 @@
+ 		const target = randomPlayer(players)
+-		if (target) queueGlobalEvent("behind", () => beginBehindWhenStill(target))
++		if (target) queueGlobalEvent("behind", () => beginBehindWhenStill(target), target)
+ 		lastBehindScareTick = now
+@@ -5404,3 +5518,3 @@
+ 				if (id) chaseEntityId = id
+-			})
++			}, target)
+ 		}
+@@ -5466,3 +5580,3 @@
+ 					}
+-				})
++				}, target)
+ 			}
+@@ -5602,2 +5716,3 @@
+ 	row.settled = false
++	globalEncounterLifecycle.endEncounter("holestalker2", "completed")
+ 	if (!debug) {
+@@ -5642,2 +5757,7 @@
+ 	const yaw = player.getRotation().y
++	let tod = 0
++	try { tod = world.getTimeOfDay() } catch {}
++	let day = 0
++	try { day = world.getDay() } catch {}
++	globalEncounterLifecycle.startEncounter("holestalker2", player, nowTick(), tod, day)
+ 	const entity = player.dimension.spawnEntity(HOLE2_ID, pos)
+@@ -5661,2 +5781,8 @@
+ 	if (!getStalkerConfig().holeStalker2Enabled) return
++	if (!isOverworld(player.dimension)) return
++	let tod = 0
++	try { tod = world.getTimeOfDay() } catch {}
++	let day = 0
++	try { day = world.getDay() } catch {}
++	if (!globalEncounterLifecycle.canStartEncounter({ player, dimension: player.dimension, timeOfDay: tod, day, type: "holestalker2" }).allowed) return
+ 	if (isGlobalEventRunning() || encCount() > 0) return

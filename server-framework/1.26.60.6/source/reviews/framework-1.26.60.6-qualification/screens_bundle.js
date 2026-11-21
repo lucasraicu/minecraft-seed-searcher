@@ -1,0 +1,13842 @@
+// reviews/bank-wall-screens-2026-10-28/native_probe.ts
+import { world as world15, system as system12, GameMode } from "@minecraft/server";
+import * as gameTest from "@minecraft/server-gametest";
+
+// server-addons/economy/src/runtime/layout.ts
+var BANK_LAYOUT = {
+  "verified": true,
+  "name": "economy:bank_empty",
+  "structureHash": "f422ba031a0e3ea617972f274add22061f24fbe19eb15af20da8fd71f5466253",
+  "dimensions": {
+    "width": 33,
+    "height": 32,
+    "length": 37
+  },
+  "centroidOffset": {
+    "x": 16,
+    "y": 0,
+    "z": 18
+  },
+  "shulkers": [
+    {
+      "id": "retail_x3_y1_z15",
+      "x": 3,
+      "y": 1,
+      "z": 15,
+      "blockType": "economy:market_stall",
+      "sign": {
+        "x": 3,
+        "y": 2,
+        "z": 15
+      }
+    },
+    {
+      "id": "retail_x3_y1_z17",
+      "x": 3,
+      "y": 1,
+      "z": 17,
+      "blockType": "economy:market_stall",
+      "sign": {
+        "x": 3,
+        "y": 2,
+        "z": 17
+      }
+    },
+    {
+      "id": "retail_x3_y1_z18",
+      "x": 3,
+      "y": 1,
+      "z": 18,
+      "blockType": "economy:market_stall",
+      "sign": {
+        "x": 3,
+        "y": 2,
+        "z": 18
+      }
+    },
+    {
+      "id": "retail_x3_y1_z20",
+      "x": 3,
+      "y": 1,
+      "z": 20,
+      "blockType": "economy:market_stall",
+      "sign": {
+        "x": 3,
+        "y": 2,
+        "z": 20
+      }
+    },
+    {
+      "id": "retail_x5_y1_z15",
+      "x": 5,
+      "y": 1,
+      "z": 15,
+      "blockType": "economy:market_stall",
+      "sign": {
+        "x": 5,
+        "y": 2,
+        "z": 15
+      }
+    },
+    {
+      "id": "retail_x6_y1_z15",
+      "x": 6,
+      "y": 1,
+      "z": 15,
+      "blockType": "economy:market_stall",
+      "sign": {
+        "x": 6,
+        "y": 2,
+        "z": 15
+      }
+    },
+    {
+      "id": "retail_x8_y1_z15",
+      "x": 8,
+      "y": 1,
+      "z": 15,
+      "blockType": "economy:market_stall",
+      "sign": {
+        "x": 8,
+        "y": 2,
+        "z": 15
+      }
+    },
+    {
+      "id": "retail_x9_y1_z16",
+      "x": 9,
+      "y": 1,
+      "z": 16,
+      "blockType": "economy:market_stall",
+      "sign": {
+        "x": 9,
+        "y": 2,
+        "z": 16
+      }
+    },
+    {
+      "id": "retail_x13_y1_z16",
+      "x": 13,
+      "y": 1,
+      "z": 16,
+      "blockType": "economy:market_stall",
+      "sign": {
+        "x": 13,
+        "y": 2,
+        "z": 16
+      }
+    },
+    {
+      "id": "retail_x17_y1_z26",
+      "x": 17,
+      "y": 1,
+      "z": 26,
+      "blockType": "economy:market_stall",
+      "sign": {
+        "x": 17,
+        "y": 2,
+        "z": 26
+      }
+    },
+    {
+      "id": "retail_x21_y1_z16",
+      "x": 21,
+      "y": 1,
+      "z": 16,
+      "blockType": "economy:market_stall",
+      "sign": {
+        "x": 21,
+        "y": 2,
+        "z": 16
+      }
+    },
+    {
+      "id": "retail_x29_y1_z16",
+      "x": 29,
+      "y": 1,
+      "z": 16,
+      "blockType": "economy:market_stall",
+      "sign": {
+        "x": 29,
+        "y": 2,
+        "z": 16
+      }
+    },
+    {
+      "id": "retail_x31_y1_z16",
+      "x": 31,
+      "y": 1,
+      "z": 16,
+      "blockType": "economy:market_stall",
+      "sign": {
+        "x": 31,
+        "y": 2,
+        "z": 16
+      }
+    },
+    {
+      "id": "retail_x31_y1_z17",
+      "x": 31,
+      "y": 1,
+      "z": 17,
+      "blockType": "economy:market_stall",
+      "sign": {
+        "x": 31,
+        "y": 2,
+        "z": 17
+      }
+    },
+    {
+      "id": "retail_x31_y1_z18",
+      "x": 31,
+      "y": 1,
+      "z": 18,
+      "blockType": "economy:market_stall",
+      "sign": {
+        "x": 31,
+        "y": 2,
+        "z": 18
+      }
+    },
+    {
+      "id": "retail_x31_y1_z20",
+      "x": 31,
+      "y": 1,
+      "z": 20,
+      "blockType": "economy:market_stall",
+      "sign": {
+        "x": 31,
+        "y": 2,
+        "z": 20
+      }
+    },
+    {
+      "id": "retail_x22_y2_z15",
+      "x": 22,
+      "y": 2,
+      "z": 15,
+      "blockType": "economy:market_stall",
+      "sign": {
+        "x": 22,
+        "y": 3,
+        "z": 15
+      }
+    },
+    {
+      "id": "retail_x24_y2_z15",
+      "x": 24,
+      "y": 2,
+      "z": 15,
+      "blockType": "economy:market_stall",
+      "sign": {
+        "x": 24,
+        "y": 3,
+        "z": 15
+      }
+    },
+    {
+      "id": "retail_x3_y1_z21",
+      "x": 3,
+      "y": 1,
+      "z": 21,
+      "blockType": "economy:market_stall"
+    },
+    {
+      "id": "retail_x3_y1_z24",
+      "x": 3,
+      "y": 1,
+      "z": 24,
+      "blockType": "economy:market_stall"
+    }
+  ],
+  "tellers": [
+    {
+      "typeId": "economy:teller",
+      "x": 11.5,
+      "y": 1,
+      "z": 12.5
+    },
+    {
+      "typeId": "economy:teller",
+      "x": 15.5,
+      "y": 1,
+      "z": 12.5
+    },
+    {
+      "typeId": "economy:teller",
+      "x": 19.5,
+      "y": 1,
+      "z": 12.5
+    },
+    {
+      "typeId": "economy:teller",
+      "x": 23.5,
+      "y": 1,
+      "z": 12.5
+    },
+    {
+      "typeId": "economy:teller",
+      "x": 27.5,
+      "y": 1,
+      "z": 12.5
+    }
+  ],
+  "displays": [],
+  "terminals": [
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 3,
+      "z": 16
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 3,
+      "z": 17
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 3,
+      "z": 18
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 3,
+      "z": 19
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 3,
+      "z": 20
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 3,
+      "z": 21
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 3,
+      "z": 22
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 3,
+      "z": 23
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 3,
+      "z": 24
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 3,
+      "z": 25
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 4,
+      "z": 16
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 4,
+      "z": 17
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 4,
+      "z": 18
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 4,
+      "z": 19
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 4,
+      "z": 20
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 4,
+      "z": 21
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 4,
+      "z": 22
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 4,
+      "z": 23
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 4,
+      "z": 24
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 4,
+      "z": 25
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 5,
+      "z": 16
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 5,
+      "z": 17
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 5,
+      "z": 18
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 5,
+      "z": 19
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 5,
+      "z": 20
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 5,
+      "z": 21
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 5,
+      "z": 22
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 5,
+      "z": 23
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 5,
+      "z": 24
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 5,
+      "z": 25
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 6,
+      "z": 16
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 6,
+      "z": 17
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 6,
+      "z": 18
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 6,
+      "z": 19
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 6,
+      "z": 20
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 6,
+      "z": 21
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 6,
+      "z": 22
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 6,
+      "z": 23
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 6,
+      "z": 24
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 6,
+      "z": 25
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 7,
+      "z": 16
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 7,
+      "z": 17
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 7,
+      "z": 18
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 7,
+      "z": 19
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 7,
+      "z": 20
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 7,
+      "z": 21
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 7,
+      "z": 22
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 7,
+      "z": 23
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 7,
+      "z": 24
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 7,
+      "z": 25
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 3,
+      "z": 16
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 3,
+      "z": 17
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 3,
+      "z": 18
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 3,
+      "z": 19
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 3,
+      "z": 20
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 3,
+      "z": 21
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 3,
+      "z": 22
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 3,
+      "z": 23
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 3,
+      "z": 24
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 3,
+      "z": 25
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 4,
+      "z": 16
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 4,
+      "z": 17
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 4,
+      "z": 18
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 4,
+      "z": 19
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 4,
+      "z": 20
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 4,
+      "z": 21
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 4,
+      "z": 22
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 4,
+      "z": 23
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 4,
+      "z": 24
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 4,
+      "z": 25
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 5,
+      "z": 16
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 5,
+      "z": 17
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 5,
+      "z": 18
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 5,
+      "z": 19
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 5,
+      "z": 20
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 5,
+      "z": 21
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 5,
+      "z": 22
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 5,
+      "z": 23
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 5,
+      "z": 24
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 5,
+      "z": 25
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 6,
+      "z": 16
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 6,
+      "z": 17
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 6,
+      "z": 18
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 6,
+      "z": 19
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 6,
+      "z": 20
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 6,
+      "z": 21
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 6,
+      "z": 22
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 6,
+      "z": 23
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 6,
+      "z": 24
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 6,
+      "z": 25
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 7,
+      "z": 16
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 7,
+      "z": 17
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 7,
+      "z": 18
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 7,
+      "z": 19
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 7,
+      "z": 20
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 7,
+      "z": 21
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 7,
+      "z": 22
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 7,
+      "z": 23
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 7,
+      "z": 24
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 7,
+      "z": 25
+    },
+    {
+      "typeId": "economy:job_board",
+      "x": 3,
+      "y": 3,
+      "z": 15
+    },
+    {
+      "typeId": "economy:job_board",
+      "x": 4,
+      "y": 3,
+      "z": 15
+    },
+    {
+      "typeId": "economy:job_board",
+      "x": 5,
+      "y": 3,
+      "z": 15
+    },
+    {
+      "typeId": "economy:job_board",
+      "x": 6,
+      "y": 3,
+      "z": 15
+    },
+    {
+      "typeId": "economy:job_board",
+      "x": 7,
+      "y": 3,
+      "z": 15
+    },
+    {
+      "typeId": "economy:job_board",
+      "x": 8,
+      "y": 3,
+      "z": 15
+    },
+    {
+      "typeId": "economy:job_board",
+      "x": 3,
+      "y": 4,
+      "z": 15
+    },
+    {
+      "typeId": "economy:job_board",
+      "x": 4,
+      "y": 4,
+      "z": 15
+    },
+    {
+      "typeId": "economy:job_board",
+      "x": 5,
+      "y": 4,
+      "z": 15
+    },
+    {
+      "typeId": "economy:job_board",
+      "x": 6,
+      "y": 4,
+      "z": 15
+    },
+    {
+      "typeId": "economy:job_board",
+      "x": 7,
+      "y": 4,
+      "z": 15
+    },
+    {
+      "typeId": "economy:job_board",
+      "x": 8,
+      "y": 4,
+      "z": 15
+    }
+  ],
+  "overlay": [
+    {
+      "x": 3,
+      "y": 1,
+      "z": 15,
+      "typeId": "economy:market_stall",
+      "states": {}
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "z": 15,
+      "typeId": "minecraft:wall_sign",
+      "states": {
+        "facing_direction": 3
+      }
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "z": 17,
+      "typeId": "economy:market_stall",
+      "states": {}
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "z": 17,
+      "typeId": "minecraft:wall_sign",
+      "states": {
+        "facing_direction": 5
+      }
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "z": 18,
+      "typeId": "economy:market_stall",
+      "states": {}
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "z": 18,
+      "typeId": "minecraft:wall_sign",
+      "states": {
+        "facing_direction": 5
+      }
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "z": 20,
+      "typeId": "economy:market_stall",
+      "states": {}
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "z": 20,
+      "typeId": "minecraft:wall_sign",
+      "states": {
+        "facing_direction": 5
+      }
+    },
+    {
+      "x": 5,
+      "y": 1,
+      "z": 15,
+      "typeId": "economy:market_stall",
+      "states": {}
+    },
+    {
+      "x": 5,
+      "y": 2,
+      "z": 15,
+      "typeId": "minecraft:wall_sign",
+      "states": {
+        "facing_direction": 3
+      }
+    },
+    {
+      "x": 6,
+      "y": 1,
+      "z": 15,
+      "typeId": "economy:market_stall",
+      "states": {}
+    },
+    {
+      "x": 6,
+      "y": 2,
+      "z": 15,
+      "typeId": "minecraft:wall_sign",
+      "states": {
+        "facing_direction": 3
+      }
+    },
+    {
+      "x": 8,
+      "y": 1,
+      "z": 15,
+      "typeId": "economy:market_stall",
+      "states": {}
+    },
+    {
+      "x": 8,
+      "y": 2,
+      "z": 15,
+      "typeId": "minecraft:wall_sign",
+      "states": {
+        "facing_direction": 3
+      }
+    },
+    {
+      "x": 9,
+      "y": 1,
+      "z": 16,
+      "typeId": "economy:market_stall",
+      "states": {}
+    },
+    {
+      "x": 9,
+      "y": 2,
+      "z": 16,
+      "typeId": "minecraft:wall_sign",
+      "states": {
+        "facing_direction": 3
+      }
+    },
+    {
+      "x": 13,
+      "y": 1,
+      "z": 16,
+      "typeId": "economy:market_stall",
+      "states": {}
+    },
+    {
+      "x": 13,
+      "y": 2,
+      "z": 16,
+      "typeId": "minecraft:wall_sign",
+      "states": {
+        "facing_direction": 3
+      }
+    },
+    {
+      "x": 17,
+      "y": 1,
+      "z": 26,
+      "typeId": "economy:market_stall",
+      "states": {}
+    },
+    {
+      "x": 17,
+      "y": 2,
+      "z": 26,
+      "typeId": "minecraft:wall_sign",
+      "states": {
+        "facing_direction": 2
+      }
+    },
+    {
+      "x": 21,
+      "y": 1,
+      "z": 16,
+      "typeId": "economy:market_stall",
+      "states": {}
+    },
+    {
+      "x": 21,
+      "y": 2,
+      "z": 16,
+      "typeId": "minecraft:wall_sign",
+      "states": {
+        "facing_direction": 3
+      }
+    },
+    {
+      "x": 29,
+      "y": 1,
+      "z": 16,
+      "typeId": "economy:market_stall",
+      "states": {}
+    },
+    {
+      "x": 29,
+      "y": 2,
+      "z": 16,
+      "typeId": "minecraft:wall_sign",
+      "states": {
+        "facing_direction": 3
+      }
+    },
+    {
+      "x": 31,
+      "y": 1,
+      "z": 16,
+      "typeId": "economy:market_stall",
+      "states": {}
+    },
+    {
+      "x": 31,
+      "y": 2,
+      "z": 16,
+      "typeId": "minecraft:wall_sign",
+      "states": {
+        "facing_direction": 4
+      }
+    },
+    {
+      "x": 31,
+      "y": 1,
+      "z": 17,
+      "typeId": "economy:market_stall",
+      "states": {}
+    },
+    {
+      "x": 31,
+      "y": 2,
+      "z": 17,
+      "typeId": "minecraft:wall_sign",
+      "states": {
+        "facing_direction": 4
+      }
+    },
+    {
+      "x": 31,
+      "y": 1,
+      "z": 18,
+      "typeId": "economy:market_stall",
+      "states": {}
+    },
+    {
+      "x": 31,
+      "y": 2,
+      "z": 18,
+      "typeId": "minecraft:wall_sign",
+      "states": {
+        "facing_direction": 4
+      }
+    },
+    {
+      "x": 31,
+      "y": 1,
+      "z": 20,
+      "typeId": "economy:market_stall",
+      "states": {}
+    },
+    {
+      "x": 31,
+      "y": 2,
+      "z": 20,
+      "typeId": "minecraft:wall_sign",
+      "states": {
+        "facing_direction": 4
+      }
+    },
+    {
+      "x": 22,
+      "y": 2,
+      "z": 15,
+      "typeId": "economy:market_stall",
+      "states": {}
+    },
+    {
+      "x": 22,
+      "y": 3,
+      "z": 15,
+      "typeId": "minecraft:wall_sign",
+      "states": {
+        "facing_direction": 5
+      }
+    },
+    {
+      "x": 24,
+      "y": 2,
+      "z": 15,
+      "typeId": "economy:market_stall",
+      "states": {}
+    },
+    {
+      "x": 24,
+      "y": 3,
+      "z": 15,
+      "typeId": "minecraft:wall_sign",
+      "states": {
+        "facing_direction": 4
+      }
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "z": 21,
+      "typeId": "economy:market_stall",
+      "states": {}
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "z": 24,
+      "typeId": "economy:market_stall",
+      "states": {}
+    }
+  ],
+  "layoutVersion": 2,
+  "storagePairs": [
+    {
+      "a": {
+        "x": 22,
+        "y": 13,
+        "z": 9
+      },
+      "b": {
+        "x": 22,
+        "y": 13,
+        "z": 10
+      },
+      "facing": 5,
+      "approach": {
+        "x": 23,
+        "y": 13,
+        "z": 9
+      },
+      "stallId": "retail_x3_y1_z15",
+      "unitId": "s01A"
+    },
+    {
+      "a": {
+        "x": 22,
+        "y": 13,
+        "z": 18
+      },
+      "b": {
+        "x": 22,
+        "y": 13,
+        "z": 19
+      },
+      "facing": 5,
+      "approach": {
+        "x": 23,
+        "y": 13,
+        "z": 18
+      },
+      "stallId": "retail_x3_y1_z15",
+      "unitId": "s01B"
+    },
+    {
+      "a": {
+        "x": 23,
+        "y": 13,
+        "z": 25
+      },
+      "b": {
+        "x": 23,
+        "y": 13,
+        "z": 26
+      },
+      "facing": 5,
+      "approach": {
+        "x": 24,
+        "y": 13,
+        "z": 25
+      },
+      "stallId": "retail_x3_y1_z15",
+      "unitId": "s01C"
+    },
+    {
+      "a": {
+        "x": 19,
+        "y": 13,
+        "z": 14
+      },
+      "b": {
+        "x": 20,
+        "y": 13,
+        "z": 14
+      },
+      "facing": 2,
+      "approach": {
+        "x": 19,
+        "y": 13,
+        "z": 13
+      },
+      "stallId": "retail_x3_y1_z17",
+      "unitId": "s02A"
+    },
+    {
+      "a": {
+        "x": 4,
+        "y": 13,
+        "z": 19
+      },
+      "b": {
+        "x": 4,
+        "y": 13,
+        "z": 20
+      },
+      "facing": 5,
+      "approach": {
+        "x": 5,
+        "y": 13,
+        "z": 19
+      },
+      "stallId": "retail_x3_y1_z17",
+      "unitId": "s02B"
+    },
+    {
+      "a": {
+        "x": 17,
+        "y": 13,
+        "z": 15
+      },
+      "b": {
+        "x": 18,
+        "y": 13,
+        "z": 15
+      },
+      "facing": 2,
+      "approach": {
+        "x": 17,
+        "y": 13,
+        "z": 14
+      },
+      "stallId": "retail_x3_y1_z17",
+      "unitId": "s02C"
+    },
+    {
+      "a": {
+        "x": 18,
+        "y": 13,
+        "z": 7
+      },
+      "b": {
+        "x": 19,
+        "y": 13,
+        "z": 7
+      },
+      "facing": 2,
+      "approach": {
+        "x": 18,
+        "y": 13,
+        "z": 6
+      },
+      "stallId": "retail_x3_y1_z18",
+      "unitId": "s03A"
+    },
+    {
+      "a": {
+        "x": 15,
+        "y": 13,
+        "z": 14
+      },
+      "b": {
+        "x": 15,
+        "y": 13,
+        "z": 15
+      },
+      "facing": 5,
+      "approach": {
+        "x": 16,
+        "y": 13,
+        "z": 14
+      },
+      "stallId": "retail_x3_y1_z18",
+      "unitId": "s03B"
+    },
+    {
+      "a": {
+        "x": 14,
+        "y": 13,
+        "z": 7
+      },
+      "b": {
+        "x": 15,
+        "y": 13,
+        "z": 7
+      },
+      "facing": 2,
+      "approach": {
+        "x": 14,
+        "y": 13,
+        "z": 6
+      },
+      "stallId": "retail_x3_y1_z18",
+      "unitId": "s03C"
+    },
+    {
+      "a": {
+        "x": 9,
+        "y": 13,
+        "z": 11
+      },
+      "b": {
+        "x": 10,
+        "y": 13,
+        "z": 11
+      },
+      "facing": 2,
+      "approach": {
+        "x": 9,
+        "y": 13,
+        "z": 10
+      },
+      "stallId": "retail_x3_y1_z20",
+      "unitId": "s04A"
+    },
+    {
+      "a": {
+        "x": 6,
+        "y": 13,
+        "z": 11
+      },
+      "b": {
+        "x": 7,
+        "y": 13,
+        "z": 11
+      },
+      "facing": 2,
+      "approach": {
+        "x": 6,
+        "y": 13,
+        "z": 10
+      },
+      "stallId": "retail_x3_y1_z20",
+      "unitId": "s04B"
+    },
+    {
+      "a": {
+        "x": 10,
+        "y": 13,
+        "z": 3
+      },
+      "b": {
+        "x": 10,
+        "y": 13,
+        "z": 4
+      },
+      "facing": 5,
+      "approach": {
+        "x": 11,
+        "y": 13,
+        "z": 3
+      },
+      "stallId": "retail_x3_y1_z20",
+      "unitId": "s04C"
+    },
+    {
+      "a": {
+        "x": 4,
+        "y": 13,
+        "z": 10
+      },
+      "b": {
+        "x": 4,
+        "y": 13,
+        "z": 11
+      },
+      "facing": 5,
+      "approach": {
+        "x": 5,
+        "y": 13,
+        "z": 10
+      },
+      "stallId": "retail_x5_y1_z15",
+      "unitId": "s05A"
+    },
+    {
+      "a": {
+        "x": 4,
+        "y": 13,
+        "z": 7
+      },
+      "b": {
+        "x": 5,
+        "y": 13,
+        "z": 7
+      },
+      "facing": 2,
+      "approach": {
+        "x": 4,
+        "y": 13,
+        "z": 6
+      },
+      "stallId": "retail_x5_y1_z15",
+      "unitId": "s05B"
+    },
+    {
+      "a": {
+        "x": 11,
+        "y": 13,
+        "z": 20
+      },
+      "b": {
+        "x": 12,
+        "y": 13,
+        "z": 20
+      },
+      "facing": 2,
+      "approach": {
+        "x": 11,
+        "y": 13,
+        "z": 19
+      },
+      "stallId": "retail_x5_y1_z15",
+      "unitId": "s05C"
+    },
+    {
+      "a": {
+        "x": 15,
+        "y": 13,
+        "z": 9
+      },
+      "b": {
+        "x": 15,
+        "y": 13,
+        "z": 10
+      },
+      "facing": 5,
+      "approach": {
+        "x": 16,
+        "y": 13,
+        "z": 9
+      },
+      "stallId": "retail_x6_y1_z15",
+      "unitId": "s06A"
+    },
+    {
+      "a": {
+        "x": 11,
+        "y": 13,
+        "z": 12
+      },
+      "b": {
+        "x": 12,
+        "y": 13,
+        "z": 12
+      },
+      "facing": 2,
+      "approach": {
+        "x": 11,
+        "y": 13,
+        "z": 11
+      },
+      "stallId": "retail_x6_y1_z15",
+      "unitId": "s06B"
+    },
+    {
+      "a": {
+        "x": 4,
+        "y": 13,
+        "z": 13
+      },
+      "b": {
+        "x": 4,
+        "y": 13,
+        "z": 14
+      },
+      "facing": 5,
+      "approach": {
+        "x": 5,
+        "y": 13,
+        "z": 13
+      },
+      "stallId": "retail_x6_y1_z15",
+      "unitId": "s06C"
+    },
+    {
+      "a": {
+        "x": 9,
+        "y": 13,
+        "z": 7
+      },
+      "b": {
+        "x": 10,
+        "y": 13,
+        "z": 7
+      },
+      "facing": 2,
+      "approach": {
+        "x": 9,
+        "y": 13,
+        "z": 6
+      },
+      "stallId": "retail_x8_y1_z15",
+      "unitId": "s07A"
+    },
+    {
+      "a": {
+        "x": 25,
+        "y": 13,
+        "z": 26
+      },
+      "b": {
+        "x": 26,
+        "y": 13,
+        "z": 26
+      },
+      "facing": 2,
+      "approach": {
+        "x": 25,
+        "y": 13,
+        "z": 25
+      },
+      "stallId": "retail_x8_y1_z15",
+      "unitId": "s07B"
+    },
+    {
+      "a": {
+        "x": 26,
+        "y": 13,
+        "z": 17
+      },
+      "b": {
+        "x": 26,
+        "y": 13,
+        "z": 18
+      },
+      "facing": 5,
+      "approach": {
+        "x": 27,
+        "y": 13,
+        "z": 17
+      },
+      "stallId": "retail_x8_y1_z15",
+      "unitId": "s07C"
+    },
+    {
+      "a": {
+        "x": 23,
+        "y": 13,
+        "z": 3
+      },
+      "b": {
+        "x": 23,
+        "y": 13,
+        "z": 4
+      },
+      "facing": 5,
+      "approach": {
+        "x": 24,
+        "y": 13,
+        "z": 3
+      },
+      "stallId": "retail_x9_y1_z16",
+      "unitId": "s08A"
+    },
+    {
+      "a": {
+        "x": 23,
+        "y": 13,
+        "z": 20
+      },
+      "b": {
+        "x": 23,
+        "y": 13,
+        "z": 21
+      },
+      "facing": 5,
+      "approach": {
+        "x": 24,
+        "y": 13,
+        "z": 20
+      },
+      "stallId": "retail_x9_y1_z16",
+      "unitId": "s08B"
+    },
+    {
+      "a": {
+        "x": 28,
+        "y": 13,
+        "z": 20
+      },
+      "b": {
+        "x": 29,
+        "y": 13,
+        "z": 20
+      },
+      "facing": 2,
+      "approach": {
+        "x": 28,
+        "y": 13,
+        "z": 19
+      },
+      "stallId": "retail_x9_y1_z16",
+      "unitId": "s08C"
+    },
+    {
+      "a": {
+        "x": 26,
+        "y": 13,
+        "z": 14
+      },
+      "b": {
+        "x": 26,
+        "y": 13,
+        "z": 15
+      },
+      "facing": 5,
+      "approach": {
+        "x": 27,
+        "y": 13,
+        "z": 14
+      },
+      "stallId": "retail_x13_y1_z16",
+      "unitId": "s09A"
+    },
+    {
+      "a": {
+        "x": 26,
+        "y": 13,
+        "z": 10
+      },
+      "b": {
+        "x": 26,
+        "y": 13,
+        "z": 11
+      },
+      "facing": 5,
+      "approach": {
+        "x": 27,
+        "y": 13,
+        "z": 10
+      },
+      "stallId": "retail_x13_y1_z16",
+      "unitId": "s09B"
+    },
+    {
+      "a": {
+        "x": 7,
+        "y": 13,
+        "z": 20
+      },
+      "b": {
+        "x": 8,
+        "y": 13,
+        "z": 20
+      },
+      "facing": 2,
+      "approach": {
+        "x": 7,
+        "y": 13,
+        "z": 19
+      },
+      "stallId": "retail_x13_y1_z16",
+      "unitId": "s09C"
+    },
+    {
+      "a": {
+        "x": 24,
+        "y": 13,
+        "z": 9
+      },
+      "b": {
+        "x": 25,
+        "y": 13,
+        "z": 9
+      },
+      "facing": 2,
+      "approach": {
+        "x": 24,
+        "y": 13,
+        "z": 8
+      },
+      "stallId": "retail_x17_y1_z26",
+      "unitId": "s10A"
+    },
+    {
+      "a": {
+        "x": 4,
+        "y": 13,
+        "z": 16
+      },
+      "b": {
+        "x": 4,
+        "y": 13,
+        "z": 17
+      },
+      "facing": 5,
+      "approach": {
+        "x": 5,
+        "y": 13,
+        "z": 16
+      },
+      "stallId": "retail_x17_y1_z26",
+      "unitId": "s10B"
+    },
+    {
+      "a": {
+        "x": 23,
+        "y": 13,
+        "z": 6
+      },
+      "b": {
+        "x": 23,
+        "y": 13,
+        "z": 7
+      },
+      "facing": 5,
+      "approach": {
+        "x": 24,
+        "y": 13,
+        "z": 6
+      },
+      "stallId": "retail_x17_y1_z26",
+      "unitId": "s10C"
+    },
+    {
+      "a": {
+        "x": 28,
+        "y": 13,
+        "z": 9
+      },
+      "b": {
+        "x": 29,
+        "y": 13,
+        "z": 9
+      },
+      "facing": 2,
+      "approach": {
+        "x": 28,
+        "y": 13,
+        "z": 8
+      },
+      "stallId": "retail_x21_y1_z16",
+      "unitId": "s11A"
+    },
+    {
+      "a": {
+        "x": 15,
+        "y": 13,
+        "z": 4
+      },
+      "b": {
+        "x": 15,
+        "y": 13,
+        "z": 5
+      },
+      "facing": 5,
+      "approach": {
+        "x": 16,
+        "y": 13,
+        "z": 4
+      },
+      "stallId": "retail_x21_y1_z16",
+      "unitId": "s11B"
+    },
+    {
+      "a": {
+        "x": 13,
+        "y": 13,
+        "z": 4
+      },
+      "b": {
+        "x": 13,
+        "y": 13,
+        "z": 5
+      },
+      "facing": 5,
+      "approach": {
+        "x": 14,
+        "y": 13,
+        "z": 4
+      },
+      "stallId": "retail_x21_y1_z16",
+      "unitId": "s11C"
+    },
+    {
+      "a": {
+        "x": 26,
+        "y": 13,
+        "z": 24
+      },
+      "b": {
+        "x": 27,
+        "y": 13,
+        "z": 24
+      },
+      "facing": 2,
+      "approach": {
+        "x": 26,
+        "y": 13,
+        "z": 23
+      },
+      "stallId": "retail_x29_y1_z16",
+      "unitId": "s12A"
+    },
+    {
+      "a": {
+        "x": 26,
+        "y": 13,
+        "z": 3
+      },
+      "b": {
+        "x": 26,
+        "y": 13,
+        "z": 4
+      },
+      "facing": 5,
+      "approach": {
+        "x": 27,
+        "y": 13,
+        "z": 3
+      },
+      "stallId": "retail_x29_y1_z16",
+      "unitId": "s12B"
+    },
+    {
+      "a": {
+        "x": 17,
+        "y": 13,
+        "z": 4
+      },
+      "b": {
+        "x": 17,
+        "y": 13,
+        "z": 5
+      },
+      "facing": 5,
+      "approach": {
+        "x": 18,
+        "y": 13,
+        "z": 4
+      },
+      "stallId": "retail_x29_y1_z16",
+      "unitId": "s12C"
+    },
+    {
+      "a": {
+        "x": 26,
+        "y": 13,
+        "z": 7
+      },
+      "b": {
+        "x": 27,
+        "y": 13,
+        "z": 7
+      },
+      "facing": 2,
+      "approach": {
+        "x": 26,
+        "y": 13,
+        "z": 6
+      },
+      "stallId": "retail_x31_y1_z16",
+      "unitId": "s13A"
+    },
+    {
+      "a": {
+        "x": 23,
+        "y": 13,
+        "z": 23
+      },
+      "b": {
+        "x": 24,
+        "y": 13,
+        "z": 23
+      },
+      "facing": 2,
+      "approach": {
+        "x": 23,
+        "y": 13,
+        "z": 22
+      },
+      "stallId": "retail_x31_y1_z16",
+      "unitId": "s13B"
+    },
+    {
+      "a": {
+        "x": 15,
+        "y": 13,
+        "z": 12
+      },
+      "b": {
+        "x": 16,
+        "y": 13,
+        "z": 12
+      },
+      "facing": 2,
+      "approach": {
+        "x": 15,
+        "y": 13,
+        "z": 11
+      },
+      "stallId": "retail_x31_y1_z16",
+      "unitId": "s13C"
+    },
+    {
+      "a": {
+        "x": 20,
+        "y": 13,
+        "z": 5
+      },
+      "b": {
+        "x": 21,
+        "y": 13,
+        "z": 5
+      },
+      "facing": 2,
+      "approach": {
+        "x": 20,
+        "y": 13,
+        "z": 4
+      },
+      "stallId": "retail_x31_y1_z17",
+      "unitId": "s14A"
+    },
+    {
+      "a": {
+        "x": 25,
+        "y": 13,
+        "z": 19
+      },
+      "b": {
+        "x": 25,
+        "y": 13,
+        "z": 20
+      },
+      "facing": 5,
+      "approach": {
+        "x": 26,
+        "y": 13,
+        "z": 19
+      },
+      "stallId": "retail_x31_y1_z17",
+      "unitId": "s14B"
+    },
+    {
+      "a": {
+        "x": 26,
+        "y": 13,
+        "z": 22
+      },
+      "b": {
+        "x": 27,
+        "y": 13,
+        "z": 22
+      },
+      "facing": 2,
+      "approach": {
+        "x": 26,
+        "y": 13,
+        "z": 21
+      },
+      "stallId": "retail_x31_y1_z17",
+      "unitId": "s14C"
+    },
+    {
+      "a": {
+        "x": 15,
+        "y": 13,
+        "z": 18
+      },
+      "b": {
+        "x": 15,
+        "y": 13,
+        "z": 19
+      },
+      "facing": 5,
+      "approach": {
+        "x": 16,
+        "y": 13,
+        "z": 18
+      },
+      "stallId": "retail_x31_y1_z18",
+      "unitId": "s15A"
+    },
+    {
+      "a": {
+        "x": 4,
+        "y": 13,
+        "z": 26
+      },
+      "b": {
+        "x": 5,
+        "y": 13,
+        "z": 26
+      },
+      "facing": 2,
+      "approach": {
+        "x": 4,
+        "y": 13,
+        "z": 25
+      },
+      "stallId": "retail_x31_y1_z18",
+      "unitId": "s15B"
+    },
+    {
+      "a": {
+        "x": 4,
+        "y": 13,
+        "z": 23
+      },
+      "b": {
+        "x": 4,
+        "y": 13,
+        "z": 24
+      },
+      "facing": 5,
+      "approach": {
+        "x": 5,
+        "y": 13,
+        "z": 23
+      },
+      "stallId": "retail_x31_y1_z18",
+      "unitId": "s15C"
+    },
+    {
+      "a": {
+        "x": 9,
+        "y": 13,
+        "z": 26
+      },
+      "b": {
+        "x": 10,
+        "y": 13,
+        "z": 26
+      },
+      "facing": 2,
+      "approach": {
+        "x": 9,
+        "y": 13,
+        "z": 25
+      },
+      "stallId": "retail_x31_y1_z20",
+      "unitId": "s16A"
+    },
+    {
+      "a": {
+        "x": 7,
+        "y": 13,
+        "z": 23
+      },
+      "b": {
+        "x": 7,
+        "y": 13,
+        "z": 24
+      },
+      "facing": 5,
+      "approach": {
+        "x": 8,
+        "y": 13,
+        "z": 23
+      },
+      "stallId": "retail_x31_y1_z20",
+      "unitId": "s16B"
+    },
+    {
+      "a": {
+        "x": 9,
+        "y": 13,
+        "z": 23
+      },
+      "b": {
+        "x": 9,
+        "y": 13,
+        "z": 24
+      },
+      "facing": 5,
+      "approach": {
+        "x": 10,
+        "y": 13,
+        "z": 23
+      },
+      "stallId": "retail_x31_y1_z20",
+      "unitId": "s16C"
+    },
+    {
+      "a": {
+        "x": 18,
+        "y": 20,
+        "z": 17
+      },
+      "b": {
+        "x": 19,
+        "y": 20,
+        "z": 17
+      },
+      "facing": 2,
+      "approach": {
+        "x": 18,
+        "y": 20,
+        "z": 16
+      },
+      "stallId": "retail_x22_y2_z15",
+      "unitId": "s17A"
+    },
+    {
+      "a": {
+        "x": 17,
+        "y": 20,
+        "z": 8
+      },
+      "b": {
+        "x": 17,
+        "y": 20,
+        "z": 9
+      },
+      "facing": 5,
+      "approach": {
+        "x": 18,
+        "y": 20,
+        "z": 8
+      },
+      "stallId": "retail_x22_y2_z15",
+      "unitId": "s17B"
+    },
+    {
+      "a": {
+        "x": 24,
+        "y": 20,
+        "z": 7
+      },
+      "b": {
+        "x": 25,
+        "y": 20,
+        "z": 7
+      },
+      "facing": 2,
+      "approach": {
+        "x": 24,
+        "y": 20,
+        "z": 6
+      },
+      "stallId": "retail_x22_y2_z15",
+      "unitId": "s17C"
+    },
+    {
+      "a": {
+        "x": 18,
+        "y": 20,
+        "z": 4
+      },
+      "b": {
+        "x": 18,
+        "y": 20,
+        "z": 5
+      },
+      "facing": 5,
+      "approach": {
+        "x": 19,
+        "y": 20,
+        "z": 4
+      },
+      "stallId": "retail_x24_y2_z15",
+      "unitId": "s18A"
+    },
+    {
+      "a": {
+        "x": 20,
+        "y": 20,
+        "z": 18
+      },
+      "b": {
+        "x": 20,
+        "y": 20,
+        "z": 19
+      },
+      "facing": 5,
+      "approach": {
+        "x": 21,
+        "y": 20,
+        "z": 18
+      },
+      "stallId": "retail_x24_y2_z15",
+      "unitId": "s18B"
+    },
+    {
+      "a": {
+        "x": 21,
+        "y": 20,
+        "z": 26
+      },
+      "b": {
+        "x": 22,
+        "y": 20,
+        "z": 26
+      },
+      "facing": 2,
+      "approach": {
+        "x": 21,
+        "y": 20,
+        "z": 25
+      },
+      "stallId": "retail_x24_y2_z15",
+      "unitId": "s18C"
+    },
+    {
+      "a": {
+        "x": 20,
+        "y": 20,
+        "z": 10
+      },
+      "b": {
+        "x": 20,
+        "y": 20,
+        "z": 11
+      },
+      "facing": 5,
+      "approach": {
+        "x": 21,
+        "y": 20,
+        "z": 10
+      },
+      "stallId": "retail_x3_y1_z21",
+      "unitId": "s19A"
+    },
+    {
+      "a": {
+        "x": 20,
+        "y": 20,
+        "z": 3
+      },
+      "b": {
+        "x": 20,
+        "y": 20,
+        "z": 4
+      },
+      "facing": 5,
+      "approach": {
+        "x": 21,
+        "y": 20,
+        "z": 3
+      },
+      "stallId": "retail_x3_y1_z21",
+      "unitId": "s19B"
+    },
+    {
+      "a": {
+        "x": 20,
+        "y": 20,
+        "z": 21
+      },
+      "b": {
+        "x": 20,
+        "y": 20,
+        "z": 22
+      },
+      "facing": 5,
+      "approach": {
+        "x": 21,
+        "y": 20,
+        "z": 21
+      },
+      "stallId": "retail_x3_y1_z21",
+      "unitId": "s19C"
+    },
+    {
+      "a": {
+        "x": 20,
+        "y": 20,
+        "z": 13
+      },
+      "b": {
+        "x": 20,
+        "y": 20,
+        "z": 14
+      },
+      "facing": 5,
+      "approach": {
+        "x": 21,
+        "y": 20,
+        "z": 13
+      },
+      "stallId": "retail_x3_y1_z24",
+      "unitId": "s20A"
+    },
+    {
+      "a": {
+        "x": 20,
+        "y": 20,
+        "z": 6
+      },
+      "b": {
+        "x": 20,
+        "y": 20,
+        "z": 7
+      },
+      "facing": 5,
+      "approach": {
+        "x": 21,
+        "y": 20,
+        "z": 6
+      },
+      "stallId": "retail_x3_y1_z24",
+      "unitId": "s20B"
+    },
+    {
+      "a": {
+        "x": 21,
+        "y": 20,
+        "z": 16
+      },
+      "b": {
+        "x": 22,
+        "y": 20,
+        "z": 16
+      },
+      "facing": 2,
+      "approach": {
+        "x": 21,
+        "y": 20,
+        "z": 15
+      },
+      "stallId": "retail_x3_y1_z24",
+      "unitId": "s20C"
+    }
+  ],
+  "staffMinY": 6,
+  "enforceStateBinding": true,
+  "sourceStructureHash": "e572d384b4d7a72a5527d0adaa2b883e446587729bdf7c2912fbfebbd0f3cfbe",
+  "registrationAnchors": [
+    {
+      "x": 2,
+      "y": 0,
+      "z": 2,
+      "typeId": "minecraft:quartz_block"
+    },
+    {
+      "x": 30,
+      "y": 0,
+      "z": 2,
+      "typeId": "minecraft:quartz_block"
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "z": 34,
+      "typeId": "minecraft:quartz_block"
+    },
+    {
+      "x": 30,
+      "y": 0,
+      "z": 34,
+      "typeId": "minecraft:quartz_block"
+    },
+    {
+      "x": 2,
+      "y": 12,
+      "z": 2,
+      "typeId": "minecraft:quartz_block"
+    },
+    {
+      "x": 30,
+      "y": 12,
+      "z": 26,
+      "typeId": "minecraft:quartz_block"
+    },
+    {
+      "x": 2,
+      "y": 19,
+      "z": 2,
+      "typeId": "minecraft:quartz_block"
+    },
+    {
+      "x": 30,
+      "y": 19,
+      "z": 26,
+      "typeId": "minecraft:quartz_block"
+    }
+  ]
+};
+
+// server-addons/economy/src/runtime/civic_zones.ts
+import { world, system, ScriptEventSource } from "@minecraft/server";
+var CIVIC_KEY = "bedrock_econ:civic_zones_v1";
+function contains(zone, dimension, p) {
+  return zone.dimension === dimension && p.x >= zone.min.x && p.x <= zone.max.x && p.y >= zone.min.y && p.y <= zone.max.y && p.z >= zone.min.z && p.z <= zone.max.z;
+}
+function validateCivicZones(value) {
+  if (!Array.isArray(value) || value.length > 24) throw Error("Civic registry must contain at most 24 zones");
+  const ids = /* @__PURE__ */ new Set();
+  let towns = 0;
+  for (const z of value) {
+    if (!z || typeof z.id !== "string" || !/^civic:[a-z0-9_]+$/.test(z.id) || ids.has(z.id) || !["town", "arena", "gazebo", "nether_hub", "bounty", "map"].includes(z.kind) || typeof z.name !== "string" || z.name.length > 48 || !["minecraft:overworld", "minecraft:nether", "minecraft:the_end"].includes(z.dimension) || ![z.min, z.max].every((p) => p && [p.x, p.y, p.z].every(Number.isSafeInteger)) || ["x", "y", "z"].some((k) => z.min[k] > z.max[k]) || z.max.x - z.min.x > 4095 || z.max.z - z.min.z > 4095 || z.min.y < -64 || z.max.y > 319 || Math.max(Math.abs(z.min.x), Math.abs(z.max.x), Math.abs(z.min.z), Math.abs(z.max.z)) > 29999e3 || !Array.isArray(z.fixtures) || z.fixtures.length > 16) throw Error("Invalid civic zone");
+    ids.add(z.id);
+    if (z.kind === "town" && ++towns > 1) throw Error("Only one manually bounded central town is supported");
+    for (const f of z.fixtures) if (![f.x, f.y, f.z].every(Number.isSafeInteger) || !contains(z, z.dimension, f) || !["lottery", "bounty", "map"].includes(f.service) || !/^minecraft:[a-z_]+$/.test(f.typeId)) throw Error("Invalid exact civic fixture");
+  }
+  return value;
+}
+function civicZones() {
+  const raw = world.getDynamicProperty(CIVIC_KEY);
+  return raw === void 0 ? [] : validateCivicZones(JSON.parse(String(raw)));
+}
+var PENDING_KEY = CIVIC_KEY + "_pending";
+function civicFixture(block) {
+  for (const zone of civicZones()) if (contains(zone, block.dimension.id, block.location)) {
+    const f = zone.fixtures.find((f2) => f2.x === block.location.x && f2.y === block.location.y && f2.z === block.location.z && f2.typeId === block.typeId);
+    if (f) return f.service;
+  }
+  return void 0;
+}
+
+// server-addons/economy/src/runtime/hud_notice.ts
+import { system as system2 } from "@minecraft/server";
+var noticeUntil = /* @__PURE__ */ new Map();
+var active = /* @__PURE__ */ new Map();
+function reserveHudNotice(id, ticks) {
+  noticeUntil.set(id, Math.max(noticeUntil.get(id) ?? 0, system2.currentTick + ticks));
+  active.delete(id);
+}
+function showScreenNotice(player, text, ticks = 80) {
+  if (!player.isValid) return;
+  reserveHudNotice(player.id, ticks);
+  const token = {}, until = system2.currentTick + ticks;
+  active.set(player.id, token);
+  const refresh = () => {
+    if (active.get(player.id) !== token) return;
+    if (!player.isValid || system2.currentTick >= until) {
+      active.delete(player.id);
+      return;
+    }
+    try {
+      player.onScreenDisplay.setActionBar(text);
+    } catch {
+      active.delete(player.id);
+      return;
+    }
+    system2.runTimeout(refresh, 20);
+  };
+  refresh();
+}
+
+// server-addons/economy/src/runtime/bank_presentation.ts
+import { BlockPermutation, world as world2 } from "@minecraft/server";
+
+// server-addons/economy/src/runtime/bank_screens_layout.ts
+var BANK_SCREENS = [
+  {
+    "id": "market",
+    "typeId": "economy:market_board",
+    "x": 3,
+    "y": 3,
+    "z": 16,
+    "width": 10,
+    "height": 5,
+    "direction": "east"
+  },
+  {
+    "id": "wealth",
+    "typeId": "economy:wealth_board",
+    "x": 31,
+    "y": 3,
+    "z": 16,
+    "width": 10,
+    "height": 5,
+    "direction": "west"
+  },
+  {
+    "id": "requests",
+    "typeId": "economy:job_board",
+    "x": 3,
+    "y": 3,
+    "z": 15,
+    "width": 6,
+    "height": 2,
+    "direction": "south"
+  }
+];
+
+// server-addons/economy/src/runtime/bank_presentation.ts
+var BEFORE_SCREENS = "66b94034a582b124c6fd75f362f86b37d46251872d95e892b387a78b9edb44e2";
+function installScreens(state, newHash, dimension) {
+  if (world2.getDynamicProperty("bedrock_econ:maintenance_mode") !== true) throw Error("Enable maintenance before installing wall screens");
+  if (newHash !== BANK_LAYOUT.structureHash) throw Error("Screen target does not match active layout");
+  const writes = [];
+  for (const screen of BANK_SCREENS) for (let row = 0; row < screen.height; row++) for (let col = 0; col < screen.width; col++) {
+    const x = screen.x + (screen.id === "requests" ? col : 0), y = screen.y + row, z = screen.z + (screen.id === "requests" ? 0 : col);
+    const block = dimension.getBlock({ x: state.origin.x + x, y: state.origin.y + y, z: state.origin.z + z });
+    const backing = dimension.getBlock({ x: state.origin.x + x + (screen.direction === "east" ? -1 : screen.direction === "west" ? 1 : 0), y: state.origin.y + y, z: state.origin.z + z + (screen.direction === "south" ? -1 : 0) });
+    const legacy = screen.id === "requests" && x === 4 && y === 3;
+    if (!block || !block.isAir && !(legacy && block.typeId === screen.typeId) || backing?.typeId !== "minecraft:quartz_block") throw Error(`Wall screen cell or backing changed at ${x},${y},${z}; no blocks changed`);
+    const edge = (col === 0 ? 1 : 0) | (col === screen.width - 1 ? 2 : 0) | (row === 0 ? 4 : 0) | (row === screen.height - 1 ? 8 : 0);
+    writes.push({ block, before: block.permutation, after: BlockPermutation.resolve(screen.typeId, { "minecraft:cardinal_direction": screen.direction, "economy:screen_edge": edge }) });
+  }
+  for (const [x, y, z, type] of [[3, 2, 22, "economy:market_board"], [31, 2, 22, "economy:wealth_board"]]) {
+    const block = dimension.getBlock({ x: state.origin.x + x, y: state.origin.y + y, z: state.origin.z + z });
+    if (block?.typeId !== type) throw Error("Previous wall panel changed; no blocks changed");
+    writes.push({ block, before: block.permutation, after: BlockPermutation.resolve("minecraft:air") });
+  }
+  const done = [];
+  try {
+    for (const item2 of writes) {
+      done.push(item2);
+      item2.block.setPermutation(item2.after);
+    }
+    const next = { ...state, structureHash: newHash };
+    world2.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(next));
+    if (world2.getDynamicProperty("bedrock_econ:bank_state") !== JSON.stringify(next)) throw Error("Screen presentation binding save failed");
+    return next;
+  } catch (error) {
+    for (const item2 of done.reverse()) try {
+      item2.block.setPermutation(item2.before);
+    } catch {
+    }
+    world2.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(state));
+    throw error;
+  }
+}
+var PREVIOUS_BANK_PRESENTATION = "88451233f56a096bce01d45979815906c7f0a95dc6c4d6fb87dc68a22054f982";
+function updateBankPresentation(state, newHash, dimension) {
+  if (state.structureHash === newHash) return state;
+  if (state.structureHash === BEFORE_SCREENS) return installScreens(state, newHash, dimension);
+  if (state.structureHash !== PREVIOUS_BANK_PRESENTATION) throw Error("Unsupported bank presentation; no blocks changed");
+  if (world2.getDynamicProperty("bedrock_econ:maintenance_mode") !== true) throw Error("Enable maintenance before updating bank presentation");
+  const block = (x, y, z) => {
+    const b = dimension.getBlock({ x: state.origin.x + x, y: state.origin.y + y, z: state.origin.z + z });
+    if (!b) throw Error("Bank presentation chunk is unloaded");
+    return b;
+  };
+  const pending = [];
+  const matches = (b, center, dx) => b.typeId === (center ? "minecraft:birch_stairs" : "minecraft:wall_sign") && b.permutation.getState(center ? "weirdo_direction" : "facing_direction") === (center ? 2 : dx < 0 ? 4 : 5);
+  for (const x of [11, 15, 19, 23, 27]) {
+    for (const z of [11, 12]) {
+      if (z === 11 && block(x, 1, z).typeId !== "minecraft:birch_stairs") throw Error("Staff chair changed");
+      if (z === 12 && (!block(x, 1, z).isAir || !block(x, 2, z).isAir || block(x, 0, z).typeId !== "minecraft:quartz_block")) throw Error("Teller floor or clearance changed");
+    }
+    for (const dx of [-1, 0, 1]) {
+      const to = block(x + dx, 1, 17);
+      if (x === 15 || x === 23) {
+        if (!matches(to, dx === 0, dx)) throw Error("Aligned customer chair changed");
+        continue;
+      }
+      const from = block(x + dx, 1, 16);
+      if (matches(from, dx === 0, dx) && to.isAir) pending.push({ from, to, permutation: from.permutation });
+      else if (!(from.isAir && matches(to, dx === 0, dx))) throw Error("Customer chair source or destination changed; no blocks changed");
+    }
+  }
+  const applied = [];
+  try {
+    for (const move of pending) {
+      applied.push(move);
+      move.to.setPermutation(move.permutation);
+      move.from.setPermutation(BlockPermutation.resolve("minecraft:air"));
+    }
+    const next = { ...state, structureHash: newHash };
+    world2.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(next));
+    return next;
+  } catch (error) {
+    for (const move of applied.reverse()) try {
+      move.from.setPermutation(move.permutation);
+      move.to.setPermutation(BlockPermutation.resolve("minecraft:air"));
+    } catch {
+    }
+    throw error;
+  }
+}
+
+// server-addons/economy/src/runtime/bank_protection_bridge.ts
+import { system as system3, ScriptEventSource as ScriptEventSource2 } from "@minecraft/server";
+
+// server-addons/economy/src/core/types.ts
+var DEFAULT_ECONOMY_CONFIG = {
+  maxBalanceCoins: 2e9,
+  minPriceCoins: 1,
+  maxPriceCoins: 9999,
+  maxLotsPerStall: 20,
+  maxStallsPerAccount: 1,
+  diamondToCoinRate: 10,
+  maxShardBytes: 3e4,
+  maxAuditLogEntries: 100,
+  maxDisplayNameLength: 32,
+  maxRecoveriesPerAccount: 50,
+  maxTotalRecoveries: 1e3
+};
+var EconomyError = class extends Error {
+  constructor(code, message, context) {
+    super(message);
+    this.code = code;
+    this.context = context;
+    this.name = "EconomyError";
+  }
+};
+function ok(value) {
+  return { ok: true, value };
+}
+function fail(code, message, context) {
+  return { ok: false, error: new EconomyError(code, message, context) };
+}
+
+// server-addons/economy/src/core/cow_runtime.mjs
+var active2 = null;
+var FOCUSED_OPTIMIZATIONS = { enabled: globalThis.__COW_FOCUSED_OPT__ === true };
+var now = () => typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+function measured(label, action) {
+  if (!active2) return action();
+  const start = now();
+  try {
+    return action();
+  } finally {
+    const entry = active2[label] || (active2[label] = { calls: 0, ms: 0 });
+    entry.calls++;
+    entry.ms += Math.max(0, now() - start);
+  }
+}
+var NON_ASCII = /[^\x00-\x7f]/;
+var PERSISTENCE_CEILINGS = Object.freeze({
+  MAX_SHARD_BYTES: 29999,
+  METADATA_BYTE_CEILING: 29999,
+  MAX_ACCOUNTS: 256,
+  MAX_RECEIPTS_PER_ACCOUNT: 20,
+  MAX_RECEIPT_BYTES: 1024,
+  MAX_UNRESOLVED_LIFECYCLES: 1e3,
+  MAX_OPERATIONS: 1e3,
+  MAX_RECOVERIES: 1e3,
+  MAX_STALLS: 20,
+  BUFFER_SLOTS_PER_STALL: 162,
+  MAX_JOB_SLOTS_PER_STALL: 54,
+  TOTAL_BUFFER_SLOTS_CEILING: 3240,
+  TOTAL_JOB_SLOTS_CEILING: 1080,
+  LOTTERY_TICKETS_PER_ROUND: 1280,
+  LOTTERY_MAX_TICKETS_PER_ACCOUNT: 5,
+  LOTTERY_PROTECTED_CLAIMS_CEILING: 128,
+  LOTTERY_HISTORY_CEILING: 50,
+  PER_ACCOUNT_BYTES_LIMIT: 29999
+});
+function computeChecksum(str) {
+  const len = str.length;
+  const imul = Math.imul;
+  let h1 = 2166136261;
+  let h2 = 2654435769;
+  let i = 0;
+  const unrolled = len & ~7;
+  for (; i < unrolled; i += 8) {
+    let c = str.charCodeAt(i);
+    h1 = imul(h1 ^ c & 255, 16777619);
+    h2 = imul(h2 ^ c >> 8 & 255, 1540483477);
+    c = str.charCodeAt(i + 1);
+    h1 = imul(h1 ^ c & 255, 16777619);
+    h2 = imul(h2 ^ c >> 8 & 255, 1540483477);
+    c = str.charCodeAt(i + 2);
+    h1 = imul(h1 ^ c & 255, 16777619);
+    h2 = imul(h2 ^ c >> 8 & 255, 1540483477);
+    c = str.charCodeAt(i + 3);
+    h1 = imul(h1 ^ c & 255, 16777619);
+    h2 = imul(h2 ^ c >> 8 & 255, 1540483477);
+    c = str.charCodeAt(i + 4);
+    h1 = imul(h1 ^ c & 255, 16777619);
+    h2 = imul(h2 ^ c >> 8 & 255, 1540483477);
+    c = str.charCodeAt(i + 5);
+    h1 = imul(h1 ^ c & 255, 16777619);
+    h2 = imul(h2 ^ c >> 8 & 255, 1540483477);
+    c = str.charCodeAt(i + 6);
+    h1 = imul(h1 ^ c & 255, 16777619);
+    h2 = imul(h2 ^ c >> 8 & 255, 1540483477);
+    c = str.charCodeAt(i + 7);
+    h1 = imul(h1 ^ c & 255, 16777619);
+    h2 = imul(h2 ^ c >> 8 & 255, 1540483477);
+  }
+  for (; i < len; i++) {
+    const c = str.charCodeAt(i);
+    h1 = imul(h1 ^ c & 255, 16777619);
+    h2 = imul(h2 ^ c >> 8 & 255, 1540483477);
+  }
+  return (h1 >>> 0).toString(16).padStart(8, "0") + (h2 >>> 0).toString(16).padStart(8, "0");
+}
+function utf8ByteLength(str) {
+  if (FOCUSED_OPTIMIZATIONS.enabled && !NON_ASCII.test(str)) return str.length;
+  const len = str.length;
+  let s = 0;
+  for (let i = 0; i < len; i++) {
+    const code = str.charCodeAt(i);
+    if (code <= 127) {
+      s += 1;
+    } else if (code <= 2047) {
+      s += 2;
+    } else if (code >= 55296 && code <= 56319) {
+      if (i + 1 < len) {
+        const next = str.charCodeAt(i + 1);
+        if (next >= 56320 && next <= 57343) {
+          s += 4;
+          i++;
+          continue;
+        }
+      }
+      s += 3;
+    } else {
+      s += 3;
+    }
+  }
+  return s;
+}
+var CATEGORY_DEFINITIONS = Object.freeze([
+  { prefix: "econ_acc", field: "accounts", countField: "accountShardCount" },
+  { prefix: "econ_stl", field: "stalls", countField: "stallShardCount" },
+  { prefix: "econ_lot", field: "lots", countField: "lotShardCount" },
+  { prefix: "econ_rec", field: "recoveries", countField: "recoveryShardCount" },
+  { prefix: "econ_op", field: "operations", countField: "opShardCount" },
+  { prefix: "econ_job", field: "jobs", countField: "jobShardCount" },
+  { prefix: "econ_tpl", field: "templates", countField: "restockTemplateShardCount" },
+  { prefix: "econ_sale", field: "sales", countField: "saleShardCount" },
+  { prefix: "econ_ret", field: "returns", countField: "returnManifestShardCount" },
+  { prefix: "econ_lottery", field: "lottery", countField: "lotteryShardCount" }
+]);
+function computeChecksum2(text) {
+  return measured("checksum", () => computeChecksum(text));
+}
+function getMonotonicNow() {
+  if (typeof performance !== "undefined" && typeof performance.now === "function") {
+    return performance.now();
+  }
+  return Date.now();
+}
+var COW_CONSTANTS = Object.freeze({
+  SCHEMA_VERSION: 3,
+  LAYOUT_DISCRIMINATOR: "cow_v1",
+  TARGET_PAGE_BYTES: 4096,
+  MAX_PAGE_CEILING_BYTES: 16384,
+  STRICT_PROPERTY_LIMIT_BYTES: 29999,
+  MAX_SEGMENT_BYTES: 4096,
+  NODE_FANOUT: 16,
+  MAX_TREE_DEPTH: 4,
+  MAX_RECEIPTS_RING: 20,
+  TARGET_TX_P50_MS: 15,
+  TARGET_TX_P95_MS: 25,
+  TARGET_TX_MAX_MS: 50,
+  TARGET_NOTIFICATION_P95_MS: 10
+});
+var PUBLICATION_OUTCOMES = Object.freeze({
+  COMMITTED: "COMMITTED",
+  PROVEN_NOT_PUBLISHED: "PROVEN_NOT_PUBLISHED",
+  AMBIGUOUS: "AMBIGUOUS"
+});
+var TRANSACTION_PHASES = Object.freeze({
+  INTENT: "INTENT",
+  FINAL: "FINAL"
+});
+var CATEGORY_PREFIXES = Object.freeze([
+  "econ_acc",
+  "econ_stl",
+  "econ_lot",
+  "econ_rec",
+  "econ_op",
+  "econ_job",
+  "econ_tpl",
+  "econ_sale",
+  "econ_ret",
+  "econ_lottery",
+  "econ_cfg",
+  "econ_hold",
+  "econ_auction"
+]);
+var COW_OPTIMIZATIONS = {
+  factorA: false,
+  // Segment memoization (segmentation.mjs)
+  factorB: false,
+  // Share gateway-owned immutable subtrees (gateway.mjs)
+  factorC: false,
+  // Verified boot page cache promotion (tree.mjs)
+  factorD: false,
+  // Canonical encoded node/entry reuse (tree.mjs)
+  factorE: false
+  // Revision-bound verified financial aggregates (gateway.mjs)
+};
+function setOptimizationMask(mask) {
+  let num = 0;
+  if (typeof mask === "string") {
+    if (mask.length === 5) {
+      num = parseInt(mask, 2);
+    } else {
+      num = parseInt(mask, 10);
+    }
+  } else if (typeof mask === "number") {
+    num = mask;
+  }
+  COW_OPTIMIZATIONS.factorA = Boolean(num >> 4 & 1);
+  COW_OPTIMIZATIONS.factorB = Boolean(num >> 3 & 1);
+  COW_OPTIMIZATIONS.factorC = Boolean(num >> 2 & 1);
+  COW_OPTIMIZATIONS.factorD = Boolean(num >> 1 & 1);
+  COW_OPTIMIZATIONS.factorE = Boolean(num & 1);
+}
+var initialMask = typeof process !== "undefined" && process.env && process.env.COW_FACTOR_MASK || typeof globalThis !== "undefined" && globalThis.__COW_FACTOR_MASK__ || "00000";
+setOptimizationMask(initialMask);
+var MonotonicKeyAllocator = class {
+  /**
+   * @param {number} [initialSeqHWM=0]
+   */
+  constructor(initialSeqHWM = 0) {
+    if (!Number.isSafeInteger(initialSeqHWM) || initialSeqHWM < 0) {
+      throw new TypeError(`initialSeqHWM must be a non-negative safe integer; got ${initialSeqHWM}`);
+    }
+    this._seqHWM = initialSeqHWM;
+  }
+  getSeqHWM() {
+    return this._seqHWM;
+  }
+  advanceSeqHWM(seq) {
+    if (Number.isSafeInteger(seq) && seq > this._seqHWM) {
+      this._seqHWM = seq;
+    }
+  }
+  /**
+   * Allocates next unique monotonic sequence number.
+   * @returns {number}
+   */
+  nextSequence() {
+    this._seqHWM += 1;
+    return this._seqHWM;
+  }
+  /**
+   * Allocates an immutable page key: econ_p_<generation>_<seq>_<hash8>
+   * @param {number} generation
+   * @param {string} payloadRaw
+   * @param {string} [prefix='econ_p']
+   * @param {string} [precomputedChecksum=null]
+   * @returns {string}
+   */
+  allocatePageKey(generation, payloadRaw, prefix = "econ_p", precomputedChecksum = null) {
+    if (!Number.isSafeInteger(generation) || generation < 0) {
+      throw new TypeError(`generation must be non-negative integer; got ${generation}`);
+    }
+    const seq = this.nextSequence();
+    const hash8 = (precomputedChecksum || computeChecksum2(payloadRaw)).slice(0, 8);
+    return `${prefix}_${generation}_${seq}_${hash8}`;
+  }
+  /**
+   * Allocates an immutable master root key: econ_root_<generation>_<seq>_<hash8>
+   * @param {number} generation
+   * @param {string} payloadRaw
+   * @param {string} [precomputedChecksum=null]
+   * @returns {string}
+   */
+  allocateRootKey(generation, payloadRaw, precomputedChecksum = null) {
+    return this.allocatePageKey(generation, payloadRaw, "econ_root", precomputedChecksum);
+  }
+  /**
+   * Allocates an immutable segment key: econ_seg_<generation>_<seq>_<hash8>
+   * @param {number} generation
+   * @param {string} payloadRaw
+   * @param {string} [precomputedChecksum=null]
+   * @returns {string}
+   */
+  allocateSegmentKey(generation, payloadRaw, precomputedChecksum = null) {
+    return this.allocatePageKey(generation, payloadRaw, "econ_seg", precomputedChecksum);
+  }
+};
+function parseKey(key) {
+  if (typeof key !== "string") return null;
+  const match = /^(econ_[a-z0-9]+)_(\d+)_(\d+)_([0-9a-f]{8})$/.exec(key);
+  if (!match) return null;
+  return {
+    prefix: match[1],
+    generation: parseInt(match[2], 10),
+    sequence: parseInt(match[3], 10),
+    hash8: match[4]
+  };
+}
+function verifySegmentIntegrity(storagePort, segKey, expectedRecordKey = null) {
+  const segRaw = storagePort.loadShard(segKey);
+  if (segRaw === null) {
+    throw new Error(`STORAGE_ERROR: Missing segment page '${segKey}'`);
+  }
+  const segBytes = utf8ByteLength(segRaw);
+  if (segBytes > COW_CONSTANTS.MAX_PAGE_CEILING_BYTES) {
+    throw new Error(`STORAGE_ERROR: Segment page '${segKey}' exceeds 16KiB ceiling: ${segBytes}`);
+  }
+  if (segBytes > COW_CONSTANTS.STRICT_PROPERTY_LIMIT_BYTES) {
+    throw new Error(`STORAGE_ERROR: Segment page '${segKey}' exceeds property limit: ${segBytes}`);
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(segRaw);
+  } catch (e) {
+    throw new Error(`STORAGE_ERROR: Corrupted JSON in segment page '${segKey}': ${e.message}`);
+  }
+  if (!parsed || parsed.type !== "segment") {
+    throw new Error(`STORAGE_ERROR: Invalid segment header type in '${segKey}'`);
+  }
+  if (expectedRecordKey && parsed.recordKey !== expectedRecordKey) {
+    throw new Error(`STORAGE_ERROR: Segment '${segKey}' recordKey mismatch: expected ${expectedRecordKey}, got ${parsed.recordKey}`);
+  }
+  const parsedKey = parseKey(segKey);
+  if (parsedKey && parsedKey.hash8) {
+    const calcHash8 = computeChecksum2(segRaw).slice(0, 8);
+    if (calcHash8 !== parsedKey.hash8) {
+      throw new Error(`STORAGE_ERROR: Segment '${segKey}' hash8 mismatch: declared ${parsedKey.hash8}, calculated ${calcHash8}`);
+    }
+  }
+  return parsed;
+}
+var storeSubtreeCaches = /* @__PURE__ */ new WeakMap();
+var fallbackSubtreeCache = /* @__PURE__ */ new Map();
+var MAX_SUBTREE_CACHE_SIZE = 500;
+function getStoreCache(storagePort) {
+  if (!storagePort) return null;
+  if (typeof storagePort === "object" || typeof storagePort === "function") {
+    let cache = storeSubtreeCaches.get(storagePort);
+    if (!cache) {
+      cache = /* @__PURE__ */ new Map();
+      storeSubtreeCaches.set(storagePort, cache);
+    }
+    return cache;
+  }
+  return fallbackSubtreeCache;
+}
+function clearReachablePageCache(storagePort = null) {
+  if (storagePort) {
+    const cache = getStoreCache(storagePort);
+    if (cache) cache.clear();
+  } else {
+    fallbackSubtreeCache.clear();
+  }
+}
+function getCachedSubtree(storagePort, pageKey, checksum, depth) {
+  const cache = getStoreCache(storagePort);
+  if (!cache) return null;
+  const cacheKey = `${pageKey}:${checksum || ""}:${depth ?? ""}`;
+  return cache.get(cacheKey) || null;
+}
+function setCachedSubtree(storagePort, pageKey, checksum, depth, keys) {
+  const cache = getStoreCache(storagePort);
+  if (!cache) return;
+  if (cache.size >= MAX_SUBTREE_CACHE_SIZE) {
+    const firstKey = cache.keys().next().value;
+    cache.delete(firstKey);
+  }
+  const cacheKey = `${pageKey}:${checksum || ""}:${depth ?? ""}`;
+  cache.set(cacheKey, new Set(keys));
+}
+var GCSession = class _GCSession {
+  /**
+   * @param {{
+   *   loadShard: (k: string) => string | null,
+   *   deleteShard: (k: string) => void,
+   *   listShardKeys?: (prefix: string) => string[]
+   * }} storagePort
+   * @param {object} [options]
+   */
+  constructor(storagePort, options = {}) {
+    this.storagePort = storagePort;
+    this.phase = "IDLE";
+    this.markQueue = [];
+    this.pinnedKeys = /* @__PURE__ */ new Set();
+    this.pinnedKeys.add("econ_meta");
+    this.scannedCandidateKeys = null;
+    this.sweepCursor = 0;
+    this.sweptKeys = [];
+    this.currentRootKey = null;
+    this.previousRootKey = null;
+    this.auditRootKeys = /* @__PURE__ */ new Set();
+    this.generationBarrier = null;
+    this.aborted = false;
+    this.abortReason = "";
+    this.markSteps = 0;
+    this.sweepSteps = 0;
+    this.pendingCachedKeys = null;
+    this.pendingSegmentVerifications = null;
+    this.listShardKeysCostMs = 0;
+  }
+  /**
+   * Starts a fresh GC cycle.
+   */
+  startCycle(currentMasterRoot, previousMasterRoot, options = {}) {
+    this.phase = "MARK";
+    this.aborted = false;
+    this.abortReason = "";
+    this.markQueue = [];
+    this.pinnedKeys = /* @__PURE__ */ new Set();
+    this.pinnedKeys.add("econ_meta");
+    this.scannedCandidateKeys = null;
+    this.sweepCursor = 0;
+    this.sweptKeys = [];
+    this.currentRootKey = null;
+    this.previousRootKey = null;
+    this.auditRootKeys.clear();
+    this.generationBarrier = options.generationBarrier ?? null;
+    this.markSteps = 0;
+    this.sweepSteps = 0;
+    this.pendingCachedKeys = null;
+    this.pendingSegmentVerifications = null;
+    this.listShardKeysCostMs = 0;
+    this.registerRoots(currentMasterRoot, previousMasterRoot, options);
+  }
+  /**
+   * Registers or updates roots, detecting interleaved root commits.
+   * If a new root was published, pins it immediately and queues its category roots
+   * so newly published refs are NEVER swept!
+   */
+  registerRoots(currentMasterRoot, previousMasterRoot, options = {}) {
+    const inFlightKeys = options.inFlightKeys || [];
+    const pinnedKeysExtra = options.pinnedKeys || [];
+    const auditRoots = options.auditRoots || [];
+    if (options.generationBarrier !== void 0 && options.generationBarrier !== null) {
+      this.generationBarrier = options.generationBarrier;
+    }
+    for (const k of inFlightKeys) this.pinnedKeys.add(k);
+    for (const k of pinnedKeysExtra) this.pinnedKeys.add(k);
+    let newRootsEnqueued = false;
+    if (currentMasterRoot) {
+      const curKey = currentMasterRoot.pageKey || currentMasterRoot.currentRootKey;
+      if (curKey && curKey !== this.currentRootKey) {
+        this.currentRootKey = curKey;
+        this.pinnedKeys.add(curKey);
+        this._enqueueRoot(currentMasterRoot);
+        newRootsEnqueued = true;
+      } else if (!this.currentRootKey && curKey) {
+        this.currentRootKey = curKey;
+        this.pinnedKeys.add(curKey);
+        this._enqueueRoot(currentMasterRoot);
+        newRootsEnqueued = true;
+      }
+    }
+    if (previousMasterRoot) {
+      const prevKey = previousMasterRoot.pageKey || previousMasterRoot.currentRootKey;
+      if (prevKey && prevKey !== this.previousRootKey) {
+        this.previousRootKey = prevKey;
+        this.pinnedKeys.add(prevKey);
+        this._enqueueRoot(previousMasterRoot);
+        newRootsEnqueued = true;
+      } else if (!this.previousRootKey && prevKey) {
+        this.previousRootKey = prevKey;
+        this.pinnedKeys.add(prevKey);
+        this._enqueueRoot(previousMasterRoot);
+        newRootsEnqueued = true;
+      }
+    }
+    for (const auditRoot of auditRoots) {
+      const aKey = auditRoot.pageKey || auditRoot.currentRootKey;
+      if (aKey && !this.auditRootKeys.has(aKey)) {
+        this.auditRootKeys.add(aKey);
+        this.pinnedKeys.add(aKey);
+        this._enqueueRoot(auditRoot);
+        newRootsEnqueued = true;
+      }
+    }
+    if (newRootsEnqueued || this.markQueue.length > 0 || this.pendingCachedKeys && this.pendingCachedKeys.length > 0 || this.pendingSegmentVerifications) {
+      if (this.phase === "SWEEP") {
+        this.phase = "MARK";
+      }
+    }
+  }
+  _enqueueRoot(root) {
+    if (!root || typeof root !== "object") return;
+    if (root.pageKey) this.pinnedKeys.add(root.pageKey);
+    if (root.currentRootKey) this.pinnedKeys.add(root.currentRootKey);
+    const categoryRoots = root.categoryRoots || {};
+    for (const catKey of Object.keys(categoryRoots)) {
+      const catDesc = categoryRoots[catKey];
+      if (catDesc && catDesc.pageKey) {
+        this.pinnedKeys.add(catDesc.pageKey);
+        this.markQueue.push({
+          pageKey: catDesc.pageKey,
+          checksum: catDesc.checksum,
+          depth: catDesc.depth,
+          byteLength: catDesc.byteLength
+        });
+      }
+    }
+  }
+  /**
+   * Executes a bounded slice of mark work.
+   * @param {number} budget Max nodes to process
+   * @returns {{ stepsDone: number, done: boolean, error?: Error }}
+   */
+  stepMark(budget = 50) {
+    if (this.phase !== "MARK") {
+      return { stepsDone: 0, done: this.phase !== "MARK" };
+    }
+    let steps = 0;
+    try {
+      if (this.pendingCachedKeys && this.pendingCachedKeys.length > 0) {
+        while (this.pendingCachedKeys.length > 0 && steps < budget) {
+          const k = this.pendingCachedKeys.shift();
+          this.pinnedKeys.add(k);
+          steps++;
+          this.markSteps++;
+        }
+        if (this.pendingCachedKeys.length > 0) {
+          return { stepsDone: steps, done: false };
+        }
+        this.pendingCachedKeys = null;
+      }
+      if (this.pendingSegmentVerifications) {
+        const p = this.pendingSegmentVerifications;
+        while (p.segIndex < p.segments.length && steps < budget) {
+          const { segKey, recordKey } = p.segments[p.segIndex];
+          this.pinnedKeys.add(segKey);
+          p.leafKeys.push(segKey);
+          verifySegmentIntegrity(this.storagePort, segKey, recordKey);
+          p.segIndex++;
+          steps++;
+          this.markSteps++;
+        }
+        if (p.segIndex < p.segments.length) {
+          return { stepsDone: steps, done: false };
+        }
+        setCachedSubtree(this.storagePort, p.leafKey, p.checksum, p.depth, p.leafKeys);
+        this.pendingSegmentVerifications = null;
+      }
+      while (this.markQueue.length > 0 && steps < budget) {
+        const item2 = this.markQueue.shift();
+        if (!item2 || !item2.pageKey) continue;
+        const cached = getCachedSubtree(this.storagePort, item2.pageKey, item2.checksum, item2.depth);
+        if (cached) {
+          const keys = Array.from(cached);
+          const take = Math.min(keys.length, budget - steps);
+          for (let i = 0; i < take; i++) {
+            this.pinnedKeys.add(keys[i]);
+            steps++;
+            this.markSteps++;
+          }
+          if (take < keys.length) {
+            this.pendingCachedKeys = keys.slice(take);
+            return { stepsDone: steps, done: false };
+          }
+          continue;
+        }
+        this.pinnedKeys.add(item2.pageKey);
+        steps++;
+        this.markSteps++;
+        const node = loadVerifiedPage(this.storagePort, item2.pageKey, item2.checksum, item2.depth);
+        if (node.type === "cow_index") {
+          if (!Array.isArray(node.children)) {
+            throw new Error(`STORAGE_ERROR: Index page '${item2.pageKey}' missing children array`);
+          }
+          for (const child of node.children) {
+            if (!child || !child.pageKey) {
+              throw new Error(`STORAGE_ERROR: Corrupted child pointer in index page '${item2.pageKey}'`);
+            }
+            if (child.byteLength > COW_CONSTANTS.MAX_PAGE_CEILING_BYTES) {
+              throw new Error(`STORAGE_ERROR: Child page '${child.pageKey}' exceeds 16KiB ceiling: ${child.byteLength}`);
+            }
+            this.pinnedKeys.add(child.pageKey);
+            this.markQueue.push({
+              pageKey: child.pageKey,
+              checksum: child.checksum,
+              depth: node.depth - 1,
+              byteLength: child.byteLength
+            });
+          }
+        } else if (node.type === "cow_leaf") {
+          if (!Array.isArray(node.entries)) {
+            throw new Error(`STORAGE_ERROR: Leaf page '${item2.pageKey}' missing entries array`);
+          }
+          const leafKeys = [item2.pageKey];
+          const segmentsToVerify = [];
+          for (const entry of node.entries) {
+            if (entry && entry.isSegmented && Array.isArray(entry.segmentKeys)) {
+              for (const segKey of entry.segmentKeys) {
+                segmentsToVerify.push({ segKey, recordKey: entry.key });
+              }
+            }
+          }
+          if (segmentsToVerify.length === 0) {
+            setCachedSubtree(this.storagePort, item2.pageKey, item2.checksum, item2.depth, leafKeys);
+          } else {
+            let segIdx = 0;
+            while (segIdx < segmentsToVerify.length && steps < budget) {
+              const { segKey, recordKey } = segmentsToVerify[segIdx];
+              this.pinnedKeys.add(segKey);
+              leafKeys.push(segKey);
+              verifySegmentIntegrity(this.storagePort, segKey, recordKey);
+              segIdx++;
+              steps++;
+              this.markSteps++;
+            }
+            if (segIdx < segmentsToVerify.length) {
+              this.pendingSegmentVerifications = {
+                leafKey: item2.pageKey,
+                checksum: item2.checksum,
+                depth: item2.depth,
+                segments: segmentsToVerify,
+                segIndex: segIdx,
+                leafKeys
+              };
+              return { stepsDone: steps, done: false };
+            }
+            setCachedSubtree(this.storagePort, item2.pageKey, item2.checksum, item2.depth, leafKeys);
+          }
+        } else {
+          throw new Error(`STORAGE_ERROR: Unknown node type '${node.type}' in page '${item2.pageKey}'`);
+        }
+      }
+      if (this.markQueue.length === 0 && !this.pendingCachedKeys && !this.pendingSegmentVerifications) {
+        this.phase = "SWEEP";
+        return { stepsDone: steps, done: true };
+      }
+      return { stepsDone: steps, done: false };
+    } catch (err) {
+      this.aborted = true;
+      this.abortReason = `Mark traversal verification failed: ${err.message}`;
+      this.phase = "ABORTED";
+      this.markQueue = [];
+      this.pendingCachedKeys = null;
+      this.pendingSegmentVerifications = null;
+      clearReachablePageCache(this.storagePort);
+      return { stepsDone: steps, done: true, error: err };
+    }
+  }
+  /**
+   * Executes a bounded slice of sweep work.
+   * @param {number} maxDeletions Max keys to delete in this slice
+   * @param {number} batchSize Max keys to inspect in this slice
+   * @param {string[]} [keysToScan]
+   * @returns {{ sweptKeys: string[], done: boolean, unpinnedRemaining: number, listKeysCostMs?: number }}
+   */
+  stepSweep(maxDeletions = 50, batchSize = 100, keysToScan = null) {
+    if (this.phase !== "SWEEP") {
+      return { sweptKeys: [], done: this.phase === "IDLE" || this.aborted, unpinnedRemaining: 0 };
+    }
+    if (this.markQueue.length > 0 || this.pendingCachedKeys && this.pendingCachedKeys.length > 0 || this.pendingSegmentVerifications) {
+      this.phase = "MARK";
+      return { sweptKeys: [], done: false, unpinnedRemaining: 0 };
+    }
+    if (this.scannedCandidateKeys === null) {
+      const tListStart = getMonotonicNow();
+      if (keysToScan) {
+        this.scannedCandidateKeys = keysToScan;
+      } else if (typeof this.storagePort.listShardKeys === "function") {
+        this.scannedCandidateKeys = this.storagePort.listShardKeys("econ_") || [];
+      } else {
+        this.phase = "IDLE";
+        return { sweptKeys: [], done: true, unpinnedRemaining: 0 };
+      }
+      this.listShardKeysCostMs = Math.max(0, getMonotonicNow() - tListStart);
+      this.sweepCursor = 0;
+    }
+    const allKeys = this.scannedCandidateKeys;
+    let inspected = 0;
+    const sliceSwept = [];
+    while (this.sweepCursor < allKeys.length && inspected < batchSize && sliceSwept.length < maxDeletions) {
+      const key = allKeys[this.sweepCursor];
+      this.sweepCursor++;
+      inspected++;
+      if (key.startsWith("econ_p_") || key.startsWith("econ_seg_") || key.startsWith("econ_root_")) {
+        if (!this.pinnedKeys.has(key)) {
+          if (this.generationBarrier !== null && this.generationBarrier !== void 0) {
+            const parsed = parseKey(key);
+            if (parsed && parsed.generation >= this.generationBarrier) {
+              continue;
+            }
+          }
+          this.storagePort.deleteShard(key);
+          sliceSwept.push(key);
+          this.sweptKeys.push(key);
+        }
+      }
+    }
+    this.sweepSteps += sliceSwept.length;
+    const done = this.sweepCursor >= allKeys.length;
+    if (done) {
+      this.phase = "IDLE";
+    }
+    return {
+      sweptKeys: sliceSwept,
+      done,
+      unpinnedRemaining: Math.max(0, allKeys.length - this.sweepCursor),
+      listKeysCostMs: this.listShardKeysCostMs || 0
+    };
+  }
+  /**
+   * Serializes session state to plain JSON-serializable object for optional persistence.
+   */
+  serialize() {
+    return {
+      phase: this.phase,
+      markQueue: this.markQueue,
+      pinnedKeys: Array.from(this.pinnedKeys),
+      currentRootKey: this.currentRootKey,
+      previousRootKey: this.previousRootKey,
+      auditRootKeys: Array.from(this.auditRootKeys),
+      generationBarrier: this.generationBarrier,
+      sweepCursor: this.sweepCursor,
+      sweptKeys: this.sweptKeys,
+      aborted: this.aborted,
+      abortReason: this.abortReason,
+      markSteps: this.markSteps,
+      sweepSteps: this.sweepSteps,
+      pendingCachedKeys: this.pendingCachedKeys ? [...this.pendingCachedKeys] : null,
+      pendingSegmentVerifications: this.pendingSegmentVerifications ? JSON.parse(JSON.stringify(this.pendingSegmentVerifications)) : null,
+      listShardKeysCostMs: this.listShardKeysCostMs || 0
+    };
+  }
+  /**
+   * Restores session state from serialized object.
+   */
+  static deserialize(data, storagePort) {
+    const session = new _GCSession(storagePort);
+    if (!data || typeof data !== "object") return session;
+    session.phase = data.phase || "IDLE";
+    session.markQueue = Array.isArray(data.markQueue) ? [...data.markQueue] : [];
+    session.pinnedKeys = new Set(data.pinnedKeys || ["econ_meta"]);
+    session.currentRootKey = data.currentRootKey || null;
+    session.previousRootKey = data.previousRootKey || null;
+    session.auditRootKeys = new Set(data.auditRootKeys || []);
+    session.generationBarrier = data.generationBarrier ?? null;
+    session.sweepCursor = data.sweepCursor || 0;
+    session.sweptKeys = Array.isArray(data.sweptKeys) ? [...data.sweptKeys] : [];
+    session.aborted = !!data.aborted;
+    session.abortReason = data.abortReason || "";
+    session.markSteps = data.markSteps || 0;
+    session.sweepSteps = data.sweepSteps || 0;
+    session.pendingCachedKeys = Array.isArray(data.pendingCachedKeys) ? [...data.pendingCachedKeys] : null;
+    session.pendingSegmentVerifications = data.pendingSegmentVerifications ? JSON.parse(JSON.stringify(data.pendingSegmentVerifications)) : null;
+    session.listShardKeysCostMs = data.listShardKeysCostMs || 0;
+    return session;
+  }
+};
+var activeSessions = /* @__PURE__ */ new WeakMap();
+var fallbackSessionMap = /* @__PURE__ */ new Map();
+function getOrCreateGCSession(storagePort, options = {}) {
+  let session = null;
+  if (storagePort && (typeof storagePort === "object" || typeof storagePort === "function")) {
+    session = activeSessions.get(storagePort);
+    if (!session) {
+      session = new GCSession(storagePort, options);
+      activeSessions.set(storagePort, session);
+    }
+  } else {
+    session = fallbackSessionMap.get("default");
+    if (!session) {
+      session = new GCSession(storagePort, options);
+      fallbackSessionMap.set("default", session);
+    }
+  }
+  return session;
+}
+function runDualRootMarkSweepGC(storagePort, currentMasterRoot, previousMasterRoot, options = {}) {
+  const session = options.session || getOrCreateGCSession(storagePort, options);
+  if (session.phase === "IDLE" || options.freshCycle) {
+    session.startCycle(currentMasterRoot, previousMasterRoot, options);
+  } else {
+    session.registerRoots(currentMasterRoot, previousMasterRoot, options);
+  }
+  if (session.aborted) {
+    return {
+      phase: session.phase,
+      pinnedCount: session.pinnedKeys.size,
+      sweptKeys: [],
+      unpinnedRemaining: 0,
+      nextCursor: 0,
+      hasMore: false,
+      aborted: true,
+      reason: session.abortReason,
+      session
+    };
+  }
+  const markBudget = options.markBudget ?? (options.incremental ? options.batchSize ?? 50 : 500);
+  const maxDeletions = options.maxDeletions ?? 500;
+  const batchSize = options.batchSize ?? 100;
+  let markFinishedThisSlice = false;
+  if (session.phase === "MARK") {
+    session.stepMark(markBudget);
+    if (session.phase === "SWEEP") {
+      markFinishedThisSlice = true;
+    }
+  }
+  if (session.aborted) {
+    return {
+      phase: session.phase,
+      pinnedCount: session.pinnedKeys.size,
+      sweptKeys: [],
+      unpinnedRemaining: 0,
+      nextCursor: 0,
+      hasMore: false,
+      aborted: true,
+      reason: session.abortReason,
+      session
+    };
+  }
+  let sweepRes = { sweptKeys: [], done: false, unpinnedRemaining: 0 };
+  if (session.phase === "SWEEP" && (!options.incremental || !markFinishedThisSlice)) {
+    sweepRes = session.stepSweep(maxDeletions, batchSize, options.keysToScan);
+  }
+  const hasMore = (session.phase === "MARK" || session.phase === "SWEEP") && !session.aborted;
+  return {
+    phase: session.phase,
+    pinnedCount: session.pinnedKeys.size,
+    sweptKeys: sweepRes.sweptKeys,
+    unpinnedRemaining: sweepRes.unpinnedRemaining,
+    nextCursor: session.sweepCursor,
+    hasMore,
+    aborted: false,
+    session
+  };
+}
+function deepFreeze(obj) {
+  if (obj === null || typeof obj !== "object" || Object.isFrozen(obj)) {
+    return obj;
+  }
+  Object.freeze(obj);
+  for (const key of Object.keys(obj)) {
+    deepFreeze(obj[key]);
+  }
+  return obj;
+}
+var storePageCaches = /* @__PURE__ */ new WeakMap();
+var activeCaches = /* @__PURE__ */ new Set();
+var fallbackPageCache = /* @__PURE__ */ new Map();
+var MAX_PAGE_CACHE_SIZE = 500;
+var COW_COUNTERS = {
+  encodeCount: 0,
+  hashCount: 0,
+  pageWriteCount: 0
+};
+function getStorePageCache(storagePort) {
+  if (!storagePort) return fallbackPageCache;
+  if (typeof storagePort === "object" || typeof storagePort === "function") {
+    let cache = storePageCaches.get(storagePort);
+    if (!cache) {
+      cache = /* @__PURE__ */ new Map();
+      storePageCaches.set(storagePort, cache);
+      activeCaches.add(new WeakRef(cache));
+    }
+    return cache;
+  }
+  return fallbackPageCache;
+}
+function clearVerifiedPageCache(storagePort = null, pageKey = null) {
+  if (typeof storagePort === "string") {
+    pageKey = storagePort;
+    storagePort = null;
+  }
+  if (storagePort) {
+    const cache = getStorePageCache(storagePort);
+    if (pageKey) {
+      cache.delete(pageKey);
+    } else {
+      cache.clear();
+      clearReachablePageCache(storagePort);
+    }
+  } else {
+    for (const ref of activeCaches) {
+      const c = ref.deref();
+      if (c) {
+        if (pageKey) c.delete(pageKey);
+        else c.clear();
+      } else {
+        activeCaches.delete(ref);
+      }
+    }
+    if (pageKey) {
+      fallbackPageCache.delete(pageKey);
+    } else {
+      fallbackPageCache.clear();
+      clearReachablePageCache();
+    }
+  }
+}
+function cacheVerifiedPage(storagePortOrKey, pageKeyOrNode, nodeOrChecksum, checksum = null) {
+  let storagePort = null;
+  let pageKey, node, chk;
+  if (typeof storagePortOrKey === "string") {
+    pageKey = storagePortOrKey;
+    node = pageKeyOrNode;
+    chk = nodeOrChecksum;
+  } else {
+    storagePort = storagePortOrKey;
+    pageKey = pageKeyOrNode;
+    node = nodeOrChecksum;
+    chk = checksum;
+  }
+  if (pageKey && node) {
+    const cache = getStorePageCache(storagePort);
+    if (cache.size >= MAX_PAGE_CACHE_SIZE) {
+      const firstKey = cache.keys().next().value;
+      cache.delete(firstKey);
+    }
+    cache.set(pageKey, { node: deepFreeze(node), checksum: chk });
+  }
+}
+function loadVerifiedPage(storagePort, pageKey, expectedChecksum, expectedDepth) {
+  const storeCache = getStorePageCache(storagePort);
+  if (storeCache.has(pageKey)) {
+    const cached = storeCache.get(pageKey);
+    if (expectedChecksum && cached.checksum && cached.checksum !== expectedChecksum) {
+      throw new Error(`STORAGE_ERROR: Checksum mismatch on cached page '${pageKey}' (expected ${expectedChecksum}, got ${cached.checksum})`);
+    }
+    if (expectedDepth !== void 0 && cached.node && cached.node.depth !== expectedDepth) {
+      throw new Error(`STORAGE_ERROR: Depth mismatch on cached page '${pageKey}' (expected ${expectedDepth}, got ${cached.node.depth})`);
+    }
+    return cached.node;
+  }
+  const raw = storagePort.loadShard(pageKey);
+  if (raw === null) {
+    throw new Error(`STORAGE_ERROR: Missing tree page '${pageKey}'`);
+  }
+  const actualBytes = utf8ByteLength(raw);
+  if (actualBytes > COW_CONSTANTS.MAX_PAGE_CEILING_BYTES) {
+    throw new Error(`STORAGE_ERROR: Page '${pageKey}' exceeds 16KiB ceiling (${actualBytes} > ${COW_CONSTANTS.MAX_PAGE_CEILING_BYTES})`);
+  }
+  if (actualBytes > COW_CONSTANTS.STRICT_PROPERTY_LIMIT_BYTES) {
+    throw new Error(`STORAGE_ERROR: Page '${pageKey}' exceeds property limit (${actualBytes} > 29999)`);
+  }
+  const actualChecksum = computeChecksum2(raw);
+  if (expectedChecksum && actualChecksum !== expectedChecksum) {
+    throw new Error(
+      `STORAGE_ERROR: Checksum mismatch on page '${pageKey}' (expected ${expectedChecksum}, got ${actualChecksum})`
+    );
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (err) {
+    throw new Error(`STORAGE_ERROR: Corrupted JSON in page '${pageKey}': ${err}`);
+  }
+  if (expectedDepth !== void 0 && parsed.depth !== expectedDepth) {
+    throw new Error(`STORAGE_ERROR: Depth mismatch on page '${pageKey}' (expected ${expectedDepth}, got ${parsed.depth})`);
+  }
+  if (parsed && parsed.type === "cow_leaf" && Array.isArray(parsed.entries)) {
+    for (const ent of parsed.entries) {
+      if (ent && typeof ent._bytes !== "number") {
+        COW_COUNTERS.encodeCount++;
+        Object.defineProperty(ent, "_bytes", {
+          value: utf8ByteLength(JSON.stringify(ent)),
+          writable: false,
+          enumerable: false,
+          configurable: true
+        });
+      }
+    }
+  }
+  deepFreeze(parsed);
+  if (storeCache.size >= MAX_PAGE_CACHE_SIZE) {
+    const firstKey = storeCache.keys().next().value;
+    storeCache.delete(firstKey);
+  }
+  storeCache.set(pageKey, { node: parsed, checksum: actualChecksum });
+  return parsed;
+}
+function packNode(category, generation, node, keyAllocator, timing = null, storagePort = null) {
+  const now2 = timing && timing.now ? timing.now : getMonotonicNow;
+  function safeNow() {
+    try {
+      const v = now2();
+      return typeof v === "number" ? v : 0;
+    } catch (_) {
+      return 0;
+    }
+  }
+  const tStart = timing ? safeNow() : 0;
+  let raw;
+  let byteLength;
+  if (COW_OPTIMIZATIONS.factorD && node.type === "cow_leaf" && Array.isArray(node.entries)) {
+    const entryRaws = new Array(node.entries.length);
+    for (let ei = 0; ei < node.entries.length; ei++) {
+      const ent = node.entries[ei];
+      if (ent._raw && typeof ent._raw === "string") {
+        entryRaws[ei] = ent._raw;
+      } else {
+        COW_COUNTERS.encodeCount++;
+        const s = JSON.stringify(ent);
+        try {
+          Object.defineProperty(ent, "_raw", { value: s, enumerable: false, writable: false, configurable: true });
+        } catch (_) {
+        }
+        entryRaws[ei] = s;
+      }
+    }
+    raw = '{"type":"cow_leaf","category":' + JSON.stringify(category) + ',"depth":1,"entries":[' + entryRaws.join(",") + "]}";
+    byteLength = utf8ByteLength(raw);
+  } else if (COW_OPTIMIZATIONS.factorD && node.type === "cow_index" && Array.isArray(node.children)) {
+    const childRaws = new Array(node.children.length);
+    for (let ci = 0; ci < node.children.length; ci++) {
+      const ch = node.children[ci];
+      if (ch._raw && typeof ch._raw === "string") {
+        childRaws[ci] = ch._raw;
+      } else {
+        COW_COUNTERS.encodeCount++;
+        const s = JSON.stringify(ch);
+        try {
+          Object.defineProperty(ch, "_raw", { value: s, enumerable: false, writable: false, configurable: true });
+        } catch (_) {
+        }
+        childRaws[ci] = s;
+      }
+    }
+    raw = '{"type":"cow_index","category":' + JSON.stringify(category) + ',"depth":' + node.depth + ',"children":[' + childRaws.join(",") + "]}";
+    byteLength = utf8ByteLength(raw);
+  } else {
+    COW_COUNTERS.encodeCount++;
+    raw = JSON.stringify(node);
+    byteLength = utf8ByteLength(raw);
+  }
+  if (byteLength > COW_CONSTANTS.MAX_PAGE_CEILING_BYTES) {
+    throw new Error(`STORAGE_ERROR: Packed node for ${category} exceeds 16KiB ceiling: ${byteLength} > ${COW_CONSTANTS.MAX_PAGE_CEILING_BYTES}`);
+  }
+  if (byteLength > COW_CONSTANTS.STRICT_PROPERTY_LIMIT_BYTES) {
+    throw new Error(`STORAGE_ERROR: Packed node for ${category} exceeds 30k limit: ${byteLength}`);
+  }
+  COW_COUNTERS.hashCount++;
+  const checksum = computeChecksum2(raw);
+  const pageKey = keyAllocator.allocatePageKey(generation, raw, "econ_p", checksum);
+  let keyRangeEnd = "";
+  let count = 0;
+  if (node.type === "cow_leaf") {
+    count = node.entries.length;
+    keyRangeEnd = count > 0 ? node.entries[count - 1].key : "";
+  } else {
+    count = node.children.reduce((acc, c) => acc + c.count, 0);
+    keyRangeEnd = node.children.length > 0 ? node.children[node.children.length - 1].keyRangeEnd : "";
+  }
+  if (timing) {
+    timing.serializeHashMs = (timing.serializeHashMs || 0) + Math.max(0, safeNow() - tStart);
+  }
+  deepFreeze(node);
+  return { pageKey, raw, byteLength, checksum, count, keyRangeEnd, node };
+}
+function packEntriesIntoLeafPointers(category, generation, sortedEntries, keyAllocator, outPages, timing = null, storagePort = null) {
+  if (sortedEntries.length === 0) {
+    const emptyLeaf = { type: "cow_leaf", category, depth: 1, entries: [] };
+    const packed = packNode(category, generation, emptyLeaf, keyAllocator, timing, storagePort);
+    outPages.push({ key: packed.pageKey, raw: packed.raw, byteLength: packed.byteLength, checksum: packed.checksum, node: packed.node });
+    return [{
+      keyRangeEnd: packed.keyRangeEnd,
+      pageKey: packed.pageKey,
+      checksum: packed.checksum,
+      byteLength: packed.byteLength,
+      count: 0
+    }];
+  }
+  const leafPointers = [];
+  let curLeafEntries = [];
+  let curEstimatedBytes = 60;
+  for (let i = 0; i < sortedEntries.length; i++) {
+    const entry = sortedEntries[i];
+    const entryEst = typeof entry._bytes === "number" ? entry._bytes + 1 : (COW_COUNTERS.encodeCount++, utf8ByteLength(JSON.stringify(entry)) + 1);
+    if (curEstimatedBytes + entryEst > COW_CONSTANTS.TARGET_PAGE_BYTES && curLeafEntries.length > 0) {
+      const testLeaf = { type: "cow_leaf", category, depth: 1, entries: curLeafEntries };
+      const packed = packNode(category, generation, testLeaf, keyAllocator, timing, storagePort);
+      outPages.push({ key: packed.pageKey, raw: packed.raw, byteLength: packed.byteLength, checksum: packed.checksum, node: packed.node });
+      leafPointers.push({
+        keyRangeEnd: packed.keyRangeEnd,
+        pageKey: packed.pageKey,
+        checksum: packed.checksum,
+        byteLength: packed.byteLength,
+        count: packed.count
+      });
+      curLeafEntries = [entry];
+      curEstimatedBytes = 60 + entryEst;
+    } else {
+      curLeafEntries.push(entry);
+      curEstimatedBytes += entryEst;
+    }
+  }
+  if (curLeafEntries.length > 0) {
+    const testLeaf = { type: "cow_leaf", category, depth: 1, entries: curLeafEntries };
+    const packed = packNode(category, generation, testLeaf, keyAllocator, timing, storagePort);
+    outPages.push({ key: packed.pageKey, raw: packed.raw, byteLength: packed.byteLength, checksum: packed.checksum, node: packed.node });
+    leafPointers.push({
+      keyRangeEnd: packed.keyRangeEnd,
+      pageKey: packed.pageKey,
+      checksum: packed.checksum,
+      byteLength: packed.byteLength,
+      count: packed.count
+    });
+  }
+  return leafPointers;
+}
+function buildIndexLevels(category, generation, leafPointers, keyAllocator, outPages, timing = null, storagePort = null) {
+  if (leafPointers.length === 1) {
+    const rootPtr2 = leafPointers[0];
+    return {
+      pageKey: rootPtr2.pageKey,
+      checksum: rootPtr2.checksum,
+      byteLength: rootPtr2.byteLength,
+      count: rootPtr2.count,
+      depth: 1
+    };
+  }
+  let currentLevelPointers = leafPointers;
+  let currentDepth = 1;
+  while (currentLevelPointers.length > 1) {
+    currentDepth += 1;
+    if (currentDepth > COW_CONSTANTS.MAX_TREE_DEPTH) {
+      throw new Error(
+        `STORAGE_ERROR: Tree depth exceeded ceiling (${currentDepth} > ${COW_CONSTANTS.MAX_TREE_DEPTH}) for category '${category}'`
+      );
+    }
+    const nextLevelPointers = [];
+    for (let i = 0; i < currentLevelPointers.length; i += COW_CONSTANTS.NODE_FANOUT) {
+      const childrenSlice = currentLevelPointers.slice(i, i + COW_CONSTANTS.NODE_FANOUT);
+      const indexNode = {
+        type: "cow_index",
+        category,
+        depth: currentDepth,
+        children: childrenSlice
+      };
+      const packed = packNode(category, generation, indexNode, keyAllocator, timing, storagePort);
+      outPages.push({ key: packed.pageKey, raw: packed.raw, byteLength: packed.byteLength, checksum: packed.checksum, node: packed.node });
+      nextLevelPointers.push({
+        keyRangeEnd: packed.keyRangeEnd,
+        pageKey: packed.pageKey,
+        checksum: packed.checksum,
+        byteLength: packed.byteLength,
+        count: packed.count
+      });
+    }
+    currentLevelPointers = nextLevelPointers;
+  }
+  const rootPtr = currentLevelPointers[0];
+  return {
+    pageKey: rootPtr.pageKey,
+    checksum: rootPtr.checksum,
+    byteLength: rootPtr.byteLength,
+    count: rootPtr.count,
+    depth: currentDepth
+  };
+}
+function buildTreeFromEntries(category, generation, entries, keyAllocator, outPages, options = {}) {
+  const timing = options?.timing || null;
+  const storagePort = options?.storagePort || null;
+  for (const ent of entries) {
+    if (ent && typeof ent._bytes !== "number") {
+      COW_COUNTERS.encodeCount++;
+      Object.defineProperty(ent, "_bytes", {
+        value: utf8ByteLength(JSON.stringify(ent)),
+        writable: false,
+        enumerable: false,
+        configurable: true
+      });
+    }
+  }
+  const sorted = [...entries].sort((a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+  const leafPointers = packEntriesIntoLeafPointers(category, generation, sorted, keyAllocator, outPages, timing, storagePort);
+  return buildIndexLevels(category, generation, leafPointers, keyAllocator, outPages, timing, storagePort);
+}
+async function buildTreeFromEntriesChunked(category, generation, entries, keyAllocator, storagePort, options = {}) {
+  const sleepFn = options.sleepTicks || (async () => {
+  });
+  const progressFn = options.onProgress || (() => {
+  });
+  const batchSize = options.batchSize || 16;
+  const hydrateCache = options.hydrateCache || null;
+  const stagedSegmentPages = options.stagedSegmentPages || [];
+  for (let sIdx = 0; sIdx < stagedSegmentPages.length; sIdx += batchSize) {
+    const sBatch = stagedSegmentPages.slice(sIdx, sIdx + batchSize);
+    for (const sp of sBatch) {
+      storagePort.saveShard(sp.key, sp.raw);
+      const rb = storagePort.loadShard(sp.key);
+      if (rb !== sp.raw) {
+        throw new Error(`Readback mismatch on segment page '${sp.key}' during chunked boot`);
+      }
+    }
+    await sleepFn(1);
+  }
+  const sorted = [...entries].sort((a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+  let nodesCreated = 0;
+  let bytesEncoded = 0;
+  if (sorted.length === 0) {
+    const emptyLeaf = { type: "cow_leaf", category, depth: 1, entries: [] };
+    const packed = packNode(category, generation, emptyLeaf, keyAllocator, null, storagePort);
+    storagePort.saveShard(packed.pageKey, packed.raw);
+    const rb = storagePort.loadShard(packed.pageKey);
+    if (rb !== packed.raw) {
+      throw new Error(`Readback mismatch on empty leaf '${packed.pageKey}'`);
+    }
+    progressFn({
+      event: "boot_category_empty",
+      category,
+      nodesCreated: 1,
+      bytesEncoded: packed.byteLength
+    });
+    return {
+      pageKey: packed.pageKey,
+      checksum: packed.checksum,
+      byteLength: packed.byteLength,
+      count: 0,
+      depth: 1
+    };
+  }
+  const leafPointers = [];
+  let curLeafEntries = [];
+  let curEstimatedBytes = 60;
+  const pendingLeavesToWrite = [];
+  for (let i = 0; i < sorted.length; i++) {
+    const entry = sorted[i];
+    const entryEst = typeof entry._bytes === "number" ? entry._bytes + 1 : (COW_COUNTERS.encodeCount++, utf8ByteLength(JSON.stringify(entry)) + 1);
+    if (curEstimatedBytes + entryEst > COW_CONSTANTS.TARGET_PAGE_BYTES && curLeafEntries.length > 0) {
+      const leafNode = { type: "cow_leaf", category, depth: 1, entries: curLeafEntries };
+      const packed = packNode(category, generation, leafNode, keyAllocator, null, storagePort);
+      pendingLeavesToWrite.push(packed);
+      leafPointers.push({
+        keyRangeEnd: packed.keyRangeEnd,
+        pageKey: packed.pageKey,
+        checksum: packed.checksum,
+        byteLength: packed.byteLength,
+        count: packed.count
+      });
+      if (hydrateCache) {
+        for (const ent of curLeafEntries) {
+          const record = ent.isSegmented ? ent._fullRecord || ent.data || ent : ent.data;
+          hydrateCache.set(ent.key, deepFreeze(record));
+        }
+      }
+      curLeafEntries = [entry];
+      curEstimatedBytes = 60 + entryEst;
+    } else {
+      curLeafEntries.push(entry);
+      curEstimatedBytes += entryEst;
+    }
+    if (pendingLeavesToWrite.length >= batchSize) {
+      for (const p of pendingLeavesToWrite) {
+        storagePort.saveShard(p.pageKey, p.raw);
+        const rb = storagePort.loadShard(p.pageKey);
+        if (rb !== p.raw) {
+          throw new Error(`Readback mismatch on leaf page '${p.pageKey}' during chunked boot`);
+        }
+        if (COW_OPTIMIZATIONS.factorC) {
+          cacheVerifiedPage(storagePort, p.pageKey, p.node, p.checksum);
+        }
+        nodesCreated++;
+        bytesEncoded += p.byteLength;
+      }
+      pendingLeavesToWrite.length = 0;
+      progressFn({
+        event: "boot_leaf_step",
+        category,
+        nodesCreated,
+        bytesEncoded,
+        processedEntries: i + 1,
+        totalEntries: sorted.length
+      });
+      await sleepFn(1);
+    }
+  }
+  if (curLeafEntries.length > 0) {
+    const leafNode = { type: "cow_leaf", category, depth: 1, entries: curLeafEntries };
+    const packed = packNode(category, generation, leafNode, keyAllocator, null, storagePort);
+    pendingLeavesToWrite.push(packed);
+    leafPointers.push({
+      keyRangeEnd: packed.keyRangeEnd,
+      pageKey: packed.pageKey,
+      checksum: packed.checksum,
+      byteLength: packed.byteLength,
+      count: packed.count
+    });
+    if (hydrateCache) {
+      for (const ent of curLeafEntries) {
+        const record = ent.isSegmented ? ent._fullRecord || ent.data || ent : ent.data;
+        hydrateCache.set(ent.key, deepFreeze(record));
+      }
+    }
+  }
+  if (pendingLeavesToWrite.length > 0) {
+    for (const p of pendingLeavesToWrite) {
+      storagePort.saveShard(p.pageKey, p.raw);
+      const rb = storagePort.loadShard(p.pageKey);
+      if (rb !== p.raw) {
+        throw new Error(`Readback mismatch on leaf page '${p.pageKey}' during chunked boot`);
+      }
+      if (COW_OPTIMIZATIONS.factorC) {
+        cacheVerifiedPage(storagePort, p.pageKey, p.node, p.checksum);
+      }
+      nodesCreated++;
+      bytesEncoded += p.byteLength;
+    }
+    pendingLeavesToWrite.length = 0;
+    progressFn({
+      event: "boot_leaf_step",
+      category,
+      nodesCreated,
+      bytesEncoded,
+      processedEntries: sorted.length,
+      totalEntries: sorted.length
+    });
+    await sleepFn(1);
+  }
+  if (leafPointers.length === 1) {
+    const rootPtr2 = leafPointers[0];
+    progressFn({
+      event: "boot_category_complete",
+      category,
+      rootKey: rootPtr2.pageKey,
+      depth: 1,
+      count: rootPtr2.count,
+      nodesCreated,
+      bytesEncoded
+    });
+    return {
+      pageKey: rootPtr2.pageKey,
+      checksum: rootPtr2.checksum,
+      byteLength: rootPtr2.byteLength,
+      count: rootPtr2.count,
+      depth: 1
+    };
+  }
+  let currentLevelPointers = leafPointers;
+  let currentDepth = 1;
+  while (currentLevelPointers.length > 1) {
+    currentDepth += 1;
+    if (currentDepth > COW_CONSTANTS.MAX_TREE_DEPTH) {
+      throw new Error(
+        `STORAGE_ERROR: Tree depth exceeded ceiling (${currentDepth} > ${COW_CONSTANTS.MAX_TREE_DEPTH}) for category '${category}'`
+      );
+    }
+    const nextLevelPointers = [];
+    const pendingIndexToWrite = [];
+    for (let i = 0; i < currentLevelPointers.length; i += COW_CONSTANTS.NODE_FANOUT) {
+      const childrenSlice = currentLevelPointers.slice(i, i + COW_CONSTANTS.NODE_FANOUT);
+      const indexNode = {
+        type: "cow_index",
+        category,
+        depth: currentDepth,
+        children: childrenSlice
+      };
+      const packed = packNode(category, generation, indexNode, keyAllocator, null, storagePort);
+      pendingIndexToWrite.push(packed);
+      nextLevelPointers.push({
+        keyRangeEnd: packed.keyRangeEnd,
+        pageKey: packed.pageKey,
+        checksum: packed.checksum,
+        byteLength: packed.byteLength,
+        count: packed.count
+      });
+      if (pendingIndexToWrite.length >= batchSize) {
+        for (const p of pendingIndexToWrite) {
+          storagePort.saveShard(p.pageKey, p.raw);
+          const rb = storagePort.loadShard(p.pageKey);
+          if (rb !== p.raw) {
+            throw new Error(`Readback mismatch on index page '${p.pageKey}' during chunked boot`);
+          }
+          if (COW_OPTIMIZATIONS.factorC) {
+            cacheVerifiedPage(storagePort, p.pageKey, p.node, p.checksum);
+          }
+          nodesCreated++;
+          bytesEncoded += p.byteLength;
+        }
+        pendingIndexToWrite.length = 0;
+        progressFn({
+          event: "boot_index_step",
+          category,
+          depth: currentDepth,
+          nodesCreated,
+          bytesEncoded
+        });
+        await sleepFn(1);
+      }
+    }
+    if (pendingIndexToWrite.length > 0) {
+      for (const p of pendingIndexToWrite) {
+        storagePort.saveShard(p.pageKey, p.raw);
+        const rb = storagePort.loadShard(p.pageKey);
+        if (rb !== p.raw) {
+          throw new Error(`Readback mismatch on index page '${p.pageKey}' during chunked boot`);
+        }
+        if (COW_OPTIMIZATIONS.factorC) {
+          cacheVerifiedPage(storagePort, p.pageKey, p.node, p.checksum);
+        }
+        nodesCreated++;
+        bytesEncoded += p.byteLength;
+      }
+      pendingIndexToWrite.length = 0;
+      progressFn({
+        event: "boot_index_step",
+        category,
+        depth: currentDepth,
+        nodesCreated,
+        bytesEncoded
+      });
+      await sleepFn(1);
+    }
+    currentLevelPointers = nextLevelPointers;
+  }
+  const rootPtr = currentLevelPointers[0];
+  progressFn({
+    event: "boot_category_complete",
+    category,
+    rootKey: rootPtr.pageKey,
+    depth: currentDepth,
+    count: rootPtr.count,
+    nodesCreated,
+    bytesEncoded
+  });
+  return {
+    pageKey: rootPtr.pageKey,
+    checksum: rootPtr.checksum,
+    byteLength: rootPtr.byteLength,
+    count: rootPtr.count,
+    depth: currentDepth
+  };
+}
+function lookupRecordInTree(storagePort, rootDesc, recordKey) {
+  if (!rootDesc || !rootDesc.pageKey) return null;
+  let pageKey = rootDesc.pageKey;
+  let expectedChecksum = rootDesc.checksum;
+  let expectedDepth = rootDesc.depth;
+  while (true) {
+    const node = loadVerifiedPage(storagePort, pageKey, expectedChecksum, expectedDepth);
+    if (node.type === "cow_leaf") {
+      const found = node.entries.find((e) => e.key === recordKey);
+      return found ? found : null;
+    }
+    if (node.type === "cow_index") {
+      const child = node.children.find((c) => recordKey <= c.keyRangeEnd);
+      if (!child) {
+        const lastChild = node.children[node.children.length - 1];
+        if (!lastChild) return null;
+        pageKey = lastChild.pageKey;
+        expectedChecksum = lastChild.checksum;
+        expectedDepth = node.depth - 1;
+      } else {
+        pageKey = child.pageKey;
+        expectedChecksum = child.checksum;
+        expectedDepth = node.depth - 1;
+      }
+    } else {
+      throw new Error(`STORAGE_ERROR: Unknown tree node type '${node.type}'`);
+    }
+  }
+}
+function scanAllEntriesInTree(storagePort, rootDesc) {
+  if (!rootDesc || !rootDesc.pageKey) return [];
+  const results = [];
+  function traverse(pageKey, checksum, depth) {
+    const node = loadVerifiedPage(storagePort, pageKey, checksum, depth);
+    if (node.type === "cow_leaf") {
+      for (const entry of node.entries) {
+        results.push(entry);
+      }
+      return;
+    }
+    if (node.type === "cow_index") {
+      for (const child of node.children) {
+        traverse(child.pageKey, child.checksum, depth - 1);
+      }
+      return;
+    }
+    throw new Error(`STORAGE_ERROR: Unknown node type '${node.type}'`);
+  }
+  traverse(rootDesc.pageKey, rootDesc.checksum, rootDesc.depth);
+  return results;
+}
+function applyTreeMutations(category, generation, rootDesc, dirtyMutations, storagePort, keyAllocator, outPages, options = {}) {
+  const timing = options?.timing || null;
+  const now2 = timing && timing.now ? timing.now : options?.now || getMonotonicNow;
+  function safeNow() {
+    try {
+      const v = now2();
+      return typeof v === "number" ? v : 0;
+    } catch (_) {
+      return 0;
+    }
+  }
+  const tStart = timing ? safeNow() : 0;
+  const sHashStart = timing ? timing.serializeHashMs || 0 : 0;
+  function recordTreeTiming() {
+    if (!timing) return;
+    const tTotal = Math.max(0, safeNow() - tStart);
+    const localSHash = Math.max(0, (timing.serializeHashMs || 0) - sHashStart);
+    const localPathcopy = Math.max(0, tTotal - localSHash);
+    timing.pathcopyMs = (timing.pathcopyMs || 0) + localPathcopy;
+    timing.treeMs = (timing.treeMs || 0) + tTotal;
+  }
+  if (!dirtyMutations || dirtyMutations.size === 0) {
+    return rootDesc;
+  }
+  if (!rootDesc || !rootDesc.pageKey) {
+    const entries = [];
+    for (const [key, val] of dirtyMutations.entries()) {
+      if (val !== null) {
+        entries.push(val);
+      }
+    }
+    const res = buildTreeFromEntries(category, generation, entries, keyAllocator, outPages, { timing, storagePort });
+    recordTreeTiming();
+    return res;
+  }
+  function updateSubtree(pageKey, checksum, depth, mutMap) {
+    const node = loadVerifiedPage(storagePort, pageKey, checksum, depth);
+    if (node.type === "cow_leaf") {
+      const entryMap = /* @__PURE__ */ new Map();
+      if (Array.isArray(node.entries)) {
+        for (const e of node.entries) {
+          entryMap.set(e.key, e);
+        }
+      }
+      for (const [k, v] of mutMap.entries()) {
+        if (v === null) {
+          entryMap.delete(k);
+        } else {
+          entryMap.set(k, v);
+        }
+      }
+      const updatedEntries = Array.from(entryMap.values()).sort(
+        (a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0
+      );
+      if (updatedEntries.length === 0) {
+        return [];
+      }
+      return packEntriesIntoLeafPointers(category, generation, updatedEntries, keyAllocator, outPages, timing, storagePort);
+    }
+    if (node.type === "cow_index") {
+      const childMutationsMap = /* @__PURE__ */ new Map();
+      for (const [k, v] of mutMap.entries()) {
+        let childIdx = node.children.findIndex((c) => k <= c.keyRangeEnd);
+        if (childIdx === -1) {
+          childIdx = node.children.length - 1;
+        }
+        if (!childMutationsMap.has(childIdx)) {
+          childMutationsMap.set(childIdx, /* @__PURE__ */ new Map());
+        }
+        childMutationsMap.get(childIdx).set(k, v);
+      }
+      const newChildren = [];
+      for (let i = 0; i < node.children.length; i++) {
+        const child = node.children[i];
+        const childMuts = childMutationsMap.get(i);
+        if (!childMuts || childMuts.size === 0) {
+          newChildren.push(child);
+        } else {
+          const updatedPointers = updateSubtree(child.pageKey, child.checksum, node.depth - 1, childMuts);
+          for (const ptr of updatedPointers) {
+            newChildren.push(ptr);
+          }
+        }
+      }
+      if (newChildren.length === 0) {
+        return [];
+      }
+      if (newChildren.length <= COW_CONSTANTS.NODE_FANOUT) {
+        const indexNode = {
+          type: "cow_index",
+          category,
+          depth: node.depth,
+          children: newChildren
+        };
+        const packed = packNode(category, generation, indexNode, keyAllocator, timing, storagePort);
+        outPages.push({
+          key: packed.pageKey,
+          raw: packed.raw,
+          byteLength: packed.byteLength,
+          checksum: packed.checksum,
+          node: packed.node
+        });
+        return [
+          {
+            keyRangeEnd: packed.keyRangeEnd,
+            pageKey: packed.pageKey,
+            checksum: packed.checksum,
+            byteLength: packed.byteLength,
+            count: packed.count
+          }
+        ];
+      }
+      const resultIndexPointers = [];
+      for (let i = 0; i < newChildren.length; i += COW_CONSTANTS.NODE_FANOUT) {
+        const slice = newChildren.slice(i, i + COW_CONSTANTS.NODE_FANOUT);
+        const indexNode = {
+          type: "cow_index",
+          category,
+          depth: node.depth,
+          children: slice
+        };
+        const packed = packNode(category, generation, indexNode, keyAllocator, timing, storagePort);
+        outPages.push({
+          key: packed.pageKey,
+          raw: packed.raw,
+          byteLength: packed.byteLength,
+          checksum: packed.checksum,
+          node: packed.node
+        });
+        resultIndexPointers.push({
+          keyRangeEnd: packed.keyRangeEnd,
+          pageKey: packed.pageKey,
+          checksum: packed.checksum,
+          byteLength: packed.byteLength,
+          count: packed.count
+        });
+      }
+      return resultIndexPointers;
+    }
+    throw new Error(`STORAGE_ERROR: Unknown tree node type '${node.type}'`);
+  }
+  const topPointers = updateSubtree(rootDesc.pageKey, rootDesc.checksum, rootDesc.depth, dirtyMutations);
+  if (topPointers.length === 0) {
+    const emptyLeaf = { type: "cow_leaf", category, depth: 1, entries: [] };
+    const packed = packNode(category, generation, emptyLeaf, keyAllocator, timing, storagePort);
+    outPages.push({
+      key: packed.pageKey,
+      raw: packed.raw,
+      byteLength: packed.byteLength,
+      checksum: packed.checksum,
+      node: packed.node
+    });
+    recordTreeTiming();
+    return {
+      pageKey: packed.pageKey,
+      checksum: packed.checksum,
+      byteLength: packed.byteLength,
+      count: 0,
+      depth: 1
+    };
+  }
+  if (topPointers.length === 1) {
+    const ptr = topPointers[0];
+    recordTreeTiming();
+    return {
+      pageKey: ptr.pageKey,
+      checksum: ptr.checksum,
+      byteLength: ptr.byteLength,
+      count: ptr.count,
+      depth: rootDesc.depth
+    };
+  }
+  let curPointers = topPointers;
+  let curDepth = rootDesc.depth;
+  while (curPointers.length > 1) {
+    curDepth += 1;
+    if (curDepth > COW_CONSTANTS.MAX_TREE_DEPTH) {
+      throw new Error(
+        `STORAGE_ERROR: Tree depth exceeded ceiling (${curDepth} > ${COW_CONSTANTS.MAX_TREE_DEPTH}) for category '${category}'`
+      );
+    }
+    const nextPointers = [];
+    for (let i = 0; i < curPointers.length; i += COW_CONSTANTS.NODE_FANOUT) {
+      const slice = curPointers.slice(i, i + COW_CONSTANTS.NODE_FANOUT);
+      const indexNode = {
+        type: "cow_index",
+        category,
+        depth: curDepth,
+        children: slice
+      };
+      const packed = packNode(category, generation, indexNode, keyAllocator, timing, storagePort);
+      outPages.push({
+        key: packed.pageKey,
+        raw: packed.raw,
+        byteLength: packed.byteLength,
+        checksum: packed.checksum,
+        node: packed.node
+      });
+      nextPointers.push({
+        keyRangeEnd: packed.keyRangeEnd,
+        pageKey: packed.pageKey,
+        checksum: packed.checksum,
+        byteLength: packed.byteLength,
+        count: packed.count
+      });
+    }
+    curPointers = nextPointers;
+  }
+  const finalRoot = curPointers[0];
+  recordTreeTiming();
+  return {
+    pageKey: finalRoot.pageKey,
+    checksum: finalRoot.checksum,
+    byteLength: finalRoot.byteLength,
+    count: finalRoot.count,
+    depth: curDepth
+  };
+}
+var INIT_H1 = 2166136261;
+var INIT_H2 = 2654435769;
+var CHECKPOINT_INTERVAL = 1024;
+var MAX_CACHED_RECORDS = 32;
+var MAX_RECORD_CHARS = 65536;
+var allocatorChecksumCaches = /* @__PURE__ */ new WeakMap();
+var fallbackRecordChecksumCache = /* @__PURE__ */ new Map();
+var CHECKSUM_PREFIX_COUNTERS = {
+  processedCodeUnits: 0,
+  savedCodeUnits: 0,
+  fullHashCount: 0,
+  prefixReuseCount: 0,
+  exactMatchCount: 0
+};
+function getAllocatorRecordCache(keyAllocator) {
+  if (!keyAllocator) return fallbackRecordChecksumCache;
+  if (typeof keyAllocator === "object" || typeof keyAllocator === "function") {
+    let cache = allocatorChecksumCaches.get(keyAllocator);
+    if (!cache) {
+      cache = /* @__PURE__ */ new Map();
+      allocatorChecksumCaches.set(keyAllocator, cache);
+    }
+    return cache;
+  }
+  return fallbackRecordChecksumCache;
+}
+function cacheRecordEntry(keyAllocator, recordKey, entry) {
+  const cache = getAllocatorRecordCache(keyAllocator);
+  if (cache.has(recordKey)) {
+    cache.delete(recordKey);
+  }
+  cache.set(recordKey, entry);
+  if (cache.size > MAX_CACHED_RECORDS) {
+    const oldestKey = cache.keys().next().value;
+    cache.delete(oldestKey);
+  }
+}
+var allocatorSegmentEncodings = /* @__PURE__ */ new WeakMap();
+var fallbackSegmentEncodings = /* @__PURE__ */ new Map();
+var MAX_CACHED_SEGMENT_RECORDS = 32;
+function getAllocatorSegmentEncodings(keyAllocator) {
+  if (!keyAllocator) return fallbackSegmentEncodings;
+  if (typeof keyAllocator === "object" || typeof keyAllocator === "function") {
+    let cache = allocatorSegmentEncodings.get(keyAllocator);
+    if (!cache) {
+      cache = /* @__PURE__ */ new Map();
+      allocatorSegmentEncodings.set(keyAllocator, cache);
+    }
+    return cache;
+  }
+  return fallbackSegmentEncodings;
+}
+function computeRecordChecksumWithCheckpoints(recordKey, raw, keyAllocator = null) {
+  if (typeof raw !== "string") {
+    throw new TypeError("raw payload must be a string");
+  }
+  const len = raw.length;
+  const imul = Math.imul;
+  const key = typeof recordKey === "string" ? recordKey : "";
+  const cache = getAllocatorRecordCache(keyAllocator);
+  const entry = key ? cache.get(key) : null;
+  if (entry && entry.raw === raw) {
+    CHECKSUM_PREFIX_COUNTERS.exactMatchCount++;
+    CHECKSUM_PREFIX_COUNTERS.savedCodeUnits += len;
+    cache.delete(key);
+    cache.set(key, entry);
+    return entry.checksum;
+  }
+  let matchOffset = 0;
+  let h1 = INIT_H1;
+  let h2 = INIT_H2;
+  const newCheckpoints = [];
+  if (entry && entry.raw && Array.isArray(entry.checkpoints) && entry.checkpoints.length > 0) {
+    let bestCp = null;
+    let low = 0;
+    let high = entry.checkpoints.length - 1;
+    while (low <= high) {
+      const mid = low + high >> 1;
+      const cp = entry.checkpoints[mid];
+      if (len >= cp.offset && entry.raw.length >= cp.offset) {
+        if (raw.slice(0, cp.offset) === entry.raw.slice(0, cp.offset)) {
+          bestCp = cp;
+          low = mid + 1;
+        } else {
+          high = mid - 1;
+        }
+      } else {
+        high = mid - 1;
+      }
+    }
+    if (bestCp !== null) {
+      matchOffset = bestCp.offset;
+      h1 = bestCp.h1;
+      h2 = bestCp.h2;
+      CHECKSUM_PREFIX_COUNTERS.prefixReuseCount++;
+      CHECKSUM_PREFIX_COUNTERS.savedCodeUnits += matchOffset;
+      for (let i = 0; i < entry.checkpoints.length; i++) {
+        const cp = entry.checkpoints[i];
+        if (cp.offset <= matchOffset) {
+          newCheckpoints.push(cp);
+        } else {
+          break;
+        }
+      }
+    } else {
+      CHECKSUM_PREFIX_COUNTERS.fullHashCount++;
+    }
+  } else {
+    CHECKSUM_PREFIX_COUNTERS.fullHashCount++;
+  }
+  CHECKSUM_PREFIX_COUNTERS.processedCodeUnits += len - matchOffset;
+  let currentOffset = matchOffset;
+  while (currentOffset < len) {
+    const nextBoundary = Math.min(
+      len,
+      (Math.floor(currentOffset / CHECKPOINT_INTERVAL) + 1) * CHECKPOINT_INTERVAL
+    );
+    const unrolled = currentOffset + (nextBoundary - currentOffset & ~7);
+    for (; currentOffset < unrolled; currentOffset += 8) {
+      let c = raw.charCodeAt(currentOffset);
+      h1 = imul(h1 ^ c & 255, 16777619);
+      h2 = imul(h2 ^ c >> 8 & 255, 1540483477);
+      c = raw.charCodeAt(currentOffset + 1);
+      h1 = imul(h1 ^ c & 255, 16777619);
+      h2 = imul(h2 ^ c >> 8 & 255, 1540483477);
+      c = raw.charCodeAt(currentOffset + 2);
+      h1 = imul(h1 ^ c & 255, 16777619);
+      h2 = imul(h2 ^ c >> 8 & 255, 1540483477);
+      c = raw.charCodeAt(currentOffset + 3);
+      h1 = imul(h1 ^ c & 255, 16777619);
+      h2 = imul(h2 ^ c >> 8 & 255, 1540483477);
+      c = raw.charCodeAt(currentOffset + 4);
+      h1 = imul(h1 ^ c & 255, 16777619);
+      h2 = imul(h2 ^ c >> 8 & 255, 1540483477);
+      c = raw.charCodeAt(currentOffset + 5);
+      h1 = imul(h1 ^ c & 255, 16777619);
+      h2 = imul(h2 ^ c >> 8 & 255, 1540483477);
+      c = raw.charCodeAt(currentOffset + 6);
+      h1 = imul(h1 ^ c & 255, 16777619);
+      h2 = imul(h2 ^ c >> 8 & 255, 1540483477);
+      c = raw.charCodeAt(currentOffset + 7);
+      h1 = imul(h1 ^ c & 255, 16777619);
+      h2 = imul(h2 ^ c >> 8 & 255, 1540483477);
+    }
+    for (; currentOffset < nextBoundary; currentOffset++) {
+      const c = raw.charCodeAt(currentOffset);
+      h1 = imul(h1 ^ c & 255, 16777619);
+      h2 = imul(h2 ^ c >> 8 & 255, 1540483477);
+    }
+    if (currentOffset % CHECKPOINT_INTERVAL === 0) {
+      newCheckpoints.push({
+        offset: currentOffset,
+        h1,
+        h2
+      });
+    }
+  }
+  const checksum = (h1 >>> 0).toString(16).padStart(8, "0") + (h2 >>> 0).toString(16).padStart(8, "0");
+  if (key && len <= MAX_RECORD_CHARS) {
+    cacheRecordEntry(keyAllocator, key, {
+      raw,
+      checkpoints: newCheckpoints,
+      checksum
+    });
+  }
+  return checksum;
+}
+function splitRawRecordIntoChunks(raw, recordKey, cachedRecord = null) {
+  const rawChunks = [];
+  let idx = 0;
+  while (idx < raw.length) {
+    if (idx >= raw.length) break;
+    const previousChunk = cachedRecord?.chunks?.[rawChunks.length];
+    if (FOCUSED_OPTIMIZATIONS.enabled && previousChunk && cachedRecord.offsets?.[rawChunks.length] === idx && cachedRecord.raw.length - idx > 2400 && raw.length - idx > 2400 && cachedRecord.raw.slice(idx, idx + 2400) === raw.slice(idx, idx + 2400)) {
+      rawChunks.push(previousChunk);
+      idx += previousChunk.length;
+      continue;
+    }
+    const maxCandidateLen = Math.min(2400, raw.length - idx);
+    let cut = idx + maxCandidateLen;
+    if (cut < raw.length) {
+      const minSearch = Math.max(idx + 1, cut - 600);
+      const searchWindow = raw.slice(minSearch, cut);
+      const d1 = '},{"';
+      const idxD1 = searchWindow.lastIndexOf(d1);
+      if (idxD1 !== -1) {
+        cut = minSearch + idxD1 + 2;
+      } else {
+        const d2 = ',"';
+        const idxD2 = searchWindow.lastIndexOf(d2);
+        if (idxD2 !== -1) {
+          cut = minSearch + idxD2 + 1;
+        } else {
+          const idxComma = searchWindow.lastIndexOf(",");
+          if (idxComma !== -1) {
+            cut = minSearch + idxComma + 1;
+          }
+        }
+      }
+      const code = raw.charCodeAt(cut - 1);
+      if (code >= 55296 && code <= 56319) {
+        cut--;
+      }
+    }
+    let chunkData = raw.slice(idx, cut);
+    if (cut - idx > 1800) {
+      COW_COUNTERS.encodeCount++;
+      let testRaw = JSON.stringify({
+        type: "segment",
+        recordKey,
+        segmentIndex: rawChunks.length,
+        totalSegments: 9999,
+        chunkBytes: utf8ByteLength(chunkData),
+        data: chunkData
+      });
+      while (utf8ByteLength(testRaw) > COW_CONSTANTS.MAX_SEGMENT_BYTES && cut > idx + 50) {
+        cut = Math.floor(idx + (cut - idx) * 0.85);
+        const code = raw.charCodeAt(cut - 1);
+        if (code >= 55296 && code <= 56319) {
+          cut--;
+        }
+        chunkData = raw.slice(idx, cut);
+        COW_COUNTERS.encodeCount++;
+        testRaw = JSON.stringify({
+          type: "segment",
+          recordKey,
+          segmentIndex: rawChunks.length,
+          totalSegments: 9999,
+          chunkBytes: utf8ByteLength(chunkData),
+          data: chunkData
+        });
+      }
+    }
+    rawChunks.push(chunkData);
+    idx = cut;
+  }
+  return rawChunks;
+}
+function segmentRecord(recordKey, record, generation, keyAllocator, existingDescriptor = null, storagePort = null, options = null) {
+  let raw;
+  let totalBytes;
+  let totalChecksum;
+  if (options && typeof options.encodedPayload === "string") {
+    raw = options.encodedPayload;
+    totalBytes = typeof options.byteLength === "number" ? options.byteLength : utf8ByteLength(raw);
+    COW_COUNTERS.hashCount++;
+    totalChecksum = computeRecordChecksumWithCheckpoints(recordKey, raw, keyAllocator);
+  } else {
+    COW_COUNTERS.encodeCount++;
+    raw = JSON.stringify(record);
+    totalBytes = utf8ByteLength(raw);
+    COW_COUNTERS.hashCount++;
+    totalChecksum = computeRecordChecksumWithCheckpoints(recordKey, raw, keyAllocator);
+  }
+  const segCache = COW_OPTIMIZATIONS.factorA ? getAllocatorSegmentEncodings(keyAllocator) : null;
+  const cachedRecord = COW_OPTIMIZATIONS.factorA && segCache ? segCache.get(recordKey) : null;
+  const rawChunks = splitRawRecordIntoChunks(raw, recordKey, cachedRecord);
+  const totalSegments = rawChunks.length;
+  const segmentPages = [];
+  const segmentKeys = [];
+  const newCachedSegments = [];
+  for (let i = 0; i < rawChunks.length; i++) {
+    const chunkData = rawChunks[i];
+    let segRaw = null;
+    let segBytes = null;
+    let reusedKey = null;
+    let segChecksum = null;
+    if (COW_OPTIMIZATIONS.factorA && cachedRecord && cachedRecord.totalSegments === totalSegments && cachedRecord.segments[i] && cachedRecord.segments[i].chunkData === chunkData) {
+      const cachedSeg = cachedRecord.segments[i];
+      segRaw = cachedSeg.segRaw;
+      segBytes = cachedSeg.segBytes;
+      segChecksum = cachedSeg.checksum;
+      if (existingDescriptor && existingDescriptor.isSegmented && Array.isArray(existingDescriptor.segmentKeys) && i < existingDescriptor.segmentKeys.length && storagePort) {
+        const candidateKey = existingDescriptor.segmentKeys[i];
+        if (candidateKey === cachedSeg.segKey || parseKey(candidateKey)) {
+          const existingRaw = storagePort.loadShard(candidateKey);
+          if (existingRaw === segRaw) {
+            reusedKey = candidateKey;
+          }
+        }
+      }
+    } else {
+      const segPayload = {
+        type: "segment",
+        recordKey,
+        segmentIndex: i,
+        totalSegments,
+        chunkBytes: utf8ByteLength(chunkData),
+        data: chunkData
+      };
+      COW_COUNTERS.encodeCount++;
+      segRaw = JSON.stringify(segPayload);
+      segBytes = utf8ByteLength(segRaw);
+      if (segBytes > COW_CONSTANTS.MAX_SEGMENT_BYTES) {
+        throw new Error(
+          `SEGMENTATION_ERROR: Segment ${i} for record ${recordKey} exceeds ${COW_CONSTANTS.MAX_SEGMENT_BYTES} bytes (${segBytes})`
+        );
+      }
+      if (existingDescriptor && existingDescriptor.isSegmented && Array.isArray(existingDescriptor.segmentKeys) && i < existingDescriptor.segmentKeys.length && storagePort) {
+        const candidateKey = existingDescriptor.segmentKeys[i];
+        const parsed = parseKey(candidateKey);
+        if (parsed) {
+          const existingRaw = storagePort.loadShard(candidateKey);
+          if (existingRaw === segRaw) {
+            reusedKey = candidateKey;
+          }
+        }
+      }
+    }
+    if (reusedKey) {
+      segmentKeys.push(reusedKey);
+      if (COW_OPTIMIZATIONS.factorA) {
+        newCachedSegments.push({
+          chunkData,
+          segRaw,
+          segBytes,
+          checksum: segChecksum || (cachedRecord?.segments[i]?.checksum ?? null),
+          segKey: reusedKey
+        });
+      }
+    } else {
+      if (!FOCUSED_OPTIMIZATIONS.enabled || segChecksum === null) {
+        COW_COUNTERS.hashCount++;
+        segChecksum = computeChecksum2(segRaw);
+      }
+      const segKey = keyAllocator.allocateSegmentKey(generation, segRaw, segChecksum);
+      segmentKeys.push(segKey);
+      segmentPages.push({
+        key: segKey,
+        raw: segRaw,
+        byteLength: segBytes,
+        checksum: segChecksum
+      });
+      if (COW_OPTIMIZATIONS.factorA) {
+        newCachedSegments.push({
+          chunkData,
+          segRaw,
+          segBytes,
+          checksum: segChecksum,
+          segKey
+        });
+      }
+    }
+  }
+  if (COW_OPTIMIZATIONS.factorA && segCache) {
+    let chunkOffset = 0;
+    const offsets = rawChunks.map((chunk) => {
+      const offset = chunkOffset;
+      chunkOffset += chunk.length;
+      return offset;
+    });
+    if (segCache.has(recordKey)) segCache.delete(recordKey);
+    segCache.set(recordKey, {
+      raw,
+      chunks: raw.length <= MAX_RECORD_CHARS ? rawChunks : null,
+      offsets: raw.length <= MAX_RECORD_CHARS ? offsets : null,
+      totalSegments,
+      segments: newCachedSegments
+    });
+    if (segCache.size > MAX_CACHED_SEGMENT_RECORDS) {
+      const oldest = segCache.keys().next().value;
+      segCache.delete(oldest);
+    }
+  }
+  const descriptor = {
+    key: recordKey,
+    isSegmented: true,
+    segmentKeys,
+    totalBytes,
+    checksum: totalChecksum
+  };
+  COW_COUNTERS.encodeCount++;
+  descriptor._bytes = utf8ByteLength(JSON.stringify(descriptor));
+  return {
+    descriptor,
+    segmentPages
+  };
+}
+function reassembleSegmentedRecord(descriptor, storagePort) {
+  if (!descriptor || !descriptor.isSegmented || !Array.isArray(descriptor.segmentKeys)) {
+    throw new TypeError("Invalid segmented record descriptor");
+  }
+  let fullString = "";
+  for (let i = 0; i < descriptor.segmentKeys.length; i++) {
+    const segKey = descriptor.segmentKeys[i];
+    const segRaw = storagePort.loadShard(segKey);
+    if (segRaw === null) {
+      throw new Error(`SEGMENTATION_ERROR: Missing segment ${i} (key: '${segKey}') for record ${descriptor.key}`);
+    }
+    let parsed;
+    try {
+      parsed = JSON.parse(segRaw);
+    } catch (e) {
+      throw new Error(`SEGMENTATION_ERROR: Malformed segment ${i} (key: '${segKey}'): ${e}`);
+    }
+    if (parsed.type !== "segment" || parsed.segmentIndex !== i || parsed.recordKey !== descriptor.key) {
+      throw new Error(`SEGMENTATION_ERROR: Corrupted segment header for key '${segKey}'`);
+    }
+    fullString += parsed.data;
+  }
+  const actualBytes = utf8ByteLength(fullString);
+  if (actualBytes !== descriptor.totalBytes) {
+    throw new Error(
+      `SEGMENTATION_ERROR: Total byte length mismatch for ${descriptor.key} (expected ${descriptor.totalBytes}, got ${actualBytes})`
+    );
+  }
+  const actualChecksum = computeChecksum2(fullString);
+  if (actualChecksum !== descriptor.checksum) {
+    throw new Error(
+      `SEGMENTATION_ERROR: Checksum mismatch for ${descriptor.key} (expected ${descriptor.checksum}, got ${actualChecksum})`
+    );
+  }
+  return JSON.parse(fullString);
+}
+var AmbiguousPublicationError = class extends Error {
+  /**
+   * @param {string} message
+   * @param {string} candidateRootKey
+   * @param {string | null} previousRootKey
+   * @param {any} [dualEvidence]
+   */
+  constructor(message, candidateRootKey, previousRootKey, dualEvidence = null) {
+    super(message);
+    this.name = "AmbiguousPublicationError";
+    this.outcome = PUBLICATION_OUTCOMES.AMBIGUOUS;
+    this.candidateRootKey = candidateRootKey;
+    this.previousRootKey = previousRootKey;
+    this.dualEvidence = dualEvidence;
+  }
+};
+var ExecutionFence = class {
+  constructor() {
+    this._isFenced = false;
+    this._fenceReason = "";
+    this._dualEvidence = null;
+  }
+  isFenced() {
+    return this._isFenced;
+  }
+  getReason() {
+    return this._fenceReason;
+  }
+  getDualEvidence() {
+    return this._dualEvidence;
+  }
+  /**
+   * Enters fail-closed execution fence.
+   * @param {string} reason
+   * @param {any} [dualEvidence]
+   */
+  fence(reason, dualEvidence = null) {
+    this._isFenced = true;
+    this._fenceReason = reason;
+    this._dualEvidence = dualEvidence;
+  }
+  clearFence() {
+    this._isFenced = false;
+    this._fenceReason = "";
+    this._dualEvidence = null;
+  }
+  assertNotFenced() {
+    if (this._isFenced) {
+      throw new Error(
+        `EXECUTION_FENCED: Economic engine is fenced due to ambiguous publication state: ${this._fenceReason}`
+      );
+    }
+  }
+};
+function safeTimestamp(clockFn) {
+  try {
+    const t = clockFn();
+    return typeof t === "number" ? t : 0;
+  } catch (_) {
+    return 0;
+  }
+}
+function deepFreeze2(obj) {
+  if (obj === null || typeof obj !== "object" || Object.isFrozen(obj)) {
+    return obj;
+  }
+  Object.freeze(obj);
+  for (const key of Object.keys(obj)) {
+    deepFreeze2(obj[key]);
+  }
+  return obj;
+}
+var ROOT_TOTAL_FIELDS = Object.freeze([
+  "reserveDiamonds",
+  "withdrawalBurnCoins",
+  "marketTaxBurnCoins",
+  "ticketBurnCoins",
+  "otherFeeBurnCoins",
+  "jobHeldCoins",
+  "lotteryPotCoins",
+  "lotteryReservedCoins",
+  "lotteryClaimsCoins",
+  "publicHeldCoins",
+  "marketTaxSplitBit"
+]);
+function extractTotalsSnapshot(root) {
+  const snapshot = {};
+  for (const f of ROOT_TOTAL_FIELDS) {
+    snapshot[f] = root[f] ?? 0;
+  }
+  return snapshot;
+}
+function extractCategoryDescriptors(categoryRoots) {
+  if (!categoryRoots || typeof categoryRoots !== "object") return null;
+  const snapshot = {};
+  for (const [prefix, desc] of Object.entries(categoryRoots)) {
+    if (desc && typeof desc === "object") {
+      snapshot[prefix] = {
+        pageKey: desc.pageKey,
+        checksum: desc.checksum,
+        depth: desc.depth,
+        count: desc.count
+      };
+    }
+  }
+  return snapshot;
+}
+var opaqueEncodedRoots = /* @__PURE__ */ new WeakMap();
+function createEncodedRoot(masterRoot, keyAllocator, generation = null) {
+  if (!masterRoot || typeof masterRoot !== "object") {
+    throw new TypeError("STORAGE_ERROR: Invalid masterRoot provided to createEncodedRoot");
+  }
+  if (!keyAllocator || typeof keyAllocator.allocateRootKey !== "function") {
+    throw new TypeError("STORAGE_ERROR: Invalid keyAllocator provided to createEncodedRoot");
+  }
+  const gen = Number.isSafeInteger(generation) ? generation : masterRoot.generation;
+  if (!Number.isSafeInteger(gen) || gen < 0) {
+    throw new TypeError(`STORAGE_ERROR: Invalid generation provided to createEncodedRoot (${gen})`);
+  }
+  const candidate = Object.isFrozen(masterRoot) ? { ...masterRoot } : masterRoot;
+  candidate.generation = gen;
+  delete candidate.pageKey;
+  COW_COUNTERS.encodeCount++;
+  const rootRaw = JSON.stringify(candidate);
+  const rootBytes = utf8ByteLength(rootRaw);
+  COW_COUNTERS.hashCount++;
+  const rootChecksum = computeChecksum2(rootRaw);
+  const rootKey = keyAllocator.allocateRootKey(gen, rootRaw, rootChecksum);
+  candidate.pageKey = rootKey;
+  deepFreeze2(candidate);
+  const descriptor = {
+    rootRaw,
+    byteLength: rootBytes,
+    checksum: rootChecksum,
+    rootKey,
+    generation: gen,
+    phase: candidate.phase || "FINAL",
+    seqHWM: candidate.seqHWM,
+    totals: Object.freeze(extractTotalsSnapshot(candidate)),
+    categoryRoots: extractCategoryDescriptors(candidate.categoryRoots)
+  };
+  opaqueEncodedRoots.set(candidate, descriptor);
+  if (masterRoot !== candidate && !Object.isFrozen(masterRoot)) {
+    masterRoot.pageKey = rootKey;
+    deepFreeze2(masterRoot);
+    opaqueEncodedRoots.set(masterRoot, descriptor);
+  }
+  return {
+    candidate,
+    masterRoot: candidate,
+    rootKey,
+    rootRaw,
+    rootBytes,
+    bytes: rootBytes,
+    rootChecksum,
+    hash: rootChecksum,
+    checksum: rootChecksum
+  };
+}
+function publishCandidateRoot(storagePort, candidateMasterRoot, candidateRootKey, candidatePages, previousMeta, fence, options = {}) {
+  fence.assertNotFenced();
+  if (!candidateMasterRoot || typeof candidateMasterRoot !== "object") {
+    throw new TypeError("STORAGE_ERROR: Invalid candidateMasterRoot");
+  }
+  if (!candidateRootKey || typeof candidateRootKey !== "string") {
+    throw new TypeError("STORAGE_ERROR: Invalid candidateRootKey");
+  }
+  if (options && options.candidateRootKey && options.candidateRootKey !== candidateRootKey) {
+    throw new Error(
+      `STORAGE_ERROR: candidateRootKey option mismatch (expected '${candidateRootKey}', got '${options.candidateRootKey}')`
+    );
+  }
+  if (!Object.isFrozen(candidateMasterRoot)) {
+    candidateMasterRoot.pageKey = candidateRootKey;
+  } else if (candidateMasterRoot.pageKey && candidateMasterRoot.pageKey !== candidateRootKey) {
+    throw new Error(
+      `STORAGE_ERROR: candidateRootKey mismatch with candidateMasterRoot.pageKey (expected '${candidateRootKey}', got '${candidateMasterRoot.pageKey}')`
+    );
+  }
+  const now2 = options && options.now ? options.now : getMonotonicNow;
+  const safeNow = options.detailedTiming === false ? () => 0 : () => safeTimestamp(now2);
+  const writtenKeys = [];
+  let candidateRootRaw;
+  let candidateRootBytes;
+  let candidateRootChecksum;
+  const opaque = opaqueEncodedRoots.get(candidateMasterRoot);
+  const hasOptionsRaw = options && typeof options.rootRaw === "string";
+  if (opaque) {
+    if (hasOptionsRaw && options.rootRaw !== opaque.rootRaw) {
+      throw new Error(
+        `STORAGE_ERROR: rootRaw option mismatch (expected '${opaque.rootRaw}', got '${options.rootRaw}')`
+      );
+    }
+    if (opaque.rootKey !== candidateRootKey) {
+      throw new Error(
+        `STORAGE_ERROR: candidateRootKey mismatch with preencoded rootKey (expected '${opaque.rootKey}', got '${candidateRootKey}')`
+      );
+    }
+    if (opaque.generation !== candidateMasterRoot.generation) {
+      throw new Error(
+        `STORAGE_ERROR: generation mismatch with preencoded root (expected ${opaque.generation}, got ${candidateMasterRoot.generation})`
+      );
+    }
+    if (opaque.phase !== (candidateMasterRoot.phase || "FINAL")) {
+      throw new Error(
+        `STORAGE_ERROR: phase mismatch with preencoded root (expected '${opaque.phase}', got '${candidateMasterRoot.phase}')`
+      );
+    }
+    if (opaque.seqHWM !== void 0 && candidateMasterRoot.seqHWM !== void 0 && opaque.seqHWM !== candidateMasterRoot.seqHWM) {
+      throw new Error(
+        `STORAGE_ERROR: seqHWM mismatch with preencoded root (expected ${opaque.seqHWM}, got ${candidateMasterRoot.seqHWM})`
+      );
+    }
+    if (opaque.totals) {
+      for (const f of ROOT_TOTAL_FIELDS) {
+        if ((candidateMasterRoot[f] ?? 0) !== (opaque.totals[f] ?? 0)) {
+          throw new Error(
+            `STORAGE_ERROR: rootRaw total mismatch for ${f} (${opaque.totals[f]} !== ${candidateMasterRoot[f]})`
+          );
+        }
+      }
+    }
+    if (opaque.categoryRoots && candidateMasterRoot.categoryRoots) {
+      for (const prefix of Object.keys(opaque.categoryRoots)) {
+        const curDesc = candidateMasterRoot.categoryRoots[prefix];
+        const origDesc = opaque.categoryRoots[prefix];
+        if (!curDesc && origDesc) {
+          throw new Error(`STORAGE_ERROR: categoryRoots mismatch with preencoded root: missing ${prefix}`);
+        }
+        if (curDesc && origDesc) {
+          if (curDesc.pageKey !== origDesc.pageKey || curDesc.checksum !== origDesc.checksum) {
+            throw new Error(`STORAGE_ERROR: categoryRoots mismatch with preencoded root for ${prefix}`);
+          }
+        }
+      }
+    }
+    if (options && typeof options.rootBytes === "number" && options.rootBytes !== opaque.byteLength) {
+      throw new Error(
+        `STORAGE_ERROR: rootBytes option mismatch (${options.rootBytes} !== ${opaque.byteLength})`
+      );
+    }
+    if (options && typeof options.rootChecksum === "string" && options.rootChecksum !== opaque.checksum) {
+      throw new Error(
+        `STORAGE_ERROR: rootChecksum option mismatch (${options.rootChecksum} !== ${opaque.checksum})`
+      );
+    }
+    if (options && options.candidateRootKey && options.candidateRootKey !== candidateRootKey) {
+      throw new Error(
+        `STORAGE_ERROR: candidateRootKey option mismatch (expected '${candidateRootKey}', got '${options.candidateRootKey}')`
+      );
+    }
+    candidateRootRaw = opaque.rootRaw;
+    candidateRootBytes = opaque.byteLength;
+    candidateRootChecksum = opaque.checksum;
+  } else if (hasOptionsRaw) {
+    candidateRootRaw = options.rootRaw;
+    const actualBytes = utf8ByteLength(candidateRootRaw);
+    if (typeof options.rootBytes === "number" && options.rootBytes !== actualBytes) {
+      throw new Error(
+        `STORAGE_ERROR: rootBytes option mismatch (${options.rootBytes} !== ${actualBytes})`
+      );
+    }
+    candidateRootBytes = actualBytes;
+    COW_COUNTERS.hashCount++;
+    const actualChecksum = computeChecksum2(candidateRootRaw);
+    if (typeof options.rootChecksum === "string" && options.rootChecksum !== actualChecksum) {
+      throw new Error(
+        `STORAGE_ERROR: rootChecksum option mismatch (${options.rootChecksum} !== ${actualChecksum})`
+      );
+    }
+    candidateRootChecksum = actualChecksum;
+    if (options.candidateRootKey && options.candidateRootKey !== candidateRootKey) {
+      throw new Error(
+        `STORAGE_ERROR: candidateRootKey option mismatch (expected '${candidateRootKey}', got '${options.candidateRootKey}')`
+      );
+    }
+    let parsedRoot;
+    try {
+      parsedRoot = JSON.parse(candidateRootRaw);
+    } catch (err) {
+      throw new Error(`STORAGE_ERROR: Corrupted candidate rootRaw JSON: ${err}`);
+    }
+    if (parsedRoot.generation !== candidateMasterRoot.generation) {
+      throw new Error(
+        `STORAGE_ERROR: rootRaw generation mismatch (${parsedRoot.generation} !== ${candidateMasterRoot.generation})`
+      );
+    }
+    if (parsedRoot.pageKey && parsedRoot.pageKey !== candidateRootKey) {
+      throw new Error(
+        `STORAGE_ERROR: rootRaw pageKey mismatch (expected '${candidateRootKey}', got '${parsedRoot.pageKey}')`
+      );
+    }
+    if (parsedRoot.currentRootKey && parsedRoot.currentRootKey !== candidateRootKey) {
+      throw new Error(
+        `STORAGE_ERROR: rootRaw currentRootKey mismatch (expected '${candidateRootKey}', got '${parsedRoot.currentRootKey}')`
+      );
+    }
+    if (parsedRoot.phase && candidateMasterRoot.phase && parsedRoot.phase !== candidateMasterRoot.phase) {
+      throw new Error(
+        `STORAGE_ERROR: rootRaw phase mismatch (${parsedRoot.phase} !== ${candidateMasterRoot.phase})`
+      );
+    }
+    if (parsedRoot.schemaVersion !== candidateMasterRoot.schemaVersion || parsedRoot.layout !== candidateMasterRoot.layout) {
+      throw new Error("STORAGE_ERROR: rootRaw schema/layout mismatch");
+    }
+    for (const f of ROOT_TOTAL_FIELDS) {
+      if (candidateMasterRoot[f] !== void 0 && parsedRoot[f] !== candidateMasterRoot[f]) {
+        throw new Error(
+          `STORAGE_ERROR: rootRaw total mismatch for ${f} (${parsedRoot[f]} !== ${candidateMasterRoot[f]})`
+        );
+      }
+    }
+  } else {
+    COW_COUNTERS.encodeCount++;
+    candidateRootRaw = JSON.stringify(candidateMasterRoot);
+    candidateRootBytes = utf8ByteLength(candidateRootRaw);
+    COW_COUNTERS.hashCount++;
+    candidateRootChecksum = computeChecksum2(candidateRootRaw);
+  }
+  if (candidateRootBytes > COW_CONSTANTS.STRICT_PROPERTY_LIMIT_BYTES) {
+    throw new Error(
+      `STORAGE_ERROR: Master root exceeds property limit (${candidateRootBytes} > ${COW_CONSTANTS.STRICT_PROPERTY_LIMIT_BYTES})`
+    );
+  }
+  const tPagesStart = safeNow();
+  for (const page of candidatePages) {
+    try {
+      COW_COUNTERS.pageWriteCount++;
+      storagePort.saveShard(page.key, page.raw);
+    } catch (err) {
+      return {
+        outcome: PUBLICATION_OUTCOMES.PROVEN_NOT_PUBLISHED,
+        meta: previousMeta,
+        writtenKeys,
+        error: err
+      };
+    }
+    writtenKeys.push(page.key);
+    const readback = storagePort.loadShard(page.key);
+    if (readback !== page.raw) {
+      return {
+        outcome: PUBLICATION_OUTCOMES.PROVEN_NOT_PUBLISHED,
+        meta: previousMeta,
+        writtenKeys,
+        error: new Error(`Readback mismatch on child page '${page.key}'`)
+      };
+    }
+  }
+  const pagePublishReadbackMs = Math.max(0, safeNow() - tPagesStart);
+  const tRootStart = safeNow();
+  try {
+    COW_COUNTERS.pageWriteCount++;
+    storagePort.saveShard(candidateRootKey, candidateRootRaw);
+  } catch (err) {
+    return {
+      outcome: PUBLICATION_OUTCOMES.PROVEN_NOT_PUBLISHED,
+      meta: previousMeta,
+      writtenKeys,
+      error: err
+    };
+  }
+  writtenKeys.push(candidateRootKey);
+  const readMaster = storagePort.loadShard(candidateRootKey);
+  if (readMaster !== candidateRootRaw) {
+    return {
+      outcome: PUBLICATION_OUTCOMES.PROVEN_NOT_PUBLISHED,
+      meta: previousMeta,
+      writtenKeys,
+      error: new Error(`Readback mismatch on master root '${candidateRootKey}'`)
+    };
+  }
+  const rootPublishReadbackMs = Math.max(0, safeNow() - tRootStart);
+  const tMetaStart = safeNow();
+  const candidateMeta = {
+    schemaVersion: COW_CONSTANTS.SCHEMA_VERSION,
+    layout: COW_CONSTANTS.LAYOUT_DISCRIMINATOR,
+    generation: candidateMasterRoot.generation,
+    phase: candidateMasterRoot.phase || "FINAL",
+    currentRootKey: candidateRootKey,
+    previousRootKey: previousMeta ? previousMeta.currentRootKey : null,
+    rootChecksum: candidateRootChecksum,
+    rootByteLength: candidateRootBytes
+  };
+  COW_COUNTERS.encodeCount++;
+  const candidateMetaRaw = JSON.stringify(candidateMeta);
+  let metaWriteThrew = false;
+  let metaWriteError = null;
+  try {
+    COW_COUNTERS.pageWriteCount++;
+    storagePort.saveShard("econ_meta", candidateMetaRaw);
+  } catch (err) {
+    metaWriteThrew = true;
+    metaWriteError = err;
+  }
+  let readMeta = null;
+  try {
+    readMeta = storagePort.loadShard("econ_meta");
+  } catch (readErr) {
+    fence.fence(
+      `Failed to read back econ_meta after write: ${readErr}`,
+      { previousMeta, candidateMeta, candidateMasterRoot }
+    );
+    throw new AmbiguousPublicationError(
+      `AMBIGUOUS publication: readback of econ_meta failed: ${readErr}`,
+      candidateRootKey,
+      previousMeta ? previousMeta.currentRootKey : null,
+      { previousMeta, candidateMeta }
+    );
+  }
+  const metaPublishReadbackMs = Math.max(0, safeNow() - tMetaStart);
+  if (readMeta === candidateMetaRaw) {
+    writtenKeys.push("econ_meta");
+    return {
+      outcome: PUBLICATION_OUTCOMES.COMMITTED,
+      meta: candidateMeta,
+      writtenKeys,
+      timing: {
+        pagePublishReadbackMs,
+        rootPublishReadbackMs,
+        metaPublishReadbackMs,
+        totalPublishMs: pagePublishReadbackMs + rootPublishReadbackMs + metaPublishReadbackMs
+      }
+    };
+  }
+  const previousMetaRaw = previousMeta ? JSON.stringify(previousMeta) : null;
+  if (!metaWriteThrew && previousMetaRaw && readMeta === previousMetaRaw) {
+    return {
+      outcome: PUBLICATION_OUTCOMES.PROVEN_NOT_PUBLISHED,
+      meta: previousMeta,
+      writtenKeys,
+      timing: {
+        pagePublishReadbackMs,
+        rootPublishReadbackMs,
+        metaPublishReadbackMs,
+        totalPublishMs: pagePublishReadbackMs + rootPublishReadbackMs + metaPublishReadbackMs
+      }
+    };
+  }
+  const fenceMsg = metaWriteThrew ? `Write threw (${metaWriteError}) and readback did not confirm COMMITTED` : `Readback mismatch on econ_meta (unexpected state: ${readMeta})`;
+  fence.fence(fenceMsg, { previousMeta, candidateMeta, candidateMasterRoot });
+  throw new AmbiguousPublicationError(
+    `AMBIGUOUS publication: ${fenceMsg}`,
+    candidateRootKey,
+    previousMeta ? previousMeta.currentRootKey : null,
+    { previousMeta, candidateMeta }
+  );
+}
+function recoverPublicationState(storagePort) {
+  const metaRaw = storagePort.loadShard("econ_meta");
+  if (metaRaw === null) {
+    return null;
+  }
+  let meta;
+  try {
+    meta = JSON.parse(metaRaw);
+  } catch (e) {
+    throw new Error(`RECOVERY_ERROR: Malformed econ_meta JSON: ${e}`);
+  }
+  if (meta.schemaVersion !== COW_CONSTANTS.SCHEMA_VERSION) {
+    throw new Error(`RECOVERY_ERROR: Unsupported schemaVersion ${meta.schemaVersion}; expected 3`);
+  }
+  if (meta.layout !== COW_CONSTANTS.LAYOUT_DISCRIMINATOR) {
+    throw new Error(`RECOVERY_ERROR: Unknown layout '${meta.layout}'; expected '${COW_CONSTANTS.LAYOUT_DISCRIMINATOR}'`);
+  }
+  const rootRaw = storagePort.loadShard(meta.currentRootKey);
+  if (rootRaw === null) {
+    throw new Error(`RECOVERY_ERROR: Missing currentRootKey '${meta.currentRootKey}'`);
+  }
+  const actualBytes = utf8ByteLength(rootRaw);
+  if (meta.rootByteLength && actualBytes !== meta.rootByteLength) {
+    throw new Error(`RECOVERY_ERROR: Root byte length mismatch (expected ${meta.rootByteLength}, got ${actualBytes})`);
+  }
+  const actualChecksum = computeChecksum2(rootRaw);
+  if (actualChecksum !== meta.rootChecksum) {
+    throw new Error(`RECOVERY_ERROR: Root checksum mismatch (expected ${meta.rootChecksum}, got ${actualChecksum})`);
+  }
+  let masterRoot;
+  try {
+    masterRoot = JSON.parse(rootRaw);
+  } catch (e) {
+    throw new Error(`RECOVERY_ERROR: Corrupted master root JSON: ${e}`);
+  }
+  if (masterRoot.pageKey && masterRoot.pageKey !== meta.currentRootKey) {
+    throw new Error(
+      `RECOVERY_ERROR: Embedded pageKey mismatch in master root (expected '${meta.currentRootKey}', got '${masterRoot.pageKey}')`
+    );
+  }
+  if (masterRoot.currentRootKey && masterRoot.currentRootKey !== meta.currentRootKey) {
+    throw new Error(
+      `RECOVERY_ERROR: Embedded currentRootKey mismatch in master root (expected '${meta.currentRootKey}', got '${masterRoot.currentRootKey}')`
+    );
+  }
+  masterRoot.pageKey = meta.currentRootKey;
+  let previousMasterRoot = null;
+  if (meta.previousRootKey) {
+    const prevRaw = storagePort.loadShard(meta.previousRootKey);
+    if (prevRaw === null) {
+      throw new Error(`RECOVERY_ERROR: Missing previousRootKey '${meta.previousRootKey}'`);
+    }
+    const prevBytes = utf8ByteLength(prevRaw);
+    if (prevBytes > COW_CONSTANTS.STRICT_PROPERTY_LIMIT_BYTES) {
+      throw new Error(`RECOVERY_ERROR: Previous root exceeds property limit (${prevBytes} > 29999)`);
+    }
+    try {
+      previousMasterRoot = JSON.parse(prevRaw);
+    } catch (e) {
+      throw new Error(`RECOVERY_ERROR: Corrupted previous master root JSON: ${e}`);
+    }
+    if (previousMasterRoot.schemaVersion !== COW_CONSTANTS.SCHEMA_VERSION || previousMasterRoot.layout !== COW_CONSTANTS.LAYOUT_DISCRIMINATOR) {
+      throw new Error("RECOVERY_ERROR: Invalid schemaVersion or layout in previous master root");
+    }
+    if (previousMasterRoot.pageKey && previousMasterRoot.pageKey !== meta.previousRootKey) {
+      throw new Error(
+        `RECOVERY_ERROR: Embedded pageKey mismatch in previous master root (expected '${meta.previousRootKey}', got '${previousMasterRoot.pageKey}')`
+      );
+    }
+    if (previousMasterRoot.currentRootKey && previousMasterRoot.currentRootKey !== meta.previousRootKey) {
+      throw new Error(
+        `RECOVERY_ERROR: Embedded currentRootKey mismatch in previous master root (expected '${meta.previousRootKey}', got '${previousMasterRoot.currentRootKey}')`
+      );
+    }
+    previousMasterRoot.pageKey = meta.previousRootKey;
+  }
+  return { meta, masterRoot, previousMasterRoot, phase: masterRoot.phase || meta.phase || "FINAL" };
+}
+function rollbackUnfinishedIntent(storagePort, recoveredIntent) {
+  if (!recoveredIntent || recoveredIntent.state !== "INTENT_PENDING") {
+    throw new Error("RECOVERY_ERROR: Can only roll back when in INTENT_PENDING state");
+  }
+  const prevRootKey = recoveredIntent.previousRootKey;
+  if (!prevRootKey) {
+    throw new Error("RECOVERY_ERROR: No previousRootKey found in intent metadata");
+  }
+  const prevRootRaw = storagePort.loadShard(prevRootKey);
+  if (!prevRootRaw) {
+    throw new Error(`RECOVERY_ERROR: Missing previous root '${prevRootKey}'`);
+  }
+  let prevRoot;
+  try {
+    prevRoot = JSON.parse(prevRootRaw);
+  } catch (e) {
+    throw new Error(`RECOVERY_ERROR: Corrupted previous master root JSON: ${e}`);
+  }
+  if (prevRoot.pageKey && prevRoot.pageKey !== prevRootKey) {
+    throw new Error(
+      `RECOVERY_ERROR: Embedded pageKey mismatch in previous master root (expected '${prevRootKey}', got '${prevRoot.pageKey}')`
+    );
+  }
+  if (prevRoot.currentRootKey && prevRoot.currentRootKey !== prevRootKey) {
+    throw new Error(
+      `RECOVERY_ERROR: Embedded currentRootKey mismatch in previous master root (expected '${prevRootKey}', got '${prevRoot.currentRootKey}')`
+    );
+  }
+  prevRoot.pageKey = prevRootKey;
+  const rollbackMeta = {
+    schemaVersion: COW_CONSTANTS.SCHEMA_VERSION,
+    layout: COW_CONSTANTS.LAYOUT_DISCRIMINATOR,
+    generation: prevRoot.generation,
+    phase: prevRoot.phase || "FINAL",
+    currentRootKey: prevRootKey,
+    previousRootKey: null,
+    rootChecksum: computeChecksum2(prevRootRaw),
+    rootByteLength: utf8ByteLength(prevRootRaw)
+  };
+  storagePort.saveShard("econ_meta", JSON.stringify(rollbackMeta));
+  return { meta: rollbackMeta, masterRoot: prevRoot };
+}
+var GATEWAY_IMMUTABLE_TAG = Symbol.for("COW_GATEWAY_IMMUTABLE");
+function isGatewayOwnedImmutable(obj) {
+  if (!obj || typeof obj !== "object") return false;
+  if (!Object.isFrozen(obj)) return false;
+  return obj[GATEWAY_IMMUTABLE_TAG] === true;
+}
+function deepFreeze3(obj) {
+  if (obj === null || typeof obj !== "object") {
+    return obj;
+  }
+  if (obj[GATEWAY_IMMUTABLE_TAG]) {
+    return obj;
+  }
+  for (const key of Object.keys(obj)) {
+    const val = obj[key];
+    if (val !== null && typeof val === "object" && !Object.isFrozen(val)) {
+      deepFreeze3(val);
+    }
+  }
+  try {
+    Object.defineProperty(obj, GATEWAY_IMMUTABLE_TAG, {
+      value: true,
+      enumerable: false,
+      writable: false,
+      configurable: false
+    });
+  } catch (_) {
+  }
+  Object.freeze(obj);
+  return obj;
+}
+function resolveAuthoritativeRecord(gateway, prefix, key, candidate) {
+  if (!candidate) return null;
+  if (candidate.isSegmented) {
+    const hydrated = gateway.getRecord(prefix, key);
+    if (!hydrated) {
+      throw new Error(`MONETARY_CONSERVATION_ERROR: Failed to resolve segmented record ${prefix}:${key}`);
+    }
+    return hydrated;
+  }
+  return candidate;
+}
+function assertMonetaryConservation(gateway, label = "") {
+  const baseRoot = gateway.getActiveMasterRoot();
+  if (!baseRoot) {
+    throw new Error(`MONETARY_CONSERVATION_ERROR: No active master root [${label}]`);
+  }
+  const root = gateway.activeDraft?.totals ? { ...baseRoot, ...gateway.activeDraft.totals } : baseRoot;
+  if (COW_OPTIMIZATIONS.factorE && !(root.publicHeldCoins ?? 0) && !gateway.cache.get("econ_hold")?.size && !gateway.activeDraft?.dirtyRecords?.get("econ_hold")?.size && gateway.activeDraft && gateway.verifiedAggregates && gateway.verifiedAggregates.revision === baseRoot.generation) {
+    const accMap2 = gateway.cache.get("econ_acc");
+    const draftAccMap2 = gateway.activeDraft?.dirtyRecords?.get("econ_acc");
+    let deltaC = 0;
+    if (draftAccMap2 && draftAccMap2.size > 0) {
+      for (const [accId, newAcc] of draftAccMap2.entries()) {
+        const oldAcc = accMap2?.get(accId);
+        const oldVal = oldAcc ? (oldAcc.coins ?? 0) + (oldAcc.pendingCoins ?? 0) : 0;
+        const newVal = newAcc ? (newAcc.coins ?? 0) + (newAcc.pendingCoins ?? 0) : 0;
+        if (newAcc) {
+          if (!Number.isSafeInteger(newAcc.coins) || newAcc.coins < 0) {
+            throw new Error(`MONETARY_CONSERVATION_ERROR: Negative or non-safe coins in ${accId}: ${newAcc.coins} [${label}]`);
+          }
+          const pending = newAcc.pendingCoins ?? 0;
+          if (!Number.isSafeInteger(pending) || pending < 0) {
+            throw new Error(`MONETARY_CONSERVATION_ERROR: Negative or non-safe pendingCoins in ${accId}: ${pending} [${label}]`);
+          }
+        }
+        deltaC += newVal - oldVal;
+      }
+    }
+    const jobMap2 = gateway.cache.get("econ_job");
+    const draftJobMap2 = gateway.activeDraft?.dirtyRecords?.get("econ_job");
+    let deltaJ = 0;
+    if (draftJobMap2 && draftJobMap2.size > 0) {
+      for (const [jobId, newJob] of draftJobMap2.entries()) {
+        const oldJob = jobMap2?.get(jobId);
+        let oldEsc = 0;
+        if (oldJob && oldJob.status !== "CANCELLED" && oldJob.status !== "REFUNDED" && Array.isArray(oldJob.jobSlots)) {
+          for (const s of oldJob.jobSlots) {
+            if (s.status === "OPEN" || s.status === "FUNDED" || s.status === "ESCROWED") oldEsc += s.escrowCoins ?? 0;
+          }
+        }
+        let newEsc = 0;
+        if (newJob && newJob.status !== "CANCELLED" && newJob.status !== "REFUNDED" && Array.isArray(newJob.jobSlots)) {
+          for (const s of newJob.jobSlots) {
+            if (s.status === "OPEN" || s.status === "FUNDED" || s.status === "ESCROWED") newEsc += s.escrowCoins ?? 0;
+          }
+        }
+        deltaJ += newEsc - oldEsc;
+      }
+    }
+    const lotMap2 = gateway.cache.get("econ_lottery");
+    const draftLotMap2 = gateway.activeDraft?.dirtyRecords?.get("econ_lottery");
+    let deltaPot = 0;
+    let deltaReserved = 0;
+    let deltaClaims = 0;
+    if (draftLotMap2 && draftLotMap2.size > 0) {
+      for (const [lotId, newLot] of draftLotMap2.entries()) {
+        const oldLot = lotMap2?.get(lotId);
+        if (oldLot?.type === "ACTIVE_ROUND") {
+          deltaPot -= oldLot.potCoins ?? 0;
+          deltaReserved -= oldLot.reservedCoins ?? 0;
+        } else if (oldLot?.type === "WINNER_CLAIM" && oldLot.status === "PROTECTED") {
+          deltaClaims -= oldLot.prizeCoins ?? 0;
+        }
+        if (newLot?.type === "ACTIVE_ROUND") {
+          deltaPot += newLot.potCoins ?? 0;
+          deltaReserved += newLot.reservedCoins ?? 0;
+        } else if (newLot?.type === "WINNER_CLAIM" && newLot.status === "PROTECTED") {
+          deltaClaims += newLot.prizeCoins ?? 0;
+        }
+      }
+    }
+    const deltaL = deltaPot + deltaReserved + deltaClaims;
+    const baseTotals = baseRoot;
+    const baseB = (baseTotals.withdrawalBurnCoins ?? 0) + (baseTotals.marketTaxBurnCoins ?? 0) + (baseTotals.ticketBurnCoins ?? 0) + (baseTotals.otherFeeBurnCoins ?? 0);
+    const rootB = (root.withdrawalBurnCoins ?? 0) + (root.marketTaxBurnCoins ?? 0) + (root.ticketBurnCoins ?? 0) + (root.otherFeeBurnCoins ?? 0);
+    const deltaB = rootB - baseB;
+    const deltaR = (root.reserveDiamonds ?? 0) - (baseTotals.reserveDiamonds ?? 0);
+    const candC = gateway.verifiedAggregates.C + deltaC;
+    const candJ = gateway.verifiedAggregates.J + deltaJ;
+    const candL = gateway.verifiedAggregates.L + deltaL;
+    const candB = gateway.verifiedAggregates.B + deltaB;
+    const candR = gateway.verifiedAggregates.R + deltaR;
+    if (!Number.isSafeInteger(candC) || candC < 0 || !Number.isSafeInteger(candJ) || candJ < 0 || !Number.isSafeInteger(candL) || candL < 0 || !Number.isSafeInteger(candB) || candB < 0 || !Number.isSafeInteger(candR) || candR < 0) {
+      throw new Error(`MONETARY_CONSERVATION_ERROR: Non-safe integer in delta aggregates [${label}]`);
+    }
+    if (candJ !== (root.jobHeldCoins ?? 0)) {
+      throw new Error(`MONETARY_CONSERVATION_ERROR: Job escrow mismatch [${label}]: actual funded job slots(${candJ}) !== root.jobHeldCoins(${root.jobHeldCoins ?? 0})`);
+    }
+    const rootPot = root.lotteryPotCoins ?? 0;
+    const rootReserved = root.lotteryReservedCoins ?? 0;
+    const rootClaims = root.lotteryClaimsCoins ?? 0;
+    const expectedPot = (baseTotals.lotteryPotCoins ?? 0) + deltaPot;
+    const expectedReserved = (baseTotals.lotteryReservedCoins ?? 0) + deltaReserved;
+    const expectedClaims = (baseTotals.lotteryClaimsCoins ?? 0) + deltaClaims;
+    if (rootPot !== expectedPot) {
+      throw new Error(`MONETARY_CONSERVATION_ERROR: Lottery pot mismatch [${label}]: record(${expectedPot}) !== root(${rootPot})`);
+    }
+    if (rootReserved !== expectedReserved) {
+      throw new Error(`MONETARY_CONSERVATION_ERROR: Lottery reserved mismatch [${label}]: record(${expectedReserved}) !== root(${rootReserved})`);
+    }
+    if (rootClaims !== expectedClaims) {
+      throw new Error(`MONETARY_CONSERVATION_ERROR: Lottery claims mismatch [${label}]: record(${expectedClaims}) !== root(${rootClaims})`);
+    }
+    const candTotal = candC + candJ + candL + candB;
+    const candExpected = 10 * candR;
+    if (candTotal !== candExpected) {
+      throw new Error(`MONETARY_CONSERVATION_BROKEN [${label}]: C(${candC}) + J(${candJ}) + L(${candL}) + B(${candB}) = ${candTotal} !== 10 * R(${candR}) = ${candExpected}`);
+    }
+    return { C: candC, J: candJ, L: candL, B: candB, R: candR, totalLiabilities: candTotal };
+  }
+  let C = 0;
+  const accMap = gateway.cache.get("econ_acc");
+  const draftAccMap = gateway.activeDraft?.dirtyRecords?.get("econ_acc");
+  if (!draftAccMap || draftAccMap.size === 0) {
+    if (accMap) {
+      for (const [accId, rawAcc] of accMap.entries()) {
+        const acc = resolveAuthoritativeRecord(gateway, "econ_acc", accId, rawAcc);
+        if (!acc) continue;
+        if (!Number.isSafeInteger(acc.coins) || acc.coins < 0) {
+          throw new Error(`MONETARY_CONSERVATION_ERROR: Negative or non-safe coins in ${acc.accountId}: ${acc.coins} [${label}]`);
+        }
+        const pending = acc.pendingCoins ?? 0;
+        if (!Number.isSafeInteger(pending) || pending < 0) {
+          throw new Error(`MONETARY_CONSERVATION_ERROR: Negative or non-safe pendingCoins in ${acc.accountId}: ${pending} [${label}]`);
+        }
+        C += acc.coins + pending;
+      }
+    }
+  } else {
+    const allAccountIds = /* @__PURE__ */ new Set();
+    if (accMap) for (const k of accMap.keys()) allAccountIds.add(k);
+    for (const k of draftAccMap.keys()) allAccountIds.add(k);
+    for (const accId of allAccountIds) {
+      const rawAcc = draftAccMap.has(accId) ? draftAccMap.get(accId) : accMap?.get(accId);
+      const acc = resolveAuthoritativeRecord(gateway, "econ_acc", accId, rawAcc);
+      if (!acc) continue;
+      if (!Number.isSafeInteger(acc.coins) || acc.coins < 0) {
+        throw new Error(`MONETARY_CONSERVATION_ERROR: Negative or non-safe coins in ${acc.accountId}: ${acc.coins} [${label}]`);
+      }
+      const pending = acc.pendingCoins ?? 0;
+      if (!Number.isSafeInteger(pending) || pending < 0) {
+        throw new Error(`MONETARY_CONSERVATION_ERROR: Negative or non-safe pendingCoins in ${acc.accountId}: ${pending} [${label}]`);
+      }
+      C += acc.coins + pending;
+    }
+  }
+  if (!Number.isSafeInteger(C)) {
+    throw new Error(`MONETARY_CONSERVATION_ERROR: Non-safe integer total circulation C: ${C} [${label}]`);
+  }
+  let actualJobEscrow = 0;
+  const jobMap = gateway.cache.get("econ_job");
+  const draftJobMap = gateway.activeDraft?.dirtyRecords?.get("econ_job");
+  if (jobMap && jobMap.size > 0 || draftJobMap && draftJobMap.size > 0) {
+    if (!draftJobMap || draftJobMap.size === 0) {
+      if (jobMap) {
+        for (const [jobId, rawJob] of jobMap.entries()) {
+          const job = resolveAuthoritativeRecord(gateway, "econ_job", jobId, rawJob);
+          if (!job) continue;
+          if (job.status !== "CANCELLED" && job.status !== "REFUNDED") {
+            if (Array.isArray(job.jobSlots)) {
+              for (const slot of job.jobSlots) {
+                if (slot.status === "OPEN" || slot.status === "FUNDED" || slot.status === "ESCROWED") {
+                  const esc = slot.escrowCoins ?? 0;
+                  if (!Number.isSafeInteger(esc) || esc < 0) {
+                    throw new Error(`MONETARY_CONSERVATION_ERROR: Invalid escrowCoins in job ${job.jobId}: ${esc} [${label}]`);
+                  }
+                  actualJobEscrow += esc;
+                }
+              }
+            }
+          }
+        }
+      }
+    } else {
+      const allJobIds = /* @__PURE__ */ new Set();
+      if (jobMap) for (const k of jobMap.keys()) allJobIds.add(k);
+      for (const k of draftJobMap.keys()) allJobIds.add(k);
+      for (const jobId of allJobIds) {
+        const rawJob = draftJobMap.has(jobId) ? draftJobMap.get(jobId) : jobMap?.get(jobId);
+        const job = resolveAuthoritativeRecord(gateway, "econ_job", jobId, rawJob);
+        if (!job) continue;
+        if (job.status !== "CANCELLED" && job.status !== "REFUNDED") {
+          if (Array.isArray(job.jobSlots)) {
+            for (const slot of job.jobSlots) {
+              if (slot.status === "OPEN" || slot.status === "FUNDED" || slot.status === "ESCROWED") {
+                const esc = slot.escrowCoins ?? 0;
+                if (!Number.isSafeInteger(esc) || esc < 0) {
+                  throw new Error(`MONETARY_CONSERVATION_ERROR: Invalid escrowCoins in job ${job.jobId}: ${esc} [${label}]`);
+                }
+                actualJobEscrow += esc;
+              }
+            }
+          }
+        }
+      }
+    }
+    const rootJobHeld = root.jobHeldCoins ?? 0;
+    if (!Number.isSafeInteger(rootJobHeld) || rootJobHeld < 0) {
+      throw new Error(`MONETARY_CONSERVATION_ERROR: Invalid root.jobHeldCoins: ${rootJobHeld} [${label}]`);
+    }
+    if (actualJobEscrow !== rootJobHeld) {
+      throw new Error(
+        `MONETARY_CONSERVATION_ERROR: Job escrow mismatch [${label}]: actual funded job slots(${actualJobEscrow}) !== root.jobHeldCoins(${rootJobHeld})`
+      );
+    }
+  }
+  const J = root.jobHeldCoins ?? 0;
+  const lotMap = gateway.cache.get("econ_lottery");
+  const draftLotMap = gateway.activeDraft?.dirtyRecords?.get("econ_lottery");
+  if (lotMap && lotMap.size > 0 || draftLotMap && draftLotMap.size > 0) {
+    let recPot = 0;
+    let recReserved = 0;
+    let recClaims = 0;
+    if (!draftLotMap || draftLotMap.size === 0) {
+      if (lotMap) {
+        for (const [recId, rawRec] of lotMap.entries()) {
+          const rec = resolveAuthoritativeRecord(gateway, "econ_lottery", recId, rawRec);
+          if (!rec) continue;
+          if (rec.type === "ACTIVE_ROUND") {
+            if (!Number.isSafeInteger(rec.potCoins ?? 0) || (rec.potCoins ?? 0) < 0 || !Number.isSafeInteger(rec.reservedCoins ?? 0) || (rec.reservedCoins ?? 0) < 0) throw new Error("MONETARY_CONSERVATION_ERROR: Invalid lottery record component");
+            recPot += rec.potCoins ?? 0;
+            recReserved += rec.reservedCoins ?? 0;
+          } else if (rec.type === "WINNER_CLAIM" && rec.status === "PROTECTED") {
+            const prize = rec.prizeCoins ?? 0;
+            if (!Number.isSafeInteger(prize) || prize < 0) {
+              throw new Error(`MONETARY_CONSERVATION_ERROR: Invalid prizeCoins in claim ${rec.claimId}: ${prize} [${label}]`);
+            }
+            recClaims += prize;
+          }
+        }
+      }
+    } else {
+      const allLotKeys = /* @__PURE__ */ new Set();
+      if (lotMap) for (const k of lotMap.keys()) allLotKeys.add(k);
+      for (const k of draftLotMap.keys()) allLotKeys.add(k);
+      for (const lotKey of allLotKeys) {
+        const rawRec = draftLotMap.has(lotKey) ? draftLotMap.get(lotKey) : lotMap?.get(lotKey);
+        const rec = resolveAuthoritativeRecord(gateway, "econ_lottery", lotKey, rawRec);
+        if (!rec) continue;
+        if (rec.type === "ACTIVE_ROUND") {
+          if (!Number.isSafeInteger(rec.potCoins ?? 0) || (rec.potCoins ?? 0) < 0 || !Number.isSafeInteger(rec.reservedCoins ?? 0) || (rec.reservedCoins ?? 0) < 0) throw new Error("MONETARY_CONSERVATION_ERROR: Invalid lottery record component");
+          recPot += rec.potCoins ?? 0;
+          recReserved += rec.reservedCoins ?? 0;
+        } else if (rec.type === "WINNER_CLAIM" && rec.status === "PROTECTED") {
+          const prize = rec.prizeCoins ?? 0;
+          if (!Number.isSafeInteger(prize) || prize < 0) {
+            throw new Error(`MONETARY_CONSERVATION_ERROR: Invalid prizeCoins in claim ${rec.claimId}: ${prize} [${label}]`);
+          }
+          recClaims += prize;
+        }
+      }
+    }
+    const rootPot = root.lotteryPotCoins ?? 0;
+    const rootReserved = root.lotteryReservedCoins ?? 0;
+    const rootClaims = root.lotteryClaimsCoins ?? 0;
+    if (recPot !== rootPot) {
+      throw new Error(`MONETARY_CONSERVATION_ERROR: Lottery pot mismatch [${label}]: record(${recPot}) !== root(${rootPot})`);
+    }
+    if (recReserved !== rootReserved) {
+      throw new Error(`MONETARY_CONSERVATION_ERROR: Lottery reserved mismatch [${label}]: record(${recReserved}) !== root(${rootReserved})`);
+    }
+    if (recClaims !== rootClaims) {
+      throw new Error(`MONETARY_CONSERVATION_ERROR: Lottery claims mismatch [${label}]: record(${recClaims}) !== root(${rootClaims})`);
+    }
+  }
+  const pot = root.lotteryPotCoins ?? 0;
+  const reserved = root.lotteryReservedCoins ?? 0;
+  const claims = root.lotteryClaimsCoins ?? 0;
+  if (!Number.isSafeInteger(pot) || !Number.isSafeInteger(reserved) || !Number.isSafeInteger(claims)) {
+    throw new Error(`MONETARY_CONSERVATION_ERROR: Non-safe integer lottery fields in root [${label}]`);
+  }
+  const L = pot + reserved + claims;
+  if (pot < 0 || reserved < 0 || claims < 0 || !Number.isSafeInteger(root.jobHeldCoins ?? 0) || (root.jobHeldCoins ?? 0) < 0) {
+    throw new Error(`MONETARY_CONSERVATION_ERROR: Negative or invalid escrow component [${label}]`);
+  }
+  const wBurn = root.withdrawalBurnCoins ?? 0;
+  const mBurn = root.marketTaxBurnCoins ?? 0;
+  const tBurn = root.ticketBurnCoins ?? 0;
+  const oBurn = root.otherFeeBurnCoins ?? 0;
+  if (!Number.isSafeInteger(wBurn) || wBurn < 0 || !Number.isSafeInteger(mBurn) || mBurn < 0 || !Number.isSafeInteger(tBurn) || tBurn < 0 || !Number.isSafeInteger(oBurn) || oBurn < 0) {
+    throw new Error(`MONETARY_CONSERVATION_ERROR: Non-safe integer burn counters in root [${label}]`);
+  }
+  const B = wBurn + mBurn + tBurn + oBurn;
+  const R = root.reserveDiamonds ?? 0;
+  if (!Number.isSafeInteger(R) || R < 0) {
+    throw new Error(`MONETARY_CONSERVATION_ERROR: Non-safe integer reserveDiamonds in root: ${R} [${label}]`);
+  }
+  const holdMap = gateway.cache.get("econ_hold");
+  const dirtyHolds = gateway.activeDraft?.dirtyRecords?.get("econ_hold");
+  const holdKeys = /* @__PURE__ */ new Set([...holdMap?.keys() ?? [], ...dirtyHolds?.keys() ?? []]);
+  let H = 0;
+  for (const key of holdKeys) {
+    const raw = dirtyHolds?.has(key) ? dirtyHolds.get(key) : holdMap?.get(key);
+    const hold = resolveAuthoritativeRecord(gateway, "econ_hold", key, raw);
+    if (!hold) continue;
+    if (!["HELD", "SETTLED"].includes(hold.status) || !Number.isSafeInteger(hold.coins) || hold.coins < 0 || hold.status === "SETTLED" && hold.coins !== 0) throw new Error(`MONETARY_CONSERVATION_ERROR: Invalid public hold ${key}`);
+    if (hold.status === "HELD") H += hold.coins;
+    if (!Number.isSafeInteger(H)) throw new Error("MONETARY_CONSERVATION_ERROR: Public hold total overflow");
+  }
+  if (H !== (root.publicHeldCoins ?? 0)) throw new Error("MONETARY_CONSERVATION_ERROR: Public holds mismatch");
+  const totalLiabilities = C + J + L + H + B;
+  const expectedTotal = 10 * R;
+  if (![C, J, L, B, totalLiabilities, expectedTotal].every(Number.isSafeInteger)) throw new Error("MONETARY_CONSERVATION_ERROR: Total overflow");
+  if (totalLiabilities !== expectedTotal) {
+    throw new Error(
+      `MONETARY_CONSERVATION_BROKEN [${label}]: C(${C}) + J(${J}) + L(${L}) + B(${B}) = ${totalLiabilities} !== 10 * R(${R}) = ${expectedTotal}`
+    );
+  }
+  return { C, J, L, B, R, totalLiabilities };
+}
+var StorageGateway = class _StorageGateway {
+  /**
+   * @param {{
+   *   loadShard: (k: string) => string | null,
+   *   saveShard: (k: string, v: string) => void,
+   *   deleteShard?: (k: string) => void,
+   *   listShardKeys?: (prefix: string) => string[]
+   * }} storagePort
+   * @param {object} [options]
+   */
+  constructor(storagePort, options = {}) {
+    this.storagePort = storagePort;
+    this.fence = new ExecutionFence();
+    this.keyAllocator = new MonotonicKeyAllocator(options.initialSeqHWM ?? 0);
+    this.activeMeta = null;
+    this.activeMasterRoot = null;
+    this.previousMasterRoot = null;
+    this.cache = /* @__PURE__ */ new Map();
+    for (const prefix of CATEGORY_PREFIXES) {
+      this.cache.set(prefix, /* @__PURE__ */ new Map());
+    }
+    this.activeDraft = null;
+    this.verifiedAggregates = null;
+  }
+  _recomputeAggregates() {
+    return measured("aggregate_rebuild", () => {
+      let C = 0;
+      const accMap = this.cache.get("econ_acc");
+      if (accMap) {
+        for (const [accId, rawAcc] of accMap.entries()) {
+          const acc = resolveAuthoritativeRecord(this, "econ_acc", accId, rawAcc);
+          if (!acc) continue;
+          C += (acc.coins ?? 0) + (acc.pendingCoins ?? 0);
+        }
+      }
+      let J = 0;
+      const jobMap = this.cache.get("econ_job");
+      if (jobMap) {
+        for (const [jobId, rawJob] of jobMap.entries()) {
+          const job = resolveAuthoritativeRecord(this, "econ_job", jobId, rawJob);
+          if (!job || job.status === "CANCELLED" || job.status === "REFUNDED") continue;
+          if (Array.isArray(job.jobSlots)) {
+            for (const s of job.jobSlots) {
+              if (s.status === "OPEN" || s.status === "FUNDED" || s.status === "ESCROWED") {
+                J += s.escrowCoins ?? 0;
+              }
+            }
+          }
+        }
+      }
+      let L = 0;
+      const lotMap = this.cache.get("econ_lottery");
+      if (lotMap) {
+        for (const [recId, rawLot] of lotMap.entries()) {
+          const rec = resolveAuthoritativeRecord(this, "econ_lottery", recId, rawLot);
+          if (!rec) continue;
+          if (rec.type === "ACTIVE_ROUND") {
+            if (!Number.isSafeInteger(rec.potCoins ?? 0) || (rec.potCoins ?? 0) < 0 || !Number.isSafeInteger(rec.reservedCoins ?? 0) || (rec.reservedCoins ?? 0) < 0) throw new Error("MONETARY_CONSERVATION_ERROR: Invalid lottery record component");
+            L += (rec.potCoins ?? 0) + (rec.reservedCoins ?? 0);
+          } else if (rec.type === "WINNER_CLAIM" && rec.status === "PROTECTED") {
+            L += rec.prizeCoins ?? 0;
+          }
+        }
+      }
+      const totals = this.getTotals();
+      const B = (totals.withdrawalBurnCoins ?? 0) + (totals.marketTaxBurnCoins ?? 0) + (totals.ticketBurnCoins ?? 0) + (totals.otherFeeBurnCoins ?? 0);
+      const R = totals.reserveDiamonds ?? 0;
+      const revision = this.activeMasterRoot?.generation ?? 0;
+      this.verifiedAggregates = { revision, C, J, L, B, R };
+      return this.verifiedAggregates;
+    });
+  }
+  getFence() {
+    return this.fence;
+  }
+  getKeyAllocator() {
+    return this.keyAllocator;
+  }
+  getActiveMasterRoot() {
+    return this.activeMasterRoot;
+  }
+  getPreviousMasterRoot() {
+    return this.previousMasterRoot;
+  }
+  getActiveMeta() {
+    return this.activeMeta;
+  }
+  assertConservation(label = "") {
+    return assertMonetaryConservation(this, label);
+  }
+  /**
+   * Initializes gateway from an existing master root and meta pointer,
+   * warming up in-memory cache with deep-frozen records.
+   * @param {object} masterRoot
+   * @param {object} meta
+   * @param {object | null} [previousMasterRoot=null]
+   */
+  initFromRoot(masterRoot, meta, previousMasterRoot = null) {
+    this.fence.assertNotFenced();
+    if (!masterRoot || typeof masterRoot !== "object") {
+      throw new TypeError("STORAGE_ERROR: Invalid masterRoot provided to initFromRoot");
+    }
+    if (!meta || typeof meta !== "object") {
+      throw new TypeError("STORAGE_ERROR: Invalid meta provided to initFromRoot");
+    }
+    if (meta.currentRootKey) {
+      if (masterRoot.pageKey && masterRoot.pageKey !== meta.currentRootKey) {
+        throw new Error(
+          `STORAGE_ERROR: Master root pageKey mismatch (expected '${meta.currentRootKey}', got '${masterRoot.pageKey}')`
+        );
+      }
+      if (masterRoot.currentRootKey && masterRoot.currentRootKey !== meta.currentRootKey) {
+        throw new Error(
+          `STORAGE_ERROR: Master root currentRootKey mismatch (expected '${meta.currentRootKey}', got '${masterRoot.currentRootKey}')`
+        );
+      }
+      if (!Object.isFrozen(masterRoot) && masterRoot.pageKey !== meta.currentRootKey) {
+        masterRoot.pageKey = meta.currentRootKey;
+      }
+    }
+    if (previousMasterRoot && meta.previousRootKey) {
+      if (previousMasterRoot.pageKey && previousMasterRoot.pageKey !== meta.previousRootKey) {
+        throw new Error(
+          `STORAGE_ERROR: Previous master root pageKey mismatch (expected '${meta.previousRootKey}', got '${previousMasterRoot.pageKey}')`
+        );
+      }
+      if (previousMasterRoot.currentRootKey && previousMasterRoot.currentRootKey !== meta.previousRootKey) {
+        throw new Error(
+          `STORAGE_ERROR: Previous master root currentRootKey mismatch (expected '${meta.previousRootKey}', got '${previousMasterRoot.currentRootKey}')`
+        );
+      }
+      if (!Object.isFrozen(previousMasterRoot) && previousMasterRoot.pageKey !== meta.previousRootKey) {
+        previousMasterRoot.pageKey = meta.previousRootKey;
+      }
+    }
+    this.activeMasterRoot = deepFreeze3(masterRoot);
+    this.activeMeta = deepFreeze3(meta);
+    this.previousMasterRoot = previousMasterRoot ? deepFreeze3(previousMasterRoot) : null;
+    this.keyAllocator.advanceSeqHWM(masterRoot.seqHWM || 0);
+    if (previousMasterRoot && previousMasterRoot.seqHWM) {
+      this.keyAllocator.advanceSeqHWM(previousMasterRoot.seqHWM);
+    }
+    for (const prefix of CATEGORY_PREFIXES) {
+      const catDesc = masterRoot.categoryRoots ? masterRoot.categoryRoots[prefix] : null;
+      const catMap = /* @__PURE__ */ new Map();
+      if (catDesc && catDesc.pageKey) {
+        const rawEntries = scanAllEntriesInTree(this.storagePort, catDesc);
+        for (const entry of rawEntries) {
+          let record = entry.data;
+          if (entry.isSegmented) {
+            record = reassembleSegmentedRecord(entry, this.storagePort);
+          }
+          catMap.set(entry.key, deepFreeze3(record));
+        }
+      }
+      this.cache.set(prefix, catMap);
+    }
+    if (!FOCUSED_OPTIMIZATIONS.enabled || COW_OPTIMIZATIONS.factorE) this._recomputeAggregates();
+    else this.verifiedAggregates = null;
+  }
+  /**
+   * Recovers gateway state from storagePort using authoritative econ_meta pointer.
+   * Warms up in-memory cache and rehydrates active and previous master roots.
+   * @returns {{ meta: object, masterRoot: object, previousMasterRoot: object | null } | null}
+   */
+  recover() {
+    this.fence.assertNotFenced();
+    const recovered = recoverPublicationState(this.storagePort);
+    if (!recovered) {
+      return null;
+    }
+    this.initFromRoot(recovered.masterRoot, recovered.meta, recovered.previousMasterRoot);
+    return recovered;
+  }
+  /**
+   * Static helper to create and recover a StorageGateway in one step.
+   * @param {object} storagePort
+   * @param {object} [options={}]
+   * @returns {StorageGateway | null}
+   */
+  static recover(storagePort, options = {}) {
+    const gw = new _StorageGateway(storagePort, options);
+    const rec = gw.recover();
+    if (!rec) return null;
+    return gw;
+  }
+  /**
+   * Initializes a fresh database with the provided initial dataset.
+   * @param {number} generation
+   * @param {Record<string, any[]>} initialCategories
+   * @param {object} totals
+   * @returns {{ meta: object, masterRoot: object }}
+   */
+  initFresh(generation, initialCategories, totals) {
+    this.fence.assertNotFenced();
+    const candidatePages = [];
+    const categoryRoots = {};
+    for (const prefix of CATEGORY_PREFIXES) {
+      const records = initialCategories[prefix] || [];
+      const treeEntries = [];
+      for (const rec of records) {
+        const recordKey = this._extractRecordKey(prefix, rec);
+        const clonedRec = JSON.parse(JSON.stringify(rec));
+        COW_COUNTERS.encodeCount++;
+        const encodedPayload = JSON.stringify(clonedRec);
+        const encodedBytes = utf8ByteLength(encodedPayload);
+        if (encodedBytes > COW_CONSTANTS.MAX_SEGMENT_BYTES) {
+          const { descriptor, segmentPages } = segmentRecord(
+            recordKey,
+            clonedRec,
+            generation,
+            this.keyAllocator,
+            null,
+            null,
+            { encodedPayload, byteLength: encodedBytes }
+          );
+          for (const sp of segmentPages) candidatePages.push(sp);
+          treeEntries.push(descriptor);
+        } else {
+          const entryObj = { key: recordKey, data: clonedRec };
+          Object.defineProperty(entryObj, "_bytes", {
+            value: 18 + utf8ByteLength(recordKey) + encodedBytes,
+            writable: false,
+            enumerable: false,
+            configurable: true
+          });
+          treeEntries.push(entryObj);
+        }
+      }
+      const catDesc = buildTreeFromEntries(prefix, generation, treeEntries, this.keyAllocator, candidatePages);
+      categoryRoots[prefix] = catDesc;
+    }
+    const seqHWM = this.keyAllocator.getSeqHWM();
+    const masterRoot = {
+      type: "master_root",
+      schemaVersion: COW_CONSTANTS.SCHEMA_VERSION,
+      layout: COW_CONSTANTS.LAYOUT_DISCRIMINATOR,
+      generation,
+      seqHWM,
+      reserveDiamonds: totals.reserveDiamonds ?? 0,
+      withdrawalBurnCoins: totals.withdrawalBurnCoins ?? 0,
+      marketTaxBurnCoins: totals.marketTaxBurnCoins ?? 0,
+      ticketBurnCoins: totals.ticketBurnCoins ?? 0,
+      otherFeeBurnCoins: totals.otherFeeBurnCoins ?? 0,
+      jobHeldCoins: totals.jobHeldCoins ?? 0,
+      lotteryPotCoins: totals.lotteryPotCoins ?? 0,
+      lotteryReservedCoins: totals.lotteryReservedCoins ?? 0,
+      lotteryClaimsCoins: totals.lotteryClaimsCoins ?? 0,
+      publicHeldCoins: totals.publicHeldCoins ?? 0,
+      marketTaxSplitBit: totals.marketTaxSplitBit ?? 0,
+      categoryRoots,
+      timestamp: Date.now(),
+      phase: "FINAL"
+    };
+    const encoded = createEncodedRoot(masterRoot, this.keyAllocator, generation);
+    const pubResult = publishCandidateRoot(
+      this.storagePort,
+      encoded.candidate,
+      encoded.rootKey,
+      candidatePages,
+      null,
+      this.fence,
+      { rootRaw: encoded.rootRaw, rootBytes: encoded.rootBytes, rootChecksum: encoded.rootChecksum }
+    );
+    if (pubResult.outcome !== PUBLICATION_OUTCOMES.COMMITTED) {
+      throw new Error(`Failed to initialize fresh COW store: outcome ${pubResult.outcome}`);
+    }
+    this.initFromRoot(encoded.candidate, pubResult.meta);
+    return { meta: this.activeMeta, masterRoot: this.activeMasterRoot };
+  }
+  /**
+   * Incremental async boot builder that publishes pages in tick-metered batches,
+   * yielding only outside transactions and fencing execution until verified and complete.
+   * Eliminates Bedrock script watchdog timeouts for 256 accounts.
+   *
+   * @param {number} generation
+   * @param {Record<string, any[]>} initialCategories
+   * @param {object} totals
+   * @param {object} [options]
+   * @param {(ticks: number) => Promise<void>} [options.sleepTicks]
+   * @param {(progress: object) => void} [options.onProgress]
+   * @param {number} [options.publishBatchSize=16]
+   * @returns {Promise<{ meta: object, masterRoot: object }>}
+   */
+  async initFreshChunked(generation, initialCategories, totals, options = {}) {
+    this.fence.fence("BOOTSTRAP_IN_PROGRESS");
+    const sleepFn = options.sleepTicks || (async () => {
+    });
+    const progressFn = options.onProgress || (() => {
+    });
+    const batchSize = options.publishBatchSize || 16;
+    const categoryRoots = {};
+    progressFn({ event: "boot_builder_start", generation });
+    for (const prefix of CATEGORY_PREFIXES) {
+      const records = initialCategories[prefix] || [];
+      const treeEntries = [];
+      const stagedSegmentPages = [];
+      for (let rIdx = 0; rIdx < records.length; rIdx++) {
+        const rec = records[rIdx];
+        const recordKey = this._extractRecordKey(prefix, rec);
+        const clonedRec = JSON.parse(JSON.stringify(rec));
+        COW_COUNTERS.encodeCount++;
+        const encodedPayload = JSON.stringify(clonedRec);
+        const encodedBytes = utf8ByteLength(encodedPayload);
+        if (encodedBytes > COW_CONSTANTS.MAX_SEGMENT_BYTES) {
+          const { descriptor, segmentPages } = segmentRecord(
+            recordKey,
+            clonedRec,
+            generation,
+            this.keyAllocator,
+            null,
+            null,
+            { encodedPayload, byteLength: encodedBytes }
+          );
+          Object.defineProperty(descriptor, "_fullRecord", {
+            value: clonedRec,
+            writable: false,
+            enumerable: false,
+            configurable: true
+          });
+          for (const sp of segmentPages) stagedSegmentPages.push(sp);
+          treeEntries.push(descriptor);
+        } else {
+          const entryObj = { key: recordKey, data: clonedRec };
+          Object.defineProperty(entryObj, "_bytes", {
+            value: 18 + utf8ByteLength(recordKey) + encodedBytes,
+            writable: false,
+            enumerable: false,
+            configurable: true
+          });
+          treeEntries.push(entryObj);
+        }
+        if (records.length > 50 && (rIdx + 1) % 50 === 0) {
+          await sleepFn(1);
+        }
+      }
+      const catMap = this.cache.get(prefix);
+      catMap.clear();
+      const catDesc = await buildTreeFromEntriesChunked(
+        prefix,
+        generation,
+        treeEntries,
+        this.keyAllocator,
+        this.storagePort,
+        {
+          sleepTicks: sleepFn,
+          onProgress: progressFn,
+          batchSize,
+          hydrateCache: catMap,
+          stagedSegmentPages
+        }
+      );
+      categoryRoots[prefix] = catDesc;
+      await sleepFn(1);
+    }
+    const seqHWM = this.keyAllocator.getSeqHWM();
+    const masterRoot = {
+      type: "master_root",
+      schemaVersion: COW_CONSTANTS.SCHEMA_VERSION,
+      layout: COW_CONSTANTS.LAYOUT_DISCRIMINATOR,
+      generation,
+      seqHWM,
+      reserveDiamonds: totals.reserveDiamonds ?? 0,
+      withdrawalBurnCoins: totals.withdrawalBurnCoins ?? 0,
+      marketTaxBurnCoins: totals.marketTaxBurnCoins ?? 0,
+      ticketBurnCoins: totals.ticketBurnCoins ?? 0,
+      otherFeeBurnCoins: totals.otherFeeBurnCoins ?? 0,
+      jobHeldCoins: totals.jobHeldCoins ?? 0,
+      lotteryPotCoins: totals.lotteryPotCoins ?? 0,
+      lotteryReservedCoins: totals.lotteryReservedCoins ?? 0,
+      lotteryClaimsCoins: totals.lotteryClaimsCoins ?? 0,
+      publicHeldCoins: totals.publicHeldCoins ?? 0,
+      marketTaxSplitBit: totals.marketTaxSplitBit ?? 0,
+      categoryRoots,
+      timestamp: Date.now(),
+      phase: "FINAL"
+    };
+    const encoded = createEncodedRoot(masterRoot, this.keyAllocator, generation);
+    this.fence.clearFence();
+    const pubResult = publishCandidateRoot(
+      this.storagePort,
+      encoded.candidate,
+      encoded.rootKey,
+      [],
+      // candidatePages already written and verified
+      null,
+      this.fence,
+      { rootRaw: encoded.rootRaw, rootBytes: encoded.rootBytes, rootChecksum: encoded.rootChecksum }
+    );
+    if (pubResult.outcome !== PUBLICATION_OUTCOMES.COMMITTED) {
+      this.fence.fence(`BOOTSTRAP_FAILED: outcome ${pubResult.outcome}`);
+      throw new Error(`Failed to initialize fresh chunked COW store: outcome ${pubResult.outcome}`);
+    }
+    this.activeMasterRoot = deepFreeze3(encoded.candidate);
+    this.activeMeta = deepFreeze3(pubResult.meta);
+    this.keyAllocator.advanceSeqHWM(encoded.candidate.seqHWM || 0);
+    if (!FOCUSED_OPTIMIZATIONS.enabled || COW_OPTIMIZATIONS.factorE) this._recomputeAggregates();
+    else this.verifiedAggregates = null;
+    this.fence.clearFence();
+    progressFn({ event: "boot_builder_complete", rootKey: encoded.rootKey, generation });
+    return { meta: this.activeMeta, masterRoot: this.activeMasterRoot };
+  }
+  _extractRecordKey(prefix, record) {
+    if (!record || typeof record !== "object") {
+      throw new TypeError(`Cannot extract key from invalid record in ${prefix}`);
+    }
+    let key = null;
+    switch (prefix) {
+      case "econ_acc":
+        key = record.accountId;
+        break;
+      case "econ_stl":
+        key = record.stallId;
+        break;
+      case "econ_lot":
+        key = record.lotId;
+        break;
+      case "econ_rec":
+        key = record.recoveryId;
+        break;
+      case "econ_op":
+        key = record.opId;
+        break;
+      case "econ_job":
+        key = record.jobId;
+        break;
+      case "econ_hold":
+        key = record.holdId;
+        break;
+      case "econ_tpl":
+        key = record.templateId;
+        break;
+      case "econ_sale":
+        key = record.saleId || record.receiptId;
+        break;
+      case "econ_ret":
+        key = record.manifestId;
+        break;
+      case "econ_lottery":
+        key = record.ticketId || record.claimId || (record.roundId !== void 0 ? `round_${record.roundId}` : null) || record.entityKey || record.id || record.key;
+        break;
+      default:
+        key = record.id || record.key;
+        break;
+    }
+    if (!key || typeof key !== "string") {
+      throw new TypeError(`Record in ${prefix} missing required unique identifier string key: ${JSON.stringify(record).slice(0, 80)}`);
+    }
+    return key;
+  }
+  /**
+   * Retrieves a record by category and key (returns deep-frozen cached object).
+   * Falls back to verified lookup from storage tree on cache miss, preventing
+   * a cold or partial cache from silently returning null for an existing account.
+   * @param {string} prefix
+   * @param {string} key
+   * @returns {any | null}
+   */
+  getRecord(prefix, key) {
+    if (this.activeDraft) {
+      if (this.activeDraft.dirtyRecords.has(prefix)) {
+        const draftCat = this.activeDraft.dirtyRecords.get(prefix);
+        if (draftCat.has(key)) {
+          return draftCat.get(key);
+        }
+      }
+      if (this.activeDraft.intentRecords.has(prefix)) {
+        const intentCat = this.activeDraft.intentRecords.get(prefix);
+        if (intentCat.has(key)) {
+          return intentCat.get(key);
+        }
+      }
+    }
+    const catMap = this.cache.get(prefix);
+    if (catMap && catMap.has(key)) {
+      let cached = catMap.get(key);
+      if (cached && cached.isSegmented) {
+        cached = deepFreeze3(reassembleSegmentedRecord(cached, this.storagePort));
+        catMap.set(key, cached);
+      }
+      return cached;
+    }
+    const root = this.activeDraft?.intentRoot || this.activeMasterRoot;
+    if (root && root.categoryRoots && root.categoryRoots[prefix]) {
+      const catDesc = root.categoryRoots[prefix];
+      const entry = lookupRecordInTree(this.storagePort, catDesc, key);
+      if (entry) {
+        let record = entry.data;
+        if (entry.isSegmented) {
+          record = reassembleSegmentedRecord(entry, this.storagePort);
+        }
+        const frozen = deepFreeze3(record);
+        if (catMap) {
+          catMap.set(key, frozen);
+        }
+        return frozen;
+      }
+    }
+    return null;
+  }
+  getAccount(accountId) {
+    return this.getRecord("econ_acc", accountId);
+  }
+  getStall(stallId) {
+    return this.getRecord("econ_stl", stallId);
+  }
+  getLot(lotId) {
+    return this.getRecord("econ_lot", lotId);
+  }
+  getJob(jobId) {
+    return this.getRecord("econ_job", jobId);
+  }
+  getSale(saleId) {
+    return this.getRecord("econ_sale", saleId);
+  }
+  getTotals() {
+    const root = this.activeDraft?.totals || this.activeMasterRoot;
+    if (!root) {
+      return {
+        reserveDiamonds: 0,
+        withdrawalBurnCoins: 0,
+        marketTaxBurnCoins: 0,
+        ticketBurnCoins: 0,
+        otherFeeBurnCoins: 0,
+        jobHeldCoins: 0,
+        lotteryPotCoins: 0,
+        lotteryReservedCoins: 0,
+        lotteryClaimsCoins: 0,
+        publicHeldCoins: 0,
+        marketTaxSplitBit: 0
+      };
+    }
+    return {
+      reserveDiamonds: root.reserveDiamonds,
+      withdrawalBurnCoins: root.withdrawalBurnCoins,
+      marketTaxBurnCoins: root.marketTaxBurnCoins,
+      ticketBurnCoins: root.ticketBurnCoins,
+      otherFeeBurnCoins: root.otherFeeBurnCoins,
+      jobHeldCoins: root.jobHeldCoins,
+      lotteryPotCoins: root.lotteryPotCoins,
+      lotteryReservedCoins: root.lotteryReservedCoins,
+      lotteryClaimsCoins: root.lotteryClaimsCoins,
+      publicHeldCoins: root.publicHeldCoins ?? 0,
+      marketTaxSplitBit: root.marketTaxSplitBit
+    };
+  }
+  /**
+   * Begins an isolated per-transaction dirty draft with distinct monotonic generations
+   * for INTENT and FINAL commits.
+   * @param {number} genIntent
+   * @param {number} [genFinal]
+   */
+  beginTransactionDraft(genIntent, genFinal) {
+    this.fence.assertNotFenced();
+    if (this.activeDraft) {
+      throw new Error("STORAGE_ERROR: Cannot begin transaction draft; transaction already active");
+    }
+    const intentGen = Number.isSafeInteger(genIntent) ? genIntent : 1;
+    const finalGen = Number.isSafeInteger(genFinal) ? genFinal : intentGen + 1;
+    if (finalGen <= intentGen) {
+      throw new Error(`STORAGE_ERROR: genFinal (${finalGen}) must be strictly greater than genIntent (${intentGen})`);
+    }
+    this.activeDraft = {
+      genIntent: intentGen,
+      genFinal: finalGen,
+      dirtyRecords: /* @__PURE__ */ new Map(),
+      // Staged for FINAL
+      intentRecords: /* @__PURE__ */ new Map(),
+      // Staged for INTENT (e.g. econ_op intent journal)
+      preEncoded: /* @__PURE__ */ new Map(),
+      // Cached { raw, byteLength } for staged records
+      totals: { ...this.getTotals() },
+      // Final totals
+      intentTotals: { ...this.getTotals() },
+      // Intent totals (unchanged balances)
+      intentCommitted: false,
+      intentRoot: null,
+      intentRootKey: null,
+      intentPages: []
+    };
+  }
+  /**
+   * Stages a mutation specifically for the INTENT commit (e.g. econ_op intent journal).
+   * External input is cloned and deep-frozen to guarantee alias immutability.
+   * @param {string} prefix
+   * @param {string} key
+   * @param {any | null} record
+   */
+  stageIntentRecord(prefix, key, record) {
+    if (!this.activeDraft) {
+      throw new Error("STORAGE_ERROR: No active transaction draft");
+    }
+    if (!this.activeDraft.intentRecords.has(prefix)) {
+      this.activeDraft.intentRecords.set(prefix, /* @__PURE__ */ new Map());
+    }
+    if (record === null) {
+      this.activeDraft.intentRecords.get(prefix).set(key, null);
+      this.activeDraft.preEncoded?.delete(`intent:${prefix}:${key}`);
+      return;
+    }
+    COW_COUNTERS.encodeCount++;
+    const raw = JSON.stringify(record);
+    const byteLength = utf8ByteLength(raw);
+    let cloned;
+    if (COW_OPTIMIZATIONS.factorB && isGatewayOwnedImmutable(record)) {
+      cloned = record;
+    } else {
+      cloned = deepFreeze3(JSON.parse(raw));
+    }
+    this.activeDraft.intentRecords.get(prefix).set(key, cloned);
+    this.activeDraft.preEncoded?.set(`intent:${prefix}:${key}`, { raw, byteLength });
+  }
+  /**
+   * Updates monetary totals for the INTENT commit (e.g. pending liabilities).
+   * @param {Partial<object>} totalsDelta
+   */
+  stageIntentTotals(totalsDelta) {
+    if (!this.activeDraft) {
+      throw new Error("STORAGE_ERROR: No active transaction draft");
+    }
+    Object.assign(this.activeDraft.intentTotals, totalsDelta);
+  }
+  /**
+   * Stages a mutation in the active draft context for FINAL commit.
+   * External input is cloned and deep-frozen to guarantee alias immutability.
+   * @param {string} prefix
+   * @param {string} key
+   * @param {any | null} record
+   */
+  stageRecord(prefix, key, record) {
+    if (!this.activeDraft) {
+      throw new Error("STORAGE_ERROR: No active transaction draft");
+    }
+    if (!this.activeDraft.dirtyRecords.has(prefix)) {
+      this.activeDraft.dirtyRecords.set(prefix, /* @__PURE__ */ new Map());
+    }
+    if (record === null) {
+      this.activeDraft.dirtyRecords.get(prefix).set(key, null);
+      this.activeDraft.preEncoded?.delete(`final:${prefix}:${key}`);
+      return;
+    }
+    COW_COUNTERS.encodeCount++;
+    const raw = JSON.stringify(record);
+    const byteLength = utf8ByteLength(raw);
+    let cloned;
+    if (COW_OPTIMIZATIONS.factorB && isGatewayOwnedImmutable(record)) {
+      cloned = record;
+    } else {
+      cloned = deepFreeze3(JSON.parse(raw));
+    }
+    this.activeDraft.dirtyRecords.get(prefix).set(key, cloned);
+    this.activeDraft.preEncoded?.set(`final:${prefix}:${key}`, { raw, byteLength });
+  }
+  /**
+   * Updates monetary / balance conservation totals in draft for FINAL commit.
+   * @param {Partial<object>} totalsDelta
+   */
+  stageTotals(totalsDelta) {
+    if (!this.activeDraft) {
+      throw new Error("STORAGE_ERROR: No active transaction draft");
+    }
+    Object.assign(this.activeDraft.totals, totalsDelta);
+  }
+  /**
+   * Synchronous Commit 1 (INTENT Generation Commit):
+   * Copies changed paths for dirty intent records (e.g. op journal), builds candidate intent master root,
+   * writes child pages, and publishes stable pointer econ_meta LAST with verified 3-way readback.
+   * Balances remain unchanged (no half-applied financial effects).
+   * @param {object} [options]
+   * @returns {{ outcome: string, writtenKeys: string[], intentRootKey: string, meta?: object, timing?: object }}
+   */
+  commitIntent(options = {}) {
+    this.fence.assertNotFenced();
+    if (!this.activeDraft) {
+      throw new Error("STORAGE_ERROR: No active transaction draft to commit intent");
+    }
+    if (this.activeDraft.intentCommitted) {
+      throw new Error("STORAGE_ERROR: Intent already committed for current draft");
+    }
+    const detailedTiming = options && options.detailedTiming === false ? false : true;
+    const now2 = options && options.now ? options.now : getMonotonicNow;
+    function safeNow() {
+      try {
+        const v = now2();
+        return typeof v === "number" ? v : 0;
+      } catch (_) {
+        return 0;
+      }
+    }
+    const tCommitStart = safeNow();
+    let totalSegMs = 0;
+    const generation = this.activeDraft.genIntent;
+    const candidatePages = [];
+    const baseCategoryRoots = this.activeMasterRoot?.categoryRoots || {};
+    const intentCategoryRoots = { ...baseCategoryRoots };
+    const intentMapToApply = new Map(this.activeDraft.intentRecords);
+    if (intentMapToApply.size === 0 && this.activeDraft.dirtyRecords.has("econ_op")) {
+      intentMapToApply.set("econ_op", this.activeDraft.dirtyRecords.get("econ_op"));
+    }
+    const treeTiming = detailedTiming ? { pathcopyMs: 0, serializeHashMs: 0, treeMs: 0, now: now2 } : null;
+    const tTreeStart = detailedTiming ? safeNow() : 0;
+    for (const [prefix, dirtyMap] of intentMapToApply.entries()) {
+      if (dirtyMap.size === 0) continue;
+      const currentCatDesc = intentCategoryRoots[prefix] || null;
+      const formattedDirty = /* @__PURE__ */ new Map();
+      for (const [key, rec] of dirtyMap.entries()) {
+        if (rec === null) {
+          formattedDirty.set(key, null);
+        } else {
+          const tSegSingleStart = detailedTiming ? safeNow() : 0;
+          const cached = this.activeDraft?.preEncoded?.get(`intent:${prefix}:${key}`);
+          let encodedPayload;
+          let encodedBytes;
+          if (cached && typeof cached.raw === "string") {
+            encodedPayload = cached.raw;
+            encodedBytes = cached.byteLength;
+          } else {
+            COW_COUNTERS.encodeCount++;
+            encodedPayload = JSON.stringify(rec);
+            encodedBytes = utf8ByteLength(encodedPayload);
+          }
+          if (encodedBytes > COW_CONSTANTS.MAX_SEGMENT_BYTES) {
+            let existingDescriptor = null;
+            if (currentCatDesc) {
+              const existingEntry = lookupRecordInTree(this.storagePort, currentCatDesc, key);
+              if (existingEntry && existingEntry.isSegmented) {
+                existingDescriptor = existingEntry;
+              }
+            }
+            const { descriptor, segmentPages } = segmentRecord(
+              key,
+              rec,
+              generation,
+              this.keyAllocator,
+              existingDescriptor,
+              this.storagePort,
+              { encodedPayload, byteLength: encodedBytes }
+            );
+            if (detailedTiming) totalSegMs += Math.max(0, safeNow() - tSegSingleStart);
+            for (const sp of segmentPages) candidatePages.push(sp);
+            formattedDirty.set(key, descriptor);
+          } else {
+            const entryObj = { key, data: rec };
+            Object.defineProperty(entryObj, "_bytes", {
+              value: 18 + utf8ByteLength(key) + encodedBytes,
+              writable: false,
+              enumerable: false,
+              configurable: true
+            });
+            formattedDirty.set(key, entryObj);
+          }
+        }
+      }
+      const updatedDesc = applyTreeMutations(
+        prefix,
+        generation,
+        currentCatDesc,
+        formattedDirty,
+        this.storagePort,
+        this.keyAllocator,
+        candidatePages,
+        { timing: treeTiming, now: now2 }
+      );
+      intentCategoryRoots[prefix] = updatedDesc;
+    }
+    const treeMs = detailedTiming ? Math.max(0, safeNow() - tTreeStart) : 0;
+    const seqHWM = this.keyAllocator.getSeqHWM();
+    const intentMasterRoot = {
+      type: "master_root",
+      schemaVersion: COW_CONSTANTS.SCHEMA_VERSION,
+      layout: COW_CONSTANTS.LAYOUT_DISCRIMINATOR,
+      generation,
+      seqHWM,
+      ...this.activeDraft.intentTotals,
+      categoryRoots: intentCategoryRoots,
+      timestamp: Date.now(),
+      phase: "INTENT"
+    };
+    const tRootSerStart = detailedTiming ? safeNow() : 0;
+    const encoded = createEncodedRoot(intentMasterRoot, this.keyAllocator, generation);
+    const intentRootKey = encoded.rootKey;
+    const intentRaw = encoded.rootRaw;
+    const intentBytes = encoded.rootBytes;
+    const intentChecksum = encoded.rootChecksum;
+    const rootSerializeHashMs = detailedTiming ? Math.max(0, safeNow() - tRootSerStart) : 0;
+    const pubResult = publishCandidateRoot(
+      this.storagePort,
+      encoded.candidate,
+      intentRootKey,
+      candidatePages,
+      this.activeMeta,
+      this.fence,
+      { ...options, rootRaw: intentRaw, rootBytes: intentBytes, rootChecksum: intentChecksum }
+    );
+    const pagePublishReadbackMs = pubResult.timing?.pagePublishReadbackMs ?? 0;
+    const rootPublishReadbackMs = pubResult.timing?.rootPublishReadbackMs ?? 0;
+    const metaPublishReadbackMs = pubResult.timing?.metaPublishReadbackMs ?? 0;
+    const totalPublishMs = pubResult.timing?.totalPublishMs ?? pagePublishReadbackMs + rootPublishReadbackMs + metaPublishReadbackMs;
+    let cachePromotionMs = 0;
+    if (pubResult.outcome === PUBLICATION_OUTCOMES.COMMITTED) {
+      const tCacheStart = safeNow();
+      for (const page of candidatePages) {
+        const nodeToCache = page.node || null;
+        if (nodeToCache && (nodeToCache.type === "cow_leaf" || nodeToCache.type === "cow_index")) {
+          cacheVerifiedPage(this.storagePort, page.key, nodeToCache, page.checksum);
+        } else {
+          try {
+            const parsed = JSON.parse(page.raw);
+            if (parsed && (parsed.type === "cow_leaf" || parsed.type === "cow_index")) {
+              cacheVerifiedPage(this.storagePort, page.key, parsed, page.checksum);
+            }
+          } catch (_) {
+          }
+        }
+      }
+      this.previousMasterRoot = this.activeMasterRoot;
+      this.activeMasterRoot = deepFreeze3(intentMasterRoot);
+      this.activeMeta = deepFreeze3(pubResult.meta);
+      this.activeDraft.intentCommitted = true;
+      this.activeDraft.intentRoot = intentMasterRoot;
+      this.activeDraft.intentRootKey = intentRootKey;
+      this.activeDraft.intentPages = candidatePages;
+      cachePromotionMs = Math.max(0, safeNow() - tCacheStart);
+      const totalCommitMs2 = Math.max(0, safeNow() - tCommitStart);
+      const segmentationMs2 = totalSegMs;
+      const accountedMs2 = treeMs + segmentationMs2 + rootSerializeHashMs + totalPublishMs + cachePromotionMs;
+      const residualMs2 = Math.max(0, totalCommitMs2 - accountedMs2);
+      const timing2 = {
+        totalCommitMs: totalCommitMs2,
+        treeMs,
+        pathcopyMs: treeTiming?.pathcopyMs ?? 0,
+        serializeHashMs: treeTiming?.serializeHashMs ?? 0,
+        segmentationMs: segmentationMs2,
+        rootSerializeHashMs,
+        pagePublishReadbackMs,
+        rootPublishReadbackMs,
+        metaPublishReadbackMs,
+        totalPublishMs,
+        cachePromotionMs,
+        residualMs: residualMs2
+      };
+      return {
+        outcome: PUBLICATION_OUTCOMES.COMMITTED,
+        writtenKeys: pubResult.writtenKeys,
+        intentRootKey,
+        meta: this.activeMeta,
+        timing: timing2
+      };
+    }
+    const totalCommitMs = Math.max(0, safeNow() - tCommitStart);
+    const segmentationMs = totalSegMs;
+    const accountedMs = treeMs + segmentationMs + rootSerializeHashMs + totalPublishMs;
+    const residualMs = Math.max(0, totalCommitMs - accountedMs);
+    const timing = {
+      totalCommitMs,
+      treeMs,
+      pathcopyMs: treeTiming?.pathcopyMs ?? 0,
+      serializeHashMs: treeTiming?.serializeHashMs ?? 0,
+      segmentationMs,
+      rootSerializeHashMs,
+      pagePublishReadbackMs,
+      rootPublishReadbackMs,
+      metaPublishReadbackMs,
+      totalPublishMs,
+      cachePromotionMs: 0,
+      residualMs
+    };
+    const outcome = pubResult.outcome;
+    return {
+      outcome,
+      writtenKeys: pubResult.writtenKeys,
+      intentRootKey,
+      meta: this.activeMeta,
+      timing
+    };
+  }
+  /**
+   * Synchronous Commit 2 (FINAL Generation Commit):
+   * Copies changed final paths, builds candidate final master root, publishes child pages,
+   * and updates stable pointer econ_meta LAST with verified 3-way readback.
+   * @param {object} [options]
+   * @returns {{ outcome: string, writtenKeys: string[], finalRootKey: string, meta: object, timing?: object }}
+   */
+  commitFinal(options = {}) {
+    this.fence.assertNotFenced();
+    if (!this.activeDraft) {
+      throw new Error("STORAGE_ERROR: No active transaction draft to commit final");
+    }
+    if (!this.activeDraft.intentCommitted) {
+      throw new Error("STORAGE_ERROR: Cannot commit final before intent is committed");
+    }
+    const detailedTiming = options && options.detailedTiming === false ? false : true;
+    const now2 = options && options.now ? options.now : getMonotonicNow;
+    function safeNow() {
+      try {
+        const v = now2();
+        return typeof v === "number" ? v : 0;
+      } catch (_) {
+        return 0;
+      }
+    }
+    const tCommitStart = safeNow();
+    let totalSegMs = 0;
+    const treeTiming = detailedTiming ? { pathcopyMs: 0, serializeHashMs: 0, treeMs: 0, now: now2 } : null;
+    const tTreeStart = detailedTiming ? safeNow() : 0;
+    const generation = this.activeDraft.genFinal;
+    const candidatePages = [];
+    const baseCategoryRoots = this.activeDraft.intentRoot?.categoryRoots || this.activeMasterRoot?.categoryRoots || {};
+    const finalCategoryRoots = { ...baseCategoryRoots };
+    for (const [prefix, dirtyMap] of this.activeDraft.dirtyRecords.entries()) {
+      if (dirtyMap.size === 0) continue;
+      const currentCatDesc = finalCategoryRoots[prefix] || null;
+      const formattedDirty = /* @__PURE__ */ new Map();
+      for (const [key, rec] of dirtyMap.entries()) {
+        if (rec === null) {
+          formattedDirty.set(key, null);
+        } else {
+          const tSegSingleStart = detailedTiming ? safeNow() : 0;
+          const cached = this.activeDraft?.preEncoded?.get(`final:${prefix}:${key}`);
+          let encodedPayload;
+          let encodedBytes;
+          if (cached && typeof cached.raw === "string") {
+            encodedPayload = cached.raw;
+            encodedBytes = cached.byteLength;
+          } else {
+            COW_COUNTERS.encodeCount++;
+            encodedPayload = JSON.stringify(rec);
+            encodedBytes = utf8ByteLength(encodedPayload);
+          }
+          if (encodedBytes > COW_CONSTANTS.MAX_SEGMENT_BYTES) {
+            let existingDescriptor = null;
+            if (currentCatDesc) {
+              const existingEntry = lookupRecordInTree(this.storagePort, currentCatDesc, key);
+              if (existingEntry && existingEntry.isSegmented) {
+                existingDescriptor = existingEntry;
+              }
+            }
+            const { descriptor, segmentPages } = segmentRecord(
+              key,
+              rec,
+              generation,
+              this.keyAllocator,
+              existingDescriptor,
+              this.storagePort,
+              { encodedPayload, byteLength: encodedBytes }
+            );
+            if (detailedTiming) totalSegMs += Math.max(0, safeNow() - tSegSingleStart);
+            for (const sp of segmentPages) candidatePages.push(sp);
+            formattedDirty.set(key, descriptor);
+          } else {
+            const entryObj = { key, data: rec };
+            Object.defineProperty(entryObj, "_bytes", {
+              value: 18 + utf8ByteLength(key) + encodedBytes,
+              writable: false,
+              enumerable: false,
+              configurable: true
+            });
+            formattedDirty.set(key, entryObj);
+          }
+        }
+      }
+      const updatedDesc = applyTreeMutations(
+        prefix,
+        generation,
+        currentCatDesc,
+        formattedDirty,
+        this.storagePort,
+        this.keyAllocator,
+        candidatePages,
+        { timing: treeTiming, now: now2 }
+      );
+      finalCategoryRoots[prefix] = updatedDesc;
+    }
+    const treeMs = detailedTiming ? Math.max(0, safeNow() - tTreeStart) : 0;
+    const seqHWM = this.keyAllocator.getSeqHWM();
+    const finalMasterRoot = {
+      type: "master_root",
+      schemaVersion: COW_CONSTANTS.SCHEMA_VERSION,
+      layout: COW_CONSTANTS.LAYOUT_DISCRIMINATOR,
+      generation,
+      seqHWM,
+      ...this.activeDraft.totals,
+      categoryRoots: finalCategoryRoots,
+      timestamp: Date.now(),
+      phase: "FINAL"
+    };
+    const tRootSerStart = detailedTiming ? safeNow() : 0;
+    const encoded = createEncodedRoot(finalMasterRoot, this.keyAllocator, generation);
+    const finalRootKey = encoded.rootKey;
+    const finalRaw = encoded.rootRaw;
+    const finalBytes = encoded.rootBytes;
+    const finalChecksum = encoded.rootChecksum;
+    const rootSerializeHashMs = detailedTiming ? Math.max(0, safeNow() - tRootSerStart) : 0;
+    const pubResult = publishCandidateRoot(
+      this.storagePort,
+      encoded.candidate,
+      finalRootKey,
+      candidatePages,
+      this.activeMeta,
+      this.fence,
+      { ...options, rootRaw: finalRaw, rootBytes: finalBytes, rootChecksum: finalChecksum }
+    );
+    const pagePublishReadbackMs = pubResult.timing?.pagePublishReadbackMs ?? 0;
+    const rootPublishReadbackMs = pubResult.timing?.rootPublishReadbackMs ?? 0;
+    const metaPublishReadbackMs = pubResult.timing?.metaPublishReadbackMs ?? 0;
+    const totalPublishMs = pubResult.timing?.totalPublishMs ?? pagePublishReadbackMs + rootPublishReadbackMs + metaPublishReadbackMs;
+    let cachePromotionMs = 0;
+    if (pubResult.outcome === PUBLICATION_OUTCOMES.COMMITTED) {
+      const tCacheStart = safeNow();
+      for (const page of candidatePages) {
+        const nodeToCache = page.node || null;
+        if (nodeToCache && (nodeToCache.type === "cow_leaf" || nodeToCache.type === "cow_index")) {
+          cacheVerifiedPage(this.storagePort, page.key, nodeToCache, page.checksum);
+        } else {
+          try {
+            const parsed = JSON.parse(page.raw);
+            if (parsed && (parsed.type === "cow_leaf" || parsed.type === "cow_index")) {
+              cacheVerifiedPage(this.storagePort, page.key, parsed, page.checksum);
+            }
+          } catch (_) {
+          }
+        }
+      }
+      for (const [prefix, dirtyMap] of this.activeDraft.dirtyRecords.entries()) {
+        const catMap = this.cache.get(prefix);
+        if (catMap) {
+          for (const [key, rec] of dirtyMap.entries()) {
+            if (rec === null) {
+              catMap.delete(key);
+            } else {
+              catMap.set(key, deepFreeze3(rec));
+            }
+          }
+        }
+      }
+      this.previousMasterRoot = this.activeMasterRoot;
+      this.activeMasterRoot = deepFreeze3(finalMasterRoot);
+      this.activeMeta = deepFreeze3(pubResult.meta);
+      this.activeDraft = null;
+      if (FOCUSED_OPTIMIZATIONS.enabled && !COW_OPTIMIZATIONS.factorE) {
+        this.verifiedAggregates = null;
+      } else if (this.verifiedAggregates) {
+        this._recomputeAggregates();
+      }
+      cachePromotionMs = Math.max(0, safeNow() - tCacheStart);
+      const totalCommitMs2 = Math.max(0, safeNow() - tCommitStart);
+      const segmentationMs2 = totalSegMs;
+      const accountedMs2 = treeMs + segmentationMs2 + rootSerializeHashMs + totalPublishMs + cachePromotionMs;
+      const residualMs2 = Math.max(0, totalCommitMs2 - accountedMs2);
+      const timing2 = {
+        totalCommitMs: totalCommitMs2,
+        treeMs,
+        pathcopyMs: treeTiming?.pathcopyMs ?? 0,
+        serializeHashMs: treeTiming?.serializeHashMs ?? 0,
+        segmentationMs: segmentationMs2,
+        rootSerializeHashMs,
+        pagePublishReadbackMs,
+        rootPublishReadbackMs,
+        metaPublishReadbackMs,
+        totalPublishMs,
+        cachePromotionMs,
+        residualMs: residualMs2
+      };
+      return {
+        outcome: PUBLICATION_OUTCOMES.COMMITTED,
+        writtenKeys: pubResult.writtenKeys,
+        finalRootKey,
+        meta: this.activeMeta,
+        timing: timing2
+      };
+    }
+    const totalCommitMs = Math.max(0, safeNow() - tCommitStart);
+    const segmentationMs = totalSegMs;
+    const accountedMs = treeMs + segmentationMs + rootSerializeHashMs + totalPublishMs;
+    const residualMs = Math.max(0, totalCommitMs - accountedMs);
+    const timing = {
+      totalCommitMs,
+      treeMs,
+      pathcopyMs: treeTiming?.pathcopyMs ?? 0,
+      serializeHashMs: treeTiming?.serializeHashMs ?? 0,
+      segmentationMs,
+      rootSerializeHashMs,
+      pagePublishReadbackMs,
+      rootPublishReadbackMs,
+      metaPublishReadbackMs,
+      totalPublishMs,
+      cachePromotionMs: 0,
+      residualMs
+    };
+    const outcome = pubResult.outcome;
+    this.activeDraft = null;
+    return {
+      outcome,
+      writtenKeys: pubResult.writtenKeys,
+      finalRootKey,
+      meta: this.activeMeta,
+      timing
+    };
+  }
+  /**
+   * Discards the active in-memory transaction draft without modifying persistent storage.
+   * If intent was committed to storage, the published INTENT root, meta, and journal evidence
+   * are preserved in storage and in activeMasterRoot/activeMeta.
+   */
+  rollbackDraft() {
+    this.activeDraft = null;
+  }
+  /**
+   * Explicit operator / qualification recovery API to roll back an unfinished INTENT to previous root.
+   * Must ONLY be invoked from clearly proven safe operator / qualification recovery flows,
+   * NOT from generic error catches.
+   * @param {{ state: string, previousRootKey: string }} [recoveredIntent]
+   * @returns {{ meta: object, masterRoot: object }}
+   */
+  rollbackUnfinishedIntent(recoveredIntent = null) {
+    const intent = recoveredIntent || (this.activeMeta?.phase === "INTENT" ? {
+      state: "INTENT_PENDING",
+      previousRootKey: this.previousMasterRoot?.pageKey || this.activeMeta.previousRootKey
+    } : null);
+    if (!intent || intent.state !== "INTENT_PENDING") {
+      throw new Error("RECOVERY_ERROR: Can only roll back when in INTENT_PENDING state");
+    }
+    const rb = rollbackUnfinishedIntent(this.storagePort, intent);
+    this.activeMasterRoot = this.previousMasterRoot || deepFreeze3(rb.masterRoot);
+    this.activeMeta = deepFreeze3(rb.meta);
+    this.previousMasterRoot = null;
+    this.activeDraft = null;
+    for (const prefix of CATEGORY_PREFIXES) {
+      const catDesc = this.activeMasterRoot.categoryRoots ? this.activeMasterRoot.categoryRoots[prefix] : null;
+      const catMap = /* @__PURE__ */ new Map();
+      if (catDesc && catDesc.pageKey) {
+        const rawEntries = scanAllEntriesInTree(this.storagePort, catDesc);
+        for (const entry of rawEntries) {
+          let record = entry.data;
+          if (entry.isSegmented) {
+            record = reassembleSegmentedRecord(entry, this.storagePort);
+          }
+          catMap.set(entry.key, deepFreeze3(record));
+        }
+      }
+      this.cache.set(prefix, catMap);
+    }
+    return rb;
+  }
+};
+function createSelectedGateway(storagePort) {
+  setOptimizationMask("10100");
+  FOCUSED_OPTIMIZATIONS.enabled = true;
+  clearVerifiedPageCache(storagePort);
+  return new StorageGateway(storagePort);
+}
+function createSelectedGarbageCollector(storagePort, gateway) {
+  const session = new GCSession(storagePort);
+  return () => {
+    if (gateway.activeDraft || gateway.getFence().isFenced()) return { phase: "HELD", sweptKeys: [], aborted: false };
+    const root = gateway.getActiveMasterRoot();
+    if (!root) return { phase: "HELD", sweptKeys: [], aborted: false };
+    const result = runDualRootMarkSweepGC(storagePort, root, gateway.previousMasterRoot, {
+      session,
+      incremental: true,
+      markBudget: 20,
+      maxDeletions: 20,
+      batchSize: 50,
+      generationBarrier: root.generation
+    });
+    return { phase: result.phase, sweptKeys: result.sweptKeys, aborted: result.aborted, reason: result.reason };
+  };
+}
+
+// server-addons/economy/src/core/financial_state.ts
+function emptyMonetaryState() {
+  return {
+    withdrawalBurnCoins: 0,
+    marketTaxBurnCoins: 0,
+    ticketBurnCoins: 0,
+    otherFeeBurnCoins: 0,
+    jobHeldCoins: 0,
+    lotteryPotCoins: 0,
+    lotteryReservedCoins: 0,
+    lotteryClaimsCoins: 0,
+    publicHeldCoins: 0
+  };
+}
+function checkedCoins(value, field) {
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) throw new Error(`Invalid nonnegative coin integer: ${field}`);
+  return value;
+}
+function checkedCoinSum(values, field) {
+  let total = 0;
+  for (const value of values) {
+    checkedCoins(value, field);
+    total += value;
+    checkedCoins(total, field);
+  }
+  return total;
+}
+function validateMonetaryState(value) {
+  if (!value || typeof value !== "object") throw new Error("Invalid monetary state");
+  const record = value, result = emptyMonetaryState();
+  for (const key of Object.keys(result)) result[key] = checkedCoins(record[key], key);
+  if (result.lotteryPotCoins > 100) throw new Error("Unallocated lottery prize fund exceeds 100 coins");
+  checkedCoinSum(Object.values(result), "monetary total");
+  return result;
+}
+var HOLD_KINDS = ["ROYAL_TREASURY", "ARENA_ESCROW", "BOUNTY_ESCROW", "MEGA_LOTTERY", "AUCTION_ESCROW", "PROTECTED_REFUND", "SALE_ESCROW", "SERVICE_STATE"];
+function jsonBytes(text) {
+  let bytes = 0;
+  for (const char of text) {
+    const code = char.codePointAt(0);
+    bytes += code <= 127 ? 1 : code <= 2047 ? 2 : code <= 65535 ? 3 : 4;
+  }
+  return bytes;
+}
+function validatePublicHold(value) {
+  if (!value || typeof value !== "object") throw new Error("Invalid public hold");
+  const r = value;
+  if (typeof r.holdId !== "string" || !r.holdId || !HOLD_KINDS.includes(r.kind) || !["HELD", "SETTLED"].includes(r.status) || r.ownerAccountId !== void 0 && (typeof r.ownerAccountId !== "string" || !r.ownerAccountId)) throw new Error("Invalid public hold identity");
+  checkedCoins(r.coins, "public hold coins");
+  checkedCoins(r.revision, "public hold revision");
+  checkedCoins(r.createdAt, "public hold timestamp");
+  if (r.status === "SETTLED" && r.coins !== 0) throw new Error("Settled public hold still contains coins");
+  if (r.operationId !== void 0 && (typeof r.operationId !== "string" || !r.operationId)) throw new Error("Invalid hold operation binding");
+  if (r.kind === "SERVICE_STATE" && r.coins !== 0) throw new Error("Service metadata cannot hide currency");
+  if (r.payload !== void 0) {
+    if (typeof r.payload !== "string" || jsonBytes(r.payload) > 2e4) throw new Error("Public hold payload exceeds limit");
+    const p = JSON.parse(r.payload);
+    if (!p || typeof p !== "object" || Array.isArray(p) || Object.keys(p).sort().join(",") !== "data,version" || p.version !== 1 || !p.data || typeof p.data !== "object") throw new Error("Invalid public hold payload");
+  }
+  return {
+    holdId: r.holdId,
+    kind: r.kind,
+    ownerAccountId: r.ownerAccountId,
+    operationId: r.operationId,
+    coins: r.coins,
+    status: r.status,
+    revision: r.revision,
+    createdAt: r.createdAt,
+    ...r.payload !== void 0 ? { payload: r.payload } : {}
+  };
+}
+
+// server-addons/economy/src/core/lottery_schedule.ts
+var LOTTERY_MIN_SUPPORTED_YEAR = 2020;
+var LOTTERY_MAX_SUPPORTED_YEAR = 2099;
+var LOTTERY_MIN_SUPPORTED_EPOCH_MS = 15778584e5;
+var LOTTERY_MAX_SUPPORTED_EPOCH_MS = 4102466399999;
+var CST_OFFSET_MINUTES = -360;
+var CDT_OFFSET_MINUTES = -300;
+var CST_OFFSET_MS = CST_OFFSET_MINUTES * 6e4;
+var CDT_OFFSET_MS = CDT_OFFSET_MINUTES * 6e4;
+var LotteryScheduleError = class extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "LotteryScheduleError";
+  }
+};
+var LotteryScheduleHorizonError = class extends LotteryScheduleError {
+  constructor(message) {
+    super(message);
+    this.name = "LotteryScheduleHorizonError";
+  }
+};
+function isValidEpoch(epochMs) {
+  return Number.isSafeInteger(epochMs) && epochMs >= LOTTERY_MIN_SUPPORTED_EPOCH_MS && epochMs <= LOTTERY_MAX_SUPPORTED_EPOCH_MS;
+}
+function assertValidEpoch(epochMs, context = "epochMs") {
+  if (!Number.isSafeInteger(epochMs)) {
+    throw new LotteryScheduleError(`${context} must be a safe integer: ${epochMs}`);
+  }
+  if (epochMs < LOTTERY_MIN_SUPPORTED_EPOCH_MS || epochMs > LOTTERY_MAX_SUPPORTED_EPOCH_MS) {
+    throw new LotteryScheduleHorizonError(
+      `${context} ${epochMs} is outside supported horizon [${LOTTERY_MIN_SUPPORTED_EPOCH_MS}, ${LOTTERY_MAX_SUPPORTED_EPOCH_MS}] (years 2020-2099)`
+    );
+  }
+}
+var DATE_KEY_REGEX = /^(\d{4})-(\d{2})-(\d{2})$/;
+function parseDateKey(dateKey) {
+  if (typeof dateKey !== "string") {
+    throw new LotteryScheduleError(`dateKey must be a string: ${String(dateKey)}`);
+  }
+  const match = DATE_KEY_REGEX.exec(dateKey);
+  if (!match) {
+    throw new LotteryScheduleError(`Invalid dateKey format (expected YYYY-MM-DD): "${dateKey}"`);
+  }
+  const year = parseInt(match[1], 10);
+  const month = parseInt(match[2], 10);
+  const day = parseInt(match[3], 10);
+  if (year < LOTTERY_MIN_SUPPORTED_YEAR || year > LOTTERY_MAX_SUPPORTED_YEAR) {
+    throw new LotteryScheduleHorizonError(
+      `Year ${year} is outside supported horizon [${LOTTERY_MIN_SUPPORTED_YEAR}, ${LOTTERY_MAX_SUPPORTED_YEAR}]`
+    );
+  }
+  if (month < 1 || month > 12) {
+    throw new LotteryScheduleError(`Invalid month ${month} in dateKey "${dateKey}"`);
+  }
+  const maxDays = getDaysInMonth(year, month);
+  if (day < 1 || day > maxDays) {
+    throw new LotteryScheduleError(`Invalid day ${day} for month ${month} (max ${maxDays}) in dateKey "${dateKey}"`);
+  }
+  return { year, month, day };
+}
+function formatDateKey(year, month, day) {
+  const y = String(year).padStart(4, "0");
+  const m = String(month).padStart(2, "0");
+  const d = String(day).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+function isLeapYear(year) {
+  return year % 4 === 0 && year % 100 !== 0 || year % 400 === 0;
+}
+function getDaysInMonth(year, month) {
+  switch (month) {
+    case 1:
+      return 31;
+    case 2:
+      return isLeapYear(year) ? 29 : 28;
+    case 3:
+      return 31;
+    case 4:
+      return 30;
+    case 5:
+      return 31;
+    case 6:
+      return 30;
+    case 7:
+      return 31;
+    case 8:
+      return 31;
+    case 9:
+      return 30;
+    case 10:
+      return 31;
+    case 11:
+      return 30;
+    case 12:
+      return 31;
+    default:
+      throw new LotteryScheduleError(`Invalid month: ${month}`);
+  }
+}
+function civilToDays(year, month, day) {
+  let y = year;
+  let m = month;
+  if (m <= 2) {
+    y -= 1;
+    m += 9;
+  } else {
+    m -= 3;
+  }
+  const era = Math.floor(y >= 0 ? y / 400 : (y - 399) / 400);
+  const yoe = y - era * 400;
+  const doy = Math.floor((153 * m + 2) / 5) + day - 1;
+  const doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
+  return era * 146097 + doe - 719468;
+}
+function daysToCivil(days) {
+  const z = days + 719468;
+  const era = Math.floor(z >= 0 ? z / 146097 : (z - 146096) / 146097);
+  const doe = z - era * 146097;
+  const yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
+  const y = yoe + era * 400;
+  const doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
+  const mp = Math.floor((5 * doy + 2) / 153);
+  const d = doy - Math.floor((153 * mp + 2) / 5) + 1;
+  const m = mp < 10 ? mp + 3 : mp - 9;
+  return {
+    year: m <= 2 ? y + 1 : y,
+    month: m,
+    day: d
+  };
+}
+function dayOfWeek(year, month, day) {
+  const days = civilToDays(year, month, day);
+  return ((days + 4) % 7 + 7) % 7;
+}
+function getSecondSundayOfMarch(year) {
+  const dow = dayOfWeek(year, 3, 1);
+  const firstSunday = 1 + (7 - dow) % 7;
+  return firstSunday + 7;
+}
+function getFirstSundayOfNovember(year) {
+  const dow = dayOfWeek(year, 11, 1);
+  return 1 + (7 - dow) % 7;
+}
+function getDstTransitionsForYear(year) {
+  if (year < LOTTERY_MIN_SUPPORTED_YEAR || year > LOTTERY_MAX_SUPPORTED_YEAR) {
+    throw new LotteryScheduleHorizonError(
+      `Year ${year} is outside supported horizon [${LOTTERY_MIN_SUPPORTED_YEAR}, ${LOTTERY_MAX_SUPPORTED_YEAR}]`
+    );
+  }
+  const springDay = getSecondSundayOfMarch(year);
+  const springStartUtcMs = civilToDays(year, 3, springDay) * 864e5 + 8 * 36e5;
+  const fallDay = getFirstSundayOfNovember(year);
+  const fallEndUtcMs = civilToDays(year, 11, fallDay) * 864e5 + 7 * 36e5;
+  return { springStartUtcMs, fallEndUtcMs };
+}
+function isChicagoDst(epochMs) {
+  assertValidEpoch(epochMs, "epochMs");
+  const approxDays = Math.floor(epochMs / 864e5);
+  const approxYear = daysToCivil(approxDays).year;
+  const year = Math.max(LOTTERY_MIN_SUPPORTED_YEAR, Math.min(LOTTERY_MAX_SUPPORTED_YEAR, approxYear));
+  const { springStartUtcMs, fallEndUtcMs } = getDstTransitionsForYear(year);
+  return epochMs >= springStartUtcMs && epochMs < fallEndUtcMs;
+}
+function utcEpochToChicagoCivil(epochMs) {
+  assertValidEpoch(epochMs, "epochMs");
+  const isDst = isChicagoDst(epochMs);
+  const offsetMinutes = isDst ? CDT_OFFSET_MINUTES : CST_OFFSET_MINUTES;
+  const offsetMs = offsetMinutes * 6e4;
+  const localEpochMs = epochMs + offsetMs;
+  const localDays = Math.floor(localEpochMs / 864e5);
+  let msOfDay = localEpochMs - localDays * 864e5;
+  if (msOfDay < 0) msOfDay += 864e5;
+  const hour = Math.floor(msOfDay / 36e5);
+  const remHour = msOfDay % 36e5;
+  const minute = Math.floor(remHour / 6e4);
+  const remMin = remHour % 6e4;
+  const second = Math.floor(remMin / 1e3);
+  const millisecond = remMin % 1e3;
+  const civil = daysToCivil(localDays);
+  const dateKey = formatDateKey(civil.year, civil.month, civil.day);
+  const pad2 = (n) => String(n).padStart(2, "0");
+  const pad3 = (n) => String(n).padStart(3, "0");
+  const timeString = `${pad2(hour)}:${pad2(minute)}:${pad2(second)}`;
+  const tzOffsetSuffix = isDst ? "-05:00" : "-06:00";
+  const isoString = `${dateKey}T${timeString}.${pad3(millisecond)}${tzOffsetSuffix}`;
+  return {
+    year: civil.year,
+    month: civil.month,
+    day: civil.day,
+    hour,
+    minute,
+    second,
+    millisecond,
+    isDst,
+    offsetMinutes,
+    dateKey,
+    timeString,
+    isoString
+  };
+}
+function chicagoCivilToUtcEpoch(year, month, day, hour, minute, second = 0, millisecond = 0, preferDst = true) {
+  if (year < LOTTERY_MIN_SUPPORTED_YEAR || year > LOTTERY_MAX_SUPPORTED_YEAR) {
+    throw new LotteryScheduleHorizonError(
+      `Year ${year} is outside supported horizon [${LOTTERY_MIN_SUPPORTED_YEAR}, ${LOTTERY_MAX_SUPPORTED_YEAR}]`
+    );
+  }
+  if (month < 1 || month > 12) {
+    throw new LotteryScheduleError(`Invalid month: ${month}`);
+  }
+  const maxDay = getDaysInMonth(year, month);
+  if (day < 1 || day > maxDay) {
+    throw new LotteryScheduleError(`Invalid day ${day} for month ${month}`);
+  }
+  if (hour < 0 || hour > 23 || minute < 0 || minute > 59 || second < 0 || second > 59 || millisecond < 0 || millisecond > 999) {
+    throw new LotteryScheduleError(`Invalid time components: ${hour}:${minute}:${second}.${millisecond}`);
+  }
+  const baseLocalMs = civilToDays(year, month, day) * 864e5 + hour * 36e5 + minute * 6e4 + second * 1e3 + millisecond;
+  const candidateCdtUtc = baseLocalMs - CDT_OFFSET_MS;
+  const candidateCstUtc = baseLocalMs - CST_OFFSET_MS;
+  const cdtValid = isValidEpoch(candidateCdtUtc) && isChicagoDst(candidateCdtUtc);
+  const cstValid = isValidEpoch(candidateCstUtc) && !isChicagoDst(candidateCstUtc);
+  if (cdtValid && !cstValid) {
+    return { epochMs: candidateCdtUtc, isDst: true, offsetMinutes: CDT_OFFSET_MINUTES };
+  }
+  if (!cdtValid && cstValid) {
+    return { epochMs: candidateCstUtc, isDst: false, offsetMinutes: CST_OFFSET_MINUTES };
+  }
+  if (cdtValid && cstValid) {
+    return preferDst ? { epochMs: candidateCdtUtc, isDst: true, offsetMinutes: CDT_OFFSET_MINUTES } : { epochMs: candidateCstUtc, isDst: false, offsetMinutes: CST_OFFSET_MINUTES };
+  }
+  throw new LotteryScheduleError(
+    `Civil time ${year}-${month}-${day} ${hour}:${minute}:${second} does not exist in America/Chicago due to DST spring forward.`
+  );
+}
+function shiftDateKey(dateKey, dayDelta) {
+  const { year, month, day } = parseDateKey(dateKey);
+  const days = civilToDays(year, month, day) + dayDelta;
+  const civil = daysToCivil(days);
+  if (civil.year < LOTTERY_MIN_SUPPORTED_YEAR || civil.year > LOTTERY_MAX_SUPPORTED_YEAR) {
+    throw new LotteryScheduleHorizonError(
+      `Shifted date ${civil.year} is outside supported horizon [${LOTTERY_MIN_SUPPORTED_YEAR}, ${LOTTERY_MAX_SUPPORTED_YEAR}]`
+    );
+  }
+  return formatDateKey(civil.year, civil.month, civil.day);
+}
+
+// server-addons/economy/src/core/auction_calendar.ts
+var item = (id, amount = 1, enchantments) => ({ typeId: `minecraft:${id}`, amount, ...enchantments ? { enchantments } : {} });
+var CROWN_LOTS = Object.freeze([
+  { day: 1, name: "Diamond Pickaxe", delivery: "ITEMS", items: [item("diamond_pickaxe", 1, { efficiency: 4, unbreaking: 3 })] },
+  { day: 2, name: "Master Angler\u2019s Rod", delivery: "ITEMS", items: [item("fishing_rod", 1, { luck_of_the_sea: 3, lure: 3, unbreaking: 3, mending: 1 })] },
+  { day: 3, name: "The Equestrian Pack", delivery: "ITEMS", items: [item("diamond_horse_armor"), item("saddle")] },
+  { day: 4, name: "Private Vault", delivery: "ITEMS", items: [item("ender_chest", 2)] },
+  { day: 5, name: "Sniper Bow", delivery: "ITEMS", items: [item("bow", 1, { power: 4, flame: 1, infinity: 1, unbreaking: 3 })] },
+  { day: 6, name: "Enchanting Bundle", delivery: "BUNDLE", items: [item("bookshelf", 15), item("enchanting_table"), item("lapis_lazuli", 48)] },
+  { day: 7, name: "Netherite Ingot", delivery: "ITEMS", items: [item("netherite_ingot")] },
+  { day: 8, name: "Gold Reserve", delivery: "ITEMS", items: [item("gold_block", 8)] },
+  { day: 9, name: "Fortune III Book", delivery: "ITEMS", items: [item("enchanted_book", 1, { fortune: 3 })] },
+  { day: 10, name: "Feather Falling Boots", delivery: "ITEMS", items: [item("diamond_boots", 1, { feather_falling: 4, unbreaking: 3 })] },
+  { day: 11, name: "Alchemist\u2019s Bundle", delivery: "BUNDLE", items: [item("brewing_stand"), item("blaze_powder", 8), item("nether_wart", 8), item("fermented_spider_eye", 8), item("gunpowder", 8), item("glass_bottle", 16)] },
+  { day: 12, name: "Ender Cache", delivery: "ITEMS", items: [item("ender_pearl", 16), item("ender_pearl", 16)] },
+  { day: 13, name: "Totem of Undying", delivery: "ITEMS", items: [item("totem_of_undying")] },
+  { day: 14, name: "Curing Pack", delivery: "ITEMS", items: [item("golden_apple", 2), { typeId: "minecraft:splash_potion", amount: 1, potion: "weakness" }, { typeId: "minecraft:splash_potion", amount: 1, potion: "weakness" }] },
+  { day: 15, name: "Automation Bundle", delivery: "BUNDLE", items: [item("hopper", 8), item("observer", 8), item("sticky_piston", 8), item("repeater", 8), item("comparator", 8), item("redstone_block", 8)] },
+  { day: 16, name: "Silk Touch Book", delivery: "ITEMS", items: [item("enchanted_book", 1, { silk_touch: 1 })] },
+  { day: 17, name: "Tidal Striker", delivery: "ITEMS", items: [item("trident", 1, { impaling: 4, loyalty: 3, unbreaking: 3 })] },
+  { day: 18, name: "Loyal Guardian Pack", delivery: "ITEMS", items: [item("wolf_armor"), item("armadillo_scute", 32)] },
+  { day: 19, name: "Mending Book", delivery: "ITEMS", items: [item("enchanted_book", 1, { mending: 1 })] },
+  { day: 20, name: "Nether Highway", delivery: "ITEMS", items: [item("blue_ice", 64)] },
+  { day: 21, name: "Deep Diver\u2019s Helmet", delivery: "ITEMS", items: [item("diamond_helmet", 1, { respiration: 3, aqua_affinity: 1, unbreaking: 3 })] },
+  { day: 22, name: "Experience Reserve", delivery: "ITEMS", items: [item("experience_bottle", 64)] },
+  { day: 23, name: "Enchanted Golden Apple", delivery: "ITEMS", items: [item("enchanted_golden_apple")] },
+  { day: 24, name: "Champion\u2019s Blade", delivery: "ITEMS", items: [item("diamond_sword", 1, { sharpness: 5, looting: 3, unbreaking: 3, mending: 1 })] }
+]);
+function crownAuctionWindow(firstDate, day) {
+  if (!Number.isInteger(day) || day < 1 || day > 24) throw new Error("Auction day outside 24-day calendar");
+  const date = parseDateKey(shiftDateKey(firstDate, day - 1));
+  return {
+    startEpochMs: chicagoCivilToUtcEpoch(date.year, date.month, date.day, 0, 0).epochMs,
+    endEpochMs: chicagoCivilToUtcEpoch(date.year, date.month, date.day, 21, 30).epochMs,
+    settlementEpochMs: chicagoCivilToUtcEpoch(date.year, date.month, date.day, 22, 0).epochMs
+  };
+}
+function crownDayAt(firstDate, now2) {
+  const key = utcEpochToChicagoCivil(now2).dateKey;
+  for (let day = 1; day <= 24; day++) if (shiftDateKey(firstDate, day - 1) === key) return day;
+  return null;
+}
+function crownMinimumBid(current) {
+  if (!Number.isSafeInteger(current) || current < 0) throw new Error("Invalid current auction bid");
+  const result = current === 0 ? 10 : current + Math.max(2, Math.ceil(current / 20));
+  if (!Number.isSafeInteger(result)) throw new Error("Auction bid overflow");
+  return result;
+}
+function validateAuctionCalendar(value) {
+  if (!value || typeof value !== "object") throw new Error("Invalid auction calendar");
+  const c = value;
+  if (typeof c.calendarId !== "string" || !/^[a-zA-Z0-9_-]{1,64}$/.test(c.calendarId) || typeof c.configuredBy !== "string" || !c.configuredBy || !Number.isSafeInteger(c.configuredAt) || c.configuredAt < 0) throw new Error("Invalid auction calendar identity");
+  parseDateKey(c.firstChicagoDate);
+  crownAuctionWindow(c.firstChicagoDate, 24);
+  return { ...c };
+}
+function validateCrownRecord(value) {
+  if (!value || typeof value !== "object") throw new Error("Invalid crown record");
+  const r = value;
+  if (typeof r.id !== "string" || !r.id || !Number.isSafeInteger(r.day) || r.day < 1 || r.day > 24) throw new Error("Invalid crown record identity");
+  if (r.recordType === "AUCTION") {
+    const a = value;
+    for (const n of [a.startEpochMs, a.scheduledEndEpochMs, a.endEpochMs, a.extensionsCount, a.revision, a.currentBid]) if (!Number.isSafeInteger(n) || n < 0) throw new Error("Invalid auction integer");
+    if (a.startEpochMs >= a.scheduledEndEpochMs || a.endEpochMs < a.scheduledEndEpochMs || a.endEpochMs > a.scheduledEndEpochMs + 9e5 || a.extensionsCount > 5 || a.endEpochMs !== a.scheduledEndEpochMs + a.extensionsCount * 18e4 || !["OPEN", "SETTLED", "NO_BIDS"].includes(a.status) || typeof a.calendarId !== "string" || !a.calendarId || a.currentBid === 0 !== (a.highBidderAccountId === null) || a.highBidderAccountId !== null && (typeof a.highBidderAccountId !== "string" || !a.highBidderAccountId)) throw new Error("Invalid auction state");
+    if (a.status !== "OPEN" && (!Number.isSafeInteger(a.settledAt) || a.settledAt < a.endEpochMs)) throw new Error("Invalid auction settlement time");
+    if (a.timingPolicyVersion !== void 0) {
+      const date = utcEpochToChicagoCivil(a.startEpochMs);
+      if (a.timingPolicyVersion !== 2 || a.extensionsCount !== 0 || a.endEpochMs !== a.scheduledEndEpochMs || a.endEpochMs !== chicagoCivilToUtcEpoch(date.year, date.month, date.day, 21, 30).epochMs || a.settlementEpochMs !== chicagoCivilToUtcEpoch(date.year, date.month, date.day, 22, 0).epochMs || a.status !== "OPEN" && a.settledAt < a.settlementEpochMs) throw new Error("Invalid hard-close auction timing");
+    }
+    return { ...a };
+  }
+  if (r.recordType === "AUCTION_CLAIM") {
+    const c = value;
+    if (typeof c.auctionId !== "string" || !c.auctionId || typeof c.winnerAccountId !== "string" || !c.winnerAccountId || !Number.isSafeInteger(c.winningBidAmount) || c.winningBidAmount < 10 || !Number.isSafeInteger(c.settledAt) || c.settledAt < 0 || !["PENDING", "DELIVERY_INTENT", "CLAIMED", "BLOCKED"].includes(c.status)) throw new Error("Invalid auction claim");
+    if (c.status !== "PENDING" && (typeof c.operationId !== "string" || !c.operationId)) throw new Error("Auction claim missing operation evidence");
+    if (c.catalogVersion !== void 0 && (c.catalogVersion !== 1 || typeof c.rewardSpec !== "string" || c.rewardSpec.length > 5e3)) throw new Error("Invalid claim catalog binding");
+    if (c.status === "CLAIMED" && (!Number.isSafeInteger(c.claimedAt) || c.claimedAt < c.settledAt)) throw new Error("Invalid auction claim time");
+    return { ...c };
+  }
+  throw new Error("Unknown Crown record type");
+}
+
+// server-addons/economy/src/core/cow_storage.ts
+var CATEGORIES = ["econ_acc", "econ_stl", "econ_lot", "econ_rec", "econ_op"];
+var ID_FIELDS = ["accountId", "stallId", "lotId", "recoveryId", "opId"];
+var clone = (value) => JSON.parse(JSON.stringify(value));
+var CowLedgerStorage = class {
+  constructor(port, validate) {
+    this.port = port;
+    this.validate = validate;
+  }
+  gateway = null;
+  usage = {};
+  collector = null;
+  collectGarbage() {
+    if (!this.gateway || this.gateway.activeDraft) return { phase: "HELD", swept: 0 };
+    this.collector ??= createSelectedGarbageCollector(this.port, this.gateway);
+    const result = this.collector();
+    if (result.aborted) throw new EconomyError("CORRUPTED_DATA", `COW garbage collection fenced: ${result.reason}`);
+    for (const key of result.sweptKeys) delete this.usage[key];
+    return { phase: result.phase, swept: result.sweptKeys.length };
+  }
+  loadAll() {
+    const gateway = createSelectedGateway(this.port);
+    const recovered = gateway.recover();
+    if (!recovered) return null;
+    gateway.assertConservation("development storage startup");
+    const config = gateway.getRecord("econ_cfg", "ledger_state");
+    if (!config || config.id !== "ledger_state" || !Number.isSafeInteger(config.logicalGeneration) || config.logicalGeneration < 0 || !("bankCommission" in config)) {
+      throw new EconomyError("CORRUPTED_DATA", "COW ledger state configuration missing or invalid");
+    }
+    const categories = CATEGORIES.map((category) => {
+      const records = [];
+      for (const key of gateway.cache.get(category)?.keys() ?? []) {
+        const record = gateway.getRecord(category, key);
+        records.push(this.validate(category, record));
+      }
+      return clone(records);
+    });
+    this.gateway = gateway;
+    const loadedStallColumns = /* @__PURE__ */ new Set();
+    for (const stall of categories[1]) {
+      if (stall.columnId) {
+        if (loadedStallColumns.has(stall.columnId)) {
+          throw new EconomyError("CORRUPTED_DATA", "Duplicate stall column identity");
+        }
+        loadedStallColumns.add(stall.columnId);
+      }
+    }
+    const crownRecords = Array.from(gateway.cache.get("econ_auction")?.keys() ?? [], (key) => validateCrownRecord(gateway.getRecord("econ_auction", key)));
+    this.usage = {};
+    for (const key of this.port.listShardKeys("econ_")) {
+      const raw = this.port.loadShard(key);
+      if (raw !== null) this.usage[key] = this.bytes(raw);
+    }
+    return {
+      schemaVersion: 3,
+      generation: config.logicalGeneration,
+      reserveDiamonds: gateway.getTotals().reserveDiamonds,
+      monetary: validateMonetaryState(Object.fromEntries(Object.keys(emptyMonetaryState()).map((key) => [key, gateway.getTotals()[key]]))),
+      publicHolds: Array.from(gateway.cache.get("econ_hold")?.keys() ?? [], (key) => clone(validatePublicHold(gateway.getRecord("econ_hold", key)))),
+      auctionCalendar: config.auctionCalendar ? validateAuctionCalendar(config.auctionCalendar) : null,
+      auctions: crownRecords.filter((r) => r.recordType === "AUCTION"),
+      auctionClaims: crownRecords.filter((r) => r.recordType === "AUCTION_CLAIM"),
+      bankCommission: clone(config.bankCommission),
+      accounts: categories[0],
+      stalls: categories[1],
+      lots: categories[2],
+      recoveries: categories[3],
+      operations: categories[4],
+      shardBytesUsage: { ...this.usage }
+    };
+  }
+  bytes(value) {
+    let bytes = 0;
+    for (const char of value) {
+      const code = char.codePointAt(0);
+      bytes += code <= 127 ? 1 : code <= 2047 ? 2 : code <= 65535 ? 3 : 4;
+    }
+    return bytes;
+  }
+  categories(data) {
+    return {
+      econ_acc: data.accounts,
+      econ_stl: data.stalls,
+      econ_lot: data.lots,
+      econ_rec: data.recoveries,
+      econ_op: data.operations
+    };
+  }
+  validateSnapshot(data) {
+    if (!Number.isSafeInteger(data.generation) || data.generation < 0 || !Number.isSafeInteger(data.reserveDiamonds) || data.reserveDiamonds < 0) {
+      throw new EconomyError("CORRUPTED_DATA", "Invalid COW snapshot generation/reserve");
+    }
+    let liabilities = 0;
+    for (const account of data.accounts) {
+      liabilities += account.coins + account.pendingCoins;
+      if (!Number.isSafeInteger(liabilities)) throw new EconomyError("CORRUPTED_DATA", "Coin total overflow");
+    }
+    const monetary = validateMonetaryState(data.monetary ?? emptyMonetaryState());
+    const holds = (data.publicHolds ?? []).map(validatePublicHold);
+    if (data.auctionCalendar) validateAuctionCalendar(data.auctionCalendar);
+    for (const record of [...data.auctions ?? [], ...data.auctionClaims ?? []]) validateCrownRecord(record);
+    if (new Set(holds.map((hold) => hold.holdId)).size !== holds.length) throw new EconomyError("CORRUPTED_DATA", "Duplicate public hold");
+    if (checkedCoinSum(holds.map((hold) => hold.status === "HELD" ? hold.coins : 0), "public hold sum") !== monetary.publicHeldCoins) {
+      throw new EconomyError("CORRUPTED_DATA", "Public hold/root mismatch");
+    }
+    liabilities = checkedCoinSum([liabilities, ...Object.values(monetary)], "snapshot liabilities");
+    if (!Number.isSafeInteger(10 * data.reserveDiamonds) || liabilities !== 10 * data.reserveDiamonds) {
+      throw new EconomyError("CORRUPTED_DATA", "Legacy account reserve invariant failed before COW publication");
+    }
+    const categories = this.categories(data);
+    const stallColumnIds = /* @__PURE__ */ new Set();
+    for (const stall of data.stalls) {
+      if (stall.columnId) {
+        if (stallColumnIds.has(stall.columnId)) {
+          throw new EconomyError("CORRUPTED_DATA", "Duplicate stall column identity");
+        }
+        stallColumnIds.add(stall.columnId);
+      }
+    }
+    CATEGORIES.forEach((category, index) => {
+      const identities = /* @__PURE__ */ new Set();
+      for (const record of categories[category]) {
+        this.validate(category, record);
+        const key = record[ID_FIELDS[index]];
+        if (typeof key !== "string" || !key || identities.has(key)) {
+          throw new EconomyError("CORRUPTED_DATA", `Duplicate/invalid ${category} record identity`);
+        }
+        identities.add(key);
+      }
+    });
+  }
+  saveAll(data, phase) {
+    this.validateSnapshot(data);
+    const categories = this.categories(data);
+    const monetary = validateMonetaryState(data.monetary ?? emptyMonetaryState());
+    const state = { id: "ledger_state", logicalGeneration: data.generation, bankCommission: data.bankCommission, auctionCalendar: data.auctionCalendar ?? null };
+    const crownRecords = [...data.auctions ?? [], ...data.auctionClaims ?? []];
+    if (new Set(crownRecords.map((r) => r.id)).size !== crownRecords.length) throw new EconomyError("CORRUPTED_DATA", "Duplicate crown record identity");
+    if (!this.gateway) {
+      if (phase === "INTENT") throw new EconomyError("STORAGE_ERROR", "COW must bootstrap before first operation intent");
+      const oldMeta = this.port.loadShard("econ_meta");
+      if (oldMeta !== null) {
+        const backup = this.port.loadShard("econ_migration_legacy_meta");
+        if (backup !== null && backup !== oldMeta) throw new EconomyError("STORAGE_ERROR", "Conflicting legacy migration backup");
+        this.port.saveShard("econ_migration_legacy_meta", oldMeta);
+        if (this.port.loadShard("econ_migration_legacy_meta") !== oldMeta) throw new EconomyError("STORAGE_ERROR", "Legacy metadata backup readback failed");
+      }
+      const gateway2 = createSelectedGateway(this.port);
+      gateway2.initFresh(1, { ...categories, econ_cfg: [state], econ_hold: data.publicHolds ?? [], econ_auction: crownRecords }, { reserveDiamonds: data.reserveDiamonds, ...monetary });
+      gateway2.assertConservation("development bootstrap");
+      this.gateway = gateway2;
+      for (const key of this.port.listShardKeys("econ_")) {
+        const raw = this.port.loadShard(key);
+        if (raw !== null) this.usage[key] = this.bytes(raw);
+      }
+      return { ...this.usage };
+    }
+    const gateway = this.gateway;
+    if (phase === "INTENT" && gateway.activeDraft) throw new EconomyError("STORAGE_ERROR", "Second intent while COW draft active");
+    if (!gateway.activeDraft) {
+      const gen = gateway.getActiveMasterRoot().generation;
+      gateway.beginTransactionDraft(gen + 1, gen + 2);
+    }
+    const stage = phase === "INTENT" ? gateway.stageIntentRecord.bind(gateway) : gateway.stageRecord.bind(gateway);
+    CATEGORIES.forEach((category, index) => {
+      const present = /* @__PURE__ */ new Set();
+      for (const record of categories[category]) {
+        const key = record[ID_FIELDS[index]];
+        present.add(key);
+        if (JSON.stringify(gateway.getRecord(category, key)) !== JSON.stringify(record)) stage(category, key, record);
+      }
+      for (const key of gateway.cache.get(category)?.keys() ?? []) {
+        if (!present.has(key)) stage(category, key, null);
+      }
+    });
+    stage("econ_cfg", "ledger_state", state);
+    const holdIds = /* @__PURE__ */ new Set();
+    for (const hold of data.publicHolds ?? []) {
+      holdIds.add(hold.holdId);
+      if (JSON.stringify(gateway.getRecord("econ_hold", hold.holdId)) !== JSON.stringify(hold)) stage("econ_hold", hold.holdId, hold);
+    }
+    for (const id of gateway.cache.get("econ_hold")?.keys() ?? []) if (!holdIds.has(id)) stage("econ_hold", id, null);
+    const crownIds = /* @__PURE__ */ new Set();
+    for (const record of crownRecords) {
+      crownIds.add(record.id);
+      if (JSON.stringify(gateway.getRecord("econ_auction", record.id)) !== JSON.stringify(record)) stage("econ_auction", record.id, record);
+    }
+    for (const id of gateway.cache.get("econ_auction")?.keys() ?? []) if (!crownIds.has(id)) stage("econ_auction", id, null);
+    const written = [];
+    if (phase === "INTENT") {
+      if (data.reserveDiamonds !== gateway.getTotals().reserveDiamonds) throw new EconomyError("STORAGE_ERROR", "Intent changed diamond reserve");
+      for (const key of Object.keys(monetary)) {
+        if (monetary[key] !== gateway.getTotals()[key]) {
+          throw new EconomyError("STORAGE_ERROR", `Intent changed monetary obligation ${key}`);
+        }
+      }
+      const savedHolds = gateway.cache.get("econ_hold") ?? /* @__PURE__ */ new Map();
+      if (savedHolds.size !== holdIds.size || (data.publicHolds ?? []).some((hold) => JSON.stringify(gateway.getRecord("econ_hold", hold.holdId)) !== JSON.stringify(hold))) {
+        throw new EconomyError("STORAGE_ERROR", "Intent changed public liabilities before final settlement");
+      }
+      for (const account of data.accounts) {
+        const old = gateway.getRecord("econ_acc", account.accountId);
+        if (!old || account.coins !== old.coins || account.pendingCoins !== old.pendingCoins) {
+          throw new EconomyError("STORAGE_ERROR", "Intent changed account balances");
+        }
+      }
+      const intent = gateway.commitIntent({ detailedTiming: false });
+      if (intent.outcome !== "COMMITTED") throw new EconomyError("STORAGE_ERROR", "COW intent not proven committed");
+      written.push(...intent.writtenKeys);
+      gateway.assertConservation("development post-intent");
+    } else {
+      if (!gateway.activeDraft.intentCommitted) {
+        const intent = gateway.commitIntent({ detailedTiming: false });
+        if (intent.outcome !== "COMMITTED") throw new EconomyError("STORAGE_ERROR", "COW standalone intent not proven committed");
+        written.push(...intent.writtenKeys);
+      }
+      gateway.stageTotals({ reserveDiamonds: data.reserveDiamonds, ...monetary });
+      gateway.assertConservation("development pre-final");
+      const final = gateway.commitFinal({ detailedTiming: false });
+      if (final.outcome !== "COMMITTED") throw new EconomyError("STORAGE_ERROR", "COW final not proven committed");
+      written.push(...final.writtenKeys);
+      gateway.assertConservation("development post-final");
+    }
+    for (const key of [...written, "econ_meta"]) {
+      const raw = this.port.loadShard(key);
+      if (raw !== null) this.usage[key] = this.bytes(raw);
+    }
+    return { ...this.usage };
+  }
+};
+
+// server-addons/economy/src/core/sale_receipts.ts
+function validatedSalesFields(record) {
+  const marketTaxRemainder = checkedCoins(record.marketTaxRemainder ?? 0, "marketTaxRemainder");
+  if (marketTaxRemainder > 19) throw new Error("Market tax carry exceeds 19");
+  const salesCompletionSequence = checkedCoins(record.salesCompletionSequence ?? 0, "salesCompletionSequence");
+  const salesAcknowledgedSequence = checkedCoins(record.salesAcknowledgedSequence ?? 0, "salesAcknowledgedSequence");
+  const unreadSaleCount = checkedCoins(record.unreadSaleCount ?? 0, "unreadSaleCount");
+  const unreadSaleGrossCoins = checkedCoins(record.unreadSaleGrossCoins ?? 0, "unreadSaleGrossCoins");
+  const unreadSaleTaxCoins = checkedCoins(record.unreadSaleTaxCoins ?? 0, "unreadSaleTaxCoins");
+  const unreadSaleNetCoins = checkedCoins(record.unreadSaleNetCoins ?? 0, "unreadSaleNetCoins");
+  if (salesAcknowledgedSequence > salesCompletionSequence || unreadSaleCount !== salesCompletionSequence - salesAcknowledgedSequence || unreadSaleGrossCoins !== checkedCoinSum([unreadSaleTaxCoins, unreadSaleNetCoins], "unread total") || unreadSaleCount === 0 && unreadSaleGrossCoins !== 0) throw new Error("Invalid sale acknowledgement totals");
+  const receipts = record.recentSales ?? [];
+  if (!Array.isArray(receipts) || receipts.length > 20) throw new Error("Invalid recent sale receipt window");
+  let last = 0;
+  const ids = /* @__PURE__ */ new Set();
+  const recentSales = receipts.map((raw) => {
+    const r = raw;
+    if (!r || typeof r.saleId !== "string" || !r.saleId || ids.has(r.saleId) || typeof r.buyerDisplayName !== "string" || typeof r.itemDisplayName !== "string" || r.buyerDisplayName.length > 96 || r.itemDisplayName.length > 160) throw new Error("Invalid sale receipt identity");
+    for (const field of ["completionSequence", "bundleCount", "grossCoins", "taxCoins", "netCoins", "timestamp"]) checkedCoins(r[field], field);
+    if (r.bundleCount < 1 || r.completionSequence <= last || r.completionSequence > salesCompletionSequence || r.grossCoins !== checkedCoinSum([r.taxCoins, r.netCoins], "receipt total")) throw new Error("Invalid sale receipt amounts/order");
+    last = r.completionSequence;
+    ids.add(r.saleId);
+    return { ...r };
+  });
+  return {
+    marketTaxRemainder,
+    recentSales,
+    salesCompletionSequence,
+    salesAcknowledgedSequence,
+    unreadSaleCount,
+    unreadSaleGrossCoins,
+    unreadSaleTaxCoins,
+    unreadSaleNetCoins
+  };
+}
+function appendCompletedSale(account, receipt) {
+  const fields = validatedSalesFields(account);
+  const sequence = checkedCoinSum([fields.salesCompletionSequence, 1], "sale sequence");
+  const completed = { ...receipt, completionSequence: sequence };
+  Object.assign(account, fields, {
+    salesCompletionSequence: sequence,
+    recentSales: [...fields.recentSales, completed].slice(-20),
+    unreadSaleCount: checkedCoinSum([fields.unreadSaleCount, 1], "unread sales"),
+    unreadSaleGrossCoins: checkedCoinSum([fields.unreadSaleGrossCoins, receipt.grossCoins], "unread gross"),
+    unreadSaleTaxCoins: checkedCoinSum([fields.unreadSaleTaxCoins, receipt.taxCoins], "unread tax"),
+    unreadSaleNetCoins: checkedCoinSum([fields.unreadSaleNetCoins, receipt.netCoins], "unread net")
+  });
+  validatedSalesFields(account);
+  return completed;
+}
+
+// server-addons/economy/src/core/storage.ts
+var CURRENT_SCHEMA_VERSION = 2;
+function computeChecksum3(str) {
+  let h1 = 2166136261;
+  let h2 = 2654435769;
+  for (let i = 0; i < str.length; i++) {
+    const code = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ code & 255, 16777619);
+    h2 = Math.imul(h2 ^ code >> 8 & 255, 1540483477);
+  }
+  return (h1 >>> 0).toString(16).padStart(8, "0") + (h2 >>> 0).toString(16).padStart(8, "0");
+}
+function utf8ByteLength2(str) {
+  let s = 0;
+  for (let i = 0; i < str.length; i++) {
+    const code = str.charCodeAt(i);
+    if (code <= 127) s += 1;
+    else if (code <= 2047) s += 2;
+    else if (code >= 55296 && code <= 56319) {
+      s += 4;
+      i++;
+    } else s += 3;
+  }
+  return s;
+}
+var LegacyStorageManager = class {
+  constructor(storagePort, config) {
+    this.storagePort = storagePort;
+    this.config = config;
+  }
+  validateCowRecord(category, record) {
+    switch (category) {
+      case "econ_acc":
+        return this.validateAccountRecord(record, 2);
+      case "econ_stl":
+        return this.validateStallRecord(record, 2);
+      case "econ_lot":
+        return this.validateLotRecord(record, 2);
+      case "econ_rec":
+        return this.validateQuarantineRecord(record, 2);
+      case "econ_op":
+        return this.validateOperationRecord(record, 2);
+    }
+  }
+  loadAll() {
+    const allKeys = this.storagePort.listShardKeys("econ_");
+    for (const key of allKeys) {
+      if (key === "econ_meta") continue;
+      const raw = this.storagePort.loadShard(key);
+      if (raw !== null) {
+        try {
+          JSON.parse(raw);
+        } catch (err) {
+          throw new EconomyError(
+            "CORRUPTED_DATA",
+            `Shard '${key}' contains malformed JSON: ${String(err)}`
+          );
+        }
+      }
+    }
+    const metaRaw = this.storagePort.loadShard("econ_meta");
+    if (metaRaw === null) {
+      return null;
+    }
+    let meta;
+    try {
+      meta = JSON.parse(metaRaw);
+    } catch (err) {
+      throw new EconomyError(
+        "CORRUPTED_DATA",
+        `Meta shard 'econ_meta' is malformed JSON: ${String(err)}`
+      );
+    }
+    if (typeof meta !== "object" || meta === null) {
+      throw new EconomyError("CORRUPTED_DATA", "Meta shard 'econ_meta' is not an object");
+    }
+    if (meta.schemaVersion !== 1 && meta.schemaVersion !== CURRENT_SCHEMA_VERSION) {
+      throw new EconomyError(
+        "CORRUPTED_DATA",
+        `Unsupported schema version ${meta.schemaVersion}; expected ${CURRENT_SCHEMA_VERSION}`
+      );
+    }
+    if (!Number.isSafeInteger(meta.generation) || meta.generation < 0) {
+      throw new EconomyError("CORRUPTED_DATA", `Invalid generation in meta: ${meta.generation}`);
+    }
+    if (!Number.isSafeInteger(meta.reserveDiamonds) || meta.reserveDiamonds < 0) {
+      throw new EconomyError(
+        "CORRUPTED_DATA",
+        `Invalid reserveDiamonds in meta: ${meta.reserveDiamonds}`
+      );
+    }
+    const shardBytesUsage = {
+      econ_meta: utf8ByteLength2(metaRaw)
+    };
+    const categories = [
+      ["econ_acc", meta.accountShardCount],
+      ["econ_stl", meta.stallShardCount],
+      ["econ_lot", meta.lotShardCount],
+      ["econ_rec", meta.recoveryShardCount],
+      ["econ_op", meta.opShardCount]
+    ];
+    for (const [prefix, count] of categories) {
+      if (!Number.isSafeInteger(count) || count < 0 || count > allKeys.length) {
+        throw new EconomyError("CORRUPTED_DATA", `Invalid shard count for ${prefix}`);
+      }
+    }
+    if (meta.shards !== void 0 && !Array.isArray(meta.shards)) throw new EconomyError("CORRUPTED_DATA", "Invalid shard descriptors");
+    if (meta.schemaVersion === 2 && (!Array.isArray(meta.shards) || !meta.metaChecksum)) {
+      throw new EconomyError("CORRUPTED_DATA", "Version 2 requires checksummed shard descriptors");
+    }
+    if (meta.metaChecksum !== void 0 && (!Array.isArray(meta.shards) || meta.metaChecksum !== computeChecksum3(JSON.stringify(meta.shards)))) {
+      throw new EconomyError("CORRUPTED_DATA", "Shard descriptor checksum mismatch");
+    }
+    if (Array.isArray(meta.shards)) {
+      const expected = /* @__PURE__ */ new Set();
+      for (const [prefix, count] of categories) for (let i = 0; i < count; i++) expected.add(`${prefix}_g${meta.generation}_${i}`);
+      if (meta.shards.length !== expected.size) throw new EconomyError("CORRUPTED_DATA", "Shard descriptor count mismatch");
+      for (const desc of meta.shards) {
+        if (!desc || !expected.delete(desc.key) || !Number.isSafeInteger(desc.byteLength) || desc.byteLength < 0 || typeof desc.checksum !== "string") {
+          throw new EconomyError("CORRUPTED_DATA", "Invalid or duplicate shard descriptor");
+        }
+        const raw = this.storagePort.loadShard(desc.key);
+        if (raw === null) throw new EconomyError("CORRUPTED_DATA", `Missing expected referenced shard '${desc.key}' for generation ${meta.generation}`);
+        if (utf8ByteLength2(raw) !== desc.byteLength || computeChecksum3(raw) !== desc.checksum) {
+          throw new EconomyError("CORRUPTED_DATA", `Checksum or byte length mismatch on shard '${desc.key}'`);
+        }
+      }
+    }
+    const accounts = this.loadCategoryShards(
+      "econ_acc",
+      meta.generation,
+      meta.accountShardCount,
+      shardBytesUsage,
+      (item2) => this.validateAccountRecord(item2, meta.schemaVersion),
+      meta.shards
+    );
+    const stalls = this.loadCategoryShards(
+      "econ_stl",
+      meta.generation,
+      meta.stallShardCount,
+      shardBytesUsage,
+      (item2) => this.validateStallRecord(item2, meta.schemaVersion),
+      meta.shards
+    );
+    const lots = this.loadCategoryShards(
+      "econ_lot",
+      meta.generation,
+      meta.lotShardCount,
+      shardBytesUsage,
+      (item2) => this.validateLotRecord(item2, meta.schemaVersion),
+      meta.shards
+    );
+    const recoveries = this.loadCategoryShards(
+      "econ_rec",
+      meta.generation,
+      meta.recoveryShardCount,
+      shardBytesUsage,
+      (item2) => this.validateQuarantineRecord(item2, meta.schemaVersion),
+      meta.shards
+    );
+    const operations = this.loadCategoryShards(
+      "econ_op",
+      meta.generation,
+      meta.opShardCount,
+      shardBytesUsage,
+      (item2) => this.validateOperationRecord(item2, meta.schemaVersion),
+      meta.shards
+    );
+    for (const ids of [
+      accounts.map((r) => r.accountId),
+      stalls.map((r) => r.stallId),
+      lots.map((r) => r.lotId),
+      recoveries.map((r) => r.recoveryId),
+      operations.map((r) => r.opId)
+    ]) {
+      if (new Set(ids).size !== ids.length) throw new EconomyError("CORRUPTED_DATA", "Duplicate persisted record identity");
+    }
+    const definedColumns = stalls.map((r) => r.columnId).filter((c) => typeof c === "string" && c.length > 0);
+    if (new Set(definedColumns).size !== definedColumns.length) {
+      throw new EconomyError("CORRUPTED_DATA", "Duplicate persisted stall column identity");
+    }
+    return {
+      schemaVersion: meta.schemaVersion,
+      generation: meta.generation,
+      reserveDiamonds: meta.reserveDiamonds,
+      bankCommission: meta.bankCommission,
+      accounts,
+      stalls,
+      lots,
+      recoveries,
+      operations,
+      shardBytesUsage
+    };
+  }
+  saveAll(data) {
+    const shardBytesUsage = {};
+    const shardDescriptors = [];
+    const generation = data.generation;
+    const saveStallColumns = data.stalls.map((r) => r.columnId).filter((c) => typeof c === "string" && c.length > 0);
+    if (new Set(saveStallColumns).size !== saveStallColumns.length) {
+      throw new EconomyError("CORRUPTED_DATA", "Duplicate stall column identity");
+    }
+    const accountShardCount = this.saveCategoryShards(
+      "econ_acc",
+      generation,
+      data.accounts,
+      shardBytesUsage,
+      shardDescriptors
+    );
+    const stallShardCount = this.saveCategoryShards(
+      "econ_stl",
+      generation,
+      data.stalls,
+      shardBytesUsage,
+      shardDescriptors
+    );
+    const lotShardCount = this.saveCategoryShards(
+      "econ_lot",
+      generation,
+      data.lots,
+      shardBytesUsage,
+      shardDescriptors
+    );
+    const recoveryShardCount = this.saveCategoryShards(
+      "econ_rec",
+      generation,
+      data.recoveries,
+      shardBytesUsage,
+      shardDescriptors
+    );
+    const opShardCount = this.saveCategoryShards(
+      "econ_op",
+      generation,
+      data.operations,
+      shardBytesUsage,
+      shardDescriptors
+    );
+    const meta = {
+      schemaVersion: CURRENT_SCHEMA_VERSION,
+      generation,
+      reserveDiamonds: data.reserveDiamonds,
+      bankCommission: data.bankCommission,
+      accountShardCount,
+      stallShardCount,
+      lotShardCount,
+      recoveryShardCount,
+      opShardCount,
+      shards: shardDescriptors,
+      metaChecksum: computeChecksum3(JSON.stringify(shardDescriptors))
+    };
+    const metaRaw = JSON.stringify(meta);
+    this.storagePort.saveShard("econ_meta", metaRaw);
+    if (this.storagePort.loadShard("econ_meta") !== metaRaw) throw new EconomyError("STORAGE_ERROR", "Meta write read-back mismatch");
+    shardBytesUsage["econ_meta"] = utf8ByteLength2(metaRaw);
+    this.cleanupOldGenerations(generation - 2);
+    return shardBytesUsage;
+  }
+  loadCategoryShards(prefix, generation, shardCount, shardBytesUsage, validator, explicitDescriptors) {
+    const items = [];
+    let keys = [];
+    if (explicitDescriptors && explicitDescriptors.length > 0) {
+      keys = explicitDescriptors.filter((d) => d.key.startsWith(`${prefix}_g${generation}_`)).map((d) => d.key);
+    }
+    if (keys.length === 0) {
+      for (let i = 0; i < shardCount; i++) {
+        const genKey = `${prefix}_g${generation}_${i}`;
+        const legacyKey = `${prefix}_${i}`;
+        if (this.storagePort.loadShard(genKey) !== null) {
+          keys.push(genKey);
+        } else {
+          keys.push(legacyKey);
+        }
+      }
+    }
+    for (const key of keys) {
+      const raw = this.storagePort.loadShard(key);
+      if (raw === null) {
+        throw new EconomyError(
+          "CORRUPTED_DATA",
+          `Missing expected shard '${key}' (declared count: ${shardCount})`
+        );
+      }
+      shardBytesUsage[key] = utf8ByteLength2(raw);
+      let parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch (err) {
+        throw new EconomyError(
+          "CORRUPTED_DATA",
+          `Shard '${key}' contains malformed JSON: ${String(err)}`
+        );
+      }
+      if (!Array.isArray(parsed)) {
+        throw new EconomyError("CORRUPTED_DATA", `Shard '${key}' is not an array`);
+      }
+      for (const item2 of parsed) {
+        items.push(validator(item2));
+      }
+    }
+    return items;
+  }
+  saveCategoryShards(prefix, generation, items, shardBytesUsage, shardDescriptors) {
+    const chunks = [];
+    let currentChunk = [];
+    for (const item2 of items) {
+      if (utf8ByteLength2(JSON.stringify([item2])) > this.config.maxShardBytes) {
+        throw new EconomyError("STORAGE_ERROR", `Single item in category '${prefix}' exceeds maxShardBytes`);
+      }
+      currentChunk.push(item2);
+      const testJson = JSON.stringify(currentChunk);
+      const bytes = utf8ByteLength2(testJson);
+      if (bytes > this.config.maxShardBytes) {
+        currentChunk.pop();
+        if (currentChunk.length === 0) {
+          throw new EconomyError(
+            "STORAGE_ERROR",
+            `Single item in category '${prefix}' exceeds maxShardBytes (${bytes} > ${this.config.maxShardBytes})`
+          );
+        }
+        chunks.push(currentChunk);
+        currentChunk = [item2];
+      }
+    }
+    if (currentChunk.length > 0 || chunks.length === 0) {
+      chunks.push(currentChunk);
+    }
+    for (let i = 0; i < chunks.length; i++) {
+      const key = `${prefix}_g${generation}_${i}`;
+      const raw = JSON.stringify(chunks[i]);
+      this.storagePort.saveShard(key, raw);
+      if (this.storagePort.loadShard(key) !== raw) throw new EconomyError("STORAGE_ERROR", `Shard '${key}' write read-back mismatch`);
+      const byteLen = utf8ByteLength2(raw);
+      const chk = computeChecksum3(raw);
+      shardBytesUsage[key] = byteLen;
+      shardDescriptors.push({ key, byteLength: byteLen, checksum: chk });
+    }
+    return chunks.length;
+  }
+  cleanupOldGenerations(maxRetainedOldGen) {
+    if (maxRetainedOldGen < 1) return;
+    const allKeys = this.storagePort.listShardKeys("econ_");
+    const genRegex = /^econ_[a-z]+_g(\d+)_\d+$/;
+    for (const key of allKeys) {
+      const match = genRegex.exec(key);
+      if (match) {
+        const gen = parseInt(match[1], 10);
+        if (gen <= maxRetainedOldGen) {
+          this.storagePort.deleteShard(key);
+        }
+      }
+    }
+  }
+  validateAccountRecord(val, schemaVersion) {
+    if (typeof val !== "object" || val === null) {
+      throw new EconomyError("CORRUPTED_DATA", "Invalid account record: not an object");
+    }
+    const rec = val;
+    if (typeof rec.accountId !== "string" || rec.accountId.length === 0) {
+      throw new EconomyError("CORRUPTED_DATA", "Account record missing accountId");
+    }
+    if (typeof rec.coins !== "number" || !Number.isSafeInteger(rec.coins) || rec.coins < 0 || rec.coins > 2e9) {
+      throw new EconomyError("CORRUPTED_DATA", `Account ${rec.accountId} has invalid coins: ${rec.coins}`);
+    }
+    if (typeof rec.revision !== "number" || !Number.isSafeInteger(rec.revision) || rec.revision < 0) {
+      throw new EconomyError("CORRUPTED_DATA", `Account ${rec.accountId} has invalid revision`);
+    }
+    const pendingCoins = schemaVersion === 1 ? 0 : rec.pendingCoins;
+    const lifetimeSalesCoins = schemaVersion === 1 ? 0 : rec.lifetimeSalesCoins;
+    const salesTrackedSince = schemaVersion === 1 ? Date.now() : rec.salesTrackedSince;
+    for (const [name, value] of Object.entries({ pendingCoins, lifetimeSalesCoins, salesTrackedSince })) {
+      if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) throw new EconomyError("CORRUPTED_DATA", `Account ${rec.accountId} has invalid ${name}`);
+    }
+    if (rec.coins + pendingCoins > this.config.maxBalanceCoins) throw new EconomyError("CORRUPTED_DATA", "Combined account balance exceeds cap");
+    if (rec.lastTransferSequence !== void 0 && (!Number.isSafeInteger(rec.lastTransferSequence) || rec.lastTransferSequence < 0)) {
+      throw new EconomyError("CORRUPTED_DATA", "Invalid persisted transfer sequence");
+    }
+    if (rec.lastRoyalDepositSequence !== void 0 && (!Number.isSafeInteger(rec.lastRoyalDepositSequence) || rec.lastRoyalDepositSequence < 0)) throw new EconomyError("CORRUPTED_DATA", "Invalid Royal deposit sequence");
+    if (rec.lastAuctionBidSequence !== void 0 && (!Number.isSafeInteger(rec.lastAuctionBidSequence) || rec.lastAuctionBidSequence < 0)) throw new EconomyError("CORRUPTED_DATA", "Invalid auction bid sequence");
+    if (rec.lastUpgradeSequence !== void 0 && (!Number.isSafeInteger(rec.lastUpgradeSequence) || rec.lastUpgradeSequence < 0)) throw new EconomyError("CORRUPTED_DATA", "Invalid persisted upgrade sequence");
+    if (rec.centralBankerMilestoneEligible !== void 0 && typeof rec.centralBankerMilestoneEligible !== "boolean") throw new EconomyError("CORRUPTED_DATA", "Invalid Central Banker eligibility");
+    return {
+      ...rec.centralBankerMilestoneEligible !== void 0 ? { centralBankerMilestoneEligible: rec.centralBankerMilestoneEligible } : {},
+      accountId: rec.accountId,
+      lastRoyalDepositSequence: rec.lastRoyalDepositSequence,
+      pendingCoins,
+      lifetimeSalesCoins,
+      salesTrackedSince,
+      displayName: typeof rec.displayName === "string" ? rec.displayName : rec.accountId,
+      coins: rec.coins,
+      revision: rec.revision,
+      lastTransferSequence: rec.lastTransferSequence ?? 0,
+      lastAuctionBidSequence: rec.lastAuctionBidSequence ?? 0,
+      lastUpgradeSequence: rec.lastUpgradeSequence ?? 0,
+      bankCardActivated: rec.bankCardActivated === true,
+      ...validatedSalesFields(rec),
+      firstListingMilestonePending: Boolean(rec.firstListingMilestonePending),
+      hasListedBefore: Boolean(rec.hasListedBefore),
+      createdAt: typeof rec.createdAt === "number" ? rec.createdAt : Date.now(),
+      updatedAt: typeof rec.updatedAt === "number" ? rec.updatedAt : Date.now()
+    };
+  }
+  validateStallRecord(val, schemaVersion) {
+    if (typeof val !== "object" || val === null) {
+      throw new EconomyError("CORRUPTED_DATA", "Invalid stall record");
+    }
+    const rec = val;
+    if (typeof rec.stallId !== "string" || typeof rec.ownerAccountId !== "string") {
+      throw new EconomyError("CORRUPTED_DATA", "Stall record missing stallId or ownerAccountId");
+    }
+    if (!Array.isArray(rec.lotIds)) {
+      throw new EconomyError("CORRUPTED_DATA", `Stall ${rec.stallId} lotIds must be an array`);
+    }
+    if (rec.tier !== void 0 && (typeof rec.tier !== "number" || !Number.isSafeInteger(rec.tier) || rec.tier !== 5 && rec.tier !== 10 && rec.tier !== 20)) {
+      throw new EconomyError("CORRUPTED_DATA", `Stall ${rec.stallId} has invalid tier: ${rec.tier}`);
+    }
+    if (rec.columnId !== void 0 && (typeof rec.columnId !== "string" || rec.columnId.length === 0 || rec.columnId.length > 64)) {
+      throw new EconomyError("CORRUPTED_DATA", `Stall ${rec.stallId} has invalid columnId: ${rec.columnId}`);
+    }
+    if (schemaVersion === 2 && (!["ACTIVE", "DRAINING"].includes(rec.status) || !Number.isSafeInteger(rec.revision) || rec.revision < 0 || rec.stallId.length === 0 || rec.ownerAccountId.length === 0 || rec.lotIds.some((id) => typeof id !== "string" || id.length === 0) || new Set(rec.lotIds).size !== rec.lotIds.length)) throw new EconomyError("CORRUPTED_DATA", `Invalid version 2 stall ${rec.stallId}`);
+    const tier = rec.tier !== void 0 ? rec.tier : 5;
+    return {
+      status: rec.status === "DRAINING" ? "DRAINING" : "ACTIVE",
+      stallId: rec.stallId,
+      ownerAccountId: rec.ownerAccountId,
+      displayName: typeof rec.displayName === "string" ? rec.displayName : rec.stallId,
+      location: rec.location ?? { dimension: "overworld", x: 0, y: 0, z: 0 },
+      revision: typeof rec.revision === "number" ? rec.revision : 1,
+      tier,
+      ...rec.columnId !== void 0 ? { columnId: rec.columnId } : {},
+      lotIds: rec.lotIds,
+      createdAt: typeof rec.createdAt === "number" ? rec.createdAt : Date.now(),
+      updatedAt: typeof rec.updatedAt === "number" ? rec.updatedAt : Date.now()
+    };
+  }
+  validateLotRecord(val, schemaVersion) {
+    if (typeof val !== "object" || val === null) {
+      throw new EconomyError("CORRUPTED_DATA", "Invalid lot record");
+    }
+    const rec = val;
+    if (typeof rec.lotId !== "string" || typeof rec.stallId !== "string" || typeof rec.sellerAccountId !== "string") {
+      throw new EconomyError("CORRUPTED_DATA", "Lot record missing IDs");
+    }
+    if (typeof rec.priceCoins !== "number" || !Number.isSafeInteger(rec.priceCoins) || rec.priceCoins < 1 || rec.priceCoins > 9999) {
+      throw new EconomyError("CORRUPTED_DATA", `Lot ${rec.lotId} has invalid price: ${rec.priceCoins}`);
+    }
+    if (typeof rec.count !== "number" || !Number.isSafeInteger(rec.count) || rec.count < 1) {
+      throw new EconomyError("CORRUPTED_DATA", `Lot ${rec.lotId} has invalid count: ${rec.count}`);
+    }
+    if (schemaVersion === 2 && (!["ACTIVE", "SOLD", "DELISTED", "FORECLOSED"].includes(rec.status) || !Number.isSafeInteger(rec.revision) || rec.revision < 0 || !rec.lotId || !rec.stallId || !rec.sellerAccountId || typeof rec.escrowSlotKey !== "string" || !rec.escrowSlotKey)) throw new EconomyError("CORRUPTED_DATA", `Invalid version 2 lot ${rec.lotId}`);
+    return {
+      lotId: rec.lotId,
+      stallId: rec.stallId,
+      sellerAccountId: rec.sellerAccountId,
+      priceCoins: rec.priceCoins,
+      count: rec.count,
+      escrowSlotKey: typeof rec.escrowSlotKey === "string" ? rec.escrowSlotKey : `esc_${rec.lotId}`,
+      itemPreview: rec.itemPreview ?? { typeId: "unknown", amount: rec.count },
+      revision: typeof rec.revision === "number" ? rec.revision : 1,
+      status: rec.status ?? "ACTIVE",
+      createdAt: typeof rec.createdAt === "number" ? rec.createdAt : Date.now(),
+      updatedAt: typeof rec.updatedAt === "number" ? rec.updatedAt : Date.now()
+    };
+  }
+  validateQuarantineRecord(val, schemaVersion) {
+    if (typeof val !== "object" || val === null) {
+      throw new EconomyError("CORRUPTED_DATA", "Invalid quarantine record");
+    }
+    const rec = val;
+    if (typeof rec.recoveryId !== "string" || typeof rec.ownerAccountId !== "string") {
+      throw new EconomyError("CORRUPTED_DATA", "Quarantine record missing recoveryId or ownerAccountId");
+    }
+    const validStatuses = ["PENDING", "CLAIMED", "WRITTEN_OFF", "BLOCKED"];
+    if (schemaVersion === 2 && (!validStatuses.includes(rec.status) || !rec.recoveryId || !rec.ownerAccountId || !Number.isSafeInteger(rec.count) || rec.count < 1 || rec.originStallId !== void 0 && (typeof rec.originStallId !== "string" || !rec.originStallId))) throw new EconomyError("CORRUPTED_DATA", `Invalid version 2 recovery ${rec.recoveryId}`);
+    const status = validStatuses.includes(rec.status) ? rec.status : "PENDING";
+    return {
+      recoveryId: rec.recoveryId,
+      originStallId: rec.originStallId,
+      ownerAccountId: rec.ownerAccountId,
+      opId: typeof rec.opId === "string" ? rec.opId : "",
+      escrowSlotKey: typeof rec.escrowSlotKey === "string" ? rec.escrowSlotKey : "",
+      itemPreview: rec.itemPreview ?? { typeId: "unknown", amount: 1 },
+      count: typeof rec.count === "number" ? rec.count : 1,
+      reason: typeof rec.reason === "string" ? rec.reason : "unknown",
+      status,
+      createdAt: typeof rec.createdAt === "number" ? rec.createdAt : Date.now(),
+      claimedAt: rec.claimedAt
+    };
+  }
+  validateOperationRecord(val, schemaVersion) {
+    if (typeof val !== "object" || val === null) {
+      throw new EconomyError("CORRUPTED_DATA", "Invalid operation record");
+    }
+    const rec = val;
+    if (typeof rec.opId !== "string" || typeof rec.type !== "string") {
+      throw new EconomyError("CORRUPTED_DATA", "Operation record missing opId or type");
+    }
+    const validStatuses = ["COMMITTED", "FAILED", "QUARANTINED", "PENDING"];
+    const validTypes = [
+      "ROYAL_DEPOSIT",
+      "AUCTION_CONFIGURE",
+      "AUCTION_OPEN",
+      "AUCTION_BID",
+      "AUCTION_SETTLE",
+      "AUCTION_CLAIM",
+      "ACTIVATE_CARD",
+      "TRANSFER",
+      "COLLECT_EARNINGS",
+      "DEPOSIT",
+      "WITHDRAW",
+      "CLAIM_STALL",
+      "UPGRADE_STALL",
+      "RENAME_STALL",
+      "ABANDON_STALL",
+      "FORECLOSE_STALL",
+      "LIST",
+      "REPRICE",
+      "DELIST",
+      "BUY",
+      "RECOVERY_CLAIM",
+      "ADMIN_GIVE",
+      "ADMIN_TAKE",
+      "COMMISSION_BANK",
+      "DECOMMISSION_BANK"
+    ];
+    if (schemaVersion === 2 && (!validStatuses.includes(rec.status) || !validTypes.includes(rec.type) || !rec.opId || !Number.isSafeInteger(rec.generation) || rec.generation < 0 || !Array.isArray(rec.affectedAccounts) || rec.affectedAccounts.some((id) => typeof id !== "string" || !id))) throw new EconomyError("CORRUPTED_DATA", `Invalid version 2 operation ${rec.opId}`);
+    const status = validStatuses.includes(rec.status) ? rec.status : "COMMITTED";
+    if (rec.type === "TRANSFER") {
+      const details = rec.details;
+      if (!details || typeof details.requestId !== "string" || !/^[1-9][0-9]{0,14}$/.test(details.requestId) || typeof details.recipientId !== "string" || !details.recipientId || details.recipientId === rec.initiatorAccountId || !Number.isSafeInteger(details.amountCoins) || details.amountCoins < 1 || !Array.isArray(rec.affectedAccounts) || !rec.affectedAccounts.includes(rec.initiatorAccountId) || !rec.affectedAccounts.includes(details.recipientId)) {
+        throw new EconomyError("CORRUPTED_DATA", `Invalid transfer journal ${rec.opId}`);
+      }
+      if (details.receipt !== void 0) {
+        const receipt = details.receipt;
+        if (!receipt || typeof receipt !== "object" || receipt.opId !== rec.opId || receipt.requestId !== details.requestId || receipt.senderAccountId !== rec.initiatorAccountId || receipt.recipientAccountId !== details.recipientId || receipt.amountCoins !== details.amountCoins || receipt.timestamp !== rec.timestamp || !Number.isSafeInteger(receipt.senderAvailableCoins) || receipt.senderAvailableCoins < 0 || !Number.isSafeInteger(receipt.recipientAvailableCoins) || receipt.recipientAvailableCoins < 0) {
+          throw new EconomyError("CORRUPTED_DATA", `Invalid transfer receipt ${rec.opId}`);
+        }
+      }
+    }
+    if (rec.type === "UPGRADE_STALL") {
+      const details = rec.details;
+      if (details && details.receipt !== void 0) {
+        const receipt = details.receipt;
+        if (!receipt || typeof receipt !== "object" || receipt.opId !== rec.opId || receipt.accountId !== rec.initiatorAccountId || !Number.isSafeInteger(receipt.previousTier) || !Number.isSafeInteger(receipt.newTier) || !Number.isSafeInteger(receipt.cost)) {
+          throw new EconomyError("CORRUPTED_DATA", `Invalid upgrade receipt ${rec.opId}`);
+        }
+      }
+    }
+    return {
+      opId: rec.opId,
+      type: rec.type,
+      status,
+      initiatorAccountId: typeof rec.initiatorAccountId === "string" ? rec.initiatorAccountId : "system",
+      timestamp: typeof rec.timestamp === "number" ? rec.timestamp : Date.now(),
+      details: typeof rec.details === "object" && rec.details !== null ? rec.details : {},
+      affectedAccounts: Array.isArray(rec.affectedAccounts) ? rec.affectedAccounts : [],
+      beforeRevisions: typeof rec.beforeRevisions === "object" && rec.beforeRevisions !== null ? rec.beforeRevisions : {},
+      afterRevisions: typeof rec.afterRevisions === "object" && rec.afterRevisions !== null ? rec.afterRevisions : {},
+      generation: typeof rec.generation === "number" ? rec.generation : 0,
+      failureReason: rec.failureReason
+    };
+  }
+};
+var StorageManager = class {
+  constructor(port, config) {
+    this.port = port;
+    this.legacy = new LegacyStorageManager(port, config);
+    this.cow = new CowLedgerStorage(port, (category, record) => this.legacy.validateCowRecord(category, record));
+    this.useCow = config.storageBackend === "cow";
+  }
+  legacy;
+  cow;
+  useCow;
+  loadAll() {
+    const raw = this.port.loadShard("econ_meta");
+    if (raw !== null) {
+      const meta = JSON.parse(raw);
+      if (meta && typeof meta === "object" && "schemaVersion" in meta && meta.schemaVersion === 3) {
+        this.useCow = true;
+        return this.cow.loadAll();
+      }
+    }
+    return this.legacy.loadAll();
+  }
+  saveAll(data, phase = "FINAL") {
+    if (!this.useCow && (Object.values(data.monetary ?? {}).some((value) => value !== 0) || data.publicHolds?.length)) {
+      throw new EconomyError("STORAGE_ERROR", "Extended financial liabilities require the COW backend");
+    }
+    if (!this.useCow && (data.auctionCalendar || data.auctions?.length || data.auctionClaims?.length)) {
+      throw new EconomyError("STORAGE_ERROR", "Auction records require the COW backend");
+    }
+    return this.useCow ? this.cow.saveAll(data, phase) : this.legacy.saveAll(data);
+  }
+  collectGarbage() {
+    return this.useCow ? this.cow.collectGarbage() : { phase: "LEGACY", swept: 0 };
+  }
+  isCowEnabled() {
+    return this.useCow;
+  }
+};
+
+// server-addons/economy/src/runtime/bank_protection_bridge.ts
+var ALLOWED_BANK_BOARD_IDS = [
+  "economy:market_board",
+  "economy:wealth_board",
+  "economy:job_board",
+  "economy:lottery_terminal",
+  "minecraft:cartography_table",
+  "minecraft:lectern",
+  "minecraft:frame",
+  "minecraft:glow_frame"
+];
+var acknowledgements = /* @__PURE__ */ new Map();
+var installed = false;
+function bankZoneId(state) {
+  return computeChecksum3(JSON.stringify([state.dimension, state.origin, state.bounds]));
+}
+function normalizeBankFixtures(state, layout) {
+  if (!layout) return void 0;
+  const stalls = [];
+  const seenStalls = /* @__PURE__ */ new Set();
+  for (const s of layout.shulkers ?? []) {
+    if (!Number.isSafeInteger(s.x) || !Number.isSafeInteger(s.y) || !Number.isSafeInteger(s.z)) return void 0;
+    const ax = state.origin.x + s.x;
+    const ay = state.origin.y + s.y;
+    const az = state.origin.z + s.z;
+    if (ax < state.bounds.min.x || ax > state.bounds.max.x || ay < state.bounds.min.y || ay > state.bounds.max.y || az < state.bounds.min.z || az > state.bounds.max.z) {
+      return void 0;
+    }
+    const typeId = s.blockType ?? (layout.layoutVersion === 2 ? "economy:market_stall" : "minecraft:yellow_shulker_box");
+    if (layout.layoutVersion === 2) {
+      if (typeId !== "economy:market_stall") return void 0;
+    } else {
+      if (typeof typeId !== "string" || !typeId.includes("shulker_box")) return void 0;
+    }
+    const key = `${s.x},${s.y},${s.z}`;
+    if (seenStalls.has(key)) return void 0;
+    seenStalls.add(key);
+    stalls.push({ x: s.x, y: s.y, z: s.z, typeId });
+  }
+  if (stalls.length > 20) return void 0;
+  const boards = [];
+  const seenBoards = /* @__PURE__ */ new Set();
+  for (const t of layout.terminals ?? []) {
+    if (!ALLOWED_BANK_BOARD_IDS.includes(t.typeId)) continue;
+    if (!Number.isSafeInteger(t.x) || !Number.isSafeInteger(t.y) || !Number.isSafeInteger(t.z)) return void 0;
+    const ax = state.origin.x + t.x;
+    const ay = state.origin.y + t.y;
+    const az = state.origin.z + t.z;
+    if (ax < state.bounds.min.x || ax > state.bounds.max.x || ay < state.bounds.min.y || ay > state.bounds.max.y || az < state.bounds.min.z || az > state.bounds.max.z) {
+      return void 0;
+    }
+    const key = `${t.x},${t.y},${t.z}`;
+    if (seenBoards.has(key)) return void 0;
+    seenBoards.add(key);
+    boards.push({ x: t.x, y: t.y, z: t.z, typeId: t.typeId });
+  }
+  if (boards.length > 160) return void 0;
+  stalls.sort((a, b) => a.x - b.x || a.y - b.y || a.z - b.z);
+  boards.sort((a, b) => a.x - b.x || a.y - b.y || a.z - b.z);
+  const fixtures = { stalls, boards };
+  const fixtureHash = computeChecksum3(JSON.stringify(fixtures));
+  return { fixtures, fixtureHash };
+}
+function installBankProtectionBridge() {
+  if (installed) return;
+  installed = true;
+  system3.afterEvents.scriptEventReceive.subscribe((event) => {
+    if (event.id !== "economy:bank_protection_ack" || event.sourceType !== ScriptEventSource2.Server || event.sourceEntity || event.sourceBlock) return;
+    try {
+      const data = JSON.parse(event.message);
+      if (data.version !== 1 || !["landclaim", "grave"].includes(data.addon) || typeof data.zoneId !== "string" || typeof data.ready !== "boolean") return;
+      const record = acknowledgements.get(data.zoneId);
+      if (!record) return;
+      if (!data.ready) {
+        if (data.addon === "landclaim") {
+          delete record.landclaim;
+          delete record.landclaimFixtureHash;
+        } else {
+          delete record.grave;
+        }
+        return;
+      }
+      if (data.addon === "grave") {
+        record.grave = Date.now();
+        return;
+      }
+      if (data.addon === "landclaim") {
+        if (record.invalidLayout) return;
+        if (record.expectedFixtureHash) {
+          if (typeof data.fixtureHash !== "string" || !data.fixtureHash || data.fixtureHash !== record.expectedFixtureHash) {
+            return;
+          }
+          record.landclaimFixtureHash = data.fixtureHash;
+          record.landclaim = Date.now();
+          return;
+        }
+        if (typeof data.fixtureHash === "string" && data.fixtureHash) {
+          record.landclaimFixtureHash = data.fixtureHash;
+        }
+        record.landclaim = Date.now();
+      }
+    } catch (_) {
+    }
+  });
+}
+function requestBankProtection(state, createClaim = false, layout) {
+  installBankProtectionBridge();
+  const zoneId = bankZoneId(state);
+  let record = acknowledgements.get(zoneId);
+  if (!record) {
+    record = {};
+    acknowledgements.set(zoneId, record);
+  }
+  const payload = {
+    version: 1,
+    zoneId,
+    dimension: state.dimension,
+    bounds: state.bounds,
+    origin: state.origin,
+    createClaim
+  };
+  if (layout) {
+    const normalized = normalizeBankFixtures(state, layout);
+    if (!normalized) {
+      delete record.landclaim;
+      delete record.landclaimFixtureHash;
+      delete record.expectedFixtureHash;
+      record.invalidLayout = true;
+      return;
+    }
+    record.invalidLayout = false;
+    if (record.expectedFixtureHash !== normalized.fixtureHash) {
+      record.expectedFixtureHash = normalized.fixtureHash;
+      delete record.landclaim;
+      delete record.landclaimFixtureHash;
+    }
+    payload.fixtureHash = normalized.fixtureHash;
+    payload.fixtures = normalized.fixtures;
+  } else {
+    delete record.invalidLayout;
+  }
+  system3.sendScriptEvent("economy:bank_protection", JSON.stringify(payload));
+}
+function bankProtectionReady(state, layout) {
+  const zoneId = bankZoneId(state);
+  const a = acknowledgements.get(zoneId);
+  if (!a || a.invalidLayout) return false;
+  const now2 = Date.now();
+  const cutoff = now2 - 9e4;
+  if (a.grave === void 0 || a.grave <= cutoff || a.grave > now2) return false;
+  if (a.landclaim === void 0 || a.landclaim <= cutoff || a.landclaim > now2) return false;
+  if (layout) {
+    const normalized = normalizeBankFixtures(state, layout);
+    if (!normalized) return false;
+    if (a.landclaimFixtureHash !== normalized.fixtureHash) {
+      return false;
+    }
+  } else if (a.expectedFixtureHash) {
+    if (a.landclaimFixtureHash !== a.expectedFixtureHash) return false;
+  }
+  return true;
+}
+
+// server-addons/economy/src/runtime/bank_access_policy.ts
+var BANNED_MOVEMENT_ITEMS = [
+  "minecraft:ender_pearl",
+  "minecraft:chorus_fruit",
+  "minecraft:wind_charge"
+];
+var BANNED_DESTRUCTIVE_ITEMS = [
+  "minecraft:flint_and_steel",
+  "minecraft:fire_charge",
+  "minecraft:lava_bucket",
+  "minecraft:tnt",
+  "minecraft:tnt_minecart",
+  "minecraft:end_crystal"
+];
+var EXTRACTION_HAZARD_ITEMS = [
+  "minecraft:hopper",
+  "minecraft:piston",
+  "minecraft:sticky_piston",
+  "minecraft:rail",
+  "minecraft:golden_rail",
+  "minecraft:detector_rail",
+  "minecraft:activator_rail",
+  "minecraft:hopper_minecart"
+];
+function isMovementItem(typeId) {
+  return BANNED_MOVEMENT_ITEMS.includes(typeId);
+}
+function isDestructiveItem(typeId) {
+  return BANNED_DESTRUCTIVE_ITEMS.includes(typeId);
+}
+function isExtractionHazard(typeId) {
+  return EXTRACTION_HAZARD_ITEMS.includes(typeId) || /hopper|piston|rail/.test(typeId);
+}
+function isInsideBank(pos, state, isEntity = false) {
+  const margin = isEntity ? 1 : 0;
+  return pos.x >= state.bounds.min.x && pos.x <= state.bounds.max.x + margin && pos.y >= state.bounds.min.y && pos.y <= state.bounds.max.y + margin && pos.z >= state.bounds.min.z && pos.z <= state.bounds.max.z + margin;
+}
+function classifyBankZone(pos, state, staffMinY = 6) {
+  if (!isInsideBank(pos, state, true)) {
+    return "outside";
+  }
+  if (pos.y >= state.origin.y + staffMinY) {
+    return "staff_storage";
+  }
+  if (pos.y < state.origin.y) {
+    return "staff_storage";
+  }
+  const relZ = pos.z - state.origin.z;
+  if (relZ < 14) {
+    return "staff_quarters";
+  }
+  return "public_concourse";
+}
+var ALLOWED_WALLBOARD_TYPES = [
+  "economy:market_board",
+  "economy:wealth_board",
+  "economy:job_board",
+  "economy:lottery_terminal",
+  "minecraft:cartography_table",
+  "minecraft:lectern",
+  "minecraft:frame",
+  "minecraft:glow_frame"
+];
+function isAuthorizedWallboard(block, state, layout) {
+  if (!block?.typeId || !block.dimension?.id || block.dimension.id !== state.dimension) return false;
+  if (!ALLOWED_WALLBOARD_TYPES.includes(block.typeId)) return false;
+  if (!layout?.terminals || layout.terminals.length === 0) return false;
+  const relX = block.location.x - state.origin.x;
+  const relY = block.location.y - state.origin.y;
+  const relZ = block.location.z - state.origin.z;
+  const match = layout.terminals.find((t) => t.x === relX && t.y === relY && t.z === relZ);
+  return !!match && match.typeId === block.typeId;
+}
+function isAuthorizedLotteryTerminal(block, gazeboPolicy) {
+  if (block.typeId !== "economy:lottery_terminal") return false;
+  if (!gazeboPolicy) return false;
+  if (block.dimension.id !== gazeboPolicy.dimension) return false;
+  if (gazeboPolicy.terminalOffset) {
+    const tx = gazeboPolicy.origin.x + gazeboPolicy.terminalOffset.x;
+    const ty = gazeboPolicy.origin.y + gazeboPolicy.terminalOffset.y;
+    const tz = gazeboPolicy.origin.z + gazeboPolicy.terminalOffset.z;
+    return block.location.x === tx && block.location.y === ty && block.location.z === tz;
+  }
+  const b = gazeboPolicy.bounds;
+  return block.location.x >= b.min.x && block.location.x <= b.max.x && block.location.y >= b.min.y && block.location.y <= b.max.y && block.location.z >= b.min.z && block.location.z <= b.max.z;
+}
+
+// server-addons/economy/src/runtime/bank.ts
+import {
+  world as world5,
+  system as system4,
+  BlockVolume,
+  BlockPermutation as BlockPermutation3,
+  PlayerPermissionLevel,
+  ScriptEventSource as ScriptEventSource3
+} from "@minecraft/server";
+
+// server-addons/economy/src/runtime/bank_storage.ts
+import { world as world4, BlockPermutation as BlockPermutation2 } from "@minecraft/server";
+
+// server-addons/economy/src/core/ports.ts
+var EscrowCapacityError = class extends Error {
+  constructor(message = "All 162 slots assigned to this stall are occupied or reserved") {
+    super(message);
+    this.name = "EscrowCapacityError";
+  }
+};
+
+// server-addons/economy/src/runtime/player_columns.ts
+import { world as world3, ItemStack } from "@minecraft/server";
+
+// server-addons/economy/src/core/player_storage_columns.ts
+var TOTAL_COLUMNS = 20;
+var UNITS_PER_COLUMN = 4;
+var VALID_FACINGS = Object.freeze([2, 3, 4, 5]);
+var COLUMN_UNIT_ROLES = Object.freeze([
+  "market1",
+  "market2",
+  "market3",
+  "job"
+]);
+var MARKET_ROLES = Object.freeze([
+  "market1",
+  "market2",
+  "market3"
+]);
+var VALID_BINDING_STATUSES = Object.freeze([
+  "RESERVED",
+  "ACTIVE",
+  "HELD",
+  "PENDING"
+]);
+var ColumnError = class extends Error {
+  constructor(code, message, details) {
+    super(message);
+    this.code = code;
+    this.details = details;
+    this.name = "ColumnError";
+  }
+};
+function validateColumnId(id) {
+  if (typeof id !== "string") {
+    throw new ColumnError("INVALID_REGISTRY", "columnId must be a string");
+  }
+  const trimmed = id.trim();
+  if (trimmed.length === 0 || trimmed.length > 128 || trimmed.includes("\n") || trimmed.includes("\r")) {
+    throw new ColumnError("INVALID_REGISTRY", "columnId invalid format or length out of range (1..128)");
+  }
+  return trimmed;
+}
+function validateStallId(id) {
+  if (typeof id !== "string") {
+    throw new ColumnError("INVALID_REGISTRY", "stallId must be a string");
+  }
+  const trimmed = id.trim();
+  if (trimmed.length === 0 || trimmed.length > 128 || trimmed.includes("\n") || trimmed.includes("\r")) {
+    throw new ColumnError("INVALID_REGISTRY", "stallId invalid format or length out of range (1..128)");
+  }
+  return trimmed;
+}
+function validateUnitId(id) {
+  if (typeof id !== "string") {
+    throw new ColumnError("INVALID_REGISTRY", "unitId must be a string");
+  }
+  const trimmed = id.trim();
+  if (trimmed.length === 0 || trimmed.length > 128 || trimmed.includes("\n") || trimmed.includes("\r")) {
+    throw new ColumnError("INVALID_REGISTRY", "unitId invalid format or length out of range (1..128)");
+  }
+  return trimmed;
+}
+function coordKey(p) {
+  return `${p.x},${p.y},${p.z}`;
+}
+function isValidIntegerCoord(p) {
+  if (!p || typeof p !== "object") return false;
+  const c = p;
+  return typeof c.x === "number" && Number.isSafeInteger(c.x) && typeof c.y === "number" && Number.isSafeInteger(c.y) && typeof c.z === "number" && Number.isSafeInteger(c.z);
+}
+function validateChestPairing(a, b, facing) {
+  if (!isValidIntegerCoord(a) || !isValidIntegerCoord(b)) {
+    throw new ColumnError("INVALID_CHEST_PAIR", "Chest coordinates must be safe integers", { a, b });
+  }
+  if (!VALID_FACINGS.includes(facing)) {
+    throw new ColumnError("INVALID_CHEST_PAIR", `Invalid chest facing ${facing}; must be 2, 3, 4, or 5`, { facing });
+  }
+  if (a.y !== b.y) {
+    throw new ColumnError("INVALID_CHEST_PAIR", "Chest halves must reside on the same Y elevation", { aY: a.y, bY: b.y });
+  }
+  const dx = Math.abs(a.x - b.x);
+  const dz = Math.abs(a.z - b.z);
+  if (dx + dz !== 1) {
+    throw new ColumnError("INVALID_CHEST_PAIR", "Chest halves must be directly adjacent (Manhattan distance exactly 1)", { dx, dz });
+  }
+  if (facing === 2 || facing === 3) {
+    if (a.z !== b.z || dx !== 1) {
+      throw new ColumnError("INVALID_CHEST_PAIR", `Chest facing ${facing} (North/South) requires halves side-by-side along X axis`, { a, b, facing });
+    }
+  } else {
+    if (a.x !== b.x || dz !== 1) {
+      throw new ColumnError("INVALID_CHEST_PAIR", `Chest facing ${facing} (West/East) requires halves side-by-side along Z axis`, { a, b, facing });
+    }
+  }
+}
+function validateColumnRegistry(registry) {
+  if (!registry || typeof registry !== "object") {
+    throw new ColumnError("INVALID_REGISTRY", "Registry must be an object");
+  }
+  if (registry.version !== 1) {
+    throw new ColumnError("INVALID_REGISTRY", `Unsupported registry version ${registry.version}`);
+  }
+  if (typeof registry.bankId !== "string" || !/^[a-zA-Z0-9_-]{1,128}$/.test(registry.bankId)) {
+    throw new ColumnError("INVALID_REGISTRY", "Invalid bankId format");
+  }
+  if (typeof registry.dimension !== "string" || registry.dimension.trim().length === 0) {
+    throw new ColumnError("INVALID_REGISTRY", "Invalid dimension string");
+  }
+  if (!Number.isSafeInteger(registry.revision) || registry.revision < 0) {
+    throw new ColumnError("INVALID_REGISTRY", "Invalid revision; must be non-negative integer");
+  }
+  if (registry.phase !== "BUILDING" && registry.phase !== "READY") {
+    throw new ColumnError("INVALID_REGISTRY", `Unknown registry phase: ${registry.phase}`);
+  }
+  if (!Array.isArray(registry.columns)) {
+    throw new ColumnError("INVALID_REGISTRY", "Columns must be an array");
+  }
+  if (registry.phase === "BUILDING") {
+    if (registry.columns.length > TOTAL_COLUMNS) {
+      throw new ColumnError("INVALID_REGISTRY", `Registry exceeds maximum ${TOTAL_COLUMNS} columns in BUILDING phase`, {
+        count: registry.columns.length
+      });
+    }
+  } else {
+    if (registry.columns.length !== TOTAL_COLUMNS) {
+      throw new ColumnError("REGISTRY_NOT_READY", `READY phase requires exactly ${TOTAL_COLUMNS} complete columns (found ${registry.columns.length})`, {
+        count: registry.columns.length,
+        required: TOTAL_COLUMNS
+      });
+    }
+  }
+  const seenColumnIds = /* @__PURE__ */ new Set();
+  const seenStallIds = /* @__PURE__ */ new Set();
+  const seenUnitIds = /* @__PURE__ */ new Set();
+  const seenCoords = /* @__PURE__ */ new Set();
+  for (const col of registry.columns) {
+    if (!col || typeof col !== "object") {
+      throw new ColumnError("INVALID_REGISTRY", "Column specification must be an object");
+    }
+    const colId = validateColumnId(col.columnId);
+    if (seenColumnIds.has(colId)) {
+      throw new ColumnError("INVALID_REGISTRY", `Duplicate columnId: ${colId}`);
+    }
+    seenColumnIds.add(colId);
+    const stallId = validateStallId(col.stallId);
+    if (seenStallIds.has(stallId)) {
+      throw new ColumnError("INVALID_REGISTRY", `Duplicate stallId: ${stallId}`);
+    }
+    seenStallIds.add(stallId);
+    if (!Array.isArray(col.units) || col.units.length !== UNITS_PER_COLUMN) {
+      throw new ColumnError("ROLE_COLLISION", `Column ${colId} must contain exactly ${UNITS_PER_COLUMN} units (3 market + 1 job)`, {
+        columnId: colId,
+        unitCount: Array.isArray(col.units) ? col.units.length : 0
+      });
+    }
+    const columnRoles = /* @__PURE__ */ new Set();
+    for (const unit of col.units) {
+      if (!unit || typeof unit !== "object") {
+        throw new ColumnError("INVALID_REGISTRY", `Invalid unit in column ${colId}`);
+      }
+      const unitId = validateUnitId(unit.unitId);
+      if (seenUnitIds.has(unitId)) {
+        throw new ColumnError("INVALID_REGISTRY", `Globally duplicate unitId: ${unitId}`);
+      }
+      seenUnitIds.add(unitId);
+      if (!COLUMN_UNIT_ROLES.includes(unit.role)) {
+        throw new ColumnError("ROLE_COLLISION", `Invalid unit role ${unit.role} in column ${colId}`, { role: unit.role });
+      }
+      if (columnRoles.has(unit.role)) {
+        throw new ColumnError("ROLE_COLLISION", `Duplicate role ${unit.role} within column ${colId}`, { role: unit.role });
+      }
+      columnRoles.add(unit.role);
+      validateChestPairing(unit.a, unit.b, unit.facing);
+      for (const p of [unit.a, unit.b]) {
+        const key = coordKey(p);
+        if (seenCoords.has(key)) {
+          throw new ColumnError("COORDINATE_COLLISION", `Coordinate ${key} overlaps another registered storage chest`, {
+            coord: key,
+            unitId,
+            columnId: colId
+          });
+        }
+        seenCoords.add(key);
+      }
+    }
+    for (const requiredRole of COLUMN_UNIT_ROLES) {
+      if (!columnRoles.has(requiredRole)) {
+        throw new ColumnError("ROLE_COLLISION", `Column ${colId} is missing required role: ${requiredRole}`, {
+          columnId: colId,
+          missingRole: requiredRole
+        });
+      }
+    }
+  }
+}
+
+// server-addons/economy/src/runtime/player_columns.ts
+var DRAFT_KEY = "economy:column_setup";
+var pointKey = (p) => `${p.x},${p.y},${p.z}`;
+function validateSetup(registry) {
+  if (registry.phase === "READY") {
+    validateColumnRegistry(registry);
+    return;
+  }
+  validateColumnRegistry({ ...registry, columns: registry.columns.filter((c) => c.units.length === 4) });
+  const columns = /* @__PURE__ */ new Set(), stalls = /* @__PURE__ */ new Set(), units = /* @__PURE__ */ new Set(), coords = /* @__PURE__ */ new Set();
+  if (registry.columns.length > 20) throw Error("At most twenty storage columns are allowed");
+  for (const column of registry.columns) {
+    if (!/^[a-zA-Z0-9_-]{1,64}$/.test(column.columnId) || !column.stallId || columns.has(column.columnId) || stalls.has(column.stallId) || !Array.isArray(column.units) || column.units.length > 4) throw Error("Invalid pending storage column");
+    columns.add(column.columnId);
+    stalls.add(column.stallId);
+    const roles = /* @__PURE__ */ new Set();
+    for (const unit of column.units) {
+      if (!/^[a-zA-Z0-9_-]{1,128}$/.test(unit.unitId) || units.has(unit.unitId) || !COLUMN_UNIT_ROLES.includes(unit.role) || roles.has(unit.role)) throw Error("Duplicate or invalid storage unit");
+      units.add(unit.unitId);
+      roles.add(unit.role);
+      validateChestPairing(unit.a, unit.b, unit.facing);
+      for (const p of [unit.a, unit.b]) {
+        const key = pointKey(p);
+        if (coords.has(key)) throw Error("Chest already belongs to another storage unit");
+        coords.add(key);
+      }
+    }
+  }
+}
+function readColumnSetup(state) {
+  const raw = world3.getDynamicProperty(DRAFT_KEY);
+  if (raw === void 0) return { version: 1, bankId: `bank_${computeChecksum3(JSON.stringify({ dimension: state.dimension, origin: state.origin }))}`, dimension: state.dimension, revision: 1, phase: "BUILDING", columns: [] };
+  if (typeof raw !== "string") throw Error("Invalid column setup");
+  const registry = JSON.parse(raw);
+  validateSetup(registry);
+  const expected = `bank_${computeChecksum3(JSON.stringify({ dimension: state.dimension, origin: state.origin }))}`;
+  if (registry.bankId !== expected || registry.dimension !== state.dimension) throw Error("Storage setup belongs to a different bank placement");
+  return registry;
+}
+
+// server-addons/economy/src/runtime/bank_storage.ts
+var KEY = "bedrock_econ:bank_storage_registry";
+var absolute = (origin, point) => ({ x: origin.x + point.x, y: origin.y + point.y, z: origin.z + point.z });
+var coord = (p) => `${p.x},${p.y},${p.z}`;
+function registryChecksum(reg) {
+  const { checksum: _, ...value } = reg;
+  return computeChecksum3(JSON.stringify(value));
+}
+function validPoint(p) {
+  return !!p && [p.x, p.y, p.z].every(Number.isSafeInteger);
+}
+function validateUnits(units) {
+  if (!Array.isArray(units) || units.length !== 60) throw new Error("Exactly three storage units per 20 stalls required");
+  const seen = /* @__PURE__ */ new Set();
+  const ids = /* @__PURE__ */ new Set();
+  const counts = /* @__PURE__ */ new Map();
+  for (const unit of units) {
+    if (!unit || typeof unit.unitId !== "string" || !unit.unitId || unit.unitId.length > 128 || typeof unit.stallId !== "string" || !unit.stallId || unit.stallId.length > 128 || ids.has(unit.unitId)) throw new Error("Invalid or duplicate storage unit");
+    ids.add(unit.unitId);
+    counts.set(unit.stallId, (counts.get(unit.stallId) ?? 0) + 1);
+    for (const p of [unit.a, unit.b]) {
+      if (!validPoint(p) || seen.has(coord(p))) throw new Error("Duplicate or invalid chest coordinates");
+      if (p.y < 6 || p.y > 29 || p.x < 1 || p.x > 31 || p.z < 1 || p.z > 35) throw new Error("Storage coordinates must remain inside the upstairs bank");
+      seen.add(coord(p));
+    }
+    const adjacent = unit.a.y === unit.b.y && Math.abs(unit.a.x - unit.b.x) + Math.abs(unit.a.z - unit.b.z) === 1;
+    if (!adjacent || ![2, 3, 4, 5].includes(unit.facing) || (unit.facing < 4 ? unit.a.z !== unit.b.z : unit.a.x !== unit.b.x)) throw new Error("Invalid chest pairing");
+    const front = unit.facing === 2 ? { x: 0, z: -1 } : unit.facing === 3 ? { x: 0, z: 1 } : unit.facing === 4 ? { x: -1, z: 0 } : { x: 1, z: 0 };
+    if (!validPoint(unit.approach) || ![unit.a, unit.b].some((p) => unit.approach.x === p.x + front.x && unit.approach.y === p.y && unit.approach.z === p.z + front.z)) throw new Error("Storage approach must face its pair");
+  }
+  if (counts.size !== 20 || [...counts.values()].some((n) => n !== 3)) throw new Error("Three units per 20 stalls required");
+  for (const unit of units) {
+    if (seen.has(coord(unit.approach))) throw new Error("Storage blocks another unit approach");
+    for (const rel of [unit.a, unit.b]) for (const other of units) if (other.unitId !== unit.unitId) {
+      for (const q of [other.a, other.b]) if (q.y === rel.y && Math.abs(q.x - rel.x) + Math.abs(q.z - rel.z) <= 1) throw new Error("Registered storage pairs must have a gap");
+    }
+  }
+}
+function validateExpected(reg, pairs) {
+  if (reg.columnRegistryHash) {
+    const setup = readColumnSetup({ origin: reg.origin, dimension: reg.dimension });
+    if (setup.phase !== "READY" || setup.bankId !== reg.bankId || computeChecksum3(JSON.stringify(setup)) !== reg.columnRegistryHash || JSON.stringify(reg.units) !== JSON.stringify(columnMarketPairs(reg.origin, setup))) throw new Error("Player column registry changed");
+    return;
+  }
+  if (!pairs) return;
+  validateUnits(pairs);
+  if (reg.layoutHash !== computeChecksum3(JSON.stringify(pairs))) throw new Error("Bank registry layout version mismatch");
+  for (const unit of reg.units) {
+    const expected = pairs.find((p) => p.unitId === unit.unitId);
+    if (!expected || expected.stallId !== unit.stallId || expected.facing !== unit.facing) throw new Error("Storage unit ownership or facing differs from the authoritative layout");
+  }
+}
+function readStorageRegistry(state, pairs) {
+  const raw = world4.getDynamicProperty(KEY);
+  if (raw === void 0) return void 0;
+  if (typeof raw !== "string") throw new Error("Invalid bank registry");
+  const reg = JSON.parse(raw);
+  if (!reg || reg.version !== 1 || typeof reg.bankId !== "string" || !/^[a-zA-Z0-9_-]{1,128}$/.test(reg.bankId) || reg.dimension !== "minecraft:overworld" || !validPoint(reg.origin) || typeof reg.layoutHash !== "string" || !reg.layoutHash || !["BUILDING", "READY"].includes(reg.phase) || !Array.isArray(reg.units)) throw new Error("Invalid bank registry schema");
+  if (reg.checksum !== registryChecksum(reg)) throw new Error("Bank registry checksum mismatch");
+  if (state && (reg.dimension !== state.dimension || coord(reg.origin) !== coord(state.origin))) throw new Error("Bank registry location mismatch");
+  validateUnits(reg.units);
+  if (reg.units.some((u) => !["PLANNED", "BUILDING", "READY"].includes(u.phase)) || reg.phase === "READY" && reg.units.some((u) => u.phase !== "READY")) throw new Error("Invalid storage readiness phases");
+  validateExpected(reg, pairs);
+  return reg;
+}
+function columnMarketPairs(origin, registry) {
+  const relative = (p) => ({ x: p.x - origin.x, y: p.y - origin.y, z: p.z - origin.z });
+  return registry.columns.flatMap((column) => column.units.filter((unit) => unit.role !== "job").map((unit) => {
+    const front = unit.facing === 2 ? { x: 0, z: -1 } : unit.facing === 3 ? { x: 0, z: 1 } : unit.facing === 4 ? { x: -1, z: 0 } : { x: 1, z: 0 };
+    const a = relative(unit.a), b = relative(unit.b);
+    return { unitId: unit.unitId, stallId: column.stallId, a, b, facing: unit.facing, approach: { x: a.x + front.x, y: a.y, z: a.z + front.z }, phase: "READY" };
+  }));
+}
+function containerAt(dim, p) {
+  const block = dim.getBlock(p);
+  if (!block || block.typeId !== "minecraft:chest") throw new Error(`Native chest unavailable at ${coord(p)}`);
+  const c = block.getComponent("inventory")?.container;
+  if (!c || c.size !== 54) throw new Error(`Chest at ${coord(p)} is not a joined54-slot pair`);
+  return c;
+}
+function pairContainer(reg, unit) {
+  const dim = world4.getDimension(reg.dimension);
+  const a = absolute(reg.origin, unit.a), b = absolute(reg.origin, unit.b);
+  const approach = absolute(reg.origin, unit.approach);
+  if (!dim.getBlock(approach)?.isAir || !dim.getBlock({ ...approach, y: approach.y + 1 })?.isAir || !dim.getBlock({ ...approach, y: approach.y - 1 })?.isSolid) throw new Error("Storage approach is obstructed or unsupported");
+  for (const p of [a, b]) {
+    if (!dim.getBlock({ ...p, y: p.y + 1 })?.isAir || !dim.getBlock({ ...p, y: p.y - 1 })?.isSolid) throw new Error("Storage support or lid clearance changed");
+    const block = dim.getBlock(p);
+    if (block?.permutation.getState("facing_direction") !== unit.facing) throw new Error("Storage chest facing changed");
+    containerAt(dim, p);
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const other = { x: p.x + dx, y: p.y, z: p.z + dz };
+      if (coord(other) === coord(a) || coord(other) === coord(b)) continue;
+      const n = dim.getBlock(other);
+      if (!n) throw new Error("Storage neighbour unloaded");
+      if (n.typeId === "minecraft:chest") throw new Error("Unexpected adjacent chest; pair identity uncertain");
+    }
+  }
+  return containerAt(dim, a);
+}
+function storageReady(state, pairs) {
+  try {
+    const reg = readStorageRegistry(state, pairs);
+    return !!reg && reg.phase === "READY" && reg.units.every((u) => u.phase === "READY" && pairContainer(reg, u).size === 54);
+  } catch (_) {
+    return false;
+  }
+}
+function preflightUnit(reg, unit) {
+  const dim = world4.getDimension(reg.dimension);
+  const approach = absolute(reg.origin, unit.approach);
+  if (!dim.getBlock(approach)?.isAir || !dim.getBlock({ ...approach, y: approach.y + 1 })?.isAir || !dim.getBlock({ ...approach, y: approach.y - 1 })?.isSolid) throw new Error("Storage approach is obstructed or unsupported");
+  for (const rel of [unit.a, unit.b]) {
+    const p = absolute(reg.origin, rel), block = dim.getBlock(p), above = dim.getBlock({ ...p, y: p.y + 1 }), below = dim.getBlock({ ...p, y: p.y - 1 });
+    if (rel.y < 6 || rel.x < 1 || rel.x > 31 || rel.z < 1 || rel.z > 35 || rel.y > 29 || !block?.isAir || !above?.isAir || !below?.isSolid) throw new Error(`Storage needs clear supported upstairs space at ${coord(p)}`);
+    for (const other of reg.units) if (other.unitId !== unit.unitId) {
+      for (const q of [other.a, other.b]) if (q.y === rel.y && Math.abs(q.x - rel.x) + Math.abs(q.z - rel.z) <= 1) throw new Error("Registered storage pairs must have a gap");
+    }
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const n = dim.getBlock({ x: p.x + dx, y: p.y, z: p.z + dz });
+      if (!n) throw new Error("Storage neighbour unloaded");
+      if (n.typeId === "minecraft:chest") throw new Error("Existing adjacent chest prevents safe pairing");
+    }
+  }
+}
+function proposedRegistry(state, pairs) {
+  if (state.dimension !== "minecraft:overworld" || !validPoint(state.origin)) throw new Error("Storage requires an integer Overworld bank origin");
+  validateUnits(pairs);
+  return { version: 1, bankId: `bank-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`, dimension: state.dimension, origin: { ...state.origin }, layoutHash: computeChecksum3(JSON.stringify(pairs)), phase: "BUILDING", units: pairs.map((p) => ({ ...p, a: { ...p.a }, b: { ...p.b }, approach: { ...p.approach }, phase: "PLANNED" })) };
+}
+function registryForBuild(state, pairs) {
+  return readStorageRegistry(state, pairs) ?? proposedRegistry(state, pairs);
+}
+function preflightStorageConstruction(state, pairs) {
+  const reg = registryForBuild(state, pairs);
+  if (reg.units.some((u) => u.phase === "BUILDING")) throw new Error("Interrupted storage build held for inspection; no automatic retry");
+  for (const unit of reg.units) {
+    if (unit.phase === "PLANNED") preflightUnit(reg, unit);
+    else pairContainer(reg, unit);
+  }
+}
+
+// server-addons/economy/src/runtime/bank.ts
+var defaultLayoutConfig = {
+  verified: false,
+  name: "economy:bank",
+  dimensions: { width: 33, height: 32, length: 37 },
+  centroidOffset: { x: 16, y: 0, z: 18 },
+  shulkers: [],
+  tellers: [],
+  displays: [],
+  terminals: []
+};
+function isOperator(player) {
+  return player.playerPermissionLevel === PlayerPermissionLevel.Operator;
+}
+function surveyFootprint(dimension, origin, layout) {
+  if (dimension.id !== "minecraft:overworld") {
+    return { valid: false, reason: "Bank can only be placed in minecraft:overworld" };
+  }
+  const { width, height, length } = layout.dimensions;
+  const buffer = 2;
+  const minY = origin.y - 4 - buffer;
+  const maxY = origin.y + height - 1 + buffer;
+  if (minY < -64 || maxY > 319) {
+    return { valid: false, reason: `Bank bounds [${minY}, ${maxY}] exceed Overworld height limits [-64, 319]` };
+  }
+  if (Math.abs(origin.x) > 3e7 || Math.abs(origin.z) > 3e7 || Math.abs(origin.x + width) > 3e7 || Math.abs(origin.z + length) > 3e7) {
+    return { valid: false, reason: "Bank bounds exceed world border limits" };
+  }
+  for (let dx = 0; dx < width; dx++) {
+    for (let dz = 0; dz < length; dz++) {
+      const x = origin.x + dx, z = origin.z + dz;
+      const b = dimension.getTopmostBlock({ x, z });
+      if (!b) return { valid: false, reason: `Unloaded survey column (${x}, ${z})` };
+      if (b.isLiquid) return { valid: false, reason: `Liquid surface at (${x}, ${z})` };
+      if (b.location.y >= origin.y) return { valid: false, reason: `Occupied bank volume at (${x}, ${b.location.y}, ${z})` };
+    }
+  }
+  for (let i = 0; layout.layoutVersion !== 2 && i < 80; i++) {
+    const vx = origin.x + 1 + i % 16 * 2;
+    const vy = origin.y - 3;
+    const vz = origin.z + 1 + Math.floor(i / 16) * 2;
+    const vb = dimension.getBlock({ x: vx, y: vy, z: vz });
+    if (!vb) return { valid: false, reason: `Vault chunk unloaded at (${vx}, ${vy}, ${vz})` };
+    if (vb.isLiquid) return { valid: false, reason: `Liquid in vault volume at (${vx}, ${vy}, ${vz})` };
+    if (!vb.isAir && vb.typeId !== "minecraft:barrel") {
+      return { valid: false, reason: `Vault volume obstructed by ${vb.typeId} at (${vx}, ${vy}, ${vz}). Manual vault preparation required.` };
+    }
+  }
+  return { valid: true };
+}
+function createBankRuntime(customLayout) {
+  function getActiveLayout() {
+    return customLayout || defaultLayoutConfig;
+  }
+  let activeEngine;
+  const pendingPreviews = /* @__PURE__ */ new Map();
+  let lastLeaderboardUpdate = 0;
+  let cachedLeaderboardText = "\xA76\xA7lCentral Bank Status\xA7r\n\xA77Awaiting core data\xA7r";
+  let reconciliationIntervalId;
+  function getState() {
+    const raw = world5.getDynamicProperty("bedrock_econ:bank_state");
+    if (raw === void 0 || raw === null || raw === "") return void 0;
+    let parsed;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      throw new Error("Bank state dynamic property corrupted: invalid JSON syntax");
+    }
+    if (typeof parsed !== "object" || parsed === null || typeof parsed.cx !== "number" || !Number.isInteger(parsed.cx) || typeof parsed.cz !== "number" || !Number.isInteger(parsed.cz) || typeof parsed.dimension !== "string" || parsed.dimension !== "minecraft:overworld" || !parsed.origin || typeof parsed.origin.x !== "number" || typeof parsed.origin.y !== "number" || typeof parsed.origin.z !== "number" || ![parsed.origin.x, parsed.origin.y, parsed.origin.z].every(Number.isSafeInteger) || !parsed.bounds || !parsed.bounds.min || !parsed.bounds.max || typeof parsed.bounds.min.x !== "number" || typeof parsed.bounds.min.y !== "number" || typeof parsed.bounds.min.z !== "number" || typeof parsed.bounds.max.x !== "number" || typeof parsed.bounds.max.y !== "number" || typeof parsed.bounds.max.z !== "number" || ![parsed.bounds.min.x, parsed.bounds.min.y, parsed.bounds.min.z, parsed.bounds.max.x, parsed.bounds.max.y, parsed.bounds.max.z].every(Number.isSafeInteger) || parsed.bounds.min.x > parsed.bounds.max.x || parsed.bounds.min.y > parsed.bounds.max.y || parsed.bounds.min.z > parsed.bounds.max.z) {
+      throw new Error("Bank state dynamic property corrupted: schema validation failed");
+    }
+    return parsed;
+  }
+  function stateMatchesLayout(state) {
+    const layout = getActiveLayout();
+    return !layout.enforceStateBinding || state.structureHash === layout.structureHash;
+  }
+  function assertRegistrationAvailable() {
+    const existing = getState();
+    const commissioned = world5.getDynamicProperty("bedrock_econ:commissioned") === true;
+    if (!existing && !commissioned) return;
+    const diag = activeEngine?.getDiagnostics();
+    if (existing && getActiveLayout().enforceStateBinding && !stateMatchesLayout(existing) && !commissioned && !activeEngine?.getBankCommission() && diag?.totalCoins === 0 && diag.activeStalls === 0 && diag.activeLots === 0 && world5.getDynamicProperty("bedrock_econ:bank_storage_registry") === void 0) return;
+    throw Error("Registration blocked: existing commissioned bank or state already present; replacement is currently unsupported");
+  }
+  function isMaintenance() {
+    const state = getState();
+    if (state && !stateMatchesLayout(state)) return true;
+    const comm = world5.getDynamicProperty("bedrock_econ:commissioned") === true;
+    if (!comm) return true;
+    const raw = world5.getDynamicProperty("bedrock_econ:maintenance_mode");
+    return raw === void 0 ? true : raw === true || raw === "true";
+  }
+  function setMaintenance(player, enabled) {
+    if (!isOperator(player)) {
+      throw new Error("Operator permission required to modify maintenance mode");
+    }
+    world5.setDynamicProperty("bedrock_econ:maintenance_mode", enabled);
+  }
+  function canMutate(player) {
+    const layout = getActiveLayout();
+    const state = getState();
+    if (!state || !stateMatchesLayout(state)) return false;
+    if (getActiveLayout().layoutVersion === 2 && !bankProtectionReady(state, getActiveLayout())) return false;
+    const commProp = world5.getDynamicProperty("bedrock_econ:commissioned") === true;
+    if (!commProp) return false;
+    if (activeEngine) {
+      const coreComm = activeEngine.getBankCommission();
+      if (!coreComm || !coreComm.commissioned) return false;
+      if (activeEngine.isFrozen()) return false;
+      const diag = activeEngine.getDiagnostics();
+      if (!diag.healthy || !diag.invariantHolds) return false;
+    }
+    if (isMaintenance()) return false;
+    if (player.dimension.id !== state.dimension) return false;
+    const ploc = player.location;
+    const cx = state.cx;
+    const cz = state.cz;
+    const dx = ploc.x - cx;
+    const dz = ploc.z - cz;
+    if (dx * dx + dz * dz > 48 * 48) return false;
+    if (ploc.y < state.bounds.min.y - 2 || ploc.y > state.bounds.max.y + 4) {
+      return false;
+    }
+    if (layout.layoutVersion === 2) {
+      if (!isOperator(player) && ploc.z - state.origin.z < 14) return false;
+      return ploc.y < state.origin.y + (layout.staffMinY ?? 6) && storageReady(state, layout.storagePairs);
+    }
+    for (let i = 0; i < 80; i++) {
+      const vx = state.origin.x + 1 + i % 16 * 2;
+      const vy = state.origin.y - 3;
+      const vz = state.origin.z + 1 + Math.floor(i / 16) * 2;
+      const vb = player.dimension.getBlock({ x: vx, y: vy, z: vz });
+      if (!vb || vb.typeId !== "minecraft:barrel") return false;
+    }
+    return true;
+  }
+  function stallAt(block) {
+    const layout = getActiveLayout();
+    const state = getState();
+    if (!state || !block?.typeId || block.dimension.id !== state.dimension) return void 0;
+    const relX = block.location.x - state.origin.x;
+    const relY = block.location.y - state.origin.y;
+    const relZ = block.location.z - state.origin.z;
+    const match = layout.shulkers.find((s) => s.x === relX && s.y === relY && s.z === relZ);
+    if (!match) return void 0;
+    const expectedType = match.blockType ?? (layout.layoutVersion === 2 ? "economy:market_stall" : void 0);
+    if (expectedType) {
+      if (block.typeId !== expectedType) return void 0;
+    } else if (!block.typeId.includes("shulker_box")) {
+      return void 0;
+    }
+    return {
+      id: match.id,
+      location: { dimension: state.dimension, x: block.location.x, y: block.location.y, z: block.location.z }
+    };
+  }
+  function isTerminal(block) {
+    if (block && civicFixture(block)) return true;
+    const layout = getActiveLayout();
+    const state = getState();
+    if (!block?.typeId) return false;
+    if (state && block.dimension.id === state.dimension) {
+      const relX = block.location.x - state.origin.x;
+      const relY = block.location.y - state.origin.y;
+      const relZ = block.location.z - state.origin.z;
+      if (layout.layoutVersion !== 2) {
+        if (layout.terminals.some((t) => t.x === relX && t.y === relY && t.z === relZ && t.typeId === block.typeId)) return true;
+      }
+      if (isAuthorizedWallboard(block, state, layout)) return true;
+    }
+    if (block.typeId === "economy:lottery_terminal") {
+      return isAuthorizedLotteryTerminal(block);
+    }
+    return false;
+  }
+  function isTeller(entity) {
+    try {
+      if (!entity || !entity.isValid) return false;
+      if (entity.typeId !== "economy:teller") return false;
+      if (!entity.hasTag("economy:bank")) return false;
+      const state = getState();
+      if (!state) return false;
+      if (entity.dimension.id !== state.dimension) return false;
+      const layout = getActiveLayout();
+      const loc = entity.location;
+      return layout.tellers.some((t) => {
+        const tx = state.origin.x + t.x;
+        const ty = state.origin.y + t.y;
+        const tz = state.origin.z + t.z;
+        return Math.abs(loc.x - tx) <= 1.5 && Math.abs(loc.y - ty) <= 2 && Math.abs(loc.z - tz) <= 1.5;
+      });
+    } catch {
+      return false;
+    }
+  }
+  function canUseTeller(player) {
+    try {
+      if (!player || !player.isValid || !canMutate(player)) return false;
+      const state = getState();
+      if (!state || player.location.y >= state.origin.y + 6) return false;
+      const dim = world5.getDimension(state.dimension);
+      return dim.getEntities({ type: "economy:teller", tags: ["economy:bank"] }).some((entity) => {
+        if (!isTeller(entity)) return false;
+        const a = player.location, b = entity.location;
+        return (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2 <= 64;
+      });
+    } catch {
+      return false;
+    }
+  }
+  function cardAllowed(player) {
+    if (player.dimension.id !== "minecraft:overworld") return false;
+    const state = getState();
+    if (!state) return false;
+    const cx = state.cx;
+    const cz = state.cz;
+    return Math.abs(player.location.x - cx) <= 1024 && Math.abs(player.location.z - cz) <= 1024;
+  }
+  function previewPlacement(player, cx, cz) {
+    assertRegistrationAvailable();
+    if (!isOperator(player)) throw new Error("Operator permission required");
+    if (player.dimension.id !== "minecraft:overworld") {
+      throw new Error("Bank placement only allowed in minecraft:overworld");
+    }
+    if (!Number.isInteger(cx) || !Number.isInteger(cz)) {
+      throw new Error("Centroid coordinates CX and CZ must be finite integers");
+    }
+    let groundY = -64;
+    const surveyLayout = getActiveLayout();
+    for (let dx = 0; dx < surveyLayout.dimensions.width; dx++) {
+      for (let dz = 0; dz < surveyLayout.dimensions.length; dz++) {
+        const x = cx - surveyLayout.centroidOffset.x + dx;
+        const z = cz - surveyLayout.centroidOffset.z + dz;
+        const surface = player.dimension.getTopmostBlock({ x, z });
+        if (!surface || surface.isLiquid) throw new Error(`Unloaded or liquid survey column (${x}, ${z})`);
+        groundY = Math.max(groundY, surface.location.y + 1);
+      }
+    }
+    if (!Number.isInteger(groundY)) {
+      throw new Error("Player ground Y must be a finite integer");
+    }
+    const layout = getActiveLayout();
+    const originX = cx - layout.centroidOffset.x;
+    const originZ = cz - layout.centroidOffset.z;
+    const origin = { x: originX, y: groundY, z: originZ };
+    const survey = surveyFootprint(player.dimension, origin, layout);
+    if (!survey.valid) {
+      throw new Error(`Footprint survey rejected: ${survey.reason}`);
+    }
+    const token = "prev_" + Date.now() + "_" + Math.floor(Math.random() * 1e6);
+    const preview = {
+      cx,
+      cz,
+      groundY,
+      origin,
+      summary: `Placement preview origin (${originX}, ${groundY}, ${originZ}) size ${layout.dimensions.width}x${layout.dimensions.height}x${layout.dimensions.length}`,
+      token,
+      expiresAt: Date.now() + 6e4
+    };
+    pendingPreviews.set(token, { ...preview, issuedTo: player.id });
+    return preview;
+  }
+  function place(player, preview) {
+    if (!isOperator(player)) throw new Error("Operator permission required");
+    const layout = getActiveLayout();
+    const stored = pendingPreviews.get(preview.token);
+    if (!stored || stored.issuedTo !== player.id || Date.now() > stored.expiresAt) {
+      pendingPreviews.delete(preview.token);
+      throw new Error("Placement token invalid or expired");
+    }
+    pendingPreviews.delete(preview.token);
+    preview = stored;
+    const freshSurvey = surveyFootprint(player.dimension, preview.origin, layout);
+    if (!freshSurvey.valid) {
+      throw new Error(`Fresh placement survey failed: ${freshSurvey.reason}`);
+    }
+    if (!layout.verified) {
+      throw new Error("Placement blocked: clean verified bank asset not certified; manual template required");
+    }
+    const assetId = layout.name;
+    const structure = world5.structureManager.get(assetId);
+    if (!structure) {
+      throw new Error(`Bank structure asset '${assetId}' not found in StructureManager`);
+    }
+    if (structure.size.x !== layout.dimensions.width || structure.size.y !== layout.dimensions.height || structure.size.z !== layout.dimensions.length) {
+      throw new Error("Structure asset dimension mismatch with layout configuration");
+    }
+    assertRegistrationAvailable();
+    world5.structureManager.place(structure, player.dimension, preview.origin);
+    register(player, preview.cx, preview.groundY, preview.cz);
+  }
+  function register(player, cx, groundY, cz) {
+    if (!isOperator(player)) throw new Error("Operator permission required");
+    if (player.dimension.id !== "minecraft:overworld") {
+      throw new Error("Bank registration only allowed in minecraft:overworld");
+    }
+    if (!Number.isInteger(cx) || !Number.isInteger(groundY) || !Number.isInteger(cz)) {
+      throw new Error("Centroid coordinates and ground Y must be finite integers");
+    }
+    assertRegistrationAvailable();
+    const layout = getActiveLayout();
+    if (!layout.verified) {
+      throw new Error("Registration blocked: unverified bank layout");
+    }
+    const originX = cx - layout.centroidOffset.x;
+    const originZ = cz - layout.centroidOffset.z;
+    const origin = { x: originX, y: groundY, z: originZ };
+    const survey = layout.layoutVersion === 2 ? { valid: groundY >= -58 && groundY + layout.dimensions.height + 1 <= 319 && Math.abs(origin.x - 2) < 3e7 && Math.abs(origin.z - 2) < 3e7 && Math.abs(origin.x + layout.dimensions.width + 1) < 3e7 && Math.abs(origin.z + layout.dimensions.length + 1) < 3e7, reason: "Bank bounds exceed height or world limits" } : surveyFootprint(player.dimension, origin, layout);
+    if (!survey.valid) {
+      throw new Error(`Registration footprint validation failed: ${survey.reason}`);
+    }
+    if (layout.layoutVersion === 2) {
+      if (!layout.registrationAnchors || layout.registrationAnchors.length < 8 || new Set(layout.registrationAnchors.map((p) => `${p.x},${p.y},${p.z}`)).size !== layout.registrationAnchors.length) throw new Error("Registration requires certified structure anchors");
+      if (layout.shulkers.length !== 20 || new Set(layout.shulkers.map((s) => s.id)).size !== 20) throw new Error("Registration requires twenty unique stall identities");
+      for (const anchor of layout.registrationAnchors) {
+        if (![anchor.x, anchor.y, anchor.z].every(Number.isSafeInteger) || anchor.x < 0 || anchor.x >= layout.dimensions.width || anchor.y < 0 || anchor.y >= layout.dimensions.height || anchor.z < 0 || anchor.z >= layout.dimensions.length) throw new Error("Invalid certified structure anchor");
+        const block = player.dimension.getBlock({ x: origin.x + anchor.x, y: origin.y + anchor.y, z: origin.z + anchor.z });
+        if (!block || block.typeId !== anchor.typeId) throw new Error(`Bank structure anchor missing or changed at ${anchor.x},${anchor.y},${anchor.z}`);
+      }
+    }
+    for (const stall of layout.shulkers) {
+      const b = player.dimension.getBlock({
+        x: origin.x + stall.x,
+        y: origin.y + stall.y,
+        z: origin.z + stall.z
+      });
+      if (!b || (layout.layoutVersion === 2 ? !b.isAir && b.typeId !== "economy:market_stall" : !b.typeId.includes("shulker_box"))) {
+        throw new Error(`Registration failed: stall '${stall.id}' at (${origin.x + stall.x}, ${origin.y + stall.y}, ${origin.z + stall.z}) must be ${layout.layoutVersion === 2 ? "an empty market stall destination" : "a valid shulker box"} (found ${b?.typeId ?? "unloaded"})`);
+      }
+    }
+    for (const term of layout.terminals) {
+      const b = player.dimension.getBlock({
+        x: origin.x + term.x,
+        y: origin.y + term.y,
+        z: origin.z + term.z
+      });
+      if (!b) {
+        throw new Error(`Registration failed: terminal at (${origin.x + term.x}, ${origin.y + term.y}, ${origin.z + term.z}) chunk unloaded`);
+      }
+      if (term.typeId && b.typeId !== term.typeId) {
+        throw new Error(`Registration failed: terminal at (${origin.x + term.x}, ${origin.y + term.y}, ${origin.z + term.z}) expected ${term.typeId}, found ${b.typeId}`);
+      }
+    }
+    const buffer = 2;
+    const state = {
+      structureHash: layout.structureHash,
+      cx,
+      cz,
+      origin,
+      dimension: player.dimension.id,
+      bounds: {
+        min: {
+          x: originX - buffer,
+          y: groundY - 4 - buffer,
+          z: originZ - buffer
+        },
+        max: {
+          x: originX + layout.dimensions.width - 1 + buffer,
+          y: groundY + layout.dimensions.height - 1 + buffer,
+          z: originZ + layout.dimensions.length - 1 + buffer
+        }
+      }
+    };
+    if (layout.layoutVersion === 2) preflightStorageConstruction(state, layout.storagePairs ?? []);
+    world5.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(state));
+    if (layout.layoutVersion === 2) requestBankProtection(state, false, layout);
+    refreshDisplays();
+    world5.setDynamicProperty("bedrock_econ:maintenance_mode", true);
+  }
+  function commission(player, claimConfirmed) {
+    if (!isOperator(player)) throw new Error("Operator permission required");
+    if (!claimConfirmed) {
+      throw new Error("Commission requires explicit confirmation of manual external claim for uncancellable hazards (placement, fire, piston, fluids)");
+    }
+    const layout = getActiveLayout();
+    if (!layout.verified) {
+      throw new Error("Commission blocked: bank asset layout is unverified; awaiting certified asset");
+    }
+    if (!layout.structureHash || typeof layout.structureHash !== "string" || layout.structureHash.trim() === "") {
+      throw new Error("Commission blocked: verified non-empty structureHash required in layout configuration");
+    }
+    const state = getState();
+    if (!state) throw new Error("Bank state must be registered before commissioning");
+    if (!stateMatchesLayout(state)) throw Error("This bank uses an older template. Place and register the remodeled bank before commissioning; the old building is not automatically changed.");
+    const dim = world5.getDimension(state.dimension);
+    if (!activeEngine) throw new Error("Commission blocked: economy engine unavailable");
+    for (let i = 0; layout.layoutVersion !== 2 && i < 80; i++) {
+      const pos = { x: state.origin.x + 1 + i % 16 * 2, y: state.origin.y - 3, z: state.origin.z + 1 + Math.floor(i / 16) * 2 };
+      const block = dim.getBlock(pos);
+      if (!block || block.isLiquid) throw new Error(`Vault preflight unavailable at ${JSON.stringify(pos)}`);
+      if (block.typeId === "minecraft:barrel") {
+        const container = block.getComponent("minecraft:inventory")?.container;
+        if (!container || container.size !== 27 || container.emptySlotsCount !== 27) throw new Error("Vault preflight requires empty intact barrels");
+      } else if (!block.isAir) throw new Error("Vault preflight requires prepared air space; no automatic excavation");
+    }
+    let applyRetailOverlay = () => {
+    };
+    if (layout.overlay && layout.overlay.length > 0) {
+      const ownershipKey = `bedrock_econ:retail_owner_${state.origin.x}_${state.origin.y}_${state.origin.z}`;
+      const ownershipFingerprint = `${state.dimension}:${layout.structureHash}:${JSON.stringify(layout.overlay)}`;
+      const isOwned = world5.getDynamicProperty(ownershipKey) === ownershipFingerprint;
+      const permutations = layout.overlay.map((entry) => BlockPermutation3.resolve(entry.typeId, entry.states));
+      for (const entry of layout.overlay) {
+        if (entry.typeId !== "minecraft:wall_sign") continue;
+        const facing = entry.states?.facing_direction;
+        const direction = facing === 2 ? { x: 0, z: 1 } : facing === 3 ? { x: 0, z: -1 } : facing === 4 ? { x: 1, z: 0 } : facing === 5 ? { x: -1, z: 0 } : void 0;
+        if (!direction) throw new Error("Retail sign facing is invalid");
+        const support = dim.getBlock({ x: state.origin.x + entry.x + direction.x, y: state.origin.y + entry.y, z: state.origin.z + entry.z + direction.z });
+        if (!support?.isSolid) throw new Error("Retail sign backing is missing or altered");
+      }
+      for (const entry of layout.overlay) {
+        const wx = state.origin.x + entry.x;
+        const wy = state.origin.y + entry.y;
+        const wz = state.origin.z + entry.z;
+        const block = dim.getBlock({ x: wx, y: wy, z: wz });
+        if (!block) throw new Error(`Retail overlay block at (${wx}, ${wy}, ${wz}) unloaded`);
+        if (isOwned) {
+          if (block.typeId !== entry.typeId) {
+            throw new Error(`Owned retail stall altered: expected ${entry.typeId} at (${wx}, ${wy}, ${wz}) but found ${block.typeId}`);
+          }
+          if (entry.typeId.includes("shulker_box")) {
+            const inv = block.getComponent("minecraft:inventory");
+            if (!inv?.container || inv.container.size !== 27) {
+              throw new Error(`Owned retail container at (${wx}, ${wy}, ${wz}) corrupted`);
+            }
+            if (inv.container.emptySlotsCount !== 27) {
+              throw new Error(`Owned retail container at (${wx}, ${wy}, ${wz}) not empty; manual evacuation required`);
+            }
+          }
+        } else {
+          if (!block.isAir) {
+            throw new Error(`Retail overlay position obstructed by non-air block ${block.typeId} at (${wx}, ${wy}, ${wz}). Refusing automatic adoption/excavation`);
+          }
+        }
+      }
+      applyRetailOverlay = () => {
+        if (!isOwned) {
+          for (const [index, entry] of (layout.overlay ?? []).entries()) {
+            const wx = state.origin.x + entry.x;
+            const wy = state.origin.y + entry.y;
+            const wz = state.origin.z + entry.z;
+            const block = dim.getBlock({ x: wx, y: wy, z: wz });
+            block.setPermutation(permutations[index]);
+            if (entry.typeId.includes("shulker_box")) {
+              const inv = block.getComponent("minecraft:inventory");
+              if (!inv?.container || inv.container.size !== 27) {
+                throw new Error(`Placed retail shulker at (${wx}, ${wy}, ${wz}) missing valid 27-slot container`);
+              }
+            }
+          }
+          world5.setDynamicProperty(ownershipKey, ownershipFingerprint);
+        }
+      };
+    }
+    if (layout.layoutVersion === 2) preflightStorageConstruction(state, layout.storagePairs ?? []);
+    if (layout.layoutVersion === 2) {
+      const min = { x: state.bounds.min.x - 12, y: Math.max(-64, state.bounds.min.y - 12), z: state.bounds.min.z - 12 };
+      const max = { x: state.bounds.max.x + 12, y: Math.min(319, state.bounds.max.y + 12), z: state.bounds.max.z + 12 };
+      const types = ["minecraft:hopper", "minecraft:piston", "minecraft:sticky_piston", "minecraft:rail", "minecraft:golden_rail", "minecraft:detector_rail", "minecraft:activator_rail"];
+      for (let x = min.x; x <= max.x; x += 16) for (let y = min.y; y <= max.y; y += 16) for (let z = min.z; z <= max.z; z += 16) {
+        const hazards = dim.getBlocks(new BlockVolume({ x, y, z }, { x: Math.min(x + 15, max.x), y: Math.min(y + 15, max.y), z: Math.min(z + 15, max.z) }), { includeTypes: types }, false);
+        if (hazards.getCapacity() > 0) throw new Error("Remove extraction rails, hoppers and pistons within 12 blocks of the bank before commissioning.");
+      }
+      const carts = dim.getEntities({ type: "minecraft:hopper_minecart" }).some((entity) => entity.typeId === "minecraft:hopper_minecart" && entity.location.x >= min.x && entity.location.x <= max.x && entity.location.y >= min.y && entity.location.y <= max.y && entity.location.z >= min.z && entity.location.z <= max.z);
+      if (carts) throw new Error("Remove extraction hopper minecarts within 12 blocks of the bank before commissioning.");
+    }
+    if (layout.layoutVersion === 2 && !bankProtectionReady(state, layout)) {
+      requestBankProtection(state, true, layout);
+      system4.runTimeout(() => {
+        try {
+          if (!bankProtectionReady(state, layout)) throw new Error("Land Claim and Grave protection must both acknowledge this bank. Check overlapping claims and addon logs.");
+          const status = commission(player, claimConfirmed);
+          if (status === "ready" && player.isValid) player.sendMessage("\xA7a[Central Bank] Protection verified; the bank is open.");
+        } catch (error) {
+          if (player.isValid) player.sendMessage(`\xA7cBank remains closed: ${String(error)}`);
+        }
+      }, 20);
+      return "preparing";
+    }
+    if (layout.layoutVersion === 2) applyRetailOverlay();
+    if (layout.layoutVersion === 2 && !storageReady(state, layout.storagePairs)) {
+      throw new Error("Place and link all twenty upstairs storage columns with the storage setup tool before commissioning. Each needs three market double chests and one Special Requests double chest.");
+    }
+    if (layout.layoutVersion !== 2) applyRetailOverlay();
+    for (let i = 0; layout.layoutVersion !== 2 && i < 80; i++) {
+      const bx = state.origin.x + 1 + i % 16 * 2;
+      const by = state.origin.y - 3;
+      const bz = state.origin.z + 1 + Math.floor(i / 16) * 2;
+      const block = dim.getBlock({ x: bx, y: by, z: bz });
+      if (!block) throw new Error(`Vault block at (${bx}, ${by}, ${bz}) unloaded`);
+      if (block.typeId === "minecraft:barrel") {
+        const inv = block.getComponent("minecraft:inventory");
+        if (!inv?.container || inv.container.size !== 27) {
+          throw new Error(`Vault barrel ${i} does not have a 27-slot container`);
+        }
+        if (inv.container.emptySlotsCount !== 27) {
+          throw new Error(`Vault barrel ${i} at (${bx}, ${by}, ${bz}) is not empty; existing stock overwrites prohibited`);
+        }
+      } else if (block.isAir) {
+        block.setPermutation(BlockPermutation3.resolve("minecraft:barrel"));
+        const inv = block.getComponent("minecraft:inventory");
+        if (!inv?.container || inv.container.size !== 27) {
+          throw new Error(`Constructed vault barrel ${i} missing valid 27-slot container`);
+        }
+      } else {
+        throw new Error(
+          `Vault position ${i} obstructed by non-air block ${block.typeId} at (${bx}, ${by}, ${bz}). Manual vault preparation required: clear terrain before commissioning (automatic excavation disabled).`
+        );
+      }
+    }
+    if (activeEngine) {
+      const res = activeEngine.commissionBank(
+        player.name,
+        state.origin,
+        state.bounds,
+        layout.structureHash,
+        state.dimension
+      );
+      if (!res.ok) {
+        throw new Error(`Core commissionBank failed: ${res.error.message}`);
+      }
+    }
+    world5.setDynamicProperty("bedrock_econ:commissioned", true);
+    world5.setDynamicProperty("bedrock_econ:maintenance_mode", false);
+    refreshDisplays();
+    return "ready";
+  }
+  function getEscrowContainer(barrelIndex) {
+    if (getActiveLayout().layoutVersion === 2) {
+      const state2 = getState();
+      if (!state2) return void 0;
+      const reg = readStorageRegistry(state2, getActiveLayout().storagePairs);
+      const unit = reg?.units[barrelIndex];
+      return reg && unit ? pairContainer(reg, unit) : void 0;
+    }
+    if (barrelIndex < 0 || barrelIndex >= 80) return void 0;
+    const state = getState();
+    if (!state) return void 0;
+    const dim = world5.getDimension(state.dimension);
+    const bx = state.origin.x + 1 + barrelIndex % 16 * 2;
+    const by = state.origin.y - 3;
+    const bz = state.origin.z + 1 + Math.floor(barrelIndex / 16) * 2;
+    const block = dim.getBlock({ x: bx, y: by, z: bz });
+    if (!block || block.typeId !== "minecraft:barrel") return void 0;
+    const inv = block.getComponent("minecraft:inventory");
+    return inv?.container;
+  }
+  function updateLeaderboardCache(force = false) {
+    const now2 = Date.now();
+    if (!force && now2 - lastLeaderboardUpdate < 5e3) return;
+    if (!activeEngine) return;
+    lastLeaderboardUpdate = now2;
+    try {
+      const top = activeEngine.getHologramTopAccounts();
+      const diag = activeEngine.getDiagnostics();
+      const lines = [
+        "\xA76\xA7lCentral Bank Status\xA7r",
+        `\xA77Circulation: \xA7e${diag.totalCoins ?? 0} \xA77| Reserve: \xA7b${diag.reserveDiamonds ?? 0} \xA7r`
+      ];
+      if (!top || top.length === 0) {
+        lines.push("\xA77No accounts registered\xA7r");
+      } else {
+        lines.push("\xA7e-- Top Accounts --\xA7r");
+        for (const a of top.slice(0, 3)) {
+          lines.push(`\xA7e#${a.rank} \xA7f${a.displayName}\xA7r: \xA7a${a.coins} coins\xA7r`);
+        }
+      }
+      cachedLeaderboardText = lines.join("\n");
+    } catch {
+    }
+  }
+  function reconcileEntitiesAndDisplays() {
+    let state;
+    try {
+      state = getState();
+    } catch {
+      return;
+    }
+    if (!state || !stateMatchesLayout(state)) return;
+    let dim;
+    try {
+      dim = world5.getDimension(state.dimension);
+    } catch {
+      return;
+    }
+    if (!dim) return;
+    updateLeaderboardCache();
+    const layout = getActiveLayout();
+    for (const spec of layout.shulkers) {
+      if (!spec.sign) continue;
+      const block = dim.getBlock({ x: state.origin.x + spec.sign.x, y: state.origin.y + spec.sign.y, z: state.origin.z + spec.sign.z });
+      if (!block) continue;
+      const sign = block.getComponent("minecraft:sign");
+      if (!sign) continue;
+      sign.setText("");
+      sign.setWaxed(true);
+    }
+    const centroid = {
+      x: state.origin.x + layout.centroidOffset.x,
+      y: state.origin.y,
+      z: state.origin.z + layout.centroidOffset.z
+    };
+    let nearbyEntities = [];
+    try {
+      nearbyEntities = dim.getEntities({ location: centroid, maxDistance: 48 });
+    } catch {
+      return;
+    }
+    for (let i = 0; i < layout.tellers.length; i++) {
+      const tellerSpec = layout.tellers[i];
+      const targetLoc = {
+        x: state.origin.x + tellerSpec.x,
+        y: state.origin.y + tellerSpec.y,
+        z: state.origin.z + tellerSpec.z
+      };
+      const blockCheck = dim.getBlock({
+        x: Math.floor(targetLoc.x),
+        y: Math.floor(targetLoc.y),
+        z: Math.floor(targetLoc.z)
+      });
+      if (!blockCheck) continue;
+      const matching = nearbyEntities.filter(
+        (e) => e.isValid && e.typeId === tellerSpec.typeId && e.hasTag("economy:bank") && (layout.enforceStateBinding ? e.hasTag(`economy:teller_slot_${i}`) : Math.abs(e.location.x - targetLoc.x) <= 2.5 && Math.abs(e.location.z - targetLoc.z) <= 2.5)
+      );
+      if (matching.length === 0) {
+        try {
+          const spawned = dim.spawnEntity(tellerSpec.typeId, targetLoc);
+          spawned.addTag("economy:bank");
+          spawned.addTag("economy:teller");
+          spawned.addTag(`economy:teller_slot_${i}`);
+          spawned.nameTag = "\xA7b\xA7lBank Teller\xA7r";
+        } catch {
+        }
+      } else {
+        const primary = matching[0];
+        const distSq = (primary.location.x - targetLoc.x) ** 2 + (primary.location.y - targetLoc.y) ** 2 + (primary.location.z - targetLoc.z) ** 2;
+        if (distSq > 0.05) {
+          try {
+            primary.teleport(targetLoc);
+          } catch {
+          }
+        }
+        if (primary.nameTag !== "\xA7b\xA7lBank Teller\xA7r") {
+          primary.nameTag = "\xA7b\xA7lBank Teller\xA7r";
+        }
+        for (let j = 1; j < matching.length; j++) {
+          try {
+            matching[j].remove();
+          } catch {
+          }
+        }
+      }
+    }
+    for (let i = 0; i < layout.displays.length; i++) {
+      const dispSpec = layout.displays[i];
+      const targetLoc = {
+        x: state.origin.x + dispSpec.x,
+        y: state.origin.y + dispSpec.y,
+        z: state.origin.z + dispSpec.z
+      };
+      const blockCheck = dim.getBlock({
+        x: Math.floor(targetLoc.x),
+        y: Math.floor(targetLoc.y),
+        z: Math.floor(targetLoc.z)
+      });
+      if (!blockCheck) continue;
+      const matching = nearbyEntities.filter(
+        (e) => e.isValid && e.typeId === dispSpec.typeId && e.hasTag("economy:bank") && Math.abs(e.location.x - targetLoc.x) <= 2.5 && Math.abs(e.location.z - targetLoc.z) <= 2.5
+      );
+      if (matching.length === 0) {
+        try {
+          const spawned = dim.spawnEntity(dispSpec.typeId, targetLoc);
+          spawned.addTag("economy:bank");
+          spawned.addTag("economy:display");
+          spawned.nameTag = cachedLeaderboardText;
+        } catch {
+        }
+      } else {
+        const primary = matching[0];
+        primary.nameTag = cachedLeaderboardText;
+        const distSq = (primary.location.x - targetLoc.x) ** 2 + (primary.location.y - targetLoc.y) ** 2 + (primary.location.z - targetLoc.z) ** 2;
+        if (distSq > 0.05) {
+          try {
+            primary.teleport(targetLoc);
+          } catch {
+          }
+        }
+        for (let j = 1; j < matching.length; j++) {
+          try {
+            matching[j].remove();
+          } catch {
+          }
+        }
+      }
+    }
+  }
+  function refreshDisplays() {
+    updateLeaderboardCache(true);
+    reconcileEntitiesAndDisplays();
+  }
+  function setEngine(engine) {
+    activeEngine = engine;
+  }
+  function installProtection() {
+    installBankProtectionBridge();
+    system4.afterEvents.scriptEventReceive.subscribe((event) => {
+      if (event.id !== "economy:bank_presentation_upgrade" || event.sourceType !== ScriptEventSource3.Server || event.sourceEntity || event.sourceBlock) return;
+      system4.run(() => {
+        try {
+          const state = getState(), layout = getActiveLayout();
+          if (!state || !layout.structureHash) throw Error("Bank registration missing");
+          const next = updateBankPresentation(state, layout.structureHash, world5.getDimension(state.dimension));
+          refreshDisplays();
+          requestBankProtection(next, false, layout);
+          console.warn(`[BANK_PRESENTATION] ${JSON.stringify({ status: "PASS", origin: next.origin, customerChairWorldZ: next.origin.z + 17, structureHash: next.structureHash })}`);
+        } catch (error) {
+          console.warn(`[BANK_PRESENTATION] ${JSON.stringify({ status: "REFUSED", error: String(error) })}`);
+        }
+      });
+    });
+    system4.runInterval(() => {
+      try {
+        const state = getState();
+        if (!state || getActiveLayout().layoutVersion !== 2) return;
+        const landing = { x: state.origin.x + 16.5, y: state.origin.y + 2, z: state.origin.z + 15.5 };
+        const dim = world5.getDimension(state.dimension);
+        for (const player of world5.getAllPlayers()) {
+          if (isOperator(player) || player.dimension.id !== state.dimension) continue;
+          const p = player.location;
+          if (p.x < state.bounds.min.x || p.x > state.bounds.max.x + 1 || p.z < state.bounds.min.z || p.z > state.bounds.max.z + 1) continue;
+          const zone = classifyBankZone(p, state, getActiveLayout().staffMinY);
+          if (zone === "public_concourse" || zone === "outside") continue;
+          const feet = dim.getBlock(landing), head = dim.getBlock({ ...landing, y: landing.y + 1 }), floor = dim.getBlock({ ...landing, y: landing.y - 1 });
+          if (feet?.isAir && head?.isAir && floor?.isSolid) {
+            player.teleport(landing, { dimension: dim });
+            if (zone === "staff_storage") {
+              player.sendMessage("\xA7eBank storage is staff-only. Manage stock at your stall downstairs.");
+            } else {
+              player.sendMessage("\xA7eBank counter and staff areas are restricted. Please remain in the lobby.");
+            }
+          } else {
+            world5.setDynamicProperty("bedrock_econ:maintenance_mode", true);
+          }
+        }
+      } catch (error) {
+        console.warn(`[Central Bank] Access guard: ${String(error)}`);
+      }
+    }, 1);
+    if (reconciliationIntervalId === void 0) {
+      reconciliationIntervalId = system4.runInterval(() => {
+        try {
+          reconcileEntitiesAndDisplays();
+          const state = getState();
+          if (state && getActiveLayout().layoutVersion === 2) requestBankProtection(state, false, getActiveLayout());
+        } catch {
+        }
+      }, 600);
+    }
+    world5.beforeEvents.playerBreakBlock.subscribe((event) => {
+      let state;
+      try {
+        state = getState();
+      } catch {
+        event.cancel = true;
+        return;
+      }
+      if (!state || event.block.dimension.id !== state.dimension) return;
+      const { x, y, z } = event.block.location;
+      let reg;
+      try {
+        reg = getActiveLayout().layoutVersion === 2 ? readStorageRegistry(state, getActiveLayout().storagePairs) : void 0;
+      } catch (_) {
+        event.cancel = true;
+        return;
+      }
+      if (reg?.units.some((u) => [u.a, u.b].some((p) => p.x + state.origin.x === x && p.y + state.origin.y === y && p.z + state.origin.z === z))) {
+        event.cancel = true;
+        system4.run(() => showScreenNotice(event.player, "\xA7cYou cannot destroy blocks in Central Bank.\xA7r"));
+        return;
+      }
+      if (x >= state.bounds.min.x && x <= state.bounds.max.x && y >= state.bounds.min.y && y <= state.bounds.max.y && z >= state.bounds.min.z && z <= state.bounds.max.z) {
+        event.cancel = true;
+        system4.run(() => showScreenNotice(event.player, "\xA7cYou cannot destroy blocks in Central Bank.\xA7r"));
+      }
+    });
+    world5.beforeEvents.playerPlaceBlock.subscribe((event) => {
+      let state;
+      try {
+        state = getState();
+      } catch {
+        event.cancel = true;
+        return;
+      }
+      if (!state || event.block.dimension.id !== state.dimension) return;
+      const offsets = {
+        Up: { x: 0, y: 1, z: 0 },
+        Down: { x: 0, y: -1, z: 0 },
+        East: { x: 1, y: 0, z: 0 },
+        West: { x: -1, y: 0, z: 0 },
+        South: { x: 0, y: 0, z: 1 },
+        North: { x: 0, y: 0, z: -1 }
+      };
+      const delta = offsets[event.face];
+      const origin = event.block.location;
+      const target = delta ? { x: origin.x + delta.x, y: origin.y + delta.y, z: origin.z + delta.z } : origin;
+      const inside = (point) => point.x >= state.bounds.min.x && point.x <= state.bounds.max.x && point.y >= state.bounds.min.y && point.y <= state.bounds.max.y && point.z >= state.bounds.min.z && point.z <= state.bounds.max.z;
+      if (inside(origin) || inside(target)) event.cancel = true;
+      if ((inside(origin) || inside(target)) && /hopper|piston|chest|barrel/.test(event.permutationToPlace.type.id)) event.cancel = true;
+      if (getActiveLayout().layoutVersion === 2 && /hopper|piston|rail/.test(event.permutationToPlace.type.id) && target.x >= state.bounds.min.x - 12 && target.x <= state.bounds.max.x + 12 && target.z >= state.bounds.min.z - 12 && target.z <= state.bounds.max.z + 12 && target.y >= state.bounds.min.y - 12 && target.y <= state.bounds.max.y + 12) event.cancel = true;
+    });
+    world5.beforeEvents.explosion.subscribe((event) => {
+      let state;
+      try {
+        state = getState();
+      } catch {
+        event.cancel = true;
+        return;
+      }
+      if (!state || event.dimension.id !== state.dimension) return;
+      const min = state.bounds.min;
+      const max = state.bounds.max;
+      const insideBank = (b) => b.x >= min.x && b.x <= max.x && b.y >= min.y && b.y <= max.y && b.z >= min.z && b.z <= max.z;
+      const impacted = event.getImpactedBlocks ? event.getImpactedBlocks() : [];
+      const hasInside = impacted.some(insideBank);
+      if (!hasInside) return;
+      if (typeof event.setImpactedBlocks === "function") {
+        const allowed = impacted.filter((b) => !insideBank(b));
+        event.setImpactedBlocks(allowed);
+      } else {
+        event.cancel = true;
+      }
+    });
+    const cancelRestrictedItem = (player, itemStack, targetBlock) => {
+      if (!itemStack?.typeId) return false;
+      let state;
+      try {
+        state = getState();
+      } catch {
+        return true;
+      }
+      if (!state || player.dimension.id !== state.dimension) return false;
+      const pLoc = player.location;
+      const inBank = isInsideBank(pLoc, state, true) || targetBlock !== void 0 && isInsideBank(targetBlock.location, state);
+      if (!inBank) return false;
+      const typeId = itemStack.typeId;
+      if (isMovementItem(typeId)) {
+        if (!isOperator(player)) return true;
+      }
+      if (isDestructiveItem(typeId) || isExtractionHazard(typeId)) return true;
+      return false;
+    };
+    world5.beforeEvents.playerInteractWithBlock.subscribe((event) => {
+      let state;
+      try {
+        state = getState();
+      } catch {
+        event.cancel = true;
+        return;
+      }
+      try {
+        if (!state || event.block.dimension.id !== state.dimension) return;
+        const { x, y, z } = event.block.location;
+        const inBank = x >= state.bounds.min.x && x <= state.bounds.max.x && y >= state.bounds.min.y && y <= state.bounds.max.y && z >= state.bounds.min.z && z <= state.bounds.max.z;
+        if (getActiveLayout().layoutVersion === 2 && event.itemStack?.typeId === "minecraft:hopper_minecart" && x >= state.bounds.min.x - 12 && x <= state.bounds.max.x + 12 && y >= state.bounds.min.y - 12 && y <= state.bounds.max.y + 12 && z >= state.bounds.min.z - 12 && z <= state.bounds.max.z + 12) {
+          event.cancel = true;
+          return;
+        }
+        if (event.itemStack && cancelRestrictedItem(event.player, event.itemStack, event.block)) {
+          event.cancel = true;
+          event.player?.sendMessage?.("\xA7cUse of this item is prohibited inside the bank.");
+          return;
+        }
+        if (!inBank) {
+          return;
+        }
+        if (isOperator(event.player)) return;
+        const layout = getActiveLayout();
+        const isOp = isOperator(event.player);
+        const maint = isMaintenance();
+        if (layout.layoutVersion === 2 && y >= state.origin.y + (layout.staffMinY ?? 6)) {
+          if (!maint || !isOp) {
+            event.cancel = true;
+            return;
+          }
+        }
+        if (y >= state.bounds.min.y && y <= state.origin.y - 1) {
+          if (!maint || !isOp) {
+            event.cancel = true;
+            return;
+          }
+        }
+        if (!isOp) {
+          if (layout.layoutVersion === 2 && z - state.origin.z < 14) {
+            event.cancel = true;
+            return;
+          }
+          const stall2 = stallAt(event.block);
+          const term2 = isTerminal(event.block);
+          if (stall2 || term2) {
+            event.cancel = true;
+            return;
+          }
+          if (layout.layoutVersion === 2 && z - state.origin.z >= 14 && ["minecraft:cartography_table", "minecraft:frame", "minecraft:glow_frame", "minecraft:lectern"].includes(event.block.typeId)) {
+            return;
+          }
+          event.cancel = true;
+          return;
+        }
+        const stall = stallAt(event.block);
+        const term = isTerminal(event.block);
+        const inv = event.block.getComponent("minecraft:inventory");
+        if (stall || term || inv) {
+          if (!maint) {
+            event.cancel = true;
+            return;
+          }
+        }
+      } catch {
+        event.cancel = true;
+      }
+    });
+    world5.beforeEvents.playerInteractWithEntity.subscribe((event) => {
+      if (isOperator(event.player)) return;
+      let state;
+      try {
+        state = getState();
+      } catch {
+        event.cancel = true;
+        return;
+      }
+      try {
+        if (!state || event.target.dimension.id !== state.dimension) return;
+        const targetLoc = event.target.location;
+        if (!isInsideBank(targetLoc, state, true)) return;
+        if (event.target.typeId === "economy:display" || event.target.hasTag("economy:display") || isTeller(event.target)) {
+          event.cancel = true;
+          return;
+        }
+        if (["minecraft:frame", "minecraft:glow_frame", "minecraft:item_frame"].includes(event.target.typeId) && targetLoc.z - state.origin.z >= 14) {
+          return;
+        }
+        if (!isOperator(event.player)) {
+          event.cancel = true;
+        }
+      } catch {
+        event.cancel = true;
+      }
+    });
+    world5.beforeEvents.entityHurt.subscribe((event) => {
+      let state;
+      try {
+        state = getState();
+      } catch {
+        return;
+      }
+      try {
+        if (!state || event.hurtEntity.dimension.id !== state.dimension) return;
+        if (event.hurtEntity.hasTag("economy:bank") || event.hurtEntity.typeId === "economy:display" || isTeller(event.hurtEntity)) {
+          event.cancel = true;
+        }
+      } catch {
+        try {
+          if (state && event.hurtEntity && isInsideBank(event.hurtEntity.location, state, true)) {
+            event.cancel = true;
+          }
+        } catch {
+        }
+      }
+    });
+    const beforeEventsObj = world5.beforeEvents;
+    if (beforeEventsObj.itemUse) {
+      beforeEventsObj.itemUse.subscribe((event) => {
+        try {
+          if (cancelRestrictedItem(event.source, event.itemStack)) {
+            event.cancel = true;
+            event.source?.sendMessage?.("\xA7cUse of this item is prohibited inside the bank.");
+          }
+        } catch {
+        }
+      });
+    }
+    if (beforeEventsObj.itemUseOn) {
+      beforeEventsObj.itemUseOn.subscribe((event) => {
+        try {
+          if (cancelRestrictedItem(event.source, event.itemStack, event.block)) {
+            event.cancel = true;
+            event.source?.sendMessage?.("\xA7cUse of this item is prohibited inside the bank.");
+          }
+        } catch {
+        }
+      });
+    }
+  }
+  return {
+    getState,
+    isMaintenance,
+    setMaintenance,
+    canMutate,
+    canUseTeller,
+    stallAt,
+    isTerminal,
+    isTeller,
+    cardAllowed,
+    previewPlacement,
+    place,
+    register,
+    commission,
+    refreshDisplays,
+    setEngine,
+    installProtection,
+    getEscrowContainer
+  };
+}
+
+// server-addons/economy/src/gameplay/bank_wall_screens.ts
+import { world as world12, system as system10, TextPrimitive } from "@minecraft/server";
+
+// server-addons/economy/src/gameplay/leaderboard_ui.ts
+import { ActionFormData as ActionFormData5 } from "@minecraft/server-ui";
+
+// server-addons/economy/src/runtime/owned_combat_effects.ts
+import { system as system5 } from "@minecraft/server";
+var BOOT = `combat_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+
+// server-addons/economy/src/runtime/combat_trophies.ts
+import { ItemStack as ItemStack3, EquipmentSlot } from "@minecraft/server";
+
+// server-addons/economy/src/core/bounty_engine.ts
+var VALID_PLAYER_CONTRIBUTION_AMOUNTS = Object.freeze([10, 20, 30, 40, 50]);
+var CANCELLATION_LOCK_DURATION_MS = 4 * 60 * 60 * 1e3;
+
+// server-addons/economy/src/gameplay/financial_gameplay.ts
+import { world as world10, system as system8, PlayerPermissionLevel as PlayerPermissionLevel4, ItemStack as ItemStack5, ItemLockMode } from "@minecraft/server";
+import { ActionFormData as ActionFormData4, ModalFormData as ModalFormData3 } from "@minecraft/server-ui";
+
+// server-addons/economy/src/core/fee_router.ts
+var TREASURY_HOLD_ID = "royal:free";
+function routeCollectedFee(state, coins, commitTimestamp) {
+  checkedCoins(coins, "collected fee");
+  const date = utcEpochToChicagoCivil(commitTimestamp);
+  const daily = dayOfWeek(date.year, date.month, date.day) === 6 ? 0 : Math.min(coins, 100 - state.monetary.lotteryPotCoins);
+  state.monetary.lotteryPotCoins += daily;
+  const treasury = coins - daily;
+  if (!treasury) return;
+  const previous = state.publicHolds.get(TREASURY_HOLD_ID);
+  if (previous && (previous.kind !== "ROYAL_TREASURY" || previous.status !== "HELD")) throw new Error("Invalid Treasury root hold");
+  const hold = validatePublicHold({
+    ...previous,
+    holdId: TREASURY_HOLD_ID,
+    kind: "ROYAL_TREASURY",
+    status: "HELD",
+    coins: checkedCoinSum([previous?.coins ?? 0, treasury], "Treasury replenishment"),
+    revision: checkedCoinSum([previous?.revision ?? 0, 1], "Treasury revision"),
+    createdAt: previous?.createdAt ?? commitTimestamp
+  });
+  state.publicHolds.set(TREASURY_HOLD_ID, hold);
+  state.monetary.publicHeldCoins = checkedCoinSum([state.monetary.publicHeldCoins, treasury], "public held coins");
+}
+
+// server-addons/economy/src/core/treasury_policy.ts
+var STARTING_TREASURY_DIAMONDS = 1280;
+var STARTING_TREASURY_COINS = STARTING_TREASURY_DIAMONDS * 10;
+var TREASURY_ALERT_INTERVAL_MS = 30 * 60 * 1e3;
+
+// server-addons/economy/src/core/royal_treasury.ts
+var VALID_COMMERCIAL_FEE_SOURCES = Object.freeze([
+  "marketTax",
+  "withdrawal",
+  "stallOpening",
+  "stallUpgrade",
+  "requestUpgrade",
+  "arenaFee",
+  "bountyFee",
+  "trackerLicense"
+]);
+
+// server-addons/economy/src/core/colosseum_engine.ts
+var VALID_MODES = Object.freeze(["1v1", "2v2"]);
+var VALID_STAKE_TIERS = Object.freeze([5, 10, 25]);
+
+// server-addons/economy/src/gameplay/combat_log_native.ts
+import { world as world6, system as system6, PlayerPermissionLevel as PlayerPermissionLevel2 } from "@minecraft/server";
+
+// server-addons/economy/src/gameplay/treasury_alerts.ts
+import { PlayerPermissionLevel as PlayerPermissionLevel3 } from "@minecraft/server";
+
+// server-addons/economy/src/runtime/tracker_compass.ts
+var ADRENALINE_COOLDOWN_MS = 120 * 1e3;
+var CARDINAL_DIRECTIONS = Object.freeze([
+  "North",
+  "North-East",
+  "East",
+  "South-East",
+  "South",
+  "South-West",
+  "West",
+  "North-West"
+]);
+
+// server-addons/economy/src/gameplay/wealth_hud.ts
+import { ScriptEventSource as ScriptEventSource4, system as system7, world as world7 } from "@minecraft/server";
+
+// server-addons/economy/src/runtime/crown_items.ts
+import {
+  ItemStack as ItemStack4,
+  EnchantmentTypes,
+  Potions
+} from "@minecraft/server";
+
+// server-addons/economy/src/gameplay/crown_finance_adapter.ts
+import { world as world8 } from "@minecraft/server";
+
+// server-addons/economy/src/gameplay/bank_access.ts
+import { EquipmentSlot as EquipmentSlot2 } from "@minecraft/server";
+
+// server-addons/economy/src/gameplay/crown_auction_ui.ts
+import { ActionFormData, MessageFormData, ModalFormData } from "@minecraft/server-ui";
+
+// server-addons/economy/src/gameplay/combat_ui.ts
+import {
+  ActionFormData as ActionFormData3,
+  ModalFormData as ModalFormData2,
+  MessageFormData as MessageFormData2
+} from "@minecraft/server-ui";
+
+// server-addons/economy/src/gameplay/slayer_standings.ts
+import { world as world9 } from "@minecraft/server";
+import { ActionFormData as ActionFormData2 } from "@minecraft/server-ui";
+
+// server-addons/economy/src/gameplay/daily_wealth_announcements.ts
+import { world as world11, system as system9 } from "@minecraft/server";
+function truncateSurrogateSafe(str, maxLength = 32) {
+  if (str.length <= maxLength) return str;
+  const code = str.charCodeAt(maxLength - 1);
+  if (code >= 55296 && code <= 56319) {
+    return str.slice(0, maxLength - 1);
+  }
+  return str.slice(0, maxLength);
+}
+
+// server-addons/economy/src/gameplay/verified_wealth_snapshot.ts
+var registeredContributionAdapter;
+function getAccountRequestHolds(accountId, platform) {
+  const adapter = registeredContributionAdapter ?? platform.wealthContributionAdapter;
+  if (adapter) {
+    const value = adapter.getOwnFundedRequestHolds(accountId, platform);
+    if (!Number.isSafeInteger(value) || value < 0) throw new Error("Unverified request reward balance");
+    return value;
+  }
+  const monetary = platform.engine.getLedger().monetary;
+  if (monetary && monetary.jobHeldCoins !== 0) throw new Error("Request ownership snapshot is unavailable");
+  return 0;
+}
+function sanitizeSafeDisplayName(rawName) {
+  if (typeof rawName !== "string") return "Unknown";
+  let cleaned = rawName.replace(/§./g, "");
+  cleaned = cleaned.replace(/[\r\n\x00-\x1f\x7f-\x9f]/g, " ");
+  cleaned = cleaned.replace(/\s+/g, " ").trim();
+  cleaned = truncateSurrogateSafe(cleaned, 32);
+  return cleaned.length > 0 ? cleaned : "Unknown";
+}
+function computeRankedWealthEntries(platform) {
+  const entries = [];
+  try {
+    const ledger = platform.engine?.getLedger();
+    if (!ledger?.accounts) throw new Error("Account snapshot unavailable");
+    const accounts = Array.from(ledger.accounts.values());
+    for (const acc of accounts) {
+      if (!acc || typeof acc.accountId !== "string" || !acc.accountId) throw new Error("Invalid account identity");
+      if (!Number.isSafeInteger(acc.coins) || acc.coins < 0 || !Number.isSafeInteger(acc.pendingCoins) || acc.pendingCoins < 0) throw new Error("Invalid account balance");
+      const available = acc.coins;
+      const pending = acc.pendingCoins;
+      const holds = getAccountRequestHolds(acc.accountId, platform);
+      const totalWealth2 = available + pending + holds;
+      if (!Number.isSafeInteger(totalWealth2) || totalWealth2 < 0) throw new Error("Wealth overflow");
+      entries.push({
+        accountId: acc.accountId,
+        displayName: sanitizeSafeDisplayName(acc.displayName),
+        totalWealth: totalWealth2,
+        availableCoins: available,
+        pendingCoins: pending,
+        holdCoins: holds
+      });
+    }
+  } catch (error) {
+    throw error;
+  }
+  entries.sort(
+    (a, b) => b.totalWealth - a.totalWealth || (a.accountId < b.accountId ? -1 : a.accountId > b.accountId ? 1 : 0)
+  );
+  return entries;
+}
+
+// server-addons/economy/src/gameplay/leaderboard_ui.ts
+var cachedLeaderboard;
+var cachedLedger;
+var CACHE_TTL_MS = 15e3;
+function getRankedLeaderboard(platform, refresh = false) {
+  const ledger = platform.engine.getLedger();
+  const now2 = Date.now();
+  if (!refresh && cachedLedger === ledger && cachedLeaderboard && cachedLeaderboard.generation === ledger.generation && now2 - cachedLeaderboard.timestamp < CACHE_TTL_MS) {
+    return cachedLeaderboard;
+  }
+  let activeLotsCount = 0;
+  for (const lot of ledger.lots.values()) {
+    if (lot.status === "ACTIVE") activeLotsCount++;
+  }
+  const rankedAccounts = computeRankedWealthEntries(platform);
+  let totalCoins = 0;
+  for (const entry of rankedAccounts) {
+    totalCoins += entry.totalWealth;
+  }
+  const rankedEntries = [];
+  let currentRank = 1;
+  for (let i = 0; i < rankedAccounts.length; i++) {
+    const acc = rankedAccounts[i];
+    if (i > 0 && acc.totalWealth < rankedAccounts[i - 1].totalWealth) {
+      currentRank = i + 1;
+    }
+    const diamonds = Math.floor(acc.totalWealth / 10);
+    const pct = totalCoins > 0 ? (acc.totalWealth / totalCoins * 100).toFixed(1) + "%" : "0.0%";
+    rankedEntries.push({
+      rank: currentRank,
+      accountId: acc.accountId,
+      displayName: acc.displayName,
+      coins: acc.totalWealth,
+      diamonds,
+      percentOfSupply: pct
+    });
+  }
+  cachedLedger = ledger;
+  cachedLeaderboard = {
+    generation: ledger.generation,
+    timestamp: now2,
+    totalCoins,
+    totalDiamonds: Math.floor(totalCoins / 10),
+    activeLotsCount,
+    entries: rankedEntries
+  };
+  return cachedLeaderboard;
+}
+
+// server-addons/economy/src/gameplay/bank_wall_screens.ts
+var clean = (value, max = 30) => String(value ?? "").replace(/§./g, "").replace(/[\x00-\x1f\x7f]/g, " ").slice(0, max);
+function wallScreenText(platform) {
+  const lots = [...platform.engine.getLedger().lots.values()].filter((lot) => lot.status === "ACTIVE");
+  const ranking = getRankedLeaderboard(platform);
+  const requests = (platform.requests?.all() ?? []).filter((job) => job.status === "OPEN");
+  return {
+    market: ["MARKET DIRECTORY", `${lots.length} active listings`, ...lots.slice(0, 4).map((lot) => `${clean(lot.itemPreview.nameTag || lot.itemPreview.typeId.replace("minecraft:", ""), 22)}  ${lot.priceCoins} coins`), ...lots.length ? [] : ["No listings yet"], "Tap screen to browse"].join("\n"),
+    wealth: ["WEALTH RANKINGS", ...ranking.entries.slice(0, 5).map((entry) => `${entry.rank}. ${clean(entry.displayName, 20)}  ${entry.coins.toLocaleString()}`), ...ranking.entries.length ? [] : ["No ranked accounts yet"], "Tap screen for full rankings"].join("\n"),
+    requests: ["SPECIAL REQUESTS", `${requests.length} open requests`, ...requests.slice(0, 1).map((job) => `${clean(job.item.typeId.replace("minecraft:", ""), 18)} x${job.item.count}  ${job.reward} coins`), ...requests.length ? [] : ["No open requests yet"], "Tap screen to browse or post"].join("\n")
+  };
+}
+var BankWallScreenController = class {
+  shapes = /* @__PURE__ */ new Map();
+  key = "";
+  content = "";
+  clear() {
+    for (const shape of this.shapes.values()) try {
+      shape.remove();
+    } catch {
+    }
+    this.shapes.clear();
+    this.key = "";
+    this.content = "";
+  }
+  refresh(platform, players) {
+    const bank = platform.bank.getState();
+    if (!bank || bank.structureHash !== BANK_LAYOUT.structureHash) {
+      this.clear();
+      return;
+    }
+    const viewers = players.filter((p) => p.isValid && p.dimension.id === bank.dimension && Math.hypot(p.location.x - bank.cx, p.location.z - bank.cz) < 64);
+    if (!viewers.length) {
+      this.clear();
+      return;
+    }
+    const key = JSON.stringify([bank.dimension, bank.origin]), texts = wallScreenText(platform), encoded = JSON.stringify(texts);
+    if (key !== this.key) this.clear();
+    this.key = key;
+    for (const screen of BANK_SCREENS) {
+      let shape = this.shapes.get(screen.id);
+      if (!shape) {
+        const height = screen.height, location = { dimension: world12.getDimension(bank.dimension), x: bank.origin.x + screen.x + (screen.direction === "east" ? 0.08 : screen.direction === "west" ? 0.92 : screen.width / 2), y: bank.origin.y + screen.y + height / 2, z: bank.origin.z + screen.z + (screen.direction === "south" ? 0.08 : screen.width / 2) };
+        shape = new TextPrimitive(location, texts[screen.id]);
+        shape.useRotation = true;
+        shape.rotation = { x: 0, y: screen.direction === "east" ? 270 : screen.direction === "west" ? 90 : 180, z: 0 };
+        shape.depthTest = true;
+        shape.backfaceVisible = false;
+        shape.textBackfaceVisible = false;
+        shape.backgroundColorOverride = { red: 0, green: 0, blue: 0, alpha: 0 };
+        shape.scale = screen.id === "requests" ? 0.55 : 1;
+        shape.lineGapHeight = 1;
+        world12.primitiveShapesManager.addText(shape, location.dimension);
+        this.shapes.set(screen.id, shape);
+      } else if (this.content !== encoded) shape.setText(texts[screen.id]);
+    }
+    this.content = encoded;
+  }
+};
+
+// server-addons/economy/src/core/ledger.ts
+function totalWealth(account) {
+  return account.coins + account.pendingCoins;
+}
+function compareWealth(a, b) {
+  return totalWealth(b) - totalWealth(a) || (a.accountId < b.accountId ? -1 : a.accountId > b.accountId ? 1 : 0);
+}
+var Ledger = class {
+  constructor(config) {
+    this.config = config;
+  }
+  accounts = /* @__PURE__ */ new Map();
+  stalls = /* @__PURE__ */ new Map();
+  lots = /* @__PURE__ */ new Map();
+  recoveries = /* @__PURE__ */ new Map();
+  operations = [];
+  reserveDiamonds = 0;
+  monetary = emptyMonetaryState();
+  publicHolds = /* @__PURE__ */ new Map();
+  auctionCalendar = null;
+  auctions = /* @__PURE__ */ new Map();
+  auctionClaims = /* @__PURE__ */ new Map();
+  generation = 0;
+  bankCommission = null;
+  corrupted = false;
+  corruptionReason;
+  loadFromParsed(data) {
+    this.generation = data.generation;
+    this.reserveDiamonds = data.reserveDiamonds;
+    this.bankCommission = data.bankCommission;
+    this.monetary = validateMonetaryState(data.monetary ?? emptyMonetaryState());
+    this.publicHolds.clear();
+    for (const record of data.publicHolds ?? []) {
+      const hold = validatePublicHold(record);
+      if (this.publicHolds.has(hold.holdId)) throw new Error("Duplicate public hold identity");
+      this.publicHolds.set(hold.holdId, hold);
+    }
+    this.auctionCalendar = data.auctionCalendar ? validateAuctionCalendar(data.auctionCalendar) : null;
+    this.auctions.clear();
+    this.auctionClaims.clear();
+    for (const raw of [...data.auctions ?? [], ...data.auctionClaims ?? []]) {
+      const record = validateCrownRecord(raw);
+      if (this.auctions.has(record.id) || this.auctionClaims.has(record.id)) throw new Error("Duplicate auction record");
+      if (record.recordType === "AUCTION") this.auctions.set(record.id, record);
+      else this.auctionClaims.set(record.id, record);
+    }
+    this.accounts.clear();
+    for (const acc of data.accounts) {
+      this.accounts.set(acc.accountId, acc);
+    }
+    this.stalls.clear();
+    for (const stall of data.stalls) {
+      this.stalls.set(stall.stallId, stall);
+    }
+    this.lots.clear();
+    for (const lot of data.lots) {
+      this.lots.set(lot.lotId, lot);
+    }
+    this.recoveries.clear();
+    for (const rec of data.recoveries) {
+      this.recoveries.set(rec.recoveryId, rec);
+    }
+    this.operations = [...data.operations];
+    this.pruneOperations();
+    this.corrupted = false;
+    delete this.corruptionReason;
+  }
+  markCorrupted(reason) {
+    this.corrupted = true;
+    this.corruptionReason = reason;
+  }
+  calculateTotalCoins() {
+    let total = 0;
+    for (const acc of this.accounts.values()) {
+      total += totalWealth(acc);
+    }
+    return total;
+  }
+  checkInvariant() {
+    const totalCoins = this.calculateTotalCoins();
+    const expectedReserveCoins = this.reserveDiamonds * this.config.diamondToCoinRate;
+    const monetary = validateMonetaryState(this.monetary);
+    const obligations = checkedCoinSum(Object.values(monetary), "all monetary obligations");
+    const actualPublicHeld = checkedCoinSum(Array.from(this.publicHolds.values(), (hold) => {
+      const valid = validatePublicHold(hold);
+      return valid.status === "HELD" ? valid.coins : 0;
+    }), "public held coins");
+    const totalLiabilities = checkedCoinSum([totalCoins, obligations], "currency invariant");
+    for (const auction of this.auctions.values()) {
+      const checked = validateCrownRecord(auction);
+      if (checked.recordType !== "AUCTION") throw new Error("Wrong auction record type");
+      const held = this.publicHolds.get(`bid:${auction.id}`);
+      if (auction.status === "OPEN" && auction.currentBid > 0) {
+        if (!held || held.kind !== "AUCTION_ESCROW" || held.ownerAccountId !== auction.highBidderAccountId || held.coins !== auction.currentBid || held.status !== "HELD") {
+          throw new Error("Active auction bid does not match its funded hold");
+        }
+      } else if (held) throw new Error("Closed/unfunded auction still owns bid escrow");
+    }
+    for (const claim of this.auctionClaims.values()) {
+      validateCrownRecord(claim);
+      const auction = this.auctions.get(claim.auctionId);
+      if (!auction || auction.status !== "SETTLED" || auction.highBidderAccountId !== claim.winnerAccountId || auction.currentBid !== claim.winningBidAmount || auction.day !== claim.day) throw new Error("Auction claim has no matching settlement");
+    }
+    const diff = totalLiabilities - expectedReserveCoins;
+    return {
+      holds: Number.isSafeInteger(totalCoins) && Number.isSafeInteger(expectedReserveCoins) && diff === 0 && actualPublicHeld === monetary.publicHeldCoins,
+      totalCoins,
+      expectedReserveCoins,
+      diff
+    };
+  }
+  getLeaderboard(limit = 100) {
+    const sorted = Array.from(this.accounts.values()).sort(compareWealth).slice(0, limit);
+    let rank = 1;
+    return sorted.map((acc, index) => {
+      if (index > 0 && totalWealth(acc) !== totalWealth(sorted[index - 1])) rank = index + 1;
+      return {
+        rank,
+        accountId: acc.accountId,
+        displayName: acc.displayName,
+        coins: totalWealth(acc),
+        availableCoins: acc.coins,
+        pendingCoins: acc.pendingCoins,
+        diamondEquivalent: Math.floor(totalWealth(acc) / this.config.diamondToCoinRate)
+      };
+    });
+  }
+  getChatTopAccounts() {
+    return this.getLeaderboard(5);
+  }
+  getHologramTopAccounts() {
+    return this.getLeaderboard(3);
+  }
+  getStallByOwner(ownerAccountId) {
+    for (const stall of this.stalls.values()) {
+      if (stall.ownerAccountId === ownerAccountId && stall.status !== "DRAINING") {
+        return stall;
+      }
+    }
+    return void 0;
+  }
+  appendOperation(op) {
+    this.operations.push(op);
+    this.pruneOperations();
+  }
+  pruneOperations() {
+    const pinnedOperations = /* @__PURE__ */ new Set();
+    for (const recovery of this.recoveries.values()) {
+      if (recovery.status === "PENDING" || recovery.status === "BLOCKED") pinnedOperations.add(recovery.opId);
+    }
+    for (const hold of this.publicHolds.values()) if (hold.status === "HELD" && hold.operationId) pinnedOperations.add(hold.operationId);
+    for (const op of this.operations) {
+      if (op.type === "BUY" && op.details.saleCompleted === true && op.details.saleAnnouncementClaimed !== true) pinnedOperations.add(op.opId);
+    }
+    const resolved = [];
+    for (const op of this.operations) {
+      if (op.status !== "PENDING" && op.status !== "QUARANTINED") {
+        resolved.push(op);
+      }
+    }
+    if (resolved.length > this.config.maxAuditLogEntries) {
+      const keptResolvedIds = new Set(
+        resolved.slice(-this.config.maxAuditLogEntries).map((o) => o.opId)
+      );
+      this.operations = this.operations.filter(
+        (op) => op.status === "PENDING" || op.status === "QUARANTINED" || pinnedOperations.has(op.opId) || keptResolvedIds.has(op.opId)
+      );
+    }
+  }
+  getDiagnostics(shardBytesUsage = {}) {
+    const invariant = this.checkInvariant();
+    let activeLots = 0;
+    for (const lot of this.lots.values()) {
+      if (lot.status === "ACTIVE") {
+        activeLots++;
+      }
+    }
+    let pendingQuarantine = 0;
+    let blockedQuarantine = 0;
+    for (const rec of this.recoveries.values()) {
+      if (rec.status === "PENDING") {
+        pendingQuarantine++;
+      } else if (rec.status === "BLOCKED") {
+        blockedQuarantine++;
+      }
+    }
+    const warnings = [];
+    if (this.corrupted) {
+      warnings.push(`DATA_CORRUPTION: ${this.corruptionReason ?? "unknown"}`);
+    }
+    if (!invariant.holds) {
+      warnings.push(
+        `INVARIANT_DISCREPANCY: total coins (${invariant.totalCoins}) !== reserve coins (${invariant.expectedReserveCoins}), diff = ${invariant.diff}`
+      );
+    }
+    if (pendingQuarantine > 0) {
+      warnings.push(`QUARANTINE_PENDING: ${pendingQuarantine} items waiting in recovery queue`);
+    }
+    if (blockedQuarantine > 0) {
+      warnings.push(`QUARANTINE_BLOCKED: ${blockedQuarantine} ambiguous incident(s) require admin review`);
+    }
+    return {
+      healthy: !this.corrupted && invariant.holds,
+      totalAccounts: this.accounts.size,
+      totalCoins: invariant.totalCoins,
+      reserveDiamonds: this.reserveDiamonds,
+      invariantHolds: invariant.holds,
+      discrepancyCoins: invariant.diff,
+      activeStalls: this.stalls.size,
+      activeLots,
+      quarantineCount: this.recoveries.size,
+      pendingQuarantineCount: pendingQuarantine,
+      currentGeneration: this.generation,
+      shardCount: Object.keys(shardBytesUsage).length,
+      shardBytesUsage,
+      warnings
+    };
+  }
+};
+
+// server-addons/economy/src/core/locks.ts
+var ResourceLocker = class {
+  lockedKeys = /* @__PURE__ */ new Set();
+  /**
+   * Deterministically acquires locks for the given resource keys in lexicographical order.
+   * Throws EconomyError with LOCK_CONTENTION if any resource is already held.
+   * Returns an idempotent release function.
+   */
+  acquire(keys) {
+    const uniqueSortedKeys = Array.from(new Set(keys)).sort();
+    for (const key of uniqueSortedKeys) {
+      if (this.lockedKeys.has(key)) {
+        throw new EconomyError(
+          "LOCK_CONTENTION",
+          `Concurrent lock contention on resource '${key}'`,
+          { resource: key, requestedKeys: uniqueSortedKeys }
+        );
+      }
+    }
+    for (const key of uniqueSortedKeys) {
+      this.lockedKeys.add(key);
+    }
+    let released = false;
+    return () => {
+      if (released) return;
+      released = true;
+      for (const key of uniqueSortedKeys) {
+        this.lockedKeys.delete(key);
+      }
+    };
+  }
+  /**
+   * Executes synchronous action within deterministic locks, releasing in finally block.
+   */
+  withLocks(keys, action) {
+    const release = this.acquire(keys);
+    try {
+      return action();
+    } finally {
+      release();
+    }
+  }
+  isLocked(key) {
+    return this.lockedKeys.has(key);
+  }
+  activeLockCount() {
+    return this.lockedKeys.size;
+  }
+  clearAllForTesting() {
+    this.lockedKeys.clear();
+  }
+};
+
+// server-addons/economy/src/core/fee_policy.ts
+var DIAMOND_TO_COIN_RATE = 10;
+var WITHDRAWAL_BASE_COINS_PER_DIAMOND = 10;
+var WITHDRAWAL_FEE_COINS_PER_DIAMOND = 1;
+var WITHDRAWAL_TOTAL_COINS_PER_DIAMOND = 11;
+var SALES_TAX_DIVISOR = 20;
+var MAX_SALES_TAX_CARRY = 19;
+var LOTTERY_MAX_UNALLOCATED_POT = 100;
+var VALID_STALL_TIERS = Object.freeze([0, 5, 10, 20]);
+var VALID_REQUEST_CAPACITIES = Object.freeze([1, 5]);
+var FeePolicyError = class extends Error {
+  code;
+  details;
+  constructor(code, message, details) {
+    super(`[FeePolicy:${code}] ${message}`);
+    this.name = "FeePolicyError";
+    this.code = code;
+    this.details = details ? Object.freeze({ ...details }) : void 0;
+    Object.freeze(this);
+  }
+};
+function assertSafeInteger2(value, name) {
+  if (typeof value !== "number") {
+    throw new FeePolicyError(
+      "INVALID_INTEGER",
+      `Expected ${name} to be a number, got ${typeof value} (${String(value)})`,
+      { name, value }
+    );
+  }
+  if (!Number.isFinite(value) || Number.isNaN(value)) {
+    throw new FeePolicyError(
+      "INVALID_INTEGER",
+      `Expected ${name} to be a finite number, got ${value}`,
+      { name, value }
+    );
+  }
+  if (!Number.isSafeInteger(value)) {
+    throw new FeePolicyError(
+      "UNSAFE_INTEGER",
+      `Expected ${name} to be a safe integer, got ${value}`,
+      { name, value }
+    );
+  }
+  if (value < 0) {
+    throw new FeePolicyError(
+      "NEGATIVE_AMOUNT",
+      `Expected ${name} to be non-negative, got ${value}`,
+      { name, value }
+    );
+  }
+}
+function assertSafeDelta(value, name) {
+  if (typeof value !== "number") {
+    throw new FeePolicyError(
+      "INVALID_DELTA",
+      `Expected delta ${name} to be a number, got ${typeof value} (${String(value)})`,
+      { name, value }
+    );
+  }
+  if (!Number.isFinite(value) || Number.isNaN(value) || !Number.isSafeInteger(value)) {
+    throw new FeePolicyError(
+      "INVALID_DELTA",
+      `Expected delta ${name} to be a safe integer, got ${value}`,
+      { name, value }
+    );
+  }
+}
+function assertMonetaryConservation2(deltas) {
+  assertSafeDelta(deltas.deltaC, "deltaC");
+  assertSafeDelta(deltas.deltaJ, "deltaJ");
+  assertSafeDelta(deltas.deltaL, "deltaL");
+  assertSafeDelta(deltas.deltaB, "deltaB");
+  assertSafeDelta(deltas.deltaR, "deltaR");
+  const coinsChange = deltas.deltaC + deltas.deltaJ + deltas.deltaL + deltas.deltaB;
+  const reserveEquivalentChange = DIAMOND_TO_COIN_RATE * deltas.deltaR;
+  if (coinsChange !== reserveEquivalentChange) {
+    throw new FeePolicyError(
+      "CONSERVATION_VIOLATION",
+      `Monetary conservation violated: delta(C+J+L+B)=${coinsChange} != 10*delta(R)=${reserveEquivalentChange}`,
+      { deltas, coinsChange, reserveEquivalentChange }
+    );
+  }
+}
+function routeNonTicketFee(fee, currentUnallocatedPot, feeSource) {
+  assertSafeInteger2(fee, "fee");
+  assertSafeInteger2(currentUnallocatedPot, "currentUnallocatedPot");
+  if (currentUnallocatedPot > LOTTERY_MAX_UNALLOCATED_POT) {
+    throw new FeePolicyError(
+      "INVALID_POT",
+      `Current unallocated pot must be between 0 and ${LOTTERY_MAX_UNALLOCATED_POT}, got ${currentUnallocatedPot}`,
+      { currentUnallocatedPot }
+    );
+  }
+  const validSources = [
+    "marketTax",
+    "withdrawal",
+    "stallOpening",
+    "stallUpgrade",
+    "requestUpgrade"
+  ];
+  if (!validSources.includes(feeSource)) {
+    throw new FeePolicyError(
+      "INVALID_FEE_SOURCE",
+      `Invalid non-ticket fee source: ${String(feeSource)}`,
+      { feeSource }
+    );
+  }
+  const potHeadroom = Math.max(0, LOTTERY_MAX_UNALLOCATED_POT - currentUnallocatedPot);
+  const fundedCoins = Math.min(fee, potHeadroom);
+  const burnedCoins = fee - fundedCoins;
+  const nextUnallocatedPot = currentUnallocatedPot + fundedCoins;
+  const deltas = Object.freeze({
+    deltaC: fee === 0 ? 0 : -fee,
+    deltaJ: 0,
+    deltaL: fundedCoins,
+    deltaB: burnedCoins,
+    deltaR: 0
+  });
+  assertMonetaryConservation2(deltas);
+  return Object.freeze({
+    grossFee: fee,
+    fundedCoins,
+    burnedCoins,
+    nextUnallocatedPot,
+    feeSource,
+    deltas
+  });
+}
+function calculateWithdrawal(diamondCount, currentUnallocatedPot, availableCoins) {
+  assertSafeInteger2(diamondCount, "diamondCount");
+  assertSafeInteger2(currentUnallocatedPot, "currentUnallocatedPot");
+  const maxDiamonds = Math.floor(Number.MAX_SAFE_INTEGER / WITHDRAWAL_TOTAL_COINS_PER_DIAMOND);
+  if (diamondCount > maxDiamonds) {
+    throw new FeePolicyError(
+      "UNSAFE_INTEGER",
+      `Withdrawal diamond count ${diamondCount} would overflow safe integer debit`,
+      { diamondCount, maxDiamonds }
+    );
+  }
+  const baseCoinsDebited = diamondCount * WITHDRAWAL_BASE_COINS_PER_DIAMOND;
+  const feeCoins = diamondCount * WITHDRAWAL_FEE_COINS_PER_DIAMOND;
+  const totalCoinsDebited = diamondCount * WITHDRAWAL_TOTAL_COINS_PER_DIAMOND;
+  if (availableCoins !== void 0) {
+    assertSafeInteger2(availableCoins, "availableCoins");
+    if (availableCoins < totalCoinsDebited) {
+      throw new FeePolicyError(
+        "INSUFFICIENT_FUNDS",
+        `Insufficient available coins: required ${totalCoinsDebited} (${baseCoinsDebited} base + ${feeCoins} fee), available ${availableCoins}`,
+        { required: totalCoinsDebited, available: availableCoins, diamondCount }
+      );
+    }
+  }
+  const routing = routeNonTicketFee(feeCoins, currentUnallocatedPot, "withdrawal");
+  const deltas = Object.freeze({
+    deltaC: totalCoinsDebited === 0 ? 0 : -totalCoinsDebited,
+    deltaJ: 0,
+    deltaL: routing.fundedCoins,
+    deltaB: routing.burnedCoins,
+    deltaR: diamondCount === 0 ? 0 : -diamondCount
+  });
+  assertMonetaryConservation2(deltas);
+  return Object.freeze({
+    diamondCount,
+    baseCoinsDebited,
+    feeCoins,
+    totalCoinsDebited,
+    fundedCoins: routing.fundedCoins,
+    burnedCoins: routing.burnedCoins,
+    nextUnallocatedPot: routing.nextUnallocatedPot,
+    deltas
+  });
+}
+function calculateSalesTax(grossPrice, sellerCarry, currentUnallocatedPot) {
+  assertSafeInteger2(grossPrice, "grossPrice");
+  assertSafeInteger2(sellerCarry, "sellerCarry");
+  if (sellerCarry > MAX_SALES_TAX_CARRY) {
+    throw new FeePolicyError(
+      "INVALID_CARRY",
+      `Seller carry must be an integer between 0 and ${MAX_SALES_TAX_CARRY}, got ${sellerCarry}`,
+      { sellerCarry }
+    );
+  }
+  assertSafeInteger2(currentUnallocatedPot, "currentUnallocatedPot");
+  if (currentUnallocatedPot > LOTTERY_MAX_UNALLOCATED_POT) {
+    throw new FeePolicyError(
+      "INVALID_POT",
+      `Current unallocated pot must be between 0 and ${LOTTERY_MAX_UNALLOCATED_POT}, got ${currentUnallocatedPot}`,
+      { currentUnallocatedPot }
+    );
+  }
+  const q = Math.floor(grossPrice / SALES_TAX_DIVISOR);
+  const r = grossPrice % SALES_TAX_DIVISOR;
+  const sumRem = r + sellerCarry;
+  const qRem = Math.floor(sumRem / SALES_TAX_DIVISOR);
+  const nextCarry = sumRem % SALES_TAX_DIVISOR;
+  const taxCoins = q + qRem;
+  const netSellerCoins = grossPrice - taxCoins;
+  const routing = routeNonTicketFee(taxCoins, currentUnallocatedPot, "marketTax");
+  const deltas = Object.freeze({
+    deltaC: taxCoins === 0 ? 0 : -taxCoins,
+    deltaJ: 0,
+    deltaL: routing.fundedCoins,
+    deltaB: routing.burnedCoins,
+    deltaR: 0
+  });
+  assertMonetaryConservation2(deltas);
+  return Object.freeze({
+    grossPrice,
+    initialCarry: sellerCarry,
+    taxCoins,
+    nextCarry,
+    netSellerCoins,
+    fundedCoins: routing.fundedCoins,
+    burnedCoins: routing.burnedCoins,
+    nextUnallocatedPot: routing.nextUnallocatedPot,
+    deltas
+  });
+}
+
+// server-addons/economy/src/core/engine.ts
+var EconomyEngine = class {
+  constructor(storagePort, escrowPort, inventoryPort, customConfig, columnAllocator) {
+    this.storagePort = storagePort;
+    this.escrowPort = escrowPort;
+    this.inventoryPort = inventoryPort;
+    this.columnAllocator = columnAllocator;
+    this.config = { ...DEFAULT_ECONOMY_CONFIG, ...customConfig };
+    this.storageManager = new StorageManager(this.storagePort, this.config);
+    this.ledger = new Ledger(this.config);
+  }
+  config;
+  locker = new ResourceLocker();
+  storageManager;
+  ledger;
+  shardBytesUsage = {};
+  opSeq = 0;
+  lotSeq = 0;
+  recSeq = 0;
+  frozen = false;
+  freezeReason;
+  fencedOpIds = /* @__PURE__ */ new Set();
+  fencedAccounts = /* @__PURE__ */ new Set();
+  globalFenced = false;
+  saleNoticeSnapshots = /* @__PURE__ */ new WeakMap();
+  getConfig() {
+    return this.storageManager.isCowEnabled() ? { ...this.config, storageBackend: "cow" } : this.config;
+  }
+  getLedger() {
+    return this.ledger;
+  }
+  /** Bounded maintenance outside business commits; unresolved custody stops sweeping. */
+  collectStorageGarbage() {
+    if (this.frozen || this.ledger.corrupted || this.ledger.operations.some((op) => op.status === "PENDING" || op.status === "QUARANTINED")) {
+      return { phase: "HELD", swept: 0 };
+    }
+    try {
+      return this.storageManager.collectGarbage();
+    } catch (error) {
+      this.freezeGateway(`Storage maintenance failed: ${String(error)}`);
+      return { phase: "HELD", swept: 0 };
+    }
+  }
+  isFrozen() {
+    return this.frozen;
+  }
+  getFrozenReason() {
+    return this.freezeReason;
+  }
+  isAccountFenced(accountId) {
+    return this.globalFenced || this.fencedAccounts.has(accountId) || this.hasPendingCombatLog(accountId);
+  }
+  hasPendingCombatLog(accountId) {
+    const hold = this.ledger.publicHolds.get(`combat:disconnect:${accountId}`);
+    if (!hold) return false;
+    try {
+      const record = JSON.parse(hold.payload ?? "").data;
+      return !(record?.version === 1 && record.accountId === accountId && record.phase === "COMPLETE" && record.deathAcknowledged === true && record.financialAcknowledged === true && (typeof record.graveId === "string" && record.graveId.length > 0 || record.emptyCustody === true));
+    } catch {
+      return true;
+    }
+  }
+  getFencedOpIds() {
+    return Array.from(this.fencedOpIds);
+  }
+  getFencedAccounts() {
+    return Array.from(this.fencedAccounts);
+  }
+  freezeGateway(reason) {
+    this.frozen = true;
+    this.freezeReason = reason;
+  }
+  checkReady(accountIds) {
+    if (this.ledger.corrupted) {
+      return fail("READ_ONLY_MODE", `Ledger in read-only mode: ${this.ledger.corruptionReason ?? "data corruption"}`);
+    }
+    if (this.frozen) {
+      return fail("READ_ONLY_MODE", `Mutation gateway is frozen: ${this.freezeReason ?? "storage write failure"}`);
+    }
+    if (this.globalFenced) {
+      return fail("READ_ONLY_MODE", "Mutation gateway is fenced by in-flight interrupted global operation(s)");
+    }
+    if (accountIds === void 0) {
+      if (this.fencedOpIds.size > 0) {
+        return fail("READ_ONLY_MODE", "Mutation gateway is fenced by in-flight interrupted operation(s)");
+      }
+    } else {
+      const ids = Array.isArray(accountIds) ? accountIds : [accountIds];
+      for (const id of ids) {
+        if (this.fencedAccounts.has(id) || this.hasPendingCombatLog(id)) {
+          return fail("READ_ONLY_MODE", `Account '${id}' is fenced by in-flight interrupted operation until explicit reconciliation`);
+        }
+      }
+    }
+    return null;
+  }
+  checkRecoveryCapacity(ownerAccountId, additionalCount = 1) {
+    let totalPending = 0;
+    let accountPending = 0;
+    for (const rec of this.ledger.recoveries.values()) {
+      if (rec.status === "PENDING" || rec.status === "BLOCKED") {
+        totalPending++;
+        if (rec.ownerAccountId === ownerAccountId) {
+          accountPending++;
+        }
+      }
+    }
+    if (totalPending + additionalCount > this.config.maxTotalRecoveries) {
+      return fail("QUARANTINE_ERROR", `Total recoveries would exceed system limit of ${this.config.maxTotalRecoveries}`);
+    }
+    if (accountPending + additionalCount > this.config.maxRecoveriesPerAccount) {
+      return fail(
+        "QUARANTINE_ERROR",
+        `Account '${ownerAccountId}' would exceed recovery capacity of ${this.config.maxRecoveriesPerAccount}`
+      );
+    }
+    return null;
+  }
+  validateDelivery(result, requestedCount) {
+    const invalid = (reason) => ({ valid: false, deliveredCount: 0, remainderCount: requestedCount, reason });
+    if (!result || result.ambiguous) return invalid("Delivery result missing or marked ambiguous");
+    if (!Number.isSafeInteger(result.overflowCount) || result.overflowCount < 0) return invalid("Invalid overflow count");
+    const remainder = result.remainderCount ?? result.overflowCount;
+    if (!Number.isSafeInteger(remainder) || remainder < 0 || remainder !== result.overflowCount) {
+      return invalid("Overflow and remainder counts disagree");
+    }
+    if (result.success === true) {
+      if (remainder !== 0 || result.remainderItem !== void 0 || result.deliveredCount !== void 0 && result.deliveredCount !== requestedCount) {
+        return invalid("Successful delivery has contradictory count or remainder evidence");
+      }
+      return { valid: true, deliveredCount: requestedCount, remainderCount: 0 };
+    }
+    const delivered = result.deliveredCount;
+    if (result.success !== false || !Number.isSafeInteger(delivered) || delivered < 0 || remainder < 1 || delivered + remainder !== requestedCount) {
+      return invalid("Partial delivery counts do not prove the requested amount");
+    }
+    const unprovenRemainder = (reason) => ({ valid: false, deliveredCount: delivered, remainderCount: remainder, reason });
+    if (result.remainderItem === void 0 || result.remainderItem === null) return unprovenRemainder("Reported remainder item was absent");
+    try {
+      if (this.inventoryPort.createPreview(result.remainderItem).amount !== remainder) return unprovenRemainder("Remainder preview amount disagrees");
+      const rawAmount = result.remainderItem.amount;
+      if (typeof rawAmount === "number" && rawAmount !== remainder) return unprovenRemainder("Remainder item amount disagrees");
+    } catch (error) {
+      return unprovenRemainder(`Remainder inspection failed: ${String(error)}`);
+    }
+    return { valid: true, deliveredCount: delivered, remainderCount: remainder, remainderItem: result.remainderItem };
+  }
+  /**
+   * Initializes the engine by synchronously loading and parsing state.
+   * If corruption is detected, enters read-only mode and records actionable diagnostics.
+   * Interrupted in-flight operations are detected, quarantined, and fenced against unsafe retry.
+   */
+  initialize() {
+    try {
+      const data = this.storageManager.loadAll();
+      if (data === null) {
+        this.ledger.generation = 1;
+        this.ledger.reserveDiamonds = 0;
+        this.commit();
+      } else {
+        this.ledger.loadFromParsed(data);
+        const migratedPublicPolicy = this.reconcilePublicPolicy();
+        this.shardBytesUsage = data.shardBytesUsage;
+        if (!this.ledger.checkInvariant().holds) throw new Error("Reserve invariant failed; startup and migration refused");
+        this.reconcileStartupOperations();
+        if (data.schemaVersion === 1 || migratedPublicPolicy || data.schemaVersion < 3 && this.config.storageBackend === "cow") this.commit();
+      }
+      return ok(this.getDiagnostics());
+    } catch (err) {
+      const reason = err instanceof Error ? err.message : String(err);
+      this.ledger.markCorrupted(reason);
+      return fail("CORRUPTED_DATA", `Failed to initialize economy ledger: ${reason}`, {
+        error: reason
+      });
+    }
+  }
+  reconcilePublicPolicy() {
+    let changed = false;
+    const old = this.ledger.publicHolds.get("royal_treasury");
+    if (old) {
+      const canonical = this.ledger.publicHolds.get(TREASURY_HOLD_ID);
+      if (old.kind !== "ROYAL_TREASURY" || old.status !== "HELD" || old.ownerAccountId || canonical && (canonical.kind !== "ROYAL_TREASURY" || canonical.status !== "HELD" || canonical.ownerAccountId))
+        throw new Error("Conflicting Royal Treasury migration identity");
+      this.ledger.publicHolds.set(TREASURY_HOLD_ID, {
+        ...canonical,
+        holdId: TREASURY_HOLD_ID,
+        kind: "ROYAL_TREASURY",
+        status: "HELD",
+        coins: checkedCoinSum([canonical?.coins ?? 0, old.coins], "Treasury migration"),
+        revision: Math.max(canonical?.revision ?? 0, old.revision) + 1,
+        createdAt: Math.min(canonical?.createdAt ?? old.createdAt, old.createdAt)
+      });
+      this.ledger.publicHolds.delete("royal_treasury");
+      changed = true;
+    }
+    for (const auction of this.ledger.auctions.values()) {
+      if (auction.status !== "OPEN" || auction.timingPolicyVersion === 2) continue;
+      const civil = utcEpochToChicagoCivil(auction.startEpochMs);
+      const window = crownAuctionWindow(civil.dateKey, 1);
+      this.ledger.auctions.set(auction.id, {
+        ...auction,
+        timingPolicyVersion: 2,
+        scheduledEndEpochMs: window.endEpochMs,
+        endEpochMs: window.endEpochMs,
+        settlementEpochMs: window.settlementEpochMs,
+        extensionsCount: 0,
+        revision: auction.revision + 1
+      });
+      changed = true;
+    }
+    return changed;
+  }
+  reconcileStartupOperations() {
+    this.fencedOpIds.clear();
+    this.fencedAccounts.clear();
+    this.globalFenced = false;
+    let pendingCount = 0;
+    for (const op of this.ledger.operations) {
+      if (op.status === "PENDING") {
+        op.status = "QUARANTINED";
+        op.failureReason = `INTERRUPTED_AT_STARTUP: In-flight operation fenced at generation ${op.generation}`;
+        this.fencedOpIds.add(op.opId);
+        if (op.type === "AUCTION_CLAIM" && typeof op.details.claimId === "string") {
+          const claim = this.ledger.auctionClaims.get(op.details.claimId);
+          if (claim && claim.status !== "CLAIMED") {
+            claim.status = "BLOCKED";
+            claim.operationId = op.opId;
+          }
+        }
+        pendingCount++;
+      } else if (op.status === "QUARANTINED") {
+        this.fencedOpIds.add(op.opId);
+      }
+    }
+    this.recomputeFences();
+    if (pendingCount > 0) {
+      this.commit();
+    }
+  }
+  recomputeFences() {
+    this.fencedAccounts.clear();
+    this.globalFenced = false;
+    for (const opId of this.fencedOpIds) {
+      const op = this.ledger.operations.find((o) => o.opId === opId);
+      if (!op) continue;
+      if (!op.affectedAccounts || op.affectedAccounts.length === 0 || op.type === "COMMISSION_BANK" || op.type === "DECOMMISSION_BANK") {
+        this.globalFenced = true;
+      }
+      if (op.affectedAccounts && op.affectedAccounts.length > 0) {
+        for (const accId of op.affectedAccounts) {
+          this.fencedAccounts.add(accId);
+        }
+      }
+      if (op.initiatorAccountId && op.initiatorAccountId !== "system") {
+        this.fencedAccounts.add(op.initiatorAccountId);
+      }
+    }
+  }
+  reconcileFencedOperation(adminId, opId, action, reason) {
+    if (this.ledger.corrupted) {
+      return fail("READ_ONLY_MODE", `Ledger in read-only mode: ${this.ledger.corruptionReason}`);
+    }
+    if (this.frozen) {
+      return fail("READ_ONLY_MODE", `Mutation gateway is frozen: ${this.freezeReason}`);
+    }
+    const op = this.ledger.operations.find((o) => o.opId === opId);
+    if (!op || !this.fencedOpIds.has(opId)) {
+      return fail("QUARANTINE_ERROR", `Operation '${opId}' is not currently fenced`);
+    }
+    op.status = action === "RESOLVE" ? "COMMITTED" : "FAILED";
+    if (op.type === "TRANSFER") {
+      const sender = this.ledger.accounts.get(op.initiatorAccountId);
+      const sequence = Number(op.details.requestId);
+      if (sender && Number.isSafeInteger(sequence) && sequence > 0) {
+        sender.lastTransferSequence = Math.max(sender.lastTransferSequence ?? 0, sequence);
+      }
+    }
+    const auditEvidence = reason && reason.trim().length > 0 ? `: ${reason.trim()}` : "";
+    op.failureReason = `${op.failureReason ?? ""} [RECONCILED: ${action} by ${adminId}${auditEvidence}]`;
+    this.fencedOpIds.delete(opId);
+    this.recomputeFences();
+    this.ledger.pruneOperations();
+    try {
+      this.commit();
+    } catch (err) {
+      return fail("STORAGE_ERROR", `Failed to commit operation reconciliation: ${String(err)}`);
+    }
+    return ok(op);
+  }
+  quarantineOperation(op, reason) {
+    op.status = "QUARANTINED";
+    op.failureReason = reason;
+    this.fencedOpIds.add(op.opId);
+    this.recomputeFences();
+  }
+  commit(allowIfFrozen = false, persistencePhase = "FINAL") {
+    if (this.ledger.corrupted) {
+      throw new EconomyError("READ_ONLY_MODE", "Cannot commit mutations to corrupted ledger");
+    }
+    if (this.frozen && !allowIfFrozen) {
+      throw new EconomyError("READ_ONLY_MODE", `Cannot commit mutations to frozen gateway: ${this.freezeReason}`);
+    }
+    for (const account of this.ledger.accounts.values()) if (!account.centralBankerMilestoneEligible && account.coins + account.pendingCoins >= 500) {
+      account.centralBankerMilestoneEligible = true;
+      account.revision++;
+      account.updatedAt = Date.now();
+    }
+    for (const operation of this.ledger.operations) {
+      if (operation.status === "QUARANTINED") this.fencedOpIds.add(operation.opId);
+    }
+    this.recomputeFences();
+    this.ledger.pruneOperations();
+    this.ledger.generation++;
+    try {
+      this.shardBytesUsage = this.storageManager.saveAll({
+        generation: this.ledger.generation,
+        reserveDiamonds: this.ledger.reserveDiamonds,
+        bankCommission: this.ledger.bankCommission,
+        accounts: Array.from(this.ledger.accounts.values()),
+        stalls: Array.from(this.ledger.stalls.values()),
+        lots: Array.from(this.ledger.lots.values()),
+        recoveries: Array.from(this.ledger.recoveries.values()),
+        operations: this.ledger.operations,
+        monetary: this.ledger.monetary,
+        publicHolds: Array.from(this.ledger.publicHolds.values()),
+        auctionCalendar: this.ledger.auctionCalendar,
+        auctions: Array.from(this.ledger.auctions.values()),
+        auctionClaims: Array.from(this.ledger.auctionClaims.values())
+      }, persistencePhase);
+    } catch (err) {
+      this.freezeGateway(`Storage write failed at generation ${this.ledger.generation}: ${String(err)}`);
+      throw err;
+    }
+  }
+  /**
+   * Persists a unique operation intent BEFORE any external inventory or escrow side effects.
+   * If persistence fails, the gateway is frozen immediately, preventing contradictory success.
+   */
+  createAndPersistIntent(type, initiatorAccountId, details, affectedAccounts = []) {
+    let pendingCount = 0;
+    let unresolvedCount = 0;
+    for (const op2 of this.ledger.operations) {
+      if (op2.status === "PENDING") {
+        pendingCount++;
+        unresolvedCount++;
+      } else if (op2.status === "QUARANTINED") {
+        unresolvedCount++;
+      }
+    }
+    if (pendingCount > 0) {
+      throw new EconomyError(
+        "READ_ONLY_MODE",
+        `Cannot persist new intent: ${pendingCount} pending operation(s) in flight`
+      );
+    }
+    if (unresolvedCount >= this.config.maxTotalRecoveries) {
+      throw new EconomyError(
+        "QUARANTINE_ERROR",
+        `Cannot persist new intent: unresolved operations limit of ${this.config.maxTotalRecoveries} exceeded`
+      );
+    }
+    const beforeRevisions = {};
+    const afterRevisions = {};
+    for (const accId of affectedAccounts) {
+      const acc = this.ledger.accounts.get(accId);
+      if (acc) {
+        beforeRevisions[accId] = acc.revision;
+        afterRevisions[accId] = acc.revision + 1;
+      }
+    }
+    const op = {
+      opId: this.generateOpId(type),
+      type,
+      status: "PENDING",
+      initiatorAccountId,
+      timestamp: Date.now(),
+      details,
+      affectedAccounts,
+      beforeRevisions,
+      afterRevisions,
+      generation: this.ledger.generation
+    };
+    this.ledger.appendOperation(op);
+    this.commit(false, "INTENT");
+    return op;
+  }
+  // ==========================================
+  // BANK COMMISSIONING & STATUS
+  // ==========================================
+  commissionBank(adminId, origin, bounds, structureHash, dimension) {
+    const blocked = this.checkReady();
+    if (blocked) return blocked;
+    return this.locker.withLocks(["global:bank"], () => {
+      let intent;
+      try {
+        intent = this.createAndPersistIntent("COMMISSION_BANK", adminId, {
+          origin,
+          bounds,
+          structureHash,
+          dimension
+        });
+      } catch (err) {
+        return fail("STORAGE_ERROR", `Failed to persist commission intent: ${String(err)}`);
+      }
+      const record = {
+        commissioned: true,
+        origin,
+        bounds,
+        structureHash,
+        dimension,
+        commissionedAt: Date.now(),
+        commissionedBy: adminId
+      };
+      this.ledger.bankCommission = record;
+      intent.status = "COMMITTED";
+      try {
+        this.commit();
+      } catch (err) {
+        return fail("STORAGE_ERROR", `Failed to commit bank commission: ${String(err)}`);
+      }
+      return ok(record);
+    });
+  }
+  decommissionBank(adminId) {
+    const blocked = this.checkReady();
+    if (blocked) return blocked;
+    return this.locker.withLocks(["global:bank"], () => {
+      let intent;
+      try {
+        intent = this.createAndPersistIntent("DECOMMISSION_BANK", adminId, {});
+      } catch (err) {
+        return fail("STORAGE_ERROR", `Failed to persist decommission intent: ${String(err)}`);
+      }
+      this.ledger.bankCommission = null;
+      intent.status = "COMMITTED";
+      try {
+        this.commit();
+      } catch (err) {
+        return fail("STORAGE_ERROR", `Failed to commit bank decommission: ${String(err)}`);
+      }
+      return ok(void 0);
+    });
+  }
+  getBankCommission() {
+    return this.ledger.bankCommission;
+  }
+  // ==========================================
+  // ACCOUNT APIS
+  // ==========================================
+  getOrCreateAccount(accountId, displayName) {
+    let acc = this.ledger.accounts.get(accountId);
+    if (!acc) {
+      if (this.ledger.corrupted || this.frozen || this.globalFenced || this.fencedAccounts.has(accountId)) {
+        throw new EconomyError("READ_ONLY_MODE", "Cannot create account in read-only / frozen / fenced mode");
+      }
+      const sanitizedName = this.sanitizeDisplayName(displayName || accountId);
+      acc = {
+        accountId,
+        displayName: sanitizedName,
+        coins: 0,
+        pendingCoins: 0,
+        lifetimeSalesCoins: 0,
+        salesTrackedSince: Date.now(),
+        revision: 1,
+        firstListingMilestonePending: false,
+        hasListedBefore: false,
+        createdAt: Date.now(),
+        updatedAt: Date.now()
+      };
+      this.ledger.accounts.set(accountId, acc);
+      this.commit();
+    }
+    return acc;
+  }
+  getAccount(accountId) {
+    return this.ledger.accounts.get(accountId) ?? null;
+  }
+  updateDisplayName(accountId, newDisplayName) {
+    const blocked = this.checkReady(accountId);
+    if (blocked) return blocked;
+    return this.locker.withLocks([`acc:${accountId}`], () => {
+      const acc = this.ledger.accounts.get(accountId);
+      if (!acc) return fail("ACCOUNT_NOT_FOUND", `Account '${accountId}' not found`);
+      const sanitized = this.sanitizeDisplayName(newDisplayName);
+      acc.displayName = sanitized;
+      acc.revision++;
+      acc.updatedAt = Date.now();
+      try {
+        this.commit();
+      } catch (err) {
+        return fail("STORAGE_ERROR", `Failed to commit display name update: ${String(err)}`);
+      }
+      return ok(acc);
+    });
+  }
+  getBalance(accountId) {
+    const acc = this.ledger.accounts.get(accountId);
+    if (!acc) return fail("ACCOUNT_NOT_FOUND", `Account '${accountId}' not found`);
+    return ok({
+      coins: acc.coins,
+      pendingCoins: acc.pendingCoins,
+      totalWealth: totalWealth(acc),
+      lifetimeSalesCoins: acc.lifetimeSalesCoins,
+      salesTrackedSince: acc.salesTrackedSince,
+      diamondEquivalent: Math.floor(acc.coins / this.config.diamondToCoinRate),
+      firstListingMilestonePending: acc.firstListingMilestonePending,
+      revision: acc.revision
+    });
+  }
+  /** Ledger-only transfer; runtime must enforce physical teller proximity. */
+  collectEarnings(accountId, expectedRevision) {
+    const blocked = this.checkReady(accountId);
+    if (blocked) return blocked;
+    return this.locker.withLocks([`acc:${accountId}`], () => {
+      const account = this.ledger.accounts.get(accountId);
+      if (!account) return fail("ACCOUNT_NOT_FOUND", "Account not found");
+      if (expectedRevision !== void 0 && expectedRevision !== account.revision) return fail("STALE_REVISION", "Balance changed; review earnings again");
+      if (account.pendingCoins === 0) return ok({ collectedCoins: 0, availableCoins: account.coins });
+      const amount = account.pendingCoins;
+      try {
+        const intent = this.createAndPersistIntent("COLLECT_EARNINGS", accountId, { amount }, [accountId]);
+        account.coins += amount;
+        account.pendingCoins = 0;
+        account.revision++;
+        account.updatedAt = Date.now();
+        intent.status = "COMMITTED";
+        this.commit();
+        return ok({ collectedCoins: amount, availableCoins: account.coins, opId: intent.opId });
+      } catch (error) {
+        return fail("STORAGE_ERROR", `Earnings collection held: ${String(error)}`);
+      }
+    });
+  }
+  clearMilestonePending(accountId) {
+    const blocked = this.checkReady(accountId);
+    if (blocked) return blocked;
+    return this.locker.withLocks([`acc:${accountId}`], () => {
+      const acc = this.ledger.accounts.get(accountId);
+      if (!acc) return fail("ACCOUNT_NOT_FOUND", `Account '${accountId}' not found`);
+      if (acc.firstListingMilestonePending) {
+        acc.firstListingMilestonePending = false;
+        acc.revision++;
+        acc.updatedAt = Date.now();
+        try {
+          this.commit();
+        } catch (err) {
+          return fail("STORAGE_ERROR", `Failed to commit milestone clear: ${String(err)}`);
+        }
+      }
+      return ok(void 0);
+    });
+  }
+  // ==========================================
+  // TELLER APIS (1:10 RATIO)
+  // ==========================================
+  /** Operator authorization is enforced by the runtime before invoking this API. */
+  configureCrownCalendar(adminId, calendarId, firstChicagoDate, now2 = Date.now()) {
+    const blocked = this.checkReady();
+    if (blocked) return blocked;
+    if (!this.storageManager.isCowEnabled()) return fail("READ_ONLY_MODE", "Crown auctions require the development COW gateway");
+    try {
+      validateAuctionCalendar({ calendarId, firstChicagoDate, configuredBy: adminId, configuredAt: now2 });
+    } catch (error) {
+      return fail("INVALID_AMOUNT", String(error));
+    }
+    return this.locker.withLocks(["global:crown-auction"], () => {
+      if (this.ledger.auctionCalendar?.calendarId === calendarId) return fail("INVALID_AMOUNT", "Calendar ID is already configured");
+      if (Array.from(this.ledger.auctions.values()).some((a) => a.status === "OPEN")) return fail("READ_ONLY_MODE", "Settle existing auctions before changing the calendar");
+      if (Array.from(this.ledger.auctions.values()).some((a) => a.calendarId === calendarId)) return fail("INVALID_AMOUNT", "Do not reuse an old calendar ID");
+      let intent;
+      try {
+        intent = this.createAndPersistIntent("AUCTION_CONFIGURE", adminId, { calendarId, firstChicagoDate });
+      } catch (error) {
+        return fail("STORAGE_ERROR", String(error));
+      }
+      this.ledger.auctionCalendar = { calendarId, firstChicagoDate, configuredBy: adminId, configuredAt: now2 };
+      intent.status = "COMMITTED";
+      try {
+        this.commit();
+        return ok(void 0);
+      } catch (error) {
+        return fail("STORAGE_ERROR", String(error));
+      }
+    });
+  }
+  openCrownAuction(now2 = Date.now()) {
+    const blocked = this.checkReady();
+    if (blocked) return blocked;
+    const calendar = this.ledger.auctionCalendar;
+    if (!calendar) return ok(null);
+    let day;
+    try {
+      day = crownDayAt(calendar.firstChicagoDate, now2);
+    } catch (error) {
+      return fail("INVALID_AMOUNT", String(error));
+    }
+    if (day === null) return ok(null);
+    const window = crownAuctionWindow(calendar.firstChicagoDate, day);
+    if (now2 < window.startEpochMs || now2 >= window.endEpochMs) return ok(null);
+    const id = `crown:${calendar.calendarId}:${day}`;
+    return this.locker.withLocks(["global:crown-auction"], () => {
+      const existing = this.ledger.auctions.get(id);
+      if (existing) return ok({ ...existing });
+      if (Array.from(this.ledger.auctions.values()).some((a) => a.status === "OPEN")) return fail("READ_ONLY_MODE", "Prior auction settlement is pending");
+      let intent;
+      try {
+        intent = this.createAndPersistIntent("AUCTION_OPEN", "system", { auctionId: id, day });
+      } catch (error) {
+        return fail("STORAGE_ERROR", String(error));
+      }
+      const auction = {
+        id,
+        recordType: "AUCTION",
+        calendarId: calendar.calendarId,
+        day,
+        startEpochMs: window.startEpochMs,
+        scheduledEndEpochMs: window.endEpochMs,
+        endEpochMs: window.endEpochMs,
+        timingPolicyVersion: 2,
+        settlementEpochMs: window.settlementEpochMs,
+        extensionsCount: 0,
+        revision: 1,
+        currentBid: 0,
+        highBidderAccountId: null,
+        status: "OPEN"
+      };
+      this.ledger.auctions.set(id, auction);
+      intent.status = "COMMITTED";
+      try {
+        this.commit();
+        return ok({ ...auction });
+      } catch (error) {
+        return fail("STORAGE_ERROR", String(error));
+      }
+    });
+  }
+  bidCrownAuction(accountId, auctionId, amount, requestSequence, expectedRevision, now2 = Date.now()) {
+    const blocked = this.checkReady(accountId);
+    if (blocked) return blocked;
+    if (!Number.isSafeInteger(amount) || amount < 10 || !Number.isSafeInteger(requestSequence) || requestSequence < 1 || !Number.isSafeInteger(now2)) return fail("INVALID_AMOUNT", "Invalid auction bid");
+    const preliminary = this.ledger.auctions.get(auctionId);
+    if (!preliminary) return fail("INVALID_AMOUNT", "Auction is not open");
+    const affected = [accountId, ...preliminary.highBidderAccountId ? [preliminary.highBidderAccountId] : []];
+    const fenced = this.checkReady(affected);
+    if (fenced) return fenced;
+    return this.locker.withLocks(["global:crown-auction", ...affected.map((id) => `acc:${id}`)], () => {
+      const auction = this.ledger.auctions.get(auctionId), bidder = this.ledger.accounts.get(accountId);
+      if (!bidder) return fail("ACCOUNT_NOT_FOUND", "Visit a teller before bidding");
+      if (!bidder.bankCardActivated) return fail("READ_ONLY_MODE", "Activate your Bank Card before bidding");
+      if (auction.status !== "OPEN" || now2 < auction.startEpochMs || now2 >= auction.endEpochMs) return fail("INVALID_AMOUNT", "Auction is closed");
+      if (auction.revision !== expectedRevision) return fail("STALE_REVISION", "Auction changed; review the current high bid");
+      if (requestSequence <= (bidder.lastAuctionBidSequence ?? 0)) return fail("STALE_REVISION", "Bid request was already consumed");
+      if (amount < crownMinimumBid(auction.currentBid)) return fail("INVALID_AMOUNT", `Minimum bid is ${crownMinimumBid(auction.currentBid)} coins`);
+      const previousId = auction.highBidderAccountId, previous = previousId ? this.ledger.accounts.get(previousId) : null;
+      const increase = amount - (previousId === accountId ? auction.currentBid : 0);
+      if (increase > bidder.coins) return fail("INSUFFICIENT_FUNDS", "Available coins do not cover this bid");
+      if (amount > this.config.maxBalanceCoins) return fail("BALANCE_OVERFLOW", "Bid exceeds account cap");
+      const oldHold = this.ledger.publicHolds.get(`bid:${auctionId}`);
+      if (auction.currentBid > 0 && (!previous || !oldHold || oldHold.coins !== auction.currentBid || oldHold.ownerAccountId !== previousId)) return fail("CORRUPTED_DATA", "Prior bid escrow missing");
+      let intent;
+      try {
+        intent = this.createAndPersistIntent("AUCTION_BID", accountId, { auctionId, amount, requestSequence, previousId, previousBid: auction.currentBid }, affected);
+      } catch (error) {
+        return fail("STORAGE_ERROR", String(error));
+      }
+      bidder.coins -= increase;
+      bidder.lastAuctionBidSequence = requestSequence;
+      bidder.revision++;
+      bidder.updatedAt = now2;
+      if (previous && previousId !== accountId) {
+        if (totalWealth(previous) + auction.currentBid <= this.config.maxBalanceCoins) {
+          previous.coins += auction.currentBid;
+          previous.revision++;
+          previous.updatedAt = now2;
+        } else this.ledger.publicHolds.set(`refund:${intent.opId}`, {
+          holdId: `refund:${intent.opId}`,
+          kind: "PROTECTED_REFUND",
+          ownerAccountId: previousId,
+          operationId: intent.opId,
+          coins: auction.currentBid,
+          status: "HELD",
+          revision: 1,
+          createdAt: now2
+        });
+      }
+      this.ledger.publicHolds.set(`bid:${auctionId}`, {
+        holdId: `bid:${auctionId}`,
+        kind: "AUCTION_ESCROW",
+        ownerAccountId: accountId,
+        operationId: intent.opId,
+        coins: amount,
+        status: "HELD",
+        revision: (oldHold?.revision ?? 0) + 1,
+        createdAt: oldHold?.createdAt ?? now2
+      });
+      this.ledger.monetary.publicHeldCoins = checkedCoinSum(Array.from(this.ledger.publicHolds.values(), (h) => h.status === "HELD" ? h.coins : 0), "public holds");
+      auction.currentBid = amount;
+      auction.highBidderAccountId = accountId;
+      auction.revision++;
+      if (auction.timingPolicyVersion !== 2 && auction.endEpochMs - now2 <= 12e4 && auction.extensionsCount < 5) {
+        auction.endEpochMs += 18e4;
+        auction.extensionsCount++;
+      }
+      intent.status = "COMMITTED";
+      try {
+        this.commit();
+        return ok({ ...auction });
+      } catch (error) {
+        return fail("STORAGE_ERROR", `Bid held for recovery: ${String(error)}`);
+      }
+    });
+  }
+  settleCrownAuction(auctionId, now2 = Date.now()) {
+    const blocked = this.checkReady();
+    if (blocked) return blocked;
+    return this.locker.withLocks(["global:crown-auction", "global:royal-treasury"], () => {
+      const auction = this.ledger.auctions.get(auctionId);
+      if (!auction) return fail("INVALID_AMOUNT", "Auction missing");
+      if (auction.status !== "OPEN") return ok(void 0);
+      if (!Number.isSafeInteger(now2) || now2 < (auction.settlementEpochMs ?? auction.endEpochMs)) return fail("INVALID_AMOUNT", "Auction rewards settle at the saved settlement time");
+      const bid = this.ledger.publicHolds.get(`bid:${auctionId}`);
+      if (auction.currentBid > 0 && (!bid || bid.coins !== auction.currentBid || bid.ownerAccountId !== auction.highBidderAccountId)) return fail("CORRUPTED_DATA", "Funded winning bid missing");
+      const treasury = this.ledger.publicHolds.get(TREASURY_HOLD_ID);
+      const nextTreasury = checkedCoinSum([treasury?.coins ?? 0, auction.currentBid], "Royal Treasury");
+      let intent;
+      try {
+        intent = this.createAndPersistIntent("AUCTION_SETTLE", "system", { auctionId, winningBid: auction.currentBid, winner: auction.highBidderAccountId }, auction.highBidderAccountId ? [auction.highBidderAccountId] : []);
+      } catch (error) {
+        return fail("STORAGE_ERROR", String(error));
+      }
+      auction.status = auction.currentBid === 0 ? "NO_BIDS" : "SETTLED";
+      auction.settledAt = now2;
+      auction.revision++;
+      if (auction.currentBid > 0) {
+        this.ledger.publicHolds.delete(`bid:${auctionId}`);
+        this.ledger.publicHolds.set(TREASURY_HOLD_ID, { holdId: TREASURY_HOLD_ID, kind: "ROYAL_TREASURY", coins: nextTreasury, status: "HELD", revision: (treasury?.revision ?? 0) + 1, createdAt: treasury?.createdAt ?? now2 });
+        const id = `claim:${auctionId}`;
+        if (this.ledger.auctionClaims.has(id)) {
+          this.freezeGateway("Duplicate auction winner claim");
+          return fail("CORRUPTED_DATA", "Winner claim already exists");
+        }
+        this.ledger.auctionClaims.set(id, {
+          id,
+          recordType: "AUCTION_CLAIM",
+          auctionId,
+          winnerAccountId: auction.highBidderAccountId,
+          day: auction.day,
+          winningBidAmount: auction.currentBid,
+          settledAt: now2,
+          status: "PENDING",
+          catalogVersion: 1,
+          rewardSpec: JSON.stringify(CROWN_LOTS[auction.day - 1])
+        });
+      }
+      intent.status = "COMMITTED";
+      try {
+        this.commit();
+        return ok(void 0);
+      } catch (error) {
+        return fail("STORAGE_ERROR", `Auction settlement held: ${String(error)}`);
+      }
+    });
+  }
+  /** Exact observed items/capacity must be prepared before this durable claim boundary. */
+  deliverCrownClaim(accountId, claimId, prepared, now2 = Date.now()) {
+    const blocked = this.checkReady(accountId);
+    if (blocked) return blocked;
+    return this.locker.withLocks([`acc:${accountId}`, `crown-claim:${claimId}`], () => {
+      const claim = this.ledger.auctionClaims.get(claimId);
+      if (!claim || claim.winnerAccountId !== accountId) return fail("INVALID_AMOUNT", "Auction claim not owned by this account");
+      if (claim.status === "CLAIMED") return ok({ claimId, operationId: claim.operationId, status: "CLAIMED", day: claim.day });
+      if (claim.status !== "PENDING") return fail("QUARANTINE_ERROR", "Auction delivery needs investigation; do not retry");
+      if (claim.catalogVersion !== 1 || claim.rewardSpec !== JSON.stringify(CROWN_LOTS[claim.day - 1])) return fail("QUARANTINE_ERROR", "Saved auction reward definition requires review before delivery");
+      if (!prepared.nativeQualified || !prepared.hasCapacity || prepared.day !== claim.day || typeof prepared.manifest !== "string" || !prepared.manifest || prepared.manifest.length > 3e3 || !Number.isSafeInteger(now2) || now2 < claim.settledAt)
+        return fail("INVALID_AMOUNT", "Qualified exact reward and full inventory capacity are required before claiming");
+      let intent;
+      try {
+        intent = this.createAndPersistIntent("AUCTION_CLAIM", accountId, { claimId, day: claim.day, manifest: prepared.manifest }, [accountId]);
+      } catch (error) {
+        return fail("STORAGE_ERROR", String(error));
+      }
+      claim.status = "DELIVERY_INTENT";
+      claim.operationId = intent.opId;
+      let result = "AMBIGUOUS";
+      try {
+        result = prepared.deliver(intent.opId);
+      } catch {
+      }
+      if (result === "DELIVERED") {
+        claim.status = "CLAIMED";
+        claim.claimedAt = now2;
+        intent.status = "COMMITTED";
+      } else if (result === "NOT_DELIVERED") {
+        claim.status = "PENDING";
+        delete claim.operationId;
+        intent.status = "FAILED";
+        intent.failureReason = "Native adapter proved zero delivery";
+      } else {
+        claim.status = "BLOCKED";
+        this.quarantineOperation(intent, "Auction item delivery ambiguous; native custody proof required");
+      }
+      try {
+        this.commit();
+      } catch (error) {
+        return fail("STORAGE_ERROR", `Auction delivery fenced after publication failure: ${String(error)}`);
+      }
+      if (result !== "DELIVERED") return fail("QUARANTINE_ERROR", result === "NOT_DELIVERED" ? "Nothing delivered; capacity changed" : "Delivery ambiguous; claim blocked for investigation");
+      return ok({ claimId, operationId: intent.opId, status: "CLAIMED", day: claim.day });
+    });
+  }
+  collectProtectedRefund(accountId, holdId) {
+    const blocked = this.checkReady(accountId);
+    if (blocked) return blocked;
+    return this.locker.withLocks([`acc:${accountId}`, `hold:${holdId}`], () => {
+      const hold = this.ledger.publicHolds.get(holdId), account = this.ledger.accounts.get(accountId);
+      if (!hold || hold.kind !== "PROTECTED_REFUND" || hold.ownerAccountId !== accountId || hold.status !== "HELD" || !account) return fail("INVALID_AMOUNT", "Protected refund not available");
+      const amount = hold.coins;
+      if (totalWealth(account) + amount > this.config.maxBalanceCoins) return fail("BALANCE_OVERFLOW", "Free balance headroom before collecting this protected refund");
+      let intent;
+      try {
+        intent = this.createAndPersistIntent("AUCTION_BID", accountId, { collectRefund: holdId, amount }, [accountId]);
+      } catch (error) {
+        return fail("STORAGE_ERROR", String(error));
+      }
+      account.coins += amount;
+      account.revision++;
+      this.ledger.publicHolds.delete(holdId);
+      this.ledger.monetary.publicHeldCoins -= amount;
+      intent.status = "COMMITTED";
+      try {
+        this.commit();
+        return ok(amount);
+      } catch (error) {
+        return fail("STORAGE_ERROR", String(error));
+      }
+    });
+  }
+  /** Free teller activation; it reserves no stall, column or job storage. */
+  activateBankCard(accountId) {
+    const blocked = this.checkReady(accountId);
+    if (blocked) return blocked;
+    return this.locker.withLocks([`acc:${accountId}`], () => {
+      const account = this.ledger.accounts.get(accountId);
+      if (!account) return fail("ACCOUNT_NOT_FOUND", "Visit a teller to register your account");
+      if (account.bankCardActivated) return ok(void 0);
+      let intent;
+      try {
+        intent = this.createAndPersistIntent("ACTIVATE_CARD", accountId, {}, [accountId]);
+      } catch (error) {
+        return fail("STORAGE_ERROR", `Card activation intent not saved: ${String(error)}`);
+      }
+      account.bankCardActivated = true;
+      account.revision++;
+      account.updatedAt = Date.now();
+      intent.status = "COMMITTED";
+      intent.afterRevisions[accountId] = account.revision;
+      try {
+        this.commit();
+      } catch (error) {
+        return fail("STORAGE_ERROR", `Card activation held for recovery: ${String(error)}`);
+      }
+      return ok(void 0);
+    });
+  }
+  /** Account IDs must be resolved by the authenticated caller; names are never IDs. */
+  transferCoins(senderId, recipientId, amountCoins, requestId, expectedRevisions) {
+    const blocked = this.checkReady([senderId, recipientId]);
+    if (blocked) return blocked;
+    if (!senderId || !recipientId || senderId === recipientId || !Number.isSafeInteger(amountCoins) || amountCoins < 1 || typeof requestId !== "string" || !/^[1-9][0-9]{0,14}$/.test(requestId) || !Number.isSafeInteger(Number(requestId))) {
+      return fail("INVALID_AMOUNT", "Choose distinct registered accounts, a positive integer amount and a valid request ID");
+    }
+    return this.locker.withLocks([`acc:${senderId}`, `acc:${recipientId}`], () => {
+      const previous = this.ledger.operations.find((op) => op.type === "TRANSFER" && op.initiatorAccountId === senderId && op.details.requestId === requestId);
+      if (previous) {
+        if (previous.details.recipientId !== recipientId || previous.details.amountCoins !== amountCoins) {
+          return fail("INVALID_AMOUNT", "Transfer request ID already belongs to different payment details");
+        }
+        if (previous.status === "COMMITTED" && previous.details.receipt) return ok(previous.details.receipt);
+        return fail("READ_ONLY_MODE", "The original transfer is held for recovery; do not submit a replacement");
+      }
+      const sender = this.ledger.accounts.get(senderId), recipient = this.ledger.accounts.get(recipientId);
+      if (!sender || !recipient) return fail("ACCOUNT_NOT_FOUND", "Both transfer accounts must already be registered");
+      if (Number(requestId) <= (sender.lastTransferSequence ?? 0)) return fail("INVALID_AMOUNT", "Transfer request was already consumed");
+      if (expectedRevisions && (sender.revision !== expectedRevisions.sender || recipient.revision !== expectedRevisions.recipient)) {
+        return fail("INVALID_AMOUNT", "Balances changed; review a fresh transfer confirmation");
+      }
+      if (sender.coins < amountCoins) return fail("INSUFFICIENT_FUNDS", "Available coins do not cover this transfer");
+      const recipientWealth = totalWealth(recipient) + amountCoins;
+      if (!Number.isSafeInteger(recipientWealth) || recipientWealth > this.config.maxBalanceCoins) {
+        return fail("BALANCE_OVERFLOW", "Recipient balance cap would be exceeded, including pending earnings");
+      }
+      let intent;
+      try {
+        intent = this.createAndPersistIntent("TRANSFER", senderId, {
+          requestId,
+          recipientId,
+          amountCoins,
+          senderBefore: sender.coins,
+          recipientBefore: recipient.coins,
+          senderRevision: sender.revision,
+          recipientRevision: recipient.revision
+        }, [senderId, recipientId]);
+      } catch (error) {
+        return fail("STORAGE_ERROR", `Transfer intent not committed: ${String(error)}`);
+      }
+      sender.coins -= amountCoins;
+      recipient.coins += amountCoins;
+      sender.lastTransferSequence = Number(requestId);
+      sender.revision++;
+      recipient.revision++;
+      sender.updatedAt = recipient.updatedAt = Date.now();
+      const receipt = {
+        opId: intent.opId,
+        requestId,
+        senderAccountId: senderId,
+        recipientAccountId: recipientId,
+        amountCoins,
+        senderAvailableCoins: sender.coins,
+        recipientAvailableCoins: recipient.coins,
+        timestamp: intent.timestamp
+      };
+      intent.details.receipt = receipt;
+      intent.afterRevisions[senderId] = sender.revision;
+      intent.afterRevisions[recipientId] = recipient.revision;
+      intent.status = "COMMITTED";
+      try {
+        this.commit();
+      } catch (error) {
+        return fail("STORAGE_ERROR", `Transfer held after persistence failure: ${String(error)}`);
+      }
+      return ok(receipt);
+    });
+  }
+  deposit(accountId, diamondCount) {
+    const blocked = this.checkReady(accountId);
+    if (blocked) return blocked;
+    if (!Number.isSafeInteger(diamondCount) || diamondCount < 1) {
+      return fail("INVALID_AMOUNT", "Deposit diamond count must be an integer >= 1");
+    }
+    return this.locker.withLocks([`acc:${accountId}`, "global:reserve"], () => {
+      const acc = this.getOrCreateAccount(accountId, accountId);
+      const coinsToCredit = diamondCount * this.config.diamondToCoinRate;
+      if (totalWealth(acc) + coinsToCredit > this.config.maxBalanceCoins) {
+        return fail("BALANCE_OVERFLOW", `Deposit exceeds maximum balance cap of ${this.config.maxBalanceCoins}`);
+      }
+      const availableDiamonds = this.inventoryPort.countDiamonds(accountId);
+      if (availableDiamonds < diamondCount) {
+        return fail("INSUFFICIENT_ITEMS", `Holder only has ${availableDiamonds} diamonds; requires ${diamondCount}`);
+      }
+      let intent;
+      try {
+        intent = this.createAndPersistIntent(
+          "DEPOSIT",
+          accountId,
+          { diamondCount, coinsToCredit },
+          [accountId]
+        );
+      } catch (err) {
+        if (err instanceof EconomyError) {
+          return fail(err.code, err.message, err.context);
+        }
+        return fail("STORAGE_ERROR", `Failed to persist deposit intent: ${String(err)}`);
+      }
+      let removal;
+      try {
+        removal = this.inventoryPort.removeDiamonds(accountId, diamondCount);
+      } catch (err) {
+        this.freezeGateway(`Diamond removal threw unexpectedly: ${String(err)}`);
+        this.quarantineOperation(intent, `Diamond removal threw unexpectedly: ${String(err)}`);
+        try {
+          this.commit();
+        } catch (_) {
+        }
+        return fail("READ_ONLY_MODE", `Diamond removal threw unexpectedly; gateway frozen: ${String(err)}`);
+      }
+      if (!removal.success || removal.removedCount !== diamondCount) {
+        intent.status = "FAILED";
+        intent.failureReason = "Failed to remove diamonds from player inventory";
+        try {
+          this.commit();
+        } catch (_) {
+        }
+        return fail("INSUFFICIENT_ITEMS", "Failed to remove diamonds from player inventory");
+      }
+      acc.coins += coinsToCredit;
+      acc.revision++;
+      acc.updatedAt = Date.now();
+      this.ledger.reserveDiamonds += diamondCount;
+      intent.status = "COMMITTED";
+      try {
+        this.commit();
+      } catch (err) {
+        return fail("STORAGE_ERROR", `Storage failure during deposit commit: ${String(err)}`);
+      }
+      return ok({
+        opId: intent.opId,
+        accountId,
+        diamondCount,
+        coinsCredited: coinsToCredit,
+        newBalanceCoins: acc.coins,
+        reserveDiamonds: this.ledger.reserveDiamonds,
+        timestamp: intent.timestamp
+      });
+    });
+  }
+  /** Operator authorization belongs to the native caller. Real diamonds are consumed
+   * once behind a durable intent; no personal balance is credited for the same backing. */
+  depositRoyalDiamonds(actorAccountId, diamondCount, requestSequence) {
+    const blocked = this.checkReady(actorAccountId);
+    if (blocked) return blocked;
+    if (!this.storageManager.isCowEnabled() || !Number.isSafeInteger(diamondCount) || diamondCount < 1 || !Number.isSafeInteger(diamondCount * 10) || !Number.isSafeInteger(requestSequence) || requestSequence < 1)
+      return fail("INVALID_AMOUNT", "A positive whole diamond quantity and fresh request sequence are required");
+    return this.locker.withLocks([`acc:${actorAccountId}`, "global:reserve", "global:royal-treasury"], () => {
+      const actor = this.ledger.accounts.get(actorAccountId);
+      if (!actor) return fail("ACCOUNT_NOT_FOUND", "Operator bank account missing");
+      if (requestSequence <= (actor.lastRoyalDepositSequence ?? 0)) return fail("INVALID_AMOUNT", "Royal deposit request already consumed; inspect its audit receipt");
+      const old = this.ledger.publicHolds.get(TREASURY_HOLD_ID), credit = diamondCount * 10;
+      if (old && (old.kind !== "ROYAL_TREASURY" || old.status !== "HELD")) return fail("CORRUPTED_DATA", "Royal Treasury identity invalid");
+      if (!Number.isSafeInteger((old?.coins ?? 0) + credit) || !Number.isSafeInteger((this.ledger.reserveDiamonds + diamondCount) * 10)) return fail("BALANCE_OVERFLOW", "Royal deposit exceeds numeric backing capacity");
+      if (this.inventoryPort.countDiamonds(actorAccountId) < diamondCount) return fail("INSUFFICIENT_ITEMS", "Operator inventory lacks the required ordinary diamonds");
+      let intent;
+      actor.lastRoyalDepositSequence = requestSequence;
+      try {
+        intent = this.createAndPersistIntent("ROYAL_DEPOSIT", actorAccountId, { diamondCount, requestSequence }, [actorAccountId]);
+      } catch (error) {
+        return fail("STORAGE_ERROR", String(error));
+      }
+      let removed;
+      try {
+        const result = this.inventoryPort.removeDiamonds(actorAccountId, diamondCount);
+        removed = result.removedCount;
+        if (!Number.isSafeInteger(removed) || removed < 0 || removed > diamondCount || result.success && removed !== diamondCount) throw new Error("Native removal count is contradictory");
+      } catch (error) {
+        this.quarantineOperation(intent, `Royal diamond custody ambiguous: ${String(error)}`);
+        try {
+          this.commit();
+        } catch {
+        }
+        return fail("QUARANTINE_ERROR", "Diamond transfer uncertain; do not retry or mint Treasury funds");
+      }
+      if (removed === 0) {
+        intent.status = "FAILED";
+        intent.failureReason = "Native adapter proved zero diamonds removed";
+      } else {
+        this.ledger.reserveDiamonds += removed;
+        this.ledger.publicHolds.set(TREASURY_HOLD_ID, {
+          holdId: TREASURY_HOLD_ID,
+          kind: "ROYAL_TREASURY",
+          status: "HELD",
+          coins: (old?.coins ?? 0) + removed * 10,
+          revision: (old?.revision ?? 0) + 1,
+          createdAt: old?.createdAt ?? intent.timestamp
+        });
+        this.ledger.monetary.publicHeldCoins += removed * 10;
+        intent.status = "COMMITTED";
+        intent.details.depositedDiamonds = removed;
+        intent.details.treasuryCredit = removed * 10;
+      }
+      try {
+        this.commit();
+      } catch (error) {
+        return fail("STORAGE_ERROR", `Royal deposit publication uncertain; inspect audit: ${String(error)}`);
+      }
+      if (!removed) return fail("INSUFFICIENT_ITEMS", "No diamonds transferred");
+      return ok({ opId: intent.opId, requestedDiamonds: diamondCount, depositedDiamonds: removed, treasuryCoins: (old?.coins ?? 0) + removed * 10, timestamp: intent.timestamp });
+    });
+  }
+  /** Explicit diamond unit API. The development COW policy charges 11 coins per diamond. */
+  withdrawDiamonds(accountId, diamondCount) {
+    const unitPrice = this.storageManager.isCowEnabled() ? 11 : this.config.diamondToCoinRate;
+    if (!Number.isSafeInteger(diamondCount) || diamondCount < 1 || !Number.isSafeInteger(diamondCount * unitPrice)) {
+      return fail("INVALID_AMOUNT", "Withdrawal quantity must be a positive safe integer number of diamonds");
+    }
+    return this.withdraw(accountId, diamondCount * unitPrice);
+  }
+  /** Compatibility API uses a coin budget; callers selecting diamonds use withdrawDiamonds. */
+  withdraw(accountId, coinAmount) {
+    const blocked = this.checkReady(accountId);
+    if (blocked) return blocked;
+    const unitPrice = this.storageManager.isCowEnabled() ? 11 : this.config.diamondToCoinRate;
+    if (!Number.isSafeInteger(coinAmount) || coinAmount < unitPrice) {
+      return fail(
+        "INVALID_AMOUNT",
+        `Withdrawal coin budget must be >= ${unitPrice} coins for one diamond`
+      );
+    }
+    return this.locker.withLocks([`acc:${accountId}`, "global:reserve"], () => {
+      const acc = this.ledger.accounts.get(accountId);
+      if (!acc) return fail("ACCOUNT_NOT_FOUND", `Account '${accountId}' not found`);
+      const diamondsToDispense = Math.floor(coinAmount / unitPrice);
+      const coinsToDebit = diamondsToDispense * unitPrice;
+      const remainderCoins = coinAmount % unitPrice;
+      if (acc.coins < coinsToDebit) {
+        return fail("INSUFFICIENT_FUNDS", `Account has ${acc.coins} coins; requires ${coinsToDebit}`);
+      }
+      const fee = this.storageManager.isCowEnabled() ? calculateWithdrawal(diamondsToDispense, this.ledger.monetary.lotteryPotCoins, acc.coins) : null;
+      if (this.ledger.reserveDiamonds < diamondsToDispense) {
+        return fail("INSUFFICIENT_RESERVE", "Bank reserve has insufficient diamonds for withdrawal");
+      }
+      const capacity = this.inventoryPort.getDiamondCapacity(accountId);
+      if (capacity < diamondsToDispense) {
+        return fail(
+          "INSUFFICIENT_ITEM_SPACE",
+          `Inventory capacity (${capacity}) is insufficient for ${diamondsToDispense} diamonds`
+        );
+      }
+      const capErr = this.checkRecoveryCapacity(accountId, 1);
+      if (capErr) return capErr;
+      let intent;
+      try {
+        intent = this.createAndPersistIntent(
+          "WITHDRAW",
+          accountId,
+          { coinAmount, coinsToDebit, diamondsToDispense, remainderCoins },
+          [accountId]
+        );
+      } catch (err) {
+        if (err instanceof EconomyError) {
+          return fail(err.code, err.message, err.context);
+        }
+        return fail("STORAGE_ERROR", `Failed to persist withdraw intent: ${String(err)}`);
+      }
+      acc.coins -= coinsToDebit;
+      acc.revision++;
+      acc.updatedAt = Date.now();
+      this.ledger.reserveDiamonds -= diamondsToDispense;
+      if (fee) {
+        routeCollectedFee(this.ledger, fee.feeCoins, intent.timestamp);
+      }
+      let dispenseSuccess = false;
+      let dispenseError = void 0;
+      try {
+        const addResult = this.inventoryPort.addDiamonds(accountId, diamondsToDispense);
+        dispenseSuccess = Boolean(addResult.success && addResult.addedCount === diamondsToDispense);
+      } catch (err) {
+        dispenseError = err;
+        dispenseSuccess = false;
+      }
+      if (!dispenseSuccess) {
+        const recoveryId = this.generateRecoveryId();
+        this.ledger.recoveries.set(recoveryId, {
+          recoveryId,
+          ownerAccountId: accountId,
+          opId: intent.opId,
+          escrowSlotKey: "",
+          // no physical recovery item in escrow
+          itemPreview: {
+            typeId: "minecraft:diamond",
+            amount: diamondsToDispense
+          },
+          count: diamondsToDispense,
+          reason: `WITHDRAW_DISPENSE_AMBIGUITY: ${dispenseError ? String(dispenseError) : "External dispense failure"}`,
+          status: "BLOCKED",
+          createdAt: Date.now()
+        });
+        intent.status = "QUARANTINED";
+        intent.failureReason = "Diamond dispense encountered external failure; placed into blocked quarantine";
+        try {
+          this.commit();
+        } catch (err) {
+          return fail("STORAGE_ERROR", `Storage failure during quarantine commit: ${String(err)}`);
+        }
+        return fail(
+          "QUARANTINE_ERROR",
+          `Diamond dispensing failed ambiguously. Dispense liability quarantined under recoveryId '${recoveryId}'.`,
+          { recoveryId }
+        );
+      }
+      intent.status = "COMMITTED";
+      try {
+        this.commit();
+      } catch (err) {
+        return fail("STORAGE_ERROR", `Storage failure during withdraw commit: ${String(err)}`);
+      }
+      return ok({
+        opId: intent.opId,
+        accountId,
+        coinsDebited: coinsToDebit,
+        feeCoins: fee?.feeCoins ?? 0,
+        diamondCountDispensed: diamondsToDispense,
+        remainderCoins,
+        newBalanceCoins: acc.coins,
+        reserveDiamonds: this.ledger.reserveDiamonds,
+        timestamp: intent.timestamp
+      });
+    });
+  }
+  // ==========================================
+  // STALL APIS (CLAIM, RENAME, ABANDON, FORECLOSE)
+  // ==========================================
+  claimStall(accountId, stallId, displayName, location, options) {
+    const blocked = this.checkReady(accountId);
+    if (blocked) return blocked;
+    return this.locker.withLocks([`acc:${accountId}`, `stl:${stallId}`], () => {
+      const account = this.getOrCreateAccount(accountId, accountId);
+      if (this.ledger.stalls.has(stallId)) {
+        return fail("STALL_ALREADY_EXISTS", `Stall '${stallId}' is already claimed`);
+      }
+      try {
+        if (!this.escrowPort.isStallEmpty(stallId)) return fail("ESCROW_ERROR", "Stall storage is not clear; turnover refused");
+      } catch (error) {
+        return fail("ESCROW_ERROR", `Storage unavailable: ${String(error)}`);
+      }
+      const existingStall = this.ledger.getStallByOwner(accountId);
+      if (existingStall) {
+        return fail(
+          "STALL_LIMIT_EXCEEDED",
+          `Account '${accountId}' already owns stall '${existingStall.stallId}' (max 1 stall/account)`
+        );
+      }
+      const isFeeRequired = !options?.skipFee && (options?.requireFee === true || account.bankCardActivated === true);
+      if (isFeeRequired) {
+        if (account.coins < 10) {
+          return fail("INSUFFICIENT_FUNDS", `Insufficient available coins for stall opening: required 10, available ${account.coins}`);
+        }
+      }
+      let intent;
+      try {
+        intent = this.createAndPersistIntent("CLAIM_STALL", accountId, { stallId, location, feePaid: isFeeRequired ? 10 : 0 }, [accountId]);
+      } catch (err) {
+        return fail("STORAGE_ERROR", `Failed to persist claim stall intent: ${String(err)}`);
+      }
+      if (isFeeRequired) {
+        account.coins -= 10;
+        account.revision++;
+        account.updatedAt = Date.now();
+        routeCollectedFee(this.ledger, 10, intent.timestamp);
+      }
+      const stallTier = options?.tier ?? 5;
+      let columnId = options?.columnId;
+      if (!columnId && this.columnAllocator) {
+        const allocated = this.columnAllocator.allocateColumn(stallId, accountId);
+        if (allocated) columnId = allocated;
+      }
+      if (!columnId) {
+        columnId = `col_${stallId}`;
+      }
+      const stall = {
+        status: "ACTIVE",
+        stallId,
+        ownerAccountId: accountId,
+        displayName: this.sanitizeDisplayName(displayName || stallId),
+        location,
+        revision: 1,
+        tier: stallTier,
+        columnId,
+        lotIds: [],
+        createdAt: Date.now(),
+        updatedAt: Date.now()
+      };
+      this.ledger.stalls.set(stallId, stall);
+      intent.status = "COMMITTED";
+      try {
+        this.commit();
+      } catch (err) {
+        return fail("STORAGE_ERROR", `Failed to commit stall claim: ${String(err)}`);
+      }
+      return ok(stall);
+    });
+  }
+  upgradeStall(accountId, stallId, options) {
+    const blocked = this.checkReady(accountId);
+    if (blocked) return blocked;
+    return this.locker.withLocks([`acc:${accountId}`, `stl:${stallId}`], () => {
+      const stall = this.ledger.stalls.get(stallId);
+      if (!stall) return fail("STALL_NOT_FOUND", `Stall '${stallId}' does not exist`);
+      if (stall.ownerAccountId !== accountId) return fail("STALL_NOT_OWNED", "Only the stall owner can upgrade listing capacity");
+      const rawNonce = options?.requestId ?? options?.requestNonce;
+      const nonceStr = rawNonce !== void 0 ? String(rawNonce) : void 0;
+      if (nonceStr !== void 0) {
+        if (!/^[1-9][0-9]{0,14}$/.test(nonceStr) || !Number.isSafeInteger(Number(nonceStr))) {
+          return fail("INVALID_AMOUNT", "Upgrade request ID must be a positive integer sequence");
+        }
+        const previous = this.ledger.operations.find(
+          (op) => op.type === "UPGRADE_STALL" && op.initiatorAccountId === accountId && op.details.requestId === nonceStr
+        );
+        if (previous) {
+          if (previous.details.stallId !== stallId) {
+            return fail("INVALID_AMOUNT", "Upgrade request ID already belongs to different upgrade details");
+          }
+          if (previous.status === "COMMITTED" && previous.details.receipt) {
+            return ok(previous.details.receipt);
+          }
+          return fail("READ_ONLY_MODE", "The original upgrade is held for recovery; do not submit a replacement");
+        }
+        const account2 = this.ledger.accounts.get(accountId);
+        if (account2 && Number(nonceStr) <= (account2.lastUpgradeSequence ?? 0)) {
+          return fail("STALE_REVISION", "Upgrade request was already consumed");
+        }
+      }
+      if (options?.expectedRevision !== void 0 && stall.revision !== options.expectedRevision) {
+        return fail("STALE_REVISION", `Stall revision changed; expected ${options.expectedRevision}, current ${stall.revision}`);
+      }
+      const currentTier = stall.tier ?? 5;
+      if (currentTier >= 20) return fail("LOT_LIMIT_EXCEEDED", "Stall is already at the maximum capacity tier (20 lots)");
+      const targetTier = currentTier === 5 ? 10 : 20;
+      const cost = targetTier === 10 ? 10 : 20;
+      if (options?.expectedTier !== void 0 && options.expectedTier !== targetTier) {
+        return fail("STALE_REVISION", `Quoted upgrade tier changed; quoted ${options.expectedTier}, current target ${targetTier}`);
+      }
+      if (options?.expectedCost !== void 0 && options.expectedCost !== cost) {
+        return fail("STALE_PRICE", `Quoted upgrade cost changed; quoted ${options.expectedCost}, current cost ${cost}`);
+      }
+      const account = this.ledger.accounts.get(accountId);
+      if (!account || account.coins < cost) {
+        return fail("INSUFFICIENT_FUNDS", `Insufficient coins to upgrade stall listing capacity: required ${cost}, available ${account?.coins ?? 0}`);
+      }
+      let intent;
+      try {
+        intent = this.createAndPersistIntent("UPGRADE_STALL", accountId, {
+          stallId,
+          fromTier: currentTier,
+          toTier: targetTier,
+          cost,
+          requestId: nonceStr
+        }, [accountId]);
+      } catch (err) {
+        return fail("STORAGE_ERROR", `Failed to persist upgrade stall intent: ${String(err)}`);
+      }
+      account.coins -= cost;
+      if (nonceStr !== void 0) {
+        account.lastUpgradeSequence = Math.max(account.lastUpgradeSequence ?? 0, Number(nonceStr));
+      }
+      account.revision++;
+      account.updatedAt = Date.now();
+      stall.tier = targetTier;
+      stall.revision++;
+      stall.updatedAt = Date.now();
+      routeCollectedFee(this.ledger, cost, intent.timestamp);
+      const receipt = {
+        opId: intent.opId,
+        stallId,
+        accountId,
+        previousTier: currentTier,
+        newTier: targetTier,
+        cost,
+        requestId: nonceStr,
+        timestamp: intent.timestamp
+      };
+      intent.details.receipt = receipt;
+      intent.afterRevisions[accountId] = account.revision;
+      intent.status = "COMMITTED";
+      try {
+        this.commit();
+      } catch (err) {
+        return fail("STORAGE_ERROR", `Failed to commit stall upgrade: ${String(err)}`);
+      }
+      return ok(receipt);
+    });
+  }
+  renameStall(accountId, stallId, newDisplayName) {
+    const blocked = this.checkReady(accountId);
+    if (blocked) return blocked;
+    return this.locker.withLocks([`acc:${accountId}`, `stl:${stallId}`], () => {
+      const stall = this.ledger.stalls.get(stallId);
+      if (!stall) return fail("STALL_NOT_FOUND", `Stall '${stallId}' not found`);
+      if (stall.ownerAccountId !== accountId) {
+        return fail("STALL_NOT_OWNED", `Account '${accountId}' does not own stall '${stallId}'`);
+      }
+      let intent;
+      try {
+        intent = this.createAndPersistIntent(
+          "RENAME_STALL",
+          accountId,
+          { stallId, newDisplayName },
+          [accountId]
+        );
+      } catch (err) {
+        return fail("STORAGE_ERROR", `Failed to persist rename stall intent: ${String(err)}`);
+      }
+      stall.displayName = this.sanitizeDisplayName(newDisplayName);
+      stall.revision++;
+      stall.updatedAt = Date.now();
+      intent.status = "COMMITTED";
+      try {
+        this.commit();
+      } catch (err) {
+        return fail("STORAGE_ERROR", `Failed to commit rename stall: ${String(err)}`);
+      }
+      return ok(stall);
+    });
+  }
+  /**
+   * Abandon safely assigns unsold active lots to owner recovery before releasing stall.
+   * Serializes with buyLot by locking all active lot keys in deterministic order.
+   */
+  abandonStall(accountId, stallId) {
+    const blocked = this.checkReady(accountId);
+    if (blocked) return blocked;
+    const prelimStall = this.ledger.stalls.get(stallId);
+    if (!prelimStall) return fail("STALL_NOT_FOUND", `Stall '${stallId}' not found`);
+    if (prelimStall.ownerAccountId !== accountId) {
+      return fail("STALL_NOT_OWNED", `Account '${accountId}' does not own stall '${stallId}'`);
+    }
+    const lotLockKeys = prelimStall.lotIds.map((id) => `lot:${id}`);
+    const lockKeys = [`acc:${accountId}`, `stl:${stallId}`, ...lotLockKeys];
+    return this.locker.withLocks(lockKeys, () => {
+      const stall = this.ledger.stalls.get(stallId);
+      if (!stall) return fail("STALL_NOT_FOUND", `Stall '${stallId}' not found`);
+      if (stall.ownerAccountId !== accountId) {
+        return fail("STALL_NOT_OWNED", `Account '${accountId}' does not own stall '${stallId}'`);
+      }
+      let activeLotsCount = 0;
+      for (const lotId of stall.lotIds) {
+        const lot = this.ledger.lots.get(lotId);
+        if (lot && lot.status === "ACTIVE") activeLotsCount++;
+      }
+      if (activeLotsCount > 0) {
+        const capErr = this.checkRecoveryCapacity(accountId, activeLotsCount);
+        if (capErr) return capErr;
+      }
+      let intent;
+      try {
+        intent = this.createAndPersistIntent(
+          "ABANDON_STALL",
+          accountId,
+          { stallId, activeLotsCount },
+          [accountId]
+        );
+      } catch (err) {
+        return fail("STORAGE_ERROR", `Failed to persist abandon stall intent: ${String(err)}`);
+      }
+      for (const lotId of stall.lotIds) {
+        const lot = this.ledger.lots.get(lotId);
+        if (lot && lot.status === "ACTIVE") {
+          lot.status = "DELISTED";
+          lot.revision++;
+          lot.updatedAt = Date.now();
+          const recoveryId = this.generateRecoveryId();
+          const recSlotKey = lot.escrowSlotKey;
+          let present = false;
+          try {
+            present = this.escrowPort.has(recSlotKey);
+          } catch (error) {
+            this.quarantineOperation(intent, `Abandon stock unavailable: ${String(error)}`);
+          }
+          this.ledger.recoveries.set(recoveryId, {
+            recoveryId,
+            originStallId: lot.stallId,
+            ownerAccountId: accountId,
+            opId: intent.opId,
+            escrowSlotKey: recSlotKey,
+            itemPreview: lot.itemPreview,
+            count: lot.count,
+            reason: "STALL_ABANDONED",
+            status: present ? "PENDING" : "BLOCKED",
+            createdAt: Date.now()
+          });
+        }
+      }
+      stall.status = "DRAINING";
+      stall.lotIds = [];
+      stall.revision++;
+      this.releaseDrainedStalls();
+      if (intent.status !== "QUARANTINED") intent.status = "COMMITTED";
+      try {
+        this.commit();
+      } catch (err) {
+        return fail("STORAGE_ERROR", `Failed to commit stall abandonment: ${String(err)}`);
+      }
+      return ok(void 0);
+    });
+  }
+  reconcileDrainedStorage() {
+    const blocked = this.checkReady();
+    if (blocked) return blocked;
+    const before = this.ledger.stalls.size;
+    this.releaseDrainedStalls();
+    if (this.ledger.stalls.size !== before) {
+      try {
+        this.commit();
+      } catch (error) {
+        return fail("STORAGE_ERROR", String(error));
+      }
+    }
+    return ok(void 0);
+  }
+  releaseDrainedStalls() {
+    for (const [id, stall] of this.ledger.stalls) {
+      if (stall.status !== "DRAINING") continue;
+      const held = Array.from(this.ledger.recoveries.values()).some((r) => r.originStallId === id && (r.status === "PENDING" || r.status === "BLOCKED"));
+      if (held || this.isAccountFenced(stall.ownerAccountId)) continue;
+      try {
+        if (this.escrowPort.isStallEmpty(id)) {
+          if (this.columnAllocator && stall.columnId) {
+            this.columnAllocator.releaseColumn(stall.columnId, id);
+          }
+          const bindings = this.ledger.publicHolds.get("bank:column_bindings");
+          if (bindings?.payload) {
+            const payload = JSON.parse(bindings.payload);
+            if (!Array.isArray(payload?.data?.rows)) throw new Error("Invalid storage bindings");
+            const row = payload.data.rows.find((r) => r.accountId === stall.ownerAccountId && r.columnId === stall.columnId && r.stallId === id);
+            if (!row) throw new Error("Missing paid storage binding");
+            row.marketTier = Math.max(row.marketTier, stall.tier ?? 5);
+            row.revision++;
+            bindings.payload = JSON.stringify(payload);
+            bindings.revision++;
+          }
+          this.ledger.stalls.delete(id);
+        }
+      } catch (_) {
+      }
+    }
+  }
+  forecloseStall(adminId, stallId, reason) {
+    const prelimStall = this.ledger.stalls.get(stallId);
+    if (!prelimStall) return fail("STALL_NOT_FOUND", `Stall '${stallId}' not found`);
+    const blocked = this.checkReady(prelimStall.ownerAccountId);
+    if (blocked) return blocked;
+    const lotLockKeys = prelimStall.lotIds.map((id) => `lot:${id}`);
+    const lockKeys = [`stl:${stallId}`, ...lotLockKeys];
+    return this.locker.withLocks(lockKeys, () => {
+      const stall = this.ledger.stalls.get(stallId);
+      if (!stall) return fail("STALL_NOT_FOUND", `Stall '${stallId}' not found`);
+      let foreclosedCount = 0;
+      let quarantinedCount = 0;
+      for (const lotId of stall.lotIds) {
+        const lot = this.ledger.lots.get(lotId);
+        if (lot && lot.status === "ACTIVE") {
+          foreclosedCount++;
+          quarantinedCount += lot.count;
+        }
+      }
+      const ownerAccountId = stall.ownerAccountId;
+      if (foreclosedCount > 0) {
+        const capErr = this.checkRecoveryCapacity(ownerAccountId, foreclosedCount);
+        if (capErr) return capErr;
+      }
+      let intent;
+      try {
+        intent = this.createAndPersistIntent(
+          "FORECLOSE_STALL",
+          adminId,
+          { stallId, ownerAccountId, reason, foreclosedCount, quarantinedCount },
+          [ownerAccountId]
+        );
+      } catch (err) {
+        return fail("STORAGE_ERROR", `Failed to persist foreclose stall intent: ${String(err)}`);
+      }
+      for (const lotId of stall.lotIds) {
+        const lot = this.ledger.lots.get(lotId);
+        if (lot && lot.status === "ACTIVE") {
+          lot.status = "FORECLOSED";
+          lot.revision++;
+          lot.updatedAt = Date.now();
+          const recoveryId = this.generateRecoveryId();
+          this.ledger.recoveries.set(recoveryId, {
+            recoveryId,
+            originStallId: lot.stallId,
+            ownerAccountId: lot.sellerAccountId,
+            opId: intent.opId,
+            escrowSlotKey: lot.escrowSlotKey,
+            itemPreview: lot.itemPreview,
+            count: lot.count,
+            reason: `STALL_FORECLOSED: ${reason}`,
+            status: "PENDING",
+            createdAt: Date.now()
+          });
+        }
+      }
+      stall.status = "DRAINING";
+      stall.lotIds = [];
+      stall.revision++;
+      this.releaseDrainedStalls();
+      intent.status = "COMMITTED";
+      try {
+        this.commit();
+      } catch (err) {
+        return fail("STORAGE_ERROR", `Failed to commit foreclose stall: ${String(err)}`);
+      }
+      return ok({
+        opId: intent.opId,
+        stallId,
+        ownerAccountId,
+        lotsForeclosed: foreclosedCount,
+        quarantinedItemCount: quarantinedCount,
+        timestamp: intent.timestamp
+      });
+    });
+  }
+  // ==========================================
+  // SHOP LISTING APIS (LIST, REPRICE, DELIST, BUY)
+  // ==========================================
+  listLot(sellerAccountId, stallId, item2, priceCoins, count) {
+    const blocked = this.checkReady(sellerAccountId);
+    if (blocked) return blocked;
+    if (!Number.isSafeInteger(priceCoins) || priceCoins < this.config.minPriceCoins || priceCoins > this.config.maxPriceCoins) {
+      return fail(
+        "INVALID_PRICE",
+        `Listing price must be between ${this.config.minPriceCoins} and ${this.config.maxPriceCoins} coins`
+      );
+    }
+    if (!Number.isSafeInteger(count) || count < 1) {
+      return fail("INVALID_AMOUNT", "Listing count must be an integer >= 1");
+    }
+    return this.locker.withLocks([`acc:${sellerAccountId}`, `stl:${stallId}`], () => {
+      const seller = this.getOrCreateAccount(sellerAccountId, sellerAccountId);
+      const stall = this.ledger.stalls.get(stallId);
+      if (!stall) return fail("STALL_NOT_FOUND", `Stall '${stallId}' not found`);
+      if (stall.ownerAccountId !== sellerAccountId) {
+        return fail("STALL_NOT_OWNED", `Account '${sellerAccountId}' does not own stall '${stallId}'`);
+      }
+      if (stall.status === "DRAINING") return fail("STALL_NOT_OWNED", "Stall is closing; collect remaining goods at the teller");
+      let activeLots = 0;
+      for (const lotId2 of stall.lotIds) {
+        const lot = this.ledger.lots.get(lotId2);
+        if (lot && lot.status === "ACTIVE") activeLots++;
+      }
+      const stallListingLimit = Math.min(stall.tier ?? 5, this.config.maxLotsPerStall);
+      if (activeLots >= stallListingLimit) {
+        return fail("LOT_LIMIT_EXCEEDED", `Stall reached maximum capacity of ${stallListingLimit} lots`);
+      }
+      const support = this.inventoryPort.isSupportedItem(item2);
+      if (!support.supported) {
+        return fail("ITEM_TYPE_UNSUPPORTED", support.reason ?? "Item type is unsupported for economy listing");
+      }
+      const preview = this.inventoryPort.createPreview(item2);
+      const lotId = this.generateLotId();
+      const escrowSlotKey = `esc_${stallId}_${lotId}`;
+      let intent;
+      try {
+        intent = this.createAndPersistIntent(
+          "LIST",
+          sellerAccountId,
+          { stallId, lotId, escrowSlotKey, priceCoins, count },
+          [sellerAccountId]
+        );
+      } catch (err) {
+        return fail("STORAGE_ERROR", `Failed to persist list intent: ${String(err)}`);
+      }
+      try {
+        this.escrowPort.reserve(escrowSlotKey, stallId);
+      } catch (error) {
+        if (error instanceof EscrowCapacityError) {
+          intent.status = "FAILED";
+          intent.failureReason = error.message;
+          try {
+            this.commit();
+          } catch (failure) {
+            return fail("STORAGE_ERROR", `Failed to record full storage: ${String(failure)}`);
+          }
+          return fail("ESCROW_ERROR", error.message);
+        }
+        this.quarantineOperation(intent, `Storage reservation failed: ${String(error)}`);
+        try {
+          this.commit();
+        } catch (_) {
+        }
+        return fail("ESCROW_ERROR", `Storage reservation failed; listing held: ${String(error)}`);
+      }
+      let removal;
+      try {
+        removal = this.inventoryPort.removeItem(sellerAccountId, (it) => it === item2, count);
+      } catch (err) {
+        this.freezeGateway(`removeItem threw unexpectedly during listLot: ${String(err)}`);
+        this.quarantineOperation(intent, `Item removal threw unexpectedly: ${String(err)}`);
+        try {
+          this.commit();
+        } catch (_) {
+        }
+        return fail("READ_ONLY_MODE", `Item removal threw unexpectedly; gateway frozen: ${String(err)}`);
+      }
+      if (!removal.success || !removal.item) {
+        try {
+          this.escrowPort.release(escrowSlotKey);
+        } catch (error) {
+          this.freezeGateway(`Reservation release failed: ${String(error)}`);
+        }
+        intent.status = "FAILED";
+        intent.failureReason = removal.errorReason ?? "Failed to remove item from seller inventory";
+        try {
+          this.commit();
+        } catch (_) {
+        }
+        return fail("INSUFFICIENT_ITEMS", removal.errorReason ?? "Failed to remove item from seller inventory");
+      }
+      try {
+        this.escrowPort.deposit(escrowSlotKey, removal.item);
+      } catch (err) {
+        this.freezeGateway(`escrow deposit threw unexpectedly during listLot: ${String(err)}`);
+        this.quarantineOperation(intent, `Escrow deposit threw unexpectedly: ${String(err)}`);
+        try {
+          this.commit();
+        } catch (_) {
+        }
+        return fail("READ_ONLY_MODE", `Escrow deposit threw unexpectedly; gateway frozen: ${String(err)}`);
+      }
+      const lotRecord = {
+        lotId,
+        stallId,
+        sellerAccountId,
+        priceCoins,
+        count,
+        escrowSlotKey,
+        itemPreview: preview,
+        revision: 1,
+        status: "ACTIVE",
+        createdAt: Date.now(),
+        updatedAt: Date.now()
+      };
+      this.ledger.lots.set(lotId, lotRecord);
+      stall.lotIds.push(lotId);
+      stall.updatedAt = Date.now();
+      let milestonePending = false;
+      if (!seller.hasListedBefore) {
+        seller.hasListedBefore = true;
+        seller.firstListingMilestonePending = true;
+        milestonePending = true;
+        seller.revision++;
+        seller.updatedAt = Date.now();
+      }
+      intent.status = "COMMITTED";
+      try {
+        this.commit();
+      } catch (err) {
+        return fail("STORAGE_ERROR", `Failed to commit list lot: ${String(err)}`);
+      }
+      return ok({
+        opId: intent.opId,
+        stallId,
+        lotId,
+        sellerAccountId,
+        priceCoins,
+        count,
+        escrowSlotKey,
+        itemPreview: preview,
+        firstListingMilestonePending: milestonePending,
+        timestamp: intent.timestamp
+      });
+    });
+  }
+  repriceLot(sellerAccountId, lotId, newPriceCoins, expectedRevision) {
+    const blocked = this.checkReady(sellerAccountId);
+    if (blocked) return blocked;
+    if (!Number.isSafeInteger(newPriceCoins) || newPriceCoins < this.config.minPriceCoins || newPriceCoins > this.config.maxPriceCoins) {
+      return fail(
+        "INVALID_PRICE",
+        `New price must be between ${this.config.minPriceCoins} and ${this.config.maxPriceCoins} coins`
+      );
+    }
+    return this.locker.withLocks([`acc:${sellerAccountId}`, `lot:${lotId}`], () => {
+      const lot = this.ledger.lots.get(lotId);
+      if (!lot) return fail("LOT_NOT_FOUND", `Lot '${lotId}' not found`);
+      if (lot.sellerAccountId !== sellerAccountId) {
+        return fail("LOT_NOT_OWNED", `Account '${sellerAccountId}' does not own lot '${lotId}'`);
+      }
+      if (lot.status !== "ACTIVE") {
+        return fail("LOT_NOT_ACTIVE", `Lot '${lotId}' is not active`);
+      }
+      if (expectedRevision !== void 0 && lot.revision !== expectedRevision) {
+        return fail("STALE_REVISION", `Stale revision: expected ${expectedRevision}, actual is ${lot.revision}`);
+      }
+      let intent;
+      try {
+        intent = this.createAndPersistIntent("REPRICE", sellerAccountId, { lotId, newPriceCoins }, [sellerAccountId]);
+      } catch (err) {
+        return fail("STORAGE_ERROR", `Failed to persist reprice intent: ${String(err)}`);
+      }
+      lot.priceCoins = newPriceCoins;
+      lot.revision++;
+      lot.updatedAt = Date.now();
+      intent.status = "COMMITTED";
+      try {
+        this.commit();
+      } catch (err) {
+        return fail("STORAGE_ERROR", `Failed to commit reprice: ${String(err)}`);
+      }
+      return ok(lot);
+    });
+  }
+  delistLot(sellerAccountId, lotId, expectedRevision) {
+    const blocked = this.checkReady(sellerAccountId);
+    if (blocked) return blocked;
+    const preliminary = this.ledger.lots.get(lotId);
+    if (!preliminary) return fail("LOT_NOT_FOUND", `Lot '${lotId}' not found`);
+    return this.locker.withLocks([`acc:${sellerAccountId}`, `lot:${lotId}`, `stl:${preliminary.stallId}`, `esc:${preliminary.escrowSlotKey}`], () => {
+      const lot = this.ledger.lots.get(lotId);
+      if (!lot) return fail("LOT_NOT_FOUND", `Lot '${lotId}' not found`);
+      if (lot.sellerAccountId !== sellerAccountId) {
+        return fail("LOT_NOT_OWNED", `Account '${sellerAccountId}' does not own lot '${lotId}'`);
+      }
+      if (lot.status !== "ACTIVE") {
+        return fail("LOT_NOT_ACTIVE", `Lot '${lotId}' is not active`);
+      }
+      if (expectedRevision !== void 0 && lot.revision !== expectedRevision) {
+        return fail("STALE_REVISION", `Stale revision: expected ${expectedRevision}, actual ${lot.revision}`);
+      }
+      const escrowItem = this.escrowPort.peek(lot.escrowSlotKey);
+      if (!escrowItem) {
+        return fail("ESCROW_ERROR", `Missing escrow item at slot '${lot.escrowSlotKey}'`);
+      }
+      const capacity = this.inventoryPort.getAvailableCapacity(sellerAccountId, escrowItem, lot.count);
+      if (capacity < lot.count) {
+        return fail("INSUFFICIENT_ITEM_SPACE", "Seller inventory has insufficient space to receive delisted item");
+      }
+      const capErr = this.checkRecoveryCapacity(sellerAccountId, 1);
+      if (capErr) return capErr;
+      let intent;
+      try {
+        intent = this.createAndPersistIntent("DELIST", sellerAccountId, { lotId, count: lot.count }, [sellerAccountId]);
+      } catch (err) {
+        if (err instanceof EconomyError) {
+          return fail(err.code, err.message, err.context);
+        }
+        return fail("STORAGE_ERROR", `Failed to persist delist intent: ${String(err)}`);
+      }
+      let item2;
+      try {
+        item2 = this.escrowPort.withdraw(lot.escrowSlotKey);
+      } catch (err) {
+        this.quarantineOperation(intent, `Escrow withdraw threw: ${String(err)}`);
+        try {
+          this.commit(true);
+        } catch (_) {
+        }
+        this.freezeGateway(`Escrow withdraw threw during delist: ${String(err)}`);
+        return fail("READ_ONLY_MODE", `Escrow withdrawal threw unexpectedly; gateway frozen: ${String(err)}`);
+      }
+      let addRes;
+      let addException = void 0;
+      try {
+        addRes = this.inventoryPort.addItem(sellerAccountId, item2);
+      } catch (err) {
+        addException = err;
+      }
+      if (addException !== void 0) {
+        const recoveryId = this.generateRecoveryId();
+        this.ledger.recoveries.set(recoveryId, {
+          recoveryId,
+          originStallId: lot.stallId,
+          ownerAccountId: sellerAccountId,
+          opId: intent.opId,
+          escrowSlotKey: "",
+          // no physical recovery item in escrow
+          itemPreview: lot.itemPreview,
+          count: lot.count,
+          reason: `DELIST_DELIVERY_AMBIGUITY: ${String(addException)}`,
+          status: "BLOCKED",
+          createdAt: Date.now()
+        });
+        lot.status = "DELISTED";
+        lot.revision++;
+        lot.updatedAt = Date.now();
+        intent.status = "QUARANTINED";
+        intent.failureReason = "Delist delivery ambiguous; incident blocked pending investigation";
+        try {
+          this.commit();
+        } catch (err) {
+          return fail("STORAGE_ERROR", `Storage failure during delist quarantine commit: ${String(err)}`);
+        }
+        return fail(
+          "QUARANTINE_ERROR",
+          `Delist delivery failed ambiguously; incident quarantined under recoveryId '${recoveryId}'`,
+          { recoveryId }
+        );
+      }
+      const remainderVal = this.validateDelivery(addRes, lot.count);
+      if (!remainderVal.valid || remainderVal.remainderCount > 0) {
+        const recoveryId = this.generateRecoveryId();
+        const recSlotKey = lot.escrowSlotKey;
+        if (remainderVal.valid && remainderVal.remainderItem !== void 0 && remainderVal.remainderCount > 0) {
+          try {
+            this.escrowPort.deposit(recSlotKey, remainderVal.remainderItem);
+          } catch (err) {
+            this.freezeGateway(`Escrow deposit threw during delist remainder: ${String(err)}`);
+            this.quarantineOperation(intent, `Escrow deposit threw: ${String(err)}`);
+            try {
+              this.commit();
+            } catch (_) {
+            }
+            return fail("READ_ONLY_MODE", `Escrow deposit threw unexpectedly; gateway frozen: ${String(err)}`);
+          }
+          this.ledger.recoveries.set(recoveryId, {
+            recoveryId,
+            originStallId: lot.stallId,
+            ownerAccountId: sellerAccountId,
+            opId: intent.opId,
+            escrowSlotKey: recSlotKey,
+            itemPreview: lot.itemPreview,
+            count: remainderVal.remainderCount,
+            reason: "DELIST_PARTIAL_DELIVERY_REMAINDER",
+            status: "PENDING",
+            createdAt: Date.now()
+          });
+        } else {
+          this.ledger.recoveries.set(recoveryId, {
+            recoveryId,
+            originStallId: lot.stallId,
+            ownerAccountId: sellerAccountId,
+            opId: intent.opId,
+            escrowSlotKey: "",
+            itemPreview: lot.itemPreview,
+            count: remainderVal.remainderCount,
+            reason: `DELIST_PARTIAL_AMBIGUITY: ${remainderVal.reason ?? "Contradictory or absent remainder"}`,
+            status: "BLOCKED",
+            createdAt: Date.now()
+          });
+        }
+        lot.status = "DELISTED";
+        lot.revision++;
+        lot.updatedAt = Date.now();
+        intent.status = remainderVal.valid ? "COMMITTED" : "QUARANTINED";
+        try {
+          this.commit();
+        } catch (err) {
+          return fail("STORAGE_ERROR", `Storage failure during delist partial commit: ${String(err)}`);
+        }
+        return fail(
+          "QUARANTINE_ERROR",
+          `Delist partially delivered (${remainderVal.deliveredCount} delivered, ${remainderVal.remainderCount} in recovery)`,
+          { recoveryId, deliveredCount: remainderVal.deliveredCount, remainderCount: remainderVal.remainderCount }
+        );
+      }
+      try {
+        this.escrowPort.release(lot.escrowSlotKey);
+      } catch (error) {
+        this.quarantineOperation(intent, `Release failed: ${String(error)}`);
+        this.freezeGateway("Escrow release failed");
+        try {
+          this.commit(true);
+        } catch (_) {
+        }
+        return fail("READ_ONLY_MODE", "Delivery recorded for investigation; storage release failed");
+      }
+      lot.status = "DELISTED";
+      lot.revision++;
+      lot.updatedAt = Date.now();
+      intent.status = "COMMITTED";
+      try {
+        this.commit();
+      } catch (err) {
+        return fail("STORAGE_ERROR", `Storage failure during delist commit: ${String(err)}`);
+      }
+      return ok({
+        opId: intent.opId,
+        stallId: lot.stallId,
+        lotId,
+        sellerAccountId,
+        returnedCount: lot.count,
+        timestamp: intent.timestamp
+      });
+    });
+  }
+  claimNextSaleAnnouncement() {
+    const blocked = this.checkReady();
+    if (blocked) return blocked;
+    return this.locker.withLocks(["global:sale-announcements"], () => {
+      const op = this.ledger.operations.find((record) => record.type === "BUY" && record.details.saleCompleted === true && record.details.saleAnnouncementClaimed !== true);
+      if (!op) return ok(null);
+      const receipt = op.details.saleReceipt;
+      if (!receipt || receipt.saleId !== op.opId) return fail("CORRUPTED_DATA", "Completed sale receipt missing; announcement held");
+      const announcement = {
+        opId: op.opId,
+        buyerDisplayName: receipt.buyerDisplayName,
+        sellerDisplayName: String(op.details.sellerDisplayName ?? "Seller"),
+        itemDisplayName: receipt.itemDisplayName,
+        count: receipt.bundleCount,
+        priceCoins: receipt.grossCoins
+      };
+      op.details.saleAnnouncementClaimed = true;
+      try {
+        this.commit();
+      } catch (error) {
+        return fail("STORAGE_ERROR", `Announcement claim not proven saved: ${String(error)}`);
+      }
+      return ok(announcement);
+    });
+  }
+  captureSaleNotice(accountId) {
+    const account = this.ledger.accounts.get(accountId);
+    if (!account) return null;
+    const fields = validatedSalesFields(account);
+    if (!fields.unreadSaleCount) return null;
+    const snapshot = Object.freeze({
+      throughSequence: fields.salesCompletionSequence,
+      count: fields.unreadSaleCount,
+      grossCoins: fields.unreadSaleGrossCoins,
+      taxCoins: fields.unreadSaleTaxCoins,
+      netCoins: fields.unreadSaleNetCoins
+    });
+    this.saleNoticeSnapshots.set(snapshot, { accountId, acknowledgedSequence: fields.salesAcknowledgedSequence });
+    return snapshot;
+  }
+  acknowledgeSaleNotice(accountId, snapshot) {
+    const blocked = this.checkReady(accountId);
+    if (blocked) return blocked;
+    const evidence = this.saleNoticeSnapshots.get(snapshot);
+    if (!evidence || evidence.accountId !== accountId) return fail("STALE_REVISION", "Sale notice snapshot is not an authenticated captured range");
+    return this.locker.withLocks([`acc:${accountId}`], () => {
+      const account = this.ledger.accounts.get(accountId);
+      if (!account) return fail("ACCOUNT_NOT_FOUND", "Sale notice account missing");
+      const fields = validatedSalesFields(account);
+      if (fields.salesAcknowledgedSequence !== evidence.acknowledgedSequence || snapshot.throughSequence > fields.salesCompletionSequence) {
+        return fail("STALE_REVISION", "This sale notice was already superseded");
+      }
+      account.salesAcknowledgedSequence = snapshot.throughSequence;
+      account.unreadSaleCount = fields.unreadSaleCount - snapshot.count;
+      account.unreadSaleGrossCoins = fields.unreadSaleGrossCoins - snapshot.grossCoins;
+      account.unreadSaleTaxCoins = fields.unreadSaleTaxCoins - snapshot.taxCoins;
+      account.unreadSaleNetCoins = fields.unreadSaleNetCoins - snapshot.netCoins;
+      account.revision++;
+      account.updatedAt = Date.now();
+      try {
+        validatedSalesFields(account);
+        this.commit();
+      } catch (error) {
+        return fail("STORAGE_ERROR", `Sale notice acknowledgement held: ${String(error)}`);
+      }
+      this.saleNoticeSnapshots.delete(snapshot);
+      return ok(void 0);
+    });
+  }
+  completeDeliveredSale(operation) {
+    if (operation.type !== "BUY") throw new Error("Not a market purchase");
+    if (operation.details.saleCompleted === true) return;
+    const details = operation.details;
+    const hold = this.ledger.publicHolds.get(`sale:${operation.opId}`);
+    const sellerId = details.sellerAccountId;
+    const gross = details.priceCoins;
+    if (typeof sellerId !== "string" || typeof gross !== "number" || !Number.isSafeInteger(gross) || gross < 1 || !hold || hold.kind !== "SALE_ESCROW" || hold.operationId !== operation.opId || hold.status !== "HELD" || hold.ownerAccountId !== operation.initiatorAccountId || hold.coins !== gross || this.ledger.monetary.publicHeldCoins < gross) {
+      throw new Error("Sale escrow evidence does not match the delivered purchase");
+    }
+    const seller = this.ledger.accounts.get(sellerId);
+    if (!seller) throw new Error("Sale seller missing");
+    const tax = calculateSalesTax(gross, seller.marketTaxRemainder ?? 0, this.ledger.monetary.lotteryPotCoins);
+    if (checkedCoinSum([seller.coins, seller.pendingCoins, tax.netSellerCoins], "seller headroom") > this.config.maxBalanceCoins) {
+      throw new Error("Seller earnings exceed balance cap; sale entitlement remains held");
+    }
+    const next = {
+      ...seller,
+      pendingCoins: checkedCoinSum([seller.pendingCoins, tax.netSellerCoins], "seller pending"),
+      lifetimeSalesCoins: checkedCoinSum([seller.lifetimeSalesCoins, gross], "lifetime gross"),
+      marketTaxRemainder: tax.nextCarry,
+      revision: checkedCoinSum([seller.revision, 1], "seller revision"),
+      updatedAt: Date.now()
+    };
+    const receipt = appendCompletedSale(next, {
+      saleId: operation.opId,
+      buyerDisplayName: String(details.buyerDisplayName ?? operation.initiatorAccountId),
+      itemDisplayName: String(details.itemDisplayName ?? "Market item"),
+      bundleCount: Number(details.count),
+      grossCoins: gross,
+      taxCoins: tax.taxCoins,
+      netCoins: tax.netSellerCoins,
+      timestamp: Date.now()
+    });
+    Object.assign(seller, next);
+    this.ledger.publicHolds.delete(hold.holdId);
+    this.ledger.monetary.publicHeldCoins -= gross;
+    routeCollectedFee(this.ledger, tax.taxCoins, operation.timestamp);
+    details.saleCompleted = true;
+    details.saleReceipt = receipt;
+  }
+  buyLot(buyerAccountId, lotId, options) {
+    const buyerBlocked = this.checkReady(buyerAccountId);
+    if (buyerBlocked) return buyerBlocked;
+    const prelimLot = this.ledger.lots.get(lotId);
+    if (!prelimLot) return fail("LOT_NOT_FOUND", `Lot '${lotId}' not found`);
+    const sellerBlocked = this.checkReady(prelimLot.sellerAccountId);
+    if (sellerBlocked) return sellerBlocked;
+    const lockKeys = [
+      `acc:${buyerAccountId}`,
+      `acc:${prelimLot.sellerAccountId}`,
+      `lot:${lotId}`,
+      `stl:${prelimLot.stallId}`,
+      `esc:${prelimLot.escrowSlotKey}`
+    ];
+    return this.locker.withLocks(lockKeys, () => {
+      const lot = this.ledger.lots.get(lotId);
+      if (!lot) return fail("LOT_NOT_FOUND", `Lot '${lotId}' not found`);
+      if (lot.status !== "ACTIVE") {
+        return fail("LOT_NOT_ACTIVE", `Lot '${lotId}' is no longer active (status: ${lot.status})`);
+      }
+      if (options?.expectedRevision !== void 0 && lot.revision !== options.expectedRevision) {
+        return fail("STALE_REVISION", `Stale lot revision: expected ${options.expectedRevision}, actual ${lot.revision}`);
+      }
+      if (options?.expectedPrice !== void 0 && lot.priceCoins !== options.expectedPrice) {
+        return fail("STALE_PRICE", `Stale lot price: expected ${options.expectedPrice}, actual ${lot.priceCoins}`);
+      }
+      if (buyerAccountId === lot.sellerAccountId) {
+        return fail("CANNOT_BUY_OWN_LOT", "Sellers cannot purchase their own lots");
+      }
+      const buyer = this.getOrCreateAccount(buyerAccountId, buyerAccountId);
+      if (buyer.coins < lot.priceCoins) {
+        return fail("INSUFFICIENT_FUNDS", `Buyer has ${buyer.coins} coins; lot requires ${lot.priceCoins} coins`);
+      }
+      const seller = this.getOrCreateAccount(lot.sellerAccountId, lot.sellerAccountId);
+      if (totalWealth(seller) + lot.priceCoins > this.config.maxBalanceCoins) {
+        return fail("BALANCE_OVERFLOW", "Seller account would exceed maximum balance cap");
+      }
+      if (!Number.isSafeInteger(seller.lifetimeSalesCoins + lot.priceCoins)) {
+        return fail("BALANCE_OVERFLOW", "Lifetime sales counter exceeds exact integer capacity");
+      }
+      const escrowItem = this.escrowPort.peek(lot.escrowSlotKey);
+      if (!escrowItem) {
+        return fail("ESCROW_ERROR", `Missing escrow item for lot '${lotId}'`);
+      }
+      const capacity = this.inventoryPort.getAvailableCapacity(buyerAccountId, escrowItem, lot.count);
+      if (capacity < lot.count) {
+        return fail(
+          "INSUFFICIENT_ITEM_SPACE",
+          `Buyer inventory only has capacity for ${capacity} items; requires ${lot.count}`
+        );
+      }
+      const capErr = this.checkRecoveryCapacity(buyerAccountId, 1);
+      if (capErr) return capErr;
+      let intent;
+      try {
+        intent = this.createAndPersistIntent(
+          "BUY",
+          buyerAccountId,
+          {
+            stallId: lot.stallId,
+            lotId,
+            sellerAccountId: lot.sellerAccountId,
+            priceCoins: lot.priceCoins,
+            count: lot.count,
+            buyerDisplayName: buyer.displayName,
+            sellerDisplayName: seller.displayName,
+            itemDisplayName: (lot.itemPreview.nameTag || lot.itemPreview.typeId).slice(0, 160)
+          },
+          [buyerAccountId, lot.sellerAccountId]
+        );
+      } catch (err) {
+        if (err instanceof EconomyError) {
+          return fail(err.code, err.message, err.context);
+        }
+        return fail("STORAGE_ERROR", `Failed to persist buy intent: ${String(err)}`);
+      }
+      buyer.coins -= lot.priceCoins;
+      buyer.revision++;
+      buyer.updatedAt = Date.now();
+      if (this.storageManager.isCowEnabled()) {
+        this.ledger.publicHolds.set(`sale:${intent.opId}`, {
+          holdId: `sale:${intent.opId}`,
+          kind: "SALE_ESCROW",
+          operationId: intent.opId,
+          ownerAccountId: buyerAccountId,
+          coins: lot.priceCoins,
+          status: "HELD",
+          revision: 1,
+          createdAt: intent.timestamp
+        });
+        this.ledger.monetary.publicHeldCoins += lot.priceCoins;
+      } else {
+        seller.pendingCoins += lot.priceCoins;
+        seller.lifetimeSalesCoins += lot.priceCoins;
+        seller.revision++;
+        seller.updatedAt = Date.now();
+      }
+      let item2;
+      try {
+        item2 = this.escrowPort.withdraw(lot.escrowSlotKey);
+      } catch (err) {
+        this.quarantineOperation(intent, `Escrow withdraw threw: ${String(err)}`);
+        try {
+          this.commit(true);
+        } catch (_) {
+        }
+        this.freezeGateway(`Escrow withdraw threw during buy: ${String(err)}`);
+        return fail("READ_ONLY_MODE", `Escrow withdrawal threw unexpectedly; gateway frozen: ${String(err)}`);
+      }
+      let addRes;
+      let addException = void 0;
+      try {
+        addRes = this.inventoryPort.addItem(buyerAccountId, item2);
+      } catch (err) {
+        addException = err;
+      }
+      let recoveryId;
+      if (addException !== void 0) {
+        recoveryId = this.generateRecoveryId();
+        this.ledger.recoveries.set(recoveryId, {
+          recoveryId,
+          originStallId: lot.stallId,
+          ownerAccountId: buyerAccountId,
+          opId: intent.opId,
+          escrowSlotKey: "",
+          // no physical recovery item in escrow
+          itemPreview: lot.itemPreview,
+          count: lot.count,
+          reason: `BUY_DELIVERY_AMBIGUITY: ${String(addException)}`,
+          status: "BLOCKED",
+          createdAt: Date.now()
+        });
+        lot.status = "SOLD";
+        lot.revision++;
+        lot.updatedAt = Date.now();
+        intent.status = "QUARANTINED";
+        intent.failureReason = "Buyer item delivery ambiguous; incident blocked pending investigation";
+        try {
+          this.commit();
+        } catch (err) {
+          return fail("STORAGE_ERROR", `Storage failure during buy quarantine commit: ${String(err)}`);
+        }
+        return ok({
+          opId: intent.opId,
+          stallId: lot.stallId,
+          lotId,
+          buyerAccountId,
+          sellerAccountId: lot.sellerAccountId,
+          priceCoins: lot.priceCoins,
+          count: lot.count,
+          quarantined: true,
+          recoveryId,
+          timestamp: intent.timestamp
+        });
+      }
+      const remainderVal = this.validateDelivery(addRes, lot.count);
+      if (!remainderVal.valid || remainderVal.remainderCount > 0) {
+        recoveryId = this.generateRecoveryId();
+        const recSlotKey = lot.escrowSlotKey;
+        if (remainderVal.valid && remainderVal.remainderItem !== void 0 && remainderVal.remainderCount > 0) {
+          try {
+            this.escrowPort.deposit(recSlotKey, remainderVal.remainderItem);
+          } catch (err) {
+            this.freezeGateway(`Escrow deposit threw during buy remainder: ${String(err)}`);
+            this.quarantineOperation(intent, `Escrow deposit threw: ${String(err)}`);
+            try {
+              this.commit();
+            } catch (_) {
+            }
+            return fail("READ_ONLY_MODE", `Escrow deposit threw unexpectedly; gateway frozen: ${String(err)}`);
+          }
+          this.ledger.recoveries.set(recoveryId, {
+            recoveryId,
+            originStallId: lot.stallId,
+            ownerAccountId: buyerAccountId,
+            opId: intent.opId,
+            escrowSlotKey: recSlotKey,
+            itemPreview: lot.itemPreview,
+            count: remainderVal.remainderCount,
+            reason: "BUY_PARTIAL_DELIVERY_REMAINDER",
+            status: "PENDING",
+            createdAt: Date.now()
+          });
+        } else {
+          this.ledger.recoveries.set(recoveryId, {
+            recoveryId,
+            originStallId: lot.stallId,
+            ownerAccountId: buyerAccountId,
+            opId: intent.opId,
+            escrowSlotKey: "",
+            itemPreview: lot.itemPreview,
+            count: remainderVal.remainderCount,
+            reason: `BUY_PARTIAL_AMBIGUITY: ${remainderVal.reason ?? "Contradictory or absent remainder"}`,
+            status: "BLOCKED",
+            createdAt: Date.now()
+          });
+        }
+        lot.status = "SOLD";
+        lot.revision++;
+        lot.updatedAt = Date.now();
+        intent.status = remainderVal.valid ? "COMMITTED" : "QUARANTINED";
+        try {
+          this.commit();
+        } catch (err) {
+          return fail("STORAGE_ERROR", `Storage failure during buy partial commit: ${String(err)}`);
+        }
+        return ok({
+          opId: intent.opId,
+          stallId: lot.stallId,
+          lotId,
+          buyerAccountId,
+          sellerAccountId: lot.sellerAccountId,
+          priceCoins: lot.priceCoins,
+          count: lot.count,
+          quarantined: true,
+          recoveryId,
+          timestamp: intent.timestamp
+        });
+      }
+      try {
+        this.escrowPort.release(lot.escrowSlotKey);
+      } catch (error) {
+        this.quarantineOperation(intent, `Release failed: ${String(error)}`);
+        this.freezeGateway("Escrow release failed");
+        try {
+          this.commit(true);
+        } catch (_) {
+        }
+        return fail("READ_ONLY_MODE", "Delivery recorded for investigation; storage release failed");
+      }
+      lot.status = "SOLD";
+      lot.revision++;
+      lot.updatedAt = Date.now();
+      intent.status = "COMMITTED";
+      if (this.storageManager.isCowEnabled()) {
+        try {
+          this.completeDeliveredSale(intent);
+        } catch (error) {
+          this.freezeGateway(`Sale settlement failed: ${String(error)}`);
+          return fail("STORAGE_ERROR", "Delivered sale held for settlement review");
+        }
+      }
+      try {
+        this.commit();
+      } catch (err) {
+        return fail("STORAGE_ERROR", `Storage failure during buy commit: ${String(err)}`);
+      }
+      return ok({
+        opId: intent.opId,
+        stallId: lot.stallId,
+        lotId,
+        buyerAccountId,
+        sellerAccountId: lot.sellerAccountId,
+        priceCoins: lot.priceCoins,
+        count: lot.count,
+        quarantined: false,
+        timestamp: intent.timestamp
+      });
+    });
+  }
+  // ==========================================
+  // RECOVERY & OWNER CLAIMS
+  // ==========================================
+  getRecoveryEntries(accountId) {
+    const list = [];
+    for (const rec of this.ledger.recoveries.values()) {
+      if (rec.ownerAccountId === accountId) {
+        list.push(rec);
+      }
+    }
+    return list;
+  }
+  claimRecoveryItem(accountId, recoveryId) {
+    const blocked = this.checkReady(accountId);
+    if (blocked) return blocked;
+    const preliminary = this.ledger.recoveries.get(recoveryId);
+    if (!preliminary) return fail("RECOVERY_NOT_FOUND", `Recovery entry '${recoveryId}' not found`);
+    const lockKeys = [`acc:${accountId}`, `rec:${recoveryId}`, `esc:${preliminary.escrowSlotKey}`];
+    if (preliminary.originStallId) lockKeys.push(`stl:${preliminary.originStallId}`);
+    const saleOperation = this.ledger.operations.find((op) => op.opId === preliminary.opId && op.type === "BUY");
+    if (saleOperation && typeof saleOperation.details.sellerAccountId === "string") lockKeys.push(`acc:${saleOperation.details.sellerAccountId}`);
+    return this.locker.withLocks(lockKeys, () => {
+      const rec = this.ledger.recoveries.get(recoveryId);
+      if (!rec) return fail("RECOVERY_NOT_FOUND", `Recovery entry '${recoveryId}' not found`);
+      if (rec.ownerAccountId !== accountId) {
+        return fail("RECOVERY_NOT_FOUND", `Recovery entry '${recoveryId}' belongs to another account`);
+      }
+      if (rec.status === "BLOCKED") {
+        return fail(
+          "QUARANTINE_ERROR",
+          `Recovery entry '${recoveryId}' is blocked for investigation and cannot be claimed automatically`
+        );
+      }
+      if (rec.status !== "PENDING") {
+        return fail("RECOVERY_ALREADY_CLAIMED", `Recovery entry '${recoveryId}' is already ${rec.status}`);
+      }
+      if (!rec.escrowSlotKey || !this.escrowPort.has(rec.escrowSlotKey)) {
+        return fail("ESCROW_ERROR", `No untouched physical escrow item exists for recovery slot '${rec.escrowSlotKey}'`);
+      }
+      const escrowItem = this.escrowPort.peek(rec.escrowSlotKey);
+      if (!escrowItem) {
+        return fail("ESCROW_ERROR", `Missing item in escrow slot '${rec.escrowSlotKey}'`);
+      }
+      const capacity = this.inventoryPort.getAvailableCapacity(accountId, escrowItem, rec.count);
+      if (capacity < rec.count) {
+        return fail(
+          "INSUFFICIENT_ITEM_SPACE",
+          `Inventory capacity (${capacity}) is insufficient for ${rec.count} items`
+        );
+      }
+      let intent;
+      try {
+        intent = this.createAndPersistIntent("RECOVERY_CLAIM", accountId, { recoveryId, count: rec.count }, [accountId]);
+      } catch (err) {
+        if (err instanceof EconomyError) {
+          return fail(err.code, err.message, err.context);
+        }
+        return fail("STORAGE_ERROR", `Failed to persist recovery claim intent: ${String(err)}`);
+      }
+      let item2;
+      try {
+        item2 = this.escrowPort.withdraw(rec.escrowSlotKey);
+      } catch (err) {
+        this.freezeGateway(`Escrow withdraw threw during claim: ${String(err)}`);
+        this.quarantineOperation(intent, `Escrow withdraw threw: ${String(err)}`);
+        try {
+          this.commit();
+        } catch (_) {
+        }
+        return fail("READ_ONLY_MODE", `Escrow withdrawal threw unexpectedly; gateway frozen: ${String(err)}`);
+      }
+      let addRes;
+      let addException = void 0;
+      try {
+        addRes = this.inventoryPort.addItem(accountId, item2);
+      } catch (err) {
+        addException = err;
+      }
+      if (addException !== void 0) {
+        rec.status = "BLOCKED";
+        rec.escrowSlotKey = "";
+        rec.reason = `CLAIM_DELIVERY_AMBIGUITY: ${String(addException)}`;
+        intent.status = "QUARANTINED";
+        intent.failureReason = "Recovery claim delivery ambiguous; entry blocked";
+        try {
+          this.commit();
+        } catch (_) {
+        }
+        return fail("QUARANTINE_ERROR", "Delivery failed ambiguously during recovery claim; incident blocked");
+      }
+      const remainderVal = this.validateDelivery(addRes, rec.count);
+      if (!remainderVal.valid || remainderVal.remainderCount > 0) {
+        if (remainderVal.valid && remainderVal.remainderItem !== void 0 && remainderVal.remainderCount > 0) {
+          try {
+            this.escrowPort.deposit(rec.escrowSlotKey, remainderVal.remainderItem);
+          } catch (err) {
+            this.freezeGateway(`Escrow deposit threw during claim remainder: ${String(err)}`);
+            this.quarantineOperation(intent, `Escrow deposit threw: ${String(err)}`);
+            try {
+              this.commit();
+            } catch (_) {
+            }
+            return fail("READ_ONLY_MODE", `Escrow deposit threw unexpectedly; gateway frozen: ${String(err)}`);
+          }
+          rec.count = remainderVal.remainderCount;
+          rec.status = "PENDING";
+        } else {
+          rec.count = remainderVal.remainderCount;
+          rec.status = "BLOCKED";
+          rec.escrowSlotKey = "";
+          rec.reason = `CLAIM_PARTIAL_AMBIGUITY: ${remainderVal.reason ?? "Contradictory or absent remainder"}`;
+        }
+        intent.status = remainderVal.valid ? "COMMITTED" : "QUARANTINED";
+        try {
+          this.commit();
+        } catch (err) {
+          return fail("STORAGE_ERROR", `Storage failure during partial claim commit: ${String(err)}`);
+        }
+        if (!remainderVal.valid) return fail("QUARANTINE_ERROR", "Recovery delivery evidence is contradictory or incomplete; incident blocked", { recoveryId });
+        return ok({
+          opId: intent.opId,
+          recoveryId,
+          accountId,
+          count: remainderVal.deliveredCount,
+          timestamp: intent.timestamp
+        });
+      }
+      try {
+        this.escrowPort.release(rec.escrowSlotKey);
+      } catch (error) {
+        this.quarantineOperation(intent, `Recovery release failed: ${String(error)}`);
+        this.freezeGateway("Recovery release failed");
+        try {
+          this.commit(true);
+        } catch (_) {
+        }
+        return fail("READ_ONLY_MODE", "Recovery requires investigation");
+      }
+      rec.status = "CLAIMED";
+      if (this.storageManager.isCowEnabled() && saleOperation && !Array.from(this.ledger.recoveries.values()).some((other) => other.opId === saleOperation.opId && other.status !== "CLAIMED")) {
+        try {
+          this.completeDeliveredSale(saleOperation);
+        } catch (error) {
+          this.freezeGateway(`Recovered sale settlement failed: ${String(error)}`);
+          return fail("STORAGE_ERROR", "Delivered recovery held for sale settlement review");
+        }
+      }
+      rec.claimedAt = Date.now();
+      this.releaseDrainedStalls();
+      intent.status = "COMMITTED";
+      try {
+        this.commit();
+      } catch (err) {
+        return fail("STORAGE_ERROR", `Storage failure during claim commit: ${String(err)}`);
+      }
+      return ok({
+        opId: intent.opId,
+        recoveryId,
+        accountId,
+        count: rec.count,
+        timestamp: intent.timestamp
+      });
+    });
+  }
+  reviewRecoveryIncident(adminId, recoveryId, action) {
+    const recCheck = this.ledger.recoveries.get(recoveryId);
+    if (!recCheck) return fail("RECOVERY_NOT_FOUND", `Recovery entry '${recoveryId}' not found`);
+    const blocked = this.checkReady(recCheck.ownerAccountId);
+    if (blocked) return blocked;
+    return this.locker.withLocks([`rec:${recoveryId}`], () => {
+      const rec = this.ledger.recoveries.get(recoveryId);
+      if (!rec) return fail("RECOVERY_NOT_FOUND", `Recovery entry '${recoveryId}' not found`);
+      if (rec.status !== "BLOCKED") {
+        return fail("QUARANTINE_ERROR", `Recovery entry '${recoveryId}' is not blocked (status: ${rec.status})`);
+      }
+      if (action === "APPROVE") {
+        if (!rec.escrowSlotKey || !this.escrowPort.has(rec.escrowSlotKey)) {
+          return fail(
+            "QUARANTINE_ERROR",
+            `Cannot approve recovery entry '${recoveryId}': absent proven untouched existing escrow item`
+          );
+        }
+      }
+      let intent;
+      try {
+        intent = this.createAndPersistIntent("ADMIN_TAKE", adminId, { recoveryId, action });
+      } catch (err) {
+        return fail("STORAGE_ERROR", `Failed to persist review intent: ${String(err)}`);
+      }
+      rec.status = action === "APPROVE" ? "PENDING" : "WRITTEN_OFF";
+      rec.reason = `${rec.reason} [REVIEWED: ${action} by ${adminId}]`;
+      intent.status = "COMMITTED";
+      try {
+        this.commit();
+      } catch (err) {
+        return fail("STORAGE_ERROR", `Failed to commit incident review: ${String(err)}`);
+      }
+      return ok(rec);
+    });
+  }
+  // ==========================================
+  // BACKED ADMIN GIVE / TAKE
+  // ==========================================
+  adminGiveCoins(adminId, targetAccountId, amount, reason) {
+    const blocked = this.checkReady(targetAccountId);
+    if (blocked) return blocked;
+    if (!Number.isSafeInteger(amount) || amount <= 0 || amount % this.config.diamondToCoinRate !== 0) {
+      return fail(
+        "INVALID_AMOUNT",
+        `Admin give amount must be a positive integer multiple of ${this.config.diamondToCoinRate}`
+      );
+    }
+    return this.locker.withLocks([`acc:${targetAccountId}`, "global:reserve"], () => {
+      const target = this.getOrCreateAccount(targetAccountId, targetAccountId);
+      if (totalWealth(target) + amount > this.config.maxBalanceCoins) {
+        return fail("BALANCE_OVERFLOW", `Target account would exceed balance cap of ${this.config.maxBalanceCoins}`);
+      }
+      const reserveIncrease = amount / this.config.diamondToCoinRate;
+      let intent;
+      try {
+        intent = this.createAndPersistIntent(
+          "ADMIN_GIVE",
+          adminId,
+          { targetAccountId, amount, reason, reserveIncrease },
+          [targetAccountId]
+        );
+      } catch (err) {
+        return fail("STORAGE_ERROR", `Failed to persist admin give intent: ${String(err)}`);
+      }
+      target.coins += amount;
+      target.revision++;
+      target.updatedAt = Date.now();
+      this.ledger.reserveDiamonds += reserveIncrease;
+      intent.status = "COMMITTED";
+      try {
+        this.commit();
+      } catch (err) {
+        return fail("STORAGE_ERROR", `Storage failure during admin give commit: ${String(err)}`);
+      }
+      return ok({
+        opId: intent.opId,
+        targetAccountId,
+        amountCoins: amount,
+        reserveChangeDiamonds: reserveIncrease,
+        newBalanceCoins: target.coins,
+        newReserveDiamonds: this.ledger.reserveDiamonds,
+        timestamp: intent.timestamp
+      });
+    });
+  }
+  adminTakeCoins(adminId, targetAccountId, amount, reason) {
+    const blocked = this.checkReady(targetAccountId);
+    if (blocked) return blocked;
+    if (!Number.isSafeInteger(amount) || amount <= 0 || amount % this.config.diamondToCoinRate !== 0) {
+      return fail(
+        "INVALID_AMOUNT",
+        `Admin take amount must be a positive integer multiple of ${this.config.diamondToCoinRate}`
+      );
+    }
+    return this.locker.withLocks([`acc:${targetAccountId}`, "global:reserve"], () => {
+      const target = this.ledger.accounts.get(targetAccountId);
+      if (!target) return fail("ACCOUNT_NOT_FOUND", `Account '${targetAccountId}' not found`);
+      if (totalWealth(target) < amount) {
+        return fail("INSUFFICIENT_FUNDS", `Target account has ${target.coins} coins; requires ${amount}`);
+      }
+      const reserveDecrease = amount / this.config.diamondToCoinRate;
+      if (this.ledger.reserveDiamonds < reserveDecrease) {
+        return fail("INSUFFICIENT_RESERVE", "Bank reserve has insufficient diamonds for backed deduction");
+      }
+      let intent;
+      try {
+        intent = this.createAndPersistIntent(
+          "ADMIN_TAKE",
+          adminId,
+          { targetAccountId, amount, reason, reserveDecrease },
+          [targetAccountId]
+        );
+      } catch (err) {
+        return fail("STORAGE_ERROR", `Failed to persist admin take intent: ${String(err)}`);
+      }
+      const fromAvailable = Math.min(target.coins, amount);
+      target.coins -= fromAvailable;
+      target.pendingCoins -= amount - fromAvailable;
+      target.revision++;
+      target.updatedAt = Date.now();
+      this.ledger.reserveDiamonds -= reserveDecrease;
+      intent.status = "COMMITTED";
+      try {
+        this.commit();
+      } catch (err) {
+        return fail("STORAGE_ERROR", `Storage failure during admin take commit: ${String(err)}`);
+      }
+      return ok({
+        opId: intent.opId,
+        targetAccountId,
+        amountCoins: amount,
+        reserveChangeDiamonds: -reserveDecrease,
+        newBalanceCoins: target.coins,
+        newReserveDiamonds: this.ledger.reserveDiamonds,
+        timestamp: intent.timestamp
+      });
+    });
+  }
+  // ==========================================
+  // RANKINGS & BROADCAST DATA
+  // ==========================================
+  getLeaderboard(limit = 100) {
+    return this.ledger.getLeaderboard(limit);
+  }
+  getChatTopAccounts() {
+    return this.ledger.getChatTopAccounts();
+  }
+  getHologramTopAccounts() {
+    return this.ledger.getHologramTopAccounts();
+  }
+  // ==========================================
+  // DIAGNOSTICS & AUDITING
+  // ==========================================
+  getDiagnostics() {
+    const diag = this.ledger.getDiagnostics(this.shardBytesUsage);
+    const extraWarnings = [...diag.warnings];
+    if (this.frozen) {
+      extraWarnings.push(`GATEWAY_FROZEN: ${this.freezeReason ?? "storage write failure"}`);
+    }
+    if (this.fencedOpIds.size > 0) {
+      extraWarnings.push(`INTERRUPTED_OPERATIONS_FENCED: ${this.fencedOpIds.size} interrupted operation(s) fenced on startup`);
+    }
+    if (this.fencedAccounts.size > 0) {
+      extraWarnings.push(`FENCED_ACCOUNTS: ${this.fencedAccounts.size} account(s) fenced pending explicit reconciliation`);
+    }
+    return {
+      ...diag,
+      healthy: !this.ledger.corrupted && !this.frozen && this.fencedOpIds.size === 0 && diag.invariantHolds,
+      warnings: extraWarnings
+    };
+  }
+  getAuditLog(limit = 50) {
+    return this.ledger.operations.slice(-limit);
+  }
+  // ==========================================
+  // INTERNAL HELPERS
+  // ==========================================
+  sanitizeDisplayName(name) {
+    const trimmed = name.trim().replace(/§[0-9a-fk-or]/gi, "");
+    const clean2 = trimmed.length > 0 ? trimmed : "Unknown";
+    return clean2.slice(0, this.config.maxDisplayNameLength);
+  }
+  generateOpId(type) {
+    return `op_${type.toLowerCase()}_${Date.now()}_${++this.opSeq}`;
+  }
+  generateLotId() {
+    return `lot_${Date.now()}_${++this.lotSeq}`;
+  }
+  generateRecoveryId() {
+    return `rec_${Date.now()}_${++this.recSeq}`;
+  }
+};
+
+// server-addons/economy/src/runtime/storage.ts
+import { world as world13 } from "@minecraft/server";
+var WorldStoragePort = class _WorldStoragePort {
+  static PREFIX = "bedrock_econ:shard:";
+  static INDEX_KEY = "bedrock_econ:shard_index";
+  static INDEX_MODE_KEY = "bedrock_econ:storage_index_mode";
+  static MAX_SHARD_BYTES = 3e4;
+  static getUtf8Bytes(str) {
+    let bytes = 0;
+    for (let i = 0; i < str.length; i++) {
+      const code = str.charCodeAt(i);
+      if (code <= 127) {
+        bytes += 1;
+      } else if (code <= 2047) {
+        bytes += 2;
+      } else if (code >= 55296 && code <= 56319) {
+        const next = str.charCodeAt(i + 1);
+        if (next >= 56320 && next <= 57343) {
+          bytes += 4;
+          i++;
+        } else bytes += 3;
+      } else {
+        bytes += 3;
+      }
+    }
+    return bytes;
+  }
+  validateKey(key) {
+    if (typeof key !== "string" || key.length === 0) {
+      throw new Error("Storage key must be a non-empty string");
+    }
+    if (key.includes("\0")) {
+      throw new Error(`Storage key '${key}' contains invalid characters`);
+    }
+  }
+  getIndex() {
+    const raw = world13.getDynamicProperty(_WorldStoragePort.INDEX_KEY);
+    if (raw === void 0 || raw === null) return [];
+    if (typeof raw !== "string") {
+      throw new Error(`Corrupted index property for ${_WorldStoragePort.INDEX_KEY}`);
+    }
+    try {
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) {
+        throw new Error("Index JSON root is not an array");
+      }
+      if (parsed.some((k) => typeof k !== "string" || !k || k.includes("\0")) || new Set(parsed).size !== parsed.length) {
+        throw new Error("Invalid or duplicate shard index keys");
+      }
+      return parsed;
+    } catch (err) {
+      throw new Error(`Corrupted shard index in world storage, failing closed: ${err}`);
+    }
+  }
+  saveIndex(keys) {
+    const serialized = JSON.stringify(keys);
+    const bytes = _WorldStoragePort.getUtf8Bytes(serialized);
+    if (bytes > _WorldStoragePort.MAX_SHARD_BYTES) {
+      throw new Error(`Shard index exceeds ${_WorldStoragePort.MAX_SHARD_BYTES} byte limit (${bytes} bytes)`);
+    }
+    world13.setDynamicProperty(_WorldStoragePort.INDEX_KEY, serialized);
+  }
+  /** Bedrock already persists and enumerates property names. A single JSON
+   * duplicate of all COW keys hits30KB long before the ledger itself is full.
+   * Legacy indexes are validated before adopting native enumeration, not erased. */
+  nativeIndexAvailable() {
+    const mode = world13.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY);
+    if (mode !== void 0 && mode !== "native-v1") throw new Error("Unsupported storage index mode");
+    const available = typeof world13.getDynamicPropertyIds === "function";
+    if (mode === "native-v1") {
+      if (!available) throw new Error("Native storage enumeration is required for this world");
+      return true;
+    }
+    this.getIndex();
+    return available;
+  }
+  publishNativeIndexMode() {
+    if (world13.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY) === "native-v1") return;
+    world13.setDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY, "native-v1");
+    if (world13.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY) !== "native-v1") throw new Error("Storage index mode publication unverified");
+  }
+  nativeKeys() {
+    const ids = world13.getDynamicPropertyIds();
+    if (!Array.isArray(ids) || ids.some((id) => typeof id !== "string" || !id || id.includes("\0")) || new Set(ids).size !== ids.length) throw new Error("Invalid native storage property enumeration");
+    return ids.filter((id) => id.startsWith(_WorldStoragePort.PREFIX)).map((id) => {
+      const key = id.slice(_WorldStoragePort.PREFIX.length);
+      this.validateKey(key);
+      return key;
+    });
+  }
+  loadShard(key) {
+    this.validateKey(key);
+    this.nativeIndexAvailable();
+    const val = world13.getDynamicProperty(_WorldStoragePort.PREFIX + key);
+    if (val === void 0) return null;
+    if (typeof val !== "string") throw new Error(`Corrupted non-string shard '${key}'`);
+    return val;
+  }
+  saveShard(key, data) {
+    this.validateKey(key);
+    if (typeof data !== "string") {
+      throw new Error(`Data for shard '${key}' must be a string`);
+    }
+    const bytes = _WorldStoragePort.getUtf8Bytes(data);
+    if (bytes > _WorldStoragePort.MAX_SHARD_BYTES) {
+      throw new Error(`Shard '${key}' exceeds ${_WorldStoragePort.MAX_SHARD_BYTES} UTF-8 byte limit (${bytes} bytes)`);
+    }
+    if (this.nativeIndexAvailable()) {
+      this.publishNativeIndexMode();
+      world13.setDynamicProperty(_WorldStoragePort.PREFIX + key, data);
+      return;
+    }
+    const index = this.getIndex();
+    if (!index.includes(key)) {
+      index.push(key);
+      if (_WorldStoragePort.getUtf8Bytes(JSON.stringify(index)) > _WorldStoragePort.MAX_SHARD_BYTES) {
+        throw new Error("Shard index capacity exhausted before write");
+      }
+    }
+    world13.setDynamicProperty(_WorldStoragePort.PREFIX + key, data);
+    if (!this.getIndex().includes(key)) {
+      this.saveIndex(index);
+    }
+  }
+  deleteShard(key) {
+    this.validateKey(key);
+    if (this.nativeIndexAvailable()) {
+      this.publishNativeIndexMode();
+      world13.setDynamicProperty(_WorldStoragePort.PREFIX + key, void 0);
+      return;
+    }
+    const index = this.getIndex();
+    world13.setDynamicProperty(_WorldStoragePort.PREFIX + key, void 0);
+    if (index.includes(key)) {
+      const updated = index.filter((k) => k !== key);
+      this.saveIndex(updated);
+    }
+  }
+  listShardKeys(prefix) {
+    const index = this.nativeIndexAvailable() ? this.nativeKeys() : this.getIndex();
+    if (prefix === void 0 || prefix === null || prefix === "") {
+      return [...index];
+    }
+    if (typeof prefix !== "string") {
+      throw new Error("Storage key prefix must be a string");
+    }
+    return index.filter((k) => k.startsWith(prefix));
+  }
+};
+
+// server-addons/economy/src/runtime/inventory.ts
+import {
+  world as world14,
+  system as system11,
+  ItemStack as ItemStack6
+} from "@minecraft/server";
+var MinecraftInventory = class {
+  activeBindings = /* @__PURE__ */ new Map();
+  getPlayer(holderId) {
+    if (!holderId || typeof holderId !== "string") {
+      throw new Error("Invalid holderId: account ID must be a non-empty string");
+    }
+    const matching = [];
+    for (const p of world14.getAllPlayers()) {
+      if (p.getDynamicProperty("bedrock_econ:account_id") === holderId) {
+        matching.push(p);
+      }
+    }
+    if (matching.length === 0) {
+      throw new Error(`Player with account ID ${holderId} not found`);
+    }
+    if (matching.length > 1) {
+      throw new Error(`Duplicate players found for account ID ${holderId}`);
+    }
+    const player = matching[0];
+    const worldPlayerId = world14.getDynamicProperty(`bedrock_econ:account_binding:${holderId}`);
+    if (typeof worldPlayerId === "string" && worldPlayerId !== player.id) {
+      throw new Error(`Conflicting world reverse binding for account ${holderId}`);
+    }
+    const worldAccountId = world14.getDynamicProperty(`bedrock_econ:player_binding:${player.id}`);
+    if (typeof worldAccountId === "string" && worldAccountId !== holderId) {
+      throw new Error(`Conflicting world reverse binding for player ${player.id}`);
+    }
+    return player;
+  }
+  isOrdinaryDiamond(item2) {
+    if (!item2 || item2.typeId !== "minecraft:diamond") return false;
+    if (item2.nameTag !== void 0 && item2.nameTag !== "") return false;
+    const lore = item2.getLore();
+    if (lore && lore.length > 0) return false;
+    const dpIds = item2.getDynamicPropertyIds();
+    if (dpIds && dpIds.length > 0) return false;
+    const enchantComp = item2.getComponent("enchantable");
+    if (enchantComp && typeof enchantComp.getEnchantments === "function") {
+      const enchants = enchantComp.getEnchantments();
+      if (enchants && enchants.length > 0) return false;
+    }
+    const durabilityComp = item2.getComponent("durability");
+    if (durabilityComp && typeof durabilityComp.damage === "number" && durabilityComp.damage > 0) return false;
+    return true;
+  }
+  selectStack(holderId, slot) {
+    const player = this.getPlayer(holderId);
+    const inv = player.getComponent("inventory");
+    if (!inv || !inv.container) throw new Error("Player inventory container unavailable");
+    if (slot < 0 || slot >= inv.container.size) {
+      throw new Error(`Invalid slot index ${slot}`);
+    }
+    const item2 = inv.container.getItem(slot);
+    if (!item2) throw new Error(`No item at slot ${slot}`);
+    const handle = item2.clone();
+    this.activeBindings.set(holderId, {
+      slot,
+      tick: system11.currentTick,
+      handle
+    });
+    return handle;
+  }
+  isSupportedItem(item2) {
+    if (!item2 || item2.typeId === "minecraft:air") {
+      return { supported: false, reason: "Air or empty item is not supported" };
+    }
+    if (item2.typeId.includes("shulker_box") || item2.typeId.includes("bundle")) {
+      return { supported: false, reason: "Nested containers (all shulker boxes and bundles, including empty ones) are not qualified for listing" };
+    }
+    return { supported: true };
+  }
+  createPreview(item2) {
+    const durability = item2.getComponent("durability");
+    const enchantable = item2.getComponent("enchantable");
+    let enchants;
+    if (enchantable && typeof enchantable.getEnchantments === "function") {
+      enchants = enchantable.getEnchantments().map((e) => {
+        const typeId = e?.type?.id ?? "unknown";
+        return `${typeId}:${e.level}`;
+      });
+    }
+    return {
+      typeId: item2.typeId,
+      nameTag: item2.nameTag,
+      amount: item2.amount,
+      damage: durability ? durability.damage : void 0,
+      enchantmentsSummary: enchants,
+      lore: item2.getLore()
+    };
+  }
+  getAvailableCapacity(holderId, itemTemplate, requestedCount) {
+    const player = this.getPlayer(holderId);
+    const inv = player.getComponent("inventory");
+    if (!inv || !inv.container) return 0;
+    const maxStack = itemTemplate.maxAmount || 64;
+    let space = 0;
+    for (let i = 0; i < inv.container.size; i++) {
+      const item2 = inv.container.getItem(i);
+      if (!item2) {
+        space += maxStack;
+      } else if (item2.isStackableWith(itemTemplate)) {
+        space += Math.max(0, maxStack - item2.amount);
+      }
+      if (space >= requestedCount) return requestedCount;
+    }
+    return space;
+  }
+  getDiamondCapacity(holderId) {
+    const player = this.getPlayer(holderId);
+    const inv = player.getComponent("inventory");
+    if (!inv || !inv.container) return 0;
+    let space = 0;
+    for (let i = 0; i < inv.container.size; i++) {
+      const item2 = inv.container.getItem(i);
+      if (!item2) {
+        space += 64;
+      } else if (this.isOrdinaryDiamond(item2)) {
+        space += Math.max(0, 64 - item2.amount);
+      }
+    }
+    return space;
+  }
+  countDiamonds(holderId) {
+    const player = this.getPlayer(holderId);
+    const inv = player.getComponent("inventory");
+    if (!inv || !inv.container) return 0;
+    let count = 0;
+    for (let i = 0; i < inv.container.size; i++) {
+      const item2 = inv.container.getItem(i);
+      if (item2 && this.isOrdinaryDiamond(item2)) {
+        count += item2.amount;
+      }
+    }
+    return count;
+  }
+  removeDiamonds(holderId, count) {
+    if (count <= 0) return { success: true, removedCount: 0 };
+    const player = this.getPlayer(holderId);
+    const inv = player.getComponent("inventory");
+    if (!inv || !inv.container) return { success: false, removedCount: 0 };
+    if (this.countDiamonds(holderId) < count) {
+      return { success: false, removedCount: 0 };
+    }
+    let remaining = count;
+    for (let i = 0; i < inv.container.size && remaining > 0; i++) {
+      const item2 = inv.container.getItem(i);
+      if (item2 && this.isOrdinaryDiamond(item2)) {
+        if (item2.amount <= remaining) {
+          remaining -= item2.amount;
+          inv.container.setItem(i, void 0);
+        } else {
+          item2.amount -= remaining;
+          inv.container.setItem(i, item2);
+          remaining = 0;
+        }
+      }
+    }
+    return { success: remaining === 0, removedCount: count - remaining };
+  }
+  addDiamonds(holderId, count) {
+    if (count <= 0) return { success: true, addedCount: 0 };
+    if (this.getDiamondCapacity(holderId) < count) {
+      return { success: false, addedCount: 0 };
+    }
+    const player = this.getPlayer(holderId);
+    const inv = player.getComponent("inventory");
+    if (!inv || !inv.container) return { success: false, addedCount: 0 };
+    let remaining = count;
+    while (remaining > 0) {
+      const chunk = Math.min(remaining, 64);
+      const stack = new ItemStack6("minecraft:diamond", chunk);
+      const rem = inv.container.addItem(stack);
+      if (rem && rem.amount > 0) {
+        remaining -= chunk - rem.amount;
+        break;
+      }
+      remaining -= chunk;
+    }
+    return { success: remaining === 0, addedCount: count - remaining };
+  }
+  hasItem(holderId, itemMatcher, count) {
+    if (count <= 0) return true;
+    const player = this.getPlayer(holderId);
+    const inv = player.getComponent("inventory");
+    if (!inv || !inv.container) return false;
+    const binding = this.activeBindings.get(holderId);
+    if (binding && binding.tick === system11.currentTick && itemMatcher(binding.handle)) {
+      const actual = inv.container.getItem(binding.slot);
+      if (actual && (actual.isStackableWith(binding.handle) || actual.maxAmount === 1 && actual.typeId === binding.handle.typeId) && actual.amount >= count) {
+        return true;
+      }
+    }
+    let total = 0;
+    for (let i = 0; i < inv.container.size; i++) {
+      const item2 = inv.container.getItem(i);
+      if (item2 && itemMatcher(item2)) {
+        total += item2.amount;
+        if (total >= count) return true;
+      }
+    }
+    return false;
+  }
+  removeItem(holderId, matcherOrSlot, count) {
+    if (count <= 0) {
+      return { success: false, errorReason: "INVALID_COUNT" };
+    }
+    const player = this.getPlayer(holderId);
+    const inv = player.getComponent("inventory");
+    if (!inv || !inv.container) {
+      return { success: false, errorReason: "INVENTORY_UNAVAILABLE" };
+    }
+    let targetSlot = -1;
+    let expectedHandle;
+    if (typeof matcherOrSlot === "number") {
+      targetSlot = matcherOrSlot;
+    } else {
+      const binding = this.activeBindings.get(holderId);
+      if (!binding) {
+        return { success: false, errorReason: "NO_ACTIVE_BINDING" };
+      }
+      if (binding.tick !== system11.currentTick) {
+        this.activeBindings.delete(holderId);
+        return { success: false, errorReason: "SELECTION_EXPIRED" };
+      }
+      if (!matcherOrSlot(binding.handle)) {
+        return { success: false, errorReason: "MATCHER_MISMATCH" };
+      }
+      targetSlot = binding.slot;
+      expectedHandle = binding.handle;
+    }
+    this.activeBindings.delete(holderId);
+    if (targetSlot < 0 || targetSlot >= inv.container.size) {
+      return { success: false, errorReason: "ITEM_NOT_FOUND" };
+    }
+    const currentStack = inv.container.getItem(targetSlot);
+    if (!currentStack) {
+      return { success: false, errorReason: "SLOT_EMPTY" };
+    }
+    if (expectedHandle) {
+      if (currentStack.typeId !== expectedHandle.typeId || !currentStack.isStackableWith(expectedHandle) && currentStack.maxAmount !== 1) {
+        return { success: false, errorReason: "SLOT_MUTATED" };
+      }
+    }
+    if (currentStack.amount < count) {
+      return { success: false, errorReason: "INSUFFICIENT_ITEMS" };
+    }
+    const removedPayload = currentStack.clone();
+    removedPayload.amount = count;
+    if (currentStack.amount === count) {
+      inv.container.setItem(targetSlot, void 0);
+    } else {
+      currentStack.amount -= count;
+      inv.container.setItem(targetSlot, currentStack);
+    }
+    return { success: true, item: removedPayload };
+  }
+  addItem(holderId, item2) {
+    if (!item2 || item2.amount <= 0) {
+      return { success: true, overflowCount: 0, deliveredCount: 0, remainderCount: 0, ambiguous: false };
+    }
+    const player = this.getPlayer(holderId);
+    const inv = player.getComponent("inventory");
+    if (!inv || !inv.container) {
+      return {
+        success: false,
+        overflowCount: item2.amount,
+        deliveredCount: 0,
+        remainderCount: item2.amount,
+        remainderItem: item2.clone(),
+        ambiguous: false
+      };
+    }
+    const original = item2.amount;
+    const capacity = this.getAvailableCapacity(holderId, item2, original);
+    if (capacity === 0) {
+      return {
+        success: false,
+        overflowCount: original,
+        deliveredCount: 0,
+        remainderCount: original,
+        remainderItem: item2.clone(),
+        ambiguous: false
+      };
+    }
+    try {
+      const toAdd = item2.clone();
+      const remainder = inv.container.addItem(toAdd);
+      if (!remainder || remainder.amount === 0) {
+        return {
+          success: true,
+          overflowCount: 0,
+          deliveredCount: original,
+          remainderCount: 0,
+          ambiguous: false
+        };
+      }
+      const remCount = remainder.amount;
+      const delivered = original - remCount;
+      return {
+        success: false,
+        overflowCount: remCount,
+        deliveredCount: delivered,
+        remainderCount: remCount,
+        remainderItem: remainder.clone(),
+        ambiguous: false
+      };
+    } catch (err) {
+      return {
+        success: false,
+        overflowCount: original,
+        deliveredCount: 0,
+        remainderCount: original,
+        remainderItem: item2.clone(),
+        errorReason: err instanceof Error ? err.message : String(err),
+        ambiguous: true
+      };
+    }
+  }
+};
+
+// reviews/bank-wall-screens-2026-10-28/native_probe.ts
+var wait = (ticks) => new Promise((r) => system12.runTimeout(r, ticks));
+var assert = (value, message) => {
+  if (!value) throw Error(message);
+};
+system12.run(async () => {
+  const receipt = { probe: "bank-wall-screens-v1", status: "FAIL", checks: {}, errors: [], clientRenderingQualified: false };
+  let player, controller;
+  try {
+    const dimension = world15.getDimension("minecraft:overworld"), origin = { x: 10, y: 80, z: 10 };
+    await world15.tickingAreaManager.createTickingArea("wall_screens", { dimension, from: { x: 0, y: 64, z: 0 }, to: { x: 63, y: 127, z: 63 } });
+    await wait(3);
+    world15.structureManager.place("migration:bank_before", dimension, origin, { includeEntities: false });
+    const previous = { cx: 26, cz: 28, origin, dimension: dimension.id, structureHash: "66b94034a582b124c6fd75f362f86b37d46251872d95e892b387a78b9edb44e2", bounds: { min: { x: 8, y: 74, z: 8 }, max: { x: 44, y: 113, z: 48 } } };
+    world15.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(previous));
+    world15.setDynamicProperty("bedrock_econ:maintenance_mode", true);
+    const state = updateBankPresentation(previous, BANK_LAYOUT.structureHash, dimension), runtime = createBankRuntime(BANK_LAYOUT);
+    assert(BANK_LAYOUT.terminals.length === 112, "Expected112screen cells");
+    for (const cell of BANK_LAYOUT.terminals) {
+      const block = dimension.getBlock({ x: origin.x + cell.x, y: origin.y + cell.y, z: origin.z + cell.z });
+      assert(block?.typeId === cell.typeId && runtime.isTerminal(block), "Every actual screen cell is interactive");
+    }
+    assert(!runtime.isTerminal(dimension.getBlock({ x: 0, y: 80, z: 0 })), "Unregistered surface rejected");
+    receipt.checks.actualScreenAsset112Cells = true;
+    updateBankPresentation(state, BANK_LAYOUT.structureHash, dimension);
+    runtime.refreshDisplays();
+    assert(dimension.getEntities({ type: "economy:teller" }).length === 5, "Five tellers preserved");
+    let claimReady = false;
+    system12.afterEvents.scriptEventReceive.subscribe((event) => {
+      if (event.id === "economy:bank_protection_ack") {
+        const data = JSON.parse(event.message);
+        if (data.addon === "landclaim" && data.ready) claimReady = true;
+      }
+    });
+    requestBankProtection(state, true, BANK_LAYOUT);
+    await wait(8);
+    assert(claimReady, "Actual Land Claim bridge accepts112exactscreenfixtures");
+    receipt.checks.screenMigrationAndReload = true;
+    player = gameTest.spawnSimulatedPlayer({ dimension, x: 26, y: 81, z: 30 }, "ScreensViewer", GameMode.Creative);
+    await wait(2);
+    const engine = new EconomyEngine(new WorldStoragePort(), {}, new MinecraftInventory(), { storageBackend: "cow" });
+    assert(engine.initialize().ok, "Screen engine initializes");
+    const platform = { engine, bank: runtime, account: () => {
+      throw Error("Read-only screen cannot create account");
+    } };
+    controller = new BankWallScreenController();
+    controller.refresh(platform, [player]);
+    controller.refresh(platform, [player]);
+    const shapes = world15.primitiveShapesManager.getShapes();
+    assert(shapes.length === 3, "Exactly3nativewalltexts");
+    for (const shape of shapes) assert(shape.useRotation && shape.depthTest && !shape.textBackfaceVisible && shape.scale > 0, "Nativewallfixedshapeproperties");
+    receipt.observed = shapes.map((s) => ({ text: s.text, rotation: s.rotation, scale: s.scale, location: s.location }));
+    controller.clear();
+    assert(world15.primitiveShapesManager.getShapes().length === 0, "Owned shapes removed");
+    controller.refresh(platform, [player]);
+    assert(world15.primitiveShapesManager.getShapes().length === 3, "Reloadreconciles3shapes");
+    receipt.checks.nativeWallFixedPrimitives = true;
+    receipt.status = "PASS";
+  } catch (error) {
+    receipt.errors.push(String(error));
+  } finally {
+    try {
+      controller?.clear();
+      player?.disconnect();
+    } catch {
+    }
+    console.warn("[ECONOMY_RECEIPT]" + JSON.stringify(receipt));
+  }
+});

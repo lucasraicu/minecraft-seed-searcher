@@ -1,0 +1,93 @@
+{
+  "status": "Approved bank design amended by user:20stalls,3dedicateddoublechests each; plan updated, notimplemented",
+  "reviewers": [
+    {
+      "id": "223d265e5df8",
+      "scope": "Accounting/schema/recovery",
+      "model": "gemini-3.8-flash-high",
+      "effort": "high",
+      "state": "succeeded",
+      "process_exit": 0,
+      "denied_actions": []
+    },
+    {
+      "id": "65186245358c",
+      "scope": "Layout/protection/deployment",
+      "model": "gemini-3.8-flash-high",
+      "effort": "high",
+      "state": "succeeded",
+      "process_exit": 0,
+      "denied_actions": []
+    }
+  ],
+  "input_preflight_failures": [
+    {
+      "id": "b01f57230113",
+      "reason": "context >30000bytes; no model review performed"
+    },
+    {
+      "id": "03b0cf2720c7",
+      "reason": "context >30000bytes; no model review performed"
+    }
+  ],
+  "accepted": [
+    "Sum available+pending for invariant, ranking and combined account cap.",
+    "Explicit schema1 migration; strict validation on new records.",
+    "Account-locked durable idempotent physical bank collection; no minting or reserve changes.",
+    "One versioned upstairs coordinate map across all survey/commission/storage/protection paths.",
+    "Survey actual upstairs room and safe public return point; locked door alone insufficient.",
+    "Qualify raw stock access denial, bank claim public menus, grave addon exclusion and bounded chunk availability."
+  ],
+  "resolved_policies": [
+    "Existing coins stay available; migration pending starts0.",
+    "AdminGive adds available; previewed AdminTake removes available then pending with existing reserve rules.",
+    "Proven-remainder full-inventory delivery can remain completed sale; ambiguous incidents gate collection pending proof, not blanket automatic refund or universal quarantine freeze.",
+    "Existing pending amount remains a conserved liability; no unsupported world+ledger atomicity promise."
+  ],
+  "rejected_or_corrected": [
+    "Worker assumed bank footprint spans4-9 chunks; exact count depends geometry/alignment and cannot be reused.",
+    "Undefined container does not establish silent item loss; inspect failure and readiness behavior.",
+    "Staff guard applies to nonstaff players, not teleporting arbitrary entities or blocking server-console authority.",
+    "Do not auto-restore old backup after new trades; enter maintenance and investigate.",
+    "116 existing gameplay tests do not verify this pending redesign; other build checks separate.",
+    "No reliable wall-clock ETA from worker day estimates."
+  ],
+  "writer": {
+    "id": "9a5001ef3b7d",
+    "role": "tool-free draft only",
+    "model": "gemini-3.8-flash-high",
+    "effort": "high",
+    "state": "failed",
+    "provider_status": "SUCCESS",
+    "process_exit": 0,
+    "denied_actions": [],
+    "bridge_error": "Required response evidence is missing",
+    "integration": "Returned draft manually reviewed and corrected; not reported as worker success."
+  },
+  "implementation": "none",
+  "live_server": "unchanged; restart held; truthful admin-error patch staged/not deployed",
+  "manual_draft_corrections": [
+    "Replaced insufficient divisibility-by-ten test with exact supply=10*reserve invariant.",
+    "Removed atomic migration/double-minting guarantees.",
+    "Corrected generator direction: bank-layout.json AND runtime/layout.ts are generated; introduce authoring input rather than hand-edit generated outputs.",
+    "Structure hash changes only for actual asset bytes; layout/overlay separately versioned.",
+    "Removed invented rich-presence/chat-tag scope and marked protection module as proposed new file.",
+    "Moved staged placement-feedback patch to actual admin_ui.ts ownership.",
+    "Preserve necessary global read-only faults; avoid unconditional freezes on ordinary buyer inventory recovery.",
+    "Explicit safe rollback boundary, stock migration receipts, duplicate-claim/race/admin/cap tests, package deliverables and human acceptance."
+  ],
+  "plan_path": "reviews/addon-remediation-2026-10-24/BANK_IMPLEMENTATION_PLAN.md",
+  "approval_quote": "I like this plan. Let's have 25 player stalls.",
+  "container_recommendation": {
+    "stall_blocks": 20,
+    "double_chests_per_stall": 3,
+    "double_chest_units": 60,
+    "native_chest_halves": 120,
+    "slots_per_stall": 162,
+    "physical_slots": 3240,
+    "active_listing_limit_per_stall": 10,
+    "active_listing_limit_total": 200
+  },
+  "latest_change_quote": "or scratch that lets do 3 double chests per player stall, and lets have 20 stalls",
+  "custom_blocks_revision": "BANK_CUSTOM_BLOCKS_AND_STORAGE_REVISION.json"
+}

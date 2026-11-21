@@ -1,0 +1,1289 @@
+{
+  "inputs": {
+    "server-addons/economy/src/core/financial_state.ts": {
+      "bytes": 4105,
+      "imports": [],
+      "format": "esm"
+    },
+    "server-addons/economy/src/core/lottery_schedule.ts": {
+      "bytes": 25645,
+      "imports": [],
+      "format": "esm"
+    },
+    "server-addons/economy/src/core/auction_calendar.ts": {
+      "bytes": 9035,
+      "imports": [
+        {
+          "path": "server-addons/economy/src/core/lottery_schedule.ts",
+          "kind": "import-statement",
+          "original": "./lottery_schedule.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/src/core/ledger.ts": {
+      "bytes": 10406,
+      "imports": [
+        {
+          "path": "server-addons/economy/src/core/financial_state.ts",
+          "kind": "import-statement",
+          "original": "./financial_state.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/auction_calendar.ts",
+          "kind": "import-statement",
+          "original": "./auction_calendar.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/src/core/types.ts": {
+      "bytes": 11576,
+      "imports": [],
+      "format": "esm"
+    },
+    "server-addons/economy/src/core/locks.ts": {
+      "bytes": 1770,
+      "imports": [
+        {
+          "path": "server-addons/economy/src/core/types.ts",
+          "kind": "import-statement",
+          "original": "./types.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/src/core/ports.ts": {
+      "bytes": 4232,
+      "imports": [],
+      "format": "esm"
+    },
+    "server-addons/economy/src/core/cow_runtime.mjs": {
+      "bytes": 161024,
+      "imports": [],
+      "format": "esm"
+    },
+    "server-addons/economy/src/core/cow_storage.ts": {
+      "bytes": 14197,
+      "imports": [
+        {
+          "path": "server-addons/economy/src/core/types.ts",
+          "kind": "import-statement",
+          "original": "./types.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/cow_runtime.mjs",
+          "kind": "import-statement",
+          "original": "./cow_runtime.mjs"
+        },
+        {
+          "path": "server-addons/economy/src/core/financial_state.ts",
+          "kind": "import-statement",
+          "original": "./financial_state.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/auction_calendar.ts",
+          "kind": "import-statement",
+          "original": "./auction_calendar.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/src/core/sale_receipts.ts": {
+      "bytes": 3554,
+      "imports": [
+        {
+          "path": "server-addons/economy/src/core/financial_state.ts",
+          "kind": "import-statement",
+          "original": "./financial_state.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/src/core/storage.ts": {
+      "bytes": 31796,
+      "imports": [
+        {
+          "path": "server-addons/economy/src/core/types.ts",
+          "kind": "import-statement",
+          "original": "./types.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/cow_storage.ts",
+          "kind": "import-statement",
+          "original": "./cow_storage.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/sale_receipts.ts",
+          "kind": "import-statement",
+          "original": "./sale_receipts.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/src/core/fee_policy.ts": {
+      "bytes": 32151,
+      "imports": [],
+      "format": "esm"
+    },
+    "server-addons/economy/src/core/fee_router.ts": {
+      "bytes": 1499,
+      "imports": [
+        {
+          "path": "server-addons/economy/src/core/financial_state.ts",
+          "kind": "import-statement",
+          "original": "./financial_state.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/lottery_schedule.ts",
+          "kind": "import-statement",
+          "original": "./lottery_schedule.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/src/core/engine.ts": {
+      "bytes": 122080,
+      "imports": [
+        {
+          "path": "server-addons/economy/src/core/ledger.ts",
+          "kind": "import-statement",
+          "original": "./ledger.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/locks.ts",
+          "kind": "import-statement",
+          "original": "./locks.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/ports.ts",
+          "kind": "import-statement",
+          "original": "./ports.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/storage.ts",
+          "kind": "import-statement",
+          "original": "./storage.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/fee_policy.ts",
+          "kind": "import-statement",
+          "original": "./fee_policy.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/sale_receipts.ts",
+          "kind": "import-statement",
+          "original": "./sale_receipts.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/financial_state.ts",
+          "kind": "import-statement",
+          "original": "./financial_state.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/fee_router.ts",
+          "kind": "import-statement",
+          "original": "./fee_router.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/fee_router.ts",
+          "kind": "import-statement",
+          "original": "./fee_router.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/lottery_schedule.ts",
+          "kind": "import-statement",
+          "original": "./lottery_schedule.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/auction_calendar.ts",
+          "kind": "import-statement",
+          "original": "./auction_calendar.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/types.ts",
+          "kind": "import-statement",
+          "original": "./types.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/src/runtime/storage.ts": {
+      "bytes": 6104,
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../core/ports.js",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/src/runtime/inventory.ts": {
+      "bytes": 13436,
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../core/ports.js",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../core/types.js",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/src/runtime/owned_combat_effects.ts": {
+      "bytes": 6777,
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/src/runtime/streak_passives.ts": {
+      "bytes": 1135,
+      "imports": [
+        {
+          "path": "server-addons/economy/src/runtime/owned_combat_effects.ts",
+          "kind": "import-statement",
+          "original": "./owned_combat_effects.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/src/core/combat_encounters.ts": {
+      "bytes": 2005,
+      "imports": [],
+      "format": "esm"
+    },
+    "server-addons/economy/src/core/phoenix_recovery.ts": {
+      "bytes": 4754,
+      "imports": [
+        {
+          "path": "./financial_gateway.js",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/src/core/combat_trophies.ts": {
+      "bytes": 4623,
+      "imports": [
+        {
+          "path": "./financial_gateway.js",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/src/core/bounty_engine.ts": {
+      "bytes": 41821,
+      "imports": [
+        {
+          "path": "server-addons/economy/src/core/lottery_schedule.ts",
+          "kind": "import-statement",
+          "original": "./lottery_schedule.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/src/runtime/item_fingerprint.ts": {
+      "bytes": 1170,
+      "imports": [
+        {
+          "path": "server-addons/economy/src/core/storage.ts",
+          "kind": "import-statement",
+          "original": "../core/storage.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/src/runtime/combat_trophies.ts": {
+      "bytes": 2475,
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "server-addons/economy/src/core/bounty_engine.ts",
+          "kind": "import-statement",
+          "original": "../core/bounty_engine.js"
+        },
+        {
+          "path": "server-addons/economy/src/runtime/item_fingerprint.ts",
+          "kind": "import-statement",
+          "original": "./item_fingerprint.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/src/core/financial_gateway.ts": {
+      "bytes": 11362,
+      "imports": [
+        {
+          "path": "server-addons/economy/src/core/financial_state.ts",
+          "kind": "import-statement",
+          "original": "./financial_state.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/fee_router.ts",
+          "kind": "import-statement",
+          "original": "./fee_router.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/src/core/treasury_policy.ts": {
+      "bytes": 1103,
+      "imports": [],
+      "format": "esm"
+    },
+    "server-addons/economy/src/core/royal_treasury.ts": {
+      "bytes": 39806,
+      "imports": [
+        {
+          "path": "server-addons/economy/src/core/treasury_policy.ts",
+          "kind": "import-statement",
+          "original": "./treasury_policy.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/lottery_schedule.ts",
+          "kind": "import-statement",
+          "original": "./lottery_schedule.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/src/core/mega_lottery.ts": {
+      "bytes": 27073,
+      "imports": [
+        {
+          "path": "server-addons/economy/src/core/lottery_schedule.ts",
+          "kind": "import-statement",
+          "original": "./lottery_schedule.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/royal_treasury.ts",
+          "kind": "import-statement",
+          "original": "./royal_treasury.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/src/core/lottery_services.ts": {
+      "bytes": 12977,
+      "imports": [
+        {
+          "path": "server-addons/economy/src/core/financial_gateway.ts",
+          "kind": "import-statement",
+          "original": "./financial_gateway.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/financial_state.ts",
+          "kind": "import-statement",
+          "original": "./financial_state.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/lottery_schedule.ts",
+          "kind": "import-statement",
+          "original": "./lottery_schedule.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/mega_lottery.ts",
+          "kind": "import-statement",
+          "original": "./mega_lottery.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/src/core/combat_effects.ts": {
+      "bytes": 5688,
+      "imports": [
+        {
+          "path": "./financial_gateway.js",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/src/runtime/combat_effects.ts": {
+      "bytes": 4393,
+      "imports": [
+        {
+          "path": "server-addons/economy/src/runtime/owned_combat_effects.ts",
+          "kind": "import-statement",
+          "original": "./owned_combat_effects.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/src/core/colosseum_engine.ts": {
+      "bytes": 31127,
+      "imports": [],
+      "format": "esm"
+    },
+    "server-addons/economy/src/core/streak_powers.ts": {
+      "bytes": 32231,
+      "imports": [],
+      "format": "esm"
+    },
+    "server-addons/economy/src/core/hunt_issuance.ts": {
+      "bytes": 12156,
+      "imports": [],
+      "format": "esm"
+    },
+    "server-addons/economy/src/core/combat_services.ts": {
+      "bytes": 38304,
+      "imports": [
+        {
+          "path": "server-addons/economy/src/core/combat_encounters.ts",
+          "kind": "import-statement",
+          "original": "./combat_encounters.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/combat_trophies.ts",
+          "kind": "import-statement",
+          "original": "./combat_trophies.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/combat_effects.ts",
+          "kind": "import-statement",
+          "original": "./combat_effects.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/financial_gateway.ts",
+          "kind": "import-statement",
+          "original": "./financial_gateway.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/financial_state.ts",
+          "kind": "import-statement",
+          "original": "./financial_state.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/bounty_engine.ts",
+          "kind": "import-statement",
+          "original": "./bounty_engine.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/colosseum_engine.ts",
+          "kind": "import-statement",
+          "original": "./colosseum_engine.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/streak_powers.ts",
+          "kind": "import-statement",
+          "original": "./streak_powers.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/lottery_services.ts",
+          "kind": "import-statement",
+          "original": "./lottery_services.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/hunt_issuance.ts",
+          "kind": "import-statement",
+          "original": "./hunt_issuance.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/src/gameplay/treasury_alerts.ts": {
+      "bytes": 1557,
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "server-addons/economy/src/core/treasury_policy.ts",
+          "kind": "import-statement",
+          "original": "../core/treasury_policy.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/src/core/pvp_policy.ts": {
+      "bytes": 1392,
+      "imports": [],
+      "format": "esm"
+    },
+    "server-addons/economy/src/runtime/tracker_compass.ts": {
+      "bytes": 49138,
+      "imports": [
+        {
+          "path": "server-addons/economy/src/core/royal_treasury.ts",
+          "kind": "import-statement",
+          "original": "../core/royal_treasury.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/bounty_engine.ts",
+          "kind": "import-statement",
+          "original": "../core/bounty_engine.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/src/gameplay/wealth_hud.ts": {
+      "bytes": 2533,
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/src/core/crown_rewards.ts": {
+      "bytes": 2893,
+      "imports": [
+        {
+          "path": "server-addons/economy/src/core/auction_calendar.ts",
+          "kind": "import-statement",
+          "original": "./auction_calendar.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/src/runtime/crown_items.ts": {
+      "bytes": 5575,
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "server-addons/economy/src/core/crown_rewards.ts",
+          "kind": "import-statement",
+          "original": "../core/crown_rewards.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/src/runtime/crown_delivery.ts": {
+      "bytes": 1552,
+      "imports": [
+        {
+          "path": "server-addons/economy/src/runtime/crown_items.ts",
+          "kind": "import-statement",
+          "original": "./crown_items.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/src/gameplay/bank_access.ts": {
+      "bytes": 2589,
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/src/gameplay/validation.ts": {
+      "bytes": 4513,
+      "imports": [],
+      "format": "esm"
+    },
+    "server-addons/economy/src/gameplay/crown_auction_ui.ts": {
+      "bytes": 13999,
+      "imports": [
+        {
+          "path": "@minecraft/server-ui",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "server-addons/economy/src/core/auction_calendar.ts",
+          "kind": "import-statement",
+          "original": "../core/auction_calendar.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/lottery_schedule.ts",
+          "kind": "import-statement",
+          "original": "../core/lottery_schedule.js"
+        },
+        {
+          "path": "server-addons/economy/src/gameplay/validation.ts",
+          "kind": "import-statement",
+          "original": "./validation.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/src/gameplay/crown_finance_adapter.ts": {
+      "bytes": 7089,
+      "imports": [
+        {
+          "path": "server-addons/economy/src/runtime/crown_delivery.ts",
+          "kind": "import-statement",
+          "original": "../runtime/crown_delivery.js"
+        },
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "server-addons/economy/src/gameplay/bank_access.ts",
+          "kind": "import-statement",
+          "original": "./bank_access.js"
+        },
+        {
+          "path": "server-addons/economy/src/gameplay/crown_auction_ui.ts",
+          "kind": "import-statement",
+          "original": "./crown_auction_ui.js"
+        },
+        {
+          "path": "server-addons/economy/src/runtime/crown_items.ts",
+          "kind": "import-statement",
+          "original": "../runtime/crown_items.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/src/gameplay/slayer_standings.ts": {
+      "bytes": 27856,
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server-ui",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "server-addons/economy/src/gameplay/validation.ts",
+          "kind": "import-statement",
+          "original": "./validation.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/src/gameplay/combat_ui.ts": {
+      "bytes": 43241,
+      "imports": [
+        {
+          "path": "@minecraft/server-ui",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "server-addons/economy/src/gameplay/validation.ts",
+          "kind": "import-statement",
+          "original": "./validation.js"
+        },
+        {
+          "path": "server-addons/economy/src/gameplay/slayer_standings.ts",
+          "kind": "import-statement",
+          "original": "./slayer_standings.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/royal_treasury.ts",
+          "kind": "import-statement",
+          "original": "../core/royal_treasury.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/bounty_engine.ts",
+          "kind": "import-statement",
+          "original": "../core/bounty_engine.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/colosseum_engine.ts",
+          "kind": "import-statement",
+          "original": "../core/colosseum_engine.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/mega_lottery.ts",
+          "kind": "import-statement",
+          "original": "../core/mega_lottery.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/src/gameplay/financial_gameplay.ts": {
+      "bytes": 51006,
+      "imports": [
+        {
+          "path": "server-addons/economy/src/runtime/streak_passives.ts",
+          "kind": "import-statement",
+          "original": "../runtime/streak_passives.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/combat_encounters.ts",
+          "kind": "import-statement",
+          "original": "../core/combat_encounters.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/phoenix_recovery.ts",
+          "kind": "import-statement",
+          "original": "../core/phoenix_recovery.js"
+        },
+        {
+          "path": "server-addons/economy/src/runtime/owned_combat_effects.ts",
+          "kind": "import-statement",
+          "original": "../runtime/owned_combat_effects.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/combat_trophies.ts",
+          "kind": "import-statement",
+          "original": "../core/combat_trophies.js"
+        },
+        {
+          "path": "server-addons/economy/src/runtime/combat_trophies.ts",
+          "kind": "import-statement",
+          "original": "../runtime/combat_trophies.js"
+        },
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server-ui",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "server-addons/economy/src/core/financial_gateway.ts",
+          "kind": "import-statement",
+          "original": "../core/financial_gateway.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/lottery_services.ts",
+          "kind": "import-statement",
+          "original": "../core/lottery_services.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/combat_effects.ts",
+          "kind": "import-statement",
+          "original": "../core/combat_effects.js"
+        },
+        {
+          "path": "server-addons/economy/src/runtime/combat_effects.ts",
+          "kind": "import-statement",
+          "original": "../runtime/combat_effects.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/combat_services.ts",
+          "kind": "import-statement",
+          "original": "../core/combat_services.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/colosseum_engine.ts",
+          "kind": "import-statement",
+          "original": "../core/colosseum_engine.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/treasury_policy.ts",
+          "kind": "import-statement",
+          "original": "../core/treasury_policy.js"
+        },
+        {
+          "path": "server-addons/economy/src/gameplay/treasury_alerts.ts",
+          "kind": "import-statement",
+          "original": "./treasury_alerts.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/hunt_issuance.ts",
+          "kind": "import-statement",
+          "original": "../core/hunt_issuance.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/pvp_policy.ts",
+          "kind": "import-statement",
+          "original": "../core/pvp_policy.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/bounty_engine.ts",
+          "kind": "import-statement",
+          "original": "../core/bounty_engine.js"
+        },
+        {
+          "path": "server-addons/economy/src/runtime/tracker_compass.ts",
+          "kind": "import-statement",
+          "original": "../runtime/tracker_compass.js"
+        },
+        {
+          "path": "server-addons/economy/src/gameplay/wealth_hud.ts",
+          "kind": "import-statement",
+          "original": "./wealth_hud.js"
+        },
+        {
+          "path": "server-addons/economy/src/gameplay/crown_finance_adapter.ts",
+          "kind": "import-statement",
+          "original": "./crown_finance_adapter.js"
+        },
+        {
+          "path": "server-addons/economy/src/gameplay/validation.ts",
+          "kind": "import-statement",
+          "original": "./validation.js"
+        },
+        {
+          "path": "server-addons/economy/src/gameplay/bank_access.ts",
+          "kind": "import-statement",
+          "original": "./bank_access.js"
+        },
+        {
+          "path": "server-addons/economy/src/gameplay/combat_ui.ts",
+          "kind": "import-statement",
+          "original": "./combat_ui.js"
+        },
+        {
+          "path": "server-addons/economy/src/gameplay/slayer_standings.ts",
+          "kind": "import-statement",
+          "original": "./slayer_standings.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/src/runtime/melee_evidence.ts": {
+      "bytes": 1983,
+      "imports": [],
+      "format": "esm"
+    },
+    "server-addons/economy/src/runtime/phoenix_interceptions.ts": {
+      "bytes": 1043,
+      "imports": [],
+      "format": "esm"
+    },
+    "server-addons/economy/src/gameplay/arena_checkpoint.ts": {
+      "bytes": 9736,
+      "imports": [],
+      "format": "esm"
+    },
+    "server-addons/economy/src/runtime/combat_recovery_store.ts": {
+      "bytes": 40875,
+      "imports": [],
+      "format": "esm"
+    },
+    "server-addons/economy/src/runtime/combat_runtime.ts": {
+      "bytes": 98122,
+      "imports": [
+        {
+          "path": "server-addons/economy/src/core/colosseum_engine.ts",
+          "kind": "import-statement",
+          "original": "../core/colosseum_engine.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/streak_powers.ts",
+          "kind": "import-statement",
+          "original": "../core/streak_powers.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/src/runtime/combat_lifecycle.ts": {
+      "bytes": 5246,
+      "imports": [
+        {
+          "path": "server-addons/economy/src/runtime/combat_recovery_store.ts",
+          "kind": "import-statement",
+          "original": "./combat_recovery_store.js"
+        },
+        {
+          "path": "server-addons/economy/src/runtime/combat_runtime.ts",
+          "kind": "import-statement",
+          "original": "./combat_runtime.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/src/gameplay/combat_integration.ts": {
+      "bytes": 56371,
+      "imports": [
+        {
+          "path": "server-addons/economy/src/runtime/melee_evidence.ts",
+          "kind": "import-statement",
+          "original": "../runtime/melee_evidence.js"
+        },
+        {
+          "path": "server-addons/economy/src/runtime/phoenix_interceptions.ts",
+          "kind": "import-statement",
+          "original": "../runtime/phoenix_interceptions.js"
+        },
+        {
+          "path": "server-addons/economy/src/gameplay/arena_checkpoint.ts",
+          "kind": "import-statement",
+          "original": "./arena_checkpoint.js"
+        },
+        {
+          "path": "server-addons/economy/src/runtime/owned_combat_effects.ts",
+          "kind": "import-statement",
+          "original": "../runtime/owned_combat_effects.js"
+        },
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "server-addons/economy/src/gameplay/financial_gameplay.ts",
+          "kind": "import-statement",
+          "original": "./financial_gameplay.js"
+        },
+        {
+          "path": "../core/colosseum_engine.js",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "server-addons/economy/src/runtime/storage.ts",
+          "kind": "import-statement",
+          "original": "../runtime/storage.js"
+        },
+        {
+          "path": "server-addons/economy/src/runtime/combat_lifecycle.ts",
+          "kind": "import-statement",
+          "original": "../runtime/combat_lifecycle.js"
+        },
+        {
+          "path": "server-addons/economy/src/runtime/combat_runtime.ts",
+          "kind": "import-statement",
+          "original": "../runtime/combat_runtime.js"
+        },
+        {
+          "path": "server-addons/economy/src/runtime/tracker_compass.ts",
+          "kind": "import-statement",
+          "original": "../runtime/tracker_compass.js"
+        },
+        {
+          "path": "server-addons/economy/src/core/bounty_engine.ts",
+          "kind": "import-statement",
+          "original": "../core/bounty_engine.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "server-addons/economy/tools/bedrock/native_arena_combat_probe.js": {
+      "bytes": 10637,
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server-gametest",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "server-addons/economy/src/core/engine.ts",
+          "kind": "import-statement",
+          "original": "../../src/core/engine.js"
+        },
+        {
+          "path": "server-addons/economy/src/runtime/storage.ts",
+          "kind": "import-statement",
+          "original": "../../src/runtime/storage.js"
+        },
+        {
+          "path": "server-addons/economy/src/runtime/inventory.ts",
+          "kind": "import-statement",
+          "original": "../../src/runtime/inventory.js"
+        },
+        {
+          "path": "server-addons/economy/src/gameplay/financial_gameplay.ts",
+          "kind": "import-statement",
+          "original": "../../src/gameplay/financial_gameplay.js"
+        },
+        {
+          "path": "server-addons/economy/src/gameplay/combat_integration.ts",
+          "kind": "import-statement",
+          "original": "../../src/gameplay/combat_integration.js"
+        }
+      ],
+      "format": "esm"
+    }
+  },
+  "outputs": {
+    "reviews/colosseum-fix-implementation-2026-10-26/native_arena_combat_bundle.js": {
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server-gametest",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server-ui",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server-ui",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server-ui",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server-ui",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "exports": [],
+      "entryPoint": "server-addons/economy/tools/bedrock/native_arena_combat_probe.js",
+      "inputs": {
+        "server-addons/economy/tools/bedrock/native_arena_combat_probe.js": {
+          "bytesInOutput": 11697
+        },
+        "server-addons/economy/src/core/financial_state.ts": {
+          "bytesInOutput": 3099
+        },
+        "server-addons/economy/src/core/lottery_schedule.ts": {
+          "bytesInOutput": 9282
+        },
+        "server-addons/economy/src/core/auction_calendar.ts": {
+          "bytesInOutput": 7619
+        },
+        "server-addons/economy/src/core/ledger.ts": {
+          "bytesInOutput": 8572
+        },
+        "server-addons/economy/src/core/types.ts": {
+          "bytesInOutput": 667
+        },
+        "server-addons/economy/src/core/locks.ts": {
+          "bytesInOutput": 1378
+        },
+        "server-addons/economy/src/core/ports.ts": {
+          "bytesInOutput": 205
+        },
+        "server-addons/economy/src/core/cow_runtime.mjs": {
+          "bytesInOutput": 160439
+        },
+        "server-addons/economy/src/core/cow_storage.ts": {
+          "bytesInOutput": 12105
+        },
+        "server-addons/economy/src/core/sale_receipts.ts": {
+          "bytesInOutput": 3260
+        },
+        "server-addons/economy/src/core/storage.ts": {
+          "bytesInOutput": 27193
+        },
+        "server-addons/economy/src/core/fee_policy.ts": {
+          "bytesInOutput": 7484
+        },
+        "server-addons/economy/src/core/fee_router.ts": {
+          "bytesInOutput": 1144
+        },
+        "server-addons/economy/src/core/engine.ts": {
+          "bytesInOutput": 114484
+        },
+        "server-addons/economy/src/runtime/storage.ts": {
+          "bytesInOutput": 5851
+        },
+        "server-addons/economy/src/runtime/inventory.ts": {
+          "bytesInOutput": 11686
+        },
+        "server-addons/economy/src/runtime/owned_combat_effects.ts": {
+          "bytesInOutput": 6116
+        },
+        "server-addons/economy/src/runtime/streak_passives.ts": {
+          "bytesInOutput": 978
+        },
+        "server-addons/economy/src/core/combat_encounters.ts": {
+          "bytesInOutput": 1726
+        },
+        "server-addons/economy/src/core/phoenix_recovery.ts": {
+          "bytesInOutput": 4356
+        },
+        "server-addons/economy/src/core/combat_trophies.ts": {
+          "bytesInOutput": 1810
+        },
+        "server-addons/economy/src/runtime/combat_trophies.ts": {
+          "bytesInOutput": 76
+        },
+        "server-addons/economy/src/core/bounty_engine.ts": {
+          "bytesInOutput": 2297
+        },
+        "server-addons/economy/src/gameplay/financial_gameplay.ts": {
+          "bytesInOutput": 31848
+        },
+        "server-addons/economy/src/core/financial_gateway.ts": {
+          "bytesInOutput": 10384
+        },
+        "server-addons/economy/src/core/treasury_policy.ts": {
+          "bytesInOutput": 883
+        },
+        "server-addons/economy/src/core/royal_treasury.ts": {
+          "bytesInOutput": 5075
+        },
+        "server-addons/economy/src/core/mega_lottery.ts": {
+          "bytesInOutput": 9664
+        },
+        "server-addons/economy/src/core/lottery_services.ts": {
+          "bytesInOutput": 11959
+        },
+        "server-addons/economy/src/core/combat_effects.ts": {
+          "bytesInOutput": 5084
+        },
+        "server-addons/economy/src/runtime/combat_effects.ts": {
+          "bytesInOutput": 3588
+        },
+        "server-addons/economy/src/core/colosseum_engine.ts": {
+          "bytesInOutput": 18673
+        },
+        "server-addons/economy/src/core/streak_powers.ts": {
+          "bytesInOutput": 16429
+        },
+        "server-addons/economy/src/core/hunt_issuance.ts": {
+          "bytesInOutput": 8673
+        },
+        "server-addons/economy/src/core/combat_services.ts": {
+          "bytesInOutput": 35906
+        },
+        "server-addons/economy/src/gameplay/treasury_alerts.ts": {
+          "bytesInOutput": 1234
+        },
+        "server-addons/economy/src/core/pvp_policy.ts": {
+          "bytesInOutput": 628
+        },
+        "server-addons/economy/src/runtime/tracker_compass.ts": {
+          "bytesInOutput": 9903
+        },
+        "server-addons/economy/src/gameplay/wealth_hud.ts": {
+          "bytesInOutput": 136
+        },
+        "server-addons/economy/src/runtime/crown_items.ts": {
+          "bytesInOutput": 94
+        },
+        "server-addons/economy/src/gameplay/crown_finance_adapter.ts": {
+          "bytesInOutput": 53
+        },
+        "server-addons/economy/src/gameplay/bank_access.ts": {
+          "bytesInOutput": 69
+        },
+        "server-addons/economy/src/gameplay/crown_auction_ui.ts": {
+          "bytesInOutput": 87
+        },
+        "server-addons/economy/src/gameplay/combat_ui.ts": {
+          "bytesInOutput": 150
+        },
+        "server-addons/economy/src/gameplay/slayer_standings.ts": {
+          "bytesInOutput": 736
+        },
+        "server-addons/economy/src/runtime/melee_evidence.ts": {
+          "bytesInOutput": 1682
+        },
+        "server-addons/economy/src/runtime/phoenix_interceptions.ts": {
+          "bytesInOutput": 806
+        },
+        "server-addons/economy/src/gameplay/arena_checkpoint.ts": {
+          "bytesInOutput": 8565
+        },
+        "server-addons/economy/src/gameplay/combat_integration.ts": {
+          "bytesInOutput": 45023
+        },
+        "server-addons/economy/src/runtime/combat_recovery_store.ts": {
+          "bytesInOutput": 29320
+        },
+        "server-addons/economy/src/runtime/combat_runtime.ts": {
+          "bytesInOutput": 75572
+        },
+        "server-addons/economy/src/runtime/combat_lifecycle.ts": {
+          "bytesInOutput": 3718
+        }
+      },
+      "bytes": 742527
+    }
+  }
+}

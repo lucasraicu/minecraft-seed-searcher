@@ -1,0 +1,1034 @@
+{
+  "status": "FAIL",
+  "run_id": "d21aeb285d97",
+  "image": {
+    "name": "bedrock-verification-poc:1.26.52.3",
+    "id": "sha256:cf479afd0ab8a8bb095f7aa71fd42064cf5ba7aff6c8a8f4f5503aac826511d8",
+    "prefix_verified": true
+  },
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "all-systems-geometry-probe-v2",
+    "timestamp": "2026-10-25T19:30:43.791Z",
+    "sourceStructureHash": "e572d384b4d7a72a5527d0adaa2b883e446587729bdf7c2912fbfebbd0f3cfbe",
+    "candidateRegistry": {
+      "stallPairsTarget": 60,
+      "jobPairsTarget": 20,
+      "totalPairsTarget": 80
+    },
+    "pairsQualifiedCount": 80,
+    "pairs": [
+      {
+        "unitId": "s01A",
+        "stallId": "retail_x3_y1_z15",
+        "facing": 5,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s01B",
+        "stallId": "retail_x3_y1_z15",
+        "facing": 5,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s01C",
+        "stallId": "retail_x3_y1_z15",
+        "facing": 5,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s02A",
+        "stallId": "retail_x3_y1_z17",
+        "facing": 2,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s02B",
+        "stallId": "retail_x3_y1_z17",
+        "facing": 5,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s02C",
+        "stallId": "retail_x3_y1_z17",
+        "facing": 2,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s03A",
+        "stallId": "retail_x3_y1_z18",
+        "facing": 2,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s03B",
+        "stallId": "retail_x3_y1_z18",
+        "facing": 5,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s03C",
+        "stallId": "retail_x3_y1_z18",
+        "facing": 2,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s04A",
+        "stallId": "retail_x3_y1_z20",
+        "facing": 2,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s04B",
+        "stallId": "retail_x3_y1_z20",
+        "facing": 2,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s04C",
+        "stallId": "retail_x3_y1_z20",
+        "facing": 5,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s05A",
+        "stallId": "retail_x5_y1_z15",
+        "facing": 5,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s05B",
+        "stallId": "retail_x5_y1_z15",
+        "facing": 2,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s05C",
+        "stallId": "retail_x5_y1_z15",
+        "facing": 2,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s06A",
+        "stallId": "retail_x6_y1_z15",
+        "facing": 5,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s06B",
+        "stallId": "retail_x6_y1_z15",
+        "facing": 2,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s06C",
+        "stallId": "retail_x6_y1_z15",
+        "facing": 5,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s07A",
+        "stallId": "retail_x8_y1_z15",
+        "facing": 2,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s07B",
+        "stallId": "retail_x8_y1_z15",
+        "facing": 2,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s07C",
+        "stallId": "retail_x8_y1_z15",
+        "facing": 5,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s08A",
+        "stallId": "retail_x9_y1_z16",
+        "facing": 5,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s08B",
+        "stallId": "retail_x9_y1_z16",
+        "facing": 5,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s08C",
+        "stallId": "retail_x9_y1_z16",
+        "facing": 2,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s09A",
+        "stallId": "retail_x13_y1_z16",
+        "facing": 5,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s09B",
+        "stallId": "retail_x13_y1_z16",
+        "facing": 5,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s09C",
+        "stallId": "retail_x13_y1_z16",
+        "facing": 2,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s10A",
+        "stallId": "retail_x17_y1_z26",
+        "facing": 2,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s10B",
+        "stallId": "retail_x17_y1_z26",
+        "facing": 5,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s10C",
+        "stallId": "retail_x17_y1_z26",
+        "facing": 5,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s11A",
+        "stallId": "retail_x21_y1_z16",
+        "facing": 2,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s11B",
+        "stallId": "retail_x21_y1_z16",
+        "facing": 5,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s11C",
+        "stallId": "retail_x21_y1_z16",
+        "facing": 5,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s12A",
+        "stallId": "retail_x29_y1_z16",
+        "facing": 2,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s12B",
+        "stallId": "retail_x29_y1_z16",
+        "facing": 5,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s12C",
+        "stallId": "retail_x29_y1_z16",
+        "facing": 5,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s13A",
+        "stallId": "retail_x31_y1_z16",
+        "facing": 2,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s13B",
+        "stallId": "retail_x31_y1_z16",
+        "facing": 2,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s13C",
+        "stallId": "retail_x31_y1_z16",
+        "facing": 2,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s14A",
+        "stallId": "retail_x31_y1_z17",
+        "facing": 2,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s14B",
+        "stallId": "retail_x31_y1_z17",
+        "facing": 5,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s14C",
+        "stallId": "retail_x31_y1_z17",
+        "facing": 2,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s15A",
+        "stallId": "retail_x31_y1_z18",
+        "facing": 5,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s15B",
+        "stallId": "retail_x31_y1_z18",
+        "facing": 2,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s15C",
+        "stallId": "retail_x31_y1_z18",
+        "facing": 5,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s16A",
+        "stallId": "retail_x31_y1_z20",
+        "facing": 2,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s16B",
+        "stallId": "retail_x31_y1_z20",
+        "facing": 5,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s16C",
+        "stallId": "retail_x31_y1_z20",
+        "facing": 5,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s17A",
+        "stallId": "retail_x22_y2_z15",
+        "facing": 2,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s17B",
+        "stallId": "retail_x22_y2_z15",
+        "facing": 5,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s17C",
+        "stallId": "retail_x22_y2_z15",
+        "facing": 2,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s18A",
+        "stallId": "retail_x24_y2_z15",
+        "facing": 5,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s18B",
+        "stallId": "retail_x24_y2_z15",
+        "facing": 5,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s18C",
+        "stallId": "retail_x24_y2_z15",
+        "facing": 2,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s19A",
+        "stallId": "retail_x3_y1_z21",
+        "facing": 5,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s19B",
+        "stallId": "retail_x3_y1_z21",
+        "facing": 5,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s19C",
+        "stallId": "retail_x3_y1_z21",
+        "facing": 5,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s20A",
+        "stallId": "retail_x3_y1_z24",
+        "facing": 5,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s20B",
+        "stallId": "retail_x3_y1_z24",
+        "facing": 5,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "s20C",
+        "stallId": "retail_x3_y1_z24",
+        "facing": 2,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "job_01",
+        "stallId": "job_owner_01",
+        "facing": 3,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "job_02",
+        "stallId": "job_owner_02",
+        "facing": 5,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "job_03",
+        "stallId": "job_owner_03",
+        "facing": 3,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "job_04",
+        "stallId": "job_owner_04",
+        "facing": 4,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "job_05",
+        "stallId": "job_owner_05",
+        "facing": 2,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "job_06",
+        "stallId": "job_owner_06",
+        "facing": 4,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "job_07",
+        "stallId": "job_owner_07",
+        "facing": 3,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "job_08",
+        "stallId": "job_owner_08",
+        "facing": 3,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "job_09",
+        "stallId": "job_owner_09",
+        "facing": 2,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "job_10",
+        "stallId": "job_owner_10",
+        "facing": 2,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "job_11",
+        "stallId": "job_owner_11",
+        "facing": 3,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "job_12",
+        "stallId": "job_owner_12",
+        "facing": 4,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "job_13",
+        "stallId": "job_owner_13",
+        "facing": 4,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "job_14",
+        "stallId": "job_owner_14",
+        "facing": 5,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "job_15",
+        "stallId": "job_owner_15",
+        "facing": 3,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "job_16",
+        "stallId": "job_owner_16",
+        "facing": 2,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "job_17",
+        "stallId": "job_owner_17",
+        "facing": 4,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "job_18",
+        "stallId": "job_owner_18",
+        "facing": 2,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "job_19",
+        "stallId": "job_owner_19",
+        "facing": 3,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      },
+      {
+        "unitId": "job_20",
+        "stallId": "job_owner_20",
+        "facing": 4,
+        "sizes": [
+          54,
+          54
+        ],
+        "joined54": true,
+        "firstSlotAlias": true,
+        "lastSlotAlias": true
+      }
+    ],
+    "landingAnchors": {
+      "floor13Verified": true,
+      "floor20Verified": true
+    },
+    "crossUnitNoAliasVerified": true,
+    "joiningGapTest": {
+      "attempted": true,
+      "isolatedChestsDoNotMerge": true,
+      "detail": "Isolated pairs separated by 1 air block did not merge"
+    },
+    "invariants": {
+      "all160ChestsOnSolidSupport": true,
+      "allClearLids": true,
+      "all54SlotsDoubleChests": true,
+      "bidirectionalFirstLastSlotAliases": true,
+      "crossUnitNoAlias": true,
+      "landingAnchorsUnobstructed": true,
+      "joiningGapPreserved": true
+    },
+    "passed": false,
+    "errors": [
+      "Approach block invalid for unit job_05 at (5017, 240, 5021)",
+      "Approach block invalid for unit job_07 at (5026, 240, 5023)",
+      "Approach block invalid for unit job_09 at (5026, 240, 5023)",
+      "Approach block invalid for unit job_10 at (5026, 240, 5005)"
+    ],
+    "executionStatus": "DISPOSABLE_PROBE_STANDALONE_READY"
+  },
+  "errors": [
+    "Approach block invalid for unit job_05 at (5017, 240, 5021)",
+    "Approach block invalid for unit job_07 at (5026, 240, 5023)",
+    "Approach block invalid for unit job_09 at (5026, 240, 5023)",
+    "Approach block invalid for unit job_10 at (5026, 240, 5005)",
+    "probe_acceptance_failed"
+  ],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 15.06,
+    "cumulative_sec": 180.68,
+    "cap_sec": 1800.0,
+    "exceeded": false
+  },
+  "qualificationScriptSha256": "e4448f4683dd5e621d74975fa1f925cddd2f39ee066083eb776132bc227f0c5b",
+  "baseLevelDatSha256": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729",
+  "liveWorldModified": false,
+  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/geometry-1"
+}

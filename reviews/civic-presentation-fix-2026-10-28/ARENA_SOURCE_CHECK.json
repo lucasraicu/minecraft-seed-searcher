@@ -1,0 +1,244 @@
+{
+  "profile": {
+    "version": 1,
+    "sourceSha256": "0cd8aaa2ed1c3eeb43ff151332b16117c664d31ae05dad130ac625bb793a6159",
+    "dimensions": [
+      43,
+      24,
+      43
+    ],
+    "floorRows": [
+      [
+        7,
+        18,
+        24
+      ],
+      [
+        8,
+        15,
+        27
+      ],
+      [
+        9,
+        13,
+        29
+      ],
+      [
+        10,
+        12,
+        31
+      ],
+      [
+        11,
+        11,
+        32
+      ],
+      [
+        12,
+        10,
+        32
+      ],
+      [
+        13,
+        10,
+        32
+      ],
+      [
+        14,
+        9,
+        33
+      ],
+      [
+        15,
+        9,
+        33
+      ],
+      [
+        16,
+        9,
+        33
+      ],
+      [
+        17,
+        8,
+        34
+      ],
+      [
+        18,
+        8,
+        34
+      ],
+      [
+        19,
+        8,
+        34
+      ],
+      [
+        20,
+        8,
+        34
+      ],
+      [
+        21,
+        8,
+        34
+      ],
+      [
+        22,
+        8,
+        34
+      ],
+      [
+        23,
+        8,
+        34
+      ],
+      [
+        24,
+        9,
+        34
+      ],
+      [
+        25,
+        9,
+        33
+      ],
+      [
+        26,
+        9,
+        33
+      ],
+      [
+        27,
+        10,
+        32
+      ],
+      [
+        28,
+        10,
+        32
+      ],
+      [
+        29,
+        11,
+        31
+      ],
+      [
+        30,
+        12,
+        30
+      ],
+      [
+        31,
+        12,
+        29
+      ],
+      [
+        32,
+        15,
+        27
+      ],
+      [
+        33,
+        18,
+        24
+      ]
+    ],
+    "floorY": 3,
+    "ceilingY": 7,
+    "standing": [
+      {
+        "role": "entry",
+        "x": 35.5,
+        "y": 3,
+        "z": 20.5,
+        "support": "minecraft:stone"
+      },
+      {
+        "role": "team_a_0",
+        "x": 19.5,
+        "y": 3,
+        "z": 14.5,
+        "support": "minecraft:gravel"
+      },
+      {
+        "role": "team_a_1",
+        "x": 23.5,
+        "y": 3,
+        "z": 14.5,
+        "support": "minecraft:gravel"
+      },
+      {
+        "role": "team_b_0",
+        "x": 19.5,
+        "y": 3,
+        "z": 28.5,
+        "support": "minecraft:sand"
+      },
+      {
+        "role": "team_b_1",
+        "x": 23.5,
+        "y": 3,
+        "z": 28.5,
+        "support": "minecraft:gravel"
+      }
+    ],
+    "anchors": [
+      {
+        "x": 7,
+        "y": 3,
+        "z": 19,
+        "typeId": "minecraft:cyan_terracotta"
+      },
+      {
+        "x": 35,
+        "y": 7,
+        "z": 20,
+        "typeId": "minecraft:lodestone"
+      },
+      {
+        "x": 35,
+        "y": 8,
+        "z": 20,
+        "typeId": "minecraft:cobblestone_wall"
+      },
+      {
+        "x": 21,
+        "y": 3,
+        "z": 33,
+        "typeId": "minecraft:deepslate_brick_stairs"
+      },
+      {
+        "x": 10,
+        "y": 7,
+        "z": 6,
+        "typeId": "minecraft:oak_stairs"
+      },
+      {
+        "x": 30,
+        "y": 7,
+        "z": 34,
+        "typeId": "minecraft:spruce_trapdoor"
+      },
+      {
+        "x": 34,
+        "y": 3,
+        "z": 15,
+        "typeId": "minecraft:cyan_terracotta"
+      }
+    ]
+  },
+  "automaticCheckpointOffsetRotation0": [
+    35,
+    2,
+    20
+  ],
+  "lastFailureInServerLog": false,
+  "reason": "Previous catch sent only player.sendMessage, with no console logging",
+  "reportedFailure": "entrance error, rotation0",
+  "placementCoordinatesPending": true,
+  "userPlacementRecall": "Used the admin command for arena placement; XYZ unknown",
+  "adminFlowFinding": "Arena Placement Setup only invokes openArenaSetup, which surveys and registers existing blocks. It never calls structureManager.place or /structure load.",
+  "diagnosis": "Using this admin flow alone cannot create the arena or its entrance; a missing/unloaded entrance error is expected without prior placement. The exact historical coordinates and world state cannot be reconstructed from old logs.",
+  "worldMutationDuringFollowup": false
+}

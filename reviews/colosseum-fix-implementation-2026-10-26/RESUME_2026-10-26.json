@@ -1,0 +1,15 @@
+{
+  "userInstruction": "I just got more Gemini credits. use Gemini",
+  "mode": "Gemini High coding, Codex review/integration",
+  "sameAccountReadyConfirmedByUser": true,
+  "oldTasksTerminal": true,
+  "oldOwnedSourceDrift": false,
+  "dispatchResumed": true,
+  "tasks": {
+    "runtime": "c5e3e35602b3",
+    "ui": "03e5af254409",
+    "recoveryTransport": "2efe0840185c"
+  },
+  "financialStorageGate": "unchanged closed; no bypass",
+  "otherWork": "Native profiling study remains independent; frozen workload untouched"
+}

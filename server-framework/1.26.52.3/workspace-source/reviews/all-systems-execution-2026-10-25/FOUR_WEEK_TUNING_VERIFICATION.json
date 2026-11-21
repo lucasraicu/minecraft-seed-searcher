@@ -1,0 +1,18 @@
+{
+  "status": "requirements_updated_not_gameplay_implemented",
+  "central_banker_verified_wealth_coins": 500,
+  "request_expiry_seconds": 259200,
+  "request_expiry_milliseconds": 259200000,
+  "lottery_prize_coins": 100,
+  "daily_real_world_opportunity": true,
+  "minimum_paid_accounts": 2,
+  "countdown_seconds": 60,
+  "underfunded_or_insufficient_entries": "same round, tickets and funding carry to next daily opportunity",
+  "countdown_start_time": "pending user selection",
+  "season_end_policy": "not approved",
+  "files": {
+    "reviews/manual-bank-setup-2026-10-25/ALL_SYSTEMS_RELEASE_PLAN.md": "bf5beb0983fe1aa0eb9234ee946e9b3e08596215bf026d6496ab9d1de61fdc59",
+    "reviews/manual-bank-setup-2026-10-25/COMBINED_IMPLEMENTATION_PLAN.md": "59d24b459afbcd17471a708c35754dbb2914050803c414ccbf14ed6c9de35b67",
+    "MAP_AND_LOTTERY_HANDOFF.md": "79542755e98ff5030b7a7f54d2db992c7e7f49ff574dec30767e3a33925d0bdf"
+  }
+}

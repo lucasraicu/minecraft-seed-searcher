@@ -1,0 +1,26 @@
+{
+  "archive": "reviews/civic-admin-placement-2026-10-28/compatibility-dist/The land claim Addon[4.0.0].mcaddon",
+  "archiveSha256": "189b87f861be90ef8ff9a16f809a48ce295f656f21047596a7a3966e504b2fed",
+  "uuid": "3a50d43c-7306-4b15-8e24-7f925e365105",
+  "version": [
+    4,
+    0,
+    0
+  ],
+  "changedInstalledFiles": [
+    "scripts/bank-bridge.js"
+  ],
+  "hashes": {
+    "manifest.json": "40ac4c680bc22d4608248fb59b25f935990bab1759cdd8d9eeeecd3fc4825a9f",
+    "pack_icon.png": "b06788ad2d5b3c77658d97119028d985e2ebc7b6c15a9926f6e138ffa0096aec",
+    "scripts/bank-bridge.js": "442b615f0c1f798f4df39b868a88dd075bff7eb510c9eb2bfc02fd8f8c81a216",
+    "scripts/config.js": "e9778537902be9d2a9da7b076ff4a06eb7cbb11ec9bf3b7645f1d35852cd9e63",
+    "scripts/database.js": "b68ce300dbb7bd51ec4e05f01ee50f3e5f31fa66ac6bef7930e1d8e30ffe5c73",
+    "scripts/main.js": "14d6286c5055b3a707b1c1d6310fd6006258c64ebc0762b63fa96539c639fbcd",
+    "scripts/milestone-bridge.js": "294dda9a2f7ef98ebf8c46c8670c1806e088237f9c27d7a2c95539fb541ef49e",
+    "scripts/protection-manager.js": "b3542d74ba504a3101fbf99b8ee99f9fd122028127e743571c0bb29641e0d40f",
+    "scripts/ui-admin.js": "24619534e28ab926cb5817dca66c6eeea6e153e1c6a3acc76a76faf00a80ebf0",
+    "scripts/ui-main.js": "347fc632739d2d7ae3e0c968d60677d08cd4dd793ad808efe56c7cad431edb26",
+    "scripts/utils.js": "aa1813e70994872d7e26b8731e9f8ad3570a08d9d20c7cec8c947f5cfa792fd1"
+  }
+}

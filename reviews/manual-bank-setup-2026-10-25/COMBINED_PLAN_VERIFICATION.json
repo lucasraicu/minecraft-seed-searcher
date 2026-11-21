@@ -25,5 +25,7 @@
       "bytes": 4421,
       "sha256": "eac08a37782759032fcf782c9424f79712fc92a573bb7bb21218634f81c07fff"
     }
-  }
+  },
+  "historical_snapshot_commit": "1e317c7b0d355ef423a5a959ca8ad6903e9a30f0",
+  "superseded_for_current_documents_by": "CLAUDE_REVISION_VERIFICATION.json"
 }

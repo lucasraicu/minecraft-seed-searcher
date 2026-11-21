@@ -1,0 +1,11 @@
+{
+  "run_id": "focused_r1_p256_0",
+  "run_kind": "MAIN",
+  "profile_mode": "MINIMAL",
+  "candidate_mask": "10100",
+  "population": 256,
+  "repeat_index": 1,
+  "sample_limit": 55,
+  "total_samples": 55,
+  "focused_optimization": false
+}

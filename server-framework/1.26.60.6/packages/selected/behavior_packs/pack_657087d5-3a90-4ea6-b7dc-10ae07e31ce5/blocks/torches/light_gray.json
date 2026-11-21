@@ -1,0 +1,168 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:block": {
+    "description": {
+      "identifier": "ray:light_gray_torch",
+      "traits": {
+        "minecraft:placement_position": {
+          "enabled_states": ["minecraft:block_face"]
+        }
+      }
+    },
+    "components": {
+      "rdl:torch": {
+        "hex": "#c0c0bc",
+        "underwater_valid": false
+      },
+      "minecraft:placement_filter": {
+        "conditions": [
+          {
+            "allowed_faces": ["up", "north", "south", "east", "west"],
+            "block_filter": [
+              {
+                "tags": "q.any_tag('acacia','birch','dark_oak','diamond_pick_dig gable' ,'text_sign','dirt','grass','gravel','gold_pick_diggable','iron_pick_diggable','jungle','log','metal','minecraft:diamond_tier_destructible','minecraft:iron_tier_destructible','minecraft:is_hatchet_item_destructible','minecraft:is_item_tier_destructible','minecraft:is_pickaxe_item_destructible','minecraft:is_axe_item_destructible','minecraft:is_shears_item_destructible','minecraft:is_shovel_item_destructible','minecraft:is_sword_item_destructible','minecraft:netherite_tier_destructible','minecraft:stone_tier_destructible','mob_spawner','not_feature_replaceable','oak','pumpkin','sand','spruce','stone','stone_pick_diggable','wood','wood_pick_diggable') && !query.any_tag('minecraft:crop', 'water', 'one_way_collidable', 'plant', 'rail' ,'text_sign')"
+              }
+            ]
+          }
+        ]
+      },
+      "minecraft:geometry": "geometry.rdl_torch_side",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "rdl:light_gray_torch",
+          "render_method": "alpha_test",
+          "ambient_occlusion": false,
+          "face_dimming": false
+        }
+      },
+      "minecraft:liquid_detection": {
+        "detection_rules": [
+          {
+            "liquid_type": "water",
+            "on_liquid_touches": "popped"
+          }
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [-3, 3, 3],
+        "size": [6, 10, 5]
+      },
+      "minecraft:connection_rule": {
+        "accepts_connections_from": "none"
+      },
+      "minecraft:tick": {
+        "looping": true,
+        "interval_range": [100, 100]
+      },
+      "minecraft:collision_box": false,
+      "minecraft:destructible_by_explosion": true,
+      "minecraft:light_dampening": 0,
+      "minecraft:light_emission": 15,
+      "minecraft:display_name": "tile.torch.name"
+    },
+    "permutations": [
+      {
+        "condition": "query.block_state('minecraft:block_face') == 'north'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [0, 0, 0]
+          },
+          "minecraft:placement_filter": {
+            "conditions": [
+              {
+                "allowed_faces": ["north"],
+                "block_filter": [
+                  {
+                    "tags": "q.any_tag('acacia','birch','dark_oak','diamond_pick_dig gable' ,'text_sign','dirt','grass','gravel','gold_pick_diggable','iron_pick_diggable','jungle','log','metal','minecraft:diamond_tier_destructible','minecraft:iron_tier_destructible','minecraft:is_hatchet_item_destructible','minecraft:is_item_tier_destructible','minecraft:is_pickaxe_item_destructible','minecraft:is_axe_item_destructible','minecraft:is_shears_item_destructible','minecraft:is_shovel_item_destructible','minecraft:is_sword_item_destructible','minecraft:netherite_tier_destructible','minecraft:stone_tier_destructible','mob_spawner','not_feature_replaceable','oak','pumpkin','sand','spruce','stone','stone_pick_diggable','wood','wood_pick_diggable') && !query.any_tag('minecraft:crop', 'water', 'one_way_collidable', 'plant', 'rail' ,'text_sign')"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:block_face') == 'up'",
+        "components": {
+          "minecraft:geometry": "geometry.rdl_torch_up",
+          "minecraft:selection_box": {
+            "origin": [-2, 0, -2],
+            "size": [4, 10, 4]
+          },
+          "minecraft:placement_filter": {
+            "conditions": [
+              {
+                "allowed_faces": ["up"],
+                "block_filter": [
+                  {
+                    "tags": "q.any_tag('acacia','birch','dark_oak','diamond_pick_dig gable' ,'text_sign','dirt','grass','gravel','gold_pick_diggable','iron_pick_diggable','jungle','log','metal','minecraft:diamond_tier_destructible','minecraft:iron_tier_destructible','minecraft:is_hatchet_item_destructible','minecraft:is_item_tier_destructible','minecraft:is_pickaxe_item_destructible','minecraft:is_axe_item_destructible','minecraft:is_shears_item_destructible','minecraft:is_shovel_item_destructible','minecraft:is_sword_item_destructible','minecraft:netherite_tier_destructible','minecraft:stone_tier_destructible','mob_spawner','not_feature_replaceable','oak','pumpkin','sand','spruce','stone','stone_pick_diggable','wood','wood_pick_diggable') && !query.any_tag('minecraft:crop', 'water', 'one_way_collidable', 'plant', 'rail' ,'text_sign')"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:block_face') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [0, 180, 0]
+          },
+          "minecraft:placement_filter": {
+            "conditions": [
+              {
+                "allowed_faces": ["south"],
+                "block_filter": [
+                  {
+                    "tags": "q.any_tag('acacia','birch','dark_oak','diamond_pick_dig gable' ,'text_sign','dirt','grass','gravel','gold_pick_diggable','iron_pick_diggable','jungle','log','metal','minecraft:diamond_tier_destructible','minecraft:iron_tier_destructible','minecraft:is_hatchet_item_destructible','minecraft:is_item_tier_destructible','minecraft:is_pickaxe_item_destructible','minecraft:is_axe_item_destructible','minecraft:is_shears_item_destructible','minecraft:is_shovel_item_destructible','minecraft:is_sword_item_destructible','minecraft:netherite_tier_destructible','minecraft:stone_tier_destructible','mob_spawner','not_feature_replaceable','oak','pumpkin','sand','spruce','stone','stone_pick_diggable','wood','wood_pick_diggable') && !query.any_tag('minecraft:crop', 'water', 'one_way_collidable', 'plant', 'rail' ,'text_sign')"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:block_face') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [0, 90, 0]
+          },
+          "minecraft:placement_filter": {
+            "conditions": [
+              {
+                "allowed_faces": ["west"],
+                "block_filter": [
+                  {
+                    "tags": "q.any_tag('acacia','birch','dark_oak','diamond_pick_dig gable' ,'text_sign','dirt','grass','gravel','gold_pick_diggable','iron_pick_diggable','jungle','log','metal','minecraft:diamond_tier_destructible','minecraft:iron_tier_destructible','minecraft:is_hatchet_item_destructible','minecraft:is_item_tier_destructible','minecraft:is_pickaxe_item_destructible','minecraft:is_axe_item_destructible','minecraft:is_shears_item_destructible','minecraft:is_shovel_item_destructible','minecraft:is_sword_item_destructible','minecraft:netherite_tier_destructible','minecraft:stone_tier_destructible','mob_spawner','not_feature_replaceable','oak','pumpkin','sand','spruce','stone','stone_pick_diggable','wood','wood_pick_diggable') && !query.any_tag('minecraft:crop', 'water', 'one_way_collidable', 'plant', 'rail' ,'text_sign')"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:block_face') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [0, -90, 0]
+          },
+          "minecraft:placement_filter": {
+            "conditions": [
+              {
+                "allowed_faces": ["east"],
+                "block_filter": [
+                  {
+                    "tags": "q.any_tag('acacia','birch','dark_oak','diamond_pick_dig gable' ,'text_sign','dirt','grass','gravel','gold_pick_diggable','iron_pick_diggable','jungle','log','metal','minecraft:diamond_tier_destructible','minecraft:iron_tier_destructible','minecraft:is_hatchet_item_destructible','minecraft:is_item_tier_destructible','minecraft:is_pickaxe_item_destructible','minecraft:is_axe_item_destructible','minecraft:is_shears_item_destructible','minecraft:is_shovel_item_destructible','minecraft:is_sword_item_destructible','minecraft:netherite_tier_destructible','minecraft:stone_tier_destructible','mob_spawner','not_feature_replaceable','oak','pumpkin','sand','spruce','stone','stone_pick_diggable','wood','wood_pick_diggable') && !query.any_tag('minecraft:crop', 'water', 'one_way_collidable', 'plant', 'rail' ,'text_sign')"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

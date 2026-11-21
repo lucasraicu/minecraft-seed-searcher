@@ -1,0 +1,91 @@
+export interface BankLayoutConfig {
+  verified: boolean;
+  name: string;
+  structureHash?: string;
+  dimensions: { width: number; height: number; length: number };
+  centroidOffset: { x: number; y: number; z: number };
+  shulkers: Array<{ id: string; x: number; y: number; z: number; blockType?: string; sign?: { x: number; y: number; z: number } }>;
+  tellers: Array<{ typeId: string; x: number; y: number; z: number }>;
+  displays: Array<{ typeId: string; x: number; y: number; z: number }>;
+  terminals: Array<{ typeId: string; x: number; y: number; z: number }>;
+}
+
+export interface BankRuntime {
+  getState(): BankState | undefined;
+  isMaintenance(): boolean;
+  setMaintenance(player: Player, enabled: boolean): void;
+  canMutate(player: Player): boolean;
+  stallAt(block: Block): { id: string; location: { dimension: string; x: number; y: number; z: number } } | undefined;
+  isTerminal(block: Block): boolean;
+  isTeller(entity: Entity): boolean;
+  cardAllowed(player: Player): boolean;
+  previewPlacement(player: Player, cx: number, cz: number): PlacementPreview;
+  place(player: Player, preview: PlacementPreview): void;
+  register(player: Player, cx: number, groundY: number, cz: number): void;
+  commission(player: Player, claimConfirmed: boolean): void;
+  refreshDisplays(): void;
+  setEngine(engine: EconomyEngine<any>): void;
+  installProtection(): void;
+  getEscrowContainer(barrelIndex: number): Container | undefined;
+}
+
+  function commission(player: Player, claimConfirmed: boolean): void {
+    if (!isOperator(player)) throw new Error('Operator permission required');
+    if (!claimConfirmed) {
+      throw new Error('Commission requires explicit confirmation of manual external claim for uncancellable hazards (placement, fire, piston, fluids)');
+    }
+    const layout = getActiveLayout();
+    if (!layout.verified) {
+      throw new Error('Commission blocked: bank asset layout is unverified; awaiting certified asset');
+    }
+    if (!layout.structureHash || typeof layout.structureHash !== 'string' || layout.structureHash.trim() === '') {
+      throw new Error('Commission blocked: verified non-empty structureHash required in layout configuration');
+    }
+    const state = getState();
+    if (!state) throw new Error('Bank state must be registered before commissioning');
+
+    const dim = world.getDimension(state.dimension);
+    for (let i = 0; i < 80; i++) {
+      const bx = state.origin.x + 1 + (i % 16) * 2;
+      const by = state.origin.y - 3;
+      const bz = state.origin.z + 1 + Math.floor(i / 16) * 2;
+      const block = dim.getBlock({ x: bx, y: by, z: bz });
+      if (!block) throw new Error(`Vault block at (${bx}, ${by}, ${bz}) unloaded`);
+      if (block.typeId === 'minecraft:barrel') {
+        const inv = block.getComponent('minecraft:inventory') as BlockInventoryComponent | undefined;
+        if (!inv?.container || inv.container.size !== 27) {
+          throw new Error(`Vault barrel ${i} does not have a 27-slot container`);
+        }
+        if (inv.container.emptySlotsCount !== 27) {
+          throw new Error(`Vault barrel ${i} at (${bx}, ${by}, ${bz}) is not empty; existing stock overwrites prohibited`);
+        }
+      } else if (block.isAir) {
+        block.setPermutation(BlockPermutation.resolve('minecraft:barrel'));
+        const inv = block.getComponent('minecraft:inventory') as BlockInventoryComponent | undefined;
+        if (!inv?.container || inv.container.size !== 27) {
+          throw new Error(`Constructed vault barrel ${i} missing valid 27-slot container`);
+        }
+      } else {
+        throw new Error(
+          `Vault position ${i} obstructed by non-air block ${block.typeId} at (${bx}, ${by}, ${bz}). Manual vault preparation required: clear terrain before commissioning (automatic excavation disabled).`
+        );
+      }
+    }
+
+    if (activeEngine) {
+      const res = activeEngine.commissionBank(
+        player.name,
+        state.origin,
+        state.bounds,
+        layout.structureHash,
+        state.dimension
+      );
+      if (!res.ok) {
+        throw new Error(`Core commissionBank failed: ${res.error.message}`);
+      }
+    }
+    world.setDynamicProperty('bedrock_econ:commissioned', true);
+    world.setDynamicProperty('bedrock_econ:maintenance_mode', false);
+    refreshDisplays();
+  }
+

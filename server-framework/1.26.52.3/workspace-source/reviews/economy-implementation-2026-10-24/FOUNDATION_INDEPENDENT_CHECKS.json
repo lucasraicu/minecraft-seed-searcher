@@ -1,0 +1,30 @@
+[
+  {
+    "mode": "typecheck",
+    "exit": 0,
+    "elapsed_seconds": 2.083,
+    "stdout": "[check] Dispatching mode: typecheck\n[typecheck] Running tsc with /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tsconfig.json...\n[typecheck] PASS: TypeScript strict compilation succeeded with 0 errors.\n",
+    "stderr": ""
+  },
+  {
+    "mode": "test",
+    "exit": 0,
+    "elapsed_seconds": 0.903,
+    "stdout": "[check] Dispatching mode: test\n[test] Running packaging tests: /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/packaging/run_tests.mjs...\n====================================================\nCentral Bank & Player Economy \u2014 Packaging Test Suite\n====================================================\n\n--- Section 1: Positive Pack & Asset Checks ---\n  [TEST 1] validatePack passes on production files ... PASS\n  [TEST 2] BP manifest format and modules ... PASS\n  [TEST 3] RP manifest format and modules ... PASS\n  [TEST 4] Mutual BP <-> RP linkage via UUIDs ... PASS\n  [TEST 5] Pinned Script API dependencies in BP manifest ... PASS\n  [TEST 6] bank.mcstructure byte-exact preservation ... PASS\n  [TEST 7] bank_card.png 16x16 pixel icon validation ... PASS\n  [TEST 8] Pack icons in BP and RP are valid PNGs ... PASS\n  [TEST 9] Externalized Minecraft Script API in compiled JS bundle ... PASS\n\n--- Section 2: Negative Manifest & Asset Regression Tests ---\n  [TEST 10] Negative: Missing BP manifest fails validation ... PASS\n  [TEST 11] Negative: Malformed BP manifest JSON fails validation ... PASS\n  [TEST 12] Negative: Mismatched/unlinked RP UUID fails validation ... PASS\n  [TEST 13] Negative: Wrong Script API version in BP fails validation ... PASS\n  [TEST 14] Negative: Tampered bank.mcstructure fails validation ... PASS\n  [TEST 15] Negative: Missing bank card texture file fails validation ... PASS\n  [TEST 16] Negative: Invalid bank card PNG dimensions (e.g. 32x32) fails validation ... PASS\n  [TEST 17] Negative: Missing compiled main.js fails validation ... PASS\n\n--- Section 3: Negative Archive Validation Tests ---\n  [TEST 18] Negative: Archive with CRC-32 corruption fails validation ... PASS\n  [TEST 19] Negative: Archive with directory traversal (..) fails validation ... PASS\n  [TEST 20] Negative: Archive missing required manifest fails validation ... PASS\n  [TEST 21] Negative: Archive containing tampered bank structure fails validation ... PASS\n\n====================================================\nTest Summary: 21/21 tests PASSED (100%)\n====================================================\n[test] PASS: All unit, packaging, and regression tests passed.\n",
+    "stderr": ""
+  },
+  {
+    "mode": "build",
+    "exit": 0,
+    "elapsed_seconds": 0.607,
+    "stdout": "[check] Dispatching mode: build\n[build] Ensuring asset files exist...\nGenerated /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/economy_rp/textures/items/bank_card.png (156 bytes)\nGenerated /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/economy_bp/pack_icon.png (322 bytes)\nGenerated /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/economy_rp/pack_icon.png (324 bytes)\n[build] Compiling /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/main.ts -> /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/economy_bp/scripts/main.js\n[build] Build completed successfully.\n[build] PASS: Bundle created at /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/economy_bp/scripts/main.js\n",
+    "stderr": "\n  server-addons/economy/economy_bp/scripts/main.js  780b \n\n\u26a1 Done in 4ms\n"
+  },
+  {
+    "mode": "validate:pack",
+    "exit": 0,
+    "elapsed_seconds": 0.082,
+    "stdout": "[check] Dispatching mode: validate:pack\n[validate:pack] PASS: Pack structure, manifests, linkage, assets, and bank structure verified.\n",
+    "stderr": ""
+  }
+]

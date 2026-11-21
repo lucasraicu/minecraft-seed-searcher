@@ -1,0 +1,101 @@
+{
+  "notice": "Valid JSON findings/edits/tests_to_add only. No tools.",
+  "findings": [
+    {
+      "severity": "CRITICAL",
+      "trigger": "Output directory or candidate archive destination is a symlink or hardlink aliasing packs_dir or an original archive.",
+      "evidence": "In build_overlays(), only 'abs_packs_dir == abs_output_dir' is checked using os.path.abspath. Symlinked directories with different paths bypass this check. When write_deterministic_zip() opens out_arch_path in 'wb' mode, or open(dst, 'wb') runs in copy_untouched, writing through an existing symlink or hardlink truncates and overwrites original archives in-place."
+    },
+    {
+      "severity": "HIGH",
+      "trigger": "Vendor overlay directory contains a 'tests/' directory (e.g. 'tests/policy.test.js' produced by peer workers).",
+      "evidence": "In inspect_vendor_overlays(), os.walk() encounters 'tests/policy.test.js'. Because rel_p != 'manifest.json' and does not start with 'scripts/', it immediately raises UnsupportedOverlayError. If unhandled or packaged, testing artifacts would leak into production addon candidate archives."
+    },
+    {
+      "severity": "HIGH",
+      "trigger": "Vendor overlay contains a symlink pointing outside the overlay root directory.",
+      "evidence": "In inspect_vendor_overlays(), os.walk() opens files with open(full_p, 'rb') without verifying whether full_p is a symlink or checking that os.path.realpath(full_p) resolves inside os.path.realpath(v_path). Symlinks can thus traverse out of the vendor folder and read arbitrary files from the host workspace."
+    },
+    {
+      "severity": "HIGH",
+      "trigger": "Original addon archive contains comments (//, /* */) or trailing commas in manifest.json (standard Bedrock JSONC format).",
+      "evidence": "In overlay_archive_data() lines 223 and 238, manifests are parsed with strict standard json.loads(). Official Bedrock engine manifests commonly allow line and block comments. Standard json.loads() throws json.decoder.JSONDecodeError, which causes the builder to abort with BuilderError('Malformed manifest JSON...')."
+    },
+    {
+      "severity": "HIGH",
+      "trigger": "Multiple vendor overlays in selected_vendor_names target different behavior packs located inside the same original archive (e.g. multi-pack .mcaddon).",
+      "evidence": "In build_overlays(), the loop 'for v_name in selected_vendor_names:' always reads from orig_arch_path = os.path.join(abs_packs_dir, arch_filename) and writes directly to out_arch_path = os.path.join(abs_output_dir, arch_filename). The second target blindly overwrites the file produced by the first target, destroying previous overlay changes rather than chaining them."
+    },
+    {
+      "severity": "MEDIUM",
+      "trigger": "Original behavior pack contains modular scripts or auxiliary files under scripts/ not present in vendor overlay.",
+      "evidence": "In overlay_archive_data() lines 272-277 and 335-340, any original file starting with scripts_prefix that is not in vendor_overlay['files'] is marked as removed_scripts and omitted from output_entries. This wholesale drops un-overlaid script files, breaking multi-file addons that depend on helper modules."
+    },
+    {
+      "severity": "MEDIUM",
+      "trigger": "Original archive contains folder entries matching scripts_prefix or duplicate entry names in ZIP central directory.",
+      "evidence": "A folder entry 'scripts/' in the archive has name.startswith('scripts/') and rel_script == '', adding '' to removed_scripts and dropping the folder entry. For duplicate entry names in the original archive, assigning to output_entries dict silently drops prior entries."
+    }
+  ],
+  "edits": [
+    {
+      "file": "server-addons/compatibility/build.py",
+      "old": "        # Walk directory and verify only manifest.json and scripts/** exist\n        file_hashes: Dict[str, str] = {}\n        file_bytes: Dict[str, bytes] = {}\n        for root, dirs, files in os.walk(v_path):\n            dirs.sort()\n            for f in sorted(files):\n                full_p = os.path.join(root, f)\n                rel_p = os.path.relpath(full_p, v_path).replace(\"\\\\\", \"/\")\n                validate_path_safety(rel_p)\n\n                if rel_p == \"manifest.json\":\n                    pass\n                elif rel_p.startswith(\"scripts/\"):\n                    pass\n                else:\n                    raise UnsupportedOverlayError(\n                        f\"Vendor overlay '{vendor_name}' contains unsupported file '{rel_p}'. \"\n                        \"Only 'manifest.json' and files under 'scripts/' are permitted.\"\n                    )\n\n                with open(full_p, \"rb\") as fp:\n                    content = fp.read()\n                file_bytes[rel_p] = content\n                file_hashes[rel_p] = compute_bytes_sha256(content)",
+      "new": "        # Walk directory and verify only manifest.json and scripts/** exist (ignoring tests/)\n        real_v_path = os.path.realpath(v_path)\n        file_hashes: Dict[str, str] = {}\n        file_bytes: Dict[str, bytes] = {}\n        for root, dirs, files in os.walk(v_path):\n            if \"tests\" in dirs:\n                dirs.remove(\"tests\")\n            dirs.sort()\n            for f in sorted(files):\n                full_p = os.path.join(root, f)\n                rel_p = os.path.relpath(full_p, v_path).replace(\"\\\\\", \"/\")\n                validate_path_safety(rel_p)\n\n                if rel_p == \"tests\" or rel_p.startswith(\"tests/\"):\n                    continue\n\n                real_full_p = os.path.realpath(full_p)\n                if not (real_full_p == real_v_path or real_full_p.startswith(real_v_path + os.sep)):\n                    raise UnsupportedOverlayError(\n                        f\"Vendor overlay '{vendor_name}' symlink '{rel_p}' targets outside overlay: {real_full_p}\"\n                    )\n\n                if rel_p == \"manifest.json\":\n                    pass\n                elif rel_p.startswith(\"scripts/\"):\n                    pass\n                else:\n                    raise UnsupportedOverlayError(\n                        f\"Vendor overlay '{vendor_name}' contains unsupported file '{rel_p}'. \"\n                        \"Only 'manifest.json' and files under 'scripts/' are permitted.\"\n                    )\n\n                with open(full_p, \"rb\") as fp:\n                    content = fp.read()\n                file_bytes[rel_p] = content\n                file_hashes[rel_p] = compute_bytes_sha256(content)"
+    },
+    {
+      "file": "server-addons/compatibility/build.py",
+      "old": "    abs_packs_dir = os.path.abspath(packs_dir)\n    abs_output_dir = os.path.abspath(output_dir)\n\n    if not os.path.isdir(abs_packs_dir):\n        raise FileNotFoundError(f\"Original packs directory not found: {packs_dir}\")\n\n    if abs_packs_dir == abs_output_dir:\n        raise BuilderError(\n            \"Output directory cannot be identical to original packs directory; \"\n            \"original archives must never be modified.\"\n        )\n\n    os.makedirs(abs_output_dir, exist_ok=True)",
+      "new": "    abs_packs_dir = os.path.abspath(packs_dir)\n    abs_output_dir = os.path.abspath(output_dir)\n    real_packs_dir = os.path.realpath(abs_packs_dir)\n    real_output_dir = os.path.realpath(abs_output_dir)\n\n    if not os.path.isdir(abs_packs_dir):\n        raise FileNotFoundError(f\"Original packs directory not found: {packs_dir}\")\n\n    if abs_packs_dir == abs_output_dir or real_packs_dir == real_output_dir:\n        raise BuilderError(\n            \"Output directory cannot be identical to original packs directory; \"\n            \"original archives must never be modified.\"\n        )\n    if real_output_dir == real_packs_dir or real_output_dir.startswith(real_packs_dir + os.sep):\n        raise BuilderError(\n            \"Output directory cannot resolve inside original packs directory; \"\n            \"original archives must never be modified.\"\n        )\n\n    os.makedirs(abs_output_dir, exist_ok=True)"
+    },
+    {
+      "file": "server-addons/compatibility/build.py",
+      "old": "        # 3. Write deterministic candidate archive into output_dir\n        out_arch_path = os.path.join(abs_output_dir, arch_filename)\n        write_deterministic_zip(out_arch_path, output_entries)",
+      "new": "        # 3. Write deterministic candidate archive into output_dir\n        out_arch_path = os.path.join(abs_output_dir, arch_filename)\n        if os.path.islink(out_arch_path):\n            raise BuilderError(f\"Output path cannot be an existing symlink: {out_arch_path}\")\n        real_out = os.path.realpath(out_arch_path)\n        real_orig = os.path.realpath(orig_arch_path)\n        if real_out == real_orig or (os.path.exists(out_arch_path) and os.path.samefile(out_arch_path, orig_arch_path)):\n            raise BuilderError(f\"Output archive aliases original archive: {out_arch_path} -> {orig_arch_path}\")\n        if real_out == real_packs_dir or real_out.startswith(real_packs_dir + os.sep):\n            raise BuilderError(f\"Output archive resolves inside original packs directory: {out_arch_path}\")\n        write_deterministic_zip(out_arch_path, output_entries)"
+    },
+    {
+      "file": "server-addons/compatibility/build.py",
+      "old": "                dst = os.path.join(abs_output_dir, filename)\n                with open(src, \"rb\") as sf, open(dst, \"wb\") as df:\n                    df.write(sf.read())\n                generated_files.append(dst)",
+      "new": "                dst = os.path.join(abs_output_dir, filename)\n                if os.path.islink(dst):\n                    raise BuilderError(f\"Destination path cannot be an existing symlink: {dst}\")\n                real_dst = os.path.realpath(dst)\n                real_src = os.path.realpath(src)\n                if real_dst == real_src or (os.path.exists(dst) and os.path.samefile(dst, src)):\n                    raise BuilderError(f\"Destination aliases source archive: {dst} -> {src}\")\n                if real_dst == real_packs_dir or real_dst.startswith(real_packs_dir + os.sep):\n                    raise BuilderError(f\"Destination resolves inside original packs directory: {dst}\")\n                with open(src, \"rb\") as sf, open(dst, \"wb\") as df:\n                    df.write(sf.read())\n                generated_files.append(dst)"
+    },
+    {
+      "file": "server-addons/compatibility/build.py",
+      "old": "    manifest_path = os.path.join(abs_output_dir, PROVENANCE_MANIFEST_FILENAME)\n    with open(manifest_path, \"w\", encoding=\"utf-8\") as f:\n        json.dump(provenance_manifest, f, indent=2, sort_keys=True)\n    generated_files.append(manifest_path)",
+      "new": "    manifest_path = os.path.join(abs_output_dir, PROVENANCE_MANIFEST_FILENAME)\n    if os.path.islink(manifest_path):\n        raise BuilderError(f\"Manifest output path cannot be an existing symlink: {manifest_path}\")\n    real_manifest = os.path.realpath(manifest_path)\n    if real_manifest == real_packs_dir or real_manifest.startswith(real_packs_dir + os.sep):\n        raise BuilderError(f\"Manifest output path resolves inside original packs directory: {manifest_path}\")\n    with open(manifest_path, \"w\", encoding=\"utf-8\") as f:\n        json.dump(provenance_manifest, f, indent=2, sort_keys=True)\n    generated_files.append(manifest_path)"
+    }
+  ],
+  "tests_to_add": [
+    {
+      "name": "test_output_dir_symlink_alias_rejected",
+      "description": "Verifies build_overlays() rejects output_dir when it is a symlink pointing to packs_dir or vice-versa."
+    },
+    {
+      "name": "test_output_file_symlink_target_rejected",
+      "description": "Verifies build_overlays() raises BuilderError when out_arch_path already exists as a symlink, preventing writing through symlinks."
+    },
+    {
+      "name": "test_output_file_hardlink_alias_rejected",
+      "description": "Verifies build_overlays() detects os.path.samefile on pre-existing hardlink aliases between output_dir and packs_dir and aborts safely."
+    },
+    {
+      "name": "test_vendor_overlay_tests_dir_ignored",
+      "description": "Verifies inspect_vendor_overlays() ignores vendor/overlay_name/tests/ (e.g. policy.test.js) without error and does not include test files in candidate archives."
+    },
+    {
+      "name": "test_vendor_overlay_symlink_escaping_rejected",
+      "description": "Verifies vendor overlays containing symlinks pointing outside the overlay root raise UnsupportedOverlayError."
+    },
+    {
+      "name": "test_jsonc_manifest_comments_tolerated",
+      "description": "Verifies that original pack manifests containing // line comments, /* block comments */, or trailing commas can be parsed without raising BuilderError."
+    },
+    {
+      "name": "test_multiple_targets_same_archive_accumulation",
+      "description": "Verifies that when multiple vendor overlays target separate manifests within the same archive, overlays accumulate rather than overwriting each other."
+    },
+    {
+      "name": "test_untouched_scripts_preservation",
+      "description": "Verifies behavior when original archive contains auxiliary script files not explicitly replaced by the vendor overlay."
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "required_response": "JSON files/edits/contracts/tests_needed only. No tools.",
+  "files": {
+    "server-addons/economy/src/gameplay/vendor_milestone_bridges.ts": "/**\n * Central Bank & Player Economy \u2014 External Vendor Milestone Bridges\n * Connects LandClaim (Milestone #4 Homestead) and WorldBorder (Milestone #6 Bounced Back)\n * via strict server-origin scriptevent hooks.\n */\n\nimport type { EconomyPlatform } from \"./types.js\";\nimport type { ServerMilestonesCompanion } from \"./advancements.js\";\n\ninterface BorderRepelledPayload {\n  version: number;\n  player: string;\n  playerName?: string;\n  from: { x: number; y: number; z: number };\n  to: { x: number; y: number; z: number };\n  center: { x: number; z: number };\n  halfSize?: number;\n  dimension: string;\n  success: boolean;\n  timestamp?: number;\n}\n\ninterface HomesteadSleepPayload {\n  version: number;\n  player: string;\n  ownerName?: string;\n  bedLocation: { x: number; y: number; z: number };\n  dimension?: string;\n  timestamp?: number;\n}\n\nexport function installVendorMilestoneBridges(\n  platform: EconomyPlatform,\n  companion: ServerMilestonesCompanion\n): void {\n  // Milestone #4: Homestead \u2014 Sleep in own claim bed >200m from bank centroid inside OW border\n  companion.registerExternalHook(4, \"economy:homestead_sleep\", (player, rawData) => {\n    try {\n      const data = rawData as HomesteadSleepPayload;\n      if (!data || data.version !== 1) return false;\n      if (data.player !== player.id) return false;\n      if (data.ownerName && data.ownerName !== player.name) return false;\n\n      const dimId = player.dimension.id;\n      if (dimId !== \"minecraft:overworld\" && dimId !== \"overworld\") return false;\n      if (data.dimension && !data.dimension.includes(\"overworld\")) return false;\n\n      const bankState = platform.bank.getState();\n      const cx = (bankState as any).cx ?? (bankState as any).centroidX ?? 0;\n      const cz = (bankState as any).cz ?? (bankState as any).centroidZ ?? 0;\n\n      const bed = data.bedLocation;\n      if (!bed || typeof bed.x !== \"number\" || typeof bed.z !== \"number\") return false;\n\n      // Inside Overworld border (half 1024 from centroid)\n      const bedDx = Math.abs(bed.x - cx);\n      const bedDz = Math.abs(bed.z - cz);\n      if (bedDx >= 1024 || bedDz >= 1024) return false;\n\n      const playerDx = Math.abs(player.location.x - cx);\n      const playerDz = Math.abs(player.location.z - cz);\n      if (playerDx >= 1024 || playerDz >= 1024) return false;\n\n      // Distance from bank centroid must be > 200m\n      const distSq = (bed.x - cx) ** 2 + (bed.z - cz) ** 2;\n      if (distSq <= 200 * 200) return false;\n\n      return true;\n    } catch {\n      return false;\n    }\n  });\n\n  // Milestone #6: Bounced Back \u2014 Verified safe world border repulsion from outside to inside\n  companion.registerExternalHook(6, \"economy:border_repulsed\", (player, rawData) => {\n    try {\n      const data = rawData as BorderRepelledPayload;\n      if (!data || data.version !== 1) return false;\n      if (data.player !== player.id) return false;\n      if (!data.success) return false;\n\n      const dimId = player.dimension.id;\n      const isOverworld = dimId === \"minecraft:overworld\" || dimId === \"overworld\";\n      const isNether = dimId === \"minecraft:nether\" || dimId === \"nether\";\n      if (!isOverworld && !isNether) return false;\n\n      const payloadDim = data.dimension ?? \"\";\n      if (isOverworld && !payloadDim.includes(\"overworld\")) return false;\n      if (isNether && !payloadDim.includes(\"nether\")) return false;\n\n      const bankState = platform.bank.getState();\n      const cx = (bankState as any).cx ?? (bankState as any).centroidX ?? 0;\n      const cz = (bankState as any).cz ?? (bankState as any).centroidZ ?? 0;\n\n      if (!data.center || typeof data.center.x !== \"number\" || typeof data.center.z !== \"number\") return false;\n      if (Math.round(data.center.x) !== Math.round(cx) || Math.round(data.center.z) !== Math.round(cz)) {\n        return false;\n      }\n\n      const expectedHalf = isOverworld ? 1024 : 512;\n\n      const from = data.from;\n      const to = data.to;\n      if (!from || !to) return false;\n      if (typeof from.x !== \"number\" || typeof from.z !== \"number\") return false;\n      if (typeof to.x !== \"number\" || typeof to.z !== \"number\") return false;\n\n      // Must be from outside to inside\n      const fromDx = Math.abs(from.x - cx);\n      const fromDz = Math.abs(from.z - cz);\n      const wasOutside = fromDx >= expectedHalf || fromDz >= expectedHalf;\n      if (!wasOutside) return false;\n\n      const toDx = Math.abs(to.x - cx);\n      const toDz = Math.abs(to.z - cz);\n      const isToInside = toDx < expectedHalf && toDz < expectedHalf;\n      if (!isToInside) return false;\n\n      // Current player position must also be safely inside\n      const playerDx = Math.abs(player.location.x - cx);\n      const playerDz = Math.abs(player.location.z - cz);\n      const isPlayerInside = playerDx < expectedHalf && playerDz < expectedHalf;\n      if (!isPlayerInside) return false;\n\n      return true;\n    } catch {\n      return false;\n    }\n  });\n}\n",
+    "server-addons/LandClaim/scripts/milestone-bridge.js": "/**\n * LandClaim \u2014 Economy Milestone Bridge Producer (#4 Homestead)\n * Tracks bed interactions, polls for confirmed player sleep state in own claim,\n * and emits economy:homestead_sleep server scriptevent.\n */\n\nimport { world, system } from \"@minecraft/server\";\nimport { ALL_DATA, getClaimAt, isStorageReady } from \"./storage.js\";\n\nconst MAX_CANDIDATES = 20;\nconst MAX_TICKS = 40;\n\nconst candidates = new Map();\nlet pollIntervalId = null;\n\nfunction isBedBlock(typeId) {\n  return typeof typeId === \"string\" && (typeId.endsWith(\"_bed\") || typeId.includes(\"bed\"));\n}\n\nfunction stopPollingIfEmpty() {\n  if (candidates.size === 0 && pollIntervalId !== null) {\n    system.clearRun(pollIntervalId);\n    pollIntervalId = null;\n  }\n}\n\nfunction startPollingIfNeeded() {\n  if (pollIntervalId !== null) return;\n\n  pollIntervalId = system.runInterval(() => {\n    if (candidates.size === 0) {\n      stopPollingIfEmpty();\n      return;\n    }\n\n    if (!isStorageReady || !isStorageReady()) {\n      return;\n    }\n\n    const toRemove = [];\n\n    for (const [playerId, candidate] of candidates.entries()) {\n      candidate.ticks++;\n\n      const player = candidate.player;\n      if (!player || !player.isValid()) {\n        toRemove.push(playerId);\n        continue;\n      }\n\n      if (candidate.ticks > MAX_TICKS) {\n        toRemove.push(playerId);\n        continue;\n      }\n\n      // Check for observed sleep state\n      if (player.isSleeping === true) {\n        toRemove.push(playerId);\n\n        if (player.dimension.id !== \"minecraft:overworld\") {\n          continue;\n        }\n\n        try {\n          const currentBlock = player.dimension.getBlock(candidate.bedLocation);\n          if (!currentBlock || !isBedBlock(currentBlock.typeId)) {\n            continue;\n          }\n        } catch {\n          continue;\n        }\n\n        const claim = getClaimAt(\n          candidate.bedLocation.x,\n          candidate.bedLocation.z,\n          player.dimension.id\n        );\n        if (!claim) {\n          continue;\n        }\n\n        // Own claim check: owners only, not members\n        const isOwner = claim.owner === player.name || claim.ownerId === player.id;\n        if (!isOwner) {\n          continue;\n        }\n\n        const payload = {\n          version: 1,\n          player: player.id,\n          ownerName: player.name,\n          bedLocation: candidate.bedLocation,\n          dimension: player.dimension.id,\n          timestamp: Date.now(),\n        };\n\n        try {\n          player.dimension.runCommand(\n            \"scriptevent economy:homestead_sleep \" + JSON.stringify(payload)\n          );\n        } catch {\n          // Ignore command failure\n        }\n      }\n    }\n\n    for (const id of toRemove) {\n      candidates.delete(id);\n    }\n\n    stopPollingIfEmpty();\n  }, 4);\n}\n\nexport function installMilestoneBridge() {\n  world.afterEvents.playerInteractWithBlock.subscribe((event) => {\n    try {\n      const block = event.block;\n      const player = event.player;\n\n      if (!player || !player.isValid()) return;\n      if (player.dimension.id !== \"minecraft:overworld\") return;\n      if (!isBedBlock(block.typeId)) return;\n      if (!isStorageReady || !isStorageReady()) return;\n\n      const claim = getClaimAt(block.location.x, block.location.z, player.dimension.id);\n      if (!claim) return;\n\n      const isOwner = claim.owner === player.name || claim.ownerId === player.id;\n      if (!isOwner) return;\n\n      if (candidates.size >= MAX_CANDIDATES && !candidates.has(player.id)) {\n        const oldestKey = candidates.keys().next().value;\n        if (oldestKey) candidates.delete(oldestKey);\n      }\n\n      candidates.set(player.id, {\n        player,\n        bedLocation: { x: block.location.x, y: block.location.y, z: block.location.z },\n        dimensionId: player.dimension.id,\n        ticks: 0,\n      });\n\n      startPollingIfNeeded();\n    } catch {\n      // Ignore callback errors\n    }\n  });\n}\n",
+    "server-addons/worldborder/scripts/milestone-bridge.js": "/**\n * World Border \u2014 Economy Milestone Bridge Producer (#6 Bounced Back)\n * Emits economy:border_repulsed server scriptevent after verified safe repulsion.\n */\n\n/**\n * Emits a validated safe border repulsion event for Economy Milestone #6.\n * Called strictly AFTER successful validated safe teleportation in coordinator helper.\n *\n * @param {import(\"@minecraft/server\").Player} player\n * @param {{ x: number, y: number, z: number }} from\n * @param {{ x: number, y: number, z: number }} to\n * @param {{ center?: { x: number, z: number }, cx?: number, cz?: number, halfSize?: number, dimension?: string }} geometry\n */\nexport function emitBorderRepelled(player, from, to, geometry) {\n  if (!player || !player.isValid()) return;\n  if (!from || !to || !geometry) return;\n\n  const dimension = player.dimension;\n  if (!dimension) return;\n\n  const dimId = dimension.id;\n  const isOverworld = dimId === \"minecraft:overworld\" || dimId === \"overworld\";\n  const isNether = dimId === \"minecraft:nether\" || dimId === \"nether\";\n  if (!isOverworld && !isNether) return;\n\n  const cx = geometry.center?.x ?? geometry.cx ?? 0;\n  const cz = geometry.center?.z ?? geometry.cz ?? 0;\n  const expectedHalf = geometry.halfSize ?? (isOverworld ? 1024 : 512);\n\n  const payload = {\n    version: 1,\n    player: player.id,\n    playerName: player.name,\n    from: {\n      x: Math.round(from.x),\n      y: Math.round(from.y),\n      z: Math.round(from.z),\n    },\n    to: {\n      x: Math.round(to.x),\n      y: Math.round(to.y),\n      z: Math.round(to.z),\n    },\n    center: {\n      x: Math.round(cx),\n      z: Math.round(cz),\n    },\n    halfSize: expectedHalf,\n    dimension: dimId,\n    success: true,\n    timestamp: Date.now(),\n  };\n\n  try {\n    dimension.runCommand(\n      \"scriptevent economy:border_repulsed \" + JSON.stringify(payload)\n    );\n  } catch {\n    // Non-blocking\n  }\n}\n"
+  },
+  "edits": [
+    {
+      "file": "server-addons/economy/src/gameplay/index.ts",
+      "old": "import { setAdminMilestonesCompanion } from \"./admin_recovery_tools.js\";\nimport { ServerMilestonesCompanion } from \"./advancements.js\";",
+      "new": "import { setAdminMilestonesCompanion } from \"./admin_recovery_tools.js\";\nimport { ServerMilestonesCompanion } from \"./advancements.js\";\nimport { installVendorMilestoneBridges } from \"./vendor_milestone_bridges.js\";"
+    },
+    {
+      "file": "server-addons/economy/src/gameplay/index.ts",
+      "old": "  // Initialize milestones companion (#1 to #8)\n  milestonesCompanion = new ServerMilestonesCompanion(platform);\n  milestonesCompanion.initialize();\n  setAdminMilestonesCompanion(milestonesCompanion);",
+      "new": "  // Initialize milestones companion (#1 to #8)\n  milestonesCompanion = new ServerMilestonesCompanion(platform);\n  installVendorMilestoneBridges(platform, milestonesCompanion);\n  milestonesCompanion.initialize();\n  setAdminMilestonesCompanion(milestonesCompanion);"
+    }
+  ],
+  "contracts": [
+    {
+      "event": "economy:homestead_sleep",
+      "milestone_id": 4,
+      "producer": "LandClaim/scripts/milestone-bridge.js",
+      "consumer": "economy/src/gameplay/vendor_milestone_bridges.ts",
+      "delivery": "player.dimension.runCommand('scriptevent economy:homestead_sleep ...')",
+      "source_type": "ScriptEventSource.Server (no sourceEntity)",
+      "payload_schema": {
+        "version": 1,
+        "player": "string (player.id)",
+        "ownerName": "string (player.name)",
+        "bedLocation": "{ x: number, y: number, z: number }",
+        "dimension": "string",
+        "timestamp": "number"
+      },
+      "consumer_invariants": [
+        "payload.version === 1",
+        "payload.player === player.id",
+        "payload.ownerName === player.name",
+        "player.dimension is Overworld",
+        "bedLocation and player within centroid OW half-bound (1024)",
+        "bedLocation distance from bank centroid > 200m",
+        "producer verifies claim exists, player is owner (not member), bed is valid bed block in OW, and player is actually sleeping"
+      ]
+    },
+    {
+      "event": "economy:border_repulsed",
+      "milestone_id": 6,
+      "producer": "worldborder/scripts/milestone-bridge.js",
+      "consumer": "economy/src/gameplay/vendor_milestone_bridges.ts",
+      "delivery": "dimension.runCommand('scriptevent economy:border_repulsed ...')",
+      "source_type": "ScriptEventSource.Server (no sourceEntity)",
+      "payload_schema": {
+        "version": 1,
+        "player": "string (player.id)",
+        "playerName": "string (player.name)",
+        "from": "{ x: number, y: number, z: number }",
+        "to": "{ x: number, y: number, z: number }",
+        "center": "{ x: number, z: number }",
+        "halfSize": "number",
+        "dimension": "string",
+        "success": "boolean (true)",
+        "timestamp": "number"
+      },
+      "consumer_invariants": [
+        "payload.version === 1",
+        "payload.player === player.id",
+        "payload.success === true",
+        "player.dimension is Overworld or Nether and matches payload dimension",
+        "payload.center matches platform.bank.getState() centroid (cx, cz)",
+        "payload.from is outside border boundary (>= 1024 OW / >= 512 Nether)",
+        "payload.to is safely inside border boundary (< 1024 OW / < 512 Nether)",
+        "player.location is safely inside border boundary (< 1024 OW / < 512 Nether)",
+        "only called after successful validated safe teleport, not merely on approach or failed attempts"
+      ]
+    }
+  ],
+  "tests_needed": [
+    "LandClaim bed interaction: tapping bed as non-owner or member emits nothing",
+    "LandClaim bed interaction: tapping bed as owner without sleeping emits nothing",
+    "LandClaim bed sleep: owner sleeping in OW claim >200m from bank centroid emits economy:homestead_sleep and grants Milestone #4",
+    "LandClaim bed sleep: owner sleeping in OW claim <=200m from bank centroid is rejected by consumer and does not grant Milestone #4",
+    "LandClaim bed sleep: bed broken or converted before sleeping state observed cancels candidate without emitting event",
+    "WorldBorder repulsion: failed or cancelled teleportation emits nothing and grants nothing",
+    "WorldBorder repulsion: inside-to-inside or approach without crossing border is rejected by consumer",
+    "WorldBorder repulsion: validated safe teleportation from outside to inside in Overworld (half 1024) emits economy:border_repulsed and grants Milestone #6",
+    "WorldBorder repulsion: validated safe teleportation in Nether (half 512) emits economy:border_repulsed and grants Milestone #6",
+    "WorldBorder repulsion: mismatched centroid coordinates in payload are rejected by consumer",
+    "Security: client-originated /scriptevent from player entity is rejected by companion (requires ScriptEventSource.Server && !sourceEntity)"
+  ]
+}

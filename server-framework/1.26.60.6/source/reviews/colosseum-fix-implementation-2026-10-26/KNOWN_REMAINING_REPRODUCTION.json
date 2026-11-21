@@ -1,0 +1,13 @@
+{
+  "status": "KNOWN_REMAINING_DEFECT_CONFIRMED",
+  "scenario": "Same store reload accepts an earlier checksum-valid root after acknowledgment; pending consequence is resurrected",
+  "beforeSequence": 2,
+  "afterSequence": 1,
+  "worker": "7366f46f2e5b failed quota before edits; no unvalidated patch applied",
+  "boundary": "Non-monetary transport is not production-wired; feature gates remain closed",
+  "resolution": {
+    "status": "CORRECTED_IN_DIRECT_CODEX_CONTINUATION",
+    "evidence": "combat_lifecycle_test.ts: known publication cannot regress through a valid older root; cold deleted root; reentrant codec tests",
+    "historicalObservationPreserved": true
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "builder": "compatibility-overlay-builder",
+  "qualification_notice": "Candidate artifacts require live qualification on pinned BDS before deployment. No client compatibility or runtime certification is claimed by the build step alone.",
+  "runtime_status": "CANDIDATE_UNQUALIFIED",
+  "schema": 1,
+  "source_lock": {
+    "path": "server-addons/economy/config/compatibility-lock.json",
+    "sha256": "6a3617b95b2cf46e0d50a90be240de5c1551ccf554b87a9e5b17f95fe56a70c5",
+    "target_bds": "1.26.52.3",
+    "target_bedrock": "26.52"
+  },
+  "source_overlays": {
+    "landclaim": {
+      "file_hashes": {
+        "manifest.json": "8bd0811b4ec1874588d42788e8771a4061232cafc8607e0dbddbd6dfc6cdc76a",
+        "scripts/bank-bridge.js": "ffc31f5a1b68ecb7bc66675fae064ecf65dd56d2481ced23071c5e05eed81656",
+        "scripts/config.js": "e9778537902be9d2a9da7b076ff4a06eb7cbb11ec9bf3b7645f1d35852cd9e63",
+        "scripts/database.js": "b68ce300dbb7bd51ec4e05f01ee50f3e5f31fa66ac6bef7930e1d8e30ffe5c73",
+        "scripts/main.js": "14d6286c5055b3a707b1c1d6310fd6006258c64ebc0762b63fa96539c639fbcd",
+        "scripts/milestone-bridge.js": "294dda9a2f7ef98ebf8c46c8670c1806e088237f9c27d7a2c95539fb541ef49e",
+        "scripts/protection-manager.js": "b3542d74ba504a3101fbf99b8ee99f9fd122028127e743571c0bb29641e0d40f",
+        "scripts/ui-admin.js": "24619534e28ab926cb5817dca66c6eeea6e153e1c6a3acc76a76faf00a80ebf0",
+        "scripts/ui-main.js": "347fc632739d2d7ae3e0c968d60677d08cd4dd793ad808efe56c7cad431edb26",
+        "scripts/utils.js": "aa1813e70994872d7e26b8731e9f8ad3570a08d9d20c7cec8c947f5cfa792fd1"
+      },
+      "uuid": "3a50d43c-7306-4b15-8e24-7f925e365105"
+    }
+  },
+  "targets": [
+    {
+      "candidate_archive": {
+        "file": "The land claim Addon[4.0.0].mcaddon",
+        "sha256": "17d3c74a69f72223606aa3f4572e7660a6739688dfeb95391d89cc31e13e86f6",
+        "size": 525542
+      },
+      "delta": {
+        "bp_manifest_path": "The land claim Addon[4.0.0] BP/manifest.json",
+        "bp_prefix": "The land claim Addon[4.0.0] BP/",
+        "items_added": [],
+        "items_replaced": [],
+        "layout": "directory-in-mcaddon",
+        "manifest_overlaid": true,
+        "scripts_added": [
+          "bank-bridge.js",
+          "milestone-bridge.js"
+        ],
+        "scripts_removed": [],
+        "scripts_replaced": [
+          "config.js",
+          "database.js",
+          "main.js",
+          "protection-manager.js",
+          "ui-admin.js",
+          "ui-main.js",
+          "utils.js"
+        ],
+        "unrelated_bytes_preserved": 599625,
+        "unrelated_files_preserved_count": 5
+      },
+      "layout": "directory-in-mcaddon",
+      "original_archive": {
+        "file": "The land claim Addon[4.0.0].mcaddon",
+        "sha256": "6b81c51aeebce5350adba399953c9d345b2cbc0a705055d0c980ef4cd0f9e41a",
+        "size": 514620,
+        "verified_against_lock": true
+      },
+      "target_uuid": "3a50d43c-7306-4b15-8e24-7f925e365105",
+      "vendor": "landclaim"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "status": "PASS",
+  "run_id": "972f903491a1",
+  "image": "bedrock-verification-poc:1.26.52.3",
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "storage-claims-native-v1",
+    "status": "PASS",
+    "checks": {
+      "nativeCardsRejectForeignOwner": true,
+      "native80Pairs20ExclusiveColumns": true,
+      "nativeRequestsExactPendingAndWholeCollection": true,
+      "nativeExactRestockAndIsolatedBufferReturn": true,
+      "nativePartialAndInterruptedClaimNoReplay": true
+    },
+    "errors": [],
+    "liveWorldModified": false,
+    "clientAuthenticationQualified": false
+  },
+  "errors": [],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 15.98,
+    "cumulative_sec": 4656.75,
+    "cap_sec": 4957.79,
+    "exceeded": false,
+    "campaign_id": "combat-finance-capabilities-2026-10-26"
+  },
+  "campaign": "combat-finance-capabilities-2026-10-26",
+  "timeoutSeconds": 60,
+  "maximumAdditionalBudgetSeconds": 600,
+  "usedAutomatedSeconds": 4640.77,
+  "budgetPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/budget.json",
+  "bundleSha256": "13e3649cb1c2ed352ee8a19eb6f6dc63cc07c56ed734f179c019bd14b4d60916",
+  "baseLevelSha256": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729",
+  "approvalRecorded": true,
+  "liveWorldModified": false,
+  "pairedBackupPath": null,
+  "restoredBackupPath": null,
+  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/combat-capabilities-e768650da7",
+  "clientRenderingQualified": false,
+  "graveLogoutCustodyQualified": false,
+  "silentStalkerQualified": false
+}

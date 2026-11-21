@@ -1,0 +1,1 @@
+{"currentCivicClaims": [{"id": 1, "name": "Central Bank", "min": {"x": -227, "z": 120}, "max": {"x": -191, "z": 160}, "baseY": -2, "dimension": "minecraft:overworld", "width": 37, "length": 41, "flags": {"interact": true, "tnt": false, "pvp": false}}], "defaultPlayerClaimSize": {"x": 75, "z": 75}, "totalClaims": 1}

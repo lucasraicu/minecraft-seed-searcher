@@ -1,0 +1,51 @@
+{
+  "container": "economy-mobile-test-20261024",
+  "started_utc": "2026-10-25T08:23:49.211557+00:00",
+  "before": "ebbacfa13e7a8adb2b0cce296810ccca7c601980a8349007eb5c80d5bd722961",
+  "after": "0951e5948c15b9d4d6383c81798934badee72daeb6edba5a08b20b09b75f2901",
+  "changed_source": [
+    "src/runtime/bank.ts",
+    "tests/bank/bank_v2_test.ts"
+  ],
+  "backup": "/Users/lucasraicu/Downloads/minecraft-economy-mobile-test-20261024/backup-before-uneven-bank-20261025T082350Z",
+  "verification": {
+    "bank_tests": 40,
+    "typecheck_build_validate_package_verify": "PASS",
+    "only_installed_changes": [
+      "behavior_packs/pack_8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d/scripts/main.js"
+    ],
+    "startup_no_errors": true,
+    "runtime": {
+      "healthy": true,
+      "invariantHolds": true,
+      "discrepancyCoins": 0,
+      "commissioned": false,
+      "maintenance": true,
+      "totalAccounts": 2,
+      "totalCoins": 0,
+      "reserveDiamonds": 0,
+      "activeStalls": 0,
+      "activeLots": 0,
+      "quarantineCount": 0,
+      "pendingQuarantineCount": 0,
+      "currentGeneration": 7,
+      "shardCount": 6,
+      "warnings": [],
+      "tick": 798841,
+      "commandsRegistered": true,
+      "chatAliasesAvailable": true,
+      "bankStructureHash": "2c5f18278afa3ecd7c02190899827fa480239550ae0532ba2dfd22b13023e2b7"
+    },
+    "join": {
+      "name": "Economy Mobile Test",
+      "protocol": 2193,
+      "version": "1.26.52",
+      "level": "Bank",
+      "players": 0,
+      "maxPlayers": 10,
+      "gameType": 0
+    },
+    "world_replaced": false,
+    "manual_placement_test": "Not performed; operator chooses placement"
+  }
+}

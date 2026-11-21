@@ -1,0 +1,117 @@
+--- EXTERNAL_PLAN_CHANGED_DURING_REVIEW.md
+
++++ EXTERNAL_ADDED_RULES.md
+
+@@ -89,13 +89,14 @@
+
+ > * Combat fees flow **inward only** into the lottery pot to accelerate funding, following the approved cap rule: $\text{fund} = \min(F, \max(0, 100 - Q)), \text{burn} = F - \text{fund}$.
+ > * When the lottery pot is full ($Q=100$), excess combat fees are **100% permanently burned** ($B_t$).
+ 
+-### 3.2 Financial Matrix
++### 3.2 Financial Matrix & Per-Target Bounty Cap
+ 
+ All fees and payouts harmonize strictly with the server's universal diamond-backing invariant ($C + J + L + B = 10R$) where **1 Diamond = 10 Coins**:
+ 
+ | Feature / Action | Preset Amount | Destination / Accounting Flow | Purpose & Invariant Rule |
+ | :--- | :---: | :--- | :--- |
+ | **Player Bounty Contracts** | **10 to 100 Coins** | Debited from Poster $\to$ Escrow ($J_{\text{bounty}}$) | 100% self-funded by poster. Zero lottery withdrawal. |
++| **Per-Target Aggregate Cap** | **100 Coins Max** | Cumulative escrow per target account | **Per-Target Cap:** Multiple players can contribute to a target's bounty, but the total active pool on any single target cannot exceed 100 coins. |
+ | **Bounty Posting Tax** | **10%** *(1–10 Coins)* | Debited from Poster $\to$ Lottery Pot ($L_{\text{pot}}$) / Burn | Non-refundable fee tops up lottery pot; excess burned if pot is full. |
+ | **Bounty Tracker Compass** | **2 Coins** | Hunter payment $\to$ Lottery Pot ($L_{\text{pot}}$) / Burn | 2-coin fee tops up lottery pot; excess burned if pot is full. |
+ | **Colosseum Tier 1 Wager** | **5 Coins** / player | Debited from Combatants $\to$ Escrow ($J_{\text{colosseum}}$) | 100% self-funded by fighters. 1v1: 9 to winner, 1 fee. 2v2: 18 to winners. |
+@@ -108,7 +109,13 @@
+
+ 
+ ## 4. Enhanced Bounty Hunting Mechanics
+ 
+-### 4.1 The Bounty Hunter Lodestone Compass
++### 4.1 Strict Domain Separation (Arena Knockouts NEVER Claim Bounties)
++> [!IMPORTANT]
++> **Colosseum Arena Knockouts can NEVER fulfill or claim a Bounty Board contract.**
++> * **Anti-Collusion Guarantee:** Prevents two friends from queuing into a private 1v1 Colosseum match to cash out a 100-coin bounty safely without risk or item loss.
++> * **Wilderness Only:** Bounties can only be executed in the open world outside safe zones (`!insideBank && !insideColosseum`). Arena bouts count toward Colosseum stats and the Slayer Leaderboard, but never pay out bounty escrow.
++
++### 4.2 The Bounty Hunter Lodestone Compass
+ 1. **Acquisition:** A player selects an active contract on the Bounty Board and pays the **2-coin license fee** (which feeds the lottery pot).
+ 2. **Tracking Frequency:** Every 30 seconds, the compass point shifts to the target player's current general chunk coordinate (not exact block coordinates, preserving hiding ability).
+ 3. **The 150-Block Proximity Chill:**
+@@ -116,7 +123,7 @@
+
+      $$\text{§c"You feel eyes watching you... a bounty hunter is tracking your scent."}$$
+    * Creates immense cat-and-mouse tension over proximity voice chat!
+ 
+-### 4.2 The Rampage Bounty (No Lottery Drain)
++### 4.3 The Rampage Bounty (No Lottery Drain)
+ * **At 3 Sanctioned Kills:** Server chimes *"Killing Spree"* $\to$ subtle flame particles ignite on the player's weapon.
+ * **At 5 Sanctioned Kills:** Server broadcast:
+   $$\text{§c⚔️ RAMPAGE! §ePlayerName §7has reached a 5-kill streak! A §625-coin Outlaw Bounty §7is declared!}$$
+@@ -125,16 +132,14 @@
+
+   * If slain, the hunter wins the outlaw's 25 coins + the **Rampage Trophy Head**!
+   * If the outlaw has $< 25$ coins, whatever balance they have is escrowed as the bond (or trophy-only if 0). The Lottery Pot is never touched.
+ 
+-### 4.3 Anti-Combat-Log Disconnect Punishment
+-* **10-Second Combat Tag:** Applied when damaged by a bounty hunter in the wilderness.
+-* **Disconnect Detection (`playerLeave`):**
+-  * If a player leaves the server while combat-tagged:
+-    1. A death event is immediately executed at their logout coordinate.
+-    2. The full bounty payout + victim's player head are awarded to the tagging hunter.
+-    3. The victim's GraveStone entity spawns right at the disconnect coordinate.
+-    4. Server broadcast: `§cPlayerName disconnected during combat and was executed!`
+-
+-### 4.4 Contract Expiry & The 9:30 PM "Evening Cutoff"
++### 4.4 Disconnect Policy: Colosseum vs. Wilderness
++
++| Environment | Disconnect Outcome | Inventory / Gear | Financial / Bounty Settlement |
++| :--- | :--- | :--- | :--- |
++| **Colosseum Arena** | **Instant Match Forfeit** *(Zero Gear Loss)* | **100% Kept.** No death occurs; no GraveStone spawns. Player spawns at full health in the plaza on next login. | Match is awarded to the opponent. The forfeiting player's match wager (if any) is surrendered to the victor. |
++| **Wilderness Combat** *(Combat-Tagged by Hunter)* | **Anti-Combat-Log Execution** *(Rage-Quit Penalty)* | **Protected in GraveStone.** A death event is forced at their logout coordinate. Gear enters their GraveStone (safe from despawn/void, but requires retrieval). | Tagging hunter is credited with the verified bounty kill: receives the escrowed coins + trophy head. |
++
++### 4.5 Contract Expiry & The 9:30 PM "Evening Cutoff"
+ * **Daily 9:30 PM Expiry (America/Chicago Civil Time):**
+   * All active wilderness bounty contracts expire daily at **9:30 PM Chicago time**.
+   * **Same-Day vs. Next-Day Roll:**
+@@ -160,7 +165,18 @@
+
+ >
+ > *Unsanctioned wilderness kills, spawn ambushes, or killing an AFK friend do NOT increment `pvpKillsTotal` or killstreaks.*
+ 
+-### 5.2 Clean Iconic Prestige Symbols & Particle Auras
++### 5.2 Killstreak Rules & Reset Conditions
++* **Killstreak Increments (+1):**
++  * Claiming a verified **Bounty Contract Kill** in the wilderness.
++  * Delivering a knockout in an official **1v1 or 2v2 Colosseum match**.
++* **Killstreak Resets to 0:**
++  1. Being knocked out in a Colosseum match.
++  2. Being slain by another player in the wilderness.
++  3. Disconnecting while combat-tagged (combat-log execution).
++  4. **Any PvE death in the wilderness** (mobs, fall damage, lava, drowning, void). *(Maintains extreme survival discipline across the realm).*
++* *Note:* All-time `killStreakBest` is permanently recorded and never resets.
++
++### 5.3 Clean Iconic Prestige Symbols & Particle Auras
+ No text clutter or rank numbers above heads:
+ 
+ | Status | Nameplate Above Head | Chat Appearance | Visual Particle Aura |
+@@ -182,11 +198,16 @@
+
+ * **6-Second Voice Chat Window:** Both fighters remain on the sand for 6 seconds to exchange "ggs" in proximity voice chat while fireworks shoot overhead.
+ * **Smooth Plaza Return:** An action bar countdown rings (`Exiting in 5... 4... 3... 2... 1...`) $\to$ both are teleported to the Gladiator Plaza in front of the Bounty Board.
+ 
+-### 6.2 1v1 & 2v2 Matchmaking
+-* Queue via Gladiator Master NPC or Bounty Board Terminal.
+-* 2v2 supports pre-formed parties (invite code) or solo queue pairing.
+-* Friendly fire between teammates is cancelled.
+-* Match ends when both fighters of a team are knocked out.
++### 6.2 1v1 & 2v2 Matchmaking & Glory Elo Rating System
++* **Queue:** Via Gladiator Master NPC or Bounty Board Terminal (party invite or public solo queue pairing).
++* **Friendly Fire:** Suppressed between teammates in 2v2.
++* **Glory Elo Rating Formulas:**
++  * **Starting Baseline:** Every player starts at **1,000 Glory Elo**; rating floor is **500 Elo**.
++  * **$K$-Factor:** Fixed at $K = 32$.
++  * **1v1 Expected Probability:**
++    $$E_A = \frac{1}{1 + 10^{(R_B - R_A) / 400}}$$
++    $$\Delta R = \text{round}(32 \times (1 - E_A))$$
++  * **2v2 Team Elo:** Team Elo is the exact average: $R_{\text{Team}} = \frac{R_1 + R_2}{2}$. The calculated $\Delta R$ applies equally to both teammates on each side.
+ 
+ ### 6.3 100% Automated Settlement
+ All points, Glory Elo, coin wagers, bounty transfers, and crown transfers execute **instantaneously and automatically** in the background.

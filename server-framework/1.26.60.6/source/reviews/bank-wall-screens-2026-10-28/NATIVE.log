@@ -1,0 +1,40 @@
+NO LOG FILE! - setting up server logging...
+[2026-10-29 01:26:53:936 INFO] Starting Server
+[2026-10-29 01:26:53:936 INFO] Version: 1.26.60.6
+[2026-10-29 01:26:53:936 INFO] Session ID: ff0bcfca-f537-4c67-ac69-f747a0b69cb7
+[2026-10-29 01:26:53:936 INFO] Build ID: 52886190
+[2026-10-29 01:26:53:936 INFO] Branch: r/26_u6
+[2026-10-29 01:26:53:936 INFO] Commit ID: 41512d4dd85848ccc1661436a414f90f617bb630
+[2026-10-29 01:26:53:936 INFO] Configuration: Publish
+[2026-10-29 01:26:53:936 INFO] Contents of server.properties: {"allow-cheats":"true","content-log-file-enabled":"true","default-player-permission-level":"member","difficulty":"normal","gamemode":"survival","level-name":"Bedrock level","level-seed":"12345","max-players":"10","max-threads":"4","online-mode":"true","player-idle-timeout":"30","server-name":"EconomyVerification","server-port":"19132","server-portv6":"19133","texturepack-required":"false","tick-distance":"4","transport":"nethernet","view-distance":"32","white-list":"false"}
+[2026-10-29 01:26:53:936 INFO] Level Name: Bedrock level
+[2026-10-29 01:26:53:936 INFO] Profiler config ('bootstrap.json') load result: success=1, errorMessage=(null)
+[2026-10-29 01:26:53:938 INFO] No CDN config file found at: cdn_config.json for dedicated server
+[2026-10-29 01:26:53:938 INFO] Game mode: 0 Survival
+[2026-10-29 01:26:53:938 INFO] Difficulty: 2 NORMAL
+[2026-10-29 01:26:53:941 INFO] Content logging to console is enabled.
+[2026-10-29 01:26:53:943 INFO] 
+
+#####################################################
+#                                                   #
+#               LOADING VANILLA WORLD               #
+#                                                   #
+#####################################################
+[2026-10-29 01:26:54:664 INFO] Content logging to disk is enabled. Writing log to: ./ContentLog2026-10-29_01-26-54.txt
+[2026-10-29 01:26:54:665 INFO] Experiment(s) active: gtst
+[2026-10-29 01:26:54:665 INFO] Opening level 'worlds/Bedrock level/db'
+[2026-10-29 01:26:54:667 INFO] Accepting clients on [::]:19132
+[2026-10-29 01:26:54:721 INFO] Pack Stack - [00] Central Bank & Player Economy (id: e2a3d81a-c342-4bc9-856b-249c337b049b, version: 1.1.1) @ behavior_packs/economy_probe
+[2026-10-29 01:26:54:721 INFO] Pack Stack - [01] The land claim Addon[4.0.0] (id: 3a50d43c-7306-4b15-8e24-7f925e365105, version: 4.0.0) @ behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105
+[2026-10-29 01:26:55:303 INFO] Signed in to signaling service successfully
+[2026-10-29 01:26:56:269 INFO] Server started.
+[2026-10-29 01:26:56:269 INFO] ================ TELEMETRY MESSAGE ===================
+[2026-10-29 01:26:56:269 INFO] Server Telemetry is currently not enabled. 
+[2026-10-29 01:26:56:269 INFO] Enabling this telemetry helps us improve the game.
+[2026-10-29 01:26:56:269 INFO] 
+[2026-10-29 01:26:56:269 INFO] To enable this feature, add the line 'emit-server-telemetry=true'
+[2026-10-29 01:26:56:269 INFO] to the server.properties file in the handheld/src-server directory
+[2026-10-29 01:26:56:269 INFO] ======================================================
+[2026-10-29 01:26:58:260 INFO] Player Spawned: ScreensViewer xuid: , pfid: 
+[2026-10-29 01:26:58:358 WARN] [Scripting] [ECONOMY_RECEIPT]{"probe":"bank-wall-screens-v1","status":"PASS","checks":{"actualScreenAsset112Cells":true,"screenMigrationAndReload":true,"nativeWallFixedPrimitives":true},"errors":[],"clientRenderingQualified":false,"observed":[{"text":"MARKET DIRECTORY\n0 active listings\nNo listings yet\nTap screen to browse","rotation":{"z":0,"y":270,"x":0},"scale":1,"location":{"z":31,"y":85.5,"x":13.079999923706055}},{"text":"WEALTH RANKINGS\nNo ranked accounts yet\nTap screen for full rankings","rotation":{"z":0,"y":90,"x":0},"scale":1,"location":{"z":31,"y":85.5,"x":41.91999816894531}},{"text":"SPECIAL REQUESTS\n0 open requests\nNo open requests yet\nTap screen to browse or post","rotation":{"z":0,"y":180,"x":0},"scale":0.550000011920929,"location":{"z":25.079999923706055,"y":84,"x":16}}]}
+

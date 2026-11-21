@@ -1,0 +1,45 @@
+{
+  "scope": "in-memory qualification prototype only; no production/world changes",
+  "cases": [
+    {
+      "actualHeld": 10,
+      "declaredHeld": 0,
+      "expectation": "reject",
+      "cold": {
+        "accepted": true,
+        "totals": {
+          "C": 1000,
+          "J": 0,
+          "L": 0,
+          "B": 0,
+          "R": 100,
+          "totalLiabilities": 1000
+        }
+      },
+      "warm": {
+        "accepted": false,
+        "error": "MONETARY_CONSERVATION_ERROR: Job escrow mismatch [cold_cache_review]: actual funded job slots(10) !== root.jobHeldCoins(0)"
+      }
+    },
+    {
+      "actualHeld": 10,
+      "declaredHeld": 10,
+      "expectation": "accept",
+      "cold": {
+        "accepted": false,
+        "error": "MONETARY_CONSERVATION_ERROR: Job escrow mismatch [cold_cache_review]: actual funded job slots(0) !== root.jobHeldCoins(10)"
+      },
+      "warm": {
+        "accepted": true,
+        "totals": {
+          "C": 1000,
+          "J": 10,
+          "L": 0,
+          "B": 0,
+          "R": 101,
+          "totalLiabilities": 1010
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,419 @@
+{
+  "status": "PASS",
+  "run_id": "bbfe0f8d448b",
+  "image": {
+    "name": "bedrock-verification-poc:1.26.52.3",
+    "id": "sha256:cf479afd0ab8a8bb095f7aa71fd42064cf5ba7aff6c8a8f4f5503aac826511d8",
+    "prefix_verified": true
+  },
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "timestamp": "2026-10-24T21:04:24.793Z",
+    "probe_version": "1.0.0",
+    "modules": {
+      "server": "2.11.0-beta",
+      "server_ui": "2.3.0-beta"
+    },
+    "api_availability": {
+      "world": true,
+      "system": true,
+      "serverUi": true,
+      "CommandPermissionLevel": true,
+      "CustomCommandStatus": true
+    },
+    "ui_forms": {
+      "ActionFormData": true,
+      "MessageFormData": true,
+      "ModalFormData": true
+    },
+    "custom_command": {
+      "attempted": true,
+      "registered": true,
+      "cheatsRequiredFalseAccepted": true,
+      "detail": "customCommandRegistry.registerCommand succeeded with cheatsRequired: false"
+    },
+    "dynamic_properties": {
+      "supported": true,
+      "setSuccess": true,
+      "getSuccess": true,
+      "detail": "Dynamic property set and get verified"
+    },
+    "structure_manager": {
+      "supported": true,
+      "bankFound": true,
+      "sizeVerified": true,
+      "size": {
+        "x": 33,
+        "y": 32,
+        "z": 37
+      },
+      "status": "loaded_size_verified",
+      "placement_status": "placed",
+      "detail": "Bank structure loaded with verified size 33x32x37; placed in overworld"
+    },
+    "headless_limitations": [
+      "No client attached: UI forms cannot be displayed or interactively validated.",
+      "Player session authentication and offline-identity unproven without client connections.",
+      "Structure placement unresolved in unloaded chunks without player presence.",
+      "BDS support for VCMC World_BP variant unverified with live clients; Realms_BP skipped."
+    ],
+    "errors": [],
+    "idle_observation_seconds": 20.63,
+    "local_manifest_patches": [
+      {
+        "pack": "3a50d43c-7306-4b15-8e24-7f925e365105",
+        "path": "manifest.json",
+        "before_sha256": "73fceaec157d34072f368e6b374afe894d135f7b949778f4617553d106155933",
+        "after_sha256": "40ac4c680bc22d4608248fb59b25f935990bab1759cdd8d9eeeecd3fc4825a9f"
+      },
+      {
+        "pack": "3a50d43c-7306-4b15-8e24-7f925e365105",
+        "path": "scripts/config.js",
+        "before_sha256": "e9778537902be9d2a9da7b076ff4a06eb7cbb11ec9bf3b7645f1d35852cd9e63",
+        "after_sha256": "e9778537902be9d2a9da7b076ff4a06eb7cbb11ec9bf3b7645f1d35852cd9e63"
+      },
+      {
+        "pack": "3a50d43c-7306-4b15-8e24-7f925e365105",
+        "path": "scripts/database.js",
+        "before_sha256": "754e86ee339c2089d13c23b1e612f7535f744fadd313a4e613e2e7f8398fcc77",
+        "after_sha256": "b2734d6a42cc9768e593725aeef2c70de585d1ef78173cdfca7e0a65e13e1790"
+      },
+      {
+        "pack": "3a50d43c-7306-4b15-8e24-7f925e365105",
+        "path": "scripts/main.js",
+        "before_sha256": "a4b8efed49a757d6dac10c8ffb2916c8973681e2b25adf908de902b19a7fa5af",
+        "after_sha256": "09656577018e9322ca5fc2571c105c47591c70b9630ce07682f260ddd8bee394"
+      },
+      {
+        "pack": "3a50d43c-7306-4b15-8e24-7f925e365105",
+        "path": "scripts/milestone-bridge.js",
+        "before_sha256": null,
+        "after_sha256": "294dda9a2f7ef98ebf8c46c8670c1806e088237f9c27d7a2c95539fb541ef49e"
+      },
+      {
+        "pack": "3a50d43c-7306-4b15-8e24-7f925e365105",
+        "path": "scripts/protection-manager.js",
+        "before_sha256": "4777a977f7161562a3fb107ac229f0cd5e002fe59fe3a3e2a338405b734c9cab",
+        "after_sha256": "fc0212c5f0af72e5d955fcf623c969448ca03888cb966c5f768277f9cd03e10f"
+      },
+      {
+        "pack": "3a50d43c-7306-4b15-8e24-7f925e365105",
+        "path": "scripts/ui-admin.js",
+        "before_sha256": "3650bfa987106580b5640c5f1d690c3581c415a91b909660534da991a625150f",
+        "after_sha256": "24619534e28ab926cb5817dca66c6eeea6e153e1c6a3acc76a76faf00a80ebf0"
+      },
+      {
+        "pack": "3a50d43c-7306-4b15-8e24-7f925e365105",
+        "path": "scripts/ui-main.js",
+        "before_sha256": "aa1cb0a575c386ebfff227cdab4a58b055bd2d9db9d07d750792e691d9a250ed",
+        "after_sha256": "347fc632739d2d7ae3e0c968d60677d08cd4dd793ad808efe56c7cad431edb26"
+      },
+      {
+        "pack": "3a50d43c-7306-4b15-8e24-7f925e365105",
+        "path": "scripts/utils.js",
+        "before_sha256": "aa1813e70994872d7e26b8731e9f8ad3570a08d9d20c7cec8c947f5cfa792fd1",
+        "after_sha256": "aa1813e70994872d7e26b8731e9f8ad3570a08d9d20c7cec8c947f5cfa792fd1"
+      },
+      {
+        "pack": "f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931",
+        "path": "manifest.json",
+        "before_sha256": "bd074e5a5c6b637d084d052513d46ee50f105bae963f2aa09423430788da3a04",
+        "after_sha256": "6591e8397c52d3577a027f6e7631ed944d1ed2d62390da0e239cac913ac50dc1"
+      },
+      {
+        "pack": "f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931",
+        "path": "scripts/config.js",
+        "before_sha256": "b9507b9ad0644a881ae37ba6da8cb7d9a96420707ada2ecab23a2337b1018c03",
+        "after_sha256": "d6899e0e425e4b3e533c77a995128018f87b6fc1802239f7a7420681950ae841"
+      },
+      {
+        "pack": "f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931",
+        "path": "scripts/main.js",
+        "before_sha256": "2dd1909d876fe499c6808ad4306ea576c8188771a6f7337103b6f091463a26a4",
+        "after_sha256": "704ced4b7b8bcf4e61377e23d846a72518e58d3ef69669b8dbf4214672b6eab4"
+      },
+      {
+        "pack": "f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931",
+        "path": "scripts/server-policy.js",
+        "before_sha256": null,
+        "after_sha256": "b5983650009296570a0be375dbb74498ebfb33b2191ac28a22de0c4b49e46d4e"
+      },
+      {
+        "pack": "f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931",
+        "path": "scripts/util.js",
+        "before_sha256": "d22e9332547300211dab7eca63e1e30b61f4bd56f944c6f6bd62a17b0fc0a599",
+        "after_sha256": "7d6a69e2f048f65683e24a6815bc846ae344e2015dd19fb03348b9da2508b8b7"
+      },
+      {
+        "pack": "58491bdc-4370-4c04-b34e-a363969b885f",
+        "path": "manifest.json",
+        "before_sha256": "a6924a2bd9e3f9c151d3fd3b426cca56882a959626a4796d74ab2962d5776848",
+        "after_sha256": "e021923bbeeb9fdbe400233f1df6f3551da17a2196cc047d248d3bd851d6e4ee"
+      },
+      {
+        "pack": "58491bdc-4370-4c04-b34e-a363969b885f",
+        "path": "scripts/book.js",
+        "before_sha256": "ef23d7328be1cb7f0e08f384534fa25882667a8769faff47236f100c2482ff65",
+        "after_sha256": "ef23d7328be1cb7f0e08f384534fa25882667a8769faff47236f100c2482ff65"
+      },
+      {
+        "pack": "58491bdc-4370-4c04-b34e-a363969b885f",
+        "path": "scripts/lang.js",
+        "before_sha256": "9648d6a5a3d6f506895d0bfcc6b1b0647f4a9c0a7e641eac3ca4e47ec014c5cf",
+        "after_sha256": "9648d6a5a3d6f506895d0bfcc6b1b0647f4a9c0a7e641eac3ca4e47ec014c5cf"
+      },
+      {
+        "pack": "58491bdc-4370-4c04-b34e-a363969b885f",
+        "path": "scripts/logic.js",
+        "before_sha256": "34c2f4ab25c00047ba04e1d5078e0deba99383dd9e9fb4d8fe0d7f3b29f578d4",
+        "after_sha256": "b93e0ef826d920e59fbecba1b584d88b263f49390e03cfbb64d0ad13a0f439ab"
+      },
+      {
+        "pack": "58491bdc-4370-4c04-b34e-a363969b885f",
+        "path": "scripts/runtime.js",
+        "before_sha256": "76ea51a8c998b28bbbd639e7bd48e736960daa0de1d2e5f8f96928817b31272d",
+        "after_sha256": "76ea51a8c998b28bbbd639e7bd48e736960daa0de1d2e5f8f96928817b31272d"
+      },
+      {
+        "pack": "3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab",
+        "path": "manifest.json",
+        "before_sha256": "ac90aa721608f06c0b428f5787a4245118e76f8b2754596bf578be65495e2fe0",
+        "after_sha256": "0c1c44a5e14eb5c5fa7919186f240be76a491ea1699e7b91c8b7c4ab581190f6"
+      },
+      {
+        "pack": "3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab",
+        "path": "scripts/Menu.js",
+        "before_sha256": "f7edb7058b415973b3c33dd1f515f4cd45d707a3437add8e2e657388d0f4746b",
+        "after_sha256": "1340f013ff019d05559b5f000934fd7306fdd9f528d752d18c429a08a24e19d9"
+      },
+      {
+        "pack": "3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab",
+        "path": "scripts/WallRenderer.js",
+        "before_sha256": "88e27a7641bd1b5aad2d20f0c8bbc3479d2ab41372db1ca3f010930c17e2a2a5",
+        "after_sha256": "88e27a7641bd1b5aad2d20f0c8bbc3479d2ab41372db1ca3f010930c17e2a2a5"
+      },
+      {
+        "pack": "3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab",
+        "path": "scripts/WorldBorderManager.js",
+        "before_sha256": "80662af424b44820272daa63450102421961158006a0c3b8e2969ddedc3502e2",
+        "after_sha256": "16d7bfa7e3bdfb62beb5e8b46043cd65b104958eca1bb478fc2a3f945178e163"
+      },
+      {
+        "pack": "3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab",
+        "path": "scripts/constants.js",
+        "before_sha256": "9fff9d51c29c6b35866273f3660b0097f5080e670e03401bcc319576cf9eb914",
+        "after_sha256": "56e45085cef02cf702ad2890cdf10a67c0841f9e5881ed9460776a6bddd1ea56"
+      },
+      {
+        "pack": "3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab",
+        "path": "scripts/ddui.js",
+        "before_sha256": "54462db046b15de5cabaf7495f3b9dba2d0d00cbe472245a3d9ca524fa2f09e4",
+        "after_sha256": "54462db046b15de5cabaf7495f3b9dba2d0d00cbe472245a3d9ca524fa2f09e4"
+      },
+      {
+        "pack": "3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab",
+        "path": "scripts/events.js",
+        "before_sha256": "f2574e5ab5efc8a12f61b3f35178c8b2b47d54134be16990f699269cb1199259",
+        "after_sha256": "f2574e5ab5efc8a12f61b3f35178c8b2b47d54134be16990f699269cb1199259"
+      },
+      {
+        "pack": "3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab",
+        "path": "scripts/main.js",
+        "before_sha256": "379a9741e20c151995b13287cc2a2381dee8d7ae5692778093c145ed9f025d7c",
+        "after_sha256": "379a9741e20c151995b13287cc2a2381dee8d7ae5692778093c145ed9f025d7c"
+      },
+      {
+        "pack": "3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab",
+        "path": "scripts/milestone-bridge.js",
+        "before_sha256": null,
+        "after_sha256": "6df64dbf23bde740699e36e7130c70d44cec72f8d63e8cd8fdf4e8bb3a1d25bf"
+      },
+      {
+        "pack": "3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab",
+        "path": "scripts/safe-teleport-loader.js",
+        "before_sha256": null,
+        "after_sha256": "aab77b95c9499dc26d5d27d2afb6fc0d7152c48db96ce2f3de0611711b98bf74"
+      },
+      {
+        "pack": "3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab",
+        "path": "scripts/scriptevents.js",
+        "before_sha256": "687f4b60683fa392e84a2a97d845595e7a01895a82e9b04501674f580b893402",
+        "after_sha256": "687f4b60683fa392e84a2a97d845595e7a01895a82e9b04501674f580b893402"
+      },
+      {
+        "pack": "3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab",
+        "path": "scripts/server-policy.js",
+        "before_sha256": null,
+        "after_sha256": "e1e7d37c489631de037d6f9a31abffc38bfd38cc243ec4c67e0fb033144198bd"
+      },
+      {
+        "pack": "3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab",
+        "path": "scripts/utils.js",
+        "before_sha256": "3aca411bb79449a241c57e37a2a851d4f63aedd7253a5cadc388313686433765",
+        "after_sha256": "69ca85d8d3520244d52563f331aba4232598fb13de64e1d21b73a6570df90c35"
+      }
+    ],
+    "scope": "full_stack_original_archives",
+    "archive_shas": {
+      "Central_Bank_Economy.mcaddon": "a96ef5853b6f80cb70bb55df2d9eb5a1efe77c5c71ba635f9b5fa92f5c8ccfab",
+      "BedrockAdvancements-2.0.6.mcaddon": "7fb24a64a7c517879009ceb1daf25e9dee21f30091faf9f900984e37f26dd0e3",
+      "BedrockWorldBorder_v410.mcaddon": "5901cd159a5e8b6bea278cd7080305452f3e74b3388d99438eaa10de132bbdff",
+      "Brewing Potion Guide 1.5.0.mcpack": "710a869450af9f310aaf7fafc01343c52c97b216df9c47c604ca6e7c64aca71b",
+      "ClearGlass.mcpack": "ea997203bf0743eac71ffcae95de2ae235cb2786c67cd86c157407b2a8b8aad0",
+      "Dynamic Light [V4.1].mcaddon": "8917f70558ee294a2ef0881c523bec584f6c00c2d2334857da12540490118006",
+      "Gravestones V2.0.8.mcaddon": "ea5bfc500f47c8bf08b75c0e49ff77aba3401d20c62f66e38700614b4ccb1e6f",
+      "The land claim Addon[4.0.0].mcaddon": "6b81c51aeebce5350adba399953c9d345b2cbc0a705055d0c980ef4cd0f9e41a",
+      "Twixxel's Stalkers 3.0.1 by PnTMC [Add-on] - V26+.mcaddon": "2c6ca19d16102615920cc906ada9cfc4fce1fd545636e3f6991272ddca9d9b0e",
+      "VCMC-Addon-2.2.4.mcaddon": "a0569d5246820fc789fa725fb9d93534039ed16ca4ff5c660fd6610ea3d08ca2"
+    },
+    "versions": {
+      "pack.name": [
+        1,
+        0,
+        0
+      ],
+      "BedrockAdvancements": [
+        2,
+        0,
+        6
+      ],
+      "BedrockAdvancements Resources": [
+        2,
+        0,
+        6
+      ],
+      "BedrockWorldBorder": [
+        4,
+        1,
+        0
+      ],
+      "BedrockWorldBorder Resources": [
+        4,
+        1,
+        0
+      ],
+      "Brewing Potion Guide v1.4.0 DEV AV": [
+        1,
+        5,
+        0
+      ],
+      "Clear Glass": [
+        0,
+        0,
+        1
+      ],
+      "Dynamic Lightning [\u00a7cv4.1\u00a7r]": "4.1.0",
+      "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8": [
+        1,
+        0,
+        0
+      ],
+      "The land claim Addon[4.0.0]": [
+        4,
+        0,
+        0
+      ],
+      "Twixxel's Stalkers [3.0.1]": [
+        3,
+        0,
+        1
+      ],
+      "\u00a75VCMC \u00a79Realms \u00a77v2.2.4": [
+        2,
+        2,
+        4
+      ],
+      "\u00a75VCMC \u00a7bRP \u00a77v2.2.4": [
+        2,
+        2,
+        4
+      ],
+      "\u00a75VCMC \u00a79World \u00a77v2.2.4": [
+        2,
+        2,
+        4
+      ]
+    },
+    "selected_bp_rp": {
+      "behavior_packs": [
+        "pack.name",
+        "BedrockAdvancements",
+        "BedrockWorldBorder",
+        "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8",
+        "The land claim Addon[4.0.0]",
+        "Twixxel's Stalkers [3.0.1]",
+        "\u00a75VCMC \u00a79World \u00a77v2.2.4"
+      ],
+      "resource_packs": [
+        "pack.name",
+        "BedrockAdvancements Resources",
+        "BedrockWorldBorder Resources",
+        "Brewing Potion Guide v1.4.0 DEV AV",
+        "Clear Glass",
+        "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
+        "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8",
+        "The land claim Addon[4.0.0]",
+        "Twixxel's Stalkers [3.0.1]",
+        "\u00a75VCMC \u00a7bRP \u00a77v2.2.4"
+      ],
+      "selected_vcmc_variant": "World_BP",
+      "skipped_vcmc_variant": "Realms_BP",
+      "skipped_packs": [
+        {
+          "uuid": "51e19c42-4822-446f-ae73-146d77925a6f",
+          "name": "\u00a75VCMC \u00a79Realms \u00a77v2.2.4",
+          "reason": "VCMC Realms_BP variant skipped in favor of World_BP"
+        }
+      ]
+    },
+    "experiment_settings": {
+      "gametest": 1,
+      "experiments_ever_used": 1,
+      "saved_with_toggled_experiments": 1,
+      "storage_version": 10,
+      "candidate_only": true
+    },
+    "beta_module_versions": {
+      "@minecraft/server": "2.11.0-beta",
+      "@minecraft/server-ui": "2.3.0-beta"
+    },
+    "beta_module_probe_verified": true,
+    "actual_economy_boot_verified": true,
+    "economy_runtime_details": {
+      "healthy": true,
+      "invariantHolds": true,
+      "discrepancyCoins": 0,
+      "commissioned": false,
+      "maintenance": true,
+      "totalAccounts": 0,
+      "totalCoins": 0,
+      "reserveDiamonds": 0,
+      "activeStalls": 0,
+      "activeLots": 0,
+      "quarantineCount": 0,
+      "pendingQuarantineCount": 0,
+      "currentGeneration": 2,
+      "shardCount": 6,
+      "warnings": [],
+      "tick": 0,
+      "commandsRegistered": true,
+      "chatAliasesAvailable": true,
+      "bankStructureHash": "e572d384b4d7a72a5527d0adaa2b883e446587729bdf7c2912fbfebbd0f3cfbe"
+    }
+  },
+  "errors": [],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 26.18,
+    "cumulative_sec": 305.41,
+    "cap_sec": 1800.0,
+    "exceeded": false
+  }
+}

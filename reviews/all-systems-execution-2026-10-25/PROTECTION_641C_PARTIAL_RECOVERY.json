@@ -1,0 +1,18 @@
+{
+  "task": "641c5a7a59e9",
+  "state": "FAILED independent acceptance; preserved",
+  "recovery": "Reviewed2ownedfilesonlyafterexactbaselinehash;35bankPASS5unownedoldmockACKFAIL, fulltypecheckPASS",
+  "necessity": "bank_v2_test mockack mustincludelegitimatefixturehash, no weakenedguard",
+  "files": [
+    {
+      "path": "server-addons/economy/src/runtime/bank_protection_bridge.ts",
+      "baseline_sha256": "1213df5791fea2ff9941452a9e61423a4afe6b88487e3048aa9f10a5515ae617",
+      "recovered_sha256": "8bc5ec52d29f582f3cf983ca6bc31621c76e225890724ec3929f52c58305b5ff"
+    },
+    {
+      "path": "server-addons/economy/tests/bank/bank_access_guard_test.ts",
+      "baseline_sha256": "c108c9fad4a83050deee10aa168bb0604ad86d1222d2111428fb383a5f80a9bc",
+      "recovered_sha256": "814104c70d36ae4a0caf761ffb963bf5ab9e5bcf9eb2efbd1ba7832bd33f2604"
+    }
+  ]
+}

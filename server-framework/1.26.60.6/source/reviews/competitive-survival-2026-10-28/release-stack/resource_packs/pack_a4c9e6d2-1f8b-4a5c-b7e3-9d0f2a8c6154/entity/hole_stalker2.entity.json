@@ -1,0 +1,25 @@
+{
+	"format_version": "1.10.0",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "pntmc:hole_stalker2",
+			"materials": { "default": "entity_alphatest" },
+			"textures": {
+				"default": "textures/pntmcstalkers/stalkers/little_stalker"
+			},
+			"geometry": {
+				"default": "geometry.pntmc_holestalker2"
+			},
+			"render_controllers": ["controller.render.default"],
+			"animations": {
+				"retreat": "animation.pntmc_holestalker2.retreat"
+			},
+			"scripts": {
+				"scale": "1.0",
+				"animate": [
+					{ "retreat": "query.property('pntmc:hs2_state') == 'retreat'" }
+				]
+			}
+		}
+	}
+}

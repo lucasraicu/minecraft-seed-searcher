@@ -1,6 +1,6 @@
 /**
  * Central Bank & Player Economy — Portable Bank Card Interface
- * Provides strictly read-only access to balance and active stall listings
+ * Provides balance/listing inspection and authenticated, confirmed coin transfers
  * within the configured 2048x2048 Overworld bounds.
  */
 
@@ -9,6 +9,8 @@ import type { Player } from "@minecraft/server";
 import type { EconomyPlatform, LotRecord } from "./types.js";
 import { SessionManager } from "./validation.js";
 import { openTerminalLeaderboard } from "./leaderboard_ui.js";
+import { handleTransferFlow } from './transfers_ui.js';
+import { showCapturedSaleNotice } from './sale_notices.js';
 
 /**
  * Handles use of the portable economy:bank_card item.
@@ -34,12 +36,15 @@ export async function openCardUI(
   }
 
   let showRankings = false;
+  let showTransfer = false;
   try {
     const accountId = platform.account(player);
+    showCapturedSaleNotice(player, platform);
     const balRes = platform.engine.getBalance(accountId);
     if (!balRes.ok) { player.sendMessage(`§c[Bank Card] Balance unavailable: ${balRes.error.message}`); return; }
     const coins = balRes.value.coins;
-    const diamonds = coins / 10;
+    const developmentServices = platform.engine.getConfig().storageBackend === 'cow';
+    const diamonds = Math.floor(coins / (developmentServices ? 11 : 10));
 
     // Collect active lots owned by this player
     const ledger = platform.engine.getLedger();
@@ -68,18 +73,24 @@ export async function openCardUI(
       }
     }
 
-    bodyText +=
-      `\n§8Note: Bank Cards are strictly read-only.\n` +
-      `§8Financial transactions and market operations require visiting the Central Bank.`;
+    bodyText += developmentServices
+      ? `\n§8Deposits, withdrawals and earnings collection require a teller.\n§8Transfers require your activated card within the bank territory.`
+      : `\n§8Note: Bank Cards are strictly read-only.\n§8Financial transactions and market operations require visiting the Central Bank.`;
 
     const form = new ActionFormData()
       .title("§6Central Bank Card")
       .body(bodyText)
       .button("§6Wealth Rankings", "textures/items/gold_ingot")
       .button("§cClose", "textures/ui/cancel");
+    if (developmentServices) form.button("§bTransfer Coins", "textures/items/gold_nugget");
 
     const response = await form.show(player);
     showRankings = !response.canceled && response.selection === 0;
+    showTransfer = developmentServices && !response.canceled && response.selection === 2;
+    if (showTransfer) {
+      // Reuse the card's active session; a second input cannot open another transfer.
+      await handleTransferFlow(player, platform, 'card');
+    }
   } finally {
     SessionManager.release(sessionPlayerId);
   }

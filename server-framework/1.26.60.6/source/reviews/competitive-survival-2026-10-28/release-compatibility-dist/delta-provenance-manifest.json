@@ -1,0 +1,320 @@
+{
+  "builder": "compatibility-overlay-builder",
+  "qualification_notice": "Candidate artifacts require live qualification on pinned BDS before deployment. No client compatibility or runtime certification is claimed by the build step alone.",
+  "runtime_status": "CANDIDATE_UNQUALIFIED",
+  "schema": 1,
+  "source_lock": {
+    "path": "server-addons/economy/config/compatibility-lock.json",
+    "sha256": "6a3617b95b2cf46e0d50a90be240de5c1551ccf554b87a9e5b17f95fe56a70c5",
+    "target_bds": "1.26.52.3",
+    "target_bedrock": "26.52"
+  },
+  "source_overlays": {
+    "advancements": {
+      "file_hashes": {
+        "items/advancements_book.json": "95eca6363b1680091180522a160648efb0f13944e6eebf3327de376b8d010ea9",
+        "manifest.json": "63e214acb0a02ec8ce251ead9106f7c42a6896924c297754f9bd51dbe4d8e6af",
+        "scripts/main.js": "f59f5604afbcf8ad8dec9ef35bf2787584789852a108ea9cf368b893b5fef66d",
+        "scripts/server-profile.js": "6a05d9e82e7dd0ece14ab0219ad98741153fe3f8232ab1b2c5894d6e98931feb",
+        "scripts/ui/toast.js": "5564e7da59fb574848f628f96a055f21c37a4e3c5d161371481d27cfc4235848"
+      },
+      "uuid": "b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c"
+    },
+    "grave": {
+      "file_hashes": {
+        "manifest.json": "acc8f63d2990a826b2139c291982064ffde1cdf034f331b29dd2d4f0156b51a8",
+        "scripts/arena-respawn.js": "6afb9602e1a8de49129b13f4b70a8f78047f92e7d5b1e876dab32bfc8fb5224e",
+        "scripts/combat-log-port.js": "39e401940514ec8ecdf44efd330cb5d836fa8d99ac1109ae79910b08fd149f3b",
+        "scripts/combat-log-recovery.js": "650c0220485ac9b47a46ffacd78d6098513b217e99100a3e7aec684a6c929d54",
+        "scripts/grave-recovery-menu.js": "cfe02bbc797b5044d840d5e90de3e250dbcfc1671332529d8eb86b7871e93c85",
+        "scripts/grave-recovery.js": "63c72e70b4b9e1df2ebe0855ab7d75b7fc8db827589818baf4da792a9c464f9c",
+        "scripts/grave.js": "1c214e83b5faac05d8755f86af0b96788a77fa9d083a4a3502a903736c22b3db"
+      },
+      "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1"
+    },
+    "landclaim": {
+      "file_hashes": {
+        "manifest.json": "8bd0811b4ec1874588d42788e8771a4061232cafc8607e0dbddbd6dfc6cdc76a",
+        "scripts/bank-bridge.js": "b204f8c65b27e15b08540769212a53a748117259b9d8071762519e1cb25b1dd7",
+        "scripts/combat-policy.js": "cf92cfbe12e221d2f147c52d5afdb38d43310ff5d26dae823229fff4a5155fd5",
+        "scripts/config.js": "e9778537902be9d2a9da7b076ff4a06eb7cbb11ec9bf3b7645f1d35852cd9e63",
+        "scripts/database.js": "b68ce300dbb7bd51ec4e05f01ee50f3e5f31fa66ac6bef7930e1d8e30ffe5c73",
+        "scripts/departure-safety.js": "035282347371dd5c3a2291fa02ca5a254577628fd33d5a34263f0124829d342d",
+        "scripts/main.js": "98a75188c3dcdf8f3adcf46aa92b16cf96f1dcd6767af6ea905958b17b2dcc34",
+        "scripts/milestone-bridge.js": "294dda9a2f7ef98ebf8c46c8670c1806e088237f9c27d7a2c95539fb541ef49e",
+        "scripts/protection-manager.js": "2cf36f4707a0ae50d06d84eb684c32ab035363eb79080f6c82443b8c9b8fdb22",
+        "scripts/ui-admin.js": "24619534e28ab926cb5817dca66c6eeea6e153e1c6a3acc76a76faf00a80ebf0",
+        "scripts/ui-main.js": "347fc632739d2d7ae3e0c968d60677d08cd4dd793ad808efe56c7cad431edb26",
+        "scripts/utils.js": "aa1813e70994872d7e26b8731e9f8ad3570a08d9d20c7cec8c947f5cfa792fd1"
+      },
+      "uuid": "3a50d43c-7306-4b15-8e24-7f925e365105"
+    },
+    "stalkers": {
+      "file_hashes": {
+        "manifest.json": "6591e8397c52d3577a027f6e7631ed944d1ed2d62390da0e239cac913ac50dc1",
+        "scripts/config.js": "d6899e0e425e4b3e533c77a995128018f87b6fc1802239f7a7420681950ae841",
+        "scripts/main.js": "eb391646768f48fd5c8b4beecc383b154b3479f5903751ca2792c7c85e223f02",
+        "scripts/server-policy.js": "f19bc0dd5b0581ec11015dbe0969f9409d1c7fc27cbb01c37ea87294f0c3e822",
+        "scripts/util.js": "e6683c88e37af741a6d3453ffced361d18ec98901bb5d392ddfd32df4c44bd44"
+      },
+      "uuid": "f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931"
+    },
+    "vcmc": {
+      "file_hashes": {
+        "manifest.json": "5187080e83f3e4e4b4334ea37526c15d914fda8902e589fb0192a711fe890338",
+        "scripts/book.js": "ef23d7328be1cb7f0e08f384534fa25882667a8769faff47236f100c2482ff65",
+        "scripts/lang.js": "9648d6a5a3d6f506895d0bfcc6b1b0647f4a9c0a7e641eac3ca4e47ec014c5cf",
+        "scripts/logic.js": "e783c88260ebd0d492f8daa7b95a9b5c1cdbb981e2c7cde1cb5d2067432f771d",
+        "scripts/runtime.js": "76ea51a8c998b28bbbd639e7bd48e736960daa0de1d2e5f8f96928817b31272d"
+      },
+      "uuid": "58491bdc-4370-4c04-b34e-a363969b885f"
+    },
+    "worldborder": {
+      "file_hashes": {
+        "manifest.json": "696467fb8caf9c73bf7cc9d0eab6ea3ef68f0368f29b2c5a3e47b0d42c595aaf",
+        "scripts/Menu.js": "1340f013ff019d05559b5f000934fd7306fdd9f528d752d18c429a08a24e19d9",
+        "scripts/WallRenderer.js": "88e27a7641bd1b5aad2d20f0c8bbc3479d2ab41372db1ca3f010930c17e2a2a5",
+        "scripts/WorldBorderManager.js": "a2347b051ec50a070b6cf7a87ed8d786d803e485d9e0a88e6b0bbc2bb473badf",
+        "scripts/constants.js": "56e45085cef02cf702ad2890cdf10a67c0841f9e5881ed9460776a6bddd1ea56",
+        "scripts/ddui.js": "54462db046b15de5cabaf7495f3b9dba2d0d00cbe472245a3d9ca524fa2f09e4",
+        "scripts/events.js": "f2574e5ab5efc8a12f61b3f35178c8b2b47d54134be16990f699269cb1199259",
+        "scripts/main.js": "379a9741e20c151995b13287cc2a2381dee8d7ae5692778093c145ed9f025d7c",
+        "scripts/milestone-bridge.js": "6df64dbf23bde740699e36e7130c70d44cec72f8d63e8cd8fdf4e8bb3a1d25bf",
+        "scripts/safe-teleport-loader.js": "665d332a65d469e11f132469a70517ca88d5b7760398e81cdb4c33dc81b8f403",
+        "scripts/scriptevents.js": "687f4b60683fa392e84a2a97d845595e7a01895a82e9b04501674f580b893402",
+        "scripts/server-policy.js": "e1e7d37c489631de037d6f9a31abffc38bfd38cc243ec4c67e0fb033144198bd",
+        "scripts/utils.js": "69ca85d8d3520244d52563f331aba4232598fb13de64e1d21b73a6570df90c35"
+      },
+      "uuid": "3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab"
+    }
+  },
+  "targets": [
+    {
+      "candidate_archive": {
+        "file": "BedrockAdvancements-2.0.6.mcaddon",
+        "sha256": "20ac895265dce513669fd95e039abdc51e6f810582e2906de4aab3745e200ea7",
+        "size": 1821726
+      },
+      "delta": {
+        "bp_manifest_path": "BedrockAdvancements_BP/manifest.json",
+        "bp_prefix": "BedrockAdvancements_BP/",
+        "items_added": [],
+        "items_replaced": [
+          "items/advancements_book.json"
+        ],
+        "layout": "directory-in-mcaddon",
+        "manifest_overlaid": true,
+        "scripts_added": [
+          "server-profile.js"
+        ],
+        "scripts_removed": [],
+        "scripts_replaced": [
+          "main.js",
+          "ui/toast.js"
+        ],
+        "unrelated_bytes_preserved": 4003500,
+        "unrelated_files_preserved_count": 421
+      },
+      "layout": "directory-in-mcaddon",
+      "original_archive": {
+        "file": "BedrockAdvancements-2.0.6.mcaddon",
+        "sha256": "7fb24a64a7c517879009ceb1daf25e9dee21f30091faf9f900984e37f26dd0e3",
+        "size": 1821016,
+        "verified_against_lock": true
+      },
+      "target_uuid": "b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c",
+      "vendor": "advancements"
+    },
+    {
+      "candidate_archive": {
+        "file": "Gravestones V2.0.8.mcaddon",
+        "sha256": "548a9aaff0265d6c975f2e95a29582c41d2efc47651dc33a9141a1b962fa57b2",
+        "size": 134847
+      },
+      "delta": {
+        "bp_manifest_path": "Grave_B/manifest.json",
+        "bp_prefix": "Grave_B/",
+        "items_added": [],
+        "items_replaced": [],
+        "layout": "directory-in-mcaddon",
+        "manifest_overlaid": true,
+        "scripts_added": [
+          "arena-respawn.js",
+          "combat-log-port.js",
+          "combat-log-recovery.js",
+          "grave-recovery-menu.js",
+          "grave-recovery.js"
+        ],
+        "scripts_removed": [],
+        "scripts_replaced": [
+          "grave.js"
+        ],
+        "unrelated_bytes_preserved": 157400,
+        "unrelated_files_preserved_count": 46
+      },
+      "layout": "directory-in-mcaddon",
+      "original_archive": {
+        "file": "Gravestones V2.0.8.mcaddon",
+        "sha256": "ea5bfc500f47c8bf08b75c0e49ff77aba3401d20c62f66e38700614b4ccb1e6f",
+        "size": 118585,
+        "verified_against_lock": true
+      },
+      "target_uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+      "vendor": "grave"
+    },
+    {
+      "candidate_archive": {
+        "file": "The land claim Addon[4.0.0].mcaddon",
+        "sha256": "7a92aad9f20fda6bd3e97960d553f50c89c0933f9fd245b56bbdaca883e8775b",
+        "size": 528665
+      },
+      "delta": {
+        "bp_manifest_path": "The land claim Addon[4.0.0] BP/manifest.json",
+        "bp_prefix": "The land claim Addon[4.0.0] BP/",
+        "items_added": [],
+        "items_replaced": [],
+        "layout": "directory-in-mcaddon",
+        "manifest_overlaid": true,
+        "scripts_added": [
+          "bank-bridge.js",
+          "combat-policy.js",
+          "departure-safety.js",
+          "milestone-bridge.js"
+        ],
+        "scripts_removed": [],
+        "scripts_replaced": [
+          "config.js",
+          "database.js",
+          "main.js",
+          "protection-manager.js",
+          "ui-admin.js",
+          "ui-main.js",
+          "utils.js"
+        ],
+        "unrelated_bytes_preserved": 599625,
+        "unrelated_files_preserved_count": 5
+      },
+      "layout": "directory-in-mcaddon",
+      "original_archive": {
+        "file": "The land claim Addon[4.0.0].mcaddon",
+        "sha256": "6b81c51aeebce5350adba399953c9d345b2cbc0a705055d0c980ef4cd0f9e41a",
+        "size": 514620,
+        "verified_against_lock": true
+      },
+      "target_uuid": "3a50d43c-7306-4b15-8e24-7f925e365105",
+      "vendor": "landclaim"
+    },
+    {
+      "candidate_archive": {
+        "file": "Twixxel's Stalkers 3.0.1 by PnTMC [Add-on] - V26+.mcaddon",
+        "sha256": "a972c8e47aeeef0cfbc023bc2b70b20b47f1fed17f758d5569e30400deb59881",
+        "size": 23824689
+      },
+      "delta": {
+        "bp_manifest_path": "Twixxel's Stalkers 3.0.1 by PnTMC [BP]/manifest.json",
+        "bp_prefix": "Twixxel's Stalkers 3.0.1 by PnTMC [BP]/",
+        "items_added": [],
+        "items_replaced": [],
+        "layout": "directory-in-mcaddon",
+        "manifest_overlaid": true,
+        "scripts_added": [
+          "server-policy.js"
+        ],
+        "scripts_removed": [],
+        "scripts_replaced": [
+          "config.js",
+          "main.js",
+          "util.js"
+        ],
+        "unrelated_bytes_preserved": 24403603,
+        "unrelated_files_preserved_count": 196
+      },
+      "layout": "directory-in-mcaddon",
+      "original_archive": {
+        "file": "Twixxel's Stalkers 3.0.1 by PnTMC [Add-on] - V26+.mcaddon",
+        "sha256": "2c6ca19d16102615920cc906ada9cfc4fce1fd545636e3f6991272ddca9d9b0e",
+        "size": 23820206,
+        "verified_against_lock": true
+      },
+      "target_uuid": "f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931",
+      "vendor": "stalkers"
+    },
+    {
+      "candidate_archive": {
+        "file": "VCMC-Addon-2.2.4.mcaddon",
+        "sha256": "28083517c854aecdc721611cf1bcc3a107c18dba7f4b1d2360bacd5233af57e4",
+        "size": 298609
+      },
+      "delta": {
+        "bp_manifest_path": "VCMC - WORLD/manifest.json",
+        "bp_prefix": "VCMC - WORLD/",
+        "items_added": [],
+        "items_replaced": [],
+        "layout": "directory-in-mcaddon",
+        "manifest_overlaid": true,
+        "scripts_added": [],
+        "scripts_removed": [],
+        "scripts_replaced": [
+          "book.js",
+          "lang.js",
+          "logic.js",
+          "runtime.js"
+        ],
+        "unrelated_bytes_preserved": 701139,
+        "unrelated_files_preserved_count": 59
+      },
+      "layout": "directory-in-mcaddon",
+      "original_archive": {
+        "file": "VCMC-Addon-2.2.4.mcaddon",
+        "sha256": "a0569d5246820fc789fa725fb9d93534039ed16ca4ff5c660fd6610ea3d08ca2",
+        "size": 298264,
+        "verified_against_lock": true
+      },
+      "target_uuid": "58491bdc-4370-4c04-b34e-a363969b885f",
+      "vendor": "vcmc"
+    },
+    {
+      "candidate_archive": {
+        "file": "BedrockWorldBorder_v410.mcaddon",
+        "sha256": "1b6d331c76b31cf0128b88a4db9592821a7486bf428068ec9d6a6d197668b4d2",
+        "size": 738823
+      },
+      "delta": {
+        "bp_manifest_path": "BedrockWorldBorder_BP/manifest.json",
+        "bp_prefix": "BedrockWorldBorder_BP/",
+        "items_added": [],
+        "items_replaced": [],
+        "layout": "directory-in-mcaddon",
+        "manifest_overlaid": true,
+        "scripts_added": [
+          "milestone-bridge.js",
+          "safe-teleport-loader.js",
+          "server-policy.js"
+        ],
+        "scripts_removed": [],
+        "scripts_replaced": [
+          "Menu.js",
+          "WallRenderer.js",
+          "WorldBorderManager.js",
+          "constants.js",
+          "ddui.js",
+          "events.js",
+          "main.js",
+          "scriptevents.js",
+          "utils.js"
+        ],
+        "unrelated_bytes_preserved": 1164256,
+        "unrelated_files_preserved_count": 152
+      },
+      "layout": "directory-in-mcaddon",
+      "original_archive": {
+        "file": "BedrockWorldBorder_v410.mcaddon",
+        "sha256": "5901cd159a5e8b6bea278cd7080305452f3e74b3388d99438eaa10de132bbdff",
+        "size": 730914,
+        "verified_against_lock": true
+      },
+      "target_uuid": "3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab",
+      "vendor": "worldborder"
+    }
+  ]
+}

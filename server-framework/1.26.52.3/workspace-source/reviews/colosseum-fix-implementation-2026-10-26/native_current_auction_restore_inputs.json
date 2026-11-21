@@ -1,0 +1,452 @@
+{
+  "inputs": {
+    "src/core/financial_state.ts": {
+      "bytes": 4105,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/core/lottery_schedule.ts": {
+      "bytes": 25645,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/core/auction_calendar.ts": {
+      "bytes": 9035,
+      "imports": [
+        {
+          "path": "src/core/lottery_schedule.ts",
+          "kind": "import-statement",
+          "original": "./lottery_schedule.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/ledger.ts": {
+      "bytes": 10406,
+      "imports": [
+        {
+          "path": "src/core/financial_state.ts",
+          "kind": "import-statement",
+          "original": "./financial_state.js"
+        },
+        {
+          "path": "src/core/auction_calendar.ts",
+          "kind": "import-statement",
+          "original": "./auction_calendar.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/types.ts": {
+      "bytes": 11576,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/core/locks.ts": {
+      "bytes": 1770,
+      "imports": [
+        {
+          "path": "src/core/types.ts",
+          "kind": "import-statement",
+          "original": "./types.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/ports.ts": {
+      "bytes": 4232,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/core/cow_runtime.mjs": {
+      "bytes": 161024,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/core/cow_storage.ts": {
+      "bytes": 14197,
+      "imports": [
+        {
+          "path": "src/core/types.ts",
+          "kind": "import-statement",
+          "original": "./types.js"
+        },
+        {
+          "path": "src/core/cow_runtime.mjs",
+          "kind": "import-statement",
+          "original": "./cow_runtime.mjs"
+        },
+        {
+          "path": "src/core/financial_state.ts",
+          "kind": "import-statement",
+          "original": "./financial_state.js"
+        },
+        {
+          "path": "src/core/auction_calendar.ts",
+          "kind": "import-statement",
+          "original": "./auction_calendar.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/sale_receipts.ts": {
+      "bytes": 3554,
+      "imports": [
+        {
+          "path": "src/core/financial_state.ts",
+          "kind": "import-statement",
+          "original": "./financial_state.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/storage.ts": {
+      "bytes": 31796,
+      "imports": [
+        {
+          "path": "src/core/types.ts",
+          "kind": "import-statement",
+          "original": "./types.js"
+        },
+        {
+          "path": "src/core/cow_storage.ts",
+          "kind": "import-statement",
+          "original": "./cow_storage.js"
+        },
+        {
+          "path": "src/core/sale_receipts.ts",
+          "kind": "import-statement",
+          "original": "./sale_receipts.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/fee_policy.ts": {
+      "bytes": 32151,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/core/fee_router.ts": {
+      "bytes": 1499,
+      "imports": [
+        {
+          "path": "src/core/financial_state.ts",
+          "kind": "import-statement",
+          "original": "./financial_state.js"
+        },
+        {
+          "path": "src/core/lottery_schedule.ts",
+          "kind": "import-statement",
+          "original": "./lottery_schedule.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/engine.ts": {
+      "bytes": 122679,
+      "imports": [
+        {
+          "path": "src/core/ledger.ts",
+          "kind": "import-statement",
+          "original": "./ledger.js"
+        },
+        {
+          "path": "src/core/locks.ts",
+          "kind": "import-statement",
+          "original": "./locks.js"
+        },
+        {
+          "path": "src/core/ports.ts",
+          "kind": "import-statement",
+          "original": "./ports.js"
+        },
+        {
+          "path": "src/core/storage.ts",
+          "kind": "import-statement",
+          "original": "./storage.js"
+        },
+        {
+          "path": "src/core/fee_policy.ts",
+          "kind": "import-statement",
+          "original": "./fee_policy.js"
+        },
+        {
+          "path": "src/core/sale_receipts.ts",
+          "kind": "import-statement",
+          "original": "./sale_receipts.js"
+        },
+        {
+          "path": "src/core/financial_state.ts",
+          "kind": "import-statement",
+          "original": "./financial_state.js"
+        },
+        {
+          "path": "src/core/fee_router.ts",
+          "kind": "import-statement",
+          "original": "./fee_router.js"
+        },
+        {
+          "path": "src/core/fee_router.ts",
+          "kind": "import-statement",
+          "original": "./fee_router.js"
+        },
+        {
+          "path": "src/core/lottery_schedule.ts",
+          "kind": "import-statement",
+          "original": "./lottery_schedule.js"
+        },
+        {
+          "path": "src/core/auction_calendar.ts",
+          "kind": "import-statement",
+          "original": "./auction_calendar.js"
+        },
+        {
+          "path": "src/core/types.ts",
+          "kind": "import-statement",
+          "original": "./types.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/runtime/storage.ts": {
+      "bytes": 6104,
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../core/ports.js",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/runtime/inventory.ts": {
+      "bytes": 13436,
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../core/ports.js",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../core/types.js",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/core/crown_rewards.ts": {
+      "bytes": 2893,
+      "imports": [
+        {
+          "path": "src/core/auction_calendar.ts",
+          "kind": "import-statement",
+          "original": "./auction_calendar.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/runtime/crown_items.ts": {
+      "bytes": 5575,
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/core/crown_rewards.ts",
+          "kind": "import-statement",
+          "original": "../core/crown_rewards.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/runtime/crown_delivery.ts": {
+      "bytes": 1552,
+      "imports": [
+        {
+          "path": "src/runtime/crown_items.ts",
+          "kind": "import-statement",
+          "original": "./crown_items.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "tools/bedrock/native_auction_failure_cases.js": {
+      "bytes": 4290,
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/core/engine.ts",
+          "kind": "import-statement",
+          "original": "../../src/core/engine.js"
+        },
+        {
+          "path": "src/runtime/storage.ts",
+          "kind": "import-statement",
+          "original": "../../src/runtime/storage.js"
+        },
+        {
+          "path": "src/runtime/inventory.ts",
+          "kind": "import-statement",
+          "original": "../../src/runtime/inventory.js"
+        },
+        {
+          "path": "src/core/auction_calendar.ts",
+          "kind": "import-statement",
+          "original": "../../src/core/auction_calendar.js"
+        },
+        {
+          "path": "src/runtime/crown_delivery.ts",
+          "kind": "import-statement",
+          "original": "../../src/runtime/crown_delivery.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "tools/bedrock/native_current_auction_restore_probe.js": {
+      "bytes": 3518,
+      "imports": [
+        {
+          "path": "tools/bedrock/native_auction_failure_cases.js",
+          "kind": "import-statement",
+          "original": "./native_auction_failure_cases.js"
+        },
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/core/engine.ts",
+          "kind": "import-statement",
+          "original": "../../src/core/engine.js"
+        },
+        {
+          "path": "src/runtime/storage.ts",
+          "kind": "import-statement",
+          "original": "../../src/runtime/storage.js"
+        },
+        {
+          "path": "src/runtime/inventory.ts",
+          "kind": "import-statement",
+          "original": "../../src/runtime/inventory.js"
+        },
+        {
+          "path": "src/runtime/crown_items.ts",
+          "kind": "import-statement",
+          "original": "../../src/runtime/crown_items.js"
+        }
+      ],
+      "format": "esm"
+    }
+  },
+  "outputs": {
+    "../../reviews/colosseum-fix-implementation-2026-10-26/native_current_auction_restore_bundle.js": {
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "exports": [],
+      "entryPoint": "tools/bedrock/native_current_auction_restore_probe.js",
+      "inputs": {
+        "tools/bedrock/native_auction_failure_cases.js": {
+          "bytesInOutput": 471
+        },
+        "src/core/financial_state.ts": {
+          "bytesInOutput": 3095
+        },
+        "src/core/lottery_schedule.ts": {
+          "bytesInOutput": 9282
+        },
+        "src/core/auction_calendar.ts": {
+          "bytesInOutput": 7617
+        },
+        "src/core/ledger.ts": {
+          "bytesInOutput": 8565
+        },
+        "src/core/types.ts": {
+          "bytesInOutput": 667
+        },
+        "src/core/locks.ts": {
+          "bytesInOutput": 1368
+        },
+        "src/core/ports.ts": {
+          "bytesInOutput": 205
+        },
+        "src/core/cow_runtime.mjs": {
+          "bytesInOutput": 160406
+        },
+        "src/core/cow_storage.ts": {
+          "bytesInOutput": 12063
+        },
+        "src/core/sale_receipts.ts": {
+          "bytesInOutput": 3260
+        },
+        "src/core/storage.ts": {
+          "bytesInOutput": 27179
+        },
+        "src/core/fee_policy.ts": {
+          "bytesInOutput": 7434
+        },
+        "src/core/fee_router.ts": {
+          "bytesInOutput": 1140
+        },
+        "src/core/engine.ts": {
+          "bytesInOutput": 115087
+        },
+        "src/runtime/storage.ts": {
+          "bytesInOutput": 5816
+        },
+        "src/runtime/inventory.ts": {
+          "bytesInOutput": 11686
+        },
+        "src/runtime/crown_items.ts": {
+          "bytesInOutput": 4372
+        },
+        "tools/bedrock/native_current_auction_restore_probe.js": {
+          "bytesInOutput": 3497
+        }
+      },
+      "bytes": 383829
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "required_response": "JSONonly no tools.",
+  "blockers": [
+    {
+      "file": "protection-manager.js",
+      "trigger": "A banned player enters or remains inside a claim during the 10-tick interval check.",
+      "evidence": "Line 74 calls player.applyKnockback({x:dirX/length*2,z:dirZ/length*2},.3);. In @minecraft/server, Entity.prototype.applyKnockback requires 4 numeric parameters: (directionX: number, directionZ: number, horizontalStrength: number, verticalStrength: number). Passing an object {x, z} as argument 0 fails native float conversion and throws a TypeError, crashing the system.runInterval callback, preventing knockback, and aborting processing for all subsequent players in that tick.",
+      "fix": "Replace player.applyKnockback({x:dirX/length*2,z:dirZ/length*2},.3); with player.applyKnockback(dirX/length,dirZ/length,2,.3);"
+    },
+    {
+      "file": "protection-manager.js",
+      "trigger": "A player banned from a claim interacts with blocks or containers inside that claim.",
+      "evidence": "In playerInteractWithBlock (lines 54-61), claim.banned is never checked. If a banned player is also listed in claim.members, isMember evaluates to true and immediately returns, allowing them full access to protected containers, shulker boxes, barrels, and flint & steel. Furthermore, if a banned player is not a member but claim.flags.interact is true (default), interaction with doors, trapdoors, buttons, levers, and crafting tables is permitted.",
+      "fix": "Inspect canBypass and check claim.banned immediately after resolving claim in playerInteractWithBlock, cancelling the event and returning before owner/member container bypass checks."
+    },
+    {
+      "file": "protection-manager.js",
+      "trigger": "An admin inspects a legacy or migrated claim that has claim.flags === undefined.",
+      "evidence": "Line 44 accesses claim2.flags.pvp, claim2.flags.tnt, and claim2.flags.interact without optional chaining or fallback defaults. While line 61 explicitly acknowledges legacy claims without flags (else if(!claim.flags)), line 44 throws TypeError: Cannot read properties of undefined (reading 'pvp') inside the inspector tool when reading an unflagged claim.",
+      "fix": "Use optional chaining (claim2.flags?.pvp, claim2.flags?.tnt, claim2.flags?.interact!==false) or provide default fallback flags object when constructing the inspector display string."
+    }
+  ],
+  "edits": [
+    {
+      "file": "protection-manager.js",
+      "old": "player.applyKnockback({x:dirX/length*2,z:dirZ/length*2},.3);",
+      "new": "player.applyKnockback(dirX/length,dirZ/length,2,.3);"
+    },
+    {
+      "file": "protection-manager.js",
+      "old": "const claim=getClaimAt(block.location,block.dimension.id);if(!claim)return;const isOwner=claim.owner===player.name;const isMember=claim.members&&claim.members.includes(player.name);const canBypass=isAdmin(player);if(isOwner||isMember||canBypass){return}",
+      "new": "const claim=getClaimAt(block.location,block.dimension.id);if(!claim)return;const canBypass=isAdmin(player);if(claim.banned&&claim.banned.includes(player.name)&&!canBypass){ev.cancel=true;system.run(()=>player.onScreenDisplay.setActionBar(`\\xA7cYou are banned from '${claim.name}'.`));return}const isOwner=claim.owner===player.name;const isMember=claim.members&&claim.members.includes(player.name);if(isOwner||isMember||canBypass){return}"
+    },
+    {
+      "file": "protection-manager.js",
+      "old": "msg+=`\\xA7eFlags: \\xA77PvP:${claim2.flags.pvp?\"\\xA7aOn\":\"\\xA7cOff\"} | TNT:${claim2.flags.tnt?\"\\xA7aOn\":\"\\xA7cOff\"} | Interact:${claim2.flags.interact?\"\\xA7aOn\":\"\\xA7cOff\"}`;",
+      "new": "msg+=`\\xA7eFlags: \\xA77PvP:${claim2.flags?.pvp?\"\\xA7aOn\":\"\\xA7cOff\"} | TNT:${claim2.flags?.tnt?\"\\xA7aOn\":\"\\xA7cOff\"} | Interact:${claim2.flags?.interact!==false?\"\\xA7aOn\":\"\\xA7cOff\"}`;"
+    }
+  ],
+  "limitations": [
+    "Atomic HEAD 2-generation chunk rotation, immutable legacy backup verification, gap checking, and read-only storage freeze on corruption in database.js are structurally verified correct.",
+    "Claim dimension differentiation across same-id/owner claims is already correctly handled by playerLocationCache check.",
+    "TNT damage in claims is verified fixed-deny via explosion impact block filtering.",
+    "UI owner/admin post-await guards and forms were verified as separately tested modular components not attached in this review source bundle.",
+    "Review performed tool-free on isolated esbuild-compressed sources."
+  ]
+}

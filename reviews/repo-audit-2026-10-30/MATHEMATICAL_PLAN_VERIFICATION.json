@@ -1,0 +1,20 @@
+{
+  "date_local": "2026-10-30",
+  "target_bds": "1.26.60.6",
+  "world_profile": "normal",
+  "ice_caves_experiment": false,
+  "settings_selection": "explicit_user_confirmation",
+  "implementation_approved": false,
+  "implementation_performed": false,
+  "new_game_attempts": 0,
+  "new_algorithm_tests": 0,
+  "independent_critique": "pending_quota_pause",
+  "gemini_running": 0,
+  "gemini_pause_task": "9253bd6a978c",
+  "document_links": "passed",
+  "source_preservation": {
+    "unchanged": 776,
+    "changed": []
+  },
+  "plan_sha256": "dbbd5db0f45bdb98a501caff3f8f2e7d1e6e9a3bd4a0accbb5e2415c0c271095"
+}

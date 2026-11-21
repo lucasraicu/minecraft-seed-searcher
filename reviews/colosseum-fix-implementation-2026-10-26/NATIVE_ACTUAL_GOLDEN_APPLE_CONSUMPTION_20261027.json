@@ -1,0 +1,489 @@
+{
+  "status": "PASS",
+  "run_id": "409a915775b4",
+  "image": "bedrock-verification-poc:1.26.52.3",
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "native-arena-consumables-v1",
+    "status": "PASS",
+    "cases": [
+      {
+        "items": [
+          "golden_apple",
+          "golden_apple"
+        ],
+        "events": [
+          {
+            "kind": "effect-added",
+            "id": "minecraft:regeneration",
+            "amplifier": 1,
+            "duration": 99
+          },
+          {
+            "kind": "effect-added",
+            "id": "minecraft:absorption",
+            "amplifier": 0,
+            "duration": 2399
+          },
+          {
+            "kind": "health",
+            "old": 20,
+            "new": 21
+          },
+          {
+            "kind": "complete-use",
+            "item": "minecraft:golden_apple",
+            "effects": [
+              {
+                "id": "minecraft:regeneration",
+                "amplifier": 1,
+                "duration": 99
+              },
+              {
+                "id": "minecraft:absorption",
+                "amplifier": 0,
+                "duration": 2399
+              }
+            ]
+          },
+          {
+            "kind": "consumed",
+            "item": "golden_apple",
+            "effects": [
+              {
+                "id": "minecraft:regeneration",
+                "amplifier": 1,
+                "duration": 91
+              },
+              {
+                "id": "minecraft:absorption",
+                "amplifier": 0,
+                "duration": 2391
+              }
+            ]
+          },
+          {
+            "kind": "health",
+            "old": 20,
+            "new": 20
+          },
+          {
+            "kind": "observed-hit",
+            "damage": 3,
+            "health": 20
+          },
+          {
+            "kind": "effect-added",
+            "id": "minecraft:regeneration",
+            "amplifier": 1,
+            "duration": 99
+          },
+          {
+            "kind": "health",
+            "old": 20,
+            "new": 21
+          },
+          {
+            "kind": "complete-use",
+            "item": "minecraft:golden_apple",
+            "effects": [
+              {
+                "id": "minecraft:regeneration",
+                "amplifier": 1,
+                "duration": 99
+              },
+              {
+                "id": "minecraft:absorption",
+                "amplifier": 0,
+                "duration": 2399
+              }
+            ]
+          },
+          {
+            "kind": "consumed",
+            "item": "golden_apple",
+            "effects": [
+              {
+                "id": "minecraft:regeneration",
+                "amplifier": 1,
+                "duration": 91
+              },
+              {
+                "id": "minecraft:absorption",
+                "amplifier": 0,
+                "duration": 2391
+              }
+            ]
+          },
+          {
+            "kind": "health",
+            "old": 20,
+            "new": 20
+          },
+          {
+            "kind": "observed-hit",
+            "damage": 5,
+            "health": 20
+          }
+        ]
+      },
+      {
+        "items": [
+          "enchanted_golden_apple",
+          "golden_apple"
+        ],
+        "events": [
+          {
+            "kind": "effect-added",
+            "id": "minecraft:regeneration",
+            "amplifier": 1,
+            "duration": 599
+          },
+          {
+            "kind": "effect-added",
+            "id": "minecraft:absorption",
+            "amplifier": 3,
+            "duration": 2399
+          },
+          {
+            "kind": "effect-added",
+            "id": "minecraft:resistance",
+            "amplifier": 0,
+            "duration": 5999
+          },
+          {
+            "kind": "effect-added",
+            "id": "minecraft:fire_resistance",
+            "amplifier": 0,
+            "duration": 5999
+          },
+          {
+            "kind": "health",
+            "old": 20,
+            "new": 21
+          },
+          {
+            "kind": "complete-use",
+            "item": "minecraft:enchanted_golden_apple",
+            "effects": [
+              {
+                "id": "minecraft:regeneration",
+                "amplifier": 1,
+                "duration": 599
+              },
+              {
+                "id": "minecraft:resistance",
+                "amplifier": 0,
+                "duration": 5999
+              },
+              {
+                "id": "minecraft:fire_resistance",
+                "amplifier": 0,
+                "duration": 5999
+              },
+              {
+                "id": "minecraft:absorption",
+                "amplifier": 3,
+                "duration": 2399
+              }
+            ]
+          },
+          {
+            "kind": "consumed",
+            "item": "enchanted_golden_apple",
+            "effects": [
+              {
+                "id": "minecraft:regeneration",
+                "amplifier": 1,
+                "duration": 591
+              },
+              {
+                "id": "minecraft:resistance",
+                "amplifier": 0,
+                "duration": 5991
+              },
+              {
+                "id": "minecraft:fire_resistance",
+                "amplifier": 0,
+                "duration": 5991
+              },
+              {
+                "id": "minecraft:absorption",
+                "amplifier": 3,
+                "duration": 2391
+              }
+            ]
+          },
+          {
+            "kind": "health",
+            "old": 20,
+            "new": 20
+          },
+          {
+            "kind": "observed-hit",
+            "damage": 3,
+            "health": 20
+          },
+          {
+            "kind": "effect-added",
+            "id": "minecraft:regeneration",
+            "amplifier": 1,
+            "duration": 99
+          },
+          {
+            "kind": "health",
+            "old": 20,
+            "new": 21
+          },
+          {
+            "kind": "complete-use",
+            "item": "minecraft:golden_apple",
+            "effects": [
+              {
+                "id": "minecraft:regeneration",
+                "amplifier": 1,
+                "duration": 99
+              },
+              {
+                "id": "minecraft:resistance",
+                "amplifier": 0,
+                "duration": 5957
+              },
+              {
+                "id": "minecraft:fire_resistance",
+                "amplifier": 0,
+                "duration": 5957
+              },
+              {
+                "id": "minecraft:absorption",
+                "amplifier": 3,
+                "duration": 2357
+              }
+            ]
+          },
+          {
+            "kind": "consumed",
+            "item": "golden_apple",
+            "effects": [
+              {
+                "id": "minecraft:regeneration",
+                "amplifier": 1,
+                "duration": 91
+              },
+              {
+                "id": "minecraft:resistance",
+                "amplifier": 0,
+                "duration": 5949
+              },
+              {
+                "id": "minecraft:fire_resistance",
+                "amplifier": 0,
+                "duration": 5949
+              },
+              {
+                "id": "minecraft:absorption",
+                "amplifier": 3,
+                "duration": 2349
+              }
+            ]
+          },
+          {
+            "kind": "health",
+            "old": 20,
+            "new": 20
+          },
+          {
+            "kind": "observed-hit",
+            "damage": 5,
+            "health": 20
+          }
+        ]
+      },
+      {
+        "items": [
+          "golden_apple",
+          "enchanted_golden_apple"
+        ],
+        "events": [
+          {
+            "kind": "effect-added",
+            "id": "minecraft:regeneration",
+            "amplifier": 1,
+            "duration": 99
+          },
+          {
+            "kind": "effect-added",
+            "id": "minecraft:absorption",
+            "amplifier": 0,
+            "duration": 2399
+          },
+          {
+            "kind": "health",
+            "old": 20,
+            "new": 21
+          },
+          {
+            "kind": "complete-use",
+            "item": "minecraft:golden_apple",
+            "effects": [
+              {
+                "id": "minecraft:regeneration",
+                "amplifier": 1,
+                "duration": 99
+              },
+              {
+                "id": "minecraft:absorption",
+                "amplifier": 0,
+                "duration": 2399
+              }
+            ]
+          },
+          {
+            "kind": "consumed",
+            "item": "golden_apple",
+            "effects": [
+              {
+                "id": "minecraft:regeneration",
+                "amplifier": 1,
+                "duration": 91
+              },
+              {
+                "id": "minecraft:absorption",
+                "amplifier": 0,
+                "duration": 2391
+              }
+            ]
+          },
+          {
+            "kind": "health",
+            "old": 20,
+            "new": 20
+          },
+          {
+            "kind": "observed-hit",
+            "damage": 3,
+            "health": 20
+          },
+          {
+            "kind": "effect-added",
+            "id": "minecraft:regeneration",
+            "amplifier": 1,
+            "duration": 599
+          },
+          {
+            "kind": "effect-added",
+            "id": "minecraft:resistance",
+            "amplifier": 0,
+            "duration": 5999
+          },
+          {
+            "kind": "effect-added",
+            "id": "minecraft:fire_resistance",
+            "amplifier": 0,
+            "duration": 5999
+          },
+          {
+            "kind": "health",
+            "old": 20,
+            "new": 21
+          },
+          {
+            "kind": "complete-use",
+            "item": "minecraft:enchanted_golden_apple",
+            "effects": [
+              {
+                "id": "minecraft:regeneration",
+                "amplifier": 1,
+                "duration": 599
+              },
+              {
+                "id": "minecraft:resistance",
+                "amplifier": 0,
+                "duration": 5999
+              },
+              {
+                "id": "minecraft:fire_resistance",
+                "amplifier": 0,
+                "duration": 5999
+              },
+              {
+                "id": "minecraft:absorption",
+                "amplifier": 3,
+                "duration": 2399
+              }
+            ]
+          },
+          {
+            "kind": "consumed",
+            "item": "enchanted_golden_apple",
+            "effects": [
+              {
+                "id": "minecraft:regeneration",
+                "amplifier": 1,
+                "duration": 591
+              },
+              {
+                "id": "minecraft:resistance",
+                "amplifier": 0,
+                "duration": 5991
+              },
+              {
+                "id": "minecraft:fire_resistance",
+                "amplifier": 0,
+                "duration": 5991
+              },
+              {
+                "id": "minecraft:absorption",
+                "amplifier": 3,
+                "duration": 2391
+              }
+            ]
+          },
+          {
+            "kind": "health",
+            "old": 20,
+            "new": 20
+          },
+          {
+            "kind": "observed-hit",
+            "damage": 5,
+            "health": 20
+          }
+        ]
+      }
+    ],
+    "errors": [],
+    "liveWorldModified": false,
+    "observationsOnly": true
+  },
+  "errors": [],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 23.32,
+    "cumulative_sec": 4962.52,
+    "cap_sec": 5257.79,
+    "exceeded": false,
+    "campaign_id": "combat-finance-capabilities-2026-10-26"
+  },
+  "campaign": "combat-finance-capabilities-2026-10-26",
+  "timeoutSeconds": 60,
+  "maximumAdditionalBudgetSeconds": 900,
+  "usedAutomatedSeconds": 4939.2,
+  "budgetPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/budget.json",
+  "bundleSha256": "709257223f6236d1fdcda789b8c87a80bba0c461f83ff400662fec688385c375",
+  "baseLevelSha256": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729",
+  "approvalRecorded": true,
+  "liveWorldModified": false,
+  "pairedBackupPath": null,
+  "restoredBackupPath": null,
+  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/combat-capabilities-020af27746",
+  "clientRenderingQualified": false,
+  "graveLogoutCustodyQualified": false,
+  "silentStalkerQualified": false
+}

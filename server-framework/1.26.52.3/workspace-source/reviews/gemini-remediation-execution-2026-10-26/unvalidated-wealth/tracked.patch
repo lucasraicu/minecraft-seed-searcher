@@ -1,0 +1,725 @@
+diff --git a/server-addons/economy/src/gameplay/chat_and_commands.ts b/server-addons/economy/src/gameplay/chat_and_commands.ts
+index fc2f470..97c401b 100644
+--- a/server-addons/economy/src/gameplay/chat_and_commands.ts
++++ b/server-addons/economy/src/gameplay/chat_and_commands.ts
+@@ -22,6 +22,7 @@ import type { EconomyPlatform } from "./types.js";
+ import { getRankedLeaderboard } from "./leaderboard_ui.js";
+ import { openAdminMenu } from "./admin_ui.js";
+ import { handleCombatChatCommand } from "./combat_integration.js";
++import { getVerifiedWealthRanking } from "./verified_wealth_snapshot.js";
+ import {
+   createDailyWealthAnnouncementScheduler,
+   createBedrockWorldDayPort,
+@@ -446,24 +447,8 @@ export function initializeChatAndBroadcasts(platform: EconomyPlatform): void {
+     // Players use native /economy:* custom slash commands instead
+   }
+ 
+-  // Periodic 30-minute public leaderboard broadcast (36,000 ticks = 30 minutes)
+-  system.runInterval(() => {
+-    // Only broadcast when players are online
+-    if (world.getAllPlayers().length === 0) return;
+-
+-    const data = getRankedLeaderboard(platform);
+-    const top5 = data.entries.slice(0, 5);
+-
+-    let broadcast = `§6[SMP Wealth Registry]§r Top Account Holdings:\n`;
+-    for (const e of top5) {
+-      broadcast += ` §e#${e.rank} §f${e.displayName} §7— §6${e.coins.toLocaleString()} coins §7(§b${e.diamonds} dia§7)\n`;
+-    }
+-    broadcast += `§7Total Circulating Coins: §6${data.totalCoins.toLocaleString()} §7(§b${data.totalDiamonds.toLocaleString()} diamonds§7)`;
+-
+-    world.sendMessage(broadcast);
+-  }, 36_000);
+-
+-  // Daily world-day wealth announcement scheduler (observes world-day transitions every 20 ticks)
++  // Daily-only world-day wealth announcement scheduler (observes world-day transitions every 20 ticks)
++  // Approved spec removes old 30-min parallel broadcast while preserving on-demand player command aliases.
+   try {
+     const dailyScheduler = createDailyWealthAnnouncementScheduler({
+       worldId: "overworld",
+@@ -472,21 +457,7 @@ export function initializeChatAndBroadcasts(platform: EconomyPlatform): void {
+       broadcastPort: createBedrockBroadcastPort(world),
+       rankingSnapshotPort: {
+         getWealthRanking(): RankingSnapshotResult {
+-          try {
+-            const diag = platform.engine?.getDiagnostics();
+-            if (diag && !diag.healthy) {
+-              return { status: "unhealthy", reason: "Engine diagnostics unhealthy" };
+-            }
+-            const accounts = Array.from(platform.engine.getLedger().accounts.values());
+-            const entries: RankedWealthEntry[] = accounts.map((a: any) => ({
+-              accountId: a.accountId,
+-              displayName: a.displayName || a.accountId,
+-              totalWealth: (a.coins ?? 0) + (a.pendingEarningsCoins ?? 0),
+-            })).sort((x: RankedWealthEntry, y: RankedWealthEntry) => y.totalWealth - x.totalWealth);
+-            return { status: "healthy", entries };
+-          } catch (err) {
+-            return { status: "unhealthy", reason: String(err) };
+-          }
++          return getVerifiedWealthRanking(platform);
+         },
+       },
+       storagePort: createBedrockDynamicPropertyStoragePort(world),
+@@ -587,6 +558,14 @@ function executeLeaderboardCommand(player: Player | undefined, platform: Economy
+     richCooldowns.set(player.id, now);
+   }
+ 
++  const snapshot = getVerifiedWealthRanking(platform);
++  if (snapshot.status !== "healthy") {
++    const unavail = "§c[SMP Wealth Registry] Wealth rankings are temporarily unavailable.";
++    if (player && player.isValid) player.sendMessage(unavail);
++    else world.sendMessage(unavail);
++    return;
++  }
++
+   const data = getRankedLeaderboard(platform);
+   const top5 = data.entries.slice(0, 5);
+ 
+diff --git a/server-addons/economy/src/gameplay/crown_finance_adapter.ts b/server-addons/economy/src/gameplay/crown_finance_adapter.ts
+index 0a08923..8cf8932 100644
+--- a/server-addons/economy/src/gameplay/crown_finance_adapter.ts
++++ b/server-addons/economy/src/gameplay/crown_finance_adapter.ts
+@@ -1,84 +1,206 @@
+-import { world,type Player,type ItemStack } from '@minecraft/server';
++import { world, type Player, type ItemStack } from '@minecraft/server';
+ import type { EconomyPlatform } from './types.js';
+ import { requireBankAccess } from './bank_access.js';
+-import { openCrownAuctionMenu,openCrownClaimsMenu,type CrownAuctionMenuPort } from './crown_auction_ui.js';
+-import { MinecraftCrownItemFactory,prepareMinecraftCrownReward } from '../runtime/crown_items.js';
++import { openCrownAuctionMenu, openCrownClaimsMenu, type CrownAuctionMenuPort } from './crown_auction_ui.js';
++import { MinecraftCrownItemFactory, prepareMinecraftCrownReward } from '../runtime/crown_items.js';
+ import type { CrownAuctionClaim } from '../core/auction_calendar.js';
+ 
+-function claimRevision(claim:CrownAuctionClaim):number {
+-  return claim.status==='PENDING'?1:claim.status==='DELIVERY_INTENT'?2:claim.status==='BLOCKED'?3:4;
++function claimRevision(claim: CrownAuctionClaim): number {
++  return claim.status === 'PENDING' ? 1 : claim.status === 'DELIVERY_INTENT' ? 2 : claim.status === 'BLOCKED' ? 3 : 4;
+ }
++
++/**
++ * Checks whether native item delivery is qualified for a specific auction lot day.
++ * Future per-lot port reads optional typed function capability, not merely API presence.
++ * Falls back to platform.nativeQualified === true when per-lot capability function is absent.
++ * Missing qualification = no bid. Never invents qualification from item preparation.
++ */
++export function isLotNativeDeliveryQualified(platform: EconomyPlatform, day: number): boolean {
++  if (typeof (platform as any).isNativeAuctionDeliveryQualified === 'function') {
++    return (platform as any).isNativeAuctionDeliveryQualified(day) === true;
++  }
++  return (platform as any).nativeQualified === true;
++}
++
+ /** Native delivery uses preselected empty slots, never drops or reconstructs items
+  * from lossy JSON. After any uncertain write, finance blocks the original claim. */
+-export function crownFinancePort(player:Player,platform:EconomyPlatform):CrownAuctionMenuPort {
+-  const boundAccount=platform.account(player);
+-  const allowed=(service:'auction'|'claims'):boolean=>{
+-    try{return player.isValid&&world.getAllPlayers().some(p=>p===player)&&platform.account(player)===boundAccount&&
+-      platform.engine.getBankCommission()?.commissioned===true&&!platform.bank.isMaintenance()&&
+-      platform.engine.getDiagnostics().healthy&&requireBankAccess(player,platform)&&
+-      (service==='claims'?platform.bank.canUseTeller(player):platform.bank.cardAllowed(player));}catch{return false;}
++export function crownFinancePort(player: Player, platform: EconomyPlatform): CrownAuctionMenuPort {
++  const boundAccount = platform.account(player);
++  const allowed = (service: 'auction' | 'claims'): boolean => {
++    try {
++      return (
++        player.isValid &&
++        world.getAllPlayers().some((p) => p === player) &&
++        platform.account(player) === boundAccount &&
++        platform.engine.getBankCommission()?.commissioned === true &&
++        !platform.bank.isMaintenance() &&
++        platform.engine.getDiagnostics().healthy &&
++        requireBankAccess(player, platform) &&
++        (service === 'claims' ? platform.bank.canUseTeller(player) : platform.bank.cardAllowed(player))
++      );
++    } catch {
++      return false;
++    }
+   };
+-  const factory=new MinecraftCrownItemFactory();
++  const factory = new MinecraftCrownItemFactory();
+   return {
+-    account:requester=>{
+-      if(requester!==player||platform.account(player)!==boundAccount)throw Error('Auction identity changed');return boundAccount;
++    account: (requester) => {
++      if (requester !== player || platform.account(player) !== boundAccount) {
++        throw Error('Auction identity changed');
++      }
++      return boundAccount;
+     },
+-    access:(_requester,service)=>({allowed:allowed(service),reason:service==='claims'?'Return to a commissioned teller with your paired Bank Card.':'Use your Bank Card within bank service range.'}),
+-    snapshot:account=>{
+-      if(account!==boundAccount)throw Error('Claim owner mismatch');
+-      const acc=platform.engine.getAccount(account);if(!acc)throw Error('Bank account missing');
+-      const auction=[...platform.engine.getLedger().auctions.values()].sort((a,b)=>b.startEpochMs-a.startEpochMs)[0];
+-      let supported=true;
+-      if(auction?.status==='OPEN')try{prepareMinecraftCrownReward(auction.day);}catch{supported=false;}
+-      return {activated:acc.bankCardActivated===true,availableCoins:acc.coins,
+-        maxBidCoins:supported?Math.min(platform.engine.getConfig().maxBalanceCoins,acc.coins+(auction?.highBidderAccountId===account?auction.currentBid:0)):0,
+-        nextBidSequence:(acc.lastAuctionBidSequence??0)+1,
+-        auction:auction?{id:auction.id,day:auction.day,revision:auction.revision,currentBid:auction.currentBid,
+-          highBidderName:auction.highBidderAccountId?platform.engine.getAccount(auction.highBidderAccountId)?.displayName??'Registered player':null,
+-          ownBidCoins:auction.highBidderAccountId===account?auction.currentBid:0,closesAt:auction.endEpochMs,
+-          settlesAt:auction.settlementEpochMs??auction.endEpochMs,status:auction.status}:null,
+-        claims:[...platform.engine.getLedger().auctionClaims.values()].filter(c=>c.winnerAccountId===account).map(c=>({
+-          id:c.id,day:c.day,revision:claimRevision(c),winningBidCoins:c.winningBidAmount,status:c.status}))};
++    access: (_requester, service) => ({
++      allowed: allowed(service),
++      reason:
++        service === 'claims'
++          ? 'Return to a commissioned teller with your paired Bank Card.'
++          : 'Use your Bank Card within bank service range.',
++    }),
++    snapshot: (account) => {
++      if (account !== boundAccount) throw Error('Claim owner mismatch');
++      const acc = platform.engine.getAccount(account);
++      if (!acc) throw Error('Bank account missing');
++      const auction = [...platform.engine.getLedger().auctions.values()].sort(
++        (a, b) => b.startEpochMs - a.startEpochMs
++      )[0];
++      let supported = true;
++      if (auction?.status === 'OPEN') {
++        try {
++          prepareMinecraftCrownReward(auction.day);
++        } catch {
++          supported = false;
++        }
++        if (!isLotNativeDeliveryQualified(platform, auction.day)) {
++          supported = false;
++        }
++      } else {
++        supported = false;
++      }
++      return {
++        activated: acc.bankCardActivated === true,
++        availableCoins: acc.coins,
++        maxBidCoins: supported
++          ? Math.min(
++              platform.engine.getConfig().maxBalanceCoins,
++              acc.coins + (auction?.highBidderAccountId === account ? auction.currentBid : 0)
++            )
++          : 0,
++        nextBidSequence: (acc.lastAuctionBidSequence ?? 0) + 1,
++        auction: auction
++          ? {
++              id: auction.id,
++              day: auction.day,
++              revision: auction.revision,
++              currentBid: auction.currentBid,
++              highBidderName: auction.highBidderAccountId
++                ? platform.engine.getAccount(auction.highBidderAccountId)?.displayName ?? 'Registered player'
++                : null,
++              ownBidCoins: auction.highBidderAccountId === account ? auction.currentBid : 0,
++              closesAt: auction.endEpochMs,
++              settlesAt: auction.settlementEpochMs ?? auction.endEpochMs,
++              status: auction.status,
++            }
++          : null,
++        claims: [...platform.engine.getLedger().auctionClaims.values()]
++          .filter((c) => c.winnerAccountId === account)
++          .map((c) => ({
++            id: c.id,
++            day: c.day,
++            revision: claimRevision(c),
++            winningBidCoins: c.winningBidAmount,
++            status: c.status,
++          })),
++      };
+     },
+-    bid:request=>{
+-      if(request.accountId!==boundAccount||!allowed('auction'))return {ok:false,message:'Account, card or bank access changed.'};
+-      const auction=platform.engine.getLedger().auctions.get(request.auctionId);if(!auction)return {ok:false,message:'Auction unavailable.'};
+-      try{prepareMinecraftCrownReward(auction.day);}catch(error){return {ok:false,message:`This lot cannot yet be prepared exactly on this server: ${String(error)}`};}
+-      const result=platform.engine.bidCrownAuction(boundAccount,request.auctionId,request.amount,request.sequence,request.expectedRevision);
+-      return result.ok?{ok:true,message:`Bid of ${result.value.currentBid} coins reserved. Bidding hard-closes21:30; settlement22:00 Chicago.`}:{ok:false,message:result.error.message};
++    bid: (request) => {
++      if (request.accountId !== boundAccount || !allowed('auction')) {
++        return { ok: false, message: 'Account, card or bank access changed.' };
++      }
++      const auction = platform.engine.getLedger().auctions.get(request.auctionId);
++      if (!auction) return { ok: false, message: 'Auction unavailable.' };
++      if (!isLotNativeDeliveryQualified(platform, auction.day)) {
++        return { ok: false, message: 'Native reward delivery for this lot is not qualified on this server.' };
++      }
++      try {
++        prepareMinecraftCrownReward(auction.day);
++      } catch (error) {
++        return { ok: false, message: `This lot cannot yet be prepared exactly on this server: ${String(error)}` };
++      }
++      const result = platform.engine.bidCrownAuction(
++        boundAccount,
++        request.auctionId,
++        request.amount,
++        request.sequence,
++        request.expectedRevision
++      );
++      return result.ok
++        ? {
++            ok: true,
++            message: `Bid of ${result.value.currentBid} coins reserved. Bidding hard-closes21:30; settlement22:00 Chicago.`,
++          }
++        : { ok: false, message: result.error.message };
+     },
+-    claim:request=>{
+-      if(request.accountId!==boundAccount||!allowed('claims'))return {ok:false,message:'Return to a teller with your paired card.'};
+-      const claim=platform.engine.getLedger().auctionClaims.get(request.claimId);
+-      if(!claim||claim.winnerAccountId!==boundAccount||claimRevision(claim)!==request.expectedRevision)return {ok:false,message:'Claim status changed; refresh your rewards.'};
+-      try{
+-        const items=prepareMinecraftCrownReward(claim.day),observed=items.map(item=>factory.inspect(item));
+-        const container=player.getComponent('minecraft:inventory')?.container;if(!container)return {ok:false,message:'Player inventory unavailable.'};
+-        const slots:number[]=[];for(let slot=0;slot<container.size;slot++)if(!container.getItem(slot))slots.push(slot);
+-        const matches=(actual:ItemStack|undefined,index:number)=>!!actual&&JSON.stringify(factory.inspect(actual))===JSON.stringify(observed[index]);
+-        const isQualified = typeof (platform as any).isNativeAuctionDeliveryQualified === 'function'
+-          ? (platform as any).isNativeAuctionDeliveryQualified() === true
+-          : (platform as any).nativeQualified === true;
+-        const result=platform.engine.deliverCrownClaim(boundAccount,claim.id,{day:claim.day,manifest:JSON.stringify(observed),
+-          nativeQualified:isQualified,hasCapacity:slots.length>=items.length,
+-          deliver:()=>{
+-            if(!allowed('claims')||slots.slice(0,items.length).some(slot=>container.getItem(slot)))return 'NOT_DELIVERED';
+-            try{
+-              for(let index=0;index<items.length;index++){
+-                if(!allowed('claims')||container.getItem(slots[index]))return index===0?'NOT_DELIVERED':'AMBIGUOUS';
+-                container.setItem(slots[index],items[index].clone());
+-                if(!matches(container.getItem(slots[index]),index))return 'AMBIGUOUS';
++    claim: (request) => {
++      if (request.accountId !== boundAccount || !allowed('claims')) {
++        return { ok: false, message: 'Return to a teller with your paired card.' };
++      }
++      const claim = platform.engine.getLedger().auctionClaims.get(request.claimId);
++      if (!claim || claim.winnerAccountId !== boundAccount || claimRevision(claim) !== request.expectedRevision) {
++        return { ok: false, message: 'Claim status changed; refresh your rewards.' };
++      }
++      try {
++        const items = prepareMinecraftCrownReward(claim.day);
++        const observed = items.map((item) => factory.inspect(item));
++        const container = player.getComponent('minecraft:inventory')?.container;
++        if (!container) return { ok: false, message: 'Player inventory unavailable.' };
++        const slots: number[] = [];
++        for (let slot = 0; slot < container.size; slot++) {
++          if (!container.getItem(slot)) slots.push(slot);
++        }
++        const matches = (actual: ItemStack | undefined, index: number) =>
++          !!actual && JSON.stringify(factory.inspect(actual)) === JSON.stringify(observed[index]);
++        const isQualified = isLotNativeDeliveryQualified(platform, claim.day);
++        const result = platform.engine.deliverCrownClaim(boundAccount, claim.id, {
++          day: claim.day,
++          manifest: JSON.stringify(observed),
++          nativeQualified: isQualified,
++          hasCapacity: slots.length >= items.length,
++          deliver: () => {
++            if (!allowed('claims') || slots.slice(0, items.length).some((slot) => container.getItem(slot))) {
++              return 'NOT_DELIVERED';
++            }
++            try {
++              for (let index = 0; index < items.length; index++) {
++                if (!allowed('claims') || container.getItem(slots[index])) {
++                  return index === 0 ? 'NOT_DELIVERED' : 'AMBIGUOUS';
++                }
++                container.setItem(slots[index], items[index].clone());
++                if (!matches(container.getItem(slots[index]), index)) return 'AMBIGUOUS';
+               }
+               return 'DELIVERED';
+-            }catch{return 'AMBIGUOUS';}
+-          }});
+-        return result.ok?{ok:true,message:'Exact auction reward delivered; saved claim marked collected.'}:{ok:false,message:result.error.message};
+-      }catch(error){return {ok:false,message:`Reward stays unclaimed: ${String(error)}`};}
++            } catch {
++              return 'AMBIGUOUS';
++            }
++          },
++        });
++        return result.ok
++          ? { ok: true, message: 'Exact auction reward delivered; saved claim marked collected.' }
++          : { ok: false, message: result.error.message };
++      } catch (error) {
++        return { ok: false, message: `Reward stays unclaimed: ${String(error)}` };
++      }
+     },
+   };
+ }
+-export async function openAuctionService(player:Player,platform:EconomyPlatform,claimsOnly=false,callerOwnsSession=false):Promise<void>{
+-  const port=crownFinancePort(player,platform);
+-  if(claimsOnly)await openCrownClaimsMenu(player,port,{callerOwnsSession});
+-  else await openCrownAuctionMenu(player,port,{callerOwnsSession});
++
++export async function openAuctionService(
++  player: Player,
++  platform: EconomyPlatform,
++  claimsOnly = false,
++  callerOwnsSession = false
++): Promise<void> {
++  const port = crownFinancePort(player, platform);
++  if (claimsOnly) await openCrownClaimsMenu(player, port, { callerOwnsSession });
++  else await openCrownAuctionMenu(player, port, { callerOwnsSession });
+ }
+diff --git a/server-addons/economy/src/gameplay/leaderboard_ui.ts b/server-addons/economy/src/gameplay/leaderboard_ui.ts
+index ffc74e0..5776ead 100644
+--- a/server-addons/economy/src/gameplay/leaderboard_ui.ts
++++ b/server-addons/economy/src/gameplay/leaderboard_ui.ts
+@@ -1,15 +1,20 @@
+ /**
+  * Central Bank & Player Economy — Wealth Registry & Terminal UI
+  * Paginated leaderboard supporting offline accounts, shared ranks on ties,
+- * percentage calculation, and cached computation.
++ * percentage calculation, cached computation, and paginated market directory.
+  */
+ 
+ import { ActionFormData, type ActionFormResponse } from "@minecraft/server-ui";
+-import type { Player } from "@minecraft/server";
++import { world, type Player } from "@minecraft/server";
+ import type { EconomyPlatform } from "./types.js";
+-import { totalWealth, compareWealth } from "../core/ledger.js";
+ import { SessionManager } from "./validation.js";
+ import { handleFinancialCommand } from "./financial_gameplay.js";
++import { requireBankAccess } from "./bank_access.js";
++import {
++  computeRankedWealthEntries,
++  getVerifiedWealthRanking,
++  type RankedWealthEntry,
++} from "./verified_wealth_snapshot.js";
+ 
+ export interface RankedAccountDisplay {
+   readonly rank: number;
+@@ -35,54 +40,53 @@ const CACHE_TTL_MS = 15_000;
+ 
+ /**
+  * Computes or retrieves cached ranked accounts with shared ranks for ties.
++ * Uses the authoritative getVerifiedWealthRanking snapshot shared with daily announcements.
+  */
+ export function getRankedLeaderboard(platform: EconomyPlatform, refresh = false): CachedLeaderboard {
+   const ledger = platform.engine.getLedger();
+   const now = Date.now();
+ 
+   if (
+-    !refresh && cachedLedger === ledger && cachedLeaderboard &&
++    !refresh &&
++    cachedLedger === ledger &&
++    cachedLeaderboard &&
+     cachedLeaderboard.generation === ledger.generation &&
+     now - cachedLeaderboard.timestamp < CACHE_TTL_MS
+   ) {
+     return cachedLeaderboard;
+   }
+ 
+-  // Calculate total circulating coins
+-  let totalCoins = 0;
+-  const accountsList = Array.from(ledger.accounts.values());
+-  for (const acc of accountsList) {
+-    totalCoins += totalWealth(acc);
+-  }
+-
+-  // Sort descending by coins, stable tie-break by accountId ascending
+-  const sorted = [...accountsList].sort(compareWealth);
+-
+   // Count active lots
+   let activeLotsCount = 0;
+   for (const lot of ledger.lots.values()) {
+     if (lot.status === "ACTIVE") activeLotsCount++;
+   }
+ 
+-  // Assign shared ranks for ties
++  const rankedAccounts = computeRankedWealthEntries(platform);
++  let totalCoins = 0;
++  for (const entry of rankedAccounts) {
++    totalCoins += entry.totalWealth;
++  }
++
++  // Assign shared ranks for ties (1224 competition ranking)
+   const rankedEntries: RankedAccountDisplay[] = [];
+   let currentRank = 1;
+ 
+-  for (let i = 0; i < sorted.length; i++) {
+-    const acc = sorted[i];
+-    if (i > 0 && totalWealth(acc) < totalWealth(sorted[i - 1])) {
++  for (let i = 0; i < rankedAccounts.length; i++) {
++    const acc = rankedAccounts[i];
++    if (i > 0 && acc.totalWealth < rankedAccounts[i - 1].totalWealth) {
+       currentRank = i + 1; // 1224 competition ranking
+     }
+ 
+-    const diamonds = totalWealth(acc) / 10;
++    const diamonds = Math.floor(acc.totalWealth / 10);
+     const pct =
+-      totalCoins > 0 ? ((totalWealth(acc) / totalCoins) * 100).toFixed(1) + "%" : "0.0%";
++      totalCoins > 0 ? ((acc.totalWealth / totalCoins) * 100).toFixed(1) + "%" : "0.0%";
+ 
+     rankedEntries.push({
+       rank: currentRank,
+       accountId: acc.accountId,
+       displayName: acc.displayName,
+-      coins: totalWealth(acc),
++      coins: acc.totalWealth,
+       diamonds,
+       percentOfSupply: pct,
+     });
+@@ -93,7 +97,7 @@ export function getRankedLeaderboard(platform: EconomyPlatform, refresh = false)
+     generation: ledger.generation,
+     timestamp: now,
+     totalCoins,
+-    totalDiamonds: totalCoins / 10,
++    totalDiamonds: Math.floor(totalCoins / 10),
+     activeLotsCount,
+     entries: rankedEntries,
+   };
+@@ -149,7 +153,7 @@ export async function openTerminalLeaderboard(
+ 
+       let bodyText =
+         `§eCentral Bank Wealth Registry\n` +
+-        `§7Ranked by total wealth: available + pending earnings.\n` +
++        `§7Ranked by total wealth: available + pending earnings + request holds.\n` +
+         `§7Circulating Coins: §6${data.totalCoins.toLocaleString()} §7(§b${data.totalDiamonds.toLocaleString()} reserve diamonds§7)\n` +
+         `§7Active Market Lots: §f${data.activeLotsCount}\n` +
+         `§7Page: §f${currentPage + 1} / ${totalPages}\n\n` +
+@@ -246,65 +250,190 @@ export async function openTerminalLeaderboard(
+   }
+ }
+ 
++const STALL_PAGE_SIZE = 8;
++const MAX_DIRECTORY_ITERATIONS = 50;
++
++/**
++ * Revalidates player identity, presence, bank access, and bank commissioning after awaits.
++ */
++function revalidateDirectoryContext(
++  player: Player,
++  platform: EconomyPlatform,
++  boundAccountId: string
++): boolean {
++  try {
++    if (!player.isValid) return false;
++    if (platform.account(player) !== boundAccountId) {
++      player.sendMessage("§cAccount identity changed. Please reopen the directory.");
++      return false;
++    }
++    if (!requireBankAccess(player, platform)) return false;
++    if (platform.bank.isMaintenance()) {
++      player.sendMessage("§cCentral Bank entered maintenance mode.");
++      return false;
++    }
++    return true;
++  } catch {
++    return false;
++  }
++}
++
+ /**
+  * Opens the Market Stall Directory from the Central Market Board wallboard.
++ * Fully paginates focusable native forms, supports stall listing browse,
++ * correctly manages session ownership across nested Crown Auction routes,
++ * and revalidates identity/card/access after awaits.
+  */
+-export async function openMarketBoardDirectory(player: Player, platform: EconomyPlatform): Promise<void> {
+-  if (!SessionManager.acquire(player, "market_board")) {
++export async function openMarketBoardDirectory(
++  player: Player,
++  platform: EconomyPlatform,
++  initialPage = 0
++): Promise<void> {
++  if (!player.isValid) return;
++
++  const sessionPlayerId = player.id;
++  const boundAccountId = platform.account(player);
++
++  if (!revalidateDirectoryContext(player, platform, boundAccountId)) return;
++
++  if (!SessionManager.acquire(sessionPlayerId, "market_board")) {
+     player.sendMessage("§cAnother form is already active. Please finish it first.");
+     return;
+   }
+ 
++  let ownsSession = true;
+   try {
+-    const ledger = platform.engine.getLedger();
+-    const stalls = Array.from(ledger.stalls.values());
+-    const lots = Array.from(ledger.lots.values()).filter(l => l.status === 'ACTIVE');
+-
+-    const body = `§eCentral Market Stall Directory\n\n` +
+-      `§7Active Market Stalls: §f${stalls.length}\n` +
+-      `§7Active Sale Lots: §f${lots.length}\n\n` +
+-      `Visit any stall in the concourse to purchase or list items.`;
+-
+-    const form = new ActionFormData()
+-      .title("§6Market Stall Directory")
+-      .body(body);
+-
+-    for (const stall of stalls) {
+-      const owner = ledger.accounts.get(stall.ownerAccountId)?.displayName ?? "Merchant";
+-      const stallLots = lots.filter(l => l.stallId === stall.stallId).length;
+-      form.button(`§e${stall.displayName}\n§7${owner} • ${stallLots} lot(s)`);
+-    }
++    let currentPage = Math.max(0, initialPage);
++
++    for (let iter = 0; iter < MAX_DIRECTORY_ITERATIONS; iter++) {
++      if (!revalidateDirectoryContext(player, platform, boundAccountId)) return;
++
++      const ledger = platform.engine.getLedger();
++      const allStalls = Array.from(ledger.stalls.values());
++      const activeLots = Array.from(ledger.lots.values()).filter((l) => l.status === "ACTIVE");
++
++      const totalPages = Math.max(1, Math.ceil(allStalls.length / STALL_PAGE_SIZE));
++      currentPage = Math.max(0, Math.min(currentPage, totalPages - 1));
+ 
+-    form.button("§6Browse Crown Auction", "textures/ui/icon_recipe_nature");
+-    form.button("§cClose", "textures/ui/cancel");
++      const pageStalls = allStalls.slice(
++        currentPage * STALL_PAGE_SIZE,
++        (currentPage + 1) * STALL_PAGE_SIZE
++      );
++
++      const body =
++        `§eCentral Market Stall Directory\n\n` +
++        `§7Active Market Stalls: §f${allStalls.length}\n` +
++        `§7Active Sale Lots: §f${activeLots.length}\n` +
++        `§7Page: §f${currentPage + 1} / ${totalPages}\n\n` +
++        `Browse stalls to view listed goods or check the daily Crown Auction:`;
++
++      const form = new ActionFormData()
++        .title("§6Market Stall Directory")
++        .body(body);
++
++      // Add stall buttons for current page
++      for (let i = 0; i < pageStalls.length; i++) {
++        const stall = pageStalls[i];
++        const owner = ledger.accounts.get(stall.ownerAccountId)?.displayName ?? "Merchant";
++        const stallLots = activeLots.filter((l) => l.stallId === stall.stallId).length;
++        const globalIdx = currentPage * STALL_PAGE_SIZE + i + 1;
++        form.button(`§e#${globalIdx} ${stall.displayName}\n§7${owner} • ${stallLots} lot(s)`);
++      }
+ 
+-    const res = await form.show(player);
+-    if (res.canceled) return;
++      let btnIndex = pageStalls.length;
++      let prevIndex = -1;
++      let nextIndex = -1;
+ 
+-    if (res.selection !== undefined) {
+-      if (res.selection < stalls.length) {
+-        const selectedStall = stalls[res.selection];
+-        await openStallDetailsView(player, selectedStall, platform);
+-      } else if (res.selection === stalls.length) {
++      if (currentPage > 0) {
++        prevIndex = btnIndex++;
++        form.button("§b« Previous Page", "textures/ui/left_arrow");
++      }
++      if (currentPage < totalPages - 1) {
++        nextIndex = btnIndex++;
++        form.button("§bNext Page »", "textures/ui/right_arrow");
++      }
++
++      const auctionIndex = btnIndex++;
++      form.button("§6Browse Crown Auction", "textures/ui/icon_recipe_nature");
++
++      const closeIndex = btnIndex++;
++      form.button("§cClose", "textures/ui/cancel");
++
++      const res: ActionFormResponse = await form.show(player);
++      if (res.canceled || res.selection === undefined) return;
++
++      // Revalidate after form await
++      if (!revalidateDirectoryContext(player, platform, boundAccountId)) return;
++
++      if (res.selection === closeIndex) {
++        return;
++      }
++
++      if (res.selection === prevIndex) {
++        currentPage = Math.max(0, currentPage - 1);
++        continue;
++      }
++
++      if (res.selection === nextIndex) {
++        currentPage = Math.min(totalPages - 1, currentPage + 1);
++        continue;
++      }
++
++      if (res.selection === auctionIndex) {
++        // Release market_board session BEFORE routing so Crown Auction can acquire its session
++        ownsSession = false;
++        SessionManager.release(sessionPlayerId);
+         await handleFinancialCommand(player, "!auction");
++        return;
++      }
++
++      // Stall selected (res.selection < pageStalls.length)
++      if (res.selection < pageStalls.length) {
++        const selectedStall = pageStalls[res.selection];
++        const subAction = await openStallDetailsView(player, selectedStall, platform, boundAccountId);
++        if (subAction === "back") {
++          continue; // seamlessly redisplay directory at currentPage
++        }
++        return; // "close" or canceled
+       }
+     }
+   } finally {
+-    SessionManager.release(player);
++    if (ownsSession) {
++      SessionManager.release(sessionPlayerId);
++    }
+   }
+ }
+ 
++/**
++ * Shows detailed listings for a selected market stall.
++ * Revalidates after awaits, displays lot details with preview/count/pricing,
++ * and returns "back" or "close" to the directory loop without session thrashing.
++ */
+ async function openStallDetailsView(
+   player: Player,
+   stall: any,
+-  platform: EconomyPlatform
+-): Promise<void> {
++  platform: EconomyPlatform,
++  boundAccountId: string
++): Promise<"back" | "close"> {
++  if (!revalidateDirectoryContext(player, platform, boundAccountId)) return "close";
++
+   const ledger = platform.engine.getLedger();
+-  const owner = ledger.accounts.get(stall.ownerAccountId)?.displayName ?? "Merchant";
+-  const lots = Array.from(ledger.lots.values()).filter(l => l.stallId === stall.stallId && l.status === "ACTIVE");
+-  const loc = stall.location ? `§7Location: §f(${stall.location.x}, ${stall.location.y}, ${stall.location.z})` : "";
++  const currentStall = ledger.stalls.get(stall.stallId);
++  if (!currentStall) {
++    player.sendMessage("§cStall is no longer registered in the market directory.");
++    return "back";
++  }
++
++  const owner = ledger.accounts.get(currentStall.ownerAccountId)?.displayName ?? "Merchant";
++  const lots = Array.from(ledger.lots.values()).filter(
++    (l) => l.stallId === currentStall.stallId && l.status === "ACTIVE"
++  );
++  const loc = currentStall.location
++    ? `§7Location: §f(${currentStall.location.x}, ${currentStall.location.y}, ${currentStall.location.z})`
++    : "";
+ 
+-  let body = `§e${stall.displayName}\n` +
++  let body =
++    `§e${currentStall.displayName}\n` +
+     `§7Owner: §f${owner}\n` +
+     `${loc}\n` +
+     `§7Active Listings: §f${lots.length}\n\n`;
+@@ -320,14 +449,19 @@ async function openStallDetailsView(
+   }
+ 
+   const form = new ActionFormData()
+-    .title(`§6${stall.displayName}`)
++    .title(`§6${currentStall.displayName}`)
+     .body(body)
+-    .button("§aBack to Directory")
+-    .button("§cClose");
++    .button("§a« Back to Directory", "textures/ui/left_arrow")
++    .button("§cClose", "textures/ui/cancel");
++
++  const res: ActionFormResponse = await form.show(player);
++  if (res.canceled || res.selection === undefined || res.selection === 1) {
++    return "close";
++  }
+ 
+-  const res = await form.show(player);
+-  if (res.canceled || res.selection === 1) return;
+   if (res.selection === 0) {
+-    await openMarketBoardDirectory(player, platform);
++    return "back";
+   }
++
++  return "close";
+ }

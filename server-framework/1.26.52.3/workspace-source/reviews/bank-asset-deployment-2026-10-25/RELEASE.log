@@ -1,0 +1,29 @@
+[check] Dispatching mode: typecheck
+[typecheck] Running tsc with /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tsconfig.json...
+[typecheck] PASS: TypeScript strict compilation succeeded with 0 errors.
+[check] Dispatching mode: build
+PREPARE OK: Wrote generated assets (SHA: e572d384b4d7a72a5527d0adaa2b883e446587729bdf7c2912fbfebbd0f3cfbe). Original preserved.
+[build] Ensuring asset files exist...
+Generated /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/economy_rp/textures/items/bank_card.png (156 bytes)
+Generated /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/economy_bp/pack_icon.png (322 bytes)
+Generated /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/economy_rp/pack_icon.png (324 bytes)
+[build] Compiling /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/main.ts -> /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/economy_bp/scripts/main.js
+
+  server-addons/economy/economy_bp/scripts/main.js  364.3kb
+
+⚡ Done in 23ms
+[build] Build completed successfully.
+[build] PASS: Bundle created at /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/economy_bp/scripts/main.js
+[check] Dispatching mode: validate:pack
+[validate:pack] PASS: Pack structure, manifests, linkage, assets, and bank structure verified.
+[check] Dispatching mode: package
+[package] Running python packager: /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tools/packaging/packager.py...
+[package] Packaging Bedrock Central Bank & Player Economy from /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy...
+[package] Successfully generated all deliverables in dist/:
+  - Central_Bank_Economy.mcaddon: 89914 bytes, 2 entries, sha256=d50a159bea85bbb4...
+  - Central_Bank_Economy_BDS.zip: 130266 bytes, 39 entries, sha256=0141fb85ffe2e054...
+  - economy_bp.mcpack: 87890 bytes, 12 entries, sha256=ef8352edfb914f2f...
+  - economy_rp.mcpack: 3319 bytes, 11 entries, sha256=0db9290b14b02b5e...
+[package] PASS: All archives generated and structurally validated.
+[check] Dispatching mode: verify:dist
+[verify:dist] PASS: Distribution artifacts and checksums verified.

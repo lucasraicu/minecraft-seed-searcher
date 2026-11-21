@@ -1,0 +1,15 @@
+{
+  "user_request": "pick a different port",
+  "address": "10.45.2.197",
+  "old_port": 19132,
+  "port": 19144,
+  "transport": "nethernet",
+  "gameplay_udp_range": "19134-19143",
+  "container_recreated": true,
+  "startup": true,
+  "authenticated_vcmc_relay_sync": true,
+  "script_errors": [],
+  "lan_signaling_response": "HTTP/1.1 404 Not Found",
+  "phone_join_verified": false,
+  "world_accounts_preserved": true
+}

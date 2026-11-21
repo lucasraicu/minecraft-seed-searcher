@@ -1,0 +1,591 @@
+TAP version 13
+# Subtest: Colosseum Combat Runtime & Zero-Loss Adapter
+    # Subtest: Zone Classification & Spatial Boundaries
+        # Subtest: classifies PLAZA_SAFE inside plaza bounds
+        ok 1 - classifies PLAZA_SAFE inside plaza bounds
+          ---
+          duration_ms: 2.632416
+          ...
+        # Subtest: classifies ARENA inside colosseum bounds
+        ok 2 - classifies ARENA inside colosseum bounds
+          ---
+          duration_ms: 0.274596
+          ...
+        # Subtest: classifies WILDERNESS outside protected zones
+        ok 3 - classifies WILDERNESS outside protected zones
+          ---
+          duration_ms: 0.231052
+          ...
+        # Subtest: classifies other dimensions as WILDERNESS unconditionally
+        ok 4 - classifies other dimensions as WILDERNESS unconditionally
+          ---
+          duration_ms: 0.238923
+          ...
+        # Subtest: supports custom zone configurations
+        ok 5 - supports custom zone configurations
+          ---
+          duration_ms: 0.447611
+          ...
+        1..5
+    ok 1 - Zone Classification & Spatial Boundaries
+      ---
+      duration_ms: 4.684193
+      type: 'suite'
+      ...
+    # Subtest: Plaza Safe Zone Protection
+        # Subtest: cancels all incoming combat damage in PLAZA_SAFE
+        ok 1 - cancels all incoming combat damage in PLAZA_SAFE
+          ---
+          duration_ms: 0.647032
+          ...
+        # Subtest: denies melee attack originating from or targeting PLAZA_SAFE
+        ok 2 - denies melee attack originating from or targeting PLAZA_SAFE
+          ---
+          duration_ms: 0.571344
+          ...
+        1..2
+    ok 2 - Plaza Safe Zone Protection
+      ---
+      duration_ms: 1.438026
+      type: 'suite'
+      ...
+    # Subtest: Arena Zero-Loss KO Interception (1v1)
+        # Subtest: allows non-lethal damage in arena and updates tracked health without cancelling
+        ok 1 - allows non-lethal damage in arena and updates tracked health without cancelling
+          ---
+          duration_ms: 1.319134
+          ...
+        # Subtest: intercepts lethal damage: cancels damage, marks eliminated, restores full 20 HP and enters GG phase
+        ok 2 - intercepts lethal damage: cancels damage, marks eliminated, restores full 20 HP and enters GG phase
+          ---
+          duration_ms: 0.950946
+          ...
+        # Subtest: cancels any further damage to eliminated fighters or during GG phase
+        ok 3 - cancels any further damage to eliminated fighters or during GG phase
+          ---
+          duration_ms: 0.487232
+          ...
+        # Subtest: rejects outsider damage from entities not part of the active match
+        ok 4 - rejects outsider damage from entities not part of the active match
+          ---
+          duration_ms: 0.30766
+          ...
+        1..4
+    ok 3 - Arena Zero-Loss KO Interception (1v1)
+      ---
+      duration_ms: 3.300636
+      type: 'suite'
+      ...
+    # Subtest: Arena Zero-Loss KO Interception (2v2)
+        # Subtest: first KO in 2v2 does NOT heal active fighters; active fighters continue with current HP
+        ok 1 - first KO in 2v2 does NOT heal active fighters; active fighters continue with current HP
+          ---
+          duration_ms: 0.598745
+          ...
+        # Subtest: strictly cancels friendly fire between teammates in 2v2
+        ok 2 - strictly cancels friendly fire between teammates in 2v2
+          ---
+          duration_ms: 0.338977
+          ...
+        # Subtest: second KO on team transitions match to GG and restores ALL fighters to full 20 HP
+        ok 3 - second KO on team transitions match to GG and restores ALL fighters to full 20 HP
+          ---
+          duration_ms: 1.904929
+          ...
+        1..3
+    ok 4 - Arena Zero-Loss KO Interception (2v2)
+      ---
+      duration_ms: 2.999334
+      type: 'suite'
+      ...
+    # Subtest: GG Phase & Safe Plaza Return
+        # Subtest: cancels all damage during the 6-second GG celebration window
+        ok 1 - cancels all damage during the 6-second GG celebration window
+          ---
+          duration_ms: 0.503221
+          ...
+        # Subtest: settles match after 6 seconds and teleports participants to designated safe plaza spawn point
+        ok 2 - settles match after 6 seconds and teleports participants to designated safe plaza spawn point
+          ---
+          duration_ms: 1.19251
+          ...
+        1..2
+    ok 5 - GG Phase & Safe Plaza Return
+      ---
+      duration_ms: 1.839148
+      type: 'suite'
+      ...
+    # Subtest: Arena Disconnect Handling
+        # Subtest: disconnected 1v1 player forfeits immediately to opponent
+        ok 1 - disconnected 1v1 player forfeits immediately to opponent
+          ---
+          duration_ms: 0.793734
+          ...
+        # Subtest: disconnected 2v2 player is eliminated; solo clutch partner receives entire 90% team purse
+        ok 2 - disconnected 2v2 player is eliminated; solo clutch partner receives entire 90% team purse
+          ---
+          duration_ms: 0.619952
+          ...
+        # Subtest: disconnected arena participant recovers at safe plaza on reconnect with full health
+        ok 3 - disconnected arena participant recovers at safe plaza on reconnect with full health
+          ---
+          duration_ms: 0.394468
+          ...
+        1..3
+    ok 6 - Arena Disconnect Handling
+      ---
+      duration_ms: 1.957513
+      type: 'suite'
+      ...
+    # Subtest: Arena Draw Resolution
+        # Subtest: draw on match exceeding 5 minutes (>300,000ms): 100% full refunds, 0 house fee, 0 Elo changes
+        ok 1 - draw on match exceeding 5 minutes (>300,000ms): 100% full refunds, 0 house fee, 0 Elo changes
+          ---
+          duration_ms: 0.514966
+          ...
+        # Subtest: draw on simultaneous final knockouts: 100% full refunds and zero loss
+        ok 2 - draw on simultaneous final knockouts: 100% full refunds and zero loss
+          ---
+          duration_ms: 0.530537
+          ...
+        1..2
+    ok 7 - Arena Draw Resolution
+      ---
+      duration_ms: 1.168469
+      type: 'suite'
+      ...
+    # Subtest: Wilderness Combat Tagging & Combat Logging
+        # Subtest: applies 10-second combat tag to both hunter and target on damaging hit
+        ok 1 - applies 10-second combat tag to both hunter and target on damaging hit
+          ---
+          duration_ms: 0.407809
+          ...
+        # Subtest: refreshes 10-second combat tag on subsequent attacks
+        ok 2 - refreshes 10-second combat tag on subsequent attacks
+          ---
+          duration_ms: 0.204809
+          ...
+        # Subtest: combat logging: tagged player disconnecting in wilderness triggers streak reset with cause TAGGED_DISCONNECT_EXECUTION
+        ok 3 - combat logging: tagged player disconnecting in wilderness triggers streak reset with cause TAGGED_DISCONNECT_EXECUTION
+          ---
+          duration_ms: 0.566316
+          ...
+        # Subtest: disconnecting without combat tag incurs zero penalty
+        ok 4 - disconnecting without combat tag incurs zero penalty
+          ---
+          duration_ms: 0.18458
+          ...
+        1..4
+    ok 8 - Wilderness Combat Tagging & Combat Logging
+      ---
+      duration_ms: 1.539107
+      type: 'suite'
+      ...
+    # Subtest: Wilderness Streak Powers Application
+        # Subtest: applies Flame Strikes (2.5s fire) for streak 5+ attacker
+        ok 1 - applies Flame Strikes (2.5s fire) for streak 5+ attacker
+          ---
+          duration_ms: 0.384669
+          ...
+        # Subtest: applies Slowness I (1.5s) on jump crits for streak 7+ attacker
+        ok 2 - applies Slowness I (1.5s) on jump crits for streak 7+ attacker
+          ---
+          duration_ms: 0.287586
+          ...
+        # Subtest: Phoenix Defiance intercepts fatal wilderness hit: restores 8 HP, Speed II for 4s, pushes enemies ~5 blocks, plays temple gong
+        ok 3 - Phoenix Defiance intercepts fatal wilderness hit: restores 8 HP, Speed II for 4s, pushes enemies ~5 blocks, plays temple gong
+          ---
+          duration_ms: 0.493637
+          ...
+        # Subtest: Phoenix Defiance cannot trigger twice on the same streak; subsequent fatal hit kills and resets streak
+        ok 4 - Phoenix Defiance cannot trigger twice on the same streak; subsequent fatal hit kills and resets streak
+          ---
+          duration_ms: 0.257071
+          ...
+        1..4
+    ok 9 - Wilderness Streak Powers Application
+      ---
+      duration_ms: 1.587572
+      type: 'suite'
+      ...
+    # Subtest: Strict Arena Perk Suppression
+        # Subtest: strips active potion buffs upon entering arena staging/combat
+        ok 1 - strips active potion buffs upon entering arena staging/combat
+          ---
+          duration_ms: 0.418829
+          ...
+        # Subtest: strictly suppresses Flame Strikes inside arena even with streak >= 5
+        ok 2 - strictly suppresses Flame Strikes inside arena even with streak >= 5
+          ---
+          duration_ms: 0.289565
+          ...
+        # Subtest: strictly suppresses jump-crit Slowness inside arena even with streak >= 7
+        ok 3 - strictly suppresses jump-crit Slowness inside arena even with streak >= 7
+          ---
+          duration_ms: 0.419688
+          ...
+        # Subtest: strictly suppresses Phoenix Defiance in arena; fatal damage triggers zero-loss KO instead
+        ok 4 - strictly suppresses Phoenix Defiance in arena; fatal damage triggers zero-loss KO instead
+          ---
+          duration_ms: 0.54678
+          ...
+        1..4
+    ok 10 - Strict Arena Perk Suppression
+      ---
+      duration_ms: 1.876202
+      type: 'suite'
+      ...
+    # Subtest: Cross-Zone Interference & Zero Durability Wear
+        # Subtest: cancels projectile damage launched from wilderness into arena
+        ok 1 - cancels projectile damage launched from wilderness into arena
+          ---
+          duration_ms: 0.33905
+          ...
+        # Subtest: cancels damage when attacker is inside PLAZA_SAFE attacking outside
+        ok 2 - cancels damage when attacker is inside PLAZA_SAFE attacking outside
+          ---
+          duration_ms: 0.199539
+          ...
+        # Subtest: disconnect during STAGING cancels match with 100% full refunds
+        ok 3 - disconnect during STAGING cancels match with 100% full refunds
+          ---
+          duration_ms: 0.376628
+          ...
+        # Subtest: guarantees zero armor durability loss by restoring durability snapshots
+        ok 4 - guarantees zero armor durability loss by restoring durability snapshots
+          ---
+          duration_ms: 0.279298
+          ...
+        # Subtest: applies passive Speed I and Night Vision in wilderness for streak 5+
+        ok 5 - applies passive Speed I and Night Vision in wilderness for streak 5+
+          ---
+          duration_ms: 0.27992
+          ...
+        1..5
+    ok 11 - Cross-Zone Interference & Zero Durability Wear
+      ---
+      duration_ms: 1.65912
+      type: 'suite'
+      ...
+    1..11
+ok 1 - Colosseum Combat Runtime & Zero-Loss Adapter
+  ---
+  duration_ms: 25.886708
+  type: 'suite'
+  ...
+# Subtest: Tracker Compass & Target Abilities Runtime Suite
+    # Subtest: Authoritative Constants & Parameters
+        # Subtest: declares exact license cost and sampling intervals
+        ok 1 - declares exact license cost and sampling intervals
+          ---
+          duration_ms: 2.366983
+          ...
+        # Subtest: declares exact Heartbeat warning radius, message, and sound cue
+        ok 2 - declares exact Heartbeat warning radius, message, and sound cue
+          ---
+          duration_ms: 0.249706
+          ...
+        # Subtest: declares exact Adrenaline Dash parameters
+        ok 3 - declares exact Adrenaline Dash parameters
+          ---
+          duration_ms: 0.157478
+          ...
+        # Subtest: declares exact Executioner Sense parameters
+        ok 4 - declares exact Executioner Sense parameters
+          ---
+          duration_ms: 0.161738
+          ...
+        # Subtest: declares exact Turn the Tables parameters
+        ok 5 - declares exact Turn the Tables parameters
+          ---
+          duration_ms: 0.145433
+          ...
+        1..5
+    ok 1 - Authoritative Constants & Parameters
+      ---
+      duration_ms: 3.976137
+      type: 'suite'
+      ...
+    # Subtest: Spatial Approximation & Cardinal Directions
+        # Subtest: calculates all 8 cardinal directions matching Minecraft coordinates (+X East, +Z South)
+        ok 1 - calculates all 8 cardinal directions matching Minecraft coordinates (+X East, +Z South)
+          ---
+          duration_ms: 0.350956
+          ...
+        # Subtest: formats approximate distance rounded to 10m or 50m intervals
+        ok 2 - formats approximate distance rounded to 10m or 50m intervals
+          ---
+          duration_ms: 0.268927
+          ...
+        # Subtest: formats biome identifier into clean capitalized words
+        ok 3 - formats biome identifier into clean capitalized words
+          ---
+          duration_ms: 0.253636
+          ...
+        1..3
+    ok 2 - Spatial Approximation & Cardinal Directions
+      ---
+      duration_ms: 1.229254
+      type: 'suite'
+      ...
+    # Subtest: Action-Bar HUD Display Fallback
+        # Subtest: formats normal target tracking display with distance, direction, and biome
+        ok 1 - formats normal target tracking display with distance, direction, and biome
+          ---
+          duration_ms: 0.334111
+          ...
+        # Subtest: displays Signal Lost (Offline) when target is offline
+        ok 2 - displays Signal Lost (Offline) when target is offline
+          ---
+          duration_ms: 0.33495
+          ...
+        # Subtest: displays Signal Lost (Different Dimension) when dimensions do not match
+        ok 3 - displays Signal Lost (Different Dimension) when dimensions do not match
+          ---
+          duration_ms: 0.158923
+          ...
+        # Subtest: displays Signal Lost (Unavailable) when coordinates are missing or invalid
+        ok 4 - displays Signal Lost (Unavailable) when coordinates are missing or invalid
+          ---
+          duration_ms: 0.251283
+          ...
+        1..4
+    ok 3 - Action-Bar HUD Display Fallback
+      ---
+      duration_ms: 1.305791
+      type: 'suite'
+      ...
+    # Subtest: Tracker Compass License & Date-Aware Fee Routing
+        # Subtest: issues license costing 2 coins via date-aware fee router on weekday (Daily Lottery)
+        ok 1 - issues license costing 2 coins via date-aware fee router on weekday (Daily Lottery)
+          ---
+          duration_ms: 1.617915
+          ...
+        # Subtest: routes 100% of license fee to Royal Treasury on Saturday
+        ok 2 - routes 100% of license fee to Royal Treasury on Saturday
+          ---
+          duration_ms: 0.450075
+          ...
+        # Subtest: is idempotent when hunter purchases license for the same target again
+        ok 3 - is idempotent when hunter purchases license for the same target again
+          ---
+          duration_ms: 0.619037
+          ...
+        # Subtest: revokes previous license when hunter purchases license for a different target
+        ok 4 - revokes previous license when hunter purchases license for a different target
+          ---
+          duration_ms: 0.655074
+          ...
+        # Subtest: strictly forbids a player from hunting themselves
+        ok 5 - strictly forbids a player from hunting themselves
+          ---
+          duration_ms: 0.67184
+          ...
+        # Subtest: revokes all licenses for target on target death
+        ok 6 - revokes all licenses for target on target death
+          ---
+          duration_ms: 0.504672
+          ...
+        # Subtest: revokes hunter license on hunter death
+        ok 7 - revokes hunter license on hunter death
+          ---
+          duration_ms: 0.456362
+          ...
+        # Subtest: revokes licenses upon evening survival maturity (21:30 Chicago)
+        ok 8 - revokes licenses upon evening survival maturity (21:30 Chicago)
+          ---
+          duration_ms: 0.347007
+          ...
+        1..8
+    ok 4 - Tracker Compass License & Date-Aware Fee Routing
+      ---
+      duration_ms: 5.716951
+      type: 'suite'
+      ...
+    # Subtest: Sampling Interval & Radar Overdrive
+        # Subtest: uses normal 30-second sampling interval for target streaks 0 through 6
+        ok 1 - uses normal 30-second sampling interval for target streaks 0 through 6
+          ---
+          duration_ms: 0.188306
+          ...
+        # Subtest: accelerates to 5-second Radar Overdrive for target streaks 7 through 9
+        ok 2 - accelerates to 5-second Radar Overdrive for target streaks 7 through 9
+          ---
+          duration_ms: 1.470808
+          ...
+        # Subtest: evaluates sample expiration correctly under normal vs overdrive rates
+        ok 3 - evaluates sample expiration correctly under normal vs overdrive rates
+          ---
+          duration_ms: 0.185952
+          ...
+        # Subtest: caches and retrieves target position samples in TrackerCompassManager
+        ok 4 - caches and retrieves target position samples in TrackerCompassManager
+          ---
+          duration_ms: 0.534497
+          ...
+        1..4
+    ok 5 - Sampling Interval & Radar Overdrive
+      ---
+      duration_ms: 2.559078
+      type: 'suite'
+      ...
+    # Subtest: Huntee Defensive Abilities: Heartbeat Warning
+        # Subtest: triggers warning when an active licensed hunter enters within 150 blocks radius
+        ok 1 - triggers warning when an active licensed hunter enters within 150 blocks radius
+          ---
+          duration_ms: 0.980229
+          ...
+        # Subtest: does not trigger warning when hunter is beyond 150 blocks
+        ok 2 - does not trigger warning when hunter is beyond 150 blocks
+          ---
+          duration_ms: 0.16907
+          ...
+        # Subtest: does not trigger warning if hunter is in a different dimension
+        ok 3 - does not trigger warning if hunter is in a different dimension
+          ---
+          duration_ms: 0.131523
+          ...
+        # Subtest: does not trigger warning if hunter does not have an active tracking license
+        ok 4 - does not trigger warning if hunter does not have an active tracking license
+          ---
+          duration_ms: 0.11837
+          ...
+        # Subtest: rate-limits warning to at most once per 5 seconds and coalesces multiple hunters
+        ok 5 - rate-limits warning to at most once per 5 seconds and coalesces multiple hunters
+          ---
+          duration_ms: 0.182886
+          ...
+        1..5
+    ok 6 - Huntee Defensive Abilities: Heartbeat Warning
+      ---
+      duration_ms: 1.785153
+      type: 'suite'
+      ...
+    # Subtest: Huntee Defensive Abilities: Adrenaline Dash
+        # Subtest: grants Speed II for 5s on first valid damage from active tracking hunter in wilderness
+        ok 1 - grants Speed II for 5s on first valid damage from active tracking hunter in wilderness
+          ---
+          duration_ms: 0.312078
+          ...
+        # Subtest: strictly enforces 120-second cooldown on subsequent hits
+        ok 2 - strictly enforces 120-second cooldown on subsequent hits
+          ---
+          duration_ms: 0.223401
+          ...
+        # Subtest: rejects zero damage or non-positive damage amounts
+        ok 3 - rejects zero damage or non-positive damage amounts
+          ---
+          duration_ms: 0.179208
+          ...
+        # Subtest: rejects damage outside wilderness (e.g. Colosseum arena)
+        ok 4 - rejects damage outside wilderness (e.g. Colosseum arena)
+          ---
+          duration_ms: 0.12095
+          ...
+        # Subtest: rejects damage from attacker without an active tracking license
+        ok 5 - rejects damage from attacker without an active tracking license
+          ---
+          duration_ms: 0.170617
+          ...
+        # Subtest: persists cooldown against relog abuse via state export/import
+        ok 6 - persists cooldown against relog abuse via state export/import
+          ---
+          duration_ms: 0.542006
+          ...
+        1..6
+    ok 7 - Huntee Defensive Abilities: Adrenaline Dash
+      ---
+      duration_ms: 1.760047
+      type: 'suite'
+      ...
+    # Subtest: Huntee Defensive Abilities: Executioner Sense
+        # Subtest: emits red particle trail when target health is below 4 hearts (8 HP) to licensed hunter
+        ok 1 - emits red particle trail when target health is below 4 hearts (8 HP) to licensed hunter
+          ---
+          duration_ms: 0.232099
+          ...
+        # Subtest: does not emit particles when target health is at or above 8 HP
+        ok 2 - does not emit particles when target health is at or above 8 HP
+          ---
+          duration_ms: 0.195058
+          ...
+        # Subtest: strictly hides particle trail from viewers without active tracking license
+        ok 3 - strictly hides particle trail from viewers without active tracking license
+          ---
+          duration_ms: 0.111427
+          ...
+        1..3
+    ok 8 - Huntee Defensive Abilities: Executioner Sense
+      ---
+      duration_ms: 0.683538
+      type: 'suite'
+      ...
+    # Subtest: Turn the Tables Defense Settlement
+        # Subtest: heals target +3 hearts (6 HP), transfers min(5, balance), and revokes hunter license
+        ok 1 - heals target +3 hearts (6 HP), transfers min(5, balance), and revokes hunter license
+          ---
+          duration_ms: 0.78419
+          ...
+        # Subtest: clamps heal to targetMaxHp when target is already near full health
+        ok 2 - clamps heal to targetMaxHp when target is already near full health
+          ---
+          duration_ms: 0.325179
+          ...
+        # Subtest: transfers remaining hunter balance when hunter has less than 5 coins
+        ok 3 - transfers remaining hunter balance when hunter has less than 5 coins
+          ---
+          duration_ms: 0.22588
+          ...
+        # Subtest: rejects Turn the Tables if counter-kill occurred in Arena rather than wilderness
+        ok 4 - rejects Turn the Tables if counter-kill occurred in Arena rather than wilderness
+          ---
+          duration_ms: 0.189467
+          ...
+        # Subtest: rejects Turn the Tables if slain entity was not an active licensed hunter
+        ok 5 - rejects Turn the Tables if slain entity was not an active licensed hunter
+          ---
+          duration_ms: 0.217105
+          ...
+        1..5
+    ok 9 - Turn the Tables Defense Settlement
+      ---
+      duration_ms: 1.975419
+      type: 'suite'
+      ...
+    # Subtest: Bedrock Platform Helpers & Dynamic Property Integration
+        # Subtest: isHoldingTrackerCompass identifies compass in main hand correctly
+        ok 1 - isHoldingTrackerCompass identifies compass in main hand correctly
+          ---
+          duration_ms: 0.37973
+          ...
+        # Subtest: safely renders action bar, plays sound, applies effects, and spawns particles
+        ok 2 - safely renders action bar, plays sound, applies effects, and spawns particles
+          ---
+          duration_ms: 0.379871
+          ...
+        # Subtest: syncs and persists Adrenaline cooldown via Bedrock dynamic property
+        ok 3 - syncs and persists Adrenaline cooldown via Bedrock dynamic property
+          ---
+          duration_ms: 0.244688
+          ...
+        1..3
+    ok 10 - Bedrock Platform Helpers & Dynamic Property Integration
+      ---
+      duration_ms: 1.145457
+      type: 'suite'
+      ...
+    1..10
+ok 2 - Tracker Compass & Target Abilities Runtime Suite
+  ---
+  duration_ms: 23.723616
+  type: 'suite'
+  ...
+1..2
+# tests 84
+# suites 23
+# pass 84
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 160.239499

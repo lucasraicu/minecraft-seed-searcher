@@ -1,0 +1,59 @@
+{
+  "scope": "Plan amendment only; no runtime or world changes",
+  "latest_user_instruction": "or scratch that lets do 3 double chests per player stall, and lets have 20 stalls",
+  "supersedes": [
+    "25 stalls with shared upstairs storage",
+    "2 double chests per stall",
+    "40 shared double chests",
+    "80 storage barrels or80 single chests"
+  ],
+  "counts": {
+    "stall_blocks": 20,
+    "double_chests_per_stall": 3,
+    "double_chest_units": 60,
+    "native_chest_halves": 120,
+    "slots_per_stall": 162,
+    "physical_slots": 3240,
+    "active_listing_limit_per_stall": 10,
+    "active_listing_limit_total": 200
+  },
+  "builder_items": [
+    "Market Stall Barrel: custom menu-only block",
+    "Bank Storage Double Chest: custom operator placement item creating/registering an actual joined native chest pair"
+  ],
+  "ownership": "Each trio is linked to a stable stall ID; listing/recovery seller identity remains separately persisted. No cross-stall allocation. Reassignment requires clearing former stock and references; former seller pending earnings stay in former seller account.",
+  "reviews": [
+    {
+      "task_id": "cee1e812100e",
+      "model": "gemini-3.8-flash-high",
+      "effort": "high",
+      "state": "succeeded",
+      "process_exit": 0,
+      "denied_actions": []
+    },
+    {
+      "task_id": "d3b903591ff5",
+      "model": "gemini-3.8-flash-high",
+      "effort": "high",
+      "state": "succeeded",
+      "process_exit": 0,
+      "denied_actions": []
+    }
+  ],
+  "review_corrections": [
+    "Actual installed escrow adapter capacity is2160 slots; no maxEscrowSlots config exists in inspectedcore/types.ts. Old2000cap claim notverifiedconfig; new3240addresses tested acrossallstalls.",
+    "Room-fit unknown; reviewer likelihood of exceeding room is unproven withoutsurvey.",
+    "Logical unit registration is not an atomic two-block Minecraft transaction.",
+    "Empty builder/import templates only; populated structure cloning must not duplicate live stock."
+  ],
+  "gates": [
+    "Native joined-pair inventory behavior onpinnedBDS; noassumptionof54view fromeachhalf",
+    "Room fit,lidclearance,claim/protection,stalledinflight operations,old stockmigration",
+    "Slot3239/stall20thirdunitlastslot,pairalias tests,restart/importfreshIDs",
+    "No addedexperimentalflags or public/rawstockaccess"
+  ],
+  "sources": [
+    "https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/blockinventorycomponent?view=minecraft-bedrock-experimental",
+    "https://raw.githubusercontent.com/MicrosoftDocs/minecraft-creator/main/creator/Reference/Content/BlockReference/Examples/BlockComponents/minecraftBlock_block_entity.md"
+  ]
+}

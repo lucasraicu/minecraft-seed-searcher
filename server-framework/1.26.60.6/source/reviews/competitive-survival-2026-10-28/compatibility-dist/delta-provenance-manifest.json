@@ -1,0 +1,124 @@
+{
+  "builder": "compatibility-overlay-builder",
+  "qualification_notice": "Candidate artifacts require live qualification on pinned BDS before deployment. No client compatibility or runtime certification is claimed by the build step alone.",
+  "runtime_status": "CANDIDATE_UNQUALIFIED",
+  "schema": 1,
+  "source_lock": {
+    "path": "server-addons/economy/config/compatibility-lock.json",
+    "sha256": "6a3617b95b2cf46e0d50a90be240de5c1551ccf554b87a9e5b17f95fe56a70c5",
+    "target_bds": "1.26.52.3",
+    "target_bedrock": "26.52"
+  },
+  "source_overlays": {
+    "grave": {
+      "file_hashes": {
+        "manifest.json": "acc8f63d2990a826b2139c291982064ffde1cdf034f331b29dd2d4f0156b51a8",
+        "scripts/arena-respawn.js": "6afb9602e1a8de49129b13f4b70a8f78047f92e7d5b1e876dab32bfc8fb5224e",
+        "scripts/combat-log-port.js": "39e401940514ec8ecdf44efd330cb5d836fa8d99ac1109ae79910b08fd149f3b",
+        "scripts/combat-log-recovery.js": "650c0220485ac9b47a46ffacd78d6098513b217e99100a3e7aec684a6c929d54",
+        "scripts/grave-recovery-menu.js": "cfe02bbc797b5044d840d5e90de3e250dbcfc1671332529d8eb86b7871e93c85",
+        "scripts/grave-recovery.js": "63c72e70b4b9e1df2ebe0855ab7d75b7fc8db827589818baf4da792a9c464f9c",
+        "scripts/grave.js": "1c214e83b5faac05d8755f86af0b96788a77fa9d083a4a3502a903736c22b3db"
+      },
+      "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1"
+    },
+    "landclaim": {
+      "file_hashes": {
+        "manifest.json": "8bd0811b4ec1874588d42788e8771a4061232cafc8607e0dbddbd6dfc6cdc76a",
+        "scripts/bank-bridge.js": "b204f8c65b27e15b08540769212a53a748117259b9d8071762519e1cb25b1dd7",
+        "scripts/combat-policy.js": "cf92cfbe12e221d2f147c52d5afdb38d43310ff5d26dae823229fff4a5155fd5",
+        "scripts/config.js": "e9778537902be9d2a9da7b076ff4a06eb7cbb11ec9bf3b7645f1d35852cd9e63",
+        "scripts/database.js": "b68ce300dbb7bd51ec4e05f01ee50f3e5f31fa66ac6bef7930e1d8e30ffe5c73",
+        "scripts/departure-safety.js": "035282347371dd5c3a2291fa02ca5a254577628fd33d5a34263f0124829d342d",
+        "scripts/main.js": "98a75188c3dcdf8f3adcf46aa92b16cf96f1dcd6767af6ea905958b17b2dcc34",
+        "scripts/milestone-bridge.js": "294dda9a2f7ef98ebf8c46c8670c1806e088237f9c27d7a2c95539fb541ef49e",
+        "scripts/protection-manager.js": "2cf36f4707a0ae50d06d84eb684c32ab035363eb79080f6c82443b8c9b8fdb22",
+        "scripts/ui-admin.js": "24619534e28ab926cb5817dca66c6eeea6e153e1c6a3acc76a76faf00a80ebf0",
+        "scripts/ui-main.js": "347fc632739d2d7ae3e0c968d60677d08cd4dd793ad808efe56c7cad431edb26",
+        "scripts/utils.js": "aa1813e70994872d7e26b8731e9f8ad3570a08d9d20c7cec8c947f5cfa792fd1"
+      },
+      "uuid": "3a50d43c-7306-4b15-8e24-7f925e365105"
+    }
+  },
+  "targets": [
+    {
+      "candidate_archive": {
+        "file": "The land claim Addon[4.0.0].mcaddon",
+        "sha256": "7a92aad9f20fda6bd3e97960d553f50c89c0933f9fd245b56bbdaca883e8775b",
+        "size": 528665
+      },
+      "delta": {
+        "bp_manifest_path": "The land claim Addon[4.0.0] BP/manifest.json",
+        "bp_prefix": "The land claim Addon[4.0.0] BP/",
+        "items_added": [],
+        "items_replaced": [],
+        "layout": "directory-in-mcaddon",
+        "manifest_overlaid": true,
+        "scripts_added": [
+          "bank-bridge.js",
+          "combat-policy.js",
+          "departure-safety.js",
+          "milestone-bridge.js"
+        ],
+        "scripts_removed": [],
+        "scripts_replaced": [
+          "config.js",
+          "database.js",
+          "main.js",
+          "protection-manager.js",
+          "ui-admin.js",
+          "ui-main.js",
+          "utils.js"
+        ],
+        "unrelated_bytes_preserved": 599625,
+        "unrelated_files_preserved_count": 5
+      },
+      "layout": "directory-in-mcaddon",
+      "original_archive": {
+        "file": "The land claim Addon[4.0.0].mcaddon",
+        "sha256": "6b81c51aeebce5350adba399953c9d345b2cbc0a705055d0c980ef4cd0f9e41a",
+        "size": 514620,
+        "verified_against_lock": true
+      },
+      "target_uuid": "3a50d43c-7306-4b15-8e24-7f925e365105",
+      "vendor": "landclaim"
+    },
+    {
+      "candidate_archive": {
+        "file": "Gravestones V2.0.8.mcaddon",
+        "sha256": "548a9aaff0265d6c975f2e95a29582c41d2efc47651dc33a9141a1b962fa57b2",
+        "size": 134847
+      },
+      "delta": {
+        "bp_manifest_path": "Grave_B/manifest.json",
+        "bp_prefix": "Grave_B/",
+        "items_added": [],
+        "items_replaced": [],
+        "layout": "directory-in-mcaddon",
+        "manifest_overlaid": true,
+        "scripts_added": [
+          "arena-respawn.js",
+          "combat-log-port.js",
+          "combat-log-recovery.js",
+          "grave-recovery-menu.js",
+          "grave-recovery.js"
+        ],
+        "scripts_removed": [],
+        "scripts_replaced": [
+          "grave.js"
+        ],
+        "unrelated_bytes_preserved": 157400,
+        "unrelated_files_preserved_count": 46
+      },
+      "layout": "directory-in-mcaddon",
+      "original_archive": {
+        "file": "Gravestones V2.0.8.mcaddon",
+        "sha256": "ea5bfc500f47c8bf08b75c0e49ff77aba3401d20c62f66e38700614b4ccb1e6f",
+        "size": 118585,
+        "verified_against_lock": true
+      },
+      "target_uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+      "vendor": "grave"
+    }
+  ]
+}

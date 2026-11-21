@@ -1,0 +1,10 @@
+{
+  "version": "1.26.60.6",
+  "url": "https://www.minecraft.net/bedrockdedicatedserver/bin-linux/bedrock-server-1.26.60.6.zip",
+  "downloadQuery": "?download=1",
+  "archive": "/Users/lucasraicu/Downloads/minecraft-framework-runtime-cache/1.26.60.6/bedrock-server-1.26.60.6.ua.zip",
+  "sha256": "cbbd5414fa6a310353ed1fc76a0ba691c3fd1ea852fd04bb76764ee4c1afdb98",
+  "bytes": 98094690,
+  "zipCrcVerified": true,
+  "distribution": "/Users/lucasraicu/Downloads/minecraft-framework-runtime-cache/1.26.60.6/distribution"
+}

@@ -1,0 +1,41 @@
+{
+  "checked": "2026-10-24",
+  "request": "Search online for how people tackled iOS NetherNet failure with only a Mac available",
+  "findings": [
+    {
+      "approach": "Trusted HTTPS signaling reverse proxy",
+      "evidence": "Firsthand successful iOS1.26.52/BDS1.26.52.3 reports; HTTPS worked with UDP path still independently reachable. Root cause not uniquely established because hostname/path also changed.",
+      "sources": [
+        "https://github.com/itzg/docker-minecraft-bedrock-server/issues/680",
+        "https://zenn.dev/dokokaringo/articles/nethernet-bds-connection-gateway"
+      ]
+    },
+    {
+      "approach": "Private Tailscale network plus Serve HTTPS for Mac-only test",
+      "evidence": "Official docs support Mac/iOS clients, private network reachability via DERP fallback, and Serve local HTTP proxy with managed HTTPS tailnet hostname. Personal plan free. Combination is a proposed bounded test, NOT proven with our exact iPad+BDS+Docker stack.",
+      "sources": [
+        "https://tailscale.com/docs/reference/connection-types",
+        "https://tailscale.com/docs/features/tailscale-serve",
+        "https://tailscale.com/pricing",
+        "https://tailscale.com/download"
+      ]
+    },
+    {
+      "approach": "Playit tunnel",
+      "evidence": "Official provider reports NetherNet needs TCP/UDP tunneling, currently premium; generic RakNet fallback suggestion cannot be assumed to work on pinned build which explicitly rejected RakNet. TLS and UDP endpoints must both be validated.",
+      "sources": [
+        "https://playit.gg/support/minecraft-bedrock-nethernet/"
+      ]
+    }
+  ],
+  "correction_to_prior_assumptions": "Public Ubuntu is not required in principle for private different-WiFi testing; private VPN plus HTTPS can potentially provide both paths. HTTP is valid per Mojang TOFU spec, so local openssl TLSfailure alone is not proof of the actual iPad failure.",
+  "official_protocol": "https://mojang.github.io/bedrock-protocol-docs/guides/nether-net-onboarding-guide/",
+  "proposed_next_test": [
+    "Install/login Tailscale on Mac and both clients in same private network",
+    "Validate phone-to-Mac HTTP and gameplay UDP reachability over private address",
+    "Advertise reachable Mac Tailscale IP for bounded BDS gameplay UDP range",
+    "Use Serve HTTPS hostname for signaling if iPad handshake still fails",
+    "Verify two authenticated joins and native addon functionality; report relayed latency"
+  ],
+  "implementation_status": "Research only; no Tailscale install/login/network changes/purchase; existing BDS endpoint unchanged"
+}

@@ -1,0 +1,1 @@
+export const VCMCRuntime=Object['freeze']({'mode':'world','worldBridgeCommands':!![],'publishBridge'(){},'registerCommands'(){},'registerInbound'(){}});

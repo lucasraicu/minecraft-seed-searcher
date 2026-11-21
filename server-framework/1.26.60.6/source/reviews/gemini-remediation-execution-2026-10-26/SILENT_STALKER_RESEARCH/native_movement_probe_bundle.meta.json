@@ -1,0 +1,44 @@
+{
+  "inputs": {
+    "reviews/gemini-remediation-execution-2026-10-26/SILENT_STALKER_RESEARCH/native_movement_probe.js": {
+      "bytes": 3206,
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server-gametest",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    }
+  },
+  "outputs": {
+    "reviews/gemini-remediation-execution-2026-10-26/SILENT_STALKER_RESEARCH/native_movement_probe_bundle.js": {
+      "imports": [
+        {
+          "path": "@minecraft/server",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@minecraft/server-gametest",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "exports": [],
+      "entryPoint": "reviews/gemini-remediation-execution-2026-10-26/SILENT_STALKER_RESEARCH/native_movement_probe.js",
+      "inputs": {
+        "reviews/gemini-remediation-execution-2026-10-26/SILENT_STALKER_RESEARCH/native_movement_probe.js": {
+          "bytesInOutput": 3609
+        }
+      },
+      "bytes": 3709
+    }
+  }
+}

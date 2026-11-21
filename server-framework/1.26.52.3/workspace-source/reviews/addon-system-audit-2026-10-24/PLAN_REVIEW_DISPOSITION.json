@@ -1,0 +1,23 @@
+{
+  "reviewer": "8021a4bcb6d9",
+  "state": "succeeded",
+  "model": "gemini-3.8-flash-high",
+  "effort": "high",
+  "process_exit": 0,
+  "denied_actions": [],
+  "accepted": [
+    "Freeze feasible vendor event contracts during specification before coding bridges.",
+    "Partition APPROVE and REJECT proof without weakening all80/invariants/maintenance/audit.",
+    "Use staged two-client then20-client/device qualification with explicit stop criteria.",
+    "Gravestones recovery and disable/restore checks.",
+    "Prefer two-worker waves to limit integration complexity."
+  ],
+  "corrected_or_rejected": [
+    "Four bridge workers is allowed and coordinator does not consume a Gemini slot; resource headroom is a scheduling choice, not a hard policy violation.",
+    "No headless client qualification or automatic reduced acceptance fallback; real clients and capacity/device gates remain required.",
+    "Do not use invented payload serialization for opaque ItemStacks.",
+    "Report draft contains invented ../../addons and ../../src paths, misattributes companion defects to vendorBA, and overstates LandClaim script load failure as entire BDS crash. Rebuild final report from adjudicated facts.",
+    "Late actual WorldBorder geometry proof supersedes frozen reviewer context: size128/64 indeed doubles intended borders. Corrected plan/report explicitly include64/32 and coordinate validation."
+  ],
+  "source_report_status": "Draft retained as evidence only; not deliverable."
+}

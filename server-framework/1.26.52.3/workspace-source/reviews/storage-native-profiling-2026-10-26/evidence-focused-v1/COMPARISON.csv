@@ -1,0 +1,7 @@
+focused,population,runs,worst_p95,max_ms
+False,16,3,77.0,84
+False,64,3,81.09999999999998,94
+False,256,3,91.09999999999998,104
+True,16,3,47.0,53
+True,64,3,50.0,54
+True,256,3,53.3,56

@@ -30,6 +30,7 @@ export interface InteractiveEntity {
 }
 
 export interface BankLayout {
+  enforceStateBinding?: boolean;
   sourceStructureHash?: string;
   registrationAnchors?: { x: number; y: number; z: number; typeId: string }[];
   layoutVersion?: number;
@@ -58,7 +59,7 @@ export interface BankLayout {
 export const BANK_LAYOUT: BankLayout = {
   "verified": true,
   "name": "economy:bank_empty",
-  "structureHash": "2c5f18278afa3ecd7c02190899827fa480239550ae0532ba2dfd22b13023e2b7",
+  "structureHash": "66b94034a582b124c6fd75f362f86b37d46251872d95e892b387a78b9edb44e2",
   "dimensions": {
     "width": 33,
     "height": 32,
@@ -304,25 +305,54 @@ export const BANK_LAYOUT: BankLayout = {
   "tellers": [
     {
       "typeId": "economy:teller",
-      "x": 16.5,
-      "y": 2.0,
-      "z": 15.5
-    }
-  ],
-  "displays": [
+      "x": 11.5,
+      "y": 1,
+      "z": 12.5
+    },
     {
-      "typeId": "economy:display",
-      "x": 16.5,
-      "y": 4.0,
-      "z": 15.5
+      "typeId": "economy:teller",
+      "x": 15.5,
+      "y": 1,
+      "z": 12.5
+    },
+    {
+      "typeId": "economy:teller",
+      "x": 19.5,
+      "y": 1,
+      "z": 12.5
+    },
+    {
+      "typeId": "economy:teller",
+      "x": 23.5,
+      "y": 1,
+      "z": 12.5
+    },
+    {
+      "typeId": "economy:teller",
+      "x": 27.5,
+      "y": 1,
+      "z": 12.5
     }
   ],
+  "displays": [],
   "terminals": [
     {
-      "typeId": "minecraft:enchanting_table",
-      "x": 29,
-      "y": 1,
-      "z": 4
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 2,
+      "z": 22
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 2,
+      "z": 22
+    },
+    {
+      "typeId": "economy:job_board",
+      "x": 4,
+      "y": 3,
+      "z": 15
     }
   ],
   "overlay": [
@@ -1833,6 +1863,7 @@ export const BANK_LAYOUT: BankLayout = {
     }
   ],
   "staffMinY": 6,
+  "enforceStateBinding": true,
   "sourceStructureHash": "e572d384b4d7a72a5527d0adaa2b883e446587729bdf7c2912fbfebbd0f3cfbe",
   "registrationAnchors": [
     {

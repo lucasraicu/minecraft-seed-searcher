@@ -1,0 +1,14 @@
+{
+  "inputCount": 32,
+  "modules": {
+    "bounty_engine": false,
+    "colosseum_engine": false,
+    "royal_treasury": false,
+    "mega_lottery": false,
+    "streak_powers": false,
+    "combat_runtime": false,
+    "tracker_compass": false,
+    "combat_ui": false,
+    "slayer_standings": false
+  }
+}

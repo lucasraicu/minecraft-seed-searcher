@@ -1,3 +1,4 @@
+import {installGraveRecovery} from './grave_recovery_vm.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
@@ -239,10 +240,8 @@ class MockEventSignal {
     this.subscribers.push(fn);
     return fn;
   }
-  fire(event) {
-    for (const fn of this.subscribers) {
-      fn(event);
-    }
+  async fire(event) {
+    await Promise.all(this.subscribers.map(fn => fn(event)));
   }
 }
 
@@ -309,11 +308,11 @@ class MockSystem {
   run(fn) {
     this.runQueue.push(fn);
   }
-  flush() {
+  async flush() {
     const pending = [...this.runQueue];
     this.runQueue = [];
     for (const fn of pending) {
-      fn();
+      await fn();
     }
     return pending.length;
   }
@@ -355,6 +354,18 @@ class MockItemStack {
   }
 }
 
+MockContainer.prototype.transferItem = function(slot, destination) {
+  const original=this.getItem(slot);if(!original)return;
+  if(!Number.isSafeInteger(original.amount)||original.amount<=0)throw Error('Invalid native stack');
+  for(let target=0;target<destination.size;target++)if(!destination.getItem(target)){
+    destination.setItem(target, original);this.setItem(slot, undefined);return;
+  }
+  return original;
+};
+MockItemStack.prototype.isStackableWith = function(other){return this.typeId===other.typeId;};
+MockEntity.prototype.sendMessage = function(message){(this.messages??=[]).push(message);};
+MockEntity.prototype.remove = function(){this.removed=true;this.dimension.entities=this.dimension.entities.filter(value=>value!==this);};
+
 const EquipmentSlot = {
   Head: 'Head',
   Chest: 'Chest',
@@ -388,6 +399,7 @@ function createGraveModule() {
   const strippedSource = rawSource.replace(/^\s*import\s+.*?;?\s*$/gm, '// [stripped import]');
 
   // Execute entire module in vm
+  installGraveRecovery(context);
   vm.runInContext(strippedSource, context);
 
   return {
@@ -412,7 +424,7 @@ function createGraveModule() {
   };
 }
 
-test('VM module initialization: imports stripped and actual handlers captured without production changes', () => {
+test('VM module initialization: imports stripped and actual handlers captured without production changes', async () => {
   const { strippedSource, syncGraveOwnerLabel, breakGrave, playerBreakBlockSignal } = createGraveModule();
   assert.ok(!strippedSource.includes('import { world'));
   assert.equal(typeof syncGraveOwnerLabel, 'function');
@@ -421,7 +433,7 @@ test('VM module initialization: imports stripped and actual handlers captured wi
 });
 
 test('canonical Player.name labels when nameTag blank', async (t) => {
-  await t.test('syncGraveOwnerLabel sets canonical name when nameTag blank', () => {
+  await t.test('syncGraveOwnerLabel sets canonical name when nameTag blank', async () => {
     const { syncGraveOwnerLabel } = createGraveModule();
     const graveEntity = new MockEntity({ typeId: 'entity:grave_inventory' });
     graveEntity.nameTag = '';
@@ -439,7 +451,7 @@ test('canonical Player.name labels when nameTag blank', async (t) => {
     assert.equal(graveEntity.getDynamicProperty('owner_name'), 'Steve');
   });
 
-  await t.test('uses canonical Player.name even if player.nameTag has custom title', () => {
+  await t.test('uses canonical Player.name even if player.nameTag has custom title', async () => {
     const { syncGraveOwnerLabel } = createGraveModule();
     const graveEntity = new MockEntity({ typeId: 'entity:grave_inventory' });
     graveEntity.nameTag = '';
@@ -457,7 +469,7 @@ test('canonical Player.name labels when nameTag blank', async (t) => {
     assert.equal(graveEntity.getDynamicProperty('owner_name'), 'SteveCanonical');
   });
 
-  await t.test('preserves existing saved dynamic property if already known', () => {
+  await t.test('preserves existing saved dynamic property if already known', async () => {
     const { syncGraveOwnerLabel } = createGraveModule();
     const graveEntity = new MockEntity({ typeId: 'entity:grave_inventory' });
     graveEntity.setDynamicProperty('owner_name', 'SavedSteve');
@@ -470,7 +482,7 @@ test('canonical Player.name labels when nameTag blank', async (t) => {
 });
 
 test('legacy online/offline owner resolution on later immovable event', async (t) => {
-  await t.test('offline player resolution parses legacy nameTag format', () => {
+  await t.test('offline player resolution parses legacy nameTag format', async () => {
     const { scriptEventReceiveSignal } = createGraveModule();
     const graveEntity = new MockEntity({
       typeId: 'entity:grave_inventory',
@@ -479,7 +491,7 @@ test('legacy online/offline owner resolution on later immovable event', async (t
     graveEntity.nameTag = '§cOldLegend§r\nR.I.P';
     graveEntity.setDynamicProperty('coords', { x: 50.5, y: 70.1, z: 80.5 });
 
-    scriptEventReceiveSignal.fire({
+    await scriptEventReceiveSignal.fire({
       id: 'grave:immovable',
       sourceEntity: graveEntity,
     });
@@ -487,7 +499,7 @@ test('legacy online/offline owner resolution on later immovable event', async (t
     assert.equal(graveEntity.nameTag, "§eOldLegend's Grave§r\n§7R.I.P");
   });
 
-  await t.test('legacy nameTag with embedded section formatting codes is cleansed', () => {
+  await t.test('legacy nameTag with embedded section formatting codes is cleansed', async () => {
     const { scriptEventReceiveSignal } = createGraveModule();
     const graveEntity = new MockEntity({
       typeId: 'entity:grave_inventory',
@@ -495,7 +507,7 @@ test('legacy online/offline owner resolution on later immovable event', async (t
     });
     graveEntity.nameTag = '§c§lBoldHero§r\nR.I.P';
 
-    scriptEventReceiveSignal.fire({
+    await scriptEventReceiveSignal.fire({
       id: 'grave:immovable',
       sourceEntity: graveEntity,
     });
@@ -503,7 +515,7 @@ test('legacy online/offline owner resolution on later immovable event', async (t
     assert.equal(graveEntity.nameTag, "§eBoldHero's Grave§r\n§7R.I.P");
   });
 
-  await t.test('online player resolution discovers online player via grave tag and caches canonical property', () => {
+  await t.test('online player resolution discovers online player via grave tag and caches canonical property', async () => {
     const { world, scriptEventReceiveSignal } = createGraveModule();
     const graveEntity = new MockEntity({
       typeId: 'entity:grave_inventory',
@@ -519,7 +531,7 @@ test('legacy online/offline owner resolution on later immovable event', async (t
     });
     world.players = [onlinePlayer];
 
-    scriptEventReceiveSignal.fire({
+    await scriptEventReceiveSignal.fire({
       id: 'grave:immovable',
       sourceEntity: graveEntity,
     });
@@ -528,7 +540,7 @@ test('legacy online/offline owner resolution on later immovable event', async (t
     assert.equal(graveEntity.nameTag, "§eModernHero's Grave§r\n§7R.I.P");
   });
 
-  await t.test('offline player without legacy name or saved property falls back to pending', () => {
+  await t.test('offline player without legacy name or saved property falls back to pending', async () => {
     const { scriptEventReceiveSignal } = createGraveModule();
     const graveEntity = new MockEntity({
       typeId: 'entity:grave_inventory',
@@ -536,7 +548,7 @@ test('legacy online/offline owner resolution on later immovable event', async (t
     });
     graveEntity.nameTag = '';
 
-    scriptEventReceiveSignal.fire({
+    await scriptEventReceiveSignal.fire({
       id: 'grave:immovable',
       sourceEntity: graveEntity,
     });
@@ -544,7 +556,7 @@ test('legacy online/offline owner resolution on later immovable event', async (t
     assert.equal(graveEntity.nameTag, '§eGravestone§r\n§7Owner name pending');
   });
 
-  await t.test('teleports grave entity to coords on immovable event', () => {
+  await t.test('teleports grave entity to coords on immovable event', async () => {
     const { scriptEventReceiveSignal } = createGraveModule();
     const graveEntity = new MockEntity({
       typeId: 'entity:grave_inventory',
@@ -552,7 +564,7 @@ test('legacy online/offline owner resolution on later immovable event', async (t
     });
     graveEntity.setDynamicProperty('coords', { x: 12.5, y: 64.1, z: 15.5 });
 
-    scriptEventReceiveSignal.fire({
+    await scriptEventReceiveSignal.fire({
       id: 'grave:immovable',
       sourceEntity: graveEntity,
     });
@@ -560,14 +572,14 @@ test('legacy online/offline owner resolution on later immovable event', async (t
     assert.deepEqual(graveEntity.location, { x: 12.5, y: 64.1, z: 15.5 });
   });
 
-  await t.test('grave:model event sets block permutation destructible state 1', () => {
+  await t.test('grave:model event sets block permutation destructible state 1', async () => {
     const { scriptEventReceiveSignal } = createGraveModule();
     const graveEntity = new MockEntity({
       typeId: 'entity:grave_inventory',
     });
     graveEntity.setProperty('grave:model', 2);
 
-    scriptEventReceiveSignal.fire({
+    await scriptEventReceiveSignal.fire({
       id: 'grave:model',
       sourceEntity: graveEntity,
     });
@@ -579,7 +591,7 @@ test('legacy online/offline owner resolution on later immovable event', async (t
 });
 
 test('owner ID tag authorization unaffected by displayname', async (t) => {
-  await t.test('stranger spoofing display name is denied removal via breakGrave', () => {
+  await t.test('stranger spoofing display name is denied removal via breakGrave', async () => {
     const { world, breakGrave } = createGraveModule();
     const dim = world.getDimension('minecraft:overworld');
     const block = dim.getBlock({ x: 20, y: 64, z: 20 });
@@ -596,13 +608,15 @@ test('owner ID tag authorization unaffected by displayname', async (t) => {
     });
     stranger.nameTag = 'GenuineOwner';
 
-    breakGrave(stranger, block);
+    stranger.location={...block.location};
+
+    await breakGrave(stranger, block);
 
     assert.equal(stranger.onScreenDisplay.actionBar, '§cYou are not the owner of this gravestone.');
     assert.equal(block.typeId, 'effect99:grave');
   });
 
-  await t.test('stranger spoofing display name is denied removal via itemStartUseOn and entityHitBlock signals', () => {
+  await t.test('stranger spoofing display name is denied removal via itemStartUseOn and entityHitBlock signals', async () => {
     const { world, itemStartUseOnSignal, entityHitBlockSignal } = createGraveModule();
     const dim = world.getDimension('minecraft:overworld');
     const block = dim.getBlock({ x: 25, y: 64, z: 25 });
@@ -619,17 +633,17 @@ test('owner ID tag authorization unaffected by displayname', async (t) => {
     });
 
     // 1. itemStartUseOn
-    itemStartUseOnSignal.fire({ source: stranger, block });
+    await itemStartUseOnSignal.fire({ source: stranger, block });
     assert.equal(stranger.onScreenDisplay.actionBar, '§cYou are not the owner of this gravestone.');
 
     stranger.onScreenDisplay.actionBar = '';
 
     // 2. entityHitBlock
-    entityHitBlockSignal.fire({ damagingEntity: stranger, hitBlock: block });
+    await entityHitBlockSignal.fire({ damagingEntity: stranger, hitBlock: block });
     assert.equal(stranger.onScreenDisplay.actionBar, '§cYou are not the owner of this gravestone.');
   });
 
-  await t.test('owner who renamed display name retains authorization', () => {
+  await t.test('owner who renamed display name retains authorization', async () => {
     const { world, breakGrave } = createGraveModule();
     const dim = world.getDimension('minecraft:overworld');
     const block = dim.getBlock({ x: 30, y: 64, z: 30 });
@@ -650,15 +664,18 @@ test('owner ID tag authorization unaffected by displayname', async (t) => {
     owner.inventory.setItem(0, keyItem);
     owner.selectedSlotIndex = 0;
 
-    breakGrave(owner, block);
+    owner.location={...block.location};
+
+    await breakGrave(owner, block);
 
     assert.notEqual(owner.onScreenDisplay.actionBar, '§cYou are not the owner of this gravestone.');
-    assert.ok(graveEntity.triggeredEvents.includes('spawn_item'));
+    assert.equal(graveEntity.removed,true);
+    assert.deepEqual(graveEntity.triggeredEvents,[]);
     assert.equal(block.typeId, 'minecraft:air');
   });
 });
 
-test('all nine block types across 3 dimensions cancel mining for active/locked graves including OP', () => {
+test('all nine block types across 3 dimensions cancel mining for active/locked graves including OP', async () => {
   const { world, playerBreakBlockSignal } = createGraveModule();
 
   const nineGraves = [
@@ -708,7 +725,7 @@ test('all nine block types across 3 dimensions cancel mining for active/locked g
         cancel: false,
       };
 
-      playerBreakBlockSignal.fire(activeEvent);
+      await playerBreakBlockSignal.fire(activeEvent);
       assert.equal(activeEvent.cancel, true, `Active grave ${graveTypeId} in ${dimId} must cancel mining for OP`);
 
       // 2. Locked grave without entity (block:destructible === 1)
@@ -723,7 +740,7 @@ test('all nine block types across 3 dimensions cancel mining for active/locked g
         cancel: false,
       };
 
-      playerBreakBlockSignal.fire(lockedEvent);
+      await playerBreakBlockSignal.fire(lockedEvent);
       assert.equal(lockedEvent.cancel, true, `Locked grave ${graveTypeId} in ${dimId} must cancel mining for OP`);
 
       combinationsTested++;
@@ -741,11 +758,11 @@ test('all nine block types across 3 dimensions cancel mining for active/locked g
     player: new MockEntity({ typeId: 'minecraft:player' }),
     cancel: false,
   };
-  playerBreakBlockSignal.fire(stoneBreakEvent);
+  await playerBreakBlockSignal.fire(stoneBreakEvent);
   assert.equal(stoneBreakEvent.cancel, false, 'Non-grave block mining must not be cancelled');
 });
 
-test('deferred messaging only after before-event', () => {
+test('deferred messaging only after before-event', async () => {
   const { world, system, playerBreakBlockSignal } = createGraveModule();
   const dim = world.getDimension('minecraft:overworld');
   const block = dim.getBlock({ x: 5, y: 64, z: 5 });
@@ -771,7 +788,7 @@ test('deferred messaging only after before-event', () => {
     cancel: false,
   };
 
-  playerBreakBlockSignal.fire(event);
+  await playerBreakBlockSignal.fire(event);
 
   // Synchronous before-event outcome
   assert.equal(event.cancel, true);
@@ -779,12 +796,12 @@ test('deferred messaging only after before-event', () => {
   assert.equal(system.runQueue.length, 1);
 
   // Deferred flush
-  system.flush();
+  await system.flush();
   assert.equal(player.onScreenDisplay.actionBar, '§cYou are not the owner of this gravestone.');
 });
 
 test('decorative unlocked noentity allowed', async (t) => {
-  await t.test('mining unlocked grave without entity is allowed', () => {
+  await t.test('mining unlocked grave without entity is allowed', async () => {
     const { world, playerBreakBlockSignal } = createGraveModule();
     const dim = world.getDimension('minecraft:overworld');
     const block = dim.getBlock({ x: 40, y: 64, z: 40 });
@@ -804,11 +821,11 @@ test('decorative unlocked noentity allowed', async (t) => {
       cancel: false,
     };
 
-    playerBreakBlockSignal.fire(event);
+    await playerBreakBlockSignal.fire(event);
     assert.equal(event.cancel, false, 'Decorative unlocked grave mining must not be cancelled');
   });
 
-  await t.test('breakGrave on unlocked grave without entity confirms unlocked status', () => {
+  await t.test('breakGrave on unlocked grave without entity confirms unlocked status', async () => {
     const { world, breakGrave } = createGraveModule();
     const dim = world.getDimension('minecraft:overworld');
     const block = dim.getBlock({ x: 45, y: 64, z: 45 });
@@ -826,14 +843,16 @@ test('decorative unlocked noentity allowed', async (t) => {
     player.inventory.setItem(0, keyItem);
     player.selectedSlotIndex = 0;
 
-    breakGrave(player, block);
+    player.location={...block.location};
+
+    await breakGrave(player, block);
     assert.equal(player.onScreenDisplay.actionBar, '§7There are no stored items in this decorative gravestone.');
     assert.equal(block.permutation.getState('block:destructible'), 0);
   });
 });
 
 test('locked missingentity fails closed', async (t) => {
-  await t.test('playerBreakBlock cancels mining if entity is missing and block:destructible is 1', () => {
+  await t.test('playerBreakBlock cancels mining if entity is missing and block:destructible is 1', async () => {
     const { world, playerBreakBlockSignal } = createGraveModule();
     const dim = world.getDimension('minecraft:overworld');
     const block = dim.getBlock({ x: 50, y: 64, z: 50 });
@@ -847,11 +866,11 @@ test('locked missingentity fails closed', async (t) => {
       cancel: false,
     };
 
-    playerBreakBlockSignal.fire(event);
+    await playerBreakBlockSignal.fire(event);
     assert.equal(event.cancel, true);
   });
 
-  await t.test('breakGrave displays unavailable message and fails closed when entity is missing', () => {
+  await t.test('breakGrave displays unavailable message and fails closed when entity is missing', async () => {
     const { world, breakGrave } = createGraveModule();
     const dim = world.getDimension('minecraft:overworld');
     const block = dim.getBlock({ x: 55, y: 64, z: 55 });
@@ -865,12 +884,14 @@ test('locked missingentity fails closed', async (t) => {
       dimension: dim,
     });
 
-    breakGrave(player, block);
+    player.location={...block.location};
+
+    await breakGrave(player, block);
     assert.equal(player.onScreenDisplay.actionBar, '§cGrave ownership is unavailable; try again after the area loads.');
     assert.equal(block.permutation.getState('block:destructible'), 1);
   });
 
-  await t.test('state lookup exception fails closed during playerBreakBlock', () => {
+  await t.test('state lookup exception fails closed during playerBreakBlock', async () => {
     const { playerBreakBlockSignal } = createGraveModule();
     const faultyBlock = {
       typeId: 'effect99:grave',
@@ -885,13 +906,13 @@ test('locked missingentity fails closed', async (t) => {
       cancel: false,
     };
 
-    playerBreakBlockSignal.fire(event);
+    await playerBreakBlockSignal.fire(event);
     assert.equal(event.cancel, true, 'Mining must cancel on failed ownership lookup');
   });
 });
 
 test('stranger with normalkey/admin_key/admin tag cannot remove', async (t) => {
-  await t.test('stranger with matching coords normal key is rejected', () => {
+  await t.test('stranger with matching coords normal key is rejected', async () => {
     const { world, breakGrave } = createGraveModule();
     const dim = world.getDimension('minecraft:overworld');
     const block = dim.getBlock({ x: 60, y: 64, z: 60 });
@@ -915,14 +936,16 @@ test('stranger with normalkey/admin_key/admin tag cannot remove', async (t) => {
     stranger.inventory.setItem(0, normalKey);
     stranger.selectedSlotIndex = 0;
 
-    breakGrave(stranger, block);
+    stranger.location={...block.location};
+
+    await breakGrave(stranger, block);
     assert.equal(stranger.onScreenDisplay.actionBar, '§cYou are not the owner of this gravestone.');
     assert.equal(graveEntity.triggeredEvents.length, 0);
     assert.equal(dim.commands.length, 0);
     assert.notEqual(stranger.inventory.getItem(0), undefined);
   });
 
-  await t.test('stranger with admin key variant lore is rejected', () => {
+  await t.test('stranger with admin key variant lore is rejected', async () => {
     const { world, breakGrave } = createGraveModule();
     const dim = world.getDimension('minecraft:overworld');
     const block = dim.getBlock({ x: 62, y: 64, z: 62 });
@@ -944,14 +967,16 @@ test('stranger with normalkey/admin_key/admin tag cannot remove', async (t) => {
     stranger.inventory.setItem(0, adminKey);
     stranger.selectedSlotIndex = 0;
 
-    breakGrave(stranger, block);
+    stranger.location={...block.location};
+
+    await breakGrave(stranger, block);
     assert.equal(stranger.onScreenDisplay.actionBar, '§cYou are not the owner of this gravestone.');
     assert.equal(graveEntity.triggeredEvents.length, 0);
   });
 });
 
 test('owner correct boundkey can original retrieval', async (t) => {
-  await t.test('retrieves items, spawns particles, plays sounds, and retains reusable key', () => {
+  await t.test('retrieves items, spawns particles, plays sounds, and retains reusable key', async () => {
     const { world, breakGrave } = createGraveModule();
     const dim = world.getDimension('minecraft:overworld');
     const block = dim.getBlock({ x: 70, y: 65, z: 80 });
@@ -972,9 +997,12 @@ test('owner correct boundkey can original retrieval', async (t) => {
     owner.inventory.setItem(0, boundKey);
     owner.selectedSlotIndex = 0;
 
-    breakGrave(owner, block);
+    owner.location={...block.location};
 
-    assert.ok(graveEntity.triggeredEvents.includes('spawn_item'));
+    await breakGrave(owner, block);
+
+    assert.equal(graveEntity.removed,true);
+    assert.deepEqual(graveEntity.triggeredEvents,[]);
     assert.equal(block.typeId, 'minecraft:air');
     assert.ok(world.sounds.some((s) => s.id === 'random.break'));
     assert.ok(world.sounds.some((s) => s.id === 'block.end_portal.spawn'));
@@ -983,7 +1011,7 @@ test('owner correct boundkey can original retrieval', async (t) => {
     assert.equal(owner.inventory.getItem(0), boundKey, 'Reusable key must remain in selected slot');
   });
 
-  await t.test('owner can retrieve with a key pointing at a different grave', () => {
+  await t.test('owner can retrieve with a key pointing at a different grave', async () => {
     const { world, breakGrave } = createGraveModule();
     const dim = world.getDimension('minecraft:overworld');
     const block = dim.getBlock({ x: 75, y: 65, z: 85 });
@@ -1003,12 +1031,15 @@ test('owner correct boundkey can original retrieval', async (t) => {
     owner.inventory.setItem(0, wrongKey);
     owner.selectedSlotIndex = 0;
 
-    breakGrave(owner, block);
-    assert.equal(graveEntity.triggeredEvents.length, 1);
+    owner.location={...block.location};
+
+    await breakGrave(owner, block);
+    assert.equal(graveEntity.triggeredEvents.length, 0);
+    assert.equal(graveEntity.removed,true);
     assert.equal(owner.inventory.getItem(0), wrongKey);
   });
 
-  await t.test('owner can retrieve directly with an unbound key', () => {
+  await t.test('owner can retrieve directly with an unbound key', async () => {
     const { world, breakGrave } = createGraveModule();
     const dim = world.getDimension('minecraft:overworld');
     const block = dim.getBlock({ x: 77, y: 65, z: 87 });
@@ -1027,14 +1058,17 @@ test('owner correct boundkey can original retrieval', async (t) => {
     owner.inventory.setItem(0, unboundKey);
     owner.selectedSlotIndex = 0;
 
-    breakGrave(owner, block);
+    owner.location={...block.location};
+
+    await breakGrave(owner, block);
     const updatedKey = owner.inventory.getItem(0);
     assert.equal(updatedKey, unboundKey);
-    assert.deepEqual(graveEntity.triggeredEvents, ['spawn_item']);
+    assert.deepEqual(graveEntity.triggeredEvents, []);
+    assert.equal(graveEntity.removed,true);
   });
 });
 
-test('empty player death retains graveentity protected state and receives key', () => {
+test('empty player death retains graveentity protected state and receives key', async () => {
   const { world, playerBreakBlockSignal, entityDieSignal, breakGrave } = createGraveModule();
   const dim = world.getDimension('minecraft:overworld');
 
@@ -1051,7 +1085,7 @@ test('empty player death retains graveentity protected state and receives key', 
   assert.equal(player.inventory.getItem(0), undefined);
 
   // Fire death event
-  entityDieSignal.fire({ deadEntity: player });
+  await entityDieSignal.fire({ deadEntity: player });
 
   // 1. Grave entity spawned and tagged with owner id
   const entities = dim.getEntitiesAtBlockLocation({ x: 100, y: 64, z: 200 });
@@ -1077,22 +1111,24 @@ test('empty player death retains graveentity protected state and receives key', 
     player: new MockEntity({ typeId: 'minecraft:player', dimension: dim }),
     cancel: false,
   };
-  playerBreakBlockSignal.fire(breakEvent);
+  await playerBreakBlockSignal.fire(breakEvent);
   assert.equal(breakEvent.cancel, true);
 
   // 5. Owner can retrieve and remove empty grave with the key
   player.selectedSlotIndex = 0;
-  breakGrave(player, block);
-  assert.ok(graveEntity.triggeredEvents.includes('spawn_item'));
+  player.location={...block.location};
+  await breakGrave(player, block);
+  assert.equal(graveEntity.removed,true);
+    assert.deepEqual(graveEntity.triggeredEvents,[]);
   assert.equal(block.typeId, 'minecraft:air');
   assert.equal(player.inventory.getItem(0), receivedKey, 'Reusable key remains after retrieval');
 });
 
-test('worldInitialize and keepInventory registration handlers', () => {
+test('worldInitialize and keepInventory registration handlers', async () => {
   const { world, beforeWorldInitSignal, afterWorldInitSignal } = createGraveModule();
 
   let registeredComponent = null;
-  beforeWorldInitSignal.fire({
+  await beforeWorldInitSignal.fire({
     blockComponentRegistry: {
       registerCustomComponent: (name, comp) => {
         registeredComponent = { name, comp };
@@ -1103,24 +1139,24 @@ test('worldInitialize and keepInventory registration handlers', () => {
   assert.equal(registeredComponent?.name, 'block:interact');
   assert.equal(typeof registeredComponent?.comp.onPlayerInteract, 'function');
 
-  afterWorldInitSignal.fire();
+  await afterWorldInitSignal.fire();
   assert.equal(world.gameRules.keepInventory, true);
   const overworld = world.getDimension('minecraft:overworld');
   assert.ok(overworld.commands.includes('gamerule keepinventory true'));
 });
 
-test('two deaths retain one reusable key that retrieves both graves, with duplicate events fenced', () => {
+test('two deaths retain one reusable key that retrieves both graves, with duplicate events fenced', async () => {
   const { world, system, entityDieSignal, breakGrave } = createGraveModule();
   const dim = world.getDimension('minecraft:overworld');
   const owner = new MockEntity({ typeId: 'minecraft:player', id: 'two-deaths', name: 'Owner', dimension: dim, location: { x: 8, y: 64, z: 8 } });
   owner.inventory.setItem(4, new MockItemStack('minecraft:diamond', 3));
-  entityDieSignal.fire({ deadEntity: owner });
+  await entityDieSignal.fire({ deadEntity: owner });
   const first = dim.getBlock(owner.location);
   const key = owner.inventory.getItem(0);
   assert.equal(key.typeId, 'effect99:key');
   owner.location = { x: 48, y: 64, z: 48 };
   owner.inventory.setItem(5, new MockItemStack('minecraft:iron_ingot', 4));
-  entityDieSignal.fire({ deadEntity: owner });
+  await entityDieSignal.fire({ deadEntity: owner });
   const second = dim.getBlock(owner.location);
   const graves = dim.entities.filter(e => e.typeId === 'entity:grave_inventory');
   assert.equal(graves.length, 2);
@@ -1128,10 +1164,14 @@ test('two deaths retain one reusable key that retrieves both graves, with duplic
   assert.match(key.getLore()[0], /48, 64, 48/);
   assert.equal(graves[0].inventory.getItem(4).amount, 3);
   assert.equal(graves[1].inventory.getItem(5).amount, 4);
-  breakGrave(owner, first);
-  breakGrave(owner, first);
-  breakGrave(owner, second);
-  assert.deepEqual(graves.map(g => g.triggeredEvents), [['spawn_item'], ['spawn_item']]);
+  owner.location={...first.location};
+  await breakGrave(owner, first);
+  owner.location={...first.location};
+  await breakGrave(owner, first);
+  owner.location={...second.location};
+  await breakGrave(owner, second);
+  assert.deepEqual(graves.map(g => g.removed), [true,true]);
+  assert.deepEqual(graves.map(g=>g.triggeredEvents),[[],[]]);
   assert.equal(owner.inventory.getItem(0), key);
   // Tracker may see a removed latest grave; it must never destroy the reusable key.
   owner.location = { x: 48.5, y: 64.5, z: 48.5 };
@@ -1140,35 +1180,37 @@ test('two deaths retain one reusable key that retrieves both graves, with duplic
   assert.equal(owner.inventory.getItem(0), key);
 });
 
-test('death with all 36 slots occupied by keys refreshes a key without losing inventory', () => {
+test('death with all 36 slots occupied by keys refreshes a key without losing inventory', async () => {
   const { world, entityDieSignal } = createGraveModule();
   const dim = world.getDimension('minecraft:overworld');
   const owner = new MockEntity({ typeId: 'minecraft:player', id: 'full-keys', name: 'Owner', dimension: dim, location: { x: 9, y: 64, z: 9 } });
   for (let i = 0; i < 36; i++) owner.inventory.setItem(i, new MockItemStack('effect99:key'));
   const keys = [...owner.inventory.slots.values()];
-  entityDieSignal.fire({ deadEntity: owner });
+  await entityDieSignal.fire({ deadEntity: owner });
   assert.equal(owner.inventory.slots.size, 36);
   assert.deepEqual([...owner.inventory.slots.values()], keys);
   assert.match(owner.inventory.getItem(0).getLore()[0], /9, 64, 9/);
   assert.equal(dim.entities.filter(e => e.typeId === 'entity:grave_inventory').length, 1);
 });
 
-test('an admin key cannot retrieve even an owned grave; a normal key cannot retrieve mixed owners', () => {
+test('an admin key cannot retrieve even an owned grave; a normal key cannot retrieve mixed owners', async () => {
   const { world, breakGrave } = createGraveModule();
   const dim = world.getDimension('minecraft:overworld');
   const block = dim.getBlock({ x: 1, y: 64, z: 1 }); block.typeId = 'effect99:grave';
   const grave = dim.spawnEntity('entity:grave_inventory', block.location); grave.addTag('owner');
   const owner = new MockEntity({ typeId: 'minecraft:player', id: 'owner', dimension: dim });
   owner.inventory.setItem(0, new MockItemStack('effect99:admin_key'));
-  breakGrave(owner, block);
+  owner.location={...block.location};
+  await breakGrave(owner, block);
   assert.deepEqual(grave.triggeredEvents, []);
   const other = dim.spawnEntity('entity:grave_inventory', block.location); other.addTag('someone-else');
   owner.inventory.setItem(0, new MockItemStack('effect99:key'));
-  breakGrave(owner, block);
+  owner.location={...block.location};
+  await breakGrave(owner, block);
   assert.deepEqual(grave.triggeredEvents, []); assert.deepEqual(other.triggeredEvents, []);
 });
 
-test('legacy label remains visible across repeated updates while the owner is offline', () => {
+test('legacy label remains visible across repeated updates while the owner is offline', async () => {
   const { syncGraveOwnerLabel } = createGraveModule();
   const grave = new MockEntity({ typeId: 'entity:grave_inventory' }); grave.nameTag = '§cLegacyOwner§r\nR.I.P';
   syncGraveOwnerLabel(grave); syncGraveOwnerLabel(grave);
@@ -1176,20 +1218,21 @@ test('legacy label remains visible across repeated updates while the owner is of
   assert.equal(grave.getDynamicProperty('owner_name'), undefined);
 });
 
-test('new death keys use the native non-droppable inventory lock and keep-on-death flag', () => {
+test('new death keys use the native non-droppable inventory lock and keep-on-death flag', async () => {
   const { world, entityDieSignal, breakGrave } = createGraveModule();
   const dim = world.getDimension('minecraft:overworld');
   const owner = new MockEntity({ typeId: 'minecraft:player', id: 'locked-owner', dimension: dim, location: { x: 3, y: 64, z: 3 } });
-  entityDieSignal.fire({ deadEntity: owner });
+  await entityDieSignal.fire({ deadEntity: owner });
   const key = owner.inventory.getItem(0);
   assert.equal(key.lockMode, 'inventory'); // inventory mode permits rearranging slots
   assert.equal(key.keepOnDeath, true);
-  breakGrave(owner, dim.getBlock(owner.location));
+  owner.location={...dim.location};
+  await breakGrave(owner, dim.getBlock(owner.location));
   assert.equal(owner.inventory.getItem(0), key);
   assert.equal(key.lockMode, 'inventory');
 });
 
-test('login and periodic migration protect existing keys in every inventory slot and offhand', () => {
+test('login and periodic migration protect existing keys in every inventory slot and offhand', async () => {
   const { world, system } = createGraveModule();
   const player = new MockEntity({ typeId: 'minecraft:player', dimension: world.getDimension('minecraft:overworld') });
   for (let i = 0; i < 36; i++) player.inventory.setItem(i, new MockItemStack('effect99:key'));
@@ -1208,12 +1251,12 @@ test('login and periodic migration protect existing keys in every inventory slot
   assert.equal(player.inventory.slots.size, 36);
 });
 
-test('a key in the offhand stays with the player through death without creating another key', () => {
+test('a key in the offhand stays with the player through death without creating another key', async () => {
   const { world, entityDieSignal } = createGraveModule();
   const dim = world.getDimension('minecraft:overworld');
   const owner = new MockEntity({ typeId: 'minecraft:player', id: 'offhand-owner', dimension: dim, location: { x: 5, y: 64, z: 5 } });
   const key = new MockItemStack('effect99:key'); owner.equippable.setEquipment(EquipmentSlot.Offhand, key);
-  entityDieSignal.fire({ deadEntity: owner });
+  await entityDieSignal.fire({ deadEntity: owner });
   assert.equal(owner.inventory.slots.size, 0);
   assert.equal(owner.equippable.slots.get(EquipmentSlot.Offhand), key);
   assert.equal(key.lockMode, 'inventory'); assert.equal(key.keepOnDeath, true);
@@ -1222,7 +1265,22 @@ test('a key in the offhand stays with the player through death without creating 
   assert.equal([...grave.inventory.slots.values()].some(i => i.typeId === 'effect99:key'), false);
 });
 
-test('owner digging with a tool releases contents and removes the grave; queued repair cannot recreate it', () => {
+test('bounty compasses stay outside grave custody so economy death cleanup can reach inventory and offhand',async ()=>{
+  const {world,entityDieSignal}=createGraveModule(),dim=world.getDimension('minecraft:overworld');
+  const owner=new MockEntity({typeId:'minecraft:player',id:'compass-owner',dimension:dim,location:{x:8,y:64,z:8}});
+  const carried=new MockItemStack('economy:bounty_compass'),offhand=new MockItemStack('economy:bounty_compass');
+  for(const item of [carried,offhand]){item.lockMode='inventory';item.keepOnDeath=true;}
+  owner.inventory.setItem(0,carried);owner.inventory.setItem(1,new MockItemStack('minecraft:diamond',3));
+  owner.equippable.setEquipment(EquipmentSlot.Offhand,offhand);
+  await entityDieSignal.fire({deadEntity:owner});
+  assert.equal(owner.inventory.getItem(0),carried);
+  assert.equal(owner.equippable.slots.get(EquipmentSlot.Offhand),offhand);
+  const grave=dim.entities.find(entity=>entity.typeId==='entity:grave_inventory');
+  assert.ok(grave);assert.equal([...grave.inventory.slots.values()].some(item=>item.typeId==='economy:bounty_compass'),false);
+  assert.equal([...grave.inventory.slots.values()].find(item=>item.typeId==='minecraft:diamond')?.amount,3);
+});
+
+test('owner digging with a tool releases contents and removes the grave; queued repair cannot recreate it', async () => {
   const { world, entityHitBlockSignal, scriptEventReceiveSignal } = createGraveModule();
   const dim = world.getDimension('minecraft:overworld');
   const block = dim.getBlock({ x: 7, y: 64, z: 7 }); block.typeId = 'effect99:stone_grave';
@@ -1230,33 +1288,60 @@ test('owner digging with a tool releases contents and removes the grave; queued 
   grave.inventory.setItem(0, new MockItemStack('minecraft:diamond', 3));
   const owner = new MockEntity({ typeId: 'minecraft:player', id: 'dig-owner', dimension: dim });
   owner.inventory.setItem(0, new MockItemStack('minecraft:iron_pickaxe'));
-  entityHitBlockSignal.fire({ damagingEntity: owner, hitBlock: block });
+  owner.location={...block.location};
+  await entityHitBlockSignal.fire({ damagingEntity: owner, hitBlock: block });
   assert.equal(block.typeId, 'minecraft:air');
-  assert.deepEqual(grave.triggeredEvents, ['spawn_item']);
+  assert.deepEqual(grave.triggeredEvents, []);
+  assert.equal(grave.removed,true);
   assert.equal(owner.inventory.getItem(0).typeId, 'minecraft:iron_pickaxe');
-  scriptEventReceiveSignal.fire({ id: 'grave:model', sourceEntity: grave });
-  scriptEventReceiveSignal.fire({ id: 'grave:immovable', sourceEntity: grave });
+  await scriptEventReceiveSignal.fire({ id: 'grave:model', sourceEntity: grave });
+  await scriptEventReceiveSignal.fire({ id: 'grave:immovable', sourceEntity: grave });
   assert.equal(block.typeId, 'minecraft:air'); assert.deepEqual(grave.commands, []);
   assert.equal(grave.teleportCalls.length, 0);
 });
 
-test('before-break owner retrieval waits until outside restricted execution and rechecks ownership', () => {
+test('before-break owner retrieval waits until outside restricted execution and rechecks ownership', async () => {
   const { world, system, playerBreakBlockSignal } = createGraveModule();
   const dim = world.getDimension('minecraft:overworld');
   const block = dim.getBlock({ x: 8, y: 64, z: 8 }); block.typeId = 'effect99:wooden_grave';
   const grave = dim.spawnEntity('entity:grave_inventory', block.location); grave.addTag('owner');
   const owner = new MockEntity({ typeId: 'minecraft:player', id: 'owner', dimension: dim });
+  owner.location={...block.location};
   const event = { player: owner, block, cancel: false };
-  playerBreakBlockSignal.fire(event);
+  await playerBreakBlockSignal.fire(event);
   assert.equal(event.cancel, true); assert.equal(block.typeId, 'effect99:wooden_grave');
   assert.deepEqual(grave.triggeredEvents, []);
-  system.flush(); assert.equal(block.typeId, 'minecraft:air');
-  assert.deepEqual(grave.triggeredEvents, ['spawn_item']);
+  await system.flush(); assert.equal(block.typeId, 'minecraft:air');
+  assert.deepEqual(grave.triggeredEvents, []);
+  assert.equal(grave.removed,true);
 
   block.typeId = 'effect99:wooden_grave'; grave.tags.clear(); grave.addTag('owner');
   grave.dynamicProperties.delete('economy:retrieving'); grave.triggeredEvents = [];
-  playerBreakBlockSignal.fire({ player: owner, block, cancel: false });
+  await playerBreakBlockSignal.fire({ player: owner, block, cancel: false });
   grave.tags.clear(); grave.addTag('another-owner');
-  system.flush(); assert.equal(block.typeId, 'effect99:wooden_grave');
+  await system.flush(); assert.equal(block.typeId, 'effect99:wooden_grave');
   assert.deepEqual(grave.triggeredEvents, []);
+});
+
+test('trusted arena admission preserves XP at the grave producer and restores home only after entrance respawn', async()=>{
+  const {world,scriptEventReceiveSignal,entityDieSignal}=createGraveModule();
+  const dim=world.getDimension('minecraft:overworld');world.gameRules.keepInventory=true;
+  const player=new MockEntity({typeId:'minecraft:player',id:'arena-fighter',dimension:dim,location:{x:10,y:64,z:10}});
+  let spawn={x:100,y:70,z:100,dimension:dim};
+  player.getSpawnPoint=()=>spawn;player.setSpawnPoint=value=>{spawn=value;};
+  player.levels=17;player.inventory.setItem(0,new MockItemStack('minecraft:diamond',3));world.players=[player];
+  const packet={version:1,action:'ARM',playerId:player.id,matchId:'arena_native_death',requestId:'checkpoint1',
+    entrance:{dimension:dim.id,x:5.5,y:64,z:5.5}};
+  await scriptEventReceiveSignal.fire({id:'economy:arena_respawn',sourceType:'Entity',sourceEntity:player,message:JSON.stringify(packet)});
+  assert.equal(spawn.x,100,'Untrusted entity cannot change the spawn');
+  await scriptEventReceiveSignal.fire({id:'economy:arena_respawn',sourceType:'Server',message:JSON.stringify(packet)});
+  assert.equal(spawn.x,5);assert.ok(dim.commands.some(value=>value.includes('economy:arena_respawn_ack')&&value.includes('"ready":true')));
+  await scriptEventReceiveSignal.fire({id:'economy:arena_respawn',sourceType:'Server',message:JSON.stringify({...packet,action:'ACTIVATE',requestId:'activate1'})});
+  await entityDieSignal.fire({deadEntity:player});
+  assert.equal(player.levels,17);assert.equal(dim.entities.some(value=>value.typeId==='minecraft:xp_orb'),false);
+  const grave=dim.entities.find(value=>value.typeId==='entity:grave_inventory');
+  assert.equal(grave.inventory.getItem(0).typeId,'minecraft:diamond');assert.equal(grave.inventory.getItem(0).amount,3);
+  assert.equal(spawn.x,5,'Death retains the pending entrance spawn');
+  await world.afterEvents.playerSpawn.fire({player,initialSpawn:false});
+  assert.equal(spawn.x,100);assert.equal(player.location.x,5.5);assert.equal(player.levels,17);
 });

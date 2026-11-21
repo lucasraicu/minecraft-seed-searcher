@@ -1,0 +1,1867 @@
+{
+  "schemaVersion": "1.0.0",
+  "stage": "Stage0_Geometry_Qualification",
+  "provenance": {
+    "sourceBankStructureRawSha256": "6b88ac76da283002f465f0094832d6f50b1cb070996280ca75f2f153aad3b7f3",
+    "sourceBankFormat": "raw_dechunked_leveldb_fragment_stream",
+    "candidateBankStructureSha256": "07522b7f5ed40d7b29f5ef5ce0c8c9f857f9206fa7672714d79250dcd6502959",
+    "reconstructedBankStructureSha256": "e572d384b4d7a72a5527d0adaa2b883e446587729bdf7c2912fbfebbd0f3cfbe",
+    "reconstructedBankDimensions": [
+      33,
+      32,
+      37
+    ],
+    "originalBankPreservedUnmodified": true
+  },
+  "storageCapacity": {
+    "stallChestPairs": 60,
+    "ownerJobChestPairs": 20,
+    "totalChestPairs": 80,
+    "targetChestPairs": 80,
+    "capacityStatus": "80_PAIR_STATIC_WITNESS_PROVEN",
+    "totalDoubleChests": 80,
+    "totalChestBlocks": 160,
+    "totalStorageSlots": 4320,
+    "floorDistribution": {
+      "stallPairs": {
+        "13": 48,
+        "20": 12
+      },
+      "jobPairs": {
+        "13": 10,
+        "20": 10
+      },
+      "combinedPairs": {
+        "13": 58,
+        "20": 22
+      }
+    }
+  },
+  "searchBudget": {
+    "randomSeedsMax": 32,
+    "seedsEvaluated": 1,
+    "timeElapsedSeconds": 0.217,
+    "timeBudgetSeconds": 30.0,
+    "totalCandidatesEvaluated": 20
+  },
+  "verification": {
+    "verified": true,
+    "totalPairs": 80,
+    "floorCounts": {
+      "13": 58,
+      "20": 22
+    },
+    "distinctUnits": 80,
+    "distinctRetailStalls": 20,
+    "distinctJobOwners": 20,
+    "distinctStalls": 40,
+    "landingAnchors": {
+      "13": [
+        4,
+        13,
+        6
+      ],
+      "20": [
+        16,
+        20,
+        3
+      ]
+    },
+    "landingReachabilityProven": true,
+    "stairSlopesFractionalModeled": false,
+    "nativeRoutePending": true
+  },
+  "invariants": {
+    "chestHalvesAdjacent": true,
+    "perpendicularToFacing": true,
+    "clearLids": true,
+    "solidFloorSupport": true,
+    "joiningGapsEnforced": true,
+    "walkingGraphConnected": true,
+    "approachesReachable": true,
+    "landingReachabilityProven": true,
+    "stairLandingAnchors": {
+      "13": [
+        4,
+        13,
+        6
+      ],
+      "20": [
+        16,
+        20,
+        3
+      ]
+    },
+    "stairSlopesFractionalModeled": false,
+    "noPairAliases": true,
+    "preservesUnchanged60Stalls": true,
+    "distinctRetailStalls": 20,
+    "distinctJobOwners": 20
+  },
+  "candidatePairs": [
+    {
+      "a": {
+        "x": 22,
+        "y": 13,
+        "z": 9
+      },
+      "b": {
+        "x": 22,
+        "y": 13,
+        "z": 10
+      },
+      "facing": 5,
+      "approach": {
+        "x": 23,
+        "y": 13,
+        "z": 9
+      },
+      "stallId": "retail_x3_y1_z15",
+      "unitId": "s01A"
+    },
+    {
+      "a": {
+        "x": 22,
+        "y": 13,
+        "z": 18
+      },
+      "b": {
+        "x": 22,
+        "y": 13,
+        "z": 19
+      },
+      "facing": 5,
+      "approach": {
+        "x": 23,
+        "y": 13,
+        "z": 18
+      },
+      "stallId": "retail_x3_y1_z15",
+      "unitId": "s01B"
+    },
+    {
+      "a": {
+        "x": 23,
+        "y": 13,
+        "z": 25
+      },
+      "b": {
+        "x": 23,
+        "y": 13,
+        "z": 26
+      },
+      "facing": 5,
+      "approach": {
+        "x": 24,
+        "y": 13,
+        "z": 25
+      },
+      "stallId": "retail_x3_y1_z15",
+      "unitId": "s01C"
+    },
+    {
+      "a": {
+        "x": 19,
+        "y": 13,
+        "z": 14
+      },
+      "b": {
+        "x": 20,
+        "y": 13,
+        "z": 14
+      },
+      "facing": 2,
+      "approach": {
+        "x": 19,
+        "y": 13,
+        "z": 13
+      },
+      "stallId": "retail_x3_y1_z17",
+      "unitId": "s02A"
+    },
+    {
+      "a": {
+        "x": 4,
+        "y": 13,
+        "z": 19
+      },
+      "b": {
+        "x": 4,
+        "y": 13,
+        "z": 20
+      },
+      "facing": 5,
+      "approach": {
+        "x": 5,
+        "y": 13,
+        "z": 19
+      },
+      "stallId": "retail_x3_y1_z17",
+      "unitId": "s02B"
+    },
+    {
+      "a": {
+        "x": 17,
+        "y": 13,
+        "z": 15
+      },
+      "b": {
+        "x": 18,
+        "y": 13,
+        "z": 15
+      },
+      "facing": 2,
+      "approach": {
+        "x": 17,
+        "y": 13,
+        "z": 14
+      },
+      "stallId": "retail_x3_y1_z17",
+      "unitId": "s02C"
+    },
+    {
+      "a": {
+        "x": 18,
+        "y": 13,
+        "z": 7
+      },
+      "b": {
+        "x": 19,
+        "y": 13,
+        "z": 7
+      },
+      "facing": 2,
+      "approach": {
+        "x": 18,
+        "y": 13,
+        "z": 6
+      },
+      "stallId": "retail_x3_y1_z18",
+      "unitId": "s03A"
+    },
+    {
+      "a": {
+        "x": 15,
+        "y": 13,
+        "z": 14
+      },
+      "b": {
+        "x": 15,
+        "y": 13,
+        "z": 15
+      },
+      "facing": 5,
+      "approach": {
+        "x": 16,
+        "y": 13,
+        "z": 14
+      },
+      "stallId": "retail_x3_y1_z18",
+      "unitId": "s03B"
+    },
+    {
+      "a": {
+        "x": 14,
+        "y": 13,
+        "z": 7
+      },
+      "b": {
+        "x": 15,
+        "y": 13,
+        "z": 7
+      },
+      "facing": 2,
+      "approach": {
+        "x": 14,
+        "y": 13,
+        "z": 6
+      },
+      "stallId": "retail_x3_y1_z18",
+      "unitId": "s03C"
+    },
+    {
+      "a": {
+        "x": 9,
+        "y": 13,
+        "z": 11
+      },
+      "b": {
+        "x": 10,
+        "y": 13,
+        "z": 11
+      },
+      "facing": 2,
+      "approach": {
+        "x": 9,
+        "y": 13,
+        "z": 10
+      },
+      "stallId": "retail_x3_y1_z20",
+      "unitId": "s04A"
+    },
+    {
+      "a": {
+        "x": 6,
+        "y": 13,
+        "z": 11
+      },
+      "b": {
+        "x": 7,
+        "y": 13,
+        "z": 11
+      },
+      "facing": 2,
+      "approach": {
+        "x": 6,
+        "y": 13,
+        "z": 10
+      },
+      "stallId": "retail_x3_y1_z20",
+      "unitId": "s04B"
+    },
+    {
+      "a": {
+        "x": 10,
+        "y": 13,
+        "z": 3
+      },
+      "b": {
+        "x": 10,
+        "y": 13,
+        "z": 4
+      },
+      "facing": 5,
+      "approach": {
+        "x": 11,
+        "y": 13,
+        "z": 3
+      },
+      "stallId": "retail_x3_y1_z20",
+      "unitId": "s04C"
+    },
+    {
+      "a": {
+        "x": 4,
+        "y": 13,
+        "z": 10
+      },
+      "b": {
+        "x": 4,
+        "y": 13,
+        "z": 11
+      },
+      "facing": 5,
+      "approach": {
+        "x": 5,
+        "y": 13,
+        "z": 10
+      },
+      "stallId": "retail_x5_y1_z15",
+      "unitId": "s05A"
+    },
+    {
+      "a": {
+        "x": 4,
+        "y": 13,
+        "z": 7
+      },
+      "b": {
+        "x": 5,
+        "y": 13,
+        "z": 7
+      },
+      "facing": 2,
+      "approach": {
+        "x": 4,
+        "y": 13,
+        "z": 6
+      },
+      "stallId": "retail_x5_y1_z15",
+      "unitId": "s05B"
+    },
+    {
+      "a": {
+        "x": 11,
+        "y": 13,
+        "z": 20
+      },
+      "b": {
+        "x": 12,
+        "y": 13,
+        "z": 20
+      },
+      "facing": 2,
+      "approach": {
+        "x": 11,
+        "y": 13,
+        "z": 19
+      },
+      "stallId": "retail_x5_y1_z15",
+      "unitId": "s05C"
+    },
+    {
+      "a": {
+        "x": 15,
+        "y": 13,
+        "z": 9
+      },
+      "b": {
+        "x": 15,
+        "y": 13,
+        "z": 10
+      },
+      "facing": 5,
+      "approach": {
+        "x": 16,
+        "y": 13,
+        "z": 9
+      },
+      "stallId": "retail_x6_y1_z15",
+      "unitId": "s06A"
+    },
+    {
+      "a": {
+        "x": 11,
+        "y": 13,
+        "z": 12
+      },
+      "b": {
+        "x": 12,
+        "y": 13,
+        "z": 12
+      },
+      "facing": 2,
+      "approach": {
+        "x": 11,
+        "y": 13,
+        "z": 11
+      },
+      "stallId": "retail_x6_y1_z15",
+      "unitId": "s06B"
+    },
+    {
+      "a": {
+        "x": 4,
+        "y": 13,
+        "z": 13
+      },
+      "b": {
+        "x": 4,
+        "y": 13,
+        "z": 14
+      },
+      "facing": 5,
+      "approach": {
+        "x": 5,
+        "y": 13,
+        "z": 13
+      },
+      "stallId": "retail_x6_y1_z15",
+      "unitId": "s06C"
+    },
+    {
+      "a": {
+        "x": 9,
+        "y": 13,
+        "z": 7
+      },
+      "b": {
+        "x": 10,
+        "y": 13,
+        "z": 7
+      },
+      "facing": 2,
+      "approach": {
+        "x": 9,
+        "y": 13,
+        "z": 6
+      },
+      "stallId": "retail_x8_y1_z15",
+      "unitId": "s07A"
+    },
+    {
+      "a": {
+        "x": 25,
+        "y": 13,
+        "z": 26
+      },
+      "b": {
+        "x": 26,
+        "y": 13,
+        "z": 26
+      },
+      "facing": 2,
+      "approach": {
+        "x": 25,
+        "y": 13,
+        "z": 25
+      },
+      "stallId": "retail_x8_y1_z15",
+      "unitId": "s07B"
+    },
+    {
+      "a": {
+        "x": 26,
+        "y": 13,
+        "z": 17
+      },
+      "b": {
+        "x": 26,
+        "y": 13,
+        "z": 18
+      },
+      "facing": 5,
+      "approach": {
+        "x": 27,
+        "y": 13,
+        "z": 17
+      },
+      "stallId": "retail_x8_y1_z15",
+      "unitId": "s07C"
+    },
+    {
+      "a": {
+        "x": 23,
+        "y": 13,
+        "z": 3
+      },
+      "b": {
+        "x": 23,
+        "y": 13,
+        "z": 4
+      },
+      "facing": 5,
+      "approach": {
+        "x": 24,
+        "y": 13,
+        "z": 3
+      },
+      "stallId": "retail_x9_y1_z16",
+      "unitId": "s08A"
+    },
+    {
+      "a": {
+        "x": 23,
+        "y": 13,
+        "z": 20
+      },
+      "b": {
+        "x": 23,
+        "y": 13,
+        "z": 21
+      },
+      "facing": 5,
+      "approach": {
+        "x": 24,
+        "y": 13,
+        "z": 20
+      },
+      "stallId": "retail_x9_y1_z16",
+      "unitId": "s08B"
+    },
+    {
+      "a": {
+        "x": 28,
+        "y": 13,
+        "z": 20
+      },
+      "b": {
+        "x": 29,
+        "y": 13,
+        "z": 20
+      },
+      "facing": 2,
+      "approach": {
+        "x": 28,
+        "y": 13,
+        "z": 19
+      },
+      "stallId": "retail_x9_y1_z16",
+      "unitId": "s08C"
+    },
+    {
+      "a": {
+        "x": 26,
+        "y": 13,
+        "z": 14
+      },
+      "b": {
+        "x": 26,
+        "y": 13,
+        "z": 15
+      },
+      "facing": 5,
+      "approach": {
+        "x": 27,
+        "y": 13,
+        "z": 14
+      },
+      "stallId": "retail_x13_y1_z16",
+      "unitId": "s09A"
+    },
+    {
+      "a": {
+        "x": 26,
+        "y": 13,
+        "z": 10
+      },
+      "b": {
+        "x": 26,
+        "y": 13,
+        "z": 11
+      },
+      "facing": 5,
+      "approach": {
+        "x": 27,
+        "y": 13,
+        "z": 10
+      },
+      "stallId": "retail_x13_y1_z16",
+      "unitId": "s09B"
+    },
+    {
+      "a": {
+        "x": 7,
+        "y": 13,
+        "z": 20
+      },
+      "b": {
+        "x": 8,
+        "y": 13,
+        "z": 20
+      },
+      "facing": 2,
+      "approach": {
+        "x": 7,
+        "y": 13,
+        "z": 19
+      },
+      "stallId": "retail_x13_y1_z16",
+      "unitId": "s09C"
+    },
+    {
+      "a": {
+        "x": 24,
+        "y": 13,
+        "z": 9
+      },
+      "b": {
+        "x": 25,
+        "y": 13,
+        "z": 9
+      },
+      "facing": 2,
+      "approach": {
+        "x": 24,
+        "y": 13,
+        "z": 8
+      },
+      "stallId": "retail_x17_y1_z26",
+      "unitId": "s10A"
+    },
+    {
+      "a": {
+        "x": 4,
+        "y": 13,
+        "z": 16
+      },
+      "b": {
+        "x": 4,
+        "y": 13,
+        "z": 17
+      },
+      "facing": 5,
+      "approach": {
+        "x": 5,
+        "y": 13,
+        "z": 16
+      },
+      "stallId": "retail_x17_y1_z26",
+      "unitId": "s10B"
+    },
+    {
+      "a": {
+        "x": 23,
+        "y": 13,
+        "z": 6
+      },
+      "b": {
+        "x": 23,
+        "y": 13,
+        "z": 7
+      },
+      "facing": 5,
+      "approach": {
+        "x": 24,
+        "y": 13,
+        "z": 6
+      },
+      "stallId": "retail_x17_y1_z26",
+      "unitId": "s10C"
+    },
+    {
+      "a": {
+        "x": 28,
+        "y": 13,
+        "z": 9
+      },
+      "b": {
+        "x": 29,
+        "y": 13,
+        "z": 9
+      },
+      "facing": 2,
+      "approach": {
+        "x": 28,
+        "y": 13,
+        "z": 8
+      },
+      "stallId": "retail_x21_y1_z16",
+      "unitId": "s11A"
+    },
+    {
+      "a": {
+        "x": 15,
+        "y": 13,
+        "z": 4
+      },
+      "b": {
+        "x": 15,
+        "y": 13,
+        "z": 5
+      },
+      "facing": 5,
+      "approach": {
+        "x": 16,
+        "y": 13,
+        "z": 4
+      },
+      "stallId": "retail_x21_y1_z16",
+      "unitId": "s11B"
+    },
+    {
+      "a": {
+        "x": 13,
+        "y": 13,
+        "z": 4
+      },
+      "b": {
+        "x": 13,
+        "y": 13,
+        "z": 5
+      },
+      "facing": 5,
+      "approach": {
+        "x": 14,
+        "y": 13,
+        "z": 4
+      },
+      "stallId": "retail_x21_y1_z16",
+      "unitId": "s11C"
+    },
+    {
+      "a": {
+        "x": 26,
+        "y": 13,
+        "z": 24
+      },
+      "b": {
+        "x": 27,
+        "y": 13,
+        "z": 24
+      },
+      "facing": 2,
+      "approach": {
+        "x": 26,
+        "y": 13,
+        "z": 23
+      },
+      "stallId": "retail_x29_y1_z16",
+      "unitId": "s12A"
+    },
+    {
+      "a": {
+        "x": 26,
+        "y": 13,
+        "z": 3
+      },
+      "b": {
+        "x": 26,
+        "y": 13,
+        "z": 4
+      },
+      "facing": 5,
+      "approach": {
+        "x": 27,
+        "y": 13,
+        "z": 3
+      },
+      "stallId": "retail_x29_y1_z16",
+      "unitId": "s12B"
+    },
+    {
+      "a": {
+        "x": 17,
+        "y": 13,
+        "z": 4
+      },
+      "b": {
+        "x": 17,
+        "y": 13,
+        "z": 5
+      },
+      "facing": 5,
+      "approach": {
+        "x": 18,
+        "y": 13,
+        "z": 4
+      },
+      "stallId": "retail_x29_y1_z16",
+      "unitId": "s12C"
+    },
+    {
+      "a": {
+        "x": 26,
+        "y": 13,
+        "z": 7
+      },
+      "b": {
+        "x": 27,
+        "y": 13,
+        "z": 7
+      },
+      "facing": 2,
+      "approach": {
+        "x": 26,
+        "y": 13,
+        "z": 6
+      },
+      "stallId": "retail_x31_y1_z16",
+      "unitId": "s13A"
+    },
+    {
+      "a": {
+        "x": 23,
+        "y": 13,
+        "z": 23
+      },
+      "b": {
+        "x": 24,
+        "y": 13,
+        "z": 23
+      },
+      "facing": 2,
+      "approach": {
+        "x": 23,
+        "y": 13,
+        "z": 22
+      },
+      "stallId": "retail_x31_y1_z16",
+      "unitId": "s13B"
+    },
+    {
+      "a": {
+        "x": 15,
+        "y": 13,
+        "z": 12
+      },
+      "b": {
+        "x": 16,
+        "y": 13,
+        "z": 12
+      },
+      "facing": 2,
+      "approach": {
+        "x": 15,
+        "y": 13,
+        "z": 11
+      },
+      "stallId": "retail_x31_y1_z16",
+      "unitId": "s13C"
+    },
+    {
+      "a": {
+        "x": 20,
+        "y": 13,
+        "z": 5
+      },
+      "b": {
+        "x": 21,
+        "y": 13,
+        "z": 5
+      },
+      "facing": 2,
+      "approach": {
+        "x": 20,
+        "y": 13,
+        "z": 4
+      },
+      "stallId": "retail_x31_y1_z17",
+      "unitId": "s14A"
+    },
+    {
+      "a": {
+        "x": 25,
+        "y": 13,
+        "z": 19
+      },
+      "b": {
+        "x": 25,
+        "y": 13,
+        "z": 20
+      },
+      "facing": 5,
+      "approach": {
+        "x": 26,
+        "y": 13,
+        "z": 19
+      },
+      "stallId": "retail_x31_y1_z17",
+      "unitId": "s14B"
+    },
+    {
+      "a": {
+        "x": 26,
+        "y": 13,
+        "z": 22
+      },
+      "b": {
+        "x": 27,
+        "y": 13,
+        "z": 22
+      },
+      "facing": 2,
+      "approach": {
+        "x": 26,
+        "y": 13,
+        "z": 21
+      },
+      "stallId": "retail_x31_y1_z17",
+      "unitId": "s14C"
+    },
+    {
+      "a": {
+        "x": 15,
+        "y": 13,
+        "z": 18
+      },
+      "b": {
+        "x": 15,
+        "y": 13,
+        "z": 19
+      },
+      "facing": 5,
+      "approach": {
+        "x": 16,
+        "y": 13,
+        "z": 18
+      },
+      "stallId": "retail_x31_y1_z18",
+      "unitId": "s15A"
+    },
+    {
+      "a": {
+        "x": 4,
+        "y": 13,
+        "z": 26
+      },
+      "b": {
+        "x": 5,
+        "y": 13,
+        "z": 26
+      },
+      "facing": 2,
+      "approach": {
+        "x": 4,
+        "y": 13,
+        "z": 25
+      },
+      "stallId": "retail_x31_y1_z18",
+      "unitId": "s15B"
+    },
+    {
+      "a": {
+        "x": 4,
+        "y": 13,
+        "z": 23
+      },
+      "b": {
+        "x": 4,
+        "y": 13,
+        "z": 24
+      },
+      "facing": 5,
+      "approach": {
+        "x": 5,
+        "y": 13,
+        "z": 23
+      },
+      "stallId": "retail_x31_y1_z18",
+      "unitId": "s15C"
+    },
+    {
+      "a": {
+        "x": 9,
+        "y": 13,
+        "z": 26
+      },
+      "b": {
+        "x": 10,
+        "y": 13,
+        "z": 26
+      },
+      "facing": 2,
+      "approach": {
+        "x": 9,
+        "y": 13,
+        "z": 25
+      },
+      "stallId": "retail_x31_y1_z20",
+      "unitId": "s16A"
+    },
+    {
+      "a": {
+        "x": 7,
+        "y": 13,
+        "z": 23
+      },
+      "b": {
+        "x": 7,
+        "y": 13,
+        "z": 24
+      },
+      "facing": 5,
+      "approach": {
+        "x": 8,
+        "y": 13,
+        "z": 23
+      },
+      "stallId": "retail_x31_y1_z20",
+      "unitId": "s16B"
+    },
+    {
+      "a": {
+        "x": 9,
+        "y": 13,
+        "z": 23
+      },
+      "b": {
+        "x": 9,
+        "y": 13,
+        "z": 24
+      },
+      "facing": 5,
+      "approach": {
+        "x": 10,
+        "y": 13,
+        "z": 23
+      },
+      "stallId": "retail_x31_y1_z20",
+      "unitId": "s16C"
+    },
+    {
+      "a": {
+        "x": 18,
+        "y": 20,
+        "z": 17
+      },
+      "b": {
+        "x": 19,
+        "y": 20,
+        "z": 17
+      },
+      "facing": 2,
+      "approach": {
+        "x": 18,
+        "y": 20,
+        "z": 16
+      },
+      "stallId": "retail_x22_y2_z15",
+      "unitId": "s17A"
+    },
+    {
+      "a": {
+        "x": 17,
+        "y": 20,
+        "z": 8
+      },
+      "b": {
+        "x": 17,
+        "y": 20,
+        "z": 9
+      },
+      "facing": 5,
+      "approach": {
+        "x": 18,
+        "y": 20,
+        "z": 8
+      },
+      "stallId": "retail_x22_y2_z15",
+      "unitId": "s17B"
+    },
+    {
+      "a": {
+        "x": 24,
+        "y": 20,
+        "z": 7
+      },
+      "b": {
+        "x": 25,
+        "y": 20,
+        "z": 7
+      },
+      "facing": 2,
+      "approach": {
+        "x": 24,
+        "y": 20,
+        "z": 6
+      },
+      "stallId": "retail_x22_y2_z15",
+      "unitId": "s17C"
+    },
+    {
+      "a": {
+        "x": 18,
+        "y": 20,
+        "z": 4
+      },
+      "b": {
+        "x": 18,
+        "y": 20,
+        "z": 5
+      },
+      "facing": 5,
+      "approach": {
+        "x": 19,
+        "y": 20,
+        "z": 4
+      },
+      "stallId": "retail_x24_y2_z15",
+      "unitId": "s18A"
+    },
+    {
+      "a": {
+        "x": 20,
+        "y": 20,
+        "z": 18
+      },
+      "b": {
+        "x": 20,
+        "y": 20,
+        "z": 19
+      },
+      "facing": 5,
+      "approach": {
+        "x": 21,
+        "y": 20,
+        "z": 18
+      },
+      "stallId": "retail_x24_y2_z15",
+      "unitId": "s18B"
+    },
+    {
+      "a": {
+        "x": 21,
+        "y": 20,
+        "z": 26
+      },
+      "b": {
+        "x": 22,
+        "y": 20,
+        "z": 26
+      },
+      "facing": 2,
+      "approach": {
+        "x": 21,
+        "y": 20,
+        "z": 25
+      },
+      "stallId": "retail_x24_y2_z15",
+      "unitId": "s18C"
+    },
+    {
+      "a": {
+        "x": 20,
+        "y": 20,
+        "z": 10
+      },
+      "b": {
+        "x": 20,
+        "y": 20,
+        "z": 11
+      },
+      "facing": 5,
+      "approach": {
+        "x": 21,
+        "y": 20,
+        "z": 10
+      },
+      "stallId": "retail_x3_y1_z21",
+      "unitId": "s19A"
+    },
+    {
+      "a": {
+        "x": 20,
+        "y": 20,
+        "z": 3
+      },
+      "b": {
+        "x": 20,
+        "y": 20,
+        "z": 4
+      },
+      "facing": 5,
+      "approach": {
+        "x": 21,
+        "y": 20,
+        "z": 3
+      },
+      "stallId": "retail_x3_y1_z21",
+      "unitId": "s19B"
+    },
+    {
+      "a": {
+        "x": 20,
+        "y": 20,
+        "z": 21
+      },
+      "b": {
+        "x": 20,
+        "y": 20,
+        "z": 22
+      },
+      "facing": 5,
+      "approach": {
+        "x": 21,
+        "y": 20,
+        "z": 21
+      },
+      "stallId": "retail_x3_y1_z21",
+      "unitId": "s19C"
+    },
+    {
+      "a": {
+        "x": 20,
+        "y": 20,
+        "z": 13
+      },
+      "b": {
+        "x": 20,
+        "y": 20,
+        "z": 14
+      },
+      "facing": 5,
+      "approach": {
+        "x": 21,
+        "y": 20,
+        "z": 13
+      },
+      "stallId": "retail_x3_y1_z24",
+      "unitId": "s20A"
+    },
+    {
+      "a": {
+        "x": 20,
+        "y": 20,
+        "z": 6
+      },
+      "b": {
+        "x": 20,
+        "y": 20,
+        "z": 7
+      },
+      "facing": 5,
+      "approach": {
+        "x": 21,
+        "y": 20,
+        "z": 6
+      },
+      "stallId": "retail_x3_y1_z24",
+      "unitId": "s20B"
+    },
+    {
+      "a": {
+        "x": 21,
+        "y": 20,
+        "z": 16
+      },
+      "b": {
+        "x": 22,
+        "y": 20,
+        "z": 16
+      },
+      "facing": 2,
+      "approach": {
+        "x": 21,
+        "y": 20,
+        "z": 15
+      },
+      "stallId": "retail_x3_y1_z24",
+      "unitId": "s20C"
+    },
+    {
+      "a": {
+        "x": 13,
+        "y": 20,
+        "z": 3
+      },
+      "b": {
+        "x": 14,
+        "y": 20,
+        "z": 3
+      },
+      "facing": 3,
+      "approach": {
+        "x": 13,
+        "y": 20,
+        "z": 4
+      },
+      "stallId": "job_owner_01",
+      "unitId": "job_01"
+    },
+    {
+      "a": {
+        "x": 6,
+        "y": 20,
+        "z": 3
+      },
+      "b": {
+        "x": 6,
+        "y": 20,
+        "z": 4
+      },
+      "facing": 5,
+      "approach": {
+        "x": 7,
+        "y": 20,
+        "z": 3
+      },
+      "stallId": "job_owner_02",
+      "unitId": "job_02"
+    },
+    {
+      "a": {
+        "x": 24,
+        "y": 20,
+        "z": 21
+      },
+      "b": {
+        "x": 25,
+        "y": 20,
+        "z": 21
+      },
+      "facing": 3,
+      "approach": {
+        "x": 24,
+        "y": 20,
+        "z": 22
+      },
+      "stallId": "job_owner_03",
+      "unitId": "job_03"
+    },
+    {
+      "a": {
+        "x": 15,
+        "y": 20,
+        "z": 8
+      },
+      "b": {
+        "x": 15,
+        "y": 20,
+        "z": 9
+      },
+      "facing": 4,
+      "approach": {
+        "x": 14,
+        "y": 20,
+        "z": 8
+      },
+      "stallId": "job_owner_04",
+      "unitId": "job_04"
+    },
+    {
+      "a": {
+        "x": 17,
+        "y": 20,
+        "z": 22
+      },
+      "b": {
+        "x": 18,
+        "y": 20,
+        "z": 22
+      },
+      "facing": 2,
+      "approach": {
+        "x": 17,
+        "y": 20,
+        "z": 21
+      },
+      "stallId": "job_owner_05",
+      "unitId": "job_05"
+    },
+    {
+      "a": {
+        "x": 22,
+        "y": 20,
+        "z": 3
+      },
+      "b": {
+        "x": 22,
+        "y": 20,
+        "z": 4
+      },
+      "facing": 4,
+      "approach": {
+        "x": 21,
+        "y": 20,
+        "z": 3
+      },
+      "stallId": "job_owner_06",
+      "unitId": "job_06"
+    },
+    {
+      "a": {
+        "x": 26,
+        "y": 20,
+        "z": 22
+      },
+      "b": {
+        "x": 27,
+        "y": 20,
+        "z": 22
+      },
+      "facing": 3,
+      "approach": {
+        "x": 26,
+        "y": 20,
+        "z": 23
+      },
+      "stallId": "job_owner_07",
+      "unitId": "job_07"
+    },
+    {
+      "a": {
+        "x": 24,
+        "y": 20,
+        "z": 15
+      },
+      "b": {
+        "x": 25,
+        "y": 20,
+        "z": 15
+      },
+      "facing": 3,
+      "approach": {
+        "x": 24,
+        "y": 20,
+        "z": 16
+      },
+      "stallId": "job_owner_08",
+      "unitId": "job_08"
+    },
+    {
+      "a": {
+        "x": 26,
+        "y": 20,
+        "z": 24
+      },
+      "b": {
+        "x": 27,
+        "y": 20,
+        "z": 24
+      },
+      "facing": 2,
+      "approach": {
+        "x": 26,
+        "y": 20,
+        "z": 23
+      },
+      "stallId": "job_owner_09",
+      "unitId": "job_09"
+    },
+    {
+      "a": {
+        "x": 26,
+        "y": 20,
+        "z": 6
+      },
+      "b": {
+        "x": 27,
+        "y": 20,
+        "z": 6
+      },
+      "facing": 2,
+      "approach": {
+        "x": 26,
+        "y": 20,
+        "z": 5
+      },
+      "stallId": "job_owner_10",
+      "unitId": "job_10"
+    },
+    {
+      "a": {
+        "x": 5,
+        "y": 13,
+        "z": 9
+      },
+      "b": {
+        "x": 6,
+        "y": 13,
+        "z": 9
+      },
+      "facing": 3,
+      "approach": {
+        "x": 5,
+        "y": 13,
+        "z": 10
+      },
+      "stallId": "job_owner_11",
+      "unitId": "job_11"
+    },
+    {
+      "a": {
+        "x": 17,
+        "y": 13,
+        "z": 17
+      },
+      "b": {
+        "x": 17,
+        "y": 13,
+        "z": 18
+      },
+      "facing": 4,
+      "approach": {
+        "x": 16,
+        "y": 13,
+        "z": 17
+      },
+      "stallId": "job_owner_12",
+      "unitId": "job_12"
+    },
+    {
+      "a": {
+        "x": 31,
+        "y": 13,
+        "z": 7
+      },
+      "b": {
+        "x": 31,
+        "y": 13,
+        "z": 8
+      },
+      "facing": 4,
+      "approach": {
+        "x": 30,
+        "y": 13,
+        "z": 7
+      },
+      "stallId": "job_owner_13",
+      "unitId": "job_13"
+    },
+    {
+      "a": {
+        "x": 14,
+        "y": 13,
+        "z": 20
+      },
+      "b": {
+        "x": 14,
+        "y": 13,
+        "z": 21
+      },
+      "facing": 5,
+      "approach": {
+        "x": 15,
+        "y": 13,
+        "z": 20
+      },
+      "stallId": "job_owner_14",
+      "unitId": "job_14"
+    },
+    {
+      "a": {
+        "x": 19,
+        "y": 13,
+        "z": 3
+      },
+      "b": {
+        "x": 20,
+        "y": 13,
+        "z": 3
+      },
+      "facing": 3,
+      "approach": {
+        "x": 19,
+        "y": 13,
+        "z": 4
+      },
+      "stallId": "job_owner_15",
+      "unitId": "job_15"
+    },
+    {
+      "a": {
+        "x": 30,
+        "y": 13,
+        "z": 21
+      },
+      "b": {
+        "x": 31,
+        "y": 13,
+        "z": 21
+      },
+      "facing": 2,
+      "approach": {
+        "x": 30,
+        "y": 13,
+        "z": 20
+      },
+      "stallId": "job_owner_16",
+      "unitId": "job_16"
+    },
+    {
+      "a": {
+        "x": 31,
+        "y": 13,
+        "z": 18
+      },
+      "b": {
+        "x": 31,
+        "y": 13,
+        "z": 19
+      },
+      "facing": 4,
+      "approach": {
+        "x": 30,
+        "y": 13,
+        "z": 18
+      },
+      "stallId": "job_owner_17",
+      "unitId": "job_17"
+    },
+    {
+      "a": {
+        "x": 30,
+        "y": 13,
+        "z": 10
+      },
+      "b": {
+        "x": 31,
+        "y": 13,
+        "z": 10
+      },
+      "facing": 2,
+      "approach": {
+        "x": 30,
+        "y": 13,
+        "z": 9
+      },
+      "stallId": "job_owner_18",
+      "unitId": "job_18"
+    },
+    {
+      "a": {
+        "x": 10,
+        "y": 13,
+        "z": 9
+      },
+      "b": {
+        "x": 11,
+        "y": 13,
+        "z": 9
+      },
+      "facing": 3,
+      "approach": {
+        "x": 10,
+        "y": 13,
+        "z": 10
+      },
+      "stallId": "job_owner_19",
+      "unitId": "job_19"
+    },
+    {
+      "a": {
+        "x": 12,
+        "y": 13,
+        "z": 16
+      },
+      "b": {
+        "x": 12,
+        "y": 13,
+        "z": 17
+      },
+      "facing": 4,
+      "approach": {
+        "x": 11,
+        "y": 13,
+        "z": 16
+      },
+      "stallId": "job_owner_20",
+      "unitId": "job_20"
+    }
+  ],
+  "mapMonument": {
+    "file": "structures/world_map_monument.mcstructure",
+    "sha256": "4fd8c424e69c3f9def58637184c33493c63215cbc46c8eae8d8ff8eb214f45fa",
+    "sizeBytes": 15841,
+    "dimensions": {
+      "width": 12,
+      "height": 13,
+      "length": 5
+    },
+    "itemFramesCount": 64,
+    "blockPalette": [
+      "minecraft:air",
+      "minecraft:quartz_block",
+      "minecraft:chiseled_quartz_block",
+      "minecraft:quartz_pillar",
+      "minecraft:polished_deepslate",
+      "minecraft:frame",
+      "minecraft:sea_lantern",
+      "minecraft:gold_block",
+      "minecraft:quartz_stairs",
+      "minecraft:quartz_stairs",
+      "minecraft:cartography_table"
+    ],
+    "alignmentFacts": {
+      "townCenter": {
+        "x": 182,
+        "z": 487
+      },
+      "worldBorderBounds": {
+        "minX": -842,
+        "maxX": 1206,
+        "minZ": -537,
+        "maxZ": 1511
+      },
+      "borderSpanBlocks": {
+        "x": 2048,
+        "z": 2048
+      },
+      "gridSlices": {
+        "countX": 8,
+        "countZ": 8,
+        "totalMaps": 64
+      },
+      "mapSliceSpan": {
+        "x": 256,
+        "z": 256
+      },
+      "gridSnappingReality": "Bedrock Level 1 maps snap to internal coordinate grids (multiples of 256 or chunk multiples). Because town center (182, 487) is not a multiple of 256 (182 mod 256 = 182, 487 mod 256 = 231), an 8x8 grid centered at (182, 487) would have map boundaries that do not align with Bedrock native map snapping boundaries without offset. Native player/data evidence on BDS is required to determine exact map origin and border alignment. Border coordinates must NOT be silently moved or expanded to 81 maps (9x9).",
+      "nativeVerificationPending": [
+        "Actual Bedrock map coordinate snapping for Level 1 locator maps",
+        "Coverage proof from real generated chunk data (not merely operator waypoint visits)",
+        "Map item frame lock and display persistence across server restarts"
+      ]
+    },
+    "status": "static_asset_nbt_qualified_native_grid_alignment_pending"
+  },
+  "gazebo": {
+    "file": "structures/lottery_final.mcstructure",
+    "sha256": "5941773036fb2bcbc2969639046e192069af2b56520de9ed96f982c363feb78a",
+    "sizeBytes": 93068,
+    "dimensions": {
+      "width": 31,
+      "height": 11,
+      "length": 31
+    },
+    "paletteNames": [
+      "minecraft:grass_block",
+      "minecraft:air",
+      "minecraft:grass_block",
+      "minecraft:quartz_stairs",
+      "minecraft:water",
+      "minecraft:smooth_quartz_slab",
+      "minecraft:quartz_stairs",
+      "minecraft:short_grass",
+      "minecraft:smooth_quartz_stairs",
+      "minecraft:smooth_quartz_stairs",
+      "minecraft:smooth_quartz_stairs",
+      "minecraft:smooth_quartz_stairs",
+      "minecraft:smooth_quartz_stairs",
+      "minecraft:smooth_quartz_stairs",
+      "minecraft:smooth_quartz_stairs",
+      "minecraft:smooth_quartz_stairs",
+      "minecraft:smooth_quartz_stairs",
+      "minecraft:smooth_quartz_slab",
+      "minecraft:smooth_quartz_stairs",
+      "minecraft:smooth_quartz",
+      "minecraft:smooth_quartz_stairs",
+      "minecraft:chiseled_quartz_block",
+      "minecraft:dandelion",
+      "minecraft:quartz_pillar",
+      "minecraft:smooth_quartz_stairs",
+      "minecraft:smooth_quartz_stairs",
+      "minecraft:smooth_quartz_stairs",
+      "minecraft:smooth_quartz_stairs",
+      "minecraft:smooth_quartz_stairs",
+      "minecraft:smooth_quartz_stairs",
+      "minecraft:smooth_quartz_stairs",
+      "minecraft:smooth_quartz_stairs",
+      "minecraft:smooth_quartz_stairs",
+      "minecraft:smooth_quartz_stairs",
+      "minecraft:quartz_stairs",
+      "minecraft:quartz_stairs",
+      "minecraft:quartz_stairs",
+      "minecraft:poppy",
+      "minecraft:quartz_stairs",
+      "minecraft:quartz_stairs",
+      "minecraft:quartz_stairs",
+      "minecraft:quartz_stairs",
+      "minecraft:quartz_stairs",
+      "minecraft:quartz_stairs",
+      "minecraft:gravel",
+      "minecraft:quartz_stairs",
+      "minecraft:tall_grass",
+      "minecraft:tall_grass",
+      "minecraft:smooth_stone_slab",
+      "minecraft:smooth_stone_double_slab",
+      "minecraft:smooth_quartz_stairs",
+      "minecraft:stone_bricks",
+      "minecraft:birch_stairs",
+      "minecraft:birch_planks",
+      "minecraft:quartz_block",
+      "minecraft:birch_slab",
+      "minecraft:smooth_quartz_stairs",
+      "minecraft:smooth_quartz_stairs",
+      "minecraft:birch_stairs",
+      "minecraft:birch_stairs",
+      "minecraft:hopper",
+      "minecraft:oak_leaves",
+      "minecraft:hopper",
+      "minecraft:glowstone",
+      "minecraft:hopper",
+      "minecraft:fence_gate",
+      "minecraft:oak_fence",
+      "minecraft:hopper",
+      "minecraft:quartz_stairs",
+      "minecraft:birch_stairs",
+      "minecraft:quartz_stairs"
+    ],
+    "facts": {
+      "sourceSave": "ynDq7JzwyMU=",
+      "dimensions": {
+        "width": 31,
+        "height": 11,
+        "length": 31
+      },
+      "paletteDefectSandstonePresent": false,
+      "reconciliationRequirement": "During Wave 2 asset packaging, perimeter sandstone at Y=0 must be reconciled to minecraft:grass_block without modifying live worlds.",
+      "sitingRules": "Gazebo placement must maintain open public concourses with zero obstruction to bank entrance doors at z=27. Pedestal is decorative; standing on it has no mechanical effect.",
+      "nativeVerificationPending": [
+        "Terminal form interaction and click routing",
+        "Public plaza pathing and concourse clearance"
+      ]
+    },
+    "status": "static_asset_nbt_qualified_palette_reconciliation_slated_for_wave2"
+  },
+  "qualificationStatus": {
+    "bankGeometryStaticProof": "PASS",
+    "mapMonumentStaticProof": "PASS",
+    "gazeboStaticProof": "PASS",
+    "nativeBdsProbePending": true,
+    "nativeTouchDeviceClientPending": true,
+    "nativeGridSnappingPending": true,
+    "nativeRoutePending": true
+  }
+}

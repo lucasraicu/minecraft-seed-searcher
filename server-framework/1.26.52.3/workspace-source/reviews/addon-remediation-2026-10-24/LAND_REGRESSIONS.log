@@ -1,0 +1,60 @@
+TAP version 13
+# Subtest: actual claim lookup isolates Overworld, Nether and End including legacy claims
+ok 1 - actual claim lookup isolates Overworld, Nether and End including legacy claims
+  ---
+  duration_ms: 5.584449
+  ...
+# Subtest: entry cannot mute name, welcome or outline, and dimension change exits claim
+ok 2 - entry cannot mute name, welcome or outline, and dimension change exits claim
+  ---
+  duration_ms: 1.641873
+  ...
+# Subtest: TNT protection cannot be disabled by owner flag and does not leak dimensions
+ok 3 - TNT protection cannot be disabled by owner flag and does not leak dimensions
+  ---
+  duration_ms: 2.612292
+  ...
+# Subtest: claim creation is denied outside Overworld before any confirmation or mutation
+ok 4 - claim creation is denied outside Overworld before any confirmation or mutation
+  ---
+  duration_ms: 1.379532
+  ...
+# Subtest: Nether block deletion cannot erase a legacy Overworld block log
+ok 5 - Nether block deletion cannot erase a legacy Overworld block log
+  ---
+  duration_ms: 1.242571
+  ...
+# Subtest: owners can change PvP and visitor interaction while TNT remains forced off
+ok 6 - owners can change PvP and visitor interaction while TNT remains forced off
+  ---
+  duration_ms: 7.583148
+  ...
+# Subtest: blank welcome is rejected and the invalid draft is retained for correction
+ok 7 - blank welcome is rejected and the invalid draft is retained for correction
+  ---
+  duration_ms: 1.188021
+  ...
+# Subtest: valid welcome saves trimmed text with no mute-entry toggle
+ok 8 - valid welcome saves trimmed text with no mute-entry toggle
+  ---
+  duration_ms: 0.904098
+  ...
+# Subtest: ownership change while a form is open prevents saving
+ok 9 - ownership change while a form is open prevents saving
+  ---
+  duration_ms: 1.588236
+  ...
+# Subtest: claim directory works without teleport points and menus have no fast travel
+ok 10 - claim directory works without teleport points and menus have no fast travel
+  ---
+  duration_ms: 1.788189
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 116.724427

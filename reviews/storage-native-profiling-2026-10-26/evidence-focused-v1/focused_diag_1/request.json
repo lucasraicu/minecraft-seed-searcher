@@ -1,0 +1,11 @@
+{
+  "run_id": "focused_diag_1",
+  "run_kind": "DIAGNOSTIC",
+  "profile_mode": "DETAILED",
+  "candidate_mask": "10100",
+  "population": 64,
+  "repeat_index": 0,
+  "sample_limit": 55,
+  "total_samples": 55,
+  "focused_optimization": true
+}

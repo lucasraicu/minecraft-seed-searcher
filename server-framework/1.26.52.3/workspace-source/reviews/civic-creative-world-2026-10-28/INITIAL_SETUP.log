@@ -1,0 +1,112 @@
+NO LOG FILE! - setting up server logging...
+[2026-10-28 23:59:34:469 INFO] Starting Server
+[2026-10-28 23:59:34:470 INFO] Version: 1.26.52.3
+[2026-10-28 23:59:34:470 INFO] Session ID: caf495ef-e941-4e76-a63f-8332414e9f70
+[2026-10-28 23:59:34:470 INFO] Build ID: 51798919
+[2026-10-28 23:59:34:470 INFO] Branch: r/26_u5
+[2026-10-28 23:59:34:470 INFO] Commit ID: 54116bb5ee0b7aee0b5591efbcc8bc3cf64f168a
+[2026-10-28 23:59:34:470 INFO] Configuration: Publish
+[2026-10-28 23:59:34:472 INFO] Contents of server.properties: {}
+[2026-10-28 23:59:34:472 INFO] Level Name: Civic Creative Day Test
+[2026-10-28 23:59:34:473 INFO] Profiler config ('bootstrap.json') load result: success=1, errorMessage=(null)
+[2026-10-28 23:59:34:481 INFO] No CDN config file found at: cdn_config.json for dedicated server
+[2026-10-28 23:59:34:481 INFO] Game mode: 1 Creative
+[2026-10-28 23:59:34:481 INFO] Difficulty: 2 NORMAL
+[2026-10-28 23:59:34:492 INFO] Content logging to console is enabled.
+[2026-10-28 23:59:34:519 INFO] 
+
+#####################################################
+#                                                   #
+#               LOADING VANILLA WORLD               #
+#                                                   #
+#####################################################
+[2026-10-28 23:59:36:715 INFO] Content logging to disk is enabled. Writing log to: ContentLog2026-10-28_23-59-36
+[2026-10-28 23:59:36:720 INFO] Experiment(s) active: gtst
+[2026-10-28 23:59:36:721 INFO] Opening level 'worlds/Civic Creative Day Test/db'
+[2026-10-28 23:59:36:738 INFO] Accepting clients on [::]:19144
+[2026-10-28 23:59:37:681 INFO] Pack Stack - [00] Central Bank & Player Economy (id: 8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d, version: 1.0.7) @ behavior_packs/pack_8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d
+[2026-10-28 23:59:37:681 INFO] Pack Stack - [01] BedrockAdvancements (id: b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c, version: 2.0.6) @ behavior_packs/pack_b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c
+[2026-10-28 23:59:37:681 INFO] Pack Stack - [02] BedrockWorldBorder (id: 3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab, version: 4.1.0) @ behavior_packs/pack_3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab
+[2026-10-28 23:59:37:681 INFO] Pack Stack - [03] §l§7Grave Add-On §rV2.0.8 (id: 0db99973-12b3-4c67-abbb-90e4726e73e1, version: 1.0.0) @ behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1
+[2026-10-28 23:59:37:681 INFO] Pack Stack - [04] The land claim Addon[4.0.0] (id: 3a50d43c-7306-4b15-8e24-7f925e365105, version: 4.0.0) @ behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105
+[2026-10-28 23:59:37:681 INFO] Pack Stack - [05] Twixxel's Stalkers [3.0.1] (id: f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931, version: 3.0.1) @ behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931
+[2026-10-28 23:59:37:681 INFO] Pack Stack - [06] Dynamic Lightning [§cv4.1§r] (id: 657087d5-3a90-4ea6-b7dc-10ae07e31ce5, version: 4.1.0) @ behavior_packs/pack_657087d5-3a90-4ea6-b7dc-10ae07e31ce5
+[2026-10-28 23:59:37:681 INFO] Pack Stack - [07] §5VCMC §9Server §7v2.2.4 (id: 3960504b-f277-484b-9c7b-c865e19bc50e, version: 2.2.4) @ behavior_packs/pack_3960504b-f277-484b-9c7b-c865e19bc50e
+[2026-10-28 23:59:37:681 INFO] Pack Stack - [08] TEST ONLY - Silent Movement Prototype (id: 48e422e3-d218-5676-a842-ab941b8f5fae, version: 0.0.1) @ behavior_packs/pack_48e422e3-d218-5676-a842-ab941b8f5fae
+[2026-10-28 23:59:38:341 INFO] [Scripting] §7[§9WorldBorder - myGen.co.uk§7] - [§9v4.1.0§7] - [§9Rob '§emyGen§9' Hall§7] - [§9Loaded successfully!§7]
+
+
+[2026-10-28 23:59:38:580 WARN] [Scripting] [ECONOMY_COMMANDS] registered
+
+
+[2026-10-28 23:59:38:581 WARN] [Scripting] Custom Command alias [admin] already in use. Required to use full name [ba:admin].
+
+
+[2026-10-28 23:59:38:584 WARN] [Scripting] Custom Command alias [menu] already in use. Required to use full name [vcmc:menu].
+
+
+[2026-10-28 23:59:38:584 WARN] [Scripting] Custom Command alias [admin] already in use. Required to use full name [vcmc:admin].
+
+
+[2026-10-28 23:59:39:422 INFO] Signed in to signaling service successfully
+[2026-10-28 23:59:41:218 INFO] Server started.
+[2026-10-28 23:59:41:218 INFO] ================ TELEMETRY MESSAGE ===================
+[2026-10-28 23:59:41:219 INFO] Server Telemetry is currently not enabled. 
+[2026-10-28 23:59:41:219 INFO] Enabling this telemetry helps us improve the game.
+[2026-10-28 23:59:41:219 INFO] 
+[2026-10-28 23:59:41:219 INFO] To enable this feature, add the line 'emit-server-telemetry=true'
+[2026-10-28 23:59:41:219 INFO] to the server.properties file in the handheld/src-server directory
+[2026-10-28 23:59:41:219 INFO] ======================================================
+[2026-10-28 23:59:41:405 WARN] [Scripting] [ECONOMY_COMMANDS] chat aliases subscribed
+
+
+[2026-10-28 23:59:41:411 WARN] [Scripting] [ECONOMY_BANK_ASSET] {"identifier":"economy:bank_empty","available":true,"size":{"z":37,"y":32,"x":33}}
+
+
+[2026-10-28 23:59:41:414 WARN] [Scripting] [ECONOMY_CIVIC_ASSET] {"identifier":"economy:arena_colosseum","available":true,"size":{"z":43,"y":24,"x":43}}
+
+
+[2026-10-28 23:59:41:415 WARN] [Scripting] [ECONOMY_CIVIC_ASSET] {"identifier":"economy:lottery_final","available":true,"size":{"z":31,"y":10,"x":31}}
+
+
+[2026-10-28 23:59:41:418 WARN] [Scripting] [ECONOMY_CIVIC_ASSET] {"identifier":"mystructure:nether_portal_hub","available":true,"size":{"z":25,"y":37,"x":27}}
+
+
+[2026-10-28 23:59:41:418 WARN] [Scripting] [ECONOMY_RUNTIME] {"healthy":true,"invariantHolds":true,"discrepancyCoins":0,"commissioned":false,"maintenance":true,"totalAccounts":0,"totalCoins":0,"reserveDiamonds":0,"activeStalls":0,"activeLots":0,"quarantineCount":0,"pendingQuarantineCount":0,"currentGeneration":2,"shardCount":15,"warnings":[],"tick":0,"commandsRegistered":true,"chatAliasesAvailable":true,"bankStructureHash":"66b94034a582b124c6fd75f362f86b37d46251872d95e892b387a78b9edb44e2"}
+
+
+[2026-10-28 23:59:41:418 WARN] [Scripting] [ECONOMY_SETUP] Bank is in maintenance. Operator: /economy:admin for placement, claim certification and commissioning.
+
+
+[2026-10-28 23:59:41:641 WARN] [Scripting] [ECONOMY_ADVANCEMENTS] All Java and Bedrock goals enabled and visible; progress preserved.
+
+
+[2026-10-28 23:59:41:642 INFO] [Scripting] §7[§aBedrock Advancements§7] - [§3v2.0.6§7] - [§3Rob '§emyGen§3' Hall§7] - [§ewww.myGen.co.uk§7] - [§3Loaded successfully!§7]
+
+
+[2026-10-28 23:59:42:262 WARN] [Scripting] [ECONOMY_VCMC] Authenticated relay synchronization ready
+
+
+[2026-10-29 00:00:13:617 INFO] Added ticking area from -16, 0, -16 to 31, 0, 31 marked for preload.
+1/10 ticking areas in use.
+[2026-10-29 00:00:13:684 INFO] Set the world spawn point to (0, 4, 0)
+[2026-10-29 00:00:13:722 INFO] Set the time to 6000
+[2026-10-29 00:00:13:767 INFO] Game rule dodaylightcycle has been updated to false
+[2026-10-29 00:00:13:817 INFO] Game rule doweathercycle has been updated to false
+[2026-10-29 00:00:13:867 INFO] Changing to clear weather
+[2026-10-29 00:00:13:917 INFO] dodaylightcycle = false
+[2026-10-29 00:00:13:967 INFO] doweathercycle = false
+[2026-10-29 00:00:14:017 INFO] keepinventory = true
+[2026-10-29 00:00:14:067 INFO] Daytime is 6000
+[2026-10-29 00:00:14:117 INFO] Script event economy:civic_claim_audit has been sent
+[2026-10-29 00:00:14:159 WARN] [Scripting] [CIVIC_CLAIM_AUDIT] {"storageReady":true,"defaultPlayerClaimSize":{"x":75,"z":75},"claims":[]}
+
+
+[2026-10-29 00:00:41:342 INFO] Successfully found the block at 0,3,0.
+[2026-10-29 00:00:41:392 INFO] Successfully found the block at 0,4,0.
+[2026-10-29 00:00:41:441 INFO] Successfully found the block at 16,3,-16.
+[2026-10-29 00:00:41:491 INFO] Daytime is 6000
+[2026-10-29 00:00:41:541 INFO] Removed ticking area(s)
+- creative_setup: -16 0 -16 to 31 0 31 Preload
+
+0/10 ticking areas in use.

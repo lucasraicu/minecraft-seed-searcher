@@ -1,0 +1,40 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "pack.name",
+    "description": "pack.description",
+    "uuid": "1c6e5d47-8a9b-4f0e-2d34-5a6b7c8d9e0a",
+    "version": [
+      1,
+      0,
+      3
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      50
+    ]
+  },
+  "modules": [
+    {
+      "description": "Central Bank & Player Economy Resource Module",
+      "type": "resources",
+      "uuid": "2d7f6e58-9b0c-401f-3e45-6b7c8d9e0a1b",
+      "version": [
+        1,
+        0,
+        3
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+      "version": [
+        1,
+        0,
+        3
+      ]
+    }
+  ]
+}

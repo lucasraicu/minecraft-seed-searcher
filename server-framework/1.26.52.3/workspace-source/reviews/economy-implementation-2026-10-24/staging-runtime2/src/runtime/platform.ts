@@ -1,0 +1,108 @@
+import { world, system, Player, ItemStack } from '@minecraft/server';
+import { EconomyEngine } from '../core/engine.js';
+import { DEFAULT_ECONOMY_CONFIG } from '../core/types.js';
+import { MinecraftInventory } from './inventory.js';
+import { BarrelEscrowPort } from './escrow.js';
+import { WorldStoragePort } from './storage.js';
+import { BankRuntime, createBankRuntime } from './bank.js';
+
+export interface EconomyPlatform {
+  engine: EconomyEngine<ItemStack>;
+  inventory: MinecraftInventory;
+  account(player: Player): string;
+  bank: BankRuntime;
+  status(): string;
+}
+
+export function createPlatform(): EconomyPlatform {
+  const storage = new WorldStoragePort();
+  const bank = createBankRuntime();
+  const escrow = new BarrelEscrowPort(bank);
+  const inventory = new MinecraftInventory();
+  const engine = new EconomyEngine(storage, escrow, inventory, DEFAULT_ECONOMY_CONFIG);
+
+  const initResult = engine.initialize();
+  if (!initResult.ok) {
+    throw new Error(`EconomyEngine failed to initialize: ${initResult.error.message}`);
+  }
+
+  bank.setEngine(engine);
+  bank.installProtection();
+
+  function generateUUID(): string {
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+      const r = (Math.random() * 16) | 0;
+      const v = c === 'x' ? r : (r & 0x3) | 0x8;
+      return v.toString(16);
+    });
+  }
+
+  function account(player: Player): string {
+    const playerProp = player.getDynamicProperty('bedrock_econ:account_id') as string | undefined;
+    const worldProp = world.getDynamicProperty(`bedrock_econ:player_binding:${player.id}`) as string | undefined;
+
+    if (playerProp && worldProp && playerProp !== worldProp) {
+      throw new Error(`Identity conflict: player DP (${playerProp}) != world binding (${worldProp}) for player ${player.id}`);
+    }
+
+    let accountId = playerProp || worldProp;
+    if (accountId) {
+      const boundPlayerId = world.getDynamicProperty(`bedrock_econ:account_binding:${accountId}`) as string | undefined;
+      if (boundPlayerId && boundPlayerId !== player.id) {
+        throw new Error(`Conflicting cloned account binding: account ${accountId} is bound to player ${boundPlayerId}, not ${player.id}`);
+      }
+    } else {
+      accountId = generateUUID();
+    }
+
+    if (playerProp !== accountId) {
+      player.setDynamicProperty('bedrock_econ:account_id', accountId);
+    }
+    if (worldProp !== accountId) {
+      world.setDynamicProperty(`bedrock_econ:player_binding:${player.id}`, accountId);
+    }
+    const reverseBinding = world.getDynamicProperty(`bedrock_econ:account_binding:${accountId}`) as string | undefined;
+    if (reverseBinding !== player.id) {
+      world.setDynamicProperty(`bedrock_econ:account_binding:${accountId}`, player.id);
+    }
+
+    const acc = engine.getAccount(accountId);
+    if (!acc) {
+      engine.getOrCreateAccount(accountId, player.name);
+      engine.commit();
+    } else if (acc.displayName !== player.name) {
+      const updateResult = engine.updateDisplayName(accountId, player.name);
+      if (updateResult.ok) {
+        engine.commit();
+      }
+    }
+
+    return accountId;
+  }
+
+  function status(): string {
+    const diag = engine.getDiagnostics();
+    const bankState = bank.getState();
+    const comm = engine.getBankCommission();
+    return JSON.stringify({
+      healthy: diag.healthy,
+      invariantHolds: diag.invariantHolds,
+      discrepancyCoins: diag.discrepancyCoins,
+      commissioned: comm ? comm.commissioned : (bankState !== undefined),
+      maintenance: bank.isMaintenance(),
+      totalAccounts: diag.totalAccounts,
+      totalCoins: diag.totalCoins,
+      reserveDiamonds: diag.reserveDiamonds,
+      activeStalls: diag.activeStalls,
+      activeLots: diag.activeLots,
+      quarantineCount: diag.quarantineCount,
+      pendingQuarantineCount: diag.pendingQuarantineCount,
+      currentGeneration: diag.currentGeneration,
+      shardCount: diag.shardCount,
+      warnings: diag.warnings,
+      tick: system.currentTick
+    });
+  }
+
+  return { engine, inventory, account, bank, status };
+}

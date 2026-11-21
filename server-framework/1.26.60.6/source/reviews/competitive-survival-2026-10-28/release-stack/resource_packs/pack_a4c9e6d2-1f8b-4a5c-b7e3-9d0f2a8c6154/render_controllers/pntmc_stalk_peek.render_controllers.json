@@ -1,0 +1,32 @@
+{
+	"format_version": "1.10.0",
+	"render_controllers": {
+		"controller.render.pntmc_stalk_peek": {
+			"arrays": {
+				"textures": {
+					"Array.skins": [
+						"Texture.cave",
+						"Texture.little",
+						"Texture.window_peek",
+						"Texture.window_peek2",
+						"Texture.window_peek3",
+						"Texture.window_peek4"
+					]
+				},
+				"geometries": {
+					"Array.geos": [
+						"Geometry.g0",
+						"Geometry.g1",
+						"Geometry.g2",
+						"Geometry.g3"
+					]
+				}
+			},
+			"geometry": "query.property('pntmc:variant') >= 4 ? Geometry.g4 : Array.geos[math.clamp(query.property('pntmc:variant'), 0, 3)]",
+			"materials": [{ "*": "Material.default" }],
+			"textures": [
+				"Array.skins[query.property('pntmc:variant') >= 4 ? query.property('pntmc:win_tex') + 2 : math.clamp(query.property('pntmc:variant'), 0, 1)]"
+			]
+		}
+	}
+}

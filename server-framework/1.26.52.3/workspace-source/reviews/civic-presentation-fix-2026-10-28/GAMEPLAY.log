@@ -1,0 +1,2742 @@
+▲ [WARNING] Duplicate key "playerInventoryItemChange" in object literal [duplicate-object-key]
+
+    tests/gameplay/mock_minecraft.ts:185:4:
+      185 │     playerInventoryItemChange: new EventSignal(),
+          ╵     ~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  The original key "playerInventoryItemChange" is here:
+
+    tests/gameplay/mock_minecraft.ts:184:4:
+      184 │     playerInventoryItemChange: new EventSignal(),
+          ╵     ~~~~~~~~~~~~~~~~~~~~~~~~~
+
+TAP version 13
+# [AdminUI] Form canceled (attempt 1/10, reason=UserBusy)
+# [AdminUI] Form canceled (attempt 1/10, reason=UserClosed)
+# [AdminUI] Form canceled (attempt 1/10, reason=UserBusy)
+# [AdminUI] Form canceled (attempt 2/10, reason=UserBusy)
+# [AdminUI] Form canceled (attempt 3/10, reason=UserBusy)
+# [AdminUI] Form canceled (attempt 4/10, reason=UserBusy)
+# [AdminUI] Form canceled (attempt 5/10, reason=UserBusy)
+# [AdminUI] Form canceled (attempt 6/10, reason=UserBusy)
+# [AdminUI] Form canceled (attempt 7/10, reason=UserBusy)
+# [AdminUI] Form canceled (attempt 8/10, reason=UserBusy)
+# [AdminUI] Form canceled (attempt 9/10, reason=UserBusy)
+# [AdminUI] Form canceled (attempt 10/10, reason=UserBusy)
+# [AdminUI] Form canceled (attempt 1/10, reason=UserBusy)
+# [AdminUI] Form canceled (attempt 1/10, reason=UserBusy)
+# [ECONOMY_ADMIN] Menu failed: Form transport unavailable
+# [ECONOMY_ADMIN] Placement blocked: Footprint survey rejected: Vault volume obstructed by minecraft:sand at (168, 61, 43). Manual vault preparation required.
+# [ECONOMY_ADMIN] Action failed: Diagnostics unavailable
+# Subtest: admin entry retries a busy client and then opens the menu
+ok 1 - admin entry retries a busy client and then opens the menu
+  ---
+  duration_ms: 6.764753
+  ...
+# Subtest: admin entry respects an intentional close without retrying
+ok 2 - admin entry respects an intentional close without retrying
+  ---
+  duration_ms: 1.108548
+  ...
+# Subtest: admin entry bounds busy retries and reports timeout
+ok 3 - admin entry bounds busy retries and reports timeout
+  ---
+  duration_ms: 75.004198
+  ...
+# Subtest: admin entry stops if operator permission is removed during retry
+ok 4 - admin entry stops if operator permission is removed during retry
+  ---
+  duration_ms: 0.721792
+  ...
+# Subtest: admin entry releases its session if the player disconnects
+ok 5 - admin entry releases its session if the player disconnects
+  ---
+  duration_ms: 0.997829
+  ...
+# Subtest: admin entry reports transport errors and releases its session
+ok 6 - admin entry reports transport errors and releases its session
+  ---
+  duration_ms: 0.987185
+  ...
+# Subtest: admin entry rechecks permission after the client responds
+ok 7 - admin entry rechecks permission after the client responds
+  ---
+  duration_ms: 0.637103
+  ...
+# Subtest: placement survey rejection reports the obstruction and cannot reach placement confirmation
+ok 8 - placement survey rejection reports the obstruction and cannot reach placement confirmation
+  ---
+  duration_ms: 1.441392
+  ...
+# Subtest: unexpected submenu failure reports the action error instead of telling the operator to close chat
+ok 9 - unexpected submenu failure reports the action error instead of telling the operator to close chat
+  ---
+  duration_ms: 1.468083
+  ...
+# Subtest: bank manual registration validates coordinate fields: -100,-4,-200
+ok 10 - bank manual registration validates coordinate fields: -100,-4,-200
+  ---
+  duration_ms: 1.552431
+  ...
+# Subtest: bank manual registration validates coordinate fields: 12.5,4,200
+ok 11 - bank manual registration validates coordinate fields: 12.5,4,200
+  ---
+  duration_ms: 1.915083
+  ...
+# Subtest: Admin Recovery Gateway & Audit Tests
+    # Subtest: chunkText bounds slices to <= 1800 characters
+    ok 1 - chunkText bounds slices to <= 1800 characters
+      ---
+      duration_ms: 2.42275
+      ...
+    # Subtest: readAuditRecords and appendAuditRecord enforce 100 bounded FIFO
+    ok 2 - readAuditRecords and appendAuditRecord enforce 100 bounded FIFO
+      ---
+      duration_ms: 31.447194
+      ...
+    # Subtest: rejects non-operator immediately on openRecoveryTools
+    ok 3 - rejects non-operator immediately on openRecoveryTools
+      ---
+      duration_ms: 0.50856
+      ...
+    # Subtest: rejects fenced operations when bank maintenance mode is OFF
+    ok 4 - rejects fenced operations when bank maintenance mode is OFF
+      ---
+      duration_ms: 0.565355
+      ...
+    # Subtest: aborts fenced reconciliation if operator permissions drop mid-form
+    ok 5 - aborts fenced reconciliation if operator permissions drop mid-form
+      ---
+      duration_ms: 0.765289
+      ...
+    # Subtest: rejects reconciliation if reason is insufficient (< 8 chars)
+    ok 6 - rejects reconciliation if reason is insufficient (< 8 chars)
+      ---
+      duration_ms: 0.487517
+      ...
+    # Subtest: cancels reconciliation cleanly with zero mutation on abort
+    ok 7 - cancels reconciliation cleanly with zero mutation on abort
+      ---
+      duration_ms: 0.724674
+      ...
+    # Subtest: fails closed if audit storage throws before mutation
+    ok 8 - fails closed if audit storage throws before mutation
+      ---
+      duration_ms: 0.970042
+      ...
+    # Subtest: commits fenced reconciliation and logs ATTEMPTED and COMMITTED records
+    ok 9 - commits fenced reconciliation and logs ATTEMPTED and COMMITTED records
+      ---
+      duration_ms: 1.445733
+      ...
+    # Subtest: milestone \#8 rejects if account lacks hasListedBefore + pending
+    ok 10 - milestone \#8 rejects if account lacks hasListedBefore + pending
+      ---
+      duration_ms: 0.858879
+      ...
+    # Subtest: milestone \#8 executes and sends request to BA when proof and pending present
+    ok 11 - milestone \#8 executes and sends request to BA when proof and pending present
+      ---
+      duration_ms: 0.537968
+      ...
+    # Subtest: milestone \#2/\#4/\#6 dispatches awardVerifiedMilestone with Request sent to BA
+    ok 12 - milestone \#2/\#4/\#6 dispatches awardVerifiedMilestone with Request sent to BA
+      ---
+      duration_ms: 0.472143
+      ...
+    1..12
+ok 12 - Admin Recovery Gateway & Audit Tests
+  ---
+  duration_ms: 43.493074
+  type: 'suite'
+  ...
+# Subtest: Finding 2: Commissioned zone config round-trips via persisted registration
+ok 13 - Finding 2: Commissioned zone config round-trips via persisted registration
+  ---
+  duration_ms: 3.605122
+  ...
+# Subtest: Finding 2: Startup without commissioned zone fails closed and never enables sample bounds by default
+ok 14 - Finding 2: Startup without commissioned zone fails closed and never enables sample bounds by default
+  ---
+  duration_ms: 118.894081
+  ...
+# Subtest: Finding 2: Native custody does NOT qualify from bank.isMaintenance() === false
+ok 15 - Finding 2: Native custody does NOT qualify from bank.isMaintenance() === false
+  ---
+  duration_ms: 12.725361
+  ...
+# Subtest: Finding 2: Chat commands truthfully report service unavailable when native custody is unproved
+ok 16 - Finding 2: Chat commands truthfully report service unavailable when native custody is unproved
+  ---
+  duration_ms: 19.764085
+  ...
+# Subtest: Finding 2: eligible() preflights real equipment admission to prevent debit before failure
+ok 17 - Finding 2: eligible() preflights real equipment admission to prevent debit before failure
+  ---
+  duration_ms: 17.284063
+  ...
+# Subtest: Preparation equipment failure commits cancellation and full refunds without rated results
+ok 18 - Preparation equipment failure commits cancellation and full refunds without rated results
+  ---
+  duration_ms: 18.649543
+  ...
+# Subtest: Preparation disconnect failure commits cancellation and full refunds without rated results
+ok 19 - Preparation disconnect failure commits cancellation and full refunds without rated results
+  ---
+  duration_ms: 56.214964
+  ...
+# Subtest: Finding 2: Commissioned bank zone retains PLAZA_SAFE protection even when arena is uncommissioned
+ok 20 - Finding 2: Commissioned bank zone retains PLAZA_SAFE protection even when arena is uncommissioned
+  ---
+  duration_ms: 8.975271
+  ...
+# Subtest: actual financial damage guard uses the live staged match instead of the queued escrow snapshot
+ok 21 - actual financial damage guard uses the live staged match instead of the queued escrow snapshot
+  ---
+  duration_ms: 17.66664
+  ...
+# Subtest: bank commissioned after combat startup is protected immediately without opening the arena or leaving stale bounds
+ok 22 - bank commissioned after combat startup is protected immediately without opening the arena or leaving stale bounds
+  ---
+  duration_ms: 7.059202
+  ...
+# Subtest: installed confirmed-hit callback applies one queued Adrenaline activation and excludes arena hits
+ok 23 - installed confirmed-hit callback applies one queued Adrenaline activation and excludes arena hits
+  ---
+  duration_ms: 21.010034
+  ...
+# Subtest: native melee hook reads saved streak and applies Flame Strikes only to authorized wilderness hits
+ok 24 - native melee hook reads saved streak and applies Flame Strikes only to authorized wilderness hits
+  ---
+  duration_ms: 18.758396
+  ...
+# Subtest: all fighters must physically tap then receive a correlated trusted acknowledgement
+ok 25 - all fighters must physically tap then receive a correlated trusted acknowledgement
+  ---
+  duration_ms: 78.501965
+  ...
+# Subtest: timeout rolls back every participant including one whose acknowledgement was already accepted
+ok 26 - timeout rolls back every participant including one whose acknowledgement was already accepted
+  ---
+  duration_ms: 0.617778
+  ...
+# Subtest: duplicate taps do not publish duplicate spawn requests
+ok 27 - duplicate taps do not publish duplicate spawn requests
+  ---
+  duration_ms: 0.435185
+  ...
+# Subtest: moving away before the deferred write cancels preparation without arming
+ok 28 - moving away before the deferred write cancels preparation without arming
+  ---
+  duration_ms: 0.448835
+  ...
+# Subtest: foreign player objects with the same id cannot confirm readiness
+ok 29 - foreign player objects with the same id cannot confirm readiness
+  ---
+  duration_ms: 0.396286
+  ...
+# Subtest: all accepted fighters receive the full thirty-second screen countdown before fighting
+ok 30 - all accepted fighters receive the full thirty-second screen countdown before fighting
+  ---
+  duration_ms: 3.066275
+  ...
+# Subtest: lost readiness interrupts the countdown and never renders Fight
+ok 31 - lost readiness interrupts the countdown and never renders Fight
+  ---
+  duration_ms: 0.391685
+  ...
+# Subtest: arena protection activates only after accepted players move to the pit and receive new acknowledgements
+ok 32 - arena protection activates only after accepted players move to the pit and receive new acknowledgements
+  ---
+  duration_ms: 0.677635
+  ...
+# Subtest: lost cleanup acknowledgements retry the same request without letting another match start
+ok 33 - lost cleanup acknowledgements retry the same request without letting another match start
+  ---
+  duration_ms: 0.74523
+  ...
+# [CIVIC_REGISTRATION] Pending claim bridge acknowledgement: TypeError: world.getDimension(...).runCommand is not a function
+# [CIVIC_REGISTRATION] Pending claim bridge acknowledgement: TypeError: world.getDimension(...).runCommand is not a function
+# [CIVIC_REGISTRATION] Pending claim bridge acknowledgement: TypeError: world.getDimension(...).runCommand is not a function
+# [CIVIC_REGISTRATION] Pending claim bridge acknowledgement: TypeError: world.getDimension(...).runCommand is not a function
+# [CIVIC_REGISTRATION] Pending claim bridge acknowledgement: TypeError: world.getDimension(...).runCommand is not a function
+# Subtest: arena failures log attempted placement, stage and the missing checkpoint coordinates without saving
+ok 34 - arena failures log attempted placement, stage and the missing checkpoint coordinates without saving
+  ---
+  duration_ms: 9.957655
+  ...
+# Subtest: arena commissioning validates rotated landmarks, entry and fighter space without block writes
+ok 35 - arena commissioning validates rotated landmarks, entry and fighter space without block writes
+  ---
+  duration_ms: 5.593339
+  ...
+# Subtest: operator setup rechecks maintenance after confirmation and never saves on lost permission
+ok 36 - operator setup rechecks maintenance after confirmation and never saves on lost permission
+  ---
+  duration_ms: 1.26103
+  ...
+# Subtest: arena commissioning refuses occupied arena footprints
+ok 37 - arena commissioning refuses occupied arena footprints
+  ---
+  duration_ms: 2.099343
+  ...
+# Subtest: confirmed operator setup persists only reviewed geometry and keeps the native qualification gate separate
+ok 38 - confirmed operator setup persists only reviewed geometry and keeps the native qualification gate separate
+  ---
+  duration_ms: 4.475934
+  ...
+# Subtest: arena automatically saves supported entrance checkpoint for rotation 0 with four inputs
+ok 39 - arena automatically saves supported entrance checkpoint for rotation 0 with four inputs
+  ---
+  duration_ms: 1.847344
+  ...
+# Subtest: arena automatically saves supported entrance checkpoint for rotation 90 with four inputs
+ok 40 - arena automatically saves supported entrance checkpoint for rotation 90 with four inputs
+  ---
+  duration_ms: 1.768961
+  ...
+# Subtest: arena automatically saves supported entrance checkpoint for rotation 180 with four inputs
+ok 41 - arena automatically saves supported entrance checkpoint for rotation 180 with four inputs
+  ---
+  duration_ms: 1.383605
+  ...
+# Subtest: arena automatically saves supported entrance checkpoint for rotation 270 with four inputs
+ok 42 - arena automatically saves supported entrance checkpoint for rotation 270 with four inputs
+  ---
+  duration_ms: 1.726694
+  ...
+# [ECONOMY_COMMANDS] chat aliases subscribed
+# [ECONOMY_ADMIN] chat received
+# [ECONOMY_ADMIN] route=chat operator=false
+# [ECONOMY_COMMANDS] chat aliases subscribed
+# [ECONOMY_ADMIN] chat received
+# [ECONOMY_ADMIN] route=chat operator=false
+# Subtest: failed balance cannot display zero or open teller transaction choices
+ok 43 - failed balance cannot display zero or open teller transaction choices
+  ---
+  duration_ms: 4.496736
+  ...
+# Subtest: native balance command reports account failure
+ok 44 - native balance command reports account failure
+  ---
+  duration_ms: 7.342131
+  ...
+# Subtest: chat aliases preserve unrelated text and enforce admin permission
+ok 45 - chat aliases preserve unrelated text and enforce admin permission
+  ---
+  duration_ms: 6.451681
+  ...
+# Subtest: chat aliases capture the sender before leaving the before-event callback
+ok 46 - chat aliases capture the sender before leaving the before-event callback
+  ---
+  duration_ms: 1.248737
+  ...
+# Subtest: Back to Teller reloads the menu and releases its session after cancellation
+ok 47 - Back to Teller reloads the menu and releases its session after cancellation
+  ---
+  duration_ms: 157.443384
+  ...
+# Subtest: leaderboard account details return to the selected page without exposing account IDs
+ok 48 - leaderboard account details return to the selected page without exposing account IDs
+  ---
+  duration_ms: 2.631923
+  ...
+# [ServerMilestones] setDynamicProperty unavailable on player p1. Milestone 'server_milestones:open_for_business' retained in memory only.
+# [ServerMilestones] setDynamicProperty unavailable on player p1. Milestone 'server_milestones:open_for_business' retained in memory only.
+# [ServerMilestones] setDynamicProperty unavailable on player p1. Milestone 'server_milestones:open_for_business' retained in memory only.
+# [ServerMilestones] setDynamicProperty unavailable on player p1. Milestone 'server_milestones:welcome_to_smp' retained in memory only.
+# Subtest: BAClient - chunks SERVER_MILESTONES_DEFINITIONS (>1800 chars) using ~key:i/total:part <=2048 chars
+ok 49 - BAClient - chunks SERVER_MILESTONES_DEFINITIONS (>1800 chars) using ~key:i/total:part <=2048 chars
+  ---
+  duration_ms: 67.168554
+  ...
+# Subtest: BAClient - huge single advancement (>2000 chars) splits into finite chunks <=2048
+ok 50 - BAClient - huge single advancement (>2000 chars) splits into finite chunks <=2048
+  ---
+  duration_ms: 0.450059
+  ...
+# Subtest: BAClient - payload requiring >512 chunks is refused with explicit error
+ok 51 - BAClient - payload requiring >512 chunks is refused with explicit error
+  ---
+  duration_ms: 7.126654
+  ...
+# Subtest: BAClient - failed script event send aborts transmission without fake granting
+ok 52 - BAClient - failed script event send aborts transmission without fake granting
+  ---
+  duration_ms: 2.047782
+  ...
+# Subtest: ServerMilestonesCompanion - awardMilestone8 RETAINS firstListingMilestonePending until confirmed
+ok 53 - ServerMilestonesCompanion - awardMilestone8 RETAINS firstListingMilestonePending until confirmed
+  ---
+  duration_ms: 0.578
+  ...
+# Subtest: ServerMilestonesCompanion - missing BA or failed send retains firstListingMilestonePending
+ok 54 - ServerMilestonesCompanion - missing BA or failed send retains firstListingMilestonePending
+  ---
+  duration_ms: 0.240266
+  ...
+# Subtest: ServerMilestonesCompanion - matching ba:completed clears pending flag ONCE and sends message
+ok 55 - ServerMilestonesCompanion - matching ba:completed clears pending flag ONCE and sends message
+  ---
+  duration_ms: 2.486401
+  ...
+# Subtest: ServerMilestonesCompanion - duplicate ba:completed ACK does not toast player twice
+ok 56 - ServerMilestonesCompanion - duplicate ba:completed ACK does not toast player twice
+  ---
+  duration_ms: 0.500677
+  ...
+# Subtest: ServerMilestonesCompanion - ba:ready triggers re-registration and retries pending players after tick delay
+ok 57 - ServerMilestonesCompanion - ba:ready triggers re-registration and retries pending players after tick delay
+  ---
+  duration_ms: 0.937378
+  ...
+# Subtest: ServerMilestonesCompanion - mismatched playerId despite matching name is ignored
+ok 58 - ServerMilestonesCompanion - mismatched playerId despite matching name is ignored
+  ---
+  duration_ms: 0.447973
+  ...
+# Subtest: ServerMilestonesCompanion - malformed or invalid JSON in ba:completed is handled safely
+ok 59 - ServerMilestonesCompanion - malformed or invalid JSON in ba:completed is handled safely
+  ---
+  duration_ms: 0.484814
+  ...
+# Subtest: ServerMilestonesCompanion - reconcilePendingMilestone8 denies Member but permits Operator with proof
+ok 60 - ServerMilestonesCompanion - reconcilePendingMilestone8 denies Member but permits Operator with proof
+  ---
+  duration_ms: 0.400639
+  ...
+# Subtest: ServerMilestonesCompanion - unregistered external script event prefix never grants
+ok 61 - ServerMilestonesCompanion - unregistered external script event prefix never grants
+  ---
+  duration_ms: 0.357276
+  ...
+# Subtest: ServerMilestonesCompanion - forged player-source event without server verification is rejected
+ok 62 - ServerMilestonesCompanion - forged player-source event without server verification is rejected
+  ---
+  duration_ms: 0.394725
+  ...
+# Subtest: ServerMilestonesCompanion - actual sleep night observed grants night_owl even if awake at dawn
+ok 63 - ServerMilestonesCompanion - actual sleep night observed grants night_owl even if awake at dawn
+  ---
+  duration_ms: 1.199639
+  ...
+# Subtest: ServerMilestonesCompanion - bed tap without actual sleep does not grant night_owl at dawn
+ok 64 - ServerMilestonesCompanion - bed tap without actual sleep does not grant night_owl at dawn
+  ---
+  duration_ms: 0.493168
+  ...
+# Subtest: ServerMilestonesCompanion - interaction with bedrock or daytime bed interaction does not grant night_owl
+ok 65 - ServerMilestonesCompanion - interaction with bedrock or daytime bed interaction does not grant night_owl
+  ---
+  duration_ms: 0.398661
+  ...
+# Subtest: ServerMilestonesCompanion - player who left sleep long before dawn does not grant night_owl
+ok 66 - ServerMilestonesCompanion - player who left sleep long before dawn does not grant night_owl
+  ---
+  duration_ms: 0.526968
+  ...
+# Subtest: ServerMilestonesCompanion - duplicate poll at dawn does not grant night_owl multiple times
+ok 67 - ServerMilestonesCompanion - duplicate poll at dawn does not grant night_owl multiple times
+  ---
+  duration_ms: 0.45754
+  ...
+# Subtest: proximity awards throttle until acknowledgement and respect both border axes
+ok 68 - proximity awards throttle until acknowledgement and respect both border axes
+  ---
+  duration_ms: 0.996837
+  ...
+# Subtest: sleep waiting more than 20 seconds retains actual sleeper until dawn
+ok 69 - sleep waiting more than 20 seconds retains actual sleeper until dawn
+  ---
+  duration_ms: 0.599402
+  ...
+# Subtest: trusted milestone completion persists and suppresses reconnect/restart proximity retry
+ok 70 - trusted milestone completion persists and suppresses reconnect/restart proximity retry
+  ---
+  duration_ms: 0.457684
+  ...
+# Subtest: activation is checked before card presence and missing step is explicit
+ok 71 - activation is checked before card presence and missing step is explicit
+  ---
+  duration_ms: 78.249342
+  ...
+# Subtest: a card paired to another authenticated account cannot authorize access
+ok 72 - a card paired to another authenticated account cannot authorize access
+  ---
+  duration_ms: 0.474056
+  ...
+# Subtest: paired offhand card is accepted without holding it in main hand
+ok 73 - paired offhand card is accepted without holding it in main hand
+  ---
+  duration_ms: 0.223972
+  ...
+# Subtest: retry pairs unbound replacement cards and never reassigns another player card
+ok 74 - retry pairs unbound replacement cards and never reassigns another player card
+  ---
+  duration_ms: 0.488983
+  ...
+# Subtest: unavailable inventory fails closed instead of trusting card text
+ok 75 - unavailable inventory fails closed instead of trusting card text
+  ---
+  duration_ms: 0.284096
+  ...
+# Subtest: front doors trigger entry/exit chimes; welcome has a separate cooldown
+ok 76 - front doors trigger entry/exit chimes; welcome has a separate cooldown
+  ---
+  duration_ms: 3.818081
+  ...
+# Subtest: login, reload, side walls, long teleports and dimension changes do not welcome
+ok 77 - login, reload, side walls, long teleports and dimension changes do not welcome
+  ---
+  duration_ms: 0.718921
+  ...
+# Subtest: entry and exit use a nonblocking HUD even while a service menu is open
+ok 78 - entry and exit use a nonblocking HUD even while a service menu is open
+  ---
+  duration_ms: 0.861255
+  ...
+# Subtest: blocked recovery review flow
+    # Subtest: aborts when player is not an operator before review
+    ok 1 - aborts when player is not an operator before review
+      ---
+      duration_ms: 1.88524
+      ...
+    # Subtest: aborts when operator permission is lost after await
+    ok 2 - aborts when operator permission is lost after await
+      ---
+      duration_ms: 76.076832
+      ...
+    # Subtest: cancels cleanly with zero engine calls when modal is canceled
+    ok 3 - cancels cleanly with zero engine calls when modal is canceled
+      ---
+      duration_ms: 3.120343
+      ...
+    # Subtest: refuses review when action is not explicitly chosen
+    ok 4 - refuses review when action is not explicitly chosen
+      ---
+      duration_ms: 4.951248
+      ...
+    # Subtest: refuses review when reason is shorter than 16 characters
+    ok 5 - refuses review when reason is shorter than 16 characters
+      ---
+      duration_ms: 0.419008
+      ...
+    # Subtest: refuses review when physical untouched escrow checkbox is false
+    ok 6 - refuses review when physical untouched escrow checkbox is false
+      ---
+      duration_ms: 0.286576
+      ...
+    # Subtest: refuses review when duplicate delivery confirmation checkbox is false
+    ok 7 - refuses review when duplicate delivery confirmation checkbox is false
+      ---
+      duration_ms: 0.403599
+      ...
+    # Subtest: refuses REJECT writeoff when irreversible entitlement loss is not confirmed
+    ok 8 - refuses REJECT writeoff when irreversible entitlement loss is not confirmed
+      ---
+      duration_ms: 0.292377
+      ...
+    # Subtest: refuses APPROVE when escrowSlotKey is empty before any effects
+    ok 9 - refuses APPROVE when escrowSlotKey is empty before any effects
+      ---
+      duration_ms: 0.483696
+      ...
+    # Subtest: refuses review when bank maintenance is off
+    ok 10 - refuses review when bank maintenance is off
+      ---
+      duration_ms: 0.392659
+      ...
+    # Subtest: refuses review when any vault container is unloaded or size !== 27
+    ok 11 - refuses review when any vault container is unloaded or size !== 27
+      ---
+      duration_ms: 0.278716
+      ...
+    # Subtest: aborts when incident record changes during await
+    ok 12 - aborts when incident record changes during await
+      ---
+      duration_ms: 0.319413
+      ...
+    # Subtest: refuses action before engine call when audit record write fails
+    ok 13 - refuses action before engine call when audit record write fails
+      ---
+      duration_ms: 0.589584
+      ...
+    # Subtest: executes valid APPROVE with actual actor ID and COMMITTED audit
+    ok 14 - executes valid APPROVE with actual actor ID and COMMITTED audit
+      ---
+      duration_ms: 1.24263
+      ...
+    # Subtest: executes REJECT without false physical attestations and retains COMMITTED audit
+    ok 15 - executes REJECT without false physical attestations and retains COMMITTED audit
+      ---
+      duration_ms: 0.457474
+      ...
+    # Subtest: reports core engine error truthfully without claiming delivered
+    ok 16 - reports core engine error truthfully without claiming delivered
+      ---
+      duration_ms: 0.44439
+      ...
+    1..16
+ok 79 - blocked recovery review flow
+  ---
+  duration_ms: 99.16036
+  type: 'suite'
+  ...
+# Subtest: every registered civic kind shows entry/exit HUD and matching sound without opening menus
+ok 80 - every registered civic kind shows entry/exit HUD and matching sound without opening menus
+  ---
+  duration_ms: 5.95984
+  ...
+# [CIVIC_REGISTRATION] Pending claim bridge acknowledgement: TypeError: world.getDimension is not a function
+# [CIVIC_REGISTRATION] Pending claim bridge acknowledgement: TypeError: world.getDimension is not a function
+# [CIVIC_REGISTRATION_REJECTED] conflicting claim
+# Subtest: manual town bounds include both corners, full height, enforce dimension and reject invalid registry
+ok 81 - manual town bounds include both corners, full height, enforce dimension and reject invalid registry
+  ---
+  duration_ms: 3.646164
+  ...
+# Subtest: civic fixture requires exact registered block, dimension and location across JSON reload
+ok 82 - civic fixture requires exact registered block, dimension and location across JSON reload
+  ---
+  duration_ms: 0.62441
+  ...
+# Subtest: town prevents incoming mob, player and projectile damage; arena override requires both players
+ok 83 - town prevents incoming mob, player and projectile damage; arena override requires both players
+  ---
+  duration_ms: 0.31565
+  ...
+# Subtest: hostile predicate preserves villagers, pets and golems and includes custom hostile mob family
+ok 84 - hostile predicate preserves villagers, pets and golems and includes custom hostile mob family
+  ---
+  duration_ms: 0.295027
+  ...
+# Subtest: structure fixture coordinate transforms rotate correctly for rectangular footprints
+ok 85 - structure fixture coordinate transforms rotate correctly for rectangular footprints
+  ---
+  duration_ms: 0.297531
+  ...
+# Subtest: civic registration activates only after matching trusted acknowledgement; rejection preserves old boundary
+ok 86 - civic registration activates only after matching trusted acknowledgement; rejection preserves old boundary
+  ---
+  duration_ms: 2.289869
+  ...
+# Subtest: native queued reward preflights hunger and saturation, respects deadlines and preserves stronger potion effects
+ok 87 - native queued reward preflights hunger and saturation, respects deadlines and preserves stronger potion effects
+  ---
+  duration_ms: 4.24673
+  ...
+# Subtest: disconnect between prepared intent and execution produces no native writes
+ok 88 - disconnect between prepared intent and execution produces no native writes
+  ---
+  duration_ms: 0.280859
+  ...
+# Subtest: missing saturation preflight prevents a partial hunger refill
+ok 89 - missing saturation preflight prevents a partial hunger refill
+  ---
+  duration_ms: 0.206822
+  ...
+# Subtest: counter heal clamps to actual effective maximum and refuses a dead player
+ok 90 - counter heal clamps to actual effective maximum and refuses a dead player
+  ---
+  duration_ms: 0.244799
+  ...
+# Subtest: stale prepared health is rejected before any native mutation
+ok 91 - stale prepared health is rejected before any native mutation
+  ---
+  duration_ms: 0.320263
+  ...
+# Subtest: same-level absorption refresh refills shield while retaining the longer remaining duration
+ok 92 - same-level absorption refresh refills shield while retaining the longer remaining duration
+  ---
+  duration_ms: 0.439669
+  ...
+# Subtest: Adrenaline overlays a longer SpeedI potion with only five seconds of SpeedII and does not heal
+ok 93 - Adrenaline overlays a longer SpeedI potion with only five seconds of SpeedII and does not heal
+  ---
+  duration_ms: 0.285328
+  ...
+# Subtest: Adrenaline preserves stronger ordinary speed and refuses a dead target
+ok 94 - Adrenaline preserves stronger ordinary speed and refuses a dead target
+  ---
+  duration_ms: 1.610639
+  ...
+# Subtest: clock rollback cannot extend a five-second activation into a longer grant
+ok 95 - clock rollback cannot extend a five-second activation into a longer grant
+  ---
+  duration_ms: 0.438097
+  ...
+# [ECONOMY_COMBAT] Fenced: Error: subscription failed
+# Subtest: evaluateCombatReadiness: uncommissioned / default fails closed with all blockers
+ok 96 - evaluateCombatReadiness: uncommissioned / default fails closed with all blockers
+  ---
+  duration_ms: 2.381818
+  ...
+# Subtest: evaluateCombatReadiness: bank maintenance blocks operational readiness
+ok 97 - evaluateCombatReadiness: bank maintenance blocks operational readiness
+  ---
+  duration_ms: 4.439594
+  ...
+# Subtest: evaluateCombatReadiness: mock money / function presence does NOT qualify financial readiness
+ok 98 - evaluateCombatReadiness: mock money / function presence does NOT qualify financial readiness
+  ---
+  duration_ms: 0.685037
+  ...
+# Subtest: evaluateCombatReadiness: qualified operational when all required dependencies present
+ok 99 - evaluateCombatReadiness: qualified operational when all required dependencies present
+  ---
+  duration_ms: 0.798507
+  ...
+# Subtest: installCombatAndBountySubsystem: default installation leaves feature disabled without subscriptions
+ok 100 - installCombatAndBountySubsystem: default installation leaves feature disabled without subscriptions
+  ---
+  duration_ms: 36.1938
+  ...
+# Subtest: handleCombatChatCommand: honest truthful service unavailable messages when subsystem is disabled
+ok 101 - handleCombatChatCommand: honest truthful service unavailable messages when subsystem is disabled
+  ---
+  duration_ms: 1.972144
+  ...
+# Subtest: Native Port: isArenaCustodyQualified must strictly return false in production
+ok 102 - Native Port: isArenaCustodyQualified must strictly return false in production
+  ---
+  duration_ms: 0.333579
+  ...
+# Subtest: Native Port: getArmorDurability extracts pieces across Head, Chest, Legs, Feet, Offhand, Mainhand
+ok 103 - Native Port: getArmorDurability extracts pieces across Head, Chest, Legs, Feet, Offhand, Mainhand
+  ---
+  duration_ms: 1.905506
+  ...
+# Subtest: Native Port: setArmorDurability clones durability, commits via setEquipment, and verifies readback
+ok 104 - Native Port: setArmorDurability clones durability, commits via setEquipment, and verifies readback
+  ---
+  duration_ms: 0.902223
+  ...
+# Subtest: Native Port: setArmorDurability throws on broken item (missing slot)
+ok 105 - Native Port: setArmorDurability throws on broken item (missing slot)
+  ---
+  duration_ms: 0.844497
+  ...
+# Subtest: Native Port: setArmorDurability throws on equipment identity mismatch (item swap)
+ok 106 - Native Port: setArmorDurability throws on equipment identity mismatch (item swap)
+  ---
+  duration_ms: 0.428435
+  ...
+# Subtest: Native Port: setArmorDurability throws when setEquipment returns false
+ok 107 - Native Port: setArmorDurability throws when setEquipment returns false
+  ---
+  duration_ms: 0.356555
+  ...
+# Subtest: Native Port: setArmorDurability throws when readback durability verification fails
+ok 108 - Native Port: setArmorDurability throws when readback durability verification fails
+  ---
+  duration_ms: 0.380869
+  ...
+# Subtest: Native Port: getPlayerHealth clamps to effectiveMax and fails closed on error
+ok 109 - Native Port: getPlayerHealth clamps to effectiveMax and fails closed on error
+  ---
+  duration_ms: 0.424923
+  ...
+# Subtest: Native Port: restoreHealthAndSaturation clamps health, restores saturation/hunger, and throws on failure
+ok 110 - Native Port: restoreHealthAndSaturation clamps health, restores saturation/hunger, and throws on failure
+  ---
+  duration_ms: 0.490446
+  ...
+# Subtest: Native Port: port native writes throw if attempted during pre-hurt restricted phase
+ok 111 - Native Port: port native writes throw if attempted during pre-hurt restricted phase
+  ---
+  duration_ms: 0.302839
+  ...
+# Subtest: evaluateCombatReadiness: bank quarantine / frozen state blocks operational readiness
+ok 112 - evaluateCombatReadiness: bank quarantine / frozen state blocks operational readiness
+  ---
+  duration_ms: 0.530406
+  ...
+# Subtest: Native Port: saturation and hunger clamped to effectiveMax
+ok 113 - Native Port: saturation and hunger clamped to effectiveMax
+  ---
+  duration_ms: 0.270306
+  ...
+# Subtest: Native Port: all side effects throw if player is invalid or missing
+ok 114 - Native Port: all side effects throw if player is invalid or missing
+  ---
+  duration_ms: 0.341485
+  ...
+# Subtest: installCombatAndBountySubsystem: recheck operational on dynamic bank maintenance changes
+ok 115 - installCombatAndBountySubsystem: recheck operational on dynamic bank maintenance changes
+  ---
+  duration_ms: 1.424707
+  ...
+# Subtest: readiness rejects missing or throwing bank checks and invalid geometry in every axis
+ok 116 - readiness rejects missing or throwing bank checks and invalid geometry in every axis
+  ---
+  duration_ms: 1.490466
+  ...
+# Subtest: missing required event support and malformed durable recovery never enable handlers
+ok 117 - missing required event support and malformed durable recovery never enable handlers
+  ---
+  duration_ms: 4.57169
+  ...
+# Subtest: partial registration rolls back subscriptions even when subscribe adds its listener before throwing
+ok 118 - partial registration rolls back subscriptions even when subscribe adds its listener before throwing
+  ---
+  duration_ms: 2.421889
+  ...
+# Subtest: repeat installation has one subscription and owns an immutable commissioned geometry copy
+ok 119 - repeat installation has one subscription and owns an immutable commissioned geometry copy
+  ---
+  duration_ms: 0.858594
+  ...
+# Subtest: queued reconnect cannot invoke recovery on a replacement player session
+ok 120 - queued reconnect cannot invoke recovery on a replacement player session
+  ---
+  duration_ms: 3.744354
+  ...
+# Subtest: actual leave callback persists evidence while arena deaths use confirmed events without health interception
+ok 121 - actual leave callback persists evidence while arena deaths use confirmed events without health interception
+  ---
+  duration_ms: 7.956688
+  ...
+# Subtest: qualification flags alone never produce fake live data or transaction success
+ok 122 - qualification flags alone never produce fake live data or transaction success
+  ---
+  duration_ms: 1.182427
+  ...
+# Subtest: an unrelated departure between heartbeat and effect flush does not fence active combat
+ok 123 - an unrelated departure between heartbeat and effect flush does not fence active combat
+  ---
+  duration_ms: 1.23619
+  ...
+# Subtest: installed pre-hurt callback leaves Absorption to vanilla without consuming Phoenix or globally fencing combat
+ok 124 - installed pre-hurt callback leaves Absorption to vanilla without consuming Phoenix or globally fencing combat
+  ---
+  duration_ms: 1.090131
+  ...
+# Subtest: qualified reconnect requests execution only after its durable intent and uses original logout coordinates
+ok 125 - qualified reconnect requests execution only after its durable intent and uses original logout coordinates
+  ---
+  duration_ms: 88.397964
+  ...
+# Subtest: replacement session before writable execution cannot receive the prior queued request
+ok 126 - replacement session before writable execution cannot receive the prior queued request
+  ---
+  duration_ms: 66.272823
+  ...
+# Subtest: shutdown between accepted hit, departure and confirmation produces no saved penalty
+ok 127 - shutdown between accepted hit, departure and confirmation produces no saved penalty
+  ---
+  duration_ms: 9.431742
+  ...
+# Subtest: unqualified adapter cannot infer new penalties or execute an existing one
+ok 128 - unqualified adapter cannot infer new penalties or execute an existing one
+  ---
+  duration_ms: 5.155557
+  ...
+# Subtest: a native request that throws after receipt remains executing and is never repeated
+ok 129 - a native request that throws after receipt remains executing and is never repeated
+  ---
+  duration_ms: 11.793882
+  ...
+# [Combat-log] Native acknowledgement held: Error: Combat-log receipt identity mismatch
+# Subtest: installed native subscriptions capture departure, rebind the new session and reject forged-source acknowledgements
+ok 130 - installed native subscriptions capture departure, rebind the new session and reject forged-source acknowledgements
+  ---
+  duration_ms: 166.966675
+  ...
+# Subtest: installed shutdown callback cancels a queued writable departure confirmation
+ok 131 - installed shutdown callback cancels a queued writable departure confirmation
+  ---
+  duration_ms: 9.71597
+  ...
+# Subtest: Colosseum 1v1 wager economics match exact requirements
+ok 132 - Colosseum 1v1 wager economics match exact requirements
+  ---
+  duration_ms: 3.892592
+  ...
+# Subtest: Colosseum 2v2 wager economics match exact requirements
+ok 133 - Colosseum 2v2 wager economics match exact requirements
+  ---
+  duration_ms: 0.352882
+  ...
+# Subtest: Colosseum mandatory rules disclaimer is present in all breakdowns
+ok 134 - Colosseum mandatory rules disclaimer is present in all breakdowns
+  ---
+  duration_ms: 0.363365
+  ...
+# Subtest: openColosseumDuelModal submits valid mode and stake tier and releases session
+ok 135 - openColosseumDuelModal submits valid mode and stake tier and releases session
+  ---
+  duration_ms: 0.680868
+  ...
+# Subtest: bounty posting fee breakdown implements transparent 10% non-refundable fee
+ok 136 - bounty posting fee breakdown implements transparent 10% non-refundable fee
+  ---
+  duration_ms: 0.334436
+  ...
+# Subtest: validateBountyPost rejects self-bounties, invalid amounts, and pool overflowing 50c
+ok 137 - validateBountyPost rejects self-bounties, invalid amounts, and pool overflowing 50c
+  ---
+  duration_ms: 0.325509
+  ...
+# Subtest: 4-Hour cancellation locks contribution before 4 hours and unlocks after 4 hours
+ok 138 - 4-Hour cancellation locks contribution before 4 hours and unlocks after 4 hours
+  ---
+  duration_ms: 0.344418
+  ...
+# Subtest: Tracking Compass purchase details enforce 2-coin cost and date-aware fee routing
+ok 139 - Tracking Compass purchase details enforce 2-coin cost and date-aware fee routing
+  ---
+  duration_ms: 0.77372
+  ...
+# Subtest: openBountyBoardMenu displays active bounties with streak, civic (50c), player pool, and total jackpot
+ok 140 - openBountyBoardMenu displays active bounties with streak, civic (50c), player pool, and total jackpot
+  ---
+  duration_ms: 250.086751
+  ...
+# Subtest: Mega Lottery status view model reflects 200c pot, 10c tickets, and quorum status
+ok 141 - Mega Lottery status view model reflects 200c pot, 10c tickets, and quorum status
+  ---
+  duration_ms: 0.4701
+  ...
+# Subtest: openPurchaseMegaTicketsModal allows purchasing up to remaining allowance and debits player
+ok 142 - openPurchaseMegaTicketsModal allows purchasing up to remaining allowance and debits player
+  ---
+  duration_ms: 1.124946
+  ...
+# Subtest: openColosseumMainMenu with absent onQueue sends service unavailable on 1v1 and 2v2 and never says queued
+ok 143 - openColosseumMainMenu with absent onQueue sends service unavailable on 1v1 and 2v2 and never says queued
+  ---
+  duration_ms: 0.569406
+  ...
+# Subtest: openColosseumMainMenu with valid onQueue invokes callback for 1v1 and 2v2
+ok 144 - openColosseumMainMenu with valid onQueue invokes callback for 1v1 and 2v2
+  ---
+  duration_ms: 0.392303
+  ...
+# Subtest: openColosseumMainMenu handles onQueue callback errors gracefully
+ok 145 - openColosseumMainMenu handles onQueue callback errors gracefully
+  ---
+  duration_ms: 0.400226
+  ...
+# Subtest: openColosseumMainMenu distinguishes verified 0 balance from undefined balance
+ok 146 - openColosseumMainMenu distinguishes verified 0 balance from undefined balance
+  ---
+  duration_ms: 7.054482
+  ...
+# Subtest: openColosseumDuelModal with absent onSubmit sends service unavailable and never claims fake queue
+ok 147 - openColosseumDuelModal with absent onSubmit sends service unavailable and never claims fake queue
+  ---
+  duration_ms: 0.457857
+  ...
+# Subtest: openColosseumDuelModal handles onSubmit callback error gracefully
+ok 148 - openColosseumDuelModal handles onSubmit callback error gracefully
+  ---
+  duration_ms: 0.345037
+  ...
+# Subtest: handleCombatChatCommand !arena with absent onQueue produces service unavailable message and no active match
+ok 149 - handleCombatChatCommand !arena with absent onQueue produces service unavailable message and no active match
+  ---
+  duration_ms: 1.025797
+  ...
+# Subtest: openPostBountyModal with absent onPostBounty sends service unavailable and never says post validated
+ok 150 - openPostBountyModal with absent onPostBounty sends service unavailable and never says post validated
+  ---
+  duration_ms: 0.542205
+  ...
+# Subtest: openPostBountyModal with present onPostBounty handles success, failure, and error
+ok 151 - openPostBountyModal with present onPostBounty handles success, failure, and error
+  ---
+  duration_ms: 0.748571
+  ...
+# Subtest: openPostBountyModal distinguishes verified 0 balance from undefined balance
+ok 152 - openPostBountyModal distinguishes verified 0 balance from undefined balance
+  ---
+  duration_ms: 0.387285
+  ...
+# Subtest: openPosterCancellationMenu with absent onCancelContribution sends service unavailable and never claims refund
+ok 153 - openPosterCancellationMenu with absent onCancelContribution sends service unavailable and never claims refund
+  ---
+  duration_ms: 0.603736
+  ...
+# Subtest: openPosterCancellationMenu with present onCancelContribution handles success, failure, and error
+ok 154 - openPosterCancellationMenu with present onCancelContribution handles success, failure, and error
+  ---
+  duration_ms: 0.485955
+  ...
+# Subtest: openPurchaseCompassMenu with absent onPurchaseCompass sends service unavailable and never claims purchased
+ok 155 - openPurchaseCompassMenu with absent onPurchaseCompass sends service unavailable and never claims purchased
+  ---
+  duration_ms: 0.45466
+  ...
+# Subtest: openPurchaseCompassMenu with present onPurchaseCompass handles success, failure, and error
+ok 156 - openPurchaseCompassMenu with present onPurchaseCompass handles success, failure, and error
+  ---
+  duration_ms: 0.721773
+  ...
+# Subtest: openPurchaseCompassMenu distinguishes verified 0 balance from undefined balance
+ok 157 - openPurchaseCompassMenu distinguishes verified 0 balance from undefined balance
+  ---
+  duration_ms: 0.377341
+  ...
+# Subtest: openMegaLotteryMenu distinguishes verified 0 balance from undefined balance in display and button lock
+ok 158 - openMegaLotteryMenu distinguishes verified 0 balance from undefined balance in display and button lock
+  ---
+  duration_ms: 0.784553
+  ...
+# Subtest: openPurchaseMegaTicketsModal with absent onBuyTickets sends service unavailable and never claims purchased
+ok 159 - openPurchaseMegaTicketsModal with absent onBuyTickets sends service unavailable and never claims purchased
+  ---
+  duration_ms: 0.264646
+  ...
+# Subtest: openPurchaseMegaTicketsModal handles failure and exception gracefully
+ok 160 - openPurchaseMegaTicketsModal handles failure and exception gracefully
+  ---
+  duration_ms: 0.363596
+  ...
+# Subtest: openPurchaseMegaTicketsModal distinguishes verified 0 balance from undefined balance
+ok 161 - openPurchaseMegaTicketsModal distinguishes verified 0 balance from undefined balance
+  ---
+  duration_ms: 0.339664
+  ...
+# Subtest: menu sessions release properly on form cancellation across all combat menus
+ok 162 - menu sessions release properly on form cancellation across all combat menus
+  ---
+  duration_ms: 0.739232
+  ...
+# Subtest: form submission aborts cleanly without invoking callback if player becomes invalid during display
+ok 163 - form submission aborts cleanly without invoking callback if player becomes invalid during display
+  ---
+  duration_ms: 0.21182
+  ...
+# Subtest: economics Back retains authorized queue callback and balance context
+ok 164 - economics Back retains authorized queue callback and balance context
+  ---
+  duration_ms: 0.867102
+  ...
+# Subtest: auction confirmation submits exact identity, captured revision and one persisted sequence
+ok 165 - auction confirmation submits exact identity, captured revision and one persisted sequence
+  ---
+  duration_ms: 4.758645
+  ...
+# Subtest: stale, closed, inaccessible and changed-identity confirmations cannot submit a bid
+ok 166 - stale, closed, inaccessible and changed-identity confirmations cannot submit a bid
+  ---
+  duration_ms: 3.109105
+  ...
+# Subtest: cancel and invalid whole-coin amounts do not create a bid
+ok 167 - cancel and invalid whole-coin amounts do not create a bid
+  ---
+  duration_ms: 1.288612
+  ...
+# Subtest: activation failure explains the missing teller/card step before showing a menu
+ok 168 - activation failure explains the missing teller/card step before showing a menu
+  ---
+  duration_ms: 0.276708
+  ...
+# Subtest: calendar has focusable pagination and exact bundle details without a payment call
+ok 169 - calendar has focusable pagination and exact bundle details without a payment call
+  ---
+  duration_ms: 0.722905
+  ...
+# Subtest: a claim confirmation submits its saved ID and revision without charging again
+ok 170 - a claim confirmation submits its saved ID and revision without charging again
+  ---
+  duration_ms: 0.714984
+  ...
+# Subtest: ambiguous, completed and changed claims are never automatically retried
+ok 171 - ambiguous, completed and changed claims are never automatically retried
+  ---
+  duration_ms: 0.528465
+  ...
+# Subtest: claim rejection preserves gateway error and makes only one submission
+ok 172 - claim rejection preserves gateway error and makes only one submission
+  ---
+  duration_ms: 0.362769
+  ...
+# Subtest: thrown adapter failure releases the menu session for a later visit
+ok 173 - thrown adapter failure releases the menu session for a later visit
+  ---
+  duration_ms: 2.104776
+  ...
+# Subtest: public auction menu shows only the authenticated owners reward status and never collects remotely
+ok 174 - public auction menu shows only the authenticated owners reward status and never collects remotely
+  ---
+  duration_ms: 0.697843
+  ...
+# Subtest: a second auction form cannot overlap a pending confirmation
+ok 175 - a second auction form cannot overlap a pending confirmation
+  ---
+  duration_ms: 0.466655
+  ...
+# Subtest: auction respects other bank menus and nested teller claims preserve the callers session
+ok 176 - auction respects other bank menus and nested teller claims preserve the callers session
+  ---
+  duration_ms: 0.322518
+  ...
+# Subtest: Crown Qualification & Bid Admission Adapter
+    # Subtest: unqualified lot sets maxBidCoins to 0 and makes ZERO engine.bid calls on bid submission
+    ok 1 - unqualified lot sets maxBidCoins to 0 and makes ZERO engine.bid calls on bid submission
+      ---
+      duration_ms: 7.036209
+      ...
+    # Subtest: generic qualification booleans, invalid days and throwing ports cannot enable bidding
+    ok 2 - generic qualification booleans, invalid days and throwing ports cannot enable bidding
+      ---
+      duration_ms: 2.278782
+      ...
+    # Subtest: future per-lot typed capability function reads actual return value, not merely function presence
+    ok 3 - future per-lot typed capability function reads actual return value, not merely function presence
+      ---
+      duration_ms: 0.932827
+      ...
+    # Subtest: qualified injected fixture permits bidding and invokes engine.bidCrownAuction
+    ok 4 - qualified injected fixture permits bidding and invokes engine.bidCrownAuction
+      ---
+      duration_ms: 1.671951
+      ...
+    # Subtest: rejects stale revision and closed auction before bid confirmation
+    ok 5 - rejects stale revision and closed auction before bid confirmation
+      ---
+      duration_ms: 2.42637
+      ...
+    # Subtest: preserves existing owner claims intact in snapshot
+    ok 6 - preserves existing owner claims intact in snapshot
+      ---
+      duration_ms: 2.195538
+      ...
+    1..6
+ok 177 - Crown Qualification & Bid Admission Adapter
+  ---
+  duration_ms: 18.376473
+  type: 'suite'
+  ...
+# Subtest: Daily Wealth Announcement - Formatting & Text Rules
+    # Subtest: displays Day 42 when world day is 41 with single richest player
+    ok 1 - displays Day 42 when world day is 41 with single richest player
+      ---
+      duration_ms: 2.152876
+      ...
+    # Subtest: uses singular 'coin' for wealth of exactly 1
+    ok 2 - uses singular 'coin' for wealth of exactly 1
+      ---
+      duration_ms: 0.352843
+      ...
+    # Subtest: formats integer numbers without Intl dependency
+    ok 3 - formats integer numbers without Intl dependency
+      ---
+      duration_ms: 0.217149
+      ...
+    # Subtest: honestly describes ties between 2 players
+    ok 4 - honestly describes ties between 2 players
+      ---
+      duration_ms: 0.315298
+      ...
+    # Subtest: honestly describes ties with singular 'coin' when tied at 1
+    ok 5 - honestly describes ties with singular 'coin' when tied at 1
+      ---
+      duration_ms: 0.253696
+      ...
+    # Subtest: honestly describes ties between 3 players
+    ok 6 - honestly describes ties between 3 players
+      ---
+      duration_ms: 0.31366
+      ...
+    # Subtest: bounds ties with >3 players to at most 3 names followed by 'and N others'
+    ok 7 - bounds ties with >3 players to at most 3 names followed by 'and N others'
+      ---
+      duration_ms: 0.379004
+      ...
+    # Subtest: uses stable account-ID ordering internally without exposing account IDs
+    ok 8 - uses stable account-ID ordering internally without exposing account IDs
+      ---
+      duration_ms: 0.20028
+      ...
+    # Subtest: sanitizes display names: strips Minecraft § codes, newlines, control characters, bounds surrogate-safely
+    ok 9 - sanitizes display names: strips Minecraft § codes, newlines, control characters, bounds surrogate-safely
+      ---
+      duration_ms: 0.420867
+      ...
+    # Subtest: handles legitimate zero wealth with nobody message, and strictly invalidates negative wealth
+    ok 10 - handles legitimate zero wealth with nobody message, and strictly invalidates negative wealth
+      ---
+      duration_ms: 0.339988
+      ...
+    # Subtest: strictly invalidates snapshot on ANY fractional, unsafe, NaN, duplicate or missing accountId
+    ok 11 - strictly invalidates snapshot on ANY fractional, unsafe, NaN, duplicate or missing accountId
+      ---
+      duration_ms: 0.249428
+      ...
+    # Subtest: prints day line + rankings unavailable when snapshot is unhealthy/unverified, never uses old cached leader
+    ok 12 - prints day line + rankings unavailable when snapshot is unhealthy/unverified, never uses old cached leader
+      ---
+      duration_ms: 0.178321
+      ...
+    1..12
+ok 178 - Daily Wealth Announcement - Formatting & Text Rules
+  ---
+  duration_ms: 7.459192
+  type: 'suite'
+  ...
+# Subtest: Daily Wealth Announcement - Trigger, Scheduler & Time Semantics
+    # Subtest: establishes baseline on install/reload and waits for actual next day
+    ok 1 - establishes baseline on install/reload and waits for actual next day
+      ---
+      duration_ms: 3.01716
+      ...
+    # Subtest: announces once on natural dawn and does not re-announce on repeated polling (0 idle writes)
+    ok 2 - announces once on natural dawn and does not re-announce on repeated polling (0 idle writes)
+      ---
+      duration_ms: 0.499447
+      ...
+    # Subtest: announces when night is skipped via sleep transition under 25% sleep rule
+    ok 3 - announces when night is skipped via sleep transition under 25% sleep rule
+      ---
+      duration_ms: 0.336553
+      ...
+    # Subtest: failed or cancelled sleep does not advance day and produces no notice
+    ok 4 - failed or cancelled sleep does not advance day and produces no notice
+      ---
+      duration_ms: 0.240892
+      ...
+    # Subtest: paused daylight produces no announcement and no idle writes
+    ok 5 - paused daylight produces no announcement and no idle writes
+      ---
+      duration_ms: 0.393983
+      ...
+    # Subtest: day jump at noon or night produces no artificial announcement
+    ok 6 - day jump at noon or night produces no artificial announcement
+      ---
+      duration_ms: 0.480074
+      ...
+    # Subtest: time jumps forward produce at most ONE notice for the current dawn without backlog
+    ok 7 - time jumps forward produce at most ONE notice for the current dawn without backlog
+      ---
+      duration_ms: 0.385041
+      ...
+    # Subtest: time moved backwards does not replay previously attempted days (retains high-water mark)
+    ok 8 - time moved backwards does not replay previously attempted days (retains high-water mark)
+      ---
+      duration_ms: 0.429336
+      ...
+    # Subtest: empty server skips notice and does not flood backlog when players join later
+    ok 9 - empty server skips notice and does not flood backlog when players join later
+      ---
+      duration_ms: 1.141283
+      ...
+    # Subtest: offline richest account is eligible; online status only controls audience
+    ok 10 - offline richest account is eligible; online status only controls audience
+      ---
+      duration_ms: 0.425836
+      ...
+    1..10
+ok 179 - Daily Wealth Announcement - Trigger, Scheduler & Time Semantics
+  ---
+  duration_ms: 7.875357
+  type: 'suite'
+  ...
+# Subtest: Daily Wealth Announcement - Checkpoint, Persistence & Failure Modes
+    # Subtest: claims ATTEMPTED with durable read-back verification before send
+    ok 1 - claims ATTEMPTED with durable read-back verification before send
+      ---
+      duration_ms: 0.540642
+      ...
+    # Subtest: dropped storage write prevents broadcast (failed claim sends nothing)
+    ok 2 - dropped storage write prevents broadcast (failed claim sends nothing)
+      ---
+      duration_ms: 0.321961
+      ...
+    # Subtest: storage save exception prevents broadcast
+    ok 3 - storage save exception prevents broadcast
+      ---
+      duration_ms: 0.811523
+      ...
+    # Subtest: empty server claim failure does NOT fabricate durable claim and fails closed on later player join
+    ok 4 - empty server claim failure does NOT fabricate durable claim and fails closed on later player join
+      ---
+      duration_ms: 0.310804
+      ...
+    # Subtest: broadcast exception does not trigger automatic retry on subsequent polls
+    ok 5 - broadcast exception does not trigger automatic retry on subsequent polls
+      ---
+      duration_ms: 0.277964
+      ...
+    # Subtest: reload near dawn restores claim state and prevents duplicate send
+    ok 6 - reload near dawn restores claim state and prevents duplicate send
+      ---
+      duration_ms: 0.409949
+      ...
+    # Subtest: malformed or corrupted checkpoint fails closed without resetting deduplication
+    ok 7 - malformed or corrupted checkpoint fails closed without resetting deduplication
+      ---
+      duration_ms: 0.487691
+      ...
+    # Subtest: checksum tampering in checkpoint fails closed
+    ok 8 - checksum tampering in checkpoint fails closed
+      ---
+      duration_ms: 0.20925
+      ...
+    # Subtest: world identity mismatch fails closed
+    ok 9 - world identity mismatch fails closed
+      ---
+      duration_ms: 0.191769
+      ...
+    # Subtest: checkpoint raw length strictly bounded to MAX_CHECKPOINT_BYTES by UTF-8 bytes
+    ok 10 - checkpoint raw length strictly bounded to MAX_CHECKPOINT_BYTES by UTF-8 bytes
+      ---
+      duration_ms: 0.460212
+      ...
+    # Subtest: counter coherence: incoherent counters in checkpoint fail closed
+    ok 11 - counter coherence: incoherent counters in checkpoint fail closed
+      ---
+      duration_ms: 0.189441
+      ...
+    # Subtest: initial day validation: non-safe integer or negative initialDay rejected before storage write
+    ok 12 - initial day validation: non-safe integer or negative initialDay rejected before storage write
+      ---
+      duration_ms: 0.149071
+      ...
+    # Subtest: admin reset validation: validates targetDay and preserves bad state on write failure
+    ok 13 - admin reset validation: validates targetDay and preserves bad state on write failure
+      ---
+      duration_ms: 0.389997
+      ...
+    1..13
+ok 180 - Daily Wealth Announcement - Checkpoint, Persistence & Failure Modes
+  ---
+  duration_ms: 5.214788
+  type: 'suite'
+  ...
+# Subtest: Daily Wealth Announcement - Nonfinancial Isolation & Lifecycle
+    # Subtest: idempotent install and dispose cleanly manages scheduler intervals
+    ok 1 - idempotent install and dispose cleanly manages scheduler intervals
+      ---
+      duration_ms: 0.356267
+      ...
+    # Subtest: install rolls back state and schedules no interval when initialize fails
+    ok 2 - install rolls back state and schedules no interval when initialize fails
+      ---
+      duration_ms: 0.16391
+      ...
+    # Subtest: port exceptions in poll do not escape or reset state
+    ok 3 - port exceptions in poll do not escape or reset state
+      ---
+      duration_ms: 0.279211
+      ...
+    # Subtest: zero financial mutation and zero container scans
+    ok 4 - zero financial mutation and zero container scans
+      ---
+      duration_ms: 0.230287
+      ...
+    1..4
+ok 181 - Daily Wealth Announcement - Nonfinancial Isolation & Lifecycle
+  ---
+  duration_ms: 1.19082
+  type: 'suite'
+  ...
+# Subtest: teller collects actual sale earnings exactly once without changing reserve, inventory, wealth or rank
+ok 182 - teller collects actual sale earnings exactly once without changing reserve, inventory, wealth or rank
+  ---
+  duration_ms: 137.809835
+  ...
+# Subtest: earnings confirmation rechecks walk away before collection
+ok 183 - earnings confirmation rechecks walk away before collection
+  ---
+  duration_ms: 5.99624
+  ...
+# Subtest: earnings confirmation rechecks dimension change before collection
+ok 184 - earnings confirmation rechecks dimension change before collection
+  ---
+  duration_ms: 1.944465
+  ...
+# Subtest: earnings confirmation rechecks maintenance before collection
+ok 185 - earnings confirmation rechecks maintenance before collection
+  ---
+  duration_ms: 2.908032
+  ...
+# Subtest: earnings confirmation rechecks disconnect before collection
+ok 186 - earnings confirmation rechecks disconnect before collection
+  ---
+  duration_ms: 2.235248
+  ...
+# Subtest: another sale during earnings confirmation invalidates the shown revision without collecting unseen earnings
+ok 187 - another sale during earnings confirmation invalidates the shown revision without collecting unseen earnings
+  ---
+  duration_ms: 3.481771
+  ...
+# Subtest: zero pending earnings never calls collection or presents a misleading success
+ok 188 - zero pending earnings never calls collection or presents a misleading success
+  ---
+  duration_ms: 1.341323
+  ...
+# Subtest: canceled earnings confirmation leaves pending untouched and releases its menu session
+ok 189 - canceled earnings confirmation leaves pending untouched and releases its menu session
+  ---
+  duration_ms: 15.848929
+  ...
+# Subtest: bank card exposes pending separately and has no remote collection action
+ok 190 - bank card exposes pending separately and has no remote collection action
+  ---
+  duration_ms: 6.054392
+  ...
+# Subtest: bank card opens wealth rankings after releasing its session and never collects earnings
+ok 191 - bank card opens wealth rankings after releasing its session and never collects earnings
+  ---
+  duration_ms: 2.860896
+  ...
+# Subtest: actual Daily command buys five tickets with a real account debit and durable quota instead of a fake success message
+ok 192 - actual Daily command buys five tickets with a real account debit and durable quota instead of a fake success message
+  ---
+  duration_ms: 103.530853
+  ...
+# Subtest: card removal or maintenance during a form blocks the actual financial callback without a debit
+ok 193 - card removal or maintenance during a form blocks the actual financial callback without a debit
+  ---
+  duration_ms: 18.360578
+  ...
+# Subtest: Mega without funded prize rejects purchase before charging the account
+ok 194 - Mega without funded prize rejects purchase before charging the account
+  ---
+  duration_ms: 65.626869
+  ...
+# Subtest: operator-only Treasury command consumes actual native-port diamonds with no personal coin credit
+ok 195 - operator-only Treasury command consumes actual native-port diamonds with no personal coin credit
+  ---
+  duration_ms: 7.030514
+  ...
+# Subtest: ordinary player cannot open Royal deposit form or invoke a Treasury mutation
+ok 196 - ordinary player cannot open Royal deposit form or invoke a Treasury mutation
+  ---
+  duration_ms: 5.47374
+  ...
+# Subtest: Market Maker is produced by 500 completed gross sales, including pending earnings, rather than net proceeds
+ok 197 - Market Maker is produced by 500 completed gross sales, including pending earnings, rather than net proceeds
+  ---
+  duration_ms: 146.120921
+  ...
+# Subtest: uncertain 500-coin delivery cannot produce Market Maker or Central Banker from a reservation
+ok 198 - uncertain 500-coin delivery cannot produce Market Maker or Central Banker from a reservation
+  ---
+  duration_ms: 23.393582
+  ...
+# Subtest: Reliable Courier requires five distinct paid requests, permits the same poster and waits for confirmed BA acknowledgement
+ok 199 - Reliable Courier requires five distinct paid requests, permits the same poster and waits for confirmed BA acknowledgement
+  ---
+  duration_ms: 60.119199
+  ...
+# Subtest: Gateway Staleness & Concurrency
+    # Subtest: should reject purchase when lot revision changes between form open and commit (reprice race)
+    ok 1 - should reject purchase when lot revision changes between form open and commit (reprice race)
+      ---
+      duration_ms: 35.353859
+      ...
+    # Subtest: should reject purchase when expectedPrice differs even if revision is omitted
+    ok 2 - should reject purchase when expectedPrice differs even if revision is omitted
+      ---
+      duration_ms: 3.473586
+      ...
+    # Subtest: should fail cleanly when selected item slot is moved across await before synchronous listLot
+    ok 3 - should fail cleanly when selected item slot is moved across await before synchronous listLot
+      ---
+      duration_ms: 5.09556
+      ...
+    1..3
+ok 200 - Gateway Staleness & Concurrency
+  ---
+  duration_ms: 45.961283
+  type: 'suite'
+  ...
+# Subtest: screen messages retain visibility, yield to new warnings, and end without stale timers
+ok 201 - screen messages retain visibility, yield to new warnings, and end without stale timers
+  ---
+  duration_ms: 2.267092
+  ...
+# TEST 2 MESSAGES: [
+#   '§cInventory is full. Please free a slot before accepting this hunt.'
+# ]
+# TEST 2 MESSAGES: [ '§a[Hunt] Accepted acc_outlaw. Compass added to inventory.' ]
+# Subtest: Hunt Issuance & Delivery Gateway Integration
+    # Subtest: actual trophy menu acknowledges a matching held delivery without issuing another head or payment
+    ok 1 - actual trophy menu acknowledges a matching held delivery without issuing another head or payment
+      ---
+      duration_ms: 181.78834
+      ...
+    # Subtest: Hall of Fame opens from the board, includes offline inductions and paginates without paying again
+    ok 2 - Hall of Fame opens from the board, includes offline inductions and paginates without paying again
+      ---
+      duration_ms: 29.375255
+      ...
+    # Subtest: Hall of Fame stops navigating after a stale player session and releases the form lock
+    ok 3 - Hall of Fame stops navigating after a stale player session and releases the form lock
+      ---
+      duration_ms: 11.698696
+      ...
+    # Subtest: installed tracker requires the delivered owner, episode and license, with no vanilla fallback
+    ok 4 - installed tracker requires the delivered owner, episode and license, with no vanilla fallback
+      ---
+      duration_ms: 37.704883
+      ...
+    # Subtest: preflight capacity check rejects before debit when hunter inventory is full
+    ok 5 - preflight capacity check rejects before debit when hunter inventory is full
+      ---
+      duration_ms: 15.009174
+      ...
+    # Subtest: successful paid acceptance debits 2 coins, witnesses delivery and records DELIVERED
+    ok 6 - successful paid acceptance debits 2 coins, witnesses delivery and records DELIVERED
+      ---
+      duration_ms: 16.534977
+      ...
+    # Subtest: duplicate menu click idempotency detects existing compass and does not double charge
+    ok 7 - duplicate menu click idempotency detects existing compass and does not double charge
+      ---
+      duration_ms: 17.561814
+      ...
+    # Subtest: fault injection: addItem exception records AMBIGUOUS_BLOCKED and blocks retry
+    ok 8 - fault injection: addItem exception records AMBIGUOUS_BLOCKED and blocks retry
+      ---
+      duration_ms: 14.380429
+      ...
+    # Subtest: fault injection: addItem remainder records AMBIGUOUS_BLOCKED
+    ok 9 - fault injection: addItem remainder records AMBIGUOUS_BLOCKED
+      ---
+      duration_ms: 13.321539
+      ...
+    # Subtest: a compass from a different license cannot acknowledge the current issuance
+    ok 10 - a compass from a different license cannot acknowledge the current issuance
+      ---
+      duration_ms: 15.133991
+      ...
+    # Subtest: automatic Rampage grant records PENDING_INVENTORY_SPACE when full and delivers on interval when space opens
+    ok 11 - automatic Rampage grant records PENDING_INVENTORY_SPACE when full and delivers on interval when space opens
+      ---
+      duration_ms: 16.288432
+      ...
+    # Subtest: Arena staging admission failure triggers safe match cancellation and full refund
+    ok 12 - Arena staging admission failure triggers safe match cancellation and full refund
+      ---
+      duration_ms: 14.011099
+      ...
+    1..12
+ok 202 - Hunt Issuance & Delivery Gateway Integration
+  ---
+  duration_ms: 385.024537
+  type: 'suite'
+  ...
+# Subtest: Market Directory Pagination & Session Lifecycle
+    # Subtest: paginates market stalls across multiple focusable pages with working navigation
+    ok 1 - paginates market stalls across multiple focusable pages with working navigation
+      ---
+      duration_ms: 70.659163
+      ...
+    # Subtest: browses stall details and returns back to directory seamlessly without session conflict
+    ok 2 - browses stall details and returns back to directory seamlessly without session conflict
+      ---
+      duration_ms: 1.610395
+      ...
+    # Subtest: nested Crown Auction route releases market_board before routing and preserves auction session
+    ok 3 - nested Crown Auction route releases market_board before routing and preserves auction session
+      ---
+      duration_ms: 1.044407
+      ...
+    # Subtest: revalidates player identity and bank access after awaits
+    ok 4 - revalidates player identity and bank access after awaits
+      ---
+      duration_ms: 0.881617
+      ...
+    1..4
+ok 203 - Market Directory Pagination & Session Lifecycle
+  ---
+  duration_ms: 76.253932
+  type: 'suite'
+  ...
+# Subtest: observed falling state qualifies; grounded, blinded and unknown states do not
+ok 204 - observed falling state qualifies; grounded, blinded and unknown states do not
+  ---
+  duration_ms: 1.887758
+  ...
+# Subtest: critical observation must match a confirmed damaging hit once within the tick window
+ok 205 - critical observation must match a confirmed damaging hit once within the tick window
+  ---
+  duration_ms: 0.451709
+  ...
+# Subtest: ambiguous equal-damage samples cannot manufacture a critical hit
+ok 206 - ambiguous equal-damage samples cannot manufacture a critical hit
+  ---
+  duration_ms: 0.284527
+  ...
+# Subtest: Milestones Catalog Foundation Tests (16 IDs, Allowlist, Persistence & Invariants)
+    # Subtest: Catalog structure: exactly 1 tab and 16 frozen advancement definitions
+    ok 1 - Catalog structure: exactly 1 tab and 16 frozen advancement definitions
+      ---
+      duration_ms: 2.154655
+      ...
+    # Subtest: Frames and layout: exact frames for 1–16, valid parents, and valid icons
+    ok 2 - Frames and layout: exact frames for 1–16, valid parents, and valid icons
+      ---
+      duration_ms: 0.488825
+      ...
+    # Subtest: Descriptions contract: 500 gross coins not 1000, courier allows same poster, no fake mob kills
+    ok 3 - Descriptions contract: 500 gross coins not 1000, courier allows same poster, no fake mob kills
+      ---
+      duration_ms: 0.356071
+      ...
+    # Subtest: Localized names contract: english dictionary provides title and description for all 16 advancements
+    ok 4 - Localized names contract: english dictionary provides title and description for all 16 advancements
+      ---
+      duration_ms: 0.242161
+      ...
+    # Subtest: 16 confirmed milestones: persistence roundtrip, reload, and UTF-8 byte budget guard (<=1024 bytes)
+    ok 5 - 16 confirmed milestones: persistence roundtrip, reload, and UTF-8 byte budget guard (<=1024 bytes)
+      ---
+      duration_ms: 4.217586
+      ...
+    # Subtest: Unknown future oversize fails closed: array > 16 elements fails closed and does not false-confirm
+    ok 6 - Unknown future oversize fails closed: array > 16 elements fails closed and does not false-confirm
+      ---
+      duration_ms: 0.377428
+      ...
+    # Subtest: Unknown future oversize fails closed: raw payload exceeding 1024 UTF-8 bytes fails closed
+    ok 7 - Unknown future oversize fails closed: raw payload exceeding 1024 UTF-8 bytes fails closed
+      ---
+      duration_ms: 0.293254
+      ...
+    # Subtest: Untrusted and unknown IDs fail closed: unapproved IDs cannot be persisted and are never false-confirmed
+    ok 8 - Untrusted and unknown IDs fail closed: unapproved IDs cannot be persisted and are never false-confirmed
+      ---
+      duration_ms: 0.290261
+      ...
+    # Subtest: Malformed JSON in dynamic property fails closed safely without throwing
+    ok 9 - Malformed JSON in dynamic property fails closed safely without throwing
+      ---
+      duration_ms: 0.605934
+      ...
+    # Subtest: BA completed ACK verification: Server origin, player validity, and idempotency across milestones
+    ok 10 - BA completed ACK verification: Server origin, player validity, and idempotency across milestones
+      ---
+      duration_ms: 1.40174
+      ...
+    1..10
+ok 207 - Milestones Catalog Foundation Tests (16 IDs, Allowlist, Persistence & Invariants)
+  ---
+  duration_ms: 12.395544
+  type: 'suite'
+  ...
+# Subtest: Milestones Review Factual Corrections
+    # Subtest: should distinguish actual bed blocks from bedrock
+    ok 1 - should distinguish actual bed blocks from bedrock
+      ---
+      duration_ms: 1.117561
+      ...
+    # Subtest: should require explicit voice link proof rather than indiscriminate vcmc:* prefix
+    ok 2 - should require explicit voice link proof rather than indiscriminate vcmc:* prefix
+      ---
+      duration_ms: 0.218952
+      ...
+    1..2
+ok 208 - Milestones Review Factual Corrections
+  ---
+  duration_ms: 2.723431
+  type: 'suite'
+  ...
+# Subtest: arena suppression leaves unrelated potion effects intact and removes only leased power effects
+ok 209 - arena suppression leaves unrelated potion effects intact and removes only leased power effects
+  ---
+  duration_ms: 2.296887
+  ...
+# Subtest: short stronger owned overlay restores the original weaker potion for its remaining duration
+ok 210 - short stronger owned overlay restores the original weaker potion for its remaining duration
+  ---
+  duration_ms: 58.360209
+  ...
+# Subtest: arena suppression restores an overwritten external potion without resetting its duration
+ok 211 - arena suppression restores an overwritten external potion without resetting its duration
+  ---
+  duration_ms: 0.542777
+  ...
+# Subtest: a stronger external replacement is never stripped by an old lease
+ok 212 - a stronger external replacement is never stripped by an old lease
+  ---
+  duration_ms: 0.325092
+  ...
+# Subtest: interrupted native write stays ambiguous and cannot authorize cleanup
+ok 213 - interrupted native write stays ambiguous and cannot authorize cleanup
+  ---
+  duration_ms: 5.950171
+  ...
+# Subtest: cold-session ownership remains protected rather than treating an external effect as ours
+ok 214 - cold-session ownership remains protected rather than treating an external effect as ours
+  ---
+  duration_ms: 3.222767
+  ...
+# Subtest: failed ownership intent prevents native writes
+ok 215 - failed ownership intent prevents native writes
+  ---
+  duration_ms: 1.35633
+  ...
+# Subtest: ambiguous same-amplifier timer drift cannot authorize cleanup or a fresh power write
+ok 216 - ambiguous same-amplifier timer drift cannot authorize cleanup or a fresh power write
+  ---
+  duration_ms: 4.906163
+  ...
+# Subtest: confirmed respawn discards prior-life baselines without touching new external effects
+ok 217 - confirmed respawn discards prior-life baselines without touching new external effects
+  ---
+  duration_ms: 1.159264
+  ...
+# Subtest: absorption refresh removes the old shield before adding the fixed replacement
+ok 218 - absorption refresh removes the old shield before adding the fixed replacement
+  ---
+  duration_ms: 0.953642
+  ...
+# Subtest: Permissions & Command Origins
+    # Subtest: should register all commands with cheatsRequired: false
+    ok 1 - should register all commands with cheatsRequired: false
+      ---
+      duration_ms: 4.726139
+      ...
+    # Subtest: should reject administrative commands when player is not an Operator
+    ok 2 - should reject administrative commands when player is not an Operator
+      ---
+      duration_ms: 1.151535
+      ...
+    # Subtest: should allow administrative commands when player IS an Operator
+    ok 3 - should allow administrative commands when player IS an Operator
+      ---
+      duration_ms: 116.111258
+      ...
+    # Subtest: should allow administrative commands from Server (Console) origin
+    ok 4 - should allow administrative commands from Server (Console) origin
+      ---
+      duration_ms: 0.929985
+      ...
+    # Subtest: should enforce give/take amounts to be positive integer multiples of 10 coins
+    ok 5 - should enforce give/take amounts to be positive integer multiples of 10 coins
+      ---
+      duration_ms: 2.840982
+      ...
+    1..5
+ok 219 - Permissions & Command Origins
+  ---
+  duration_ms: 129.073238
+  type: 'suite'
+  ...
+# Subtest: teller enables one free request and opens the five-listing stall in the same exclusive column
+ok 220 - teller enables one free request and opens the five-listing stall in the same exclusive column
+  ---
+  duration_ms: 151.938341
+  ...
+# Subtest: teller service confirmation cannot charge after losing access
+ok 221 - teller service confirmation cannot charge after losing access
+  ---
+  duration_ms: 8.969699
+  ...
+# [PORTABLE_ITEMS] {"issued":"economy:bank_card","protected":true,"keepOnDeath":true}
+# [PORTABLE_ITEMS] {"issued":"ba:advancements_book","protected":true,"keepOnDeath":true}
+# [PORTABLE_ITEMS] {"issued":"effect99:key","protected":true,"keepOnDeath":true}
+# [PORTABLE_ITEMS] {"issued":"ba:advancements_book","protected":true,"keepOnDeath":true}
+# [PORTABLE_ITEMS] {"issued":"economy:bank_card","protected":true,"keepOnDeath":true}
+# [PORTABLE_ITEMS] {"issued":"ba:advancements_book","protected":true,"keepOnDeath":true}
+# [PORTABLE_ITEMS] {"issued":"effect99:key","protected":true,"keepOnDeath":true}
+# [PORTABLE_ITEMS] {"issued":"ba:advancements_book","protected":true,"keepOnDeath":true}
+# Subtest: all three access items are undroppable and retained on death, without a slot lock
+ok 222 - all three access items are undroppable and retained on death, without a slot lock
+  ---
+  duration_ms: 2.28077
+  ...
+# Subtest: existing cards/books in any inventory slot or offhand are upgraded in place
+ok 223 - existing cards/books in any inventory slot or offhand are upgraded in place
+  ---
+  duration_ms: 0.497439
+  ...
+# Subtest: missing access items are issued protected once without replacing ordinary inventory
+ok 224 - missing access items are issued protected once without replacing ordinary inventory
+  ---
+  duration_ms: 2.410549
+  ...
+# Subtest: offhand access item counts as present and existing grave key lore is preserved
+ok 225 - offhand access item counts as present and existing grave key lore is preserved
+  ---
+  duration_ms: 1.20197
+  ...
+# Subtest: full inventory waits and replenishes each missing item as slots become free
+ok 226 - full inventory waits and replenishes each missing item as slots become free
+  ---
+  duration_ms: 0.962593
+  ...
+# Subtest: disconnected players and missing inventory are safe to retry
+ok 227 - disconnected players and missing inventory are safe to retry
+  ---
+  duration_ms: 0.17404
+  ...
+# Subtest: owner restock menu creates an exact template from its active listing
+ok 228 - owner restock menu creates an exact template from its active listing
+  ---
+  duration_ms: 161.893701
+  ...
+# Subtest: owner can pause future restocking without changing existing listing or coins
+ok 229 - owner can pause future restocking without changing existing listing or coins
+  ---
+  duration_ms: 21.743179
+  ...
+# Subtest: teller collects only the owner buffer and refuses a confirmation after access is lost
+ok 230 - teller collects only the owner buffer and refuses a confirmation after access is lost
+  ---
+  duration_ms: 29.561476
+  ...
+# Subtest: sanitizePlayerDisplayName strips color codes, control chars, and command injection
+ok 231 - sanitizePlayerDisplayName strips color codes, control chars, and command injection
+  ---
+  duration_ms: 1.9705
+  ...
+# Subtest: public announcement formatters produce exact required templates
+ok 232 - public announcement formatters produce exact required templates
+  ---
+  duration_ms: 1.076488
+  ...
+# Subtest: broadcast helpers send announcements to port or world
+ok 233 - broadcast helpers send announcements to port or world
+  ---
+  duration_ms: 2.32575
+  ...
+# Subtest: harmless triggers play audio and particles without damage, fire, or explosions
+ok 234 - harmless triggers play audio and particles without damage, fire, or explosions
+  ---
+  duration_ms: 2.019984
+  ...
+# Subtest: computeSlayerLeaderboard enforces authoritative wilderness kills, permanent best streak, crown icon, and tie rules
+ok 235 - computeSlayerLeaderboard enforces authoritative wilderness kills, permanent best streak, crown icon, and tie rules
+  ---
+  duration_ms: 44.897536
+  ...
+# Subtest: computeSlayerLeaderboard places Crown 👑 and T-\#1 on tied first place
+ok 236 - computeSlayerLeaderboard places Crown 👑 and T-\#1 on tied first place
+  ---
+  duration_ms: 0.279543
+  ...
+# Subtest: computeGloryEloLeaderboard ranks by arena Elo with floor 500 and tie formatting
+ok 237 - computeGloryEloLeaderboard ranks by arena Elo with floor 500 and tie formatting
+  ---
+  duration_ms: 0.514089
+  ...
+# Subtest: standings caching returns identical data within TTL and refreshes on request
+ok 238 - standings caching returns identical data within TTL and refreshes on request
+  ---
+  duration_ms: 0.501041
+  ...
+# Subtest: openSlayerLeaderboardMenu renders paginated UI with Crown icon and releases session
+ok 239 - openSlayerLeaderboardMenu renders paginated UI with Crown icon and releases session
+  ---
+  duration_ms: 0.81693
+  ...
+# Subtest: openGloryEloLeaderboardMenu renders paginated UI and releases session
+ok 240 - openGloryEloLeaderboardMenu renders paginated UI and releases session
+  ---
+  duration_ms: 0.695129
+  ...
+# Subtest: request menu posts a real funded request and preserves card/session checks
+ok 241 - request menu posts a real funded request and preserves card/session checks
+  ---
+  duration_ms: 94.41877
+  ...
+# Subtest: request menu gives an explicit teller step when Special Requests are disabled
+ok 242 - request menu gives an explicit teller step when Special Requests are disabled
+  ---
+  duration_ms: 9.705718
+  ...
+# Subtest: request collection button completes the saved delivery once
+ok 243 - request collection button completes the saved delivery once
+  ---
+  duration_ms: 24.775426
+  ...
+# Subtest: leaving the board during confirmation never posts or charges
+ok 244 - leaving the board during confirmation never posts or charges
+  ---
+  duration_ms: 9.651013
+  ...
+# Subtest: invalid stall name retains draft until correction and makes one claim
+ok 245 - invalid stall name retains draft until correction and makes one claim
+  ---
+  duration_ms: 3.315332
+  ...
+# Subtest: unaffordable lot never opens a negative-balance purchase confirmation
+ok 246 - unaffordable lot never opens a negative-balance purchase confirmation
+  ---
+  duration_ms: 1.012828
+  ...
+# Subtest: assertopaqueaccountUUID: claim stall passes exact opaque account UUID to engine boundary
+ok 247 - assertopaqueaccountUUID: claim stall passes exact opaque account UUID to engine boundary
+  ---
+  duration_ms: 2.647616
+  ...
+# Subtest: swappeditem: rejects listing when item in slot is swapped before confirmation
+ok 248 - swappeditem: rejects listing when item in slot is swapped before confirmation
+  ---
+  duration_ms: 2.167043
+  ...
+# Subtest: unchangedlistingactualenginecall: unstackable items (tools/books/maps) are listed with actual opaque stack without rejection
+ok 249 - unchangedlistingactualenginecall: unstackable items (tools/books/maps) are listed with actual opaque stack without rejection
+  ---
+  duration_ms: 0.892562
+  ...
+# Subtest: walkawayclaim: rejects claim when player walks away (>8 blocks) before confirmation
+ok 250 - walkawayclaim: rejects claim when player walks away (>8 blocks) before confirmation
+  ---
+  duration_ms: 0.435236
+  ...
+# Subtest: walkawaybuy: rejects purchase when buyer walks away (>8 blocks) before purchase confirmation
+ok 251 - walkawaybuy: rejects purchase when buyer walks away (>8 blocks) before purchase confirmation
+  ---
+  duration_ms: 0.501881
+  ...
+# Subtest: rejectbalancechanges: rejects purchase when buyer coins drop below lot price after modal await
+ok 252 - rejectbalancechanges: rejects purchase when buyer coins drop below lot price after modal await
+  ---
+  duration_ms: 0.387349
+  ...
+# Subtest: guardselfpurchase: rejects buyer purchase if buyer is stall owner
+ok 253 - guardselfpurchase: rejects buyer purchase if buyer is stall owner
+  ---
+  duration_ms: 0.951265
+  ...
+# Subtest: allowreadonlycatalogduringmaintenance: allows buyer catalog browsing during maintenance but blocks purchase mutation
+ok 254 - allowreadonlycatalogduringmaintenance: allows buyer catalog browsing during maintenance but blocks purchase mutation
+  ---
+  duration_ms: 0.52263
+  ...
+# Subtest: listing capacity: 10 ACTIVE lots under configured 20 allows opening new listing form and listing successfully
+ok 255 - listing capacity: 10 ACTIVE lots under configured 20 allows opening new listing form and listing successfully
+  ---
+  duration_ms: 0.722384
+  ...
+# Subtest: listing capacity: 19 active lots plus old SOLD/DELISTED lots (>20 total lotIds) is not blocked under cap of 20
+ok 256 - listing capacity: 19 active lots plus old SOLD/DELISTED lots (>20 total lotIds) is not blocked under cap of 20
+  ---
+  duration_ms: 0.676975
+  ...
+# Subtest: listing capacity: configured cap of a custom number (e.g. 5) allows listing when active count < cap
+ok 257 - listing capacity: configured cap of a custom number (e.g. 5) allows listing when active count < cap
+  ---
+  duration_ms: 0.474025
+  ...
+# Subtest: listing capacity: stall at configured cap blocks opening new listing with truthful message showing actual configured number
+ok 258 - listing capacity: stall at configured cap blocks opening new listing with truthful message showing actual configured number
+  ---
+  duration_ms: 2.60776
+  ...
+# Subtest: listing capacity: inactive (sold/delisted) and missing/archived lot IDs do not consume active quota
+ok 259 - listing capacity: inactive (sold/delisted) and missing/archived lot IDs do not consume active quota
+  ---
+  duration_ms: 1.103643
+  ...
+# Subtest: listing capacity race: another transaction fills last slot while form awaits -> engine check refuses with no item removal/currency change
+ok 260 - listing capacity race: another transaction fills last slot while form awaits -> engine check refuses with no item removal/currency change
+  ---
+  duration_ms: 0.635322
+  ...
+# Subtest: Stall Upgrade Authorization - Gameplay UI Flows
+    # Subtest: authorizes 5 -> 10 upgrade when owner confirms with valid quote and card
+    ok 1 - authorizes 5 -> 10 upgrade when owner confirms with valid quote and card
+      ---
+      duration_ms: 3.419262
+      ...
+    # Subtest: authorizes 10 -> 20 upgrade for 20 coins
+    ok 2 - authorizes 10 -> 20 upgrade for 20 coins
+      ---
+      duration_ms: 0.5175
+      ...
+    # Subtest: omits upgrade button when stall is already at max tier 20
+    ok 3 - omits upgrade button when stall is already at max tier 20
+      ---
+      duration_ms: 0.411503
+      ...
+    # Subtest: rejects upgrade when player walks away (>8 blocks) during confirmation
+    ok 4 - rejects upgrade when player walks away (>8 blocks) during confirmation
+      ---
+      duration_ms: 2.224222
+      ...
+    # Subtest: rejects upgrade when authenticated player account changes during dialog
+    ok 5 - rejects upgrade when authenticated player account changes during dialog
+      ---
+      duration_ms: 0.375711
+      ...
+    # Subtest: rejects upgrade when bank conditions change (cannot mutate)
+    ok 6 - rejects upgrade when bank conditions change (cannot mutate)
+      ---
+      duration_ms: 0.443453
+      ...
+    # Subtest: rejects upgrade when bank card is removed during confirmation
+    ok 7 - rejects upgrade when bank card is removed during confirmation
+      ---
+      duration_ms: 0.507443
+      ...
+    # Subtest: rejects stale upgrade dialog when intervening upgrade changed tier and does NOT charge 10->20
+    ok 8 - rejects stale upgrade dialog when intervening upgrade changed tier and does NOT charge 10->20
+      ---
+      duration_ms: 0.692368
+      ...
+    # Subtest: cancels cleanly when owner clicks Cancel on confirmation dialog
+    ok 9 - cancels cleanly when owner clicks Cancel on confirmation dialog
+      ---
+      duration_ms: 0.516103
+      ...
+    1..9
+ok 261 - Stall Upgrade Authorization - Gameplay UI Flows
+  ---
+  duration_ms: 11.485359
+  type: 'suite'
+  ...
+# Subtest: financial streak5 grants both passives, preserves stronger potions and renews near expiry
+ok 262 - financial streak5 grants both passives, preserves stronger potions and renews near expiry
+  ---
+  duration_ms: 3.117456
+  ...
+# Subtest: arena suppresses our passive grants, keeps ordinary potions, and returning restores eligibility
+ok 263 - arena suppresses our passive grants, keeps ordinary potions, and returning restores eligibility
+  ---
+  duration_ms: 0.515913
+  ...
+# Subtest: streak reset removes passive grants without manufacturing eligibility or stripping outside effects
+ok 264 - streak reset removes passive grants without manufacturing eligibility or stripping outside effects
+  ---
+  duration_ms: 0.415329
+  ...
+# Subtest: streak cosmetics follow movement and tiers, suppress arena including admission, and recover without a stale trail
+ok 265 - streak cosmetics follow movement and tiers, suppress arena including admission, and recover without a stale trail
+  ---
+  duration_ms: 104.191921
+  ...
+# Subtest: particle rendering failure cannot block passive entitlement or turn a cosmetic into a financial failure
+ok 266 - particle rendering failure cannot block passive entitlement or turn a cosmetic into a financial failure
+  ---
+  duration_ms: 1.059047
+  ...
+# Subtest: Teller UI Gateway & Single Inventory Effect Regression Suite
+    # Subtest: executes deposit with exactly ONE inventory effect inside core engine, zero direct gateway removal
+    ok 1 - executes deposit with exactly ONE inventory effect inside core engine, zero direct gateway removal
+      ---
+      duration_ms: 105.16452
+      ...
+    # Subtest: executes withdrawal with exactly ONE inventory effect inside core engine, zero direct gateway addition
+    ok 2 - executes withdrawal with exactly ONE inventory effect inside core engine, zero direct gateway addition
+      ---
+      duration_ms: 1.334361
+      ...
+    # Subtest: aborts deposit without engine call when bank proximity/canMutate flips after confirmation await
+    ok 3 - aborts deposit without engine call when bank proximity/canMutate flips after confirmation await
+      ---
+      duration_ms: 0.663132
+      ...
+    # Subtest: suppresses success dialog and reports operational error when core engine rejects deposit
+    ok 4 - suppresses success dialog and reports operational error when core engine rejects deposit
+      ---
+      duration_ms: 0.512039
+      ...
+    # Subtest: blocks remote bank card request immediately when player is outside active teller bounds
+    ok 5 - blocks remote bank card request immediately when player is outside active teller bounds
+      ---
+      duration_ms: 0.727289
+      ...
+    # Subtest: handles full inventory during card issuance without leaving orphaned drops or stale cooldown
+    ok 6 - handles full inventory during card issuance without leaving orphaned drops or stale cooldown
+      ---
+      duration_ms: 0.56507
+      ...
+    # Subtest: demonstrates SessionManager prevents concurrent forms and cleans up on terminal error
+    ok 7 - demonstrates SessionManager prevents concurrent forms and cleans up on terminal error
+      ---
+      duration_ms: 2.116076
+      ...
+    1..7
+ok 267 - Teller UI Gateway & Single Inventory Effect Regression Suite
+  ---
+  duration_ms: 114.349485
+  type: 'suite'
+  ...
+# Subtest: teller offers its services and transfers without a leaderboard action and releases canceled sessions
+ok 268 - teller offers its services and transfers without a leaderboard action and releases canceled sessions
+  ---
+  duration_ms: 36.358312
+  ...
+# Subtest: teller selection 2 reaches Bank Card In Inventory after removing rankings
+ok 269 - teller selection 2 reaches Bank Card In Inventory after removing rankings
+  ---
+  duration_ms: 1.407529
+  ...
+# Subtest: teller selection 3 reaches Item Recovery Vault after removing rankings
+ok 270 - teller selection 3 reaches Item Recovery Vault after removing rankings
+  ---
+  duration_ms: 3.059526
+  ...
+# Subtest: teller selection 4 reaches No pending earnings after removing rankings
+ok 271 - teller selection 4 reaches No pending earnings after removing rankings
+  ---
+  duration_ms: 1.011671
+  ...
+# Subtest: Caller Form Path Tests: Teller UI Cosmetic Feedback
+    # Subtest: deposit success path: plays random.orb and villager_happy particles on confirmed commit
+    ok 1 - deposit success path: plays random.orb and villager_happy particles on confirmed commit
+      ---
+      duration_ms: 61.07355
+      ...
+    # Subtest: deposit cancel path: user cancels confirmation -> zero sound, zero particles, zero engine calls
+    ok 2 - deposit cancel path: user cancels confirmation -> zero sound, zero particles, zero engine calls
+      ---
+      duration_ms: 1.974914
+      ...
+    # Subtest: deposit failure path: engine deposit failure -> zero sound, zero particles
+    ok 3 - deposit failure path: engine deposit failure -> zero sound, zero particles
+      ---
+      duration_ms: 0.43407
+      ...
+    # Subtest: deposit audio API throw: player.playSound throws -> deposit completes cleanly, balance updated, no crash
+    ok 4 - deposit audio API throw: player.playSound throws -> deposit completes cleanly, balance updated, no crash
+      ---
+      duration_ms: 0.610977
+      ...
+    # Subtest: withdraw success path: plays random.orb and villager_happy particles on confirmed commit
+    ok 5 - withdraw success path: plays random.orb and villager_happy particles on confirmed commit
+      ---
+      duration_ms: 0.859517
+      ...
+    # Subtest: withdraw cancel path: user cancels confirm -> zero feedback
+    ok 6 - withdraw cancel path: user cancels confirm -> zero feedback
+      ---
+      duration_ms: 0.415259
+      ...
+    # Subtest: collect earnings success path: plays random.orb and particles on positive collection
+    ok 7 - collect earnings success path: plays random.orb and particles on positive collection
+      ---
+      duration_ms: 0.655966
+      ...
+    # Subtest: collect earnings zero pending: no feedback triggered
+    ok 8 - collect earnings zero pending: no feedback triggered
+      ---
+      duration_ms: 0.484945
+      ...
+    # Subtest: proven recovery claim full delivery: plays note.harp and particles
+    ok 9 - proven recovery claim full delivery: plays note.harp and particles
+      ---
+      duration_ms: 0.921141
+      ...
+    # Subtest: recovery claim partial delivery: delivered < expected count -> NO success feedback
+    ok 10 - recovery claim partial delivery: delivered < expected count -> NO success feedback
+      ---
+      duration_ms: 0.572946
+      ...
+    1..10
+ok 272 - Caller Form Path Tests: Teller UI Cosmetic Feedback
+  ---
+  duration_ms: 70.332168
+  type: 'suite'
+  ...
+# Subtest: Caller Form Path Tests: Market Stall UI Cosmetic Feedback
+    # Subtest: stall purchase non-quarantined success: plays random.orb and villager_happy particles on confirmed delivery
+    ok 1 - stall purchase non-quarantined success: plays random.orb and villager_happy particles on confirmed delivery
+      ---
+      duration_ms: 2.648194
+      ...
+    # Subtest: stall purchase quarantined (inventory full): NO success feedback emitted
+    ok 2 - stall purchase quarantined (inventory full): NO success feedback emitted
+      ---
+      duration_ms: 0.425494
+      ...
+    # Subtest: stall purchase cancel: user cancels confirmation -> zero feedback
+    ok 3 - stall purchase cancel: user cancels confirmation -> zero feedback
+      ---
+      duration_ms: 0.330628
+      ...
+    # Subtest: stall purchase walkaway: player walks away before confirmation -> purchase rejected, zero feedback
+    ok 4 - stall purchase walkaway: player walks away before confirmation -> purchase rejected, zero feedback
+      ---
+      duration_ms: 0.340428
+      ...
+    # Subtest: stall purchase audio throw: playSound throws during purchase -> purchase finishes, zero crash
+    ok 5 - stall purchase audio throw: playSound throws during purchase -> purchase finishes, zero crash
+      ---
+      duration_ms: 0.357288
+      ...
+    1..5
+ok 273 - Caller Form Path Tests: Market Stall UI Cosmetic Feedback
+  ---
+  duration_ms: 4.379908
+  type: 'suite'
+  ...
+# Subtest: Cosmetic Transaction Feedback Module Tests
+    # Subtest: plays private sound and spawns villager_happy particles on confirmed commit
+    ok 1 - plays private sound and spawns villager_happy particles on confirmed commit
+      ---
+      duration_ms: 2.834304
+      ...
+    # Subtest: supports note.harp sound for bank/recovery completions
+    ok 2 - supports note.harp sound for bank/recovery completions
+      ---
+      duration_ms: 0.420036
+      ...
+    # Subtest: deduplicates duplicate opId calls without repeating sound or particles
+    ok 3 - deduplicates duplicate opId calls without repeating sound or particles
+      ---
+      duration_ms: 0.294497
+      ...
+    # Subtest: enforces per-player cooldown for rapid bursts without opId
+    ok 4 - enforces per-player cooldown for rapid bursts without opId
+      ---
+      duration_ms: 0.313199
+      ...
+    # Subtest: allows different players to receive feedback independently without cross-player blocking
+    ok 5 - allows different players to receive feedback independently without cross-player blocking
+      ---
+      duration_ms: 1.979554
+      ...
+    # Subtest: verifies identity: rejects mismatched receipt account without guessing player name
+    ok 6 - verifies identity: rejects mismatched receipt account without guessing player name
+      ---
+      duration_ms: 0.344805
+      ...
+    # Subtest: handles buyerAccountId on purchase receipts when verified against platform
+    ok 7 - handles buyerAccountId on purchase receipts when verified against platform
+      ---
+      duration_ms: 0.350466
+      ...
+    # Subtest: ignores invalid or disconnected player (isValid === false)
+    ok 8 - ignores invalid or disconnected player (isValid === false)
+      ---
+      duration_ms: 0.398565
+      ...
+    # Subtest: absorbs sound API exceptions without throwing or breaking callers
+    ok 9 - absorbs sound API exceptions without throwing or breaking callers
+      ---
+      duration_ms: 0.569357
+      ...
+    # Subtest: absorbs particle API exceptions without throwing
+    ok 10 - absorbs particle API exceptions without throwing
+      ---
+      duration_ms: 0.460652
+      ...
+    # Subtest: absorbs missing optional methods safely
+    ok 11 - absorbs missing optional methods safely
+      ---
+      duration_ms: 0.247568
+      ...
+    # Subtest: bounds memory: maintains bounded cache when large numbers of opIds and players are recorded
+    ok 12 - bounds memory: maintains bounded cache when large numbers of opIds and players are recorded
+      ---
+      duration_ms: 57.488042
+      ...
+    1..12
+ok 274 - Cosmetic Transaction Feedback Module Tests
+  ---
+  duration_ms: 67.704357
+  type: 'suite'
+  ...
+# Subtest: full market storage gives a private owner notice and does not misreport unavailable storage as full
+ok 275 - full market storage gives a private owner notice and does not misreport unavailable storage as full
+  ---
+  duration_ms: 0.412517
+  ...
+# Subtest: transfer chooser sends authenticated IDs, exact amount, nonce and both captured revisions
+ok 276 - transfer chooser sends authenticated IDs, exact amount, nonce and both captured revisions
+  ---
+  duration_ms: 5.140368
+  ...
+# Subtest: walking away during confirmation prevents the payment call
+ok 277 - walking away during confirmation prevents the payment call
+  ---
+  duration_ms: 0.486681
+  ...
+# Subtest: identity change during confirmation cannot send from the prior account
+ok 278 - identity change during confirmation cannot send from the prior account
+  ---
+  duration_ms: 0.416793
+  ...
+# Subtest: recipient rename during confirmation rejects the stale displayed identity
+ok 279 - recipient rename during confirmation rejects the stale displayed identity
+  ---
+  duration_ms: 0.317943
+  ...
+# Subtest: Treasury warnings go only to operators and saved checkpoints prevent repeats after reload
+ok 280 - Treasury warnings go only to operators and saved checkpoints prevent repeats after reload
+  ---
+  duration_ms: 2.114407
+  ...
+# Subtest: Validation & Session Management
+    # Subtest: validateIntegerText
+        # Subtest: should accept valid positive integers within range
+        ok 1 - should accept valid positive integers within range
+          ---
+          duration_ms: 1.410575
+          ...
+        # Subtest: should accept boundary values (min and max)
+        ok 2 - should accept boundary values (min and max)
+          ---
+          duration_ms: 0.300933
+          ...
+        # Subtest: should reject parseInt truncation (e.g. '12abc', '100coins')
+        ok 3 - should reject parseInt truncation (e.g. '12abc', '100coins')
+          ---
+          duration_ms: 0.287319
+          ...
+        # Subtest: should reject decimals and floating point numbers
+        ok 4 - should reject decimals and floating point numbers
+          ---
+          duration_ms: 1.93276
+          ...
+        # Subtest: should reject negative numbers and signs
+        ok 5 - should reject negative numbers and signs
+          ---
+          duration_ms: 0.217475
+          ...
+        # Subtest: should reject empty, whitespace, null, or undefined inputs
+        ok 6 - should reject empty, whitespace, null, or undefined inputs
+          ---
+          duration_ms: 0.178289
+          ...
+        # Subtest: should reject numbers outside bounds
+        ok 7 - should reject numbers outside bounds
+          ---
+          duration_ms: 0.215511
+          ...
+        1..7
+    ok 1 - validateIntegerText
+      ---
+      duration_ms: 5.734115
+      type: 'suite'
+      ...
+    # Subtest: sanitizeDisplayName
+        # Subtest: should strip formatting codes (§)
+        ok 1 - should strip formatting codes (§)
+          ---
+          duration_ms: 0.861297
+          ...
+        # Subtest: should strip control characters and trim whitespace
+        ok 2 - should strip control characters and trim whitespace
+          ---
+          duration_ms: 0.323459
+          ...
+        # Subtest: should enforce maximum character limit
+        ok 3 - should enforce maximum character limit
+          ---
+          duration_ms: 0.322705
+          ...
+        1..3
+    ok 2 - sanitizeDisplayName
+      ---
+      duration_ms: 2.053831
+      type: 'suite'
+      ...
+    # Subtest: SessionManager
+        # Subtest: should acquire session and block concurrent sessions for the same player
+        ok 1 - should acquire session and block concurrent sessions for the same player
+          ---
+          duration_ms: 0.452112
+          ...
+        1..1
+    ok 3 - SessionManager
+      ---
+      duration_ms: 0.668531
+      type: 'suite'
+      ...
+    # Subtest: isPlayerInProximity
+        # Subtest: should return true when player is within max distance and same dimension
+        ok 1 - should return true when player is within max distance and same dimension
+          ---
+          duration_ms: 0.304095
+          ...
+        # Subtest: should return false when player is too far or in a different dimension
+        ok 2 - should return false when player is too far or in a different dimension
+          ---
+          duration_ms: 0.186706
+          ...
+        1..2
+    ok 4 - isPlayerInProximity
+      ---
+      duration_ms: 0.730799
+      type: 'suite'
+      ...
+    1..4
+ok 281 - Validation & Session Management
+  ---
+  duration_ms: 10.308309
+  type: 'suite'
+  ...
+# Subtest: signed coordinate validation preserves unsigned money validation and strict syntax
+ok 282 - signed coordinate validation preserves unsigned money validation and strict syntax
+  ---
+  duration_ms: 0.798466
+  ...
+# Subtest: Vendor Milestone Bridges Consumer Tests
+    # Subtest: Milestone \#2: Loud and Clear (voice_linked)
+        # Subtest: verifies valid linked player with dynamic property
+        ok 1 - verifies valid linked player with dynamic property
+          ---
+          duration_ms: 1.913051
+          ...
+        # Subtest: rejects if dynamic property vcmc:account_linked is false or missing
+        ok 2 - rejects if dynamic property vcmc:account_linked is false or missing
+          ---
+          duration_ms: 0.255417
+          ...
+        # Subtest: rejects invalid payload, status, forged player ID, or invalid player
+        ok 3 - rejects invalid payload, status, forged player ID, or invalid player
+          ---
+          duration_ms: 0.249245
+          ...
+        1..3
+    ok 1 - Milestone \#2: Loud and Clear (voice_linked)
+      ---
+      duration_ms: 3.537877
+      type: 'suite'
+      ...
+    # Subtest: Milestone \#4: Homestead (staking_your_claim)
+        # Subtest: verifies owner sleeping in bed > 200m from bank centroid inside OW border
+        ok 1 - verifies owner sleeping in bed > 200m from bank centroid inside OW border
+          ---
+          duration_ms: 0.527527
+          ...
+        # Subtest: rejects expired or future timestamp
+        ok 2 - rejects expired or future timestamp
+          ---
+          duration_ms: 0.250163
+          ...
+        # Subtest: rejects forged player ID, forged owner name, or not sleeping
+        ok 3 - rejects forged player ID, forged owner name, or not sleeping
+          ---
+          duration_ms: 0.237555
+          ...
+        # Subtest: rejects distance <= 200m from bank centroid, player > 3m from bed, or outside OW border
+        ok 4 - rejects distance <= 200m from bank centroid, player > 3m from bed, or outside OW border
+          ---
+          duration_ms: 0.237534
+          ...
+        1..4
+    ok 2 - Milestone \#4: Homestead (staking_your_claim)
+      ---
+      duration_ms: 1.738513
+      type: 'suite'
+      ...
+    # Subtest: Milestone \#6: Bounced Back (bounced_back)
+        # Subtest: verifies safe Overworld border repulsion from 1024.1 outside to inside
+        ok 1 - verifies safe Overworld border repulsion from 1024.1 outside to inside
+          ---
+          duration_ms: 0.461686
+          ...
+        # Subtest: verifies safe Nether border repulsion with negative center floor(cx/8)
+        ok 2 - verifies safe Nether border repulsion with negative center floor(cx/8)
+          ---
+          duration_ms: 0.410477
+          ...
+        # Subtest: rejects center mismatch, halfSize mismatch, non-finite coords, or wrong dimension
+        ok 3 - rejects center mismatch, halfSize mismatch, non-finite coords, or wrong dimension
+          ---
+          duration_ms: 0.385659
+          ...
+        # Subtest: rejects if from was not outside, to was not inside, or current loc not inside
+        ok 4 - rejects if from was not outside, to was not inside, or current loc not inside
+          ---
+          duration_ms: 0.339134
+          ...
+        1..4
+    ok 3 - Milestone \#6: Bounced Back (bounced_back)
+      ---
+      duration_ms: 1.947681
+      type: 'suite'
+      ...
+    # Subtest: Milestone \#11: Don't Blink (dont_blink)
+        # Subtest: verifies genuine Overworld cave stalker retreat (>=30 ticks) matching pending DP
+        ok 1 - verifies genuine Overworld cave stalker retreat (>=30 ticks) matching pending DP
+          ---
+          duration_ms: 2.079882
+          ...
+        # Subtest: verifies tree peek stalker retreat (>=40 ticks) matching pending DP
+        ok 2 - verifies tree peek stalker retreat (>=40 ticks) matching pending DP
+          ---
+          duration_ms: 0.274883
+          ...
+        # Subtest: rejects insufficient duration (<30 for cave, <40 for tree peek)
+        ok 3 - rejects insufficient duration (<30 for cave, <40 for tree peek)
+          ---
+          duration_ms: 0.222934
+          ...
+        # Subtest: rejects invalid retreat reasons (timeout, proximity, stalkRepel, teleport, debug)
+        ok 4 - rejects invalid retreat reasons (timeout, proximity, stalkRepel, teleport, debug)
+          ---
+          duration_ms: 0.336616
+          ...
+        # Subtest: rejects non-Overworld origin dimension
+        ok 5 - rejects non-Overworld origin dimension
+          ---
+          duration_ms: 0.189937
+          ...
+        # Subtest: rejects ineligible entity types
+        ok 6 - rejects ineligible entity types
+          ---
+          duration_ms: 0.163517
+          ...
+        # Subtest: rejects when pending DP is missing or encounterId does not match
+        ok 7 - rejects when pending DP is missing or encounterId does not match
+          ---
+          duration_ms: 0.334004
+          ...
+        # Subtest: rejects forged player ID or mismatched player
+        ok 8 - rejects forged player ID or mismatched player
+          ---
+          duration_ms: 0.190142
+          ...
+        # Subtest: does not reject days-old offline proof (no 10-second freshness expiry)
+        ok 9 - does not reject days-old offline proof (no 10-second freshness expiry)
+          ---
+          duration_ms: 0.205623
+          ...
+        # Subtest: rejects oversized pending DP (> 1024 UTF-8 bytes)
+        ok 10 - rejects oversized pending DP (> 1024 UTF-8 bytes)
+          ---
+          duration_ms: 0.245061
+          ...
+        1..10
+    ok 4 - Milestone \#11: Don't Blink (dont_blink)
+      ---
+      duration_ms: 4.746777
+      type: 'suite'
+      ...
+    # Subtest: Milestone \#16: Back from the Dead (back_from_the_dead)
+        # Subtest: verifies keyed release of own nonempty grave matching pending DP
+        ok 1 - verifies keyed release of own nonempty grave matching pending DP
+          ---
+          duration_ms: 0.593642
+          ...
+        # Subtest: accepts verified direct inventory recovery but never a discard receipt
+        ok 2 - accepts verified direct inventory recovery but never a discard receipt
+          ---
+          duration_ms: 0.240764
+          ...
+        # Subtest: verifies release across eligible vendor dimensions (Overworld, Nether, The End)
+        ok 3 - verifies release across eligible vendor dimensions (Overworld, Nether, The End)
+          ---
+          duration_ms: 0.271883
+          ...
+        # Subtest: accepts pending proof even if player reconnected in different dimension
+        ok 4 - accepts pending proof even if player reconnected in different dimension
+          ---
+          duration_ms: 0.180259
+          ...
+        # Subtest: rejects quantity <= 0 (barehand/empty grave/no items)
+        ok 5 - rejects quantity <= 0 (barehand/empty grave/no items)
+          ---
+          duration_ms: 0.216969
+          ...
+        # Subtest: rejects unproven releasePhase (must be spawn_item_triggered)
+        ok 6 - rejects unproven releasePhase (must be spawn_item_triggered)
+          ---
+          duration_ms: 0.241076
+          ...
+        # Subtest: rejects mismatched encounterId or missing pending DP
+        ok 7 - rejects mismatched encounterId or missing pending DP
+          ---
+          duration_ms: 0.190517
+          ...
+        # Subtest: rejects forged playerId (player A cannot claim player B grave event)
+        ok 8 - rejects forged playerId (player A cannot claim player B grave event)
+          ---
+          duration_ms: 0.141488
+          ...
+        # Subtest: does not reject days-old offline proof (no 10-second freshness expiry)
+        ok 9 - does not reject days-old offline proof (no 10-second freshness expiry)
+          ---
+          duration_ms: 0.188891
+          ...
+        # Subtest: rejects oversized pending DP (> 1024 UTF-8 bytes)
+        ok 10 - rejects oversized pending DP (> 1024 UTF-8 bytes)
+          ---
+          duration_ms: 0.177185
+          ...
+        1..10
+    ok 5 - Milestone \#16: Back from the Dead (back_from_the_dead)
+      ---
+      duration_ms: 2.784033
+      type: 'suite'
+      ...
+    1..5
+ok 283 - Vendor Milestone Bridges Consumer Tests
+  ---
+  duration_ms: 17.650444
+  type: 'suite'
+  ...
+# [ServerMilestones] Readback verification failed for player player-1 milestone 'server_milestones:dont_blink'. Retained in memory only.
+# [ServerMilestones] Readback verification failed for player player-1 milestone 'server_milestones:back_from_the_dead'. Retained in memory only.
+# Subtest: Vendor Milestones 11 & 16 Full Lifecycle & Retry Tests
+    # Subtest: Milestone \#11: Don't Blink (Stalker eye-contact retreat) Lifecycle
+        # Subtest: executes full happy path: durable pending -> live event -> ba.grant -> ba:completed -> local persistence -> pending clear
+        ok 1 - executes full happy path: durable pending -> live event -> ba.grant -> ba:completed -> local persistence -> pending clear
+          ---
+          duration_ms: 5.997619
+          ...
+        # Subtest: fault leaves retry: dropped confirmed write retains pending proof and allows interval retry
+        ok 2 - fault leaves retry: dropped confirmed write retains pending proof and allows interval retry
+          ---
+          duration_ms: 3.104379
+          ...
+        # Subtest: new proof replacement: does not clear newer encounter when older encounter completes
+        ok 3 - new proof replacement: does not clear newer encounter when older encounter completes
+          ---
+          duration_ms: 0.978646
+          ...
+        # Subtest: repeat old A ACK preserves newer encounter B across first and duplicate ACK, missing/pruned awaiter negative does not clear B, and 200-tick retry cleans valid B without duplicate grant
+        ok 4 - repeat old A ACK preserves newer encounter B across first and duplicate ACK, missing/pruned awaiter negative does not clear B, and 200-tick retry cleans valid B without duplicate grant
+          ---
+          duration_ms: 1.279236
+          ...
+        # Subtest: malformed, oversized, or wrong-owner stored stalker proof is not cleared on reload when already confirmed
+        ok 5 - malformed, oversized, or wrong-owner stored stalker proof is not cleared on reload when already confirmed
+          ---
+          duration_ms: 1.115402
+          ...
+        # Subtest: already confirmed on join/reload: cleans up leftover pending DP without duplicate grant
+        ok 6 - already confirmed on join/reload: cleans up leftover pending DP without duplicate grant
+          ---
+          duration_ms: 1.842053
+          ...
+        # Subtest: gap branch rejection: script events with sourceBlock or sourceEntity are rejected
+        ok 7 - gap branch rejection: script events with sourceBlock or sourceEntity are rejected
+          ---
+          duration_ms: 0.37278
+          ...
+        1..7
+    ok 1 - Milestone \#11: Don't Blink (Stalker eye-contact retreat) Lifecycle
+      ---
+      duration_ms: 15.794146
+      type: 'suite'
+      ...
+    # Subtest: Milestone \#16: Back from the Dead (Grave Key release) Lifecycle
+        # Subtest: executes full happy path: durable pending -> live event -> ba.grant -> ba:completed -> local persistence -> ACK emitted -> producer clears matching DP
+        ok 1 - executes full happy path: durable pending -> live event -> ba.grant -> ba:completed -> local persistence -> ACK emitted -> producer clears matching DP
+          ---
+          duration_ms: 1.138974
+          ...
+        # Subtest: dropped confirmed write: does not emit ACK and pending proof is retained for retry
+        ok 2 - dropped confirmed write: does not emit ACK and pending proof is retained for retry
+          ---
+          duration_ms: 0.759778
+          ...
+        # Subtest: already confirmed on join/ba:ready: emits ACK without duplicate ba:grant
+        ok 3 - already confirmed on join/ba:ready: emits ACK without duplicate ba:grant
+          ---
+          duration_ms: 0.558095
+          ...
+        # Subtest: world orphan fallback: accepts valid world orphan DP when player DP is empty
+        ok 4 - world orphan fallback: accepts valid world orphan DP when player DP is empty
+          ---
+          duration_ms: 0.409094
+          ...
+        # Subtest: offline proof retention: 7-day-old proof is retried on reconnect and granted without freshness expiration
+        ok 5 - offline proof retention: 7-day-old proof is retried on reconnect and granted without freshness expiration
+          ---
+          duration_ms: 0.419593
+          ...
+        # Subtest: new proof replacement: does not clear newer encounter when older encounter completes
+        ok 6 - new proof replacement: does not clear newer encounter when older encounter completes
+          ---
+          duration_ms: 0.845687
+          ...
+        # Subtest: repeat old A ACK preserves newer encounter B across first and duplicate ACK, missing/pruned awaiter negative does not emit ACK or clear B, and 200-tick retry cleans valid B without duplicate grant
+        ok 7 - repeat old A ACK preserves newer encounter B across first and duplicate ACK, missing/pruned awaiter negative does not emit ACK or clear B, and 200-tick retry cleans valid B without duplicate grant
+          ---
+          duration_ms: 1.373595
+          ...
+        # Subtest: malformed, oversized, or wrong-owner stored grave proof is not ACKed or cleared on reload when already confirmed
+        ok 8 - malformed, oversized, or wrong-owner stored grave proof is not ACKed or cleared on reload when already confirmed
+          ---
+          duration_ms: 0.670513
+          ...
+        1..8
+    ok 2 - Milestone \#16: Back from the Dead (Grave Key release) Lifecycle
+      ---
+      duration_ms: 6.616824
+      type: 'suite'
+      ...
+    # Subtest: Integration regressions and operator policies
+        # Subtest: preserves existing Milestone 8 behavior: firstListingMilestonePending retried and cleared on ba:completed
+        ok 1 - preserves existing Milestone 8 behavior: firstListingMilestonePending retried and cleared on ba:completed
+          ---
+          duration_ms: 0.561689
+          ...
+        # Subtest: preserves operator-only awardVerifiedMilestone policy
+        ok 2 - preserves operator-only awardVerifiedMilestone policy
+          ---
+          duration_ms: 0.339135
+          ...
+        1..2
+    ok 3 - Integration regressions and operator policies
+      ---
+      duration_ms: 1.141523
+      type: 'suite'
+      ...
+    1..3
+ok 284 - Vendor Milestones 11 & 16 Full Lifecycle & Retry Tests
+  ---
+  duration_ms: 24.768007
+  type: 'suite'
+  ...
+# Subtest: HUD shows available coins and pending separately and reads fresh values after collection
+ok 285 - HUD shows available coins and pending separately and reads fresh values after collection
+  ---
+  duration_ms: 62.575121
+  ...
+# Subtest: HUD yields to server notices, ignores forged/invalid holds, and resumes afterward
+ok 286 - HUD yields to server notices, ignores forged/invalid holds, and resumes afterward
+  ---
+  duration_ms: 0.829943
+  ...
+# [ECONOMY_COMMANDS] chat aliases subscribed
+# Subtest: Authoritative Wealth Production Adapter & Cadence
+    # Subtest: correctly includes pendingCoins and ranks 10 available + 100 pending above 20 available + 0 pending
+    ok 1 - correctly includes pendingCoins and ranks 10 available + 100 pending above 20 available + 0 pending
+      ---
+      duration_ms: 8.305406
+      ...
+    # Subtest: safe display name fallback NEVER outputs internal account IDs
+    ok 2 - safe display name fallback NEVER outputs internal account IDs
+      ---
+      duration_ms: 2.225888
+      ...
+    # Subtest: includes own-funded request holds via WealthContributionAdapter and excludes public treasury/burns
+    ok 3 - includes own-funded request holds via WealthContributionAdapter and excludes public treasury/burns
+      ---
+      duration_ms: 1.697181
+      ...
+    # Subtest: fails closed with status unhealthy when monetary invariant or diagnostics fail
+    ok 4 - fails closed with status unhealthy when monetary invariant or diagnostics fail
+      ---
+      duration_ms: 1.357365
+      ...
+    # Subtest: includes offline accounts in authoritative ranking snapshot and handles ties
+    ok 5 - includes offline accounts in authoritative ranking snapshot and handles ties
+      ---
+      duration_ms: 1.746857
+      ...
+    # Subtest: daily-only announcement scheduler is installed by initializeChatAndBroadcasts
+    ok 6 - daily-only announcement scheduler is installed by initializeChatAndBroadcasts
+      ---
+      duration_ms: 4.008329
+      ...
+    # Subtest: on-demand custom slash command /economy:leaderboard remains functional
+    ok 7 - on-demand custom slash command /economy:leaderboard remains functional
+      ---
+      duration_ms: 23.976984
+      ...
+    1..7
+ok 287 - Authoritative Wealth Production Adapter & Cadence
+  ---
+  duration_ms: 45.230105
+  type: 'suite'
+  ...
+# Subtest: committed request escrow, payout, cancellation and expiry feed the same verified board and daily wealth
+ok 288 - committed request escrow, payout, cancellation and expiry feed the same verified board and daily wealth
+  ---
+  duration_ms: 81.179334
+  ...
+1..288
+# tests 486
+# suites 34
+# pass 486
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 707.595637

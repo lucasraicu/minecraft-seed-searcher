@@ -1,0 +1,17 @@
+{
+  "phase": "shelf_rotation",
+  "bundleSha256": "eeda190fb118a1ab4f92cda9f1e68e559523efea2ac1b79ee2d35bcf1efa51a1",
+  "inputs": {
+    "source/server-addons/economy/src/core/types.ts": "946cb445c180d9a931ada381dd9253f0740452e37f1b01cee269659afae4b55e",
+    "source/server-addons/economy/src/core/cow_runtime.mjs": "214e4a913926a2543b390a20e9eda5f5422193cb0bdf0f0d38e4789dca25f85e",
+    "source/server-addons/economy/src/core/financial_state.ts": "dbceae00997d4ac3eaad6376143c6224386a689197341b93621b8cc5ec0db451",
+    "source/server-addons/economy/src/core/lottery_schedule.ts": "c633dc61f85e50e0ce11d2f3254007910c83e8b5ed3695c0485b62f21935b8cb",
+    "source/server-addons/economy/src/core/auction_calendar.ts": "146656e1f038f6af885f1c27a900e05c0bcd979fb8a4329690deb07f666c9561",
+    "source/server-addons/economy/src/core/cow_storage.ts": "d8dd90862734e150eeb8888b6e7d72a28aa1375b7910e39be356409b32263dfe",
+    "source/server-addons/economy/src/core/sale_receipts.ts": "8f435baa51f6adfd6a47ddcba3e70a3d24da55889b63bdef2e49dbcd501b5704",
+    "source/server-addons/economy/src/core/storage.ts": "6b5a37b909ce89823cc8547d71f360479b1db8ff679c9952e813c8998a178ba7",
+    "source/server-addons/economy/src/runtime/item_fingerprint.ts": "84fbd800575dd6395c764ffe73dfb22ff8fca1d319663e8515f94e47cdd6e5a3",
+    "source/server-addons/economy/src/runtime/display_sample_identity.ts": "47fd4fd42103300dcb405720bfc9a8c40ad324c36c3e44ee9467df585cb48a1b",
+    "source/reviews/competitive-survival-2026-10-28/shelf_rotation.ts": "c99b64e3e3f74c50c4c823636e8d99b5778e7d109adf6e029e526f01e03cef35"
+  }
+}

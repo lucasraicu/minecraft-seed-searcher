@@ -1,0 +1,613 @@
+NO LOG FILE! - setting up server logging...
+[2026-10-26 09:50:55:869 INFO] Starting Server
+[2026-10-26 09:50:55:869 INFO] Version: 1.26.52.3
+[2026-10-26 09:50:55:869 INFO] Session ID: 38667ea4-192c-4784-b51e-11821a7e5b4e
+[2026-10-26 09:50:55:869 INFO] Build ID: 51798919
+[2026-10-26 09:50:55:869 INFO] Branch: r/26_u5
+[2026-10-26 09:50:55:869 INFO] Commit ID: 54116bb5ee0b7aee0b5591efbcc8bc3cf64f168a
+[2026-10-26 09:50:55:869 INFO] Configuration: Publish
+[2026-10-26 09:50:55:870 INFO] Contents of server.properties: {}
+[2026-10-26 09:50:55:870 INFO] Level Name: Bedrock level
+[2026-10-26 09:50:55:870 INFO] Profiler config ('bootstrap.json') load result: success=1, errorMessage=(null)
+[2026-10-26 09:50:55:872 INFO] No CDN config file found at: cdn_config.json for dedicated server
+[2026-10-26 09:50:55:872 INFO] Game mode: 0 Survival
+[2026-10-26 09:50:55:872 INFO] Difficulty: 2 NORMAL
+[2026-10-26 09:50:55:874 INFO] Content logging to console is enabled.
+[2026-10-26 09:50:55:876 INFO] 
+
+#####################################################
+#                                                   #
+#               LOADING VANILLA WORLD               #
+#                                                   #
+#####################################################
+[2026-10-26 09:50:56:602 INFO] Content logging to disk is enabled. Writing log to: ContentLog2026-10-26_09-50-56
+[2026-10-26 09:50:56:604 INFO] Experiment(s) active: gtst
+[2026-10-26 09:50:56:604 INFO] Opening level 'worlds/Bedrock level/db'
+[2026-10-26 09:50:56:605 INFO] Accepting clients on [::]:19132
+[2026-10-26 09:50:56:660 INFO] Pack Stack - [00] Economy Bedrock Probe Pack (id: bf1d6d8d-db2f-4a1d-a14c-0e214098d048, version: 1.0.0) @ behavior_packs/economy_probe
+[2026-10-26 09:50:56:993 INFO] Signed in to signaling service successfully
+[2026-10-26 09:50:58:012 INFO] Waiting for Minecraft services...
+[2026-10-26 09:50:58:313 INFO] Server started.
+[2026-10-26 09:50:58:313 INFO] ================ TELEMETRY MESSAGE ===================
+[2026-10-26 09:50:58:313 INFO] Server Telemetry is currently not enabled. 
+[2026-10-26 09:50:58:313 INFO] Enabling this telemetry helps us improve the game.
+[2026-10-26 09:50:58:313 INFO] 
+[2026-10-26 09:50:58:313 INFO] To enable this feature, add the line 'emit-server-telemetry=true'
+[2026-10-26 09:50:58:313 INFO] to the server.properties file in the handheld/src-server directory
+[2026-10-26 09:50:58:313 INFO] ======================================================
+[2026-10-26 09:50:58:848 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"checksum_diagnostic","size":"4KiB","bytes":4096,"ref_hash":"b25ef95ec4f93735","cand_hash":"b25ef95ec4f93735","match":true,"ref_ms":36,"cand_ms":33,"speedup_ratio":1.091}
+
+[2026-10-26 09:50:59:126 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"checksum_diagnostic","size":"16KiB","bytes":16384,"ref_hash":"32fec86caca32de5","cand_hash":"32fec86caca32de5","match":true,"ref_ms":138,"cand_ms":112,"speedup_ratio":1.232}
+
+[2026-10-26 09:50:59:624 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"checksum_diagnostic","size":"30KiB","bytes":30000,"ref_hash":"bb7ae7554b9126f5","cand_hash":"bb7ae7554b9126f5","match":true,"ref_ms":250,"cand_ms":201,"speedup_ratio":1.244}
+
+[2026-10-26 09:50:59:625 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"warmup_start","runs":2}
+
+[2026-10-26 09:50:59:625 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_start","population":16,"numAccounts":16,"numStalls":20}
+
+[2026-10-26 09:50:59:628 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_batch","category":"econ_acc","loaded":16,"total":16}
+
+[2026-10-26 09:50:59:636 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_batch","category":"econ_stl","count":20}
+
+[2026-10-26 09:50:59:654 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_batch","category":"econ_job","loaded":100,"total":1000}
+
+[2026-10-26 09:50:59:704 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_batch","category":"econ_job","loaded":200,"total":1000}
+
+[2026-10-26 09:50:59:754 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_batch","category":"econ_job","loaded":300,"total":1000}
+
+[2026-10-26 09:50:59:804 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_batch","category":"econ_job","loaded":400,"total":1000}
+
+[2026-10-26 09:50:59:855 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_batch","category":"econ_job","loaded":500,"total":1000}
+
+[2026-10-26 09:50:59:904 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_batch","category":"econ_job","loaded":600,"total":1000}
+
+[2026-10-26 09:50:59:954 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_batch","category":"econ_job","loaded":700,"total":1000}
+
+[2026-10-26 09:51:00:004 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_batch","category":"econ_job","loaded":800,"total":1000}
+
+[2026-10-26 09:51:00:054 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_batch","category":"econ_job","loaded":900,"total":1000}
+
+[2026-10-26 09:51:00:104 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_batch","category":"econ_job","loaded":1000,"total":1000}
+
+[2026-10-26 09:51:00:353 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_init_store_start"}
+
+[2026-10-26 09:51:00:353 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_builder_start","generation":1}
+
+[2026-10-26 09:51:00:377 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_acc","nodesCreated":4,"bytesEncoded":11916,"processedEntries":16,"totalEntries":16}
+
+[2026-10-26 09:51:00:404 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_acc","depth":2,"nodesCreated":5,"bytesEncoded":12460}
+
+[2026-10-26 09:51:00:453 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_category_complete","category":"econ_acc","rootKey":"econ_p_1_1005_34dd5879","depth":2,"count":16,"nodesCreated":5,"bytesEncoded":12460}
+
+[2026-10-26 09:51:02:525 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_stl","nodesCreated":2,"bytesEncoded":6786,"processedEntries":20,"totalEntries":20}
+
+[2026-10-26 09:51:02:547 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_stl","depth":2,"nodesCreated":3,"bytesEncoded":7094}
+
+[2026-10-26 09:51:02:596 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_category_complete","category":"econ_stl","rootKey":"econ_p_1_1168_ab143a48","depth":2,"count":20,"nodesCreated":3,"bytesEncoded":7094}
+
+[2026-10-26 09:51:02:671 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_lot","nodesCreated":4,"bytesEncoded":12142,"processedEntries":40,"totalEntries":40}
+
+[2026-10-26 09:51:02:697 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_lot","depth":2,"nodesCreated":5,"bytesEncoded":12686}
+
+[2026-10-26 09:51:02:746 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_category_complete","category":"econ_lot","rootKey":"econ_p_1_1173_bd017212","depth":2,"count":40,"nodesCreated":5,"bytesEncoded":12686}
+
+[2026-10-26 09:51:03:886 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_rec","nodesCreated":16,"bytesEncoded":63396,"processedEntries":209,"totalEntries":1000}
+
+[2026-10-26 09:51:03:973 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_rec","nodesCreated":32,"bytesEncoded":127012,"processedEntries":417,"totalEntries":1000}
+
+[2026-10-26 09:51:04:062 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_rec","nodesCreated":48,"bytesEncoded":190628,"processedEntries":625,"totalEntries":1000}
+
+[2026-10-26 09:51:04:154 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_rec","nodesCreated":64,"bytesEncoded":254244,"processedEntries":833,"totalEntries":1000}
+
+[2026-10-26 09:51:04:227 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_rec","nodesCreated":77,"bytesEncoded":305631,"processedEntries":1000,"totalEntries":1000}
+
+[2026-10-26 09:51:04:241 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_rec","depth":2,"nodesCreated":82,"bytesEncoded":315273}
+
+[2026-10-26 09:51:04:243 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_rec","depth":3,"nodesCreated":83,"bytesEncoded":315948}
+
+[2026-10-26 09:51:04:243 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_category_complete","category":"econ_rec","rootKey":"econ_p_1_1256_a2f005a7","depth":3,"count":1000,"nodesCreated":83,"bytesEncoded":315948}
+
+[2026-10-26 09:51:05:371 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_op","nodesCreated":16,"bytesEncoded":62926,"processedEntries":225,"totalEntries":1000}
+
+[2026-10-26 09:51:05:464 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_op","nodesCreated":32,"bytesEncoded":125852,"processedEntries":449,"totalEntries":1000}
+
+[2026-10-26 09:51:05:565 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_op","nodesCreated":48,"bytesEncoded":188780,"processedEntries":673,"totalEntries":1000}
+
+[2026-10-26 09:51:05:703 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_op","nodesCreated":64,"bytesEncoded":251710,"processedEntries":897,"totalEntries":1000}
+
+[2026-10-26 09:51:05:748 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_op","nodesCreated":72,"bytesEncoded":280964,"processedEntries":1000,"totalEntries":1000}
+
+[2026-10-26 09:51:05:763 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_op","depth":2,"nodesCreated":77,"bytesEncoded":289923}
+
+[2026-10-26 09:51:05:765 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_op","depth":3,"nodesCreated":78,"bytesEncoded":290592}
+
+[2026-10-26 09:51:05:766 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_category_complete","category":"econ_op","rootKey":"econ_p_1_1334_2bcc7f71","depth":3,"count":1000,"nodesCreated":78,"bytesEncoded":290592}
+
+[2026-10-26 09:51:06:910 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_job","nodesCreated":16,"bytesEncoded":63690,"processedEntries":203,"totalEntries":1000}
+
+[2026-10-26 09:51:07:000 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_job","nodesCreated":32,"bytesEncoded":127642,"processedEntries":427,"totalEntries":1000}
+
+[2026-10-26 09:51:07:088 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_job","nodesCreated":48,"bytesEncoded":191594,"processedEntries":651,"totalEntries":1000}
+
+[2026-10-26 09:51:07:175 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_job","nodesCreated":64,"bytesEncoded":255546,"processedEntries":875,"totalEntries":1000}
+
+[2026-10-26 09:51:07:225 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_job","nodesCreated":73,"bytesEncoded":291519,"processedEntries":1000,"totalEntries":1000}
+
+[2026-10-26 09:51:07:239 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_job","depth":2,"nodesCreated":78,"bytesEncoded":300677}
+
+[2026-10-26 09:51:07:241 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_job","depth":3,"nodesCreated":79,"bytesEncoded":301352}
+
+[2026-10-26 09:51:07:242 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_category_complete","category":"econ_job","rootKey":"econ_p_1_1413_8163dedd","depth":3,"count":1000,"nodesCreated":79,"bytesEncoded":301352}
+
+[2026-10-26 09:51:07:297 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_tpl","nodesCreated":1,"bytesEncoded":3283,"processedEntries":20,"totalEntries":20}
+
+[2026-10-26 09:51:07:340 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_category_complete","category":"econ_tpl","rootKey":"econ_p_1_1414_c1018123","depth":1,"count":20,"nodesCreated":1,"bytesEncoded":3283}
+
+[2026-10-26 09:51:07:784 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_sale","nodesCreated":16,"bytesEncoded":64016,"processedEntries":193,"totalEntries":320}
+
+[2026-10-26 09:51:07:845 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_sale","nodesCreated":27,"bytesEncoded":106928,"processedEntries":320,"totalEntries":320}
+
+[2026-10-26 09:51:07:852 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_sale","depth":2,"nodesCreated":29,"bytesEncoded":110504}
+
+[2026-10-26 09:51:07:853 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_sale","depth":3,"nodesCreated":30,"bytesEncoded":110827}
+
+[2026-10-26 09:51:07:889 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_category_complete","category":"econ_sale","rootKey":"econ_p_1_1444_4b4e76ac","depth":3,"count":320,"nodesCreated":30,"bytesEncoded":110827}
+
+[2026-10-26 09:51:08:060 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_ret","nodesCreated":7,"bytesEncoded":25501,"processedEntries":20,"totalEntries":20}
+
+[2026-10-26 09:51:08:062 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_ret","depth":2,"nodesCreated":8,"bytesEncoded":26389}
+
+[2026-10-26 09:51:08:091 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_category_complete","category":"econ_ret","rootKey":"econ_p_1_1459_3b5b7fc9","depth":2,"count":20,"nodesCreated":8,"bytesEncoded":26389}
+
+[2026-10-26 09:51:09:684 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_lottery","nodesCreated":16,"bytesEncoded":64695,"processedEntries":392,"totalEntries":1460}
+
+[2026-10-26 09:51:09:771 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_lottery","nodesCreated":32,"bytesEncoded":129367,"processedEntries":792,"totalEntries":1460}
+
+[2026-10-26 09:51:09:863 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_lottery","nodesCreated":48,"bytesEncoded":194039,"processedEntries":1192,"totalEntries":1460}
+
+[2026-10-26 09:51:09:928 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_lottery","nodesCreated":59,"bytesEncoded":237547,"processedEntries":1460,"totalEntries":1460}
+
+[2026-10-26 09:51:09:941 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_lottery","depth":2,"nodesCreated":63,"bytesEncoded":244855}
+
+[2026-10-26 09:51:09:943 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_lottery","depth":3,"nodesCreated":64,"bytesEncoded":245404}
+
+[2026-10-26 09:51:09:950 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_category_complete","category":"econ_lottery","rootKey":"econ_p_1_1523_cae1dc73","depth":3,"count":1460,"nodesCreated":64,"bytesEncoded":245404}
+
+[2026-10-26 09:51:10:014 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_builder_complete","rootKey":"econ_root_1_1524_9895f2da","generation":1}
+
+[2026-10-26 09:51:10:014 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_init_store_end","rootKey":"econ_root_1_1524_9895f2da"}
+
+[2026-10-26 09:51:10:014 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_complete","elapsedMs":10389,"population":16}
+
+[2026-10-26 09:51:10:051 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_start","population":16,"numAccounts":16,"numStalls":20}
+
+[2026-10-26 09:51:10:053 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_batch","category":"econ_acc","loaded":16,"total":16}
+
+[2026-10-26 09:51:10:108 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_batch","category":"econ_stl","count":20}
+
+[2026-10-26 09:51:10:201 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_batch","category":"econ_job","loaded":100,"total":1000}
+
+[2026-10-26 09:51:10:250 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_batch","category":"econ_job","loaded":200,"total":1000}
+
+[2026-10-26 09:51:10:300 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_batch","category":"econ_job","loaded":300,"total":1000}
+
+[2026-10-26 09:51:10:350 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_batch","category":"econ_job","loaded":400,"total":1000}
+
+[2026-10-26 09:51:10:400 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_batch","category":"econ_job","loaded":500,"total":1000}
+
+[2026-10-26 09:51:10:450 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_batch","category":"econ_job","loaded":600,"total":1000}
+
+[2026-10-26 09:51:10:500 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_batch","category":"econ_job","loaded":700,"total":1000}
+
+[2026-10-26 09:51:10:550 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_batch","category":"econ_job","loaded":800,"total":1000}
+
+[2026-10-26 09:51:10:600 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_batch","category":"econ_job","loaded":900,"total":1000}
+
+[2026-10-26 09:51:10:650 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_batch","category":"econ_job","loaded":1000,"total":1000}
+
+[2026-10-26 09:51:10:900 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_init_store_start"}
+
+[2026-10-26 09:51:10:900 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_builder_start","generation":1}
+
+[2026-10-26 09:51:10:923 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_acc","nodesCreated":4,"bytesEncoded":11916,"processedEntries":16,"totalEntries":16}
+
+[2026-10-26 09:51:10:950 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_acc","depth":2,"nodesCreated":5,"bytesEncoded":12460}
+
+[2026-10-26 09:51:10:999 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_category_complete","category":"econ_acc","rootKey":"econ_p_1_1505_1d7c8f45","depth":2,"count":16,"nodesCreated":5,"bytesEncoded":12460}
+
+[2026-10-26 09:51:13:059 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_stl","nodesCreated":2,"bytesEncoded":6786,"processedEntries":20,"totalEntries":20}
+
+[2026-10-26 09:51:13:082 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_stl","depth":2,"nodesCreated":3,"bytesEncoded":7094}
+
+[2026-10-26 09:51:13:131 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_category_complete","category":"econ_stl","rootKey":"econ_p_1_1668_571069a0","depth":2,"count":20,"nodesCreated":3,"bytesEncoded":7094}
+
+[2026-10-26 09:51:13:205 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_lot","nodesCreated":4,"bytesEncoded":12142,"processedEntries":40,"totalEntries":40}
+
+[2026-10-26 09:51:13:232 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_lot","depth":2,"nodesCreated":5,"bytesEncoded":12686}
+
+[2026-10-26 09:51:13:281 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_category_complete","category":"econ_lot","rootKey":"econ_p_1_1673_084f8832","depth":2,"count":40,"nodesCreated":5,"bytesEncoded":12686}
+
+[2026-10-26 09:51:14:425 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_rec","nodesCreated":16,"bytesEncoded":63396,"processedEntries":209,"totalEntries":1000}
+
+[2026-10-26 09:51:14:524 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_rec","nodesCreated":32,"bytesEncoded":127012,"processedEntries":417,"totalEntries":1000}
+
+[2026-10-26 09:51:14:617 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_rec","nodesCreated":48,"bytesEncoded":190628,"processedEntries":625,"totalEntries":1000}
+
+[2026-10-26 09:51:14:710 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_rec","nodesCreated":64,"bytesEncoded":254244,"processedEntries":833,"totalEntries":1000}
+
+[2026-10-26 09:51:14:781 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_rec","nodesCreated":77,"bytesEncoded":305631,"processedEntries":1000,"totalEntries":1000}
+
+[2026-10-26 09:51:14:797 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_rec","depth":2,"nodesCreated":82,"bytesEncoded":315273}
+
+[2026-10-26 09:51:14:800 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_rec","depth":3,"nodesCreated":83,"bytesEncoded":315948}
+
+[2026-10-26 09:51:14:800 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_category_complete","category":"econ_rec","rootKey":"econ_p_1_1756_c44772b2","depth":3,"count":1000,"nodesCreated":83,"bytesEncoded":315948}
+
+[2026-10-26 09:51:15:907 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_op","nodesCreated":16,"bytesEncoded":62926,"processedEntries":225,"totalEntries":1000}
+
+[2026-10-26 09:51:15:995 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_op","nodesCreated":32,"bytesEncoded":125852,"processedEntries":449,"totalEntries":1000}
+
+[2026-10-26 09:51:16:080 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_op","nodesCreated":48,"bytesEncoded":188780,"processedEntries":673,"totalEntries":1000}
+
+[2026-10-26 09:51:16:169 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_op","nodesCreated":64,"bytesEncoded":251710,"processedEntries":897,"totalEntries":1000}
+
+[2026-10-26 09:51:16:210 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_op","nodesCreated":72,"bytesEncoded":280964,"processedEntries":1000,"totalEntries":1000}
+
+[2026-10-26 09:51:16:224 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_op","depth":2,"nodesCreated":77,"bytesEncoded":289923}
+
+[2026-10-26 09:51:16:226 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_op","depth":3,"nodesCreated":78,"bytesEncoded":290592}
+
+[2026-10-26 09:51:16:240 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_category_complete","category":"econ_op","rootKey":"econ_p_1_1834_d166b07e","depth":3,"count":1000,"nodesCreated":78,"bytesEncoded":290592}
+
+[2026-10-26 09:51:17:377 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_job","nodesCreated":16,"bytesEncoded":63690,"processedEntries":203,"totalEntries":1000}
+
+[2026-10-26 09:51:17:470 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_job","nodesCreated":32,"bytesEncoded":127642,"processedEntries":427,"totalEntries":1000}
+
+[2026-10-26 09:51:17:558 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_job","nodesCreated":48,"bytesEncoded":191594,"processedEntries":651,"totalEntries":1000}
+
+[2026-10-26 09:51:17:644 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_job","nodesCreated":64,"bytesEncoded":255546,"processedEntries":875,"totalEntries":1000}
+
+[2026-10-26 09:51:17:693 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_job","nodesCreated":73,"bytesEncoded":291519,"processedEntries":1000,"totalEntries":1000}
+
+[2026-10-26 09:51:17:706 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_job","depth":2,"nodesCreated":78,"bytesEncoded":300677}
+
+[2026-10-26 09:51:17:708 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_job","depth":3,"nodesCreated":79,"bytesEncoded":301352}
+
+[2026-10-26 09:51:17:709 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_category_complete","category":"econ_job","rootKey":"econ_p_1_1913_3458a0e0","depth":3,"count":1000,"nodesCreated":79,"bytesEncoded":301352}
+
+[2026-10-26 09:51:17:769 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_tpl","nodesCreated":1,"bytesEncoded":3283,"processedEntries":20,"totalEntries":20}
+
+[2026-10-26 09:51:17:812 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_category_complete","category":"econ_tpl","rootKey":"econ_p_1_1914_c1018123","depth":1,"count":20,"nodesCreated":1,"bytesEncoded":3283}
+
+[2026-10-26 09:51:18:252 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_sale","nodesCreated":16,"bytesEncoded":64016,"processedEntries":193,"totalEntries":320}
+
+[2026-10-26 09:51:18:308 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_sale","nodesCreated":27,"bytesEncoded":106928,"processedEntries":320,"totalEntries":320}
+
+[2026-10-26 09:51:18:315 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_sale","depth":2,"nodesCreated":29,"bytesEncoded":110504}
+
+[2026-10-26 09:51:18:316 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_sale","depth":3,"nodesCreated":30,"bytesEncoded":110827}
+
+[2026-10-26 09:51:18:363 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_category_complete","category":"econ_sale","rootKey":"econ_p_1_1944_94fd9f88","depth":3,"count":320,"nodesCreated":30,"bytesEncoded":110827}
+
+[2026-10-26 09:51:18:558 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_ret","nodesCreated":7,"bytesEncoded":25501,"processedEntries":20,"totalEntries":20}
+
+[2026-10-26 09:51:18:561 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_ret","depth":2,"nodesCreated":8,"bytesEncoded":26389}
+
+[2026-10-26 09:51:18:572 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_category_complete","category":"econ_ret","rootKey":"econ_p_1_1959_f0a500ea","depth":2,"count":20,"nodesCreated":8,"bytesEncoded":26389}
+
+[2026-10-26 09:51:20:183 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_lottery","nodesCreated":16,"bytesEncoded":64695,"processedEntries":392,"totalEntries":1460}
+
+[2026-10-26 09:51:20:280 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_lottery","nodesCreated":32,"bytesEncoded":129367,"processedEntries":792,"totalEntries":1460}
+
+[2026-10-26 09:51:20:371 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_lottery","nodesCreated":48,"bytesEncoded":194039,"processedEntries":1192,"totalEntries":1460}
+
+[2026-10-26 09:51:20:430 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_lottery","nodesCreated":59,"bytesEncoded":237547,"processedEntries":1460,"totalEntries":1460}
+
+[2026-10-26 09:51:20:442 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_lottery","depth":2,"nodesCreated":63,"bytesEncoded":244855}
+
+[2026-10-26 09:51:20:444 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_lottery","depth":3,"nodesCreated":64,"bytesEncoded":245404}
+
+[2026-10-26 09:51:20:468 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_category_complete","category":"econ_lottery","rootKey":"econ_p_1_2023_8c178427","depth":3,"count":1460,"nodesCreated":64,"bytesEncoded":245404}
+
+[2026-10-26 09:51:20:530 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_builder_complete","rootKey":"econ_root_1_2024_ce477f54","generation":1}
+
+[2026-10-26 09:51:20:530 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_init_store_end","rootKey":"econ_root_1_2024_ce477f54"}
+
+[2026-10-26 09:51:20:530 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_complete","elapsedMs":10479,"population":16}
+
+[2026-10-26 09:51:20:568 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"warmup_end"}
+
+[2026-10-26 09:51:20:568 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"population_start","population":64}
+
+[2026-10-26 09:51:20:568 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"fixture_staging_start","population":64}
+
+[2026-10-26 09:51:20:568 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_start","population":64,"numAccounts":64,"numStalls":20}
+
+[2026-10-26 09:51:20:573 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_batch","category":"econ_acc","loaded":32,"total":64}
+
+[2026-10-26 09:51:20:623 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_batch","category":"econ_acc","loaded":64,"total":64}
+
+[2026-10-26 09:51:20:676 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_batch","category":"econ_stl","count":20}
+
+[2026-10-26 09:51:20:769 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_batch","category":"econ_job","loaded":100,"total":1000}
+
+[2026-10-26 09:51:20:819 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_batch","category":"econ_job","loaded":200,"total":1000}
+
+[2026-10-26 09:51:20:869 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_batch","category":"econ_job","loaded":300,"total":1000}
+
+[2026-10-26 09:51:20:919 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_batch","category":"econ_job","loaded":400,"total":1000}
+
+[2026-10-26 09:51:20:969 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_batch","category":"econ_job","loaded":500,"total":1000}
+
+[2026-10-26 09:51:21:018 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_batch","category":"econ_job","loaded":600,"total":1000}
+
+[2026-10-26 09:51:21:068 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_batch","category":"econ_job","loaded":700,"total":1000}
+
+[2026-10-26 09:51:21:119 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_batch","category":"econ_job","loaded":800,"total":1000}
+
+[2026-10-26 09:51:21:169 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_batch","category":"econ_job","loaded":900,"total":1000}
+
+[2026-10-26 09:51:21:219 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_batch","category":"econ_job","loaded":1000,"total":1000}
+
+[2026-10-26 09:51:21:468 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_init_store_start"}
+
+[2026-10-26 09:51:21:468 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_builder_start","generation":1}
+
+[2026-10-26 09:51:21:584 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_acc","nodesCreated":13,"bytesEncoded":47299,"processedEntries":64,"totalEntries":64}
+
+[2026-10-26 09:51:21:587 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_acc","depth":2,"nodesCreated":14,"bytesEncoded":48950}
+
+[2026-10-26 09:51:21:618 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_category_complete","category":"econ_acc","rootKey":"econ_p_1_640014_66815fe7","depth":2,"count":64,"nodesCreated":14,"bytesEncoded":48950}
+
+[2026-10-26 09:51:23:624 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_stl","nodesCreated":2,"bytesEncoded":7106,"processedEntries":20,"totalEntries":20}
+
+[2026-10-26 09:51:23:645 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_stl","depth":2,"nodesCreated":3,"bytesEncoded":7418}
+
+[2026-10-26 09:51:23:694 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_category_complete","category":"econ_stl","rootKey":"econ_p_1_640177_4dc8fc2a","depth":2,"count":20,"nodesCreated":3,"bytesEncoded":7418}
+
+[2026-10-26 09:51:23:768 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_lot","nodesCreated":4,"bytesEncoded":12142,"processedEntries":40,"totalEntries":40}
+
+[2026-10-26 09:51:23:795 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_lot","depth":2,"nodesCreated":5,"bytesEncoded":12694}
+
+[2026-10-26 09:51:23:844 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_category_complete","category":"econ_lot","rootKey":"econ_p_1_640182_6e393475","depth":2,"count":40,"nodesCreated":5,"bytesEncoded":12694}
+
+[2026-10-26 09:51:24:978 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_rec","nodesCreated":16,"bytesEncoded":63396,"processedEntries":209,"totalEntries":1000}
+
+[2026-10-26 09:51:25:060 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_rec","nodesCreated":32,"bytesEncoded":127012,"processedEntries":417,"totalEntries":1000}
+
+[2026-10-26 09:51:25:149 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_rec","nodesCreated":48,"bytesEncoded":190628,"processedEntries":625,"totalEntries":1000}
+
+[2026-10-26 09:51:25:236 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_rec","nodesCreated":64,"bytesEncoded":254244,"processedEntries":833,"totalEntries":1000}
+
+[2026-10-26 09:51:25:304 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_rec","nodesCreated":77,"bytesEncoded":305631,"processedEntries":1000,"totalEntries":1000}
+
+[2026-10-26 09:51:25:319 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_rec","depth":2,"nodesCreated":82,"bytesEncoded":315427}
+
+[2026-10-26 09:51:25:321 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_rec","depth":3,"nodesCreated":83,"bytesEncoded":316112}
+
+[2026-10-26 09:51:25:322 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_category_complete","category":"econ_rec","rootKey":"econ_p_1_640265_da0cac6e","depth":3,"count":1000,"nodesCreated":83,"bytesEncoded":316112}
+
+[2026-10-26 09:51:26:464 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_op","nodesCreated":16,"bytesEncoded":62926,"processedEntries":225,"totalEntries":1000}
+
+[2026-10-26 09:51:26:553 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_op","nodesCreated":32,"bytesEncoded":125852,"processedEntries":449,"totalEntries":1000}
+
+[2026-10-26 09:51:26:644 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_op","nodesCreated":48,"bytesEncoded":188780,"processedEntries":673,"totalEntries":1000}
+
+[2026-10-26 09:51:26:746 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_op","nodesCreated":64,"bytesEncoded":251710,"processedEntries":897,"totalEntries":1000}
+
+[2026-10-26 09:51:26:792 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_op","nodesCreated":72,"bytesEncoded":280964,"processedEntries":1000,"totalEntries":1000}
+
+[2026-10-26 09:51:26:807 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_op","depth":2,"nodesCreated":77,"bytesEncoded":290067}
+
+[2026-10-26 09:51:26:810 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_op","depth":3,"nodesCreated":78,"bytesEncoded":290746}
+
+[2026-10-26 09:51:26:813 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_category_complete","category":"econ_op","rootKey":"econ_p_1_640343_237cd30a","depth":3,"count":1000,"nodesCreated":78,"bytesEncoded":290746}
+
+[2026-10-26 09:51:27:950 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_job","nodesCreated":16,"bytesEncoded":63690,"processedEntries":203,"totalEntries":1000}
+
+[2026-10-26 09:51:28:033 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_job","nodesCreated":32,"bytesEncoded":127642,"processedEntries":427,"totalEntries":1000}
+
+[2026-10-26 09:51:28:116 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_job","nodesCreated":48,"bytesEncoded":191594,"processedEntries":651,"totalEntries":1000}
+
+[2026-10-26 09:51:28:202 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_job","nodesCreated":64,"bytesEncoded":255546,"processedEntries":875,"totalEntries":1000}
+
+[2026-10-26 09:51:28:249 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_job","nodesCreated":73,"bytesEncoded":291519,"processedEntries":1000,"totalEntries":1000}
+
+[2026-10-26 09:51:28:262 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_job","depth":2,"nodesCreated":78,"bytesEncoded":300823}
+
+[2026-10-26 09:51:28:263 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_job","depth":3,"nodesCreated":79,"bytesEncoded":301508}
+
+[2026-10-26 09:51:28:283 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_category_complete","category":"econ_job","rootKey":"econ_p_1_640422_d184a6bf","depth":3,"count":1000,"nodesCreated":79,"bytesEncoded":301508}
+
+[2026-10-26 09:51:28:340 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_tpl","nodesCreated":1,"bytesEncoded":3283,"processedEntries":20,"totalEntries":20}
+
+[2026-10-26 09:51:28:383 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_category_complete","category":"econ_tpl","rootKey":"econ_p_1_640423_c1018123","depth":1,"count":20,"nodesCreated":1,"bytesEncoded":3283}
+
+[2026-10-26 09:51:29:792 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_sale","nodesCreated":16,"bytesEncoded":64016,"processedEntries":193,"totalEntries":1280}
+
+[2026-10-26 09:51:29:875 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_sale","nodesCreated":32,"bytesEncoded":128368,"processedEntries":385,"totalEntries":1280}
+
+[2026-10-26 09:51:29:957 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_sale","nodesCreated":48,"bytesEncoded":192584,"processedEntries":577,"totalEntries":1280}
+
+[2026-10-26 09:51:30:039 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_sale","nodesCreated":64,"bytesEncoded":256944,"processedEntries":769,"totalEntries":1280}
+
+[2026-10-26 09:51:30:131 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_sale","nodesCreated":80,"bytesEncoded":321160,"processedEntries":961,"totalEntries":1280}
+
+[2026-10-26 09:51:30:229 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_sale","nodesCreated":96,"bytesEncoded":385520,"processedEntries":1153,"totalEntries":1280}
+
+[2026-10-26 09:51:30:286 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_sale","nodesCreated":107,"bytesEncoded":428368,"processedEntries":1280,"totalEntries":1280}
+
+[2026-10-26 09:51:30:305 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_sale","depth":2,"nodesCreated":114,"bytesEncoded":442696}
+
+[2026-10-26 09:51:30:307 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_sale","depth":3,"nodesCreated":115,"bytesEncoded":443676}
+
+[2026-10-26 09:51:30:338 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_category_complete","category":"econ_sale","rootKey":"econ_p_1_640538_0ed26d6b","depth":3,"count":1280,"nodesCreated":115,"bytesEncoded":443676}
+
+[2026-10-26 09:51:30:520 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_ret","nodesCreated":7,"bytesEncoded":25515,"processedEntries":20,"totalEntries":20}
+
+[2026-10-26 09:51:30:523 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_ret","depth":2,"nodesCreated":8,"bytesEncoded":26417}
+
+[2026-10-26 09:51:30:536 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_category_complete","category":"econ_ret","rootKey":"econ_p_1_640553_85a28f88","depth":2,"count":20,"nodesCreated":8,"bytesEncoded":26417}
+
+[2026-10-26 09:51:32:122 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_lottery","nodesCreated":16,"bytesEncoded":64695,"processedEntries":392,"totalEntries":1460}
+
+[2026-10-26 09:51:32:205 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_lottery","nodesCreated":32,"bytesEncoded":129367,"processedEntries":792,"totalEntries":1460}
+
+[2026-10-26 09:51:32:293 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_lottery","nodesCreated":48,"bytesEncoded":194039,"processedEntries":1192,"totalEntries":1460}
+
+[2026-10-26 09:51:32:353 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_leaf_step","category":"econ_lottery","nodesCreated":59,"bytesEncoded":237547,"processedEntries":1460,"totalEntries":1460}
+
+[2026-10-26 09:51:32:364 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_lottery","depth":2,"nodesCreated":63,"bytesEncoded":244973}
+
+[2026-10-26 09:51:32:365 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_index_step","category":"econ_lottery","depth":3,"nodesCreated":64,"bytesEncoded":245530}
+
+[2026-10-26 09:51:32:386 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_category_complete","category":"econ_lottery","rootKey":"econ_p_1_640617_a2fb9864","depth":3,"count":1460,"nodesCreated":64,"bytesEncoded":245530}
+
+[2026-10-26 09:51:32:446 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"boot_builder_complete","rootKey":"econ_root_1_640618_cfb80fa8","generation":1}
+
+[2026-10-26 09:51:32:446 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_init_store_end","rootKey":"econ_root_1_640618_cfb80fa8"}
+
+[2026-10-26 09:51:32:446 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"staging_complete","elapsedMs":11878,"population":64}
+
+[2026-10-26 09:51:32:451 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"fixture_staging_end","population":64,"accounts":64,"stalls":20,"sales":1280,"jobs":1000,"elapsed_ms":11878}
+
+[2026-10-26 09:51:32:451 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"workflow_start","population":64,"workflow":"deposit"}
+
+[2026-10-26 09:51:32:605 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"deposit","sample":0,"full_transaction_ms":41,"intent_commit_ms":12,"final_commit_ms":21,"writes_count":15,"bytes_written":16238,"tick_delta":1}
+
+[2026-10-26 09:51:32:855 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"deposit","sample":1,"full_transaction_ms":37,"intent_commit_ms":8,"final_commit_ms":21,"writes_count":15,"bytes_written":16534,"tick_delta":1}
+
+[2026-10-26 09:51:33:067 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"deposit","sample":2,"full_transaction_ms":37,"intent_commit_ms":8,"final_commit_ms":21,"writes_count":15,"bytes_written":16826,"tick_delta":1}
+
+[2026-10-26 09:51:33:273 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"deposit","sample":3,"full_transaction_ms":34,"intent_commit_ms":7,"final_commit_ms":19,"writes_count":15,"bytes_written":17120,"tick_delta":1}
+
+[2026-10-26 09:51:33:362 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"deposit","sample":4,"full_transaction_ms":35,"intent_commit_ms":7,"final_commit_ms":20,"writes_count":15,"bytes_written":17412,"tick_delta":1}
+
+[2026-10-26 09:51:33:373 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"workflow_start","population":64,"workflow":"withdraw"}
+
+[2026-10-26 09:51:33:489 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"withdraw","sample":0,"full_transaction_ms":38,"intent_commit_ms":9,"final_commit_ms":21,"writes_count":15,"bytes_written":17740,"tick_delta":1}
+
+[2026-10-26 09:51:33:641 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"withdraw","sample":1,"full_transaction_ms":46,"intent_commit_ms":10,"final_commit_ms":25,"writes_count":15,"bytes_written":18032,"tick_delta":1}
+
+[2026-10-26 09:51:33:791 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"withdraw","sample":2,"full_transaction_ms":39,"intent_commit_ms":8,"final_commit_ms":22,"writes_count":15,"bytes_written":18324,"tick_delta":1}
+
+[2026-10-26 09:51:33:943 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"withdraw","sample":3,"full_transaction_ms":39,"intent_commit_ms":9,"final_commit_ms":22,"writes_count":15,"bytes_written":18617,"tick_delta":1}
+
+[2026-10-26 09:51:34:093 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"withdraw","sample":4,"full_transaction_ms":40,"intent_commit_ms":9,"final_commit_ms":23,"writes_count":15,"bytes_written":18909,"tick_delta":1}
+
+[2026-10-26 09:51:34:123 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"workflow_start","population":64,"workflow":"transfer"}
+
+[2026-10-26 09:51:34:358 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"transfer","sample":0,"full_transaction_ms":41,"intent_commit_ms":9,"final_commit_ms":23,"writes_count":15,"bytes_written":19155,"tick_delta":1}
+
+[2026-10-26 09:51:34:788 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"transfer","sample":1,"full_transaction_ms":40,"intent_commit_ms":10,"final_commit_ms":22,"writes_count":15,"bytes_written":19413,"tick_delta":1}
+
+[2026-10-26 09:51:35:253 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"transfer","sample":2,"full_transaction_ms":46,"intent_commit_ms":9,"final_commit_ms":27,"writes_count":15,"bytes_written":19671,"tick_delta":1}
+
+[2026-10-26 09:51:35:710 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"transfer","sample":3,"full_transaction_ms":41,"intent_commit_ms":9,"final_commit_ms":23,"writes_count":15,"bytes_written":19929,"tick_delta":1}
+
+[2026-10-26 09:51:36:144 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"transfer","sample":4,"full_transaction_ms":43,"intent_commit_ms":10,"final_commit_ms":25,"writes_count":15,"bytes_written":20186,"tick_delta":1}
+
+[2026-10-26 09:51:36:145 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"workflow_start","population":64,"workflow":"buy_receipt_restock"}
+
+[2026-10-26 09:51:36:568 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"buy_receipt_restock","sample":0,"full_transaction_ms":48,"intent_commit_ms":9,"final_commit_ms":30,"writes_count":18,"bytes_written":25925,"tick_delta":1}
+
+[2026-10-26 09:51:37:016 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"buy_receipt_restock","sample":1,"full_transaction_ms":50,"intent_commit_ms":11,"final_commit_ms":31,"writes_count":19,"bytes_written":26621,"tick_delta":1}
+
+[2026-10-26 09:51:37:475 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"buy_receipt_restock","sample":2,"full_transaction_ms":52,"intent_commit_ms":11,"final_commit_ms":32,"writes_count":19,"bytes_written":27122,"tick_delta":1}
+
+[2026-10-26 09:51:37:767 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"buy_receipt_restock","sample":3,"full_transaction_ms":52,"intent_commit_ms":11,"final_commit_ms":32,"writes_count":19,"bytes_written":27620,"tick_delta":1}
+
+[2026-10-26 09:51:37:873 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"buy_receipt_restock","sample":4,"full_transaction_ms":59,"intent_commit_ms":11,"final_commit_ms":39,"writes_count":19,"bytes_written":28119,"tick_delta":1}
+
+[2026-10-26 09:51:37:874 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"workflow_start","population":64,"workflow":"job_delivery"}
+
+[2026-10-26 09:51:37:967 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"job_delivery","sample":0,"full_transaction_ms":57,"intent_commit_ms":11,"final_commit_ms":37,"writes_count":19,"bytes_written":28900,"tick_delta":1}
+
+[2026-10-26 09:51:38:109 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"job_delivery","sample":1,"full_transaction_ms":56,"intent_commit_ms":11,"final_commit_ms":35,"writes_count":21,"bytes_written":29567,"tick_delta":1}
+
+[2026-10-26 09:51:38:261 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"job_delivery","sample":2,"full_transaction_ms":57,"intent_commit_ms":12,"final_commit_ms":35,"writes_count":19,"bytes_written":29227,"tick_delta":1}
+
+[2026-10-26 09:51:38:417 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"job_delivery","sample":3,"full_transaction_ms":59,"intent_commit_ms":13,"final_commit_ms":36,"writes_count":19,"bytes_written":29640,"tick_delta":1}
+
+[2026-10-26 09:51:38:583 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"job_delivery","sample":4,"full_transaction_ms":82,"intent_commit_ms":29,"final_commit_ms":32,"writes_count":20,"bytes_written":26549,"tick_delta":1}
+
+[2026-10-26 09:51:38:584 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"workflow_start","population":64,"workflow":"job_pickup"}
+
+[2026-10-26 09:51:38:693 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"job_pickup","sample":0,"full_transaction_ms":45,"intent_commit_ms":8,"final_commit_ms":28,"writes_count":16,"bytes_written":17408,"tick_delta":1}
+
+[2026-10-26 09:51:38:851 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"job_pickup","sample":1,"full_transaction_ms":40,"intent_commit_ms":7,"final_commit_ms":24,"writes_count":16,"bytes_written":17772,"tick_delta":1}
+
+[2026-10-26 09:51:38:998 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"job_pickup","sample":2,"full_transaction_ms":46,"intent_commit_ms":10,"final_commit_ms":26,"writes_count":16,"bytes_written":18136,"tick_delta":1}
+
+[2026-10-26 09:51:39:155 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"job_pickup","sample":3,"full_transaction_ms":43,"intent_commit_ms":8,"final_commit_ms":27,"writes_count":16,"bytes_written":18502,"tick_delta":1}
+
+[2026-10-26 09:51:39:296 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"job_pickup","sample":4,"full_transaction_ms":38,"intent_commit_ms":7,"final_commit_ms":23,"writes_count":16,"bytes_written":18866,"tick_delta":1}
+
+[2026-10-26 09:51:39:329 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"workflow_start","population":64,"workflow":"lottery_ticket_burn"}
+
+[2026-10-26 09:51:39:453 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"lottery_ticket_burn","sample":0,"full_transaction_ms":52,"intent_commit_ms":8,"final_commit_ms":29,"writes_count":18,"bytes_written":23016,"tick_delta":1}
+
+[2026-10-26 09:51:39:621 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"lottery_ticket_burn","sample":1,"full_transaction_ms":52,"intent_commit_ms":9,"final_commit_ms":29,"writes_count":18,"bytes_written":23559,"tick_delta":1}
+
+[2026-10-26 09:51:39:794 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"lottery_ticket_burn","sample":2,"full_transaction_ms":53,"intent_commit_ms":8,"final_commit_ms":31,"writes_count":18,"bytes_written":24100,"tick_delta":1}
+
+[2026-10-26 09:51:39:903 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"lottery_ticket_burn","sample":3,"full_transaction_ms":53,"intent_commit_ms":9,"final_commit_ms":30,"writes_count":18,"bytes_written":24639,"tick_delta":1}
+
+[2026-10-26 09:51:40:061 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"lottery_ticket_burn","sample":4,"full_transaction_ms":55,"intent_commit_ms":9,"final_commit_ms":32,"writes_count":18,"bytes_written":25178,"tick_delta":1}
+
+[2026-10-26 09:51:40:078 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"workflow_start","population":64,"workflow":"draw_prize_claim"}
+
+[2026-10-26 09:51:40:216 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"draw_prize_claim","sample":0,"full_transaction_ms":62,"intent_commit_ms":13,"final_commit_ms":39,"writes_count":20,"bytes_written":30142,"tick_delta":1}
+
+[2026-10-26 09:51:40:361 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"draw_prize_claim","sample":1,"full_transaction_ms":56,"intent_commit_ms":12,"final_commit_ms":35,"writes_count":20,"bytes_written":30411,"tick_delta":1}
+
+[2026-10-26 09:51:40:518 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"draw_prize_claim","sample":2,"full_transaction_ms":56,"intent_commit_ms":12,"final_commit_ms":35,"writes_count":20,"bytes_written":30666,"tick_delta":1}
+
+[2026-10-26 09:51:40:666 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"draw_prize_claim","sample":3,"full_transaction_ms":62,"intent_commit_ms":13,"final_commit_ms":39,"writes_count":22,"bytes_written":31302,"tick_delta":1}
+
+[2026-10-26 09:51:40:812 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"draw_prize_claim","sample":4,"full_transaction_ms":58,"intent_commit_ms":13,"final_commit_ms":37,"writes_count":20,"bytes_written":31117,"tick_delta":1}
+
+[2026-10-26 09:51:40:828 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"workflow_start","population":64,"workflow":"offline_credit"}
+
+[2026-10-26 09:51:40:949 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"offline_credit","sample":0,"full_transaction_ms":41,"intent_commit_ms":9,"final_commit_ms":23,"writes_count":15,"bytes_written":20486,"tick_delta":1}
+
+[2026-10-26 09:51:41:097 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"offline_credit","sample":1,"full_transaction_ms":42,"intent_commit_ms":10,"final_commit_ms":23,"writes_count":15,"bytes_written":20850,"tick_delta":1}
+
+[2026-10-26 09:51:41:249 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"offline_credit","sample":2,"full_transaction_ms":50,"intent_commit_ms":11,"final_commit_ms":29,"writes_count":15,"bytes_written":21214,"tick_delta":1}
+
+[2026-10-26 09:51:41:397 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"offline_credit","sample":3,"full_transaction_ms":45,"intent_commit_ms":10,"final_commit_ms":25,"writes_count":15,"bytes_written":21578,"tick_delta":1}
+
+[2026-10-26 09:51:41:544 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"offline_credit","sample":4,"full_transaction_ms":46,"intent_commit_ms":11,"final_commit_ms":25,"writes_count":15,"bytes_written":21942,"tick_delta":1}
+
+[2026-10-26 09:51:41:578 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"workflow_start","population":64,"workflow":"return_162_manifest"}
+
+[2026-10-26 09:51:41:734 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"return_162_manifest","sample":0,"full_transaction_ms":77,"intent_commit_ms":10,"final_commit_ms":47,"writes_count":16,"bytes_written":22583,"tick_delta":1}
+
+[2026-10-26 09:51:41:869 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"return_162_manifest","sample":1,"full_transaction_ms":71,"intent_commit_ms":11,"final_commit_ms":43,"writes_count":16,"bytes_written":22877,"tick_delta":1}
+
+[2026-10-26 09:51:42:023 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"return_162_manifest","sample":2,"full_transaction_ms":74,"intent_commit_ms":11,"final_commit_ms":45,"writes_count":16,"bytes_written":23167,"tick_delta":1}
+
+[2026-10-26 09:51:42:171 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"return_162_manifest","sample":3,"full_transaction_ms":71,"intent_commit_ms":11,"final_commit_ms":43,"writes_count":16,"bytes_written":23457,"tick_delta":1}
+
+[2026-10-26 09:51:42:337 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"return_162_manifest","sample":4,"full_transaction_ms":78,"intent_commit_ms":12,"final_commit_ms":48,"writes_count":16,"bytes_written":23747,"tick_delta":1}
+
+[2026-10-26 09:51:42:338 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"workflow_start","population":64,"workflow":"split_overflow_churn"}
+
+[2026-10-26 09:51:42:448 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"split_overflow_churn","sample":0,"full_transaction_ms":51,"intent_commit_ms":12,"final_commit_ms":31,"writes_count":16,"bytes_written":23206,"tick_delta":1}
+
+[2026-10-26 09:51:42:595 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"split_overflow_churn","sample":1,"full_transaction_ms":43,"intent_commit_ms":13,"final_commit_ms":22,"writes_count":17,"bytes_written":20717,"tick_delta":1}
+
+[2026-10-26 09:51:42:746 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"split_overflow_churn","sample":2,"full_transaction_ms":44,"intent_commit_ms":13,"final_commit_ms":23,"writes_count":17,"bytes_written":21820,"tick_delta":1}
+
+[2026-10-26 09:51:42:897 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"split_overflow_churn","sample":3,"full_transaction_ms":45,"intent_commit_ms":13,"final_commit_ms":24,"writes_count":17,"bytes_written":22922,"tick_delta":1}
+
+[2026-10-26 09:51:43:060 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"sample_end","population":64,"workflow":"split_overflow_churn","sample":4,"full_transaction_ms":50,"intent_commit_ms":14,"final_commit_ms":26,"writes_count":17,"bytes_written":24030,"tick_delta":1}
+
+[2026-10-26 09:51:43:078 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"negative_acceptance_start","population":64}
+
+[2026-10-26 09:51:43:199 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"negative_acceptance_end","population":64}
+
+[2026-10-26 09:51:43:200 WARN] [Scripting] [ECONOMY_PERSISTENCE_PROGRESS] {"event":"population_end","population":64,"targets_met":false,"summary":{"full_tx_p50":48,"full_tx_p95":74.9,"full_tx_max":82,"avg_writes":16.873,"avg_bytes":22778.291}}
+
+[2026-10-26 09:51:44:403 WARN] [Scripting] [ECONOMY_RECEIPT] {"protocol":"stage0_cow_persistence_qualification","probe_version":"2.1.0","architecture":"copy_on_write_hierarchical_engine","timestamp":"2026-10-26T09:50:58.772Z","series_id":"main_r3_p64_10100_att28","bundle_sha256":"767c133de78af2fb329a97df07baa4f00ed8b8b2c99cad1dcddcf1876b91dc12","api_availability":{"world":true,"system":true,"CommandPermissionLevel":true,"CustomCommandStatus":true},"dynamic_properties":{"supported":true,"setSuccess":true,"getSuccess":true,"detail":"Dynamic property set and get verified"},"config":{"profiling_mode":"MINIMAL","run_kind":"MAIN","populations":[64],"workflows":["deposit","withdraw","transfer","buy_receipt_restock","job_delivery","job_pickup","lottery_ticket_burn","draw_prize_claim","offline_credit","return_162_manifest","split_overflow_churn"],"samples_per_workflow":5,"total_samples_per_pop":55,"total_samples":55,"warmup_runs":2,"ceilings":{"MAX_SHARD_BYTES":29999,"METADATA_BYTE_CEILING":29999,"MAX_ACCOUNTS":256,"MAX_RECEIPTS_PER_ACCOUNT":20,"MAX_RECEIPT_BYTES":1024,"MAX_UNRESOLVED_LIFECYCLES":1000,"MAX_OPERATIONS":1000,"MAX_RECOVERIES":1000,"MAX_STALLS":20,"BUFFER_SLOTS_PER_STALL":162,"MAX_JOB_SLOTS_PER_STALL":54,"TOTAL_BUFFER_SLOTS_CEILING":3240,"TOTAL_JOB_SLOTS_CEILING":1080,"LOTTERY_TICKETS_PER_ROUND":1280,"LOTTERY_MAX_TICKETS_PER_ACCOUNT":5,"LOTTERY_PROTECTED_CLAIMS_CEILING":128,"LOTTERY_HISTORY_CEILING":50,"PER_ACCOUNT_BYTES_LIMIT":29999},"cow_constants":{"SCHEMA_VERSION":3,"LAYOUT_DISCRIMINATOR":"cow_v1","TARGET_PAGE_BYTES":4096,"MAX_PAGE_CEILING_BYTES":16384,"STRICT_PROPERTY_LIMIT_BYTES":29999,"MAX_SEGMENT_BYTES":4096,"NODE_FANOUT":16,"MAX_TREE_DEPTH":4,"MAX_RECEIPTS_RING":20,"TARGET_TX_P50_MS":15,"TARGET_TX_P95_MS":25,"TARGET_TX_MAX_MS":50,"TARGET_NOTIFICATION_P95_MS":10},"series_id":"main_r3_p64_10100_att28","config_version":"1.0.0","optimization_mask":"10100","optimizations":{"factorA":true,"factorB":false,"factorC":true,"factorD":false,"factorE":false}},"envelope_facts":{"stalls_count":20,"buffer_slots_count":3240,"job_slots_count":1080,"lifecycles_count":1000,"ops_count":1000,"recoveries_count":1000,"tickets_count":1280,"claims_count":128,"history_rounds_count":50,"receipts_per_account":20,"zero_job_slot_overflow":true,"balanced_funds_zero_arbitrary_pad":true},"hash":"9248aba62997b461","checks":{"unicode_byte_checks":true,"descriptor_checksums_verified":true,"dynamic_property_readback_verified":true,"meta_under_30k_ceiling":true,"hierarchical_tree_verified":true,"large_record_segmentation_verified":true,"cow_path_copying_verified":true,"dual_root_gc_verified":true,"receipt_ring_resolution_verified":true,"monetary_conservation_verified":true,"intent_and_final_commits_verified":true,"staged_setup_no_watchdog":true,"incremental_async_boot_verified":true,"all_10_workflows_executed":true,"all_workflows_executed":true,"ticket_negative_acceptance_verified":true},"targets":{"full_transaction_p95_ms":25,"full_transaction_max_ms":50,"notification_p95_ms":10,"zero_watchdog_timeouts":true},"global_max_tx_ms":82,"sample_stats":{"64":{"population":64,"sample_count":55,"workflow_sample_counts":{"deposit":5,"withdraw":5,"transfer":5,"buy_receipt_restock":5,"job_delivery":5,"job_pickup":5,"lottery_ticket_burn":5,"draw_prize_claim":5,"offline_credit":5,"return_162_manifest":5,"split_overflow_churn":5},"full_transaction_ms":[41,37,37,34,35,38,46,39,39,40,41,40,46,41,43,48,50,52,52,59,57,56,57,59,82,45,40,46,43,38,52,52,53,53,55,62,56,56,62,58,41,42,50,45,46,77,71,74,71,78,51,43,44,45,50],"full_transaction":{"count":55,"min":34,"max":82,"p50":48,"p95":74.9,"avg":50.327},"intent_commit_ms":[12,8,8,7,7,9,10,8,9,9,9,10,9,9,10,9,11,11,11,11,11,11,12,13,29,8,7,10,8,7,8,9,8,9,9,13,12,12,13,13,9,10,11,10,11,10,11,11,11,12,12,13,13,13,14],"final_commit_ms":[21,21,21,19,20,21,25,22,22,23,23,22,27,23,25,30,31,32,32,39,37,35,35,36,32,28,24,26,27,23,29,29,31,30,32,39,35,35,39,37,23,23,29,25,25,47,43,45,43,48,31,22,23,24,26],"intent_commit":{"count":55,"min":7,"max":29,"p50":10,"p95":13,"avg":10.545},"final_commit":{"count":55,"min":19,"max":48,"p50":28,"p95":43.6,"avg":29.364},"notification_ms":[0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],"notification":{"count":55,"min":0,"max":1,"p50":0,"p95":0,"avg":0.036},"writes_count":{"count":55,"min":15,"max":22,"p50":16,"p95":20,"avg":16.873},"bytes_written":{"count":55,"min":16238,"max":31302,"p50":22583,"p95":30487.5,"avg":22778.291},"tick_duration":{"count":55,"min":38,"max":83,"p50":50,"p95":75.6,"avg":53.782},"tick_deltas":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"targets_met":false}},"phase_breakdowns":{"64":{"draft_p50":1,"intent_tree_p50":10,"intent_journal_p50":0,"final_tree_p50":27,"final_journal_p50":0,"notification_p50":0,"read_traverse_p50":0,"copy_clone_p50":1,"serialize_hash_p50":0,"publish_readback_p50":0,"meta_publish_readback_p50":0,"journals_p50":0,"invariant_validation_p50":8,"cache_promotion_p50":0,"segmentation_p50":0,"unattributed_residual_p50":0}},"checksum_diagnostic":{"budget_ms":1000,"cases":{"4KiB":{"bytes":4096,"hash":"b25ef95ec4f93735","hashes_match":true,"ref_iters":10,"cand_iters":10,"ref_ms":36,"cand_ms":33,"ref_avg_ms":3.6,"cand_avg_ms":3.3,"speedup_ratio":1.091},"16KiB":{"bytes":16384,"hash":"32fec86caca32de5","hashes_match":true,"ref_iters":10,"cand_iters":10,"ref_ms":138,"cand_ms":112,"ref_avg_ms":13.8,"cand_avg_ms":11.2,"speedup_ratio":1.232},"30KiB":{"bytes":30000,"hash":"bb7ae7554b9126f5","hashes_match":true,"ref_iters":10,"cand_iters":10,"ref_ms":250,"cand_ms":201,"ref_avg_ms":25,"cand_avg_ms":20.1,"speedup_ratio":1.244}}},"clock":{"label":"Date.now_fallback (non-monotonic wall-clock)","isHighRes":false,"isMonotonic":false,"resolutionMs":1},"passed":false,"disclosures":["Profiling mode: mode=MINIMAL, run_kind=MAIN, mask=10100.","Clock disclosure: source=Date.now_fallback (non-monotonic wall-clock), resolution=1ms, monotonic=false. Date.now() fallback quantizes sub-ms phases without universal monotonic guarantee; raw spans clamped >= 0.","Phase coverage accounting isolates pathcopy, serializeHash, segmentation, pagePublishReadback, rootPublishReadback, metaPublishReadback, cachePromotion, and unattributed signed residual rather than pretending sum is exclusive.","Dynamic property readback confirms LevelDB/engine state, NOT a durable OS fsync disk flush.","Copy-On-Write engine: persists only dirty leaves, updated ancestor index nodes, and master root.","Stable pointer econ_meta published LAST with 3-way readback verification (COMMITTED/PROVEN_NOT_PUBLISHED/AMBIGUOUS).","Two complete synchronous commits (INTENT + FINAL) measured end-to-end with zero yields between custody transitions.","Fixture envelope staged in metered batches across ticks outside measured transaction to prevent watchdog timeouts.","Incremental async boot builder executes bounded page/batch steps through leaf & ancestor construction with progress ticks."],"headless_limitations":["No client attached: UI forms cannot be displayed or interactively validated.","Offline-identity and player permissions unproven without authenticating client session.","Headless script execution timing does not include player network synchronization."],"errors":[]}
+

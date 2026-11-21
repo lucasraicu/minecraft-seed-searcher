@@ -1,0 +1,32 @@
+{
+  "artifacts": [
+    {
+      "path": "server-addons/economy/dist/economy_bp.mcpack",
+      "sha256": "c21c1aeed7db10040fd3993482de7b0cab7a1c0eada7d7bbe97082643a9dab89",
+      "assetsMatchSource": true,
+      "bundleMatchesLocalBuild": true
+    },
+    {
+      "path": "server-addons/economy/dist/Central_Bank_Economy_BDS.zip",
+      "sha256": "e7c59f152b030cfc86e82bb29f8bc83890d7b6b31a0a20df7e5310d9bcd3f754",
+      "assetsMatchSource": true,
+      "bundleMatchesLocalBuild": true
+    },
+    {
+      "path": "server-addons/economy/dist/Central_Bank_Economy.mcaddon",
+      "sha256": "f953a34559cf3345da1f102c8c5716c889ce5288ec838a657646bdcaa86a8760",
+      "assetsMatchSource": true,
+      "bundleMatchesLocalBuild": true
+    }
+  ],
+  "bundleSha256": "a918d77d9e945e6c8535b9feb431c7496e6b1b405350caa254e4913b242f79f4",
+  "checkedSourceStillCurrent": false,
+  "changedAfterChecks": [
+    "server-addons/economy/src/core/storage.ts",
+    "server-addons/economy/src/core/engine.ts",
+    "server-addons/economy/src/core/types.ts"
+  ],
+  "qualification": "Local development artifacts only; no native/full financial qualification or deployment",
+  "combatSourceMatchesCheckedSnapshot": true,
+  "provisionalReason": "Other ongoing financial development changed core/storage.ts, engine.ts, types.ts after the passing full test. Do not treat these local artifacts as release-qualified."
+}

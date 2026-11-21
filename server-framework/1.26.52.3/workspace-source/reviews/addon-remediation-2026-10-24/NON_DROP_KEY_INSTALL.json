@@ -1,0 +1,19 @@
+{
+  "scope": "Disposable mobile BDS only",
+  "installed_at": "20261024T235220Z",
+  "backup": "/Users/lucasraicu/Downloads/minecraft-economy-mobile-test-20261024/backup-before-nondrop-key-20261024T235220Z",
+  "script_sha256": "ddae0ed06123e1e87390fae7db340a1c99ae1c764c226762917a8dcfaa056972",
+  "native_api": "@minecraft/server 1.13.0 ItemLockMode.inventory + ItemStack.keepOnDeath",
+  "existing_keys": "upgraded on spawn and existing 5-tick inventory sweep; includes offhand",
+  "new_death_keys": "locked immediately before inventory insertion; offhand keys retained/refreshed",
+  "tests": 44,
+  "manual_mobile_drop_test": "pending",
+  "properties_roles_allowlist": "unchanged",
+  "restart_started_at": "2026-10-24T23:52:20.222894769Z",
+  "runtime_errors": [],
+  "startup": "PASS",
+  "economy_healthy": true,
+  "https_join_status": 200,
+  "vcmc_authenticated_sync": true,
+  "documentation": "https://learn.microsoft.com/en-us/minecraft/creator/priorscriptapi/minecraft/server-1xx/itemlockmode?view=minecraft-bedrock-stable"
+}

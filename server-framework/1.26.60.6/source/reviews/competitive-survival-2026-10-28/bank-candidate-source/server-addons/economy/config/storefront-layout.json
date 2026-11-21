@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "templateSha256": "5485c52236f2f4f0a48471539e24ed97a400f2f7652ef1b739bffcab57eb5f84",
+  "slots": [
+    {
+      "slotId": "left_01",
+      "x": 4,
+      "y": 1,
+      "z": 16,
+      "facing": "east"
+    },
+    {
+      "slotId": "left_02",
+      "x": 4,
+      "y": 1,
+      "z": 17,
+      "facing": "east"
+    },
+    {
+      "slotId": "left_03",
+      "x": 4,
+      "y": 1,
+      "z": 18,
+      "facing": "east"
+    },
+    {
+      "slotId": "left_04",
+      "x": 4,
+      "y": 1,
+      "z": 19,
+      "facing": "east"
+    },
+    {
+      "slotId": "left_05",
+      "x": 4,
+      "y": 1,
+      "z": 20,
+      "facing": "east"
+    },
+    {
+      "slotId": "left_06",
+      "x": 4,
+      "y": 1,
+      "z": 21,
+      "facing": "east"
+    },
+    {
+      "slotId": "left_07",
+      "x": 4,
+      "y": 1,
+      "z": 22,
+      "facing": "east"
+    },
+    {
+      "slotId": "left_08",
+      "x": 4,
+      "y": 1,
+      "z": 23,
+      "facing": "east"
+    },
+    {
+      "slotId": "left_09",
+      "x": 4,
+      "y": 1,
+      "z": 24,
+      "facing": "east"
+    },
+    {
+      "slotId": "left_10",
+      "x": 4,
+      "y": 1,
+      "z": 25,
+      "facing": "east"
+    },
+    {
+      "slotId": "right_01",
+      "x": 30,
+      "y": 1,
+      "z": 16,
+      "facing": "west"
+    },
+    {
+      "slotId": "right_02",
+      "x": 30,
+      "y": 1,
+      "z": 17,
+      "facing": "west"
+    },
+    {
+      "slotId": "right_03",
+      "x": 30,
+      "y": 1,
+      "z": 18,
+      "facing": "west"
+    },
+    {
+      "slotId": "right_04",
+      "x": 30,
+      "y": 1,
+      "z": 19,
+      "facing": "west"
+    },
+    {
+      "slotId": "right_05",
+      "x": 30,
+      "y": 1,
+      "z": 20,
+      "facing": "west"
+    },
+    {
+      "slotId": "right_06",
+      "x": 30,
+      "y": 1,
+      "z": 21,
+      "facing": "west"
+    },
+    {
+      "slotId": "right_07",
+      "x": 30,
+      "y": 1,
+      "z": 22,
+      "facing": "west"
+    },
+    {
+      "slotId": "right_08",
+      "x": 30,
+      "y": 1,
+      "z": 23,
+      "facing": "west"
+    },
+    {
+      "slotId": "right_09",
+      "x": 30,
+      "y": 1,
+      "z": 24,
+      "facing": "west"
+    },
+    {
+      "slotId": "right_10",
+      "x": 30,
+      "y": 1,
+      "z": 25,
+      "facing": "west"
+    }
+  ]
+}

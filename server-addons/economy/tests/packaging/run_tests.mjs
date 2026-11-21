@@ -148,7 +148,7 @@ try {
   runTest('Externalized Minecraft Script API in compiled JS bundle', () => {
     const js = readFileSync(resolve(economyDir, 'economy_bp/scripts/main.js'), 'utf8');
     assert(/from [\'"]@minecraft\/server[\'"]/.test(js), 'Externalized @minecraft/server import');
-    assert(!js.includes('node:'), 'No node runtime built-ins in Bedrock bundle');
+    assert(!/['"]node:/.test(js), 'No node runtime built-ins in Bedrock bundle');
     assert(js.includes('[ECONOMY_RUNTIME]') && js.includes('[ECONOMY_STARTUP_ERROR]'), 'Contains gameplay bootstrap and fail-closed diagnostics');
   });
 

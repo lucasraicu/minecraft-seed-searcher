@@ -1,0 +1,21 @@
+{
+  "container": "minecraft-framework-flat-test-20261027",
+  "bounds": {
+    "min": [
+      -200,
+      4,
+      150
+    ],
+    "max": [
+      -170,
+      14,
+      180
+    ]
+  },
+  "command": "fill -200 4 150 -170 14 180 minecraft:air",
+  "changedBlocksReported": 1945,
+  "userExplicitlyApprovedOverlappingBankBlocks": true,
+  "backupReceipt": "PRE_CLEAR_WORLD_BACKUP.json",
+  "temporaryTickingAreaRemoved": true,
+  "status": "APPLIED"
+}

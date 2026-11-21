@@ -1,0 +1,32 @@
+{
+	"format_version": "1.10.0",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "pntmc:chicken_stalker",
+			"materials": { "default": "entity_alphatest" },
+			"textures": {
+				"default": "textures/pntmcstalkers/stalkers/chickenstalker"
+			},
+			"geometry": {
+				"default": "geometry.pntmc_stalker"
+			},
+			"render_controllers": ["controller.render.default"],
+			"animations": {
+				"look_at_target": "animation.pntmc_stalker.look_at_target",
+				"waddle": "animation.pntmc_stalker.hunterchase"
+			},
+			"scripts": {
+				"scale": "0.5",
+				"animate": [
+					"look_at_target",
+					{ "waddle": "query.modified_move_speed > 0.1" }
+				]
+			},
+			"sound_effects": {
+				"ambient": "mob.chicken.say",
+				"hurt": "mob.chicken.hurt",
+				"death": "mob.chicken.hurt"
+			}
+		}
+	}
+}

@@ -1,0 +1,25 @@
+test_budget_requires_run_and_cleanup_headroom (__main__.HarnessSelfTest.test_budget_requires_run_and_cleanup_headroom) ... ok
+test_correct_bp_path (__main__.HarnessSelfTest.test_correct_bp_path) ... ok
+test_corrupt_budget_is_not_reset (__main__.HarnessSelfTest.test_corrupt_budget_is_not_reset) ... ok
+test_cumulative_budget (__main__.HarnessSelfTest.test_cumulative_budget) ... ok
+test_disposable_root_refuses_bds_binary (__main__.HarnessSelfTest.test_disposable_root_refuses_bds_binary) ... ok
+test_disposable_root_refuses_git_repo (__main__.HarnessSelfTest.test_disposable_root_refuses_git_repo) ... ok
+test_disposable_root_refuses_unmarked_nonempty (__main__.HarnessSelfTest.test_disposable_root_refuses_unmarked_nonempty) ... ok
+test_disposable_root_validation_absolute (__main__.HarnessSelfTest.test_disposable_root_validation_absolute) ... ok
+test_disposable_root_validation_creates_marker (__main__.HarnessSelfTest.test_disposable_root_validation_creates_marker) ... ok
+test_global_lock_acquire_and_release (__main__.HarnessSelfTest.test_global_lock_acquire_and_release) ... ok
+test_global_lock_reentrancy_failure (__main__.HarnessSelfTest.test_global_lock_reentrancy_failure) ... ok
+test_manifest_dependencies (__main__.HarnessSelfTest.test_manifest_dependencies) ... ok
+test_manifest_generation (__main__.HarnessSelfTest.test_manifest_generation) ... ok
+test_missing_receipt_fields (__main__.HarnessSelfTest.test_missing_receipt_fields) ... ok
+test_parse_logs_detects_fatal (__main__.HarnessSelfTest.test_parse_logs_detects_fatal) ... ok
+test_parse_logs_for_receipt_success (__main__.HarnessSelfTest.test_parse_logs_for_receipt_success) ... ok
+test_parse_logs_invalid_json (__main__.HarnessSelfTest.test_parse_logs_invalid_json) ... ok
+test_server_properties_production_survival (__main__.HarnessSelfTest.test_server_properties_production_survival) ... ok
+test_subprocess_limits (__main__.HarnessSelfTest.test_subprocess_limits) ... ok
+test_timeout_cap (__main__.HarnessSelfTest.test_timeout_cap) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.022s
+
+OK

@@ -1,0 +1,71 @@
+{
+  "status": "PASS",
+  "run_id": "e41b5b4985e3",
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "native-grave-round-trip-v1",
+    "status": "PASS",
+    "checks": {
+      "nativeGravePackAcknowledgesAdmission": true,
+      "nativeActualDeathPreservesXpAndGraveItems": true,
+      "nativeActualRespawnRestoresHome": true,
+      "nativeOriginalGraveContentsRecovered": true,
+      "nativeSurvivorAndUnsetSpawnRestore": true
+    },
+    "errors": [],
+    "liveWorldModified": false,
+    "clientFormsQualified": false,
+    "respawn": {
+      "location": {
+        "z": 120.5,
+        "y": 80,
+        "x": 120.5
+      },
+      "spawn": {
+        "z": 120,
+        "y": 80,
+        "x": 132,
+        "dimension": {
+          "id": "minecraft:overworld"
+        }
+      },
+      "xpBefore": 137,
+      "xpAfter": 137
+    }
+  },
+  "errors": [],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 13.87,
+    "cumulative_sec": 6102.15,
+    "cap_sec": 6857.79,
+    "exceeded": false,
+    "campaign_id": "framework-1.26.60.6-migration-v1"
+  },
+  "image": "bedrock-verification-poc:1.26.60.6",
+  "imageMetadata": {
+    "name": "bedrock-verification-poc:1.26.60.6",
+    "id": "sha256:83500bb2c4b8cbd7a1a796fa3ae88b82a3e88264b3ec38973059c594328c64a2",
+    "prefix_verified": true
+  },
+  "bundleSha256": "d4b23f5a27d590a381a17c41b87403403f7776de9e88da3d0e084660af3adeb9",
+  "frozenInputs": {
+    "server-addons/compatibility/vendor/grave/scripts/grave-recovery.js": "63c72e70b4b9e1df2ebe0855ab7d75b7fc8db827589818baf4da792a9c464f9c",
+    "server-addons/economy/tools/bedrock/native_grave_round_trip_probe.js": "cd7c8a4d5d57cfa2934d89a0a0845c06b7f71d0ea5713271e837a36f131e967b"
+  },
+  "phase": "grave",
+  "pairedBackupPath": null,
+  "restoredBackupPath": null,
+  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/migration-2660-grave-87ac3a76",
+  "clientTested": false,
+  "coordinatorSha256": "f2a137c5c1671936b584851096b2eaf790b206f4d4e15ff9d8d410edeac1aef5",
+  "harnessSha256": "5148916134f94dbb22e714281aaf549d278bbc5ab6efd9d1dc940bdc620829bc",
+  "validatorSha256": "10c69a015f8a8498dd82224299964f96382b2238db0b8d02ec12ec77f002f149",
+  "backupHelperSha256": "536cf2c840f31aa87d4a8fa301c143fdda9d84abfa3d0eab39c1aa86ef854037"
+}

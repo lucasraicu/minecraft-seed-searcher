@@ -1,0 +1,13 @@
+Finish the remaining implementation in this repository. Read and follow this complete assignment before editing:
+
+reviews/colosseum-fix-implementation-2026-10-26/GEMINI_REMAINING_IMPLEMENTATION_HANDOFF.md
+
+Also read AGENTS.md, CODEX_HANDOFF.md, and the referenced GEMINI_HANDOFF_CHECKPOINT.json. Reconcile actual source hashes and dirty state. Preserve existing work and coordinate the separate Auction presentation/item owner's exact files.
+
+Use Gemini High reasoning and up to four scoped implementation workers in parallel when their owned paths are independent. Freeze shared interfaces first; one owner alone edits shared finance/schema/engine and one owner integrates production gameplay. Require actual file writes, dependency preflight, meaningful acceptance checks and independent review. No unrestricted permissions, recursive uncontrolled delegation, duplicate jobs, account switching, live deployment, automatic commits or pushes.
+
+Latest priority: accepting a hunt costs2coins PER TARGET and automatically issues an undroppable target-bound compass. Multiple targets require separate fees/compasses. A compass expires only when its bounty is claimed/finally expires or hunter dies; grace pauses tracking. Current singleton free acceptance plus separate paid tracker is obsolete and not yet replaced.
+
+The handoff contains the full confirmed two-session bounty/grace/PvP/streak rules, Daily5c/max5, Saturday Mega draw-or-refund, future fee overflow-to-Treasury, hard21:30 auction close/22:00settlement, personal-gear wear allowance, native failures and remaining284.07seconds of the approved native-test budget. Do not reintroduce older rules or pretend the current passing unit tests prove native/device completion.
+
+Implement and verify ALL listed remaining packages, starting with shared financial correctness and paid multi-target issuance, then actual producers/runtime/menus/claims, native proof and final artifacts. Do not stop after returning another plan or helper-only code. Ask only for a genuinely unresolved consequential decision or required approval, while continuing independent work. Preserve historical evidence and record actual source/build/test/native-budget results. Report unsupported native/client capabilities honestly and keep unsafe features gated. Deliver a reviewable development candidate and exact remaining release blockers; deployment is separate.

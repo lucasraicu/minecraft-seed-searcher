@@ -1,0 +1,44 @@
+NO LOG FILE! - setting up server logging...
+[2026-10-29 01:00:09:420 INFO] Starting Server
+[2026-10-29 01:00:09:420 INFO] Version: 1.26.60.6
+[2026-10-29 01:00:09:420 INFO] Session ID: 1a0e01bd-3c2e-49ea-b902-309c4dfb053e
+[2026-10-29 01:00:09:420 INFO] Build ID: 52886190
+[2026-10-29 01:00:09:420 INFO] Branch: r/26_u6
+[2026-10-29 01:00:09:420 INFO] Commit ID: 41512d4dd85848ccc1661436a414f90f617bb630
+[2026-10-29 01:00:09:420 INFO] Configuration: Publish
+[2026-10-29 01:00:09:421 INFO] Contents of server.properties: {"allow-cheats":"true","content-log-file-enabled":"true","default-player-permission-level":"member","difficulty":"normal","gamemode":"survival","level-name":"Bedrock level","level-seed":"12345","max-players":"10","max-threads":"4","online-mode":"true","player-idle-timeout":"30","server-name":"EconomyVerification","server-port":"19132","server-portv6":"19133","texturepack-required":"false","tick-distance":"4","transport":"nethernet","view-distance":"32","white-list":"false"}
+[2026-10-29 01:00:09:421 INFO] Level Name: Bedrock level
+[2026-10-29 01:00:09:421 INFO] Profiler config ('bootstrap.json') load result: success=1, errorMessage=(null)
+[2026-10-29 01:00:09:423 INFO] No CDN config file found at: cdn_config.json for dedicated server
+[2026-10-29 01:00:09:423 INFO] Game mode: 0 Survival
+[2026-10-29 01:00:09:423 INFO] Difficulty: 2 NORMAL
+[2026-10-29 01:00:09:425 INFO] Content logging to console is enabled.
+[2026-10-29 01:00:09:427 INFO] 
+
+#####################################################
+#                                                   #
+#               LOADING VANILLA WORLD               #
+#                                                   #
+#####################################################
+[2026-10-29 01:00:09:977 INFO] Content logging to disk is enabled. Writing log to: ./ContentLog2026-10-29_01-00-09.txt
+[2026-10-29 01:00:09:978 INFO] Experiment(s) active: gtst
+[2026-10-29 01:00:09:978 INFO] Opening level 'worlds/Bedrock level/db'
+[2026-10-29 01:00:09:979 INFO] Accepting clients on [::]:19132
+[2026-10-29 01:00:10:026 INFO] Pack Stack - [00] §l§7Grave Add-On §rV2.0.8 (id: 0db99973-12b3-4c67-abbb-90e4726e73e1, version: 1.0.0) @ behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1
+[2026-10-29 01:00:10:026 INFO] Pack Stack - [01] Central Bank & Player Economy (id: 8ae1c01d-33d2-41e5-a784-59d51ac4cee3, version: 1.1.0) @ behavior_packs/economy_probe
+[2026-10-29 01:00:11:167 INFO] Signed in to signaling service successfully
+[2026-10-29 01:00:11:306 INFO] Waiting for Minecraft services...
+[2026-10-29 01:00:11:607 INFO] Server started.
+[2026-10-29 01:00:11:607 INFO] ================ TELEMETRY MESSAGE ===================
+[2026-10-29 01:00:11:607 INFO] Server Telemetry is currently not enabled. 
+[2026-10-29 01:00:11:607 INFO] Enabling this telemetry helps us improve the game.
+[2026-10-29 01:00:11:607 INFO] 
+[2026-10-29 01:00:11:607 INFO] To enable this feature, add the line 'emit-server-telemetry=true'
+[2026-10-29 01:00:11:607 INFO] to the server.properties file in the handheld/src-server directory
+[2026-10-29 01:00:11:607 INFO] ======================================================
+[2026-10-29 01:00:13:130 INFO] Player Spawned: TeamFighter0 xuid: , pfid: 
+[2026-10-29 01:00:13:133 INFO] Player Spawned: TeamFighter1 xuid: , pfid: 
+[2026-10-29 01:00:13:135 INFO] Player Spawned: TeamFighter2 xuid: , pfid: 
+[2026-10-29 01:00:13:137 INFO] Player Spawned: TeamFighter3 xuid: , pfid: 
+[2026-10-29 01:00:24:847 WARN] [Scripting] [ECONOMY_RECEIPT]{"probe":"native-installed-arena-2v2-v1","status":"PASS","checks":{"nativePersonalArmorWearsNormally":true,"nativeTeamContinuesAfterFirstDeath":true,"nativeEliminatedRespawnCannotFight":true,"nativeWholeTeamDeathCorrectPayouts":true,"nativeNoWildernessChangesOrDoublePayment":true},"errors":[],"physicalCheckpointInputQualified":false,"scriptedReadiness":true,"countdownBypassed":true,"qualificationFixture":true,"teamCase":"standard","liveWorldModified":false,"armorDamage":1}
+

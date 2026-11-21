@@ -1,0 +1,18 @@
+{
+  "command": [
+    "python3",
+    "server-addons/economy/tools/bedrock/harness.py",
+    "--run",
+    "--root",
+    "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/capability-1",
+    "--bank",
+    "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/economy_bp/structures/bank.mcstructure",
+    "--timeout",
+    "90",
+    "--budget-file",
+    "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/budget.json"
+  ],
+  "exit": 1,
+  "stdout": "{\n  \"status\": \"UNRESOLVED\",\n  \"run_id\": \"d4b37628b9d1\",\n  \"image\": {\n    \"name\": \"bedrock-verification-poc:1.26.52.3\",\n    \"id\": \"sha256:cf479afd0ab8a8bb095f7aa71fd42064cf5ba7aff6c8a8f4f5503aac826511d8\",\n    \"prefix_verified\": true\n  },\n  \"container_started\": true,\n  \"server_started\": false,\n  \"receipt\": null,\n  \"errors\": [\n    \"container_exited_prematurely\",\n    \"log_fatal_pattern: [2026-10-24 09:02:25:661 ERROR] Could not connect to Minecraft services. This is required to accept connections in online mode.\"\n  ],\n  \"headless_limitations\": [\n    \"No client attached: UI forms cannot be displayed or interactively validated.\",\n    \"Player session authentication and offline-identity unproven without client connections.\",\n    \"Structure placement unresolved in unloaded chunks without player presence.\"\n  ],\n  \"budget\": {\n    \"category\": \"automated\",\n    \"charged_sec\": 73.32,\n    \"cumulative_sec\": 73.32,\n    \"cap_sec\": 1800.0,\n    \"exceeded\": false\n  }\n}\n",
+  "stderr": ""
+}

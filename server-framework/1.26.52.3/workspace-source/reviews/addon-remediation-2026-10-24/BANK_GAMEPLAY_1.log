@@ -1,0 +1,900 @@
+TAP version 13
+# [AdminUI] Form canceled (attempt 1/10, reason=UserBusy)
+# [AdminUI] Form canceled (attempt 1/10, reason=UserClosed)
+# [AdminUI] Form canceled (attempt 1/10, reason=UserBusy)
+# [AdminUI] Form canceled (attempt 2/10, reason=UserBusy)
+# [AdminUI] Form canceled (attempt 3/10, reason=UserBusy)
+# [AdminUI] Form canceled (attempt 4/10, reason=UserBusy)
+# [AdminUI] Form canceled (attempt 5/10, reason=UserBusy)
+# [AdminUI] Form canceled (attempt 6/10, reason=UserBusy)
+# [AdminUI] Form canceled (attempt 7/10, reason=UserBusy)
+# [AdminUI] Form canceled (attempt 8/10, reason=UserBusy)
+# [AdminUI] Form canceled (attempt 9/10, reason=UserBusy)
+# [AdminUI] Form canceled (attempt 10/10, reason=UserBusy)
+# [AdminUI] Form canceled (attempt 1/10, reason=UserBusy)
+# [AdminUI] Form canceled (attempt 1/10, reason=UserBusy)
+# [ECONOMY_ADMIN] Menu failed: Form transport unavailable
+# [ECONOMY_ADMIN] Placement blocked: Footprint survey rejected: Vault volume obstructed by minecraft:sand at (168, 61, 43). Manual vault preparation required.
+# [ECONOMY_ADMIN] Action failed: Diagnostics unavailable
+# Subtest: admin entry retries a busy client and then opens the menu
+ok 1 - admin entry retries a busy client and then opens the menu
+  ---
+  duration_ms: 4.591227
+  ...
+# Subtest: admin entry respects an intentional close without retrying
+ok 2 - admin entry respects an intentional close without retrying
+  ---
+  duration_ms: 0.515391
+  ...
+# Subtest: admin entry bounds busy retries and reports timeout
+ok 3 - admin entry bounds busy retries and reports timeout
+  ---
+  duration_ms: 1.022571
+  ...
+# Subtest: admin entry stops if operator permission is removed during retry
+ok 4 - admin entry stops if operator permission is removed during retry
+  ---
+  duration_ms: 0.618201
+  ...
+# Subtest: admin entry releases its session if the player disconnects
+ok 5 - admin entry releases its session if the player disconnects
+  ---
+  duration_ms: 1.502639
+  ...
+# Subtest: admin entry reports transport errors and releases its session
+ok 6 - admin entry reports transport errors and releases its session
+  ---
+  duration_ms: 0.838741
+  ...
+# Subtest: admin entry rechecks permission after the client responds
+ok 7 - admin entry rechecks permission after the client responds
+  ---
+  duration_ms: 0.408473
+  ...
+# Subtest: placement survey rejection reports the obstruction and cannot reach placement confirmation
+ok 8 - placement survey rejection reports the obstruction and cannot reach placement confirmation
+  ---
+  duration_ms: 1.169432
+  ...
+# Subtest: unexpected submenu failure reports the action error instead of telling the operator to close chat
+ok 9 - unexpected submenu failure reports the action error instead of telling the operator to close chat
+  ---
+  duration_ms: 1.312506
+  ...
+# Subtest: Admin Recovery Gateway & Audit Tests
+    # Subtest: chunkText bounds slices to <= 1800 characters
+    ok 1 - chunkText bounds slices to <= 1800 characters
+      ---
+      duration_ms: 2.070141
+      ...
+    # Subtest: readAuditRecords and appendAuditRecord enforce 100 bounded FIFO
+    ok 2 - readAuditRecords and appendAuditRecord enforce 100 bounded FIFO
+      ---
+      duration_ms: 14.67406
+      ...
+    # Subtest: rejects non-operator immediately on openRecoveryTools
+    ok 3 - rejects non-operator immediately on openRecoveryTools
+      ---
+      duration_ms: 0.530368
+      ...
+    # Subtest: rejects fenced operations when bank maintenance mode is OFF
+    ok 4 - rejects fenced operations when bank maintenance mode is OFF
+      ---
+      duration_ms: 0.598503
+      ...
+    # Subtest: aborts fenced reconciliation if operator permissions drop mid-form
+    ok 5 - aborts fenced reconciliation if operator permissions drop mid-form
+      ---
+      duration_ms: 0.772997
+      ...
+    # Subtest: rejects reconciliation if reason is insufficient (< 8 chars)
+    ok 6 - rejects reconciliation if reason is insufficient (< 8 chars)
+      ---
+      duration_ms: 0.378006
+      ...
+    # Subtest: cancels reconciliation cleanly with zero mutation on abort
+    ok 7 - cancels reconciliation cleanly with zero mutation on abort
+      ---
+      duration_ms: 0.546144
+      ...
+    # Subtest: fails closed if audit storage throws before mutation
+    ok 8 - fails closed if audit storage throws before mutation
+      ---
+      duration_ms: 0.641242
+      ...
+    # Subtest: commits fenced reconciliation and logs ATTEMPTED and COMMITTED records
+    ok 9 - commits fenced reconciliation and logs ATTEMPTED and COMMITTED records
+      ---
+      duration_ms: 1.442001
+      ...
+    # Subtest: milestone \#8 rejects if account lacks hasListedBefore + pending
+    ok 10 - milestone \#8 rejects if account lacks hasListedBefore + pending
+      ---
+      duration_ms: 0.839493
+      ...
+    # Subtest: milestone \#8 executes and sends request to BA when proof and pending present
+    ok 11 - milestone \#8 executes and sends request to BA when proof and pending present
+      ---
+      duration_ms: 0.536042
+      ...
+    # Subtest: milestone \#2/\#4/\#6 dispatches awardVerifiedMilestone with Request sent to BA
+    ok 12 - milestone \#2/\#4/\#6 dispatches awardVerifiedMilestone with Request sent to BA
+      ---
+      duration_ms: 0.458597
+      ...
+    1..12
+ok 10 - Admin Recovery Gateway & Audit Tests
+  ---
+  duration_ms: 25.646939
+  type: 'suite'
+  ...
+# [ECONOMY_COMMANDS] chat aliases subscribed
+# [ECONOMY_ADMIN] chat received
+# [ECONOMY_ADMIN] route=chat operator=false
+# [ECONOMY_COMMANDS] chat aliases subscribed
+# [ECONOMY_ADMIN] chat received
+# [ECONOMY_ADMIN] route=chat operator=false
+# Subtest: failed balance cannot display zero or open teller transaction choices
+ok 11 - failed balance cannot display zero or open teller transaction choices
+  ---
+  duration_ms: 3.451297
+  ...
+# Subtest: native balance command reports account failure
+ok 12 - native balance command reports account failure
+  ---
+  duration_ms: 0.722675
+  ...
+# Subtest: chat aliases preserve unrelated text and enforce admin permission
+ok 13 - chat aliases preserve unrelated text and enforce admin permission
+  ---
+  duration_ms: 2.076087
+  ...
+# Subtest: chat aliases capture the sender before leaving the before-event callback
+ok 14 - chat aliases capture the sender before leaving the before-event callback
+  ---
+  duration_ms: 0.70156
+  ...
+# Subtest: Back to Teller reloads the menu and releases its session after cancellation
+ok 15 - Back to Teller reloads the menu and releases its session after cancellation
+  ---
+  duration_ms: 23.928798
+  ...
+# Subtest: leaderboard account details return to the selected page without exposing account IDs
+not ok 16 - leaderboard account details return to the selected page without exposing account IDs
+  ---
+  duration_ms: 5.100438
+  location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/audit_regressions_test.cjs:4982:27'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /Holder 10/. Input:
+    
+    '§eAccount Wealth Breakdown\n' +
+      '\n' +
+      '§7Holder: §fHolder 9\n' +
+      '§7Standing: §eRank #1 §7of §f11\n' +
+      '§7Balance: §6NaN coins\n' +
+      '§7Diamond Equivalent: §bNaN diamonds\n' +
+      '§7Economy Share: §a0.0%\n' +
+      '\n' +
+      '§7Central Reserve Context:\n' +
+      '§7Circulating Supply: §6NaN coins\n' +
+      '§7Reserve Diamonds: §bNaN diamonds\n' +
+      '§7Active Market Lots: §f0'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    §eAccount Wealth Breakdown
+    
+    §7Holder: §fHolder 9
+    §7Standing: §eRank #1 §7of §f11
+    §7Balance: §6NaN coins
+    §7Diamond Equivalent: §bNaN diamonds
+    §7Economy Share: §a0.0%
+    
+    §7Central Reserve Context:
+    §7Circulating Supply: §6NaN coins
+    §7Reserve Diamonds: §bNaN diamonds
+    §7Active Market Lots: §f0
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/audit_regressions_test.cjs:5002:27)
+    async Test.run (node:internal/test_runner/test:797:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# [ServerMilestones] setDynamicProperty unavailable on player p1. Milestone 'server_milestones:open_for_business' retained in memory only.
+# [ServerMilestones] setDynamicProperty unavailable on player p1. Milestone 'server_milestones:open_for_business' retained in memory only.
+# [ServerMilestones] setDynamicProperty unavailable on player p1. Milestone 'server_milestones:open_for_business' retained in memory only.
+# [ServerMilestones] setDynamicProperty unavailable on player p1. Milestone 'server_milestones:welcome_to_smp' retained in memory only.
+# Subtest: BAClient - chunks SERVER_MILESTONES_DEFINITIONS (>1800 chars) using ~key:i/total:part <=2048 chars
+ok 17 - BAClient - chunks SERVER_MILESTONES_DEFINITIONS (>1800 chars) using ~key:i/total:part <=2048 chars
+  ---
+  duration_ms: 2.802395
+  ...
+# Subtest: BAClient - huge single advancement (>2000 chars) splits into finite chunks <=2048
+ok 18 - BAClient - huge single advancement (>2000 chars) splits into finite chunks <=2048
+  ---
+  duration_ms: 0.432362
+  ...
+# Subtest: BAClient - payload requiring >512 chunks is refused with explicit error
+ok 19 - BAClient - payload requiring >512 chunks is refused with explicit error
+  ---
+  duration_ms: 5.624854
+  ...
+# Subtest: BAClient - failed script event send aborts transmission without fake granting
+ok 20 - BAClient - failed script event send aborts transmission without fake granting
+  ---
+  duration_ms: 0.315432
+  ...
+# Subtest: ServerMilestonesCompanion - awardMilestone8 RETAINS firstListingMilestonePending until confirmed
+ok 21 - ServerMilestonesCompanion - awardMilestone8 RETAINS firstListingMilestonePending until confirmed
+  ---
+  duration_ms: 0.882294
+  ...
+# Subtest: ServerMilestonesCompanion - missing BA or failed send retains firstListingMilestonePending
+ok 22 - ServerMilestonesCompanion - missing BA or failed send retains firstListingMilestonePending
+  ---
+  duration_ms: 0.236243
+  ...
+# Subtest: ServerMilestonesCompanion - matching ba:completed clears pending flag ONCE and sends message
+ok 23 - ServerMilestonesCompanion - matching ba:completed clears pending flag ONCE and sends message
+  ---
+  duration_ms: 1.910365
+  ...
+# Subtest: ServerMilestonesCompanion - duplicate ba:completed ACK does not toast player twice
+ok 24 - ServerMilestonesCompanion - duplicate ba:completed ACK does not toast player twice
+  ---
+  duration_ms: 0.509413
+  ...
+# Subtest: ServerMilestonesCompanion - ba:ready triggers re-registration and retries pending players after tick delay
+ok 25 - ServerMilestonesCompanion - ba:ready triggers re-registration and retries pending players after tick delay
+  ---
+  duration_ms: 0.639377
+  ...
+# Subtest: ServerMilestonesCompanion - mismatched playerId despite matching name is ignored
+ok 26 - ServerMilestonesCompanion - mismatched playerId despite matching name is ignored
+  ---
+  duration_ms: 0.41327
+  ...
+# Subtest: ServerMilestonesCompanion - malformed or invalid JSON in ba:completed is handled safely
+ok 27 - ServerMilestonesCompanion - malformed or invalid JSON in ba:completed is handled safely
+  ---
+  duration_ms: 0.513253
+  ...
+# Subtest: ServerMilestonesCompanion - reconcilePendingMilestone8 denies Member but permits Operator with proof
+ok 28 - ServerMilestonesCompanion - reconcilePendingMilestone8 denies Member but permits Operator with proof
+  ---
+  duration_ms: 0.33112
+  ...
+# Subtest: ServerMilestonesCompanion - unregistered external script event prefix never grants
+ok 29 - ServerMilestonesCompanion - unregistered external script event prefix never grants
+  ---
+  duration_ms: 0.268002
+  ...
+# Subtest: ServerMilestonesCompanion - forged player-source event without server verification is rejected
+ok 30 - ServerMilestonesCompanion - forged player-source event without server verification is rejected
+  ---
+  duration_ms: 0.349726
+  ...
+# Subtest: ServerMilestonesCompanion - actual sleep night observed grants night_owl even if awake at dawn
+ok 31 - ServerMilestonesCompanion - actual sleep night observed grants night_owl even if awake at dawn
+  ---
+  duration_ms: 0.788111
+  ...
+# Subtest: ServerMilestonesCompanion - bed tap without actual sleep does not grant night_owl at dawn
+ok 32 - ServerMilestonesCompanion - bed tap without actual sleep does not grant night_owl at dawn
+  ---
+  duration_ms: 0.67763
+  ...
+# Subtest: ServerMilestonesCompanion - interaction with bedrock or daytime bed interaction does not grant night_owl
+ok 33 - ServerMilestonesCompanion - interaction with bedrock or daytime bed interaction does not grant night_owl
+  ---
+  duration_ms: 0.451631
+  ...
+# Subtest: ServerMilestonesCompanion - player who left sleep long before dawn does not grant night_owl
+ok 34 - ServerMilestonesCompanion - player who left sleep long before dawn does not grant night_owl
+  ---
+  duration_ms: 0.485718
+  ...
+# Subtest: ServerMilestonesCompanion - duplicate poll at dawn does not grant night_owl multiple times
+ok 35 - ServerMilestonesCompanion - duplicate poll at dawn does not grant night_owl multiple times
+  ---
+  duration_ms: 0.378473
+  ...
+# Subtest: proximity awards throttle until acknowledgement and respect both border axes
+ok 36 - proximity awards throttle until acknowledgement and respect both border axes
+  ---
+  duration_ms: 1.013824
+  ...
+# Subtest: sleep waiting more than 20 seconds retains actual sleeper until dawn
+ok 37 - sleep waiting more than 20 seconds retains actual sleeper until dawn
+  ---
+  duration_ms: 0.584224
+  ...
+# Subtest: trusted milestone completion persists and suppresses reconnect/restart proximity retry
+ok 38 - trusted milestone completion persists and suppresses reconnect/restart proximity retry
+  ---
+  duration_ms: 0.352553
+  ...
+# Subtest: blocked recovery review flow
+    # Subtest: aborts when player is not an operator before review
+    ok 1 - aborts when player is not an operator before review
+      ---
+      duration_ms: 1.91823
+      ...
+    # Subtest: aborts when operator permission is lost after await
+    ok 2 - aborts when operator permission is lost after await
+      ---
+      duration_ms: 0.641577
+      ...
+    # Subtest: cancels cleanly with zero engine calls when modal is canceled
+    ok 3 - cancels cleanly with zero engine calls when modal is canceled
+      ---
+      duration_ms: 0.263524
+      ...
+    # Subtest: refuses review when action is not explicitly chosen
+    ok 4 - refuses review when action is not explicitly chosen
+      ---
+      duration_ms: 0.373291
+      ...
+    # Subtest: refuses review when reason is shorter than 16 characters
+    ok 5 - refuses review when reason is shorter than 16 characters
+      ---
+      duration_ms: 1.317006
+      ...
+    # Subtest: refuses review when physical untouched escrow checkbox is false
+    ok 6 - refuses review when physical untouched escrow checkbox is false
+      ---
+      duration_ms: 0.290027
+      ...
+    # Subtest: refuses review when duplicate delivery confirmation checkbox is false
+    ok 7 - refuses review when duplicate delivery confirmation checkbox is false
+      ---
+      duration_ms: 0.280464
+      ...
+    # Subtest: refuses REJECT writeoff when irreversible entitlement loss is not confirmed
+    ok 8 - refuses REJECT writeoff when irreversible entitlement loss is not confirmed
+      ---
+      duration_ms: 0.262123
+      ...
+    # Subtest: refuses APPROVE when escrowSlotKey is empty before any effects
+    ok 9 - refuses APPROVE when escrowSlotKey is empty before any effects
+      ---
+      duration_ms: 0.478774
+      ...
+    # Subtest: refuses review when bank maintenance is off
+    ok 10 - refuses review when bank maintenance is off
+      ---
+      duration_ms: 0.379396
+      ...
+    # Subtest: refuses review when any vault container is unloaded or size !== 27
+    ok 11 - refuses review when any vault container is unloaded or size !== 27
+      ---
+      duration_ms: 0.27207
+      ...
+    # Subtest: aborts when incident record changes during await
+    ok 12 - aborts when incident record changes during await
+      ---
+      duration_ms: 0.309685
+      ...
+    # Subtest: refuses action before engine call when audit record write fails
+    ok 13 - refuses action before engine call when audit record write fails
+      ---
+      duration_ms: 0.548453
+      ...
+    # Subtest: executes valid APPROVE with actual actor ID and COMMITTED audit
+    ok 14 - executes valid APPROVE with actual actor ID and COMMITTED audit
+      ---
+      duration_ms: 1.212108
+      ...
+    # Subtest: executes REJECT without false physical attestations and retains COMMITTED audit
+    ok 15 - executes REJECT without false physical attestations and retains COMMITTED audit
+      ---
+      duration_ms: 0.449553
+      ...
+    # Subtest: reports core engine error truthfully without claiming delivered
+    ok 16 - reports core engine error truthfully without claiming delivered
+      ---
+      duration_ms: 0.437587
+      ...
+    1..16
+ok 39 - blocked recovery review flow
+  ---
+  duration_ms: 11.62134
+  type: 'suite'
+  ...
+# Subtest: Gateway Staleness & Concurrency
+    # Subtest: should reject purchase when lot revision changes between form open and commit (reprice race)
+    ok 1 - should reject purchase when lot revision changes between form open and commit (reprice race)
+      ---
+      duration_ms: 10.377998
+      ...
+    # Subtest: should reject purchase when expectedPrice differs even if revision is omitted
+    ok 2 - should reject purchase when expectedPrice differs even if revision is omitted
+      ---
+      duration_ms: 1.573112
+      ...
+    # Subtest: should fail cleanly when selected item slot is moved across await before synchronous listLot
+    ok 3 - should fail cleanly when selected item slot is moved across await before synchronous listLot
+      ---
+      duration_ms: 2.215352
+      ...
+    1..3
+ok 40 - Gateway Staleness & Concurrency
+  ---
+  duration_ms: 15.745071
+  type: 'suite'
+  ...
+# Subtest: Milestones Review Factual Corrections
+    # Subtest: should distinguish actual bed blocks from bedrock
+    ok 1 - should distinguish actual bed blocks from bedrock
+      ---
+      duration_ms: 1.114754
+      ...
+    # Subtest: should require explicit voice link proof rather than indiscriminate vcmc:* prefix
+    ok 2 - should require explicit voice link proof rather than indiscriminate vcmc:* prefix
+      ---
+      duration_ms: 0.197476
+      ...
+    1..2
+ok 41 - Milestones Review Factual Corrections
+  ---
+  duration_ms: 2.700921
+  type: 'suite'
+  ...
+# Subtest: Permissions & Command Origins
+    # Subtest: should register all commands with cheatsRequired: false
+    ok 1 - should register all commands with cheatsRequired: false
+      ---
+      duration_ms: 2.926464
+      ...
+    # Subtest: should reject administrative commands when player is not an Operator
+    ok 2 - should reject administrative commands when player is not an Operator
+      ---
+      duration_ms: 0.870198
+      ...
+    # Subtest: should allow administrative commands when player IS an Operator
+    ok 3 - should allow administrative commands when player IS an Operator
+      ---
+      duration_ms: 23.589507
+      ...
+    # Subtest: should allow administrative commands from Server (Console) origin
+    ok 4 - should allow administrative commands from Server (Console) origin
+      ---
+      duration_ms: 0.779451
+      ...
+    # Subtest: should enforce give/take amounts to be positive integer multiples of 10 coins
+    ok 5 - should enforce give/take amounts to be positive integer multiples of 10 coins
+      ---
+      duration_ms: 2.571568
+      ...
+    1..5
+ok 42 - Permissions & Command Origins
+  ---
+  duration_ms: 33.589112
+  type: 'suite'
+  ...
+# Subtest: invalid stall name retains draft until correction and makes one claim
+ok 43 - invalid stall name retains draft until correction and makes one claim
+  ---
+  duration_ms: 2.610097
+  ...
+# Subtest: unaffordable lot never opens a negative-balance purchase confirmation
+ok 44 - unaffordable lot never opens a negative-balance purchase confirmation
+  ---
+  duration_ms: 0.786944
+  ...
+# Subtest: assertopaqueaccountUUID: claim stall passes exact opaque account UUID to engine boundary
+ok 45 - assertopaqueaccountUUID: claim stall passes exact opaque account UUID to engine boundary
+  ---
+  duration_ms: 0.295124
+  ...
+# Subtest: swappeditem: rejects listing when item in slot is swapped before confirmation
+not ok 46 - swappeditem: rejects listing when item in slot is swapped before confirmation
+  ---
+  duration_ms: 0.872396
+  location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs:1003:30'
+  failureType: 'testCodeFailure'
+  error: 'platform.engine.getConfig is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    handleOwnerMenu (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs:347:66)
+    handleStallInteraction (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs:285:13)
+    TestContext.<anonymous> (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs:1040:9)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: unchangedlistingactualenginecall: unstackable items (tools/books/maps) are listed with actual opaque stack without rejection
+not ok 47 - unchangedlistingactualenginecall: unstackable items (tools/books/maps) are listed with actual opaque stack without rejection
+  ---
+  duration_ms: 0.403022
+  location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs:1044:30'
+  failureType: 'testCodeFailure'
+  error: 'platform.engine.getConfig is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    handleOwnerMenu (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs:347:66)
+    handleStallInteraction (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs:285:13)
+    TestContext.<anonymous> (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs:1082:9)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: walkawayclaim: rejects claim when player walks away (>8 blocks) before confirmation
+ok 48 - walkawayclaim: rejects claim when player walks away (>8 blocks) before confirmation
+  ---
+  duration_ms: 0.398467
+  ...
+# Subtest: walkawaybuy: rejects purchase when buyer walks away (>8 blocks) before purchase confirmation
+ok 49 - walkawaybuy: rejects purchase when buyer walks away (>8 blocks) before purchase confirmation
+  ---
+  duration_ms: 0.356275
+  ...
+# Subtest: rejectbalancechanges: rejects purchase when buyer coins drop below lot price after modal await
+ok 50 - rejectbalancechanges: rejects purchase when buyer coins drop below lot price after modal await
+  ---
+  duration_ms: 0.361582
+  ...
+# Subtest: guardselfpurchase: rejects buyer purchase if buyer is stall owner
+not ok 51 - guardselfpurchase: rejects buyer purchase if buyer is stall owner
+  ---
+  duration_ms: 0.501283
+  location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs:1156:30'
+  failureType: 'testCodeFailure'
+  error: 'platform.engine.getConfig is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    handleOwnerMenu (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs:347:66)
+    handleStallInteraction (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs:285:13)
+    TestContext.<anonymous> (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs:1176:9)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: allowreadonlycatalogduringmaintenance: allows buyer catalog browsing during maintenance but blocks purchase mutation
+ok 52 - allowreadonlycatalogduringmaintenance: allows buyer catalog browsing during maintenance but blocks purchase mutation
+  ---
+  duration_ms: 0.471301
+  ...
+# Subtest: Teller UI Gateway & Single Inventory Effect Regression Suite
+    # Subtest: executes deposit with exactly ONE inventory effect inside core engine, zero direct gateway removal
+    not ok 1 - executes deposit with exactly ONE inventory effect inside core engine, zero direct gateway removal
+      ---
+      duration_ms: 25.782045
+      location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:887:27'
+      failureType: 'testCodeFailure'
+      error: "Cannot read properties of undefined (reading 'toLocaleString')"
+      code: 'ERR_TEST_FAILURE'
+      name: 'TypeError'
+      stack: |-
+        openTellerMenu (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:382:48)
+        TestContext.<anonymous> (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:909:11)
+        Test.runInAsyncScope (node:async_hooks:206:9)
+        Test.run (node:internal/test_runner/test:796:25)
+        async Promise.all (index 0)
+        async Suite.run (node:internal/test_runner/test:1135:7)
+        async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+      ...
+    # Subtest: executes withdrawal with exactly ONE inventory effect inside core engine, zero direct gateway addition
+    not ok 2 - executes withdrawal with exactly ONE inventory effect inside core engine, zero direct gateway addition
+      ---
+      duration_ms: 0.682052
+      location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:915:27'
+      failureType: 'testCodeFailure'
+      error: "Cannot read properties of undefined (reading 'toLocaleString')"
+      code: 'ERR_TEST_FAILURE'
+      name: 'TypeError'
+      stack: |-
+        openTellerMenu (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:382:48)
+        TestContext.<anonymous> (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:937:11)
+        Test.runInAsyncScope (node:async_hooks:206:9)
+        Test.run (node:internal/test_runner/test:796:25)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:526:7)
+      ...
+    # Subtest: aborts deposit without engine call when bank proximity/canMutate flips after confirmation await
+    not ok 3 - aborts deposit without engine call when bank proximity/canMutate flips after confirmation await
+      ---
+      duration_ms: 0.680462
+      location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:943:27'
+      failureType: 'testCodeFailure'
+      error: "Cannot read properties of undefined (reading 'toLocaleString')"
+      code: 'ERR_TEST_FAILURE'
+      name: 'TypeError'
+      stack: |-
+        openTellerMenu (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:382:48)
+        TestContext.<anonymous> (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:976:13)
+        Test.runInAsyncScope (node:async_hooks:206:9)
+        Test.run (node:internal/test_runner/test:796:25)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:526:7)
+      ...
+    # Subtest: suppresses success dialog and reports operational error when core engine rejects deposit
+    not ok 4 - suppresses success dialog and reports operational error when core engine rejects deposit
+      ---
+      duration_ms: 0.506242
+      location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:987:27'
+      failureType: 'testCodeFailure'
+      error: "Cannot read properties of undefined (reading 'toLocaleString')"
+      code: 'ERR_TEST_FAILURE'
+      name: 'TypeError'
+      stack: |-
+        openTellerMenu (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:382:48)
+        TestContext.<anonymous> (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:1009:11)
+        Test.runInAsyncScope (node:async_hooks:206:9)
+        Test.run (node:internal/test_runner/test:796:25)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:526:7)
+      ...
+    # Subtest: blocks remote bank card request immediately when player is outside active teller bounds
+    not ok 5 - blocks remote bank card request immediately when player is outside active teller bounds
+      ---
+      duration_ms: 1.586231
+      location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:1017:27'
+      failureType: 'testCodeFailure'
+      error: "Cannot read properties of undefined (reading 'toLocaleString')"
+      code: 'ERR_TEST_FAILURE'
+      name: 'TypeError'
+      stack: |-
+        openTellerMenu (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:382:48)
+        TestContext.<anonymous> (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:1036:11)
+        Test.runInAsyncScope (node:async_hooks:206:9)
+        Test.run (node:internal/test_runner/test:796:25)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:526:7)
+      ...
+    # Subtest: handles full inventory during card issuance without leaving orphaned drops or stale cooldown
+    not ok 6 - handles full inventory during card issuance without leaving orphaned drops or stale cooldown
+      ---
+      duration_ms: 0.471813
+      location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:1043:27'
+      failureType: 'testCodeFailure'
+      error: "Cannot read properties of undefined (reading 'toLocaleString')"
+      code: 'ERR_TEST_FAILURE'
+      name: 'TypeError'
+      stack: |-
+        openTellerMenu (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:382:48)
+        TestContext.<anonymous> (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:1063:11)
+        Test.runInAsyncScope (node:async_hooks:206:9)
+        Test.run (node:internal/test_runner/test:796:25)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:526:7)
+      ...
+    # Subtest: demonstrates SessionManager prevents concurrent forms and cleans up on terminal error
+    ok 7 - demonstrates SessionManager prevents concurrent forms and cleans up on terminal error
+      ---
+      duration_ms: 0.387857
+      ...
+    1..7
+not ok 53 - Teller UI Gateway & Single Inventory Effect Regression Suite
+  ---
+  duration_ms: 31.892872
+  type: 'suite'
+  location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:883:31'
+  failureType: 'subtestsFailed'
+  error: '6 subtests failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: Validation & Session Management
+    # Subtest: validateIntegerText
+        # Subtest: should accept valid positive integers within range
+        ok 1 - should accept valid positive integers within range
+          ---
+          duration_ms: 1.390774
+          ...
+        # Subtest: should accept boundary values (min and max)
+        ok 2 - should accept boundary values (min and max)
+          ---
+          duration_ms: 0.319759
+          ...
+        # Subtest: should reject parseInt truncation (e.g. '12abc', '100coins')
+        ok 3 - should reject parseInt truncation (e.g. '12abc', '100coins')
+          ---
+          duration_ms: 0.293874
+          ...
+        # Subtest: should reject decimals and floating point numbers
+        ok 4 - should reject decimals and floating point numbers
+          ---
+          duration_ms: 0.174141
+          ...
+        # Subtest: should reject negative numbers and signs
+        ok 5 - should reject negative numbers and signs
+          ---
+          duration_ms: 0.161935
+          ...
+        # Subtest: should reject empty, whitespace, null, or undefined inputs
+        ok 6 - should reject empty, whitespace, null, or undefined inputs
+          ---
+          duration_ms: 1.295784
+          ...
+        # Subtest: should reject numbers outside bounds
+        ok 7 - should reject numbers outside bounds
+          ---
+          duration_ms: 0.250038
+          ...
+        1..7
+    ok 1 - validateIntegerText
+      ---
+      duration_ms: 4.978767
+      type: 'suite'
+      ...
+    # Subtest: sanitizeDisplayName
+        # Subtest: should strip formatting codes (§)
+        ok 1 - should strip formatting codes (§)
+          ---
+          duration_ms: 0.397253
+          ...
+        # Subtest: should strip control characters and trim whitespace
+        ok 2 - should strip control characters and trim whitespace
+          ---
+          duration_ms: 0.252487
+          ...
+        # Subtest: should enforce maximum character limit
+        ok 3 - should enforce maximum character limit
+          ---
+          duration_ms: 0.219484
+          ...
+        1..3
+    ok 2 - sanitizeDisplayName
+      ---
+      duration_ms: 1.279727
+      type: 'suite'
+      ...
+    # Subtest: SessionManager
+        # Subtest: should acquire session and block concurrent sessions for the same player
+        ok 1 - should acquire session and block concurrent sessions for the same player
+          ---
+          duration_ms: 0.422001
+          ...
+        1..1
+    ok 3 - SessionManager
+      ---
+      duration_ms: 0.620477
+      type: 'suite'
+      ...
+    # Subtest: isPlayerInProximity
+        # Subtest: should return true when player is within max distance and same dimension
+        ok 1 - should return true when player is within max distance and same dimension
+          ---
+          duration_ms: 0.289464
+          ...
+        # Subtest: should return false when player is too far or in a different dimension
+        ok 2 - should return false when player is too far or in a different dimension
+          ---
+          duration_ms: 0.191768
+          ...
+        1..2
+    ok 4 - isPlayerInProximity
+      ---
+      duration_ms: 0.725392
+      type: 'suite'
+      ...
+    1..4
+ok 54 - Validation & Session Management
+  ---
+  duration_ms: 8.694135
+  type: 'suite'
+  ...
+# Subtest: Vendor Milestone Bridges Consumer Tests
+    # Subtest: Milestone \#2: Loud and Clear (voice_linked)
+        # Subtest: verifies valid linked player with dynamic property
+        ok 1 - verifies valid linked player with dynamic property
+          ---
+          duration_ms: 1.418449
+          ...
+        # Subtest: rejects if dynamic property vcmc:account_linked is false or missing
+        ok 2 - rejects if dynamic property vcmc:account_linked is false or missing
+          ---
+          duration_ms: 0.300539
+          ...
+        # Subtest: rejects invalid payload, status, forged player ID, or invalid player
+        ok 3 - rejects invalid payload, status, forged player ID, or invalid player
+          ---
+          duration_ms: 0.278303
+          ...
+        1..3
+    ok 1 - Milestone \#2: Loud and Clear (voice_linked)
+      ---
+      duration_ms: 2.756244
+      type: 'suite'
+      ...
+    # Subtest: Milestone \#4: Homestead (staking_your_claim)
+        # Subtest: verifies owner sleeping in bed > 200m from bank centroid inside OW border
+        ok 1 - verifies owner sleeping in bed > 200m from bank centroid inside OW border
+          ---
+          duration_ms: 0.490208
+          ...
+        # Subtest: rejects expired or future timestamp
+        ok 2 - rejects expired or future timestamp
+          ---
+          duration_ms: 0.216807
+          ...
+        # Subtest: rejects forged player ID, forged owner name, or not sleeping
+        ok 3 - rejects forged player ID, forged owner name, or not sleeping
+          ---
+          duration_ms: 1.353659
+          ...
+        # Subtest: rejects distance <= 200m from bank centroid, player > 3m from bed, or outside OW border
+        ok 4 - rejects distance <= 200m from bank centroid, player > 3m from bed, or outside OW border
+          ---
+          duration_ms: 0.242007
+          ...
+        1..4
+    ok 2 - Milestone \#4: Homestead (staking_your_claim)
+      ---
+      duration_ms: 2.706107
+      type: 'suite'
+      ...
+    # Subtest: Milestone \#6: Bounced Back (bounced_back)
+        # Subtest: verifies safe Overworld border repulsion from 1024.1 outside to inside
+        ok 1 - verifies safe Overworld border repulsion from 1024.1 outside to inside
+          ---
+          duration_ms: 0.456144
+          ...
+        # Subtest: verifies safe Nether border repulsion with negative center floor(cx/8)
+        ok 2 - verifies safe Nether border repulsion with negative center floor(cx/8)
+          ---
+          duration_ms: 0.412705
+          ...
+        # Subtest: rejects center mismatch, halfSize mismatch, non-finite coords, or wrong dimension
+        ok 3 - rejects center mismatch, halfSize mismatch, non-finite coords, or wrong dimension
+          ---
+          duration_ms: 0.380472
+          ...
+        # Subtest: rejects if from was not outside, to was not inside, or current loc not inside
+        ok 4 - rejects if from was not outside, to was not inside, or current loc not inside
+          ---
+          duration_ms: 0.272283
+          ...
+        1..4
+    ok 3 - Milestone \#6: Bounced Back (bounced_back)
+      ---
+      duration_ms: 1.880327
+      type: 'suite'
+      ...
+    1..3
+ok 55 - Vendor Milestone Bridges Consumer Tests
+  ---
+  duration_ms: 8.429174
+  type: 'suite'
+  ...
+1..55
+# tests 116
+# suites 15
+# pass 106
+# fail 10
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 160.984976
+node:internal/errors:984
+  const err = new Error(message);
+              ^
+
+Error: Command failed: /Users/lucasraicu/.nvm/versions/node/v20.20.2/bin/node --test /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/admin_entry_test.cjs /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/admin_recovery_gateway_test.cjs /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/audit_regressions_test.cjs /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/ba_chunks_retry_test.cjs /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/blocked_recovery_review_test.cjs /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/gateway_staleness_test.cjs /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/milestones_review_test.cjs /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/permissions_test.cjs /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/validation_test.cjs /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/vendor_bridges_test.cjs
+    at genericNodeError (node:internal/errors:984:15)
+    at wrappedFn (node:internal/errors:538:14)
+    at checkExecSyncError (node:child_process:891:11)
+    at execFileSync (node:child_process:927:15)
+    at file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tools/gameplay_check.mjs:25:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:325:25)
+    at async ModuleLoader.import (node:internal/modules/esm/loader:606:24)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  status: 1,
+  signal: null,
+  output: [ null, null, null ],
+  pid: 24632,
+  stdout: null,
+  stderr: null
+}
+
+Node.js v20.20.2

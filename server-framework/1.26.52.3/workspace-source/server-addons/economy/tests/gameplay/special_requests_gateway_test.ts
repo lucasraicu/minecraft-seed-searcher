@@ -1,0 +1,58 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {ActionFormData,MessageFormData,ModalFormData} from './mock_minecraft.js';
+import {serviceUiFixture} from './service_fixture.js';
+import {SpecialRequests} from '../../src/core/special_requests_engine.js';
+import {openSpecialRequestsMenu} from '../../src/gameplay/special_requests_ui.js';
+import {SessionManager} from '../../src/gameplay/validation.js';
+function fixture(){
+ const f=serviceUiFixture(),anchor={dimension:'minecraft:overworld',...f.player.location};
+ const block={typeId:'economy:job_board',location:anchor,dimension:f.player.dimension};
+ (f.player.dimension as any).getBlock=()=>block;(f.platform.bank as any).isTerminal=()=>true;
+ let nativeEffects=0;
+ const jobs=new SpecialRequests(f.services.gateway,f.services,{prepareFulfillment:()=>({manifest:'native delivery',execute:()=>{nativeEffects++;return 'COMPLETE';}}),prepareCollection:()=>({manifest:'native collection',execute:()=>{nativeEffects++;return 'COMPLETE';}})});
+ f.platform.requests=jobs as any;
+ return {...f,jobs,anchor,effects:()=>nativeEffects};
+}
+test('request menu posts a real funded request and preserves card/session checks',async()=>{
+ const f=fixture(),show=ActionFormData.prototype.show,modal=ModalFormData.prototype.show,confirm=MessageFormData.prototype.show;
+ f.services.enable(f.account,'REQUESTS',1,Date.now());
+ try{
+  ActionFormData.prototype.show=async()=>({canceled:false,selection:0} as any);
+  ModalFormData.prototype.show=async()=>({canceled:false,formValues:['64','20']} as any);
+  MessageFormData.prototype.show=async()=>({canceled:false,selection:0} as any);
+  await openSpecialRequestsMenu(f.player as any,f.platform,f.anchor);
+  assert.equal(f.jobs.all().length,1);assert.equal(f.jobs.all()[0].item.typeId,'minecraft:carrot');assert.equal(f.jobs.all()[0].item.count,64);
+  assert.equal(f.engine.getAccount(f.account)!.coins,80);assert.equal(f.engine.getLedger().monetary.jobHeldCoins,20);
+  assert.equal(SessionManager.isBusy(f.player as any),false);
+ }finally{ActionFormData.prototype.show=show;ModalFormData.prototype.show=modal;MessageFormData.prototype.show=confirm;}
+});
+test('request menu gives an explicit teller step when Special Requests are disabled',async()=>{
+ const f=fixture();await openSpecialRequestsMenu(f.player as any,f.platform,f.anchor);
+ assert.ok(f.player.messagesSent.some(m=>m.includes('not enabled')&&m.includes('teller')));assert.equal(f.jobs.all().length,0);
+ assert.equal(SessionManager.isBusy(f.player as any),false);
+});
+test('request collection button completes the saved delivery once',async()=>{
+ const f=fixture(),show=ActionFormData.prototype.show,confirm=MessageFormData.prototype.show;
+ f.services.enable(f.account,'REQUESTS',1,Date.now());
+ const job=f.jobs.post(f.account,{typeId:'minecraft:carrot',count:64},20,1,Date.now());
+ f.engine.getOrCreateAccount('courier','Courier');f.engine.commit();f.jobs.fulfill('courier',job.id,job.revision,Date.now());
+ try{
+  let step=0;ActionFormData.prototype.show=async()=>({canceled:false,selection:step++===0?2:0} as any);
+  MessageFormData.prototype.show=async()=>({canceled:false,selection:0} as any);
+  await openSpecialRequestsMenu(f.player as any,f.platform,f.anchor);
+  assert.equal(f.jobs.get(job.id).status,'COLLECTED');assert.equal(f.effects(),2);assert.equal(f.engine.getAccount('courier')!.pendingCoins,20);
+  assert.equal(SessionManager.isBusy(f.player as any),false);
+ }finally{ActionFormData.prototype.show=show;MessageFormData.prototype.show=confirm;}
+});
+test('leaving the board during confirmation never posts or charges',async()=>{
+ const f=fixture(),show=ActionFormData.prototype.show,modal=ModalFormData.prototype.show,confirm=MessageFormData.prototype.show;
+ f.services.enable(f.account,'REQUESTS',1,Date.now());
+ try{
+  ActionFormData.prototype.show=async()=>({canceled:false,selection:0} as any);
+  ModalFormData.prototype.show=async()=>({canceled:false,formValues:['64','20']} as any);
+  MessageFormData.prototype.show=async()=>{f.player.location={x:1000,y:64,z:1000};return {canceled:false,selection:0} as any;};
+  await openSpecialRequestsMenu(f.player as any,f.platform,f.anchor);
+  assert.equal(f.jobs.all().length,0);assert.equal(f.engine.getAccount(f.account)!.coins,100);
+ }finally{ActionFormData.prototype.show=show;ModalFormData.prototype.show=modal;MessageFormData.prototype.show=confirm;}
+});

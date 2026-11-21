@@ -1,3 +1,4 @@
+import {installGraveRecovery} from './grave_recovery_vm.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -49,6 +50,7 @@ function fixture(saved = new Map()) {
     MolangVariableMap: class {},
     console,
   });
+  installGraveRecovery(context);
   vm.runInContext(source, context);
   const player = {
     id: 'owner',
@@ -69,6 +71,7 @@ function fixture(saved = new Map()) {
       }
       return null;
     },
+    sendMessage() {},
     onScreenDisplay: {
       actionBar: '',
       setActionBar(text) { this.actionBar = text; },
@@ -86,6 +89,8 @@ function fixture(saved = new Map()) {
       getDynamicProperty: k => properties.get(k),
       setDynamicProperty: (k, v) => properties.set(k, v),
       triggerEvent: () => {},
+      getComponent: () => ({container:{size:42,getItem:()=>undefined,transferItem(){}}}),
+      remove:()=>{dim.entities=dim.entities.filter(value=>value!==entity);},
     };
     dim.entities.push(entity);
     dim.blocks.set(key(location), { typeId: 'effect99:grave', location, dimension: dim });
@@ -120,14 +125,15 @@ test('cleared legacy navigation survives reload and dimension unload', () => {
   assert.doesNotMatch(reloaded.message(card), /not loaded/);
 });
 
-test('grave retrieval persists cleared legacy coordinate across reload and unload', () => {
+test('grave retrieval persists cleared legacy coordinate across reload and unload', async () => {
   const f = fixture();
   const grave = f.grave('active-grave', 12);
   const block = f.dimensions.get('minecraft:overworld').blocks.get('12,64,0');
   block.permutation = { getState: name => (name === 'block:destructible' ? 1 : undefined) };
   const card = { typeId: 'effect99:key', getLore: () => ['§r§9Place of death: §c12, 64, 0', '§r§8minecraft:overworld'] };
   f.player.selectedItem = card;
-  f.context.breakGrave(f.player, block);
+  f.player.location={...block.location};
+  await f.context.breakGrave(f.player, block);
   assert.equal(f.context.isLegacyCleared(f.player.id, 'minecraft:overworld', 12, 64, 0), true);
   const reloaded = fixture(f.saved);
   reloaded.dimensions.get('minecraft:overworld').unloaded = true;

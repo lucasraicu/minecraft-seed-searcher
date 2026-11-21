@@ -1,0 +1,14 @@
+{
+  "server-addons/economy/src/gameplay/combat_integration.ts": "c4465b62271337019ca5dae50799196c34b8e2eb9de3148f0776ab8a728841a4",
+  "server-addons/economy/src/gameplay/combat_ui.ts": "69577399a8f493f1b642826da92377cd74e0c0ff3b25107614ad5c95c9a917a4",
+  "server-addons/economy/src/gameplay/index.ts": "981d38d47e4d30d368fa47bcac95d07dd89bf5c62b18401d71402afb89786f9c",
+  "server-addons/economy/src/gameplay/chat_and_commands.ts": "832c7b2ce35408ebb64ea1d19d8bb3a8df1f745f3d193060047021764918eea0",
+  "server-addons/economy/src/runtime/combat_runtime.ts": "bad194f4e2bc876aca1cabc929749f915a295434b1e5e0c0c5a1a1c63fef37fb",
+  "server-addons/economy/src/runtime/tracker_compass.ts": "83499776a1c5b144f860f13b2047cc3c6d15d3e682b0d1268a8d7a6676c2ac3f",
+  "server-addons/economy/src/core/mega_lottery.ts": "dc4f6cfe1db95c1b55b6b841ee442d0c5939772000c2592a76382b34e646b406",
+  "server-addons/economy/src/core/royal_treasury.ts": "b136607ed99409ecdefbcc19917940c58645a341451065c0bbc12c025ef2aa24",
+  "server-addons/economy/src/core/streak_powers.ts": "bd64d3368890b71af61e653dc76f6cb1daad1b12b4ed678c967871378f774034",
+  "server-addons/economy/src/core/storage.ts": "6fcc35fe598c2d70761be8ae117305febf4c7d49d5ec10110a3d1778b662948a",
+  "server-addons/economy/src/core/ledger.ts": "787597a6b64f15d2c7fb59a1ff511fac2bde1bb481830eb5de44210ef0366cdb",
+  "server-addons/economy/tools/runtime_check.mjs": "5f10b9860db5223e792c7d4852a3083b7df0262b0ef39430ef2ce01aa54b99a5"
+}

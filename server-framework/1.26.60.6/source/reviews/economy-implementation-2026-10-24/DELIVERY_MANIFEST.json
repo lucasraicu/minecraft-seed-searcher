@@ -1,0 +1,105 @@
+{
+  "original_bank_sha256": "6b88ac76da283002f465f0094832d6f50b1cb070996280ca75f2f153aad3b7f3",
+  "reconstructed_bank_sha256": "e572d384b4d7a72a5527d0adaa2b883e446587729bdf7c2912fbfebbd0f3cfbe",
+  "original_milestones_sha256": "18217c53fe1e39e280be4503f3b434498ba6dd056b990fa5b5067f789d53c061",
+  "artifacts": {
+    "Central_Bank_Economy.mcaddon": {
+      "sha256": "72f407fb6e3fa13b52369b43fda82b87d00cb4072c9358c7256e229ef02e7ad0",
+      "bytes": 70912
+    },
+    "economy_bp.mcpack": {
+      "sha256": "075102a50c1e1f7fabf6287f4ec9bea69c867996838fdd6b66b56a1e6beb9820",
+      "bytes": 69101
+    },
+    "Central_Bank_Economy_BDS.zip": {
+      "sha256": "6c39febfb2c9b94976b251479caf147bb067046cd11c168e113299374e8cf2f8",
+      "bytes": 92287
+    },
+    "build-metadata.json": {
+      "sha256": "4ac0b4ba13eae6a92c77241044958fb99375d654f3e7be65aba161374a98819e",
+      "bytes": 7953
+    },
+    "economy_rp.mcpack": {
+      "sha256": "60919c0e762fb76fdc961264e12935813035f5f65f973881bc6c522fe1b08b3d",
+      "bytes": 2765
+    },
+    "SHA256SUMS": {
+      "sha256": "4084263a86f963a850c1679360fc063fbfe079dadaa4b58dd8e884ca09e968cb",
+      "bytes": 444
+    }
+  },
+  "distribution_check": "VERIFY_DIST_FINAL.log PASS; PACKAGING_FINAL_DELIVERY.log21PASS including all6 clean rebuilds",
+  "release_status": "candidate",
+  "final_bds": "DELIVERY_BDS.json PASS; combined stack with exactly2 dependency edits in disposable LandClaim copy",
+  "idle_observation": "FULL_STACK_FINAL_BDS.json PASS80.62s on immediate preceding candidate, not client load",
+  "bds_budget": {
+    "automated_used_sec": 256.72,
+    "soak_used_sec": 86.04,
+    "runs": [
+      {
+        "timestamp": 1792832546.7272692,
+        "category": "automated",
+        "charged_sec": 73.32,
+        "cumulative_sec": 73.32,
+        "cap_sec": 1800.0
+      },
+      {
+        "timestamp": 1792833384.353204,
+        "category": "automated",
+        "charged_sec": 17.09,
+        "cumulative_sec": 90.41,
+        "cap_sec": 1800.0
+      },
+      {
+        "timestamp": 1792834110.1826649,
+        "category": "automated",
+        "charged_sec": 15.54,
+        "cumulative_sec": 105.95,
+        "cap_sec": 1800.0
+      },
+      {
+        "timestamp": 1792837492.9553978,
+        "category": "automated",
+        "charged_sec": 1.34,
+        "cumulative_sec": 107.29,
+        "cap_sec": 1800.0
+      },
+      {
+        "timestamp": 1792837621.163706,
+        "category": "automated",
+        "charged_sec": 95.87,
+        "cumulative_sec": 203.16,
+        "cap_sec": 1800.0
+      },
+      {
+        "timestamp": 1792837994.299419,
+        "category": "automated",
+        "charged_sec": 20.06,
+        "cumulative_sec": 223.22,
+        "cap_sec": 1800.0
+      },
+      {
+        "timestamp": 1792848531.650025,
+        "category": "automated",
+        "charged_sec": 17.92,
+        "cumulative_sec": 241.14,
+        "cap_sec": 1800.0
+      },
+      {
+        "timestamp": 1792849337.320079,
+        "category": "soak",
+        "charged_sec": 86.04,
+        "cumulative_sec": 86.04,
+        "cap_sec": 900.0
+      },
+      {
+        "timestamp": 1792849405.76562,
+        "category": "automated",
+        "charged_sec": 15.58,
+        "cumulative_sec": 256.72,
+        "cap_sec": 1800.0
+      }
+    ]
+  },
+  "updated_at_utc": "2026-10-24T13:44:05.297906+00:00"
+}

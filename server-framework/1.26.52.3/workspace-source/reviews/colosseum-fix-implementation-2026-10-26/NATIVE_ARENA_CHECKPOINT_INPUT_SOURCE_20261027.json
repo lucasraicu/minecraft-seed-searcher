@@ -1,0 +1,9 @@
+{
+  "status": "FAIL_PHYSICAL_INPUT_NOT_OBSERVED",
+  "bundleSha256": "5a69fee3155acc9f4ead7acd3e434478edb7daf30799711d60d8a018b2100878",
+  "inputs": {
+    "server-addons/economy/src/gameplay/arena_checkpoint.ts": "193c124f6ebca3e08e2f0d904f16f0031c59c3f0780adcd610ec1498fe01b7c7",
+    "server-addons/economy/tools/bedrock/native_arena_checkpoint_probe.js": "0028d3dabec01ec6054b5c17be10a249c8b780407b0b15e1d667f52ea05cacee"
+  },
+  "result": "reviews/colosseum-fix-implementation-2026-10-26/NATIVE_ARENA_CHECKPOINT_INPUT_UNQUALIFIED_20261027.json"
+}

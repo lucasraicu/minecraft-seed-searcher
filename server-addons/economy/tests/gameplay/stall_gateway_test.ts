@@ -6,6 +6,7 @@ import { handleStallInteraction } from "../../src/gameplay/stall_ui.js";
 // Shared queued form response pipeline for @minecraft/server-ui
 const formQueue: any[] = [];
 const shownModals: any[] = [];
+const shownMessages: { title?: string; body?: string }[] = [];
 function queueResponse(resp: any) {
   formQueue.push(resp);
 }
@@ -15,6 +16,7 @@ ActionFormData.prototype.show = async function (_player: any) {
   return typeof response === "function" ? response() : response ?? { canceled: true };
 };
 MessageFormData.prototype.show = async function (_player: any) {
+  shownMessages.push({ title: (this as any).titleText, body: (this as any).bodyText });
   const response = formQueue.shift();
   return typeof response === "function" ? response() : response ?? { canceled: true };
 };
@@ -102,11 +104,13 @@ function createFakePlatform(opts?: {
   buyerCoins?: number;
   stalls?: Map<string, any>;
   lots?: Map<string, any>;
+  maxLotsPerStall?: number;
 }) {
   let canMutate = opts?.canMutate ?? true;
   let coins = opts?.buyerCoins ?? 500;
   const stalls = opts?.stalls ?? new Map();
   const lots = opts?.lots ?? new Map();
+  const maxLots = opts?.maxLotsPerStall ?? 20;
   const accounts = new Map<string, any>([
     ["acc-uuid-owner-1", { displayName: "MerchantSteve" }],
     ["acc-uuid-buyer-2", { displayName: "BuyerAlex" }],
@@ -149,7 +153,7 @@ function createFakePlatform(opts?: {
       },
     },
     engine: {
-      getConfig() { return {maxLotsPerStall:20}; },
+      getConfig() { return { maxLotsPerStall: maxLots }; },
       getLedger() {
         return { stalls, lots };
       },
@@ -165,6 +169,23 @@ function createFakePlatform(opts?: {
       },
       listLot(accountId: string, stallId: string, itemStack: any, priceCoins: number, count: number) {
         calls.listLot.push({ accountId, stallId, itemStack, priceCoins, count });
+        const st = stalls.get(stallId);
+        let activeLots = 0;
+        if (st) {
+          for (const lid of st.lotIds) {
+            const l = lots.get(lid);
+            if (l && l.status === "ACTIVE") activeLots++;
+          }
+        }
+        if (activeLots >= maxLots) {
+          return {
+            ok: false,
+            error: {
+              code: "LOT_LIMIT_EXCEEDED",
+              message: `Stall reached maximum capacity of ${maxLots} lots`,
+            },
+          };
+        }
         return { ok: true, value: { lotId: "lot-1", firstListingMilestonePending: false } };
       },
       repriceLot(accountId: string, lotId: string, newPrice: number, rev: number) {
@@ -437,4 +458,309 @@ test("allowreadonlycatalogduringmaintenance: allows buyer catalog browsing durin
 
   assert.equal(calls.buyLot.length, 0, "buyLot must not be called during maintenance");
   assert.ok(messages.some((m) => m.includes("bank conditions changed")));
+});
+
+test("listing capacity: 10 ACTIVE lots under configured 20 allows opening new listing form and listing successfully", async () => {
+  formQueue.length = 0;
+  shownModals.length = 0;
+  shownMessages.length = 0;
+
+  const sampleItem: any = {
+    typeId: "minecraft:iron_ingot",
+    amount: 10,
+    clone() { return { ...this }; },
+  };
+  const { player, items } = createFakePlayer({
+    id: "acc-uuid-owner-1",
+    x: 1, y: 0, z: 1,
+    items: [sampleItem],
+  });
+  const { platform, calls, stalls, lots } = createFakePlatform({ maxLotsPerStall: 20 });
+  platform.setContainer(items);
+
+  const lotIds: string[] = [];
+  for (let i = 0; i < 10; i++) {
+    const id = `lot-active-${i}`;
+    lotIds.push(id);
+    lots.set(id, { lotId: id, stallId: "stall-001", status: "ACTIVE", priceCoins: 10, count: 1 });
+  }
+  stalls.set("stall-001", {
+    stallId: "stall-001",
+    ownerAccountId: "acc-uuid-owner-1",
+    displayName: "Steve Shop",
+    lotIds,
+  });
+
+  // Owner menu -> button 1 ("List New Lot")
+  queueResponse({ canceled: false, selection: 1 });
+  // Modal listing form -> slot 0, qty 2, price 25
+  queueResponse({ canceled: false, formValues: [0, "2", "25"] });
+  // Confirmation dialog -> confirm
+  queueResponse({ canceled: false, selection: 0 });
+
+  await handleStallInteraction(player, {} as any, platform);
+
+  assert.equal(shownModals.length, 1, "Item selection modal opened successfully");
+  assert.equal(calls.listLot.length, 1, "listLot called");
+  assert.equal(calls.listLot[0].priceCoins, 25);
+  assert.equal(calls.listLot[0].count, 2);
+  assert.equal(shownMessages.filter(m => m.title?.includes("Listing Limit Reached")).length, 0);
+});
+
+test("listing capacity: 19 active lots plus old SOLD/DELISTED lots (>20 total lotIds) is not blocked under cap of 20", async () => {
+  formQueue.length = 0;
+  shownModals.length = 0;
+  shownMessages.length = 0;
+
+  const sampleItem: any = {
+    typeId: "minecraft:gold_ingot",
+    amount: 5,
+    clone() { return { ...this }; },
+  };
+  const { player, items } = createFakePlayer({
+    id: "acc-uuid-owner-1",
+    x: 1, y: 0, z: 1,
+    items: [sampleItem],
+  });
+  const { platform, calls, stalls, lots } = createFakePlatform({ maxLotsPerStall: 20 });
+  platform.setContainer(items);
+
+  const lotIds: string[] = [];
+  for (let i = 0; i < 19; i++) {
+    const id = `lot-active-${i}`;
+    lotIds.push(id);
+    lots.set(id, { lotId: id, stallId: "stall-001", status: "ACTIVE", priceCoins: 10, count: 1 });
+  }
+  for (let i = 0; i < 5; i++) {
+    const id = `lot-sold-${i}`;
+    lotIds.push(id);
+    lots.set(id, { lotId: id, stallId: "stall-001", status: "SOLD", priceCoins: 10, count: 1 });
+  }
+  for (let i = 0; i < 5; i++) {
+    const id = `lot-delisted-${i}`;
+    lotIds.push(id);
+    lots.set(id, { lotId: id, stallId: "stall-001", status: "DELISTED", priceCoins: 10, count: 1 });
+  }
+  assert.equal(lotIds.length, 29); // 29 total IDs, but 19 active
+
+  stalls.set("stall-001", {
+    stallId: "stall-001",
+    ownerAccountId: "acc-uuid-owner-1",
+    displayName: "Steve Shop",
+    lotIds,
+  });
+
+  queueResponse({ canceled: false, selection: 1 });
+  queueResponse({ canceled: false, formValues: [0, "1", "100"] });
+  queueResponse({ canceled: false, selection: 0 });
+
+  await handleStallInteraction(player, {} as any, platform);
+
+  assert.equal(shownModals.length, 1, "Item selection modal opened without being blocked");
+  assert.equal(calls.listLot.length, 1, "listLot called");
+  assert.equal(shownMessages.filter(m => m.title?.includes("Listing Limit Reached")).length, 0);
+});
+
+test("listing capacity: configured cap of a custom number (e.g. 5) allows listing when active count < cap", async () => {
+  formQueue.length = 0;
+  shownModals.length = 0;
+  shownMessages.length = 0;
+
+  const sampleItem: any = {
+    typeId: "minecraft:emerald",
+    amount: 16,
+    clone() { return { ...this }; },
+  };
+  const { player, items } = createFakePlayer({
+    id: "acc-uuid-owner-1",
+    x: 1, y: 0, z: 1,
+    items: [sampleItem],
+  });
+  const { platform, calls, stalls, lots } = createFakePlatform({ maxLotsPerStall: 5 });
+  platform.setContainer(items);
+
+  const lotIds: string[] = [];
+  for (let i = 0; i < 4; i++) {
+    const id = `lot-active-${i}`;
+    lotIds.push(id);
+    lots.set(id, { lotId: id, stallId: "stall-001", status: "ACTIVE", priceCoins: 15, count: 1 });
+  }
+  stalls.set("stall-001", {
+    stallId: "stall-001",
+    ownerAccountId: "acc-uuid-owner-1",
+    displayName: "Steve Shop",
+    lotIds,
+  });
+
+  queueResponse({ canceled: false, selection: 1 });
+  queueResponse({ canceled: false, formValues: [0, "1", "50"] });
+  queueResponse({ canceled: false, selection: 0 });
+
+  await handleStallInteraction(player, {} as any, platform);
+
+  assert.equal(shownModals.length, 1, "Opens modal under custom cap");
+  assert.equal(calls.listLot.length, 1, "listLot called under custom cap");
+});
+
+test("listing capacity: stall at configured cap blocks opening new listing with truthful message showing actual configured number", async () => {
+  formQueue.length = 0;
+  shownModals.length = 0;
+  shownMessages.length = 0;
+
+  const sampleItem: any = {
+    typeId: "minecraft:diamond",
+    amount: 5,
+    clone() { return { ...this }; },
+  };
+  const { player, items } = createFakePlayer({
+    id: "acc-uuid-owner-1",
+    x: 1, y: 0, z: 1,
+    items: [sampleItem],
+  });
+  const { platform, calls, stalls, lots } = createFakePlatform({ maxLotsPerStall: 5 });
+  platform.setContainer(items);
+
+  const lotIds: string[] = [];
+  for (let i = 0; i < 5; i++) {
+    const id = `lot-active-${i}`;
+    lotIds.push(id);
+    lots.set(id, { lotId: id, stallId: "stall-001", status: "ACTIVE", priceCoins: 10, count: 1 });
+  }
+  stalls.set("stall-001", {
+    stallId: "stall-001",
+    ownerAccountId: "acc-uuid-owner-1",
+    displayName: "Steve Shop",
+    lotIds,
+  });
+
+  // Owner menu -> button 1 ("List New Lot")
+  queueResponse({ canceled: false, selection: 1 });
+  // Notice dialog response
+  queueResponse({ canceled: false, selection: 0 });
+
+  await handleStallInteraction(player, {} as any, platform);
+
+  assert.equal(shownModals.length, 0, "Item selection modal must NEVER open when at cap");
+  assert.equal(calls.listLot.length, 0, "listLot must not be called");
+  assert.equal(shownMessages.length, 1);
+  assert.equal(shownMessages[0].title, "§cListing Limit Reached");
+  assert.equal(
+    shownMessages[0].body,
+    "This stall already has the maximum of 5 active listings.",
+    "Message must contain truthful actual configured limit, no hardcoded 10"
+  );
+  assert.equal(items[0].amount, 5);
+});
+
+test("listing capacity: inactive (sold/delisted) and missing/archived lot IDs do not consume active quota", async () => {
+  formQueue.length = 0;
+  shownModals.length = 0;
+  shownMessages.length = 0;
+
+  const sampleItem: any = {
+    typeId: "minecraft:copper_ingot",
+    amount: 8,
+    clone() { return { ...this }; },
+  };
+  const { player, items } = createFakePlayer({
+    id: "acc-uuid-owner-1",
+    x: 1, y: 0, z: 1,
+    items: [sampleItem],
+  });
+  const { platform, calls, stalls, lots } = createFakePlatform({ maxLotsPerStall: 5 });
+  platform.setContainer(items);
+
+  const lotIds: string[] = [];
+  for (let i = 0; i < 2; i++) {
+    const id = `lot-active-${i}`;
+    lotIds.push(id);
+    lots.set(id, { lotId: id, stallId: "stall-001", status: "ACTIVE", priceCoins: 10, count: 1 });
+  }
+  for (let i = 0; i < 3; i++) {
+    const id = `lot-sold-${i}`;
+    lotIds.push(id);
+    lots.set(id, { lotId: id, stallId: "stall-001", status: "SOLD", priceCoins: 10, count: 1 });
+  }
+  for (let i = 0; i < 2; i++) {
+    const id = `lot-delisted-${i}`;
+    lotIds.push(id);
+    lots.set(id, { lotId: id, stallId: "stall-001", status: "DELISTED", priceCoins: 10, count: 1 });
+  }
+  lotIds.push("missing-archived-001", "missing-archived-002", "missing-archived-003");
+
+  stalls.set("stall-001", {
+    stallId: "stall-001",
+    ownerAccountId: "acc-uuid-owner-1",
+    displayName: "Steve Shop",
+    lotIds,
+  });
+
+  queueResponse({ canceled: false, selection: 1 });
+  queueResponse({ canceled: false, formValues: [0, "1", "20"] });
+  queueResponse({ canceled: false, selection: 0 });
+
+  await handleStallInteraction(player, {} as any, platform);
+
+  assert.equal(shownModals.length, 1, "Opens modal because active count (2) is below cap (5)");
+  assert.equal(calls.listLot.length, 1, "listLot called");
+  assert.equal(shownMessages.filter(m => m.title?.includes("Listing Limit Reached")).length, 0);
+});
+
+test("listing capacity race: another transaction fills last slot while form awaits -> engine check refuses with no item removal/currency change", async () => {
+  formQueue.length = 0;
+  shownModals.length = 0;
+  shownMessages.length = 0;
+
+  const initialAmount = 10;
+  const initialCoins = 500;
+  const diamondItem: any = {
+    typeId: "minecraft:diamond",
+    amount: initialAmount,
+    clone() { return { ...this }; },
+  };
+  const { player, messages, items } = createFakePlayer({
+    id: "acc-uuid-owner-1",
+    x: 1, y: 0, z: 1,
+    items: [diamondItem],
+  });
+  const { platform, calls, stalls, lots } = createFakePlatform({ buyerCoins: initialCoins, maxLotsPerStall: 3 });
+  platform.setContainer(items);
+
+  const lotIds = ["lot-1", "lot-2"];
+  lots.set("lot-1", { lotId: "lot-1", stallId: "stall-001", status: "ACTIVE", priceCoins: 10, count: 1 });
+  lots.set("lot-2", { lotId: "lot-2", stallId: "stall-001", status: "ACTIVE", priceCoins: 20, count: 1 });
+
+  stalls.set("stall-001", {
+    stallId: "stall-001",
+    ownerAccountId: "acc-uuid-owner-1",
+    displayName: "Steve Shop",
+    lotIds,
+  });
+
+  queueResponse({ canceled: false, selection: 1 });
+  queueResponse({ canceled: false, formValues: [0, "2", "100"] });
+  queueResponse(() => {
+    const concurrentLotId = "lot-concurrent-3";
+    stalls.get("stall-001").lotIds.push(concurrentLotId);
+    lots.set(concurrentLotId, {
+      lotId: concurrentLotId,
+      stallId: "stall-001",
+      status: "ACTIVE",
+      priceCoins: 50,
+      count: 1,
+    });
+    return { canceled: false, selection: 0 };
+  });
+
+  await handleStallInteraction(player, {} as any, platform);
+
+  assert.equal(calls.listLot.length, 1, "Engine listLot was invoked for authoritative submission check");
+  assert.equal(items[0].amount, initialAmount, "Item amount must be untouched");
+  assert.equal(items[0].typeId, "minecraft:diamond", "Item type untouched");
+  const bal = platform.engine.getBalance("acc-uuid-owner-1");
+  assert.equal(bal.value.coins, initialCoins, "Balance untouched");
+  assert.ok(
+    messages.some((m) => m.includes("Listing failed") && m.includes("maximum capacity of 3 lots")),
+    `Player notified of engine capacity rejection: ${JSON.stringify(messages)}`
+  );
 });

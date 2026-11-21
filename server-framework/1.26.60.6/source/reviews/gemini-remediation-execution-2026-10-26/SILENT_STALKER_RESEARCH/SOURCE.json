@@ -1,0 +1,46 @@
+{
+  "sourceUrl": "https://raw.githubusercontent.com/Mojang/bedrock-samples/46ba6ea985fb5a92d79a9419198f10dda14c199d/behavior_pack/entities/player.json",
+  "tag": "v1.26.50.4",
+  "commit": "46ba6ea985fb5a92d79a9419198f10dda14c199d",
+  "sha256": "91d833706b33477293053921af7604c29c687b33e7064130342b37e3b6614434",
+  "pinnedServer": "1.26.52.3",
+  "exactServerVersionMatch": false,
+  "status": "RESEARCH_ONLY_NOT_SHIPPED",
+  "components": [
+    "minecraft:apply_knockback_rules",
+    "minecraft:attack",
+    "minecraft:block_climber",
+    "minecraft:breathable",
+    "minecraft:can_climb",
+    "minecraft:collision_box",
+    "minecraft:conditional_bandwidth_optimization",
+    "minecraft:environment_sensor",
+    "minecraft:exhaustion_values",
+    "minecraft:experience_reward",
+    "minecraft:hurt_on_condition",
+    "minecraft:insomnia",
+    "minecraft:is_hidden_when_invisible",
+    "minecraft:loot",
+    "minecraft:movement",
+    "minecraft:nameable",
+    "minecraft:physics",
+    "minecraft:player.exhaustion",
+    "minecraft:player.experience",
+    "minecraft:player.level",
+    "minecraft:player.saturation",
+    "minecraft:pushable_by_block",
+    "minecraft:rideable",
+    "minecraft:type_family"
+  ],
+  "componentGroups": [
+    "minecraft:add_raid_omen",
+    "minecraft:clear_raid_omen_spell_effect",
+    "minecraft:raid_trigger"
+  ],
+  "events": [
+    "minecraft:clear_add_raid_omen",
+    "minecraft:gain_raid_omen",
+    "minecraft:remove_raid_trigger",
+    "minecraft:trigger_raid"
+  ]
+}

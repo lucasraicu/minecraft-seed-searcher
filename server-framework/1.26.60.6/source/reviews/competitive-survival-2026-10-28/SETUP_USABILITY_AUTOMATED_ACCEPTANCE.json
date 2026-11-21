@@ -1,0 +1,276 @@
+{
+  "version": 1,
+  "generatedAt": "2026-10-29T22:12:33.071636+00:00",
+  "candidateVersion": [
+    1,
+    3,
+    1
+  ],
+  "status": "INSTALLED_AND_INDEPENDENTLY_VERIFIED_CLIENT_AND_FINAL_TOWN_PENDING",
+  "overallTaskComplete": false,
+  "candidateInstalled": true,
+  "clientQualified": false,
+  "liveModified": true,
+  "day0Frozen": false,
+  "releaseStackSha256": "1927428aa06b0f549d75fe5abd1b0b9f25dc49f9e91e80ad94d9a61d9739c47a",
+  "installationReviewSha256": "df824faf9994d8b5e94b577009d3235127e7f36081c33060bb18c7ad883f6a6d",
+  "changedPacks": 3,
+  "changedPackFiles": 14,
+  "preservedPacks": 16,
+  "existingWorlds": [
+    "Bank Layout Test 20261029",
+    "Civic Creative Day Test"
+  ],
+  "featureGates": {
+    "arenaHeight": {
+      "qualified": true,
+      "reason": "Exact-source integrated native capture and stopped restore passed. Client acceptance remains separate.",
+      "result": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_height_restore_153.json",
+      "resultSha256": "167fcbc32736897deca5f976bc50e2715a58d755a109de28039f311a266bd848",
+      "captureResult": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_height_capture_152.json",
+      "captureSha256": "bc657cfe5a5806998cf5cb20a738868415b8d9d850e93ce69745649ffc961c48"
+    },
+    "shelf": {
+      "qualified": true,
+      "reason": "Exact-source integrated native capture and stopped restore passed. Client acceptance remains separate.",
+      "result": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_shelf_restore_166.json",
+      "resultSha256": "7d9f68ecc00a9eb87c7cc5e9bf3a93e88673cc828b540ba1245ee00455b95c9a",
+      "captureResult": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_shelf_capture_165.json",
+      "captureSha256": "adfd7149d75eb2659c612ba831b41506b4066ae481238160178467747ecf934c"
+    },
+    "catalog": {
+      "qualified": true,
+      "reason": "Exact-source integrated native capture and stopped restore passed. Client acceptance remains separate.",
+      "result": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_market_restore_164.json",
+      "resultSha256": "363c783c5ec54e025f5d970f5e22ccd56a5edc2f89c58c736e6c9de19529bc6a",
+      "captureResult": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_market_capture_163.json",
+      "captureSha256": "6e89c723f56792e5ec5537254f25214a157537dfa73e667a6f6a6820fac17cb0"
+    },
+    "cache": {
+      "qualified": true,
+      "reason": "Exact-source integrated native capture and stopped restore passed. Client acceptance remains separate.",
+      "result": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_market_restore_164.json",
+      "resultSha256": "363c783c5ec54e025f5d970f5e22ccd56a5edc2f89c58c736e6c9de19529bc6a",
+      "captureResult": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_market_capture_163.json",
+      "captureSha256": "6e89c723f56792e5ec5537254f25214a157537dfa73e667a6f6a6820fac17cb0"
+    },
+    "staffReserve": {
+      "qualified": true,
+      "reason": "Exact-source integrated native capture and stopped restore passed. Client acceptance remains separate.",
+      "result": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_market_restore_164.json",
+      "resultSha256": "363c783c5ec54e025f5d970f5e22ccd56a5edc2f89c58c736e6c9de19529bc6a",
+      "captureResult": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_market_capture_163.json",
+      "captureSha256": "6e89c723f56792e5ec5537254f25214a157537dfa73e667a6f6a6820fac17cb0"
+    },
+    "practice": {
+      "qualified": true,
+      "reason": "Exact-source integrated native capture and stopped restore passed. Client acceptance remains separate.",
+      "result": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_arena_restore_160.json",
+      "resultSha256": "7ab161fdb9ea7dd3248e7637468f18dc4cce93d8e9f5f77bc8b940c3f00ffb13",
+      "captureResult": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_arena_ffa_capture_159.json",
+      "captureSha256": "07f9f5d76e3106de405083cce0f84f139866c35fdbabf3acba6fa4033c92f3ea"
+    },
+    "policy": {
+      "qualified": true,
+      "reason": "Exact-source integrated native capture and stopped restore passed. Client acceptance remains separate.",
+      "result": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_policy_restore_168.json",
+      "resultSha256": "f04574c4c7353a1b5fd39703220bb2887ac5523c0fc1259d287d2478fc167aa6",
+      "captureResult": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_policy_capture_167.json",
+      "captureSha256": "f12d5810142308bdccb5cc12ec61f2da220c28969a96c61744af3acf6ffbe611"
+    }
+  },
+  "nativeReceipts": {
+    "arenaHeight": [
+      {
+        "path": "reviews/competitive-survival-2026-10-28/RESULT_competitive_height_fault_capture_150.json",
+        "sha256": "d645b28090106e4db50d21e790a414973d7c5f5995885fc52c333c660a7a9bb0",
+        "chargedSeconds": 101.14
+      },
+      {
+        "path": "reviews/competitive-survival-2026-10-28/RESULT_competitive_height_fault_restore_151.json",
+        "sha256": "e70676a5709d04a51b954b31f0e695096c4e2caeba150d0fce4fee7ab8462c07",
+        "chargedSeconds": 25.75
+      },
+      {
+        "path": "reviews/competitive-survival-2026-10-28/RESULT_competitive_height_capture_152.json",
+        "sha256": "bc657cfe5a5806998cf5cb20a738868415b8d9d850e93ce69745649ffc961c48",
+        "chargedSeconds": 110.18
+      },
+      {
+        "path": "reviews/competitive-survival-2026-10-28/RESULT_competitive_height_restore_153.json",
+        "sha256": "167fcbc32736897deca5f976bc50e2715a58d755a109de28039f311a266bd848",
+        "chargedSeconds": 19.21
+      }
+    ],
+    "bank": [
+      {
+        "path": "reviews/competitive-survival-2026-10-28/RESULT_bank_setup_capture_154.json",
+        "sha256": "f2a232fe56245216141f08e5ac90c2b03b06744ded3ae9fc9f60afa655b4a3bb",
+        "chargedSeconds": 33.95
+      }
+    ],
+    "arena": [
+      {
+        "path": "reviews/competitive-survival-2026-10-28/RESULT_competitive_arena_casual1v1_capture_155.json",
+        "sha256": "4c13a70f91b10b5eae7cce8d417e2d3e4048f43fb3967b5832bec8a34d7f7daa",
+        "chargedSeconds": 102.33
+      },
+      {
+        "path": "reviews/competitive-survival-2026-10-28/RESULT_competitive_arena_casual2v2_capture_156.json",
+        "sha256": "00d18c47dcf72f0827ed40ec69b9cac71518b51b7c51bee978852cbb37be27b8",
+        "chargedSeconds": 115.83
+      },
+      {
+        "path": "reviews/competitive-survival-2026-10-28/RESULT_competitive_arena_ranked1v1_capture_157.json",
+        "sha256": "d1d35a8559d86793fbf9a4e48928d097a94ea05556e02e728a7cb0387cb2deb5",
+        "chargedSeconds": 68.03
+      },
+      {
+        "path": "reviews/competitive-survival-2026-10-28/RESULT_competitive_arena_ranked2v2_capture_158.json",
+        "sha256": "593856cdcd2ea618d834aba4bf88f6311b579f2cae342f0e8cd451510b77eabc",
+        "chargedSeconds": 72.6
+      },
+      {
+        "path": "reviews/competitive-survival-2026-10-28/RESULT_competitive_arena_ffa_capture_159.json",
+        "sha256": "07f9f5d76e3106de405083cce0f84f139866c35fdbabf3acba6fa4033c92f3ea",
+        "chargedSeconds": 121.52
+      },
+      {
+        "path": "reviews/competitive-survival-2026-10-28/RESULT_competitive_arena_restore_160.json",
+        "sha256": "7ab161fdb9ea7dd3248e7637468f18dc4cce93d8e9f5f77bc8b940c3f00ffb13",
+        "chargedSeconds": 21.53
+      }
+    ],
+    "market": [
+      {
+        "path": "reviews/competitive-survival-2026-10-28/RESULT_competitive_market_capture_163.json",
+        "sha256": "6e89c723f56792e5ec5537254f25214a157537dfa73e667a6f6a6820fac17cb0",
+        "chargedSeconds": 29.51
+      },
+      {
+        "path": "reviews/competitive-survival-2026-10-28/RESULT_competitive_market_restore_164.json",
+        "sha256": "363c783c5ec54e025f5d970f5e22ccd56a5edc2f89c58c736e6c9de19529bc6a",
+        "chargedSeconds": 20.46
+      }
+    ],
+    "shelf": [
+      {
+        "path": "reviews/competitive-survival-2026-10-28/RESULT_competitive_shelf_capture_165.json",
+        "sha256": "adfd7149d75eb2659c612ba831b41506b4066ae481238160178467747ecf934c",
+        "chargedSeconds": 44.79
+      },
+      {
+        "path": "reviews/competitive-survival-2026-10-28/RESULT_competitive_shelf_restore_166.json",
+        "sha256": "7d9f68ecc00a9eb87c7cc5e9bf3a93e88673cc828b540ba1245ee00455b95c9a",
+        "chargedSeconds": 22.55
+      }
+    ],
+    "policy": [
+      {
+        "path": "reviews/competitive-survival-2026-10-28/RESULT_competitive_policy_capture_167.json",
+        "sha256": "f12d5810142308bdccb5cc12ec61f2da220c28969a96c61744af3acf6ffbe611",
+        "chargedSeconds": 37.18
+      },
+      {
+        "path": "reviews/competitive-survival-2026-10-28/RESULT_competitive_policy_restore_168.json",
+        "sha256": "f04574c4c7353a1b5fd39703220bb2887ac5523c0fc1259d287d2478fc167aa6",
+        "chargedSeconds": 19.31
+      }
+    ],
+    "auction": [
+      {
+        "path": "reviews/competitive-survival-2026-10-28/RESULT_auction_capture_169.json",
+        "sha256": "39b087d0555559e1a1c153d86f86a6fb91762a623f49c1893bbebaadfc7a9158",
+        "chargedSeconds": 17.31
+      },
+      {
+        "path": "reviews/competitive-survival-2026-10-28/RESULT_auction_restore_170.json",
+        "sha256": "b08ee24ee8963c8e72e5524af9d05db0ca65d3eddb062d2a5edcb50ec9a869df",
+        "chargedSeconds": 16.96
+      }
+    ],
+    "production": [
+      {
+        "path": "reviews/competitive-survival-2026-10-28/RESULT_release_capture_171.json",
+        "sha256": "af0f952453ae5dab35f875d93b79f286a232f7badf075f899c6a877125c7b379",
+        "chargedSeconds": 19.18
+      },
+      {
+        "path": "reviews/competitive-survival-2026-10-28/RESULT_release_restore_172.json",
+        "sha256": "9ba6df8370df54cacc5d07dc07615f910465390cb325ac2e71b013ca17bdfbfe",
+        "chargedSeconds": 21.0
+      }
+    ]
+  },
+  "offlineChecks": {
+    "strictTypeScript": "PASS",
+    "coreTests": 793,
+    "runtimeSuites": 29,
+    "bankTestEntries": 8,
+    "gameplayTests": 644,
+    "qualificationPolicyTests": 18,
+    "packagingPythonTests": 32,
+    "packagingJsTests": 21,
+    "compatibilityTests": 261,
+    "installerTransactionTests": 5,
+    "buildValidatePackageVerify": "PASS"
+  },
+  "logs": {
+    "fullRegression": {
+      "path": "/tmp/setup-final-test.log",
+      "sha256": "bbb7e4866d1fbc9e58e203271ddafc680aa9fabad50737bc212218a9e467d0c3"
+    },
+    "typecheck": {
+      "path": "/tmp/setup-final-typecheck.log",
+      "sha256": "f0773cbb56a3a40205e6a964cc7fe804aa713e2f27c26d75af56d374100311a2"
+    },
+    "canonicalBuild": {
+      "path": "/tmp/setup-final-canonical-build.log",
+      "sha256": "8932cac6e904ecf66b39274f5464fc284b24a293f76a8fbafdf0b07679163c53"
+    },
+    "packValidation": {
+      "path": "/tmp/setup-final-canonical-validate:pack.log",
+      "sha256": "5093640446cd0d9ee37d683db730a049f424050629fb9c32df6f2257bfafa1cd"
+    },
+    "package": {
+      "path": "/tmp/setup-final-canonical-package.log",
+      "sha256": "b2aae82d9df5afc87afff660967aa57348072339d56436e9db5ea8ef91335845"
+    },
+    "distVerification": {
+      "path": "/tmp/setup-final-canonical-verify:dist.log",
+      "sha256": "d96b711014d9e924e18f23e29823cfd6d8389671e803f69761393d1cb78d950f"
+    },
+    "compatibility": {
+      "path": "/tmp/setup-final-compatibility-tests-20261029.log",
+      "sha256": "e5c1fabf8ae05135c4d1315cfffff539aa21972b441a17671787793321e7cb16"
+    },
+    "installerPreflight": {
+      "path": "/tmp/setup-usability-install-preflight-20261029.log",
+      "sha256": "9de9d9dae2ac2799ea7314a1276cf044f28c8de69d0cdc7bcfaaaf57be54aee7"
+    },
+    "installerTransactions": {
+      "path": "/tmp/setup-usability-install-tests-20261029.log",
+      "sha256": "839c7058cc9c4c9cee1838c0f4c70f61c831c00a7939c8cf46f5a931481485ce"
+    }
+  },
+  "nativeAllowance": {
+    "usedRuns": 174,
+    "maximumRuns": 176,
+    "chargedSeconds": 8224.65,
+    "maximumAdditionalChargedSeconds": 8691.59,
+    "aggregateCeilingSeconds": 15000,
+    "cleanupReserveSeconds": 140
+  },
+  "remaining": [
+    "Authenticated phone/iPad and actual in-game setup observations",
+    "Live arena move only via exact Operator preview/correlated host backup workflow when selected",
+    "Day0/final64maps explicitly pending until user finishes town"
+  ],
+  "completionNotificationSent": false,
+  "installationApproval": "User: Approve installation and restart",
+  "townReadiness": "Still building \u2014 keep Day 0 pending",
+  "postInstallation": {
+    "path": "SETUP_USABILITY_POST_INSTALLATION.json",
+    "sha256": "8cdb4a719b39b9c847f95f762882e3a130c4e7037df085c2892daf2c5ff4630f"
+  }
+}

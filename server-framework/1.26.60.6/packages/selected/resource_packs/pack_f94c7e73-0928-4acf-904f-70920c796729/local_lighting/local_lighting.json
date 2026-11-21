@@ -1,0 +1,147 @@
+{
+   "format_version": "1.21.120",
+   "minecraft:local_light_settings": {
+      "rdl:light_block_copper": {
+         "light_color": "#16cb35",
+         "light_type": "point_light"
+      },
+      "rdl:light_block_redstone": {
+         "light_color": "#ff1111",
+         "light_type": "point_light"
+      },
+      "rdl:light_block_soul": {
+         "light_color": "#38d2e4",
+         "light_type": "point_light"
+      },
+      "rdl:light_block_blue": {
+         "light_color": "#1924aa",
+         "light_type": "point_light"
+      },
+      "rdl:light_block_black": {
+         "light_color": "#4d4d4d",
+         "light_type": "point_light"
+      },
+      "rdl:light_block_brown": {
+         "light_color": "#8c4715",
+         "light_type": "point_light"
+      },
+      "rdl:light_block_cyan": {
+         "light_color": "#169c9c",
+         "light_type": "point_light"
+      },
+      "rdl:light_block_gray": {
+         "light_color": "#394b52",
+         "light_type": "point_light"
+      },
+      "rdl:light_block_green": {
+         "light_color": "#709d05",
+         "light_type": "point_light"
+      },
+      "rdl:light_block_light_blue": {
+         "light_color": "#3ab3da",
+         "light_type": "point_light"
+      },
+      "rdl:light_block_light_gray": {
+         "light_color": "#9c9c9c",
+         "light_type": "point_light"
+      },
+      "rdl:light_block_lime": {
+         "light_color": "#80c51e",
+         "light_type": "point_light"
+      },
+      "rdl:light_block_magenta": {
+         "light_color": "#cf2ac1",
+         "light_type": "point_light"
+      },
+      "rdl:light_block_orange": {
+         "light_color": "#ec5218",
+         "light_type": "point_light"
+      },
+      "rdl:light_block_pink": {
+         "light_color": "#f34276",
+         "light_type": "point_light"
+      },
+      "rdl:light_block_purple": {
+         "light_color": "#8323b8",
+         "light_type": "point_light"
+      },
+      "rdl:light_block_red": {
+         "light_color": "#e71010",
+         "light_type": "point_light"
+      },
+      "rdl:light_block_white": {
+         "light_color": "#e4e7e6",
+         "light_type": "point_light"
+      },
+      "rdl:light_block_yellow": {
+         "light_color": "#f4a010",
+         "light_type": "point_light"
+      },
+
+      //
+      "ray:blue_torch": {
+         "light_color": "#1924aa",
+         "light_type": "point_light"
+      },
+      "ray:black_torch": {
+         "light_color": "#4d4d4d",
+         "light_type": "point_light"
+      },
+      "ray:brown_torch": {
+         "light_color": "#8c4715",
+         "light_type": "point_light"
+      },
+      "ray:cyan_torch": {
+         "light_color": "#169c9c",
+         "light_type": "point_light"
+      },
+      "ray:gray_torch": {
+         "light_color": "#394b52",
+         "light_type": "point_light"
+      },
+      "ray:green_torch": {
+         "light_color": "#709d05",
+         "light_type": "point_light"
+      },
+      "ray:light_blue_torch": {
+         "light_color": "#3ab3da",
+         "light_type": "point_light"
+      },
+      "ray:light_gray_torch": {
+         "light_color": "#9c9c9c",
+         "light_type": "point_light"
+      },
+      "ray:lime_torch": {
+         "light_color": "#80c51e",
+         "light_type": "point_light"
+      },
+      "ray:magenta_torch": {
+         "light_color": "#cf2ac1",
+         "light_type": "point_light"
+      },
+      "ray:orange_torch": {
+         "light_color": "#ec5218",
+         "light_type": "point_light"
+      },
+      "ray:pink_torch": {
+         "light_color": "#f34276",
+         "light_type": "point_light"
+      },
+      "ray:purple_torch": {
+         "light_color": "#8323b8",
+         "light_type": "point_light"
+      },
+      "ray:red_torch": {
+         "light_color": "#e70b0b",
+         "light_type": "point_light"
+      },
+      "ray:white_torch": {
+         "light_color": "#e4e7e6",
+         "light_type": "point_light"
+      },
+      "ray:yellow_torch": {
+         "light_color": "#f4a010",
+         "light_type": "point_light"
+      }
+   }
+}

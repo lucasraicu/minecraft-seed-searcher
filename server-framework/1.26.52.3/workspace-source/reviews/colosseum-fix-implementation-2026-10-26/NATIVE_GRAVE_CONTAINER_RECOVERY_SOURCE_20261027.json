@@ -1,0 +1,15 @@
+{
+  "status": "PASS_NATIVE_CONTAINER_SCOPE_ONLY",
+  "bundleSha256": "a6ea3a879f7c2393398305fe0b006d9e1e3c2008e1cc68fa9a1d244267640808",
+  "inputs": {
+    "server-addons/compatibility/vendor/grave/scripts/grave-recovery.js": "63c72e70b4b9e1df2ebe0855ab7d75b7fc8db827589818baf4da792a9c464f9c",
+    "server-addons/economy/tools/bedrock/native_grave_recovery_probe.js": "9a391920775dba4d601860ee62ee8984d08e5d6e71b4b76b1a0ed03383eceef8"
+  },
+  "result": "reviews/colosseum-fix-implementation-2026-10-26/NATIVE_GRAVE_CONTAINER_RECOVERY_PASS_20261027.json",
+  "excluded": [
+    "actual grave death/respawn",
+    "native forms/client rendering",
+    "stopped-process recovery",
+    "arena match integration"
+  ]
+}

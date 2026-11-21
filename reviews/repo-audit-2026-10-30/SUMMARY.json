@@ -1,0 +1,77 @@
+{
+  "date_local": "2026-10-30",
+  "timezone": "America/Los_Angeles",
+  "status": "report_complete_findings_unfixed",
+  "report": "REPORT.md",
+  "severity_counts": {
+    "critical_established": 0,
+    "high": 1,
+    "medium": 7,
+    "low": 3
+  },
+  "optimization_proposals": 9,
+  "reviewer": "primary Codex",
+  "subagents": {
+    "audit_seed_search": "usage_limit_incomplete_preliminary_leads_only",
+    "audit_public_catalog": "usage_limit_incomplete",
+    "audit_server_addons": "usage_limit_incomplete"
+  },
+  "tests": {
+    "seed_focused": {
+      "passed": 117,
+      "failed": 0
+    },
+    "catalog_full": {
+      "passed": 846,
+      "failed": 4
+    },
+    "catalog_targeted_environment_rerun_and_grouping": {
+      "passed": 5,
+      "failed": 0,
+      "full_suite_rerun": false
+    },
+    "catalog_network_node_scripts": {
+      "passed": 12,
+      "failed": 1
+    },
+    "server_core": {
+      "passed": 793,
+      "failed": 0
+    },
+    "server_runtime_bank_gameplay_node_total": {
+      "passed": 1147,
+      "failed": 0,
+      "includes_gameplay": 644
+    },
+    "server_packaging_python": {
+      "passed": 50,
+      "failed": 0
+    },
+    "server_packaging_js": {
+      "passed": 21,
+      "failed": 0
+    },
+    "server_compatibility": {
+      "passed": 261,
+      "failed": 0
+    }
+  },
+  "source_fingerprints_unchanged": 776,
+  "live_mutations": false,
+  "production_bug_fixes": false,
+  "mathematical_upgrade_addendum": {
+    "plan": "MATHEMATICAL_AUDIT_AND_1_26_60_6_PLAN.md",
+    "verification": "MATHEMATICAL_PLAN_VERIFICATION.json",
+    "target": "1.26.60.6 normal worlds, Ice Caves experiment disabled",
+    "status": "planned_not_implemented_independent_review_pending"
+  },
+  "organization": {
+    "index": "README.md",
+    "gpu": "gpu/",
+    "database": "database/",
+    "supporting_history": "references/",
+    "copies": 14,
+    "local_links_checked": 131,
+    "original_paths_preserved": true
+  }
+}

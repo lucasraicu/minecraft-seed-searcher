@@ -1,0 +1,229 @@
+{
+  "version": 1,
+  "sourceSha256": "9600948e35ac5faf4020efb5a5acd62a2004b1c103873f474a29acb7df4a7d83",
+  "dimensions": [
+    43,
+    27,
+    43
+  ],
+  "floorRows": [
+    [
+      7,
+      18,
+      24
+    ],
+    [
+      8,
+      15,
+      27
+    ],
+    [
+      9,
+      13,
+      29
+    ],
+    [
+      10,
+      12,
+      31
+    ],
+    [
+      11,
+      11,
+      32
+    ],
+    [
+      12,
+      10,
+      32
+    ],
+    [
+      13,
+      10,
+      32
+    ],
+    [
+      14,
+      9,
+      33
+    ],
+    [
+      15,
+      9,
+      33
+    ],
+    [
+      16,
+      9,
+      33
+    ],
+    [
+      17,
+      8,
+      34
+    ],
+    [
+      18,
+      8,
+      34
+    ],
+    [
+      19,
+      8,
+      34
+    ],
+    [
+      20,
+      8,
+      34
+    ],
+    [
+      21,
+      8,
+      34
+    ],
+    [
+      22,
+      8,
+      34
+    ],
+    [
+      23,
+      8,
+      34
+    ],
+    [
+      24,
+      9,
+      34
+    ],
+    [
+      25,
+      9,
+      33
+    ],
+    [
+      26,
+      9,
+      33
+    ],
+    [
+      27,
+      10,
+      32
+    ],
+    [
+      28,
+      10,
+      32
+    ],
+    [
+      29,
+      11,
+      31
+    ],
+    [
+      30,
+      12,
+      30
+    ],
+    [
+      31,
+      12,
+      29
+    ],
+    [
+      32,
+      15,
+      27
+    ],
+    [
+      33,
+      18,
+      24
+    ]
+  ],
+  "floorY": 6,
+  "ceilingY": 10,
+  "standing": [
+    {
+      "role": "entry",
+      "x": 35.5,
+      "y": 6,
+      "z": 20.5,
+      "support": "minecraft:stone"
+    },
+    {
+      "role": "team_a_0",
+      "x": 19.5,
+      "y": 6,
+      "z": 14.5,
+      "support": "minecraft:gravel"
+    },
+    {
+      "role": "team_a_1",
+      "x": 23.5,
+      "y": 6,
+      "z": 14.5,
+      "support": "minecraft:gravel"
+    },
+    {
+      "role": "team_b_0",
+      "x": 19.5,
+      "y": 6,
+      "z": 28.5,
+      "support": "minecraft:sand"
+    },
+    {
+      "role": "team_b_1",
+      "x": 23.5,
+      "y": 6,
+      "z": 28.5,
+      "support": "minecraft:gravel"
+    }
+  ],
+  "anchors": [
+    {
+      "x": 7,
+      "y": 6,
+      "z": 19,
+      "typeId": "minecraft:cyan_terracotta"
+    },
+    {
+      "x": 35,
+      "y": 10,
+      "z": 20,
+      "typeId": "minecraft:lodestone"
+    },
+    {
+      "x": 35,
+      "y": 11,
+      "z": 20,
+      "typeId": "minecraft:cobblestone_wall"
+    },
+    {
+      "x": 21,
+      "y": 6,
+      "z": 33,
+      "typeId": "minecraft:deepslate_brick_stairs"
+    },
+    {
+      "x": 10,
+      "y": 10,
+      "z": 6,
+      "typeId": "minecraft:oak_stairs"
+    },
+    {
+      "x": 30,
+      "y": 10,
+      "z": 34,
+      "typeId": "minecraft:spruce_trapdoor"
+    },
+    {
+      "x": 34,
+      "y": 6,
+      "z": 15,
+      "typeId": "minecraft:cyan_terracotta"
+    }
+  ]
+}

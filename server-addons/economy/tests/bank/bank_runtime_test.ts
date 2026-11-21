@@ -233,7 +233,7 @@ describe("Bank Runtime Commissioning & Safety Regressions", () => {
     assert.equal(runtime.canMutate(outOfYPlayer), false);
   });
 
-  it("operator requires maintenance mode to edit protected blocks", () => {
+  it("operator interaction privileges do not permit block destruction even in maintenance", () => {
     setupWorldFixture();
     const runtime = createBankRuntime(customLayout);
     runtime.setEngine(createFakeEngine());
@@ -251,7 +251,7 @@ describe("Bank Runtime Commissioning & Safety Regressions", () => {
     runtime.setMaintenance(opPlayer, true);
     const evOpMaint = { cancel: false, player: opPlayer, block: { dimension: world.getDimension(DIM), location: { x: ORIGIN.x + 5, y: ORIGIN.y + 5, z: ORIGIN.z + 5 } } };
     world.beforeEvents.playerBreakBlock.trigger(evOpMaint);
-    assert.equal(evOpMaint.cancel, false);
+    assert.equal(evOpMaint.cancel, true);
   });
   it("block placement from outside into bank boundary is refused before placement", () => {
     setupWorldFixture();

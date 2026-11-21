@@ -1,0 +1,250 @@
+{
+  "namespace": "ba_toast",
+
+  "toast_slide_in": {
+    "anim_type": "offset",
+    "easing": "out_back",
+    "from": ["100%c + 40px", 20],
+    "to": ["-5px", 20],
+    "duration": 0.5
+  },
+
+  "toast_slide_out": {
+    "anim_type": "offset",
+    "easing": "in_back",
+    "from": ["-5px", 20],
+    "to": ["100%c + 40px", 20],
+    "duration": 0.5
+  },
+
+  // Made by the title factory for every title, ours or not, so other add-ons' titles replace it.
+  // What it shows comes from the latch, so a replacement shows the same toast; $title_text (the
+  // title it was made for) only picks the movement: our start title ("[i]") slides it in, our end
+  // title ("[o]") slides it out (and keeps it visible for that), anything else holds it still.
+  // Once the last slide out ends, the script sends "[h]", which hides it: the kept "[o]" would
+  // otherwise keep it visible where the slide ended, which on some phones is still on screen.
+  "toast_notification": {
+    "type": "image",
+    "anchor_to": "top_right",
+    "anchor_from": "top_right",
+    "texture": "textures/ba/ui/toast_background",
+    "keep_ratio": false,
+    "size": [180, 32],
+    "offset": "$toast_offset",
+    "layer": 998,
+    "$toast_offset": ["-5px", 20],
+    "$toast_visible": "#toast_in",
+    "variables": [
+      {
+        "requires": "(('%.22s' * $title_text) = 'CUSTOMHUD:ba_toast:[i]')",
+        "$toast_offset": "@ba_toast.toast_slide_in"
+      },
+      {
+        "requires": "(('%.22s' * $title_text) = 'CUSTOMHUD:ba_toast:[o]')",
+        "$toast_offset": "@ba_toast.toast_slide_out",
+        "$toast_visible": "(#toast_in or #toast_out)"
+      }
+    ],
+    "bindings": [
+      {
+        "binding_type": "view",
+        "source_control_name": "ba_toast_latch",
+        "source_property_name": "#ba_toast_title",
+        "target_property_name": "#toast_latched"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(#toast_latched - 'CUSTOMHUD:ba_toast:')",
+        "target_property_name": "#toast_stateful"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "('%.3s' * #toast_stateful)",
+        "target_property_name": "#toast_state"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(#toast_state = '[i]')",
+        "target_property_name": "#toast_in"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(#toast_state = '[o]')",
+        "target_property_name": "#toast_out"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "$toast_visible",
+        "target_property_name": "#visible"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(#toast_stateful - #toast_state)",
+        "target_property_name": "#toast_raw_data"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(('%.20s' * #toast_raw_data) - '$')",
+        "target_property_name": "#toast_category"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "('ba.toast.' + #toast_category)",
+        "target_property_name": "#toast_header_key"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "((#toast_raw_data - ('%.20s' * #toast_raw_data)))",
+        "target_property_name": "#toast_remaining"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(('%.200s' * #toast_remaining) - '$')",
+        "target_property_name": "#toast_title_key"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "((#toast_remaining - ('%.200s' * #toast_remaining)) - '$')",
+        "target_property_name": "#toast_icon"
+      }
+    ],
+    "controls": [
+      {
+        "toast_header": {
+          "type": "label",
+          "layer": 999,
+          "text": "#text",
+          "anchor_to": "left_middle",
+          "anchor_from": "left_middle",
+          "color": "$body_text_color",
+          "offset": [32, -6],
+          "size": ["default", "default"],
+          "max_size": [150, 10],
+          "localize": true,
+          "shadow": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "toast_notification",
+              "source_property_name": "#toast_header_key",
+              "target_property_name": "#text",
+              "resolve_sibling_scope": true
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not (#text = ''))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "toast_title": {
+          "type": "label",
+          "layer": 999,
+          "text": "#text",
+          "anchor_to": "left_middle",
+          "anchor_from": "left_middle",
+          "color": "$body_text_color",
+          "offset": [32, 6],
+          "size": ["default", "default"],
+          "max_size": [150, 10],
+          "localize": true,
+          "shadow": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "toast_notification",
+              "source_property_name": "#toast_title_key",
+              "target_property_name": "#text",
+              "resolve_sibling_scope": true
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not (#text = ''))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "toast_icon": {
+          "type": "image",
+          "layer": 1000,
+          "size": [20, 20],
+          "anchor_from": "left_middle",
+          "anchor_to": "left_middle",
+          "offset": [4, 0],
+          "keep_ratio": true,
+          "texture": "#texture",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "toast_notification",
+              "source_property_name": "#toast_icon",
+              "target_property_name": "#texture",
+              "resolve_sibling_scope": true
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not (#texture = ''))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      }
+    ]
+  },
+
+  // Keeps the last "CUSTOMHUD:ba_toast:" title after other add-ons send titles of their own
+  // (JAWA's overlay, ...). Visible for a moment only when a title of ours that differs from the
+  // kept one arrives: that visibility change copies the title into #ba_toast_title, which hides
+  // it again. Titles that aren't ours never make it visible, so they never replace it.
+  "toast_latch": {
+    "type": "panel",
+    "size": [0, 0],
+    "bindings": [
+      { "binding_name": "#hud_title_text_string" },
+      {
+        "binding_name": "#hud_title_text_string",
+        "binding_name_override": "#ba_toast_title",
+        "binding_condition": "visibility_changed"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(('%.19s' * #hud_title_text_string) = 'CUSTOMHUD:ba_toast:')",
+        "target_property_name": "#is_ours"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not (#hud_title_text_string = #ba_toast_title))",
+        "target_property_name": "#is_new"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(#is_ours and #is_new)",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+
+  // The latch stays on screen; the toast is remade for every title (see toast_notification).
+  "toast_root": {
+    "type": "panel",
+    "size": ["100%", "100%"],
+    "controls": [
+      { "ba_toast_latch@ba_toast.toast_latch": {} },
+      {
+        "toast_factory": {
+          "type": "panel",
+          "factory": {
+            "name": "hud_title_text_factory",
+            "control_ids": {
+              "hud_title_text": "toast_notification@ba_toast.toast_notification"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

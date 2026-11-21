@@ -1,0 +1,42 @@
+{
+  "worker": "576be47cdbd3",
+  "copied": [
+    "server-addons/economy/.gitignore",
+    "server-addons/economy/docs/BUILD.md",
+    "server-addons/economy/economy_bp/entities/display.json",
+    "server-addons/economy/economy_bp/entities/teller.json",
+    "server-addons/economy/economy_bp/items/bank_card.json",
+    "server-addons/economy/economy_bp/manifest.json",
+    "server-addons/economy/economy_bp/pack_icon.png",
+    "server-addons/economy/economy_bp/scripts/main.js",
+    "server-addons/economy/economy_bp/texts/en_US.lang",
+    "server-addons/economy/economy_bp/texts/languages.json",
+    "server-addons/economy/economy_rp/entity/display.entity.json",
+    "server-addons/economy/economy_rp/entity/teller.entity.json",
+    "server-addons/economy/economy_rp/manifest.json",
+    "server-addons/economy/economy_rp/pack_icon.png",
+    "server-addons/economy/economy_rp/texts/en_US.lang",
+    "server-addons/economy/economy_rp/texts/languages.json",
+    "server-addons/economy/economy_rp/textures/item_texture.json",
+    "server-addons/economy/economy_rp/textures/items/bank_card.png",
+    "server-addons/economy/package.json",
+    "server-addons/economy/src/main.ts",
+    "server-addons/economy/tests/packaging/run_tests.mjs",
+    "server-addons/economy/tools/check.mjs",
+    "server-addons/economy/tools/packaging/builder.mjs",
+    "server-addons/economy/tools/packaging/generate_assets.py",
+    "server-addons/economy/tools/packaging/packager.py",
+    "server-addons/economy/tools/packaging/validator.mjs",
+    "server-addons/economy/tools/packaging/verifier.mjs",
+    "server-addons/economy/tsconfig.json"
+  ],
+  "skipped_generated": [
+    "dist/Central_Bank_Economy.mcaddon",
+    "dist/Central_Bank_Economy_BDS.zip",
+    "dist/SHA256SUMS",
+    "dist/build-metadata.json",
+    "dist/economy_bp.mcpack",
+    "dist/economy_rp.mcpack"
+  ],
+  "bank_hash_preserved": true
+}

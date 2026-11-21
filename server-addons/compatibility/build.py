@@ -425,6 +425,23 @@ def overlay_archive_data(
     """
     validate_path_safety(os.path.basename(orig_path))
 
+    vendor_name = vendor_overlay.get("name")
+    for v_rel in vendor_overlay.get("files", {}).keys():
+        validate_path_safety(v_rel)
+        if v_rel == "manifest.json" or v_rel.startswith("scripts/"):
+            pass
+        elif v_rel == "items/advancements_book.json":
+            if vendor_name is not None and vendor_name != "advancements":
+                raise UnsupportedOverlayError(
+                    f"Vendor overlay '{vendor_name}' contains unsupported file '{v_rel}'. "
+                    "Item overlays are only supported for 'advancements'."
+                )
+        else:
+            raise UnsupportedOverlayError(
+                f"Vendor overlay contains unsupported file '{v_rel}'. "
+                "Only 'manifest.json', files under 'scripts/', and the advancements book item are permitted."
+            )
+
     with zipfile.ZipFile(orig_path, "r") as zf:
         all_entry_names = zf.namelist()
         seen_entries: Set[str] = set()
@@ -508,10 +525,16 @@ def overlay_archive_data(
                 layout_type = "direct-pack"
 
             scripts_prefix = bp_prefix + "scripts/"
+            target_book_entry = (
+                bp_prefix + "items/advancements_book.json"
+                if "items/advancements_book.json" in vendor_overlay.get("files", {})
+                else None
+            )
 
             # Read all original entries
             replaced_scripts: List[str] = []
             removed_scripts: List[str] = []
+            replaced_items: List[str] = []
             unrelated_count = 0
             unrelated_bytes = 0
 
@@ -532,6 +555,10 @@ def overlay_archive_data(
                             unrelated_bytes += len(raw)
                         continue
 
+                if target_book_entry is not None and name == target_book_entry:
+                    replaced_items.append("items/advancements_book.json")
+                    continue
+
                 raw = zf.read(name)
                 output_entries[name] = raw
                 if not name.endswith("/"):
@@ -551,6 +578,15 @@ def overlay_archive_data(
                     if script_sub not in replaced_scripts:
                         added_scripts.append(script_sub)
 
+            # Insert vendor non-script item overlay (advancements book)
+            added_items: List[str] = []
+            if "items/advancements_book.json" in vendor_overlay.get("files", {}):
+                v_data = vendor_overlay["files"]["items/advancements_book.json"]
+                target_entry_name = bp_prefix + "items/advancements_book.json"
+                output_entries[target_entry_name] = v_data
+                if "items/advancements_book.json" not in replaced_items:
+                    added_items.append("items/advancements_book.json")
+
             delta_info = {
                 "layout": layout_type,
                 "bp_manifest_path": manifest_path,
@@ -559,6 +595,8 @@ def overlay_archive_data(
                 "scripts_replaced": sorted(replaced_scripts),
                 "scripts_added": sorted(added_scripts),
                 "scripts_removed": sorted(removed_scripts),
+                "items_replaced": sorted(replaced_items),
+                "items_added": sorted(added_items),
                 "unrelated_files_preserved_count": unrelated_count,
                 "unrelated_bytes_preserved": unrelated_bytes,
             }
@@ -584,10 +622,16 @@ def overlay_archive_data(
                     n_bp_prefix = ""
 
                 n_scripts_prefix = n_bp_prefix + "scripts/"
+                n_target_book_entry = (
+                    n_bp_prefix + "items/advancements_book.json"
+                    if "items/advancements_book.json" in vendor_overlay.get("files", {})
+                    else None
+                )
 
                 nested_output_entries: Dict[str, bytes] = {}
                 replaced_scripts = []
                 removed_scripts = []
+                replaced_items = []
                 n_unrelated_count = 0
                 n_unrelated_bytes = 0
 
@@ -608,6 +652,10 @@ def overlay_archive_data(
                                 n_unrelated_bytes += len(raw)
                             continue
 
+                    if n_target_book_entry is not None and name == n_target_book_entry:
+                        replaced_items.append("items/advancements_book.json")
+                        continue
+
                     raw = nzf.read(name)
                     nested_output_entries[name] = raw
                     if not name.endswith("/"):
@@ -626,6 +674,15 @@ def overlay_archive_data(
                         nested_output_entries[target_entry_name] = v_data
                         if script_sub not in replaced_scripts:
                             added_scripts.append(script_sub)
+
+                # Overlaid non-script item overlay (advancements book)
+                added_items = []
+                if "items/advancements_book.json" in vendor_overlay.get("files", {}):
+                    v_data = vendor_overlay["files"]["items/advancements_book.json"]
+                    target_entry_name = n_bp_prefix + "items/advancements_book.json"
+                    nested_output_entries[target_entry_name] = v_data
+                    if "items/advancements_book.json" not in replaced_items:
+                        added_items.append("items/advancements_book.json")
 
                 new_nested_zip_bytes = write_deterministic_zip_bytes(nested_output_entries)
 
@@ -651,6 +708,8 @@ def overlay_archive_data(
                 "scripts_replaced": sorted(replaced_scripts),
                 "scripts_added": sorted(added_scripts),
                 "scripts_removed": sorted(removed_scripts),
+                "items_replaced": sorted(replaced_items),
+                "items_added": sorted(added_items),
                 "unrelated_files_preserved_count": outer_unrelated_count + n_unrelated_count,
                 "unrelated_bytes_preserved": outer_unrelated_bytes + n_unrelated_bytes,
             }

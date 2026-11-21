@@ -5,6 +5,9 @@
     "economy_bank_card": {
       "textures": "textures/items/bank_card"
     },
+    "economy_bounty_compass": {
+      "textures": "textures/items/bounty_compass"
+    },
     "economy_storage_builder": {
       "textures": "textures/items/minecart_chest"
     }

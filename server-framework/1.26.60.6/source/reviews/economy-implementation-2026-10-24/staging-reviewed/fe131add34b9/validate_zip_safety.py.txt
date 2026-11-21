@@ -1,0 +1,43 @@
+def validate_zip_safety(zf: zipfile.ZipFile, archive_name: str) -> list[str]:
+    infolist = zf.infolist()
+    if not infolist:
+        raise ValueError(f"Archive {archive_name} is empty")
+    namelist = [info.filename for info in infolist]
+    if len(namelist) != len(set(namelist)):
+        raise ValueError(f"Duplicate entry paths detected in archive {archive_name}")
+
+    total_uncompressed = 0
+    for info in infolist:
+        name = info.filename
+        if name.startswith("/") or name.startswith("\\"):
+            raise ValueError(f"Security: leading slash in entry: {name}")
+        if len(name) >= 2 and name[1] == ":" and name[0].isalpha():
+            raise ValueError(f"Security: Windows drive letter in entry: {name}")
+        if "\\" in name:
+            raise ValueError(f"Security: backslash not permitted in zip entry: {name}")
+        parts = Path(name).parts
+        if ".." in parts or any(part == ".." for part in name.split("/")):
+            raise ValueError(f"Security: directory traversal '..' in entry: {name}")
+        if (info.external_attr >> 16) & 0o170000 == 0o120000:
+            raise ValueError(f"Security: symlink entry not permitted: {name}")
+        if info.flag_bits & 0x1:
+            raise ValueError(f"Security: encrypted entry not permitted: {name}")
+        total_uncompressed += info.file_size
+        if info.file_size > 1024 and info.file_size / max(info.compress_size, 1) > MAX_COMPRESSION_RATIO:
+            raise ValueError(f"Security: suspicious compression ratio in entry {name}")
+
+    if total_uncompressed > MAX_UNCOMPRESSED_SIZE:
+        raise ValueError(f"Security: uncompressed size ({total_uncompressed} bytes) exceeds limit ({MAX_UNCOMPRESSED_SIZE}) in {archive_name}")
+
+    for name in namelist:
+        if name.endswith("structures/bank.mcstructure") and not name.endswith("structures/economy/bank.mcstructure"):
+            raise ValueError(
+                f"Malformed original bank structure found in archive {archive_name}:{name}; "
+                "original baseline bank must never be distributed!"
+            )
+
+    corrupted = zf.testzip()
+    if corrupted:
+        raise ValueError(f"Archive {archive_name} CRC-32 check failed on entry: {corrupted}")
+
+    return namelist

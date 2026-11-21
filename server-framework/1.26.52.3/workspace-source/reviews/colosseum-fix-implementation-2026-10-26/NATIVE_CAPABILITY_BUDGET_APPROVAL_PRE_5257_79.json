@@ -1,0 +1,20 @@
+{
+  "campaign": "combat-finance-capabilities-2026-10-26",
+  "approved": true,
+  "source": "Explicit user answer: Approve up to 300 seconds",
+  "baselineAutomatedSeconds": 4357.79,
+  "additionalSeconds": 600,
+  "absoluteAutomatedCapSeconds": 4957.79,
+  "scope": "Prepared native combat/finance/reward capability checks in disposable worlds only; no production deployment or fresh performance search",
+  "amendments": [
+    {
+      "date": "2026-10-27",
+      "approved": true,
+      "additionalSeconds": 300,
+      "previousCapSeconds": 4657.79,
+      "newCapSeconds": 4957.79,
+      "source": "Explicit user answer: Approve the additional 300 seconds",
+      "scope": "Disposable storage, reward-claim, compass and arena checks; no live-world changes"
+    }
+  ]
+}

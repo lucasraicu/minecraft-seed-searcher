@@ -1,0 +1,84 @@
+{
+  "document": "reviews/colosseum-bounty-review-2026-10-25/GEMINI_FULL_IMPLEMENTATION_PLAN.md",
+  "sha256": "1495e3cfdfdeed09de1b5bccc8d3160c3da1aee1ebcc0e0fae6d2ae89819b21d",
+  "sourceSha256": "8f89297c7af84c6c4f9d399010cc2a110c58f48209316777e76ac9fb4b8f539a",
+  "survivalCases": [
+    {
+      "civic": 50,
+      "player": 0,
+      "target": 50,
+      "posterRefund": 0,
+      "hunterIfSlain": 50
+    },
+    {
+      "civic": 50,
+      "player": 10,
+      "target": 55,
+      "posterRefund": 5,
+      "hunterIfSlain": 60
+    },
+    {
+      "civic": 50,
+      "player": 20,
+      "target": 60,
+      "posterRefund": 10,
+      "hunterIfSlain": 70
+    },
+    {
+      "civic": 50,
+      "player": 30,
+      "target": 65,
+      "posterRefund": 15,
+      "hunterIfSlain": 80
+    },
+    {
+      "civic": 50,
+      "player": 40,
+      "target": 70,
+      "posterRefund": 20,
+      "hunterIfSlain": 90
+    },
+    {
+      "civic": 50,
+      "player": 50,
+      "target": 75,
+      "posterRefund": 25,
+      "hunterIfSlain": 100
+    }
+  ],
+  "genesis": {
+    "backingDiamonds": 10,
+    "backedCoins": 100,
+    "daily": 50,
+    "civic": 50,
+    "mega": 0,
+    "ascension": 0,
+    "gap": 0
+  },
+  "scheduleCounterexample": "Saturday19:59 to22:00 =2h1m, not26hours",
+  "nativeTestsRun": false,
+  "implementationTestsRun": false,
+  "questions": "Q1/Q2resolved; Q3/Q4/Q5/Q6partlyresolved; remainingchoicesexplicit.",
+  "worker": "2b7f7ce13e6d succeeded GeminiHigh read-only no deniedactions",
+  "verification": "Documentconsistency and ticketrefundreservation arithmetic for0/1/2/3/20buyers; noimplementation/native/client tests",
+  "latestSourceUnchangedAtFinalCheck": true,
+  "latestSourceClarifications": "Daily2distinct/Mega3distinct; both tickets enterwaterfall; validticketscarryforward. Incorporated after independent review; numerical findings unchanged.",
+  "documentWords": 4456,
+  "schedule": "Saturday22Chicago then consecutive daily22retries; oldwindowclaimremoved. Salesgate/nextcycleconfirmationpending.",
+  "powers": "Wildernessonly; ratedarena suppressesperks/Phoenix.",
+  "baselineWaterfallArithmeticCases": 189,
+  "baselineFormulaCaveat": "189casesverifyoriginal4tierarithmeticonly; finalroutermustincorporateactivecivicpriorityandAscensionfundingpendinguseranswers.",
+  "latestChatReceipt": "LATEST_CHAT_RESOLUTIONS.json",
+  "fullHandoffReview": {
+    "taskId": "ba5c06fa5c8a",
+    "state": "succeeded",
+    "model": "gemini-3.8-flash-high",
+    "reasoningEffort": "high",
+    "deniedActions": []
+  },
+  "latestConfirmation": "Arena stats/Elo fully separate; no wilderness streak increase/reset from arena. Only wilderness bounty kills advance Slayer/Rampage/Ascension. Disconnected losers take normal floor-clamped Elo loss.",
+  "implementationPrompt": "GEMINI_IMPLEMENTATION_PROMPT.md",
+  "status": "Latest answers incorporated; unresolved product gates explicit.",
+  "currentPolicy": "RoyalTreasury; SaturdayfeesTreasury/noDaily; MegaSaturdaydraworcancel/fullrefunds; publicrewards/adminbacking; wildernessonlyAscension",
+  "remaining": "Treasuryseedmigration/ownheadbountydisposition/dailycarryovercalendar and otherexplicit section2choices"
+}

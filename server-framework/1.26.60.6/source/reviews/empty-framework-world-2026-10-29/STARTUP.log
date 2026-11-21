@@ -1,0 +1,91 @@
+NO LOG FILE! - setting up server logging...
+[2026-10-29 23:17:49:765 INFO] Starting Server
+[2026-10-29 23:17:49:765 INFO] Version: 1.26.60.6
+[2026-10-29 23:17:49:765 INFO] Session ID: 4a04a925-cc11-4f36-aacb-8bbcd084bf91
+[2026-10-29 23:17:49:765 INFO] Build ID: 52886190
+[2026-10-29 23:17:49:765 INFO] Branch: r/26_u6
+[2026-10-29 23:17:49:765 INFO] Commit ID: 41512d4dd85848ccc1661436a414f90f617bb630
+[2026-10-29 23:17:49:765 INFO] Configuration: Publish
+[2026-10-29 23:17:49:766 INFO] Contents of server.properties: {"allow-cheats":"true","allow-list":"true","content-log-console-output-enabled":"true","content-log-file-enabled":"true","default-player-permission-level":"member","difficulty":"normal","enable-lan-visibility":"true","force-gamemode":"true","gamemode":"creative","level-name":"Framework 1.3.1 Empty Test 20261029","level-seed":"12345","max-players":"25","max-threads":"4","online-mode":"true","player-idle-timeout":"30","server-name":"Framework 1.3.1 Empty Test 20261029","server-port":"19144","server-portv6":"19133","server-udp-ports":"100.108.91.84:19134-19143:19134-19143","texturepack-required":"true","tick-distance":"4","transport":"nethernet","view-distance":"32"}
+[2026-10-29 23:17:49:766 INFO] Level Name: Framework 1.3.1 Empty Test 20261029
+[2026-10-29 23:17:49:767 INFO] Profiler config ('bootstrap.json') load result: success=1, errorMessage=(null)
+[2026-10-29 23:17:49:771 INFO] No CDN config file found at: cdn_config.json for dedicated server
+[2026-10-29 23:17:49:771 INFO] Game mode: 1 Creative
+[2026-10-29 23:17:49:771 INFO] Difficulty: 2 NORMAL
+[2026-10-29 23:17:49:777 INFO] Content logging to console is enabled.
+[2026-10-29 23:17:49:794 INFO] 
+
+#####################################################
+#                                                   #
+#               LOADING VANILLA WORLD               #
+#                                                   #
+#####################################################
+[2026-10-29 23:17:51:526 INFO] Content logging to disk is enabled. Writing log to: ./ContentLog2026-10-29_23-17-51.txt
+[2026-10-29 23:17:51:531 INFO] Experiment(s) active: gtst
+[2026-10-29 23:17:51:531 INFO] Opening level 'worlds/Framework 1.3.1 Empty Test 20261029/db'
+[2026-10-29 23:17:51:542 INFO] Accepting clients on [::]:19144
+[2026-10-29 23:17:52:274 INFO] Pack Stack - [00] Central Bank & Player Economy (id: 8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d, version: 1.3.1) @ behavior_packs/pack_8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d
+[2026-10-29 23:17:52:274 INFO] Pack Stack - [01] BedrockAdvancements (id: b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c, version: 2.0.6) @ behavior_packs/pack_b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c
+[2026-10-29 23:17:52:274 INFO] Pack Stack - [02] BedrockWorldBorder (id: 3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab, version: 4.1.0) @ behavior_packs/pack_3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab
+[2026-10-29 23:17:52:274 INFO] Pack Stack - [03] §l§7Grave Add-On §rV2.0.8 (id: 0db99973-12b3-4c67-abbb-90e4726e73e1, version: 1.0.0) @ behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1
+[2026-10-29 23:17:52:274 INFO] Pack Stack - [04] The land claim Addon[4.0.0] (id: 3a50d43c-7306-4b15-8e24-7f925e365105, version: 4.0.0) @ behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105
+[2026-10-29 23:17:52:275 INFO] Pack Stack - [05] Twixxel's Stalkers [3.0.1] (id: f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931, version: 3.0.1) @ behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931
+[2026-10-29 23:17:52:275 INFO] Pack Stack - [06] Dynamic Lightning [§cv4.1§r] (id: 657087d5-3a90-4ea6-b7dc-10ae07e31ce5, version: 4.1.0) @ behavior_packs/pack_657087d5-3a90-4ea6-b7dc-10ae07e31ce5
+[2026-10-29 23:17:52:275 INFO] Pack Stack - [07] §5VCMC §9Server §7v2.2.4 (id: 3960504b-f277-484b-9c7b-c865e19bc50e, version: 2.2.4) @ behavior_packs/pack_3960504b-f277-484b-9c7b-c865e19bc50e
+[2026-10-29 23:17:52:275 INFO] Pack Stack - [08] TEST ONLY - Silent Movement Prototype (id: 48e422e3-d218-5676-a842-ab941b8f5fae, version: 0.0.1) @ behavior_packs/pack_48e422e3-d218-5676-a842-ab941b8f5fae
+[2026-10-29 23:17:53:113 INFO] [Scripting] §7[§9WorldBorder - myGen.co.uk§7] - [§9v4.1.0§7] - [§9Rob '§emyGen§9' Hall§7] - [§9Loaded successfully!§7]
+
+
+[2026-10-29 23:17:53:296 WARN] [Scripting] [ECONOMY_COMMANDS] registered
+
+
+[2026-10-29 23:17:53:297 WARN] [Scripting] Custom Command alias [admin] already in use. Required to use full name [ba:admin].
+
+
+[2026-10-29 23:17:53:299 WARN] [Scripting] Custom Command alias [menu] already in use. Required to use full name [vcmc:menu].
+
+
+[2026-10-29 23:17:53:300 WARN] [Scripting] Custom Command alias [admin] already in use. Required to use full name [vcmc:admin].
+
+
+[2026-10-29 23:17:53:997 INFO] Signed in to signaling service successfully
+[2026-10-29 23:17:55:479 INFO] Server started.
+[2026-10-29 23:17:55:480 INFO] ================ TELEMETRY MESSAGE ===================
+[2026-10-29 23:17:55:480 INFO] Server Telemetry is currently not enabled. 
+[2026-10-29 23:17:55:480 INFO] Enabling this telemetry helps us improve the game.
+[2026-10-29 23:17:55:480 INFO] 
+[2026-10-29 23:17:55:480 INFO] To enable this feature, add the line 'emit-server-telemetry=true'
+[2026-10-29 23:17:55:480 INFO] to the server.properties file in the handheld/src-server directory
+[2026-10-29 23:17:55:480 INFO] ======================================================
+[2026-10-29 23:17:55:698 WARN] [Scripting] [ECONOMY_COMMANDS] chat aliases subscribed
+
+
+[2026-10-29 23:17:55:703 WARN] [Scripting] [ECONOMY_BANK_ASSET] {"identifier":"economy:bank_empty","available":true,"size":{"z":37,"y":32,"x":33}}
+
+
+[2026-10-29 23:17:55:706 WARN] [Scripting] [ECONOMY_CIVIC_ASSET] {"identifier":"economy:arena_colosseum","available":true,"size":{"z":43,"y":24,"x":43}}
+
+
+[2026-10-29 23:17:55:708 WARN] [Scripting] [ECONOMY_CIVIC_ASSET] {"identifier":"economy:lottery_final","available":true,"size":{"z":31,"y":10,"x":31}}
+
+
+[2026-10-29 23:17:55:710 WARN] [Scripting] [ECONOMY_CIVIC_ASSET] {"identifier":"mystructure:nether_portal_hub","available":true,"size":{"z":25,"y":37,"x":27}}
+
+
+[2026-10-29 23:17:55:711 WARN] [Scripting] [ECONOMY_RUNTIME] {"healthy":true,"invariantHolds":true,"discrepancyCoins":0,"commissioned":false,"registered":false,"maintenance":true,"totalAccounts":0,"totalCoins":0,"reserveDiamonds":0,"activeStalls":0,"activeLots":0,"quarantineCount":0,"pendingQuarantineCount":0,"competitiveNativeProof":"a9340baa82c0868dc544cf16c096fbc76ef29fed9ed25d46081a701b2d319873","bankSetupNativeProof":"15daf9a68c9e3dd48fb519d2513fbb8373fe43ec89dfb95fb6d21d99699a4d79","currentGeneration":2,"shardCount":15,"warnings":[],"tick":0,"commandsRegistered":true,"chatAliasesAvailable":true,"bankStructureHash":"5485c52236f2f4f0a48471539e24ed97a400f2f7652ef1b739bffcab57eb5f84"}
+
+
+[2026-10-29 23:17:55:711 WARN] [Scripting] [ECONOMY_SETUP] Bank is in maintenance. Operator: /economy:admin for placement, claim certification and commissioning.
+
+
+[2026-10-29 23:17:55:921 WARN] [Scripting] [ECONOMY_ADVANCEMENTS] All Java and Bedrock goals enabled and visible; progress preserved.
+
+
+[2026-10-29 23:17:55:922 INFO] [Scripting] §7[§aBedrock Advancements§7] - [§3v2.0.6§7] - [§3Rob '§emyGen§3' Hall§7] - [§ewww.myGen.co.uk§7] - [§3Loaded successfully!§7]
+
+
+[2026-10-29 23:17:56:104 INFO] Script event economy:bank_runtime_audit has been sent
+[2026-10-29 23:17:56:107 WARN] [Scripting] [BANK_RUNTIME_AUDIT] {"layoutHash":"5485c52236f2f4f0a48471539e24ed97a400f2f7652ef1b739bffcab57eb5f84","stateMatches":false,"effectiveMaintenance":true,"coreCommission":null,"protectionReady":false,"storageReady":false,"storageRegistry":false,"players":[],"screens":[]}
+
+
+[2026-10-29 23:17:56:705 WARN] [Scripting] [ECONOMY_VCMC] Authenticated relay synchronization ready

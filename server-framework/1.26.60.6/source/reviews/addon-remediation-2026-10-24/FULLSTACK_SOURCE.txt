@@ -1,0 +1,301 @@
+FILE server-addons/economy/tools/bedrock/full_stack.py
+#!/usr/bin/env python3
+"""
+Bedrock Full-Stack Headless Verification Harness
+Safely provisions an isolated disposable BDS runtime to verify the actual built
+economy pack alongside 9 original archives, World_BP variant selection (Realms_BP skipped),
+beta API probe dependencies, and little-endian level.dat experiment toggles.
+"""
+import re
+import argparse
+import hashlib
+import importlib.util
+import io
+import json
+import os
+import pathlib
+import shutil
+import struct
+import sys
+import time
+import unittest
+import uuid
+import zipfile
+
+DEFAULT_BUDGET_FILE = "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/budget.json"
+MAX_SCRATCH_BYTES = 5 * 1024 * 1024 * 1024  # 5 GiB scratch limit
+RUNTIME_MARKER = "[ECONOMY_RUNTIME]"
+ECONOMY_ONLY = False
+RETARGET_LANDCLAIM = False
+MIN_OBSERVATION_SECONDS = 0
+
+# Import sibling harness exact via importlib without altering original functions
+HARNESS_PATH = pathlib.Path(__file__).resolve().parent / "harness.py"
+if not HARNESS_PATH.exists():
+    raise FileNotFoundError(f"harness.py not found as sibling to {__file__}")
+spec = importlib.util.spec_from_file_location("bedrock_harness", str(HARNESS_PATH))
+if not spec or not spec.loader:
+    raise ImportError(f"Cannot load bedrock harness from {HARNESS_PATH}")
+harness = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(harness)
+ORIGINAL_SETUP = harness.setup_staging
+
+# Import strict local NBT codec from tools/packaging/nbt_codec.py
+CODEC_PATH = pathlib.Path(__file__).resolve().parent.parent / "packaging" / "nbt_codec.py"
+if not CODEC_PATH.exists():
+    CODEC_PATH = pathlib.Path.cwd() / "tools" / "packaging" / "nbt_codec.py"
+if not CODEC_PATH.exists():
+    raise FileNotFoundError(f"nbt_codec.py not found at {CODEC_PATH}")
+codec_spec = importlib.util.spec_from_file_location("nbt_codec", str(CODEC_PATH))
+if not codec_spec or not codec_spec.loader:
+    raise ImportError(f"Cannot load nbt_codec from {CODEC_PATH}")
+nbt_codec = importlib.util.module_from_spec(codec_spec)
+codec_spec.loader.exec_module(nbt_codec)
+
+TAG_COMPOUND = getattr(nbt_codec, "TAG_COMPOUND", 10)
+TAG_BYTE = getattr(nbt_codec, "TAG_BYTE", 1)
+
+TAG_STRING = nbt_codec.TAG_STRING
+TAG_LONG = nbt_codec.TAG_LONG
+
+def decode_nbt_root(raw_nbt: bytes):
+    return nbt_codec.NBTReader(raw_nbt, tolerant=False).parse_root(strict_eof=True)
+
+def encode_nbt_root(root_name: str, data: dict) -> bytes:
+    return nbt_codec.NBTWriter().to_bytes(root_name, data)
+
+
+
+def setup_full_stack_staging(root_path: pathlib.Path, probe_js_path: pathlib.Path, addon_path: pathlib.Path, packs_path: pathlib.Path, bank_path: pathlib.Path = None, source_world_path: pathlib.Path = None):
+    ORIGINAL_SETUP(root_path, probe_js_path, bank_path)
+    probe_manifest = root_path / "behavior_packs" / "economy_probe" / "manifest.json"
+    if probe_manifest.exists():
+        pm = json.loads(probe_manifest.read_text())
+        pm["dependencies"] = [{"module_name": "@minecraft/server", "version": "2.11.0-beta"}, {"module_name": "@minecraft/server-ui", "version": "2.3.0-beta"}]
+        probe_manifest.write_text(json.dumps(pm, indent=2))
+        probe_script = probe_manifest.parent / "scripts/probe.js"
+        probe_script.write_text(probe_script.read_text().replace('server: "2.10.0"', 'server: "2.11.0-beta"').replace('server_ui: "2.2.0"', 'server_ui: "2.3.0-beta"'))
+
+    world_dir = root_path / "worlds" / "Bedrock level"
+    wbp_file = world_dir / "world_behavior_packs.json"
+    wbp_list = json.loads(wbp_file.read_text()) if wbp_file.exists() else []
+
+    scratch_temp = root_path / "scratch_staging"
+    scratch_temp.mkdir(parents=True, exist_ok=True)
+    total_extracted = 0
+    archive_shas = {}
+    staged_uuids = {}
+
+    addon_p = pathlib.Path(addon_path)
+    if addon_p.is_file() and zipfile.is_zipfile(addon_p):
+        archive_shas[addon_p.name] = compute_sha256(addon_p)
+        addon_dest = scratch_temp / "addon_extracted"
+        total_extracted = safe_extract_archive(addon_p, addon_dest, total_extracted)
+    elif addon_p.is_dir():
+        addon_dest = addon_p
+    else:
+        raise ValueError(f"Invalid addon path: {addon_path}")
+
+    addon_manifests = discover_packs(addon_dest)
+    addon_bps, addon_rps, addon_skipped, addon_versions = select_and_stage_packs(addon_manifests, root_path, staged_uuids)
+
+    packs_p = pathlib.Path(packs_path)
+    if not packs_p.exists():
+        raise FileNotFoundError(f"Packs path not found: {packs_path}")
+    archive_files = [f for f in sorted(packs_p.iterdir()) if f.suffix.lower() in [".zip", ".mcpack", ".mcaddon"]] if packs_p.is_dir() else [packs_p]
+
+    archives_dest = scratch_temp / "archives"
+    archives_dest.mkdir(parents=True, exist_ok=True)
+    lock_path = pathlib.Path(__file__).resolve().parents[2] / "config/compatibility-lock.json"
+    locked = {row["file"]: row["sha256"] for row in json.loads(lock_path.read_text())["archives"]}
+    if {arch.name for arch in archive_files} != set(locked):
+        raise ValueError("External archives differ from the reviewed nine-pack compatibility lock")
+    for arch in archive_files:
+        if compute_sha256(arch) != locked[arch.name]:
+            raise ValueError(f"External archive changed since review: {arch.name}")
+        archive_shas[arch.name] = compute_sha256(arch)
+        arch_dest = archives_dest / f"arch_{arch.stem}"
+        total_extracted = safe_extract_archive(arch, arch_dest, total_extracted)
+
+    arch_manifests = discover_packs(archives_dest)
+    arch_bps, arch_rps, arch_skipped, arch_versions = select_and_stage_packs(arch_manifests, root_path, staged_uuids)
+
+    # Explicitly requested test-only local manifest retarget; originals remain hash-locked.
+    local_patches = []
+    if RETARGET_LANDCLAIM and not ECONOMY_ONLY:
+        manifest_path = root_path / "behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/manifest.json"
+        source = manifest_path.read_text(encoding="utf-8-sig").lstrip()
+        manifest, _ = json.JSONDecoder().raw_decode(source)
+        for dependency in manifest.get("dependencies", []):
+            expected = {"@minecraft/server": ("2.10.0-beta", "2.11.0-beta"), "@minecraft/server-ui": ("2.2.0-beta", "2.3.0-beta")}.get(dependency.get("module_name"))
+            if expected:
+                if dependency.get("version") != expected[0]: raise ValueError("Land Claim source dependency changed")
+                dependency["version"] = expected[1]
+                local_patches.append({"pack": manifest["header"]["uuid"], "module": dependency["module_name"], "before": expected[0], "after": expected[1]})
+        if len(local_patches) != 2: raise ValueError("Expected exactly two Land Claim test-copy changes")
+        manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
+
+    all_bps = wbp_list + [{"pack_id": b["pack_id"], "version": b["version"]} for b in addon_bps + arch_bps if b.get("pack_id")]
+    wbp_file.write_text(json.dumps(all_bps, indent=2))
+    all_rps = [{"pack_id": r["pack_id"], "version": r["version"]} for r in addon_rps + arch_rps if r.get("pack_id")]
+    (world_dir / "world_resource_packs.json").write_text(json.dumps(all_rps, indent=2))
+
+    exp_settings = {}
+    if source_world_path:
+        sw_p = pathlib.Path(source_world_path)
+        if sw_p.exists() and zipfile.is_zipfile(sw_p):
+            with zipfile.ZipFile(sw_p, "r") as zf:
+                for zname in zf.namelist():
+                    if zname.endswith("level.dat") and not zname.startswith("/"):
+                        with zf.open(zname) as src, open(world_dir / "level.dat", "wb") as dst:
+                            shutil.copyfileobj(src, dst)
+                        break
+        elif sw_p.is_dir() and (sw_p / "level.dat").exists():
+            shutil.copyfile(sw_p / "level.dat", world_dir / "level.dat")
+    target_ld = world_dir / "level.dat"
+    if target_ld.exists():
+        exp_settings = patch_level_dat_experiments(target_ld)
+
+    shutil.rmtree(scratch_temp, ignore_errors=True)
+    return {"local_manifest_patches": local_patches, "archive_shas": archive_shas, "versions": {**addon_versions, **arch_versions}, "selected_bp_rp": {"behavior_packs": [b["name"] for b in addon_bps + arch_bps], "resource_packs": [r["name"] for r in addon_rps + arch_rps], "selected_vcmc_variant": "World_BP", "skipped_vcmc_variant": "Realms_BP", "skipped_packs": addon_skipped + arch_skipped}, "experiment_settings": exp_settings}
+
+
+def main():
+    global ECONOMY_ONLY, RETARGET_LANDCLAIM, MIN_OBSERVATION_SECONDS
+    parser = argparse.ArgumentParser(description="Bedrock Full-Stack Headless Test Harness")
+    parser.add_argument("--minimum-observation-seconds", type=int, default=0, help="Keep polling logs for an idle observation window; must be below timeout")
+    parser.add_argument("--retarget-landclaim-test-copy", action="store_true", help="Explicit authorized two-field manifest retarget in disposable copy only")
+    parser.add_argument("--economy-only", action="store_true", help="Diagnostic economy + beta-probe boot; third-party packs not activated")
+    parser.add_argument("--self-test", action="store_true", help="Run harness unit tests")
+    parser.add_argument("--run", action="store_true", help="Execute full-stack BDS run")
+    parser.add_argument("--root", type=str, help="Absolute path to disposable root directory outside git")
+    parser.add_argument("--addon", type=str, help="Path to built economy addon archive or directory")
+    parser.add_argument("--packs", type=str, help="Path to directory containing 9 original archives")
+    parser.add_argument("--source-world", type=str, default=None, help="Path to source world archive/mcworld")
+    parser.add_argument("--bank", type=str, default=None, help="Path to bank.mcstructure file")
+    parser.add_argument("--timeout", type=int, default=120, help="Timeout in seconds (1..120)")
+    parser.add_argument("--category", type=str, default="automated", choices=["automated", "soak"])
+    parser.add_argument("--budget-file", type=str, default=DEFAULT_BUDGET_FILE)
+    args = parser.parse_args()
+    ECONOMY_ONLY = args.economy_only
+    RETARGET_LANDCLAIM = args.retarget_landclaim_test_copy
+    MIN_OBSERVATION_SECONDS = args.minimum_observation_seconds
+    if not 0 <= MIN_OBSERVATION_SECONDS < args.timeout <= 120:
+        raise ValueError("Require 0 <= minimum observation < timeout <=120")
+    if args.self_test:
+        suite = unittest.defaultTestLoader.loadTestsFromTestCase(FullStackSelfTest)
+        runner = unittest.TextTestRunner(verbosity=2)
+        res = runner.run(suite)
+        sys.exit(0 if res.wasSuccessful() else 1)
+    if not args.run:
+        parser.print_help()
+        sys.exit(1)
+    for req, val in [("--root", args.root), ("--addon", args.addon), ("--packs", args.packs)]:
+        if not val:
+            print(json.dumps({"status": "FAIL", "error": f"{req} is required for --run"}), file=sys.stderr)
+            sys.exit(1)
+    if args.timeout < 1 or args.timeout > 120:
+        print(json.dumps({"status": "FAIL", "error": "--timeout must be between 1 and 120s"}), file=sys.stderr)
+        sys.exit(1)
+    validated_root = harness.validate_disposable_root(args.root)
+    bank_p = pathlib.Path(args.bank) if args.bank else None
+    addon_p = pathlib.Path(args.addon)
+    packs_p = pathlib.Path(args.packs)
+    sw_p = pathlib.Path(args.source_world) if args.source_world else None
+    with harness.GlobalBDSLock():
+        result = run_full_stack_harness(root_path=validated_root, addon_path=addon_p, packs_path=packs_p, bank_path=bank_p, source_world_path=sw_p, timeout_sec=args.timeout, category=args.category, budget_file=args.budget_file)
+        print(json.dumps(result, indent=2))
+        sys.exit(0 if result.get("status") == "PASS" else 1)
+
+
+BOTTOM
+            self.assertNotIn("u2", bp_ids)
+            self.assertNotIn("u3", bp_ids)
+            self.assertTrue(any("Realms_BP" in s["reason"] for s in skipped))
+            self.assertTrue(any("ServerMilestones" in s["reason"] for s in skipped))
+
+    def test_log_parser_healthy_runtime(self):
+        logs = (
+            "[INFO] Server started.\n"
+            f"{harness.RECEIPT_PREFIX} {json.dumps({'probe_version': '1.0.0', 'api_availability': {'world': True, 'system': True, 'serverUi': True}})}\n"
+            f"{RUNTIME_MARKER} {json.dumps({'healthy': True, 'invariantHolds': True, 'commandsRegistered': True})}\n"
+        )
+        parser = make_full_stack_log_parser({"archive_shas": {}, "versions": {}, "selected_bp_rp": {}, "experiment_settings": {"gametest": 1}})
+        rec, errs = parser(logs)
+        self.assertIsNotNone(rec)
+        self.assertTrue(rec.get("actual_economy_boot_verified"))
+        self.assertTrue(rec.get("beta_module_probe_verified"))
+        self.assertEqual(errs, [])
+
+    def test_log_parser_missing_runtime_fails(self):
+        logs = "[INFO] Server started.\n" + f"{harness.RECEIPT_PREFIX} {json.dumps({'probe_version': '1.0.0', 'api_availability': {'world': True, 'system': True, 'serverUi': True}})}\n"
+        parser = make_full_stack_log_parser({})
+        rec, errs = parser(logs)
+        self.assertIn("missing_healthy_economy_runtime_marker", errs)
+
+    def test_early_parser_no_false_fail(self):
+        logs = "[INFO] Server starting up...\n"
+        parser = make_full_stack_log_parser({})
+        rec, errs = parser(logs)
+        self.assertIsNone(rec)
+        self.assertEqual(errs, [])
+
+    def test_parser_rejects_malformed_string_true(self):
+        logs = (
+            "[INFO] Server started.\n"
+            f"{harness.RECEIPT_PREFIX} {json.dumps({'probe_version': '1.0.0', 'api_availability': {'world': True, 'system': True, 'serverUi': True}})}\n"
+            f"{RUNTIME_MARKER} status: true but not valid json\n"
+        )
+        parser = make_full_stack_log_parser({})
+        rec, errs = parser(logs)
+        self.assertIn("economy_runtime_not_healthy", errs)
+
+def main():
+    global ECONOMY_ONLY, RETARGET_LANDCLAIM, MIN_OBSERVATION_SECONDS
+    parser = argparse.ArgumentParser(description="Bedrock Full-Stack Headless Test Harness")
+    parser.add_argument("--minimum-observation-seconds", type=int, default=0, help="Keep polling logs for an idle observation window; must be below timeout")
+    parser.add_argument("--retarget-landclaim-test-copy", action="store_true", help="Explicit authorized two-field manifest retarget in disposable copy only")
+    parser.add_argument("--economy-only", action="store_true", help="Diagnostic economy + beta-probe boot; third-party packs not activated")
+    parser.add_argument("--self-test", action="store_true", help="Run harness unit tests")
+    parser.add_argument("--run", action="store_true", help="Execute full-stack BDS run")
+    parser.add_argument("--root", type=str, help="Absolute path to disposable root directory outside git")
+    parser.add_argument("--addon", type=str, help="Path to built economy addon archive or directory")
+    parser.add_argument("--packs", type=str, help="Path to directory containing 9 original archives")
+    parser.add_argument("--source-world", type=str, default=None, help="Path to source world archive/mcworld")
+    parser.add_argument("--bank", type=str, default=None, help="Path to bank.mcstructure file")
+    parser.add_argument("--timeout", type=int, default=120, help="Timeout in seconds (1..120)")
+    parser.add_argument("--category", type=str, default="automated", choices=["automated", "soak"])
+    parser.add_argument("--budget-file", type=str, default=DEFAULT_BUDGET_FILE)
+    args = parser.parse_args()
+    ECONOMY_ONLY = args.economy_only
+    RETARGET_LANDCLAIM = args.retarget_landclaim_test_copy
+    MIN_OBSERVATION_SECONDS = args.minimum_observation_seconds
+    if not 0 <= MIN_OBSERVATION_SECONDS < args.timeout <= 120:
+        raise ValueError("Require 0 <= minimum observation < timeout <=120")
+    if args.self_test:
+        suite = unittest.defaultTestLoader.loadTestsFromTestCase(FullStackSelfTest)
+        runner = unittest.TextTestRunner(verbosity=2)
+        res = runner.run(suite)
+        sys.exit(0 if res.wasSuccessful() else 1)
+    if not args.run:
+        parser.print_help()
+        sys.exit(1)
+    for req, val in [("--root", args.root), ("--addon", args.addon), ("--packs", args.packs)]:
+        if not val:
+            print(json.dumps({"status": "FAIL", "error": f"{req} is required for --run"}), file=sys.stderr)
+            sys.exit(1)
+    if args.timeout < 1 or args.timeout > 120:
+        print(json.dumps({"status": "FAIL", "error": "--timeout must be between 1 and 120s"}), file=sys.stderr)
+        sys.exit(1)
+    validated_root = harness.validate_disposable_root(args.root)
+    bank_p = pathlib.Path(args.bank) if args.bank else None
+    addon_p = pathlib.Path(args.addon)
+    packs_p = pathlib.Path(args.packs)
+    sw_p = pathlib.Path(args.source_world) if args.source_world else None
+    with harness.GlobalBDSLock():
+        result = run_full_stack_harness(root_path=validated_root, addon_path=addon_p, packs_path=packs_p, bank_path=bank_p, source_world_path=sw_p, timeout_sec=args.timeout, category=args.category, budget_file=args.budget_file)
+        print(json.dumps(result, indent=2))
+        sys.exit(0 if result.get("status") == "PASS" else 1)
+
+if __name__ == "__main__":
+    main()

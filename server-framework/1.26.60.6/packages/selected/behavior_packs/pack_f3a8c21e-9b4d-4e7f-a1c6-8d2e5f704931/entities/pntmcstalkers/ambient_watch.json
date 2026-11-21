@@ -1,0 +1,130 @@
+{
+	"format_version": "1.21.0",
+	"minecraft:entity": {
+		"description": {
+			"identifier": "pntmc:ambient_watch",
+			"is_spawnable": false,
+			"is_summonable": true,
+			"is_experimental": false,
+			"properties": {
+				"pntmc:skin_slot": {
+					"type": "int",
+					"range": [0, 4],
+					"default": 0,
+					"client_sync": true
+				}
+			}
+		},
+		"component_groups": {
+			"pntmc:despawn": {
+				"minecraft:instant_despawn": {}
+			}
+		},
+		"components": {
+			"minecraft:type_family": {
+				"family": ["pntmc", "ambient_watch", "stalker", "mob", "monster"]
+			},
+			"minecraft:collision_box": {
+				"width": 0,
+				"height": 0
+			},
+			"minecraft:health": {
+				"value": 1,
+				"max": 1
+			},
+			"minecraft:damage_sensor": {
+				"triggers": [{ "deals_damage": false }]
+			},
+			"minecraft:knockback_resistance": {
+				"value": 1.0
+			},
+			"minecraft:physics": {
+				"has_gravity": false,
+				"has_collision": false
+			},
+			"minecraft:pushable": {
+				"is_pushable": false,
+				"is_pushable_by_piston": false
+			},
+			"minecraft:movement": {
+				"value": 0.0
+			},
+			"minecraft:behavior.nearest_attackable_target": {
+				"priority": 0,
+				"must_see": false,
+				"within_radius": 20.0,
+				"entity_types": [
+					{
+						"filters": {
+							"test": "is_family",
+							"subject": "other",
+							"value": "player"
+						},
+						"max_dist": 28.0
+					}
+				]
+			},
+			"minecraft:on_target_acquired": {
+				"event": "pntmc:ambient_spotted",
+				"target": "self"
+			},
+			"minecraft:timer": {
+				"looping": false,
+				"time": 5.0,
+				"time_down_event": {
+					"event": "pntmc:despawn",
+					"target": "self"
+				}
+			}
+		},
+		"events": {
+			"minecraft:entity_spawned": {
+				"sequence": [
+					{
+						"randomize": [
+							{
+								"weight": 1,
+								"set_property": { "pntmc:skin_slot": 0 }
+							},
+							{
+								"weight": 1,
+								"set_property": { "pntmc:skin_slot": 1 }
+							},
+							{
+								"weight": 1,
+								"set_property": { "pntmc:skin_slot": 2 }
+							},
+							{
+								"weight": 1,
+								"set_property": { "pntmc:skin_slot": 3 }
+							},
+							{
+								"weight": 1,
+								"set_property": { "pntmc:skin_slot": 4 }
+							}
+						]
+					},
+					{
+						"queue_command": {
+							"command": [
+								"gamerule sendcommandfeedback false",
+								"execute at @s run teleport @s ~ ~ ~ facing @p",
+								"gamerule sendcommandfeedback true"
+							]
+						}
+					}
+				]
+			},
+			"pntmc:ambient_spotted": {
+				"queue_command": {
+					"command": ["playsound pntmc.stalker.bonecracked @a[r=32]"]
+				}
+			},
+			"pntmc:despawn": {
+				"add": {
+					"component_groups": ["pntmc:despawn"]
+				}
+			}
+		}
+	}
+}

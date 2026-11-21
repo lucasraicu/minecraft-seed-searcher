@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/Users/lucasraicu/Downloads/bank-codex-parallel-20261024/packaging/server-addons/economy/tools/prepare_bank.py", line 599, in <module>
+    main()
+    ~~~~^^
+  File "/Users/lucasraicu/Downloads/bank-codex-parallel-20261024/packaging/server-addons/economy/tools/prepare_bank.py", line 595, in main
+    sys.exit(prepare_outputs())
+             ~~~~~~~~~~~~~~~^^
+  File "/Users/lucasraicu/Downloads/bank-codex-parallel-20261024/packaging/server-addons/economy/tools/prepare_bank.py", line 522, in prepare_outputs
+    proofs = load_and_verify_proofs(REPO_DIR)
+  File "/Users/lucasraicu/Downloads/bank-codex-parallel-20261024/packaging/server-addons/economy/tools/prepare_bank.py", line 225, in load_and_verify_proofs
+    raise FileNotFoundError(f"Missing proof directory {proof_dir}")
+FileNotFoundError: Missing proof directory /Users/lucasraicu/Downloads/bank-codex-parallel-20261024/packaging/reviews/economy-implementation-2026-10-24

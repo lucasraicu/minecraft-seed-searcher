@@ -1,0 +1,37 @@
+{
+  "date": "2026-10-26",
+  "task": "Approved comprehensive native storage profiling",
+  "approved_cumulative_native_cap_sec": 6000,
+  "native_used_sec": 1382.89,
+  "new_native_runs": 0,
+  "runner_correction": {
+    "task_id": "29e4f67cf296",
+    "state": "failed",
+    "error": "Antigravity result rejected: quota_exhausted",
+    "process_exit": 3,
+    "model": "gemini-3.8-flash-high",
+    "reasoning_effort": "high",
+    "usage": {
+      "input_tokens": 199350,
+      "output_tokens": 40524,
+      "thinking_tokens": 35038,
+      "cache_read_tokens": 3891397,
+      "total_tokens": 239874
+    },
+    "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/29e4f67cf296"
+  },
+  "instrumentation_followup": {
+    "task_id": "4794d1ef6ff8",
+    "state": "failed",
+    "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/4794d1ef6ff8",
+    "error": "Antigravity result rejected: quota_exhausted"
+  },
+  "dispatch_state": "No new dispatches after quota failure; global bridge reports operator_pause",
+  "integrated_initial_workers": [
+    "1e574637fbc1",
+    "4ec681110934"
+  ],
+  "acceptance": "Initial146Node tests independently pass; runner still mock-backed/not accepted for native execution. Corrective task failed; no native results fabricated or executed.",
+  "resume": "Only after user explicitly confirms the same authenticated account is ready; retain existing tasks/results and reconcile operator pause before dispatch. No automatic account switching.",
+  "partial_archive_manifest": "PARTIAL_ARTIFACT_MANIFEST.json"
+}

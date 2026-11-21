@@ -1,0 +1,82 @@
+{
+  "inputs": [
+    {
+      "path": "server-addons/economy/src/core/financial_state.ts",
+      "sha256": "dbceae00997d4ac3eaad6376143c6224386a689197341b93621b8cc5ec0db451"
+    },
+    {
+      "path": "server-addons/economy/src/core/lottery_schedule.ts",
+      "sha256": "c633dc61f85e50e0ce11d2f3254007910c83e8b5ed3695c0485b62f21935b8cb"
+    },
+    {
+      "path": "server-addons/economy/src/core/auction_calendar.ts",
+      "sha256": "764ffe1b7b42fb85171d01571243b4c8f05daf2b70b8b6a9c1a4d4bb5c694217"
+    },
+    {
+      "path": "server-addons/economy/src/core/ledger.ts",
+      "sha256": "26aed716e698657ae40773d1f3ce65f0e529a2123877a964314329cf3378585d"
+    },
+    {
+      "path": "server-addons/economy/src/core/types.ts",
+      "sha256": "022610c9dc5b6ba1ba2feb67a54f0a96535d182ed31b34f1ba9e0043cfab08f6"
+    },
+    {
+      "path": "server-addons/economy/src/core/locks.ts",
+      "sha256": "9dd8de959521a8e2bf64957c0194f2a0a7ed4a860ef2f59e3ec9335c5b8e2cea"
+    },
+    {
+      "path": "server-addons/economy/src/core/ports.ts",
+      "sha256": "51adf01fca43d9c8919d6f3b098da2e57cf21cd07311cbae70ad7acc6ecdda85"
+    },
+    {
+      "path": "server-addons/economy/src/core/cow_runtime.mjs",
+      "sha256": "214e4a913926a2543b390a20e9eda5f5422193cb0bdf0f0d38e4789dca25f85e"
+    },
+    {
+      "path": "server-addons/economy/src/core/cow_storage.ts",
+      "sha256": "d8dd90862734e150eeb8888b6e7d72a28aa1375b7910e39be356409b32263dfe"
+    },
+    {
+      "path": "server-addons/economy/src/core/sale_receipts.ts",
+      "sha256": "ae91778388d4113d9e9e32b641a45639c25729de1e0f21900381a101b7e4f2a6"
+    },
+    {
+      "path": "server-addons/economy/src/core/storage.ts",
+      "sha256": "6b5a37b909ce89823cc8547d71f360479b1db8ff679c9952e813c8998a178ba7"
+    },
+    {
+      "path": "server-addons/economy/src/core/fee_policy.ts",
+      "sha256": "0148bda4b6053773b30b2e2a9a4cbac2a4f391c66b3fceceab28b1a2cd1f63ad"
+    },
+    {
+      "path": "server-addons/economy/src/core/fee_router.ts",
+      "sha256": "74fb186d5ce1fadcaf9e48487ca46d6aed1e5a77cf26a5b3d1aebdd7f9edee8d"
+    },
+    {
+      "path": "server-addons/economy/src/core/engine.ts",
+      "sha256": "f01e195373474879da7d6132f71f19dd69b4ddc5ce0a76c2560c05d76abe93a6"
+    },
+    {
+      "path": "server-addons/economy/src/runtime/storage.ts",
+      "sha256": "2e5e0a25f68154c342e560c76c3dcae98ad0faed63eee49d53c9416dc4f4e094"
+    },
+    {
+      "path": "server-addons/economy/src/runtime/inventory.ts",
+      "sha256": "10a1dff21e23d7c295044aff4db02248a2114905d4b538451317e43e1b04d82d"
+    },
+    {
+      "path": "server-addons/economy/src/core/crown_rewards.ts",
+      "sha256": "1482eb7b11077067324287fe799a3a857f142145645a72cfe40bf66e09c90de1"
+    },
+    {
+      "path": "server-addons/economy/src/runtime/crown_items.ts",
+      "sha256": "4164099d5f8b7b082a19c226e9b037b827211bb964f9f40d0c07442321d0c212"
+    },
+    {
+      "path": "server-addons/economy/tools/bedrock/native_claim_restore_probe.js",
+      "sha256": "c4232bed20fcc34f3762b9f6db2d590e2e99b497e353063e83fb84447eae8de1"
+    }
+  ],
+  "bundleSha256": "8177e128e700d94f776f18fda69e617f7d61dc7fb66d47bc9b334e22b1960db5",
+  "liveWorldModified": false
+}

@@ -1,0 +1,265 @@
+ACTUAL SOURCE server-addons/economy/src/runtime/bank.ts:80-144
+  dimensions: { width: 33, height: 32, length: 37 },
+  centroidOffset: { x: 16, y: 0, z: 18 },
+  shulkers: [],
+  tellers: [],
+  displays: [],
+  terminals: []
+};
+
+export function configureBankLayout(layout: BankLayoutConfig): void {
+  defaultLayoutConfig = layout;
+}
+
+function isOperator(player: Player): boolean {
+  return player.playerPermissionLevel === PlayerPermissionLevel.Operator;
+}
+
+function surveyFootprint(
+  dimension: Dimension,
+  origin: { x: number; y: number; z: number },
+  layout: BankLayoutConfig
+): { valid: boolean; reason?: string } {
+  if (dimension.id !== 'minecraft:overworld') {
+    return { valid: false, reason: 'Bank can only be placed in minecraft:overworld' };
+  }
+  const { width, height, length } = layout.dimensions;
+  const buffer = 2;
+  const minY = origin.y - 4 - buffer;
+  const maxY = origin.y + height - 1 + buffer;
+  if (minY < -64 || maxY > 319) {
+    return { valid: false, reason: `Bank bounds [${minY}, ${maxY}] exceed Overworld height limits [-64, 319]` };
+  }
+  if (
+    Math.abs(origin.x) > 30000000 ||
+    Math.abs(origin.z) > 30000000 ||
+    Math.abs(origin.x + width) > 30000000 ||
+    Math.abs(origin.z + length) > 30000000
+  ) {
+    return { valid: false, reason: 'Bank bounds exceed world border limits' };
+  }
+
+  for (let dx = 0; dx < width; dx++) {
+    for (let dz = 0; dz < length; dz++) {
+      const x = origin.x + dx, z = origin.z + dz;
+      const b = dimension.getTopmostBlock({ x, z });
+      if (!b) return { valid: false, reason: `Unloaded survey column (${x}, ${z})` };
+      if (b.isLiquid) return { valid: false, reason: `Liquid surface at (${x}, ${z})` };
+      if (b.location.y >= origin.y) return { valid: false, reason: `Occupied bank volume at (${x}, ${b.location.y}, ${z})` };
+    }
+  }
+
+  for (let i = 0; i < 80; i++) {
+    const vx = origin.x + 1 + (i % 16) * 2;
+    const vy = origin.y - 3;
+    const vz = origin.z + 1 + Math.floor(i / 16) * 2;
+    const vb = dimension.getBlock({ x: vx, y: vy, z: vz });
+    if (!vb) return { valid: false, reason: `Vault chunk unloaded at (${vx}, ${vy}, ${vz})` };
+    if (vb.isLiquid) return { valid: false, reason: `Liquid in vault volume at (${vx}, ${vy}, ${vz})` };
+    if (!vb.isAir && vb.typeId !== 'minecraft:barrel') {
+      return { valid: false, reason: `Vault volume obstructed by ${vb.typeId} at (${vx}, ${vy}, ${vz}). Manual vault preparation required.` };
+    }
+  }
+
+  return { valid: true };
+}
+
+
+ACTUAL SOURCE server-addons/economy/src/runtime/bank.ts:230-251
+    const cz = state.cz;
+    const dx = ploc.x - cx;
+    const dz = ploc.z - cz;
+    if (dx * dx + dz * dz > 48 * 48) return false;
+
+    if (ploc.y < state.bounds.min.y - 2 || ploc.y > state.bounds.max.y + 4) {
+      return false;
+    }
+
+    for (let i = 0; i < 80; i++) {
+      const vx = state.origin.x + 1 + (i % 16) * 2;
+      const vy = state.origin.y - 3;
+      const vz = state.origin.z + 1 + Math.floor(i / 16) * 2;
+      const vb = player.dimension.getBlock({ x: vx, y: vy, z: vz });
+      if (!vb || vb.typeId !== 'minecraft:barrel') return false;
+    }
+
+    return true;
+  }
+
+  function stallAt(block: Block): { id: string; location: { dimension: string; x: number; y: number; z: number } } | undefined {
+    const layout = getActiveLayout();
+
+ACTUAL SOURCE server-addons/economy/src/runtime/bank.ts:478-496
+    }
+    const state = getState();
+    if (!state) throw new Error('Bank state must be registered before commissioning');
+
+    const dim = world.getDimension(state.dimension);
+
+    if (!activeEngine) throw new Error('Commission blocked: economy engine unavailable');
+    // Check all vault destinations before any construction effect.
+    for (let i = 0; i < 80; i++) {
+      const pos = { x: state.origin.x + 1 + (i % 16) * 2, y: state.origin.y - 3, z: state.origin.z + 1 + Math.floor(i / 16) * 2 };
+      const block = dim.getBlock(pos);
+      if (!block || block.isLiquid) throw new Error(`Vault preflight unavailable at ${JSON.stringify(pos)}`);
+      if (block.typeId === 'minecraft:barrel') {
+        const container = (block.getComponent('minecraft:inventory') as BlockInventoryComponent | undefined)?.container;
+        if (!container || container.size !== 27 || container.emptySlotsCount !== 27) throw new Error('Vault preflight requires empty intact barrels');
+      } else if (!block.isAir) throw new Error('Vault preflight requires prepared air space; no automatic excavation');
+    }
+    // Validate and apply optional retail overlay before vault effects
+    if (layout.overlay && layout.overlay.length > 0) {
+
+ACTUAL SOURCE server-addons/economy/src/runtime/bank.ts:555-615
+        world.setDynamicProperty(ownershipKey, ownershipFingerprint);
+      }
+    }
+
+    for (let i = 0; i < 80; i++) {
+      const bx = state.origin.x + 1 + (i % 16) * 2;
+      const by = state.origin.y - 3;
+      const bz = state.origin.z + 1 + Math.floor(i / 16) * 2;
+      const block = dim.getBlock({ x: bx, y: by, z: bz });
+      if (!block) throw new Error(`Vault block at (${bx}, ${by}, ${bz}) unloaded`);
+      if (block.typeId === 'minecraft:barrel') {
+        const inv = block.getComponent('minecraft:inventory') as BlockInventoryComponent | undefined;
+        if (!inv?.container || inv.container.size !== 27) {
+          throw new Error(`Vault barrel ${i} does not have a 27-slot container`);
+        }
+        if (inv.container.emptySlotsCount !== 27) {
+          throw new Error(`Vault barrel ${i} at (${bx}, ${by}, ${bz}) is not empty; existing stock overwrites prohibited`);
+        }
+      } else if (block.isAir) {
+        block.setPermutation(BlockPermutation.resolve('minecraft:barrel'));
+        const inv = block.getComponent('minecraft:inventory') as BlockInventoryComponent | undefined;
+        if (!inv?.container || inv.container.size !== 27) {
+          throw new Error(`Constructed vault barrel ${i} missing valid 27-slot container`);
+        }
+      } else {
+        throw new Error(
+          `Vault position ${i} obstructed by non-air block ${block.typeId} at (${bx}, ${by}, ${bz}). Manual vault preparation required: clear terrain before commissioning (automatic excavation disabled).`
+        );
+      }
+    }
+
+    if (activeEngine) {
+      const res = activeEngine.commissionBank(
+        player.name,
+        state.origin,
+        state.bounds,
+        layout.structureHash,
+        state.dimension
+      );
+      if (!res.ok) {
+        throw new Error(`Core commissionBank failed: ${res.error.message}`);
+      }
+    }
+    world.setDynamicProperty('bedrock_econ:commissioned', true);
+    world.setDynamicProperty('bedrock_econ:maintenance_mode', false);
+    refreshDisplays();
+  }
+
+  function getEscrowContainer(barrelIndex: number): Container | undefined {
+    if (barrelIndex < 0 || barrelIndex >= 80) return undefined;
+    const state = getState();
+    if (!state) return undefined;
+    const dim = world.getDimension(state.dimension);
+    const bx = state.origin.x + 1 + (barrelIndex % 16) * 2;
+    const by = state.origin.y - 3;
+    const bz = state.origin.z + 1 + Math.floor(barrelIndex / 16) * 2;
+    const block = dim.getBlock({ x: bx, y: by, z: bz });
+    if (!block || block.typeId !== 'minecraft:barrel') return undefined;
+    const inv = block.getComponent('minecraft:inventory') as BlockInventoryComponent | undefined;
+    return inv?.container;
+  }
+
+ACTUAL SOURCE server-addons/economy/src/runtime/bank.ts:870-930
+        event.cancel = true;
+        return;
+      }
+      if (!state || event.dimension.id !== state.dimension) return;
+      const min = state.bounds.min;
+      const max = state.bounds.max;
+      for (const b of event.getImpactedBlocks()) {
+        if (b.x >= min.x && b.x <= max.x && b.y >= min.y && b.y <= max.y && b.z >= min.z && b.z <= max.z) {
+          event.cancel = true;
+          return;
+        }
+      }
+    });
+
+    world.beforeEvents.playerInteractWithBlock.subscribe(event => {
+      let state: BankState | undefined;
+      try {
+        state = getState();
+      } catch {
+        event.cancel = true;
+        return;
+      }
+      if (!state || event.block.dimension.id !== state.dimension) return;
+      const { x, y, z } = event.block.location;
+
+      if (
+        x < state.bounds.min.x || x > state.bounds.max.x ||
+        y < state.bounds.min.y || y > state.bounds.max.y ||
+        z < state.bounds.min.z || z > state.bounds.max.z
+      ) {
+        return;
+      }
+
+      if (y >= state.bounds.min.y && y <= state.origin.y - 1) {
+        if (!isMaintenance() || !isOperator(event.player)) {
+          event.cancel = true;
+          return;
+        }
+      }
+
+      const stall = stallAt(event.block);
+      const term = isTerminal(event.block);
+      const inv = event.block.getComponent('minecraft:inventory') as BlockInventoryComponent | undefined;
+      if (stall || term || inv) {
+        if (!isMaintenance() || !isOperator(event.player)) {
+          event.cancel = true;
+          return;
+        }
+      }
+    });
+
+    world.beforeEvents.playerInteractWithEntity.subscribe(event => {
+      let state: BankState | undefined;
+      try {
+        state = getState();
+      } catch {
+        event.cancel = true;
+        return;
+      }
+      if (!state || event.target.dimension.id !== state.dimension) return;
+      if (
+
+ACTUAL SOURCE server-addons/economy/config/bank-layout.json:1-26
+{
+  "verified": true,
+  "name": "economy:bank",
+  "structureHash": "e572d384b4d7a72a5527d0adaa2b883e446587729bdf7c2912fbfebbd0f3cfbe",
+  "dimensions": {
+    "width": 33,
+    "height": 32,
+    "length": 37
+  },
+  "centroidOffset": {
+    "x": 16,
+    "y": 0,
+    "z": 18
+  },
+  "shulkers": [
+    {
+      "id": "retail_x3_y1_z15",
+      "x": 3,
+      "y": 1,
+      "z": 15,
+      "blockType": "minecraft:orange_shulker_box",
+      "sign": {
+        "x": 3,
+        "y": 2,
+        "z": 15
+      }

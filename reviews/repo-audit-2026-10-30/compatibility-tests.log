@@ -1,0 +1,1435 @@
+TAP version 13
+# Subtest: profile enables and reveals all built-in goals without granting progress or changing other preferences
+ok 1 - profile enables and reveals all built-in goals without granting progress or changing other preferences
+  ---
+  duration_ms: 6.440219
+  ...
+# Subtest: completed profile is idempotent and preserves later admin choices
+ok 2 - completed profile is idempotent and preserves later admin choices
+  ---
+  duration_ms: 3.816892
+  ...
+# Subtest: interrupted profile is retried instead of marking incomplete settings as applied
+ok 3 - interrupted profile is retried instead of marking incomplete settings as applied
+  ---
+  duration_ms: 4.999343
+  ...
+# Subtest: checkpoint saves home first, verifies spawn, and retries without overwriting home
+ok 4 - checkpoint saves home first, verifies spawn, and retries without overwriting home
+  ---
+  duration_ms: 3.771984
+  ...
+# Subtest: actual death preserves pending entrance return then restores home
+ok 5 - actual death preserves pending entrance return then restores home
+  ---
+  duration_ms: 0.61751
+  ...
+# Subtest: actual death preserves pending entrance return then restores unset spawn
+ok 6 - actual death preserves pending entrance return then restores unset spawn
+  ---
+  duration_ms: 0.344996
+  ...
+# Subtest: survivor and failed admission restore home without teleporting
+ok 7 - survivor and failed admission restore home without teleporting
+  ---
+  duration_ms: 0.447355
+  ...
+# Subtest: failure before native spawn change preserves the original spawn
+ok 8 - failure before native spawn change preserves the original spawn
+  ---
+  duration_ms: 0.457791
+  ...
+# Subtest: native spawn failure retains home for rollback and cannot pass admission
+ok 9 - native spawn failure retains home for rollback and cannot pass admission
+  ---
+  duration_ms: 0.326888
+  ...
+# Subtest: a restore failure survives reload and never re-teleports a completed entrance return
+ok 10 - a restore failure survives reload and never re-teleports a completed entrance return
+  ---
+  duration_ms: 0.544199
+  ...
+# Subtest: a prepared checkpoint alone does not make a wilderness death an arena death
+ok 11 - a prepared checkpoint alone does not make a wilderness death an arena death
+  ---
+  duration_ms: 0.391687
+  ...
+# Subtest: offline cancellation persists home restoration until the player returns
+ok 12 - offline cancellation persists home restoration until the player returns
+  ---
+  duration_ms: 0.504342
+  ...
+# [Bank claim] Protection remains unverified: SyntaxError: Unexpected token 'N', "NOT_VALID_JSON{" is not valid JSON
+# [Grave] Bank exclusion remains unverified: SyntaxError: Unexpected token 'M', "MALFORMED_"... is not valid JSON
+# [Claims] FAILED to save data snapshot; freezing storage to protect data: Error: Dynamic property write failure for landclaim_data_g1_0
+#     at MockWorld.setDynamicProperty (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-framework/1.26.60.6/source/server-addons/compatibility/tests/bank_test_helpers/bank_harness.mjs:339:13)
+#     at saveAllData (landclaim_bank_module.js:386:19)
+#     at landclaim_bank_module.js:761:15
+#     at MockEventSignal.fire (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-framework/1.26.60.6/source/server-addons/compatibility/tests/bank_test_helpers/bank_harness.mjs:25:7)
+#     at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-framework/1.26.60.6/source/server-addons/compatibility/tests/bank_protection_test.mjs:562:41)
+#     at Test.runInAsyncScope (node:async_hooks:206:9)
+#     at Test.run (node:internal/test_runner/test:796:25)
+#     at Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+#     at Test.postRun (node:internal/test_runner/test:889:19)
+#     at Test.run (node:internal/test_runner/test:835:12)
+# [Grave] Bank exclusion remains unverified: Error: Dynamic property write failure for economy:grave_bank_zone
+# Subtest: Land Claim Bridge rejects forged message sources
+ok 13 - Land Claim Bridge rejects forged message sources
+  ---
+  duration_ms: 19.220546
+  ...
+# Subtest: Land Claim Bridge rejects malformed payloads and invalid bounds
+ok 14 - Land Claim Bridge rejects malformed payloads and invalid bounds
+  ---
+  duration_ms: 4.482223
+  ...
+# Subtest: DEMONSTRATED DEFECT: Land Claim Bridge fails to validate origin coordinates
+ok 15 - DEMONSTRATED DEFECT: Land Claim Bridge fails to validate origin coordinates
+  ---
+  duration_ms: 3.420163
+  ...
+# Subtest: Grave Bridge rejects forged message sources
+ok 16 - Grave Bridge rejects forged message sources
+  ---
+  duration_ms: 7.422551
+  ...
+# Subtest: Grave Bridge rejects malformed payloads and invalid bounds/origin
+ok 17 - Grave Bridge rejects malformed payloads and invalid bounds/origin
+  ---
+  duration_ms: 2.966797
+  ...
+# Subtest: Land Claim Bridge requires explicit createClaim flag to generate Server claim
+ok 18 - Land Claim Bridge requires explicit createClaim flag to generate Server claim
+  ---
+  duration_ms: 1.453515
+  ...
+# Subtest: Land Claim Bridge requires ready storage before creating claim
+ok 19 - Land Claim Bridge requires ready storage before creating claim
+  ---
+  duration_ms: 1.542318
+  ...
+# Subtest: Land Claim Bridge creates Server bank claim when valid and ready, with required flags
+ok 20 - Land Claim Bridge creates Server bank claim when valid and ready, with required flags
+  ---
+  duration_ms: 3.012205
+  ...
+# Subtest: Land Claim Bridge reuses adequate existing Server claim without duplication
+ok 21 - Land Claim Bridge reuses adequate existing Server claim without duplication
+  ---
+  duration_ms: 2.547218
+  ...
+# Subtest: Land Claim Bridge rejects player claim overlaps without modifying player claims
+ok 22 - Land Claim Bridge rejects player claim overlaps without modifying player claims
+  ---
+  duration_ms: 1.427131
+  ...
+# Subtest: Land Claim Bridge refuses acknowledgement if existing claim has invalid flags
+ok 23 - Land Claim Bridge refuses acknowledgement if existing claim has invalid flags
+  ---
+  duration_ms: 1.511062
+  ...
+# Subtest: DEMONSTRATED DEFECT: Positive acknowledgement on repeated heartbeat after failed save
+ok 24 - DEMONSTRATED DEFECT: Positive acknowledgement on repeated heartbeat after failed save
+  ---
+  duration_ms: 4.022983
+  ...
+# Subtest: Grave Bridge refuses acknowledgement if dynamic property persistence fails
+ok 25 - Grave Bridge refuses acknowledgement if dynamic property persistence fails
+  ---
+  duration_ms: 2.829379
+  ...
+# Subtest: Grave Bridge persists exclusion zone and retains guard across reloads
+ok 26 - Grave Bridge persists exclusion zone and retains guard across reloads
+  ---
+  duration_ms: 5.709803
+  ...
+# Subtest: Grave bridge emits the protection ACK using the pinned 1.13 command API
+ok 27 - Grave bridge emits the protection ACK using the pinned 1.13 command API
+  ---
+  duration_ms: 2.196662
+  ...
+# Subtest: Death at bank storage leaves native chest and its inventory intact; moves player items to external grave
+ok 28 - Death at bank storage leaves native chest and its inventory intact; moves player items to external grave
+  ---
+  duration_ms: 4.980555
+  ...
+# Subtest: Death with no safe location preserves items in pending grave without overwriting bank blocks
+ok 29 - Death with no safe location preserves items in pending grave without overwriting bank blocks
+  ---
+  duration_ms: 4.330247
+  ...
+# Subtest: Queued grave:model and grave:immovable callbacks refuse execution while pending inside bank
+ok 30 - Queued grave:model and grave:immovable callbacks refuse execution while pending inside bank
+  ---
+  duration_ms: 2.862672
+  ...
+# Subtest: Interrupted placement preserves real items and pending marker for subsequent retry
+ok 31 - Interrupted placement preserves real items and pending marker for subsequent retry
+  ---
+  duration_ms: 3.685093
+  ...
+# Subtest: DEMONSTRATED DEFECT: Retried grave block fails to set block:destructible permutation state
+ok 32 - DEMONSTRATED DEFECT: Retried grave block fails to set block:destructible permutation state
+  ---
+  duration_ms: 2.819688
+  ...
+# Subtest: Multiple deaths during safe-terrain outage retry into distinct grave locations without collisions
+ok 33 - Multiple deaths during safe-terrain outage retry into distinct grave locations without collisions
+  ---
+  duration_ms: 5.515068
+  ...
+# Subtest: Owner retrieves retried grave directly into inventory outside bank; stranger is denied
+ok 34 - Owner retrieves retried grave directly into inventory outside bank; stranger is denied
+  ---
+  duration_ms: 4.797328
+  ...
+# Subtest: Land Claim accepts forty exact storefronts and rejects a forty-first without retaining stale protection
+ok 35 - Land Claim accepts forty exact storefronts and rejects a forty-first without retaining stale protection
+  ---
+  duration_ms: 3.061134
+  ...
+# Subtest: renovation authorizes only the exact counter/shelf cells, operator identity, dimension and reach
+ok 36 - renovation authorizes only the exact counter/shelf cells, operator identity, dimension and reach
+  ---
+  duration_ms: 11.828893
+  ...
+# Subtest: forged sources, staff-storage cells, wrong types and overlong leases grant no placement
+ok 37 - forged sources, staff-storage cells, wrong types and overlong leases grant no placement
+  ---
+  duration_ms: 24.350822
+  ...
+# Subtest: leases expire exactly, reject clock regression and do not revive on bridge restart
+ok 38 - leases expire exactly, reject clock regression and do not revive on bridge restart
+  ---
+  duration_ms: 2.721324
+  ...
+# Subtest: a removed or changed administrative claim immediately retires placement authority
+ok 39 - a removed or changed administrative claim immediately retires placement authority
+  ---
+  duration_ms: 1.57853
+  ...
+# Subtest: only explicitly registered birch shelves receive public fixture acknowledgement
+ok 40 - only explicitly registered birch shelves receive public fixture acknowledgement
+  ---
+  duration_ms: 1.920525
+  ...
+# Subtest: claim clearance is read-only, requires trusted source, and echoes correlated exact bounds
+ok 41 - claim clearance is read-only, requires trusted source, and echoes correlated exact bounds
+  ---
+  duration_ms: 12.451411
+  ...
+# Subtest: claim clearance handles player overlap
+ok 42 - claim clearance handles player overlap
+  ---
+  duration_ms: 6.091618
+  ...
+# Subtest: claim clearance handles bank overlap
+ok 43 - claim clearance handles bank overlap
+  ---
+  duration_ms: 2.192144
+  ...
+# Subtest: claim clearance handles town clipped overlap
+ok 44 - claim clearance handles town clipped overlap
+  ---
+  duration_ms: 4.717442
+  ...
+# Subtest: claim clearance handles town parent overlap
+ok 45 - claim clearance handles town parent overlap
+  ---
+  duration_ms: 2.11434
+  ...
+# Subtest: claim clearance handles other dimension overlap
+ok 46 - claim clearance handles other dimension overlap
+  ---
+  duration_ms: 1.29594
+  ...
+# Subtest: claim clearance rejects invalid world bounds and unavailable storage
+ok 47 - claim clearance rejects invalid world bounds and unavailable storage
+  ---
+  duration_ms: 2.048997
+  ...
+# Subtest: height-only arena claim clearance exempts only the exact saved server arena and stays read-only
+ok 48 - height-only arena claim clearance exempts only the exact saved server arena and stays read-only
+  ---
+  duration_ms: 1.686196
+  ...
+# Subtest: arena claim relocation refuses changed footprint
+ok 49 - arena claim relocation refuses changed footprint
+  ---
+  duration_ms: 1.776053
+  ...
+# Subtest: arena claim relocation refuses wrong base
+ok 50 - arena claim relocation refuses wrong base
+  ---
+  duration_ms: 2.810246
+  ...
+# Subtest: arena claim relocation refuses wrong owner
+ok 51 - arena claim relocation refuses wrong owner
+  ---
+  duration_ms: 1.458756
+  ...
+# Subtest: arena claim relocation refuses duplicate
+ok 52 - arena claim relocation refuses duplicate
+  ---
+  duration_ms: 1.143961
+  ...
+# Subtest: arena claim relocation refuses horizontal move
+ok 53 - arena claim relocation refuses horizontal move
+  ---
+  duration_ms: 1.482729
+  ...
+# Subtest: private claim PvP protection is bilateral in all three dimensions, independent of accepted bounty status
+ok 54 - private claim PvP protection is bilateral in all three dimensions, independent of accepted bounty status
+  ---
+  duration_ms: 1.889112
+  ...
+# Subtest: projectile owner location is checked and unrelated native nonplayer damage does not acquire player permissions
+ok 55 - projectile owner location is checked and unrelated native nonplayer damage does not acquire player permissions
+  ---
+  duration_ms: 0.950347
+  ...
+# Subtest: unattributed harmful magic cannot damage a protected claim player, and unavailable claim storage closes PvP everywhere
+ok 56 - unattributed harmful magic cannot damage a protected claim player, and unavailable claim storage closes PvP everywhere
+  ---
+  duration_ms: 0.23003
+  ...
+# Subtest: custody observation preserves original stack metadata/slot mapping, excludes portable key and detects missing equipment clears
+ok 57 - custody observation preserves original stack metadata/slot mapping, excludes portable key and detects missing equipment clears
+  ---
+  duration_ms: 9.304483
+  ...
+# Subtest: extra grave items or missing original stacks cannot acknowledge whole custody
+ok 58 - extra grave items or missing original stacks cannot acknowledge whole custody
+  ---
+  duration_ms: 0.441732
+  ...
+# Subtest: safe destination requires loaded air/headroom, solid nonhazardous floor and bank exclusion
+ok 59 - safe destination requires loaded air/headroom, solid nonhazardous floor and bank exclusion
+  ---
+  duration_ms: 1.337324
+  ...
+# Subtest: stable Grave API without preview isSolid accepts known full cubes but refuses fences and unknown addon blocks
+ok 60 - stable Grave API without preview isSolid accepts known full cubes but refuses fences and unknown addon blocks
+  ---
+  duration_ms: 0.586742
+  ...
+# Subtest: one native death executes after durable state and correct destination; repeated request never repeats it
+ok 61 - one native death executes after durable state and correct destination; repeated request never repeats it
+  ---
+  duration_ms: 2.794708
+  ...
+# Subtest: native throw after possible death stays HELD across a fresh receiver and cannot retry
+ok 62 - native throw after possible death stays HELD across a fresh receiver and cannot retry
+  ---
+  duration_ms: 0.424588
+  ...
+# Subtest: foreign/arena player, unavailable destination and unverified teleport cannot cause a native death
+ok 63 - foreign/arena player, unavailable destination and unverified teleport cannot cause a native death
+  ---
+  duration_ms: 0.472625
+  ...
+# Subtest: grave remains held until verified whole custody; mismatched grave and failed verification cannot unlock
+ok 64 - grave remains held until verified whole custody; mismatched grave and failed verification cannot unlock
+  ---
+  duration_ms: 0.781774
+  ...
+# Subtest: a later life cannot replace uncertain custody, but a lost COMPLETE message does not block a verified later request
+ok 65 - a later life cannot replace uncertain custody, but a lost COMPLETE message does not block a verified later request
+  ---
+  duration_ms: 0.846249
+  ...
+# Subtest: failed execution record persistence prevents every native action
+ok 66 - failed execution record persistence prevents every native action
+  ---
+  duration_ms: 0.278253
+  ...
+# Subtest: the exact captured departure point is read from the existing claim authority in every dimension
+ok 67 - the exact captured departure point is read from the existing claim authority in every dimension
+  ---
+  duration_ms: 8.46448
+  ...
+# Subtest: only a current owner or trusted, non-banned member of a PvP-protected claim qualifies
+ok 68 - only a current owner or trusted, non-banned member of a PvP-protected claim qualifies
+  ---
+  duration_ms: 5.313885
+  ...
+# Subtest: unavailable claims, stale timestamps, malformed positions and client-source events grant no exemption or execution
+ok 69 - unavailable claims, stale timestamps, malformed positions and client-source events grant no exemption or execution
+  ---
+  duration_ms: 1.102017
+  ...
+# Subtest: Milestone 16: Grave Key Release Producer Tests
+    # Subtest: positive key path: own nonempty grave retrieved with key records pending DP and emits economy:grave_key_released
+    ok 1 - positive key path: own nonempty grave retrieved with key records pending DP and emits economy:grave_key_released
+      ---
+      duration_ms: 12.54047
+      ...
+    # Subtest: supports real dimensions (Nether and End) for grave release
+    ok 2 - supports real dimensions (Nether and End) for grave release
+      ---
+      duration_ms: 3.333557
+      ...
+    # Subtest: rejects wrong owner: no removal, no DP written, no event emitted
+    ok 3 - rejects wrong owner: no removal, no DP written, no event emitted
+      ---
+      duration_ms: 3.210627
+      ...
+    # Subtest: barehand ownerMining while key not selected: breaks grave (gameplay kept) but does NOT count for milestone
+    ok 4 - barehand ownerMining while key not selected: breaks grave (gameplay kept) but does NOT count for milestone
+      ---
+      duration_ms: 3.920161
+      ...
+    # Subtest: tool ownerMining (pickaxe) while key not selected: releases items but does NOT count for milestone
+    ok 5 - tool ownerMining (pickaxe) while key not selected: releases items but does NOT count for milestone
+      ---
+      duration_ms: 2.618874
+      ...
+    # Subtest: non-key item in itemStartUseOn is rejected and does not break or count
+    ok 6 - non-key item in itemStartUseOn is rejected and does not break or count
+      ---
+      duration_ms: 2.029132
+      ...
+    # Subtest: decorative empty grave without entity: no DP, no milestone event
+    ok 7 - decorative empty grave without entity: no DP, no milestone event
+      ---
+      duration_ms: 2.40591
+      ...
+    # Subtest: empty entity container (0 items): grave cleared for gameplay, but does NOT count for milestone
+    ok 8 - empty entity container (0 items): grave cleared for gameplay, but does NOT count for milestone
+      ---
+      duration_ms: 2.946342
+      ...
+    # Subtest: already retrieving fence blocks duplicate release and repeat events
+    ok 9 - already retrieving fence blocks duplicate release and repeat events
+      ---
+      duration_ms: 2.597481
+      ...
+    # Subtest: native inventory transfer failure fails closed without recording DP or emitting event
+    ok 10 - native inventory transfer failure fails closed without recording DP or emitting event
+      ---
+      duration_ms: 3.039908
+      ...
+    # Subtest: marker cleanup failure does not erase evidence of an already successful native transfer
+    ok 11 - marker cleanup failure does not erase evidence of an already successful native transfer
+      ---
+      duration_ms: 3.180795
+      ...
+    # Subtest: DP failure cannot fake grant: does NOT emit scriptevent without verified durable storage
+    ok 12 - DP failure cannot fake grant: does NOT emit scriptevent without verified durable storage
+      ---
+      duration_ms: 2.403367
+      ...
+    # Subtest: event emit failure leaves durable pending record for future BA companion retry
+    ok 13 - event emit failure leaves durable pending record for future BA companion retry
+      ---
+      duration_ms: 2.573406
+      ...
+    # Subtest: trusted BA server ACK clears pending DP; untrusted entity ACK is rejected
+    ok 14 - trusted BA server ACK clears pending DP; untrusted entity ACK is rejected
+      ---
+      duration_ms: 3.199923
+      ...
+    # Subtest: player spawn retries unacknowledged pending release scriptevent
+    ok 15 - player spawn retries unacknowledged pending release scriptevent
+      ---
+      duration_ms: 2.59519
+      ...
+    # Subtest: player names are never command interpolated; only structured JSON serialized
+    ok 16 - player names are never command interpolated; only structured JSON serialized
+      ---
+      duration_ms: 2.553417
+      ...
+    # Subtest: cosmetic throws (playSound, spawnParticle, showHudNotice) do not suppress durable pending DP or event emit
+    ok 17 - cosmetic throws (playSound, spawnParticle, showHudNotice) do not suppress durable pending DP or event emit
+      ---
+      duration_ms: 3.182637
+      ...
+    # Subtest: undefined cleanup readback cannot revoke an already verified item transfer
+    ok 18 - undefined cleanup readback cannot revoke an already verified item transfer
+      ---
+      duration_ms: 2.290297
+      ...
+    # Subtest: non-air cleanup readback preserves native transfer proof and does not repeat delivery
+    ok 19 - non-air cleanup readback preserves native transfer proof and does not repeat delivery
+      ---
+      duration_ms: 2.169749
+      ...
+    # Subtest: invalid stack amount (string, NaN, <= 0) does not fall back to 1 and fails closed for milestone
+    ok 20 - invalid stack amount (string, NaN, <= 0) does not fall back to 1 and fails closed for milestone
+      ---
+      duration_ms: 1.920065
+      ...
+    # Subtest: payload exceeding 1024 UTF-8 budget or caps fails closed milestone only
+    ok 21 - payload exceeding 1024 UTF-8 budget or caps fails closed milestone only
+      ---
+      duration_ms: 2.179411
+      ...
+    # Subtest: world orphan fallback reloads on spawn/retry, promotes to player pending, and clears on exact ACK
+    ok 22 - world orphan fallback reloads on spawn/retry, promotes to player pending, and clears on exact ACK
+      ---
+      duration_ms: 2.365854
+      ...
+    # Subtest: orphan fallback with corrupted/invalid schema is rejected without promotion or emit
+    ok 23 - orphan fallback with corrupted/invalid schema is rejected without promotion or emit
+      ---
+      duration_ms: 2.609822
+      ...
+    1..23
+ok 70 - Milestone 16: Grave Key Release Producer Tests
+  ---
+  duration_ms: 76.354137
+  type: 'suite'
+  ...
+# Subtest: grave card has a clear idle message with no death history
+ok 71 - grave card has a clear idle message with no death history
+  ---
+  duration_ms: 6.620002
+  ...
+# Subtest: cleared legacy coordinates stop displaying death navigation
+ok 72 - cleared legacy coordinates stop displaying death navigation
+  ---
+  duration_ms: 3.755984
+  ...
+# Subtest: cleared legacy navigation survives reload and dimension unload
+ok 73 - cleared legacy navigation survives reload and dimension unload
+  ---
+  duration_ms: 3.387439
+  ...
+# Subtest: grave retrieval persists cleared legacy coordinate across reload and unload
+ok 74 - grave retrieval persists cleared legacy coordinate across reload and unload
+  ---
+  duration_ms: 5.459614
+  ...
+# Subtest: unknown unloaded legacy targets display not loaded message
+ok 75 - unknown unloaded legacy targets display not loaded message
+  ---
+  duration_ms: 3.606118
+  ...
+# Subtest: cleared legacy coordinates do not clear other owners navigation
+ok 76 - cleared legacy coordinates do not clear other owners navigation
+  ---
+  duration_ms: 1.833012
+  ...
+# Subtest: multiple graves: active newer grave takes precedence over legacy fallback
+ok 77 - multiple graves: active newer grave takes precedence over legacy fallback
+  ---
+  duration_ms: 2.313026
+  ...
+# Subtest: new death at reused coordinates unmarks cleared legacy and restores navigation
+ok 78 - new death at reused coordinates unmarks cleared legacy and restores navigation
+  ---
+  duration_ms: 2.057235
+  ...
+# Subtest: bounded cleared legacy records cap at maximum capacity
+ok 79 - bounded cleared legacy records cap at maximum capacity
+  ---
+  duration_ms: 3.855713
+  ...
+# Subtest: recorded graves in unloaded dimensions remain active across a reload
+ok 80 - recorded graves in unloaded dimensions remain active across a reload
+  ---
+  duration_ms: 3.376729
+  ...
+# Subtest: clearing one grave keeps an older grave available, then becomes idle after the last
+ok 81 - clearing one grave keeps an older grave available, then becomes idle after the last
+  ---
+  duration_ms: 2.456308
+  ...
+# Subtest: another player's graves do not change your card status
+ok 82 - another player's graves do not change your card status
+  ---
+  duration_ms: 6.499207
+  ...
+# Subtest: the grave transfer retains every access item while ordinary loot remains unprotected
+ok 83 - the grave transfer retains every access item while ordinary loot remains unprotected
+  ---
+  duration_ms: 4.331126
+  ...
+# Subtest: API1.13 HUD notice dispatches scriptevent command via dimension and sets action bar
+ok 84 - API1.13 HUD notice dispatches scriptevent command via dimension and sets action bar
+  ---
+  duration_ms: 1.904921
+  ...
+# Subtest: HUD notice preserves action bar display when dimension.runCommand fails
+ok 85 - HUD notice preserves action bar display when dimension.runCommand fails
+  ---
+  duration_ms: 1.677139
+  ...
+# Subtest: VM module initialization: imports stripped and actual handlers captured without production changes
+ok 86 - VM module initialization: imports stripped and actual handlers captured without production changes
+  ---
+  duration_ms: 24.28823
+  ...
+# Subtest: canonical Player.name labels when nameTag blank
+    # Subtest: syncGraveOwnerLabel sets canonical name when nameTag blank
+    ok 1 - syncGraveOwnerLabel sets canonical name when nameTag blank
+      ---
+      duration_ms: 2.757334
+      ...
+    # Subtest: uses canonical Player.name even if player.nameTag has custom title
+    ok 2 - uses canonical Player.name even if player.nameTag has custom title
+      ---
+      duration_ms: 2.665112
+      ...
+    # Subtest: preserves existing saved dynamic property if already known
+    ok 3 - preserves existing saved dynamic property if already known
+      ---
+      duration_ms: 3.696971
+      ...
+    1..3
+ok 87 - canonical Player.name labels when nameTag blank
+  ---
+  duration_ms: 9.90047
+  ...
+# Subtest: legacy online/offline owner resolution on later immovable event
+    # Subtest: offline player resolution parses legacy nameTag format
+    ok 1 - offline player resolution parses legacy nameTag format
+      ---
+      duration_ms: 3.211301
+      ...
+    # Subtest: legacy nameTag with embedded section formatting codes is cleansed
+    ok 2 - legacy nameTag with embedded section formatting codes is cleansed
+      ---
+      duration_ms: 2.226845
+      ...
+    # Subtest: online player resolution discovers online player via grave tag and caches canonical property
+    ok 3 - online player resolution discovers online player via grave tag and caches canonical property
+      ---
+      duration_ms: 2.340102
+      ...
+    # Subtest: offline player without legacy name or saved property falls back to pending
+    ok 4 - offline player without legacy name or saved property falls back to pending
+      ---
+      duration_ms: 2.280694
+      ...
+    # Subtest: teleports grave entity to coords on immovable event
+    ok 5 - teleports grave entity to coords on immovable event
+      ---
+      duration_ms: 2.956132
+      ...
+    # Subtest: grave:model event sets block permutation destructible state 1
+    ok 6 - grave:model event sets block permutation destructible state 1
+      ---
+      duration_ms: 2.381139
+      ...
+    1..6
+ok 88 - legacy online/offline owner resolution on later immovable event
+  ---
+  duration_ms: 16.629626
+  ...
+# Subtest: owner ID tag authorization unaffected by displayname
+    # Subtest: stranger spoofing display name is denied removal via breakGrave
+    ok 1 - stranger spoofing display name is denied removal via breakGrave
+      ---
+      duration_ms: 3.827342
+      ...
+    # Subtest: stranger spoofing display name is denied removal via itemStartUseOn and entityHitBlock signals
+    ok 2 - stranger spoofing display name is denied removal via itemStartUseOn and entityHitBlock signals
+      ---
+      duration_ms: 2.178353
+      ...
+    # Subtest: owner who renamed display name retains authorization
+    ok 3 - owner who renamed display name retains authorization
+      ---
+      duration_ms: 3.70373
+      ...
+    1..3
+ok 89 - owner ID tag authorization unaffected by displayname
+  ---
+  duration_ms: 10.28711
+  ...
+# Subtest: all nine block types across 3 dimensions cancel mining for active/locked graves including OP
+ok 90 - all nine block types across 3 dimensions cancel mining for active/locked graves including OP
+  ---
+  duration_ms: 3.829003
+  ...
+# Subtest: deferred messaging only after before-event
+ok 91 - deferred messaging only after before-event
+  ---
+  duration_ms: 4.015103
+  ...
+# Subtest: decorative unlocked noentity allowed
+    # Subtest: mining unlocked grave without entity is allowed
+    ok 1 - mining unlocked grave without entity is allowed
+      ---
+      duration_ms: 1.974322
+      ...
+    # Subtest: breakGrave on unlocked grave without entity confirms unlocked status
+    ok 2 - breakGrave on unlocked grave without entity confirms unlocked status
+      ---
+      duration_ms: 2.112023
+      ...
+    1..2
+ok 92 - decorative unlocked noentity allowed
+  ---
+  duration_ms: 4.533286
+  ...
+# Subtest: locked missingentity fails closed
+    # Subtest: playerBreakBlock cancels mining if entity is missing and block:destructible is 1
+    ok 1 - playerBreakBlock cancels mining if entity is missing and block:destructible is 1
+      ---
+      duration_ms: 1.996702
+      ...
+    # Subtest: breakGrave displays unavailable message and fails closed when entity is missing
+    ok 2 - breakGrave displays unavailable message and fails closed when entity is missing
+      ---
+      duration_ms: 1.873308
+      ...
+    # Subtest: state lookup exception fails closed during playerBreakBlock
+    ok 3 - state lookup exception fails closed during playerBreakBlock
+      ---
+      duration_ms: 1.910009
+      ...
+    1..3
+ok 93 - locked missingentity fails closed
+  ---
+  duration_ms: 6.260524
+  ...
+# Subtest: stranger with normalkey/admin_key/admin tag cannot remove
+    # Subtest: stranger with matching coords normal key is rejected
+    ok 1 - stranger with matching coords normal key is rejected
+      ---
+      duration_ms: 2.807509
+      ...
+    # Subtest: stranger with admin key variant lore is rejected
+    ok 2 - stranger with admin key variant lore is rejected
+      ---
+      duration_ms: 1.97998
+      ...
+    1..2
+ok 94 - stranger with normalkey/admin_key/admin tag cannot remove
+  ---
+  duration_ms: 5.157337
+  ...
+# Subtest: owner correct boundkey can original retrieval
+    # Subtest: retrieves items, spawns particles, plays sounds, and retains reusable key
+    ok 1 - retrieves items, spawns particles, plays sounds, and retains reusable key
+      ---
+      duration_ms: 2.211318
+      ...
+    # Subtest: owner can retrieve with a key pointing at a different grave
+    ok 2 - owner can retrieve with a key pointing at a different grave
+      ---
+      duration_ms: 1.971261
+      ...
+    # Subtest: owner can retrieve directly with an unbound key
+    ok 3 - owner can retrieve directly with an unbound key
+      ---
+      duration_ms: 1.957118
+      ...
+    1..3
+ok 95 - owner correct boundkey can original retrieval
+  ---
+  duration_ms: 6.69309
+  ...
+# Subtest: empty player death retains graveentity protected state and receives key
+ok 96 - empty player death retains graveentity protected state and receives key
+  ---
+  duration_ms: 3.263637
+  ...
+# Subtest: worldInitialize and keepInventory registration handlers
+ok 97 - worldInitialize and keepInventory registration handlers
+  ---
+  duration_ms: 2.90678
+  ...
+# Subtest: two deaths retain one reusable key that retrieves both graves, with duplicate events fenced
+ok 98 - two deaths retain one reusable key that retrieves both graves, with duplicate events fenced
+  ---
+  duration_ms: 4.665636
+  ...
+# Subtest: death with all 36 slots occupied by keys refreshes a key without losing inventory
+ok 99 - death with all 36 slots occupied by keys refreshes a key without losing inventory
+  ---
+  duration_ms: 2.022912
+  ...
+# Subtest: an admin key cannot retrieve even an owned grave; a normal key cannot retrieve mixed owners
+ok 100 - an admin key cannot retrieve even an owned grave; a normal key cannot retrieve mixed owners
+  ---
+  duration_ms: 1.905991
+  ...
+# Subtest: legacy label remains visible across repeated updates while the owner is offline
+ok 101 - legacy label remains visible across repeated updates while the owner is offline
+  ---
+  duration_ms: 1.643726
+  ...
+# Subtest: new death keys use the native non-droppable inventory lock and keep-on-death flag
+ok 102 - new death keys use the native non-droppable inventory lock and keep-on-death flag
+  ---
+  duration_ms: 1.747916
+  ...
+# Subtest: login and periodic migration protect existing keys in every inventory slot and offhand
+ok 103 - login and periodic migration protect existing keys in every inventory slot and offhand
+  ---
+  duration_ms: 2.118543
+  ...
+# Subtest: a key in the offhand stays with the player through death without creating another key
+ok 104 - a key in the offhand stays with the player through death without creating another key
+  ---
+  duration_ms: 2.09365
+  ...
+# Subtest: bounty compasses stay outside grave custody so economy death cleanup can reach inventory and offhand
+ok 105 - bounty compasses stay outside grave custody so economy death cleanup can reach inventory and offhand
+  ---
+  duration_ms: 2.220714
+  ...
+# Subtest: owner digging with a tool releases contents and removes the grave; queued repair cannot recreate it
+ok 106 - owner digging with a tool releases contents and removes the grave; queued repair cannot recreate it
+  ---
+  duration_ms: 2.374026
+  ...
+# Subtest: before-break owner retrieval waits until outside restricted execution and rechecks ownership
+ok 107 - before-break owner retrieval waits until outside restricted execution and rechecks ownership
+  ---
+  duration_ms: 2.19074
+  ...
+# Subtest: trusted arena admission preserves XP at the grave producer and restores home only after entrance respawn
+ok 108 - trusted arena admission preserves XP at the grave producer and restores home only after entrance respawn
+  ---
+  duration_ms: 2.571654
+  ...
+# Subtest: collect puts items into inventory and removes only a verified empty grave
+ok 109 - collect puts items into inventory and removes only a verified empty grave
+  ---
+  duration_ms: 3.442054
+  ...
+# Subtest: full inventory keeps the grave and items intact
+ok 110 - full inventory keeps the grave and items intact
+  ---
+  duration_ms: 0.517498
+  ...
+# Subtest: discard needs explicit confirmation and never grants retrieval evidence
+ok 111 - discard needs explicit confirmation and never grants retrieval evidence
+  ---
+  duration_ms: 0.763937
+  ...
+# Subtest: cancelled discard retains all items and marker
+ok 112 - cancelled discard retains all items and marker
+  ---
+  duration_ms: 0.280184
+  ...
+# Subtest: changed contents during the confirmation cannot be discarded
+ok 113 - changed contents during the confirmation cannot be discarded
+  ---
+  duration_ms: 0.391558
+  ...
+# Subtest: leaving during a form prevents item movement
+ok 114 - leaving during a form prevents item movement
+  ---
+  duration_ms: 0.280917
+  ...
+# Subtest: partial transfer fills an existing stack and retains leftovers with no drops
+ok 115 - partial transfer fills an existing stack and retains leftovers with no drops
+  ---
+  duration_ms: 3.407376
+  ...
+# Subtest: full inventory retains everything and a later attempt transfers a nonstackable original
+ok 116 - full inventory retains everything and a later attempt transfers a nonstackable original
+  ---
+  duration_ms: 0.418086
+  ...
+# Subtest: only the owner can observe, recover or discard
+ok 117 - only the owner can observe, recover or discard
+  ---
+  duration_ms: 0.983583
+  ...
+# Subtest: stale forms and repeated recovery cannot transfer or discard new contents
+ok 118 - stale forms and repeated recovery cannot transfer or discard new contents
+  ---
+  duration_ms: 0.471765
+  ...
+# Subtest: failed native move before writing fences retry, including a new observation
+ok 119 - failed native move before writing fences retry, including a new observation
+  ---
+  duration_ms: 0.540657
+  ...
+# Subtest: failed native move after writing fences retry, including a new observation
+ok 120 - failed native move after writing fences retry, including a new observation
+  ---
+  duration_ms: 0.270872
+  ...
+# Subtest: confirmed discard empties only the grave, never grants inventory items
+ok 121 - confirmed discard empties only the grave, never grants inventory items
+  ---
+  duration_ms: 0.259145
+  ...
+# Subtest: failed discard leaves a durable fence and no blind retry
+ok 122 - failed discard leaves a durable fence and no blind retry
+  ---
+  duration_ms: 0.399906
+  ...
+# Subtest: /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-framework/1.26.60.6/source/server-addons/compatibility/tests/grave_recovery_vm.mjs
+ok 15 - /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-framework/1.26.60.6/source/server-addons/compatibility/tests/grave_recovery_vm.mjs
+  ---
+  duration_ms: 153.401309
+  ...
+# Subtest: saveAllData refuses before successful load and does not write head
+ok 124 - saveAllData refuses before successful load and does not write head
+  ---
+  duration_ms: 23.750894
+  ...
+# Subtest: migration normalizes missing dimension, blank welcomeMessage, and retains custom text and members
+ok 125 - migration normalizes missing dimension, blank welcomeMessage, and retains custom text and members
+  ---
+  duration_ms: 2.839481
+  ...
+# Subtest: large Unicode legacy backup >32767 bytes chunks properly and verifies without overwriting
+ok 126 - large Unicode legacy backup >32767 bytes chunks properly and verifies without overwriting
+  ---
+  duration_ms: 4.897693
+  ...
+# Subtest: legacy backup failure halts migration, retains valid original claims in memory, and freezes writes
+ok 127 - legacy backup failure halts migration, retains valid original claims in memory, and freezes writes
+  ---
+  duration_ms: 1.443097
+  ...
+# Subtest: bad payload shape, missing claims, or future schema freezes storage and never resets to empty
+ok 128 - bad payload shape, missing claims, or future schema freezes storage and never resets to empty
+  ---
+  duration_ms: 6.000807
+  ...
+# Subtest: failed chunk write does not commit and preserves exact prior generation upon reload
+ok 129 - failed chunk write does not commit and preserves exact prior generation upon reload
+  ---
+  duration_ms: 3.734972
+  ...
+# Subtest: failed head write does not advance generation and freezes until reload
+ok 130 - failed head write does not advance generation and freezes until reload
+  ---
+  duration_ms: 2.232541
+  ...
+# Subtest: mandatory non-blank welcomeMessage default preserving valid text
+ok 131 - mandatory non-blank welcomeMessage default preserving valid text
+  ---
+  duration_ms: 1.333641
+  ...
+# Subtest: getClaimAt correctly resolves dimension matches and objects
+ok 132 - getClaimAt correctly resolves dimension matches and objects
+  ---
+  duration_ms: 1.39331
+  ...
+# Subtest: ProducerJS Tests: milestone-bridge producers
+    # Subtest: LandClaim milestone-bridge producer (\#4 Homestead)
+        # Subtest: verifies owner bed tap rejected and sleep observed emits once
+        ok 1 - verifies owner bed tap rejected and sleep observed emits once
+          ---
+          duration_ms: 5.738118
+          ...
+        # Subtest: rejects bedrock interaction as not a bed block
+        ok 2 - rejects bedrock interaction as not a bed block
+          ---
+          duration_ms: 1.570897
+          ...
+        # Subtest: rejects claim member who is not owner
+        ok 3 - rejects claim member who is not owner
+          ---
+          duration_ms: 1.642445
+          ...
+        # Subtest: clears active candidates and stops polling when isStorageReady becomes false
+        ok 4 - clears active candidates and stops polling when isStorageReady becomes false
+          ---
+          duration_ms: 2.615276
+          ...
+        # Subtest: clears candidate when player moves away or disconnects
+        ok 5 - clears candidate when player moves away or disconnects
+          ---
+          duration_ms: 1.372052
+          ...
+        1..5
+    ok 1 - LandClaim milestone-bridge producer (\#4 Homestead)
+      ---
+      duration_ms: 14.220837
+      type: 'suite'
+      ...
+    # Subtest: WorldBorder milestone-bridge producer (\#6 Bounced Back)
+        # Subtest: emits event preserving unrounded from 1024.1 coordinate with safe geometry
+        ok 1 - emits event preserving unrounded from 1024.1 coordinate with safe geometry
+          ---
+          duration_ms: 2.100111
+          ...
+        # Subtest: handles Nether repulsion with canonical dimension name
+        ok 2 - handles Nether repulsion with canonical dimension name
+          ---
+          duration_ms: 1.23514
+          ...
+        # Subtest: rejects teleport attempt if player is not at destination (validatedTP current ~ to)
+        ok 3 - rejects teleport attempt if player is not at destination (validatedTP current ~ to)
+          ---
+          duration_ms: 1.038237
+          ...
+        # Subtest: rejects attempt if from was not outside, to was outside, or current loc is outside
+        ok 4 - rejects attempt if from was not outside, to was outside, or current loc is outside
+          ---
+          duration_ms: 1.405084
+          ...
+        # Subtest: rejects invalid player or non-finite coordinate values
+        ok 5 - rejects invalid player or non-finite coordinate values
+          ---
+          duration_ms: 1.277386
+          ...
+        1..5
+    ok 2 - WorldBorder milestone-bridge producer (\#6 Bounced Back)
+      ---
+      duration_ms: 7.554025
+      type: 'suite'
+      ...
+    1..2
+ok 133 - ProducerJS Tests: milestone-bridge producers
+  ---
+  duration_ms: 22.706436
+  type: 'suite'
+  ...
+# [stalkEnc] cave seen: player=Steve
+# [stalkEnc] cave stare_bye/despawn: player=Steve looked_for=30
+# [stalkEnc] cave lost sight: player=Steve
+# [stalkEnc] cave seen: player=Steve
+# [stalkEnc] cave lost sight: player=Steve
+# [stalkEnc] cave seen: player=Steve
+# [stalkEnc] cave stare_bye/despawn: player=Steve looked_for=30
+# [stalkEnc] cave despawn: life=3601
+# [stalkEnc] cave near: player=Steve d=2.00
+# [stalkEnc] cave near scare: player=Steve tp failed
+# [stalkEnc] cave seen: player=Steve
+# [stalkEnc] cave stare_bye/despawn: player=Steve looked_for=30
+# [stalkEnc] cave seen: player=Steve
+# [stalkEnc] cave stare_bye/despawn: player=Steve looked_for=30
+# [stalkEnc] cave seen: player=Steve
+# [stalkEnc] cave stare_bye/despawn: player=Steve looked_for=30
+# [stalkEnc] cave seen: player=Steve
+# [stalkEnc] cave stare_bye/despawn: player=Steve looked_for=30
+# [stalkEnc] cave seen: player=Steve
+# [stalkEnc] cave stare_bye/despawn: player=Steve looked_for=30
+# [stalker cover] stare retreat
+# [stalker cover] stare retreat
+# [stalker cover] stare retreat
+# [stalker cover] stare retreat
+# [stalker cover] stare retreat
+# [stalker cover] stare retreat
+# Subtest: Milestone 11 ('Don't Blink') Eye-Contact Retreat Producer Tests
+    # Subtest: 1. Contract and Diagnostics Specification
+        # Subtest: exports STALKER_EYE_CONTACT_CONTRACT with full milestone 11 attributes
+        ok 1 - exports STALKER_EYE_CONTACT_CONTRACT with full milestone 11 attributes
+          ---
+          duration_ms: 4.458295
+          ...
+        # Subtest: preserves emitStalkerRepulsedEvent strict reject semantics for old clients
+        ok 2 - preserves emitStalkerRepulsedEvent strict reject semantics for old clients
+          ---
+          duration_ms: 0.504786
+          ...
+        # Subtest: preserves updated diagnostic on STALKER_REPULSION_CONTRACT
+        ok 3 - preserves updated diagnostic on STALKER_REPULSION_CONTRACT
+          ---
+          duration_ms: 0.245077
+          ...
+        1..3
+    ok 1 - 1. Contract and Diagnostics Specification
+      ---
+      duration_ms: 6.236177
+      type: 'suite'
+      ...
+    # Subtest: 2. emitStalkerEyeContactRetreatEvent Validation and Boundaries
+        # Subtest: rejects invalid or dead player
+        ok 1 - rejects invalid or dead player
+          ---
+          duration_ms: 1.951701
+          ...
+        # Subtest: rejects ineligible entity types (e.g. evil_stalker, knocker, regular stalker)
+        ok 2 - rejects ineligible entity types (e.g. evil_stalker, knocker, regular stalker)
+          ---
+          duration_ms: 0.52316
+          ...
+        # Subtest: rejects wrong dimension (Nether or The End)
+        ok 3 - rejects wrong dimension (Nether or The End)
+          ---
+          duration_ms: 0.502963
+          ...
+        # Subtest: rejects debug-spawned or scripted entities
+        ok 4 - rejects debug-spawned or scripted entities
+          ---
+          duration_ms: 0.513504
+          ...
+        # Subtest: rejects timeouts, proximity, and stalkRepel semantics
+        ok 5 - rejects timeouts, proximity, and stalkRepel semantics
+          ---
+          duration_ms: 0.494191
+          ...
+        # Subtest: rejects insufficient stare duration
+        ok 6 - rejects insufficient stare duration
+          ---
+          duration_ms: 0.474943
+          ...
+        # Subtest: fails closed on player dynamic property write failure
+        ok 7 - fails closed on player dynamic property write failure
+          ---
+          duration_ms: 0.660763
+          ...
+        # Subtest: retains durable pending record when system.sendScriptEvent throws
+        ok 8 - retains durable pending record when system.sendScriptEvent throws
+          ---
+          duration_ms: 0.553862
+          ...
+        # Subtest: emits exact-once and deduplicates repeated encounters
+        ok 9 - emits exact-once and deduplicates repeated encounters
+          ---
+          duration_ms: 0.813829
+          ...
+        # Subtest: allows clearing pending evidence upon BA ACK
+        ok 10 - allows clearing pending evidence upon BA ACK
+          ---
+          duration_ms: 2.451351
+          ...
+        # Subtest: correctly calculates UTF-8 byte length matching Buffer.byteLength for ASCII and multibyte strings
+        ok 11 - correctly calculates UTF-8 byte length matching Buffer.byteLength for ASCII and multibyte strings
+          ---
+          duration_ms: 0.864312
+          ...
+        # Subtest: enforces 1024-byte payload limit using exact UTF-8 byte counter with multibyte and ASCII payloads
+        ok 12 - enforces 1024-byte payload limit using exact UTF-8 byte counter with multibyte and ASCII payloads
+          ---
+          duration_ms: 2.104817
+          ...
+        # Subtest: fails closed without throwing when entity.dimension getter throws
+        ok 13 - fails closed without throwing when entity.dimension getter throws
+          ---
+          duration_ms: 0.601307
+          ...
+        # Subtest: fails closed without throwing when player.dimension getter throws
+        ok 14 - fails closed without throwing when player.dimension getter throws
+          ---
+          duration_ms: 0.376752
+          ...
+        # Subtest: fails closed without throwing when entity.hasTag throws
+        ok 15 - fails closed without throwing when entity.hasTag throws
+          ---
+          duration_ms: 0.540148
+          ...
+        # Subtest: fails closed without throwing when entity.getDynamicProperty throws
+        ok 16 - fails closed without throwing when entity.getDynamicProperty throws
+          ---
+          duration_ms: 0.345907
+          ...
+        # Subtest: fails closed without throwing when player.name getter throws
+        ok 17 - fails closed without throwing when player.name getter throws
+          ---
+          duration_ms: 0.376051
+          ...
+        # Subtest: fails closed without throwing when player or entity is invalidated between checks
+        ok 18 - fails closed without throwing when player or entity is invalidated between checks
+          ---
+          duration_ms: 0.354906
+          ...
+        # Subtest: overwrites single pending milestone evidence cleanly for subsequent unlocks
+        ok 19 - overwrites single pending milestone evidence cleanly for subsequent unlocks
+          ---
+          duration_ms: 0.559171
+          ...
+        1..19
+    ok 2 - 2. emitStalkerEyeContactRetreatEvent Validation and Boundaries
+      ---
+      duration_ms: 16.230076
+      type: 'suite'
+      ...
+    # Subtest: 3. Cave Stalker (tickCave) Modified Branch Behavioral Tests
+        # Subtest: qualifies genuine Overworld eye contact stare >= 30 ticks and emits once
+        ok 1 - qualifies genuine Overworld eye contact stare >= 30 ticks and emits once
+          ---
+          duration_ms: 14.699663
+          ...
+        # Subtest: resets TIMER to 0 when player looks away (notlooking)
+        ok 2 - resets TIMER to 0 when player looks away (notlooking)
+          ---
+          duration_ms: 5.178575
+          ...
+        # Subtest: does not qualify if player is in wrong dimension
+        ok 3 - does not qualify if player is in wrong dimension
+          ---
+          duration_ms: 4.745151
+          ...
+        # Subtest: despawns on timeout (life >= 3600) without emitting eye-contact event
+        ok 4 - despawns on timeout (life >= 3600) without emitting eye-contact event
+          ---
+          duration_ms: 5.100632
+          ...
+        # Subtest: triggers near-scare on proximity (d < 4) without emitting eye-contact event
+        ok 5 - triggers near-scare on proximity (d < 4) without emitting eye-contact event
+          ---
+          duration_ms: 4.946282
+          ...
+        # Subtest: fails closed when player dynamic property write fails
+        ok 6 - fails closed when player dynamic property write fails
+          ---
+          duration_ms: 4.987414
+          ...
+        # Subtest: retains durable pending record and despawns normally when sendScriptEvent throws
+        ok 7 - retains durable pending record and despawns normally when sendScriptEvent throws
+          ---
+          duration_ms: 4.764807
+          ...
+        # Subtest: cave stalker still retreats and despawns normally when hasTag throws
+        ok 8 - cave stalker still retreats and despawns normally when hasTag throws
+          ---
+          duration_ms: 4.872058
+          ...
+        # Subtest: cave stalker still retreats and despawns normally when dimension getter throws between checks
+        ok 9 - cave stalker still retreats and despawns normally when dimension getter throws between checks
+          ---
+          duration_ms: 4.413143
+          ...
+        # Subtest: cave stalker still retreats and despawns normally when player name throws between checks
+        ok 10 - cave stalker still retreats and despawns normally when player name throws between checks
+          ---
+          duration_ms: 5.441295
+          ...
+        1..10
+    ok 3 - 3. Cave Stalker (tickCave) Modified Branch Behavioral Tests
+      ---
+      duration_ms: 59.688837
+      type: 'suite'
+      ...
+    # Subtest: 4. Tree Peek (tickTreePeekEntity / startTreeRetreat) Modified Branch Behavioral Tests
+        # Subtest: qualifies genuine Overworld stare >= 40 ticks (TUNING.treeStareTicks) and retreats
+        ok 1 - qualifies genuine Overworld stare >= 40 ticks (TUNING.treeStareTicks) and retreats
+          ---
+          duration_ms: 4.556945
+          ...
+        # Subtest: resets stare to 0 when player looks away
+        ok 2 - resets stare to 0 when player looks away
+          ---
+          duration_ms: 4.358009
+          ...
+        # Subtest: despawns on timeout (life >= 600) without emitting event
+        ok 3 - despawns on timeout (life >= 600) without emitting event
+          ---
+          duration_ms: 4.085093
+          ...
+        # Subtest: does not emit for debug-spawned tree peek
+        ok 4 - does not emit for debug-spawned tree peek
+          ---
+          duration_ms: 4.243245
+          ...
+        # Subtest: retains durable pending record and proceeds with retreat loop when sendScriptEvent throws
+        ok 5 - retains durable pending record and proceeds with retreat loop when sendScriptEvent throws
+          ---
+          duration_ms: 5.718761
+          ...
+        # Subtest: tree peek still retreats normally when hasTag throws
+        ok 6 - tree peek still retreats normally when hasTag throws
+          ---
+          duration_ms: 4.112784
+          ...
+        # Subtest: tree peek still retreats normally when dimension getter throws between checks
+        ok 7 - tree peek still retreats normally when dimension getter throws between checks
+          ---
+          duration_ms: 3.768872
+          ...
+        # Subtest: tree peek still retreats normally when player name throws
+        ok 8 - tree peek still retreats normally when player name throws
+          ---
+          duration_ms: 4.209795
+          ...
+        1..8
+    ok 4 - 4. Tree Peek (tickTreePeekEntity / startTreeRetreat) Modified Branch Behavioral Tests
+      ---
+      duration_ms: 35.412024
+      type: 'suite'
+      ...
+    1..4
+ok 134 - Milestone 11 ('Don't Blink') Eye-Contact Retreat Producer Tests
+  ---
+  duration_ms: 123.199425
+  type: 'suite'
+  ...
+# Subtest: persistent quota regression scenarios
+ok 135 - persistent quota regression scenarios
+  ---
+  duration_ms: 10.512284
+  ...
+# Subtest: actual verified-result hook requires pending matching code and emits once
+ok 136 - actual verified-result hook requires pending matching code and emits once
+  ---
+  duration_ms: 7.285371
+  ...
+# Subtest: wrong identity, code, expired pending request or failed result cannot emit link
+ok 137 - wrong identity, code, expired pending request or failed result cannot emit link
+  ---
+  duration_ms: 11.694883
+  ...
+# Subtest: actual verified-result hook requires pending matching code and emits once
+ok 138 - actual verified-result hook requires pending matching code and emits once
+  ---
+  duration_ms: 5.335465
+  ...
+# Subtest: wrong identity, code, expired pending request or failed result cannot emit link
+ok 139 - wrong identity, code, expired pending request or failed result cannot emit link
+  ---
+  duration_ms: 11.873743
+  ...
+# Subtest: Central Bank Claim - Non-admin cannot break or place blocks
+ok 140 - Central Bank Claim - Non-admin cannot break or place blocks
+  ---
+  duration_ms: 9.96229
+  ...
+# Subtest: Central Bank Claim - Strict Registered Fixture Whitelist & Rogue Rejection
+ok 141 - Central Bank Claim - Strict Registered Fixture Whitelist & Rogue Rejection
+  ---
+  duration_ms: 3.057917
+  ...
+# Subtest: Central Bank Claim - Movement & Destructive Items Prevented Before Action
+ok 142 - Central Bank Claim - Movement & Destructive Items Prevented Before Action
+  ---
+  duration_ms: 2.884034
+  ...
+# Subtest: Central Bank Claim - Explosions Filtered & Outside Blocks Preserved
+ok 143 - Central Bank Claim - Explosions Filtered & Outside Blocks Preserved
+  ---
+  duration_ms: 2.581597
+  ...
+# Subtest: Ordinary Player Claims - Existing Hard Settings & Interaction Flags Preserved
+ok 144 - Ordinary Player Claims - Existing Hard Settings & Interaction Flags Preserved
+  ---
+  duration_ms: 2.187587
+  ...
+# Subtest: Vendor Handshake Safety - Missing Fixtures Fails Closed (No Fallback Guesses)
+ok 145 - Vendor Handshake Safety - Missing Fixtures Fails Closed (No Fallback Guesses)
+  ---
+  duration_ms: 1.966149
+  ...
+# Subtest: Vendor Handshake Safety - Wrong Claim ID & Missing Dimension Fail Closed
+ok 146 - Vendor Handshake Safety - Wrong Claim ID & Missing Dimension Fail Closed
+  ---
+  duration_ms: 2.687562
+  ...
+# Subtest: Vendor Handshake Safety - Duplicate & Out-Of-Bounds Coordinates Negative ACK
+ok 147 - Vendor Handshake Safety - Duplicate & Out-Of-Bounds Coordinates Negative ACK
+  ---
+  duration_ms: 1.762644
+  ...
+# Subtest: Vendor Handshake Safety - Malicious Arbitrary Terminal Types Negative ACK
+ok 148 - Vendor Handshake Safety - Malicious Arbitrary Terminal Types Negative ACK
+  ---
+  duration_ms: 2.527129
+  ...
+# Subtest: Vendor Handshake Safety - New Layout / Hash Change & Valid 3 Boards + 20 Stalls Allowance
+ok 149 - Vendor Handshake Safety - New Layout / Hash Change & Valid 3 Boards + 20 Stalls Allowance
+  ---
+  duration_ms: 4.250453
+  ...
+# Subtest: Central Bank Claim - Bounty Board, Map Board, and Lottery Gazebo Fixtures Authorized
+ok 150 - Central Bank Claim - Bounty Board, Map Board, and Lottery Gazebo Fixtures Authorized
+  ---
+  duration_ms: 3.344994
+  ...
+# Subtest: Dedicated Civic Claims - Lottery Gazebo, Map Board, and Bounty Board Claims
+ok 151 - Dedicated Civic Claims - Lottery Gazebo, Map Board, and Bounty Board Claims
+  ---
+  duration_ms: 2.019741
+  ...
+# Subtest: Unified Central Town Civic Zone - Universal Amenity Access & Anti-Griefing Protection
+ok 152 - Unified Central Town Civic Zone - Universal Amenity Access & Anti-Griefing Protection
+  ---
+  duration_ms: 47.530755
+  ...
+# Subtest: native bank operator can inspect containers and edit blocks without a tag
+ok 153 - native bank operator can inspect containers and edit blocks without a tag
+  ---
+  duration_ms: 1.692184
+  ...
+# Subtest: Central Bank claim entry and exit emit no title, smoke or claim chime
+ok 154 - Central Bank claim entry and exit emit no title, smoke or claim chime
+  ---
+  duration_ms: 1.894312
+  ...
+# Subtest: trusted civic registration persists manual town and exact child fixture while rejecting player overlap
+ok 155 - trusted civic registration persists manual town and exact child fixture while rejecting player overlap
+  ---
+  duration_ms: 2.437191
+  ...
+# Subtest: native operators can place and break in private and civic claims; spoofed member stays blocked
+ok 156 - native operators can place and break in private and civic claims; spoofed member stays blocked
+  ---
+  duration_ms: 7.924265
+  ...
+# [Claims] Storage head corrupted; freezing storage: SyntaxError: Unexpected token 'i', "invalid" is not valid JSON
+#     at JSON.parse (<anonymous>)
+#     at Object.loadAllData (database.js:205:29)
+#     at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-framework/1.26.60.6/source/server-addons/compatibility/vendor/landclaim/tests/protection.test.js:120:18)
+#     at Test.runInAsyncScope (node:async_hooks:206:9)
+#     at Test.run (node:internal/test_runner/test:796:25)
+#     at Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+#     at Test.postRun (node:internal/test_runner/test:889:19)
+#     at Test.run (node:internal/test_runner/test:835:12)
+#     at async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+# Subtest: actual claim lookup isolates Overworld, Nether and End including legacy claims
+ok 157 - actual claim lookup isolates Overworld, Nether and End including legacy claims
+  ---
+  duration_ms: 11.088775
+  ...
+# Subtest: entry cannot mute name, welcome or outline, and dimension change exits claim
+ok 158 - entry cannot mute name, welcome or outline, and dimension change exits claim
+  ---
+  duration_ms: 4.870296
+  ...
+# Subtest: TNT protection cannot be disabled by owner flag and does not leak dimensions
+ok 159 - TNT protection cannot be disabled by owner flag and does not leak dimensions
+  ---
+  duration_ms: 4.17104
+  ...
+# Subtest: claim creation is denied outside Overworld before any confirmation or mutation
+ok 160 - claim creation is denied outside Overworld before any confirmation or mutation
+  ---
+  duration_ms: 2.171948
+  ...
+# Subtest: Nether block deletion cannot erase a legacy Overworld block log
+ok 161 - Nether block deletion cannot erase a legacy Overworld block log
+  ---
+  duration_ms: 2.279996
+  ...
+# Subtest: PvP owner setting cancels player damage without suppressing mob damage or potion effects
+ok 162 - PvP owner setting cancels player damage without suppressing mob damage or potion effects
+  ---
+  duration_ms: 2.148318
+  ...
+# Subtest: visitor block placement is canceled before mutation rather than deleting/refunding a placed block
+ok 163 - visitor block placement is canceled before mutation rather than deleting/refunding a placed block
+  ---
+  duration_ms: 3.586897
+  ...
+# Subtest: corrupt storage pauses Overworld mutations instead of leaving claims unprotected
+ok 164 - corrupt storage pauses Overworld mutations instead of leaving claims unprotected
+  ---
+  duration_ms: 4.475615
+  ...
+# Subtest: owners can change PvP and visitor interaction while TNT remains forced off
+ok 165 - owners can change PvP and visitor interaction while TNT remains forced off
+  ---
+  duration_ms: 21.799044
+  ...
+# Subtest: blank welcome is rejected and the invalid draft is retained for correction
+ok 166 - blank welcome is rejected and the invalid draft is retained for correction
+  ---
+  duration_ms: 1.679256
+  ...
+# Subtest: valid welcome saves trimmed text with no mute-entry toggle
+ok 167 - valid welcome saves trimmed text with no mute-entry toggle
+  ---
+  duration_ms: 1.600589
+  ...
+# Subtest: ownership change while a form is open prevents saving
+ok 168 - ownership change while a form is open prevents saving
+  ---
+  duration_ms: 2.012494
+  ...
+# Subtest: claim directory works without teleport points and menus have no fast travel
+ok 169 - claim directory works without teleport points and menus have no fast travel
+  ---
+  duration_ms: 2.448533
+  ...
+1..169
+# tests 261
+# suites 9
+# pass 261
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 361.411793

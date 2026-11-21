@@ -1,0 +1,168 @@
+[core_check] Starting validation...
+[core_check] tsconfig: /Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tsconfig.core.json
+[core_check] Running strict TypeScript type checking...
+[core_check] TypeScript strict type check PASSED (0 errors).
+[core_check] Compiling with esbuild...
+[core_check] Compilation succeeded -> /Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated
+[core_check] Running unit tests...
+[core_check] Found 9 test files:
+  - bank_safety_test.js
+  - engine_accounts_test.js
+  - engine_durability_repairs_test.js
+  - engine_earnings_test.js
+  - engine_failures_test.js
+  - engine_shops_test.js
+  - engine_teller_test.js
+  - registered_storage_test.js
+  - storage_sharding_test.js
+▶ Bank settlement and turnover safety
+  ✔ buy fences ambiguous success without releasing the original reservation or recreating stock (9.500635ms)
+  ✔ buy fences short success without releasing the original reservation or recreating stock (2.209407ms)
+  ✔ buy fences contradictory overflow without releasing the original reservation or recreating stock (1.824126ms)
+  ✔ buy fences success with a remainder item without releasing the original reservation or recreating stock (1.557142ms)
+  ✔ buy fences failure with zero remainder without releasing the original reservation or recreating stock (2.446272ms)
+  ✔ delist fences ambiguous success without releasing the original reservation or recreating stock (1.96294ms)
+  ✔ delist fences short success without releasing the original reservation or recreating stock (1.474068ms)
+  ✔ delist fences contradictory overflow without releasing the original reservation or recreating stock (1.407752ms)
+  ✔ delist fences success with a remainder item without releasing the original reservation or recreating stock (1.691234ms)
+  ✔ delist fences failure with zero remainder without releasing the original reservation or recreating stock (1.727364ms)
+  ✔ recovery fences ambiguous success without releasing the original reservation or recreating stock (2.8398ms)
+  ✔ recovery fences short success without releasing the original reservation or recreating stock (1.611679ms)
+  ✔ recovery fences contradictory overflow without releasing the original reservation or recreating stock (1.719737ms)
+  ✔ recovery fences success with a remainder item without releasing the original reservation or recreating stock (1.904518ms)
+  ✔ recovery fences failure with zero remainder without releasing the original reservation or recreating stock (2.11052ms)
+  ✔ retains buyer-owned remainder through seller abandonment/restart and releases only after buyer collects (3.897741ms)
+  ✔ keeps an ambiguous abandon stock inspection quarantined (1.329906ms)
+✔ Bank settlement and turnover safety (43.135964ms)
+▶ Strict persisted bank state
+  ✔ rejects malformed econ_stl_status before persistence (1.834928ms)
+  ✔ rejects malformed econ_stl_revision before persistence (1.106529ms)
+  ✔ rejects malformed econ_lot_status before persistence (0.946771ms)
+  ✔ rejects malformed econ_op_status before persistence (1.3981ms)
+  ✔ rejects malformed econ_op_type before persistence (1.273713ms)
+  ✔ refuses checksummed descriptor omission instead of loading an unchecked fallback shard (0.946251ms)
+  ✔ rejects version1 corrupted original data before applying normalization (1.007282ms)
+✔ Strict persisted bank state (8.838185ms)
+▶ EconomyEngine - Accounts and Identities
+  ✔ creates and retrieves accounts with sanitized display names (3.532376ms)
+  ✔ queries account balances and derived diamond equivalent (1.763383ms)
+  ✔ credits offline accounts and persists changes across reconnects (1.780396ms)
+  ✔ computes accurate leaderboard rankings and top summaries (1.517476ms)
+✔ EconomyEngine - Accounts and Identities (10.369232ms)
+▶ EconomyEngine - Durability Repairs, Immutability & Fault Conservation
+  ✔ sideeffect-then-throw: uncertain error yields blocked incident without whole-item duping (10.908589ms)
+  ✔ partial add: escrows ONLY proven untouched remainder and conserves total quantity (3.407664ms)
+  ✔ fails storage at EACH generation boundary and reloads safely with complete referenced integrity (5.558586ms)
+  ✔ interrupted intent prevents reissue and startup fences unresolved operations (0.934528ms)
+  ✔ stock-full abandon/recovery safely assigns unsold lots to owner recovery and serializes with buy (6.364694ms)
+  ✔ enforces bounded recovery capacity guards (1.456307ms)
+[FAIL] regression: partialwithnoremainder blocks incident without whole-item clone
+[Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:
+
+10 !== 6
+] {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'testCodeFailure',
+  cause: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  10 !== 6
+  
+      at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/engine_durability_repairs_test.js:293:12)
+      at Test.runInAsyncScope (node:async_hooks:206:9)
+      at Test.run (node:internal/test_runner/test:796:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
+      at Test.postRun (node:internal/test_runner/test:889:19)
+      at Test.run (node:internal/test_runner/test:835:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:526:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 10,
+    expected: 6,
+    operator: 'strictEqual'
+  }
+}
+  ✖ regression: partialwithnoremainder blocks incident without whole-item clone (2.833932ms)
+    AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    
+    10 !== 6
+    
+        at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/engine_durability_repairs_test.js:293:12)
+        at Test.runInAsyncScope (node:async_hooks:206:9)
+        at Test.run (node:internal/test_runner/test:796:25)
+        at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
+        at Test.postRun (node:internal/test_runner/test:889:19)
+        at Test.run (node:internal/test_runner/test:835:12)
+        at async Suite.processPendingSubtests (node:internal/test_runner/test:526:7) {
+      generatedMessage: true,
+      code: 'ERR_ASSERTION',
+      actual: 10,
+      expected: 6,
+      operator: 'strictEqual'
+    }
+
+  ✔ regression: sideeffectthrowtotalphysicalquantity (nonclaimable duplicate counts) (1.89196ms)
+  ✔ regression: restarttwice+tryallmutators persists fences and blocks unsafe mutations (2.209135ms)
+  ✔ regression: escrowthrow freezes gateway safely without uncaught escape (1.626135ms)
+  ✔ regression: capacityfull noeffects verifies capacity BEFORE modifying balances or escrow (1.696889ms)
+  ✔ regression: opaqueitempayloadsurvives verifies deep custom data preserves fidelity (3.407302ms)
+  ✔ regression: actualsideeffectthenportthrow +2restarts/mutations persists restrictions and conserves coins/items (4.202905ms)
+[FAIL] EconomyEngine - Durability Repairs, Immutability & Fault Conservation
+[Error [ERR_TEST_FAILURE]: 1 subtest failed] {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'subtestsFailed',
+  cause: '1 subtest failed'
+}
+  ✔ regression: beforeeffectthrow +2restarts/mutations preserves clean state without leaks (2.481683ms)
+  ✔ regression: oldfenceafter>maxAuditLogEntries unrelatedoperations+2restarts preserves fence and never prunes unresolved (9.349361ms)
+✖ EconomyEngine - Durability Repairs, Immutability & Fault Conservation (60.555031ms)
+▶ Pending earnings, wealth and schema migration
+  ✔ credits offline sellers, ranks pending immediately, and collects once without changing wealth/reserve (11.776217ms)
+  ✔ rejects combined wealth overflow and takes available before pending (2.885938ms)
+  ✔ preserves competition ranks through collection with deterministic account tie ordering (1.39572ms)
+  ✔ migrates checksummed version 1 balances without retroactive pending or rewriting IDs (1.528294ms)
+  ✔ refuses malformed version 2 fields and bad version 1 reserve before any persistence (5.768338ms)
+  ✔ fences failed collection final commits across restart without duplicating proceeds (2.421599ms)
+✔ Pending earnings, wealth and schema migration (27.434907ms)
+▶ EconomyEngine - Concurrency, Stale UI, Failure Injection & Recovery
+  ✔ prevents double-purchase when two buyers race for the same lot (10.368515ms)
+  ✔ detects and rejects stale prices and stale revisions (2.740293ms)
+  ✔ fails closed on external ambiguity and preserves items in quarantine queue (2.71657ms)
+  ✔ guarantees 100% clone fidelity across inventory and escrow boundaries (2.653544ms)
+  ✔ admin forecloses stall and moves active lot items to owner quarantine queue (2.17521ms)
+  ✔ bounds rolling audit log and tracks before/after revisions (1.902124ms)
+  ✔ detects concurrent lock contention under deterministic resource locking (1.007081ms)
+✔ EconomyEngine - Concurrency, Stale UI, Failure Injection & Recovery (25.344364ms)
+▶ EconomyEngine - Stalls and Shop Listings
+  ✔ manages bank commissioning and decommission status (5.519073ms)
+  ✔ enforces 1 stall per account and stall claiming/renaming/abandoning (3.009459ms)
+  ✔ handles item listing, 20 lots limit, and partial-stack transfer semantics (32.738474ms)
+  ✔ rejects unsupported item types BEFORE removal from seller inventory (0.560104ms)
+  ✔ delists lots and restores items to seller inventory with capacity verification (1.860631ms)
+  ✔ buys lot, transfers coins to offline seller, conserves total money (2.03037ms)
+✔ EconomyEngine - Stalls and Shop Listings (47.3499ms)
+▶ EconomyEngine - Teller (1:10 Ratio, Leftovers & Conservation)
+  ✔ deposits diamonds at 1:10 ratio and preserves reserve invariant (4.966131ms)
+  ✔ rejects deposit if player lacks requested diamonds (0.879908ms)
+  ✔ withdraws diamonds with leftover remainder remaining in balance (1.661988ms)
+  ✔ rejects withdrawal if inventory has no capacity BEFORE taking coins (0.542571ms)
+  ✔ handles backed admin give and take in multiples of 10 preserving invariants (1.039628ms)
+✔ EconomyEngine - Teller (1:10 Ratio, Leftovers & Conservation) (10.720744ms)
+▶ Registered native stock domains
+  ✔ uses every one of 3240 addresses including final stall slot161 and rejects cross-stall overflow (422.187827ms)
+  ✔ retains the original reserved address for a buyer remainder (0.451778ms)
+  ✔ never treats unknown physical stock as empty or overwrites it (0.291335ms)
+  ✔ holds write-then-throw and clear-then-throw evidence across reload without recreation (1.386087ms)
+  ✔ rejects split27 containers, duplicate identity, and malformed slot journals (0.43821ms)
+✔ Registered native stock domains (426.286653ms)
+▶ Storage & Sharding - Byte Budgets, Generation, Corruption & Durability
+  ✔ splits accounts across multiple shards when exceeding byte budget (12.1477ms)
+  ✔ rejects corrupted JSON and enters read-only mode without wiping data (0.797435ms)
+  ✔ rejects unsupported future schema versions (0.377577ms)
+  ✔ tracks monotonic logical generation counter on commits (1.366613ms)
+✔ Storage & Sharding - Byte Budgets, Generation, Corruption & Durability (16.156987ms)
+
+==================================================
+[core_check] Test Summary: 79/81 passed (2 failed)
+[core_check] Total duration: 2.71s
+[core_check] Memory heap used: 52.26 MB
+==================================================

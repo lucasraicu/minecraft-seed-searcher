@@ -1,0 +1,19 @@
+{
+  "factorE": {
+    "candidateAccepted": {
+      "C": 1000,
+      "J": 10,
+      "L": 0,
+      "B": 0,
+      "R": 101,
+      "totalLiabilities": 1010
+    },
+    "fullScanRejected": "MONETARY_CONSERVATION_ERROR: Invalid escrowCoins in job j: -5 [same draft, E off]"
+  },
+  "factorB": {
+    "callerRecordRetained": true,
+    "stagedCoins": 500,
+    "preEncodedCoins": 10
+  },
+  "interpretation": "Both reviewed correctness defects reproduced; this is not a qualification pass."
+}

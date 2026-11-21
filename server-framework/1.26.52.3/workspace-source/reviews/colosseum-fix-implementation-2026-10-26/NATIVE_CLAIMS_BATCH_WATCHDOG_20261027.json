@@ -1,0 +1,41 @@
+{
+  "status": "FAIL",
+  "run_id": "4231299e40b1",
+  "image": "bedrock-verification-poc:1.26.52.3",
+  "container_started": true,
+  "server_started": true,
+  "receipt": null,
+  "errors": [
+    "container_exited_prematurely",
+    "log_fatal_pattern: [2026-10-27 08:44:37:002 ERROR] [Scripting] [Economy Bedrock Probe Pack] Unhandled promise rejection: InternalError: interrupted    at getUtf8Bytes (probe.js:3837)",
+    "log_fatal_pattern: [2026-10-27 08:44:37:003 ERROR] [Scripting] [Watchdog] 10000 ms hang detected in 'Economy Bedrock Probe Pack'",
+    "log_fatal_pattern: [2026-10-27 08:44:37:003 ERROR] [Scripting] [Watchdog] Unhandled critical exception of type 'Hang' in behavior pack 'Economy Bedrock Probe Pack'",
+    "log_fatal_pattern: [2026-10-27 08:44:37:003 ERROR] [Watchdog] Unhandled critical exception of type 'Hang' in behavior pack 'Economy Bedrock Probe Pack'"
+  ],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 14.95,
+    "cumulative_sec": 4405.54,
+    "cap_sec": 4657.79,
+    "exceeded": false,
+    "campaign_id": "combat-finance-capabilities-2026-10-26"
+  },
+  "campaign": "combat-finance-capabilities-2026-10-26",
+  "timeoutSeconds": 60,
+  "maximumAdditionalBudgetSeconds": 300,
+  "usedAutomatedSeconds": 4390.59,
+  "budgetPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/budget.json",
+  "bundleSha256": "cb1d6aab3a22e826ea38e5d59591aeff1e3304f20c9162a3887a093ecfc8319b",
+  "baseLevelSha256": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729",
+  "approvalRecorded": true,
+  "liveWorldModified": false,
+  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/combat-capabilities-cb79f8579d",
+  "clientRenderingQualified": false,
+  "graveLogoutCustodyQualified": false,
+  "silentStalkerQualified": false
+}

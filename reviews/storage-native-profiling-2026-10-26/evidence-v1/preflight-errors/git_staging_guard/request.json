@@ -1,0 +1,12 @@
+{
+  "attempt_index": 1,
+  "run_id": "smoke_p16_00000_att01",
+  "run_kind": "SMOKE",
+  "profile_mode": "MINIMAL",
+  "candidate_mask": "00000",
+  "population": 16,
+  "repeat_index": 0,
+  "sample_limit": 5,
+  "total_samples": 5,
+  "gating_purpose": "profiler_smoke"
+}

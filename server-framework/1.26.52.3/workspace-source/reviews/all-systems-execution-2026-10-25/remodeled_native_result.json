@@ -1,0 +1,645 @@
+{
+  "status": "PASS",
+  "run_id": "16f625e5e4e0",
+  "image": {
+    "name": "bedrock-verification-poc:1.26.52.3",
+    "id": "sha256:cf479afd0ab8a8bb095f7aa71fd42064cf5ba7aff6c8a8f4f5503aac826511d8",
+    "prefix_verified": true
+  },
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "native-remodeled-bank-and-map-probe-v1",
+    "timestamp": "2026-10-26T02:36:47.375Z",
+    "target_api": "@minecraft/server 2.11.0-beta",
+    "candidate_structure": "economy:bank_runtime_remodeled",
+    "monument_structure": "economy:world_map_monument",
+    "candidate_placed": true,
+    "monument_placed": true,
+    "removals_verified": 61,
+    "staff_chairs_verified": 15,
+    "customer_chairs_verified": 15,
+    "counter_bays_verified": 5,
+    "quartz_wall_backing_verified": 140,
+    "monument_frames_verified": 64,
+    "empty_frames_verified": 64,
+    "observed_frame_states": [
+      {
+        "x": 2,
+        "y": 2,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 2,
+        "y": 3,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 2,
+        "y": 4,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 2,
+        "y": 5,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 2,
+        "y": 6,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 2,
+        "y": 7,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 2,
+        "y": 8,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 2,
+        "y": 9,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 3,
+        "y": 2,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 3,
+        "y": 3,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 3,
+        "y": 4,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 3,
+        "y": 5,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 3,
+        "y": 6,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 3,
+        "y": 7,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 3,
+        "y": 8,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 3,
+        "y": 9,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 4,
+        "y": 2,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 4,
+        "y": 3,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 4,
+        "y": 4,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 4,
+        "y": 5,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 4,
+        "y": 6,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 4,
+        "y": 7,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 4,
+        "y": 8,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 4,
+        "y": 9,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 5,
+        "y": 2,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 5,
+        "y": 3,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 5,
+        "y": 4,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 5,
+        "y": 5,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 5,
+        "y": 6,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 5,
+        "y": 7,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 5,
+        "y": 8,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 5,
+        "y": 9,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 6,
+        "y": 2,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 6,
+        "y": 3,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 6,
+        "y": 4,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 6,
+        "y": 5,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 6,
+        "y": 6,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 6,
+        "y": 7,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 6,
+        "y": 8,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 6,
+        "y": 9,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 7,
+        "y": 2,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 7,
+        "y": 3,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 7,
+        "y": 4,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 7,
+        "y": 5,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 7,
+        "y": 6,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 7,
+        "y": 7,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 7,
+        "y": 8,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 7,
+        "y": 9,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 8,
+        "y": 2,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 8,
+        "y": 3,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 8,
+        "y": 4,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 8,
+        "y": 5,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 8,
+        "y": 6,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 8,
+        "y": 7,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 8,
+        "y": 8,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 8,
+        "y": 9,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 9,
+        "y": 2,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 9,
+        "y": 3,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 9,
+        "y": 4,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 9,
+        "y": 5,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 9,
+        "y": 6,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 9,
+        "y": 7,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 9,
+        "y": 8,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      },
+      {
+        "x": 9,
+        "y": 9,
+        "z": 2,
+        "facing": 3,
+        "mapBit": false,
+        "photoBit": false,
+        "emptyOk": true
+      }
+    ],
+    "frame_state_counts": {
+      "facing_3_verified": 64,
+      "map_bit_empty_verified": 64,
+      "photo_bit_empty_verified": 64,
+      "photo_bit_unspecified": 0,
+      "state_qualification_errors": 0
+    },
+    "geometry_passed": true,
+    "clean_removal_verified": true,
+    "map_data_qualified": false,
+    "map_data_status": "UNQUALIFIED",
+    "headless_limitations": [
+      "Headless BDS runtime: Client rendering, map graphics, and filled map item textures cannot be displayed or visually verified.",
+      "Empty frames != filled maps: Item frames do not prove map data contents, pregeneration, or cross-world map portability.",
+      "Live player tracking on maps requires connected player client sessions.",
+      "Actual map grid / filled map coverage remains a separate native client data requirement."
+    ],
+    "passed": true,
+    "errors": [],
+    "executionStatus": "DISPOSABLE_PROBE_STANDALONE_READY"
+  },
+  "errors": [],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 12.63,
+    "cumulative_sec": 777.11,
+    "cap_sec": 1800.0,
+    "exceeded": false
+  },
+  "qualificationScriptSha256": "6e873fa4e30e43693002e49fd24bf8416e59a302e7c67e31edb55891b485b3d6",
+  "baseLevelDatSha256": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729",
+  "liveWorldModified": false,
+  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/remodeled-1",
+  "headlessGeometryStatus": "PASS",
+  "mapDataQualified": false,
+  "mapDataStatus": "UNQUALIFIED"
+}

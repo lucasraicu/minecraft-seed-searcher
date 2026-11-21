@@ -1,0 +1,979 @@
+## ============================================================================
+## BedrockAdvancements: English (en_US) Language File
+## ============================================================================
+##
+## TRANSLATORS: To create a translation, copy this file and rename it to your
+## locale code (e.g. fr_FR.lang, de_DE.lang, es_ES.lang, ja_JP.lang).
+##
+## Translate ONLY the values (text after the = sign). Do NOT change key names.
+##
+## Do NOT translate any of the following:
+##   - Formatting codes: §e §r §c §l §6 §7 §8 §a §b §d §5 §f etc.
+##   - Newlines: \n
+##   - Parameters: %1 %2 %3 %1$s (these are replaced at runtime)
+##   - The word CONFIRM in the global reset dialog: it must stay as CONFIRM
+##
+## Save this file as UTF-8 (no BOM).
+##
+## Translated by: Rob 'myGen' Hall
+## URL: https://bedrockadvancements.com
+## ============================================================================
+
+## Accessibility / About
+accessibility.screenName.achievements=Succès
+accessibility.tabName.about=À propos
+accessibility.about.creator=Créé par : myGen
+accessibility.about.discord=Rejoignez mon Discord ! @ discord.mygen.co.uk
+
+## Achievements (Bedrock Edition)
+## These are legacy Bedrock Edition achievements, listed alphabetically.
+## Keys use achievement.<id> for the name and achievement.<id>.desc for the description.
+achievement.ahoy=Ohé !
+achievement.ahoy.desc=Trouvez une épave
+achievement.alternativeFuel=Combustible alternatif
+achievement.alternativeFuel.desc=Alimenter un fourneau avec un bloc d’algue
+achievement.acquireIron=L'âge du fer
+achievement.acquireIron.desc=Fondre un lingot de fer.
+achievement.archer=Archer
+achievement.archer.desc=Tuez un creeper avec des flèches.
+achievement.artificialSelection=Sélection artificielle
+achievement.artificialSelection.desc=Élevez une mule à partir d'un cheval et d'un âne.
+achievement.atlantis=Atlantide ?
+achievement.atlantis.desc=Trouvez une ruine sous-marine
+achievement.bakeCake=La cerise sur le gâteau
+achievement.bakeCake.desc=Cuisinez un gâteau avec : du blé, du sucre, du lait et des œufs.
+achievement.beamMeUp=Téléportation
+achievement.beamMeUp.desc=Téléportez-vous sur plus de 100 mètres en lançant une perle de l'Ender.
+achievement.beeOurGuest=J'irai butiner chez vous
+achievement.beeOurGuest.desc=Utilisez un feu de camp pour récolter du miel d'une ruche avec une fiole sans énerver les abeilles.
+achievement.birthdaySong=Chanson d'anniversaire
+achievement.birthdaySong.desc=Faites déposer un gâteau par un Allay sur un bloc musical
+achievement.blaze_rod=Dans le feu de l'action
+achievement.blaze_rod.desc=Prendre son bâton à un blaze.
+achievement.bodyGuard=Garde du corps
+achievement.bodyGuard.desc=Créez un golem de fer
+achievement.bookcase=Bibliothécaire
+achievement.bookcase.desc=Construire des bibliothèques pour améliorer votre table d'enchantement.
+achievement.breedCow=Repeuplement
+achievement.breedCow.desc=Faire se reproduire deux vaches avec du blé.
+achievement.buildBetterPickaxe=Qualité supérieure
+achievement.buildBetterPickaxe.desc=Confectionner une pioche de meilleure qualité
+achievement.buildFurnace=Au fourneau !
+achievement.buildFurnace.desc=Construisez un fourneau avec huit blocs de pierre.
+achievement.buildHoe=Il est temps de cultiver !
+achievement.buildHoe.desc=Fabriquez une houe.
+achievement.buildPickaxe=Bonne pioche !
+achievement.buildPickaxe.desc=Utiliser des planches et des bâtons pour fabriquer une pioche.
+achievement.buildSword=À l'attaque !
+achievement.buildSword.desc=Utiliser des planches et des bâtons pour fabriquer une épée.
+achievement.buildWorkBench=Établi
+achievement.buildWorkBench.desc=Fabriquez un établi avec quatre blocs de planches de bois.
+achievement.bullseye=Dans le mille !
+achievement.bullseye.desc=Touchez le centre d'une cible
+achievement.buyLowSellHigh=Acheter bas, vendre haut
+achievement.buyLowSellHigh.desc=Échangez au meilleur prix possible.
+achievement.camouflage=Camouflage
+achievement.camouflage.desc=Tuez une créature en portant une tête de créature du même type.
+achievement.carefulRestoration=Le passé recomposé
+achievement.carefulRestoration.desc=Fabriquez un vase décoré à partir de quatre tessons de poterie.
+achievement.castaway=Naufragé
+achievement.castaway.desc=Ne mangez que des algues séchées pendant trois jours en jeu
+achievement.cavesAndCliffs=Grottes et falaises
+achievement.cavesAndCliffs.desc=Tombez en chute libre du sommet du monde (limite de construction) jusqu'au fond du monde et survivez.
+achievement.cheatingDeath=Tromper la mort
+achievement.cheatingDeath.desc=Utilisez le totem d'immortalité pour tromper la mort
+achievement.chestfulOfCobblestone=Coffre de pierre
+achievement.chestfulOfCobblestone.desc=Minez 1 728 blocs de pierre et placez-les dans un coffre.
+achievement.cookFish=Un délicieux poisson
+achievement.cookFish.desc=Attrapez et cuisez un poisson !
+achievement.coverMeInDebris=Couvrez-moi de débris
+achievement.coverMeInDebris.desc=Portez une armure complète en Netherite
+achievement.craftersCraftingCrafters=Méta-fabrication
+achievement.craftersCraftingCrafters.desc=Assistez à la fabrication d'un fabricateur par un fabricateur.
+achievement.diamonds=Des diamants !
+achievement.diamonds.desc=Extraire des diamants avec des outils en fer.
+achievement.diamondsToYou=Des diamants pour vous !
+achievement.diamondsToYou.desc=Lancer des diamants à un autre joueur
+achievement.disenchanted=Désenchanté
+achievement.disenchanted.desc=Utilisez une meule pour obtenir de l'expérience d'un objet enchanté.
+achievement.dispenseWithThis=Distributeur
+achievement.dispenseWithThis.desc=Construisez un distributeur.
+achievement.doABarrelRoll=Faites un tonneau !
+achievement.doABarrelRoll.desc=Utilisez Impulsion pour vous propulser
+achievement.drySpell=Période de sécheresse
+achievement.drySpell.desc=Séchez une éponge dans un fourneau
+achievement.echolocation=Écholocalisation
+achievement.echolocation.desc=Donnez du poisson à un dauphin pour qu'il vous mène à un trésor
+achievement.enchantments=Enchanté !
+achievement.enchantments.desc=Construisez une table d'enchantement.
+achievement.exploreAllBiomes=Partons à l'aventure !
+achievement.exploreAllBiomes.desc=Découvrez 17 biomes.
+achievement.feelingIll=Mal en point
+achievement.feelingIll.desc=Battez un Evoker
+achievement.feelsLikeHome=Comme chez soi
+achievement.feelsLikeHome.desc=Emmenez un arpenteur faire une loooongue balade sur un lac de lave de la Surface.
+achievement.flyPig=Aéro-porc
+achievement.flyPig.desc=Utilisez une selle pour chevaucher un cochon, puis faites-lui subir des dégâts de chute pendant que vous le montez.
+achievement.freeDiver=Plongeur libre
+achievement.freeDiver.desc=Restez sous l'eau pendant 2 minutes
+achievement.freightStation=Gare de fret
+achievement.freightStation.desc=Utilisez un entonnoir pour déplacer un objet d'un wagonnet-coffre vers un coffre.
+achievement.fruitOnTheLoom=Fruit sur le métier
+achievement.fruitOnTheLoom.desc=Créez une bannière avec un motif de pomme enchantée
+achievement.fullBeacon=Le Balisateur
+achievement.fullBeacon.desc=Créez et alimentez complètement une balise
+achievement.ghast=Retour à l'envoyeur
+achievement.ghast.desc=Détruire un ghast avec une boule de feu.
+achievement.greatViewFromUpHere=Superbe panorama
+achievement.greatViewFromUpHere.desc=Lévitez à 50 blocs de hauteur après l'attaque d'un Shulker.
+achievement.haveAShearfulDay=Bonne tonte
+achievement.haveAShearfulDay.desc=Utilisez des cisailles pour obtenir de la laine d'un mouton.
+achievement.heartTransplanter=Greffeur de cœur
+achievement.heartTransplanter.desc=Placez un cœur de grinceur avec le bon alignement entre deux bûches de chêne pâle.
+achievement.hotTouristDestination=Destination touristique prisée
+achievement.hotTouristDestination.desc=Destination touristique prisée
+achievement.imAMarineBiologist=Je suis biologiste marin
+achievement.imAMarineBiologist.desc=Récupérez un poisson dans un seau
+achievement.inception=Inception
+achievement.inception.desc=Poussez un piston avec un piston, puis tirez le piston d'origine avec ce piston.
+achievement.ironBelly=Estomac de fer
+achievement.ironBelly.desc=Arrêtez la famine en utilisant de la chair putréfiée.
+achievement.ironMan=Homme de fer
+achievement.ironMan.desc=Portez une armure complète en fer.
+achievement.itsASign=C'est un panneau !
+achievement.itsASign.desc=Fabriquez et placez un panneau en chêne.
+achievement.itSpreads=Propagation
+achievement.itSpreads.desc=Tuez une créature à côté d'un catalyseur
+achievement.iveGotABadFeeling=J'ai un mauvais pressentiment
+achievement.iveGotABadFeeling.desc=Tuez un capitaine Pillard.
+achievement.killCow=Tanneur en devenir
+achievement.killCow.desc=Récupérer du cuir.
+achievement.killEnemy=Chasseur de monstres
+achievement.killEnemy.desc=Attaquer et tuer un monstre.
+achievement.killTheBeast=Tuez la bête !
+achievement.killTheBeast.desc=Battez un Ravageur.
+achievement.killWither=Le commencement.
+achievement.killWither.desc=Tuer le wither.
+achievement.leaderOfThePack=Chef de meute
+achievement.leaderOfThePack.desc=Amadouez cinq loups.
+achievement.letItGo=Libérée, délivrée !
+achievement.letItGo.desc=Avec les bottes de Semelles givrantes, marchez sur au moins 1 bloc d'eau gelée dans un océan profond
+achievement.lionHunter=Chasseur de lions
+achievement.lionHunter.desc=Gagnez la confiance d'un ocelot.
+achievement.makeBread=Faire cuire du pain
+achievement.makeBread.desc=Faire du pain avec du blé.
+achievement.mapRoom=Salle des cartes
+achievement.mapRoom.desc=Placez 9 cartes entièrement explorées et adjacentes dans 9 cadres disposés en carré 3x3.
+achievement.masterTrader=Maître commerçant
+achievement.masterTrader.desc=Échangez pour obtenir 1 000 émeraudes.
+achievement.meGold=Mon or !
+achievement.meGold.desc=Déterrez un trésor enfoui
+achievement.mineWood=Coupons du bois
+achievement.mineWood.desc=Frappez un arbre jusqu'à ce qu'un bloc de bois tombe.
+achievement.moarTools=ENCORE d'outils
+achievement.moarTools.desc=Construisez un outil de chaque type.
+achievement.mobKabob=Une belle brochette
+achievement.mobKabob.desc=Touchez cinq créatures avec une lance lors d'une même attaque chargée.
+achievement.uhOh=Ça va péter !
+achievement.uhOh.desc=Faites absorber un bloc de TNT à un cube de soufre.
+achievement.moskstraumen=Moskstraumen
+achievement.moskstraumen.desc=Activez un conduit
+achievement.onARail=Sur la bonne voie
+achievement.onARail.desc=Voyagez en wagonnet jusqu'à un point situé à au moins 500 m dans une seule direction depuis votre point de départ.
+achievement.onePickleTwoPickle=Un, deux, trois, quatre cornichons
+achievement.onePickleTwoPickle.desc=Placez quatre cornichons de mer en groupe
+achievement.ooohShiny=Oooh, brillant !
+achievement.ooohShiny.desc=Distraire un Piglin avec de l'or
+achievement.openInventory=Faire l'inventaire
+achievement.openInventory.desc=Ouvrir votre inventaire.
+achievement.organizationalWizard=Maître de l'organisation
+achievement.organizationalWizard.desc=Nommer une boîte de Shulker avec une enclume
+achievement.overkill=Massacre
+achievement.overkill.desc=Infligez neuf cœurs de dégâts en un seul coup
+achievement.overOverkill=Masse-âcre
+achievement.overOverkill.desc=Infligez 50 cœurs de dégâts avec un seul coup de masse.
+achievement.overpowered=Surpuissant
+achievement.overpowered.desc=Manger une pomme dorée enchantée
+achievement.passingTheTime=Le temps passe
+achievement.passingTheTime.desc=Jouer pendant 100 jours.
+achievement.plantingThePast=Paléobotaniste
+achievement.plantingThePast.desc=Plantez une graine déterrée par un renifleur.
+achievement.plethoraOfCats=Pléthore de chats
+achievement.plethoraOfCats.desc=Se lier d'amitié avec vingt chats errants.
+achievement.porkChop=Côtelette de porc
+achievement.porkChop.desc=Cuire et manger une côtelette de porc.
+achievement.portal=Vers le Nether
+achievement.portal.desc=Construire un portail du Nether.
+achievement.potion=Apprenti chimiste
+achievement.potion.desc=Concocter une potion.
+achievement.potPlanter=Planteur de pots
+achievement.potPlanter.desc=Fabriquer et placer un pot de fleurs.
+achievement.rabbitSeason=Saison du lapin
+achievement.rabbitSeason.desc=Cuire et manger de la viande de lapin
+achievement.rainbowCollection=Collection arc-en-ciel
+achievement.rainbowCollection.desc=Rassembler les 16 couleurs de laine.
+achievement.renewableEnergy=Énergie renouvelable
+achievement.renewableEnergy.desc=Faire fondre des troncs d'arbre avec du charbon de bois pour en faire davantage.
+achievement.revaulting=Coffre-très-fort
+achievement.revaulting.desc=Déverrouillez un coffre-fort funeste avec une clé des épreuves funeste.
+achievement.saddleUp=En selle
+achievement.saddleUp.desc=Apprivoiser un cheval.
+achievement.sailTheSevenSeas=Naviguer sur les sept mers
+achievement.sailTheSevenSeas.desc=Visiter tous les biomes océaniques
+achievement.sleepWithTheFishes=Dormir avec les poissons
+achievement.sleepWithTheFishes.desc=Passer une journée sous l'eau.
+achievement.smeltEverything=Tout faire fondre !
+achievement.smeltEverything.desc=Connecter 3 coffres à un seul fourneau avec 3 entonnoirs.
+achievement.smithingWithStyle=La classe de la cuirasse
+achievement.smithingWithStyle.desc=Appliquez ces modèles de forge au moins une fois : des tours, des groins, des côtes, des abîmes, du silence, des Vex, des marées et des éclaireurs.
+achievement.sneak100=Sans un bruit
+achievement.sneak100.desc=Se faufiler près d'un capteur sculk sans le déclencher
+achievement.snipeSkeleton=Duel de snipers
+achievement.snipeSkeleton.desc=Tuer un squelette d'une flèche à plus de 50 mètres.
+achievement.soIGotThatGoingForMe=C'est déjà ça
+achievement.soIGotThatGoingForMe.desc=Mener une caravane contenant au moins 5 lamas
+achievement.soundOfMusic=La mélodie du bonheur
+achievement.soundOfMusic.desc=Donnez vie aux prairies avec la mélodie d'un jukebox.
+achievement.soundTheAlarm=Sonnez l'alarme !
+achievement.soundTheAlarm.desc=Sonner la cloche dans un village après qu'un villageois a été blessé.
+achievement.spawnWither=Le commencement ?
+achievement.spawnWither.desc=Invoquer le wither.
+achievement.starTrader=Un commerce à la hauteur
+achievement.starTrader.desc=Commercez avec un villageois à la hauteur maximale de construction.
+achievement.stayHydrated=Trempé jusqu'aux os
+achievement.stayHydrated.desc=Placez un Ghast desséché dans de l'eau.
+achievement.stayinFrosty=Rester cool
+achievement.stayinFrosty.desc=Nager dans la lave avec l'effet de résistance au feu.
+achievement.stickySituation=Atterrissage en douceur
+achievement.stickySituation.desc=Glisser le long d'un bloc de miel pour ralentir votre chute.
+achievement.superFuel=Super carburant
+achievement.superFuel.desc=Alimenter un fourneau avec de la lave
+achievement.tasteOfYourOwnMedicine=Goûter à sa propre médecine
+achievement.tasteOfYourOwnMedicine.desc=Empoisonner une sorcière avec une potion jetable.
+achievement.theDeepEnd=Le grand bain
+achievement.theDeepEnd.desc=Vaincre un grand gardien
+achievement.theEnd=Fin ?
+achievement.theEnd.desc=Entrer dans un portail de l'End
+achievement.theEnd2=Fin.
+achievement.theEnd2.desc=Tuer l'Ender Dragon
+achievement.theEnd3=Un air de déjà vu...
+achievement.theEnd3.desc=Faites réapparaître l'Ender Dragon.
+achievement.theHaggler=Le négociateur
+achievement.theHaggler.desc=Acquérir ou dépenser 30 émeraudes en échangeant avec des villageois ou un marchand ambulant.
+achievement.theHealingPowerOfFriendship=L'union fait la force !
+achievement.theHealingPowerOfFriendship.desc=Faites équipe avec un axolotl et gagnez un combat.
+achievement.tieDyeOutfit=Tenue tie-dye
+achievement.tieDyeOutfit.desc=Utiliser un chaudron pour teindre les 4 pièces uniques d'armure en cuir.
+achievement.timeForStew=L'heure du ragoût
+achievement.timeForStew.desc=Donner un ragoût suspect à quelqu'un.
+achievement.topOfTheWorld=Sommet du monde
+achievement.topOfTheWorld.desc=Placer un échafaudage jusqu'à la limite du monde.
+achievement.totalBeelocation=Dé-miel-nagement
+achievement.totalBeelocation.desc=Déplacer et placer un nid d'abeilles, avec 3 abeilles à l'intérieur, en utilisant Toucher de soie.
+achievement.trampoline=Trampoline
+achievement.trampoline.desc=Rebondir de 30 blocs vers le haut sur un bloc de slime.
+achievement.treasureHunter=Chasseur de trésors
+achievement.treasureHunter.desc=Acquérir une carte auprès d'un cartographe villageois, puis entrer dans la structure révélée
+achievement.waxOnWaxOff=Cirer, décirer
+achievement.waxOnWaxOff.desc=Appliquer et retirer la cire de tous les blocs de cuivre !!!
+achievement.wereBeingAttacked=Nous sommes attaqués !
+achievement.wereBeingAttacked.desc=Déclencher un raid de pillards.
+achievement.whateverFloatsYourGoat=Flottage de chèvre
+achievement.whateverFloatsYourGoat.desc=Montez dans un bateau avec une chèvre.
+achievement.whereHaveYouBeen=Où étais-tu passé ?
+achievement.whereHaveYouBeen.desc=Recevoir un cadeau d'un chat apprivoisé le matin.
+achievement.whoNeedsRockets=Salto à vent
+achievement.whoNeedsRockets.desc=Utilisez une charge de vent pour vous propulser de 8 blocs vers le haut.
+achievement.withOurPowersCombined=Par nos pouvoirs combinés !
+achievement.withOurPowersCombined.desc=Avoir les 3 grenouillumières dans votre inventaire
+achievement.youNeedAMint=À bout de souffle
+achievement.youNeedAMint.desc=Collecter le souffle du dragon dans une fiole en verre
+achievement.zombieDoctor=Zombiologue
+achievement.zombieDoctor.desc=Soigner un villageois zombie.
+achievement.zoologist=Zoologiste
+achievement.zoologist.desc=Reproduire deux pandas avec du bambou.
+achievement.unknown=???
+achievement.uninitScore=--
+
+## Biomes
+## Bedrock does not expose biome translations to addons, so we must define our own.
+biome.minecraft.ice_plains=Plaines enneigées
+biome.minecraft.ice_plains_spikes=Stalagmites de glace
+biome.minecraft.cold_taiga=Taïga enneigée
+biome.minecraft.grove=Bosquet
+biome.minecraft.snowy_slopes=Pentes enneigées
+biome.minecraft.jagged_peaks=Pics dentelés
+biome.minecraft.frozen_peaks=Pics gelés
+biome.minecraft.extreme_hills=Collines venteuses
+biome.minecraft.extreme_hills_plus_trees=Forêt venteuse
+biome.minecraft.extreme_hills_mutated=Collines graveleuses venteuses
+biome.minecraft.taiga=Taïga
+biome.minecraft.mega_taiga=Taïga ancienne de pins
+biome.minecraft.redwood_taiga_mutated=Taïga ancienne de sapins
+biome.minecraft.stone_beach=Côte rocheuse
+biome.minecraft.plains=Plaines
+biome.minecraft.sunflower_plains=Plaines de tournesols
+biome.minecraft.forest=Forêt
+biome.minecraft.flower_forest=Forêt fleurie
+biome.minecraft.birch_forest=Forêt de bouleaux
+biome.minecraft.birch_forest_mutated=Forêt ancienne de bouleaux
+biome.minecraft.roofed_forest=Forêt sombre
+biome.minecraft.swampland=Marais
+biome.minecraft.mangrove_swamp=Marais à mangroves
+biome.minecraft.jungle=Jungle
+biome.minecraft.jungle_edge=Jungle clairsemée
+biome.minecraft.bamboo_jungle=Jungle de bambous
+biome.minecraft.pale_garden=Jardin pâle
+biome.minecraft.beach=Plage
+biome.minecraft.mushroom_island=Champs de champignons
+biome.minecraft.meadow=Prairie
+biome.minecraft.cherry_grove=Bosquet de cerisiers
+biome.minecraft.stony_peaks=Pics rocheux
+biome.minecraft.desert=Désert
+biome.minecraft.savanna=Savane
+biome.minecraft.savanna_plateau=Plateau de savane
+biome.minecraft.savanna_mutated=Savane venteuse
+biome.minecraft.mesa=Terres arides
+biome.minecraft.mesa_plateau_stone=Badlands boisées
+biome.minecraft.mesa_bryce=Badlands érodées
+biome.minecraft.river=Rivière
+biome.minecraft.frozen_river=Rivière gelée
+biome.minecraft.cold_beach=Plage enneigée
+biome.minecraft.ocean=Océan
+biome.minecraft.deep_ocean=Océan profond
+biome.minecraft.frozen_ocean=Océan gelé
+biome.minecraft.deep_frozen_ocean=Océan gelé profond
+biome.minecraft.cold_ocean=Océan froid
+biome.minecraft.deep_cold_ocean=Océan froid profond
+biome.minecraft.lukewarm_ocean=Océan tiède
+biome.minecraft.deep_lukewarm_ocean=Océan tiède profond
+biome.minecraft.warm_ocean=Océan chaud
+biome.minecraft.deep_dark=Abîmes
+biome.minecraft.dripstone_caves=Cavernes de spéléothèmes
+biome.minecraft.lush_caves=Cavernes luxuriantes
+biome.minecraft.sulfur_caves=Cavernes de soufre
+biome.minecraft.nether_wastes=Terres désolées du Nether
+biome.minecraft.soulsand_valley=Vallée des âmes
+biome.minecraft.crimson_forest=Forêt carmin
+biome.minecraft.warped_forest=Forêt biscornue
+biome.minecraft.basalt_deltas=Deltas de basalte
+biome.minecraft.the_end=L'End
+
+## Vanilla Advancements - Minecraft
+advancement.minecraft.root.title=Minecraft
+advancement.minecraft.root.desc=Le cœur et l'histoire du jeu
+advancement.minecraft.stone_age.title=L'âge de pierre
+advancement.minecraft.stone_age.desc=Minez de la roche avec votre nouvelle pioche.
+advancement.minecraft.getting_an_upgrade.title=Qualité supérieure
+advancement.minecraft.getting_an_upgrade.desc=Fabriquez une meilleure pioche.
+advancement.minecraft.acquire_hardware.title=L'âge du fer
+advancement.minecraft.acquire_hardware.desc=Faites fondre du fer.
+advancement.minecraft.isnt_it_iron_pick.title=Bonne pioche !
+advancement.minecraft.isnt_it_iron_pick.desc=Fabriquez une pioche en fer.
+advancement.minecraft.hot_stuff.title=Chaud devant !
+advancement.minecraft.hot_stuff.desc=Remplissez un seau de lave.
+advancement.minecraft.suit_up.title=Un corps d'acier
+advancement.minecraft.suit_up.desc=Fabriquez une pièce d'armure en fer.
+advancement.minecraft.diamonds.title=Des diamants !
+advancement.minecraft.diamonds.desc=Obtenez des diamants.
+advancement.minecraft.ice_bucket_challenge.title=Ice Bucket Challenge
+advancement.minecraft.ice_bucket_challenge.desc=Obtenez un bloc d'obsidienne.
+advancement.minecraft.not_today_thank_you.title=Pas aujourd'hui, merci
+advancement.minecraft.not_today_thank_you.desc=Parez un projectile avec un bouclier.
+advancement.minecraft.enchanter.title=Enchanté !
+advancement.minecraft.enchanter.desc=Enchantez un objet dans la table d'enchantement.
+advancement.minecraft.cover_me_with_diamonds.title=Couvrez-moi de diamants
+advancement.minecraft.cover_me_with_diamonds.desc=Une armure en diamant peut sauver la vie.
+advancement.minecraft.we_need_to_go_deeper.title=Aller au fond des choses
+advancement.minecraft.we_need_to_go_deeper.desc=Construire, allumer et entrer dans un portail du Nether
+advancement.minecraft.eye_spy.title=À suivre...
+advancement.minecraft.eye_spy.desc=Suivez un œil de l'Ender.
+advancement.minecraft.zombie_doctor.title=Zombiologue
+advancement.minecraft.zombie_doctor.desc=Affaiblissez et soignez un zombie-villageois.
+advancement.minecraft.the_end.title=Fin ?
+advancement.minecraft.the_end.desc=Entrez dans le portail de l'End.
+
+## Vanilla Advancements - Nether
+advancement.nether.root.title=Nether
+advancement.nether.root.desc=Bienvenue en enfer
+advancement.nether.this_boat_has_legs.title=Bateau sur pattes
+advancement.nether.this_boat_has_legs.desc=Chevauchez et dirigez un arpenteur avec un champignon biscornu sur un bâton.
+advancement.nether.oh_shiny.title=Bling-bling
+advancement.nether.oh_shiny.desc=Distrayez un Piglin avec de l'or.
+advancement.nether.who_is_cutting_onions.title=Qui a coupé un oignon ?
+advancement.nether.who_is_cutting_onions.desc=Obtenez un bloc d'obsidienne pleureuse.
+advancement.nether.a_terrible_fortress.title=Une terrible forteresse
+advancement.nether.a_terrible_fortress.desc=Découvrez une forteresse du Nether.
+advancement.nether.subspace_bubble.title=Bulle du sous-espace
+advancement.nether.subspace_bubble.desc=Utilisez le Nether pour parcourir 7 kilomètres à la Surface.
+advancement.nether.hidden_in_the_depths.title=Caché dans les profondeurs
+advancement.nether.hidden_in_the_depths.desc=Obtenez des débris antiques.
+advancement.nether.those_were_the_days.title=Le bon vieux temps
+advancement.nether.those_were_the_days.desc=Entrez dans les vestiges d'un bastion.
+advancement.nether.return_to_sender.title=Retour à l'envoyeur
+advancement.nether.return_to_sender.desc=Détruisez un Ghast avec une boule de feu.
+advancement.nether.hot_tourist_destinations.title=Voyage au bout de l'enfer
+advancement.nether.hot_tourist_destinations.desc=Explorez tous les biomes du Nether.
+advancement.nether.feels_like_home.title=Comme chez soi
+advancement.nether.feels_like_home.desc=Emmenez un arpenteur faire une loooongue balade sur un lac de lave de la Surface.
+advancement.nether.not_quite_nine_lives.title=Pas tout à fait "neuf" vies
+advancement.nether.not_quite_nine_lives.desc=Chargez une ancre de réapparition à son maximum.
+advancement.nether.into_fire.title=Dans le feu de l'action
+advancement.nether.into_fire.desc=Récupérez un bâton de Blaze.
+advancement.nether.spooky_scary_skeleton.title=Qu'on lui coupe la tête !
+advancement.nether.spooky_scary_skeleton.desc=Obtenez un crâne de Wither squelette.
+advancement.nether.cover_me_in_debris.title=Couvrez-moi de débris
+advancement.nether.cover_me_in_debris.desc=Obtenez une armure complète en netherite.
+advancement.nether.war_pigs.title=De vraies têtes de cochon
+advancement.nether.war_pigs.desc=Pillez un coffre dans les vestiges d'un bastion.
+advancement.nether.uneasy_alliance.title=Alliance instable
+advancement.nether.uneasy_alliance.desc=Sauvez un Ghast du Nether, amenez-le en toute sécurité à la Surface... puis tuez-le.
+advancement.nether.local_brewery.title=Apprenti chimiste
+advancement.nether.local_brewery.desc=Concoctez une potion.
+advancement.nether.withering_heights.title=Les Witherables
+advancement.nether.withering_heights.desc=Invoquez le Wither.
+advancement.nether.a_furious_cocktail.title=Mélanges dangereux
+advancement.nether.a_furious_cocktail.desc=Appliquez sur vous-même tous les effets de potions en même temps.
+advancement.nether.bring_home_the_beacon.title=Fais ta balise
+advancement.nether.bring_home_the_beacon.desc=Construisez et placez une balise.
+advancement.nether.how_did_we_get_here.title=Comment en est-on arrivé là ?
+advancement.nether.how_did_we_get_here.desc=Appliquez sur vous-même tous les effets en même temps.
+advancement.nether.beaconator.title=Phare à On
+advancement.nether.beaconator.desc=Portez une balise à sa pleine puissance.
+
+## Vanilla Advancements - The End
+advancement.the_end.root.title=L'End
+advancement.the_end.root.desc=Est-ce vraiment la fin ?
+advancement.the_end.free_the_end.title=Libérez l'End !
+advancement.the_end.free_the_end.desc=Tuez le dragon. Bonne chance !
+advancement.the_end.you_need_a_mint.title=À bout de souffle
+advancement.the_end.you_need_a_mint.desc=Récupérez du souffle de dragon dans une fiole.
+advancement.the_end.the_end_again.title=Un air de déjà vu...
+advancement.the_end.the_end_again.desc=Faites réapparaître l'Ender Dragon.
+advancement.the_end.remote_getaway.title=Escapade à distance
+advancement.the_end.remote_getaway.desc=Échappez-vous de l'île.
+advancement.the_end.the_next_generation.title=La nouvelle génération
+advancement.the_end.the_next_generation.desc=Tenez l'œuf de dragon.
+advancement.the_end.the_city_at_the_end_of_the_game.title=Les mystérieuses cités de l'End
+advancement.the_end.the_city_at_the_end_of_the_game.desc=Allez-y, que pourrait-il vous arriver ?
+advancement.the_end.great_view_from_up_here.title=Superbe panorama
+advancement.the_end.great_view_from_up_here.desc=Lévitez à 50 blocs de hauteur après l'attaque d'un Shulker.
+advancement.the_end.skys_the_limit.title=Vers l'infini et au-delà
+advancement.the_end.skys_the_limit.desc=Trouvez des élytres.
+
+## Vanilla Advancements - Husbandry
+advancement.husbandry.root.title=Agriculture
+advancement.husbandry.root.desc=Le monde est plein d'amis et de nourriture
+advancement.husbandry.fishy_business.title=Merci pour le poisson
+advancement.husbandry.fishy_business.desc=Pêchez un poisson.
+advancement.husbandry.the_parrots_and_the_bats.title=Il y a de l'amour dans l'air
+advancement.husbandry.the_parrots_and_the_bats.desc=Faites se reproduire deux animaux ensemble.
+advancement.husbandry.total_beelocation.title=Dé-miel-nagement
+advancement.husbandry.total_beelocation.desc=Déplacer un nid d'abeilles, avec 3 abeilles à l'intérieur, en utilisant Toucher de soie
+advancement.husbandry.best_friends_forever.title=Meilleurs amis pour la vie
+advancement.husbandry.best_friends_forever.desc=Apprivoisez un animal.
+advancement.husbandry.whatever_floats_your_goat.title=Flottage de chèvre
+advancement.husbandry.whatever_floats_your_goat.desc=Montez dans un bateau avec une chèvre.
+advancement.husbandry.bee_our_guest.title=J'irai butiner chez vous
+advancement.husbandry.bee_our_guest.desc=Utilisez un feu de camp et une fiole pour récolter le miel d'une ruche sans provoquer les abeilles.
+advancement.husbandry.glow_and_behold.title=Une idée brillante !
+advancement.husbandry.glow_and_behold.desc=Faites briller le texte de n'importe quel type de pancarte.
+advancement.husbandry.youve_got_a_friend_in_me.title=Je suis ton ami
+advancement.husbandry.youve_got_a_friend_in_me.desc=Recevez un objet apporté par un Allay.
+advancement.husbandry.bukkit_bukkit.title=Adopte un têtard
+advancement.husbandry.bukkit_bukkit.desc=Attrapez un têtard avec un seau.
+advancement.husbandry.stay_hydrated.title=Trempé jusqu'aux os
+advancement.husbandry.stay_hydrated.desc=Placez un Ghast desséché dans de l'eau.
+advancement.husbandry.a_seedy_place.title=Prends-en de la graine !
+advancement.husbandry.a_seedy_place.desc=Plantez une graine et regardez-la pousser.
+advancement.husbandry.smells_interesting.title=Découverte olfactive
+advancement.husbandry.smells_interesting.desc=Obtenez un œuf de renifleur.
+advancement.husbandry.tactical_fishing.title=Pêche tactique
+advancement.husbandry.tactical_fishing.desc=Pêchez un poisson... sans canne à pêche !
+advancement.husbandry.two_by_two.title=Deux par deux
+advancement.husbandry.two_by_two.desc=Faites se reproduire au moins une fois chaque animal.
+advancement.husbandry.shear_brilliance.title=Une coupe au poil
+advancement.husbandry.shear_brilliance.desc=Retirez l'armure d'un loup en utilisant des cisailles.
+advancement.husbandry.uh_oh.title=Ça va péter !
+advancement.husbandry.uh_oh.desc=Faites absorber un bloc de TNT à un cube de soufre.
+advancement.husbandry.good_as_new.title=Comme neuf
+advancement.husbandry.good_as_new.desc=Réparer une armure de loup endommagée avec des écailles de tatou
+advancement.husbandry.a_complete_catalogue.title=Un chatalogue complet
+advancement.husbandry.a_complete_catalogue.desc=Apprivoisez toutes les variantes de chat !
+advancement.husbandry.the_whole_pack.title=Chef de meute
+advancement.husbandry.the_whole_pack.desc=Apprivoisez toutes les variantes de loup.
+advancement.husbandry.wax_on.title=Lustrer
+advancement.husbandry.wax_on.desc=Cirez un bloc de cuivre avec un rayon de miel.
+advancement.husbandry.serious_dedication.title=Sérieux dévouement
+advancement.husbandry.serious_dedication.desc=Utilisez un lingot de netherite pour améliorer une houe, puis réévaluez vos choix de vie.
+advancement.husbandry.birthday_song.title=Chanson d'anniversaire
+advancement.husbandry.birthday_song.desc=Faites en sorte qu'un Allay jette un gâteau vers un bloc musical.
+advancement.husbandry.little_sniffs.title=Petit casse-graine
+advancement.husbandry.little_sniffs.desc=Nourrissez un reniflet.
+advancement.husbandry.when_the_squad_hops_into_town.title=Les trois moustiquaires
+advancement.husbandry.when_the_squad_hops_into_town.desc=Tenez chaque variante de grenouille en laisse.
+advancement.husbandry.a_balanced_diet.title=Une alimentation équilibrée
+advancement.husbandry.a_balanced_diet.desc=Mangez tout ce qui est comestible, même si ce n'est pas bon pour vous.
+advancement.husbandry.the_cutest_predator.title=Le plus mignon des prédateurs
+advancement.husbandry.the_cutest_predator.desc=Capturez un axolotl avec un seau.
+advancement.husbandry.the_healing_power_of_friendship.title=L'union fait la force !
+advancement.husbandry.the_healing_power_of_friendship.desc=Faites équipe avec un axolotl et gagnez un combat.
+advancement.husbandry.wax_off.title=Frotter
+advancement.husbandry.wax_off.desc=Retirez la cire d'un bloc de cuivre.
+advancement.husbandry.with_our_powers_combined.title=Par nos pouvoirs combinés !
+advancement.husbandry.with_our_powers_combined.desc=Obtenez tous les types de grelampe dans votre inventaire.
+advancement.husbandry.planting_the_past.title=Paléobotaniste
+advancement.husbandry.planting_the_past.desc=Plantez une graine déterrée par un renifleur.
+
+## Vanilla Advancements - Adventure
+advancement.adventure.root.title=Aventure
+advancement.adventure.root.desc=Aventure, exploration et combat
+advancement.adventure.surge_protector.title=Sous haute tension
+advancement.adventure.surge_protector.desc=Protégez un villageois d'une décharge électrique indésirable sans déclencher d'incendie.
+advancement.adventure.minecraft_trials_edition.title=Minecraft : Édition d'essai(s)
+advancement.adventure.minecraft_trials_edition.desc=Mettez les pieds dans une chambre des épreuves.
+advancement.adventure.heart_transplanter.title=Greffeur de cœur
+advancement.adventure.heart_transplanter.desc=Placez un cœur de grinceur avec le bon alignement entre deux bûches de chêne pâle.
+advancement.adventure.sneak_100.title=Sans un bruit
+advancement.adventure.sneak_100.desc=Faufilez-vous près d'un capteur sculk ou d'un Warden pour éviter qu'il ne vous détecte.
+advancement.adventure.isnt_it_scute.title=Tatou compris !
+advancement.adventure.isnt_it_scute.desc=Obtenez des écailles d'un tatou en le brossant.
+advancement.adventure.monster_hunter.title=Chasseur de monstres
+advancement.adventure.monster_hunter.desc=Tuez n'importe quelle créature hostile.
+advancement.adventure.is_it_a_bird.title=Est-ce un oiseau ?
+advancement.adventure.is_it_a_bird.desc=Regardez un perroquet à travers une longue-vue.
+advancement.adventure.respecting_the_remnants.title=Sa place est dans un musée
+advancement.adventure.respecting_the_remnants.desc=Brossez un bloc suspect pour obtenir un tesson de poterie.
+advancement.adventure.caves_and_cliffs.title=Tombé du ciel
+advancement.adventure.caves_and_cliffs.desc=Survivez à une chute du point le plus haut du monde (à la limite de construction) au point le plus bas.
+advancement.adventure.country_lode_take_me_home.title=Le Petit Poucet
+advancement.adventure.country_lode_take_me_home.desc=Utilisez une boussole sur un bloc de magnétite.
+advancement.adventure.voluntary_exile.title=Exil volontaire
+advancement.adventure.voluntary_exile.desc=Tuez un capitaine de pillards.\nSongez peut-être à rester à l'écart des villages pour le moment...
+advancement.adventure.sweet_dreams.title=Bonne nuit les petits
+advancement.adventure.sweet_dreams.desc=Dormez dans un lit pour changer votre point de réapparition.
+advancement.adventure.crafting_a_new_look.title=Motif de jalousie
+advancement.adventure.crafting_a_new_look.desc=Fabriquer une armure ornée à une table de forge
+advancement.adventure.what_a_deal.title=Adjugé, vendu !
+advancement.adventure.what_a_deal.desc=Commercez avec un villageois.
+advancement.adventure.sticky_situation.title=Atterrissage en douceur
+advancement.adventure.sticky_situation.desc=Sautez contre un bloc de miel pour ralentir votre chute.
+advancement.adventure.crafters_crafting_crafters.title=Méta-fabrication
+advancement.adventure.crafters_crafting_crafters.desc=Assistez à la fabrication d'un fabricateur par un fabricateur.
+advancement.adventure.ol_betsy.title=La vieille Bertha
+advancement.adventure.ol_betsy.desc=Tirez à l'arbalète.
+advancement.adventure.the_power_of_books.title=Le savoir, c'est le pouvoir
+advancement.adventure.the_power_of_books.desc=Captez le signal de puissance d'une bibliothèque sculptée en utilisant un comparateur.
+advancement.adventure.who_needs_rockets.title=Salto à vent
+advancement.adventure.who_needs_rockets.desc=Utiliser une charge de vent pour vous propulser de 8 blocs vers le haut
+advancement.adventure.over_overkill.title=Masse-âcre
+advancement.adventure.over_overkill.desc=Infligez 50 cœurs de dégâts avec un seul coup de masse.
+advancement.adventure.blowback.title=Œil pour œil, vent pour vent
+advancement.adventure.blowback.desc=Tuez un Breeze en lui renvoyant une charge de vent.
+advancement.adventure.lighten_up.title=Éclaircir sa lanterne
+advancement.adventure.lighten_up.desc=Décapez une ampoule en cuivre avec une hache pour la rendre plus lumineuse.
+advancement.adventure.under_lock_and_key.title=La clé du succès
+advancement.adventure.under_lock_and_key.desc=Déverrouillez un coffre-fort avec une clé des épreuves.
+advancement.adventure.postmortal.title=Aux frontières de la mort
+advancement.adventure.postmortal.desc=Utilisez un totem d'immortalité pour tromper la mort.
+advancement.adventure.a_throwaway_joke.title=Une blague tombée à l'eau
+advancement.adventure.a_throwaway_joke.desc=Lancez un trident sur quelque chose.\nRemarque : lancer votre seule arme n'est pas une bonne idée.
+advancement.adventure.take_aim.title=Dans la ligne de mire
+advancement.adventure.take_aim.desc=Tirez sur quelque chose avec une flèche.
+advancement.adventure.it_spreads.title=Propagation
+advancement.adventure.it_spreads.desc=Tuez une créature à proximité d'un catalyseur de sculk.
+advancement.adventure.monsters_hunted.title=Monstres chassés
+advancement.adventure.monsters_hunted.desc=Tuez au moins une fois chaque créature hostile.
+advancement.adventure.mob_kabob.title=Une belle brochette
+advancement.adventure.mob_kabob.desc=Touchez cinq créatures avec une lance lors d'une même attaque chargée.
+advancement.adventure.is_it_a_balloon.title=Est-ce une montgolfière ?
+advancement.adventure.is_it_a_balloon.desc=Regardez un Ghast à travers une longue-vue.
+advancement.adventure.careful_restoration.title=Le passé recomposé
+advancement.adventure.careful_restoration.desc=Fabriquez un vase décoré à partir de quatre tessons de poterie.
+advancement.adventure.hero_of_the_village.title=Héros du village
+advancement.adventure.hero_of_the_village.desc=Protégez un village d'une invasion.
+advancement.adventure.light_as_a_rabbit.title=Léger comme un lapin
+advancement.adventure.light_as_a_rabbit.desc=Marchez sur de la neige poudreuse... sans vous y enfoncer.
+advancement.adventure.adventuring_time.title=Partons à l'aventure !
+advancement.adventure.adventuring_time.desc=Découvrez tous les biomes.
+advancement.adventure.sound_of_music.title=La mélodie du bonheur
+advancement.adventure.sound_of_music.desc=Donnez vie aux prairies avec la mélodie d'un jukebox.
+advancement.adventure.smithing_with_style.title=La classe de la cuirasse
+advancement.adventure.smithing_with_style.desc=Appliquez ces modèles de forge au moins une fois : des tours, des groins, des côtes, des abîmes, du silence, des Vex, des marées et des éclaireurs.
+advancement.adventure.hired_help.title=Agent de sécurité
+advancement.adventure.hired_help.desc=Invoquez un golem de fer pour défendre un village.
+advancement.adventure.star_trader.title=Un commerce à la hauteur
+advancement.adventure.star_trader.desc=Commercez avec un villageois à la hauteur maximale de construction.
+advancement.adventure.two_birds_one_arrow.title=D'une flèche deux coups
+advancement.adventure.two_birds_one_arrow.desc=Tuez deux Phantoms avec une flèche perforante.
+advancement.adventure.whos_the_pillager_now.title=C'est qui le pillard maintenant ?
+advancement.adventure.whos_the_pillager_now.desc=Rendez à un pillard la monnaie de sa pièce.
+advancement.adventure.arbalistic.title=Arbalistique
+advancement.adventure.arbalistic.desc=Tuez cinq créatures de types différents d'un seul tir d'arbalète.
+advancement.adventure.revaulting.title=Coffre-très-fort
+advancement.adventure.revaulting.desc=Déverrouillez un coffre-fort funeste avec une clé des épreuves funeste.
+advancement.adventure.very_very_frightening.title=Coup de foudre
+advancement.adventure.very_very_frightening.desc=Frappez un villageois avec la foudre.
+advancement.adventure.sniper_duel.title=Duel de snipers
+advancement.adventure.sniper_duel.desc=Tuez un squelette à au moins 50 mètres de distance.
+advancement.adventure.bullseye.title=Dans le mille !
+advancement.adventure.bullseye.desc=Touchez le centre d'une cible à au moins 30 mètres de distance.
+advancement.adventure.is_it_a_plane.title=Est-ce un avion ?
+advancement.adventure.is_it_a_plane.desc=Regardez l'Ender Dragon à travers une longue-vue.
+
+## Variant Names (wolf, cat, frog variants for progress messages)
+ba.variant.wolf.pale=Pâle
+ba.variant.wolf.ashen=Cendré
+ba.variant.wolf.black=Noir
+ba.variant.wolf.chestnut=Châtain
+ba.variant.wolf.rusty=Rouillé
+ba.variant.wolf.snowy=Neigeux
+ba.variant.wolf.spotted=Tacheté
+ba.variant.wolf.striped=Rayé
+ba.variant.wolf.woods=Bois
+ba.variant.cat.white=Blanc
+ba.variant.cat.tuxedo=Smoking
+ba.variant.cat.red=Rouge
+ba.variant.cat.siamese=Siamois
+ba.variant.cat.british_shorthair=British Shorthair
+ba.variant.cat.calico=Calico
+ba.variant.cat.persian=Persan
+ba.variant.cat.ragdoll=Ragdoll
+ba.variant.cat.tabby=Tigré
+ba.variant.cat.black=Noir
+ba.variant.cat.jellie=Jellie
+ba.variant.frog.temperate=Tempéré
+ba.variant.frog.cold=Froide
+ba.variant.frog.warm=Chaude
+ba.variant.unknown=Variante inconnue
+
+## Custom Items & Blocks
+item.ba:advancements_book.name=Livre de progrès
+tile.ba:advancement_lectern.name=Pupitre de progrès
+
+## Tab Titles (shown on the advancement UI frame)
+ba.tab.minecraft=Minecraft
+ba.tab.nether=Nether
+ba.tab.the_end=L'End
+ba.tab.adventure=Aventure
+ba.tab.husbandry=Agriculture
+ba.tab.achievements=Succès
+ba.tab.about=À propos
+
+## Category Info
+ba.category.minecraft.title=Minecraft
+ba.category.minecraft.desc=Le cœur du jeu
+ba.category.nether.title=Nether
+ba.category.nether.desc=Bienvenue en enfer
+ba.category.the_end.title=L'End
+ba.category.the_end.desc=Est-ce vraiment la fin ?
+ba.category.adventure.title=Aventure
+ba.category.adventure.desc=Aventure, exploration et combat
+ba.category.husbandry.title=Agriculture
+ba.category.husbandry.desc=Le monde est plein d'amis et de nourriture
+ba.category.achievements.title=Succès
+ba.category.achievements.desc=Succès de l'édition Bedrock
+
+## Achievement Subcategories
+ba.achievements.subcategory.getting_started=Débuter
+ba.achievements.subcategory.exploring=Explorer votre monde
+ba.achievements.subcategory.mining=Minage
+ba.achievements.subcategory.farming=Agriculture et élevage
+ba.achievements.subcategory.culinary=Exploits culinaires
+ba.achievements.subcategory.building=Construction et décoration
+ba.achievements.subcategory.village=Village et pillage
+ba.achievements.subcategory.magic=Comme par magie
+ba.achievements.subcategory.redstone=Redstone
+ba.achievements.subcategory.aquatic=Aquatique
+ba.achievements.subcategory.zoology=Zoologie
+ba.achievements.subcategory.gear=S'équiper
+ba.achievements.subcategory.combat=Combat
+ba.achievements.subcategory.nether=Nether
+ba.achievements.subcategory.the_end=L'End
+ba.achievements.subcategory.other=Autre
+
+## Toast Notifications
+ba.toast.goal=§eObjectif atteint !
+ba.toast.challenge=§dDéfi accompli !
+ba.toast.achievement=§bSuccès déverrouillé
+ba.toast.advancement=§eProgrès réalisé !
+
+## Broadcast & Progress Messages
+## %1 = player name, %2 = advancement name (in brackets)
+## ba.progress: %1 = category, %2 = current count, %3 = total count, %4 = percentage
+ba.broadcast.goal=§f%1 a atteint l'objectif §a[%2]
+ba.broadcast.challenge=§f%1 a accompli le défi §5[%2]
+ba.broadcast.achievement=§f%1 a déverrouillé le succès §b[%2]
+ba.broadcast.advancement=§f%1 a réalisé le progrès §a[%2]
+ba.progress=§7[§e%1§7] §fProgression : §a%2§7/§a%3 §7(§f%4§7)
+
+## Progress Detail View
+ba.progress.title=§l§eProgression des progrès
+ba.progress.select=§7Sélectionnez un progrès pour voir ce qu'il vous reste :
+ba.progress.close=Fermer
+ba.progress.back_to_list=§e< Retour à la liste
+ba.progress.summary=%1 sur %2 accomplis
+ba.progress.completed=Accomplis
+ba.progress.remaining=Restants
+ba.progress.no_progress=§7Vous n'avez commencé aucun progrès en plusieurs étapes.\n\n§8Explorez des biomes, mangez des aliments, apprivoisez des animaux et chassez des créatures pour commencer !
+
+## Admin UI - Main Menu
+ba.admin.menu.title=§l§6Menu administrateur
+ba.admin.menu.body=§7Contrôles administrateur pour BedrockAdvancements
+ba.admin.menu.view_advancements=§eVoir les progrès\n§r§8Voir les données de progrès des joueurs
+ba.admin.menu.grant_advancement=§aAccorder un progrès\n§r§8Accorder manuellement à un joueur
+ba.admin.menu.statistics=§bStatistiques des progrès\n§r§8Voir les statistiques globales
+ba.admin.menu.debug_enable=§aActiver le débogage\n§r§8Basculer le mode débogage
+ba.admin.menu.debug_disable=§cDésactiver le débogage\n§r§8Basculer le mode débogage
+ba.admin.menu.achievements_enable=§aActiver les succès\n§r§8Basculer les succès Bedrock
+ba.admin.menu.achievements_disable=§cDésactiver les succès\n§r§8Basculer les succès Bedrock
+ba.admin.menu.creative_enable=§aActiver en Créatif\n§r§8Bloquer en mode Créatif
+ba.admin.menu.creative_disable=§cDésactiver en Créatif\n§r§8Bloquer en mode Créatif
+ba.admin.menu.floating_text=§dOptions de texte flottant\n§r§8Paramètres d'affichage du pupitre
+ba.admin.menu.reset=§cRéinitialiser tous les progrès\n§r§8Effacer toutes les données
+
+## Admin UI - View Advancements
+## %1 = player name, %2 = category name, %3 = count
+ba.admin.view.title=§l§eVoir les progrès des joueurs
+ba.admin.view.no_data_title=§l§eAucune donnée disponible
+ba.admin.view.no_data_body=§cAucun joueur n'a de données de progrès.\n\n§7Les joueurs doivent obtenir au moins un progrès pour apparaître dans cette liste.
+ba.admin.view.select_player=§7Sélectionnez un joueur pour voir ses progrès :
+ba.admin.view.invalid_player=§cSélection de joueur invalide.
+ba.admin.view.player_title=§l§eProgrès de %1
+ba.admin.view.no_data=§cAucune donnée de progrès trouvée pour ce joueur.
+ba.admin.view.total=§7Total des progrès : §e%1\n\n
+ba.admin.view.select_category=§7Sélectionnez une catégorie pour voir les progrès :\n\n
+ba.admin.view.category_button=§e%1\n§r§8%2/%3 déverrouillés
+ba.admin.view.reset_player_button=§c⚠ Réinitialiser tous les progrès\n§r§8Retirer tous les progrès de ce joueur
+ba.admin.view.category_title=§l§e%1 - %2
+ba.admin.view.category_desc=§7%1\n\n
+ba.admin.view.unlocked_count=§7Déverrouillés : §e%1§7/§e%2\n\n
+ba.admin.view.no_unlocked=§cAucun progrès déverrouillé dans cette catégorie.\n
+ba.admin.view.click_to_revoke=§7Cliquez sur un progrès pour le révoquer :\n\n
+ba.admin.view.unknown_date=Date inconnue
+ba.admin.view.adv_button=§f%1\n§r§8%2
+
+## Admin UI - Grant Advancement
+## %1 = player name, %2 = advancement description, %3 = player name (confirm dialog)
+ba.admin.grant.title=§l§aAccorder un progrès
+ba.admin.grant.no_players=§cAucun joueur n'est actuellement en ligne.
+ba.admin.grant.select_player=§7Sélectionnez un joueur à qui accorder un progrès :
+ba.admin.grant.invalid_player=§cSélection de joueur invalide.
+ba.admin.grant.category_title=§l§aAccorder à %1
+ba.admin.grant.category_body=§7Sélectionnez une catégorie :\n\n
+ba.admin.grant.category_button=§e%1\n§r§8%2 restants
+ba.admin.grant.list_title=§l§aAccorder - %1
+ba.admin.grant.all_unlocked=§a%1 a déjà déverrouillé tous les progrès de cette catégorie !
+ba.admin.grant.select_adv=§7Sélectionnez un progrès à accorder à §e%1§7 :\n\n§8%2 progrès verrouillés\n
+ba.admin.grant.adv_button=§f%1\n§r§8%2
+ba.admin.grant.confirm_title=§l§aConfirmer l'attribution
+ba.admin.grant.confirm_body=§7Accorder le progrès :\n\n§e%1\n§8%2\n\n§7à §e%3§7 ?\n\n§7Cela déclenchera le processus complet\n§7(notification, annonce, Discord, récompense XP).
+ba.admin.grant.confirm_button=§aAccorder le progrès
+ba.admin.grant.success=§a§e%1§a accordé avec succès à §e%2
+ba.admin.grant.failed=§cÉchec de l'attribution de §e%1§c à §e%2§c — il l'a peut-être déjà.
+
+## Admin UI - Revoke
+## %1 = advancement name, %2 = player name
+ba.admin.revoke.title=§l§cRévoquer un progrès
+ba.admin.revoke.body=§7Êtes-vous sûr de vouloir révoquer le progrès :\n\n§e%1\n\n§7de §e%2§7 ?\n\n§cCette action est irréversible.
+ba.admin.revoke.button=§cRévoquer le progrès
+ba.admin.revoke.success=§aProgrès §e%1§a révoqué avec succès de §e%2
+
+## Admin UI - Reset Player
+## %1 = player name
+ba.admin.reset_player.title=§l§c⚠ Réinitialiser tous les progrès
+ba.admin.reset_player.body=§7Êtes-vous sûr de vouloir réinitialiser §eTOUS §7les progrès de :\n\n§e%1\n\n§cCela supprimera toutes les données de progrès de ce joueur !\n§cCette action est irréversible.
+ba.admin.reset_player.button=Réinitialiser tous les progrès
+ba.admin.reset_player.success=§aRéinitialisation réussie de tous les progrès pour §e%1
+
+## Admin UI - Statistics
+## %1 = category/advancement name, %2 = stat value
+ba.admin.stats.title=§l§bStatistiques des progrès
+ba.admin.stats.body=§7Sélectionnez une catégorie pour voir les statistiques :\n\n
+ba.admin.stats.category_button=§e%1\n§r§8%2
+ba.admin.stats.category_title=§l§bStatistiques %1
+ba.admin.stats.category_body=§7Sélectionnez un progrès pour voir les statistiques détaillées :\n\n
+ba.admin.stats.adv_button=§f%1\n§r§8%2
+ba.admin.stats.detail_title=§l§b%1
+ba.admin.stats.detail_desc=§7%1\n\n
+ba.admin.stats.detail_separator=§7━━━━━━━━━━━━━━━━━━━━\n\n
+ba.admin.stats.total_players=§7Joueurs totaux : §e%1\n
+ba.admin.stats.players_unlocked=§7Joueurs déverrouillés : §e%1\n
+ba.admin.stats.unlock_rate=§7Taux de déverrouillage : §e%1%\n\n
+ba.admin.stats.first_player=§7Premier joueur : §e%1\n
+ba.admin.stats.first_unlock=§7Premier déverrouillage : §e%1\n\n
+ba.admin.stats.players_list=§7Joueurs ayant déverrouillé ceci :\n
+ba.admin.stats.player_entry=§e%1. §f%2\n
+ba.admin.stats.and_more=§7...et %1 de plus\n
+ba.admin.stats.no_players=§7Aucun joueur n'a encore déverrouillé ce progrès.\n
+
+## Admin UI - Global Reset
+## The user must type CONFIRM exactly to proceed. Do NOT translate "CONFIRM".
+## %1 = user input (failed dialog) or deleted count (result)
+ba.admin.global_reset.title=§l§c⚠ RÉINITIALISER TOUS LES PROGRÈS
+ba.admin.global_reset.body=§7Ceci va §cSUPPRIMER DÉFINITIVEMENT §7toutes les données de progrès de §cTOUS LES JOUEURS §7de ce monde !\n\n§cCette action est irréversible !\n\n§7Pour confirmer, tapez §eCONFIRM §7dans la case ci-dessous :
+ba.admin.global_reset.placeholder=Tapez CONFIRM ici
+ba.admin.global_reset.complete_title=§l§aRéinitialisation terminée
+ba.admin.global_reset.complete_body=§aToutes les données de progrès ont été définitivement supprimées du monde.\n\n§7Les progrès de tous les joueurs ont été réinitialisés.
+ba.admin.global_reset.failed_title=§l§cConfirmation échouée
+ba.admin.global_reset.failed_body=§cVous avez entré : §e%1\n\n§7Vous devez taper §eCONFIRM§7 exactement pour continuer.\n\n§7Réinitialisation annulée.
+ba.admin.global_reset.result=§aRéinitialisation terminée : §e%1§a entrées de données supprimées (progrès + suivi).
+
+## Admin UI - Floating Text
+## %1 = display mode or position value
+ba.admin.ft.title=§l§dOptions de texte flottant
+ba.admin.ft.body=§7Configurez le texte flottant affiché au-dessus des lutrins de progrès.\n\n
+ba.admin.ft.toggle_enable=§aActiver le texte flottant\n§r§8Afficher le texte au-dessus des lutrins
+ba.admin.ft.toggle_disable=§cDésactiver le texte flottant\n§r§8Afficher le texte au-dessus des lutrins
+ba.admin.ft.ray_enable=§aActiver l'occlusion par murs\n§r§8Masquer le texte derrière les murs
+ba.admin.ft.ray_disable=§cDésactiver l'occlusion par murs\n§r§8Masquer le texte derrière les murs
+ba.admin.ft.mode_button=§eMode d'affichage : §f%1\n§r§8Basculer : Minimal / Normal
+ba.admin.ft.position_button=§ePosition : §f%1\n§r§8Basculer : Au-dessus / En dessous du lutrin
+ba.admin.ft.status_enabled=§7Texte flottant §aactivé
+ba.admin.ft.status_disabled=§7Texte flottant §cdésactivé
+ba.admin.ft.ray_enabled=§7Occlusion par murs §aactivée
+ba.admin.ft.ray_disabled=§7Occlusion par murs §cdésactivée
+ba.admin.ft.mode_set=§7Mode d'affichage défini sur §e%1
+ba.admin.ft.position_set=§7Position du texte définie sur §e%1
+
+## Admin UI - Toggles
+ba.admin.toggle.debug_enabled=§7Débogage activé
+ba.admin.toggle.debug_disabled=§7Débogage désactivé
+ba.admin.toggle.ach_enabled=§7Succès Bedrock activés
+ba.admin.toggle.ach_disabled=§7Succès Bedrock désactivés
+ba.admin.toggle.ach_stop=§8Les déclencheurs de succès s'arrêteront au prochain rechargement du monde pour de meilleures performances
+ba.admin.toggle.ach_start=§8Rechargez le monde pour démarrer les déclencheurs de succès
+ba.admin.toggle.creative_enabled=§7Octroi en mode Créatif §aactivé
+ba.admin.toggle.creative_enabled_desc=§8Les joueurs en Créatif peuvent maintenant obtenir des progrès
+ba.admin.toggle.creative_disabled=§7Octroi en mode Créatif §cdésactivé
+ba.admin.toggle.creative_disabled_desc=§8Les joueurs en Créatif ne peuvent pas obtenir de progrès
+
+## Common Navigation
+ba.admin.back=Retour
+ba.admin.back_menu=Retour au menu admin
+ba.admin.back_players=Retour à la sélection de joueur
+ba.admin.back_categories=Retour aux catégories
+ba.admin.back_advancements=Retour aux progrès
+ba.admin.cancel=Annuler
+
+## BedrockAdvancements 2.0
+ba.gui.advancements=Progrès
+ba.toast.task=§eProgrès accompli !
+ba.gui.empty=§7Rien à voir ici pour le moment. Partez explorer !
+ba.details.tab=Onglet : %1
+ba.details.frame.task=Progrès
+ba.details.frame.goal=Objectif
+ba.details.frame.challenge=Défi
+ba.details.completed=Terminé le %1
+ba.details.progress=Progression : %1/%2
+ba.details.not_completed=Pas encore terminé
+ba.details.reward_xp=Récompense : %1 points d'expérience
+ba.details.back=Retour
+ba.details.close=Fermer
+ba.book.menu.title=§lLivre des progrès
+ba.book.dd.advancements=Progrès
+ba.book.dd.advancements.tip=Ouvrir l'écran des progrès
+ba.book.dd.in_progress=En cours
+ba.book.dd.in_progress.tip=Ce qu'il vous reste à faire
+ba.book.dd.admin=Menu administrateur
+ba.book.dd.admin.tip=Joueurs, statistiques et paramètres
+ba.lectern.placed=§7Vous avez placé votre §5Livre des progrès§7 sur le pupitre.
+ba.admin.menu.settings=§bParamètres\n§r§8Options du monde pour les progrès
+ba.settings.title=§lParamètres des progrès
+ba.settings.builtinTabs=Onglets intégrés (progrès Java et succès)
+ba.settings.builtinTabs.auto_shown=Automatique : affichés
+ba.settings.builtinTabs.auto_hidden=Automatique : masqués par %1
+ba.settings.builtinTabs.show=Toujours afficher
+ba.settings.builtinTabs.hide=Toujours masquer
+ba.settings.javaAdvancements=Onglets des progrès Java
+ba.settings.achievements=Onglet des succès Bedrock
+ba.settings.creativeProgress=Les joueurs en mode Créatif obtiennent des progrès
+ba.settings.announce=Annoncer les progrès dans le chat
+ba.settings.toasts=Afficher les pop-ups de progrès
+ba.settings.xpRewards=Donner les récompenses d'expérience
+ba.settings.revealAll=Afficher tous les progrès (aucun masqué ou verrouillé)
+ba.settings.discord=Publier les progrès sur Discord (BedrockRelay)
+ba.settings.floatingText=Texte flottant au-dessus des pupitres de progrès
+ba.settings.floatingTextRaycast=Masquer le texte des pupitres derrière les murs
+ba.settings.debug=Journalisation de débogage
+ba.settings.floatingTextMode=Texte du pupitre
+ba.settings.floatingTextPosition=Position du texte du pupitre
+ba.settings.mode.normal=Nom et progression
+ba.settings.mode.minimal=Nom uniquement
+ba.settings.position.above=Au-dessus du pupitre
+ba.settings.position.below=En dessous du pupitre
+ba.settings.save=Enregistrer
+ba.settings.saved=§7Paramètres des progrès enregistrés
+
+## BedrockAdvancements 2.0
+ba.lectern.not_yours=§cCe pupitre de progrès appartient à %1
+
+## BedrockAdvancements 2.0
+ba.details.frame.achievement=Succès
+
+## From Minecraft's own translations
+ba.admin.dd.player=Joueur
+
+## BedrockAdvancements 2.0
+ba.admin.dd.summary=§7%1 joueurs · %2 progrès dans %3 onglets
+ba.admin.dd.players=Joueurs
+ba.admin.dd.players.tip=Voir, accorder et révoquer les progrès d'un joueur
+ba.admin.dd.statistics=Statistiques
+ba.admin.dd.statistics.tip=Qui a déverrouillé quoi
+ba.admin.dd.settings=Paramètres
+ba.admin.dd.settings.tip=Paramètres du monde, sauvegardés à chaque modification
+ba.admin.dd.reset=Tout réinitialiser
+ba.admin.dd.reset.tip=Supprimer les progrès de tous les joueurs
+ba.admin.dd.back=Retour
+ba.admin.dd.player_status=§e%1 §r(%2§r) : §e%3 §rprogrès
+ba.admin.dd.online=§aen ligne
+ba.admin.dd.offline=§7hors ligne
+ba.admin.dd.tab_button=%1 (%2/%3)
+ba.admin.dd.tab_off=%1 (désactivé)
+ba.admin.dd.reset_player=Réinitialiser ce joueur
+ba.admin.dd.player_tab_title=%1 : %2
+ba.admin.dd.player_tab_help=§7Activez ou désactivez les progrès, puis appliquez les modifications.
+ba.admin.dd.done_on=Déverrouillé le %1
+ba.admin.dd.apply=Appliquer %1 modifications
+ba.admin.dd.apply_none=Aucune modification
+ba.admin.dd.apply_title=Appliquer les modifications
+ba.admin.dd.apply_body=Accorder §e%1 §ret révoquer §e%2 §rprogrès pour §e%3§r ?\n\n§7L'octroi exécute le flux complet : toast, chat, Discord et récompenses.
+ba.admin.dd.apply_yes=Appliquer
+ba.admin.dd.applied=§aAccordé §e%1 §aet révoqué §e%2 §aprogrès pour §e%3§a.
+ba.admin.dd.tab=Onglet
+ba.admin.dd.stats_pick=§7Choisissez un progrès ci-dessous pour ses détails.
+ba.admin.dd.stats_button=%1 (%2/%3)
+ba.admin.dd.stats_detail_title=§l§b%1§r\n
+ba.admin.dd.settings_help=§7Les modifications sont sauvegardées dès que vous les effectuez.
+ba.admin.dd.reset_all_button=Tout réinitialiser
+ba.admin.dd.page=§7Page %1 sur %2
+ba.admin.dd.prev=Page précédente
+ba.admin.dd.next=Page suivante
+
+## BedrockAdvancements 2.0
+ba.admin.dd.about=À propos
+ba.admin.dd.about.tip=Version, édition, crédits et liens
+ba.admin.dd.about_title=À propos de BedrockAdvancements
+ba.admin.dd.about_version=§7Version §f%1
+ba.admin.dd.about_edition=§7Édition §f%1
+ba.admin.dd.about_standard=Standard
+ba.admin.dd.about_beta=Bêta
+ba.admin.dd.about_exact_structures=§aDétection exacte des structures activée (Fonctionnalités bêta)
+ba.admin.dd.about_exact_crafting=§aDétection exacte du craft activée (Fonctionnalités bêta)
+ba.admin.dd.about_credits=Crédits
+ba.admin.dd.about_website=§7Site web §fbedrockadvancements.com
+ba.admin.dd.about_translate=§7Aidez à traduire dans votre langue sur §fbedrockadvancements.com/translate
+
+## From Minecraft's own translations
+biome.minecraft.dappled_forest=Forêt ambrée
+
+## BedrockAdvancements 2.0
+ba.book.dd.summary=§7%1 progrès sur %2 réalisés
+ba.book.dd.toasts=Afficher mes notifications de progrès
+ba.book.dd.toasts.tip=Uniquement pour vous : les autres gardent les leurs
+
+## BedrockAdvancements 2.0
+ba.settings.debugOutput=Sortie de débogage
+ba.settings.debugOutput.console=Journal de contenu
+ba.settings.debugOutput.chat=Chat des admins
+ba.settings.debugOutput.both=Journal de contenu et chat des admins

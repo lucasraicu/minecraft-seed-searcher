@@ -1,0 +1,967 @@
+[bank_check] Compiling entry: /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/bank/bank_presentation_test.ts
+[bank_check] Running test runner for: bank_presentation_test
+TAP version 13
+# Subtest: presentation upgrade aligns customer chairs/signs, preserves other state and is idempotent
+ok 1 - presentation upgrade aligns customer chairs/signs, preserves other state and is idempotent
+  ---
+  duration_ms: 2.608395
+  ...
+# Subtest: presentation preflight refuses occupied/unloaded destinations and unsupported templates without writes
+ok 2 - presentation preflight refuses occupied/unloaded destinations and unsupported templates without writes
+  ---
+  duration_ms: 2.214255
+  ...
+# Subtest: bank break denial gives an operator a red HUD message without granting demolition
+ok 3 - bank break denial gives an operator a red HUD message without granting demolition
+  ---
+  duration_ms: 1.143409
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 93.272628
+[bank_check] Compiling entry: /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/bank/bank_design_lifecycle_test.ts
+[bank_check] Running test runner for: bank_design_lifecycle_test
+TAP version 13
+# Subtest: actual five teller stations and wall services survive refresh and runtime recreation without duplicates
+ok 1 - actual five teller stations and wall services survive refresh and runtime recreation without duplicates
+  ---
+  duration_ms: 3.89306
+  ...
+# Subtest: updating packs does not rebuild or add new teller entities to an older registered bank
+ok 2 - updating packs does not rebuild or add new teller entities to an older registered bank
+  ---
+  duration_ms: 0.311651
+  ...
+# Subtest: operators can inspect storage, but live bank break/place and destructive-item restrictions remain
+ok 3 - operators can inspect storage, but live bank break/place and destructive-item restrictions remain
+  ---
+  duration_ms: 1.5928
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 99.215275
+[bank_check] Compiling entry: /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/bank/bank_runtime_test.ts
+[bank_check] Running test runner for: bank_runtime_test
+TAP version 13
+# Subtest: Bank v2 native storage construction
+    # Subtest: constructs 60 dedicated pairs, waits for both 54-slot halves, then supports repeated completion without touching stock
+    ok 1 - constructs 60 dedicated pairs, waits for both 54-slot halves, then supports repeated completion without touching stock
+      ---
+      duration_ms: 68.700609
+      ...
+    # Subtest: preflights every destination before effects: last occupied
+    ok 2 - preflights every destination before effects: last occupied
+      ---
+      duration_ms: 11.184339
+      ...
+    # Subtest: preflights every destination before effects: lid blocked
+    ok 3 - preflights every destination before effects: lid blocked
+      ---
+      duration_ms: 12.425135
+      ...
+    # Subtest: preflights every destination before effects: floor missing
+    ok 4 - preflights every destination before effects: floor missing
+      ---
+      duration_ms: 14.08764
+      ...
+    # Subtest: preflights every destination before effects: approach blocked
+    ok 5 - preflights every destination before effects: approach blocked
+      ---
+      duration_ms: 16.50633
+      ...
+    # Subtest: preflights every destination before effects: neighbor unloaded
+    ok 6 - preflights every destination before effects: neighbor unloaded
+      ---
+      duration_ms: 7.971289
+      ...
+    # Subtest: preflights every destination before effects: neighbor chest
+    ok 7 - preflights every destination before effects: neighbor chest
+      ---
+      duration_ms: 11.925916
+      ...
+    # Subtest: validates unit counts, owner domains, pair axes, duplication and approach geometry before registry writes
+    ok 8 - validates unit counts, owner domains, pair axes, duplication and approach geometry before registry writes
+      ---
+      duration_ms: 12.729319
+      ...
+    # Subtest: the actual generated 60-unit authoring layout satisfies strict registry identity and geometry validation
+    ok 9 - the actual generated 60-unit authoring layout satisfies strict registry identity and geometry validation
+      ---
+      duration_ms: 16.430515
+      ...
+    # Subtest: does not adopt an interrupted or partial pair and leaves occupied halves intact
+    ok 10 - does not adopt an interrupted or partial pair and leaves occupied halves intact
+      ---
+      duration_ms: 17.644252
+      ...
+    # Subtest: refuses new pair adoption with stock, missing second half, facing drift, or a third adjacent chest
+    ok 11 - refuses new pair adoption with stock, missing second half, facing drift, or a third adjacent chest
+      ---
+      duration_ms: 31.713769
+      ...
+    # Subtest: manual relocation preserves identity and approach offset; an invalid target has no persistent effects
+    ok 12 - manual relocation preserves identity and approach offset; an invalid target has no persistent effects
+      ---
+      duration_ms: 20.507637
+      ...
+    # Subtest: fails closed on corrupt checksum, changed layout identity or bank location, and impossible readiness
+    ok 13 - fails closed on corrupt checksum, changed layout identity or bank location, and impossible readiness
+      ---
+      duration_ms: 43.370001
+      ...
+    1..13
+ok 1 - Bank v2 native storage construction
+  ---
+  duration_ms: 287.227561
+  type: 'suite'
+  ...
+# Subtest: Bank v2 protection and commissioning
+    # Subtest: requires both current server-only acknowledgements and revokes readiness immediately on a negative acknowledgement
+    ok 1 - requires both current server-only acknowledgements and revokes readiness immediately on a negative acknowledgement
+      ---
+      duration_ms: 6.833757
+      ...
+    # Subtest: does not write storage or request a claim when any retail or storage preflight fails
+    ok 2 - does not write storage or request a claim when any retail or storage preflight fails
+      ---
+      duration_ms: 16.452926
+      ...
+    # Subtest: requires verified protection and manually prepared storage without building chests during commissioning
+    ok 3 - requires verified protection and manually prepared storage without building chests during commissioning
+      ---
+      duration_ms: 134.909279
+      ...
+    # Subtest: refuses preexisting extraction mechanisms, including hopper minecarts and rails
+    ok 4 - refuses preexisting extraction mechanisms, including hopper minecarts and rails
+      ---
+      duration_ms: 63.901322
+      ...
+    # Subtest: requires source structure anchors and all twenty stalls before manual registration
+    ok 5 - requires source structure anchors and all twenty stalls before manual registration
+      ---
+      duration_ms: 6.485407
+      ...
+    # Subtest: physical teller collection is restricted to eight blocks in 3D, public floor, correct dimension and healthy storage
+    ok 6 - physical teller collection is restricted to eight blocks in 3D, public floor, correct dimension and healthy storage
+      ---
+      duration_ms: 58.863668
+      ...
+    # Subtest: denies both chest halves immediately, returns non-operators upstairs next tick, and permits operator inspection and edits without maintenance
+    ok 7 - denies both chest halves immediately, returns non-operators upstairs next tick, and permits operator inspection and edits without maintenance
+      ---
+      duration_ms: 57.418811
+      ...
+    # Subtest: keeps extraction mechanism restrictions for members and operators
+    ok 8 - keeps extraction mechanism restrictions for members and operators
+      ---
+      duration_ms: 61.721504
+      ...
+    # Subtest: a blocked safe landing closes trading without teleporting the visitor into a solid block
+    ok 9 - a blocked safe landing closes trading without teleporting the visitor into a solid block
+      ---
+      duration_ms: 50.639531
+      ...
+    # Subtest: accepts uneven ground above the operator and still rejects new blocks intruding into the bank volume
+    ok 10 - accepts uneven ground above the operator and still rejects new blocks intruding into the bank volume
+      ---
+      duration_ms: 8.769036
+      ...
+    # Subtest: v2 placement and preview succeeds on solid underground terrain without vault requirement, while v1 layout retains underground vault obstruction rejection
+    ok 11 - v2 placement and preview succeeds on solid underground terrain without vault requirement, while v1 layout retains underground vault obstruction rejection
+      ---
+      duration_ms: 39.709241
+      ...
+    1..11
+ok 2 - Bank v2 protection and commissioning
+  ---
+  duration_ms: 506.365027
+  type: 'suite'
+  ...
+# Subtest: Bank Runtime Commissioning & Safety Regressions
+    # Subtest: nonopcommissionDENY/noeffects: denies non-operator with zero permutation writes
+    ok 1 - nonopcommissionDENY/noeffects: denies non-operator with zero permutation writes
+      ---
+      duration_ms: 0.579214
+      ...
+    # Subtest: falseclaimDENY: denies commission without external claim confirmation with zero effects
+    ok 2 - falseclaimDENY: denies commission without external claim confirmation with zero effects
+      ---
+      duration_ms: 0.261081
+      ...
+    # Subtest: unverifiedlayoutDENY: denies unverified layout with zero effects
+    ok 3 - unverifiedlayoutDENY: denies unverified layout with zero effects
+      ---
+      duration_ms: 0.254918
+      ...
+    # Subtest: anyONEof80vaultunloaded/occupied/nonemptybarrel refuses ZERO setPermutation calls
+    ok 4 - anyONEof80vaultunloaded/occupied/nonemptybarrel refuses ZERO setPermutation calls
+      ---
+      duration_ms: 0.66662
+      ...
+    # Subtest: anyretaildestinationoccupied/unloaded or signbackingnotisSolid refuse ZERO effects
+    ok 5 - anyretaildestinationoccupied/unloaded or signbackingnotisSolid refuse ZERO effects
+      ---
+      duration_ms: 0.781771
+      ...
+    # Subtest: invalidoverlaypermutation preflight refuses ZERO effects
+    ok 6 - invalidoverlaypermutation preflight refuses ZERO effects
+      ---
+      duration_ms: 0.333025
+      ...
+    # Subtest: successfulcommission creates 80 barrels and 2 overlay blocks
+    ok 7 - successfulcommission creates 80 barrels and 2 overlay blocks
+      ---
+      duration_ms: 0.851285
+      ...
+    # Subtest: worldDPcommission only set after engine commission succeeds
+    ok 8 - worldDPcommission only set after engine commission succeeds
+      ---
+      duration_ms: 0.599567
+      ...
+    # Subtest: repeatedcommission owner fingerprint does not reconstruct overlay
+    ok 9 - repeatedcommission owner fingerprint does not reconstruct overlay
+      ---
+      duration_ms: 0.872755
+      ...
+    # Subtest: crashpartialoverlay failclosed retry cannot adopt unknown blocks
+    ok 10 - crashpartialoverlay failclosed retry cannot adopt unknown blocks
+      ---
+      duration_ms: 0.432204
+      ...
+    # Subtest: moved layout or different overlay refuses adoption
+    ok 11 - moved layout or different overlay refuses adoption
+      ---
+      duration_ms: 0.60133
+      ...
+    # Subtest: far or impostor entity is not teller
+    ok 12 - far or impostor entity is not teller
+      ---
+      duration_ms: 0.294066
+      ...
+    # Subtest: stallAtwrongdimension returns undefined
+    ok 13 - stallAtwrongdimension returns undefined
+      ---
+      duration_ms: 0.35067
+      ...
+    # Subtest: bankcanMutate entire 3D bounds and radius, denies remote
+    ok 14 - bankcanMutate entire 3D bounds and radius, denies remote
+      ---
+      duration_ms: 0.71693
+      ...
+    # Subtest: operator interaction privileges do not permit block destruction even in maintenance
+    ok 15 - operator interaction privileges do not permit block destruction even in maintenance
+      ---
+      duration_ms: 0.511477
+      ...
+    # Subtest: block placement from outside into bank boundary is refused before placement
+    ok 16 - block placement from outside into bank boundary is refused before placement
+      ---
+      duration_ms: 0.434308
+      ...
+    1..16
+ok 3 - Bank Runtime Commissioning & Safety Regressions
+  ---
+  duration_ms: 9.048966
+  type: 'suite'
+  ...
+1..3
+# tests 40
+# suites 3
+# pass 40
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 938.532748
+[bank_check] Compiling entry: /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/bank/bank_access_guard_test.ts
+[bank_check] Running test runner for: bank_access_guard_test
+TAP version 13
+# Subtest: Bank Access Guard - 1-Tick Movement Enforcement
+    # Subtest: allows non-OP visitor to walk freely in public concourse (local z >= 14) without teleport or messages
+    ok 1 - allows non-OP visitor to walk freely in public concourse (local z >= 14) without teleport or messages
+      ---
+      duration_ms: 4.476872
+      ...
+    # Subtest: egests non-OP visitor immediately from staff counter quarters (local z < 14) to public landing
+    ok 2 - egests non-OP visitor immediately from staff counter quarters (local z < 14) to public landing
+      ---
+      duration_ms: 0.630956
+      ...
+    # Subtest: egests non-OP visitor from upstairs storage (local y >= 6) to public landing
+    ok 3 - egests non-OP visitor from upstairs storage (local y >= 6) to public landing
+      ---
+      duration_ms: 0.636073
+      ...
+    # Subtest: fails closed into maintenance mode when safe public landing is blocked
+    ok 4 - fails closed into maintenance mode when safe public landing is blocked
+      ---
+      duration_ms: 0.584076
+      ...
+    # Subtest: catches reactive teleport arrivals into restricted zones on the next tick
+    ok 5 - catches reactive teleport arrivals into restricted zones on the next tick
+      ---
+      duration_ms: 0.59478
+      ...
+    1..5
+ok 1 - Bank Access Guard - 1-Tick Movement Enforcement
+  ---
+  duration_ms: 8.250688
+  type: 'suite'
+  ...
+# Subtest: Bank Access Guard - Pre-use Item Interception
+    # Subtest: cancels movement items (ender pearl, chorus fruit, wind charge) before action inside bank
+    ok 1 - cancels movement items (ender pearl, chorus fruit, wind charge) before action inside bank
+      ---
+      duration_ms: 0.595642
+      ...
+    # Subtest: cancels destructive items (flint & steel, lava bucket) used on bank blocks before action
+    ok 2 - cancels destructive items (flint & steel, lava bucket) used on bank blocks before action
+      ---
+      duration_ms: 1.278486
+      ...
+    # Subtest: cancels destructive items and movement items on bank blocks via playerInteractWithBlock for non-OP
+    ok 3 - cancels destructive items and movement items on bank blocks via playerInteractWithBlock for non-OP
+      ---
+      duration_ms: 0.468656
+      ...
+    # Subtest: allows OP interaction while destructive items retain maintenance restrictions
+    ok 4 - allows OP interaction while destructive items retain maintenance restrictions
+      ---
+      duration_ms: 0.939848
+      ...
+    # Subtest: permits item use outside bank boundaries without interference
+    ok 5 - permits item use outside bank boundaries without interference
+      ---
+      duration_ms: 0.374402
+      ...
+    1..5
+ok 2 - Bank Access Guard - Pre-use Item Interception
+  ---
+  duration_ms: 4.10668
+  type: 'suite'
+  ...
+# Subtest: Bank Access Guard - Explosion Filtering & OP All-Explosion Rule
+    # Subtest: denies inside bank block damage while preserving outside blocks when API supports filtering
+    ok 1 - denies inside bank block damage while preserving outside blocks when API supports filtering
+      ---
+      duration_ms: 0.564004
+      ...
+    # Subtest: denies all explosion damage inside bank even when triggered by an OP player
+    ok 2 - denies all explosion damage inside bank even when triggered by an OP player
+      ---
+      duration_ms: 0.319596
+      ...
+    # Subtest: cancels explosion cleanly as safe fallback when setImpactedBlocks is unavailable
+    ok 3 - cancels explosion cleanly as safe fallback when setImpactedBlocks is unavailable
+      ---
+      duration_ms: 0.256005
+      ...
+    1..3
+ok 3 - Bank Access Guard - Explosion Filtering & OP All-Explosion Rule
+  ---
+  duration_ms: 1.314301
+  type: 'suite'
+  ...
+# Subtest: Bank Access Guard - Strict Interaction Whitelist & Rogue Fixture Rejection
+    # Subtest: authorizes non-OP interaction with registered stall (suppressing vanilla container)
+    ok 1 - authorizes non-OP interaction with registered stall (suppressing vanilla container)
+      ---
+      duration_ms: 0.559432
+      ...
+    # Subtest: denies non-OP interaction with wrong block type at registered stall coordinates
+    ok 2 - denies non-OP interaction with wrong block type at registered stall coordinates
+      ---
+      duration_ms: 0.257084
+      ...
+    # Subtest: authorizes non-OP interaction with registered wallboard (suppressing vanilla interaction)
+    ok 3 - authorizes non-OP interaction with registered wallboard (suppressing vanilla interaction)
+      ---
+      duration_ms: 0.258773
+      ...
+    # Subtest: denies non-OP interaction with ordinary bank blocks (doors, buttons, quartz)
+    ok 4 - denies non-OP interaction with ordinary bank blocks (doors, buttons, quartz)
+      ---
+      duration_ms: 0.231952
+      ...
+    # Subtest: denies non-OP interaction with rogue wallboard at unregistered coordinates
+    ok 5 - denies non-OP interaction with rogue wallboard at unregistered coordinates
+      ---
+      duration_ms: 0.267894
+      ...
+    # Subtest: denies non-OP interaction with rogue tellers or unauthorized entities inside bank
+    ok 6 - denies non-OP interaction with rogue tellers or unauthorized entities inside bank
+      ---
+      duration_ms: 0.381346
+      ...
+    1..6
+ok 4 - Bank Access Guard - Strict Interaction Whitelist & Rogue Fixture Rejection
+  ---
+  duration_ms: 2.234683
+  type: 'suite'
+  ...
+# Subtest: Bank Protection Bridge - Fixture Protocol & Hash Safety
+    # Subtest: authorizes all 3 registered boards and 20 stalls in active certified layout
+    ok 1 - authorizes all 3 registered boards and 20 stalls in active certified layout
+      ---
+      duration_ms: 0.425426
+      ...
+    # Subtest: rejects late old ACK with previous fixture hash when layout has switched
+    ok 2 - rejects late old ACK with previous fixture hash when layout has switched
+      ---
+      duration_ms: 0.405177
+      ...
+    # Subtest: clears readiness immediately upon registry / layout switch with different hash
+    ok 3 - clears readiness immediately upon registry / layout switch with different hash
+      ---
+      duration_ms: 0.991649
+      ...
+    # Subtest: missing or invalid fixtures fail closed without authorizing ghost boards
+    ok 4 - missing or invalid fixtures fail closed without authorizing ghost boards
+      ---
+      duration_ms: 0.185476
+      ...
+    # Subtest: hashless ACK with missing fixtureHash cannot ready protection when layout is requested
+    ok 5 - hashless ACK with missing fixtureHash cannot ready protection when layout is requested
+      ---
+      duration_ms: 0.273981
+      ...
+    # Subtest: empty fixtureHash ACK cannot ready protection
+    ok 6 - empty fixtureHash ACK cannot ready protection
+      ---
+      duration_ms: 0.232734
+      ...
+    # Subtest: wrong fixtureHash ACK cannot ready protection
+    ok 7 - wrong fixtureHash ACK cannot ready protection
+      ---
+      duration_ms: 0.255514
+      ...
+    # Subtest: correct current fixture hash and grave ACK achieves ready status
+    ok 8 - correct current fixture hash and grave ACK achieves ready status
+      ---
+      duration_ms: 0.363897
+      ...
+    # Subtest: missing, empty, or wrong hash cannot refresh or reactivate after valid old ready and layout switch
+    ok 9 - missing, empty, or wrong hash cannot refresh or reactivate after valid old ready and layout switch
+      ---
+      duration_ms: 0.536886
+      ...
+    # Subtest: invalid normalize layout request clears ready and late hashless ACK cannot reactivate
+    ok 10 - invalid normalize layout request clears ready and late hashless ACK cannot reactivate
+      ---
+      duration_ms: 0.426495
+      ...
+    # Subtest: invalidateBankProtection clears ready and late hashless ACK cannot reactivate
+    ok 11 - invalidateBankProtection clears ready and late hashless ACK cannot reactivate
+      ---
+      duration_ms: 0.344444
+      ...
+    # Subtest: legacy request without layout allows separate geometry readiness but ready with layout strictly rejects missing hash
+    ok 12 - legacy request without layout allows separate geometry readiness but ready with layout strictly rejects missing hash
+      ---
+      duration_ms: 0.22514
+      ...
+    # Subtest: subscriber ignores non-server, entity/block-sourced, invalid JSON, or wrong protocol messages
+    ok 13 - subscriber ignores non-server, entity/block-sourced, invalid JSON, or wrong protocol messages
+      ---
+      duration_ms: 0.425015
+      ...
+    1..13
+ok 5 - Bank Protection Bridge - Fixture Protocol & Hash Safety
+  ---
+  duration_ms: 5.457291
+  type: 'suite'
+  ...
+1..5
+# tests 32
+# suites 5
+# pass 32
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 126.161945
+[bank_check] Compiling entry: /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/runtime/bank_access_policy_test.ts
+[bank_check] Running test runner for: bank_access_policy_test
+TAP version 13
+# Subtest: Bank Access Policy - Zone Classification & Boundaries
+    # Subtest: classifies public concourse correctly for visitors walking downstairs at local z >= 14
+    ok 1 - classifies public concourse correctly for visitors walking downstairs at local z >= 14
+      ---
+      duration_ms: 1.155598
+      ...
+    # Subtest: classifies restricted staff quarters behind counter for downstairs local z < 14
+    ok 2 - classifies restricted staff quarters behind counter for downstairs local z < 14
+      ---
+      duration_ms: 0.18807
+      ...
+    # Subtest: classifies restricted upstairs storage at or above staffMinY (origin.y + 6)
+    ok 3 - classifies restricted upstairs storage at or above staffMinY (origin.y + 6)
+      ---
+      duration_ms: 0.177917
+      ...
+    # Subtest: classifies basement vault below origin.y as restricted storage
+    ok 4 - classifies basement vault below origin.y as restricted storage
+      ---
+      duration_ms: 1.294352
+      ...
+    # Subtest: classifies coordinates outside bank bounds as outside
+    ok 5 - classifies coordinates outside bank bounds as outside
+      ---
+      duration_ms: 0.173816
+      ...
+    # Subtest: safe landing is in public concourse and matches authoritative coordinates
+    ok 6 - safe landing is in public concourse and matches authoritative coordinates
+      ---
+      duration_ms: 0.776526
+      ...
+    # Subtest: isInsideExtractionBuffer validates 12-block buffer around bank bounds
+    ok 7 - isInsideExtractionBuffer validates 12-block buffer around bank bounds
+      ---
+      duration_ms: 0.278393
+      ...
+    1..7
+ok 1 - Bank Access Policy - Zone Classification & Boundaries
+  ---
+  duration_ms: 5.657055
+  type: 'suite'
+  ...
+# Subtest: Bank Access Policy - Fixture Authorization & Rogue Rejection
+    # Subtest: authorizes registered wallboards at certified bank coordinates
+    ok 1 - authorizes registered wallboards at certified bank coordinates
+      ---
+      duration_ms: 0.504816
+      ...
+    # Subtest: rejects tagged rogue wallboard fixtures at unauthorized coordinates and fallback cells
+    ok 2 - rejects tagged rogue wallboard fixtures at unauthorized coordinates and fallback cells
+      ---
+      duration_ms: 0.446316
+      ...
+    # Subtest: fails closed when layout registry is missing or layout has empty terminals
+    ok 3 - fails closed when layout registry is missing or layout has empty terminals
+      ---
+      duration_ms: 0.246924
+      ...
+    # Subtest: denies arbitrary terminal types and malicious blocks from bank fixture authorization
+    ok 4 - denies arbitrary terminal types and malicious blocks from bank fixture authorization
+      ---
+      duration_ms: 0.238649
+      ...
+    # Subtest: normalizes bounded bank fixtures and enforces hard limits and bounds
+    ok 5 - normalizes bounded bank fixtures and enforces hard limits and bounds
+      ---
+      duration_ms: 1.158491
+      ...
+    # Subtest: authorizes registered stalls and rejects unregistered stall coordinates or wrong block types
+    ok 6 - authorizes registered stalls and rejects unregistered stall coordinates or wrong block types
+      ---
+      duration_ms: 0.205921
+      ...
+    # Subtest: denies lottery terminal inside bank concourse without gazebo zone policy
+    ok 7 - denies lottery terminal inside bank concourse without gazebo zone policy
+      ---
+      duration_ms: 0.249753
+      ...
+    # Subtest: authorizes lottery terminal only where owned registered gazebo policy allows
+    ok 8 - authorizes lottery terminal only where owned registered gazebo policy allows
+      ---
+      duration_ms: 0.181473
+      ...
+    # Subtest: authorizes map monument fixtures only where registered monument policy allows
+    ok 9 - authorizes map monument fixtures only where registered monument policy allows
+      ---
+      duration_ms: 0.224914
+      ...
+    # Subtest: authorizes bounty board monument fixtures only where registered bounty policy allows
+    ok 10 - authorizes bounty board monument fixtures only where registered bounty policy allows
+      ---
+      duration_ms: 0.227852
+      ...
+    # Subtest: authorizes registered tellers and rejects rogue / untagged tellers
+    ok 11 - authorizes registered tellers and rejects rogue / untagged tellers
+      ---
+      duration_ms: 0.55163
+      ...
+    1..11
+ok 2 - Bank Access Policy - Fixture Authorization & Rogue Rejection
+  ---
+  duration_ms: 4.813525
+  type: 'suite'
+  ...
+# Subtest: Bank Access Policy - Explosion Filtering & Item Interception
+    # Subtest: filterExplosionBlocks denies inside bank blocks while preserving outside blocks
+    ok 1 - filterExplosionBlocks denies inside bank blocks while preserving outside blocks
+      ---
+      duration_ms: 0.271892
+      ...
+    # Subtest: classifies movement, destructive, and extraction hazard items correctly
+    ok 2 - classifies movement, destructive, and extraction hazard items correctly
+      ---
+      duration_ms: 0.269007
+      ...
+    1..2
+ok 3 - Bank Access Policy - Explosion Filtering & Item Interception
+  ---
+  duration_ms: 0.668897
+  type: 'suite'
+  ...
+1..3
+# tests 20
+# suites 3
+# pass 20
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 116.516781
+[bank_check] Compiling entry: /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/runtime/tracker_compass_test.ts
+[bank_check] Running test runner for: tracker_compass_test
+TAP version 13
+# Subtest: Tracker Compass & Target Abilities Runtime Suite
+    # Subtest: Authoritative Constants & Parameters
+        # Subtest: declares exact license cost and sampling intervals
+        ok 1 - declares exact license cost and sampling intervals
+          ---
+          duration_ms: 1.021382
+          ...
+        # Subtest: declares exact Heartbeat warning radius, message, and sound cue
+        ok 2 - declares exact Heartbeat warning radius, message, and sound cue
+          ---
+          duration_ms: 0.183408
+          ...
+        # Subtest: declares exact Adrenaline Dash parameters
+        ok 3 - declares exact Adrenaline Dash parameters
+          ---
+          duration_ms: 0.154406
+          ...
+        # Subtest: declares exact Executioner Sense parameters
+        ok 4 - declares exact Executioner Sense parameters
+          ---
+          duration_ms: 0.167093
+          ...
+        # Subtest: declares exact Turn the Tables parameters
+        ok 5 - declares exact Turn the Tables parameters
+          ---
+          duration_ms: 0.253406
+          ...
+        1..5
+    ok 1 - Authoritative Constants & Parameters
+      ---
+      duration_ms: 2.560159
+      type: 'suite'
+      ...
+    # Subtest: Spatial Approximation & Cardinal Directions
+        # Subtest: calculates all 8 cardinal directions matching Minecraft coordinates (+X East, +Z South)
+        ok 1 - calculates all 8 cardinal directions matching Minecraft coordinates (+X East, +Z South)
+          ---
+          duration_ms: 1.236279
+          ...
+        # Subtest: formats approximate distance rounded to 10m or 50m intervals
+        ok 2 - formats approximate distance rounded to 10m or 50m intervals
+          ---
+          duration_ms: 0.202576
+          ...
+        # Subtest: formats biome identifier into clean capitalized words
+        ok 3 - formats biome identifier into clean capitalized words
+          ---
+          duration_ms: 0.265287
+          ...
+        1..3
+    ok 2 - Spatial Approximation & Cardinal Directions
+      ---
+      duration_ms: 2.112034
+      type: 'suite'
+      ...
+    # Subtest: Action-Bar HUD Display Fallback
+        # Subtest: formats normal target tracking display with distance, direction, and biome
+        ok 1 - formats normal target tracking display with distance, direction, and biome
+          ---
+          duration_ms: 0.299697
+          ...
+        # Subtest: displays Signal Lost (Offline) when target is offline
+        ok 2 - displays Signal Lost (Offline) when target is offline
+          ---
+          duration_ms: 0.230061
+          ...
+        # Subtest: displays Signal Lost (Different Dimension) when dimensions do not match
+        ok 3 - displays Signal Lost (Different Dimension) when dimensions do not match
+          ---
+          duration_ms: 0.195829
+          ...
+        # Subtest: displays Signal Lost (Unavailable) when coordinates are missing or invalid
+        ok 4 - displays Signal Lost (Unavailable) when coordinates are missing or invalid
+          ---
+          duration_ms: 0.220394
+          ...
+        1..4
+    ok 3 - Action-Bar HUD Display Fallback
+      ---
+      duration_ms: 1.150734
+      type: 'suite'
+      ...
+    # Subtest: Tracker Compass License & Date-Aware Fee Routing
+        # Subtest: issues license costing 2 coins via date-aware fee router on weekday (Daily Lottery)
+        ok 1 - issues license costing 2 coins via date-aware fee router on weekday (Daily Lottery)
+          ---
+          duration_ms: 1.303628
+          ...
+        # Subtest: routes 100% of license fee to Royal Treasury on Saturday
+        ok 2 - routes 100% of license fee to Royal Treasury on Saturday
+          ---
+          duration_ms: 0.340524
+          ...
+        # Subtest: is idempotent when hunter purchases license for the same target again
+        ok 3 - is idempotent when hunter purchases license for the same target again
+          ---
+          duration_ms: 0.472354
+          ...
+        # Subtest: revokes previous license when hunter purchases license for a different target
+        ok 4 - revokes previous license when hunter purchases license for a different target
+          ---
+          duration_ms: 0.502628
+          ...
+        # Subtest: strictly forbids a player from hunting themselves
+        ok 5 - strictly forbids a player from hunting themselves
+          ---
+          duration_ms: 0.535021
+          ...
+        # Subtest: revokes all licenses for target on target death
+        ok 6 - revokes all licenses for target on target death
+          ---
+          duration_ms: 0.421874
+          ...
+        # Subtest: revokes hunter license on hunter death
+        ok 7 - revokes hunter license on hunter death
+          ---
+          duration_ms: 0.376226
+          ...
+        # Subtest: revokes licenses upon evening survival maturity (21:30 Chicago)
+        ok 8 - revokes licenses upon evening survival maturity (21:30 Chicago)
+          ---
+          duration_ms: 0.316498
+          ...
+        1..8
+    ok 4 - Tracker Compass License & Date-Aware Fee Routing
+      ---
+      duration_ms: 4.586482
+      type: 'suite'
+      ...
+    # Subtest: Sampling Interval & Radar Overdrive
+        # Subtest: uses normal 30-second sampling interval for target streaks 0 through 6
+        ok 1 - uses normal 30-second sampling interval for target streaks 0 through 6
+          ---
+          duration_ms: 0.168829
+          ...
+        # Subtest: accelerates to 5-second Radar Overdrive for target streaks 7 through 9
+        ok 2 - accelerates to 5-second Radar Overdrive for target streaks 7 through 9
+          ---
+          duration_ms: 0.386753
+          ...
+        # Subtest: evaluates sample expiration correctly under normal vs overdrive rates
+        ok 3 - evaluates sample expiration correctly under normal vs overdrive rates
+          ---
+          duration_ms: 0.175737
+          ...
+        # Subtest: caches and retrieves target position samples in TrackerCompassManager
+        ok 4 - caches and retrieves target position samples in TrackerCompassManager
+          ---
+          duration_ms: 0.336067
+          ...
+        1..4
+    ok 5 - Sampling Interval & Radar Overdrive
+      ---
+      duration_ms: 1.221859
+      type: 'suite'
+      ...
+    # Subtest: Huntee Defensive Abilities: Heartbeat Warning
+        # Subtest: triggers warning when an active licensed hunter enters within 150 blocks radius
+        ok 1 - triggers warning when an active licensed hunter enters within 150 blocks radius
+          ---
+          duration_ms: 1.718128
+          ...
+        # Subtest: does not trigger warning when hunter is beyond 150 blocks
+        ok 2 - does not trigger warning when hunter is beyond 150 blocks
+          ---
+          duration_ms: 0.151165
+          ...
+        # Subtest: does not trigger warning if hunter is in a different dimension
+        ok 3 - does not trigger warning if hunter is in a different dimension
+          ---
+          duration_ms: 0.120636
+          ...
+        # Subtest: does not trigger warning if hunter does not have an active tracking license
+        ok 4 - does not trigger warning if hunter does not have an active tracking license
+          ---
+          duration_ms: 0.109888
+          ...
+        # Subtest: rate-limits warning to at most once per 5 seconds and coalesces multiple hunters
+        ok 5 - rate-limits warning to at most once per 5 seconds and coalesces multiple hunters
+          ---
+          duration_ms: 0.216819
+          ...
+        1..5
+    ok 6 - Huntee Defensive Abilities: Heartbeat Warning
+      ---
+      duration_ms: 2.507074
+      type: 'suite'
+      ...
+    # Subtest: Huntee Defensive Abilities: Adrenaline Dash
+        # Subtest: grants Speed II for 5s on first valid damage from active tracking hunter in wilderness
+        ok 1 - grants Speed II for 5s on first valid damage from active tracking hunter in wilderness
+          ---
+          duration_ms: 0.252512
+          ...
+        # Subtest: strictly enforces 120-second cooldown on subsequent hits
+        ok 2 - strictly enforces 120-second cooldown on subsequent hits
+          ---
+          duration_ms: 0.13106
+          ...
+        # Subtest: rejects zero damage or non-positive damage amounts
+        ok 3 - rejects zero damage or non-positive damage amounts
+          ---
+          duration_ms: 0.126943
+          ...
+        # Subtest: rejects damage outside wilderness (e.g. Colosseum arena)
+        ok 4 - rejects damage outside wilderness (e.g. Colosseum arena)
+          ---
+          duration_ms: 0.094635
+          ...
+        # Subtest: rejects damage from attacker without an active tracking license
+        ok 5 - rejects damage from attacker without an active tracking license
+          ---
+          duration_ms: 0.177821
+          ...
+        # Subtest: persists cooldown against relog abuse via state export/import
+        ok 6 - persists cooldown against relog abuse via state export/import
+          ---
+          duration_ms: 0.392705
+          ...
+        1..6
+    ok 7 - Huntee Defensive Abilities: Adrenaline Dash
+      ---
+      duration_ms: 1.334883
+      type: 'suite'
+      ...
+    # Subtest: Huntee Defensive Abilities: Executioner Sense
+        # Subtest: emits red particle trail when target health is below 4 hearts (8 HP) to licensed hunter
+        ok 1 - emits red particle trail when target health is below 4 hearts (8 HP) to licensed hunter
+          ---
+          duration_ms: 0.222778
+          ...
+        # Subtest: does not emit particles when target health is at or above 8 HP
+        ok 2 - does not emit particles when target health is at or above 8 HP
+          ---
+          duration_ms: 0.119943
+          ...
+        # Subtest: strictly hides particle trail from viewers without active tracking license
+        ok 3 - strictly hides particle trail from viewers without active tracking license
+          ---
+          duration_ms: 0.095044
+          ...
+        # Subtest: unknown or dead health is not evidence of a living low-health target
+        ok 4 - unknown or dead health is not evidence of a living low-health target
+          ---
+          duration_ms: 0.123102
+          ...
+        1..4
+    ok 8 - Huntee Defensive Abilities: Executioner Sense
+      ---
+      duration_ms: 0.680554
+      type: 'suite'
+      ...
+    # Subtest: Turn the Tables Defense Settlement
+        # Subtest: heals target +3 hearts (6 HP), transfers min(5, balance), and revokes hunter license
+        ok 1 - heals target +3 hearts (6 HP), transfers min(5, balance), and revokes hunter license
+          ---
+          duration_ms: 0.659073
+          ...
+        # Subtest: clamps heal to targetMaxHp when target is already near full health
+        ok 2 - clamps heal to targetMaxHp when target is already near full health
+          ---
+          duration_ms: 0.273753
+          ...
+        # Subtest: transfers remaining hunter balance when hunter has less than 5 coins
+        ok 3 - transfers remaining hunter balance when hunter has less than 5 coins
+          ---
+          duration_ms: 0.20466
+          ...
+        # Subtest: rejects Turn the Tables if counter-kill occurred in Arena rather than wilderness
+        ok 4 - rejects Turn the Tables if counter-kill occurred in Arena rather than wilderness
+          ---
+          duration_ms: 0.198958
+          ...
+        # Subtest: rejects Turn the Tables if slain entity was not an active licensed hunter
+        ok 5 - rejects Turn the Tables if slain entity was not an active licensed hunter
+          ---
+          duration_ms: 0.156794
+          ...
+        1..5
+    ok 9 - Turn the Tables Defense Settlement
+      ---
+      duration_ms: 1.69483
+      type: 'suite'
+      ...
+    # Subtest: Bedrock Platform Helpers & Dynamic Property Integration
+        # Subtest: isHoldingTrackerCompass identifies compass in main hand correctly
+        ok 1 - isHoldingTrackerCompass identifies compass in main hand correctly
+          ---
+          duration_ms: 0.536843
+          ...
+        # Subtest: cleanupPlayerBountyCompasses purges matching bounty compasses from container and hands
+        ok 2 - cleanupPlayerBountyCompasses purges matching bounty compasses from container and hands
+          ---
+          duration_ms: 0.453461
+          ...
+        # Subtest: held tracking rejects incomplete or vanilla identities and filtered cleanup requires exact fields
+        ok 3 - held tracking rejects incomplete or vanilla identities and filtered cleanup requires exact fields
+          ---
+          duration_ms: 0.30938
+          ...
+        # Subtest: safely renders action bar, plays sound, applies effects, and spawns particles
+        ok 4 - safely renders action bar, plays sound, applies effects, and spawns particles
+          ---
+          duration_ms: 0.367308
+          ...
+        # Subtest: syncs and persists Adrenaline cooldown via Bedrock dynamic property
+        ok 5 - syncs and persists Adrenaline cooldown via Bedrock dynamic property
+          ---
+          duration_ms: 0.23987
+          ...
+        # Subtest: hasPlayerBountyCompass accurately detects held or inventory bounty compasses to prevent duplicates
+        ok 6 - hasPlayerBountyCompass accurately detects held or inventory bounty compasses to prevent duplicates
+          ---
+          duration_ms: 0.397458
+          ...
+        1..6
+    ok 10 - Bedrock Platform Helpers & Dynamic Property Integration
+      ---
+      duration_ms: 2.494541
+      type: 'suite'
+      ...
+    1..10
+ok 1 - Tracker Compass & Target Abilities Runtime Suite
+  ---
+  duration_ms: 21.759542
+  type: 'suite'
+  ...
+1..1
+# tests 50
+# suites 11
+# pass 50
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 147.597849
+[bank_check] All 6/6 test entries completed successfully.

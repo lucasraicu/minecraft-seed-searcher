@@ -4,6 +4,7 @@ import { StoragePort } from '../core/ports.js';
 export class WorldStoragePort implements StoragePort {
   private static readonly PREFIX = 'bedrock_econ:shard:';
   private static readonly INDEX_KEY = 'bedrock_econ:shard_index';
+  private static readonly INDEX_MODE_KEY='bedrock_econ:storage_index_mode';
   public static readonly MAX_SHARD_BYTES = 30000;
 
   private static getUtf8Bytes(str: string): number {
@@ -65,9 +66,36 @@ export class WorldStoragePort implements StoragePort {
     world.setDynamicProperty(WorldStoragePort.INDEX_KEY, serialized);
   }
 
+  /** Bedrock already persists and enumerates property names. A single JSON
+   * duplicate of all COW keys hits30KB long before the ledger itself is full.
+   * Legacy indexes are validated before adopting native enumeration, not erased. */
+  private nativeIndexAvailable():boolean {
+    const mode=world.getDynamicProperty(WorldStoragePort.INDEX_MODE_KEY);
+    if(mode!==undefined&&mode!=='native-v1')throw new Error('Unsupported storage index mode');
+    const available=typeof world.getDynamicPropertyIds==='function';
+    if(mode==='native-v1'){
+      if(!available)throw new Error('Native storage enumeration is required for this world');
+      return true;
+    }
+    this.getIndex(); // Existing corruption cannot be bypassed during adoption.
+    return available;
+  }
+  private publishNativeIndexMode():void {
+    if(world.getDynamicProperty(WorldStoragePort.INDEX_MODE_KEY)==='native-v1')return;
+    world.setDynamicProperty(WorldStoragePort.INDEX_MODE_KEY,'native-v1');
+    if(world.getDynamicProperty(WorldStoragePort.INDEX_MODE_KEY)!=='native-v1')throw new Error('Storage index mode publication unverified');
+  }
+  private nativeKeys():string[] {
+    const ids=world.getDynamicPropertyIds();
+    if(!Array.isArray(ids)||ids.some(id=>typeof id!=='string'||!id||id.includes('\0'))||new Set(ids).size!==ids.length)throw new Error('Invalid native storage property enumeration');
+    return ids.filter(id=>id.startsWith(WorldStoragePort.PREFIX)).map(id=>{
+      const key=id.slice(WorldStoragePort.PREFIX.length);this.validateKey(key);return key;
+    });
+  }
+
   loadShard(key: string): string | null {
     this.validateKey(key);
-    this.getIndex();
+    this.nativeIndexAvailable();
     const val = world.getDynamicProperty(WorldStoragePort.PREFIX + key);
     if (val === undefined) return null;
     if (typeof val !== 'string') throw new Error(`Corrupted non-string shard '${key}'`);
@@ -82,6 +110,9 @@ export class WorldStoragePort implements StoragePort {
     const bytes = WorldStoragePort.getUtf8Bytes(data);
     if (bytes > WorldStoragePort.MAX_SHARD_BYTES) {
       throw new Error(`Shard '${key}' exceeds ${WorldStoragePort.MAX_SHARD_BYTES} UTF-8 byte limit (${bytes} bytes)`);
+    }
+    if(this.nativeIndexAvailable()){
+      this.publishNativeIndexMode();world.setDynamicProperty(WorldStoragePort.PREFIX+key,data);return;
     }
     const index = this.getIndex();
     if (!index.includes(key)) {
@@ -98,6 +129,9 @@ export class WorldStoragePort implements StoragePort {
 
   deleteShard(key: string): void {
     this.validateKey(key);
+    if(this.nativeIndexAvailable()){
+      this.publishNativeIndexMode();world.setDynamicProperty(WorldStoragePort.PREFIX+key,undefined);return;
+    }
     const index = this.getIndex();
     world.setDynamicProperty(WorldStoragePort.PREFIX + key, undefined);
     if (index.includes(key)) {
@@ -107,7 +141,7 @@ export class WorldStoragePort implements StoragePort {
   }
 
   listShardKeys(prefix?: string): string[] {
-    const index = this.getIndex();
+    const index = this.nativeIndexAvailable()?this.nativeKeys():this.getIndex();
     if (prefix === undefined || prefix === null || prefix === '') {
       return [...index];
     }

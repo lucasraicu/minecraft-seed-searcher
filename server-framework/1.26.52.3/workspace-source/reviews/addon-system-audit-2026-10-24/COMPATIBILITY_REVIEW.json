@@ -1,0 +1,125 @@
+{
+  "role": "research",
+  "findings": [
+    {
+      "id": "LANDCLAIM-BETA-API-MISMATCH",
+      "severity": "blocker",
+      "confidence": "confirmed",
+      "evidence": "COMPATIBILITY_SOURCE.txt: The land claim Addon[4.0.0].mcaddon manifest specifies dependencies @minecraft/server @ 2.10.0-beta and @minecraft/server-ui @ 2.2.0-beta (uuid 3a50d43c-7306-4b15-8e24-7f925e365105). Repo pinned target BDS 1.26.52.3 requires server @ 2.11.0-beta and server_ui @ 2.3.0-beta. Prior test record notes combined boot PASS only occurred with disposable LandClaim dependency retargets.",
+      "trigger": "Starting BDS 1.26.52.3 with unmodified LandClaim addon archive.",
+      "impact": "Engine fails module dependency resolution on server boot; LandClaim addon scripts fail to load completely.",
+      "recommendation": "Retarget The land claim Addon manifest dependencies in manifest.json: update @minecraft/server from 2.10.0-beta to 2.11.0-beta and @minecraft/server-ui from 2.2.0-beta to 2.3.0-beta.",
+      "acceptance": "BDS 1.26.52.3 boots to dedicated server listener ready state with LandClaim enabled without Script API module resolution errors in server log."
+    },
+    {
+      "id": "MISSING-SERVER-MILESTONES-ARCHIVE",
+      "severity": "critical",
+      "confidence": "confirmed",
+      "evidence": "SERVER_SETUP_GUIDE.md lines 30, 134, 143, and 291-302 require Server_Milestones.mcpack (server_milestones_bp and server_milestones_rp) for the 'Signature 7' custom server advancements. COMPATIBILITY_SOURCE.txt lists only 9 archives (all matching locks), and Server_Milestones.mcpack is completely absent from the archive inventory.",
+      "trigger": "Deploying server packs strictly following SERVER_SETUP_GUIDE.md installation steps.",
+      "impact": "Server setup cannot complete as documented; custom server milestone achievements tab is completely missing from gameplay.",
+      "recommendation": "Provide or author the missing Server_Milestones.mcpack companion pack, or downgrade the setup guide requirement from mandatory core to pending expansion.",
+      "acceptance": "Archive inventory contains valid Server_Milestones.mcpack or server guide is updated to reflect its authoring status."
+    },
+    {
+      "id": "UI-DEFS-REGISTRY-COLLISION",
+      "severity": "high",
+      "confidence": "confirmed",
+      "evidence": "COMPATIBILITY_SOURCE.txt path_overlaps: resource_packs/ui/_ui_defs.json exists in both BedrockAdvancements Resources (71 bytes, sha256 f14723...) and Brewing Potion Guide v1.4.0 DEV AV (86 bytes, sha256 4fd2ba...).",
+      "trigger": "Activating both BedrockAdvancements Resources and Brewing Potion Guide in world_resource_packs.json.",
+      "impact": "Bedrock JSON UI does not merge ui_defs arrays across packs. The higher-priority pack completely overwrites _ui_defs.json: if BedrockAdvancements is higher, Brewing Guide UI (ui/brewing_stand_screen.json) is never registered; if Brewing Guide is higher, BedrockAdvancements screens (ba_toast.json, ba_screen.json, server_form.json) fail to register, breaking advancement toasts and UI.",
+      "recommendation": "Merge the ui_defs file lists into a single consolidated _ui_defs.json in a top-layer compatibility resource pack containing paths for both packs.",
+      "acceptance": "Client with both packs active can open brewing stand with guide overlay visible and simultaneously view advancement menus and toasts without JSON UI errors."
+    },
+    {
+      "id": "HUD-SCREEN-COLLISION",
+      "severity": "high",
+      "confidence": "confirmed",
+      "evidence": "COMPATIBILITY_SOURCE.txt path_overlaps & ui_files: resource_packs/ui/hud_screen.json is provided by VCMC RP v2.2.4 (7,113 bytes), Twixxel's Stalkers 3.0.1 (7,310 bytes), and BedrockAdvancements Resources (3,431 bytes).",
+      "trigger": "Simultaneous activation of VCMC RP, Twixxel's Stalkers RP, and BedrockAdvancements RP.",
+      "impact": "Whichever pack is placed highest in world_resource_packs.json completely overwrites hud_screen.json. Lower-priority packs lose HUD additions: VCMC mic/connection icon disappears, Twixxel's Stalker jumpscare/vignette HUD drops, or BedrockAdvancements toast popups fail to render.",
+      "recommendation": "Create a unified hud_screen.json resource overlay that includes child element definitions for VCMC voice widget, Stalkers visual triggers, and BedrockAdvancements toast panels.",
+      "acceptance": "In-game HUD shows VCMC voice status indicator, advancement toasts trigger correctly, and Stalker entity proximity displays HUD elements."
+    },
+    {
+      "id": "SERVER-FORM-UI-COLLISION",
+      "severity": "medium",
+      "confidence": "confirmed",
+      "evidence": "COMPATIBILITY_SOURCE.txt ui_files: resource_packs/ui/server_form.json is provided by VCMC RP v2.2.4 (35,132 bytes) and BedrockAdvancements Resources (1,706 bytes).",
+      "trigger": "Opening modal dialog forms from both VCMC and BedrockAdvancements when both resource packs are active.",
+      "impact": "File overwrite clobbers modal form styling: BedrockAdvancements lightweight form overrides VCMC's custom voice configuration layouts, or VCMC's custom definitions break standard form rendering in BedrockAdvancements.",
+      "recommendation": "Diff both server_form.json files and integrate BedrockAdvancements minimal form patches into VCMC's comprehensive server_form.json definition.",
+      "acceptance": "ActionFormData and ModalFormData dialogs from both addons open cleanly with correct styling and no clipped buttons or unparsed UI elements."
+    },
+    {
+      "id": "BLOCKS-AND-ITEM-CATALOG-COLLISION",
+      "severity": "medium",
+      "confidence": "confirmed",
+      "evidence": "COMPATIBILITY_SOURCE.txt path_overlaps: Grave Add-On V2.0.8 and Dynamic Lightning [v4.1] collide on resource_packs/blocks.json and behavior_packs/item_catalog/crafting_item_catalog.json.",
+      "trigger": "Deploying both Grave Add-On and Dynamic Lightning together.",
+      "impact": "The pack loaded lower in priority loses its blocks.json definitions (breaking custom block textures/sound associations) and item catalog crafting categories.",
+      "recommendation": "Merge the JSON objects of blocks.json and crafting_item_catalog.json so keys from both Grave Add-On and Dynamic Light are preserved in a unified pack.",
+      "acceptance": "Dynamic light items illuminate properly and gravestones generate with proper custom block textures and break behaviors."
+    },
+    {
+      "id": "PACK-SCOPED-SCRIPT-PATH-NON-DEFECT",
+      "severity": "info",
+      "confidence": "confirmed",
+      "evidence": "COMPATIBILITY_SOURCE.txt path_overlaps lists behavior_packs/scripts/main.js (5 packs), config.js (2 packs), and utils.js (2 packs). In BDS, behavior packs reside in isolated subdirectories (e.g. behavior_packs/vcmc_bp, behavior_packs/land_claim_bp).",
+      "trigger": "Naive flat-archive scanning or unzipping all packs into a single directory.",
+      "impact": "No defect in standard BDS deployment. BDS executes each pack within its isolated Script API runtime module context based on its individual manifest entry point.",
+      "recommendation": "Maintain strict pack directory separation under behavior_packs/<pack_folder>/ as shown in SERVER_SETUP_GUIDE.md lines 132-138; do not merge behavior pack script directories.",
+      "acceptance": "Server boots with each behavior pack in its own dedicated directory; all pack scripts execute independently."
+    },
+    {
+      "id": "UNSUPPORTED-VCMC-PERMISSIONS-AND-EVENTS",
+      "severity": "medium",
+      "confidence": "high",
+      "evidence": "SERVER_SETUP_GUIDE.md lines 156-171 claim config/default/permissions.json requires @minecraft/server-net and @minecraft/server-admin for VCMC. However, VCMC manifests (51e19c42... and 58491bdc...) declare dependencies only on @minecraft/server @ 2.4.0 and @minecraft/server-ui @ 2.0.0, with no declared server-net dependency. Furthermore, line 298 references Event: /vcmc:verify completed, which is not a standard slash command registered in VCMC manifest.",
+      "trigger": "Configuring BDS permissions based on guide claims; attempting to trigger Milestone 2 advancement.",
+      "impact": "Over-privileged server configuration without architectural need; advancement milestone based on /vcmc:verify fails to trigger if command/event does not exist.",
+      "recommendation": "Verify VCMC bridge architecture (BDS log monitoring vs Script API scriptevent); adjust permissions.json to actual module requirements; verify exact scriptevent name for voice verification.",
+      "acceptance": "VCMC companion app links successfully with minimal required permissions; milestone trigger matches the actual event broadcast by VCMC."
+    },
+    {
+      "id": "WORLDBORDER-COMMAND-SCALING-AMBIGUITY",
+      "severity": "low",
+      "confidence": "medium",
+      "evidence": "SERVER_SETUP_GUIDE.md line 222-224 sets /scriptevent worldborder:size overworld 128 ('2048/16 = 128 chunks') and line 229 sets nether 64. Line 253 notes Overworld radius is 1024m. If worldborder:size takes chunk radius rather than diameter, 128 chunks yields a 2048m radius (4096m diameter).",
+      "trigger": "Executing setup scriptevents during initial world configuration.",
+      "impact": "World border may be configured to double the intended diameter (4096\u00d74096 overworld and 2048\u00d72048 nether).",
+      "recommendation": "Check worldborder:status output immediately after running worldborder:size to confirm whether the reported radius is 1024m (64 chunks) or 2048m (128 chunks).",
+      "acceptance": "Scriptevent worldborder:status confirms Overworld boundary coordinates are exactly CX +/- 1024 and Nether boundary coordinates are NETHER_CX +/- 512."
+    },
+    {
+      "id": "STABLE-SCRIPT-API-SPREAD-AND-KEEPINVENTORY",
+      "severity": "low",
+      "confidence": "high",
+      "evidence": "Archive manifests declare a wide spread of stable @minecraft/server versions: 1.13.0 (Gravestones), 2.0.0 (Twixxel's Stalkers), 2.4.0 (VCMC), 2.7.0 (Dynamic Light), and 2.10.0 (WorldBorder, Advancements). SERVER_SETUP_GUIDE.md line 210 notes /gamerule keepInventory true is required if Gravestones is installed.",
+      "trigger": "Simultaneous execution of legacy 1.13.0 Script API with modern 2.10.0/2.11.0 APIs and global keepInventory true.",
+      "impact": "Older APIs may log deprecation warnings on BDS 1.26.x. If Gravestones fails to clear inventory on death, keepInventory true prevents survival death item drops globally.",
+      "recommendation": "Keep Gravestones as an optional toggle as documented; verify keepInventory behavior and Script API console logs in isolated testing before server deployment.",
+      "acceptance": "Player death with Gravestones creates grave and clears player inventory; disabling Gravestones restores normal death drops without gamerule desync."
+    }
+  ],
+  "strengths": [
+    "Original 9 addon archive SHA256 hashes strictly match repository locks with zero archive corruption.",
+    "Script main.js and config.js path overlaps are non-defects when installed in dedicated pack subfolders.",
+    "All core non-beta packs utilize stable @minecraft/server releases supported by BDS 1.26.x backward compatibility.",
+    "World border mathematical calculations correctly account for 8:1 Overworld to Nether coordinate translation in player policies."
+  ],
+  "limits": [
+    "Tool-free read-only audit cannot execute live BDS boot, command tests, or client rendering checks in this turn.",
+    "Server_Milestones.mcpack archive is missing from context; cannot inspect milestone event wiring directly.",
+    "Client-side UI JSON rendering and layer blending cannot be fully validated without connecting an active Bedrock client.",
+    "VCMC companion app binary and network communication protocol are external to BDS context."
+  ],
+  "plan": [
+    "1. Patch The land claim Addon[4.0.0] manifest.json to retarget @minecraft/server to 2.11.0-beta and @minecraft/server-ui to 2.3.0-beta.",
+    "2. Generate a merged resource pack synthesizing resource_packs/ui/_ui_defs.json, ui/hud_screen.json, and ui/server_form.json across Advancements, VCMC, Stalkers, and Brewing Guide.",
+    "3. Merge resource_packs/blocks.json and behavior_packs/item_catalog/crafting_item_catalog.json between Gravestones and Dynamic Light.",
+    "4. Author or source the missing Server_Milestones.mcpack archive containing the 7 milestone definitions.",
+    "5. Confirm worldborder:size syntax via /scriptevent worldborder:status to verify 2048x2048 block diameter enforcement.",
+    "6. Conduct headless BDS 1.26.52.3 boot verification followed by client HUD connection testing."
+  ]
+}

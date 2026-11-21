@@ -1,0 +1,422 @@
+--- constants.js
++++ constants.js
+@@ -39,3 +39,3 @@
+     KNOCKBACK_ATTEMPTS: 3,
+-    DIMENSION_CHANGE_GRACE_TICKS: 200,  // 10 seconds grace period after dimension change
++    DIMENSION_CHANGE_GRACE_TICKS: 0,  // Portal grace removed: immediate return inside without outside interaction exploit window
+     /** How far up and down to look for somewhere to stand when teleporting a player back. */
+@@ -242,4 +242,4 @@
+ export const DEFAULT_DIMENSION_CONFIG = {
+-    overworld: { ...BASE_SETTINGS },
+-    nether: { ...BASE_SETTINGS, followOverworld: false },
++    overworld: { ...BASE_SETTINGS, enabled: true, sizeChunks: 64, preventInteraction: true },
++    nether: { ...BASE_SETTINGS, enabled: true, sizeChunks: 32, followOverworld: false, preventInteraction: true },
+     end: { ...BASE_SETTINGS },
+--- WorldBorderManager.js
++++ WorldBorderManager.js
+@@ -55,2 +55,9 @@
+ import { drawWalls, isWallDue } from './WallRenderer.js';
++import {
++    applyServerBorderPolicy,
++    isPlayerBypassPermitted,
++    resolveRiding,
++    findSafeBorderDestination,
++    SERVER_BORDER_POLICY,
++} from './server-policy.js';
+ 
+@@ -94,2 +101,4 @@
+         this.justSpawned = new Set();
++        this.lastValidInBoundsPosition = new Map();
++        this.recentPortalReturns = new Map();
+         /** Real time of the last resize step, so time the world is closed doesn't count */
+@@ -131,3 +140,10 @@
+             world.afterEvents.playerDimensionChange.subscribe((event) => {
+-                this.dimensionChangeTracker.set(event.player.id, system.currentTick);
++                const player = event.player;
++                if (!player) return;
++                this.dimensionChangeTracker.set(player.id, system.currentTick);
++                system.run(() => {
++                    try {
++                        if (player.isValid) this.enforceImmediateBorderReturn(player, 'dimension_change');
++                    } catch {}
++                });
+             });
+@@ -140,3 +156,10 @@
+         world.afterEvents.playerSpawn.subscribe((event) => {
+-            this.justSpawned.add(event.player.id);
++            const player = event.player;
++            if (!player) return;
++            this.justSpawned.add(player.id);
++            system.run(() => {
++                try {
++                    if (player.isValid) this.enforceImmediateBorderReturn(player, event.initialSpawn ? 'login' : 'respawn');
++                } catch {}
++            });
+         });
+@@ -151,2 +174,4 @@
+             this.justSpawned.delete(event.playerId);
++            this.lastValidInBoundsPosition.delete(event.playerId);
++            this.recentPortalReturns.delete(event.playerId);
+             this.events.emit(BorderEvents.PLAYER_CLEANUP, { playerId: event.playerId });
+@@ -162,3 +187,4 @@
+             if (this.hasBypass(player)) return null;
+-            const region = this.getPlayerRegion(player);
++            const resolved = this.resolvePlayerRegion(player);
++            const region = resolved ? resolved.region : this.getMainRegion(getDimensionKey(player.dimension.id));
+             if (!region || !region.settings.enabled || !region.settings.preventInteraction) return null;
+@@ -175,5 +201,10 @@
+             if (!region) return;
+-            if (this.isBlockOutsideBorder(event.block.location, region.settings)) {
++            const playerOutside = this.isLocationOutsideBorder(event.player.location, region.settings);
++            const blockOutside = this.isBlockOutsideBorder(event.block.location, region.settings);
++            if (playerOutside || blockOutside) {
+                 event.cancel = true;
+                 tell(event.player, region);
++                if (playerOutside) {
++                    system.run(() => this.teleportPlayerBack(event.player, event.player.location, region.settings, region));
++                }
+             }
+@@ -189,3 +220,4 @@
+ 
+-            let blocked = this.isBlockOutsideBorder(event.block.location, region.settings);
++            const playerOutside = this.isLocationOutsideBorder(event.player.location, region.settings);
++            let blocked = playerOutside || this.isBlockOutsideBorder(event.block.location, region.settings);
+             if (!blocked && event.itemStack) {
+@@ -200,2 +232,5 @@
+                 if (event.isFirstEvent) tell(event.player, region);
++                if (playerOutside) {
++                    system.run(() => this.teleportPlayerBack(event.player, event.player.location, region.settings, region));
++                }
+             }
+@@ -223,2 +258,88 @@
+         });
++
++        // Prevent interacting with entities outside the border or while outside
++        try {
++            world.beforeEvents.playerInteractWithEntity?.subscribe((event) => {
++                const player = event.player;
++                const region = restrictingRegion(player);
++                if (!region) return;
++
++                const playerOutside = this.isLocationOutsideBorder(player.location, region.settings);
++                const targetOutside = event.target ? this.isLocationOutsideBorder(event.target.location, region.settings) : false;
++
++                if (playerOutside || targetOutside) {
++                    event.cancel = true;
++                    tell(player, region);
++                    if (playerOutside) {
++                        system.run(() => this.teleportPlayerBack(player, player.location, region.settings, region));
++                    }
++                }
++            });
++        } catch {}
++
++        // Prevent hitting/attacking entities outside the border or while outside
++        try {
++            world.beforeEvents.entityHitEntity?.subscribe((event) => {
++                const player = event.damagingEntity;
++                if (!player || player.typeId !== 'minecraft:player') return;
++                const region = restrictingRegion(player);
++                if (!region) return;
++
++                const playerOutside = this.isLocationOutsideBorder(player.location, region.settings);
++                const targetOutside = event.hitEntity ? this.isLocationOutsideBorder(event.hitEntity.location, region.settings) : false;
++
++                if (playerOutside || targetOutside) {
++                    event.cancel = true;
++                    tell(player, region);
++                    if (playerOutside) {
++                        system.run(() => this.teleportPlayerBack(player, player.location, region.settings, region));
++                    }
++                }
++            });
++        } catch {}
++
++        // Prevent item usage outside the border
++        try {
++            world.beforeEvents.itemUse?.subscribe((event) => {
++                const player = event.source;
++                if (!player || player.typeId !== 'minecraft:player') return;
++                const region = restrictingRegion(player);
++                if (!region) return;
++
++                if (this.isLocationOutsideBorder(player.location, region.settings)) {
++                    event.cancel = true;
++                    tell(player, region);
++                    system.run(() => this.teleportPlayerBack(player, player.location, region.settings, region));
++                }
++            });
++        } catch {}
++
++        // Prevent item usage on blocks outside the border
++        try {
++            world.beforeEvents.itemUseOn?.subscribe((event) => {
++                const player = event.source;
++                if (!player || player.typeId !== 'minecraft:player') return;
++                const region = restrictingRegion(player);
++                if (!region) return;
++
++                const playerOutside = this.isLocationOutsideBorder(player.location, region.settings);
++                const blockLoc = event.block?.location;
++                const blockOutside = blockLoc ? this.isBlockOutsideBorder(blockLoc, region.settings) : false;
++                let faceOutside = false;
++                if (blockLoc && event.blockFace !== undefined) {
++                    const offset = FACE_OFFSETS[event.blockFace];
++                    if (offset) {
++                        faceOutside = this.isBlockOutsideBorder({ x: blockLoc.x + offset.x, y: blockLoc.y + offset.y, z: blockLoc.z + offset.z }, region.settings);
++                    }
++                }
++
++                if (playerOutside || blockOutside || faceOutside) {
++                    event.cancel = true;
++                    tell(player, region);
++                    if (playerOutside) {
++                        system.run(() => this.teleportPlayerBack(player, player.location, region.settings, region));
++                    }
++                }
++            });
++        } catch {}
+     }
+@@ -350,3 +471,7 @@
+                     if (parsedConfig[dim]) {
++                        const savedCenterX = parsedConfig[dim].centerX;
++                        const savedCenterZ = parsedConfig[dim].centerZ;
+                         this.config[dim] = { ...this.config[dim], ...parsedConfig[dim] };
++                        if (savedCenterX !== undefined) this.config[dim].centerX = savedCenterX;
++                        if (savedCenterZ !== undefined) this.config[dim].centerZ = savedCenterZ;
+ 
+@@ -364,2 +489,3 @@
+         }
++        applyServerBorderPolicy(this.config);
+     }
+@@ -653,4 +779,5 @@
+     /**
+-     * Whether a player may pass through the border. This is a strict whitelist:
+-     * operators and admins are NOT exempt unless they are on the list.
++     * Whether a player may pass through the border.
++     * Authoritative survival policy: ordinary players cannot bypass via tags, UI, or settings.
++     * Only whitelisted operators or creative/spectator players are permitted.
+      * @param {import('@minecraft/server').Player} player
+@@ -659,3 +786,3 @@
+     hasBypass(player) {
+-        return this.whitelistLookup.has(player.name.toLowerCase());
++        return isPlayerBypassPermitted(player, this.whitelistLookup);
+     }
+@@ -1238,2 +1365,35 @@
+      */
++    /**
++     * Immediate border enforcement on dimension transitions or spawn/respawn.
++     * Prevents any outside interaction exploit window by immediately returning player inside.
++     */
++    enforceImmediateBorderReturn(player, reason = 'immediate') {
++        if (!player || !player.isValid) return;
++        if (this.hasBypass(player)) return;
++
++        const resolved = this.resolvePlayerRegion(player);
++        if (!resolved) return;
++
++        const { region } = resolved;
++        const borderConfig = region.settings;
++        if (!borderConfig || !borderConfig.enabled) return;
++
++        const location = player.location;
++        const outside = this.distanceOutside(location, borderConfig);
++        if (outside > 0) {
++            this.teleportPlayerBack(player, location, borderConfig, region);
++            this.events.emit(BorderEvents.PLAYER_CROSS_BORDER, {
++                player,
++                dimension: region.dimension,
++                region: region.id,
++                reason,
++            });
++        }
++    }
++
++    /**
++     * Enforce a region's border for a player.
++     * @param {import('@minecraft/server').Player} player
++     * @param {{region: object, inside: boolean}} resolved - from resolvePlayerRegion
++     */
+     checkPlayerPosition(player, resolved) {
+@@ -1248,27 +1408,2 @@
+ 
+-        // After a dimension change, wait before enforcing the border
+-        // to prevent client-server desync from teleporting too early
+-        // (bypass players don't need the grace period since they won't be teleported)
+-        const changeTick = this.dimensionChangeTracker.get(player.id);
+-        if (changeTick !== undefined) {
+-            if (hasBypass || outside <= 0) {
+-                // Player has bypass or landed inside the border — no grace period needed
+-                this.dimensionChangeTracker.delete(player.id);
+-            } else {
+-                const elapsed = system.currentTick - changeTick;
+-                if (elapsed < DEFAULTS.DIMENSION_CHANGE_GRACE_TICKS) {
+-                    const seconds = Math.ceil((DEFAULTS.DIMENSION_CHANGE_GRACE_TICKS - elapsed) / 20);
+-                    player.onScreenDisplay.setActionBar(MESSAGES.GRACE_COUNTDOWN(this.borderNames(region), seconds));
+-                    return;
+-                }
+-                this.dimensionChangeTracker.delete(player.id);
+-                this.justSpawned.delete(player.id);
+-                // Always teleport after a dimension change grace period —
+-                // knockback can't move a player who landed far outside the border
+-                this.teleportPlayerBack(player, location, borderConfig, region);
+-                this.events.emit(BorderEvents.PLAYER_CROSS_BORDER, eventInfo);
+-                return;
+-            }
+-        }
+-
+         if (outside <= 0) {
+@@ -1276,2 +1411,12 @@
+             this.justSpawned.delete(player.id);
++            this.dimensionChangeTracker.delete(player.id);
++
++            // Persist valid in-bounds position in this dimension
++            const dimKey = region.dimension;
++            let playerPositions = this.lastValidInBoundsPosition.get(player.id);
++            if (!playerPositions) {
++                playerPositions = {};
++                this.lastValidInBoundsPosition.set(player.id, playerPositions);
++            }
++            playerPositions[dimKey] = { x: location.x, y: location.y, z: location.z };
+ 
+@@ -1293,5 +1438,7 @@
+ 
+-        if (this.justSpawned.delete(player.id)) {
+-            this.teleportPlayerBack(player, location, borderConfig, region);
+-        } else if (borderConfig.action === 'damage') {
++        // Outside without bypass: portal grace is removed; strictly return inside
++        this.dimensionChangeTracker.delete(player.id);
++        this.justSpawned.delete(player.id);
++
++        if (borderConfig.action === 'damage') {
+             this.applyBorderDamage(player, outside, borderConfig, region);
+@@ -1300,3 +1447,2 @@
+             if (streak > DEFAULTS.KNOCKBACK_ATTEMPTS) {
+-                // Still outside after several pushes (stuck in a tunnel, say)
+                 this.knockbackStreak.delete(player.id);
+@@ -1374,33 +1520,61 @@
+     /**
+-     * Move a player to just inside the border, at a height they can stand at
+-     * (see findSafeY). They keep the way they are facing.
+-     */
+-    teleportPlayerBack(player, currentLocation, borderConfig, region) {
+-        const { centerX, centerZ, size } = this.geometry(borderConfig);
+-        const inset = Math.min(1, size / 2);
+-        const limit = size - inset;
+-        const clamp = (value, center) => Math.min(center + limit, Math.max(center - limit, value));
+-        const newX = clamp(currentLocation.x, centerX);
+-        const newZ = clamp(currentLocation.z, centerZ);
+-
++     * Move a player safely inside the border with safe loaded terrain validation.
++     * Prevents teleporting into solid blocks, lava, fire, portal frames, or void.
++     * Dismounts any ridden vehicle before teleporting to prevent vehicle desync.
++     * Fallback chain:
++     * 1. Clamped position inside border (searches column and radially inward).
++     * 2. Persisted safe in-bounds position in this dimension.
++     * 3. Validated dimension spawn fallback.
++     * 4. Fail-safe retry if terrain unavailable/unloaded rather than blind unsafe teleport.
++     */
++    teleportPlayerBack(player, currentLocation, borderConfig, region, attempts = 5) {
++        if (!player || !player.isValid) return;
++
++        // Resolve riding: dismount so teleport succeeds without desync or leaving player mounted outside
++        resolveRiding(player);
++
++        const geometry = this.geometry(borderConfig);
++        const dimKey = region.dimension;
++        const persistedMap = this.lastValidInBoundsPosition.get(player.id);
++        const persistedPos = persistedMap ? persistedMap[dimKey] : null;
++
++        let spawnFallback = null;
+         try {
+-            const safeY = findSafeY(player.dimension, newX, newZ, currentLocation.y, DEFAULTS.SAFE_SPOT_SEARCH);
+-            const destination = { x: newX, y: safeY ?? currentLocation.y, z: newZ };
+-            player.teleport(destination);
+-
+-            // The column wasn't loaded yet: correct the height once it is
+-            if (safeY === null) this.settleHeight(player, newX, newZ, 2);
+-
+-            player.onScreenDisplay.setActionBar(MESSAGES.AT_BORDER(this.borderNames(region)));
+-            player.playSound(SOUNDS.BORDER_HIT, { volume: 0.5, pitch: 0.8 });
+-            this.events.emit(BorderEvents.PLAYER_TELEPORTED, { player, from: currentLocation, to: destination });
+-        } catch (error) {
+-            console.warn('Failed to teleport player back:', error);
+-        }
+-    }
+-
+-    /**
+-     * Retry finding a safe height in a column after a teleport, once a second.
+-     */
+-    settleHeight(player, x, z, attempts) {
++            const spawnLoc = world.getDefaultSpawnLocation?.();
++            if (spawnLoc) {
++                spawnFallback = { x: spawnLoc.x, y: spawnLoc.y, z: spawnLoc.z };
++            }
++        } catch {}
++
++        const destination = findSafeBorderDestination(player, geometry, persistedPos, spawnFallback);
++
++        if (destination) {
++            try {
++                player.teleport(destination);
++                player.onScreenDisplay.setActionBar(MESSAGES.AT_BORDER(this.borderNames(region)));
++                player.playSound(SOUNDS.BORDER_HIT, { volume: 0.5, pitch: 0.8 });
++                this.recentPortalReturns.set(player.id, system.currentTick);
++                this.events.emit(BorderEvents.PLAYER_TELEPORTED, { player, from: currentLocation, to: destination });
++            } catch (error) {
++                console.warn('Failed to teleport player back:', error);
++                if (attempts > 1) {
++                    this.scheduleTeleportRetry(player, borderConfig, region, attempts - 1);
++                }
++            }
++        } else {
++            // Terrain unloaded or unavailable: FAIL-SAFE RETRY without blind teleport into blocks/lava/void
++            if (attempts > 1) {
++                this.scheduleTeleportRetry(player, borderConfig, region, attempts - 1);
++            } else {
++                // Last resort center recovery
++                this.teleportToCenter(player, region);
++            }
++        }
++    }
++
++    /**
++     * Fail-safe retry when destination terrain is not yet loaded.
++     */
++    scheduleTeleportRetry(player, borderConfig, region, remainingAttempts) {
++        if (!player || !player.isValid) return;
+         system.runTimeout(() => {
+@@ -1408,10 +1582,8 @@
+                 if (!player.isValid) return;
+-                const y = findSafeY(player.dimension, x, z, player.location.y, DEFAULTS.SAFE_SPOT_SEARCH);
+-                if (y === null) {
+-                    if (attempts > 1) this.settleHeight(player, x, z, attempts - 1);
+-                } else if (Math.abs(y - player.location.y) > 0.5) {
+-                    player.teleport({ x, y, z });
++                const outside = this.distanceOutside(player.location, borderConfig);
++                if (outside > 0) {
++                    this.teleportPlayerBack(player, player.location, borderConfig, region, remainingAttempts);
+                 }
+             } catch {}
+-        }, 20);
++        }, 2);
+     }
+--- utils.js
++++ utils.js
+@@ -59,2 +59,4 @@
+     if (!block) return false;
++    const typeId = block.typeId || '';
++    if (typeId.includes('fire') || typeId === 'minecraft:magma_block' || typeId.includes('portal') || typeId.includes('gateway') || (block.isLiquid && typeId !== 'minecraft:water' && typeId !== 'minecraft:flowing_water')) return false;
+     if (block.isAir) return true;
+@@ -73,2 +75,4 @@
+ function isGround(block) {
++    const typeId = block?.typeId || '';
++    if (typeId.includes('fire') || typeId === 'minecraft:magma_block' || typeId.includes('portal') || typeId.includes('gateway')) return false;
+     return !!block && !block.isAir && !block.isLiquid && !isPassable(block);
+--- Menu.js
++++ Menu.js
+@@ -724,3 +724,3 @@
+         form
+-            .label(rich(`${COLORS.NEUTRAL}Players who can cross the border and use blocks outside it. Operators are ${COLORS.ERROR}not ${COLORS.NEUTRAL}exempt unless listed.\n\n${COLORS.HIGHLIGHT}Whitelisted ${COLORS.DARK_GRAY}(${names.length})\n${listed}`))
++            .label(rich(`${COLORS.NEUTRAL}Players who can cross the border. Authoritative policy restricts bypass to verified operators; ordinary players cannot bypass.\n\n${COLORS.HIGHLIGHT}Whitelisted ${COLORS.DARK_GRAY}(${names.length})\n${listed}`))
+             .spacer()

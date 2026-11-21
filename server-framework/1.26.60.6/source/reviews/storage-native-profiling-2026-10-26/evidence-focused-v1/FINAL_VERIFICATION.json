@@ -1,0 +1,117 @@
+{
+  "status": "PASS: focused experiment complete, latency gate failed",
+  "main_transactions": 990,
+  "diagnostic_transactions": 110,
+  "native_runs": 20,
+  "node_tests": 157,
+  "direct_runner_tests": 10,
+  "budget_used_sec": 4357.79,
+  "round_charge_sec": 1157.76,
+  "method_selected": {
+    "mask": "10100",
+    "focused_optimization": true
+  },
+  "source_hashes_verified": true,
+  "raw_artifact_hashes": [
+    {
+      "run": "focused_diag_0",
+      "result_sha256": "9b2a18fd08475add29d6d7ace579b835499df5066fc6b3bdb4a13fca890a7b3f",
+      "logs_sha256": "52eb2c256a9c9bf2b099be513dbd32203a2a3cfc06e66ac852c5eda435511c4e"
+    },
+    {
+      "run": "focused_diag_1",
+      "result_sha256": "769130edc212767734dc043e077f763b1be0fb57461ce10d8635b8d181913db6",
+      "logs_sha256": "d74d18ece44b3f02807b952fd266f95bcbe038b58b513c09da408ad8c55757bd"
+    },
+    {
+      "run": "focused_r1_p16_0",
+      "result_sha256": "1d25a0a81be232c9a8d90712fc3bbaf5653558b7bd645ba465dc2a23a0511297",
+      "logs_sha256": "48c87344495638c5fe281cba91673b5769ade4daae35dd61e8f4212eeaa8681f"
+    },
+    {
+      "run": "focused_r1_p16_1",
+      "result_sha256": "4a47ccf71815779b6f40afdbaba262690bea218243e9636527ff93dd16546ba7",
+      "logs_sha256": "e0e727724be0bf7afe5abaf052fc51ce18b95fd8391635c0d794a030bbf33a85"
+    },
+    {
+      "run": "focused_r1_p64_1",
+      "result_sha256": "57b1d16c3da9831cfe0773adc470def70e1c153153a378f8cfaf02230f2ffaf8",
+      "logs_sha256": "1154e123e0171ee8e166ab12c91ee4d91b64b78b79e3c4647d2bdfab982b6d52"
+    },
+    {
+      "run": "focused_r1_p64_0",
+      "result_sha256": "c86e434b43eb80e0d68f581490c21b26ed677e4ff80f32fa2cc856feccc5e6b2",
+      "logs_sha256": "f14553ce8b88b4f6e7adf54e604b83c6c2620bf6c53fc6d941fc5c352e94bd4b"
+    },
+    {
+      "run": "focused_r1_p256_0",
+      "result_sha256": "0dccf1cf103b28a7d7095f64625cd892278d206741e0945695a95d3563dcb196",
+      "logs_sha256": "48c2e29f4ff8285dc722eb8ae5074b4878f51a678ca09a971fcc8593b637dbcc"
+    },
+    {
+      "run": "focused_r1_p256_1",
+      "result_sha256": "341460e849ea8e0c780737311c9cdaeb51840770215e179e73f0e7b3f0249133",
+      "logs_sha256": "674cab371b06288b180fd7b56884b8035c02b63a01f971080c3413aabfed7f9a"
+    },
+    {
+      "run": "focused_r2_p16_1",
+      "result_sha256": "8ea3b035e6107a1f54cb20edfc4eee37f6cd4ed3d57cb85093a0076d132a44e3",
+      "logs_sha256": "5c9b223c0049edb69c3c1e3c6204b59fce33692ae3cb5f9b5ecbc0728853ca54"
+    },
+    {
+      "run": "focused_r2_p16_0",
+      "result_sha256": "de8dac7951b5eaf5abdbe0d4efd2f22f1a035ebaee499af6bd9bdc1f9154fb54",
+      "logs_sha256": "7cee0d8c5eb350caca88999ade8a0fb0a31ca58db79448aa3eda7b26185eb93f"
+    },
+    {
+      "run": "focused_r2_p64_0",
+      "result_sha256": "4a2612625505a30bdab45211807e322954cdabdd1f414bae37573823aaa4819d",
+      "logs_sha256": "38423c3d2880a8e1a3c1093b60f299cc2b19b70fb04d6588340bf11979c23ccb"
+    },
+    {
+      "run": "focused_r2_p64_1",
+      "result_sha256": "c1a825b725618b233d95e9dc7e7b750215e67459fa26728530afbea98d8173fd",
+      "logs_sha256": "be188ad97cb39ca988e6afecfabf1e07700787b59b31a6f5e32d74b8fecc730f"
+    },
+    {
+      "run": "focused_r2_p256_1",
+      "result_sha256": "0668c6af6f99b56caef7f5e1533b2028f2f1ac7d4dbb84804ae6dfdc5a7292a9",
+      "logs_sha256": "4c0bba12538e1f91cdae7193a6d13930b809e33eeacc8bccbf3938c5b51dcd7e"
+    },
+    {
+      "run": "focused_r2_p256_0",
+      "result_sha256": "342fc3206a704ba68a20ba5e1d192767c30f9947438de8fc55e53f9593a0dcb8",
+      "logs_sha256": "57371558c83fa4b082bc828db5b814ed38cfe484ff07e4a573f645f671672104"
+    },
+    {
+      "run": "focused_r3_p16_0",
+      "result_sha256": "9d184ee07ef453a0709e843413e009c67d9c64b6786dbce22348c83d665376c7",
+      "logs_sha256": "dc4bf8da110c70d788522ecdbf4c430185fbf44f452aeb1ed39576b6c0a701de"
+    },
+    {
+      "run": "focused_r3_p16_1",
+      "result_sha256": "6f785d14011b1a47ebdba0dc71aa7f49f97b7891bc9bc654d881a3054fca90a7",
+      "logs_sha256": "31b61c370f679969f5ee928e3e2db0689d8b4394194a85cc6c113452e447cfd4"
+    },
+    {
+      "run": "focused_r3_p64_1",
+      "result_sha256": "38506b7aba9603b49911cf3df4e94f7f5ae8d571d3c04c490a33a304ffd084dc",
+      "logs_sha256": "ec0a09f843c054de02b23816ce93174f0f72506d421ab48c678a5ee014a25c63"
+    },
+    {
+      "run": "focused_r3_p64_0",
+      "result_sha256": "6193bd2a8503dc84166189f79b6e6a32ebc4fd9ce02778b2b47a89e52593bb10",
+      "logs_sha256": "6141a78fec8fc7cc22099c450fd914158cf8e48c947dac072f1c494f942cadd5"
+    },
+    {
+      "run": "focused_r3_p256_0",
+      "result_sha256": "c7bf34e34ad70aa51365cf7a71eb66f37f2fcb145a3d8ee7e264692e5b908117",
+      "logs_sha256": "f48aa8e6dcfb066e4c3b58e754231e02143ef57860e2a7100383d56d090fc1aa"
+    },
+    {
+      "run": "focused_r3_p256_1",
+      "result_sha256": "e4d1b44bfd4432487c40df8fa4e0c6ff5e5f7d9135c87240ea21c22274453bdc",
+      "logs_sha256": "1c2b07ea234a5d249c37d71f42766c0b93fc8a6fde7b2168c9e38567fc8e389b"
+    }
+  ]
+}

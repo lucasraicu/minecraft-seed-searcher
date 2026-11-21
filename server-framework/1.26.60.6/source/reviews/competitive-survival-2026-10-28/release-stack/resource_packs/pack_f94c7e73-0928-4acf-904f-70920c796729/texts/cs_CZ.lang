@@ -1,0 +1,23 @@
+item.iron_miner_helmet.name=Železná hornická přilba
+item.copper_miner_helmet.name=Měděná hornická přilba
+item.netherite_miner_helmet.name=Netheritová hornická přilba
+item.golden_miner_helmet.name=Zlatá hornická přilba
+item.diamond_miner_helmet.name=Diamantová hornická přilba
+item.leather_miner_helmet.name=Kožená hornická přilba
+
+rdl:itemGroup.name.iron_miner_helmet.name=Železná hornická přilba
+rdl:itemGroup.name.copper_miner_helmet.name=Měděná hornická přilba
+rdl:itemGroup.name.netherite_miner_helmet.name=Netheritová hornická přilba
+rdl:itemGroup.name.golden_miner_helmet.name=Zlatá hornická přilba
+rdl:itemGroup.name.diamond_miner_helmet.name=Diamantová hornická přilba
+rdl:itemGroup.name.leather_miner_helmet.name=Kožená hornická přilba
+tile.redstone_torch.name=Redstone pochodeň\n§cPoužij předmět pro přesun do vedlejší ruky.
+tile.torch.name=Pochodeň\n§cPoužij předmět pro přesun do vedlejší ruky.
+tile.copper_torch.name=Měděná pochodeň\n§cPoužij předmět pro přesun do vedlejší ruky.
+tile.soul_torch.name=Pochodeň duší\n§cPoužij předmět pro přesun do vedlejší ruky.
+item.bucketlava.name=Kbelík lávy\n§cPoužij předmět pro přesun do vedlejší ruky.
+
+item.rdl_torch.name=Pochodeň
+item.rdl_redstone_torch.name=Redstone pochodeň
+item.rdl_copper_torch.name=Měděná pochodeň
+item.rdl_soul_torch.name=Pochodeň duší

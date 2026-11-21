@@ -1,0 +1,24 @@
+> Current checkpoint2026-10-29: earlier qualification-true statements below are historical. All six formal competitive gates currently fail closed pending final current-source proof under the three-generated-gate schema. Bank proof also needs refresh after the new proof stamp/version freeze. Native34casual1v1 PASS70.52; casual2v2 run35 active; all-five stopped arena aggregation, final auction/current-source feature refresh/full package/client/manual rollout acceptance remain unfinished. See source/CODEX_HANDOFF.md for precise recovery steps. No live candidate rollout or completion notification.
+
+# Competitive survival implementation status — 2026-10-29
+
+The full approved eight-phase /19-section task remains active. Direct Codex only; no workers. Candidate source is not deployed, and no completion notification has been sent.
+
+Shelf/storage/market milestone:40bays/160native pairs and40stable storefront positions are implemented; prior construction/fixture checks passed. Current integrated native market capture22 and exact stopped restore23 PASS. Current nine-sample shelf capture24 and exact loaded-nine stopped restore25 PASS. Source-bound shelf/catalog/cache/staffReserve gates now qualify on this source; practice/policy remain false. This proves the tested native services, not physical client behavior or release readiness.
+
+The market check covers the193-arrow sample/sale/buffer example, six exact components including both ordinary potions and a damaged named DPshield, quantity offers and actual tax, same-position complete restock, tier/owner/stale-quote refusal, real partial delivery, an injected lost native reply and stopped recovery without replay. Cache checks cover19plain stacks, complete delivery and uncertain partial holds across restart. Staff checks cover one protected27slot source, named-diamond rejection, real diamond backing to5000–5009freecoins, per-operation limits, revoked authorization/session and uncertain-write holds. Seeded test rights/death credits/award fixtures are explicitly distinguished from actual gameplay producers.
+
+The shelf check covers nine originals, three displayed/six hidden within the owner's existing162market addresses, rotations, full original metadata return, cold reply-loss recovery, engine-level extractor damage protection, closure and no public machinery. It then stops with nine real samples loaded; the exact restored process rotates and returns every original once, including full20linelore and exact potion variants. Your five waiting chairs and ten armrests remain preserved.
+
+Native testing found and fixed actual cache potion-ID and large-metadata restock receipt defects. Saved recipe/entitlements and the1600byte receipt bound remain intact. Verification:759/759core tests,579/579gameplay tests (preceding the latest two focused product fixes),27/27runtime suites, eight bank entries,254/254compatibility tests and13qualification-policy/tamper tests. A new28th policy probe fixture passes its focused offline check; a fresh whole integration run remains required. Detailed logs and provenance are in CODEX_HANDOFF.md.
+
+Remaining work:
+
+1. Native policy producers: ordinary PvP, bilateral claims, respawn shield and protected-base departure. The policy finance helper is prepared and tested offline for old/new promises, freeze-before-payment, tied winners, full Charters, original recipients and stopped recovery, but has not run in BDS.
+2. Native all-five-format arena qualification: ranked/casual1v1/2v2 and FFA; actual deaths, gold hearts/Totems, Grave/XP, automatic schematic-entryway respawn/personal-spawn restoration, safe voluntary exit, roster/shared reservation and stopped return recovery.
+3. Current bank construction gate, current auction evidence, final complete build/package/compatibility/source checks, exact paired recovery and reviewed rollout. Existing historical checks do not substitute for changed-source requirements.
+4. User counter placement/crowd testing, non-OP buyer/seller and multiplayer checks, phone/iPad forms/labels and raw-interaction/theft checks. These remain real client requirements.
+
+User authorized as many necessary tests and Bedrock runs as completion requires. The recorded first additional batch is42total runs/1491.59campaign charged seconds/8000aggregate seconds, with45seconds per run,4CPU/4GB/global lock and140seconds cleanup retained. Actual use:25terminal runs/571.94campaign/6747.99aggregate seconds. No disposable job is running at this checkpoint. Stop redundant matching scopedPASS runs; record any necessary further batch before use.
+
+No firm completion time is supported yet: remaining native integration can reveal fixes, and physical client checks require user participation. Preserve the full original scope; do not call this milestone the finished competitive-survival release.

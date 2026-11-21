@@ -1,0 +1,93 @@
+# Continue on another computer
+
+Clone the repository, including the framework source, assets, packages, plans and
+verification records:
+
+```sh
+git clone git@github.com:lucasraicu/minecraft-seed-searcher.git
+cd minecraft-seed-searcher
+git status --short
+git log -1 --oneline
+```
+
+GitHub SSH access is required for that URL. HTTPS is an alternative:
+`https://github.com/lucasraicu/minecraft-seed-searcher.git`.
+
+Read `AGENTS.md` and `CODEX_HANDOFF.md` first. For current server development,
+also read `server-framework/1.26.60.6/README.md` and
+`server-framework/1.26.60.6/source/CODEX_HANDOFF.md`. The current server source
+is **server-framework/1.26.60.6/source**, rather than the older root-level addon
+copy. `server-framework/1.26.52.3/` is a frozen archive; do not develop in it.
+Historical receipts describe the original machine and do not prove that a new
+machine is configured or that a server is currently running.
+
+## Framework development
+
+The original environment uses Node 20, npm 10 and Python 3.13. Install those
+tools, then install the locked JavaScript dependencies:
+
+```sh
+cd server-framework/1.26.60.6/source/server-addons/economy
+npm ci
+npm run typecheck
+npm test
+```
+
+These are offline source checks, not a native Bedrock campaign or server rollout.
+At the November 21, 2026 portability checkpoint, a clean staged checkout passed
+`npm ci`, `npm run typecheck`, `npm run verify:dist` and frozen-archive hash
+verification. `npm test` stopped at the core runner with **786/793 passing and
+7 failure entries** (four failed tests and their three containing suites).
+The original workspace reproduced the same failures in COW publication counting,
+withdrawal fund routing and sale settlement. Later suites were not reached by
+that command. These failures remain open; historical all-pass receipts do not
+describe the current test result. No gameplay code was changed for this checkpoint.
+
+Read the version README for build, packaging and qualification ordering before
+regenerating release artifacts. Native Bedrock checks additionally require the
+documented engine/container setup and applicable experiment approval. Existing
+receipts and their absolute paths must retain their historical meaning.
+
+The frozen archive can be checked from the repository root:
+
+```sh
+python3 -B server-framework/tools/verify_archive.py server-framework/1.26.52.3
+```
+
+## Seed-search development
+
+Read the root README and `docs/REPOSITORY_MAP.md`. The seed predictor remains
+pinned to its recorded older version; the server upgrade does not upgrade it.
+The mathematical upgrade and GPU plans are still plans, with their existing
+review and approval requirements.
+
+Use Python 3.13 and a local C compiler. The existing dependency lock targets
+Intel macOS, so dependency/platform compatibility must be checked on another OS
+or architecture before assuming that these commands will succeed:
+
+```sh
+python3.13 -m venv .venv
+.venv/bin/python -m pip install --require-hashes -r requirements.lock
+.venv/bin/python -m pip install --no-build-isolation --no-deps -e .
+.venv/bin/python -m seed_search doctor
+```
+
+Native extensions must be rebuilt on the destination; copied native binaries
+are not portable. Frontend setup is documented in `web-ui/README.md`.
+
+## State that a clone does not transfer
+
+- Running servers, containers, their live world/player databases, private server
+  configuration and backups outside the repository. The version README records
+  the original server root. Use a proper server backup workflow for a world
+  transfer; do not copy a live database directly.
+- Ignored run output, local catalog databases, search progress and dependency
+  environments. Preserve any needed run/database state separately.
+- GitHub/Tailscale/Google/OpenAI credentials and account access; authenticate on
+  the destination. Codex configuration under `~/.codex` is machine-local.
+- The loose root world folder `ynDq7JzwyMU=/`, intentionally excluded from Git.
+
+Source development can resume from a clone after dependency setup. Continuing
+the exact running game or seed-search session requires the corresponding
+separate state transfer. In-game acceptance, final maps and Day 0 remain pending
+according to the handoffs; this source checkpoint does not complete them.

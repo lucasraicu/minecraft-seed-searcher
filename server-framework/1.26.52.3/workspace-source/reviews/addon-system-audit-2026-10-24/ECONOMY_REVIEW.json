@@ -1,0 +1,166 @@
+{
+  "role": "research",
+  "findings": [
+    {
+      "id": "DEF-REC-01",
+      "severity": "CRITICAL",
+      "confidence": "CONFIRMED",
+      "evidence": "blocked_recovery_review.ts:51-54: 'if(O!==true){e.sendMessage(...physical untouched escrow verification required...);return} if(C!==true){e.sendMessage(...no duplicate delivery confirmation required...);return}' checked unconditionally before checking 's===\"REJECT\"'.",
+      "trigger": "An operator attempts to review and REJECT an incident that was blocked specifically because escrow container inventory was corrupted/destroyed or duplicate distribution was detected.",
+      "impact": "Operator cannot reject or write off invalid/compromised claims without falsely attesting that physical escrow is intact and no duplication occurred. Corrupted recovery incidents become permanently unresolvable deadlocks.",
+      "recommendation": "Enforce toggles O (untouched escrow) and C (no duplication) only when action is APPROVE ('if(s===\"APPROVE\"){if(O!==true)... if(C!==true)...}'). For REJECT, require only toggle I (irreversible loss acknowledgment).",
+      "acceptance": "Operator can successfully submit REJECT on an incident with missing escrow without checking physical escrow verification or duplication toggles."
+    },
+    {
+      "id": "DEF-CMD-01",
+      "severity": "HIGH",
+      "confidence": "CONFIRMED",
+      "evidence": "chat_and_commands.ts:241: 's.startsWith(\"!admin\")' triggers 'i.cancel=true; $.run(()=>{P(i.sender,m,a)})', but function P (lines 250-272) only matches '!rich', '!leaderboard', '!bal', '!balance', '!bank', and '!shop'.",
+      "trigger": "An operator executes any administrative shortcut command via chat (e.g. '!admin' or '!admin status').",
+      "impact": "The chat message is cancelled from player chat and silently swallowed with zero execution, console output, or feedback.",
+      "recommendation": "Add 'case \"!admin\":' in P() checking operator permission level ('a.playerPermissionLevel === M.Operator') and delegating to openAdminMenu A(a, n) or command handler B.",
+      "acceptance": "Typing '!admin' in chat opens the admin UI for operators and returns a permission denied error message for non-operators."
+    },
+    {
+      "id": "DEF-CMD-02",
+      "severity": "HIGH",
+      "confidence": "CONFIRMED",
+      "evidence": "chat_and_commands.ts:162-167: In 'case \"maintenance\":' within function B, 'if(!e){return{status:r.Failure,message:\"Maintenance toggle requires player operator context.\"}}'. When command runs from server console, 'c = o.sourceType === f.Server' and 'e' (entity) is undefined.",
+      "trigger": "Server console, RCON, or headless startup script executes '/economy:admin maintenance enable' or 'disable'.",
+      "impact": "Console administrators cannot toggle maintenance mode. During emergency maintenance or before operators log into the world, bank maintenance cannot be enabled.",
+      "recommendation": "Modify 's.bank.setMaintenance' to accept an operator identity string (e.g. 'ServerConsole') or null player, allowing console execution without an attached player entity.",
+      "acceptance": "Server console running '/economy:admin maintenance enable' successfully toggles maintenance state and returns status Success."
+    },
+    {
+      "id": "DEF-MS-01",
+      "severity": "HIGH",
+      "confidence": "CONFIRMED",
+      "evidence": "advancements.ts:251-256: 'for(const a of this.confirmedMilestones){if(![...l].some(c=>a.startsWith(`${c}:`)))this.confirmedMilestones.delete(a)}' where Set 'l' contains only online players from getAllPlayers().",
+      "trigger": "A player who previously earned proximity milestones ('welcome_to_smp', 'edge_of_known_world', 'nether_frontier') disconnects and reconnects.",
+      "impact": "Disconnecting purges the player's completion records from 'confirmedMilestones' and 'proximityGrantAttempts'. Upon reconnecting near spawn or world border, the companion re-grants the milestones every 400 ticks (20s), flooding BA script events and client toast popups.",
+      "recommendation": "Do not delete entries from 'confirmedMilestones' on player logoff. Persist milestone completion in player dynamic properties or engine account state.",
+      "acceptance": "Player awarded 'welcome_to_smp' disconnects, reconnects at spawn, and receives no duplicate milestone grant events or toasts."
+    },
+    {
+      "id": "DEF-REC-02",
+      "severity": "HIGH",
+      "confidence": "CONFIRMED",
+      "evidence": "blocked_recovery_review.ts:14-17: 'for(let t=0;t<80;t++){const r=i.getEscrowContainer(t);if(!r||r.size!==27)return false}' in 'isRecoveryReady()' called before and after modal display.",
+      "trigger": "An operator reviews an incident when any single chunk containing any of the 80 bank escrow containers is unloaded or ungenerated.",
+      "impact": "All blocked recovery reviews are blocked or aborted midway, even if the specific escrow slot referenced by the incident is fully loaded. Unrelated chunk unloading halts recovery administration across the server.",
+      "recommendation": "In 'isRecoveryReady()', verify general bank health and check only the escrow container corresponding to the incident's 'escrowSlotKey' instead of scanning all 80 containers.",
+      "acceptance": "Reviewing an incident succeeds when its referenced container is loaded, regardless of the load state of other escrow containers."
+    },
+    {
+      "id": "DEF-MS-02",
+      "severity": "HIGH",
+      "confidence": "CONFIRMED",
+      "evidence": "advancements.ts:187-190 vs 242-249 & 207-211: Definitions register bare IDs ('welcome_to_smp', 'edge_of_known_world', 'nether_frontier'), but proximity checks call ba.grant with 'server_milestones:' prefix. In 'handleCompletedEvent', IDs are checked only with prefix, whereas line 212 checks both for 'open_for_business'.",
+      "trigger": "BA client returns 'ba:completed' event carrying the definition ID ('welcome_to_smp') without namespace prefix.",
+      "impact": "Milestone completion is not recognized by 'handleCompletedEvent', preventing confirmed status from being registered and leading to indefinite re-grant attempts.",
+      "recommendation": "Normalize milestone IDs in 'handleCompletedEvent' by stripping or matching both prefixed ('server_milestones:id') and unadorned ('id') strings.",
+      "acceptance": "'ba:completed' event carrying bare ID 'welcome_to_smp' successfully records milestone completion in companion."
+    },
+    {
+      "id": "DEF-CMD-03",
+      "severity": "MEDIUM",
+      "confidence": "CONFIRMED",
+      "evidence": "chat_and_commands.ts:193: In 'case \"foreclose\":', 'const u=i||\"Admin foreclosure\";' only reads 'arg1' ('i'), discarding 'm' and 's'. In 'give'/'take' (lines 173-174), 'l=m||\"Admin adjustment\"' discards 's'.",
+      "trigger": "Operator executes foreclosure or adjustment with multi-word unquoted reason (e.g. '/economy:admin foreclose stall_4 Abandoned rent past due').",
+      "impact": "Reason is truncated to the first word ('Abandoned'), discarding the remaining words ('rent past due') from audit records and event logs.",
+      "recommendation": "Concatenate remaining string parameters: 'const reason = [i, m, s].filter(Boolean).join(\" \")' for foreclosure, and '[m, s].filter(Boolean).join(\" \")' for give/take.",
+      "acceptance": "Executing foreclosure with a multi-word reason records the complete sentence in audit logs."
+    },
+    {
+      "id": "DEF-CMD-04",
+      "severity": "MEDIUM",
+      "confidence": "CONFIRMED",
+      "evidence": "chat_and_commands.ts:285: 'p.sendMessage(s)' in 'L()' called by both custom command '/economy:leaderboard' and chat aliases '!rich'/'!leaderboard'.",
+      "trigger": "Any player runs '/economy:leaderboard', '!rich', or '!leaderboard'.",
+      "impact": "Server wealth standings are broadcast globally to all players via world.sendMessage, cluttering public chat whenever an individual checks their rank.",
+      "recommendation": "Send public leaderboard broadcast only to the calling player ('a ? a.sendMessage(s) : p.sendMessage(s)'), preserving world broadcasts exclusively for the 30-minute interval timer (line 247).",
+      "acceptance": "Running '/economy:leaderboard' outputs results only to the executing player's chat."
+    },
+    {
+      "id": "DEF-CMD-05",
+      "severity": "MEDIUM",
+      "confidence": "CONFIRMED",
+      "evidence": "chat_and_commands.ts:40 & 257: 'const e=s.ok?s.value.coins:0;' in '/economy:balance' and '!bal'.",
+      "trigger": "Account ledger lookup returns error ('s.ok === false') due to transient IO error or account lock.",
+      "impact": "Player is shown 'Balance: 0 coins (0 diamonds)' instead of an error message, creating false panic regarding balance wipes.",
+      "recommendation": "Check 'if(!s.ok)', display 'Operation failed: ${s.error?.message ?? \"Account unavailable\"}', and exit with failure status.",
+      "acceptance": "Simulated engine balance failure returns an explicit error message and does not report 0 coins."
+    },
+    {
+      "id": "DEF-MS-03",
+      "severity": "MEDIUM",
+      "confidence": "CONFIRMED",
+      "evidence": "advancements.ts:269 & 291-294: 'n>=12500&&n<=23500' in 'handleBlockInteraction' ignores daytime thunderstorms. Line 292 'i-r.startTick>300' deletes candidates after 15 seconds.",
+      "trigger": "(1) Multi-player sleep cycle takes longer than 15 seconds to skip night under 25% sleep rule. (2) Players sleep in beds during daytime thunderstorms.",
+      "impact": "Candidates sleeping longer than 15s are purged before morning transition and lose 'night_owl'. Daytime thunderstorm sleepers are never registered.",
+      "recommendation": "Refresh candidate activity while 'player.isSleeping === true'. Register bed interaction during thunderstorms regardless of 'timeOfDay'.",
+      "acceptance": "Player sleeping for 20 seconds before night skip receives 'night_owl' milestone upon morning transition."
+    },
+    {
+      "id": "DEF-MS-04",
+      "severity": "MEDIUM",
+      "confidence": "CONFIRMED",
+      "evidence": "advancements.ts:175-183: 'reconcilePendingMilestone8()' exists in companion, but is not bound to any slash command in 'registerCustomCommands' or chat command.",
+      "trigger": "A player's first listing milestone desynchronizes and remains stuck in 'firstListingMilestonePending === true'.",
+      "impact": "'retryAllPendingOnline()' continuously spams 'ba:grant' every 200 ticks (10s) with no admin command available to clear or reconcile the pending state.",
+      "recommendation": "Add subcommand 'reconcile <player>' to '/economy:admin' delegating to 'companion.reconcilePendingMilestone8(targetPlayer, reason, caller)'.",
+      "acceptance": "Operator can execute '/economy:admin reconcile <player>' to successfully clear stuck pending milestone state."
+    },
+    {
+      "id": "DEF-REC-03",
+      "severity": "MEDIUM",
+      "confidence": "CONFIRMED",
+      "evidence": "blocked_recovery_review.ts:35-36: UI text states 'items stay reserved' on REJECT. Line 74 calls 'reviewRecoveryIncident(d,n,s)'.",
+      "trigger": "Operator marks a recovery incident as REJECT.",
+      "impact": "If physical items remain permanently reserved in the escrow slot without a release or disposal mechanism, bank escrow capacity leaks across the 80 containers (2,160 slots).",
+      "recommendation": "Ensure 'reviewRecoveryIncident' REJECT flow triggers physical slot reclamation or marks the slot reusable in the escrow ledger.",
+      "acceptance": "Rejecting an incident frees the escrow slot reservation in ledger state."
+    }
+  ],
+  "strengths": [
+    "Two-phase audit logging in blocked_recovery_review.ts records ATTEMPTED before execution and COMMITTED/FAILED afterward.",
+    "Form snapshot serialization (r.serialized vs JSON.stringify(o)) prevents state manipulation or race conditions during modal review.",
+    "Central Bank administrative commands enforce operator permission checks (PlayerPermissionLevel.Operator).",
+    "Scheduled 30-minute leaderboard broadcast correctly guards against running when zero players are online."
+  ],
+  "limits": [
+    "Dynamic UI dialog interaction and Bedrock client toast popups cannot be visually observed in a tool-free audit.",
+    "Internal ledger implementation details of 'engine.reviewRecoveryIncident' and 'bank.setMaintenance' are outside the provided source slice.",
+    "Automated test suites (core41, runtime16, bank16, gameplay86) verify execution health but do not check semantic edge cases audited here."
+  ],
+  "plan": [
+    {
+      "phase": "1. Recovery Review Unblock",
+      "tasks": [
+        "Update blocked_recovery_review.ts: make toggles O and C conditional on action === 'APPROVE'.",
+        "Narrow isRecoveryReady container scan to the incident target slot container rather than iterating all 80 containers."
+      ],
+      "proof": "Unit tests verifying REJECT passes without O/C toggles; mocked vault check with unloaded distant chunks."
+    },
+    {
+      "phase": "2. Command & Chat Fixes",
+      "tasks": [
+        "Implement '!admin' in P() to open admin menu or dispatch subcommands.",
+        "Allow console caller in '/economy:admin maintenance' without requiring player entity.",
+        "Join multi-word string parameters in foreclose and give/take subcommands.",
+        "Make '/economy:leaderboard' response private to caller; display explicit error on getBalance failure."
+      ],
+      "proof": "Command invocation tests covering console maintenance toggle, multi-word reasons, and private leaderboard delivery."
+    },
+    {
+      "phase": "3. Milestone Sync & Lifecycle",
+      "tasks": [
+        "Prevent purging confirmedMilestones on player disconnect; persist in player dynamic properties.",
+        "Harmonize milestone IDs between definitions and ba.grant; match both prefixed and bare IDs in handleCompletedEvent.",
+        "Refresh sleep candidate timeout while sleeping and support daytime thunderstorms.",
+        "Expose '/economy:admin reconcile <player>' command."
+      ],
+      "proof": "Integration tests simulating player disconnect/reconnect near border, multi-player sleep skips >15s, and admin reconcile execution."
+    }
+  ]
+}

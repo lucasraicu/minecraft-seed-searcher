@@ -1,0 +1,77 @@
+{
+  "status": "FAIL",
+  "run_id": "0ea3a6643c7c",
+  "image": {
+    "name": "bedrock-verification-poc:1.26.52.3",
+    "id": "sha256:cf479afd0ab8a8bb095f7aa71fd42064cf5ba7aff6c8a8f4f5503aac826511d8",
+    "prefix_verified": true
+  },
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "native-civic-bank-template-v1",
+    "status": "FAIL",
+    "checks": {},
+    "errors": [
+      "UnsupportedFunctionalityError: Unsupported functionality: Cannot set dynamic properties on stackable items."
+    ],
+    "clientTested": false,
+    "fullArenaQualified": false
+  },
+  "errors": [
+    "Native civic/bank/template acceptance incomplete",
+    "UnsupportedFunctionalityError: Unsupported functionality: Cannot set dynamic properties on stackable items."
+  ],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 12.65,
+    "cumulative_sec": 5935.83,
+    "cap_sec": 6257.79,
+    "exceeded": false,
+    "campaign_id": "combat-finance-capabilities-2026-10-26"
+  },
+  "scope": "civic-bank-template-v1",
+  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/civic-bank-template-0306c29391",
+  "bundleSha256": "e6fd40fc9c981d31fd0887fb9e0abacf9916e798782f3bada8d7ca9c2f59d3cc",
+  "frozenInputs": {
+    "server-addons/economy/src/core/financial_state.ts": "dbceae00997d4ac3eaad6376143c6224386a689197341b93621b8cc5ec0db451",
+    "server-addons/economy/src/core/lottery_schedule.ts": "c633dc61f85e50e0ce11d2f3254007910c83e8b5ed3695c0485b62f21935b8cb",
+    "server-addons/economy/src/core/auction_calendar.ts": "764ffe1b7b42fb85171d01571243b4c8f05daf2b70b8b6a9c1a4d4bb5c694217",
+    "server-addons/economy/src/core/ledger.ts": "26aed716e698657ae40773d1f3ce65f0e529a2123877a964314329cf3378585d",
+    "server-addons/economy/src/core/types.ts": "022610c9dc5b6ba1ba2feb67a54f0a96535d182ed31b34f1ba9e0043cfab08f6",
+    "server-addons/economy/src/core/locks.ts": "9dd8de959521a8e2bf64957c0194f2a0a7ed4a860ef2f59e3ec9335c5b8e2cea",
+    "server-addons/economy/src/core/ports.ts": "51adf01fca43d9c8919d6f3b098da2e57cf21cd07311cbae70ad7acc6ecdda85",
+    "server-addons/economy/src/core/cow_runtime.mjs": "214e4a913926a2543b390a20e9eda5f5422193cb0bdf0f0d38e4789dca25f85e",
+    "server-addons/economy/src/core/cow_storage.ts": "d8dd90862734e150eeb8888b6e7d72a28aa1375b7910e39be356409b32263dfe",
+    "server-addons/economy/src/core/sale_receipts.ts": "ae91778388d4113d9e9e32b641a45639c25729de1e0f21900381a101b7e4f2a6",
+    "server-addons/economy/src/core/storage.ts": "6b5a37b909ce89823cc8547d71f360479b1db8ff679c9952e813c8998a178ba7",
+    "server-addons/economy/src/core/fee_policy.ts": "0148bda4b6053773b30b2e2a9a4cbac2a4f391c66b3fceceab28b1a2cd1f63ad",
+    "server-addons/economy/src/core/fee_router.ts": "74fb186d5ce1fadcaf9e48487ca46d6aed1e5a77cf26a5b3d1aebdd7f9edee8d",
+    "server-addons/economy/src/core/engine.ts": "0484fca5d02d8af54968c05d71cc5863df572700bad228cbe521083df256b9fd",
+    "server-addons/economy/src/core/financial_gateway.ts": "ee7d81ca7dc05c3fab44539c1b7f176afaeabe34d2578087ea472fbc81008977",
+    "server-addons/economy/src/core/template_shop.ts": "e90b1a10c38a423e83a7ebacdd20c6c11dc2e3ae97e5ac0fe1d558cf94aaaee9",
+    "server-addons/economy/src/runtime/storage.ts": "2e5e0a25f68154c342e560c76c3dcae98ad0faed63eee49d53c9416dc4f4e094",
+    "server-addons/economy/src/runtime/inventory.ts": "10a1dff21e23d7c295044aff4db02248a2114905d4b538451317e43e1b04d82d",
+    "server-addons/economy/src/gameplay/template_shop_ui.ts": "b19db79b4d1256ebcc44b5af8e8178bb5d630e23d57b754402ec7dba55fec546",
+    "server-addons/economy/src/runtime/civic_zones.ts": "8581ec7f38dfec044b480fb9cab8b46f0ec9586cd3abaed774ac515e738cf18d",
+    "server-addons/economy/src/gameplay/validation.ts": "fccc23989cd79f1933639dc78d7e8d7f61519da355b7b8ea8a2a1885851f0fdd",
+    "server-addons/economy/src/runtime/layout.ts": "d6e2a59565157b4cff5869997a945975fe9607580982784feff0db252e902cef",
+    "server-addons/economy/src/gameplay/bank_entry.ts": "1324af88ab53003f8b3b0a5308c047730adcc7cab3a6cdcc7bdf873527b981fc",
+    "server-addons/economy/src/gameplay/civic_guard.ts": "b31bd8bd03abff97f8b3f70d5036753f4e267d893a2815eecce4ee601a93247d",
+    "server-addons/economy/src/runtime/bank_protection_bridge.ts": "fd3aa019bf69c1fe227c4d0422868446c6e56efe91bc12f6a3903fb64598db41",
+    "server-addons/economy/src/runtime/bank_access_policy.ts": "fb3a8cad7ccd0592484292b5d15d449209b25aacd29ef05bff57caca22124ded",
+    "server-addons/economy/src/runtime/item_fingerprint.ts": "84fbd800575dd6395c764ffe73dfb22ff8fca1d319663e8515f94e47cdd6e5a3",
+    "server-addons/economy/src/core/registered_storage.ts": "25fb79faaac0ccabdd89c143a69e5097a021c96a9ae39d8801a37780c379c348",
+    "server-addons/economy/src/core/player_storage_columns.ts": "a9f36d101655cf13247a02b5f221bf995e196752e2e3ae9d518895ff1dd61161",
+    "server-addons/economy/src/runtime/player_columns.ts": "23f3aaae49e90de004f2e71611285dbbac2131b3516fc0ac9d95330f3ee2bcc8",
+    "server-addons/economy/src/runtime/bank_storage.ts": "77c5d8ae893bdd27f15bf520cecc07d70aab63201d90ca4a3dabe758d6a9a460",
+    "server-addons/economy/src/runtime/bank.ts": "c9612defbf84f1d32d7fcaa152ffbbc712fb3bec1b2b324b672b7859407085d9",
+    "reviews/bank-runtime-integration-2026-10-28/native_probe.ts": "d833048de54bd6dfce4833304e8d239bcb687a8aec193e15b66c4c5ce18f5253"
+  },
+  "clientTested": false
+}

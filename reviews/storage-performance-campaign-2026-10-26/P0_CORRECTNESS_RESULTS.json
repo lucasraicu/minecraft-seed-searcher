@@ -1,0 +1,50 @@
+{
+  "timestamp": "2026-10-26T00:28:00Z",
+  "p0_status": "PASS",
+  "cold_cache_hydration": {
+    "issue": "Chunked startup stored raw segmented descriptors in gateway.cache; direct monetary conservation scans skipped segmented jobs, accounts, and lottery claims.",
+    "argon_reproduction_before": {
+      "case1_actualHeld10_declaredHeld0": {
+        "cold": { "accepted": true, "error": null },
+        "warm": { "accepted": false, "error": "MONETARY_CONSERVATION_ERROR: Job escrow mismatch [cold_cache_review]: actual funded job slots(10) !== root.jobHeldCoins(0)" },
+        "result": "INCONSISTENT_FALSE_PASS_COLD"
+      },
+      "case2_actualHeld10_declaredHeld10": {
+        "cold": { "accepted": false, "error": "MONETARY_CONSERVATION_ERROR: Job escrow mismatch [cold_cache_review]: actual funded job slots(0) !== root.jobHeldCoins(10)" },
+        "warm": { "accepted": true, "error": null },
+        "result": "INCONSISTENT_FALSE_REJECT_COLD"
+      }
+    },
+    "reproduction_after_fix": {
+      "case1_actualHeld10_declaredHeld0": {
+        "cold": { "accepted": false, "error": "MONETARY_CONSERVATION_ERROR: Job escrow mismatch [cold_c1]: actual funded job slots(10) !== root.jobHeldCoins(0)" },
+        "warm": { "accepted": false, "error": "MONETARY_CONSERVATION_ERROR: Job escrow mismatch [warm_c1]: actual funded job slots(10) !== root.jobHeldCoins(0)" },
+        "result": "CONSISTENT_REJECT_BOTH"
+      },
+      "case2_actualHeld10_declaredHeld10": {
+        "cold": { "accepted": true, "error": null },
+        "warm": { "accepted": true, "error": null },
+        "result": "CONSISTENT_ACCEPT_BOTH"
+      }
+    },
+    "segmented_accounts_verified": true,
+    "segmented_lottery_verified": true
+  },
+  "timing_instrumentation_fix": {
+    "status": "PASS",
+    "disjoint_spans": [
+      "draft_ms (intent drafting)",
+      "intent_tree_ms (intent tree publication)",
+      "intent_journal_ms (intent dynamic property write/readback)",
+      "intent_conservation_ms (in-span mid-tx post-intent verification)",
+      "final_draft_ms (final drafting)",
+      "final_tree_ms (final tree publication)",
+      "final_journal_ms (final dynamic property write/readback)",
+      "notification_ms (notification dynamic property write/readback)"
+    ],
+    "unattributed_residual_honest": true,
+    "zero_overlapping_attributions": true
+  },
+  "qualification_tests_count": 129,
+  "qualification_tests_passed": 129
+}

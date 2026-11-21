@@ -1,0 +1,28 @@
+# Remaining expansion implementation — direct Codex
+
+User approval: “go ahead and do all of that”, followed by explicit continuation and Daily limit 5. Reuse this approval for the outlined financial/gameplay/lottery/native verification work; no repeated permission gate. Direct Codex remains selected. No new Gemini/Codex workers, live deployment, account switch or speculative performance campaign.
+
+## Frozen rules
+
+Daily tickets5 coins, max5/account/Chicago day; one waiting round retains tickets/funding until quorum2, prize cap100. After a successful22:00 draw, receipts fund the next eligible round. Saturday Daily sales/draw disabled; Saturday commercial fees replenish Treasury. Mega10/ticket, max3/account/week,200 prize protected before opening, Saturday22:00 draw with quorum3 or cancel/full refunds; Sunday new round. No postponement. Treasury receives Mega receipts only after refund liability is protected; actual additional diamonds back replenishment. No synthetic seed or infinite-funding claim.
+
+Arena uses personal gear with ordinary wear/tear allowed (latest user supersedes zero-wear requirement). Death-related inventory loss remains prohibited. Arena outcomes remain isolated from wilderness streak/Slayer/Ascension. Keep the established individual2v2 disconnect, sole teammate purse, Elo floor/gain and full draw refund rules. Ascension requires a qualifying wilderness bounty kill; own-head escrow ownership follows the explicit user intent to receive own civic/player pools plus Treasury reward, never another target's escrow. Keep timing/survival/cancellation rules from the approved handoff.
+
+## Architecture and order
+
+1. Reconcile the current COW/public-liability foundation without overwriting concurrent bank/Auction work. Extend `PublicHoldRecord` with bounded versioned service payloads; those records remain in the same authoritative COW root. Add `core/financial_gateway.ts` for synchronous cloned-draft balanced transitions, account revision/fence checks, bounded replay cursors/receipts, protected payout claims and root commit error fencing. Physical diamond custody keeps the existing intent/native/final protocol. No parallel money properties.
+2. Add versioned `core/combat_services.ts` and `core/lottery_services.ts`, reusing existing pure arena/Elo/bounty/streak/calendar rules. Persist each active contract/match/round/license/player state under typed records and exact backed holds; restore and validate before accepting commands. Domain transitions and account/hold mutations commit together. Bound completed history and reject stale replay after receipt compaction.
+3. Consolidate shared fee routing for latest Saturday/Treasury policy. Preserve fractional sales-tax carry, old funded commitments and already-counted burns. No refund treated as a new fee. Add real backed Treasury deposit/replenishment binding with native inventory proof and operation identity.
+4. Wire `gameplay/combat_integration.ts`, actual UI callbacks/live standings, authoritative wilderness damage/death/kill receipts, queues and match outcomes, tracker purchase/sampling/HUD, daily/Mega timers, pending payment pump and sanitized public/private reward notices. Apply only committed financial outcomes; cosmetics never repay awards. Separate arena/native readiness from lottery service availability.
+5. Probe native KO/damage ordering, personal-gear wear, inventory/grave recovery, biome/HUD and unsupported selective abilities in disposable BDS. Preserve native budget receipts and existing live containers. Ask for a consequential alternative if a requested capability cannot be proved; do not invent a successful fallback. Prepare actual-device acceptance where the environment cannot operate Minecraft clients.
+6. Run meaningful fault/restart/atomicity/DST/refund/anti-replay/end-to-end tests and stable-source full regression, then build/validate/package/verify. Freeze source and artifact hashes. Keep original performance/release gates and separate deployment review.
+
+## Ownership and dependencies
+
+This task owns new gateway/combat/lottery service modules, their discovered tests, combat adapter/UI changes and scoped probes/review evidence. Existing financial COW/engine/bank/Auction edits are shared and preserved; make only necessary additive bridge changes after reading current code. Do not rewrite their algorithms or duplicate their migration. Record bridge contracts in the handoff. Finance precedes runtime/UI, and native proof precedes native feature activation. Relative complexity: finance/recovery high; producers/capabilities high; menus/schedule glue medium; artifacts low.
+
+## Direct Codex critique and acceptance
+
+Major risks: duplicate/backdated ticket admissions; refundable Mega revenue spent before quorum; account caps dropping offline awards; separate game state and money commits; replay after pruning; nonexistent backing; lifecycle IDs confused with account IDs; native effects before commit; dynamic commissioning/maintenance; mutable equipment snapshots; stale personal-gear no-wear assumptions. Resolve with one root, protected claims, bounded monotonic cursors, atomic typed drafts, persisted dates/deadlines/winner evidence, native identity guards and honest qualification flags.
+
+No money reaches gameplay globals or cosmetic markers. A failed root publication never returns success or retries an ambiguous native transfer. Tests must traverse actual bank account effects and restart with the same storage, and production entrypoints must consume the new services. Preserve all existing regression semantics except explicitly superseded Daily max and personal-gear wear. Full completion cannot be claimed from exported helpers or mocked native/client success.

@@ -1,0 +1,83 @@
+[core_check] Starting validation...
+[core_check] tsconfig: /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tsconfig.core.json
+[core_check] Running strict TypeScript type checking...
+[core_check] TypeScript strict type check PASSED (0 errors).
+[core_check] Compiling with esbuild...
+[core_check] Compilation succeeded -> /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated
+[core_check] Running unit tests...
+[core_check] Found 7 test files:
+  - engine_accounts_test.js
+  - engine_durability_repairs_test.js
+  - engine_earnings_test.js
+  - engine_failures_test.js
+  - engine_shops_test.js
+  - engine_teller_test.js
+  - storage_sharding_test.js
+▶ EconomyEngine - Accounts and Identities
+  ✔ creates and retrieves accounts with sanitized display names (2.848503ms)
+  ✔ queries account balances and derived diamond equivalent (0.548757ms)
+  ✔ credits offline accounts and persists changes across reconnects (2.518645ms)
+  ✔ computes accurate leaderboard rankings and top summaries (1.677669ms)
+✔ EconomyEngine - Accounts and Identities (9.087666ms)
+▶ EconomyEngine - Durability Repairs, Immutability & Fault Conservation
+  ✔ sideeffect-then-throw: uncertain error yields blocked incident without whole-item duping (9.396955ms)
+  ✔ partial add: escrows ONLY proven untouched remainder and conserves total quantity (2.647793ms)
+  ✔ fails storage at EACH generation boundary and reloads safely with complete referenced integrity (4.679553ms)
+  ✔ interrupted intent prevents reissue and startup fences unresolved operations (0.729688ms)
+  ✔ stock-full abandon/recovery safely assigns unsold lots to owner recovery and serializes with buy (4.698449ms)
+  ✔ enforces bounded recovery capacity guards (1.49339ms)
+  ✔ regression: partialwithnoremainder blocks incident without whole-item clone (1.284525ms)
+  ✔ regression: sideeffectthrowtotalphysicalquantity (nonclaimable duplicate counts) (1.501951ms)
+  ✔ regression: restarttwice+tryallmutators persists fences and blocks unsafe mutations (1.814958ms)
+  ✔ regression: escrowthrow freezes gateway safely without uncaught escape (1.277454ms)
+  ✔ regression: capacityfull noeffects verifies capacity BEFORE modifying balances or escrow (1.307619ms)
+  ✔ regression: opaqueitempayloadsurvives verifies deep custom data preserves fidelity (2.937901ms)
+  ✔ regression: actualsideeffectthenportthrow +2restarts/mutations persists restrictions and conserves coins/items (4.621162ms)
+  ✔ regression: beforeeffectthrow +2restarts/mutations preserves clean state without leaks (2.291365ms)
+  ✔ regression: oldfenceafter>maxAuditLogEntries unrelatedoperations+2restarts preserves fence and never prunes unresolved (8.400159ms)
+✔ EconomyEngine - Durability Repairs, Immutability & Fault Conservation (51.109932ms)
+▶ Pending earnings, wealth and schema migration
+  ✔ credits offline sellers, ranks pending immediately, and collects once without changing wealth/reserve (9.803811ms)
+  ✔ rejects combined wealth overflow and takes available before pending (2.725535ms)
+  ✔ preserves competition ranks through collection with deterministic account tie ordering (1.471963ms)
+  ✔ migrates checksummed version 1 balances without retroactive pending or rewriting IDs (1.393846ms)
+  ✔ refuses malformed version 2 fields and bad version 1 reserve before any persistence (5.110825ms)
+  ✔ fences failed collection final commits across restart without duplicating proceeds (2.574847ms)
+✔ Pending earnings, wealth and schema migration (24.497163ms)
+▶ EconomyEngine - Concurrency, Stale UI, Failure Injection & Recovery
+  ✔ prevents double-purchase when two buyers race for the same lot (8.167722ms)
+  ✔ detects and rejects stale prices and stale revisions (1.863467ms)
+  ✔ fails closed on external ambiguity and preserves items in quarantine queue (2.731734ms)
+  ✔ guarantees 100% clone fidelity across inventory and escrow boundaries (2.684304ms)
+  ✔ admin forecloses stall and moves active lot items to owner quarantine queue (1.299576ms)
+  ✔ bounds rolling audit log and tracks before/after revisions (2.023524ms)
+  ✔ detects concurrent lock contention under deterministic resource locking (0.999813ms)
+✔ EconomyEngine - Concurrency, Stale UI, Failure Injection & Recovery (21.334902ms)
+▶ EconomyEngine - Stalls and Shop Listings
+  ✔ manages bank commissioning and decommission status (3.948493ms)
+  ✔ enforces 1 stall per account and stall claiming/renaming/abandoning (3.798303ms)
+  ✔ handles item listing, 20 lots limit, and partial-stack transfer semantics (28.157891ms)
+  ✔ rejects unsupported item types BEFORE removal from seller inventory (0.486941ms)
+  ✔ delists lots and restores items to seller inventory with capacity verification (1.522468ms)
+  ✔ buys lot, transfers coins to offline seller, conserves total money (1.751996ms)
+✔ EconomyEngine - Stalls and Shop Listings (41.146189ms)
+▶ EconomyEngine - Teller (1:10 Ratio, Leftovers & Conservation)
+  ✔ deposits diamonds at 1:10 ratio and preserves reserve invariant (3.498247ms)
+  ✔ rejects deposit if player lacks requested diamonds (1.532813ms)
+  ✔ withdraws diamonds with leftover remainder remaining in balance (1.438191ms)
+  ✔ rejects withdrawal if inventory has no capacity BEFORE taking coins (0.535302ms)
+  ✔ handles backed admin give and take in multiples of 10 preserving invariants (0.953984ms)
+✔ EconomyEngine - Teller (1:10 Ratio, Leftovers & Conservation) (9.372005ms)
+▶ Storage & Sharding - Byte Budgets, Generation, Corruption & Durability
+  ✔ splits accounts across multiple shards when exceeding byte budget (11.451251ms)
+  ✔ rejects corrupted JSON and enters read-only mode without wiping data (0.650168ms)
+  ✔ rejects unsupported future schema versions (0.36412ms)
+  ✔ tracks monotonic logical generation counter on commits (1.34509ms)
+✔ Storage & Sharding - Byte Budgets, Generation, Corruption & Durability (15.182962ms)
+
+==================================================
+[core_check] Test Summary: 48/48 passed (0 failed)
+[core_check] Total duration: 1.79s
+[core_check] Memory heap used: 58.46 MB
+==================================================
+[core_check] All checks and tests PASSED successfully.

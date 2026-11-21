@@ -1,0 +1,92 @@
+{
+  "role": "research",
+  "findings": [
+    {
+      "id": "BEDROCK-UI-01",
+      "severity": "CRITICAL",
+      "confidence": "CONFIRMED",
+      "evidence": "stall_ui.ts: 'const u=await r.show(e);if(u.selection!==0)return;' (also lines in U, Y, Q, _ and teller_ui.ts in P, $, x)",
+      "trigger": "Player clicks either the primary action button (button1) or cancel button (button2) in any MessageFormData confirmation modal.",
+      "impact": "In @minecraft/server-ui MessageFormData, button1 returns selection index 1 and button2 returns selection index 0. Because every confirmation check tests 'selection !== 0', clicking 'Confirm', 'Claim', 'Abandon', 'Delist', or 'Deposit' (index 1) aborts the transaction, while clicking 'Cancel' (index 0) executes the irreversible financial/stall mutation. User confirmation intent is entirely inverted across all modal flows.",
+      "recommendation": "Update all MessageFormData confirmation checks to verify 'response.selection === 1' to proceed, and treat 'response.canceled || response.selection === 0' as cancellation. In helper l(), return boolean (response.selection === 1).",
+      "acceptance": "Simulate MessageFormData response with selection 1; verify action executes. Simulate response with selection 0 or canceled true; verify action aborts cleanly without state mutation."
+    },
+    {
+      "id": "BEDROCK-UI-02",
+      "severity": "HIGH",
+      "confidence": "CONFIRMED",
+      "evidence": "stall_ui.ts: '.textField(\"Enter a display name for your new stall (max 24 characters):\",\"e.g. Diamond Emporium\",{defaultValue:`${e.name}'s Shop`})' and teller_ui.ts: '.slider(`Select diamonds to deposit (Available: ${o}):`,1,o,{defaultValue:1})'",
+      "trigger": "Player opens any ModalFormData form (stall claim, stall rename, lot listing, lot reprice, diamond deposit, diamond withdrawal).",
+      "impact": "In @minecraft/server-ui, textField expects '(label, placeholder, defaultValue?: string)', dropdown expects '(label, options, defaultValueIndex?: number)', and slider expects '(label, min, max, step: number, defaultValue?: number)'. Passing an options object '{defaultValue:...}' passes an object where Bedrock native C++ bindings expect primitives. This causes runtime TypeErrors or stringifies default values to '[object Object]', immediately breaking integer validation upon submission and passing invalid step values (NaN/object) to native slider controls.",
+      "recommendation": "Replace all options bags with direct primitive parameters matching @minecraft/server-ui signatures: textField(label, placeholder, defaultStr), dropdown(label, options, defaultIdx), and slider(label, min, max, 1, defaultVal).",
+      "acceptance": "Verify modal constructors receive primitives (string/number) in argument positions 3 and 4/5. Ensure submitted form values parse correctly without '[object Object]' coercion."
+    },
+    {
+      "id": "BEDROCK-UI-03",
+      "severity": "HIGH",
+      "confidence": "CONFIRMED",
+      "evidence": "stall_ui.ts: 'const f=L(v,1,l.amount,\"Quantity\");if(!f.valid){e.sendMessage(`\\xA7c${f.error}`);return}' (also price validation in Y and U, and stall names in T and j)",
+      "trigger": "Player inputs an invalid quantity, out-of-range price, or invalid name in a modal text field.",
+      "impact": "Validation failures immediately terminate the UI sequence, output an ephemeral chat error, and discard all user form inputs. On mobile touch and gamepad/console controls where text entry is slow, forcing the user to re-open menus and re-enter all fields from scratch causes severe input loss and frustration.",
+      "recommendation": "Implement a re-prompt loop for modal forms that passes previously entered raw strings back into the form defaultValue along with an inline red error notice in the form title or field label.",
+      "acceptance": "Submit invalid text (e.g. non-numeric quantity); verify form re-opens with player's previous entries preserved and error text displayed, rather than closing to chat."
+    },
+    {
+      "id": "BEDROCK-UI-04",
+      "severity": "MEDIUM",
+      "confidence": "CONFIRMED",
+      "evidence": "teller_ui.ts: 'await l(e,\"\\xA7cCard Issuance Cooldown\",`Please wait \\xA7e${a} seconds\\xA77 before requesting another Bank Card.`,\"Back to Teller\");return}' (also for card in inventory, full inventory, empty recovery vault, and bank maintenance)",
+      "trigger": "Player encounters a cooldown, inventory-full state, or empty vault during teller operations.",
+      "impact": "The helper modal presents an explicit navigation button labeled 'Back to Teller', establishing a clear expectation of returning to the teller home screen. However, calling functions discard the return value of l() and immediately return, closing the UI and stranding the player.",
+      "recommendation": "Check the response of l(); when the user selects 'Back to Teller' (selection === 1), await openTellerMenu(e, n) instead of terminating.",
+      "acceptance": "Trigger card cooldown or empty recovery; press 'Back to Teller'; verify openTellerMenu is re-rendered without requiring re-interaction with the physical teller block."
+    },
+    {
+      "id": "BEDROCK-UI-05",
+      "severity": "MEDIUM",
+      "confidence": "CONFIRMED",
+      "evidence": "teller_ui.ts: 'const r=new k().title(\"\\xA76Deposit Diamonds\").slider(`Select diamonds to deposit (Available: ${o}):`,1,o,{defaultValue:1}).submitButton(\"Review Deposit\");' and 'const t=Math.min(a,c);const w=new k().title(\"\\xA7bWithdraw Diamonds\").slider(`Select diamonds to withdraw (Max: ${t}):`,1,t,{defaultValue:1}).submitButton(\"Review Withdrawal\");'",
+      "trigger": "Player has exactly 1 diamond to deposit (o === 1) or balance/capacity allows withdrawing exactly 1 diamond (t === 1).",
+      "impact": "Bedrock native slider controls instantiated with minimumValue equal to maximumValue (range 0) either fail engine validation or render an un-scrubbable, broken slider widget that confuses touch and controller players.",
+      "recommendation": "When available count is exactly 1, bypass the slider and present a direct confirmation dialog for 1 diamond, or default min to 1 and ensure range >= 1.",
+      "acceptance": "Invoke deposit with inventory diamond count equal to 1; verify UI renders a clean confirmation dialog without an invalid range-zero slider."
+    },
+    {
+      "id": "BEDROCK-UI-06",
+      "severity": "MEDIUM",
+      "confidence": "CONFIRMED",
+      "evidence": "leaderboard_ui.ts: 'for(const c of n){f.button(`#${c.rank} \\xA7f${c.displayName}\\n\\xA76${c.coins.toLocaleString()} coins \\xA77(\\xA7b${c.diamonds} dia\\xA77, \\xA7a${c.percentOfSupply}\\xA77)`,\"textures/items/gold_ingot\")}' with selection handling only matching L or x",
+      "trigger": "Player taps or clicks any ranked account row in the SMP Wealth Registry.",
+      "impact": "Account rows are rendered as ActionFormData buttons with gold ingot icons, signalling interactive affordance. Tapping any account button does nothing and silently closes the menu, resetting pagination and forcing player to reopen the registry.",
+      "recommendation": "Render account rankings within the scrollable body text of the form, reserving ActionFormData buttons strictly for navigation ('Previous Page', 'Next Page', 'Close'), or implement an account detail modal on row selection.",
+      "acceptance": "Inspect Wealth Registry form structure; verify account rows are either informative body text or interactive buttons that open a valid account detail sub-form."
+    },
+    {
+      "id": "BEDROCK-UI-07",
+      "severity": "LOW",
+      "confidence": "CONFIRMED",
+      "evidence": "stall_ui.ts: '\\xA77Your Balance: \\xA76${c} coins\\n\\xA77Balance After: \\xA76${c-n.priceCoins} coins\\n\\n\\xA7fConfirm purchase?' followed by 'if(y<n.priceCoins){e.sendMessage(\"\\xA7cPurchase failed: insufficient coin balance.\");return}'",
+      "trigger": "Player attempts to purchase a stall lot when their coin balance is less than the lot price.",
+      "impact": "The purchase confirmation screen displays a negative balance (e.g. 'Balance After: -50 coins') and asks the player to confirm. Only after confirmation does it reject the transaction via chat message. Violates Operate-mode clear money semantics by suggesting debt/overdraft is possible.",
+      "recommendation": "Validate coin balance before showing the confirmation modal; if insufficient, display an informative modal explaining the shortfall and abort before confirmation.",
+      "acceptance": "Attempt purchase of a 100-coin item with a balance of 20 coins; verify player receives an immediate insufficient funds alert with no negative balance preview."
+    }
+  ],
+  "strengths": [
+    "Strict proximity enforcement (isPlayerInProximity with 8-block radius) and session concurrency locks (SessionManager) prevent remote interaction desync and duplicate menu race conditions.",
+    "Central Bank recovery vault fallback safely quarantines purchased items when buyer inventory is full, preventing catastrophic item voiding during market purchases.",
+    "Stall lot listing performs thorough NBT/stack equality checks (O helper) to prevent item swap exploits between selection and escrow placement."
+  ],
+  "limits": [
+    "Native Bedrock UI layout, touch target padding, and gamepad focus order cannot be visually verified without a running Minecraft Bedrock client.",
+    "Minified source bundle obscures original TypeScript interface declarations and compile-time type validations.",
+    "Form behavior and engine callback timing are evaluated via static analysis; no live server or mock test suite was executed."
+  ],
+  "plan": [
+    "Phase 1 (Critical): Invert MessageFormData button index checks across stall_ui.ts and teller_ui.ts so button1 (Confirm) proceeds and button2 (Cancel) aborts.",
+    "Phase 2 (High): Refactor ModalFormData control calls in stall_ui.ts and teller_ui.ts from '{defaultValue:...}' object syntax to positional primitive arguments.",
+    "Phase 3 (Medium): Add single-value edge case handlers (o === 1, t === 1) for deposit and withdrawal flows to prevent range-zero sliders.",
+    "Phase 4 (Medium): Connect 'Back to Teller' navigation in teller_ui.ts helper modals to re-open openTellerMenu.",
+    "Phase 5 (Polish): Move Wealth Registry account entries from dummy buttons into scrollable form body text, and add pre-confirmation balance checks to stall purchase flow."
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "release_status": "candidate",
+  "qualification_scope": "Development snapshot only, 2026-10-27. Not a completed release, live deployment approval, full native arena/Phoenix qualification or device certification. Earlier baseline report is archived under reviews/gemini-remediation-execution-2026-10-26/QUALIFICATION_HISTORICAL_BASELINE_20261027.json.",
+  "passed_checks": [
+    "Current source: core605/605, gameplay442/442, all13 runtime suites and bank49 assertions across4 entries pass; isolated pinned dependencies, not native timings.",
+    "Current strict TypeScript compilation and157 JavaScript qualification tests pass.",
+    "Exact auction source/evidence certificate validates all24 native reward days; tested delivery closure and archived native evidence, not full installation or client proof.",
+    "Archived disposable native receipts verify1280 real diamond Treasury deposit, all24 reward delivery/full-inventory/cold replay and stopped paired world+BP restore at their recorded source snapshots.",
+    "Archived native storage receipt verifies80pairs/20exclusivecolumns, cards, requests, exact restock/special queue and uncertain claims at its recorded source snapshot.",
+    "Archived native power/helper receipts verify Totem-first/four-heart Phoenix/uncertain restart spending, owned effects and common falling critical cases at recorded snapshots; not full current installed gameplay.",
+    "Current development bundle build and pack validation pass;97 Python packaging tests pass with bytecode writes disabled, including unchanged canonical assets and negative cases.",
+    "Source integration: private executioner API has no public fallback; Adrenaline five-second owned SpeedII with persisted120second cooldown, expired/offline and arena exclusions pass mock/native-port tests. No new native/client qualification is claimed.",
+    "Native compass retest PASS: paid/full inventory, inventory lock/identity, fresh-ledger no replay, throw-before/after ambiguity holds, saved INTENT hold, actual automatic login grant/entitlement and offhand/exact removal. Recorded source/assets and pinned BDS only; not stopped-process or device proof.",
+    "Trophy receipt markers and read-only matching-delivery ACK pass core/runtime and actual menu tests, including cold ledger reload and foreign/duplicate rejection. Grave callback regression excludes compasses from grave custody;82 grave tests and41 compatibility-builder tests pass. Five rebuilt overlays match29 current script/item files; not combined runtime certification."
+  ],
+  "remaining_checks": [
+    "Accurate actual remaining golden-heart knockout protection; no arena vanilla deaths, graves or item loss. Arena admission remains disabled.",
+    "Full installed wilderness power/Phoenix qualification independently of the unsafe arena gate, effect-overlap recovery and remaining hunter abilities.",
+    "Production combat-log native grave/settlement consequence handling and acknowledgements; no unsafe offline inventory cloning.",
+    "Compass stopped-process restart, full native player/grave lifecycle and device removal/lock checks remain; the prepared six-check native delivery phase has passed.",
+    "Full native financial trophy claim/recovery and device Hall/presentation acceptance; named head does not reproduce target skin.",
+    "Actual populated64map alignment, updates/live tracking and frame protection; waypoint/mock tests are not map qualification.",
+    "Authenticated multiplayer/offline identity, simultaneous input, final integrated native recovery and measured transaction performance.",
+    "Final matching world+BP+RP stopped backup/restore and fresh final-source package qualification.",
+    "Actual phone/iPad gameplay/input/resource rendering and purchase/claim checks; Windows/controller/consoles not yet tested.",
+    "Separate concrete deployment review; no live deployment authorized."
+  ],
+  "native_arena_qualified": false,
+  "live_deployment_approved": false,
+  "historical_baseline_sha256": "4de289ed2f90032d662658511e5647fd68b64f41d1eae3ba0e7768898c6e1d8c"
+}

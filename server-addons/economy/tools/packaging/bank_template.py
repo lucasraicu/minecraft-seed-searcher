@@ -177,7 +177,8 @@ def companion_manifest(layout, template, sanitization, geometry):
 
 def validate_bundle(base):
     canonical=(base/'generated/bank.mcstructure').read_bytes()
-    expected,receipt=build_empty_template(canonical)
+    from runtime_bank_design import build_runtime_template, TELLERS, TERMINALS
+    expected,receipt=build_runtime_template(canonical)
     actual=(base/'generated/bank-empty.mcstructure').read_bytes()
     if actual!=expected: raise ValueError('Fresh bank template differs from deterministic sanitized source')
     layout=json.loads((base/'config/bank-layout.json').read_text())
@@ -187,7 +188,7 @@ def validate_bundle(base):
     if tools_dir not in sys.path: sys.path.insert(0,tools_dir)
     from layout_overlay import build_retail_overlay
     retail=build_retail_overlay()
-    expected_keys={'verified','name','structureHash','sourceStructureHash','dimensions','centroidOffset','shulkers','tellers','displays','terminals','overlay','layoutVersion','storagePairs','staffMinY','registrationAnchors'}
+    expected_keys={'verified','name','structureHash','sourceStructureHash','dimensions','centroidOffset','shulkers','tellers','displays','terminals','overlay','layoutVersion','storagePairs','staffMinY','registrationAnchors','enforceStateBinding'}
     if set(layout)!=expected_keys or layout['layoutVersion']!=2 or layout['staffMinY']!=6 or layout['verified'] is not True:
         raise ValueError('Invalid generated fresh layout schema')
     if layout['shulkers']!=retail['shulkers'] or layout['overlay']!=retail['overlay']:
@@ -198,6 +199,8 @@ def validate_bundle(base):
         for entity in layout[category]:
             if set(entity)!={'x','y','z','typeId'} or not isinstance(entity['typeId'],str):
                 raise ValueError('Generated entity placement contains unrecognized metadata')
+    if layout['tellers']!=TELLERS or layout['terminals']!=TERMINALS or layout['displays']!=[] or layout['enforceStateBinding'] is not True:
+        raise ValueError('Active bank must contain five tellers, three wall services, no floating leaderboard and source-bound state')
     original_root=NBTReader(canonical).parse_root()[1]
     geometry=validate_storage_layout(original_root,author,sha(canonical),[s['id'] for s in layout['shulkers']])
     if layout['storagePairs']!=author['pairs']: raise ValueError('Generated storage pairs differ from authoring input')
@@ -208,3 +211,123 @@ def validate_bundle(base):
     manifest=json.loads((base/'generated/bank-empty-manifest.json').read_text())
     if manifest!=companion_manifest(layout,actual,receipt,geometry): raise ValueError('Fresh template companion manifest mismatch')
     return actual,manifest
+
+try:
+    from .lobby_remodel import (
+        EMPTY_TEMPLATE_SHA256,
+        REMODELED_TEMPLATE_SHA256,
+        ALL_REMOVALS,
+        remodel_empty_bank,
+        verify_preserved_fixtures,
+    )
+except ImportError:
+    from lobby_remodel import (
+        EMPTY_TEMPLATE_SHA256,
+        REMODELED_TEMPLATE_SHA256,
+        ALL_REMOVALS,
+        remodel_empty_bank,
+        verify_preserved_fixtures,
+    )
+
+def build_remodeled_candidate(canonical):
+    """Build remodeled runtime candidate structure and receipt from canonical source structure bytes."""
+    if sha(canonical) != SOURCE_SHA256:
+        raise ValueError(f"Unreviewed canonical structure: expected {SOURCE_SHA256}, got {sha(canonical)}")
+    empty_bytes, sanitization = build_empty_template(canonical)
+    remodeled_bytes, remodel_receipt = remodel_empty_bank(empty_bytes)
+    receipt = {
+        'sourceStructureSha256': SOURCE_SHA256,
+        'emptyTemplateSha256': EMPTY_TEMPLATE_SHA256,
+        'candidateSha256': REMODELED_TEMPLATE_SHA256,
+        'sizeBytes': len(remodeled_bytes),
+        'sanitization': sanitization,
+        'remodel': remodel_receipt,
+        'runtimeLoadVerified': False,
+        'nativeQualified': False,
+        'originalAndNormalizedSourcePreserved': True,
+    }
+    return remodeled_bytes, receipt
+
+build_remodeled_template = build_remodeled_candidate
+
+def validate_remodeled_candidate(candidate_bytes, expected_sha=REMODELED_TEMPLATE_SHA256):
+    """Strictly validate remodeled runtime candidate NBT and fixture invariants."""
+    actual_sha = sha(candidate_bytes)
+    if actual_sha != expected_sha:
+        raise ValueError(f"Remodeled candidate SHA-256 mismatch: expected {expected_sha}, got {actual_sha}")
+    name, root = NBTReader(candidate_bytes, tolerant=False).parse_root(strict_eof=True)
+    empty_report = validate_empty_root(root)
+    view = Structure(root)
+    fixtures_report = verify_preserved_fixtures(view)
+
+    # Verify all 61 approved changed positions in layer 0
+    for coord, spec in sorted(ALL_REMOVALS.items()):
+        actual = view.at(coord, 0)
+        expected = spec['replacement']
+        if actual != expected:
+            raise ValueError(f"Candidate cell at {coord} is {actual}, expected {expected}")
+
+    # Verify secondary layers (if any) have -1 at allowlist positions and not quartz
+    for l_idx, layer in enumerate(view.layers[1:], 1):
+        for coord in ALL_REMOVALS:
+            idx = Structure.index(coord)
+            val = layer[idx]
+            if val != -1:
+                raise ValueError(f"Candidate secondary layer {l_idx} at {coord} not cleared: {val}")
+
+    return {
+        'candidateSha256': actual_sha,
+        'sizeBytes': len(candidate_bytes),
+        'emptyValidation': empty_report,
+        'fixtures': fixtures_report,
+        'modifiedCellsVerified': len(ALL_REMOVALS),
+        'nativeQualified': False,
+    }
+
+def companion_remodeled_manifest(candidate, empty_template=None, canonical=None, remodel_receipt=None):
+    """Build candidate manifest documenting provenance, hashes, removals, and unqualified status."""
+    candidate_sha = sha(candidate)
+    if candidate_sha != REMODELED_TEMPLATE_SHA256:
+        raise ValueError(f"Remodeled candidate SHA-256 mismatch: expected {REMODELED_TEMPLATE_SHA256}, got {candidate_sha}")
+    validation = validate_remodeled_candidate(candidate)
+    empty_sha = sha(empty_template) if empty_template else EMPTY_TEMPLATE_SHA256
+    source_sha = sha(canonical) if canonical else SOURCE_SHA256
+
+    manifest = {
+        'schemaVersion': 1,
+        'kind': 'remodeled-bank-candidate-manifest',
+        'status': 'native-unqualified',
+        'structure': {
+            'identifier': 'economy:bank_runtime_remodeled',
+            'file': 'bank-runtime-remodeled.mcstructure',
+            'sha256': candidate_sha,
+            'sizeBytes': len(candidate),
+            'dimensions': {'width': 33, 'height': 32, 'length': 37},
+        },
+        'provenance': {
+            'canonicalSourceSha256': source_sha,
+            'emptyInputSha256': empty_sha,
+            'candidateSha256': candidate_sha,
+            'approvedChangesCount': 61,
+            'metadataDeletionsCount': 31,
+            'preservedStaffChairsCount': 15,
+            'preservedCustomerChairsCount': 15,
+            'preservedQuartzBackingBlocks': 140,
+        },
+        'qualification': {
+            'nativeBdsVerified': False,
+            'mapGridCoverageQualified': False,
+            'runtimePipelineWired': False,
+            'activeConfigPromoted': False,
+        },
+        'emptyValidation': validation['emptyValidation'],
+        'fixtures': validation['fixtures'],
+        'remodelDiffSummary': remodel_receipt['diffCounts'] if remodel_receipt and 'diffCounts' in remodel_receipt else {
+            'totalModified': 61,
+            'replacedWithAir': 57,
+            'replacedWithQuartz': 4,
+            'obsoleteMetadataDeleted': 31,
+        },
+    }
+    return manifest
+

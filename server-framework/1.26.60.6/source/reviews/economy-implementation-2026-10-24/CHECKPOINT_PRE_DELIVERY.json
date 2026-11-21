@@ -1,0 +1,299 @@
+{
+  "objective": "Approved complete economy addon; offload heavy work to Antigravity",
+  "approval": "User: ok go ahead with the implementation plan. offload to antigravity",
+  "plan": "docs/server/BEDROCK_ECONOMY_IMPLEMENTATION_PLAN.md revision2",
+  "integrated": "MainACTIVEcandidate andall6archivesbuilt; core41/runtime15/bank16/gameplay69/packaging21+foundation21 passed earlier checks. Latestsourceincludesgrosssales/adminaudit/proximitythrottle/blocked-reviewintermediate, so finalstrict/test/build rerunrequired. LaststrictcompileFAIL interim adminblockedstubTSnarrowing; worker9fad correctionpending, no finalpassclaim.",
+  "independent_checks": "Strict combined TS passes; core41, runtime15, gameplay preliminary23, packaging foundation21, harness20. Bedrock third probe PASS actual bank load/size/placement-call plus modules/forms/dp/customcommand cheats=false; no content errors.",
+  "blockers_and_findings": [
+    "BAprotocol corrected and actual14regressionsPASS including forged player-source external-hook rejection; external #2/#4/#6 vendor hooks still unverified, no fabricated automatic awards.",
+    "UIworker7986d8ef8a70 failed RunCommand permission after source writes; partial source manually recovered, independentstrictcompile passed with exportedMinecraftInventory correction. No worker execution success claim.",
+    "Runtime proposals manually integrated afterreview; coordinator unifiedidentitykeys, correctedrunner paths/sharedmock, hardenedstorageindexvalidation andUTF8count, addedfullfootprintsurvey/actor-boundplacementtokens.",
+    "Bank original preserved. Strict recoveredcandidate neededrequiredrootorigin restored separately. Diagnosticnormalizedcandidatee572d384b4d7a72a5527d0adaa2b883e446587729bdf7c2912fbfebbd0f3cfbe BDS loads33x32x37/placementcallaccepted; zeroerrors, source Java tail proofPASS. Sourceworldblock/statecomparison39064/39072, eightdifferences retained explicitly; not exactparity.",
+    "Packaging correctedproposal5c3905971361 staged notintegrated; native-export-only gate needs honest reconstructedprovenance alternative if source proofs suffice; strictNBTEOF/limits needreview; no permissionbroadening.",
+    "Standalone nativeexportproposal50b084ec3749 NOTintegrated: wrongbudgetkeys, LevelDBmethodnames, Dockerentrypoint, blockingreadtimeout andcleanupownership defects. No test run for it.",
+    "Thirdpartycompatibilitylock regenerated from original9archives17manifests; runtimefullstackteststillpending. BetaAPIs explicitlyapproved; no livechanges.",
+    "Teller/display/sign/layout registration andfullbanktests remain; generatedlayout notyetpromoted, maininert.",
+    "Original userServerMilestones neverenabled/modified. Companion stillneedsrealBAproof; external voice/claim/repulsion hooks unverified, no fabricated completion.",
+    "Authenticated multiplayer/controller/touch/itemfidelity/hazard checks stillneeded. Wholepacknotcomplete."
+  ],
+  "workers": [
+    {
+      "id": "c504a0a31eb2",
+      "state": "succeeded",
+      "model": "gemini-3.8-flash-high",
+      "effort": "high",
+      "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/c504a0a31eb2",
+      "usage": {
+        "input_tokens": 738758,
+        "output_tokens": 127869,
+        "thinking_tokens": 71474,
+        "cache_read_tokens": 20706276,
+        "total_tokens": 866627
+      }
+    },
+    {
+      "id": "576be47cdbd3",
+      "state": "succeeded",
+      "model": "gemini-3.8-flash-high",
+      "effort": "high",
+      "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/576be47cdbd3",
+      "usage": {
+        "input_tokens": 310161,
+        "output_tokens": 67459,
+        "thinking_tokens": 25138,
+        "cache_read_tokens": 5593166,
+        "total_tokens": 377620
+      }
+    },
+    {
+      "id": "420eb6ad2a7a",
+      "state": "succeeded",
+      "model": "gemini-3.8-flash-high",
+      "effort": "high",
+      "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/420eb6ad2a7a",
+      "usage": {
+        "input_tokens": 202887,
+        "output_tokens": 82847,
+        "thinking_tokens": 36005,
+        "cache_read_tokens": 2678207,
+        "total_tokens": 285734
+      }
+    },
+    {
+      "id": "4359054c5c97",
+      "state": "failed",
+      "model": "gemini-3.8-flash-high",
+      "effort": "high",
+      "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/4359054c5c97",
+      "error": "Antigravity result rejected: permission_denied",
+      "usage": {
+        "input_tokens": 24379,
+        "output_tokens": 1416,
+        "thinking_tokens": 1194,
+        "cache_read_tokens": 34235,
+        "total_tokens": 25795
+      }
+    },
+    {
+      "id": "7749b6dafdab",
+      "state": "failed",
+      "model": "gemini-3.8-flash-high",
+      "effort": "high",
+      "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/7749b6dafdab",
+      "error": "Required response evidence is missing",
+      "usage": {
+        "input_tokens": 12431,
+        "output_tokens": 26681,
+        "thinking_tokens": 19925,
+        "cache_read_tokens": 0,
+        "total_tokens": 39112
+      }
+    },
+    {
+      "id": "2eacd046344c",
+      "state": "succeeded",
+      "model": "gemini-3.8-flash-high",
+      "effort": "high",
+      "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/2eacd046344c"
+    },
+    {
+      "id": "c9d149525116",
+      "state": "succeeded",
+      "model": "gemini-3.8-flash-high",
+      "effort": "high",
+      "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/c9d149525116"
+    },
+    {
+      "id": "86648a0090c8",
+      "state": "failed",
+      "model": "gemini-3.8-flash-high",
+      "effort": "high",
+      "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/86648a0090c8",
+      "error": "Antigravity result rejected: permission_denied"
+    },
+    {
+      "id": "791b24b8ad7f",
+      "state": "succeeded",
+      "model": "gemini-3.8-flash-high",
+      "effort": "high",
+      "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/791b24b8ad7f"
+    },
+    {
+      "id": "a724d6fa2819",
+      "state": "succeeded",
+      "model": "gemini-3.8-flash-high",
+      "effort": "high"
+    },
+    {
+      "id": "7091dc15d901",
+      "state": "succeeded",
+      "model": "gemini-3.8-flash-high",
+      "effort": "high"
+    },
+    {
+      "id": "218f8dccece6",
+      "state": "succeeded",
+      "model": "gemini-3.8-flash-high",
+      "effort": "high"
+    },
+    {
+      "id": "11ab121b8bed",
+      "state": "succeeded",
+      "model": "gemini-3.8-flash-high",
+      "effort": "high",
+      "objective": "Final bounded core safety correction; not integrated",
+      "disposition": "Superseded core candidate, not integrated directly"
+    },
+    {
+      "model": "gemini-3.8-flash-high",
+      "effort": "high",
+      "id": "3fe9f1e6c245",
+      "state": "succeeded",
+      "disposition": "Parser/recovery output reviewed; omitted requiredrootorigin, canonical normalization independently BDSprobed separately"
+    },
+    {
+      "model": "gemini-3.8-flash-high",
+      "effort": "high",
+      "id": "2eb5bb922bc4",
+      "state": "failed",
+      "error": "ReadFile permission",
+      "disposition": "No source output"
+    },
+    {
+      "model": "gemini-3.8-flash-high",
+      "effort": "high",
+      "id": "7986d8ef8a70",
+      "state": "failed",
+      "error": "RunCommand permission",
+      "disposition": "Partialsource manuallysalvaged/strictcompile+23preliminarytests"
+    },
+    {
+      "model": "gemini-3.8-flash-high",
+      "effort": "high",
+      "id": "ad0c2f8770be",
+      "state": "failed",
+      "error": "Snapshot race prelaunch"
+    },
+    {
+      "model": "gemini-3.8-flash-high",
+      "effort": "high",
+      "id": "3d8601edaf47",
+      "state": "succeeded",
+      "disposition": "Core integrated and independent41PASS"
+    },
+    {
+      "model": "gemini-3.8-flash-high",
+      "effort": "high",
+      "id": "f138db823687",
+      "state": "failed",
+      "error": "reported_permission_failure",
+      "disposition": "FullJSONproposalrecovered, brokenAPIusage withheld/superseded"
+    },
+    {
+      "model": "gemini-3.8-flash-high",
+      "effort": "high",
+      "id": "69510792aa4a",
+      "state": "failed",
+      "error": "EditFile permission",
+      "disposition": "No accepted changes"
+    },
+    {
+      "model": "gemini-3.8-flash-high",
+      "effort": "high",
+      "id": "50b084ec3749",
+      "state": "succeeded",
+      "disposition": "Nativeexportproposalunsafe, withheld"
+    },
+    {
+      "model": "gemini-3.8-flash-high",
+      "effort": "high",
+      "id": "d35c33a66244",
+      "state": "succeeded",
+      "disposition": "Adapterproposal integrated with coordinatorcorrections"
+    },
+    {
+      "model": "gemini-3.8-flash-high",
+      "effort": "high",
+      "id": "8a1fc96853f8",
+      "state": "succeeded",
+      "disposition": "Bank/platformproposal integrated; semantic fixes assignedb7andparent"
+    },
+    {
+      "model": "gemini-3.8-flash-high",
+      "effort": "high",
+      "id": "5c3905971361",
+      "state": "succeeded",
+      "disposition": "Packagingproposal stagedpendingreview"
+    },
+    {
+      "model": "gemini-3.8-flash-high",
+      "effort": "high",
+      "id": "c4ef683ec9ea",
+      "state": "succeeded",
+      "disposition": "Runtime actualtestproposal integrated; independent15PASS aftercoordinatorfixes"
+    },
+    {
+      "model": "gemini-3.8-flash-high",
+      "effort": "high",
+      "id": "b7c5efe1bd90",
+      "state": "succeeded",
+      "disposition": "Bank sourceproposal integrated; strictcompilePASS, coordinatorfullsurveyfix"
+    },
+    {
+      "model": "gemini-3.8-flash-high",
+      "effort": "high",
+      "id": "77e5655ee7ce",
+      "state": "succeeded",
+      "disposition": "Returned proposal, not reviewed/integrated before user pause"
+    }
+  ],
+  "reconciled_at_utc": "2026-10-24T13:41:18.776382+00:00",
+  "beta_approval": "Explicit user approval: ok go ahead and use beta apis; see BETA_APPROVAL.json. No live install authorized.",
+  "bds_budget_automated_seconds": 241.14,
+  "user_pause": {
+    "instruction": "stop for a sec",
+    "state": "resumed",
+    "at_utc": "2026-10-24T09:54:10.678804+00:00",
+    "resumed_by": "Continue",
+    "resumed_at_utc": "2026-10-24T09:55:07.444786+00:00"
+  },
+  "pause_checkpoint": "All own workers terminal; no economy worker or BDS run left active. Core41/runtime15/preliminarygameplay23 independentlyPASS; combinedstrictTS passes. Gameplay modules recovered and integrated, main still inert. Bank runtime corrections/full-footprint survey integrated. Packaging proposal staged, codec prefix copied to tools/packaging/nbt_codec.py; bank preparation task NOT dispatched (tool source syntax errors). No release artifact or live install. No completion notification.",
+  "resume_next_actions": [
+    "Final exact candidate full-stack BDS boot plus bounded80s observation running in disposable root fullstack-final; no live deployment.",
+    "Record actual receipt/budget/cleanup; update handoff and deliver candidate with explicit real-client/vendor gates."
+  ],
+  "current_workers": [
+    {
+      "id": "9fad534d76b2",
+      "state": "failed",
+      "model": "gemini-3.8-flash-high",
+      "effort": "high",
+      "disposition": "Bridge result classification failed; full proposal recovered/reviewed/corrected, coordinator independently passed16form tests."
+    },
+    {
+      "id": "89160e4075c9",
+      "state": "succeeded",
+      "model": "gemini-3.8-flash-high",
+      "effort": "high",
+      "disposition": "Tool-free review no blockers; bounded findings accepted, blanket exploit-free and tests-verified claims rejected."
+    }
+  ],
+  "beta_runtime_evidence": "ECONOMY_BETA_BDS_1.json PASS, actualarchiveSHA cc5d68b556e2f76ef8d6cae0f67f85ef794bef545f024f4520a43a07e94f05f3; later sourcechangesnotcoveredbythatboot yet",
+  "compatibility_blocker": "OriginalLandClaim4.0failsunsupportedbetaAPIdeps; userContinue authorized proposeddisposablecopy two-fieldretarget. FULL_STACK_RETARGET_BDS_1.json PASS/noerrors withbeta2.11/ui2.3; originalarchivesunchanged. Actualclientclaim/protectionstillunverified.",
+  "final_remaining": "Final BDS observation running. Actual client qualification and automatic vendor milestones #2/#4/#6 remain unproven. Candidate only; no completion notification.",
+  "final_automated_checks": {
+    "core": 41,
+    "runtime": 16,
+    "bank": 16,
+    "gameplay": 86,
+    "strict_packaging": 21,
+    "foundation_packaging": 21,
+    "total": 201,
+    "status": "PASS",
+    "evidence": "ALL_AUTOMATED_TESTS_FINAL.log",
+    "strict_typescript": "PASS",
+    "harness_selftests": 20,
+    "fullstack_selftests": 7
+  },
+  "final_candidate_archive_sha256": "042e902ba9e6bc7dd9acf57ed827040d447a034ab58434fd4d5d82a66f5df67f"
+}

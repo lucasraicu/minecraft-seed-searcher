@@ -1,0 +1,23 @@
+{
+	"format_version": "1.10.0",
+	"render_controllers": {
+		"controller.render.pntmc_ambient_watch": {
+			"arrays": {
+				"textures": {
+					"Array.ambient_skins": [
+						"Texture.tex1",
+						"Texture.tex3",
+						"Texture.tex7",
+						"Texture.tex8",
+						"Texture.tex9"
+					]
+				}
+			},
+			"geometry": "Geometry.default",
+			"materials": [{ "*": "Material.default" }],
+			"textures": [
+				"Array.ambient_skins[math.clamp(query.property('pntmc:skin_slot'), 0, 4)]"
+			]
+		}
+	}
+}

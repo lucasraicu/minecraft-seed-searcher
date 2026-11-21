@@ -25,6 +25,8 @@ RECEIPT_PREFIX = "[ECONOMY_RECEIPT]"
 DEFAULT_BUDGET_FILE = "/tmp/bds_aggregate_budget.json"
 MAX_AUTOMATED_BUDGET_SEC = 1800.0
 MAX_SOAK_BUDGET_SEC = 900.0
+APPROVED_CAMPAIGN_ID = "storage-native-profiling-2026-10-26"
+APPROVED_CAMPAIGN_CAP_SEC = 6000.0
 SUBPROCESS_TIMEOUT_SEC = 20.0
 
 
@@ -174,15 +176,22 @@ def load_budget(budget_file: str) -> dict:
     return data
 
 
-def check_budget_available(category: str = "automated", budget_file: str = DEFAULT_BUDGET_FILE, reserve_sec: float = 0.0) -> None:
+def check_budget_available(category: str = "automated", budget_file: str = DEFAULT_BUDGET_FILE, reserve_sec: float = 0.0, campaign_id: str = None) -> None:
     data = load_budget(budget_file)
     used = data[f"{category}_used_sec"]
-    cap = MAX_SOAK_BUDGET_SEC if category == "soak" else MAX_AUTOMATED_BUDGET_SEC
+    if campaign_id is not None:
+        if campaign_id != APPROVED_CAMPAIGN_ID:
+            raise ValueError(f"Unapproved campaign ID: {campaign_id}")
+        if category != "automated":
+            raise ValueError(f"Campaign amendment requires automated category; category bypass rejected: {category}")
+        cap = APPROVED_CAMPAIGN_CAP_SEC
+    else:
+        cap = MAX_SOAK_BUDGET_SEC if category == "soak" else MAX_AUTOMATED_BUDGET_SEC
     if used >= cap or used + reserve_sec > cap:
         raise RuntimeError(f"Insufficient aggregate budget for {category}: {used:.2f}s used, {reserve_sec:.2f}s reserved, {cap:.2f}s cap")
 
 
-def record_budget_charge(charge_sec: float, category: str = "automated", budget_file: str = DEFAULT_BUDGET_FILE) -> dict:
+def record_budget_charge(charge_sec: float, category: str = "automated", budget_file: str = DEFAULT_BUDGET_FILE, campaign_id: str = None) -> dict:
     bp = pathlib.Path(budget_file)
     bp.parent.mkdir(parents=True, exist_ok=True)
     data = load_budget(budget_file)
@@ -190,26 +199,39 @@ def record_budget_charge(charge_sec: float, category: str = "automated", budget_
         raise ValueError("Invalid budget charge")
     prev_used = float(data.get(f"{category}_used_sec", 0.0))
     new_used = round(prev_used + charge_sec, 2)
-    cap = MAX_SOAK_BUDGET_SEC if category == "soak" else MAX_AUTOMATED_BUDGET_SEC
+    if campaign_id is not None:
+        if campaign_id != APPROVED_CAMPAIGN_ID:
+            raise ValueError(f"Unapproved campaign ID: {campaign_id}")
+        if category != "automated":
+            raise ValueError(f"Campaign amendment requires automated category; category bypass rejected: {category}")
+        cap = APPROVED_CAMPAIGN_CAP_SEC
+    else:
+        cap = MAX_SOAK_BUDGET_SEC if category == "soak" else MAX_AUTOMATED_BUDGET_SEC
     data[f"{category}_used_sec"] = new_used
-    data.setdefault("runs", []).append({
+    run_entry = {
         "timestamp": time.time(),
         "category": category,
         "charged_sec": round(charge_sec, 2),
         "cumulative_sec": new_used,
         "cap_sec": cap,
-    })
+    }
+    if campaign_id is not None:
+        run_entry["campaign_id"] = campaign_id
+    data.setdefault("runs", []).append(run_entry)
     tmp = bp.with_name(bp.name + "." + uuid.uuid4().hex + ".tmp")
     tmp.write_text(json.dumps(data, indent=2))
     os.replace(tmp, bp)
     exceeded = new_used > cap
-    return {
+    res = {
         "category": category,
         "charged_sec": round(charge_sec, 2),
         "cumulative_sec": new_used,
         "cap_sec": cap,
         "exceeded": exceeded,
     }
+    if campaign_id is not None:
+        res["campaign_id"] = campaign_id
+    return res
 
 
 def setup_staging(root_path: pathlib.Path, probe_js_path: pathlib.Path, bank_path: pathlib.Path = None):
@@ -287,13 +309,13 @@ def validate_receipt(receipt: dict) -> list:
     return errors
 
 
-def run_bds_harness(root_path: pathlib.Path, bank_path: pathlib.Path, timeout_sec: int, probe_js_path: pathlib.Path, category: str = "automated", budget_file: str = DEFAULT_BUDGET_FILE):
+def run_bds_harness(root_path: pathlib.Path, bank_path: pathlib.Path, timeout_sec: int, probe_js_path: pathlib.Path, category: str = "automated", budget_file: str = DEFAULT_BUDGET_FILE, campaign_id: str = None, artifact_collector=None, interactive_console: bool = False):
     if timeout_sec > 120:
         raise ValueError(f"Timeout cannot exceed 120 seconds, got {timeout_sec}")
     if timeout_sec <= 0:
         raise ValueError(f"Timeout must be positive, got {timeout_sec}")
 
-    check_budget_available(category, budget_file, reserve_sec=timeout_sec + 140)
+    check_budget_available(category, budget_file, reserve_sec=timeout_sec + 140, campaign_id=campaign_id)
     start_time = time.time()
     run_id = uuid.uuid4().hex[:12]
     container_name = f"bds-econ-test-{run_id}"
@@ -330,6 +352,9 @@ def run_bds_harness(root_path: pathlib.Path, bank_path: pathlib.Path, timeout_se
         IMAGE_NAME,
         "-c", cmd_entry,
     ]
+
+    if interactive_console:
+        docker_run_cmd.insert(2, '-i')
 
     try:
         image_info = inspect_docker_image(IMAGE_NAME, EXPECTED_IMAGE_PREFIX)
@@ -369,6 +394,11 @@ def run_bds_harness(root_path: pathlib.Path, bank_path: pathlib.Path, timeout_se
                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=SUBPROCESS_TIMEOUT_SEC,
             )
             if chk.returncode == 0 and chk.stdout.strip() == label_id:
+                if artifact_collector is not None:
+                    try:
+                        artifact_collector(container_name)
+                    except Exception as artifact_error:
+                        all_errors.append(f"artifact_collection_failed: {artifact_error}")
                 subprocess.run(["docker", "stop", "-t", "5", container_name], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=SUBPROCESS_TIMEOUT_SEC)
                 subprocess.run(["docker", "rm", "-f", container_name], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=SUBPROCESS_TIMEOUT_SEC)
             else:
@@ -377,7 +407,7 @@ def run_bds_harness(root_path: pathlib.Path, bank_path: pathlib.Path, timeout_se
             all_errors.append(f"owned_container_cleanup_failed: {cleanup_error}")
 
         elapsed = max(round(time.time() - start_time, 2), 0.1)
-        budget_rec = record_budget_charge(elapsed, category=category, budget_file=budget_file)
+        budget_rec = record_budget_charge(elapsed, category=category, budget_file=budget_file, campaign_id=campaign_id)
         if budget_rec.get("exceeded"):
             all_errors.append(f"aggregate_budget_exceeded: {budget_rec['cumulative_sec']}s > {budget_rec['cap_sec']}s")
 
@@ -583,6 +613,53 @@ class HarnessSelfTest(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 check_budget_available(budget_file=str(bfile), reserve_sec=200)
 
+    def test_campaign_budget_amendment_approved(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmpdir:
+            bfile = pathlib.Path(tmpdir) / "budget.json"
+            # Prior usage 2000s exceeds normal 1800s cap
+            record_budget_charge(2000.0, category="automated", budget_file=str(bfile), campaign_id=APPROVED_CAMPAIGN_ID)
+            # Reservation of 260s should succeed with approved campaign ID (2000 + 260 = 2260 <= 6000)
+            check_budget_available(category="automated", budget_file=str(bfile), reserve_sec=260.0, campaign_id=APPROVED_CAMPAIGN_ID)
+            # Normal check without campaign_id must fail closed
+            with self.assertRaises(RuntimeError):
+                check_budget_available(category="automated", budget_file=str(bfile), reserve_sec=260.0)
+            # Charge of 500s succeeds under approved campaign ID
+            res = record_budget_charge(500.0, category="automated", budget_file=str(bfile), campaign_id=APPROVED_CAMPAIGN_ID)
+            self.assertEqual(res["cap_sec"], 6000.0)
+            self.assertEqual(res["cumulative_sec"], 2500.0)
+            self.assertFalse(res["exceeded"])
+            self.assertEqual(res["campaign_id"], APPROVED_CAMPAIGN_ID)
+
+    def test_campaign_budget_unapproved_id_fails_closed(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmpdir:
+            bfile = pathlib.Path(tmpdir) / "budget.json"
+            with self.assertRaises(ValueError):
+                check_budget_available(budget_file=str(bfile), campaign_id="unapproved-campaign-id")
+            with self.assertRaises(ValueError):
+                record_budget_charge(10.0, budget_file=str(bfile), campaign_id="unapproved-campaign-id")
+
+    def test_campaign_budget_category_bypass_rejected(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmpdir:
+            bfile = pathlib.Path(tmpdir) / "budget.json"
+            with self.assertRaises(ValueError):
+                check_budget_available(category="soak", budget_file=str(bfile), campaign_id=APPROVED_CAMPAIGN_ID)
+            with self.assertRaises(ValueError):
+                record_budget_charge(10.0, category="soak", budget_file=str(bfile), campaign_id=APPROVED_CAMPAIGN_ID)
+
+    def test_campaign_default_cap_retained_when_omitted(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmpdir:
+            bfile = pathlib.Path(tmpdir) / "budget.json"
+            res = record_budget_charge(100.0, category="automated", budget_file=str(bfile))
+            self.assertEqual(res["cap_sec"], 1800.0)
+            self.assertNotIn("campaign_id", res)
+            record_budget_charge(1700.0, category="automated", budget_file=str(bfile))
+            with self.assertRaises(RuntimeError):
+                check_budget_available(category="automated", budget_file=str(bfile), reserve_sec=10.0)
+
     def test_subprocess_limits(self):
         self.assertLessEqual(SUBPROCESS_TIMEOUT_SEC, 20.0)
         run_cmd = [
@@ -604,6 +681,7 @@ def main():
     parser.add_argument("--timeout", type=int, default=90, help="Timeout in seconds (default 90, max 120)")
     parser.add_argument("--category", type=str, default="automated", choices=["automated", "soak"], help="Budget category")
     parser.add_argument("--budget-file", type=str, default=DEFAULT_BUDGET_FILE, help="Path to aggregate budget file")
+    parser.add_argument("--campaign-id", type=str, default=None, help="Approved campaign ID for authorized budget amendment")
 
     args = parser.parse_args()
     if args.self_test:
@@ -633,7 +711,7 @@ def main():
         validated_root = validate_disposable_root(args.root)
         bank_p = pathlib.Path(args.bank) if args.bank else None
         with GlobalBDSLock():
-            result = run_bds_harness(validated_root, bank_p, args.timeout, probe_js_path, category=args.category, budget_file=args.budget_file)
+            result = run_bds_harness(validated_root, bank_p, args.timeout, probe_js_path, category=args.category, budget_file=args.budget_file, campaign_id=args.campaign_id)
             print(json.dumps(result, indent=2))
             sys.exit(0 if result["status"] == "PASS" else 1)
     except Exception as e:

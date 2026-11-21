@@ -1,0 +1,28 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "BedrockAdvancements Resources",
+    "description": "Java Edition advancements for Bedrock - resources.\nBy myGen - bedrockadvancements.com",
+    "uuid": "c7d8e9f1-4a5b-6c2d-3e4f-9a8b7c6d5e4f",
+    "version": [2, 0, 6],
+    "min_engine_version": [1, 26, 0]
+  },
+  "modules": [
+    {
+      "description": "BedrockAdvancements resources",
+      "type": "resources",
+      "uuid": "e8f9a1b2-5c6d-3e4f-7a8b-9c1d2e3f4a5b",
+      "version": [2, 0, 6]
+    }
+  ],
+  "capabilities": ["pbr"],
+  "dependencies": [
+    { "uuid": "b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c", "version": [2, 0, 6] }
+  ],
+  "metadata": {
+    "authors": ["Rob 'myGen' Hall"],
+    "license": "All rights reserved",
+    "url": "https://bedrockadvancements.com",
+    "product_type": "addon"
+  }
+}

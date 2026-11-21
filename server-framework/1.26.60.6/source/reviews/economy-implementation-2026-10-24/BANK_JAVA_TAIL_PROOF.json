@@ -1,0 +1,5 @@
+{
+  "exit_code": 0,
+  "stdout": "{\"chunk\": [14, 18], \"target\": [231, 78, 290], \"matches\": [{\"position\": [231, 78, 290], \"id\": \"minecraft:shulker_box\"}], \"status\": \"PASS\"}\n",
+  "stderr": ""
+}

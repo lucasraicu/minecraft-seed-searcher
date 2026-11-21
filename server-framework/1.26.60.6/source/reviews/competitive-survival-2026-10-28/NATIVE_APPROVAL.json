@@ -1,0 +1,1487 @@
+{
+  "approved": true,
+  "approvalEvidence": "User: carry out this plan and only come back when finished; no Gemini workers, you do the whole implementation. Direct Codex, existing scope and stop conditions retained.",
+  "campaignId": "competitive-survival-2026-10-28",
+  "baselineUsedSeconds": 6176.05,
+  "aggregateCeilingSeconds": 15000,
+  "maximumRuns": 176,
+  "maximumRunSecondsIncludingShutdown": 45,
+  "maximumAdditionalChargedSeconds": 8691.59,
+  "cleanupReserveSeconds": 140,
+  "usedRuns": 174,
+  "chargedSeconds": 8224.65,
+  "attempts": [
+    {
+      "phase": "capabilities",
+      "status": "FAIL",
+      "chargedSeconds": 10.42,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-capabilities-d03cd027"
+    },
+    {
+      "phase": "capabilities",
+      "status": "FAIL",
+      "chargedSeconds": 15.82,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-capabilities-1944b7c3"
+    },
+    {
+      "phase": "capabilities",
+      "status": "FAIL",
+      "chargedSeconds": 15.86,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-capabilities-e2877c7f"
+    },
+    {
+      "phase": "solutions",
+      "status": "PASS",
+      "chargedSeconds": 11.49,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-solutions-a311f54d"
+    },
+    {
+      "phase": "knockout",
+      "status": "FAIL",
+      "chargedSeconds": 13.7,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-knockout-7b6fa372"
+    },
+    {
+      "phase": "bank_setup",
+      "status": "PASS",
+      "chargedSeconds": 21.51,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-bank_setup-c04fb0b8"
+    },
+    {
+      "phase": "bank_setup_fixture",
+      "status": "PASS",
+      "chargedSeconds": 21.55,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-bank_setup_fixture-05bd1aa2"
+    },
+    {
+      "phase": "knockout_buffer",
+      "status": "FAIL",
+      "chargedSeconds": 12.67,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-knockout_buffer-b9a1c425"
+    },
+    {
+      "phase": "shelf_rotation",
+      "status": "PASS",
+      "chargedSeconds": 15.88,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-shelf_rotation-ddb02c39"
+    },
+    {
+      "phase": "bank_setup_shelves",
+      "status": "FAIL",
+      "chargedSeconds": 21.5,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-bank_setup_shelves-6daf64ac"
+    },
+    {
+      "phase": "bank_setup_shelves",
+      "status": "FAIL",
+      "chargedSeconds": 21.44,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-bank_setup_shelves-b5d00040"
+    },
+    {
+      "phase": "bank_setup_shelves",
+      "status": "FAIL",
+      "chargedSeconds": 21.4,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-bank_setup_shelves-e745a327"
+    },
+    {
+      "phase": "bank_setup_shelves",
+      "status": "FAIL",
+      "chargedSeconds": 34.89,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-bank_setup_shelves-ffbefda2"
+    },
+    {
+      "phase": "bank_setup_shelves",
+      "status": "FAIL",
+      "chargedSeconds": 33.51,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-bank_setup_shelves-1f0142b2"
+    },
+    {
+      "phase": "bank_setup_40",
+      "status": "PASS",
+      "chargedSeconds": 35.78,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-bank_setup_40-352e7797"
+    },
+    {
+      "phase": "bank_setup_capture",
+      "status": "PASS",
+      "chargedSeconds": 36.49,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-bank_setup_capture-568f755e"
+    },
+    {
+      "phase": "bank_setup_shelf_restore",
+      "status": "FAIL",
+      "chargedSeconds": 35.8,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-bank_setup_shelf_restore-199a777c"
+    },
+    {
+      "phase": "bank_setup_shelf_restore",
+      "status": "PASS",
+      "chargedSeconds": 31.88,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-bank_setup_shelf_restore-2923a22e"
+    },
+    {
+      "phase": "competitive_market_capture",
+      "status": "FAIL",
+      "chargedSeconds": 19.5,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_market_capture-a427bb88",
+      "sourceManifestSha256": "a677369c42ced305ddf6c6afbb786f0bdafe6e12765a5a2de908bfebd6b3470b"
+    },
+    {
+      "phase": "competitive_market_capture",
+      "status": "FAIL",
+      "chargedSeconds": 19.64,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_market_capture-a50d9b2f",
+      "sourceManifestSha256": "aae6105173e7eef6cccbe7d04ad18622475133aa7e7e9913345e66a4d18cc273"
+    },
+    {
+      "phase": "competitive_market_capture",
+      "status": "FAIL",
+      "chargedSeconds": 19.4,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_market_capture-2a3ded4c",
+      "sourceManifestSha256": "d71623536c40615fcb9f8d1edc46fc899f7deb82ec8f67c2d5e71dc23a001426"
+    },
+    {
+      "phase": "competitive_market_capture",
+      "status": "PASS",
+      "chargedSeconds": 26.24,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_market_capture-88535aa6",
+      "sourceManifestSha256": "bfc75717f43e9e2e99b37a6f02d71b15d149952004eb2bf55c1530159e740166"
+    },
+    {
+      "phase": "competitive_market_restore",
+      "status": "PASS",
+      "chargedSeconds": 19.26,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_market_restore-0d655672",
+      "sourceManifestSha256": "da9918a394985bf3d2b5ddb32fd791a8c2ef46668398780075b52f6acce884d5"
+    },
+    {
+      "phase": "competitive_shelf_capture",
+      "status": "PASS",
+      "chargedSeconds": 34.86,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_shelf_capture-33f23f3b",
+      "sourceManifestSha256": "a577fe4d15f93bb4b2e84cb0bb1a9898ae451f0e5dbe951b5254eb55ffcd7694"
+    },
+    {
+      "phase": "competitive_shelf_restore",
+      "status": "PASS",
+      "chargedSeconds": 21.45,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_shelf_restore-f631be77",
+      "sourceManifestSha256": "891dcc0394acffbcd8b6f94c3df03ff1d433afdf2e48efc04275f42305c293cb"
+    },
+    {
+      "phase": "competitive_policy_capture",
+      "status": "FAIL",
+      "chargedSeconds": 27.12,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_policy_capture-7d441705",
+      "sourceManifestSha256": "d01a0b1fa1626597d78174427a386944612823b1da0a5679b141b127a5daf89a"
+    },
+    {
+      "phase": "competitive_policy_capture",
+      "status": "PASS",
+      "chargedSeconds": 36.01,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_policy_capture-844d0397",
+      "sourceManifestSha256": "da521c5dfe01d6d8b7161531cb4e3aa4bd62f5e30d1e7c66726308950cf99051"
+    },
+    {
+      "phase": "competitive_policy_restore",
+      "status": "PASS",
+      "chargedSeconds": 19.37,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_policy_restore-0bb62a98",
+      "sourceManifestSha256": "91d1c841757c1279c27d065b976c1e76c54c2f370ce6a3c178f509fa28c83eeb"
+    },
+    {
+      "phase": "bank_setup_capture",
+      "status": "PASS",
+      "chargedSeconds": 32.94,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-bank_setup_capture-75204f62"
+    },
+    {
+      "phase": "competitive_arena_ranked1v1_capture",
+      "status": "PASS",
+      "chargedSeconds": 60.23,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_ranked1v1_capture-acb74170",
+      "sourceManifestSha256": "3553bd8a1ad8c22c376398e3a41669483252a1ad0d5e9d80aedb1bf3fe798c90"
+    },
+    {
+      "phase": "competitive_arena_ranked2v2_capture",
+      "status": "PASS",
+      "chargedSeconds": 63.56,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_ranked2v2_capture-6e712d50",
+      "sourceManifestSha256": "666550462a3a02fab6480e157a80d3eaeae3381bc1986b5fb1d7db81de95ca24"
+    },
+    {
+      "phase": "competitive_arena_casual1v1_capture",
+      "status": "PASS",
+      "chargedSeconds": 70.12,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_casual1v1_capture-aedfcc79",
+      "sourceManifestSha256": "a3cb77775faee18087462e22400e66b0ac831b96237030a545f6c112d15fc083"
+    },
+    {
+      "phase": "competitive_arena_casual2v2_capture",
+      "status": "FAIL",
+      "chargedSeconds": 67.98,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_casual2v2_capture-ff36f6b9",
+      "sourceManifestSha256": "26de5b49e2ffd5267f0ea687e295d3b7d189245c9a4c13330b5d3cbbc7278f3d"
+    },
+    {
+      "phase": "competitive_arena_casual1v1_capture",
+      "status": "PASS",
+      "chargedSeconds": 70.52,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_casual1v1_capture-b98b96aa",
+      "sourceManifestSha256": "4d8c3434b4e90b3a476d8e3e9c1b0c1a22dc6ce3e15aa613d0caf4d94b9adda0"
+    },
+    {
+      "phase": "competitive_arena_casual2v2_capture",
+      "status": "PASS",
+      "chargedSeconds": 78.12,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_casual2v2_capture-51e069fc",
+      "sourceManifestSha256": "3988fbca470ab13063572aa1bd40e3c9af2c11c89b9d2f236fcc647154b45fca"
+    },
+    {
+      "phase": "competitive_arena_ranked1v1_capture",
+      "status": "PASS",
+      "chargedSeconds": 62.89,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_ranked1v1_capture-3483f20e",
+      "sourceManifestSha256": "b901b091cb4f48f21c0929a397fefdc828d8afaa69e96034173c436f532d4ea1"
+    },
+    {
+      "phase": "competitive_arena_ranked2v2_capture",
+      "status": "PASS",
+      "chargedSeconds": 66.99,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_ranked2v2_capture-a1a36225",
+      "sourceManifestSha256": "4b607d001f7fc71db4a2936d7b6b0b4b2eb02c1d380449171492413fab8a82ab"
+    },
+    {
+      "phase": "competitive_arena_ffa_capture",
+      "status": "FAIL",
+      "chargedSeconds": 50.28,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_ffa_capture-3b900975",
+      "sourceManifestSha256": "e285026ab9b8f7f35e9f3006b91c5f644e7ede01ebd1ad8dc029d02b00edb52b"
+    },
+    {
+      "phase": "auction_capture",
+      "status": "PASS",
+      "chargedSeconds": 16.28,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-auction_capture-7cfe460f",
+      "sourceManifestSha256": "02b97e07397f287d6773fd1085a9ded4d95826b3049d6ef37d4f2c78fdd05cf0"
+    },
+    {
+      "phase": "auction_restore",
+      "status": "PASS",
+      "chargedSeconds": 16.97,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-auction_restore-1fcc7475",
+      "sourceManifestSha256": "0d014cea17de1db899b8bd3310fe9afcf208c79577a418abcc6cf49b2d35a823"
+    },
+    {
+      "phase": "competitive_arena_casual1v1_capture",
+      "status": "FAIL",
+      "chargedSeconds": 51.32,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_casual1v1_capture-6a659267",
+      "sourceManifestSha256": "5ae7e9404980c0e1046a021dc1fae28f25d90c46b652ff77dede075cf5a1f1c4"
+    },
+    {
+      "phase": "competitive_arena_casual1v1_capture",
+      "status": "FAIL",
+      "chargedSeconds": 51.42,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_casual1v1_capture-98b1ba62",
+      "sourceManifestSha256": "9011a61878125650401670a6dec05868756a3a045acad9ac4504b301f1513713"
+    },
+    {
+      "phase": "competitive_arena_casual1v1_capture",
+      "status": "FAIL",
+      "chargedSeconds": 92.2,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_casual1v1_capture-85af3da6",
+      "sourceManifestSha256": "d097f76b182543b9069e521741c7e51629fb31a46dbff32c3a022507e78636d5"
+    },
+    {
+      "phase": "competitive_arena_casual1v1_capture",
+      "status": "FAIL",
+      "chargedSeconds": 92.39,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_casual1v1_capture-9e4031db",
+      "sourceManifestSha256": "d097f76b182543b9069e521741c7e51629fb31a46dbff32c3a022507e78636d5"
+    },
+    {
+      "phase": "competitive_arena_casual1v1_capture",
+      "status": "FAIL",
+      "chargedSeconds": 95.49,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_casual1v1_capture-53098e2b",
+      "sourceManifestSha256": "e241f24e554a97bf74ad3dc12ecf28cc7e1ff52c15e5e8417a14a02209acdc5f"
+    },
+    {
+      "phase": "competitive_arena_casual1v1_capture",
+      "status": "PASS",
+      "chargedSeconds": 103.46,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_casual1v1_capture-77a45864",
+      "sourceManifestSha256": "62285b5d39806ad92055d1cc842d042023ad835644ff260b369c5fcb8aa68848"
+    },
+    {
+      "phase": "competitive_arena_casual2v2_capture",
+      "status": "PASS",
+      "chargedSeconds": 115.76,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_casual2v2_capture-4c6e180e",
+      "sourceManifestSha256": "460c9c643b08380400fbcec89b6f971d82c5c7f63da106274f2474e0cef2cdd9"
+    },
+    {
+      "phase": "competitive_arena_ranked1v1_capture",
+      "status": "PASS",
+      "chargedSeconds": 66.74,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_ranked1v1_capture-64b54c8e",
+      "sourceManifestSha256": "85f24a0785e7d1768c7dc3d74221bd2f968f1c036a4f18e21afdb3a148c4a110"
+    },
+    {
+      "phase": "competitive_arena_ranked2v2_capture",
+      "status": "PASS",
+      "chargedSeconds": 73.68,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_ranked2v2_capture-1ae7d837",
+      "sourceManifestSha256": "818fceb6f18ac8c2613e9fc1f70822eee7f05ef5076d70cbacc7e0ab32bf5905"
+    },
+    {
+      "phase": "competitive_arena_ffa_capture",
+      "status": "PASS",
+      "chargedSeconds": 121.11,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_ffa_capture-4bf16bf6",
+      "sourceManifestSha256": "d7e7c3169b2a6ba0c47517d2cdb3d1927f5c03e87df39b27d49044dfc6da3a1b"
+    },
+    {
+      "phase": "competitive_arena_restore",
+      "status": "PASS",
+      "chargedSeconds": 22.51,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_restore-91aaa654",
+      "sourceManifestSha256": "eaef25eda9318bc85713fd8bfa8dabe725a981ee45ce0d47121d6f3dfeaf8db2"
+    },
+    {
+      "phase": "bank_setup_capture",
+      "status": "PASS",
+      "chargedSeconds": 32.91,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-bank_setup_capture-9d6a47e1"
+    },
+    {
+      "phase": "competitive_market_capture",
+      "status": "PASS",
+      "chargedSeconds": 27.45,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_market_capture-6295f601",
+      "sourceManifestSha256": "6eddab0c2d4cd139fa3e8a6ec93eb67bebe143b43b796b37a64e43ebd174edda"
+    },
+    {
+      "phase": "competitive_market_restore",
+      "status": "PASS",
+      "chargedSeconds": 19.26,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_market_restore-4dff2782",
+      "sourceManifestSha256": "afd5e2d6f80fb8b74db2f3324d8d1c0b323816824d4c9a244092e3ce843ed502"
+    },
+    {
+      "phase": "competitive_shelf_capture",
+      "status": "PASS",
+      "chargedSeconds": 36.28,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_shelf_capture-8d962ed1",
+      "sourceManifestSha256": "8354315a2d21ea9f9092f8dc543ecd44425a7fe52cbd0c57dcac7988718cd7cf"
+    },
+    {
+      "phase": "competitive_shelf_restore",
+      "status": "PASS",
+      "chargedSeconds": 21.71,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_shelf_restore-a6f3a870",
+      "sourceManifestSha256": "6b9a21314d9a57167e238def5ad300862b496aa50c8f7cf48c9878eaffa7df02"
+    },
+    {
+      "phase": "competitive_policy_capture",
+      "status": "PASS",
+      "chargedSeconds": 37.14,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_policy_capture-91338087",
+      "sourceManifestSha256": "cc212ce8f88b03969e637a2c05eddc3d6f4c31a0f167010dbf557719936d1d89"
+    },
+    {
+      "phase": "competitive_policy_restore",
+      "status": "PASS",
+      "chargedSeconds": 19.27,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_policy_restore-4bdd4745",
+      "sourceManifestSha256": "3edbd6e8638dd7de75dfd65968d151672a4c2762302b2598e0af023c2806e684"
+    },
+    {
+      "phase": "release_capture",
+      "status": "PASS",
+      "chargedSeconds": 18.87,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-release_capture-ca8cfc56",
+      "sourceManifestSha256": "59be62967678ec8b703fd0dc3f461dcce8463b3b7225e442a08e3af19973bae0"
+    },
+    {
+      "phase": "release_restore",
+      "status": "PASS",
+      "chargedSeconds": 20.79,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-release_restore-e48508c4",
+      "sourceManifestSha256": "1d333cf60fc6ce334336be8e1ec751cdf7fc883139ad947669d83dc7127d2217"
+    },
+    {
+      "phase": "competitive_arena_casual1v1_capture",
+      "status": "PASS",
+      "chargedSeconds": 103.38,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_casual1v1_capture-7653ab3d",
+      "sourceManifestSha256": "038aa558c649e8edd379b867839e76ecaddb782549a0db0eef4e8cd58c2992ca"
+    },
+    {
+      "phase": "competitive_arena_casual2v2_capture",
+      "status": "PASS",
+      "chargedSeconds": 114.31,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_casual2v2_capture-0fba3d6a",
+      "sourceManifestSha256": "9a5490fbd9809dd894d5e3de2bbcc6825c43fe7707dceac1266978638017198d"
+    },
+    {
+      "phase": "competitive_arena_ranked1v1_capture",
+      "status": "PASS",
+      "chargedSeconds": 66.62,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_ranked1v1_capture-cb157168",
+      "sourceManifestSha256": "66e66faef01ee6f98c7be74105027df2b4f2e6462ceb058a847133a20622dff5"
+    },
+    {
+      "phase": "competitive_arena_ranked2v2_capture",
+      "status": "PASS",
+      "chargedSeconds": 73.51,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_ranked2v2_capture-b810ad34",
+      "sourceManifestSha256": "056c6d6f0ceaa27148b8f56fa84fdfc779ad70c4e204d35a08f7d5cdb770b202"
+    },
+    {
+      "phase": "competitive_arena_ffa_capture",
+      "status": "PASS",
+      "chargedSeconds": 121.18,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_ffa_capture-8166f947",
+      "sourceManifestSha256": "f9c2f6dc4b85883ad82f843c008bc60ab8dd140837283f2cd887088b482a257a"
+    },
+    {
+      "phase": "competitive_arena_restore",
+      "status": "PASS",
+      "chargedSeconds": 21.26,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_restore-54ef3981",
+      "sourceManifestSha256": "12b3c3b3971c40533d311a7d809301db5f0e2e3e0126c8b754f403cf46a64fad"
+    },
+    {
+      "phase": "bank_setup_capture",
+      "status": "PASS",
+      "chargedSeconds": 32.64,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-bank_setup_capture-6e4c44de"
+    },
+    {
+      "phase": "competitive_arena_casual1v1_capture",
+      "status": "PASS",
+      "chargedSeconds": 102.09,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_casual1v1_capture-0880f97f",
+      "sourceManifestSha256": "8f87f8063b9a5cac547f0ba5359d96dc69d67cf5ddc31d84afb5108e3fa40af5"
+    },
+    {
+      "phase": "competitive_arena_casual2v2_capture",
+      "status": "PASS",
+      "chargedSeconds": 116.28,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_casual2v2_capture-308ebb0b",
+      "sourceManifestSha256": "7e972b719246ef97da8486eb31bdbcc2892fab44276ef75172f7463747805771"
+    },
+    {
+      "phase": "competitive_arena_ranked1v1_capture",
+      "status": "PASS",
+      "chargedSeconds": 66.63,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_ranked1v1_capture-276efe42",
+      "sourceManifestSha256": "b520045fc788c0de2f6129c61fbb9de9dfe9cef78af855d97bc028c3adadd87e"
+    },
+    {
+      "phase": "competitive_arena_ranked2v2_capture",
+      "status": "PASS",
+      "chargedSeconds": 75.42,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_ranked2v2_capture-efb59575",
+      "sourceManifestSha256": "b32fe1442f0802271ecad62f6532617fe6b793e2744d91b283892b99100afb3d"
+    },
+    {
+      "phase": "competitive_arena_ffa_capture",
+      "status": "FAIL",
+      "chargedSeconds": 33.36,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_ffa_capture-0005af7a",
+      "sourceManifestSha256": "bfa86c8580bfc9c3a50e42ddf4deb9a1df003a5024dc2437ec73542c8a5b29c9"
+    },
+    {
+      "phase": "competitive_arena_casual1v1_capture",
+      "status": "PASS",
+      "chargedSeconds": 102.78,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_casual1v1_capture-ac89dc47",
+      "sourceManifestSha256": "41a8ac8cad4a3ba381683a83cd1fe89b3a59b6528d5b6bae20eeb9af2499c90b"
+    },
+    {
+      "phase": "competitive_arena_casual2v2_capture",
+      "status": "PASS",
+      "chargedSeconds": 115.86,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_casual2v2_capture-c945435c",
+      "sourceManifestSha256": "0f973b656c3f5978798d083cc121901e72436cd3cea1b1139c7ce1380fa2bdaf"
+    },
+    {
+      "phase": "competitive_arena_ranked1v1_capture",
+      "status": "PASS",
+      "chargedSeconds": 68.34,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_ranked1v1_capture-cfd2fb4c",
+      "sourceManifestSha256": "b94447d03680f40f826fd37ae8e535a77ea1dbab905aae310909b55d23bde7e5"
+    },
+    {
+      "phase": "competitive_arena_ranked2v2_capture",
+      "status": "PASS",
+      "chargedSeconds": 73.83,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_ranked2v2_capture-ab402227",
+      "sourceManifestSha256": "0f68264976f36fc6ff1f1b46b32262241037aca34d977705dd5d1cefd5752297"
+    },
+    {
+      "phase": "competitive_arena_ffa_capture",
+      "status": "FAIL",
+      "chargedSeconds": 88.24,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_ffa_capture-0df146a4",
+      "sourceManifestSha256": "122f92ebb8bcafd22e6e86034ff681a196ca2ba2a9619ac79f59898944608156"
+    },
+    {
+      "phase": "competitive_arena_casual1v1_capture",
+      "status": "PASS",
+      "chargedSeconds": 104.06,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_casual1v1_capture-48e2f11f",
+      "sourceManifestSha256": "5e87f78bcabc2935c4a6a0c6fad6870a21af8ec453e99470cde8093b5ea90130"
+    },
+    {
+      "phase": "competitive_arena_casual2v2_capture",
+      "status": "PASS",
+      "chargedSeconds": 115.67,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_casual2v2_capture-9cbd5923",
+      "sourceManifestSha256": "70cfba8ea0784d705a53f835e221ef09cbec482040e05129945743e488d59e4d"
+    },
+    {
+      "phase": "competitive_arena_ranked1v1_capture",
+      "status": "PASS",
+      "chargedSeconds": 67.88,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_ranked1v1_capture-19099d71",
+      "sourceManifestSha256": "78650acc87e789ecd4501a31b7c7c52c40da10a77f8b9f829f5cfc81ea4ec2df"
+    },
+    {
+      "phase": "competitive_arena_ranked2v2_capture",
+      "status": "PASS",
+      "chargedSeconds": 72.14,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_ranked2v2_capture-12b2e83b",
+      "sourceManifestSha256": "e776b5455b95070da62c1c45153378cc96ff24e00405f6845cbe46b2c7487b1a"
+    },
+    {
+      "phase": "competitive_arena_ffa_capture",
+      "status": "PASS",
+      "chargedSeconds": 122.3,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_ffa_capture-772b11f4",
+      "sourceManifestSha256": "d2d171fe5fe519ec0064d9ea1f63f957221049bbec209361860faf282111f024"
+    },
+    {
+      "phase": "competitive_arena_restore",
+      "status": "PASS",
+      "chargedSeconds": 22.57,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_restore-72ba519f",
+      "sourceManifestSha256": "0d99e981419b89098c428a5b8f9b53c014e426d3beba7affc1d7a876048313d2"
+    },
+    {
+      "phase": "competitive_market_capture",
+      "status": "PASS",
+      "chargedSeconds": 27.4,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_market_capture-65668f33",
+      "sourceManifestSha256": "18e640751fd64011a4954d3f5e3fda19763cddf6fa1d2af6a10e1ccf0500050d"
+    },
+    {
+      "phase": "competitive_market_restore",
+      "status": "PASS",
+      "chargedSeconds": 19.16,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_market_restore-f58a7485",
+      "sourceManifestSha256": "f49d8b707589eda288ea6f7551288a26f5a186e61d04d255f6dc4c635321bf29"
+    },
+    {
+      "phase": "competitive_shelf_capture",
+      "status": "PASS",
+      "chargedSeconds": 36.16,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_shelf_capture-2353f461",
+      "sourceManifestSha256": "5a0482229fd4eb767300a25199ace445891731d9da4ba598b69159089f9847c9"
+    },
+    {
+      "phase": "competitive_shelf_restore",
+      "status": "PASS",
+      "chargedSeconds": 21.68,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_shelf_restore-9473d166",
+      "sourceManifestSha256": "5b99dcc0b9b175767bd6d1ac0430c0411232fbe1948c94102e6e92a556b76616"
+    },
+    {
+      "phase": "competitive_policy_capture",
+      "status": "PASS",
+      "chargedSeconds": 37.36,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_policy_capture-76b660a0",
+      "sourceManifestSha256": "2e952e25f538dd4c417e3caaebf5ad5ee6e6ea80cedecff903c8018dc49180b6"
+    },
+    {
+      "phase": "competitive_policy_restore",
+      "status": "PASS",
+      "chargedSeconds": 20.37,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_policy_restore-990b8a6c",
+      "sourceManifestSha256": "4514faf155775311f62dfa399ebeae721533e69782748b4c3ccd77300844efcd"
+    },
+    {
+      "phase": "release_capture",
+      "status": "PASS",
+      "chargedSeconds": 19.1,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-release_capture-ab85f8f9",
+      "sourceManifestSha256": "0cf4fe47fa3e397eb58ecfa898d0a115b72479e52c19865572b1e5e9434a7002"
+    },
+    {
+      "phase": "release_restore",
+      "status": "PASS",
+      "chargedSeconds": 20.7,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-release_restore-2914b2f0",
+      "sourceManifestSha256": "f32c7c572d274aa0126d08ff05eac12676b110a2eef893e6cfe0a39a74e31dff"
+    },
+    {
+      "phase": "bank_setup_capture",
+      "status": "PASS",
+      "chargedSeconds": 32.97,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-bank_setup_capture-7062ee18"
+    },
+    {
+      "phase": "competitive_arena_casual1v1_capture",
+      "status": "PASS",
+      "chargedSeconds": 102.53,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_casual1v1_capture-d0c525a7",
+      "sourceManifestSha256": "f63800ead4e32ebd430f9b677d498c44b85b78c6a50b70d01c93f65a15044d58"
+    },
+    {
+      "phase": "competitive_arena_casual2v2_capture",
+      "status": "PASS",
+      "chargedSeconds": 117.2,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_casual2v2_capture-e8616d42",
+      "sourceManifestSha256": "cec9914196cd0099b7135b2ea4e8478d61ddf0c456c4ff5aa6c25e3e3e4658fa"
+    },
+    {
+      "phase": "competitive_arena_ranked1v1_capture",
+      "status": "PASS",
+      "chargedSeconds": 68.13,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_ranked1v1_capture-4a9eccce",
+      "sourceManifestSha256": "0d441fe6d69ddc6756842b26c4721e43baab74795e123954eaabb8b7187c7bc7"
+    },
+    {
+      "phase": "competitive_arena_ranked2v2_capture",
+      "status": "PASS",
+      "chargedSeconds": 73.53,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_ranked2v2_capture-efd658e6",
+      "sourceManifestSha256": "fc00e2a5913e958be57571b966341c2ec5bdf285a4806b9e1df316c467321806"
+    },
+    {
+      "phase": "competitive_arena_ffa_capture",
+      "status": "PASS",
+      "chargedSeconds": 121.22,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_ffa_capture-24f012ca",
+      "sourceManifestSha256": "4f3c6af985345c546ca67aa556f1c73c68a0497430d31fc6738deb911f25f31c"
+    },
+    {
+      "phase": "competitive_arena_restore",
+      "status": "PASS",
+      "chargedSeconds": 22.54,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_restore-9987db41",
+      "sourceManifestSha256": "a269f771168b8d3f4f6af16580743e05930db6ac1cd625b6bb6aa59dae130d34"
+    },
+    {
+      "phase": "competitive_market_capture",
+      "status": "PASS",
+      "chargedSeconds": 27.36,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_market_capture-b4214063",
+      "sourceManifestSha256": "c41808ba1ebc8e47dfe6c2200a040d0aeaaee2c6ca1344fa00294b83fefc30c2"
+    },
+    {
+      "phase": "competitive_market_restore",
+      "status": "PASS",
+      "chargedSeconds": 19.34,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_market_restore-36d2af6d",
+      "sourceManifestSha256": "18492f92c68a1ebcaec89d03c940e5513a875dcba18f6da43b6671d19dd468b7"
+    },
+    {
+      "phase": "competitive_shelf_capture",
+      "status": "PASS",
+      "chargedSeconds": 35.03,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_shelf_capture-70e168c8",
+      "sourceManifestSha256": "9f89ed1f806eb479309e3c908a23c0c6831601edba6c098ca5c238b626e002a2"
+    },
+    {
+      "phase": "competitive_shelf_restore",
+      "status": "PASS",
+      "chargedSeconds": 21.54,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_shelf_restore-9ab8c120",
+      "sourceManifestSha256": "f0191975183db5ff7c892ac458d1cfbbaa2b84f49e6ce5d395a2a14d48de4abb"
+    },
+    {
+      "phase": "competitive_policy_capture",
+      "status": "PASS",
+      "chargedSeconds": 37.47,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_policy_capture-0271da83",
+      "sourceManifestSha256": "2c99f84ae672b7ebd9f215f922af6ccd9b1d33959bd8de3609e379a538f61778"
+    },
+    {
+      "phase": "competitive_policy_restore",
+      "status": "PASS",
+      "chargedSeconds": 19.52,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_policy_restore-8fc70cb4",
+      "sourceManifestSha256": "bbe0078bca6d3264f6ea99772a253f26a4b9da5e82f778b87cd6ce287893707c"
+    },
+    {
+      "phase": "release_capture",
+      "status": "PASS",
+      "chargedSeconds": 19.48,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-release_capture-2b91f270",
+      "sourceManifestSha256": "701ef3d4481c991b1b0b5ef3e76f227eec791440dfca5539545536d3c322919d"
+    },
+    {
+      "phase": "release_restore",
+      "status": "PASS",
+      "chargedSeconds": 20.97,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-release_restore-e5b0e2a4",
+      "sourceManifestSha256": "f41af01990185bed52f3b59c6422673e8b1c24162e0950d4b06aaddff292dbd4"
+    },
+    {
+      "phase": "competitive_shelf_capture",
+      "status": "FAIL",
+      "chargedSeconds": 35.19,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_shelf_capture-7124abf1",
+      "sourceManifestSha256": "66e2cba66a54c4ad427b5b9b95005cd8eff2e1739af22f0ac6eb3fcaa0ebba14"
+    },
+    {
+      "phase": "competitive_shelf_capture",
+      "status": "FAIL",
+      "chargedSeconds": 39.24,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_shelf_capture-a9d0d312",
+      "sourceManifestSha256": "00a5845101204bfdfe9ead0d8ab494640b0f5be680c509f0fa1586f141eb0dd5"
+    },
+    {
+      "phase": "competitive_shelf_capture",
+      "status": "PASS",
+      "chargedSeconds": 45.76,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_shelf_capture-427391f9",
+      "sourceManifestSha256": "3069f804a940e4a59112f467ef297a7af9f0a50853f06f51637e5080c091596d"
+    },
+    {
+      "phase": "competitive_shelf_restore",
+      "status": "PASS",
+      "chargedSeconds": 22.5,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_shelf_restore-34b8815a",
+      "sourceManifestSha256": "548cb58e30b2491881b2add52ca23aea76a41c4c17fed8a6a3181360d13ed047"
+    },
+    {
+      "phase": "competitive_height_prepare_capture",
+      "status": "PASS",
+      "chargedSeconds": 28.22,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_prepare_capture-430131ed",
+      "sourceManifestSha256": "3f50fbeabe4d63dd799e749c8e4aa86f7b9f59b3265365b692233a030be5d0b1"
+    },
+    {
+      "phase": "competitive_height_capture",
+      "status": "FAIL",
+      "chargedSeconds": 39.32,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_capture-252acd26",
+      "sourceManifestSha256": "86b48c691abd1c712a557480e8ae30fb72b778f241fc034058c0dab2dfe09f3f"
+    },
+    {
+      "phase": "competitive_height_prepare_capture",
+      "status": "PASS",
+      "chargedSeconds": 27.28,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_prepare_capture-7ab564ec",
+      "sourceManifestSha256": "b08be117a049cd50cad10eeabd140692288f3c9a4d72730e88779a8e62857066"
+    },
+    {
+      "phase": "competitive_height_capture",
+      "status": "FAIL",
+      "chargedSeconds": 58.13,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_capture-d2f4a04c",
+      "sourceManifestSha256": "52b014755e78db1f7340599f0a4dede54bf07b049f1de4a8523ca9d171433ec8"
+    },
+    {
+      "phase": "competitive_height_inspect_capture",
+      "status": "PASS",
+      "chargedSeconds": 17.29,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_inspect_capture-f6f8e8c8",
+      "sourceManifestSha256": "37abdbbf62ee2f2d9b8860deedba713d27f9c9b5e6232d418dc0278fcb450316"
+    },
+    {
+      "phase": "competitive_height_prepare_capture",
+      "status": "SETUP_FAILED",
+      "chargedSeconds": 0,
+      "nativeRuntimeStarted": false,
+      "error": "Harness rejected timeout175 above default120 before starting BDS; run116 reservation retained.",
+      "sourceManifestSha256": "f4f13348bed80d8fc6899c9a2b9e29955c1490fb92d5c48626655adbb2c2f1fc"
+    },
+    {
+      "phase": "competitive_height_prepare_capture",
+      "status": "PASS",
+      "chargedSeconds": 27.14,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_prepare_capture-2f34676b",
+      "sourceManifestSha256": "0c5baf78c1a0e1bb1aee38e98a34cab4cb985b523a63549f2c8b9a3c76b80031"
+    },
+    {
+      "phase": "competitive_height_prepare_capture",
+      "status": "PASS",
+      "chargedSeconds": 27.24,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_prepare_capture-d36e5bc0",
+      "sourceManifestSha256": "39e1ffec9b4abeb7b52e7540b959972c8a92d1cedf6f1dacd3827fb4dffd33f9"
+    },
+    {
+      "phase": "competitive_height_fault_capture",
+      "status": "FAIL",
+      "chargedSeconds": 64.67,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_fault_capture-742be31b",
+      "sourceManifestSha256": "ca6da2944ce48c3304090b97dad19a5b7a63a12cfce4bef0537e02a9487fe1d4"
+    },
+    {
+      "phase": "competitive_height_inspect_capture",
+      "status": "PASS",
+      "chargedSeconds": 16.64,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_inspect_capture-c7fd1c20",
+      "sourceManifestSha256": "3d6c1c44ae515b14465ce209d6aaeaa60934c9faed8ffaf463b1c096552ef767"
+    },
+    {
+      "phase": "competitive_height_prepare_capture",
+      "status": "PASS",
+      "chargedSeconds": 28.47,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_prepare_capture-ecd2a263",
+      "sourceManifestSha256": "be1e613b69aeefdd5934d49d2b3346564fbe58c5f94fcb640debec72d6fe4aef"
+    },
+    {
+      "phase": "competitive_height_fault_capture",
+      "status": "FAIL",
+      "chargedSeconds": 74.01,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_fault_capture-cf01733d",
+      "sourceManifestSha256": "8c04394687b4ca6b5f9b4d0c4aed749709d0972c98316eff286983fb631e44b1"
+    },
+    {
+      "phase": "competitive_height_prepare_capture",
+      "status": "PASS",
+      "chargedSeconds": 27.34,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_prepare_capture-698e2439",
+      "sourceManifestSha256": "eaf8ea44e9d3e5514a626c38813b38b74b9f9565fc4ee4773db9e00d8f71218b"
+    },
+    {
+      "phase": "competitive_height_fault_capture",
+      "status": "FAIL",
+      "chargedSeconds": 93.16,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_fault_capture-8e996055",
+      "sourceManifestSha256": "2f2279da08582162b28eb65bcb9e4544cc4094ff974319d4262502b41c2b97a1"
+    },
+    {
+      "phase": "competitive_height_inspect_capture",
+      "status": "PASS",
+      "chargedSeconds": 16.46,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_inspect_capture-ec9ca7df",
+      "sourceManifestSha256": "09cf7bd59228772ed14f724578d9ea6ec8189b0c25783944ccc55cc3639e8942"
+    },
+    {
+      "phase": "competitive_height_prepare_capture",
+      "status": "PASS",
+      "chargedSeconds": 28.48,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_prepare_capture-6d013c0b",
+      "sourceManifestSha256": "7a5be7890937e79feaef4010a492f449a1dd49b101328ce387959aef8cfb0df5"
+    },
+    {
+      "phase": "competitive_height_fault_capture",
+      "status": "FAIL",
+      "chargedSeconds": 93.37,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_fault_capture-22105063",
+      "sourceManifestSha256": "817f4965c4e97fe704bec1830a2a71d969a5f27a2e2e074f5cc503dae1ef6cea"
+    },
+    {
+      "phase": "competitive_height_inspect_capture",
+      "status": "PASS",
+      "chargedSeconds": 16.16,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_inspect_capture-7d725499",
+      "sourceManifestSha256": "2db14abd2621510d8db5cbf80c6c22fa9ec2d3f612181bfb485ec864a8b94e97"
+    },
+    {
+      "phase": "competitive_height_inspect_capture",
+      "status": "PASS",
+      "chargedSeconds": 17.54,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_inspect_capture-b94b13b1",
+      "sourceManifestSha256": "67636b308605f45d699286ad2a3b8a75e928d7317e2bd5a0dee80365ba6184eb"
+    },
+    {
+      "phase": "competitive_height_prepare_capture",
+      "status": "PASS",
+      "chargedSeconds": 28.27,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_prepare_capture-e5a11902",
+      "sourceManifestSha256": "b1c7a23820aa95fd7fabd7b2d33b9372dcbad3da93be6b788d460ab2ae0ea5ef"
+    },
+    {
+      "phase": "competitive_height_fault_capture",
+      "status": "FAIL",
+      "chargedSeconds": 93.25,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_fault_capture-04ba80de",
+      "sourceManifestSha256": "ba7cccca58b7195261667bc05ba15436acec0a3242a363bd93cddff59d23cca1"
+    },
+    {
+      "phase": "competitive_height_inspect_capture",
+      "status": "PASS",
+      "chargedSeconds": 17.47,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_inspect_capture-6e1b6b43",
+      "sourceManifestSha256": "739bfd348ba153782530d1ffa810019344b56d1297d42d6d5d505e0d0b09b271"
+    },
+    {
+      "phase": "competitive_height_prepare_capture",
+      "status": "PASS",
+      "chargedSeconds": 26.95,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_prepare_capture-638abdb8",
+      "sourceManifestSha256": "5ed15405be6a4f653d3841e058e488cba1cfe69e78d5b5609d50b1db9e947095"
+    },
+    {
+      "phase": "competitive_height_fault_capture",
+      "status": "FAIL",
+      "chargedSeconds": 93.48,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_fault_capture-2c93c378",
+      "sourceManifestSha256": "d6d54dd1eae31496f9439feb1924f44536fbaba5fa55ceb4b99c12ebc3e85816"
+    },
+    {
+      "phase": "competitive_height_inspect_capture",
+      "status": "PASS",
+      "chargedSeconds": 18.37,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_inspect_capture-6fd7473f",
+      "sourceManifestSha256": "7e2d2f49252d83373f6887195aa1129a42a8a5d0f3de673c208357cbaece1134"
+    },
+    {
+      "phase": "bank_setup_capture",
+      "status": "PASS",
+      "chargedSeconds": 33.91,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-bank_setup_capture-1bed4700"
+    },
+    {
+      "phase": "competitive_height_prepare_capture",
+      "status": "PASS",
+      "chargedSeconds": 26.97,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_prepare_capture-7031f881",
+      "sourceManifestSha256": "6227f001b8d6bd36f44e38e1e0bf610bfbfbcadd0095182c3eba70fc7396a9df"
+    },
+    {
+      "phase": "competitive_height_fault_capture",
+      "status": "FAIL",
+      "chargedSeconds": 73.67,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_fault_capture-de9e793f",
+      "sourceManifestSha256": "315c343523327ca709cbbe5e64711f2e0c4cb7aa482a9ee646131e368a290101"
+    },
+    {
+      "phase": "competitive_height_prepare_capture",
+      "status": "PASS",
+      "chargedSeconds": 28.37,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_prepare_capture-5646c7e2",
+      "sourceManifestSha256": "161f24f008e235895739dcaf56601469da21715662878ffdd445099810fcb554"
+    },
+    {
+      "phase": "competitive_height_fault_capture",
+      "status": "PASS",
+      "chargedSeconds": 101.03,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_fault_capture-0a459ff9",
+      "sourceManifestSha256": "159c79b569ddbfdd314155ffd1ac9d3af949348d20bc727e7731af1831376559"
+    },
+    {
+      "phase": "competitive_height_fault_restore",
+      "status": "PASS",
+      "chargedSeconds": 25.77,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_fault_restore-e69a093b",
+      "sourceManifestSha256": "855ace5396225929bdae7dfb4d9c4d33f693a4e9b517fbbc1641137a96ac47bc"
+    },
+    {
+      "phase": "competitive_height_capture",
+      "status": "PASS",
+      "chargedSeconds": 110.38,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_capture-b3ff63b7",
+      "sourceManifestSha256": "18da7c1d27f44d851964d293d0a7b97e3f08c2de23aec3405c648e5bc59c85af"
+    },
+    {
+      "phase": "competitive_height_restore",
+      "status": "PASS",
+      "chargedSeconds": 19.28,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_restore-de2cc28f",
+      "sourceManifestSha256": "38c2d3376b5a4f120f442bf75f4ce82a630fcbecd658c910ca9e5b47dd2237df"
+    },
+    {
+      "phase": "competitive_height_prepare_capture",
+      "status": "PASS",
+      "chargedSeconds": 27.2,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_prepare_capture-bafa225c",
+      "sourceManifestSha256": "2a88110573cfafd02f82d5b7c9f5714b4962b2c3a4d35aecb0bc6ee70847bc76"
+    },
+    {
+      "phase": "competitive_height_fault_capture",
+      "status": "PASS",
+      "chargedSeconds": 101.5,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_fault_capture-9b435c1c",
+      "sourceManifestSha256": "21985672fe7d10ff9c98bee756df30405778bed756246ba1ad162c6af3081461"
+    },
+    {
+      "phase": "competitive_height_fault_restore",
+      "status": "PASS",
+      "chargedSeconds": 27.04,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_fault_restore-28af9eb6",
+      "sourceManifestSha256": "ee1a80a8459e4a760ac5d5256d1235f2047ea942067a9135cce68b77a2f629af"
+    },
+    {
+      "phase": "competitive_height_capture",
+      "status": "PASS",
+      "chargedSeconds": 110.41,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_capture-84735630",
+      "sourceManifestSha256": "e3333db3f007a1e5f61fbf74d232ec264aab00809aef0c504dba7a8fe7e46e9b"
+    },
+    {
+      "phase": "competitive_height_restore",
+      "status": "PASS",
+      "chargedSeconds": 19.15,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_restore-d3fd56e1",
+      "sourceManifestSha256": "7fcc10344cb63b09831e9f95281acba409c981f212a58f753c492b6a591a0139"
+    },
+    {
+      "phase": "competitive_height_prepare_capture",
+      "status": "PASS",
+      "chargedSeconds": 27.08,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_prepare_capture-749f0bdc",
+      "sourceManifestSha256": "f2a2028340b7fb1eee8e8ef74f5f918c9caab3dee620c3e7474ed7c03c84a51f"
+    },
+    {
+      "phase": "competitive_height_fault_capture",
+      "status": "PASS",
+      "chargedSeconds": 101.14,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_fault_capture-2fd34e59",
+      "sourceManifestSha256": "70cfa79bef6f12f88640f55559e8c8611ceabefbe79227bd07c6745a80362e5b"
+    },
+    {
+      "phase": "competitive_height_fault_restore",
+      "status": "PASS",
+      "chargedSeconds": 25.75,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_fault_restore-34a00730",
+      "sourceManifestSha256": "dfcd4e025c57d34d3568f4408683f71e7c95e59bc90950716ff7f12180cb2791"
+    },
+    {
+      "phase": "competitive_height_capture",
+      "status": "PASS",
+      "chargedSeconds": 110.18,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_capture-a604bd4d",
+      "sourceManifestSha256": "bdbdd9445a537288fb310b3d4f4f87418c237d52e416c136ad76a9dbdd005f74"
+    },
+    {
+      "phase": "competitive_height_restore",
+      "status": "PASS",
+      "chargedSeconds": 19.21,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_restore-02167041",
+      "sourceManifestSha256": "96cdf5dd5cc9d57155798354b5dd80b6018d1d2abd618dc5e16a49aece81883f"
+    },
+    {
+      "phase": "bank_setup_capture",
+      "status": "PASS",
+      "chargedSeconds": 33.95,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-bank_setup_capture-1aa750e9"
+    },
+    {
+      "phase": "competitive_arena_casual1v1_capture",
+      "status": "PASS",
+      "chargedSeconds": 102.33,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_casual1v1_capture-776e5a8d",
+      "sourceManifestSha256": "35859d8455e16c91f6d434c85cd95342ca5ba49d9ebd8dd470f149f521c04542"
+    },
+    {
+      "phase": "competitive_arena_casual2v2_capture",
+      "status": "PASS",
+      "chargedSeconds": 115.83,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_casual2v2_capture-3fce59a1",
+      "sourceManifestSha256": "5213de412274603d5157783d5e2d27370105499357a9d532741ffcaaf7d2b706"
+    },
+    {
+      "phase": "competitive_arena_ranked1v1_capture",
+      "status": "PASS",
+      "chargedSeconds": 68.03,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_ranked1v1_capture-9dc19571",
+      "sourceManifestSha256": "431d3ee2eeea710b9c3ff2099877e4828a1a853aca80616ffabae5bdfff1087a"
+    },
+    {
+      "phase": "competitive_arena_ranked2v2_capture",
+      "status": "PASS",
+      "chargedSeconds": 72.6,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_ranked2v2_capture-00503ebd",
+      "sourceManifestSha256": "017bea15487480a50c6c61f825f273ffd1427023c5e895ed2bf3cc17eaa7f26b"
+    },
+    {
+      "phase": "competitive_arena_ffa_capture",
+      "status": "PASS",
+      "chargedSeconds": 121.52,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_ffa_capture-b9838760",
+      "sourceManifestSha256": "b53d2508737f10ae64959dc0cd0f72a51a7dee8369154942560433400b8769a6"
+    },
+    {
+      "phase": "competitive_arena_restore",
+      "status": "PASS",
+      "chargedSeconds": 21.53,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_restore-f4226a61",
+      "sourceManifestSha256": "a5abf53f4102ffef1ba801d366c05762b85dfc3d610ec5754fe132ce27894341"
+    },
+    {
+      "phase": "competitive_market_capture",
+      "status": "FAIL",
+      "chargedSeconds": 26.2,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_market_capture-55f8ffc7",
+      "sourceManifestSha256": "31afd2f2ee4b812ecf15cf59842afcabbe1796396fb11c42cd8b058987a76214"
+    },
+    {
+      "phase": "competitive_market_capture",
+      "status": "FAIL",
+      "chargedSeconds": 27.42,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_market_capture-07e5058b",
+      "sourceManifestSha256": "635ea5504a0e2288af58aa217919615ec6e38207c914b3069bca93462bcee5d7"
+    },
+    {
+      "phase": "competitive_market_capture",
+      "status": "PASS",
+      "chargedSeconds": 29.51,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_market_capture-4b179a5a",
+      "sourceManifestSha256": "2039dae94400772b04b21bfa5600d285374f1ccd3cf372805af0fe0ed4ad7cf1"
+    },
+    {
+      "phase": "competitive_market_restore",
+      "status": "PASS",
+      "chargedSeconds": 20.46,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_market_restore-ad2ae85d",
+      "sourceManifestSha256": "ba487497ba8fb5e8c7e562bd5f3b66635fb2a991255efd0e8e092c0b4b0b13f0"
+    },
+    {
+      "phase": "competitive_shelf_capture",
+      "status": "PASS",
+      "chargedSeconds": 44.79,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_shelf_capture-c520eae4",
+      "sourceManifestSha256": "9eb894fbfe18ec8bfc06af988d659daa5ae7d3a75dcbf6bcdda32143fc9849f2"
+    },
+    {
+      "phase": "competitive_shelf_restore",
+      "status": "PASS",
+      "chargedSeconds": 22.55,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_shelf_restore-4dbd9f1c",
+      "sourceManifestSha256": "78493a328387e0ff5263e35790edc6c7631ff84619c097361c3134fbb935bcf2"
+    },
+    {
+      "phase": "competitive_policy_capture",
+      "status": "PASS",
+      "chargedSeconds": 37.18,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_policy_capture-83a88e6e",
+      "sourceManifestSha256": "bdfadadb34b6fdd5bfe0c1d893d1e41f124800252263410b9629970b37d4d7de"
+    },
+    {
+      "phase": "competitive_policy_restore",
+      "status": "PASS",
+      "chargedSeconds": 19.31,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_policy_restore-275761ce",
+      "sourceManifestSha256": "c48d0d7ce5c0369e267a66c811dbb8a7199213fe1e565c434405b3c4189a3fcf"
+    },
+    {
+      "phase": "auction_capture",
+      "status": "PASS",
+      "chargedSeconds": 17.31,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-auction_capture-1b1e1613",
+      "sourceManifestSha256": "01cfdb40542a35b313849e258759907a25b0be6dba0aa8eb53693bca486c9b4a"
+    },
+    {
+      "phase": "auction_restore",
+      "status": "PASS",
+      "chargedSeconds": 16.96,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-auction_restore-fb3fb241",
+      "sourceManifestSha256": "9a74c9fc06bae48b0e664b5bf30f9c45032db7d3ddafddccb57e30c191a7305a"
+    },
+    {
+      "phase": "release_capture",
+      "status": "PASS",
+      "chargedSeconds": 19.18,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-release_capture-526e7108",
+      "sourceManifestSha256": "de1b81ef6c0a7108f035011a7f8c5f8aa41b241233725ad65b794fc61fd86aff"
+    },
+    {
+      "phase": "release_restore",
+      "status": "PASS",
+      "chargedSeconds": 21.0,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-release_restore-ae829067",
+      "sourceManifestSha256": "0059363d831fbc071d715da587839796710b47baeb89c97d09f7fdd4dc703379"
+    },
+    {
+      "phase": "map_native_capability",
+      "status": "FAIL",
+      "chargedSeconds": 12.75,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-map-capability-bf724798",
+      "inputs": {
+        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-framework/1.26.60.6/source/reviews/competitive-survival-2026-10-28/map_native_capability.js": "14b970d707c8cfdb123069dd207de3fbbf50abc5e8531c6f11c48b82e5e1bac0",
+        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-framework/1.26.60.6/source/reviews/competitive-survival-2026-10-28/map_native_capability.py": "65003c70be1e17bc1c581fddca47d0144fc5fe9848acccbce29dc9d905c05a85",
+        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-framework/1.26.60.6/source/server-addons/economy/tools/bedrock/harness.py": "315242cc9eb3323954470958a34fec9b11e3659ce0d01d514e4614e515ef9f4d",
+        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-framework/1.26.60.6/source/reviews/colosseum-fix-implementation-2026-10-26/stopped_native_backup.py": "536cf2c840f31aa87d4a8fa301c143fdda9d84abfa3d0eab39c1aa86ef854037",
+        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-framework/1.26.60.6/runtime/IMAGE.json": "ee49b458afc976e055b700caf6fa2f3a4788bb5d20e8bb88b07647515b06c916",
+        "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/bank-layout-probe-1/worlds/Bedrock level/level.dat": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729"
+      }
+    },
+    {
+      "phase": "map_native_capability",
+      "status": "PASS",
+      "chargedSeconds": 12.61,
+      "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-map-capability-58ed5718",
+      "inputs": {
+        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-framework/1.26.60.6/source/reviews/competitive-survival-2026-10-28/map_native_capability.js": "4d36005303a2e3599b38bf5efd15832635d18e07be5d648effdd5c208b27ca8b",
+        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-framework/1.26.60.6/source/reviews/competitive-survival-2026-10-28/map_native_capability.py": "65003c70be1e17bc1c581fddca47d0144fc5fe9848acccbce29dc9d905c05a85",
+        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-framework/1.26.60.6/source/server-addons/economy/tools/bedrock/harness.py": "315242cc9eb3323954470958a34fec9b11e3659ce0d01d514e4614e515ef9f4d",
+        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-framework/1.26.60.6/source/reviews/colosseum-fix-implementation-2026-10-26/stopped_native_backup.py": "536cf2c840f31aa87d4a8fa301c143fdda9d84abfa3d0eab39c1aa86ef854037",
+        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-framework/1.26.60.6/runtime/IMAGE.json": "ee49b458afc976e055b700caf6fa2f3a4788bb5d20e8bb88b07647515b06c916",
+        "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/bank-layout-probe-1/worlds/Bedrock level/level.dat": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729"
+      }
+    }
+  ],
+  "countAmendment": {
+    "approved": true,
+    "date": "2026-10-29",
+    "additionalRuns": 7,
+    "approvalEvidence": "User: Approve seven additional checks",
+    "unchangedLimits": [
+      "maximumRunSecondsIncludingShutdown",
+      "maximumAdditionalChargedSeconds",
+      "aggregateCeilingSeconds",
+      "cleanupReserveSeconds"
+    ]
+  },
+  "completionTestingAmendment": {
+    "approved": true,
+    "date": "2026-10-29",
+    "approvalEvidence": "User: i approve as much test allowance and bedrock runs you need. keep testing until the whole goal is compeled",
+    "scope": "Additional tests and disposable Bedrock runs necessary to complete all approved competitive-survival plan requirements; no automatic live rollout or unrelated experiments.",
+    "executionBatch": {
+      "additionalRunsAvailable": 24,
+      "additionalChargedSecondsAvailable": 1080,
+      "aggregateCeilingSeconds": 8000
+    },
+    "preservedControls": [
+      "pinned engine image",
+      "global BDS lock",
+      "4 CPU / 4 GB per disposable run",
+      "45 seconds per run including shutdown",
+      "140-second cleanup reserve",
+      "source-bound evidence",
+      "stop after matching scoped PASS; rerun only for changed source, failures or unresolved coverage"
+    ],
+    "arenaTimingRefinement": {
+      "date": "2026-10-29",
+      "authorizedBy": "Existing user approval for as much testing allowance and Bedrock runs as necessary to complete the whole goal.",
+      "maximumRunSecondsIncludingShutdown": 75,
+      "scope": "Arena formats only",
+      "reason": "A real thirty-second admission countdown plus pinned BDS startup, combat/grave/return observations and clean stopped backup needs additional bounded wall time. No accelerated clock substitutes for this countdown.",
+      "unchanged": [
+        "45seconds for other scopes",
+        "42run batch count",
+        "1491.59campaign charged ceiling",
+        "8000aggregate ceiling",
+        "140cleanup reserve",
+        "4CPU/4GB/global lock",
+        "exact actual charging and source-bound proof"
+      ]
+    },
+    "scopeTimingAmendments": [
+      {
+        "date": "2026-10-29",
+        "scope": "arena",
+        "maximumRunSecondsIncludingShutdown": 90,
+        "authorization": "Existing user approval for all necessary completion testing and Bedrock runs.",
+        "reason": "Native ranked checks consume60\u201364seconds. Casual/FFA also need real food consumption, immediate withdrawal, partner result/return acknowledgements and stopped recovery within the same bounded case. Other scopes retain45seconds; all actual seconds remain charged.",
+        "priorArenaMaximumSeconds": 75,
+        "unchanged": [
+          "4CPU/4GB/global lock",
+          "140cleanup reserve",
+          "42run batch",
+          "1491.59campaign ceiling",
+          "8000aggregate ceiling"
+        ]
+      },
+      {
+        "date": "2026-10-29",
+        "scope": "arena",
+        "maximumRunSecondsIncludingShutdown": 125,
+        "priorArenaMaximumSeconds": 90,
+        "authorization": "Existing user approval for all necessary completion testing and Bedrock runs.",
+        "reason": "Real active-combat safe-exit tests add a second full30second countdown; eight-player FFA additionally needs seven actual death/respawn/owner-recovery observations. Run43 timed out under90seconds; prior125setting was overwritten by an already-running driver saving its earlier grant snapshot. Apply only with no disposable job active; record actual92.20second charge and retain failed receipt.",
+        "preserved": [
+          "4CPU/4GB/global lock/pinned image",
+          "45second other scopes",
+          "140cleanup reserve",
+          "exact-source evidence and actual charge accounting"
+        ]
+      }
+    ],
+    "executionBatches": [
+      {
+        "date": "2026-10-29",
+        "additionalRuns": 12,
+        "additionalCampaignChargedSeconds": 1000,
+        "maximumRuns": 54,
+        "maximumAdditionalChargedSeconds": 2491.59,
+        "aggregateCeilingSeconds": 9000,
+        "authorization": "User approved as much test allowance and Bedrock runs as necessary until the entire goal is complete.",
+        "reason": "Complete five actual arena formats and stopped recovery, current bank/auction proof, final source-bound feature refresh and production-pack qualification, including fixes and required reruns.",
+        "preserved": [
+          "90second arena scope;45second other scopes",
+          "4CPU/4GB/global lock",
+          "140second cleanup reserve",
+          "actual charge accounting and exact-source scoped stop after PASS"
+        ]
+      },
+      {
+        "date": "2026-10-29",
+        "additionalRuns": 12,
+        "additionalCampaignChargedSeconds": 1000,
+        "maximumRuns": 66,
+        "maximumAdditionalChargedSeconds": 3491.59,
+        "aggregateCeilingSeconds": 10000,
+        "authorization": "User approved all necessary completiontesting/Bedrock runs.",
+        "reason": "Current-source arena active-combat/boundary/arrow extensions, final bank/market/shelf/policy refresh and compiled full-stack/paired recovery, retaining failed fixture receipts.",
+        "preserved": [
+          "125arena/45other maximum including shutdown",
+          "4CPU/4GB/global lock/pinned image",
+          "140cleanup reserve",
+          "actual charges and source-bound stop after matching PASS"
+        ]
+      },
+      {
+        "date": "2026-10-29",
+        "additionalRuns": 18,
+        "additionalCampaignChargedSeconds": 1000,
+        "maximumRuns": 84,
+        "maximumAdditionalChargedSeconds": 4491.59,
+        "aggregateCeilingSeconds": 11000,
+        "authorization": "User approved all necessary tests and Bedrock runs until the entire approved plan is complete.",
+        "reason": "Completion audit found actual operator registration surveyed only duel starts, omitting all eight FFA positions. Add read-only FFA standing-space validation and actual native operator obstruction refusal, then refresh source-bound arena/feature/bank-if-affected and compiled-stack proofs; no redundant unchanged-source campaigns.",
+        "preserved": [
+          "125arena/45other seconds including stop",
+          "140cleanup reserve",
+          "4CPU4GB/global lock/pinned image",
+          "exact source/staged/paired evidence",
+          "stop matching scopedPASS absent source change/failure/unresolved coverage"
+        ]
+      }
+    ]
+  },
+  "scopeRunSecondsIncludingShutdown": {
+    "arena": 125,
+    "shelf": 125,
+    "height": 180
+  },
+  "extensions": [
+    {
+      "reason": "User authorized all necessary testing; failed native72 exposed an eight-player preparation watchdog. Bound a fresh source-qualified chain and release verification after the fix. No driver active at extension.",
+      "fromUsedRuns": 72,
+      "additionalMaximumRuns": 16,
+      "additionalMaximumChargedSeconds": 1600
+    },
+    {
+      "reason": "User requests real administrator placement/break override. All necessary tests already approved; source-bound proof refresh after two guard changes. No native driver active.",
+      "fromUsedRuns": 91,
+      "additionalMaximumRuns": 20,
+      "additionalMaximumChargedSeconds": 2000
+    },
+    {
+      "date": "2026-10-29",
+      "scope": "shelf",
+      "maximumRunSecondsIncludingShutdown": 125,
+      "fromUsedRuns": 106,
+      "authorization": "Existing user approval for all necessary completion testing and Bedrock runs; setup usability amendment approved by carry out this plan.",
+      "reason": "Preserve legacy9sample qualification while adding actual source-key loans, exact last-display sale, complete mixed-pack restock, legacy migration and stopped loan capture/restore. Actual native transport waits cannot be replaced by mocked clocks. No native driver active at amendment.",
+      "preserved": [
+        "120 maximum runs",
+        "8091.59 campaign charged limit",
+        "14600 aggregate limit",
+        "140 cleanup reserve",
+        "4CPU/4GB/pinned image/global lock",
+        "actual charging/stop after current-source PASS"
+      ]
+    },
+    {
+      "date": "2026-10-29",
+      "scope": "height",
+      "maximumRunSecondsIncludingShutdown": 125,
+      "fromUsedRuns": 110,
+      "authorization": "Existing all necessary completion tests/Bedrock runs; approved setup amendment",
+      "reason": "Bound actual prepared arena backup, native height move/full44kblock verification and separate restart. No live world. Counts/charged cap/cleanup/CPU/memory/global lock unchanged."
+    },
+    {
+      "scope": "height",
+      "fromUsedRuns": 115,
+      "maximumRunSecondsIncludingShutdown": 180,
+      "authorization": "Existing user approval for all necessary completion testing/Bedrock runs.",
+      "reason": "Actual full-source and union backup normalization/stabilized moving copy, lost-reply fence, explicit verified rollback, normal relocation, and two44kblock exact target surveys require additional real ticks. Other scope limits/count/campaigncharge/globalcleanup/CPU/memory unchanged."
+    },
+    {
+      "fromUsedRuns": 117,
+      "maximumRuns": 140,
+      "authorization": "Existing user approval for all necessary completion tests and Bedrock runs.",
+      "reason": "Bound a separate held-fault capture/restore and successful-height capture/restore, then final same-source bank/market/shelf/policy/allfivearena/compiledstack proofs. Previous source bugs and setup reservation retained; no duplicate matching-source PASS.",
+      "preserved": [
+        "8091.59 campaigncharged ceiling",
+        "14600globalceiling",
+        "140cleanupreserve",
+        "4CPU4GB/pinnedimage/globallock",
+        "actualcharges",
+        "scopetimeoutlimits"
+      ]
+    },
+    {
+      "fromUsedRuns": 136,
+      "maximumRuns": 160,
+      "authorization": "Existing user approval for all necessary completion testing and Bedrock runs.",
+      "reason": "Bound final independent arena-copy/physics proof pairs and same-source remaining arena/market/shelf/policy/compiled-stack refresh; retain failed attempts and charges. Native bank136 new usability acceptance passed.",
+      "preserved": [
+        "8091.59campaigncharged ceiling",
+        "14600globalceiling",
+        "140cleanupreserve",
+        "4CPU4GB/pinnedimage/globallock",
+        "actualcharges",
+        "existing scoped timeouts"
+      ]
+    },
+    {
+      "fromUsedRuns": 143,
+      "maximumRuns": 168,
+      "authorization": "Existing user authorization for all necessary completion tests and approved setup usability/board presentation amendment.",
+      "reason": "Native height140/141/142/143 all PASS. Freeze final1.3.1 manifests/board glyphs/captions/request routing before genuinely refreshing exact-source height, bank, allfivearena, market/shelf/policy/auction and compiledstack proofs.",
+      "preserved": [
+        "8091.59campaigncharged ceiling",
+        "14600globalceiling",
+        "140cleanupreserve",
+        "actualcharges/scopedtimeouts/pinnedimage/globallock/4CPU4GB"
+      ]
+    },
+    {
+      "fromUsedRuns": 148,
+      "maximumRuns": 172,
+      "maximumAdditionalChargedSeconds": 8291.59,
+      "authorization": "Existing all-necessary-completion-testing authorization within the already approved14600global envelope.",
+      "reason": "Final source review fixes caption geometry when re-registering the same civic ID. Exact-source policy requires refreshing height proof again. Allocate200seconds of existing unallocated global headroom to this campaign; global ceiling and140cleanup reserve unchanged. Final same-source bank/allfivearena/market/shelf/policy/auction/compiledstack acceptance remains mandatory.",
+      "preserved": [
+        "14600globalceiling",
+        "140cleanupreserve",
+        "actualcharges/scopedtimeouts/pinnedimage/globallock/4CPU4GB"
+      ]
+    },
+    {
+      "fromUsedRuns": 163,
+      "maximumRuns": 176,
+      "maximumAdditionalChargedSeconds": 8691.59,
+      "aggregateCeilingSeconds": 15000,
+      "authorization": "PLAN.md decisions38/testing amendment: user explicitly approved as much test allowance and Bedrock runs as needed; further necessary bounded batches are covered.",
+      "reason": "Finish matching-source stopped market/shelf/policy/auction/compiled-stack proofs. New all-tier/fragmented64-unit native case passed at5/10/20tiers in163;161 missingcase and162 retained-variant fixture precondition failures remain charged. Bounded400second extension avoids losing the140second cleanup reserve. Stop each matching scope afterPASS; no unrelated experiment or live rollout.",
+      "preserved": [
+        "actualusage",
+        "140cleanupreserve",
+        "scoped45/125/180timeouts",
+        "pinnedimage/globallock/4CPU4GB",
+        "source-bound qualification gates"
+      ]
+    },
+    {
+      "fromUsedRuns": 172,
+      "scope": "map-native-capability",
+      "maximumRunsInThisScope": 1,
+      "maximumRunSecondsIncludingShutdown": 45,
+      "authorization": "Existing all necessary completion testing; plan requires actual map-data capability work.",
+      "purpose": "Create one engine-generated sample map in a disposable world and persist its original for stopped-backup reader validation. Not final town/map pixels/Day0 proof."
+    },
+    {
+      "fromUsedRuns": 173,
+      "scope": "map-native-capability",
+      "maximumRunsInThisScope": 1,
+      "maximumRunSecondsIncludingShutdown": 45,
+      "authorization": "Existing all necessary completion testing; plan requires actual map-data capability work.",
+      "purpose": "Create one engine-generated sample map in a disposable world and persist its original for stopped-backup reader validation. Not final town/map pixels/Day0 proof."
+    }
+  ]
+}

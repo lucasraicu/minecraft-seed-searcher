@@ -1,0 +1,136 @@
+  function commission(player: Player, claimConfirmed: boolean): void {
+    if (!isOperator(player)) throw new Error('Operator permission required');
+    if (!claimConfirmed) {
+      throw new Error('Commission requires explicit confirmation of manual external claim for uncancellable hazards (placement, fire, piston, fluids)');
+    }
+    const layout = getActiveLayout();
+    if (!layout.verified) {
+      throw new Error('Commission blocked: bank asset layout is unverified; awaiting certified asset');
+    }
+    if (!layout.structureHash || typeof layout.structureHash !== 'string' || layout.structureHash.trim() === '') {
+      throw new Error('Commission blocked: verified non-empty structureHash required in layout configuration');
+    }
+    const state = getState();
+    if (!state) throw new Error('Bank state must be registered before commissioning');
+
+    const dim = world.getDimension(state.dimension);
+
+    if (!activeEngine) throw new Error('Commission blocked: economy engine unavailable');
+    // Check all vault destinations before any construction effect.
+    for (let i = 0; i < 80; i++) {
+      const pos = { x: state.origin.x + 1 + (i % 16) * 2, y: state.origin.y - 3, z: state.origin.z + 1 + Math.floor(i / 16) * 2 };
+      const block = dim.getBlock(pos);
+      if (!block || block.isLiquid) throw new Error(`Vault preflight unavailable at ${JSON.stringify(pos)}`);
+      if (block.typeId === 'minecraft:barrel') {
+        const container = (block.getComponent('minecraft:inventory') as BlockInventoryComponent | undefined)?.container;
+        if (!container || container.size !== 27 || container.emptySlotsCount !== 27) throw new Error('Vault preflight requires empty intact barrels');
+      } else if (!block.isAir) throw new Error('Vault preflight requires prepared air space; no automatic excavation');
+    }
+    // Validate and apply optional retail overlay before vault effects
+    if (layout.overlay && layout.overlay.length > 0) {
+      const ownershipKey = `bedrock_econ:retail_owner_${state.origin.x}_${state.origin.y}_${state.origin.z}`;
+      const ownershipFingerprint = `${state.dimension}:${layout.structureHash}:${JSON.stringify(layout.overlay)}`;
+      const isOwned = world.getDynamicProperty(ownershipKey) === ownershipFingerprint;
+
+      // Resolve every block permutation and verify backing before effects.
+      const permutations = layout.overlay.map(entry => BlockPermutation.resolve(entry.typeId, entry.states));
+      for (const entry of layout.overlay) {
+        if (entry.typeId !== 'minecraft:wall_sign') continue;
+        const facing = entry.states?.facing_direction;
+        const direction = facing === 2 ? { x: 0, z: 1 } : facing === 3 ? { x: 0, z: -1 } : facing === 4 ? { x: 1, z: 0 } : facing === 5 ? { x: -1, z: 0 } : undefined;
+        if (!direction) throw new Error('Retail sign facing is invalid');
+        const support = dim.getBlock({ x: state.origin.x + entry.x + direction.x, y: state.origin.y + entry.y, z: state.origin.z + entry.z + direction.z });
+        if (!support?.isSolid) throw new Error('Retail sign backing is missing or altered');
+      }
+      // Phase 1: Fail-closed preflight check across all destination blocks
+      for (const entry of layout.overlay) {
+        const wx = state.origin.x + entry.x;
+        const wy = state.origin.y + entry.y;
+        const wz = state.origin.z + entry.z;
+        const block = dim.getBlock({ x: wx, y: wy, z: wz });
+        if (!block) throw new Error(`Retail overlay block at (${wx}, ${wy}, ${wz}) unloaded`);
+
+        if (isOwned) {
+          if (block.typeId !== entry.typeId) {
+            throw new Error(`Owned retail stall altered: expected ${entry.typeId} at (${wx}, ${wy}, ${wz}) but found ${block.typeId}`);
+          }
+          if (entry.typeId.includes('shulker_box')) {
+            const inv = block.getComponent('minecraft:inventory') as BlockInventoryComponent | undefined;
+            if (!inv?.container || inv.container.size !== 27) {
+              throw new Error(`Owned retail container at (${wx}, ${wy}, ${wz}) corrupted`);
+            }
+            if (inv.container.emptySlotsCount !== 27) {
+              throw new Error(`Owned retail container at (${wx}, ${wy}, ${wz}) not empty; manual evacuation required`);
+            }
+          }
+        } else {
+          if (!block.isAir) {
+            throw new Error(`Retail overlay position obstructed by non-air block ${block.typeId} at (${wx}, ${wy}, ${wz}). Refusing automatic adoption/excavation`);
+          }
+        }
+      }
+
+      // Phase 2: Placement execution if not already owned
+      if (!isOwned) {
+        for (const [index, entry] of layout.overlay.entries()) {
+          const wx = state.origin.x + entry.x;
+          const wy = state.origin.y + entry.y;
+          const wz = state.origin.z + entry.z;
+          const block = dim.getBlock({ x: wx, y: wy, z: wz })!;
+          block.setPermutation(permutations[index]);
+
+          if (entry.typeId.includes('shulker_box')) {
+            const inv = block.getComponent('minecraft:inventory') as BlockInventoryComponent | undefined;
+            if (!inv?.container || inv.container.size !== 27) {
+              throw new Error(`Placed retail shulker at (${wx}, ${wy}, ${wz}) missing valid 27-slot container`);
+            }
+          }
+        }
+        world.setDynamicProperty(ownershipKey, ownershipFingerprint);
+      }
+    }
+
+    for (let i = 0; i < 80; i++) {
+      const bx = state.origin.x + 1 + (i % 16) * 2;
+      const by = state.origin.y - 3;
+      const bz = state.origin.z + 1 + Math.floor(i / 16) * 2;
+      const block = dim.getBlock({ x: bx, y: by, z: bz });
+      if (!block) throw new Error(`Vault block at (${bx}, ${by}, ${bz}) unloaded`);
+      if (block.typeId === 'minecraft:barrel') {
+        const inv = block.getComponent('minecraft:inventory') as BlockInventoryComponent | undefined;
+        if (!inv?.container || inv.container.size !== 27) {
+          throw new Error(`Vault barrel ${i} does not have a 27-slot container`);
+        }
+        if (inv.container.emptySlotsCount !== 27) {
+          throw new Error(`Vault barrel ${i} at (${bx}, ${by}, ${bz}) is not empty; existing stock overwrites prohibited`);
+        }
+      } else if (block.isAir) {
+        block.setPermutation(BlockPermutation.resolve('minecraft:barrel'));
+        const inv = block.getComponent('minecraft:inventory') as BlockInventoryComponent | undefined;
+        if (!inv?.container || inv.container.size !== 27) {
+          throw new Error(`Constructed vault barrel ${i} missing valid 27-slot container`);
+        }
+      } else {
+        throw new Error(
+          `Vault position ${i} obstructed by non-air block ${block.typeId} at (${bx}, ${by}, ${bz}). Manual vault preparation required: clear terrain before commissioning (automatic excavation disabled).`
+        );
+      }
+    }
+
+    if (activeEngine) {
+      const res = activeEngine.commissionBank(
+        player.name,
+        state.origin,
+        state.bounds,
+        layout.structureHash,
+        state.dimension
+      );
+      if (!res.ok) {
+        throw new Error(`Core commissionBank failed: ${res.error.message}`);
+      }
+    }
+    world.setDynamicProperty('bedrock_econ:commissioned', true);
+    world.setDynamicProperty('bedrock_econ:maintenance_mode', false);
+    refreshDisplays();
+  }
+

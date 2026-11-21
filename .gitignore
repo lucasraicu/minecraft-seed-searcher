@@ -42,3 +42,6 @@ runs/pillar3-benchmark-*/
 
 # Disposable bounded profiling checkpoints; reviewed evidence is under reviews/.
 runs/phase12-2026-10-20-*/
+
+# Loose local Minecraft world data; transfer separately from source checkpoints.
+/ynDq7JzwyMU=/

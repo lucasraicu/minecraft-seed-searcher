@@ -1,0 +1,172 @@
+{
+  "scope": "Audit only: nine supplied addon archives plus custom economy and original Server Milestones; server setup guide and native Bedrock forms. No implementation/live changes authorized by this audit request.",
+  "evidence": {
+    "all_nine_original_hashes": "Match compatibility-lock.json",
+    "economy_source_freshness": "All source hashes in build-metadata.json match current files; FRESHNESS.json records exact count and candidate72f407fb6e3fa13b52369b43fda82b87d00cb4072c9358c7256e229ef02e7ad0",
+    "existing_checks": "201 automated checks and exact candidate BDS startup PASS; server healthy only with authorized disposable LandClaim two-dependency retarget. Prior candidate80.62s idle observation, not client/load proof. Existing evidence reused, not rerun or claimed new.",
+    "new_reproductions": "4/4 audit probes reproduce defects in actual app code with mocked Minecraft surfaces: REPRODUCTIONS.log. A passing reproduction means the defect exists, not software readiness.",
+    "dimension_probe": "Actual LandClaim getClaimAt function evaluated in isolated VM returns same claim for identical coordinates with Overworld/Nether/End dimension labels; actual subscriptions pass block.location without dimension. LAND_DIMENSION_PROOF.json.",
+    "limits": "No authenticated clients/screenshots or actual device interaction. No measured live20-player TPS or visual/accessibility score. Native Bedrock forms have no DOM; web CSS/ARIA detector is inapplicable. Impeccable Operate principles applied to source-level UX only. Four Gemini High independent reviews; economy worker bridge classified reported_permission_failure despite exit0/denied[] and usable response, recovered only as untrusted analysis. Other three succeeded. All findings independently adjudicated.",
+    "border_probe": "Actual chunksToBlocks/currentSize/geometry/distanceOutside methods executed in isolated VM: sizeChunks*16 is used as radius by distanceOutside. Guide128/64 proven wrong, corrected64/32. Supersedes earlier coordinator dismissal and late-added after report reviewer context froze."
+  },
+  "accepted": [
+    {
+      "id": "C1",
+      "priority": "P0",
+      "status": "confirmed runtime blocker",
+      "issue": "Original LandClaim4.0 cannot load on pinned BDS due to server2.10-beta/ui2.2-beta dependencies; current BDS provides2.11-beta/ui2.3-beta.",
+      "evidence": "config/compatibility-lock.json; original FULL_STACK_BDS_2.json errors; DELIVERY_BDS.json patch list and PASS",
+      "fix": "Compatible vendor release or reproducible exactly-two-field local patch, then interactive claim tests. Changing manifest alone is not full compatibility certification."
+    },
+    {
+      "id": "C4",
+      "priority": "P1",
+      "status": "confirmed actual vendor geometry function reproduction",
+      "issue": "Guide worldborder size128/64 yields actual Overworld half-extent2048 and Nether1024: width4096/2048, double intended2048/1024. Economy/milestones use intended half-extents1024/512, so systems disagree.",
+      "evidence": "WorldBorderManager.js107-109,279-296,333-337,806-815; SERVER_SETUP_GUIDE.md222-229; BORDER_SIZE_PROOF.json",
+      "fix": "For supplied4.1.0 independent borders use size64 Overworld and32 Nether. Qualify actual boundary coordinates and center units, negative centers, dimension transitions and all milestone thresholds before deployment; do not change intended economy bounds to match mistaken guide."
+    },
+    {
+      "id": "F1",
+      "priority": "P1",
+      "status": "confirmed source policy mismatch",
+      "issue": "LandClaim no-teleport patch promised by setup guide is absent. Owner and public claim screens still invoke teleport.",
+      "evidence": "ui-main.js76-77,117,449,467 versus SERVER_SETUP_GUIDE.md322",
+      "fix": "Remove both teleport entrypoints and handlers; decouple published-directory eligibility from tpPoint; retain coordinate directions and safe claim-data migration."
+    },
+    {
+      "id": "F2",
+      "priority": "P1",
+      "status": "confirmed source and isolated function reproduction",
+      "issue": "LandClaim claim lookup/event handling is dimension-blind; Overworld claims can affect matching Nether/End coordinates and intended Overworld-only creation is unenforced.",
+      "evidence": "database.js103-112; protection-manager.js25-42; LAND_DIMENSION_PROOF.json",
+      "fix": "Dimension-aware claim schema and lookups, Overworld-only creation guard, protection and logging dimension keys. Explicit legacy migration/backup; test equal coordinates in all3 dimensions."
+    },
+    {
+      "id": "F3",
+      "priority": "P1",
+      "status": "confirmed source policy mismatch; live damage untested",
+      "issue": "Stalkers safe-house assurances are false for supplied defaults: blockBreakEnabled/chaseBreakBlocks/hunterBreakBlocks/knockerBreakBlocks=true; door-opening routine and destructive commands exist. chaseDamage default10 differs from guide14.",
+      "evidence": "Stalkers scripts/config.js30-35; main.js1039,1833,2506; STALKER_BLOCK_EFFECTS.json; SERVER_SETUP_GUIDE.md369-386",
+      "fix": "Audit all encounter modes and gate destructive/door-opening paths; choose policy-safe config and validate actual damage, daylight/dimension/global concurrency. Do not assume toggles alone cover every routine or that config alone proves daytime/Nether spawning."
+    },
+    {
+      "id": "F4",
+      "priority": "P1",
+      "status": "reproduced in actual UI module with mocked API",
+      "issue": "Blocked recovery REJECT requires untouched-stock and no-duplication attestations even when writing off a missing/compromised stack; operator must make false attestation to proceed.",
+      "evidence": "blocked_recovery_review.ts proof toggles; reproduce.ts fourth test",
+      "fix": "Apply untouched/no-duplicate proof only to APPROVE; REJECT needs reason and explicit entitlement-loss acknowledgment. Preserve maintenance, all80-loaded, invariant/fence/audit requirements; do not auto-release ambiguous physical stock."
+    },
+    {
+      "id": "F5",
+      "priority": "P1",
+      "status": "confirmed implementation gap",
+      "issue": "Milestones#2 voice/#4 sleep in own homestead/#6 repel lack verified automatic vendor bridges. Manual admin attestation is not automatic integration.",
+      "evidence": "advancements.ts external hooks and delivery qualification; admin_recovery_tools.ts manual gateway",
+      "fix": "Define validated event contracts with actual vendor sources; emit after verified event, bind stable player identity and reject forged player sources; persist acknowledgments across restart."
+    },
+    {
+      "id": "F6",
+      "priority": "P1",
+      "status": "reproduced misleading financial state",
+      "issue": "Failed balance lookup displays0coins in teller; slash/chat balance handlers use same fallback.",
+      "evidence": "teller_ui.ts47; chat_and_commands.ts113,459; reproduce.ts second test",
+      "fix": "Show account-unavailable state and error reference; never substitute zero for failure; disable dependent actions until successful lookup."
+    },
+    {
+      "id": "U1",
+      "priority": "P2",
+      "status": "reproduced navigation defect",
+      "issue": "Back to Teller on maintenance/cooldown/error screens closes flow instead of reopening home.",
+      "evidence": "teller_ui.ts110,122,220,351,368 and ignored helper return; reproduce.ts first test",
+      "fix": "Use loop/router to preserve sessions and return to correct menu without nested-lock deadlock."
+    },
+    {
+      "id": "U2",
+      "priority": "P2",
+      "status": "confirmed source navigation defect",
+      "issue": "Leaderboard account rows are buttons without handlers; selecting one closes registry.",
+      "evidence": "leaderboard_ui.ts151-189",
+      "fix": "Implement read-only account detail/back preserving page, or make ranks noninteractive body text."
+    },
+    {
+      "id": "U3",
+      "priority": "P2",
+      "status": "confirmed source usability issue",
+      "issue": "Invalid quantity/price/name closes forms and discards inputs; unaffordable purchase can preview negative Balance After before later rejection.",
+      "evidence": "stall_ui.ts validation returns and purchase preview; UI_REVIEW.json03/07",
+      "fix": "Preserve raw values in bounded re-prompt flow with inline error, check shortfall before confirmation and revalidate balance/stock/range after await."
+    },
+    {
+      "id": "U4",
+      "priority": "P2",
+      "status": "reproduced command defect",
+      "issue": "!admin prefix is canceled in chat but no alias handler exists.",
+      "evidence": "chat_and_commands.ts408,444 onward; reproduce.ts third test",
+      "fix": "Implement exact operator-only !admin alias or stop intercepting it; reject unsupported trailing text explicitly. Existing slash /economy:admin works."
+    },
+    {
+      "id": "F7",
+      "priority": "P2",
+      "status": "confirmed source timeout defect",
+      "issue": "Night Owl sleep candidate expires after300ticks even while player remains asleep waiting for others under25%sleep rule.",
+      "evidence": "advancements.ts761-792: observedTick refresh but startTick-based expiry unchanged",
+      "fix": "Retain while genuinely sleeping; expire after wake/disconnect/inactivity; tests for >20s sleep before dawn and no award for tap/daytime bedrock. Thunderstorm behavior is a design question, not presumed requirement."
+    },
+    {
+      "id": "F8",
+      "priority": "P2",
+      "status": "source-backed retry/performance risk, no duplicate-toast proof",
+      "issue": "Proximity completion cache is in-memory and purged on disconnect, so reconnect can resume periodic redundant BA grants if already-completed BA does not re-ack.",
+      "evidence": "advancements.ts699-700; BA_ACTUAL_BRIDGE.js.txt; BA deduplicates its own completed achievements",
+      "fix": "Persist trusted acknowledgments or implement supported completion reconciliation; bound retries. Do not claim duplicate rewards/toasts without client proof."
+    },
+    {
+      "id": "C2",
+      "priority": "P1 release gate",
+      "status": "confirmed overlap; runtime breakage unverified",
+      "issue": "VCMC/Advancements share server_form; VCMC/Advancements/Stalkers share hud_screen; Advancements/Brewing share _ui_defs. Shared title visibility/control modifications require client coexistence test.",
+      "evidence": "INVENTORY.json resource UI paths and inspected modification nodes",
+      "fix": "Inspect merged control/registry behavior and active stack order with clients; only build minimal compatibility overlay for demonstrated conflicts. Do not assert every file is wholly overwritten or blindly concatenate JSON."
+    },
+    {
+      "id": "C3",
+      "priority": "P2",
+      "status": "confirmed documentation drift",
+      "issue": "Server guide still installs standalone Signature7 pack while economy embeds corrected8; guide claims VCMC server-net mandatory but supplied World/Realms manifests have no such dependency and World runtime bridge methods are no-ops except worldBridgeCommands=true.",
+      "evidence": "SERVER_SETUP_GUIDE.md156-171,283-305; VCMC manifests/runtime.js; original milestones remains preserved/inactive",
+      "fix": "Single deployment BOM, choose VCMC World variant and verify external companion architecture/linking; list minimum measured permissions; disable duplicate original milestones. Do not infer command existence from manifest (commands register in scripts)."
+    },
+    {
+      "id": "G1",
+      "priority": "P1 release gate",
+      "status": "known material acceptance gaps",
+      "issue": "All shulker boxes/bundles are refused; books/maps/potions need real payload round-trip proof. Bank reconstruction differs at8/39072 blocks/states;18 supplemental stalls need reachability/visual tests. No authenticated multi-client/controller/touch/20-player soak yet.",
+      "evidence": "DELIVERY_REPORT.md; generated/qualification.json",
+      "fix": "Explicitly resolve or obtain acceptance for item exclusions and geometry differences; staged client matrix before server-ready release."
+    }
+  ],
+  "additional_checks": [
+    "Gravestones intentionally forces keepInventory=true on initialization; do NOT remove it blindly. Prove exactly-one recovery across death/disconnect/restart/full inventory, and define gamerule restoration when disabling addon. Terrain mutation (lava to magma/End platform) and admin-key/tag access need documented policy and tests, not automatic removal.",
+    "LandClaim HEAL_IN_CLAIMS=true is a gameplay policy choice; verify actual scope/timing and decide deliberately. Shared admin tag differs from economy Operator permissions; audit grants rather than assuming a bypass exploit.",
+    "Dynamic Light writes world lighting/has extra item/armor behavior: test shared light positions, cleanup/restart, chunk boundaries, Stalker darkness interactions and20-player cost; no measured performance regression claimed.",
+    "No cross-pack custom entity/item identifiers collided in scanned strict-JSON descriptions.125 raw identifier repeats were same-pack entity/item/recipe identifiers, not125 conflicts. Same script/main.js filenames are pack-local; atlas/blocks/catalog overlaps alone are not failures.",
+    "Brewing filename1.5/header version1.5 but display name1.4 is cosmetic metadata drift. ClearGlass is resource-only, not zero GPU/mobile cost proven."
+  ],
+  "rejected_or_reframed": [
+    "UI01 confirmation inversion false: official MessageFormData example maps selection0 to button1; keep current semantics. UI02 options bags invalid false: pinned2.3beta .d.ts slider/textField take options objects. Do not downgrade to legacy primitives.",
+    "Missing standalone milestones archive false: exists in repo and deliberately superseded by embedded companion.",
+    "HUD/UI/atlas/catalog wholesale overwrite claims unproven; retain as testable risk. Registry array handling needs actual stack evidence.",
+    "Do not weaken all80-vault-loaded recovery precondition, free rejected escrow automatically, or change public leaderboard to private; those conflict with approved safety/public-leaderboard requirements.",
+    "Milestone8 reconciliation exists in admin_recovery_tools.ts; no missing admin recovery feature. BA namespaces IDs; accepting bare IDs is not a fix without vendor contract evidence.",
+    "Grave keepInventory does not itself prove duplication. Keep original capture design until demonstrated replacement. Stalker config omission does not prove daytime/all-dimension spawning.",
+    "Equal min/max slider is an unverified native edge case; recommend one-item direct confirmation for simplicity, not confirmed runtime failure."
+  ],
+  "primary_references": [
+    "https://learn.microsoft.com/en-us/minecraft/creator/documents/scripting/versioning?view=minecraft-bedrock-stable",
+    "https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server-ui/messageformdata?view=minecraft-bedrock-stable",
+    "https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server-ui/modalformdata?view=minecraft-bedrock-stable",
+    "https://learn.microsoft.com/en-us/minecraft/creator/reference/content/jsonuireference/examples/jsonuicomponents/ui_defs?view=minecraft-bedrock-stable"
+  ]
+}

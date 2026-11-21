@@ -1,0 +1,3 @@
+[check] Dispatching mode: typecheck
+[typecheck] Running tsc with /private/var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/economy-worker-witrtead/project/server-addons/economy/tsconfig.json...
+[typecheck] PASS: TypeScript strict compilation succeeded with 0 errors.

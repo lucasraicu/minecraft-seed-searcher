@@ -1,0 +1,12 @@
+[check] Dispatching mode: build
+[build] Ensuring asset files exist...
+Generated /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/economy_rp/textures/items/bank_card.png (156 bytes)
+Generated /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/economy_bp/pack_icon.png (322 bytes)
+Generated /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/economy_rp/pack_icon.png (324 bytes)
+[build] Compiling /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/main.ts -> /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/economy_bp/scripts/main.js
+
+  server-addons/economy/economy_bp/scripts/main.js  293.7kb
+
+⚡ Done in 22ms
+[build] Build completed successfully.
+[build] PASS: Bundle created at /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/economy_bp/scripts/main.js

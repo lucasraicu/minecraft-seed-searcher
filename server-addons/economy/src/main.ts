@@ -28,6 +28,10 @@ system.run(() => {
       console.warn(`[ECONOMY_BANK_ASSET] ${JSON.stringify({ identifier: BANK_LAYOUT.name,
         available: false, error: String(error) })}`);
     }
+    for(const identifier of ['economy:arena_colosseum','economy:lottery_final','mystructure:nether_portal_hub']) {
+      try {const asset=world.structureManager.get(identifier);console.warn(`[ECONOMY_CIVIC_ASSET] ${JSON.stringify({identifier,available:Boolean(asset),size:asset?.size})}`);}
+      catch(error){console.warn(`[ECONOMY_CIVIC_ASSET] ${JSON.stringify({identifier,available:false,error:String(error)})}`);}
+    }
     const status = JSON.parse(platform.status());
     console.warn(`[ECONOMY_RUNTIME] ${JSON.stringify({ ...status, commandsRegistered: true,
       chatAliasesAvailable: Boolean((world.beforeEvents as unknown as Record<string, unknown>).chatSend),

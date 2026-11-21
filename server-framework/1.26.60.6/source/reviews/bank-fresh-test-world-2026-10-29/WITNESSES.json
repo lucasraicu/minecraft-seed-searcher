@@ -1,0 +1,42 @@
+[
+  {
+    "position": [
+      3,
+      11,
+      17
+    ],
+    "block": "economy:market_board"
+  },
+  {
+    "position": [
+      11,
+      4,
+      12
+    ],
+    "block": "minecraft:quartz_block"
+  },
+  {
+    "position": [
+      16,
+      4,
+      18
+    ],
+    "block": "minecraft:quartz_block"
+  },
+  {
+    "position": [
+      3,
+      11,
+      22
+    ],
+    "block": "economy:market_board"
+  },
+  {
+    "position": [
+      31,
+      11,
+      17
+    ],
+    "block": "economy:wealth_board"
+  }
+]

@@ -1,0 +1,23 @@
+{
+	"format_version": "1.10.0",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "pntmc:little_stalker",
+			"materials": { "default": "entity_alphatest" },
+			"textures": {
+				"default": "textures/pntmcstalkers/stalkers/little_stalker"
+			},
+			"geometry": {
+				"default": "geometry.pntmc_littlestalker"
+			},
+			"render_controllers": ["controller.render.pntmc_little_stalker"],
+			"animations": {
+				"look_at_target": "animation.pntmc_stalker.look_at_target"
+			},
+			"scripts": {
+				"scale": "1.25",
+				"animate": ["look_at_target"]
+			}
+		}
+	}
+}

@@ -2,6 +2,7 @@
 
 Start with the [repository map](docs/REPOSITORY_MAP.md),
 [test navigation](tests/README.md) and [scripts index](scripts/README.md).
+For a new machine, follow [clone and continuation setup](docs/CONTINUE_ON_ANOTHER_COMPUTER.md).
 The latest completed work is the [CPU/catalog readiness report](reviews/pre-gpu-implementation-2026-10-22/REPORT.md):
 versioned extraction improvements, guarded query views, a [GPU contract](docs/gpu/GPU_CONTRACT_V1.md)
 and a [database comparison](docs/catalog/DATABASE_COMPARISON.md). No GPU kernel or

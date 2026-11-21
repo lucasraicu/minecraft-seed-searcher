@@ -1,0 +1,91 @@
+{
+  "task_id": "30301eb8790e",
+  "role": "review",
+  "state": "failed",
+  "created": 1792934997.282229,
+  "updated": 1792935031.82587,
+  "worker_id": "gemini-2",
+  "objective": "Explicit Gemini High reasoning. Permission mode BOUNDED READ-ONLY independent neutral DESIGN CRITIQUE; no writes/commands/network/delegation/live operations. All relevant proposed design in ALL_SYSTEMS_REVISION_BRIEF.md. User confirmed all4systems and funding split, requests small/big numbers propos",
+  "result": {
+    "worker_id": "gemini-2",
+    "model": "gemini-3.8-flash-high",
+    "reasoning_effort": "high",
+    "preflight": {
+      "status": "passed",
+      "phase": "complete",
+      "permission_mode": "read_only",
+      "stages": [
+        {
+          "stage": "static",
+          "status": "passed"
+        },
+        {
+          "stage": "access",
+          "exit_status": 0,
+          "stdout_tail": "{\"reads\": [\"reviews/manual-bank-setup-2026-10-25/ALL_SYSTEMS_REVISION_BRIEF.md\", \"reviews/manual-bank-setup-2026-10-25/COMBINED_SCOPE_DECISIONS.md\", \"reviews/manual-bank-setup-2026-10-25/DAILY_WEALTH_ANNOUNCEMENT.md\", \"server-addons/economy/src/core/types.ts\"], \"writes\": [], \"git_write_denied\": true}\n",
+          "stderr_tail": ""
+        }
+      ],
+      "started": 1792935007.964148,
+      "completed": 1792935008.81581,
+      "native_cli_verified": false
+    },
+    "timeout_seconds": 1200,
+    "effective_timeout_seconds": null,
+    "acceptance_reserve_seconds": 0,
+    "model_timeouts_enabled": false,
+    "baseline_digest": "d51ad4487e717a5dc5d84a8095aa01bb7f0c41c20b1789b047bf3c27c500e713",
+    "baseline_head": "1e317c7b0d355ef423a5a959ca8ad6903e9a30f0",
+    "attempt": 1,
+    "started": 1792935008.818232,
+    "attempts": [
+      {
+        "kind": "permission_denied",
+        "process_exit": 0,
+        "status": "SUCCESS",
+        "response": "",
+        "denied_actions": [
+          {
+            "action": "command",
+            "display_name": "RunCommand"
+          }
+        ],
+        "usage": {
+          "input_tokens": 23754,
+          "output_tokens": 1579,
+          "thinking_tokens": 1421,
+          "cache_read_tokens": 20685,
+          "total_tokens": 25333
+        },
+        "conversation_id": "55391484-cbf3-451f-a588-08b28d5aca07",
+        "duration_seconds": 18.471981,
+        "response_truncated": false
+      }
+    ],
+    "usage": {
+      "input_tokens": 23754,
+      "output_tokens": 1579,
+      "thinking_tokens": 1421,
+      "cache_read_tokens": 20685,
+      "total_tokens": 25333
+    },
+    "response": "",
+    "denied_actions": [
+      {
+        "action": "command",
+        "display_name": "RunCommand"
+      }
+    ],
+    "process_exit": 0,
+    "provider_status": "SUCCESS",
+    "error": "Antigravity result rejected: permission_denied",
+    "failure_phase": "model",
+    "completed": 1792935031.824651,
+    "resource_usage": {
+      "peak_process_tree_rss_bytes": 193683456
+    }
+  },
+  "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/30301eb8790e",
+  "needs_codex_review": true,
+  "integration_status": "not_integrated"
+}

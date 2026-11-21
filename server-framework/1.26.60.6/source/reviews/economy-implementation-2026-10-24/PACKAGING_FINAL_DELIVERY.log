@@ -1,0 +1,7 @@
+....../Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/zipfile/__init__.py:1661: UserWarning: Duplicate name: 'test.txt'
+  return self._open_to_write(zinfo, force_zip64=force_zip64)
+...............
+----------------------------------------------------------------------
+Ran 21 tests in 1.767s
+
+OK

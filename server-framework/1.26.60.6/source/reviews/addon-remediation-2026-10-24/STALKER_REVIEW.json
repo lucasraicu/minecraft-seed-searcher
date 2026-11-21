@@ -1,0 +1,68 @@
+{
+  "required_response": "JSON blockers/nonblockers/edits/missing_tests only.",
+  "blockers": [
+    {
+      "file": "main.js",
+      "trigger": "Transition to Night 2 and all subsequent nights across regular gameplay or time commands.",
+      "evidence": "Bedrock @minecraft/server does not expose world.getDay(). In main.js (lines 771, 1461, 3031, 3182, 3201, 3229, 4556, 4993, 5760), 'try { day = world.getDay() } catch {}' always throws TypeError, leaving day = 0 perpetually. In server-policy.js, syncTimeOfDay and canStartEncounter only reset encountersThisNight when 'this.currentNightDay !== day'. On Night 1, currentNightDay becomes 0 and encountersThisNight becomes 1. On Night 2+, day is still 0, so currentNightDay !== day is false. encountersThisNight is never reset, permanently blocking all stalker encounters on the server after Night 1.",
+      "fix": "Calculate day via Math.floor(world.getAbsoluteTime() / 24000) in main.js, and in server-policy.js syncTimeOfDay, unconditionally reset encountersThisNight = 0 upon dawn-to-dusk transition (!this.isNight && nightNow)."
+    },
+    {
+      "file": "main.js",
+      "trigger": "Any global encounter (evil, ice, underbed, etc.) enters active state and tickGlobalEventCoordinator runs on the next tick.",
+      "evidence": "In main.js lines 3236-3240, tickGlobalEventCoordinator executes: 'if (running) { globalEventCooldownUntil = now + GLOBAL_EVENT_GAP; if (globalEncounterLifecycle.activeEncounter) { globalEncounterLifecycle.endEncounter(globalEncounterLifecycle.activeEncounter.type, \"completed\") } }'. As soon as an encounter starts and isGlobalEventRunning() evaluates true, tickGlobalEventCoordinator clears activeEncounter on tick+1 while the mob is still chasing the player, corrupting concurrency gating and lifecycle tracking.",
+      "fix": "Remove the premature endEncounter call from the 'if (running)' branch in tickGlobalEventCoordinator. End encounters only when entities despawn, die, player dies, dawn timeout fires, or when running transitions to false."
+    },
+    {
+      "file": "main.js",
+      "trigger": "Periodic ambient stalker spawn routine ('enc') runs at night (main.js lines 3023-3035).",
+      "evidence": "In main.js lines 3029-3035, the routine checks 'if (!globalEncounterLifecycle.canStartEncounter({ player: p, dimension: p.dimension, timeOfDay: tod, day, type: \"enc\" }).allowed) { scheduleNext(n); return; } scheduleNext(n)', but NEVER invokes globalEncounterLifecycle.startEncounter('enc', ...). Consequently, encountersThisNight is never incremented and activeEncounter is never set. Ambient stalkers spawn indefinitely, violating the strict MAX_GLOBAL_ENCOUNTERS_PER_NIGHT limit and allowing concurrent spawns with other stalkers.",
+      "fix": "Call globalEncounterLifecycle.startEncounter('enc', p, nowTick(), tod, day) upon successful ambient spawn, track the entity, and call endEncounter('enc') on despawn/death."
+    },
+    {
+      "file": "main.js",
+      "trigger": "Periodic breakEvent or behindScare sound/particle effects trigger at nighttime (main.js lines 5494-5510).",
+      "evidence": "main.js wraps ambient sound scares in queueGlobalEvent('break', ...) and queueGlobalEvent('behind', ...). queueGlobalEvent and runGlobalEventNow invoke canStartEncounter and startEncounter, incrementing encountersThisNight. Because MAX_GLOBAL_ENCOUNTERS_PER_NIGHT is 1, a simple ambient door-rattle or behind-scare audio effect consumes the entire night's quota, completely starving out all actual stalker mob encounters (Evil Stalker, Ice Stalker, Knocker, Hunter, Hole Stalker).",
+      "fix": "Differentiate ambient audio/particle scares from mob encounters. Ambient sound events must not consume encountersThisNight or must be excluded from the global mob encounter budget."
+    }
+  ],
+  "nonblockers": [
+    "Volatile in-memory lifecycle state: EncounterLifecycleManager does not persist activeEncounter or encountersThisNight to world dynamic properties. Server restart resets activeEncounter to null, allowing duplicate encounters while pre-restart stalkers linger in chunks.",
+    "Player disconnect / logoff: No world.afterEvents.playerLeave listener cleans up activeEncounter if the targeted player disconnects mid-encounter, holding activeEncounter locked until dawn_timeout in syncTimeOfDay.",
+    "Dead configuration constant: SAFE_HOUSE_PREVENT_OBSTRUCTION_BYPASS is exported in SERVER_POLICY but unreferenced across main.js, util.js, and config.js.",
+    "Uncalled repulsion utility: emitStalkerRepulsedEvent is imported but never called in main.js, which correctly adheres to the project requirement forbidding fabricated repulsion events, but leaves dead utility code.",
+    "Partial diff context: Knocker and Hunter spawn call sites are not included in the candidate diff; while their block destruction methods are guarded by canBreakBlocks(), verifying whether their spawn triggers respect canStartEncounter requires full main.js callgraph inspection."
+  ],
+  "edits": [
+    {
+      "file": "main.js",
+      "old": "\tlet tod = 0\n\ttry { tod = world.getTimeOfDay() } catch {}\n\tlet day = 0\n\ttry { day = world.getDay() } catch {}",
+      "new": "\tlet tod = 0\n\ttry { tod = world.getTimeOfDay() } catch {}\n\tlet day = 0\n\ttry { day = Math.floor(world.getAbsoluteTime() / 24000) } catch {}"
+    },
+    {
+      "file": "server-policy.js",
+      "old": "\t\tif (!this.isNight && nightNow) {\n\t\t\t// Day-to-night transition: new night started\n\t\t\tthis.isNight = true\n\t\t\tif (this.currentNightDay !== day) {\n\t\t\t\tthis.currentNightDay = day\n\t\t\t\tthis.encountersThisNight = 0\n\t\t\t}\n\t\t}",
+      "new": "\t\tif (!this.isNight && nightNow) {\n\t\t\t// Day-to-night transition: new night started\n\t\t\tthis.isNight = true\n\t\t\tthis.currentNightDay = day\n\t\t\tthis.encountersThisNight = 0\n\t\t}"
+    },
+    {
+      "file": "main.js",
+      "old": "\tconst running = isGlobalEventRunning()\n\tif (running) {\n\t\tglobalEventCooldownUntil = now + GLOBAL_EVENT_GAP\n\t\tif (globalEncounterLifecycle.activeEncounter) {\n\t\t\tglobalEncounterLifecycle.endEncounter(globalEncounterLifecycle.activeEncounter.type, \"completed\")\n\t\t}\n\t}",
+      "new": "\tconst running = isGlobalEventRunning()\n\tif (running) {\n\t\tglobalEventCooldownUntil = now + GLOBAL_EVENT_GAP\n\t}"
+    },
+    {
+      "file": "main.js",
+      "old": "\tif (!globalEncounterLifecycle.canStartEncounter({ player: p, dimension: p.dimension, timeOfDay: tod, day, type: \"enc\" }).allowed) {\n\t\tscheduleNext(n)\n\t\treturn\n\t}\n\tscheduleNext(n)",
+      "new": "\tif (!globalEncounterLifecycle.canStartEncounter({ player: p, dimension: p.dimension, timeOfDay: tod, day, type: \"enc\" }).allowed) {\n\t\tscheduleNext(n)\n\t\treturn\n\t}\n\tglobalEncounterLifecycle.startEncounter(\"enc\", p, nowTick(), tod, day)\n\tscheduleNext(n)"
+    }
+  ],
+  "missing_tests": [
+    "Multi-night transition test: Verify encounters trigger on Night 1, are rejected for remainder of Night 1, reset on Night 2, and trigger successfully on Night 2 without world reload.",
+    "Bedrock time command resilience test: Execute /time set 13000, /time set day, and /time add 24000 to verify encountersThisNight resets reliably despite sudden time of day jumps.",
+    "Active lifecycle duration test: Verify globalEncounterLifecycle.isAnyEncounterActive() stays true during the entire entity chase and does not terminate on tick+1 of tickGlobalEventCoordinator.",
+    "Ambient scare vs mob budget isolation test: Verify playBreakEventToAll sound playback does not consume the single global encounter allowance for the night.",
+    "Ambient spawner quota test: Verify ambient stalker ('enc') increments encountersThisNight and obeys the one-encounter-per-night cap.",
+    "Safe-house door & wall integrity test: Verify setPermutation(open_bit) and setblock air destroy commands are rejected when stalkers path adjacent to doors or barrier walls.",
+    "Target player disconnect test: Verify activeEncounter release or timeout behavior when the target player leaves the server mid-chase.",
+    "Server reload / chunk persistence test: Verify reconciliation when a saved stalker entity is loaded from disk after server restart while EncounterLifecycleManager is uninitialized."
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "source": "Latest explicit user reply in this chat on 2026-10-26",
+  "dailyCarryover": "One waiting round retains entries/funding until quorum2, prize cap100; Daily5coins, max5tickets/account/Chicago day; after successful22:00 draw receipts fund next eligible round; Saturday sales/draw disabled.",
+  "arenaGear": "Keep personal gear; normal wear and tear is explicitly acceptable. Prior zero-wear requirement is superseded. Death-related inventory loss remains unapproved; native KO and safe-return protection still require proof.",
+  "implementationState": "Implementation stopped at user request for full Gemini handoff. Canonical completion brief: GEMINI_REMAINING_IMPLEMENTATION_HANDOFF.md. No new Gemini dispatch.",
+  "dailyTicketPrice": 5,
+  "dailyTicketLimitPerAccountPerChicagoDay": 5,
+  "megaTicketPrice": 10,
+  "megaTicketLimitPerAccountPerWeek": 3,
+  "priceClarification": "Answered and user explicitly approved Daily max5 and instructed continuation.",
+  "futureOverflow": "All future previously-burned commercial fee and Daily-ticket overflow replenishes uncapped backed Treasury; historical burns remain",
+  "bountyExpiry": "Superseded by bountyTimeline: two hunting sessions with first21:30 cutoff, grace to midnight, final21:30 settlement on session2 day. Not48continuous hours and no Day1payout.",
+  "auctionTiming": "Hard21:30Chicago bidding close, no soft-close extensions; rewards settle22:00Chicago",
+  "ownership": "This chat sole shared finance/teller/platform integration owner; other chat Auction presentation/item preparation/tests only",
+  "bountyTimeline": {
+    "sessions": 2,
+    "firstCutoff": "21:30 Chicago",
+    "grace": "21:30 inclusive until next00:00 exclusive; wilderness PvP disabled; arena continues.",
+    "finalSettlement": "21:30 at end of the second hunting session",
+    "duringGrace": "Bounty claims/tracking/killer gains paused; no wilderness PvP; natural deaths reset victim; arena wagers/Elo continue independently.",
+    "environmentalDeath": "Outside grace, last valid hunter damage within10seconds attributes the death to hunter. Otherwise civic returns Treasury; player principal stays through respawn and unclaimed principal refunds fully at expiry with no survivor payout."
+  },
+  "pvpPolicy": {
+    "ordinaryPvp": "Disabled. Requires paid accepted specific-target hunt; accepted hunter may attack their funded unexpired target outside grace; actual target may retaliate against that attacker for10seconds.",
+    "grace": "Wilderness PvP disabled21:30\u2013midnight. Arena matches continue. Bounty payouts/tracking/killer gains paused; deaths still reset victim.",
+    "streaks": "Eligible accepted bounty kills increment killer. Defeat in a bounty fight resets victim0 (latest clarified answer supersedes natural-only resets). Natural/PvE death resets. Arena wagers/Elo remain but never alter wilderness stats."
+  },
+  "nativeCheckApproval": {
+    "campaign": "combat-finance-capabilities-2026-10-26",
+    "approved": true,
+    "source": "Explicit user answer: Approve up to 300 seconds",
+    "baselineAutomatedSeconds": 4357.79,
+    "additionalSeconds": 300,
+    "absoluteAutomatedCapSeconds": 4657.79,
+    "scope": "Prepared native combat/finance/reward capability checks in disposable worlds only; no production deployment or fresh performance search"
+  },
+  "huntingCompass": {
+    "acceptancePriceCoinsPerTarget": 2,
+    "automaticallyIssued": true,
+    "multipleTargets": "Separate paid licenses and compass per different wanted target; do not replace earlier paid targets",
+    "undroppable": true,
+    "expiresWhen": [
+      "that bounty is claimed",
+      "that bounty finally expires",
+      "hunter dies"
+    ],
+    "grace": "Keep compass; pause tracking",
+    "implementationStatus": "NOT IMPLEMENTED. Current code still has free singleton acceptHunt and separate purchaseTracker; must replace with atomic paid multi-target issuance/custody."
+  }
+}

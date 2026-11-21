@@ -1,0 +1,44 @@
+{
+  "arena_colosseum": {
+    "sha256": "9600948e35ac5faf4020efb5a5acd62a2004b1c103873f474a29acb7df4a7d83",
+    "bytes": 414365,
+    "size": [
+      43,
+      27,
+      43
+    ],
+    "layers": [
+      49923,
+      49923
+    ],
+    "expectedIndices": 49923,
+    "paletteEntries": 122,
+    "invalidPaletteIndices": 0,
+    "frames": 0,
+    "lecterns": 0,
+    "entities": 0,
+    "blockEntityRecords": 0,
+    "packagedCopies": []
+  },
+  "bounty_board_monument": {
+    "sha256": "1d7727c9f8b585b35d169478338ba4c0c90e430d60c010513b1bc7240435ca81",
+    "bytes": 6322,
+    "size": [
+      11,
+      9,
+      5
+    ],
+    "layers": [
+      495,
+      495
+    ],
+    "expectedIndices": 495,
+    "paletteEntries": 14,
+    "invalidPaletteIndices": 0,
+    "frames": 8,
+    "lecterns": 1,
+    "entities": 0,
+    "blockEntityRecords": 8,
+    "packagedCopies": []
+  }
+}

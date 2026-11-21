@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {world,system,mockHost,BlockPermutation,MockEntity,PlayerPermissionLevel,ScriptEventSource} from '@minecraft/server';
 import {createBankRuntime,type BankState,type BankLayoutConfig} from '../../src/runtime/bank.js';
 import {beginStorageConstruction,preflightStorageConstruction,finishStorageConstruction,buildSelectedStorage,readStorageRegistry,storageReady,pairContainer,type StoragePairSpec} from '../../src/runtime/bank_storage.js';
-import {bankZoneId,requestBankProtection,bankProtectionReady} from '../../src/runtime/bank_protection_bridge.js';
+import {bankZoneId,requestBankProtection,bankProtectionReady,normalizeBankFixtures} from '../../src/runtime/bank_protection_bridge.js';
 import {BANK_LAYOUT} from '../../src/runtime/layout.js';
 import {computeChecksum} from '../../src/core/storage.js';
 const REGISTRY='bedrock_econ:bank_storage_registry';
@@ -35,8 +35,37 @@ function fixture() {
   return c;
  }
  const joinAll=()=>{const reg=readStorageRegistry(state);assert.ok(reg);return reg.units.map(join);};
- function ack(addon='landclaim',extra:any={}) {system.afterEvents.scriptEventReceive.trigger({id:'economy:bank_protection_ack',sourceType:ScriptEventSource.Server,message:JSON.stringify({version:1,zoneId:bankZoneId(state),addon,ready:true}),...extra});}
- const protectedBank=()=>{requestBankProtection(state);ack();ack('grave');};
+ function ack(addon='landclaim',extra:any={}) {
+  let fixtureHash: string | undefined;
+  if (addon === 'landclaim') {
+    const lastEvent = (system.sentEvents as any[] | undefined)?.slice().reverse().find((e: any) => e.id === 'economy:bank_protection');
+    if (lastEvent) {
+      try {
+        const payload = JSON.parse(lastEvent.message);
+        if (payload.zoneId === bankZoneId(state) && typeof payload.fixtureHash === 'string') {
+          fixtureHash = payload.fixtureHash;
+        }
+      } catch (_) {}
+    }
+    if (!fixtureHash) {
+      fixtureHash = normalizeBankFixtures(state, layout)?.fixtureHash;
+    }
+  }
+  const defaultMessage = JSON.stringify({
+    version: 1,
+    zoneId: bankZoneId(state),
+    addon,
+    ready: true,
+    ...(fixtureHash ? { fixtureHash } : {})
+  });
+  system.afterEvents.scriptEventReceive.trigger({
+    id: 'economy:bank_protection_ack',
+    sourceType: ScriptEventSource.Server,
+    message: defaultMessage,
+    ...extra
+  });
+ }
+ const protectedBank=()=>{requestBankProtection(state,false,layout);ack();ack('grave');};
  const ready=()=>{beginStorageConstruction(state,pairs);joinAll();finishStorageConstruction(state);protectedBank();assert.equal(rt.commission(op,true),'ready');};
  return {state,origin,pairs,layout,at,block,op,member,rt,join,joinAll,ack,protectedBank,ready,get commissionCalls(){return commissionCalls;}};
 }
@@ -129,10 +158,18 @@ describe('Bank v2 protection and commissioning',()=>{
   f.block(f.layout.shulkers[19]);f.block({...f.pairs[59].b,y:f.pairs[59].b.y+1},'minecraft:stone');
   assert.throws(()=>f.rt.commission(f.op,true));assert.equal(mockHost.stats.setPermutationCalls,0);assert.equal(system.sentEvents.length,0);
  });
- it('requires verified protection before constructing and opens only after delayed pair verification',()=>{
+ it('requires verified protection and manually prepared storage without building chests during commissioning',()=>{
   const f=fixture();assert.equal(f.rt.commission(f.op,true),'preparing');assert.equal(mockHost.stats.setPermutationCalls,0);assert.equal(f.commissionCalls,0);
-  f.ack();f.ack('grave');system._flushTimeouts();assert.equal(mockHost.stats.setPermutationCalls,140);assert.equal(f.commissionCalls,0);assert.notEqual(world.getDynamicProperty('bedrock_econ:commissioned'),true);
-  f.joinAll();system._flushTimeouts();assert.equal(f.commissionCalls,1);assert.equal(world.getDynamicProperty('bedrock_econ:commissioned'),true);
+  f.ack();f.ack('grave');system._flushTimeouts();
+  assert.equal(mockHost.stats.setPermutationCalls,20); // retail fixtures only, no chest placement
+  assert.equal(readStorageRegistry(f.state),undefined);assert.equal(f.commissionCalls,0);
+  assert.notEqual(world.getDynamicProperty('bedrock_econ:commissioned'),true);
+  assert.throws(()=>f.rt.commission(f.op,true),/Place and link/);
+  // The fixture prepares native storage independently; commission only validates it.
+  beginStorageConstruction(f.state,f.pairs);f.joinAll();finishStorageConstruction(f.state);
+  const writes=mockHost.stats.setPermutationCalls;
+  assert.equal(f.rt.commission(f.op,true),'ready');assert.equal(f.commissionCalls,1);
+  assert.equal(mockHost.stats.setPermutationCalls,writes);assert.equal(world.getDynamicProperty('bedrock_econ:commissioned'),true);
  });
  it('refuses preexisting extraction mechanisms, including hopper minecarts and rails',()=>{
   for(const type of ['minecraft:hopper','minecraft:piston','minecraft:rail','minecraft:hopper_minecart']){
@@ -144,7 +181,7 @@ describe('Bank v2 protection and commissioning',()=>{
   const f=fixture();world.setDynamicProperty('bedrock_econ:bank_state',undefined);
   f.block(f.layout.registrationAnchors![7]);assert.throws(()=>f.rt.register(f.op,f.state.cx,f.origin.y,f.state.cz),/anchor missing/);assert.equal(f.rt.getState(),undefined);
   f.block(f.layout.registrationAnchors![7],f.layout.registrationAnchors![7].typeId);
-  f.rt.register(f.op,f.state.cx,f.origin.y,f.state.cz);assert.deepEqual(f.rt.getState(),f.state);assert.equal(mockHost.stats.setPermutationCalls,0);
+  f.rt.register(f.op,f.state.cx,f.origin.y,f.state.cz);assert.deepEqual(f.rt.getState(),{...f.state,structureHash:f.layout.structureHash});assert.equal(mockHost.stats.setPermutationCalls,0);
  });
  it('physical teller collection is restricted to eight blocks in 3D, public floor, correct dimension and healthy storage',()=>{
   const f=fixture();f.ready();const teller=world.getDimension(DIM).spawnEntity('economy:teller',f.at({x:16,y:1,z:18}));teller.addTag('economy:bank');
@@ -156,10 +193,10 @@ describe('Bank v2 protection and commissioning',()=>{
   f.member.dimension=world.getDimension(DIM);f.rt.setMaintenance(f.op,true);assert.equal(f.rt.canUseTeller(f.member),false);f.rt.setMaintenance(f.op,false);
   mockHost.deleteBlock(DIM,f.at(f.pairs[59].b));assert.equal(f.rt.canUseTeller(f.member),false);
  });
- it('denies both chest halves immediately, returns non-operators upstairs next tick, and preserves maintenance-only operator inspection',()=>{
+ it('denies both chest halves immediately, returns non-operators upstairs next tick, and permits operator inspection and edits without maintenance',()=>{
   const f=fixture();f.ready();f.rt.installProtection();const u=f.pairs[0];
   for(const point of [u.a,u.b])for(const player of [f.member,f.op]){
-   const event={cancel:false,player,block:world.getDimension(DIM).getBlock(f.at(point))};world.beforeEvents.playerInteractWithBlock.trigger(event);assert.equal(event.cancel,true);
+   const event={cancel:false,player,block:world.getDimension(DIM).getBlock(f.at(point))};world.beforeEvents.playerInteractWithBlock.trigger(event);assert.equal(event.cancel,player===f.member);
   }
   f.member.location=f.at(u.a);mockHost.players=[f.member,f.op];system._tick();assert.deepEqual(f.member.location,f.at({x:16.5,y:2,z:15.5}));
   f.rt.setMaintenance(f.op,true);const block=world.getDimension(DIM).getBlock(f.at(u.b));
@@ -167,13 +204,15 @@ describe('Bank v2 protection and commissioning',()=>{
   const destroy={cancel:false,player:f.op,block};world.beforeEvents.playerBreakBlock.trigger(destroy);assert.equal(destroy.cancel,true);
   const raw=world.getDynamicProperty(REGISTRY);world.setDynamicProperty(REGISTRY,'corrupt');const invalid={cancel:false,player:f.op,block};world.beforeEvents.playerBreakBlock.trigger(invalid);assert.equal(invalid.cancel,true);world.setDynamicProperty(REGISTRY,raw);
  });
- it('prevents rail and hopper-cart placement within the extraction buffer, including maintenance operators',()=>{
+ it('keeps extraction mechanism restrictions for members and operators',()=>{
   const f=fixture();f.ready();f.rt.installProtection();f.rt.setMaintenance(f.op,true);
   const block=f.block({x:-10,y:1,z:10},'minecraft:stone');
   const rail={cancel:false,player:f.op,block,face:'Up',permutationToPlace:BlockPermutation.resolve('minecraft:rail')};
   world.beforeEvents.playerPlaceBlock.trigger(rail);assert.equal(rail.cancel,true);
+  const memberRail={...rail,cancel:false,player:f.member};world.beforeEvents.playerPlaceBlock.trigger(memberRail);assert.equal(memberRail.cancel,true);
   const cart={cancel:false,player:f.op,block,itemStack:{typeId:'minecraft:hopper_minecart'}};
   world.beforeEvents.playerInteractWithBlock.trigger(cart);assert.equal(cart.cancel,true);
+  const memberCart={...cart,cancel:false,player:f.member};world.beforeEvents.playerInteractWithBlock.trigger(memberCart);assert.equal(memberCart.cancel,true);
  });
  it('a blocked safe landing closes trading without teleporting the visitor into a solid block',()=>{
   const f=fixture();f.ready();f.rt.installProtection();f.member.location=f.at(f.pairs[0].a);mockHost.players=[f.member];f.block({x:16,y:2,z:15},'minecraft:stone');const prior={...f.member.location};

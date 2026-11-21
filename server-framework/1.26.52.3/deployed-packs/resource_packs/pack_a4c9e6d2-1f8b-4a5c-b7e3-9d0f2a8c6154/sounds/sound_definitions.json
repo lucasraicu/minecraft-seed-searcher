@@ -1,0 +1,95 @@
+{
+	"format_version": "1.20.20",
+	"sound_definitions": {
+		"pntmc.stalker.break_event_1": { "category": "music", "sounds": [{ "name": "sounds/pntmcstalkers/break_event_1", "volume": 1, "pitch": 1 }] },
+		"pntmc.stalker.break_event_2": { "category": "music", "sounds": [{ "name": "sounds/pntmcstalkers/break_event_2", "volume": 1, "pitch": 1 }] },
+		"pntmc.stalker.break_event_3": { "category": "music", "sounds": [{ "name": "sounds/pntmcstalkers/break_event_3", "volume": 1, "pitch": 1 }] },
+		"pntmc.stalker.break_event_4": { "category": "music", "sounds": [{ "name": "sounds/pntmcstalkers/break_event_4", "volume": 1, "pitch": 1 }] },
+		"pntmc.stalker.runongrass": { "category": "music", "sounds": [{ "name": "sounds/pntmcstalkers/runongrass", "volume": 3, "pitch": 1 }] },
+		"pntmc.stalker.stingbreak4": { "category": "music", "sounds": [{ "name": "sounds/pntmcstalkers/stingbreak4", "volume": 1, "pitch": 1 }] },
+		"pntmc.stalker.bonecracked": { "category": "hostile", "sounds": [{ "name": "sounds/pntmcstalkers/bonecracked", "volume": 1, "pitch": 1 }] },
+		"pntmc.stalker.loud_bone_crack": {
+			"category": "hostile",
+			"max_distance": 48,
+			"sounds": [{ "name": "sounds/pntmcstalkers/loud_bone_crack", "volume": 1.5, "pitch": 1 }]
+		},
+		"pntmc.stalker.iknowyourhere": {
+			"category": "hostile",
+			"max_distance": 48,
+			"sounds": [{ "name": "sounds/pntmcstalkers/iknowyourhere", "volume": 1.5, "pitch": 1 }]
+		},
+		"pntmc.stalker.pulse": { "category": "music", "sounds": [{ "name": "sounds/pntmcstalkers/pulse", "volume": 1, "pitch": 1 }] },
+		"pntmc.stalker.pulse_fast": { "category": "music", "sounds": [{ "name": "sounds/pntmcstalkers/pulse_fast", "volume": 1, "pitch": 1 }] },
+		"pntmc.stalker.cave_jumpscare": { "category": "music", "sounds": [{ "name": "sounds/pntmcstalkers/cave_jumpscare", "volume": 1, "pitch": 1 }] },
+		"pntmc.stalker.cave_mine": { "category": "music", "sounds": [{ "name": "sounds/pntmcstalkers/cave_mine", "volume": 1, "pitch": 1 }] },
+		"pntmc.stalker.hunt_glance": { "category": "music", "sounds": [{ "name": "sounds/pntmcstalkers/hunt_glance", "volume": 1, "pitch": 1 }] },
+		"pntmc.stalker.hunt_tension": { "category": "music", "sounds": [{ "name": "sounds/pntmcstalkers/hunt_tension", "volume": 0.7, "pitch": 1 }] },
+		"pntmc.stalker.hunt_chase": { "category": "music", "sounds": [{ "name": "sounds/pntmcstalkers/hunt_chase", "volume": 0.8, "pitch": 1 }] },
+		"pntmc.stalker.hunt_music_box": {
+			"category": "music",
+			"sounds": [{ "name": "sounds/pntmcstalkers/hunt_music_box", "volume": 0.85, "pitch": 1, "stream": true }]
+		},
+		"pntmc.stalker.hunt_run_warn": {
+			"category": "music",
+			"sounds": [{ "name": "sounds/pntmcstalkers/hunt_run_warn", "volume": 1, "pitch": 1 }]
+		},
+		"pntmc.stalker.hunt_run_pulse": {
+			"category": "music",
+			"sounds": [{ "name": "sounds/pntmcstalkers/hunt_run_pulse", "volume": 1, "pitch": 1 }]
+		},
+		"pntmc.stalker.win_peek_start": { "category": "music", "sounds": [{ "name": "sounds/pntmcstalkers/win_peek_start", "volume": 1, "pitch": 1 }] },
+		"pntmc.stalker.win_peek_spotted": { "category": "music", "sounds": [{ "name": "sounds/pntmcstalkers/win_peek_spotted", "volume": 1, "pitch": 1 }] },
+		"pntmc.stalker.win_knock_loop": { "category": "music", "sounds": [{ "name": "sounds/pntmcstalkers/win_knock_loop", "volume": 1, "pitch": 1 }] },
+		"pntmc.stalker.door_knock": { "category": "music", "sounds": [{ "name": "sounds/pntmcstalkers/door_knock", "volume": 1, "pitch": 1 }] },
+		"pntmc.stalker.knock_smash": { "category": "music", "sounds": [{ "name": "sounds/pntmcstalkers/knock_smash", "volume": 1, "pitch": 1 }] },
+		"pntmc.stalker.knock_spotted": { "category": "music", "sounds": [{ "name": "sounds/pntmcstalkers/knock_spotted","volume": 1, "pitch": 1 }] },
+		"pntmc.stalker.knock_scream": { "category": "hostile", "sounds": [{ "name": "sounds/pntmcstalkers/knock_scream", "volume": 1, "pitch": 1 }] },
+		"pntmc.stalker.knock_glass_scare": {
+			"category": "music",
+			"max_distance": 48,
+			"sounds": [{ "name": "sounds/pntmcstalkers/knock_glass_scare", "volume": 1.5, "pitch": 1 }]
+		},
+		"pntmc.stalker.whispering": {
+			"category": "music",
+			"max_distance": 32,
+			"sounds": [{ "name": "sounds/pntmcstalkers/whispering", "volume": 1, "pitch": 1 }]
+		},
+		"pntmc.stalker.underbed_1": { "category": "music", "sounds": [{ "name": "sounds/pntmcstalkers/underbed_1", "volume": 1, "pitch": 1 }] },
+		"pntmc.stalker.underbed_2": { "category": "music", "sounds": [{ "name": "sounds/pntmcstalkers/underbed_2", "volume": 1, "pitch": 1 }] },
+		"pntmc.stalker.alternate_jumpscare": {
+			"category": "music",
+			"sounds": [{ "name": "sounds/pntmcstalkers/alternate_jumpscare", "volume": 1, "pitch": 1 }]
+		},
+		"pntmc.stalker.hole_scream": {
+			"category": "music",
+			"max_distance": 32,
+			"sounds": [{ "name": "sounds/pntmcstalkers/hole_scream", "volume": 1.5, "pitch": 1 }]
+		},
+		"pntmc.stalker.es_near": { "category": "music", "sounds": [{ "name": "sounds/pntmcstalkers/es_near" }] },
+		"pntmc.stalker.es_step1": { "category": "neutral", "sounds": [{ "name": "sounds/pntmcstalkers/es_step1" }] },
+		"pntmc.stalker.es_step2": { "category": "neutral", "sounds": [{ "name": "sounds/pntmcstalkers/es_step2" }] },
+		"pntmc.stalker.es_chase1": { "category": "music", "sounds": [{ "name": "sounds/pntmcstalkers/es_chase1" }] },
+		"pntmc.stalker.es_glitch": { "category": "music", "sounds": [{ "name": "sounds/pntmcstalkers/es_glitch" }] },
+		"pntmc.stalker.es_teleport": { "category": "music", "sounds": [{ "name": "sounds/pntmcstalkers/es_teleport" }] },
+		"pntmc.stalker.horrorwoman_scream": {
+			"category": "hostile",
+			"sounds": [{ "name": "sounds/pntmcstalkers/womanscream1", "volume": 1, "pitch": 1 }]
+		},
+		"pntmc.stalker.horrorwoman_whitenoise": {
+			"category": "music",
+			"sounds": [{ "name": "sounds/pntmcstalkers/white_noise", "volume": 1, "pitch": 1 }]
+		},
+		"pntmc.stalker.icestalker_chase": {
+			"category": "music",
+			"sounds": [{ "name": "sounds/pntmcstalkers/chaseice", "volume": 1, "pitch": 1 }]
+		},
+		"pntmc.stalker.sting1": {
+			"category": "hostile",
+			"sounds": [{ "name": "sounds/pntmcstalkers/sting1", "volume": 1, "pitch": 1 }]
+		},
+		"pntmc.stalker.sting2": {
+			"category": "hostile",
+			"sounds": [{ "name": "sounds/pntmcstalkers/sting2", "volume": 1, "pitch": 1 }]
+		}
+	}
+}

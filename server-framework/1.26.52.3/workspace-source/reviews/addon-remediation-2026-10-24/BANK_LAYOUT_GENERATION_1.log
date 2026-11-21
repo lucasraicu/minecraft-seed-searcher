@@ -1,0 +1,4 @@
+  File "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tools/prepare_bank.py", line 484
+    "export interface BankLayout {\n  layoutVersion?: number;\n  staffMinY?: number;\n  storagePairs?: import("./bank_storage.js").StoragePairSpec[];\n  verified: boolean;\n  name: string;\n  structureHash: string;\n  dimensions: {\n    width: number;\n    height: number;\n    length: number;\n  };\n  centroidOffset: {\n    x: number;\n    y: number;\n    z: number;\n  };\n  shulkers: StallShulker[];\n  tellers: InteractiveEntity[];\n  displays: InteractiveEntity[];\n  terminals: InteractiveEntity[];\n  overlay?: { x: number; y: number; z: number; typeId: string; states?: Record<string, string | number | boolean> }[];\n}\n\n"
+                                                                                                                ^
+SyntaxError: invalid syntax

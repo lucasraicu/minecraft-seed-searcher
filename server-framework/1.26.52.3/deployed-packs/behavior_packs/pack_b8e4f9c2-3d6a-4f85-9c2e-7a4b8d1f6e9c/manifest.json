@@ -1,0 +1,37 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "BedrockAdvancements",
+    "description": "Java Edition advancements for Bedrock, with a plugin API for custom tabs and advancements.\nBy myGen - bedrockadvancements.com",
+    "uuid": "b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c",
+    "version": [2, 0, 6],
+    "min_engine_version": [1, 26, 0]
+  },
+  "modules": [
+    {
+      "description": "BedrockAdvancements scripts",
+      "type": "script",
+      "language": "javascript",
+      "uuid": "d9f5a6b3-8e2c-4d71-b3f8-9c5e7a2d4f8b",
+      "version": [2, 0, 6],
+      "entry": "scripts/main.js"
+    },
+    {
+      "description": "BedrockAdvancements data",
+      "type": "data",
+      "uuid": "f2a7c8d4-6b3e-4f92-a5c1-8d4f9e2b7a6c",
+      "version": [2, 0, 6]
+    }
+  ],
+  "dependencies": [
+    { "module_name": "@minecraft/server", "version": "2.10.0" },
+    { "module_name": "@minecraft/server-ui", "version": "2.2.0" },
+    { "uuid": "c7d8e9f1-4a5b-6c2d-3e4f-9a8b7c6d5e4f", "version": [2, 0, 6] }
+  ],
+  "metadata": {
+    "authors": ["Rob 'myGen' Hall"],
+    "license": "All rights reserved",
+    "url": "https://bedrockadvancements.com",
+    "product_type": "addon"
+  }
+}

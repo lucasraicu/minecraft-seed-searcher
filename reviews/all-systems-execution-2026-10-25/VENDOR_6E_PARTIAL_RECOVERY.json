@@ -1,0 +1,30 @@
+{
+  "task_id": "6e7e509671f9",
+  "task_state": "FAILED reported_permission_failure preserved",
+  "provider_exit": 0,
+  "actual_required_actions_denied": [],
+  "integration": "manually reviewed owned-file recovery after exact baseline hashes; final independent tests pending",
+  "remaining_issue": "duplicate/unmatched ACK with missing awaiting record must not fall back to clearing current pending B",
+  "files": [
+    {
+      "path": "server-addons/economy/src/gameplay/advancements.ts",
+      "baseline_sha256": "7abf8ea268d36549b917849b2cef42c2d6853f57dbce7ba06703d787e045bd03",
+      "recovered_sha256": "7ef7f07d08365b3e81ecf6a70f861b4945a2aa11a2deddbb94dc973676ec2602"
+    },
+    {
+      "path": "server-addons/economy/src/gameplay/vendor_milestone_bridges.ts",
+      "baseline_sha256": "79f2a05b5ad992d4b5d35434e61c363b315f778f6255387417cde284eed16e6a",
+      "recovered_sha256": "c3a2fc11ea646ab82f231d9af6cad153dc6b79c8a5b8ccff88944c65d72355c3"
+    },
+    {
+      "path": "server-addons/economy/tests/gameplay/vendor_lifecycle_test.ts",
+      "baseline_sha256": "1b1c97843863d86ccfe3cb80e7ff809305d778318b4cb64910b7b10c96edfabf",
+      "recovered_sha256": "2e5fb3bae0eb6f004a1bdcfa4b30ee979a251e1eb7ea4dba4bfa9b9f7eefaecb"
+    },
+    {
+      "path": "server-addons/economy/tests/gameplay/vendor_bridges_test.ts",
+      "baseline_sha256": "abac5840bb5a50a984fe2bc92509fead068345df7b9c277ad42f3f687658c0f0",
+      "recovered_sha256": "faff0589423f0ced48fa7247856d8ef6a1581b4c41cde67343d57ea0e03a4204"
+    }
+  ]
+}

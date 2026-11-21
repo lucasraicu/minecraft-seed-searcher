@@ -1,37 +1,63 @@
 {
   "format_version": 2,
   "header": {
-    "name": "§l§7Grave Add-On §rV2.0.8",
-    "description": "§7By Effect99",
+    "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8",
+    "description": "\u00a77By Effect99",
     "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
-    "version": [ 1, 0, 0 ],
-    "min_engine_version": [ 1, 21, 0 ]
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      0
+    ]
   },
   "modules": [
     {
       "type": "data",
       "uuid": "487f6e23-afa7-490d-a124-023449f8a641",
-      "version": [ 1, 0, 0 ]
+      "version": [
+        1,
+        0,
+        0
+      ]
     },
     {
       "type": "script",
       "uuid": "0ca4aec2-207b-4670-80e7-090020e99bb4",
-      "version": [ 1, 0, 0 ],
+      "version": [
+        1,
+        0,
+        0
+      ],
       "entry": "scripts/grave.js"
     }
   ],
   "dependencies": [
     {
       "module_name": "@minecraft/server",
-        "version": "1.13.0"
+      "version": "2.10.0"
     },
     {
       "uuid": "b17af4d5-486d-480e-8d1f-f864c9a33a20",
-      "version": [ 1, 0, 0 ]
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "2.2.0"
     }
   ],
   "metadata": {
     "product_type": "addon",
-    "authors": [ "Effect99" ]
+    "authors": [
+      "Effect99"
+    ]
   }
 }

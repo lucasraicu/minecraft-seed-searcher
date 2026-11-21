@@ -1,0 +1,25 @@
+{
+	"format_version": "1.10.0",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "pntmc:shadow_stalker",
+			"materials": { "default": "entity_alphatest" },
+			"textures": {
+				"shadow0": "textures/pntmcstalkers/stalkers/shadowstalker1",
+				"shadow1": "textures/pntmcstalkers/stalkers/shadowstalker2",
+				"shadow2": "textures/pntmcstalkers/stalkers/shadowstalker3"
+			},
+			"geometry": {
+				"default": "geometry.pntmc_stalker"
+			},
+			"render_controllers": ["controller.render.pntmc_shadow_stalker"],
+			"animations": {
+				"look_at_target": "animation.pntmc_stalker.look_at_target"
+			},
+			"scripts": {
+				"scale": "3.6",
+				"animate": ["look_at_target"]
+			}
+		}
+	}
+}

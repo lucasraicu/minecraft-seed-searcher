@@ -1,0 +1,38 @@
+{
+	"format_version": "1.10.0",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "pntmc:only_head",
+			"materials": { "default": "entity_alphatest" },
+			"textures": {
+				"onlyhead1": "textures/pntmcstalkers/stalkers/onlyhead1",
+				"onlyhead2": "textures/pntmcstalkers/stalkers/onlyhead2",
+				"little": "textures/pntmcstalkers/stalkers/little_stalker"
+			},
+			"geometry": {
+				"head": "geometry.pntmc_onlyheadstalker",
+				"little": "geometry.pntmc_littlestalker"
+			},
+			"render_controllers": ["controller.render.pntmc_only_head"],
+			"animations": {
+				"look_at_target": "animation.pntmc_stalker.look_at_target",
+				"emerge": "animation.pntmc_onlyhead.emerge",
+				"emerge_water": "animation.pntmc_onlyhead.emerge_water",
+				"burrow": "animation.pntmc_onlyhead.burrow",
+				"burrow_water": "animation.pntmc_onlyhead.burrow_water",
+				"hold_little": "animation.pntmc_onlyhead.hold_little"
+			},
+			"scripts": {
+				"scale": "query.property('pntmc:mode') == 1 ? 2.0 : 2.5",
+				"animate": [
+					{ "look_at_target": "query.property('pntmc:anim') == 0 || query.property('pntmc:mode') == 1" },
+					{ "hold_little": "query.property('pntmc:skin') == 2 && query.property('pntmc:anim') == 0" },
+					{ "emerge": "query.property('pntmc:anim') == 1 && query.property('pntmc:mode') != 1" },
+					{ "emerge_water": "query.property('pntmc:anim') == 1 && query.property('pntmc:mode') == 1" },
+					{ "burrow": "query.property('pntmc:anim') == 2 && query.property('pntmc:mode') != 1" },
+					{ "burrow_water": "query.property('pntmc:anim') == 2 && query.property('pntmc:mode') == 1" }
+				]
+			}
+		}
+	}
+}

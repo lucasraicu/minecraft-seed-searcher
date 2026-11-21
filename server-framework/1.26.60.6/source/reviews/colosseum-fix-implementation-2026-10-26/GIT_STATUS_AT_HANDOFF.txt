@@ -1,0 +1,211 @@
+ M CODEX_HANDOFF.md
+ M SERVER_SETUP_GUIDE.md
+ M reviews/manual-bank-setup-2026-10-25/COMBINED_IMPLEMENTATION_PLAN.md
+ M reviews/manual-bank-setup-2026-10-25/COMBINED_PLAN_VERIFICATION.json
+ M reviews/manual-bank-setup-2026-10-25/COMBINED_REVIEW_RESOLUTIONS.md
+ M reviews/remaining-audit-work-2026-10-23/rollout_receipts/personal_restart.log
+ M server-addons/compatibility/build.py
+ M server-addons/compatibility/tests/test_book_overlay.py
+ M server-addons/compatibility/vendor/grave/scripts/grave.js
+ M server-addons/compatibility/vendor/landclaim/scripts/bank-bridge.js
+ M server-addons/compatibility/vendor/landclaim/scripts/protection-manager.js
+ M server-addons/compatibility/vendor/stalkers/scripts/main.js
+ M server-addons/compatibility/vendor/stalkers/scripts/server-policy.js
+ M server-addons/economy/economy_bp/scripts/main.js
+ M server-addons/economy/economy_rp/blocks.json
+ M server-addons/economy/economy_rp/texts/en_US.lang
+ M server-addons/economy/economy_rp/textures/terrain_texture.json
+ M server-addons/economy/src/core/engine.ts
+ M server-addons/economy/src/core/index.ts
+ M server-addons/economy/src/core/ledger.ts
+ M server-addons/economy/src/core/storage.ts
+ M server-addons/economy/src/core/types.ts
+ M server-addons/economy/src/gameplay/advancements.ts
+ M server-addons/economy/src/gameplay/card_ui.ts
+ M server-addons/economy/src/gameplay/chat_and_commands.ts
+ M server-addons/economy/src/gameplay/index.ts
+ M server-addons/economy/src/gameplay/portable_items.ts
+ M server-addons/economy/src/gameplay/stall_ui.ts
+ M server-addons/economy/src/gameplay/teller_ui.ts
+ M server-addons/economy/src/gameplay/vendor_milestone_bridges.ts
+ M server-addons/economy/src/runtime/bank.ts
+ M server-addons/economy/src/runtime/bank_protection_bridge.ts
+ M server-addons/economy/src/runtime/platform.ts
+ M server-addons/economy/tests/bank/bank_v2_test.ts
+ M server-addons/economy/tests/bank/mock_minecraft.ts
+ M server-addons/economy/tests/gameplay/ba_chunks_retry_test.ts
+ M server-addons/economy/tests/gameplay/earnings_gateway_test.ts
+ M server-addons/economy/tests/gameplay/mock_minecraft.ts
+ M server-addons/economy/tests/gameplay/stall_gateway_test.ts
+ M server-addons/economy/tests/gameplay/teller_gateway_test.ts
+ M server-addons/economy/tests/gameplay/vendor_bridges_test.ts
+ M server-addons/economy/tests/packaging/qualification_test.py
+ M server-addons/economy/tools/bank_check.mjs
+ M server-addons/economy/tools/bedrock/harness.py
+ M server-addons/economy/tools/core_check.mjs
+ M server-addons/economy/tools/packaging/bank_template.py
+ M server-addons/economy/tools/packaging/packager.py
+ M server-addons/economy/tools/prepare_bank.py
+ M server-addons/economy/tools/runtime_check.mjs
+?? Gazeboo/
+?? MAP_AND_LOTTERY_HANDOFF.md
+?? argon_code_only.txt
+?? argon_review_bundle.txt
+?? reviews/all-systems-execution-2026-10-25/
+?? reviews/colosseum-bounty-review-2026-10-25/
+?? reviews/colosseum-fix-implementation-2026-10-26/
+?? reviews/colosseum-fixes-review-2026-10-26/
+?? reviews/colosseum-results-review-2026-10-26/
+?? reviews/manual-bank-setup-2026-10-25/ALL_SYSTEMS_DOCUMENT_WORKER_RESULT.json
+?? reviews/manual-bank-setup-2026-10-25/ALL_SYSTEMS_GEMINI_CRITIQUE.json
+?? reviews/manual-bank-setup-2026-10-25/ALL_SYSTEMS_PLAN_VERIFICATION.json
+?? reviews/manual-bank-setup-2026-10-25/ALL_SYSTEMS_RELEASE_PLAN.md
+?? reviews/manual-bank-setup-2026-10-25/ALL_SYSTEMS_REVIEW_PERMISSION_FAILURE.json
+?? reviews/manual-bank-setup-2026-10-25/ALL_SYSTEMS_REVIEW_RESOLUTIONS.md
+?? reviews/manual-bank-setup-2026-10-25/ALL_SYSTEMS_REVISION_BRIEF.md
+?? reviews/manual-bank-setup-2026-10-25/ARGON_ACCEPTED_FIXES_AND_INVESTIGATIONS.md
+?? reviews/manual-bank-setup-2026-10-25/ARGON_ADDITIONS_VERIFICATION.json
+?? reviews/manual-bank-setup-2026-10-25/AUCTION_CHAT_OWNERSHIP_HANDOFF.md
+?? reviews/manual-bank-setup-2026-10-25/AUCTION_UI_AND_REWARDS_DELIVERY.md
+?? reviews/manual-bank-setup-2026-10-25/AUCTION_UI_REWARD_VERIFICATION.json
+?? reviews/manual-bank-setup-2026-10-25/BANK_ECONOMY_ACCEPTANCE_CASES.md
+?? reviews/manual-bank-setup-2026-10-25/CLAUDE_ACCEPTED_REVISION_BRIEF.md
+?? reviews/manual-bank-setup-2026-10-25/CLAUDE_REVIEW_1e317c7.md
+?? reviews/manual-bank-setup-2026-10-25/CLAUDE_REVISION_GEMINI_CRITIQUE.json
+?? reviews/manual-bank-setup-2026-10-25/CLAUDE_REVISION_VERIFICATION.json
+?? reviews/manual-bank-setup-2026-10-25/CLAUDE_REVISION_WORKER_RESULT.json
+?? reviews/manual-bank-setup-2026-10-25/CURRENT_IMPLEMENTATION_REVIEW.md
+?? reviews/manual-bank-setup-2026-10-25/DAILY_WEALTH_ANNOUNCEMENT.md
+?? reviews/manual-bank-setup-2026-10-25/DAILY_WEALTH_VERIFICATION.json
+?? reviews/manual-bank-setup-2026-10-25/GEMINI_REMAINING_IMPLEMENTATION_PLAN.md
+?? reviews/manual-bank-setup-2026-10-25/IMPLEMENTATION_APPROVAL.md
+?? reviews/manual-bank-setup-2026-10-25/LOTTERY_FINAL_FUNDING_AND_SCHEDULE.md
+?? reviews/manual-bank-setup-2026-10-25/MAP_AND_LOTTERY_HANDOFF.md
+?? reviews/manual-bank-setup-2026-10-25/PAID_CAPACITY_PROGRESSION.md
+?? reviews/manual-bank-setup-2026-10-25/PLAYER_STORAGE_COLUMNS_AND_FINAL_OPTIMIZATION.md
+?? reviews/manual-bank-setup-2026-10-25/TELLER_ACTIVATION_AND_ASSIGNMENT.md
+?? reviews/manual-bank-setup-2026-10-25/all_systems_doc_check.py
+?? reviews/storage-native-profiling-2026-10-26/
+?? reviews/storage-performance-campaign-2026-10-26/
+?? reviews/storage-results-review-2026-10-26/
+?? scripts/auto_surveyor.py
+?? scripts/convert_litematic_to_mcstructure.py
+?? scripts/convert_schem_to_mcstructure.py
+?? scripts/generate_bounty_board_monument.py
+?? scripts/generate_survey_guide.py
+?? scripts/generate_world_map_monument.py
+?? server-addons/compatibility/tests/grave_key_milestone_test.mjs
+?? server-addons/compatibility/tests/stalker_eye_contact_test.mjs
+?? server-addons/compatibility/vendor/landclaim/tests/bank_access_policy.test.js
+?? server-addons/economy/docs/AUCTION_HOUSE_SPECIFICATION.md
+?? server-addons/economy/economy_bp/blocks/job_board.json
+?? server-addons/economy/economy_bp/blocks/lottery_terminal.json
+?? server-addons/economy/economy_bp/blocks/market_board.json
+?? server-addons/economy/economy_bp/blocks/wealth_board.json
+?? server-addons/economy/economy_bp/structures/economy/
+?? server-addons/economy/economy_bp/structures/lottery_final.mcstructure
+?? server-addons/economy/economy_bp/structures/mystructure/
+?? server-addons/economy/economy_bp/structures/nether_portal_hub.mcstructure
+?? server-addons/economy/economy_bp/structures/world_map_monument.mcstructure
+?? server-addons/economy/economy_rp/models/blocks/
+?? server-addons/economy/generated/bank-runtime-remodeled-manifest.json
+?? server-addons/economy/generated/bank-runtime-remodeled.mcstructure
+?? server-addons/economy/src/core/auction_calendar.ts
+?? server-addons/economy/src/core/bounty_engine.ts
+?? server-addons/economy/src/core/colosseum_engine.ts
+?? server-addons/economy/src/core/combat_services.ts
+?? server-addons/economy/src/core/cow_runtime.d.mts
+?? server-addons/economy/src/core/cow_runtime.mjs
+?? server-addons/economy/src/core/cow_storage.ts
+?? server-addons/economy/src/core/crown_claim_port.ts
+?? server-addons/economy/src/core/crown_rewards.ts
+?? server-addons/economy/src/core/fee_policy.ts
+?? server-addons/economy/src/core/fee_router.ts
+?? server-addons/economy/src/core/financial_gateway.ts
+?? server-addons/economy/src/core/financial_state.ts
+?? server-addons/economy/src/core/lottery_schedule.ts
+?? server-addons/economy/src/core/lottery_services.ts
+?? server-addons/economy/src/core/mega_lottery.ts
+?? server-addons/economy/src/core/player_storage_columns.ts
+?? server-addons/economy/src/core/pvp_policy.ts
+?? server-addons/economy/src/core/royal_treasury.ts
+?? server-addons/economy/src/core/sale_receipts.ts
+?? server-addons/economy/src/core/streak_powers.ts
+?? server-addons/economy/src/gameplay/bank_access.ts
+?? server-addons/economy/src/gameplay/combat_integration.ts
+?? server-addons/economy/src/gameplay/combat_ui.ts
+?? server-addons/economy/src/gameplay/crown_auction_ui.ts
+?? server-addons/economy/src/gameplay/crown_finance_adapter.ts
+?? server-addons/economy/src/gameplay/daily_wealth_announcements.ts
+?? server-addons/economy/src/gameplay/financial_gameplay.ts
+?? server-addons/economy/src/gameplay/sale_notices.ts
+?? server-addons/economy/src/gameplay/slayer_standings.ts
+?? server-addons/economy/src/gameplay/transaction_feedback.ts
+?? server-addons/economy/src/gameplay/transfers_ui.ts
+?? server-addons/economy/src/runtime/bank_access_policy.ts
+?? server-addons/economy/src/runtime/combat_lifecycle.ts
+?? server-addons/economy/src/runtime/combat_recovery_store.ts
+?? server-addons/economy/src/runtime/combat_runtime.ts
+?? server-addons/economy/src/runtime/crown_items.ts
+?? server-addons/economy/src/runtime/tracker_compass.ts
+?? server-addons/economy/tests/bank/bank_access_guard_test.ts
+?? server-addons/economy/tests/core/auction_integration_test.ts
+?? server-addons/economy/tests/core/bounty_engine_test.ts
+?? server-addons/economy/tests/core/colosseum_engine_test.ts
+?? server-addons/economy/tests/core/combat_services_test.ts
+?? server-addons/economy/tests/core/cow_engine_integration_test.ts
+?? server-addons/economy/tests/core/crown_rewards_test.ts
+?? server-addons/economy/tests/core/fee_policy_test.ts
+?? server-addons/economy/tests/core/financial_gateway_test.ts
+?? server-addons/economy/tests/core/financial_state_test.ts
+?? server-addons/economy/tests/core/listing_limit_test.ts
+?? server-addons/economy/tests/core/lottery_schedule_test.ts
+?? server-addons/economy/tests/core/lottery_services_test.ts
+?? server-addons/economy/tests/core/mega_lottery_test.ts
+?? server-addons/economy/tests/core/player_storage_columns_test.ts
+?? server-addons/economy/tests/core/pvp_policy_test.ts
+?? server-addons/economy/tests/core/royal_treasury_test.ts
+?? server-addons/economy/tests/core/sale_settlement_test.ts
+?? server-addons/economy/tests/core/streak_powers_test.ts
+?? server-addons/economy/tests/core/transfers_test.ts
+?? server-addons/economy/tests/crown/
+?? server-addons/economy/tests/gameplay/bank_access_test.ts
+?? server-addons/economy/tests/gameplay/combat_integration_test.ts
+?? server-addons/economy/tests/gameplay/combat_ui_test.ts
+?? server-addons/economy/tests/gameplay/crown_auction_ui_test.ts
+?? server-addons/economy/tests/gameplay/daily_wealth_announcements_test.ts
+?? server-addons/economy/tests/gameplay/financial_gameplay_test.ts
+?? server-addons/economy/tests/gameplay/milestone_catalog_test.ts
+?? server-addons/economy/tests/gameplay/slayer_standings_test.ts
+?? server-addons/economy/tests/gameplay/teller_wallboard_test.ts
+?? server-addons/economy/tests/gameplay/transaction_feedback_callers_test.ts
+?? server-addons/economy/tests/gameplay/transaction_feedback_test.ts
+?? server-addons/economy/tests/gameplay/transfers_ui_test.ts
+?? server-addons/economy/tests/gameplay/vendor_lifecycle_test.ts
+?? server-addons/economy/tests/packaging/board_assets_test.py
+?? server-addons/economy/tests/packaging/gazebo_asset_test.py
+?? server-addons/economy/tests/packaging/lobby_remodel_test.py
+?? server-addons/economy/tests/packaging/runtime_bank_template_test.py
+?? server-addons/economy/tests/qualification/
+?? server-addons/economy/tests/runtime/bank_access_policy_test.ts
+?? server-addons/economy/tests/runtime/combat_lifecycle_test.ts
+?? server-addons/economy/tests/runtime/combat_recovery_store_test.ts
+?? server-addons/economy/tests/runtime/combat_runtime_test.ts
+?? server-addons/economy/tests/runtime/tracker_compass_test.ts
+?? server-addons/economy/tools/bedrock/all_systems_geometry_probe.js
+?? server-addons/economy/tools/bedrock/board_fixture_probe.js
+?? server-addons/economy/tools/bedrock/combat_finance_capability_probe.js
+?? server-addons/economy/tools/bedrock/cow_persistence_probe.js
+?? server-addons/economy/tools/bedrock/crown_rewards_probe.ts
+?? server-addons/economy/tools/bedrock/grave_release_probe.js
+?? server-addons/economy/tools/bedrock/persistence_envelope_probe.js
+?? server-addons/economy/tools/bedrock/remodeled_bank_probe.js
+?? server-addons/economy/tools/bedrock/world_day_probe.js
+?? server-addons/economy/tools/crown_check.mjs
+?? server-addons/economy/tools/packaging/lobby_remodel.py
+?? server-addons/economy/tools/packaging/sync_gazebo.py
+?? server-addons/economy/tools/qualification/
+?? server-addons/economy/tools/qualification_geometry.py
+?? structures/
+?? tests/auto_surveyor_test.py
+?? ynDq7JzwyMU=/

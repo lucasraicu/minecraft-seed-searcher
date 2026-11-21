@@ -1,0 +1,40 @@
+{
+  "status": "FAIL",
+  "run_id": "47550efb2c10",
+  "image": {
+    "name": "bedrock-verification-poc:1.26.52.3",
+    "id": "sha256:cf479afd0ab8a8bb095f7aa71fd42064cf5ba7aff6c8a8f4f5503aac826511d8",
+    "prefix_verified": true
+  },
+  "container_started": true,
+  "server_started": true,
+  "receipt": null,
+  "errors": [
+    "container_exited_prematurely",
+    "log_fatal_pattern: [2026-10-25 19:12:48:493 ERROR] [Scripting] [Economy Bedrock Probe Pack] Unhandled promise rejection: InternalError: interrupted    at utf8ByteLength (probe.js:42)",
+    "log_fatal_pattern: [2026-10-25 19:12:48:493 ERROR] [Scripting] [Watchdog] 10005 ms hang detected in 'Economy Bedrock Probe Pack'",
+    "log_fatal_pattern: [2026-10-25 19:12:48:493 ERROR] [Scripting] [Watchdog] Unhandled critical exception of type 'Hang' in behavior pack 'Economy Bedrock Probe Pack'",
+    "log_fatal_pattern: [2026-10-25 19:12:48:493 ERROR] [Watchdog] Unhandled critical exception of type 'Hang' in behavior pack 'Economy Bedrock Probe Pack'"
+  ],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 70.78,
+    "cumulative_sec": 97.57,
+    "cap_sec": 1800.0,
+    "exceeded": false
+  },
+  "qualificationScriptSha256": "3bec2a3db15f09af3bb77fd24c22ccb83c01ad7e56bd567ff3900cc3ed582dd3",
+  "baseLevelDatSha256": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729",
+  "liveWorldModified": false,
+  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/persistence-1",
+  "measurementCaveats": [
+    "Independent Node verification ran near the start of this probe; do not treat unreported percentile estimates as controlled measurements.",
+    "The observed10secwatchdog stack points to packRecordsIntoShards during intent envelope construction, not fixture generation. No final receipt or per-population timing survives.",
+    "This is a failed qualification prototype, not a crash in the live server or proof that every persistence architecture fails."
+  ]
+}

@@ -1,0 +1,14 @@
+# Bank setup and manual storefronts
+
+This describes the candidate implementation. The running server has not been updated by this task. Native setup, pairing, protection, routing and label construction passed; actual client placement, tapping, lid access and readability still require acceptance.
+
+1. As an operator, open `!admin` or `/economy:admin`, then **Bank Setup & Commission → Finish Bank Setup**. Keep maintenance enabled. Review the registered origin, four-high bays, floor Y, 80-pair count and confirmation. The action builds only inspected empty targets and verifies their pairing before publishing storage and checking protection/commissioning.
+2. The upstairs bays are numbered Stall 01–20. Bottom to top: Market A, Market B, Market C, Special Requests. Each bay stays with its numbered shop when a downstairs unit moves. Tellers and free Bank Card activation do not wait for downstairs units.
+3. Enable maintenance for manual placement. Open **Link Counter & Shelf**, choose a numbered bay, and select **Enable Placement**. The tool displays actual coordinates from the registered origin. Its two-minute permission covers only that unit’s counter and shelf cells, after Land Claim acknowledgement.
+4. Place `economy:market_stall`, then `minecraft:birch_shelf` directly above. A vanilla barrel is not a supported counter. Stand in the middle aisle and look toward the wall while placing the shelf so its front faces inward. There are ten positions on each side, offset inward from the information panels; source offsets are recorded in `config/storefront-layout.json`.
+5. Reopen the same bay and choose **Link This Unit**. Tap its counter, then its shelf, and confirm the numbered bay and coordinates. Both fixtures route to the same existing shop. Linking changes no stock, coins or ownership. Copied or unlinked fixtures have no service rights.
+6. Check the visible owner labels, stairs, aisles, screens and all five tellers on the actual device. Use a non-operator seller and buyer carrying their own activated Bank Cards to check routing and denied raw shelf access. Sample deposits/rotation remain unavailable until their separate custody qualification passes.
+
+The placement lease grants no demolition rights. Obstructed cells, an incorrect shelf direction, a changed mapping, lost operator permission or an expired confirmation refuse the action. Interrupted unknown block writes remain closed for inspection; verified completed empty pairs can resume without recreation. Completed storage is reused without clearing customer items.
+
+**Choose Another Position** supports relocation within the reviewed twenty positions. Return or resolve all display samples first; the sample custody service must explicitly authorize relocation. The numbered shop and upstairs storage remain unchanged.

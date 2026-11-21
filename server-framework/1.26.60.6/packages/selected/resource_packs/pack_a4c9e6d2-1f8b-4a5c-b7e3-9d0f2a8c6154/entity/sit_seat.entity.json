@@ -1,0 +1,25 @@
+{
+	"format_version": "1.10.0",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "pntmc:sit_seat",
+			"materials": {
+				"default": "entity_alphatest"
+			},
+			"textures": {
+				"default": "textures/pntmcstalkers/sit_seat"
+			},
+			"geometry": {
+				"default": "geometry.pntmc_sit_seat"
+			},
+			"render_controllers": ["controller.render.default"],
+			"scripts": {
+				"scale": "0.001"
+			},
+			"spawn_egg": {
+				"base_color": "#5C4033",
+				"overlay_color": "#8B6914"
+			}
+		}
+	}
+}

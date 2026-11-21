@@ -1,0 +1,48 @@
+{
+  "ui": {
+    "task": "03e5af254409",
+    "status": "integrated independently294gameplayPASS"
+  },
+  "runtime": {
+    "initialGeminiTask": "c5e3e35602b3",
+    "partialFollowup": "5fcaafab5a65 CANCELLED; inspected and corrected directly",
+    "status": "69 combat tests PASS; enqueue-time session identity, captured equipment preimage, strict version2 recovery"
+  },
+  "recovery": {
+    "initialTasks": [
+      "2efe0840185c",
+      "ed37836313da"
+    ],
+    "quotaFollowup": "7366f46f2e5b failed before changes",
+    "status": "Direct monotonic/reentrant/deleted-root corrections; transport44 + lifecycle9 PASS"
+  },
+  "adapter": {
+    "initialTask": "2e5c3992b863",
+    "status": "Direct lifecycle wiring/strict readiness/subscription rollback/session guards; 325 gameplay PASS"
+  },
+  "scope": "Financial services and native custody/consequence qualification remain outstanding. Separate shared financial development integration is now allowed under its recorded approval; this task preserves that concurrent source.",
+  "independentRegressions": "8/8 PASS including fresh child-process transport recovery; port-level only",
+  "executor": "Direct Codex, explicitly selected by user after second Gemini quota error",
+  "verification": {
+    "runtime": 184,
+    "gameplay": 325,
+    "bank": 136,
+    "independentRegressions": 8,
+    "fullSuiteReceipt": "FINAL_CHECK_RECEIPT.json",
+    "fullSuite": {
+      "status": "PASS on stable recorded snapshot",
+      "core": 474,
+      "runtime": 184,
+      "bank": 136,
+      "gameplay": 325,
+      "packaging": 32,
+      "packChecks": 21
+    },
+    "packaging": "build/validate/package/verify PASS; local artifacts provisional due later concurrent core changes"
+  },
+  "currentOutstanding": [
+    "F1 authoritative financial services and live data/schedulers",
+    "Native whole-item custody and grave/consequence qualification",
+    "Integrate verified financial/native consumers through CombatRecoveryActions; keep public command services unavailable until real action/data gateways are wired"
+  ]
+}

@@ -1,0 +1,782 @@
+import {townAt} from '../runtime/civic_zones.js';
+import {StreakPassives} from '../runtime/streak_passives.js';
+import {CombatEncounters} from '../core/combat_encounters.js';
+import {PhoenixRecovery} from '../core/phoenix_recovery.js';
+import {combatEffectsFor} from '../runtime/owned_combat_effects.js';
+import {CombatTrophies} from '../core/combat_trophies.js';
+import {prepareTrophy,observeTrophyDelivery} from '../runtime/combat_trophies.js';
+import { world,system,PlayerPermissionLevel,ItemStack,ItemLockMode,type Player,type Entity,type EntityDamageSource } from '@minecraft/server';
+import { ActionFormData,ModalFormData } from '@minecraft/server-ui';
+import type { EconomyPlatform } from './types.js';
+import { FinancialGateway,ROYAL_FREE_HOLD } from '../core/financial_gateway.js';
+import { LotteryServices,type RewardNotice } from '../core/lottery_services.js';
+import {CombatEffects} from '../core/combat_effects.js';
+import {NativeCombatEffects,type RewardPlayer} from '../runtime/combat_effects.js';
+import { CombatServices } from '../core/combat_services.js';
+import type {CombatLogRecovery} from '../core/combat_log_recovery.js';
+import type {CombatLogCoordinator} from './combat_log_coordinator.js';
+import {combatLogRequest} from './combat_log_native.js';
+import { cancelMatch,type ColosseumMatch } from '../core/colosseum_engine.js';
+import { STARTING_TREASURY_DIAMONDS, STARTING_TREASURY_COINS } from '../core/treasury_policy.js';
+import { notifyTreasuryOperators } from './treasury_alerts.js';
+import { canRetryDelivery } from '../core/hunt_issuance.js';
+import { isPlayerAttackAllowed,validHunterAttribution } from '../core/pvp_policy.js';
+import { isBountyGracePeriod } from '../core/bounty_engine.js';
+import { formatTrackerCompassHud,getHeldBountyCompassIdentity,cleanupPlayerBountyCompasses,hasPlayerBountyCompass,evaluateExecutionerSense,spawnExecutionerParticles } from '../runtime/tracker_compass.js';
+import { HUD_NOTICE_EVENT } from './wealth_hud.js';
+import { openAuctionService } from './crown_finance_adapter.js';
+import { SessionManager,validateIntegerText } from './validation.js';
+import type {HallOfFameEntry} from '../core/streak_powers.js';
+import { requireBankAccess } from './bank_access.js';
+import { openMegaLotteryMenu,openColosseumMainMenu } from './combat_ui.js';
+import { openSlayerLeaderboardMenu,openGloryEloLeaderboardMenu,sanitizePlayerDisplayName } from './slayer_standings.js';
+
+let checkBountyCombat: ((targetId: string, attackerId?: string) => boolean) | undefined;
+export function isBountyCombatAllowed(targetId: string, attackerId?: string): boolean {
+  return checkBountyCombat?.(targetId, attackerId) ?? false;
+}
+
+export interface ArenaAdmissionPort {
+  readonly qualified:boolean;
+  eligible(accountId:string):boolean;
+  admit(match:ColosseumMatch):void|Promise<void>;
+  canFight?(attackerEntityId:string,targetEntityId:string):boolean;
+  allowPotionDamage?(targetEntityId:string):boolean;
+}
+export interface Installed {
+  platform:EconomyPlatform;gateway:FinancialGateway;lottery:LotteryServices;combat:CombatServices;phoenix:PhoenixRecovery;
+  online:Map<string,{account:string;player:Player}>;arena?:ArenaAdmissionPort;
+  classify?:(player:Player)=>'PLAZA_SAFE'|'ARENA'|'WILDERNESS';
+  deathProducer:boolean;lastError?:string;stop:Array<()=>void>;
+  combatLog?:{recovery:CombatLogRecovery;coordinator:CombatLogCoordinator;qualified:()=>boolean;ownsWilderness:boolean};
+}
+let installed:Installed|undefined;
+export function getInstalledForTesting():Installed|undefined { return installed; }
+export function financialServices():Installed|undefined {return installed;}
+function available(state:Installed):boolean {
+  try{return state.platform.bank.isMaintenance()===false&&state.platform.engine.getBankCommission()?.commissioned===true&&state.gateway.ready;}
+  catch{return false;}
+}
+function name(state:Installed,account?:string):string {
+  return sanitizePlayerDisplayName(account?state.platform.engine.getAccount(account)?.displayName??'Player':'Player');
+}
+function validPlayer(state:Installed,player:Player,account:string):boolean {
+  return player.isValid&&available(state)&&world.getAllPlayers().some(p=>p.id===player.id&&p===player)&&
+    state.platform.account(player)===account&&requireBankAccess(player,state.platform);
+}
+function broadcastReward(state:Installed,notice:Readonly<RewardNotice>):void {
+  const pending=notice.pendingCoins>0?` Award recorded; ${notice.pendingCoins} coins protected pending account capacity.`:'';
+  let message:string;
+  if(notice.kind==='MEGA_CANCELLED')message='§e[MEGA] This week’s draw was cancelled: fewer than three buyers. Ticket refunds are credited or protected.';
+  else if(notice.kind==='RAMPAGE'){
+    message=`§c[RAMPAGE] ${name(state,notice.accountId)} reached five wilderness bounty kills. Civic bounty: 50 coins.`;
+    if(notice.accountId)distributeRampageCompasses(state,notice.accountId);
+  }
+  else message=`§6[${notice.kind}] ${name(state,notice.accountId)} ${notice.kind==='BOUNTY'?'earned':'won'} ${notice.amount} coins${notice.targetId?` for defeating ${name(state,notice.targetId)}`:''}.${pending}`;
+  world.sendMessage(message);
+  const recipient=[...state.online.values()].find(p=>p.account===notice.accountId)?.player;
+  if(recipient?.isValid){
+    recipient.sendMessage(`§a[Bank receipt] ${notice.paidCoins} coins credited.${pending}`);
+    if(notice.kind!=='RAMPAGE'&&notice.kind!=='MEGA_CANCELLED'){
+      try{recipient.playSound('random.levelup');recipient.spawnParticle('minecraft:totem_particle',recipient.location);}catch{/* Cosmetic failure cannot repay an award. */}
+    }
+  }
+}
+
+export function resolveAttackingPlayer(source?: EntityDamageSource): Player | undefined {
+  if (!source) return undefined;
+  if (source.damagingEntity?.typeId === 'minecraft:player') {
+    return source.damagingEntity as Player;
+  }
+  const projectile = (source as any).damagingProjectile;
+  if (projectile) {
+    try {
+      const comp = projectile.getComponent('minecraft:projectile') as { owner?: Entity } | undefined;
+      if (comp?.owner?.typeId === 'minecraft:player') {
+        return comp.owner as Player;
+      }
+    } catch {}
+  }
+  return undefined;
+}
+
+export function createBountyCompass(
+  targetName: string,
+  targetAccount: string,
+  hunterAccount: string,
+  licenseId: string,
+  episode = 1
+): ItemStack {
+  if (!targetAccount || !hunterAccount || !licenseId || !Number.isSafeInteger(episode) || episode < 1) {
+    throw new Error('Invalid bounty compass parameters');
+  }
+
+  let item: ItemStack;
+  try {
+    item = new ItemStack('economy:bounty_compass', 1);
+  } catch (err) {
+    throw new Error(`Custom bounty compass item unsupported: ${String(err)}`);
+  }
+
+  try {
+    item.nameTag = `§6Bounty Compass: ${targetName}`;
+    (item as any).lockMode = ItemLockMode.inventory;
+    (item as any).keepOnDeath = true;
+    item.setDynamicProperty('economy:target', targetAccount);
+    item.setDynamicProperty('economy:hunter', hunterAccount);
+    item.setDynamicProperty('economy:license_id', licenseId);
+    item.setDynamicProperty('economy:episode', episode);
+  } catch (err) {
+    throw new Error(`Dynamic properties or item lock unsupported: ${String(err)}`);
+  }
+
+  // Strict readback verification of lockMode, keepOnDeath, and dynamic properties
+  if ((item as any).lockMode !== ItemLockMode.inventory) {
+    throw new Error('Bounty compass lockMode is not inventory');
+  }
+  if ((item as any).keepOnDeath !== true) {
+    throw new Error('Bounty compass keepOnDeath is not true');
+  }
+  if (
+    item.getDynamicProperty('economy:target') !== targetAccount ||
+    item.getDynamicProperty('economy:hunter') !== hunterAccount ||
+    item.getDynamicProperty('economy:license_id') !== licenseId ||
+    item.getDynamicProperty('economy:episode') !== episode
+  ) {
+    throw new Error('Bounty compass property verification failed');
+  }
+
+  return item;
+}
+
+export function deliverBountyCompass(
+  state: Installed,
+  player: Player,
+  hunterAccount: string,
+  targetAccount: string,
+  targetName: string,
+  episode: number,
+  licenseId: string,
+  isFree: boolean
+): { delivered: boolean; spaceBlocked?: boolean; ambiguous?: boolean } {
+  if (!player.isValid) return { delivered: false };
+  const saved=state.combat.getIssuance(hunterAccount,targetAccount,episode);
+  if (!saved || saved.licenseId!==licenseId || !canRetryDelivery(saved)) return {delivered:false,ambiguous:saved?.status==='INTENT'||saved?.status==='AMBIGUOUS_BLOCKED'};
+
+  const inv = (player.getComponent('minecraft:inventory') ?? player.getComponent('inventory')) as {
+    container?: {
+      emptySlotsCount?: number;
+      size?: number;
+      getItem?(slot: number): any;
+      addItem(item: ItemStack): any;
+    };
+  } | undefined;
+
+  if (!inv?.container) {
+    state.combat.recordIssuanceSpaceBlocked(hunterAccount, targetAccount, episode, Date.now(), 'CONTAINER_UNAVAILABLE');
+    return { delivered: false, spaceBlocked: true };
+  }
+
+  let emptyCount = inv.container.emptySlotsCount;
+  if (emptyCount === undefined && typeof inv.container.getItem === 'function') {
+    emptyCount = 0;
+    const size = typeof inv.container.size === 'number' ? inv.container.size : 36;
+    for (let i = 0; i < size; i++) {
+      if (!inv.container.getItem(i)) emptyCount++;
+    }
+  }
+
+  if (!Number.isSafeInteger(emptyCount) || emptyCount! <= 0) {
+    state.combat.recordIssuanceSpaceBlocked(hunterAccount, targetAccount, episode, Date.now(), 'INVENTORY_FULL');
+    player.sendMessage('§e[Hunt] Your inventory is full. Your tracking compass will be delivered when space is available.');
+    return { delivered: false, spaceBlocked: true };
+  }
+
+  let compass: ItemStack;
+  try {
+    compass = createBountyCompass(targetName, targetAccount, hunterAccount, licenseId, episode);
+  } catch (err) {
+    state.combat.recordIssuanceAmbiguousBlocked(hunterAccount, targetAccount, episode, 'ITEM_CREATION_FAILED: ' + String(err), Date.now());
+    player.sendMessage('§c[Hunt] Failed to create custom bounty compass: unsupported native capability.');
+    return { delivered: false, ambiguous: true };
+  }
+
+  state.combat.beginIssuanceWrite(hunterAccount,targetAccount,episode,Date.now());
+
+  let leftover: any;
+  let addThrew = false;
+  let addErr: any;
+  try {
+    leftover = inv.container.addItem(compass);
+  } catch (err) {
+    addThrew = true;
+    addErr = err;
+  }
+
+  if (addThrew) {
+    state.combat.recordIssuanceAmbiguousBlocked(hunterAccount, targetAccount, episode, 'ADD_ITEM_THROW: ' + String(addErr), Date.now());
+    player.sendMessage('§c[Hunt] Delivery could not be verified; automatic retry blocked.');
+    return { delivered: false, ambiguous: true };
+  }
+
+  if (leftover && (leftover as any).amount > 0) {
+    state.combat.recordIssuanceAmbiguousBlocked(hunterAccount, targetAccount, episode, 'ADD_ITEM_REMAINDER', Date.now());
+    player.sendMessage('§c[Hunt] Partial delivery detected; automatic retry blocked.');
+    return { delivered: false, ambiguous: true };
+  }
+
+  if (!hasPlayerBountyCompass(player, targetAccount, hunterAccount, episode, licenseId)) {
+    state.combat.recordIssuanceAmbiguousBlocked(hunterAccount, targetAccount, episode, 'READBACK_FAILED', Date.now());
+    player.sendMessage('§c[Hunt] Inventory readback verification failed; automatic retry blocked.');
+    return { delivered: false, ambiguous: true };
+  }
+
+  state.combat.recordIssuanceDelivery(
+    hunterAccount,
+    targetAccount,
+    episode,
+    {
+      typeId: 'economy:bounty_compass',
+      licenseId,
+      target: targetAccount,
+      hunter: hunterAccount,
+      episode,
+      deliveredAt: Date.now(),
+    },
+    Date.now()
+  );
+
+  player.sendMessage(
+    isFree
+      ? `§6[Manhunt] Active Rampage Compass issued tracking §c${targetName}§6!`
+      : `§a[Hunt] Accepted ${targetName}. Compass added to inventory.`
+  );
+  return { delivered: true };
+}
+
+function distributeRampageCompasses(state: Installed, targetAccount: string): void {
+  const targetName = name(state, targetAccount);
+  const bounty = state.combat.bounties().find(b => b.target === targetAccount);
+  const episode = bounty?.episode ?? 1;
+  const now = Date.now();
+  for (const { account: hunterAccount, player } of state.online.values()) {
+    if (hunterAccount === targetAccount) continue;
+    if (!player.isValid) continue;
+    if (hasPlayerBountyCompass(player, targetAccount, hunterAccount, episode)) continue;
+    const existingIssuance = state.combat.getIssuance(hunterAccount, targetAccount, episode);
+    if (existingIssuance?.status === 'AMBIGUOUS_BLOCKED' || existingIssuance?.status === 'DELIVERED') continue;
+    try {
+      ensureAcceptedHunt(state, hunterAccount, targetAccount, now);
+    } catch (err) {
+      console.warn(`[ECONOMY_COMBAT] Free Rampage entitlement failed for ${hunterAccount}: ${String(err)}`);
+      continue;
+    }
+    const licenseId = `hunt_${hunterAccount}_${targetAccount}_ep${episode}_free`;
+    deliverBountyCompass(state, player, hunterAccount, targetAccount, targetName, episode, licenseId, true);
+  }
+}
+
+function ensureAcceptedHunt(state: Installed, hunterAccount: string, targetAccount: string, now: number): void {
+  if (state.combat.isAcceptedHunter(hunterAccount, targetAccount, now)) return;
+  const bounty = state.combat.bounties().find(b => b.target === targetAccount);
+  if (!bounty || !state.combat.isWanted(targetAccount, now)) return;
+  const sequence = state.gateway.nextSequence(`hunt:${hunterAccount}`);
+  state.combat.acceptHunt(hunterAccount, targetAccount, sequence, now, true);
+}
+
+export function installFinancialGameplay(platform:EconomyPlatform):void {
+  if(installed){if(installed.platform!==platform)throw new Error('Finance platform already installed');return;}
+  const gateway=new FinancialGateway(platform.engine),state:Installed={platform,gateway,lottery:new LotteryServices(gateway),
+    combat:new CombatServices(gateway),phoenix:new PhoenixRecovery(gateway,`phoenix_${Date.now()}_${Math.random().toString(36).slice(2)}`),online:new Map(),deathProducer:false,stop:[]};installed=state;
+  const combatEffects=new CombatEffects(gateway,new NativeCombatEffects(owner=>{
+    if(!available(state))return;
+    const binding=[...state.online.values()].find(entry=>entry.account===owner);
+    if(!binding?.player.isValid||platform.account(binding.player)!==owner||state.classify?.(binding.player)!=='WILDERNESS'||state.combat.isArenaAdmitted(owner))return;
+    return binding.player as unknown as RewardPlayer;
+  }));
+  const online=(player:Player,respawn:boolean)=>{
+    if(!player?.isValid||!available(state))return;
+    const account=platform.account(player);state.online.set(player.id,{account,player});
+    if(respawn){if(!state.combat.isArenaAdmitted(account))cleanupPlayerBountyCompasses(player);combatEffectsFor(player).forgetAfterDeath();}
+    state.combat.beginLife(account,respawn,Date.now());
+    if(platform.engine.isAccountFenced(account)){
+      player.sendMessage('§e[Bank recovery] Your account has saved recovery to finish before services or rewards can be used. A held combat-log consequence requires operator review.');
+      return;
+    }
+    state.gateway.retryClaims(account,Date.now());
+    const inbox=state.lottery.takeInbox(account,Date.now());
+    if(inbox){
+      if(inbox.olderCount)player.sendMessage(`§e[Bank receipts] ${inbox.olderCount} earlier awards totaling ${inbox.olderCoins} coins were recorded.`);
+      for(const notice of inbox.notices)player.sendMessage(`§a[Saved ${notice.kind} receipt] ${notice.amount} coins awarded${notice.pendingCoins?' with a protected pending claim':''}. Your current bank balance includes completed credits.`);
+    }
+    if(!respawn){
+      for(const b of state.combat.bounties()){
+        const isRampage=b.civic>0||state.combat.profile(b.target).streak.currentStreak>=5;
+        if(b.target!==account&&isRampage&&state.combat.isWanted(b.target,Date.now())){
+          if(!hasPlayerBountyCompass(player,b.target,account,b.episode)){
+            const existingIssuance = state.combat.getIssuance(account, b.target, b.episode);
+            if (existingIssuance?.status === 'AMBIGUOUS_BLOCKED' || existingIssuance?.status === 'DELIVERED') continue;
+            try {
+              ensureAcceptedHunt(state,account,b.target,Date.now());
+            } catch (err) {
+              console.warn(`[ECONOMY_COMBAT] Free Rampage entitlement failed on login for ${account}: ${String(err)}`);
+              continue;
+            }
+            const targetName=name(state,b.target);
+            const licenseId=`hunt_${account}_${b.target}_ep${b.episode}_free`;
+            deliverBountyCompass(state, player, account, b.target, targetName, b.episode, licenseId, true);
+          }
+        }
+      }
+    }
+  };
+  for(const player of world.getAllPlayers())online(player,false);
+  // A restarted match has no native combat proof to resume. Preserve original stakes via full cancellation refunds.
+  if(available(state)){
+    for(const match of state.combat.matches())if(match.state!=='GG')state.combat.settleArena(cancelMatch(match,'Server restart before committed result',Date.now()),Date.now());
+    state.combat.settleSavedArenaOutcomes(Date.now());
+  }
+  const after=world.afterEvents as Record<string,any>;
+  const before=world.beforeEvents as Record<string,any>;
+  state.classify = player => {
+    if(townAt(player.dimension.id,player.location))return 'PLAZA_SAFE';
+    const bank=platform.engine.getBankCommission();
+    const p=player.location;
+    if(bank?.commissioned&&player.dimension.id===bank.dimension&&p.x>=bank.bounds.min.x&&p.x<=bank.bounds.max.x&&
+      p.y>=bank.bounds.min.y&&p.y<=bank.bounds.max.y&&p.z>=bank.bounds.min.z&&p.z<=bank.bounds.max.z)return 'PLAZA_SAFE';
+    return 'WILDERNESS';
+  };
+  const subscribe=(signal:any,fn:(event:any)=>void)=>{
+    if(typeof signal?.subscribe!=='function')return false;
+    signal.subscribe(fn);state.stop.push(()=>signal.unsubscribe(fn));return true;
+  };
+  subscribe(after.playerSpawn,event=>{try{online(event.player,!event.initialSpawn);}catch(error){state.lastError=String(error);}});
+  subscribe(after.playerLeave,event=>{
+    const binding=state.online.get(event.playerId);state.online.delete(event.playerId);
+    if(binding&&available(state))try{state.combat.cancelQueue(binding.account,Date.now());}catch(error){state.lastError=String(error);}
+  });
+  // Damage attribution is server-owned, bounded and never sourced from chat/UI/lore.
+  const encounters=new CombatEncounters();
+  const encounterFailures=new Set<string>();
+  const tags=new Map<string,{hunter:string;hunterDimension:string;targetDimension:string;expires:number}>();
+  const retaliation=new Map<string,number>();
+  const policyAllowed=(attacker:{account:string;player:Player},target:{account:string;player:Player},now:number):boolean=>{
+    if(state.combatLog?.recovery.blocksGameplay(attacker.account)||state.combatLog?.recovery.blocksGameplay(target.account))return false;
+    const attackerZone=state.classify!(attacker.player),targetZone=state.classify!(target.player);
+    const a=state.combat.isArenaAdmitted(attacker.account)?state.combat.profile(attacker.account).arenaMatch:undefined,
+      b=state.combat.isArenaAdmitted(target.account)?state.combat.profile(target.account).arenaMatch:undefined;
+    const match=a&&a===b?state.combat.matches().find(m=>m.matchId===a):undefined;
+    const ap=match?.participants.find(p=>p.playerId===attacker.account),bp=match?.participants.find(p=>p.playerId===target.account);
+    const targetWanted=state.combat.isWanted(target.account,now);
+    const isAcceptedHunter=state.combat.isAcceptedHunter(attacker.account,target.account,now);
+    const isRetaliating=retaliation.get(`${attacker.account}/${target.account}`)!==undefined&&retaliation.get(`${attacker.account}/${target.account}`)!>now;
+    
+    // Open Season: every non-arena player can strike a RAMPAGING outlaw on sight outside grace!
+    // For regular bounties, hunters must accept at the Bounty Board (isAcceptedHunter).
+    const targetBounty=state.combat.bounties().find(b=>b.target===target.account);
+    const isRampageTarget=targetWanted&&(state.combat.profile(target.account).streak.currentStreak>=5||(targetBounty?.civic??0)>0);
+    const openSeasonHunt=isRampageTarget&&!a&&!b;
+    const acceptedHunt=isAcceptedHunter||openSeasonHunt;
+
+    // No Safe Harbor: outlaws are not protected in PLAZA_SAFE from authorized hunters, and authorized hunters are not blocked by plaza safe status when engaging an outlaw!
+    const targetProtected = targetZone === 'PLAZA_SAFE' && !acceptedHunt;
+    const attackerProtected = attackerZone === 'PLAZA_SAFE' && !acceptedHunt && !isRetaliating;
+
+    return isPlayerAttackAllowed({attacker:attacker.account,target:target.account,
+      sameDimension:attacker.player.dimension.id===target.player.dimension.id,
+      attackerProtected,targetProtected,
+      targetWanted,acceptedHunt,gracePeriod:isBountyGracePeriod(now),retaliationExpires:retaliation.get(`${attacker.account}/${target.account}`),now,
+      attackerInArena:attackerZone==='ARENA'||!!a,targetInArena:targetZone==='ARENA'||!!b,
+      sameActiveArena:state.arena?.qualified===true&&a!==undefined&&a===b&&state.arena.canFight?.(attacker.player.id,target.player.id)===true,
+      arenaOpponent:!!ap&&!!bp&&ap.team!==bp.team});
+  };
+  checkBountyCombat=(targetId:string,attackerId?:string)=>{
+    if(!available(state)||!targetId||!attackerId)return false;
+    const target=state.online.get(targetId),attacker=state.online.get(attackerId);
+    if(!target||!attacker)return false;
+    return policyAllowed(attacker,target,Date.now());
+  };
+  state.stop.push(()=>{checkBountyCombat=undefined;});
+  const preHurtSupported=subscribe(before.entityHurt,event=>{
+    if(event.hurtEntity?.typeId!=='minecraft:player')return;
+    if(event.damageSource?.cause==='magic'&&available(state)&&state.classify?.(event.hurtEntity)==='ARENA'&&
+      state.arena?.qualified===true&&state.arena.allowPotionDamage?.(event.hurtEntity.id)===true)return;
+    const attackerPlayer=resolveAttackingPlayer(event.damageSource);
+    if(!attackerPlayer)return;
+    const target=state.online.get(event.hurtEntity.id),attacker=state.online.get(attackerPlayer.id);
+    try{
+      if(!available(state)||!target||!attacker||encounterFailures.has(target.account)||encounterFailures.has(attacker.account)||!policyAllowed(attacker,target,Date.now())){
+        event.cancel=true;
+        if(attacker?.player.isValid){
+          try{
+            attacker.player.playSound('item.shield.block',{pitch:0.8,volume:0.5});
+            attacker.player.onScreenDisplay?.setActionBar('§7[Protected] Combat not authorized with this player.');
+          }catch{}
+        }
+      }
+    }catch(error){event.cancel=true;state.lastError=String(error);}
+  });
+  subscribe(after.entityHurt,event=>{
+    if(!available(state)||!state.classify||event.damage<=0)return;
+    const attackerPlayer=resolveAttackingPlayer(event.damageSource);
+    const target=state.online.get(event.hurtEntity?.id),hunter=attackerPlayer?state.online.get(attackerPlayer.id):undefined;
+    if(!target||!hunter||target.account===hunter.account||target.player.dimension.id!==hunter.player.dimension.id)return;
+    const targetZone=state.classify(target.player),hunterZone=state.classify(hunter.player);
+    if(targetZone==='ARENA'||hunterZone==='ARENA')return;
+    const now=Date.now();if(!policyAllowed(hunter,target,now))return;
+    const hunterLife=gateway.read<{sequence:number;dead:boolean}>(`combat:life:${hunter.account}`),targetLife=gateway.read<{sequence:number;dead:boolean}>(`combat:life:${target.account}`);
+    if(!hunterLife||!targetLife||hunterLife.dead||targetLife.dead)return;
+    try{
+      if(targetZone==='WILDERNESS'&&hunterZone==='WILDERNESS')state.combatLog?.coordinator.acceptedHit(hunter.account,target.account);
+      encounters.hit(hunter.account,target.account,hunterLife.sequence,targetLife.sequence,now);
+    }catch(error){encounterFailures.add(hunter.account);encounterFailures.add(target.account);state.lastError=String(error);console.warn(`[ECONOMY_COMBAT] Encounter evidence fenced: ${String(error)}`);return;}
+    retaliation.set(`${target.account}/${hunter.account}`,now+10000);
+    if(!isBountyGracePeriod(now)){
+      tags.set(target.account,{hunter:hunter.account,hunterDimension:hunter.player.dimension.id,targetDimension:target.player.dimension.id,expires:now+10000});
+      ensureAcceptedHunt(state,hunter.account,target.account,now);
+      try{if(state.combat.recordHunterHit(target.account,hunter.account,event.damage,now,targetZone==='WILDERNESS'&&hunterZone==='WILDERNESS'))combatEffects.pump(target.account,now);}
+      catch(error){state.lastError=String(error);console.warn(`[ECONOMY_COMBAT] Adrenaline held: ${String(error)}`);}
+    }
+  });
+  const dieSupported=subscribe(after.entityDie,event=>{
+    if(!available(state)||!state.classify)return;
+    const target=state.online.get(event.deadEntity?.id);if(!target)return;
+    state.combatLog?.coordinator.confirmedOrdinaryDeath(target.account);
+    const targetZone=state.classify(target.player);
+    if(targetZone==='ARENA'||state.combat.isArenaAdmitted(target.account)){
+      try{state.combat.recordArenaDeath(target.account,Date.now());tags.delete(target.account);}
+      catch(error){state.lastError=String(error);console.warn(`[ECONOMY_COMBAT] Arena death recovery held: ${String(error)}`);}
+      return;
+    }
+    cleanupPlayerBountyCompasses(target.player);
+    try{
+      const life=gateway.read<{sequence:number;dead:boolean}>(`combat:life:${target.account}`);if(!life||life.dead)return;
+      const killerPlayer=resolveAttackingPlayer(event.damageSource);
+      const killer=killerPlayer?state.online.get(killerPlayer.id):undefined,tag=tags.get(target.account),now=Date.now();
+      const direct=killer&&killer.player.dimension.id===target.player.dimension.id?killer.account:undefined;
+      const consequence=state.combatLog?.recovery.read(target.account);
+      const forced=consequence?.phase==='EXECUTING'&&consequence.executionEntityId===target.player.id&&consequence.lifeSequence===life.sequence;
+      const attributed=forced?(state.combat.isAcceptedHunter(consequence.opponentAccountId,target.account,now)?consequence.opponentAccountId:undefined):
+        direct??validHunterAttribution(tag?{hunter:tag.hunter,expires:tag.expires,dimension:tag.targetDimension}:undefined,now,target.player.dimension.id);
+      if(attributed)ensureAcceptedHunt(state,attributed,target.account,now);
+      state.combat.pendingDeath({victim:target.account,killer:attributed,lifeSequence:life.sequence,now,wilderness:true,serverVerified:!encounterFailures.has(target.account)&&(!attributed||!encounterFailures.has(attributed)),...(attributed?{encounter:encounters.evidence(target.account,attributed,now)}:{})});
+      tags.delete(target.account);state.combat.resolvePendingDeaths();
+      if(forced&&state.combatLog)state.combatLog.coordinator.acknowledge(combatLogRequest(consequence),{death:true,financial:true});
+      if(attributed || !state.combat.isWanted(target.account, now)){
+        for(const b of state.online.values())cleanupPlayerBountyCompasses(b.player,{target:target.account});
+        for(const p of world.getAllPlayers())cleanupPlayerBountyCompasses(p,{target:target.account});
+      }
+    }catch(error){state.lastError=String(error);console.warn(`[ECONOMY_COMBAT] Pending death resolution fenced: ${String(error)}`);}
+  });
+  state.deathProducer=preHurtSupported&&dieSupported&&typeof after.entityHurt?.subscribe==='function';
+  const samples=new Map<string,{time:number;location:{x:number;y:number;z:number};dimension:string;biome:string}>();
+  const heartbeatTimes=new Map<string,number>();
+  const trackerTick=(now:number)=>{
+    const active=[...state.online.values()];
+    const byAccount=new Map(active.map(binding=>[binding.account,binding.player]));
+    for(const binding of active){
+      const hunter=binding.player;
+      if(!hunter.isValid)continue;
+      const held=getHeldBountyCompassIdentity(hunter);
+      if(!held||held.hunter!==binding.account)continue;
+      const issuance=state.combat.getIssuance(binding.account,held.target,held.episode);
+      if(issuance?.status!=='DELIVERED'||issuance.licenseId!==held.licenseId||
+        !state.combat.isAcceptedHunter(binding.account,held.target,now))continue;
+      const bounty=state.combat.bounties().find(entry=>entry.target===held.target);
+      if(!bounty||bounty.episode!==held.episode)continue;
+      const targetAccount=held.target;
+      const paused=isBountyGracePeriod(now),target=byAccount.get(targetAccount);
+      if(!paused&&target?.isValid){
+        const interval=state.combat.profile(targetAccount).streak.currentStreak>=7?5000:30000;
+        const previous=samples.get(targetAccount);
+        if(!previous||now-previous.time>=interval){
+          let biome='Unknown';try{biome=target.dimension.getBiome(target.location)?.id??'Unknown';}catch{}
+          samples.set(targetAccount,{time:now,location:{...target.location},dimension:target.dimension.id,biome});
+        }
+      }
+      const sample=samples.get(targetAccount);
+      const isLookingAtTarget=target&&target.isValid&&target.dimension.id===hunter.dimension.id&&
+        (target.location.x-hunter.location.x)**2+(target.location.y-hunter.location.y)**2+(target.location.z-hunter.location.z)**2<=64;
+      const reticle=isLookingAtTarget?`\n§c🎯 LOCKED: ${name(state,targetAccount)} (Wanted Outlaw)`:'';
+      const text=(paused?'🧭 Hunting paused until midnight Chicago':formatTrackerCompassHud({isOnline:!!target?.isValid,
+        targetDimensionId:sample?.dimension,hunterDimensionId:hunter.dimension.id,targetLocation:sample?.location,hunterLocation:hunter.location,targetBiome:sample?.biome})+
+        (sample?` [${Math.max(0,Math.floor((now-sample.time)/1000))}s old]`:''))+reticle;
+      try{system.sendScriptEvent(HUD_NOTICE_EVENT,JSON.stringify({player:hunter.id,ticks:30}));hunter.onScreenDisplay.setActionBar(text);}catch{}
+      if(!paused&&target?.isValid&&target.dimension.id===hunter.dimension.id&&
+        isBountyCombatAllowed(target.id,hunter.id)&&state.classify?.(hunter)!=='ARENA'&&state.classify?.(target)!=='ARENA'&&!state.combat.isArenaAdmitted(binding.account)&&!state.combat.isArenaAdmitted(targetAccount)){
+        try{
+          // No golden-heart estimate: until the remaining shield is observable,
+          // an absorption-bearing player does not produce a low-total-health trail.
+          if(!target.getEffect('absorption')){
+            const health=target.getComponent('minecraft:health');
+            const sense=evaluateExecutionerSense({targetAccountId:targetAccount,viewerAccountId:binding.account,hasActiveLicenseOnTarget:true,targetCurrentHp:health?.currentValue??NaN});
+            if(sense.shouldEmitParticles)spawnExecutionerParticles(hunter,{x:target.location.x,y:target.location.y+.1,z:target.location.z});
+          }
+        }catch{/* Missing health/private-particle capability cannot expose a public trail. */}
+      }
+      if(!paused&&target?.isValid&&target.dimension.id===hunter.dimension.id&&
+        (target.location.x-hunter.location.x)**2+(target.location.z-hunter.location.z)**2<=150**2&&now-(heartbeatTimes.get(targetAccount)??0)>=5000){
+        heartbeatTimes.set(targetAccount,now);try{target.playSound('random.orb',{pitch:0.5,volume:0.35});target.sendMessage('§c[Hunt] An accepted bounty hunter is nearby.');}catch{}
+      }
+    }
+    for(const key of samples.keys())if(!active.some(binding=>state.combat.isAcceptedHunter(binding.account,key,now)))samples.delete(key);
+    for(const key of heartbeatTimes.keys())if(!byAccount.has(key))heartbeatTimes.delete(key);
+  };
+  const phoenixRecoveryNotices=new Set<string>();
+  const passives=new StreakPassives();
+  const interval=system.runInterval(()=>{
+    if(!available(state))return;
+    try { notifyTreasuryOperators(world.getAllPlayers(),platform.engine.getLedger().publicHolds.get(ROYAL_FREE_HOLD)?.coins??0,Date.now()); }
+    catch(error) { console.warn(`[Treasury monitor] ${String(error)}`); }
+    try{
+      state.combat.settleSavedArenaOutcomes(Date.now());
+      for(const player of world.getAllPlayers().slice(0,256))if(!state.online.has(player.id))online(player,false);
+      state.lottery.tick(Date.now());state.combat.resolvePendingDeaths();state.combat.settleExpired(Date.now());
+      for(const auction of platform.engine.getLedger().auctions.values())if(auction.status==='OPEN'&&Date.now()>=(auction.settlementEpochMs??auction.endEpochMs)){
+        const result=platform.engine.settleCrownAuction(auction.id);if(!result.ok)throw Error(result.error.message);
+      }
+      platform.engine.openCrownAuction();
+      for(const notice of state.lottery.pendingNotices().slice(0,4))broadcastReward(state,state.lottery.takeNotice(notice.id,Date.now()));
+      trackerTick(Date.now());
+      for(const [key,tag] of tags)if(tag.expires<=Date.now())tags.delete(key);
+      for(const [key,expiry] of retaliation)if(expiry<=Date.now())retaliation.delete(key);
+      for(const binding of state.online.values()){
+        const p=binding.player;if(!p?.isValid)continue;
+        const issuances=state.combat.hunterIssuances(binding.account);
+        for(const iss of issuances){
+          if((iss.status==='READY'||iss.status==='PENDING_INVENTORY_SPACE')&&canRetryDelivery(iss)){
+            if(!state.combat.isWanted(iss.target,Date.now()))continue;
+            const inv=(p.getComponent('minecraft:inventory') ?? p.getComponent('inventory')) as {container?:{emptySlotsCount?:number;size?:number;getItem?(slot:number):any;addItem(item:ItemStack):any}}|undefined;
+            let emptyCount=inv?.container?.emptySlotsCount;
+            if(emptyCount===undefined&&typeof inv?.container?.getItem==='function'){
+              emptyCount=0;
+              const size=typeof inv.container.size==='number'?inv.container.size:36;
+              for(let i=0;i<size;i++)if(!inv.container.getItem(i))emptyCount++;
+            }
+            if(emptyCount!==undefined&&emptyCount>0){
+              deliverBountyCompass(state,p,iss.hunter,iss.target,name(state,iss.target),iss.episode,iss.licenseId,iss.kind==='FREE_RAMPAGE');
+            }
+          }
+        }
+        const phoenixLease=state.phoenix.arm(binding.account,Date.now())??state.phoenix.current(binding.account);
+        if(phoenixLease?.spentReason==='UNCERTAIN_RESTART'){
+          const notice=`${binding.account}:${phoenixLease.id}`;
+          if(!phoenixRecoveryNotices.has(notice)){p.sendMessage('§e[Phoenix] A restart left your previous charge uncertain. It counts as spent for this streak; your streak itself is preserved.');phoenixRecoveryNotices.add(notice);}
+        }
+        combatEffectsFor(p).maintain();
+        combatEffects.pump(binding.account,Date.now());
+        const prof=state.combat.profile(binding.account);
+        const zone=state.classify?.(p);
+        passives.update(p,prof.streak.currentStreak,zone==='ARENA'||state.combat.isArenaAdmitted(binding.account),zone!==undefined);
+        const wanted=state.combat.isWanted(binding.account,Date.now());
+        const isCombatTagged=tags.has(binding.account)||Array.from(tags.values()).some(t=>t.hunter===binding.account);
+        const arenaMatch=prof.arenaMatch;
+        let expectedNameTag=p.name;
+        if(wanted){
+          if(prof.streak.currentStreak>=5)expectedNameTag=`§4§l[RAMPAGE 🔥] §r§c${p.name}`;
+          else {
+            const b = state.combat.bounties().find(entry => entry.target === binding.account);
+            const total = b ? (b.civic + b.contributions.reduce((sum, c) => sum + c.amount, 0)) : 50;
+            expectedNameTag=`§c[WANTED ${total}c] §f${p.name}`;
+          }
+        }else if(arenaMatch){
+          expectedNameTag=`§b[GLADIATOR] §f${p.name}`;
+        }else if(isCombatTagged){
+          expectedNameTag=`§c⚔ §f${p.name} §c⚔`;
+        }
+        if(p.nameTag!==expectedNameTag)try{p.nameTag=expectedNameTag;}catch{}
+      }
+      state.lastError=undefined;
+    }catch(error){state.lastError=String(error);console.warn(`[ECONOMY_FINANCE] Service held: ${String(error)}`);}
+  },20);state.stop.push(()=>system.clearRun(interval));
+}
+export function setFinancialCombatPort(port:ArenaAdmissionPort|undefined,classify:(player:Player)=>'PLAZA_SAFE'|'ARENA'|'WILDERNESS'):void {
+  if(!installed)return;installed.arena=port;installed.classify=player=>{const zone=classify(player);return zone==='ARENA'?zone:townAt(player.dimension.id,player.location)?'PLAZA_SAFE':zone;};
+}
+export function resetFinancialGameplayForTesting():void {
+  for(const stop of installed?.stop??[])try{stop();}catch{}
+  installed=undefined;
+}
+function financialError(player:Player,error:unknown):void {if(player.isValid)player.sendMessage(`§c[Bank] ${error instanceof Error?error.message:String(error)}`);}
+
+export async function handleFinancialCommand(player:Player,command:string):Promise<boolean> {
+  const cmd=command.toLowerCase().trim();
+  if(!['!daily','!lottery','!mega','!bounty','!bounties','!arena','!colosseum','!slayer','!glory','!treasury','!auction','!auctionclaims'].includes(cmd))return false;
+  const state=installed;
+  if(!state||!available(state)){if(player.isValid)player.sendMessage('§c[Economy] Service unavailable: bank commissioning, health or financial gateway is not ready.');return true;}
+  try{
+    const account=state.platform.account(player);if(!validPlayer(state,player,account))return true;
+    state.lottery.tick(Date.now());
+    if(cmd==='!auction'||cmd==='!auctionclaims'){await openAuctionService(player,state.platform,cmd==='!auctionclaims');return true;}
+    if(cmd==='!slayer'||cmd==='!glory'){
+      const accounts=[...state.platform.engine.getLedger().accounts.values()];
+      if(cmd==='!slayer')await openSlayerLeaderboardMenu(player,accounts.map(a=>({...state.combat.profile(a.accountId).streak,accountId:a.accountId,displayName:a.displayName})));
+      else await openGloryEloLeaderboardMenu(player,accounts.map(a=>{const p=state.combat.profile(a.accountId);return {accountId:a.accountId,displayName:a.displayName,gloryElo:p.elo,wins:p.arenaWins,losses:p.arenaLosses,matchesPlayed:p.arenaWins+p.arenaLosses+p.arenaDraws};}));
+      return true;
+    }
+    if(cmd==='!arena'||cmd==='!colosseum'){
+      if(!state.arena?.qualified){player.sendMessage('§c[Colosseum] Service unavailable: native death, gravestone and respawn protection not qualified.');return true;}
+      await openColosseumMainMenu(player,{balance:state.platform.engine.getAccount(account)!.coins,onQueue:async(mode,stake)=>{
+        if(!validPlayer(state,player,account)||!state.arena?.qualified)throw Error('Player session or arena readiness changed');
+        if(!state.arena.eligible(account))throw Error('Player equipment or admission ineligible');
+        const queued=state.combat.joinArena(account,mode,stake,state.gateway.nextSequence(`arena:${account}`),Date.now(),id=>state.arena!.eligible(id));
+        if(queued.matchId){
+          const match=state.combat.matches().find(m=>m.matchId===queued.matchId)!;
+          await state.arena.admit(match);
+        }
+        player.sendMessage(queued.matchId?'§a[Colosseum] Stakes reserved; match staging.':'§a[Colosseum] Stake reserved; waiting for matching players.');
+      }});return true;
+    }
+    if(cmd==='!mega'){
+      const round=state.lottery.mega(),sequence=state.gateway.nextSequence(`mega:${account}`);
+      await openMegaLotteryMenu(player,{roundState:round,userTickets:round?.accountTicketCounts[account]??0,
+        playerBalance:state.platform.engine.getAccount(account)!.coins,onBuyTickets:async count=>{
+          try{if(!validPlayer(state,player,account))throw Error('Bank/player state changed');state.lottery.buyMega(account,count,sequence,Date.now());return {success:true};}
+          catch(error){return {success:false,error:String(error)};}
+        }});return true;
+    }
+    if(!SessionManager.acquire(player,'financial_service'))return true;
+    try{
+      if(cmd==='!daily'||cmd==='!lottery'){
+        const bought=state.lottery.dailyTicketsToday(account,Date.now()),sequence=state.gateway.nextSequence(`daily:${account}`),round=state.lottery.daily(Date.now());
+        const form=new ActionFormData().title('Daily Lottery').body(`Funded prize: ${state.platform.engine.getLedger().monetary.lotteryPotCoins}/100 coins\n5 coins per ticket; maximum5 per Chicago day. Today: ${bought}/5.\nNeeds2 distinct buyers; entries carry over until drawn. Saturday closed.\nNext draw: ${new Date(round.nextDraw).toISOString()} (22:00 Chicago)`);
+        for(let count=1;count<=5-bought;count++)form.button(`${count} ticket${count===1?'':'s'} — ${count*5} coins`);
+        form.button('Close');const choice=await form.show(player);
+        if(!choice.canceled&&choice.selection!==undefined&&choice.selection<5-bought&&validPlayer(state,player,account)){
+          const receipt=state.lottery.buyDaily(account,choice.selection+1,sequence,Date.now());player.sendMessage(`§a[Daily] ${receipt.cost} coins paid; ${receipt.tickets}/5 tickets today.`);
+        }return true;
+      }
+      if(cmd==='!treasury'){
+        if(player.playerPermissionLevel!==PlayerPermissionLevel.Operator){player.sendMessage('§cOperator permission required.');return true;}
+        const sequence=(state.platform.engine.getAccount(account)!.lastRoyalDepositSequence??0)+1;
+        const form=await new ModalFormData().title('Royal Treasury replenishment').textField(
+          `Free reserve: ${state.platform.engine.getLedger().publicHolds.get(ROYAL_FREE_HOLD)?.coins??0} coins. Starting reserve target: ${STARTING_TREASURY_DIAMONDS} diamonds (${STARTING_TREASURY_COINS} coins). Deposit ordinary diamonds from your inventory (10 coins each).`,'Whole diamonds',{defaultValue:(state.platform.engine.getLedger().publicHolds.get(ROYAL_FREE_HOLD)?.coins??0)===0?String(STARTING_TREASURY_DIAMONDS):''}).show(player);
+        if(form.canceled||!form.formValues||!validPlayer(state,player,account)||player.playerPermissionLevel!==PlayerPermissionLevel.Operator)return true;
+        const amount=validateIntegerText(String(form.formValues[0]),1,1000000,'Diamonds');if(!amount.valid)throw Error(amount.error);
+        const result=state.platform.engine.depositRoyalDiamonds(account,amount.value!,sequence);if(!result.ok)throw Error(result.error.message);
+        player.sendMessage(`§a[Treasury] ${result.value.depositedDiamonds} diamonds deposited; free reserve ${result.value.treasuryCoins} coins. No personal coins issued.`);return true;
+      }
+      if(!state.deathProducer||!state.classify){player.sendMessage('§c[Bounty] Service unavailable: native death attribution and protected zones are not ready.');return true;}
+      await bountyMenu(state,player,account);return true;
+    }finally{SessionManager.release(player);}
+  }catch(error){financialError(player,error);return true;}
+}
+
+async function bountyMenu(state:Installed,player:Player,account:string):Promise<void> {
+  const bounties=state.combat.bounties(),form=new ActionFormData().title('Royal Bounty Board').body(
+    'Civic pool up to50c; player pool up to50c. Two hunting sessions end21:30 Chicago each day. Grace21:30–midnight; PvP/tracking/payouts paused. Survival settlement only after the second session. Posting tax10%.\nSurvival: civic plus half player principal to target; other half refunded. PvE death forfeits survival share; hunter combat tag lasts10s.');
+  for(const bounty of bounties)form.button(`${name(state,bounty.target)} — ${bounty.civic+bounty.contributions.reduce((sum,c)=>sum+c.amount,0)} coins`);
+  form.button('Post bounty');form.button('Cancel my contribution');form.button('My trophies');form.button('Hall of Fame');form.button('Close');
+  const choice=await form.show(player);if(choice.canceled||choice.selection===undefined||!validPlayer(state,player,account))return;
+  if(choice.selection<bounties.length){
+    const target=bounties[choice.selection].target,sequence=state.gateway.nextSequence(`hunt:${account}`);
+    const menu=await new ActionFormData().title(`Hunt ${name(state,target)}`).body('Accepting a hunt costs 2 coins and includes a target-bound bounty compass. Only accepted hunters can initiate wilderness PvP against this target. Grace 21:30–midnight disables hunting/tracking.')
+      .button('Accept hunt & receive compass — 2 coins').button('Close').show(player);
+    if(menu.canceled||!validPlayer(state,player,account))return;
+    if(menu.selection===0){
+      const inv=(player.getComponent('minecraft:inventory') ?? player.getComponent('inventory')) as { container?: { emptySlotsCount?: number; size?: number; getItem?(slot: number): any; addItem(item: ItemStack): any } } | undefined;
+      const targetBounty = bounties.find(b => b.target === target);
+      const episode = targetBounty?.episode ?? 1;
+      if(hasPlayerBountyCompass(player,target,account,episode)){
+        player.sendMessage(`§a[Hunt] You already have an active tracking compass for ${name(state,target)}.`);
+        return;
+      }
+      if (!inv?.container) {
+        player.sendMessage("§cCannot access inventory. Please try again.");
+        return;
+      }
+      let emptyCount = inv.container.emptySlotsCount;
+      if (emptyCount === undefined && typeof inv.container.getItem === 'function') {
+        emptyCount = 0;
+        const size = typeof inv.container.size === 'number' ? inv.container.size : 36;
+        for (let i = 0; i < size; i++) {
+          if (!inv.container.getItem(i)) emptyCount++;
+        }
+      }
+      if (emptyCount !== undefined && emptyCount <= 0) {
+        player.sendMessage("§cInventory is full. Please free a slot before accepting this hunt.");
+        return;
+      }
+      const receipt=state.combat.acceptHunt(account,target,sequence,Date.now());
+      deliverBountyCompass(state, player, account, target, name(state, target), episode, receipt.licenseId, false);
+    }
+    return;
+  }
+  if(choice.selection===bounties.length){
+    const accounts=[...state.platform.engine.getLedger().accounts.values()].filter(a=>a.accountId!==account).slice(0,256);
+    if(!accounts.length)return;const sequence=state.gateway.nextSequence(`bounty:${account}`);
+    const response=await new ModalFormData().title('Post bounty').dropdown('Registered target',accounts.map(a=>a.displayName),{defaultValueIndex:0})
+      .dropdown('Principal plus10% posting fee',['10 + 1','20 + 2','30 + 3','40 + 4','50 + 5'],{defaultValueIndex:0}).show(player);
+    if(response.canceled||!response.formValues||!validPlayer(state,player,account))return;
+    const target=accounts[Number(response.formValues[0])],amount=(Number(response.formValues[1])+1)*10;if(!target)throw Error('Target selection changed');
+    const receipt=state.combat.postBounty(account,target.accountId,amount,sequence,Date.now());player.sendMessage(`§a[Bounty] ${receipt.cost} coins charged. Expires after its second21:30 session, Chicago.`);
+  }else if(choice.selection===bounties.length+1){
+    const own=bounties.flatMap(b=>b.contributions.filter(c=>c.poster===account).map(c=>({target:b.target,contribution:c})));
+    const sequence=state.gateway.nextSequence(`bounty:${account}`),cancel=new ActionFormData().title('My contributions');
+    for(const row of own)cancel.button(`${name(state,row.target)} — ${row.contribution.amount}c`);cancel.button('Close');
+    const response=await cancel.show(player);if(response.canceled||response.selection===undefined||!validPlayer(state,player,account))return;
+    const row=own[response.selection];if(!row)return;
+    const result=state.combat.cancelBounty(account,row.target,row.contribution.id,sequence,Date.now());
+    player.sendMessage(`§a[Bounty] Refunded ${result.paidCoins} coins; protected pending ${result.pendingCoins}. Posting fee retained.`);
+  }else if(choice.selection===bounties.length+2){
+    const trophies=new CombatTrophies(state.gateway);let offset=0;
+    while(validPlayer(state,player,account)){
+      const records=trophies.records(account).filter(record=>record.status!=='DELIVERED');
+      offset=Math.min(offset,Math.max(0,Math.ceil(records.length/20)-1)*20);
+      const page=new ActionFormData().title('My bounty trophies').body(`Page ${Math.floor(offset/20)+1}. Named vanilla heads commemorate successful hunts. Full inventories keep trophies pending; uncertain delivery is held for operator recovery.`);
+      const visible=records.slice(offset,offset+20);for(const record of visible)page.button(`${name(state,record.target)} — ${record.status}`);
+      const previous=visible.length,next=visible.length+1;page.button('Previous page');page.button('Next page');page.button('Close');
+      const response=await page.show(player);if(response.canceled||response.selection===undefined||!validPlayer(state,player,account))return;
+      if(response.selection===previous){offset=Math.max(0,offset-20);continue;}
+      if(response.selection===next){if(offset+20<records.length)offset+=20;continue;}
+      const record=visible[response.selection];if(!record)return;
+      if(record.status!=='PENDING'){
+        const observed=observeTrophyDelivery(player,record,()=>validPlayer(state,player,account));
+        if(observed){trophies.acknowledgeObservedDelivery(account,record.key,observed,Date.now());player.sendMessage('§a[Trophy] Your saved trophy was found. Delivery acknowledged; no second item was issued.');}
+        else player.sendMessage('§e[Trophy] Delivery is uncertain. Operator review is needed; no second item will be issued automatically.');
+        continue;
+      }
+      const prepared=prepareTrophy(player,record,{target:name(state,record.target),hunter:name(state,record.hunter)},()=>validPlayer(state,player,account));
+      const status=trophies.claim(account,record.key,prepared,Date.now());
+      player.sendMessage(status==='DELIVERED'?'§a[Trophy] Your bounty trophy was delivered.':status==='PENDING'?'§e[Trophy] Free one inventory slot, then collect again.':'§e[Trophy] Delivery held for operator recovery.');
+      return;
+    }
+  }else if(choice.selection===bounties.length+3){
+    await hallOfFameMenu(state,player,account);
+  }
+}
+
+/** Read-only presentation of the latest committed induction for each account.
+ * The outer bounty menu owns the form session; browsing never repeats an award. */
+async function hallOfFameMenu(state:Installed,player:Player,account:string):Promise<void> {
+  let page=0;
+  for(let iteration=0;iteration<50&&validPlayer(state,player,account);iteration++){
+    const rows:Array<{name:string;entry:HallOfFameEntry}>=[];
+    for(const registered of state.platform.engine.getLedger().accounts.values()){
+      const entry=state.gateway.read<HallOfFameEntry>(`combat:hall:${registered.accountId}`);
+      if(!entry)continue;
+      if(entry.accountId!==registered.accountId||!entry.inductionId||entry.streakRetired!==10||
+        !Number.isSafeInteger(entry.timestamp)||entry.timestamp<0||entry.timestamp>8640000000000000||
+        !Number.isSafeInteger(entry.ascensionNumber)||entry.ascensionNumber<1||
+        !Number.isSafeInteger(entry.slayerKillsTotal)||entry.slayerKillsTotal<10||
+        entry.treasuryRewardCoins!==200||
+        [entry.civicBountySweptCoins,entry.playerBountySweptCoins,entry.totalCoinsAwarded].some(value=>!Number.isSafeInteger(value)||value<0)||
+        entry.totalCoinsAwarded!==200+entry.civicBountySweptCoins+entry.playerBountySweptCoins)throw Error('Hall of Fame record needs operator review');
+      rows.push({name:sanitizePlayerDisplayName(registered.displayName),entry});
+    }
+    rows.sort((a,b)=>b.entry.timestamp-a.entry.timestamp||a.entry.accountId.localeCompare(b.entry.accountId));
+    const pages=Math.max(1,Math.ceil(rows.length/8));page=Math.min(page,pages-1);
+    const lines=rows.slice(page*8,page*8+8).map(row=>
+      `${row.name} — Ascension #${row.entry.ascensionNumber}\n${new Date(row.entry.timestamp).toISOString().slice(0,10)} UTC · ${row.entry.totalCoinsAwarded} coins recorded`);
+    const form=new ActionFormData().title('Hall of Fame').body(
+      `Ten eligible wilderness bounty kills retire a streak. Latest induction per player; offline players included. Awards shown are historical receipts, not new payments.\nPage ${page+1}/${pages}\n\n${lines.join('\n\n')||'No ascensions recorded yet.'}`)
+      .button('Previous page').button('Next page').button('Close');
+    const response=await form.show(player);
+    if(response.canceled||response.selection===undefined||!validPlayer(state,player,account))return;
+    if(response.selection===0)page=Math.max(0,page-1);
+    else if(response.selection===1)page=Math.min(pages-1,page+1);
+    else return;
+  }
+}
+
+export function authorizedCivicArenaAttack(attacker:Entity,victim:Entity):boolean {return installed?.arena?.qualified===true&&installed.arena.canFight?.(attacker.id,victim.id)===true;}

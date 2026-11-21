@@ -1,0 +1,134 @@
+export enum PlayerPermissionLevel {
+    Visitor = 0,
+    Member = 1,
+    Operator = 2,
+    Custom = 3
+}
+declare class Block {
+readonly dimension: Dimension;
+readonly isAir: boolean;
+readonly isLiquid: boolean;
+readonly location: Vector3;
+readonly typeId: string;
+getComponent<T extends string>(componentId: T): BlockComponentReturnType<T> | undefined;
+setPermutation(permutation: BlockPermutation): void;
+}
+declare class BlockPermutation {
+static resolve<T extends string = minecraftvanilladata.MinecraftBlockTypes>(blockName: T, states?: BlockStateArg<T>): BlockPermutation;
+}
+declare class Container {
+readonly emptySlotsCount: number;
+readonly isValid: boolean;
+readonly size: number;
+addItem(itemStack: ItemStack): ItemStack | undefined;
+getItem(slot: number): ItemStack | undefined;
+getSlot(slot: number): ContainerSlot;
+setItem(slot: number, itemStack?: ItemStack): void;
+}
+declare class ContainerSlot {
+amount: number;
+readonly typeId: string;
+getItem(): ItemStack | undefined;
+setItem(itemStack?: ItemStack): void;
+}
+declare class Dimension {
+readonly id: string;
+getBlock(location: Vector3): Block | undefined;
+getEntities(options?: EntityQueryOptions): Entity[];
+getTopmostBlock(locationXZ: VectorXZ, minHeight?: number): Block | undefined;
+spawnEntity(identifier: EntityType | string, location: Vector3, options?: SpawnEntityOptions): Entity;
+}
+declare class Entity {
+readonly dimension: Dimension;
+readonly id: string;
+readonly isValid: boolean;
+readonly location: Vector3;
+nameTag: string;
+readonly typeId: string;
+addTag(tag: string): boolean;
+getComponent<T extends string>(componentId: T): EntityComponentReturnType<T> | undefined;
+getDynamicProperty(identifier: string): boolean | number | string | Vector3 | undefined;
+getTags(): string[];
+hasTag(tag: string): boolean;
+remove(): void;
+setDynamicProperty(identifier: string, value?: boolean | number | string | Vector3): void;
+teleport(location: Vector3, teleportOptions?: TeleportOptions): void;
+}
+declare class EntityInventoryComponent {
+readonly container: Container;
+}
+declare class ItemDurabilityComponent {
+damage: number;
+}
+declare class ItemEnchantableComponent {
+getEnchantments(): Enchantment[];
+}
+declare class ItemInventoryComponent {
+readonly container: Container;
+}
+declare class ItemStack {
+amount: number;
+readonly maxAmount: number;
+nameTag?: string;
+readonly typeId: string;
+constructor(itemType: ItemType | string, amount?: number);
+clone(): ItemStack;
+getComponent<T extends string>(componentId: T): ItemComponentReturnType<T> | undefined;
+getComponents(): ItemComponent[];
+getDynamicPropertyIds(): string[];
+getLore(): string[];
+isStackableWith(itemStack: ItemStack): boolean;
+}
+declare class Player {
+readonly name: string;
+readonly playerPermissionLevel: PlayerPermissionLevel;
+selectedSlotIndex: number;
+sendMessage(message: (RawMessage | string)[] | RawMessage | string): void;
+}
+declare class StructureManager {
+get(identifier: string): Structure | undefined;
+place(structure: string | Structure, dimension: Dimension, location: Vector3, options?: StructurePlaceOptions): void;
+}
+declare class System {
+readonly afterEvents: SystemAfterEvents;
+readonly beforeEvents: SystemBeforeEvents;
+readonly currentTick: number;
+run(callback: () => void): number;
+runInterval(callback: () => void, tickInterval?: number): number;
+sendScriptEvent(id: string, message: string): void;
+}
+declare class SystemAfterEvents {
+readonly scriptEventReceive: ScriptEventCommandMessageAfterEventSignal;
+}
+declare class SystemBeforeEvents {
+readonly startup: StartupBeforeEventSignal;
+}
+declare class World {
+readonly afterEvents: WorldAfterEvents;
+readonly beforeEvents: WorldBeforeEvents;
+readonly scoreboard: Scoreboard;
+readonly structureManager: StructureManager;
+getAllPlayers(): Player[];
+getDimension(dimensionId: string): Dimension;
+getDynamicProperty(identifier: string): boolean | number | string | Vector3 | undefined;
+getDynamicPropertyIds(): string[];
+sendMessage(message: (RawMessage | string)[] | RawMessage | string): void;
+setDynamicProperty(identifier: string, value?: boolean | number | string | Vector3): void;
+}
+declare class WorldAfterEvents {
+readonly itemUse: ItemUseAfterEventSignal;
+readonly pistonActivate: PistonActivateAfterEventSignal;
+readonly playerInteractWithBlock: PlayerInteractWithBlockAfterEventSignal;
+readonly playerInteractWithEntity: PlayerInteractWithEntityAfterEventSignal;
+readonly playerLeave: PlayerLeaveAfterEventSignal;
+readonly playerPlaceBlock: PlayerPlaceBlockAfterEventSignal;
+readonly playerSpawn: PlayerSpawnAfterEventSignal;
+}
+declare class WorldBeforeEvents {
+readonly entityHurt: EntityHurtBeforeEventSignal;
+readonly explosion: ExplosionBeforeEventSignal;
+readonly itemUse: ItemUseBeforeEventSignal;
+readonly playerBreakBlock: PlayerBreakBlockBeforeEventSignal;
+readonly playerInteractWithBlock: PlayerInteractWithBlockBeforeEventSignal;
+readonly playerInteractWithEntity: PlayerInteractWithEntityBeforeEventSignal;
+}

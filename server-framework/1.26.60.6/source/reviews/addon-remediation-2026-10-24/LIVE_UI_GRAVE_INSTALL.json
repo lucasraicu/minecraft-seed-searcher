@@ -1,0 +1,67 @@
+{
+  "scope": "Disposable mobile BDS only",
+  "installed_at": "20261024T225418Z",
+  "backup": "/Users/lucasraicu/Downloads/minecraft-economy-mobile-test-20261024/backup-before-live-ui-grave-20261024T225418Z",
+  "user_approved_cheats": true,
+  "files": [
+    {
+      "source": "server-addons/economy/economy_bp/scripts/main.js",
+      "deployed": "behavior_packs/pack_8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d/scripts/main.js",
+      "sha256": "7209bcbea3c54ae1dbf8dbc8056d2d0ebaeb1498e3f518850143b556d8b0d628"
+    },
+    {
+      "source": "server-addons/compatibility/vendor/grave/scripts/grave.js",
+      "deployed": "behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1/scripts/grave.js",
+      "sha256": "e00c9f7f3ae6c567257c8b1dd6171d00c3dc0bfcff95e687d1b328dd42e07057"
+    },
+    {
+      "source": "server-addons/compatibility/vendor/advancements/scripts/main.js",
+      "deployed": "behavior_packs/pack_b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c/scripts/main.js",
+      "sha256": "f59f5604afbcf8ad8dec9ef35bf2787584789852a108ea9cf368b893b5fef66d"
+    },
+    {
+      "source": "server-addons/compatibility/vendor/advancements/scripts/server-profile.js",
+      "deployed": "behavior_packs/pack_b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c/scripts/server-profile.js",
+      "sha256": "6a05d9e82e7dd0ece14ab0219ad98741153fe3f8232ab1b2c5894d6e98931feb"
+    }
+  ],
+  "previously_absent_files": [
+    "behavior_packs/pack_b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c/scripts/server-profile.js"
+  ],
+  "permissions_allowlist_preserved": true,
+  "runtime": {
+    "healthy": true,
+    "invariantHolds": true,
+    "discrepancyCoins": 0,
+    "commissioned": false,
+    "maintenance": true,
+    "totalAccounts": 2,
+    "totalCoins": 0,
+    "reserveDiamonds": 0,
+    "activeStalls": 0,
+    "activeLots": 0,
+    "quarantineCount": 0,
+    "pendingQuarantineCount": 0,
+    "currentGeneration": 6,
+    "shardCount": 6,
+    "warnings": [],
+    "tick": 122323,
+    "commandsRegistered": true,
+    "chatAliasesAvailable": true,
+    "bankStructureHash": "e572d384b4d7a72a5527d0adaa2b883e446587729bdf7c2912fbfebbd0f3cfbe"
+  },
+  "runtime_errors": [],
+  "always_day_cycle_stopped": true,
+  "full_advancement_profile_loaded": true,
+  "vcmc_authenticated_sync": true,
+  "https_join_status": 200,
+  "allow_cheats": true,
+  "tests": {
+    "economy_gameplay": 114,
+    "grave_and_advancement_actual_module": 41,
+    "compatibility_builder_harness": 30
+  },
+  "client_retest": "Pending reconnect/admin menu/all tabs/two-death reusable owner key/public labels/stranger protection",
+  "worker_review": "6f67414b69d2 Gemini High SUCCESS; accepted key inventory/lore checks; async settings speculation rejected by actual synchronous source",
+  "worker_test": "9e43d7df7076 cancelled after user changed key scope; preserved partial test artifact manually reviewed/adapted and independently run; no worker success claimed"
+}

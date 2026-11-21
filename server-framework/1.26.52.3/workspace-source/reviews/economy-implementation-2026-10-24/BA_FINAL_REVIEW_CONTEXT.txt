@@ -1,0 +1,250 @@
+export const SERVER_MILESTONES_DEFINITIONS: BADefinitions = {
+  tabs: [
+    {
+      id: "server_milestones",
+      title: "Server Milestones",
+      icon: "textures/items/compass_item",
+      background: "textures/blocks/stone",
+      visibility: "all",
+    },
+  ],
+  advancements: [
+    {
+      id: "welcome_to_smp",
+      tab: "server_milestones",
+      title: "Welcome to the SMP",
+      description: "Join the server and step into the central starter town.",
+      icon: "textures/items/compass_item",
+      frame: "task",
+      criteria: { join: { trigger: "event", event: "server_milestones:welcome" } },
+    },
+    {
+      id: "loud_and_clear",
+      tab: "server_milestones",
+      title: "Loud & Clear",
+      description: "Successfully link your account to VCMC proximity voice chat.",
+      icon: "textures/items/record_cat",
+      frame: "task",
+      criteria: { link: { trigger: "event", event: "server_milestones:vcmc_linked" } },
+    },
+    {
+      id: "night_owl",
+      tab: "server_milestones",
+      title: "Night Owl",
+      description: "Sleep in a bed and help skip the night under the 25% sleep rule.",
+      icon: "textures/items/bed_red",
+      frame: "task",
+      criteria: { sleep: { trigger: "event", event: "server_milestones:night_owl" } },
+    },
+    {
+      id: "staking_your_claim",
+      tab: "server_milestones",
+      title: "Staking Your Claim",
+      description: "Sleep in a bed at your own homestead outside the starter town (>200m).",
+      icon: "textures/items/banner_pattern",
+      frame: "goal",
+      criteria: { claim: { trigger: "event", event: "server_milestones:homestead" } },
+    },
+    {
+      id: "edge_of_known_world",
+      tab: "server_milestones",
+      title: "Edge of the Known World",
+      description: "Discover and approach the Overworld 2048x2048 world border.",
+      icon: "textures/items/ender_eye",
+      frame: "challenge",
+      criteria: { border: { trigger: "event", event: "server_milestones:ow_border" } },
+    },
+    {
+      id: "bounced_back",
+      tab: "server_milestones",
+      title: "Bounced Back",
+      description: "Get safely repelled by the world border particle wall.",
+      icon: "textures/items/slimeball",
+      frame: "task",
+      criteria: { repel: { trigger: "event", event: "server_milestones:repelled" } },
+    },
+    {
+      id: "nether_frontier",
+      tab: "server_milestones",
+      title: "Nether Frontier",
+      description: "Reach the outer edge of the 1024x1024 Nether boundary.",
+      icon: "textures/items/netherite_scrap",
+      frame: "challenge",
+      criteria: { nether: { trigger: "event", event: "server_milestones:nether_border" } },
+    },
+    {
+      id: "open_for_business",
+      tab: "server_milestones",
+      title: "Open for Business",
+      description: "List your first item lot for sale in a Central Bank market stall.",
+      icon: "textures/items/emerald",
+      frame: "goal",
+      criteria: { list: { trigger: "event", event: "server_milestones:first_listing" } },
+    },
+  ],
+};
+
+/**
+ * Server Milestones Companion Adapter
+ * Coordinates milestone lifecycle, truthful state tracking, and retry for Milestone #8.
+ */
+export class ServerMilestonesCompanion {
+  private readonly ba: BAClient;
+  private readonly platform: EconomyPlatform;
+  private readonly externalHooks = new Map<string, ExternalHookEntry>();
+  private readonly confirmedMilestones = new Set<string>();
+  private readonly sleepCandidates = new Map<string, SleepCandidate>();
+  private lastTimeOfDay = -1;
+
+  constructor(platform: EconomyPlatform) {
+    this.platform = platform;
+    this.ba = new BAClient("server_milestones", { pack: "Central Bank & Economy" });
+  }
+
+  private checkProximityMilestones(): void {
+    const bankState = this.platform.bank.getState();
+    if (!bankState || typeof bankState.cx !== "number" || typeof bankState.cz !== "number") {
+      return; // Do not award before configured centroid
+    }
+
+    const cx = bankState.cx;
+    const cz = bankState.cz;
+    const netherCx = Math.floor(cx / 8);
+    const netherCz = Math.floor(cz / 8);
+
+    for (const player of world.getAllPlayers()) {
+      if (!player.isValid) continue;
+
+      try {
+        const accountId = this.platform.account(player);
+        if (!accountId) continue;
+        const account = this.platform.engine.getAccount(accountId);
+        if (!account) continue;
+
+        const dim = player.dimension.id;
+        const loc = player.location;
+
+        if (dim === "minecraft:overworld") {
+          const dx = loc.x - cx;
+          const dz = loc.z - cz;
+          const dist = Math.sqrt(dx * dx + dz * dz);
+
+          // Milestone #1: Starter Town (radius <= 64m)
+          if (dist <= 64) {
+            this.ba.grant(player, "server_milestones:welcome_to_smp");
+          }
+
+          // Milestone #5: Overworld Border (2048x2048 extent 1024, approach within 1014..1024)
+          const absDx = Math.abs(dx);
+          const absDz = Math.abs(dz);
+          if (
+            absDx <= 1024 && absDz <= 1024 &&
+            (absDx >= 1014 || absDz >= 1014)
+          ) {
+            this.ba.grant(player, "server_milestones:edge_of_known_world");
+          }
+        } else if (dim === "minecraft:nether") {
+          // Milestone #7: Nether Boundary (1024x1024 extent 512, outer edge 504..512)
+          const ndx = Math.abs(loc.x - netherCx);
+          const ndz = Math.abs(loc.z - netherCz);
+          if (
+            ndx <= 512 && ndz <= 512 &&
+            (ndx >= 504 || ndz >= 504)
+          ) {
+            this.ba.grant(player, "server_milestones:nether_frontier");
+          }
+        }
+      } catch {
+        // Player disconnected or invalid state
+      }
+    }
+  }
+
+  /**
+   * Tracks bed interaction candidate for Milestone #3 (Night Owl).
+   * Does NOT falsely grant immediately on click.
+   */
+  private handleBlockInteraction(player: Player, block: Block): void {
+    try {
+      if (!player.isValid || !block.isValid) return;
+
+      const typeId = block.typeId;
+      const isActualBed = typeId.endsWith("_bed") || typeId === "minecraft:bed";
+      if (!isActualBed) return;
+
+      if (player.dimension.id !== "minecraft:overworld") return;
+
+      let timeOfDay = -1;
+      try {
+        timeOfDay = world.getTimeOfDay();
+      } catch {
+        // getTimeOfDay unavailable
+      }
+
+      // Night time in Bedrock tick cycle is ~12541 to 23458
+      if (timeOfDay >= 12500 && timeOfDay <= 23500) {
+        const playerObj = player as unknown as { readonly isSleeping?: boolean };
+        this.sleepCandidates.set(player.id, {
+          player,
+          bedLocation: { x: block.location.x, y: block.location.y, z: block.location.z },
+          startTick: system.currentTick,
+          observedTick: playerObj.isSleeping === true ? system.currentTick : undefined,
+        });
+      }
+    } catch {
+      // Ignored
+    }
+  }
+
+  /**
+   * Validates actual sleep completion by tracking night-to-dawn transition under the 25% sleep rule.
+   * Avoids false sound or toast before confirmed dawn skip.
+   */
+  private checkSleepTransitions(): void {
+    let currentTime = -1;
+    try {
+      currentTime = world.getTimeOfDay();
+    } catch {
+      return;
+    }
+
+    const currentTick = system.currentTick;
+
+    for (const candidate of this.sleepCandidates.values()) {
+      if (!candidate.player.isValid) continue;
+      const playerObj = candidate.player as unknown as { readonly isSleeping?: boolean };
+      if (playerObj.isSleeping === true) {
+        candidate.observedTick = currentTick;
+      }
+    }
+
+    if (this.lastTimeOfDay >= 0) {
+      const isNight = this.lastTimeOfDay >= 12500 && this.lastTimeOfDay <= 23500;
+      const isDawn = currentTime < 1000 || (currentTime < this.lastTimeOfDay && this.lastTimeOfDay > 20000);
+
+      if (isNight && isDawn) {
+        for (const [playerId, candidate] of this.sleepCandidates) {
+          if (!candidate.player.isValid) continue;
+
+          const playerObj = candidate.player as unknown as { readonly isSleeping?: boolean };
+          const verifiedSleeping =
+            playerObj.isSleeping === true ||
+            (candidate.observedTick !== undefined && currentTick - candidate.observedTick <= 40);
+
+          if (verifiedSleeping) {
+            this.ba.grant(candidate.player, "server_milestones:night_owl");
+          }
+        }
+        this.sleepCandidates.clear();
+      }
+    }
+
+    this.lastTimeOfDay = currentTime;
+
+    for (const [playerId, candidate] of this.sleepCandidates) {
+      if (currentTick - candidate.startTick > 300 || !candidate.player.isValid) {
+        this.sleepCandidates.delete(playerId);
+      }
+    }
+  }
+

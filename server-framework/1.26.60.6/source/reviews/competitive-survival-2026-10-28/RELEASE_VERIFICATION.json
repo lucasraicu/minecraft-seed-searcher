@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "status": "PRODUCTION_STACK_NATIVE_PASS_FOR_RECORDED_INPUTS",
+  "releaseStackSha256": "1927428aa06b0f549d75fe5abd1b0b9f25dc49f9e91e80ad94d9a61d9739c47a",
+  "imageId": "sha256:83500bb2c4b8cbd7a1a796fa3ae88b82a3e88264b3ec38973059c594328c64a2",
+  "captureResult": "RESULT_release_capture_171.json",
+  "captureResultSha256": "af0f952453ae5dab35f875d93b79f286a232f7badf075f899c6a877125c7b379",
+  "restoreResult": "RESULT_release_restore_172.json",
+  "restoreResultSha256": "9ba6df8370df54cacc5d07dc07615f910465390cb325ac2e71b013ca17bdfbfe",
+  "pairedBackupPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-competitive-775c7fdb85",
+  "pairedBackupManifestSha256": "79fe0f77b7324486cff6f07b7324518fce1afda93c21382a734518cf916fcdf2",
+  "clientQualified": false
+}

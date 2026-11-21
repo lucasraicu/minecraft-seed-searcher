@@ -1,0 +1,37 @@
+{
+  "results": [
+    {
+      "name": "Pre-hurt never calls native health setter or other native mutations",
+      "status": "PASS"
+    },
+    {
+      "name": "Unqualified equipment blocks admission before match transition",
+      "status": "PASS"
+    },
+    {
+      "name": "2v2 trade preserves the surviving team winner",
+      "status": "PASS"
+    },
+    {
+      "name": "Nonlethal post-match hit is cancelled",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual arena command reports unavailable rather than fake queue",
+      "status": "PASS"
+    },
+    {
+      "name": "Native-shaped detached equipment is written back and verified",
+      "status": "PASS"
+    },
+    {
+      "name": "Reconnect retains uncompleted grave and settlement evidence",
+      "status": "PASS"
+    },
+    {
+      "name": "Durable recovery can be loaded by a genuinely fresh Node process",
+      "status": "PASS"
+    }
+  ],
+  "limitation": "Port-level checks only; no native equipment/grave qualification or real financial gateway/payment proof."
+}

@@ -1,0 +1,64 @@
+{
+  "purpose": "Documentation arithmetic; not implementation tests. .5 convention still open.",
+  "oneVsOne": [
+    {
+      "winnerBefore": 1000,
+      "loserBefore": 1000,
+      "expectedWinner": 0.5,
+      "delta": 16,
+      "winnerAfter": 1016,
+      "loserAfter": 984,
+      "totalChange": 0
+    },
+    {
+      "winnerBefore": 1200,
+      "loserBefore": 1000,
+      "expectedWinner": 0.7597469266479578,
+      "delta": 8,
+      "winnerAfter": 1208,
+      "loserAfter": 992,
+      "totalChange": 0
+    },
+    {
+      "winnerBefore": 1000,
+      "loserBefore": 1200,
+      "expectedWinner": 0.2402530733520421,
+      "delta": 24,
+      "winnerAfter": 1024,
+      "loserAfter": 1176,
+      "totalChange": 0
+    },
+    {
+      "winnerBefore": 500,
+      "loserBefore": 500,
+      "expectedWinner": 0.5,
+      "delta": 16,
+      "winnerAfter": 516,
+      "loserAfter": 500,
+      "totalChange": 16
+    }
+  ],
+  "twoVsTwo": {
+    "winningRatingsBefore": [
+      500,
+      1000
+    ],
+    "losingRatingsBefore": [
+      500,
+      1000
+    ],
+    "teamMeans": [
+      750.0,
+      750.0
+    ],
+    "delta": 16,
+    "winnersAfter": [
+      516,
+      1016
+    ],
+    "losersAfter": [
+      500,
+      984
+    ]
+  }
+}

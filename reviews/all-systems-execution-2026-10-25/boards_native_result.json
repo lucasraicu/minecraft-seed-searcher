@@ -1,0 +1,221 @@
+{
+  "status": "PASS",
+  "run_id": "4b714f56d8fb",
+  "image": {
+    "name": "bedrock-verification-poc:1.26.52.3",
+    "id": "sha256:cf479afd0ab8a8bb095f7aa71fd42064cf5ba7aff6c8a8f4f5503aac826511d8",
+    "prefix_verified": true
+  },
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "native-board-fixture-probe-v1",
+    "timestamp": "2026-10-26T00:06:09.019Z",
+    "target_api": "@minecraft/server 2.11.0-beta",
+    "registered_blocks_verified": true,
+    "resolutions": {
+      "economy:market_board": {
+        "resolved": true,
+        "typeId": "economy:market_board"
+      },
+      "economy:wealth_board": {
+        "resolved": true,
+        "typeId": "economy:wealth_board"
+      },
+      "economy:job_board": {
+        "resolved": true,
+        "typeId": "economy:job_board"
+      },
+      "economy:lottery_terminal": {
+        "resolved": true,
+        "typeId": "economy:lottery_terminal"
+      }
+    },
+    "placements": [
+      {
+        "id": "economy:market_board",
+        "kind": "board",
+        "pos": {
+          "x": 5200,
+          "y": 150,
+          "z": 5200
+        },
+        "placed": true,
+        "readback_typeId_match": true,
+        "readback_state_match": true
+      },
+      {
+        "id": "economy:market_board",
+        "kind": "board",
+        "pos": {
+          "x": 5202,
+          "y": 150,
+          "z": 5200
+        },
+        "placed": true,
+        "readback_typeId_match": true,
+        "readback_state_match": true
+      },
+      {
+        "id": "economy:market_board",
+        "kind": "board",
+        "pos": {
+          "x": 5204,
+          "y": 150,
+          "z": 5200
+        },
+        "placed": true,
+        "readback_typeId_match": true,
+        "readback_state_match": true
+      },
+      {
+        "id": "economy:market_board",
+        "kind": "board",
+        "pos": {
+          "x": 5206,
+          "y": 150,
+          "z": 5200
+        },
+        "placed": true,
+        "readback_typeId_match": true,
+        "readback_state_match": true
+      },
+      {
+        "id": "economy:wealth_board",
+        "kind": "board",
+        "pos": {
+          "x": 5200,
+          "y": 150,
+          "z": 5202
+        },
+        "placed": true,
+        "readback_typeId_match": true,
+        "readback_state_match": true
+      },
+      {
+        "id": "economy:wealth_board",
+        "kind": "board",
+        "pos": {
+          "x": 5202,
+          "y": 150,
+          "z": 5202
+        },
+        "placed": true,
+        "readback_typeId_match": true,
+        "readback_state_match": true
+      },
+      {
+        "id": "economy:wealth_board",
+        "kind": "board",
+        "pos": {
+          "x": 5204,
+          "y": 150,
+          "z": 5202
+        },
+        "placed": true,
+        "readback_typeId_match": true,
+        "readback_state_match": true
+      },
+      {
+        "id": "economy:wealth_board",
+        "kind": "board",
+        "pos": {
+          "x": 5206,
+          "y": 150,
+          "z": 5202
+        },
+        "placed": true,
+        "readback_typeId_match": true,
+        "readback_state_match": true
+      },
+      {
+        "id": "economy:job_board",
+        "kind": "board",
+        "pos": {
+          "x": 5200,
+          "y": 150,
+          "z": 5204
+        },
+        "placed": true,
+        "readback_typeId_match": true,
+        "readback_state_match": true
+      },
+      {
+        "id": "economy:job_board",
+        "kind": "board",
+        "pos": {
+          "x": 5202,
+          "y": 150,
+          "z": 5204
+        },
+        "placed": true,
+        "readback_typeId_match": true,
+        "readback_state_match": true
+      },
+      {
+        "id": "economy:job_board",
+        "kind": "board",
+        "pos": {
+          "x": 5204,
+          "y": 150,
+          "z": 5204
+        },
+        "placed": true,
+        "readback_typeId_match": true,
+        "readback_state_match": true
+      },
+      {
+        "id": "economy:job_board",
+        "kind": "board",
+        "pos": {
+          "x": 5206,
+          "y": 150,
+          "z": 5204
+        },
+        "placed": true,
+        "readback_typeId_match": true,
+        "readback_state_match": true
+      },
+      {
+        "id": "economy:lottery_terminal",
+        "kind": "terminal",
+        "pos": {
+          "x": 5200,
+          "y": 150,
+          "z": 5206
+        },
+        "placed": true,
+        "readback_typeId_match": true,
+        "readback_state_match": true
+      }
+    ],
+    "all_placements_verified": true,
+    "all_readbacks_verified": true,
+    "clean_removal_verified": true,
+    "headless_limitations": [
+      "Headless BDS runtime: Client rendering, resource pack block models, and textures cannot be displayed or visually verified.",
+      "Raycasting and crosshair targeting require an attached client and camera view vector; not verifiable headless.",
+      "Block collision and selection boxes are defined in block JSON but cannot be raycast or interactively queried via server Script API in headless BDS."
+    ],
+    "passed": true,
+    "errors": [],
+    "executionStatus": "DISPOSABLE_PROBE_STANDALONE_READY"
+  },
+  "errors": [],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 11.61,
+    "cumulative_sec": 258.4,
+    "cap_sec": 1800.0,
+    "exceeded": false
+  },
+  "qualificationScriptSha256": "cffc27ee98afdcb23f5b3a4418ff4a77d39d819d141d1e01a9d32a74d0e0d501",
+  "baseLevelDatSha256": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729",
+  "liveWorldModified": false,
+  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/boards-1"
+}

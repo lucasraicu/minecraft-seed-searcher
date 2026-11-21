@@ -1,0 +1,106 @@
+--- ORIGINAL_COLOSSEUM_AND_BOUNTY_SYSTEM_PLAN.md
+
++++ EXTERNAL_PLAN_CHANGED_DURING_REVIEW.md
+
+@@ -14,7 +14,7 @@
+
+ 3. **The Realm Slayer Leaderboard**: Strictly counts **Sanctioned Kills Only** (bounty contract hits + colosseum knockouts; zero wilderness kill-farming). The #1 Slayer receives the **`👑` Golden Spark Crown**; the #1 Richest receives the **`$` Emerald Sparkles**.
+ 4. **Enhanced Combat Additions**:
+    * **Bounty Hunter Compass:** 2-coin license fee; 30s directional tracking; 150-block proximity heartbeat chill.
+-   * **Rampage Bounty:** Automatic 25-coin civic bounty from the Lottery Pot placed on any player reaching a 5-kill streak.
++   * **Rampage Bounty:** Outlaw Bond (25 coins staked from the outlaw's own account, or trophy-only) on any champion reaching a 5-kill streak. Zero lottery withdrawals.
+    * **Anti-Combat-Log Punishment:** Rage-quitting while combat-tagged instantly awards the kill/bounty and spawns their GraveStone.
+    * **Preset Wager Tiers:** 5, 10, and 25 coins per player (1v1 and 2v2).
+ 
+@@ -82,47 +82,71 @@
+
+ 
+ ## 3. Financial Calibration & Coin Amounts
+ 
+-All fees and payouts harmonize strictly with the server's universal diamond-backing invariant ($C + J + L + B = 10R$) and existing multiples (**1 Diamond = 10 Coins**):
++### 3.1 The "Protected Lottery" Principle (One-Way Inflow Only)
++> [!IMPORTANT]
++> **Zero Lottery Withdrawals:** Combat systems (Bounties, Rampage, Colosseum) **NEVER** withdraw, pull, or drain coins from the Community Lottery Pot ($L_{\text{pot}}$). 
++> * The Lottery Pot is reserved **exclusively** for the 100-coin nightly Golden Fortune Draw.
++> * Combat fees flow **inward only** into the lottery pot to accelerate funding, following the approved cap rule: $\text{fund} = \min(F, \max(0, 100 - Q)), \text{burn} = F - \text{fund}$.
++> * When the lottery pot is full ($Q=100$), excess combat fees are **100% permanently burned** ($B_t$).
++
++### 3.2 Financial Matrix
++
++All fees and payouts harmonize strictly with the server's universal diamond-backing invariant ($C + J + L + B = 10R$) where **1 Diamond = 10 Coins**:
+ 
+ | Feature / Action | Preset Amount | Destination / Accounting Flow | Purpose & Invariant Rule |
+ | :--- | :---: | :--- | :--- |
+-| **Minimum Player Bounty** | **10 Coins** *(1 Dia)* | Debited from poster $\to$ Escrow ($J_{\text{bounty}}$) | Prevents spamming trivial bounties. |
+-| **Maximum Player Bounty Cap** | **100 Coins** *(10 Dia)* | Debited from poster $\to$ Escrow ($J_{\text{bounty}}$) | Matches the 100-coin daily Lottery Jackpot ceiling. |
+-| **Bounty Posting Tax** | **10%** *(1–10 Coins)* | Debited from poster $\to$ Lottery Pot ($L_{\text{pot}}$) | Non-refundable anti-collusion tax; directly funds the Lottery. |
+-| **Bounty Tracker Compass** | **2 Coins** | Hunter payment $\to$ Lottery Pot ($L_{\text{pot}}$) | Investigation license fee; prevents free radar stalking. |
+-| **Rampage Civic Bounty** | **25 Coins** *(2.5 Dia)* | Lottery Pot ($L_{\text{pot}}$) $\to$ Escrow ($J_{\text{bounty}}$) | Auto-placed when player hits 5 kills; turns champion into public boss. |
+-| **Colosseum Tier 1 Wager** | **5 Coins** / player | Escrow ($J_{\text{colosseum}}$) | 1v1: 10 coin pot $\to$ 9 to winner, 1 fee. 2v2: 20 pot $\to$ 18 to winners. |
+-| **Colosseum Tier 2 Wager** | **10 Coins** / player | Escrow ($J_{\text{colosseum}}$) | 1v1: 20 coin pot $\to$ 18 to winner, 2 fee. 2v2: 40 pot $\to$ 36 to winners. |
+-| **Colosseum Tier 3 Wager** | **25 Coins** / player | Escrow ($J_{\text{colosseum}}$) | 1v1: 50 coin pot $\to$ 45 to winner, 5 fee. 2v2: 100 pot $\to$ 90 to winners. |
+-| **Colosseum Wager House Fee** | **10% of Pot** | Split: 50% to Lottery Pot ($L_{\text{pot}}$), 50% Burned ($B_t$) | Preserves integer split bit ($s$); funds lottery and deflates currency. |
++| **Player Bounty Contracts** | **10 to 100 Coins** | Debited from Poster $\to$ Escrow ($J_{\text{bounty}}$) | 100% self-funded by poster. Zero lottery withdrawal. |
++| **Bounty Posting Tax** | **10%** *(1–10 Coins)* | Debited from Poster $\to$ Lottery Pot ($L_{\text{pot}}$) / Burn | Non-refundable fee tops up lottery pot; excess burned if pot is full. |
++| **Bounty Tracker Compass** | **2 Coins** | Hunter payment $\to$ Lottery Pot ($L_{\text{pot}}$) / Burn | 2-coin fee tops up lottery pot; excess burned if pot is full. |
++| **Colosseum Tier 1 Wager** | **5 Coins** / player | Debited from Combatants $\to$ Escrow ($J_{\text{colosseum}}$) | 100% self-funded by fighters. 1v1: 9 to winner, 1 fee. 2v2: 18 to winners. |
++| **Colosseum Tier 2 Wager** | **10 Coins** / player | Debited from Combatants $\to$ Escrow ($J_{\text{colosseum}}$) | 100% self-funded by fighters. 1v1: 18 to winner, 2 fee. 2v2: 36 to winners. |
++| **Colosseum Tier 3 Wager** | **25 Coins** / player | Debited from Combatants $\to$ Escrow ($J_{\text{colosseum}}$) | 100% self-funded by fighters. 1v1: 45 to winner, 5 fee. 2v2: 90 to winners. |
++| **Colosseum Match House Fee** | **10% of Pot** | Tops up Lottery Pot ($L_{\text{pot}}$); excess burned | 100% inward fee flow. Never withdraws from lottery. |
++| **Rampage Bounty (5 Kills)** | **Outlaw Bond / Trophy** | Outlaw's own account ($C_{\text{outlaw}} \to J$) or Trophy | **Zero Lottery Withdrawal.** Outlaw stakes their own 25 coins or cosmetic crown. |
+ 
+ ---
+ 
+ ## 4. Enhanced Bounty Hunting Mechanics
+ 
+ ### 4.1 The Bounty Hunter Lodestone Compass
+-1. **Acquisition:** A player selects an active contract on the Bounty Board and pays the **2-coin license fee**.
++1. **Acquisition:** A player selects an active contract on the Bounty Board and pays the **2-coin license fee** (which feeds the lottery pot).
+ 2. **Tracking Frequency:** Every 30 seconds, the compass point shifts to the target player's current general chunk coordinate (not exact block coordinates, preserving hiding ability).
+ 3. **The 150-Block Proximity Chill:**
+    * When a tracking hunter enters within 150 blocks of the wanted player, the target hears a muffled heartbeat sound (`note.bass` rhythm) and receives an action bar warning:
+      $$\text{§c"You feel eyes watching you... a bounty hunter is tracking your scent."}$$
+    * Creates immense cat-and-mouse tension over proximity voice chat!
+ 
+-### 4.2 The Rampage Bounty (Auto-Targeting High Streaks)
++### 4.2 The Rampage Bounty (No Lottery Drain)
+ * **At 3 Sanctioned Kills:** Server chimes *"Killing Spree"* $\to$ subtle flame particles ignite on the player's weapon.
+ * **At 5 Sanctioned Kills:** Server broadcast:
+-  $$\text{§c⚔️ RAMPAGE! §ePlayerName §7has reached a 5-kill streak! A §625-coin bounty §7has been placed on their head!}$$
+-* The 25 coins are transferred from $L_{\text{pot}}$ to $J_{\text{bounty}}$. The champion becomes an official public target.
++  $$\text{§c⚔️ RAMPAGE! §ePlayerName §7has reached a 5-kill streak! A §625-coin Outlaw Bounty §7is declared!}$$
++* **Zero Lottery Withdrawal:** The 25-coin bounty is funded as an **Outlaw Bond from the rampaging player's own bank account** ($\Delta C_{\text{outlaw}} = -25, \Delta J_{\text{bounty}} = +25$).
++  * If the outlaw survives until 9:30 PM without being slain, the 25 coins are returned to their account.
++  * If slain, the hunter wins the outlaw's 25 coins + the **Rampage Trophy Head**!
++  * If the outlaw has $< 25$ coins, whatever balance they have is escrowed as the bond (or trophy-only if 0). The Lottery Pot is never touched.
+ 
+ ### 4.3 Anti-Combat-Log Disconnect Punishment
+-* **10-Second Combat Tag:** Delivered when taking damage from a hunter or inside an arena bout.
+-* **Disconnect Detection:**
+-  * Script listens to `world.beforeEvents.playerLeave` and `world.afterEvents.playerLeave`.
++* **10-Second Combat Tag:** Applied when damaged by a bounty hunter in the wilderness.
++* **Disconnect Detection (`playerLeave`):**
+   * If a player leaves the server while combat-tagged:
+-    1. A death event is immediately forced at their logout coordinate.
+-    2. The full bounty payout is credited to the tagging hunter.
++    1. A death event is immediately executed at their logout coordinate.
++    2. The full bounty payout + victim's player head are awarded to the tagging hunter.
+     3. The victim's GraveStone entity spawns right at the disconnect coordinate.
+     4. Server broadcast: `§cPlayerName disconnected during combat and was executed!`
++
++### 4.4 Contract Expiry & The 9:30 PM "Evening Cutoff"
++* **Daily 9:30 PM Expiry (America/Chicago Civil Time):**
++  * All active wilderness bounty contracts expire daily at **9:30 PM Chicago time**.
++  * **Same-Day vs. Next-Day Roll:**
++    * If posted before **8:30 PM**, the contract expires at **9:30 PM that same evening**.
++    * If posted after **8:30 PM** (within the 1-hour evening cutoff), the deadline rolls over to **9:30 PM the following calendar date**, ensuring every contract has meaningful hunting time.
++  * **Automated Expiry Settlement (9:30 PM):**
++    * Any unfulfilled contract principal ($P$) is **automatically refunded** to the poster's Central Bank balance.
++    * The **10% posting tax is non-refundable** and remains in the **Community Lottery Pot** ($L_{\text{pot}}$).
++    * *The 10 PM Synergy:* Clearing unfulfilled bounties at 9:30 PM stabilizes all escrowed liabilities ($J$) and finalizes the Lottery Pot ($L_{\text{pot}}$) precisely 30 minutes before the **10:00 PM Golden Fortune Lottery Draw & Daily Wealth Announcement**!
++* **Poster Cancellation:**
++  * Posters may manually cancel their bounty, but only after a **4-hour lock period** from posting (prevents grief-tagging).
++  * On manual cancellation, the principal $P$ is refunded; the 10% tax is kept.
+ 
+ ---
+ 

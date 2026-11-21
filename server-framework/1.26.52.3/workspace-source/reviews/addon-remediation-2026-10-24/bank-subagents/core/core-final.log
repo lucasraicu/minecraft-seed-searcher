@@ -1,0 +1,174 @@
+[core_check] Starting validation...
+[core_check] tsconfig: /Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tsconfig.core.json
+[core_check] Running strict TypeScript type checking...
+[core_check] TypeScript strict type check PASSED (0 errors).
+[core_check] Compiling with esbuild...
+[core_check] Compilation succeeded -> /Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated
+[core_check] Running unit tests...
+[core_check] Found 9 test files:
+  - bank_safety_test.js
+  - engine_accounts_test.js
+  - engine_durability_repairs_test.js
+  - engine_earnings_test.js
+  - engine_failures_test.js
+  - engine_shops_test.js
+  - engine_teller_test.js
+  - registered_storage_test.js
+  - storage_sharding_test.js
+▶ Bank settlement and turnover safety
+  ✔ buy fences ambiguous success without releasing the original reservation or recreating stock (9.432767ms)
+  ✔ buy fences short success without releasing the original reservation or recreating stock (2.467464ms)
+  ✔ buy fences contradictory overflow without releasing the original reservation or recreating stock (1.926341ms)
+  ✔ buy fences success with a remainder item without releasing the original reservation or recreating stock (2.236919ms)
+  ✔ buy fences failure with zero remainder without releasing the original reservation or recreating stock (2.075355ms)
+  ✔ delist fences ambiguous success without releasing the original reservation or recreating stock (2.006878ms)
+  ✔ delist fences short success without releasing the original reservation or recreating stock (1.603166ms)
+  ✔ delist fences contradictory overflow without releasing the original reservation or recreating stock (1.600675ms)
+  ✔ delist fences success with a remainder item without releasing the original reservation or recreating stock (2.366278ms)
+  ✔ delist fences failure with zero remainder without releasing the original reservation or recreating stock (1.703469ms)
+  ✔ recovery fences ambiguous success without releasing the original reservation or recreating stock (2.751598ms)
+  ✔ recovery fences short success without releasing the original reservation or recreating stock (2.117373ms)
+  ✔ recovery fences contradictory overflow without releasing the original reservation or recreating stock (2.211508ms)
+  ✔ recovery fences success with a remainder item without releasing the original reservation or recreating stock (1.730961ms)
+  ✔ recovery fences failure with zero remainder without releasing the original reservation or recreating stock (1.737545ms)
+  ✔ retains buyer-owned remainder through seller abandonment/restart and releases only after buyer collects (4.034257ms)
+  ✔ keeps an ambiguous abandon stock inspection quarantined (1.516819ms)
+✔ Bank settlement and turnover safety (45.979188ms)
+▶ Strict persisted bank state
+  ✔ rejects malformed econ_stl_status before persistence (1.968752ms)
+  ✔ rejects malformed econ_stl_revision before persistence (1.232576ms)
+  ✔ rejects malformed econ_lot_status before persistence (1.18052ms)
+  ✔ rejects malformed econ_op_status before persistence (1.18371ms)
+  ✔ rejects malformed econ_op_type before persistence (1.350856ms)
+  ✔ refuses checksummed descriptor omission instead of loading an unchecked fallback shard (1.614785ms)
+  ✔ rejects version1 corrupted original data before applying normalization (1.096982ms)
+✔ Strict persisted bank state (9.965745ms)
+▶ Full-domain no-effect rejection
+  ✔ fails a listing before removal without fencing an account, then permits retry when a slot becomes free (3.204842ms)
+  ✔ retains a reservation error with unknown effect as quarantined (1.277992ms)
+✔ Full-domain no-effect rejection (4.604596ms)
+▶ Ledger persistence proof before inventory effects
+  ✔ refuses a silently dropped category intent write before listing removes an item (1.015273ms)
+  ✔ refuses a silently dropped meta intent write before listing removes an item (0.947553ms)
+  ✔ rejects duplicate persisted account identity instead of overwriting the map on load (1.372401ms)
+[FAIL] rejects an oversized record even when it follows a completed shard
+[Error [ERR_TEST_FAILURE]: Missing expected exception.] {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'testCodeFailure',
+  cause: AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:212:12)
+      at Test.runInAsyncScope (node:async_hooks:206:9)
+      at Test.run (node:internal/test_runner/test:796:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
+      at Test.postRun (node:internal/test_runner/test:889:19)
+      at Test.run (node:internal/test_runner/test:835:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:526:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /maxShardBytes/,
+    operator: 'throws'
+  }
+}
+  ✖ rejects an oversized record even when it follows a completed shard (1.707112ms)
+    AssertionError [ERR_ASSERTION]: Missing expected exception.
+        at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:212:12)
+        at Test.runInAsyncScope (node:async_hooks:206:9)
+        at Test.run (node:internal/test_runner/test:796:25)
+        at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
+        at Test.postRun (node:internal/test_runner/test:889:19)
+        at Test.run (node:internal/test_runner/test:835:12)
+        at async Suite.processPendingSubtests (node:internal/test_runner/test:526:7) {
+      generatedMessage: false,
+      code: 'ERR_ASSERTION',
+      actual: undefined,
+      expected: /maxShardBytes/,
+      operator: 'throws'
+    }
+
+[FAIL] Ledger persistence proof before inventory effects
+[Error [ERR_TEST_FAILURE]: 1 subtest failed] {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'subtestsFailed',
+  cause: '1 subtest failed'
+}
+✖ Ledger persistence proof before inventory effects (5.33027ms)
+▶ EconomyEngine - Accounts and Identities
+  ✔ creates and retrieves accounts with sanitized display names (3.235923ms)
+  ✔ queries account balances and derived diamond equivalent (1.781828ms)
+  ✔ credits offline accounts and persists changes across reconnects (1.5561ms)
+  ✔ computes accurate leaderboard rankings and top summaries (1.612794ms)
+✔ EconomyEngine - Accounts and Identities (9.592029ms)
+▶ EconomyEngine - Durability Repairs, Immutability & Fault Conservation
+  ✔ sideeffect-then-throw: uncertain error yields blocked incident without whole-item duping (10.987697ms)
+  ✔ partial add: escrows ONLY proven untouched remainder and conserves total quantity (4.817821ms)
+  ✔ fails storage at EACH generation boundary and reloads safely with complete referenced integrity (6.056536ms)
+  ✔ interrupted intent prevents reissue and startup fences unresolved operations (0.916716ms)
+  ✔ stock-full abandon/recovery safely assigns unsold lots to owner recovery and serializes with buy (6.532172ms)
+  ✔ enforces bounded recovery capacity guards (1.449355ms)
+  ✔ regression: partialwithnoremainder blocks incident without whole-item clone (1.889546ms)
+  ✔ regression: sideeffectthrowtotalphysicalquantity (nonclaimable duplicate counts) (2.342522ms)
+  ✔ regression: restarttwice+tryallmutators persists fences and blocks unsafe mutations (2.595866ms)
+  ✔ regression: escrowthrow freezes gateway safely without uncaught escape (1.571933ms)
+  ✔ regression: capacityfull noeffects verifies capacity BEFORE modifying balances or escrow (1.504075ms)
+  ✔ regression: opaqueitempayloadsurvives verifies deep custom data preserves fidelity (3.20795ms)
+  ✔ regression: actualsideeffectthenportthrow +2restarts/mutations persists restrictions and conserves coins/items (4.960071ms)
+  ✔ regression: beforeeffectthrow +2restarts/mutations preserves clean state without leaks (2.47173ms)
+  ✔ regression: oldfenceafter>maxAuditLogEntries unrelatedoperations+2restarts preserves fence and never prunes unresolved (9.78749ms)
+✔ EconomyEngine - Durability Repairs, Immutability & Fault Conservation (63.125311ms)
+▶ Pending earnings, wealth and schema migration
+  ✔ credits offline sellers, ranks pending immediately, and collects once without changing wealth/reserve (12.222417ms)
+  ✔ rejects combined wealth overflow and takes available before pending (3.748404ms)
+  ✔ preserves competition ranks through collection with deterministic account tie ordering (1.616859ms)
+  ✔ migrates checksummed version 1 balances without retroactive pending or rewriting IDs (2.099553ms)
+  ✔ refuses malformed version 2 fields and bad version 1 reserve before any persistence (6.40066ms)
+  ✔ fences failed collection final commits across restart without duplicating proceeds (3.097589ms)
+✔ Pending earnings, wealth and schema migration (30.81256ms)
+▶ EconomyEngine - Concurrency, Stale UI, Failure Injection & Recovery
+  ✔ prevents double-purchase when two buyers race for the same lot (9.182707ms)
+  ✔ detects and rejects stale prices and stale revisions (2.575252ms)
+  ✔ fails closed on external ambiguity and preserves items in quarantine queue (3.074288ms)
+  ✔ guarantees 100% clone fidelity across inventory and escrow boundaries (3.718069ms)
+  ✔ admin forecloses stall and moves active lot items to owner quarantine queue (1.85329ms)
+  ✔ bounds rolling audit log and tracks before/after revisions (2.369792ms)
+  ✔ detects concurrent lock contention under deterministic resource locking (1.148047ms)
+✔ EconomyEngine - Concurrency, Stale UI, Failure Injection & Recovery (25.537069ms)
+▶ EconomyEngine - Stalls and Shop Listings
+  ✔ manages bank commissioning and decommission status (5.400278ms)
+  ✔ enforces 1 stall per account and stall claiming/renaming/abandoning (3.800113ms)
+  ✔ handles item listing, 20 lots limit, and partial-stack transfer semantics (35.514259ms)
+  ✔ rejects unsupported item types BEFORE removal from seller inventory (0.593593ms)
+  ✔ delists lots and restores items to seller inventory with capacity verification (2.075755ms)
+  ✔ buys lot, transfers coins to offline seller, conserves total money (2.588074ms)
+✔ EconomyEngine - Stalls and Shop Listings (51.615907ms)
+▶ EconomyEngine - Teller (1:10 Ratio, Leftovers & Conservation)
+  ✔ deposits diamonds at 1:10 ratio and preserves reserve invariant (4.894633ms)
+  ✔ rejects deposit if player lacks requested diamonds (0.607789ms)
+  ✔ withdraws diamonds with leftover remainder remaining in balance (1.801544ms)
+  ✔ rejects withdrawal if inventory has no capacity BEFORE taking coins (0.623398ms)
+  ✔ handles backed admin give and take in multiples of 10 preserving invariants (1.130204ms)
+✔ EconomyEngine - Teller (1:10 Ratio, Leftovers & Conservation) (10.580729ms)
+▶ Registered native stock domains
+  ✔ uses every one of 3240 addresses including final stall slot161 and rejects cross-stall overflow (405.974767ms)
+  ✔ retains the original reserved address for a buyer remainder (0.50679ms)
+  ✔ never treats unknown physical stock as empty or overwrites it (1.099408ms)
+  ✔ holds write-then-throw and clear-then-throw evidence across reload without recreation (0.922816ms)
+  ✔ rejects split27 containers, duplicate identity, and malformed slot journals (0.456327ms)
+✔ Registered native stock domains (410.284875ms)
+▶ Stock journal persistence faults
+  ✔ does not retain stale bindings after a partial failed load is repaired (0.487384ms)
+  ✔ fences a dropped journal write before any physical effect and preserves the saved original (0.453734ms)
+  ✔ retains uncertain durable evidence after a write-then-throw journal save (0.531075ms)
+✔ Stock journal persistence faults (1.917616ms)
+▶ Storage & Sharding - Byte Budgets, Generation, Corruption & Durability
+  ✔ splits accounts across multiple shards when exceeding byte budget (19.835677ms)
+  ✔ rejects corrupted JSON and enters read-only mode without wiping data (1.172674ms)
+  ✔ rejects unsupported future schema versions (0.380347ms)
+  ✔ tracks monotonic logical generation counter on commits (1.474798ms)
+✔ Storage & Sharding - Byte Budgets, Generation, Corruption & Durability (24.365595ms)
+
+==================================================
+[core_check] Test Summary: 90/92 passed (2 failed)
+[core_check] Total duration: 2.71s
+[core_check] Memory heap used: 56.34 MB
+==================================================

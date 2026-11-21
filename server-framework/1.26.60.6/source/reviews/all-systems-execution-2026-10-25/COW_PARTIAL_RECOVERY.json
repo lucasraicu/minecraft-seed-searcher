@@ -1,0 +1,22 @@
+{
+  "task_id": "fea140d28cd8",
+  "bridge_status": "failed_permission_denied",
+  "reason": "entire approved runner invocation quoted as executable, required commands not completed",
+  "recovered_owned_files": [
+    "server-addons/economy/tools/qualification/cow/segmentation.mjs",
+    "server-addons/economy/tools/qualification/cow/tree.mjs",
+    "server-addons/economy/tools/qualification/cow/staging.mjs",
+    "server-addons/economy/tools/qualification/cow/gateway.mjs",
+    "server-addons/economy/tools/qualification/cow/receipts.mjs",
+    "server-addons/economy/tools/qualification/cow/keys.mjs",
+    "server-addons/economy/tools/qualification/cow/publication.mjs",
+    "server-addons/economy/tools/qualification/cow/gc.mjs",
+    "server-addons/economy/tests/qualification/cow_persistence_test.mjs",
+    "server-addons/economy/tools/bedrock/cow_persistence_probe.js",
+    "reviews/all-systems-execution-2026-10-25/cow_probe_bundle.js",
+    "reviews/all-systems-execution-2026-10-25/COW_PROTOTYPE_IMPLEMENTATION.md"
+  ],
+  "recovered_as_unqualified_work_in_progress": true,
+  "baseline_checked": true,
+  "native_gate_closed": true
+}

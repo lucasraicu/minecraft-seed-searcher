@@ -1,0 +1,14 @@
+{
+  "checked_at": "2026-10-24T23:14:53.368481+00:00",
+  "server_running": true,
+  "https_join_status": 200,
+  "tailscale_serve": "443 -> 127.0.0.1:19144, tailnet-only",
+  "ipad_ping": "PASS direct IPv6 8ms",
+  "iphone_ping": "FAIL 5-second timeout",
+  "tailnet_lists_both_online": true,
+  "latest_join": "ManualCoin7571 connected 23:00:49UTC; spawned 23:00:54UTC",
+  "latest_exultant_join_after_restart": false,
+  "inference": "Phone VPN path currently unresponsive; not proof of exact cause. Server and iPad path working.",
+  "next": "User confirm exact Minecraft error and phone Tailscale Connected; reconnect phone Tailscale, reopen Minecraft and retry unchanged DNS/443",
+  "mutations": "none"
+}

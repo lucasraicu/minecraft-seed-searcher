@@ -1,0 +1,113 @@
+{
+  "preHurtNativeHealthWrites": {
+    "writesBeforeQueueFlush": [
+      {
+        "op": "nativeHealthSet",
+        "id": "a",
+        "h": 20
+      },
+      {
+        "op": "nativeHealthSet",
+        "id": "a",
+        "h": 20
+      },
+      {
+        "op": "nativeHealthSet",
+        "id": "b",
+        "h": 20
+      }
+    ],
+    "deferredCount": 6,
+    "reason": "setPlayerHealth still invokes the writable native port synchronously; supplied verify_fixes mock omits that port."
+  },
+  "custodyAdmissionNotEnforced": {
+    "qualification": {
+      "qualified": false,
+      "reason": "ARMOR_CUSTODY_PORT_UNAVAILABLE"
+    },
+    "actualMatchState": "ACTIVE",
+    "reason": "startStagingMatch/startCombatMatch never enforce validateArenaEquipment or snapshot success."
+  },
+  "warmGlobalsNotDurable": {
+    "warmRebuild": true,
+    "newProcess": false,
+    "reason": "Only module globals retain recovery across instances; no production load/save is called."
+  },
+  "falseTwoVsTwoDraw": {
+    "remainingFighters": [
+      "b2"
+    ],
+    "actualOutcome": "DRAW",
+    "expectedOutcome": "team_b",
+    "reason": "Any recent opposing KO forces DRAW even if it was not the final opposing fighter."
+  },
+  "postMatchNonlethalDamage": {
+    "matchState": "GG",
+    "result": "ARENA_NON_LETHAL",
+    "cancelled": false,
+    "reason": "50ms simultaneous allowance also admits a nonlethal hit from eliminated fighter during protected GG phase."
+  },
+  "fakeArenaQueue": {
+    "messages": [
+      "§a[Colosseum] Queued for 1v1 Duel (10 coins)."
+    ],
+    "hasMatch": false,
+    "reason": "Actual chat entry calls menu without onQueue; fallback announces queue without enqueuing, stake debit or match creation."
+  },
+  "noEquipmentWriteback": {
+    "storedDamage": 41,
+    "setEquipmentCalls": 0,
+    "reason": "Port edits returned ItemStack durability but never writes the changed stack into the equipment slot; no native setter or slot commit."
+  },
+  "droppedUnsettledCombatLog": {
+    "before": {
+      "victimAccountId": "wanted",
+      "victimDisplayName": "wanted",
+      "attackerAccountId": "hunter",
+      "timestamp": 1793037600001,
+      "streakReset": {
+        "resetOccurred": false,
+        "cause": "TAGGED_DISCONNECT_EXECUTION",
+        "previousStreak": 0,
+        "newState": {
+          "accountId": "wanted",
+          "displayName": "",
+          "currentStreak": 0,
+          "killStreakBest": 0,
+          "slayerKillsTotal": 0,
+          "phoenixAvailable": false,
+          "phoenixConsumedThisStreak": false,
+          "totalAscensions": 0
+        },
+        "effectivePowers": {
+          "streak": 0,
+          "inArena": false,
+          "speedBuffLevel": 0,
+          "hasNightVision": false,
+          "flameStrikesEnabled": false,
+          "flameStrikesDurationSeconds": 0,
+          "thunderclapCritsEnabled": false,
+          "thunderclapSlownessLevel": 0,
+          "thunderclapSlownessDurationSeconds": 0,
+          "onKillSpeedLevel": 0,
+          "onKillSpeedDurationSeconds": 0,
+          "onKillHungerRefill": false,
+          "onKillSaturationRefill": false,
+          "onKillAbsorptionHearts": 0,
+          "onKillAbsorptionHp": 0,
+          "onKillAbsorptionDurationSeconds": 0,
+          "phoenixDefianceEligible": false,
+          "hunterRadarIntervalSeconds": 30,
+          "whiteWindTrail": false,
+          "fieryAura": false,
+          "civicBountyQualified": false
+        }
+      },
+      "pendingGrave": true,
+      "pendingSettlement": true
+    },
+    "afterReconnectFlag": true,
+    "evidenceCountAfterReconnect": 0,
+    "reason": "Reconnect clears pending-grave/payout evidence and reports executed without a grave/native custody/financial settlement consumer."
+  }
+}

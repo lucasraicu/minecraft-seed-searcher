@@ -1,0 +1,58 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "\u00a75VCMC \u00a79Server \u00a77v2.2.4",
+    "description": "\u00a77Server-side engine for proximity audio via Hetzner.\n\u00a77Syncs with the \u00a75VCMC \u00a77companion app for Minecraft Bedrock\n\u00a78Version v2.2.4\n\n\u00a7l\u00a7bBy Naru\n\u00a7r\u00a7chttps://youtube.com/@naruboy?si=ej-YCdPczmjtW5Ap.",
+    "uuid": "3960504b-f277-484b-9c7b-c865e19bc50e",
+    "version": [
+      2,
+      2,
+      4
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      60
+    ]
+  },
+  "modules": [
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "e1bcc5eb-5c3f-4b21-bd19-165642d62b24",
+      "version": [
+        2,
+        2,
+        4
+      ],
+      "entry": "scripts/logic.js"
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "73f2c582-9ff0-4fc1-a7a7-8c77bb18f44c",
+      "version": [
+        2,
+        2,
+        4
+      ]
+    },
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.12.0-beta"
+    },
+    {
+      "module_name": "@minecraft/server-net",
+      "version": "beta"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "2.0.0"
+    }
+  ],
+  "metadata": {
+    "authors": [
+      "Naru"
+    ]
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "builder": "compatibility-overlay-builder",
+  "qualification_notice": "Candidate artifacts require live qualification on pinned BDS before deployment. No client compatibility or runtime certification is claimed by the build step alone.",
+  "runtime_status": "CANDIDATE_UNQUALIFIED",
+  "schema": 1,
+  "source_lock": {
+    "path": "server-addons/economy/config/compatibility-lock.json",
+    "sha256": "6a3617b95b2cf46e0d50a90be240de5c1551ccf554b87a9e5b17f95fe56a70c5",
+    "target_bds": "1.26.52.3",
+    "target_bedrock": "26.52"
+  },
+  "source_overlays": {
+    "advancements": {
+      "file_hashes": {
+        "items/advancements_book.json": "95eca6363b1680091180522a160648efb0f13944e6eebf3327de376b8d010ea9",
+        "manifest.json": "63e214acb0a02ec8ce251ead9106f7c42a6896924c297754f9bd51dbe4d8e6af",
+        "scripts/main.js": "f59f5604afbcf8ad8dec9ef35bf2787584789852a108ea9cf368b893b5fef66d",
+        "scripts/server-profile.js": "6a05d9e82e7dd0ece14ab0219ad98741153fe3f8232ab1b2c5894d6e98931feb",
+        "scripts/ui/toast.js": "5564e7da59fb574848f628f96a055f21c37a4e3c5d161371481d27cfc4235848"
+      },
+      "uuid": "b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c"
+    }
+  },
+  "targets": [
+    {
+      "candidate_archive": {
+        "file": "BedrockAdvancements-2.0.6.mcaddon",
+        "sha256": "20ac895265dce513669fd95e039abdc51e6f810582e2906de4aab3745e200ea7",
+        "size": 1821726
+      },
+      "delta": {
+        "bp_manifest_path": "BedrockAdvancements_BP/manifest.json",
+        "bp_prefix": "BedrockAdvancements_BP/",
+        "items_added": [],
+        "items_replaced": [
+          "items/advancements_book.json"
+        ],
+        "layout": "directory-in-mcaddon",
+        "manifest_overlaid": true,
+        "scripts_added": [
+          "server-profile.js"
+        ],
+        "scripts_removed": [],
+        "scripts_replaced": [
+          "main.js",
+          "ui/toast.js"
+        ],
+        "unrelated_bytes_preserved": 4003500,
+        "unrelated_files_preserved_count": 421
+      },
+      "layout": "directory-in-mcaddon",
+      "original_archive": {
+        "file": "BedrockAdvancements-2.0.6.mcaddon",
+        "sha256": "7fb24a64a7c517879009ceb1daf25e9dee21f30091faf9f900984e37f26dd0e3",
+        "size": 1821016,
+        "verified_against_lock": true
+      },
+      "target_uuid": "b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c",
+      "vendor": "advancements"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "status": "documentation_amendment_verified",
+  "authorization": "add accepted fixes and investigations to the plan",
+  "implementation_status": "standby_not_approved",
+  "runtime_or_guide_fixes_implemented": false,
+  "native_or_feature_tests_run": false,
+  "eight_decisions_unchanged": true,
+  "known_unrelated_untracked_work_preserved": [
+    "Gazeboo/",
+    "structures/",
+    "scripts/generate_survey_guide.py",
+    "scripts/generate_world_map_monument.py",
+    "server-addons/economy/economy_bp/structures/world_map_monument.mcstructure"
+  ],
+  "checks": [
+    "Original document size/structure guard passed",
+    "All seven accepted work IDs linked from main plan to addendum",
+    "Safety/acceptance requirements reviewed",
+    "Confirmed-decision hash unchanged",
+    "No tracked source or setup-guide implementation edits",
+    "Whitespace checks passed"
+  ],
+  "documents": {
+    "COMBINED_IMPLEMENTATION_PLAN.md": {
+      "bytes": 59957,
+      "sha256": "509bba1f149eb975793d30666e756b1801cda4319d7859befb1b804edd470295"
+    },
+    "COMBINED_REVIEW_RESOLUTIONS.md": {
+      "bytes": 35755,
+      "sha256": "199e6a3fe6f6eb381bc7926a640685b08510ce455b7daf60ed28786c49b694ec"
+    },
+    "ARGON_ACCEPTED_FIXES_AND_INVESTIGATIONS.md": {
+      "bytes": 11998,
+      "sha256": "e4d6b9ba6710ae6293f73076278b350e94e51a5c1392f7b46b0476756e7e5384"
+    },
+    "COMBINED_SCOPE_DECISIONS.md": {
+      "bytes": 4421,
+      "sha256": "eac08a37782759032fcf782c9424f79712fc92a573bb7bb21218634f81c07fff"
+    }
+  }
+}

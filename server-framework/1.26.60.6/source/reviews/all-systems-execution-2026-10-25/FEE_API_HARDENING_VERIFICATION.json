@@ -1,0 +1,13 @@
+{
+  "task_id": "9d262f9f3114",
+  "model": "gemini-3.8-flash-high",
+  "reasoning": "high",
+  "process_exit": 0,
+  "denied_actions": [],
+  "patch_sha256": "3ef9a75d057252037b958707b7abd7ad11105ef80ff1b217e7a15d824fcd0f01",
+  "independent_checks": {
+    "core": "245/245 PASS",
+    "full_typecheck": "PASS"
+  },
+  "status": "pure helper integrated; financial gateway not implemented"
+}

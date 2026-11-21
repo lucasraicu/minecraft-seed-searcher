@@ -1,0 +1,42 @@
+NO LOG FILE! - setting up server logging...
+[2026-10-29 00:57:08:789 INFO] Starting Server
+[2026-10-29 00:57:08:789 INFO] Version: 1.26.60.6
+[2026-10-29 00:57:08:789 INFO] Session ID: 4a270cfb-e18b-4348-b7d9-d91751fbdb84
+[2026-10-29 00:57:08:789 INFO] Build ID: 52886190
+[2026-10-29 00:57:08:789 INFO] Branch: r/26_u6
+[2026-10-29 00:57:08:789 INFO] Commit ID: 41512d4dd85848ccc1661436a414f90f617bb630
+[2026-10-29 00:57:08:789 INFO] Configuration: Publish
+[2026-10-29 00:57:08:789 INFO] Contents of server.properties: {"allow-cheats":"true","content-log-file-enabled":"true","default-player-permission-level":"member","difficulty":"normal","gamemode":"survival","level-name":"Bedrock level","level-seed":"12345","max-players":"10","max-threads":"4","online-mode":"true","player-idle-timeout":"30","server-name":"EconomyVerification","server-port":"19132","server-portv6":"19133","texturepack-required":"false","tick-distance":"4","transport":"nethernet","view-distance":"32","white-list":"false"}
+[2026-10-29 00:57:08:789 INFO] Level Name: Bedrock level
+[2026-10-29 00:57:08:789 INFO] Profiler config ('bootstrap.json') load result: success=1, errorMessage=(null)
+[2026-10-29 00:57:08:791 INFO] No CDN config file found at: cdn_config.json for dedicated server
+[2026-10-29 00:57:08:791 INFO] Game mode: 0 Survival
+[2026-10-29 00:57:08:791 INFO] Difficulty: 2 NORMAL
+[2026-10-29 00:57:08:794 INFO] Content logging to console is enabled.
+[2026-10-29 00:57:08:796 INFO] 
+
+#####################################################
+#                                                   #
+#               LOADING VANILLA WORLD               #
+#                                                   #
+#####################################################
+[2026-10-29 00:57:09:325 INFO] Content logging to disk is enabled. Writing log to: ./ContentLog2026-10-29_00-57-09.txt
+[2026-10-29 00:57:09:326 INFO] Experiment(s) active: gtst
+[2026-10-29 00:57:09:326 INFO] Opening level 'worlds/Bedrock level/db'
+[2026-10-29 00:57:09:328 INFO] Accepting clients on [::]:19132
+[2026-10-29 00:57:09:376 INFO] Pack Stack - [00] §l§7Grave Add-On §rV2.0.8 (id: 0db99973-12b3-4c67-abbb-90e4726e73e1, version: 1.0.0) @ behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1
+[2026-10-29 00:57:09:376 INFO] Pack Stack - [01] Central Bank & Player Economy (id: 39033f70-12ef-4049-bb6d-f3dd9994d0f5, version: 1.1.0) @ behavior_packs/economy_probe
+[2026-10-29 00:57:09:846 INFO] Signed in to signaling service successfully
+[2026-10-29 00:57:10:788 INFO] Server started.
+[2026-10-29 00:57:10:788 INFO] ================ TELEMETRY MESSAGE ===================
+[2026-10-29 00:57:10:788 INFO] Server Telemetry is currently not enabled. 
+[2026-10-29 00:57:10:788 INFO] Enabling this telemetry helps us improve the game.
+[2026-10-29 00:57:10:788 INFO] 
+[2026-10-29 00:57:10:788 INFO] To enable this feature, add the line 'emit-server-telemetry=true'
+[2026-10-29 00:57:10:788 INFO] to the server.properties file in the handheld/src-server directory
+[2026-10-29 00:57:10:788 INFO] ======================================================
+[2026-10-29 00:57:12:414 INFO] Player Spawned: ArenaCombat0 xuid: , pfid: 
+[2026-10-29 00:57:12:416 INFO] Player Spawned: ArenaCombat1 xuid: , pfid: 
+[2026-10-29 00:57:12:418 INFO] Player Spawned: ArenaCombat2 xuid: , pfid: 
+[2026-10-29 00:57:17:843 WARN] [Scripting] [ECONOMY_RECEIPT]{"probe":"native-approved-absorption-phoenix-v1","status":"PASS","checks":{"nativeInstalledWildernessAuthorization":true,"nativeInstalledTotemFirst":true,"nativeAbsorptionSurvivalPreservesPhoenix":true,"nativeInstalledPhoenixDurableFourHearts":true,"nativeInstalledConfirmedDeathAndSpentRecovery":true},"errors":[],"observations":[],"physicalCheckpointInputQualified":false,"fullSpectatorProtectionQualified":false,"clientRenderingQualified":false,"qualificationFixture":true,"liveWorldModified":false,"absorptionRemainingShieldQualified":false,"approvedPolicy":"Vanilla damage/Totems while Absorption effect active; Phoenix waits until expiry"}
+

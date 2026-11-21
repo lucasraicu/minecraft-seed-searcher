@@ -1,0 +1,12 @@
+{
+  "status": "BLOCKED",
+  "input_path": "server-addons/economy/economy_bp/structures/bank.mcstructure",
+  "input_hash_verified": true,
+  "splice_geometry_verified": false,
+  "candidate_prepared": false,
+  "errors": [
+    "Splice geometry check failed: Splice offsets do not match 32 KiB chunk geometry: found [9310, 42078, 74846, 107614, 140382, 173150, 205918, 238686], expected [32768, 65543, 98318, 131093, 163868, 196643, 229418, 262193]"
+  ],
+  "actual_hash": "6b88ac76da283002f465f0094832d6f50b1cb070996280ca75f2f153aad3b7f3",
+  "actual_size": 271242
+}

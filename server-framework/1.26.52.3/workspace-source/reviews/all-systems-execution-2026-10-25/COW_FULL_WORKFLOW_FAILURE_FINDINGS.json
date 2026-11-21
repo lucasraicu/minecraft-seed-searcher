@@ -1,0 +1,61 @@
+{
+  "status": "FAIL",
+  "no_watchdog": true,
+  "all_three_populations_completed": [
+    "16",
+    "64",
+    "256"
+  ],
+  "total_samples": 165,
+  "per_population_fullspan": {
+    "16": {
+      "count": 55,
+      "min": 32,
+      "max": 139,
+      "p50": 43,
+      "p95": 135.9,
+      "avg": 53.873
+    },
+    "64": {
+      "count": 55,
+      "min": 31,
+      "max": 140,
+      "p50": 43,
+      "p95": 129.3,
+      "avg": 54.073
+    },
+    "256": {
+      "count": 55,
+      "min": 33,
+      "max": 134,
+      "p50": 46,
+      "p95": 123.6,
+      "avg": 55.745
+    }
+  },
+  "first_errors": [
+    "conservation_failed_pop16_wfjob_delivery_s1: Error: MONETARY_CONSERVATION_ERROR: Job escrow mismatch [POST_WF_job_delivery_S_1_POP_16]: actual funded job slots(10790) !== root.jobHeldCoins(10780)",
+    "conservation_failed_pop16_wfjob_delivery_s2: Error: MONETARY_CONSERVATION_ERROR: Job escrow mismatch [POST_WF_job_delivery_S_2_POP_16]: actual funded job slots(10790) !== root.jobHeldCoins(10770)",
+    "conservation_failed_pop16_wfjob_delivery_s3: Error: MONETARY_CONSERVATION_ERROR: Job escrow mismatch [POST_WF_job_delivery_S_3_POP_16]: actual funded job slots(10790) !== root.jobHeldCoins(10760)",
+    "conservation_failed_pop16_wfjob_delivery_s4: Error: MONETARY_CONSERVATION_ERROR: Job escrow mismatch [POST_WF_job_delivery_S_4_POP_16]: actual funded job slots(10790) !== root.jobHeldCoins(10750)",
+    "conservation_failed_pop16_wfjob_pickup_s0: Error: MONETARY_CONSERVATION_ERROR: Job escrow mismatch [POST_WF_job_pickup_S_0_POP_16]: actual funded job slots(10800) !== root.jobHeldCoins(10760)",
+    "conservation_failed_pop16_wfjob_pickup_s1: Error: MONETARY_CONSERVATION_ERROR: Job escrow mismatch [POST_WF_job_pickup_S_1_POP_16]: actual funded job slots(10800) !== root.jobHeldCoins(10770)",
+    "conservation_failed_pop16_wfjob_pickup_s2: Error: MONETARY_CONSERVATION_ERROR: Job escrow mismatch [POST_WF_job_pickup_S_2_POP_16]: actual funded job slots(10800) !== root.jobHeldCoins(10780)",
+    "conservation_failed_pop16_wfjob_pickup_s3: Error: MONETARY_CONSERVATION_ERROR: Job escrow mismatch [POST_WF_job_pickup_S_3_POP_16]: actual funded job slots(10800) !== root.jobHeldCoins(10790)"
+  ],
+  "error_count": 81,
+  "native_budget": {
+    "category": "automated",
+    "charged_sec": 120.5,
+    "cumulative_sec": 378.9,
+    "cap_sec": 1800.0,
+    "exceeded": false
+  },
+  "live_world_modified": false,
+  "root_cause_candidates": [
+    "job_pickup resets metadata without corresponding actual funded job record changes",
+    "draw/claim replay updates same claim or cache incorrectly, claim records inconsistent with aggregate",
+    "phase costs remain over p95/max targets; need profile meaningful changed-page verification not remove checks"
+  ],
+  "evidence": "cow_native_full_workflow_failure.json"
+}

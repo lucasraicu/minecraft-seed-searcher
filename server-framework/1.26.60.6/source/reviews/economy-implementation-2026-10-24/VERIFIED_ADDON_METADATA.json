@@ -1,0 +1,60 @@
+{
+  "count": 9,
+  "hashes_verified_from_originals": true,
+  "files": [
+    {
+      "file": "BedrockAdvancements-2.0.6.mcaddon",
+      "size": 1821016,
+      "sha256": "7fb24a64a7c517879009ceb1daf25e9dee21f30091faf9f900984e37f26dd0e3",
+      "manifests": 2
+    },
+    {
+      "file": "BedrockWorldBorder_v410.mcaddon",
+      "size": 730914,
+      "sha256": "5901cd159a5e8b6bea278cd7080305452f3e74b3388d99438eaa10de132bbdff",
+      "manifests": 2
+    },
+    {
+      "file": "Brewing Potion Guide 1.5.0.mcpack",
+      "size": 205234,
+      "sha256": "710a869450af9f310aaf7fafc01343c52c97b216df9c47c604ca6e7c64aca71b",
+      "manifests": 1
+    },
+    {
+      "file": "ClearGlass.mcpack",
+      "size": 229217,
+      "sha256": "ea997203bf0743eac71ffcae95de2ae235cb2786c67cd86c157407b2a8b8aad0",
+      "manifests": 1
+    },
+    {
+      "file": "Dynamic Light [V4.1].mcaddon",
+      "size": 493215,
+      "sha256": "8917f70558ee294a2ef0881c523bec584f6c00c2d2334857da12540490118006",
+      "manifests": 2
+    },
+    {
+      "file": "Gravestones V2.0.8.mcaddon",
+      "size": 118585,
+      "sha256": "ea5bfc500f47c8bf08b75c0e49ff77aba3401d20c62f66e38700614b4ccb1e6f",
+      "manifests": 2
+    },
+    {
+      "file": "The land claim Addon[4.0.0].mcaddon",
+      "size": 514620,
+      "sha256": "6b81c51aeebce5350adba399953c9d345b2cbc0a705055d0c980ef4cd0f9e41a",
+      "manifests": 2
+    },
+    {
+      "file": "Twixxel's Stalkers 3.0.1 by PnTMC [Add-on] - V26+.mcaddon",
+      "size": 23820206,
+      "sha256": "2c6ca19d16102615920cc906ada9cfc4fce1fd545636e3f6991272ddca9d9b0e",
+      "manifests": 2
+    },
+    {
+      "file": "VCMC-Addon-2.2.4.mcaddon",
+      "size": 298264,
+      "sha256": "a0569d5246820fc789fa725fb9d93534039ed16ca4ff5c660fd6610ea3d08ca2",
+      "manifests": 3
+    }
+  ]
+}

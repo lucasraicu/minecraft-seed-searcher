@@ -19,6 +19,10 @@ import {
 	globalEncounterLifecycle,
 	emitStalkerRepulsedEvent,
 	STALKER_REPULSION_CONTRACT,
+	emitStalkerEyeContactRetreatEvent,
+	STALKER_EYE_CONTACT_CONTRACT,
+	STALKER_EYE_CONTACT_EVENT_ID,
+	STALKER_EYE_CONTACT_PENDING_PROP,
 	LIFECYCLE_STORAGE_KEY
 } from "./server-policy.js"
 // Lazy callbacks perform no engine property reads during module initialization.
@@ -2611,6 +2615,10 @@ function tickCave(e, p, n) {
 			e.setDynamicProperty(TIMER, n)
 		} else if (n - t >= 30) {
 			console.warn(`[stalkEnc] cave stare_bye/despawn: player=${p.name} looked_for=${n - t}`)
+			emitStalkerEyeContactRetreatEvent(system, p, e, {
+				durationTicks: n - t,
+				reason: "cave_stare_retreat"
+			})
 			sndAt(e, SND.win_peek_leave)
 			despawn(e)
 		}
@@ -3446,7 +3454,7 @@ export function triggerCoverStalk(player) {
 	return startCoverPending(player)
 }
 
-function startCoverPending(player) {
+function startCoverPending(player, debug = false) {
 	if (coverPending || stalkActive) {
 		const msg = "Cover event already active or another stalk is running."
 		console.warn(`[stalker cover] ${msg}`)
@@ -3454,7 +3462,8 @@ function startCoverPending(player) {
 	}
 	coverPending = {
 		playerId: player.id,
-		deadline: nowTick() + COVER_SEARCH_TICKS
+		deadline: nowTick() + COVER_SEARCH_TICKS,
+		debug: !!debug
 	}
 	stalkActive = true
 	spawnedStalkId = "cover_pending"
@@ -3472,7 +3481,7 @@ function clearCoverPending(reason) {
 	}
 }
 
-function spawnTreePeekAt(player, spot) {
+function spawnTreePeekAt(player, spot, debug = false) {
 	const dim = player.dimension
 	const spawnLoc = { x: spot.x, y: spot.y + STALKER_SPAWN_Y_OFFSET, z: spot.z }
 	let entity
@@ -3489,6 +3498,7 @@ function spawnTreePeekAt(player, spot) {
 	entity.setDynamicProperty("pntmc:tree_y", spot.treeY)
 	entity.setDynamicProperty("pntmc:tree_z", spot.treeZ)
 	entity.setDynamicProperty(CHASE_TARGET_PROP, player.id)
+	if (debug) entity.setDynamicProperty("pntmc:debug", true)
 	trackStalker(entity)
 	playTreePeekSoundAt(dim, "pntmc.stalker.loud_bone_crack", spawnLoc)
 	const eid = entity.id
@@ -3525,7 +3535,8 @@ function tickCoverPending() {
 	}
 	const spot = findTreePeekSpot(player)
 	if (!spot) return
-	const entity = spawnTreePeekAt(player, spot)
+	const isDebug = coverPending.debug === true
+	const entity = spawnTreePeekAt(player, spot, isDebug)
 	if (!entity) return
 	coverPending = null
 	spawnedStalkId = entity.id
@@ -3582,7 +3593,7 @@ function tickTreePeekEntity(entity, playersInDim, stepTicks = 5) {
 		stare += stepTicks
 		if (stare >= TUNING.treeStareTicks) {
 			console.warn(`[stalker cover] stare retreat`)
-			startTreeRetreat(entity)
+			startTreeRetreat(entity, target, stare)
 			return
 		}
 	} else {
@@ -3591,13 +3602,22 @@ function tickTreePeekEntity(entity, playersInDim, stepTicks = 5) {
 	entity.setDynamicProperty(TREE_PEEK_STARE_PROP, stare)
 }
 
-function startTreeRetreat(entity) {
+function startTreeRetreat(entity, target = null, stareTicks = TUNING.treeStareTicks) {
 	if (!entity?.isValid || entity.getDynamicProperty("pntmc:tree_out") === 1) return
 	entity.setDynamicProperty("pntmc:tree_out", 1)
 	entity.setDynamicProperty("pntmc:tree_from_x", entity.location.x)
 	entity.setDynamicProperty("pntmc:tree_from_y", entity.location.y)
 	entity.setDynamicProperty("pntmc:tree_from_z", entity.location.z)
 	entity.setDynamicProperty("pntmc:tree_step", 0)
+
+	const playerTarget = target ?? (entity.getDynamicProperty(CHASE_TARGET_PROP) ? getPlayerById(entity.getDynamicProperty(CHASE_TARGET_PROP)) : null)
+	if (playerTarget?.isValid) {
+		emitStalkerEyeContactRetreatEvent(system, playerTarget, entity, {
+			durationTicks: stareTicks,
+			reason: "tree_stare_retreat"
+		})
+	}
+
 	ensureTreeRetreatLoop()
 }
 
@@ -5995,7 +6015,11 @@ function runStalkerDebug(player, eventId) {
 		return
 	}
 	if (eventId === "evil") return startEvilStalker(player)
-	if (eventId === "cave") return spawnCave(player)
+	if (eventId === "cave") {
+		const e = spawnCave(player)
+		if (e?.isValid) e.setDynamicProperty("pntmc:debug", true)
+		return e
+	}
 	if (eventId === "peekwindow") return spawnWindowPeek(player)
 	if (eventId === "hand") return spawnHandPeek(player)
 	if (eventId === "holex") return spawnHolePeek(player)
@@ -6009,7 +6033,10 @@ function runStalkerDebug(player, eventId) {
 	if (eventId === "break") return triggerBreakEvent(player)
 	if (eventId === "door") return triggerDoorWatchStalk(player)
 	if (eventId === "window") return triggerWindowStalk(player)
-	if (eventId === "cover") return triggerCoverStalk(player)
+	if (eventId === "cover") {
+		if (player instanceof Player && player.isValid) return startCoverPending(player, true)
+		return { ok: false, message: "Invalid player." }
+	}
 	if (eventId === "corner") return triggerCornerStalk(player)
 	if (eventId === "ambientwatch") {
 		const watch = player.dimension.spawnEntity("pntmc:ambient_watch", player.location)
@@ -6171,3 +6198,6 @@ function showHudNotice(player, text) {
     } catch { /* Preserve the original notice without economy. */ }
     player.onScreenDisplay.setActionBar(text);
 }
+
+export { tickCave, startTreeRetreat, tickTreePeekEntity, TUNING }
+

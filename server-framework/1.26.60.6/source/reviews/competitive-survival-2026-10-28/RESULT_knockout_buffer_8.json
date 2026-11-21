@@ -1,0 +1,301 @@
+{
+  "status": "FAIL",
+  "run_id": "ec2d150b0904",
+  "image": {
+    "name": "bedrock-verification-poc:1.26.60.6",
+    "id": "sha256:83500bb2c4b8cbd7a1a796fa3ae88b82a3e88264b3ec38973059c594328c64a2",
+    "prefix_verified": true
+  },
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "competitive-native-health-buffer-v1",
+    "status": "FAIL",
+    "checks": {},
+    "cases": [
+      {
+        "id": "nonlethal-control",
+        "damage": 19,
+        "events": [
+          {
+            "kind": "before",
+            "damage": 19,
+            "health": 1,
+            "max": 20,
+            "min": 0,
+            "triggered": false
+          },
+          {
+            "kind": "after",
+            "damage": 19,
+            "health": 1,
+            "max": 20,
+            "min": 0,
+            "triggered": false
+          }
+        ],
+        "deaths": 0,
+        "entry": {
+          "health": 20,
+          "max": 20,
+          "min": 0,
+          "triggered": false
+        },
+        "immediate": {
+          "health": 1,
+          "max": 20,
+          "min": 0,
+          "triggered": false
+        },
+        "final": {
+          "health": 1,
+          "max": 20,
+          "min": 0,
+          "triggered": false
+        },
+        "totemRemaining": null,
+        "chestDamage": null,
+        "disarmed": {
+          "health": 1,
+          "max": 20,
+          "min": 0,
+          "triggered": false
+        }
+      },
+      {
+        "id": "lethal-exact",
+        "damage": 20,
+        "events": [
+          {
+            "kind": "before",
+            "damage": 20,
+            "health": 0,
+            "max": 20,
+            "min": 0,
+            "triggered": false
+          },
+          {
+            "kind": "after",
+            "damage": 20,
+            "health": 0,
+            "max": 20,
+            "min": 0,
+            "triggered": false
+          }
+        ],
+        "deaths": 1,
+        "entry": {
+          "health": 20,
+          "max": 20,
+          "min": 0,
+          "triggered": false
+        },
+        "immediate": {
+          "health": 0,
+          "max": 20,
+          "min": 0,
+          "triggered": false
+        },
+        "final": {
+          "health": 0,
+          "max": 200,
+          "min": 0,
+          "triggered": true
+        },
+        "totemRemaining": null,
+        "chestDamage": null,
+        "disarmed": {
+          "health": 0,
+          "max": 20,
+          "min": 0,
+          "triggered": true
+        }
+      },
+      {
+        "id": "absorption-survives",
+        "damage": 25,
+        "absorption": true,
+        "events": [
+          {
+            "kind": "before",
+            "damage": 25,
+            "health": -5,
+            "max": 20,
+            "min": 0,
+            "triggered": false
+          },
+          {
+            "kind": "after",
+            "damage": 25,
+            "health": 3,
+            "max": 20,
+            "min": 0,
+            "triggered": false
+          }
+        ],
+        "deaths": 0,
+        "entry": {
+          "health": 20,
+          "max": 20,
+          "min": 0,
+          "triggered": false
+        },
+        "immediate": {
+          "health": 3,
+          "max": 20,
+          "min": 0,
+          "triggered": false
+        },
+        "final": {
+          "health": 3,
+          "max": 200,
+          "min": 0,
+          "triggered": true
+        },
+        "totemRemaining": null,
+        "chestDamage": null,
+        "disarmed": {
+          "health": 3,
+          "max": 20,
+          "min": 0,
+          "triggered": true
+        }
+      },
+      {
+        "id": "absorption-lethal",
+        "damage": 100,
+        "absorption": true,
+        "events": [
+          {
+            "kind": "before",
+            "damage": 100,
+            "health": -80,
+            "max": 20,
+            "min": 0,
+            "triggered": false
+          },
+          {
+            "kind": "after",
+            "damage": 100,
+            "health": 0,
+            "max": 20,
+            "min": 0,
+            "triggered": false
+          }
+        ],
+        "deaths": 1,
+        "entry": {
+          "health": 20,
+          "max": 20,
+          "min": 0,
+          "triggered": false
+        },
+        "immediate": {
+          "health": 0,
+          "max": 20,
+          "min": 0,
+          "triggered": false
+        },
+        "final": {
+          "health": 0,
+          "max": 200,
+          "min": 0,
+          "triggered": true
+        },
+        "totemRemaining": null,
+        "chestDamage": null,
+        "disarmed": {
+          "health": 0,
+          "max": 20,
+          "min": 0,
+          "triggered": true
+        }
+      }
+    ],
+    "errors": [
+      "Error: Failed to get property 'damage'."
+    ],
+    "observationsOnly": true,
+    "incompleteCase": {
+      "id": "armor-lethal",
+      "damage": 100,
+      "armor": true,
+      "events": [
+        {
+          "kind": "before",
+          "damage": 93.5999984741211,
+          "health": -73.5999984741211,
+          "max": 20,
+          "min": 0,
+          "triggered": false
+        },
+        {
+          "kind": "after",
+          "damage": 93.5999984741211,
+          "health": 0,
+          "max": 20,
+          "min": 0,
+          "triggered": false
+        }
+      ],
+      "deaths": 1,
+      "entry": {
+        "health": 20,
+        "max": 20,
+        "min": 0,
+        "triggered": false
+      },
+      "immediate": {
+        "health": 0,
+        "max": 20,
+        "min": 0,
+        "triggered": false
+      },
+      "final": {
+        "health": 0,
+        "max": 200,
+        "min": 0,
+        "triggered": true
+      },
+      "totemRemaining": null
+    }
+  },
+  "errors": [
+    "Error: Failed to get property 'damage'.",
+    "Incomplete capability observations"
+  ],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 12.67,
+    "cumulative_sec": 6299.07,
+    "cap_sec": 7000,
+    "exceeded": false,
+    "campaign_id": "competitive-survival-2026-10-28"
+  },
+  "inputs": {
+    "source/reviews/competitive-survival-2026-10-28/knockout_buffer.js": "88ba6ff0829a8ddb37209abfe4670447129a463e772a7f1acd753bf2f810b09d",
+    "source/reviews/competitive-survival-2026-10-28/native_check.py": "8e098e78bf023a5aacfe508f37ec003ad10022f20eec11536f9e1e95a2d951f0",
+    "source/server-addons/economy/tools/bedrock/harness.py": "5148916134f94dbb22e714281aaf549d278bbc5ab6efd9d1dc940bdc620829bc",
+    "runtime/IMAGE.json": "ee49b458afc976e055b700caf6fa2f3a4788bb5d20e8bb88b07647515b06c916",
+    "source/reviews/competitive-survival-2026-10-28/buffer_player.json": "8215efb56c4311f56de59b53c704df0263dcc862f8664976327af3ee38eea6ce"
+  },
+  "imagePinned": {
+    "name": "bedrock-verification-poc:1.26.60.6",
+    "id": "sha256:83500bb2c4b8cbd7a1a796fa3ae88b82a3e88264b3ec38973059c594328c64a2",
+    "created": "2026-10-29T00:37:05.00140686Z",
+    "downloadLock": "DOWNLOAD_LOCK.json",
+    "baseImageId": "sha256:cf479afd0ab8a8bb095f7aa71fd42064cf5ba7aff6c8a8f4f5503aac826511d8"
+  },
+  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-knockout_buffer-b9a1c425",
+  "stagedPackHashes": {
+    "behavior_packs/economy_probe/manifest.json": "f43ea8e161fad2a0bb3d88001db91a757ac5e85bbfb0a162f3f1ff8ce691b7b3",
+    "behavior_packs/economy_probe/scripts/probe.js": "88ba6ff0829a8ddb37209abfe4670447129a463e772a7f1acd753bf2f810b09d",
+    "behavior_packs/economy_probe/entities/player.json": "8215efb56c4311f56de59b53c704df0263dcc862f8664976327af3ee38eea6ce"
+  },
+  "clientTested": false
+}

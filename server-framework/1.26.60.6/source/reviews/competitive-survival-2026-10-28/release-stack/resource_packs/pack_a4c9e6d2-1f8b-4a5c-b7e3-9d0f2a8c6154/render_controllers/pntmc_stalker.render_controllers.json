@@ -1,0 +1,30 @@
+{
+	"format_version": "1.10.0",
+	"render_controllers": {
+		"controller.render.pntmc_stalker": {
+			"arrays": {
+				"textures": {
+					"Array.stalker_skins": [
+						"Texture.stalker0",
+						"Texture.stalker1",
+						"Texture.stalker2",
+						"Texture.stalker3",
+						"Texture.stalker4",
+						"Texture.stalker5",
+						"Texture.stalker6",
+						"Texture.stalker7",
+						"Texture.stalker8",
+						"Texture.stalker9",
+						"Texture.stalker10"
+					]
+				},
+				"geometries": {
+					"Array.stalker_geo": ["Geometry.default", "Geometry.corner"]
+				}
+			},
+			"geometry": "Array.stalker_geo[query.property('pntmc:corner_geo') ? 1 : 0]",
+			"materials": [{ "*": "Material.default" }],
+			"textures": ["Array.stalker_skins[math.clamp(query.property('pntmc:image_index'), 0, 10)]"]
+		}
+	}
+}

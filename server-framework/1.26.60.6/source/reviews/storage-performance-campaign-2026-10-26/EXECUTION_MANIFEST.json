@@ -1,0 +1,18 @@
+{
+  "timestamp": "2026-10-26T00:28:15Z",
+  "head_commit": "1e317c7b0d355ef423a5a959ca8ad6903e9a30f0",
+  "base_level_dat_sha256": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729",
+  "baseline_bundle_sha256": "6f38852cd08757069ef02a3ba1f9f0ea4e000389519f994ccfc0ef16b683af4b",
+  "bds_image": "bedrock-verification-poc:1.26.52.3 (cf479afd0ab8)",
+  "budget_remaining_sec": 646.61,
+  "budget_used_sec": 1153.39,
+  "budget_cap_sec": 1800.0,
+  "node_version": "v20.20.2",
+  "factors": {
+    "A": "Segment memoization and unchanged chunk skip (segmentation.mjs)",
+    "B": "Share gateway-owned immutable subtrees (gateway.mjs)",
+    "C": "Promote boot-created pages to verified page cache (tree.mjs)",
+    "D": "Reuse canonical encoded entry/node fragments (tree.mjs)",
+    "E": "Revision-bound verified financial aggregates (gateway.mjs)"
+  }
+}

@@ -1,0 +1,52 @@
+[
+  {
+    "worker": "46b654d35626",
+    "role": "compatibility",
+    "state": "succeeded",
+    "model": "gemini-3.8-flash-high",
+    "effort": "high",
+    "process_exit": 0,
+    "denied_actions": [],
+    "commands_or_tests_run": false
+  },
+  {
+    "worker": "bbbfa9154e02",
+    "role": "vendor",
+    "state": "succeeded",
+    "model": "gemini-3.8-flash-high",
+    "effort": "high",
+    "process_exit": 0,
+    "denied_actions": [],
+    "commands_or_tests_run": false
+  },
+  {
+    "worker": "98a2127fd1da",
+    "role": "economy",
+    "state": "failed reported_permission_failure; usable analytical response recovered, not worker success",
+    "model": "gemini-3.8-flash-high",
+    "effort": "high",
+    "process_exit": 0,
+    "denied_actions": [],
+    "commands_or_tests_run": false
+  },
+  {
+    "worker": "ccac599852d8",
+    "role": "UI",
+    "state": "succeeded",
+    "model": "gemini-3.8-flash-high",
+    "effort": "high",
+    "process_exit": 0,
+    "denied_actions": [],
+    "commands_or_tests_run": false
+  },
+  {
+    "worker": "8021a4bcb6d9",
+    "role": "neutral plan critique and report draft",
+    "state": "succeeded",
+    "model": "gemini-3.8-flash-high",
+    "effort": "high",
+    "process_exit": 0,
+    "denied_actions": [],
+    "commands_or_tests_run": false
+  }
+]

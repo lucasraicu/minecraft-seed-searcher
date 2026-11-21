@@ -1,0 +1,51 @@
+{
+  "status": "DEVELOPMENT_ARTIFACT_CONSISTENCY_PASS_NOT_FULL_GOAL_COMPLETE",
+  "date": "2026-10-27",
+  "mainSha256": "ce2d374a13a079dfcc31f1e3ea2f0dc34f517205e4bcd8e8ea5f44cc24967046",
+  "sourceInputs": 175,
+  "artifacts": [
+    {
+      "archive": "Central_Bank_Economy.mcaddon",
+      "sha256": "b3b334f32be99c99dbb5e125a9ac66ae8c1e651c0beef6fec221e1c84c5599bb",
+      "compiledMainEntriesVerified": 1
+    },
+    {
+      "archive": "Central_Bank_Economy_BDS.zip",
+      "sha256": "540cf9f5526c27c78f5c25b20ce94064ef8958a76f53d3b659330ff781f0a169",
+      "compiledMainEntriesVerified": 1
+    },
+    {
+      "archive": "economy_bp.mcpack",
+      "sha256": "b6a24d1e1a33b27a6f2753a12c6056bbf3041520641a41e9e04dcd80966fa9f7",
+      "compiledMainEntriesVerified": 1
+    },
+    {
+      "archive": "economy_rp.mcpack",
+      "sha256": "90148e9bbe806c2824bb48a0c426e6e5ce3f4a878e445c3de2c6ce048577699e",
+      "compiledMainEntriesVerified": 0
+    }
+  ],
+  "compatibilityArchives": 5,
+  "unchangedSinceReceipts": true,
+  "productionCombatLogEnabled": false,
+  "phoneIpadTested": false,
+  "day0MapsPopulated": false,
+  "nativeRuntimeUsedSeconds": 5923.18,
+  "nativeRuntimeCapSeconds": 6257.79,
+  "nativeRunGrantsRemaining": 0,
+  "nativeRemainingGrantScope": "Unused retry is ineligible after clean PASS; stop-on-pass rule",
+  "phoenixApprovedAbsorptionPolicyNativePassed": true,
+  "silentStalkerMovementVibrationsNativePassed": true,
+  "silentStalkerFootstepAudioTested": false,
+  "silentStalkerAutomaticActivationTested": false,
+  "silentStalkerIncludedInProductionPack": false,
+  "streakCosmeticClientRenderingTested": false,
+  "nativeFlameBurnAndCriticalPortsPassed": true,
+  "nativePrivateParticleApiAccepted": true,
+  "privateParticleClientVisibilityTested": false,
+  "packVersion": [
+    1,
+    0,
+    2
+  ]
+}

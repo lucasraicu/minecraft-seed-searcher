@@ -1,0 +1,25 @@
+{
+  "status": "VERIFIED_PAIRED_BACKUP_ACK_PREPARED",
+  "container": "bds-econ-test-9065d9f86736",
+  "backup": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-competitive-62e0ad361d",
+  "manifestSha256": "5d23336a2b5de6a3393d7625d9cb78ec21cf32de5f7f5f7171f25e4d94f2b1c3",
+  "filesVerified": 3190,
+  "request": {
+    "version": 1,
+    "requestId": "arena_backup_mvu1t2pb_ncynl538",
+    "previewSignature": "8169b9ba9894b449",
+    "geometrySignature": "{\"dimension\":\"minecraft:overworld\",\"arenaBounds\":{\"min\":{\"x\":104,\"y\":83,\"z\":103},\"max\":{\"x\":131,\"y\":103,\"z\":130}},\"arenaPublicBounds\":{\"min\":{\"x\":96,\"y\":80,\"z\":96},\"max\":{\"x\":139,\"y\":104,\"z\":139}},\"arenaFloorSections\":[{\"min\":{\"x\":114,\"y\":83,\"z\":103},\"max\":{\"x\":121,\"y\":103,\"z\":104}},{\"min\":{\"x\":111,\"y\":83,\"z\":104},\"max\":{\"x\":124,\"y\":103,\"z\":105}},{\"min\":{\"x\":109,\"y\":83,\"z\":105},\"max\":{\"x\":126,\"y\":103,\"z\":106}},{\"min\":{\"x\":108,\"y\":83,\"z\":106},\"max\":{\"x\":128,\"y\":103,\"z\":107}},{\"min\":{\"x\":107,\"y\":83,\"z\":107},\"max\":{\"x\":129,\"y\":103,\"z\":108}},{\"min\":{\"x\":106,\"y\":83,\"z\":108},\"max\":{\"x\":129,\"y\":103,\"z\":109}},{\"min\":{\"x\":106,\"y\":83,\"z\":109},\"max\":{\"x\":129,\"y\":103,\"z\":110}},{\"min\":{\"x\":105,\"y\":83,\"z\":110},\"max\":{\"x\":130,\"y\":103,\"z\":111}},{\"min\":{\"x\":105,\"y\":83,\"z\":111},\"max\":{\"x\":130,\"y\":103,\"z\":112}},{\"min\":{\"x\":105,\"y\":83,\"z\":112},\"max\":{\"x\":130,\"y\":103,\"z\":113}},{\"min\":{\"x\":104,\"y\":83,\"z\":113},\"max\":{\"x\":131,\"y\":103,\"z\":114}},{\"min\":{\"x\":104,\"y\":83,\"z\":114},\"max\":{\"x\":131,\"y\":103,\"z\":115}},{\"min\":{\"x\":104,\"y\":83,\"z\":115},\"max\":{\"x\":131,\"y\":103,\"z\":116}},{\"min\":{\"x\":104,\"y\":83,\"z\":116},\"max\":{\"x\":131,\"y\":103,\"z\":117}},{\"min\":{\"x\":104,\"y\":83,\"z\":117},\"max\":{\"x\":131,\"y\":103,\"z\":118}},{\"min\":{\"x\":104,\"y\":83,\"z\":118},\"max\":{\"x\":131,\"y\":103,\"z\":119}},{\"min\":{\"x\":104,\"y\":83,\"z\":119},\"max\":{\"x\":131,\"y\":103,\"z\":120}},{\"min\":{\"x\":105,\"y\":83,\"z\":120},\"max\":{\"x\":131,\"y\":103,\"z\":121}},{\"min\":{\"x\":105,\"y\":83,\"z\":121},\"max\":{\"x\":130,\"y\":103,\"z\":122}},{\"min\":{\"x\":105,\"y\":83,\"z\":122},\"max\":{\"x\":130,\"y\":103,\"z\":123}},{\"min\":{\"x\":106,\"y\":83,\"z\":123},\"max\":{\"x\":129,\"y\":103,\"z\":124}},{\"min\":{\"x\":106,\"y\":83,\"z\":124},\"max\":{\"x\":129,\"y\":103,\"z\":125}},{\"min\":{\"x\":107,\"y\":83,\"z\":125},\"max\":{\"x\":128,\"y\":103,\"z\":126}},{\"min\":{\"x\":108,\"y\":83,\"z\":126},\"max\":{\"x\":127,\"y\":103,\"z\":127}},{\"min\":{\"x\":108,\"y\":83,\"z\":127},\"max\":{\"x\":126,\"y\":103,\"z\":128}},{\"min\":{\"x\":111,\"y\":83,\"z\":128},\"max\":{\"x\":124,\"y\":103,\"z\":129}},{\"min\":{\"x\":114,\"y\":83,\"z\":129},\"max\":{\"x\":121,\"y\":103,\"z\":130}}],\"arenaTeamSpawns\":{\"team_a\":[{\"x\":115.5,\"y\":83,\"z\":110.5},{\"x\":119.5,\"y\":83,\"z\":110.5}],\"team_b\":[{\"x\":115.5,\"y\":83,\"z\":124.5},{\"x\":119.5,\"y\":83,\"z\":124.5}]},\"arenaFfaSpawns\":[{\"x\":117.5,\"y\":83,\"z\":107.5},{\"x\":124.5,\"y\":83,\"z\":110.5},{\"x\":127.5,\"y\":83,\"z\":117.5},{\"x\":124.5,\"y\":83,\"z\":124.5},{\"x\":117.5,\"y\":83,\"z\":127.5},{\"x\":110.5,\"y\":83,\"z\":124.5},{\"x\":107.5,\"y\":83,\"z\":117.5},{\"x\":110.5,\"y\":83,\"z\":110.5}],\"plazaSafeBounds\":{\"min\":{\"x\":131.01,\"y\":82,\"z\":114},\"max\":{\"x\":132,\"y\":87,\"z\":119}},\"safePlazaSpawn\":{\"x\":131.5,\"y\":83,\"z\":116.5},\"arenaSpectatorSpawn\":{\"x\":131.5,\"y\":83,\"z\":116.5},\"combatTagDurationMs\":10000,\"ggDurationMs\":6000,\"maxMatchDurationMs\":300000,\"arenaCheckpoint\":{\"x\":131,\"y\":82,\"z\":116}}",
+    "worldSignature": "d64f61034a9d53e5",
+    "expiresAt": 1793309183953
+  },
+  "ack": {
+    "version": 1,
+    "requestId": "arena_backup_mvu1t2pb_ncynl538",
+    "previewSignature": "8169b9ba9894b449",
+    "id": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-competitive-62e0ad361d",
+    "manifestSha256": "5d23336a2b5de6a3393d7625d9cb78ec21cf32de5f7f5f7171f25e4d94f2b1c3",
+    "verified": true
+  },
+  "consoleCommand": "scriptevent economy:arena_move_backup_ack {\"version\":1,\"requestId\":\"arena_backup_mvu1t2pb_ncynl538\",\"previewSignature\":\"8169b9ba9894b449\",\"id\":\"/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-competitive-62e0ad361d\",\"manifestSha256\":\"5d23336a2b5de6a3393d7625d9cb78ec21cf32de5f7f5f7171f25e4d94f2b1c3\",\"verified\":true}",
+  "executed": false
+}

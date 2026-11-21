@@ -1,0 +1,37 @@
+[
+  {
+    "path": "server-addons/economy/src/runtime/bank.ts",
+    "before": "9f3927f2ece92cfedcfdad6ccbf04ae903867aa2f006bc8f5fdb81c9c962c230",
+    "after": "d6f11307bacd6f12298dbcee92877f43ac63b14b63184612cc6c07ce1588da16"
+  },
+  {
+    "path": "server-addons/economy/src/runtime/bank_storage.ts",
+    "before": "aef87567fc494cdbb6bb58bb5498ff454b7f133ea509ff255651860549c02487",
+    "after": "7caffa0accc5931e15cd76d720f8769e583e13546186d94cc10888469a27b6e2"
+  },
+  {
+    "path": "server-addons/economy/src/runtime/bank_protection_bridge.ts",
+    "before": "3fcba0ac77ee772fce58c8019d68fc396f2ec08af3900203e0556b3226dadc41",
+    "after": "4b9e8415156374a915fe4c07bd60075efdf0ca51c417803a9a0b4e520b2cefe5"
+  },
+  {
+    "path": "server-addons/economy/src/gameplay/storage_builder.ts",
+    "before": "cb32d914a3405c0b7bb4d31b4b8fba27086d7dfa52723e832f9c17c25e6cc7a4",
+    "after": "b17901f70703ec7ac8fe875060eae552a47d83e1ce52c2016ba196a08044c6ff"
+  },
+  {
+    "path": "server-addons/economy/tests/bank/mock_minecraft.ts",
+    "before": "789c7aff7e7b5ed150712bd4b93a5e6713f97de6fd6e1ecd72d9efe3416d7263",
+    "after": "4d1fe5873ea86172c5fe5b46c5d4c23514b0cb670da247f1ed19fcabc347edc1"
+  },
+  {
+    "path": "server-addons/economy/tests/bank/bank_runtime_test.ts",
+    "before": "cd39d8ba7d7c39759fa9b8f5fd99c976415b1d8065ad7921b3389938c016d922",
+    "after": "7df13da5b6a0f145d2080e3e6bf83727f6d476bca021185dc4228264a670f847"
+  },
+  {
+    "path": "server-addons/economy/tests/bank/bank_v2_test.ts",
+    "before": null,
+    "after": "194887f186e2cf763b42955d1fd3a01cb5a5ce9219345bdc2fb3c0560af0b7b5"
+  }
+]

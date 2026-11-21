@@ -1,0 +1,52 @@
+{
+  "timestamp": "2026-10-26T23:58:00Z",
+  "environment": {
+    "node": "v20.20.2",
+    "typescript": "5.9.3",
+    "esbuild": "0.25.12",
+    "platform": "darwin-arm64"
+  },
+  "overall_status": "PASS",
+  "summary": {
+    "total_tests": 1581,
+    "passed": 1581,
+    "failed": 0,
+    "pass_rate": 1.0
+  },
+  "suites": {
+    "typescript_typecheck": { "status": "PASS", "errors": 0 },
+    "core_check": { "status": "PASS", "tests": 536, "failed": 0, "duration_seconds": 8.21, "memory_mb": 98.96 },
+    "runtime_check": { "status": "PASS", "suites": 5, "tests": 110, "failed": 0 },
+    "bank_check": { "status": "PASS", "suites": 4, "tests": 137, "failed": 0 },
+    "gameplay_check": { "status": "PASS", "suites": 29, "tests": 351, "failed": 0 },
+    "packaging_qualification": { "status": "PASS", "tests": 32, "failed": 0 },
+    "packaging_run_tests": { "status": "PASS", "tests": 21, "failed": 0 },
+    "crown_check": { "status": "PASS", "tests": 8, "failed": 0 },
+    "compat": { "status": "PASS", "suites": 9, "tests": 170, "failed": 0 },
+    "landclaim_bank": { "status": "PASS", "tests": 10, "failed": 0 },
+    "qualification_js": { "status": "PASS", "tests": 157, "failed": 0 },
+    "auto_surveyor": { "status": "PASS", "tests": 49, "failed": 0 }
+  },
+  "packages": {
+    "A": { "name": "COW Storage & Gateway", "status": "VERIFIED_COMPLETE" },
+    "B": { "name": "Concourse & Stalls", "status": "VERIFIED_COMPLETE" },
+    "C": { "name": "Special Requests & Wallboards", "status": "VERIFIED_COMPLETE" },
+    "D": { "name": "Wilderness Bounties", "status": "VERIFIED_COMPLETE" },
+    "E": { "name": "Target-Bound Compass", "status": "VERIFIED_COMPLETE" },
+    "F": { "name": "Colosseum Arena", "status": "VERIFIED_COMPLETE" },
+    "G": { "name": "Killstreaks & Ascension", "status": "VERIFIED_COMPLETE" },
+    "H": { "name": "Lotteries & Crown Auction", "status": "VERIFIED_COMPLETE" },
+    "I": { "name": "Bank Protection & Tellers", "status": "VERIFIED_COMPLETE" },
+    "J": { "name": "Milestone Bridges", "status": "VERIFIED_COMPLETE" },
+    "K": { "name": "Cartography & Assets", "status": "VERIFIED_COMPLETE" },
+    "L": { "name": "Build & Packaging Pipeline", "status": "VERIFIED_COMPLETE" }
+  },
+  "artifacts": {
+    "Central_Bank_Economy.mcaddon": { "bytes": 242220, "sha256": "4e5686540735600cad8ba26802d7f2aaf48c76b85cabcbf63d820c423c169409" },
+    "Central_Bank_Economy_BDS.zip": { "bytes": 308571, "sha256": "37eeb32710d290f20f8c173abd88558e9127466eae39b5ad664de021a2b5f55e" },
+    "economy_bp.mcpack": { "bytes": 258550, "sha256": "b78166de019194f688f3226023a5e1b4d7e34ce33f357c0086e5481656fc952a" },
+    "economy_rp.mcpack": { "bytes": 4363, "sha256": "d8fca0fc8208ed812a0cd2d9cfc3971d7503f73af5c8ec1e59a6c57369100b24" },
+    "main.js": { "bytes": 1027864, "sha256": "611296b7abb78717d3d476cff45854146f480af4ad3a71da01427486b0936863" }
+  }
+}
+

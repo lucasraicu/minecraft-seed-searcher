@@ -1,0 +1,16 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.pntmc_holestalker.look_at_target": {
+			"loop": true,
+			"bones": {
+				"root": {
+					"relative_to": {
+						"rotation": "entity"
+					},
+					"rotation": ["q.rotation_to_camera(0) * 0.15 - 30", "-query.body_y_rotation + query.rotation_to_camera(1)", 0]
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,103 @@
+{
+  "status": "PASS",
+  "run_id": "7cfa2ed21f6a",
+  "image": "bedrock-verification-poc:1.26.52.3",
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "native-power-capabilities-v1",
+    "status": "PASS",
+    "checks": {
+      "nativeHealthHungerSaturationReadback": true,
+      "nativeTotemAfterBeforeHurt": true
+    },
+    "observations": {
+      "strongerOverlayImmediate": {
+        "amplifier": 1,
+        "duration": 10
+      },
+      "underlyingAfterOverlay": null,
+      "weakerOverlayImmediate": {
+        "amplifier": 1,
+        "duration": 200
+      },
+      "strongerAfterWeaker": {
+        "amplifier": 1,
+        "duration": 188
+      },
+      "sameLevelAbsorptionRefresh": {
+        "afterFirst": 20,
+        "afterRefreshAndSecond": 20,
+        "effect": {
+          "amplifier": 0,
+          "duration": 186
+        }
+      },
+      "damageCases": [
+        {
+          "id": "unarmored11",
+          "inputDamage": 11,
+          "eventDamage": 4,
+          "callbackHealth": 9,
+          "afterHealth": 9
+        },
+        {
+          "id": "diamondArmor30",
+          "inputDamage": 30,
+          "eventDamage": 15,
+          "callbackHealth": 5,
+          "afterHealth": 5
+        },
+        {
+          "id": "absorption25",
+          "inputDamage": 25,
+          "eventDamage": 25,
+          "callbackHealth": -5,
+          "controlCancelled": true,
+          "afterHealth": 20
+        }
+      ],
+      "beforeFatal": {
+        "damage": 100,
+        "health": -95,
+        "heldTotem": "minecraft:totem_of_undying"
+      },
+      "afterFatal": {
+        "health": 2,
+        "offhand": null,
+        "deaths": 0
+      }
+    },
+    "errors": [],
+    "liveWorldModified": false
+  },
+  "errors": [],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 21.7,
+    "cumulative_sec": 4735.67,
+    "cap_sec": 4957.79,
+    "exceeded": false,
+    "campaign_id": "combat-finance-capabilities-2026-10-26"
+  },
+  "campaign": "combat-finance-capabilities-2026-10-26",
+  "timeoutSeconds": 60,
+  "maximumAdditionalBudgetSeconds": 600,
+  "usedAutomatedSeconds": 4713.97,
+  "budgetPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/budget.json",
+  "bundleSha256": "2e4c0d24644156989a458c5c39824457188ac4f3691c35947f5d2cb69e17e9cb",
+  "baseLevelSha256": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729",
+  "approvalRecorded": true,
+  "liveWorldModified": false,
+  "pairedBackupPath": null,
+  "restoredBackupPath": null,
+  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/combat-capabilities-c551302dd0",
+  "clientRenderingQualified": false,
+  "graveLogoutCustodyQualified": false,
+  "silentStalkerQualified": false
+}

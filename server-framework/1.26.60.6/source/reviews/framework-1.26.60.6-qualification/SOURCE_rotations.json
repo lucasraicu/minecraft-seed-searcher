@@ -1,0 +1,10 @@
+{
+  "phase": "rotations",
+  "bundleSha256": "8121bd5bb35425c10f7efbef4e572a4f3962680bbadb6477f212734dcbced6ed",
+  "inputs": {
+    "reviews/civic-admin-placement-2026-10-28/native_rotations.js": "96dc249d4dcb0549369d74bd69f552b35adc1d5f066c2b1b8b6707054dbc0270"
+  },
+  "productionInputs": [],
+  "auctionInputs": [],
+  "image": "bedrock-verification-poc:1.26.60.6"
+}

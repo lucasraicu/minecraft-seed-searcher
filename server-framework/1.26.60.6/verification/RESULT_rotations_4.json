@@ -1,0 +1,157 @@
+{
+  "status": "PASS",
+  "run_id": "02dbcb5cb79a",
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "native-civic-placement-rotations-v1",
+    "status": "PASS",
+    "checks": {
+      "arena_0": true,
+      "arena_90": true,
+      "arena_180": true,
+      "arena_270": true,
+      "gazebo_0": true,
+      "gazebo_90": true,
+      "gazebo_180": true,
+      "gazebo_270": true,
+      "nether_hub_0": true,
+      "nether_hub_90": true,
+      "nether_hub_180": true,
+      "nether_hub_270": true
+    },
+    "offsets": [
+      {
+        "kind": "arena",
+        "rotation": 0,
+        "apiLocationOffset": {
+          "x": 0,
+          "z": 0
+        }
+      },
+      {
+        "kind": "arena",
+        "rotation": 90,
+        "apiLocationOffset": {
+          "x": 0,
+          "z": 0
+        }
+      },
+      {
+        "kind": "arena",
+        "rotation": 180,
+        "apiLocationOffset": {
+          "x": 0,
+          "z": 0
+        }
+      },
+      {
+        "kind": "arena",
+        "rotation": 270,
+        "apiLocationOffset": {
+          "x": 0,
+          "z": 0
+        }
+      },
+      {
+        "kind": "gazebo",
+        "rotation": 0,
+        "apiLocationOffset": {
+          "x": 0,
+          "z": 0
+        }
+      },
+      {
+        "kind": "gazebo",
+        "rotation": 90,
+        "apiLocationOffset": {
+          "x": 0,
+          "z": 0
+        }
+      },
+      {
+        "kind": "gazebo",
+        "rotation": 180,
+        "apiLocationOffset": {
+          "x": 0,
+          "z": 0
+        }
+      },
+      {
+        "kind": "gazebo",
+        "rotation": 270,
+        "apiLocationOffset": {
+          "x": 0,
+          "z": 0
+        }
+      },
+      {
+        "kind": "nether_hub",
+        "rotation": 0,
+        "apiLocationOffset": {
+          "x": 0,
+          "z": 0
+        }
+      },
+      {
+        "kind": "nether_hub",
+        "rotation": 90,
+        "apiLocationOffset": {
+          "x": 0,
+          "z": 0
+        }
+      },
+      {
+        "kind": "nether_hub",
+        "rotation": 180,
+        "apiLocationOffset": {
+          "x": 0,
+          "z": 0
+        }
+      },
+      {
+        "kind": "nether_hub",
+        "rotation": 270,
+        "apiLocationOffset": {
+          "x": 0,
+          "z": 0
+        }
+      }
+    ],
+    "errors": [],
+    "clientTested": false
+  },
+  "errors": [],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 12.73,
+    "cumulative_sec": 6039.18,
+    "cap_sec": 6857.79,
+    "exceeded": false,
+    "campaign_id": "framework-1.26.60.6-migration-v1"
+  },
+  "image": "bedrock-verification-poc:1.26.60.6",
+  "imageMetadata": {
+    "name": "bedrock-verification-poc:1.26.60.6",
+    "id": "sha256:83500bb2c4b8cbd7a1a796fa3ae88b82a3e88264b3ec38973059c594328c64a2",
+    "prefix_verified": true
+  },
+  "bundleSha256": "8121bd5bb35425c10f7efbef4e572a4f3962680bbadb6477f212734dcbced6ed",
+  "frozenInputs": {
+    "reviews/civic-admin-placement-2026-10-28/native_rotations.js": "96dc249d4dcb0549369d74bd69f552b35adc1d5f066c2b1b8b6707054dbc0270"
+  },
+  "phase": "rotations",
+  "pairedBackupPath": null,
+  "restoredBackupPath": null,
+  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/migration-2660-rotations-b30700ea",
+  "clientTested": false,
+  "coordinatorSha256": "f2a137c5c1671936b584851096b2eaf790b206f4d4e15ff9d8d410edeac1aef5",
+  "harnessSha256": "5148916134f94dbb22e714281aaf549d278bbc5ab6efd9d1dc940bdc620829bc",
+  "validatorSha256": "10c69a015f8a8498dd82224299964f96382b2238db0b8d02ec12ec77f002f149",
+  "backupHelperSha256": "536cf2c840f31aa87d4a8fa301c143fdda9d84abfa3d0eab39c1aa86ef854037"
+}

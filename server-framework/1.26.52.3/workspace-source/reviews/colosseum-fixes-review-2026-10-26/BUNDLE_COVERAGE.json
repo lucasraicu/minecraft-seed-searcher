@@ -1,0 +1,45 @@
+{
+  "modules": {
+    "combat_integration": {
+      "inputPresent": true,
+      "bytesEmitted": 10424
+    },
+    "bounty_engine": {
+      "inputPresent": true,
+      "bytesEmitted": 27025
+    },
+    "colosseum_engine": {
+      "inputPresent": true,
+      "bytesEmitted": 15418
+    },
+    "royal_treasury": {
+      "inputPresent": true,
+      "bytesEmitted": 6618
+    },
+    "mega_lottery": {
+      "inputPresent": true,
+      "bytesEmitted": 130
+    },
+    "streak_powers": {
+      "inputPresent": true,
+      "bytesEmitted": 7977
+    },
+    "combat_runtime": {
+      "inputPresent": true,
+      "bytesEmitted": 32365
+    },
+    "tracker_compass": {
+      "inputPresent": true,
+      "bytesEmitted": 22099
+    },
+    "combat_ui": {
+      "inputPresent": true,
+      "bytesEmitted": 29557
+    },
+    "slayer_standings": {
+      "inputPresent": true,
+      "bytesEmitted": 13665
+    }
+  },
+  "outputBytes": 586937
+}

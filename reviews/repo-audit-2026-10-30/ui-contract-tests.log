@@ -1,0 +1,143 @@
+Accuracy UI checks passed: current snapshot binding, no anchor substitution, unresolved separation, favorites and spawn semantics.
+=== Suite 1: V3 Feature Registry Vocabulary & Metadata ===
+  ✓ V3 Exact Biomes: Exactly 56 Overworld choices
+  ✓ Core 46 Overworld choices enabled, 10 mountain and cave choices gated
+  ✓ Four declared biome groups with exact atomic members
+  ✓ Contextual structures: basement igloo and treasure bastion initially gated
+  ✓ Feature dimension and Nether feature predicates
+  ✓ isV3Feature accurately identifies V3 additions vs V1/V2 legacy
+  ✓ featureLabel resolves all V3 and legacy labels cleanly
+=== Suite 2: Serialization, Capping & Negotiation ===
+  ✓ serializeRows limits any_of to max 16 unique alternatives
+  ✓ serializeRows bounds total rows to maximum 12
+  ✓ serializeRows deduplicates repeated alternatives before capping
+=== Suite 3: FilterBuilder Pure Helpers ===
+  ✓ getRowDimension identifies dimension from feature or any_of biomes
+  ✓ switchRowFeature normalizes radius when switching dimension in V3
+  ✓ switchBiomeDimension enforces default in new dimension and normalizes radius
+  ✓ toggleBiomeSelectionInRow prevents selecting gated biomes in V3
+  ✓ toggleBiomeSelectionInRow enforces 16-alternative ceiling in V3
+  ✓ selectBiomeGroupInRow adds group choice towards the 16 limit
+  ✓ filterBiomesBySearch filters biomes by keyword across label, id and category
+=== Suite 4: React SSR Rendering Verification ===
+  ✓ FilterBuilder renders in V3 mode with expandable groups, search bar and gated notices
+  ✓ FilterBuilder gates unknown metadata as unavailable without static substitution
+  ✓ DetailModal renders witness XYZ coordinates and height evidence states
+  ✓ validateProductResultsV2 accepts V3 responses with primary and reserve counts
+  ✓ LaunchProductList renders witnesses with XYZ coordinates and height state column
+  ✓ Snapshot metadata enables validated mountain choices and can gate a named group
+  ✓ Personal reserve selector is explicit and hidden for historical runs
+  ✓ Candidate page rejects malformed reserve metadata
+
+========================================
+All 25/25 tests passed successfully!
+========================================
+
+Current detail integration preserves scoped evidence, full seed strings and explicit untested state.
+All SSR render tests passed successfully.
+Evidence count/provenance decoder checks passed.
+Current pillar handlers passed: criteria focus/close, unsupported registry rejection, pinned requests.
+Four-pillar rendering passed: all defined cards, fixed scopes and honest criteria gates.
+--- Testing Part 1: Import Graph Separation & Static Contracts ---
+✓ Public entry import graph verified clean: 26 files reachable, 0 forbidden dependencies.
+✓ network.ts verified free of resolvePublicCatalogRoot.
+✓ network_operator.ts verified.
+✓ api.ts verified free of fetchCatalogStatus.
+✓ App.tsx verified: local operator mounted, nav labels updated.
+✓ vite.config.ts and package.json scripts verified.
+✓ verify_chunks script verified with mock in-memory chunks.
+--- Testing Part 2: Actual Bootstrap & Hook Contracts ---
+--- Testing Part 3: Public App Routing ---
+✓ Scenario 2.1 Passed: Valid current v3 snapshot bootstrapped.
+✓ Scenario 2.2 Passed: Strict missing current_snapshot_id failure without fallback.
+✓ Scenario 2.3 Passed: Strict missing saved metadata failure.
+✓ Scenario 2.4 Passed: Strict rejection of unsupported older format (v2).
+✓ Scenario 2.5 Passed: Explicit pinned v3 snapshot via hash.
+✓ Scenario 2.6 Passed: Explicit pinned older snapshot fails strictly.
+✓ Scenario 2.7 Passed: Unsupported anchor mode fails clearly without silent substitution.
+✓ Snapshot recovery, pinned close, canonical navigation and obsolete-response rejection passed.
+✓ Public routing tested: #sweep and unknown routes show unavailable with #catalog link, canonical #catalog renders workspace.
+
+=======================================================
+All tests in tests/test_catalog_public_mode.cjs PASSED!
+=======================================================
+Running Catalog Public UI verification tests...
+ReferenceError: localStorage is not defined
+    at evalmachine.<anonymous>:14:28
+    at useReducer (/Users/lucasraicu/Downloads/minecraft-seed-searcher/web-ui/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:4086:15)
+    at Object.useState (/Users/lucasraicu/Downloads/minecraft-seed-searcher/web-ui/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:10277:18)
+    at process.env.NODE_ENV.exports.useState (/Users/lucasraicu/Downloads/minecraft-seed-searcher/web-ui/node_modules/react/cjs/react.development.js:1309:34)
+    at SeedRollModal (evalmachine.<anonymous>:12:70)
+    at Object.react_stack_bottom_frame (/Users/lucasraicu/Downloads/minecraft-seed-searcher/web-ui/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:10371:18)
+    at renderWithHooks (/Users/lucasraicu/Downloads/minecraft-seed-searcher/web-ui/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:5361:19)
+    at renderElement (/Users/lucasraicu/Downloads/minecraft-seed-searcher/web-ui/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:5796:23)
+    at retryNode (/Users/lucasraicu/Downloads/minecraft-seed-searcher/web-ui/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6772:31)
+    at renderNodeDestructive (/Users/lucasraicu/Downloads/minecraft-seed-searcher/web-ui/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6717:11)
+Catalog UI contracts passed: signed64 identities, malformed favorites, deduplication and canonical request serialization.
+Catalog card rendering passed: full seed, complete bounds and explicit unknown coverage.
+=== Suite 1: Constants & Vocabulary Verification ===
+  ✓ Legacy vocabulary: 14 OW structures, 9 OW biomes, radii 256/512/1024
+  ✓ V2 vocabulary: 8 new typed features (1 OW stronghold, 2 Nether structures, 5 Nether biomes)
+  ✓ V2 feature totals: 17 structures, 14 biomes, 31 total features exposed
+  ✓ Nether radii & fixed side constants
+  ✓ featureLabel resolves legacy, V2, and unknown features
+  ✓ getFeatureDimension accurately identifies Nether vs Overworld
+=== Suite 2: Pure Helper Functions & Radius Normalization ===
+  ✓ normalizeRadiusForDimension handles Overworld and Nether constraints
+  ✓ getRowDimension inspects structure and biome rows
+  ✓ switchRowFeature resets incompatible radius to 512 OW / 128 Nether, retains compatible radius & choices
+  ✓ switchBiomeDimension enforces single-dimension and normalizes radius
+  ✓ toggleBiomeSelectionInRow prevents mixed-dimension biome OR and switches dimension cleanly
+=== Suite 3: React DOM Server Render Tests ===
+  ✓ FilterBuilder (v3-only): renders features from required metadata, distinct radii and portal cleartext
+  ✓ FilterBuilder (v3-only): unknown metadata is explicitly unavailable and cannot substitute static availability
+
+========================================
+Summary: All 13 / 13 tests passed successfully!
+========================================
+
+PASS: validateProductResultsV2 accepts valid 20-row v2 response
+PASS: validateProductResultsV2 rejects mismatched snapshot_id
+PASS: validateProductResultsV2 rejects mismatched product_id
+PASS: validateProductResultsV2 rejects numeric seed (must be signed64 string)
+PASS: validateProductResultsV2 rejects invalid revision
+PASS: validateProductResultsV2 rejects negative matched_worlds or non-array results
+PASS: formatRankItem handles numbers, rational fractions and unknowns
+PASS: PillarNavigation renders all 4 pillars with correct labels and accessibility
+PASS: ProductPillar renders historical registry payloads including gated records
+PASS: Current backend registry renders seventeen records without terrain-heavy cards
+PASS: Optional product evaluation counts are checked and displayed
+PASS: Larger Realm boards show their own scope and fixed Nether budget
+PASS: ProductPillar renders chosen gated product criteria and dependencies
+PASS: LaunchProductList renders loading and error states cleanly
+PASS: LaunchProductList renders empty results state
+PASS: LaunchProductList renders 20 rows with signed64 strings, witnesses, metrics, disclaimers, and pagination
+PASS: response guards reject unsafe source rows and preserve signed64 boundaries
+
+========================================
+17 Catalog V2 UI tests passed; 0 failed.
+========================================
+
+Running test suite for network contracts...
+✓ Test 1: Successful GET request passed
+✓ Test 2: Successful POST request passed
+✓ Test 3: Hung fetch timeout passed
+✓ Test 4: External signal abort passed
+✓ Test 5: Explicit HTTP 503 error handling passed
+✓ Test 6: Malformed response error handling passed
+✓ Test 7: Bounded polling backoff passed
+✓ Test 8: Connection status determination & recovery passed
+✓ Test 9: Generation and runId stale response guards passed
+✓ Test 10: Last contact timestamp formatting passed
+✓ Test 11: End-to-end failure and recovery cycle passed
+✓ Test 12: Scoped syntax/transpile verification of all owned files passed
+✓ Test 13: Uncooperative transport cannot defeat deadline
+✓ Test 14: Deadline includes response body
+✓ Test 15: Empty JSON cannot become successful telemetry
+✓ Test 16: Semantic snapshot/page validation
+✓ Test 17: Server run/generation snapshot guards
+✓ Test 18: Unbounded request controls rejected
+✓ Test 19: Active catalog destination, explicit overrides, personal isolation and abort
+✓ Test 20: Actual App handler serializes root resolution and sends no POST after lookup failure
+
+All 20 network contract and frontend contract tests passed successfully!

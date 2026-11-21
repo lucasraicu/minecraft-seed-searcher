@@ -1,0 +1,6 @@
+{
+  "error": "Git staging root rejected by existing harness before native dispatch",
+  "native_calls": 0,
+  "budget_charged": 0,
+  "correction": "Use established disposable scratch outside Git; guard retained"
+}

@@ -1,0 +1,148 @@
+{
+  "status": "PASS",
+  "run_id": "5c267c40e4be",
+  "image": "bedrock-verification-poc:1.26.52.3",
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "native-remaining-powers-v1",
+    "status": "PASS",
+    "cases": [
+      {
+        "id": "tier4_control",
+        "hits": [
+          {
+            "damage": 7,
+            "targetRawHealth": 13,
+            "cause": "entityAttack",
+            "onGround": true,
+            "falling": false,
+            "climbing": false,
+            "inWater": false,
+            "flying": false,
+            "gliding": false,
+            "sprinting": false,
+            "velocityY": 0,
+            "blindness": false
+          }
+        ],
+        "meleeEvents": 1,
+        "preAttack": {
+          "onGround": true,
+          "falling": false,
+          "velocityY": 0
+        },
+        "attackAccepted": true,
+        "criticalConsumed": false,
+        "slownessApplied": false,
+        "healthAfter": 13,
+        "fireTicks": 0
+      },
+      {
+        "id": "tier5_flame",
+        "hits": [
+          {
+            "damage": 7,
+            "targetRawHealth": 13,
+            "cause": "entityAttack",
+            "onGround": true,
+            "falling": false,
+            "climbing": false,
+            "inWater": false,
+            "flying": false,
+            "gliding": false,
+            "sprinting": false,
+            "velocityY": 0,
+            "blindness": false
+          }
+        ],
+        "meleeEvents": 1,
+        "preAttack": {
+          "onGround": true,
+          "falling": false,
+          "velocityY": 0
+        },
+        "attackAccepted": true,
+        "criticalConsumed": false,
+        "slownessApplied": false,
+        "healthAfter": 13,
+        "fireTicks": 38,
+        "healthAfterBurn": 12
+      },
+      {
+        "id": "tier7_critical_flame",
+        "hits": [
+          {
+            "damage": 10.5,
+            "targetRawHealth": 8.5,
+            "cause": "entityAttack",
+            "onGround": false,
+            "falling": true,
+            "climbing": false,
+            "inWater": false,
+            "flying": false,
+            "gliding": false,
+            "sprinting": false,
+            "velocityY": -0.078399658203125,
+            "blindness": false
+          }
+        ],
+        "meleeEvents": 1,
+        "preAttack": {
+          "onGround": false,
+          "falling": true,
+          "velocityY": -0.078399658203125
+        },
+        "attackAccepted": true,
+        "criticalConsumed": true,
+        "slownessApplied": true,
+        "slownessDuration": 30,
+        "healthAfter": 8.5,
+        "fireTicks": 38,
+        "healthAfterBurn": 7.5
+      }
+    ],
+    "errors": [],
+    "portAndMeleeIntegrationOnly": true,
+    "clientRenderingQualified": false,
+    "privateParticleVisibilityQualified": false,
+    "installedPvpAuthorizationQualified": false,
+    "liveWorldModified": false,
+    "privateParticleApiAccepted": true
+  },
+  "errors": [],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 24.06,
+    "cumulative_sec": 5923.18,
+    "cap_sec": 6257.79,
+    "exceeded": false,
+    "campaign_id": "combat-finance-capabilities-2026-10-26"
+  },
+  "campaign": "combat-finance-capabilities-2026-10-26",
+  "timeoutSeconds": 35,
+  "maximumAdditionalBudgetSeconds": 1900,
+  "usedAutomatedSeconds": 5899.12,
+  "budgetPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/budget.json",
+  "bundleSha256": "03cea00857dc8129ea0d7f4883489fcf283ba20a728cae118d51e01aacdf3843",
+  "baseLevelSha256": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729",
+  "approvalRecorded": true,
+  "liveWorldModified": false,
+  "coordinatorSha256": "10c69a015f8a8498dd82224299964f96382b2238db0b8d02ec12ec77f002f149",
+  "backupHelperSha256": "536cf2c840f31aa87d4a8fa301c143fdda9d84abfa3d0eab39c1aa86ef854037",
+  "itemAssetsSha256": {
+    "bank_card.json": "e9dd90582bf5bbe4c2e48150618f34aec444d2ae59b93afa4e2526f3be24dfdb",
+    "bounty_compass.json": "0580c7a3534190eb7d0e143c04759937290d57ef5dba53974b760922b8f10b3a"
+  },
+  "pairedBackupPath": null,
+  "restoredBackupPath": null,
+  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/combat-capabilities-92c5d0ab15",
+  "clientRenderingQualified": false,
+  "graveLogoutCustodyQualified": false,
+  "silentStalkerQualified": false
+}

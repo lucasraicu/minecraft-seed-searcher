@@ -1,0 +1,45 @@
+  public awardVerifiedMilestone(
+    player: Player,
+    milestoneId: string,
+    proof: string,
+    operator?: Player
+  ): boolean {
+    if (!player.isValid) return false;
+    if (!operator?.isValid || operator.playerPermissionLevel !== PlayerPermissionLevel.Operator) return false;
+    if (!proof || proof.trim().length === 0) return false;
+
+    const cleanId = milestoneId.startsWith("server_milestones:")
+      ? milestoneId
+      : `server_milestones:${milestoneId}`;
+
+    return this.ba.grant(player, cleanId);
+  }
+
+  /**
+   * Reconciles Milestone #8 if BA previously marked it completed but the local engine
+   * pending flag was not cleared due to an unacknowledged event or query absence.
+   */
+  public reconcilePendingMilestone8(
+    player: Player,
+    proof: string,
+    operator?: Player
+  ): boolean {
+    if (!player.isValid) return false;
+    if (!operator?.isValid || operator.playerPermissionLevel !== PlayerPermissionLevel.Operator) return false;
+    if (!proof || proof.trim().length === 0) return false;
+
+    try {
+      const accountId = this.platform.account(player);
+      if (!accountId) return false;
+      const account = this.platform.engine.getAccount(accountId);
+      if (!account || !account.firstListingMilestonePending) return false;
+
+      this.platform.engine.clearMilestonePending(accountId);
+      this.confirmedMilestones.add(`${player.id}:server_milestones:open_for_business`);
+      player.sendMessage("§a[Milestone Reconciled] §2Open for Business!§r Verified first listing cleared.");
+      return true;
+    } catch {
+      return false;
+    }
+  }
+

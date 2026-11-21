@@ -1,0 +1,16 @@
+[check] Dispatching mode: build
+Auction native source/evidence qualification PASS
+PREPARE OK: Wrote generated assets (SHA: e572d384b4d7a72a5527d0adaa2b883e446587729bdf7c2912fbfebbd0f3cfbe). Original preserved.
+{"arena_colosseum": {"sourceSha256": "9600948e35ac5faf4020efb5a5acd62a2004b1c103873f474a29acb7df4a7d83", "removedBottomLayers": 3, "runtimeSha256": "0cd8aaa2ed1c3eeb43ff151332b16117c664d31ae05dad130ac625bb793a6159", "dimensions": [43, 24, 43]}, "lottery_final": {"sourceSha256": "5941773036fb2bcbc2969639046e192069af2b56520de9ed96f982c363feb78a", "removedBottomLayers": 1, "runtimeSha256": "c8d2a60a14787dea608226d30a903a8cb392855e37a73be59d3c1972d19c5243", "dimensions": [31, 10, 31]}, "nether_portal_hub": {"sourceSha256": "a351209af88ba0f653fdbf3ebcebc8947050425752c7ff86fca4b66a29f5472e", "removedBottomLayers": 7, "runtimeSha256": "fb6243212d7d4ee7a54e4dc266a064fc1fa54be3040050f9ecaad40a5b1dbd23", "dimensions": [27, 37, 25]}}
+Arena source geometry verified:27floor rows,5supported clear standing positions; no live-world qualification implied.
+[build] Ensuring asset files exist...
+Generated /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/economy_rp/textures/items/bank_card.png (156 bytes)
+Generated /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/economy_bp/pack_icon.png (322 bytes)
+Generated /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/economy_rp/pack_icon.png (324 bytes)
+[build] Compiling /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/main.ts -> /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/economy_bp/scripts/main.js
+
+  economy_bp/scripts/main.js  1.3mb ⚠️
+
+⚡ Done in 72ms
+[build] Build completed successfully.
+[build] PASS: Bundle created at /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/economy_bp/scripts/main.js

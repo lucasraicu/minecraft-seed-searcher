@@ -1,5 +1,10 @@
 # GPU host readiness
 
+For the personal 2048 × 2048 workload, see the October 30
+[V100 execution and durable-storage plan](PERSONAL_2048_V100_EXECUTION_PLAN.md).
+It uses the reported fleet below and excludes public catalog/server work;
+implementation approval and independent plan review remain pending.
+
 No GPU host has been accessed. The profiles below were supplied by the user;
 they are not verified inventory or measured capacity.
 

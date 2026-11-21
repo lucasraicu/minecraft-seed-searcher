@@ -1,0 +1,27 @@
+{
+  "release_status": "candidate",
+  "passed_checks": [
+    "core41 mock-domain",
+    "runtime16 actual-adapter mock",
+    "bank16 actual-bank mock",
+    "gameplay86 actual-UI mock",
+    "strict TypeScript on pinned beta declarations",
+    "strict NBT/archive qualification21 including all6 byte-identical clean rebuilds",
+    "foundation asset/manifest packaging21",
+    "bank reconstructed hash e572d384b4d7a72a5527d0adaa2b883e446587729bdf7c2912fbfebbd0f3cfbe; original preserved",
+    "actual BDS load33x32x37 and placement call accepted",
+    "combined addon startup PASS with exactly2 LandClaim disposable-copy dependency edits; final archive recheck recorded separately"
+  ],
+  "remaining_checks": [
+    "real-client reachability of all20 stalls, upstairs60pairs across two floors, stair access and visuals; fresh template omits paintings/item-frame items",
+    "Land Claim public interaction exceptions and explosion/piston/hopper/fire protection",
+    "authenticated multiplayer/restart/offline identity and 20-client load",
+    "books/maps/potions actual client payload fidelity; all shulker boxes and bundles currently refused, a material broad-item acceptance gap",
+    "controller/touch forms and performance under clients",
+    "verified automatic vendor milestone hooks #2/#4/#6",
+    "fresh empty-template load and60pair construction on exact pinned BDS",
+    "occupied-world stock migration and paired rollback qualification",
+    "new pending earnings, collection and total-wealth two-client checks"
+  ],
+  "qualification_scope": "Historical baseline checks below predate the 20-stall/60-chest bank redesign. Fresh template and current runtime require new qualification."
+}

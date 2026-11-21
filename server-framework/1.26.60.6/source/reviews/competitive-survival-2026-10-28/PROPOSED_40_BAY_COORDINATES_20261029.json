@@ -1,0 +1,2795 @@
+{
+  "status": "PROPOSAL_NOT_IMPLEMENTED",
+  "templateSha256": "5485c52236f2f4f0a48471539e24ed97a400f2f7652ef1b739bffcab57eb5f84",
+  "existing20Unchanged": true,
+  "bays": [
+    {
+      "bayNumber": 1,
+      "stallId": "retail_x3_y1_z15",
+      "units": [
+        {
+          "a": {
+            "x": 11,
+            "y": 13,
+            "z": 4
+          },
+          "b": {
+            "x": 12,
+            "y": 13,
+            "z": 4
+          },
+          "facing": 3,
+          "unitId": "s01A",
+          "role": "market1"
+        },
+        {
+          "a": {
+            "x": 11,
+            "y": 14,
+            "z": 4
+          },
+          "b": {
+            "x": 12,
+            "y": 14,
+            "z": 4
+          },
+          "facing": 3,
+          "unitId": "s01B",
+          "role": "market2"
+        },
+        {
+          "a": {
+            "x": 11,
+            "y": 15,
+            "z": 4
+          },
+          "b": {
+            "x": 12,
+            "y": 15,
+            "z": 4
+          },
+          "facing": 3,
+          "unitId": "s01C",
+          "role": "market3"
+        },
+        {
+          "a": {
+            "x": 11,
+            "y": 16,
+            "z": 4
+          },
+          "b": {
+            "x": 12,
+            "y": 16,
+            "z": 4
+          },
+          "facing": 3,
+          "unitId": "s01J",
+          "role": "job"
+        }
+      ]
+    },
+    {
+      "bayNumber": 2,
+      "stallId": "retail_x3_y1_z17",
+      "units": [
+        {
+          "a": {
+            "x": 14,
+            "y": 13,
+            "z": 5
+          },
+          "b": {
+            "x": 15,
+            "y": 13,
+            "z": 5
+          },
+          "facing": 3,
+          "unitId": "s02A",
+          "role": "market1"
+        },
+        {
+          "a": {
+            "x": 14,
+            "y": 14,
+            "z": 5
+          },
+          "b": {
+            "x": 15,
+            "y": 14,
+            "z": 5
+          },
+          "facing": 3,
+          "unitId": "s02B",
+          "role": "market2"
+        },
+        {
+          "a": {
+            "x": 14,
+            "y": 15,
+            "z": 5
+          },
+          "b": {
+            "x": 15,
+            "y": 15,
+            "z": 5
+          },
+          "facing": 3,
+          "unitId": "s02C",
+          "role": "market3"
+        },
+        {
+          "a": {
+            "x": 14,
+            "y": 16,
+            "z": 5
+          },
+          "b": {
+            "x": 15,
+            "y": 16,
+            "z": 5
+          },
+          "facing": 3,
+          "unitId": "s02J",
+          "role": "job"
+        }
+      ]
+    },
+    {
+      "bayNumber": 3,
+      "stallId": "retail_x3_y1_z18",
+      "units": [
+        {
+          "a": {
+            "x": 5,
+            "y": 13,
+            "z": 6
+          },
+          "b": {
+            "x": 6,
+            "y": 13,
+            "z": 6
+          },
+          "facing": 3,
+          "unitId": "s03A",
+          "role": "market1"
+        },
+        {
+          "a": {
+            "x": 5,
+            "y": 14,
+            "z": 6
+          },
+          "b": {
+            "x": 6,
+            "y": 14,
+            "z": 6
+          },
+          "facing": 3,
+          "unitId": "s03B",
+          "role": "market2"
+        },
+        {
+          "a": {
+            "x": 5,
+            "y": 15,
+            "z": 6
+          },
+          "b": {
+            "x": 6,
+            "y": 15,
+            "z": 6
+          },
+          "facing": 3,
+          "unitId": "s03C",
+          "role": "market3"
+        },
+        {
+          "a": {
+            "x": 5,
+            "y": 16,
+            "z": 6
+          },
+          "b": {
+            "x": 6,
+            "y": 16,
+            "z": 6
+          },
+          "facing": 3,
+          "unitId": "s03J",
+          "role": "job"
+        }
+      ]
+    },
+    {
+      "bayNumber": 4,
+      "stallId": "retail_x3_y1_z20",
+      "units": [
+        {
+          "a": {
+            "x": 9,
+            "y": 13,
+            "z": 6
+          },
+          "b": {
+            "x": 10,
+            "y": 13,
+            "z": 6
+          },
+          "facing": 3,
+          "unitId": "s04A",
+          "role": "market1"
+        },
+        {
+          "a": {
+            "x": 9,
+            "y": 14,
+            "z": 6
+          },
+          "b": {
+            "x": 10,
+            "y": 14,
+            "z": 6
+          },
+          "facing": 3,
+          "unitId": "s04B",
+          "role": "market2"
+        },
+        {
+          "a": {
+            "x": 9,
+            "y": 15,
+            "z": 6
+          },
+          "b": {
+            "x": 10,
+            "y": 15,
+            "z": 6
+          },
+          "facing": 3,
+          "unitId": "s04C",
+          "role": "market3"
+        },
+        {
+          "a": {
+            "x": 9,
+            "y": 16,
+            "z": 6
+          },
+          "b": {
+            "x": 10,
+            "y": 16,
+            "z": 6
+          },
+          "facing": 3,
+          "unitId": "s04J",
+          "role": "job"
+        }
+      ]
+    },
+    {
+      "bayNumber": 5,
+      "stallId": "retail_x5_y1_z15",
+      "units": [
+        {
+          "a": {
+            "x": 12,
+            "y": 13,
+            "z": 6
+          },
+          "b": {
+            "x": 13,
+            "y": 13,
+            "z": 6
+          },
+          "facing": 3,
+          "unitId": "s05A",
+          "role": "market1"
+        },
+        {
+          "a": {
+            "x": 12,
+            "y": 14,
+            "z": 6
+          },
+          "b": {
+            "x": 13,
+            "y": 14,
+            "z": 6
+          },
+          "facing": 3,
+          "unitId": "s05B",
+          "role": "market2"
+        },
+        {
+          "a": {
+            "x": 12,
+            "y": 15,
+            "z": 6
+          },
+          "b": {
+            "x": 13,
+            "y": 15,
+            "z": 6
+          },
+          "facing": 3,
+          "unitId": "s05C",
+          "role": "market3"
+        },
+        {
+          "a": {
+            "x": 12,
+            "y": 16,
+            "z": 6
+          },
+          "b": {
+            "x": 13,
+            "y": 16,
+            "z": 6
+          },
+          "facing": 3,
+          "unitId": "s05J",
+          "role": "job"
+        }
+      ]
+    },
+    {
+      "bayNumber": 6,
+      "stallId": "retail_x6_y1_z15",
+      "units": [
+        {
+          "a": {
+            "x": 9,
+            "y": 13,
+            "z": 9
+          },
+          "b": {
+            "x": 10,
+            "y": 13,
+            "z": 9
+          },
+          "facing": 3,
+          "unitId": "s06A",
+          "role": "market1"
+        },
+        {
+          "a": {
+            "x": 9,
+            "y": 14,
+            "z": 9
+          },
+          "b": {
+            "x": 10,
+            "y": 14,
+            "z": 9
+          },
+          "facing": 3,
+          "unitId": "s06B",
+          "role": "market2"
+        },
+        {
+          "a": {
+            "x": 9,
+            "y": 15,
+            "z": 9
+          },
+          "b": {
+            "x": 10,
+            "y": 15,
+            "z": 9
+          },
+          "facing": 3,
+          "unitId": "s06C",
+          "role": "market3"
+        },
+        {
+          "a": {
+            "x": 9,
+            "y": 16,
+            "z": 9
+          },
+          "b": {
+            "x": 10,
+            "y": 16,
+            "z": 9
+          },
+          "facing": 3,
+          "unitId": "s06J",
+          "role": "job"
+        }
+      ]
+    },
+    {
+      "bayNumber": 7,
+      "stallId": "retail_x8_y1_z15",
+      "units": [
+        {
+          "a": {
+            "x": 15,
+            "y": 13,
+            "z": 9
+          },
+          "b": {
+            "x": 16,
+            "y": 13,
+            "z": 9
+          },
+          "facing": 3,
+          "unitId": "s07A",
+          "role": "market1"
+        },
+        {
+          "a": {
+            "x": 15,
+            "y": 14,
+            "z": 9
+          },
+          "b": {
+            "x": 16,
+            "y": 14,
+            "z": 9
+          },
+          "facing": 3,
+          "unitId": "s07B",
+          "role": "market2"
+        },
+        {
+          "a": {
+            "x": 15,
+            "y": 15,
+            "z": 9
+          },
+          "b": {
+            "x": 16,
+            "y": 15,
+            "z": 9
+          },
+          "facing": 3,
+          "unitId": "s07C",
+          "role": "market3"
+        },
+        {
+          "a": {
+            "x": 15,
+            "y": 16,
+            "z": 9
+          },
+          "b": {
+            "x": 16,
+            "y": 16,
+            "z": 9
+          },
+          "facing": 3,
+          "unitId": "s07J",
+          "role": "job"
+        }
+      ]
+    },
+    {
+      "bayNumber": 8,
+      "stallId": "retail_x9_y1_z16",
+      "units": [
+        {
+          "a": {
+            "x": 4,
+            "y": 13,
+            "z": 10
+          },
+          "b": {
+            "x": 5,
+            "y": 13,
+            "z": 10
+          },
+          "facing": 3,
+          "unitId": "s08A",
+          "role": "market1"
+        },
+        {
+          "a": {
+            "x": 4,
+            "y": 14,
+            "z": 10
+          },
+          "b": {
+            "x": 5,
+            "y": 14,
+            "z": 10
+          },
+          "facing": 3,
+          "unitId": "s08B",
+          "role": "market2"
+        },
+        {
+          "a": {
+            "x": 4,
+            "y": 15,
+            "z": 10
+          },
+          "b": {
+            "x": 5,
+            "y": 15,
+            "z": 10
+          },
+          "facing": 3,
+          "unitId": "s08C",
+          "role": "market3"
+        },
+        {
+          "a": {
+            "x": 4,
+            "y": 16,
+            "z": 10
+          },
+          "b": {
+            "x": 5,
+            "y": 16,
+            "z": 10
+          },
+          "facing": 3,
+          "unitId": "s08J",
+          "role": "job"
+        }
+      ]
+    },
+    {
+      "bayNumber": 9,
+      "stallId": "retail_x13_y1_z16",
+      "units": [
+        {
+          "a": {
+            "x": 15,
+            "y": 13,
+            "z": 11
+          },
+          "b": {
+            "x": 16,
+            "y": 13,
+            "z": 11
+          },
+          "facing": 3,
+          "unitId": "s09A",
+          "role": "market1"
+        },
+        {
+          "a": {
+            "x": 15,
+            "y": 14,
+            "z": 11
+          },
+          "b": {
+            "x": 16,
+            "y": 14,
+            "z": 11
+          },
+          "facing": 3,
+          "unitId": "s09B",
+          "role": "market2"
+        },
+        {
+          "a": {
+            "x": 15,
+            "y": 15,
+            "z": 11
+          },
+          "b": {
+            "x": 16,
+            "y": 15,
+            "z": 11
+          },
+          "facing": 3,
+          "unitId": "s09C",
+          "role": "market3"
+        },
+        {
+          "a": {
+            "x": 15,
+            "y": 16,
+            "z": 11
+          },
+          "b": {
+            "x": 16,
+            "y": 16,
+            "z": 11
+          },
+          "facing": 3,
+          "unitId": "s09J",
+          "role": "job"
+        }
+      ]
+    },
+    {
+      "bayNumber": 10,
+      "stallId": "retail_x17_y1_z26",
+      "units": [
+        {
+          "a": {
+            "x": 4,
+            "y": 13,
+            "z": 12
+          },
+          "b": {
+            "x": 5,
+            "y": 13,
+            "z": 12
+          },
+          "facing": 3,
+          "unitId": "s10A",
+          "role": "market1"
+        },
+        {
+          "a": {
+            "x": 4,
+            "y": 14,
+            "z": 12
+          },
+          "b": {
+            "x": 5,
+            "y": 14,
+            "z": 12
+          },
+          "facing": 3,
+          "unitId": "s10B",
+          "role": "market2"
+        },
+        {
+          "a": {
+            "x": 4,
+            "y": 15,
+            "z": 12
+          },
+          "b": {
+            "x": 5,
+            "y": 15,
+            "z": 12
+          },
+          "facing": 3,
+          "unitId": "s10C",
+          "role": "market3"
+        },
+        {
+          "a": {
+            "x": 4,
+            "y": 16,
+            "z": 12
+          },
+          "b": {
+            "x": 5,
+            "y": 16,
+            "z": 12
+          },
+          "facing": 3,
+          "unitId": "s10J",
+          "role": "job"
+        }
+      ]
+    },
+    {
+      "bayNumber": 11,
+      "stallId": "retail_x21_y1_z16",
+      "units": [
+        {
+          "a": {
+            "x": 15,
+            "y": 13,
+            "z": 13
+          },
+          "b": {
+            "x": 16,
+            "y": 13,
+            "z": 13
+          },
+          "facing": 3,
+          "unitId": "s11A",
+          "role": "market1"
+        },
+        {
+          "a": {
+            "x": 15,
+            "y": 14,
+            "z": 13
+          },
+          "b": {
+            "x": 16,
+            "y": 14,
+            "z": 13
+          },
+          "facing": 3,
+          "unitId": "s11B",
+          "role": "market2"
+        },
+        {
+          "a": {
+            "x": 15,
+            "y": 15,
+            "z": 13
+          },
+          "b": {
+            "x": 16,
+            "y": 15,
+            "z": 13
+          },
+          "facing": 3,
+          "unitId": "s11C",
+          "role": "market3"
+        },
+        {
+          "a": {
+            "x": 15,
+            "y": 16,
+            "z": 13
+          },
+          "b": {
+            "x": 16,
+            "y": 16,
+            "z": 13
+          },
+          "facing": 3,
+          "unitId": "s11J",
+          "role": "job"
+        }
+      ]
+    },
+    {
+      "bayNumber": 12,
+      "stallId": "retail_x29_y1_z16",
+      "units": [
+        {
+          "a": {
+            "x": 16,
+            "y": 13,
+            "z": 17
+          },
+          "b": {
+            "x": 17,
+            "y": 13,
+            "z": 17
+          },
+          "facing": 3,
+          "unitId": "s12A",
+          "role": "market1"
+        },
+        {
+          "a": {
+            "x": 16,
+            "y": 14,
+            "z": 17
+          },
+          "b": {
+            "x": 17,
+            "y": 14,
+            "z": 17
+          },
+          "facing": 3,
+          "unitId": "s12B",
+          "role": "market2"
+        },
+        {
+          "a": {
+            "x": 16,
+            "y": 15,
+            "z": 17
+          },
+          "b": {
+            "x": 17,
+            "y": 15,
+            "z": 17
+          },
+          "facing": 3,
+          "unitId": "s12C",
+          "role": "market3"
+        },
+        {
+          "a": {
+            "x": 16,
+            "y": 16,
+            "z": 17
+          },
+          "b": {
+            "x": 17,
+            "y": 16,
+            "z": 17
+          },
+          "facing": 3,
+          "unitId": "s12J",
+          "role": "job"
+        }
+      ]
+    },
+    {
+      "bayNumber": 13,
+      "stallId": "retail_x31_y1_z16",
+      "units": [
+        {
+          "a": {
+            "x": 5,
+            "y": 13,
+            "z": 19
+          },
+          "b": {
+            "x": 6,
+            "y": 13,
+            "z": 19
+          },
+          "facing": 3,
+          "unitId": "s13A",
+          "role": "market1"
+        },
+        {
+          "a": {
+            "x": 5,
+            "y": 14,
+            "z": 19
+          },
+          "b": {
+            "x": 6,
+            "y": 14,
+            "z": 19
+          },
+          "facing": 3,
+          "unitId": "s13B",
+          "role": "market2"
+        },
+        {
+          "a": {
+            "x": 5,
+            "y": 15,
+            "z": 19
+          },
+          "b": {
+            "x": 6,
+            "y": 15,
+            "z": 19
+          },
+          "facing": 3,
+          "unitId": "s13C",
+          "role": "market3"
+        },
+        {
+          "a": {
+            "x": 5,
+            "y": 16,
+            "z": 19
+          },
+          "b": {
+            "x": 6,
+            "y": 16,
+            "z": 19
+          },
+          "facing": 3,
+          "unitId": "s13J",
+          "role": "job"
+        }
+      ]
+    },
+    {
+      "bayNumber": 14,
+      "stallId": "retail_x31_y1_z17",
+      "units": [
+        {
+          "a": {
+            "x": 8,
+            "y": 13,
+            "z": 19
+          },
+          "b": {
+            "x": 9,
+            "y": 13,
+            "z": 19
+          },
+          "facing": 3,
+          "unitId": "s14A",
+          "role": "market1"
+        },
+        {
+          "a": {
+            "x": 8,
+            "y": 14,
+            "z": 19
+          },
+          "b": {
+            "x": 9,
+            "y": 14,
+            "z": 19
+          },
+          "facing": 3,
+          "unitId": "s14B",
+          "role": "market2"
+        },
+        {
+          "a": {
+            "x": 8,
+            "y": 15,
+            "z": 19
+          },
+          "b": {
+            "x": 9,
+            "y": 15,
+            "z": 19
+          },
+          "facing": 3,
+          "unitId": "s14C",
+          "role": "market3"
+        },
+        {
+          "a": {
+            "x": 8,
+            "y": 16,
+            "z": 19
+          },
+          "b": {
+            "x": 9,
+            "y": 16,
+            "z": 19
+          },
+          "facing": 3,
+          "unitId": "s14J",
+          "role": "job"
+        }
+      ]
+    },
+    {
+      "bayNumber": 15,
+      "stallId": "retail_x31_y1_z18",
+      "units": [
+        {
+          "a": {
+            "x": 14,
+            "y": 13,
+            "z": 20
+          },
+          "b": {
+            "x": 15,
+            "y": 13,
+            "z": 20
+          },
+          "facing": 3,
+          "unitId": "s15A",
+          "role": "market1"
+        },
+        {
+          "a": {
+            "x": 14,
+            "y": 14,
+            "z": 20
+          },
+          "b": {
+            "x": 15,
+            "y": 14,
+            "z": 20
+          },
+          "facing": 3,
+          "unitId": "s15B",
+          "role": "market2"
+        },
+        {
+          "a": {
+            "x": 14,
+            "y": 15,
+            "z": 20
+          },
+          "b": {
+            "x": 15,
+            "y": 15,
+            "z": 20
+          },
+          "facing": 3,
+          "unitId": "s15C",
+          "role": "market3"
+        },
+        {
+          "a": {
+            "x": 14,
+            "y": 16,
+            "z": 20
+          },
+          "b": {
+            "x": 15,
+            "y": 16,
+            "z": 20
+          },
+          "facing": 3,
+          "unitId": "s15J",
+          "role": "job"
+        }
+      ]
+    },
+    {
+      "bayNumber": 16,
+      "stallId": "retail_x31_y1_z20",
+      "units": [
+        {
+          "a": {
+            "x": 4,
+            "y": 13,
+            "z": 23
+          },
+          "b": {
+            "x": 5,
+            "y": 13,
+            "z": 23
+          },
+          "facing": 3,
+          "unitId": "s16A",
+          "role": "market1"
+        },
+        {
+          "a": {
+            "x": 4,
+            "y": 14,
+            "z": 23
+          },
+          "b": {
+            "x": 5,
+            "y": 14,
+            "z": 23
+          },
+          "facing": 3,
+          "unitId": "s16B",
+          "role": "market2"
+        },
+        {
+          "a": {
+            "x": 4,
+            "y": 15,
+            "z": 23
+          },
+          "b": {
+            "x": 5,
+            "y": 15,
+            "z": 23
+          },
+          "facing": 3,
+          "unitId": "s16C",
+          "role": "market3"
+        },
+        {
+          "a": {
+            "x": 4,
+            "y": 16,
+            "z": 23
+          },
+          "b": {
+            "x": 5,
+            "y": 16,
+            "z": 23
+          },
+          "facing": 3,
+          "unitId": "s16J",
+          "role": "job"
+        }
+      ]
+    },
+    {
+      "bayNumber": 17,
+      "stallId": "retail_x22_y2_z15",
+      "units": [
+        {
+          "a": {
+            "x": 7,
+            "y": 13,
+            "z": 23
+          },
+          "b": {
+            "x": 8,
+            "y": 13,
+            "z": 23
+          },
+          "facing": 3,
+          "unitId": "s17A",
+          "role": "market1"
+        },
+        {
+          "a": {
+            "x": 7,
+            "y": 14,
+            "z": 23
+          },
+          "b": {
+            "x": 8,
+            "y": 14,
+            "z": 23
+          },
+          "facing": 3,
+          "unitId": "s17B",
+          "role": "market2"
+        },
+        {
+          "a": {
+            "x": 7,
+            "y": 15,
+            "z": 23
+          },
+          "b": {
+            "x": 8,
+            "y": 15,
+            "z": 23
+          },
+          "facing": 3,
+          "unitId": "s17C",
+          "role": "market3"
+        },
+        {
+          "a": {
+            "x": 7,
+            "y": 16,
+            "z": 23
+          },
+          "b": {
+            "x": 8,
+            "y": 16,
+            "z": 23
+          },
+          "facing": 3,
+          "unitId": "s17J",
+          "role": "job"
+        }
+      ]
+    },
+    {
+      "bayNumber": 18,
+      "stallId": "retail_x24_y2_z15",
+      "units": [
+        {
+          "a": {
+            "x": 4,
+            "y": 13,
+            "z": 25
+          },
+          "b": {
+            "x": 5,
+            "y": 13,
+            "z": 25
+          },
+          "facing": 3,
+          "unitId": "s18A",
+          "role": "market1"
+        },
+        {
+          "a": {
+            "x": 4,
+            "y": 14,
+            "z": 25
+          },
+          "b": {
+            "x": 5,
+            "y": 14,
+            "z": 25
+          },
+          "facing": 3,
+          "unitId": "s18B",
+          "role": "market2"
+        },
+        {
+          "a": {
+            "x": 4,
+            "y": 15,
+            "z": 25
+          },
+          "b": {
+            "x": 5,
+            "y": 15,
+            "z": 25
+          },
+          "facing": 3,
+          "unitId": "s18C",
+          "role": "market3"
+        },
+        {
+          "a": {
+            "x": 4,
+            "y": 16,
+            "z": 25
+          },
+          "b": {
+            "x": 5,
+            "y": 16,
+            "z": 25
+          },
+          "facing": 3,
+          "unitId": "s18J",
+          "role": "job"
+        }
+      ]
+    },
+    {
+      "bayNumber": 19,
+      "stallId": "retail_x3_y1_z21",
+      "units": [
+        {
+          "a": {
+            "x": 7,
+            "y": 13,
+            "z": 25
+          },
+          "b": {
+            "x": 8,
+            "y": 13,
+            "z": 25
+          },
+          "facing": 3,
+          "unitId": "s19A",
+          "role": "market1"
+        },
+        {
+          "a": {
+            "x": 7,
+            "y": 14,
+            "z": 25
+          },
+          "b": {
+            "x": 8,
+            "y": 14,
+            "z": 25
+          },
+          "facing": 3,
+          "unitId": "s19B",
+          "role": "market2"
+        },
+        {
+          "a": {
+            "x": 7,
+            "y": 15,
+            "z": 25
+          },
+          "b": {
+            "x": 8,
+            "y": 15,
+            "z": 25
+          },
+          "facing": 3,
+          "unitId": "s19C",
+          "role": "market3"
+        },
+        {
+          "a": {
+            "x": 7,
+            "y": 16,
+            "z": 25
+          },
+          "b": {
+            "x": 8,
+            "y": 16,
+            "z": 25
+          },
+          "facing": 3,
+          "unitId": "s19J",
+          "role": "job"
+        }
+      ]
+    },
+    {
+      "bayNumber": 20,
+      "stallId": "retail_x3_y1_z24",
+      "units": [
+        {
+          "a": {
+            "x": 10,
+            "y": 13,
+            "z": 25
+          },
+          "b": {
+            "x": 11,
+            "y": 13,
+            "z": 25
+          },
+          "facing": 3,
+          "unitId": "s20A",
+          "role": "market1"
+        },
+        {
+          "a": {
+            "x": 10,
+            "y": 14,
+            "z": 25
+          },
+          "b": {
+            "x": 11,
+            "y": 14,
+            "z": 25
+          },
+          "facing": 3,
+          "unitId": "s20B",
+          "role": "market2"
+        },
+        {
+          "a": {
+            "x": 10,
+            "y": 15,
+            "z": 25
+          },
+          "b": {
+            "x": 11,
+            "y": 15,
+            "z": 25
+          },
+          "facing": 3,
+          "unitId": "s20C",
+          "role": "market3"
+        },
+        {
+          "a": {
+            "x": 10,
+            "y": 16,
+            "z": 25
+          },
+          "b": {
+            "x": 11,
+            "y": 16,
+            "z": 25
+          },
+          "facing": 3,
+          "unitId": "s20J",
+          "role": "job"
+        }
+      ]
+    },
+    {
+      "bayNumber": 21,
+      "stallId": "retail_island_a_west_01",
+      "units": [
+        {
+          "unitId": "s21A",
+          "role": "market1",
+          "a": {
+            "x": 23,
+            "y": 13,
+            "z": 3
+          },
+          "b": {
+            "x": 24,
+            "y": 13,
+            "z": 3
+          },
+          "facing": 3
+        },
+        {
+          "unitId": "s21B",
+          "role": "market2",
+          "a": {
+            "x": 23,
+            "y": 14,
+            "z": 3
+          },
+          "b": {
+            "x": 24,
+            "y": 14,
+            "z": 3
+          },
+          "facing": 3
+        },
+        {
+          "unitId": "s21C",
+          "role": "market3",
+          "a": {
+            "x": 23,
+            "y": 15,
+            "z": 3
+          },
+          "b": {
+            "x": 24,
+            "y": 15,
+            "z": 3
+          },
+          "facing": 3
+        },
+        {
+          "unitId": "s21J",
+          "role": "job",
+          "a": {
+            "x": 23,
+            "y": 16,
+            "z": 3
+          },
+          "b": {
+            "x": 24,
+            "y": 16,
+            "z": 3
+          },
+          "facing": 3
+        }
+      ]
+    },
+    {
+      "bayNumber": 22,
+      "stallId": "retail_island_a_west_02",
+      "units": [
+        {
+          "unitId": "s22A",
+          "role": "market1",
+          "a": {
+            "x": 26,
+            "y": 13,
+            "z": 3
+          },
+          "b": {
+            "x": 26,
+            "y": 13,
+            "z": 4
+          },
+          "facing": 4
+        },
+        {
+          "unitId": "s22B",
+          "role": "market2",
+          "a": {
+            "x": 26,
+            "y": 14,
+            "z": 3
+          },
+          "b": {
+            "x": 26,
+            "y": 14,
+            "z": 4
+          },
+          "facing": 4
+        },
+        {
+          "unitId": "s22C",
+          "role": "market3",
+          "a": {
+            "x": 26,
+            "y": 15,
+            "z": 3
+          },
+          "b": {
+            "x": 26,
+            "y": 15,
+            "z": 4
+          },
+          "facing": 4
+        },
+        {
+          "unitId": "s22J",
+          "role": "job",
+          "a": {
+            "x": 26,
+            "y": 16,
+            "z": 3
+          },
+          "b": {
+            "x": 26,
+            "y": 16,
+            "z": 4
+          },
+          "facing": 4
+        }
+      ]
+    },
+    {
+      "bayNumber": 23,
+      "stallId": "retail_island_a_west_03",
+      "units": [
+        {
+          "unitId": "s23A",
+          "role": "market1",
+          "a": {
+            "x": 29,
+            "y": 13,
+            "z": 8
+          },
+          "b": {
+            "x": 30,
+            "y": 13,
+            "z": 8
+          },
+          "facing": 3
+        },
+        {
+          "unitId": "s23B",
+          "role": "market2",
+          "a": {
+            "x": 29,
+            "y": 14,
+            "z": 8
+          },
+          "b": {
+            "x": 30,
+            "y": 14,
+            "z": 8
+          },
+          "facing": 3
+        },
+        {
+          "unitId": "s23C",
+          "role": "market3",
+          "a": {
+            "x": 29,
+            "y": 15,
+            "z": 8
+          },
+          "b": {
+            "x": 30,
+            "y": 15,
+            "z": 8
+          },
+          "facing": 3
+        },
+        {
+          "unitId": "s23J",
+          "role": "job",
+          "a": {
+            "x": 29,
+            "y": 16,
+            "z": 8
+          },
+          "b": {
+            "x": 30,
+            "y": 16,
+            "z": 8
+          },
+          "facing": 3
+        }
+      ]
+    },
+    {
+      "bayNumber": 24,
+      "stallId": "retail_island_a_west_04",
+      "units": [
+        {
+          "unitId": "s24A",
+          "role": "market1",
+          "a": {
+            "x": 29,
+            "y": 13,
+            "z": 19
+          },
+          "b": {
+            "x": 30,
+            "y": 13,
+            "z": 19
+          },
+          "facing": 3
+        },
+        {
+          "unitId": "s24B",
+          "role": "market2",
+          "a": {
+            "x": 29,
+            "y": 14,
+            "z": 19
+          },
+          "b": {
+            "x": 30,
+            "y": 14,
+            "z": 19
+          },
+          "facing": 3
+        },
+        {
+          "unitId": "s24C",
+          "role": "market3",
+          "a": {
+            "x": 29,
+            "y": 15,
+            "z": 19
+          },
+          "b": {
+            "x": 30,
+            "y": 15,
+            "z": 19
+          },
+          "facing": 3
+        },
+        {
+          "unitId": "s24J",
+          "role": "job",
+          "a": {
+            "x": 29,
+            "y": 16,
+            "z": 19
+          },
+          "b": {
+            "x": 30,
+            "y": 16,
+            "z": 19
+          },
+          "facing": 3
+        }
+      ]
+    },
+    {
+      "bayNumber": 25,
+      "stallId": "retail_island_a_west_05",
+      "units": [
+        {
+          "unitId": "s25A",
+          "role": "market1",
+          "a": {
+            "x": 4,
+            "y": 13,
+            "z": 14
+          },
+          "b": {
+            "x": 4,
+            "y": 13,
+            "z": 15
+          },
+          "facing": 5
+        },
+        {
+          "unitId": "s25B",
+          "role": "market2",
+          "a": {
+            "x": 4,
+            "y": 14,
+            "z": 14
+          },
+          "b": {
+            "x": 4,
+            "y": 14,
+            "z": 15
+          },
+          "facing": 5
+        },
+        {
+          "unitId": "s25C",
+          "role": "market3",
+          "a": {
+            "x": 4,
+            "y": 15,
+            "z": 14
+          },
+          "b": {
+            "x": 4,
+            "y": 15,
+            "z": 15
+          },
+          "facing": 5
+        },
+        {
+          "unitId": "s25J",
+          "role": "job",
+          "a": {
+            "x": 4,
+            "y": 16,
+            "z": 14
+          },
+          "b": {
+            "x": 4,
+            "y": 16,
+            "z": 15
+          },
+          "facing": 5
+        }
+      ]
+    },
+    {
+      "bayNumber": 26,
+      "stallId": "retail_island_a_east_01",
+      "units": [
+        {
+          "unitId": "s26A",
+          "role": "market1",
+          "a": {
+            "x": 17,
+            "y": 13,
+            "z": 4
+          },
+          "b": {
+            "x": 18,
+            "y": 13,
+            "z": 4
+          },
+          "facing": 3
+        },
+        {
+          "unitId": "s26B",
+          "role": "market2",
+          "a": {
+            "x": 17,
+            "y": 14,
+            "z": 4
+          },
+          "b": {
+            "x": 18,
+            "y": 14,
+            "z": 4
+          },
+          "facing": 3
+        },
+        {
+          "unitId": "s26C",
+          "role": "market3",
+          "a": {
+            "x": 17,
+            "y": 15,
+            "z": 4
+          },
+          "b": {
+            "x": 18,
+            "y": 15,
+            "z": 4
+          },
+          "facing": 3
+        },
+        {
+          "unitId": "s26J",
+          "role": "job",
+          "a": {
+            "x": 17,
+            "y": 16,
+            "z": 4
+          },
+          "b": {
+            "x": 18,
+            "y": 16,
+            "z": 4
+          },
+          "facing": 3
+        }
+      ]
+    },
+    {
+      "bayNumber": 27,
+      "stallId": "retail_island_a_east_02",
+      "units": [
+        {
+          "unitId": "s27A",
+          "role": "market1",
+          "a": {
+            "x": 22,
+            "y": 13,
+            "z": 5
+          },
+          "b": {
+            "x": 23,
+            "y": 13,
+            "z": 5
+          },
+          "facing": 2
+        },
+        {
+          "unitId": "s27B",
+          "role": "market2",
+          "a": {
+            "x": 22,
+            "y": 14,
+            "z": 5
+          },
+          "b": {
+            "x": 23,
+            "y": 14,
+            "z": 5
+          },
+          "facing": 2
+        },
+        {
+          "unitId": "s27C",
+          "role": "market3",
+          "a": {
+            "x": 22,
+            "y": 15,
+            "z": 5
+          },
+          "b": {
+            "x": 23,
+            "y": 15,
+            "z": 5
+          },
+          "facing": 2
+        },
+        {
+          "unitId": "s27J",
+          "role": "job",
+          "a": {
+            "x": 22,
+            "y": 16,
+            "z": 5
+          },
+          "b": {
+            "x": 23,
+            "y": 16,
+            "z": 5
+          },
+          "facing": 2
+        }
+      ]
+    },
+    {
+      "bayNumber": 28,
+      "stallId": "retail_island_a_east_03",
+      "units": [
+        {
+          "unitId": "s28A",
+          "role": "market1",
+          "a": {
+            "x": 25,
+            "y": 13,
+            "z": 5
+          },
+          "b": {
+            "x": 25,
+            "y": 13,
+            "z": 6
+          },
+          "facing": 4
+        },
+        {
+          "unitId": "s28B",
+          "role": "market2",
+          "a": {
+            "x": 25,
+            "y": 14,
+            "z": 5
+          },
+          "b": {
+            "x": 25,
+            "y": 14,
+            "z": 6
+          },
+          "facing": 4
+        },
+        {
+          "unitId": "s28C",
+          "role": "market3",
+          "a": {
+            "x": 25,
+            "y": 15,
+            "z": 5
+          },
+          "b": {
+            "x": 25,
+            "y": 15,
+            "z": 6
+          },
+          "facing": 4
+        },
+        {
+          "unitId": "s28J",
+          "role": "job",
+          "a": {
+            "x": 25,
+            "y": 16,
+            "z": 5
+          },
+          "b": {
+            "x": 25,
+            "y": 16,
+            "z": 6
+          },
+          "facing": 4
+        }
+      ]
+    },
+    {
+      "bayNumber": 29,
+      "stallId": "retail_island_a_east_04",
+      "units": [
+        {
+          "unitId": "s29A",
+          "role": "market1",
+          "a": {
+            "x": 27,
+            "y": 13,
+            "z": 6
+          },
+          "b": {
+            "x": 27,
+            "y": 13,
+            "z": 7
+          },
+          "facing": 4
+        },
+        {
+          "unitId": "s29B",
+          "role": "market2",
+          "a": {
+            "x": 27,
+            "y": 14,
+            "z": 6
+          },
+          "b": {
+            "x": 27,
+            "y": 14,
+            "z": 7
+          },
+          "facing": 4
+        },
+        {
+          "unitId": "s29C",
+          "role": "market3",
+          "a": {
+            "x": 27,
+            "y": 15,
+            "z": 6
+          },
+          "b": {
+            "x": 27,
+            "y": 15,
+            "z": 7
+          },
+          "facing": 4
+        },
+        {
+          "unitId": "s29J",
+          "role": "job",
+          "a": {
+            "x": 27,
+            "y": 16,
+            "z": 6
+          },
+          "b": {
+            "x": 27,
+            "y": 16,
+            "z": 7
+          },
+          "facing": 4
+        }
+      ]
+    },
+    {
+      "bayNumber": 30,
+      "stallId": "retail_island_a_east_05",
+      "units": [
+        {
+          "unitId": "s30A",
+          "role": "market1",
+          "a": {
+            "x": 27,
+            "y": 13,
+            "z": 9
+          },
+          "b": {
+            "x": 27,
+            "y": 13,
+            "z": 10
+          },
+          "facing": 4
+        },
+        {
+          "unitId": "s30B",
+          "role": "market2",
+          "a": {
+            "x": 27,
+            "y": 14,
+            "z": 9
+          },
+          "b": {
+            "x": 27,
+            "y": 14,
+            "z": 10
+          },
+          "facing": 4
+        },
+        {
+          "unitId": "s30C",
+          "role": "market3",
+          "a": {
+            "x": 27,
+            "y": 15,
+            "z": 9
+          },
+          "b": {
+            "x": 27,
+            "y": 15,
+            "z": 10
+          },
+          "facing": 4
+        },
+        {
+          "unitId": "s30J",
+          "role": "job",
+          "a": {
+            "x": 27,
+            "y": 16,
+            "z": 9
+          },
+          "b": {
+            "x": 27,
+            "y": 16,
+            "z": 10
+          },
+          "facing": 4
+        }
+      ]
+    },
+    {
+      "bayNumber": 31,
+      "stallId": "retail_island_b_west_01",
+      "units": [
+        {
+          "unitId": "s31A",
+          "role": "market1",
+          "a": {
+            "x": 27,
+            "y": 13,
+            "z": 12
+          },
+          "b": {
+            "x": 27,
+            "y": 13,
+            "z": 13
+          },
+          "facing": 4
+        },
+        {
+          "unitId": "s31B",
+          "role": "market2",
+          "a": {
+            "x": 27,
+            "y": 14,
+            "z": 12
+          },
+          "b": {
+            "x": 27,
+            "y": 14,
+            "z": 13
+          },
+          "facing": 4
+        },
+        {
+          "unitId": "s31C",
+          "role": "market3",
+          "a": {
+            "x": 27,
+            "y": 15,
+            "z": 12
+          },
+          "b": {
+            "x": 27,
+            "y": 15,
+            "z": 13
+          },
+          "facing": 4
+        },
+        {
+          "unitId": "s31J",
+          "role": "job",
+          "a": {
+            "x": 27,
+            "y": 16,
+            "z": 12
+          },
+          "b": {
+            "x": 27,
+            "y": 16,
+            "z": 13
+          },
+          "facing": 4
+        }
+      ]
+    },
+    {
+      "bayNumber": 32,
+      "stallId": "retail_island_b_west_02",
+      "units": [
+        {
+          "unitId": "s32A",
+          "role": "market1",
+          "a": {
+            "x": 27,
+            "y": 13,
+            "z": 15
+          },
+          "b": {
+            "x": 27,
+            "y": 13,
+            "z": 16
+          },
+          "facing": 4
+        },
+        {
+          "unitId": "s32B",
+          "role": "market2",
+          "a": {
+            "x": 27,
+            "y": 14,
+            "z": 15
+          },
+          "b": {
+            "x": 27,
+            "y": 14,
+            "z": 16
+          },
+          "facing": 4
+        },
+        {
+          "unitId": "s32C",
+          "role": "market3",
+          "a": {
+            "x": 27,
+            "y": 15,
+            "z": 15
+          },
+          "b": {
+            "x": 27,
+            "y": 15,
+            "z": 16
+          },
+          "facing": 4
+        },
+        {
+          "unitId": "s32J",
+          "role": "job",
+          "a": {
+            "x": 27,
+            "y": 16,
+            "z": 15
+          },
+          "b": {
+            "x": 27,
+            "y": 16,
+            "z": 16
+          },
+          "facing": 4
+        }
+      ]
+    },
+    {
+      "bayNumber": 33,
+      "stallId": "retail_island_b_west_03",
+      "units": [
+        {
+          "unitId": "s33A",
+          "role": "market1",
+          "a": {
+            "x": 27,
+            "y": 13,
+            "z": 18
+          },
+          "b": {
+            "x": 27,
+            "y": 13,
+            "z": 19
+          },
+          "facing": 4
+        },
+        {
+          "unitId": "s33B",
+          "role": "market2",
+          "a": {
+            "x": 27,
+            "y": 14,
+            "z": 18
+          },
+          "b": {
+            "x": 27,
+            "y": 14,
+            "z": 19
+          },
+          "facing": 4
+        },
+        {
+          "unitId": "s33C",
+          "role": "market3",
+          "a": {
+            "x": 27,
+            "y": 15,
+            "z": 18
+          },
+          "b": {
+            "x": 27,
+            "y": 15,
+            "z": 19
+          },
+          "facing": 4
+        },
+        {
+          "unitId": "s33J",
+          "role": "job",
+          "a": {
+            "x": 27,
+            "y": 16,
+            "z": 18
+          },
+          "b": {
+            "x": 27,
+            "y": 16,
+            "z": 19
+          },
+          "facing": 4
+        }
+      ]
+    },
+    {
+      "bayNumber": 34,
+      "stallId": "retail_island_b_west_04",
+      "units": [
+        {
+          "unitId": "s34A",
+          "role": "market1",
+          "a": {
+            "x": 27,
+            "y": 13,
+            "z": 21
+          },
+          "b": {
+            "x": 27,
+            "y": 13,
+            "z": 22
+          },
+          "facing": 4
+        },
+        {
+          "unitId": "s34B",
+          "role": "market2",
+          "a": {
+            "x": 27,
+            "y": 14,
+            "z": 21
+          },
+          "b": {
+            "x": 27,
+            "y": 14,
+            "z": 22
+          },
+          "facing": 4
+        },
+        {
+          "unitId": "s34C",
+          "role": "market3",
+          "a": {
+            "x": 27,
+            "y": 15,
+            "z": 21
+          },
+          "b": {
+            "x": 27,
+            "y": 15,
+            "z": 22
+          },
+          "facing": 4
+        },
+        {
+          "unitId": "s34J",
+          "role": "job",
+          "a": {
+            "x": 27,
+            "y": 16,
+            "z": 21
+          },
+          "b": {
+            "x": 27,
+            "y": 16,
+            "z": 22
+          },
+          "facing": 4
+        }
+      ]
+    },
+    {
+      "bayNumber": 35,
+      "stallId": "retail_island_b_west_05",
+      "units": [
+        {
+          "unitId": "s35A",
+          "role": "market1",
+          "a": {
+            "x": 27,
+            "y": 13,
+            "z": 24
+          },
+          "b": {
+            "x": 27,
+            "y": 13,
+            "z": 25
+          },
+          "facing": 4
+        },
+        {
+          "unitId": "s35B",
+          "role": "market2",
+          "a": {
+            "x": 27,
+            "y": 14,
+            "z": 24
+          },
+          "b": {
+            "x": 27,
+            "y": 14,
+            "z": 25
+          },
+          "facing": 4
+        },
+        {
+          "unitId": "s35C",
+          "role": "market3",
+          "a": {
+            "x": 27,
+            "y": 15,
+            "z": 24
+          },
+          "b": {
+            "x": 27,
+            "y": 15,
+            "z": 25
+          },
+          "facing": 4
+        },
+        {
+          "unitId": "s35J",
+          "role": "job",
+          "a": {
+            "x": 27,
+            "y": 16,
+            "z": 24
+          },
+          "b": {
+            "x": 27,
+            "y": 16,
+            "z": 25
+          },
+          "facing": 4
+        }
+      ]
+    },
+    {
+      "bayNumber": 36,
+      "stallId": "retail_island_b_east_01",
+      "units": [
+        {
+          "unitId": "s36A",
+          "role": "market1",
+          "a": {
+            "x": 16,
+            "y": 13,
+            "z": 6
+          },
+          "b": {
+            "x": 17,
+            "y": 13,
+            "z": 6
+          },
+          "facing": 2
+        },
+        {
+          "unitId": "s36B",
+          "role": "market2",
+          "a": {
+            "x": 16,
+            "y": 14,
+            "z": 6
+          },
+          "b": {
+            "x": 17,
+            "y": 14,
+            "z": 6
+          },
+          "facing": 2
+        },
+        {
+          "unitId": "s36C",
+          "role": "market3",
+          "a": {
+            "x": 16,
+            "y": 15,
+            "z": 6
+          },
+          "b": {
+            "x": 17,
+            "y": 15,
+            "z": 6
+          },
+          "facing": 2
+        },
+        {
+          "unitId": "s36J",
+          "role": "job",
+          "a": {
+            "x": 16,
+            "y": 16,
+            "z": 6
+          },
+          "b": {
+            "x": 17,
+            "y": 16,
+            "z": 6
+          },
+          "facing": 2
+        }
+      ]
+    },
+    {
+      "bayNumber": 37,
+      "stallId": "retail_island_b_east_02",
+      "units": [
+        {
+          "unitId": "s37A",
+          "role": "market1",
+          "a": {
+            "x": 19,
+            "y": 13,
+            "z": 6
+          },
+          "b": {
+            "x": 19,
+            "y": 13,
+            "z": 7
+          },
+          "facing": 4
+        },
+        {
+          "unitId": "s37B",
+          "role": "market2",
+          "a": {
+            "x": 19,
+            "y": 14,
+            "z": 6
+          },
+          "b": {
+            "x": 19,
+            "y": 14,
+            "z": 7
+          },
+          "facing": 4
+        },
+        {
+          "unitId": "s37C",
+          "role": "market3",
+          "a": {
+            "x": 19,
+            "y": 15,
+            "z": 6
+          },
+          "b": {
+            "x": 19,
+            "y": 15,
+            "z": 7
+          },
+          "facing": 4
+        },
+        {
+          "unitId": "s37J",
+          "role": "job",
+          "a": {
+            "x": 19,
+            "y": 16,
+            "z": 6
+          },
+          "b": {
+            "x": 19,
+            "y": 16,
+            "z": 7
+          },
+          "facing": 4
+        }
+      ]
+    },
+    {
+      "bayNumber": 38,
+      "stallId": "retail_island_b_east_03",
+      "units": [
+        {
+          "unitId": "s38A",
+          "role": "market1",
+          "a": {
+            "x": 23,
+            "y": 13,
+            "z": 7
+          },
+          "b": {
+            "x": 23,
+            "y": 13,
+            "z": 8
+          },
+          "facing": 5
+        },
+        {
+          "unitId": "s38B",
+          "role": "market2",
+          "a": {
+            "x": 23,
+            "y": 14,
+            "z": 7
+          },
+          "b": {
+            "x": 23,
+            "y": 14,
+            "z": 8
+          },
+          "facing": 5
+        },
+        {
+          "unitId": "s38C",
+          "role": "market3",
+          "a": {
+            "x": 23,
+            "y": 15,
+            "z": 7
+          },
+          "b": {
+            "x": 23,
+            "y": 15,
+            "z": 8
+          },
+          "facing": 5
+        },
+        {
+          "unitId": "s38J",
+          "role": "job",
+          "a": {
+            "x": 23,
+            "y": 16,
+            "z": 7
+          },
+          "b": {
+            "x": 23,
+            "y": 16,
+            "z": 8
+          },
+          "facing": 5
+        }
+      ]
+    },
+    {
+      "bayNumber": 39,
+      "stallId": "retail_island_b_east_04",
+      "units": [
+        {
+          "unitId": "s39A",
+          "role": "market1",
+          "a": {
+            "x": 25,
+            "y": 13,
+            "z": 8
+          },
+          "b": {
+            "x": 25,
+            "y": 13,
+            "z": 9
+          },
+          "facing": 4
+        },
+        {
+          "unitId": "s39B",
+          "role": "market2",
+          "a": {
+            "x": 25,
+            "y": 14,
+            "z": 8
+          },
+          "b": {
+            "x": 25,
+            "y": 14,
+            "z": 9
+          },
+          "facing": 4
+        },
+        {
+          "unitId": "s39C",
+          "role": "market3",
+          "a": {
+            "x": 25,
+            "y": 15,
+            "z": 8
+          },
+          "b": {
+            "x": 25,
+            "y": 15,
+            "z": 9
+          },
+          "facing": 4
+        },
+        {
+          "unitId": "s39J",
+          "role": "job",
+          "a": {
+            "x": 25,
+            "y": 16,
+            "z": 8
+          },
+          "b": {
+            "x": 25,
+            "y": 16,
+            "z": 9
+          },
+          "facing": 4
+        }
+      ]
+    },
+    {
+      "bayNumber": 40,
+      "stallId": "retail_island_b_east_05",
+      "units": [
+        {
+          "unitId": "s40A",
+          "role": "market1",
+          "a": {
+            "x": 25,
+            "y": 13,
+            "z": 19
+          },
+          "b": {
+            "x": 25,
+            "y": 13,
+            "z": 20
+          },
+          "facing": 4
+        },
+        {
+          "unitId": "s40B",
+          "role": "market2",
+          "a": {
+            "x": 25,
+            "y": 14,
+            "z": 19
+          },
+          "b": {
+            "x": 25,
+            "y": 14,
+            "z": 20
+          },
+          "facing": 4
+        },
+        {
+          "unitId": "s40C",
+          "role": "market3",
+          "a": {
+            "x": 25,
+            "y": 15,
+            "z": 19
+          },
+          "b": {
+            "x": 25,
+            "y": 15,
+            "z": 20
+          },
+          "facing": 4
+        },
+        {
+          "unitId": "s40J",
+          "role": "job",
+          "a": {
+            "x": 25,
+            "y": 16,
+            "z": 19
+          },
+          "b": {
+            "x": 25,
+            "y": 16,
+            "z": 20
+          },
+          "facing": 4
+        }
+      ]
+    }
+  ],
+  "additionalSlots": [
+    {
+      "slotId": "island_a_west_01",
+      "x": 10,
+      "y": 1,
+      "z": 18,
+      "facing": "west"
+    },
+    {
+      "slotId": "island_a_west_02",
+      "x": 10,
+      "y": 1,
+      "z": 19,
+      "facing": "west"
+    },
+    {
+      "slotId": "island_a_west_03",
+      "x": 10,
+      "y": 1,
+      "z": 20,
+      "facing": "west"
+    },
+    {
+      "slotId": "island_a_west_04",
+      "x": 10,
+      "y": 1,
+      "z": 21,
+      "facing": "west"
+    },
+    {
+      "slotId": "island_a_west_05",
+      "x": 10,
+      "y": 1,
+      "z": 22,
+      "facing": "west"
+    },
+    {
+      "slotId": "island_a_east_01",
+      "x": 11,
+      "y": 1,
+      "z": 18,
+      "facing": "east"
+    },
+    {
+      "slotId": "island_a_east_02",
+      "x": 11,
+      "y": 1,
+      "z": 19,
+      "facing": "east"
+    },
+    {
+      "slotId": "island_a_east_03",
+      "x": 11,
+      "y": 1,
+      "z": 20,
+      "facing": "east"
+    },
+    {
+      "slotId": "island_a_east_04",
+      "x": 11,
+      "y": 1,
+      "z": 21,
+      "facing": "east"
+    },
+    {
+      "slotId": "island_a_east_05",
+      "x": 11,
+      "y": 1,
+      "z": 22,
+      "facing": "east"
+    },
+    {
+      "slotId": "island_b_west_01",
+      "x": 23,
+      "y": 1,
+      "z": 18,
+      "facing": "west"
+    },
+    {
+      "slotId": "island_b_west_02",
+      "x": 23,
+      "y": 1,
+      "z": 19,
+      "facing": "west"
+    },
+    {
+      "slotId": "island_b_west_03",
+      "x": 23,
+      "y": 1,
+      "z": 20,
+      "facing": "west"
+    },
+    {
+      "slotId": "island_b_west_04",
+      "x": 23,
+      "y": 1,
+      "z": 21,
+      "facing": "west"
+    },
+    {
+      "slotId": "island_b_west_05",
+      "x": 23,
+      "y": 1,
+      "z": 22,
+      "facing": "west"
+    },
+    {
+      "slotId": "island_b_east_01",
+      "x": 24,
+      "y": 1,
+      "z": 18,
+      "facing": "east"
+    },
+    {
+      "slotId": "island_b_east_02",
+      "x": 24,
+      "y": 1,
+      "z": 19,
+      "facing": "east"
+    },
+    {
+      "slotId": "island_b_east_03",
+      "x": 24,
+      "y": 1,
+      "z": 20,
+      "facing": "east"
+    },
+    {
+      "slotId": "island_b_east_04",
+      "x": 24,
+      "y": 1,
+      "z": 21,
+      "facing": "east"
+    },
+    {
+      "slotId": "island_b_east_05",
+      "x": 24,
+      "y": 1,
+      "z": 22,
+      "facing": "east"
+    }
+  ],
+  "totalPairs": 160,
+  "marketPairs": 120,
+  "requestPairs": 40,
+  "allOriginalWalkingComponentsPreserved": true,
+  "allApproachesClear": true,
+  "native160PairingQualified": false
+}

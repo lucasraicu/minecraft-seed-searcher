@@ -1,0 +1,105 @@
+{
+  "status": "PASS",
+  "run_id": "0cd45ecbcbf0",
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "native-civic-bank-template-v1",
+    "status": "PASS",
+    "checks": {
+      "nativeTemplateAndColdReplay": true,
+      "nativeTownHostileAndPassivePolicy": true,
+      "nativeRemodeledBankBoardsFiveTellers": true,
+      "nativeGroundedAssetsPlaced": true,
+      "nativeGroundedAssetsAvailable": true
+    },
+    "errors": [],
+    "clientTested": false,
+    "fullArenaQualified": false,
+    "zones": [
+      {
+        "id": "civic:town",
+        "kind": "town",
+        "name": "Central Town",
+        "dimension": "minecraft:overworld",
+        "min": {
+          "x": 112,
+          "y": -64,
+          "z": 112
+        },
+        "max": {
+          "x": 140,
+          "y": 319,
+          "z": 140
+        },
+        "fixtures": []
+      }
+    ]
+  },
+  "errors": [],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 13.77,
+    "cumulative_sec": 6026.45,
+    "cap_sec": 6857.79,
+    "exceeded": false,
+    "campaign_id": "framework-1.26.60.6-migration-v1"
+  },
+  "image": "bedrock-verification-poc:1.26.60.6",
+  "imageMetadata": {
+    "name": "bedrock-verification-poc:1.26.60.6",
+    "id": "sha256:83500bb2c4b8cbd7a1a796fa3ae88b82a3e88264b3ec38973059c594328c64a2",
+    "prefix_verified": true
+  },
+  "bundleSha256": "ca9a934986471f659e648ccd9ceec53305dc1326237d7d7581062203b916f93d",
+  "frozenInputs": {
+    "server-addons/economy/src/core/financial_state.ts": "dbceae00997d4ac3eaad6376143c6224386a689197341b93621b8cc5ec0db451",
+    "server-addons/economy/src/core/lottery_schedule.ts": "c633dc61f85e50e0ce11d2f3254007910c83e8b5ed3695c0485b62f21935b8cb",
+    "server-addons/economy/src/core/auction_calendar.ts": "1f07ea4a020b9968ecdc6283e12312ed3ad033c157a0577737a5ca4bc8973fdb",
+    "server-addons/economy/src/core/ledger.ts": "26aed716e698657ae40773d1f3ce65f0e529a2123877a964314329cf3378585d",
+    "server-addons/economy/src/core/types.ts": "022610c9dc5b6ba1ba2feb67a54f0a96535d182ed31b34f1ba9e0043cfab08f6",
+    "server-addons/economy/src/core/locks.ts": "9dd8de959521a8e2bf64957c0194f2a0a7ed4a860ef2f59e3ec9335c5b8e2cea",
+    "server-addons/economy/src/core/ports.ts": "51adf01fca43d9c8919d6f3b098da2e57cf21cd07311cbae70ad7acc6ecdda85",
+    "server-addons/economy/src/core/cow_runtime.mjs": "214e4a913926a2543b390a20e9eda5f5422193cb0bdf0f0d38e4789dca25f85e",
+    "server-addons/economy/src/core/cow_storage.ts": "d8dd90862734e150eeb8888b6e7d72a28aa1375b7910e39be356409b32263dfe",
+    "server-addons/economy/src/core/sale_receipts.ts": "ae91778388d4113d9e9e32b641a45639c25729de1e0f21900381a101b7e4f2a6",
+    "server-addons/economy/src/core/storage.ts": "6b5a37b909ce89823cc8547d71f360479b1db8ff679c9952e813c8998a178ba7",
+    "server-addons/economy/src/core/fee_policy.ts": "0148bda4b6053773b30b2e2a9a4cbac2a4f391c66b3fceceab28b1a2cd1f63ad",
+    "server-addons/economy/src/core/fee_router.ts": "74fb186d5ce1fadcaf9e48487ca46d6aed1e5a77cf26a5b3d1aebdd7f9edee8d",
+    "server-addons/economy/src/core/engine.ts": "0484fca5d02d8af54968c05d71cc5863df572700bad228cbe521083df256b9fd",
+    "server-addons/economy/src/core/financial_gateway.ts": "ee7d81ca7dc05c3fab44539c1b7f176afaeabe34d2578087ea472fbc81008977",
+    "server-addons/economy/src/core/template_shop.ts": "e90b1a10c38a423e83a7ebacdd20c6c11dc2e3ae97e5ac0fe1d558cf94aaaee9",
+    "server-addons/economy/src/runtime/storage.ts": "2e5e0a25f68154c342e560c76c3dcae98ad0faed63eee49d53c9416dc4f4e094",
+    "server-addons/economy/src/runtime/inventory.ts": "10a1dff21e23d7c295044aff4db02248a2114905d4b538451317e43e1b04d82d",
+    "server-addons/economy/src/gameplay/template_shop_ui.ts": "9e3e99f225b653672f056d7b2f433fb5f37ccf31ee42db01a34d325aa857dc48",
+    "server-addons/economy/src/runtime/civic_zones.ts": "15a76cd2c1ec8ffe38c0ed66e9af531bed48c65af711ec5976fe44ab26e0b3bc",
+    "server-addons/economy/src/runtime/hud_notice.ts": "be13ee1b97b3ee9116976772a49b897c3bc59d8f2ff718ff7340b29fc4e9561a",
+    "server-addons/economy/src/runtime/layout.ts": "506b9846836864517ee3fb58ffbe8ee6d98e7b9d16e50883c5e1a2f9325698a7",
+    "server-addons/economy/src/gameplay/bank_entry.ts": "6f252ea2942c55c506f0d86aa053d644a5fd4a01c51b58c8f15ffc0d57871728",
+    "server-addons/economy/src/gameplay/civic_guard.ts": "2b77be20b7e221bbd55ddb68670a845a7172befb98934b580e3fedbacc9ff037",
+    "server-addons/economy/src/runtime/bank_presentation.ts": "a54129dfb4b8cb0a03ce15c5daae2d35c231f846b72c71afd8a11e18d29b93b4",
+    "server-addons/economy/src/runtime/bank_protection_bridge.ts": "fd3aa019bf69c1fe227c4d0422868446c6e56efe91bc12f6a3903fb64598db41",
+    "server-addons/economy/src/runtime/bank_access_policy.ts": "fb3a8cad7ccd0592484292b5d15d449209b25aacd29ef05bff57caca22124ded",
+    "server-addons/economy/src/runtime/item_fingerprint.ts": "84fbd800575dd6395c764ffe73dfb22ff8fca1d319663e8515f94e47cdd6e5a3",
+    "server-addons/economy/src/core/registered_storage.ts": "25fb79faaac0ccabdd89c143a69e5097a021c96a9ae39d8801a37780c379c348",
+    "server-addons/economy/src/core/player_storage_columns.ts": "a9f36d101655cf13247a02b5f221bf995e196752e2e3ae9d518895ff1dd61161",
+    "server-addons/economy/src/runtime/player_columns.ts": "23f3aaae49e90de004f2e71611285dbbac2131b3516fc0ac9d95330f3ee2bcc8",
+    "server-addons/economy/src/runtime/bank_storage.ts": "77c5d8ae893bdd27f15bf520cecc07d70aab63201d90ca4a3dabe758d6a9a460",
+    "server-addons/economy/src/runtime/bank.ts": "efae9522f90338307a025ce931de196515a4bc1b9f2ce7d9072f7f627aefb365",
+    "reviews/bank-runtime-integration-2026-10-28/native_probe.ts": "e2e7d38dcfb58b792a4f4a35bdd253533c3e29c2edbced3e60c945757d2f0ffd"
+  },
+  "phase": "civic",
+  "pairedBackupPath": null,
+  "restoredBackupPath": null,
+  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/migration-2660-civic-de898a53",
+  "clientTested": false,
+  "coordinatorSha256": "f2a137c5c1671936b584851096b2eaf790b206f4d4e15ff9d8d410edeac1aef5",
+  "harnessSha256": "5148916134f94dbb22e714281aaf549d278bbc5ab6efd9d1dc940bdc620829bc",
+  "validatorSha256": "10c69a015f8a8498dd82224299964f96382b2238db0b8d02ec12ec77f002f149",
+  "backupHelperSha256": "536cf2c840f31aa87d4a8fa301c143fdda9d84abfa3d0eab39c1aa86ef854037"
+}
