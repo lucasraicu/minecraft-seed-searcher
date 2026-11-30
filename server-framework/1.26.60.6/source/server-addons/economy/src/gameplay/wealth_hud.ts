@@ -1,25 +1,18 @@
 import { ScriptEventSource, system, world, type Player } from "@minecraft/server";
 import type { EconomyPlatform } from "./types.js";
-import {reserveHudNotice,hudNoticeActive,retainHudNotices} from '../runtime/hud_notice.js';
+import {applyHudNoticeMessage,hudNoticeActive,parseHudNoticeMessage,retainHudNotices} from '../runtime/hud_notice.js';
 
 /** Other packs reserve the action bar briefly while displaying a notice. */
 export const HUD_NOTICE_EVENT = "economy:hud_notice";
 const REFRESH_TICKS = 40;
-const MAX_NOTICE_TICKS = 100;
 
 export function installWealthHud(platform: EconomyPlatform): void {
   system.afterEvents.scriptEventReceive.subscribe((event) => {
     if (event.id !== HUD_NOTICE_EVENT || event.sourceType !== ScriptEventSource.Server) return;
-    if (event.message.length > 512) return;
-    try {
-      const data = JSON.parse(event.message) as { player?: unknown; ticks?: unknown };
-      if (typeof data.player !== "string" || !Number.isInteger(data.ticks) ||
-          typeof data.ticks !== "number" || data.ticks < 1 || data.ticks > MAX_NOTICE_TICKS) return;
-      if (!world.getAllPlayers().some((player) => player.id === data.player)) return;
-      reserveHudNotice(data.player,data.ticks);
-    } catch {
-      // Invalid notices do not change the display or player balances.
-    }
+    const message = parseHudNoticeMessage(event.message);
+    // Invalid notices do not change the display or player balances.
+    if (!message || !world.getAllPlayers().some((player) => player.id === message.player)) return;
+    applyHudNoticeMessage(message);
   });
 
   system.runInterval(() => {

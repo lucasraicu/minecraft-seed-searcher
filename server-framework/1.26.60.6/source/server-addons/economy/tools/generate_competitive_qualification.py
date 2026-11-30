@@ -48,14 +48,24 @@ ARTIFACTS={
 COMMON=tuple(PREFIX+'src/'+name for name in ('core/engine.ts','core/types.ts','core/storage.ts','core/financial_gateway.ts'))+GATE_GENERATORS
 FUNCTIONS={'arenaHeight':'isNativeArenaHeightMoveQualified','shelf':'isNativeShelfDisplayQualified','catalog':'isNativeCatalogQualified','cache':'isNativeHuntingCacheQualified','staffReserve':'isNativeStaffReserveQualified','practice':'isNativePracticeQualified','policy':'isNativeCompetitivePolicyQualified'}
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
+def registered_native_images(version_root):
+ """Image ids whose native results are acceptable: every registered machine profile
+ (runtime/native_profile.py), or the single runtime/IMAGE.json pin in older trees."""
+ module_path=version_root/'runtime/native_profile.py'
+ if module_path.is_file():
+  import importlib.util
+  spec=importlib.util.spec_from_file_location('native_profile_gate',module_path)
+  module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+  return module.registered_image_ids(version_root)
+ return {json.loads((version_root/'runtime/IMAGE.json').read_text())['id']}
+
 def read_result(path,version,economy_dir=None):
  result=json.loads(path.read_text())
  if not isinstance(result,dict):raise ValueError('Native result must be an object')
  receipt=result.get('receipt')
  if result.get('status')!='PASS' or result.get('errors')!=[] or not isinstance(receipt,dict) or receipt.get('status')!='PASS' or receipt.get('probe')!='competitive-integrated-v1':raise ValueError('Integrated native receipt is missing or failed')
- image=json.loads((version/'runtime/IMAGE.json').read_text())
  pinned=result.get('imagePinned')
- if not isinstance(pinned,dict) or pinned.get('id')!=image['id']:raise ValueError('Pinned native engine changed')
+ if not isinstance(pinned,dict) or pinned.get('id') not in registered_native_images(version):raise ValueError('Pinned native engine changed')
  inputs=result.get('inputs');staged=result.get('stagedPackHashes')
  if not isinstance(inputs,dict) or not inputs or not isinstance(staged,dict) or not staged or any(not isinstance(name,str) or Path(name).is_absolute() or '..' in Path(name).parts or not name.startswith(PACK_ROOTS) or not isinstance(digest,str) or not re.fullmatch('[a-f0-9]{64}',digest) for name,digest in staged.items()) or not all(any(name.startswith(root) for name in staged) for root in PACK_ROOTS):raise ValueError('Actual native source or paired pack hashes missing')
  for name,digest in inputs.items():

@@ -623,3 +623,7 @@ export class BlockPermutation {
   static resolve(typeId:string,states:Record<string,string|number|boolean>={}) {return new BlockPermutation(typeId,states);}
   getState(name:string):string|number|boolean|undefined {return this.states[name];}
 }
+
+/** Volume used by Dimension.getBlocks; the test dimension decides what it contains. */
+export class BlockVolume { constructor(public from: any, public to: any) {} }
+export enum SignSide { Back = 'Back', Front = 'Front' }

@@ -243,8 +243,9 @@ describe("Stall Upgrade Authorization - Gameplay UI Flows", () => {
     const { player, messages } = createFakePlayer({ x: 0, y: 0, z: 0 });
     const { platform, stall, account, calls } = createFakePlatform({ initialTier: 5, initialCoins: 100 });
 
-    // Step 1: Owner menu selection: button index 3 is Upgrade Capacity
-    queueResponse({ canceled: false, selection: 3 });
+    // Step 1: Owner menu → Stall settings → Upgrade
+    queueResponse({ canceled: false, selection: 3 }); // Stall settings
+    queueResponse({ canceled: false, selection: 1 }); // Upgrade
     // Step 2: Confirmation modal: button1 (selection 0) is Upgrade
     queueResponse({ canceled: false, selection: 0 });
 
@@ -265,7 +266,8 @@ describe("Stall Upgrade Authorization - Gameplay UI Flows", () => {
     const { player, messages } = createFakePlayer({ x: 0, y: 0, z: 0 });
     const { platform, stall, account, calls } = createFakePlatform({ initialTier: 10, initialCoins: 100 });
 
-    queueResponse({ canceled: false, selection: 3 });
+    queueResponse({ canceled: false, selection: 3 }); // Stall settings
+    queueResponse({ canceled: false, selection: 1 }); // Upgrade
     queueResponse({ canceled: false, selection: 0 });
 
     await handleStallInteraction(player, {} as any, platform);
@@ -285,13 +287,21 @@ describe("Stall Upgrade Authorization - Gameplay UI Flows", () => {
 
     // Selection 3 at tier 20 is Abandon Stall (since Upgrade is omitted!)
     // Queue cancel on the Abandon confirmation so nothing happens
-    queueResponse({ canceled: false, selection: 3 }); // Clicks Abandon
-    queueResponse({ canceled: false, selection: 1 }); // Clicks Cancel on abandon
+    // Main menu → Stall settings; at tier 20 settings are Rename, Pack, Offers, Abandon.
+    const shown: any[] = [];
+    const original = ActionFormData.prototype.show;
+    ActionFormData.prototype.show = async function (p: any) { shown.push(this); return original.call(this, p); };
+    queueResponse({ canceled: false, selection: 3 }); // Stall settings
+    queueResponse({ canceled: false, selection: 3 }); // Abandon stall
+    queueResponse({ canceled: false, selection: 1 }); // Cancel on abandon
 
     await handleStallInteraction(player, {} as any, platform);
 
-    // upgradeStall must NOT have been called!
+    ActionFormData.prototype.show = original;
+    // upgradeStall must NOT have been called, and settings offer no upgrade at max tier.
     assert.equal(calls.upgradeStall.length, 0);
+    assert.equal(shown[1].buttons.some((b: any) => /Upgrade/.test(b.text)), false);
+    assert.match(shown[1].buttons[3].text, /Abandon stall/);
   });
 
   it("rejects upgrade when player walks away (>8 blocks) during confirmation", async () => {
@@ -299,7 +309,8 @@ describe("Stall Upgrade Authorization - Gameplay UI Flows", () => {
     const { player, messages } = createFakePlayer({ x: 0, y: 0, z: 0 });
     const { platform, stall, account, calls } = createFakePlatform({ initialTier: 5, initialCoins: 100 });
 
-    queueResponse({ canceled: false, selection: 3 });
+    queueResponse({ canceled: false, selection: 3 }); // Stall settings
+    queueResponse({ canceled: false, selection: 1 }); // Upgrade
     // Player walks 15 blocks away before clicking confirm!
     queueResponse(() => {
       player.location.x = 15;
@@ -319,7 +330,8 @@ describe("Stall Upgrade Authorization - Gameplay UI Flows", () => {
     const { player, messages } = createFakePlayer({ id: "acc_owner_1", x: 0, y: 0, z: 0 });
     const { platform, stall, account, calls } = createFakePlatform({ initialTier: 5, initialCoins: 100 });
 
-    queueResponse({ canceled: false, selection: 3 });
+    queueResponse({ canceled: false, selection: 3 }); // Stall settings
+    queueResponse({ canceled: false, selection: 1 }); // Upgrade
     // Player ID changes to imposter before confirming
     queueResponse(() => {
       player.id = "acc_imposter_99";
@@ -339,7 +351,8 @@ describe("Stall Upgrade Authorization - Gameplay UI Flows", () => {
     const { player, messages } = createFakePlayer({ x: 0, y: 0, z: 0 });
     const { platform, stall, account, calls, setCanMutate } = createFakePlatform({ initialTier: 5, initialCoins: 100 });
 
-    queueResponse({ canceled: false, selection: 3 });
+    queueResponse({ canceled: false, selection: 3 }); // Stall settings
+    queueResponse({ canceled: false, selection: 1 }); // Upgrade
     // Bank maintenance enabled while dialog is open
     queueResponse(() => {
       setCanMutate(false);
@@ -359,7 +372,8 @@ describe("Stall Upgrade Authorization - Gameplay UI Flows", () => {
     const { player, messages } = createFakePlayer({ x: 0, y: 0, z: 0 });
     const { platform, stall, account, calls } = createFakePlatform({ initialTier: 5, initialCoins: 100 });
 
-    queueResponse({ canceled: false, selection: 3 });
+    queueResponse({ canceled: false, selection: 3 }); // Stall settings
+    queueResponse({ canceled: false, selection: 1 }); // Upgrade
     // Drop card from inventory while dialog is open
     queueResponse(() => {
       player.getComponent = () => ({
@@ -381,7 +395,8 @@ describe("Stall Upgrade Authorization - Gameplay UI Flows", () => {
     const { player, messages } = createFakePlayer({ x: 0, y: 0, z: 0 });
     const { platform, stall, account, calls } = createFakePlatform({ initialTier: 5, initialCoins: 100 });
 
-    queueResponse({ canceled: false, selection: 3 });
+    queueResponse({ canceled: false, selection: 3 }); // Stall settings
+    queueResponse({ canceled: false, selection: 1 }); // Upgrade
     // Before player clicks confirm on the 5->10 dialog, another process upgrades the stall to 10!
     queueResponse(() => {
       stall.tier = 10;
@@ -403,7 +418,8 @@ describe("Stall Upgrade Authorization - Gameplay UI Flows", () => {
     const { player } = createFakePlayer({ x: 0, y: 0, z: 0 });
     const { platform, stall, account, calls } = createFakePlatform({ initialTier: 5, initialCoins: 100 });
 
-    queueResponse({ canceled: false, selection: 3 });
+    queueResponse({ canceled: false, selection: 3 }); // Stall settings
+    queueResponse({ canceled: false, selection: 1 }); // Upgrade
     // Selection 1 is Cancel
     queueResponse({ canceled: false, selection: 1 });
 
@@ -412,5 +428,23 @@ describe("Stall Upgrade Authorization - Gameplay UI Flows", () => {
     assert.equal(calls.upgradeStall.length, 0);
     assert.equal(stall.tier, 5);
     assert.equal(account.coins, 100);
+  });
+
+  it("Back from Stall settings returns to the stall menu instead of closing the flow", async () => {
+    formQueue.length = 0;
+    const { player } = createFakePlayer({ x: 0, y: 0, z: 0 });
+    const { platform, calls } = createFakePlatform({ initialTier: 5, initialCoins: 100 });
+    const titles: string[] = [];
+    const original = ActionFormData.prototype.show;
+    ActionFormData.prototype.show = async function (p: any) { titles.push((this as any).titleText); return original.call(this, p); };
+    queueResponse({ canceled: false, selection: 3 }); // Stall settings
+    queueResponse({ canceled: false, selection: 5 }); // Back (Rename, Upgrade, Pack, Offers, Abandon, Back)
+    queueResponse({ canceled: true });                // close the stall menu
+    try { await handleStallInteraction(player, {} as any, platform); }
+    finally { ActionFormData.prototype.show = original; }
+    assert.equal(titles.length, 3);
+    assert.match(titles[1], /Settings/);
+    assert.ok(titles[2] === titles[0], "the stall menu is shown again");
+    assert.equal(calls.upgradeStall.length, 0);
   });
 });

@@ -1,3 +1,4 @@
+import { hudClientPrelude } from '../helpers/hud_client_inline.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -542,7 +543,7 @@ export function createGraveBankModule({ world, system } = {}) {
   const strippedSource = rawSource.replace(/^\s*import\s+.*?;?\s*$/gm, '// [stripped import]');
 
   installGraveRecovery(context);
-  vm.runInContext(strippedSource, context);
+  vm.runInContext(hudClientPrelude() + strippedSource, context);
 
   return {
     context,

@@ -24,6 +24,8 @@ import {TeamService} from '../core/teams.js';
 import {eveningWindow} from '../core/competitive_policy.js';
 import {getVerifiedWealthRanking} from './verified_wealth_snapshot.js';
 import {showScreenNotice} from '../runtime/hud_notice.js';
+import {writeHudOnce} from '../runtime/hud_notice.js';
+import {WORDS,buildConfirm,menuTitle,paginate,showConfirm,showMenu,tone} from './ui/menu.js';
 import {openTeamsMenu,composeCompetitionIdentity} from './teams_ui.js';
 import {createStaffReserveService} from '../runtime/staff_reserve_bank.js';
 import type {StaffTreasuryReserve} from '../core/treasury_reserve.js';
@@ -451,7 +453,7 @@ export function installFinancialGameplay(platform:EconomyPlatform):void {
         if(attacker?.player.isValid){
           try{
             attacker.player.playSound('item.shield.block',{pitch:0.8,volume:0.5});
-            attacker.player.onScreenDisplay?.setActionBar('§7[Protected] Combat not authorized with this player.');
+            writeHudOnce(attacker.player,'§c[Protected] Combat not authorized with this player.§r',{priority:'critical',ticks:40});
           }catch{}
         }
       }
@@ -546,7 +548,7 @@ export function installFinancialGameplay(platform:EconomyPlatform):void {
       const text=(paused?'🧭 Hunting paused until midnight Chicago':formatTrackerCompassHud({isOnline:!!target?.isValid,
         targetDimensionId:sample?.dimension,hunterDimensionId:hunter.dimension.id,targetLocation:sample?.location,hunterLocation:hunter.location,targetBiome:sample?.biome})+
         (sample?` [${Math.max(0,Math.floor((now-sample.time)/1000))}s old]`:''))+reticle;
-      try{system.sendScriptEvent(HUD_NOTICE_EVENT,JSON.stringify({player:hunter.id,ticks:30}));hunter.onScreenDisplay.setActionBar(text);}catch{}
+      try{writeHudOnce(hunter,text,{priority:'direction',ticks:30});}catch{}
       if(!paused&&target?.isValid&&target.dimension.id===hunter.dimension.id&&
         isBountyCombatAllowed(target.id,hunter.id)&&state.classify?.(hunter)!=='ARENA'&&state.classify?.(target)!=='ARENA'&&!state.combat.isArenaAdmitted(binding.account)&&!state.combat.isArenaAdmitted(targetAccount)){
         try{
@@ -801,16 +803,45 @@ export async function handleFinancialCommand(player:Player,command:string,atServ
 
 async function bountyMenu(state:Installed,player:Player,account:string):Promise<void> {
   const token=SessionManager.token(player),valid=()=>validPlayer(state,player,account)&&SessionManager.isCurrent(player,token);
-  const bounties=state.combat.bounties(),now=Date.now(),form=new ActionFormData().title('Bounties').body('Accept a target hunt, post a funded PvP contract, or manage your contributions. Item Requests and Jobs are separate services. Select a target to review its actual saved reward and expiry.');
-  form.button('Post bounty');
-  for(const bounty of bounties)form.button(`${name(state,bounty.target)} · ${bountyRow(bounty,now,state.combat.isWanted(bounty.target,now),state.combat.newTermsVersion)}`);
-  form.button('Cancel my contribution');form.button('My trophies');form.button('Hall of Fame');form.button('Close');form.button('Rules & Fees');
-  const choice=await form.show(player);if(choice.canceled||choice.selection===undefined||!valid())return;
-  if(choice.selection===bounties.length+5){await new ActionFormData().title('Bounty Rules & Fees').body(bountyRules(state.combat.newTermsVersion)).button('Close').show(player);return;}
+  for(let round=0;round<20&&valid();round++){
+  const bounties=state.combat.bounties(),now=Date.now();
+  type BountyChoice='targets'|'post'|'contributions'|'trophies'|'hall'|'rules';
+  const main=await showMenu<BountyChoice>(player,{area:'Bounties',exit:'close',
+    body:[bounties.length?`${tone('value',String(bounties.length))} active ${bounties.length===1?'bounty':'bounties'}.`:'No active bounties right now.','Hunt a target for its reward, or post a bounty on someone.'],
+    buttons:[
+      {id:'targets',label:'Browse targets',role:'primary',detail:`${bounties.length} listed`,icon:'textures/items/iron_sword'},
+      {id:'post',label:'Post a bounty',detail:'10–50 coins + 10% fee',icon:'textures/items/paper'},
+      {id:'contributions',label:'My contributions',detail:'Cancel and refund'},
+      {id:'trophies',label:'My trophies'},
+      {id:'hall',label:'Hall of Fame'},
+      {id:'rules',label:'Rules & fees',icon:'textures/items/book_normal'},
+    ]});
+  if(main.kind!=='selected'||main.id==='exit'||!valid())return;
+  // Positions below keep the original numbering so the existing flows stay unchanged.
+  const choice={selection:main.id==='post'?0:main.id==='contributions'?bounties.length+1:main.id==='trophies'?bounties.length+2:main.id==='hall'?bounties.length+3:main.id==='rules'?bounties.length+5:-1};
+  if(main.id==='targets'){
+    let page=0,picked=-1;
+    for(let step=0;step<50&&picked<0;step++){
+      const view=paginate(bounties.map((bounty,index)=>({bounty,index})),page);page=view.page;
+      const listed=await showMenu(player,{area:'Bounties',screen:'Targets',pager:{page:view.page,pages:view.pages},
+        body:[bounties.length?'Choose a target to see its reward and expiry.':'No one has a bounty right now.'],
+        buttons:view.items.map(({bounty,index})=>({id:String(index),label:name(state,bounty.target),detail:bountyRow(bounty,now,state.combat.isWanted(bounty.target,now),state.combat.newTermsVersion)}))});
+      if(listed.kind!=='selected'||!valid())return;
+      if(listed.id==='exit')break; // Back returns to the board menu
+      if(listed.id==='previous'){page--;continue;}if(listed.id==='next'){page++;continue;}
+      picked=Number(listed.id);
+    }
+    if(picked<0)continue;
+    if(!bounties[picked])return;
+    choice.selection=picked+1;
+  }
+  if(choice.selection===bounties.length+5){await new ActionFormData().title(menuTitle('Bounties','Rules & fees')).body(bountyRules(state.combat.newTermsVersion)).button(WORDS.close).show(player);return;}
   if(choice.selection>0&&choice.selection<=bounties.length){
     const target=bounties[choice.selection-1].target,sequence=state.gateway.nextSequence(`hunt:${account}`);
-    const menu=await new ActionFormData().title(`Hunt ${name(state,target)}`).body(bountyDetails(bounties[choice.selection-1])+'\n\nAccepting this hunt costs 2 coins and includes a target-bound compass. Only accepted hunters may initiate this target hunt. Review Rules & Fees for the server’s current hunting pause.')
-      .button('Accept hunt & receive compass — 2 coins').button('Close').show(player);
+    const hunt=await showMenu(player,{area:'Bounties',screen:`Hunt ${name(state,target)}`,
+      body:[bountyDetails(bounties[choice.selection-1]),'',`Accepting costs ${tone('value','2 coins')} and gives you a compass that tracks this target. Only accepted hunters can start this hunt.`],
+      buttons:[{id:'accept',label:'Accept hunt (2 coins)',role:'primary',detail:'Includes a tracking compass',icon:'textures/items/compass_item'}]});
+    const menu={canceled:hunt.kind!=='selected',selection:hunt.kind==='selected'&&hunt.id==='accept'?0:1};
     if(menu.canceled||!valid())return;
     if(menu.selection===0){
       if(JSON.stringify(state.combat.bounties().find(row=>row.target===target))!==JSON.stringify(bounties[choice.selection-1]))throw Error('This bounty changed; reopen it before accepting');
@@ -845,21 +876,31 @@ async function bountyMenu(state:Installed,player:Player,account:string):Promise<
   if(choice.selection===0){
     const accounts=[...state.platform.engine.getLedger().accounts.values()].filter(a=>a.accountId!==account).slice(0,256);
     if(!accounts.length){player.sendMessage('No other registered players are available for a bounty yet.');return;}const sequence=state.gateway.nextSequence(`bounty:${account}`);
-    const response=await new ModalFormData().title('Post bounty').dropdown('Registered target',accounts.map(a=>a.displayName),{defaultValueIndex:0})
-      .dropdown('Principal plus 10% posting fee',['10 + 1','20 + 2','30 + 3','40 + 4','50 + 5'],{defaultValueIndex:0}).show(player);
+    const response=await new ModalFormData().title(menuTitle('Bounties','Post a bounty')).dropdown('Target',accounts.map(a=>a.displayName),{defaultValueIndex:0})
+      .dropdown('Reward + 10% fee',['10 + 1 = 11 coins','20 + 2 = 22 coins','30 + 3 = 33 coins','40 + 4 = 44 coins','50 + 5 = 55 coins'],{defaultValueIndex:0}).show(player);
     if(response.canceled||!response.formValues||!valid())return;
     const target=accounts[Number(response.formValues[0])],amountIndex=Number(response.formValues[1]),amount=(amountIndex+1)*10;if(!target||!Number.isSafeInteger(amountIndex)||amountIndex<0||amountIndex>4)throw Error('Target or amount selection changed');
     const quotedExpiry=bountyScheduleForTerms(Date.now(),state.combat.newTermsVersion).expires,balance=state.platform.engine.getAccount(account)!.coins;
-    const confirm=await new MessageFormData().title('Confirm Bounty Contribution').body(`${name(state,target.accountId)}\nPrincipal: ${amount} coins\nPosting fee: ${amount/10} coins (retained on refunds)\nTotal: ${amount+amount/10} coins\nBalance after posting: ${balance-amount-amount/10} coins\nSaved expiry: ${bountyTime(quotedExpiry)}\n\nUnclaimed principal can be cancelled after four hours. The target’s saved contract terms govern survival settlement.`).button1('Post & Pay').button2('Cancel').show(player);
+    const confirm=await buildConfirm({area:'Bounties',screen:'Confirm bounty',confirmLabel:`Pay ${amount+amount/10} coins`,lines:[
+      `Bounty on ${tone('value',name(state,target.accountId))}`,
+      `Reward ${amount} + fee ${amount/10} = ${tone('value',`${amount+amount/10} coins`)}`,
+      `Your balance after: ${tone('value',`${balance-amount-amount/10} coins`)}`,
+      `Expires: ${bountyTime(quotedExpiry)}`,
+      tone('muted','You can cancel an unclaimed reward after 4 hours. The fee is not refunded.')]}).show(player);
     if(confirm.canceled||confirm.selection!==0||!valid())return;
     if(state.platform.engine.getAccount(account)!.coins!==balance||bountyScheduleForTerms(Date.now(),state.combat.newTermsVersion).expires!==quotedExpiry)throw Error('Balance or bounty deadline changed; reopen the posting review');
     const receipt=state.combat.postBounty(account,target.accountId,amount,sequence,Date.now());player.sendMessage(`§a[Bounty] ${receipt.cost} coins charged. Saved expiry: ${bountyTime(receipt.expires)}.`);
   }else if(choice.selection===bounties.length+1){
     const own=bounties.flatMap(b=>b.contributions.filter(c=>c.poster===account).map(c=>({target:b.target,contribution:c})));
-    const sequence=state.gateway.nextSequence(`bounty:${account}`),cancel=new ActionFormData().title('My contributions');
-    for(const row of own)cancel.button(`${name(state,row.target)} — ${row.contribution.amount}c`);cancel.button('Close');
-    const response=await cancel.show(player);if(response.canceled||response.selection===undefined||!valid())return;
-    const row=own[response.selection];if(!row)return;
+    const sequence=state.gateway.nextSequence(`bounty:${account}`);
+    const picked=await showMenu(player,{area:'Bounties',screen:'My contributions',
+      body:[own.length?'Choose one to cancel. The reward comes back; the fee does not.':'You have no active contributions.'],
+      buttons:own.map((row,index)=>({id:String(index),label:name(state,row.target),detail:`${row.contribution.amount} coins`}))});
+    if(picked.kind!=='selected'||picked.id==='exit'||!valid())return;
+    const row=own[Number(picked.id)];if(!row)return;
+    const sure=await showConfirm(player,{area:'Bounties',screen:'Cancel contribution',destructive:true,confirmLabel:'Cancel and refund',cancelLabel:'Keep bounty',
+      lines:[`Cancel your ${tone('value',`${row.contribution.amount} coins`)} on ${name(state,row.target)}?`,'The reward is refunded. The posting fee is kept.']});
+    if(sure!=='confirmed'||!valid())return;
     const result=state.combat.cancelBounty(account,row.target,row.contribution.id,sequence,Date.now());
     player.sendMessage(`§a[Bounty] Refunded ${result.paidCoins} coins; protected pending ${result.pendingCoins}. Posting fee retained.`);
   }else if(choice.selection===bounties.length+2){
@@ -887,6 +928,8 @@ async function bountyMenu(state:Installed,player:Player,account:string):Promise<
     }
   }else if(choice.selection===bounties.length+3){
     await hallOfFameMenu(state,player,account);
+  }
+  return;
   }
 }
 

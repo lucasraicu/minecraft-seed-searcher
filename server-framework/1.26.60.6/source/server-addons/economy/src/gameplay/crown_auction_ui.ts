@@ -4,6 +4,7 @@ import { ActionFormData, MessageFormData, ModalFormData } from '@minecraft/serve
 import { CROWN_LOTS, crownMinimumBid } from '../core/auction_calendar.js';
 import { utcEpochToChicagoCivil } from '../core/lottery_schedule.js';
 import { validateIntegerText, sanitizeDisplayName, SessionManager } from './validation.js';
+import { itemIcon } from './item_presentation.js';
 
 export interface CrownMenuAuction {
   id: string; day: number; revision: number; currentBid: number;
@@ -44,6 +45,8 @@ export function chicagoTime(epoch: number): string {
   return `${civil.dateKey} ${String(civil.hour).padStart(2, '0')}:${String(civil.minute).padStart(2, '0')} Chicago`;
 }
 function lotName(day: number): string { return CROWN_LOTS[day - 1]?.name ?? 'Unavailable lot'; }
+/** The lot's headline item (its first item), shown as the button icon. */
+function lotIcon(day: number): string | undefined { const first = CROWN_LOTS[day - 1]?.items[0]; return first ? itemIcon(first.typeId) : undefined; }
 function lotDetails(day: number): string {
   const lot = CROWN_LOTS[day - 1];
   if (!lot) throw new Error('Auction catalog day unavailable');
@@ -160,7 +163,7 @@ async function showRewardStatus(player: Player, port: CrownAuctionMenuPort, acco
     const rows = claims.slice(page * 8, page * 8 + 8);
     const form = new ActionFormData().title('My Crown Rewards')
       .body(`Visit a teller to collect ready rewards. Offline winners keep their claims.\nPage ${page + 1}/${Math.max(1, Math.ceil(claims.length / 8))}`);
-    for (const claim of rows) form.button(`${lotName(claim.day)}\n${claim.status === 'PENDING' ? 'Ready at the teller' : claim.status === 'CLAIMED' ? 'Collected' : 'Held for operator review'}`);
+    for (const claim of rows) form.button(`${lotName(claim.day)}\n${claim.status === 'PENDING' ? 'Ready at the teller' : claim.status === 'CLAIMED' ? 'Collected' : 'Held for operator review'}`, lotIcon(claim.day));
     form.button('Previous page').button('Next page').button('Back');
     const response = await form.show(player);
     if (!allowed() || response.canceled || response.selection === undefined || response.selection === rows.length + 2) return;
@@ -178,7 +181,7 @@ async function showCalendar(player: Player, allowed: () => boolean): Promise<voi
   for (let step = 0; step < 50 && allowed(); step++) {
     const lots = CROWN_LOTS.slice(page * 6, page * 6 + 6);
     const form = new ActionFormData().title(`Crown Calendar — ${page + 1}/4`).body('Choose a lot to view its exact contents.');
-    for (const lot of lots) form.button(`Day ${lot.day}: ${lot.name}`);
+    for (const lot of lots) form.button(`Day ${lot.day}: ${lot.name}`, lotIcon(lot.day));
     form.button('Previous page').button('Next page').button('Back');
     const result = await form.show(player);
     if (!allowed() || result.canceled || result.selection === undefined || result.selection === lots.length + 2) return;
@@ -199,7 +202,7 @@ export async function openCrownClaimsMenu(player: Player, port: CrownAuctionMenu
       const rows = claims.slice(page * 8, page * 8 + 8);
       const form = new ActionFormData().title('Crown Auction Rewards')
         .body(claims.length ? `Page ${page + 1}/${Math.ceil(claims.length / 8)}. Make room for the entire reward before collecting.` : 'No auction rewards yet. Offline winners can collect here after settlement.');
-      for (const claim of rows) form.button(`${lotName(claim.day)}\n${claim.status === 'PENDING' ? 'Ready to collect' : claim.status === 'CLAIMED' ? 'Collected' : 'Held for operator review'}`);
+      for (const claim of rows) form.button(`${lotName(claim.day)}\n${claim.status === 'PENDING' ? 'Ready to collect' : claim.status === 'CLAIMED' ? 'Collected' : 'Held for operator review'}`, lotIcon(claim.day));
       form.button('Previous page').button('Next page').button('Close');
       const response = await form.show(player);
       if (!allowed() || response.canceled || response.selection === undefined || response.selection === rows.length + 2) return;

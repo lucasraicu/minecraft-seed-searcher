@@ -46,7 +46,8 @@ export function installCivicGuard(allowedArenaAttack:(attacker:Entity,victim:Ent
     for(const z of changes){const enter=current.has(z.id),key=`${p.id}|${z.id}|${enter}`;if((noticeCooldown.get(key)??0)>Date.now())continue;noticeCooldown.set(key,Date.now()+5000);if(enter)direction='entry';messages.push(z.kind==='town'?(enter?'§aEntering Central Town — Safe zone':'§eLeaving Central Town — Wilderness ahead'):`§e${enter?'Entering':'Leaving'} §f${z.name}`);}
     if(!messages.length)continue;const sound=direction==='entry'?CIVIC_ENTRY_SOUND:CIVIC_EXIT_SOUND;
     try{p.playSound(sound.id,{pitch:sound.pitch,volume:sound.volume});}catch{}
-    showScreenNotice(p,messages.join('\n')+'§r');
+    // Zone changes are events: briefly shown over standing directions such as trackers.
+    showScreenNotice(p,messages.join('\n')+'§r',60,{priority:'event'});
    }
   }catch(error){console.warn(`[CIVIC_NOTICE] ${String(error)}`);}
  },5);

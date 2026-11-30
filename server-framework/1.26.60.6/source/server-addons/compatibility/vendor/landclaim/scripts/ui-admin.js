@@ -8,7 +8,7 @@ import { showMainMenu, showClaimEditor } from "./ui-main.js";
 export async function showAdminMenu(player) {
     if (!isStorageReady() || !player.isValid || !isAdmin(player)) return;
     const form = new ActionFormData().title("Admin Panel");
-    form.button("Manage Player Claims").button("Manage Server Claims").button("Create Server Claim").button("Set Player Limits").button("§6Global Default Settings").button("§cPurge Player Claims").button("§8Back");
+    form.button("Manage Player Claims").button("Manage Server Claims").button("Create Server Claim").button("Set Player Limits").button("§6Global Default Settings").button("§cPurge Player Claims").button("Back");
     const res = await forceShow(player, form);
     if (!isStorageReady() || !player.isValid || !isAdmin(player)) return;
     if (res.canceled || res.selection === 6) return showMainMenu(player);
@@ -33,7 +33,7 @@ async function showAdminPurgeSelect(player) {
     else form.body("Select a player to completely WIPE all of their claims instantly.");
 
     playersWithClaims.forEach(p => form.button(p));
-    form.button("§8Back");
+    form.button("Back");
 
     const res = await forceShow(player, form);
     if (!isStorageReady() || !player.isValid || !isAdmin(player)) return;
@@ -57,7 +57,7 @@ export async function showAdminGlobalSettings(player) {
     form.button("Set Default Claim Amount");
     form.button("Set Default Max Size");
     form.button("Set Claim Tool Item");
-    form.button("§8Back");
+    form.button("Back");
 
     const res = await forceShow(player, form);
     if (!isStorageReady() || !player.isValid || !isAdmin(player)) return;
@@ -136,7 +136,7 @@ export async function showServerClaimsList(player) {
     const form = new ActionFormData().title("Server Claims");
     if (serverClaims.length === 0) form.body("No server claims exist.");
     serverClaims.forEach(c => form.button(c.name));
-    form.button("§8Back");
+    form.button("Back");
     const res = await forceShow(player, form);
     if (!isStorageReady() || !player.isValid || !isAdmin(player)) return;
     if (res.canceled || res.selection === serverClaims.length) return system.run(() => showAdminMenu(player));
@@ -149,7 +149,7 @@ export async function showAdminPlayerList(player) {
     const form = new ActionFormData().title("Select Player");
     if (playersWithClaims.length === 0) form.body("No players have claims yet.");
     playersWithClaims.forEach(p => form.button(p));
-    form.button("§8Back");
+    form.button("Back");
     const res = await forceShow(player, form);
     if (!isStorageReady() || !player.isValid || !isAdmin(player)) return;
     if (res.canceled || res.selection >= playersWithClaims.length) return system.run(() => showAdminMenu(player));
@@ -161,7 +161,7 @@ export async function showAdminPlayerClaimList(player, targetName) {
     const targetClaims = ALL_DATA.claims.filter(c => c.owner === targetName);
     const form = new ActionFormData().title(`${targetName}'s Claims`);
     targetClaims.forEach(c => form.button(c.name));
-    form.button("§8Back");
+    form.button("Back");
     const res = await forceShow(player, form);
     if (!isStorageReady() || !player.isValid || !isAdmin(player)) return;
     if (res.canceled || res.selection >= targetClaims.length) return system.run(() => showAdminPlayerList(player));
@@ -173,7 +173,7 @@ export async function showAdminLimitPlayerSelect(player) {
     const allPlayers = Array.from(world.getPlayers());
     const form = new ActionFormData().title("Select Player to Set Limits");
     allPlayers.forEach(p => form.button(p.name));
-    form.button("§8Back");
+    form.button("Back");
     const res = await forceShow(player, form);
     if (!isStorageReady() || !player.isValid || !isAdmin(player)) return;
     if (res.canceled || res.selection >= allPlayers.length) return system.run(() => showAdminMenu(player));
@@ -184,7 +184,7 @@ async function showAdminLimitMenu(player, targetName) {
     if (!isStorageReady() || !player.isValid || !isAdmin(player)) return;
     const pData = getPlayerData(targetName);
     const form = new ActionFormData().title(`Set Limits for ${targetName}`).body(`Current Limits:\nClaim Count: ${pData.limits.claims}\nMax Size: ${pData.limits.maxSize.x}x${pData.limits.maxSize.z}`);
-    form.button("Set Claim Amount").button("Set Max Claim Size").button("§8Back");
+    form.button("Set Claim Amount").button("Set Max Claim Size").button("Back");
     const res = await forceShow(player, form);
     if (!isStorageReady() || !player.isValid || !isAdmin(player)) return;
     if (res.canceled || res.selection === 2) return system.run(() => showAdminLimitPlayerSelect(player));

@@ -9,6 +9,7 @@ import {civicFixture} from '../runtime/civic_zones.js';
 import {installBankWelcome} from './bank_entry.js';
 import {installBankTellerLabels} from './bank_teller_labels.js';
 import {installBankWallScreens} from './bank_wall_screens.js';
+import {installStructureSignCleanup} from '../runtime/structure_signs.js';
 import {installFinancialMilestones} from './financial_milestones.js';
 import {openSpecialRequestsMenu,type RequestBoardAnchor} from './special_requests_ui.js';
 import {installStorageBuilder} from "./storage_builder.js";
@@ -65,6 +66,7 @@ export function startGameplay(platform: EconomyPlatform): void {
   installStorageBuilder(platform);
   installBankWelcome(platform);
   installBankWallScreens(platform);
+  installStructureSignCleanup();
   installBankTellerLabels(platform);
   installGazeboHost();
   installCivicBoardLabels();

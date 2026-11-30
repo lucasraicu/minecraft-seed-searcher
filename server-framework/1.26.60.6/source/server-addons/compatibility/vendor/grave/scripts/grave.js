@@ -1,3 +1,5 @@
+import { installHudNoticeClient, showSharedHudNotice, clearSharedHudNotice } from './hud-notice-client.js';
+installHudNoticeClient('grave');
 import { openGraveRecovery } from './grave-recovery-menu.js'
 import { ArenaRespawns } from './arena-respawn.js'
 import { CombatLogGraves } from './combat-log-recovery.js'
@@ -528,7 +530,8 @@ system.runInterval(() => {
             let message;
             try { message = graveCardMessage(player, item) }
             catch { message = '§7Grave status is unavailable.\nYour card still opens your graves.' }
-            showHudNotice(player, message);
+            // Standing directions: refreshed every second, yields to any event or critical notice.
+            showHudNotice(player, message, 'direction', 30);
         } catch { /* A player may disconnect during the update. */ }
     }
 }, 20)
@@ -901,16 +904,10 @@ function initializeGraveRetention() {
 if(world.afterEvents.worldInitialize?.subscribe)world.afterEvents.worldInitialize.subscribe(initializeGraveRetention);
 else system.run(initializeGraveRetention);
 
-// Let the economy HUD yield while a warning or navigation message is visible.
-function showHudNotice(player, text) {
-    try {
-        if (typeof system.sendScriptEvent === 'function') {
-            system.sendScriptEvent("economy:hud_notice", JSON.stringify({ player: player.id, ticks: 80 }));
-        } else {
-            const dimension = player?.dimension ?? world.getDimension('minecraft:overworld');
-            dimension.runCommand('scriptevent economy:hud_notice ' + JSON.stringify({ player: player.id, ticks: 80 }));
-        }
-    } catch { /* The original message still works without the economy bridge. */ }
-    player.onScreenDisplay.setActionBar(text);
+// Action-bar writes go through the shared arbitration client (STYLE.md § Action bar):
+// a lower-priority message can't overwrite a higher one, and '' clears only our own.
+function showHudNotice(player, text, priority = 'event', ticks = 80) {
+    if (text === '') return clearSharedHudNotice(player);
+    return showSharedHudNotice(player, text, { priority, ticks });
 }
 

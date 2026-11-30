@@ -1,3 +1,4 @@
+import { hudClientPrelude } from '../../../tests/helpers/hud_client_inline.mjs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -27,6 +28,7 @@ function loadSafeTeleportLoader(sandboxGlobals = {}) {
     transformed = transformed.replace(/^\s*export\s*\{[^}]*\};?/gm, '');
 
     const wrapped = `(function() {
+${hudClientPrelude()}
 ${transformed}
 return {
     MAX_QUEUE_SIZE,

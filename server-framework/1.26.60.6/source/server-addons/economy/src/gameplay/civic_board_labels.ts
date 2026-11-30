@@ -16,7 +16,8 @@ export class CivicBoardLabelController{
    if(!viewers.length)continue;
    const dimension=world.getDimension(zone.dimension);if(dimension.getBlock(fixture)?.typeId!==fixture.typeId)continue;
    const bounties=state?.combat.bounties()??[],rows=bounties.slice(0,3).map(bounty=>`${clean(state!.platform.engine.getAccount(bounty.target)?.displayName??'Player')} · ${bountyRow(bounty,now,state!.combat.isWanted(bounty.target,now),state!.combat.newTermsVersion)}`);
-   const text=[`${BOARD_ICONS.bounty} BOUNTIES`,'PvP contracts',...rows,...(rows.length?[]:[state?'No targets currently listed':'Open for current targets']),'Tap for targets, rewards, expiry & Rules / Fees'].join('\n');
+   // Short enough to read at scale 0.55 from the approach; details live in the board menu.
+   const text=[`${BOARD_ICONS.bounty} BOUNTIES`,...rows,...(rows.length?[]:[state?'No targets right now':'Bounty board']),'Use the board for details'].join('\n');
    const key=JSON.stringify([zone.id,zone.dimension,fixture.x,fixture.y,fixture.z]);let shape=this.shapes.get(key);
    if(!shape){shape=new TextPrimitive({dimension,x:fixture.x+.5,y:fixture.y+2.2,z:fixture.z+.5},text);shape.defaultVisibleToAll=false;shape.scale=.55;shape.color={red:1,green:1,blue:1,alpha:1};shape.depthTest=true;shape.backgroundColorOverride={red:0,green:0,blue:0,alpha:0};world.primitiveShapesManager.addText(shape,dimension);this.shapes.set(key,shape);}
    else if(shape.text!==text)shape.setText(text);

@@ -920,3 +920,124 @@ Production stack 230/231 and saved town 232/233 passed. The corrected arena entr
 Reviewed controller entry against the official Minecraft controls and Bedrock native form callbacks. Controller Use opens in-world fixtures. Physical controller focus and console join were not exercised. Transfer Coins is now third at the teller, Post bounty is above the target list, and a one-copy listing goes directly to confirmation. Strict TypeScript and all 648 gameplay tests passed, including the new single-copy confirmation regression. Exact-source Bedrock qualification is running in /tmp/ux-qualification.log through the refreshed town archive. The earlier archive remains available separately.
 
 Controller follow-up complete. The final archive is /Users/lucasraicu/Downloads/Framework Multiplayer 1.3.2/Framework Multiplayer 1.3.2 - Controller Menus.zip, SHA-256 a410d331b18d0bcd91f79b5f2f74deeccf1fbe752a494f46210515ea71924cf6. Exact production startup/restore 253/254 and copied town 255/256 passed, including arena entrance readiness. Free-for-all run 245 timed out, and 246/247 passed. Verified all 1,732 archive members, the full npm test suite and strict TypeScript. The original server remains stopped. A physical controller and console join remain untested.
+
+### Client-side polish · Phase A1, November 30
+
+Direct Codex review of the 19-pack 1.26.60.6 stack and Economy 1.3.2. [Findings, ranked fixes and inventory](server-framework/1.26.60.6/source/reviews/client-polish-2026-11-30/FINDINGS.md). Isolated Docker startup passed on a locally built image using the hash-verified server archive. Three short command alias conflicts were logged. The user deferred touch screenshots. Mouse/keyboard and PS5 client acceptance are open. Product code and live worlds were untouched. Later phases require separate approval.
+
+### Client-side polish · Phase A2, November 30 (Claude Code, user-approved)
+
+User asked Claude Code to do Phase A2 directly, plus two additions: real item icons on listings and a ban on listing grave/advancement/economy items. [House style](server-framework/1.26.60.6/source/reviews/client-polish-2026-11-30/STYLE.md).
+
+- **Menu helper:** Economy `src/gameplay/ui/menu.ts`; vendor canonical `compatibility/shared/menu-style.js`. Titles, button order, paging, confirm screens and readable item names. Not yet adopted by any menu: A3 migrates flows.
+- **Action-bar arbitration:** `runtime/hud_notice.ts` adds critical/event/direction priorities, owner-only release and a backward-compatible `economy:hud_notice` protocol (`priority`, `source`, `release`); vendor canonical `compatibility/shared/hud-notice-client.js`. A3 wires Grave, Stalkers, Land Claim and World Border.
+- **Item icons:** `tools/packaging/item_icons.py` generates `src/gameplay/item_icons.generated.ts` from Mojang bedrock-samples v1.26.60.5. 1,617/1,627 vanilla IDs resolve; unknown IDs get no icon instead of `book_normal`. Crown Auction lot buttons now have icons.
+- **Not sellable:** `core/listing_policy.ts` blocks the `effect99:`, `ba:` and `economy:` namespaces via `runtime/listing_guarded_inventory.ts`, wired in `platform.ts`. `runtime/inventory.ts` was left byte-identical so the auction native evidence stays valid.
+- **Verified** on a scratch copy with the exact locked npm dependencies (the pinned /private/tmp Node runtime was gone): typecheck PASS; gameplay 662/662; runtime 30/30 suites; core PASS; competitive-qualification Python OK; build PASS (auction stale-source gate passes); validate:pack PASS; verify:dist PASS; compatibility node suite 275/275.
+- **Stale evidence:** `qualification_test.py` fails 3 setups because the native bank-setup evidence `RESULT_bank_setup_capture_234.json` binds 135 files, four changed here (`hud_notice.ts`, `wealth_hud.ts`, `crown_auction_ui.ts`, `platform.ts`). Expected for any Economy change. Needs one fresh native bank-setup capture after A3. Packaging stays blocked until then. Hashes were not edited.
+- Still open: A3 flow migrations, touch screenshots, device checks listed in STYLE.md.
+
+### Client-side polish · Phase A3 batch 1, November 30 (Claude Code, user said "continue")
+
+- **Land Claim:** transfer ownership, remove member and ban now have house-style confirm screens and recheck state after confirming (recipient still online and eligible, member found by name rather than by stale index, ban target unchanged). Fixed the colour leak in "Published" lines. Removed all `§8` dark text and touch- or mouse-specific wording. 12 UI tests.
+- **Action-bar arbitration wired:** Grave, Land Claim, World Border and Stalkers route their local `showHudNotice` helpers through byte-identical copies of `shared/hud-notice-client.js` (exports `installHudNoticeClient`, `showSharedHudNotice`, `clearSharedHudNotice`; `runCommand` fallback when `sendScriptEvent` is absent).
+  - Grave key directions: `direction` priority with 30-tick leases.
+  - World Border: beyond-border and damage messages are `critical`.
+  - Land Claim: claim welcome messages are `direction`.
+  - Stalkers: the scare clear and empty writes are owner-only.
+  - VM harnesses inject the real client through `tests/helpers/hud_client_inline.mjs`.
+- **Grave recovery menu:** summary plus Collect / View contents (paged, readable names) / Remove gravestone (red) / Close. The discard confirm states the count and keeps the unchanged `preview()` snapshot comparison.
+- **Economy:**
+  - 28 broken icon paths now point at real vanilla textures.
+  - Bounty Board label: dropped the subtitle, max 5 lines, "Use the board for details".
+  - Removed "Tap"/"click" wording across Economy menus and messages.
+  - Item Requests board migrated to `ui/menu.ts`: 8 per page; each row shows reward, time left and poster; plain-language statuses; slot usage and upgrade path; confirm screens for post, deliver, cancel and collect.
+- **Checks (scratch shadow):** typecheck PASS, gameplay 664/664, runtime 30/30, core PASS, build PASS, validate:pack PASS. Compatibility Node 284/284 and the 4 Python builder suites OK.
+- **Remaining A3:** stall buyer and seller views, Bounty Board menus and posting confirm, teller grouping and admin density, other Economy menus moved onto the helper, Economy notice priorities, bank wall screens (needs screenshots).
+- **Not possible with BP-only overlays** (the builder rejects RP edits): Stalkers' 3 missing RP textures and Grave's missing Italian and Traditional Chinese lang entries.
+- Bank-setup native evidence remains stale (more bound files changed); one native re-capture is needed after A3.
+
+### Client-side polish · A3 batch 2 + A4 review, November 30 (Claude Code, user asked for items 1–6)
+
+- **Stalls:** owner menu regrouped (My listings / List an item / Preview / Stall settings / Close). Settings holds rename, upgrade, restocking, shelf, pack, offers and abandon (destructive, last). Owner listings and the buyer fallback list page by 8 and show readable names; buyers also see their balance and a "not enough coins" hint. The purchase confirm states price and balance after, with a "Buy for N coins" button. Catalog: house-style titles, readable names and enchantments, Back / Previous page / Next page wording; 5-row pages kept, as the code documents that choice.
+- **Bounty Board** (`financial_gameplay.ts` bountyMenu; `combat_ui.openBountyBoardMenu` is not called from outside its own file): main menu = Browse targets (paged) / Post a bounty / My contributions / My trophies / Hall of Fame / Rules & fees / Close; Close was previously before Rules. Hunt screen restyled. Posting confirm shows reward + fee = total and balance after. Cancelling a contribution now needs a confirm.
+- **Teller:** Deposit / Withdraw / Transfer / Collect earnings / Crown Auction / More services (card activation, card services, recovery, Netherite template) / Close. Body shortened. Tests updated to the new positions.
+- **Admin:** Close moved from position 9 to the end (operator options 9–10 shift up one); title and dark text fixed. Full regrouping was deferred because the admin tests drive nested setup screens by position.
+- **Map guide:** the 903-character setup guide is now 6 one-screen steps.
+- **Sweep and guard:** 10 Economy files had colour-coded titles, §0/§1/§8 text and coloured exit buttons removed. `menu_test` now fails if any come back, or if "Tap"/"click" wording returns.
+- **Economy notice priorities:** `hud_notice.writeHudOnce` added. Hunter and compass trackers use `direction`, so they yield; combat denial is `critical`; civic zone changes are `event` (60 ticks); bank entry is `direction`.
+- **A4:** `reviews/client-polish-2026-11-30/STRUCTURES.md`, with evidence from `audit_structures.py` and `structures.json`. Proposed for user approval:
+  - stale bank signs ("ATM", "Tickets", "ATM&Tickets machine") pointing at the former ATM wall
+  - the "CEO Mr. steve2443" sign
+  - a blank Nether hub sign
+
+  Bounty label and requests screen are pending screenshots. No structure was edited.
+- **Resource-pack gaps:** Stalkers' missing textures (hunt variants 2, 3 and 5) are never selected by the Stalkers scripts, which only use 0, 1, 6, 7 and 8, so players can't see the gap. Grave's 3 missing Italian and Traditional Chinese entries are operator and creative names only. Recommendation: record both as known issues; no builder change or extra pack.
+- **Checks:** typecheck, build and validate:pack PASS; core PASS; runtime 30/30; gameplay 666/666; compatibility 284/284.
+
+### Client-side polish · Phase A5 + sign fixes, November 30 (Claude Code, user-approved)
+
+- **A5 verification:**
+  - Economy: typecheck, build, validate:pack, verify:dist PASS; core PASS; runtime 30/30; gameplay 670/670; Node packaging 21/21; competitive-qualification OK.
+  - Compatibility: Node 284/284; 4 Python builder suites OK.
+  - Only `qualification_test.py` fails (3 setUpClass errors at `copy_addon_tree` line 94): the known stale native bank-setup evidence (`RESULT_bank_setup_capture_234`). A fresh native capture clears it.
+- **Device checklist:** `reviews/client-polish-2026-11-30/CLIENT_CHECKLIST.md`, covering phone, tablet, PC and PS5, with device, GUI scale and UI profile fields.
+- **Sign fixes (user approved all 3):** text-only via `src/runtime/structure_signs.ts`, hooked into `bank.refreshDisplays()` and `installStructureSignLabels()`. Bank stale ATM/Tickets signs → "Item Requests" / "Bank Tellers"; CEO name sign → "CEO / Office"; Nether hub blank sign → "Nether / Portals" (only when it's the zone's single blank sign). Signs change only while they still show exactly the old text. No structure file, template hash or placement record changed.
+- **Next:** native bank-setup capture (needs user approval for Docker and budget), then packaging, then the user's device checklist. Part B is separate.
+
+### Signs removed; native bank-setup capture blocked on this Mac, November 30 (Claude Code)
+
+- **User decision ("we don't need signs"):** `structure_signs.ts` now removes rather than relabels. Bank: 6 signs (ATM ×3, Tickets, ATM&Tickets, CEO) via `refreshDisplays()`. Nether hub: the single blank sign. Each is removed only while still a sign with a known text. Teller 1–5 and armrest signs are kept, and so are the screen tiles at the former ATM wall. Checks: gameplay 670/670, runtime 30/30, build PASS.
+- **Native capture not run, not attempted, nothing charged.** Blockers found:
+  - `docker` is not on PATH; the binary is at `/Applications/Docker.app/Contents/Resources/bin/docker`.
+  - The harness pins image prefix `83500bb2c4b8`. Only a locally built `sha256:541c5da1…` exists here (A1 overrode the pin for a disposable startup sweep only).
+  - `competitive-survival-2026-10-28/native_check.py` hard-codes `/Users/lucasraicu/Downloads/...` for its scratch folder, `budget.json` and the fixture `level.dat`; none exist on this machine.
+  - Campaign ledger: 256 of 258 runs used.
+- **Awaiting user choice:** bring the original image and scratch from the other Mac, or deliberately re-pin to this Mac and start a new budget campaign.
+
+### Per-machine native profiles, November 30 (Claude Code, user-requested; no Docker run)
+
+- **User direction:** separate Docker images and setup per machine; use a new image here; creative flat test world.
+- **Added:**
+  - `runtime/native_profile.py` with `show`, `build-image` and `bootstrap-fixture` commands; 9 tests in `runtime/native_profile_test.py`.
+  - `runtime/profiles/{lucasraicu-legacy,lraicu}.json` and a README.
+  - `runtime/portable/{Dockerfile,entrypoint.sh}`: the recipe A1 used, now committed.
+  - `reviews/client-polish-2026-11-30/native/NATIVE_APPROVAL.lraicu.json`: approved=false; proposed 10 runs × 45 s, 450 s total, 140 s reserve.
+- **Changed:**
+  - `competitive-survival-2026-10-28/native_check.py` is profile-driven: scratch, budget, campaign, image and fixture all come from the profile. The legacy profile resolves to identical values and continues RESULT numbering at 257; this Mac writes `RESULT_<phase>_lraicu_<n>.json`.
+  - `generate_bank_setup.py` and `generate_competitive_qualification.py` accept any registered profile image (non-legacy only while its recipe fingerprint matches).
+  - `bank_setup_capture.js` and `SOURCE_bank_setup_capture.json` rebuilt from current source (135 inputs).
+- **Unchanged:** `harness.py` and `runtime/IMAGE.json` (hashed inputs of past results).
+- **Checks:** profile tests 9/9; bank_setup_test, competitive_qualification_test and integrated_runner_test OK; compatibility 284/284. qualification_test still has 3 known stale-evidence errors.
+- **Dry runs:** this Mac's profile resolves correctly; execute refuses while unapproved.
+- **Docker phase, pending user go:** set approved=true → `build-image` (no budget) → `bootstrap-fixture` (1 run) → `native_check.py bank_setup_capture --execute` → on PASS run `tools/generate_bank_setup.py` to regenerate `bank_setup_evidence.ts`, then full checks and packaging.
+
+### Codex review (11 findings) verified and fixed, November 30 (Claude Code)
+
+All 11 were checked against the code before any change; all confirmed.
+- **#1:** fixture collection now uses the existing stopped-backup helper (clean console stop, then `docker cp` from `/run/economy`).
+- **#2:** bootstrap checks approval, budget and the image before reserving a run, and records crashes in a `finally`. The bank-setup runner got the same treatment (image check before reserving; harness errors recorded).
+- **#3:** the HUD client issues a token per write; Stalkers' scare and `warn()` timers clear only their own write.
+- **#9:** expired leases are pruned on every write and every announcement.
+- **#4:** the Land Claim member and unban pickers resolve against the names as shown; unban also had a shifted-index bug, now fixed.
+- **#5:** the sign scan refuses unloaded chunks and retries; signs are removed only with a matching front and a blank back.
+- **#6:** Back returns to the parent menu in stall settings and listings, and also in the Bounty targets and Item Requests lists (same bug, found during verification).
+- **#8:** request examples are grouped by requirement and paged 6 per page; search is capped at 6 matches.
+- **#10:** "Keep my gravestone" returns to the recovery screen; closing still exits; snapshot checks are unchanged.
+- **#11:** checklist rows added for the Weekly Crowns wall rotation and a keyboard-only PC flow.
+- **#7:** `reviews/client-polish-2026-11-30/MENU_COVERAGE.md` and `menu_coverage.py`. 27 helper-built menus vs 153 direct (about 97 player-facing, about 56 operator). This corrects the earlier A5 claim. Recommendation: migrate the player-facing screens before Part B.
+- **Checks:** typecheck, build, validate PASS; core PASS; runtime 30/30; gameplay 674/674; compatibility 291/291; profile tests 13/13; bank_setup and competitive_qualification OK; qualification_test still has the 3 known stale-evidence errors. Bundle rebuilt (a52661c6…). Dry run OK, unapproved.
+
+### Plan decisions, November 30 (user)
+
+- **Deferred** (logged in `reviews/client-polish-2026-11-30/PLAN.md` § Deferred): narrower native test records, to be revisited when the menu migration and Part B start. Needs user approval at that point.
+- **Dropped as over-complication:** release-only gates, a standing budget cap, the single scenario runner.
+- **Agreed plan before device testing** (awaiting user "go"):
+  1. Bug batch: Land Claim `forceShow` bounded retries; shared active-request rule plus a "Town requests" wall label; recheck `isPublished` on the claim detail and vote; per-screen wall redraw.
+  2. Rebuild compatibility packages from current source.
+  3. Convert `integrated_native.py` to machine profiles.
+  4. Raise this Mac's campaign to 25 runs / ~1,100 s.
+  5. Re-run bank-setup and integrated native tests; regenerate both gates; full checks.
+  6. Package a release candidate and install it in a creative flat test world.
+- **Competitive gate:** NOT regenerated. A preview showed stale integrated evidence would turn 7 features off. `qualification_test` fails on it until step 5.
+- **Checkpoint:** all work so far committed on branch `client-polish-a1-a5` (not pushed).

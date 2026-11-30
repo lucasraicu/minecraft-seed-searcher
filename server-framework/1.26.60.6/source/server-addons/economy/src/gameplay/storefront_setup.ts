@@ -41,7 +41,7 @@ export async function openStorefrontSetup(player:Player,platform:EconomyPlatform
       while(true){
       const unit=await new ActionFormData().title(`Stall ${String(bay.bayNumber).padStart(2,'0')}`).body(
         `Counter: ${slot.counter.x}, ${slot.counter.y}, ${slot.counter.z}\nBirch shelf: directly above, facing ${slot.facing}. Place both blocks facing the direction shown.\n\nStorage and shop ownership remain with this numbered bay. Linking routes menus; sample insertion stays protected.`
-      ).button('Enable Placement\nTwo approved cells for two minutes').button('Link This Unit\nTap counter, then shelf').button('Choose Another Position').button('Back').show(player);
+      ).button('Enable Placement\nTwo approved cells for two minutes').button('Link This Unit\nUse counter, then shelf').button('Choose Another Position').button('Back').show(player);
       if(unit.canceled||unit.selection===undefined)return;current();
       if(unit.selection===3)break;
       if(unit.selection===2){
@@ -64,7 +64,7 @@ export async function openStorefrontSetup(player:Player,platform:EconomyPlatform
       if(unit.selection===1){
         inspectStorefrontSlot(state!,slot.slotId,true);
         pending.set(player.id,{bank:snapshot,bayNumber:bay.bayNumber,slotId:slot.slotId,revision:storefrontRevision(state!),expiresAt:Date.now()+120000,stage:'COUNTER'});
-        player.sendMessage(`§eStall ${bay.bayNumber}: tap the counter, then its birch shelf above. This linking mode expires in two minutes.`);return;
+        player.sendMessage(`§eStall ${bay.bayNumber}: use the counter, then its birch shelf above. This linking mode expires in two minutes.`);return;
       }
       }
     }
@@ -105,11 +105,11 @@ export function installStorefrontSetup(platform:EconomyPlatform):void {
       const block:Block=event.block;
       if(Math.hypot(event.player.location.x-block.location.x,event.player.location.y-block.location.y,event.player.location.z-block.location.z)>8)throw Error('Move closer to the selected fixture.');
       if(intent.stage==='COUNTER'){
-        if(block.typeId!=='economy:market_stall'||!same(block.location,slot.counter))throw Error('Tap the selected custom counter.');
-        intent.stage='SHELF';system.run(()=>event.player.sendMessage('§eNow tap its birch shelf directly above.'));return;
+        if(block.typeId!=='economy:market_stall'||!same(block.location,slot.counter))throw Error('Use the selected custom counter.');
+        intent.stage='SHELF';system.run(()=>event.player.sendMessage('§eNow use its birch shelf directly above.§r'));return;
       }
       if(intent.stage==='SHELF'){
-        if(block.typeId!=='minecraft:birch_shelf'||!same(block.location,slot.shelf))throw Error('Tap the birch shelf directly above that counter.');
+        if(block.typeId!=='minecraft:birch_shelf'||!same(block.location,slot.shelf))throw Error('Use the birch shelf directly above that counter.');
         inspectStorefrontSlot(state,intent.slotId,true);intent.stage='CONFIRM';system.run(()=>{void confirmLink(event.player,platform,intent);});
       }
     }catch(error){pending.delete(event.player.id);system.run(()=>{if(event.player.isValid)event.player.sendMessage(`§cStorefront link: ${errorText(error)}`);});}

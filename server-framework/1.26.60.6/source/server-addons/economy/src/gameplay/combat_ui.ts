@@ -263,7 +263,7 @@ export async function openColosseumDuelModal(
     ];
 
     const form = new ModalFormData()
-      .title("§6Colosseum Duel Setup")
+      .title("Colosseum Duel Setup")
       .dropdown("Select Duel Mode", modeOptions, { defaultValueIndex: 0 })
       .dropdown("Select Stake Tier", stakeOptions, { defaultValueIndex: 0 })
       .toggle("Confirm arena rules & zero item loss", { defaultValue: true });
@@ -336,13 +336,13 @@ export async function openColosseumMainMenu(
       `§7Choose a wager tier or configure custom duel:`;
 
     const form = new ActionFormData()
-      .title("§6Imperial Colosseum")
+      .title("Imperial Colosseum")
       .body(body)
-      .button("§61v1 Duel (10c Stake)\n§8Pot 20c | Fee 2c | Winner 18c", "textures/items/iron_sword")
-      .button("§e2v2 Team Battle (10c Stake)\n§8Pot 40c | Fee 4c | Team 36c (18c ea)", "textures/items/golden_sword")
-      .button("§bConfigure Custom Duel...\n§8Choose 1v1/2v2 and 5c/10c/25c", "textures/items/paper")
-      .button("§aView All Stake Tiers & Purses\n§8Transparent economic breakdown", "textures/items/book_normal")
-      .button("§cClose", "textures/ui/cancel");
+      .button("§61v1 Duel (10c Stake)\n§7Pot 20c | Fee 2c | Winner 18c", "textures/items/iron_sword")
+      .button("§e2v2 Team Battle (10c Stake)\n§7Pot 40c | Fee 4c | Team 36c (18c ea)", "textures/items/gold_sword")
+      .button("§bConfigure Custom Duel...\n§7Choose 1v1/2v2 and 5c/10c/25c", "textures/items/paper")
+      .button("§aView All Stake Tiers & Purses\n§7Transparent economic breakdown", "textures/items/book_normal")
+      .button("Close", "textures/ui/cancel");
 
     const res: ActionFormResponse = await form.show(player);
     if (res.canceled || res.selection === undefined || !player.isValid) return;
@@ -415,10 +415,10 @@ export async function openColosseumEconomicsView(player: Player, options?: Param
       `§f${COLOSSEUM_RULES_DISCLAIMER}`;
 
     const form = new ActionFormData()
-      .title("§6Colosseum Wager Economics")
+      .title("Colosseum Wager Economics")
       .body(body)
-      .button("§b« Back to Colosseum", "textures/ui/left_arrow")
-      .button("§cClose", "textures/ui/cancel");
+      .button("§b« Back to Colosseum", "textures/ui/arrow_left")
+      .button("Close", "textures/ui/cancel");
 
     const res: ActionFormResponse = await form.show(player);
     if (!res.canceled && res.selection === 0) {
@@ -588,7 +588,7 @@ export async function openBountyBoardMenu(
       `§fActive Wanted Bounties (${active.length}):`;
 
     const form = new ActionFormData()
-      .title("§6Royal Bounty Board")
+      .title("Royal Bounty Board")
       .body(body);
 
     for (const c of active) {
@@ -601,16 +601,16 @@ export async function openBountyBoardMenu(
     }
 
     const postBtnIdx = active.length;
-    form.button("§a+ Post Bounty\n§8Add 10c-50c to a target's pool", "textures/items/gold_ingot");
+    form.button("§a+ Post Bounty\n§7Add 10c-50c to a target's pool", "textures/items/gold_ingot");
 
     const cancelBtnIdx = postBtnIdx + 1;
-    form.button("§eMy Posted Bounties\n§84-hour cancellation & refunds", "textures/items/paper");
+    form.button("§eMy Posted Bounties\n§74-hour cancellation & refunds", "textures/items/paper");
 
     const compassBtnIdx = cancelBtnIdx + 1;
-    form.button("§bPurchase Tracking Compass\n§82 coins (date-aware fee)", "textures/items/compass_item");
+    form.button("§bPurchase Tracking Compass\n§72 coins (date-aware fee)", "textures/items/compass_item");
 
     const closeBtnIdx = compassBtnIdx + 1;
-    form.button("§cClose", "textures/ui/cancel");
+    form.button("Close", "textures/ui/cancel");
 
     const res: ActionFormResponse = await form.show(player);
     if (res.canceled || res.selection === undefined || !player.isValid) return;
@@ -679,11 +679,11 @@ export async function openBountyDetailsView(
       `• 4-Hour cancellation: Posters can cancel 4 hours after posting for full principal refund (retains 10% fee).`;
 
     const form = new ActionFormData()
-      .title(`§6Target: ${targetName}`)
+      .title(`Target: ${targetName}`)
       .body(body)
       .button("§a+ Contribute to Pool", "textures/items/gold_ingot")
-      .button("§b« Back to Bounty Board", "textures/ui/left_arrow")
-      .button("§cClose", "textures/ui/cancel");
+      .button("§b« Back to Bounty Board", "textures/ui/arrow_left")
+      .button("Close", "textures/ui/cancel");
 
     const res: ActionFormResponse = await form.show(player);
     if (res.canceled || res.selection === undefined || !player.isValid) return;
@@ -733,7 +733,7 @@ export async function openPostBountyModal(
     ];
 
     const form = new ModalFormData()
-      .title("§6Post Wanted Bounty")
+      .title("Post Wanted Bounty")
       .textField("Target Player Name (leave blank to use dropdown)", "Player name", { defaultValue: defaultTarget ?? "" })
       .dropdown("Select Target (from active/wanted list)", targetOptions, { defaultValueIndex: defaultIdx })
       .dropdown("Select Bounty Amount (10% fee applied)", amountOptions, { defaultValueIndex: 1 });
@@ -811,7 +811,7 @@ export async function openPosterCancellationMenu(
       `• Active contributions (${myContributions.length}):`;
 
     const form = new ActionFormData()
-      .title("§6Bounty Cancellation")
+      .title("Bounty Cancellation")
       .body(body);
 
     for (const c of myContributions) {
@@ -826,16 +826,16 @@ export async function openPosterCancellationMenu(
       } else {
         const remainingMin = Math.ceil(eligibility.remainingMs / 60_000);
         form.button(
-          `§8🔒 [Locked] §7${targetName}\n§7${c.amount}c principal (Unlocks in ${remainingMin}m)`,
+          `§7🔒 [Locked] §7${targetName}\n§7${c.amount}c principal (Unlocks in ${remainingMin}m)`,
           "textures/ui/lock"
         );
       }
     }
 
     const backBtnIdx = myContributions.length;
-    form.button("§b« Back to Bounty Board", "textures/ui/left_arrow");
+    form.button("§b« Back to Bounty Board", "textures/ui/arrow_left");
     const closeBtnIdx = backBtnIdx + 1;
-    form.button("§cClose", "textures/ui/cancel");
+    form.button("Close", "textures/ui/cancel");
 
     const res: ActionFormResponse = await form.show(player);
     if (res.canceled || res.selection === undefined || !player.isValid) return;
@@ -912,7 +912,7 @@ export async function openPurchaseCompassMenu(
       `§fWould you like to purchase a Tracking Compass?`;
 
     const form = new MessageFormData()
-      .title("§6Buy Tracking Compass")
+      .title("Buy Tracking Compass")
       .body(body)
       .button1("§aPurchase (2 Coins)")
       .button2("§cCancel");
@@ -1016,24 +1016,24 @@ export async function openMegaLotteryMenu(
       `Players entered · ${view.distinctBuyerCount}/${view.quorumMin} needed\n\n` +
       (view.quorumMet?'Enough players have entered for the draw.':'If fewer than three players enter, everyone receives a full refund.');
     const form = new ActionFormData()
-      .title("§6Saturday Mega Lottery")
+      .title("Saturday Mega Lottery")
       .body(body);
 
     let buyBtnIdx = -1;
     if (view.remainingAllowed === 0) {
-      form.button("§8Maximum Tickets Reached (3/3)\n§8Ticket limit per round", "textures/ui/lock");
+      form.button("§7Maximum Tickets Reached (3/3)\n§7Ticket limit per round", "textures/ui/lock");
     } else if (context.playerBalance !== undefined && context.playerBalance < view.ticketPrice) {
-      form.button("§8Insufficient Coins (10c required)\n§8Deposit diamonds at teller", "textures/ui/lock");
+      form.button("§7Insufficient Coins (10c required)\n§7Deposit diamonds at teller", "textures/ui/lock");
     } else {
       buyBtnIdx = 0;
       form.button(
-        `§aBuy Tickets (10c each)\n§8Purchase up to ${view.remainingAllowed} ticket${view.remainingAllowed === 1 ? "" : "s"}`,
+        `§aBuy Tickets (10c each)\n§7Purchase up to ${view.remainingAllowed} ticket${view.remainingAllowed === 1 ? "" : "s"}`,
         "textures/items/paper"
       );
     }
 
     form.button("§eLottery Rules & Refund Terms\n§7Draw and refund times", "textures/items/book_normal");
-    form.button("§cClose", "textures/ui/cancel");
+    form.button("Close", "textures/ui/cancel");
 
     const res: ActionFormResponse = await form.show(player);
     if (res.canceled || res.selection === undefined || !player.isValid) return;
@@ -1078,7 +1078,7 @@ export async function openPurchaseMegaTicketsModal(
     }
 
     const form = new ModalFormData()
-      .title("§6Buy Mega Lottery Tickets")
+      .title("Buy Mega Lottery Tickets")
       .dropdown("Select Quantity", options, { defaultValueIndex: 0 })
       .toggle("Acknowledge 100% refund policy if quorum fails", { defaultValue: true });
 
@@ -1144,10 +1144,10 @@ export async function openMegaLotteryRulesView(
       `• If Quorum Fails (<3 buyers): Round is cancelled immediately. 100% of all ticket payments are refunded to buyers. NO rollover, NO postponement.`;
 
     const form = new ActionFormData()
-      .title("§6Mega Lottery Rules")
+      .title("Mega Lottery Rules")
       .body(body)
-      .button("§b« Back to Mega Lottery", "textures/ui/left_arrow")
-      .button("§cClose", "textures/ui/cancel");
+      .button("§b« Back to Mega Lottery", "textures/ui/arrow_left")
+      .button("Close", "textures/ui/cancel");
 
     const res: ActionFormResponse = await form.show(player);
     if (!res.canceled && res.selection === 0 && player.isValid) {

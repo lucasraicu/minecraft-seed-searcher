@@ -1,4 +1,5 @@
 import {isNativeArenaHeightMoveQualified,COMPETITIVE_NATIVE_PROOF_SHA256,isNativeHuntingCacheQualified,isNativeStaffReserveQualified,isNativePracticeQualified,isNativeShelfDisplayQualified,isNativeCatalogQualified,isNativeCompetitivePolicyQualified} from './competitive_qualification.js';
+import { ListingGuardedInventory } from './listing_guarded_inventory.js';
 import {BANK_SETUP_NATIVE_PROOF_SHA256} from './bank_setup_evidence.js';
 import {isNativeAuctionDeliveryQualified} from './auction_qualification.js';
 import {ListingShelves} from './listing_shelves.js';
@@ -50,7 +51,7 @@ export interface EconomyPlatform {
 export function createPlatform(): EconomyPlatform {
   const storage = new WorldStoragePort();
   const bank = createBankRuntime();
-  const inventory = new MinecraftInventory();
+  const inventory = new ListingGuardedInventory();
   const escrow = new BankChestEscrow(storage, () => bank.getState(), BANK_LAYOUT.storagePairs,account=>inventory.deliveryTarget(account));
   // Development integration approved at the measured 53.3 ms method.
   // This source selection does not deploy or certify a generated/live pack.

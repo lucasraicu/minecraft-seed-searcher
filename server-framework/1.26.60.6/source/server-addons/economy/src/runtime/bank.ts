@@ -2,6 +2,7 @@ import {BANK_SETUP_TEMPLATE_SHA256} from './bank_setup_layout.js';
 import {civicFixture} from './civic_zones.js';
 import {showScreenNotice} from './hud_notice.js';
 import {updateBankPresentation} from './bank_presentation.js';
+import {removeBankSigns} from './structure_signs.js';
 import {organizedBankSetupReady} from './bank_setup.js';
 import {boundStorefrontAt,storefrontBindings,storefrontSlots} from './storefronts.js';
 import {readColumnSetup} from './player_columns.js';
@@ -842,6 +843,10 @@ export function createBankRuntime(customLayout?: BankLayoutConfig): BankRuntime 
       // These authored signs are decoration, not additional market directories.
       sign.setText('');
       sign.setWaxed(true);
+    }
+    // Remove leftover template signs (STRUCTURES.md); guarded, only exact known signs.
+    if (state.structureHash === layout.structureHash) {
+      try { removeBankSigns(dim, state.origin); } catch { /* Retried on the next refresh. */ }
     }
     const centroid = {
       x: state.origin.x + layout.centroidOffset.x,

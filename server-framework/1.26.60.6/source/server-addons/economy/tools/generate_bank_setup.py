@@ -7,6 +7,17 @@ sys.path.insert(0,str(BASE/'tools/packaging'))
 from nbt_codec import NBTReader
 from bank_template import Structure,components,neighbours
 
+def registered_native_images(version_root):
+    """Image ids whose native results are acceptable: every registered machine profile
+    (runtime/native_profile.py), or the single runtime/IMAGE.json pin in older trees."""
+    module_path=version_root/'runtime/native_profile.py'
+    if module_path.is_file():
+        import importlib.util
+        spec=importlib.util.spec_from_file_location('native_profile_gate',module_path)
+        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+        return module.registered_image_ids(version_root)
+    return {json.loads((version_root/'runtime/IMAGE.json').read_text())['id']}
+
 def qualification(base):
     version_root=base.parents[2]
     directory=base.parents[1]/'reviews/competitive-survival-2026-10-28'
@@ -18,15 +29,16 @@ def qualification(base):
       'source/server-addons/economy/generated/bank-empty.mcstructure','source/server-addons/economy/config/bank-setup-layout.json']
     gates=['source/server-addons/economy/src/runtime/'+name for name in ['competitive_qualification.ts','bank_setup_evidence.ts','auction_qualification.ts']]
     critical+=['source/server-addons/economy/tools/'+name for name in ['generate_competitive_qualification.py','generate_bank_setup.py','packaging/auction_qualification.py']]
-    try:image=json.loads((version_root/'runtime/IMAGE.json').read_text())['id']
+    try:images=registered_native_images(version_root)
     except Exception:return False,'Pinned engine metadata is unavailable.',''
+    if not images:return False,'No registered native image.',''
     for path in sorted(directory.glob('RESULT_bank_setup_*.json'),reverse=True):
       try:
         result=json.loads(path.read_text());receipt=result['receipt'];inputs=result['inputs']
         if result['status']!='PASS' or receipt.get('status')!='PASS' or receipt.get('probe')!='competitive-native-bank-setup-v1' or result['errors']:continue
         if not all(receipt.get('checks',{}).get(k) is True for k in required):continue
         if result.get('excludedGeneratedGates')!=gates or any(gate in inputs for gate in gates):continue
-        if result.get('imagePinned',{}).get('id')!=image or not result.get('stagedPackHashes') or not all(k in inputs for k in critical):continue
+        if result.get('imagePinned',{}).get('id') not in images or not result.get('stagedPackHashes') or not all(k in inputs for k in critical):continue
         for relative,digest in inputs.items():
             current=(version_root/relative).resolve()
             if not current.is_relative_to(version_root.resolve()) or hashlib.sha256(current.read_bytes()).hexdigest()!=digest:break

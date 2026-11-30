@@ -1,3 +1,4 @@
+import { hudClientPrelude } from './helpers/hud_client_inline.mjs';
 import test, { describe, it, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -392,7 +393,7 @@ function loadMainJsInVm(customSandbox = {}) {
 	};
 
 	const context = vm.createContext(baseSandbox);
-	vm.runInContext(transformed, context);
+	vm.runInContext(hudClientPrelude() + transformed, context);
 	return baseSandbox;
 }
 

@@ -1,3 +1,4 @@
+import { hudClientPrelude } from './helpers/hud_client_inline.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -63,7 +64,7 @@ test('member-level block and chest events use current team membership at both ba
     isAdmin:()=>false,isBankClaim:()=>false,isAuthorizedBankRenovation:()=>false,
     DEFAULT_CLAIM_TOOL:'minecraft:stick',INSPECTOR_TOOL:'minecraft:compass'});
   const code=readFileSync(new URL('../vendor/landclaim/scripts/protection-manager.js',import.meta.url),'utf8').replace(/^import .*;\r?$/gm,'').replace(/^export /gm,'');
-  vm.runInContext(code+'\ninitializeProtection();',sandbox);
+  vm.runInContext(hudClientPrelude()+code+'\ninitializeProtection();',sandbox);
   access.setScore('b|'+claim.baseId,1);access.setScore('b|'+second.baseId,1);
   for(const [rosterScore,denied] of [[0,true],[20,false],[0,true]]){
     access.setScore('p|22',rosterScore);

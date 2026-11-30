@@ -693,7 +693,7 @@ export async function openSlayerLeaderboardMenu(
         `§fSelect a slayer for standing breakdown:`;
 
       const form = new ActionFormData()
-        .title("§6SMP Slayer Standings")
+        .title("SMP Slayer Standings")
         .body(header);
 
       for (const e of pageEntries) {
@@ -710,14 +710,14 @@ export async function openSlayerLeaderboardMenu(
 
       if (currentPage > 0) {
         prevIndex = buttonIndex++;
-        form.button("§b« Previous Page", "textures/ui/left_arrow");
+        form.button("§b« Previous Page", "textures/ui/arrow_left");
       }
       if (currentPage < totalPages - 1) {
         nextIndex = buttonIndex++;
-        form.button("§bNext Page »", "textures/ui/right_arrow");
+        form.button("§bNext Page »", "textures/ui/arrow_right");
       }
       const closeIndex = buttonIndex++;
-      form.button("§cClose", "textures/ui/cancel");
+      form.button("Close", "textures/ui/cancel");
 
       const res: ActionFormResponse = await form.show(player);
       if (res.canceled || res.selection === undefined) return;
@@ -746,13 +746,13 @@ export async function openSlayerLeaderboardMenu(
         `§7Permanent Best Streak: §e${selected.killStreakBest}\n` +
         `§7Current Active Streak: §a${selected.currentStreak}\n` +
         `§7Gladiator Ascensions: §6${selected.totalAscensions}\n\n` +
-        `§8Rules: Ranked strictly by verified wilderness bounty kills. Best streak is retained forever.`;
+        `§7Rules: Ranked strictly by verified wilderness bounty kills. Best streak is retained forever.`;
 
       const detailForm = new ActionFormData()
-        .title(`§6Slayer: ${selected.displayName}`)
+        .title(`Slayer: ${selected.displayName}`)
         .body(detailBody)
-        .button("§b« Back to Standings", "textures/ui/left_arrow")
-        .button("§cClose", "textures/ui/cancel");
+        .button("§b« Back to Standings", "textures/ui/arrow_left")
+        .button("Close", "textures/ui/cancel");
 
       const dRes: ActionFormResponse = await detailForm.show(player);
       if (dRes.canceled || dRes.selection !== 0) return;
@@ -801,13 +801,13 @@ export async function openGloryEloLeaderboardMenu(
         `§fSelect a gladiator for rating details:`;
 
       const form = new ActionFormData()
-        .title("§6Glory Elo Standings")
+        .title("Glory Elo Standings")
         .body(header);
 
       for (const e of pageEntries) {
         form.button(
           `${e.rankDisplay} §f${e.displayName}\n§6${e.gloryElo} Elo §7| W: §a${e.wins} §7L: §c${e.losses} §7(Matches: ${e.matchesPlayed})`,
-          "textures/items/golden_sword"
+          "textures/items/gold_sword"
         );
       }
 
@@ -817,14 +817,14 @@ export async function openGloryEloLeaderboardMenu(
 
       if (currentPage > 0) {
         prevIndex = buttonIndex++;
-        form.button("§b« Previous Page", "textures/ui/left_arrow");
+        form.button("§b« Previous Page", "textures/ui/arrow_left");
       }
       if (currentPage < totalPages - 1) {
         nextIndex = buttonIndex++;
-        form.button("§bNext Page »", "textures/ui/right_arrow");
+        form.button("§bNext Page »", "textures/ui/arrow_right");
       }
       const closeIndex = buttonIndex++;
-      form.button("§cClose", "textures/ui/cancel");
+      form.button("Close", "textures/ui/cancel");
 
       const res: ActionFormResponse = await form.show(player);
       if (res.canceled || res.selection === undefined) return;
@@ -857,13 +857,13 @@ export async function openGloryEloLeaderboardMenu(
         `§7Current Elo: §6${selected.gloryElo}\n` +
         `§7Arena Record: §a${selected.wins}W §7- §c${selected.losses}L §7(${selected.matchesPlayed} total)\n` +
         `§7Win Rate: §b${winRate}\n\n` +
-        `§8Colosseum Rules: Elo is modified exclusively in 1v1 and 2v2 Colosseum arena matches. Zero effect from wilderness combat.`;
+        `§7Colosseum Rules: Elo is modified exclusively in 1v1 and 2v2 Colosseum arena matches. Zero effect from wilderness combat.`;
 
       const detailForm = new ActionFormData()
-        .title(`§6Gladiator: ${selected.displayName}`)
+        .title(`Gladiator: ${selected.displayName}`)
         .body(detailBody)
-        .button("§b« Back to Standings", "textures/ui/left_arrow")
-        .button("§cClose", "textures/ui/cancel");
+        .button("§b« Back to Standings", "textures/ui/arrow_left")
+        .button("Close", "textures/ui/cancel");
 
       const dRes: ActionFormResponse = await detailForm.show(player);
       if (dRes.canceled || dRes.selection !== 0) return;

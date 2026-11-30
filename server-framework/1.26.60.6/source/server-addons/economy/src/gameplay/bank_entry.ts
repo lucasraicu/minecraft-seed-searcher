@@ -54,5 +54,5 @@ export function installBankWelcome(platform:EconomyPlatform):void {
  },5);
 }
 export async function showBankWelcome(player:Player,direction:'entry'|'exit'='entry'):Promise<void> {
- showScreenNotice(player,direction==='exit'?'§eLeaving Central Bank §7— thanks for visiting.§r':'§6Central Bank §f— Tellers ahead\n§fMarket left • Wealth right • Requests by counter§r');
+ showScreenNotice(player,direction==='exit'?'§eLeaving Central Bank §7— thanks for visiting.§r':'§6Central Bank §f— Tellers ahead\n§fMarket left • Wealth right • Requests by counter§r',80,{priority:'direction'});
 }

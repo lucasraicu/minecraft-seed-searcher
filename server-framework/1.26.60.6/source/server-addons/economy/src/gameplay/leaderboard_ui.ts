@@ -149,7 +149,7 @@ export async function openTerminalLeaderboard(
           `§7Your Wealth: §eRank #${myEntry.rank} §7— §6${myEntry.coins.toLocaleString()} coins ` +
           `§7(§b${myEntry.diamonds.toLocaleString()} diamonds§7, §a${myEntry.percentOfSupply}§7)\n\n`;
       } else {
-        personalStatus = "§7Your Wealth: §8(No registered account)\n\n";
+        personalStatus = "§7Your Wealth: §7(No registered account)\n\n";
       }
 
       let bodyText =
@@ -162,7 +162,7 @@ export async function openTerminalLeaderboard(
         `§fServer Accounts (select an account for details):`;
 
       const form = new ActionFormData()
-        .title("§6SMP Wealth Registry")
+        .title("SMP Wealth Registry")
         .body(bodyText);
 
       for (const e of pageEntries) {
@@ -178,14 +178,14 @@ export async function openTerminalLeaderboard(
 
       if (currentPage > 0) {
         prevIndex = buttonIndex++;
-        form.button("§b« Previous Page", "textures/ui/left_arrow");
+        form.button("§b« Previous Page", "textures/ui/arrow_left");
       }
       if (currentPage < totalPages - 1) {
         nextIndex = buttonIndex++;
-        form.button("§bNext Page »", "textures/ui/right_arrow");
+        form.button("§bNext Page »", "textures/ui/arrow_right");
       }
       const closeIndex = buttonIndex++;
-      form.button("§cClose", "textures/ui/cancel");
+      form.button("Close", "textures/ui/cancel");
 
       const res: ActionFormResponse = await form.show(player);
       if (res.canceled || res.selection === undefined) return;
@@ -214,10 +214,10 @@ export async function openTerminalLeaderboard(
 
       if (!freshEntry) {
         const notFoundForm = new ActionFormData()
-          .title("§6Account Details")
+          .title("Account Details")
           .body(`§cAccount for "§f${selected.displayName}§c" is no longer available in the registry.`)
-          .button("§b« Back to Registry", "textures/ui/left_arrow")
-          .button("§cClose", "textures/ui/cancel");
+          .button("§b« Back to Registry", "textures/ui/arrow_left")
+          .button("Close", "textures/ui/cancel");
 
         const nfRes: ActionFormResponse = await notFoundForm.show(player);
         if (nfRes.canceled || nfRes.selection !== 0) return;
@@ -238,10 +238,10 @@ export async function openTerminalLeaderboard(
         `§7Active Market Lots: §f${freshData.activeLotsCount}`;
 
       const detailForm = new ActionFormData()
-        .title("§6Account Details")
+        .title("Account Details")
         .body(detailBody)
-        .button("§b« Back to Registry", "textures/ui/left_arrow")
-        .button("§cClose", "textures/ui/cancel");
+        .button("§b« Back to Registry", "textures/ui/arrow_left")
+        .button("Close", "textures/ui/cancel");
 
       const detailRes: ActionFormResponse = await detailForm.show(player);
       if (detailRes.canceled || detailRes.selection !== 0) return;
@@ -329,7 +329,7 @@ export async function openMarketBoardDirectory(
         `Browse stalls to view listed goods or check the daily Crown Auction:`;
 
       const form = new ActionFormData()
-        .title("§6Market Stall Directory")
+        .title("Market Stall Directory")
         .body(body);
 
       // Add stall buttons for current page
@@ -347,18 +347,18 @@ export async function openMarketBoardDirectory(
 
       if (currentPage > 0) {
         prevIndex = btnIndex++;
-        form.button("§b« Previous Page", "textures/ui/left_arrow");
+        form.button("§b« Previous Page", "textures/ui/arrow_left");
       }
       if (currentPage < totalPages - 1) {
         nextIndex = btnIndex++;
-        form.button("§bNext Page »", "textures/ui/right_arrow");
+        form.button("§bNext Page »", "textures/ui/arrow_right");
       }
 
       const auctionIndex = btnIndex++;
       form.button("§6Browse Crown Auction", "textures/ui/icon_recipe_nature");
 
       const closeIndex = btnIndex++;
-      form.button("§cClose", "textures/ui/cancel");
+      form.button("Close", "textures/ui/cancel");
 
       const res: ActionFormResponse = await form.show(player);
       if (res.canceled || res.selection === undefined) return;
@@ -440,7 +440,7 @@ async function openStallDetailsView(
     `§7Active Listings: §f${lots.length}\n\n`;
 
   if (lots.length === 0) {
-    body += `§8(No items currently listed for sale)`;
+    body += `§7(No items currently listed for sale)`;
   } else {
     body += `§fCurrent Lots for Sale:\n`;
     for (const lot of lots) {
@@ -450,10 +450,10 @@ async function openStallDetailsView(
   }
 
   const form = new ActionFormData()
-    .title(`§6${currentStall.displayName}`)
+    .title(`${currentStall.displayName}`)
     .body(body)
-    .button("§a« Back to Directory", "textures/ui/left_arrow")
-    .button("§cClose", "textures/ui/cancel");
+    .button("§a« Back to Directory", "textures/ui/arrow_left")
+    .button("Close", "textures/ui/cancel");
 
   const res: ActionFormResponse = await form.show(player);
   if (res.canceled || res.selection === undefined || res.selection === 1) {

@@ -1,3 +1,4 @@
+import { hudClientPrelude } from '../../../tests/helpers/hud_client_inline.mjs';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
@@ -23,7 +24,7 @@ function fixture() {
   for (const name of ['database.js', 'team-bases.js', 'bank-bridge.js', 'combat-policy.js', 'protection-manager.js']) {
     const source = readFileSync(new URL(`../scripts/${name}`, import.meta.url), 'utf8')
       .replace(/^import .*;\r?$/gm, '').replace(/^export /gm, '');
-    vm.runInContext(source, context, { filename: name });
+    vm.runInContext(name === 'protection-manager.js' ? hudClientPrelude() + source : source, context, { filename: name });
   }
   const api = vm.runInContext('loadAllData(); ({ ALL_DATA, getClaimAt, loadAllData, initializeProtection, handleClaimTool })', context);
   api.initializeProtection();

@@ -1,3 +1,4 @@
+import { hudClientPrelude } from '../../../tests/helpers/hud_client_inline.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -170,6 +171,7 @@ function createFullLandClaimEnvironment() {
       ${dbCode}
       ${bridgeCode}
       ${fs.readFileSync(path.join(SCRIPTS_DIR,'team-bases.js'),'utf8').replace(/^import .*;\r?$/gm,'').replace(/^export /gm,'')}
+      ${hudClientPrelude()}
       ${protCode}
       loadAllData();
       installBankBridge();

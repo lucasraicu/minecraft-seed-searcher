@@ -26,7 +26,7 @@ async function scenario(mode: string) {
     if (mode !== "recover" || calls === 1) {
       return { canceled: true, cancelationReason: "UserBusy" } as any;
     }
-    return { canceled: false, selection: 9 } as any;
+    return { canceled: false, selection: 11 } as any; // Close
   };
   ModalFormData.prototype.show = async () => {
     mutationForms++;
@@ -156,7 +156,7 @@ test('diagnostics Back returns through a fresh admin session without recursive a
  const {MessageFormData}=await import('@minecraft/server-ui');
  const message=MessageFormData.prototype.show;
  let shown=0;
- ActionFormData.prototype.show=async()=>({canceled:false,selection:shown++===0?0:9} as any);
+ ActionFormData.prototype.show=async()=>({canceled:false,selection:shown++===0?0:11} as any);
  MessageFormData.prototype.show=async()=>({canceled:false,selection:0} as any);
  try{await openAdminMenu(player as any,platform);assert.equal(shown,2);assert.equal(SessionManager.isBusy(player as any),false);assert(!player.messagesSent.some(m=>m.includes('already have')));}
  finally{ActionFormData.prototype.show=action;MessageFormData.prototype.show=message;}

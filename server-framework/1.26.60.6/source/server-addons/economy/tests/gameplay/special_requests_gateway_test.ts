@@ -19,7 +19,7 @@ test('request menu posts a real funded request and preserves card/session checks
  f.services.enable(f.account,'REQUESTS',1,Date.now());
  try{
   ActionFormData.prototype.show=async()=>({canceled:false,selection:0} as any);
-  ModalFormData.prototype.show=async function(){return {canceled:false,formValues:(this as any).titleText==='Find an item'?['carrot']:['64','20']} as any;};
+  ModalFormData.prototype.show=async function(){return {canceled:false,formValues:String((this as any).titleText).endsWith('Find an item')?['carrot']:['64','20']} as any;};
   MessageFormData.prototype.show=async()=>({canceled:false,selection:0} as any);
   await openSpecialRequestsMenu(f.player as any,f.platform,f.anchor);
   assert.equal(f.jobs.all().length,1);assert.equal(f.jobs.all()[0].item.typeId,'minecraft:carrot');assert.equal(f.jobs.all()[0].item.count,64);
@@ -50,9 +50,48 @@ test('leaving the board during confirmation never posts or charges',async()=>{
  f.services.enable(f.account,'REQUESTS',1,Date.now());
  try{
   ActionFormData.prototype.show=async()=>({canceled:false,selection:0} as any);
-  ModalFormData.prototype.show=async function(){return {canceled:false,formValues:(this as any).titleText==='Find an item'?['carrot']:['64','20']} as any;};
+  ModalFormData.prototype.show=async function(){return {canceled:false,formValues:String((this as any).titleText).endsWith('Find an item')?['carrot']:['64','20']} as any;};
   MessageFormData.prototype.show=async()=>{f.player.location={x:1000,y:64,z:1000};return {canceled:false,selection:0} as any;};
   await openSpecialRequestsMenu(f.player as any,f.platform,f.anchor);
   assert.equal(f.jobs.all().length,0);assert.equal(f.engine.getAccount(f.account)!.coins,100);
  }finally{ActionFormData.prototype.show=show;ModalFormData.prototype.show=modal;MessageFormData.prototype.show=confirm;}
+});
+
+import {requestStatusLabel,timeLeft} from '../../src/gameplay/special_requests_ui.js';
+test('request board explains status and time left in plain words',()=>{
+ assert.equal(requestStatusLabel({status:'COMPLETE'},true),'Delivered: collect it');
+ assert.equal(requestStatusLabel({status:'HELD'},false),'Held for operator review');
+ const now=1_000_000;
+ assert.equal(timeLeft(now+(2*24+5)*3_600_000+1,now),'2d 5h left');
+ assert.equal(timeLeft(now+3*3_600_000+5,now),'3h left');
+ assert.equal(timeLeft(now+90_000,now),'2m left');
+ assert.equal(timeLeft(now,now),'Expired');
+});
+test('board pages hold 8 requests with a readable line each and blocks posting past the slot limit',async()=>{
+ const f=fixture(),show=ActionFormData.prototype.show;
+ f.services.enable(f.account,'REQUESTS',1,Date.now());
+ const forms:any[]=[];
+ try{
+  let step=0;ActionFormData.prototype.show=async function(){forms.push(this);return {canceled:false,selection:step++===0?0:99} as any;};
+  f.jobs.post(f.account,{typeId:'minecraft:carrot',count:64},20,1,Date.now());
+  await openSpecialRequestsMenu(f.player as any,f.platform,f.anchor);
+  assert.ok(f.player.messagesSent.some((m:string)=>/Upgrade to 5 at a teller/.test(m)),'clear next step when the free slot is used');
+  assert.equal(forms[0].titleText,'Item Requests');
+  assert.match(forms[0].bodyText,/Your open requests: 1 of 1/);
+  assert.equal(forms[0].buttons.at(-1).text,'Close');
+ }finally{ActionFormData.prototype.show=show;}
+});
+
+import {groupRequestExamples} from '../../src/gameplay/special_requests_ui.js';
+test('inventory examples collapse identical stacks but keep different damage and enchantments',()=>{
+ const ex=(typeId:string,extra:any={})=>({spec:{typeId,count:1,...extra},label:typeId});
+ const grouped=groupRequestExamples([
+  ex('minecraft:cobblestone'),ex('minecraft:cobblestone'),ex('minecraft:cobblestone'),
+  ex('minecraft:diamond_sword',{maxDamage:10,enchantments:{sharpness:3,looting:2}}),
+  ex('minecraft:diamond_sword',{maxDamage:10,enchantments:{looting:2,sharpness:3}}),
+  ex('minecraft:diamond_sword',{maxDamage:40,enchantments:{sharpness:3,looting:2}}),
+  ex('minecraft:diamond_sword',{maxDamage:10,enchantments:{sharpness:4}}),
+ ]);
+ assert.deepEqual(grouped.map(g=>[g.spec.typeId,g.spec.maxDamage??null]),[
+  ['minecraft:cobblestone',null],['minecraft:diamond_sword',10],['minecraft:diamond_sword',40],['minecraft:diamond_sword',10]]);
 });

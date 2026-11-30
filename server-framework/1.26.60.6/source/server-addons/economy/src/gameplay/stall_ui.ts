@@ -20,6 +20,8 @@ import {
 } from "@minecraft/server-ui";
 import { type Player, type Block, type EntityInventoryComponent } from "@minecraft/server";
 import { isPortableItem } from "./portable_items.js";
+import { listingBlockReason } from "../core/listing_policy.js";
+import { showMenu, showConfirm, tone, plain, truncate, paginate, type MenuButton } from "./ui/menu.js";
 import type {
   EconomyPlatform,
   StallRecord,
@@ -142,7 +144,7 @@ async function handleClaimFlow(
       : "Enter a display name for your new stall (max 24 characters):";
 
     const modal = new ModalFormData()
-      .title("§6Claim Market Stall")
+      .title("Claim Market Stall")
       .textField(prompt, "e.g. Diamond Emporium", { defaultValue: draftName })
       .submitButton("Confirm Claim");
 
@@ -161,13 +163,13 @@ async function handleClaimFlow(
 
   // Confirmation
   const confirm = new MessageFormData()
-    .title("§6Confirm Stall Claim")
+    .title("Confirm Stall Claim")
     .body(
       `§eClaim Details:\n\n` +
       `§7Stall ID: §f${stallId}\n` +
       `§7Shop Name: §f${sanitized}\n` +
       `§7Owner: §f${player.name}\n` +
-      `§7Claim Fee: §610 coins §8(5 listing capacity)\n\n` +
+      `§7Claim Fee: §610 coins §7(5 listing capacity)\n\n` +
       `§fClaim this market stall?`
     )
     .button1("§aClaim Stall (10c)")
@@ -194,7 +196,7 @@ async function handleClaimFlow(
   }
 
   platform.bank.refreshDisplays();
-  player.sendMessage(`§a[Market Stall] Successfully claimed §f${sanitized}§a! Tap again to manage your listings.`);
+  player.sendMessage(`§a[Market Stall] Successfully claimed §f${sanitized}§a! Use the stall again to manage your listings.§r`);
 }
 
 /**
@@ -207,67 +209,54 @@ async function handleOwnerMenu(
   platform: EconomyPlatform,
   milestonesCompanion?: ServerMilestonesCompanion
 ): Promise<void> {
-  if (!player.isValid) return;
+  // Back on a sub-screen returns here; closing any window ends the flow.
+  for (let step = 0; step < 20 && player.isValid; step++) {
+    const activeLotCount = stall.lotIds.filter(id=>platform.engine.getLedger().lots.get(id)?.status === "ACTIVE").length;
+    const account = platform.engine.getAccount(stall.ownerAccountId);
+    const grossSales = account?.lifetimeSalesCoins ?? 0;
+    const currentTier = stall.tier ?? 5;
+    const canUpgrade = currentTier < 20;
+    const nextTier = currentTier === 5 ? 10 : 20;
+    const upgradeCost = nextTier === 10 ? 10 : 20;
 
-  const activeLotCount = stall.lotIds.filter(id=>platform.engine.getLedger().lots.get(id)?.status === "ACTIVE").length;
-  const account = platform.engine.getAccount(stall.ownerAccountId);
-  const grossSales = account?.lifetimeSalesCoins ?? 0;
-  const currentTier = stall.tier ?? 5;
-  const canUpgrade = currentTier < 20;
-  const nextTier = currentTier === 5 ? 10 : 20;
-  const upgradeCost = nextTier === 10 ? 10 : 20;
+    const lockedCatalog = currentTier < 20 ? 'Needs 20 listing slots' : platform.isNativeCatalogQualified?.() === true ? undefined : 'Unavailable right now';
+    const main = await showMenu(player, {
+      area: 'Stall', screen: stall.displayName, exit: 'close',
+      body: [`${tone('value', `${activeLotCount} of ${currentTier}`)} listing slots used.`, tone('muted', `Lifetime sales: ${grossSales} coins`)],
+      buttons: [
+        { id: 'listings', label: 'My listings', role: 'primary', detail: 'Reprice or remove items', icon: 'textures/items/book_written' },
+        { id: 'list', label: 'List an item', detail: 'Sell from your inventory', icon: 'textures/items/emerald' },
+        { id: 'preview', label: 'Preview as customer', detail: 'See what buyers see' },
+        { id: 'settings', label: 'Stall settings', detail: 'Name, capacity, stock tools' },
+      ],
+    });
+    if (main.kind !== 'selected' || main.id === 'exit') return;
+    if (main.id === 'listings') { if (await handleOwnerListingsList(player, stall, stallLocation, platform) === 'back') continue; return; }
+    if (main.id === 'list') return handleOwnerCreateListing(player, stall, stallLocation, platform, milestonesCompanion);
+    if (main.id === 'preview') { await openShopCatalog(player, platform, stall, stallLocation, true); return; }
 
-  const form = new ActionFormData()
-    .title(`§6Stall: ${stall.displayName}`)
-    .body(
-      `§7Stall ID: §8${stall.stallId}\n` +
-      `§7Active Listings: §e${activeLotCount} / ${currentTier}\n` +
-      `§7Capacity Tier: §b${currentTier} Lots\n` +
-      `§7Lifetime sales (since bank upgrade): §6${grossSales} coins\n\n` +
-      `§fSelect a management action:`
-    )
-    .button("§aView Active Listings\n§8Reprice or delist items", "textures/items/book_written")
-    .button("§6List New Lot\n§8Offer an item from inventory", "textures/items/emerald")
-    .button("§eRename Stall\n§8Update shop display name", "textures/items/sign");
-
-  if (canUpgrade) {
-    form.button(`§bUpgrade Capacity (${currentTier} → ${nextTier})\n§8Cost: ${upgradeCost} coins`, "textures/items/emerald");
-  }
-
-  form.button("§cAbandon Stall\n§8Close shop and return goods", "textures/ui/cancel");
-  if(platform.restock)form.button("§bAutomatic Restocking\n§8Templates and protected buffer stock", "textures/items/chest");
-  const displayIndex=(canUpgrade?5:4)+(platform.restock?1:0);
-  if(platform.shelfDisplays)form.button('Listing Shelf\nSelect sale stock or return old samples','textures/blocks/birch_planks');
-  const catalogIndex=displayIndex+(platform.shelfDisplays?1:0),catalogState=currentTier<20?'LOCKED: ':platform.isNativeCatalogQualified?.()===true?'':'Unavailable: ';
-  form.button(`${catalogState}Pack Listings\n${currentTier<20?'Requires 20 listing slots':'One price for real mixed components'}`);
-  form.button(`${catalogState}Quantity Offers\n${currentTier<20?'Requires 20 listing slots':'Up to three offers for one exact listing'}`);
-  form.button('Preview Customer Catalog\nBrowse your shop without purchasing');
-
-  const res: ActionFormResponse = await form.show(player);
-  if (res.canceled || res.selection === undefined) return;
-
-  if(res.selection===catalogIndex){await openPackListing(player,platform,stall,stallLocation,milestonesCompanion);return;}
-  if(res.selection===catalogIndex+1){await openQuantityOffers(player,platform,stall,stallLocation);return;}
-  if(res.selection===catalogIndex+2){await openShopCatalog(player,platform,stall,stallLocation,true);return;}
-
-  if (res.selection === 0) {
-    await handleOwnerListingsList(player, stall, stallLocation, platform);
-  } else if (res.selection === 1) {
-    await handleOwnerCreateListing(player, stall, stallLocation, platform, milestonesCompanion);
-  } else if (res.selection === 2) {
-    await handleOwnerRename(player, stall, stallLocation, platform);
-  } else if (canUpgrade && res.selection === 3) {
-    if (platform.services) {
-      player.sendMessage('§eVisit a bank teller → Bank Card Services to buy listing upgrades.');
-      return;
+    type SettingsId = 'rename' | 'upgrade' | 'restock' | 'shelf' | 'pack' | 'offers' | 'abandon';
+    const buttons: MenuButton<SettingsId>[] = [{ id: 'rename', label: 'Rename stall', icon: 'textures/items/sign' }];
+    if (canUpgrade) buttons.push({ id: 'upgrade', label: `Upgrade to ${nextTier} slots`, detail: platform.services ? 'Buy at a teller' : `${upgradeCost} coins`, icon: 'textures/items/emerald' });
+    if (platform.restock) buttons.push({ id: 'restock', label: 'Automatic restocking', detail: 'Templates and buffer stock', icon: 'textures/blocks/chest_front' });
+    if (platform.shelfDisplays) buttons.push({ id: 'shelf', label: 'Listing shelf', detail: 'Display stock, return samples', icon: 'textures/blocks/planks_birch' });
+    buttons.push({ id: 'pack', label: 'Pack listings', detail: lockedCatalog ?? 'One price for mixed items' });
+    buttons.push({ id: 'offers', label: 'Quantity offers', detail: lockedCatalog ?? 'Up to three bulk prices' });
+    buttons.push({ id: 'abandon', label: 'Abandon stall', role: 'destructive', detail: 'Close shop, return goods' });
+    const settings = await showMenu(player, { area: 'Stall', screen: 'Settings', buttons });
+    if (settings.kind !== 'selected') return;
+    if (settings.id === 'exit') continue; // Back returns to the stall menu
+    switch (settings.id) {
+      case 'rename': return handleOwnerRename(player, stall, stallLocation, platform);
+      case 'upgrade':
+        if (platform.services) { player.sendMessage('§eBuy listing upgrades at a bank teller → Bank Card Services.§r'); return; }
+        return handleOwnerUpgradeCapacity(player, stall, stallLocation, platform, nextTier, upgradeCost);
+      case 'restock': await openRestockMenu(player, platform, stall); return;
+      case 'shelf': await openDisplaySamples(player, platform, stall); return;
+      case 'pack': await openPackListing(player, platform, stall, stallLocation, milestonesCompanion); return;
+      case 'offers': await openQuantityOffers(player, platform, stall, stallLocation); return;
+      case 'abandon': return handleOwnerAbandon(player, stall, stallLocation, platform);
     }
-    await handleOwnerUpgradeCapacity(player, stall, stallLocation, platform, nextTier, upgradeCost);
-  } else if(platform.restock&&res.selection===(canUpgrade?5:4)){
-    await openRestockMenu(player,platform,stall);
-  } else if(platform.shelfDisplays&&res.selection===displayIndex){
-    await openDisplaySamples(player,platform,stall);
-  } else if(res.selection===(canUpgrade?4:3)) {
-    await handleOwnerAbandon(player, stall, stallLocation, platform);
   }
 }
 
@@ -309,7 +298,7 @@ async function handleOwnerUpgradeCapacity(
   const requestNonce = String((account.lastUpgradeSequence ?? 0) + 1);
 
   const confirm = new MessageFormData()
-    .title("§6Confirm Capacity Upgrade")
+    .title("Confirm Capacity Upgrade")
     .body(
       `§eUpgrade Stall Listing Capacity\n\n` +
       `§7Current Capacity: §f${currentStallTier} lots\n` +
@@ -374,7 +363,7 @@ async function handleOwnerListingsList(
   stall: StallRecord,
   stallLocation: { dimension: string; x: number; y: number; z: number },
   platform: EconomyPlatform
-): Promise<void> {
+): Promise<'back' | void> {
   if (!player.isValid) return;
   const ledger = platform.engine.getLedger();
 
@@ -387,23 +376,26 @@ async function handleOwnerListingsList(
   }
 
   if (lots.length === 0) {
-    await showNotice(player, "§6Active Listings", "You currently have no active items listed in this stall.");
+    await showNotice(player, "Stall · My listings", "Nothing is listed yet. Use List an item to start selling.");
     return;
   }
 
-  const form = new ActionFormData()
-    .title("§6Your Active Listings")
-    .body(`§7Select an item to reprice or delist:`);
-
-  for (const lot of lots) {
-    const name = lot.itemPreview.nameTag || friendlyItemName(lot.itemPreview.typeId);
-    form.button(`§f${name} x${lot.count}\n§6${lot.priceCoins} coins`, itemIcon(lot.itemPreview.typeId));
+  let page = 0, selectedLot: LotRecord | undefined;
+  for (let step = 0; step < 50 && !selectedLot; step++) {
+    const view = paginate(lots, page); page = view.page;
+    const res = await showMenu(player, {
+      area: 'Stall', screen: 'My listings', pager: { page: view.page, pages: view.pages },
+      body: ['Choose a listing to reprice or remove it.'],
+      buttons: view.items.map(lot => ({ id: lot.lotId, icon: itemIcon(lot.itemPreview.typeId),
+        label: `${plain(lot.itemPreview.nameTag || friendlyItemName(lot.itemPreview.typeId))} ×${lot.count}`,
+        detail: `${lot.priceCoins} coins` })),
+    });
+    if (res.kind !== 'selected') return;
+    if (res.id === 'exit') return 'back';
+    if (res.id === 'previous') { page--; continue; }
+    if (res.id === 'next') { page++; continue; }
+    selectedLot = lots.find(lot => lot.lotId === res.id);
   }
-
-  const res: ActionFormResponse = await form.show(player);
-  if (res.canceled || res.selection === undefined) return;
-
-  const selectedLot = lots[res.selection];
   if (!selectedLot) return;
 
   await handleLotOptions(player, selectedLot, stall, stallLocation, platform);
@@ -424,15 +416,15 @@ async function handleLotOptions(
   const itemName = lot.itemPreview.nameTag || friendlyItemName(lot.itemPreview.typeId);
 
   const form = new ActionFormData()
-    .title(`§6Listing: ${itemName}`)
+    .title(`Listing: ${itemName}`)
     .body(
       `§7Item: §f${itemName} x${lot.count}\n` +
       `§7Current Price: §6${lot.priceCoins} coins\n` +
-      `§7Revision: §8${lot.revision}\n\n` +
+      `§7Revision: §7${lot.revision}\n\n` +
       `§fChoose an action:`
     )
-    .button("§eReprice Lot\n§8Change coin price", "textures/items/gold_ingot")
-    .button("§cDelist Lot\n§8Return item to inventory", "textures/ui/cancel");
+    .button("§eReprice Lot\n§7Change coin price", "textures/items/gold_ingot")
+    .button("§cDelist Lot\n§7Return item to inventory", "textures/ui/cancel");
 
   const res: ActionFormResponse = await form.show(player);
   if (res.canceled || res.selection === undefined) return;
@@ -448,7 +440,7 @@ async function handleLotOptions(
         : `Enter new integer price (1–9999 coins for entire lot of ${lot.count} items):`;
 
       const modal = new ModalFormData()
-        .title("§eReprice Lot")
+        .title("Reprice Lot")
         .textField(prompt, "1–9999", { defaultValue: draftPrice })
         .submitButton("Confirm New Price");
 
@@ -467,7 +459,7 @@ async function handleLotOptions(
 
     if (!validatedPrice.valid) return;
     const confirm = new MessageFormData()
-      .title("§eConfirm Reprice")
+      .title("Confirm Reprice")
       .body(
         `§7Item: §f${itemName} x${lot.count}\n` +
         `§7Old Price: §6${lot.priceCoins} coins (whole lot)\n` +
@@ -518,7 +510,7 @@ async function handleLotOptions(
   } else if (res.selection === 1) {
     // Delist
     const confirm = new MessageFormData()
-      .title("§cConfirm Delist")
+      .title("Confirm Delist")
       .body(
         `§7Item: §f${itemName} x${lot.count}\n` +
         `§7Price: §6${lot.priceCoins} coins\n\n` +
@@ -613,7 +605,7 @@ async function handleOwnerCreateListing(
 
     for (let slot = 0; slot < container.size; slot++) {
       const item = container.getItem(slot);
-      if (item && !isPortableItem(item)) {
+      if (item && !isPortableItem(item) && !listingBlockReason(item.typeId)) {
         const cloned = typeof (item as any).clone === "function" ? (item as any).clone() : item;
         eligibleSlots.push({
           slot,
@@ -655,7 +647,7 @@ async function handleOwnerCreateListing(
     const prompt = inlineError ? `§c${inlineError}\n§rSelect item from inventory:` : "Select item from inventory:";
 
     const modal = new ModalFormData()
-      .title("§6List Item For Sale")
+      .title("List Item For Sale")
       .dropdown(prompt, slotOptions, { defaultValueIndex: Math.min(defaultIndex, slotOptions.length - 1) })
       .textField("Quantity to sell (1 to stack count):", "1", { defaultValue: draftQty })
       .textField("Total price for the entire lot (1–9999 coins):", "10", { defaultValue: draftPrice })
@@ -693,11 +685,11 @@ async function handleOwnerCreateListing(
     // Confirmation dialog
     const itemName = chosenSlotMeta.nameTag || friendlyItemName(chosenSlotMeta.typeId);
     const confirm = new MessageFormData()
-      .title("§6Confirm Listing")
+      .title("Confirm Listing")
       .body(
         `§eListing Summary:\n\n` +
         `§7Item: §f${itemName} x${listingQty}\n` +
-        `§7Slot: §8${chosenSlotMeta.slot}\n` +
+        `§7Slot: §7${chosenSlotMeta.slot}\n` +
         `§7Price for Entire Lot: §6${listingPrice} coins (whole lot)\n\n` +
         `§fPlace this lot into Central Bank escrow?`
       )
@@ -778,7 +770,7 @@ async function handleOwnerRename(
       : "New Shop Name (max 24 characters):";
 
     const modal = new ModalFormData()
-      .title("§eRename Market Stall")
+      .title("Rename Market Stall")
       .textField(prompt, "Stall name", { defaultValue: draftName })
       .submitButton("Update Name");
 
@@ -830,7 +822,7 @@ async function handleOwnerAbandon(
   const stockSession=SessionManager.token(player);
 
   const confirm = new MessageFormData()
-    .title("§c⚠ Abandon Market Stall")
+    .title("⚠ Abandon Market Stall")
     .body(
       `§cClose this market stall? Ownership is released after all stored goods and recovery are resolved.\n\n` +
       `§7All ${stall.lotIds.length} active listing(s) will be closed.\n` +
@@ -898,27 +890,27 @@ async function handleBuyerMenu(
   const ownerName = ownerAccount?.displayName || "Unknown Merchant";
 
   if (lots.length === 0) {
-    await showNotice(
-      player,
-      `§6${stall.displayName}`,
-      `§7Owner: §e${ownerName}\n\n§8(No items currently listed for sale in this stall)`
-    );
+    await showNotice(player, `Stall · ${plain(stall.displayName)}`, `Sold by ${plain(ownerName)}.\nNothing is for sale right now.`);
     return;
   }
 
-  const form = new ActionFormData()
-    .title(`§6${stall.displayName}`)
-    .body(`§7Merchant: §e${ownerName}\n§fSelect an item to purchase:`);
-
-  for (const lot of lots) {
-    const name = lot.itemPreview.nameTag || friendlyItemName(lot.itemPreview.typeId);
-    form.button(`§f${name} x${lot.count}\n§6${lot.priceCoins} coins`, itemIcon(lot.itemPreview.typeId));
+  const balance = platform.engine.getBalance(platform.account(player));
+  const coins = balance.ok ? balance.value.coins : undefined;
+  let page = 0, chosenLot: LotRecord | undefined;
+  for (let step = 0; step < 50 && !chosenLot; step++) {
+    const view = paginate(lots, page); page = view.page;
+    const res = await showMenu(player, {
+      area: 'Stall', screen: stall.displayName, exit: 'close', pager: { page: view.page, pages: view.pages },
+      body: [`Sold by ${tone('value', plain(ownerName))}.`, ...(coins === undefined ? [] : [tone('muted', `Your balance: ${coins} coins`)])],
+      buttons: view.items.map(lot => ({ id: lot.lotId, icon: itemIcon(lot.itemPreview.typeId),
+        label: `${plain(lot.itemPreview.nameTag || friendlyItemName(lot.itemPreview.typeId))} ×${lot.count}`,
+        detail: `${lot.priceCoins} coins${coins !== undefined && coins < lot.priceCoins ? ' · not enough coins' : ''}` })),
+    });
+    if (res.kind !== 'selected' || res.id === 'exit') return;
+    if (res.id === 'previous') { page--; continue; }
+    if (res.id === 'next') { page++; continue; }
+    chosenLot = lots.find(lot => lot.lotId === res.id);
   }
-
-  const res: ActionFormResponse = await form.show(player);
-  if (res.canceled || res.selection === undefined) return;
-
-  const chosenLot = lots[res.selection];
   if (!chosenLot) return;
 
   await handleBuyerPurchaseConfirmation(player, chosenLot, stall, stallLocation, platform);
@@ -953,34 +945,25 @@ async function handleBuyerPurchaseConfirmation(
     return;
   }
 
-  const itemName = lot.itemPreview.nameTag || friendlyItemName(lot.itemPreview.typeId);
-  let metadataSummary = "";
+  const itemName = plain(lot.itemPreview.nameTag || friendlyItemName(lot.itemPreview.typeId));
+  const details: string[] = [];
+  if (lot.itemPreview.enchantmentsSummary && lot.itemPreview.enchantmentsSummary.length > 0)
+    details.push(`Enchantments: ${lot.itemPreview.enchantmentsSummary.map(e => friendlyItemName(e.replace(/:(\d+)$/, ' $1'))).join(', ')}`);
+  if (lot.itemPreview.damage !== undefined && lot.itemPreview.maxDamage)
+    details.push(`Durability: ${lot.itemPreview.maxDamage - lot.itemPreview.damage} / ${lot.itemPreview.maxDamage}`);
+  if (lot.itemPreview.lore && lot.itemPreview.lore.length > 0)
+    details.push(`Lore: ${truncate(plain(lot.itemPreview.lore.join(' ')), 60)}`);
 
-  if (lot.itemPreview.enchantmentsSummary && lot.itemPreview.enchantmentsSummary.length > 0) {
-    metadataSummary += `\n§dEnchantments: §7${lot.itemPreview.enchantmentsSummary.join(", ")}`;
-  }
-  if (lot.itemPreview.damage !== undefined && lot.itemPreview.maxDamage) {
-    metadataSummary += `\n§7Durability: §f${lot.itemPreview.maxDamage - lot.itemPreview.damage} / ${lot.itemPreview.maxDamage}`;
-  }
-  if (lot.itemPreview.lore && lot.itemPreview.lore.length > 0) {
-    metadataSummary += `\n§7Lore: §o${lot.itemPreview.lore.join(" ")}§r`;
-  }
-
-  const confirm = new MessageFormData()
-    .title("§6Confirm Purchase")
-    .body(
-      `§ePurchase Summary:\n\n` +
-      `§7Item: §f${itemName} x${lot.count}${metadataSummary}\n\n` +
-      `§7Price for Entire Lot: §6${lot.priceCoins} coins (whole lot)\n` +
-      `§7Available: §6${buyerCoins} coins\n` +
-      `§7Available after purchase: §6${buyerCoins - lot.priceCoins} coins\n\n` +
-      `§fConfirm purchase?`
-    )
-    .button1("§aConfirm Purchase")
-    .button2("§cCancel");
-
-  const cRes: MessageFormResponse = await confirm.show(player);
-  if (cRes.selection !== 0) return;
+  const decision = await showConfirm(player, {
+    area: 'Stall', screen: 'Confirm purchase', confirmLabel: `Buy for ${lot.priceCoins} coins`,
+    lines: [
+      `Buy ${tone('value', `${itemName} ×${lot.count}`)} from ${plain(stall.displayName)}?`,
+      ...details.map(line => tone('muted', line)),
+      `Price: ${tone('value', `${lot.priceCoins} coins`)} for the whole lot`,
+      `Your balance after: ${tone('value', `${buyerCoins - lot.priceCoins} coins`)}`,
+    ],
+  });
+  if (decision !== 'confirmed') return;
 
   // REACQUIRE AFTER AWAIT
   if (!player.isValid) return;
@@ -1029,7 +1012,7 @@ async function handleBuyerPurchaseConfirmation(
 
   if (buyRes.value.quarantined) {
     player.sendMessage(
-      `§e[Market Stall] Purchase successful! However, your inventory had insufficient space for the item, so it was placed in the Central Bank recovery vault (Recovery ID: §8${buyRes.value.recoveryId}§e).`
+      `§e[Market Stall] Purchase successful! However, your inventory had insufficient space for the item, so it was placed in the Central Bank recovery vault (Recovery ID: §7${buyRes.value.recoveryId}§e).`
     );
   } else {
     playTransactionSuccessFeedback(player, platform, {

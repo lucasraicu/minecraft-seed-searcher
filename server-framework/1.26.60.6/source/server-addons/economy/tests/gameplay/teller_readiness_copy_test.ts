@@ -8,9 +8,11 @@ test('Bank Teller title and card activation explain bank-wide maintenance withou
  platform.engine.getOrCreateAccount(platform.account(player as any),player.name);
  const show=ActionFormData.prototype.show;let calls=0;
  try{
-  ActionFormData.prototype.show=async function(){calls++;assert.equal(this.titleText,'§6Bank Teller');assert.match(this.buttons[5].text,/Activate \/ Replace Bank Card/);return {selection:5} as any;};
+  ActionFormData.prototype.show=async function(){calls++;
+   if(calls===1){assert.equal(this.titleText,'Bank · Teller');assert.match(this.buttons[5].text,/More services/);return {selection:5} as any;}
+   assert.match(this.buttons[0].text,/Activate or replace card/);return {selection:0} as any;};
   await openTellerMenu(player as any,platform);
-  assert.equal(calls,1);assert(player.messagesSent.some(m=>m.includes('maintenance is enabled')&&m.includes('All five tellers')));
+  assert.equal(calls,2);assert(player.messagesSent.some(m=>m.includes('maintenance is enabled')&&m.includes('All five tellers')));
   assert.equal(platform.bank.maintenance,true,'Copy correction cannot disable maintenance');
  }finally{ActionFormData.prototype.show=show;}
 });
@@ -20,7 +22,7 @@ test('registered but uncommissioned bank explains setup instead of blaming maint
  platform.bank.maintenance=true;platform.engine.getOrCreateAccount(platform.account(player as any),player.name);
  const show=ActionFormData.prototype.show;
  try{
-  ActionFormData.prototype.show=async function(){return {selection:5} as any;};
+  let step=0;ActionFormData.prototype.show=async function(){return ({selection:step++===0?5:0}) as any;};
   await openTellerMenu(player as any,platform);
   assert(player.messagesSent.some(m=>m.includes('setup is incomplete')&&m.includes('turning maintenance off alone')));
   assert.equal(platform.engine.getBankCommission(),null);

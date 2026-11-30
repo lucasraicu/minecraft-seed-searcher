@@ -40,6 +40,7 @@
  *    - Target does NOT gain Slayer streak for defending against a hunter.
  */
 
+import { writeHudOnce } from './hud_notice.js';
 import {
   routeDateAwareFee,
   type DateAwareFeeRoutingResult,
@@ -846,8 +847,8 @@ export function hasPlayerBountyCompass(
 export function renderTrackerCompassHud(player: BedrockPlayerLike, text: string): boolean {
   if (!player || player.isValid === false || !player.onScreenDisplay) return false;
   try {
-    player.onScreenDisplay.setActionBar(text);
-    return true;
+    // Standing guidance: yields to any event or critical notice (STYLE.md § Action bar).
+    return writeHudOnce(player as Parameters<typeof writeHudOnce>[0], text, { priority: 'direction', ticks: 30 });
   } catch {
     return false;
   }

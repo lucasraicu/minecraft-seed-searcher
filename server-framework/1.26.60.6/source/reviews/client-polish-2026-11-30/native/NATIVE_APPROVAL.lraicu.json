@@ -1,0 +1,35 @@
+{
+  "approved": true,
+  "approvalEvidence": "User, 2026-11-30: \"go ahead on everything except the weekly town project\" \u2014 in reply to the proposed Docker native test on this Mac with 10 runs, 45 s each including shutdown, 450 s total, 140 s cleanup reserve.",
+  "campaignId": "client-polish-lraicu-2026-11-30",
+  "profile": "lraicu",
+  "baselineUsedSeconds": 0,
+  "aggregateCeilingSeconds": 450,
+  "maximumRuns": 10,
+  "maximumRunSecondsIncludingShutdown": 45,
+  "maximumAdditionalChargedSeconds": 450,
+  "cleanupReserveSeconds": 140,
+  "usedRuns": 3,
+  "chargedSeconds": 71.74,
+  "attempts": [
+    {
+      "phase": "bootstrap_fixture",
+      "status": "PASS",
+      "chargedSeconds": 18.18,
+      "image": "sha256:df504f2334db85a6cb4e69808e04e6d13d2c351358c7bcb51a9ab0bd277b18ba",
+      "scratchPath": "/Users/lraicu/minecraft-native/1.26.60.6/fixture-f1c476fb"
+    },
+    {
+      "phase": "bank_setup_capture",
+      "status": "FAIL",
+      "chargedSeconds": 14.49,
+      "scratchPath": "/Users/lraicu/minecraft-native/1.26.60.6/competitive-2660-bank_setup_capture-d9396d44"
+    },
+    {
+      "phase": "bank_setup_capture",
+      "status": "PASS",
+      "chargedSeconds": 39.07,
+      "scratchPath": "/Users/lraicu/minecraft-native/1.26.60.6/competitive-2660-bank_setup_capture-377b5a4b"
+    }
+  ]
+}

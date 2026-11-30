@@ -1,11 +1,33 @@
-import { ActionFormData, MessageFormData } from '@minecraft/server-ui';
 import { observeGrave, recoverGrave, discardGraveContents } from './grave-recovery.js';
+import { buildConfirm, buildMenu, itemLabel, paginate, tone } from './menu-style.js';
 
 const busy = new Set();
 function preview(observations) {
     const lines = observations.flatMap(value => value.contents.map(({item}) =>
         `${item.amount} × ${(item.nameTag || item.typeId).replace(/§./g, '').replace(/[\r\n]/g, ' ')}`));
     return lines.length ? lines.join('\n') : 'This gravestone is empty.';
+}
+// What players read: item names, not IDs. preview() above stays the exact snapshot
+// compared before any discard, so its format must not change.
+function rows(observations) {
+    return observations.flatMap(value => value.contents.map(({item}) => `${item.amount} × ${itemLabel(item)}`));
+}
+function itemCount(observations) {
+    return observations.reduce((sum, value) => sum + value.contents.reduce((n, {item}) => n + item.amount, 0), 0);
+}
+async function showContents(player, observations) {
+    const all = rows(observations);
+    let page = 0;
+    for (let step = 0; step < 100; step++) {
+        const view = paginate(all, page);
+        const { form, ids } = buildMenu({ area: 'Gravestone', screen: 'Contents', buttons: [],
+            body: view.items.length ? view.items : ['This gravestone is empty.'], pager: { page: view.page, pages: view.pages } });
+        const response = await form.show(player);
+        const id = response.canceled ? 'exit' : ids[response.selection];
+        if (id === 'previous') page = view.page - 1;
+        else if (id === 'next') page = view.page + 1;
+        else return;
+    }
 }
 
 export async function openGraveRecovery(player, block, graves, hooks) {
@@ -22,19 +44,40 @@ export async function openGraveRecovery(player, block, graves, hooks) {
     };
     try {
         const observations = valid();
-        const response = await new ActionFormData().title('Your gravestone')
-            .body(`${preview(observations)}\n\nCollect into your inventory. Anything that does not fit stays safely here.`)
-            .button('Collect items').button('Remove gravestone and discard remaining items').button('Close').show(player);
-        if (response.canceled || response.selection === 2) return;
+        const count = itemCount(observations), stacks = rows(observations).length;
+        let choice;
+        for (let step = 0; step < 100 && choice === undefined; step++) {
+            const { form, ids } = buildMenu({ area: 'Gravestone', screen: 'Recover', exit: 'close',
+                body: [count ? `${tone('value', `${count} items`)} in ${stacks} ${stacks === 1 ? 'stack' : 'stacks'}.` : 'This gravestone is empty.',
+                    "Collect puts them in your inventory. Anything that doesn't fit stays safe here."],
+                buttons: [
+                    { id: 'collect', label: 'Collect items', role: 'primary' },
+                    { id: 'view', label: `View contents (${stacks})` },
+                    { id: 'discard', label: 'Remove gravestone', role: 'destructive' },
+                ] });
+            const response = await form.show(player);
+            const id = response.canceled ? 'exit' : ids[response.selection];
+            if (id === 'view') { await showContents(player, observations); valid(); continue; }
+            if (id === 'discard') {
+                valid();
+                const listed = rows(observations), shown = listed.slice(0, 5);
+                if (listed.length > shown.length) shown.push(tone('muted', `…and ${listed.length - shown.length} more (see View contents)`));
+                const confirm = await buildConfirm({ area: 'Gravestone', screen: 'Discard items', destructive: true,
+                    lines: [`Permanently delete ${tone('value', `${count} items`)} and remove this gravestone?`, ...shown, tone('error', 'This cannot be undone.')],
+                    confirmLabel: `Discard ${count} items`, cancelLabel: 'Keep my gravestone' }).show(player);
+                if (confirm.canceled) return;
+                // "Keep my gravestone" goes back to the recovery screen to review contents.
+                if (confirm.selection !== 0) { valid(); continue; }
+            }
+            choice = id ?? 'exit';
+        }
+        if (choice === undefined || choice === 'exit') return;
+        const response = { selection: choice === 'collect' ? 0 : 1 };
         // Retain the original observations through both forms so a stale contents
         // preview can never authorize deletion of newly changed items.
         valid();
         if (response.selection === 1) {
-            const confirm = await new MessageFormData().title('Permanently discard items?')
-                .body(`${preview(observations)}\n\nAll items left in this gravestone will be permanently deleted. This cannot be undone.`)
-                .button1('Permanently discard and remove').button2('Keep my gravestone').show(player);
-            if (confirm.canceled || confirm.selection !== 0) return;
-            valid();
+            // Confirmed in the loop above; recheck against the original snapshot below.
             // Validate ALL observations before the first irreversible deletion.
             for (let i=0; i<graves.length; i++) {
                 const fresh=observeGrave(graves[i],player), original=observations[i];

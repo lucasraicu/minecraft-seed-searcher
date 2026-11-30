@@ -14,5 +14,7 @@ export function installGraveRecovery(context) {
   vm.runInContext(`globalThis.openGraveRecovery=(()=>{${forms}\n
     const recovery=(()=>{${read('grave-recovery.js')}\nreturn {observeGrave,recoverGrave,discardGraveContents};})();
     const {observeGrave,recoverGrave,discardGraveContents}=recovery;
+    const FormCancelationReason={UserBusy:'UserBusy',UserClosed:'UserClosed'};
+    ${read('menu-style.js')}
     ${read('grave-recovery-menu.js')}\nreturn openGraveRecovery;})();`,context);
 }

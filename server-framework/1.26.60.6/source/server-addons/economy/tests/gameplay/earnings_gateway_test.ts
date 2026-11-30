@@ -58,7 +58,7 @@ function fixture(withSale = true) {
   actionResponse = () => {
     if (choseEarnings) return { canceled: true };
     choseEarnings = true;
-    return { canceled: false, selection: 4 };
+    return { canceled: false, selection: 3 }; // Collect earnings
   };
   return { ...env, seller, buyer, sellerId, buyerId, sale, collects: () => collects };
 }
@@ -82,8 +82,8 @@ test("teller collects actual sale earnings exactly once without changing reserve
   assert.deepEqual(getRankedLeaderboard(f.platform, true).entries, before.entries);
   assert.equal(JSON.stringify([f.seller.inventoryItems, f.buyer.inventoryItems]), inventory);
   assert.equal(f.bank.displaysRefreshed, 1);
-  assert.match(seen[0].body, /Available:.*0 coins/);
-  assert.match(seen[0].body, /Pending:.*10 coins/);
+  assert.match(seen[0].body, /Balance:.*0 coins/);
+  assert.match(seen[0].body, /Pending earnings:.*10 coins/);
   assert.equal(SessionManager.isBusy(f.seller as any), false);
 });
 

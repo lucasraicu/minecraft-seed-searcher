@@ -8,10 +8,10 @@ export function prepareTemplatePurchase(player:Player,allowed:()=>boolean,receip
  const container=player.getComponent('minecraft:inventory')?.container;
  if(!container)throw Error('Inventory unavailable');
  let slot=-1;for(let i=0;i<container.size;i++)if(!container.getItem(i)){slot=i;break;}
- const item=new ItemStack(NETHERITE_TEMPLATE_ITEM,1);item.setLore([`§8Bank purchase: ${receipt}`]);
+ const item=new ItemStack(NETHERITE_TEMPLATE_ITEM,1);item.setLore([`§7Bank purchase: ${receipt}`]);
  return {hasCapacity:slot>=0,manifest:receipt,deliver(){
   if(slot<0||!player.isValid||!allowed()||container.getItem(slot))return 'NOT_DELIVERED';
-  try{container.setItem(slot,item);const observed=container.getItem(slot);return observed?.typeId===NETHERITE_TEMPLATE_ITEM&&observed.amount===1&&observed.getLore().includes(`§8Bank purchase: ${receipt}`)?'DELIVERED':'AMBIGUOUS';}
+  try{container.setItem(slot,item);const observed=container.getItem(slot);return observed?.typeId===NETHERITE_TEMPLATE_ITEM&&observed.amount===1&&observed.getLore().includes(`§7Bank purchase: ${receipt}`)?'DELIVERED':'AMBIGUOUS';}
   catch{return 'AMBIGUOUS';}
  }};
 }
@@ -23,7 +23,7 @@ export async function openTemplateShop(player:Player,platform:EconomyPlatform):P
  const pending=shop.record(account);
  if(pending?.phase==='INTENT'){
   const container=player.getComponent('minecraft:inventory')?.container;let matches=0;
-  const inspect=(item:ItemStack|undefined)=>{if(item?.typeId===NETHERITE_TEMPLATE_ITEM&&item.getLore().includes(`§8Bank purchase: ${pending.manifest}`))matches+=item.amount;};
+  const inspect=(item:ItemStack|undefined)=>{if(item?.typeId===NETHERITE_TEMPLATE_ITEM&&item.getLore().includes(`§7Bank purchase: ${pending.manifest}`))matches+=item.amount;};
   if(container)for(let i=0;i<container.size;i++)inspect(container.getItem(i));
   inspect(player.getComponent('minecraft:equippable')?.getEquipment(EquipmentSlot.Offhand));
   if(matches===1&&allowed()){shop.reconcileDelivered(account,pending.manifest,Date.now());player.sendMessage('§aYour earlier template delivery was verified. Its saved payment is settled. Reopen the teller to buy another.');return;}

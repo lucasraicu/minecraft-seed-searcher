@@ -15,9 +15,9 @@ export function wallScreenText(platform:EconomyPlatform,now=Date.now()):Record<'
  const ranking=getRankedLeaderboard(platform);
  const requests=(platform.requests?.all()??[]).filter(job=>job.status==='OPEN');
  const screens={
-  market:[`${BOARD_ICONS.market} MARKET DIRECTORY`,`${lots.length} active listings`,...lots.slice(0,4).map(lot=>`${clean(lot.itemPreview.nameTag||friendlyItemName(lot.itemPreview.typeId),22)}  ${lot.priceCoins} coins`),...(lots.length?[]:['No listings yet']), 'Tap screen to browse'].join('\n'),
-  wealth:[`${BOARD_ICONS.wealth} WEALTH RANKINGS`,...ranking.entries.slice(0,5).map(entry=>`${entry.rank}. ${clean(entry.displayName,20)}  ${entry.coins.toLocaleString()}`),...(ranking.entries.length?[]:['No ranked accounts yet']),'Tap screen for full rankings'].join('\n'),
-  requests:[`${BOARD_ICONS.requests} ITEM REQUESTS`,`${requests.length} open requests`,...requests.slice(0,1).map(job=>`${clean(friendlyItemName(job.item.typeId),18)} x${job.item.count}  ${job.reward} coins`),...(requests.length?[]:['No open requests yet']),'Tap screen to browse or post'].join('\n')
+  market:[`${BOARD_ICONS.market} MARKET DIRECTORY`,`${lots.length} active listings`,...lots.slice(0,4).map(lot=>`${clean(lot.itemPreview.nameTag||friendlyItemName(lot.itemPreview.typeId),22)}  ${lot.priceCoins} coins`),...(lots.length?[]:['No listings yet']), 'Use the screen to browse'].join('\n'),
+  wealth:[`${BOARD_ICONS.wealth} WEALTH RANKINGS`,...ranking.entries.slice(0,5).map(entry=>`${entry.rank}. ${clean(entry.displayName,20)}  ${entry.coins.toLocaleString()}`),...(ranking.entries.length?[]:['No ranked accounts yet']),'Use the screen for full rankings'].join('\n'),
+  requests:[`${BOARD_ICONS.requests} ITEM REQUESTS`,`${requests.length} open requests`,...requests.slice(0,1).map(job=>`${clean(friendlyItemName(job.item.typeId),18)} x${job.item.count}  ${job.reward} coins`),...(requests.length?[]:['No open requests yet']),'Use the screen to browse or post'].join('\n')
  };
  // Alternate the existing wealth screen; no new structure or overlapping label.
  if(Math.floor(now/10000)%2===1&&platform.engine.getLedger().publicHolds.has('competition:launch')){

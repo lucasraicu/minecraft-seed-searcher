@@ -1,3 +1,4 @@
+import { hudClientPrelude } from './helpers/hud_client_inline.mjs';
 import {installGraveRecovery} from './grave_recovery_vm.mjs';
 import test, { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -342,7 +343,7 @@ function createTestHarness() {
   const rawSource = fs.readFileSync(GRAVE_SCRIPT_PATH, 'utf8');
   const strippedSource = rawSource.replace(/^\s*import\s+.*?;?\s*$/gm, '// [stripped import]');
   installGraveRecovery(context);
-  vm.runInContext(strippedSource, context);
+  vm.runInContext(hudClientPrelude() + strippedSource, context);
 
   return {
     world,

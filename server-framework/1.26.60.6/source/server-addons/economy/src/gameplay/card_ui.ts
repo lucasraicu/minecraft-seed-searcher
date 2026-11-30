@@ -65,23 +65,23 @@ export async function openCardUI(
       `§eActive Market Listings (${myLots.length} / ${platform.engine.getConfig().maxLotsPerStall}):\n`;
 
     if (myLots.length === 0) {
-      bodyText += "§8(No active lots currently listed)\n";
+      bodyText += "§7(No active lots currently listed)\n";
     } else {
       for (const lot of myLots) {
         const itemName = lot.itemPreview.nameTag || lot.itemPreview.typeId;
-        bodyText += ` §7• §f${itemName} x${lot.count} §7— §6${lot.priceCoins} coins §8[Stall ${lot.stallId}]\n`;
+        bodyText += ` §7• §f${itemName} x${lot.count} §7— §6${lot.priceCoins} coins §7[Stall ${lot.stallId}]\n`;
       }
     }
 
     bodyText += developmentServices
-      ? `\n§8Deposits, withdrawals and earnings collection require a teller.\n§8Transfers require your activated card within the bank territory.`
-      : `\n§8Note: Bank Cards are strictly read-only.\n§8Financial transactions and market operations require visiting the Central Bank.`;
+      ? `\n§7Deposits, withdrawals and earnings collection require a teller.\n§7Transfers require your activated card within the bank territory.`
+      : `\n§7Note: Bank Cards are strictly read-only.\n§7Financial transactions and market operations require visiting the Central Bank.`;
 
     const form = new ActionFormData()
-      .title("§6Central Bank Card")
+      .title("Central Bank Card")
       .body(bodyText)
       .button("§6Wealth Rankings", "textures/items/gold_ingot")
-      .button("§cClose", "textures/ui/cancel");
+      .button("Close", "textures/ui/cancel");
     if (developmentServices) form.button("§bTransfer Coins", "textures/items/gold_nugget");
 
     const response = await form.show(player);

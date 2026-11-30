@@ -1,3 +1,4 @@
+import { hudClientPrelude } from './helpers/hud_client_inline.mjs';
 import {installGraveRecovery} from './grave_recovery_vm.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -51,7 +52,7 @@ function fixture(saved = new Map()) {
     console,
   });
   installGraveRecovery(context);
-  vm.runInContext(source, context);
+  vm.runInContext(hudClientPrelude() + source, context);
   const player = {
     id: 'owner',
     typeId: 'minecraft:player',

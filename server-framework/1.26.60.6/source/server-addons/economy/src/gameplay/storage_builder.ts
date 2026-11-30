@@ -31,7 +31,7 @@ async function chooseUnit(player:Player,platform:EconomyPlatform,target:Point):P
   if(choice.canceled||choice.selection===undefined||!COLUMN_UNIT_ROLES[choice.selection])return;
   if(!player.isValid||player.playerPermissionLevel!==PlayerPermissionLevel.Operator||!platform.bank.isMaintenance()||player.dimension.id!==state.dimension||Math.hypot(player.location.x-target.x,player.location.y-target.y,player.location.z-target.z)>8||JSON.stringify(platform.bank.getState())!==JSON.stringify(state))throw Error('Return to this chest in maintenance mode and reopen setup');
   if(!platform.services)throw Error('Player services are unavailable');
-  const block=player.dimension.getBlock(target);if(block?.typeId!=='minecraft:chest')throw Error('Tap one half of an already-placed normal double chest');
+  const block=player.dimension.getBlock(target);if(block?.typeId!=='minecraft:chest')throw Error('Use one half of an already-placed normal double chest');
   const facing=block.permutation.getState('facing_direction');if(![2,3,4,5].includes(Number(facing)))throw Error('Unsupported chest facing');
   const candidates=(Number(facing)<4?[{x:1,z:0},{x:-1,z:0}]:[{x:0,z:1},{x:0,z:-1}]).map(d=>({x:target.x+d.x,y:target.y,z:target.z+d.z})).filter(p=>player.dimension.getBlock(p)?.typeId==='minecraft:chest');
   if(candidates.length!==1)throw Error('The selected chest must have exactly one neighboring half');

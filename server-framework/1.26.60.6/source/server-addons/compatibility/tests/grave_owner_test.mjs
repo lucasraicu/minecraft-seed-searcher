@@ -1,3 +1,4 @@
+import { hudClientPrelude } from './helpers/hud_client_inline.mjs';
 import {installGraveRecovery} from './grave_recovery_vm.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -400,7 +401,7 @@ function createGraveModule() {
 
   // Execute entire module in vm
   installGraveRecovery(context);
-  vm.runInContext(strippedSource, context);
+  vm.runInContext(hudClientPrelude() + strippedSource, context);
 
   return {
     context,

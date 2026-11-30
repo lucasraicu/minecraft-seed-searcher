@@ -1,0 +1,95 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {ActionFormData,MessageFormData,FormCancelationReason} from '@minecraft/server-ui';
+import {buildMenu,buildConfirm,showMenu,showConfirm,menuTitle,orderButtons,paginate,plain,tone,truncate,buttonText,TITLE_MAX} from '../../src/gameplay/ui/menu.js';
+
+test('titles are "Area · Screen", plain, and fit a phone header',()=>{
+ assert.equal(menuTitle('Gravestone','Recover'),'Gravestone · Recover');
+ assert.equal(menuTitle('§6Bank'),'Bank');
+ const long=menuTitle('Central Bank Administration','Pending Quarantined Incidents');
+ assert.equal(Array.from(long).length,TITLE_MAX);assert(long.endsWith('…'));
+});
+
+test('text helpers strip formatting, truncate by character and always reset colour',()=>{
+ assert.equal(plain('§cBad\u0000 name§r'),'Bad name');
+ assert.equal(truncate('Diamond Sword of Doom',10),'Diamond S…');
+ assert.equal(truncate('🗡️🗡️🗡️',2).length>0,true);
+ assert.equal(tone('error','No'),'§cNo§r');
+});
+
+test('buttons: primary first, destructive last before exit, Back always at the end',()=>{
+ const {form,ids}=buildMenu({area:'Gravestone',screen:'Recover',body:['Your items from 14:32.'],buttons:[
+  {id:'discard',label:'Remove gravestone',role:'destructive'},
+  {id:'view',label:'View contents (23)'},
+  {id:'collect',label:'Collect items',role:'primary'},
+ ]});
+ assert.deepEqual(ids,['collect','view','discard','exit']);
+ const f=form as any;
+ assert.deepEqual(f.buttons.map((b:any)=>b.text),['Collect items','View contents (23)','§cRemove gravestone§r','Back']);
+ assert.equal(f.titleText,'Gravestone · Recover');
+});
+
+test('top-level menus end with Close; exit can be omitted',()=>{
+ assert.deepEqual(buildMenu({area:'Bank',buttons:[{id:'a',label:'Deposit'}],exit:'close'}).ids,['a','exit']);
+ assert.equal((buildMenu({area:'Bank',buttons:[{id:'a',label:'Deposit'}],exit:'close'}).form as any).buttons.at(-1).text,'Close');
+ assert.deepEqual(buildMenu({area:'Bank',buttons:[{id:'a',label:'Deposit'}],exit:'none'}).ids,['a']);
+});
+
+test('paging clamps the page and adds only the controls that apply',()=>{
+ const items=Array.from({length:19},(_,i)=>i);
+ assert.deepEqual(paginate(items,0),{items:[0,1,2,3,4,5,6,7],page:0,pages:3,hasPrevious:false,hasNext:true});
+ assert.equal(paginate(items,99).page,2);assert.deepEqual(paginate(items,99).items,[16,17,18]);
+ assert.equal(paginate([],5).pages,1);
+ const first=buildMenu({area:'Requests',buttons:[{id:'r1',label:'Diamond ×3'}],pager:{page:0,pages:3}});
+ assert.deepEqual(first.ids,['r1','next','exit']);
+ assert.match((first.form as any).bodyText,/Page 1 of 3/);
+ assert.deepEqual(buildMenu({area:'Requests',buttons:[],pager:{page:1,pages:3}}).ids,['previous','next','exit']);
+});
+
+test('long labels and details are shortened and their formatting removed',()=>{
+ const text=buttonText({id:'x',label:'§kA very long custom item name that keeps going',detail:'§e12 coins · 3 left'});
+ const [head,detail]=text.split('\n');
+ assert(Array.from(head).length<=28&&head.endsWith('…'));
+ assert.equal(detail,'§712 coins · 3 left§r');
+ assert.deepEqual(orderButtons([{id:'a',label:'a',role:'destructive'},{id:'b',label:'b'}]).map(b=>b.id),['b','a']);
+});
+
+test('showMenu maps selections, window close and busy players',async()=>{
+ const original=ActionFormData.prototype.show;
+ try{
+  (ActionFormData.prototype as any).show=async()=>({selection:1});
+  assert.deepEqual(await showMenu({} as any,{area:'A',buttons:[{id:'one',label:'One'},{id:'two',label:'Two'}]}),{kind:'selected',id:'two'});
+  (ActionFormData.prototype as any).show=async()=>({canceled:true,cancelationReason:FormCancelationReason.UserClosed});
+  assert.deepEqual(await showMenu({} as any,{area:'A',buttons:[]}),{kind:'closed'});
+  (ActionFormData.prototype as any).show=async()=>({canceled:true,cancelationReason:FormCancelationReason.UserBusy});
+  assert.deepEqual(await showMenu({} as any,{area:'A',buttons:[]}),{kind:'busy'});
+ }finally{ActionFormData.prototype.show=original;}
+});
+
+test('confirm screens state the action and only an explicit press confirms',async()=>{
+ const form=buildConfirm({area:'Bank',screen:'Confirm transfer',lines:['Send 50 coins to Steve?','Your balance after: 120 coins'],confirmLabel:'Send 50 coins'}) as any;
+ assert.equal(form.titleText,'Bank · Confirm transfer');assert.equal(form.btn1,'Send 50 coins');assert.equal(form.btn2,'Cancel');
+ assert.equal((buildConfirm({area:'Grave',screen:'Discard',lines:[],confirmLabel:'Discard 12 items',destructive:true}) as any).btn1,'§cDiscard 12 items§r');
+ const original=MessageFormData.prototype.show;
+ try{
+  for(const [response,want] of [[{selection:0},'confirmed'],[{selection:1},'cancelled'],[{canceled:true},'cancelled'],[{canceled:true,cancelationReason:FormCancelationReason.UserBusy},'busy']] as const){
+   (MessageFormData.prototype as any).show=async()=>response;
+   assert.equal(await showConfirm({} as any,{area:'A',screen:'B',lines:[],confirmLabel:'Do it'}),want);
+  }
+ }finally{MessageFormData.prototype.show=original;}
+});
+
+import {readdirSync,readFileSync} from 'node:fs';
+import {join} from 'node:path';
+test('house style holds across Economy menus: plain titles, no unreadable colours, input-neutral wording',()=>{
+ const dir=join(process.cwd(),'src/gameplay'),problems:string[]=[];
+ for(const name of readdirSync(dir).filter(n=>n.endsWith('.ts'))){
+  readFileSync(join(dir,name),'utf8').split('\n').forEach((line,i)=>{
+   const at=`${name}:${i+1}`;
+   if(/\.title\(\s*["'`]§/.test(line))problems.push(`${at} coloured title`);
+   if(/["'`][^"'`\n]*§[018][^"'`\n]*["'`]/.test(line))problems.push(`${at} dark text (§0/§1/§8)`);
+   if(/["'`][^"'`\n]*\b(Tap|Right-click|Left-click)\b[^"'`\n]*["'`]/.test(line))problems.push(`${at} touch/mouse-only wording`);
+  });
+ }
+ assert.deepEqual(problems,[]);
+});

@@ -7,18 +7,19 @@ import {quoteListing,type ListingQuote} from '../core/market_listing.js';
 import {SessionManager,isPlayerInProximity} from './validation.js';
 import {requireBankAccess} from './bank_access.js';
 import {playTransactionSuccessFeedback} from './transaction_feedback.js';
+import {LABEL_MAX,WORDS,menuTitle,plain,tone,truncate} from './ui/menu.js';
 const PAGE_SIZE=5;
 export function describeMarketItem(preview:ItemPreview,quantity=preview.amount):string {
- const rows=[`${quantity} × ${preview.nameTag||preview.typeId.replace(/^minecraft:/,'').replace(/_/g,' ')}`];
+ const rows=[`${quantity} × ${preview.nameTag?plain(preview.nameTag):friendlyItemName(preview.typeId)}`];
  if(preview.nameTag)rows.push(`Item: ${friendlyItemName(preview.typeId)}`);
  if(preview.damage!==undefined)rows.push(preview.maxDamage?`Durability: ${preview.maxDamage-preview.damage}/${preview.maxDamage}`:`Damage: ${preview.damage}`);
- if(preview.enchantmentsSummary?.length)rows.push(`Enchantments: ${preview.enchantmentsSummary.join(', ')}`);
+ if(preview.enchantmentsSummary?.length)rows.push(`Enchantments: ${preview.enchantmentsSummary.map(e=>friendlyItemName(e.replace(/:(\d+)$/,' $1'))).join(', ')}`);
  if(preview.potion)rows.push(`Potion: ${friendlyItemName(preview.potion.effectId)} · ${friendlyItemName(preview.potion.deliveryId)}${preview.potion.durationTicks!==undefined?` · ${preview.potion.durationTicks/20}s`:''}`);
  if(preview.lore?.length)rows.push(`Lore:\n${preview.lore.join('\n')}`);return rows.join('\n');
 }
 const contents=(quote:ListingQuote)=>quote.components.map(component=>describeMarketItem(component.preview,component.quantity)).join('\n\n');
 const pack=(lot:LotRecord)=>lot.catalog?.kind==='PACK'||(lot.catalog?.components.length??1)>1;
-const title=(lot:LotRecord)=>lot.catalog?.name||lot.itemPreview.nameTag||lot.itemPreview.typeId.replace(/^minecraft:/,'').replace(/_/g,' ');
+const title=(lot:LotRecord)=>plain(lot.catalog?.name||lot.itemPreview.nameTag||friendlyItemName(lot.itemPreview.typeId));
 /** Native forms deliberately show five catalog entries, then exact details,
  * quantity/rates and a separate final confirmation. Browsing never charges. */
 export async function openShopCatalog(player:Player,platform:EconomyPlatform,stall:StallRecord,location:StallLocation,preview=false):Promise<void> {
@@ -33,23 +34,23 @@ export async function openShopCatalog(player:Player,platform:EconomyPlatform,sta
   while(true){
    const live=current(),lots=live.lotIds.map(id=>platform.engine.getLedger().lots.get(id)).filter((lot):lot is LotRecord=>lot?.status==='ACTIVE');
    const pages=Math.max(1,Math.ceil(lots.length/PAGE_SIZE));page=Math.min(page,pages-1);const rows=lots.slice(page*PAGE_SIZE,page*PAGE_SIZE+PAGE_SIZE),ids=rows.map(lot=>lot.lotId);
-   const form=new ActionFormData().title(live.displayName).body(`${preview?'Customer preview · ':''}${platform.engine.getAccount(live.ownerAccountId)?.displayName||'Merchant'}\nPage ${page+1}/${pages}${rows.length?'\nChoose a listing to inspect.':'\nNo items are currently for sale.'}`);
-   for(const lot of rows)form.button(`${title(lot)}\n${pack(lot)?`${lot.catalog!.components.length} components`: `${lot.count} items`} · ${lot.priceCoins} coins per ${pack(lot)?'pack':'lot'}`,itemIcon(lot.itemPreview.typeId));
+   const form=new ActionFormData().title(menuTitle('Shop',live.displayName)).body(`${preview?tone('warning','Customer preview')+' · ':''}Sold by ${tone('value',plain(platform.engine.getAccount(live.ownerAccountId)?.displayName||'Merchant'))}\n${tone('muted',`Page ${page+1}/${pages}`)}${rows.length?'\nChoose a listing to see details.':'\nNothing is for sale right now.'}`);
+   for(const lot of rows)form.button(`${truncate(title(lot),LABEL_MAX)}\n${tone('muted',`${lot.priceCoins} coins · ${pack(lot)?`${lot.catalog!.components.length} items in pack`:`${lot.count} items`}`)}`,itemIcon(lot.itemPreview.typeId));
    const previous=page>0?rows.length:-1,next=page+1<pages?rows.length+(page>0?1:0):-1;
-   if(previous>=0)form.button('Previous');if(next>=0)form.button('Next');form.button('Close');
+   if(previous>=0)form.button(WORDS.previous);if(next>=0)form.button(WORDS.next);form.button(WORDS.close);
    const answer=await form.show(player);if(answer.canceled||answer.selection===undefined)return;current();
    if(answer.selection===previous){page--;continue;}if(answer.selection===next){page++;continue;}const lotId=ids[answer.selection];if(!lotId)return;
    while(true){
     current();const liveLot=platform.engine.getLedger().lots.get(lotId);if(!liveLot||liveLot.status!=='ACTIVE'||liveLot.stallId!==stallId)break;
     const captured=JSON.parse(JSON.stringify(liveLot)) as LotRecord,one=quoteListing(captured,1,captured.catalog),max=Math.min(16,captured.catalog?.stock.length??1);
     const offers=captured.catalog?.offers.map(offer=>`${offer.minimumCopies} or more: ${offer.totalCoins} coins for ${offer.minimumCopies}; larger quantities use the same rate, rounded up.`).join('\n');
-    const details=new ActionFormData().title(title(captured)).body(`One complete ${pack(captured)?'pack':'lot'}:\n\n${contents(one)}\n\n${max} complete ${pack(captured)?'packs':'lots'} available\n${captured.priceCoins} coins each${offers?`\n\nQuantity offers:\n${offers}`:''}`);
-    if(!preview)details.button(max===1?'Review Purchase':'Choose Quantity');details.button('Back to Catalog');
+    const details=new ActionFormData().title(menuTitle('Shop',title(captured))).body(`One complete ${pack(captured)?'pack':'lot'}:\n\n${contents(one)}\n\n${max} complete ${pack(captured)?'packs':'lots'} available\n${captured.priceCoins} coins each${offers?`\n\nQuantity offers:\n${offers}`:''}`);
+    if(!preview)details.button(max===1?'Review purchase':'Choose quantity');details.button(WORDS.back);
     const selected=await details.show(player);if(selected.canceled||selected.selection===undefined)return;current();if(preview||selected.selection!==0)break;
     let copies=1;
     if(max!==1){
      const labels=Array.from({length:max},(_,i)=>{const quote=quoteListing(captured,i+1,captured.catalog);return `${i+1} ${pack(captured)?'pack(s)':'lot(s)'} · ${quote.priceCoins} coins${quote.savingCoins?` · save ${quote.savingCoins}`:''}`;});
-     const quantity=await new ModalFormData().title('Quantity & Offers').dropdown('Complete listing copies',labels,{defaultValueIndex:0}).submitButton('Review Total').show(player);
+     const quantity=await new ModalFormData().title(menuTitle('Shop','Quantity')).dropdown('Complete listing copies',labels,{defaultValueIndex:0}).submitButton('Review Total').show(player);
      if(quantity.canceled||!quantity.formValues)continue;current();const index=quantity.formValues[0];if(typeof index!=='number'||!Number.isSafeInteger(index)||index<0||index>=max)continue;
      copies=index+1;
     }
@@ -57,7 +58,7 @@ export async function openShopCatalog(player:Player,platform:EconomyPlatform,sta
     if(!fresh||fresh.status!=='ACTIVE'||fresh.revision!==captured.revision||fresh.priceCoins!==captured.priceCoins){player.sendMessage('§eListing changed. Review the updated details.');continue;}
     const balance=platform.engine.getBalance(account);if(!balance.ok)throw Error(balance.error.message);
     const enough=balance.value.coins>=quote.priceCoins;
-    const confirm=await new MessageFormData().title('Confirm Purchase').body(`${title(captured)} · ${quote.copies} complete ${pack(captured)?'pack(s)':'lot(s)'}\n\n${contents(quote)}\n\nTotal: ${quote.priceCoins} coins${quote.savingCoins?`\nSaving: ${quote.savingCoins} coins`:''}\nCurrent balance: ${balance.value.coins} coins\n${enough?`Balance after purchase: ${balance.value.coins-quote.priceCoins} coins`:`Short by ${quote.priceCoins-balance.value.coins} coins`}\n\n${enough?'Confirm the complete purchase?':'Add funds at a teller before buying.'}`).button1(enough?'Confirm Purchase':'Back').button2('Back').show(player);
+    const confirm=await new MessageFormData().title(menuTitle('Shop','Confirm purchase')).body(`${title(captured)} · ${quote.copies} complete ${pack(captured)?'pack(s)':'lot(s)'}\n\n${contents(quote)}\n\nTotal: ${quote.priceCoins} coins${quote.savingCoins?`\nSaving: ${quote.savingCoins} coins`:''}\nCurrent balance: ${balance.value.coins} coins\n${enough?`Balance after purchase: ${balance.value.coins-quote.priceCoins} coins`:`Short by ${quote.priceCoins-balance.value.coins} coins`}\n\n${enough?'Confirm the complete purchase?':'Add funds at a teller before buying.'}`).button1(enough?`Buy for ${quote.priceCoins} coins`:WORDS.back).button2(WORDS.cancel).show(player);
     if(confirm.canceled||confirm.selection!==0||!enough)continue;current();
     const latestBalance=platform.engine.getBalance(account);if(!latestBalance.ok)throw Error(latestBalance.error.message);
     if(latestBalance.value.coins!==balance.value.coins){player.sendMessage('§eYour balance changed. Review the current total and balance.');continue;}

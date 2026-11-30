@@ -239,11 +239,16 @@ describe('Hunt Issuance & Delivery Gateway Integration', () => {
     ActionFormData.prototype.show = async function () {
       formStep++;
       if (formStep === 1) {
-        // Bounty board menu -> select outlaw (below Post bounty)
-        assert.equal(this.buttons[0].text,"Post bounty");
-        return { canceled: false, selection: 1 };
+        // Bounty board menu -> Browse targets (primary, first)
+        assert.equal(this.buttons[0].text.split('\n')[0],"Browse targets");
+        return { canceled: false, selection: 0 };
       }
       if (formStep === 2) {
+        // Targets list -> the outlaw
+        assert.equal(this.titleText,"Bounties · Targets");
+        return { canceled: false, selection: 0 };
+      }
+      if (formStep === 3) {
         // Confirmation menu -> accept hunt (button index 0)
         return { canceled: false, selection: 0 };
       }
@@ -269,8 +274,7 @@ describe('Hunt Issuance & Delivery Gateway Integration', () => {
     let formStep = 0;
     ActionFormData.prototype.show = async function () {
       formStep++;
-      if (formStep === 1) return { canceled: false, selection: 1 };
-      if (formStep === 2) return { canceled: false, selection: 0 };
+      if (formStep <= 3) return { canceled: false, selection: 0 }; // Browse targets → outlaw → accept
       return { canceled: true };
     };
 
@@ -307,7 +311,7 @@ describe('Hunt Issuance & Delivery Gateway Integration', () => {
     let formStep = 0;
     ActionFormData.prototype.show = async function () {
       formStep++;
-      return { canceled: false, selection: this.titleText === "Bounties" ? 1 : 0 };
+      return { canceled: false, selection: 0 }; // Browse targets → outlaw → accept
     };
 
     // First acceptance

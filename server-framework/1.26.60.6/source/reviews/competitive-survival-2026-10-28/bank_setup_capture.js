@@ -1,5 +1,5 @@
 // source/server-addons/economy/src/gameplay/civic_board_labels.ts
-import { world as world17, system as system13, TextPrimitive } from "@minecraft/server";
+import { world as world16, system as system12, TextPrimitive } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/civic_zones.ts
 import { world, system, ScriptEventSource } from "@minecraft/server";
@@ -379,10 +379,10 @@ function bountyTime(epoch) {
   return `${date.dateKey} ${String(date.hour).padStart(2, "0")}:${String(date.minute).padStart(2, "0")} Chicago`;
 }
 function bountyRow(bounty, now2, wanted, mode) {
-  const deadlines = [...bounty.civic > 0 ? [bounty.civicExpiry] : [], ...bounty.contributions.map((row) => row.expires)], active3 = deadlines.filter((expiry) => expiry > now2), reward = (bounty.civicExpiry > now2 ? bounty.civic : 0) + bounty.contributions.filter((row) => row.expires > now2).reduce((sum, row) => sum + row.amount, 0);
+  const deadlines = [...bounty.civic > 0 ? [bounty.civicExpiry] : [], ...bounty.contributions.map((row) => row.expires)], active2 = deadlines.filter((expiry) => expiry > now2), reward = (bounty.civicExpiry > now2 ? bounty.civic : 0) + bounty.contributions.filter((row) => row.expires > now2).reduce((sum, row) => sum + row.amount, 0);
   const paused = mode === 2 ? eveningWindow(now2).huntPaused : isBountyGracePeriod(now2);
   return `${reward} coins \xB7 ${!wanted ? "Resolving" : paused ? "Hunting paused" : "Active"}
-${active3.length ? `Next expiry: ${bountyTime(Math.min(...active3))}` : "Settlement pending"}`;
+${active2.length ? `Next expiry: ${bountyTime(Math.min(...active2))}` : "Settlement pending"}`;
 }
 
 // source/server-addons/economy/src/gameplay/crown_auction_ui.ts
@@ -431,9 +431,9 @@ function crownDayAt(firstDate, now2) {
   for (let day = 1; day <= 24; day++) if (shiftDateKey(firstDate, day - 1) === key2) return day;
   return null;
 }
-function crownMinimumBid(current) {
-  if (!Number.isSafeInteger(current) || current < 0) throw new Error("Invalid current auction bid");
-  const result = current === 0 ? 10 : current + Math.max(2, Math.ceil(current / 20));
+function crownMinimumBid(current2) {
+  if (!Number.isSafeInteger(current2) || current2 < 0) throw new Error("Invalid current auction bid");
+  const result = current2 === 0 ? 10 : current2 + Math.max(2, Math.ceil(current2 / 20));
   if (!Number.isSafeInteger(result)) throw new Error("Auction bid overflow");
   return result;
 }
@@ -471,6 +471,10 @@ function validateCrownRecord(value) {
   throw new Error("Unknown Crown record type");
 }
 
+// source/server-addons/economy/src/gameplay/item_icons.generated.ts
+var ITEM_DIRECT = new Set("acacia_chest_boat acacia_hanging_sign amethyst_shard angler_pottery_sherd apple archer_pottery_sherd armadillo_scute armor_stand arms_up_pottery_sherd arrow bamboo bamboo_chest_raft bamboo_door bamboo_hanging_sign bamboo_raft bamboo_sign beetroot beetroot_soup birch_chest_boat birch_hanging_sign black_cushion blade_pottery_sherd blaze_powder blaze_rod blue_cushion blue_egg bolt_armor_trim_smithing_template bone bordure_indented_banner_pattern bowl bread breeze_rod brewer_pottery_sherd brewing_stand brick brown_cushion brown_egg brush bundle burn_pottery_sherd bush cake campfire carrot carrot_on_a_stick cauldron chainmail_boots chainmail_chestplate chainmail_helmet chainmail_leggings charcoal cherry_boat cherry_chest_boat cherry_door cherry_hanging_sign cherry_sign chorus_fruit clay_ball coal coast_armor_trim_smithing_template comparator cookie copper_axe copper_boots copper_chain copper_chestplate copper_door copper_helmet copper_hoe copper_horse_armor copper_ingot copper_lantern copper_leggings copper_nugget copper_pickaxe copper_shovel copper_sword creeper_banner_pattern crimson_door crimson_hanging_sign cyan_cushion danger_pottery_sherd dark_oak_chest_boat dark_oak_hanging_sign diamond diamond_axe diamond_boots diamond_chestplate diamond_helmet diamond_hoe diamond_horse_armor diamond_leggings diamond_pickaxe diamond_shovel diamond_sword disc_fragment_5 dried_kelp dune_armor_trim_smithing_template echo_shard egg elytra emerald end_crystal ender_eye ender_pearl experience_bottle explorer_pottery_sherd exposed_copper_chain exposed_copper_door exposed_copper_lantern eye_armor_trim_smithing_template feather field_masoned_banner_pattern firefly_bush flint flint_and_steel flow_armor_trim_smithing_template flow_banner_pattern flow_pottery_sherd flower_banner_pattern flower_pot friend_pottery_sherd ghast_tear globe_banner_pattern glow_berries glowstone_dust goat_horn gold_ingot gold_nugget gray_cushion green_cushion gunpowder guster_banner_pattern guster_pottery_sherd hanging_roots heart_pottery_sherd heartbreak_pottery_sherd honey_bottle honeycomb hopper host_armor_trim_smithing_template howl_pottery_sherd iron_axe iron_boots iron_chestplate iron_helmet iron_hoe iron_horse_armor iron_ingot iron_leggings iron_nugget iron_pickaxe iron_shovel iron_sword jungle_chest_boat jungle_hanging_sign kelp lantern lead leaf_litter leather leather_boots leather_chestplate leather_helmet leather_horse_armor leather_leggings lever light_block_0 light_block_1 light_block_10 light_block_11 light_block_12 light_block_13 light_block_14 light_block_15 light_block_2 light_block_3 light_block_4 light_block_5 light_block_6 light_block_7 light_block_8 light_block_9 light_blue_cushion light_gray_cushion lime_cushion mace magenta_cushion magma_cream mangrove_boat mangrove_chest_boat mangrove_door mangrove_hanging_sign mangrove_propagule mangrove_sign miner_pottery_sherd mojang_banner_pattern mourner_pottery_sherd mushroom_stew music_disc_bounce music_disc_creator music_disc_creator_music_box music_disc_lava_chicken music_disc_precipice music_disc_relic music_disc_tears name_tag nether_sprouts nether_star nether_wart netherbrick netherite_axe netherite_boots netherite_chestplate netherite_helmet netherite_hoe netherite_horse_armor netherite_ingot netherite_leggings netherite_pickaxe netherite_scrap netherite_shovel netherite_sword netherite_upgrade_smithing_template oak_chest_boat oak_hanging_sign ominous_bottle ominous_trial_key orange_cushion oxidized_copper_chain oxidized_copper_door oxidized_copper_lantern painting pale_oak_boat pale_oak_chest_boat pale_oak_door pale_oak_hanging_sign pale_oak_sign paper phantom_membrane piglin_banner_pattern pink_cushion pink_petals pitcher_pod plenty_pottery_sherd poplar_boat poplar_chest_boat poplar_door poplar_hanging_sign poplar_sign potato prismarine_crystals prismarine_shard prize_pottery_sherd pumpkin_pie purple_cushion quartz rabbit_foot rabbit_hide rabbit_stew raiser_armor_trim_smithing_template raw_copper raw_gold raw_iron red_cushion repeater resin_brick resin_clump rib_armor_trim_smithing_template rotten_flesh saddle scrape_pottery_sherd sea_pickle sentry_armor_trim_smithing_template shaper_armor_trim_smithing_template sheaf_pottery_sherd shears shelter_pottery_sherd shulker_shell silence_armor_trim_smithing_template skull_banner_pattern skull_pottery_sherd sniffer_egg snort_pottery_sherd snout_armor_trim_smithing_template snowball soul_campfire soul_lantern spider_eye spire_armor_trim_smithing_template spruce_chest_boat spruce_hanging_sign spyglass stick stone_axe stone_hoe stone_pickaxe stone_shovel stone_sword straw_bed string sugar suspicious_stew sweet_berries tide_armor_trim_smithing_template torchflower_seeds trial_key trident turtle_egg turtle_helmet vex_armor_trim_smithing_template ward_armor_trim_smithing_template warped_door warped_fungus_on_a_stick warped_hanging_sign wayfinder_armor_trim_smithing_template weathered_copper_chain weathered_copper_door weathered_copper_lantern wheat white_cushion wild_armor_trim_smithing_template wildflowers wind_charge wolf_armor yellow_cushion".split(" "));
+var BLOCK_DIRECT = new Set("acacia_shelf acacia_trapdoor amethyst_block amethyst_cluster azalea_leaves bamboo_block bamboo_fence bamboo_fence_gate bamboo_mosaic bamboo_planks bamboo_shelf bamboo_trapdoor barrier bedrock birch_shelf birch_trapdoor blackstone blue_ice bookshelf budding_amethyst cactus_flower calcite cherry_leaves cherry_planks cherry_sapling cherry_shelf cherry_trapdoor chiseled_cinnabar chiseled_copper chiseled_nether_bricks chiseled_polished_blackstone chiseled_resin_bricks chiseled_sulfur chiseled_tuff chiseled_tuff_bricks chorus_flower chorus_plant cinnabar cinnabar_bricks clay coal_block coal_ore coarse_dirt cobblestone copper_bars copper_block copper_bulb copper_grate copper_ore copper_torch copper_trapdoor cracked_nether_bricks cracked_polished_blackstone_bricks crimson_fungus crimson_roots crimson_shelf crying_obsidian cut_copper dark_oak_shelf dark_oak_trapdoor deadbush diamond_block diamond_ore dirt dirt_with_roots dragon_egg dripstone_block emerald_block emerald_ore end_bricks end_rod end_stone exposed_chiseled_copper exposed_copper exposed_copper_bars exposed_copper_bulb exposed_copper_grate exposed_copper_trapdoor exposed_cut_copper exposed_lightning_rod gilded_blackstone glass glow_lichen glowstone gold_block gold_ore golden_dandelion gravel hardened_clay heavy_core ice iron_bars iron_block iron_ore iron_trapdoor jungle_shelf jungle_trapdoor ladder lapis_block lapis_ore large_amethyst_bud lightning_rod magma mangrove_planks mangrove_shelf mangrove_trapdoor medium_amethyst_bud mob_spawner moss_block mud mud_bricks nether_brick nether_gold_ore nether_wart_block netherite_block netherrack noteblock oak_shelf obsidian orange_poplar_leaves oxidized_chiseled_copper oxidized_copper oxidized_copper_bars oxidized_copper_bulb oxidized_copper_grate oxidized_copper_trapdoor oxidized_cut_copper oxidized_lightning_rod packed_mud pale_moss_block pale_oak_leaves pale_oak_planks pale_oak_sapling pale_oak_shelf pale_oak_trapdoor polished_blackstone polished_blackstone_bricks polished_cinnabar polished_sulfur polished_tuff poplar_planks poplar_sapling poplar_shelf poplar_trapdoor potent_sulfur prismarine_bricks purpur_block purpur_pillar quartz_bricks quartz_ore raw_copper_block raw_gold_block raw_iron_block red_nether_brick red_poplar_leaves red_sand red_shrub redstone_block redstone_ore resin_block resin_bricks sand sculk sculk_vein sea_lantern short_dry_grass shroomlight slime small_amethyst_bud smooth_basalt snow soul_sand soul_soil soul_torch sponge spruce_shelf spruce_trapdoor stone stripped_acacia_log stripped_bamboo_block stripped_birch_log stripped_dark_oak_log stripped_jungle_log stripped_oak_log stripped_spruce_log structure_block structure_void sulfur sulfur_bricks tall_dry_grass tinted_glass torchflower trapdoor tuff tuff_bricks warped_fungus warped_roots warped_shelf warped_wart_block weathered_chiseled_copper weathered_copper weathered_copper_bars weathered_copper_bulb weathered_copper_grate weathered_copper_trapdoor weathered_cut_copper weathered_lightning_rod web yellow_poplar_leaves".split(" "));
+
 // source/server-addons/economy/src/runtime/owned_combat_effects.ts
 import { system as system2 } from "@minecraft/server";
 var BOOT = `combat_${Date.now()}_${Math.random().toString(36).slice(2)}`;
@@ -507,9 +511,9 @@ function validateQuantityOffers(base, offers) {
   }
   let previous = 0;
   for (let quantity = 1; quantity <= MAX_CHECKOUT_COPIES; quantity++) {
-    const current = total(base, quantity, offers);
-    if (current < previous) throw Error("A larger checkout cannot cost less than a smaller checkout");
-    previous = current;
+    const current2 = total(base, quantity, offers);
+    if (current2 < previous) throw Error("A larger checkout cannot cost less than a smaller checkout");
+    previous = current2;
   }
 }
 function validateListingCatalog(catalog, base) {
@@ -5780,8 +5784,8 @@ function itemFingerprint(item2) {
 }
 
 // source/server-addons/economy/src/gameplay/financial_gameplay.ts
-import { world as world16, system as system12, PlayerPermissionLevel as PlayerPermissionLevel4, ItemStack as ItemStack7, ItemLockMode } from "@minecraft/server";
-import { ActionFormData as ActionFormData6, ModalFormData as ModalFormData4, MessageFormData as MessageFormData5 } from "@minecraft/server-ui";
+import { world as world15, system as system11, PlayerPermissionLevel as PlayerPermissionLevel4, ItemStack as ItemStack7, ItemLockMode } from "@minecraft/server";
+import { ActionFormData as ActionFormData7, ModalFormData as ModalFormData4, MessageFormData as MessageFormData6 } from "@minecraft/server-ui";
 
 // source/server-addons/economy/src/core/fee_router.ts
 var TREASURY_HOLD_ID = "royal:free";
@@ -6127,37 +6131,61 @@ import { world as world3, system as system4 } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/hud_notice.ts
 import { system as system5 } from "@minecraft/server";
-var noticeUntil = /* @__PURE__ */ new Map();
-var active2 = /* @__PURE__ */ new Map();
-function reserveHudNotice(id, ticks) {
-  noticeUntil.set(id, Math.max(noticeUntil.get(id) ?? 0, system5.currentTick + ticks));
-  active2.delete(id);
+var HUD_PRIORITY_RANK = { direction: 1, event: 2, critical: 3 };
+var ECONOMY_HUD_SOURCE = "economy";
+var MAX_NOTICE_TICKS = 100;
+var leases = /* @__PURE__ */ new Map();
+function current(id) {
+  const lease = leases.get(id);
+  if (!lease) return void 0;
+  if (lease.until <= system5.currentTick) {
+    leases.delete(id);
+    return void 0;
+  }
+  return lease;
 }
-function showScreenNotice(player, text, ticks = 80) {
-  if (!player.isValid) return;
-  reserveHudNotice(player.id, ticks);
+function canTakeHud(id, priority) {
+  const lease = current(id);
+  return !lease || HUD_PRIORITY_RANK[priority] >= HUD_PRIORITY_RANK[lease.priority];
+}
+function announce(message) {
+  try {
+    if (typeof system5.sendScriptEvent === "function") system5.sendScriptEvent("economy:hud_notice", JSON.stringify(message));
+  } catch {
+  }
+}
+function showScreenNotice(player, text, ticks = 80, opts = {}) {
+  if (!player.isValid) return false;
+  const priority = opts.priority ?? "event";
+  if (!canTakeHud(player.id, priority)) return false;
   const token = {}, until = system5.currentTick + ticks;
-  active2.set(player.id, token);
+  leases.set(player.id, { until, priority, source: ECONOMY_HUD_SOURCE, token });
+  announce({ player: player.id, ticks: Math.min(ticks, MAX_NOTICE_TICKS), priority, source: ECONOMY_HUD_SOURCE });
   const refresh = () => {
-    if (active2.get(player.id) !== token) return;
+    const lease = leases.get(player.id);
+    if (lease?.token !== token) return;
     if (!player.isValid || system5.currentTick >= until) {
-      active2.delete(player.id);
+      leases.delete(player.id);
       return;
     }
     try {
       player.onScreenDisplay.setActionBar(text);
     } catch {
-      active2.delete(player.id);
+      leases.delete(player.id);
       return;
     }
     system5.runTimeout(refresh, 20);
   };
   refresh();
+  return true;
 }
+
+// source/server-addons/economy/src/gameplay/ui/menu.ts
+import { ActionFormData as ActionFormData2, FormCancelationReason, MessageFormData as MessageFormData2 } from "@minecraft/server-ui";
 
 // source/server-addons/economy/src/gameplay/teams_ui.ts
 import { PlayerPermissionLevel } from "@minecraft/server";
-import { ActionFormData as ActionFormData2, ModalFormData as ModalFormData2, MessageFormData as MessageFormData2 } from "@minecraft/server-ui";
+import { ActionFormData as ActionFormData3, ModalFormData as ModalFormData2, MessageFormData as MessageFormData3 } from "@minecraft/server-ui";
 
 // source/server-addons/economy/src/runtime/weekly_cache.ts
 import { ItemStack as ItemStack2, Potions } from "@minecraft/server";
@@ -6346,8 +6374,8 @@ var MinecraftInventory = class {
     const container2 = this.getPlayer(holderId).getComponent("minecraft:inventory")?.container;
     if (!container2) throw Error("Inventory unavailable");
     for (const entry of binding.group ?? []) {
-      const current = container2.getItem(entry.slot);
-      if (!current || displaySampleIdentity(current) !== displaySampleIdentity(entry.expected)) throw Error("Exact inventory stock changed");
+      const current2 = container2.getItem(entry.slot);
+      if (!current2 || displaySampleIdentity(current2) !== displaySampleIdentity(entry.expected)) throw Error("Exact inventory stock changed");
     }
   }
   removeStockGroup(holderId, binding, count) {
@@ -9635,20 +9663,20 @@ function readColumnSetup(state) {
   return registry;
 }
 function beginColumnExpansion(state, capacity) {
-  const current = readColumnSetup(state);
-  if (columnCapacity(current) === capacity) return current;
-  if (capacity < columnCapacity(current)) throw Error("Registered storage capacity cannot shrink");
-  const next = { ...current, capacity, phase: "BUILDING", revision: current.revision + 1 };
+  const current2 = readColumnSetup(state);
+  if (columnCapacity(current2) === capacity) return current2;
+  if (capacity < columnCapacity(current2)) throw Error("Registered storage capacity cannot shrink");
+  const next = { ...current2, capacity, phase: "BUILDING", revision: current2.revision + 1 };
   validateSetup(next);
   writeNativeRegistry(DRAFT_KEY, next);
   return next;
 }
 function linkPlacedColumnUnit(state, stallId, columnId, unit, witness) {
-  const current = readColumnSetup(state);
-  if (current.phase === "READY") throw Error("The registered storage layout is locked");
+  const current2 = readColumnSetup(state);
+  if (current2.phase === "READY") throw Error("The registered storage layout is locked");
   const inside = (p) => p.x > state.bounds.min.x && p.x < state.bounds.max.x && p.z > state.bounds.min.z && p.z < state.bounds.max.z && p.y >= state.origin.y + 6 && p.y <= state.bounds.max.y;
   if (!inside(unit.a) || !inside(unit.b)) throw Error("Register storage inside the upstairs bank");
-  const columns = current.columns.map((c) => ({ ...c, units: [...c.units] }));
+  const columns = current2.columns.map((c) => ({ ...c, units: [...c.units] }));
   let column = columns.find((c) => c.columnId === columnId);
   if (!column) {
     column = { columnId, stallId, units: [] };
@@ -9656,8 +9684,8 @@ function linkPlacedColumnUnit(state, stallId, columnId, unit, witness) {
   }
   if (column.stallId !== stallId || column.units.some((u) => u.role === unit.role)) throw Error("This column role is already linked");
   column.units.push(unit);
-  const ready = columns.length === columnCapacity(current) && columns.every((c) => c.units.length === 4);
-  const next = { ...current, revision: current.revision + 1, phase: ready ? "READY" : "BUILDING", columns };
+  const ready = columns.length === columnCapacity(current2) && columns.every((c) => c.units.length === 4);
+  const next = { ...current2, revision: current2.revision + 1, phase: ready ? "READY" : "BUILDING", columns };
   validateSetup(next);
   witness.commission(state.dimension, unit);
   writeNativeRegistry(DRAFT_KEY, next);
@@ -9906,12 +9934,12 @@ var RegisteredStorage = class {
       } catch {
         return { status: "NO_EFFECT", deliveredCount: 0, remainderCount: requested };
       }
-      const current = this.getContainer(unit), actual = this.peek(key2);
+      const current2 = this.getContainer(unit), actual = this.peek(key2);
       if (record.loan || record.phase !== "STORED" || actual === void 0 || this.fingerprint(actual) !== sourceFingerprint || JSON.stringify(snapshot().map((value) => value === void 0 ? null : this.fingerprint(value))) !== JSON.stringify(fingerprints)) return { status: "NO_EFFECT", deliveredCount: 0, remainderCount: requested };
-      if (!current.transferItem) throw Error("Native transfer capability disappeared");
+      if (!current2.transferItem) throw Error("Native transfer capability disappeared");
       record.phase = "TAKE_INTENT";
       this.save(unit);
-      const returned = current.transferItem(record.slot, target), after = snapshot(), remaining = current.getItem(record.slot), remainderCount = remaining === void 0 ? 0 : evidence.amount(remaining), deliveredCount = matching(after) - originalMatching;
+      const returned = current2.transferItem(record.slot, target), after = snapshot(), remaining = current2.getItem(record.slot), remainderCount = remaining === void 0 ? 0 : evidence.amount(remaining), deliveredCount = matching(after) - originalMatching;
       const otherItemsIntact = before.every((value, slot) => value === void 0 || evidence.identity(value) === identity2 || after[slot] !== void 0 && this.fingerprint(after[slot]) === fingerprints[slot]);
       const valid = otherItemsIntact && Number.isSafeInteger(remainderCount) && remainderCount >= 0 && Number.isSafeInteger(deliveredCount) && deliveredCount >= 0 && deliveredCount + remainderCount === requested && (remaining === void 0 || evidence.identity(remaining) === identity2) && (returned === void 0 || remaining !== void 0 && this.fingerprint(returned) === this.fingerprint(remaining));
       if (!valid) return { status: "AMBIGUOUS", deliveredCount: 0, remainderCount: requested };
@@ -9939,8 +9967,8 @@ var RegisteredStorage = class {
   /** Only a caller's persisted transfer intent may replace its explicitly owned
    * buffer. A partial write leaves the slot journal uncertain rather than reusable. */
   replaceOwned(key2, expectedFingerprint, replacement) {
-    const { unit, record } = this.binding(key2), current = this.peek(key2);
-    if (record.phase !== "STORED" || current === void 0 || this.fingerprint(current) !== expectedFingerprint) throw new Error("Owned buffer changed");
+    const { unit, record } = this.binding(key2), current2 = this.peek(key2);
+    if (record.phase !== "STORED" || current2 === void 0 || this.fingerprint(current2) !== expectedFingerprint) throw new Error("Owned buffer changed");
     const c = this.getContainer(unit);
     if (record.role === "DISPLAY" && replacement !== void 0) record.beforeFingerprint = record.fingerprint;
     record.phase = replacement === void 0 ? "TAKE_INTENT" : "WRITE_INTENT";
@@ -10204,8 +10232,8 @@ function columnMarketPairs(origin, registry) {
   }));
 }
 function registerColumnMarketStorage(state, registry) {
-  const current = readColumnSetup(state);
-  if (current.phase !== "READY" || JSON.stringify(current) !== JSON.stringify(registry)) throw new Error("Finish registering every declared storage pair first");
+  const current2 = readColumnSetup(state);
+  if (current2.phase !== "READY" || JSON.stringify(current2) !== JSON.stringify(registry)) throw new Error("Finish registering every declared storage pair first");
   const capacity = columnCapacity(registry), units2 = columnMarketPairs(state.origin, registry);
   validateUnits(units2, capacity);
   const candidate = { version: 1, bankId: registry.bankId, dimension: registry.dimension, origin: { ...state.origin }, layoutHash: computeChecksum3(JSON.stringify(units2)), phase: "READY", units: units2, columnRegistryHash: computeChecksum3(JSON.stringify(registry)), ...capacity === 40 ? { capacity } : {} };
@@ -10315,11 +10343,11 @@ var BankChestEscrow = class {
       this.cached = new RegisteredStorage(this.store, reg.bankId, reg.units, (u) => {
         const latestState = this.state();
         if (!latestState) throw new Error("Bank registration disappeared");
-        const current = readStorageRegistry(latestState, this.expectedPairs);
-        if (!current || current.bankId !== reg.bankId || current.phase !== "READY") throw new Error("Bank registry changed");
-        const unit = current.units.find((p) => p.unitId === u.unitId && p.stallId === u.stallId && p.phase === "READY");
+        const current2 = readStorageRegistry(latestState, this.expectedPairs);
+        if (!current2 || current2.bankId !== reg.bankId || current2.phase !== "READY") throw new Error("Bank registry changed");
+        const unit = current2.units.find((p) => p.unitId === u.unitId && p.stallId === u.stallId && p.phase === "READY");
         if (!unit) throw new Error("Storage unit identity changed");
-        return pairContainer(current, unit);
+        return pairContainer(current2, unit);
       }, (item2) => item2.clone(), itemFingerprint);
       this.bankId = reg.bankId;
       this.registryStamp = reg.checksum;
@@ -10330,8 +10358,8 @@ var BankChestEscrow = class {
     if (!this.deliveryInventory) throw Error("Native recipient binding is unavailable");
     const target = this.deliveryInventory(account);
     const guard = () => {
-      const current = this.deliveryInventory(account);
-      if (current.playerId !== target.playerId) throw Error("Native recipient session changed");
+      const current2 = this.deliveryInventory(account);
+      if (current2.playerId !== target.playerId) throw Error("Native recipient session changed");
     };
     return this.active().prepareNativeTransfer(key2, target.container, { identity: (item2) => {
       const unit = item2.clone();
@@ -10459,9 +10487,9 @@ function containers(state, unit) {
 function identical(a, b) {
   return JSON.stringify(a) === JSON.stringify(b);
 }
-function expectedRegistry(state, current) {
+function expectedRegistry(state, current2) {
   const expectedUnits = new Map(units(state).map((entry) => [entry.unit.unitId, entry.unit]));
-  for (const column of current.columns) {
+  for (const column of current2.columns) {
     const bay = BANK_SETUP_BAYS.find((b) => `column_${b.bayNumber}` === column.columnId && b.stallId === column.stallId);
     if (!bay) throw Error("Existing manual columns need inspection; they will not be replaced");
     for (const unit of column.units) {
@@ -10473,10 +10501,10 @@ function expectedRegistry(state, current) {
 function preflight(state, journal, onlyIndex) {
   bound(state);
   const dim = world8.getDimension(state.dimension), all = units(state), cells = new Set(all.flatMap(({ unit }) => [point(unit.a), point(unit.b)]));
-  const current = readColumnSetup(state);
-  if (onlyIndex === void 0) expectedRegistry(state, current);
-  if (journal?.retainedPairs === 80 && (current.columns.length < 20 || current.columns.slice(0, 20).some((c) => c.units.length !== 4))) throw Error("Retained original bays no longer match their complete registry");
-  if (!journal && (current.columns.length || readStorageRegistry(state))) throw Error("Existing storage has no matching setup journal; inspect rather than adopt it");
+  const current2 = readColumnSetup(state);
+  if (onlyIndex === void 0) expectedRegistry(state, current2);
+  if (journal?.retainedPairs === 80 && (current2.columns.length < 20 || current2.columns.slice(0, 20).some((c) => c.units.length !== 4))) throw Error("Retained original bays no longer match their complete registry");
+  if (!journal && (current2.columns.length || readStorageRegistry(state))) throw Error("Existing storage has no matching setup journal; inspect rather than adopt it");
   for (const [index, { unit }] of all.entries()) {
     if (onlyIndex !== void 0 && index !== onlyIndex) continue;
     const phase = journal?.pairs[index].phase ?? "PLANNED";
@@ -10540,10 +10568,10 @@ async function finishBankSetup(state, port2) {
   let journal = readJournal(state);
   preflight(state, journal);
   if (journal?.phase === "STORAGE_READY") {
-    const current = readColumnSetup(state);
-    validateColumnRegistry(current);
-    if (!port2.verifyServices(current)) throw Error("Published service registry changed; inspect before reopening");
-    return current;
+    const current2 = readColumnSetup(state);
+    validateColumnRegistry(current2);
+    if (!port2.verifyServices(current2)) throw Error("Published service registry changed; inspect before reopening");
+    return current2;
   }
   building = true;
   try {
@@ -10887,9 +10915,6 @@ var CARDINAL_DIRECTIONS = Object.freeze([
   "North-West"
 ]);
 
-// source/server-addons/economy/src/gameplay/wealth_hud.ts
-import { ScriptEventSource as ScriptEventSource3, system as system11, world as world12 } from "@minecraft/server";
-
 // source/server-addons/economy/src/core/auction_bid_evidence.ts
 var key = (auctionId, accountId) => `crown-bidder:${auctionId}:${accountId}`;
 function read2(record) {
@@ -10915,27 +10940,27 @@ import {
 } from "@minecraft/server";
 
 // source/server-addons/economy/src/gameplay/crown_finance_adapter.ts
-import { world as world13 } from "@minecraft/server";
+import { world as world12 } from "@minecraft/server";
 
 // source/server-addons/economy/src/gameplay/bank_access.ts
 import { EquipmentSlot as EquipmentSlot2 } from "@minecraft/server";
 
 // source/server-addons/economy/src/gameplay/combat_ui.ts
 import {
-  ActionFormData as ActionFormData4,
+  ActionFormData as ActionFormData5,
   ModalFormData as ModalFormData3,
-  MessageFormData as MessageFormData3
+  MessageFormData as MessageFormData4
 } from "@minecraft/server-ui";
 
 // source/server-addons/economy/src/gameplay/slayer_standings.ts
-import { world as world14 } from "@minecraft/server";
-import { ActionFormData as ActionFormData3 } from "@minecraft/server-ui";
+import { world as world13 } from "@minecraft/server";
+import { ActionFormData as ActionFormData4 } from "@minecraft/server-ui";
 
 // source/server-addons/economy/src/gameplay/arena_modes_ui.ts
-import { ActionFormData as ActionFormData5, MessageFormData as MessageFormData4 } from "@minecraft/server-ui";
+import { ActionFormData as ActionFormData6, MessageFormData as MessageFormData5 } from "@minecraft/server-ui";
 
 // source/server-addons/economy/src/gameplay/practice_return.ts
-import { world as world15 } from "@minecraft/server";
+import { world as world14 } from "@minecraft/server";
 
 // source/server-addons/economy/src/gameplay/financial_gameplay.ts
 var installed2;
@@ -10961,16 +10986,16 @@ var CivicBoardLabelController = class {
     this.shapes.clear();
   }
   refresh(players, now2 = Date.now()) {
-    const active3 = /* @__PURE__ */ new Set(), state = this.readState();
+    const active2 = /* @__PURE__ */ new Set(), state = this.readState();
     for (const zone of civicZones().filter((zone2) => zone2.kind === "bounty")) {
       const fixture = zone.fixtures.find((row) => row.service === "bounty");
       if (!fixture) continue;
       const viewers = players.filter((player) => player.isValid && contains(zone, player.dimension.id, player.location) && Math.hypot(player.location.x - fixture.x, player.location.y - fixture.y, player.location.z - fixture.z) <= 16);
       if (!viewers.length) continue;
-      const dimension = world17.getDimension(zone.dimension);
+      const dimension = world16.getDimension(zone.dimension);
       if (dimension.getBlock(fixture)?.typeId !== fixture.typeId) continue;
       const bounties = state?.combat.bounties() ?? [], rows = bounties.slice(0, 3).map((bounty) => `${clean(state.platform.engine.getAccount(bounty.target)?.displayName ?? "Player")} \xB7 ${bountyRow(bounty, now2, state.combat.isWanted(bounty.target, now2), state.combat.newTermsVersion)}`);
-      const text = [`${BOARD_ICONS.bounty} BOUNTIES`, "PvP contracts", ...rows, ...rows.length ? [] : [state ? "No targets currently listed" : "Open for current targets"], "Tap for targets, rewards, expiry & Rules / Fees"].join("\n");
+      const text = [`${BOARD_ICONS.bounty} BOUNTIES`, ...rows, ...rows.length ? [] : [state ? "No targets right now" : "Bounty board"], "Use the board for details"].join("\n");
       const key2 = JSON.stringify([zone.id, zone.dimension, fixture.x, fixture.y, fixture.z]);
       let shape = this.shapes.get(key2);
       if (!shape) {
@@ -10980,13 +11005,13 @@ var CivicBoardLabelController = class {
         shape.color = { red: 1, green: 1, blue: 1, alpha: 1 };
         shape.depthTest = true;
         shape.backgroundColorOverride = { red: 0, green: 0, blue: 0, alpha: 0 };
-        world17.primitiveShapesManager.addText(shape, dimension);
+        world16.primitiveShapesManager.addText(shape, dimension);
         this.shapes.set(key2, shape);
       } else if (shape.text !== text) shape.setText(text);
       shape.visibleTo = [...viewers];
-      active3.add(key2);
+      active2.add(key2);
     }
-    for (const [id, shape] of this.shapes) if (!active3.has(id)) {
+    for (const [id, shape] of this.shapes) if (!active2.has(id)) {
       try {
         shape.remove();
       } catch {
@@ -10997,7 +11022,7 @@ var CivicBoardLabelController = class {
 };
 
 // source/reviews/competitive-survival-2026-10-28/setup_usability_native.ts
-import { world as world22, ItemStack as ItemStack8 } from "@minecraft/server";
+import { world as world21, ItemStack as ItemStack8 } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/civic_catalog.ts
 var CIVIC_CATALOG = {
@@ -11729,7 +11754,7 @@ var CIVIC_CATALOG = {
 };
 
 // source/server-addons/economy/src/runtime/civic_structures.ts
-import { world as world18 } from "@minecraft/server";
+import { world as world17 } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/arena_profile.ts
 var ARENA_PROFILE = {
@@ -12032,7 +12057,7 @@ function civicPlacementZone(p) {
   return zone;
 }
 function verifyCivicPlacement(p) {
-  const profile = civicProfile(p.kind), [w, , l] = profile.dimensions, dimension = world18.getDimension("minecraft:overworld");
+  const profile = civicProfile(p.kind), [w, , l] = profile.dimensions, dimension = world17.getDimension("minecraft:overworld");
   for (const a of [...profile.anchors, ...profile.fixtures]) {
     const point2 = civicTransform(a, p.origin, p.rotation, w, l);
     if (dimension.getBlock(point2)?.typeId !== a.typeId) throw Error(`Structure landmark missing at ${point2.x},${point2.y},${point2.z}`);
@@ -12050,11 +12075,11 @@ function verifyCivicPlacement(p) {
 }
 
 // source/server-addons/economy/src/runtime/civic_relocation.ts
-import { world as world19, system as system14 } from "@minecraft/server";
+import { world as world18, system as system13 } from "@minecraft/server";
 var movable = /* @__PURE__ */ new Set(["minecraft:item", "minecraft:cow", "minecraft:pig", "minecraft:sheep", "minecraft:chicken", "minecraft:rabbit"]);
 var inFootprint = (zone, p) => p.x >= zone.min.x && p.x < zone.max.x + 1 && p.z >= zone.min.z && p.z < zone.max.z + 1;
 function placementActors(zone) {
-  return world19.getDimension(zone.dimension).getEntities({ location: zone.min, volume: { x: zone.max.x - zone.min.x + 1, y: zone.max.y - zone.min.y + 1, z: zone.max.z - zone.min.z + 1 } }).filter((entity2) => entity2.isValid);
+  return world18.getDimension(zone.dimension).getEntities({ location: zone.min, volume: { x: zone.max.x - zone.min.x + 1, y: zone.max.y - zone.min.y + 1, z: zone.max.z - zone.min.z + 1 } }).filter((entity2) => entity2.isValid);
 }
 function assertMovable(entity2) {
   if (entity2.typeId === "minecraft:falling_block") throw Error("Falling blocks must settle before placement; wait and preview again");
@@ -12065,7 +12090,7 @@ function safeRelocationTarget(zone, p, bank) {
   if (inFootprint(zone, p) || Math.abs(p.x) > 29999e3 || Math.abs(p.z) > 29999e3 || p.y < -62 || p.y > 316) return false;
   if (bank?.dimension === zone.dimension && p.x >= bank.bounds.min.x - 1 && p.x <= bank.bounds.max.x + 1 && p.z >= bank.bounds.min.z - 1 && p.z <= bank.bounds.max.z + 1) return false;
   if (civicZones().some((other) => other.kind !== "town" && other.dimension === zone.dimension && p.x >= other.min.x - 1 && p.x <= other.max.x + 1 && p.z >= other.min.z - 1 && p.z <= other.max.z + 1)) return false;
-  const dimension = world19.getDimension(zone.dimension);
+  const dimension = world18.getDimension(zone.dimension);
   for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
     const floor = dimension.getBlock({ x: Math.floor(p.x) + dx, y: p.y - 1, z: Math.floor(p.z) + dz });
     if (!floor?.isSolid || !["minecraft:grass_block", "minecraft:dirt", "minecraft:stone", "minecraft:gravel", "minecraft:sand"].includes(floor.typeId)) return false;
@@ -12078,7 +12103,7 @@ function previewCivicRelocation(zone, bank) {
   if (actors2.length > 32) throw Error("More than 32 entities need relocation; split the cleanup into reviewed batches");
   actors2.forEach(assertMovable);
   if (!actors2.length) return [];
-  const dimension = world19.getDimension(zone.dimension), targets = [];
+  const dimension = world18.getDimension(zone.dimension), targets = [];
   let inspected = 0;
   for (let ring = 4; ring <= 16 && targets.length < actors2.length; ring += 4) {
     for (let edge = 0; edge < 4 && targets.length < actors2.length; edge++) {
@@ -12113,13 +12138,13 @@ function moveCivicActor(zone, row, bank) {
   if (!actor || actor.typeId !== row.typeId) throw Error("Original entity is missing; never recreate it");
   assertMovable(actor);
   if (!safeRelocationTarget(zone, row.to, bank)) throw Error("Relocation destination changed; inspect partial relocation before continuing");
-  actor.teleport(row.to, { dimension: world19.getDimension(zone.dimension), checkForBlocks: true });
+  actor.teleport(row.to, { dimension: world18.getDimension(zone.dimension), checkForBlocks: true });
   actor.clearVelocity();
   if (!actor.isValid || actor.id !== row.id || actor.dimension.id !== zone.dimension || Math.hypot(actor.location.x - row.to.x, actor.location.y - row.to.y, actor.location.z - row.to.z) > 0.1) throw Error("Relocation result is uncertain; inspect the original entity and saved coordinates");
 }
 
 // source/server-addons/economy/src/runtime/gazebo_host.ts
-import { world as world20, system as system15, PlayerPermissionLevel as PlayerPermissionLevel5 } from "@minecraft/server";
+import { world as world19, system as system14, PlayerPermissionLevel as PlayerPermissionLevel5 } from "@minecraft/server";
 var GazeboUnloaded = class extends Error {
 };
 var HOST_LABEL = "\xA76Lottery & Auctions\xA7r\nInteract for tickets or bids";
@@ -12128,7 +12153,7 @@ var PROOF = "economy:gazebo_host";
 var TYPE = "economy:lottery_host";
 var signature3 = (zone) => JSON.stringify([zone.dimension, zone.min, zone.max, zone.fixtures]);
 function gazeboHostState() {
-  const raw = world20.getDynamicProperty(KEY4);
+  const raw = world19.getDynamicProperty(KEY4);
   if (raw === void 0) return;
   const state = JSON.parse(String(raw));
   if (state.version !== 1 || state.placement?.kind !== "gazebo" || typeof state.zoneSignature !== "string" || typeof state.nonce !== "string" || !/^gazebo_host_[a-z0-9_]+$/.test(state.nonce) || !["INTENT", "READY", "HELD"].includes(state.phase) || !Array.isArray(state.retired) || state.retired.length > 8 || new Set(state.retired.map((row) => row.id)).size !== state.retired.length || state.retired.some((row) => !row || typeof row.id !== "string" || !row.id || typeof row.nonce !== "string" || !/^gazebo_host_[a-z0-9_]+$/.test(row.nonce)) || state.entityId !== void 0 && (typeof state.entityId !== "string" || !state.entityId) || state.phase === "READY" && !state.entityId) throw Error("Gazebo host recovery record is invalid");
@@ -12137,8 +12162,8 @@ function gazeboHostState() {
 }
 function save3(state) {
   const raw = JSON.stringify(state);
-  world20.setDynamicProperty(KEY4, raw);
-  if (world20.getDynamicProperty(KEY4) !== raw) throw Error("Gazebo host save could not be verified; inspect before retrying");
+  world19.setDynamicProperty(KEY4, raw);
+  if (world19.getDynamicProperty(KEY4) !== raw) throw Error("Gazebo host save could not be verified; inspect before retrying");
 }
 function registeredZone(p) {
   const expected = civicPlacementZone(p), zone = civicZones().find((z) => z.kind === "gazebo");
@@ -12150,7 +12175,7 @@ function gazeboHostPoints(p) {
   return { point: { x: block.x + 0.5, y: block.y, z: block.z + 0.5 }, approach: { x: approach.x + 0.5, y: approach.y, z: approach.z + 0.5 } };
 }
 function verifyFloor(p) {
-  const zone = registeredZone(p), dimension = world20.getDimension(zone.dimension);
+  const zone = registeredZone(p), dimension = world19.getDimension(zone.dimension);
   for (const position of Object.values(gazeboHostPoints(p))) {
     const floor = dimension.getBlock({ ...position, y: position.y - 1 });
     if (!floor) throw new GazeboUnloaded("Gazebo chunk is unloaded");
@@ -12162,11 +12187,11 @@ function verifyFloor(p) {
     }
   }
 }
-var actors = (zone) => world20.getDimension(zone.dimension).getEntities({ type: TYPE });
+var actors = (zone) => world19.getDimension(zone.dimension).getEntities({ type: TYPE });
 function entity(id) {
   if (!id) return;
   try {
-    const value = world20.getEntity(id);
+    const value = world19.getEntity(id);
     return value?.isValid ? value : void 0;
   } catch {
     return;
@@ -12205,13 +12230,13 @@ function reconcileGazeboHost() {
     if (unknown.length) throw Error("Another lottery host is in the gazebo; inspect it before creating or replacing one");
     if (!host) {
       if (state.phase !== "INTENT") throw Error("Saved host is missing or unloaded. Load the gazebo and explicitly review replacement");
-      host = world20.getDimension(zone.dimension).spawnEntity(TYPE, gazeboHostPoints(state.placement).point);
+      host = world19.getDimension(zone.dimension).spawnEntity(TYPE, gazeboHostPoints(state.placement).point);
       host.setDynamicProperty(PROOF, state.nonce);
       host.addTag("economy:gazebo_host");
       if (!proof(host, state.nonce)) throw Error("Spawn identity could not be verified");
     }
     const { point: point2, approach } = gazeboHostPoints(state.placement);
-    if (host.dimension.id !== zone.dimension || Math.hypot(host.location.x - point2.x, host.location.y - point2.y, host.location.z - point2.z) > 0.01 || host.nameTag !== HOST_LABEL) host.teleport(point2, { dimension: world20.getDimension(zone.dimension), checkForBlocks: true, rotation: { x: 0, y: Math.atan2(-(approach.x - point2.x), approach.z - point2.z) * 180 / Math.PI } });
+    if (host.dimension.id !== zone.dimension || Math.hypot(host.location.x - point2.x, host.location.y - point2.y, host.location.z - point2.z) > 0.01 || host.nameTag !== HOST_LABEL) host.teleport(point2, { dimension: world19.getDimension(zone.dimension), checkForBlocks: true, rotation: { x: 0, y: Math.atan2(-(approach.x - point2.x), approach.z - point2.z) * 180 / Math.PI } });
     if (host.nameTag !== HOST_LABEL) host.nameTag = HOST_LABEL;
     if (state.entityId !== host.id || state.phase !== "READY" || state.reason) {
       state.entityId = host.id;
@@ -12236,8 +12261,8 @@ function reconcileGazeboHost() {
 }
 function configureGazeboHost(preview, player, allowed, replace = false) {
   if (!player.isValid || player.playerPermissionLevel !== PlayerPermissionLevel5.Operator || !allowed()) throw Error("Operator setup access changed");
-  const current = previewGazeboHost(preview.placement);
-  if (JSON.stringify(current) !== JSON.stringify(preview)) throw Error("Gazebo, host or floor changed; reopen the preview");
+  const current2 = previewGazeboHost(preview.placement);
+  if (JSON.stringify(current2) !== JSON.stringify(preview)) throw Error("Gazebo, host or floor changed; reopen the preview");
   const old = gazeboHostState();
   if (old && !replace) {
     reconcileGazeboHost();
@@ -12248,7 +12273,7 @@ function configureGazeboHost(preview, player, allowed, replace = false) {
     for (const actor of actors(registeredZone(old.placement))) if (proof(actor, old.nonce) && !retired.some((row) => row.id === actor.id)) retired.push({ id: actor.id, nonce: old.nonce });
   }
   if (retired.length > 8) throw Error("Host replacement history needs operator review; no actors changed");
-  save3({ version: 1, placement: current.placement, zoneSignature: current.zoneSignature, nonce: `gazebo_host_${Date.now().toString(36)}_${Math.floor(Math.random() * 1e9).toString(36)}`, phase: "INTENT", retired });
+  save3({ version: 1, placement: current2.placement, zoneSignature: current2.zoneSignature, nonce: `gazebo_host_${Date.now().toString(36)}_${Math.floor(Math.random() * 1e9).toString(36)}`, phase: "INTENT", retired });
   reconcileGazeboHost();
 }
 function gazeboHostAnchor(target) {
@@ -12266,10 +12291,10 @@ function gazeboHostAnchor(target) {
 }
 
 // source/reviews/competitive-survival-2026-10-28/native_support.ts
-import { system as system16 } from "@minecraft/server";
+import { system as system15 } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/storage.ts
-import { world as world21 } from "@minecraft/server";
+import { world as world20 } from "@minecraft/server";
 var WorldStoragePort = class _WorldStoragePort {
   static PREFIX = "bedrock_econ:shard:";
   static INDEX_KEY = "bedrock_econ:shard_index";
@@ -12304,7 +12329,7 @@ var WorldStoragePort = class _WorldStoragePort {
     }
   }
   getIndex() {
-    const raw = world21.getDynamicProperty(_WorldStoragePort.INDEX_KEY);
+    const raw = world20.getDynamicProperty(_WorldStoragePort.INDEX_KEY);
     if (raw === void 0 || raw === null) return [];
     if (typeof raw !== "string") {
       throw new Error(`Corrupted index property for ${_WorldStoragePort.INDEX_KEY}`);
@@ -12328,15 +12353,15 @@ var WorldStoragePort = class _WorldStoragePort {
     if (bytes > _WorldStoragePort.MAX_SHARD_BYTES) {
       throw new Error(`Shard index exceeds ${_WorldStoragePort.MAX_SHARD_BYTES} byte limit (${bytes} bytes)`);
     }
-    world21.setDynamicProperty(_WorldStoragePort.INDEX_KEY, serialized);
+    world20.setDynamicProperty(_WorldStoragePort.INDEX_KEY, serialized);
   }
   /** Bedrock already persists and enumerates property names. A single JSON
    * duplicate of all COW keys hits30KB long before the ledger itself is full.
    * Legacy indexes are validated before adopting native enumeration, not erased. */
   nativeIndexAvailable() {
-    const mode = world21.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY);
+    const mode = world20.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY);
     if (mode !== void 0 && mode !== "native-v1") throw new Error("Unsupported storage index mode");
-    const available = typeof world21.getDynamicPropertyIds === "function";
+    const available = typeof world20.getDynamicPropertyIds === "function";
     if (mode === "native-v1") {
       if (!available) throw new Error("Native storage enumeration is required for this world");
       return true;
@@ -12345,12 +12370,12 @@ var WorldStoragePort = class _WorldStoragePort {
     return available;
   }
   publishNativeIndexMode() {
-    if (world21.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY) === "native-v1") return;
-    world21.setDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY, "native-v1");
-    if (world21.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY) !== "native-v1") throw new Error("Storage index mode publication unverified");
+    if (world20.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY) === "native-v1") return;
+    world20.setDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY, "native-v1");
+    if (world20.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY) !== "native-v1") throw new Error("Storage index mode publication unverified");
   }
   nativeKeys() {
-    const ids = world21.getDynamicPropertyIds();
+    const ids = world20.getDynamicPropertyIds();
     if (!Array.isArray(ids) || ids.some((id) => typeof id !== "string" || !id || id.includes("\0")) || new Set(ids).size !== ids.length) throw new Error("Invalid native storage property enumeration");
     return ids.filter((id) => id.startsWith(_WorldStoragePort.PREFIX)).map((id) => {
       const key2 = id.slice(_WorldStoragePort.PREFIX.length);
@@ -12361,7 +12386,7 @@ var WorldStoragePort = class _WorldStoragePort {
   loadShard(key2) {
     this.validateKey(key2);
     this.nativeIndexAvailable();
-    const val = world21.getDynamicProperty(_WorldStoragePort.PREFIX + key2);
+    const val = world20.getDynamicProperty(_WorldStoragePort.PREFIX + key2);
     if (val === void 0) return null;
     if (typeof val !== "string") throw new Error(`Corrupted non-string shard '${key2}'`);
     return val;
@@ -12377,7 +12402,7 @@ var WorldStoragePort = class _WorldStoragePort {
     }
     if (this.nativeIndexAvailable()) {
       this.publishNativeIndexMode();
-      world21.setDynamicProperty(_WorldStoragePort.PREFIX + key2, data);
+      world20.setDynamicProperty(_WorldStoragePort.PREFIX + key2, data);
       return;
     }
     const index = this.getIndex();
@@ -12387,7 +12412,7 @@ var WorldStoragePort = class _WorldStoragePort {
         throw new Error("Shard index capacity exhausted before write");
       }
     }
-    world21.setDynamicProperty(_WorldStoragePort.PREFIX + key2, data);
+    world20.setDynamicProperty(_WorldStoragePort.PREFIX + key2, data);
     if (!this.getIndex().includes(key2)) {
       this.saveIndex(index);
     }
@@ -12396,11 +12421,11 @@ var WorldStoragePort = class _WorldStoragePort {
     this.validateKey(key2);
     if (this.nativeIndexAvailable()) {
       this.publishNativeIndexMode();
-      world21.setDynamicProperty(_WorldStoragePort.PREFIX + key2, void 0);
+      world20.setDynamicProperty(_WorldStoragePort.PREFIX + key2, void 0);
       return;
     }
     const index = this.getIndex();
-    world21.setDynamicProperty(_WorldStoragePort.PREFIX + key2, void 0);
+    world20.setDynamicProperty(_WorldStoragePort.PREFIX + key2, void 0);
     if (index.includes(key2)) {
       const updated = index.filter((k) => k !== key2);
       this.saveIndex(updated);
@@ -12419,14 +12444,14 @@ var WorldStoragePort = class _WorldStoragePort {
 };
 
 // source/reviews/competitive-survival-2026-10-28/native_support.ts
-var wait = (ticks) => new Promise((resolve) => system16.runTimeout(resolve, ticks));
+var wait = (ticks) => new Promise((resolve) => system15.runTimeout(resolve, ticks));
 function assert(value, message) {
   if (!value) throw Error(message);
 }
 
 // source/reviews/competitive-survival-2026-10-28/setup_usability_native.ts
 async function qualifySetupUsability(platform, player, receipt) {
-  const dimension = world22.getDimension("minecraft:overworld"), placement = { kind: "gazebo", origin: { x: 48, y: 80, z: 48 }, rotation: 0 }, zone = civicPlacementZone(placement);
+  const dimension = world21.getDimension("minecraft:overworld"), placement = { kind: "gazebo", origin: { x: 48, y: 80, z: 48 }, rotation: 0 }, zone = civicPlacementZone(placement);
   for (let x = 53; x <= 57; x++) for (let z = 53; z <= 57; z++) dimension.getBlock({ x, y: 80, z }).setType("minecraft:stone");
   const cow = dimension.spawnEntity("minecraft:cow", { x: 54.5, y: 81, z: 54.5 }), item2 = dimension.spawnItem(new ItemStack8("minecraft:diamond", 7), { x: 56.5, y: 81, z: 55.5 }), ids = [cow.id, item2.id];
   const rows = previewCivicRelocation(zone, platform.bank.getState());
@@ -12442,14 +12467,14 @@ async function qualifySetupUsability(platform, player, receipt) {
   const stack = item2.getComponent("minecraft:item")?.itemStack;
   assert(stack?.typeId === "minecraft:diamond" && stack.amount === 7, "Native relocation changed the dropped original stack");
   receipt.checks.nativeCivicOriginalActorRelocation = true;
-  world22.structureManager.place(CIVIC_CATALOG.gazebo.asset, dimension, placement.origin, { includeBlocks: true, includeEntities: false, integrity: 1 });
+  world21.structureManager.place(CIVIC_CATALOG.gazebo.asset, dimension, placement.origin, { includeBlocks: true, includeEntities: false, integrity: 1 });
   await wait(2);
   verifyCivicPlacement(placement);
   saveCivicZone(zone);
   await waitForCivicRegistration(zone);
   const before = platform.engine.getLedger().generation, preview = previewGazeboHost(placement);
   configureGazeboHost(preview, player, () => platform.bank.isMaintenance());
-  const first = gazeboHostState(), host = first?.entityId ? world22.getEntity(first.entityId) : void 0;
+  const first = gazeboHostState(), host = first?.entityId ? world21.getEntity(first.entityId) : void 0;
   assert(first?.phase === "READY" && host && gazeboHostAnchor(host), "Actual gazebo host was not registered with the shared service anchor");
   const health = host.getComponent("minecraft:health").currentValue;
   host.applyDamage(5);
@@ -12465,13 +12490,13 @@ async function qualifySetupUsability(platform, player, receipt) {
   assert(stale, "Stale native host setup was accepted");
   configureGazeboHost(previewGazeboHost(placement), player, () => platform.bank.isMaintenance(), true);
   const replacement = gazeboHostState();
-  assert(replacement?.phase === "READY" && replacement.entityId !== first.entityId && !world22.getEntity(first.entityId), "Native host replacement retained its retired actor");
+  assert(replacement?.phase === "READY" && replacement.entityId !== first.entityId && !world21.getEntity(first.entityId), "Native host replacement retained its retired actor");
   assert(dimension.getEntities({ type: "economy:lottery_host" }).length === 1 && platform.engine.getLedger().generation === before, "Native host replacement duplicated an actor or changed financial state");
-  assert(gazeboHostAnchor(world22.getEntity(replacement.entityId)) !== void 0, "Replacement host lost the shared gazebo service");
+  assert(gazeboHostAnchor(world21.getEntity(replacement.entityId)) !== void 0, "Replacement host lost the shared gazebo service");
   receipt.checks.nativeGazeboStationaryProtectedHostReplacement = true;
   receipt.gazeboHostIdentity = replacement.entityId;
   const bountyPlacement = { kind: "bounty", origin: { x: 48, y: 80, z: 0 }, rotation: 0 }, bountyZone = civicPlacementZone(bountyPlacement), originalLocation = { ...player.location };
-  world22.structureManager.place(CIVIC_CATALOG.bounty.asset, dimension, bountyPlacement.origin, { includeBlocks: true, includeEntities: false, integrity: 1 });
+  world21.structureManager.place(CIVIC_CATALOG.bounty.asset, dimension, bountyPlacement.origin, { includeBlocks: true, includeEntities: false, integrity: 1 });
   await wait(2);
   verifyCivicPlacement(bountyPlacement);
   saveCivicZone(bountyZone);
@@ -12480,12 +12505,12 @@ async function qualifySetupUsability(platform, player, receipt) {
   player.teleport({ x: 53.5, y: 83, z: 2.5 }, { dimension });
   labels.refresh([player]);
   await wait(1);
-  const captions = world22.primitiveShapesManager.getShapes();
+  const captions = world21.primitiveShapesManager.getShapes();
   assert(captions.length === 1 && String(captions[0].text).includes("BOUNTIES") && !captions[0].defaultVisibleToAll && captions[0].visibleTo.length === 1, "Standalone bounty board label did not use its own registered zone");
   player.teleport({ x: 70, y: 83, z: 2 }, { dimension });
   labels.refresh([player]);
   await wait(1);
-  assert(world22.primitiveShapesManager.getShapes().length === 0, "Standalone bounty caption leaked outside its registered zone");
+  assert(world21.primitiveShapesManager.getShapes().length === 0, "Standalone bounty caption leaked outside its registered zone");
   labels.clear();
   player.teleport(originalLocation, { dimension });
   receipt.checks.nativeStandaloneBountyCaptionBoundary = true;
@@ -12496,7 +12521,7 @@ import { world as world30, system as system23, GameMode, PlayerPermissionLevel a
 import * as gameTest from "@minecraft/server-gametest";
 
 // source/server-addons/economy/src/runtime/competitive_qualification.ts
-var COMPETITIVE_NATIVE_PROOF_SHA256 = "c3622c477be10f5736a0e1f065e699244a577a21d42081a8005990e540933db4";
+var COMPETITIVE_NATIVE_PROOF_SHA256 = "59a74f7b22188213332a4f11ae457b0972fafb8612ee9020f934ce41681e12b3";
 function isNativeArenaHeightMoveQualified() {
   return true;
 }
@@ -12519,8 +12544,25 @@ function isNativeCompetitivePolicyQualified() {
   return true;
 }
 
+// source/server-addons/economy/src/core/listing_policy.ts
+function listingBlockReason(typeId) {
+  const id = typeId.trim().toLowerCase();
+  if (id.startsWith("effect99:")) return "Gravestones and grave keys can\u2019t be sold.";
+  if (id.startsWith("ba:")) return "The Advancements book can\u2019t be sold.";
+  if (id.startsWith("economy:")) return "Bank cards, compasses and other server items can\u2019t be sold.";
+  return void 0;
+}
+
+// source/server-addons/economy/src/runtime/listing_guarded_inventory.ts
+var ListingGuardedInventory = class extends MinecraftInventory {
+  isSupportedItem(item2) {
+    const blocked = item2 ? listingBlockReason(item2.typeId) : void 0;
+    return blocked ? { supported: false, reason: blocked } : super.isSupportedItem(item2);
+  }
+};
+
 // source/server-addons/economy/src/runtime/bank_setup_evidence.ts
-var BANK_SETUP_NATIVE_PROOF_SHA256 = "02a98aa9c81fe9e5f9c73df1710a313c1bd567c10abf928b515d9e9b842bd50e";
+var BANK_SETUP_NATIVE_PROOF_SHA256 = "b683d2103839f56be9fc4503d6de90bcc042d8f4482d66fe5675b9f59e01604f";
 
 // source/server-addons/economy/src/runtime/auction_qualification.ts
 var AUCTION_NATIVE_QUALIFICATION_SHA256 = "a288c8912cb62cf7197b5a5b58e6c85b3fd68a1592ef148bb080a401dd4ab19a";
@@ -12683,8 +12725,8 @@ var ListingShelves = class {
 };
 
 // source/server-addons/economy/src/runtime/shelf_displays.ts
-import { world as world23, system as system17, BlockPermutation as BlockPermutation4 } from "@minecraft/server";
-var wait2 = () => new Promise((resolve) => system17.runTimeout(resolve, 1));
+import { world as world22, system as system16, BlockPermutation as BlockPermutation4 } from "@minecraft/server";
+var wait2 = () => new Promise((resolve) => system16.runTimeout(resolve, 1));
 var entityProperty = "economy:display_transit";
 var NativeShelfDisplays = class {
   constructor(store, escrow, context, qualified, account) {
@@ -12775,12 +12817,12 @@ var NativeShelfDisplays = class {
   }
   guard(ctx, player) {
     if (!this.qualified()) throw Error("Native shelf custody is awaiting qualification");
-    const current = this.context(ctx.stallId);
+    const current2 = this.context(ctx.stallId);
     if (![5, 10, 20].includes(ctx.tier)) throw Error("The saved market tier is unavailable");
     if (!ctx.owner) throw Error("This stall does not have an active sample owner");
-    if (current.bankId !== ctx.bankId || current.owner !== ctx.owner || current.binding.revision !== ctx.binding.revision || current.binding.slotId !== ctx.binding.slotId || JSON.stringify(current.slot) !== JSON.stringify(ctx.slot) || JSON.stringify(current.workspace) !== JSON.stringify(ctx.workspace)) throw Error("Display ownership, bank or fixture changed");
-    if (player && (!player.isValid || !world23.getAllPlayers().some((p) => p === player) || this.account(player) !== ctx.owner || player.dimension.id !== ctx.bank.dimension || Math.hypot(player.location.x - ctx.slot.approach.x, player.location.y - ctx.slot.approach.y, player.location.z - ctx.slot.approach.z) > 8)) throw Error("Return to your own storefront before managing samples");
-    const dimension = world23.getDimension(ctx.bank.dimension), counter = dimension.getBlock(ctx.slot.counter), shelf = dimension.getBlock(ctx.slot.shelf);
+    if (current2.bankId !== ctx.bankId || current2.owner !== ctx.owner || current2.binding.revision !== ctx.binding.revision || current2.binding.slotId !== ctx.binding.slotId || JSON.stringify(current2.slot) !== JSON.stringify(ctx.slot) || JSON.stringify(current2.workspace) !== JSON.stringify(ctx.workspace)) throw Error("Display ownership, bank or fixture changed");
+    if (player && (!player.isValid || !world22.getAllPlayers().some((p) => p === player) || this.account(player) !== ctx.owner || player.dimension.id !== ctx.bank.dimension || Math.hypot(player.location.x - ctx.slot.approach.x, player.location.y - ctx.slot.approach.y, player.location.z - ctx.slot.approach.z) > 8)) throw Error("Return to your own storefront before managing samples");
+    const dimension = world22.getDimension(ctx.bank.dimension), counter = dimension.getBlock(ctx.slot.counter), shelf = dimension.getBlock(ctx.slot.shelf);
     if (counter?.typeId !== "economy:market_stall" || shelf?.typeId !== "minecraft:birch_shelf" || shelf.permutation.getState("minecraft:cardinal_direction") !== ctx.slot.facing) throw Error("The linked counter and birch shelf are unavailable");
   }
   inventory(player) {
@@ -12789,10 +12831,10 @@ var NativeShelfDisplays = class {
     return value;
   }
   top(ctx) {
-    return world23.getDimension(ctx.bank.dimension).getBlock(ctx.workspace.input);
+    return world22.getDimension(ctx.bank.dimension).getBlock(ctx.workspace.input);
   }
   work(ctx) {
-    return world23.getDimension(ctx.bank.dimension).getBlock(ctx.workspace.shelf);
+    return world22.getDimension(ctx.bank.dimension).getBlock(ctx.workspace.shelf);
   }
   acquireWorkspace(ctx, record) {
     const expected = JSON.stringify({ bankId: ctx.bankId, stallId: ctx.stallId, nonce: record.pending.nonce, workspace: ctx.workspace }), key2 = this.workKey(ctx), saved = this.store.loadShard(key2);
@@ -12836,8 +12878,8 @@ var NativeShelfDisplays = class {
     return container2;
   }
   cart(ctx, record, create) {
-    const pending = record.pending, dimension = world23.getDimension(ctx.bank.dimension), proof2 = JSON.stringify([ctx.bankId, ctx.stallId, pending.nonce]);
-    let entity2 = pending.cartId ? world23.getEntity(pending.cartId) : void 0;
+    const pending = record.pending, dimension = world22.getDimension(ctx.bank.dimension), proof2 = JSON.stringify([ctx.bankId, ctx.stallId, pending.nonce]);
+    let entity2 = pending.cartId ? world22.getEntity(pending.cartId) : void 0;
     if (!entity2) {
       const matches2 = dimension.getEntities({ type: "economy:display_extractor" }).filter((e) => e.getDynamicProperty(entityProperty) === proof2);
       if (matches2.length > 1) throw Error("Duplicate display transit identity needs review");
@@ -12998,7 +13040,7 @@ var NativeShelfDisplays = class {
   begin(ctx, record, kind) {
     if (record.status !== "READY" || record.pending) throw Error("Resolve the saved display transfer before another action");
     if (this.store.loadShard(this.workKey(ctx)) !== null) throw Error("Another display is using the private transfer workspace. Try again after it finishes.");
-    const dimension = world23.getDimension(ctx.bank.dimension);
+    const dimension = world22.getDimension(ctx.bank.dimension);
     for (const point2 of [ctx.workspace.shelf, ctx.workspace.input, { ...ctx.workspace.shelf, y: ctx.workspace.shelf.y - 1 }]) if (!dimension.getBlock(point2)?.isAir) throw Error("The private transfer workspace is occupied or unloaded; no existing block will be replaced");
     if (dimension.getEntities({ type: "economy:display_extractor", location: ctx.workspace.shelf, maxDistance: 3 }).length) throw Error("A previous private extraction still needs review");
     record.status = "INTENT";
@@ -13042,8 +13084,8 @@ var NativeShelfDisplays = class {
     if (![source.x, source.y, source.z, target.x, target.y, target.z].every(Number.isSafeInteger)) throw Error("Native display transfer coordinates are invalid");
     record.pending.cloning = true;
     this.save(record);
-    const moved = world23.getDimension(ctx.bank.dimension).runCommand(`clone ${source.x} ${source.y} ${source.z} ${source.x} ${source.y} ${source.z} ${target.x} ${target.y} ${target.z} replace move`);
-    if (moved.successCount !== 1 || !this.work(ctx)?.isAir || world23.getDimension(ctx.bank.dimension).getBlock(target)?.typeId !== "minecraft:birch_shelf") throw Error("The complete native shelf move could not be verified; do not repeat it");
+    const moved = world22.getDimension(ctx.bank.dimension).runCommand(`clone ${source.x} ${source.y} ${source.z} ${source.x} ${source.y} ${source.z} ${target.x} ${target.y} ${target.z} replace move`);
+    if (moved.successCount !== 1 || !this.work(ctx)?.isAir || world22.getDimension(ctx.bank.dimension).getBlock(target)?.typeId !== "minecraft:birch_shelf") throw Error("The complete native shelf move could not be verified; do not repeat it");
     record.pending.workEmpty = true;
     record.pending.workShelf = false;
     this.save(record);
@@ -13210,10 +13252,10 @@ var NativeShelfDisplays = class {
       this.save(record);
       this.guard(ctx, player);
       inventory = this.inventory(player);
-      const current = inventory.getItem(slot);
-      if (!current || displaySampleIdentity(current) !== identity2.original) throw Error("Selected inventory sample changed");
+      const current2 = inventory.getItem(slot);
+      if (!current2 || displaySampleIdentity(current2) !== identity2.original) throw Error("Selected inventory sample changed");
       this.escrow.moveDisplayIn(key2, inventory, slot);
-      this.escrow.replaceOwned(key2, itemFingerprint(current), markDisplaySample(current, identity2));
+      this.escrow.replaceOwned(key2, itemFingerprint(current2), markDisplaySample(current2, identity2));
       if (record.samples.filter((s) => s.place === "SHELF").length < 3) await this.cycle(ctx, record, [...record.samples.filter((s) => s.place === "SHELF"), sample], player);
       else this.finish(ctx, record);
       if (ctx.tier === 5) for (const key3 of this.ownedBuffers(stall)) {
@@ -13378,8 +13420,8 @@ var AutomaticRestock = class {
     if (!description.identity) throw Error("Item identity cannot be verified");
     this.gateway.transact({ issuer: `restock_create:${owner}`, sequence: sequence2, body: { lotId, revision: lot.revision }, now: now2 }, (draft) => {
       draft.account(owner);
-      const current = draft.lots.get(lotId), templates = this.templates();
-      if (!current || current.revision !== lot.revision || current.status !== "ACTIVE" || current.sellerAccountId !== owner) throw Error("Listing changed");
+      const current2 = draft.lots.get(lotId), templates = this.templates();
+      if (!current2 || current2.revision !== lot.revision || current2.status !== "ACTIVE" || current2.sellerAccountId !== owner) throw Error("Listing changed");
       if (templates.some((t) => t.currentLotId === lotId)) throw Error("This listing already has a restock template");
       if (templates.filter((t) => t.stallId === lot.stallId).length >= 20) throw Error("Maximum twenty restock templates per stall");
       const template = { ...description.catalog ? { catalog: { ...description.catalog, stock: [] }, componentOrdinary: description.componentOrdinary } : {}, id, owner, stallId: lot.stallId, currentLotId: lotId, identity: description.identity, ordinary: description.ordinary, count: lot.count, priceCoins: lot.priceCoins, preview: { ...lot.itemPreview, amount: lot.count }, revision: 1, generation: 0, enabled: true, status: "READY", completedRestockedSales: 0 };
@@ -13431,12 +13473,12 @@ var AutomaticRestock = class {
     } catch {
     }
     this.gateway.transact({ issuer: `restock_buffer_ack:${key2}`, sequence: 1, body: { outcome }, now: now2 }, (draft) => {
-      const current = draft.data(key2);
-      if (!current || current.status !== "INTENT") throw Error("Buffer custody intent changed");
-      current.status = outcome === "COMPLETE" ? "STORED" : outcome === "NO_EFFECT" ? "CONSUMED" : "HELD";
-      if (outcome === "NO_EFFECT") current.count = 0;
-      draft.state(key2, current);
-      return { status: current.status };
+      const current2 = draft.data(key2);
+      if (!current2 || current2.status !== "INTENT") throw Error("Buffer custody intent changed");
+      current2.status = outcome === "COMPLETE" ? "STORED" : outcome === "NO_EFFECT" ? "CONSUMED" : "HELD";
+      if (outcome === "NO_EFFECT") current2.count = 0;
+      draft.state(key2, current2);
+      return { status: current2.status };
     });
     if (outcome !== "COMPLETE") throw Error(outcome === "NO_EFFECT" ? "No stock was deposited" : "Buffer transfer held for operator inspection; do not retry");
   }
@@ -13448,11 +13490,11 @@ var AutomaticRestock = class {
     if (!plan.manifest || plan.manifest.length > 12e3) throw Error("Buffer return evidence unavailable");
     this.gateway.transact({ issuer: `restock_return:${owner}`, sequence: sequence2, body: { key: key2, fingerprint: buffer.fingerprint }, now: now2 }, (draft) => {
       draft.account(owner);
-      const current = draft.data(key2);
-      if (!current || current.status !== "STORED" || current.fingerprint !== buffer.fingerprint) throw Error("Buffer changed");
-      current.status = "RESERVED";
-      current.manifest = plan.manifest;
-      draft.state(key2, current);
+      const current2 = draft.data(key2);
+      if (!current2 || current2.status !== "STORED" || current2.fingerprint !== buffer.fingerprint) throw Error("Buffer changed");
+      current2.status = "RESERVED";
+      current2.manifest = plan.manifest;
+      draft.state(key2, current2);
       return { intent: true };
     });
     let outcome = "AMBIGUOUS";
@@ -13462,12 +13504,12 @@ var AutomaticRestock = class {
     }
     const issuer = `restock_return_ack:${key2}`;
     this.gateway.transact({ issuer, sequence: this.gateway.nextSequence(issuer), body: { outcome }, now: now2 }, (draft) => {
-      const current = draft.data(key2);
-      if (!current || current.status !== "RESERVED" || current.manifest !== plan.manifest) throw Error("Buffer return intent changed");
-      current.status = outcome === "COMPLETE" ? "CONSUMED" : outcome === "NO_EFFECT" ? "STORED" : "HELD";
-      if (outcome === "COMPLETE") current.count = 0;
-      draft.state(key2, current);
-      return { status: current.status };
+      const current2 = draft.data(key2);
+      if (!current2 || current2.status !== "RESERVED" || current2.manifest !== plan.manifest) throw Error("Buffer return intent changed");
+      current2.status = outcome === "COMPLETE" ? "CONSUMED" : outcome === "NO_EFFECT" ? "STORED" : "HELD";
+      if (outcome === "COMPLETE") current2.count = 0;
+      draft.state(key2, current2);
+      return { status: current2.status };
     });
     if (outcome !== "COMPLETE") throw Error(outcome === "NO_EFFECT" ? "Nothing returned; inventory or stock changed" : "Buffer return held for operator inspection; do not retry");
     const drained = this.gateway.engine.reconcileDrainedStorage();
@@ -13480,17 +13522,17 @@ var AutomaticRestock = class {
     if (!Number.isSafeInteger(price) || price < config.minPriceCoins || price > config.maxPriceCoins) throw Error("Invalid restock price");
     this.gateway.transact({ issuer: `restock_price:${owner}`, sequence: sequence2, body: { id, revision, lotRevision, price }, now: now2 }, (draft) => {
       draft.account(owner);
-      const current = draft.data(id);
-      if (!current || current.owner !== owner || current.revision !== revision || current.status !== "READY") throw Error("Restock template changed");
-      const lot = draft.lots.get(current.currentLotId);
+      const current2 = draft.data(id);
+      if (!current2 || current2.owner !== owner || current2.revision !== revision || current2.status !== "READY") throw Error("Restock template changed");
+      const lot = draft.lots.get(current2.currentLotId);
       if (!lot || lot.revision !== lotRevision || lot.status !== "ACTIVE" || lot.sellerAccountId !== owner) throw Error("Listing changed");
       if (lot.catalog) validateQuantityOffers(price, lot.catalog.offers);
       lot.priceCoins = price;
       lot.revision++;
       lot.updatedAt = now2;
-      current.priceCoins = price;
-      current.revision++;
-      draft.state(id, current);
+      current2.priceCoins = price;
+      current2.revision++;
+      draft.state(id, current2);
       return { price };
     });
   }
@@ -13502,12 +13544,12 @@ var AutomaticRestock = class {
         if (completed.length) {
           const through = Math.max(...completed.map((entry) => entry.sequence)), issuer2 = `restock_sale:${template.id}`;
           this.gateway.transact({ issuer: issuer2, sequence: this.gateway.nextSequence(issuer2), body: { through }, now: now2 }, (draft) => {
-            const current = draft.data(template.id);
-            if (!current || current.currentLotId !== template.currentLotId || (current.lastCountedCompletionSequence ?? 0) !== cutoff) throw Error("Saved restocked sale progress changed");
-            current.completedRestockedSales += completed.length;
-            current.lastCountedCompletionSequence = through;
-            current.revision++;
-            draft.state(current.id, current);
+            const current2 = draft.data(template.id);
+            if (!current2 || current2.currentLotId !== template.currentLotId || (current2.lastCountedCompletionSequence ?? 0) !== cutoff) throw Error("Saved restocked sale progress changed");
+            current2.completedRestockedSales += completed.length;
+            current2.lastCountedCompletionSequence = through;
+            current2.revision++;
+            draft.state(current2.id, current2);
             return { completed: completed.length };
           });
         }
@@ -13518,13 +13560,13 @@ var AutomaticRestock = class {
       if (lot?.status !== "SOLD" || !ledger.operations.some((op) => op.type === "BUY" && op.details.lotId === lot.lotId && op.details.saleCompleted === true)) continue;
       const issuer = `restock_sale:${template.id}`;
       this.gateway.transact({ issuer, sequence: this.gateway.nextSequence(issuer), body: { lotId: lot.lotId }, now: now2 }, (draft) => {
-        const current = draft.data(template.id);
-        if (!current || current.currentLotId !== lot.lotId) throw Error("Restocked sale changed");
-        if (current.lastCountedLotId !== lot.lotId) {
-          current.completedRestockedSales++;
-          current.lastCountedLotId = lot.lotId;
-          current.revision++;
-          draft.state(current.id, current);
+        const current2 = draft.data(template.id);
+        if (!current2 || current2.currentLotId !== lot.lotId) throw Error("Restocked sale changed");
+        if (current2.lastCountedLotId !== lot.lotId) {
+          current2.completedRestockedSales++;
+          current2.lastCountedLotId = lot.lotId;
+          current2.revision++;
+          draft.state(current2.id, current2);
         }
         return { completed: true };
       });
@@ -13557,18 +13599,18 @@ var AutomaticRestock = class {
     const issuer = `restock_refill:${template.id}`, sequence2 = this.gateway.nextSequence(issuer);
     this.gateway.transact({ issuer, sequence: sequence2, body: { revision: template.revision, lotId: lot.lotId, copyId }, now: now2 }, (draft) => {
       draft.account(template.owner);
-      const current = draft.data(template.id), target = draft.lots.get(lot.lotId), shop = draft.stalls.get(template.stallId);
-      if (!current || current.status !== "READY" || current.revision !== template.revision || target?.revision !== lot.revision || !shop || shop.ownerAccountId !== template.owner || shop.status !== "ACTIVE" || !target.catalog || target.catalog.stock.length >= 16) throw Error("Composite restock confirmation changed");
+      const current2 = draft.data(template.id), target = draft.lots.get(lot.lotId), shop = draft.stalls.get(template.stallId);
+      if (!current2 || current2.status !== "READY" || current2.revision !== template.revision || target?.revision !== lot.revision || !shop || shop.ownerAccountId !== template.owner || shop.status !== "ACTIVE" || !target.catalog || target.catalog.stock.length >= 16) throw Error("Composite restock confirmation changed");
       for (const [key2] of remaining) {
         const buffer = draft.data(key2), original = buffers.find((b) => b.key === key2);
         if (!buffer || buffer.status !== "STORED" || buffer.count !== original.count || buffer.fingerprint !== original.fingerprint) throw Error("Component buffer changed");
         buffer.status = "RESERVED";
         draft.state(key2, buffer);
       }
-      current.status = "INTENT";
-      current.manifest = prepared.plan.manifest;
-      current.revision++;
-      draft.state(current.id, current);
+      current2.status = "INTENT";
+      current2.manifest = prepared.plan.manifest;
+      current2.revision++;
+      draft.state(current2.id, current2);
       return { intent: true };
     });
     let outcome = "AMBIGUOUS";
@@ -13577,8 +13619,8 @@ var AutomaticRestock = class {
     } catch {
     }
     this.gateway.transact({ issuer, sequence: sequence2 + 1, body: { outcome, copyId }, now: now2 }, (draft) => {
-      const current = draft.data(template.id), target = draft.lots.get(lot.lotId), shop = draft.stalls.get(template.stallId);
-      if (!current || current.status !== "INTENT" || current.manifest !== prepared.plan.manifest || !target?.catalog || !shop || shop.ownerAccountId !== template.owner || shop.status !== "ACTIVE" || target.revision !== lot.revision) throw Error("Saved composite restock intent changed");
+      const current2 = draft.data(template.id), target = draft.lots.get(lot.lotId), shop = draft.stalls.get(template.stallId);
+      if (!current2 || current2.status !== "INTENT" || current2.manifest !== prepared.plan.manifest || !target?.catalog || !shop || shop.ownerAccountId !== template.owner || shop.status !== "ACTIVE" || target.revision !== lot.revision) throw Error("Saved composite restock intent changed");
       for (const [key2, remainder] of remaining) {
         const buffer = draft.data(key2);
         if (!buffer || buffer.status !== "RESERVED") throw Error("Reserved component buffer changed");
@@ -13595,17 +13637,17 @@ var AutomaticRestock = class {
         target.revision++;
         target.updatedAt = now2;
         validateListingCatalog(target.catalog, target.priceCoins);
-        current.generation++;
-        current.priceCoins = target.priceCoins;
-        current.catalog = { ...target.catalog, stock: [] };
+        current2.generation++;
+        current2.priceCoins = target.priceCoins;
+        current2.catalog = { ...target.catalog, stock: [] };
         draft.lots.set(target.lotId, { ...target, escrowSlotKey: target.catalog.stock[0].escrowSlotKeys[0] });
         shop.revision++;
         shop.updatedAt = now2;
       }
-      current.status = outcome === "AMBIGUOUS" ? "HELD" : "READY";
-      current.revision++;
-      draft.state(current.id, current);
-      return { status: current.status };
+      current2.status = outcome === "AMBIGUOUS" ? "HELD" : "READY";
+      current2.revision++;
+      draft.state(current2.id, current2);
+      return { status: current2.status };
     });
     if (outcome === "AMBIGUOUS") throw Error("Complete-pack transfer held for inspection; no automatic retry");
     return outcome === "COMPLETE";
@@ -13633,18 +13675,18 @@ var AutomaticRestock = class {
     const issuer = `restock_refill:${id}`, sequence2 = this.gateway.nextSequence(issuer);
     this.gateway.transact({ issuer, sequence: sequence2, body: { revision: template.revision, lotId }, now: now2 }, (draft) => {
       draft.account(template.owner);
-      const current = draft.data(id), old = draft.lots.get(template.currentLotId);
-      if (!current || current.revision !== template.revision || current.status !== "READY" || old?.status !== "SOLD") throw Error("Restock state changed");
+      const current2 = draft.data(id), old = draft.lots.get(template.currentLotId);
+      if (!current2 || current2.revision !== template.revision || current2.status !== "READY" || old?.status !== "SOLD") throw Error("Restock state changed");
       for (const key2 of remaining.keys()) {
         const buffer = draft.data(key2), observed = buffers.find((b) => b.key === key2);
         if (!buffer || buffer.status !== "STORED" || buffer.count !== observed.count || buffer.fingerprint !== observed.fingerprint) throw Error("Buffer changed before reservation");
         buffer.status = "RESERVED";
         draft.state(key2, buffer);
       }
-      current.status = "INTENT";
-      current.manifest = prepared.plan.manifest;
-      current.revision++;
-      draft.state(id, current);
+      current2.status = "INTENT";
+      current2.manifest = prepared.plan.manifest;
+      current2.revision++;
+      draft.state(id, current2);
       return { intent: true };
     });
     let outcome = "AMBIGUOUS";
@@ -13653,8 +13695,8 @@ var AutomaticRestock = class {
     } catch {
     }
     this.gateway.transact({ issuer, sequence: sequence2 + 1, body: { outcome, lotId }, now: now2 }, (draft) => {
-      const current = draft.data(id);
-      if (!current || current.status !== "INTENT" || current.manifest !== prepared.plan.manifest) throw Error("Restock intent changed");
+      const current2 = draft.data(id);
+      if (!current2 || current2.status !== "INTENT" || current2.manifest !== prepared.plan.manifest) throw Error("Restock intent changed");
       if (outcome === "COMPLETE") {
         const target = draft.stalls.get(template.stallId);
         if (!target || target.ownerAccountId !== template.owner || target.status !== "ACTIVE") throw Error("Restock stall changed after native transfer");
@@ -13670,8 +13712,8 @@ var AutomaticRestock = class {
         target.lotIds.push(lotId);
         target.revision++;
         target.updatedAt = now2;
-        current.generation++;
-        current.currentLotId = lotId;
+        current2.generation++;
+        current2.currentLotId = lotId;
       }
       if (outcome !== "COMPLETE") for (const key2 of remaining.keys()) {
         const buffer = draft.data(key2);
@@ -13679,10 +13721,10 @@ var AutomaticRestock = class {
         buffer.status = outcome === "AMBIGUOUS" ? "HELD" : "STORED";
         draft.state(key2, buffer);
       }
-      current.status = outcome === "AMBIGUOUS" ? "HELD" : "READY";
-      current.revision++;
-      draft.state(id, current);
-      return { status: current.status };
+      current2.status = outcome === "AMBIGUOUS" ? "HELD" : "READY";
+      current2.revision++;
+      draft.state(id, current2);
+      return { status: current2.status };
     });
     if (outcome === "AMBIGUOUS") throw Error("Restock custody held for inspection; no automatic retry");
     return outcome === "COMPLETE";
@@ -17861,15 +17903,15 @@ var SpecialRequests = class {
     if (typeof plan.manifest !== "string" || !plan.manifest || plan.manifest.length > 12e3) throw Error("Native custody evidence unavailable or exceeds capacity");
     const issuer = `request_transfer:${job.id}`, seq = this.gateway.nextSequence(issuer), originalStatus = job.status;
     this.gateway.transact({ issuer, sequence: seq, body: { phase, revision: job.revision, actor }, now: now2 }, (draft) => {
-      const current = validateSpecialRequest(draft.data(job.id));
-      if (current.revision !== job.revision || current.status !== originalStatus) throw Error("Request changed before custody");
+      const current2 = validateSpecialRequest(draft.data(job.id));
+      if (current2.revision !== job.revision || current2.status !== originalStatus) throw Error("Request changed before custody");
       draft.account(actor);
-      current.status = phase === "DELIVERY" ? "DELIVERY_INTENT" : "COLLECTION_INTENT";
-      current.manifest = plan.manifest;
-      current.heldPhase = phase;
-      current.fulfiller = phase === "DELIVERY" ? actor : current.fulfiller;
-      current.revision++;
-      draft.state(job.id, current);
+      current2.status = phase === "DELIVERY" ? "DELIVERY_INTENT" : "COLLECTION_INTENT";
+      current2.manifest = plan.manifest;
+      current2.heldPhase = phase;
+      current2.fulfiller = phase === "DELIVERY" ? actor : current2.fulfiller;
+      current2.revision++;
+      draft.state(job.id, current2);
       return { intent: true };
     });
     let outcome = "AMBIGUOUS";
@@ -17878,24 +17920,24 @@ var SpecialRequests = class {
     } catch {
     }
     const settled = this.gateway.transact({ issuer, sequence: seq + 1, body: { phase, outcome, actor }, now: now2 }, (draft) => {
-      const current = validateSpecialRequest(draft.data(job.id));
-      if (current.manifest !== plan.manifest || current.status !== (phase === "DELIVERY" ? "DELIVERY_INTENT" : "COLLECTION_INTENT")) throw Error("Custody intent changed");
-      if (outcome === "NO_EFFECT") current.status = originalStatus;
-      else if (outcome === "AMBIGUOUS") current.status = "HELD";
+      const current2 = validateSpecialRequest(draft.data(job.id));
+      if (current2.manifest !== plan.manifest || current2.status !== (phase === "DELIVERY" ? "DELIVERY_INTENT" : "COLLECTION_INTENT")) throw Error("Custody intent changed");
+      if (outcome === "NO_EFFECT") current2.status = originalStatus;
+      else if (outcome === "AMBIGUOUS") current2.status = "HELD";
       else if (phase === "DELIVERY") {
         const account = draft.account(actor);
-        if (checkedCoinSum([account.coins, account.pendingCoins, current.reward], "pending reward") > this.gateway.engine.getConfig().maxBalanceCoins) {
-          current.status = "HELD";
+        if (checkedCoinSum([account.coins, account.pendingCoins, current2.reward], "pending reward") > this.gateway.engine.getConfig().maxBalanceCoins) {
+          current2.status = "HELD";
         } else {
-          account.pendingCoins += current.reward;
-          draft.monetary.jobHeldCoins -= current.reward;
-          current.rewardState = "PAID";
-          current.status = "COMPLETE";
+          account.pendingCoins += current2.reward;
+          draft.monetary.jobHeldCoins -= current2.reward;
+          current2.rewardState = "PAID";
+          current2.status = "COMPLETE";
         }
-      } else current.status = "COLLECTED";
-      current.revision++;
-      draft.state(job.id, current);
-      return { status: current.status };
+      } else current2.status = "COLLECTED";
+      current2.revision++;
+      draft.state(job.id, current2);
+      return { status: current2.status };
     });
     if (settled.status === "HELD") throw Error("Custody is held for operator review; do not retry");
     if (outcome !== "COMPLETE") throw Error(outcome === "NO_EFFECT" ? "Nothing transferred; capacity or item state changed" : "Custody is held for operator review; do not retry");
@@ -17909,11 +17951,11 @@ var SpecialRequests = class {
 };
 
 // source/server-addons/economy/src/runtime/request_custody.ts
-import { world as world24, ItemStack as ItemStack10 } from "@minecraft/server";
+import { world as world23, ItemStack as ItemStack10 } from "@minecraft/server";
 var fingerprint = (item2) => item2 ? itemFingerprint(item2) : void 0;
 function playerInventory(account) {
-  const players = world24.getAllPlayers().filter((p) => p.getDynamicProperty("bedrock_econ:account_id") === account);
-  if (players.length !== 1 || world24.getDynamicProperty(`bedrock_econ:account_binding:${account}`) !== players[0].id || world24.getDynamicProperty(`bedrock_econ:player_binding:${players[0].id}`) !== account) throw Error("Authenticated player inventory is unavailable");
+  const players = world23.getAllPlayers().filter((p) => p.getDynamicProperty("bedrock_econ:account_id") === account);
+  if (players.length !== 1 || world23.getDynamicProperty(`bedrock_econ:account_binding:${account}`) !== players[0].id || world23.getDynamicProperty(`bedrock_econ:player_binding:${players[0].id}`) !== account) throw Error("Authenticated player inventory is unavailable");
   const inventory = players[0].getComponent("minecraft:inventory")?.container;
   if (!players[0].isValid || !inventory) throw Error("Player inventory is unavailable");
   return inventory;
@@ -18038,7 +18080,7 @@ var NativeRequestCustody = class {
 };
 
 // source/server-addons/economy/src/runtime/bank_presentation.ts
-import { BlockPermutation as BlockPermutation5, world as world25 } from "@minecraft/server";
+import { BlockPermutation as BlockPermutation5, world as world24 } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/bank_screens_layout.ts
 var BANK_SCREENS = [
@@ -18214,7 +18256,7 @@ var BEFORE_SCREENS = "66b94034a582b124c6fd75f362f86b37d46251872d95e892b387a78b9e
 var BEFORE_FACADE = "f422ba031a0e3ea617972f274add22061f24fbe19eb15af20da8fd71f5466253";
 function cleanFacade(state, newHash, dimension) {
   if (newHash !== BANK_LAYOUT.structureHash) throw Error("Exterior target does not match active template");
-  if (world25.getDynamicProperty("bedrock_econ:commissioned") === true && world25.getDynamicProperty("bedrock_econ:maintenance_mode") !== true) throw Error("Enable maintenance before exterior cleanup");
+  if (world24.getDynamicProperty("bedrock_econ:commissioned") === true && world24.getDynamicProperty("bedrock_econ:maintenance_mode") !== true) throw Error("Enable maintenance before exterior cleanup");
   const changes = BANK_FACADE_CLEANUP.map((cell) => {
     const block = dimension.getBlock({ x: state.origin.x + cell.x, y: state.origin.y + cell.y, z: state.origin.z + cell.z });
     if (!block || block.typeId !== cell.expected) throw Error(`Exterior fixture changed at ${cell.x},${cell.y},${cell.z}; no blocks changed`);
@@ -18229,20 +18271,20 @@ function cleanFacade(state, newHash, dimension) {
       change.block.setPermutation(change.after);
     }
     const next = { ...state, structureHash: newHash };
-    world25.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(next));
-    if (world25.getDynamicProperty("bedrock_econ:bank_state") !== JSON.stringify(next)) throw Error("Exterior template binding failed");
+    world24.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(next));
+    if (world24.getDynamicProperty("bedrock_econ:bank_state") !== JSON.stringify(next)) throw Error("Exterior template binding failed");
     return next;
   } catch (error) {
     for (const change of done.reverse()) try {
       change.block.setPermutation(change.before);
     } catch {
     }
-    world25.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(state));
+    world24.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(state));
     throw error;
   }
 }
 function installScreens(state, newHash, dimension) {
-  if (world25.getDynamicProperty("bedrock_econ:maintenance_mode") !== true) throw Error("Enable maintenance before installing wall screens");
+  if (world24.getDynamicProperty("bedrock_econ:maintenance_mode") !== true) throw Error("Enable maintenance before installing wall screens");
   if (newHash !== BANK_LAYOUT.structureHash) throw Error("Screen target does not match active layout");
   const writes = [];
   for (const screen of BANK_SCREENS) for (let row = 0; row < screen.height; row++) for (let col = 0; col < screen.width; col++) {
@@ -18266,15 +18308,15 @@ function installScreens(state, newHash, dimension) {
       item2.block.setPermutation(item2.after);
     }
     const next = { ...state, structureHash: newHash };
-    world25.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(next));
-    if (world25.getDynamicProperty("bedrock_econ:bank_state") !== JSON.stringify(next)) throw Error("Screen presentation binding save failed");
+    world24.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(next));
+    if (world24.getDynamicProperty("bedrock_econ:bank_state") !== JSON.stringify(next)) throw Error("Screen presentation binding save failed");
     return next;
   } catch (error) {
     for (const item2 of done.reverse()) try {
       item2.block.setPermutation(item2.before);
     } catch {
     }
-    world25.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(state));
+    world24.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(state));
     throw error;
   }
 }
@@ -18284,7 +18326,7 @@ function updateBankPresentation(state, newHash, dimension) {
   if (state.structureHash === BEFORE_FACADE) return cleanFacade(state, newHash, dimension);
   if (state.structureHash === BEFORE_SCREENS) return installScreens(state, newHash, dimension);
   if (state.structureHash !== PREVIOUS_BANK_PRESENTATION) throw Error("Unsupported bank presentation; no blocks changed");
-  if (world25.getDynamicProperty("bedrock_econ:maintenance_mode") !== true) throw Error("Enable maintenance before updating bank presentation");
+  if (world24.getDynamicProperty("bedrock_econ:maintenance_mode") !== true) throw Error("Enable maintenance before updating bank presentation");
   const block = (x, y, z) => {
     const b = dimension.getBlock({ x: state.origin.x + x, y: state.origin.y + y, z: state.origin.z + z });
     if (!b) throw Error("Bank presentation chunk is unloaded");
@@ -18316,7 +18358,7 @@ function updateBankPresentation(state, newHash, dimension) {
       move.from.setPermutation(BlockPermutation5.resolve("minecraft:air"));
     }
     const next = { ...state, structureHash: newHash };
-    world25.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(next));
+    world24.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(next));
     return next;
   } catch (error) {
     for (const move of applied.reverse()) try {
@@ -18328,18 +18370,60 @@ function updateBankPresentation(state, newHash, dimension) {
   }
 }
 
+// source/server-addons/economy/src/runtime/structure_signs.ts
+import { BlockVolume, SignSide, system as system17, world as world25 } from "@minecraft/server";
+var BANK_SIGN_REMOVALS = [
+  // Former ATM/Tickets wall, now the Item Requests screen (often already screen tiles).
+  { x: 4, y: 3, z: 15, texts: [["ATM"], ["Item", "Requests"]] },
+  { x: 7, y: 3, z: 15, texts: [["Tickets"], ["Item", "Requests"]] },
+  { x: 9, y: 3, z: 11, texts: [["ATM&Tickets", "machine"], ["Item", "Requests"]] },
+  // Front-entrance "ATM" signs; also on the facade-cleanup list for upgraded banks.
+  { x: 12, y: 3, z: 28, texts: [["ATM"], ["Bank", "Tellers"]] },
+  { x: 22, y: 3, z: 28, texts: [["ATM"], ["Bank", "Tellers"]] },
+  // Upstairs office sign with a real-looking player name.
+  { x: 16, y: 15, z: 15, texts: [["CEO", "Mr. steve2443"], ["CEO", "Office"]] }
+];
+function signLines(text) {
+  return String(text ?? "").split("\n").map((line) => line.trim()).filter(Boolean);
+}
+var same = (a, b) => a.length === b.length && a.every((line, i) => line === b[i]);
+function removeSign(block, texts) {
+  if (!block) return "skipped";
+  if (block.typeId === "minecraft:air") return "already";
+  if (!/sign$/.test(block.typeId)) return "skipped";
+  const sign = block.getComponent("minecraft:sign");
+  if (!sign) return "skipped";
+  const front = signLines(sign.getText(SignSide.Front)), back = signLines(sign.getText(SignSide.Back));
+  if (back.length || !texts.some((text) => same(front, text))) return "skipped";
+  block.setType("minecraft:air");
+  return "removed";
+}
+function removeBankSigns(dimension, origin) {
+  const result = { removed: 0, already: 0, skipped: 0 };
+  for (const spec of BANK_SIGN_REMOVALS) {
+    let block;
+    try {
+      block = dimension.getBlock({ x: origin.x + spec.x, y: origin.y + spec.y, z: origin.z + spec.z });
+    } catch {
+      block = void 0;
+    }
+    result[removeSign(block, spec.texts)]++;
+  }
+  return result;
+}
+
 // source/server-addons/economy/src/runtime/bank_renovation.ts
-import { system as system18, PlayerPermissionLevel as PlayerPermissionLevel6, ScriptEventSource as ScriptEventSource4 } from "@minecraft/server";
-var leases = /* @__PURE__ */ new Map();
+import { system as system18, PlayerPermissionLevel as PlayerPermissionLevel6, ScriptEventSource as ScriptEventSource3 } from "@minecraft/server";
+var leases2 = /* @__PURE__ */ new Map();
 var sequence = 0;
 var installed3 = false;
 function install() {
   if (installed3) return;
   installed3 = true;
   system18.afterEvents.scriptEventReceive.subscribe((event) => {
-    if (event.id !== "economy:bank_renovation_ack" || event.sourceType !== ScriptEventSource4.Server || event.sourceEntity || event.sourceBlock) return;
+    if (event.id !== "economy:bank_renovation_ack" || event.sourceType !== ScriptEventSource3.Server || event.sourceEntity || event.sourceBlock) return;
     try {
-      const data = JSON.parse(event.message), lease = leases.get(data.playerId);
+      const data = JSON.parse(event.message), lease = leases2.get(data.playerId);
       if (data.version === 1 && lease && data.nonce === lease.nonce && data.zoneId === lease.zoneId && Date.now() < lease.expiresAt) lease.ready = data.ready === true;
     } catch {
     }
@@ -18351,7 +18435,7 @@ function grantBankRenovation(bank, player, slotId, assertAuthorized) {
   const slot = inspectStorefrontSlot(bank, slotId, false);
   install();
   const now2 = Date.now();
-  for (const [id, old] of leases) if (now2 >= old.expiresAt || now2 < old.expiresAt - 12e4) leases.delete(id);
+  for (const [id, old] of leases2) if (now2 >= old.expiresAt || now2 < old.expiresAt - 12e4) leases2.delete(id);
   const lease = {
     nonce: `renovation_${now2}_${++sequence}`,
     playerId: player.id,
@@ -18361,24 +18445,24 @@ function grantBankRenovation(bank, player, slotId, assertAuthorized) {
     ready: false,
     assertAuthorized
   };
-  leases.set(player.id, lease);
+  leases2.set(player.id, lease);
   try {
     system18.sendScriptEvent("economy:bank_renovation", JSON.stringify({ version: 1, nonce: lease.nonce, playerId: lease.playerId, zoneId: lease.zoneId, expiresAt: lease.expiresAt, cells: lease.cells }));
   } catch (error) {
-    leases.delete(player.id);
+    leases2.delete(player.id);
     throw error;
   }
   return { nonce: lease.nonce, expiresAt: lease.expiresAt };
 }
 function bankRenovationReady(playerId, nonce) {
-  const lease = leases.get(playerId);
+  const lease = leases2.get(playerId);
   return !!lease && lease.nonce === nonce && lease.ready && Date.now() < lease.expiresAt && Date.now() >= lease.expiresAt - 12e4;
 }
 function allowsBankFixturePlacement(bank, player, target, typeId) {
-  const lease = leases.get(player.id);
+  const lease = leases2.get(player.id);
   if (!lease) return false;
   if (Date.now() >= lease.expiresAt || Date.now() < lease.expiresAt - 12e4) {
-    leases.delete(player.id);
+    leases2.delete(player.id);
     return false;
   }
   try {
@@ -18480,10 +18564,10 @@ function isAuthorizedLotteryTerminal(block, gazeboPolicy) {
 import {
   world as world26,
   system as system19,
-  BlockVolume,
+  BlockVolume as BlockVolume2,
   BlockPermutation as BlockPermutation6,
   PlayerPermissionLevel as PlayerPermissionLevel7,
-  ScriptEventSource as ScriptEventSource5
+  ScriptEventSource as ScriptEventSource4
 } from "@minecraft/server";
 var defaultLayoutConfig = {
   verified: false,
@@ -18953,7 +19037,7 @@ function createBankRuntime(customLayout) {
       const max = { x: state.bounds.max.x + 12, y: Math.min(319, state.bounds.max.y + 12), z: state.bounds.max.z + 12 };
       const types = ["minecraft:hopper", "minecraft:piston", "minecraft:sticky_piston", "minecraft:rail", "minecraft:golden_rail", "minecraft:detector_rail", "minecraft:activator_rail"];
       for (let x = min.x; x <= max.x; x += 16) for (let y = min.y; y <= max.y; y += 16) for (let z = min.z; z <= max.z; z += 16) {
-        const hazards = dim.getBlocks(new BlockVolume({ x, y, z }, { x: Math.min(x + 15, max.x), y: Math.min(y + 15, max.y), z: Math.min(z + 15, max.z) }), { includeTypes: types }, false);
+        const hazards = dim.getBlocks(new BlockVolume2({ x, y, z }, { x: Math.min(x + 15, max.x), y: Math.min(y + 15, max.y), z: Math.min(z + 15, max.z) }), { includeTypes: types }, false);
         if (hazards.getCapacity() > 0) throw new Error("Remove extraction rails, hoppers and pistons within 12 blocks of the bank before commissioning.");
       }
       const carts = dim.getEntities({ type: "minecraft:hopper_minecart" }).some((entity2) => entity2.typeId === "minecraft:hopper_minecart" && entity2.location.x >= min.x && entity2.location.x <= max.x && entity2.location.y >= min.y && entity2.location.y <= max.y && entity2.location.z >= min.z && entity2.location.z <= max.z);
@@ -19022,18 +19106,18 @@ function createBankRuntime(customLayout) {
   }
   function protectedManualEditCell(state, point2) {
     if (getActiveLayout().layoutVersion !== 2) return false;
-    const same = (p) => p.x === point2.x && p.y === point2.y && p.z === point2.z;
-    if (readColumnSetup(state).columns.some((column) => column.units.some((unit) => [unit.a, unit.b].some(same)))) return true;
+    const same2 = (p) => p.x === point2.x && p.y === point2.y && p.z === point2.z;
+    if (readColumnSetup(state).columns.some((column) => column.units.some((unit) => [unit.a, unit.b].some(same2)))) return true;
     if (state.structureHash === BANK_SETUP_TEMPLATE_SHA256) {
       const slots = storefrontSlots(state);
       if (storefrontBindings(state).some((binding) => {
         const slot = slots.find((slot2) => slot2.slotId === binding.slotId);
-        return [slot.counter, slot.shelf].some(same);
+        return [slot.counter, slot.shelf].some(same2);
       })) return true;
       const registry = readStorageRegistry(state, getActiveLayout().storagePairs);
       if (registry && new WorldStoragePort().loadShard(`shelf_workspace_${registry.bankId}`) !== null) {
         const absolute3 = (p) => ({ x: p.x + state.origin.x, y: p.y + state.origin.y, z: p.z + state.origin.z });
-        if ([SHELF_WORKSPACE.shelf, SHELF_WORKSPACE.input, { ...SHELF_WORKSPACE.shelf, y: SHELF_WORKSPACE.shelf.y - 1 }].map(absolute3).some(same)) return true;
+        if ([SHELF_WORKSPACE.shelf, SHELF_WORKSPACE.input, { ...SHELF_WORKSPACE.shelf, y: SHELF_WORKSPACE.shelf.y - 1 }].map(absolute3).some(same2)) return true;
       }
     }
     return false;
@@ -19107,6 +19191,12 @@ function createBankRuntime(customLayout) {
       if (!sign) continue;
       sign.setText("");
       sign.setWaxed(true);
+    }
+    if (state.structureHash === layout.structureHash) {
+      try {
+        removeBankSigns(dim, state.origin);
+      } catch {
+      }
     }
     const centroid = {
       x: state.origin.x + layout.centroidOffset.x,
@@ -19217,7 +19307,7 @@ function createBankRuntime(customLayout) {
   function installProtection() {
     installBankProtectionBridge();
     system19.afterEvents.scriptEventReceive.subscribe((event) => {
-      if (!["economy:bank_runtime_audit", "economy:bank_service_repair"].includes(event.id) || event.sourceType !== ScriptEventSource5.Server || event.sourceEntity || event.sourceBlock) return;
+      if (!["economy:bank_runtime_audit", "economy:bank_service_repair"].includes(event.id) || event.sourceType !== ScriptEventSource4.Server || event.sourceEntity || event.sourceBlock) return;
       system19.run(() => {
         try {
           const state = getState(), layout = getActiveLayout();
@@ -19233,7 +19323,7 @@ function createBankRuntime(customLayout) {
       });
     });
     system19.afterEvents.scriptEventReceive.subscribe((event) => {
-      if (event.id !== "economy:bank_presentation_upgrade" || event.sourceType !== ScriptEventSource5.Server || event.sourceEntity || event.sourceBlock) return;
+      if (event.id !== "economy:bank_presentation_upgrade" || event.sourceType !== ScriptEventSource4.Server || event.sourceEntity || event.sourceBlock) return;
       system19.run(() => {
         try {
           const state = getState(), layout = getActiveLayout();
@@ -19592,7 +19682,7 @@ function createBankRuntime(customLayout) {
 function createPlatform() {
   const storage = new WorldStoragePort();
   const bank = createBankRuntime();
-  const inventory = new MinecraftInventory();
+  const inventory = new ListingGuardedInventory();
   const escrow = new BankChestEscrow(storage, () => bank.getState(), BANK_LAYOUT.storagePairs, (account2) => inventory.deliveryTarget(account2));
   const engine = new EconomyEngine(storage, escrow, inventory, { ...DEFAULT_ECONOMY_CONFIG, storageBackend: "cow" });
   const initResult = engine.initialize();

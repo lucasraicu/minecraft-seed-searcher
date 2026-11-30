@@ -374,7 +374,7 @@ describe("Caller Form Path Tests: Teller UI Cosmetic Feedback", () => {
     SessionManager.release(player);
     const { platform, calls } = createCallerTestPlatform({ coins: 50, pendingCoins: 75 });
 
-    queue.push({ canceled: false, selection: 4 }); // Collect Earnings
+    queue.push({ canceled: false, selection: 3 }); // Collect earnings
     queue.push({ canceled: false, selection: 0 }); // Confirm Collect
     queue.push({ canceled: false, selection: 1 }); // Close dialog
 
@@ -391,7 +391,7 @@ describe("Caller Form Path Tests: Teller UI Cosmetic Feedback", () => {
     SessionManager.release(player);
     const { platform, calls } = createCallerTestPlatform({ coins: 50, pendingCoins: 0 });
 
-    queue.push({ canceled: false, selection: 4 }); // Collect Earnings
+    queue.push({ canceled: false, selection: 3 }); // Collect earnings
     queue.push({ canceled: false, selection: 1 }); // Close "No pending earnings"
 
     await openTellerMenu(player, platform);
@@ -417,7 +417,8 @@ describe("Caller Form Path Tests: Teller UI Cosmetic Feedback", () => {
       recoveryClaimDeliveredCount: 2, // Full delivery: 2 of 2
     });
 
-    queue.push({ canceled: false, selection: 3 }); // Recover Items
+    queue.push({ canceled: false, selection: 5 }); // More services
+    queue.push({ canceled: false, selection: 2 }); // Recover items
     queue.push({ canceled: false, selection: 0 }); // Choose first pending item
     queue.push({ canceled: false, selection: 0 }); // Confirm Claim
 
@@ -446,7 +447,8 @@ describe("Caller Form Path Tests: Teller UI Cosmetic Feedback", () => {
       recoveryClaimDeliveredCount: 2, // Partial delivery: only 2 delivered out of 5
     });
 
-    queue.push({ canceled: false, selection: 3 }); // Recover Items
+    queue.push({ canceled: false, selection: 5 }); // More services
+    queue.push({ canceled: false, selection: 2 }); // Recover items
     queue.push({ canceled: false, selection: 0 }); // Choose item
     queue.push({ canceled: false, selection: 0 }); // Confirm Claim
 

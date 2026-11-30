@@ -21,6 +21,7 @@ import {
   validateIntegerText,
 } from "./validation.js";
 import { protectPortableItem } from "./portable_items.js";
+import { showMenu, tone } from "./ui/menu.js";
 import { playTransactionSuccessFeedback } from "./transaction_feedback.js";
 import { BANK_CARD_OWNER_PROPERTY, bindUnboundBankCards, hasAccountBankCard } from './bank_access.js';
 import { handleTransferFlow } from './transfers_ui.js';
@@ -67,10 +68,10 @@ export async function openTellerMenu(
       const isMaintenance = platform.bank.isMaintenance();
       const canMutate = platform.bank.canUseTeller(player);
 
-      let statusHeader = `§7Available: §6${coins.toLocaleString()} coins\n` +
-        `§7Pending: §6${balRes.value.pendingCoins.toLocaleString()} coins\n` +
-        `§7Total wealth: §6${balRes.value.totalWealth.toLocaleString()} coins\n` +
-        `§7Collect pending earnings here to make them available to spend.`;
+      const pending = balRes.value.pendingCoins;
+      let statusHeader = `Balance: ${tone('value', `${coins.toLocaleString()} coins`)}` +
+        (pending ? `\nPending earnings: ${tone('value', `${pending.toLocaleString()} coins`)}` : '') +
+        `\n${tone('muted', '1 diamond = 10 coins')}`;
       if (!platform.engine.getBankCommission?.()?.commissioned) {
         statusHeader += '\n§eBank setup is incomplete. Operator: Bank Setup & Commission. Storage must be linked and protection verified before services open.';
       } else if (isMaintenance) {
@@ -79,51 +80,46 @@ export async function openTellerMenu(
         statusHeader += "\n§e⚠ Bank teller services are currently restricted (verify proximity and gateway readiness).";
       }
 
-      const form = new ActionFormData()
-        .title("§6Bank Teller")
-        .body(`§eWelcome to the Central Bank of the SMP, §f${player.name}§e!\n\n${statusHeader}\n\n§7Exchange rate: §f1 diamond = 10 coins§7. Choose an option:`)
-        .button("§aDeposit Diamonds\n§8Exchange diamonds for coins", "textures/items/diamond")
-        .button("§bWithdraw Diamonds\n§8Redeem coins for diamonds", "textures/items/diamond")
-        .button("§bTransfer Coins\n§8Send to a registered player", "textures/items/gold_nugget")
-        .button("§dRecover Items\n§8Retrieve quarantined goods", "textures/items/chest")
-        .button("§aCollect Earnings\n§8Move pending coins to available", "textures/items/gold_ingot")
-        .button("§6Activate / Replace Bank Card\n§8Free account pairing or missing card", "textures/items/paper")
-        .button("§6Crown Auction & Rewards\n§8Browse, bid, collect saved rewards", "textures/items/diamond")
-        .button("§bBank Card Services\n§8Enable stalls, Item Requests & upgrades", "textures/items/paper")
-        .button("§6Netherite Upgrade Template\n§8100 coins each", "textures/items/netherite_upgrade_smithing_template");
-
-      const res: ActionFormResponse = await form.show(player);
-      if (res.canceled || res.selection === undefined) return;
+      type TellerChoice = 'deposit' | 'withdraw' | 'transfer' | 'earnings' | 'auction' | 'more';
+      const res = await showMenu<TellerChoice>(player, {
+        area: 'Bank', screen: 'Teller', exit: 'close',
+        body: [statusHeader],
+        buttons: [
+          { id: 'deposit', label: 'Deposit diamonds', role: 'primary', detail: 'Diamonds → coins', icon: 'textures/items/diamond' },
+          { id: 'withdraw', label: 'Withdraw diamonds', detail: 'Coins → diamonds', icon: 'textures/items/diamond' },
+          { id: 'transfer', label: 'Transfer coins', detail: 'Send to another player', icon: 'textures/items/gold_nugget' },
+          { id: 'earnings', label: 'Collect earnings', detail: pending ? `${pending.toLocaleString()} coins waiting` : 'Nothing waiting', icon: 'textures/items/gold_ingot' },
+          { id: 'auction', label: 'Crown Auction', detail: 'Bid and collect rewards', icon: 'textures/items/gold_ingot' },
+          { id: 'more', label: 'More services', detail: 'Card, stalls, recovery, shop' },
+        ],
+      });
+      if (res.kind !== 'selected' || res.id === 'exit') return;
 
       let reopenTeller = false;
-      switch (res.selection) {
-        case 8:
-          await openTemplateShop(player,platform);
+      switch (res.id) {
+        case 'deposit': reopenTeller = await handleDepositFlow(player, platform, accountId); break;
+        case 'withdraw': reopenTeller = await handleWithdrawFlow(player, platform, accountId); break;
+        case 'transfer': await handleTransferFlow(player, platform, 'teller'); break;
+        case 'earnings': reopenTeller = await handleEarningsFlow(player, platform, accountId); break;
+        case 'auction': await openAuctionService(player, platform, false, true); break;
+        case 'more': {
+          type MoreChoice = 'card' | 'services' | 'recover' | 'template';
+          const more = await showMenu<MoreChoice>(player, {
+            area: 'Bank', screen: 'More services',
+            buttons: [
+              { id: 'card', label: 'Activate or replace card', detail: 'Free · pair or replace a lost card', icon: 'textures/items/paper' },
+              { id: 'services', label: 'Bank Card Services', detail: 'Stalls, Item Requests, upgrades', icon: 'textures/items/paper' },
+              { id: 'recover', label: 'Recover items', detail: 'Collect held or undelivered goods', icon: 'textures/blocks/chest_front' },
+              { id: 'template', label: 'Netherite Upgrade Template', detail: '100 coins each', icon: 'textures/items/netherite_upgrade_smithing_template' },
+            ],
+          });
+          if (more.kind !== 'selected' || more.id === 'exit') { reopenTeller = more.kind === 'selected'; break; }
+          if (more.id === 'card') reopenTeller = await handleCardIssueFlow(player, platform);
+          else if (more.id === 'services') await openPlayerServicesMenu(player, platform);
+          else if (more.id === 'recover') reopenTeller = await handleRecoveryFlow(player, platform, accountId);
+          else if (more.id === 'template') await openTemplateShop(player, platform);
           break;
-        case 0:
-          reopenTeller = await handleDepositFlow(player, platform, accountId);
-          break;
-        case 1:
-          reopenTeller = await handleWithdrawFlow(player, platform, accountId);
-          break;
-        case 5:
-          reopenTeller = await handleCardIssueFlow(player, platform);
-          break;
-        case 4:
-          reopenTeller = await handleEarningsFlow(player, platform, accountId);
-          break;
-        case 3:
-          reopenTeller = await handleRecoveryFlow(player, platform, accountId);
-          break;
-        case 2:
-          await handleTransferFlow(player, platform, 'teller');
-          break;
-        case 7:
-          await openPlayerServicesMenu(player, platform);
-          break;
-        case 6:
-          await openAuctionService(player,platform,false,true);
-          break;
+        }
       }
 
       if (!reopenTeller) {
@@ -198,7 +194,7 @@ async function handleDepositFlow(
 
   // Input modal: quantity of diamonds
   const modal = new ModalFormData()
-    .title("§6Deposit Diamonds")
+    .title("Deposit Diamonds")
     .slider(
       `Select diamonds to deposit (Available: ${diamondCount}):`,
       1,
@@ -221,7 +217,7 @@ async function handleDepositFlow(
 
   // Confirmation screen
   const confirmForm = new MessageFormData()
-    .title("§6Confirm Diamond Deposit")
+    .title("Confirm Diamond Deposit")
     .body(
       `§eDeposit Summary:\n\n` +
       `§7Diamonds to Deposit: §b${depositQuantity} diamonds\n` +
@@ -266,7 +262,7 @@ async function handleDepositFlow(
     "§aDeposit Successful",
     `§7Credited: §6+${result.value.coinsCredited} coins\n` +
     `§7New Balance: §6${result.value.newBalanceCoins} coins\n` +
-    `§8Operation ID: ${result.value.opId}`,
+    `§7Operation ID: ${result.value.opId}`,
     "Back to Teller"
   );
   return successRes === 0;
@@ -327,7 +323,7 @@ async function handleWithdrawFlow(
   const allowedDiamonds = Math.min(maxDiamondsByCoins, capacity);
 
   const modal = new ModalFormData()
-    .title("§bWithdraw Diamonds")
+    .title("Withdraw Diamonds")
     .slider(
       `Select diamonds to withdraw (Max: ${allowedDiamonds}):`,
       1,
@@ -349,7 +345,7 @@ async function handleWithdrawFlow(
   const coinsToDebit = withdrawDiamonds * coinCostPerDiamond;
 
   const confirmForm = new MessageFormData()
-    .title("§bConfirm Diamond Withdrawal")
+    .title("Confirm Diamond Withdrawal")
     .body(
       `§eWithdrawal Summary:\n\n` +
       `§7Diamonds to Receive: §b${withdrawDiamonds} diamonds\n` +
@@ -397,7 +393,7 @@ async function handleWithdrawFlow(
     `§7Dispensed: §b${result.value.diamondCountDispensed} diamonds\n` +
     `§7Coins Debited: §6-${result.value.coinsDebited}\n` +
     `§7New Balance: §6${result.value.newBalanceCoins} coins\n` +
-    `§8Operation ID: ${result.value.opId}`,
+    `§7Operation ID: ${result.value.opId}`,
     "Back to Teller"
   );
   return successRes === 0;
@@ -523,14 +519,14 @@ async function handleRecoveryFlow(
   }
 
   const form = new ActionFormData()
-    .title("§dPending Item Recoveries")
+    .title("Pending Item Recoveries")
     .body(`§eFound §f${pending.length}§e quarantined item(s) awaiting claim:\nSelect an item to claim to your inventory:`);
 
   for (const r of pending) {
     const itemName = r.cargo?.name || r.itemPreview.nameTag || r.itemPreview.typeId;
-    form.button(`§f${itemName} x${r.count}\n§7Reason: ${r.reason}`, "textures/items/chest");
+    form.button(`§f${itemName} x${r.count}\n§7Reason: ${r.reason}`, "textures/blocks/chest_front");
   }
-  form.button("§b« Back to Teller", "textures/ui/left_arrow");
+  form.button("§b« Back to Teller", "textures/ui/arrow_left");
 
   const res: ActionFormResponse = await form.show(player);
   if (res.canceled || res.selection === undefined) return false;
@@ -547,13 +543,13 @@ async function handleRecoveryFlow(
     return remaining?`${remaining} × ${component.preview.nameTag||component.preview.typeId}${component.preview.damage!==undefined?` (damage ${component.preview.damage})`:''}`:'';
   }).filter(Boolean).join('\n');
   const confirmForm = new MessageFormData()
-    .title("§dClaim Quarantined Item")
+    .title("Claim Quarantined Item")
     .body(
       `§eItem Details:\n` +
       `§7Item: §f${selectedEntry.cargo?.name || selectedEntry.itemPreview.nameTag || selectedEntry.itemPreview.typeId} x${selectedEntry.count}\n` +
       (cargoDetails?`${cargoDetails}\n\nAll remaining components need inventory space. Confirmed deliveries will not be repeated.\n`:'') +
       `§7Reason: §7${selectedEntry.reason}\n` +
-      `§7Recovery ID: §8${selectedEntry.recoveryId}\n\n` +
+      `§7Recovery ID: §7${selectedEntry.recoveryId}\n\n` +
       `§fClaim this item into your inventory?`
     )
     .button1("§aClaim Item")
