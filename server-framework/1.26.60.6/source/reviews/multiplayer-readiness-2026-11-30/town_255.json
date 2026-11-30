@@ -1,0 +1,305 @@
+{
+  "status": "PASS",
+  "run_id": "82fbf4dc7904",
+  "image": {
+    "name": "bedrock-verification-poc:1.26.60.6",
+    "id": "sha256:83500bb2c4b8cbd7a1a796fa3ae88b82a3e88264b3ec38973059c594328c64a2",
+    "prefix_verified": true
+  },
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "multiplayer-town",
+    "status": "PASS",
+    "checks": {
+      "bank": {
+        "origin": {
+          "x": 0,
+          "y": 4,
+          "z": 0
+        },
+        "open": true,
+        "tellers": 5,
+        "tellerIds": [
+          "-55834574828",
+          "-55834574827",
+          "-55834574826",
+          "-55834574825",
+          "-55834574824"
+        ],
+        "pairs": 160,
+        "existingShops": 1,
+        "connectedShops": 40,
+        "counters": [
+          [
+            4,
+            5,
+            16
+          ],
+          [
+            4,
+            5,
+            17
+          ],
+          [
+            4,
+            5,
+            18
+          ],
+          [
+            4,
+            5,
+            19
+          ],
+          [
+            4,
+            5,
+            20
+          ],
+          [
+            4,
+            5,
+            21
+          ],
+          [
+            4,
+            5,
+            22
+          ],
+          [
+            4,
+            5,
+            23
+          ],
+          [
+            4,
+            5,
+            24
+          ],
+          [
+            4,
+            5,
+            25
+          ],
+          [
+            30,
+            5,
+            16
+          ],
+          [
+            30,
+            5,
+            17
+          ],
+          [
+            30,
+            5,
+            18
+          ],
+          [
+            30,
+            5,
+            19
+          ],
+          [
+            30,
+            5,
+            20
+          ],
+          [
+            30,
+            5,
+            21
+          ],
+          [
+            30,
+            5,
+            22
+          ],
+          [
+            30,
+            5,
+            23
+          ],
+          [
+            30,
+            5,
+            24
+          ],
+          [
+            30,
+            5,
+            25
+          ],
+          [
+            10,
+            5,
+            18
+          ],
+          [
+            10,
+            5,
+            19
+          ],
+          [
+            10,
+            5,
+            20
+          ],
+          [
+            10,
+            5,
+            21
+          ],
+          [
+            10,
+            5,
+            22
+          ],
+          [
+            11,
+            5,
+            18
+          ],
+          [
+            11,
+            5,
+            19
+          ],
+          [
+            11,
+            5,
+            20
+          ],
+          [
+            11,
+            5,
+            21
+          ],
+          [
+            11,
+            5,
+            22
+          ],
+          [
+            23,
+            5,
+            18
+          ],
+          [
+            23,
+            5,
+            19
+          ],
+          [
+            23,
+            5,
+            20
+          ],
+          [
+            23,
+            5,
+            21
+          ],
+          [
+            23,
+            5,
+            22
+          ],
+          [
+            24,
+            5,
+            18
+          ],
+          [
+            24,
+            5,
+            19
+          ],
+          [
+            24,
+            5,
+            20
+          ],
+          [
+            24,
+            5,
+            21
+          ],
+          [
+            24,
+            5,
+            22
+          ]
+        ]
+      },
+      "hostFloor": [
+        {
+          "floor": "minecraft:smooth_quartz",
+          "feet": "minecraft:air"
+        },
+        {
+          "floor": "minecraft:smooth_quartz",
+          "feet": "minecraft:air"
+        }
+      ],
+      "gazebo": {
+        "host": "-55834574802",
+        "location": {
+          "z": 87.5,
+          "y": 5,
+          "x": 60.5
+        },
+        "backup": {
+          "dimension": "minecraft:overworld",
+          "x": 62,
+          "y": 4,
+          "z": 90
+        },
+        "label": "\u00a76Lottery & Auctions\u00a7r\nInteract for tickets or bids"
+      },
+      "arena": {
+        "origin": {
+          "x": -71,
+          "y": 1,
+          "z": 69
+        },
+        "rotation": 0,
+        "checkpoint": {
+          "x": -36,
+          "y": 3,
+          "z": 89
+        }
+      },
+      "bounty": {
+        "x": 60,
+        "y": 6,
+        "z": 68,
+        "typeId": "minecraft:lectern",
+        "service": "bounty"
+      },
+      "backed": true
+    },
+    "errors": []
+  },
+  "errors": [],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 23.53,
+    "cumulative_sec": 18216.84,
+    "cap_sec": 19200,
+    "exceeded": false,
+    "campaign_id": "competitive-survival-2026-10-28"
+  },
+  "pairedBackupManifestSha256": "a965a0295653f825aa0d7cee76d36279449543708bd169a10148328148c47b48",
+  "staging": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/p2p-town-74b02971b5",
+  "sourceWorldSha256": "e29a365fe27c4c5524488388074b93b0870ccf1ef757314c0192f5cc6623e8fe",
+  "pairedBackupPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-p2p-f2de03918b",
+  "stackSha256": "d3f028d4334b6564ed860410edb95a5c92bef3445eb00710efec81e24aa36bcd",
+  "probeSha256": "72bc25d9bb4eddb15e6f5f8ebf8f6586ceb5727d89cfafa93be92735b98e53b5"
+}

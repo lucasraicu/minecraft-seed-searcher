@@ -39,7 +39,7 @@ export interface CrownMenuOptions {
 
 const sessions = new Set<string>();
 const clean = (value: string): string => sanitizeDisplayName(value, 48);
-function chicagoTime(epoch: number): string {
+export function chicagoTime(epoch: number): string {
   const civil = utcEpochToChicagoCivil(epoch);
   return `${civil.dateKey} ${String(civil.hour).padStart(2, '0')}:${String(civil.minute).padStart(2, '0')} Chicago`;
 }
@@ -64,6 +64,7 @@ async function withSession(player: Player, port: CrownAuctionMenuPort, service: 
   }
   // End before the shared manager's60s lease can be superseded. An old form must
   // neither submit under a replacement lease nor release another menu's session.
+  const token=SessionManager.token(player);
   const expiresAt = Date.now() + 59_000;
   sessions.add(playerId);
   try {
@@ -71,7 +72,7 @@ async function withSession(player: Player, port: CrownAuctionMenuPort, service: 
     const allowed = () => {
       if (!player.isValid || port.account(player) !== accountId) return false;
       if (Date.now() >= expiresAt) { player.sendMessage('§eThis menu expired. Reopen it to review the latest auction state.'); return false; }
-      if (!SessionManager.isBusy(player)) return false;
+      if (!SessionManager.isCurrent(player,token)) return false;
       const access = port.access(player, service);
       if (!access.allowed) { player.sendMessage(`§e${access.reason ?? 'Return to the bank to use this service.'}`); return false; }
       if (!port.snapshot(accountId).activated) {
@@ -84,7 +85,7 @@ async function withSession(player: Player, port: CrownAuctionMenuPort, service: 
     if (player.isValid) player.sendMessage('§cAuction service unavailable. Reopen the menu to check the saved result before trying again.');
   } finally {
     sessions.delete(playerId);
-    if (!options.callerOwnsSession && Date.now() < expiresAt) SessionManager.release(playerId);
+    if (!options.callerOwnsSession && SessionManager.isCurrent(player,token)) SessionManager.release(playerId);
   }
 }
 
@@ -94,14 +95,16 @@ export async function openCrownAuctionMenu(player: Player, port: CrownAuctionMen
       // Copy before await: the engine may mutate its live records while a form is open.
       const state = { ...port.snapshot(accountId) }, auction = state.auction ? { ...state.auction } : null;
       const open = auction?.status === 'OPEN' && (port.now?.() ?? Date.now()) < auction.closesAt;
-      const info = auction ? `${lotDetails(auction.day)}\n\nHighest bid: ${auction.currentBid} coins` +
-        `\nLeader: ${auction.highBidderName ? clean(auction.highBidderName) : 'No bids yet'}` +
-        `\n${auction.currentBid?'Next valid bid':'Opening minimum'}: ${crownMinimumBid(auction.currentBid)} coins\nYour held funds: ${auction.ownBidCoins} coins\nNo auction admission charge.` +
-        `\nBidding closes: ${chicagoTime(auction.closesAt)}\nSettlement: ${chicagoTime(auction.settlesAt)}` :
-        'No auction is currently available. An operator must configure the calendar before auctions can open.';
-      const form = new ActionFormData().title('Daily Crown Auction')
-        .body(`${info}\n\nAvailable: ${state.availableCoins} coins\n${open ? 'Your highest bid stays held until outbid or settlement.' : 'Bidding is closed.'}`)
-        .button(open ? 'Place a bid' : 'Refresh status').button('View 24-day calendar').button('My rewards').button('Close').button('Ranked bidders & history');
+      const minimum=crownMinimumBid(auction?.currentBid??0);
+      const standing=auction?.ownBidCoins ? 'You are leading' : auction?.currentBid ? `Leader · ${clean(auction.highBidderName??'Player')}` : 'No bids yet';
+      const info=auction ? `§6${lotName(auction.day)}§r · Day ${auction.day}\n${standing} · ${auction.currentBid} coins\n`+
+        `${auction.currentBid?'Next valid bid':'Opening minimum'}: ${minimum} coins\nBidding closes: ${chicagoTime(auction.closesAt)}\nSettlement: ${chicagoTime(auction.settlesAt)}\n\n`+
+        `Your held funds: ${auction.ownBidCoins} coins · Available: ${state.availableCoins} coins\n`+
+        (open?'Outbid coins return to your account.':'Bidding is closed.') : 'No auction is scheduled. Check the calendar for upcoming rewards.';
+      const form = new ActionFormData().title('Daily Crown Auction').body(info)
+        .button(open ? `Review a bid · ${minimum}+ coins` : 'Refresh status','textures/items/gold_ingot')
+        .button('Lots & calendar','textures/items/book_normal').button('My rewards','textures/blocks/chest_front')
+        .button('Close').button('Ranked bidders & history','textures/items/paper');
       const response = await form.show(player);
       if (!allowed() || response.canceled || response.selection === undefined || response.selection === 3) return;
       if(response.selection===4&&auction){await showBidderHistory(player,port,accountId,auction.id,allowed);continue;}
@@ -118,7 +121,7 @@ export async function openCrownAuctionMenu(player: Player, port: CrownAuctionMen
       if (!parsed.valid) { player.sendMessage(`§e${parsed.error}`); continue; }
       const amount = parsed.value!;
       const confirmation = await new MessageFormData().title('Confirm Crown bid')
-        .body(`${lotDetails(auction.day)}\n\nYour total bid: ${amount} coins.\nAdditional coins held: ${Math.max(0, amount - auction.ownBidCoins)}.\nOutbid funds are returned to your account; capped refunds stay protected for collection.`)
+        .body(`${lotDetails(auction.day)}\n\nYour total bid: ${amount} coins.\nAdditional coins held: ${Math.max(0, amount - auction.ownBidCoins)}.\nAvailable after bid: ${state.availableCoins-Math.max(0,amount-auction.ownBidCoins)} coins.\nOutbid funds are returned to your account; capped refunds stay protected for collection.`)
         .button1('Confirm bid').button2('Cancel').show(player);
       if (!allowed() || confirmation.canceled || confirmation.selection !== 0) return;
       const current = port.snapshot(accountId).auction;

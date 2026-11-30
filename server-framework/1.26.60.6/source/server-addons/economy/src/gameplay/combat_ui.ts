@@ -1008,21 +1008,13 @@ export async function openMegaLotteryMenu(
         ? `§6${context.playerBalance.toLocaleString()} coins`
         : `§eUnavailable`;
 
-    const quorumColor = view.quorumMet ? "§a" : "§e";
+    
 
     const body =
-      `§6★ Saturday Mega Jackpot Lottery ★\n\n` +
-      `§7Jackpot Pot: §6${view.pot} Coins §7(Royal Event Treasury)\n` +
-      `§7Draw Time: §f${view.drawScheduleText}\n` +
-      `§7Ticket Price: §f${view.ticketPrice} Coins §7(Max ${view.maxTickets} tickets / round)\n` +
-      `§7Distinct Buyers: §f${view.distinctBuyerCount}\n` +
-      `§7Quorum Status: ${quorumColor}${view.quorumStatusText}\n` +
-      `§7Your Tickets: §b${view.userTickets} / ${view.maxTickets} §7(${view.remainingAllowed} available to buy)\n` +
-      `§7Your Balance: ${balText}\n\n` +
-      `§eQuorum Guarantee:\n` +
-      `If at least 3 distinct players purchase tickets by Saturday 22:00, 1 lucky winner claims the 200c jackpot!\n` +
-      `If quorum is not met, the round is cancelled and 100% of all ticket purchases are refunded.`;
-
+      `§6${view.pot} coins§r · Saturday draw\n${view.drawScheduleText}\n\n` +
+      `Your entries · ${view.userTickets}/${view.maxTickets}\nYour Balance: ${balText}§r\n` +
+      `Players entered · ${view.distinctBuyerCount}/${view.quorumMin} needed\n\n` +
+      (view.quorumMet?'Enough players have entered for the draw.':'If fewer than three players enter, everyone receives a full refund.');
     const form = new ActionFormData()
       .title("§6Saturday Mega Lottery")
       .body(body);
@@ -1040,7 +1032,7 @@ export async function openMegaLotteryMenu(
       );
     }
 
-    form.button("§eLottery Rules & Refund Terms\n§8Transparent treasury guarantees", "textures/items/book_normal");
+    form.button("§eLottery Rules & Refund Terms\n§7Draw and refund times", "textures/items/book_normal");
     form.button("§cClose", "textures/ui/cancel");
 
     const res: ActionFormResponse = await form.show(player);
@@ -1049,7 +1041,7 @@ export async function openMegaLotteryMenu(
     if (res.selection === buyBtnIdx) {
       SessionManager.release(player);
       await openPurchaseMegaTicketsModal(player, context);
-    } else if (res.selection === (buyBtnIdx >= 0 ? 1 : 1)) {
+    } else if (res.selection === 1) {
       SessionManager.release(player);
       await openMegaLotteryRulesView(player, context);
     }

@@ -1,5 +1,5 @@
 // source/reviews/competitive-survival-2026-10-28/arena_entry_service.ts
-import { world as world30, system as system20, GameMode as GameMode2 } from "@minecraft/server";
+import { world as world31, system as system21, GameMode as GameMode2 } from "@minecraft/server";
 import * as gameTest from "@minecraft/server-gametest";
 
 // source/server-addons/economy/src/runtime/competitive_qualification.ts
@@ -27,10 +27,10 @@ function isNativeCompetitivePolicyQualified() {
 }
 
 // source/server-addons/economy/src/runtime/bank_setup_evidence.ts
-var BANK_SETUP_NATIVE_PROOF_SHA256 = "17faa6bae795190896e4fa164a9f89b26828690eb31460610fe6c31895cb119c";
+var BANK_SETUP_NATIVE_PROOF_SHA256 = "b683d2103839f56be9fc4503d6de90bcc042d8f4482d66fe5675b9f59e01604f";
 
 // source/server-addons/economy/src/runtime/auction_qualification.ts
-var AUCTION_NATIVE_QUALIFICATION_SHA256 = "5bfac71796e1b3c7071cdb5393fe089fe89a6ad6c320cfe4fc941ed7074d61c8";
+var AUCTION_NATIVE_QUALIFICATION_SHA256 = "a288c8912cb62cf7197b5a5b58e6c85b3fd68a1592ef148bb080a401dd4ab19a";
 function isNativeAuctionDeliveryQualified(day) {
   return AUCTION_NATIVE_QUALIFICATION_SHA256.length === 64 && Number.isSafeInteger(day) && day >= 1 && day <= 24;
 }
@@ -9036,6 +9036,29 @@ var FinancialGateway = class {
   }
 };
 
+// source/server-addons/economy/src/core/team_bases.ts
+function teamNumber(id2) {
+  if (!/^team_[1-9]\d*$/.test(id2)) throw Error("Invalid team identity for land ownership");
+  const value = Number(id2.slice(5));
+  if (!Number.isSafeInteger(value) || value > 134217726) throw Error("Team identity exceeds the land registry");
+  return value;
+}
+function baseTitle(draft, plot) {
+  return plot.team || draft.data(`base:title:${plot.serial}`)?.team || 0;
+}
+function soloPlots(port2, draft, account2) {
+  const native = port2.nativeOwner(account2), legacy = "name:" + draft.account(account2).displayName;
+  return port2.plots().filter((p) => (p.owner === legacy || p.owner === "id:" + native) && !baseTitle(draft, p));
+}
+function adoptSoloBases(port2, draft, team, account2, approved) {
+  port2.assertChestClosed(account2);
+  const solo = soloPlots(port2, draft, account2), n = teamNumber(team.id);
+  if (JSON.stringify(solo.map((p) => p.serial)) !== JSON.stringify(approved)) throw Error("Your protected land changed. Review the team invitation or submit a new application.");
+  const occupied = port2.plots().filter((p) => baseTitle(draft, p) === n).length;
+  if (occupied + solo.length > 2) throw Error("These bases would exceed the two-base team limit. Your land and membership are unchanged. Free a team slot or resolve your solo claims first.");
+  for (const plot of solo) draft.state(`base:title:${plot.serial}`, { team: n });
+}
+
 // source/server-addons/economy/src/core/bounty_engine.ts
 var VALID_PLAYER_CONTRIBUTION_AMOUNTS = Object.freeze([10, 20, 30, 40, 50]);
 var CANCELLATION_LOCK_DURATION_MS = 4 * 60 * 60 * 1e3;
@@ -9168,6 +9191,12 @@ function validateTeam(value) {
     if (!["OWNER", "OFFICER", "MEMBER"].includes(member.role) || member.joinedAt < value.createdAt) throw Error("Invalid team role");
   }
   value.applications.forEach(id);
+  if (value.applicationBases !== void 0) {
+    if (!value.applicationBases || typeof value.applicationBases !== "object" || Array.isArray(value.applicationBases)) throw Error("Invalid protected-base consent");
+    for (const [applicant, serials] of Object.entries(value.applicationBases)) {
+      if (!value.applications.includes(applicant) || !Array.isArray(serials) || serials.some((serial) => !Number.isSafeInteger(serial) || serial < 1) || new Set(serials).size !== serials.length) throw Error("Invalid protected-base consent");
+    }
+  }
   if (value.disbandedAt !== void 0) {
     timestamp(value.disbandedAt);
     if (value.disbandedAt < value.createdAt || value.members.length || value.applications.length) throw Error("Invalid disbanded team");
@@ -9219,9 +9248,10 @@ function teamRosterLocked(now2) {
   return eveningWindow(now2).rosterLocked;
 }
 var TeamService = class {
-  constructor(gateway, canChange) {
+  constructor(gateway, canChange, bases) {
     this.gateway = gateway;
     this.canChange = canChange;
+    this.bases = bases;
   }
   team(teamId) {
     id(teamId);
@@ -9239,6 +9269,19 @@ var TeamService = class {
   list() {
     return [...this.gateway.engine.getLedger().publicHolds.keys()].filter((k) => k.startsWith("team:record:")).map((k) => this.team(k.slice("team:record:".length))).filter((t) => t.disbandedAt === void 0);
   }
+  soloBaseIds(account2) {
+    if (!this.bases) return [];
+    const name2 = this.gateway.engine.getAccount(account2)?.displayName, native = this.bases.nativeOwner(account2);
+    return this.bases.plots().filter((p) => !p.team && !this.gateway.read(`base:title:${p.serial}`) && (p.owner === "name:" + name2 || p.owner === "id:" + native)).map((p) => p.serial);
+  }
+  shareExistingBases(actor, approved, sequence, now2) {
+    if (!this.bases || !approved.length) throw Error("No personal bases to share");
+    this.transact(actor, sequence, now2, { action: "shareBases", approved }, (draft) => {
+      const team = this.actorTeam(draft, actor);
+      adoptSoloBases(this.bases, draft, team, actor, approved);
+      return { shared: approved.length };
+    });
+  }
   sameTeam(a, b) {
     const first = this.member(a).teamId;
     return !!first && first === this.member(b).teamId;
@@ -9250,7 +9293,7 @@ var TeamService = class {
   departurePreview(accountId) {
     const state2 = this.member(accountId), team = state2.teamId ? this.team(state2.teamId) : void 0;
     if (!team) throw Error("You are not in a team");
-    return { teamId: team.id, revision: team.revision, warning: "Leaving starts a 24-hour team-switch cooldown. You and your former teammates cannot earn kill credit from each other for 24 hours. Earned team points stay with the team." };
+    return { teamId: team.id, revision: team.revision, warning: "Leaving ends your access to the team bases and starts a 24-hour team-switch cooldown. You and your former teammates cannot earn kill credit from each other for 24 hours. Earned team points stay with the team." };
   }
   changeAllowed(accounts, now2) {
     if (teamRosterLocked(now2)) throw Error("Team roster is locked Saturday 21:45\u2013midnight Chicago");
@@ -9259,15 +9302,21 @@ var TeamService = class {
   transact(actor, sequence, now2, body, transition) {
     id(actor);
     timestamp(now2);
-    return this.gateway.transact({ issuer: `teams:${actor}`, sequence, now: now2, body }, (draft) => {
-      draft.account(actor);
-      return transition(draft);
-    });
+    const changesLand = ["create", "join", "remove", "role", "shareBases"].includes(String(body.action)) || body.action === "application" && body.accept === true;
+    if (changesLand) this.bases?.invalidate();
+    try {
+      return this.gateway.transact({ issuer: `teams:${actor}`, sequence, now: now2, body }, (draft) => {
+        draft.account(actor);
+        return transition(draft);
+      });
+    } finally {
+      if (changesLand) this.bases?.publish();
+    }
   }
-  create(actor, name2, tag, sequence, now2) {
+  create(actor, name2, tag, sequence, now2, baseIds = []) {
     name2 = display(name2, 32);
     tag = display(tag, 6);
-    return this.transact(actor, sequence, now2, { action: "create", name: name2, tag }, (draft) => {
+    return this.transact(actor, sequence, now2, { action: "create", name: name2, tag, baseIds }, (draft) => {
       this.changeAllowed([actor], now2);
       const m = draftMembership(draft, actor);
       this.joinAllowed(m, now2);
@@ -9277,6 +9326,7 @@ var TeamService = class {
       const teamId = `team_${directory.nextId++}`;
       if (draft.hold(recordKey(teamId))) throw Error("Team identity already exists");
       const team = { version: 1, id: teamId, name: name2, tag, revision: 1, createdAt: now2, members: [{ accountId: actor, role: "OWNER", joinedAt: now2 }], applications: [] };
+      if (this.bases) adoptSoloBases(this.bases, draft, team, actor, baseIds);
       draft.state(recordKey(teamId), validateTeam(team));
       draft.state("team:directory", directory);
       m.teamId = teamId;
@@ -9302,26 +9352,30 @@ var TeamService = class {
       return { invited: true };
     });
   }
-  apply(actor, teamId, sequence, now2) {
+  apply(actor, teamId, sequence, now2, baseIds = []) {
     id(teamId);
-    return this.transact(actor, sequence, now2, { action: "apply", teamId }, (draft) => {
+    return this.transact(actor, sequence, now2, { action: "apply", teamId, baseIds }, (draft) => {
       this.joinAllowed(draftMembership(draft, actor), now2);
       const team = draftTeam(draft, teamId);
       if (team.disbandedAt !== void 0 || team.members.length >= 4) throw Error("Team is closed or full");
       if (!team.applications.includes(actor)) {
         if (team.applications.length >= 64) throw Error("Team applications are full");
         team.applications.push(actor);
-        saveTeam(draft, team);
       }
+      if (this.bases) {
+        if (JSON.stringify(baseIds) !== JSON.stringify(this.soloBaseIds(actor))) throw Error("Your protected land changed. Review the application again.");
+        team.applicationBases = { ...team.applicationBases, [actor]: baseIds };
+      }
+      saveTeam(draft, team);
       return { applied: true };
     });
   }
-  join(actor, teamId, sequence, now2) {
+  join(actor, teamId, sequence, now2, baseIds = []) {
     id(teamId);
-    return this.transact(actor, sequence, now2, { action: "join", teamId }, (draft) => {
+    return this.transact(actor, sequence, now2, { action: "join", teamId, baseIds }, (draft) => {
       const m = draftMembership(draft, actor);
       if (!m.invitations.includes(teamId)) throw Error("Team invitation required");
-      this.addMember(draft, draftTeam(draft, teamId), m, now2);
+      this.addMember(draft, draftTeam(draft, teamId), m, now2, baseIds);
       return { joined: true };
     });
   }
@@ -9331,8 +9385,9 @@ var TeamService = class {
       const team = this.actorTeam(draft, actor);
       this.officer(team, actor);
       if (!team.applications.includes(target)) throw Error("Application is no longer pending");
-      if (accept) this.addMember(draft, team, draftMembership(draft, target), now2);
+      if (accept) this.addMember(draft, team, draftMembership(draft, target), now2, team.applicationBases?.[target] ?? []);
       else {
+        if (team.applicationBases) delete team.applicationBases[target];
         team.applications = team.applications.filter((a) => a !== target);
         saveTeam(draft, team);
       }
@@ -9343,10 +9398,12 @@ var TeamService = class {
     if (m.teamId) throw Error("Already in a team");
     if (m.lastLeftAt !== void 0 && now2 < m.lastLeftAt + DAY) throw Error("Wait 24 hours after leaving before joining another team");
   }
-  addMember(draft, team, m, now2) {
+  addMember(draft, team, m, now2, baseIds) {
     this.changeAllowed([m.accountId, ...team.members.map((x) => x.accountId)], now2);
     this.joinAllowed(m, now2);
     if (team.disbandedAt !== void 0 || team.members.length >= 4) throw Error("Team is closed or full");
+    if (this.bases) adoptSoloBases(this.bases, draft, team, m.accountId, baseIds);
+    if (team.applicationBases) delete team.applicationBases[m.accountId];
     team.members.push({ accountId: m.accountId, role: "MEMBER", joinedAt: now2 });
     team.applications = team.applications.filter((a) => a !== m.accountId);
     saveTeam(draft, team);
@@ -9402,6 +9459,8 @@ var TeamService = class {
         if (member.role === "OWNER" || role === "OFFICER" && member.role !== "MEMBER") throw Error("Cannot remove that team role");
       }
       if (member.role === "OWNER" && team.members.length > 1) throw Error("Transfer leadership before leaving");
+      this.bases?.assertChestClosed(target);
+      if (team.members.length === 1 && this.bases?.plots().some((p) => baseTitle(draft, p) === teamNumber(team.id))) throw Error("Release the team bases in My Claims before disbanding. They remain protected until you confirm.");
       for (const current of team.members) {
         const m = draftMembership(draft, current.accountId);
         if (m.teamId !== team.id) throw Error("Roster/membership mismatch");
@@ -9425,6 +9484,7 @@ var TeamService = class {
       if (!team.members.length) {
         team.disbandedAt = now2;
         team.applications = [];
+        delete team.applicationBases;
       }
       saveTeam(draft, team);
       return { left: true };
@@ -9624,6 +9684,23 @@ var WeeklyCompetition = class {
   }
   playerScore(weekKey, accountId) {
     return score(this.gateway.read(scoreKey("player", weekKey, accountId)), weekKey, accountId, false);
+  }
+  /** Sum recorded weekly credits when the standings are opened. Historical
+   * scores retain their original team, including after a roster change. */
+  killStandings(weekKey) {
+    const players = /* @__PURE__ */ new Map(), teams = /* @__PURE__ */ new Map();
+    for (const key4 of this.gateway.engine.getLedger().publicHolds.keys()) {
+      const match = /^competition:(team|player):(\d{4}-\d{2}-\d{2}|outside):(.*)$/.exec(key4);
+      if (!match) continue;
+      const [, kind, week, subject] = match, table = kind === "team" ? teams : players;
+      const kills = week === "outside" ? this.gateway.read(key4)?.kills : score(this.gateway.read(key4), week, subject, kind === "team").kills;
+      if (kills === void 0) throw Error("Missing saved kill score");
+      const row = table.get(subject) ?? { weekly: 0, allTime: 0 };
+      row.allTime = checkedCoinSum([row.allTime, kills], "recorded kill total");
+      if (week === weekKey) row.weekly = kills;
+      table.set(subject, row);
+    }
+    return { players, teams };
   }
   result(weekKey) {
     const result = this.gateway.read(resultKey(weekKey));
@@ -9854,6 +9931,11 @@ var WeeklyCompetition = class {
     if (blocked.length) return no("RECENT_VICTIM", { until: Math.max(...blocked.map((e) => e.until)), teamId: attackerTeam?.id });
     draft.state(key4, { version: 1, victim, lastAt: now2, entries: [...active3, { attacker: killer, group, until: now2 + HOUR }] });
     const week = competitionWeek(now2), result = { eligible: true, teamPoint: false, ...attackerTeam ? { teamId: attackerTeam.id } : {} };
+    const recordLifetimeOnly = (kind, subject) => {
+      const key5 = scoreKey(kind, "outside", subject);
+      const prior = draft.data(key5);
+      draft.state(key5, { kills: checkedCoinSum([prior?.kills ?? 0, 1], "all-time wilderness kills") });
+    };
     if (now2 >= launch.firstWeekStartAt && week.open) {
       const individualKey = scoreKey("player", week.weekKey, killer), individual = score(draft.data(individualKey), week.weekKey, killer, false);
       bump(individual, killer, false);
@@ -9863,7 +9945,11 @@ var WeeklyCompetition = class {
         const teamKey = scoreKey("team", week.weekKey, attackerTeam.id), team = score(draft.data(teamKey), week.weekKey, attackerTeam.id, true);
         result.teamPoint = bump(team, killer, true);
         if (result.teamPoint) draft.state(teamKey, team);
+        else recordLifetimeOnly("team", attackerTeam.id);
       }
+    } else {
+      recordLifetimeOnly("player", killer);
+      if (attackerTeam) recordLifetimeOnly("team", attackerTeam.id);
     }
     return result;
   }
@@ -18675,7 +18761,10 @@ function createPlatform() {
 }
 
 // source/reviews/competitive-survival-2026-10-28/arena_case_service.ts
-import { world as world27, system as system19, GameMode, ItemStack as ItemStack11, EquipmentSlot as EquipmentSlot4, EntityDamageCause, Potions as Potions3, BlockPermutation as BlockPermutation7 } from "@minecraft/server";
+import { world as world28, system as system20, GameMode, ItemStack as ItemStack11, EquipmentSlot as EquipmentSlot4, EntityDamageCause, Potions as Potions3, BlockPermutation as BlockPermutation7 } from "@minecraft/server";
+
+// source/server-addons/economy/src/gameplay/crown_auction_ui.ts
+import { ActionFormData, MessageFormData, ModalFormData } from "@minecraft/server-ui";
 
 // source/server-addons/economy/src/core/streak_powers.ts
 var STREAK_TIER_WIND_TRAIL_MIN = 3;
@@ -19374,7 +19463,7 @@ function queueTrophy(draft, record) {
 import { ItemStack as ItemStack7, EquipmentSlot } from "@minecraft/server";
 
 // source/server-addons/economy/src/gameplay/financial_gameplay.ts
-import { world as world21, system as system15, PlayerPermissionLevel as PlayerPermissionLevel6, ItemStack as ItemStack10, ItemLockMode } from "@minecraft/server";
+import { world as world22, system as system16, PlayerPermissionLevel as PlayerPermissionLevel6, ItemStack as ItemStack10, ItemLockMode } from "@minecraft/server";
 import { ActionFormData as ActionFormData6, ModalFormData as ModalFormData4, MessageFormData as MessageFormData5 } from "@minecraft/server-ui";
 
 // source/server-addons/economy/src/core/treasury_policy.ts
@@ -22123,8 +22212,114 @@ var EveningCoordinator = class {
   }
 };
 
+// source/server-addons/economy/src/runtime/team_base_bridge.ts
+import { system as system11, world as world14 } from "@minecraft/server";
+var LAND = "lc_base_plots";
+var ACCESS = "ec_base_access";
+function teamBaseBridge(platform, gateway) {
+  let lastOnline = "", lastEpoch = 0, board;
+  const reader = new TeamService(gateway, () => false);
+  function scoreOf(objective, key4) {
+    if (!objective) return;
+    try {
+      return objective.getScore(key4);
+    } catch (error) {
+      if (!String(error).includes("Failed to resolve identity")) throw error;
+    }
+  }
+  const directory = () => {
+    const plots = world14.scoreboard.getObjective(LAND);
+    if (!plots || !(Number(scoreOf(plots, "!epoch")) > 0)) throw Error("Land Claim is loading. Reopen Teams in a moment.");
+    return plots;
+  };
+  function readPlots() {
+    const rows = [];
+    for (const entry of directory().getScores()) {
+      const key4 = entry.participant.displayName;
+      if (key4 === "!epoch") continue;
+      const match = /^(\d+)\|(.*)$/.exec(key4);
+      if (!match || !Number.isSafeInteger(Number(match[1])) || entry.score < 0) throw Error("Invalid land ownership directory");
+      rows.push({ serial: Number(match[1]), owner: match[2], team: entry.score });
+    }
+    return rows.sort((a, b) => a.serial - b.serial);
+  }
+  function invalidate() {
+    board = world14.scoreboard.getObjective(ACCESS) ?? world14.scoreboard.addObjective(ACCESS, "Team base access");
+    board.setScore("!ready", 0);
+    lastEpoch = 0;
+  }
+  function publish() {
+    invalidate();
+    if (!gateway.ready) return;
+    const epoch = scoreOf(directory(), "!epoch"), desired = /* @__PURE__ */ new Map();
+    for (const team of reader.list()) {
+      const number = teamNumber(team.id);
+      desired.set("n|" + number + "|" + team.name, number);
+      for (const m of team.members) {
+        const role = m.role === "OWNER" ? 3 : m.role === "OFFICER" ? 2 : 1;
+        const value = number * 16 + (team.members.length - 1) * 3 + role;
+        desired.set("a|" + m.accountId, value);
+        const display2 = platform.engine.getAccount(m.accountId)?.displayName;
+        if (display2) desired.set("u|" + display2, value);
+        const nativeId = world14.getDynamicProperty("bedrock_econ:account_binding:" + m.accountId);
+        if (typeof nativeId === "string") desired.set("p|" + nativeId, value);
+      }
+    }
+    for (const player of world14.getAllPlayers()) {
+      const account2 = world14.getDynamicProperty("bedrock_econ:player_binding:" + player.id);
+      const reverse = typeof account2 === "string" && world14.getDynamicProperty("bedrock_econ:account_binding:" + account2);
+      desired.set("p|" + player.id, reverse === player.id ? desired.get("a|" + account2) ?? 0 : 0);
+    }
+    for (const key4 of gateway.engine.getLedger().publicHolds.keys()) {
+      if (!key4.startsWith("base:title:")) continue;
+      const title = gateway.read(key4);
+      if (!title || !Number.isSafeInteger(title.team) || title.team < 1) throw Error("Invalid saved base title");
+      desired.set("b|" + key4.slice("base:title:".length), title.team);
+    }
+    for (const row of board.getScores()) {
+      const name2 = row.participant.displayName;
+      if (name2 === "!ready") continue;
+      if (!desired.has(name2)) board.removeParticipant(row.participant);
+      else if (desired.get(name2) === row.score) desired.delete(name2);
+    }
+    for (const [key4, value] of desired) board.setScore(key4, value);
+    board.setScore("!ready", epoch);
+    lastEpoch = epoch;
+    lastOnline = world14.getAllPlayers().map((p) => p.id).sort().join(",");
+  }
+  return {
+    plots: readPlots,
+    nativeOwner: (account2) => world14.getDynamicProperty("bedrock_econ:account_binding:" + account2),
+    assertChestClosed(account2) {
+      const native = world14.getDynamicProperty("bedrock_econ:account_binding:" + account2);
+      if (typeof native === "string" && scoreOf(world14.scoreboard.getObjective("lc_open_base"), "p|" + native)) throw Error("Close the open base container before changing its access. The roster is unchanged.");
+    },
+    invalidate,
+    publish,
+    start() {
+      const refresh = () => {
+        try {
+          const epoch = scoreOf(world14.scoreboard?.getObjective(LAND), "!epoch");
+          if (!epoch || !gateway.ready) {
+            if (lastEpoch) invalidate();
+            return;
+          }
+          if (lastEpoch !== epoch || lastOnline !== world14.getAllPlayers().map((p) => p.id).sort().join(",")) publish();
+        } catch {
+          if (lastEpoch) invalidate();
+        }
+      };
+      const timer = system11.runInterval(refresh, 10);
+      return () => {
+        system11.clearRun(timer);
+        if (board) invalidate();
+      };
+    }
+  };
+}
+
 // source/server-addons/economy/src/gameplay/daily_wealth_announcements.ts
-import { world as world14, system as system11 } from "@minecraft/server";
+import { world as world15, system as system12 } from "@minecraft/server";
 function truncateSurrogateSafe(str, maxLength = 32) {
   if (str.length <= maxLength) return str;
   const code = str.charCodeAt(maxLength - 1);
@@ -22238,7 +22433,7 @@ function getVerifiedWealthRanking(platform) {
 
 // source/server-addons/economy/src/gameplay/teams_ui.ts
 import { PlayerPermissionLevel as PlayerPermissionLevel3 } from "@minecraft/server";
-import { ActionFormData, ModalFormData, MessageFormData } from "@minecraft/server-ui";
+import { ActionFormData as ActionFormData2, ModalFormData as ModalFormData2, MessageFormData as MessageFormData2 } from "@minecraft/server-ui";
 
 // source/server-addons/economy/src/runtime/weekly_cache.ts
 import { ItemStack as ItemStack8, Potions } from "@minecraft/server";
@@ -22254,7 +22449,7 @@ function composeCompetitionIdentity(name2, tag, title, status) {
 }
 
 // source/server-addons/economy/src/runtime/staff_reserve_bank.ts
-import { world as world15, system as system12, BlockPermutation as BlockPermutation6 } from "@minecraft/server";
+import { world as world16, system as system13, BlockPermutation as BlockPermutation6 } from "@minecraft/server";
 
 // source/server-addons/economy/src/core/treasury_reserve.ts
 var CONFIG = "royal:staff_reserve_config";
@@ -22428,7 +22623,7 @@ function inspectStaffReserveSite(platform, point, allowAir = false) {
   if (![point.x, point.y, point.z].every(Number.isSafeInteger) || point.x <= bank.bounds.min.x + 1 || point.x >= bank.bounds.max.x - 1 || point.z <= bank.bounds.min.z + 1 || point.z >= bank.bounds.max.z - 1 || point.y < bank.origin.y + 6 || point.y > bank.bounds.max.y - 2) throw Error("Choose a staff-area point inside the bank, with room above and on every side.");
   const registry = readColumnSetup(bank);
   if (registry.columns.some((c) => c.units.some((u) => [u.a, u.b].some((p) => Math.abs(p.x - point.x) <= 1 && Math.abs(p.y - point.y) <= 1 && Math.abs(p.z - point.z) <= 1)))) throw Error("The staff chest must be separate from every customer storage pair.");
-  const dimension = world15.getDimension(bank.dimension), block = dimension.getBlock(point);
+  const dimension = world16.getDimension(bank.dimension), block = dimension.getBlock(point);
   if (!block || block.typeId !== "minecraft:chest" && (!allowAir || block.typeId !== "minecraft:air")) throw Error("Choose an empty air cell or an empty ordinary single chest. No blocks are removed.");
   for (const delta of [{ x: -1, y: 0, z: 0 }, { x: 1, y: 0, z: 0 }, { x: 0, y: -1, z: 0 }, { x: 0, y: 1, z: 0 }, { x: 0, y: 0, z: -1 }, { x: 0, y: 0, z: 1 }]) {
     const neighbor = dimension.getBlock({ x: point.x + delta.x, y: point.y + delta.y, z: point.z + delta.z });
@@ -22460,7 +22655,7 @@ function createStaffReserveService(platform, gateway) {
 }
 
 // source/server-addons/economy/src/gameplay/combat_log_native.ts
-import { world as world16, system as system13, PlayerPermissionLevel as PlayerPermissionLevel4 } from "@minecraft/server";
+import { world as world17, system as system14, PlayerPermissionLevel as PlayerPermissionLevel4 } from "@minecraft/server";
 
 // source/server-addons/economy/src/core/combat_log_recovery.ts
 var key3 = (owner) => `combat:disconnect:${owner}`;
@@ -22811,15 +23006,15 @@ function installCombatLogNative(state2, qualification) {
   let serial = 0, stopping = false;
   const departingNames = /* @__PURE__ */ new Map(), safetyRequests = /* @__PURE__ */ new Map();
   const boot = `clog_${Date.now()}_${Math.random().toString(36).slice(2)}`;
-  const before = world16.beforeEvents, after = world16.afterEvents, shutdown = system13.beforeEvents?.shutdown;
-  const supported = [before.playerLeave, after.playerLeave, after.playerSpawn, system13.afterEvents.scriptEventReceive, shutdown].every((signal) => typeof signal?.subscribe === "function" && typeof signal?.unsubscribe === "function");
+  const before = world17.beforeEvents, after = world17.afterEvents, shutdown = system14.beforeEvents?.shutdown;
+  const supported = [before.playerLeave, after.playerLeave, after.playerSpawn, system14.afterEvents.scriptEventReceive, shutdown].every((signal) => typeof signal?.subscribe === "function" && typeof signal?.unsubscribe === "function");
   const register = (player) => {
     if (player?.isValid) sessions2.set(player.id, { player, token: `${boot}_${++serial}` });
   };
-  for (const player of world16.getAllPlayers()) register(player);
+  for (const player of world17.getAllPlayers()) register(player);
   const recovery = new CombatLogRecovery(state2.gateway);
   const qualified = () => supported && !stopping && qualification();
-  const send = (action, request) => world16.getDimension("minecraft:overworld").runCommand("scriptevent economy:combat_log " + JSON.stringify({ action, request }));
+  const send = (action, request) => world17.getDimension("minecraft:overworld").runCommand("scriptevent economy:combat_log " + JSON.stringify({ action, request }));
   const notified = /* @__PURE__ */ new Set();
   const coordinator = new CombatLogCoordinator(recovery, {
     get qualified() {
@@ -22840,7 +23035,7 @@ function installCombatLogNative(state2, qualification) {
       };
     },
     writable: (callback) => {
-      system13.run(() => {
+      system14.run(() => {
         try {
           callback();
         } catch (error) {
@@ -22855,7 +23050,7 @@ function installCombatLogNative(state2, qualification) {
       if (!playerName || !requestId) throw Error("Captured native departure identity is unavailable");
       const entry = { accountId: record.accountId, consequenceId: record.consequenceId, timer: 0 };
       safetyRequests.set(requestId, entry);
-      entry.timer = system13.runTimeout(() => {
+      entry.timer = system14.runTimeout(() => {
         if (stopping || safetyRequests.get(requestId) !== entry) return;
         safetyRequests.delete(requestId);
         try {
@@ -22864,7 +23059,7 @@ function installCombatLogNative(state2, qualification) {
           state2.lastError = String(error);
         }
       }, 100);
-      world16.getDimension("minecraft:overworld").runCommand("scriptevent economy:departure_safety " + JSON.stringify({
+      world17.getDimension("minecraft:overworld").runCommand("scriptevent economy:departure_safety " + JSON.stringify({
         version: 1,
         requestId,
         accountId: record.accountId,
@@ -22902,11 +23097,11 @@ function installCombatLogNative(state2, qualification) {
       state2.lastError = String(error);
     }
     sessions2.delete(event.playerId);
-    system13.run(() => departingNames.delete(event.playerId));
+    system14.run(() => departingNames.delete(event.playerId));
   });
   subscribe(after.playerSpawn, (event) => {
     register(event.player);
-    system13.run(() => {
+    system14.run(() => {
       try {
         coordinator.reconnect(event.player.id);
       } catch (error) {
@@ -22914,7 +23109,7 @@ function installCombatLogNative(state2, qualification) {
       }
     });
   });
-  subscribe(system13.afterEvents.scriptEventReceive, (event) => {
+  subscribe(system14.afterEvents.scriptEventReceive, (event) => {
     if (event.id === "economy:departure_safety_ack") {
       if (event.sourceType !== "Server" || event.sourceEntity || event.sourceBlock || stopping) return;
       try {
@@ -22924,7 +23119,7 @@ function installCombatLogNative(state2, qualification) {
         const record = recovery.read(entry.accountId);
         if (!record || record.consequenceId !== entry.consequenceId || record.departedAt !== packet.departedAt || !packet.location || ["dimension", "x", "y", "z"].some((key4) => record.location[key4] !== packet.location[key4])) return;
         recovery.acknowledgeDepartureSafety(entry.accountId, entry.consequenceId, packet.requestId, { safe: packet.safe, claimId: packet.claimId, checkedAt: packet.checkedAt }, Date.now());
-        system13.clearRun(entry.timer);
+        system14.clearRun(entry.timer);
         safetyRequests.delete(packet.requestId);
       } catch (error) {
         state2.lastError = String(error);
@@ -22944,7 +23139,7 @@ function installCombatLogNative(state2, qualification) {
         if (!notified.has(request.consequenceId)) {
           notified.add(request.consequenceId);
           state2.online.get(request.entityId)?.player.sendMessage("\xA7e[Combat-log] Recovery is held safely for operator review: " + reason);
-          for (const player of world16.getAllPlayers()) if (player.playerPermissionLevel === PlayerPermissionLevel4.Operator) player.sendMessage("\xA7e[Combat-log review] " + request.accountId + ": " + reason);
+          for (const player of world17.getAllPlayers()) if (player.playerPermissionLevel === PlayerPermissionLevel4.Operator) player.sendMessage("\xA7e[Combat-log review] " + request.accountId + ": " + reason);
         }
         return;
       }
@@ -22959,7 +23154,7 @@ function installCombatLogNative(state2, qualification) {
       console.warn("[Combat-log] Native acknowledgement held: " + String(error));
     }
   });
-  const interval = system13.runInterval(() => {
+  const interval = system14.runInterval(() => {
     if (stopping || !state2.gateway.ready) return;
     for (const binding of state2.online.values()) try {
       const record = recovery.read(binding.account);
@@ -22977,12 +23172,12 @@ function installCombatLogNative(state2, qualification) {
   state2.stop.push(() => {
     stopping = true;
     coordinator.shutdown();
-    system13.clearRun(interval);
-    for (const entry of safetyRequests.values()) system13.clearRun(entry.timer);
+    system14.clearRun(interval);
+    for (const entry of safetyRequests.values()) system14.clearRun(entry.timer);
     safetyRequests.clear();
     departingNames.clear();
   });
-  for (const player of world16.getAllPlayers()) system13.run(() => coordinator.reconnect(player.id));
+  for (const player of world17.getAllPlayers()) system14.run(() => coordinator.reconnect(player.id));
 }
 
 // source/server-addons/economy/src/gameplay/treasury_alerts.ts
@@ -23260,7 +23455,7 @@ function spawnExecutionerParticles(viewer, location2) {
 }
 
 // source/server-addons/economy/src/gameplay/wealth_hud.ts
-import { ScriptEventSource as ScriptEventSource5, system as system14, world as world17 } from "@minecraft/server";
+import { ScriptEventSource as ScriptEventSource5, system as system15, world as world18 } from "@minecraft/server";
 var HUD_NOTICE_EVENT = "economy:hud_notice";
 
 // source/server-addons/economy/src/runtime/crown_items.ts
@@ -23271,13 +23466,10 @@ import {
 } from "@minecraft/server";
 
 // source/server-addons/economy/src/gameplay/crown_finance_adapter.ts
-import { world as world18 } from "@minecraft/server";
+import { world as world19 } from "@minecraft/server";
 
 // source/server-addons/economy/src/gameplay/bank_access.ts
 import { EquipmentSlot as EquipmentSlot2 } from "@minecraft/server";
-
-// source/server-addons/economy/src/gameplay/crown_auction_ui.ts
-import { ActionFormData as ActionFormData2, MessageFormData as MessageFormData2, ModalFormData as ModalFormData2 } from "@minecraft/server-ui";
 
 // source/server-addons/economy/src/gameplay/combat_ui.ts
 import {
@@ -23287,7 +23479,7 @@ import {
 } from "@minecraft/server-ui";
 
 // source/server-addons/economy/src/gameplay/slayer_standings.ts
-import { world as world19 } from "@minecraft/server";
+import { world as world20 } from "@minecraft/server";
 import { ActionFormData as ActionFormData3 } from "@minecraft/server-ui";
 function sanitizePlayerDisplayName(rawName, maxLength = 24) {
   if (rawName === void 0 || rawName === null) return "Unknown";
@@ -23312,7 +23504,7 @@ function sanitizePlayerDisplayName(rawName, maxLength = 24) {
 import { ActionFormData as ActionFormData5, MessageFormData as MessageFormData4 } from "@minecraft/server-ui";
 
 // source/server-addons/economy/src/gameplay/practice_return.ts
-import { world as world20 } from "@minecraft/server";
+import { world as world21 } from "@minecraft/server";
 function readPracticeEntry(player) {
   const health = player.getComponent("minecraft:health"), hunger = player.getComponent("minecraft:player.hunger"), saturation = player.getComponent("minecraft:player.saturation");
   if (!player.isValid || !health || !hunger || !saturation) throw Error("Native health and food are unavailable for practice admission");
@@ -23327,7 +23519,7 @@ function returnPracticePlayer(player, record, combat, entrance, valid2, now2) {
     if (JSON.stringify(saved) !== JSON.stringify(record) || life?.sequence !== record.lifeSequence || life.dead) throw Error("Casual return belongs to another incarnation");
   };
   current();
-  const dimension = world20.getDimension(entrance.dimension), feet = { x: Math.floor(entrance.x), y: Math.floor(entrance.y), z: Math.floor(entrance.z) }, below = dimension.getBlock({ ...feet, y: feet.y - 1 }), at2 = dimension.getBlock(feet), head = dimension.getBlock({ ...feet, y: feet.y + 1 });
+  const dimension = world21.getDimension(entrance.dimension), feet = { x: Math.floor(entrance.x), y: Math.floor(entrance.y), z: Math.floor(entrance.z) }, below = dimension.getBlock({ ...feet, y: feet.y - 1 }), at2 = dimension.getBlock(feet), head = dimension.getBlock({ ...feet, y: feet.y + 1 });
   if (!below?.isSolid || at2?.typeId !== "minecraft:air" || head?.typeId !== "minecraft:air") throw Error("The automatic arena entryway return is obstructed or unloaded");
   const health = player.getComponent("minecraft:health"), hunger = player.getComponent("minecraft:player.hunger"), saturation = player.getComponent("minecraft:player.saturation");
   if (!health || !hunger || !saturation || health.currentValue <= 0 || record.health > health.effectiveMax || record.hunger > hunger.effectiveMax || record.saturation > saturation.effectiveMax) throw Error("Native health/food cannot restore the valid entry snapshot");
@@ -23375,7 +23567,7 @@ function broadcastReward(state2, notice) {
     message = `\xA7c[RAMPAGE] ${name(state2, notice.accountId)} reached five eligible wilderness kills. Civic bounty: ${notice.amount} coins.`;
     if (notice.accountId) distributeRampageCompasses(state2, notice.accountId);
   } else message = `\xA76[${notice.kind}] ${name(state2, notice.accountId)} ${notice.kind === "BOUNTY" ? "earned" : "won"} ${notice.amount} coins${notice.targetId ? ` for defeating ${name(state2, notice.targetId)}` : ""}.${pending}`;
-  world21.sendMessage(message);
+  world22.sendMessage(message);
   const recipient = [...state2.online.values()].find((p) => p.account === notice.accountId)?.player;
   if (recipient?.isValid) {
     recipient.sendMessage(`\xA7a[Bank receipt] ${notice.paidCoins} coins credited.${pending}`);
@@ -23559,6 +23751,7 @@ function installFinancialGameplay(platform) {
     if (snapshot.status !== "healthy") throw Error(snapshot.reason);
     return snapshot.entries;
   } });
+  const baseAccess = teamBaseBridge(platform, gateway);
   const state2 = {
     platform,
     gateway,
@@ -23566,7 +23759,7 @@ function installFinancialGameplay(platform) {
     evening,
     staffReserve: createStaffReserveService(platform, gateway),
     lottery: new LotteryServices(gateway),
-    teams: new TeamService(gateway, (account2) => !state2.combat.isArenaAdmitted(account2) && !state2.combatLog?.recovery.blocksGameplay(account2) && !state2.combat.isWanted(account2, Date.now()) && !state2.combat.acceptedHunts(account2, Date.now()).length && combatTagUntil(account2) <= Date.now()),
+    teams: new TeamService(gateway, (account2) => !state2.combat.isArenaAdmitted(account2) && !state2.combatLog?.recovery.blocksGameplay(account2) && !state2.combat.isWanted(account2, Date.now()) && !state2.combat.acceptedHunts(account2, Date.now()).length && combatTagUntil(account2) <= Date.now(), baseAccess),
     combat: new CombatServices(gateway, terms),
     phoenix: new PhoenixRecovery(gateway, `phoenix_${Date.now()}_${Math.random().toString(36).slice(2)}`),
     online: /* @__PURE__ */ new Map(),
@@ -23575,7 +23768,7 @@ function installFinancialGameplay(platform) {
     stop: []
   };
   installed2 = state2;
-  state2.stop.push(() => evening.dispose());
+  state2.stop.push(baseAccess.start(), () => evening.dispose());
   if (gateway.ready) evening.tick();
   const combatEffects = new CombatEffects(gateway, new NativeCombatEffects((owner) => {
     if (!available(state2)) return;
@@ -23623,13 +23816,13 @@ function installFinancialGameplay(platform) {
       }
     }
   };
-  for (const player of world21.getAllPlayers()) online(player, false);
+  for (const player of world22.getAllPlayers()) online(player, false);
   if (available(state2)) {
     for (const match of state2.combat.matches()) if (match.state !== "GG") state2.combat.settleArena(cancelMatch(match, "Server restart before committed result", Date.now()), Date.now());
     state2.combat.settleSavedArenaOutcomes(Date.now());
   }
-  const after = world21.afterEvents;
-  const before = world21.beforeEvents;
+  const after = world22.afterEvents;
+  const before = world22.beforeEvents;
   state2.classify = (player) => {
     if (townAt(player.dimension.id, player.location)) return "PLAZA_SAFE";
     const bank = platform.engine.getBankCommission();
@@ -23807,7 +24000,7 @@ function installFinancialGameplay(platform) {
       if (forced && state2.combatLog) state2.combatLog.coordinator.acknowledge(combatLogRequest(consequence), { death: true, financial: true });
       if (attributed || !state2.combat.isWanted(target.account, now2)) {
         for (const b of state2.online.values()) cleanupPlayerBountyCompasses(b.player, { target: target.account });
-        for (const p of world21.getAllPlayers()) cleanupPlayerBountyCompasses(p, { target: target.account });
+        for (const p of world22.getAllPlayers()) cleanupPlayerBountyCompasses(p, { target: target.account });
       }
     } catch (error) {
       state2.lastError = String(error);
@@ -23856,7 +24049,7 @@ function installFinancialGameplay(platform) {
         targetBiome: sample?.biome
       }) + (sample ? ` [${Math.max(0, Math.floor((now2 - sample.time) / 1e3))}s old]` : "")) + reticle;
       try {
-        system15.sendScriptEvent(HUD_NOTICE_EVENT, JSON.stringify({ player: hunter.id, ticks: 30 }));
+        system16.sendScriptEvent(HUD_NOTICE_EVENT, JSON.stringify({ player: hunter.id, ticks: 30 }));
         hunter.onScreenDisplay.setActionBar(text);
       } catch {
       }
@@ -23884,10 +24077,10 @@ function installFinancialGameplay(platform) {
   };
   const phoenixRecoveryNotices = /* @__PURE__ */ new Set();
   const passives = new StreakPassives();
-  const interval = system15.runInterval(() => {
+  const interval = system16.runInterval(() => {
     if (!available(state2)) return;
     try {
-      notifyTreasuryOperators(world21.getAllPlayers(), platform.engine.getLedger().publicHolds.get(ROYAL_FREE_HOLD)?.coins ?? 0, Date.now());
+      notifyTreasuryOperators(world22.getAllPlayers(), platform.engine.getLedger().publicHolds.get(ROYAL_FREE_HOLD)?.coins ?? 0, Date.now());
     } catch (error) {
       console.warn(`[Treasury monitor] ${String(error)}`);
     }
@@ -23896,7 +24089,7 @@ function installFinancialGameplay(platform) {
       if (state2.weekly.launch()) {
         const refill = state2.staffReserve.tick(Date.now());
         if (refill.notice) {
-          for (const player of world21.getAllPlayers()) if (player.isValid && player.playerPermissionLevel === PlayerPermissionLevel6.Operator) player.sendMessage(`\xA7e[Treasury] ${refill.notice}`);
+          for (const player of world22.getAllPlayers()) if (player.isValid && player.playerPermissionLevel === PlayerPermissionLevel6.Operator) player.sendMessage(`\xA7e[Treasury] ${refill.notice}`);
         }
       }
       state2.combat.settleSavedArenaOutcomes(Date.now());
@@ -23907,7 +24100,7 @@ function installFinancialGameplay(platform) {
           state2.lastError = String(error);
         }
       }
-      for (const player of world21.getAllPlayers().slice(0, 256)) if (!state2.online.has(player.id)) online(player, false);
+      for (const player of world22.getAllPlayers().slice(0, 256)) if (!state2.online.has(player.id)) online(player, false);
       state2.lottery.tick(Date.now());
       state2.combat.resolvePendingDeaths();
       state2.combat.settleExpired(Date.now());
@@ -23932,7 +24125,7 @@ function installFinancialGameplay(platform) {
         const current = notice.dateKey === window.dateKey && (notice.kind === "WILDERNESS_PEACE" ? window.wildernessPeace : notice.kind === "CENTER_INVITATION" ? now2 >= window.invitationAt && !window.wildernessPeace : notice.kind === "HUNT_PAUSED" ? window.huntPaused && now2 < window.invitationAt : !window.huntPaused);
         if (!current) continue;
         const message = notice.kind === "CENTER_INVITATION" ? "\xA7eTown center: results and rewards at22:00 Chicago. Attendance is optional." : notice.kind === "WILDERNESS_PEACE" ? "\xA7aWilderness peace until00:00 Chicago. Arena matches may continue." : notice.kind === "HUNT_PAUSED" ? "\xA7eHunts pause until midnight. Ordinary wilderness PvP continues until22:00 Chicago." : "\xA7aWilderness PvP and unexpired hunts have resumed. Contract deadlines stay unchanged.";
-        for (const player of world21.getAllPlayers().slice(0, 256)) if (player.isValid) {
+        for (const player of world22.getAllPlayers().slice(0, 256)) if (player.isValid) {
           try {
             player.sendMessage(message);
             if (notice.kind === "CENTER_INVITATION") showScreenNotice(player, message);
@@ -24014,7 +24207,7 @@ function installFinancialGameplay(platform) {
       console.warn(`[ECONOMY_FINANCE] Service held: ${String(error)}`);
     }
   }, 20);
-  state2.stop.push(() => system15.clearRun(interval));
+  state2.stop.push(() => system16.clearRun(interval));
 }
 function setFinancialCombatPort(port2, classify) {
   if (!installed2) return;
@@ -24033,15 +24226,15 @@ function resetFinancialGameplayForTesting() {
 }
 
 // source/server-addons/economy/src/runtime/arena_relocation_state.ts
-import { world as world22 } from "@minecraft/server";
+import { world as world23 } from "@minecraft/server";
 var ARENA_MOVE_KEY = "bedrock_econ:arena_height_move_v1";
 var ARENA_PROCESS_NONCE = `arena_boot_${Date.now().toString(36)}_${Math.random().toString(36).slice(2)}`;
 function arenaRelocationBlocksRuntime() {
   try {
-    const raw = world22.getDynamicProperty(ARENA_MOVE_KEY);
+    const raw = world23.getDynamicProperty(ARENA_MOVE_KEY);
     if (raw === void 0) return false;
     const record = JSON.parse(String(raw));
-    return record.version !== 1 || record.phase !== "RESTART_REQUIRED" || record.bootNonce === ARENA_PROCESS_NONCE || typeof record.targetConfigurationSignature !== "string" || world22.getDynamicProperty("bedrock_econ:combat_zone") !== record.targetConfigurationSignature;
+    return record.version !== 1 || record.phase !== "RESTART_REQUIRED" || record.bootNonce === ARENA_PROCESS_NONCE || typeof record.targetConfigurationSignature !== "string" || world23.getDynamicProperty("bedrock_econ:combat_zone") !== record.targetConfigurationSignature;
   } catch {
     return true;
   }
@@ -24127,7 +24320,7 @@ var ArenaCheckpoint = class {
   withdrawn = /* @__PURE__ */ new Set();
   finishing = /* @__PURE__ */ new Map();
   isHere(player) {
-    return player.isValid && player.dimension.id === this.dimension && Math.hypot(player.location.x - this.block.x, player.location.y - this.block.y, player.location.z - this.block.z) <= 6;
+    return player.isValid && player.dimension.id === this.dimension && Math.hypot(player.location.x - this.block.x, player.location.y - this.block.y, player.location.z - this.block.z) <= 6 && (this.ports.entranceSupported?.() ?? true);
   }
   atEntrance(player) {
     return !this.disposed && this.isHere(player);
@@ -24349,8 +24542,8 @@ var ArenaCheckpoint = class {
 
 // source/server-addons/economy/src/gameplay/combat_integration.ts
 import {
-  world as world23,
-  system as system16,
+  world as world24,
+  system as system17,
   EquipmentSlot as EquipmentSlot3
 } from "@minecraft/server";
 
@@ -27100,8 +27293,8 @@ function validateCommissionedZone(config) {
 }
 function loadCommissionedZoneConfig() {
   if (arenaRelocationBlocksRuntime()) return void 0;
-  if (typeof world23.getDynamicProperty !== "function") return void 0;
-  const raw = world23.getDynamicProperty("bedrock_econ:combat_zone");
+  if (typeof world24.getDynamicProperty !== "function") return void 0;
+  const raw = world24.getDynamicProperty("bedrock_econ:combat_zone");
   if (raw === void 0) return void 0;
   if (typeof raw !== "string") {
     console.warn("[Arena commissioning] Invalid stored geometry type; arena remains disabled");
@@ -27134,7 +27327,7 @@ function findBedrockPlayer(playerId, customResolver) {
     if (custom) return custom;
   }
   try {
-    for (const p of world23.getAllPlayers()) {
+    for (const p of world24.getAllPlayers()) {
       if (p.id === playerId || activePlatform && activePlatform.account(p) === playerId) return p;
     }
   } catch {
@@ -27230,9 +27423,9 @@ function evaluateReadiness(platform, dependencies) {
   if (!financialQualified) {
     blockers.push("FINANCIAL_GATEWAY_NOT_QUALIFIED: authoritative financial root transactions and ledger qualification pending");
   }
-  const before = world23.beforeEvents;
-  const after = world23.afterEvents;
-  if (![before?.entityHurt, after?.entityHurt, after?.entityDie, after?.playerLeave, after?.playerSpawn].every((signal) => typeof signal?.subscribe === "function" && typeof signal?.unsubscribe === "function") || typeof system16.run !== "function" || typeof system16.runInterval !== "function") blockers.push("COMBAT_EVENT_CAPABILITY_MISSING");
+  const before = world24.beforeEvents;
+  const after = world24.afterEvents;
+  if (![before?.entityHurt, after?.entityHurt, after?.entityDie, after?.playerLeave, after?.playerSpawn].every((signal) => typeof signal?.subscribe === "function" && typeof signal?.unsubscribe === "function") || typeof system17.run !== "function" || typeof system17.runInterval !== "function") blockers.push("COMBAT_EVENT_CAPABILITY_MISSING");
   if (installationFailure || lifecycle?.failure) blockers.push(`COMBAT_RECOVERY_OR_INSTALLATION_FENCED: ${installationFailure ?? lifecycle?.failure}`);
   const operational = blockers.length === 0;
   return {
@@ -27259,7 +27452,7 @@ function createBedrockCombatEnvironmentPort(playerResolver) {
   return {
     isSafeArenaSpawn(location2, dimension) {
       try {
-        const dim = world23.getDimension(dimension), p = { x: Math.floor(location2.x), y: Math.floor(location2.y), z: Math.floor(location2.z) };
+        const dim = world24.getDimension(dimension), p = { x: Math.floor(location2.x), y: Math.floor(location2.y), z: Math.floor(location2.z) };
         return dim.getBlock(p)?.isAir === true && dim.getBlock({ ...p, y: p.y + 1 })?.isAir === true && dim.getBlock({ ...p, y: p.y - 1 })?.isSolid === true;
       } catch {
         return false;
@@ -27277,7 +27470,7 @@ function createBedrockCombatEnvironmentPort(playerResolver) {
       if (!p || !p.isValid) throw new Error(`Player ${playerId} unavailable for teleport`);
       if (p && p.isValid) {
         try {
-          const dim = dimensionName ? world23.getDimension(dimensionName) : p.dimension;
+          const dim = dimensionName ? world24.getDimension(dimensionName) : p.dimension;
           p.teleport(location2, { dimension: dim });
         } catch (err) {
           console.warn(`[CombatRuntime:Port] Teleport failed for ${playerId}: ${String(err)}`);
@@ -27381,7 +27574,7 @@ function createBedrockCombatEnvironmentPort(playerResolver) {
     },
     broadcastMessage(message) {
       try {
-        world23.sendMessage(message);
+        world24.sendMessage(message);
       } catch (err) {
         console.warn(`[CombatRuntime:Port] BroadcastMessage failed: ${String(err)}`);
       }
@@ -27622,12 +27815,21 @@ function getCombatRuntime() {
 function createArenaCheckpoint(zone, resolver) {
   if (!zone?.arenaCheckpoint || !zone.dimension) return void 0;
   try {
-    const block = world23.getDimension(zone.dimension).getBlock(zone.arenaCheckpoint);
-    if (!block || !block.isSolid && block.typeId !== "minecraft:bed") throw Error("Entrance checkpoint is unloaded or missing");
-    const interact = world23.beforeEvents.playerInteractWithBlock, events = system16.afterEvents.scriptEventReceive;
+    const dimension = world24.getDimension(zone.dimension), entrance = zone.arenaCheckpoint;
+    const interact = world24.beforeEvents.playerInteractWithBlock, events = system17.afterEvents.scriptEventReceive;
     let sequence = 0;
     const boot = `${Date.now().toString(36)}_${Math.random().toString(36).slice(2)}`;
     const checkpoint = new ArenaCheckpoint({
+      // A stopped town can restart with no players loading the arena. Verify
+      // its floor when a player approaches or confirms admission.
+      entranceSupported() {
+        try {
+          const block = dimension.getBlock(entrance);
+          return !!block && (block.isSolid || block.typeId === "minecraft:bed");
+        } catch {
+          return false;
+        }
+      },
       subscribeTap(callback) {
         const cleanup = [];
         const add = (signal, handler) => {
@@ -27636,8 +27838,8 @@ function createArenaCheckpoint(zone, resolver) {
         };
         try {
           add(interact, (event) => callback(event));
-          add(world23.beforeEvents.playerBreakBlock, (event) => callback(event));
-          add(world23.afterEvents.entityHitBlock, (event) => {
+          add(world24.beforeEvents.playerBreakBlock, (event) => callback(event));
+          add(world24.afterEvents.entityHitBlock, (event) => {
             if (event.damagingEntity?.typeId === "minecraft:player") callback({ player: event.damagingEntity, block: event.hitBlock, cancel: false });
           });
         } catch (error) {
@@ -27663,19 +27865,19 @@ function createArenaCheckpoint(zone, resolver) {
         return () => events.unsubscribe(handler);
       },
       send(packet) {
-        world23.getDimension(zone.dimension).runCommand("scriptevent economy:arena_respawn " + JSON.stringify(packet));
+        world24.getDimension(zone.dimension).runCommand("scriptevent economy:arena_respawn " + JSON.stringify(packet));
       },
-      schedule: (callback, ticks) => system16.runTimeout(callback, ticks),
-      clear: (handle) => system16.clearRun(handle),
+      schedule: (callback, ticks) => system17.runTimeout(callback, ticks),
+      clear: (handle) => system17.clearRun(handle),
       defer: (callback) => {
-        system16.run(callback);
+        system17.run(callback);
       },
       nonce: () => `${boot}_${++sequence}`,
       finishAcknowledged(matchId, playerId) {
         const finance = financialServices();
         if (!finance) throw Error("Arena cleanup service unavailable");
         for (const record of finance.combat.pendingArenaSpawnCleanup().filter((record2) => record2.matchId === matchId)) {
-          const bound2 = world23.getDynamicProperty(`bedrock_econ:account_binding:${record.accountId}`);
+          const bound2 = world24.getDynamicProperty(`bedrock_econ:account_binding:${record.accountId}`);
           const player = findBedrockPlayer(record.accountId, resolver);
           if (bound2 === playerId || player?.id === playerId) finance.combat.acknowledgeArenaSpawnCleanup(matchId, record.accountId, Date.now());
         }
@@ -27756,7 +27958,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
         const player = findBedrockPlayer(id2, activeDependencies?.playerResolver);
         if (player) checkpoint?.withdraw?.(updated.matchId, player.id);
       }
-      system16.run(() => {
+      system17.run(() => {
         const pending = finance2.combat.pendingPracticeReturns().find((p) => p.accountId === accountId);
         if (pending) try {
           arenaPort.returnPractice?.(pending);
@@ -27878,7 +28080,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
           const finance2 = financialServices();
           if (!finance2) throw new Error("Staging failed; financial cancellation remains held for recovery");
           finance2.combat.settleArena(cancelled, failedAt);
-          checkpoint?.finish(match.matchId, match.participants.map((p) => findBedrockPlayer(p.playerId, activeDependencies?.playerResolver)?.id ?? String(world23.getDynamicProperty(`bedrock_econ:account_binding:${p.playerId}`) ?? p.playerId)));
+          checkpoint?.finish(match.matchId, match.participants.map((p) => findBedrockPlayer(p.playerId, activeDependencies?.playerResolver)?.id ?? String(world24.getDynamicProperty(`bedrock_econ:account_binding:${p.playerId}`) ?? p.playerId)));
         }
         throw err;
       }
@@ -27901,7 +28103,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
       runtime.registerMatch(match);
       const cancelled = runtime.cancelStagingMatch(matchId, reason, Date.now());
       finance2.combat.settleArena(cancelled, Date.now());
-      checkpoint.finish(matchId, match.participants.map((p) => findBedrockPlayer(p.playerId, activeDependencies?.playerResolver)?.id ?? String(world23.getDynamicProperty(`bedrock_econ:account_binding:${p.playerId}`) ?? p.playerId)));
+      checkpoint.finish(matchId, match.participants.map((p) => findBedrockPlayer(p.playerId, activeDependencies?.playerResolver)?.id ?? String(world24.getDynamicProperty(`bedrock_econ:account_binding:${p.playerId}`) ?? p.playerId)));
     };
     const prepare = async (accountId) => {
       const player = findBedrockPlayer(accountId, activeDependencies?.playerResolver);
@@ -27946,7 +28148,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
           shown = seconds;
           checkpoint.practiceCountdown(match2.participants.filter((p) => ready.has(p.playerId) && !p.isEliminated && !p.isWithdrawn && !p.isDisconnected).map((p) => findBedrockPlayer(p.playerId, activeDependencies?.playerResolver)).filter((p) => !!p), seconds);
         }
-        await new Promise((resolve) => system16.runTimeout(resolve, 1));
+        await new Promise((resolve) => system17.runTimeout(resolve, 1));
       }
       for (const participant of current2()?.participants ?? []) if (!ready.has(participant.playerId) && !participant.isEliminated && !participant.isWithdrawn && !participant.isDisconnected) arenaPort.withdrawPractice(participant.playerId);
       const jobs = await Promise.allSettled(preparing.values());
@@ -28000,7 +28202,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
   const meleeEvidence = new MeleeEvidence();
   const pendingPhoenix = new PhoenixInterceptions(() => financialServices()?.phoenix);
   const scheduleFlush = () => {
-    system16.run(() => {
+    system17.run(() => {
       if (!current() || !isCombatSubsystemOperational()) return;
       try {
         pendingPhoenix.flush(Date.now());
@@ -28019,9 +28221,9 @@ function installCombatAndBountySubsystem(platform, dependencies) {
     signal.subscribe(guarded);
   };
   try {
-    for (const player of world23.getAllPlayers()) registerSession(player);
-    const before = world23.beforeEvents;
-    const after = world23.afterEvents;
+    for (const player of world24.getAllPlayers()) registerSession(player);
+    const before = world24.beforeEvents;
+    const after = world24.afterEvents;
     subscribe(before.entityHurt, (event) => {
       if (event.hurtEntity?.typeId !== "minecraft:player") return;
       const id2 = event.hurtEntity.id;
@@ -28030,7 +28232,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
         return;
       }
       try {
-        if (!Number.isSafeInteger(system16.currentTick) || system16.currentTick < 0) throw new Error("Invalid native resolution tick");
+        if (!Number.isSafeInteger(system17.currentTick) || system17.currentTick < 0) throw new Error("Invalid native resolution tick");
         const health = runtime.getEnvironmentPort()?.getPlayerHealth(id2);
         if (!health) throw new Error("Native post-damage health observation unavailable");
         if (pendingPhoenix.pending(id2)) {
@@ -28055,7 +28257,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
           hurtLocation: event.hurtEntity.location,
           hurtDimension: event.hurtEntity.dimension?.id,
           cancel: false,
-          resolutionTick: system16.currentTick
+          resolutionTick: system17.currentTick
         };
         inPreHurtRestrictedPhase = true;
         let result;
@@ -28067,7 +28269,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
         if (result.cancelled) event.cancel = true;
         const source = event.damageSource, attacker = source?.damagingEntity;
         if (!event.cancel && result.action.startsWith("WILDERNESS_") && source?.cause === "entityAttack" && !source.damagingProjectile && attacker?.typeId === "minecraft:player") {
-          meleeEvidence.capture(attacker.id, id2, event.damage, system16.currentTick, { onGround: attacker.isOnGround, falling: attacker.isFalling, climbing: attacker.isClimbing, inWater: attacker.isInWater, flying: attacker.isFlying, gliding: attacker.isGliding, sprinting: attacker.isSprinting, blindness: !!attacker.getEffect("blindness"), riding: !!attacker.getComponent("minecraft:riding")?.entityRidingOn, velocityY: attacker.getVelocity().y });
+          meleeEvidence.capture(attacker.id, id2, event.damage, system17.currentTick, { onGround: attacker.isOnGround, falling: attacker.isFalling, climbing: attacker.isClimbing, inWater: attacker.isInWater, flying: attacker.isFlying, gliding: attacker.isGliding, sprinting: attacker.isSprinting, blindness: !!attacker.getEffect("blindness"), riding: !!attacker.getComponent("minecraft:riding")?.entityRidingOn, velocityY: attacker.getVelocity().y });
         }
         if (result.action === "WILDERNESS_PHOENIX_INTERCEPTED") {
           if (!account2) throw Error("Phoenix owner unavailable");
@@ -28093,7 +28295,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
           attackerLocation: attacker.location,
           targetLocation: target.location,
           dimension: attacker.dimension.id,
-          isJumpCrit: meleeEvidence.consume(attacker.id, target.id, event.damage, system16.currentTick)
+          isJumpCrit: meleeEvidence.consume(attacker.id, target.id, event.damage, system17.currentTick)
         }, Date.now());
       } catch (error) {
         fail2(error);
@@ -28125,8 +28327,8 @@ function installCombatAndBountySubsystem(platform, dependencies) {
     subscribe(after.entityDie, (event) => {
       if (event.deadEntity?.typeId !== "minecraft:player" || !isCombatSubsystemOperational()) return;
       try {
-        if (runtime.handleConfirmedArenaDeath(event.deadEntity.id, system16.currentTick, Date.now())) {
-          system16.run(() => {
+        if (runtime.handleConfirmedArenaDeath(event.deadEntity.id, system17.currentTick, Date.now())) {
+          system17.run(() => {
             if (current() && isCombatSubsystemOperational()) try {
               runtime.flushConfirmedArenaDeaths();
               const finance2 = financialServices();
@@ -28143,7 +28345,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
     subscribe(after.playerSpawn, (event) => {
       if (!event.initialSpawn || !event.player?.id) return;
       const session = registerSession(event.player);
-      system16.run(() => {
+      system17.run(() => {
         if (!current() || !isCombatSubsystemOperational()) return;
         const guard = () => current() && isCombatSubsystemOperational() && sessions.get(event.player.id) === session && envPlayer(event.player.id) === session.player && session.player.isValid;
         try {
@@ -28153,7 +28355,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
         }
       });
     });
-    const boundaryGuard = system16.runInterval(() => {
+    const boundaryGuard = system17.runInterval(() => {
       if (!current() || !subscriptionsActive) return;
       try {
         runtime.enforceArenaBoundaries();
@@ -28161,8 +28363,8 @@ function installCombatAndBountySubsystem(platform, dependencies) {
         fail2(error);
       }
     }, 1);
-    subscriptionCleanup.push(() => system16.clearRun(boundaryGuard));
-    const interval = system16.runInterval(() => {
+    subscriptionCleanup.push(() => system17.clearRun(boundaryGuard));
+    const interval = system17.runInterval(() => {
       if (!current() || !isCombatSubsystemOperational()) return;
       try {
         const tickRes = runtime.tick(Date.now(), false);
@@ -28175,7 +28377,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
             if (!finance2) throw Error("Arena financial settlement service unavailable");
             finance2.combat.settleArena(settled, tickRes.timestamp);
             runtime.acknowledgeArenaResult(settled.matchId);
-            checkpoint?.finish(settled.matchId, settled.participants.map((p) => findBedrockPlayer(p.playerId, activeDependencies?.playerResolver)?.id ?? String(world23.getDynamicProperty(`bedrock_econ:account_binding:${p.playerId}`) ?? p.playerId)));
+            checkpoint?.finish(settled.matchId, settled.participants.map((p) => findBedrockPlayer(p.playerId, activeDependencies?.playerResolver)?.id ?? String(world24.getDynamicProperty(`bedrock_econ:account_binding:${p.playerId}`) ?? p.playerId)));
           } catch (err) {
             console.warn(`[ECONOMY_COMBAT] Settle arena bridge failed: ${String(err)}`);
           }
@@ -28183,7 +28385,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
         const cleanup = financialServices()?.combat.pendingArenaSpawnCleanup() ?? [];
         for (const record of cleanup) {
           const player = findBedrockPlayer(record.accountId, activeDependencies?.playerResolver);
-          const entityId = player?.id ?? world23.getDynamicProperty(`bedrock_econ:account_binding:${record.accountId}`);
+          const entityId = player?.id ?? world24.getDynamicProperty(`bedrock_econ:account_binding:${record.accountId}`);
           if (typeof entityId === "string" && entityId) checkpoint?.finish(record.matchId, [entityId]);
         }
         scheduleFlush();
@@ -28191,7 +28393,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
         fail2(err);
       }
     }, 20);
-    subscriptionCleanup.push(() => system16.clearRun(interval));
+    subscriptionCleanup.push(() => system17.clearRun(interval));
     subscriptionsActive = true;
   } catch (err) {
     fail2(err);
@@ -28227,7 +28429,7 @@ function freezeZone(zone) {
 }
 
 // source/reviews/competitive-survival-2026-10-28/arena_support_service.ts
-import { world as world26, system as system18 } from "@minecraft/server";
+import { world as world27, system as system19 } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/arena_profile.ts
 var ARENA_PROFILE = {
@@ -28511,15 +28713,15 @@ function arenaPlacementGeometry(placement) {
 }
 
 // source/server-addons/economy/src/gameplay/arena_setup_ui.ts
-import { world as world25, PlayerPermissionLevel as PlayerPermissionLevel7 } from "@minecraft/server";
+import { world as world26, PlayerPermissionLevel as PlayerPermissionLevel7 } from "@minecraft/server";
 import { ModalFormData as ModalFormData5, MessageFormData as MessageFormData6 } from "@minecraft/server-ui";
 
 // source/server-addons/economy/src/runtime/civic_structures.ts
-import { world as world24 } from "@minecraft/server";
+import { world as world25 } from "@minecraft/server";
 
 // source/server-addons/economy/src/gameplay/arena_setup_ui.ts
 function verifyPlacedArena(placement) {
-  const geometry = arenaPlacementGeometry(placement), dimension = world25.getDimension(placement.dimension);
+  const geometry = arenaPlacementGeometry(placement), dimension = world26.getDimension(placement.dimension);
   for (const anchor of ARENA_PROFILE.anchors) {
     const center = arenaPoint(placement.origin, placement.rotation, { x: anchor.x + 0.5, y: anchor.y, z: anchor.z + 0.5 });
     const point = { x: Math.floor(center.x), y: center.y, z: Math.floor(center.z) };
@@ -28529,12 +28731,12 @@ function verifyPlacedArena(placement) {
     const p = { x: Math.floor(point.x), y: Math.floor(point.y), z: Math.floor(point.z) };
     if (!dimension.getBlock(p)?.isAir || !dimension.getBlock({ ...p, y: p.y + 1 })?.isAir || !dimension.getBlock({ ...p, y: p.y - 1 })?.isSolid) throw Error("A fighter or entryway standing position is unloaded, obstructed or unsupported");
   }
-  for (const player of world25.getAllPlayers()) if (player.dimension.id === placement.dimension && player.location.x >= placement.origin.x && player.location.x < placement.origin.x + 43 && player.location.z >= placement.origin.z && player.location.z < placement.origin.z + 43 && player.location.y >= placement.origin.y && player.location.y < placement.origin.y + ARENA_PROFILE.dimensions[1]) throw Error("Everyone must leave the arena footprint before commissioning");
+  for (const player of world26.getAllPlayers()) if (player.dimension.id === placement.dimension && player.location.x >= placement.origin.x && player.location.x < placement.origin.x + 43 && player.location.z >= placement.origin.z && player.location.z < placement.origin.z + 43 && player.location.y >= placement.origin.y && player.location.y < placement.origin.y + ARENA_PROFILE.dimensions[1]) throw Error("Everyone must leave the arena footprint before commissioning");
 }
 
 // source/reviews/competitive-survival-2026-10-28/native_support.ts
-import { system as system17 } from "@minecraft/server";
-var wait2 = (ticks) => new Promise((resolve) => system17.runTimeout(resolve, ticks));
+import { system as system18 } from "@minecraft/server";
+var wait2 = (ticks) => new Promise((resolve) => system18.runTimeout(resolve, ticks));
 function assert(value, message) {
   if (!value) throw Error(message);
 }
@@ -28543,14 +28745,14 @@ function assert(value, message) {
 var KEY4 = "qualification:arena_scene";
 var ARENA_CASE_NAMES = ["ranked1v1", "ranked2v2", "casual1v1", "casual2v2", "ffa"];
 async function prepareNativeArenaScene(platform, players, receipt) {
-  const dimension = world26.getDimension("minecraft:overworld"), placement = { version: 1, dimension: dimension.id, origin: { x: 96, y: 80, z: 96 }, rotation: 0, sourceSha256: ARENA_PROFILE.sourceSha256 };
-  await world26.tickingAreaManager.createTickingArea("competitive_arena_native", { dimension, from: { x: 96, y: 64, z: 96 }, to: { x: 159, y: 111, z: 159 } });
+  const dimension = world27.getDimension("minecraft:overworld"), placement = { version: 1, dimension: dimension.id, origin: { x: 96, y: 80, z: 96 }, rotation: 0, sourceSha256: ARENA_PROFILE.sourceSha256 };
+  await world27.tickingAreaManager.createTickingArea("competitive_arena_native", { dimension, from: { x: 96, y: 64, z: 96 }, to: { x: 159, y: 111, z: 159 } });
   await wait2(3);
-  const saved = world26.getDynamicProperty(KEY4);
+  const saved = world27.getDynamicProperty(KEY4);
   if (saved === void 0) {
-    world26.structureManager.place("economy:arena_colosseum", dimension, placement.origin);
+    world27.structureManager.place("economy:arena_colosseum", dimension, placement.origin);
     await wait2(3);
-    world26.setDynamicProperty(KEY4, JSON.stringify(placement));
+    world27.setDynamicProperty(KEY4, JSON.stringify(placement));
   } else assert(saved === JSON.stringify(placement), "Existing native arena fixture belongs to another source or placement; do not remodel it");
   verifyPlacedArena(placement);
   receipt.nativeOperatorArenaSurveyPassed = true;
@@ -28605,29 +28807,29 @@ async function prepareNativeArenaScene(platform, players, receipt) {
         } catch {
         }
       };
-      system18.afterEvents.scriptEventReceive.subscribe(listener);
-      return () => system18.afterEvents.scriptEventReceive.unsubscribe(listener);
+      system19.afterEvents.scriptEventReceive.subscribe(listener);
+      return () => system19.afterEvents.scriptEventReceive.unsubscribe(listener);
     },
     send(packet) {
       dimension.runCommand("scriptevent economy:arena_respawn " + JSON.stringify(packet));
     },
-    schedule: (callback, ticks) => system18.runTimeout(callback, ticks),
-    clear: (handle) => system18.clearRun(handle),
+    schedule: (callback, ticks) => system19.runTimeout(callback, ticks),
+    clear: (handle) => system19.clearRun(handle),
     defer: (callback) => {
-      system18.run(callback);
+      system19.run(callback);
     },
     nonce: () => `qualification_arena_${Date.now()}_${++nonce}`,
     showCountdown(player, seconds) {
       const native2 = resolver(player.id);
       assert(native2?.isValid, "Native countdown participant disconnected");
-      countdowns.push({ player: player.id, seconds, tick: system18.currentTick, at: Date.now() });
+      countdowns.push({ player: player.id, seconds, tick: system19.currentTick, at: Date.now() });
       native2.onScreenDisplay.setTitle(seconds ? `Fight in ${seconds}` : "Fight!", { fadeInDuration: 0, fadeOutDuration: 0, stayDuration: 25 });
     },
     finishAcknowledged(matchId, entityId) {
       const finance = financialServices();
       assert(finance, "Native cleanup financial owner missing");
       for (const record of finance.combat.pendingArenaSpawnCleanup().filter((row) => row.matchId === matchId)) {
-        const player = resolver(record.accountId), bound2 = world26.getDynamicProperty(`bedrock_econ:account_binding:${record.accountId}`);
+        const player = resolver(record.accountId), bound2 = world27.getDynamicProperty(`bedrock_econ:account_binding:${record.accountId}`);
         if (player?.id === entityId || bound2 === entityId) finance.combat.acknowledgeArenaSpawnCleanup(matchId, record.accountId, Date.now());
       }
     }
@@ -28636,7 +28838,7 @@ async function prepareNativeArenaScene(platform, players, receipt) {
   const checkpointService = {
     prepare(matchId, entries, valid2) {
       const pending = checkpoint.prepare(matchId, entries, valid2);
-      system18.run(() => {
+      system19.run(() => {
         for (const player of entries) tap?.({ player, block: { dimension, location: checkpointBlock }, cancel: false });
       });
       return pending;
@@ -28674,13 +28876,13 @@ async function until(condition, message, milliseconds = 1e4) {
 }
 
 // source/reviews/competitive-survival-2026-10-28/arena_return_service.ts
-import { world as world28, ItemStack as ItemStack12, BlockPermutation as BlockPermutation8, EntityDamageCause as EntityDamageCause2 } from "@minecraft/server";
+import { world as world29, ItemStack as ItemStack12, BlockPermutation as BlockPermutation8, EntityDamageCause as EntityDamageCause2 } from "@minecraft/server";
 var ARENA_RETURN_KEY = "qualification:arena_pending_return";
 
 // source/reviews/competitive-survival-2026-10-28/arena_restore_service.ts
-import { world as world29 } from "@minecraft/server";
+import { world as world30 } from "@minecraft/server";
 async function verifyStoppedNativeArenaCases(platform, owner, implementation, receipt) {
-  const raw = world29.getDynamicProperty(ARENA_CASE_KEY), pendingRaw = world29.getDynamicProperty(ARENA_RETURN_KEY);
+  const raw = world30.getDynamicProperty(ARENA_CASE_KEY), pendingRaw = world30.getDynamicProperty(ARENA_RETURN_KEY);
   assert(typeof raw === "string" && typeof pendingRaw === "string", "Stopped arena cases/return checkpoints missing");
   const state2 = JSON.parse(raw), pending = JSON.parse(pendingRaw);
   assert(state2.version === 1 && state2.implementation === implementation && state2.cases.length === 5 && new Set(state2.cases.map((record) => record.name)).size === 5 && ARENA_CASE_NAMES.every((name2) => state2.cases.some((record) => record.name === name2)), "Stopped arena evidence does not cover all five formats on this implementation");
@@ -28691,7 +28893,7 @@ async function verifyStoppedNativeArenaCases(platform, owner, implementation, re
     assert(record.accounts.every((id2, index3) => combat2.profile(id2).elo === record.ratings[index3] && combat2.profile(id2).streak.currentStreak === 0 && combat2.profile(id2).streak.slayerKillsTotal === 0), "Stopped arena changed Elo or wilderness credit");
     for (const original of record.graves) {
       assert(original.witness, "Stopped arena original lacks its owner-retrieval witness");
-      const container2 = world29.getDimension(original.witness.dimension).getBlock(original.witness).getComponent("minecraft:inventory").container, item2 = container2.getItem(original.witness.slot), grave = world29.getEntity(original.id);
+      const container2 = world30.getDimension(original.witness.dimension).getBlock(original.witness).getComponent("minecraft:inventory").container, item2 = container2.getItem(original.witness.slot), grave = world30.getEntity(original.id);
       assert(item2 && displaySampleIdentity(item2) === original.identity && (!grave || !grave.isValid), "Stopped native owner retrieval lost an original or retained duplicate grave custody");
     }
     if (!record.name.startsWith("ranked")) assert(record.safeExit?.passed === true && record.safeExit?.activeCombat === true && record.safeExit?.consumedFood === 1, "Stopped arena case did not prove its native active-combat safe exit");
@@ -28700,7 +28902,7 @@ async function verifyStoppedNativeArenaCases(platform, owner, implementation, re
   assert(pending.version === 1 && platform.account(owner) === pending.account && pending.foodCount === 1, "Stopped native return owner authentication changed");
   const combat = new CombatServices(new FinancialGateway(platform.engine)), saved = combat.pendingPracticeReturns().find((record) => record.accountId === pending.account);
   assert(JSON.stringify(saved) === JSON.stringify(pending.record), "Stopped native return lost its exact entry snapshot/incarnation");
-  const witness = world29.getDimension(pending.witness.dimension).getBlock(pending.witness).getComponent("minecraft:inventory").container, target = owner.getComponent("minecraft:inventory").container;
+  const witness = world30.getDimension(pending.witness.dimension).getBlock(pending.witness).getComponent("minecraft:inventory").container, target = owner.getComponent("minecraft:inventory").container;
   assert(target.emptySlotsCount === target.size, "Restored native return fixture actor must start empty");
   for (const original of pending.items) {
     const item2 = witness.getItem(original.slot);
@@ -28711,7 +28913,7 @@ async function verifyStoppedNativeArenaCases(platform, owner, implementation, re
   owner.getComponent("minecraft:health").setCurrentValue(5);
   owner.getComponent("minecraft:player.hunger").setCurrentValue(6);
   owner.getComponent("minecraft:player.saturation").setCurrentValue(0);
-  owner.setSpawnPoint({ dimension: world29.getDimension("minecraft:overworld"), ...pending.home });
+  owner.setSpawnPoint({ dimension: world30.getDimension("minecraft:overworld"), ...pending.home });
   const placement = { version: 1, dimension: "minecraft:overworld", origin: { x: 96, y: 80, z: 96 }, rotation: 0, sourceSha256: ARENA_PROFILE.sourceSha256 }, entrance = { dimension: placement.dimension, ...arenaPlacementGeometry(placement).safePlazaSpawn };
   const scene = await prepareNativeArenaScene(platform, [owner], receipt);
   try {
@@ -28743,23 +28945,23 @@ async function verifyStoppedNativeArenaCases(platform, owner, implementation, re
 
 // source/reviews/competitive-survival-2026-10-28/arena_entry_service.ts
 function restoreArenaFormats(implementation) {
-  system20.run(async () => {
+  system21.run(async () => {
     const receipt = { probe: "competitive-integrated-v1", phase: "competitive_arena_restore", status: "FAIL", checks: {}, errors: [], clientTested: false, fixtureOnly: true, arenaImplementationSha256: implementation };
     let player;
     try {
-      const dimension = world30.getDimension("minecraft:overworld");
-      await world30.tickingAreaManager.createTickingArea("competitive_arena_restore", { dimension, from: { x: 96, y: 64, z: 96 }, to: { x: 159, y: 111, z: 159 } });
-      await world30.tickingAreaManager.createTickingArea("competitive_arena_restore_bank", { dimension, from: { x: -32, y: 60, z: -32 }, to: { x: 79, y: 127, z: 79 } });
+      const dimension = world31.getDimension("minecraft:overworld");
+      await world31.tickingAreaManager.createTickingArea("competitive_arena_restore", { dimension, from: { x: 96, y: 64, z: 96 }, to: { x: 159, y: 111, z: 159 } });
+      await world31.tickingAreaManager.createTickingArea("competitive_arena_restore_bank", { dimension, from: { x: -32, y: 60, z: -32 }, to: { x: 79, y: 127, z: 79 } });
       await wait2(3);
       configureBankLayout(BANK_LAYOUT);
-      const platform = createPlatform(), raw = world30.getDynamicProperty(ARENA_RETURN_KEY);
+      const platform = createPlatform(), raw = world31.getDynamicProperty(ARENA_RETURN_KEY);
       assert(typeof raw === "string", "Stopped native pending return is missing");
       const pending = JSON.parse(raw);
       player = gameTest.spawnSimulatedPlayer({ dimension, x: 150, y: 83, z: 110 }, "Q_ArenaRestored", GameMode2.Survival);
       await wait2(3);
       player.setDynamicProperty("bedrock_econ:account_id", pending.account);
-      world30.setDynamicProperty(`bedrock_econ:player_binding:${player.id}`, pending.account);
-      world30.setDynamicProperty(`bedrock_econ:account_binding:${pending.account}`, player.id);
+      world31.setDynamicProperty(`bedrock_econ:player_binding:${player.id}`, pending.account);
+      world31.setDynamicProperty(`bedrock_econ:account_binding:${pending.account}`, player.id);
       assert(platform.account(player) === pending.account, "Stopped native practice account reauthentication failed");
       const bank = platform.bank.getState();
       assert(bank, "Stopped arena bank is missing");
@@ -28783,4 +28985,4 @@ function restoreArenaFormats(implementation) {
 }
 
 // source/reviews/competitive-survival-2026-10-28/competitive_arena_restore.ts
-restoreArenaFormats("0dd933f5e94074e069bcfbfa09fbb516aaad1717dc037e546350ec7e1fb21f6c");
+restoreArenaFormats("813792e2359330bcb33ae416bbf65814477f814a2f66fa24930dd67e8169c3e2");

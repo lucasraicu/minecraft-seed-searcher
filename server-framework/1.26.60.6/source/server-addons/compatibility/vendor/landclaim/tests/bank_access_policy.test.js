@@ -169,6 +169,7 @@ function createFullLandClaimEnvironment() {
       ${utilsCode}
       ${dbCode}
       ${bridgeCode}
+      ${fs.readFileSync(path.join(SCRIPTS_DIR,'team-bases.js'),'utf8').replace(/^import .*;\r?$/gm,'').replace(/^export /gm,'')}
       ${protCode}
       loadAllData();
       installBankBridge();

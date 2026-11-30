@@ -84,10 +84,10 @@ export async function openTellerMenu(
         .body(`§eWelcome to the Central Bank of the SMP, §f${player.name}§e!\n\n${statusHeader}\n\n§7Exchange rate: §f1 diamond = 10 coins§7. Choose an option:`)
         .button("§aDeposit Diamonds\n§8Exchange diamonds for coins", "textures/items/diamond")
         .button("§bWithdraw Diamonds\n§8Redeem coins for diamonds", "textures/items/diamond")
-        .button("§6Activate / Replace Bank Card\n§8Free account pairing or missing card", "textures/items/paper")
+        .button("§bTransfer Coins\n§8Send to a registered player", "textures/items/gold_nugget")
         .button("§dRecover Items\n§8Retrieve quarantined goods", "textures/items/chest")
         .button("§aCollect Earnings\n§8Move pending coins to available", "textures/items/gold_ingot")
-        .button("§bTransfer Coins\n§8Send to a registered player", "textures/items/gold_nugget")
+        .button("§6Activate / Replace Bank Card\n§8Free account pairing or missing card", "textures/items/paper")
         .button("§6Crown Auction & Rewards\n§8Browse, bid, collect saved rewards", "textures/items/diamond")
         .button("§bBank Card Services\n§8Enable stalls, Item Requests & upgrades", "textures/items/paper")
         .button("§6Netherite Upgrade Template\n§8100 coins each", "textures/items/netherite_upgrade_smithing_template");
@@ -106,7 +106,7 @@ export async function openTellerMenu(
         case 1:
           reopenTeller = await handleWithdrawFlow(player, platform, accountId);
           break;
-        case 2:
+        case 5:
           reopenTeller = await handleCardIssueFlow(player, platform);
           break;
         case 4:
@@ -115,7 +115,7 @@ export async function openTellerMenu(
         case 3:
           reopenTeller = await handleRecoveryFlow(player, platform, accountId);
           break;
-        case 5:
+        case 2:
           await handleTransferFlow(player, platform, 'teller');
           break;
         case 7:

@@ -7,6 +7,8 @@
 import { world, system } from "@minecraft/server";
 import { ALL_DATA, getClaimAt, isStorageReady } from "./database.js";
 
+import { ownsBase } from "./team-bases.js";
+
 const MAX_CANDIDATES = 20;
 const MAX_TICKS = 40;
 
@@ -94,8 +96,8 @@ function startPollingIfNeeded() {
           continue;
         }
 
-        // Own claim check: owners only, not members
-        const isOwner = claim.owner === player.name;
+        // A team-owned base belongs to its current roster.
+        const isOwner = ownsBase(player,claim);
         if (!isOwner) {
           continue;
         }
@@ -146,7 +148,7 @@ export function installMilestoneBridge() {
       const claim = getClaimAt(block.location, player.dimension.id);
       if (!claim) return;
 
-      const isOwner = claim.owner === player.name;
+      const isOwner = ownsBase(player,claim);
       if (!isOwner) return;
 
       if (candidates.size >= MAX_CANDIDATES && !candidates.has(player.id)) {

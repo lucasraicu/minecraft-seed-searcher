@@ -17,7 +17,8 @@ function fixture(){
   return {engine,storage,escrow,inventory,list};
 }
 describe('Verified sale settlement, tax carry and receipts',()=>{
-  it('four 5-coin sales charge one coin total tax, persist carry and keep exact gross/net totals',()=>{
+  it('four 5-coin sales charge one coin total tax, persist carry and keep exact gross/net totals',t => {
+    t.mock.method(Date,'now',()=>Date.UTC(2026,10,30,14)); // Regular draw funding day.
     const f=fixture();const initialFund=f.engine.getLedger().monetary.lotteryPotCoins;
     for(let i=0;i<4;i++)assert.equal(f.engine.buyLot('buyer',f.list()).ok,true);
     const seller=f.engine.getAccount('seller')!;
@@ -48,7 +49,8 @@ describe('Verified sale settlement, tax carry and receipts',()=>{
     assert.equal(cold.initialize().ok,true);assert.equal(cold.getLedger().monetary.publicHeldCoins,20);
     assert.equal(cold.getAccount('seller')?.lifetimeSalesCoins,0);assert.equal(cold.getDiagnostics().invariantHolds,true);
   });
-  it('partial delivery settles earnings and tax once only after the final proven remainder is collected',()=>{
+  it('partial delivery settles earnings and tax once only after the final proven remainder is collected',t => {
+    t.mock.method(Date,'now',()=>Date.UTC(2026,10,30,14)); // Regular draw funding day.
     const f=fixture(),lot=f.list(20,3);const add=f.inventory.addItem.bind(f.inventory);
     f.inventory.addItem=(owner,item)=>{
       add(owner,{...item,amount:1});

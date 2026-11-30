@@ -1,5 +1,5 @@
 // source/reviews/competitive-survival-2026-10-28/competitive_policy_restore.ts
-import { world as world26, system as system19 } from "@minecraft/server";
+import { world as world27, system as system20 } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/competitive_qualification.ts
 var COMPETITIVE_NATIVE_PROOF_SHA256 = "f3e6dbad2a3bfe58d3268b2a4cd1e441dc016d121bafcecc8e03199010f96904";
@@ -26,10 +26,10 @@ function isNativeCompetitivePolicyQualified() {
 }
 
 // source/server-addons/economy/src/runtime/bank_setup_evidence.ts
-var BANK_SETUP_NATIVE_PROOF_SHA256 = "17faa6bae795190896e4fa164a9f89b26828690eb31460610fe6c31895cb119c";
+var BANK_SETUP_NATIVE_PROOF_SHA256 = "b683d2103839f56be9fc4503d6de90bcc042d8f4482d66fe5675b9f59e01604f";
 
 // source/server-addons/economy/src/runtime/auction_qualification.ts
-var AUCTION_NATIVE_QUALIFICATION_SHA256 = "5bfac71796e1b3c7071cdb5393fe089fe89a6ad6c320cfe4fc941ed7074d61c8";
+var AUCTION_NATIVE_QUALIFICATION_SHA256 = "a288c8912cb62cf7197b5a5b58e6c85b3fd68a1592ef148bb080a401dd4ab19a";
 function isNativeAuctionDeliveryQualified(day) {
   return AUCTION_NATIVE_QUALIFICATION_SHA256.length === 64 && Number.isSafeInteger(day) && day >= 1 && day <= 24;
 }
@@ -9166,6 +9166,12 @@ function validateTeam(value) {
     if (!["OWNER", "OFFICER", "MEMBER"].includes(member.role) || member.joinedAt < value.createdAt) throw Error("Invalid team role");
   }
   value.applications.forEach(id);
+  if (value.applicationBases !== void 0) {
+    if (!value.applicationBases || typeof value.applicationBases !== "object" || Array.isArray(value.applicationBases)) throw Error("Invalid protected-base consent");
+    for (const [applicant, serials] of Object.entries(value.applicationBases)) {
+      if (!value.applications.includes(applicant) || !Array.isArray(serials) || serials.some((serial) => !Number.isSafeInteger(serial) || serial < 1) || new Set(serials).size !== serials.length) throw Error("Invalid protected-base consent");
+    }
+  }
   if (value.disbandedAt !== void 0) {
     timestamp(value.disbandedAt);
     if (value.disbandedAt < value.createdAt || value.members.length || value.applications.length) throw Error("Invalid disbanded team");
@@ -9486,6 +9492,23 @@ var WeeklyCompetition = class {
   playerScore(weekKey, accountId) {
     return score(this.gateway.read(scoreKey("player", weekKey, accountId)), weekKey, accountId, false);
   }
+  /** Sum recorded weekly credits when the standings are opened. Historical
+   * scores retain their original team, including after a roster change. */
+  killStandings(weekKey) {
+    const players = /* @__PURE__ */ new Map(), teams = /* @__PURE__ */ new Map();
+    for (const key2 of this.gateway.engine.getLedger().publicHolds.keys()) {
+      const match = /^competition:(team|player):(\d{4}-\d{2}-\d{2}|outside):(.*)$/.exec(key2);
+      if (!match) continue;
+      const [, kind, week, subject] = match, table = kind === "team" ? teams : players;
+      const kills = week === "outside" ? this.gateway.read(key2)?.kills : score(this.gateway.read(key2), week, subject, kind === "team").kills;
+      if (kills === void 0) throw Error("Missing saved kill score");
+      const row = table.get(subject) ?? { weekly: 0, allTime: 0 };
+      row.allTime = checkedCoinSum([row.allTime, kills], "recorded kill total");
+      if (week === weekKey) row.weekly = kills;
+      table.set(subject, row);
+    }
+    return { players, teams };
+  }
   result(weekKey) {
     const result = this.gateway.read(resultKey(weekKey));
     return result ? validateResult(result, weekKey) : void 0;
@@ -9715,6 +9738,11 @@ var WeeklyCompetition = class {
     if (blocked.length) return no("RECENT_VICTIM", { until: Math.max(...blocked.map((e) => e.until)), teamId: attackerTeam?.id });
     draft.state(key2, { version: 1, victim, lastAt: now2, entries: [...active3, { attacker: killer, group, until: now2 + HOUR }] });
     const week = competitionWeek(now2), result = { eligible: true, teamPoint: false, ...attackerTeam ? { teamId: attackerTeam.id } : {} };
+    const recordLifetimeOnly = (kind, subject) => {
+      const key3 = scoreKey(kind, "outside", subject);
+      const prior = draft.data(key3);
+      draft.state(key3, { kills: checkedCoinSum([prior?.kills ?? 0, 1], "all-time wilderness kills") });
+    };
     if (now2 >= launch.firstWeekStartAt && week.open) {
       const individualKey = scoreKey("player", week.weekKey, killer), individual = score(draft.data(individualKey), week.weekKey, killer, false);
       bump(individual, killer, false);
@@ -9724,7 +9752,11 @@ var WeeklyCompetition = class {
         const teamKey = scoreKey("team", week.weekKey, attackerTeam.id), team = score(draft.data(teamKey), week.weekKey, attackerTeam.id, true);
         result.teamPoint = bump(team, killer, true);
         if (result.teamPoint) draft.state(teamKey, team);
+        else recordLifetimeOnly("team", attackerTeam.id);
       }
+    } else {
+      recordLifetimeOnly("player", killer);
+      if (attackerTeam) recordLifetimeOnly("team", attackerTeam.id);
     }
     return result;
   }
@@ -20926,7 +20958,10 @@ function verifyStoppedNativePolicyFinance(platform, receipt) {
 }
 
 // source/reviews/competitive-survival-2026-10-28/policy_world_service.ts
-import { world as world25, system as system18, GameMode, EntityDamageCause, PlayerPermissionLevel as PlayerPermissionLevel7 } from "@minecraft/server";
+import { world as world26, system as system19, GameMode, EntityDamageCause, PlayerPermissionLevel as PlayerPermissionLevel7 } from "@minecraft/server";
+
+// source/server-addons/economy/src/gameplay/crown_auction_ui.ts
+import { ActionFormData, MessageFormData, ModalFormData } from "@minecraft/server-ui";
 
 // source/server-addons/economy/src/runtime/owned_combat_effects.ts
 import { system as system12 } from "@minecraft/server";
@@ -20936,21 +20971,24 @@ var BOOT = `combat_${Date.now()}_${Math.random().toString(36).slice(2)}`;
 import { ItemStack as ItemStack8, EquipmentSlot } from "@minecraft/server";
 
 // source/server-addons/economy/src/gameplay/financial_gameplay.ts
-import { world as world22, system as system16, PlayerPermissionLevel as PlayerPermissionLevel6, ItemStack as ItemStack11, ItemLockMode } from "@minecraft/server";
+import { world as world23, system as system17, PlayerPermissionLevel as PlayerPermissionLevel6, ItemStack as ItemStack11, ItemLockMode } from "@minecraft/server";
 import { ActionFormData as ActionFormData6, ModalFormData as ModalFormData4, MessageFormData as MessageFormData5 } from "@minecraft/server-ui";
+
+// source/server-addons/economy/src/runtime/team_base_bridge.ts
+import { system as system13, world as world16 } from "@minecraft/server";
 
 // source/server-addons/economy/src/gameplay/teams_ui.ts
 import { PlayerPermissionLevel as PlayerPermissionLevel3 } from "@minecraft/server";
-import { ActionFormData, ModalFormData, MessageFormData } from "@minecraft/server-ui";
+import { ActionFormData as ActionFormData2, ModalFormData as ModalFormData2, MessageFormData as MessageFormData2 } from "@minecraft/server-ui";
 
 // source/server-addons/economy/src/runtime/weekly_cache.ts
 import { ItemStack as ItemStack9, Potions } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/staff_reserve_bank.ts
-import { world as world16, system as system13, BlockPermutation as BlockPermutation6 } from "@minecraft/server";
+import { world as world17, system as system14, BlockPermutation as BlockPermutation6 } from "@minecraft/server";
 
 // source/server-addons/economy/src/gameplay/combat_log_native.ts
-import { world as world17, system as system14, PlayerPermissionLevel as PlayerPermissionLevel4 } from "@minecraft/server";
+import { world as world18, system as system15, PlayerPermissionLevel as PlayerPermissionLevel4 } from "@minecraft/server";
 
 // source/server-addons/economy/src/gameplay/treasury_alerts.ts
 import { PlayerPermissionLevel as PlayerPermissionLevel5 } from "@minecraft/server";
@@ -20969,7 +21007,7 @@ var CARDINAL_DIRECTIONS = Object.freeze([
 ]);
 
 // source/server-addons/economy/src/gameplay/wealth_hud.ts
-import { ScriptEventSource as ScriptEventSource5, system as system15, world as world18 } from "@minecraft/server";
+import { ScriptEventSource as ScriptEventSource5, system as system16, world as world19 } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/crown_items.ts
 import {
@@ -20979,13 +21017,10 @@ import {
 } from "@minecraft/server";
 
 // source/server-addons/economy/src/gameplay/crown_finance_adapter.ts
-import { world as world19 } from "@minecraft/server";
+import { world as world20 } from "@minecraft/server";
 
 // source/server-addons/economy/src/gameplay/bank_access.ts
 import { EquipmentSlot as EquipmentSlot2 } from "@minecraft/server";
-
-// source/server-addons/economy/src/gameplay/crown_auction_ui.ts
-import { ActionFormData as ActionFormData2, MessageFormData as MessageFormData2, ModalFormData as ModalFormData2 } from "@minecraft/server-ui";
 
 // source/server-addons/economy/src/gameplay/combat_ui.ts
 import {
@@ -20995,23 +21030,23 @@ import {
 } from "@minecraft/server-ui";
 
 // source/server-addons/economy/src/gameplay/slayer_standings.ts
-import { world as world20 } from "@minecraft/server";
+import { world as world21 } from "@minecraft/server";
 import { ActionFormData as ActionFormData3 } from "@minecraft/server-ui";
 
 // source/server-addons/economy/src/gameplay/arena_modes_ui.ts
 import { ActionFormData as ActionFormData5, MessageFormData as MessageFormData4 } from "@minecraft/server-ui";
 
 // source/server-addons/economy/src/gameplay/practice_return.ts
-import { world as world21 } from "@minecraft/server";
+import { world as world22 } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/arena_relocation_state.ts
-import { world as world23 } from "@minecraft/server";
+import { world as world24 } from "@minecraft/server";
 var ARENA_PROCESS_NONCE = `arena_boot_${Date.now().toString(36)}_${Math.random().toString(36).slice(2)}`;
 
 // source/server-addons/economy/src/gameplay/combat_integration.ts
 import {
-  world as world24,
-  system as system17,
+  world as world25,
+  system as system18,
   EquipmentSlot as EquipmentSlot3
 } from "@minecraft/server";
 
@@ -21086,7 +21121,7 @@ var UNCOMMISSIONED_ZONE_CONFIG = Object.freeze({
 // source/reviews/competitive-survival-2026-10-28/policy_world_service.ts
 var KEY5 = "qualification:competitive_policy_world";
 function verifyStoppedNativePolicyWorld(platform, receipt) {
-  const raw = world25.getDynamicProperty(KEY5);
+  const raw = world26.getDynamicProperty(KEY5);
   assert(typeof raw === "string", "Stopped native producer checkpoint missing");
   const saved = JSON.parse(raw);
   assert(saved.version === 1, "Stopped producer checkpoint malformed");
@@ -21096,11 +21131,11 @@ function verifyStoppedNativePolicyWorld(platform, receipt) {
 }
 
 // source/reviews/competitive-survival-2026-10-28/competitive_policy_restore.ts
-system19.run(async () => {
+system20.run(async () => {
   const receipt = { probe: "competitive-integrated-v1", phase: "competitive_policy_restore", status: "FAIL", checks: {}, errors: [], clientTested: false, fixtureOnly: true };
   try {
-    const dimension = world26.getDimension("minecraft:overworld");
-    await world26.tickingAreaManager.createTickingArea("competitive_policy_restore", { dimension, from: { x: -32, y: 60, z: -32 }, to: { x: 79, y: 127, z: 79 } });
+    const dimension = world27.getDimension("minecraft:overworld");
+    await world27.tickingAreaManager.createTickingArea("competitive_policy_restore", { dimension, from: { x: -32, y: 60, z: -32 }, to: { x: 79, y: 127, z: 79 } });
     await wait2(3);
     configureBankLayout(BANK_LAYOUT);
     const platform = createPlatform(), bank = platform.bank.getState();

@@ -1,0 +1,45 @@
+{
+  "status": "PASS",
+  "run_id": "ad62f7e5a863",
+  "image": {
+    "name": "bedrock-verification-poc:1.26.60.6",
+    "id": "sha256:83500bb2c4b8cbd7a1a796fa3ae88b82a3e88264b3ec38973059c594328c64a2",
+    "prefix_verified": true
+  },
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "multiplayer-readiness",
+    "status": "PASS",
+    "checks": {
+      "gazeboPrompt": "\u00a76Lottery & Auctions\u00a7r\nInteract for tickets or bids",
+      "restored": {
+        "balances": true,
+        "team": true,
+        "kills": true,
+        "lottery": true,
+        "bases": true
+      }
+    },
+    "errors": []
+  },
+  "errors": [],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 18.68,
+    "cumulative_sec": 14480.2,
+    "cap_sec": 17600,
+    "exceeded": false,
+    "campaign_id": "competitive-survival-2026-10-28"
+  },
+  "staging": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/p2p-restore-12be621545",
+  "pairedBackupPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-p2p-c52e576ed3",
+  "sourceBackupManifestSha256": "8186d0e89250bd1853d7d98f592c30bacea87cad28364490d0e244720b4f4ad6",
+  "probeSha256": "5178f3e8a2ff3b7737c26379541877fe8400fd88870a225cbe6bf46bbc114c6b",
+  "pairedBackupManifestSha256": "4cc115ab7be609dd509ce85fd0cbf4598b41beebebe0b62726f9bf1a7f38041a"
+}

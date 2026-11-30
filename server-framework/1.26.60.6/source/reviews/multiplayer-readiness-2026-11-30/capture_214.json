@@ -1,0 +1,49 @@
+{
+  "status": "FAIL",
+  "run_id": "7e315c29ce01",
+  "image": {
+    "name": "bedrock-verification-poc:1.26.60.6",
+    "id": "sha256:83500bb2c4b8cbd7a1a796fa3ae88b82a3e88264b3ec38973059c594328c64a2",
+    "prefix_verified": true
+  },
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "multiplayer-readiness",
+    "status": "FAIL",
+    "checks": {
+      "gazeboPrompt": "\u00a76Lottery & Auctions\u00a7r\nInteract for tickets or bids"
+    },
+    "errors": [
+      "Error: Missing regular network player SurveyA"
+    ]
+  },
+  "errors": [
+    "Error: Missing regular network player SurveyA",
+    "Incomplete capture survey",
+    "log_fatal_pattern: [2026-11-30 18:31:22:375 ERROR]",
+    "log_fatal_pattern: [2026-11-30 18:31:22:375 ERROR] ================ TRANSPORT TYPE ERROR  ===================",
+    "log_fatal_pattern: [2026-11-30 18:31:22:375 ERROR] =======================================================",
+    "log_fatal_pattern: [2026-11-30 18:31:22:375 ERROR] For more information, please reference the included bedrock_server_how_to.html file.",
+    "log_fatal_pattern: [2026-11-30 18:31:22:375 ERROR] Players will not be able to connect to your game without NetherNet.",
+    "log_fatal_pattern: [2026-11-30 18:31:22:375 ERROR] To switch, set 'transport=nethernet' in server.properties.",
+    "log_fatal_pattern: [2026-11-30 18:31:22:375 ERROR] Your current connection type is not set to NetherNet. In this release, NetherNet is the only supported transport type."
+  ],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 45.27,
+    "cumulative_sec": 15970.86,
+    "cap_sec": 17600,
+    "exceeded": false,
+    "campaign_id": "competitive-survival-2026-10-28"
+  },
+  "staging": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/p2p-capture-df934eb8a2",
+  "pairedBackupPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-p2p-b28df07b97",
+  "sourceBackupManifestSha256": "f271e8142082ff07b8d93602eb7fce02616bbe57b413ead2e6b3c9f3e8b9c42e",
+  "probeSha256": "c36e0e66a88455ee0c1a9b835d9b8181c03c19134fbac4f0db87dc21aed38e6b"
+}

@@ -1,5 +1,5 @@
 // source/server-addons/economy/src/gameplay/civic_board_labels.ts
-import { world as world16, system as system12, TextPrimitive } from "@minecraft/server";
+import { world as world17, system as system13, TextPrimitive } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/civic_zones.ts
 import { world, system, ScriptEventSource } from "@minecraft/server";
@@ -383,6 +383,92 @@ function bountyRow(bounty, now2, wanted, mode) {
   const paused = mode === 2 ? eveningWindow(now2).huntPaused : isBountyGracePeriod(now2);
   return `${reward} coins \xB7 ${!wanted ? "Resolving" : paused ? "Hunting paused" : "Active"}
 ${active3.length ? `Next expiry: ${bountyTime(Math.min(...active3))}` : "Settlement pending"}`;
+}
+
+// source/server-addons/economy/src/gameplay/crown_auction_ui.ts
+import { ActionFormData, MessageFormData, ModalFormData } from "@minecraft/server-ui";
+
+// source/server-addons/economy/src/core/auction_calendar.ts
+var item = (id, amount = 1, enchantments) => ({ typeId: `minecraft:${id}`, amount, ...enchantments ? { enchantments } : {} });
+var CROWN_LOTS = Object.freeze([
+  { day: 1, name: "Diamond Pickaxe", delivery: "ITEMS", items: [item("diamond_pickaxe", 1, { efficiency: 4, unbreaking: 3 })] },
+  { day: 2, name: "Master Angler\u2019s Rod", delivery: "ITEMS", items: [item("fishing_rod", 1, { luck_of_the_sea: 3, lure: 3, unbreaking: 3, mending: 1 })] },
+  { day: 3, name: "The Equestrian Pack", delivery: "ITEMS", items: [item("diamond_horse_armor"), item("saddle")] },
+  { day: 4, name: "Private Vault", delivery: "ITEMS", items: [item("ender_chest", 2)] },
+  { day: 5, name: "Sniper Bow", delivery: "ITEMS", items: [item("bow", 1, { power: 4, flame: 1, infinity: 1, unbreaking: 3 })] },
+  { day: 6, name: "Enchanting Bundle", delivery: "BUNDLE", items: [item("bookshelf", 15), item("enchanting_table"), item("lapis_lazuli", 48)] },
+  { day: 7, name: "Netherite Ingot", delivery: "ITEMS", items: [item("netherite_ingot")] },
+  { day: 8, name: "Gold Reserve", delivery: "ITEMS", items: [item("gold_block", 8)] },
+  { day: 9, name: "Fortune III Book", delivery: "ITEMS", items: [item("enchanted_book", 1, { fortune: 3 })] },
+  { day: 10, name: "Feather Falling Boots", delivery: "ITEMS", items: [item("diamond_boots", 1, { feather_falling: 4, unbreaking: 3 })] },
+  { day: 11, name: "Alchemist\u2019s Bundle", delivery: "BUNDLE", items: [item("brewing_stand"), item("blaze_powder", 8), item("nether_wart", 8), item("fermented_spider_eye", 8), item("gunpowder", 8), item("glass_bottle", 16)] },
+  { day: 12, name: "Ender Cache", delivery: "ITEMS", items: [item("ender_pearl", 16), item("ender_pearl", 16)] },
+  { day: 13, name: "Totem of Undying", delivery: "ITEMS", items: [item("totem_of_undying")] },
+  { day: 14, name: "Curing Pack", delivery: "ITEMS", items: [item("golden_apple", 2), { typeId: "minecraft:splash_potion", amount: 1, potion: "weakness" }, { typeId: "minecraft:splash_potion", amount: 1, potion: "weakness" }] },
+  { day: 15, name: "Automation Bundle", delivery: "BUNDLE", items: [item("hopper", 8), item("observer", 8), item("sticky_piston", 8), item("repeater", 8), item("comparator", 8), item("redstone_block", 8)] },
+  { day: 16, name: "Silk Touch Book", delivery: "ITEMS", items: [item("enchanted_book", 1, { silk_touch: 1 })] },
+  { day: 17, name: "Tidal Striker", delivery: "ITEMS", items: [item("trident", 1, { impaling: 4, loyalty: 3, unbreaking: 3 })] },
+  { day: 18, name: "Loyal Guardian Pack", delivery: "ITEMS", items: [item("wolf_armor"), item("armadillo_scute", 32)] },
+  { day: 19, name: "Mending Book", delivery: "ITEMS", items: [item("enchanted_book", 1, { mending: 1 })] },
+  { day: 20, name: "Nether Highway", delivery: "ITEMS", items: [item("blue_ice", 64)] },
+  { day: 21, name: "Deep Diver\u2019s Helmet", delivery: "ITEMS", items: [item("diamond_helmet", 1, { respiration: 3, aqua_affinity: 1, unbreaking: 3 })] },
+  { day: 22, name: "Experience Reserve", delivery: "ITEMS", items: [item("experience_bottle", 64)] },
+  { day: 23, name: "Enchanted Golden Apple", delivery: "ITEMS", items: [item("enchanted_golden_apple")] },
+  { day: 24, name: "Champion\u2019s Blade", delivery: "ITEMS", items: [item("diamond_sword", 1, { sharpness: 5, looting: 3, unbreaking: 3, mending: 1 })] }
+]);
+function crownAuctionWindow(firstDate, day, timingPolicyVersion = 2) {
+  if (!Number.isInteger(day) || day < 1 || day > 24) throw new Error("Auction day outside 24-day calendar");
+  if (timingPolicyVersion !== 2 && timingPolicyVersion !== 3) throw Error("Unknown Crown auction timing policy");
+  const date = parseDateKey(shiftDateKey(firstDate, day - 1));
+  return {
+    startEpochMs: chicagoCivilToUtcEpoch(date.year, date.month, date.day, 0, 0).epochMs,
+    endEpochMs: chicagoCivilToUtcEpoch(date.year, date.month, date.day, timingPolicyVersion === 3 ? 22 : 21, timingPolicyVersion === 3 ? 0 : 30).epochMs,
+    settlementEpochMs: chicagoCivilToUtcEpoch(date.year, date.month, date.day, 22, 0).epochMs
+  };
+}
+function crownDayAt(firstDate, now2) {
+  const key2 = utcEpochToChicagoCivil(now2).dateKey;
+  for (let day = 1; day <= 24; day++) if (shiftDateKey(firstDate, day - 1) === key2) return day;
+  return null;
+}
+function crownMinimumBid(current) {
+  if (!Number.isSafeInteger(current) || current < 0) throw new Error("Invalid current auction bid");
+  const result = current === 0 ? 10 : current + Math.max(2, Math.ceil(current / 20));
+  if (!Number.isSafeInteger(result)) throw new Error("Auction bid overflow");
+  return result;
+}
+function validateAuctionCalendar(value) {
+  if (!value || typeof value !== "object") throw new Error("Invalid auction calendar");
+  const c = value;
+  if (typeof c.calendarId !== "string" || !/^[a-zA-Z0-9_-]{1,64}$/.test(c.calendarId) || typeof c.configuredBy !== "string" || !c.configuredBy || !Number.isSafeInteger(c.configuredAt) || c.configuredAt < 0) throw new Error("Invalid auction calendar identity");
+  parseDateKey(c.firstChicagoDate);
+  crownAuctionWindow(c.firstChicagoDate, 24);
+  return { ...c };
+}
+function validateCrownRecord(value) {
+  if (!value || typeof value !== "object") throw new Error("Invalid crown record");
+  const r = value;
+  if (typeof r.id !== "string" || !r.id || !Number.isSafeInteger(r.day) || r.day < 1 || r.day > 24) throw new Error("Invalid crown record identity");
+  if (r.recordType === "AUCTION") {
+    const a = value;
+    for (const n of [a.startEpochMs, a.scheduledEndEpochMs, a.endEpochMs, a.extensionsCount, a.revision, a.currentBid]) if (!Number.isSafeInteger(n) || n < 0) throw new Error("Invalid auction integer");
+    if (a.startEpochMs >= a.scheduledEndEpochMs || a.endEpochMs < a.scheduledEndEpochMs || a.endEpochMs > a.scheduledEndEpochMs + 9e5 || a.extensionsCount > 5 || a.endEpochMs !== a.scheduledEndEpochMs + a.extensionsCount * 18e4 || !["OPEN", "SETTLED", "NO_BIDS"].includes(a.status) || typeof a.calendarId !== "string" || !a.calendarId || a.currentBid === 0 !== (a.highBidderAccountId === null) || a.highBidderAccountId !== null && (typeof a.highBidderAccountId !== "string" || !a.highBidderAccountId)) throw new Error("Invalid auction state");
+    if (a.status !== "OPEN" && (!Number.isSafeInteger(a.settledAt) || a.settledAt < a.endEpochMs)) throw new Error("Invalid auction settlement time");
+    if (a.timingPolicyVersion !== void 0) {
+      const date = utcEpochToChicagoCivil(a.startEpochMs);
+      if (![2, 3].includes(a.timingPolicyVersion) || a.extensionsCount !== 0 || a.endEpochMs !== a.scheduledEndEpochMs || a.endEpochMs !== chicagoCivilToUtcEpoch(date.year, date.month, date.day, a.timingPolicyVersion === 3 ? 22 : 21, a.timingPolicyVersion === 3 ? 0 : 30).epochMs || a.settlementEpochMs !== chicagoCivilToUtcEpoch(date.year, date.month, date.day, 22, 0).epochMs || a.status !== "OPEN" && a.settledAt < a.settlementEpochMs) throw new Error("Invalid hard-close auction timing");
+    }
+    return { ...a };
+  }
+  if (r.recordType === "AUCTION_CLAIM") {
+    const c = value;
+    if (typeof c.auctionId !== "string" || !c.auctionId || typeof c.winnerAccountId !== "string" || !c.winnerAccountId || !Number.isSafeInteger(c.winningBidAmount) || c.winningBidAmount < 10 || !Number.isSafeInteger(c.settledAt) || c.settledAt < 0 || !["PENDING", "DELIVERY_INTENT", "CLAIMED", "BLOCKED"].includes(c.status)) throw new Error("Invalid auction claim");
+    if (c.status !== "PENDING" && (typeof c.operationId !== "string" || !c.operationId)) throw new Error("Auction claim missing operation evidence");
+    if (c.catalogVersion !== void 0 && (c.catalogVersion !== 1 || typeof c.rewardSpec !== "string" || c.rewardSpec.length > 5e3)) throw new Error("Invalid claim catalog binding");
+    if (c.status === "CLAIMED" && (!Number.isSafeInteger(c.claimedAt) || c.claimedAt < c.settledAt)) throw new Error("Invalid auction claim time");
+    return { ...c };
+  }
+  throw new Error("Unknown Crown record type");
 }
 
 // source/server-addons/economy/src/runtime/owned_combat_effects.ts
@@ -4762,89 +4848,6 @@ function validatePublicHold(value) {
   };
 }
 
-// source/server-addons/economy/src/core/auction_calendar.ts
-var item = (id, amount = 1, enchantments) => ({ typeId: `minecraft:${id}`, amount, ...enchantments ? { enchantments } : {} });
-var CROWN_LOTS = Object.freeze([
-  { day: 1, name: "Diamond Pickaxe", delivery: "ITEMS", items: [item("diamond_pickaxe", 1, { efficiency: 4, unbreaking: 3 })] },
-  { day: 2, name: "Master Angler\u2019s Rod", delivery: "ITEMS", items: [item("fishing_rod", 1, { luck_of_the_sea: 3, lure: 3, unbreaking: 3, mending: 1 })] },
-  { day: 3, name: "The Equestrian Pack", delivery: "ITEMS", items: [item("diamond_horse_armor"), item("saddle")] },
-  { day: 4, name: "Private Vault", delivery: "ITEMS", items: [item("ender_chest", 2)] },
-  { day: 5, name: "Sniper Bow", delivery: "ITEMS", items: [item("bow", 1, { power: 4, flame: 1, infinity: 1, unbreaking: 3 })] },
-  { day: 6, name: "Enchanting Bundle", delivery: "BUNDLE", items: [item("bookshelf", 15), item("enchanting_table"), item("lapis_lazuli", 48)] },
-  { day: 7, name: "Netherite Ingot", delivery: "ITEMS", items: [item("netherite_ingot")] },
-  { day: 8, name: "Gold Reserve", delivery: "ITEMS", items: [item("gold_block", 8)] },
-  { day: 9, name: "Fortune III Book", delivery: "ITEMS", items: [item("enchanted_book", 1, { fortune: 3 })] },
-  { day: 10, name: "Feather Falling Boots", delivery: "ITEMS", items: [item("diamond_boots", 1, { feather_falling: 4, unbreaking: 3 })] },
-  { day: 11, name: "Alchemist\u2019s Bundle", delivery: "BUNDLE", items: [item("brewing_stand"), item("blaze_powder", 8), item("nether_wart", 8), item("fermented_spider_eye", 8), item("gunpowder", 8), item("glass_bottle", 16)] },
-  { day: 12, name: "Ender Cache", delivery: "ITEMS", items: [item("ender_pearl", 16), item("ender_pearl", 16)] },
-  { day: 13, name: "Totem of Undying", delivery: "ITEMS", items: [item("totem_of_undying")] },
-  { day: 14, name: "Curing Pack", delivery: "ITEMS", items: [item("golden_apple", 2), { typeId: "minecraft:splash_potion", amount: 1, potion: "weakness" }, { typeId: "minecraft:splash_potion", amount: 1, potion: "weakness" }] },
-  { day: 15, name: "Automation Bundle", delivery: "BUNDLE", items: [item("hopper", 8), item("observer", 8), item("sticky_piston", 8), item("repeater", 8), item("comparator", 8), item("redstone_block", 8)] },
-  { day: 16, name: "Silk Touch Book", delivery: "ITEMS", items: [item("enchanted_book", 1, { silk_touch: 1 })] },
-  { day: 17, name: "Tidal Striker", delivery: "ITEMS", items: [item("trident", 1, { impaling: 4, loyalty: 3, unbreaking: 3 })] },
-  { day: 18, name: "Loyal Guardian Pack", delivery: "ITEMS", items: [item("wolf_armor"), item("armadillo_scute", 32)] },
-  { day: 19, name: "Mending Book", delivery: "ITEMS", items: [item("enchanted_book", 1, { mending: 1 })] },
-  { day: 20, name: "Nether Highway", delivery: "ITEMS", items: [item("blue_ice", 64)] },
-  { day: 21, name: "Deep Diver\u2019s Helmet", delivery: "ITEMS", items: [item("diamond_helmet", 1, { respiration: 3, aqua_affinity: 1, unbreaking: 3 })] },
-  { day: 22, name: "Experience Reserve", delivery: "ITEMS", items: [item("experience_bottle", 64)] },
-  { day: 23, name: "Enchanted Golden Apple", delivery: "ITEMS", items: [item("enchanted_golden_apple")] },
-  { day: 24, name: "Champion\u2019s Blade", delivery: "ITEMS", items: [item("diamond_sword", 1, { sharpness: 5, looting: 3, unbreaking: 3, mending: 1 })] }
-]);
-function crownAuctionWindow(firstDate, day, timingPolicyVersion = 2) {
-  if (!Number.isInteger(day) || day < 1 || day > 24) throw new Error("Auction day outside 24-day calendar");
-  if (timingPolicyVersion !== 2 && timingPolicyVersion !== 3) throw Error("Unknown Crown auction timing policy");
-  const date = parseDateKey(shiftDateKey(firstDate, day - 1));
-  return {
-    startEpochMs: chicagoCivilToUtcEpoch(date.year, date.month, date.day, 0, 0).epochMs,
-    endEpochMs: chicagoCivilToUtcEpoch(date.year, date.month, date.day, timingPolicyVersion === 3 ? 22 : 21, timingPolicyVersion === 3 ? 0 : 30).epochMs,
-    settlementEpochMs: chicagoCivilToUtcEpoch(date.year, date.month, date.day, 22, 0).epochMs
-  };
-}
-function crownDayAt(firstDate, now2) {
-  const key2 = utcEpochToChicagoCivil(now2).dateKey;
-  for (let day = 1; day <= 24; day++) if (shiftDateKey(firstDate, day - 1) === key2) return day;
-  return null;
-}
-function crownMinimumBid(current) {
-  if (!Number.isSafeInteger(current) || current < 0) throw new Error("Invalid current auction bid");
-  const result = current === 0 ? 10 : current + Math.max(2, Math.ceil(current / 20));
-  if (!Number.isSafeInteger(result)) throw new Error("Auction bid overflow");
-  return result;
-}
-function validateAuctionCalendar(value) {
-  if (!value || typeof value !== "object") throw new Error("Invalid auction calendar");
-  const c = value;
-  if (typeof c.calendarId !== "string" || !/^[a-zA-Z0-9_-]{1,64}$/.test(c.calendarId) || typeof c.configuredBy !== "string" || !c.configuredBy || !Number.isSafeInteger(c.configuredAt) || c.configuredAt < 0) throw new Error("Invalid auction calendar identity");
-  parseDateKey(c.firstChicagoDate);
-  crownAuctionWindow(c.firstChicagoDate, 24);
-  return { ...c };
-}
-function validateCrownRecord(value) {
-  if (!value || typeof value !== "object") throw new Error("Invalid crown record");
-  const r = value;
-  if (typeof r.id !== "string" || !r.id || !Number.isSafeInteger(r.day) || r.day < 1 || r.day > 24) throw new Error("Invalid crown record identity");
-  if (r.recordType === "AUCTION") {
-    const a = value;
-    for (const n of [a.startEpochMs, a.scheduledEndEpochMs, a.endEpochMs, a.extensionsCount, a.revision, a.currentBid]) if (!Number.isSafeInteger(n) || n < 0) throw new Error("Invalid auction integer");
-    if (a.startEpochMs >= a.scheduledEndEpochMs || a.endEpochMs < a.scheduledEndEpochMs || a.endEpochMs > a.scheduledEndEpochMs + 9e5 || a.extensionsCount > 5 || a.endEpochMs !== a.scheduledEndEpochMs + a.extensionsCount * 18e4 || !["OPEN", "SETTLED", "NO_BIDS"].includes(a.status) || typeof a.calendarId !== "string" || !a.calendarId || a.currentBid === 0 !== (a.highBidderAccountId === null) || a.highBidderAccountId !== null && (typeof a.highBidderAccountId !== "string" || !a.highBidderAccountId)) throw new Error("Invalid auction state");
-    if (a.status !== "OPEN" && (!Number.isSafeInteger(a.settledAt) || a.settledAt < a.endEpochMs)) throw new Error("Invalid auction settlement time");
-    if (a.timingPolicyVersion !== void 0) {
-      const date = utcEpochToChicagoCivil(a.startEpochMs);
-      if (![2, 3].includes(a.timingPolicyVersion) || a.extensionsCount !== 0 || a.endEpochMs !== a.scheduledEndEpochMs || a.endEpochMs !== chicagoCivilToUtcEpoch(date.year, date.month, date.day, a.timingPolicyVersion === 3 ? 22 : 21, a.timingPolicyVersion === 3 ? 0 : 30).epochMs || a.settlementEpochMs !== chicagoCivilToUtcEpoch(date.year, date.month, date.day, 22, 0).epochMs || a.status !== "OPEN" && a.settledAt < a.settlementEpochMs) throw new Error("Invalid hard-close auction timing");
-    }
-    return { ...a };
-  }
-  if (r.recordType === "AUCTION_CLAIM") {
-    const c = value;
-    if (typeof c.auctionId !== "string" || !c.auctionId || typeof c.winnerAccountId !== "string" || !c.winnerAccountId || !Number.isSafeInteger(c.winningBidAmount) || c.winningBidAmount < 10 || !Number.isSafeInteger(c.settledAt) || c.settledAt < 0 || !["PENDING", "DELIVERY_INTENT", "CLAIMED", "BLOCKED"].includes(c.status)) throw new Error("Invalid auction claim");
-    if (c.status !== "PENDING" && (typeof c.operationId !== "string" || !c.operationId)) throw new Error("Auction claim missing operation evidence");
-    if (c.catalogVersion !== void 0 && (c.catalogVersion !== 1 || typeof c.rewardSpec !== "string" || c.rewardSpec.length > 5e3)) throw new Error("Invalid claim catalog binding");
-    if (c.status === "CLAIMED" && (!Number.isSafeInteger(c.claimedAt) || c.claimedAt < c.settledAt)) throw new Error("Invalid auction claim time");
-    return { ...c };
-  }
-  throw new Error("Unknown Crown record type");
-}
-
 // source/server-addons/economy/src/core/cow_storage.ts
 var CATEGORIES = ["econ_acc", "econ_stl", "econ_lot", "econ_rec", "econ_op"];
 var ID_FIELDS = ["accountId", "stallId", "lotId", "recoveryId", "opId"];
@@ -5777,7 +5780,7 @@ function itemFingerprint(item2) {
 }
 
 // source/server-addons/economy/src/gameplay/financial_gameplay.ts
-import { world as world15, system as system11, PlayerPermissionLevel as PlayerPermissionLevel4, ItemStack as ItemStack7, ItemLockMode } from "@minecraft/server";
+import { world as world16, system as system12, PlayerPermissionLevel as PlayerPermissionLevel4, ItemStack as ItemStack7, ItemLockMode } from "@minecraft/server";
 import { ActionFormData as ActionFormData6, ModalFormData as ModalFormData4, MessageFormData as MessageFormData5 } from "@minecraft/server-ui";
 
 // source/server-addons/economy/src/core/fee_router.ts
@@ -6116,25 +6119,28 @@ function weekFromKey(weekKey) {
 var VALID_MODES = Object.freeze(["1v1", "2v2"]);
 var VALID_STAKE_TIERS = Object.freeze([5, 10, 25]);
 
+// source/server-addons/economy/src/runtime/team_base_bridge.ts
+import { system as system3, world as world2 } from "@minecraft/server";
+
 // source/server-addons/economy/src/gameplay/daily_wealth_announcements.ts
-import { world as world2, system as system3 } from "@minecraft/server";
+import { world as world3, system as system4 } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/hud_notice.ts
-import { system as system4 } from "@minecraft/server";
+import { system as system5 } from "@minecraft/server";
 var noticeUntil = /* @__PURE__ */ new Map();
 var active2 = /* @__PURE__ */ new Map();
 function reserveHudNotice(id, ticks) {
-  noticeUntil.set(id, Math.max(noticeUntil.get(id) ?? 0, system4.currentTick + ticks));
+  noticeUntil.set(id, Math.max(noticeUntil.get(id) ?? 0, system5.currentTick + ticks));
   active2.delete(id);
 }
 function showScreenNotice(player, text, ticks = 80) {
   if (!player.isValid) return;
   reserveHudNotice(player.id, ticks);
-  const token = {}, until = system4.currentTick + ticks;
+  const token = {}, until = system5.currentTick + ticks;
   active2.set(player.id, token);
   const refresh = () => {
     if (active2.get(player.id) !== token) return;
-    if (!player.isValid || system4.currentTick >= until) {
+    if (!player.isValid || system5.currentTick >= until) {
       active2.delete(player.id);
       return;
     }
@@ -6144,20 +6150,20 @@ function showScreenNotice(player, text, ticks = 80) {
       active2.delete(player.id);
       return;
     }
-    system4.runTimeout(refresh, 20);
+    system5.runTimeout(refresh, 20);
   };
   refresh();
 }
 
 // source/server-addons/economy/src/gameplay/teams_ui.ts
 import { PlayerPermissionLevel } from "@minecraft/server";
-import { ActionFormData, ModalFormData, MessageFormData } from "@minecraft/server-ui";
+import { ActionFormData as ActionFormData2, ModalFormData as ModalFormData2, MessageFormData as MessageFormData2 } from "@minecraft/server-ui";
 
 // source/server-addons/economy/src/runtime/weekly_cache.ts
 import { ItemStack as ItemStack2, Potions } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/staff_reserve_bank.ts
-import { world as world9, system as system8, BlockPermutation as BlockPermutation3 } from "@minecraft/server";
+import { world as world10, system as system9, BlockPermutation as BlockPermutation3 } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/display_sample_identity.ts
 function displaySampleIdentity(item2) {
@@ -6222,8 +6228,8 @@ function canFitCheckout(slots, deliveries, port2) {
 
 // source/server-addons/economy/src/runtime/inventory.ts
 import {
-  world as world3,
-  system as system5,
+  world as world4,
+  system as system6,
   ItemStack as ItemStack3
 } from "@minecraft/server";
 function isOrdinaryDiamond(item2) {
@@ -6241,7 +6247,7 @@ var MinecraftInventory = class {
       throw new Error("Invalid holderId: account ID must be a non-empty string");
     }
     const matching = [];
-    for (const p of world3.getAllPlayers()) {
+    for (const p of world4.getAllPlayers()) {
       if (p.getDynamicProperty("bedrock_econ:account_id") === holderId) {
         matching.push(p);
       }
@@ -6253,11 +6259,11 @@ var MinecraftInventory = class {
       throw new Error(`Duplicate players found for account ID ${holderId}`);
     }
     const player = matching[0];
-    const worldPlayerId = world3.getDynamicProperty(`bedrock_econ:account_binding:${holderId}`);
+    const worldPlayerId = world4.getDynamicProperty(`bedrock_econ:account_binding:${holderId}`);
     if (typeof worldPlayerId === "string" && worldPlayerId !== player.id) {
       throw new Error(`Conflicting world reverse binding for account ${holderId}`);
     }
-    const worldAccountId = world3.getDynamicProperty(`bedrock_econ:player_binding:${player.id}`);
+    const worldAccountId = world4.getDynamicProperty(`bedrock_econ:player_binding:${player.id}`);
     if (typeof worldAccountId === "string" && worldAccountId !== holderId) {
       throw new Error(`Conflicting world reverse binding for player ${player.id}`);
     }
@@ -6278,7 +6284,7 @@ var MinecraftInventory = class {
     const handle = item2.clone();
     this.activeBindings.set(holderId, [{
       slot,
-      tick: system5.currentTick,
+      tick: system6.currentTick,
       handle
     }]);
     return handle;
@@ -6292,7 +6298,7 @@ var MinecraftInventory = class {
       if (!Number.isSafeInteger(slot) || slot < 0 || slot >= container2.size) throw Error("Invalid component slot");
       const item2 = container2.getItem(slot);
       if (!item2) throw Error("A component slot is empty");
-      return { slot, tick: system5.currentTick, handle: item2.clone() };
+      return { slot, tick: system6.currentTick, handle: item2.clone() };
     });
     this.activeBindings.set(holderId, bindings);
     return bindings.map((b) => b.handle);
@@ -6320,7 +6326,7 @@ var MinecraftInventory = class {
     }
     const handle = first.clone();
     handle.amount = 1;
-    this.activeBindings.set(holderId, [{ slot: slots[0], tick: system5.currentTick, handle, group }]);
+    this.activeBindings.set(holderId, [{ slot: slots[0], tick: system6.currentTick, handle, group }]);
     return handle;
   }
   stockBinding(item2) {
@@ -6336,7 +6342,7 @@ var MinecraftInventory = class {
     return { identity: this.describeExactItem(item2).identity, slots: binding.group.map((entry) => ({ slot: entry.slot, count: entry.expected.amount })) };
   }
   verifyStockGroup(holderId, binding) {
-    if (binding.tick !== system5.currentTick) throw Error("Stock selection expired");
+    if (binding.tick !== system6.currentTick) throw Error("Stock selection expired");
     const container2 = this.getPlayer(holderId).getComponent("minecraft:inventory")?.container;
     if (!container2) throw Error("Inventory unavailable");
     for (const entry of binding.group ?? []) {
@@ -6520,7 +6526,7 @@ var MinecraftInventory = class {
     const inv = player.getComponent("inventory");
     if (!inv || !inv.container) return false;
     const bindings = this.activeBindings.get(holderId) ?? [];
-    for (const binding of bindings) if (binding.tick === system5.currentTick && itemMatcher(binding.handle)) {
+    for (const binding of bindings) if (binding.tick === system6.currentTick && itemMatcher(binding.handle)) {
       if (binding.group) {
         try {
           this.verifyStockGroup(holderId, binding);
@@ -6558,7 +6564,7 @@ var MinecraftInventory = class {
     } else {
       const bindings = this.activeBindings.get(holderId);
       if (!bindings?.length) return { success: false, errorReason: "NO_ACTIVE_BINDING" };
-      if (bindings.some((binding2) => binding2.tick !== system5.currentTick)) {
+      if (bindings.some((binding2) => binding2.tick !== system6.currentTick)) {
         this.activeBindings.delete(holderId);
         return { success: false, errorReason: "SELECTION_EXPIRED" };
       }
@@ -9179,7 +9185,7 @@ var BANK_LAYOUT = {
 };
 
 // source/server-addons/economy/src/runtime/bank_setup.ts
-import { world as world7, system as system6, BlockPermutation as BlockPermutation2 } from "@minecraft/server";
+import { world as world8, system as system7, BlockPermutation as BlockPermutation2 } from "@minecraft/server";
 
 // source/server-addons/economy/src/core/player_storage_columns.ts
 var TOTAL_COLUMNS = 20;
@@ -9418,10 +9424,10 @@ function validateNativeWitness(unit, witness, options) {
 }
 
 // source/server-addons/economy/src/runtime/player_columns.ts
-import { world as world5, ItemStack as ItemStack4 } from "@minecraft/server";
+import { world as world6, ItemStack as ItemStack4 } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/native_registry_store.ts
-import { world as world4 } from "@minecraft/server";
+import { world as world5 } from "@minecraft/server";
 
 // source/server-addons/economy/src/core/column_registry_codec.ts
 var MAX_BYTES = 128e3;
@@ -9482,7 +9488,7 @@ function writeRegistryRecord(port2, key2, value) {
 // source/server-addons/economy/src/runtime/native_registry_store.ts
 var port = {
   get: (key2) => {
-    const raw = world4.getDynamicProperty(key2);
+    const raw = world5.getDynamicProperty(key2);
     if (raw === void 0) return;
     if (typeof raw !== "string") throw Error("Invalid native registry property");
     return JSON.parse(raw);
@@ -9490,21 +9496,21 @@ var port = {
   set: (key2, value) => {
     const raw = JSON.stringify(value);
     if (utf8ByteLength2(raw) > 3e4) throw Error("Native registry property exceeds byte limit");
-    world4.setDynamicProperty(key2, raw);
-    if (world4.getDynamicProperty(key2) !== raw) throw Error("Native registry write could not be verified");
+    world5.setDynamicProperty(key2, raw);
+    if (world5.getDynamicProperty(key2) !== raw) throw Error("Native registry write could not be verified");
   },
-  remove: (key2) => world4.setDynamicProperty(key2, void 0)
+  remove: (key2) => world5.setDynamicProperty(key2, void 0)
 };
 var verified = /* @__PURE__ */ new Map();
 function readNativeRegistry(key2, validate) {
   let cached = verified.get(key2);
-  if (cached && ![...cached.reads].every(([property, raw]) => world4.getDynamicProperty(property) === raw)) {
+  if (cached && ![...cached.reads].every(([property, raw]) => world5.getDynamicProperty(property) === raw)) {
     verified.delete(key2);
     cached = void 0;
   }
   if (!cached) {
     const reads = /* @__PURE__ */ new Map(), value2 = readRegistryRecord({ ...port, get: (property) => {
-      const raw = world4.getDynamicProperty(property);
+      const raw = world5.getDynamicProperty(property);
       reads.set(property, raw);
       if (raw === void 0) return;
       if (typeof raw !== "string") throw Error("Invalid native registry property");
@@ -9536,14 +9542,14 @@ var pointKey = (p) => `${p.x},${p.y},${p.z}`;
 var signature = (dimension, unit) => JSON.stringify({ dimension, ...unit });
 var proofKey = (unit) => `economy:column_pair:${unit.unitId}`;
 function container(dimension, p) {
-  const block = world5.getDimension(dimension).getBlock(p);
+  const block = world6.getDimension(dimension).getBlock(p);
   if (block?.typeId !== "minecraft:chest") throw Error(`Place a normal double chest at ${pointKey(p)}`);
   const c = block.getComponent("minecraft:inventory")?.container;
   if (!c || c.size !== 54) throw Error(`The chest at ${pointKey(p)} must be a loaded 54-slot double chest`);
   return c;
 }
 function inspectPair(dimension, unit) {
-  const dimensionRef = world5.getDimension(dimension);
+  const dimensionRef = world6.getDimension(dimension);
   for (const p of [unit.a, unit.b]) {
     const block = dimensionRef.getBlock(p);
     if (block?.permutation.getState("facing_direction") !== unit.facing) throw Error("Chest facing changed");
@@ -9564,7 +9570,7 @@ var NativeColumnWitness = class {
     try {
       const [a, b] = inspectPair(dimension, unit);
       const proof2 = JSON.stringify({ status: "READY", signature: signature(dimension, unit) });
-      return { unitId: unit.unitId, loaded: true, size: a.size, halvesMatched: world5.getDynamicProperty(proofKey(unit)) === proof2 && a.emptySlotsCount === b.emptySlotsCount, emptySlotsCount: a.emptySlotsCount };
+      return { unitId: unit.unitId, loaded: true, size: a.size, halvesMatched: world6.getDynamicProperty(proofKey(unit)) === proof2 && a.emptySlotsCount === b.emptySlotsCount, emptySlotsCount: a.emptySlotsCount };
     } catch (error) {
       return { unitId: unit.unitId, loaded: false, size: 0, halvesMatched: false, emptySlotsCount: 0, error: String(error) };
     }
@@ -9572,7 +9578,7 @@ var NativeColumnWitness = class {
   commission(dimension, unit) {
     const [a, b] = inspectPair(dimension, unit);
     if (a.emptySlotsCount !== 54 || b.emptySlotsCount !== 54) throw Error("Empty both halves before registering storage");
-    const key2 = proofKey(unit), sig = signature(dimension, unit), previous = world5.getDynamicProperty(key2);
+    const key2 = proofKey(unit), sig = signature(dimension, unit), previous = world6.getDynamicProperty(key2);
     if (previous !== void 0) {
       const parsed = JSON.parse(String(previous));
       if (parsed.status === "INTENT") throw Error("An interrupted chest pairing probe needs operator inspection");
@@ -9584,15 +9590,15 @@ var NativeColumnWitness = class {
     marker.setDynamicProperty("economy:pair_probe", token);
     if (marker.getDynamicProperty("economy:pair_probe") !== token) throw Error("Pair-probe item properties unsupported");
     const intent = JSON.stringify({ status: "INTENT", signature: sig });
-    world5.setDynamicProperty(key2, intent);
-    if (world5.getDynamicProperty(key2) !== intent) throw Error("Pairing intent could not be saved");
+    world6.setDynamicProperty(key2, intent);
+    if (world6.getDynamicProperty(key2) !== intent) throw Error("Pairing intent could not be saved");
     a.setItem(0, marker);
     if (b.getItem(0)?.getDynamicProperty("economy:pair_probe") !== token) throw Error("Chest halves do not expose the same inventory");
     b.setItem(0, void 0);
     if (a.getItem(0) !== void 0 || a.emptySlotsCount !== 54 || b.emptySlotsCount !== 54) throw Error("Pair-probe removal could not be verified");
     const proof2 = JSON.stringify({ status: "READY", signature: sig });
-    world5.setDynamicProperty(key2, proof2);
-    if (world5.getDynamicProperty(key2) !== proof2) throw Error("Pairing receipt could not be verified");
+    world6.setDynamicProperty(key2, proof2);
+    if (world6.getDynamicProperty(key2) !== proof2) throw Error("Pairing receipt could not be verified");
   }
 };
 function validateSetup(registry) {
@@ -9664,7 +9670,7 @@ function registeredColumnContainer(dimension, unit) {
 }
 
 // source/server-addons/economy/src/runtime/bank_storage.ts
-import { world as world6, BlockPermutation } from "@minecraft/server";
+import { world as world7, BlockPermutation } from "@minecraft/server";
 
 // source/server-addons/economy/src/core/ports.ts
 var EscrowCapacityError = class extends Error {
@@ -10223,7 +10229,7 @@ function containerAt(dim, p) {
   return c;
 }
 function pairContainer(reg, unit) {
-  const dim = world6.getDimension(reg.dimension);
+  const dim = world7.getDimension(reg.dimension);
   const a = absolute(reg.origin, unit.a), b = absolute(reg.origin, unit.b);
   const approach = absolute(reg.origin, unit.approach);
   if (!dim.getBlock(approach)?.isAir || !dim.getBlock({ ...approach, y: approach.y + 1 })?.isAir) throw new Error("Storage approach is obstructed or unsupported");
@@ -10258,7 +10264,7 @@ function storageReady(state, pairs) {
   }
 }
 function preflightUnit(reg, unit) {
-  const dim = world6.getDimension(reg.dimension);
+  const dim = world7.getDimension(reg.dimension);
   const approach = absolute(reg.origin, unit.approach);
   if (!dim.getBlock(approach)?.isAir || !dim.getBlock({ ...approach, y: approach.y + 1 })?.isAir || !dim.getBlock({ ...approach, y: approach.y - 1 })?.isSolid) throw new Error("Storage approach is obstructed or unsupported");
   for (const rel of [unit.a, unit.b]) {
@@ -10421,14 +10427,14 @@ var absolute2 = (state, p) => ({ x: state.origin.x + p.x, y: state.origin.y + p.
 var units = (state) => BANK_SETUP_BAYS.flatMap((b) => b.units.map((unit) => ({ bay: b, unit: { ...unit, a: absolute2(state, unit.a), b: absolute2(state, unit.b) } })));
 var signature2 = (state) => computeChecksum3(JSON.stringify({ state, template: BANK_SETUP_TEMPLATE_SHA256, bays: BANK_SETUP_BAYS }));
 var legacySignature = (state) => computeChecksum3(JSON.stringify({ state, template: BANK_SETUP_TEMPLATE_SHA256, bays: BANK_SETUP_BAYS.slice(0, 20) }));
-var nextTick = () => new Promise((resolve) => system6.runTimeout(resolve, 2));
+var nextTick = () => new Promise((resolve) => system7.runTimeout(resolve, 2));
 function bound(state) {
   if (state.dimension !== "minecraft:overworld" || state.structureHash !== BANK_SETUP_TEMPLATE_SHA256) throw Error("Register the current bank template before finishing setup");
   if (![state.origin.x, state.origin.y, state.origin.z].every(Number.isSafeInteger)) throw Error("Invalid bank origin");
   for (const { unit } of units(state)) for (const p of [unit.a, unit.b]) if (p.x <= state.bounds.min.x || p.x >= state.bounds.max.x || p.z <= state.bounds.min.z || p.z >= state.bounds.max.z || p.y < state.origin.y + 6 || p.y + 1 > state.bounds.max.y) throw Error("Bay coordinates exceed protected upstairs bounds");
 }
 function readJournal(state) {
-  const raw = world7.getDynamicProperty(KEY2);
+  const raw = world8.getDynamicProperty(KEY2);
   if (raw === void 0) return;
   if (typeof raw !== "string") throw Error("Invalid bank setup journal");
   const value = JSON.parse(raw), expected = units(state);
@@ -10440,12 +10446,12 @@ function readJournal(state) {
 function save2(value) {
   const raw = JSON.stringify(value);
   if (utf8ByteLength2(raw) > 3e4) throw Error("Bank setup journal exceeds persistence limit");
-  world7.setDynamicProperty(KEY2, raw);
-  if (world7.getDynamicProperty(KEY2) !== raw) throw Error("Bank setup journal write could not be verified");
+  world8.setDynamicProperty(KEY2, raw);
+  if (world8.getDynamicProperty(KEY2) !== raw) throw Error("Bank setup journal write could not be verified");
 }
 function containers(state, unit) {
   return [unit.a, unit.b].map((p) => {
-    const block = world7.getDimension(state.dimension).getBlock(p), container2 = block?.getComponent("minecraft:inventory")?.container;
+    const block = world8.getDimension(state.dimension).getBlock(p), container2 = block?.getComponent("minecraft:inventory")?.container;
     if (block?.typeId !== "minecraft:chest" || block.permutation.getState("facing_direction") !== unit.facing || container2?.size !== 54) throw Error(`Pair ${unit.unitId} is missing, changed or not joined`);
     return container2;
   });
@@ -10466,7 +10472,7 @@ function expectedRegistry(state, current) {
 }
 function preflight(state, journal, onlyIndex) {
   bound(state);
-  const dim = world7.getDimension(state.dimension), all = units(state), cells = new Set(all.flatMap(({ unit }) => [point(unit.a), point(unit.b)]));
+  const dim = world8.getDimension(state.dimension), all = units(state), cells = new Set(all.flatMap(({ unit }) => [point(unit.a), point(unit.b)]));
   const current = readColumnSetup(state);
   if (onlyIndex === void 0) expectedRegistry(state, current);
   if (journal?.retainedPairs === 80 && (current.columns.length < 20 || current.columns.slice(0, 20).some((c) => c.units.length !== 4))) throw Error("Retained original bays no longer match their complete registry");
@@ -10513,7 +10519,7 @@ function previewFinishBankSetup(state) {
 }
 var organizedCache;
 function organizedBankSetupReady(state) {
-  const placement = JSON.stringify(state), raw = world7.getDynamicProperty(KEY2), columns = world7.getDynamicProperty("economy:column_setup");
+  const placement = JSON.stringify(state), raw = world8.getDynamicProperty(KEY2), columns = world8.getDynamicProperty("economy:column_setup");
   const paged = typeof columns === "string" && columns.includes('"pagedRegistry":1');
   if (!paged && organizedCache?.placement === placement && organizedCache.journal === raw && organizedCache.columns === columns) return organizedCache.ready;
   let ready = false;
@@ -10553,7 +10559,7 @@ async function finishBankSetup(state, port2) {
         preflight(state, journal, index);
         record.phase = "INTENT";
         save2(journal);
-        const dim = world7.getDimension(state.dimension), permutation = BlockPermutation2.resolve("minecraft:chest", { facing_direction: unit.facing });
+        const dim = world8.getDimension(state.dimension), permutation = BlockPermutation2.resolve("minecraft:chest", { facing_direction: unit.facing });
         for (const p of [unit.a, unit.b]) dim.getBlock(p).setPermutation(permutation);
         record.phase = "PLACED";
         save2(journal);
@@ -10592,10 +10598,10 @@ async function finishBankSetup(state, port2) {
 }
 
 // source/server-addons/economy/src/runtime/bank_protection_bridge.ts
-import { system as system7, ScriptEventSource as ScriptEventSource2 } from "@minecraft/server";
+import { system as system8, ScriptEventSource as ScriptEventSource2 } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/storefronts.ts
-import { world as world8 } from "@minecraft/server";
+import { world as world9 } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/storefront_layout.ts
 var STOREFRONT_OFFSETS = [{ "slotId": "left_01", "x": 4, "y": 1, "z": 16, "facing": "east" }, { "slotId": "left_02", "x": 4, "y": 1, "z": 17, "facing": "east" }, { "slotId": "left_03", "x": 4, "y": 1, "z": 18, "facing": "east" }, { "slotId": "left_04", "x": 4, "y": 1, "z": 19, "facing": "east" }, { "slotId": "left_05", "x": 4, "y": 1, "z": 20, "facing": "east" }, { "slotId": "left_06", "x": 4, "y": 1, "z": 21, "facing": "east" }, { "slotId": "left_07", "x": 4, "y": 1, "z": 22, "facing": "east" }, { "slotId": "left_08", "x": 4, "y": 1, "z": 23, "facing": "east" }, { "slotId": "left_09", "x": 4, "y": 1, "z": 24, "facing": "east" }, { "slotId": "left_10", "x": 4, "y": 1, "z": 25, "facing": "east" }, { "slotId": "right_01", "x": 30, "y": 1, "z": 16, "facing": "west" }, { "slotId": "right_02", "x": 30, "y": 1, "z": 17, "facing": "west" }, { "slotId": "right_03", "x": 30, "y": 1, "z": 18, "facing": "west" }, { "slotId": "right_04", "x": 30, "y": 1, "z": 19, "facing": "west" }, { "slotId": "right_05", "x": 30, "y": 1, "z": 20, "facing": "west" }, { "slotId": "right_06", "x": 30, "y": 1, "z": 21, "facing": "west" }, { "slotId": "right_07", "x": 30, "y": 1, "z": 22, "facing": "west" }, { "slotId": "right_08", "x": 30, "y": 1, "z": 23, "facing": "west" }, { "slotId": "right_09", "x": 30, "y": 1, "z": 24, "facing": "west" }, { "slotId": "right_10", "x": 30, "y": 1, "z": 25, "facing": "west" }, { "slotId": "island_a_west_01", "x": 10, "y": 1, "z": 18, "facing": "west" }, { "slotId": "island_a_west_02", "x": 10, "y": 1, "z": 19, "facing": "west" }, { "slotId": "island_a_west_03", "x": 10, "y": 1, "z": 20, "facing": "west" }, { "slotId": "island_a_west_04", "x": 10, "y": 1, "z": 21, "facing": "west" }, { "slotId": "island_a_west_05", "x": 10, "y": 1, "z": 22, "facing": "west" }, { "slotId": "island_a_east_01", "x": 11, "y": 1, "z": 18, "facing": "east" }, { "slotId": "island_a_east_02", "x": 11, "y": 1, "z": 19, "facing": "east" }, { "slotId": "island_a_east_03", "x": 11, "y": 1, "z": 20, "facing": "east" }, { "slotId": "island_a_east_04", "x": 11, "y": 1, "z": 21, "facing": "east" }, { "slotId": "island_a_east_05", "x": 11, "y": 1, "z": 22, "facing": "east" }, { "slotId": "island_b_west_01", "x": 23, "y": 1, "z": 18, "facing": "west" }, { "slotId": "island_b_west_02", "x": 23, "y": 1, "z": 19, "facing": "west" }, { "slotId": "island_b_west_03", "x": 23, "y": 1, "z": 20, "facing": "west" }, { "slotId": "island_b_west_04", "x": 23, "y": 1, "z": 21, "facing": "west" }, { "slotId": "island_b_west_05", "x": 23, "y": 1, "z": 22, "facing": "west" }, { "slotId": "island_b_east_01", "x": 24, "y": 1, "z": 18, "facing": "east" }, { "slotId": "island_b_east_02", "x": 24, "y": 1, "z": 19, "facing": "east" }, { "slotId": "island_b_east_03", "x": 24, "y": 1, "z": 20, "facing": "east" }, { "slotId": "island_b_east_04", "x": 24, "y": 1, "z": 21, "facing": "east" }, { "slotId": "island_b_east_05", "x": 24, "y": 1, "z": 22, "facing": "east" }];
@@ -10615,7 +10621,7 @@ function bankBound(bank) {
 }
 function read(bank) {
   bankBound(bank);
-  const raw = world8.getDynamicProperty(KEY3);
+  const raw = world9.getDynamicProperty(KEY3);
   if (raw === void 0) return { version: 1, bankSignature: stamp(bank), revision: 1, bindings: [] };
   if (typeof raw !== "string") throw Error("Invalid storefront registry");
   const value = JSON.parse(raw);
@@ -10639,7 +10645,7 @@ function inspectStorefrontSlot(bank, slotId, placed) {
   bankBound(bank);
   const slot = storefrontSlots(bank).find((s) => s.slotId === slotId);
   if (!slot) throw Error("Choose a reviewed storefront position");
-  const dimension = world8.getDimension(bank.dimension), counter = dimension.getBlock(slot.counter), shelf = dimension.getBlock(slot.shelf);
+  const dimension = world9.getDimension(bank.dimension), counter = dimension.getBlock(slot.counter), shelf = dimension.getBlock(slot.shelf);
   for (const p of [slot.counter, slot.shelf, slot.approach]) if (p.x <= bank.bounds.min.x || p.x >= bank.bounds.max.x || p.z <= bank.bounds.min.z || p.z >= bank.bounds.max.z || p.y >= bank.origin.y + 6) throw Error("Storefront position is outside the approved downstairs area");
   if (!counter || !shelf) throw Error("Load this storefront before setup");
   if (placed) {
@@ -10668,8 +10674,8 @@ function bindStorefront(bank, input, assertAuthorized, canRelink) {
   const next = { ...registry, revision: registry.revision + 1, bindings: [...registry.bindings.filter((b) => b.bayNumber !== bay.bayNumber), binding].sort((a, b) => a.bayNumber - b.bayNumber) };
   const raw = JSON.stringify(next);
   if (utf8ByteLength2(raw) > 3e4) throw Error("Storefront registry exceeds capacity");
-  world8.setDynamicProperty(KEY3, raw);
-  if (world8.getDynamicProperty(KEY3) !== raw) throw Error("Storefront link save could not be verified; inspect before retrying");
+  world9.setDynamicProperty(KEY3, raw);
+  if (world9.getDynamicProperty(KEY3) !== raw) throw Error("Storefront link save could not be verified; inspect before retrying");
   return { ...binding };
 }
 function boundStorefrontAt(bank, block) {
@@ -10765,7 +10771,7 @@ function normalizeBankFixtures(state, layout) {
 function installBankProtectionBridge() {
   if (installed) return;
   installed = true;
-  system7.afterEvents.scriptEventReceive.subscribe((event) => {
+  system8.afterEvents.scriptEventReceive.subscribe((event) => {
     if (event.id !== "economy:bank_protection_ack" || event.sourceType !== ScriptEventSource2.Server || event.sourceEntity || event.sourceBlock) return;
     try {
       const data = JSON.parse(event.message);
@@ -10840,7 +10846,7 @@ function requestBankProtection(state, createClaim = false, layout) {
   } else {
     delete record.invalidLayout;
   }
-  system7.sendScriptEvent("economy:bank_protection", JSON.stringify(payload));
+  system8.sendScriptEvent("economy:bank_protection", JSON.stringify(payload));
 }
 function bankProtectionReady(state, layout) {
   const zoneId = bankZoneId(state);
@@ -10863,7 +10869,7 @@ function bankProtectionReady(state, layout) {
 }
 
 // source/server-addons/economy/src/gameplay/combat_log_native.ts
-import { world as world10, system as system9, PlayerPermissionLevel as PlayerPermissionLevel2 } from "@minecraft/server";
+import { world as world11, system as system10, PlayerPermissionLevel as PlayerPermissionLevel2 } from "@minecraft/server";
 
 // source/server-addons/economy/src/gameplay/treasury_alerts.ts
 import { PlayerPermissionLevel as PlayerPermissionLevel3 } from "@minecraft/server";
@@ -10882,7 +10888,7 @@ var CARDINAL_DIRECTIONS = Object.freeze([
 ]);
 
 // source/server-addons/economy/src/gameplay/wealth_hud.ts
-import { ScriptEventSource as ScriptEventSource3, system as system10, world as world11 } from "@minecraft/server";
+import { ScriptEventSource as ScriptEventSource3, system as system11, world as world12 } from "@minecraft/server";
 
 // source/server-addons/economy/src/core/auction_bid_evidence.ts
 var key = (auctionId, accountId) => `crown-bidder:${auctionId}:${accountId}`;
@@ -10909,13 +10915,10 @@ import {
 } from "@minecraft/server";
 
 // source/server-addons/economy/src/gameplay/crown_finance_adapter.ts
-import { world as world12 } from "@minecraft/server";
+import { world as world13 } from "@minecraft/server";
 
 // source/server-addons/economy/src/gameplay/bank_access.ts
 import { EquipmentSlot as EquipmentSlot2 } from "@minecraft/server";
-
-// source/server-addons/economy/src/gameplay/crown_auction_ui.ts
-import { ActionFormData as ActionFormData2, MessageFormData as MessageFormData2, ModalFormData as ModalFormData2 } from "@minecraft/server-ui";
 
 // source/server-addons/economy/src/gameplay/combat_ui.ts
 import {
@@ -10925,14 +10928,14 @@ import {
 } from "@minecraft/server-ui";
 
 // source/server-addons/economy/src/gameplay/slayer_standings.ts
-import { world as world13 } from "@minecraft/server";
+import { world as world14 } from "@minecraft/server";
 import { ActionFormData as ActionFormData3 } from "@minecraft/server-ui";
 
 // source/server-addons/economy/src/gameplay/arena_modes_ui.ts
 import { ActionFormData as ActionFormData5, MessageFormData as MessageFormData4 } from "@minecraft/server-ui";
 
 // source/server-addons/economy/src/gameplay/practice_return.ts
-import { world as world14 } from "@minecraft/server";
+import { world as world15 } from "@minecraft/server";
 
 // source/server-addons/economy/src/gameplay/financial_gameplay.ts
 var installed2;
@@ -10964,7 +10967,7 @@ var CivicBoardLabelController = class {
       if (!fixture) continue;
       const viewers = players.filter((player) => player.isValid && contains(zone, player.dimension.id, player.location) && Math.hypot(player.location.x - fixture.x, player.location.y - fixture.y, player.location.z - fixture.z) <= 16);
       if (!viewers.length) continue;
-      const dimension = world16.getDimension(zone.dimension);
+      const dimension = world17.getDimension(zone.dimension);
       if (dimension.getBlock(fixture)?.typeId !== fixture.typeId) continue;
       const bounties = state?.combat.bounties() ?? [], rows = bounties.slice(0, 3).map((bounty) => `${clean(state.platform.engine.getAccount(bounty.target)?.displayName ?? "Player")} \xB7 ${bountyRow(bounty, now2, state.combat.isWanted(bounty.target, now2), state.combat.newTermsVersion)}`);
       const text = [`${BOARD_ICONS.bounty} BOUNTIES`, "PvP contracts", ...rows, ...rows.length ? [] : [state ? "No targets currently listed" : "Open for current targets"], "Tap for targets, rewards, expiry & Rules / Fees"].join("\n");
@@ -10977,7 +10980,7 @@ var CivicBoardLabelController = class {
         shape.color = { red: 1, green: 1, blue: 1, alpha: 1 };
         shape.depthTest = true;
         shape.backgroundColorOverride = { red: 0, green: 0, blue: 0, alpha: 0 };
-        world16.primitiveShapesManager.addText(shape, dimension);
+        world17.primitiveShapesManager.addText(shape, dimension);
         this.shapes.set(key2, shape);
       } else if (shape.text !== text) shape.setText(text);
       shape.visibleTo = [...viewers];
@@ -10994,7 +10997,7 @@ var CivicBoardLabelController = class {
 };
 
 // source/reviews/competitive-survival-2026-10-28/setup_usability_native.ts
-import { world as world21, ItemStack as ItemStack8 } from "@minecraft/server";
+import { world as world22, ItemStack as ItemStack8 } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/civic_catalog.ts
 var CIVIC_CATALOG = {
@@ -11726,7 +11729,7 @@ var CIVIC_CATALOG = {
 };
 
 // source/server-addons/economy/src/runtime/civic_structures.ts
-import { world as world17 } from "@minecraft/server";
+import { world as world18 } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/arena_profile.ts
 var ARENA_PROFILE = {
@@ -12029,7 +12032,7 @@ function civicPlacementZone(p) {
   return zone;
 }
 function verifyCivicPlacement(p) {
-  const profile = civicProfile(p.kind), [w, , l] = profile.dimensions, dimension = world17.getDimension("minecraft:overworld");
+  const profile = civicProfile(p.kind), [w, , l] = profile.dimensions, dimension = world18.getDimension("minecraft:overworld");
   for (const a of [...profile.anchors, ...profile.fixtures]) {
     const point2 = civicTransform(a, p.origin, p.rotation, w, l);
     if (dimension.getBlock(point2)?.typeId !== a.typeId) throw Error(`Structure landmark missing at ${point2.x},${point2.y},${point2.z}`);
@@ -12047,11 +12050,11 @@ function verifyCivicPlacement(p) {
 }
 
 // source/server-addons/economy/src/runtime/civic_relocation.ts
-import { world as world18, system as system13 } from "@minecraft/server";
+import { world as world19, system as system14 } from "@minecraft/server";
 var movable = /* @__PURE__ */ new Set(["minecraft:item", "minecraft:cow", "minecraft:pig", "minecraft:sheep", "minecraft:chicken", "minecraft:rabbit"]);
 var inFootprint = (zone, p) => p.x >= zone.min.x && p.x < zone.max.x + 1 && p.z >= zone.min.z && p.z < zone.max.z + 1;
 function placementActors(zone) {
-  return world18.getDimension(zone.dimension).getEntities({ location: zone.min, volume: { x: zone.max.x - zone.min.x + 1, y: zone.max.y - zone.min.y + 1, z: zone.max.z - zone.min.z + 1 } }).filter((entity2) => entity2.isValid);
+  return world19.getDimension(zone.dimension).getEntities({ location: zone.min, volume: { x: zone.max.x - zone.min.x + 1, y: zone.max.y - zone.min.y + 1, z: zone.max.z - zone.min.z + 1 } }).filter((entity2) => entity2.isValid);
 }
 function assertMovable(entity2) {
   if (entity2.typeId === "minecraft:falling_block") throw Error("Falling blocks must settle before placement; wait and preview again");
@@ -12062,7 +12065,7 @@ function safeRelocationTarget(zone, p, bank) {
   if (inFootprint(zone, p) || Math.abs(p.x) > 29999e3 || Math.abs(p.z) > 29999e3 || p.y < -62 || p.y > 316) return false;
   if (bank?.dimension === zone.dimension && p.x >= bank.bounds.min.x - 1 && p.x <= bank.bounds.max.x + 1 && p.z >= bank.bounds.min.z - 1 && p.z <= bank.bounds.max.z + 1) return false;
   if (civicZones().some((other) => other.kind !== "town" && other.dimension === zone.dimension && p.x >= other.min.x - 1 && p.x <= other.max.x + 1 && p.z >= other.min.z - 1 && p.z <= other.max.z + 1)) return false;
-  const dimension = world18.getDimension(zone.dimension);
+  const dimension = world19.getDimension(zone.dimension);
   for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
     const floor = dimension.getBlock({ x: Math.floor(p.x) + dx, y: p.y - 1, z: Math.floor(p.z) + dz });
     if (!floor?.isSolid || !["minecraft:grass_block", "minecraft:dirt", "minecraft:stone", "minecraft:gravel", "minecraft:sand"].includes(floor.typeId)) return false;
@@ -12075,7 +12078,7 @@ function previewCivicRelocation(zone, bank) {
   if (actors2.length > 32) throw Error("More than 32 entities need relocation; split the cleanup into reviewed batches");
   actors2.forEach(assertMovable);
   if (!actors2.length) return [];
-  const dimension = world18.getDimension(zone.dimension), targets = [];
+  const dimension = world19.getDimension(zone.dimension), targets = [];
   let inspected = 0;
   for (let ring = 4; ring <= 16 && targets.length < actors2.length; ring += 4) {
     for (let edge = 0; edge < 4 && targets.length < actors2.length; edge++) {
@@ -12110,19 +12113,22 @@ function moveCivicActor(zone, row, bank) {
   if (!actor || actor.typeId !== row.typeId) throw Error("Original entity is missing; never recreate it");
   assertMovable(actor);
   if (!safeRelocationTarget(zone, row.to, bank)) throw Error("Relocation destination changed; inspect partial relocation before continuing");
-  actor.teleport(row.to, { dimension: world18.getDimension(zone.dimension), checkForBlocks: true });
+  actor.teleport(row.to, { dimension: world19.getDimension(zone.dimension), checkForBlocks: true });
   actor.clearVelocity();
   if (!actor.isValid || actor.id !== row.id || actor.dimension.id !== zone.dimension || Math.hypot(actor.location.x - row.to.x, actor.location.y - row.to.y, actor.location.z - row.to.z) > 0.1) throw Error("Relocation result is uncertain; inspect the original entity and saved coordinates");
 }
 
 // source/server-addons/economy/src/runtime/gazebo_host.ts
-import { world as world19, system as system14, PlayerPermissionLevel as PlayerPermissionLevel5 } from "@minecraft/server";
+import { world as world20, system as system15, PlayerPermissionLevel as PlayerPermissionLevel5 } from "@minecraft/server";
+var GazeboUnloaded = class extends Error {
+};
+var HOST_LABEL = "\xA76Lottery & Auctions\xA7r\nInteract for tickets or bids";
 var KEY4 = "bedrock_econ:gazebo_host_v1";
 var PROOF = "economy:gazebo_host";
 var TYPE = "economy:lottery_host";
 var signature3 = (zone) => JSON.stringify([zone.dimension, zone.min, zone.max, zone.fixtures]);
 function gazeboHostState() {
-  const raw = world19.getDynamicProperty(KEY4);
+  const raw = world20.getDynamicProperty(KEY4);
   if (raw === void 0) return;
   const state = JSON.parse(String(raw));
   if (state.version !== 1 || state.placement?.kind !== "gazebo" || typeof state.zoneSignature !== "string" || typeof state.nonce !== "string" || !/^gazebo_host_[a-z0-9_]+$/.test(state.nonce) || !["INTENT", "READY", "HELD"].includes(state.phase) || !Array.isArray(state.retired) || state.retired.length > 8 || new Set(state.retired.map((row) => row.id)).size !== state.retired.length || state.retired.some((row) => !row || typeof row.id !== "string" || !row.id || typeof row.nonce !== "string" || !/^gazebo_host_[a-z0-9_]+$/.test(row.nonce)) || state.entityId !== void 0 && (typeof state.entityId !== "string" || !state.entityId) || state.phase === "READY" && !state.entityId) throw Error("Gazebo host recovery record is invalid");
@@ -12131,8 +12137,8 @@ function gazeboHostState() {
 }
 function save3(state) {
   const raw = JSON.stringify(state);
-  world19.setDynamicProperty(KEY4, raw);
-  if (world19.getDynamicProperty(KEY4) !== raw) throw Error("Gazebo host save could not be verified; inspect before retrying");
+  world20.setDynamicProperty(KEY4, raw);
+  if (world20.getDynamicProperty(KEY4) !== raw) throw Error("Gazebo host save could not be verified; inspect before retrying");
 }
 function registeredZone(p) {
   const expected = civicPlacementZone(p), zone = civicZones().find((z) => z.kind === "gazebo");
@@ -12144,17 +12150,23 @@ function gazeboHostPoints(p) {
   return { point: { x: block.x + 0.5, y: block.y, z: block.z + 0.5 }, approach: { x: approach.x + 0.5, y: approach.y, z: approach.z + 0.5 } };
 }
 function verifyFloor(p) {
-  const zone = registeredZone(p), dimension = world19.getDimension(zone.dimension);
+  const zone = registeredZone(p), dimension = world20.getDimension(zone.dimension);
   for (const position of Object.values(gazeboHostPoints(p))) {
-    if (!contains(zone, zone.dimension, position) || dimension.getBlock({ ...position, y: position.y - 1 })?.typeId !== CIVIC_CATALOG.gazebo.host.support) throw Error("Load and restore the reviewed host floor and approach");
-    for (let y = 0; y < 3; y++) if (!dimension.getBlock({ ...position, y: position.y + y })?.isAir) throw Error("Keep the host position and its approach clear above the floor");
+    const floor = dimension.getBlock({ ...position, y: position.y - 1 });
+    if (!floor) throw new GazeboUnloaded("Gazebo chunk is unloaded");
+    if (!contains(zone, zone.dimension, position) || floor.typeId !== CIVIC_CATALOG.gazebo.host.support) throw Error("Load and restore the reviewed host floor and approach");
+    for (let y = 0; y < 3; y++) {
+      const block = dimension.getBlock({ ...position, y: position.y + y });
+      if (!block) throw new GazeboUnloaded("Gazebo chunk is unloaded");
+      if (!block.isAir) throw Error("Keep the host position and its approach clear above the floor");
+    }
   }
 }
-var actors = (zone) => world19.getDimension(zone.dimension).getEntities({ type: TYPE });
+var actors = (zone) => world20.getDimension(zone.dimension).getEntities({ type: TYPE });
 function entity(id) {
   if (!id) return;
   try {
-    const value = world19.getEntity(id);
+    const value = world20.getEntity(id);
     return value?.isValid ? value : void 0;
   } catch {
     return;
@@ -12193,26 +12205,31 @@ function reconcileGazeboHost() {
     if (unknown.length) throw Error("Another lottery host is in the gazebo; inspect it before creating or replacing one");
     if (!host) {
       if (state.phase !== "INTENT") throw Error("Saved host is missing or unloaded. Load the gazebo and explicitly review replacement");
-      host = world19.getDimension(zone.dimension).spawnEntity(TYPE, gazeboHostPoints(state.placement).point);
+      host = world20.getDimension(zone.dimension).spawnEntity(TYPE, gazeboHostPoints(state.placement).point);
       host.setDynamicProperty(PROOF, state.nonce);
       host.addTag("economy:gazebo_host");
       if (!proof(host, state.nonce)) throw Error("Spawn identity could not be verified");
     }
     const { point: point2, approach } = gazeboHostPoints(state.placement);
-    host.teleport(point2, { dimension: world19.getDimension(zone.dimension), checkForBlocks: true, rotation: { x: 0, y: Math.atan2(-(approach.x - point2.x), approach.z - point2.z) * 180 / Math.PI } });
-    host.clearVelocity();
-    host.nameTag = "Lottery & Auctions";
-    state.entityId = host.id;
-    state.phase = "READY";
-    delete state.reason;
-    save3(state);
+    if (host.dimension.id !== zone.dimension || Math.hypot(host.location.x - point2.x, host.location.y - point2.y, host.location.z - point2.z) > 0.01 || host.nameTag !== HOST_LABEL) host.teleport(point2, { dimension: world20.getDimension(zone.dimension), checkForBlocks: true, rotation: { x: 0, y: Math.atan2(-(approach.x - point2.x), approach.z - point2.z) * 180 / Math.PI } });
+    if (host.nameTag !== HOST_LABEL) host.nameTag = HOST_LABEL;
+    if (state.entityId !== host.id || state.phase !== "READY" || state.reason) {
+      state.entityId = host.id;
+      state.phase = "READY";
+      delete state.reason;
+      save3(state);
+    }
     return host;
   } catch (error) {
-    state.phase = "HELD";
-    state.reason = String(error).slice(0, 300);
-    try {
-      save3(state);
-    } catch {
+    if (error instanceof GazeboUnloaded || error instanceof Error && error.name === "LocationInUnloadedChunkError") return;
+    const reason = String(error).slice(0, 300);
+    if (state.phase !== "HELD" || state.reason !== reason) {
+      state.phase = "HELD";
+      state.reason = reason;
+      try {
+        save3(state);
+      } catch {
+      }
     }
     throw error;
   }
@@ -12249,10 +12266,10 @@ function gazeboHostAnchor(target) {
 }
 
 // source/reviews/competitive-survival-2026-10-28/native_support.ts
-import { system as system15 } from "@minecraft/server";
+import { system as system16 } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/storage.ts
-import { world as world20 } from "@minecraft/server";
+import { world as world21 } from "@minecraft/server";
 var WorldStoragePort = class _WorldStoragePort {
   static PREFIX = "bedrock_econ:shard:";
   static INDEX_KEY = "bedrock_econ:shard_index";
@@ -12287,7 +12304,7 @@ var WorldStoragePort = class _WorldStoragePort {
     }
   }
   getIndex() {
-    const raw = world20.getDynamicProperty(_WorldStoragePort.INDEX_KEY);
+    const raw = world21.getDynamicProperty(_WorldStoragePort.INDEX_KEY);
     if (raw === void 0 || raw === null) return [];
     if (typeof raw !== "string") {
       throw new Error(`Corrupted index property for ${_WorldStoragePort.INDEX_KEY}`);
@@ -12311,15 +12328,15 @@ var WorldStoragePort = class _WorldStoragePort {
     if (bytes > _WorldStoragePort.MAX_SHARD_BYTES) {
       throw new Error(`Shard index exceeds ${_WorldStoragePort.MAX_SHARD_BYTES} byte limit (${bytes} bytes)`);
     }
-    world20.setDynamicProperty(_WorldStoragePort.INDEX_KEY, serialized);
+    world21.setDynamicProperty(_WorldStoragePort.INDEX_KEY, serialized);
   }
   /** Bedrock already persists and enumerates property names. A single JSON
    * duplicate of all COW keys hits30KB long before the ledger itself is full.
    * Legacy indexes are validated before adopting native enumeration, not erased. */
   nativeIndexAvailable() {
-    const mode = world20.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY);
+    const mode = world21.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY);
     if (mode !== void 0 && mode !== "native-v1") throw new Error("Unsupported storage index mode");
-    const available = typeof world20.getDynamicPropertyIds === "function";
+    const available = typeof world21.getDynamicPropertyIds === "function";
     if (mode === "native-v1") {
       if (!available) throw new Error("Native storage enumeration is required for this world");
       return true;
@@ -12328,12 +12345,12 @@ var WorldStoragePort = class _WorldStoragePort {
     return available;
   }
   publishNativeIndexMode() {
-    if (world20.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY) === "native-v1") return;
-    world20.setDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY, "native-v1");
-    if (world20.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY) !== "native-v1") throw new Error("Storage index mode publication unverified");
+    if (world21.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY) === "native-v1") return;
+    world21.setDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY, "native-v1");
+    if (world21.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY) !== "native-v1") throw new Error("Storage index mode publication unverified");
   }
   nativeKeys() {
-    const ids = world20.getDynamicPropertyIds();
+    const ids = world21.getDynamicPropertyIds();
     if (!Array.isArray(ids) || ids.some((id) => typeof id !== "string" || !id || id.includes("\0")) || new Set(ids).size !== ids.length) throw new Error("Invalid native storage property enumeration");
     return ids.filter((id) => id.startsWith(_WorldStoragePort.PREFIX)).map((id) => {
       const key2 = id.slice(_WorldStoragePort.PREFIX.length);
@@ -12344,7 +12361,7 @@ var WorldStoragePort = class _WorldStoragePort {
   loadShard(key2) {
     this.validateKey(key2);
     this.nativeIndexAvailable();
-    const val = world20.getDynamicProperty(_WorldStoragePort.PREFIX + key2);
+    const val = world21.getDynamicProperty(_WorldStoragePort.PREFIX + key2);
     if (val === void 0) return null;
     if (typeof val !== "string") throw new Error(`Corrupted non-string shard '${key2}'`);
     return val;
@@ -12360,7 +12377,7 @@ var WorldStoragePort = class _WorldStoragePort {
     }
     if (this.nativeIndexAvailable()) {
       this.publishNativeIndexMode();
-      world20.setDynamicProperty(_WorldStoragePort.PREFIX + key2, data);
+      world21.setDynamicProperty(_WorldStoragePort.PREFIX + key2, data);
       return;
     }
     const index = this.getIndex();
@@ -12370,7 +12387,7 @@ var WorldStoragePort = class _WorldStoragePort {
         throw new Error("Shard index capacity exhausted before write");
       }
     }
-    world20.setDynamicProperty(_WorldStoragePort.PREFIX + key2, data);
+    world21.setDynamicProperty(_WorldStoragePort.PREFIX + key2, data);
     if (!this.getIndex().includes(key2)) {
       this.saveIndex(index);
     }
@@ -12379,11 +12396,11 @@ var WorldStoragePort = class _WorldStoragePort {
     this.validateKey(key2);
     if (this.nativeIndexAvailable()) {
       this.publishNativeIndexMode();
-      world20.setDynamicProperty(_WorldStoragePort.PREFIX + key2, void 0);
+      world21.setDynamicProperty(_WorldStoragePort.PREFIX + key2, void 0);
       return;
     }
     const index = this.getIndex();
-    world20.setDynamicProperty(_WorldStoragePort.PREFIX + key2, void 0);
+    world21.setDynamicProperty(_WorldStoragePort.PREFIX + key2, void 0);
     if (index.includes(key2)) {
       const updated = index.filter((k) => k !== key2);
       this.saveIndex(updated);
@@ -12402,14 +12419,14 @@ var WorldStoragePort = class _WorldStoragePort {
 };
 
 // source/reviews/competitive-survival-2026-10-28/native_support.ts
-var wait = (ticks) => new Promise((resolve) => system15.runTimeout(resolve, ticks));
+var wait = (ticks) => new Promise((resolve) => system16.runTimeout(resolve, ticks));
 function assert(value, message) {
   if (!value) throw Error(message);
 }
 
 // source/reviews/competitive-survival-2026-10-28/setup_usability_native.ts
 async function qualifySetupUsability(platform, player, receipt) {
-  const dimension = world21.getDimension("minecraft:overworld"), placement = { kind: "gazebo", origin: { x: 48, y: 80, z: 48 }, rotation: 0 }, zone = civicPlacementZone(placement);
+  const dimension = world22.getDimension("minecraft:overworld"), placement = { kind: "gazebo", origin: { x: 48, y: 80, z: 48 }, rotation: 0 }, zone = civicPlacementZone(placement);
   for (let x = 53; x <= 57; x++) for (let z = 53; z <= 57; z++) dimension.getBlock({ x, y: 80, z }).setType("minecraft:stone");
   const cow = dimension.spawnEntity("minecraft:cow", { x: 54.5, y: 81, z: 54.5 }), item2 = dimension.spawnItem(new ItemStack8("minecraft:diamond", 7), { x: 56.5, y: 81, z: 55.5 }), ids = [cow.id, item2.id];
   const rows = previewCivicRelocation(zone, platform.bank.getState());
@@ -12425,14 +12442,14 @@ async function qualifySetupUsability(platform, player, receipt) {
   const stack = item2.getComponent("minecraft:item")?.itemStack;
   assert(stack?.typeId === "minecraft:diamond" && stack.amount === 7, "Native relocation changed the dropped original stack");
   receipt.checks.nativeCivicOriginalActorRelocation = true;
-  world21.structureManager.place(CIVIC_CATALOG.gazebo.asset, dimension, placement.origin, { includeBlocks: true, includeEntities: false, integrity: 1 });
+  world22.structureManager.place(CIVIC_CATALOG.gazebo.asset, dimension, placement.origin, { includeBlocks: true, includeEntities: false, integrity: 1 });
   await wait(2);
   verifyCivicPlacement(placement);
   saveCivicZone(zone);
   await waitForCivicRegistration(zone);
   const before = platform.engine.getLedger().generation, preview = previewGazeboHost(placement);
   configureGazeboHost(preview, player, () => platform.bank.isMaintenance());
-  const first = gazeboHostState(), host = first?.entityId ? world21.getEntity(first.entityId) : void 0;
+  const first = gazeboHostState(), host = first?.entityId ? world22.getEntity(first.entityId) : void 0;
   assert(first?.phase === "READY" && host && gazeboHostAnchor(host), "Actual gazebo host was not registered with the shared service anchor");
   const health = host.getComponent("minecraft:health").currentValue;
   host.applyDamage(5);
@@ -12448,13 +12465,13 @@ async function qualifySetupUsability(platform, player, receipt) {
   assert(stale, "Stale native host setup was accepted");
   configureGazeboHost(previewGazeboHost(placement), player, () => platform.bank.isMaintenance(), true);
   const replacement = gazeboHostState();
-  assert(replacement?.phase === "READY" && replacement.entityId !== first.entityId && !world21.getEntity(first.entityId), "Native host replacement retained its retired actor");
+  assert(replacement?.phase === "READY" && replacement.entityId !== first.entityId && !world22.getEntity(first.entityId), "Native host replacement retained its retired actor");
   assert(dimension.getEntities({ type: "economy:lottery_host" }).length === 1 && platform.engine.getLedger().generation === before, "Native host replacement duplicated an actor or changed financial state");
-  assert(gazeboHostAnchor(world21.getEntity(replacement.entityId)) !== void 0, "Replacement host lost the shared gazebo service");
+  assert(gazeboHostAnchor(world22.getEntity(replacement.entityId)) !== void 0, "Replacement host lost the shared gazebo service");
   receipt.checks.nativeGazeboStationaryProtectedHostReplacement = true;
   receipt.gazeboHostIdentity = replacement.entityId;
   const bountyPlacement = { kind: "bounty", origin: { x: 48, y: 80, z: 0 }, rotation: 0 }, bountyZone = civicPlacementZone(bountyPlacement), originalLocation = { ...player.location };
-  world21.structureManager.place(CIVIC_CATALOG.bounty.asset, dimension, bountyPlacement.origin, { includeBlocks: true, includeEntities: false, integrity: 1 });
+  world22.structureManager.place(CIVIC_CATALOG.bounty.asset, dimension, bountyPlacement.origin, { includeBlocks: true, includeEntities: false, integrity: 1 });
   await wait(2);
   verifyCivicPlacement(bountyPlacement);
   saveCivicZone(bountyZone);
@@ -12463,50 +12480,50 @@ async function qualifySetupUsability(platform, player, receipt) {
   player.teleport({ x: 53.5, y: 83, z: 2.5 }, { dimension });
   labels.refresh([player]);
   await wait(1);
-  const captions = world21.primitiveShapesManager.getShapes();
+  const captions = world22.primitiveShapesManager.getShapes();
   assert(captions.length === 1 && String(captions[0].text).includes("BOUNTIES") && !captions[0].defaultVisibleToAll && captions[0].visibleTo.length === 1, "Standalone bounty board label did not use its own registered zone");
   player.teleport({ x: 70, y: 83, z: 2 }, { dimension });
   labels.refresh([player]);
   await wait(1);
-  assert(world21.primitiveShapesManager.getShapes().length === 0, "Standalone bounty caption leaked outside its registered zone");
+  assert(world22.primitiveShapesManager.getShapes().length === 0, "Standalone bounty caption leaked outside its registered zone");
   labels.clear();
   player.teleport(originalLocation, { dimension });
   receipt.checks.nativeStandaloneBountyCaptionBoundary = true;
 }
 
 // source/reviews/competitive-survival-2026-10-28/bank_setup.ts
-import { world as world29, system as system22, GameMode, PlayerPermissionLevel as PlayerPermissionLevel9, ItemStack as ItemStack13 } from "@minecraft/server";
+import { world as world30, system as system23, GameMode, PlayerPermissionLevel as PlayerPermissionLevel9, ItemStack as ItemStack13 } from "@minecraft/server";
 import * as gameTest from "@minecraft/server-gametest";
 
 // source/server-addons/economy/src/runtime/competitive_qualification.ts
-var COMPETITIVE_NATIVE_PROOF_SHA256 = "f3e6dbad2a3bfe58d3268b2a4cd1e441dc016d121bafcecc8e03199010f96904";
+var COMPETITIVE_NATIVE_PROOF_SHA256 = "c3622c477be10f5736a0e1f065e699244a577a21d42081a8005990e540933db4";
 function isNativeArenaHeightMoveQualified() {
-  return false;
+  return true;
 }
 function isNativeShelfDisplayQualified() {
-  return false;
+  return true;
 }
 function isNativeCatalogQualified() {
-  return false;
+  return true;
 }
 function isNativeHuntingCacheQualified() {
-  return false;
+  return true;
 }
 function isNativeStaffReserveQualified() {
-  return false;
+  return true;
 }
 function isNativePracticeQualified() {
-  return false;
+  return true;
 }
 function isNativeCompetitivePolicyQualified() {
-  return false;
+  return true;
 }
 
 // source/server-addons/economy/src/runtime/bank_setup_evidence.ts
-var BANK_SETUP_NATIVE_PROOF_SHA256 = "17faa6bae795190896e4fa164a9f89b26828690eb31460610fe6c31895cb119c";
+var BANK_SETUP_NATIVE_PROOF_SHA256 = "02a98aa9c81fe9e5f9c73df1710a313c1bd567c10abf928b515d9e9b842bd50e";
 
 // source/server-addons/economy/src/runtime/auction_qualification.ts
-var AUCTION_NATIVE_QUALIFICATION_SHA256 = "5bfac71796e1b3c7071cdb5393fe089fe89a6ad6c320cfe4fc941ed7074d61c8";
+var AUCTION_NATIVE_QUALIFICATION_SHA256 = "a288c8912cb62cf7197b5a5b58e6c85b3fd68a1592ef148bb080a401dd4ab19a";
 function isNativeAuctionDeliveryQualified(day) {
   return AUCTION_NATIVE_QUALIFICATION_SHA256.length === 64 && Number.isSafeInteger(day) && day >= 1 && day <= 24;
 }
@@ -12666,8 +12683,8 @@ var ListingShelves = class {
 };
 
 // source/server-addons/economy/src/runtime/shelf_displays.ts
-import { world as world22, system as system16, BlockPermutation as BlockPermutation4 } from "@minecraft/server";
-var wait2 = () => new Promise((resolve) => system16.runTimeout(resolve, 1));
+import { world as world23, system as system17, BlockPermutation as BlockPermutation4 } from "@minecraft/server";
+var wait2 = () => new Promise((resolve) => system17.runTimeout(resolve, 1));
 var entityProperty = "economy:display_transit";
 var NativeShelfDisplays = class {
   constructor(store, escrow, context, qualified, account) {
@@ -12762,8 +12779,8 @@ var NativeShelfDisplays = class {
     if (![5, 10, 20].includes(ctx.tier)) throw Error("The saved market tier is unavailable");
     if (!ctx.owner) throw Error("This stall does not have an active sample owner");
     if (current.bankId !== ctx.bankId || current.owner !== ctx.owner || current.binding.revision !== ctx.binding.revision || current.binding.slotId !== ctx.binding.slotId || JSON.stringify(current.slot) !== JSON.stringify(ctx.slot) || JSON.stringify(current.workspace) !== JSON.stringify(ctx.workspace)) throw Error("Display ownership, bank or fixture changed");
-    if (player && (!player.isValid || !world22.getAllPlayers().some((p) => p === player) || this.account(player) !== ctx.owner || player.dimension.id !== ctx.bank.dimension || Math.hypot(player.location.x - ctx.slot.approach.x, player.location.y - ctx.slot.approach.y, player.location.z - ctx.slot.approach.z) > 8)) throw Error("Return to your own storefront before managing samples");
-    const dimension = world22.getDimension(ctx.bank.dimension), counter = dimension.getBlock(ctx.slot.counter), shelf = dimension.getBlock(ctx.slot.shelf);
+    if (player && (!player.isValid || !world23.getAllPlayers().some((p) => p === player) || this.account(player) !== ctx.owner || player.dimension.id !== ctx.bank.dimension || Math.hypot(player.location.x - ctx.slot.approach.x, player.location.y - ctx.slot.approach.y, player.location.z - ctx.slot.approach.z) > 8)) throw Error("Return to your own storefront before managing samples");
+    const dimension = world23.getDimension(ctx.bank.dimension), counter = dimension.getBlock(ctx.slot.counter), shelf = dimension.getBlock(ctx.slot.shelf);
     if (counter?.typeId !== "economy:market_stall" || shelf?.typeId !== "minecraft:birch_shelf" || shelf.permutation.getState("minecraft:cardinal_direction") !== ctx.slot.facing) throw Error("The linked counter and birch shelf are unavailable");
   }
   inventory(player) {
@@ -12772,10 +12789,10 @@ var NativeShelfDisplays = class {
     return value;
   }
   top(ctx) {
-    return world22.getDimension(ctx.bank.dimension).getBlock(ctx.workspace.input);
+    return world23.getDimension(ctx.bank.dimension).getBlock(ctx.workspace.input);
   }
   work(ctx) {
-    return world22.getDimension(ctx.bank.dimension).getBlock(ctx.workspace.shelf);
+    return world23.getDimension(ctx.bank.dimension).getBlock(ctx.workspace.shelf);
   }
   acquireWorkspace(ctx, record) {
     const expected = JSON.stringify({ bankId: ctx.bankId, stallId: ctx.stallId, nonce: record.pending.nonce, workspace: ctx.workspace }), key2 = this.workKey(ctx), saved = this.store.loadShard(key2);
@@ -12819,8 +12836,8 @@ var NativeShelfDisplays = class {
     return container2;
   }
   cart(ctx, record, create) {
-    const pending = record.pending, dimension = world22.getDimension(ctx.bank.dimension), proof2 = JSON.stringify([ctx.bankId, ctx.stallId, pending.nonce]);
-    let entity2 = pending.cartId ? world22.getEntity(pending.cartId) : void 0;
+    const pending = record.pending, dimension = world23.getDimension(ctx.bank.dimension), proof2 = JSON.stringify([ctx.bankId, ctx.stallId, pending.nonce]);
+    let entity2 = pending.cartId ? world23.getEntity(pending.cartId) : void 0;
     if (!entity2) {
       const matches2 = dimension.getEntities({ type: "economy:display_extractor" }).filter((e) => e.getDynamicProperty(entityProperty) === proof2);
       if (matches2.length > 1) throw Error("Duplicate display transit identity needs review");
@@ -12981,7 +12998,7 @@ var NativeShelfDisplays = class {
   begin(ctx, record, kind) {
     if (record.status !== "READY" || record.pending) throw Error("Resolve the saved display transfer before another action");
     if (this.store.loadShard(this.workKey(ctx)) !== null) throw Error("Another display is using the private transfer workspace. Try again after it finishes.");
-    const dimension = world22.getDimension(ctx.bank.dimension);
+    const dimension = world23.getDimension(ctx.bank.dimension);
     for (const point2 of [ctx.workspace.shelf, ctx.workspace.input, { ...ctx.workspace.shelf, y: ctx.workspace.shelf.y - 1 }]) if (!dimension.getBlock(point2)?.isAir) throw Error("The private transfer workspace is occupied or unloaded; no existing block will be replaced");
     if (dimension.getEntities({ type: "economy:display_extractor", location: ctx.workspace.shelf, maxDistance: 3 }).length) throw Error("A previous private extraction still needs review");
     record.status = "INTENT";
@@ -13025,8 +13042,8 @@ var NativeShelfDisplays = class {
     if (![source.x, source.y, source.z, target.x, target.y, target.z].every(Number.isSafeInteger)) throw Error("Native display transfer coordinates are invalid");
     record.pending.cloning = true;
     this.save(record);
-    const moved = world22.getDimension(ctx.bank.dimension).runCommand(`clone ${source.x} ${source.y} ${source.z} ${source.x} ${source.y} ${source.z} ${target.x} ${target.y} ${target.z} replace move`);
-    if (moved.successCount !== 1 || !this.work(ctx)?.isAir || world22.getDimension(ctx.bank.dimension).getBlock(target)?.typeId !== "minecraft:birch_shelf") throw Error("The complete native shelf move could not be verified; do not repeat it");
+    const moved = world23.getDimension(ctx.bank.dimension).runCommand(`clone ${source.x} ${source.y} ${source.z} ${source.x} ${source.y} ${source.z} ${target.x} ${target.y} ${target.z} replace move`);
+    if (moved.successCount !== 1 || !this.work(ctx)?.isAir || world23.getDimension(ctx.bank.dimension).getBlock(target)?.typeId !== "minecraft:birch_shelf") throw Error("The complete native shelf move could not be verified; do not repeat it");
     record.pending.workEmpty = true;
     record.pending.workShelf = false;
     this.save(record);
@@ -13843,7 +13860,7 @@ var NativeRestockCustody = class {
 };
 
 // source/server-addons/economy/src/runtime/platform.ts
-import { world as world26, system as system19 } from "@minecraft/server";
+import { world as world27, system as system20 } from "@minecraft/server";
 
 // source/server-addons/economy/src/core/ledger.ts
 function totalWealth(account) {
@@ -17892,11 +17909,11 @@ var SpecialRequests = class {
 };
 
 // source/server-addons/economy/src/runtime/request_custody.ts
-import { world as world23, ItemStack as ItemStack10 } from "@minecraft/server";
+import { world as world24, ItemStack as ItemStack10 } from "@minecraft/server";
 var fingerprint = (item2) => item2 ? itemFingerprint(item2) : void 0;
 function playerInventory(account) {
-  const players = world23.getAllPlayers().filter((p) => p.getDynamicProperty("bedrock_econ:account_id") === account);
-  if (players.length !== 1 || world23.getDynamicProperty(`bedrock_econ:account_binding:${account}`) !== players[0].id || world23.getDynamicProperty(`bedrock_econ:player_binding:${players[0].id}`) !== account) throw Error("Authenticated player inventory is unavailable");
+  const players = world24.getAllPlayers().filter((p) => p.getDynamicProperty("bedrock_econ:account_id") === account);
+  if (players.length !== 1 || world24.getDynamicProperty(`bedrock_econ:account_binding:${account}`) !== players[0].id || world24.getDynamicProperty(`bedrock_econ:player_binding:${players[0].id}`) !== account) throw Error("Authenticated player inventory is unavailable");
   const inventory = players[0].getComponent("minecraft:inventory")?.container;
   if (!players[0].isValid || !inventory) throw Error("Player inventory is unavailable");
   return inventory;
@@ -18021,7 +18038,7 @@ var NativeRequestCustody = class {
 };
 
 // source/server-addons/economy/src/runtime/bank_presentation.ts
-import { BlockPermutation as BlockPermutation5, world as world24 } from "@minecraft/server";
+import { BlockPermutation as BlockPermutation5, world as world25 } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/bank_screens_layout.ts
 var BANK_SCREENS = [
@@ -18197,7 +18214,7 @@ var BEFORE_SCREENS = "66b94034a582b124c6fd75f362f86b37d46251872d95e892b387a78b9e
 var BEFORE_FACADE = "f422ba031a0e3ea617972f274add22061f24fbe19eb15af20da8fd71f5466253";
 function cleanFacade(state, newHash, dimension) {
   if (newHash !== BANK_LAYOUT.structureHash) throw Error("Exterior target does not match active template");
-  if (world24.getDynamicProperty("bedrock_econ:commissioned") === true && world24.getDynamicProperty("bedrock_econ:maintenance_mode") !== true) throw Error("Enable maintenance before exterior cleanup");
+  if (world25.getDynamicProperty("bedrock_econ:commissioned") === true && world25.getDynamicProperty("bedrock_econ:maintenance_mode") !== true) throw Error("Enable maintenance before exterior cleanup");
   const changes = BANK_FACADE_CLEANUP.map((cell) => {
     const block = dimension.getBlock({ x: state.origin.x + cell.x, y: state.origin.y + cell.y, z: state.origin.z + cell.z });
     if (!block || block.typeId !== cell.expected) throw Error(`Exterior fixture changed at ${cell.x},${cell.y},${cell.z}; no blocks changed`);
@@ -18212,20 +18229,20 @@ function cleanFacade(state, newHash, dimension) {
       change.block.setPermutation(change.after);
     }
     const next = { ...state, structureHash: newHash };
-    world24.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(next));
-    if (world24.getDynamicProperty("bedrock_econ:bank_state") !== JSON.stringify(next)) throw Error("Exterior template binding failed");
+    world25.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(next));
+    if (world25.getDynamicProperty("bedrock_econ:bank_state") !== JSON.stringify(next)) throw Error("Exterior template binding failed");
     return next;
   } catch (error) {
     for (const change of done.reverse()) try {
       change.block.setPermutation(change.before);
     } catch {
     }
-    world24.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(state));
+    world25.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(state));
     throw error;
   }
 }
 function installScreens(state, newHash, dimension) {
-  if (world24.getDynamicProperty("bedrock_econ:maintenance_mode") !== true) throw Error("Enable maintenance before installing wall screens");
+  if (world25.getDynamicProperty("bedrock_econ:maintenance_mode") !== true) throw Error("Enable maintenance before installing wall screens");
   if (newHash !== BANK_LAYOUT.structureHash) throw Error("Screen target does not match active layout");
   const writes = [];
   for (const screen of BANK_SCREENS) for (let row = 0; row < screen.height; row++) for (let col = 0; col < screen.width; col++) {
@@ -18249,15 +18266,15 @@ function installScreens(state, newHash, dimension) {
       item2.block.setPermutation(item2.after);
     }
     const next = { ...state, structureHash: newHash };
-    world24.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(next));
-    if (world24.getDynamicProperty("bedrock_econ:bank_state") !== JSON.stringify(next)) throw Error("Screen presentation binding save failed");
+    world25.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(next));
+    if (world25.getDynamicProperty("bedrock_econ:bank_state") !== JSON.stringify(next)) throw Error("Screen presentation binding save failed");
     return next;
   } catch (error) {
     for (const item2 of done.reverse()) try {
       item2.block.setPermutation(item2.before);
     } catch {
     }
-    world24.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(state));
+    world25.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(state));
     throw error;
   }
 }
@@ -18267,7 +18284,7 @@ function updateBankPresentation(state, newHash, dimension) {
   if (state.structureHash === BEFORE_FACADE) return cleanFacade(state, newHash, dimension);
   if (state.structureHash === BEFORE_SCREENS) return installScreens(state, newHash, dimension);
   if (state.structureHash !== PREVIOUS_BANK_PRESENTATION) throw Error("Unsupported bank presentation; no blocks changed");
-  if (world24.getDynamicProperty("bedrock_econ:maintenance_mode") !== true) throw Error("Enable maintenance before updating bank presentation");
+  if (world25.getDynamicProperty("bedrock_econ:maintenance_mode") !== true) throw Error("Enable maintenance before updating bank presentation");
   const block = (x, y, z) => {
     const b = dimension.getBlock({ x: state.origin.x + x, y: state.origin.y + y, z: state.origin.z + z });
     if (!b) throw Error("Bank presentation chunk is unloaded");
@@ -18299,7 +18316,7 @@ function updateBankPresentation(state, newHash, dimension) {
       move.from.setPermutation(BlockPermutation5.resolve("minecraft:air"));
     }
     const next = { ...state, structureHash: newHash };
-    world24.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(next));
+    world25.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(next));
     return next;
   } catch (error) {
     for (const move of applied.reverse()) try {
@@ -18312,14 +18329,14 @@ function updateBankPresentation(state, newHash, dimension) {
 }
 
 // source/server-addons/economy/src/runtime/bank_renovation.ts
-import { system as system17, PlayerPermissionLevel as PlayerPermissionLevel6, ScriptEventSource as ScriptEventSource4 } from "@minecraft/server";
+import { system as system18, PlayerPermissionLevel as PlayerPermissionLevel6, ScriptEventSource as ScriptEventSource4 } from "@minecraft/server";
 var leases = /* @__PURE__ */ new Map();
 var sequence = 0;
 var installed3 = false;
 function install() {
   if (installed3) return;
   installed3 = true;
-  system17.afterEvents.scriptEventReceive.subscribe((event) => {
+  system18.afterEvents.scriptEventReceive.subscribe((event) => {
     if (event.id !== "economy:bank_renovation_ack" || event.sourceType !== ScriptEventSource4.Server || event.sourceEntity || event.sourceBlock) return;
     try {
       const data = JSON.parse(event.message), lease = leases.get(data.playerId);
@@ -18346,7 +18363,7 @@ function grantBankRenovation(bank, player, slotId, assertAuthorized) {
   };
   leases.set(player.id, lease);
   try {
-    system17.sendScriptEvent("economy:bank_renovation", JSON.stringify({ version: 1, nonce: lease.nonce, playerId: lease.playerId, zoneId: lease.zoneId, expiresAt: lease.expiresAt, cells: lease.cells }));
+    system18.sendScriptEvent("economy:bank_renovation", JSON.stringify({ version: 1, nonce: lease.nonce, playerId: lease.playerId, zoneId: lease.zoneId, expiresAt: lease.expiresAt, cells: lease.cells }));
   } catch (error) {
     leases.delete(player.id);
     throw error;
@@ -18461,8 +18478,8 @@ function isAuthorizedLotteryTerminal(block, gazeboPolicy) {
 
 // source/server-addons/economy/src/runtime/bank.ts
 import {
-  world as world25,
-  system as system18,
+  world as world26,
+  system as system19,
   BlockVolume,
   BlockPermutation as BlockPermutation6,
   PlayerPermissionLevel as PlayerPermissionLevel7,
@@ -18530,7 +18547,7 @@ function createBankRuntime(customLayout) {
   let cachedLeaderboardText = "\xA76\xA7lCentral Bank Status\xA7r\n\xA77Awaiting core data\xA7r";
   let reconciliationIntervalId;
   function getState() {
-    const raw = world25.getDynamicProperty("bedrock_econ:bank_state");
+    const raw = world26.getDynamicProperty("bedrock_econ:bank_state");
     if (raw === void 0 || raw === null || raw === "") return void 0;
     let parsed;
     try {
@@ -18549,32 +18566,32 @@ function createBankRuntime(customLayout) {
   }
   function assertRegistrationAvailable() {
     const existing = getState();
-    const commissioned = world25.getDynamicProperty("bedrock_econ:commissioned") === true;
+    const commissioned = world26.getDynamicProperty("bedrock_econ:commissioned") === true;
     if (!existing && !commissioned) return;
     const diag = activeEngine?.getDiagnostics();
-    if (existing && getActiveLayout().enforceStateBinding && !stateMatchesLayout(existing) && !commissioned && !activeEngine?.getBankCommission() && diag?.totalCoins === 0 && diag.activeStalls === 0 && diag.activeLots === 0 && world25.getDynamicProperty("bedrock_econ:bank_storage_registry") === void 0) return;
+    if (existing && getActiveLayout().enforceStateBinding && !stateMatchesLayout(existing) && !commissioned && !activeEngine?.getBankCommission() && diag?.totalCoins === 0 && diag.activeStalls === 0 && diag.activeLots === 0 && world26.getDynamicProperty("bedrock_econ:bank_storage_registry") === void 0) return;
     throw Error("Registration blocked: existing commissioned bank or state already present; replacement is currently unsupported");
   }
   function isMaintenance() {
     const state = getState();
     if (state && !stateMatchesLayout(state)) return true;
-    const comm = world25.getDynamicProperty("bedrock_econ:commissioned") === true;
+    const comm = world26.getDynamicProperty("bedrock_econ:commissioned") === true;
     if (!comm) return true;
-    const raw = world25.getDynamicProperty("bedrock_econ:maintenance_mode");
+    const raw = world26.getDynamicProperty("bedrock_econ:maintenance_mode");
     return raw === void 0 ? true : raw === true || raw === "true";
   }
   function setMaintenance(player, enabled) {
     if (!isOperator(player)) {
       throw new Error("Operator permission required to modify maintenance mode");
     }
-    world25.setDynamicProperty("bedrock_econ:maintenance_mode", enabled);
+    world26.setDynamicProperty("bedrock_econ:maintenance_mode", enabled);
   }
   function canMutate(player) {
     const layout = getActiveLayout();
     const state = getState();
     if (!state || !stateMatchesLayout(state)) return false;
     if (getActiveLayout().layoutVersion === 2 && !bankProtectionReady(state, getActiveLayout())) return false;
-    const commProp = world25.getDynamicProperty("bedrock_econ:commissioned") === true;
+    const commProp = world26.getDynamicProperty("bedrock_econ:commissioned") === true;
     if (!commProp) return false;
     if (activeEngine) {
       const coreComm = activeEngine.getBankCommission();
@@ -18675,7 +18692,7 @@ function createBankRuntime(customLayout) {
       if (!player || !player.isValid || !canMutate(player)) return false;
       const state = getState();
       if (!state || player.location.y >= state.origin.y + 6) return false;
-      const dim = world25.getDimension(state.dimension);
+      const dim = world26.getDimension(state.dimension);
       return dim.getEntities({ type: "economy:teller", tags: ["economy:bank"] }).some((entity2) => {
         if (!isTeller(entity2)) return false;
         const a = player.location, b = entity2.location;
@@ -18755,7 +18772,7 @@ function createBankRuntime(customLayout) {
       throw new Error("Placement blocked: clean verified bank asset not certified; manual template required");
     }
     const assetId = layout.name;
-    const structure = world25.structureManager.get(assetId);
+    const structure = world26.structureManager.get(assetId);
     if (!structure) {
       throw new Error(`Bank structure asset '${assetId}' not found in StructureManager`);
     }
@@ -18763,7 +18780,7 @@ function createBankRuntime(customLayout) {
       throw new Error("Structure asset dimension mismatch with layout configuration");
     }
     assertRegistrationAvailable();
-    world25.structureManager.place(structure, player.dimension, preview.origin);
+    world26.structureManager.place(structure, player.dimension, preview.origin);
     register(player, preview.cx, preview.groundY, preview.cz);
   }
   function register(player, cx, groundY, cz) {
@@ -18839,10 +18856,10 @@ function createBankRuntime(customLayout) {
       }
     };
     if (layout.layoutVersion === 2) preflightStorageConstruction(state, layout.storagePairs ?? []);
-    world25.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(state));
+    world26.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(state));
     if (layout.layoutVersion === 2) requestBankProtection(state, false, layout);
     refreshDisplays();
-    world25.setDynamicProperty("bedrock_econ:maintenance_mode", true);
+    world26.setDynamicProperty("bedrock_econ:maintenance_mode", true);
   }
   function commission(player, claimConfirmed) {
     if (!isOperator(player)) throw new Error("Operator permission required");
@@ -18859,7 +18876,7 @@ function createBankRuntime(customLayout) {
     const state = getState();
     if (!state) throw new Error("Bank state must be registered before commissioning");
     if (!stateMatchesLayout(state)) throw Error("This bank uses an older template. Place and register the remodeled bank before commissioning; the old building is not automatically changed.");
-    const dim = world25.getDimension(state.dimension);
+    const dim = world26.getDimension(state.dimension);
     if (!activeEngine) throw new Error("Commission blocked: economy engine unavailable");
     if (layout.structureHash === BANK_SETUP_TEMPLATE_SHA256 && !organizedBankSetupReady(state)) throw Error("Use Finish Bank Setup to verify all40numbered bays before commissioning this bank. Existing storage is not replaced by the legacy builder.");
     for (let i = 0; layout.layoutVersion !== 2 && i < 80; i++) {
@@ -18876,7 +18893,7 @@ function createBankRuntime(customLayout) {
     if (layout.overlay && layout.overlay.length > 0 && !organizedBankSetupReady(state)) {
       const ownershipKey = `bedrock_econ:retail_owner_${state.origin.x}_${state.origin.y}_${state.origin.z}`;
       const ownershipFingerprint = `${state.dimension}:${layout.structureHash}:${JSON.stringify(layout.overlay)}`;
-      const isOwned = world25.getDynamicProperty(ownershipKey) === ownershipFingerprint;
+      const isOwned = world26.getDynamicProperty(ownershipKey) === ownershipFingerprint;
       const permutations = layout.overlay.map((entry) => BlockPermutation6.resolve(entry.typeId, entry.states));
       for (const entry of layout.overlay) {
         if (entry.typeId !== "minecraft:wall_sign") continue;
@@ -18926,7 +18943,7 @@ function createBankRuntime(customLayout) {
               }
             }
           }
-          world25.setDynamicProperty(ownershipKey, ownershipFingerprint);
+          world26.setDynamicProperty(ownershipKey, ownershipFingerprint);
         }
       };
     }
@@ -18944,7 +18961,7 @@ function createBankRuntime(customLayout) {
     }
     if (layout.layoutVersion === 2 && !bankProtectionReady(state, layout)) {
       requestBankProtection(state, true, layout);
-      system18.runTimeout(() => {
+      system19.runTimeout(() => {
         try {
           if (!bankProtectionReady(state, layout)) throw new Error("Land Claim and Grave protection must both acknowledge this bank. Check overlapping claims and addon logs.");
           const status = commission(player, claimConfirmed);
@@ -18998,8 +19015,8 @@ function createBankRuntime(customLayout) {
         throw new Error(`Core commissionBank failed: ${res.error.message}`);
       }
     }
-    world25.setDynamicProperty("bedrock_econ:commissioned", true);
-    world25.setDynamicProperty("bedrock_econ:maintenance_mode", false);
+    world26.setDynamicProperty("bedrock_econ:commissioned", true);
+    world26.setDynamicProperty("bedrock_econ:maintenance_mode", false);
     refreshDisplays();
     return "ready";
   }
@@ -19032,7 +19049,7 @@ function createBankRuntime(customLayout) {
     if (barrelIndex < 0 || barrelIndex >= 80) return void 0;
     const state = getState();
     if (!state) return void 0;
-    const dim = world25.getDimension(state.dimension);
+    const dim = world26.getDimension(state.dimension);
     const bx = state.origin.x + 1 + barrelIndex % 16 * 2;
     const by = state.origin.y - 3;
     const bz = state.origin.z + 1 + Math.floor(barrelIndex / 16) * 2;
@@ -19075,7 +19092,7 @@ function createBankRuntime(customLayout) {
     if (!state || !stateMatchesLayout(state)) return;
     let dim;
     try {
-      dim = world25.getDimension(state.dimension);
+      dim = world26.getDimension(state.dimension);
     } catch {
       return;
     }
@@ -19199,29 +19216,29 @@ function createBankRuntime(customLayout) {
   }
   function installProtection() {
     installBankProtectionBridge();
-    system18.afterEvents.scriptEventReceive.subscribe((event) => {
+    system19.afterEvents.scriptEventReceive.subscribe((event) => {
       if (!["economy:bank_runtime_audit", "economy:bank_service_repair"].includes(event.id) || event.sourceType !== ScriptEventSource5.Server || event.sourceEntity || event.sourceBlock) return;
-      system18.run(() => {
+      system19.run(() => {
         try {
           const state = getState(), layout = getActiveLayout();
           if (event.id === "economy:bank_service_repair") {
             if (!state || !stateMatchesLayout(state) || !activeEngine?.getBankCommission()?.commissioned) throw Error("Repair requires the matching already-commissioned bank");
             requestBankProtection(state, true, layout);
           }
-          const dim = state ? world25.getDimension(state.dimension) : void 0;
-          console.warn(`[BANK_RUNTIME_AUDIT] ${JSON.stringify({ stateHash: state?.structureHash, layoutHash: layout.structureHash, stateMatches: state ? stateMatchesLayout(state) : false, rawCommissioned: world25.getDynamicProperty("bedrock_econ:commissioned"), rawMaintenance: world25.getDynamicProperty("bedrock_econ:maintenance_mode"), effectiveMaintenance: isMaintenance(), coreCommission: activeEngine?.getBankCommission(), protectionReady: state ? bankProtectionReady(state, layout) : false, storageReady: state ? storageReady(state, layout.storagePairs) : false, storageRegistry: world25.getDynamicProperty("bedrock_econ:bank_storage_registry") !== void 0, tellers: dim?.getEntities({ type: "economy:teller", tags: ["economy:bank"] }).map((e) => ({ location: e.location, authorized: isTeller(e) })), players: world25.getAllPlayers().map((p) => ({ operator: isOperator(p), location: p.location, canMutate: canMutate(p), canUseTeller: canUseTeller(p) })), screens: world25.primitiveShapesManager.getShapes().map((s) => ({ location: s.location, visibleTo: s.visibleTo.length, defaultVisibleToAll: s.defaultVisibleToAll, color: s.color })) })}`);
+          const dim = state ? world26.getDimension(state.dimension) : void 0;
+          console.warn(`[BANK_RUNTIME_AUDIT] ${JSON.stringify({ stateHash: state?.structureHash, layoutHash: layout.structureHash, stateMatches: state ? stateMatchesLayout(state) : false, rawCommissioned: world26.getDynamicProperty("bedrock_econ:commissioned"), rawMaintenance: world26.getDynamicProperty("bedrock_econ:maintenance_mode"), effectiveMaintenance: isMaintenance(), coreCommission: activeEngine?.getBankCommission(), protectionReady: state ? bankProtectionReady(state, layout) : false, storageReady: state ? storageReady(state, layout.storagePairs) : false, storageRegistry: world26.getDynamicProperty("bedrock_econ:bank_storage_registry") !== void 0, tellers: dim?.getEntities({ type: "economy:teller", tags: ["economy:bank"] }).map((e) => ({ location: e.location, authorized: isTeller(e) })), players: world26.getAllPlayers().map((p) => ({ operator: isOperator(p), location: p.location, canMutate: canMutate(p), canUseTeller: canUseTeller(p) })), screens: world26.primitiveShapesManager.getShapes().map((s) => ({ location: s.location, visibleTo: s.visibleTo.length, defaultVisibleToAll: s.defaultVisibleToAll, color: s.color })) })}`);
         } catch (error) {
           console.warn(`[BANK_RUNTIME_AUDIT] ${String(error)}`);
         }
       });
     });
-    system18.afterEvents.scriptEventReceive.subscribe((event) => {
+    system19.afterEvents.scriptEventReceive.subscribe((event) => {
       if (event.id !== "economy:bank_presentation_upgrade" || event.sourceType !== ScriptEventSource5.Server || event.sourceEntity || event.sourceBlock) return;
-      system18.run(() => {
+      system19.run(() => {
         try {
           const state = getState(), layout = getActiveLayout();
           if (!state || !layout.structureHash) throw Error("Bank registration missing");
-          const next = updateBankPresentation(state, layout.structureHash, world25.getDimension(state.dimension));
+          const next = updateBankPresentation(state, layout.structureHash, world26.getDimension(state.dimension));
           refreshDisplays();
           requestBankProtection(next, false, layout);
           console.warn(`[BANK_PRESENTATION] ${JSON.stringify({ status: "PASS", origin: next.origin, customerChairWorldZ: next.origin.z + 17, structureHash: next.structureHash })}`);
@@ -19230,13 +19247,13 @@ function createBankRuntime(customLayout) {
         }
       });
     });
-    system18.runInterval(() => {
+    system19.runInterval(() => {
       try {
         const state = getState();
         if (!state || getActiveLayout().layoutVersion !== 2) return;
         const landing = { x: state.origin.x + 16.5, y: state.origin.y + 2, z: state.origin.z + 15.5 };
-        const dim = world25.getDimension(state.dimension);
-        for (const player of world25.getAllPlayers()) {
+        const dim = world26.getDimension(state.dimension);
+        for (const player of world26.getAllPlayers()) {
           if (isOperator(player) || player.dimension.id !== state.dimension) continue;
           const p = player.location;
           if (p.x < state.bounds.min.x || p.x > state.bounds.max.x + 1 || p.z < state.bounds.min.z || p.z > state.bounds.max.z + 1) continue;
@@ -19251,7 +19268,7 @@ function createBankRuntime(customLayout) {
               player.sendMessage("\xA7eBank counter and staff areas are restricted. Please remain in the lobby.");
             }
           } else {
-            world25.setDynamicProperty("bedrock_econ:maintenance_mode", true);
+            world26.setDynamicProperty("bedrock_econ:maintenance_mode", true);
           }
         }
       } catch (error) {
@@ -19259,7 +19276,7 @@ function createBankRuntime(customLayout) {
       }
     }, 1);
     if (reconciliationIntervalId === void 0) {
-      reconciliationIntervalId = system18.runInterval(() => {
+      reconciliationIntervalId = system19.runInterval(() => {
         try {
           reconcileEntitiesAndDisplays();
           const state = getState();
@@ -19268,7 +19285,7 @@ function createBankRuntime(customLayout) {
         }
       }, 600);
     }
-    world25.beforeEvents.playerBreakBlock.subscribe((event) => {
+    world26.beforeEvents.playerBreakBlock.subscribe((event) => {
       if (isOperator(event.player)) return;
       let state;
       try {
@@ -19297,7 +19314,7 @@ function createBankRuntime(customLayout) {
       }
       if (reg?.units.some((u) => [u.a, u.b].some((p) => p.x + state.origin.x === x && p.y + state.origin.y === y && p.z + state.origin.z === z))) {
         event.cancel = true;
-        system18.run(() => showScreenNotice(event.player, "\xA7cYou cannot destroy blocks in Central Bank.\xA7r"));
+        system19.run(() => showScreenNotice(event.player, "\xA7cYou cannot destroy blocks in Central Bank.\xA7r"));
         return;
       }
       if (x >= state.bounds.min.x && x <= state.bounds.max.x && y >= state.bounds.min.y && y <= state.bounds.max.y && z >= state.bounds.min.z && z <= state.bounds.max.z) {
@@ -19309,10 +19326,10 @@ function createBankRuntime(customLayout) {
           }
         }
         event.cancel = true;
-        system18.run(() => showScreenNotice(event.player, "\xA7cYou cannot destroy blocks in Central Bank.\xA7r"));
+        system19.run(() => showScreenNotice(event.player, "\xA7cYou cannot destroy blocks in Central Bank.\xA7r"));
       }
     });
-    world25.beforeEvents.playerPlaceBlock.subscribe((event) => {
+    world26.beforeEvents.playerPlaceBlock.subscribe((event) => {
       if (isOperator(event.player)) return;
       let state;
       try {
@@ -19349,7 +19366,7 @@ function createBankRuntime(customLayout) {
       if ((inside(origin) || inside(target)) && /hopper|piston|chest|barrel/.test(event.permutationToPlace.type.id)) event.cancel = true;
       if (getActiveLayout().layoutVersion === 2 && /hopper|piston|rail/.test(event.permutationToPlace.type.id) && target.x >= state.bounds.min.x - 12 && target.x <= state.bounds.max.x + 12 && target.z >= state.bounds.min.z - 12 && target.z <= state.bounds.max.z + 12 && target.y >= state.bounds.min.y - 12 && target.y <= state.bounds.max.y + 12) event.cancel = true;
     });
-    world25.beforeEvents.explosion.subscribe((event) => {
+    world26.beforeEvents.explosion.subscribe((event) => {
       let state;
       try {
         state = getState();
@@ -19390,7 +19407,7 @@ function createBankRuntime(customLayout) {
       if (isDestructiveItem(typeId) || isExtractionHazard(typeId)) return true;
       return false;
     };
-    world25.beforeEvents.playerInteractWithBlock.subscribe((event) => {
+    world26.beforeEvents.playerInteractWithBlock.subscribe((event) => {
       let state;
       try {
         state = getState();
@@ -19468,7 +19485,7 @@ function createBankRuntime(customLayout) {
         event.cancel = true;
       }
     });
-    world25.beforeEvents.playerInteractWithEntity.subscribe((event) => {
+    world26.beforeEvents.playerInteractWithEntity.subscribe((event) => {
       try {
         const state2 = getState();
         if (state2 && ["minecraft:hopper_minecart", "economy:display_extractor"].includes(event.target.typeId) && event.target.dimension.id === state2.dimension && isInsideBank(event.target.location, state2, true)) {
@@ -19505,7 +19522,7 @@ function createBankRuntime(customLayout) {
         event.cancel = true;
       }
     });
-    world25.beforeEvents.entityHurt.subscribe((event) => {
+    world26.beforeEvents.entityHurt.subscribe((event) => {
       let state;
       try {
         state = getState();
@@ -19526,7 +19543,7 @@ function createBankRuntime(customLayout) {
         }
       }
     });
-    const beforeEventsObj = world25.beforeEvents;
+    const beforeEventsObj = world26.beforeEvents;
     if (beforeEventsObj.itemUse) {
       beforeEventsObj.itemUse.subscribe((event) => {
         try {
@@ -19611,7 +19628,7 @@ function createPlatform() {
     }
   });
   let shelfTickBusy = false;
-  system19.runInterval(() => {
+  system20.runInterval(() => {
     if (shelfTickBusy || platform?.isNativeShelfDisplayQualified?.() !== true || platform?.isNativeCatalogQualified?.() !== true || bank.isMaintenance() || !services.gateway.ready) return;
     shelfTickBusy = true;
     void (async () => {
@@ -19620,7 +19637,7 @@ function createPlatform() {
         if (!state) return;
         const linked = new Set(storefrontBindings(state).map((binding) => binding.stallId));
         for (const stall of engine.getLedger().stalls.values()) {
-          if (stall.status !== "ACTIVE" || !linked.has(stall.stallId) || !world26.getAllPlayers().some((player) => player.isValid && player.dimension.id === stall.location.dimension && Math.hypot(player.location.x - stall.location.x, player.location.z - stall.location.z) < 32)) continue;
+          if (stall.status !== "ACTIVE" || !linked.has(stall.stallId) || !world27.getAllPlayers().some((player) => player.isValid && player.dimension.id === stall.location.dimension && Math.hypot(player.location.x - stall.location.x, player.location.z - stall.location.z) < 32)) continue;
           try {
             await listingShelves.refresh(stall.stallId);
           } catch (error) {
@@ -19634,8 +19651,8 @@ function createPlatform() {
   }, 20);
   bank.setEngine(engine);
   bank.installProtection();
-  system19.runInterval(() => engine.collectStorageGarbage(), 20);
-  system19.runInterval(() => {
+  system20.runInterval(() => engine.collectStorageGarbage(), 20);
+  system20.runInterval(() => {
     if (bank.isMaintenance() || !services.gateway.ready) return;
     try {
       requests.expire(Date.now());
@@ -19644,7 +19661,7 @@ function createPlatform() {
     }
   }, 100);
   let restockCursor = 0;
-  system19.runInterval(() => {
+  system20.runInterval(() => {
     if (bank.isMaintenance() || !services.gateway.ready) return;
     try {
       restock.recordCompletedSales(Date.now());
@@ -19674,13 +19691,13 @@ function createPlatform() {
   }
   function account(player) {
     const playerProp = player.getDynamicProperty("bedrock_econ:account_id");
-    const worldProp = world26.getDynamicProperty(`bedrock_econ:player_binding:${player.id}`);
+    const worldProp = world27.getDynamicProperty(`bedrock_econ:player_binding:${player.id}`);
     if (playerProp && worldProp && playerProp !== worldProp) {
       throw new Error(`Identity conflict: player DP (${playerProp}) != world binding (${worldProp}) for player ${player.id}`);
     }
     let accountId = playerProp || worldProp;
     if (accountId) {
-      const boundPlayerId = world26.getDynamicProperty(`bedrock_econ:account_binding:${accountId}`);
+      const boundPlayerId = world27.getDynamicProperty(`bedrock_econ:account_binding:${accountId}`);
       if (boundPlayerId && boundPlayerId !== player.id) {
         throw new Error(`Conflicting cloned account binding: account ${accountId} is bound to player ${boundPlayerId}, not ${player.id}`);
       }
@@ -19691,11 +19708,11 @@ function createPlatform() {
       player.setDynamicProperty("bedrock_econ:account_id", accountId);
     }
     if (worldProp !== accountId) {
-      world26.setDynamicProperty(`bedrock_econ:player_binding:${player.id}`, accountId);
+      world27.setDynamicProperty(`bedrock_econ:player_binding:${player.id}`, accountId);
     }
-    const reverseBinding = world26.getDynamicProperty(`bedrock_econ:account_binding:${accountId}`);
+    const reverseBinding = world27.getDynamicProperty(`bedrock_econ:account_binding:${accountId}`);
     if (reverseBinding !== player.id) {
-      world26.setDynamicProperty(`bedrock_econ:account_binding:${accountId}`, player.id);
+      world27.setDynamicProperty(`bedrock_econ:account_binding:${accountId}`, player.id);
     }
     const acc = engine.getAccount(accountId);
     if (!acc) {
@@ -19732,7 +19749,7 @@ function createPlatform() {
       currentGeneration: diag.currentGeneration,
       shardCount: diag.shardCount,
       warnings: diag.warnings,
-      tick: system19.currentTick
+      tick: system20.currentTick
     });
   }
   function marketStorageStatus(accountId) {
@@ -19748,7 +19765,7 @@ function createPlatform() {
 }
 
 // source/server-addons/economy/src/gameplay/bank_bay_labels.ts
-import { world as world27, system as system20, TextPrimitive as TextPrimitive2 } from "@minecraft/server";
+import { world as world28, system as system21, TextPrimitive as TextPrimitive2 } from "@minecraft/server";
 
 // source/server-addons/economy/src/gameplay/bank_label_visibility.ts
 import { PlayerPermissionLevel as PlayerPermissionLevel8 } from "@minecraft/server";
@@ -19792,7 +19809,7 @@ var BankBayLabelController = class {
       this.clear();
       return;
     }
-    const dimension = world27.getDimension(bank.dimension), key2 = JSON.stringify([bank.origin, bank.dimension]);
+    const dimension = world28.getDimension(bank.dimension), key2 = JSON.stringify([bank.origin, bank.dimension]);
     if (key2 !== this.originKey) this.clear();
     this.originKey = key2;
     const owners = new Map(platform.services.ownership().map((row) => [row.columnId, row.accountId]));
@@ -19851,7 +19868,7 @@ ${ownerText}`, unit: bay.units[3], dy: 1.15 },
           shape.scale = row.id === "owner" ? 0.7 : 0.55;
           shape.lineGapHeight = 0.1;
           shape.defaultVisibleToAll = false;
-          world27.primitiveShapesManager.addText(shape, dimension);
+          world28.primitiveShapesManager.addText(shape, dimension);
           this.shapes.set(id, shape);
         } else if (changed) shape.setText(row.text);
         const localViewers = bankLabelViewers(bank, staffViewers, "upstairs", shape.location);
@@ -19913,7 +19930,7 @@ ${ownerText}`, unit: bay.units[3], dy: 1.15 },
         shape.scale = 0.55;
         shape.lineGapHeight = 0.1;
         shape.defaultVisibleToAll = false;
-        world27.primitiveShapesManager.addText(shape, dimension);
+        world28.primitiveShapesManager.addText(shape, dimension);
         this.storefrontShapes.set(binding.stallId, shape);
       } else if (changed) shape.setText(text);
       shape.visibleTo = [...viewers];
@@ -19926,22 +19943,22 @@ ${ownerText}`, unit: bay.units[3], dy: 1.15 },
 import { BlockPermutation as BlockPermutation7 } from "@minecraft/server";
 
 // source/reviews/competitive-survival-2026-10-28/shelf_service.ts
-import { world as world28, system as system21, ItemStack as ItemStack12, EntityDamageCause } from "@minecraft/server";
+import { world as world29, system as system22, ItemStack as ItemStack12, EntityDamageCause } from "@minecraft/server";
 
 // source/reviews/competitive-survival-2026-10-28/bank_setup.ts
-var wait3 = (ticks) => new Promise((resolve) => system22.runTimeout(resolve, ticks));
+var wait3 = (ticks) => new Promise((resolve) => system23.runTimeout(resolve, ticks));
 var assert2 = (value, message) => {
   if (!value) throw Error(message);
 };
-system22.run(async () => {
+system23.run(async () => {
   const receipt = { probe: "competitive-native-bank-setup-v1", status: "FAIL", checks: {}, errors: [], clientTested: false, stackedLidClientVisualPending: true };
   let player;
   try {
-    const d = world29.getDimension("minecraft:overworld");
-    await world29.tickingAreaManager.createTickingArea("competitive_bank", { dimension: d, from: { x: -32, y: 60, z: -32 }, to: { x: 79, y: 127, z: 79 } });
+    const d = world30.getDimension("minecraft:overworld");
+    await world30.tickingAreaManager.createTickingArea("competitive_bank", { dimension: d, from: { x: -32, y: 60, z: -32 }, to: { x: 79, y: 127, z: 79 } });
     await wait3(3);
     const origin = { x: 0, y: 80, z: 0 };
-    world29.structureManager.place(BANK_LAYOUT.name, d, origin);
+    world30.structureManager.place(BANK_LAYOUT.name, d, origin);
     await wait3(2);
     const waitingCells = [11, 15, 19, 23, 27].flatMap((x) => [x - 1, x, x + 1]).map((x) => ({ x, y: origin.y + 1, z: 17 }));
     const furniture = waitingCells.map((p) => JSON.stringify(d.getBlock(p).permutation.getAllStates()) + d.getBlock(p).typeId);
@@ -19971,7 +19988,7 @@ system22.run(async () => {
     } catch {
       refused = true;
     }
-    assert2(refused && world29.getDynamicProperty("economy:finish_bank_setup") === void 0, "Occupied target wrote a setup journal or was adopted");
+    assert2(refused && world30.getDynamicProperty("economy:finish_bank_setup") === void 0, "Occupied target wrote a setup journal or was adopted");
     const first = BANK_SETUP_BAYS[0].units[0].a;
     assert2(d.getBlock({ x: first.x, y: origin.y + first.y, z: first.z }).isAir, "Occupied preflight changed another target");
     target.setType("minecraft:air");
@@ -20038,21 +20055,21 @@ system22.run(async () => {
       const controller = new BankBayLabelController();
       controller.refresh(platform, [player]);
       await wait3(1);
-      let shapes = world29.primitiveShapesManager.getShapes();
+      let shapes = world30.primitiveShapesManager.getShapes();
       assert2(shapes.length > 0 && shapes.length <= 40 && !shapes.some((s) => /Market [ABC]|Item Requests|Setup customer/.test(String(s.text))), "Ground floor leaked private storage labels");
       const publicCount = shapes.length;
       player.teleport({ x: 16, y: 94, z: 20 }, { dimension: d });
       controller.refresh(platform, [player]);
       await wait3(1);
-      shapes = world29.primitiveShapesManager.getShapes();
+      shapes = world30.primitiveShapesManager.getShapes();
       assert2(shapes.length === 200 && shapes.some((s) => String(s.text).includes("Setup customer")), "Upstairs Operator did not receive the200storage labels/assigned owner");
       player.teleport({ x: 40, y: 82, z: 20 }, { dimension: d });
       controller.refresh(platform, [player]);
       await wait3(1);
-      assert2(world29.primitiveShapesManager.getShapes().length === 0, "Outside bank viewer retained native labels");
+      assert2(world30.primitiveShapesManager.getShapes().length === 0, "Outside bank viewer retained native labels");
       controller.refresh(platform, []);
-      assert2(world29.primitiveShapesManager.getShapes().length === 0, "Empty native viewer pool became globally visible");
-      receipt.labelShapes = { publicCount, staffCount: 200, outsideCount: 0, maximum: world29.primitiveShapesManager.maxShapes };
+      assert2(world30.primitiveShapesManager.getShapes().length === 0, "Empty native viewer pool became globally visible");
+      receipt.labelShapes = { publicCount, staffCount: 200, outsideCount: 0, maximum: world30.primitiveShapesManager.maxShapes };
       receipt.checks.nativeBankFloorSeparatedLabels = true;
       controller.clear();
       player.teleport(first2.approach, { dimension: d });

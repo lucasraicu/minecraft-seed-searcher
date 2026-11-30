@@ -27,7 +27,7 @@ function fixture(operator=false){
 }
 test('actual Daily command buys five tickets with a real account debit and durable quota instead of a fake success message',async()=>{
   const f=fixture();let formSeen=false;
-  ActionFormData.prototype.show=async function(){assert.equal((this as any).buttons.length,6);assert.match((this as any).bodyText,/maximum5/);formSeen=true;return {canceled:false,selection:4};};
+  ActionFormData.prototype.show=async function(){assert.equal((this as any).buttons.length,6);assert.match((this as any).bodyText,/Bought today · 0\/5/);formSeen=true;return {canceled:false,selection:4};};
   assert.equal(await handleFinancialCommand(f.player as any,'!daily'),true);assert.equal(formSeen,true);
   assert.equal(f.engine.getAccount(f.account)!.coins,175);assert.equal(f.engine.getLedger().monetary.lotteryPotCoins,25);
   assert.equal(financialServices()!.lottery.dailyTicketsToday(f.account,T),5);assert.equal(SessionManager.isBusy(f.player as any),false);
@@ -61,14 +61,14 @@ test('ordinary player cannot open Royal deposit form or invoke a Treasury mutati
   assert.ok(f.player.messagesSent.some(m=>m.includes('Operator')));
 });
 
-for(const change of ['cancel','card','balance','day'])test(`Daily purchase confirmation refuses ${change} without registering entries`,async()=>{
- const f=fixture();ActionFormData.prototype.show=async()=>({canceled:false,selection:1});
+for(const change of ['cancel','card','balance','day','left gazebo'])test(`Daily purchase confirmation refuses ${change} without registering entries`,async()=>{
+ const f=fixture();let atGazebo=true;ActionFormData.prototype.show=async()=>({canceled:false,selection:1});
  MessageFormData.prototype.show=async function(){
   assert.match((this as any).bodyText,/Cost: 10 coins/);assert.match((this as any).bodyText,/Balance after purchase: 190/);assert.match((this as any).bodyText,/automatically registers/);
-  if(change==='card')f.removeCard();if(change==='balance')f.engine.getAccount(f.account)!.coins--;if(change==='day')Date.now=()=>T+86400000;
+  if(change==='card')f.removeCard();if(change==='balance')f.engine.getAccount(f.account)!.coins--;if(change==='day')Date.now=()=>T+86400000;if(change==='left gazebo')atGazebo=false;
   return {canceled:change==='cancel',selection:0} as any;
  };
- await handleFinancialCommand(f.player as any,'!daily');assert.equal(financialServices()!.lottery.dailyTicketsToday(f.account,T),0);assert.equal(f.engine.getLedger().monetary.lotteryPotCoins,0);
+ await handleFinancialCommand(f.player as any,'!daily',()=>atGazebo);assert.equal(financialServices()!.lottery.dailyTicketsToday(f.account,T),0);assert.equal(f.engine.getLedger().monetary.lotteryPotCoins,0);
 });
 
 test('registered gazebo backup routes Daily through the same single financial transaction and returns home',async()=>{

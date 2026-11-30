@@ -1,3 +1,4 @@
+import {safeBaseDeparture} from './team-bases.js';
 import {system} from '@minecraft/server';
 import {getClaimAt,isStorageReady} from './database.js';
 /** Read the existing claim authority at the exact native before-leave position.
@@ -14,7 +15,7 @@ export function installDepartureSafety(){
     !point||!['minecraft:overworld','minecraft:nether','minecraft:the_end'].includes(point.dimension)||
     ![point.x,point.y,point.z].every(Number.isFinite)||Math.abs(point.x)>30000000||Math.abs(point.z)>30000000||Math.abs(point.y)>2048)return;
    const claim=getClaimAt(point,point.dimension),member=!!claim&&(claim.owner===packet.playerName||Array.isArray(claim.members)&&claim.members.includes(packet.playerName)),
-    safe=member&&claim.flags?.pvp===false&&!(claim.banned??[]).includes(packet.playerName),claimId=safe?String(claim.id??''):undefined;
+    safe=!!claim&&(claim.flags?.pvp===false||Boolean(claim.baseId))&&(claim.baseId?safeBaseDeparture(claim,packet):member&&!(claim.banned??[]).includes(packet.playerName)),claimId=safe?String(claim.id??''):undefined;
    if(safe&&(!claimId||claimId.length>160))return;
    system.sendScriptEvent('economy:departure_safety_ack',JSON.stringify({version:1,requestId:packet.requestId,accountId:packet.accountId,consequenceId:packet.consequenceId,
     location:point,departedAt:packet.departedAt,checkedAt:now,safe,...(safe?{claimId}:{})}));

@@ -91,6 +91,7 @@ describe('ProducerJS Tests: milestone-bridge producers', () => {
         world: mockWorld,
         system: mockSystem,
         getClaimAt: mockGetClaimAt,
+        ownsBase: (player, claim) => claim.owner === player.name,
         isStorageReady: () => storageReady,
         ALL_DATA: {},
       });

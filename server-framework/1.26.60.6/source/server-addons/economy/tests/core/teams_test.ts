@@ -17,7 +17,7 @@ function fixture() {
   return {storage,inventory,escrow,engine,gateway,blocked,teams,seq,create,join};
 }
 describe('Authoritative teams in the financial root',()=>{
-  it('persists one four-member roster with original balances, no shared claim rights and no fifth member',()=>{
+  it('persists one four-member roster with individual balances and no fifth member',()=>{
     const f=fixture(),team=f.create('a');f.join('a','b',team);f.join('a','c',team);f.join('a','d',team);
     assert.throws(()=>f.teams.invite('a','e',f.seq('a'),T),/four/);
     assert.equal(f.teams.team(team)!.members.length,4);assert.equal(f.teams.sameTeam('a','d'),true);assert.equal(f.teams.sameTeam('a','e'),false);
@@ -109,4 +109,37 @@ describe('Authoritative teams in the financial root',()=>{
     assert.equal(f.teams.member('a').notices.length,1);assert.notEqual(f.teams.member('a').notices[0].id,first);
     assert.equal(f.teams.member('b').notices.length,1);
   });
+});
+
+
+it('adopts land atomically with consent, rechecks stale applications and refuses excess bases or an open chest',()=>{
+ const f=fixture(),plots=[{serial:11,owner:'id:native-a',team:0},{serial:12,owner:'id:native-b',team:0}];
+ const opened=new Set<string>();let ready=true;
+ const teams=new TeamService(f.gateway,()=>true,{
+   plots:()=>plots,nativeOwner:id=>'native-'+id,
+   assertChestClosed:id=>{if(opened.has(id))throw Error('Close the open base container');},
+   invalidate:()=>{ready=false;},publish:()=>{ready=true;}
+ });
+ assert.throws(()=>teams.create('a','Owls','OWL',f.seq('a'),T),/land changed/);
+ assert.equal(teams.member('a').teamId,undefined);
+ const id=teams.create('a','Owls','OWL',f.seq('a'),T,[11]).teamId;
+ teams.apply('b',id,f.seq('b'),T,[12]);
+ plots[1].serial=13;
+ assert.throws(()=>teams.decideApplication('a','b',true,f.seq('a'),T),/land changed/);
+ assert.equal(teams.member('b').teamId,undefined);
+ teams.apply('b',id,f.seq('b'),T,[13]);teams.decideApplication('a','b',true,f.seq('a'),T);
+ assert.deepEqual(teams.soloBaseIds('b'),[]);
+ assert.deepEqual(f.gateway.read('base:title:13'),{team:1});
+ plots.push({serial:14,owner:'id:native-c',team:0});
+ teams.invite('a','c',f.seq('a'),T);
+ assert.throws(()=>teams.join('c',id,f.seq('c'),T,[14]),/two-base/);
+ assert.deepEqual(teams.soloBaseIds('c'),[14]);assert.equal(teams.member('c').teamId,undefined);
+ opened.add('b');const rev=teams.team(id)!.revision;
+ assert.throws(()=>teams.kick('a','b',rev,f.seq('a'),T),/open base/);
+ assert.equal(ready,true);assert.equal(teams.member('b').teamId,id);
+ opened.clear();teams.kick('a','b',rev,f.seq('a'),T);
+ assert.deepEqual(teams.soloBaseIds('b'),[]);assert.equal(teams.member('b').teamId,undefined);
+ assert.throws(()=>teams.leave('a',teams.team(id)!.revision,true,f.seq('a'),T),/Release the team bases/);
+ const cold=new EconomyEngine(f.storage,f.escrow,f.inventory,{storageBackend:'cow'});
+ assert.equal(cold.initialize().ok,true);assert.deepEqual(new FinancialGateway(cold).read('base:title:13'),{team:1});
 });

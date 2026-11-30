@@ -364,6 +364,8 @@ export function loadAllData() {
     }
 }
 
+let claimWriteObserver;
+export function observeClaimWrites(observer){claimWriteObserver=observer;}
 export function saveAllData() {
     if (!isStorageInitialized) {
         console.error('[Claims] Storage must be loaded successfully before saving.');
@@ -400,9 +402,11 @@ export function saveAllData() {
         world.setDynamicProperty(HEAD_KEY, headPayload);
 
         currentGeneration = nextGen;
+        claimWriteObserver?.();
         return true;
     } catch (e) {
         _isStorageFrozen = true;
+        claimWriteObserver?.();
         storageError = `Save failed: ${e?.message || e}`;
         console.error('[Claims] FAILED to save data snapshot; freezing storage to protect data:', e);
         return false;

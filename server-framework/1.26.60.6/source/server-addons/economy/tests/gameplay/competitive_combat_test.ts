@@ -16,6 +16,19 @@ class Signal {listeners:Array<(event:any)=>void>=[];subscribe(fn:(event:any)=>vo
 let now=T;
 beforeEach(()=>{now=T;Date.now=()=>now;resetFinancialGameplayForTesting();system.runInterval=()=>0;for(const key of ['entityHurt','playerLeave'])(world.beforeEvents as any)[key]=new Signal();for(const key of ['entityHurt','entityDie','playerSpawn','playerLeave'])(world.afterEvents as any)[key]=new Signal();});
 afterEach(()=>{resetFinancialGameplayForTesting();Date.now=original.now;world.getAllPlayers=original.players;system.runInterval=original.interval;Object.assign(world.beforeEvents,original.before);Object.assign(world.afterEvents,original.after);});
+// The Land Claim pack publishes an empty directory in these wilderness-only fixtures.
+beforeEach(()=>{
+  const objectives=new Map<string,any>();
+  const add=(id:string)=>{
+    const scores=new Map<string,number>();
+    const board={getScore:(k:string)=>scores.get(k),setScore:(k:string,v:number)=>scores.set(k,v),
+      getScores:()=>[...scores].map(([displayName,score])=>({participant:{displayName},score})),
+      removeParticipant:(p:{displayName:string})=>scores.delete(p.displayName)};
+    objectives.set(id,board);return board;
+  };
+  (world as any).scoreboard={getObjective:(id:string)=>objectives.get(id),addObjective:add};
+  add('lc_base_plots').setScore('!epoch',1);
+});
 function fixture(launch=true){
   const {platform}=createMockPlatform();platform.bank.maintenance=false;
   const storage=new MockStoragePort(),inventory=new MockInventoryPort(),escrow=new MockEscrowPort(),engine=new EconomyEngine(storage,escrow,inventory,{storageBackend:'cow'});assert.equal(engine.initialize().ok,true);

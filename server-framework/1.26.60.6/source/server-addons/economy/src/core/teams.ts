@@ -1,3 +1,4 @@
+import {adoptSoloBases,baseTitle,teamNumber,type TeamBasePort} from './team_bases.js';
 import {FinancialGateway, type FinancialDraft} from './financial_gateway.js';
 import {eveningWindow} from './competitive_policy.js';
 
@@ -5,7 +6,7 @@ export type TeamRole='OWNER'|'OFFICER'|'MEMBER';
 export interface TeamMember {accountId:string;role:TeamRole;joinedAt:number;}
 export interface TeamRecord {
   version:1;id:string;name:string;tag:string;revision:number;createdAt:number;disbandedAt?:number;
-  members:TeamMember[];applications:string[];
+  members:TeamMember[];applications:string[];applicationBases?:Record<string,number[]>;
 }
 export interface TeamNotice {id:string;message:string;createdAt:number;}
 export interface TeamMembership {
@@ -31,6 +32,12 @@ export function validateTeam(value:TeamRecord):TeamRecord {
     new Set(value.applications).size!==value.applications.length||new Set(value.members.map(m=>m.accountId)).size!==value.members.length)throw Error('Invalid team roster');
   for(const member of value.members){id(member.accountId);timestamp(member.joinedAt);if(!['OWNER','OFFICER','MEMBER'].includes(member.role)||member.joinedAt<value.createdAt)throw Error('Invalid team role');}
   value.applications.forEach(id);
+  if(value.applicationBases!==undefined){
+    if(!value.applicationBases||typeof value.applicationBases!=='object'||Array.isArray(value.applicationBases))throw Error('Invalid protected-base consent');
+    for(const [applicant,serials] of Object.entries(value.applicationBases)){
+      if(!value.applications.includes(applicant)||!Array.isArray(serials)||serials.some(serial=>!Number.isSafeInteger(serial)||serial<1)||new Set(serials).size!==serials.length)throw Error('Invalid protected-base consent');
+    }
+  }
   if(value.disbandedAt!==undefined){timestamp(value.disbandedAt);if(value.disbandedAt<value.createdAt||value.members.length||value.applications.length)throw Error('Invalid disbanded team');}
   else if(!value.members.length||value.members.filter(m=>m.role==='OWNER').length!==1)throw Error('Team needs one owner');
   return value;
@@ -71,7 +78,7 @@ export function teamRosterLocked(now:number):boolean {
 /** One roster in the existing financial root. Permission predicates use current
  * combat/arena/hunt state, never player names or client-supplied membership. */
 export class TeamService<TItem=unknown> {
-  constructor(readonly gateway:FinancialGateway<TItem>,private readonly canChange:(accountId:string)=>boolean) {}
+  constructor(readonly gateway:FinancialGateway<TItem>,private readonly canChange:(accountId:string)=>boolean,private readonly bases?:TeamBasePort) {}
   team(teamId:string):TeamRecord|undefined {
     id(teamId);const value=this.gateway.read<TeamRecord>(recordKey(teamId));return value?copy(validateTeam(value)):undefined;
   }
@@ -85,6 +92,20 @@ export class TeamService<TItem=unknown> {
     return [...this.gateway.engine.getLedger().publicHolds.keys()].filter(k=>k.startsWith('team:record:'))
       .map(k=>this.team(k.slice('team:record:'.length))!).filter(t=>t.disbandedAt===undefined);
   }
+  soloBaseIds(account:string):number[] {
+    if(!this.bases)return [];
+    const name=this.gateway.engine.getAccount(account)?.displayName,native=this.bases.nativeOwner(account);
+    return this.bases.plots().filter(p=>!p.team&&!this.gateway.read(`base:title:${p.serial}`)&&
+      (p.owner==='name:'+name||p.owner==='id:'+native)).map(p=>p.serial);
+  }
+  shareExistingBases(actor:string,approved:number[],sequence:number,now:number):void {
+    if(!this.bases||!approved.length)throw Error('No personal bases to share');
+    this.transact(actor,sequence,now,{action:'shareBases',approved},draft=>{
+      const team=this.actorTeam(draft,actor);
+      adoptSoloBases(this.bases!,draft,team,actor,approved);
+      return {shared:approved.length};
+    });
+  }
   sameTeam(a:string,b:string):boolean {
     const first=this.member(a).teamId;return !!first&&first===this.member(b).teamId;
   }
@@ -94,7 +115,7 @@ export class TeamService<TItem=unknown> {
   departurePreview(accountId:string):Readonly<{teamId:string;revision:number;warning:string}> {
     const state=this.member(accountId),team=state.teamId?this.team(state.teamId):undefined;
     if(!team)throw Error('You are not in a team');
-    return {teamId:team.id,revision:team.revision,warning:'Leaving starts a 24-hour team-switch cooldown. You and your former teammates cannot earn kill credit from each other for 24 hours. Earned team points stay with the team.'};
+    return {teamId:team.id,revision:team.revision,warning:'Leaving ends your access to the team bases and starts a 24-hour team-switch cooldown. You and your former teammates cannot earn kill credit from each other for 24 hours. Earned team points stay with the team.'};
   }
   private changeAllowed(accounts:readonly string[],now:number):void {
     if(teamRosterLocked(now))throw Error('Team roster is locked Saturday 21:45–midnight Chicago');
@@ -102,11 +123,13 @@ export class TeamService<TItem=unknown> {
   }
   private transact<T>(actor:string,sequence:number,now:number,body:Record<string,unknown>,transition:(draft:FinancialDraft)=>T):Readonly<T> {
     id(actor);timestamp(now);
-    return this.gateway.transact({issuer:`teams:${actor}`,sequence,now,body},draft=>{draft.account(actor);return transition(draft);});
+    const changesLand=['create','join','remove','role','shareBases'].includes(String(body.action))||(body.action==='application'&&body.accept===true);
+    if(changesLand)this.bases?.invalidate();
+    try{return this.gateway.transact({issuer:`teams:${actor}`,sequence,now,body},draft=>{draft.account(actor);return transition(draft);});}finally{if(changesLand)this.bases?.publish();}
   }
-  create(actor:string,name:string,tag:string,sequence:number,now:number):Readonly<{teamId:string}> {
+  create(actor:string,name:string,tag:string,sequence:number,now:number,baseIds:number[]=[]):Readonly<{teamId:string}> {
     name=display(name,32);tag=display(tag,6);
-    return this.transact(actor,sequence,now,{action:'create',name,tag},draft=>{
+    return this.transact(actor,sequence,now,{action:'create',name,tag,baseIds},draft=>{
       this.changeAllowed([actor],now);const m=draftMembership(draft,actor);this.joinAllowed(m,now);
       const directory=draft.data<{nextId:number}>('team:directory')??{nextId:1};
       if(!Number.isSafeInteger(directory.nextId)||directory.nextId<1||!Number.isSafeInteger(directory.nextId+1))throw Error('Invalid team directory');
@@ -114,6 +137,7 @@ export class TeamService<TItem=unknown> {
       const teamId=`team_${directory.nextId++}`;
       if(draft.hold(recordKey(teamId)))throw Error('Team identity already exists');
       const team:TeamRecord={version:1,id:teamId,name,tag,revision:1,createdAt:now,members:[{accountId:actor,role:'OWNER',joinedAt:now}],applications:[]};
+      if(this.bases)adoptSoloBases(this.bases,draft,team,actor,baseIds);
       draft.state(recordKey(teamId),validateTeam(team));draft.state('team:directory',directory);
       m.teamId=teamId;m.joinedAt=now;m.invitations=[];draft.state(memberKey(actor),m);return {teamId};
     });
@@ -127,26 +151,28 @@ export class TeamService<TItem=unknown> {
       draft.state(memberKey(target),m);return {invited:true};
     });
   }
-  apply(actor:string,teamId:string,sequence:number,now:number):Readonly<{applied:boolean}> {
-    id(teamId);return this.transact(actor,sequence,now,{action:'apply',teamId},draft=>{
+  apply(actor:string,teamId:string,sequence:number,now:number,baseIds:number[]=[]):Readonly<{applied:boolean}> {
+    id(teamId);return this.transact(actor,sequence,now,{action:'apply',teamId,baseIds},draft=>{
       this.joinAllowed(draftMembership(draft,actor),now);const team=draftTeam(draft,teamId);
       if(team.disbandedAt!==undefined||team.members.length>=4)throw Error('Team is closed or full');
-      if(!team.applications.includes(actor)){if(team.applications.length>=64)throw Error('Team applications are full');team.applications.push(actor);saveTeam(draft,team);}
+      if(!team.applications.includes(actor)){if(team.applications.length>=64)throw Error('Team applications are full');team.applications.push(actor);}
+      if(this.bases){if(JSON.stringify(baseIds)!==JSON.stringify(this.soloBaseIds(actor)))throw Error('Your protected land changed. Review the application again.');team.applicationBases={...team.applicationBases,[actor]:baseIds};}
+      saveTeam(draft,team);
       return {applied:true};
     });
   }
-  join(actor:string,teamId:string,sequence:number,now:number):Readonly<{joined:boolean}> {
-    id(teamId);return this.transact(actor,sequence,now,{action:'join',teamId},draft=>{
+  join(actor:string,teamId:string,sequence:number,now:number,baseIds:number[]=[]):Readonly<{joined:boolean}> {
+    id(teamId);return this.transact(actor,sequence,now,{action:'join',teamId,baseIds},draft=>{
       const m=draftMembership(draft,actor);if(!m.invitations.includes(teamId))throw Error('Team invitation required');
-      this.addMember(draft,draftTeam(draft,teamId),m,now);return {joined:true};
+      this.addMember(draft,draftTeam(draft,teamId),m,now,baseIds);return {joined:true};
     });
   }
   decideApplication(actor:string,target:string,accept:boolean,sequence:number,now:number):Readonly<{accepted:boolean}> {
     id(target);return this.transact(actor,sequence,now,{action:'application',target,accept},draft=>{
       const team=this.actorTeam(draft,actor);this.officer(team,actor);
       if(!team.applications.includes(target))throw Error('Application is no longer pending');
-      if(accept)this.addMember(draft,team,draftMembership(draft,target),now);
-      else {team.applications=team.applications.filter(a=>a!==target);saveTeam(draft,team);}
+      if(accept)this.addMember(draft,team,draftMembership(draft,target),now,team.applicationBases?.[target]??[]);
+      else {if(team.applicationBases)delete team.applicationBases[target];team.applications=team.applications.filter(a=>a!==target);saveTeam(draft,team);}
       return {accepted:accept};
     });
   }
@@ -154,9 +180,11 @@ export class TeamService<TItem=unknown> {
     if(m.teamId)throw Error('Already in a team');
     if(m.lastLeftAt!==undefined&&now<m.lastLeftAt+DAY)throw Error('Wait 24 hours after leaving before joining another team');
   }
-  private addMember(draft:FinancialDraft,team:TeamRecord,m:TeamMembership,now:number):void {
+  private addMember(draft:FinancialDraft,team:TeamRecord,m:TeamMembership,now:number,baseIds:number[]):void {
     this.changeAllowed([m.accountId,...team.members.map(x=>x.accountId)],now);this.joinAllowed(m,now);
     if(team.disbandedAt!==undefined||team.members.length>=4)throw Error('Team is closed or full');
+    if(this.bases)adoptSoloBases(this.bases,draft,team,m.accountId,baseIds);
+    if(team.applicationBases)delete team.applicationBases[m.accountId];
     team.members.push({accountId:m.accountId,role:'MEMBER',joinedAt:now});team.applications=team.applications.filter(a=>a!==m.accountId);saveTeam(draft,team);
     m.teamId=team.id;m.joinedAt=now;m.invitations=[];draft.state(memberKey(m.accountId),m);
   }
@@ -194,6 +222,8 @@ export class TeamService<TItem=unknown> {
       this.changeAllowed(team.members.map(m=>m.accountId),now);
       if(actor!==target){const role=this.officer(team,actor);if(member.role==='OWNER'||(role==='OFFICER'&&member.role!=='MEMBER'))throw Error('Cannot remove that team role');}
       if(member.role==='OWNER'&&team.members.length>1)throw Error('Transfer leadership before leaving');
+      this.bases?.assertChestClosed(target);
+      if(team.members.length===1&&this.bases?.plots().some(p=>baseTitle(draft,p)===teamNumber(team.id)))throw Error('Release the team bases in My Claims before disbanding. They remain protected until you confirm.');
       for(const current of team.members) {
         const m=draftMembership(draft,current.accountId);
         if(m.teamId!==team.id)throw Error('Roster/membership mismatch');
@@ -205,7 +235,7 @@ export class TeamService<TItem=unknown> {
         draft.state(memberKey(current.accountId),m);
       }
       team.members=team.members.filter(m=>m.accountId!==target);
-      if(!team.members.length){team.disbandedAt=now;team.applications=[];}
+      if(!team.members.length){team.disbandedAt=now;team.applications=[];delete team.applicationBases;}
       saveTeam(draft,team);return {left:true};
     });
   }

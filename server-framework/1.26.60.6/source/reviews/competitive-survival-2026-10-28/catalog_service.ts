@@ -1,4 +1,5 @@
 import {inventoryStockGroups} from '../../server-addons/economy/src/gameplay/inventory_stock.js';
+import {withListingStock} from '../../server-addons/economy/src/gameplay/listing_shelf_transaction.js';
 /** Disposable native acceptance of the actual market/registered-storage paths.
  * Seed items are qualification fixtures; no live player/world is accessed. */
 import {world,ItemStack,Potions,system,type Player,type Container} from '@minecraft/server';
@@ -57,14 +58,19 @@ export async function qualifyCatalogService(platform:EconomyPlatform,seller:Play
   const position=empty(sellerInventory);sellerInventory.setItem(position,original.clone());const item=inventory.selectStack(owner,position);
   restock.addBuffer(owner,template.id,item,item.amount,restock.gateway.nextSequence(`restock_buffer:${owner}`),Date.now(),!template.componentOrdinary![index]);await wait();
  }
- assert(restock.refill(template.id,Date.now()),'Native complete pack restock failed');
+ // The installed service may refill as soon as the final buffer is saved.
+ // Observe the real timer and custody coordinator without issuing a second refill.
+ for(let tick=0;tick<80&&platform.engine.getLedger().lots.get(lotId)?.catalog?.stock.length===1;tick++)await wait();
+ assert(platform.engine.getLedger().lots.get(lotId)?.catalog?.stock.length===2,'Automatic native complete-pack restock failed: '+JSON.stringify({ready:platform.engine.isStallCustodyReady(column.stallId),state:restock.templates().find(t=>t.id===template.id)?.status,buffers:restock.buffers().filter(b=>b.approvedTemplate===template.id||b.owner===owner).map(b=>[b.status,b.count])}));
  const lot=platform.engine.getLedger().lots.get(lotId)!;assert(lot.catalog?.stock.length===2&&platform.engine.getLedger().stalls.get(column.stallId)!.lotIds.filter(id=>id===lotId).length===1,'Native restock created a second listing position');
- assert(platform.engine.setQuantityOffers(owner,lotId,[{minimumCopies:2,totalCoins:38}],lot.revision).ok,'Native quantity offer configuration failed');
+ const guard=()=>assert(seller.isValid&&buyer.isValid&&platform.account(seller)===owner&&platform.account(buyer)===customer,'Catalog actors changed');
+ const offer=await withListingStock(platform,column.stallId,guard,()=>platform.engine.setQuantityOffers(owner,lotId,[{minimumCopies:2,totalCoins:38}],lot.revision));
+ assert(offer.ok,'Native quantity offer configuration failed: '+(!offer.ok&&offer.error.message));
  const buyerBefore=platform.engine.getAccount(customer)!.coins,sellerBefore=platform.engine.getAccount(owner)!.pendingCoins;
  assert(!platform.engine.setQuantityOffers(customer,lotId,[{minimumCopies:2,totalCoins:36}],platform.engine.getLedger().lots.get(lotId)!.revision).ok,'A nonowner changed native quantity offers');
  assert(!platform.engine.buyLot(customer,lotId,{copies:2,expectedRevision:0,expectedPrice:20,expectedTotal:38}).ok&&platform.engine.getAccount(customer)!.coins===buyerBefore&&platform.engine.getLedger().lots.get(lotId)!.catalog?.stock.length===2,'A stale native quote reserved goods or debited a wallet');
  receipt.checks.nativeCatalogTierOwnerAccess=true;
- const bought=platform.engine.buyLot(customer,lotId,{copies:2,expectedRevision:platform.engine.getLedger().lots.get(lotId)!.revision,expectedPrice:20,expectedTotal:38});assert(bought.ok,'Native discounted BUY failed: '+JSON.stringify(bought));if(!bought.ok)return;
+ const bought=await withListingStock(platform,column.stallId,guard,()=>platform.engine.buyLot(customer,lotId,{copies:2,expectedRevision:platform.engine.getLedger().lots.get(lotId)!.revision,expectedPrice:20,expectedTotal:38}));assert(bought.ok,'Native discounted BUY failed: '+(!bought.ok&&bought.error.message));if(!bought.ok)return;
  assert(platform.engine.getAccount(customer)!.coins===buyerBefore-38&&platform.engine.getAccount(owner)!.pendingCoins===sellerBefore,'Native BUY paid a seller before all components delivered');
  let delivered=0;
  for(let i=0;i<12;i++){const claim=platform.engine.claimRecoveryItem(customer,bought.value.recoveryId!);assert(claim.ok,'Native component delivery failed: '+JSON.stringify(claim));if(!claim.ok)return;delivered+=claim.value.count;if(i<11)assert(platform.engine.getAccount(owner)!.pendingCoins===sellerBefore,'Native seller paid before final component');await wait();}

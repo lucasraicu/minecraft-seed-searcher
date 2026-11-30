@@ -1,6 +1,7 @@
 import {bountyRow,bountyDetails,bountyRules,bountyTime} from './bounty_presentation.js';
 import {bountyScheduleForTerms} from '../core/competitive_policy.js';
-import {utcEpochToChicagoCivil} from '../core/lottery_schedule.js';
+import {chicagoTime} from './crown_auction_ui.js';
+import {utcEpochToChicagoCivil,dayOfWeek} from '../core/lottery_schedule.js';
 import {townAt} from '../runtime/civic_zones.js';
 import {StreakPassives} from '../runtime/streak_passives.js';
 import {CombatEncounters} from '../core/combat_encounters.js';
@@ -18,6 +19,7 @@ import {NativeCombatEffects,type RewardPlayer} from '../runtime/combat_effects.j
 import { CombatServices,type PracticeReturn } from '../core/combat_services.js';
 import {WeeklyCompetition} from '../core/weekly_competition.js';
 import {EveningCoordinator} from '../core/evening_coordinator.js';
+import {teamBaseBridge} from '../runtime/team_base_bridge.js';
 import {TeamService} from '../core/teams.js';
 import {eveningWindow} from '../core/competitive_policy.js';
 import {getVerifiedWealthRanking} from './verified_wealth_snapshot.js';
@@ -317,12 +319,13 @@ export function installFinancialGameplay(platform:EconomyPlatform):void {
   const evening=new EveningCoordinator(gateway,{now:Date.now,verifiedWealth:()=>{
     const snapshot=getVerifiedWealthRanking(platform);if(snapshot.status!=='healthy')throw Error(snapshot.reason);return snapshot.entries;
   }});
+  const baseAccess=teamBaseBridge(platform,gateway);
   const state:Installed={platform,gateway,weekly,evening,staffReserve:createStaffReserveService(platform,gateway),lottery:new LotteryServices(gateway),
     teams:new TeamService(gateway,account=>!state.combat.isArenaAdmitted(account)&&!state.combatLog?.recovery.blocksGameplay(account)&&
       !state.combat.isWanted(account,Date.now())&&!state.combat.acceptedHunts(account,Date.now()).length&&
-      combatTagUntil(account)<=Date.now()),
+      combatTagUntil(account)<=Date.now(),baseAccess),
     combat:new CombatServices(gateway,terms),phoenix:new PhoenixRecovery(gateway,`phoenix_${Date.now()}_${Math.random().toString(36).slice(2)}`),online:new Map(),deathProducer:false,combatTagUntil,stop:[]};installed=state;
-  state.stop.push(()=>evening.dispose());
+  state.stop.push(baseAccess.start(),()=>evening.dispose());
   if(gateway.ready)evening.tick();
   const combatEffects=new CombatEffects(gateway,new NativeCombatEffects(owner=>{
     if(!available(state))return;
@@ -689,7 +692,7 @@ function leaveArenaPractice(state:Installed,player:Player,account:string):void {
   }else{state.combat.cancelQueue(account,Date.now());player.sendMessage('§a[Colosseum] Waiting queue cancelled. Any reserved stake is refunded.');}
 }
 
-export async function handleFinancialCommand(player:Player,command:string):Promise<boolean> {
+export async function handleFinancialCommand(player:Player,command:string,atService:()=>boolean=()=>true):Promise<boolean> {
   const cmd=command.toLowerCase().trim();
   if(!['!daily','!lottery','!mega','!bounty','!bounties','!arena','!colosseum','!leavepractice','!slayer','!glory','!treasury','!auction','!auctionclaims','!team','!teams','!crowns','!teamcache'].includes(cmd))return false;
   const state=installed;
@@ -732,16 +735,22 @@ export async function handleFinancialCommand(player:Player,command:string):Promi
     }
     if(cmd==='!mega'){
       const round=state.lottery.mega(),sequence=state.gateway.nextSequence(`mega:${account}`);
+      if(!round||round.status!=='OPEN'){
+        const status=round?.status==='DRAWN'?'This draw has finished. Check your bank account for winnings.':round?.status==='CANCELLED'?'This round closed without enough players. Refunds go to the original buyers.':'Ticket sales are closed. Check back for the next funded Saturday draw.';
+        await new ActionFormData().title('Saturday Mega Lottery').body(status).button('Back').show(player);
+        return true;
+      }
       await openMegaLotteryMenu(player,{roundState:round,userTickets:round?.accountTicketCounts[account]??0,
         playerBalance:state.platform.engine.getAccount(account)!.coins,onBuyTickets:async count=>{
           try{
-            if(!validPlayer(state,player,account))throw Error('Bank/player state changed');
+            if(!atService()||!validPlayer(state,player,account))throw Error('Bank/player state changed');
             const token=SessionManager.token(player),current=state.lottery.mega(),balance=state.platform.engine.getAccount(account)!.coins;
+            if(balance<count*10)throw Error('Not enough available coins for these entries');
             if(!round||!current||current.roundId!==round.roundId||current.accountTicketCounts[account]!==round.accountTicketCounts[account])throw Error('Mega round or your entries changed. Reopen the lottery');
             const review=await new MessageFormData().title('Confirm Mega entries').body(`Round: ${current.roundId}\nDraw: Saturday 22:00 Chicago\nTickets: ${count}\nCost: ${count*10} coins\nBalance after purchase: ${balance-count*10} coins\n\nPayment automatically registers these entries. No physical ticket or second enrollment is needed. If quorum fails, the full ticket cost is refunded.`).button1('Pay and enter').button2('Cancel').show(player);
             if(review.canceled||review.selection!==0)return {success:false,error:'Purchase cancelled; no coins paid.'};
             const latest=state.lottery.mega();
-            if(!validPlayer(state,player,account)||!SessionManager.isCurrent(player,token)||!latest||latest.roundId!==current.roundId||latest.accountTicketCounts[account]!==current.accountTicketCounts[account]||state.platform.engine.getAccount(account)!.coins!==balance)throw Error('Mega round, balance, entries or session changed. Reopen to review');
+            if(!atService()||!validPlayer(state,player,account)||!SessionManager.isCurrent(player,token)||!latest||latest.roundId!==current.roundId||latest.accountTicketCounts[account]!==current.accountTicketCounts[account]||state.platform.engine.getAccount(account)!.coins!==balance)throw Error('Mega round, balance, entries or session changed. Reopen to review');
             state.lottery.buyMega(account,count,sequence,Date.now());return {success:true};
           }
           catch(error){return {success:false,error:String(error)};}
@@ -752,16 +761,25 @@ export async function handleFinancialCommand(player:Player,command:string):Promi
     try{
       if(cmd==='!daily'||cmd==='!lottery'){
         const bought=state.lottery.dailyTicketsToday(account,Date.now()),sequence=state.gateway.nextSequence(`daily:${account}`),round=state.lottery.daily(Date.now());
-        const form=new ActionFormData().title('Daily Lottery').body(`Funded prize: ${state.platform.engine.getLedger().monetary.lotteryPotCoins}/100 coins\n5 coins per ticket; maximum5 per Chicago day. Today: ${bought}/5.\nNeeds2 distinct buyers; entries carry over until drawn. Saturday closed.\nNext draw: ${new Date(round.nextDraw).toISOString()} (22:00 Chicago)`);
-        for(let count=1;count<=5-bought;count++)form.button(`${count} ticket${count===1?'':'s'} — ${count*5} coins`);
+        const civil=utcEpochToChicagoCivil(Date.now()), saturday=dayOfWeek(civil.year,civil.month,civil.day)===6;
+        const balance=state.platform.engine.getAccount(account)!.coins;
+        const limit=saturday?0:Math.max(0,Math.min(5-bought,Math.floor(balance/5)));
+        const entries=round.tickets.find(entry=>entry.accountId===account)?.tickets??0;
+        const form=new ActionFormData().title('Daily Lottery').body(
+          `§6${state.platform.engine.getLedger().monetary.lotteryPotCoins} coins in the draw§r\nNext draw · ${chicagoTime(round.nextDraw)}\n\n`+
+          `Your entries · ${entries} in this round\nBought today · ${bought}/5     Balance · ${balance} coins\n\n`+
+          (saturday?'Daily sales reopen Sunday. Saturday is the Mega draw.':bought>=5?'You have all five tickets for today.':limit===0?'One entry costs 5 coins. Add funds at the bank.':'Choose your entries. The next screen shows your total.')+
+          '\nTwo different players must enter for a draw. Your entries carry over.'
+        );
+        for(let count=1;count<=limit;count++)form.button(`${count} ticket${count===1?'':'s'} · ${count*5} coins`,'textures/items/paper');
         form.button('Close');const choice=await form.show(player);
-        if(!choice.canceled&&choice.selection!==undefined&&choice.selection>=0&&choice.selection<5-bought&&validPlayer(state,player,account)&&SessionManager.isCurrent(player,financialToken)){
+        if(!choice.canceled&&choice.selection!==undefined&&choice.selection>=0&&choice.selection<limit&&atService()&&validPlayer(state,player,account)&&SessionManager.isCurrent(player,financialToken)){
           const count=choice.selection+1,cost=count*5,balance=state.platform.engine.getAccount(account)!.coins,token=SessionManager.token(player),day=utcEpochToChicagoCivil(Date.now()).dateKey;
           if(balance<cost)throw Error('Not enough available coins for these tickets');
-          const review=await new MessageFormData().title('Confirm Daily entries').body(`Round: ${round.round}\nDraw: ${new Date(round.nextDraw).toISOString()} (22:00 Chicago)\nTickets: ${count}\nCost: ${cost} coins\nBalance after purchase: ${balance-cost} coins\n\nPayment automatically registers your entries. No physical ticket or second enrollment is needed. Entries carry over until an eligible draw.`).button1('Pay and enter').button2('Cancel').show(player);
+          const review=await new MessageFormData().title('Confirm Daily entries').body(`Round: ${round.round}\nDraw: ${chicagoTime(round.nextDraw)}\nTickets: ${count}\nCost: ${cost} coins\nBalance after purchase: ${balance-cost} coins\n\nPayment automatically registers your entries. No physical ticket or second enrollment is needed. Entries carry over until an eligible draw.`).button1('Pay and enter').button2('Cancel').show(player);
           if(review.canceled||review.selection!==0)return true;
           const latest=state.lottery.daily(Date.now());
-          if(!validPlayer(state,player,account)||!SessionManager.isCurrent(player,token)||latest.round!==round.round||latest.nextDraw!==round.nextDraw||utcEpochToChicagoCivil(Date.now()).dateKey!==day||state.lottery.dailyTicketsToday(account,Date.now())!==bought||state.platform.engine.getAccount(account)!.coins!==balance)throw Error('Daily round, balance, entries or session changed. Reopen to review');
+          if(!atService()||!validPlayer(state,player,account)||!SessionManager.isCurrent(player,token)||latest.round!==round.round||latest.nextDraw!==round.nextDraw||utcEpochToChicagoCivil(Date.now()).dateKey!==day||state.lottery.dailyTicketsToday(account,Date.now())!==bought||state.platform.engine.getAccount(account)!.coins!==balance)throw Error('Daily round, balance, entries or session changed. Reopen to review');
           const receipt=state.lottery.buyDaily(account,count,sequence,Date.now());player.sendMessage(`§a[Daily] Receipt — round ${receipt.round}: ${receipt.cost} coins paid; ${count} entries registered automatically; ${receipt.tickets}/5 tickets today. Balance: ${state.platform.engine.getAccount(account)!.coins} coins.`);
         }return true;
       }
@@ -784,17 +802,18 @@ export async function handleFinancialCommand(player:Player,command:string):Promi
 async function bountyMenu(state:Installed,player:Player,account:string):Promise<void> {
   const token=SessionManager.token(player),valid=()=>validPlayer(state,player,account)&&SessionManager.isCurrent(player,token);
   const bounties=state.combat.bounties(),now=Date.now(),form=new ActionFormData().title('Bounties').body('Accept a target hunt, post a funded PvP contract, or manage your contributions. Item Requests and Jobs are separate services. Select a target to review its actual saved reward and expiry.');
+  form.button('Post bounty');
   for(const bounty of bounties)form.button(`${name(state,bounty.target)} · ${bountyRow(bounty,now,state.combat.isWanted(bounty.target,now),state.combat.newTermsVersion)}`);
-  form.button('Post bounty');form.button('Cancel my contribution');form.button('My trophies');form.button('Hall of Fame');form.button('Close');form.button('Rules & Fees');
+  form.button('Cancel my contribution');form.button('My trophies');form.button('Hall of Fame');form.button('Close');form.button('Rules & Fees');
   const choice=await form.show(player);if(choice.canceled||choice.selection===undefined||!valid())return;
   if(choice.selection===bounties.length+5){await new ActionFormData().title('Bounty Rules & Fees').body(bountyRules(state.combat.newTermsVersion)).button('Close').show(player);return;}
-  if(choice.selection>=0&&choice.selection<bounties.length){
-    const target=bounties[choice.selection].target,sequence=state.gateway.nextSequence(`hunt:${account}`);
-    const menu=await new ActionFormData().title(`Hunt ${name(state,target)}`).body(bountyDetails(bounties[choice.selection])+'\n\nAccepting this hunt costs 2 coins and includes a target-bound compass. Only accepted hunters may initiate this target hunt. Review Rules & Fees for the server’s current hunting pause.')
+  if(choice.selection>0&&choice.selection<=bounties.length){
+    const target=bounties[choice.selection-1].target,sequence=state.gateway.nextSequence(`hunt:${account}`);
+    const menu=await new ActionFormData().title(`Hunt ${name(state,target)}`).body(bountyDetails(bounties[choice.selection-1])+'\n\nAccepting this hunt costs 2 coins and includes a target-bound compass. Only accepted hunters may initiate this target hunt. Review Rules & Fees for the server’s current hunting pause.')
       .button('Accept hunt & receive compass — 2 coins').button('Close').show(player);
     if(menu.canceled||!valid())return;
     if(menu.selection===0){
-      if(JSON.stringify(state.combat.bounties().find(row=>row.target===target))!==JSON.stringify(bounties[choice.selection]))throw Error('This bounty changed; reopen it before accepting');
+      if(JSON.stringify(state.combat.bounties().find(row=>row.target===target))!==JSON.stringify(bounties[choice.selection-1]))throw Error('This bounty changed; reopen it before accepting');
       const inv=(player.getComponent('minecraft:inventory') ?? player.getComponent('inventory')) as { container?: { emptySlotsCount?: number; size?: number; getItem?(slot: number): any; addItem(item: ItemStack): any } } | undefined;
       const targetBounty = bounties.find(b => b.target === target);
       const episode = targetBounty?.episode ?? 1;
@@ -823,9 +842,9 @@ async function bountyMenu(state:Installed,player:Player,account:string):Promise<
     }
     return;
   }
-  if(choice.selection===bounties.length){
+  if(choice.selection===0){
     const accounts=[...state.platform.engine.getLedger().accounts.values()].filter(a=>a.accountId!==account).slice(0,256);
-    if(!accounts.length)return;const sequence=state.gateway.nextSequence(`bounty:${account}`);
+    if(!accounts.length){player.sendMessage('No other registered players are available for a bounty yet.');return;}const sequence=state.gateway.nextSequence(`bounty:${account}`);
     const response=await new ModalFormData().title('Post bounty').dropdown('Registered target',accounts.map(a=>a.displayName),{defaultValueIndex:0})
       .dropdown('Principal plus 10% posting fee',['10 + 1','20 + 2','30 + 3','40 + 4','50 + 5'],{defaultValueIndex:0}).show(player);
     if(response.canceled||!response.formValues||!valid())return;

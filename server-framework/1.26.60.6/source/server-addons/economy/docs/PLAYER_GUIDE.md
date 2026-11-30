@@ -45,6 +45,18 @@
   - Seller receives pending earnings immediately, even if offline. Visit the teller to collect them into available coins before spending. The leaderboard uses total wealth (available + pending), so collection does not change rank.
   - Buyer receives the real item; a proven undelivered remainder stays in physical recovery. An uncertain transfer is held for review.
 
+## Team bases and standings
+
+A solo player gets one protected Overworld base. Teams have up to four players and two shared bases. Each base can cover up to 75 × 75 blocks and extends upward from 35 blocks below the first corner. An entry notice shows the base and its owner. Joining can convert your existing claim to team property after you confirm. All current teammates can build and use chests at either base. Leaving ends that access.
+
+Open **Teams → Weekly Standings** to compare personal and team wealth, weekly wilderness kills and all-time wilderness kills. Team wealth includes offline members. You keep your individual bank balance when you change teams.
+
+## Lottery, auctions and bounties
+
+Interact with the **Lottery & Auctions** host at the gazebo, or use the chiseled quartz service block. Choose the Daily or Saturday Mega lottery, review the cost and confirm. **My Entries & Rewards** shows your saved entries. Choose **Crown Auction** to review a server lot and bid. Outbid coins return to your account. Collect won items at a bank teller.
+
+Interact with the lectern under **Bounties** to browse contracts, review the target, price and payout, and confirm a posting or acceptance. Read the terms shown for that specific contract.
+
 ## Commands
 - `/economy:balance`: Displays available coins, pending earnings and total wealth privately.
 - `/economy:leaderboard`: Publicly displays top 5 total-wealth balances and whispers your personal rank (rate-limited).

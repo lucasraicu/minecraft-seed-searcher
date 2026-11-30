@@ -68,7 +68,7 @@ test('current team standings show verified combined wealth including offline mem
  await scripted(()=>openTeamsMenu(f.player as any,f.state,()=>true,'STANDINGS'),async function(){
   shown++;if(shown===1)return {canceled:false,selection:0};if(shown===2){labels=this.buttons.map(b=>b.text);return {canceled:true};}return {canceled:true};
  });
- assert.ok(labels.some(label=>label.includes('120 coins')&&label.includes('0 eligible kills')));
+ assert.ok(labels.some(label=>label.includes('120 coins')&&label.includes('0 this week')&&label.includes('0 all time')));
 });
 test('operator cache reassignment is discoverable, limited to winning snapshot members, confirmed and audited',async()=>{
  const f=fixture(),now=Date.now(),caches=new WeeklyHuntingCaches(f.gateway),id='competition:cache:2026-11-01:team_1';f.player.playerPermissionLevel=PlayerPermissionLevel.Operator;

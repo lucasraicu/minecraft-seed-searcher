@@ -44,12 +44,16 @@ export async function openShopCatalog(player:Player,platform:EconomyPlatform,sta
     const captured=JSON.parse(JSON.stringify(liveLot)) as LotRecord,one=quoteListing(captured,1,captured.catalog),max=Math.min(16,captured.catalog?.stock.length??1);
     const offers=captured.catalog?.offers.map(offer=>`${offer.minimumCopies} or more: ${offer.totalCoins} coins for ${offer.minimumCopies}; larger quantities use the same rate, rounded up.`).join('\n');
     const details=new ActionFormData().title(title(captured)).body(`One complete ${pack(captured)?'pack':'lot'}:\n\n${contents(one)}\n\n${max} complete ${pack(captured)?'packs':'lots'} available\n${captured.priceCoins} coins each${offers?`\n\nQuantity offers:\n${offers}`:''}`);
-    if(!preview)details.button('Choose Quantity');details.button('Back to Catalog');
+    if(!preview)details.button(max===1?'Review Purchase':'Choose Quantity');details.button('Back to Catalog');
     const selected=await details.show(player);if(selected.canceled||selected.selection===undefined)return;current();if(preview||selected.selection!==0)break;
-    const labels=Array.from({length:max},(_,i)=>{const quote=quoteListing(captured,i+1,captured.catalog);return `${i+1} ${pack(captured)?'pack(s)':'lot(s)'} · ${quote.priceCoins} coins${quote.savingCoins?` · save ${quote.savingCoins}`:''}`;});
-    const quantity=await new ModalFormData().title('Quantity & Offers').dropdown('Complete listing copies',labels,{defaultValueIndex:0}).submitButton('Review Total').show(player);
-    if(quantity.canceled||!quantity.formValues)continue;current();const index=quantity.formValues[0];if(typeof index!=='number'||!Number.isSafeInteger(index)||index<0||index>=max)continue;
-    const quote=quoteListing(captured,index+1,captured.catalog),fresh=platform.engine.getLedger().lots.get(lotId);
+    let copies=1;
+    if(max!==1){
+     const labels=Array.from({length:max},(_,i)=>{const quote=quoteListing(captured,i+1,captured.catalog);return `${i+1} ${pack(captured)?'pack(s)':'lot(s)'} · ${quote.priceCoins} coins${quote.savingCoins?` · save ${quote.savingCoins}`:''}`;});
+     const quantity=await new ModalFormData().title('Quantity & Offers').dropdown('Complete listing copies',labels,{defaultValueIndex:0}).submitButton('Review Total').show(player);
+     if(quantity.canceled||!quantity.formValues)continue;current();const index=quantity.formValues[0];if(typeof index!=='number'||!Number.isSafeInteger(index)||index<0||index>=max)continue;
+     copies=index+1;
+    }
+    const quote=quoteListing(captured,copies,captured.catalog),fresh=platform.engine.getLedger().lots.get(lotId);
     if(!fresh||fresh.status!=='ACTIVE'||fresh.revision!==captured.revision||fresh.priceCoins!==captured.priceCoins){player.sendMessage('§eListing changed. Review the updated details.');continue;}
     const balance=platform.engine.getBalance(account);if(!balance.ok)throw Error(balance.error.message);
     const enough=balance.value.coins>=quote.priceCoins;

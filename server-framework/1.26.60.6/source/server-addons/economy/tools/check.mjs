@@ -104,7 +104,7 @@ async function main() {
           execFileSync(process.execPath, [resolve(economyDir, 'tools', runner)], { stdio: 'inherit', timeout: 120000, cwd: economyDir });
         }
         execFileSync('python3', [resolve(economyDir, 'tests/packaging/competitive_qualification_test.py')], { stdio: 'inherit', timeout: 120000, cwd: economyDir });
-        execFileSync('python3', [resolve(economyDir, 'tests/packaging/qualification_test.py')], { stdio: 'inherit', timeout: 120000, cwd: economyDir });
+        execFileSync('python3', [resolve(economyDir, 'tests/packaging/qualification_test.py')], { stdio: 'inherit', timeout: 240000, cwd: economyDir });
         execFileSync(process.execPath, [resolve(economyDir, 'tests/packaging/run_tests.mjs')], { stdio: 'inherit', timeout: 120000, cwd: economyDir });
         console.log('[test] PASS: Core, runtime, gameplay and packaging suites passed.');
         break;

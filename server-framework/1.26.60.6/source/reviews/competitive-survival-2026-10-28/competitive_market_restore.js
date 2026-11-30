@@ -27,10 +27,10 @@ function isNativeCompetitivePolicyQualified() {
 }
 
 // source/server-addons/economy/src/runtime/bank_setup_evidence.ts
-var BANK_SETUP_NATIVE_PROOF_SHA256 = "17faa6bae795190896e4fa164a9f89b26828690eb31460610fe6c31895cb119c";
+var BANK_SETUP_NATIVE_PROOF_SHA256 = "b683d2103839f56be9fc4503d6de90bcc042d8f4482d66fe5675b9f59e01604f";
 
 // source/server-addons/economy/src/runtime/auction_qualification.ts
-var AUCTION_NATIVE_QUALIFICATION_SHA256 = "5bfac71796e1b3c7071cdb5393fe089fe89a6ad6c320cfe4fc941ed7074d61c8";
+var AUCTION_NATIVE_QUALIFICATION_SHA256 = "a288c8912cb62cf7197b5a5b58e6c85b3fd68a1592ef148bb080a401dd4ab19a";
 function isNativeAuctionDeliveryQualified(day) {
   return AUCTION_NATIVE_QUALIFICATION_SHA256.length === 64 && Number.isSafeInteger(day) && day >= 1 && day <= 24;
 }

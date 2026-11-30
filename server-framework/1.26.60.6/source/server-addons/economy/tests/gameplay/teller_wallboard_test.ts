@@ -18,10 +18,10 @@ test("teller offers its services and transfers without a leaderboard action and 
     assert.match(labels[6],/Crown Auction/);
     assert.match(labels[0], /Deposit/);
     assert.match(labels[1], /Withdraw/);
-    assert.match(labels[2], /Activate \/ Replace Bank Card/);
+    assert.match(labels[5], /Activate \/ Replace Bank Card/);
     assert.match(labels[3], /Recover Items/);
     assert.match(labels[4], /Collect Earnings/);
-    assert.match(labels[5], /Transfer Coins/);
+    assert.match(labels[2], /Transfer Coins/);
     assert.ok(labels.every((label: string) => !/rank|registry|leaderboard/i.test(label)));
     return { canceled: true } as any;
   };
@@ -31,14 +31,14 @@ test("teller offers its services and transfers without a leaderboard action and 
   } finally { ActionFormData.prototype.show = original; }
 });
 
-for (const [selection, expected] of [[2, "Bank Card In Inventory"], [3, "Item Recovery Vault"], [4, "No pending earnings"]] as const) {
+for (const [selection, expected] of [[5, "Bank Card In Inventory"], [3, "Item Recovery Vault"], [4, "No pending earnings"]] as const) {
   test(`teller selection ${selection} reaches ${expected} after removing rankings`, async () => {
     const { platform, inventory } = createMockPlatform();
     const player = new MockPlayer(`teller-routing-${selection}`, "Viewer");
     inventory.registerPlayer(player);
     platform.engine.getOrCreateAccount(platform.account(player as any), player.name);
     platform.bank.canUseTeller = () => true;
-    if (selection === 2) player.inventoryItems[0] = { typeId: "economy:bank_card", amount: 1 };
+    if (selection === 5) player.inventoryItems[0] = { typeId: "economy:bank_card", amount: 1 };
     const action = ActionFormData.prototype.show, message = MessageFormData.prototype.show;
     let seen = false;
     ActionFormData.prototype.show = async () => ({ canceled: false, selection } as any);

@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "file": "/Users/lucasraicu/Downloads/Framework Multiplayer 1.3.2/Framework Multiplayer 1.3.2 - Controller Menus.zip",
+  "archiveSha256": "a410d331b18d0bcd91f79b5f2f74deeccf1fbe752a494f46210515ea71924cf6",
+  "sourceWorldSha256": "e29a365fe27c4c5524488388074b93b0870ccf1ef757314c0192f5cc6623e8fe",
+  "worldFolder": "worlds/Framework Multiplayer 1.3.2",
+  "packs": 19,
+  "files": 1732,
+  "capture": "town_255.json",
+  "restore": "town_restore_256.json",
+  "releaseStackSha256": "d3f028d4334b6564ed860410edb95a5c92bef3445eb00710efec81e24aa36bcd",
+  "deployed": false
+}

@@ -1,5 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import {ROYAL_FREE_HOLD} from '../../src/core/financial_gateway.js';
 import { EconomyEngine } from '../../src/core/engine.js';
 import { MockEscrowPort, MockInventoryPort, MockStoragePort, type MockItemStack } from './mock_ports.js';
 
@@ -24,7 +25,8 @@ describe('Selected COW engine development integration', () => {
     assert.equal(cold.getAccount('newcomer')?.bankCardActivated, true);
     assert.equal(cold.getLedger().stalls.size, 0);
   });
-  it('uses two actual metadata publications for a financial operation and reloads mutable balances', () => {
+  it('uses two actual metadata publications for a financial operation and reloads mutable balances', t => {
+    t.mock.method(Date,'now',()=>Date.UTC(2026,10,30,14)); // Regular draw funding day.
     const f = fixture();
     f.engine.getOrCreateAccount('miner', 'Miner');
     const phases: string[] = [];
@@ -165,4 +167,18 @@ describe('Selected COW engine development integration', () => {
     assert.equal(cold.initialize().ok,true);assert.equal(cold.getAccount('miner')?.coins,20);
     assert.equal(cold.getAccount('miner')?.displayName,'Latest');
   });
+});
+
+
+it('routes a Saturday withdrawal fee to the Treasury and restores the backed balances', t=>{
+ t.mock.method(Date,'now',()=>Date.UTC(2026,10,21,14));
+ const f=fixture();f.engine.getOrCreateAccount('miner','Miner');f.inventory.getOrCreateInventory('miner').diamonds=5;
+ assert.equal(f.engine.deposit('miner',5).ok,true);
+ assert.equal(f.engine.withdrawDiamonds('miner',2).ok,true);
+ const cold=new EconomyEngine(f.storage,f.escrow,f.inventory,{storageBackend:'cow'});
+ assert.equal(cold.initialize().ok,true);
+ assert.equal(cold.getAccount('miner')?.coins,28);
+ assert.equal(cold.getLedger().monetary.lotteryPotCoins,0);
+ assert.equal(cold.getLedger().publicHolds.get(ROYAL_FREE_HOLD)?.coins,2);
+ assert.equal(cold.getDiagnostics().invariantHolds,true);
 });

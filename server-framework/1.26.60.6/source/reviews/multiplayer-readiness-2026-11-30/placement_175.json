@@ -1,0 +1,94 @@
+{
+  "status": "PASS",
+  "run_id": "27a676d00dca",
+  "image": {
+    "name": "bedrock-verification-poc:1.26.60.6",
+    "id": "sha256:83500bb2c4b8cbd7a1a796fa3ae88b82a3e88264b3ec38973059c594328c64a2",
+    "prefix_verified": true
+  },
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "multiplayer-placement",
+    "status": "PASS",
+    "checks": {
+      "bank": {
+        "commissioned": true,
+        "open": true,
+        "shopBindings": 40,
+        "chestPairs": 160,
+        "tellers": 5
+      },
+      "gazebo": {
+        "origin": {
+          "x": 48,
+          "y": 80,
+          "z": 48
+        },
+        "fixtures": [
+          {
+            "x": 63,
+            "y": 80,
+            "z": 63,
+            "typeId": "minecraft:chiseled_quartz_block",
+            "service": "lottery"
+          }
+        ]
+      },
+      "bounty": {
+        "origin": {
+          "x": 48,
+          "y": 80,
+          "z": 0
+        },
+        "fixtures": [
+          {
+            "x": 53,
+            "y": 82,
+            "z": 2,
+            "typeId": "minecraft:lectern",
+            "service": "bounty"
+          }
+        ]
+      },
+      "host": {
+        "id": "-55834574782",
+        "anchor": {
+          "dimension": "minecraft:overworld",
+          "x": 63,
+          "y": 80,
+          "z": 63
+        }
+      },
+      "arena": {
+        "origin": {
+          "x": 96,
+          "y": 80,
+          "z": 96
+        },
+        "standingPositionsVerified": true,
+        "protected": true
+      }
+    },
+    "errors": []
+  },
+  "errors": [],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 22.66,
+    "cumulative_sec": 14423.36,
+    "cap_sec": 15000,
+    "exceeded": false,
+    "campaign_id": "competitive-survival-2026-10-28"
+  },
+  "staging": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/p2p-placement-b847bc64c4",
+  "pairedBackupPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-p2p-53161e242d",
+  "sourceBackupManifestSha256": "3da0213080cb5e6509933208ec65f78ba0e7d5ca0b10e764f6e04d34e8f98d55",
+  "probeSha256": "6010218a85305fbc64e9cc7d62fe2788450ad5adbf928ada22be1abdc42dc791",
+  "pairedBackupManifestSha256": "f271e8142082ff07b8d93602eb7fce02616bbe57b413ead2e6b3c9f3e8b9c42e"
+}

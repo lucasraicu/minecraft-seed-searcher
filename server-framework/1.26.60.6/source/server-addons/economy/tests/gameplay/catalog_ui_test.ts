@@ -20,6 +20,23 @@ test('five-row catalog keeps its page when returning from full listing details a
 test('three packs show every multiplied component, actual54coin total and46coin balance before explicit confirmation',async()=>{
  const f=fixture();let action=0,confirmation='';await forms(f,async function(){return ++action<=2?{selection:0}:{canceled:true};},async function(){assert.equal(this.controls[0].items.length,3);assert.match(this.controls[0].items[2],/54 coins/);return {formValues:[2]};},async function(){confirmation=this.bodyText!;return {selection:0};});assert.match(confirmation,/192 × arrow/);assert.match(confirmation,/3 × Original shield/);assert.match(confirmation,/Total: 54 coins/);assert.match(confirmation,/Current balance: 100/);assert.match(confirmation,/Balance after purchase: 46/);assert.equal(f.calls.length,1);assert.deepEqual(f.calls[0].options,{copies:3,expectedRevision:1,expectedPrice:20,expectedTotal:54});
 });
+test('the last copy goes directly to purchase confirmation and only charges after approval',async()=>{
+ const f=fixture();
+ f.lots.get('listing_0').catalog.stock.length=1;
+ let screens=0, confirmations=0;
+ await forms(f,async function(){
+  screens++;
+  if(screens===2)assert.equal(this.buttons[0].text,'Review Purchase');
+  return screens<=2?{selection:0}:{canceled:true};
+ },async()=>assert.fail('A single copy does not require a quantity form'),async function(){
+  confirmations++;
+  assert.match(this.bodyText!,/Total: 20 coins/);
+  assert.equal(f.calls.length,0);
+  return {selection:0};
+ });
+ assert.equal(confirmations,1);
+ assert.deepEqual(f.calls,[{id:'listing_0',options:{copies:1,expectedRevision:1,expectedPrice:20,expectedTotal:20}}]);
+});
 test('a changed quote or wallet balance during confirmation requires a new review and cannot silently pay the updated amount',async()=>{
  for(const change of ['price','balance','owner','session']){const f=fixture();let action=0;await forms(f,async()=>++action<=2?{selection:0}:{canceled:true},async()=>({formValues:[0]}),async()=>{if(change==='price'){f.lots.get('listing_0').priceCoins=25;f.lots.get('listing_0').revision++;f.platform.engine.buyLot=(_buyer:string,_id:string,options:any)=>{assert.equal(options.expectedPrice,20);assert.equal(options.expectedRevision,1);return {ok:false,error:{message:'Stale revision'}};};}else if(change==='balance')f.balance(99);else if(change==='owner')f.stall.ownerAccountId='someone_else';else{SessionManager.release(f.player as any);SessionManager.acquire(f.player as any,'replacement');}return {selection:0};});assert.equal(f.calls.length,0);}
 });

@@ -61,3 +61,14 @@ test('duplicate identity, stale preview, denied access and blocked floor cannot 
   }finally{f.restore();}
  }
 });
+
+test('unloaded gazebo floor preserves the verified host and recovers the same interaction on return',()=>{
+ const f=fixture();try{
+  configureGazeboHost(f.preview(),f.player as any,()=>true);
+  const host=f.actors[0],record=f.properties.get(KEY),getBlock=f.dimension.getBlock;
+  f.dimension.getBlock=()=>undefined;
+  assert.equal(reconcileGazeboHost(),undefined);assert.equal(f.properties.get(KEY),record);
+  f.dimension.getBlock=getBlock;
+  assert.equal(reconcileGazeboHost(),host);assert.equal(f.count,1);assert.ok(gazeboHostAnchor(host));
+ }finally{f.restore();}
+});

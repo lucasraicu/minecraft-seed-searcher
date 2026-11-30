@@ -136,6 +136,23 @@ export class WeeklyCompetition<TItem=unknown> {
   }
   teamScore(weekKey:string,teamId:string):WeeklyScore {return score(this.gateway.read<WeeklyScore>(scoreKey('team',weekKey,teamId)),weekKey,teamId,true);}
   playerScore(weekKey:string,accountId:string):WeeklyScore {return score(this.gateway.read<WeeklyScore>(scoreKey('player',weekKey,accountId)),weekKey,accountId,false);}
+  /** Sum recorded weekly credits when the standings are opened. Historical
+   * scores retain their original team, including after a roster change. */
+  killStandings(weekKey:string):{players:Map<string,{weekly:number;allTime:number}>;teams:Map<string,{weekly:number;allTime:number}>} {
+    const players=new Map<string,{weekly:number;allTime:number}>(), teams=new Map<string,{weekly:number;allTime:number}>();
+    for(const key of this.gateway.engine.getLedger().publicHolds.keys()){
+      const match=/^competition:(team|player):(\d{4}-\d{2}-\d{2}|outside):(.*)$/.exec(key);
+      if(!match)continue;
+      const [,kind,week,subject]=match, table=kind==='team'?teams:players;
+      const kills=week==='outside'?this.gateway.read<{kills:number}>(key)?.kills:score(this.gateway.read<WeeklyScore>(key),week,subject,kind==='team').kills;
+      if(kills===undefined)throw Error('Missing saved kill score');
+      const row=table.get(subject)??{weekly:0,allTime:0};
+      row.allTime=checkedCoinSum([row.allTime,kills],'recorded kill total');
+      if(week===weekKey)row.weekly=kills;
+      table.set(subject,row);
+    }
+    return {players,teams};
+  }
   result(weekKey:string):WeeklyResult|undefined {
     const result=this.gateway.read<WeeklyResult>(resultKey(weekKey));return result?validateResult(result,weekKey):undefined;
   }
@@ -292,13 +309,24 @@ export class WeeklyCompetition<TItem=unknown> {
     if(blocked.length)return no('RECENT_VICTIM',{until:Math.max(...blocked.map(e=>e.until)),teamId:attackerTeam?.id});
     draft.state(key,{version:1,victim,lastAt:now,entries:[...active,{attacker:killer,group,until:now+HOUR}]} satisfies CreditWindow);
     const week=competitionWeek(now),result:KillCredit={eligible:true,teamPoint:false,...(attackerTeam?{teamId:attackerTeam.id}:{})};
+    const recordLifetimeOnly=(kind:'player'|'team',subject:string)=>{
+      const key=scoreKey(kind,'outside',subject);
+      const prior=draft.data<{kills:number}>(key);
+      draft.state(key,{kills:checkedCoinSum([prior?.kills??0,1],'all-time wilderness kills')});
+    };
     if(now>=launch.firstWeekStartAt&&week.open){
       const individualKey=scoreKey('player',week.weekKey,killer),individual=score(draft.data<WeeklyScore>(individualKey),week.weekKey,killer,false);
       bump(individual,killer,false);draft.state(individualKey,individual);result.weekKey=week.weekKey;
       if(attackerTeam){
         const teamKey=scoreKey('team',week.weekKey,attackerTeam.id),team=score(draft.data<WeeklyScore>(teamKey),week.weekKey,attackerTeam.id,true);
-        result.teamPoint=bump(team,killer,true);if(result.teamPoint)draft.state(teamKey,team);
+        result.teamPoint=bump(team,killer,true);
+        if(result.teamPoint)draft.state(teamKey,team);
+        else recordLifetimeOnly('team',attackerTeam.id);
       }
+    }else{
+      // Warm-up and the closed weekly window still count toward lifetime totals.
+      recordLifetimeOnly('player',killer);
+      if(attackerTeam)recordLifetimeOnly('team',attackerTeam.id);
     }
     return result;
   }

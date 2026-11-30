@@ -1,3 +1,4 @@
+import {allocateBaseId,baseScope,baseTeam,baseOwnerLabel,ownsBase,mayUseBase,quotaClaims} from './team-bases.js';
 import { world, system, PlayerPermissionLevel } from "@minecraft/server";
 import { ALL_DATA, isStorageReady, saveAllData, getClaimAt, getPlayerData } from "./database.js";
 import { isBankClaim, isAuthorizedBankFixtureBlock, isVerifiedBankZone, isAuthorizedBankRenovation } from "./bank-bridge.js";
@@ -52,9 +53,9 @@ export function initializeProtection() {
         }
 
         const claim = getClaimAt(block.location, block.dimension.id);
-        if (claim && claim.owner !== player.name && ((claim.banned || []).includes(player.name) || !claim.members || !claim.members.includes(player.name)) && !isAdmin(player) && !(claim.owner === 'Server' && claim.name === 'Central Bank' && player.playerPermissionLevel === PlayerPermissionLevel.Operator && player.hasTag('economy:bank_demolition'))) {
+        if (claim && !mayUseBase(player,claim) && !isAdmin(player) && !(claim.owner === 'Server' && claim.name === 'Central Bank' && player.playerPermissionLevel === PlayerPermissionLevel.Operator && player.hasTag('economy:bank_demolition'))) {
             ev.cancel = true;
-            system.run(() => showHudNotice(player, `§cYou cannot break blocks in '${claim.name}' (${claim.owner})`));
+            system.run(() => showHudNotice(player, `§cYou cannot break blocks in '${claim.name}' (${baseOwnerLabel(claim)})`));
         }
     });
 
@@ -185,7 +186,7 @@ export function initializeProtection() {
 
         const claim = getClaimAt(block.location, block.dimension.id);
         if (!claim) return;
-        if (claim.owner !== player.name && !isAdmin(player) && (claim.banned || []).includes(player.name)) {
+        if (!ownsBase(player,claim) && !isAdmin(player) && (claim.banned || []).includes(player.name)) {
             ev.cancel = true;
             system.run(() => player.sendMessage("§cYou are banned from this claim."));
             return;
@@ -195,9 +196,10 @@ export function initializeProtection() {
         // claim-tool/admin demolition permissions.
         if (isBankClaim(claim) && player.playerPermissionLevel === PlayerPermissionLevel.Operator) return;
 
-        const isOwner = claim.owner === player.name;
-        const isMember = claim.members && claim.members.includes(player.name);
+        const isOwner = mayUseBase(player,claim);
+        const isMember = !claim.baseId && claim.members && claim.members.includes(player.name);
         const canBypass = isAdmin(player);
+        if(claim.baseId&&!isOwner&&!canBypass){ev.cancel=true;system.run(()=>showHudNotice(player,'Protected base · access required'));return;}
         if (isOwner || isMember || canBypass) {
             return;
         }
@@ -258,9 +260,9 @@ export function initializeProtection() {
         const delta=offsets[ev.face],p=block.location;
         if(delta&&isAuthorizedBankRenovation(player,{x:p.x+delta.x,y:p.y+delta.y,z:p.z+delta.z},ev.permutationToPlace?.type?.id))return;
         const claim = getClaimAt(block.location, block.dimension.id);
-        if (claim && claim.owner !== player.name && ((claim.banned || []).includes(player.name) || !claim.members || !claim.members.includes(player.name)) && !isAdmin(player) && !(claim.owner === 'Server' && claim.name === 'Central Bank' && player.playerPermissionLevel === PlayerPermissionLevel.Operator && player.hasTag('economy:bank_demolition'))) {
+        if (claim && !mayUseBase(player,claim) && !isAdmin(player) && !(claim.owner === 'Server' && claim.name === 'Central Bank' && player.playerPermissionLevel === PlayerPermissionLevel.Operator && player.hasTag('economy:bank_demolition'))) {
             ev.cancel = true;
-            system.run(() => player.sendMessage(`§cYou cannot place blocks in '${claim.name}' (${claim.owner})`));
+            system.run(() => player.sendMessage(`§cYou cannot place blocks in '${claim.name}' (${baseOwnerLabel(claim)})`));
         }
     });
 
@@ -307,7 +309,7 @@ export function initializeProtection() {
             const claim = getClaimAt(player.location, player.dimension.id);
 
             if (HEAL_IN_CLAIMS && claim) {
-                if (claim.owner === player.name || (claim.members && claim.members.includes(player.name))) {
+                if (mayUseBase(player,claim)) {
                     player.addEffect("regeneration", 60, { amplifier: 0, showParticles: false });
                 }
             }
@@ -321,7 +323,7 @@ export function initializeProtection() {
             const playerName = player.name;
             const currentClaim = getClaimAt(player.location, player.dimension.id);
 
-            if (currentClaim && currentClaim.banned && currentClaim.banned.includes(playerName) && !isAdmin(player)) {
+            if (currentClaim && currentClaim.banned && currentClaim.banned.includes(playerName) && !ownsBase(player,currentClaim) && !isAdmin(player)) {
                 const centerX = (currentClaim.min.x + currentClaim.max.x) / 2;
                 const centerZ = (currentClaim.min.z + currentClaim.max.z) / 2;
                 const dirX = player.location.x - centerX;
@@ -352,7 +354,7 @@ export function initializeProtection() {
             }
 
             if (!lastKnownClaim && currentClaim) {
-                const claimHeader = `§e~ Entering '${currentClaim.name}' (${currentClaim.owner}) ~`;
+                const claimHeader = `§e~ Entering '${currentClaim.name}' (${baseOwnerLabel(currentClaim)}) ~${currentClaim.baseId?' · Protected base':''}`;
                 const defaultWelcome = isBankClaim(currentClaim)
                     ? "Protected Zone: No destruction, block breaking, or teleportation."
                     : `Welcome to ${currentClaim.name}!`;
@@ -384,7 +386,7 @@ export function initializeProtection() {
                 }
             }
             else if (lastKnownClaim && currentClaim && isDifferentClaim) {
-                const claimHeader = `§e~ Entering '${currentClaim.name}' (${currentClaim.owner}) ~`;
+                const claimHeader = `§e~ Entering '${currentClaim.name}' (${baseOwnerLabel(currentClaim)}) ~${currentClaim.baseId?' · Protected base':''}`;
                 const defaultWelcome = isBankClaim(currentClaim)
                     ? "Protected Zone: No destruction, block breaking, or teleportation."
                     : `Welcome to ${currentClaim.name}!`;
@@ -437,17 +439,19 @@ function handleClaimTool(player, location) {
 
         const pData = getPlayerData(player.name);
         const isAdminClaiming = adminsInClaimMode.has(player.name);
-        const playerClaims = ALL_DATA.claims.filter(c => c.owner === player.name);
+        const scope=isAdminClaiming?undefined:baseScope(player);
+        if(!isAdminClaiming&&!scope)return player.sendMessage('Base permissions are loading. Reopen the claim menu shortly.');
+        const atLimit=()=>quotaClaims(player).length>=baseScope(player).limit;
 
-        if (!isAdminClaiming && playerClaims.length >= pData.limits.claims) {
-            return player.sendMessage(`§cYou have reached your claim limit of ${pData.limits.claims}.`);
+        if (!isAdminClaiming && atLimit()) {
+            return player.sendMessage(`§cYou have reached your protected-base limit of ${scope.limit}.`);
         }
 
         const min = { x: Math.min(selection.pos1.x, selection.pos2.x), z: Math.min(selection.pos1.z, selection.pos2.z) };
         const max = { x: Math.max(selection.pos1.x, selection.pos2.x), z: Math.max(selection.pos1.z, selection.pos2.z) };
         const sizeX = max.x - min.x + 1;
         const sizeZ = max.z - min.z + 1;
-        const maxSize = pData.limits.maxSize;
+        const maxSize = {x:Math.min(75,pData.limits.maxSize.x),z:Math.min(75,pData.limits.maxSize.z)};
 
         if (!isAdminClaiming && (sizeX > maxSize.x || sizeZ > maxSize.z)) {
             return player.sendMessage(`§cClaim too large! Your max size is ${maxSize.x}x${maxSize.z}. This is ${sizeX}x${sizeZ}.`);
@@ -467,53 +471,62 @@ function handleClaimTool(player, location) {
         visualizeClaim(player.dimension, selection.pos1, selection.pos2);
 
         system.run(async () => {
-            const form = new MessageFormData().title("Confirm Claim").body(`Create a ${sizeX}x${sizeZ} claim?`).button2("§aCreate").button1("Cancel");
+            const form = new MessageFormData().title("Confirm Claim").body(`${scope?.team?'Create a shared team base':'Create a protected claim'} · ${sizeX} × ${sizeZ} blocks?`).button2("§aCreate").button1("Cancel");
             const res = await forceShow(player, form);
             if (res.selection === 1) {
-                if (!isStorageReady() || !player.isValid || player.dimension.id !== "minecraft:overworld" || (isAdminClaiming && !isAdmin(player))) return;
-                // Confirm against current claims and limits after the asynchronous form.
-                const limitsNow = getPlayerData(player.name).limits;
-                if (!isAdminClaiming && (ALL_DATA.claims.filter(c => c.owner === player.name).length >= limitsNow.claims || sizeX > limitsNow.maxSize.x || sizeZ > limitsNow.maxSize.z)) {
-                    return player.sendMessage("§cClaim limits changed while this menu was open. Please select the area again.");
-                }
-                if (ALL_DATA.claims.some(c => (c.dimension || "minecraft:overworld") === "minecraft:overworld" && max.x >= c.min.x && min.x <= c.max.x && max.z >= c.min.z && min.z <= c.max.z)) {
-                    return player.sendMessage("§cThis area overlaps a current claim. Please select another area.");
-                }
-                const owner = isAdminClaiming ? "Server" : player.name;
-                const ownerClaims = ALL_DATA.claims.filter(c => c.owner === owner);
-                const newId = (ownerClaims.length > 0 ? Math.max(...ownerClaims.map(c => c.id)) : 0) + 1;
-                const claimName = `${owner} Claim #${newId}`;
-                const newClaim = {
-                    id: newId,
-                    owner,
-                    name: claimName,
-                    dimension: "minecraft:overworld",
-                    min,
-                    max,
-                    baseY: Math.floor(selection.pos1.y),
-                    flags: { interact: true, tnt: false, pvp: false },
-                    tpPoint: null,
-                    isPublished: false,
-                    welcomeMessage: `Welcome to ${claimName}!`,
-                    farewellMessage: null,
-                    muteMessages: false,
-                    visitors: [],
-                    members: [],
-                    banned: [],
-                    logs: [],
-                    upvotes: [],
-                    downvotes: []
-                };
-                ALL_DATA.claims.push(newClaim);
-                if (isAdminClaiming) adminsInClaimMode.delete(player.name);
-                if (!saveAllData()) return player.sendMessage("§cClaim change was not saved. Storage is paused; ask an operator to restore or reload it.");
-                player.sendMessage(`§aClaim "${newClaim.name}" created!`);
+                confirmBaseSelection(player,min,max,selection.pos1.y,isAdminClaiming,scope?.team);
             } else {
                 player.sendMessage("§eClaim creation canceled.");
                 if (isAdminClaiming) adminsInClaimMode.delete(player.name);
             }
         });
     }
+}
+
+export function confirmBaseSelection(player,min,max,baseY,isAdminClaiming,expectedTeam){
+    const sizeX=max.x-min.x+1,sizeZ=max.z-min.z+1;
+    if(![min.x,min.z,max.x,max.z,baseY].every(Number.isSafeInteger)||sizeX<1||sizeZ<1)return;
+    const scope=isAdminClaiming?undefined:baseScope(player);
+    if (!isStorageReady() || !player.isValid || player.dimension.id !== "minecraft:overworld" || (isAdminClaiming && !isAdmin(player))) return;
+    // Confirm against current claims and limits after the asynchronous form.
+    const limitsNow = getPlayerData(player.name).limits;
+    if (!isAdminClaiming && (!scope||scope.team!==expectedTeam||quotaClaims(player).length>=scope.limit||sizeX>Math.min(75,limitsNow.maxSize.x)||sizeZ>Math.min(75,limitsNow.maxSize.z))) {
+        return player.sendMessage("§cClaim limits changed while this menu was open. Please select the area again.");
+    }
+    if (ALL_DATA.claims.some(c => (c.dimension || "minecraft:overworld") === "minecraft:overworld" && max.x >= c.min.x && min.x <= c.max.x && max.z >= c.min.z && min.z <= c.max.z)) {
+        return player.sendMessage("§cThis area overlaps a current claim. Please select another area.");
+    }
+    const owner = isAdminClaiming ? "Server" : scope.team ? "Team #"+scope.team : player.name;
+    const ownerClaims = ALL_DATA.claims.filter(c => c.owner === owner);
+    const newId = (ownerClaims.length > 0 ? Math.max(...ownerClaims.map(c => c.id)) : 0) + 1;
+    const claimName = isAdminClaiming?`${owner} Claim #${newId}`:scope.team?`Team base ${newId}`:`${owner}’s base`;
+    const newClaim = {
+        id: newId,
+        ...(!isAdminClaiming?{baseId:allocateBaseId(),...(scope.team?{baseTeam:scope.team}:{basePlayerId:player.id})}:{}),
+        owner,
+        name: claimName,
+        dimension: "minecraft:overworld",
+        min,
+        max,
+        baseY: Math.floor(baseY),
+        flags: { interact: true, tnt: false, pvp: false },
+        tpPoint: null,
+        isPublished: false,
+        welcomeMessage: `Welcome to ${claimName}!`,
+        farewellMessage: null,
+        muteMessages: false,
+        visitors: [],
+        members: [],
+        banned: [],
+        logs: [],
+        upvotes: [],
+        downvotes: []
+    };
+    ALL_DATA.claims.push(newClaim);
+    if (isAdminClaiming) adminsInClaimMode.delete(player.name);
+    if (!saveAllData()) return player.sendMessage("§cClaim change was not saved. Storage is paused; ask an operator to restore or reload it.");
+    player.sendMessage(`§aClaim "${newClaim.name}" created!`);
+    return newClaim;
 }
 
 /*

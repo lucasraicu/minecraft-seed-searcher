@@ -787,11 +787,16 @@ export function getBountyEngine(): BountyEngine {
 function createArenaCheckpoint(zone:CombatZoneCoordinates|undefined,resolver?: (id:string)=>Player|undefined):ArenaCheckpoint|undefined {
   if(!zone?.arenaCheckpoint||!zone.dimension)return undefined;
   try{
-    const block=world.getDimension(zone.dimension).getBlock(zone.arenaCheckpoint);
-    if(!block||(!block.isSolid&&block.typeId!=='minecraft:bed'))throw Error('Entrance checkpoint is unloaded or missing');
+    const dimension=world.getDimension(zone.dimension),entrance=zone.arenaCheckpoint;
     const interact=world.beforeEvents.playerInteractWithBlock,events=system.afterEvents.scriptEventReceive;
     let sequence=0;const boot=`${Date.now().toString(36)}_${Math.random().toString(36).slice(2)}`;
     const checkpoint=new ArenaCheckpoint({
+      // A stopped town can restart with no players loading the arena. Verify
+      // its floor when a player approaches or confirms admission.
+      entranceSupported(){
+        try{const block=dimension.getBlock(entrance);return !!block&&(block.isSolid||block.typeId==='minecraft:bed');}
+        catch{return false;}
+      },
       subscribeTap(callback){
         const cleanup:Array<()=>void>=[];
         const add=(signal:any,handler:(event:any)=>void)=>{cleanup.push(()=>signal.unsubscribe(handler));signal.subscribe(handler);};

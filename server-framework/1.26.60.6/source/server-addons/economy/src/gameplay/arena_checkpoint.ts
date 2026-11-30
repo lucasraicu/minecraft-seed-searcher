@@ -15,6 +15,7 @@ export interface CheckpointPorts {
   defer(callback:()=>void):void;
   nonce():string;
   showCountdown(player:CheckpointPlayer,seconds:number):void;
+  entranceSupported?():boolean;
   finishAcknowledged?(matchId:string,playerId:string):void;
 }
 interface Waiting {player:CheckpointPlayer;matchId:string;requestId:string;timer:number;sent:boolean;nearCheckpoint:boolean;valid:()=>boolean;resolve:()=>void;reject:(error:Error)=>void;}
@@ -41,7 +42,8 @@ export class ArenaCheckpoint {
   }
   private isHere(player:CheckpointPlayer):boolean {
     return player.isValid&&player.dimension.id===this.dimension&&
-      Math.hypot(player.location.x-this.block.x,player.location.y-this.block.y,player.location.z-this.block.z)<=6;
+      Math.hypot(player.location.x-this.block.x,player.location.y-this.block.y,player.location.z-this.block.z)<=6&&
+      (this.ports.entranceSupported?.()??true);
   }
   atEntrance(player:CheckpointPlayer):boolean {return !this.disposed&&this.isHere(player);}
   /** FFA consent has already been confirmed by its authenticated entrance form.

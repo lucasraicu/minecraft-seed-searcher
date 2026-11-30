@@ -1,0 +1,44 @@
+{
+  "status": "PASS",
+  "run_id": "aff49716a7ad",
+  "image": {
+    "name": "bedrock-verification-poc:1.26.60.6",
+    "id": "sha256:83500bb2c4b8cbd7a1a796fa3ae88b82a3e88264b3ec38973059c594328c64a2",
+    "prefix_verified": true
+  },
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "multiplayer-town-restore",
+    "status": "PASS",
+    "checks": {
+      "bank": true,
+      "gazebo": true,
+      "bounty": true,
+      "arena": true,
+      "backed": true
+    },
+    "errors": []
+  },
+  "errors": [],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 26.27,
+    "cumulative_sec": 15648.6,
+    "cap_sec": 17600,
+    "exceeded": false,
+    "campaign_id": "competitive-survival-2026-10-28"
+  },
+  "pairedBackupManifestSha256": "d8739da8b56e4d2ef8655f7de6ca8617d86dc9e8b76a3be7b1cecce3d18058dd",
+  "staging": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/p2p-town_restore-4f2c188cd6",
+  "sourceWorldSha256": "e29a365fe27c4c5524488388074b93b0870ccf1ef757314c0192f5cc6623e8fe",
+  "pairedBackupPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-p2p-4246103dcd",
+  "stackSha256": "454bf57f8895956bee04b865b89d86a9142cbf32c914244a7011602d076d5dab",
+  "probeSha256": "117c94881c1325ae4cdd05b2d1506f572d39851c3e99336494019276158f3107",
+  "captureManifestSha256": "83266d057aaa06f31257a4761361fb90be86fe58d32d09cfd7afac82e24ec52b"
+}

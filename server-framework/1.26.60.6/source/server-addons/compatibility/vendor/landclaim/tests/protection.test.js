@@ -20,7 +20,7 @@ function fixture() {
     HEAL_IN_CLAIMS: false, isAdmin: player => Boolean(player.admin),
     visualizeClaim: (...args) => outlines.push(args),
   });
-  for (const name of ['database.js', 'bank-bridge.js', 'combat-policy.js', 'protection-manager.js']) {
+  for (const name of ['database.js', 'team-bases.js', 'bank-bridge.js', 'combat-policy.js', 'protection-manager.js']) {
     const source = readFileSync(new URL(`../scripts/${name}`, import.meta.url), 'utf8')
       .replace(/^import .*;\r?$/gm, '').replace(/^export /gm, '');
     vm.runInContext(source, context, { filename: name });

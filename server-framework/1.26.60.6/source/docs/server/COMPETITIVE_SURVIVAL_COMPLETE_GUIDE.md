@@ -10,7 +10,9 @@ Consolidated 2026-10-28. This brings together the teams, wilderness, arena, econ
 
 Keep a survival world with three connected competitive activities: wilderness rivalry, arena competition and trading/wealth. Teams add a shared identity and two weekly standings across those activities. A team has at most **four players**. Independent players remain part of the survival world and can fight in eligible wilderness, trade and enter arenas.
 
-These are social/competitive teams, not a territory-conquest system. Members keep separate bases, personal claims, inventories and bank accounts. Joining a team grants no automatic building permission, chest access, teleport, shared bank or control over another member's property. Owners can separately use normal claim trust. Team departure must not silently rewrite independently granted claim permissions.
+A solo player can claim **one protected Overworld base**. A team can claim **two bases total**, including a one-person team. Each footprint can be up to **75 × 75 blocks** (5,625 columns). Choose two opposite corners. Protection starts 35 blocks below the first corner and extends upward. Entering a base displays its name and owner.
+
+All current teammates can build and use chests at either team base. The join screen asks before converting personal land to team property. If the combined claims would exceed two, the player can resolve the extra land and try again. Leaving or being removed ends access immediately. The bases stay with the team. Close an open base container before changing membership, and release any remaining team bases before disbanding. Bank accounts, inventories and player stalls stay personal.
 
 Use **Teams** in player-facing menus. Implement the roster in our addon, using Vertex only as a behavioral/menu reference. Do not install a second authoritative roster. Support creation, browse, invitations, applications, owner/officer/member roles and private chat, without team-home teleport or shared funds.
 
@@ -20,7 +22,7 @@ Use **Teams** in player-facing menus. Implement the roster in our addon, using V
 | --- | --- |
 | Open wilderness, independent players or different teams | Ordinary PvP allowed during combat hours; no bounty purchase required to fight |
 | Members of the same team | No friendly fire in ordinary wilderness |
-| Spawn, civic services and protected personal base claims | Safe from incoming and outgoing player combat |
+| Spawn, civic services and protected solo or team bases | Safe from incoming and outgoing player combat |
 | Accepted opposing arena roles | Consent allows teammate duels/opposition; arena match teams control friendliness |
 | Wilderness from 10 PM to midnight Chicago | Peace; no wilderness player combat |
 
@@ -91,6 +93,8 @@ There is **no 5 PM center popup**. Center attendance is an invitation, not a req
 
 ## 7. Teams and the two Saturday crowns
 
+Open **Teams → Weekly Standings** to see verified wealth and eligible wilderness kills for each player and team. The two counts show this competition week and all time. Recorded historical points stay with the team that earned them. Eligible kills earned by a fifth distinct scorer in a week still count toward lifetime totals. The weekly team competition uses the first four eligible scorers.
+
 Each Saturday at **10 PM**, alongside Mega Lottery, award **one prize per category**, not daily team payouts.
 
 | Category | Score |
@@ -151,6 +155,8 @@ Reserve promised cash before issuing an entitlement. If staff stock cannot fund 
 | Saturday Mega | 10 per ticket; existing three-per-account/week limit, three-player quorum and funded 200-coin prize |
 | Ranked arena | Existing 5/10/25 stake options and 10% fee |
 | Casual queued arena / FFA | Free, no ELO |
+
+At the gazebo, interact with the **Lottery & Auctions** host or the chiseled quartz service block. **Daily Lottery** and **Saturday Mega Lottery** show the entry price, draw and ticket limits before you confirm. **Crown Auction** shows your available coins, current bid and minimum next bid. **My Entries & Rewards** shows purchased tickets and items awaiting collection. Collect won auction items at a bank teller. Player stalls continue to sell at posted prices.
 
 Daily Lottery is Sunday–Friday; Mega is Saturday. Do not manufacture a payout when quorum/backing rules are unmet. Existing taxes do not create an ordinary player debt account or overdraft: fractional tax carry is rounding state, not interest-bearing debt. Treasury shortfalls are a separate funding problem.
 

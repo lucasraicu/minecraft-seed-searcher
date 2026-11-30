@@ -36,6 +36,7 @@ function fixture(responses = []) {
   });
   const source = readFileSync(new URL('../scripts/ui-main.js', import.meta.url), 'utf8')
     .replace(/^import .*;\r?$/gm, '').replace(/^export /gm, '');
+  vm.runInContext(readFileSync(new URL('../scripts/team-bases.js',import.meta.url),'utf8').replace(/^import .*;\r?$/gm,'').replace(/^export /gm,''),context);
   vm.runInContext(source, context);
   return { context, claim, player, forms, queued, messages, get saves() { return saves; } };
 }

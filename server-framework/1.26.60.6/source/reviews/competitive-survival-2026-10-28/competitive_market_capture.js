@@ -27,10 +27,10 @@ function isNativeCompetitivePolicyQualified() {
 }
 
 // source/server-addons/economy/src/runtime/bank_setup_evidence.ts
-var BANK_SETUP_NATIVE_PROOF_SHA256 = "17faa6bae795190896e4fa164a9f89b26828690eb31460610fe6c31895cb119c";
+var BANK_SETUP_NATIVE_PROOF_SHA256 = "b683d2103839f56be9fc4503d6de90bcc042d8f4482d66fe5675b9f59e01604f";
 
 // source/server-addons/economy/src/runtime/auction_qualification.ts
-var AUCTION_NATIVE_QUALIFICATION_SHA256 = "5bfac71796e1b3c7071cdb5393fe089fe89a6ad6c320cfe4fc941ed7074d61c8";
+var AUCTION_NATIVE_QUALIFICATION_SHA256 = "a288c8912cb62cf7197b5a5b58e6c85b3fd68a1592ef148bb080a401dd4ab19a";
 function isNativeAuctionDeliveryQualified(day) {
   return AUCTION_NATIVE_QUALIFICATION_SHA256.length === 64 && Number.isSafeInteger(day) && day >= 1 && day <= 24;
 }
@@ -18083,6 +18083,13 @@ function inventoryStockGroups(items) {
   return result;
 }
 
+// source/server-addons/economy/src/gameplay/listing_shelf_transaction.ts
+async function withListingStock(platform, stall, guard, action) {
+  if (platform.listingShelves) return platform.listingShelves.withStockReady(stall, guard, action);
+  guard();
+  return action();
+}
+
 // source/reviews/competitive-survival-2026-10-28/catalog_service.ts
 import { world as world14, ItemStack as ItemStack7, Potions, system as system10 } from "@minecraft/server";
 var assert = (condition, message) => {
@@ -18188,16 +18195,19 @@ async function qualifyCatalogService(platform, seller, buyer, receipt) {
     restock.addBuffer(owner, template.id, item2, item2.amount, restock.gateway.nextSequence(`restock_buffer:${owner}`), Date.now(), !template.componentOrdinary[index2]);
     await wait2();
   }
-  assert(restock.refill(template.id, Date.now()), "Native complete pack restock failed");
+  for (let tick = 0; tick < 80 && platform.engine.getLedger().lots.get(lotId)?.catalog?.stock.length === 1; tick++) await wait2();
+  assert(platform.engine.getLedger().lots.get(lotId)?.catalog?.stock.length === 2, "Automatic native complete-pack restock failed: " + JSON.stringify({ ready: platform.engine.isStallCustodyReady(column.stallId), state: restock.templates().find((t) => t.id === template.id)?.status, buffers: restock.buffers().filter((b) => b.approvedTemplate === template.id || b.owner === owner).map((b) => [b.status, b.count]) }));
   const lot = platform.engine.getLedger().lots.get(lotId);
   assert(lot.catalog?.stock.length === 2 && platform.engine.getLedger().stalls.get(column.stallId).lotIds.filter((id) => id === lotId).length === 1, "Native restock created a second listing position");
-  assert(platform.engine.setQuantityOffers(owner, lotId, [{ minimumCopies: 2, totalCoins: 38 }], lot.revision).ok, "Native quantity offer configuration failed");
+  const guard = () => assert(seller.isValid && buyer.isValid && platform.account(seller) === owner && platform.account(buyer) === customer, "Catalog actors changed");
+  const offer = await withListingStock(platform, column.stallId, guard, () => platform.engine.setQuantityOffers(owner, lotId, [{ minimumCopies: 2, totalCoins: 38 }], lot.revision));
+  assert(offer.ok, "Native quantity offer configuration failed: " + (!offer.ok && offer.error.message));
   const buyerBefore = platform.engine.getAccount(customer).coins, sellerBefore = platform.engine.getAccount(owner).pendingCoins;
   assert(!platform.engine.setQuantityOffers(customer, lotId, [{ minimumCopies: 2, totalCoins: 36 }], platform.engine.getLedger().lots.get(lotId).revision).ok, "A nonowner changed native quantity offers");
   assert(!platform.engine.buyLot(customer, lotId, { copies: 2, expectedRevision: 0, expectedPrice: 20, expectedTotal: 38 }).ok && platform.engine.getAccount(customer).coins === buyerBefore && platform.engine.getLedger().lots.get(lotId).catalog?.stock.length === 2, "A stale native quote reserved goods or debited a wallet");
   receipt.checks.nativeCatalogTierOwnerAccess = true;
-  const bought = platform.engine.buyLot(customer, lotId, { copies: 2, expectedRevision: platform.engine.getLedger().lots.get(lotId).revision, expectedPrice: 20, expectedTotal: 38 });
-  assert(bought.ok, "Native discounted BUY failed: " + JSON.stringify(bought));
+  const bought = await withListingStock(platform, column.stallId, guard, () => platform.engine.buyLot(customer, lotId, { copies: 2, expectedRevision: platform.engine.getLedger().lots.get(lotId).revision, expectedPrice: 20, expectedTotal: 38 }));
+  assert(bought.ok, "Native discounted BUY failed: " + (!bought.ok && bought.error.message));
   if (!bought.ok) return;
   assert(platform.engine.getAccount(customer).coins === buyerBefore - 38 && platform.engine.getAccount(owner).pendingCoins === sellerBefore, "Native BUY paid a seller before all components delivered");
   let delivered = 0;

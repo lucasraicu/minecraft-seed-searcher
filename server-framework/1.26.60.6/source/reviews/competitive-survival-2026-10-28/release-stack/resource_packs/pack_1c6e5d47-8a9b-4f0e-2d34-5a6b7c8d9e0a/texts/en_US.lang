@@ -18,3 +18,4 @@ item.economy:job_board.name=Item Requests Board
 item.economy:lottery_terminal.name=Gazebo Lottery Terminal
 
 item.economy:admin_tool.name=Admin Tool
+action.interact.economy.gazebo=Tickets & Bids

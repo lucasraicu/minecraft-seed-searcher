@@ -40,20 +40,24 @@ export async function openTeamsMenu(player:Player,state:Installed,valid:()=>bool
     const value=answer.formValues?.[0];if(typeof value!=='string'||!value.trim()||value.trim().length>max||/[§\x00-\x1f\x7f]/.test(value))throw Error(`Enter1–${max} characters without formatting or line breaks.`);return value.trim();
   };
   const currentTeam=():TeamRecord|undefined=>{const id=state.teams.member(owner).teamId;return id?state.teams.team(id):undefined;};
+  const landNote=(ids:number[])=>ids.length?`Your ${ids.length===1?'solo base will become team property':'personal claims will become team property'}. All current teammates can build and open chests. Leaving ends your access.`:'Current teammates can build and open chests at both team bases.';
   const create=async()=>{
     guard();const answer=await new ModalFormData().title('Create Team').textField('Team name · up to32 characters','Team name').textField('Tag · up to6 characters','Tag').show(player);guard();
     if(answer.canceled)return;const [name,tag]=answer.formValues??[];if(typeof name!=='string'||typeof tag!=='string')throw Error('Enter a team name and short tag.');
-    if(await confirm('Create Team',`${clean(name)} [${clean(tag,6)}]\nUp to four members. Teams do not share money, storage or claim permissions.`,'Create team'))state.teams.create(owner,name,tag,seq(),Date.now());
+    const bases=state.teams.soloBaseIds(owner);
+    if(await confirm('Create Team',`${clean(name)} [${clean(tag,6)}]\nUp to four members. ${landNote(bases)} Bank accounts stay personal.`,'Create team'))state.teams.create(owner,name,tag,seq(),Date.now(),bases);
   };
   const invitations=async()=>{
     const member=state.teams.member(owner),teams=member.invitations.map(id=>state.teams.team(id)).filter((t):t is TeamRecord=>!!t&&t.disbandedAt===undefined);
     const team=await pick('Team Invitations',teams,t=>`${clean(t.name)} [${clean(t.tag,6)}]\n${t.members.length}/4 members`);
-    if(team&&await confirm('Join Team',`Join ${clean(team.name)}? Membership does not grant claim trust or access to anyone’s goods.`,'Join team'))state.teams.join(owner,team.id,seq(),Date.now());
+    if(!team)return;
+    const bases=state.teams.soloBaseIds(owner);
+    if(await confirm('Join Team',`Join ${clean(team.name)}? ${landNote(bases)}`,'Join team'))state.teams.join(owner,team.id,seq(),Date.now(),bases);
   };
   const browse=async()=>{
     const team=await pick('Browse Teams',state.teams.list(),t=>`${clean(t.name)} [${clean(t.tag,6)}]\n${t.members.length}/4 members`);
     if(!team)return;const choice=await choose(clean(team.name),team.members.map(m=>`${name(m.accountId)} · ${m.role.toLowerCase()}`).join('\n'),['Apply to join','Back']);
-    if(choice===0){state.teams.apply(owner,team.id,seq(),Date.now());player.sendMessage('§a[Teams] Application sent. A team officer can review it.');}
+    if(choice===0){const bases=state.teams.soloBaseIds(owner);if(!await confirm('Apply to Join',landNote(bases),'Send application'))return;state.teams.apply(owner,team.id,seq(),Date.now(),bases);player.sendMessage('§a[Teams] Application sent. A team officer can review it.');}
   };
   const invite=async()=>{
     const team=currentTeam();if(!team)return;
@@ -76,7 +80,7 @@ export async function openTeamsMenu(player:Player,state:Installed,valid:()=>bool
     const actions=role==='OWNER'?['Make officer','Make member','Transfer leadership','Remove member','Back']:['Remove member','Back'];
     const selected=await choose(name(target.accountId),'Changes use this saved roster. If it changes, reopen the menu.',actions);if(selected===undefined||selected===actions.length-1)return;
     const kick=role!=='OWNER'||selected===3;
-    const warning=kick?`Remove ${name(target.accountId)}? They and their former teammates cannot earn kill credit from each other for24hours. Earned team points remain.`:
+    const warning=kick?`Remove ${name(target.accountId)}? They and their former teammates cannot earn kill credit from each other for24hours. Their access to team bases ends immediately. Earned team points remain.`:
       selected===2?`Make ${name(target.accountId)} the team leader? You become an officer.`:`Change ${name(target.accountId)} to ${selected===0?'officer':'member'}?`;
     if(!await confirm(kick?'Remove Member':'Change Team Role',warning,kick?'Remove member':'Confirm role'))return;
     if(kick)state.teams.kick(owner,target.accountId,team.revision,seq(),Date.now());
@@ -100,18 +104,20 @@ export async function openTeamsMenu(player:Player,state:Installed,valid:()=>bool
     const body=!launch?'Weekly competition is awaiting operator activation.':!result?`First full week starts ${new Date(launch.firstWeekStartAt).toISOString().slice(0,10)} at00:00 Chicago.\nCurrent week: ${week.weekKey}. Standings freeze Saturday22:00 Chicago.`:
       result.status==='HELD'?'The last result is held for operator review. Historical standings were not replaced with current balances.':
       `Week ${result.weekKey}\nWealth: ${result.wealthWinners.length} winning team${result.wealthWinners.length===1?'':'s'}\nWilderness: ${result.wildernessWinners.length} winning team${result.wildernessWinners.length===1?'':'s'}\nAll ties are retained. Open frozen standings for every winner.\nCharters: ${result.charterStatus.toLowerCase()}`;
-    const action=await choose('Weekly Standings',body,['Current team standings','Last frozen standings','Back']);if(action!==0&&action!==1)return;
+    const action=await choose('Weekly Standings',body,['Current team standings','Last frozen standings','Player standings','Back']);if(action!==0&&action!==1&&action!==2)return;
     if(action===1&&result?.status!=='FROZEN')throw Error('A verified frozen result is not available yet. Current balances cannot replace it.');
     let rows:string[];
     if(action===1&&result?.status==='FROZEN')rows=result.teamIds.map(id=>{const t=state.weekly.teamSnapshot(result.weekKey,id)!,crowns=[...(result.wealthWinners.includes(id)?['Wealth Champion']:[]),...(result.wildernessWinners.includes(id)?['Wilderness Champion']:[])];return `${clean(t.name)} · ${t.wealth} coins · ${t.kills} kills${crowns.length?'\n'+crowns.join(' · '):''}`;});
     else{
       const snapshot=getVerifiedWealthRanking(state.platform);if(snapshot.status!=='healthy')throw Error('Current verified wealth is unavailable. Try again after bank recovery.');
       const balances=new Map(snapshot.entries.map(entry=>[entry.accountId,entry.totalWealth]));
-      rows=state.teams.list().map(team=>({team,wealth:team.members.reduce((sum,member)=>sum+(balances.get(member.accountId)??0),0),kills:state.weekly.teamScore(week.weekKey,team.id).kills}))
-        .sort((a,b)=>b.wealth-a.wealth||b.kills-a.kills||a.team.name.localeCompare(b.team.name))
-        .map(row=>`${clean(row.team.name)} · ${row.wealth} coins\n${row.kills} eligible kills · ${row.team.members.length}/4 members`);
+      const scores=state.weekly.killStandings(week.weekKey);
+      const current=action===2?snapshot.entries.map(entry=>({name:clean(entry.displayName),wealth:entry.totalWealth,score:scores.players.get(entry.accountId)})):
+        state.teams.list().map(team=>({name:clean(team.name),wealth:team.members.reduce((sum,member)=>sum+(balances.get(member.accountId)??0),0),score:scores.teams.get(team.id)}));
+      rows=current.sort((a,b)=>b.wealth-a.wealth||(b.score?.weekly??0)-(a.score?.weekly??0)||a.name.localeCompare(b.name))
+        .map(row=>`${row.name} · ${row.wealth} coins\nKills · ${row.score?.weekly??0} this week · ${row.score?.allTime??0} all time`);
     }
-    await pick('Team Standings',rows,row=>row,'Select Back when finished.');
+    await pick(action===2?'Player Standings':'Team Standings',rows,row=>row,'Eligible wilderness kills only. Weekly standings close Saturday at 22:00 Chicago time.');
   };
   const titles=async()=>{
     const earned=state.weekly.titles(owner,Date.now()),choice=await choose('Choose Earned Title',earned.length?'Show one earned title with your team tag. Titles last until the next weekly cutoff.':'No current weekly titles. Earn a crown or finish at the top of an individual standing.',[...earned,'Hide title','Back']);
@@ -173,6 +179,10 @@ export async function openTeamsMenu(player:Player,state:Installed,valid:()=>bool
       guard();const team=currentTeam(),member=state.teams.member(owner),role=team?.members.find(m=>m.accountId===owner)?.role,actions:Array<{label:string;run:()=>Promise<void>}>=[];
       if(!team){actions.push({label:'Create a team',run:create},{label:`Invitations · ${member.invitations.length}`,run:invitations},{label:'Browse teams',run:browse});}
       else{
+        const inherited=state.teams.soloBaseIds(owner);
+        if(inherited.length)actions.push({label:'Share existing personal bases',run:async()=>{
+          if(await confirm('Share protected land',landNote(inherited),'Transfer to team'))state.teams.shareExistingBases(owner,inherited,seq(),Date.now());
+        }});
         actions.push({label:'Team members',run:manage},{label:'Team chat',run:chat});
         if(role==='OWNER'||role==='OFFICER')actions.push({label:'Invite player',run:invite},{label:`Applications · ${team.applications.length}`,run:applications});
         actions.push({label:'Leave team',run:async()=>{const preview=state.teams.departurePreview(owner);if(await confirm('Leave Team',preview.warning,'Leave team'))state.teams.leave(owner,preview.revision,true,seq(),Date.now());}});

@@ -31,7 +31,8 @@ describe('Persisted financial liabilities and burns',()=>{
     assert.equal(engine.getLedger().checkInvariant().holds,false);
     assert.throws(()=>engine.commit());assert.equal(engine.isFrozen(),true);
   });
-  it('diamond-unit withdrawal charges 11 coins, fills the 100 coin fund, then replenishes Treasury with overflow across restart',()=>{
+  it('diamond-unit withdrawal charges 11 coins, fills the 100 coin fund, then replenishes Treasury with overflow across restart',t => {
+    t.mock.method(Date,'now',()=>Date.UTC(2026,10,30,14)); // Regular draw funding day.
     const storage=new MockStoragePort(),inventory=new MockInventoryPort(),escrow=new MockEscrowPort();
     const engine=new EconomyEngine(storage,escrow,inventory,{storageBackend:'cow'});engine.initialize();
     inventory.getOrCreateInventory('miner').diamonds=200;assert.equal(engine.deposit('miner',200).ok,true);

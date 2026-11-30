@@ -1,8 +1,8 @@
 // src/main.ts
-import { system as system39, world as world49 } from "@minecraft/server";
+import { system as system40, world as world50 } from "@minecraft/server";
 
 // src/gameplay/civic_board_labels.ts
-import { world as world16, system as system12, TextPrimitive } from "@minecraft/server";
+import { world as world17, system as system13, TextPrimitive } from "@minecraft/server";
 
 // src/runtime/civic_zones.ts
 import { world, system, ScriptEventSource } from "@minecraft/server";
@@ -486,6 +486,446 @@ ${mode === 2 ? "Hunting and tracking pause 21:45\u2013midnight Chicago. New cont
 New funded civic hunting rewards use ${terms.civicHunterCoins} coins. Existing contracts keep their actual saved amounts, deadlines and survival/refund terms; inspect each target. An eligible hunter receives its remaining active funded rewards. Target survival shares can be forfeited by qualifying deaths; never assume every contract still pays that share.
 
 No payout or refund occurs just by browsing. Full or uncertain native deliveries remain protected for recovery.`;
+}
+
+// src/gameplay/crown_auction_ui.ts
+import { ActionFormData, MessageFormData, ModalFormData } from "@minecraft/server-ui";
+
+// src/core/auction_calendar.ts
+var item = (id2, amount = 1, enchantments) => ({ typeId: `minecraft:${id2}`, amount, ...enchantments ? { enchantments } : {} });
+var CROWN_LOTS = Object.freeze([
+  { day: 1, name: "Diamond Pickaxe", delivery: "ITEMS", items: [item("diamond_pickaxe", 1, { efficiency: 4, unbreaking: 3 })] },
+  { day: 2, name: "Master Angler\u2019s Rod", delivery: "ITEMS", items: [item("fishing_rod", 1, { luck_of_the_sea: 3, lure: 3, unbreaking: 3, mending: 1 })] },
+  { day: 3, name: "The Equestrian Pack", delivery: "ITEMS", items: [item("diamond_horse_armor"), item("saddle")] },
+  { day: 4, name: "Private Vault", delivery: "ITEMS", items: [item("ender_chest", 2)] },
+  { day: 5, name: "Sniper Bow", delivery: "ITEMS", items: [item("bow", 1, { power: 4, flame: 1, infinity: 1, unbreaking: 3 })] },
+  { day: 6, name: "Enchanting Bundle", delivery: "BUNDLE", items: [item("bookshelf", 15), item("enchanting_table"), item("lapis_lazuli", 48)] },
+  { day: 7, name: "Netherite Ingot", delivery: "ITEMS", items: [item("netherite_ingot")] },
+  { day: 8, name: "Gold Reserve", delivery: "ITEMS", items: [item("gold_block", 8)] },
+  { day: 9, name: "Fortune III Book", delivery: "ITEMS", items: [item("enchanted_book", 1, { fortune: 3 })] },
+  { day: 10, name: "Feather Falling Boots", delivery: "ITEMS", items: [item("diamond_boots", 1, { feather_falling: 4, unbreaking: 3 })] },
+  { day: 11, name: "Alchemist\u2019s Bundle", delivery: "BUNDLE", items: [item("brewing_stand"), item("blaze_powder", 8), item("nether_wart", 8), item("fermented_spider_eye", 8), item("gunpowder", 8), item("glass_bottle", 16)] },
+  { day: 12, name: "Ender Cache", delivery: "ITEMS", items: [item("ender_pearl", 16), item("ender_pearl", 16)] },
+  { day: 13, name: "Totem of Undying", delivery: "ITEMS", items: [item("totem_of_undying")] },
+  { day: 14, name: "Curing Pack", delivery: "ITEMS", items: [item("golden_apple", 2), { typeId: "minecraft:splash_potion", amount: 1, potion: "weakness" }, { typeId: "minecraft:splash_potion", amount: 1, potion: "weakness" }] },
+  { day: 15, name: "Automation Bundle", delivery: "BUNDLE", items: [item("hopper", 8), item("observer", 8), item("sticky_piston", 8), item("repeater", 8), item("comparator", 8), item("redstone_block", 8)] },
+  { day: 16, name: "Silk Touch Book", delivery: "ITEMS", items: [item("enchanted_book", 1, { silk_touch: 1 })] },
+  { day: 17, name: "Tidal Striker", delivery: "ITEMS", items: [item("trident", 1, { impaling: 4, loyalty: 3, unbreaking: 3 })] },
+  { day: 18, name: "Loyal Guardian Pack", delivery: "ITEMS", items: [item("wolf_armor"), item("armadillo_scute", 32)] },
+  { day: 19, name: "Mending Book", delivery: "ITEMS", items: [item("enchanted_book", 1, { mending: 1 })] },
+  { day: 20, name: "Nether Highway", delivery: "ITEMS", items: [item("blue_ice", 64)] },
+  { day: 21, name: "Deep Diver\u2019s Helmet", delivery: "ITEMS", items: [item("diamond_helmet", 1, { respiration: 3, aqua_affinity: 1, unbreaking: 3 })] },
+  { day: 22, name: "Experience Reserve", delivery: "ITEMS", items: [item("experience_bottle", 64)] },
+  { day: 23, name: "Enchanted Golden Apple", delivery: "ITEMS", items: [item("enchanted_golden_apple")] },
+  { day: 24, name: "Champion\u2019s Blade", delivery: "ITEMS", items: [item("diamond_sword", 1, { sharpness: 5, looting: 3, unbreaking: 3, mending: 1 })] }
+]);
+function crownAuctionWindow(firstDate, day, timingPolicyVersion = 2) {
+  if (!Number.isInteger(day) || day < 1 || day > 24) throw new Error("Auction day outside 24-day calendar");
+  if (timingPolicyVersion !== 2 && timingPolicyVersion !== 3) throw Error("Unknown Crown auction timing policy");
+  const date = parseDateKey(shiftDateKey(firstDate, day - 1));
+  return {
+    startEpochMs: chicagoCivilToUtcEpoch(date.year, date.month, date.day, 0, 0).epochMs,
+    endEpochMs: chicagoCivilToUtcEpoch(date.year, date.month, date.day, timingPolicyVersion === 3 ? 22 : 21, timingPolicyVersion === 3 ? 0 : 30).epochMs,
+    settlementEpochMs: chicagoCivilToUtcEpoch(date.year, date.month, date.day, 22, 0).epochMs
+  };
+}
+function crownDayAt(firstDate, now2) {
+  const key4 = utcEpochToChicagoCivil(now2).dateKey;
+  for (let day = 1; day <= 24; day++) if (shiftDateKey(firstDate, day - 1) === key4) return day;
+  return null;
+}
+function crownMinimumBid(current) {
+  if (!Number.isSafeInteger(current) || current < 0) throw new Error("Invalid current auction bid");
+  const result = current === 0 ? 10 : current + Math.max(2, Math.ceil(current / 20));
+  if (!Number.isSafeInteger(result)) throw new Error("Auction bid overflow");
+  return result;
+}
+function validateAuctionCalendar(value) {
+  if (!value || typeof value !== "object") throw new Error("Invalid auction calendar");
+  const c = value;
+  if (typeof c.calendarId !== "string" || !/^[a-zA-Z0-9_-]{1,64}$/.test(c.calendarId) || typeof c.configuredBy !== "string" || !c.configuredBy || !Number.isSafeInteger(c.configuredAt) || c.configuredAt < 0) throw new Error("Invalid auction calendar identity");
+  parseDateKey(c.firstChicagoDate);
+  crownAuctionWindow(c.firstChicagoDate, 24);
+  return { ...c };
+}
+function validateCrownRecord(value) {
+  if (!value || typeof value !== "object") throw new Error("Invalid crown record");
+  const r = value;
+  if (typeof r.id !== "string" || !r.id || !Number.isSafeInteger(r.day) || r.day < 1 || r.day > 24) throw new Error("Invalid crown record identity");
+  if (r.recordType === "AUCTION") {
+    const a = value;
+    for (const n of [a.startEpochMs, a.scheduledEndEpochMs, a.endEpochMs, a.extensionsCount, a.revision, a.currentBid]) if (!Number.isSafeInteger(n) || n < 0) throw new Error("Invalid auction integer");
+    if (a.startEpochMs >= a.scheduledEndEpochMs || a.endEpochMs < a.scheduledEndEpochMs || a.endEpochMs > a.scheduledEndEpochMs + 9e5 || a.extensionsCount > 5 || a.endEpochMs !== a.scheduledEndEpochMs + a.extensionsCount * 18e4 || !["OPEN", "SETTLED", "NO_BIDS"].includes(a.status) || typeof a.calendarId !== "string" || !a.calendarId || a.currentBid === 0 !== (a.highBidderAccountId === null) || a.highBidderAccountId !== null && (typeof a.highBidderAccountId !== "string" || !a.highBidderAccountId)) throw new Error("Invalid auction state");
+    if (a.status !== "OPEN" && (!Number.isSafeInteger(a.settledAt) || a.settledAt < a.endEpochMs)) throw new Error("Invalid auction settlement time");
+    if (a.timingPolicyVersion !== void 0) {
+      const date = utcEpochToChicagoCivil(a.startEpochMs);
+      if (![2, 3].includes(a.timingPolicyVersion) || a.extensionsCount !== 0 || a.endEpochMs !== a.scheduledEndEpochMs || a.endEpochMs !== chicagoCivilToUtcEpoch(date.year, date.month, date.day, a.timingPolicyVersion === 3 ? 22 : 21, a.timingPolicyVersion === 3 ? 0 : 30).epochMs || a.settlementEpochMs !== chicagoCivilToUtcEpoch(date.year, date.month, date.day, 22, 0).epochMs || a.status !== "OPEN" && a.settledAt < a.settlementEpochMs) throw new Error("Invalid hard-close auction timing");
+    }
+    return { ...a };
+  }
+  if (r.recordType === "AUCTION_CLAIM") {
+    const c = value;
+    if (typeof c.auctionId !== "string" || !c.auctionId || typeof c.winnerAccountId !== "string" || !c.winnerAccountId || !Number.isSafeInteger(c.winningBidAmount) || c.winningBidAmount < 10 || !Number.isSafeInteger(c.settledAt) || c.settledAt < 0 || !["PENDING", "DELIVERY_INTENT", "CLAIMED", "BLOCKED"].includes(c.status)) throw new Error("Invalid auction claim");
+    if (c.status !== "PENDING" && (typeof c.operationId !== "string" || !c.operationId)) throw new Error("Auction claim missing operation evidence");
+    if (c.catalogVersion !== void 0 && (c.catalogVersion !== 1 || typeof c.rewardSpec !== "string" || c.rewardSpec.length > 5e3)) throw new Error("Invalid claim catalog binding");
+    if (c.status === "CLAIMED" && (!Number.isSafeInteger(c.claimedAt) || c.claimedAt < c.settledAt)) throw new Error("Invalid auction claim time");
+    return { ...c };
+  }
+  throw new Error("Unknown Crown record type");
+}
+
+// src/gameplay/validation.ts
+function validateIntegerText(input, min, max, fieldName = "Value") {
+  return validateWholeNumberText(input, min, max, fieldName, false);
+}
+function validateCoordinateText(input, min, max, fieldName = "Coordinate") {
+  return validateWholeNumberText(input, min, max, fieldName, true);
+}
+function validateWholeNumberText(input, min, max, fieldName, signed) {
+  if (input === void 0 || input === null) {
+    return { valid: false, error: `${fieldName} is required.` };
+  }
+  const trimmed = input.trim();
+  if (trimmed === "") {
+    return { valid: false, error: `${fieldName} cannot be empty.` };
+  }
+  if (!(signed ? /^(?:0|-?[1-9]\d*)$/ : /^(?:0|[1-9]\d*)$/).test(trimmed)) {
+    return {
+      valid: false,
+      error: `${fieldName} must be a valid whole number (no decimals or non-numeric characters).`
+    };
+  }
+  const parsed = Number(trimmed);
+  if (!Number.isSafeInteger(parsed)) {
+    return { valid: false, error: `${fieldName} exceeds maximum supported integer range.` };
+  }
+  if (parsed < min) {
+    return { valid: false, error: `${fieldName} must be at least ${min}.` };
+  }
+  if (parsed > max) {
+    return { valid: false, error: `${fieldName} cannot exceed ${max}.` };
+  }
+  return { valid: true, value: parsed };
+}
+function sanitizeDisplayName(name2, maxLength = 24) {
+  if (!name2) return "";
+  const stripped = name2.replace(/§[0-9a-fk-or]/gi, "").replace(/[\x00-\x1F\x7F]/g, "").trim();
+  return stripped.slice(0, maxLength);
+}
+var SessionManager = class {
+  static activeSessions = /* @__PURE__ */ new Map();
+  static tokens = /* @__PURE__ */ new Map();
+  static nextToken = 0;
+  static SESSION_TIMEOUT_MS = 6e4;
+  /**
+   * Attempts to acquire a form session for a player or player ID.
+   * If a prior session timed out (>60s), it is automatically superseded.
+   */
+  static acquire(playerOrId, formType) {
+    const id2 = typeof playerOrId === "string" ? playerOrId : playerOrId?.id;
+    if (!id2) return false;
+    const existing = this.activeSessions.get(id2);
+    const now2 = Date.now();
+    if (existing) {
+      if (now2 - existing.startedAt > this.SESSION_TIMEOUT_MS) {
+        this.activeSessions.delete(id2);
+      } else {
+        return false;
+      }
+    }
+    this.activeSessions.set(id2, {
+      playerId: id2,
+      formType,
+      startedAt: now2
+    });
+    this.tokens.set(id2, ++this.nextToken);
+    return true;
+  }
+  /**
+   * Releases an active session. Must be called in finally block after form completion/cancellation.
+   */
+  static release(playerOrId) {
+    const id2 = typeof playerOrId === "string" ? playerOrId : playerOrId.id;
+    this.activeSessions.delete(id2);
+    this.tokens.delete(id2);
+  }
+  /**
+   * Checks whether a player currently has an active session.
+   */
+  static isBusy(player) {
+    const existing = this.activeSessions.get(player.id);
+    if (!existing) return false;
+    if (Date.now() - existing.startedAt > this.SESSION_TIMEOUT_MS) {
+      this.activeSessions.delete(player.id);
+      this.tokens.delete(player.id);
+      return false;
+    }
+    return true;
+  }
+  /** Binds delayed confirmations to the exact acquired session, including when
+   * a second session starts in the same millisecond as the first one. */
+  static token(player) {
+    return this.isBusy(player) ? this.tokens.get(player.id) : void 0;
+  }
+  static isCurrent(player, token2) {
+    return token2 !== void 0 && this.token(player) === token2;
+  }
+};
+function isPlayerInProximity(player, location2, maxDistance = 8) {
+  try {
+    if (!player.isValid) return false;
+    if (location2.dimension && player.dimension.id !== location2.dimension) return false;
+    const loc = player.location;
+    const dx = loc.x - location2.x;
+    const dy = loc.y - location2.y;
+    const dz = loc.z - location2.z;
+    const distSq = dx * dx + dy * dy + dz * dz;
+    return distSq <= maxDistance * maxDistance;
+  } catch {
+    return false;
+  }
+}
+
+// src/gameplay/crown_auction_ui.ts
+var sessions = /* @__PURE__ */ new Set();
+var clean = (value) => sanitizeDisplayName(value, 48);
+function chicagoTime(epoch) {
+  const civil = utcEpochToChicagoCivil(epoch);
+  return `${civil.dateKey} ${String(civil.hour).padStart(2, "0")}:${String(civil.minute).padStart(2, "0")} Chicago`;
+}
+function lotName(day) {
+  return CROWN_LOTS[day - 1]?.name ?? "Unavailable lot";
+}
+function lotDetails(day) {
+  const lot = CROWN_LOTS[day - 1];
+  if (!lot) throw new Error("Auction catalog day unavailable");
+  return `Day ${lot.day}: ${lot.name}
+${lot.delivery === "BUNDLE" ? "One physical bundle containing:" : "Reward contents:"}
+` + lot.items.map((item2) => `${item2.amount} \xD7 ${item2.typeId.replace("minecraft:", "").replace(/_/g, " ")}` + (item2.potion ? " (standard weakness)" : "") + (item2.enchantments ? ` \u2014 ${Object.entries(item2.enchantments).map(([id2, level]) => `${id2.replace(/_/g, " ")} ${level}`).join(", ")}` : "")).join("\n") + "\nEquipment has full durability. Rewards wait safely for collection at a teller, including while you are offline.";
+}
+async function withSession(player, port2, service, body, options) {
+  if (!player.isValid) return;
+  const playerId = player.id;
+  if (sessions.has(playerId)) {
+    player.sendMessage("\xA7eAn auction menu is already open. Close it before trying again.");
+    return;
+  }
+  if (options.callerOwnsSession ? !SessionManager.isBusy(player) : !SessionManager.acquire(player, `crown-${service}`)) {
+    player.sendMessage("\xA7eClose your current menu, then reopen the Crown Auction service.");
+    return;
+  }
+  const token2 = SessionManager.token(player);
+  const expiresAt = Date.now() + 59e3;
+  sessions.add(playerId);
+  try {
+    const accountId = port2.account(player);
+    const allowed = () => {
+      if (!player.isValid || port2.account(player) !== accountId) return false;
+      if (Date.now() >= expiresAt) {
+        player.sendMessage("\xA7eThis menu expired. Reopen it to review the latest auction state.");
+        return false;
+      }
+      if (!SessionManager.isCurrent(player, token2)) return false;
+      const access = port2.access(player, service);
+      if (!access.allowed) {
+        player.sendMessage(`\xA7e${access.reason ?? "Return to the bank to use this service."}`);
+        return false;
+      }
+      if (!port2.snapshot(accountId).activated) {
+        player.sendMessage("\xA7eVisit a teller to activate your bank card, then carry your paired card in your inventory.");
+        return false;
+      }
+      return true;
+    };
+    if (allowed()) await body(accountId, allowed);
+  } catch {
+    if (player.isValid) player.sendMessage("\xA7cAuction service unavailable. Reopen the menu to check the saved result before trying again.");
+  } finally {
+    sessions.delete(playerId);
+    if (!options.callerOwnsSession && SessionManager.isCurrent(player, token2)) SessionManager.release(playerId);
+  }
+}
+async function openCrownAuctionMenu(player, port2, options = {}) {
+  await withSession(player, port2, "auction", async (accountId, allowed) => {
+    for (let step = 0; step < 50 && allowed(); step++) {
+      const state2 = { ...port2.snapshot(accountId) }, auction = state2.auction ? { ...state2.auction } : null;
+      const open = auction?.status === "OPEN" && (port2.now?.() ?? Date.now()) < auction.closesAt;
+      const minimum = crownMinimumBid(auction?.currentBid ?? 0);
+      const standing = auction?.ownBidCoins ? "You are leading" : auction?.currentBid ? `Leader \xB7 ${clean(auction.highBidderName ?? "Player")}` : "No bids yet";
+      const info = auction ? `\xA76${lotName(auction.day)}\xA7r \xB7 Day ${auction.day}
+${standing} \xB7 ${auction.currentBid} coins
+${auction.currentBid ? "Next valid bid" : "Opening minimum"}: ${minimum} coins
+Bidding closes: ${chicagoTime(auction.closesAt)}
+Settlement: ${chicagoTime(auction.settlesAt)}
+
+Your held funds: ${auction.ownBidCoins} coins \xB7 Available: ${state2.availableCoins} coins
+` + (open ? "Outbid coins return to your account." : "Bidding is closed.") : "No auction is scheduled. Check the calendar for upcoming rewards.";
+      const form = new ActionFormData().title("Daily Crown Auction").body(info).button(open ? `Review a bid \xB7 ${minimum}+ coins` : "Refresh status", "textures/items/gold_ingot").button("Lots & calendar", "textures/items/book_normal").button("My rewards", "textures/blocks/chest_front").button("Close").button("Ranked bidders & history", "textures/items/paper");
+      const response = await form.show(player);
+      if (!allowed() || response.canceled || response.selection === void 0 || response.selection === 3) return;
+      if (response.selection === 4 && auction) {
+        await showBidderHistory(player, port2, accountId, auction.id, allowed);
+        continue;
+      }
+      if (response.selection === 1) {
+        await showCalendar(player, allowed);
+        continue;
+      }
+      if (response.selection === 2) {
+        await showRewardStatus(player, port2, accountId, allowed);
+        continue;
+      }
+      if (response.selection !== 0 || !open || !auction) continue;
+      const min = crownMinimumBid(auction.currentBid);
+      const amountForm = await new ModalFormData().title(`Bid: ${lotName(auction.day)}`).textField(`Whole coins \u2014 minimum ${min}; maximum ${state2.maxBidCoins}`, "Bid amount").show(player);
+      if (!allowed() || amountForm.canceled || !amountForm.formValues) return;
+      const parsed = validateIntegerText(typeof amountForm.formValues[0] === "string" ? amountForm.formValues[0] : "", min, state2.maxBidCoins, "Bid");
+      if (!parsed.valid) {
+        player.sendMessage(`\xA7e${parsed.error}`);
+        continue;
+      }
+      const amount = parsed.value;
+      const confirmation = await new MessageFormData().title("Confirm Crown bid").body(`${lotDetails(auction.day)}
+
+Your total bid: ${amount} coins.
+Additional coins held: ${Math.max(0, amount - auction.ownBidCoins)}.
+Available after bid: ${state2.availableCoins - Math.max(0, amount - auction.ownBidCoins)} coins.
+Outbid funds are returned to your account; capped refunds stay protected for collection.`).button1("Confirm bid").button2("Cancel").show(player);
+      if (!allowed() || confirmation.canceled || confirmation.selection !== 0) return;
+      const current = port2.snapshot(accountId).auction;
+      if (!current || current.id !== auction.id || current.revision !== auction.revision || current.status !== "OPEN" || (port2.now?.() ?? Date.now()) >= current.closesAt) {
+        player.sendMessage("\xA7eThis auction changed or closed. Review its current price before bidding.");
+        continue;
+      }
+      const result = port2.bid({ accountId, auctionId: auction.id, amount, sequence: state2.nextBidSequence, expectedRevision: auction.revision });
+      player.sendMessage(`${result.ok ? "\xA7a" : "\xA7c"}${result.message}`);
+      return;
+    }
+  }, options);
+}
+async function showBidderHistory(player, port2, accountId, auctionId, allowed) {
+  let page = 0;
+  for (let step = 0; step < 50 && allowed(); step++) {
+    const auction = port2.snapshot(accountId).auction;
+    if (!auction || auction.id !== auctionId) return;
+    const rows = (auction.bidders ?? []).map((row) => ({ ...row, recent: row.recent.map((bid) => ({ ...bid })) }));
+    page = Math.min(page, Math.max(0, Math.ceil(rows.length / 8) - 1));
+    const visible = rows.slice(page * 8, page * 8 + 8);
+    const form = new ActionFormData().title("Ranked Crown bidders").body(`Highest recorded accepted bid per bidder. Earlier bids from before this update may be unavailable. These are historical bids; only the current leader\u2019s funds remain held.
+Page ${page + 1}/${Math.max(1, Math.ceil(rows.length / 8))}
+${rows.length ? "Select a bidder for recent accepted raises." : "No recorded bidder history. Bids accepted before this update may be unavailable."}`);
+    visible.forEach((row, i) => form.button(`${page * 8 + i + 1}. ${clean(row.displayName)} \u2014 ${row.highest} coins`));
+    form.button("Previous page").button("Next page").button("Back");
+    const response = await form.show(player);
+    if (!allowed() || response.canceled || response.selection === void 0 || response.selection === visible.length + 2) return;
+    if (response.selection === visible.length) {
+      page = Math.max(0, page - 1);
+      continue;
+    }
+    if (response.selection === visible.length + 1) {
+      page++;
+      continue;
+    }
+    const chosen = visible[response.selection];
+    if (!chosen) return;
+    await new ActionFormData().title(clean(chosen.displayName)).body(`${chosen.acceptedCount} recorded accepted bids. Showing latest ${chosen.recent.length}.
+
+` + chosen.recent.slice().reverse().map((bid) => `${bid.amount} coins \xB7 ${chicagoTime(bid.at)}`).join("\n")).button("Back to ranking").show(player);
+  }
+}
+async function showRewardStatus(player, port2, accountId, allowed) {
+  let page = 0;
+  for (let step = 0; step < 50 && allowed(); step++) {
+    const claims = port2.snapshot(accountId).claims.map((claim) => ({ ...claim }));
+    page = Math.min(page, Math.max(0, Math.ceil(claims.length / 8) - 1));
+    const rows = claims.slice(page * 8, page * 8 + 8);
+    const form = new ActionFormData().title("My Crown Rewards").body(`Visit a teller to collect ready rewards. Offline winners keep their claims.
+Page ${page + 1}/${Math.max(1, Math.ceil(claims.length / 8))}`);
+    for (const claim of rows) form.button(`${lotName(claim.day)}
+${claim.status === "PENDING" ? "Ready at the teller" : claim.status === "CLAIMED" ? "Collected" : "Held for operator review"}`);
+    form.button("Previous page").button("Next page").button("Back");
+    const response = await form.show(player);
+    if (!allowed() || response.canceled || response.selection === void 0 || response.selection === rows.length + 2) return;
+    if (response.selection === rows.length) {
+      page = Math.max(0, page - 1);
+      continue;
+    }
+    if (response.selection === rows.length + 1) {
+      page = Math.min(Math.max(0, Math.ceil(claims.length / 8) - 1), page + 1);
+      continue;
+    }
+    const chosen = rows[response.selection];
+    if (!chosen) return;
+    await new ActionFormData().title(lotName(chosen.day)).body(`${lotDetails(chosen.day)}
+
+Winning bid: ${chosen.winningBidCoins} coins.
+${chosen.status === "PENDING" ? "Ready to collect at a teller." : chosen.status === "CLAIMED" ? "Already collected." : "Ask an operator to review this saved delivery."}`).button("Back to my rewards").show(player);
+  }
+}
+async function showCalendar(player, allowed) {
+  let page = 0;
+  for (let step = 0; step < 50 && allowed(); step++) {
+    const lots = CROWN_LOTS.slice(page * 6, page * 6 + 6);
+    const form = new ActionFormData().title(`Crown Calendar \u2014 ${page + 1}/4`).body("Choose a lot to view its exact contents.");
+    for (const lot2 of lots) form.button(`Day ${lot2.day}: ${lot2.name}`);
+    form.button("Previous page").button("Next page").button("Back");
+    const result = await form.show(player);
+    if (!allowed() || result.canceled || result.selection === void 0 || result.selection === lots.length + 2) return;
+    if (result.selection === lots.length) {
+      page = Math.max(0, page - 1);
+      continue;
+    }
+    if (result.selection === lots.length + 1) {
+      page = Math.min(3, page + 1);
+      continue;
+    }
+    const lot = lots[result.selection];
+    if (!lot) return;
+    await new ActionFormData().title(lot.name).body(lotDetails(lot.day)).button("Back to calendar").show(player);
+  }
+}
+async function openCrownClaimsMenu(player, port2, options = {}) {
+  await withSession(player, port2, "claims", async (accountId, allowed) => {
+    let page = 0;
+    for (let step = 0; step < 50 && allowed(); step++) {
+      const claims = port2.snapshot(accountId).claims.map((claim) => ({ ...claim }));
+      page = Math.min(page, Math.max(0, Math.ceil(claims.length / 8) - 1));
+      const rows = claims.slice(page * 8, page * 8 + 8);
+      const form = new ActionFormData().title("Crown Auction Rewards").body(claims.length ? `Page ${page + 1}/${Math.ceil(claims.length / 8)}. Make room for the entire reward before collecting.` : "No auction rewards yet. Offline winners can collect here after settlement.");
+      for (const claim of rows) form.button(`${lotName(claim.day)}
+${claim.status === "PENDING" ? "Ready to collect" : claim.status === "CLAIMED" ? "Collected" : "Held for operator review"}`);
+      form.button("Previous page").button("Next page").button("Close");
+      const response = await form.show(player);
+      if (!allowed() || response.canceled || response.selection === void 0 || response.selection === rows.length + 2) return;
+      if (response.selection === rows.length) {
+        page = Math.max(0, page - 1);
+        continue;
+      }
+      if (response.selection === rows.length + 1) {
+        page = Math.min(Math.max(0, Math.ceil(claims.length / 8) - 1), page + 1);
+        continue;
+      }
+      const chosen = rows[response.selection];
+      if (!chosen) return;
+      if (chosen.status !== "PENDING") {
+        player.sendMessage(chosen.status === "CLAIMED" ? "\xA7eThis reward has already been collected." : "\xA7eDelivery needs operator review. Your saved claim will not be automatically reissued.");
+        continue;
+      }
+      const confirm = await new MessageFormData().title("Collect Crown reward").body(`${lotDetails(chosen.day)}
+
+Winning bid: ${chosen.winningBidCoins} coins (already paid).
+Collection fee: 0 coins.`).button1("Collect reward").button2("Cancel").show(player);
+      if (!allowed() || confirm.canceled || confirm.selection !== 0) return;
+      const fresh = port2.snapshot(accountId).claims.find((claim) => claim.id === chosen.id);
+      if (!fresh || fresh.status !== "PENDING" || fresh.revision !== chosen.revision) {
+        player.sendMessage("\xA7eThe saved claim changed. Reopen this menu to check its status.");
+        return;
+      }
+      const result = port2.claim({ accountId, claimId: chosen.id, expectedRevision: chosen.revision });
+      player.sendMessage(`${result.ok ? "\xA7a" : "\xA7c"}${result.message}`);
+      return;
+    }
+  }, options);
 }
 
 // src/core/streak_powers.ts
@@ -5607,89 +6047,6 @@ function validatePublicHold(value) {
   };
 }
 
-// src/core/auction_calendar.ts
-var item = (id2, amount = 1, enchantments) => ({ typeId: `minecraft:${id2}`, amount, ...enchantments ? { enchantments } : {} });
-var CROWN_LOTS = Object.freeze([
-  { day: 1, name: "Diamond Pickaxe", delivery: "ITEMS", items: [item("diamond_pickaxe", 1, { efficiency: 4, unbreaking: 3 })] },
-  { day: 2, name: "Master Angler\u2019s Rod", delivery: "ITEMS", items: [item("fishing_rod", 1, { luck_of_the_sea: 3, lure: 3, unbreaking: 3, mending: 1 })] },
-  { day: 3, name: "The Equestrian Pack", delivery: "ITEMS", items: [item("diamond_horse_armor"), item("saddle")] },
-  { day: 4, name: "Private Vault", delivery: "ITEMS", items: [item("ender_chest", 2)] },
-  { day: 5, name: "Sniper Bow", delivery: "ITEMS", items: [item("bow", 1, { power: 4, flame: 1, infinity: 1, unbreaking: 3 })] },
-  { day: 6, name: "Enchanting Bundle", delivery: "BUNDLE", items: [item("bookshelf", 15), item("enchanting_table"), item("lapis_lazuli", 48)] },
-  { day: 7, name: "Netherite Ingot", delivery: "ITEMS", items: [item("netherite_ingot")] },
-  { day: 8, name: "Gold Reserve", delivery: "ITEMS", items: [item("gold_block", 8)] },
-  { day: 9, name: "Fortune III Book", delivery: "ITEMS", items: [item("enchanted_book", 1, { fortune: 3 })] },
-  { day: 10, name: "Feather Falling Boots", delivery: "ITEMS", items: [item("diamond_boots", 1, { feather_falling: 4, unbreaking: 3 })] },
-  { day: 11, name: "Alchemist\u2019s Bundle", delivery: "BUNDLE", items: [item("brewing_stand"), item("blaze_powder", 8), item("nether_wart", 8), item("fermented_spider_eye", 8), item("gunpowder", 8), item("glass_bottle", 16)] },
-  { day: 12, name: "Ender Cache", delivery: "ITEMS", items: [item("ender_pearl", 16), item("ender_pearl", 16)] },
-  { day: 13, name: "Totem of Undying", delivery: "ITEMS", items: [item("totem_of_undying")] },
-  { day: 14, name: "Curing Pack", delivery: "ITEMS", items: [item("golden_apple", 2), { typeId: "minecraft:splash_potion", amount: 1, potion: "weakness" }, { typeId: "minecraft:splash_potion", amount: 1, potion: "weakness" }] },
-  { day: 15, name: "Automation Bundle", delivery: "BUNDLE", items: [item("hopper", 8), item("observer", 8), item("sticky_piston", 8), item("repeater", 8), item("comparator", 8), item("redstone_block", 8)] },
-  { day: 16, name: "Silk Touch Book", delivery: "ITEMS", items: [item("enchanted_book", 1, { silk_touch: 1 })] },
-  { day: 17, name: "Tidal Striker", delivery: "ITEMS", items: [item("trident", 1, { impaling: 4, loyalty: 3, unbreaking: 3 })] },
-  { day: 18, name: "Loyal Guardian Pack", delivery: "ITEMS", items: [item("wolf_armor"), item("armadillo_scute", 32)] },
-  { day: 19, name: "Mending Book", delivery: "ITEMS", items: [item("enchanted_book", 1, { mending: 1 })] },
-  { day: 20, name: "Nether Highway", delivery: "ITEMS", items: [item("blue_ice", 64)] },
-  { day: 21, name: "Deep Diver\u2019s Helmet", delivery: "ITEMS", items: [item("diamond_helmet", 1, { respiration: 3, aqua_affinity: 1, unbreaking: 3 })] },
-  { day: 22, name: "Experience Reserve", delivery: "ITEMS", items: [item("experience_bottle", 64)] },
-  { day: 23, name: "Enchanted Golden Apple", delivery: "ITEMS", items: [item("enchanted_golden_apple")] },
-  { day: 24, name: "Champion\u2019s Blade", delivery: "ITEMS", items: [item("diamond_sword", 1, { sharpness: 5, looting: 3, unbreaking: 3, mending: 1 })] }
-]);
-function crownAuctionWindow(firstDate, day, timingPolicyVersion = 2) {
-  if (!Number.isInteger(day) || day < 1 || day > 24) throw new Error("Auction day outside 24-day calendar");
-  if (timingPolicyVersion !== 2 && timingPolicyVersion !== 3) throw Error("Unknown Crown auction timing policy");
-  const date = parseDateKey(shiftDateKey(firstDate, day - 1));
-  return {
-    startEpochMs: chicagoCivilToUtcEpoch(date.year, date.month, date.day, 0, 0).epochMs,
-    endEpochMs: chicagoCivilToUtcEpoch(date.year, date.month, date.day, timingPolicyVersion === 3 ? 22 : 21, timingPolicyVersion === 3 ? 0 : 30).epochMs,
-    settlementEpochMs: chicagoCivilToUtcEpoch(date.year, date.month, date.day, 22, 0).epochMs
-  };
-}
-function crownDayAt(firstDate, now2) {
-  const key4 = utcEpochToChicagoCivil(now2).dateKey;
-  for (let day = 1; day <= 24; day++) if (shiftDateKey(firstDate, day - 1) === key4) return day;
-  return null;
-}
-function crownMinimumBid(current) {
-  if (!Number.isSafeInteger(current) || current < 0) throw new Error("Invalid current auction bid");
-  const result = current === 0 ? 10 : current + Math.max(2, Math.ceil(current / 20));
-  if (!Number.isSafeInteger(result)) throw new Error("Auction bid overflow");
-  return result;
-}
-function validateAuctionCalendar(value) {
-  if (!value || typeof value !== "object") throw new Error("Invalid auction calendar");
-  const c = value;
-  if (typeof c.calendarId !== "string" || !/^[a-zA-Z0-9_-]{1,64}$/.test(c.calendarId) || typeof c.configuredBy !== "string" || !c.configuredBy || !Number.isSafeInteger(c.configuredAt) || c.configuredAt < 0) throw new Error("Invalid auction calendar identity");
-  parseDateKey(c.firstChicagoDate);
-  crownAuctionWindow(c.firstChicagoDate, 24);
-  return { ...c };
-}
-function validateCrownRecord(value) {
-  if (!value || typeof value !== "object") throw new Error("Invalid crown record");
-  const r = value;
-  if (typeof r.id !== "string" || !r.id || !Number.isSafeInteger(r.day) || r.day < 1 || r.day > 24) throw new Error("Invalid crown record identity");
-  if (r.recordType === "AUCTION") {
-    const a = value;
-    for (const n of [a.startEpochMs, a.scheduledEndEpochMs, a.endEpochMs, a.extensionsCount, a.revision, a.currentBid]) if (!Number.isSafeInteger(n) || n < 0) throw new Error("Invalid auction integer");
-    if (a.startEpochMs >= a.scheduledEndEpochMs || a.endEpochMs < a.scheduledEndEpochMs || a.endEpochMs > a.scheduledEndEpochMs + 9e5 || a.extensionsCount > 5 || a.endEpochMs !== a.scheduledEndEpochMs + a.extensionsCount * 18e4 || !["OPEN", "SETTLED", "NO_BIDS"].includes(a.status) || typeof a.calendarId !== "string" || !a.calendarId || a.currentBid === 0 !== (a.highBidderAccountId === null) || a.highBidderAccountId !== null && (typeof a.highBidderAccountId !== "string" || !a.highBidderAccountId)) throw new Error("Invalid auction state");
-    if (a.status !== "OPEN" && (!Number.isSafeInteger(a.settledAt) || a.settledAt < a.endEpochMs)) throw new Error("Invalid auction settlement time");
-    if (a.timingPolicyVersion !== void 0) {
-      const date = utcEpochToChicagoCivil(a.startEpochMs);
-      if (![2, 3].includes(a.timingPolicyVersion) || a.extensionsCount !== 0 || a.endEpochMs !== a.scheduledEndEpochMs || a.endEpochMs !== chicagoCivilToUtcEpoch(date.year, date.month, date.day, a.timingPolicyVersion === 3 ? 22 : 21, a.timingPolicyVersion === 3 ? 0 : 30).epochMs || a.settlementEpochMs !== chicagoCivilToUtcEpoch(date.year, date.month, date.day, 22, 0).epochMs || a.status !== "OPEN" && a.settledAt < a.settlementEpochMs) throw new Error("Invalid hard-close auction timing");
-    }
-    return { ...a };
-  }
-  if (r.recordType === "AUCTION_CLAIM") {
-    const c = value;
-    if (typeof c.auctionId !== "string" || !c.auctionId || typeof c.winnerAccountId !== "string" || !c.winnerAccountId || !Number.isSafeInteger(c.winningBidAmount) || c.winningBidAmount < 10 || !Number.isSafeInteger(c.settledAt) || c.settledAt < 0 || !["PENDING", "DELIVERY_INTENT", "CLAIMED", "BLOCKED"].includes(c.status)) throw new Error("Invalid auction claim");
-    if (c.status !== "PENDING" && (typeof c.operationId !== "string" || !c.operationId)) throw new Error("Auction claim missing operation evidence");
-    if (c.catalogVersion !== void 0 && (c.catalogVersion !== 1 || typeof c.rewardSpec !== "string" || c.rewardSpec.length > 5e3)) throw new Error("Invalid claim catalog binding");
-    if (c.status === "CLAIMED" && (!Number.isSafeInteger(c.claimedAt) || c.claimedAt < c.settledAt)) throw new Error("Invalid auction claim time");
-    return { ...c };
-  }
-  throw new Error("Unknown Crown record type");
-}
-
 // src/core/cow_storage.ts
 var CATEGORIES = ["econ_acc", "econ_stl", "econ_lot", "econ_rec", "econ_op"];
 var ID_FIELDS = ["accountId", "stallId", "lotId", "recoveryId", "opId"];
@@ -6663,7 +7020,7 @@ function observeTrophyDelivery(player, record, allowed) {
 }
 
 // src/gameplay/financial_gameplay.ts
-import { world as world15, system as system11, PlayerPermissionLevel as PlayerPermissionLevel4, ItemStack as ItemStack7, ItemLockMode } from "@minecraft/server";
+import { world as world16, system as system12, PlayerPermissionLevel as PlayerPermissionLevel4, ItemStack as ItemStack7, ItemLockMode } from "@minecraft/server";
 import { ActionFormData as ActionFormData6, ModalFormData as ModalFormData4, MessageFormData as MessageFormData5 } from "@minecraft/server-ui";
 
 // src/core/fee_router.ts
@@ -7750,6 +8107,29 @@ var NativeCombatEffects = class {
   }
 };
 
+// src/core/team_bases.ts
+function teamNumber(id2) {
+  if (!/^team_[1-9]\d*$/.test(id2)) throw Error("Invalid team identity for land ownership");
+  const value = Number(id2.slice(5));
+  if (!Number.isSafeInteger(value) || value > 134217726) throw Error("Team identity exceeds the land registry");
+  return value;
+}
+function baseTitle(draft, plot) {
+  return plot.team || draft.data(`base:title:${plot.serial}`)?.team || 0;
+}
+function soloPlots(port2, draft, account2) {
+  const native = port2.nativeOwner(account2), legacy = "name:" + draft.account(account2).displayName;
+  return port2.plots().filter((p) => (p.owner === legacy || p.owner === "id:" + native) && !baseTitle(draft, p));
+}
+function adoptSoloBases(port2, draft, team, account2, approved) {
+  port2.assertChestClosed(account2);
+  const solo = soloPlots(port2, draft, account2), n = teamNumber(team.id);
+  if (JSON.stringify(solo.map((p) => p.serial)) !== JSON.stringify(approved)) throw Error("Your protected land changed. Review the team invitation or submit a new application.");
+  const occupied = port2.plots().filter((p) => baseTitle(draft, p) === n).length;
+  if (occupied + solo.length > 2) throw Error("These bases would exceed the two-base team limit. Your land and membership are unchanged. Free a team slot or resolve your solo claims first.");
+  for (const plot of solo) draft.state(`base:title:${plot.serial}`, { team: n });
+}
+
 // src/core/teams.ts
 var DAY = 864e5;
 var recordKey = (id2) => `team:record:${id2}`;
@@ -7777,6 +8157,12 @@ function validateTeam(value) {
     if (!["OWNER", "OFFICER", "MEMBER"].includes(member.role) || member.joinedAt < value.createdAt) throw Error("Invalid team role");
   }
   value.applications.forEach(id);
+  if (value.applicationBases !== void 0) {
+    if (!value.applicationBases || typeof value.applicationBases !== "object" || Array.isArray(value.applicationBases)) throw Error("Invalid protected-base consent");
+    for (const [applicant, serials] of Object.entries(value.applicationBases)) {
+      if (!value.applications.includes(applicant) || !Array.isArray(serials) || serials.some((serial) => !Number.isSafeInteger(serial) || serial < 1) || new Set(serials).size !== serials.length) throw Error("Invalid protected-base consent");
+    }
+  }
   if (value.disbandedAt !== void 0) {
     timestamp(value.disbandedAt);
     if (value.disbandedAt < value.createdAt || value.members.length || value.applications.length) throw Error("Invalid disbanded team");
@@ -7828,9 +8214,10 @@ function teamRosterLocked(now2) {
   return eveningWindow(now2).rosterLocked;
 }
 var TeamService = class {
-  constructor(gateway, canChange) {
+  constructor(gateway, canChange, bases) {
     this.gateway = gateway;
     this.canChange = canChange;
+    this.bases = bases;
   }
   team(teamId) {
     id(teamId);
@@ -7848,6 +8235,19 @@ var TeamService = class {
   list() {
     return [...this.gateway.engine.getLedger().publicHolds.keys()].filter((k) => k.startsWith("team:record:")).map((k) => this.team(k.slice("team:record:".length))).filter((t) => t.disbandedAt === void 0);
   }
+  soloBaseIds(account2) {
+    if (!this.bases) return [];
+    const name2 = this.gateway.engine.getAccount(account2)?.displayName, native = this.bases.nativeOwner(account2);
+    return this.bases.plots().filter((p) => !p.team && !this.gateway.read(`base:title:${p.serial}`) && (p.owner === "name:" + name2 || p.owner === "id:" + native)).map((p) => p.serial);
+  }
+  shareExistingBases(actor, approved, sequence2, now2) {
+    if (!this.bases || !approved.length) throw Error("No personal bases to share");
+    this.transact(actor, sequence2, now2, { action: "shareBases", approved }, (draft) => {
+      const team = this.actorTeam(draft, actor);
+      adoptSoloBases(this.bases, draft, team, actor, approved);
+      return { shared: approved.length };
+    });
+  }
   sameTeam(a, b) {
     const first = this.member(a).teamId;
     return !!first && first === this.member(b).teamId;
@@ -7859,7 +8259,7 @@ var TeamService = class {
   departurePreview(accountId) {
     const state2 = this.member(accountId), team = state2.teamId ? this.team(state2.teamId) : void 0;
     if (!team) throw Error("You are not in a team");
-    return { teamId: team.id, revision: team.revision, warning: "Leaving starts a 24-hour team-switch cooldown. You and your former teammates cannot earn kill credit from each other for 24 hours. Earned team points stay with the team." };
+    return { teamId: team.id, revision: team.revision, warning: "Leaving ends your access to the team bases and starts a 24-hour team-switch cooldown. You and your former teammates cannot earn kill credit from each other for 24 hours. Earned team points stay with the team." };
   }
   changeAllowed(accounts, now2) {
     if (teamRosterLocked(now2)) throw Error("Team roster is locked Saturday 21:45\u2013midnight Chicago");
@@ -7868,15 +8268,21 @@ var TeamService = class {
   transact(actor, sequence2, now2, body, transition) {
     id(actor);
     timestamp(now2);
-    return this.gateway.transact({ issuer: `teams:${actor}`, sequence: sequence2, now: now2, body }, (draft) => {
-      draft.account(actor);
-      return transition(draft);
-    });
+    const changesLand = ["create", "join", "remove", "role", "shareBases"].includes(String(body.action)) || body.action === "application" && body.accept === true;
+    if (changesLand) this.bases?.invalidate();
+    try {
+      return this.gateway.transact({ issuer: `teams:${actor}`, sequence: sequence2, now: now2, body }, (draft) => {
+        draft.account(actor);
+        return transition(draft);
+      });
+    } finally {
+      if (changesLand) this.bases?.publish();
+    }
   }
-  create(actor, name2, tag, sequence2, now2) {
+  create(actor, name2, tag, sequence2, now2, baseIds = []) {
     name2 = display(name2, 32);
     tag = display(tag, 6);
-    return this.transact(actor, sequence2, now2, { action: "create", name: name2, tag }, (draft) => {
+    return this.transact(actor, sequence2, now2, { action: "create", name: name2, tag, baseIds }, (draft) => {
       this.changeAllowed([actor], now2);
       const m = draftMembership(draft, actor);
       this.joinAllowed(m, now2);
@@ -7886,6 +8292,7 @@ var TeamService = class {
       const teamId = `team_${directory.nextId++}`;
       if (draft.hold(recordKey(teamId))) throw Error("Team identity already exists");
       const team = { version: 1, id: teamId, name: name2, tag, revision: 1, createdAt: now2, members: [{ accountId: actor, role: "OWNER", joinedAt: now2 }], applications: [] };
+      if (this.bases) adoptSoloBases(this.bases, draft, team, actor, baseIds);
       draft.state(recordKey(teamId), validateTeam(team));
       draft.state("team:directory", directory);
       m.teamId = teamId;
@@ -7911,26 +8318,30 @@ var TeamService = class {
       return { invited: true };
     });
   }
-  apply(actor, teamId, sequence2, now2) {
+  apply(actor, teamId, sequence2, now2, baseIds = []) {
     id(teamId);
-    return this.transact(actor, sequence2, now2, { action: "apply", teamId }, (draft) => {
+    return this.transact(actor, sequence2, now2, { action: "apply", teamId, baseIds }, (draft) => {
       this.joinAllowed(draftMembership(draft, actor), now2);
       const team = draftTeam(draft, teamId);
       if (team.disbandedAt !== void 0 || team.members.length >= 4) throw Error("Team is closed or full");
       if (!team.applications.includes(actor)) {
         if (team.applications.length >= 64) throw Error("Team applications are full");
         team.applications.push(actor);
-        saveTeam(draft, team);
       }
+      if (this.bases) {
+        if (JSON.stringify(baseIds) !== JSON.stringify(this.soloBaseIds(actor))) throw Error("Your protected land changed. Review the application again.");
+        team.applicationBases = { ...team.applicationBases, [actor]: baseIds };
+      }
+      saveTeam(draft, team);
       return { applied: true };
     });
   }
-  join(actor, teamId, sequence2, now2) {
+  join(actor, teamId, sequence2, now2, baseIds = []) {
     id(teamId);
-    return this.transact(actor, sequence2, now2, { action: "join", teamId }, (draft) => {
+    return this.transact(actor, sequence2, now2, { action: "join", teamId, baseIds }, (draft) => {
       const m = draftMembership(draft, actor);
       if (!m.invitations.includes(teamId)) throw Error("Team invitation required");
-      this.addMember(draft, draftTeam(draft, teamId), m, now2);
+      this.addMember(draft, draftTeam(draft, teamId), m, now2, baseIds);
       return { joined: true };
     });
   }
@@ -7940,8 +8351,9 @@ var TeamService = class {
       const team = this.actorTeam(draft, actor);
       this.officer(team, actor);
       if (!team.applications.includes(target)) throw Error("Application is no longer pending");
-      if (accept) this.addMember(draft, team, draftMembership(draft, target), now2);
+      if (accept) this.addMember(draft, team, draftMembership(draft, target), now2, team.applicationBases?.[target] ?? []);
       else {
+        if (team.applicationBases) delete team.applicationBases[target];
         team.applications = team.applications.filter((a) => a !== target);
         saveTeam(draft, team);
       }
@@ -7952,10 +8364,12 @@ var TeamService = class {
     if (m.teamId) throw Error("Already in a team");
     if (m.lastLeftAt !== void 0 && now2 < m.lastLeftAt + DAY) throw Error("Wait 24 hours after leaving before joining another team");
   }
-  addMember(draft, team, m, now2) {
+  addMember(draft, team, m, now2, baseIds) {
     this.changeAllowed([m.accountId, ...team.members.map((x) => x.accountId)], now2);
     this.joinAllowed(m, now2);
     if (team.disbandedAt !== void 0 || team.members.length >= 4) throw Error("Team is closed or full");
+    if (this.bases) adoptSoloBases(this.bases, draft, team, m.accountId, baseIds);
+    if (team.applicationBases) delete team.applicationBases[m.accountId];
     team.members.push({ accountId: m.accountId, role: "MEMBER", joinedAt: now2 });
     team.applications = team.applications.filter((a) => a !== m.accountId);
     saveTeam(draft, team);
@@ -8011,6 +8425,8 @@ var TeamService = class {
         if (member.role === "OWNER" || role === "OFFICER" && member.role !== "MEMBER") throw Error("Cannot remove that team role");
       }
       if (member.role === "OWNER" && team.members.length > 1) throw Error("Transfer leadership before leaving");
+      this.bases?.assertChestClosed(target);
+      if (team.members.length === 1 && this.bases?.plots().some((p) => baseTitle(draft, p) === teamNumber(team.id))) throw Error("Release the team bases in My Claims before disbanding. They remain protected until you confirm.");
       for (const current of team.members) {
         const m = draftMembership(draft, current.accountId);
         if (m.teamId !== team.id) throw Error("Roster/membership mismatch");
@@ -8034,6 +8450,7 @@ var TeamService = class {
       if (!team.members.length) {
         team.disbandedAt = now2;
         team.applications = [];
+        delete team.applicationBases;
       }
       saveTeam(draft, team);
       return { left: true };
@@ -8332,6 +8749,23 @@ var WeeklyCompetition = class {
   playerScore(weekKey, accountId) {
     return score(this.gateway.read(scoreKey("player", weekKey, accountId)), weekKey, accountId, false);
   }
+  /** Sum recorded weekly credits when the standings are opened. Historical
+   * scores retain their original team, including after a roster change. */
+  killStandings(weekKey) {
+    const players = /* @__PURE__ */ new Map(), teams = /* @__PURE__ */ new Map();
+    for (const key4 of this.gateway.engine.getLedger().publicHolds.keys()) {
+      const match = /^competition:(team|player):(\d{4}-\d{2}-\d{2}|outside):(.*)$/.exec(key4);
+      if (!match) continue;
+      const [, kind, week, subject] = match, table = kind === "team" ? teams : players;
+      const kills = week === "outside" ? this.gateway.read(key4)?.kills : score(this.gateway.read(key4), week, subject, kind === "team").kills;
+      if (kills === void 0) throw Error("Missing saved kill score");
+      const row = table.get(subject) ?? { weekly: 0, allTime: 0 };
+      row.allTime = checkedCoinSum([row.allTime, kills], "recorded kill total");
+      if (week === weekKey) row.weekly = kills;
+      table.set(subject, row);
+    }
+    return { players, teams };
+  }
   result(weekKey) {
     const result = this.gateway.read(resultKey(weekKey));
     return result ? validateResult(result, weekKey) : void 0;
@@ -8561,6 +8995,11 @@ var WeeklyCompetition = class {
     if (blocked.length) return no("RECENT_VICTIM", { until: Math.max(...blocked.map((e) => e.until)), teamId: attackerTeam?.id });
     draft.state(key4, { version: 1, victim, lastAt: now2, entries: [...active3, { attacker: killer, group, until: now2 + HOUR }] });
     const week = competitionWeek(now2), result = { eligible: true, teamPoint: false, ...attackerTeam ? { teamId: attackerTeam.id } : {} };
+    const recordLifetimeOnly = (kind, subject) => {
+      const key5 = scoreKey(kind, "outside", subject);
+      const prior = draft.data(key5);
+      draft.state(key5, { kills: checkedCoinSum([prior?.kills ?? 0, 1], "all-time wilderness kills") });
+    };
     if (now2 >= launch.firstWeekStartAt && week.open) {
       const individualKey = scoreKey("player", week.weekKey, killer), individual = score(draft.data(individualKey), week.weekKey, killer, false);
       bump(individual, killer, false);
@@ -8570,7 +9009,11 @@ var WeeklyCompetition = class {
         const teamKey = scoreKey("team", week.weekKey, attackerTeam.id), team = score(draft.data(teamKey), week.weekKey, attackerTeam.id, true);
         result.teamPoint = bump(team, killer, true);
         if (result.teamPoint) draft.state(teamKey, team);
+        else recordLifetimeOnly("team", attackerTeam.id);
       }
+    } else {
+      recordLifetimeOnly("player", killer);
+      if (attackerTeam) recordLifetimeOnly("team", attackerTeam.id);
     }
     return result;
   }
@@ -10495,8 +10938,114 @@ var EveningCoordinator = class {
   }
 };
 
+// src/runtime/team_base_bridge.ts
+import { system as system3, world as world2 } from "@minecraft/server";
+var LAND = "lc_base_plots";
+var ACCESS = "ec_base_access";
+function teamBaseBridge(platform, gateway) {
+  let lastOnline = "", lastEpoch = 0, board;
+  const reader = new TeamService(gateway, () => false);
+  function scoreOf(objective, key4) {
+    if (!objective) return;
+    try {
+      return objective.getScore(key4);
+    } catch (error) {
+      if (!String(error).includes("Failed to resolve identity")) throw error;
+    }
+  }
+  const directory = () => {
+    const plots = world2.scoreboard.getObjective(LAND);
+    if (!plots || !(Number(scoreOf(plots, "!epoch")) > 0)) throw Error("Land Claim is loading. Reopen Teams in a moment.");
+    return plots;
+  };
+  function readPlots() {
+    const rows = [];
+    for (const entry of directory().getScores()) {
+      const key4 = entry.participant.displayName;
+      if (key4 === "!epoch") continue;
+      const match = /^(\d+)\|(.*)$/.exec(key4);
+      if (!match || !Number.isSafeInteger(Number(match[1])) || entry.score < 0) throw Error("Invalid land ownership directory");
+      rows.push({ serial: Number(match[1]), owner: match[2], team: entry.score });
+    }
+    return rows.sort((a, b) => a.serial - b.serial);
+  }
+  function invalidate() {
+    board = world2.scoreboard.getObjective(ACCESS) ?? world2.scoreboard.addObjective(ACCESS, "Team base access");
+    board.setScore("!ready", 0);
+    lastEpoch = 0;
+  }
+  function publish() {
+    invalidate();
+    if (!gateway.ready) return;
+    const epoch = scoreOf(directory(), "!epoch"), desired = /* @__PURE__ */ new Map();
+    for (const team of reader.list()) {
+      const number = teamNumber(team.id);
+      desired.set("n|" + number + "|" + team.name, number);
+      for (const m of team.members) {
+        const role = m.role === "OWNER" ? 3 : m.role === "OFFICER" ? 2 : 1;
+        const value = number * 16 + (team.members.length - 1) * 3 + role;
+        desired.set("a|" + m.accountId, value);
+        const display2 = platform.engine.getAccount(m.accountId)?.displayName;
+        if (display2) desired.set("u|" + display2, value);
+        const nativeId = world2.getDynamicProperty("bedrock_econ:account_binding:" + m.accountId);
+        if (typeof nativeId === "string") desired.set("p|" + nativeId, value);
+      }
+    }
+    for (const player of world2.getAllPlayers()) {
+      const account2 = world2.getDynamicProperty("bedrock_econ:player_binding:" + player.id);
+      const reverse = typeof account2 === "string" && world2.getDynamicProperty("bedrock_econ:account_binding:" + account2);
+      desired.set("p|" + player.id, reverse === player.id ? desired.get("a|" + account2) ?? 0 : 0);
+    }
+    for (const key4 of gateway.engine.getLedger().publicHolds.keys()) {
+      if (!key4.startsWith("base:title:")) continue;
+      const title2 = gateway.read(key4);
+      if (!title2 || !Number.isSafeInteger(title2.team) || title2.team < 1) throw Error("Invalid saved base title");
+      desired.set("b|" + key4.slice("base:title:".length), title2.team);
+    }
+    for (const row of board.getScores()) {
+      const name2 = row.participant.displayName;
+      if (name2 === "!ready") continue;
+      if (!desired.has(name2)) board.removeParticipant(row.participant);
+      else if (desired.get(name2) === row.score) desired.delete(name2);
+    }
+    for (const [key4, value] of desired) board.setScore(key4, value);
+    board.setScore("!ready", epoch);
+    lastEpoch = epoch;
+    lastOnline = world2.getAllPlayers().map((p) => p.id).sort().join(",");
+  }
+  return {
+    plots: readPlots,
+    nativeOwner: (account2) => world2.getDynamicProperty("bedrock_econ:account_binding:" + account2),
+    assertChestClosed(account2) {
+      const native = world2.getDynamicProperty("bedrock_econ:account_binding:" + account2);
+      if (typeof native === "string" && scoreOf(world2.scoreboard.getObjective("lc_open_base"), "p|" + native)) throw Error("Close the open base container before changing its access. The roster is unchanged.");
+    },
+    invalidate,
+    publish,
+    start() {
+      const refresh = () => {
+        try {
+          const epoch = scoreOf(world2.scoreboard?.getObjective(LAND), "!epoch");
+          if (!epoch || !gateway.ready) {
+            if (lastEpoch) invalidate();
+            return;
+          }
+          if (lastEpoch !== epoch || lastOnline !== world2.getAllPlayers().map((p) => p.id).sort().join(",")) publish();
+        } catch {
+          if (lastEpoch) invalidate();
+        }
+      };
+      const timer = system3.runInterval(refresh, 10);
+      return () => {
+        system3.clearRun(timer);
+        if (board) invalidate();
+      };
+    }
+  };
+}
+
 // src/gameplay/daily_wealth_announcements.ts
-import { world as world2, system as system3 } from "@minecraft/server";
+import { world as world3, system as system4 } from "@minecraft/server";
 var DAILY_ANNOUNCEMENT_CHECKPOINT_KEY = "economy:daily_wealth_announcement_checkpoint";
 var MAX_CHECKPOINT_BYTES = 1024;
 function getUtf8ByteLength(str) {
@@ -10546,7 +11095,7 @@ function formatIntegerWithoutIntl(val) {
   }
   return isNegative ? `-${res}` : res;
 }
-function sanitizeDisplayName(name2) {
+function sanitizeDisplayName2(name2) {
   if (typeof name2 !== "string") return "Unknown";
   let cleaned = name2.replace(/§./g, "");
   cleaned = cleaned.replace(/[\r\n\x00-\x1f\x7f-\x9f]/g, " ");
@@ -10563,7 +11112,7 @@ function computeCheckpointChecksum(payloadString) {
   return (h1 >>> 0).toString(16).padStart(8, "0");
 }
 function formatTieLeaderList(sortedTied) {
-  const sanitizedNames = sortedTied.map((e) => sanitizeDisplayName(e.displayName));
+  const sanitizedNames = sortedTied.map((e) => sanitizeDisplayName2(e.displayName));
   if (sanitizedNames.length <= 1) {
     return sanitizedNames[0] ?? "Unknown";
   }
@@ -10637,7 +11186,7 @@ No player has a positive bank balance yet.`;
   const coinWord = maxWealth === 1 ? "coin" : "coins";
   const formattedWealth = formatIntegerWithoutIntl(maxWealth);
   if (sortedTied.length === 1) {
-    const leaderName = sanitizeDisplayName(sortedTied[0].displayName);
+    const leaderName = sanitizeDisplayName2(sortedTied[0].displayName);
     return `${line1}
 ${leaderName} is the richest player with ${formattedWealth} ${coinWord}.`;
   }
@@ -10896,7 +11445,7 @@ var DailyWealthAnnouncementScheduler = class {
     if (!initRes.ok) {
       return false;
     }
-    const scheduler = this.options.schedulerPort ?? system3;
+    const scheduler = this.options.schedulerPort ?? system4;
     if (scheduler && typeof scheduler.runInterval === "function") {
       try {
         this.intervalHandle = scheduler.runInterval(() => {
@@ -10920,7 +11469,7 @@ var DailyWealthAnnouncementScheduler = class {
     if (!this.installed && this.intervalHandle === null) return;
     this.installed = false;
     if (this.intervalHandle !== null) {
-      const scheduler = this.options.schedulerPort ?? system3;
+      const scheduler = this.options.schedulerPort ?? system4;
       try {
         if (typeof scheduler.clearRun === "function" && typeof this.intervalHandle === "number") {
           scheduler.clearRun(this.intervalHandle);
@@ -11042,7 +11591,7 @@ var DailyWealthAnnouncementScheduler = class {
 function createDailyWealthAnnouncementScheduler(options) {
   return new DailyWealthAnnouncementScheduler(options);
 }
-function createBedrockWorldDayPort(worldInstance = world2) {
+function createBedrockWorldDayPort(worldInstance = world3) {
   return {
     getDay() {
       try {
@@ -11062,7 +11611,7 @@ function createBedrockWorldDayPort(worldInstance = world2) {
     }
   };
 }
-function createBedrockAudiencePort(worldInstance = world2) {
+function createBedrockAudiencePort(worldInstance = world3) {
   return {
     getOnlinePlayerCount() {
       try {
@@ -11076,14 +11625,14 @@ function createBedrockAudiencePort(worldInstance = world2) {
     }
   };
 }
-function createBedrockBroadcastPort(worldInstance = world2) {
+function createBedrockBroadcastPort(worldInstance = world3) {
   return {
     broadcast(message) {
       worldInstance.sendMessage?.(message);
     }
   };
 }
-function createBedrockDynamicPropertyStoragePort(worldInstance = world2) {
+function createBedrockDynamicPropertyStoragePort(worldInstance = world3) {
   return {
     loadCheckpoint(key4) {
       try {
@@ -11208,17 +11757,17 @@ function getVerifiedWealthRanking(platform) {
 }
 
 // src/runtime/hud_notice.ts
-import { system as system4 } from "@minecraft/server";
+import { system as system5 } from "@minecraft/server";
 var noticeUntil = /* @__PURE__ */ new Map();
 var active2 = /* @__PURE__ */ new Map();
 function reserveHudNotice(id2, ticks) {
-  noticeUntil.set(id2, Math.max(noticeUntil.get(id2) ?? 0, system4.currentTick + ticks));
+  noticeUntil.set(id2, Math.max(noticeUntil.get(id2) ?? 0, system5.currentTick + ticks));
   active2.delete(id2);
 }
 function hudNoticeActive(id2) {
   const until = noticeUntil.get(id2);
   if (until === void 0) return false;
-  if (until <= system4.currentTick) {
+  if (until <= system5.currentTick) {
     noticeUntil.delete(id2);
     active2.delete(id2);
     return false;
@@ -11234,11 +11783,11 @@ function retainHudNotices(ids) {
 function showScreenNotice(player, text, ticks = 80) {
   if (!player.isValid) return;
   reserveHudNotice(player.id, ticks);
-  const token2 = {}, until = system4.currentTick + ticks;
+  const token2 = {}, until = system5.currentTick + ticks;
   active2.set(player.id, token2);
   const refresh = () => {
     if (active2.get(player.id) !== token2) return;
-    if (!player.isValid || system4.currentTick >= until) {
+    if (!player.isValid || system5.currentTick >= until) {
       active2.delete(player.id);
       return;
     }
@@ -11248,14 +11797,14 @@ function showScreenNotice(player, text, ticks = 80) {
       active2.delete(player.id);
       return;
     }
-    system4.runTimeout(refresh, 20);
+    system5.runTimeout(refresh, 20);
   };
   refresh();
 }
 
 // src/gameplay/teams_ui.ts
 import { PlayerPermissionLevel } from "@minecraft/server";
-import { ActionFormData, ModalFormData, MessageFormData } from "@minecraft/server-ui";
+import { ActionFormData as ActionFormData2, ModalFormData as ModalFormData2, MessageFormData as MessageFormData2 } from "@minecraft/server-ui";
 
 // src/runtime/weekly_cache.ts
 import { ItemStack as ItemStack2, Potions } from "@minecraft/server";
@@ -11338,126 +11887,14 @@ function observeNativeHuntingCache(player, record, allowed) {
   }
 }
 
-// src/gameplay/validation.ts
-function validateIntegerText(input, min, max, fieldName = "Value") {
-  return validateWholeNumberText(input, min, max, fieldName, false);
-}
-function validateCoordinateText(input, min, max, fieldName = "Coordinate") {
-  return validateWholeNumberText(input, min, max, fieldName, true);
-}
-function validateWholeNumberText(input, min, max, fieldName, signed) {
-  if (input === void 0 || input === null) {
-    return { valid: false, error: `${fieldName} is required.` };
-  }
-  const trimmed = input.trim();
-  if (trimmed === "") {
-    return { valid: false, error: `${fieldName} cannot be empty.` };
-  }
-  if (!(signed ? /^(?:0|-?[1-9]\d*)$/ : /^(?:0|[1-9]\d*)$/).test(trimmed)) {
-    return {
-      valid: false,
-      error: `${fieldName} must be a valid whole number (no decimals or non-numeric characters).`
-    };
-  }
-  const parsed = Number(trimmed);
-  if (!Number.isSafeInteger(parsed)) {
-    return { valid: false, error: `${fieldName} exceeds maximum supported integer range.` };
-  }
-  if (parsed < min) {
-    return { valid: false, error: `${fieldName} must be at least ${min}.` };
-  }
-  if (parsed > max) {
-    return { valid: false, error: `${fieldName} cannot exceed ${max}.` };
-  }
-  return { valid: true, value: parsed };
-}
-function sanitizeDisplayName2(name2, maxLength = 24) {
-  if (!name2) return "";
-  const stripped = name2.replace(/§[0-9a-fk-or]/gi, "").replace(/[\x00-\x1F\x7F]/g, "").trim();
-  return stripped.slice(0, maxLength);
-}
-var SessionManager = class {
-  static activeSessions = /* @__PURE__ */ new Map();
-  static tokens = /* @__PURE__ */ new Map();
-  static nextToken = 0;
-  static SESSION_TIMEOUT_MS = 6e4;
-  /**
-   * Attempts to acquire a form session for a player or player ID.
-   * If a prior session timed out (>60s), it is automatically superseded.
-   */
-  static acquire(playerOrId, formType) {
-    const id2 = typeof playerOrId === "string" ? playerOrId : playerOrId?.id;
-    if (!id2) return false;
-    const existing = this.activeSessions.get(id2);
-    const now2 = Date.now();
-    if (existing) {
-      if (now2 - existing.startedAt > this.SESSION_TIMEOUT_MS) {
-        this.activeSessions.delete(id2);
-      } else {
-        return false;
-      }
-    }
-    this.activeSessions.set(id2, {
-      playerId: id2,
-      formType,
-      startedAt: now2
-    });
-    this.tokens.set(id2, ++this.nextToken);
-    return true;
-  }
-  /**
-   * Releases an active session. Must be called in finally block after form completion/cancellation.
-   */
-  static release(playerOrId) {
-    const id2 = typeof playerOrId === "string" ? playerOrId : playerOrId.id;
-    this.activeSessions.delete(id2);
-    this.tokens.delete(id2);
-  }
-  /**
-   * Checks whether a player currently has an active session.
-   */
-  static isBusy(player) {
-    const existing = this.activeSessions.get(player.id);
-    if (!existing) return false;
-    if (Date.now() - existing.startedAt > this.SESSION_TIMEOUT_MS) {
-      this.activeSessions.delete(player.id);
-      this.tokens.delete(player.id);
-      return false;
-    }
-    return true;
-  }
-  /** Binds delayed confirmations to the exact acquired session, including when
-   * a second session starts in the same millisecond as the first one. */
-  static token(player) {
-    return this.isBusy(player) ? this.tokens.get(player.id) : void 0;
-  }
-  static isCurrent(player, token2) {
-    return token2 !== void 0 && this.token(player) === token2;
-  }
-};
-function isPlayerInProximity(player, location2, maxDistance = 8) {
-  try {
-    if (!player.isValid) return false;
-    if (location2.dimension && player.dimension.id !== location2.dimension) return false;
-    const loc = player.location;
-    const dx = loc.x - location2.x;
-    const dy = loc.y - location2.y;
-    const dz = loc.z - location2.z;
-    const distSq = dx * dx + dy * dy + dz * dz;
-    return distSq <= maxDistance * maxDistance;
-  } catch {
-    return false;
-  }
-}
-
 // src/gameplay/teams_ui.ts
-var clean = (value, max = 32) => {
+var clean2 = (value, max = 32) => {
   let text = value.replace(/§./g, "").replace(/[\x00-\x1f\x7f-\x9f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
   if (/[\uD800-\uDBFF]$/.test(text)) text = text.slice(0, -1);
   return text || "Player";
 };
 function composeCompetitionIdentity(name2, tag, title2, status) {
-  return [`${tag ? `\xA77[${clean(tag, 6)}] \xA7r` : ""}\xA7f${clean(name2)}`, ...title2 ? [`\xA76${clean(title2)}`] : [], ...status.length ? [status.join(" \xA77| \xA7r")] : []].join("\n");
+  return [`${tag ? `\xA77[${clean2(tag, 6)}] \xA7r` : ""}\xA7f${clean2(name2)}`, ...title2 ? [`\xA76${clean2(title2)}`] : [], ...status.length ? [status.join(" \xA77| \xA7r")] : []].join("\n");
 }
 async function openTeamsMenu(player, state2, valid2, start = "HOME") {
   if (!SessionManager.acquire(player, "teams")) {
@@ -11468,11 +11905,11 @@ async function openTeamsMenu(player, state2, valid2, start = "HOME") {
   const guard = () => {
     if (!player.isValid || !SessionManager.isCurrent(player, token2) || !valid2() || state2.platform.account(player) !== owner) throw Error("Your menu session changed. Reopen Teams.");
   };
-  const name2 = (account2) => clean(state2.platform.engine.getAccount(account2)?.displayName ?? "Player");
+  const name2 = (account2) => clean2(state2.platform.engine.getAccount(account2)?.displayName ?? "Player");
   const seq = () => state2.gateway.nextSequence(`teams:${owner}`);
   const choose = async (title2, body, labels) => {
     guard();
-    const form = new ActionFormData().title(title2).body(body);
+    const form = new ActionFormData2().title(title2).body(body);
     labels.forEach((label) => form.button(label));
     const reply = await form.show(player);
     guard();
@@ -11498,13 +11935,13 @@ Page ${page + 1} of ${Math.ceil(items.length / 6)}` : "Nothing here yet.", label
   };
   const confirm = async (title2, body, action) => {
     guard();
-    const answer = await new MessageFormData().title(title2).body(body).button1("Cancel").button2(action).show(player);
+    const answer = await new MessageFormData2().title(title2).body(body).button1("Cancel").button2(action).show(player);
     guard();
     return !answer.canceled && answer.selection === 1;
   };
   const text = async (title2, label, placeholder, max) => {
     guard();
-    const answer = await new ModalFormData().title(title2).textField(label, placeholder).show(player);
+    const answer = await new ModalFormData2().title(title2).textField(label, placeholder).show(player);
     guard();
     if (answer.canceled) return;
     const value = answer.formValues?.[0];
@@ -11515,29 +11952,35 @@ Page ${page + 1} of ${Math.ceil(items.length / 6)}` : "Nothing here yet.", label
     const id2 = state2.teams.member(owner).teamId;
     return id2 ? state2.teams.team(id2) : void 0;
   };
+  const landNote = (ids) => ids.length ? `Your ${ids.length === 1 ? "solo base will become team property" : "personal claims will become team property"}. All current teammates can build and open chests. Leaving ends your access.` : "Current teammates can build and open chests at both team bases.";
   const create = async () => {
     guard();
-    const answer = await new ModalFormData().title("Create Team").textField("Team name \xB7 up to32 characters", "Team name").textField("Tag \xB7 up to6 characters", "Tag").show(player);
+    const answer = await new ModalFormData2().title("Create Team").textField("Team name \xB7 up to32 characters", "Team name").textField("Tag \xB7 up to6 characters", "Tag").show(player);
     guard();
     if (answer.canceled) return;
     const [name3, tag] = answer.formValues ?? [];
     if (typeof name3 !== "string" || typeof tag !== "string") throw Error("Enter a team name and short tag.");
-    if (await confirm("Create Team", `${clean(name3)} [${clean(tag, 6)}]
-Up to four members. Teams do not share money, storage or claim permissions.`, "Create team")) state2.teams.create(owner, name3, tag, seq(), Date.now());
+    const bases = state2.teams.soloBaseIds(owner);
+    if (await confirm("Create Team", `${clean2(name3)} [${clean2(tag, 6)}]
+Up to four members. ${landNote(bases)} Bank accounts stay personal.`, "Create team")) state2.teams.create(owner, name3, tag, seq(), Date.now(), bases);
   };
   const invitations = async () => {
     const member = state2.teams.member(owner), teams = member.invitations.map((id2) => state2.teams.team(id2)).filter((t) => !!t && t.disbandedAt === void 0);
-    const team = await pick("Team Invitations", teams, (t) => `${clean(t.name)} [${clean(t.tag, 6)}]
-${t.members.length}/4 members`);
-    if (team && await confirm("Join Team", `Join ${clean(team.name)}? Membership does not grant claim trust or access to anyone\u2019s goods.`, "Join team")) state2.teams.join(owner, team.id, seq(), Date.now());
-  };
-  const browse = async () => {
-    const team = await pick("Browse Teams", state2.teams.list(), (t) => `${clean(t.name)} [${clean(t.tag, 6)}]
+    const team = await pick("Team Invitations", teams, (t) => `${clean2(t.name)} [${clean2(t.tag, 6)}]
 ${t.members.length}/4 members`);
     if (!team) return;
-    const choice = await choose(clean(team.name), team.members.map((m) => `${name2(m.accountId)} \xB7 ${m.role.toLowerCase()}`).join("\n"), ["Apply to join", "Back"]);
+    const bases = state2.teams.soloBaseIds(owner);
+    if (await confirm("Join Team", `Join ${clean2(team.name)}? ${landNote(bases)}`, "Join team")) state2.teams.join(owner, team.id, seq(), Date.now(), bases);
+  };
+  const browse = async () => {
+    const team = await pick("Browse Teams", state2.teams.list(), (t) => `${clean2(t.name)} [${clean2(t.tag, 6)}]
+${t.members.length}/4 members`);
+    if (!team) return;
+    const choice = await choose(clean2(team.name), team.members.map((m) => `${name2(m.accountId)} \xB7 ${m.role.toLowerCase()}`).join("\n"), ["Apply to join", "Back"]);
     if (choice === 0) {
-      state2.teams.apply(owner, team.id, seq(), Date.now());
+      const bases = state2.teams.soloBaseIds(owner);
+      if (!await confirm("Apply to Join", landNote(bases), "Send application")) return;
+      state2.teams.apply(owner, team.id, seq(), Date.now(), bases);
       player.sendMessage("\xA7a[Teams] Application sent. A team officer can review it.");
     }
   };
@@ -11548,14 +11991,14 @@ ${t.members.length}/4 members`);
     if (!input) return;
     const matches2 = [...state2.platform.engine.getLedger().accounts.values()].filter((a) => a.displayName.toLowerCase() === input.toLowerCase());
     if (matches2.length !== 1) throw Error("No unique registered player has that name. Ask them to visit a teller first.");
-    if (await confirm("Invite Player", `Invite ${name2(matches2[0].accountId)} to ${clean(team.name)}?`, "Send invitation")) state2.teams.invite(owner, matches2[0].accountId, seq(), Date.now());
+    if (await confirm("Invite Player", `Invite ${name2(matches2[0].accountId)} to ${clean2(team.name)}?`, "Send invitation")) state2.teams.invite(owner, matches2[0].accountId, seq(), Date.now());
   };
   const applications = async () => {
     const team = currentTeam();
     if (!team) return;
     const target = await pick("Team Applications", team.applications, (id2) => name2(id2));
     if (!target) return;
-    const answer = await choose("Review Application", `${name2(target)} wants to join ${clean(team.name)}.`, ["Accept player", "Decline application", "Back"]);
+    const answer = await choose("Review Application", `${name2(target)} wants to join ${clean2(team.name)}.`, ["Accept player", "Decline application", "Back"]);
     if (answer === 0 || answer === 1) state2.teams.decideApplication(owner, target, answer === 0, seq(), Date.now());
   };
   const manage = async () => {
@@ -11566,14 +12009,14 @@ ${m.role.toLowerCase()}`);
     if (!target || target.accountId === owner) return;
     const role = team.members.find((m) => m.accountId === owner)?.role;
     if (role !== "OWNER" && role !== "OFFICER") {
-      await choose(name2(target.accountId), `${target.role.toLowerCase()} \xB7 ${clean(team.name)}`, ["Back"]);
+      await choose(name2(target.accountId), `${target.role.toLowerCase()} \xB7 ${clean2(team.name)}`, ["Back"]);
       return;
     }
     const actions = role === "OWNER" ? ["Make officer", "Make member", "Transfer leadership", "Remove member", "Back"] : ["Remove member", "Back"];
     const selected = await choose(name2(target.accountId), "Changes use this saved roster. If it changes, reopen the menu.", actions);
     if (selected === void 0 || selected === actions.length - 1) return;
     const kick = role !== "OWNER" || selected === 3;
-    const warning = kick ? `Remove ${name2(target.accountId)}? They and their former teammates cannot earn kill credit from each other for24hours. Earned team points remain.` : selected === 2 ? `Make ${name2(target.accountId)} the team leader? You become an officer.` : `Change ${name2(target.accountId)} to ${selected === 0 ? "officer" : "member"}?`;
+    const warning = kick ? `Remove ${name2(target.accountId)}? They and their former teammates cannot earn kill credit from each other for24hours. Their access to team bases ends immediately. Earned team points remain.` : selected === 2 ? `Make ${name2(target.accountId)} the team leader? You become an officer.` : `Change ${name2(target.accountId)} to ${selected === 0 ? "officer" : "member"}?`;
     if (!await confirm(kick ? "Remove Member" : "Change Team Role", warning, kick ? "Remove member" : "Confirm role")) return;
     if (kick) state2.teams.kick(owner, target.accountId, team.revision, seq(), Date.now());
     else state2.teams.setRole(owner, target.accountId, selected === 0 ? "OFFICER" : selected === 1 ? "MEMBER" : "OWNER", team.revision, seq(), Date.now());
@@ -11587,7 +12030,7 @@ ${m.role.toLowerCase()}`);
     if (!fresh || fresh.id !== team.id) throw Error("Your team changed. Reopen Team Chat.");
     let delivered = 0;
     for (const binding of state2.online.values()) if (binding.player.isValid && fresh.members.some((m) => m.accountId === binding.account)) {
-      binding.player.sendMessage(`\xA7b[${clean(fresh.tag, 6)}] ${name2(owner)}: \xA7f${message}`);
+      binding.player.sendMessage(`\xA7b[${clean2(fresh.tag, 6)}] ${name2(owner)}: \xA7f${message}`);
       delivered++;
     }
     if (!delivered) throw Error("No current team members are online.");
@@ -11605,22 +12048,24 @@ Wealth: ${result.wealthWinners.length} winning team${result.wealthWinners.length
 Wilderness: ${result.wildernessWinners.length} winning team${result.wildernessWinners.length === 1 ? "" : "s"}
 All ties are retained. Open frozen standings for every winner.
 Charters: ${result.charterStatus.toLowerCase()}`;
-    const action = await choose("Weekly Standings", body, ["Current team standings", "Last frozen standings", "Back"]);
-    if (action !== 0 && action !== 1) return;
+    const action = await choose("Weekly Standings", body, ["Current team standings", "Last frozen standings", "Player standings", "Back"]);
+    if (action !== 0 && action !== 1 && action !== 2) return;
     if (action === 1 && result?.status !== "FROZEN") throw Error("A verified frozen result is not available yet. Current balances cannot replace it.");
     let rows;
     if (action === 1 && result?.status === "FROZEN") rows = result.teamIds.map((id2) => {
       const t = state2.weekly.teamSnapshot(result.weekKey, id2), crowns = [...result.wealthWinners.includes(id2) ? ["Wealth Champion"] : [], ...result.wildernessWinners.includes(id2) ? ["Wilderness Champion"] : []];
-      return `${clean(t.name)} \xB7 ${t.wealth} coins \xB7 ${t.kills} kills${crowns.length ? "\n" + crowns.join(" \xB7 ") : ""}`;
+      return `${clean2(t.name)} \xB7 ${t.wealth} coins \xB7 ${t.kills} kills${crowns.length ? "\n" + crowns.join(" \xB7 ") : ""}`;
     });
     else {
       const snapshot = getVerifiedWealthRanking(state2.platform);
       if (snapshot.status !== "healthy") throw Error("Current verified wealth is unavailable. Try again after bank recovery.");
       const balances = new Map(snapshot.entries.map((entry) => [entry.accountId, entry.totalWealth]));
-      rows = state2.teams.list().map((team) => ({ team, wealth: team.members.reduce((sum, member) => sum + (balances.get(member.accountId) ?? 0), 0), kills: state2.weekly.teamScore(week.weekKey, team.id).kills })).sort((a, b) => b.wealth - a.wealth || b.kills - a.kills || a.team.name.localeCompare(b.team.name)).map((row) => `${clean(row.team.name)} \xB7 ${row.wealth} coins
-${row.kills} eligible kills \xB7 ${row.team.members.length}/4 members`);
+      const scores = state2.weekly.killStandings(week.weekKey);
+      const current = action === 2 ? snapshot.entries.map((entry) => ({ name: clean2(entry.displayName), wealth: entry.totalWealth, score: scores.players.get(entry.accountId) })) : state2.teams.list().map((team) => ({ name: clean2(team.name), wealth: team.members.reduce((sum, member) => sum + (balances.get(member.accountId) ?? 0), 0), score: scores.teams.get(team.id) }));
+      rows = current.sort((a, b) => b.wealth - a.wealth || (b.score?.weekly ?? 0) - (a.score?.weekly ?? 0) || a.name.localeCompare(b.name)).map((row) => `${row.name} \xB7 ${row.wealth} coins
+Kills \xB7 ${row.score?.weekly ?? 0} this week \xB7 ${row.score?.allTime ?? 0} all time`);
     }
-    await pick("Team Standings", rows, (row) => row, "Select Back when finished.");
+    await pick(action === 2 ? "Player Standings" : "Team Standings", rows, (row) => row, "Eligible wilderness kills only. Weekly standings close Saturday at 22:00 Chicago time.");
   };
   const titles = async () => {
     const earned = state2.weekly.titles(owner, Date.now()), choice = await choose("Choose Earned Title", earned.length ? "Show one earned title with your team tag. Titles last until the next weekly cutoff." : "No current weekly titles. Earn a crown or finish at the top of an individual standing.", [...earned, "Hide title", "Back"]);
@@ -11629,7 +12074,7 @@ ${row.kills} eligible kills \xB7 ${row.team.members.length}/4 members`);
   };
   const cacheDetail = async (record) => {
     const labels = record.recipient === owner ? ["Collect whole cache", "Choose snapshot collector", "Back"] : ["Choose snapshot collector", "Back"];
-    const choice = await choose("Team Hunting Cache", `${clean(record.teamName)} \xB7 week ${record.weekKey}
+    const choice = await choose("Team Hunting Cache", `${clean2(record.teamName)} \xB7 week ${record.weekKey}
 Collector: ${name2(record.recipient)}
 256 arrows,128 cooked beef,4 shields,4 SwiftnessI,4 Fire Resistance and16 cobwebs. Potions last3minutes.
 Needs19 empty slots. Claims never expire.`, labels);
@@ -11673,7 +12118,7 @@ Needs19 empty slots. Claims never expire.`, labels);
   const cacheMenu = async () => {
     let page = 0, section = 0;
     while (true) {
-      const inbox = caches.page(owner, page), shown = inbox.records.slice(section * 6, section * 6 + 6), labels = shown.map((r) => `${clean(r.teamName)} \xB7 ${r.weekKey}
+      const inbox = caches.page(owner, page), shown = inbox.records.slice(section * 6, section * 6 + 6), labels = shown.map((r) => `${clean2(r.teamName)} \xB7 ${r.weekKey}
 ${r.status === "PENDING" ? "Ready to collect" : "Delivery held"}`);
       const previous = page > 0 || section > 0 ? labels.push("Previous page") - 1 : -1, next = (section + 1) * 6 < inbox.records.length || page + 1 < inbox.pages ? labels.push("Next page") - 1 : -1;
       labels.push("Back");
@@ -11713,7 +12158,7 @@ ${r.status === "PENDING" ? "Ready to collect" : "Delivery held"}`);
     let page = 0, record;
     while (!record) {
       authorize();
-      const inbox = caches.page(account2, page), shown = await pick("Saved Player Caches", inbox.records, (r) => `${clean(r.teamName)} \xB7 ${r.weekKey}
+      const inbox = caches.page(account2, page), shown = await pick("Saved Player Caches", inbox.records, (r) => `${clean2(r.teamName)} \xB7 ${r.weekKey}
 ${r.status.toLowerCase()}`, "Select a saved award to inspect.");
       authorize();
       if (shown) {
@@ -11732,7 +12177,7 @@ ${r.status.toLowerCase()}`, "Select a saved award to inspect.");
     const reason = await text("Record Reassignment Reason", "Short operator reason \xB7 saved with the award", "Why the collector needs to change", 200);
     authorize();
     if (!reason) return;
-    if (!await confirm("Reassign Hunting Cache", `${clean(record.teamName)} \xB7 ${record.weekKey}
+    if (!await confirm("Reassign Hunting Cache", `${clean2(record.teamName)} \xB7 ${record.weekKey}
 Current: ${name2(record.recipient)}
 New: ${name2(target)}
 Reason: ${reason}`, "Reassign cache")) return;
@@ -11750,6 +12195,10 @@ Reason: ${reason}`, "Reassign cache")) return;
       if (!team) {
         actions.push({ label: "Create a team", run: create }, { label: `Invitations \xB7 ${member.invitations.length}`, run: invitations }, { label: "Browse teams", run: browse });
       } else {
+        const inherited = state2.teams.soloBaseIds(owner);
+        if (inherited.length) actions.push({ label: "Share existing personal bases", run: async () => {
+          if (await confirm("Share protected land", landNote(inherited), "Transfer to team")) state2.teams.shareExistingBases(owner, inherited, seq(), Date.now());
+        } });
         actions.push({ label: "Team members", run: manage }, { label: "Team chat", run: chat });
         if (role === "OWNER" || role === "OFFICER") actions.push({ label: "Invite player", run: invite }, { label: `Applications \xB7 ${team.applications.length}`, run: applications });
         actions.push({ label: "Leave team", run: async () => {
@@ -11760,25 +12209,25 @@ Reason: ${reason}`, "Reassign cache")) return;
       actions.push({ label: "Weekly standings", run: standings }, { label: "Earned title", run: titles }, { label: "Saved hunting caches", run: cacheMenu }, { label: `Team notices \xB7 ${member.notices.length}`, run: notices });
       if (player.playerPermissionLevel === PlayerPermissionLevel.Operator) actions.push({ label: "Operator: reassign saved cache", run: operatorCaches });
       const locked = eveningWindow(Date.now()).rosterLocked;
-      const selected = await choose(team ? `${clean(team.name)} [${clean(team.tag, 6)}]` : "Teams", `${team ? `${team.members.length}/4 members
+      const selected = await choose(team ? `${clean2(team.name)} [${clean2(team.tag, 6)}]` : "Teams", `${team ? `${team.members.length}/4 members
 ` : ""}${locked ? "Roster locked until00:00 Chicago." : "Up to four members. Changes may be unavailable during combat, arena participation or hunts."}`, [...actions.map((a) => a.label), "Close"]);
       if (selected === void 0 || selected >= actions.length) return;
       try {
         await actions[selected].run();
       } catch (error) {
         guard();
-        player.sendMessage(`\xA7e[Teams] ${clean(String(error instanceof Error ? error.message : error), 220)}`);
+        player.sendMessage(`\xA7e[Teams] ${clean2(String(error instanceof Error ? error.message : error), 220)}`);
       }
     }
   } catch (error) {
-    if (player.isValid) player.sendMessage(`\xA7e[Teams] ${clean(String(error instanceof Error ? error.message : error), 220)}`);
+    if (player.isValid) player.sendMessage(`\xA7e[Teams] ${clean2(String(error instanceof Error ? error.message : error), 220)}`);
   } finally {
     if (SessionManager.isCurrent(player, token2)) SessionManager.release(player);
   }
 }
 
 // src/runtime/staff_reserve_bank.ts
-import { world as world9, system as system8, BlockPermutation as BlockPermutation3 } from "@minecraft/server";
+import { world as world10, system as system9, BlockPermutation as BlockPermutation3 } from "@minecraft/server";
 
 // src/core/treasury_reserve.ts
 var CONFIG = "royal:staff_reserve_config";
@@ -11947,8 +12396,8 @@ function canFitCheckout(slots, deliveries, port2) {
 
 // src/runtime/inventory.ts
 import {
-  world as world3,
-  system as system5,
+  world as world4,
+  system as system6,
   ItemStack as ItemStack3
 } from "@minecraft/server";
 function isOrdinaryDiamond(item2) {
@@ -11966,7 +12415,7 @@ var MinecraftInventory = class {
       throw new Error("Invalid holderId: account ID must be a non-empty string");
     }
     const matching = [];
-    for (const p of world3.getAllPlayers()) {
+    for (const p of world4.getAllPlayers()) {
       if (p.getDynamicProperty("bedrock_econ:account_id") === holderId) {
         matching.push(p);
       }
@@ -11978,11 +12427,11 @@ var MinecraftInventory = class {
       throw new Error(`Duplicate players found for account ID ${holderId}`);
     }
     const player = matching[0];
-    const worldPlayerId = world3.getDynamicProperty(`bedrock_econ:account_binding:${holderId}`);
+    const worldPlayerId = world4.getDynamicProperty(`bedrock_econ:account_binding:${holderId}`);
     if (typeof worldPlayerId === "string" && worldPlayerId !== player.id) {
       throw new Error(`Conflicting world reverse binding for account ${holderId}`);
     }
-    const worldAccountId = world3.getDynamicProperty(`bedrock_econ:player_binding:${player.id}`);
+    const worldAccountId = world4.getDynamicProperty(`bedrock_econ:player_binding:${player.id}`);
     if (typeof worldAccountId === "string" && worldAccountId !== holderId) {
       throw new Error(`Conflicting world reverse binding for player ${player.id}`);
     }
@@ -12003,7 +12452,7 @@ var MinecraftInventory = class {
     const handle = item2.clone();
     this.activeBindings.set(holderId, [{
       slot,
-      tick: system5.currentTick,
+      tick: system6.currentTick,
       handle
     }]);
     return handle;
@@ -12017,7 +12466,7 @@ var MinecraftInventory = class {
       if (!Number.isSafeInteger(slot) || slot < 0 || slot >= container2.size) throw Error("Invalid component slot");
       const item2 = container2.getItem(slot);
       if (!item2) throw Error("A component slot is empty");
-      return { slot, tick: system5.currentTick, handle: item2.clone() };
+      return { slot, tick: system6.currentTick, handle: item2.clone() };
     });
     this.activeBindings.set(holderId, bindings);
     return bindings.map((b) => b.handle);
@@ -12045,7 +12494,7 @@ var MinecraftInventory = class {
     }
     const handle = first.clone();
     handle.amount = 1;
-    this.activeBindings.set(holderId, [{ slot: slots[0], tick: system5.currentTick, handle, group }]);
+    this.activeBindings.set(holderId, [{ slot: slots[0], tick: system6.currentTick, handle, group }]);
     return handle;
   }
   stockBinding(item2) {
@@ -12061,7 +12510,7 @@ var MinecraftInventory = class {
     return { identity: this.describeExactItem(item2).identity, slots: binding.group.map((entry) => ({ slot: entry.slot, count: entry.expected.amount })) };
   }
   verifyStockGroup(holderId, binding) {
-    if (binding.tick !== system5.currentTick) throw Error("Stock selection expired");
+    if (binding.tick !== system6.currentTick) throw Error("Stock selection expired");
     const container2 = this.getPlayer(holderId).getComponent("minecraft:inventory")?.container;
     if (!container2) throw Error("Inventory unavailable");
     for (const entry of binding.group ?? []) {
@@ -12245,7 +12694,7 @@ var MinecraftInventory = class {
     const inv = player.getComponent("inventory");
     if (!inv || !inv.container) return false;
     const bindings = this.activeBindings.get(holderId) ?? [];
-    for (const binding of bindings) if (binding.tick === system5.currentTick && itemMatcher(binding.handle)) {
+    for (const binding of bindings) if (binding.tick === system6.currentTick && itemMatcher(binding.handle)) {
       if (binding.group) {
         try {
           this.verifyStockGroup(holderId, binding);
@@ -12283,7 +12732,7 @@ var MinecraftInventory = class {
     } else {
       const bindings = this.activeBindings.get(holderId);
       if (!bindings?.length) return { success: false, errorReason: "NO_ACTIVE_BINDING" };
-      if (bindings.some((binding2) => binding2.tick !== system5.currentTick)) {
+      if (bindings.some((binding2) => binding2.tick !== system6.currentTick)) {
         this.activeBindings.delete(holderId);
         return { success: false, errorReason: "SELECTION_EXPIRED" };
       }
@@ -14965,7 +15414,7 @@ var BANK_LAYOUT = {
 };
 
 // src/runtime/bank_setup.ts
-import { world as world7, system as system6, BlockPermutation as BlockPermutation2 } from "@minecraft/server";
+import { world as world8, system as system7, BlockPermutation as BlockPermutation2 } from "@minecraft/server";
 
 // src/core/player_storage_columns.ts
 var TOTAL_COLUMNS = 20;
@@ -15204,10 +15653,10 @@ function validateNativeWitness(unit, witness, options) {
 }
 
 // src/runtime/player_columns.ts
-import { world as world5, ItemStack as ItemStack4 } from "@minecraft/server";
+import { world as world6, ItemStack as ItemStack4 } from "@minecraft/server";
 
 // src/runtime/native_registry_store.ts
-import { world as world4 } from "@minecraft/server";
+import { world as world5 } from "@minecraft/server";
 
 // src/core/column_registry_codec.ts
 var MAX_BYTES = 128e3;
@@ -15268,7 +15717,7 @@ function writeRegistryRecord(port2, key4, value) {
 // src/runtime/native_registry_store.ts
 var port = {
   get: (key4) => {
-    const raw = world4.getDynamicProperty(key4);
+    const raw = world5.getDynamicProperty(key4);
     if (raw === void 0) return;
     if (typeof raw !== "string") throw Error("Invalid native registry property");
     return JSON.parse(raw);
@@ -15276,21 +15725,21 @@ var port = {
   set: (key4, value) => {
     const raw = JSON.stringify(value);
     if (utf8ByteLength2(raw) > 3e4) throw Error("Native registry property exceeds byte limit");
-    world4.setDynamicProperty(key4, raw);
-    if (world4.getDynamicProperty(key4) !== raw) throw Error("Native registry write could not be verified");
+    world5.setDynamicProperty(key4, raw);
+    if (world5.getDynamicProperty(key4) !== raw) throw Error("Native registry write could not be verified");
   },
-  remove: (key4) => world4.setDynamicProperty(key4, void 0)
+  remove: (key4) => world5.setDynamicProperty(key4, void 0)
 };
 var verified = /* @__PURE__ */ new Map();
 function readNativeRegistry(key4, validate5) {
   let cached = verified.get(key4);
-  if (cached && ![...cached.reads].every(([property, raw]) => world4.getDynamicProperty(property) === raw)) {
+  if (cached && ![...cached.reads].every(([property, raw]) => world5.getDynamicProperty(property) === raw)) {
     verified.delete(key4);
     cached = void 0;
   }
   if (!cached) {
     const reads = /* @__PURE__ */ new Map(), value2 = readRegistryRecord({ ...port, get: (property) => {
-      const raw = world4.getDynamicProperty(property);
+      const raw = world5.getDynamicProperty(property);
       reads.set(property, raw);
       if (raw === void 0) return;
       if (typeof raw !== "string") throw Error("Invalid native registry property");
@@ -15322,14 +15771,14 @@ var pointKey = (p) => `${p.x},${p.y},${p.z}`;
 var signature = (dimension, unit) => JSON.stringify({ dimension, ...unit });
 var proofKey = (unit) => `economy:column_pair:${unit.unitId}`;
 function container(dimension, p) {
-  const block = world5.getDimension(dimension).getBlock(p);
+  const block = world6.getDimension(dimension).getBlock(p);
   if (block?.typeId !== "minecraft:chest") throw Error(`Place a normal double chest at ${pointKey(p)}`);
   const c = block.getComponent("minecraft:inventory")?.container;
   if (!c || c.size !== 54) throw Error(`The chest at ${pointKey(p)} must be a loaded 54-slot double chest`);
   return c;
 }
 function inspectPair(dimension, unit) {
-  const dimensionRef = world5.getDimension(dimension);
+  const dimensionRef = world6.getDimension(dimension);
   for (const p of [unit.a, unit.b]) {
     const block = dimensionRef.getBlock(p);
     if (block?.permutation.getState("facing_direction") !== unit.facing) throw Error("Chest facing changed");
@@ -15350,7 +15799,7 @@ var NativeColumnWitness = class {
     try {
       const [a, b] = inspectPair(dimension, unit);
       const proof2 = JSON.stringify({ status: "READY", signature: signature(dimension, unit) });
-      return { unitId: unit.unitId, loaded: true, size: a.size, halvesMatched: world5.getDynamicProperty(proofKey(unit)) === proof2 && a.emptySlotsCount === b.emptySlotsCount, emptySlotsCount: a.emptySlotsCount };
+      return { unitId: unit.unitId, loaded: true, size: a.size, halvesMatched: world6.getDynamicProperty(proofKey(unit)) === proof2 && a.emptySlotsCount === b.emptySlotsCount, emptySlotsCount: a.emptySlotsCount };
     } catch (error) {
       return { unitId: unit.unitId, loaded: false, size: 0, halvesMatched: false, emptySlotsCount: 0, error: String(error) };
     }
@@ -15358,7 +15807,7 @@ var NativeColumnWitness = class {
   commission(dimension, unit) {
     const [a, b] = inspectPair(dimension, unit);
     if (a.emptySlotsCount !== 54 || b.emptySlotsCount !== 54) throw Error("Empty both halves before registering storage");
-    const key4 = proofKey(unit), sig = signature(dimension, unit), previous = world5.getDynamicProperty(key4);
+    const key4 = proofKey(unit), sig = signature(dimension, unit), previous = world6.getDynamicProperty(key4);
     if (previous !== void 0) {
       const parsed = JSON.parse(String(previous));
       if (parsed.status === "INTENT") throw Error("An interrupted chest pairing probe needs operator inspection");
@@ -15370,15 +15819,15 @@ var NativeColumnWitness = class {
     marker.setDynamicProperty("economy:pair_probe", token2);
     if (marker.getDynamicProperty("economy:pair_probe") !== token2) throw Error("Pair-probe item properties unsupported");
     const intent = JSON.stringify({ status: "INTENT", signature: sig });
-    world5.setDynamicProperty(key4, intent);
-    if (world5.getDynamicProperty(key4) !== intent) throw Error("Pairing intent could not be saved");
+    world6.setDynamicProperty(key4, intent);
+    if (world6.getDynamicProperty(key4) !== intent) throw Error("Pairing intent could not be saved");
     a.setItem(0, marker);
     if (b.getItem(0)?.getDynamicProperty("economy:pair_probe") !== token2) throw Error("Chest halves do not expose the same inventory");
     b.setItem(0, void 0);
     if (a.getItem(0) !== void 0 || a.emptySlotsCount !== 54 || b.emptySlotsCount !== 54) throw Error("Pair-probe removal could not be verified");
     const proof2 = JSON.stringify({ status: "READY", signature: sig });
-    world5.setDynamicProperty(key4, proof2);
-    if (world5.getDynamicProperty(key4) !== proof2) throw Error("Pairing receipt could not be verified");
+    world6.setDynamicProperty(key4, proof2);
+    if (world6.getDynamicProperty(key4) !== proof2) throw Error("Pairing receipt could not be verified");
   }
 };
 function validateSetup(registry) {
@@ -15450,7 +15899,7 @@ function registeredColumnContainer(dimension, unit) {
 }
 
 // src/runtime/bank_storage.ts
-import { world as world6, BlockPermutation } from "@minecraft/server";
+import { world as world7, BlockPermutation } from "@minecraft/server";
 
 // src/core/ports.ts
 var EscrowCapacityError = class extends Error {
@@ -16009,7 +16458,7 @@ function containerAt(dim, p) {
   return c;
 }
 function pairContainer(reg, unit) {
-  const dim = world6.getDimension(reg.dimension);
+  const dim = world7.getDimension(reg.dimension);
   const a = absolute(reg.origin, unit.a), b = absolute(reg.origin, unit.b);
   const approach = absolute(reg.origin, unit.approach);
   if (!dim.getBlock(approach)?.isAir || !dim.getBlock({ ...approach, y: approach.y + 1 })?.isAir) throw new Error("Storage approach is obstructed or unsupported");
@@ -16044,7 +16493,7 @@ function storageReady(state2, pairs) {
   }
 }
 function preflightUnit(reg, unit) {
-  const dim = world6.getDimension(reg.dimension);
+  const dim = world7.getDimension(reg.dimension);
   const approach = absolute(reg.origin, unit.approach);
   if (!dim.getBlock(approach)?.isAir || !dim.getBlock({ ...approach, y: approach.y + 1 })?.isAir || !dim.getBlock({ ...approach, y: approach.y - 1 })?.isSolid) throw new Error("Storage approach is obstructed or unsupported");
   for (const rel of [unit.a, unit.b]) {
@@ -16207,14 +16656,14 @@ var absolute2 = (state2, p) => ({ x: state2.origin.x + p.x, y: state2.origin.y +
 var units = (state2) => BANK_SETUP_BAYS.flatMap((b) => b.units.map((unit) => ({ bay: b, unit: { ...unit, a: absolute2(state2, unit.a), b: absolute2(state2, unit.b) } })));
 var signature2 = (state2) => computeChecksum3(JSON.stringify({ state: state2, template: BANK_SETUP_TEMPLATE_SHA256, bays: BANK_SETUP_BAYS }));
 var legacySignature = (state2) => computeChecksum3(JSON.stringify({ state: state2, template: BANK_SETUP_TEMPLATE_SHA256, bays: BANK_SETUP_BAYS.slice(0, 20) }));
-var nextTick = () => new Promise((resolve) => system6.runTimeout(resolve, 2));
+var nextTick = () => new Promise((resolve) => system7.runTimeout(resolve, 2));
 function bound(state2) {
   if (state2.dimension !== "minecraft:overworld" || state2.structureHash !== BANK_SETUP_TEMPLATE_SHA256) throw Error("Register the current bank template before finishing setup");
   if (![state2.origin.x, state2.origin.y, state2.origin.z].every(Number.isSafeInteger)) throw Error("Invalid bank origin");
   for (const { unit } of units(state2)) for (const p of [unit.a, unit.b]) if (p.x <= state2.bounds.min.x || p.x >= state2.bounds.max.x || p.z <= state2.bounds.min.z || p.z >= state2.bounds.max.z || p.y < state2.origin.y + 6 || p.y + 1 > state2.bounds.max.y) throw Error("Bay coordinates exceed protected upstairs bounds");
 }
 function readJournal(state2) {
-  const raw = world7.getDynamicProperty(KEY2);
+  const raw = world8.getDynamicProperty(KEY2);
   if (raw === void 0) return;
   if (typeof raw !== "string") throw Error("Invalid bank setup journal");
   const value = JSON.parse(raw), expected = units(state2);
@@ -16226,12 +16675,12 @@ function readJournal(state2) {
 function save2(value) {
   const raw = JSON.stringify(value);
   if (utf8ByteLength2(raw) > 3e4) throw Error("Bank setup journal exceeds persistence limit");
-  world7.setDynamicProperty(KEY2, raw);
-  if (world7.getDynamicProperty(KEY2) !== raw) throw Error("Bank setup journal write could not be verified");
+  world8.setDynamicProperty(KEY2, raw);
+  if (world8.getDynamicProperty(KEY2) !== raw) throw Error("Bank setup journal write could not be verified");
 }
 function containers(state2, unit) {
   return [unit.a, unit.b].map((p) => {
-    const block = world7.getDimension(state2.dimension).getBlock(p), container2 = block?.getComponent("minecraft:inventory")?.container;
+    const block = world8.getDimension(state2.dimension).getBlock(p), container2 = block?.getComponent("minecraft:inventory")?.container;
     if (block?.typeId !== "minecraft:chest" || block.permutation.getState("facing_direction") !== unit.facing || container2?.size !== 54) throw Error(`Pair ${unit.unitId} is missing, changed or not joined`);
     return container2;
   });
@@ -16252,7 +16701,7 @@ function expectedRegistry(state2, current) {
 }
 function preflight(state2, journal, onlyIndex) {
   bound(state2);
-  const dim = world7.getDimension(state2.dimension), all = units(state2), cells = new Set(all.flatMap(({ unit }) => [point(unit.a), point(unit.b)]));
+  const dim = world8.getDimension(state2.dimension), all = units(state2), cells = new Set(all.flatMap(({ unit }) => [point(unit.a), point(unit.b)]));
   const current = readColumnSetup(state2);
   if (onlyIndex === void 0) expectedRegistry(state2, current);
   if (journal?.retainedPairs === 80 && (current.columns.length < 20 || current.columns.slice(0, 20).some((c) => c.units.length !== 4))) throw Error("Retained original bays no longer match their complete registry");
@@ -16299,7 +16748,7 @@ function previewFinishBankSetup(state2) {
 }
 var organizedCache;
 function organizedBankSetupReady(state2) {
-  const placement2 = JSON.stringify(state2), raw = world7.getDynamicProperty(KEY2), columns = world7.getDynamicProperty("economy:column_setup");
+  const placement2 = JSON.stringify(state2), raw = world8.getDynamicProperty(KEY2), columns = world8.getDynamicProperty("economy:column_setup");
   const paged = typeof columns === "string" && columns.includes('"pagedRegistry":1');
   if (!paged && organizedCache?.placement === placement2 && organizedCache.journal === raw && organizedCache.columns === columns) return organizedCache.ready;
   let ready = false;
@@ -16339,7 +16788,7 @@ async function finishBankSetup(state2, port2) {
         preflight(state2, journal, index3);
         record.phase = "INTENT";
         save2(journal);
-        const dim = world7.getDimension(state2.dimension), permutation2 = BlockPermutation2.resolve("minecraft:chest", { facing_direction: unit.facing });
+        const dim = world8.getDimension(state2.dimension), permutation2 = BlockPermutation2.resolve("minecraft:chest", { facing_direction: unit.facing });
         for (const p of [unit.a, unit.b]) dim.getBlock(p).setPermutation(permutation2);
         record.phase = "PLACED";
         save2(journal);
@@ -16378,10 +16827,10 @@ async function finishBankSetup(state2, port2) {
 }
 
 // src/runtime/bank_protection_bridge.ts
-import { system as system7, ScriptEventSource as ScriptEventSource2 } from "@minecraft/server";
+import { system as system8, ScriptEventSource as ScriptEventSource2 } from "@minecraft/server";
 
 // src/runtime/storefronts.ts
-import { world as world8 } from "@minecraft/server";
+import { world as world9 } from "@minecraft/server";
 
 // src/runtime/storefront_layout.ts
 var STOREFRONT_OFFSETS = [{ "slotId": "left_01", "x": 4, "y": 1, "z": 16, "facing": "east" }, { "slotId": "left_02", "x": 4, "y": 1, "z": 17, "facing": "east" }, { "slotId": "left_03", "x": 4, "y": 1, "z": 18, "facing": "east" }, { "slotId": "left_04", "x": 4, "y": 1, "z": 19, "facing": "east" }, { "slotId": "left_05", "x": 4, "y": 1, "z": 20, "facing": "east" }, { "slotId": "left_06", "x": 4, "y": 1, "z": 21, "facing": "east" }, { "slotId": "left_07", "x": 4, "y": 1, "z": 22, "facing": "east" }, { "slotId": "left_08", "x": 4, "y": 1, "z": 23, "facing": "east" }, { "slotId": "left_09", "x": 4, "y": 1, "z": 24, "facing": "east" }, { "slotId": "left_10", "x": 4, "y": 1, "z": 25, "facing": "east" }, { "slotId": "right_01", "x": 30, "y": 1, "z": 16, "facing": "west" }, { "slotId": "right_02", "x": 30, "y": 1, "z": 17, "facing": "west" }, { "slotId": "right_03", "x": 30, "y": 1, "z": 18, "facing": "west" }, { "slotId": "right_04", "x": 30, "y": 1, "z": 19, "facing": "west" }, { "slotId": "right_05", "x": 30, "y": 1, "z": 20, "facing": "west" }, { "slotId": "right_06", "x": 30, "y": 1, "z": 21, "facing": "west" }, { "slotId": "right_07", "x": 30, "y": 1, "z": 22, "facing": "west" }, { "slotId": "right_08", "x": 30, "y": 1, "z": 23, "facing": "west" }, { "slotId": "right_09", "x": 30, "y": 1, "z": 24, "facing": "west" }, { "slotId": "right_10", "x": 30, "y": 1, "z": 25, "facing": "west" }, { "slotId": "island_a_west_01", "x": 10, "y": 1, "z": 18, "facing": "west" }, { "slotId": "island_a_west_02", "x": 10, "y": 1, "z": 19, "facing": "west" }, { "slotId": "island_a_west_03", "x": 10, "y": 1, "z": 20, "facing": "west" }, { "slotId": "island_a_west_04", "x": 10, "y": 1, "z": 21, "facing": "west" }, { "slotId": "island_a_west_05", "x": 10, "y": 1, "z": 22, "facing": "west" }, { "slotId": "island_a_east_01", "x": 11, "y": 1, "z": 18, "facing": "east" }, { "slotId": "island_a_east_02", "x": 11, "y": 1, "z": 19, "facing": "east" }, { "slotId": "island_a_east_03", "x": 11, "y": 1, "z": 20, "facing": "east" }, { "slotId": "island_a_east_04", "x": 11, "y": 1, "z": 21, "facing": "east" }, { "slotId": "island_a_east_05", "x": 11, "y": 1, "z": 22, "facing": "east" }, { "slotId": "island_b_west_01", "x": 23, "y": 1, "z": 18, "facing": "west" }, { "slotId": "island_b_west_02", "x": 23, "y": 1, "z": 19, "facing": "west" }, { "slotId": "island_b_west_03", "x": 23, "y": 1, "z": 20, "facing": "west" }, { "slotId": "island_b_west_04", "x": 23, "y": 1, "z": 21, "facing": "west" }, { "slotId": "island_b_west_05", "x": 23, "y": 1, "z": 22, "facing": "west" }, { "slotId": "island_b_east_01", "x": 24, "y": 1, "z": 18, "facing": "east" }, { "slotId": "island_b_east_02", "x": 24, "y": 1, "z": 19, "facing": "east" }, { "slotId": "island_b_east_03", "x": 24, "y": 1, "z": 20, "facing": "east" }, { "slotId": "island_b_east_04", "x": 24, "y": 1, "z": 21, "facing": "east" }, { "slotId": "island_b_east_05", "x": 24, "y": 1, "z": 22, "facing": "east" }];
@@ -16401,7 +16850,7 @@ function bankBound(bank) {
 }
 function read(bank) {
   bankBound(bank);
-  const raw = world8.getDynamicProperty(KEY3);
+  const raw = world9.getDynamicProperty(KEY3);
   if (raw === void 0) return { version: 1, bankSignature: stamp(bank), revision: 1, bindings: [] };
   if (typeof raw !== "string") throw Error("Invalid storefront registry");
   const value = JSON.parse(raw);
@@ -16425,7 +16874,7 @@ function inspectStorefrontSlot(bank, slotId, placed) {
   bankBound(bank);
   const slot = storefrontSlots(bank).find((s) => s.slotId === slotId);
   if (!slot) throw Error("Choose a reviewed storefront position");
-  const dimension = world8.getDimension(bank.dimension), counter = dimension.getBlock(slot.counter), shelf = dimension.getBlock(slot.shelf);
+  const dimension = world9.getDimension(bank.dimension), counter = dimension.getBlock(slot.counter), shelf = dimension.getBlock(slot.shelf);
   for (const p of [slot.counter, slot.shelf, slot.approach]) if (p.x <= bank.bounds.min.x || p.x >= bank.bounds.max.x || p.z <= bank.bounds.min.z || p.z >= bank.bounds.max.z || p.y >= bank.origin.y + 6) throw Error("Storefront position is outside the approved downstairs area");
   if (!counter || !shelf) throw Error("Load this storefront before setup");
   if (placed) {
@@ -16454,8 +16903,8 @@ function bindStorefront(bank, input, assertAuthorized, canRelink) {
   const next = { ...registry, revision: registry.revision + 1, bindings: [...registry.bindings.filter((b) => b.bayNumber !== bay.bayNumber), binding].sort((a, b) => a.bayNumber - b.bayNumber) };
   const raw = JSON.stringify(next);
   if (utf8ByteLength2(raw) > 3e4) throw Error("Storefront registry exceeds capacity");
-  world8.setDynamicProperty(KEY3, raw);
-  if (world8.getDynamicProperty(KEY3) !== raw) throw Error("Storefront link save could not be verified; inspect before retrying");
+  world9.setDynamicProperty(KEY3, raw);
+  if (world9.getDynamicProperty(KEY3) !== raw) throw Error("Storefront link save could not be verified; inspect before retrying");
   return { ...binding };
 }
 function boundStorefrontAt(bank, block) {
@@ -16551,7 +17000,7 @@ function normalizeBankFixtures(state2, layout) {
 function installBankProtectionBridge() {
   if (installed) return;
   installed = true;
-  system7.afterEvents.scriptEventReceive.subscribe((event) => {
+  system8.afterEvents.scriptEventReceive.subscribe((event) => {
     if (event.id !== "economy:bank_protection_ack" || event.sourceType !== ScriptEventSource2.Server || event.sourceEntity || event.sourceBlock) return;
     try {
       const data = JSON.parse(event.message);
@@ -16626,7 +17075,7 @@ function requestBankProtection(state2, createClaim = false, layout) {
   } else {
     delete record.invalidLayout;
   }
-  system7.sendScriptEvent("economy:bank_protection", JSON.stringify(payload));
+  system8.sendScriptEvent("economy:bank_protection", JSON.stringify(payload));
 }
 function bankProtectionReady(state2, layout) {
   const zoneId = bankZoneId(state2);
@@ -16650,14 +17099,14 @@ function bankProtectionReady(state2, layout) {
 
 // src/runtime/staff_reserve_bank.ts
 var SITE = "royal:staff_chest_site";
-var wait = (ticks) => new Promise((resolve) => system8.runTimeout(resolve, ticks));
+var wait = (ticks) => new Promise((resolve) => system9.runTimeout(resolve, ticks));
 function inspectStaffReserveSite(platform, point2, allowAir = false) {
   const bank = platform.bank.getState();
   if (!bank || bank.structureHash !== BANK_LAYOUT.structureHash || !organizedBankSetupReady(bank) || !bankProtectionReady(bank, BANK_LAYOUT)) throw Error("Finish bank setup and verify current Land Claim/Grave protection first.");
   if (![point2.x, point2.y, point2.z].every(Number.isSafeInteger) || point2.x <= bank.bounds.min.x + 1 || point2.x >= bank.bounds.max.x - 1 || point2.z <= bank.bounds.min.z + 1 || point2.z >= bank.bounds.max.z - 1 || point2.y < bank.origin.y + 6 || point2.y > bank.bounds.max.y - 2) throw Error("Choose a staff-area point inside the bank, with room above and on every side.");
   const registry = readColumnSetup(bank);
   if (registry.columns.some((c) => c.units.some((u) => [u.a, u.b].some((p) => Math.abs(p.x - point2.x) <= 1 && Math.abs(p.y - point2.y) <= 1 && Math.abs(p.z - point2.z) <= 1)))) throw Error("The staff chest must be separate from every customer storage pair.");
-  const dimension = world9.getDimension(bank.dimension), block = dimension.getBlock(point2);
+  const dimension = world10.getDimension(bank.dimension), block = dimension.getBlock(point2);
   if (!block || block.typeId !== "minecraft:chest" && (!allowAir || block.typeId !== "minecraft:air")) throw Error("Choose an empty air cell or an empty ordinary single chest. No blocks are removed.");
   for (const delta of [{ x: -1, y: 0, z: 0 }, { x: 1, y: 0, z: 0 }, { x: 0, y: -1, z: 0 }, { x: 0, y: 1, z: 0 }, { x: 0, y: 0, z: -1 }, { x: 0, y: 0, z: 1 }]) {
     const neighbor = dimension.getBlock({ x: point2.x + delta.x, y: point2.y + delta.y, z: point2.z + delta.z });
@@ -16707,7 +17156,7 @@ async function prepareStaffReserveChest(platform, gateway, actor, point2, assert
   assertAuthorized();
   site = inspectStaffReserveSite(platform, point2, true);
   if (site.container || site.source.sourceId !== source.sourceId) throw Error("The staff cell changed after its placement intent. No write was attempted.");
-  world9.getDimension(source.dimension).getBlock(point2).setPermutation(BlockPermutation3.resolve("minecraft:chest", { facing_direction: 2 }));
+  world10.getDimension(source.dimension).getBlock(point2).setPermutation(BlockPermutation3.resolve("minecraft:chest", { facing_direction: 2 }));
   await wait(2);
   assertAuthorized();
   site = inspectStaffReserveSite(platform, point2);
@@ -16724,7 +17173,7 @@ async function prepareStaffReserveChest(platform, gateway, actor, point2, assert
 }
 
 // src/gameplay/combat_log_native.ts
-import { world as world10, system as system9, PlayerPermissionLevel as PlayerPermissionLevel2 } from "@minecraft/server";
+import { world as world11, system as system10, PlayerPermissionLevel as PlayerPermissionLevel2 } from "@minecraft/server";
 
 // src/core/combat_log_recovery.ts
 var key2 = (owner) => `combat:disconnect:${owner}`;
@@ -17075,15 +17524,15 @@ function installCombatLogNative(state2, qualification) {
   let serial = 0, stopping = false;
   const departingNames = /* @__PURE__ */ new Map(), safetyRequests = /* @__PURE__ */ new Map();
   const boot = `clog_${Date.now()}_${Math.random().toString(36).slice(2)}`;
-  const before = world10.beforeEvents, after = world10.afterEvents, shutdown = system9.beforeEvents?.shutdown;
-  const supported = [before.playerLeave, after.playerLeave, after.playerSpawn, system9.afterEvents.scriptEventReceive, shutdown].every((signal) => typeof signal?.subscribe === "function" && typeof signal?.unsubscribe === "function");
+  const before = world11.beforeEvents, after = world11.afterEvents, shutdown = system10.beforeEvents?.shutdown;
+  const supported = [before.playerLeave, after.playerLeave, after.playerSpawn, system10.afterEvents.scriptEventReceive, shutdown].every((signal) => typeof signal?.subscribe === "function" && typeof signal?.unsubscribe === "function");
   const register = (player) => {
     if (player?.isValid) sessions3.set(player.id, { player, token: `${boot}_${++serial}` });
   };
-  for (const player of world10.getAllPlayers()) register(player);
+  for (const player of world11.getAllPlayers()) register(player);
   const recovery = new CombatLogRecovery(state2.gateway);
   const qualified = () => supported && !stopping && qualification();
-  const send = (action, request) => world10.getDimension("minecraft:overworld").runCommand("scriptevent economy:combat_log " + JSON.stringify({ action, request }));
+  const send = (action, request) => world11.getDimension("minecraft:overworld").runCommand("scriptevent economy:combat_log " + JSON.stringify({ action, request }));
   const notified = /* @__PURE__ */ new Set();
   const coordinator = new CombatLogCoordinator(recovery, {
     get qualified() {
@@ -17104,7 +17553,7 @@ function installCombatLogNative(state2, qualification) {
       };
     },
     writable: (callback) => {
-      system9.run(() => {
+      system10.run(() => {
         try {
           callback();
         } catch (error) {
@@ -17119,7 +17568,7 @@ function installCombatLogNative(state2, qualification) {
       if (!playerName || !requestId) throw Error("Captured native departure identity is unavailable");
       const entry = { accountId: record.accountId, consequenceId: record.consequenceId, timer: 0 };
       safetyRequests.set(requestId, entry);
-      entry.timer = system9.runTimeout(() => {
+      entry.timer = system10.runTimeout(() => {
         if (stopping || safetyRequests.get(requestId) !== entry) return;
         safetyRequests.delete(requestId);
         try {
@@ -17128,7 +17577,7 @@ function installCombatLogNative(state2, qualification) {
           state2.lastError = String(error);
         }
       }, 100);
-      world10.getDimension("minecraft:overworld").runCommand("scriptevent economy:departure_safety " + JSON.stringify({
+      world11.getDimension("minecraft:overworld").runCommand("scriptevent economy:departure_safety " + JSON.stringify({
         version: 1,
         requestId,
         accountId: record.accountId,
@@ -17166,11 +17615,11 @@ function installCombatLogNative(state2, qualification) {
       state2.lastError = String(error);
     }
     sessions3.delete(event.playerId);
-    system9.run(() => departingNames.delete(event.playerId));
+    system10.run(() => departingNames.delete(event.playerId));
   });
   subscribe(after.playerSpawn, (event) => {
     register(event.player);
-    system9.run(() => {
+    system10.run(() => {
       try {
         coordinator.reconnect(event.player.id);
       } catch (error) {
@@ -17178,7 +17627,7 @@ function installCombatLogNative(state2, qualification) {
       }
     });
   });
-  subscribe(system9.afterEvents.scriptEventReceive, (event) => {
+  subscribe(system10.afterEvents.scriptEventReceive, (event) => {
     if (event.id === "economy:departure_safety_ack") {
       if (event.sourceType !== "Server" || event.sourceEntity || event.sourceBlock || stopping) return;
       try {
@@ -17188,7 +17637,7 @@ function installCombatLogNative(state2, qualification) {
         const record = recovery.read(entry.accountId);
         if (!record || record.consequenceId !== entry.consequenceId || record.departedAt !== packet.departedAt || !packet.location || ["dimension", "x", "y", "z"].some((key4) => record.location[key4] !== packet.location[key4])) return;
         recovery.acknowledgeDepartureSafety(entry.accountId, entry.consequenceId, packet.requestId, { safe: packet.safe, claimId: packet.claimId, checkedAt: packet.checkedAt }, Date.now());
-        system9.clearRun(entry.timer);
+        system10.clearRun(entry.timer);
         safetyRequests.delete(packet.requestId);
       } catch (error) {
         state2.lastError = String(error);
@@ -17208,7 +17657,7 @@ function installCombatLogNative(state2, qualification) {
         if (!notified.has(request.consequenceId)) {
           notified.add(request.consequenceId);
           state2.online.get(request.entityId)?.player.sendMessage("\xA7e[Combat-log] Recovery is held safely for operator review: " + reason);
-          for (const player of world10.getAllPlayers()) if (player.playerPermissionLevel === PlayerPermissionLevel2.Operator) player.sendMessage("\xA7e[Combat-log review] " + request.accountId + ": " + reason);
+          for (const player of world11.getAllPlayers()) if (player.playerPermissionLevel === PlayerPermissionLevel2.Operator) player.sendMessage("\xA7e[Combat-log review] " + request.accountId + ": " + reason);
         }
         return;
       }
@@ -17223,7 +17672,7 @@ function installCombatLogNative(state2, qualification) {
       console.warn("[Combat-log] Native acknowledgement held: " + String(error));
     }
   });
-  const interval = system9.runInterval(() => {
+  const interval = system10.runInterval(() => {
     if (stopping || !state2.gateway.ready) return;
     for (const binding of state2.online.values()) try {
       const record = recovery.read(binding.account);
@@ -17241,12 +17690,12 @@ function installCombatLogNative(state2, qualification) {
   state2.stop.push(() => {
     stopping = true;
     coordinator.shutdown();
-    system9.clearRun(interval);
-    for (const entry of safetyRequests.values()) system9.clearRun(entry.timer);
+    system10.clearRun(interval);
+    for (const entry of safetyRequests.values()) system10.clearRun(entry.timer);
     safetyRequests.clear();
     departingNames.clear();
   });
-  for (const player of world10.getAllPlayers()) system9.run(() => coordinator.reconnect(player.id));
+  for (const player of world11.getAllPlayers()) system10.run(() => coordinator.reconnect(player.id));
 }
 
 // src/gameplay/treasury_alerts.ts
@@ -17524,24 +17973,24 @@ function spawnExecutionerParticles(viewer, location2) {
 }
 
 // src/gameplay/wealth_hud.ts
-import { ScriptEventSource as ScriptEventSource3, system as system10, world as world11 } from "@minecraft/server";
+import { ScriptEventSource as ScriptEventSource3, system as system11, world as world12 } from "@minecraft/server";
 var HUD_NOTICE_EVENT = "economy:hud_notice";
 var REFRESH_TICKS = 40;
 var MAX_NOTICE_TICKS = 100;
 function installWealthHud(platform) {
-  system10.afterEvents.scriptEventReceive.subscribe((event) => {
+  system11.afterEvents.scriptEventReceive.subscribe((event) => {
     if (event.id !== HUD_NOTICE_EVENT || event.sourceType !== ScriptEventSource3.Server) return;
     if (event.message.length > 512) return;
     try {
       const data = JSON.parse(event.message);
       if (typeof data.player !== "string" || !Number.isInteger(data.ticks) || typeof data.ticks !== "number" || data.ticks < 1 || data.ticks > MAX_NOTICE_TICKS) return;
-      if (!world11.getAllPlayers().some((player) => player.id === data.player)) return;
+      if (!world12.getAllPlayers().some((player) => player.id === data.player)) return;
       reserveHudNotice(data.player, data.ticks);
     } catch {
     }
   });
-  system10.runInterval(() => {
-    const players = world11.getAllPlayers();
+  system11.runInterval(() => {
+    const players = world12.getAllPlayers();
     const online = new Set(players.map((player) => player.id));
     retainHudNotices(online);
     for (const player of players) {
@@ -17766,7 +18215,7 @@ function prepareNativeCrownDelivery(player, day, allowed, nativeQualified) {
 }
 
 // src/gameplay/crown_finance_adapter.ts
-import { world as world12 } from "@minecraft/server";
+import { world as world13 } from "@minecraft/server";
 
 // src/gameplay/bank_access.ts
 import { EquipmentSlot as EquipmentSlot2 } from "@minecraft/server";
@@ -17816,249 +18265,6 @@ function requireBankAccess(player, platform) {
   return true;
 }
 
-// src/gameplay/crown_auction_ui.ts
-import { ActionFormData as ActionFormData2, MessageFormData as MessageFormData2, ModalFormData as ModalFormData2 } from "@minecraft/server-ui";
-var sessions = /* @__PURE__ */ new Set();
-var clean2 = (value) => sanitizeDisplayName2(value, 48);
-function chicagoTime(epoch) {
-  const civil = utcEpochToChicagoCivil(epoch);
-  return `${civil.dateKey} ${String(civil.hour).padStart(2, "0")}:${String(civil.minute).padStart(2, "0")} Chicago`;
-}
-function lotName(day) {
-  return CROWN_LOTS[day - 1]?.name ?? "Unavailable lot";
-}
-function lotDetails(day) {
-  const lot = CROWN_LOTS[day - 1];
-  if (!lot) throw new Error("Auction catalog day unavailable");
-  return `Day ${lot.day}: ${lot.name}
-${lot.delivery === "BUNDLE" ? "One physical bundle containing:" : "Reward contents:"}
-` + lot.items.map((item2) => `${item2.amount} \xD7 ${item2.typeId.replace("minecraft:", "").replace(/_/g, " ")}` + (item2.potion ? " (standard weakness)" : "") + (item2.enchantments ? ` \u2014 ${Object.entries(item2.enchantments).map(([id2, level]) => `${id2.replace(/_/g, " ")} ${level}`).join(", ")}` : "")).join("\n") + "\nEquipment has full durability. Rewards wait safely for collection at a teller, including while you are offline.";
-}
-async function withSession(player, port2, service, body, options) {
-  if (!player.isValid) return;
-  const playerId = player.id;
-  if (sessions.has(playerId)) {
-    player.sendMessage("\xA7eAn auction menu is already open. Close it before trying again.");
-    return;
-  }
-  if (options.callerOwnsSession ? !SessionManager.isBusy(player) : !SessionManager.acquire(player, `crown-${service}`)) {
-    player.sendMessage("\xA7eClose your current menu, then reopen the Crown Auction service.");
-    return;
-  }
-  const expiresAt = Date.now() + 59e3;
-  sessions.add(playerId);
-  try {
-    const accountId = port2.account(player);
-    const allowed = () => {
-      if (!player.isValid || port2.account(player) !== accountId) return false;
-      if (Date.now() >= expiresAt) {
-        player.sendMessage("\xA7eThis menu expired. Reopen it to review the latest auction state.");
-        return false;
-      }
-      if (!SessionManager.isBusy(player)) return false;
-      const access = port2.access(player, service);
-      if (!access.allowed) {
-        player.sendMessage(`\xA7e${access.reason ?? "Return to the bank to use this service."}`);
-        return false;
-      }
-      if (!port2.snapshot(accountId).activated) {
-        player.sendMessage("\xA7eVisit a teller to activate your bank card, then carry your paired card in your inventory.");
-        return false;
-      }
-      return true;
-    };
-    if (allowed()) await body(accountId, allowed);
-  } catch {
-    if (player.isValid) player.sendMessage("\xA7cAuction service unavailable. Reopen the menu to check the saved result before trying again.");
-  } finally {
-    sessions.delete(playerId);
-    if (!options.callerOwnsSession && Date.now() < expiresAt) SessionManager.release(playerId);
-  }
-}
-async function openCrownAuctionMenu(player, port2, options = {}) {
-  await withSession(player, port2, "auction", async (accountId, allowed) => {
-    for (let step = 0; step < 50 && allowed(); step++) {
-      const state2 = { ...port2.snapshot(accountId) }, auction = state2.auction ? { ...state2.auction } : null;
-      const open = auction?.status === "OPEN" && (port2.now?.() ?? Date.now()) < auction.closesAt;
-      const info = auction ? `${lotDetails(auction.day)}
-
-Highest bid: ${auction.currentBid} coins
-Leader: ${auction.highBidderName ? clean2(auction.highBidderName) : "No bids yet"}
-${auction.currentBid ? "Next valid bid" : "Opening minimum"}: ${crownMinimumBid(auction.currentBid)} coins
-Your held funds: ${auction.ownBidCoins} coins
-No auction admission charge.
-Bidding closes: ${chicagoTime(auction.closesAt)}
-Settlement: ${chicagoTime(auction.settlesAt)}` : "No auction is currently available. An operator must configure the calendar before auctions can open.";
-      const form = new ActionFormData2().title("Daily Crown Auction").body(`${info}
-
-Available: ${state2.availableCoins} coins
-${open ? "Your highest bid stays held until outbid or settlement." : "Bidding is closed."}`).button(open ? "Place a bid" : "Refresh status").button("View 24-day calendar").button("My rewards").button("Close").button("Ranked bidders & history");
-      const response = await form.show(player);
-      if (!allowed() || response.canceled || response.selection === void 0 || response.selection === 3) return;
-      if (response.selection === 4 && auction) {
-        await showBidderHistory(player, port2, accountId, auction.id, allowed);
-        continue;
-      }
-      if (response.selection === 1) {
-        await showCalendar(player, allowed);
-        continue;
-      }
-      if (response.selection === 2) {
-        await showRewardStatus(player, port2, accountId, allowed);
-        continue;
-      }
-      if (response.selection !== 0 || !open || !auction) continue;
-      const min = crownMinimumBid(auction.currentBid);
-      const amountForm = await new ModalFormData2().title(`Bid: ${lotName(auction.day)}`).textField(`Whole coins \u2014 minimum ${min}; maximum ${state2.maxBidCoins}`, "Bid amount").show(player);
-      if (!allowed() || amountForm.canceled || !amountForm.formValues) return;
-      const parsed = validateIntegerText(typeof amountForm.formValues[0] === "string" ? amountForm.formValues[0] : "", min, state2.maxBidCoins, "Bid");
-      if (!parsed.valid) {
-        player.sendMessage(`\xA7e${parsed.error}`);
-        continue;
-      }
-      const amount = parsed.value;
-      const confirmation = await new MessageFormData2().title("Confirm Crown bid").body(`${lotDetails(auction.day)}
-
-Your total bid: ${amount} coins.
-Additional coins held: ${Math.max(0, amount - auction.ownBidCoins)}.
-Outbid funds are returned to your account; capped refunds stay protected for collection.`).button1("Confirm bid").button2("Cancel").show(player);
-      if (!allowed() || confirmation.canceled || confirmation.selection !== 0) return;
-      const current = port2.snapshot(accountId).auction;
-      if (!current || current.id !== auction.id || current.revision !== auction.revision || current.status !== "OPEN" || (port2.now?.() ?? Date.now()) >= current.closesAt) {
-        player.sendMessage("\xA7eThis auction changed or closed. Review its current price before bidding.");
-        continue;
-      }
-      const result = port2.bid({ accountId, auctionId: auction.id, amount, sequence: state2.nextBidSequence, expectedRevision: auction.revision });
-      player.sendMessage(`${result.ok ? "\xA7a" : "\xA7c"}${result.message}`);
-      return;
-    }
-  }, options);
-}
-async function showBidderHistory(player, port2, accountId, auctionId, allowed) {
-  let page = 0;
-  for (let step = 0; step < 50 && allowed(); step++) {
-    const auction = port2.snapshot(accountId).auction;
-    if (!auction || auction.id !== auctionId) return;
-    const rows = (auction.bidders ?? []).map((row) => ({ ...row, recent: row.recent.map((bid) => ({ ...bid })) }));
-    page = Math.min(page, Math.max(0, Math.ceil(rows.length / 8) - 1));
-    const visible = rows.slice(page * 8, page * 8 + 8);
-    const form = new ActionFormData2().title("Ranked Crown bidders").body(`Highest recorded accepted bid per bidder. Earlier bids from before this update may be unavailable. These are historical bids; only the current leader\u2019s funds remain held.
-Page ${page + 1}/${Math.max(1, Math.ceil(rows.length / 8))}
-${rows.length ? "Select a bidder for recent accepted raises." : "No recorded bidder history. Bids accepted before this update may be unavailable."}`);
-    visible.forEach((row, i) => form.button(`${page * 8 + i + 1}. ${clean2(row.displayName)} \u2014 ${row.highest} coins`));
-    form.button("Previous page").button("Next page").button("Back");
-    const response = await form.show(player);
-    if (!allowed() || response.canceled || response.selection === void 0 || response.selection === visible.length + 2) return;
-    if (response.selection === visible.length) {
-      page = Math.max(0, page - 1);
-      continue;
-    }
-    if (response.selection === visible.length + 1) {
-      page++;
-      continue;
-    }
-    const chosen = visible[response.selection];
-    if (!chosen) return;
-    await new ActionFormData2().title(clean2(chosen.displayName)).body(`${chosen.acceptedCount} recorded accepted bids. Showing latest ${chosen.recent.length}.
-
-` + chosen.recent.slice().reverse().map((bid) => `${bid.amount} coins \xB7 ${chicagoTime(bid.at)}`).join("\n")).button("Back to ranking").show(player);
-  }
-}
-async function showRewardStatus(player, port2, accountId, allowed) {
-  let page = 0;
-  for (let step = 0; step < 50 && allowed(); step++) {
-    const claims = port2.snapshot(accountId).claims.map((claim) => ({ ...claim }));
-    page = Math.min(page, Math.max(0, Math.ceil(claims.length / 8) - 1));
-    const rows = claims.slice(page * 8, page * 8 + 8);
-    const form = new ActionFormData2().title("My Crown Rewards").body(`Visit a teller to collect ready rewards. Offline winners keep their claims.
-Page ${page + 1}/${Math.max(1, Math.ceil(claims.length / 8))}`);
-    for (const claim of rows) form.button(`${lotName(claim.day)}
-${claim.status === "PENDING" ? "Ready at the teller" : claim.status === "CLAIMED" ? "Collected" : "Held for operator review"}`);
-    form.button("Previous page").button("Next page").button("Back");
-    const response = await form.show(player);
-    if (!allowed() || response.canceled || response.selection === void 0 || response.selection === rows.length + 2) return;
-    if (response.selection === rows.length) {
-      page = Math.max(0, page - 1);
-      continue;
-    }
-    if (response.selection === rows.length + 1) {
-      page = Math.min(Math.max(0, Math.ceil(claims.length / 8) - 1), page + 1);
-      continue;
-    }
-    const chosen = rows[response.selection];
-    if (!chosen) return;
-    await new ActionFormData2().title(lotName(chosen.day)).body(`${lotDetails(chosen.day)}
-
-Winning bid: ${chosen.winningBidCoins} coins.
-${chosen.status === "PENDING" ? "Ready to collect at a teller." : chosen.status === "CLAIMED" ? "Already collected." : "Ask an operator to review this saved delivery."}`).button("Back to my rewards").show(player);
-  }
-}
-async function showCalendar(player, allowed) {
-  let page = 0;
-  for (let step = 0; step < 50 && allowed(); step++) {
-    const lots = CROWN_LOTS.slice(page * 6, page * 6 + 6);
-    const form = new ActionFormData2().title(`Crown Calendar \u2014 ${page + 1}/4`).body("Choose a lot to view its exact contents.");
-    for (const lot2 of lots) form.button(`Day ${lot2.day}: ${lot2.name}`);
-    form.button("Previous page").button("Next page").button("Back");
-    const result = await form.show(player);
-    if (!allowed() || result.canceled || result.selection === void 0 || result.selection === lots.length + 2) return;
-    if (result.selection === lots.length) {
-      page = Math.max(0, page - 1);
-      continue;
-    }
-    if (result.selection === lots.length + 1) {
-      page = Math.min(3, page + 1);
-      continue;
-    }
-    const lot = lots[result.selection];
-    if (!lot) return;
-    await new ActionFormData2().title(lot.name).body(lotDetails(lot.day)).button("Back to calendar").show(player);
-  }
-}
-async function openCrownClaimsMenu(player, port2, options = {}) {
-  await withSession(player, port2, "claims", async (accountId, allowed) => {
-    let page = 0;
-    for (let step = 0; step < 50 && allowed(); step++) {
-      const claims = port2.snapshot(accountId).claims.map((claim) => ({ ...claim }));
-      page = Math.min(page, Math.max(0, Math.ceil(claims.length / 8) - 1));
-      const rows = claims.slice(page * 8, page * 8 + 8);
-      const form = new ActionFormData2().title("Crown Auction Rewards").body(claims.length ? `Page ${page + 1}/${Math.ceil(claims.length / 8)}. Make room for the entire reward before collecting.` : "No auction rewards yet. Offline winners can collect here after settlement.");
-      for (const claim of rows) form.button(`${lotName(claim.day)}
-${claim.status === "PENDING" ? "Ready to collect" : claim.status === "CLAIMED" ? "Collected" : "Held for operator review"}`);
-      form.button("Previous page").button("Next page").button("Close");
-      const response = await form.show(player);
-      if (!allowed() || response.canceled || response.selection === void 0 || response.selection === rows.length + 2) return;
-      if (response.selection === rows.length) {
-        page = Math.max(0, page - 1);
-        continue;
-      }
-      if (response.selection === rows.length + 1) {
-        page = Math.min(Math.max(0, Math.ceil(claims.length / 8) - 1), page + 1);
-        continue;
-      }
-      const chosen = rows[response.selection];
-      if (!chosen) return;
-      if (chosen.status !== "PENDING") {
-        player.sendMessage(chosen.status === "CLAIMED" ? "\xA7eThis reward has already been collected." : "\xA7eDelivery needs operator review. Your saved claim will not be automatically reissued.");
-        continue;
-      }
-      const confirm = await new MessageFormData2().title("Collect Crown reward").body(`${lotDetails(chosen.day)}
-
-Winning bid: ${chosen.winningBidCoins} coins (already paid).
-Collection fee: 0 coins.`).button1("Collect reward").button2("Cancel").show(player);
-      if (!allowed() || confirm.canceled || confirm.selection !== 0) return;
-      const fresh = port2.snapshot(accountId).claims.find((claim) => claim.id === chosen.id);
-      if (!fresh || fresh.status !== "PENDING" || fresh.revision !== chosen.revision) {
-        player.sendMessage("\xA7eThe saved claim changed. Reopen this menu to check its status.");
-        return;
-      }
-      const result = port2.claim({ accountId, claimId: chosen.id, expectedRevision: chosen.revision });
-      player.sendMessage(`${result.ok ? "\xA7a" : "\xA7c"}${result.message}`);
-      return;
-    }
-  }, options);
-}
-
 // src/gameplay/crown_finance_adapter.ts
 function claimRevision(claim) {
   return claim.status === "PENDING" ? 1 : claim.status === "DELIVERY_INTENT" ? 2 : claim.status === "BLOCKED" ? 3 : 4;
@@ -18075,7 +18281,7 @@ function crownFinancePort(player, platform, serviceAccess) {
   const boundAccount = platform.account(player);
   const allowed = (service) => {
     try {
-      return player.isValid && world12.getAllPlayers().some((p) => p === player) && platform.account(player) === boundAccount && platform.engine.getBankCommission()?.commissioned === true && !platform.bank.isMaintenance() && platform.engine.getDiagnostics().healthy && requireBankAccess(player, platform) && (service === "claims" ? platform.bank.canUseTeller(player) : platform.bank.cardAllowed(player) || serviceAccess?.() === true);
+      return player.isValid && world13.getAllPlayers().some((p) => p === player) && platform.account(player) === boundAccount && platform.engine.getBankCommission()?.commissioned === true && !platform.bank.isMaintenance() && platform.engine.getDiagnostics().healthy && requireBankAccess(player, platform) && (service === "claims" ? platform.bank.canUseTeller(player) : platform.bank.cardAllowed(player) || serviceAccess?.() === true);
     } catch {
       return false;
     }
@@ -18198,7 +18404,7 @@ import {
 } from "@minecraft/server-ui";
 
 // src/gameplay/slayer_standings.ts
-import { world as world13 } from "@minecraft/server";
+import { world as world14 } from "@minecraft/server";
 import { ActionFormData as ActionFormData3 } from "@minecraft/server-ui";
 var STARTING_GLORY_ELO2 = 1e3;
 var GLORY_ELO_FLOOR2 = 500;
@@ -18763,20 +18969,14 @@ async function openMegaLotteryMenu(player, context) {
   try {
     const view = getMegaLotteryStatusView(context.roundState, context.userTickets);
     const balText = context.playerBalance !== void 0 ? `\xA76${context.playerBalance.toLocaleString()} coins` : `\xA7eUnavailable`;
-    const quorumColor = view.quorumMet ? "\xA7a" : "\xA7e";
-    const body = `\xA76\u2605 Saturday Mega Jackpot Lottery \u2605
+    const body = `\xA76${view.pot} coins\xA7r \xB7 Saturday draw
+${view.drawScheduleText}
 
-\xA77Jackpot Pot: \xA76${view.pot} Coins \xA77(Royal Event Treasury)
-\xA77Draw Time: \xA7f${view.drawScheduleText}
-\xA77Ticket Price: \xA7f${view.ticketPrice} Coins \xA77(Max ${view.maxTickets} tickets / round)
-\xA77Distinct Buyers: \xA7f${view.distinctBuyerCount}
-\xA77Quorum Status: ${quorumColor}${view.quorumStatusText}
-\xA77Your Tickets: \xA7b${view.userTickets} / ${view.maxTickets} \xA77(${view.remainingAllowed} available to buy)
-\xA77Your Balance: ${balText}
+Your entries \xB7 ${view.userTickets}/${view.maxTickets}
+Your Balance: ${balText}\xA7r
+Players entered \xB7 ${view.distinctBuyerCount}/${view.quorumMin} needed
 
-\xA7eQuorum Guarantee:
-If at least 3 distinct players purchase tickets by Saturday 22:00, 1 lucky winner claims the 200c jackpot!
-If quorum is not met, the round is cancelled and 100% of all ticket purchases are refunded.`;
+` + (view.quorumMet ? "Enough players have entered for the draw." : "If fewer than three players enter, everyone receives a full refund.");
     const form = new ActionFormData4().title("\xA76Saturday Mega Lottery").body(body);
     let buyBtnIdx = -1;
     if (view.remainingAllowed === 0) {
@@ -18791,14 +18991,14 @@ If quorum is not met, the round is cancelled and 100% of all ticket purchases ar
         "textures/items/paper"
       );
     }
-    form.button("\xA7eLottery Rules & Refund Terms\n\xA78Transparent treasury guarantees", "textures/items/book_normal");
+    form.button("\xA7eLottery Rules & Refund Terms\n\xA77Draw and refund times", "textures/items/book_normal");
     form.button("\xA7cClose", "textures/ui/cancel");
     const res = await form.show(player);
     if (res.canceled || res.selection === void 0 || !player.isValid) return;
     if (res.selection === buyBtnIdx) {
       SessionManager.release(player);
       await openPurchaseMegaTicketsModal(player, context);
-    } else if (res.selection === (buyBtnIdx >= 0 ? 1 : 1)) {
+    } else if (res.selection === 1) {
       SessionManager.release(player);
       await openMegaLotteryRulesView(player, context);
     }
@@ -18931,7 +19131,7 @@ async function openArenaModes(player, options) {
 }
 
 // src/gameplay/practice_return.ts
-import { world as world14 } from "@minecraft/server";
+import { world as world15 } from "@minecraft/server";
 function readPracticeEntry(player) {
   const health = player.getComponent("minecraft:health"), hunger = player.getComponent("minecraft:player.hunger"), saturation = player.getComponent("minecraft:player.saturation");
   if (!player.isValid || !health || !hunger || !saturation) throw Error("Native health and food are unavailable for practice admission");
@@ -18946,7 +19146,7 @@ function returnPracticePlayer(player, record, combat, entrance, valid2, now2) {
     if (JSON.stringify(saved) !== JSON.stringify(record) || life?.sequence !== record.lifeSequence || life.dead) throw Error("Casual return belongs to another incarnation");
   };
   current();
-  const dimension = world14.getDimension(entrance.dimension), feet = { x: Math.floor(entrance.x), y: Math.floor(entrance.y), z: Math.floor(entrance.z) }, below = dimension.getBlock({ ...feet, y: feet.y - 1 }), at2 = dimension.getBlock(feet), head = dimension.getBlock({ ...feet, y: feet.y + 1 });
+  const dimension = world15.getDimension(entrance.dimension), feet = { x: Math.floor(entrance.x), y: Math.floor(entrance.y), z: Math.floor(entrance.z) }, below = dimension.getBlock({ ...feet, y: feet.y - 1 }), at2 = dimension.getBlock(feet), head = dimension.getBlock({ ...feet, y: feet.y + 1 });
   if (!below?.isSolid || at2?.typeId !== "minecraft:air" || head?.typeId !== "minecraft:air") throw Error("The automatic arena entryway return is obstructed or unloaded");
   const health = player.getComponent("minecraft:health"), hunger = player.getComponent("minecraft:player.hunger"), saturation = player.getComponent("minecraft:player.saturation");
   if (!health || !hunger || !saturation || health.currentValue <= 0 || record.health > health.effectiveMax || record.hunger > hunger.effectiveMax || record.saturation > saturation.effectiveMax) throw Error("Native health/food cannot restore the valid entry snapshot");
@@ -18987,7 +19187,7 @@ function name(state2, account2) {
   return sanitizePlayerDisplayName(account2 ? state2.platform.engine.getAccount(account2)?.displayName ?? "Player" : "Player");
 }
 function validPlayer(state2, player, account2) {
-  return player.isValid && available(state2) && world15.getAllPlayers().some((p) => p.id === player.id && p === player) && state2.platform.account(player) === account2 && requireBankAccess(player, state2.platform);
+  return player.isValid && available(state2) && world16.getAllPlayers().some((p) => p.id === player.id && p === player) && state2.platform.account(player) === account2 && requireBankAccess(player, state2.platform);
 }
 function broadcastReward(state2, notice) {
   const pending3 = notice.pendingCoins > 0 ? ` Award recorded; ${notice.pendingCoins} coins protected pending account capacity.` : "";
@@ -18997,7 +19197,7 @@ function broadcastReward(state2, notice) {
     message = `\xA7c[RAMPAGE] ${name(state2, notice.accountId)} reached five eligible wilderness kills. Civic bounty: ${notice.amount} coins.`;
     if (notice.accountId) distributeRampageCompasses(state2, notice.accountId);
   } else message = `\xA76[${notice.kind}] ${name(state2, notice.accountId)} ${notice.kind === "BOUNTY" ? "earned" : "won"} ${notice.amount} coins${notice.targetId ? ` for defeating ${name(state2, notice.targetId)}` : ""}.${pending3}`;
-  world15.sendMessage(message);
+  world16.sendMessage(message);
   const recipient = [...state2.online.values()].find((p) => p.account === notice.accountId)?.player;
   if (recipient?.isValid) {
     recipient.sendMessage(`\xA7a[Bank receipt] ${notice.paidCoins} coins credited.${pending3}`);
@@ -19181,6 +19381,7 @@ function installFinancialGameplay(platform) {
     if (snapshot.status !== "healthy") throw Error(snapshot.reason);
     return snapshot.entries;
   } });
+  const baseAccess = teamBaseBridge(platform, gateway);
   const state2 = {
     platform,
     gateway,
@@ -19188,7 +19389,7 @@ function installFinancialGameplay(platform) {
     evening,
     staffReserve: createStaffReserveService(platform, gateway),
     lottery: new LotteryServices(gateway),
-    teams: new TeamService(gateway, (account2) => !state2.combat.isArenaAdmitted(account2) && !state2.combatLog?.recovery.blocksGameplay(account2) && !state2.combat.isWanted(account2, Date.now()) && !state2.combat.acceptedHunts(account2, Date.now()).length && combatTagUntil(account2) <= Date.now()),
+    teams: new TeamService(gateway, (account2) => !state2.combat.isArenaAdmitted(account2) && !state2.combatLog?.recovery.blocksGameplay(account2) && !state2.combat.isWanted(account2, Date.now()) && !state2.combat.acceptedHunts(account2, Date.now()).length && combatTagUntil(account2) <= Date.now(), baseAccess),
     combat: new CombatServices(gateway, terms),
     phoenix: new PhoenixRecovery(gateway, `phoenix_${Date.now()}_${Math.random().toString(36).slice(2)}`),
     online: /* @__PURE__ */ new Map(),
@@ -19197,7 +19398,7 @@ function installFinancialGameplay(platform) {
     stop: []
   };
   installed2 = state2;
-  state2.stop.push(() => evening.dispose());
+  state2.stop.push(baseAccess.start(), () => evening.dispose());
   if (gateway.ready) evening.tick();
   const combatEffects = new CombatEffects(gateway, new NativeCombatEffects((owner) => {
     if (!available(state2)) return;
@@ -19245,13 +19446,13 @@ function installFinancialGameplay(platform) {
       }
     }
   };
-  for (const player of world15.getAllPlayers()) online(player, false);
+  for (const player of world16.getAllPlayers()) online(player, false);
   if (available(state2)) {
     for (const match of state2.combat.matches()) if (match.state !== "GG") state2.combat.settleArena(cancelMatch(match, "Server restart before committed result", Date.now()), Date.now());
     state2.combat.settleSavedArenaOutcomes(Date.now());
   }
-  const after = world15.afterEvents;
-  const before = world15.beforeEvents;
+  const after = world16.afterEvents;
+  const before = world16.beforeEvents;
   state2.classify = (player) => {
     if (townAt(player.dimension.id, player.location)) return "PLAZA_SAFE";
     const bank = platform.engine.getBankCommission();
@@ -19429,7 +19630,7 @@ function installFinancialGameplay(platform) {
       if (forced && state2.combatLog) state2.combatLog.coordinator.acknowledge(combatLogRequest(consequence), { death: true, financial: true });
       if (attributed || !state2.combat.isWanted(target.account, now2)) {
         for (const b of state2.online.values()) cleanupPlayerBountyCompasses(b.player, { target: target.account });
-        for (const p of world15.getAllPlayers()) cleanupPlayerBountyCompasses(p, { target: target.account });
+        for (const p of world16.getAllPlayers()) cleanupPlayerBountyCompasses(p, { target: target.account });
       }
     } catch (error) {
       state2.lastError = String(error);
@@ -19478,7 +19679,7 @@ function installFinancialGameplay(platform) {
         targetBiome: sample?.biome
       }) + (sample ? ` [${Math.max(0, Math.floor((now2 - sample.time) / 1e3))}s old]` : "")) + reticle;
       try {
-        system11.sendScriptEvent(HUD_NOTICE_EVENT, JSON.stringify({ player: hunter.id, ticks: 30 }));
+        system12.sendScriptEvent(HUD_NOTICE_EVENT, JSON.stringify({ player: hunter.id, ticks: 30 }));
         hunter.onScreenDisplay.setActionBar(text);
       } catch {
       }
@@ -19506,10 +19707,10 @@ function installFinancialGameplay(platform) {
   };
   const phoenixRecoveryNotices = /* @__PURE__ */ new Set();
   const passives = new StreakPassives();
-  const interval = system11.runInterval(() => {
+  const interval = system12.runInterval(() => {
     if (!available(state2)) return;
     try {
-      notifyTreasuryOperators(world15.getAllPlayers(), platform.engine.getLedger().publicHolds.get(ROYAL_FREE_HOLD)?.coins ?? 0, Date.now());
+      notifyTreasuryOperators(world16.getAllPlayers(), platform.engine.getLedger().publicHolds.get(ROYAL_FREE_HOLD)?.coins ?? 0, Date.now());
     } catch (error) {
       console.warn(`[Treasury monitor] ${String(error)}`);
     }
@@ -19518,7 +19719,7 @@ function installFinancialGameplay(platform) {
       if (state2.weekly.launch()) {
         const refill = state2.staffReserve.tick(Date.now());
         if (refill.notice) {
-          for (const player of world15.getAllPlayers()) if (player.isValid && player.playerPermissionLevel === PlayerPermissionLevel4.Operator) player.sendMessage(`\xA7e[Treasury] ${refill.notice}`);
+          for (const player of world16.getAllPlayers()) if (player.isValid && player.playerPermissionLevel === PlayerPermissionLevel4.Operator) player.sendMessage(`\xA7e[Treasury] ${refill.notice}`);
         }
       }
       state2.combat.settleSavedArenaOutcomes(Date.now());
@@ -19529,7 +19730,7 @@ function installFinancialGameplay(platform) {
           state2.lastError = String(error);
         }
       }
-      for (const player of world15.getAllPlayers().slice(0, 256)) if (!state2.online.has(player.id)) online(player, false);
+      for (const player of world16.getAllPlayers().slice(0, 256)) if (!state2.online.has(player.id)) online(player, false);
       state2.lottery.tick(Date.now());
       state2.combat.resolvePendingDeaths();
       state2.combat.settleExpired(Date.now());
@@ -19554,7 +19755,7 @@ function installFinancialGameplay(platform) {
         const current = notice.dateKey === window.dateKey && (notice.kind === "WILDERNESS_PEACE" ? window.wildernessPeace : notice.kind === "CENTER_INVITATION" ? now2 >= window.invitationAt && !window.wildernessPeace : notice.kind === "HUNT_PAUSED" ? window.huntPaused && now2 < window.invitationAt : !window.huntPaused);
         if (!current) continue;
         const message = notice.kind === "CENTER_INVITATION" ? "\xA7eTown center: results and rewards at22:00 Chicago. Attendance is optional." : notice.kind === "WILDERNESS_PEACE" ? "\xA7aWilderness peace until00:00 Chicago. Arena matches may continue." : notice.kind === "HUNT_PAUSED" ? "\xA7eHunts pause until midnight. Ordinary wilderness PvP continues until22:00 Chicago." : "\xA7aWilderness PvP and unexpired hunts have resumed. Contract deadlines stay unchanged.";
-        for (const player of world15.getAllPlayers().slice(0, 256)) if (player.isValid) {
+        for (const player of world16.getAllPlayers().slice(0, 256)) if (player.isValid) {
           try {
             player.sendMessage(message);
             if (notice.kind === "CENTER_INVITATION") showScreenNotice(player, message);
@@ -19636,7 +19837,7 @@ function installFinancialGameplay(platform) {
       console.warn(`[ECONOMY_FINANCE] Service held: ${String(error)}`);
     }
   }, 20);
-  state2.stop.push(() => system11.clearRun(interval));
+  state2.stop.push(() => system12.clearRun(interval));
 }
 function setFinancialCombatPort(port2, classify) {
   if (!installed2) return;
@@ -19650,7 +19851,7 @@ function financialError(player, error) {
   if (player.isValid) player.sendMessage(`\xA7c[Bank] ${error instanceof Error ? error.message : String(error)}`);
 }
 function leaveArenaPractice(state2, player, account2) {
-  if (!player.isValid || !world15.getAllPlayers().some((p) => p === player) || state2.platform.account(player) !== account2) throw Error("Practice exit session changed");
+  if (!player.isValid || !world16.getAllPlayers().some((p) => p === player) || state2.platform.account(player) !== account2) throw Error("Practice exit session changed");
   const match = state2.combat.matches().find((m) => m.matchId === state2.combat.profile(account2).arenaMatch);
   if (match) {
     if (match.kind !== "CASUAL" && match.kind !== "FFA") throw Error("A ranked match cannot use the safe practice exit");
@@ -19666,7 +19867,7 @@ function leaveArenaPractice(state2, player, account2) {
     player.sendMessage("\xA7a[Colosseum] Waiting queue cancelled. Any reserved stake is refunded.");
   }
 }
-async function handleFinancialCommand(player, command) {
+async function handleFinancialCommand(player, command, atService = () => true) {
   const cmd = command.toLowerCase().trim();
   if (!["!daily", "!lottery", "!mega", "!bounty", "!bounties", "!arena", "!colosseum", "!leavepractice", "!slayer", "!glory", "!treasury", "!auction", "!auctionclaims", "!team", "!teams", "!crowns", "!teamcache"].includes(cmd)) return false;
   const state2 = installed2;
@@ -19737,14 +19938,20 @@ async function handleFinancialCommand(player, command) {
     }
     if (cmd === "!mega") {
       const round = state2.lottery.mega(), sequence2 = state2.gateway.nextSequence(`mega:${account2}`);
+      if (!round || round.status !== "OPEN") {
+        const status = round?.status === "DRAWN" ? "This draw has finished. Check your bank account for winnings." : round?.status === "CANCELLED" ? "This round closed without enough players. Refunds go to the original buyers." : "Ticket sales are closed. Check back for the next funded Saturday draw.";
+        await new ActionFormData6().title("Saturday Mega Lottery").body(status).button("Back").show(player);
+        return true;
+      }
       await openMegaLotteryMenu(player, {
         roundState: round,
         userTickets: round?.accountTicketCounts[account2] ?? 0,
         playerBalance: state2.platform.engine.getAccount(account2).coins,
         onBuyTickets: async (count2) => {
           try {
-            if (!validPlayer(state2, player, account2)) throw Error("Bank/player state changed");
+            if (!atService() || !validPlayer(state2, player, account2)) throw Error("Bank/player state changed");
             const token2 = SessionManager.token(player), current = state2.lottery.mega(), balance = state2.platform.engine.getAccount(account2).coins;
+            if (balance < count2 * 10) throw Error("Not enough available coins for these entries");
             if (!round || !current || current.roundId !== round.roundId || current.accountTicketCounts[account2] !== round.accountTicketCounts[account2]) throw Error("Mega round or your entries changed. Reopen the lottery");
             const review = await new MessageFormData5().title("Confirm Mega entries").body(`Round: ${current.roundId}
 Draw: Saturday 22:00 Chicago
@@ -19755,7 +19962,7 @@ Balance after purchase: ${balance - count2 * 10} coins
 Payment automatically registers these entries. No physical ticket or second enrollment is needed. If quorum fails, the full ticket cost is refunded.`).button1("Pay and enter").button2("Cancel").show(player);
             if (review.canceled || review.selection !== 0) return { success: false, error: "Purchase cancelled; no coins paid." };
             const latest = state2.lottery.mega();
-            if (!validPlayer(state2, player, account2) || !SessionManager.isCurrent(player, token2) || !latest || latest.roundId !== current.roundId || latest.accountTicketCounts[account2] !== current.accountTicketCounts[account2] || state2.platform.engine.getAccount(account2).coins !== balance) throw Error("Mega round, balance, entries or session changed. Reopen to review");
+            if (!atService() || !validPlayer(state2, player, account2) || !SessionManager.isCurrent(player, token2) || !latest || latest.roundId !== current.roundId || latest.accountTicketCounts[account2] !== current.accountTicketCounts[account2] || state2.platform.engine.getAccount(account2).coins !== balance) throw Error("Mega round, balance, entries or session changed. Reopen to review");
             state2.lottery.buyMega(account2, count2, sequence2, Date.now());
             return { success: true };
           } catch (error) {
@@ -19770,26 +19977,35 @@ Payment automatically registers these entries. No physical ticket or second enro
     try {
       if (cmd === "!daily" || cmd === "!lottery") {
         const bought = state2.lottery.dailyTicketsToday(account2, Date.now()), sequence2 = state2.gateway.nextSequence(`daily:${account2}`), round = state2.lottery.daily(Date.now());
-        const form = new ActionFormData6().title("Daily Lottery").body(`Funded prize: ${state2.platform.engine.getLedger().monetary.lotteryPotCoins}/100 coins
-5 coins per ticket; maximum5 per Chicago day. Today: ${bought}/5.
-Needs2 distinct buyers; entries carry over until drawn. Saturday closed.
-Next draw: ${new Date(round.nextDraw).toISOString()} (22:00 Chicago)`);
-        for (let count2 = 1; count2 <= 5 - bought; count2++) form.button(`${count2} ticket${count2 === 1 ? "" : "s"} \u2014 ${count2 * 5} coins`);
+        const civil = utcEpochToChicagoCivil(Date.now()), saturday = dayOfWeek(civil.year, civil.month, civil.day) === 6;
+        const balance = state2.platform.engine.getAccount(account2).coins;
+        const limit = saturday ? 0 : Math.max(0, Math.min(5 - bought, Math.floor(balance / 5)));
+        const entries = round.tickets.find((entry) => entry.accountId === account2)?.tickets ?? 0;
+        const form = new ActionFormData6().title("Daily Lottery").body(
+          `\xA76${state2.platform.engine.getLedger().monetary.lotteryPotCoins} coins in the draw\xA7r
+Next draw \xB7 ${chicagoTime(round.nextDraw)}
+
+Your entries \xB7 ${entries} in this round
+Bought today \xB7 ${bought}/5     Balance \xB7 ${balance} coins
+
+` + (saturday ? "Daily sales reopen Sunday. Saturday is the Mega draw." : bought >= 5 ? "You have all five tickets for today." : limit === 0 ? "One entry costs 5 coins. Add funds at the bank." : "Choose your entries. The next screen shows your total.") + "\nTwo different players must enter for a draw. Your entries carry over."
+        );
+        for (let count2 = 1; count2 <= limit; count2++) form.button(`${count2} ticket${count2 === 1 ? "" : "s"} \xB7 ${count2 * 5} coins`, "textures/items/paper");
         form.button("Close");
         const choice = await form.show(player);
-        if (!choice.canceled && choice.selection !== void 0 && choice.selection >= 0 && choice.selection < 5 - bought && validPlayer(state2, player, account2) && SessionManager.isCurrent(player, financialToken)) {
-          const count2 = choice.selection + 1, cost = count2 * 5, balance = state2.platform.engine.getAccount(account2).coins, token2 = SessionManager.token(player), day = utcEpochToChicagoCivil(Date.now()).dateKey;
-          if (balance < cost) throw Error("Not enough available coins for these tickets");
+        if (!choice.canceled && choice.selection !== void 0 && choice.selection >= 0 && choice.selection < limit && atService() && validPlayer(state2, player, account2) && SessionManager.isCurrent(player, financialToken)) {
+          const count2 = choice.selection + 1, cost = count2 * 5, balance2 = state2.platform.engine.getAccount(account2).coins, token2 = SessionManager.token(player), day = utcEpochToChicagoCivil(Date.now()).dateKey;
+          if (balance2 < cost) throw Error("Not enough available coins for these tickets");
           const review = await new MessageFormData5().title("Confirm Daily entries").body(`Round: ${round.round}
-Draw: ${new Date(round.nextDraw).toISOString()} (22:00 Chicago)
+Draw: ${chicagoTime(round.nextDraw)}
 Tickets: ${count2}
 Cost: ${cost} coins
-Balance after purchase: ${balance - cost} coins
+Balance after purchase: ${balance2 - cost} coins
 
 Payment automatically registers your entries. No physical ticket or second enrollment is needed. Entries carry over until an eligible draw.`).button1("Pay and enter").button2("Cancel").show(player);
           if (review.canceled || review.selection !== 0) return true;
           const latest = state2.lottery.daily(Date.now());
-          if (!validPlayer(state2, player, account2) || !SessionManager.isCurrent(player, token2) || latest.round !== round.round || latest.nextDraw !== round.nextDraw || utcEpochToChicagoCivil(Date.now()).dateKey !== day || state2.lottery.dailyTicketsToday(account2, Date.now()) !== bought || state2.platform.engine.getAccount(account2).coins !== balance) throw Error("Daily round, balance, entries or session changed. Reopen to review");
+          if (!atService() || !validPlayer(state2, player, account2) || !SessionManager.isCurrent(player, token2) || latest.round !== round.round || latest.nextDraw !== round.nextDraw || utcEpochToChicagoCivil(Date.now()).dateKey !== day || state2.lottery.dailyTicketsToday(account2, Date.now()) !== bought || state2.platform.engine.getAccount(account2).coins !== balance2) throw Error("Daily round, balance, entries or session changed. Reopen to review");
           const receipt = state2.lottery.buyDaily(account2, count2, sequence2, Date.now());
           player.sendMessage(`\xA7a[Daily] Receipt \u2014 round ${receipt.round}: ${receipt.cost} coins paid; ${count2} entries registered automatically; ${receipt.tickets}/5 tickets today. Balance: ${state2.platform.engine.getAccount(account2).coins} coins.`);
         }
@@ -19831,8 +20047,8 @@ Payment automatically registers your entries. No physical ticket or second enrol
 async function bountyMenu(state2, player, account2) {
   const token2 = SessionManager.token(player), valid2 = () => validPlayer(state2, player, account2) && SessionManager.isCurrent(player, token2);
   const bounties = state2.combat.bounties(), now2 = Date.now(), form = new ActionFormData6().title("Bounties").body("Accept a target hunt, post a funded PvP contract, or manage your contributions. Item Requests and Jobs are separate services. Select a target to review its actual saved reward and expiry.");
-  for (const bounty of bounties) form.button(`${name(state2, bounty.target)} \xB7 ${bountyRow(bounty, now2, state2.combat.isWanted(bounty.target, now2), state2.combat.newTermsVersion)}`);
   form.button("Post bounty");
+  for (const bounty of bounties) form.button(`${name(state2, bounty.target)} \xB7 ${bountyRow(bounty, now2, state2.combat.isWanted(bounty.target, now2), state2.combat.newTermsVersion)}`);
   form.button("Cancel my contribution");
   form.button("My trophies");
   form.button("Hall of Fame");
@@ -19844,12 +20060,12 @@ async function bountyMenu(state2, player, account2) {
     await new ActionFormData6().title("Bounty Rules & Fees").body(bountyRules(state2.combat.newTermsVersion)).button("Close").show(player);
     return;
   }
-  if (choice.selection >= 0 && choice.selection < bounties.length) {
-    const target = bounties[choice.selection].target, sequence2 = state2.gateway.nextSequence(`hunt:${account2}`);
-    const menu = await new ActionFormData6().title(`Hunt ${name(state2, target)}`).body(bountyDetails(bounties[choice.selection]) + "\n\nAccepting this hunt costs 2 coins and includes a target-bound compass. Only accepted hunters may initiate this target hunt. Review Rules & Fees for the server\u2019s current hunting pause.").button("Accept hunt & receive compass \u2014 2 coins").button("Close").show(player);
+  if (choice.selection > 0 && choice.selection <= bounties.length) {
+    const target = bounties[choice.selection - 1].target, sequence2 = state2.gateway.nextSequence(`hunt:${account2}`);
+    const menu = await new ActionFormData6().title(`Hunt ${name(state2, target)}`).body(bountyDetails(bounties[choice.selection - 1]) + "\n\nAccepting this hunt costs 2 coins and includes a target-bound compass. Only accepted hunters may initiate this target hunt. Review Rules & Fees for the server\u2019s current hunting pause.").button("Accept hunt & receive compass \u2014 2 coins").button("Close").show(player);
     if (menu.canceled || !valid2()) return;
     if (menu.selection === 0) {
-      if (JSON.stringify(state2.combat.bounties().find((row) => row.target === target)) !== JSON.stringify(bounties[choice.selection])) throw Error("This bounty changed; reopen it before accepting");
+      if (JSON.stringify(state2.combat.bounties().find((row) => row.target === target)) !== JSON.stringify(bounties[choice.selection - 1])) throw Error("This bounty changed; reopen it before accepting");
       const inv = player.getComponent("minecraft:inventory") ?? player.getComponent("inventory");
       const targetBounty = bounties.find((b) => b.target === target);
       const episode = targetBounty?.episode ?? 1;
@@ -19878,9 +20094,12 @@ async function bountyMenu(state2, player, account2) {
     }
     return;
   }
-  if (choice.selection === bounties.length) {
+  if (choice.selection === 0) {
     const accounts = [...state2.platform.engine.getLedger().accounts.values()].filter((a) => a.accountId !== account2).slice(0, 256);
-    if (!accounts.length) return;
+    if (!accounts.length) {
+      player.sendMessage("No other registered players are available for a bounty yet.");
+      return;
+    }
     const sequence2 = state2.gateway.nextSequence(`bounty:${account2}`);
     const response = await new ModalFormData4().title("Post bounty").dropdown("Registered target", accounts.map((a) => a.displayName), { defaultValueIndex: 0 }).dropdown("Principal plus 10% posting fee", ["10 + 1", "20 + 2", "30 + 3", "40 + 4", "50 + 5"], { defaultValueIndex: 0 }).show(player);
     if (response.canceled || !response.formValues || !valid2()) return;
@@ -20023,7 +20242,7 @@ var CivicBoardLabelController = class {
       if (!fixture) continue;
       const viewers = players.filter((player) => player.isValid && contains(zone2, player.dimension.id, player.location) && Math.hypot(player.location.x - fixture.x, player.location.y - fixture.y, player.location.z - fixture.z) <= 16);
       if (!viewers.length) continue;
-      const dimension = world16.getDimension(zone2.dimension);
+      const dimension = world17.getDimension(zone2.dimension);
       if (dimension.getBlock(fixture)?.typeId !== fixture.typeId) continue;
       const bounties = state2?.combat.bounties() ?? [], rows = bounties.slice(0, 3).map((bounty) => `${clean3(state2.platform.engine.getAccount(bounty.target)?.displayName ?? "Player")} \xB7 ${bountyRow(bounty, now2, state2.combat.isWanted(bounty.target, now2), state2.combat.newTermsVersion)}`);
       const text = [`${BOARD_ICONS.bounty} BOUNTIES`, "PvP contracts", ...rows, ...rows.length ? [] : [state2 ? "No targets currently listed" : "Open for current targets"], "Tap for targets, rewards, expiry & Rules / Fees"].join("\n");
@@ -20036,7 +20255,7 @@ var CivicBoardLabelController = class {
         shape.color = { red: 1, green: 1, blue: 1, alpha: 1 };
         shape.depthTest = true;
         shape.backgroundColorOverride = { red: 0, green: 0, blue: 0, alpha: 0 };
-        world16.primitiveShapesManager.addText(shape, dimension);
+        world17.primitiveShapesManager.addText(shape, dimension);
         this.shapes.set(key4, shape);
       } else if (shape.text !== text) shape.setText(text);
       shape.visibleTo = [...viewers];
@@ -20056,9 +20275,9 @@ function installCivicBoardLabels() {
   if (installed3) return;
   installed3 = true;
   const controller = new CivicBoardLabelController();
-  system12.runInterval(() => {
+  system13.runInterval(() => {
     try {
-      controller.refresh(world16.getAllPlayers());
+      controller.refresh(world17.getAllPlayers());
     } catch (error) {
       controller.clear();
       console.warn(`[CIVIC_BOARD_LABELS] ${String(error)}`);
@@ -20067,7 +20286,7 @@ function installCivicBoardLabels() {
 }
 
 // src/runtime/arena_height_move.ts
-import { world as world20, system as system14, ScriptEventSource as ScriptEventSource5, PlayerPermissionLevel as PlayerPermissionLevel5, BlockPermutation as BlockPermutation4, StructureSaveMode } from "@minecraft/server";
+import { world as world21, system as system15, ScriptEventSource as ScriptEventSource5, PlayerPermissionLevel as PlayerPermissionLevel5, BlockPermutation as BlockPermutation4, StructureSaveMode } from "@minecraft/server";
 
 // src/core/arena_relocation.ts
 function validPlacement(value) {
@@ -20428,7 +20647,7 @@ function arenaPlacementGeometry(placement2) {
 }
 
 // src/runtime/civic_structures.ts
-import { world as world17 } from "@minecraft/server";
+import { world as world18 } from "@minecraft/server";
 
 // src/runtime/civic_catalog.ts
 var CIVIC_CATALOG = {
@@ -21202,7 +21421,7 @@ function civicPlacementZone(p) {
   return zone2;
 }
 function verifyCivicPlacement(p) {
-  const profile2 = civicProfile(p.kind), [w, , l] = profile2.dimensions, dimension = world17.getDimension("minecraft:overworld");
+  const profile2 = civicProfile(p.kind), [w, , l] = profile2.dimensions, dimension = world18.getDimension("minecraft:overworld");
   for (const a of [...profile2.anchors, ...profile2.fixtures]) {
     const point2 = civicTransform(a, p.origin, p.rotation, w, l);
     if (dimension.getBlock(point2)?.typeId !== a.typeId) throw Error(`Structure landmark missing at ${point2.x},${point2.y},${point2.z}`);
@@ -21220,14 +21439,14 @@ function verifyCivicPlacement(p) {
 }
 
 // src/runtime/civic_placement_claims.ts
-import { world as world18, system as system13, ScriptEventSource as ScriptEventSource4 } from "@minecraft/server";
+import { world as world19, system as system14, ScriptEventSource as ScriptEventSource4 } from "@minecraft/server";
 var installed4 = false;
 var pending = /* @__PURE__ */ new Map();
 function requireCivicClaimClearance(zone2, relocateArenaFrom) {
   if (pending.size) throw Error("Another placement claim check is already running");
   if (!installed4) {
     installed4 = true;
-    system13.afterEvents.scriptEventReceive.subscribe((event) => {
+    system14.afterEvents.scriptEventReceive.subscribe((event) => {
       if (event.id !== "economy:civic_placement_check_ack" || event.sourceType !== ScriptEventSource4.Server || event.sourceEntity || event.sourceBlock || event.message.length > 2e3) return;
       try {
         const data = JSON.parse(event.message), entry = pending.get(data.requestId);
@@ -21240,15 +21459,15 @@ function requireCivicClaimClearance(zone2, relocateArenaFrom) {
   const requestId = `placement_${Date.now()}_${Math.floor(Math.random() * 1e6)}`;
   const bounds = JSON.stringify({ dimension: zone2.dimension, min: zone2.min, max: zone2.max });
   return new Promise((resolve, reject) => {
-    const timeout = system13.runTimeout(() => finish("Land Claim placement check timed out; no structure was placed"), 100);
+    const timeout = system14.runTimeout(() => finish("Land Claim placement check timed out; no structure was placed"), 100);
     const finish = (error) => {
       if (!pending.delete(requestId)) return;
-      system13.clearRun(timeout);
+      system14.clearRun(timeout);
       error ? reject(Error(error)) : resolve();
     };
     pending.set(requestId, { bounds, finish });
     try {
-      world18.getDimension("minecraft:overworld").runCommand("scriptevent economy:civic_placement_check " + JSON.stringify({ version: 1, requestId, bounds, ...relocateArenaFrom ? { relocateArenaFrom } : {} }));
+      world19.getDimension("minecraft:overworld").runCommand("scriptevent economy:civic_placement_check " + JSON.stringify({ version: 1, requestId, bounds, ...relocateArenaFrom ? { relocateArenaFrom } : {} }));
     } catch (error) {
       finish(String(error));
     }
@@ -21256,15 +21475,15 @@ function requireCivicClaimClearance(zone2, relocateArenaFrom) {
 }
 
 // src/runtime/arena_relocation_state.ts
-import { world as world19 } from "@minecraft/server";
+import { world as world20 } from "@minecraft/server";
 var ARENA_MOVE_KEY = "bedrock_econ:arena_height_move_v1";
 var ARENA_PROCESS_NONCE = `arena_boot_${Date.now().toString(36)}_${Math.random().toString(36).slice(2)}`;
 function arenaRelocationBlocksRuntime() {
   try {
-    const raw = world19.getDynamicProperty(ARENA_MOVE_KEY);
+    const raw = world20.getDynamicProperty(ARENA_MOVE_KEY);
     if (raw === void 0) return false;
     const record = JSON.parse(String(raw));
-    return record.version !== 1 || record.phase !== "RESTART_REQUIRED" || record.bootNonce === ARENA_PROCESS_NONCE || typeof record.targetConfigurationSignature !== "string" || world19.getDynamicProperty("bedrock_econ:combat_zone") !== record.targetConfigurationSignature;
+    return record.version !== 1 || record.phase !== "RESTART_REQUIRED" || record.bootNonce === ARENA_PROCESS_NONCE || typeof record.targetConfigurationSignature !== "string" || world20.getDynamicProperty("bedrock_econ:combat_zone") !== record.targetConfigurationSignature;
   } catch {
     return true;
   }
@@ -21272,7 +21491,7 @@ function arenaRelocationBlocksRuntime() {
 
 // src/runtime/arena_height_move.ts
 var BACKUP_PROOF = "bedrock_econ:arena_move_paired_backup_v1";
-var wait2 = () => new Promise((resolve) => system14.runTimeout(resolve, 1));
+var wait2 = () => new Promise((resolve) => system15.runTimeout(resolve, 1));
 var configKey = "bedrock_econ:combat_zone";
 var config = (placement2) => {
   const geometry = arenaPlacementGeometry(placement2);
@@ -21291,7 +21510,7 @@ function placement(value) {
   return { version: 1, dimension: "minecraft:overworld", ...value };
 }
 function arenaHeightMoveRecord() {
-  const raw = world20.getDynamicProperty(ARENA_MOVE_KEY);
+  const raw = world21.getDynamicProperty(ARENA_MOVE_KEY);
   if (raw === void 0) return;
   const value = JSON.parse(String(raw));
   if (value.version !== 1 || typeof value.id !== "string" || !value.preview || !["BACKUP", "PLACING", "CLEANUP", "PUBLISHING", "RESTART_REQUIRED", "HELD"].includes(value.phase)) throw Error("Arena move journal needs review");
@@ -21300,7 +21519,7 @@ function arenaHeightMoveRecord() {
     if (!Number.isSafeInteger(manifest.total) || manifest.total < 0 || manifest.total > 43 * 43 * 16 || !Array.isArray(manifest.digests) || manifest.digests.length !== Math.ceil(manifest.total / 64)) throw Error("Arena cleanup manifest is invalid");
     const cleanup = [];
     for (let i = 0; i < manifest.digests.length; i++) {
-      const chunk = world20.getDynamicProperty(`${ARENA_MOVE_KEY}:${value.id}:${i}`);
+      const chunk = world21.getDynamicProperty(`${ARENA_MOVE_KEY}:${value.id}:${i}`);
       if (typeof chunk !== "string" || computeChecksum3(chunk) !== manifest.digests[i]) throw Error("Arena cleanup journal shard is missing or changed");
       const rows = JSON.parse(chunk);
       if (!Array.isArray(rows) || rows.length > 64) throw Error("Invalid arena cleanup shard");
@@ -21312,7 +21531,7 @@ function arenaHeightMoveRecord() {
   return value;
 }
 function savedArenaPlacement() {
-  const zone2 = civicZones().find((row) => row.kind === "arena"), raw = world20.getDynamicProperty(configKey);
+  const zone2 = civicZones().find((row) => row.kind === "arena"), raw = world21.getDynamicProperty(configKey);
   if (!zone2 || typeof raw !== "string") throw Error("Register the existing exact arena geometry before changing its height");
   const saved = JSON.parse(raw);
   for (const rotation of [0, 90, 180, 270]) {
@@ -21332,15 +21551,15 @@ function assertArenaMoveIdle(platform) {
   for (const recovery of ledger.recoveries.values()) if (["PENDING", "BLOCKED"].includes(recovery.status) && /arena|practice|respawn/i.test(JSON.stringify(recovery))) throw Error("Resolve saved arena custody before relocation");
 }
 function actors(preview) {
-  const min = { ...preview.from.origin, y: Math.min(preview.from.origin.y, preview.to.origin.y) }, max = { x: min.x + 42, y: Math.max(preview.from.origin.y, preview.to.origin.y) + 23, z: min.z + 42 }, dimension = world20.getDimension("minecraft:overworld");
+  const min = { ...preview.from.origin, y: Math.min(preview.from.origin.y, preview.to.origin.y) }, max = { x: min.x + 42, y: Math.max(preview.from.origin.y, preview.to.origin.y) + 23, z: min.z + 42 }, dimension = world21.getDimension("minecraft:overworld");
   const present = dimension.getEntities({ location: min, volume: { x: 43, y: max.y - min.y + 1, z: 43 } }).filter((entity2) => entity2.isValid);
   if (present.length) throw Error(`Everyone, loose items, decorations and other entities must leave the complete arena move volume: ${present.slice(0, 6).map((entity2) => entity2.typeId).join(", ")}`);
-  for (const player of world20.getAllPlayers()) if (player.isValid && player.dimension.id === dimension.id && player.location.x >= min.x && player.location.x < max.x + 1 && player.location.z >= min.z && player.location.z < max.z + 1 && player.location.y >= min.y && player.location.y < max.y + 1) throw Error("Players must leave both old and new arena heights");
+  for (const player of world21.getAllPlayers()) if (player.isValid && player.dimension.id === dimension.id && player.location.x >= min.x && player.location.x < max.x + 1 && player.location.z >= min.z && player.location.z < max.z + 1 && player.location.y >= min.y && player.location.y < max.y + 1) throw Error("Players must leave both old and new arena heights");
 }
 async function survey(preview, guard, cleanup, details) {
-  const source = world20.structureManager.get("economy:arena_colosseum");
+  const source = world21.structureManager.get("economy:arena_colosseum");
   if (!source || source.size.x !== 43 || source.size.y !== 24 || source.size.z !== 43) throw Error("Reviewed arena asset is unavailable");
-  const dimension = world20.getDimension("minecraft:overworld"), from = preview.from.origin, to = preview.to.origin, minY = Math.min(from.y, to.y), maxY = Math.max(from.y, to.y) + 23, rows = [];
+  const dimension = world21.getDimension("minecraft:overworld"), from = preview.from.origin, to = preview.to.origin, minY = Math.min(from.y, to.y), maxY = Math.max(from.y, to.y) + 23, rows = [];
   let count2 = 0;
   for (let x = 0; x < 43; x++) for (let z = 0; z < 43; z++) for (let y = minY; y <= maxY; y++) {
     const point2 = { x: from.x + x, y, z: from.z + z }, block = dimension.getBlock(point2);
@@ -21366,15 +21585,15 @@ async function previewArenaHeight(player, platform, groundY, allowed = () => tru
   if (!Number.isSafeInteger(groundY)) throw Error("Use whole-number intended entrance height");
   const from = savedArenaPlacement(), to = { ...from, origin: { ...from.origin, y: groundY - ARENA_PROFILE.floorY } };
   if (Math.abs(to.origin.y - from.origin.y) > 16 || to.origin.y === from.origin.y || to.origin.y < -64 || to.origin.y + 23 > 319) throw Error("Choose a changed entrance height within16blocks and world limits");
-  const preview = { version: 1, from: { origin: from.origin, rotation: from.rotation, sourceSha256: from.sourceSha256 }, to: { origin: to.origin, rotation: to.rotation, sourceSha256: to.sourceSha256 }, geometrySignature: String(world20.getDynamicProperty(configKey)), worldSignature: "preview", cleanup: [] };
+  const preview = { version: 1, from: { origin: from.origin, rotation: from.rotation, sourceSha256: from.sourceSha256 }, to: { origin: to.origin, rotation: to.rotation, sourceSha256: to.sourceSha256 }, geometrySignature: String(world21.getDynamicProperty(configKey)), worldSignature: "preview", cleanup: [] };
   const guard = () => {
     if (!allowed() || !player.isValid || player.playerPermissionLevel !== PlayerPermissionLevel5.Operator || player.dimension.id !== "minecraft:overworld") throw Error("Operator access changed");
     assertArenaMoveIdle(platform);
     actors(preview);
-    if (world20.getDynamicProperty(configKey) !== preview.geometrySignature) throw Error("Saved arena geometry changed");
+    if (world21.getDynamicProperty(configKey) !== preview.geometrySignature) throw Error("Saved arena geometry changed");
   };
   guard();
-  const dimension = world20.getDimension("minecraft:overworld"), ground = to.origin.y + ARENA_PROFILE.floorY;
+  const dimension = world21.getDimension("minecraft:overworld"), ground = to.origin.y + ARENA_PROFILE.floorY;
   for (const [x, z] of [[from.origin.x - 1, from.origin.z - 1], [from.origin.x + 43, from.origin.z - 1], [from.origin.x - 1, from.origin.z + 43], [from.origin.x + 43, from.origin.z + 43], [from.origin.x + 21, from.origin.z - 1], [from.origin.x + 21, from.origin.z + 43]]) {
     const support = dimension.getBlock({ x, y: ground - 1, z });
     if (!support?.isSolid || !["minecraft:grass_block", "minecraft:dirt", "minecraft:stone", "minecraft:gravel", "minecraft:sand"].includes(support.typeId) || !dimension.getBlock({ x, y: ground, z })?.isAir || !dimension.getBlock({ x, y: ground + 1, z })?.isAir) throw Error("Intended entrance height does not match the loaded natural ground beside the arena");
@@ -21390,12 +21609,12 @@ async function previewArenaHeight(player, platform, groundY, allowed = () => tru
 }
 function createArenaHeightMovePort(player, platform, preview, allowed = () => true) {
   if (platform.isNativeArenaHeightMoveQualified?.() !== true) throw Error("Current-source backed arena move and restart recovery must pass native qualification before relocation");
-  const dimension = world20.getDimension("minecraft:overworld");
+  const dimension = world21.getDimension("minecraft:overworld");
   const guard = () => {
     if (!allowed() || !player.isValid || player.playerPermissionLevel !== PlayerPermissionLevel5.Operator || player.dimension.id !== dimension.id) throw Error("Operator session changed");
     assertArenaMoveIdle(platform);
     actors(preview);
-    if (world20.getDynamicProperty(configKey) !== preview.geometrySignature) throw Error("Saved arena geometry changed");
+    if (world21.getDynamicProperty(configKey) !== preview.geometrySignature) throw Error("Saved arena geometry changed");
   };
   let cleanupManifest;
   const detachedOriginals = /* @__PURE__ */ new Set();
@@ -21405,18 +21624,18 @@ function createArenaHeightMovePort(player, platform, preview, allowed = () => tr
       if (chunks.some((chunk) => chunk.length > 29e3)) throw Error("Arena cleanup evidence exceeds a bounded shard");
       cleanupManifest = { total: record.preview.cleanup.length, digests: chunks.map(computeChecksum3) };
       const initial = { ...record, preview: { ...record.preview, cleanup: [] }, cleanupManifest, bootNonce: ARENA_PROCESS_NONCE };
-      world20.setDynamicProperty(ARENA_MOVE_KEY, JSON.stringify(initial));
+      world21.setDynamicProperty(ARENA_MOVE_KEY, JSON.stringify(initial));
       for (let i = 0; i < chunks.length; i++) {
         const key4 = `${ARENA_MOVE_KEY}:${record.id}:${i}`;
-        world20.setDynamicProperty(key4, chunks[i]);
-        if (world20.getDynamicProperty(key4) !== chunks[i]) throw Error("Arena cleanup shard save unverified");
+        world21.setDynamicProperty(key4, chunks[i]);
+        if (world21.getDynamicProperty(key4) !== chunks[i]) throw Error("Arena cleanup shard save unverified");
       }
     }
-    const value = { ...record, preview: { ...record.preview, cleanup: [] }, cleanupManifest, bootNonce: ARENA_PROCESS_NONCE, ...record.phase === "RESTART_REQUIRED" ? { targetConfigurationSignature: String(world20.getDynamicProperty(configKey)) } : {} };
+    const value = { ...record, preview: { ...record.preview, cleanup: [] }, cleanupManifest, bootNonce: ARENA_PROCESS_NONCE, ...record.phase === "RESTART_REQUIRED" ? { targetConfigurationSignature: String(world21.getDynamicProperty(configKey)) } : {} };
     const encoded = JSON.stringify(value);
     if (encoded.length > 3e4) throw Error("Arena cleanup header exceeds bounded storage");
-    world20.setDynamicProperty(ARENA_MOVE_KEY, encoded);
-    if (world20.getDynamicProperty(ARENA_MOVE_KEY) !== encoded) throw Error("Arena move journal readback failed");
+    world21.setDynamicProperty(ARENA_MOVE_KEY, encoded);
+    if (world21.getDynamicProperty(ARENA_MOVE_KEY) !== encoded) throw Error("Arena move journal readback failed");
   };
   const port2 = {
     guard: () => guard(),
@@ -21424,7 +21643,7 @@ function createArenaHeightMovePort(player, platform, preview, allowed = () => tr
     load: () => arenaHeightMoveRecord(),
     save: write,
     pairedBackup: () => {
-      const raw = world20.getDynamicProperty(BACKUP_PROOF);
+      const raw = world21.getDynamicProperty(BACKUP_PROOF);
       if (typeof raw !== "string") throw Error("Prepare and verify the stopped paired world+packs backup on the host first");
       const proof2 = JSON.parse(raw);
       if (proof2.version !== 1 || proof2.previewSignature !== computeChecksum3(JSON.stringify(preview)) || proof2.expiresAt < Date.now() || proof2.expiresAt > Date.now() + 3e5 || !proof2.verified) throw Error("Paired backup proof is stale or belongs to a different preview");
@@ -21432,9 +21651,9 @@ function createArenaHeightMovePort(player, platform, preview, allowed = () => tr
     },
     createNativeBackup: async (record) => {
       const from = preview.from.origin, to = preview.to.origin, id2 = `economy:${record.id}`, union = `${id2}_union`;
-      world20.structureManager.createFromWorld(id2, dimension, from, { x: from.x + 42, y: from.y + 23, z: from.z + 42 }, { includeBlocks: true, includeEntities: false, saveMode: StructureSaveMode.World });
-      world20.structureManager.createFromWorld(union, dimension, { ...from, y: Math.min(from.y, to.y) }, { x: from.x + 42, y: Math.max(from.y, to.y) + 23, z: from.z + 42 }, { includeBlocks: true, includeEntities: false, saveMode: StructureSaveMode.World });
-      const source = world20.structureManager.get(id2), backup = world20.structureManager.get(union);
+      world21.structureManager.createFromWorld(id2, dimension, from, { x: from.x + 42, y: from.y + 23, z: from.z + 42 }, { includeBlocks: true, includeEntities: false, saveMode: StructureSaveMode.World });
+      world21.structureManager.createFromWorld(union, dimension, { ...from, y: Math.min(from.y, to.y) }, { x: from.x + 42, y: Math.max(from.y, to.y) + 23, z: from.z + 42 }, { includeBlocks: true, includeEntities: false, saveMode: StructureSaveMode.World });
+      const source = world21.structureManager.get(id2), backup = world21.structureManager.get(union);
       for (const [snapshot, origin] of [[source, from], [backup, { ...from, y: Math.min(from.y, to.y) }]]) {
         if (!snapshot) throw Error("Persistent arena backup missing");
         let written = 0;
@@ -21456,8 +21675,8 @@ function createArenaHeightMovePort(player, platform, preview, allowed = () => tr
         snapshot.saveToWorld();
       }
       if (!source) throw Error("Original arena source backup missing");
-      world20.structureManager.createFromWorld(`${id2}_placement`, dimension, from, { x: from.x + 42, y: from.y + 23, z: from.z + 42 }, { includeBlocks: true, includeEntities: false, saveMode: StructureSaveMode.World });
-      const moving = world20.structureManager.get(`${id2}_placement`);
+      world21.structureManager.createFromWorld(`${id2}_placement`, dimension, from, { x: from.x + 42, y: from.y + 23, z: from.z + 42 }, { includeBlocks: true, includeEntities: false, saveMode: StructureSaveMode.World });
+      const moving = world21.structureManager.get(`${id2}_placement`);
       if (!moving) throw Error("Independent moving snapshot missing");
       let stabilized = 0;
       for (let x = 0; x < 43; x++) for (let y = 0; y < 24; y++) for (let z = 0; z < 43; z++) {
@@ -21472,8 +21691,8 @@ function createArenaHeightMovePort(player, platform, preview, allowed = () => tr
         }
       }
       moving.saveToWorld();
-      world20.structureManager.createFromWorld(`${id2}_body`, dimension, from, { x: from.x + 42, y: from.y + 23, z: from.z + 42 }, { includeBlocks: true, includeEntities: false, saveMode: StructureSaveMode.World });
-      const body = world20.structureManager.get(`${id2}_body`);
+      world21.structureManager.createFromWorld(`${id2}_body`, dimension, from, { x: from.x + 42, y: from.y + 23, z: from.z + 42 }, { includeBlocks: true, includeEntities: false, saveMode: StructureSaveMode.World });
+      const body = world21.structureManager.get(`${id2}_body`);
       if (!body) throw Error("Independent body snapshot missing");
       let detail = 0;
       for (let y = 0; y < 24; y++) for (let x = 0; x < 43; x++) for (let z = 0; z < 43; z++) {
@@ -21483,7 +21702,7 @@ function createArenaHeightMovePort(player, platform, preview, allowed = () => tr
         if (value && arenaMoveDetachType(value.type.id)) {
           if (["minecraft:wall_banner", "minecraft:flower_pot"].includes(value.type.id)) {
             const point2 = { x: from.x + x, y: from.y + y, z: from.z + z };
-            world20.structureManager.createFromWorld(`${id2}_detail_${detail}`, dimension, point2, point2, { includeBlocks: true, includeEntities: false, saveMode: StructureSaveMode.World });
+            world21.structureManager.createFromWorld(`${id2}_detail_${detail}`, dimension, point2, point2, { includeBlocks: true, includeEntities: false, saveMode: StructureSaveMode.World });
           }
           body.setBlockPermutation(cell, BlockPermutation4.resolve("minecraft:air"), false);
           detail++;
@@ -21499,7 +21718,7 @@ function createArenaHeightMovePort(player, platform, preview, allowed = () => tr
       return id2;
     },
     placeOriginal: async (record) => {
-      const source = world20.structureManager.get(record.nativeBackup + "_placement"), original = world20.structureManager.get(record.nativeBackup);
+      const source = world21.structureManager.get(record.nativeBackup + "_placement"), original = world21.structureManager.get(record.nativeBackup);
       if (!source || !original) throw Error("Saved original structure backup is missing");
       const cells = [];
       for (let y = 23; y >= 0; y--) for (let x = 0; x < 43; x++) for (let z = 0; z < 43; z++) {
@@ -21524,9 +21743,9 @@ function createArenaHeightMovePort(player, platform, preview, allowed = () => tr
           guard();
         }
       }
-      const body = world20.structureManager.get(record.nativeBackup + "_body");
+      const body = world21.structureManager.get(record.nativeBackup + "_body");
       if (!body) throw Error("Backed arena body missing");
-      world20.structureManager.place(body, dimension, preview.to.origin, { includeBlocks: true, includeEntities: false, integrity: 1 });
+      world21.structureManager.place(body, dimension, preview.to.origin, { includeBlocks: true, includeEntities: false, integrity: 1 });
       await wait2();
       guard();
       let detail = 0;
@@ -21542,9 +21761,9 @@ function createArenaHeightMovePort(player, platform, preview, allowed = () => tr
           write(record);
           guard();
           if (["minecraft:wall_banner", "minecraft:flower_pot"].includes(value.type.id)) {
-            const snapshot = world20.structureManager.get(`${record.nativeBackup}_detail_${backupIndex}`);
+            const snapshot = world21.structureManager.get(`${record.nativeBackup}_detail_${backupIndex}`);
             if (!snapshot) throw Error("Exact native detail backup missing");
-            world20.structureManager.place(snapshot, dimension, point2, { includeBlocks: true, includeEntities: false, integrity: 1 });
+            world21.structureManager.place(snapshot, dimension, point2, { includeBlocks: true, includeEntities: false, integrity: 1 });
           } else {
             const block = dimension.getBlock(point2);
             if (!block) throw Error("Arena detail chunk unloaded");
@@ -21563,7 +21782,7 @@ function createArenaHeightMovePort(player, platform, preview, allowed = () => tr
       await wait2();
     },
     verifyTarget: async (record) => {
-      const source = world20.structureManager.get(record.nativeBackup + "_placement");
+      const source = world21.structureManager.get(record.nativeBackup + "_placement");
       if (!source) throw Error("Original native backup is missing during target verification");
       let checked = 0;
       for (let x = 0; x < 43; x++) for (let y = 0; y < 24; y++) for (let z = 0; z < 43; z++) {
@@ -21594,8 +21813,8 @@ function createArenaHeightMovePort(player, platform, preview, allowed = () => tr
       saveCivicZone(zone2);
       await waitForCivicRegistration(zone2);
       const encoded = JSON.stringify(config(placement(preview.to)));
-      world20.setDynamicProperty(configKey, encoded);
-      if (world20.getDynamicProperty(configKey) !== encoded) throw Error("New arena geometry publication is unverified");
+      world21.setDynamicProperty(configKey, encoded);
+      if (world21.getDynamicProperty(configKey) !== encoded) throw Error("New arena geometry publication is unverified");
     },
     yield: wait2
   };
@@ -21609,11 +21828,11 @@ function requestArenaHeightBackup(player, platform, preview) {
   if (!player.isValid || player.playerPermissionLevel !== PlayerPermissionLevel5.Operator) throw Error("Operator permission required");
   assertArenaMoveIdle(platform);
   actors(preview);
-  if (world20.getDynamicProperty(configKey) !== preview.geometrySignature || arenaHeightMoveRecord()) throw Error("Arena state changed; reopen its preview");
+  if (world21.getDynamicProperty(configKey) !== preview.geometrySignature || arenaHeightMoveRecord()) throw Error("Arena state changed; reopen its preview");
   const requestId = `arena_backup_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`, request = { version: 1, requestId, previewSignature: computeChecksum3(JSON.stringify(preview)), geometrySignature: preview.geometrySignature, worldSignature: preview.worldSignature, expiresAt: Date.now() + 3e5 };
   const encoded = JSON.stringify(request);
-  world20.setDynamicProperty(REQUEST, encoded);
-  if (world20.getDynamicProperty(REQUEST) !== encoded) throw Error("Backup request save unverified");
+  world21.setDynamicProperty(REQUEST, encoded);
+  if (world21.getDynamicProperty(REQUEST) !== encoded) throw Error("Backup request save unverified");
   console.warn(`[ARENA_MOVE_BACKUP_REQUEST]${encoded}`);
   return requestId;
 }
@@ -21623,7 +21842,7 @@ function installArenaHeightBackupBridge() {
   bridgeInstalled2 = true;
   const blockMoveEdit = (event) => {
     try {
-      const raw = world20.getDynamicProperty(ARENA_MOVE_KEY);
+      const raw = world21.getDynamicProperty(ARENA_MOVE_KEY);
       if (typeof raw !== "string" || !event.block) return;
       const saved = JSON.parse(raw), p = saved.preview;
       if (!p || saved.phase === "RESTART_REQUIRED" && saved.bootNonce !== ARENA_PROCESS_NONCE) return;
@@ -21632,18 +21851,18 @@ function installArenaHeightBackupBridge() {
     } catch {
     }
   };
-  world20.beforeEvents.playerPlaceBlock.subscribe(blockMoveEdit);
-  world20.beforeEvents.playerBreakBlock.subscribe(blockMoveEdit);
-  system14.afterEvents.scriptEventReceive.subscribe((event) => {
+  world21.beforeEvents.playerPlaceBlock.subscribe(blockMoveEdit);
+  world21.beforeEvents.playerBreakBlock.subscribe(blockMoveEdit);
+  system15.afterEvents.scriptEventReceive.subscribe((event) => {
     if (event.id !== "economy:arena_move_backup_ack" || event.sourceType !== ScriptEventSource5.Server || event.sourceEntity || event.sourceBlock || event.message.length > 3e3) return;
     try {
-      const reply = JSON.parse(event.message), raw = world20.getDynamicProperty(REQUEST);
+      const reply = JSON.parse(event.message), raw = world21.getDynamicProperty(REQUEST);
       if (typeof raw !== "string") throw Error("No saved backup request");
       const request = JSON.parse(raw);
       if (request.version !== 1 || request.expiresAt < Date.now() || reply.requestId !== request.requestId || reply.previewSignature !== request.previewSignature || typeof reply.id !== "string" || !reply.id || !/^[a-f0-9]{64}$/.test(reply.manifestSha256) || reply.verified !== true) throw Error("Backup acknowledgement differs from the current request");
       const proof2 = { version: 1, id: reply.id, manifestSha256: reply.manifestSha256, previewSignature: reply.previewSignature, expiresAt: request.expiresAt, verified: true }, encoded = JSON.stringify(proof2);
-      world20.setDynamicProperty(BACKUP_PROOF, encoded);
-      if (world20.getDynamicProperty(BACKUP_PROOF) !== encoded) throw Error("Backup proof save unverified");
+      world21.setDynamicProperty(BACKUP_PROOF, encoded);
+      if (world21.getDynamicProperty(BACKUP_PROOF) !== encoded) throw Error("Backup proof save unverified");
     } catch (error) {
       console.warn(`[ARENA_MOVE_BACKUP_REJECTED] ${String(error)}`);
     }
@@ -21655,7 +21874,7 @@ import { PlayerPermissionLevel as PlayerPermissionLevel7 } from "@minecraft/serv
 import { ActionFormData as ActionFormData7, ModalFormData as ModalFormData5 } from "@minecraft/server-ui";
 
 // src/runtime/map_commissioning.ts
-import { world as world21, PlayerPermissionLevel as PlayerPermissionLevel6 } from "@minecraft/server";
+import { world as world22, PlayerPermissionLevel as PlayerPermissionLevel6 } from "@minecraft/server";
 var KEY4 = "bedrock_econ:map_commission_v1";
 var idPattern = /^-?[0-9]{1,20}$/;
 var validMapId = (value) => idPattern.test(value) && BigInt(value) >= -9223372036854775808n && BigInt(value) <= 9223372036854775807n;
@@ -21669,7 +21888,7 @@ var signature3 = () => {
   return JSON.stringify([value.dimension, value.min, value.max, value.fixtures]);
 };
 function mapCommission() {
-  const raw = world21.getDynamicProperty(KEY4);
+  const raw = world22.getDynamicProperty(KEY4);
   if (raw === void 0) return;
   const value = JSON.parse(String(raw));
   if (value.version !== 1 || value.zoneSignature !== signature3() || ![0, 90, 180, 270].includes(value.rotation) || !Number.isSafeInteger(value.revision) || value.revision < 1 || typeof value.townFinalReported !== "boolean" || !Array.isArray(value.reports) || value.reports.length > 64 || new Set(value.reports.map((row) => `${row.row}:${row.column}`)).size !== value.reports.length || new Set(value.reports.map((row) => row.mapId)).size !== value.reports.length || value.reports.some((row) => !Number.isSafeInteger(row.row) || row.row < 1 || row.row > 8 || !Number.isSafeInteger(row.column) || row.column < 1 || row.column > 8 || typeof row.mapId !== "string" || !validMapId(row.mapId) || row.mapId !== BigInt(row.mapId).toString() || [row.filled, row.locked, row.mounted, row.restartObserved].some((flag) => typeof flag !== "boolean") || row.locked && !row.filled || row.mounted && !row.locked || row.restartObserved && !row.mounted || typeof row.operator !== "string" || !row.operator || !Number.isSafeInteger(row.at) || row.at < 1)) throw Error("Map commissioning record needs operator review");
@@ -21678,8 +21897,8 @@ function mapCommission() {
 function save3(value) {
   const encoded = JSON.stringify(value);
   if (encoded.length > 24e3) throw Error("Map report exceeds its bound");
-  world21.setDynamicProperty(KEY4, encoded);
-  if (world21.getDynamicProperty(KEY4) !== encoded) throw Error("Map report save could not be verified");
+  world22.setDynamicProperty(KEY4, encoded);
+  if (world22.getDynamicProperty(KEY4) !== encoded) throw Error("Map report save could not be verified");
 }
 function op(player) {
   if (!player.isValid || player.playerPermissionLevel !== PlayerPermissionLevel6.Operator || player.dimension.id !== zone().dimension) throw Error("Use an Operator at the registered World Map Monument");
@@ -21703,7 +21922,7 @@ function recordMapObservation(player, expectedRevision, report) {
   const record = mapCommission();
   if (!record || record.revision !== expectedRevision) throw Error("Map report changed; reopen its cell");
   if (!record.townFinalReported) throw Error("Finish town placement before recording the final Day0 map grid");
-  const point2 = mapFramePoint(record, report.row, report.column), block = world21.getDimension(zone().dimension).getBlock(point2);
+  const point2 = mapFramePoint(record, report.row, report.column), block = world22.getDimension(zone().dimension).getBlock(point2);
   if (block?.typeId !== "minecraft:frame" && block?.typeId !== "minecraft:glow_frame") throw Error("Load the reviewed item frame before recording its map");
   if (block.permutation.getState("facing_direction") !== [3, 4, 2, 5][record.rotation / 90]) throw Error("The frame faces away from the reviewed map wall; restore its orientation before recording");
   const mapId = String(report.mapId).trim();
@@ -21790,13 +22009,16 @@ ${cell ? `Recorded map identity: ${cell.mapId}` : "This cell has no verified obs
 }
 
 // src/runtime/gazebo_host.ts
-import { world as world22, system as system15, PlayerPermissionLevel as PlayerPermissionLevel8 } from "@minecraft/server";
+import { world as world23, system as system16, PlayerPermissionLevel as PlayerPermissionLevel8 } from "@minecraft/server";
+var GazeboUnloaded = class extends Error {
+};
+var HOST_LABEL = "\xA76Lottery & Auctions\xA7r\nInteract for tickets or bids";
 var KEY5 = "bedrock_econ:gazebo_host_v1";
 var PROOF = "economy:gazebo_host";
 var TYPE = "economy:lottery_host";
 var signature4 = (zone2) => JSON.stringify([zone2.dimension, zone2.min, zone2.max, zone2.fixtures]);
 function gazeboHostState() {
-  const raw = world22.getDynamicProperty(KEY5);
+  const raw = world23.getDynamicProperty(KEY5);
   if (raw === void 0) return;
   const state2 = JSON.parse(String(raw));
   if (state2.version !== 1 || state2.placement?.kind !== "gazebo" || typeof state2.zoneSignature !== "string" || typeof state2.nonce !== "string" || !/^gazebo_host_[a-z0-9_]+$/.test(state2.nonce) || !["INTENT", "READY", "HELD"].includes(state2.phase) || !Array.isArray(state2.retired) || state2.retired.length > 8 || new Set(state2.retired.map((row) => row.id)).size !== state2.retired.length || state2.retired.some((row) => !row || typeof row.id !== "string" || !row.id || typeof row.nonce !== "string" || !/^gazebo_host_[a-z0-9_]+$/.test(row.nonce)) || state2.entityId !== void 0 && (typeof state2.entityId !== "string" || !state2.entityId) || state2.phase === "READY" && !state2.entityId) throw Error("Gazebo host recovery record is invalid");
@@ -21805,8 +22027,8 @@ function gazeboHostState() {
 }
 function save4(state2) {
   const raw = JSON.stringify(state2);
-  world22.setDynamicProperty(KEY5, raw);
-  if (world22.getDynamicProperty(KEY5) !== raw) throw Error("Gazebo host save could not be verified; inspect before retrying");
+  world23.setDynamicProperty(KEY5, raw);
+  if (world23.getDynamicProperty(KEY5) !== raw) throw Error("Gazebo host save could not be verified; inspect before retrying");
 }
 function registeredZone(p) {
   const expected = civicPlacementZone(p), zone2 = civicZones().find((z) => z.kind === "gazebo");
@@ -21818,17 +22040,23 @@ function gazeboHostPoints(p) {
   return { point: { x: block.x + 0.5, y: block.y, z: block.z + 0.5 }, approach: { x: approach.x + 0.5, y: approach.y, z: approach.z + 0.5 } };
 }
 function verifyFloor(p) {
-  const zone2 = registeredZone(p), dimension = world22.getDimension(zone2.dimension);
+  const zone2 = registeredZone(p), dimension = world23.getDimension(zone2.dimension);
   for (const position of Object.values(gazeboHostPoints(p))) {
-    if (!contains(zone2, zone2.dimension, position) || dimension.getBlock({ ...position, y: position.y - 1 })?.typeId !== CIVIC_CATALOG.gazebo.host.support) throw Error("Load and restore the reviewed host floor and approach");
-    for (let y = 0; y < 3; y++) if (!dimension.getBlock({ ...position, y: position.y + y })?.isAir) throw Error("Keep the host position and its approach clear above the floor");
+    const floor = dimension.getBlock({ ...position, y: position.y - 1 });
+    if (!floor) throw new GazeboUnloaded("Gazebo chunk is unloaded");
+    if (!contains(zone2, zone2.dimension, position) || floor.typeId !== CIVIC_CATALOG.gazebo.host.support) throw Error("Load and restore the reviewed host floor and approach");
+    for (let y = 0; y < 3; y++) {
+      const block = dimension.getBlock({ ...position, y: position.y + y });
+      if (!block) throw new GazeboUnloaded("Gazebo chunk is unloaded");
+      if (!block.isAir) throw Error("Keep the host position and its approach clear above the floor");
+    }
   }
 }
-var actors2 = (zone2) => world22.getDimension(zone2.dimension).getEntities({ type: TYPE });
+var actors2 = (zone2) => world23.getDimension(zone2.dimension).getEntities({ type: TYPE });
 function entity(id2) {
   if (!id2) return;
   try {
-    const value = world22.getEntity(id2);
+    const value = world23.getEntity(id2);
     return value?.isValid ? value : void 0;
   } catch {
     return;
@@ -21867,26 +22095,31 @@ function reconcileGazeboHost() {
     if (unknown.length) throw Error("Another lottery host is in the gazebo; inspect it before creating or replacing one");
     if (!host) {
       if (state2.phase !== "INTENT") throw Error("Saved host is missing or unloaded. Load the gazebo and explicitly review replacement");
-      host = world22.getDimension(zone2.dimension).spawnEntity(TYPE, gazeboHostPoints(state2.placement).point);
+      host = world23.getDimension(zone2.dimension).spawnEntity(TYPE, gazeboHostPoints(state2.placement).point);
       host.setDynamicProperty(PROOF, state2.nonce);
       host.addTag("economy:gazebo_host");
       if (!proof(host, state2.nonce)) throw Error("Spawn identity could not be verified");
     }
     const { point: point2, approach } = gazeboHostPoints(state2.placement);
-    host.teleport(point2, { dimension: world22.getDimension(zone2.dimension), checkForBlocks: true, rotation: { x: 0, y: Math.atan2(-(approach.x - point2.x), approach.z - point2.z) * 180 / Math.PI } });
-    host.clearVelocity();
-    host.nameTag = "Lottery & Auctions";
-    state2.entityId = host.id;
-    state2.phase = "READY";
-    delete state2.reason;
-    save4(state2);
+    if (host.dimension.id !== zone2.dimension || Math.hypot(host.location.x - point2.x, host.location.y - point2.y, host.location.z - point2.z) > 0.01 || host.nameTag !== HOST_LABEL) host.teleport(point2, { dimension: world23.getDimension(zone2.dimension), checkForBlocks: true, rotation: { x: 0, y: Math.atan2(-(approach.x - point2.x), approach.z - point2.z) * 180 / Math.PI } });
+    if (host.nameTag !== HOST_LABEL) host.nameTag = HOST_LABEL;
+    if (state2.entityId !== host.id || state2.phase !== "READY" || state2.reason) {
+      state2.entityId = host.id;
+      state2.phase = "READY";
+      delete state2.reason;
+      save4(state2);
+    }
     return host;
   } catch (error) {
-    state2.phase = "HELD";
-    state2.reason = String(error).slice(0, 300);
-    try {
-      save4(state2);
-    } catch {
+    if (error instanceof GazeboUnloaded || error instanceof Error && error.name === "LocationInUnloadedChunkError") return;
+    const reason = String(error).slice(0, 300);
+    if (state2.phase !== "HELD" || state2.reason !== reason) {
+      state2.phase = "HELD";
+      state2.reason = reason;
+      try {
+        save4(state2);
+      } catch {
+      }
     }
     throw error;
   }
@@ -21925,10 +22158,10 @@ var installed5 = false;
 function installGazeboHost() {
   if (installed5) return;
   installed5 = true;
-  system15.runInterval(() => {
+  system16.runInterval(() => {
     try {
       const state2 = gazeboHostState();
-      if (state2?.phase === "READY" || state2?.phase === "INTENT") reconcileGazeboHost();
+      if (state2 && (state2.phase !== "HELD" || state2.reason?.includes("unloaded") || state2.reason === "Error: Load and restore the reviewed host floor and approach")) reconcileGazeboHost();
     } catch (error) {
       console.warn(`[GAZEBO_HOST] ${String(error)}`);
     }
@@ -21959,7 +22192,7 @@ async function openGazeboServices(player, platform, anchor) {
     try {
       const state2 = financialServices();
       if (!state2 || state2.platform !== platform) throw Error("Lottery services are not ready");
-      const choice = await new ActionFormData8().title("Lottery & Auctions").body("Choose a service. Lottery payment registers your entries automatically. Auction bids reserve your offered coins; there is no admission charge.").button("Daily Lottery", "textures/items/paper").button("Mega Lottery", "textures/items/diamond").button("Crown Auction", "textures/items/gold_ingot").button("My Entries & Rewards", "textures/items/book_normal").button("Rules & Times", "textures/items/clock_item").button("Close").show(player);
+      const choice = await new ActionFormData8().title("Lottery & Auctions").body("Choose a draw to enter, or open the Crown Auction to see today\u2019s lot. You\u2019ll review the cost before spending coins.").button("Daily Lottery\n5 coins per entry", "textures/items/paper").button("Saturday Mega Lottery\n10 coins per entry", "textures/items/diamond").button("Crown Auction\nView lot & bid", "textures/items/gold_ingot").button("My Entries & Rewards", "textures/items/book_normal").button("Rules & Times", "textures/items/clock_item").button("Close").show(player);
       if (choice.canceled || !valid2() || !SessionManager.isCurrent(player, token2)) return;
       selected = choice.selection;
     } catch (error) {
@@ -21970,11 +22203,11 @@ async function openGazeboServices(player, platform, anchor) {
     }
     if (selected === void 0 || selected === 5 || !valid2()) return;
     if (selected === 0) {
-      await handleFinancialCommand(player, "!daily");
+      await handleFinancialCommand(player, "!daily", valid2);
       continue;
     }
     if (selected === 1) {
-      await handleFinancialCommand(player, "!mega");
+      await handleFinancialCommand(player, "!mega", valid2);
       continue;
     }
     if (selected === 2) {
@@ -21993,9 +22226,9 @@ Mega ${mega?.roundId ?? "not open"}: ${mega?.accountTicketCounts[account2] ?? 0}
 Crown rewards ready: ${claims.filter((claim) => claim.status === "PENDING").length}; held for review: ${claims.filter((claim) => claim.status === "BLOCKED" || claim.status === "DELIVERY_INTENT").length}.
 
 Collect Crown items at a teller. Offline rewards remain saved. Lottery prizes and refunds use the same bank account; no ticket redemption or second enrollment.` : `All times use America/Chicago.
-Daily: 5 coins per ticket, max5 per Chicago day, 100coin prize. Eligible draws22:00, Saturday closed. Needs2 distinct buyers; entries carry until an eligible draw.
-Mega: 10 coins per ticket, max3 per round, 200coin Saturday22:00 prize. Needs3 distinct buyers; full ticket refund if quorum fails.
-Crown: no admission charge. Only the leader\u2019s bid stays held; outbid coins are refunded. Current auction close: ${auction ? new Date(auction.endEpochMs).toISOString() : "not scheduled"}; settlement: ${auction ? new Date(auction.settlementEpochMs ?? auction.endEpochMs).toISOString() : "not scheduled"}. Saved auction terms govern existing rounds.
+Daily: 5 coins per ticket, max 5 per Chicago day, prize up to 100 coins. Eligible draws at 22:00, Saturday closed. Needs 2 distinct buyers; entries carry until an eligible draw.
+Mega: 10 coins per ticket, max 3 per round, 200-coin Saturday at 22:00 prize. Needs 3 distinct buyers; full ticket refund if quorum fails.
+Crown: no admission charge. Only the leader\u2019s bid stays held; outbid coins are refunded. Current auction close: ${auction ? chicagoTime(auction.endEpochMs) : "not scheduled"}; settlement: ${auction ? chicagoTime(auction.settlementEpochMs ?? auction.endEpochMs) : "not scheduled"}. Saved auction terms govern existing rounds.
 
 Payment confirms automatic entry.`;
       await new ActionFormData8().title(selected === 3 ? "My Entries & Rewards" : "Rules & Times").body(body).button("Back to Lottery & Auctions").show(player);
@@ -22059,11 +22292,11 @@ import { PlayerPermissionLevel as PlayerPermissionLevel11 } from "@minecraft/ser
 import { ActionFormData as ActionFormData9, ModalFormData as ModalFormData6, MessageFormData as MessageFormData7 } from "@minecraft/server-ui";
 
 // src/runtime/civic_relocation.ts
-import { world as world23, system as system16 } from "@minecraft/server";
+import { world as world24, system as system17 } from "@minecraft/server";
 var movable = /* @__PURE__ */ new Set(["minecraft:item", "minecraft:cow", "minecraft:pig", "minecraft:sheep", "minecraft:chicken", "minecraft:rabbit"]);
 var inFootprint = (zone2, p) => p.x >= zone2.min.x && p.x < zone2.max.x + 1 && p.z >= zone2.min.z && p.z < zone2.max.z + 1;
 function placementActors(zone2) {
-  return world23.getDimension(zone2.dimension).getEntities({ location: zone2.min, volume: { x: zone2.max.x - zone2.min.x + 1, y: zone2.max.y - zone2.min.y + 1, z: zone2.max.z - zone2.min.z + 1 } }).filter((entity2) => entity2.isValid);
+  return world24.getDimension(zone2.dimension).getEntities({ location: zone2.min, volume: { x: zone2.max.x - zone2.min.x + 1, y: zone2.max.y - zone2.min.y + 1, z: zone2.max.z - zone2.min.z + 1 } }).filter((entity2) => entity2.isValid);
 }
 function assertMovable(entity2) {
   if (entity2.typeId === "minecraft:falling_block") throw Error("Falling blocks must settle before placement; wait and preview again");
@@ -22074,7 +22307,7 @@ function safeRelocationTarget(zone2, p, bank) {
   if (inFootprint(zone2, p) || Math.abs(p.x) > 29999e3 || Math.abs(p.z) > 29999e3 || p.y < -62 || p.y > 316) return false;
   if (bank?.dimension === zone2.dimension && p.x >= bank.bounds.min.x - 1 && p.x <= bank.bounds.max.x + 1 && p.z >= bank.bounds.min.z - 1 && p.z <= bank.bounds.max.z + 1) return false;
   if (civicZones().some((other) => other.kind !== "town" && other.dimension === zone2.dimension && p.x >= other.min.x - 1 && p.x <= other.max.x + 1 && p.z >= other.min.z - 1 && p.z <= other.max.z + 1)) return false;
-  const dimension = world23.getDimension(zone2.dimension);
+  const dimension = world24.getDimension(zone2.dimension);
   for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
     const floor = dimension.getBlock({ x: Math.floor(p.x) + dx, y: p.y - 1, z: Math.floor(p.z) + dz });
     if (!floor?.isSolid || !["minecraft:grass_block", "minecraft:dirt", "minecraft:stone", "minecraft:gravel", "minecraft:sand"].includes(floor.typeId)) return false;
@@ -22087,7 +22320,7 @@ function previewCivicRelocation(zone2, bank) {
   if (actors3.length > 32) throw Error("More than 32 entities need relocation; split the cleanup into reviewed batches");
   actors3.forEach(assertMovable);
   if (!actors3.length) return [];
-  const dimension = world23.getDimension(zone2.dimension), targets = [];
+  const dimension = world24.getDimension(zone2.dimension), targets = [];
   let inspected = 0;
   for (let ring = 4; ring <= 16 && targets.length < actors3.length; ring += 4) {
     for (let edge = 0; edge < 4 && targets.length < actors3.length; edge++) {
@@ -22122,7 +22355,7 @@ function moveCivicActor(zone2, row, bank) {
   if (!actor || actor.typeId !== row.typeId) throw Error("Original entity is missing; never recreate it");
   assertMovable(actor);
   if (!safeRelocationTarget(zone2, row.to, bank)) throw Error("Relocation destination changed; inspect partial relocation before continuing");
-  actor.teleport(row.to, { dimension: world23.getDimension(zone2.dimension), checkForBlocks: true });
+  actor.teleport(row.to, { dimension: world24.getDimension(zone2.dimension), checkForBlocks: true });
   actor.clearVelocity();
   if (!actor.isValid || actor.id !== row.id || actor.dimension.id !== zone2.dimension || Math.hypot(actor.location.x - row.to.x, actor.location.y - row.to.y, actor.location.z - row.to.z) > 0.1) throw Error("Relocation result is uncertain; inspect the original entity and saved coordinates");
 }
@@ -22130,18 +22363,18 @@ async function waitForCivicSettling(zone2, allowed) {
   for (let tick = 0; tick < 40; tick++) {
     if (!allowed()) throw Error("Operator access changed while waiting for falling blocks");
     if (!placementActors(zone2).some((entity2) => entity2.typeId === "minecraft:falling_block")) return;
-    await new Promise((resolve) => system16.runTimeout(resolve, 1));
+    await new Promise((resolve) => system17.runTimeout(resolve, 1));
   }
   if (placementActors(zone2).some((entity2) => entity2.typeId === "minecraft:falling_block")) throw Error("Falling blocks have not settled. Inspect the terrain and preview again");
 }
 
 // src/runtime/civic_placement.ts
-import { world as world24, StructureRotation, PlayerPermissionLevel as PlayerPermissionLevel10 } from "@minecraft/server";
+import { world as world25, StructureRotation, PlayerPermissionLevel as PlayerPermissionLevel10 } from "@minecraft/server";
 var PREFIX = "bedrock_econ:civic_placement_v1:";
 var busy = false;
 var overlaps = (a, b) => a.min.x <= b.max.x && a.max.x >= b.min.x && a.min.z <= b.max.z && a.max.z >= b.min.z;
 function placementOperation(kind) {
-  const raw = world24.getDynamicProperty(PREFIX + kind);
+  const raw = world25.getDynamicProperty(PREFIX + kind);
   if (raw === void 0) return;
   const value = JSON.parse(String(raw));
   if (value.version !== 1 || value.placement?.kind !== kind || typeof value.id !== "string" || !["RELOCATING", "PLACING", "PLACED", "REGISTRATION_PENDING", "REGISTERED", "NEEDS_REVIEW"].includes(value.phase)) throw Error("Placement recovery record is invalid; inspect server storage before continuing");
@@ -22151,8 +22384,8 @@ function placementOperation(kind) {
 }
 function writeOperation(value) {
   const encoded = JSON.stringify(value);
-  world24.setDynamicProperty(PREFIX + value.placement.kind, encoded);
-  if (world24.getDynamicProperty(PREFIX + value.placement.kind) !== encoded) throw Error("Placement recovery record could not be verified");
+  world25.setDynamicProperty(PREFIX + value.placement.kind, encoded);
+  if (world25.getDynamicProperty(PREFIX + value.placement.kind) !== encoded) throw Error("Placement recovery record could not be verified");
 }
 function settlePlacementRegistration(zone2) {
   if (!["arena", "gazebo", "nether_hub", "map", "bounty"].includes(zone2.kind)) return;
@@ -22164,10 +22397,10 @@ function settlePlacementRegistration(zone2) {
   writeOperation(old);
 }
 function surveyCivicPlacement(p, bank, options = {}) {
-  const zone2 = civicPlacementZone(p), dimension = world24.getDimension(zone2.dimension), zones = civicZones();
+  const zone2 = civicPlacementZone(p), dimension = world25.getDimension(zone2.dimension), zones = civicZones();
   if (civicRegistrationPending()) throw Error("Another civic registration is awaiting confirmation");
   if (zones.some((z) => z.kind === p.kind)) throw Error("This structure is already registered; use Register existing to inspect it");
-  if (p.kind === "arena" && world24.getDynamicProperty("bedrock_econ:combat_zone") !== void 0) throw Error("Arena coordinates are already saved; use Register existing");
+  if (p.kind === "arena" && world25.getDynamicProperty("bedrock_econ:combat_zone") !== void 0) throw Error("Arena coordinates are already saved; use Register existing");
   validateCivicZones([...zones, zone2]);
   if (bank && bank.dimension === zone2.dimension && overlaps(zone2, bank.bounds)) throw Error("Placement overlaps Central Bank");
   for (const other of zones) {
@@ -22180,7 +22413,7 @@ function surveyCivicPlacement(p, bank, options = {}) {
     const q = old.placement;
     throw Error(`A ${old.phase.toLowerCase().replace(/_/g, " ")} placement already exists at ${q.origin.x},${q.origin.y},${q.origin.z}; use Register existing there. Do not place it again.`);
   }
-  for (const player of world24.getAllPlayers()) if (player.isValid && player.dimension.id === zone2.dimension && player.location.x >= zone2.min.x && player.location.x < zone2.max.x + 1 && player.location.z >= zone2.min.z && player.location.z < zone2.max.z + 1 && player.location.y >= zone2.min.y && player.location.y < zone2.max.y + 1) throw Error("Everyone must leave the structure footprint before placement");
+  for (const player of world25.getAllPlayers()) if (player.isValid && player.dimension.id === zone2.dimension && player.location.x >= zone2.min.x && player.location.x < zone2.max.x + 1 && player.location.z >= zone2.min.z && player.location.z < zone2.max.z + 1 && player.location.y >= zone2.min.y && player.location.y < zone2.max.y + 1) throw Error("Everyone must leave the structure footprint before placement");
   if (!options.allowEntities && dimension.getEntities({ location: zone2.min, volume: { x: zone2.max.x - zone2.min.x + 1, y: zone2.max.y - zone2.min.y + 1, z: zone2.max.z - zone2.min.z + 1 } }).some((e) => e.isValid)) throw Error("Move animals, entities and loose items outside the footprint before placement");
   for (let x = zone2.min.x; x <= zone2.max.x; x++) for (let z = zone2.min.z; z <= zone2.max.z; z++) {
     const top = dimension.getTopmostBlock({ x, z });
@@ -22214,7 +22447,7 @@ async function placeCivicStructure(input, context) {
     if (!allowed()) throw Error("Operator access, dimension or maintenance changed; no structure was placed");
     surveyCivicPlacement(p, context.bank(), { allowEntities: relocations.length > 0 });
     if (relocations.length) assertRelocationActors(zone2, relocations);
-    const profile2 = civicProfile(p.kind), asset = world24.structureManager.get(profile2.asset);
+    const profile2 = civicProfile(p.kind), asset = world25.structureManager.get(profile2.asset);
     if (!asset || [asset.size.x, asset.size.y, asset.size.z].join() !== profile2.dimensions.join()) throw Error("The reviewed structure asset is missing or has unexpected dimensions");
     operation = { version: 1, id: `placement_${Date.now()}_${Math.floor(Math.random() * 1e6)}`, placement: p, phase: relocations.length ? "RELOCATING" : "PLACING", relocations, blocksStarted: false };
     writeOperation(operation);
@@ -22233,7 +22466,7 @@ async function placeCivicStructure(input, context) {
     operation.blocksStarted = true;
     writeOperation(operation);
     const rotations = { 0: StructureRotation.None, 90: StructureRotation.Rotate90, 180: StructureRotation.Rotate180, 270: StructureRotation.Rotate270 };
-    world24.structureManager.place(asset, world24.getDimension(zone2.dimension), p.origin, { rotation: rotations[p.rotation], includeBlocks: true, includeEntities: false, integrity: 1 });
+    world25.structureManager.place(asset, world25.getDimension(zone2.dimension), p.origin, { rotation: rotations[p.rotation], includeBlocks: true, includeEntities: false, integrity: 1 });
     operation.phase = "PLACED";
     writeOperation(operation);
     verifyCivicPlacement(p);
@@ -22346,11 +22579,11 @@ Verified existing structure. Save protection and entry/exit feedback?`).button1(
 }
 
 // src/gameplay/bank_setup.ts
-import { PlayerPermissionLevel as PlayerPermissionLevel12, system as system17 } from "@minecraft/server";
+import { PlayerPermissionLevel as PlayerPermissionLevel12, system as system18 } from "@minecraft/server";
 import { MessageFormData as MessageFormData8 } from "@minecraft/server-ui";
 
 // src/runtime/bank_setup_evidence.ts
-var BANK_SETUP_NATIVE_PROOF_SHA256 = "15daf9a68c9e3dd48fb519d2513fbb8373fe43ec89dfb95fb6d21d99699a4d79";
+var BANK_SETUP_NATIVE_PROOF_SHA256 = "b683d2103839f56be9fc4503d6de90bcc042d8f4482d66fe5675b9f59e01604f";
 var BANK_SETUP_NATIVE_QUALIFIED = true;
 var BANK_SETUP_NATIVE_REASON = "Source-bound native bank setup and recovery checks passed.";
 
@@ -22397,7 +22630,7 @@ Confirm that the bank administrative claim is configured for placement, fire, pi
     });
     assertAuthorized();
     requestBankProtection(state2, true, BANK_LAYOUT);
-    await new Promise((resolve) => system17.runTimeout(resolve, 20));
+    await new Promise((resolve) => system18.runTimeout(resolve, 20));
     assertAuthorized();
     if (!bankProtectionReady(state2, BANK_LAYOUT)) throw Error("All 160 pairs are ready. Land Claim or Grave protection has not acknowledged this bank; keep maintenance on and inspect addon logs.");
     platform.bank.refreshDisplays();
@@ -22416,18 +22649,18 @@ Confirm that the bank administrative claim is configured for placement, fire, pi
 }
 
 // src/gameplay/storefront_setup.ts
-import { world as world26, system as system19, PlayerPermissionLevel as PlayerPermissionLevel14 } from "@minecraft/server";
+import { world as world27, system as system20, PlayerPermissionLevel as PlayerPermissionLevel14 } from "@minecraft/server";
 import { ActionFormData as ActionFormData10, MessageFormData as MessageFormData9 } from "@minecraft/server-ui";
 
 // src/runtime/bank_renovation.ts
-import { system as system18, PlayerPermissionLevel as PlayerPermissionLevel13, ScriptEventSource as ScriptEventSource6 } from "@minecraft/server";
+import { system as system19, PlayerPermissionLevel as PlayerPermissionLevel13, ScriptEventSource as ScriptEventSource6 } from "@minecraft/server";
 var leases = /* @__PURE__ */ new Map();
 var sequence = 0;
 var installed6 = false;
 function install() {
   if (installed6) return;
   installed6 = true;
-  system18.afterEvents.scriptEventReceive.subscribe((event) => {
+  system19.afterEvents.scriptEventReceive.subscribe((event) => {
     if (event.id !== "economy:bank_renovation_ack" || event.sourceType !== ScriptEventSource6.Server || event.sourceEntity || event.sourceBlock) return;
     try {
       const data = JSON.parse(event.message), lease = leases.get(data.playerId);
@@ -22454,7 +22687,7 @@ function grantBankRenovation(bank, player, slotId, assertAuthorized) {
   };
   leases.set(player.id, lease);
   try {
-    system18.sendScriptEvent("economy:bank_renovation", JSON.stringify({ version: 1, nonce: lease.nonce, playerId: lease.playerId, zoneId: lease.zoneId, expiresAt: lease.expiresAt, cells: lease.cells }));
+    system19.sendScriptEvent("economy:bank_renovation", JSON.stringify({ version: 1, nonce: lease.nonce, playerId: lease.playerId, zoneId: lease.zoneId, expiresAt: lease.expiresAt, cells: lease.cells }));
   } catch (error) {
     leases.delete(player.id);
     throw error;
@@ -22494,7 +22727,7 @@ function isStorefrontLinking(playerId) {
   }
   return true;
 }
-var wait3 = (ticks) => new Promise((resolve) => system19.runTimeout(resolve, ticks));
+var wait3 = (ticks) => new Promise((resolve) => system20.runTimeout(resolve, ticks));
 var same = (a, b) => a.x === b.x && a.y === b.y && a.z === b.z;
 var errorText = (error) => String(error instanceof Error ? error.message : error).slice(0, 300);
 function operator(player, platform, bankSnapshot) {
@@ -22644,7 +22877,7 @@ var installed7 = false;
 function installStorefrontSetup(platform) {
   if (installed7) return;
   installed7 = true;
-  world26.beforeEvents.playerInteractWithBlock.subscribe((event) => {
+  world27.beforeEvents.playerInteractWithBlock.subscribe((event) => {
     const intent = pending2.get(event.player.id);
     if (!intent) return;
     event.cancel = true;
@@ -22657,20 +22890,20 @@ function installStorefrontSetup(platform) {
       if (intent.stage === "COUNTER") {
         if (block.typeId !== "economy:market_stall" || !same(block.location, slot.counter)) throw Error("Tap the selected custom counter.");
         intent.stage = "SHELF";
-        system19.run(() => event.player.sendMessage("\xA7eNow tap its birch shelf directly above."));
+        system20.run(() => event.player.sendMessage("\xA7eNow tap its birch shelf directly above."));
         return;
       }
       if (intent.stage === "SHELF") {
         if (block.typeId !== "minecraft:birch_shelf" || !same(block.location, slot.shelf)) throw Error("Tap the birch shelf directly above that counter.");
         inspectStorefrontSlot(state2, intent.slotId, true);
         intent.stage = "CONFIRM";
-        system19.run(() => {
+        system20.run(() => {
           void confirmLink(event.player, platform, intent);
         });
       }
     } catch (error) {
       pending2.delete(event.player.id);
-      system19.run(() => {
+      system20.run(() => {
         if (event.player.isValid) event.player.sendMessage(`\xA7cStorefront link: ${errorText(error)}`);
       });
     }
@@ -22836,7 +23069,7 @@ import { PlayerPermissionLevel as PlayerPermissionLevel19 } from "@minecraft/ser
 import { ActionFormData as ActionFormData13, ModalFormData as ModalFormData11, MessageFormData as MessageFormData14 } from "@minecraft/server-ui";
 
 // src/gameplay/arena_setup_ui.ts
-import { world as world30, PlayerPermissionLevel as PlayerPermissionLevel18 } from "@minecraft/server";
+import { world as world31, PlayerPermissionLevel as PlayerPermissionLevel18 } from "@minecraft/server";
 import { ModalFormData as ModalFormData10, MessageFormData as MessageFormData13 } from "@minecraft/server-ui";
 
 // src/runtime/melee_evidence.ts
@@ -22919,7 +23152,7 @@ var ArenaCheckpoint = class {
   withdrawn = /* @__PURE__ */ new Set();
   finishing = /* @__PURE__ */ new Map();
   isHere(player) {
-    return player.isValid && player.dimension.id === this.dimension && Math.hypot(player.location.x - this.block.x, player.location.y - this.block.y, player.location.z - this.block.z) <= 6;
+    return player.isValid && player.dimension.id === this.dimension && Math.hypot(player.location.x - this.block.x, player.location.y - this.block.y, player.location.z - this.block.z) <= 6 && (this.ports.entranceSupported?.() ?? true);
   }
   atEntrance(player) {
     return !this.disposed && this.isHere(player);
@@ -23141,13 +23374,13 @@ var ArenaCheckpoint = class {
 
 // src/gameplay/combat_integration.ts
 import {
-  world as world29,
-  system as system20,
+  world as world30,
+  system as system21,
   EquipmentSlot as EquipmentSlot3
 } from "@minecraft/server";
 
 // src/runtime/storage.ts
-import { world as world28 } from "@minecraft/server";
+import { world as world29 } from "@minecraft/server";
 var WorldStoragePort = class _WorldStoragePort {
   static PREFIX = "bedrock_econ:shard:";
   static INDEX_KEY = "bedrock_econ:shard_index";
@@ -23182,7 +23415,7 @@ var WorldStoragePort = class _WorldStoragePort {
     }
   }
   getIndex() {
-    const raw = world28.getDynamicProperty(_WorldStoragePort.INDEX_KEY);
+    const raw = world29.getDynamicProperty(_WorldStoragePort.INDEX_KEY);
     if (raw === void 0 || raw === null) return [];
     if (typeof raw !== "string") {
       throw new Error(`Corrupted index property for ${_WorldStoragePort.INDEX_KEY}`);
@@ -23206,15 +23439,15 @@ var WorldStoragePort = class _WorldStoragePort {
     if (bytes > _WorldStoragePort.MAX_SHARD_BYTES) {
       throw new Error(`Shard index exceeds ${_WorldStoragePort.MAX_SHARD_BYTES} byte limit (${bytes} bytes)`);
     }
-    world28.setDynamicProperty(_WorldStoragePort.INDEX_KEY, serialized);
+    world29.setDynamicProperty(_WorldStoragePort.INDEX_KEY, serialized);
   }
   /** Bedrock already persists and enumerates property names. A single JSON
    * duplicate of all COW keys hits30KB long before the ledger itself is full.
    * Legacy indexes are validated before adopting native enumeration, not erased. */
   nativeIndexAvailable() {
-    const mode = world28.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY);
+    const mode = world29.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY);
     if (mode !== void 0 && mode !== "native-v1") throw new Error("Unsupported storage index mode");
-    const available2 = typeof world28.getDynamicPropertyIds === "function";
+    const available2 = typeof world29.getDynamicPropertyIds === "function";
     if (mode === "native-v1") {
       if (!available2) throw new Error("Native storage enumeration is required for this world");
       return true;
@@ -23223,12 +23456,12 @@ var WorldStoragePort = class _WorldStoragePort {
     return available2;
   }
   publishNativeIndexMode() {
-    if (world28.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY) === "native-v1") return;
-    world28.setDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY, "native-v1");
-    if (world28.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY) !== "native-v1") throw new Error("Storage index mode publication unverified");
+    if (world29.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY) === "native-v1") return;
+    world29.setDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY, "native-v1");
+    if (world29.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY) !== "native-v1") throw new Error("Storage index mode publication unverified");
   }
   nativeKeys() {
-    const ids = world28.getDynamicPropertyIds();
+    const ids = world29.getDynamicPropertyIds();
     if (!Array.isArray(ids) || ids.some((id2) => typeof id2 !== "string" || !id2 || id2.includes("\0")) || new Set(ids).size !== ids.length) throw new Error("Invalid native storage property enumeration");
     return ids.filter((id2) => id2.startsWith(_WorldStoragePort.PREFIX)).map((id2) => {
       const key4 = id2.slice(_WorldStoragePort.PREFIX.length);
@@ -23239,7 +23472,7 @@ var WorldStoragePort = class _WorldStoragePort {
   loadShard(key4) {
     this.validateKey(key4);
     this.nativeIndexAvailable();
-    const val = world28.getDynamicProperty(_WorldStoragePort.PREFIX + key4);
+    const val = world29.getDynamicProperty(_WorldStoragePort.PREFIX + key4);
     if (val === void 0) return null;
     if (typeof val !== "string") throw new Error(`Corrupted non-string shard '${key4}'`);
     return val;
@@ -23255,7 +23488,7 @@ var WorldStoragePort = class _WorldStoragePort {
     }
     if (this.nativeIndexAvailable()) {
       this.publishNativeIndexMode();
-      world28.setDynamicProperty(_WorldStoragePort.PREFIX + key4, data);
+      world29.setDynamicProperty(_WorldStoragePort.PREFIX + key4, data);
       return;
     }
     const index3 = this.getIndex();
@@ -23265,7 +23498,7 @@ var WorldStoragePort = class _WorldStoragePort {
         throw new Error("Shard index capacity exhausted before write");
       }
     }
-    world28.setDynamicProperty(_WorldStoragePort.PREFIX + key4, data);
+    world29.setDynamicProperty(_WorldStoragePort.PREFIX + key4, data);
     if (!this.getIndex().includes(key4)) {
       this.saveIndex(index3);
     }
@@ -23274,11 +23507,11 @@ var WorldStoragePort = class _WorldStoragePort {
     this.validateKey(key4);
     if (this.nativeIndexAvailable()) {
       this.publishNativeIndexMode();
-      world28.setDynamicProperty(_WorldStoragePort.PREFIX + key4, void 0);
+      world29.setDynamicProperty(_WorldStoragePort.PREFIX + key4, void 0);
       return;
     }
     const index3 = this.getIndex();
-    world28.setDynamicProperty(_WorldStoragePort.PREFIX + key4, void 0);
+    world29.setDynamicProperty(_WorldStoragePort.PREFIX + key4, void 0);
     if (index3.includes(key4)) {
       const updated = index3.filter((k) => k !== key4);
       this.saveIndex(updated);
@@ -26042,8 +26275,8 @@ function validateCommissionedZone(config2) {
 }
 function loadCommissionedZoneConfig() {
   if (arenaRelocationBlocksRuntime()) return void 0;
-  if (typeof world29.getDynamicProperty !== "function") return void 0;
-  const raw = world29.getDynamicProperty("bedrock_econ:combat_zone");
+  if (typeof world30.getDynamicProperty !== "function") return void 0;
+  const raw = world30.getDynamicProperty("bedrock_econ:combat_zone");
   if (raw === void 0) return void 0;
   if (typeof raw !== "string") {
     console.warn("[Arena commissioning] Invalid stored geometry type; arena remains disabled");
@@ -26058,8 +26291,8 @@ function loadCommissionedZoneConfig() {
 }
 function saveCommissionedZoneConfig(config2) {
   const raw = config2 ? JSON.stringify(validateCommissionedZone(config2)) : void 0;
-  world29.setDynamicProperty("bedrock_econ:combat_zone", raw);
-  if (world29.getDynamicProperty("bedrock_econ:combat_zone") !== raw) throw new Error("Arena configuration publication is unverified");
+  world30.setDynamicProperty("bedrock_econ:combat_zone", raw);
+  if (world30.getDynamicProperty("bedrock_econ:combat_zone") !== raw) throw new Error("Arena configuration publication is unverified");
 }
 var combatRuntimeInstance;
 var subscriptionsActive = false;
@@ -26079,7 +26312,7 @@ function findBedrockPlayer(playerId, customResolver) {
     if (custom) return custom;
   }
   try {
-    for (const p of world29.getAllPlayers()) {
+    for (const p of world30.getAllPlayers()) {
       if (p.id === playerId || activePlatform && activePlatform.account(p) === playerId) return p;
     }
   } catch {
@@ -26175,9 +26408,9 @@ function evaluateReadiness(platform, dependencies) {
   if (!financialQualified) {
     blockers.push("FINANCIAL_GATEWAY_NOT_QUALIFIED: authoritative financial root transactions and ledger qualification pending");
   }
-  const before = world29.beforeEvents;
-  const after = world29.afterEvents;
-  if (![before?.entityHurt, after?.entityHurt, after?.entityDie, after?.playerLeave, after?.playerSpawn].every((signal) => typeof signal?.subscribe === "function" && typeof signal?.unsubscribe === "function") || typeof system20.run !== "function" || typeof system20.runInterval !== "function") blockers.push("COMBAT_EVENT_CAPABILITY_MISSING");
+  const before = world30.beforeEvents;
+  const after = world30.afterEvents;
+  if (![before?.entityHurt, after?.entityHurt, after?.entityDie, after?.playerLeave, after?.playerSpawn].every((signal) => typeof signal?.subscribe === "function" && typeof signal?.unsubscribe === "function") || typeof system21.run !== "function" || typeof system21.runInterval !== "function") blockers.push("COMBAT_EVENT_CAPABILITY_MISSING");
   if (installationFailure || lifecycle?.failure) blockers.push(`COMBAT_RECOVERY_OR_INSTALLATION_FENCED: ${installationFailure ?? lifecycle?.failure}`);
   const operational = blockers.length === 0;
   return {
@@ -26204,7 +26437,7 @@ function createBedrockCombatEnvironmentPort(playerResolver) {
   return {
     isSafeArenaSpawn(location2, dimension) {
       try {
-        const dim = world29.getDimension(dimension), p = { x: Math.floor(location2.x), y: Math.floor(location2.y), z: Math.floor(location2.z) };
+        const dim = world30.getDimension(dimension), p = { x: Math.floor(location2.x), y: Math.floor(location2.y), z: Math.floor(location2.z) };
         return dim.getBlock(p)?.isAir === true && dim.getBlock({ ...p, y: p.y + 1 })?.isAir === true && dim.getBlock({ ...p, y: p.y - 1 })?.isSolid === true;
       } catch {
         return false;
@@ -26222,7 +26455,7 @@ function createBedrockCombatEnvironmentPort(playerResolver) {
       if (!p || !p.isValid) throw new Error(`Player ${playerId} unavailable for teleport`);
       if (p && p.isValid) {
         try {
-          const dim = dimensionName ? world29.getDimension(dimensionName) : p.dimension;
+          const dim = dimensionName ? world30.getDimension(dimensionName) : p.dimension;
           p.teleport(location2, { dimension: dim });
         } catch (err) {
           console.warn(`[CombatRuntime:Port] Teleport failed for ${playerId}: ${String(err)}`);
@@ -26326,7 +26559,7 @@ function createBedrockCombatEnvironmentPort(playerResolver) {
     },
     broadcastMessage(message) {
       try {
-        world29.sendMessage(message);
+        world30.sendMessage(message);
       } catch (err) {
         console.warn(`[CombatRuntime:Port] BroadcastMessage failed: ${String(err)}`);
       }
@@ -26567,12 +26800,21 @@ function getCombatRuntime() {
 function createArenaCheckpoint(zone2, resolver) {
   if (!zone2?.arenaCheckpoint || !zone2.dimension) return void 0;
   try {
-    const block = world29.getDimension(zone2.dimension).getBlock(zone2.arenaCheckpoint);
-    if (!block || !block.isSolid && block.typeId !== "minecraft:bed") throw Error("Entrance checkpoint is unloaded or missing");
-    const interact = world29.beforeEvents.playerInteractWithBlock, events = system20.afterEvents.scriptEventReceive;
+    const dimension = world30.getDimension(zone2.dimension), entrance = zone2.arenaCheckpoint;
+    const interact = world30.beforeEvents.playerInteractWithBlock, events = system21.afterEvents.scriptEventReceive;
     let sequence2 = 0;
     const boot = `${Date.now().toString(36)}_${Math.random().toString(36).slice(2)}`;
     const checkpoint = new ArenaCheckpoint({
+      // A stopped town can restart with no players loading the arena. Verify
+      // its floor when a player approaches or confirms admission.
+      entranceSupported() {
+        try {
+          const block = dimension.getBlock(entrance);
+          return !!block && (block.isSolid || block.typeId === "minecraft:bed");
+        } catch {
+          return false;
+        }
+      },
       subscribeTap(callback) {
         const cleanup = [];
         const add = (signal, handler) => {
@@ -26581,8 +26823,8 @@ function createArenaCheckpoint(zone2, resolver) {
         };
         try {
           add(interact, (event) => callback(event));
-          add(world29.beforeEvents.playerBreakBlock, (event) => callback(event));
-          add(world29.afterEvents.entityHitBlock, (event) => {
+          add(world30.beforeEvents.playerBreakBlock, (event) => callback(event));
+          add(world30.afterEvents.entityHitBlock, (event) => {
             if (event.damagingEntity?.typeId === "minecraft:player") callback({ player: event.damagingEntity, block: event.hitBlock, cancel: false });
           });
         } catch (error) {
@@ -26608,19 +26850,19 @@ function createArenaCheckpoint(zone2, resolver) {
         return () => events.unsubscribe(handler);
       },
       send(packet) {
-        world29.getDimension(zone2.dimension).runCommand("scriptevent economy:arena_respawn " + JSON.stringify(packet));
+        world30.getDimension(zone2.dimension).runCommand("scriptevent economy:arena_respawn " + JSON.stringify(packet));
       },
-      schedule: (callback, ticks) => system20.runTimeout(callback, ticks),
-      clear: (handle) => system20.clearRun(handle),
+      schedule: (callback, ticks) => system21.runTimeout(callback, ticks),
+      clear: (handle) => system21.clearRun(handle),
       defer: (callback) => {
-        system20.run(callback);
+        system21.run(callback);
       },
       nonce: () => `${boot}_${++sequence2}`,
       finishAcknowledged(matchId, playerId) {
         const finance = financialServices();
         if (!finance) throw Error("Arena cleanup service unavailable");
         for (const record of finance.combat.pendingArenaSpawnCleanup().filter((record2) => record2.matchId === matchId)) {
-          const bound2 = world29.getDynamicProperty(`bedrock_econ:account_binding:${record.accountId}`);
+          const bound2 = world30.getDynamicProperty(`bedrock_econ:account_binding:${record.accountId}`);
           const player = findBedrockPlayer(record.accountId, resolver);
           if (bound2 === playerId || player?.id === playerId) finance.combat.acknowledgeArenaSpawnCleanup(matchId, record.accountId, Date.now());
         }
@@ -26677,7 +26919,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
         const player = findBedrockPlayer(id2, activeDependencies?.playerResolver);
         if (player) checkpoint?.withdraw?.(updated.matchId, player.id);
       }
-      system20.run(() => {
+      system21.run(() => {
         const pending3 = finance2.combat.pendingPracticeReturns().find((p) => p.accountId === accountId);
         if (pending3) try {
           arenaPort.returnPractice?.(pending3);
@@ -26799,7 +27041,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
           const finance2 = financialServices();
           if (!finance2) throw new Error("Staging failed; financial cancellation remains held for recovery");
           finance2.combat.settleArena(cancelled, failedAt);
-          checkpoint?.finish(match.matchId, match.participants.map((p) => findBedrockPlayer(p.playerId, activeDependencies?.playerResolver)?.id ?? String(world29.getDynamicProperty(`bedrock_econ:account_binding:${p.playerId}`) ?? p.playerId)));
+          checkpoint?.finish(match.matchId, match.participants.map((p) => findBedrockPlayer(p.playerId, activeDependencies?.playerResolver)?.id ?? String(world30.getDynamicProperty(`bedrock_econ:account_binding:${p.playerId}`) ?? p.playerId)));
         }
         throw err;
       }
@@ -26822,7 +27064,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
       runtime.registerMatch(match);
       const cancelled = runtime.cancelStagingMatch(matchId, reason, Date.now());
       finance2.combat.settleArena(cancelled, Date.now());
-      checkpoint.finish(matchId, match.participants.map((p) => findBedrockPlayer(p.playerId, activeDependencies?.playerResolver)?.id ?? String(world29.getDynamicProperty(`bedrock_econ:account_binding:${p.playerId}`) ?? p.playerId)));
+      checkpoint.finish(matchId, match.participants.map((p) => findBedrockPlayer(p.playerId, activeDependencies?.playerResolver)?.id ?? String(world30.getDynamicProperty(`bedrock_econ:account_binding:${p.playerId}`) ?? p.playerId)));
     };
     const prepare = async (accountId) => {
       const player = findBedrockPlayer(accountId, activeDependencies?.playerResolver);
@@ -26867,7 +27109,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
           shown = seconds;
           checkpoint.practiceCountdown(match2.participants.filter((p) => ready.has(p.playerId) && !p.isEliminated && !p.isWithdrawn && !p.isDisconnected).map((p) => findBedrockPlayer(p.playerId, activeDependencies?.playerResolver)).filter((p) => !!p), seconds);
         }
-        await new Promise((resolve) => system20.runTimeout(resolve, 1));
+        await new Promise((resolve) => system21.runTimeout(resolve, 1));
       }
       for (const participant of current2()?.participants ?? []) if (!ready.has(participant.playerId) && !participant.isEliminated && !participant.isWithdrawn && !participant.isDisconnected) arenaPort.withdrawPractice(participant.playerId);
       const jobs = await Promise.allSettled(preparing.values());
@@ -26921,7 +27163,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
   const meleeEvidence = new MeleeEvidence();
   const pendingPhoenix = new PhoenixInterceptions(() => financialServices()?.phoenix);
   const scheduleFlush = () => {
-    system20.run(() => {
+    system21.run(() => {
       if (!current() || !isCombatSubsystemOperational()) return;
       try {
         pendingPhoenix.flush(Date.now());
@@ -26940,9 +27182,9 @@ function installCombatAndBountySubsystem(platform, dependencies) {
     signal.subscribe(guarded);
   };
   try {
-    for (const player of world29.getAllPlayers()) registerSession(player);
-    const before = world29.beforeEvents;
-    const after = world29.afterEvents;
+    for (const player of world30.getAllPlayers()) registerSession(player);
+    const before = world30.beforeEvents;
+    const after = world30.afterEvents;
     subscribe(before.entityHurt, (event) => {
       if (event.hurtEntity?.typeId !== "minecraft:player") return;
       const id2 = event.hurtEntity.id;
@@ -26951,7 +27193,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
         return;
       }
       try {
-        if (!Number.isSafeInteger(system20.currentTick) || system20.currentTick < 0) throw new Error("Invalid native resolution tick");
+        if (!Number.isSafeInteger(system21.currentTick) || system21.currentTick < 0) throw new Error("Invalid native resolution tick");
         const health = runtime.getEnvironmentPort()?.getPlayerHealth(id2);
         if (!health) throw new Error("Native post-damage health observation unavailable");
         if (pendingPhoenix.pending(id2)) {
@@ -26976,7 +27218,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
           hurtLocation: event.hurtEntity.location,
           hurtDimension: event.hurtEntity.dimension?.id,
           cancel: false,
-          resolutionTick: system20.currentTick
+          resolutionTick: system21.currentTick
         };
         inPreHurtRestrictedPhase = true;
         let result;
@@ -26988,7 +27230,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
         if (result.cancelled) event.cancel = true;
         const source = event.damageSource, attacker = source?.damagingEntity;
         if (!event.cancel && result.action.startsWith("WILDERNESS_") && source?.cause === "entityAttack" && !source.damagingProjectile && attacker?.typeId === "minecraft:player") {
-          meleeEvidence.capture(attacker.id, id2, event.damage, system20.currentTick, { onGround: attacker.isOnGround, falling: attacker.isFalling, climbing: attacker.isClimbing, inWater: attacker.isInWater, flying: attacker.isFlying, gliding: attacker.isGliding, sprinting: attacker.isSprinting, blindness: !!attacker.getEffect("blindness"), riding: !!attacker.getComponent("minecraft:riding")?.entityRidingOn, velocityY: attacker.getVelocity().y });
+          meleeEvidence.capture(attacker.id, id2, event.damage, system21.currentTick, { onGround: attacker.isOnGround, falling: attacker.isFalling, climbing: attacker.isClimbing, inWater: attacker.isInWater, flying: attacker.isFlying, gliding: attacker.isGliding, sprinting: attacker.isSprinting, blindness: !!attacker.getEffect("blindness"), riding: !!attacker.getComponent("minecraft:riding")?.entityRidingOn, velocityY: attacker.getVelocity().y });
         }
         if (result.action === "WILDERNESS_PHOENIX_INTERCEPTED") {
           if (!account2) throw Error("Phoenix owner unavailable");
@@ -27014,7 +27256,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
           attackerLocation: attacker.location,
           targetLocation: target.location,
           dimension: attacker.dimension.id,
-          isJumpCrit: meleeEvidence.consume(attacker.id, target.id, event.damage, system20.currentTick)
+          isJumpCrit: meleeEvidence.consume(attacker.id, target.id, event.damage, system21.currentTick)
         }, Date.now());
       } catch (error) {
         fail2(error);
@@ -27046,8 +27288,8 @@ function installCombatAndBountySubsystem(platform, dependencies) {
     subscribe(after.entityDie, (event) => {
       if (event.deadEntity?.typeId !== "minecraft:player" || !isCombatSubsystemOperational()) return;
       try {
-        if (runtime.handleConfirmedArenaDeath(event.deadEntity.id, system20.currentTick, Date.now())) {
-          system20.run(() => {
+        if (runtime.handleConfirmedArenaDeath(event.deadEntity.id, system21.currentTick, Date.now())) {
+          system21.run(() => {
             if (current() && isCombatSubsystemOperational()) try {
               runtime.flushConfirmedArenaDeaths();
               const finance2 = financialServices();
@@ -27064,7 +27306,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
     subscribe(after.playerSpawn, (event) => {
       if (!event.initialSpawn || !event.player?.id) return;
       const session = registerSession(event.player);
-      system20.run(() => {
+      system21.run(() => {
         if (!current() || !isCombatSubsystemOperational()) return;
         const guard = () => current() && isCombatSubsystemOperational() && sessions2.get(event.player.id) === session && envPlayer(event.player.id) === session.player && session.player.isValid;
         try {
@@ -27074,7 +27316,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
         }
       });
     });
-    const boundaryGuard = system20.runInterval(() => {
+    const boundaryGuard = system21.runInterval(() => {
       if (!current() || !subscriptionsActive) return;
       try {
         runtime.enforceArenaBoundaries();
@@ -27082,8 +27324,8 @@ function installCombatAndBountySubsystem(platform, dependencies) {
         fail2(error);
       }
     }, 1);
-    subscriptionCleanup.push(() => system20.clearRun(boundaryGuard));
-    const interval = system20.runInterval(() => {
+    subscriptionCleanup.push(() => system21.clearRun(boundaryGuard));
+    const interval = system21.runInterval(() => {
       if (!current() || !isCombatSubsystemOperational()) return;
       try {
         const tickRes = runtime.tick(Date.now(), false);
@@ -27096,7 +27338,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
             if (!finance2) throw Error("Arena financial settlement service unavailable");
             finance2.combat.settleArena(settled, tickRes.timestamp);
             runtime.acknowledgeArenaResult(settled.matchId);
-            checkpoint?.finish(settled.matchId, settled.participants.map((p) => findBedrockPlayer(p.playerId, activeDependencies?.playerResolver)?.id ?? String(world29.getDynamicProperty(`bedrock_econ:account_binding:${p.playerId}`) ?? p.playerId)));
+            checkpoint?.finish(settled.matchId, settled.participants.map((p) => findBedrockPlayer(p.playerId, activeDependencies?.playerResolver)?.id ?? String(world30.getDynamicProperty(`bedrock_econ:account_binding:${p.playerId}`) ?? p.playerId)));
           } catch (err) {
             console.warn(`[ECONOMY_COMBAT] Settle arena bridge failed: ${String(err)}`);
           }
@@ -27104,7 +27346,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
         const cleanup = financialServices()?.combat.pendingArenaSpawnCleanup() ?? [];
         for (const record of cleanup) {
           const player = findBedrockPlayer(record.accountId, activeDependencies?.playerResolver);
-          const entityId = player?.id ?? world29.getDynamicProperty(`bedrock_econ:account_binding:${record.accountId}`);
+          const entityId = player?.id ?? world30.getDynamicProperty(`bedrock_econ:account_binding:${record.accountId}`);
           if (typeof entityId === "string" && entityId) checkpoint?.finish(record.matchId, [entityId]);
         }
         scheduleFlush();
@@ -27112,7 +27354,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
         fail2(err);
       }
     }, 20);
-    subscriptionCleanup.push(() => system20.clearRun(interval));
+    subscriptionCleanup.push(() => system21.clearRun(interval));
     subscriptionsActive = true;
   } catch (err) {
     fail2(err);
@@ -27171,7 +27413,7 @@ function integer3(value) {
   return Number(text);
 }
 function verifyPlacedArena(placement2) {
-  const geometry = arenaPlacementGeometry(placement2), dimension = world30.getDimension(placement2.dimension);
+  const geometry = arenaPlacementGeometry(placement2), dimension = world31.getDimension(placement2.dimension);
   for (const anchor of ARENA_PROFILE.anchors) {
     const center = arenaPoint(placement2.origin, placement2.rotation, { x: anchor.x + 0.5, y: anchor.y, z: anchor.z + 0.5 });
     const point2 = { x: Math.floor(center.x), y: center.y, z: Math.floor(center.z) };
@@ -27181,7 +27423,7 @@ function verifyPlacedArena(placement2) {
     const p = { x: Math.floor(point2.x), y: Math.floor(point2.y), z: Math.floor(point2.z) };
     if (!dimension.getBlock(p)?.isAir || !dimension.getBlock({ ...p, y: p.y + 1 })?.isAir || !dimension.getBlock({ ...p, y: p.y - 1 })?.isSolid) throw Error("A fighter or entryway standing position is unloaded, obstructed or unsupported");
   }
-  for (const player of world30.getAllPlayers()) if (player.dimension.id === placement2.dimension && player.location.x >= placement2.origin.x && player.location.x < placement2.origin.x + 43 && player.location.z >= placement2.origin.z && player.location.z < placement2.origin.z + 43 && player.location.y >= placement2.origin.y && player.location.y < placement2.origin.y + ARENA_PROFILE.dimensions[1]) throw Error("Everyone must leave the arena footprint before commissioning");
+  for (const player of world31.getAllPlayers()) if (player.dimension.id === placement2.dimension && player.location.x >= placement2.origin.x && player.location.x < placement2.origin.x + 43 && player.location.z >= placement2.origin.z && player.location.z < placement2.origin.z + 43 && player.location.y >= placement2.origin.y && player.location.y < placement2.origin.y + ARENA_PROFILE.dimensions[1]) throw Error("Everyone must leave the arena footprint before commissioning");
 }
 function persistArenaPlacement(placement2) {
   const geometry = arenaPlacementGeometry(placement2);
@@ -27206,7 +27448,7 @@ async function openArenaSetup(player, platform, prefill) {
     const baseGeometry = arenaPlacementGeometry(placement2);
     const geometry = { ...baseGeometry, arenaCheckpoint: { x: Math.floor(baseGeometry.safePlazaSpawn.x), y: baseGeometry.safePlazaSpawn.y - 1, z: Math.floor(baseGeometry.safePlazaSpawn.z) } };
     const verifyCheckpoint = () => {
-      const block = world30.getDimension(placement2.dimension).getBlock(geometry.arenaCheckpoint);
+      const block = world31.getDimension(placement2.dimension).getBlock(geometry.arenaCheckpoint);
       if (!block || !block.isSolid && block.typeId !== "minecraft:bed") throw Error(`The automatic entrance floor checkpoint at ${geometry.arenaCheckpoint.x},${geometry.arenaCheckpoint.y},${geometry.arenaCheckpoint.z} is unloaded or missing (found ${block?.typeId ?? "unloaded"}); check center X/Z, base Y and rotation`);
     };
     stage = "entrance checkpoint";
@@ -27328,7 +27570,7 @@ import {
   MessageFormData as MessageFormData16,
   ModalFormData as ModalFormData14
 } from "@minecraft/server-ui";
-import { PlayerPermissionLevel as PlayerPermissionLevel21, ItemStack as ItemStack8, system as system21 } from "@minecraft/server";
+import { PlayerPermissionLevel as PlayerPermissionLevel21, ItemStack as ItemStack8, system as system22 } from "@minecraft/server";
 
 // src/gameplay/recovery_readiness.ts
 function isRecoveryReady(platform, allowFencedOperations = false) {
@@ -27361,7 +27603,7 @@ import {
   ModalFormData as ModalFormData12
 } from "@minecraft/server-ui";
 import {
-  world as world31,
+  world as world32,
   PlayerPermissionLevel as PlayerPermissionLevel20
 } from "@minecraft/server";
 var AUDIT_PROPERTY_KEY = "bank:op_audit_records";
@@ -27377,7 +27619,7 @@ function isOperator(player) {
   );
 }
 function readAuditRecords() {
-  const raw = world31.getDynamicProperty(AUDIT_PROPERTY_KEY);
+  const raw = world32.getDynamicProperty(AUDIT_PROPERTY_KEY);
   if (raw === void 0) return [];
   if (typeof raw !== "string") throw new Error("Operator audit property has invalid type");
   const records = JSON.parse(raw);
@@ -27390,8 +27632,8 @@ function appendAuditRecord(record) {
     records.push({ ...record, reason: record.reason.slice(0, 512), error: record.error?.slice(0, 256) });
     while (records.length > MAX_AUDIT_RECORDS || JSON.stringify(records).length > 9500) records.shift();
     const payload = JSON.stringify(records);
-    world31.setDynamicProperty(AUDIT_PROPERTY_KEY, payload);
-    return world31.getDynamicProperty(AUDIT_PROPERTY_KEY) === payload;
+    world32.setDynamicProperty(AUDIT_PROPERTY_KEY, payload);
+    return world32.getDynamicProperty(AUDIT_PROPERTY_KEY) === payload;
   } catch {
     return false;
   }
@@ -27638,7 +27880,7 @@ async function handleMilestonesFlow(player, platform, companion) {
       player.sendMessage("\xA7cCannot reconcile milestone #8: Account must have hasListedBefore=true and firstListingMilestonePending=true.");
       return;
     }
-    const targetPlayer = world31.getAllPlayers?.().find((p) => p.isValid && platform.account(p) === targetAcctId);
+    const targetPlayer = world32.getAllPlayers?.().find((p) => p.isValid && platform.account(p) === targetAcctId);
     if (!targetPlayer) {
       player.sendMessage("\xA7cTarget player must be online to receive Bedrock Achievement milestone dispatch.");
       return;
@@ -27689,7 +27931,7 @@ async function handleMilestonesFlow(player, platform, companion) {
       player.sendMessage("\xA7cTarget player and non-empty proof attestation required.");
       return;
     }
-    const targetPlayer = world31.getAllPlayers?.().find((p) => p.name === targetName || p.id === targetName);
+    const targetPlayer = world32.getAllPlayers?.().find((p) => p.name === targetName || p.id === targetName);
     if (!targetPlayer) {
       player.sendMessage(`\xA7cPlayer ${targetName} not found online.`);
       return;
@@ -27879,7 +28121,7 @@ function adminErrorMessage(error) {
 }
 function delayTicks(ticks) {
   return new Promise((resolve) => {
-    system21.runTimeout(() => resolve(), ticks);
+    system22.runTimeout(() => resolve(), ticks);
   });
 }
 async function showAdminFormWithRetry(player, form, maxAttempts = 10, intervalTicks = 10) {
@@ -28323,10 +28565,10 @@ Select an incident to review proof:`);
 }
 
 // src/gameplay/civic_guard.ts
-import { world as world33, system as system23 } from "@minecraft/server";
+import { world as world34, system as system24 } from "@minecraft/server";
 
 // src/gameplay/bank_entry.ts
-import { world as world32, system as system22 } from "@minecraft/server";
+import { world as world33, system as system23 } from "@minecraft/server";
 var CIVIC_ENTRY_SOUND = { id: "note.bell", pitch: 1.15, volume: 0.45 };
 var CIVIC_EXIT_SOUND = { id: "note.bell", pitch: 0.8, volume: 0.45 };
 var BankEntryTracker = class {
@@ -28362,11 +28604,11 @@ function installBankWelcome(platform) {
   if (installed8) return;
   installed8 = true;
   const tracker = new BankEntryTracker();
-  system22.runInterval(() => {
+  system23.runInterval(() => {
     try {
       const state2 = platform.bank.getState();
       const bank = state2?.structureHash === BANK_LAYOUT.structureHash ? state2 : void 0;
-      const players = world32.getAllPlayers().filter((p) => p?.isValid);
+      const players = world33.getAllPlayers().filter((p) => p?.isValid);
       tracker.retain(new Set(players.map((p) => p.id)));
       for (const player of players) {
         if (!player.isValid) continue;
@@ -28415,8 +28657,8 @@ function installCivicGuard(allowedArenaAttack) {
     } catch {
     }
   };
-  world33.afterEvents.entitySpawn.subscribe((event) => removeHostile(event.entity));
-  world33.beforeEvents.entityHurt.subscribe((event) => {
+  world34.afterEvents.entitySpawn.subscribe((event) => removeHostile(event.entity));
+  world34.beforeEvents.entityHurt.subscribe((event) => {
     try {
       const victim = event.hurtEntity, source = event.damageSource.damagingEntity;
       if (civicDamageDenied(civicZones(), victim, source, source ? allowedArenaAttack(source, victim) : false)) event.cancel = true;
@@ -28424,26 +28666,26 @@ function installCivicGuard(allowedArenaAttack) {
       event.cancel = true;
     }
   });
-  system23.runInterval(() => {
+  system24.runInterval(() => {
     try {
       for (const z of civicZones()) {
-        const dimension = world33.getDimension(z.dimension), volume = { x: z.max.x - z.min.x + 1, y: z.max.y - z.min.y + 1, z: z.max.z - z.min.z + 1 };
+        const dimension = world34.getDimension(z.dimension), volume = { x: z.max.x - z.min.x + 1, y: z.max.y - z.min.y + 1, z: z.max.z - z.min.z + 1 };
         for (const families of [["monster"], ["pntmc", "mob"]]) for (const e of dimension.getEntities({ location: z.min, volume, families })) removeHostile(e);
       }
     } catch (error) {
       console.warn(`[CIVIC_GUARD] ${String(error)}`);
     }
   }, 1);
-  system23.runInterval(() => {
+  system24.runInterval(() => {
     try {
       broadcastCivicZones();
     } catch (error) {
       console.warn(`[CIVIC_CLAIMS] ${String(error)}`);
     }
   }, 200);
-  system23.runInterval(() => {
+  system24.runInterval(() => {
     try {
-      const zones = civicZones(), players = world33.getAllPlayers().filter((p) => p?.isValid), live = new Set(players.map((p) => p.id));
+      const zones = civicZones(), players = world34.getAllPlayers().filter((p) => p?.isValid), live = new Set(players.map((p) => p.id));
       for (const id2 of known.keys()) if (!live.has(id2)) known.delete(id2);
       for (const key4 of noticeCooldown.keys()) if (!live.has(key4.split("|")[0])) noticeCooldown.delete(key4);
       for (const p of players) {
@@ -28476,7 +28718,7 @@ function installCivicGuard(allowedArenaAttack) {
 }
 
 // src/gameplay/bank_teller_labels.ts
-import { world as world34, system as system24, TextPrimitive as TextPrimitive2 } from "@minecraft/server";
+import { world as world35, system as system25, TextPrimitive as TextPrimitive2 } from "@minecraft/server";
 
 // src/gameplay/bank_label_visibility.ts
 import { PlayerPermissionLevel as PlayerPermissionLevel22 } from "@minecraft/server";
@@ -28600,7 +28842,7 @@ var BankTellerLabelController = class {
       this.clear();
       return;
     }
-    const dimension = world34.getDimension(bank.dimension), live = /* @__PURE__ */ new Set();
+    const dimension = world35.getDimension(bank.dimension), live = /* @__PURE__ */ new Set();
     for (const teller of dimension.getEntities({ type: "economy:teller", tags: ["economy:bank"] })) {
       if (!teller.isValid || !platform.bank.isTeller(teller)) continue;
       const location2 = { dimension, x: teller.location.x, y: teller.location.y + 2.3, z: teller.location.z };
@@ -28621,7 +28863,7 @@ var BankTellerLabelController = class {
         shape.color = { red: 0.4, green: 1, blue: 1, alpha: 1 };
         shape.scale = 0.65;
         shape.backgroundColorOverride = { red: 0, green: 0, blue: 0, alpha: 0 };
-        world34.primitiveShapesManager.addText(shape, dimension);
+        world35.primitiveShapesManager.addText(shape, dimension);
         this.shapes.set(teller.id, shape);
       } else shape.visibleTo = local;
     }
@@ -28639,9 +28881,9 @@ function installBankTellerLabels(platform) {
   if (installed10) return;
   installed10 = true;
   const controller = new BankTellerLabelController();
-  system24.runInterval(() => {
+  system25.runInterval(() => {
     try {
-      controller.refresh(platform, world34.getAllPlayers());
+      controller.refresh(platform, world35.getAllPlayers());
     } catch (error) {
       controller.clear();
       console.warn(`[BANK_TELLER_LABELS] ${String(error)}`);
@@ -28693,7 +28935,7 @@ function searchItemCatalog(ids, query) {
 }
 
 // src/gameplay/bank_wall_screens.ts
-import { world as world35, system as system25, TextPrimitive as TextPrimitive3 } from "@minecraft/server";
+import { world as world36, system as system26, TextPrimitive as TextPrimitive3 } from "@minecraft/server";
 
 // src/runtime/bank_screens_layout.ts
 var BANK_SCREENS = [
@@ -29233,7 +29475,7 @@ var BankWallScreenController = class {
       }
       let shape = this.shapes.get(screen.id);
       if (!shape) {
-        const height = screen.height, location2 = { dimension: world35.getDimension(bank.dimension), x: bank.origin.x + screen.x + (screen.direction === "east" ? 0.08 : screen.direction === "west" ? 0.92 : screen.width / 2), y: bank.origin.y + screen.y + height / 2, z: bank.origin.z + screen.z + (screen.direction === "south" ? 0.08 : screen.width / 2) };
+        const height = screen.height, location2 = { dimension: world36.getDimension(bank.dimension), x: bank.origin.x + screen.x + (screen.direction === "east" ? 0.08 : screen.direction === "west" ? 0.92 : screen.width / 2), y: bank.origin.y + screen.y + height / 2, z: bank.origin.z + screen.z + (screen.direction === "south" ? 0.08 : screen.width / 2) };
         shape = new TextPrimitive3(location2, texts[screen.id]);
         shape.useRotation = true;
         shape.rotation = { x: 0, y: screen.direction === "east" ? 270 : screen.direction === "west" ? 90 : 180, z: 0 };
@@ -29246,7 +29488,7 @@ var BankWallScreenController = class {
         shape.visibleTo = [...localViewers];
         shape.scale = screen.id === "requests" ? 0.55 : 1;
         shape.lineGapHeight = 1;
-        world35.primitiveShapesManager.addText(shape, location2.dimension);
+        world36.primitiveShapesManager.addText(shape, location2.dimension);
         this.shapes.set(screen.id, shape);
       } else if (this.content !== encoded) shape.setText(texts[screen.id]);
       shape.visibleTo = [...localViewers];
@@ -29259,9 +29501,9 @@ function installBankWallScreens(platform) {
   if (installed11) return;
   installed11 = true;
   const controller = new BankWallScreenController();
-  system25.runInterval(() => {
+  system26.runInterval(() => {
     try {
-      controller.refresh(platform, world35.getAllPlayers());
+      controller.refresh(platform, world36.getAllPlayers());
     } catch (error) {
       controller.clear();
       console.warn(`[BANK_SCREENS] ${String(error)}`);
@@ -29561,7 +29803,7 @@ ${job.item.maxDamage === void 0 ? "" : `Maximum damage: ${job.item.maxDamage}`} 
 }
 
 // src/gameplay/storage_builder.ts
-import { world as world36, system as system26, PlayerPermissionLevel as PlayerPermissionLevel23 } from "@minecraft/server";
+import { world as world37, system as system27, PlayerPermissionLevel as PlayerPermissionLevel23 } from "@minecraft/server";
 import { ActionFormData as ActionFormData18 } from "@minecraft/server-ui";
 async function chooseUnit(player, platform, target) {
   if (!player.isValid || player.playerPermissionLevel !== PlayerPermissionLevel23.Operator) return;
@@ -29615,23 +29857,23 @@ ${current.columns.find((c) => c.stallId === stall2.id)?.units.length ?? 0}/4 lin
   }
 }
 function installStorageBuilder(platform) {
-  world36.beforeEvents.playerInteractWithBlock.subscribe((event) => {
+  world37.beforeEvents.playerInteractWithBlock.subscribe((event) => {
     if (event.itemStack?.typeId !== "economy:bank_storage_double_chest") return;
     event.cancel = true;
     const player = event.player;
     if (player.playerPermissionLevel !== PlayerPermissionLevel23.Operator) return;
     const target = { ...event.block.location };
-    system26.run(() => {
+    system27.run(() => {
       void chooseUnit(player, platform, target);
     });
   });
 }
 
 // src/gameplay/index.ts
-import { world as world48, system as system38, PlayerPermissionLevel as PlayerPermissionLevel27 } from "@minecraft/server";
+import { world as world49, system as system39, PlayerPermissionLevel as PlayerPermissionLevel27 } from "@minecraft/server";
 
 // src/runtime/competitive_qualification.ts
-var COMPETITIVE_NATIVE_PROOF_SHA256 = "a9340baa82c0868dc544cf16c096fbc76ef29fed9ed25d46081a701b2d319873";
+var COMPETITIVE_NATIVE_PROOF_SHA256 = "59a74f7b22188213332a4f11ae457b0972fafb8612ee9020f934ce41681e12b3";
 function isNativeArenaHeightMoveQualified() {
   return true;
 }
@@ -29655,7 +29897,7 @@ function isNativeCompetitivePolicyQualified() {
 }
 
 // src/runtime/auction_qualification.ts
-var AUCTION_NATIVE_QUALIFICATION_SHA256 = "db92b4694e197abd386889754a5bb8ff59a711e9ef5aef3aa2d03d2a8e82b2d1";
+var AUCTION_NATIVE_QUALIFICATION_SHA256 = "a288c8912cb62cf7197b5a5b58e6c85b3fd68a1592ef148bb080a401dd4ab19a";
 function isNativeAuctionDeliveryQualified(day) {
   return AUCTION_NATIVE_QUALIFICATION_SHA256.length === 64 && Number.isSafeInteger(day) && day >= 1 && day <= 24;
 }
@@ -29815,8 +30057,8 @@ var ListingShelves = class {
 };
 
 // src/runtime/shelf_displays.ts
-import { world as world37, system as system27, BlockPermutation as BlockPermutation5 } from "@minecraft/server";
-var wait4 = () => new Promise((resolve) => system27.runTimeout(resolve, 1));
+import { world as world38, system as system28, BlockPermutation as BlockPermutation5 } from "@minecraft/server";
+var wait4 = () => new Promise((resolve) => system28.runTimeout(resolve, 1));
 var entityProperty = "economy:display_transit";
 var NativeShelfDisplays = class {
   constructor(store, escrow, context, qualified, account2) {
@@ -29911,8 +30153,8 @@ var NativeShelfDisplays = class {
     if (![5, 10, 20].includes(ctx.tier)) throw Error("The saved market tier is unavailable");
     if (!ctx.owner) throw Error("This stall does not have an active sample owner");
     if (current.bankId !== ctx.bankId || current.owner !== ctx.owner || current.binding.revision !== ctx.binding.revision || current.binding.slotId !== ctx.binding.slotId || JSON.stringify(current.slot) !== JSON.stringify(ctx.slot) || JSON.stringify(current.workspace) !== JSON.stringify(ctx.workspace)) throw Error("Display ownership, bank or fixture changed");
-    if (player && (!player.isValid || !world37.getAllPlayers().some((p) => p === player) || this.account(player) !== ctx.owner || player.dimension.id !== ctx.bank.dimension || Math.hypot(player.location.x - ctx.slot.approach.x, player.location.y - ctx.slot.approach.y, player.location.z - ctx.slot.approach.z) > 8)) throw Error("Return to your own storefront before managing samples");
-    const dimension = world37.getDimension(ctx.bank.dimension), counter = dimension.getBlock(ctx.slot.counter), shelf = dimension.getBlock(ctx.slot.shelf);
+    if (player && (!player.isValid || !world38.getAllPlayers().some((p) => p === player) || this.account(player) !== ctx.owner || player.dimension.id !== ctx.bank.dimension || Math.hypot(player.location.x - ctx.slot.approach.x, player.location.y - ctx.slot.approach.y, player.location.z - ctx.slot.approach.z) > 8)) throw Error("Return to your own storefront before managing samples");
+    const dimension = world38.getDimension(ctx.bank.dimension), counter = dimension.getBlock(ctx.slot.counter), shelf = dimension.getBlock(ctx.slot.shelf);
     if (counter?.typeId !== "economy:market_stall" || shelf?.typeId !== "minecraft:birch_shelf" || shelf.permutation.getState("minecraft:cardinal_direction") !== ctx.slot.facing) throw Error("The linked counter and birch shelf are unavailable");
   }
   inventory(player) {
@@ -29921,10 +30163,10 @@ var NativeShelfDisplays = class {
     return value;
   }
   top(ctx) {
-    return world37.getDimension(ctx.bank.dimension).getBlock(ctx.workspace.input);
+    return world38.getDimension(ctx.bank.dimension).getBlock(ctx.workspace.input);
   }
   work(ctx) {
-    return world37.getDimension(ctx.bank.dimension).getBlock(ctx.workspace.shelf);
+    return world38.getDimension(ctx.bank.dimension).getBlock(ctx.workspace.shelf);
   }
   acquireWorkspace(ctx, record) {
     const expected = JSON.stringify({ bankId: ctx.bankId, stallId: ctx.stallId, nonce: record.pending.nonce, workspace: ctx.workspace }), key4 = this.workKey(ctx), saved = this.store.loadShard(key4);
@@ -29968,8 +30210,8 @@ var NativeShelfDisplays = class {
     return container2;
   }
   cart(ctx, record, create) {
-    const pending3 = record.pending, dimension = world37.getDimension(ctx.bank.dimension), proof2 = JSON.stringify([ctx.bankId, ctx.stallId, pending3.nonce]);
-    let entity2 = pending3.cartId ? world37.getEntity(pending3.cartId) : void 0;
+    const pending3 = record.pending, dimension = world38.getDimension(ctx.bank.dimension), proof2 = JSON.stringify([ctx.bankId, ctx.stallId, pending3.nonce]);
+    let entity2 = pending3.cartId ? world38.getEntity(pending3.cartId) : void 0;
     if (!entity2) {
       const matches2 = dimension.getEntities({ type: "economy:display_extractor" }).filter((e) => e.getDynamicProperty(entityProperty) === proof2);
       if (matches2.length > 1) throw Error("Duplicate display transit identity needs review");
@@ -30130,7 +30372,7 @@ var NativeShelfDisplays = class {
   begin(ctx, record, kind) {
     if (record.status !== "READY" || record.pending) throw Error("Resolve the saved display transfer before another action");
     if (this.store.loadShard(this.workKey(ctx)) !== null) throw Error("Another display is using the private transfer workspace. Try again after it finishes.");
-    const dimension = world37.getDimension(ctx.bank.dimension);
+    const dimension = world38.getDimension(ctx.bank.dimension);
     for (const point2 of [ctx.workspace.shelf, ctx.workspace.input, { ...ctx.workspace.shelf, y: ctx.workspace.shelf.y - 1 }]) if (!dimension.getBlock(point2)?.isAir) throw Error("The private transfer workspace is occupied or unloaded; no existing block will be replaced");
     if (dimension.getEntities({ type: "economy:display_extractor", location: ctx.workspace.shelf, maxDistance: 3 }).length) throw Error("A previous private extraction still needs review");
     record.status = "INTENT";
@@ -30174,8 +30416,8 @@ var NativeShelfDisplays = class {
     if (![source.x, source.y, source.z, target.x, target.y, target.z].every(Number.isSafeInteger)) throw Error("Native display transfer coordinates are invalid");
     record.pending.cloning = true;
     this.save(record);
-    const moved = world37.getDimension(ctx.bank.dimension).runCommand(`clone ${source.x} ${source.y} ${source.z} ${source.x} ${source.y} ${source.z} ${target.x} ${target.y} ${target.z} replace move`);
-    if (moved.successCount !== 1 || !this.work(ctx)?.isAir || world37.getDimension(ctx.bank.dimension).getBlock(target)?.typeId !== "minecraft:birch_shelf") throw Error("The complete native shelf move could not be verified; do not repeat it");
+    const moved = world38.getDimension(ctx.bank.dimension).runCommand(`clone ${source.x} ${source.y} ${source.z} ${source.x} ${source.y} ${source.z} ${target.x} ${target.y} ${target.z} replace move`);
+    if (moved.successCount !== 1 || !this.work(ctx)?.isAir || world38.getDimension(ctx.bank.dimension).getBlock(target)?.typeId !== "minecraft:birch_shelf") throw Error("The complete native shelf move could not be verified; do not repeat it");
     record.pending.workEmpty = true;
     record.pending.workShelf = false;
     this.save(record);
@@ -30992,7 +31234,7 @@ var NativeRestockCustody = class {
 };
 
 // src/runtime/platform.ts
-import { world as world41, system as system29 } from "@minecraft/server";
+import { world as world42, system as system30 } from "@minecraft/server";
 
 // src/core/ledger.ts
 function totalWealth(account2) {
@@ -35041,11 +35283,11 @@ var SpecialRequests = class {
 };
 
 // src/runtime/request_custody.ts
-import { world as world38, ItemStack as ItemStack11 } from "@minecraft/server";
+import { world as world39, ItemStack as ItemStack11 } from "@minecraft/server";
 var fingerprint = (item2) => item2 ? itemFingerprint(item2) : void 0;
 function playerInventory(account2) {
-  const players = world38.getAllPlayers().filter((p) => p.getDynamicProperty("bedrock_econ:account_id") === account2);
-  if (players.length !== 1 || world38.getDynamicProperty(`bedrock_econ:account_binding:${account2}`) !== players[0].id || world38.getDynamicProperty(`bedrock_econ:player_binding:${players[0].id}`) !== account2) throw Error("Authenticated player inventory is unavailable");
+  const players = world39.getAllPlayers().filter((p) => p.getDynamicProperty("bedrock_econ:account_id") === account2);
+  if (players.length !== 1 || world39.getDynamicProperty(`bedrock_econ:account_binding:${account2}`) !== players[0].id || world39.getDynamicProperty(`bedrock_econ:player_binding:${players[0].id}`) !== account2) throw Error("Authenticated player inventory is unavailable");
   const inventory2 = players[0].getComponent("minecraft:inventory")?.container;
   if (!players[0].isValid || !inventory2) throw Error("Player inventory is unavailable");
   return inventory2;
@@ -35170,12 +35412,12 @@ var NativeRequestCustody = class {
 };
 
 // src/runtime/bank_presentation.ts
-import { BlockPermutation as BlockPermutation6, world as world39 } from "@minecraft/server";
+import { BlockPermutation as BlockPermutation6, world as world40 } from "@minecraft/server";
 var BEFORE_SCREENS = "66b94034a582b124c6fd75f362f86b37d46251872d95e892b387a78b9edb44e2";
 var BEFORE_FACADE = "f422ba031a0e3ea617972f274add22061f24fbe19eb15af20da8fd71f5466253";
 function cleanFacade(state2, newHash, dimension) {
   if (newHash !== BANK_LAYOUT.structureHash) throw Error("Exterior target does not match active template");
-  if (world39.getDynamicProperty("bedrock_econ:commissioned") === true && world39.getDynamicProperty("bedrock_econ:maintenance_mode") !== true) throw Error("Enable maintenance before exterior cleanup");
+  if (world40.getDynamicProperty("bedrock_econ:commissioned") === true && world40.getDynamicProperty("bedrock_econ:maintenance_mode") !== true) throw Error("Enable maintenance before exterior cleanup");
   const changes = BANK_FACADE_CLEANUP.map((cell) => {
     const block = dimension.getBlock({ x: state2.origin.x + cell.x, y: state2.origin.y + cell.y, z: state2.origin.z + cell.z });
     if (!block || block.typeId !== cell.expected) throw Error(`Exterior fixture changed at ${cell.x},${cell.y},${cell.z}; no blocks changed`);
@@ -35190,20 +35432,20 @@ function cleanFacade(state2, newHash, dimension) {
       change.block.setPermutation(change.after);
     }
     const next = { ...state2, structureHash: newHash };
-    world39.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(next));
-    if (world39.getDynamicProperty("bedrock_econ:bank_state") !== JSON.stringify(next)) throw Error("Exterior template binding failed");
+    world40.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(next));
+    if (world40.getDynamicProperty("bedrock_econ:bank_state") !== JSON.stringify(next)) throw Error("Exterior template binding failed");
     return next;
   } catch (error) {
     for (const change of done.reverse()) try {
       change.block.setPermutation(change.before);
     } catch {
     }
-    world39.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(state2));
+    world40.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(state2));
     throw error;
   }
 }
 function installScreens(state2, newHash, dimension) {
-  if (world39.getDynamicProperty("bedrock_econ:maintenance_mode") !== true) throw Error("Enable maintenance before installing wall screens");
+  if (world40.getDynamicProperty("bedrock_econ:maintenance_mode") !== true) throw Error("Enable maintenance before installing wall screens");
   if (newHash !== BANK_LAYOUT.structureHash) throw Error("Screen target does not match active layout");
   const writes = [];
   for (const screen of BANK_SCREENS) for (let row = 0; row < screen.height; row++) for (let col = 0; col < screen.width; col++) {
@@ -35227,15 +35469,15 @@ function installScreens(state2, newHash, dimension) {
       item2.block.setPermutation(item2.after);
     }
     const next = { ...state2, structureHash: newHash };
-    world39.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(next));
-    if (world39.getDynamicProperty("bedrock_econ:bank_state") !== JSON.stringify(next)) throw Error("Screen presentation binding save failed");
+    world40.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(next));
+    if (world40.getDynamicProperty("bedrock_econ:bank_state") !== JSON.stringify(next)) throw Error("Screen presentation binding save failed");
     return next;
   } catch (error) {
     for (const item2 of done.reverse()) try {
       item2.block.setPermutation(item2.before);
     } catch {
     }
-    world39.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(state2));
+    world40.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(state2));
     throw error;
   }
 }
@@ -35245,7 +35487,7 @@ function updateBankPresentation(state2, newHash, dimension) {
   if (state2.structureHash === BEFORE_FACADE) return cleanFacade(state2, newHash, dimension);
   if (state2.structureHash === BEFORE_SCREENS) return installScreens(state2, newHash, dimension);
   if (state2.structureHash !== PREVIOUS_BANK_PRESENTATION) throw Error("Unsupported bank presentation; no blocks changed");
-  if (world39.getDynamicProperty("bedrock_econ:maintenance_mode") !== true) throw Error("Enable maintenance before updating bank presentation");
+  if (world40.getDynamicProperty("bedrock_econ:maintenance_mode") !== true) throw Error("Enable maintenance before updating bank presentation");
   const block = (x, y, z) => {
     const b = dimension.getBlock({ x: state2.origin.x + x, y: state2.origin.y + y, z: state2.origin.z + z });
     if (!b) throw Error("Bank presentation chunk is unloaded");
@@ -35277,7 +35519,7 @@ function updateBankPresentation(state2, newHash, dimension) {
       move.from.setPermutation(BlockPermutation6.resolve("minecraft:air"));
     }
     const next = { ...state2, structureHash: newHash };
-    world39.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(next));
+    world40.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(next));
     return next;
   } catch (error) {
     for (const move of applied.reverse()) try {
@@ -35291,8 +35533,8 @@ function updateBankPresentation(state2, newHash, dimension) {
 
 // src/runtime/bank.ts
 import {
-  world as world40,
-  system as system28,
+  world as world41,
+  system as system29,
   BlockVolume,
   BlockPermutation as BlockPermutation7,
   PlayerPermissionLevel as PlayerPermissionLevel24,
@@ -35360,7 +35602,7 @@ function createBankRuntime(customLayout) {
   let cachedLeaderboardText = "\xA76\xA7lCentral Bank Status\xA7r\n\xA77Awaiting core data\xA7r";
   let reconciliationIntervalId;
   function getState() {
-    const raw = world40.getDynamicProperty("bedrock_econ:bank_state");
+    const raw = world41.getDynamicProperty("bedrock_econ:bank_state");
     if (raw === void 0 || raw === null || raw === "") return void 0;
     let parsed;
     try {
@@ -35379,32 +35621,32 @@ function createBankRuntime(customLayout) {
   }
   function assertRegistrationAvailable() {
     const existing = getState();
-    const commissioned = world40.getDynamicProperty("bedrock_econ:commissioned") === true;
+    const commissioned = world41.getDynamicProperty("bedrock_econ:commissioned") === true;
     if (!existing && !commissioned) return;
     const diag = activeEngine?.getDiagnostics();
-    if (existing && getActiveLayout().enforceStateBinding && !stateMatchesLayout(existing) && !commissioned && !activeEngine?.getBankCommission() && diag?.totalCoins === 0 && diag.activeStalls === 0 && diag.activeLots === 0 && world40.getDynamicProperty("bedrock_econ:bank_storage_registry") === void 0) return;
+    if (existing && getActiveLayout().enforceStateBinding && !stateMatchesLayout(existing) && !commissioned && !activeEngine?.getBankCommission() && diag?.totalCoins === 0 && diag.activeStalls === 0 && diag.activeLots === 0 && world41.getDynamicProperty("bedrock_econ:bank_storage_registry") === void 0) return;
     throw Error("Registration blocked: existing commissioned bank or state already present; replacement is currently unsupported");
   }
   function isMaintenance() {
     const state2 = getState();
     if (state2 && !stateMatchesLayout(state2)) return true;
-    const comm = world40.getDynamicProperty("bedrock_econ:commissioned") === true;
+    const comm = world41.getDynamicProperty("bedrock_econ:commissioned") === true;
     if (!comm) return true;
-    const raw = world40.getDynamicProperty("bedrock_econ:maintenance_mode");
+    const raw = world41.getDynamicProperty("bedrock_econ:maintenance_mode");
     return raw === void 0 ? true : raw === true || raw === "true";
   }
   function setMaintenance(player, enabled) {
     if (!isOperator2(player)) {
       throw new Error("Operator permission required to modify maintenance mode");
     }
-    world40.setDynamicProperty("bedrock_econ:maintenance_mode", enabled);
+    world41.setDynamicProperty("bedrock_econ:maintenance_mode", enabled);
   }
   function canMutate(player) {
     const layout = getActiveLayout();
     const state2 = getState();
     if (!state2 || !stateMatchesLayout(state2)) return false;
     if (getActiveLayout().layoutVersion === 2 && !bankProtectionReady(state2, getActiveLayout())) return false;
-    const commProp = world40.getDynamicProperty("bedrock_econ:commissioned") === true;
+    const commProp = world41.getDynamicProperty("bedrock_econ:commissioned") === true;
     if (!commProp) return false;
     if (activeEngine) {
       const coreComm = activeEngine.getBankCommission();
@@ -35505,7 +35747,7 @@ function createBankRuntime(customLayout) {
       if (!player || !player.isValid || !canMutate(player)) return false;
       const state2 = getState();
       if (!state2 || player.location.y >= state2.origin.y + 6) return false;
-      const dim = world40.getDimension(state2.dimension);
+      const dim = world41.getDimension(state2.dimension);
       return dim.getEntities({ type: "economy:teller", tags: ["economy:bank"] }).some((entity2) => {
         if (!isTeller(entity2)) return false;
         const a = player.location, b = entity2.location;
@@ -35585,7 +35827,7 @@ function createBankRuntime(customLayout) {
       throw new Error("Placement blocked: clean verified bank asset not certified; manual template required");
     }
     const assetId = layout.name;
-    const structure = world40.structureManager.get(assetId);
+    const structure = world41.structureManager.get(assetId);
     if (!structure) {
       throw new Error(`Bank structure asset '${assetId}' not found in StructureManager`);
     }
@@ -35593,7 +35835,7 @@ function createBankRuntime(customLayout) {
       throw new Error("Structure asset dimension mismatch with layout configuration");
     }
     assertRegistrationAvailable();
-    world40.structureManager.place(structure, player.dimension, preview.origin);
+    world41.structureManager.place(structure, player.dimension, preview.origin);
     register(player, preview.cx, preview.groundY, preview.cz);
   }
   function register(player, cx, groundY, cz) {
@@ -35669,10 +35911,10 @@ function createBankRuntime(customLayout) {
       }
     };
     if (layout.layoutVersion === 2) preflightStorageConstruction(state2, layout.storagePairs ?? []);
-    world40.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(state2));
+    world41.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(state2));
     if (layout.layoutVersion === 2) requestBankProtection(state2, false, layout);
     refreshDisplays();
-    world40.setDynamicProperty("bedrock_econ:maintenance_mode", true);
+    world41.setDynamicProperty("bedrock_econ:maintenance_mode", true);
   }
   function commission(player, claimConfirmed) {
     if (!isOperator2(player)) throw new Error("Operator permission required");
@@ -35689,7 +35931,7 @@ function createBankRuntime(customLayout) {
     const state2 = getState();
     if (!state2) throw new Error("Bank state must be registered before commissioning");
     if (!stateMatchesLayout(state2)) throw Error("This bank uses an older template. Place and register the remodeled bank before commissioning; the old building is not automatically changed.");
-    const dim = world40.getDimension(state2.dimension);
+    const dim = world41.getDimension(state2.dimension);
     if (!activeEngine) throw new Error("Commission blocked: economy engine unavailable");
     if (layout.structureHash === BANK_SETUP_TEMPLATE_SHA256 && !organizedBankSetupReady(state2)) throw Error("Use Finish Bank Setup to verify all40numbered bays before commissioning this bank. Existing storage is not replaced by the legacy builder.");
     for (let i = 0; layout.layoutVersion !== 2 && i < 80; i++) {
@@ -35706,7 +35948,7 @@ function createBankRuntime(customLayout) {
     if (layout.overlay && layout.overlay.length > 0 && !organizedBankSetupReady(state2)) {
       const ownershipKey = `bedrock_econ:retail_owner_${state2.origin.x}_${state2.origin.y}_${state2.origin.z}`;
       const ownershipFingerprint = `${state2.dimension}:${layout.structureHash}:${JSON.stringify(layout.overlay)}`;
-      const isOwned = world40.getDynamicProperty(ownershipKey) === ownershipFingerprint;
+      const isOwned = world41.getDynamicProperty(ownershipKey) === ownershipFingerprint;
       const permutations = layout.overlay.map((entry) => BlockPermutation7.resolve(entry.typeId, entry.states));
       for (const entry of layout.overlay) {
         if (entry.typeId !== "minecraft:wall_sign") continue;
@@ -35756,7 +35998,7 @@ function createBankRuntime(customLayout) {
               }
             }
           }
-          world40.setDynamicProperty(ownershipKey, ownershipFingerprint);
+          world41.setDynamicProperty(ownershipKey, ownershipFingerprint);
         }
       };
     }
@@ -35774,7 +36016,7 @@ function createBankRuntime(customLayout) {
     }
     if (layout.layoutVersion === 2 && !bankProtectionReady(state2, layout)) {
       requestBankProtection(state2, true, layout);
-      system28.runTimeout(() => {
+      system29.runTimeout(() => {
         try {
           if (!bankProtectionReady(state2, layout)) throw new Error("Land Claim and Grave protection must both acknowledge this bank. Check overlapping claims and addon logs.");
           const status = commission(player, claimConfirmed);
@@ -35828,8 +36070,8 @@ function createBankRuntime(customLayout) {
         throw new Error(`Core commissionBank failed: ${res.error.message}`);
       }
     }
-    world40.setDynamicProperty("bedrock_econ:commissioned", true);
-    world40.setDynamicProperty("bedrock_econ:maintenance_mode", false);
+    world41.setDynamicProperty("bedrock_econ:commissioned", true);
+    world41.setDynamicProperty("bedrock_econ:maintenance_mode", false);
     refreshDisplays();
     return "ready";
   }
@@ -35862,7 +36104,7 @@ function createBankRuntime(customLayout) {
     if (barrelIndex < 0 || barrelIndex >= 80) return void 0;
     const state2 = getState();
     if (!state2) return void 0;
-    const dim = world40.getDimension(state2.dimension);
+    const dim = world41.getDimension(state2.dimension);
     const bx = state2.origin.x + 1 + barrelIndex % 16 * 2;
     const by = state2.origin.y - 3;
     const bz = state2.origin.z + 1 + Math.floor(barrelIndex / 16) * 2;
@@ -35905,7 +36147,7 @@ function createBankRuntime(customLayout) {
     if (!state2 || !stateMatchesLayout(state2)) return;
     let dim;
     try {
-      dim = world40.getDimension(state2.dimension);
+      dim = world41.getDimension(state2.dimension);
     } catch {
       return;
     }
@@ -36029,29 +36271,29 @@ function createBankRuntime(customLayout) {
   }
   function installProtection() {
     installBankProtectionBridge();
-    system28.afterEvents.scriptEventReceive.subscribe((event) => {
+    system29.afterEvents.scriptEventReceive.subscribe((event) => {
       if (!["economy:bank_runtime_audit", "economy:bank_service_repair"].includes(event.id) || event.sourceType !== ScriptEventSource7.Server || event.sourceEntity || event.sourceBlock) return;
-      system28.run(() => {
+      system29.run(() => {
         try {
           const state2 = getState(), layout = getActiveLayout();
           if (event.id === "economy:bank_service_repair") {
             if (!state2 || !stateMatchesLayout(state2) || !activeEngine?.getBankCommission()?.commissioned) throw Error("Repair requires the matching already-commissioned bank");
             requestBankProtection(state2, true, layout);
           }
-          const dim = state2 ? world40.getDimension(state2.dimension) : void 0;
-          console.warn(`[BANK_RUNTIME_AUDIT] ${JSON.stringify({ stateHash: state2?.structureHash, layoutHash: layout.structureHash, stateMatches: state2 ? stateMatchesLayout(state2) : false, rawCommissioned: world40.getDynamicProperty("bedrock_econ:commissioned"), rawMaintenance: world40.getDynamicProperty("bedrock_econ:maintenance_mode"), effectiveMaintenance: isMaintenance(), coreCommission: activeEngine?.getBankCommission(), protectionReady: state2 ? bankProtectionReady(state2, layout) : false, storageReady: state2 ? storageReady(state2, layout.storagePairs) : false, storageRegistry: world40.getDynamicProperty("bedrock_econ:bank_storage_registry") !== void 0, tellers: dim?.getEntities({ type: "economy:teller", tags: ["economy:bank"] }).map((e) => ({ location: e.location, authorized: isTeller(e) })), players: world40.getAllPlayers().map((p) => ({ operator: isOperator2(p), location: p.location, canMutate: canMutate(p), canUseTeller: canUseTeller(p) })), screens: world40.primitiveShapesManager.getShapes().map((s) => ({ location: s.location, visibleTo: s.visibleTo.length, defaultVisibleToAll: s.defaultVisibleToAll, color: s.color })) })}`);
+          const dim = state2 ? world41.getDimension(state2.dimension) : void 0;
+          console.warn(`[BANK_RUNTIME_AUDIT] ${JSON.stringify({ stateHash: state2?.structureHash, layoutHash: layout.structureHash, stateMatches: state2 ? stateMatchesLayout(state2) : false, rawCommissioned: world41.getDynamicProperty("bedrock_econ:commissioned"), rawMaintenance: world41.getDynamicProperty("bedrock_econ:maintenance_mode"), effectiveMaintenance: isMaintenance(), coreCommission: activeEngine?.getBankCommission(), protectionReady: state2 ? bankProtectionReady(state2, layout) : false, storageReady: state2 ? storageReady(state2, layout.storagePairs) : false, storageRegistry: world41.getDynamicProperty("bedrock_econ:bank_storage_registry") !== void 0, tellers: dim?.getEntities({ type: "economy:teller", tags: ["economy:bank"] }).map((e) => ({ location: e.location, authorized: isTeller(e) })), players: world41.getAllPlayers().map((p) => ({ operator: isOperator2(p), location: p.location, canMutate: canMutate(p), canUseTeller: canUseTeller(p) })), screens: world41.primitiveShapesManager.getShapes().map((s) => ({ location: s.location, visibleTo: s.visibleTo.length, defaultVisibleToAll: s.defaultVisibleToAll, color: s.color })) })}`);
         } catch (error) {
           console.warn(`[BANK_RUNTIME_AUDIT] ${String(error)}`);
         }
       });
     });
-    system28.afterEvents.scriptEventReceive.subscribe((event) => {
+    system29.afterEvents.scriptEventReceive.subscribe((event) => {
       if (event.id !== "economy:bank_presentation_upgrade" || event.sourceType !== ScriptEventSource7.Server || event.sourceEntity || event.sourceBlock) return;
-      system28.run(() => {
+      system29.run(() => {
         try {
           const state2 = getState(), layout = getActiveLayout();
           if (!state2 || !layout.structureHash) throw Error("Bank registration missing");
-          const next = updateBankPresentation(state2, layout.structureHash, world40.getDimension(state2.dimension));
+          const next = updateBankPresentation(state2, layout.structureHash, world41.getDimension(state2.dimension));
           refreshDisplays();
           requestBankProtection(next, false, layout);
           console.warn(`[BANK_PRESENTATION] ${JSON.stringify({ status: "PASS", origin: next.origin, customerChairWorldZ: next.origin.z + 17, structureHash: next.structureHash })}`);
@@ -36060,13 +36302,13 @@ function createBankRuntime(customLayout) {
         }
       });
     });
-    system28.runInterval(() => {
+    system29.runInterval(() => {
       try {
         const state2 = getState();
         if (!state2 || getActiveLayout().layoutVersion !== 2) return;
         const landing = { x: state2.origin.x + 16.5, y: state2.origin.y + 2, z: state2.origin.z + 15.5 };
-        const dim = world40.getDimension(state2.dimension);
-        for (const player of world40.getAllPlayers()) {
+        const dim = world41.getDimension(state2.dimension);
+        for (const player of world41.getAllPlayers()) {
           if (isOperator2(player) || player.dimension.id !== state2.dimension) continue;
           const p = player.location;
           if (p.x < state2.bounds.min.x || p.x > state2.bounds.max.x + 1 || p.z < state2.bounds.min.z || p.z > state2.bounds.max.z + 1) continue;
@@ -36081,7 +36323,7 @@ function createBankRuntime(customLayout) {
               player.sendMessage("\xA7eBank counter and staff areas are restricted. Please remain in the lobby.");
             }
           } else {
-            world40.setDynamicProperty("bedrock_econ:maintenance_mode", true);
+            world41.setDynamicProperty("bedrock_econ:maintenance_mode", true);
           }
         }
       } catch (error) {
@@ -36089,7 +36331,7 @@ function createBankRuntime(customLayout) {
       }
     }, 1);
     if (reconciliationIntervalId === void 0) {
-      reconciliationIntervalId = system28.runInterval(() => {
+      reconciliationIntervalId = system29.runInterval(() => {
         try {
           reconcileEntitiesAndDisplays();
           const state2 = getState();
@@ -36098,7 +36340,7 @@ function createBankRuntime(customLayout) {
         }
       }, 600);
     }
-    world40.beforeEvents.playerBreakBlock.subscribe((event) => {
+    world41.beforeEvents.playerBreakBlock.subscribe((event) => {
       if (isOperator2(event.player)) return;
       let state2;
       try {
@@ -36127,7 +36369,7 @@ function createBankRuntime(customLayout) {
       }
       if (reg?.units.some((u) => [u.a, u.b].some((p) => p.x + state2.origin.x === x && p.y + state2.origin.y === y && p.z + state2.origin.z === z))) {
         event.cancel = true;
-        system28.run(() => showScreenNotice(event.player, "\xA7cYou cannot destroy blocks in Central Bank.\xA7r"));
+        system29.run(() => showScreenNotice(event.player, "\xA7cYou cannot destroy blocks in Central Bank.\xA7r"));
         return;
       }
       if (x >= state2.bounds.min.x && x <= state2.bounds.max.x && y >= state2.bounds.min.y && y <= state2.bounds.max.y && z >= state2.bounds.min.z && z <= state2.bounds.max.z) {
@@ -36139,10 +36381,10 @@ function createBankRuntime(customLayout) {
           }
         }
         event.cancel = true;
-        system28.run(() => showScreenNotice(event.player, "\xA7cYou cannot destroy blocks in Central Bank.\xA7r"));
+        system29.run(() => showScreenNotice(event.player, "\xA7cYou cannot destroy blocks in Central Bank.\xA7r"));
       }
     });
-    world40.beforeEvents.playerPlaceBlock.subscribe((event) => {
+    world41.beforeEvents.playerPlaceBlock.subscribe((event) => {
       if (isOperator2(event.player)) return;
       let state2;
       try {
@@ -36179,7 +36421,7 @@ function createBankRuntime(customLayout) {
       if ((inside(origin) || inside(target)) && /hopper|piston|chest|barrel/.test(event.permutationToPlace.type.id)) event.cancel = true;
       if (getActiveLayout().layoutVersion === 2 && /hopper|piston|rail/.test(event.permutationToPlace.type.id) && target.x >= state2.bounds.min.x - 12 && target.x <= state2.bounds.max.x + 12 && target.z >= state2.bounds.min.z - 12 && target.z <= state2.bounds.max.z + 12 && target.y >= state2.bounds.min.y - 12 && target.y <= state2.bounds.max.y + 12) event.cancel = true;
     });
-    world40.beforeEvents.explosion.subscribe((event) => {
+    world41.beforeEvents.explosion.subscribe((event) => {
       let state2;
       try {
         state2 = getState();
@@ -36220,7 +36462,7 @@ function createBankRuntime(customLayout) {
       if (isDestructiveItem(typeId) || isExtractionHazard(typeId)) return true;
       return false;
     };
-    world40.beforeEvents.playerInteractWithBlock.subscribe((event) => {
+    world41.beforeEvents.playerInteractWithBlock.subscribe((event) => {
       let state2;
       try {
         state2 = getState();
@@ -36298,7 +36540,7 @@ function createBankRuntime(customLayout) {
         event.cancel = true;
       }
     });
-    world40.beforeEvents.playerInteractWithEntity.subscribe((event) => {
+    world41.beforeEvents.playerInteractWithEntity.subscribe((event) => {
       try {
         const state3 = getState();
         if (state3 && ["minecraft:hopper_minecart", "economy:display_extractor"].includes(event.target.typeId) && event.target.dimension.id === state3.dimension && isInsideBank(event.target.location, state3, true)) {
@@ -36335,7 +36577,7 @@ function createBankRuntime(customLayout) {
         event.cancel = true;
       }
     });
-    world40.beforeEvents.entityHurt.subscribe((event) => {
+    world41.beforeEvents.entityHurt.subscribe((event) => {
       let state2;
       try {
         state2 = getState();
@@ -36356,7 +36598,7 @@ function createBankRuntime(customLayout) {
         }
       }
     });
-    const beforeEventsObj = world40.beforeEvents;
+    const beforeEventsObj = world41.beforeEvents;
     if (beforeEventsObj.itemUse) {
       beforeEventsObj.itemUse.subscribe((event) => {
         try {
@@ -36441,7 +36683,7 @@ function createPlatform() {
     }
   });
   let shelfTickBusy = false;
-  system29.runInterval(() => {
+  system30.runInterval(() => {
     if (shelfTickBusy || platform?.isNativeShelfDisplayQualified?.() !== true || platform?.isNativeCatalogQualified?.() !== true || bank.isMaintenance() || !services.gateway.ready) return;
     shelfTickBusy = true;
     void (async () => {
@@ -36450,7 +36692,7 @@ function createPlatform() {
         if (!state2) return;
         const linked = new Set(storefrontBindings(state2).map((binding) => binding.stallId));
         for (const stall of engine.getLedger().stalls.values()) {
-          if (stall.status !== "ACTIVE" || !linked.has(stall.stallId) || !world41.getAllPlayers().some((player) => player.isValid && player.dimension.id === stall.location.dimension && Math.hypot(player.location.x - stall.location.x, player.location.z - stall.location.z) < 32)) continue;
+          if (stall.status !== "ACTIVE" || !linked.has(stall.stallId) || !world42.getAllPlayers().some((player) => player.isValid && player.dimension.id === stall.location.dimension && Math.hypot(player.location.x - stall.location.x, player.location.z - stall.location.z) < 32)) continue;
           try {
             await listingShelves.refresh(stall.stallId);
           } catch (error) {
@@ -36464,8 +36706,8 @@ function createPlatform() {
   }, 20);
   bank.setEngine(engine);
   bank.installProtection();
-  system29.runInterval(() => engine.collectStorageGarbage(), 20);
-  system29.runInterval(() => {
+  system30.runInterval(() => engine.collectStorageGarbage(), 20);
+  system30.runInterval(() => {
     if (bank.isMaintenance() || !services.gateway.ready) return;
     try {
       requests.expire(Date.now());
@@ -36474,7 +36716,7 @@ function createPlatform() {
     }
   }, 100);
   let restockCursor = 0;
-  system29.runInterval(() => {
+  system30.runInterval(() => {
     if (bank.isMaintenance() || !services.gateway.ready) return;
     try {
       restock.recordCompletedSales(Date.now());
@@ -36504,13 +36746,13 @@ function createPlatform() {
   }
   function account2(player) {
     const playerProp = player.getDynamicProperty("bedrock_econ:account_id");
-    const worldProp = world41.getDynamicProperty(`bedrock_econ:player_binding:${player.id}`);
+    const worldProp = world42.getDynamicProperty(`bedrock_econ:player_binding:${player.id}`);
     if (playerProp && worldProp && playerProp !== worldProp) {
       throw new Error(`Identity conflict: player DP (${playerProp}) != world binding (${worldProp}) for player ${player.id}`);
     }
     let accountId = playerProp || worldProp;
     if (accountId) {
-      const boundPlayerId = world41.getDynamicProperty(`bedrock_econ:account_binding:${accountId}`);
+      const boundPlayerId = world42.getDynamicProperty(`bedrock_econ:account_binding:${accountId}`);
       if (boundPlayerId && boundPlayerId !== player.id) {
         throw new Error(`Conflicting cloned account binding: account ${accountId} is bound to player ${boundPlayerId}, not ${player.id}`);
       }
@@ -36521,11 +36763,11 @@ function createPlatform() {
       player.setDynamicProperty("bedrock_econ:account_id", accountId);
     }
     if (worldProp !== accountId) {
-      world41.setDynamicProperty(`bedrock_econ:player_binding:${player.id}`, accountId);
+      world42.setDynamicProperty(`bedrock_econ:player_binding:${player.id}`, accountId);
     }
-    const reverseBinding = world41.getDynamicProperty(`bedrock_econ:account_binding:${accountId}`);
+    const reverseBinding = world42.getDynamicProperty(`bedrock_econ:account_binding:${accountId}`);
     if (reverseBinding !== player.id) {
-      world41.setDynamicProperty(`bedrock_econ:account_binding:${accountId}`, player.id);
+      world42.setDynamicProperty(`bedrock_econ:account_binding:${accountId}`, player.id);
     }
     const acc = engine.getAccount(accountId);
     if (!acc) {
@@ -36562,7 +36804,7 @@ function createPlatform() {
       currentGeneration: diag.currentGeneration,
       shardCount: diag.shardCount,
       warnings: diag.warnings,
-      tick: system29.currentTick
+      tick: system30.currentTick
     });
   }
   function marketStorageStatus(accountId) {
@@ -36700,10 +36942,10 @@ import {
   MessageFormData as MessageFormData22,
   ModalFormData as ModalFormData18
 } from "@minecraft/server-ui";
-import { system as system32, ItemStack as ItemStack15 } from "@minecraft/server";
+import { system as system33, ItemStack as ItemStack15 } from "@minecraft/server";
 
 // src/gameplay/portable_items.ts
-import { EquipmentSlot as EquipmentSlot5, ItemLockMode as ItemLockMode2, ItemStack as ItemStack14, system as system30, world as world42 } from "@minecraft/server";
+import { EquipmentSlot as EquipmentSlot5, ItemLockMode as ItemLockMode2, ItemStack as ItemStack14, system as system31, world as world43 } from "@minecraft/server";
 var ACCESS_ITEMS = Object.freeze(["economy:bank_card", "ba:advancements_book", "effect99:key"]);
 var PORTABLE_ITEMS = /* @__PURE__ */ new Set([...ACCESS_ITEMS, "economy:bounty_compass"]);
 function isPortableItem(item2) {
@@ -36777,16 +37019,16 @@ function refreshPortableItems(player, platform) {
   }
 }
 function installPortableItemProtection(platform) {
-  world42.afterEvents.playerSpawn.subscribe(({ player }) => {
-    system30.run(() => refreshPortableItems(player, platform));
+  world43.afterEvents.playerSpawn.subscribe(({ player }) => {
+    system31.run(() => refreshPortableItems(player, platform));
   });
-  world42.afterEvents.playerInventoryItemChange.subscribe(({ player }) => {
-    system30.run(() => refreshPortableItems(player, platform));
+  world43.afterEvents.playerInventoryItemChange.subscribe(({ player }) => {
+    system31.run(() => refreshPortableItems(player, platform));
   });
-  system30.runInterval(() => {
-    for (const player of world42.getAllPlayers()) refreshPortableItems(player, platform);
+  system31.runInterval(() => {
+    for (const player of world43.getAllPlayers()) refreshPortableItems(player, platform);
   }, 20);
-  for (const player of world42.getAllPlayers()) refreshPortableItems(player, platform);
+  for (const player of world43.getAllPlayers()) refreshPortableItems(player, platform);
 }
 
 // src/gameplay/transfers_ui.ts
@@ -37064,7 +37306,7 @@ Charge: ${cost} coins. ${binding ? "Your existing column will be reused." : "One
 }
 
 // src/gameplay/sale_notices.ts
-import { system as system31, world as world43 } from "@minecraft/server";
+import { system as system32, world as world44 } from "@minecraft/server";
 function showCapturedSaleNotice(player, platform) {
   if (!player.isValid || platform.engine.getConfig?.()?.storageBackend !== "cow") return;
   const accountId = platform.account(player);
@@ -37080,16 +37322,16 @@ function publishNextCompletedSale(platform) {
   const claimed = platform.engine.claimNextSaleAnnouncement();
   if (!claimed.ok || !claimed.value) return;
   const sale = claimed.value;
-  world43.sendMessage(`\xA7a[Market] ${publicText(sale.buyerDisplayName)} bought ${sale.count}\xD7 ${publicText(sale.itemDisplayName)} from ${publicText(sale.sellerDisplayName)} for ${sale.priceCoins} coins.`);
+  world44.sendMessage(`\xA7a[Market] ${publicText(sale.buyerDisplayName)} bought ${sale.count}\xD7 ${publicText(sale.itemDisplayName)} from ${publicText(sale.sellerDisplayName)} for ${sale.priceCoins} coins.`);
 }
 function installSaleNotices(platform) {
-  world43.afterEvents.playerSpawn.subscribe(({ player }) => system31.run(() => {
+  world44.afterEvents.playerSpawn.subscribe(({ player }) => system32.run(() => {
     try {
       showCapturedSaleNotice(player, platform);
     } catch {
     }
   }));
-  system31.runInterval(() => {
+  system32.runInterval(() => {
     try {
       publishNextCompletedSale(platform);
     } catch {
@@ -37137,7 +37379,7 @@ async function openTellerMenu(player, platform) {
 
 ${statusHeader}
 
-\xA77Exchange rate: \xA7f1 diamond = 10 coins\xA77. Choose an option:`).button("\xA7aDeposit Diamonds\n\xA78Exchange diamonds for coins", "textures/items/diamond").button("\xA7bWithdraw Diamonds\n\xA78Redeem coins for diamonds", "textures/items/diamond").button("\xA76Activate / Replace Bank Card\n\xA78Free account pairing or missing card", "textures/items/paper").button("\xA7dRecover Items\n\xA78Retrieve quarantined goods", "textures/items/chest").button("\xA7aCollect Earnings\n\xA78Move pending coins to available", "textures/items/gold_ingot").button("\xA7bTransfer Coins\n\xA78Send to a registered player", "textures/items/gold_nugget").button("\xA76Crown Auction & Rewards\n\xA78Browse, bid, collect saved rewards", "textures/items/diamond").button("\xA7bBank Card Services\n\xA78Enable stalls, Item Requests & upgrades", "textures/items/paper").button("\xA76Netherite Upgrade Template\n\xA78100 coins each", "textures/items/netherite_upgrade_smithing_template");
+\xA77Exchange rate: \xA7f1 diamond = 10 coins\xA77. Choose an option:`).button("\xA7aDeposit Diamonds\n\xA78Exchange diamonds for coins", "textures/items/diamond").button("\xA7bWithdraw Diamonds\n\xA78Redeem coins for diamonds", "textures/items/diamond").button("\xA7bTransfer Coins\n\xA78Send to a registered player", "textures/items/gold_nugget").button("\xA7dRecover Items\n\xA78Retrieve quarantined goods", "textures/items/chest").button("\xA7aCollect Earnings\n\xA78Move pending coins to available", "textures/items/gold_ingot").button("\xA76Activate / Replace Bank Card\n\xA78Free account pairing or missing card", "textures/items/paper").button("\xA76Crown Auction & Rewards\n\xA78Browse, bid, collect saved rewards", "textures/items/diamond").button("\xA7bBank Card Services\n\xA78Enable stalls, Item Requests & upgrades", "textures/items/paper").button("\xA76Netherite Upgrade Template\n\xA78100 coins each", "textures/items/netherite_upgrade_smithing_template");
       const res = await form.show(player);
       if (res.canceled || res.selection === void 0) return;
       let reopenTeller = false;
@@ -37151,7 +37393,7 @@ ${statusHeader}
         case 1:
           reopenTeller = await handleWithdrawFlow(player, platform, accountId);
           break;
-        case 2:
+        case 5:
           reopenTeller = await handleCardIssueFlow(player, platform);
           break;
         case 4:
@@ -37160,7 +37402,7 @@ ${statusHeader}
         case 3:
           reopenTeller = await handleRecoveryFlow(player, platform, accountId);
           break;
-        case 5:
+        case 2:
           await handleTransferFlow(player, platform, "teller");
           break;
         case 7:
@@ -37540,7 +37782,7 @@ All remaining components need inventory space. Confirmed deliveries will not be 
         player.sendMessage(result.value.blockedRemainder ? `\xA7eRetrieved ${total2} confirmed items. The remaining component needs operator review.` : `\xA7a[Recovery] Retrieved all ${total2} remaining pack items.`);
         return false;
       }
-      await new Promise((resolve) => system32.runTimeout(resolve, 1));
+      await new Promise((resolve) => system33.runTimeout(resolve, 1));
     }
     if (player.isValid) player.sendMessage("\xA7eRecovery paused safely. Reopen Item Recovery for any remaining items.");
     return false;
@@ -37584,7 +37826,7 @@ function inventoryStockGroups(items) {
 import { ActionFormData as ActionFormData24, MessageFormData as MessageFormData24, ModalFormData as ModalFormData20 } from "@minecraft/server-ui";
 
 // src/gameplay/catalog_ui.ts
-import { system as system33 } from "@minecraft/server";
+import { system as system34 } from "@minecraft/server";
 import { ActionFormData as ActionFormData23, MessageFormData as MessageFormData23, ModalFormData as ModalFormData19 } from "@minecraft/server-ui";
 var PAGE_SIZE = 5;
 function describeMarketItem(preview, quantity = preview.amount) {
@@ -37656,22 +37898,26 @@ ${captured.priceCoins} coins each${offers ? `
 
 Quantity offers:
 ${offers}` : ""}`);
-        if (!preview) details.button("Choose Quantity");
+        if (!preview) details.button(max === 1 ? "Review Purchase" : "Choose Quantity");
         details.button("Back to Catalog");
         const selected = await details.show(player);
         if (selected.canceled || selected.selection === void 0) return;
         current();
         if (preview || selected.selection !== 0) break;
-        const labels = Array.from({ length: max }, (_, i) => {
-          const quote2 = quoteListing(captured, i + 1, captured.catalog);
-          return `${i + 1} ${pack(captured) ? "pack(s)" : "lot(s)"} \xB7 ${quote2.priceCoins} coins${quote2.savingCoins ? ` \xB7 save ${quote2.savingCoins}` : ""}`;
-        });
-        const quantity = await new ModalFormData19().title("Quantity & Offers").dropdown("Complete listing copies", labels, { defaultValueIndex: 0 }).submitButton("Review Total").show(player);
-        if (quantity.canceled || !quantity.formValues) continue;
-        current();
-        const index3 = quantity.formValues[0];
-        if (typeof index3 !== "number" || !Number.isSafeInteger(index3) || index3 < 0 || index3 >= max) continue;
-        const quote = quoteListing(captured, index3 + 1, captured.catalog), fresh = platform.engine.getLedger().lots.get(lotId);
+        let copies = 1;
+        if (max !== 1) {
+          const labels = Array.from({ length: max }, (_, i) => {
+            const quote2 = quoteListing(captured, i + 1, captured.catalog);
+            return `${i + 1} ${pack(captured) ? "pack(s)" : "lot(s)"} \xB7 ${quote2.priceCoins} coins${quote2.savingCoins ? ` \xB7 save ${quote2.savingCoins}` : ""}`;
+          });
+          const quantity = await new ModalFormData19().title("Quantity & Offers").dropdown("Complete listing copies", labels, { defaultValueIndex: 0 }).submitButton("Review Total").show(player);
+          if (quantity.canceled || !quantity.formValues) continue;
+          current();
+          const index3 = quantity.formValues[0];
+          if (typeof index3 !== "number" || !Number.isSafeInteger(index3) || index3 < 0 || index3 >= max) continue;
+          copies = index3 + 1;
+        }
+        const quote = quoteListing(captured, copies, captured.catalog), fresh = platform.engine.getLedger().lots.get(lotId);
         if (!fresh || fresh.status !== "ACTIVE" || fresh.revision !== captured.revision || fresh.priceCoins !== captured.priceCoins) {
           player.sendMessage("\xA7eListing changed. Review the updated details.");
           continue;
@@ -37726,7 +37972,7 @@ ${enough ? "Confirm the complete purchase?" : "Add funds at a teller before buyi
               break;
             }
             if (claimed.value.count === 0) break;
-            await new Promise((resolve) => system33.runTimeout(resolve, 1));
+            await new Promise((resolve) => system34.runTimeout(resolve, 1));
           }
           if (!completed) {
             if (player.isValid) player.sendMessage("\xA7ePurchase saved. Check Item Recovery for any remaining items or held component.");
@@ -37748,7 +37994,7 @@ ${enough ? "Confirm the complete purchase?" : "Add funds at a teller before buyi
 }
 
 // src/gameplay/market_owner_ui.ts
-var safeItemLabel = (item2) => sanitizeDisplayName2(item2.nameTag || friendlyItemName(item2.typeId), 48);
+var safeItemLabel = (item2) => sanitizeDisplayName(item2.nameTag || friendlyItemName(item2.typeId), 48);
 var plainError = (error) => String(error instanceof Error ? error.message : error).slice(0, 260);
 function ownerSession(player, platform, stall, location2) {
   const token2 = SessionManager.token(player), owner = platform.account(player), stallId = stall.stallId, target = { ...location2 };
@@ -37783,7 +38029,7 @@ async function openPackListing(player, platform, stall, location2, milestones) {
     const details = await new ModalFormData20().title("New Pack Listing").textField("Pack name (up to 48 characters)", "Hunting Pack").textField("Price for one whole pack", "Whole coins").dropdown("Component stacks", ["1", "2", "3", "4", "5", "6"], { defaultValueIndex: 1 }).submitButton("Choose Real Items").show(player);
     if (details.canceled || !details.formValues) return;
     current();
-    const name2 = sanitizeDisplayName2(String(details.formValues[0] ?? ""), 48), price = validateIntegerText(String(details.formValues[1] ?? ""), 1, platform.engine.getConfig().maxPriceCoins, "Whole-pack price"), choice = details.formValues[2];
+    const name2 = sanitizeDisplayName(String(details.formValues[0] ?? ""), 48), price = validateIntegerText(String(details.formValues[1] ?? ""), 1, platform.engine.getConfig().maxPriceCoins, "Whole-pack price"), choice = details.formValues[2];
     if (!price.valid) throw Error(price.error);
     if (!name2 || typeof choice !== "number" || !Number.isSafeInteger(choice) || choice < 0 || choice > 5) throw Error("Enter a name and one to six component entries");
     const selected = [];
@@ -38183,7 +38429,7 @@ async function handleClaimFlow(player, stallId, location2, platform) {
     if (res.canceled || !res.formValues) return;
     const rawName = String(res.formValues[0] ?? "");
     draftName = rawName;
-    sanitized = sanitizeDisplayName2(rawName, 24);
+    sanitized = sanitizeDisplayName(rawName, 24);
     if (sanitized.length > 0) break;
     if (attempt === 4) {
       player.sendMessage("\xA7cStall name cannot be empty.");
@@ -38652,7 +38898,7 @@ async function handleOwnerRename(player, stall, stallLocation, platform) {
     if (res.canceled || !res.formValues) return;
     const rawName = String(res.formValues[0] ?? "");
     draftName = rawName;
-    sanitized = sanitizeDisplayName2(rawName, 24);
+    sanitized = sanitizeDisplayName(rawName, 24);
     if (sanitized.length > 0) break;
     if (attempt === 4) {
       player.sendMessage("\xA7cStall name cannot be empty.");
@@ -38940,8 +39186,8 @@ async function openCardUI(player, platform) {
 
 // src/gameplay/chat_and_commands.ts
 import {
-  world as world44,
-  system as system34,
+  world as world45,
+  system as system35,
   PlayerPermissionLevel as PlayerPermissionLevel25,
   CommandPermissionLevel,
   CustomCommandParamType,
@@ -39116,7 +39362,7 @@ function registerCustomCommands(registry) {
       const adminId = player ? player.name : "ServerConsole";
       if (player && (!action || action === "menu")) {
         console.warn("[ECONOMY_ADMIN] route=slash operator=true");
-        system34.run(() => {
+        system35.run(() => {
           void openAdminMenu(player, platform);
         });
         return { status: CustomCommandStatus.Success };
@@ -39225,7 +39471,7 @@ Lots foreclosed: ${res.value.lotsForeclosed} | Goods moved to recovery: ${res.va
 }
 function initializeChatAndBroadcasts(platform) {
   setGameplayPlatform(platform);
-  const beforeEvents = world44.beforeEvents;
+  const beforeEvents = world45.beforeEvents;
   if (beforeEvents && typeof beforeEvents["chatSend"] === "object" && beforeEvents["chatSend"] !== null) {
     const chatSignal = beforeEvents["chatSend"];
     chatSignal.subscribe((ev) => {
@@ -39236,7 +39482,7 @@ function initializeChatAndBroadcasts(platform) {
         ev.cancel = true;
         const sender = ev.sender;
         if (lower === "!admin") console.warn("[ECONOMY_ADMIN] chat received");
-        system34.run(() => {
+        system35.run(() => {
           handleChatAlias(sender, msg, platform);
         });
       }
@@ -39247,15 +39493,15 @@ function initializeChatAndBroadcasts(platform) {
   try {
     const dailyScheduler = createDailyWealthAnnouncementScheduler({
       worldId: "overworld",
-      worldDayPort: createBedrockWorldDayPort(world44),
-      audiencePort: createBedrockAudiencePort(world44),
-      broadcastPort: createBedrockBroadcastPort(world44),
+      worldDayPort: createBedrockWorldDayPort(world45),
+      audiencePort: createBedrockAudiencePort(world45),
+      broadcastPort: createBedrockBroadcastPort(world45),
       rankingSnapshotPort: {
         getWealthRanking() {
           return getVerifiedWealthRanking(platform);
         }
       },
-      storagePort: createBedrockDynamicPropertyStoragePort(world44)
+      storagePort: createBedrockDynamicPropertyStoragePort(world45)
     });
     dailyScheduler.install();
   } catch (err) {
@@ -39338,7 +39584,7 @@ function executeLeaderboardCommand(player, platform) {
   if (snapshot.status !== "healthy") {
     const unavail = "\xA7c[SMP Wealth Registry] Wealth rankings are temporarily unavailable.";
     if (player && player.isValid) player.sendMessage(unavail);
-    else world44.sendMessage(unavail);
+    else world45.sendMessage(unavail);
     return;
   }
   const data = getRankedLeaderboard(platform);
@@ -39350,7 +39596,7 @@ function executeLeaderboardCommand(player, platform) {
 `;
   }
   publicMsg += `\xA77Circulating Supply: \xA76${data.totalCoins.toLocaleString()} coins \xA77(\xA7b${data.totalDiamonds.toLocaleString()} diamonds\xA77)`;
-  world44.sendMessage(publicMsg);
+  world45.sendMessage(publicMsg);
   if (player && player.isValid) {
     const myAccountId = platform.account(player);
     const myEntry = data.entries.find((e) => e.accountId === myAccountId);
@@ -39365,10 +39611,10 @@ function executeLeaderboardCommand(player, platform) {
 }
 
 // src/gameplay/vendor_milestone_bridges.ts
-import { world as world46, system as system36 } from "@minecraft/server";
+import { world as world47, system as system37 } from "@minecraft/server";
 
 // src/gameplay/advancements.ts
-import { PlayerPermissionLevel as PlayerPermissionLevel26, ScriptEventSource as ScriptEventSource8, world as world45, system as system35 } from "@minecraft/server";
+import { PlayerPermissionLevel as PlayerPermissionLevel26, ScriptEventSource as ScriptEventSource8, world as world46, system as system36 } from "@minecraft/server";
 var CONFIRMED_MILESTONES_PROPERTY = "server_milestones:confirmed";
 var ALLOWED_MILESTONE_IDS = [
   "server_milestones:welcome_to_smp",
@@ -39442,13 +39688,13 @@ var BAClient = class {
     this.sendRegistrationChunks(definitions);
     if (!this.listenerInstalled) {
       this.listenerInstalled = true;
-      system35.afterEvents.scriptEventReceive.subscribe((event) => {
+      system36.afterEvents.scriptEventReceive.subscribe((event) => {
         if (event.sourceType !== ScriptEventSource8.Server || event.sourceEntity || event.sourceBlock) return;
         if (event.id === "ba:ready") {
           if (this.registeredDefinitions) {
             this.sendRegistrationChunks(this.registeredDefinitions);
           }
-          system35.runTimeout(() => {
+          system36.runTimeout(() => {
             for (const listener of this.readyListeners) {
               try {
                 listener();
@@ -39466,7 +39712,7 @@ var BAClient = class {
             const playerId = typeof data.playerId === "string" ? data.playerId : "";
             const playerName = typeof data.player === "string" ? data.player : "";
             if (!advId) return;
-            const player = world45.getAllPlayers().find((p) => {
+            const player = world46.getAllPlayers().find((p) => {
               if (!p.isValid) return false;
               if (playerId && p.id === playerId) return true;
               if (!playerId && playerName && p.name === playerName) return true;
@@ -39514,7 +39760,7 @@ var BAClient = class {
     const effectiveLimit = Math.min(Math.max(Math.floor(maxChunkChars), 256), 2e3);
     if (serialized.length <= effectiveLimit) {
       try {
-        system35.sendScriptEvent("ba:register", serialized);
+        system36.sendScriptEvent("ba:register", serialized);
       } catch {
       }
       return;
@@ -39536,7 +39782,7 @@ var BAClient = class {
         throw new Error(`Registration chunk exceeded 2048 character limit (${chunkMessage.length} chars)`);
       }
       try {
-        system35.sendScriptEvent("ba:register", chunkMessage);
+        system36.sendScriptEvent("ba:register", chunkMessage);
       } catch {
         break;
       }
@@ -39545,7 +39791,7 @@ var BAClient = class {
   award(player, id2, criterion) {
     if (!player.isValid) return false;
     try {
-      system35.sendScriptEvent(
+      system36.sendScriptEvent(
         "ba:award",
         JSON.stringify({ player: player.name, id: id2, criterion })
       );
@@ -39557,7 +39803,7 @@ var BAClient = class {
   grant(player, id2) {
     if (!player.isValid) return false;
     try {
-      system35.sendScriptEvent(
+      system36.sendScriptEvent(
         "ba:grant",
         JSON.stringify({ player: player.name, id: id2 })
       );
@@ -39569,7 +39815,7 @@ var BAClient = class {
   revoke(player, id2) {
     if (!player.isValid) return false;
     try {
-      system35.sendScriptEvent(
+      system36.sendScriptEvent(
         "ba:revoke",
         JSON.stringify({ player: player.name, id: id2 })
       );
@@ -39581,7 +39827,7 @@ var BAClient = class {
   emit(player, event, data) {
     if (!player.isValid) return false;
     try {
-      system35.sendScriptEvent(
+      system36.sendScriptEvent(
         "ba:event",
         JSON.stringify({ player: player.name, event, data, amount: 1 })
       );
@@ -39593,7 +39839,7 @@ var BAClient = class {
   open(player, tabId) {
     if (!player.isValid) return false;
     try {
-      system35.sendScriptEvent(
+      system36.sendScriptEvent(
         "ba:open",
         JSON.stringify({ player: player.name, tab: tabId })
       );
@@ -39831,26 +40077,26 @@ var ServerMilestonesCompanion = class {
     this.ba.onCompleted((event) => {
       this.handleCompletedEvent(event);
     });
-    system35.runInterval(() => {
+    system36.runInterval(() => {
       this.checkProximityMilestones();
     }, 20);
-    system35.runInterval(() => {
+    system36.runInterval(() => {
       this.checkSleepTransitions();
     }, 10);
-    system35.runInterval(() => {
+    system36.runInterval(() => {
       this.retryAllPendingOnline();
     }, 200);
-    world45.afterEvents.playerInteractWithBlock.subscribe((event) => {
+    world46.afterEvents.playerInteractWithBlock.subscribe((event) => {
       this.handleBlockInteraction(event.player, event.block);
     });
-    system35.afterEvents.scriptEventReceive.subscribe((event) => {
+    system36.afterEvents.scriptEventReceive.subscribe((event) => {
       if (event.sourceType !== ScriptEventSource8.Server || event.sourceEntity || event.sourceBlock) return;
       this.handleExternalScriptEvent(event.id, event.message);
     });
-    world45.afterEvents.playerSpawn.subscribe((event) => {
+    world46.afterEvents.playerSpawn.subscribe((event) => {
       if (event.initialSpawn && event.player.isValid) {
         this.loadPlayerConfirmedMilestones(event.player);
-        system35.runTimeout(() => {
+        system36.runTimeout(() => {
           if (event.player.isValid) {
             this.retryPendingMilestone(event.player);
           }
@@ -39960,7 +40206,7 @@ var ServerMilestonesCompanion = class {
     }
   }
   retryAllPendingOnline() {
-    for (const player of world45.getAllPlayers()) {
+    for (const player of world46.getAllPlayers()) {
       if (player.isValid) {
         this.retryPendingMilestone(player);
       }
@@ -40108,9 +40354,9 @@ var ServerMilestonesCompanion = class {
     const cz = bankState.cz;
     const netherCx = Math.floor(cx / 8);
     const netherCz = Math.floor(cz / 8);
-    const currentTick = system35.currentTick;
+    const currentTick = system36.currentTick;
     const activePlayerIds = /* @__PURE__ */ new Set();
-    for (const player of world45.getAllPlayers()) {
+    for (const player of world46.getAllPlayers()) {
       if (!player.isValid) continue;
       activePlayerIds.add(player.id);
       try {
@@ -40169,7 +40415,7 @@ var ServerMilestonesCompanion = class {
       if (player.dimension.id !== "minecraft:overworld") return;
       let timeOfDay = -1;
       try {
-        timeOfDay = world45.getTimeOfDay();
+        timeOfDay = world46.getTimeOfDay();
       } catch {
       }
       if (timeOfDay >= 12500 && timeOfDay <= 23500) {
@@ -40177,8 +40423,8 @@ var ServerMilestonesCompanion = class {
         this.sleepCandidates.set(player.id, {
           player,
           bedLocation: { x: block.location.x, y: block.location.y, z: block.location.z },
-          startTick: system35.currentTick,
-          observedTick: playerObj.isSleeping === true ? system35.currentTick : void 0
+          startTick: system36.currentTick,
+          observedTick: playerObj.isSleeping === true ? system36.currentTick : void 0
         });
       }
     } catch {
@@ -40191,11 +40437,11 @@ var ServerMilestonesCompanion = class {
   checkSleepTransitions() {
     let currentTime = -1;
     try {
-      currentTime = world45.getTimeOfDay();
+      currentTime = world46.getTimeOfDay();
     } catch {
       return;
     }
-    const currentTick = system35.currentTick;
+    const currentTick = system36.currentTick;
     for (const candidate of this.sleepCandidates.values()) {
       if (!candidate.player.isValid) continue;
       const playerObj = candidate.player;
@@ -40252,9 +40498,9 @@ var ServerMilestonesCompanion = class {
         const pid = typeof parsed.playerId === "string" ? parsed.playerId : "";
         const pname = typeof parsed.player === "string" ? parsed.player : "";
         if (pid) {
-          player = world45.getAllPlayers().find((p) => p.id === pid);
+          player = world46.getAllPlayers().find((p) => p.id === pid);
         } else if (pname) {
-          player = world45.getAllPlayers().find((p) => p.name === pname || p.id === pname);
+          player = world46.getAllPlayers().find((p) => p.name === pname || p.id === pname);
         }
       } catch {
       }
@@ -40336,8 +40582,8 @@ function bindAwaitingGraveProof(companion, playerId, proof2) {
 function cleanupDisconnectedAndStaleAwaiting(companion) {
   let activeIds = null;
   try {
-    if (typeof world46.getAllPlayers === "function") {
-      const players = world46.getAllPlayers();
+    if (typeof world47.getAllPlayers === "function") {
+      const players = world47.getAllPlayers();
       if (Array.isArray(players) && players.length > 0) {
         activeIds = new Set(players.filter((p) => p && p.isValid).map((p) => p.id));
       }
@@ -40447,8 +40693,8 @@ function verifyGraveKeyReleased(player, eventData, companion) {
     if (!validEvent) return false;
     const holder = player;
     let pendingRaw = typeof holder.getDynamicProperty === "function" ? holder.getDynamicProperty(GRAVE_KEY_RELEASE_PENDING_PROP) : void 0;
-    if ((pendingRaw === void 0 || pendingRaw === null) && typeof world46.getDynamicProperty === "function") {
-      pendingRaw = world46.getDynamicProperty(GRAVE_ORPHAN_PREFIX + player.id);
+    if ((pendingRaw === void 0 || pendingRaw === null) && typeof world47.getDynamicProperty === "function") {
+      pendingRaw = world47.getDynamicProperty(GRAVE_ORPHAN_PREFIX + player.id);
     }
     if (typeof pendingRaw !== "string" || pendingRaw.length === 0) return false;
     if (getUtf8ByteLength2(pendingRaw) > 1024) return false;
@@ -40513,8 +40759,8 @@ function emitGraveKeyReleaseAckIfConfirmed(player, companion, expectedEncounterI
   try {
     const holder = player;
     let raw = typeof holder.getDynamicProperty === "function" ? holder.getDynamicProperty(GRAVE_KEY_RELEASE_PENDING_PROP) : void 0;
-    if ((raw === void 0 || raw === null) && typeof world46.getDynamicProperty === "function") {
-      raw = world46.getDynamicProperty(GRAVE_ORPHAN_PREFIX + player.id);
+    if ((raw === void 0 || raw === null) && typeof world47.getDynamicProperty === "function") {
+      raw = world47.getDynamicProperty(GRAVE_ORPHAN_PREFIX + player.id);
     }
     if (typeof raw !== "string" || raw.length === 0) return false;
     if (getUtf8ByteLength2(raw) > 1024) return false;
@@ -40534,7 +40780,7 @@ function emitGraveKeyReleaseAckIfConfirmed(player, companion, expectedEncounterI
       playerId: player.id,
       encounterId: encounterIdToAck
     });
-    system36.sendScriptEvent(GRAVE_KEY_RELEASE_ACK_EVENT_ID, payload);
+    system37.sendScriptEvent(GRAVE_KEY_RELEASE_ACK_EVENT_ID, payload);
     return true;
   } catch {
     return false;
@@ -40571,8 +40817,8 @@ function retryVendorPendingMilestones(player, companion) {
     } else {
       const holder = player;
       let raw = typeof holder.getDynamicProperty === "function" ? holder.getDynamicProperty(GRAVE_KEY_RELEASE_PENDING_PROP) : void 0;
-      if ((raw === void 0 || raw === null) && typeof world46.getDynamicProperty === "function") {
-        raw = world46.getDynamicProperty(GRAVE_ORPHAN_PREFIX + player.id);
+      if ((raw === void 0 || raw === null) && typeof world47.getDynamicProperty === "function") {
+        raw = world47.getDynamicProperty(GRAVE_ORPHAN_PREFIX + player.id);
       }
       if (typeof raw === "string" && raw.length > 0 && getUtf8ByteLength2(raw) <= 1024) {
         try {
@@ -40752,7 +40998,7 @@ function installVendorMilestoneBridges(platform, companion) {
 }
 
 // src/gameplay/bank_bay_labels.ts
-import { world as world47, system as system37, TextPrimitive as TextPrimitive4 } from "@minecraft/server";
+import { world as world48, system as system38, TextPrimitive as TextPrimitive4 } from "@minecraft/server";
 var clean6 = (value) => Array.from(value.replace(/§./g, "").replace(/[\x00-\x1f\x7f-\x9f]/g, " ").trim()).slice(0, 24).join("") || "Assigned player";
 var BankBayLabelController = class {
   shapes = /* @__PURE__ */ new Map();
@@ -40782,7 +41028,7 @@ var BankBayLabelController = class {
       this.clear();
       return;
     }
-    const dimension = world47.getDimension(bank.dimension), key4 = JSON.stringify([bank.origin, bank.dimension]);
+    const dimension = world48.getDimension(bank.dimension), key4 = JSON.stringify([bank.origin, bank.dimension]);
     if (key4 !== this.originKey) this.clear();
     this.originKey = key4;
     const owners = new Map(platform.services.ownership().map((row) => [row.columnId, row.accountId]));
@@ -40841,7 +41087,7 @@ ${ownerText}`, unit: bay.units[3], dy: 1.15 },
           shape.scale = row.id === "owner" ? 0.7 : 0.55;
           shape.lineGapHeight = 0.1;
           shape.defaultVisibleToAll = false;
-          world47.primitiveShapesManager.addText(shape, dimension);
+          world48.primitiveShapesManager.addText(shape, dimension);
           this.shapes.set(id2, shape);
         } else if (changed) shape.setText(row.text);
         const localViewers = bankLabelViewers(bank, staffViewers, "upstairs", shape.location);
@@ -40903,7 +41149,7 @@ ${ownerText}`, unit: bay.units[3], dy: 1.15 },
         shape.scale = 0.55;
         shape.lineGapHeight = 0.1;
         shape.defaultVisibleToAll = false;
-        world47.primitiveShapesManager.addText(shape, dimension);
+        world48.primitiveShapesManager.addText(shape, dimension);
         this.storefrontShapes.set(binding.stallId, shape);
       } else if (changed) shape.setText(text);
       shape.visibleTo = [...viewers];
@@ -40916,9 +41162,9 @@ function installBankBayLabels(platform) {
   if (installed12) return;
   installed12 = true;
   const controller = new BankBayLabelController();
-  system37.runInterval(() => {
+  system38.runInterval(() => {
     try {
-      controller.refresh(platform, world47.getAllPlayers());
+      controller.refresh(platform, world48.getAllPlayers());
     } catch (error) {
       controller.clear();
       console.warn(`[Bank bay labels] ${String(error)}`);
@@ -40950,7 +41196,7 @@ function startGameplay(platform) {
   installWealthHud(platform);
   installPortableItemProtection(platform);
   installSaleNotices(platform);
-  world48.afterEvents.playerSpawn.subscribe((event) => {
+  world49.afterEvents.playerSpawn.subscribe((event) => {
     if (event.initialSpawn && !isCombatSubsystemOperational()) event.player.sendMessage("\xA7eArena and combat services are waiting for native qualification, bank commissioning or arena setup.");
   });
   installFinancialGameplay(platform);
@@ -40960,32 +41206,32 @@ function startGameplay(platform) {
     ...productionCombatReadiness(platform),
     zoneConfig: commissionedZone
   });
-  world48.beforeEvents.playerInteractWithEntity.subscribe((event) => {
+  world49.beforeEvents.playerInteractWithEntity.subscribe((event) => {
     try {
       const gazeboAnchor = gazeboHostAnchor(event.target);
       if (gazeboAnchor) {
         event.cancel = true;
-        system38.run(() => {
+        system39.run(() => {
           void openGazeboServices(event.player, platform, gazeboAnchor);
         });
         return;
       }
       if (platform.bank.isTeller(event.target)) {
         event.cancel = true;
-        system38.run(() => {
+        system39.run(() => {
           openTellerMenu(event.player, platform);
         });
       }
     } catch {
     }
   });
-  world48.beforeEvents.playerInteractWithBlock.subscribe((event) => {
+  world49.beforeEvents.playerInteractWithBlock.subscribe((event) => {
     try {
       if (isStorefrontLinking(event.player.id)) return;
       const block = event.block;
       if (platform.bank.stallAt(block)) {
         event.cancel = true;
-        system38.run(() => {
+        system39.run(() => {
           handleStallInteraction(event.player, block, platform, milestonesCompanion);
         });
         return;
@@ -40993,7 +41239,7 @@ function startGameplay(platform) {
       const civic = civicFixture(block);
       if (civic) {
         event.cancel = true;
-        system38.run(() => {
+        system39.run(() => {
           if (civic === "lottery") void openGazeboServices(event.player, platform, { dimension: block.dimension.id, ...block.location });
           else if (civic === "bounty") void handleFinancialCommand(event.player, "!bounty");
           else void openMapSetupGuide(event.player, { dimension: block.dimension.id, ...block.location });
@@ -41003,7 +41249,7 @@ function startGameplay(platform) {
       if (platform.bank.isTerminal(block)) {
         event.cancel = true;
         const typeId = block.typeId;
-        system38.run(() => {
+        system39.run(() => {
           if (typeId === "economy:wealth_board") {
             openTerminalLeaderboard(event.player, platform, 0);
           } else if (typeId === "economy:market_board") {
@@ -41022,11 +41268,11 @@ function startGameplay(platform) {
     } catch {
     }
   });
-  world48.beforeEvents.itemUse.subscribe((event) => {
+  world49.beforeEvents.itemUse.subscribe((event) => {
     try {
       if (event.itemStack.typeId === "economy:admin_tool") {
         event.cancel = true;
-        if (event.source.playerPermissionLevel === PlayerPermissionLevel27.Operator) system38.run(() => {
+        if (event.source.playerPermissionLevel === PlayerPermissionLevel27.Operator) system39.run(() => {
           void openAdminMenu(event.source, platform, true);
         });
         else event.source.sendMessage("\xA7cThe Admin Tool requires server Operator permission.");
@@ -41034,7 +41280,7 @@ function startGameplay(platform) {
       }
       if (event.itemStack.typeId === "economy:bank_card") {
         event.cancel = true;
-        system38.run(() => {
+        system39.run(() => {
           openCardUI(event.source, platform);
         });
       }
@@ -41048,7 +41294,7 @@ async function openJobBoardMenu(player, platform, anchor) {
 
 // src/main.ts
 var commandRegistrationSucceeded = false;
-system39.beforeEvents.startup.subscribe((event) => {
+system40.beforeEvents.startup.subscribe((event) => {
   try {
     registerCustomCommands(event.customCommandRegistry);
     commandRegistrationSucceeded = true;
@@ -41057,14 +41303,14 @@ system39.beforeEvents.startup.subscribe((event) => {
     console.error(`[ECONOMY_STARTUP_ERROR] Command registration failed: ${String(error)}`);
   }
 });
-system39.run(() => {
+system40.run(() => {
   try {
     if (!commandRegistrationSucceeded) throw new Error("Command registration incomplete; gameplay remains closed");
     configureBankLayout(BANK_LAYOUT);
     const platform = createPlatform();
     startGameplay(platform);
     try {
-      const asset = world49.structureManager.get(BANK_LAYOUT.name);
+      const asset = world50.structureManager.get(BANK_LAYOUT.name);
       console.warn(`[ECONOMY_BANK_ASSET] ${JSON.stringify({
         identifier: BANK_LAYOUT.name,
         available: Boolean(asset),
@@ -41079,7 +41325,7 @@ system39.run(() => {
     }
     for (const identifier of ["economy:arena_colosseum", "economy:lottery_final", "mystructure:nether_portal_hub"]) {
       try {
-        const asset = world49.structureManager.get(identifier);
+        const asset = world50.structureManager.get(identifier);
         console.warn(`[ECONOMY_CIVIC_ASSET] ${JSON.stringify({ identifier, available: Boolean(asset), size: asset?.size })}`);
       } catch (error) {
         console.warn(`[ECONOMY_CIVIC_ASSET] ${JSON.stringify({ identifier, available: false, error: String(error) })}`);
@@ -41089,7 +41335,7 @@ system39.run(() => {
     console.warn(`[ECONOMY_RUNTIME] ${JSON.stringify({
       ...status,
       commandsRegistered: true,
-      chatAliasesAvailable: Boolean(world49.beforeEvents.chatSend),
+      chatAliasesAvailable: Boolean(world50.beforeEvents.chatSend),
       bankStructureHash: BANK_LAYOUT.structureHash
     })}`);
     if (!status.commissioned) console.warn("[ECONOMY_SETUP] Bank is in maintenance. Operator: /economy:admin for placement, claim certification and commissioning.");

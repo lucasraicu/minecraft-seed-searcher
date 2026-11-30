@@ -41,7 +41,28 @@
       "minecraft:nameable": {
         "always_show": true,
         "allow_name_tag_renaming": false
+      },
+      "minecraft:interact": {
+        "interactions": [
+          {
+            "interact_text": "action.interact.economy.gazebo",
+            "on_interact": {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "player"
+              },
+              "event": "economy:greet",
+              "target": "self"
+            },
+            "use_item": false,
+            "swing": false
+          }
+        ]
       }
+    },
+    "events": {
+      "economy:greet": {}
     }
   }
 }

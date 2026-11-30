@@ -2,6 +2,8 @@ import {world,system,type Entity,type Player,PlayerPermissionLevel} from '@minec
 import {CIVIC_CATALOG} from './civic_catalog.js';
 import {civicZones,contains,type CivicPoint,type CivicZone} from './civic_zones.js';
 import {civicTransform,civicPlacementZone,verifyCivicPlacement,type CivicPlacement} from './civic_structures.js';
+class GazeboUnloaded extends Error {}
+const HOST_LABEL='§6Lottery & Auctions§r\nInteract for tickets or bids';
 const KEY='bedrock_econ:gazebo_host_v1',PROOF='economy:gazebo_host',TYPE='economy:lottery_host';
 interface RetiredHost{id:string;nonce:string;}
 export interface GazeboHostState{version:1;placement:CivicPlacement;zoneSignature:string;nonce:string;phase:'INTENT'|'READY'|'HELD';entityId?:string;retired:RetiredHost[];reason?:string;}
@@ -25,8 +27,10 @@ export function gazeboHostPoints(p:CivicPlacement):{point:CivicPoint;approach:Ci
 function verifyFloor(p:CivicPlacement):void{
  const zone=registeredZone(p),dimension=world.getDimension(zone.dimension);
  for(const position of Object.values(gazeboHostPoints(p))){
-  if(!contains(zone,zone.dimension,position)||dimension.getBlock({...position,y:position.y-1})?.typeId!==CIVIC_CATALOG.gazebo.host.support)throw Error('Load and restore the reviewed host floor and approach');
-  for(let y=0;y<3;y++)if(!dimension.getBlock({...position,y:position.y+y})?.isAir)throw Error('Keep the host position and its approach clear above the floor');
+  const floor=dimension.getBlock({...position,y:position.y-1});
+  if(!floor)throw new GazeboUnloaded('Gazebo chunk is unloaded');
+  if(!contains(zone,zone.dimension,position)||floor.typeId!==CIVIC_CATALOG.gazebo.host.support)throw Error('Load and restore the reviewed host floor and approach');
+  for(let y=0;y<3;y++){const block=dimension.getBlock({...position,y:position.y+y});if(!block)throw new GazeboUnloaded('Gazebo chunk is unloaded');if(!block.isAir)throw Error('Keep the host position and its approach clear above the floor');}
  }
 }
 const actors=(zone:CivicZone)=>world.getDimension(zone.dimension).getEntities({type:TYPE});
@@ -57,9 +61,10 @@ export function reconcileGazeboHost():Entity|undefined{
    if(!proof(host,state.nonce))throw Error('Spawn identity could not be verified');
   }
   const {point,approach}=gazeboHostPoints(state.placement);
-  host.teleport(point,{dimension:world.getDimension(zone.dimension),checkForBlocks:true,rotation:{x:0,y:Math.atan2(-(approach.x-point.x),approach.z-point.z)*180/Math.PI}});host.clearVelocity();host.nameTag='Lottery & Auctions';
-  state.entityId=host.id;state.phase='READY';delete state.reason;save(state);return host;
- }catch(error){state.phase='HELD';state.reason=String(error).slice(0,300);try{save(state);}catch{}throw error;}
+  if(host.dimension.id!==zone.dimension||Math.hypot(host.location.x-point.x,host.location.y-point.y,host.location.z-point.z)>.01||host.nameTag!==HOST_LABEL)host.teleport(point,{dimension:world.getDimension(zone.dimension),checkForBlocks:true,rotation:{x:0,y:Math.atan2(-(approach.x-point.x),approach.z-point.z)*180/Math.PI}});if(host.nameTag!==HOST_LABEL)host.nameTag=HOST_LABEL;
+  if(state.entityId!==host.id||state.phase!=='READY'||state.reason){state.entityId=host.id;state.phase='READY';delete state.reason;save(state);}
+  return host;
+ }catch(error){if(error instanceof GazeboUnloaded||error instanceof Error&&error.name==='LocationInUnloadedChunkError')return;const reason=String(error).slice(0,300);if(state.phase!=='HELD'||state.reason!==reason){state.phase='HELD';state.reason=reason;try{save(state);}catch{}}throw error;}
 }
 export function configureGazeboHost(preview:GazeboHostPreview,player:Player,allowed:()=>boolean,replace=false):void{
  if(!player.isValid||player.playerPermissionLevel!==PlayerPermissionLevel.Operator||!allowed())throw Error('Operator setup access changed');
@@ -85,5 +90,5 @@ export function gazeboHostAnchor(target:Entity):({dimension:string}&CivicPoint)|
 let installed=false;
 export function installGazeboHost():void{
  if(installed)return;installed=true;
- system.runInterval(()=>{try{const state=gazeboHostState();if(state?.phase==='READY'||state?.phase==='INTENT')reconcileGazeboHost();}catch(error){console.warn(`[GAZEBO_HOST] ${String(error)}`);}},100);
+ system.runInterval(()=>{try{const state=gazeboHostState();if(state && (state.phase!=='HELD'||state.reason?.includes('unloaded')||state.reason==='Error: Load and restore the reviewed host floor and approach'))reconcileGazeboHost();}catch(error){console.warn(`[GAZEBO_HOST] ${String(error)}`);}},100);
 }

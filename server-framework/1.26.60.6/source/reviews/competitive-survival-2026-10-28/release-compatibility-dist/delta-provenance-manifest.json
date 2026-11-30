@@ -36,15 +36,16 @@
       "file_hashes": {
         "manifest.json": "8bd0811b4ec1874588d42788e8771a4061232cafc8607e0dbddbd6dfc6cdc76a",
         "scripts/bank-bridge.js": "b204f8c65b27e15b08540769212a53a748117259b9d8071762519e1cb25b1dd7",
-        "scripts/combat-policy.js": "cf92cfbe12e221d2f147c52d5afdb38d43310ff5d26dae823229fff4a5155fd5",
+        "scripts/combat-policy.js": "c2c8c638141fc30f22f7a32ca6ffe3c31486eb252505b820f3146da3d0d93d02",
         "scripts/config.js": "e9778537902be9d2a9da7b076ff4a06eb7cbb11ec9bf3b7645f1d35852cd9e63",
-        "scripts/database.js": "b68ce300dbb7bd51ec4e05f01ee50f3e5f31fa66ac6bef7930e1d8e30ffe5c73",
-        "scripts/departure-safety.js": "035282347371dd5c3a2291fa02ca5a254577628fd33d5a34263f0124829d342d",
-        "scripts/main.js": "98a75188c3dcdf8f3adcf46aa92b16cf96f1dcd6767af6ea905958b17b2dcc34",
-        "scripts/milestone-bridge.js": "294dda9a2f7ef98ebf8c46c8670c1806e088237f9c27d7a2c95539fb541ef49e",
-        "scripts/protection-manager.js": "2cf36f4707a0ae50d06d84eb684c32ab035363eb79080f6c82443b8c9b8fdb22",
+        "scripts/database.js": "532bf4fa5950d21a242dc83a55eec6cef450346027cbc301c9ea5125e31c947f",
+        "scripts/departure-safety.js": "259eccfb331cd9e7aae7602052cc04c791e7ed9e6094273610d71d25fb230bdf",
+        "scripts/main.js": "1a3085bee424e736c84ec74c442fd0c5f7dc9a0aec581cb629e825cd0ac816e5",
+        "scripts/milestone-bridge.js": "87329f3fc3f347a660c4bd0ee4a149a286bafb162432d411ceb442f28dea8827",
+        "scripts/protection-manager.js": "70f95b58539c560a37dd9bde8b5380429f33ef3c52433ead220c13ac6fe5e578",
+        "scripts/team-bases.js": "67261e6cacdea523b50f89e57ac7ce1e5586aca50b59598a1fb2fd196c2ee9b1",
         "scripts/ui-admin.js": "24619534e28ab926cb5817dca66c6eeea6e153e1c6a3acc76a76faf00a80ebf0",
-        "scripts/ui-main.js": "347fc632739d2d7ae3e0c968d60677d08cd4dd793ad808efe56c7cad431edb26",
+        "scripts/ui-main.js": "25937e9c77b98376780b280494113754aa753734136be9652321108cd58849ea",
         "scripts/utils.js": "aa1813e70994872d7e26b8731e9f8ad3570a08d9d20c7cec8c947f5cfa792fd1"
       },
       "uuid": "3a50d43c-7306-4b15-8e24-7f925e365105"
@@ -165,8 +166,8 @@
     {
       "candidate_archive": {
         "file": "The land claim Addon[4.0.0].mcaddon",
-        "sha256": "7a92aad9f20fda6bd3e97960d553f50c89c0933f9fd245b56bbdaca883e8775b",
-        "size": 528665
+        "sha256": "7656d697e0bc4d258c30db67956c61d3b498f67989c284acebe9f0e176679064",
+        "size": 532107
       },
       "delta": {
         "bp_manifest_path": "The land claim Addon[4.0.0] BP/manifest.json",
@@ -179,7 +180,8 @@
           "bank-bridge.js",
           "combat-policy.js",
           "departure-safety.js",
-          "milestone-bridge.js"
+          "milestone-bridge.js",
+          "team-bases.js"
         ],
         "scripts_removed": [],
         "scripts_replaced": [

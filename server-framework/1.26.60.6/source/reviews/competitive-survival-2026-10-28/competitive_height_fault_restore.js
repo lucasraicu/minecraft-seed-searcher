@@ -1,5 +1,5 @@
 // source/reviews/competitive-survival-2026-10-28/height_service.ts
-import { world as world28, system as system20, GameMode } from "@minecraft/server";
+import { world as world29, system as system21, GameMode } from "@minecraft/server";
 import * as gameTest from "@minecraft/server-gametest";
 
 // source/server-addons/economy/src/runtime/competitive_qualification.ts
@@ -27,10 +27,10 @@ function isNativeCompetitivePolicyQualified() {
 }
 
 // source/server-addons/economy/src/runtime/bank_setup_evidence.ts
-var BANK_SETUP_NATIVE_PROOF_SHA256 = "17faa6bae795190896e4fa164a9f89b26828690eb31460610fe6c31895cb119c";
+var BANK_SETUP_NATIVE_PROOF_SHA256 = "b683d2103839f56be9fc4503d6de90bcc042d8f4482d66fe5675b9f59e01604f";
 
 // source/server-addons/economy/src/runtime/auction_qualification.ts
-var AUCTION_NATIVE_QUALIFICATION_SHA256 = "5bfac71796e1b3c7071cdb5393fe089fe89a6ad6c320cfe4fc941ed7074d61c8";
+var AUCTION_NATIVE_QUALIFICATION_SHA256 = "a288c8912cb62cf7197b5a5b58e6c85b3fd68a1592ef148bb080a401dd4ab19a";
 function isNativeAuctionDeliveryQualified(day) {
   return AUCTION_NATIVE_QUALIFICATION_SHA256.length === 64 && Number.isSafeInteger(day) && day >= 1 && day <= 24;
 }
@@ -19534,7 +19534,7 @@ function installArenaHeightBackupBridge() {
 }
 
 // source/server-addons/economy/src/gameplay/arena_setup_ui.ts
-import { world as world27, PlayerPermissionLevel as PlayerPermissionLevel8 } from "@minecraft/server";
+import { world as world28, PlayerPermissionLevel as PlayerPermissionLevel8 } from "@minecraft/server";
 import { ModalFormData as ModalFormData5, MessageFormData as MessageFormData6 } from "@minecraft/server-ui";
 
 // source/server-addons/economy/src/gameplay/combat_log_native.ts
@@ -19546,16 +19546,19 @@ var BOOT = `combat_${Date.now()}_${Math.random().toString(36).slice(2)}`;
 
 // source/server-addons/economy/src/gameplay/combat_integration.ts
 import {
-  world as world26,
-  system as system18,
+  world as world27,
+  system as system19,
   EquipmentSlot as EquipmentSlot3
 } from "@minecraft/server";
+
+// source/server-addons/economy/src/gameplay/crown_auction_ui.ts
+import { ActionFormData, MessageFormData, ModalFormData } from "@minecraft/server-ui";
 
 // source/server-addons/economy/src/runtime/combat_trophies.ts
 import { ItemStack as ItemStack7, EquipmentSlot } from "@minecraft/server";
 
 // source/server-addons/economy/src/gameplay/financial_gameplay.ts
-import { world as world25, system as system17, PlayerPermissionLevel as PlayerPermissionLevel7, ItemStack as ItemStack10, ItemLockMode } from "@minecraft/server";
+import { world as world26, system as system18, PlayerPermissionLevel as PlayerPermissionLevel7, ItemStack as ItemStack10, ItemLockMode } from "@minecraft/server";
 import { ActionFormData as ActionFormData6, ModalFormData as ModalFormData4, MessageFormData as MessageFormData5 } from "@minecraft/server-ui";
 
 // source/server-addons/economy/src/core/treasury_policy.ts
@@ -19581,18 +19584,21 @@ var GG_DURATION_MS = 6e3;
 var VALID_MODES = Object.freeze(["1v1", "2v2"]);
 var VALID_STAKE_TIERS = Object.freeze([5, 10, 25]);
 
+// source/server-addons/economy/src/runtime/team_base_bridge.ts
+import { system as system14, world as world19 } from "@minecraft/server";
+
 // source/server-addons/economy/src/gameplay/daily_wealth_announcements.ts
-import { world as world19, system as system14 } from "@minecraft/server";
+import { world as world20, system as system15 } from "@minecraft/server";
 
 // source/server-addons/economy/src/gameplay/teams_ui.ts
 import { PlayerPermissionLevel as PlayerPermissionLevel5 } from "@minecraft/server";
-import { ActionFormData, ModalFormData, MessageFormData } from "@minecraft/server-ui";
+import { ActionFormData as ActionFormData2, ModalFormData as ModalFormData2, MessageFormData as MessageFormData2 } from "@minecraft/server-ui";
 
 // source/server-addons/economy/src/runtime/weekly_cache.ts
 import { ItemStack as ItemStack8, Potions } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/staff_reserve_bank.ts
-import { world as world20, system as system15, BlockPermutation as BlockPermutation7 } from "@minecraft/server";
+import { world as world21, system as system16, BlockPermutation as BlockPermutation7 } from "@minecraft/server";
 
 // source/server-addons/economy/src/gameplay/treasury_alerts.ts
 import { PlayerPermissionLevel as PlayerPermissionLevel6 } from "@minecraft/server";
@@ -19611,7 +19617,7 @@ var CARDINAL_DIRECTIONS = Object.freeze([
 ]);
 
 // source/server-addons/economy/src/gameplay/wealth_hud.ts
-import { ScriptEventSource as ScriptEventSource7, system as system16, world as world21 } from "@minecraft/server";
+import { ScriptEventSource as ScriptEventSource7, system as system17, world as world22 } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/crown_items.ts
 import {
@@ -19621,13 +19627,10 @@ import {
 } from "@minecraft/server";
 
 // source/server-addons/economy/src/gameplay/crown_finance_adapter.ts
-import { world as world22 } from "@minecraft/server";
+import { world as world23 } from "@minecraft/server";
 
 // source/server-addons/economy/src/gameplay/bank_access.ts
 import { EquipmentSlot as EquipmentSlot2 } from "@minecraft/server";
-
-// source/server-addons/economy/src/gameplay/crown_auction_ui.ts
-import { ActionFormData as ActionFormData2, MessageFormData as MessageFormData2, ModalFormData as ModalFormData2 } from "@minecraft/server-ui";
 
 // source/server-addons/economy/src/gameplay/combat_ui.ts
 import {
@@ -19637,14 +19640,14 @@ import {
 } from "@minecraft/server-ui";
 
 // source/server-addons/economy/src/gameplay/slayer_standings.ts
-import { world as world23 } from "@minecraft/server";
+import { world as world24 } from "@minecraft/server";
 import { ActionFormData as ActionFormData3 } from "@minecraft/server-ui";
 
 // source/server-addons/economy/src/gameplay/arena_modes_ui.ts
 import { ActionFormData as ActionFormData5, MessageFormData as MessageFormData4 } from "@minecraft/server-ui";
 
 // source/server-addons/economy/src/gameplay/practice_return.ts
-import { world as world24 } from "@minecraft/server";
+import { world as world25 } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/combat_recovery_store.ts
 var DISALLOWED_FINANCIAL_KEYWORDS = Object.freeze([
@@ -19737,8 +19740,8 @@ function validateCommissionedZone(config2) {
 }
 function saveCommissionedZoneConfig(config2) {
   const raw = config2 ? JSON.stringify(validateCommissionedZone(config2)) : void 0;
-  world26.setDynamicProperty("bedrock_econ:combat_zone", raw);
-  if (world26.getDynamicProperty("bedrock_econ:combat_zone") !== raw) throw new Error("Arena configuration publication is unverified");
+  world27.setDynamicProperty("bedrock_econ:combat_zone", raw);
+  if (world27.getDynamicProperty("bedrock_econ:combat_zone") !== raw) throw new Error("Arena configuration publication is unverified");
 }
 function freezeZone(zone) {
   const point = (p) => Object.freeze({ x: p?.x, y: p?.y, z: p?.z });
@@ -19764,8 +19767,8 @@ function persistArenaPlacement(placement2) {
 }
 
 // source/reviews/competitive-survival-2026-10-28/native_support.ts
-import { system as system19 } from "@minecraft/server";
-var wait3 = (ticks) => new Promise((resolve) => system19.runTimeout(resolve, ticks));
+import { system as system20 } from "@minecraft/server";
+var wait3 = (ticks) => new Promise((resolve) => system20.runTimeout(resolve, ticks));
 function assert(value, message) {
   if (!value) throw Error(message);
 }
@@ -19773,13 +19776,13 @@ function assert(value, message) {
 // source/reviews/competitive-survival-2026-10-28/height_service.ts
 var key2 = "qualification:arena_height_scene";
 function runHeight(stage, ack) {
-  system20.run(async () => {
+  system21.run(async () => {
     const phase = stage === "prepare" || stage === "inspect" || stage === "fault" ? `competitive_height_${stage}_capture` : stage === "faultrestore" ? "competitive_height_fault_restore" : `competitive_height_${stage}`, receipt = { probe: "competitive-integrated-v1", phase, status: "FAIL", checks: {}, errors: [], fixtureOnly: true, clientTested: false };
     let player;
     try {
-      const dimension = world28.getDimension("minecraft:overworld");
-      await world28.tickingAreaManager.createTickingArea(`height_${stage}_bank`, { dimension, from: { x: -32, y: 60, z: -32 }, to: { x: 79, y: 127, z: 79 } });
-      await world28.tickingAreaManager.createTickingArea(`height_${stage}`, { dimension, from: { x: 80, y: 64, z: 80 }, to: { x: 159, y: 127, z: 159 } });
+      const dimension = world29.getDimension("minecraft:overworld");
+      await world29.tickingAreaManager.createTickingArea(`height_${stage}_bank`, { dimension, from: { x: -32, y: 60, z: -32 }, to: { x: 79, y: 127, z: 79 } });
+      await world29.tickingAreaManager.createTickingArea(`height_${stage}`, { dimension, from: { x: 80, y: 64, z: 80 }, to: { x: 159, y: 127, z: 159 } });
       await wait3(3);
       configureBankLayout(BANK_LAYOUT);
       const platform = createPlatform();
@@ -19789,16 +19792,16 @@ function runHeight(stage, ack) {
       platform.bank.setMaintenance(player, true);
       installArenaHeightBackupBridge();
       if (stage === "inspect") {
-        const asset = world28.structureManager.get("economy:arena_colosseum"), original = world28.structureManager.get("economy:arena_move_native_fault"), union = world28.structureManager.get("economy:arena_move_native_fault_union");
+        const asset = world29.structureManager.get("economy:arena_colosseum"), original = world29.structureManager.get("economy:arena_move_native_fault"), union = world29.structureManager.get("economy:arena_move_native_fault_union");
         receipt.entities = dimension.getEntities({ location: { x: 96, y: 77, z: 96 }, volume: { x: 43, y: 27, z: 43 } }).map((entity) => ({ id: entity.id, type: entity.typeId, location: entity.location, item: entity.getComponent("minecraft:item")?.itemStack?.typeId }));
         receipt.missingCarpets = [];
-        const held = arenaHeightMoveRecord(), moving = held?.nativeBackup ? world28.structureManager.get(held.nativeBackup + "_placement") : void 0;
+        const held = arenaHeightMoveRecord(), moving = held?.nativeBackup ? world29.structureManager.get(held.nativeBackup + "_placement") : void 0;
         if (moving && held) {
           for (let y = 13; y <= 14; y++) for (let x = 0; x < 43; x++) for (let z = 0; z < 43; z++) {
             const expected = moving.getBlockPermutation({ x, y, z });
             if (expected?.type.id !== "minecraft:light_blue_carpet") continue;
             const point = { x: 96 + x, y: 77 + y, z: 96 + z }, actual = dimension.getBlock(point), below = dimension.getBlock({ ...point, y: point.y - 1 });
-            if (actual?.typeId !== expected.type.id) receipt.missingCarpets.push({ local: { x, y, z }, point, actual: actual?.typeId, below: below?.typeId, belowStates: below?.permutation.getAllStates(), assetBelow: world28.structureManager.get("economy:arena_colosseum")?.getBlockPermutation({ x, y: y - 1, z })?.type.id, originalBelow: world28.structureManager.get(held.nativeBackup)?.getBlockPermutation({ x, y: y - 1, z })?.type.id, expectedBelow: moving.getBlockPermutation({ x, y: y - 1, z })?.type.id, bodyBelow: world28.structureManager.get(held.nativeBackup + "_body")?.getBlockPermutation({ x, y: y - 1, z })?.type.id });
+            if (actual?.typeId !== expected.type.id) receipt.missingCarpets.push({ local: { x, y, z }, point, actual: actual?.typeId, below: below?.typeId, belowStates: below?.permutation.getAllStates(), assetBelow: world29.structureManager.get("economy:arena_colosseum")?.getBlockPermutation({ x, y: y - 1, z })?.type.id, originalBelow: world29.structureManager.get(held.nativeBackup)?.getBlockPermutation({ x, y: y - 1, z })?.type.id, expectedBelow: moving.getBlockPermutation({ x, y: y - 1, z })?.type.id, bodyBelow: world29.structureManager.get(held.nativeBackup + "_body")?.getBlockPermutation({ x, y: y - 1, z })?.type.id });
           }
         }
         receipt.tripwireStates = [];
@@ -19810,7 +19813,7 @@ function runHeight(stage, ack) {
         }
         receipt.bodyMismatches = [];
         if (moving && held) {
-          const body = world28.structureManager.get(held.nativeBackup + "_body");
+          const body = world29.structureManager.get(held.nativeBackup + "_body");
           for (let y = 0; y < 24; y++) {
             for (let x = 0; x < 43; x++) for (let z = 0; z < 43; z++) {
               const expected = moving.getBlockPermutation({ x, y, z }), actual = dimension.getBlock({ x: 96 + x, y: 77 + y, z: 96 + z });
@@ -19832,7 +19835,7 @@ function runHeight(stage, ack) {
           if ((z - 95) % 16 === 15) await wait3();
         }
         const original = { version: 1, dimension: dimension.id, origin: { x: 96, y: 80, z: 96 }, rotation: 0, sourceSha256: ARENA_PROFILE.sourceSha256 };
-        world28.structureManager.place("economy:arena_colosseum", dimension, original.origin, { includeBlocks: true, includeEntities: false, integrity: 1 });
+        world29.structureManager.place("economy:arena_colosseum", dimension, original.origin, { includeBlocks: true, includeEntities: false, integrity: 1 });
         await wait3(2);
         verifyCivicPlacement({ kind: "arena", origin: original.origin, rotation: 0 });
         persistArenaPlacement(original);
@@ -19843,16 +19846,16 @@ function runHeight(stage, ack) {
         const preview = await previewArenaHeight(player, platform, 80);
         assert(preview.from.origin.y === 80 && preview.to.origin.y === 77, "Grounded arena origin mismatch");
         const request = requestArenaHeightBackup(player, platform, preview);
-        world28.setDynamicProperty(key2, JSON.stringify({ version: 1, preview, request }));
+        world29.setDynamicProperty(key2, JSON.stringify({ version: 1, preview, request }));
         receipt.checks.nativeArenaHeightBackupPrepared = true;
       } else if (stage === "capture" || stage === "fault") {
-        const previousRandomTickSpeed = world28.gameRules.randomTickSpeed;
-        if (stage === "fault") world28.gameRules.randomTickSpeed = 0;
+        const previousRandomTickSpeed = world29.gameRules.randomTickSpeed;
+        if (stage === "fault") world29.gameRules.randomTickSpeed = 0;
         receipt.qualificationRandomTickFreeze = stage === "fault";
-        const raw = world28.getDynamicProperty(key2);
+        const raw = world29.getDynamicProperty(key2);
         assert(typeof raw === "string" && ack?.verified, "Actual stopped preview and host-verified backup ACK missing");
         const scene = JSON.parse(raw);
-        system20.sendScriptEvent("economy:arena_move_backup_ack", JSON.stringify(ack));
+        system21.sendScriptEvent("economy:arena_move_backup_ack", JSON.stringify(ack));
         await wait3(2);
         platform.isNativeArenaHeightMoveQualified = () => true;
         receipt.nativeMoveReadinessOverride = true;
@@ -19882,10 +19885,10 @@ function runHeight(stage, ack) {
           assert(replayBlocked, "Held native placement was automatically repeated");
           assert(fault.detachCursor === scene.preview.detachCount && scene.preview.detachCount > 0, "Actual source detachment incomplete");
           await faultPort.verifyTarget(fault);
-          world28.setDynamicProperty("qualification:height_fault_record", JSON.stringify(fault));
+          world29.setDynamicProperty("qualification:height_fault_record", JSON.stringify(fault));
           receipt.checks.nativeArenaMovePartialRecoveryFence = true;
-          world28.gameRules.randomTickSpeed = previousRandomTickSpeed;
-          receipt.randomTickRuleRestored = world28.gameRules.randomTickSpeed === previousRandomTickSpeed;
+          world29.gameRules.randomTickSpeed = previousRandomTickSpeed;
+          receipt.randomTickRuleRestored = world29.gameRules.randomTickSpeed === previousRandomTickSpeed;
         } else {
           receipt.stage = "verified-real-move";
           const moved = await executeArenaHeightMove(player, platform, scene.preview);
@@ -19895,8 +19898,8 @@ function runHeight(stage, ack) {
           assert(savedArenaPlacement().origin.y === 77, "New persisted checkpoint/geometry is not grounded");
           verifyCivicPlacement({ kind: "arena", origin: { x: 96, y: 77, z: 96 }, rotation: 0 });
           receipt.checks.nativeBackedArenaHeightMove = true;
-          world28.gameRules.randomTickSpeed = previousRandomTickSpeed;
-          receipt.randomTickRuleRestored = world28.gameRules.randomTickSpeed === previousRandomTickSpeed;
+          world29.gameRules.randomTickSpeed = previousRandomTickSpeed;
+          receipt.randomTickRuleRestored = world29.gameRules.randomTickSpeed === previousRandomTickSpeed;
         }
       } else if (stage === "faultrestore") {
         const fault = arenaHeightMoveRecord();
@@ -19919,8 +19922,8 @@ function runHeight(stage, ack) {
         const saved = savedArenaPlacement();
         assert(saved.origin.y === 77, "Restart lost grounded arena origin");
         verifyCivicPlacement({ kind: "arena", origin: saved.origin, rotation: saved.rotation });
-        assert(world28.structureManager.get(moved.nativeBackup) && world28.structureManager.get(moved.nativeBackup + "_union"), "Restart lost original and terrain-union backups");
-        const moving = world28.structureManager.get(moved.nativeBackup + "_placement");
+        assert(world29.structureManager.get(moved.nativeBackup) && world29.structureManager.get(moved.nativeBackup + "_union"), "Restart lost original and terrain-union backups");
+        const moving = world29.structureManager.get(moved.nativeBackup + "_placement");
         assert(moving, "Restart lost exact moving copy");
         let inspected = 0;
         const normalized = (value) => JSON.stringify([value.type.id, Object.entries(value.getAllStates()).filter(([key3]) => !(value.type.id.endsWith("_leaves") && key3 === "update_bit" || value.type.id === "minecraft:trip_wire" && key3 === "suspended_bit")).sort(([a], [b]) => String(a).localeCompare(String(b)))]);
@@ -19938,7 +19941,7 @@ function runHeight(stage, ack) {
       receipt.errors.push(String(error));
       receipt.errorStack = error?.stack;
       try {
-        receipt.remainingActors = world28.getDimension("minecraft:overworld").getEntities({ location: { x: 96, y: 77, z: 96 }, volume: { x: 43, y: 27, z: 43 } }).map((entity) => ({ id: entity.id, type: entity.typeId, location: entity.location, item: entity.getComponent("minecraft:item")?.itemStack?.typeId }));
+        receipt.remainingActors = world29.getDimension("minecraft:overworld").getEntities({ location: { x: 96, y: 77, z: 96 }, volume: { x: 43, y: 27, z: 43 } }).map((entity) => ({ id: entity.id, type: entity.typeId, location: entity.location, item: entity.getComponent("minecraft:item")?.itemStack?.typeId }));
       } catch {
       }
     } finally {

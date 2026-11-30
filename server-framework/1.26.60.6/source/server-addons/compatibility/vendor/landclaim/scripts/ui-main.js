@@ -1,3 +1,4 @@
+import {baseScope,baseTeam,baseOwnerLabel,ownsBase} from './team-bases.js';
 import { system, world } from "@minecraft/server";
 import { ActionFormData, ModalFormData, MessageFormData } from "@minecraft/server-ui";
 import { ALL_DATA, isStorageReady, saveAllData, getPlayerData, getClaimAt } from "./database.js";
@@ -7,12 +8,12 @@ import { activeClaimingPlayers } from "./protection-manager.js";
 
 function canEditClaim(player, claim) {
     return isStorageReady() && player.isValid && claim && ALL_DATA.claims.includes(claim) &&
-        (claim.owner === player.name || isAdmin(player));
+        (isAdmin(player) || (ownsBase(player,claim) && (!claim.baseId || !baseTeam(claim) || baseScope(player)?.manager)));
 }
 
 export async function showMainMenu(player) {
     if (!isStorageReady()) return player.sendMessage("§cClaim storage unavailable. Ask an operator to restore or reload it.");
-    const form = new ActionFormData().title("Land Claim Menu").body("Manage your land claims or visit others.");
+    const form = new ActionFormData().title("Land Claim Menu").body("Choose two corners in the Overworld, up to 75 × 75 blocks. A solo player gets one protected base. Teams share up to two.");
 
     form.button("§aCreate New Claim\n§8Tap 2 blocks to claim", "textures/ui/plus");
     form.button("§2My Claims\n§8View and manage your claims", "textures/items/map_filled");
@@ -45,7 +46,7 @@ export async function showMainMenu(player) {
                 const sizeX = claim.max.x - claim.min.x + 1;
                 const sizeZ = claim.max.z - claim.min.z + 1;
                 const membersString = claim.members && claim.members.length > 0 ? claim.members.join(', ') : "None";
-                const body = `Owner: ${claim.owner}\nCoordinates: (${claim.min.x}, ${claim.min.z}) to (${claim.max.x}, ${claim.max.z})\nSize: ${sizeX}x${sizeZ}\nMembers: ${membersString}\nPublished: ${claim.isPublished ? "§aYes" : "§cNo"}`;
+                const body = `Owner: ${baseOwnerLabel(claim)}\nCoordinates: (${claim.min.x}, ${claim.min.z}) to (${claim.max.x}, ${claim.max.z})\nSize: ${sizeX}x${sizeZ}\nMembers: ${membersString}\nPublished: ${claim.isPublished ? "§aYes" : "§cNo"}`;
 
                 system.run(() => new MessageFormData().title(`Info: ${claim.name}`).body(body).button1("Close").button2("Okay").show(player));
             } else {
@@ -57,14 +58,15 @@ export async function showMainMenu(player) {
 }
 
 export async function showMyClaimsList(player) {
-    const pData = getPlayerData(player.name);
-    const myClaims = ALL_DATA.claims.filter(c => c.owner === player.name);
-    const form = new ActionFormData().title("My Claims").body(`You have ${myClaims.length}/${pData.limits.claims} claims.`);
+    const myClaims = ALL_DATA.claims.filter(c => c.owner!=='Server'&&ownsBase(player,c));
+    const form = new ActionFormData().title("My Claims").body(`Protected bases · ${myClaims.length}/${baseScope(player)?.limit??1}`);
     myClaims.forEach(c => form.button(`§f${c.name}\n§8${c.max.x - c.min.x + 1}x${c.max.z - c.min.z + 1}`));
     form.button("§8Back");
     const res = await forceShow(player, form);
     if (res.canceled || res.selection === myClaims.length) return showMainMenu(player);
-    system.run(() => showClaimEditor(player, myClaims[res.selection]));
+    const claim=myClaims[res.selection];if(!claim)return;
+    if(!canEditClaim(player,claim))return player.sendMessage(`Team base · ${claim.name} · ${claim.min.x}, ${claim.min.z} to ${claim.max.x}, ${claim.max.z}`);
+    system.run(() => showClaimEditor(player, claim));
 }
 
 export async function showClaimEditor(player, claim, fromAdmin = false, adminContext = {}) {
@@ -74,8 +76,18 @@ export async function showClaimEditor(player, claim, fromAdmin = false, adminCon
 
     const sizeX = claim.max.x - claim.min.x + 1;
     const sizeZ = claim.max.z - claim.min.z + 1;
-    const body = `Owner: ${claim.owner}\nCoordinates: (${claim.min.x}, ${claim.min.z}) to (${claim.max.x}, ${claim.max.z})\nSize: ${sizeX}x${sizeZ}\nPublished: ${claim.isPublished ? "§aYes" : "§cNo"}`;
+    const body = `Owner: ${baseOwnerLabel(claim)}\nCoordinates: (${claim.min.x}, ${claim.min.z}) to (${claim.max.x}, ${claim.max.z})\nSize: ${sizeX}x${sizeZ}\nPublished: ${claim.isPublished ? "§aYes" : "§cNo"}`;
     const form = new ActionFormData().title(`Manage: ${claim.name}`).body(body);
+    if(claim.baseId&&baseTeam(claim)){
+        form.body(body+'\nAll current teammates can build and use containers. Team bases are protected from PvP.');
+        form.button('Show boundary').button('Rename base').button('Release base').button('Back');
+        const reply=await forceShow(player,form);
+        if(reply.canceled||!canEditClaim(player,claim))return;
+        if(reply.selection===0)visualizeClaim(world.getDimension(claim.dimension),{...claim.min,y:player.location.y},{...claim.max,y:player.location.y});
+        if(reply.selection===1)return renameClaim(player,claim,fromAdmin,adminContext);
+        if(reply.selection===2)return deleteClaim(player,claim,fromAdmin,adminContext);
+        return;
+    }
     const publishButtonText = claim.isPublished ? "§cUnpublish Claim\n§8Make private" : "§aPublish Claim\n§8Make visible to public";
 
     form.button(publishButtonText);
@@ -140,14 +152,17 @@ async function transferClaimMenu(player, claim, fromAdmin, adminContext) {
     if (res.canceled) return showClaimEditor(player, claim, fromAdmin, adminContext);
 
     const targetName = allPlayers[res.formValues[0]];
-    const targetData = getPlayerData(targetName);
-    const targetClaimsCount = ALL_DATA.claims.filter(c => c.owner === targetName).length;
+    const target=Array.from(world.getPlayers()).find(p=>p.name===targetName);
+    const scope=target&&baseScope(target);
+    if(!scope||scope.team||baseTeam(claim))return player.sendMessage('Transfer a personal base only to a solo player with a free base slot.');
+    const targetClaimsCount = ALL_DATA.claims.filter(c => c.owner!=='Server'&&ownsBase(target,c)).length;
 
-    if (!fromAdmin && targetClaimsCount >= targetData.limits.claims) {
+    if (targetClaimsCount >= 1) {
         player.sendMessage(`§c${targetName} has reached their claim limit and cannot accept more land.`);
         return showClaimEditor(player, claim, fromAdmin, adminContext);
     }
 
+    if(claim.baseId)claim.basePlayerId=target.id;
     claim.owner = targetName;
     if (!saveAllData()) return player.sendMessage("§cClaim change was not saved. Storage is paused; ask an operator to restore or reload it.");
     player.sendMessage(`§aSuccessfully transferred ownership of "${claim.name}" to ${targetName}!`);
@@ -201,7 +216,7 @@ async function manageFlags(player, claim, fromAdmin, adminContext) {
     const interactStatus = claim.flags.interact ? "§aAllowed" : "§cDenied";
     form.button(`Non-member Interaction\n§rStatus: ${interactStatus}`);
     form.button("§cTNT Explosions\n§rStatus: §cDenied (Server Enforced)");
-    const pvpStatus = claim.flags.pvp ? "§aAllowed" : "§cDenied";
+    const pvpStatus = !claim.baseId && claim.flags.pvp ? "§aAllowed" : "§cDenied";
     form.button(`§4Player vs. Player (PvP)\n§rStatus: ${pvpStatus}`);
     form.button("§8Back to Claim Editor");
     const res = await forceShow(player, form);
@@ -212,7 +227,7 @@ async function manageFlags(player, claim, fromAdmin, adminContext) {
         case 1:
             player.sendMessage("§cTNT explosions are permanently disabled by server policy.");
             break;
-        case 2: claim.flags.pvp = !claim.flags.pvp; break;
+        case 2: if(claim.baseId)player.sendMessage('Player combat is disabled in protected bases.');else claim.flags.pvp = !claim.flags.pvp; break;
     }
     if (!saveAllData()) return player.sendMessage("§cClaim change was not saved. Storage is paused; ask an operator to restore or reload it.");
     system.run(() => manageFlags(player, claim, fromAdmin, adminContext));
@@ -438,11 +453,13 @@ async function banPlayerFromList(player, claim, fromAdmin, adminContext) {
 
 async function deleteClaim(player, claim, fromAdmin = false, adminContext = {}) {
     if (!canEditClaim(player, claim)) return;
+    const originalTeam=baseTeam(claim),originalOwner=claim.owner;
     const form = new MessageFormData().title("§cConfirm Deletion").body(`Are you sure you want to delete the claim "${claim.name}"?`).button2("§cConfirm").button1("Cancel");
     const res = await forceShow(player, form);
     if (!canEditClaim(player, claim)) return;
+    if(baseTeam(claim)!==originalTeam||claim.owner!==originalOwner)return player.sendMessage('Base ownership changed. Review the new owner before releasing this land.');
     if (res.selection === 1) {
-        ALL_DATA.claims = ALL_DATA.claims.filter(c => !(c.id === claim.id && c.owner === claim.owner));
+        ALL_DATA.claims = ALL_DATA.claims.filter(c => c !== claim);
         if (!saveAllData()) return player.sendMessage("§cClaim change was not saved. Storage is paused; ask an operator to restore or reload it.");
         player.sendMessage(`§eClaim '${claim.name}' deleted.`);
     }
@@ -466,7 +483,7 @@ export async function showPublishedClaimsList(player) {
             if (!claim.downvotes) claim.downvotes = [];
             const score = claim.upvotes.length - claim.downvotes.length;
             const scoreColor = score > 0 ? "§a" : score < 0 ? "§c" : "§7";
-            form.button(`§f${claim.name}§r [${claim.min.x}, ${claim.min.z}]\n§7Owner: ${claim.owner} | §b${claim.visitors.length} Visits | Score: ${scoreColor}${score}`);
+            form.button(`§f${claim.name}§r [${claim.min.x}, ${claim.min.z}]\n§7Owner: ${baseOwnerLabel(claim)} | §b${claim.visitors.length} Visits | Score: ${scoreColor}${score}`);
         });
     }
     form.button("§8Back");
@@ -482,7 +499,7 @@ export async function showPublishedClaimInfo(player, claim) {
     if (!claim.downvotes) claim.downvotes = [];
     const sizeX = claim.max.x - claim.min.x + 1;
     const sizeZ = claim.max.z - claim.min.z + 1;
-    const body = `Owner: ${claim.owner}\nCoordinates: (${claim.min.x}, ${claim.min.z}) to (${claim.max.x}, ${claim.max.z})\nSize: ${sizeX}x${sizeZ} blocks\n\n§bUnique Visitors: ${claim.visitors.length}\n§aUpvotes: ${claim.upvotes.length} §8| §cDownvotes: ${claim.downvotes.length}`;
+    const body = `Owner: ${baseOwnerLabel(claim)}\nCoordinates: (${claim.min.x}, ${claim.min.z}) to (${claim.max.x}, ${claim.max.z})\nSize: ${sizeX}x${sizeZ} blocks\n\n§bUnique Visitors: ${claim.visitors.length}\n§aUpvotes: ${claim.upvotes.length} §8| §cDownvotes: ${claim.downvotes.length}`;
     const form = new ActionFormData().title(claim.name).body(body);
     form.button("§2Vote Up");
     form.button("§cVote Down");

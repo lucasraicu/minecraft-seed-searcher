@@ -15,7 +15,10 @@ export function claimCombatDenied(victim, source, storageReady, getClaimAt) {
     if (victim?.typeId !== 'minecraft:player') return false;
     const attacker = combatPlayer(source);
     if (!storageReady) return !!attacker || source?.cause === 'magic';
-    const protectedAt = entity => getClaimAt(entity.location, entity.dimension.id)?.flags?.pvp === false;
+    const protectedAt = entity => {
+    const claim=getClaimAt(entity.location,entity.dimension.id);
+    return claim?.flags?.pvp===false||Boolean(claim?.baseId);
+  };
     // Harmful potion/effect provenance can be absent. Protected claims remain
     // protected from unattributed magic too; no guessed bounty exception.
     if (!attacker) return source?.cause === 'magic' && protectedAt(victim);

@@ -47,6 +47,7 @@ test('four weekly scorer slots survive departure and replacement; a fifth member
  f.teams.leave('d',f.teams.team(team)!.revision,true,f.seq('d'),f.T+1);f.join(team,'e',f.T+2);
  const result=f.credit('e','v5',f.T+3),week=competitionWeek(f.T).weekKey;
  assert.equal(result.eligible,true);assert.equal(result.teamPoint,false);assert.equal(f.weekly.teamScore(week,team).kills,4);
+ assert.deepEqual(f.weekly.killStandings(week).teams.get(team),{weekly:4,allTime:5});
  assert.deepEqual(f.weekly.teamScore(week,team).scorers,['a','b','c','d']);assert.equal(f.weekly.playerScore(week,'e').kills,1);
 });
 test('there is no partial first-week score, arena/test/unverified credit or peaceful-hours score',()=>{
@@ -64,4 +65,19 @@ test('a repeated authoritative death-capture request cannot issue a second score
  assert.equal(f.weekly.playerScore(competitionWeek(f.T).weekKey,'a').kills,1);
  assert.throws(()=>f.credit('b','v',f.T-1),/clock regressed/);
  assert.equal(f.weekly.playerScore(competitionWeek(f.T).weekKey,'b').kills,0);
+});
+
+test('lifetime standings combine warmup and earlier weeks, preserve original team and survive restart',()=>{
+ const f=fixture(),team=f.create('a',LAUNCH);
+ f.credit('a','v1',LAUNCH+1);f.credit('a','v2',f.T);
+ f.join(team,'b',f.T+2);
+ f.teams.setRole('a','b','OWNER',f.teams.team(team)!.revision,f.seq('a'),f.T+3);
+ f.teams.leave('a',f.teams.team(team)!.revision,true,f.seq('a'),f.T+4);
+ const later=f.T+7*DAY;
+ f.credit('a','v3',later);
+ const cold=new EconomyEngine(f.storage,f.escrow,f.inventory,{storageBackend:'cow'});
+ assert.equal(cold.initialize().ok,true);
+ const standings=new WeeklyCompetition(new FinancialGateway(cold)).killStandings(competitionWeek(later).weekKey);
+ assert.deepEqual(standings.players.get('a'),{weekly:1,allTime:3});
+ assert.deepEqual(standings.teams.get(team),{weekly:0,allTime:2});
 });

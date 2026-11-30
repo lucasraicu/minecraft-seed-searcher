@@ -1,12 +1,12 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {ArenaCheckpoint,type CheckpointTap,type CheckpointPacket} from '../../src/gameplay/arena_checkpoint.js';
-function fixture(){
+function fixture(entranceSupported?:()=>boolean){
  let tap!:(event:CheckpointTap)=>void,ack!:(payload:unknown,trusted:boolean)=>void,serial=0;
  const timers=new Map<number,()=>void>(),deferred:Array<()=>void>=[],sent:CheckpointPacket[]=[],countdowns:number[]=[],delays:number[]=[];
  const checkpoint={x:10,y:64,z:10},dimension={id:'minecraft:overworld'};
  const players=['a','b'].map(id=>({id,isValid:true,dimension,location:{x:10,y:65,z:10},sendMessage:()=>{}}));
- const bridge=new ArenaCheckpoint({subscribeTap:cb=>{tap=cb;return ()=>{};},subscribeAck:cb=>{ack=cb;return ()=>{};},
+ const bridge=new ArenaCheckpoint({entranceSupported,subscribeTap:cb=>{tap=cb;return ()=>{};},subscribeAck:cb=>{ack=cb;return ()=>{};},
   send:packet=>sent.push(packet),schedule:(cb,ticks)=>{delays.push(ticks);const id=++serial;timers.set(id,cb);return id;},clear:id=>{timers.delete(id);},
   defer:cb=>deferred.push(cb),nonce:()=>`request_${++serial}`,showCountdown:(_player,seconds)=>countdowns.push(seconds)},dimension.id,checkpoint,{x:10.5,y:65,z:10.5});
  const interact=(player=players[0])=>{const event={player,block:{dimension,location:checkpoint},cancel:false};tap(event);return event;};
@@ -14,6 +14,16 @@ function fixture(){
  const approve=(packet:CheckpointPacket,trusted=true)=>ack({...packet,ready:true},trusted);
  return {bridge,players,timers,sent,countdowns,delays,interact,flush,approve,ack};
 }
+test('an unloaded entrance can recover after startup and a removed floor blocks admission',async()=>{
+ let supported=false;
+ const f=fixture(()=>supported);
+ assert.equal(f.bridge.atEntrance(f.players[0]),false);
+ supported=true;assert.equal(f.bridge.atEntrance(f.players[0]),true);
+ const pending=f.bridge.prepare('match',f.players,()=>true);
+ const rejected=assert.rejects(pending,/Return to the arena/);
+ f.interact();supported=false;f.flush();await rejected;
+ assert.equal(f.sent.some(p=>p.action==='ARM'),false);
+});
 test('all fighters must physically tap then receive a correlated trusted acknowledgement',async()=>{
  const f=fixture();let ready=false;const pending=f.bridge.prepare('match',f.players,()=>true).then(()=>{ready=true;});
  assert.deepEqual(f.delays,[3600,3600],'The full group receives one three-minute acceptance window');
