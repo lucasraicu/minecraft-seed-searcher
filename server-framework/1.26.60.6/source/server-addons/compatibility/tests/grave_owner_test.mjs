@@ -1346,3 +1346,18 @@ test('trusted arena admission preserves XP at the grave producer and restores ho
   await world.afterEvents.playerSpawn.fire({player,initialSpawn:false});
   assert.equal(spawn.x,100);assert.equal(player.location.x,5.5);assert.equal(player.levels,17);
 });
+
+test('a dense grave cluster exhausts 80 unique neighbors and skips unloaded or occupied cells',()=>{
+  const {context}=createGraveModule(),seen=new Set();
+  const dimension={id:'minecraft:overworld',getBlock(p){
+    const key=JSON.stringify(p);assert.ok(!seen.has(key));seen.add(key);
+    if(seen.size===1)return undefined;
+    if(seen.size===2)throw Error('unloaded');
+    return {typeId:'minecraft:air'};
+  },getEntitiesAtBlockLocation:()=>[{typeId:'entity:grave_inventory'}]};
+  const origin={x:0,y:64,z:0};
+  assert.equal(context.nearbyGraveSpace(dimension,origin),undefined);
+  assert.equal(seen.size,80);seen.clear();
+  dimension.getEntitiesAtBlockLocation=()=>[];
+  assert.ok(context.nearbyGraveSpace(dimension,origin));assert.equal(seen.size,3);
+});

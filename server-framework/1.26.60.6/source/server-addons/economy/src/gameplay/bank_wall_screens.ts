@@ -1,5 +1,6 @@
 import {BOARD_ICONS} from './board_icons.js';
 import {friendlyItemName} from './item_presentation.js';
+import {isRequestActive} from './request_activity.js';
 import {world,system,TextPrimitive,type Player} from '@minecraft/server';
 import {bankLabelViewers} from './bank_label_visibility.js';
 import type {EconomyPlatform} from './types.js';
@@ -13,11 +14,11 @@ const clean=(value:unknown,max=30)=>String(value??'').replace(/§./g,'').replace
 export function wallScreenText(platform:EconomyPlatform,now=Date.now()):Record<'market'|'wealth'|'requests',string>{
  const lots=[...platform.engine.getLedger().lots.values()].filter(lot=>lot.status==='ACTIVE');
  const ranking=getRankedLeaderboard(platform);
- const requests=(platform.requests?.all()??[]).filter(job=>job.status==='OPEN');
+ const requests=(platform.requests?.all()??[]).filter(job=>isRequestActive(job,now));
  const screens={
   market:[`${BOARD_ICONS.market} MARKET DIRECTORY`,`${lots.length} active listings`,...lots.slice(0,4).map(lot=>`${clean(lot.itemPreview.nameTag||friendlyItemName(lot.itemPreview.typeId),22)}  ${lot.priceCoins} coins`),...(lots.length?[]:['No listings yet']), 'Use the screen to browse'].join('\n'),
   wealth:[`${BOARD_ICONS.wealth} WEALTH RANKINGS`,...ranking.entries.slice(0,5).map(entry=>`${entry.rank}. ${clean(entry.displayName,20)}  ${entry.coins.toLocaleString()}`),...(ranking.entries.length?[]:['No ranked accounts yet']),'Use the screen for full rankings'].join('\n'),
-  requests:[`${BOARD_ICONS.requests} ITEM REQUESTS`,`${requests.length} open requests`,...requests.slice(0,1).map(job=>`${clean(friendlyItemName(job.item.typeId),18)} x${job.item.count}  ${job.reward} coins`),...(requests.length?[]:['No open requests yet']),'Use the screen to browse or post'].join('\n')
+  requests:[`${BOARD_ICONS.requests} ITEM REQUESTS`,`${requests.length} town request${requests.length===1?'':'s'}`,...requests.slice(0,1).map(job=>`${clean(friendlyItemName(job.item.typeId),18)} x${job.item.count}  ${job.reward} coins`),...(requests.length?[]:['No open requests yet']),'Use the screen to browse or post'].join('\n')
  };
  // Alternate the existing wealth screen; no new structure or overlapping label.
  if(Math.floor(now/10000)%2===1&&platform.engine.getLedger().publicHolds.has('competition:launch')){
@@ -34,14 +35,15 @@ export function wallScreenText(platform:EconomyPlatform,now=Date.now()):Record<'
  return screens;
 }
 export class BankWallScreenController{
- private shapes=new Map<string,TextPrimitive>();private key='';private content='';
- clear():void{for(const shape of this.shapes.values())try{shape.remove();}catch{}this.shapes.clear();this.key='';this.content='';}
+ private shapes=new Map<string,TextPrimitive>();private key='';
+ private lastText?:ReturnType<typeof wallScreenText>;
+ clear():void{for(const shape of this.shapes.values())try{shape.remove();}catch{}this.shapes.clear();this.key='';this.lastText=undefined;}
  refresh(platform:EconomyPlatform,players:readonly Player[]):void{
   const bank=platform.bank.getState();
   if(!bank||bank.structureHash!==BANK_LAYOUT.structureHash){this.clear();return;}
   const viewers=bankLabelViewers(bank,players,'public');
   if(!viewers.length){this.clear();return;}
-  const key=JSON.stringify([bank.dimension,bank.origin]),texts=wallScreenText(platform),encoded=JSON.stringify(texts);
+  const key=JSON.stringify([bank.dimension,bank.origin]),texts=wallScreenText(platform);
   if(key!==this.key)this.clear();this.key=key;
   for(const screen of BANK_SCREENS){
    const fixture={x:bank.origin.x+screen.x,y:bank.origin.y+screen.y,z:bank.origin.z+screen.z};
@@ -55,10 +57,10 @@ export class BankWallScreenController{
     shape.color={red:1,green:1,blue:1,alpha:1};shape.defaultVisibleToAll=false;shape.visibleTo=[...localViewers];
     shape.scale=screen.id==='requests'?.55:1;shape.lineGapHeight=1;
     world.primitiveShapesManager.addText(shape,location.dimension);this.shapes.set(screen.id,shape);
-   }else if(this.content!==encoded)shape.setText(texts[screen.id]);
+   }else if(this.lastText?.[screen.id]!==texts[screen.id])shape.setText(texts[screen.id]);
    shape.visibleTo=[...localViewers];
   }
-  this.content=encoded;
+  this.lastText=texts;
  }
 }
 let installed=false;

@@ -32,7 +32,8 @@ export function validateSpecialRequest(job:SpecialRequest):SpecialRequest{
  return job;
 }
 export class SpecialRequests {
- constructor(readonly gateway:FinancialGateway,readonly services:PlayerServices,private readonly custody:RequestCustodyPort){}
+ private lastExpiryAttempt?:string;
+ constructor(readonly gateway:FinancialGateway,readonly services:PlayerServices,private readonly custody:RequestCustodyPort, private readonly reportExpiryError?:(id:string,error:unknown)=>void){}
  all():SpecialRequest[]{
   const ids=this.gateway.read<{ids:string[]}>(INDEX)?.ids??[];
   if(!Array.isArray(ids)||ids.length>1000||new Set(ids).size!==ids.length)throw Error('Invalid request index');
@@ -119,9 +120,16 @@ export class SpecialRequests {
   if(outcome!=='COMPLETE')throw Error(outcome==='NO_EFFECT'?'Nothing transferred; capacity or item state changed':'Custody is held for operator review; do not retry');
  }
  expire(now:number):void{
-  for(const job of this.all().filter(j=>j.status==='OPEN'&&now>=j.expiresAt).slice(0,4)){
-   const issuer=`requests_cancel:${job.poster}`;
-   this.cancel(job.poster,job.id,this.gateway.nextSequence(issuer),job.revision,now,true);
+  const expired=this.all().filter(job=>job.status==='OPEN'&&now>=job.expiresAt);
+  const start=expired.findIndex(job=>job.id===this.lastExpiryAttempt)+1;
+  for(let offset=0;offset<Math.min(4,expired.length);offset++){
+   const job=expired[(start+offset)%expired.length];
+   this.lastExpiryAttempt=job.id;
+   try{this.cancel(job.poster,job.id,this.gateway.nextSequence(`requests_cancel:${job.poster}`),job.revision,now,true);}
+   catch(error){
+    if(!this.gateway.ready)throw error;
+    this.reportExpiryError?.(job.id,error);
+   }
   }
  }
 }

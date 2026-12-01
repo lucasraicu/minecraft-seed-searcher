@@ -189,3 +189,11 @@ test('admin tool issues into empty inventory only and refuses members',()=>{
  issueAdminReopenTool(player as any);assert.equal(player.inventoryItems.filter(item=>item?.typeId==='economy:admin_tool').length,1);
  player.playerPermissionLevel=PlayerPermissionLevel.Member;assert.throws(()=>issueAdminReopenTool(player as any),/Operator/);
 });
+
+import {handleAdminCliCommand} from '../../src/gameplay/chat_and_commands.js';
+test('maintenance rejects misspellings without writing and accepts both explicit settings',()=>{
+ const changes:boolean[]=[],platform={bank:{setMaintenance:(_:unknown,enabled:boolean)=>changes.push(enabled)}};
+ const run=(arg:string)=>handleAdminCliCommand('admin','maintenance',arg,undefined,undefined,platform as any,{sendMessage:()=>{}} as any);
+ run('ENABLE');assert.match(run('enabled').message!,/Usage/);assert.deepEqual(changes,[true]);
+ run('disable');assert.deepEqual(changes,[true,false]);
+});

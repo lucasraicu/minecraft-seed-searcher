@@ -6,10 +6,29 @@ export function isAdmin(player) {
     return player.hasTag(ADMIN_TAG) || player.hasTag("Admin");
 }
 
-export async function forceShow(player, form) {
-    while (true) {
-        const response = await form.show(player);
-        if (response.cancelationReason !== FormCancelationReason.UserBusy) return response;
+const activeForms = new Map();
+const maxFormAttempts = 10;
+
+// An interrupted menu has no response. Only a normal player cancellation navigates Back.
+export async function forceShow(player, form, canShow = () => true) {
+    if (!player.isValid) return;
+    const id = player.id;
+    const token = Symbol();
+    activeForms.set(id, token);
+    const current = () => player.isValid && activeForms.get(id) === token;
+    try {
+        for (let attempt = 1; attempt <= maxFormAttempts; attempt++) {
+            if (!current()) return;
+            if (!canShow()) return { canceled: true };
+            const response = await form.show(player);
+            if (!current()) return;
+            if (response.cancelationReason !== FormCancelationReason.UserBusy) return response;
+            if (attempt < maxFormAttempts) await new Promise(resolve => system.runTimeout(resolve, 10));
+        }
+    } catch (error) {
+        if (current()) throw error;
+    } finally {
+        if (activeForms.get(id) === token) activeForms.delete(id);
     }
 }
 

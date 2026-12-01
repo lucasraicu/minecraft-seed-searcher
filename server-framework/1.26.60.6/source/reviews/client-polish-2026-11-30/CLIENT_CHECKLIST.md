@@ -17,6 +17,16 @@ PC and controller can wait; release stays "not client-qualified" until all four 
 
 ---
 
+## Before the first walkthrough
+
+1. Join the fresh flat world as the setup operator. Open `/economy:admin` → **Bank Setup & Commission** → **Placement Preview**. Choose a clear footprint, review the survey, and select **Confirm Placement**. Run **Finish Bank Setup** and follow its prompts until it reports commissioning is complete. Use **Link Counter & Shelf** for the stalls you will test. Under **Structure Placement**, place the arena, bounty board and gazebo before checking their screens.
+2. Keep one account as the setup operator. New players on this candidate join as operators. After the second account has joined, use the Mac command below to make that tester a regular player. Replace `Test Gamertag` with their exact name. Check that the tester can open a player menu and is denied access to `/economy:admin`. Run the player-facing rows with that account.
+3. On devices with **Add Server**, enter the Mac’s current Wi-Fi address (run `ipconfig getifaddr en0` on the Mac) and UDP port **19142**. This world has LAN discovery disabled. If the PS5 cannot reach the server through your existing setup, mark that column **–** and record it as untested.
+
+```bash
+/Applications/Docker.app/Contents/Resources/bin/docker exec device-18pack-test sh -c 'echo "deop \"Test Gamertag\"" > /srv/bds/poc-console'
+```
+
 ## 1. Everywhere (spot-check on any 3 menus)
 
 | Check | Phone | Tablet | PC | PS5 |
@@ -85,6 +95,7 @@ PC and controller can wait; release stays "not client-qualified" until all four 
 | Collect with a full inventory: leftovers stay in the grave | | | | |
 | Remove gravestone: confirm states how many items will be deleted; "Keep my gravestone" cancels | | | | |
 | Holding the grave key shows directions on the action bar, but a warning (e.g. a claim denial) replaces them | | | | |
+| Die in flowing lava with an identifiable expendable item. Record what happens to the lava, where the grave appears, and whether the owner can recover the item. | | | | |
 
 ## 7. Land Claim
 
@@ -124,3 +135,54 @@ PC and controller can wait; release stays "not client-qualified" until all four 
 - Some block icons (grass, leaves) may look flat at button size.
 - VCMC voice menus keep their own look.
 - The admin menu keeps its long list (operator-only); only Close moved to the end.
+
+- [ ] On the same screen, trigger a title and an advancement toast with voice linked and a Stalker overlay active. Verify all four remain legible. Open both a VCMC form and an Advancements form afterward and verify their controls.
+
+
+## Teams and team bases (two devices; type `!teams` in chat)
+
+Use at least one device as a regular member, not an operator. Teams only open from chat
+in this build; buttons come later (plan C6). The numbers glued to words in these menus
+("up to32 characters") are already known and planned for a fix.
+
+| Check | Phone | Tablet | PC | PS5 |
+|---|---|---|---|---|
+| Create a team; invite the second player by exact name; they accept from Invitations. Note: the invited player gets no message (known) | | | | |
+| Second route: Browse teams → Apply to join; an officer accepts or declines from Applications | | | | |
+| Both members can build and open a chest in a team base; a third, non-member player is refused | | | | |
+| Remove a member: their base access ends at once. If they had brought a solo base, note what happened to it | | | | |
+| Leave a team: the 24-hour cooldown is explained; an owner with teammates is told to hand over leadership first | | | | |
+| Teammates can't damage each other in the wilderness; a solo player can make only one base, a team two | | | | |
+| `!teams` opened straight from chat: does the menu ever fail to appear? (known issue; note how often) | | | | |
+| `!crowns` and the Weekly Crowns wall: readable; note anything missing or glued text | | | | |
+
+## FFA spectator potion impact
+
+On the device world, join FFA with two fighters and a third player watching. Once Fight appears, have the spectator throw a splash potion of Harming near a full-health fighter in the pit. Record whether the splash lands, the fighter’s health before and after, whether both fighters stay in the pit, and whether the round continues. Mark the check pending until you have observed it on a client.
+
+| Phone | Tablet | PC | PS5 |
+|---|---|---|---|
+| | | | |
+
+## Cross-pack milestones
+
+Use an account that has not yet earned the milestone. Open **Server Milestones** before each action to establish its starting state. Check that the matching entry unlocks afterward and is still unlocked after rejoining. If a required voice link or encounter is unavailable, mark the row **–** and note the missing prerequisite.
+
+| Milestone | In-game action | Phone | Tablet | PC | PS5 |
+|---|---|---|---|---|---|
+| Loud & Clear | Complete VCMC’s proximity voice account-link flow and wait for VCMC to confirm the link. | | | | |
+| Don’t Blink | In Survival in the Overworld, maintain eye contact with a cave Stalker or tree-peek Stalker until it retreats in response to your gaze. | | | | |
+| Back from the Dead | In Survival, die with an identifiable item. Return to your own nonempty grave with the Grave Key, collect the item, and verify it reached your inventory. | | | | |
+
+The operator can switch the tester into Survival with `/gamemode survival "Test Gamertag"`.
+
+## End the session
+
+From Terminal on the Mac, send Bedrock its stop command and wait for the process to exit. This keeps the world and container available for the next device.
+
+```bash
+/Applications/Docker.app/Contents/Resources/bin/docker exec device-18pack-test sh -c 'echo stop > /srv/bds/poc-console'
+/Applications/Docker.app/Contents/Resources/bin/docker wait device-18pack-test
+```
+
+Resume the same world with `/Applications/Docker.app/Contents/Resources/bin/docker start device-18pack-test`.

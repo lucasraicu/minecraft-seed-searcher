@@ -1435,7 +1435,9 @@ export class CombatRuntime {
         return {playerId,inArena:true,wasCombatTagged:wasTagged,match:updated};
       }
       if (match.state === 'ACTIVE') {
-        const updated = recordDisconnect(match, participantId, timestamp);
+        const confirmedDeath = [...this.pendingArenaDeaths.values()].find(pending =>
+          pending.matchId === match.matchId && pending.players.has(participantId));
+        const updated = recordDisconnect(match, participantId, timestamp, confirmedDeath?.timestamp);
         this.matches.set(match.matchId, updated);
         this.eliminatedFighters.add(participantId);
         this.eliminatedFighters.add(playerId);

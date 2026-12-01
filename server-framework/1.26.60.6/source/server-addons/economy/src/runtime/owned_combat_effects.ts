@@ -53,7 +53,7 @@ export class OwnedCombatEffects {
  suppress(id:string):void {
   const leases=this.read(),lease=leases.find(v=>v.id===id);if(!lease)return;const current=this.observation(id),now=this.tick();
   if(lease.boot!==this.boot||lease.status!=='APPLIED'){
-   if(current||lease.baseline)throw Error('Combat effect ownership needs recovery before arena admission');
+   if(current)throw Error('Combat effect ownership needs recovery before arena admission');
    this.save(leases.filter(v=>v!==lease));return;
   }
   if(current&&!this.owns(lease,current,now)){
@@ -75,7 +75,12 @@ export class OwnedCombatEffects {
  forgetAfterDeath():void {this.save([]);}
  maintain():void {
   const now=this.tick();for(const lease of this.read()){
-   if(lease.boot!==this.boot||lease.status!=='APPLIED')continue;
+   if(lease.boot!==this.boot||lease.status!=='APPLIED'){
+    // Boot-relative expiry cannot establish ownership after a restart. Wait
+    // for natural disappearance and then retire the stale bookkeeping only.
+    if(!this.observation(lease.id))this.suppress(lease.id);
+    continue;
+   }
    if(lease.expires<=now)this.suppress(lease.id);
   }
  }

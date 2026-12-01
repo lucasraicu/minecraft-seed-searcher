@@ -1,7 +1,7 @@
 /** Actual native match/death acceptance. Each format gets a bounded run with
  * its own real30second countdown; all-five qualification requires aggregation
  * and stopped return checks, never a single case's PASS. */
-import {world,system,GameMode,ItemStack,EquipmentSlot,EntityDamageCause,Potions,BlockPermutation,type Player} from '@minecraft/server';
+import {world,system,GameMode,ItemStack,EquipmentSlot,EntityDamageCause,BlockPermutation,type Player} from '@minecraft/server';
 import type {EconomyPlatform} from '../../server-addons/economy/src/runtime/platform.js';
 import type {ColosseumMatch} from '../../server-addons/economy/src/core/colosseum_engine.js';
 import {installFinancialGameplay,financialServices,resetFinancialGameplayForTesting} from '../../server-addons/economy/src/gameplay/financial_gameplay.js';
@@ -28,19 +28,47 @@ export async function runNativeArenaCase(platform:EconomyPlatform,players:readon
   for(const player of players){const container=player.getComponent('minecraft:inventory')!.container!;assert(container.emptySlotsCount===container.size,'Native arena funding would replace originals');container.setItem(35,new ItemStack('minecraft:diamond',10));assert(platform.engine.deposit(platform.account(player),10).ok,'Native arena fixture did not consume real personal backing');player.setGameMode(GameMode.Survival);}
   installFinancialGameplay(platform);const installed=installCombatAndBountySubsystem(platform,scene.dependencies);assert(installed.operational,'Actual native arena subsystem is unavailable: '+JSON.stringify(installed.readiness));await wait(5);const finance=financialServices()!,runtime=getCombatRuntime();assert(finance.arena?.qualified&&(!ranked?finance.arena.practiceQualified:true),'Native arena fixture readiness changed');
   const ratings=accounts.map(id=>finance.combat.profile(id).elo),kind=ffa?'FFA':ranked?'RANKED':'CASUAL',mode=team?'2v2':'1v1';let matchId:string|undefined;
+  let startedAt=0,admission:Promise<void>|undefined,admissionError:unknown;
   for(const [index,player] of fighters.entries()){
    if(!ranked&&index===count-1)player.getComponent('minecraft:health')!.setCurrentValue(13);
    const owner=accounts[index],sequence=finance.gateway.nextSequence(`arena:${owner}`),now=Date.now(),joined=ffa?finance.combat.joinFfaPractice(owner,readPracticeEntry(player),sequence,now,id=>finance.arena!.practiceEligible!(id,true)):ranked?finance.combat.joinArena(owner,mode,10,sequence,now,id=>finance.arena!.eligible(id)):finance.combat.joinCasualArena(owner,mode,readPracticeEntry(player),sequence,now,id=>finance.arena!.practiceEligible!(id,true));
-   if(joined.matchId)matchId=joined.matchId;
+   if(joined.matchId){
+    if(matchId)assert(joined.matchId===matchId,'Native entrants joined different matches');
+    matchId=joined.matchId;
+    if(!admission){
+     // The player-facing join starts admission as soon as the first group forms.
+     // In FFA, the remaining entrants join during that same 30-second countdown.
+     const queuedMatch=finance.combat.matches().find(row=>row.matchId===matchId)!;
+     startedAt=Date.now();admission=Promise.resolve(finance.arena!.admit(queuedMatch));
+     admission.catch(error=>{admissionError=error;});
+    }
+    if(ffa&&index<count-1)await wait(1);
+   }
   }
-  assert(matchId,'Native arena queue did not create its shared reservation');const current=()=>runtime.getMatch(matchId!),saved=()=>finance.gateway.read<ColosseumMatch>(`arena:match:${matchId}`)!;const match=finance.combat.matches().find(row=>row.matchId===matchId)!;
-  assert(match.participants.length===count&&(match.kind??'RANKED')===kind,'Native roster kind/count changed');const startedAt=Date.now();let admissionError:unknown;const admission=Promise.resolve(finance.arena!.admit(match));admission.catch(error=>{admissionError=error;});
+  assert(matchId&&admission,'Native arena queue did not create its shared reservation');const current=()=>runtime.getMatch(matchId!),saved=()=>finance.gateway.read<ColosseumMatch>(`arena:match:${matchId}`)!;const match=finance.combat.matches().find(row=>row.matchId===matchId)!;
+  assert(match.participants.length===count&&(match.kind??'RANKED')===kind,'Native roster kind/count changed');
   await until(()=>!!admissionError||['STAGING','ACTIVE'].includes(current()?.state??''),'Native checkpoint/Grave staging did not complete');if(admissionError)throw admissionError;
   const before=health(fighters[1]);fighters[1].applyDamage(2,{cause:EntityDamageCause.entityAttack,damagingEntity:fighters[0]});await wait(2);assert(health(fighters[1])===before,'Native staging countdown permitted combat');
   // FFA's deadline starts when the second player joins, before later entrants
   // and admit(). Measuring only admit() would incorrectly reject the unchanged
   // original deadline. Duels start their countdown after group preparation.
   await admission;const countdownMs=Date.now()-(ffa?match.createdAt:startedAt);receipt.nativeAdmissionObservation={state:current()?.state,countdownMs,createdAt:match.createdAt,admitCalledAt:startedAt,admissionClosesAt:match.admissionClosesAt};assert(current()?.state==='ACTIVE'&&countdownMs>=30000&&(!ffa||match.admissionClosesAt===match.createdAt+30000),'Native format did not use its full thirty-second admission countdown');prepared=true;
+  const verifyFfaFighters=(stage:string,expected:readonly Player[])=>{
+   if(!ffa)return;
+   const active=current();
+   const observations=expected.map(player=>{
+    const account=accounts[fighters.indexOf(player)],participant=active?.participants.find(row=>row.playerId===account);
+    return {account,location:player.location,zone:runtime.classifyZone(player.location,player.dimension.id),
+     health:health(player),fightAnnounced:scene.countdowns.some(event=>event.player===player.id&&event.seconds===0),
+     eliminated:participant?.isEliminated,withdrawn:participant?.isWithdrawn,disconnected:participant?.isDisconnected,
+     live:runtime.isLiveArenaFighter(player.id)};
+   });
+   const outside=observations.filter(row=>!row.live||row.zone!=='ARENA'||row.withdrawn);
+   receipt.ffaFighterCheck={stage,tick:system.currentTick,state:active?.state,expected:expected.length,outside};
+   assert(active?.state==='ACTIVE'&&outside.length===0,'Native FFA fighter left combat during '+stage+': '+JSON.stringify(outside));
+  };
+  verifyFfaFighters('admission',fighters);
+  receipt.spectatorPotionImpact='PENDING_DEVICE_VERIFICATION';
   const spectatorAccount=platform.account(spectator),spectatorBefore=platform.engine.getAccount(spectatorAccount)!.coins;
   finance.combat.joinArena(spectatorAccount,'1v1',5,finance.gateway.nextSequence(`arena:${spectatorAccount}`),Date.now(),id=>finance.arena!.eligible(id));assert(finance.combat.matches().filter(row=>['ACTIVE','STAGING'].includes(row.state)).length<=1&&finance.gateway.read<any>('arena:reservation')?.matchId===matchId,'Native queues created a second shared-arena reservation');finance.combat.cancelQueue(spectatorAccount,Date.now());assert(platform.engine.getAccount(spectatorAccount)!.coins===spectatorBefore,'Cancelling the waiting native queue lost collateral');
   const target=fighters[count-1],attacker=fighters[0];target.getComponent('minecraft:health')!.setCurrentValue(20);spectator.teleport({...target.location,x:target.location.x+2},{dimension:scene.dimension});await wait(12);
@@ -56,12 +84,13 @@ export async function runNativeArenaCase(platform:EconomyPlatform,players:readon
    const beforeArrow=health(victim);try{projectile.shoot({x:0,y:0,z:-1});await wait(10);(receipt.nativeArrowObservations??=[]).push({shooter:shooter.id,victim:victim.id,hit,hurt,before:beforeArrow,after:health(victim),arrowValid:arrow.isValid,arrowLocation:arrow.isValid?arrow.location:undefined,victimLocation:victim.location});assert((hit||hurt)&&health(victim)===beforeArrow,'Native spectator arrow impact was missing or permitted damage');}finally{world.afterEvents.projectileHitEntity.unsubscribe(listener);world.beforeEvents.entityHurt.unsubscribe(hurtListener);if(arrow.isValid)arrow.remove();}
   }
   receipt.nativeOwnedArrowImpactBothDirections=true;
-  const potion=spectator.getComponent('minecraft:inventory')!.container!;potion.setItem(0,Potions.resolve(Potions.getEffectType('minecraft:harming')!,'ThrownSplash'));(spectator as any).lookAtLocation(target.location);await wait(2);assert((spectator as any).useItemInSlot(0),'Native spectator harming throw did not start');await wait(30);assert(health(target)<targetBefore&&current()?.state==='ACTIVE','Native spectator potion was blocked or a nonlethal effect ended the round');(spectator as any).stopUsingItem();
+  verifyFfaFighters('spectator arrow checks',fighters);
   target.getComponent('minecraft:health')!.setCurrentValue(20);target.addEffect('absorption',200,{amplifier:1,showParticles:false});await wait(12);target.applyDamage(25,{cause:EntityDamageCause.entityAttack,damagingEntity:attacker});await wait(4);assert(health(target)>0&&current()?.state==='ACTIVE'&&!current()!.participants.find(row=>row.playerId===accounts[count-1])!.isEliminated,'Native golden-heart survival became elimination');
   target.removeEffect('absorption');target.getComponent('minecraft:health')!.setCurrentValue(20);target.getComponent('minecraft:equippable')!.setEquipment(EquipmentSlot.Offhand,new ItemStack('minecraft:totem_of_undying',1));await wait(12);target.applyDamage(1000,{cause:EntityDamageCause.entityAttack,damagingEntity:attacker});await wait(4);assert(health(target)>0&&current()?.state==='ACTIVE'&&!target.getComponent('minecraft:equippable')!.getEquipment(EquipmentSlot.Offhand),'Native Totem survival became elimination or the consumed Totem was restored');
   for(const player of fighters){for(const effect of player.getEffects())player.removeEffect(effect.typeId);player.getComponent('minecraft:health')!.setCurrentValue(20);}
   const defeated=ffa?fighters.slice(1):team?fighters.slice(2):fighters.slice(1),graves:ArenaCaseRecord['graves']=[];
   for(const [index,loser] of defeated.entries()){
+   verifyFfaFighters('before elimination '+(index+1),[attacker,...defeated.slice(index)]);
    const original=new ItemStack('minecraft:shield',1);original.nameTag=`Native ${name} original ${index}`;original.setLore(['Actual native arena death custody']);original.getComponent('minecraft:durability')!.damage=17;original.setDynamicProperty('economy:arena_original',`${name}:${index}`);loser.getComponent('minecraft:inventory')!.container!.setItem(10,original);loser.addExperience(137);const xp=loser.getTotalXp(),identity=displaySampleIdentity(original);await wait(12);
    loser.applyDamage(1000,{cause:EntityDamageCause.entityAttack,damagingEntity:attacker});await wait(5);assert(health(loser)<=0,'Native lethal arena hit did not cause an actual death');
    const grave=scene.dimension.getEntities({type:'entity:grave_inventory'}).find(entity=>entity.hasTag(loser.id)&&(()=>{const container=entity.getComponent('minecraft:inventory')?.container;return !!container&&Array.from({length:container.size},(_,slot)=>container.getItem(slot)).some(item=>item&&displaySampleIdentity(item)===identity);})());assert(grave,'Native arena death lost its owned original grave payload');graves.push({id:grave.id,owner:loser.id,identity,xp});

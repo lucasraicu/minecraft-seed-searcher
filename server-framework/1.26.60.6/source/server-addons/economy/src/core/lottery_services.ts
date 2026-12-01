@@ -129,7 +129,7 @@ export class LotteryServices<TItem=unknown> {
       const issuer='lottery_mega_clock';
       this.gateway.transact({issuer,sequence:this.gateway.nextSequence(issuer),body:{kind:'decide',round:mega.roundId},now},draft=>{
         const current=draft.data<MegaRoundState>(MEGA)!;
-        const evaluated=evaluateMegaDraw(current,now,()=>randomIndex(current.tickets.length,this.rng)/current.tickets.length);
+        const evaluated=evaluateMegaDraw(current,now,{pickIndex:population=>randomIndex(population,this.rng)});
         const next={...evaluated.nextRound};
         if(evaluated.outcome==='DRAWN') {
           const winner=evaluated.winnerAccountId!;

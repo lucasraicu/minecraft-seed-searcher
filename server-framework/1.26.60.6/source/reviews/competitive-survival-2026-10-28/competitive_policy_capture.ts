@@ -14,7 +14,7 @@ system.run(async()=>{
   const dimension=world.getDimension('minecraft:overworld');await world.tickingAreaManager.createTickingArea('competitive_policy_bank',{dimension,from:{x:-32,y:60,z:-32},to:{x:79,y:127,z:79}});await wait(3);configureBankLayout(BANK_LAYOUT);const platform=createPlatform(),bank=platform.bank.getState();assert(bank&&platform.engine.getBankCommission()?.commissioned,'Policy probe needs its verified stopped disposable bank seed');
   for(let i=0;i<3;i++)players.push(gameTest.spawnSimulatedPlayer({dimension,x:16+i*2,y:82,z:18},`CompetitivePolicy${i}`,GameMode.Creative));await wait(3);
   requestBankProtection(bank,false,BANK_LAYOUT);await wait(22);assert(bankProtectionReady(bank,BANK_LAYOUT),'Native policy bank protection was not acknowledged');platform.bank.setMaintenance(players[2],false);
-  const actors=players as [Player,Player,Player];receipt.stage='finance';qualifyNativePolicyFinance(platform,actors,receipt);receipt.stage='native-world';await qualifyNativePolicyWorld(platform,actors,receipt);assert(platform.engine.getDiagnostics().invariantHolds,'Native policy producer broke financial conservation');receipt.status='PASS';
+  const actors=players as [Player,Player,Player];receipt.stage='finance';await qualifyNativePolicyFinance(platform,actors,receipt);receipt.stage='native-world';await qualifyNativePolicyWorld(platform,actors,receipt);assert(platform.engine.getDiagnostics().invariantHolds,'Native policy producer broke financial conservation');receipt.status='PASS';
  }catch(error){receipt.errors.push(String(error));receipt.errorStack=(error as Error)?.stack;}
  finally{for(const player of players)try{(player as any).disconnect();}catch{}console.warn('[ECONOMY_RECEIPT]'+JSON.stringify(receipt));}
 });

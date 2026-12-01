@@ -77,12 +77,16 @@ def copy_addon_tree(src: Path, dst: Path):
     # A qualified addon is part of its versioned source/evidence tree. Preserve
     # that real evidence in the isolated copy instead of changing the generated
     # gate to false or weakening the packager when a native proof becomes true.
+    assert dst.name == "economy" and dst.parent.name == "server-addons" and dst.parent.parent.name == "source"
+    original_version, copied_version = src.parents[2], dst.parents[2]
+    assert original_version.resolve() != copied_version.resolve()
+    # Both open and closed gates validate the version's image registry. Preserve
+    # the registry and its recipes together, including files referenced by profiles.
+    shutil.copytree(original_version / "runtime", copied_version / "runtime",
+                    ignore=shutil.ignore_patterns("__pycache__", "node_modules"))
     gate = (src / "src/runtime/bank_setup_evidence.ts").read_text()
     match = re.search(r'BANK_SETUP_NATIVE_EVIDENCE_SHA256="([a-f0-9]{64})"', gate)
     if match:
-        assert dst.name == "economy" and dst.parent.name == "server-addons" and dst.parent.parent.name == "source"
-        original_version, copied_version = src.parents[2], dst.parents[2]
-        assert original_version.resolve() != copied_version.resolve()
         receipts = original_version / "source/reviews/competitive-survival-2026-10-28"
         receipt = next(path for path in receipts.glob("RESULT_bank_setup_*.json")
                        if hashlib.sha256(path.read_bytes()).hexdigest() == match[1])
@@ -178,6 +182,19 @@ class TestMCStructureValidation(unittest.TestCase):
         with self.assertRaises(ValueError) as cm:
             self.packager.validate_mcstructure_data(serialize_nbt_root(self.codec, r4), base_dir=self.root)
         self.assertEqual(str(cm.exception), "Block index out of palette bounds")
+
+
+class TestCandidateMetadata(unittest.TestCase):
+    def test_candidate_deployment_and_entity_names(self):
+        root = get_addon_root()
+        qualification = json.loads((root / "generated/qualification.json").read_text())
+        self.assertIs(qualification["live_deployment_approved"], False)
+        language = (root / "economy_rp/texts/en_US.lang").read_text().splitlines()
+        for entity in ("lottery_host", "display_extractor"):
+            prefix = f"entity.economy:{entity}.name="
+            names = [row[len(prefix):] for row in language if row.startswith(prefix)]
+            self.assertEqual(len(names), 1)
+            self.assertTrue(names[0].strip())
 
 
 class TestProvenanceAndQualification(unittest.TestCase):

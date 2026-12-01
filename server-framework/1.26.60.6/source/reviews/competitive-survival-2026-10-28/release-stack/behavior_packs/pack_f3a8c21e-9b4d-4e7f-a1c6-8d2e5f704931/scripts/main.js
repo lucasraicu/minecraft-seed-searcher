@@ -1,3 +1,5 @@
+import { installHudNoticeClient, showSharedHudNotice, clearSharedHudNotice } from './hud-notice-client.js';
+installHudNoticeClient('stalkers');
 import {
 	BlockPermutation,
 	CommandPermissionLevel,
@@ -1639,12 +1641,14 @@ function scream(e, sound = SND.hunt_scream) {
 
 function warn(p, text, t = 50) {
 	if (!p?.isValid) return
-	showHudNotice(p, text)
+	// The delayed clear removes only this warning, never a newer Stalkers message.
+	const token = showHudNotice(p, text)
+	if (!token) return
 	const id = p.id
 	system.runTimeout(() => {
 		for (const x of players()) {
 			if (x.id === id && x.isValid) {
-				showHudNotice(x, "")
+				clearSharedHudNotice(x, token)
 				break
 			}
 		}
@@ -6192,12 +6196,34 @@ world.afterEvents.playerSpawn.subscribe(({ player }) => {
 })
 
 
-function showHudNotice(player, text) {
-    try {
-        system.sendScriptEvent("economy:hud_notice", JSON.stringify({ player: player.id, ticks: 80 }));
-    } catch { /* Preserve the original notice without economy. */ }
-    player.onScreenDisplay.setActionBar(text);
+// Action-bar writes go through the shared arbitration client (STYLE.md § Action bar):
+// a lower-priority message can't overwrite a higher one, and '' clears only our own.
+function showHudNotice(player, text, priority = 'event', ticks = 80) {
+    if (text === '') return clearSharedHudNotice(player);
+    return showSharedHudNotice(player, text, { priority, ticks });
 }
 
 export { tickCave, startTreeRetreat, tickTreePeekEntity, TUNING }
 
+
+// Pending evidence belongs to Stalkers. Economy receives a server event and
+// acknowledges the encounter only after the player's milestone is durable.
+system.runInterval(()=>{
+  for(const player of world.getAllPlayers()){
+    try{
+      const raw=player.getDynamicProperty("economy:stalker_eye_contact_pending");
+      if(typeof raw==="string"&&raw.length<=1024)
+        system.sendScriptEvent("economy:stalker_eye_contact_retreat",raw);
+    }catch{ /* Keep the outbox for the next retry if this player disconnects. */ }
+  }
+},200);
+system.afterEvents.scriptEventReceive.subscribe(event=>{
+  if(event.id!=="economy:stalker_eye_contact_ack"||event.sourceType!=="Server"||event.sourceEntity||event.sourceBlock)return;
+  try{
+    const ack=JSON.parse(event.message);
+    const player=world.getAllPlayers().find(p=>p.id===ack.playerId);
+    const raw=player?.getDynamicProperty("economy:stalker_eye_contact_pending");
+    if(typeof raw==="string"&&typeof ack.encounterId==="string"&&JSON.parse(raw).encounterId===ack.encounterId)
+      player.setDynamicProperty("economy:stalker_eye_contact_pending",undefined);
+  }catch{ /* Retain pending evidence for retry. */ }
+});

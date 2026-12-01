@@ -24,14 +24,14 @@ export function installCivicGuard(allowedArenaAttack:(attacker:Entity,victim:Ent
    if(civicDamageDenied(civicZones(),victim,source,source?allowedArenaAttack(source,victim):false))event.cancel=true;
   }catch{event.cancel=true;}
  });
- // Remove newly arrived hostiles every tick; spawn callback covers natural spawn.
+ // Spawn and damage guards act immediately; survey walking arrivals every five ticks.
  // This is bounded to loaded registered areas and is not zero-tick pre-spawn cancellation.
  system.runInterval(()=>{
   try{for(const z of civicZones()){
    const dimension=world.getDimension(z.dimension),volume={x:z.max.x-z.min.x+1,y:z.max.y-z.min.y+1,z:z.max.z-z.min.z+1};
    for(const families of [['monster'],['pntmc','mob']])for(const e of dimension.getEntities({location:z.min,volume,families}))removeHostile(e);
   }}catch(error){console.warn(`[CIVIC_GUARD] ${String(error)}`);}
- },1);
+ },5);
  system.runInterval(()=>{try{broadcastCivicZones();}catch(error){console.warn(`[CIVIC_CLAIMS] ${String(error)}`);}},200);
  system.runInterval(()=>{
   try{

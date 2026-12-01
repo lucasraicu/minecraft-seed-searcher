@@ -1,4 +1,5 @@
 import {friendlyItemName,itemIcon,searchItemCatalog} from './item_presentation.js';
+import {isRequestActive} from './request_activity.js';
 import {playTransactionSuccessFeedback} from './transaction_feedback.js';
 import {ItemStack,ItemTypes,type Player} from '@minecraft/server';
 import {ModalFormData} from '@minecraft/server-ui';
@@ -157,7 +158,7 @@ export async function openSpecialRequestsMenu(player:Player,platform:EconomyPlat
   const own=selected.id==='mine';let page=0;
   for(let attempt=0;attempt<100&&valid();attempt++){
    const now=Date.now();
-   const entries=jobs.all().filter(job=>own?job.poster===account:job.status==='OPEN'&&now<job.expiresAt&&job.poster!==account);
+   const entries=jobs.all().filter(job=>own?job.poster===account:isRequestActive(job,now)&&job.poster!==account);
    const view=paginate(entries,page);page=view.page;
    const response=await showMenu(player,{area:AREA,screen:own?'My requests':'Open requests',pager:{page:view.page,pages:view.pages},
     body:[entries.length?(own?'Choose a request to collect or cancel it.':'Deliver the full amount to earn the reward.'):(own?'You have no requests yet.':'No open requests right now.')],

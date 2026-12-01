@@ -260,7 +260,7 @@ export function registerCustomCommands(registry: CustomCommandRegistry): void {
 /**
  * Handles CLI execution of /economy:admin for Console and Operators.
  */
-function handleAdminCliCommand(
+export function handleAdminCliCommand(
   adminId: string,
   action?: string,
   arg1?: string,
@@ -297,13 +297,14 @@ function handleAdminCliCommand(
     }
 
     case "maintenance": {
-      if (!arg1) {
+      const setting = arg1?.toLowerCase();
+      if (setting !== "enable" && setting !== "disable") {
         return {
           status: CustomCommandStatus.Failure,
           message: "Usage: /economy:admin maintenance <enable|disable>",
         };
       }
-      const enable = arg1.toLowerCase() === "enable";
+      const enable = setting === "enable";
       if (!player) {
         return {
           status: CustomCommandStatus.Failure,

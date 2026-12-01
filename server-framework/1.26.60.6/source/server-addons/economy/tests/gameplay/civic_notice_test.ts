@@ -16,7 +16,13 @@ test('every registered civic kind shows entry/exit HUD and matching sound withou
   world.getAllPlayers=()=>[p];system.runInterval=(fn:any,ticks:number)=>{intervals.push({fn,ticks});return 0;};
   (world.afterEvents as any).entitySpawn={subscribe:()=>{}};(world.beforeEvents as any).entityHurt={subscribe:()=>{}};
   ActionFormData.prototype.show=async function(){forms++;throw Error('No transition menus');};
-  installCivicGuard(()=>false);const poll=intervals.find(i=>i.ticks===5)!.fn;poll();assert.equal(messages.length,0,'login baseline is silent');
+  installCivicGuard(()=>false);let queries=0;
+  const dim=(world as any).getDimension;
+  (world as any).getDimension=()=>({getEntities:()=>{queries++;return [];}});
+  const poll=()=>{for(const interval of intervals.filter(i=>i.ticks===5))interval.fn();};
+  try{for(let t=1;t<=200;t++)if(t%5===0)poll();assert.equal(queries,2*zones.length*40);}
+  finally{(world as any).getDimension=dim;}
+  poll();assert.equal(messages.length,0,'login baseline is silent');
   for(let i=0;i<kinds.length;i++){
    p.location.x=i*20+5;poll();assert.match(messages.at(-1)!,/Entering/);
    p.location.x=-10;poll();assert.match(messages.at(-1)!,/Leaving/);

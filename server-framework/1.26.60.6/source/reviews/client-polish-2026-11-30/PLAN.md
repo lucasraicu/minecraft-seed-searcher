@@ -442,6 +442,8 @@ Produce mockup images (PNG, phone landscape and tablet sizes) for:
   - **Bounty Board:** target list with reward and expiry, posting confirm
   - **Gravestone:** recover screen, contents as an item grid
   - **Team/claim management**
+  - **Player and team profiles** (Phase C2): stat header, crown and title row,
+    achievement progress bars, trophy case
 
 **Stop and get the user's approval on the mockups before building.** Iterate at most
 twice before asking which direction to drop.
@@ -522,6 +524,339 @@ twice before asking which direction to drop.
 - PC and controller remain listed as open until run
 
 ---
+
+# Part C — After device testing (planned, user-approved 2026-11-30)
+
+Starts after the user's device testing of the Part A release candidate. Part B starts
+after C1, because the custom UI only applies to menus built through the shared helper.
+The weekly town project is excluded (user decision); it would be a separate plan.
+
+## Phase C1 — Move player-facing menus onto the shared helper
+
+The ~97 player-facing screens listed in `MENU_COVERAGE.md` (Land Claim, Crown Auction,
+arena and lottery, stall and teller sub-screens, Bounty trophies and Hall of Fame,
+restocking, leaderboards and standings, teams). Tests switch from button positions to
+button ids as each menu moves. Before starting, revisit **narrower native records**
+(§ Deferred) with the user, since this phase changes many presentation files.
+
+## Phase C2 — Player and team profile screens
+
+**Goal:** one place to see who someone is on the server. Today stats are spread across
+`!slayer`, `!glory`, `!teams` standings, the Wealth Registry, the Hall of Fame,
+trophies, titles and the Advancements pack's own tree.
+
+**Entry points:**
+- **Your profile:** "My profile" on the teams home screen and on the bank card; `!profile`
+  in chat.
+- **Others:** selecting a player or team row in any standings list (weekly standings,
+  Slayer, Glory, Wealth Registry) opens their profile.
+
+**Player profile** (read-only; built with `ui/menu.ts`; a paged detail list):
+- name, earned title, team (name, tag, role)
+- **this week:** wealth and rank, kills, and the team's standing
+- **all time:** kills, best streak, current streak and its power tier (Wind Trail,
+  Rampage, Thunderclap), ascensions, Glory Elo and arena record
+- **bounty:** WANTED amount if any; accepted hunts (own profile only)
+- **trophy case:** weekly crowns won (with week), Hall of Fame inductions, bounty
+  trophies collected
+- **achievements:** server milestones (x of 16) and Advancements progress (x of total)
+
+**Team profile:**
+- name, tag, owner, members with roles (and who is online)
+- team wealth and kills, this week and all time
+- crowns history (Wealth or Wilderness champion weeks)
+- number of team bases (never locations)
+- combined achievement count
+
+**Rules:**
+- Read-only: opening a profile never changes money, items, teams or progress.
+- Public information only: no coordinates, no base locations, no private hunts of
+  other players, nothing not already public in standings.
+- **Achievement data access:** Advancements and some milestone evidence live in other
+  packs, and dynamic properties are isolated per pack (see
+  `GEMINI_AUDIT_VERIFICATION.md` #1). Use the Advancements plugin API or script-event
+  bridge Economy already has. Verify the data source before designing the screen, and
+  show "unavailable" rather than a wrong number if it can't be read.
+- Long names truncate cleanly; works on phone with the house style; paged sections.
+
+**Tests:** own and other player, solo and team player, a player with no stats yet,
+achievement data unavailable, long names; no state changes after opening any profile.
+
+**Estimate:** about 3–5 hours, plus a native check only if new runtime hooks are needed.
+It's a Part B showcase candidate (Phase B1).
+
+## Phase C3 — "Ready to collect" and "Start here"
+
+- **Ready to collect:** at the teller (and on the bank card), one list of everything
+  waiting: pending sale earnings, delivered requests, auction rewards, hunting caches,
+  trophies, item recovery. Each row opens the existing collection flow; custody and
+  capacity rules unchanged. Can include the player's weekly rank line.
+- **Start here:** a one-time guide on first arrival (Earn coins / Play with friends /
+  Explore town), each with one achievable next step and where to go. Reopenable later;
+  no new persistent HUD element.
+
+## Phase C4 — Land Claim follow-ups and remaining audit items
+
+**Already shipped in the 18-pack candidate** (13-item audit batch; see `AUDIT_STATUS.md`):
+the unreachable milestones, combat-effect recovery, explicit resource-pack order,
+maintenance toggle, civic sweep interval, deployment flag, expired-request blocking,
+grave placement, entity names, registry capacity and the dead Land Claim cancel. Device
+testing confirms the parts that need a client (milestones, HUD/form overlap).
+
+**Still to do:**
+- **Land Claim:** a lighter claim preview and a better published-claims directory,
+  sized by what device testing shows.
+- **Small audit leftovers** (the "real but low impact" rows of
+  `GEMINI_AUDIT_VERIFICATION.md` not fixed yet):
+  - restock counts read only the last 100 operations (add a busy-ledger test first)
+  - restock templates can be paused but not deleted
+  - codec fragment limit (26,000 bytes) versus hold payload limit (20,000 bytes): align them
+  - treasury refill stops if the configuring admin account is fenced
+  - `resolvePendingDeaths` uses `Date.now()` instead of the injected clock
+  - bounty expiry at the exact boundary returns a different error code
+  - stale metadata: `packages/SELECTED_PACKS.json` (Economy 1.1.0) and the compatibility-lock target
+  - duplicate civic structure files across three structure folders
+  - notes only, no change: `/vcmc:book admin` guide (VCMC kept as is) and the pinned `harness.py` self-test network mismatch
+- **Follow-ups from the independent review of the candidate** (`CODEX_HANDOFF.md`, November 30 review):
+  - Grave no longer turns `flowing_lava` into magma on death, and no rationale is recorded. Restore it or document why, after the device check.
+  - Shelf refusal message: a buyer can see "Another shelf transaction is finishing" while the background restock holds the stall. Give it player-facing wording.
+  - Performance nit: the shelf refresh timer in `runtime/platform.ts` fetches the player list once per stall (40 times a second). Fetch it once per pass.
+  - Device-checklist additions: steps to build the test town in a blank world; explicit rows for the three cross-pack milestones (Loud & Clear, Don't Blink, Back from the Dead); testers as members, not operators, for player-facing rows.
+- **Still a user decision:** the v2 combat rules (dead hunter's licences not revoked, no "Turn the Tables" counter-kill).
+
+## Phase C5 — Self-serve stalls
+
+Full plan: `reviews/self-serve-stalls-2026-11-30/PLAN.md` (design decisions approved
+2026-11-30; implementation not started).
+
+- Empty positions stay bare floor. Players open a stall at a teller, and the shop is
+  named after their gamertag (renamable later). Operator and admin views always show the
+  owner's gamertag.
+- For 2 minutes, only that player sees particles on every open position and number
+  labels within about 12 blocks. They stand on the counter spot and crouch to choose,
+  confirm, then step off within 30 seconds. The server builds the counter and shelf
+  exactly, charging the 10-coin fee only at build time.
+- Abandon and foreclose recall shelf items, unlink the position and remove the blocks.
+- No cap on simultaneous selectors. Crash-safe build order, with startup recovery.
+- The Market Directory wall gains "N stalls available · open one at a teller"
+  ("All stalls taken" when full). Approved 2026-11-30.
+- Needs a native budget (new self-serve capture/restore plus refreshed bank-setup,
+  market and shelf evidence), approved once device testing is done.
+
+## Phase C6 — Teams and land rules
+
+Source: `reviews/teams-claims-review-2026-11-30/REVIEW.md`. Rules approved by the user
+2026-11-30; implementation not started.
+
+**Approved:**
+1. **Joining a team declaims the player's solo house.**
+   - The join, apply and invitation screens name the base and warn:
+     "Your base *Name* will be unclaimed in 24 hours. Move your valuables or reclaim it
+     for the team."
+   - The base stays fully protected for a **24-hour grace period**, with a reminder
+     notice before it lapses. After that it is unclaimed: protection, chest locks and
+     access rules end, and anyone may build there or take its contents.
+   - **Reclaim during grace:** the joiner may convert their own old house into a team
+     base **once**, from the team menu, with a confirm screen, if a team slot is free
+     (the team limit stays 2). An owner or officer may also reclaim it for the team
+     during the grace period. After grace, only owners and officers may claim that land,
+     like any other land.
+   - If the team already has 2 bases, the join screen says so up front ("Your house
+     can't become a team base and will be lost after 24 hours").
+   - Replaces the current "solo base becomes team property on join" rule. Joining is no
+     longer refused by the two-base limit.
+   - Leaving or removal does not restore a declaimed house. A reclaimed house is a team
+     base and stays with the team.
+   - Crash-safe: the grace deadline is saved. Land Claim keeps the house protected
+     until a saved, verified unclaim, and a server restart never shortens the grace.
+2. **Only owners and officers create or release team bases.** Land Claim's create path
+   checks the role, the same as edit and release do today. The one-time joiner reclaim
+   above is the only exception.
+3. **Senior takeover after 14 days.**
+   - If the owner hasn't joined for 14 days, the longest-serving officer sees "Claim
+     leadership" in the team menu.
+   - With no officers, the longest-serving member gets it after the same 14 days.
+   - The team gets a notice. A returning former owner becomes an officer.
+   - Operators also get a "Transfer team ownership" tool.
+4. **Notices and expiry.**
+   - Invited players and team officers get a chat and action-bar notice when an
+     invitation or application arrives, or on their next join if offline ("You have 1
+     team invitation · !teams").
+   - Invitations and applications expire after **7 days**.
+
+5. **Teams and Land Claim buttons in game** (user decision 2026-11-30). Add **Teams** and
+   **Land claims** to the Bank Card menu and the teller's main screen; both open the
+   existing menus. Also add a `!help` chat command listing the shortcuts. The Land Claim
+   menu says that a feather marks claim corners. Players should not need to know chat
+   commands or the compass/stick shortcut.
+6. **Clearer join and leave screens** (from Codex's audit, `TEAMS_CLAIMS_REWARDS.md`):
+   - Browsing a team shows its roster, open slots, and what staying solo means.
+   - The join confirmation names the exact house affected by rule 1 and who can open its
+     chests after the grace period.
+   - When an owner chooses Leave, the screen offers the action they actually need
+     (**Transfer leadership** or **Disband team**) instead of an error after confirming.
+7. **Application safety** (Codex finding, verified in `teams.ts`):
+   - When a player joins or creates a team, **all their pending applications to other
+     teams are cancelled**. Under rule 1, an old application would otherwise unclaim
+     their house without fresh consent.
+   - Players can withdraw a pending application from the team menu.
+   - Accepting an application re-shows the house warning to the applicant if their land
+     changed since applying.
+8. **Base privacy** (Codex finding, verified in `ui-main.js`):
+   - Before a house becomes a team base, the screen shows whether it is published.
+   - A reclaimed team base starts **unpublished**.
+   - Team managers get a Publish / Unpublish action in the team-base editor, which today
+     only has Show boundary, Rename, Release and Back.
+9. **Team menu reliability** (Codex finding): opening `!teams` from chat can get
+   Bedrock's "busy" reply while the chat screen is still closing, and the menu silently
+   disappears. Retry on busy, the same bounded way Land Claim's `forceShow` does,
+   instead of treating it as the player closing the menu.
+10. **Weekly results show every award** (Codex finding): the bank wall says "Use
+    !crowns for all ties", but the frozen results screen lists only teams. Show all four
+    categories (Wealth crown, Wilderness crown, Top Merchant, Top Hunter) with every tied
+    winner.
+11. **Wealth crown stays a team total** (user decision): no per-member average. No
+    separate solo crown was requested.
+12. **Hunting cache becomes a placeable cache item, sized by team** (user decisions
+    2026-12-01; replaces the earlier per-member shares and "smaller teams split the
+    whole cache" rules).
+    - **Award:** the winning team gets one custom **Hunting Cache** item (new
+      `economy_bp` item, max stack 1, new icon in the resource pack).
+    - **Collect:** the team **owner or any officer** collects it from `!teams` → Saved
+      hunting caches, from anywhere (needs 1 empty slot). First collector wins; the
+      cache never expires; an operator can still reassign it with a reason.
+    - **Place:** using the item **inside the team's own base** places one single chest
+      filled with the prize. Anywhere else it is refused with "Use this inside your team
+      base" and the item is kept. Only members of the winning team can use it; a picked-up
+      or stolen item does nothing for anyone else.
+    - **Contents by frozen team size** (member count saved when the crown is awarded, so
+      joining later can't enlarge it). One table in code, easy to retune:
+
+      | Item | Solo | 2 | 3 | 4 |
+      |---|---|---|---|---|
+      | Arrows (32 per player) | 32 | 64 | 96 | 128 |
+      | Cooked beef (32 per player) | 32 | 64 | 96 | 128 |
+      | Cobwebs (8 per player) | 8 | 16 | 24 | 32 |
+      | Golden apples (2 per player) | 2 | 4 | 6 | 8 |
+      | Shields (1 per player) | 1 | 2 | 3 | 4 |
+      | Swiftness I, 3 min (1 per player) | 1 | 2 | 3 | 4 |
+      | Fire Resistance, 3 min (1 per player) | 1 | 2 | 3 | 4 |
+      | Chest slots used | 7 | 10 | 15 | 18 |
+
+      Teams are capped at 4; a larger cap would need a new row.
+    - **Excluded on purpose:** diamonds or diamond blocks (currency backing), shulker
+      boxes, and Crown auction items (totems, enchanted golden apples, netherite,
+      Mending books).
+    - **Crash and duplication safety:** each item carries a unique cache id. The existing
+      INTENT → DELIVERED record is reused: the item is consumed and the cache marked
+      delivered only after the chest is placed and its contents verified. A copied item
+      or a second use of the same id places nothing. If placement fails, the item stays.
+    - The chest is placed by script as a **single** chest only (the bank storage tool
+      avoids script-built double chests; this design doesn't need one).
+    - Adding the item changes the resource and behavior packs, so the release stack
+      gates re-run before device testing.
+    - Known trade-off (accepted): the collector distributes the items to teammates.
+13. **Text pass: numbers glued to words** (user decision). Fix the ~30 strings ("up
+    to32 characters", "Saturday22:00", "Needs19 empty slots", and others listed in
+    `REVIEW.md` issue 9) across Economy menus, the Weekly Crowns wall, announcements and
+    the stall shelf screen. Add a unit test that fails if a digit is glued to a letter
+    in player-facing text.
+14. **Old name-owned claims move to player ids** (user decision). Claims stored under a
+    gamertag (`name:<gamertag>`) are converted to the owner's player id the next time
+    that player is seen, so a gamertag change can't orphan a claim. Ambiguous cases are
+    left for an operator, never guessed.
+
+15. **Rename the Bank Card to "Server Card"** (user decision 2026-11-30). The card now
+    opens teams, land claims and other server services, not just banking.
+    - Change only what players see: the item name in both `en_US.lang` files and about
+      45 "Bank Card" mentions in 18 Economy files (teller, card menu, stalls, requests,
+      listing-policy messages and others). Write "card" alone where the sentence allows.
+    - Keep the internal id `economy:bank_card`, its texture key and saved card records
+      unchanged, so cards already in players' inventories keep working.
+    - The existing card texture can stay. A more generic icon is optional and would come
+      with Part B visuals.
+    - Update `CLIENT_CHECKLIST.md`, `STYLE.md` and the player guides to match.
+16. **Wealth crown prize: tax-free week plus a share of the week's fees** (user decision
+    2026-12-01; replaces the 20-coin half-tax Merchant Charter).
+    - **Tax-free week:** for the week after the award, every member of the winning team
+      pays **no 5% stall sales tax**. No cap on tax-free sales (user is not concerned
+      about members selling for others).
+    - **Coin share:** **10%** of all taxes and fees collected during the **week that was
+      won** (sales tax, withdrawal fees, stall and request upgrades, bounty posting fees,
+      colosseum house fees, hunt licences). **Lottery tickets are excluded.**
+    - The percentage is a single setting, to be reviewed after the first real weeks.
+    - Split equally among the frozen winning members in whole coins; leftover coins go
+      out one at a time in member join order, so nothing is lost.
+    - Paid from the Royal Treasury, where these fees already go. If the Treasury holds
+      less, members get what is there and the shortfall is recorded; no coins are created.
+    - **Weekly fee tally** (approved 2026-12-01). Today `routeCollectedFee` doesn't
+      record where coins came from, so tickets can't be told apart.
+      - Keep a running total for each week (Chicago week, matching the crowns) by
+        source: sales tax, withdrawal fees, stall opening and upgrades, request
+        upgrades, bounty posting, colosseum house fee, hunt licences, lottery tickets.
+      - Record it in the same saved transaction as the fee itself, so a crash can never
+        count a fee without collecting it, or the reverse.
+      - The Wealth prize reads the won week's total, minus tickets. Operators can view
+        the tally. Old weeks are kept for a limited history (for example 8 weeks).
+      - Every caller of `routeFee` passes its source; an unknown source is refused, not
+        guessed.
+    - **Fix the outdated comment** (approved 2026-12-01): the `fee_policy.ts` header still
+      says excess fees and lottery tickets are burned. `fee_router.ts` sends them to the
+      Treasury. Correct the header text only. It changes the file's hash, so do it in
+      the same rebuild as the tally, not on its own.
+
+**Tests:**
+- no player-facing "Bank Card" left (a text test); existing cards still recognised
+- application cancellation on join or create
+- application withdrawal and stale-consent re-checks
+- base publication shown before reclaim, and a reclaimed base starting private
+- team-menu busy retry
+- all four award categories with ties
+- hunting cache contents for 1–4 member teams match the table; owner/officer-only
+  collection; placement refused outside the team base and for non-members; one id
+  places at most one chest, including after a crash mid-placement
+- Wealth prize: no tax on members' sales during the following week and normal tax
+  after; 10% of the won week's fees excluding tickets; even split with leftovers;
+  Treasury shortfall
+- weekly fee tally: each fee source counted once, in the right week (including at the
+  week boundary); totals match the lottery pot plus Treasury intake; survives restart;
+  unknown source refused
+- the glued-number text test
+- legacy claim migration, including the ambiguous case
+- grace timing across restarts
+- reclaim by the joiner (once only) and by an officer
+- a reclaim refused when both slots are full
+- lapse after 24 hours, with chests no longer protected
+- members refused base creation
+- takeover at exactly 14 days, with and without officers
+- a returning owner
+- notice delivery online and offline
+- expiry at exactly 7 days
+
+**Native:** a Land Claim and Economy capture/restore for join → grace → reclaim or
+lapse, plus the existing multiplayer roster checks. This shares the post-testing
+native campaign with C5.
+
+**Device checks:** the join warning wording, the grace reminder, the reclaim confirm,
+and notices on a second device. Also: the Hunting Cache item's icon and name, placing
+it inside and outside the team base, the chest's exact contents (potions show the
+right effect), and a Wealth winner's sale showing 0 tax.
+
+**Covered elsewhere:** moving the team menu onto the shared helper, with online status
+and a player picker for invitations, is part of C1. The device acceptance scenarios
+in Codex's `TEAMS_CLAIMS_REWARDS.md` also apply to C6 device checks.
+
+## Order after device testing
+
+1. Fix anything device testing finds in the candidate.
+2. C4 review follow-ups and small audit leftovers. Cheap, and they batch into one rebuild.
+3. Decide on narrower native records (§ Deferred) before the large menu work.
+4. C1 menu migration, then C2 profiles and C3 "Ready to collect" / "Start here".
+5. C5 self-serve stalls and C6 team and land rules. These can run before or alongside C1 if you prefer, since they touch different files; all of them change Economy, so their native re-runs can share one campaign.
+6. Land Claim preview and directory, then Part B (custom UI) after C1.
+
+Every step that changes Economy or vendor code re-stales native evidence. Group
+changes so each native campaign covers as much as possible.
 
 ## Deferred (logged 2026-11-30, user decision)
 

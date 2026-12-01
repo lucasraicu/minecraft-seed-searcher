@@ -1,10 +1,12 @@
 """Regression for review finding #7: bundles rename and alias form builders. Run: python3 -B menu_coverage_test.py"""
-import glob, unittest
+import subprocess
+import unittest
 from pathlib import Path
 import menu_coverage as mc
 
 HERE = Path(__file__).resolve().parent
-RELEASED = glob.glob(str(HERE.parent / 'competitive-survival-2026-10-28/release-stack/behavior_packs/pack_8f3b2a14*/scripts/main.js'))
+# Exact Economy scripts/main.js audited in A1, retained in the c89af08 checkpoint.
+A1_BUNDLE_BLOB = 'e0c0cfc9e70ad2a0a60ef686d56a9a91f32799d1'
 
 
 class MenuCoverageTest(unittest.TestCase):
@@ -15,10 +17,10 @@ class MenuCoverageTest(unittest.TestCase):
         self.assertEqual(sorted(mc.direct_constructors(text)), ['ActionFormData', 'ActionFormData', 'ActionFormData', 'MessageFormData', 'ModalFormData'])
         self.assertEqual(len(mc.HELPER.findall(text)), 3)
 
-    @unittest.skipUnless(RELEASED, 'released Economy bundle not present')
     def test_released_economy_bundle_matches_the_a1_audit(self):
         # A1 (FINDINGS.md, pack index) counted 174 form construction sites in Economy BP.
-        found = mc.direct_constructors(Path(RELEASED[0]).read_text())
+        bundle = subprocess.check_output(['git', 'cat-file', 'blob', A1_BUNDLE_BLOB], cwd=HERE, text=True)
+        found = mc.direct_constructors(bundle)
         self.assertEqual(len(found), 174)
 
 

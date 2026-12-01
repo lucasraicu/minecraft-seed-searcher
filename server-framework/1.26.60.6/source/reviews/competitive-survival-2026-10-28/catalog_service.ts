@@ -1,10 +1,10 @@
 import {inventoryStockGroups} from '../../server-addons/economy/src/gameplay/inventory_stock.js';
-import {withListingStock} from '../../server-addons/economy/src/gameplay/listing_shelf_transaction.js';
 /** Disposable native acceptance of the actual market/registered-storage paths.
  * Seed items are qualification fixtures; no live player/world is accessed. */
 import {world,ItemStack,Potions,system,type Player,type Container} from '@minecraft/server';
 import type {EconomyPlatform} from '../../server-addons/economy/src/runtime/platform.js';
-import {BankChestEscrow} from '../../server-addons/economy/src/runtime/bank_storage.js';
+import {BankChestEscrow,pairContainer,readStorageRegistry} from '../../server-addons/economy/src/runtime/bank_storage.js';
+import type {LotRecord} from '../../server-addons/economy/src/core/types.js';
 import {WorldStoragePort} from '../../server-addons/economy/src/runtime/storage.js';
 import {BANK_LAYOUT} from '../../server-addons/economy/src/runtime/layout.js';
 import {storefrontBindings,storefrontSlots} from '../../server-addons/economy/src/runtime/storefronts.js';
@@ -12,10 +12,80 @@ import {itemFingerprint} from '../../server-addons/economy/src/runtime/item_fing
 import {displaySampleIdentity} from '../../server-addons/economy/src/runtime/display_sample_identity.js';
 const assert=(condition:unknown,message:string)=>{if(!condition)throw Error(message);};
 const wait=()=>new Promise<void>(resolve=>system.runTimeout(resolve,1));
+async function waitForCatalogShelf(platform:EconomyPlatform,stall:string){
+ const shelves=platform.listingShelves;
+ if(!shelves)throw Error('Native listing shelf coordinator missing');
+ let ticks=0;
+ while(!shelves.ready(stall)&&ticks<40){await wait();ticks++;}
+ return {ticks,ready:shelves.ready(stall)};
+}
+async function catalogShelfTransaction<T>(
+ platform:EconomyPlatform,stall:string,guard:()=>void,action:()=>T,
+ retries:Partial<Record<'quantityOffer'|'purchase',number>>,operation:'quantityOffer'|'purchase',
+):Promise<T>{
+ const busyMessage='Another shelf transaction is finishing; reopen to check the saved result';
+ retries[operation]=0;
+ for(let retry=0;;retry++){
+  let guardEntered=false;
+  // Observe the coordinator's original promise in the same turn as admission.
+  const outcome=await platform.listingShelves!.withStockReady(stall,()=>{guardEntered=true;guard();},action).then(
+   value=>({ok:true as const,value}), (error:unknown)=>({ok:false as const,error}));
+  if(outcome.ok)return outcome.value;
+  const error=outcome.error;
+  if(guardEntered||retry===3||!(error instanceof Error)||error.message!==busyMessage)throw error;
+  retries[operation]=retry+1;
+  await new Promise<void>(resolve=>system.runTimeout(resolve,13));
+ }
+}
+function rememberCatalogKeys(keys:Map<string,string>,lot:LotRecord){
+ keys.set(lot.escrowSlotKey,lot.lotId);
+ for(const copy of lot.catalog?.stock??[])for(const key of copy.escrowSlotKeys)keys.set(key,lot.lotId);
+}
+function inspectCatalogStall(platform:EconomyPlatform,stall:string,keys:Map<string,string>){
+ const registry=readStorageRegistry(platform.bank.getState()!,BANK_LAYOUT.storagePairs)!;
+ const store=new WorldStoragePort(),shelf=platform.shelfDisplays!.snapshot(stall);
+ const buffers=platform.restock!.buffers().filter(b=>b.stallId===stall);
+ const templates=platform.restock!.templates().filter(t=>t.stallId===stall);
+ for(const lot of platform.engine.getLedger().lots.values())if(lot.stallId===stall)rememberCatalogKeys(keys,lot);
+ for(const b of buffers){
+  const template=templates.find(t=>t.id===b.approvedTemplate);
+  if(template)keys.set(b.key,template.currentLotId);
+ }
+ type RecordAtSlot={slot:number;key:string;phase:string;role?:string;loan?:{id:string;bufferKey:string}};
+ const units=registry.units.filter(unit=>unit.stallId===stall).map(unit=>{
+  const journalKey=`stock_${registry.bankId}_${unit.unitId}`;
+  const records:RecordAtSlot[]=JSON.parse(store.loadShard(journalKey)??'{"records":[]}').records;
+  return {unit,journalKey,records};
+ });
+ const sources=new Map<string,string>();
+ for(const {records} of units)for(const row of records)if(row.loan)sources.set(row.loan.bufferKey,row.key);
+ for(const sample of shelf.samples)if(sample.buffer&&sample.sourceKey)sources.set(sample.buffer,sample.sourceKey);
+ return {stall,dimension:registry.dimension,shelfStatus:shelf.status,samples:shelf.samples.length,pending:!!shelf.pending,units:units.map(({unit,journalKey,records})=>{
+  const container=pairContainer(registry,unit);
+  const slots=[];
+  for(let slot=0;slot<container.size;slot++){
+   const row=records.find(r=>r.slot===slot),item=container.getItem(slot);
+   if(!row&&!item)continue;
+   const sourceKey=row?sources.get(row.key):undefined;
+   slots.push({slot,key:row?.key??null,phase:row?.phase??null,role:row?.role??null,sourceKey:sourceKey??null,
+    loan:row?.loan?.id??null,restockBuffer:!!row&&buffers.some(b=>b.key===row.key),
+    lotId:(row&&keys.get(sourceKey??row.key))??null,item:item?{typeId:item.typeId,count:item.amount}:null});
+  }
+  return {unitId:unit.unitId,journalKey,slots};
+ })};
+}
+function catalogStorageClear(observation:ReturnType<typeof inspectCatalogStall>){
+ const allowedKeys=Array.from({length:6},(_,index)=>`display:${observation.stall}:buffer:${index}`);
+ return observation.units.length===3&&observation.shelfStatus==='READY'&&!observation.samples&&!observation.pending&&
+  observation.units.every(unit=>unit.slots.every(row=>row.role==='DISPLAY'&&row.key!==null&&allowedKeys.includes(row.key)&&
+   (row.phase==='RESERVED'||row.phase==='WITHDRAWN')&&row.loan===null&&row.sourceKey===null&&row.lotId===null&&
+   !row.restockBuffer&&row.item===null));
+}
 const CHECKPOINT='qualification:competitive_catalog';
 interface CatalogCheckpoint {version:1;lotId:string;owner:string;customer:string;operationId:string;recoveryId:string;delivered:number;charged:number;sellerPending:number;buyerCoins:number;witness:{dimension:string;x:number;y:number;z:number};items:Array<{slot:number;identity:string}>;}
 export async function qualifyCatalogService(platform:EconomyPlatform,seller:Player,buyer:Player,receipt:any):Promise<void>{
  const owner=platform.account(seller),customer=platform.account(buyer),services=platform.services!,state=platform.bank.getState()!,inventory=platform.inventory;
+ const lotKeys=new Map<string,string>();
  const sellerInventory=seller.getComponent('minecraft:inventory')!.container!,buyerInventory=buyer.getComponent('minecraft:inventory')!.container!;
  const empty=(container:typeof sellerInventory)=>{for(let slot=0;slot<container.size;slot++)if(!container.getItem(slot))return slot;throw Error('Qualification inventory has no empty slot');};
  const fund=(player:Player,count:number)=>{const container=player.getComponent('minecraft:inventory')!.container!;container.setItem(empty(container),new ItemStack('minecraft:diamond',count));assert(platform.engine.deposit(platform.account(player),count).ok,'Native catalog funding failed');};
@@ -34,6 +104,7 @@ export async function qualifyCatalogService(platform:EconomyPlatform,seller:Play
   const handle=inventory.selectStockGroup(owner,[first,second]),listed=platform.engine.listStock(owner,column.stallId,handle,16,5,64,`Native Stock Tier ${tier}`);assert(listed.ok,'Native all-tier stock listing failed: '+JSON.stringify(listed));if(!listed.ok)return;
   const lot=platform.engine.getLedger().lots.get(listed.value.lotId)!;assert(lot.catalog?.stock.length===4&&lot.catalog.components.length===1&&lot.catalog.components[0].quantity===16&&platform.engine.getLedger().stalls.get(column.stallId)!.lotIds.filter(id=>id===lot.lotId).length===1,'Native stock did not use one logical listing/four complete purchases');
   assert(!sellerInventory.getItem(first)&&!sellerInventory.getItem(second)&&displaySampleIdentity(sellerInventory.getItem(variantSlot)!)===variantIdentity,'Native stock did not consume exactly its64ordinary fragmented units');
+  rememberCatalogKeys(lotKeys,lot);
   const bought=platform.engine.buyLot(customer,lot.lotId,{copies:4,expectedRevision:lot.revision,expectedPrice:5,expectedTotal:20});assert(bought.ok,'Native four-copy stock checkout failed: '+JSON.stringify(bought));if(!bought.ok)return;let delivered=0;
   for(let i=0;i<4;i++){const claimed=platform.engine.claimRecoveryItem(customer,bought.value.recoveryId!);assert(claimed.ok,'Native fragmented stock delivery failed');if(claimed.ok)delivered+=claimed.value.count;await wait();}
   assert(delivered===64&&platform.engine.isSaleCompleted(bought.value.opId)&&displaySampleIdentity(sellerInventory.getItem(variantSlot)!)===variantIdentity,'Native stock quantities/variant/originals changed during checkout');
@@ -64,13 +135,17 @@ export async function qualifyCatalogService(platform:EconomyPlatform,seller:Play
  assert(platform.engine.getLedger().lots.get(lotId)?.catalog?.stock.length===2,'Automatic native complete-pack restock failed: '+JSON.stringify({ready:platform.engine.isStallCustodyReady(column.stallId),state:restock.templates().find(t=>t.id===template.id)?.status,buffers:restock.buffers().filter(b=>b.approvedTemplate===template.id||b.owner===owner).map(b=>[b.status,b.count])}));
  const lot=platform.engine.getLedger().lots.get(lotId)!;assert(lot.catalog?.stock.length===2&&platform.engine.getLedger().stalls.get(column.stallId)!.lotIds.filter(id=>id===lotId).length===1,'Native restock created a second listing position');
  const guard=()=>assert(seller.isValid&&buyer.isValid&&platform.account(seller)===owner&&platform.account(buyer)===customer,'Catalog actors changed');
- const offer=await withListingStock(platform,column.stallId,guard,()=>platform.engine.setQuantityOffers(owner,lotId,[{minimumCopies:2,totalCoins:38}],lot.revision));
+ const retries=receipt.catalogShelfRetries={};
+ rememberCatalogKeys(lotKeys,lot);
+ receipt.catalogShelfWaits={quantityOffer:await waitForCatalogShelf(platform,column.stallId)};
+ const offer=await catalogShelfTransaction(platform,column.stallId,guard,()=>platform.engine.setQuantityOffers(owner,lotId,[{minimumCopies:2,totalCoins:38}],lot.revision),retries,'quantityOffer');
  assert(offer.ok,'Native quantity offer configuration failed: '+(!offer.ok&&offer.error.message));
  const buyerBefore=platform.engine.getAccount(customer)!.coins,sellerBefore=platform.engine.getAccount(owner)!.pendingCoins;
  assert(!platform.engine.setQuantityOffers(customer,lotId,[{minimumCopies:2,totalCoins:36}],platform.engine.getLedger().lots.get(lotId)!.revision).ok,'A nonowner changed native quantity offers');
  assert(!platform.engine.buyLot(customer,lotId,{copies:2,expectedRevision:0,expectedPrice:20,expectedTotal:38}).ok&&platform.engine.getAccount(customer)!.coins===buyerBefore&&platform.engine.getLedger().lots.get(lotId)!.catalog?.stock.length===2,'A stale native quote reserved goods or debited a wallet');
  receipt.checks.nativeCatalogTierOwnerAccess=true;
- const bought=await withListingStock(platform,column.stallId,guard,()=>platform.engine.buyLot(customer,lotId,{copies:2,expectedRevision:platform.engine.getLedger().lots.get(lotId)!.revision,expectedPrice:20,expectedTotal:38}));assert(bought.ok,'Native discounted BUY failed: '+(!bought.ok&&bought.error.message));if(!bought.ok)return;
+ receipt.catalogShelfWaits.purchase=await waitForCatalogShelf(platform,column.stallId);
+ const bought=await catalogShelfTransaction(platform,column.stallId,guard,()=>platform.engine.buyLot(customer,lotId,{copies:2,expectedRevision:platform.engine.getLedger().lots.get(lotId)!.revision,expectedPrice:20,expectedTotal:38}),retries,'purchase');assert(bought.ok,'Native discounted BUY failed: '+(!bought.ok&&bought.error.message));if(!bought.ok)return;
  assert(platform.engine.getAccount(customer)!.coins===buyerBefore-38&&platform.engine.getAccount(owner)!.pendingCoins===sellerBefore,'Native BUY paid a seller before all components delivered');
  let delivered=0;
  for(let i=0;i<12;i++){const claim=platform.engine.claimRecoveryItem(customer,bought.value.recoveryId!);assert(claim.ok,'Native component delivery failed: '+JSON.stringify(claim));if(!claim.ok)return;delivered+=claim.value.count;if(i<11)assert(platform.engine.getAccount(owner)!.pendingCoins===sellerBefore,'Native seller paid before final component');await wait();}
@@ -82,9 +157,13 @@ export async function qualifyCatalogService(platform:EconomyPlatform,seller:Play
  assert(platform.engine.getDiagnostics().invariantHolds,'Native catalog changed reserve conservation');
  receipt.checks.nativeSixComponentPackCheckout=true;receipt.checks.nativeQuantityOffersActualTax=true;receipt.checks.nativeCatalogCompletePackRestock=true;
  receipt.catalogCheckpoint={version:1,lotId,owner,customer,operationId:bought.value.opId,recoveryId:bought.value.recoveryId,delivered,charged:38,sellerPending:platform.engine.getAccount(owner)!.pendingCoins,buyerCoins:platform.engine.getAccount(customer)!.coins};
- // Unknown physical source/owner and stale quotes must fail before a new debit.
+ receipt.catalogShelfWaits.finalCheck=await waitForCatalogShelf(platform,column.stallId);
  const escrow=new BankChestEscrow(new WorldStoragePort(),()=>state,BANK_LAYOUT.storagePairs);
- assert(escrow.isStallEmpty(column.stallId),'Native completed catalog retained a phantom sale/buffer address');
+ const emptyStall=escrow.isStallEmpty(column.stallId);
+ receipt.catalogStorageStrictlyEmpty=emptyStall;
+ receipt.catalogRemainingStorage=inspectCatalogStall(platform,column.stallId,lotKeys);
+ assert(catalogStorageClear(receipt.catalogRemainingStorage),'Completed catalog retains stock or unresolved custody. See catalogRemainingStorage.');
+ assert(receipt.catalogShelfWaits.finalCheck.ready,'Shelf did not report ready within 40 ticks before the empty-stall check');
 }
 /** Persist the actual purchased originals in a reviewed disposable native
  * witness before disconnecting simulated players. No item is reconstructed

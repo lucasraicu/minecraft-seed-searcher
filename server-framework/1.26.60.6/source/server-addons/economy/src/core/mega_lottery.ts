@@ -474,6 +474,20 @@ export function closeMegaSales(state: MegaRoundState, nowEpochMs: number): Reado
   });
 }
 
+type MegaPicker = (() => number) | {pickIndex:(population:number)=>number};
+
+export function selectMegaTicketIndex(population: number, rng: MegaPicker): number {
+  if (typeof rng === 'function') {
+    const fraction = rng();
+    const bounded = Math.max(0, Math.min(0.999999999999, Number.isFinite(fraction) ? fraction : 0));
+    return Math.floor(bounded * population);
+  }
+  const index = rng.pickIndex(population);
+  if (!Number.isSafeInteger(index) || index < 0 || index >= population)
+    throw new MegaLotteryError('INVALID_STATE', 'Ticket index outside the current draw');
+  return index;
+}
+
 /**
  * Evaluates the Saturday Mega Jackpot draw at Saturday 22:00:00 America/Chicago:
  * - Quorum requirement: distinctBuyerCount >= 3.
@@ -492,7 +506,7 @@ export function closeMegaSales(state: MegaRoundState, nowEpochMs: number): Reado
 export function evaluateMegaDraw(
   state: MegaRoundState,
   nowEpochMs: number,
-  rng: () => number = Math.random
+  rng: MegaPicker = Math.random
 ): Readonly<MegaDrawEvaluationResult> {
   assertValidEpoch(nowEpochMs, 'nowEpochMs');
 
@@ -518,9 +532,7 @@ export function evaluateMegaDraw(
       throw new MegaLotteryError('INVALID_STATE', 'Quorum met but zero tickets in pool');
     }
 
-    const randomVal = rng();
-    const clampedRandom = Math.max(0, Math.min(0.999999999999, Number.isFinite(randomVal) ? randomVal : 0));
-    const winningTicketIndex = Math.floor(clampedRandom * state.tickets.length);
+    const winningTicketIndex = selectMegaTicketIndex(state.tickets.length, rng);
     const winningTicket = state.tickets[winningTicketIndex];
     const winnerAccountId = winningTicket.accountId;
 

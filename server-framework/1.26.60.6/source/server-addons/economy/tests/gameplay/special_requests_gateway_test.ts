@@ -83,6 +83,23 @@ test('board pages hold 8 requests with a readable line each and blocks posting p
 });
 
 import {groupRequestExamples} from '../../src/gameplay/special_requests_ui.js';
+test('Browse shows only active town requests from other posters',async()=>{
+ const f=fixture(),show=ActionFormData.prototype.show,now=Date.now();
+ f.services.enable(f.account,'REQUESTS',1,now);
+ const base=f.jobs.post(f.account,{typeId:'minecraft:carrot',count:1},2,1,now);
+ f.jobs.all=()=>[base,
+  {...base,id:'expired',poster:'other',expiresAt:now,item:{typeId:'minecraft:apple',count:2}},
+  {...base,id:'available',poster:'other',item:{typeId:'minecraft:potato',count:3}},
+ ];
+ const seen:ActionFormData[]=[];
+ try{
+  ActionFormData.prototype.show=async function(){seen.push(this);return seen.length===1?{canceled:false,selection:1}:{canceled:true};};
+  await openSpecialRequestsMenu(f.player as any,f.platform,f.anchor);
+  assert.equal(seen.length,2);
+  assert.match(seen[1].titleText!,/Open requests/);
+  assert.deepEqual(seen[1].buttons.map(row=>row.text.split('\n')[0]),['3 × Potato','Back']);
+ }finally{ActionFormData.prototype.show=show;}
+});
 test('inventory examples collapse identical stacks but keep different damage and enchantments',()=>{
  const ex=(typeId:string,extra:any={})=>({spec:{typeId,count:1,...extra},label:typeId});
  const grouped=groupRequestExamples([
@@ -94,4 +111,13 @@ test('inventory examples collapse identical stacks but keep different damage and
  ]);
  assert.deepEqual(grouped.map(g=>[g.spec.typeId,g.spec.maxDamage??null]),[
   ['minecraft:cobblestone',null],['minecraft:diamond_sword',10],['minecraft:diamond_sword',40],['minecraft:diamond_sword',10]]);
+});
+
+test('four fenced expiry attempts leave room for a later poster on the next sweep',()=>{
+ const f=fixture(),seen:string[]=[];
+ const jobs=Array.from({length:5},(_,i)=>({id:'request'+i,poster:'poster'+i,status:'OPEN',expiresAt:1,revision:1}));
+ f.jobs.all=()=>jobs as any;
+ f.jobs.cancel=(_,id)=>{seen.push(id);if(id!=='request4')throw Error('fenced');jobs[4].status='EXPIRED';};
+ f.jobs.expire(2);assert.deepEqual(seen,jobs.slice(0,4).map(j=>j.id));
+ f.jobs.expire(3);assert.equal(seen[4],'request4');assert.equal(jobs[4].status,'EXPIRED');
 });

@@ -10,6 +10,7 @@ export async function showAdminMenu(player) {
     const form = new ActionFormData().title("Admin Panel");
     form.button("Manage Player Claims").button("Manage Server Claims").button("Create Server Claim").button("Set Player Limits").button("§6Global Default Settings").button("§cPurge Player Claims").button("Back");
     const res = await forceShow(player, form);
+    if (!res) return;
     if (!isStorageReady() || !player.isValid || !isAdmin(player)) return;
     if (res.canceled || res.selection === 6) return showMainMenu(player);
     switch (res.selection) {
@@ -36,6 +37,7 @@ async function showAdminPurgeSelect(player) {
     form.button("Back");
 
     const res = await forceShow(player, form);
+    if (!res) return;
     if (!isStorageReady() || !player.isValid || !isAdmin(player)) return;
     if (res.canceled || res.selection >= playersWithClaims.length) return system.run(() => showAdminMenu(player));
 
@@ -60,6 +62,7 @@ export async function showAdminGlobalSettings(player) {
     form.button("Back");
 
     const res = await forceShow(player, form);
+    if (!res) return;
     if (!isStorageReady() || !player.isValid || !isAdmin(player)) return;
     if (res.canceled || res.selection === 3) return system.run(() => showAdminMenu(player));
     if (res.selection === 0) {
@@ -81,6 +84,7 @@ async function showAdminGlobalClaimToolEditor(player) {
         .textField("Item ID used to claim land:", "minecraft:feather", { defaultValue: currentTool });
 
     const res = await forceShow(player, form);
+    if (!res) return;
     if (!isStorageReady() || !player.isValid || !isAdmin(player)) return;
     if (res.canceled || !res.formValues) return system.run(() => showAdminGlobalSettings(player));
 
@@ -100,6 +104,7 @@ async function showAdminGlobalDefaultAmountEditor(player) {
     if (!isStorageReady() || !player.isValid || !isAdmin(player)) return;
     const form = new ModalFormData().title("Set Default Claim Count").textField("Default Max Claims:", "Number value", { defaultValue: `${ALL_DATA.globalSettings.defaultClaimLimit}` });
     const res = await forceShow(player, form);
+    if (!res) return;
     if (!isStorageReady() || !player.isValid || !isAdmin(player)) return;
     if (res.canceled || !res.formValues) return system.run(() => showAdminGlobalSettings(player));
     const newLimit = parseInt(res.formValues[0], 10);
@@ -117,6 +122,7 @@ async function showAdminGlobalDefaultSizeEditor(player) {
     if (!isStorageReady() || !player.isValid || !isAdmin(player)) return;
     const form = new ModalFormData().title("Set Default Max Size").textField("Default Max Size (WidthxWidth):", "e.g. 75x75", { defaultValue: `${ALL_DATA.globalSettings.defaultMaxSize.x}x${ALL_DATA.globalSettings.defaultMaxSize.z}` });
     const res = await forceShow(player, form);
+    if (!res) return;
     if (!isStorageReady() || !player.isValid || !isAdmin(player)) return;
     if (res.canceled || !res.formValues) return system.run(() => showAdminGlobalSettings(player));
     const sizeMatch = res.formValues[0].match(/^(\d+)x(\d+)$/i);
@@ -138,6 +144,7 @@ export async function showServerClaimsList(player) {
     serverClaims.forEach(c => form.button(c.name));
     form.button("Back");
     const res = await forceShow(player, form);
+    if (!res) return;
     if (!isStorageReady() || !player.isValid || !isAdmin(player)) return;
     if (res.canceled || res.selection === serverClaims.length) return system.run(() => showAdminMenu(player));
     system.run(() => showClaimEditor(player, serverClaims[res.selection], true, {}));
@@ -151,6 +158,7 @@ export async function showAdminPlayerList(player) {
     playersWithClaims.forEach(p => form.button(p));
     form.button("Back");
     const res = await forceShow(player, form);
+    if (!res) return;
     if (!isStorageReady() || !player.isValid || !isAdmin(player)) return;
     if (res.canceled || res.selection >= playersWithClaims.length) return system.run(() => showAdminMenu(player));
     system.run(() => showAdminPlayerClaimList(player, playersWithClaims[res.selection]));
@@ -163,6 +171,7 @@ export async function showAdminPlayerClaimList(player, targetName) {
     targetClaims.forEach(c => form.button(c.name));
     form.button("Back");
     const res = await forceShow(player, form);
+    if (!res) return;
     if (!isStorageReady() || !player.isValid || !isAdmin(player)) return;
     if (res.canceled || res.selection >= targetClaims.length) return system.run(() => showAdminPlayerList(player));
     system.run(() => showClaimEditor(player, targetClaims[res.selection], true, { targetName }));
@@ -175,6 +184,7 @@ export async function showAdminLimitPlayerSelect(player) {
     allPlayers.forEach(p => form.button(p.name));
     form.button("Back");
     const res = await forceShow(player, form);
+    if (!res) return;
     if (!isStorageReady() || !player.isValid || !isAdmin(player)) return;
     if (res.canceled || res.selection >= allPlayers.length) return system.run(() => showAdminMenu(player));
     system.run(() => showAdminLimitMenu(player, allPlayers[res.selection].name));
@@ -186,6 +196,7 @@ async function showAdminLimitMenu(player, targetName) {
     const form = new ActionFormData().title(`Set Limits for ${targetName}`).body(`Current Limits:\nClaim Count: ${pData.limits.claims}\nMax Size: ${pData.limits.maxSize.x}x${pData.limits.maxSize.z}`);
     form.button("Set Claim Amount").button("Set Max Claim Size").button("Back");
     const res = await forceShow(player, form);
+    if (!res) return;
     if (!isStorageReady() || !player.isValid || !isAdmin(player)) return;
     if (res.canceled || res.selection === 2) return system.run(() => showAdminLimitPlayerSelect(player));
     if (res.selection === 0) {
@@ -200,6 +211,7 @@ async function showAdminLimitAmountEditor(player, targetName) {
     const pData = getPlayerData(targetName);
     const form = new ModalFormData().title(`Set Claim Count for ${targetName}`).textField("Max Personal Claims:", "Number Input", { defaultValue: `${pData.limits.claims}` });
     const res = await forceShow(player, form);
+    if (!res) return;
     if (!isStorageReady() || !player.isValid || !isAdmin(player)) return;
     if (res.canceled || !res.formValues) return system.run(() => showAdminLimitMenu(player, targetName));
     const newLimit = parseInt(res.formValues[0], 10);
@@ -218,6 +230,7 @@ async function showAdminLimitSizeEditor(player, targetName) {
     const pData = getPlayerData(targetName);
     const form = new ModalFormData().title(`Set Max Size for ${targetName}`).textField("Max Size (WidthxWidth):", "e.g. 50x50", { defaultValue: `${pData.limits.maxSize.x}x${pData.limits.maxSize.z}` });
     const res = await forceShow(player, form);
+    if (!res) return;
     if (!isStorageReady() || !player.isValid || !isAdmin(player)) return;
     if (res.canceled || !res.formValues) return system.run(() => showAdminLimitMenu(player, targetName));
     const sizeMatch = res.formValues[0].match(/^(\d+)x(\d+)$/i);

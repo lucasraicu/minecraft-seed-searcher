@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {CombatRuntime,type CombatPreHurtEvent,type CombatEnvironmentPort} from '../../src/runtime/combat_runtime.js';
-import {createMatch,startStaging,startCombat} from '../../src/core/colosseum_engine.js';
+import {createMatch,startStaging,startCombat,settleMatch} from '../../src/core/colosseum_engine.js';
 import {createInitialStreakState} from '../../src/core/streak_powers.js';
 function fixture(team=false,registered=true){
  const positions=new Map<string,{location:{x:number;y:number;z:number};dimension:string}>();
@@ -127,4 +127,15 @@ test('qualified external wilderness recovery owns one penalty without legacy evi
  assert.equal(result.inArena,false);assert.equal(result.wasCombatTagged,true);
  assert.deepEqual(runtime.getStreakState('victim'),initial);assert.equal(runtime.exportRecoveryState().combatLogEvidences.length,0);
  assert.equal(runtime.isCombatTagged('victim',1002),false);
+});
+
+test('a native KO received before disconnect retains the losing fighter’s share of a team win',()=>{
+ const {rt}=fixture(true);
+ rt.handleConfirmedArenaDeath('a',1,400);
+ rt.handlePlayerDisconnect('a',400);
+ rt.flushConfirmedArenaDeaths();
+ for(const id of ['b','d'])rt.handleConfirmedArenaDeath(id,2,500);
+ rt.flushConfirmedArenaDeaths();
+ const result=settleMatch(rt.getMatch('native')!,10500).settlement!;
+ assert.deepEqual(result.playerSettlements.filter(p=>p.team==='team_a').map(p=>p.payout),[18,18]);
 });

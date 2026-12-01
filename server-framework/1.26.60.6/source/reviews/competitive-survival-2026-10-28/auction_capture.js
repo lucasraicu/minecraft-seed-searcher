@@ -10945,6 +10945,17 @@ function purchaseMegaTickets(state, accountId, ticketCount, buyerAvailableCoins,
     deltas
   });
 }
+function selectMegaTicketIndex(population, rng) {
+  if (typeof rng === "function") {
+    const fraction = rng();
+    const bounded = Math.max(0, Math.min(0.999999999999, Number.isFinite(fraction) ? fraction : 0));
+    return Math.floor(bounded * population);
+  }
+  const index = rng.pickIndex(population);
+  if (!Number.isSafeInteger(index) || index < 0 || index >= population)
+    throw new MegaLotteryError("INVALID_STATE", "Ticket index outside the current draw");
+  return index;
+}
 function evaluateMegaDraw(state, nowEpochMs, rng = Math.random) {
   assertValidEpoch(nowEpochMs, "nowEpochMs");
   if (state.status !== "OPEN" && state.status !== "CLOSED_WAITING_DRAW") {
@@ -10964,9 +10975,7 @@ function evaluateMegaDraw(state, nowEpochMs, rng = Math.random) {
     if (state.tickets.length === 0) {
       throw new MegaLotteryError("INVALID_STATE", "Quorum met but zero tickets in pool");
     }
-    const randomVal = rng();
-    const clampedRandom = Math.max(0, Math.min(0.999999999999, Number.isFinite(randomVal) ? randomVal : 0));
-    const winningTicketIndex = Math.floor(clampedRandom * state.tickets.length);
+    const winningTicketIndex = selectMegaTicketIndex(state.tickets.length, rng);
     const winningTicket = state.tickets[winningTicketIndex];
     const winnerAccountId = winningTicket.accountId;
     const nextRound = deepFreeze4({
@@ -11201,7 +11210,7 @@ var LotteryServices = class {
       const issuer = "lottery_mega_clock";
       this.gateway.transact({ issuer, sequence: this.gateway.nextSequence(issuer), body: { kind: "decide", round: mega.roundId }, now: now2 }, (draft) => {
         const current = draft.data(MEGA);
-        const evaluated = evaluateMegaDraw(current, now2, () => randomIndex(current.tickets.length, this.rng) / current.tickets.length);
+        const evaluated = evaluateMegaDraw(current, now2, { pickIndex: (population) => randomIndex(population, this.rng) });
         const next = { ...evaluated.nextRound };
         if (evaluated.outcome === "DRAWN") {
           const winner = evaluated.winnerAccountId;

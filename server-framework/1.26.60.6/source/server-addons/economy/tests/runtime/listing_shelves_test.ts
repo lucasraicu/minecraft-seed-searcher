@@ -42,3 +42,41 @@ test('legacy originals return once before the selection draws from ledger stock'
   await f.coordinator.migrateLegacy('s1',f.player,()=>{});assert.equal(f.inventory.getItem(0)!.typeId,'minecraft:diamond');assert.equal(f.escrow.stockLoans('s1').length,1);const count=f.count();await f.coordinator.migrateLegacy('s1',f.player,()=>{});assert.equal(f.count(),count);
  }finally{f.cleanup();}
 });
+
+test('a second stall can sell while the first stall holds the shared transfer blocks',async()=>{
+ const f=fixture(1);try{
+  const stalls=f.engine.getLedger().stalls;stalls.set('s2',{...f.shop,stallId:'s2',lotIds:[]});
+  f.engine.getLedger=()=>({stalls,lots:f.lots});
+  const snapshot=f.service.snapshot.bind(f.service);
+  f.service.snapshot=id=>id==='s2'?{...snapshot('s1'),samples:[],pending:undefined,status:'READY'}:snapshot(id);
+  const show=f.service.showListingStock.bind(f.service);
+  let started!:()=>void,release!:()=>void;
+  const active=new Promise<void>(resolve=>{started=resolve;});
+  const barrier=new Promise<void>(resolve=>{release=resolve;});
+  f.service.showListingStock=async(id,keys)=>{started();await barrier;await show(id,keys);};
+  const refresh=f.coordinator.refresh('s1');await active;
+  try{
+   assert.equal(f.coordinator.ready('s2'),true);
+   const actions:string[]=[];
+   await f.coordinator.withStockReady('s2',()=>{},()=>actions.push('purchased'));
+   await assert.rejects(f.coordinator.withStockReady('s2',()=>{throw Error('stale');},()=>actions.push('duplicate')),/stale/);
+   assert.deepEqual(actions,['purchased']);assert.equal(f.coordinator.ready('s1'),false);
+  }finally{release();await refresh;}
+  assert.equal(f.count(),1);
+ }finally{f.cleanup();}
+});
+test('restock refuses an in-flight native display before scheduling a recall, then recovers',async()=>{
+ const f=fixture(1);
+ try{
+  let recalls=0,actions=0;
+  const recall=f.service.recallListingStock.bind(f.service);
+  f.service.recallListingStock=async id=>{recalls++;await recall(id);};
+  const display=f.service.showListingStock('s1',['esc_lot0']);
+  try{
+   await assert.rejects(f.coordinator.withStockReady('s1',()=>{},()=>{actions++;}),/Another shelf transaction/);
+   assert.equal(recalls,0);assert.equal(actions,0);
+  }finally{await display;}
+  await f.coordinator.withStockReady('s1',()=>{},()=>{actions++;});
+  assert.equal(recalls,1);assert.equal(actions,1);assert.equal(f.count(),1);
+ }finally{f.cleanup();}
+});

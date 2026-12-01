@@ -19,7 +19,7 @@
  *    - 2v2 Tier 25: Pot 100, House Fee 10, Team Purse 90 (45 each for 2 winners, 90 for solo clutch)
  *    - Invariant: totalPot === houseFee + totalPayouts + totalRefunds across all settlements.
  * 4. 2v2 Disconnect & Solo Clutch:
- *    - A disconnected player is marked eliminated, cannot rejoin, receives 0 coins and 0 positive Elo.
+ *    - A live departure forfeits winnings. A knockout before departure preserves the team share. Disconnected players receive no positive Elo.
  *    - A solo partner who wins 1v2 receives the FULL 90% team purse (18, 36, or 90 coins).
  *    - If the disconnected player's team loses, the disconnected player receives the normal losing
  *      Elo deduction with the 500 floor applied.
@@ -89,6 +89,7 @@ export interface ColosseumParticipant {
   readonly withdrawnAt?:number;
   readonly eliminatedAt?: number;
   readonly disconnectedAt?: number;
+  readonly disconnectedWhileAlive?: boolean;
 }
 
 export interface WagerEconomics {
@@ -543,7 +544,7 @@ export function recordSimultaneousKnockout(
  * Records a participant disconnect in ACTIVE state.
  * Disconnected participant is marked eliminated, cannot rejoin, and forfeits coin winnings and positive Elo.
  */
-export function recordDisconnect(match: ColosseumMatch, playerId: string, timestamp: number): ColosseumMatch {
+export function recordDisconnect(match: ColosseumMatch, playerId: string, timestamp: number, confirmedKnockoutAt?: number): ColosseumMatch {
   if (match.state !== 'ACTIVE') {
     throw new ColosseumEngineError(
       'INVALID_STATE_TRANSITION',
@@ -568,7 +569,8 @@ export function recordDisconnect(match: ColosseumMatch, playerId: string, timest
         isDisconnected: true,
         isEliminated: true,
         disconnectedAt: timestamp,
-        eliminatedAt: p.eliminatedAt ?? timestamp,
+        disconnectedWhileAlive: !p.isEliminated && confirmedKnockoutAt === undefined,
+        eliminatedAt: p.eliminatedAt ?? confirmedKnockoutAt ?? timestamp,
       };
     }
     return p;
@@ -792,8 +794,13 @@ function computeSettlement(match: ColosseumMatch, settledAt: number): ColosseumS
   }
 
   // 2. Coin Payout Calculation
-  const connectedWinners = winningParticipants.filter(p => !p.isDisconnected);
-  const isSoloClutch = match.mode === '2v2' && connectedWinners.length === 1;
+  // Older in-flight matches carry timestamps only. Equal timestamps are
+  // ambiguous in those records, so retain their original settlement rule.
+  const forfeitsPurse = (p: ColosseumParticipant): boolean =>
+    p.isDisconnected && (match.mode !== '2v2' ||
+      (p.disconnectedWhileAlive ?? !(p.eliminatedAt !== undefined &&
+        p.disconnectedAt !== undefined && p.eliminatedAt < p.disconnectedAt)));
+  const soloClutch = match.mode === '2v2' && winningParticipants.filter(p => !forfeitsPurse(p)).length === 1;
 
   const playerSettlements: PlayerSettlement[] = match.participants.map(p => {
     const isWinner = p.team === winningTeam;
@@ -803,19 +810,10 @@ function computeSettlement(match: ColosseumMatch, settledAt: number): ColosseumS
     let newRating = p.initialRating;
 
     if (isWinner) {
-      if (p.isDisconnected) {
-        // Disconnected winner gets 0 coins and 0 positive Elo
-        payout = 0;
-        ratingDelta = 0;
-        newRating = p.initialRating;
-      } else if (isSoloClutch) {
-        // Solo clutch partner gets the FULL 90% team purse
-        payout = economics.soloClutchPayout;
-        ratingDelta = eloDelta;
-        newRating = p.initialRating + eloDelta;
-      } else {
-        // Normal win payout
-        payout = economics.normalPerWinnerPayout;
+      if (!forfeitsPurse(p)) {
+        payout = soloClutch ? economics.soloClutchPayout : economics.normalPerWinnerPayout;
+      }
+      if (!p.isDisconnected) {
         ratingDelta = eloDelta;
         newRating = p.initialRating + eloDelta;
       }

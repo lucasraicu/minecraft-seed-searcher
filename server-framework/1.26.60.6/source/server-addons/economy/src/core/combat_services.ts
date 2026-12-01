@@ -578,9 +578,11 @@ export class CombatServices<TItem=unknown> {
     if(!Array.isArray(queue.entries)||queue.entries.length>64||!Number.isSafeInteger(queue.nextMatch)||queue.nextMatch<1||!Number.isSafeInteger(queue.nextMatch+1))throw Error('Invalid arena queue');
     const groups=new Map<string,QueueEntry[]>();
     for(const entry of queue.entries){
-      const key=`${entry.kind??'RANKED'}:${entry.mode}:${entry.stake??'free'}`,group=groups.get(key)??[];
       const life=draft.data<{sequence:number;dead:boolean}>(`combat:life:${entry.accountId}`);
-      if(eligible(entry.accountId)&&!life?.dead&&(entry.lifeSequence===undefined||!life||life.sequence===entry.lifeSequence))group.push(entry);groups.set(key,group);
+      if(!eligible(entry.accountId)||life?.dead||(entry.lifeSequence!==undefined&&life&&life.sequence!==entry.lifeSequence))continue;
+      const key=`${entry.kind??'RANKED'}:${entry.mode}:${entry.stake??'free'}`,group=groups.get(key)??[];
+      group.push(entry);
+      groups.set(key,group);
     }
     const ready=[...groups.values()].filter(g=>g.length>=(g[0].mode==='2v2'?4:2)).map(g=>g.slice(0,g[0].mode==='2v2'?4:2))
       .sort((a,b)=>a[a.length-1].queuedAt-b[b.length-1].queuedAt||queue.entries.indexOf(a[0])-queue.entries.indexOf(b[0]));

@@ -90,6 +90,7 @@ export type PendingRetryProvider = (player: Player) => void;
 interface ExternalHookEntry {
   readonly milestone: string;
   readonly verifier?: ExternalMilestoneVerifier;
+  readonly receiveProof?: ExternalMilestoneVerifier;
 }
 
 interface SleepCandidate {
@@ -666,12 +667,13 @@ export class ServerMilestonesCompanion {
   public registerExternalHook(
     milestoneId: string,
     scriptEventId: string,
-    verifier?: ExternalMilestoneVerifier
+    verifier?: ExternalMilestoneVerifier,
+    receiveProof?: ExternalMilestoneVerifier
   ): void {
     const cleanMilestone = milestoneId.startsWith("server_milestones:")
       ? milestoneId
       : `server_milestones:${milestoneId}`;
-    this.externalHooks.set(scriptEventId, { milestone: cleanMilestone, verifier });
+    this.externalHooks.set(scriptEventId, { milestone: cleanMilestone, verifier, receiveProof });
   }
 
   public onMilestoneConfirmed(callback: MilestoneConfirmedListener): void {
@@ -1166,6 +1168,12 @@ export class ServerMilestonesCompanion {
     }
 
     if (!player || !player.isValid) return;
+
+    if (hook.receiveProof) {
+      try {
+        if (!hook.receiveProof(player, JSON.parse(message))) return;
+      } catch { return; }
+    }
 
     // If milestone is already confirmed durably, run confirmation cleanup and do not grant again
     if (this.loadPersistedMilestones(player).has(hook.milestone)) {

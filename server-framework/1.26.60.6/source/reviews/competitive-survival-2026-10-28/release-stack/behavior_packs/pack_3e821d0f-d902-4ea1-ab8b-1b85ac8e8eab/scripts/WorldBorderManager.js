@@ -1,3 +1,5 @@
+import { installHudNoticeClient, showSharedHudNotice, clearSharedHudNotice } from './hud-notice-client.js';
+installHudNoticeClient('worldborder');
 /**
  * Main WorldBorderManager class
  *
@@ -1457,7 +1459,7 @@ export class WorldBorderManager {
         }
 
         if (hasBypass) {
-            showHudNotice(player, MESSAGES.BEYOND_BORDER(this.borderNames(region), Math.floor(outside)));
+            showHudNotice(player, MESSAGES.BEYOND_BORDER(this.borderNames(region), Math.floor(outside)), 'critical');
             return;
         }
 
@@ -1503,7 +1505,7 @@ export class WorldBorderManager {
         const amount = Math.max(1, Math.floor(beyond * rate));
         try {
             player.applyDamage(amount, { cause: EntityDamageCause.magic });
-            showHudNotice(player, MESSAGES.TAKING_DAMAGE(this.borderNames(region)));
+            showHudNotice(player, MESSAGES.TAKING_DAMAGE(this.borderNames(region)), 'critical');
             this.events.emit(BorderEvents.PLAYER_DAMAGED, { player, amount });
         } catch (error) {
             console.warn(`Failed to apply border damage to ${player.name}: ${error}`);
@@ -1584,11 +1586,10 @@ export class WorldBorderManager {
     }
 }
 
-// Let the economy HUD yield while a warning or navigation message is visible.
-function showHudNotice(player, text) {
-    try {
-        system.sendScriptEvent("economy:hud_notice", JSON.stringify({ player: player.id, ticks: 80 }));
-    } catch { /* The original message still works without the economy bridge. */ }
-    player.onScreenDisplay.setActionBar(text);
+// Action-bar writes go through the shared arbitration client (STYLE.md § Action bar):
+// a lower-priority message can't overwrite a higher one, and '' clears only our own.
+function showHudNotice(player, text, priority = 'event', ticks = 80) {
+    if (text === '') return clearSharedHudNotice(player);
+    return showSharedHudNotice(player, text, { priority, ticks });
 }
 

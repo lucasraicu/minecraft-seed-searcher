@@ -36,9 +36,9 @@
     "server-addons/economy/src/runtime/crown_delivery.ts": "ebb99fa440218b945abf813fba56f905de4dd0aeb75b5041eb0e4c7ce649ee70",
     "server-addons/economy/tools/bedrock/native_auction_failure_cases.js": "a7811bf0a5d318693f9c65ae6618f1843ab5efb9b9793e1785db052e3a12ed2a",
     "server-addons/economy/tools/bedrock/native_current_auction_restore_probe.js": "18e2e5e31a4f485a64d918e7fd3126f9833a36dc86a1ea2a459575835635c601",
-    "reviews/competitive-survival-2026-10-28/build_auction.mjs": "6a172ce8d3f182f50788bf76f4cf36c06a0f24c37d6d986f7618104930bb8519",
-    "reviews/competitive-survival-2026-10-28/auction_native.py": "78a673b95ae395bb476ea0f7d0f7ee75a3650d7922a309aa8939efad2b48bcfe",
-    "reviews/competitive-survival-2026-10-28/integrated_native.py": "c5d46d2a1c1283ebea9163f590e2fb4f617d49fb0aed442fe2dde9ba6d2b5b82",
+    "reviews/competitive-survival-2026-10-28/build_auction.mjs": "82df41a2e73579f7a5b42c7b1ee0e91822d26d6faaec66a0d2a3462d873e82fd",
+    "reviews/competitive-survival-2026-10-28/auction_native.py": "157c339db74cdc1452b11de72e69b773c15519e70994fe6c4c034362d8b8b125",
+    "reviews/competitive-survival-2026-10-28/integrated_native.py": "ca1415b337f569b2cb12a9be9d2e8b09e25a1717b2beff3cea543ae23aebc5f5",
     "server-addons/economy/tools/bedrock/harness.py": "315242cc9eb3323954470958a34fec9b11e3659ce0d01d514e4614e515ef9f4d",
     "reviews/colosseum-fix-implementation-2026-10-26/stopped_native_backup.py": "536cf2c840f31aa87d4a8fa301c143fdda9d84abfa3d0eab39c1aa86ef854037"
   },
@@ -110,5 +110,5 @@
     "server-addons/economy/src/runtime/crown_items.ts",
     "server-addons/economy/src/runtime/crown_delivery.ts"
   ],
-  "image": "bedrock-verification-poc:1.26.60.6"
+  "targetVersion": "1.26.60.6"
 }

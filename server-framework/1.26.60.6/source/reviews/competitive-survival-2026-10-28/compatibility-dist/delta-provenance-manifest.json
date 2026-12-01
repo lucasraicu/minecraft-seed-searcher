@@ -4,7 +4,7 @@
   "runtime_status": "CANDIDATE_UNQUALIFIED",
   "schema": 1,
   "source_lock": {
-    "path": "server-addons/economy/config/compatibility-lock.json",
+    "path": "server-framework/1.26.60.6/source/server-addons/economy/config/compatibility-lock.json",
     "sha256": "6a3617b95b2cf46e0d50a90be240de5c1551ccf554b87a9e5b17f95fe56a70c5",
     "target_bds": "1.26.52.3",
     "target_bedrock": "26.52"
@@ -16,9 +16,11 @@
         "scripts/arena-respawn.js": "6afb9602e1a8de49129b13f4b70a8f78047f92e7d5b1e876dab32bfc8fb5224e",
         "scripts/combat-log-port.js": "39e401940514ec8ecdf44efd330cb5d836fa8d99ac1109ae79910b08fd149f3b",
         "scripts/combat-log-recovery.js": "650c0220485ac9b47a46ffacd78d6098513b217e99100a3e7aec684a6c929d54",
-        "scripts/grave-recovery-menu.js": "cfe02bbc797b5044d840d5e90de3e250dbcfc1671332529d8eb86b7871e93c85",
+        "scripts/grave-recovery-menu.js": "df625f796056b4ebbf04cf1347e7c4912895a33d34af88dc5146d9258b964368",
         "scripts/grave-recovery.js": "63c72e70b4b9e1df2ebe0855ab7d75b7fc8db827589818baf4da792a9c464f9c",
-        "scripts/grave.js": "1c214e83b5faac05d8755f86af0b96788a77fa9d083a4a3502a903736c22b3db"
+        "scripts/grave.js": "6458d822258c2da0ce0d648d67b4518bb7f797c8ccf18381b82fca16e2d41bef",
+        "scripts/hud-notice-client.js": "18ea290658f8296b9f5718b505045d0b0daf17027c2bd4358fccbbc324a50288",
+        "scripts/menu-style.js": "049729f80c5062ffdabd705cad7fa6d2ff35402c7f8f9e90840ed01b54d1fcae"
       },
       "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1"
     },
@@ -30,13 +32,15 @@
         "scripts/config.js": "e9778537902be9d2a9da7b076ff4a06eb7cbb11ec9bf3b7645f1d35852cd9e63",
         "scripts/database.js": "532bf4fa5950d21a242dc83a55eec6cef450346027cbc301c9ea5125e31c947f",
         "scripts/departure-safety.js": "259eccfb331cd9e7aae7602052cc04c791e7ed9e6094273610d71d25fb230bdf",
-        "scripts/main.js": "1a3085bee424e736c84ec74c442fd0c5f7dc9a0aec581cb629e825cd0ac816e5",
+        "scripts/hud-notice-client.js": "18ea290658f8296b9f5718b505045d0b0daf17027c2bd4358fccbbc324a50288",
+        "scripts/main.js": "0b43829be8299534ceb1b69efe6a4f272449b6bf780ead6ef0435d03e729de96",
+        "scripts/menu-style.js": "049729f80c5062ffdabd705cad7fa6d2ff35402c7f8f9e90840ed01b54d1fcae",
         "scripts/milestone-bridge.js": "87329f3fc3f347a660c4bd0ee4a149a286bafb162432d411ceb442f28dea8827",
-        "scripts/protection-manager.js": "70f95b58539c560a37dd9bde8b5380429f33ef3c52433ead220c13ac6fe5e578",
+        "scripts/protection-manager.js": "08317f4e29a73ca41b247bc369708d58e1f55a2e96e0e8f7dfd8e76a741df6c9",
         "scripts/team-bases.js": "67261e6cacdea523b50f89e57ac7ce1e5586aca50b59598a1fb2fd196c2ee9b1",
-        "scripts/ui-admin.js": "24619534e28ab926cb5817dca66c6eeea6e153e1c6a3acc76a76faf00a80ebf0",
-        "scripts/ui-main.js": "25937e9c77b98376780b280494113754aa753734136be9652321108cd58849ea",
-        "scripts/utils.js": "aa1813e70994872d7e26b8731e9f8ad3570a08d9d20c7cec8c947f5cfa792fd1"
+        "scripts/ui-admin.js": "ec1e6825b5037e83baa163513fc8d1a9213714c68bcfaa7d561fb8523f342326",
+        "scripts/ui-main.js": "e248e30c212d3e1bbe901a6a8c662b2d9051a4f8eb2282aa05c6e9be826d6aa9",
+        "scripts/utils.js": "6bd5b287706881b2c5dbf04b7cb0deb0ddcf9663447806fbc05eb42f3eb0684c"
       },
       "uuid": "3a50d43c-7306-4b15-8e24-7f925e365105"
     }
@@ -45,8 +49,8 @@
     {
       "candidate_archive": {
         "file": "The land claim Addon[4.0.0].mcaddon",
-        "sha256": "7656d697e0bc4d258c30db67956c61d3b498f67989c284acebe9f0e176679064",
-        "size": 532107
+        "sha256": "efa23df18dd1b9919b102d958785ce78fb264c397ab5ae5f6985278e46bf4295",
+        "size": 537917
       },
       "delta": {
         "bp_manifest_path": "The land claim Addon[4.0.0] BP/manifest.json",
@@ -59,6 +63,8 @@
           "bank-bridge.js",
           "combat-policy.js",
           "departure-safety.js",
+          "hud-notice-client.js",
+          "menu-style.js",
           "milestone-bridge.js",
           "team-bases.js"
         ],
@@ -88,8 +94,8 @@
     {
       "candidate_archive": {
         "file": "Gravestones V2.0.8.mcaddon",
-        "sha256": "548a9aaff0265d6c975f2e95a29582c41d2efc47651dc33a9141a1b962fa57b2",
-        "size": 134847
+        "sha256": "3dc167fcff50836968522ccda996d9f6e9e997e8ffa09c7363278b3cc06e139b",
+        "size": 140368
       },
       "delta": {
         "bp_manifest_path": "Grave_B/manifest.json",
@@ -103,7 +109,9 @@
           "combat-log-port.js",
           "combat-log-recovery.js",
           "grave-recovery-menu.js",
-          "grave-recovery.js"
+          "grave-recovery.js",
+          "hud-notice-client.js",
+          "menu-style.js"
         ],
         "scripts_removed": [],
         "scripts_replaced": [

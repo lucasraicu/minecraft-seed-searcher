@@ -47,7 +47,7 @@ describe('Vendor Milestone Bridges Consumer Tests', () => {
       assert.strictEqual(verifier(player, payload), true);
     });
 
-    it('rejects if dynamic property vcmc:account_linked is false or missing', () => {
+    it('accepts verified identity independently of VCMC-private storage', () => {
       const { getVerifier } = setupTest();
       const verifier = getVerifier('loud_and_clear')!;
 
@@ -57,14 +57,14 @@ describe('Vendor Milestone Bridges Consumer Tests', () => {
         getDynamicProperty: () => false,
       };
       const payload = { version: 1, player: 'player-1', status: 'verified' };
-      assert.strictEqual(verifier(playerUnlinked, payload), false);
+      assert.strictEqual(verifier(playerUnlinked, payload), true);
 
       const playerMissing: any = {
         id: 'player-1',
         isValid: true,
         getDynamicProperty: () => undefined,
       };
-      assert.strictEqual(verifier(playerMissing, payload), false);
+      assert.strictEqual(verifier(playerMissing, payload), true);
     });
 
     it('rejects invalid payload, status, forged player ID, or invalid player', () => {

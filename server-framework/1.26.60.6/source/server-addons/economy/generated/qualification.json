@@ -39,7 +39,7 @@
     "Separate concrete deployment review; no live deployment authorized."
   ],
   "native_arena_qualified": true,
-  "live_deployment_approved": true,
+  "live_deployment_approved": false,
   "historical_baseline_sha256": "4de289ed2f90032d662658511e5647fd68b64f41d1eae3ba0e7768898c6e1d8c",
   "native_combat_log_protocol_qualified": true,
   "native_authenticated_reconnect_qualified": false,

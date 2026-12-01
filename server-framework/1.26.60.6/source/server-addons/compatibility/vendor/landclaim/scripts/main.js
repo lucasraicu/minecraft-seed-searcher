@@ -21,7 +21,6 @@ world.afterEvents.playerLeave.subscribe(ev => saveAllData());
 
 world.afterEvents.itemUse.subscribe(ev => {
     if (MENU_ITEMS.has(ev.itemStack?.typeId)) {
-        ev.cancel = true;
         system.run(() => showMainMenu(ev.source));
     }
 });

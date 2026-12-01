@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "image": "bedrock-verification-poc:1.26.60.6",
-  "bundleSha256": "bedcecda6defe0d943bb5433529f9b7a10e3ec7577b630f0a3c4cbedf0382327",
+  "image": "bedrock-verification-poc:1.26.60.6-lraicu",
+  "bundleSha256": "7156df7085271077e9ef0ec45fafdd03e66320e02c9c6cebcef62755a44e5491",
   "nativeSourceManifest": "reviews/competitive-survival-2026-10-28/SOURCE_auction_capture.json",
-  "nativeResult": "reviews/competitive-survival-2026-10-28/RESULT_auction_capture_198.json",
-  "restoreResult": "reviews/competitive-survival-2026-10-28/RESULT_auction_restore_199.json",
-  "failureResult": "reviews/competitive-survival-2026-10-28/RESULT_auction_capture_198.json",
+  "nativeResult": "reviews/competitive-survival-2026-10-28/RESULT_auction_capture_lraicu_57.json",
+  "restoreResult": "reviews/competitive-survival-2026-10-28/RESULT_auction_restore_lraicu_58.json",
+  "failureResult": "reviews/competitive-survival-2026-10-28/RESULT_auction_capture_lraicu_57.json",
   "inputs": {
     "server-addons/economy/src/core/financial_state.ts": "dbceae00997d4ac3eaad6376143c6224386a689197341b93621b8cc5ec0db451",
     "server-addons/economy/src/core/auction_bid_evidence.ts": "8ab4172bfa798b1c2af06677ca6cbac6ef60112d07a6b9cd5e9249e53b9a2d1d",
@@ -41,12 +41,14 @@
     "server-addons/economy/src/runtime/crown_delivery.ts": "ebb99fa440218b945abf813fba56f905de4dd0aeb75b5041eb0e4c7ce649ee70",
     "server-addons/economy/src/core/treasury_policy.ts": "0b48dc0098022a9881549a6019d7e534b5171d64c8dce9c06a4e6e08e675b2fe",
     "server-addons/economy/src/core/royal_treasury.ts": "0c31b8f0c876756255797b4a88c91f00360a929440b2afd807e40b7ae09bc7c8",
-    "server-addons/economy/src/core/mega_lottery.ts": "dc4f6cfe1db95c1b55b6b841ee442d0c5939772000c2592a76382b34e646b406",
-    "server-addons/economy/src/core/lottery_services.ts": "0bc1cc4b00fb8e1f921c974b5311554f5ef10ec9cf276c21b7971d4d7aa2d219",
-    "reviews/competitive-survival-2026-10-28/RESULT_auction_capture_198.json": "b23368625a3c967a473e493799224f2d847482aaa2b05148d10feb8aa19c12b1",
-    "reviews/competitive-survival-2026-10-28/RESULT_auction_restore_199.json": "2126e753bc40cce4fd54f684ef3fbcabd7c67155fdef057bbe1effbe5d5b3bfb",
-    "reviews/competitive-survival-2026-10-28/SOURCE_auction_capture.json": "7f4060f251aa4e45f010966de039cd9688f6ca91790c1c871083f60865725e03",
-    "reviews/competitive-survival-2026-10-28/SOURCE_auction_restore.json": "58e8431e1e495e6c8bc84ea40d5aa016ae1147de549174b3d78142ccee302cb5"
+    "server-addons/economy/src/core/mega_lottery.ts": "8a31ab104c3527ad0f5490ee1f41dd78ac6d48b52ae07a93849b0a8d43bc29bf",
+    "server-addons/economy/src/core/lottery_services.ts": "ae9ab767d70e954d9696f360157c1830e114c085c0b35ae3e556c151b07966b7",
+    "reviews/competitive-survival-2026-10-28/RESULT_auction_capture_lraicu_57.json": "4b467404ef2fa5ba4fa2d2d21e04bffbc6bb01fadf010fe90035ee1a1846aeeb",
+    "reviews/competitive-survival-2026-10-28/RESULT_auction_restore_lraicu_58.json": "9a86ff69d95fa27211f32d4ac43ef7583b5e12dd5cf8bf41a98340fc1143b40c",
+    "reviews/competitive-survival-2026-10-28/SOURCE_auction_capture.json": "b22df80a35260389d1207f93c4913ded9f5cf961bf72cf4dc06f9302dcc772a4",
+    "reviews/competitive-survival-2026-10-28/SOURCE_auction_restore.json": "cbb71a9612f24f0f64309a7c3f30b3e62bb36a2d9f461c005d12b59e30b9ffe5"
   },
+  "nativeProfile": "lraicu",
+  "imageId": "sha256:df504f2334db85a6cb4e69808e04e6d13d2c351358c7bcb51a9ab0bd277b18ba",
   "restoreSourceManifest": "reviews/competitive-survival-2026-10-28/SOURCE_auction_restore.json"
 }

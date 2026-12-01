@@ -1,13 +1,13 @@
 {
   "version": 1,
   "status": "PRODUCTION_STACK_NATIVE_PASS_FOR_RECORDED_INPUTS",
-  "releaseStackSha256": "d3f028d4334b6564ed860410edb95a5c92bef3445eb00710efec81e24aa36bcd",
-  "imageId": "sha256:83500bb2c4b8cbd7a1a796fa3ae88b82a3e88264b3ec38973059c594328c64a2",
-  "captureResult": "RESULT_release_capture_253.json",
-  "captureResultSha256": "b280248850d3eeb21af25e8c3a6b8eea0cb32e22805b6931bf6866b2a508c4f9",
-  "restoreResult": "RESULT_release_restore_254.json",
-  "restoreResultSha256": "99ce3cf81f93674f092f72e229c72f5d69136feb84b0744a3e2017598d16972e",
-  "pairedBackupPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-competitive-411968a353",
-  "pairedBackupManifestSha256": "8bed804f4a64f96365ebe40b52280c9608dcbb210629f6196f5e904d3d8a24b3",
+  "releaseStackSha256": "e88763e3c18424002487d2878c5d270348abc97c17b6be35274bacd984db061c",
+  "imageId": "sha256:df504f2334db85a6cb4e69808e04e6d13d2c351358c7bcb51a9ab0bd277b18ba",
+  "captureResult": "RESULT_release_capture_lraicu_82.json",
+  "captureResultSha256": "d24a26ba33716c8e9702606f5775809b1194bd52c8ee82a089fa9e43e0ac8db8",
+  "restoreResult": "RESULT_release_restore_lraicu_83.json",
+  "restoreResultSha256": "d94014e2a8e7117af96a123fe3d44c624c0d2da3583b9bed66f3a1daec821664",
+  "pairedBackupPath": "/Users/lraicu/minecraft-native/1.26.60.6/native-paired-backup-competitive-62bcacb866",
+  "pairedBackupManifestSha256": "9952599a5cf3ee48c67df131b632efb6696f230ef0b309a26a2ebc2fbc54458f",
   "clientQualified": false
 }

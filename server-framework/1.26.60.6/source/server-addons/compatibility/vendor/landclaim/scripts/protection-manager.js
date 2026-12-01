@@ -472,14 +472,15 @@ function handleClaimTool(player, location) {
 
         visualizeClaim(player.dimension, selection.pos1, selection.pos2);
 
+        if (isAdminClaiming) adminsInClaimMode.delete(player.name);
         system.run(async () => {
             const form = new MessageFormData().title("Confirm Claim").body(`${scope?.team?'Create a shared team base':'Create a protected claim'} · ${sizeX} × ${sizeZ} blocks?`).button2("§aCreate").button1("Cancel");
             const res = await forceShow(player, form);
+            if (!res) return;
             if (res.selection === 1) {
                 confirmBaseSelection(player,min,max,selection.pos1.y,isAdminClaiming,scope?.team);
             } else {
                 player.sendMessage("§eClaim creation canceled.");
-                if (isAdminClaiming) adminsInClaimMode.delete(player.name);
             }
         });
     }

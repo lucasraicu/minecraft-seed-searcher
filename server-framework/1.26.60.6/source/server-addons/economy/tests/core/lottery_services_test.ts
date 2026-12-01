@@ -99,3 +99,24 @@ it('approved Daily ticket payments fill the100coin prize cap then replenish Trea
  assert.equal(f.engine.getLedger().publicHolds.get(ROYAL_FREE_HOLD)!.coins,treasury+8);
  assert.equal(f.engine.getLedger().monetary.ticketBurnCoins,burned);assert.equal(f.engine.getDiagnostics().invariantHolds,true);
 });
+
+import {selectMegaTicketIndex} from '../../src/core/mega_lottery.js';
+it('every integer ticket index remains reachable through the maximum pool size',()=>{
+ let index=0;const picker={pickIndex:()=>index};
+ for(let size=2;size<=768;size++)for(index=0;index<size;index++)assert.equal(selectMegaTicketIndex(size,picker),index);
+ assert.throws(()=>selectMegaTicketIndex(22,{pickIndex:()=>22}),/outside/);
+});
+it('integer winner 15 of 22 receives the actual bank-backed Mega payout',()=>{
+ const f=fixture(),service=new LotteryServices(f.gateway,()=>15.5/4294967296);
+ service.tick(time(26));
+ for(let i=0;i<22;i++){
+  const name='buyer'+i;
+  f.inventory.getOrCreateInventory(name).diamonds=10;
+  assert.ok(f.engine.deposit(name,10).ok);
+  service.buyMega(name,1,1,time(26));
+ }
+ service.tick(time(31,22));
+ assert.equal(service.mega()!.winnerAccountId,'buyer15');
+ assert.equal(f.engine.getAccount('buyer15')!.coins,290);
+ assert.equal(f.engine.getAccount('buyer14')!.coins,90);
+});

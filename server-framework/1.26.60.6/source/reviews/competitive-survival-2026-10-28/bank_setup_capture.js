@@ -12521,7 +12521,7 @@ import { world as world30, system as system23, GameMode, PlayerPermissionLevel a
 import * as gameTest from "@minecraft/server-gametest";
 
 // source/server-addons/economy/src/runtime/competitive_qualification.ts
-var COMPETITIVE_NATIVE_PROOF_SHA256 = "59a74f7b22188213332a4f11ae457b0972fafb8612ee9020f934ce41681e12b3";
+var COMPETITIVE_NATIVE_PROOF_SHA256 = "38df6d67b110ed755dfddaa1bf62a3aaf62e6eed7239fca54f1ba43a2df05885";
 function isNativeArenaHeightMoveQualified() {
   return true;
 }
@@ -12562,10 +12562,10 @@ var ListingGuardedInventory = class extends MinecraftInventory {
 };
 
 // source/server-addons/economy/src/runtime/bank_setup_evidence.ts
-var BANK_SETUP_NATIVE_PROOF_SHA256 = "b683d2103839f56be9fc4503d6de90bcc042d8f4482d66fe5675b9f59e01604f";
+var BANK_SETUP_NATIVE_PROOF_SHA256 = "95aa2f2d565e9a4df2d61fc02f9610c18cbf19cd2ab47799b5fd6983d7848768";
 
 // source/server-addons/economy/src/runtime/auction_qualification.ts
-var AUCTION_NATIVE_QUALIFICATION_SHA256 = "a288c8912cb62cf7197b5a5b58e6c85b3fd68a1592ef148bb080a401dd4ab19a";
+var AUCTION_NATIVE_QUALIFICATION_SHA256 = "659853ab855a8b8292f5492940bc8a64fba8a93f9504d2ae0dc856ec12deac81";
 function isNativeAuctionDeliveryQualified(day) {
   return AUCTION_NATIVE_QUALIFICATION_SHA256.length === 64 && Number.isSafeInteger(day) && day >= 1 && day <= 24;
 }
@@ -12579,8 +12579,26 @@ var ListingShelves = class {
     this.escrow = escrow;
     this.qualified = qualified;
   }
-  busy = false;
-  mutating;
+  busy = /* @__PURE__ */ new Set();
+  mutating = /* @__PURE__ */ new Set();
+  refreshFinished = /* @__PURE__ */ new Map();
+  waitingForRefresh = /* @__PURE__ */ new Set();
+  // Every stall shares the bank's physical transfer blocks. Serialize only
+  // calls that actually move originals through those blocks.
+  workspaceTail = Promise.resolve();
+  async transfer(operation) {
+    const previous = this.workspaceTail;
+    let release;
+    this.workspaceTail = new Promise((resolve) => {
+      release = resolve;
+    });
+    try {
+      await previous;
+      await operation();
+    } finally {
+      release();
+    }
+  }
   key(stall) {
     return `listing_shelf_v1_${stall}`;
   }
@@ -12613,7 +12631,7 @@ var ListingShelves = class {
   }
   ready(stall) {
     try {
-      if (this.busy && this.mutating !== stall) return false;
+      if (this.native.isMoving(stall) || this.busy.has(stall) && !this.mutating.has(stall)) return false;
       const record = this.native.snapshot(stall);
       return record.status === "READY" && !record.pending && this.escrow.stockReady(stall) && !record.samples.some((sample) => sample.sourceKey);
     } catch {
@@ -12626,7 +12644,7 @@ var ListingShelves = class {
       if (record.status !== "READY") throw Error("Legacy sample return needs owner recovery");
       return;
     }
-    if (record.samples.length || record.pending || this.escrow.stockLoans(stall).length) await this.native.recallListingStock(stall);
+    if (record.samples.length || record.pending || this.escrow.stockLoans(stall).length) await this.transfer(() => this.native.recallListingStock(stall));
   }
   async draw(stall, rotate = false) {
     if (!this.qualified()) return;
@@ -12646,22 +12664,31 @@ var ListingShelves = class {
     });
     state.nextRotationAt = Date.now() + 6e4;
     this.save(stall, state);
-    if (keys.length) await this.native.showListingStock(stall, keys);
+    if (keys.length) await this.transfer(() => this.native.showListingStock(stall, keys));
   }
   async withStockReady(stall, guard, action) {
-    if (this.busy) throw Error("Another shelf transaction is finishing; reopen to check the saved result");
-    this.busy = true;
+    const refresh = this.refreshFinished.get(stall);
+    if (refresh && !this.waitingForRefresh.has(stall)) {
+      this.waitingForRefresh.add(stall);
+      try {
+        await refresh;
+      } finally {
+        this.waitingForRefresh.delete(stall);
+      }
+    }
+    if (this.native.isMoving(stall) || this.busy.has(stall) || this.waitingForRefresh.has(stall)) throw Error("Another shelf transaction is finishing; reopen to check the saved result");
+    this.busy.add(stall);
     try {
       guard();
       await this.recall(stall);
       guard();
-      this.mutating = stall;
+      this.mutating.add(stall);
       if (!this.ready(stall)) throw Error("Shelf originals remain held; inspect their native custody");
       let result;
       try {
         result = action();
       } finally {
-        this.mutating = void 0;
+        this.mutating.delete(stall);
       }
       try {
         await this.draw(stall);
@@ -12670,13 +12697,13 @@ var ListingShelves = class {
       }
       return result;
     } finally {
-      this.mutating = void 0;
-      this.busy = false;
+      this.mutating.delete(stall);
+      this.busy.delete(stall);
     }
   }
   async select(stall, choices, guard) {
-    if (this.busy) throw Error("Another shelf transaction is finishing");
-    this.busy = true;
+    if (this.busy.has(stall) || this.waitingForRefresh.has(stall)) throw Error("Another shelf transaction is finishing");
+    this.busy.add(stall);
     try {
       guard();
       const shop = this.engine.getLedger().stalls.get(stall), available = this.choices(stall), limit = (shop?.tier ?? 5) >= 10 ? 9 : 3;
@@ -12690,36 +12717,45 @@ var ListingShelves = class {
       this.save(stall, state);
       await this.draw(stall);
     } finally {
-      this.busy = false;
+      this.busy.delete(stall);
     }
   }
   async migrateLegacy(stall, player, guard) {
-    if (this.busy) throw Error("Another shelf transaction is finishing");
-    this.busy = true;
+    if (this.busy.has(stall) || this.waitingForRefresh.has(stall)) throw Error("Another shelf transaction is finishing");
+    this.busy.add(stall);
     try {
       guard();
       const record = this.native.snapshot(stall);
-      if (record.samples.some((sample) => !sample.sourceKey)) await this.native.returnAll(stall, player);
+      if (record.samples.some((sample) => !sample.sourceKey)) await this.transfer(() => {
+        guard();
+        return this.native.returnAll(stall, player);
+      });
       else await this.recall(stall);
       guard();
       await this.draw(stall);
     } finally {
-      this.busy = false;
+      this.busy.delete(stall);
     }
   }
   async refresh(stall) {
-    if (this.busy || !this.qualified()) return;
+    if (this.busy.has(stall) || this.waitingForRefresh.has(stall) || !this.qualified()) return;
     const shop = this.engine.getLedger().stalls.get(stall);
     if (!shop || shop.status !== "ACTIVE") return;
     const state = this.state(stall), record = this.native.snapshot(stall);
     if (record.samples.some((sample) => !sample.sourceKey) || record.status !== "READY" || record.pending) return;
     if (record.samples.length && ((shop.tier ?? 5) < 10 || Date.now() < state.nextRotationAt)) return;
-    this.busy = true;
+    let release;
+    this.refreshFinished.set(stall, new Promise((resolve) => {
+      release = resolve;
+    }));
+    this.busy.add(stall);
     try {
       await this.recall(stall);
       await this.draw(stall, true);
     } finally {
-      this.busy = false;
+      this.busy.delete(stall);
+      this.refreshFinished.delete(stall);
+      release();
     }
   }
 };
@@ -12794,6 +12830,9 @@ var NativeShelfDisplays = class {
       this.failed.add(record.stallId);
       throw error;
     }
+  }
+  isMoving(stall) {
+    return this.busy.has(stall);
   }
   snapshot(stall) {
     return this.load(this.context(stall));
@@ -17813,11 +17852,13 @@ function validateSpecialRequest(job) {
   return job;
 }
 var SpecialRequests = class {
-  constructor(gateway, services, custody) {
+  constructor(gateway, services, custody, reportExpiryError) {
     this.gateway = gateway;
     this.services = services;
     this.custody = custody;
+    this.reportExpiryError = reportExpiryError;
   }
+  lastExpiryAttempt;
   all() {
     const ids = this.gateway.read(INDEX2)?.ids ?? [];
     if (!Array.isArray(ids) || ids.length > 1e3 || new Set(ids).size !== ids.length) throw Error("Invalid request index");
@@ -17943,9 +17984,17 @@ var SpecialRequests = class {
     if (outcome !== "COMPLETE") throw Error(outcome === "NO_EFFECT" ? "Nothing transferred; capacity or item state changed" : "Custody is held for operator review; do not retry");
   }
   expire(now2) {
-    for (const job of this.all().filter((j) => j.status === "OPEN" && now2 >= j.expiresAt).slice(0, 4)) {
-      const issuer = `requests_cancel:${job.poster}`;
-      this.cancel(job.poster, job.id, this.gateway.nextSequence(issuer), job.revision, now2, true);
+    const expired = this.all().filter((job) => job.status === "OPEN" && now2 >= job.expiresAt);
+    const start = expired.findIndex((job) => job.id === this.lastExpiryAttempt) + 1;
+    for (let offset = 0; offset < Math.min(4, expired.length); offset++) {
+      const job = expired[(start + offset) % expired.length];
+      this.lastExpiryAttempt = job.id;
+      try {
+        this.cancel(job.poster, job.id, this.gateway.nextSequence(`requests_cancel:${job.poster}`), job.revision, now2, true);
+      } catch (error) {
+        if (!this.gateway.ready) throw error;
+        this.reportExpiryError?.(job.id, error);
+      }
     }
   }
 };
@@ -19691,7 +19740,12 @@ function createPlatform() {
   }
   const services = new PlayerServices(new FinancialGateway(engine), new NativeColumnWitness());
   const restock = new AutomaticRestock(services.gateway, new NativeRestockCustody(escrow, inventory), () => platform?.isNativeCatalogQualified?.() === true);
-  const requests = new SpecialRequests(services.gateway, services, new NativeRequestCustody(services, () => requests.all()));
+  const requests = new SpecialRequests(
+    services.gateway,
+    services,
+    new NativeRequestCustody(services, () => requests.all()),
+    (id, error) => console.warn(`[Special Requests expiry] ${id}: ${String(error)}`)
+  );
   const wealthContributionAdapter = { getOwnFundedRequestHolds: (accountId) => requests.heldRewards(accountId) };
   let platform;
   engine.installCatalogQualification(() => platform?.isNativeCatalogQualified?.() === true && !bank.isMaintenance() && services.gateway.ready);
@@ -19758,7 +19812,7 @@ function createPlatform() {
       const templates = restock.templates();
       for (let n = 0; n < Math.min(4, templates.length); n++) {
         const template = templates[restockCursor++ % templates.length], stockLot = engine.getLedger().lots.get(template.currentLotId);
-        if (!template.enabled || template.status !== "READY" || !stockLot || stockLot.catalog && stockLot.catalog.stock.length >= 16 || !restock.buffers().some((buffer) => buffer.stallId === template.stallId && buffer.owner === template.owner && buffer.status === "STORED" && buffer.count > 0)) continue;
+        if (shelfDisplays.isMoving(template.stallId) || !template.enabled || template.status !== "READY" || !stockLot || stockLot.catalog && stockLot.catalog.stock.length >= 16 || !restock.buffers().some((buffer) => buffer.stallId === template.stallId && buffer.owner === template.owner && buffer.status === "STORED" && buffer.count > 0)) continue;
         try {
           if (platform.listingShelves) void platform.listingShelves.withStockReady(template.stallId, () => {
             if (bank.isMaintenance() || !services.gateway.ready) throw Error("Restock paused");

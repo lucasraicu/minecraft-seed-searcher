@@ -175,6 +175,17 @@ describe('Vendor Milestones 11 & 16 Full Lifecycle & Retry Tests', () => {
     return { companion, fakePlatform };
   }
 
+  it('accepts the verified server VCMC message with isolated properties and rejects entity sends',()=>{
+    const {companion}=setupFullBridge(),player=createTestPlayer('vc-1','Voice');
+    const message=JSON.stringify({version:1,player:player.id,status:'verified'});
+    dispatchScriptEvent('economy:voice_linked',message,player,'Entity');
+    assert.equal(sentEvents.filter(e=>e.id==='ba:grant').length,0);
+    dispatchScriptEvent('economy:voice_linked',message);
+    assert.equal(sentEvents.filter(e=>e.id==='ba:grant').length,1);
+    dispatchScriptEvent('ba:completed',JSON.stringify({id:'server_milestones:loud_and_clear',tab:'server_milestones',frame:'task',playerId:player.id,player:player.name}));
+    assert.ok(companion.isMilestoneConfirmed(player,'server_milestones:loud_and_clear'));
+  });
+
   describe('Milestone #11: Don\'t Blink (Stalker eye-contact retreat) Lifecycle', () => {
     it('executes full happy path: durable pending -> live event -> ba.grant -> ba:completed -> local persistence -> pending clear', () => {
       const { companion } = setupFullBridge();
@@ -195,13 +206,13 @@ describe('Vendor Milestones 11 & 16 Full Lifecycle & Retry Tests', () => {
         timestamp: Date.now(),
       };
 
-      // 1. Producer durably records pending proof on player BEFORE event dispatch
-      player.setDynamicProperty(STALKER_EYE_CONTACT_PENDING_PROP, JSON.stringify(proofPayload));
-      assert.ok(player.getDynamicProperty(STALKER_EYE_CONTACT_PENDING_PROP), 'Producer pending proof must be set');
-
-      // 2. Producer dispatches server script event
-      sentEvents = [];
-      dispatchScriptEvent(STALKER_EYE_CONTACT_EVENT_ID, JSON.stringify(proofPayload));
+      const outbox=new Map([[STALKER_EYE_CONTACT_PENDING_PROP,JSON.stringify(proofPayload)]]);
+      const message=outbox.get(STALKER_EYE_CONTACT_PENDING_PROP)!;
+      dispatchScriptEvent(STALKER_EYE_CONTACT_EVENT_ID,message,player,'Entity');
+      assert.equal(player.getDynamicProperty(STALKER_EYE_CONTACT_PENDING_PROP),undefined);
+      assert.equal(sentEvents.filter(e=>e.id==='ba:grant').length,0);
+      sentEvents=[];
+      dispatchScriptEvent(STALKER_EYE_CONTACT_EVENT_ID,message);
 
       // 3. Companion verifier verifies against pending proof -> sends ba:grant
       const grants = sentEvents.filter((e) => e.id === 'ba:grant');
@@ -234,6 +245,9 @@ describe('Vendor Milestones 11 & 16 Full Lifecycle & Retry Tests', () => {
       const confirmedJson = player.getDynamicProperty(CONFIRMED_MILESTONES_PROPERTY);
       assert.ok(typeof confirmedJson === 'string' && confirmedJson.includes('dont_blink'));
 
+      const ack=sentEvents.filter(e=>e.id==='economy:stalker_eye_contact_ack');
+      assert.equal(ack.length,1);
+      assert.deepEqual(JSON.parse(ack[0].message),{playerId:player.id,encounterId});
       // 7. Stalker pending DP is CLEARED after durable confirmation
       assert.strictEqual(
         player.getDynamicProperty(STALKER_EYE_CONTACT_PENDING_PROP),
@@ -711,8 +725,10 @@ describe('Vendor Milestones 11 & 16 Full Lifecycle & Retry Tests', () => {
         provenReleasePhase: 'spawn_item_triggered',
       };
 
-      // 1. Producer records pending release DP on player
-      player.setDynamicProperty(GRAVE_KEY_RELEASE_PENDING_PROP, JSON.stringify(proofPayload));
+      const producer=new Map([[GRAVE_KEY_RELEASE_PENDING_PROP,JSON.stringify(proofPayload)]]);
+      dispatchScriptEvent(GRAVE_KEY_RELEASED_EVENT_ID,producer.get(GRAVE_KEY_RELEASE_PENDING_PROP)!,player,'Entity');
+      assert.equal(player.getDynamicProperty(GRAVE_KEY_RELEASE_PENDING_PROP),undefined);
+      assert.equal(sentEvents.filter(e=>e.id==='ba:grant').length,0);
 
       // Simulate grave.js ACK listener behavior:
       (system as any).afterEvents.scriptEventReceive.subscribe((e: any) => {
@@ -728,7 +744,7 @@ describe('Vendor Milestones 11 & 16 Full Lifecycle & Retry Tests', () => {
             const ackEncounterId = data?.encounterId;
             if (targetPlayerId === player.id && ackEncounterId === encounterId) {
               // Producer clears matching pending DP
-              player.setDynamicProperty(GRAVE_KEY_RELEASE_PENDING_PROP, undefined);
+              producer.delete(GRAVE_KEY_RELEASE_PENDING_PROP);
             }
           } catch {}
         }
@@ -775,6 +791,7 @@ describe('Vendor Milestones 11 & 16 Full Lifecycle & Retry Tests', () => {
         encounterId,
       });
 
+      assert.equal(producer.size,0);
       // 8. Producer ACK subscriber processed the ACK and cleared the pending DP
       assert.strictEqual(
         player.getDynamicProperty(GRAVE_KEY_RELEASE_PENDING_PROP),

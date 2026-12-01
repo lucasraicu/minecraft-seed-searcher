@@ -6205,3 +6205,25 @@ function showHudNotice(player, text, priority = 'event', ticks = 80) {
 
 export { tickCave, startTreeRetreat, tickTreePeekEntity, TUNING }
 
+
+// Pending evidence belongs to Stalkers. Economy receives a server event and
+// acknowledges the encounter only after the player's milestone is durable.
+system.runInterval(()=>{
+  for(const player of world.getAllPlayers()){
+    try{
+      const raw=player.getDynamicProperty("economy:stalker_eye_contact_pending");
+      if(typeof raw==="string"&&raw.length<=1024)
+        system.sendScriptEvent("economy:stalker_eye_contact_retreat",raw);
+    }catch{ /* Keep the outbox for the next retry if this player disconnects. */ }
+  }
+},200);
+system.afterEvents.scriptEventReceive.subscribe(event=>{
+  if(event.id!=="economy:stalker_eye_contact_ack"||event.sourceType!=="Server"||event.sourceEntity||event.sourceBlock)return;
+  try{
+    const ack=JSON.parse(event.message);
+    const player=world.getAllPlayers().find(p=>p.id===ack.playerId);
+    const raw=player?.getDynamicProperty("economy:stalker_eye_contact_pending");
+    if(typeof raw==="string"&&typeof ack.encounterId==="string"&&JSON.parse(raw).encounterId===ack.encounterId)
+      player.setDynamicProperty("economy:stalker_eye_contact_pending",undefined);
+  }catch{ /* Retain pending evidence for retry. */ }
+});

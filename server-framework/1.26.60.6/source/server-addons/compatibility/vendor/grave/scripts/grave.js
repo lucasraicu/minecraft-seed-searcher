@@ -73,6 +73,21 @@ function insideBank(dimension, location) {
     const { min, max } = zone.bounds;
     return location.x >= min.x && location.x < max.x + 1 && location.z >= min.z && location.z < max.z + 1 && location.y >= min.y && location.y <= max.y + 1;
 }
+// Bound each search to the 80 neighbors in a four-block radius. Never
+// replace an adjacent marker or overwrite an unverified block on fallback.
+function nearbyGraveSpace(dimension,origin) {
+    for(let radius=1;radius<=4;radius++){
+        for(let dx=-radius;dx<=radius;dx++)for(let dz=-radius;dz<=radius;dz++){
+            if(Math.max(Math.abs(dx),Math.abs(dz))!==radius)continue;
+            const point={x:origin.x+dx,y:origin.y,z:origin.z+dz};
+            try{
+                const block=dimension.getBlock(point);
+                if(block?.typeId==='minecraft:air'&&!insideBank(dimension,point)&&
+                    !dimension.getEntitiesAtBlockLocation(point).some(e=>e.typeId==='entity:grave_inventory'))return point;
+            }catch{ /* An unloaded neighbor cannot establish safe placement. */ }
+        }
+    }
+}
 function safeBankGraveLocation(dimension, location) {
     const zone = readBankZone(); if (invalidBankZone) return undefined; if (!zone || dimension.id !== zone.dimension) return location;
     const {min,max}=zone.bounds, cx=Math.floor((min.x+max.x)/2), cz=Math.floor((min.z+max.z)/2);
@@ -105,8 +120,8 @@ system.afterEvents.scriptEventReceive.subscribe(event => {
 });
 // A held grave still owns its real native inventory. No items are reconstructed.
 system.runInterval(() => {
-    const zone=readBankZone();if(!zone)return;
-    let dimension;try {dimension=world.getDimension(zone.dimension);}catch(_){return;}
+    for(const id of ['minecraft:overworld','minecraft:nether','minecraft:the_end']){
+    let dimension;try {dimension=world.getDimension(id);}catch(_){continue;}
     for(const grave of dimension.getEntities({type:'entity:grave_inventory'})) {
         if(!grave.getDynamicProperty('bank_placement_pending'))continue;
         try {
@@ -116,7 +131,7 @@ system.runInterval(() => {
             const ownMarker=sameTarget && !insideBank(dimension,p) && b?.typeId===graves[grave.getProperty('grave:model')] &&
                 dimension.getEntitiesAtBlockLocation(p).filter(e=>e.typeId==='entity:grave_inventory').every(e=>e.id===grave.id);
             if(ownMarker) {b.setPermutation(b.permutation.withState('block:destructible',1));grave.setDynamicProperty('bank_placement_pending',undefined);grave.setDynamicProperty('bank_placement_target',undefined);continue;}
-            const target=safeBankGraveLocation(dimension,p);if(!target)continue;
+            const target=insideBank(dimension,p)?safeBankGraveLocation(dimension,p):nearbyGraveSpace(dimension,p);if(!target)continue;
             grave.setDynamicProperty('bank_placement_target',target);
             grave.setDynamicProperty('coords',target);grave.teleport(target,{dimension});
             try { const record=navigationRecords().get(grave.id);if(record)rememberGrave(grave,record.owner); } catch {}
@@ -127,6 +142,7 @@ system.runInterval(() => {
             grave.setDynamicProperty('bank_placement_pending',undefined);
             grave.setDynamicProperty('bank_placement_target',undefined);
         }catch(_){/* Keep real contents held for the next bounded attempt. */}
+    }
     }
 },20);
 
@@ -300,6 +316,10 @@ function reloadAndRetryPendingRelease(player) {
         } catch (_) {}
     }
 }
+
+system.runInterval(() => {
+    for (const player of world.getAllPlayers()) reloadAndRetryPendingRelease(player);
+}, 200);
 
 world.afterEvents.playerSpawn.subscribe(({ player }) => {
     try{arenaRespawns.afterSpawn(player);}catch(error){console.warn('[Grave] Arena return held: '+String(error));}
@@ -780,44 +800,29 @@ world.afterEvents.entityDie.subscribe(e => {
             const arenaDeath=arenaRespawns.beforeDeath(entity);
             let { x, y, z } = entity.location
             x = Math.floor(x) + 0.5; y = (dimension?.id === 'minecraft:the_end') ? Math.max(Math.floor(y), 1) : Math.floor(y); z = Math.floor(z) + 0.5
-            let block = dimension.getBlock({ x, y, z })
+            let block;try {block=dimension.getBlock({x,y,z});}catch { /* Unloaded primary position. */ }
             if (dimension.id === 'minecraft:the_end') {
                 dimension.runCommand(`fill ${x + 1} 0 ${z + 1} ${x - 1} 0 ${z - 1} minecraft:end_stone`)
             }
             let setLocation = { x, y, z }
-            if (graves.includes(block.typeId) || block.typeId === 'minecraft:end_portal_frame') {
-                function newLocation({ x, y, z }) {
-                    const locations = [{ x: x + 1, y, z }, { x: x - 1, y, z }, { x, y, z: z + 1 }, { x, y, z: z - 1 }, { x: x + 1, y, z: z + 1 }, { x: x - 1, y, z: z - 1 }, { x: x - 1, y, z: z + 1 }, { x: x + 1, y, z: z - 1 }]
-                    const graveFounds = []
-                    let notFound = true
-
-                    for (const { x, y, z } of locations) {
-                        const isGrave = dimension.getBlock({ x, y, z }).typeId
-                        if (!graves.includes(isGrave) && isGrave != 'minecraft:end_portal_frame') {
-                            setLocation = { x, y, z }
-                            notFound = false
-                            break
-                        }
-                        else { graveFounds.push({ x, y, z }) }
-                    }
-                    if (notFound) {
-                        newLocation(graveFounds[Math.floor(Math.random() * graveFounds.length)])
-                    }
-                }
-                newLocation({ x, y, z })
-            }
-            else if (!insideBank(dimension, setLocation) && (block.typeId === 'minecraft:lava' || block.typeId === 'minecraft:flowing_lava')) {
-                entity.runCommand(`fill ~1 ~1 ~1 ~-1 ~-1 ~-1 magma replace lava`)
-                entity.runCommand(`fill ~1 ~1 ~1 ~-1 ~-1 ~-1 magma replace flowing_lava`)
-            }
             let bankPlacementPending = false
+            if (!block || graves.includes(block.typeId) || block.typeId === 'minecraft:end_portal_frame') {
+                const nearby=nearbyGraveSpace(dimension,setLocation)
+                if(nearby)setLocation=nearby
+                else bankPlacementPending=true
+            } else if (!insideBank(dimension, setLocation) && (block.typeId === 'minecraft:lava' || block.typeId === 'minecraft:flowing_lava')) {
+                entity.runCommand(`fill ~1 ~1 ~1 ~-1 ~-1 ~-1 magma replace lava`)
+            }
             if (insideBank(dimension, setLocation)) {
                 const safe = safeBankGraveLocation(dimension, setLocation)
-                if (safe) setLocation = safe
+                if (safe) {setLocation = safe;bankPlacementPending=false;}
                 else bankPlacementPending = true
             }
             x = setLocation.x; y = setLocation.y; z = setLocation.z;
-            block = dimension.getBlock(setLocation)
+            if(!bankPlacementPending){
+                try {block=dimension.getBlock(setLocation);}catch {block=undefined;}
+                if(!block)bankPlacementPending=true
+            }
 
             const inventory = entity.getComponent("inventory").container
             protectPlayerGraveKeys(entity)
@@ -861,8 +866,7 @@ world.afterEvents.entityDie.subscribe(e => {
                 i++
             }
             // Retain empty graves so their owner label and protection survive.
-            const permutation = block.permutation
-            if (!bankPlacementPending) block.setPermutation(permutation.withState("minecraft:cardinal_direction", ["north", "south", "west", "east"][Math.floor(Math.random() * 4)]).withState("block:destructible", 1))
+            if (!bankPlacementPending) block.setPermutation(block.permutation.withState("minecraft:cardinal_direction", ["north", "south", "west", "east"][Math.floor(Math.random() * 4)]).withState("block:destructible", 1))
 
             {
                 // Empty graves also need a key so their owner can remove them.

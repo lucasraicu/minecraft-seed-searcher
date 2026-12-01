@@ -41,7 +41,7 @@ result if its image belongs to any registered profile:
 
 These runners still read `runtime/IMAGE.json` and the legacy paths, so they only run on
 the legacy machine until they are moved over:
-- `competitive-survival-2026-10-28`: `integrated_native.py`, `auction_native.py`,
+- `competitive-survival-2026-10-28`: `auction_native.py`,
   `release_native.py`, `map_native_capability.py`, `setup_usability_install.py`,
   `install_reviewed_candidate.py`, `admin_block_edit_install.py`
 - `multiplayer-readiness-2026-11-30`: `native_check.py`, `town_check.py`

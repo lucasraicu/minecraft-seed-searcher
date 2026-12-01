@@ -21,6 +21,11 @@ class AuctionQualificationTests(unittest.TestCase):
         self.patcher.stop();self.tmp.cleanup()
     def test_exact_native_source_and_receipts_pass(self):
         module.verify(self.certificate)
+    def test_unknown_image_profile_cannot_certify_even_a_passing_pair(self):
+        certificate=copy.deepcopy(self.certificate)
+        certificate.update(nativeProfile='unregistered-host',imageId='sha256:'+'0'*64)
+        with self.assertRaisesRegex(ValueError,'Unregistered auction image'):
+            module.verify(certificate)
     def test_changed_catalog_and_storage_fail(self):
         for suffix in ['/auction_calendar.ts','/storage.ts']:
             candidate=next(name for name in self.certificate['inputs'] if name.endswith(suffix))

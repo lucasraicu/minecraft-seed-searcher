@@ -219,6 +219,7 @@ function loadMainJsInVm(customSandbox = {}) {
 	let nextRunId = 1;
 
 	const mockSystem = {
+		afterEvents: {scriptEventReceive: dummySub},
 		currentTick: 100,
 		run: (fn) => fn(),
 		runTimeout: (fn, ticks) => {
@@ -1210,4 +1211,19 @@ describe("Milestone 11 ('Don't Blink') Eye-Contact Retreat Producer Tests", () =
 			assert.strictEqual(getStalkerEyeContactPending(player), null);
 		});
 	});
+});
+
+it('the Stalkers outbox retries online and clears only the matching server acknowledgement',()=>{
+ let ack,retry,raw=JSON.stringify({encounterId:'encounter-7'});const sent=[];
+ const player={id:'p',getDynamicProperty:()=>raw,setDynamicProperty:(_,value)=>{raw=value;}};
+ loadMainJsInVm({world:{getAllPlayers:()=>[player]},system:{
+  runInterval:(fn,interval)=>{if(interval===200)retry=fn;return 1;},
+  sendScriptEvent:(id,message)=>sent.push([id,message]),
+  afterEvents:{scriptEventReceive:{subscribe:handler=>{ack=handler;}}}
+ }});
+ retry();assert.deepEqual(sent,[['economy:stalker_eye_contact_retreat',raw]]);
+ const event={id:'economy:stalker_eye_contact_ack',message:JSON.stringify({playerId:'p',encounterId:'encounter-7'}),sourceType:'Server'};
+ ack({...event,sourceEntity:player});assert.ok(raw);
+ ack({...event,message:JSON.stringify({playerId:'p',encounterId:'stale'})});assert.ok(raw);
+ ack(event);assert.equal(raw,undefined);retry();assert.equal(sent.length,1);
 });

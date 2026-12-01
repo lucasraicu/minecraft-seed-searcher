@@ -1,8 +1,8 @@
 // src/main.ts
-import { system as system40, world as world50 } from "@minecraft/server";
+import { system as system41, world as world51 } from "@minecraft/server";
 
 // src/gameplay/civic_board_labels.ts
-import { world as world17, system as system13, TextPrimitive } from "@minecraft/server";
+import { world as world16, system as system12, TextPrimitive } from "@minecraft/server";
 
 // src/runtime/civic_zones.ts
 import { world, system, ScriptEventSource } from "@minecraft/server";
@@ -464,10 +464,10 @@ function bountyTime(epoch) {
   return `${date.dateKey} ${String(date.hour).padStart(2, "0")}:${String(date.minute).padStart(2, "0")} Chicago`;
 }
 function bountyRow(bounty, now2, wanted, mode) {
-  const deadlines = [...bounty.civic > 0 ? [bounty.civicExpiry] : [], ...bounty.contributions.map((row) => row.expires)], active3 = deadlines.filter((expiry) => expiry > now2), reward = (bounty.civicExpiry > now2 ? bounty.civic : 0) + bounty.contributions.filter((row) => row.expires > now2).reduce((sum, row) => sum + row.amount, 0);
+  const deadlines = [...bounty.civic > 0 ? [bounty.civicExpiry] : [], ...bounty.contributions.map((row) => row.expires)], active2 = deadlines.filter((expiry) => expiry > now2), reward = (bounty.civicExpiry > now2 ? bounty.civic : 0) + bounty.contributions.filter((row) => row.expires > now2).reduce((sum, row) => sum + row.amount, 0);
   const paused = mode === 2 ? eveningWindow(now2).huntPaused : isBountyGracePeriod(now2);
   return `${reward} coins \xB7 ${!wanted ? "Resolving" : paused ? "Hunting paused" : "Active"}
-${active3.length ? `Next expiry: ${bountyTime(Math.min(...active3))}` : "Settlement pending"}`;
+${active2.length ? `Next expiry: ${bountyTime(Math.min(...active2))}` : "Settlement pending"}`;
 }
 function bountyDetails(bounty) {
   return `Funded civic reward: ${bounty.civic} coins${bounty.civic ? ` \xB7 expiry ${bountyTime(bounty.civicExpiry)} \xB7 recorded ${bounty.civicTermsVersion === 2 ? "competitive" : "original"} terms` : ""}
@@ -534,9 +534,9 @@ function crownDayAt(firstDate, now2) {
   for (let day = 1; day <= 24; day++) if (shiftDateKey(firstDate, day - 1) === key4) return day;
   return null;
 }
-function crownMinimumBid(current) {
-  if (!Number.isSafeInteger(current) || current < 0) throw new Error("Invalid current auction bid");
-  const result = current === 0 ? 10 : current + Math.max(2, Math.ceil(current / 20));
+function crownMinimumBid(current2) {
+  if (!Number.isSafeInteger(current2) || current2 < 0) throw new Error("Invalid current auction bid");
+  const result = current2 === 0 ? 10 : current2 + Math.max(2, Math.ceil(current2 / 20));
   if (!Number.isSafeInteger(result)) throw new Error("Auction bid overflow");
   return result;
 }
@@ -686,6 +686,37 @@ function isPlayerInProximity(player, location2, maxDistance = 8) {
   }
 }
 
+// src/gameplay/item_icons.generated.ts
+var ITEM_DIRECT = new Set("acacia_chest_boat acacia_hanging_sign amethyst_shard angler_pottery_sherd apple archer_pottery_sherd armadillo_scute armor_stand arms_up_pottery_sherd arrow bamboo bamboo_chest_raft bamboo_door bamboo_hanging_sign bamboo_raft bamboo_sign beetroot beetroot_soup birch_chest_boat birch_hanging_sign black_cushion blade_pottery_sherd blaze_powder blaze_rod blue_cushion blue_egg bolt_armor_trim_smithing_template bone bordure_indented_banner_pattern bowl bread breeze_rod brewer_pottery_sherd brewing_stand brick brown_cushion brown_egg brush bundle burn_pottery_sherd bush cake campfire carrot carrot_on_a_stick cauldron chainmail_boots chainmail_chestplate chainmail_helmet chainmail_leggings charcoal cherry_boat cherry_chest_boat cherry_door cherry_hanging_sign cherry_sign chorus_fruit clay_ball coal coast_armor_trim_smithing_template comparator cookie copper_axe copper_boots copper_chain copper_chestplate copper_door copper_helmet copper_hoe copper_horse_armor copper_ingot copper_lantern copper_leggings copper_nugget copper_pickaxe copper_shovel copper_sword creeper_banner_pattern crimson_door crimson_hanging_sign cyan_cushion danger_pottery_sherd dark_oak_chest_boat dark_oak_hanging_sign diamond diamond_axe diamond_boots diamond_chestplate diamond_helmet diamond_hoe diamond_horse_armor diamond_leggings diamond_pickaxe diamond_shovel diamond_sword disc_fragment_5 dried_kelp dune_armor_trim_smithing_template echo_shard egg elytra emerald end_crystal ender_eye ender_pearl experience_bottle explorer_pottery_sherd exposed_copper_chain exposed_copper_door exposed_copper_lantern eye_armor_trim_smithing_template feather field_masoned_banner_pattern firefly_bush flint flint_and_steel flow_armor_trim_smithing_template flow_banner_pattern flow_pottery_sherd flower_banner_pattern flower_pot friend_pottery_sherd ghast_tear globe_banner_pattern glow_berries glowstone_dust goat_horn gold_ingot gold_nugget gray_cushion green_cushion gunpowder guster_banner_pattern guster_pottery_sherd hanging_roots heart_pottery_sherd heartbreak_pottery_sherd honey_bottle honeycomb hopper host_armor_trim_smithing_template howl_pottery_sherd iron_axe iron_boots iron_chestplate iron_helmet iron_hoe iron_horse_armor iron_ingot iron_leggings iron_nugget iron_pickaxe iron_shovel iron_sword jungle_chest_boat jungle_hanging_sign kelp lantern lead leaf_litter leather leather_boots leather_chestplate leather_helmet leather_horse_armor leather_leggings lever light_block_0 light_block_1 light_block_10 light_block_11 light_block_12 light_block_13 light_block_14 light_block_15 light_block_2 light_block_3 light_block_4 light_block_5 light_block_6 light_block_7 light_block_8 light_block_9 light_blue_cushion light_gray_cushion lime_cushion mace magenta_cushion magma_cream mangrove_boat mangrove_chest_boat mangrove_door mangrove_hanging_sign mangrove_propagule mangrove_sign miner_pottery_sherd mojang_banner_pattern mourner_pottery_sherd mushroom_stew music_disc_bounce music_disc_creator music_disc_creator_music_box music_disc_lava_chicken music_disc_precipice music_disc_relic music_disc_tears name_tag nether_sprouts nether_star nether_wart netherbrick netherite_axe netherite_boots netherite_chestplate netherite_helmet netherite_hoe netherite_horse_armor netherite_ingot netherite_leggings netherite_pickaxe netherite_scrap netherite_shovel netherite_sword netherite_upgrade_smithing_template oak_chest_boat oak_hanging_sign ominous_bottle ominous_trial_key orange_cushion oxidized_copper_chain oxidized_copper_door oxidized_copper_lantern painting pale_oak_boat pale_oak_chest_boat pale_oak_door pale_oak_hanging_sign pale_oak_sign paper phantom_membrane piglin_banner_pattern pink_cushion pink_petals pitcher_pod plenty_pottery_sherd poplar_boat poplar_chest_boat poplar_door poplar_hanging_sign poplar_sign potato prismarine_crystals prismarine_shard prize_pottery_sherd pumpkin_pie purple_cushion quartz rabbit_foot rabbit_hide rabbit_stew raiser_armor_trim_smithing_template raw_copper raw_gold raw_iron red_cushion repeater resin_brick resin_clump rib_armor_trim_smithing_template rotten_flesh saddle scrape_pottery_sherd sea_pickle sentry_armor_trim_smithing_template shaper_armor_trim_smithing_template sheaf_pottery_sherd shears shelter_pottery_sherd shulker_shell silence_armor_trim_smithing_template skull_banner_pattern skull_pottery_sherd sniffer_egg snort_pottery_sherd snout_armor_trim_smithing_template snowball soul_campfire soul_lantern spider_eye spire_armor_trim_smithing_template spruce_chest_boat spruce_hanging_sign spyglass stick stone_axe stone_hoe stone_pickaxe stone_shovel stone_sword straw_bed string sugar suspicious_stew sweet_berries tide_armor_trim_smithing_template torchflower_seeds trial_key trident turtle_egg turtle_helmet vex_armor_trim_smithing_template ward_armor_trim_smithing_template warped_door warped_fungus_on_a_stick warped_hanging_sign wayfinder_armor_trim_smithing_template weathered_copper_chain weathered_copper_door weathered_copper_lantern wheat white_cushion wild_armor_trim_smithing_template wildflowers wind_charge wolf_armor yellow_cushion".split(" "));
+var BLOCK_DIRECT = new Set("acacia_shelf acacia_trapdoor amethyst_block amethyst_cluster azalea_leaves bamboo_block bamboo_fence bamboo_fence_gate bamboo_mosaic bamboo_planks bamboo_shelf bamboo_trapdoor barrier bedrock birch_shelf birch_trapdoor blackstone blue_ice bookshelf budding_amethyst cactus_flower calcite cherry_leaves cherry_planks cherry_sapling cherry_shelf cherry_trapdoor chiseled_cinnabar chiseled_copper chiseled_nether_bricks chiseled_polished_blackstone chiseled_resin_bricks chiseled_sulfur chiseled_tuff chiseled_tuff_bricks chorus_flower chorus_plant cinnabar cinnabar_bricks clay coal_block coal_ore coarse_dirt cobblestone copper_bars copper_block copper_bulb copper_grate copper_ore copper_torch copper_trapdoor cracked_nether_bricks cracked_polished_blackstone_bricks crimson_fungus crimson_roots crimson_shelf crying_obsidian cut_copper dark_oak_shelf dark_oak_trapdoor deadbush diamond_block diamond_ore dirt dirt_with_roots dragon_egg dripstone_block emerald_block emerald_ore end_bricks end_rod end_stone exposed_chiseled_copper exposed_copper exposed_copper_bars exposed_copper_bulb exposed_copper_grate exposed_copper_trapdoor exposed_cut_copper exposed_lightning_rod gilded_blackstone glass glow_lichen glowstone gold_block gold_ore golden_dandelion gravel hardened_clay heavy_core ice iron_bars iron_block iron_ore iron_trapdoor jungle_shelf jungle_trapdoor ladder lapis_block lapis_ore large_amethyst_bud lightning_rod magma mangrove_planks mangrove_shelf mangrove_trapdoor medium_amethyst_bud mob_spawner moss_block mud mud_bricks nether_brick nether_gold_ore nether_wart_block netherite_block netherrack noteblock oak_shelf obsidian orange_poplar_leaves oxidized_chiseled_copper oxidized_copper oxidized_copper_bars oxidized_copper_bulb oxidized_copper_grate oxidized_copper_trapdoor oxidized_cut_copper oxidized_lightning_rod packed_mud pale_moss_block pale_oak_leaves pale_oak_planks pale_oak_sapling pale_oak_shelf pale_oak_trapdoor polished_blackstone polished_blackstone_bricks polished_cinnabar polished_sulfur polished_tuff poplar_planks poplar_sapling poplar_shelf poplar_trapdoor potent_sulfur prismarine_bricks purpur_block purpur_pillar quartz_bricks quartz_ore raw_copper_block raw_gold_block raw_iron_block red_nether_brick red_poplar_leaves red_sand red_shrub redstone_block redstone_ore resin_block resin_bricks sand sculk sculk_vein sea_lantern short_dry_grass shroomlight slime small_amethyst_bud smooth_basalt snow soul_sand soul_soil soul_torch sponge spruce_shelf spruce_trapdoor stone stripped_acacia_log stripped_bamboo_block stripped_birch_log stripped_dark_oak_log stripped_jungle_log stripped_oak_log stripped_spruce_log structure_block structure_void sulfur sulfur_bricks tall_dry_grass tinted_glass torchflower trapdoor tuff tuff_bricks warped_fungus warped_roots warped_shelf warped_wart_block weathered_chiseled_copper weathered_copper weathered_copper_bars weathered_copper_bulb weathered_copper_grate weathered_copper_trapdoor weathered_cut_copper weathered_lightning_rod web yellow_poplar_leaves".split(" "));
+var EXPLICIT_ICONS = { "acacia_boat": "textures/items/boat_acacia", "acacia_button": "textures/blocks/planks_acacia", "acacia_door": "textures/items/door_acacia", "acacia_fence": "textures/blocks/planks_acacia", "acacia_fence_gate": "textures/blocks/planks_acacia", "acacia_leaves": "textures/blocks/leaves_acacia_carried", "acacia_log": "textures/blocks/log_acacia", "acacia_planks": "textures/blocks/planks_acacia", "acacia_pressure_plate": "textures/blocks/planks_acacia", "acacia_sapling": "textures/blocks/sapling_acacia", "acacia_sign": "textures/items/sign_acacia", "acacia_slab": "textures/blocks/planks_acacia", "acacia_stairs": "textures/blocks/planks_acacia", "acacia_wood": "textures/blocks/log_acacia", "activator_rail": "textures/blocks/rail_activator", "allay_spawn_egg": "textures/items/spawn_eggs/spawn_egg_allay", "allium": "textures/blocks/flower_allium", "allow": "textures/blocks/build_allow", "ancient_debris": "textures/blocks/ancient_debris_side", "andesite": "textures/blocks/stone_andesite", "andesite_slab": "textures/blocks/stone_andesite", "andesite_stairs": "textures/blocks/stone_andesite", "andesite_wall": "textures/blocks/stone_andesite", "anvil": "textures/blocks/anvil_base", "armadillo_spawn_egg": "textures/items/spawn_eggs/spawn_egg_armadillo", "axolotl_bucket": "textures/items/bucket_axolotl", "axolotl_spawn_egg": "textures/items/spawn_eggs/spawn_egg_axolotl", "azalea": "textures/blocks/azalea_side", "azalea_leaves_flowered": "textures/blocks/azalea_leaves_flowers", "azure_bluet": "textures/blocks/flower_houstonia", "baked_potato": "textures/items/potato_baked", "bamboo_button": "textures/blocks/bamboo_planks", "bamboo_mosaic_slab": "textures/blocks/bamboo_mosaic", "bamboo_mosaic_stairs": "textures/blocks/bamboo_mosaic", "bamboo_pressure_plate": "textures/blocks/bamboo_planks", "bamboo_slab": "textures/blocks/bamboo_planks", "bamboo_stairs": "textures/blocks/bamboo_planks", "barrel": "textures/blocks/barrel_top", "basalt": "textures/blocks/basalt_side", "bat_spawn_egg": "textures/items/spawn_eggs/spawn_egg_bat", "beacon": "textures/blocks/glass", "bed": "textures/items/bed_white", "bee_nest": "textures/blocks/bee_nest_side", "bee_spawn_egg": "textures/items/spawn_eggs/spawn_egg_bee", "beef": "textures/items/beef_raw", "beehive": "textures/blocks/beehive_side", "beetroot_seeds": "textures/items/seeds_beetroot", "bell": "textures/items/villagebell", "big_dripleaf": "textures/blocks/big_dripleaf_stem", "birch_boat": "textures/items/boat_birch", "birch_button": "textures/blocks/planks_birch", "birch_door": "textures/items/door_birch", "birch_fence": "textures/blocks/planks_birch", "birch_fence_gate": "textures/blocks/planks_birch", "birch_leaves": "textures/blocks/leaves_birch_carried", "birch_log": "textures/blocks/log_birch", "birch_planks": "textures/blocks/planks_birch", "birch_pressure_plate": "textures/blocks/planks_birch", "birch_sapling": "textures/blocks/sapling_birch", "birch_sign": "textures/items/sign_birch", "birch_slab": "textures/blocks/planks_birch", "birch_stairs": "textures/blocks/planks_birch", "birch_wood": "textures/blocks/log_birch", "black_bundle": "textures/items/bundle_black", "black_candle": "textures/items/candles/black_candle", "black_carpet": "textures/blocks/wool_colored_black", "black_concrete": "textures/blocks/concrete_black", "black_concrete_powder": "textures/blocks/concrete_powder_black", "black_concrete_slab": "textures/blocks/concrete_black", "black_concrete_stairs": "textures/blocks/concrete_black", "black_dye": "textures/items/dye_powder_black", "black_glazed_terracotta": "textures/blocks/glazed_terracotta_black", "black_harness": "textures/items/harness/harness_black", "black_shulker_box": "textures/blocks/shulker_top_black", "black_stained_glass": "textures/blocks/glass_black", "black_stained_glass_pane": "textures/blocks/glass_black", "black_terracotta": "textures/blocks/hardened_clay_stained_black", "black_wool": "textures/blocks/wool_colored_black", "black_wool_slab": "textures/blocks/wool_colored_black", "black_wool_stairs": "textures/blocks/wool_colored_black", "blackstone_slab": "textures/blocks/blackstone", "blackstone_stairs": "textures/blocks/blackstone", "blackstone_wall": "textures/blocks/blackstone", "blast_furnace": "textures/blocks/blast_furnace_side", "blaze_spawn_egg": "textures/items/spawn_eggs/spawn_egg_blaze", "blue_bundle": "textures/items/bundle_blue", "blue_candle": "textures/items/candles/blue_candle", "blue_carpet": "textures/blocks/wool_colored_blue", "blue_concrete": "textures/blocks/concrete_blue", "blue_concrete_powder": "textures/blocks/concrete_powder_blue", "blue_concrete_slab": "textures/blocks/concrete_blue", "blue_concrete_stairs": "textures/blocks/concrete_blue", "blue_dye": "textures/items/dye_powder_blue", "blue_glazed_terracotta": "textures/blocks/glazed_terracotta_blue", "blue_harness": "textures/items/harness/harness_blue", "blue_orchid": "textures/blocks/flower_blue_orchid", "blue_shulker_box": "textures/blocks/shulker_top_blue", "blue_stained_glass": "textures/blocks/glass_blue", "blue_stained_glass_pane": "textures/blocks/glass_blue", "blue_terracotta": "textures/blocks/hardened_clay_stained_blue", "blue_wool": "textures/blocks/wool_colored_blue", "blue_wool_slab": "textures/blocks/wool_colored_blue", "blue_wool_stairs": "textures/blocks/wool_colored_blue", "bogged_spawn_egg": "textures/items/spawn_eggs/spawn_egg_bogged", "bone_block": "textures/blocks/bone_block_side", "bone_meal": "textures/items/dye_powder_white", "book": "textures/items/book_normal", "border_block": "textures/blocks/border", "bow": "textures/items/bow_standby", "brain_coral": "textures/blocks/coral_plant_pink", "brain_coral_block": "textures/blocks/coral_pink", "brain_coral_fan": "textures/blocks/coral_fan_pink", "breeze_spawn_egg": "textures/items/spawn_eggs/spawn_egg_breeze", "brick_block": "textures/blocks/brick", "brick_slab": "textures/blocks/brick", "brick_stairs": "textures/blocks/brick", "brick_wall": "textures/blocks/brick", "brown_bundle": "textures/items/bundle_brown", "brown_candle": "textures/items/candles/brown_candle", "brown_carpet": "textures/blocks/wool_colored_brown", "brown_concrete": "textures/blocks/concrete_brown", "brown_concrete_powder": "textures/blocks/concrete_powder_brown", "brown_concrete_slab": "textures/blocks/concrete_brown", "brown_concrete_stairs": "textures/blocks/concrete_brown", "brown_dye": "textures/items/dye_powder_brown", "brown_glazed_terracotta": "textures/blocks/glazed_terracotta_brown", "brown_harness": "textures/items/harness/harness_brown", "brown_mushroom": "textures/blocks/mushroom_brown", "brown_mushroom_block": "textures/blocks/mushroom_block_inside", "brown_shulker_box": "textures/blocks/shulker_top_brown", "brown_stained_glass": "textures/blocks/glass_brown", "brown_stained_glass_pane": "textures/blocks/glass_brown", "brown_terracotta": "textures/blocks/hardened_clay_stained_brown", "brown_wool": "textures/blocks/wool_colored_brown", "brown_wool_slab": "textures/blocks/wool_colored_brown", "brown_wool_stairs": "textures/blocks/wool_colored_brown", "bubble_coral": "textures/blocks/coral_plant_purple", "bubble_coral_block": "textures/blocks/coral_purple", "bubble_coral_fan": "textures/blocks/coral_fan_purple", "bucket": "textures/items/bucket_empty", "cactus": "textures/blocks/cactus_side", "calibrated_sculk_sensor": "textures/blocks/sculk_sensor_tendril_active", "camel_husk_spawn_egg": "textures/items/spawn_eggs/spawn_egg_camel_husk", "camel_spawn_egg": "textures/items/spawn_eggs/spawn_egg_camel", "candle": "textures/items/candles/candle", "cartography_table": "textures/blocks/cartography_table_side3", "carved_pumpkin": "textures/blocks/pumpkin_side", "cat_spawn_egg": "textures/items/spawn_eggs/spawn_egg_cat", "cave_spider_spawn_egg": "textures/items/spawn_eggs/spawn_egg_cave_spider", "chain_command_block": "textures/blocks/chain_command_block_front_mipmap", "cherry_button": "textures/blocks/cherry_planks", "cherry_fence": "textures/blocks/cherry_planks", "cherry_fence_gate": "textures/blocks/cherry_planks", "cherry_log": "textures/blocks/cherry_log_side", "cherry_pressure_plate": "textures/blocks/cherry_planks", "cherry_slab": "textures/blocks/cherry_planks", "cherry_stairs": "textures/blocks/cherry_planks", "cherry_wood": "textures/blocks/cherry_log_side", "chest": "textures/blocks/chest_side", "chest_minecart": "textures/items/minecart_chest", "chicken": "textures/items/chicken_raw", "chicken_spawn_egg": "textures/items/spawn_eggs/spawn_egg_chicken", "chipped_anvil": "textures/blocks/anvil_base", "chiseled_bookshelf": "textures/blocks/chiseled_bookshelf_empty", "chiseled_deepslate": "textures/blocks/deepslate/chiseled_deepslate", "chiseled_quartz_block": "textures/blocks/quartz_block_chiseled", "chiseled_red_sandstone": "textures/blocks/red_sandstone_carved", "chiseled_sandstone": "textures/blocks/sandstone_carved", "chiseled_stone_bricks": "textures/blocks/stonebrick_carved", "cinnabar_brick_slab": "textures/blocks/cinnabar_bricks", "cinnabar_brick_stairs": "textures/blocks/cinnabar_bricks", "cinnabar_brick_wall": "textures/blocks/cinnabar_bricks", "cinnabar_slab": "textures/blocks/cinnabar", "cinnabar_stairs": "textures/blocks/cinnabar", "cinnabar_wall": "textures/blocks/cinnabar", "clock": "textures/items/clock_item", "closed_eyeblossom": "textures/blocks/eyeblossom_dormant", "cobbled_deepslate": "textures/blocks/deepslate/cobbled_deepslate", "cobbled_deepslate_slab": "textures/blocks/deepslate/cobbled_deepslate", "cobbled_deepslate_stairs": "textures/blocks/deepslate/cobbled_deepslate", "cobbled_deepslate_wall": "textures/blocks/deepslate/cobbled_deepslate", "cobblestone_slab": "textures/blocks/cobblestone", "cobblestone_wall": "textures/blocks/cobblestone", "cocoa_beans": "textures/items/dye_powder_brown", "cod_bucket": "textures/items/bucket_cod", "cod_spawn_egg": "textures/items/spawn_eggs/spawn_egg_cod", "command_block": "textures/blocks/command_block_front_mipmap", "command_block_minecart": "textures/items/minecart_command_block", "compass": "textures/items/compass_item", "composter": "textures/blocks/composter_side", "conduit": "textures/blocks/conduit_base", "cooked_beef": "textures/items/beef_cooked", "cooked_chicken": "textures/items/chicken_cooked", "cooked_mutton": "textures/items/mutton_cooked", "cooked_porkchop": "textures/items/porkchop_cooked", "cooked_rabbit": "textures/items/rabbit_cooked", "cooked_salmon": "textures/items/fish_salmon_cooked", "copper_chest": "textures/blocks/copper_chest_inventory_side", "copper_golem_spawn_egg": "textures/items/spawn_eggs/spawn_egg_copper_golem", "copper_golem_statue": "textures/blocks/copper_block", "copper_nautilus_armor": "textures/items/nautilus_armor/copper_nautilus_armor", "copper_spear": "textures/items/spear/copper_spear", "cornflower": "textures/blocks/flower_cornflower", "cow_spawn_egg": "textures/items/spawn_eggs/spawn_egg_cow", "cracked_deepslate_bricks": "textures/blocks/deepslate/cracked_deepslate_bricks", "cracked_deepslate_tiles": "textures/blocks/deepslate/cracked_deepslate_tiles", "cracked_stone_bricks": "textures/blocks/stonebrick_cracked", "crafter": "textures/blocks/crafter_north", "crafting_table": "textures/blocks/crafting_table_front", "creaking_heart": "textures/blocks/creaking_heart_side_inactive", "creaking_spawn_egg": "textures/items/spawn_eggs/spawn_egg_creaking", "creeper_head": "textures/blocks/soul_sand", "creeper_spawn_egg": "textures/items/spawn_eggs/spawn_egg_creeper", "crimson_button": "textures/blocks/huge_fungus/crimson_planks", "crimson_fence": "textures/blocks/huge_fungus/crimson_planks", "crimson_fence_gate": "textures/blocks/huge_fungus/crimson_planks", "crimson_hyphae": "textures/blocks/huge_fungus/crimson_log_side", "crimson_nylium": "textures/blocks/crimson_nylium_side", "crimson_planks": "textures/blocks/huge_fungus/crimson_planks", "crimson_pressure_plate": "textures/blocks/huge_fungus/crimson_planks", "crimson_sign": "textures/items/sign_crimson", "crimson_slab": "textures/blocks/huge_fungus/crimson_planks", "crimson_stairs": "textures/blocks/huge_fungus/crimson_planks", "crimson_stem": "textures/blocks/huge_fungus/crimson_log_side", "crimson_trapdoor": "textures/blocks/huge_fungus/crimson_trapdoor", "crossbow": "textures/items/crossbow_standby", "cut_copper_slab": "textures/blocks/cut_copper", "cut_copper_stairs": "textures/blocks/cut_copper", "cut_red_sandstone": "textures/blocks/red_sandstone_smooth", "cut_red_sandstone_slab": "textures/blocks/red_sandstone_smooth", "cut_sandstone": "textures/blocks/sandstone_smooth", "cut_sandstone_slab": "textures/blocks/sandstone_smooth", "cyan_bundle": "textures/items/bundle_cyan", "cyan_candle": "textures/items/candles/cyan_candle", "cyan_carpet": "textures/blocks/wool_colored_cyan", "cyan_concrete": "textures/blocks/concrete_cyan", "cyan_concrete_powder": "textures/blocks/concrete_powder_cyan", "cyan_concrete_slab": "textures/blocks/concrete_cyan", "cyan_concrete_stairs": "textures/blocks/concrete_cyan", "cyan_dye": "textures/items/dye_powder_cyan", "cyan_glazed_terracotta": "textures/blocks/glazed_terracotta_cyan", "cyan_harness": "textures/items/harness/harness_cyan", "cyan_shulker_box": "textures/blocks/shulker_top_cyan", "cyan_stained_glass": "textures/blocks/glass_cyan", "cyan_stained_glass_pane": "textures/blocks/glass_cyan", "cyan_terracotta": "textures/blocks/hardened_clay_stained_cyan", "cyan_wool": "textures/blocks/wool_colored_cyan", "cyan_wool_slab": "textures/blocks/wool_colored_cyan", "cyan_wool_stairs": "textures/blocks/wool_colored_cyan", "damaged_anvil": "textures/blocks/anvil_base", "dandelion": "textures/blocks/flower_dandelion", "dark_oak_boat": "textures/items/boat_darkoak", "dark_oak_button": "textures/blocks/planks_big_oak", "dark_oak_door": "textures/items/door_dark_oak", "dark_oak_fence": "textures/blocks/planks_big_oak", "dark_oak_fence_gate": "textures/blocks/planks_big_oak", "dark_oak_leaves": "textures/blocks/leaves_big_oak_carried", "dark_oak_log": "textures/blocks/log_big_oak", "dark_oak_planks": "textures/blocks/planks_big_oak", "dark_oak_pressure_plate": "textures/blocks/planks_big_oak", "dark_oak_sapling": "textures/blocks/sapling_roofed_oak", "dark_oak_sign": "textures/items/sign_darkoak", "dark_oak_slab": "textures/blocks/planks_big_oak", "dark_oak_stairs": "textures/blocks/planks_big_oak", "dark_oak_wood": "textures/blocks/log_big_oak", "dark_prismarine": "textures/blocks/prismarine_dark", "dark_prismarine_slab": "textures/blocks/prismarine_dark", "dark_prismarine_stairs": "textures/blocks/prismarine_dark", "daylight_detector": "textures/blocks/daylight_detector_side", "dead_brain_coral": "textures/blocks/coral_plant_pink_dead", "dead_brain_coral_block": "textures/blocks/coral_pink_dead", "dead_brain_coral_fan": "textures/blocks/coral_fan_pink_dead", "dead_bubble_coral": "textures/blocks/coral_plant_purple_dead", "dead_bubble_coral_block": "textures/blocks/coral_purple_dead", "dead_bubble_coral_fan": "textures/blocks/coral_fan_purple_dead", "dead_fire_coral": "textures/blocks/coral_plant_red_dead", "dead_fire_coral_block": "textures/blocks/coral_red_dead", "dead_fire_coral_fan": "textures/blocks/coral_fan_red_dead", "dead_horn_coral": "textures/blocks/coral_plant_yellow_dead", "dead_horn_coral_block": "textures/blocks/coral_yellow_dead", "dead_horn_coral_fan": "textures/blocks/coral_fan_yellow_dead", "dead_tube_coral": "textures/blocks/coral_plant_blue_dead", "dead_tube_coral_block": "textures/blocks/coral_blue_dead", "dead_tube_coral_fan": "textures/blocks/coral_fan_blue_dead", "decorated_pot": "textures/blocks/decorated_pot_side", "deepslate": "textures/blocks/deepslate/deepslate", "deepslate_brick_slab": "textures/blocks/deepslate/deepslate_bricks", "deepslate_brick_stairs": "textures/blocks/deepslate/deepslate_bricks", "deepslate_brick_wall": "textures/blocks/deepslate/deepslate_bricks", "deepslate_bricks": "textures/blocks/deepslate/deepslate_bricks", "deepslate_coal_ore": "textures/blocks/deepslate/deepslate_coal_ore", "deepslate_copper_ore": "textures/blocks/deepslate/deepslate_copper_ore", "deepslate_diamond_ore": "textures/blocks/deepslate/deepslate_diamond_ore", "deepslate_emerald_ore": "textures/blocks/deepslate/deepslate_emerald_ore", "deepslate_gold_ore": "textures/blocks/deepslate/deepslate_gold_ore", "deepslate_iron_ore": "textures/blocks/deepslate/deepslate_iron_ore", "deepslate_lapis_ore": "textures/blocks/deepslate/deepslate_lapis_ore", "deepslate_redstone_ore": "textures/blocks/deepslate/deepslate_redstone_ore", "deepslate_tile_slab": "textures/blocks/deepslate/deepslate_tiles", "deepslate_tile_stairs": "textures/blocks/deepslate/deepslate_tiles", "deepslate_tile_wall": "textures/blocks/deepslate/deepslate_tiles", "deepslate_tiles": "textures/blocks/deepslate/deepslate_tiles", "deny": "textures/blocks/build_deny", "detector_rail": "textures/blocks/rail_detector", "diamond_nautilus_armor": "textures/items/nautilus_armor/diamond_nautilus_armor", "diamond_spear": "textures/items/spear/diamond_spear", "diorite": "textures/blocks/stone_diorite", "diorite_slab": "textures/blocks/stone_diorite", "diorite_stairs": "textures/blocks/stone_diorite", "diorite_wall": "textures/blocks/stone_diorite", "dispenser": "textures/blocks/furnace_side", "dolphin_spawn_egg": "textures/items/spawn_eggs/spawn_egg_dolphin", "donkey_spawn_egg": "textures/items/spawn_eggs/spawn_egg_donkey", "dragon_breath": "textures/items/dragons_breath", "dragon_head": "textures/blocks/soul_sand", "dried_ghast": "textures/blocks/dried_ghast_state_1_tentacles", "dried_kelp_block": "textures/blocks/dried_kelp_side_b", "dropper": "textures/blocks/furnace_side", "drowned_spawn_egg": "textures/items/spawn_eggs/spawn_egg_drowned", "elder_guardian_spawn_egg": "textures/items/spawn_eggs/spawn_egg_elder_guardian", "empty_map": "textures/items/map_empty", "enchanted_book": "textures/items/book_enchanted", "enchanted_golden_apple": "textures/items/apple_golden", "enchanting_table": "textures/blocks/enchanting_table_side", "end_brick_stairs": "textures/blocks/end_bricks", "end_portal_frame": "textures/blocks/endframe_eye", "end_stone_brick_slab": "textures/blocks/end_bricks", "end_stone_brick_wall": "textures/blocks/end_bricks", "ender_chest": "textures/blocks/ender_chest_side", "ender_dragon_spawn_egg": "textures/items/spawn_eggs/spawn_egg_ender_dragon", "enderman_spawn_egg": "textures/items/spawn_eggs/spawn_egg_enderman", "endermite_spawn_egg": "textures/items/spawn_eggs/spawn_egg_endermite", "evoker_spawn_egg": "textures/items/spawn_eggs/spawn_egg_evoker", "exposed_copper_chest": "textures/blocks/exposed_copper_chest_inventory_side", "exposed_copper_golem_statue": "textures/blocks/exposed_copper", "exposed_cut_copper_slab": "textures/blocks/exposed_cut_copper", "exposed_cut_copper_stairs": "textures/blocks/exposed_cut_copper", "farmland": "textures/blocks/dirt", "fence_gate": "textures/blocks/planks_oak", "fermented_spider_eye": "textures/items/spider_eye_fermented", "fern": "textures/blocks/fern_carried", "filled_map": "textures/items/map_filled", "fire_charge": "textures/items/fireball", "fire_coral": "textures/blocks/coral_plant_red", "fire_coral_block": "textures/blocks/coral_red", "fire_coral_fan": "textures/blocks/coral_fan_red", "firework_rocket": "textures/items/fireworks", "firework_star": "textures/items/fireworks_charge", "fishing_rod": "textures/items/fishing_rod_uncast", "fletching_table": "textures/blocks/fletcher_table_side1", "flowering_azalea": "textures/blocks/flowering_azalea_side", "fox_spawn_egg": "textures/items/spawn_eggs/spawn_egg_fox", "frame": "textures/items/item_frame", "frog_spawn": "textures/blocks/frogspawn", "frog_spawn_egg": "textures/items/spawn_eggs/spawn_egg_frog", "frosted_ice": "textures/blocks/frosted_ice_0", "furnace": "textures/blocks/furnace_side", "ghast_spawn_egg": "textures/items/spawn_eggs/spawn_egg_ghast", "glass_bottle": "textures/items/potion_bottle_empty", "glass_pane": "textures/blocks/glass", "glistering_melon_slice": "textures/items/melon_speckled", "glow_frame": "textures/items/glow_item_frame", "glow_ink_sac": "textures/items/dye_powder_glow", "glow_squid_spawn_egg": "textures/items/spawn_eggs/spawn_egg_glow_squid", "goat_spawn_egg": "textures/items/spawn_eggs/spawn_egg_goat", "golden_apple": "textures/items/apple_golden", "golden_axe": "textures/items/gold_axe", "golden_boots": "textures/items/gold_boots", "golden_carrot": "textures/items/carrot_golden", "golden_chestplate": "textures/items/gold_chestplate", "golden_helmet": "textures/items/gold_helmet", "golden_hoe": "textures/items/gold_hoe", "golden_horse_armor": "textures/items/gold_horse_armor", "golden_leggings": "textures/items/gold_leggings", "golden_nautilus_armor": "textures/items/nautilus_armor/gold_nautilus_armor", "golden_pickaxe": "textures/items/gold_pickaxe", "golden_rail": "textures/blocks/rail_golden", "golden_shovel": "textures/items/gold_shovel", "golden_spear": "textures/items/spear/gold_spear", "golden_sword": "textures/items/gold_sword", "granite": "textures/blocks/stone_granite", "granite_slab": "textures/blocks/stone_granite", "granite_stairs": "textures/blocks/stone_granite", "granite_wall": "textures/blocks/stone_granite", "grass_block": "textures/blocks/grass_side_carried", "grass_path": "textures/blocks/grass_path_side", "gray_bundle": "textures/items/bundle_gray", "gray_candle": "textures/items/candles/gray_candle", "gray_carpet": "textures/blocks/wool_colored_gray", "gray_concrete": "textures/blocks/concrete_gray", "gray_concrete_powder": "textures/blocks/concrete_powder_gray", "gray_concrete_slab": "textures/blocks/concrete_gray", "gray_concrete_stairs": "textures/blocks/concrete_gray", "gray_dye": "textures/items/dye_powder_gray", "gray_glazed_terracotta": "textures/blocks/glazed_terracotta_gray", "gray_harness": "textures/items/harness/harness_gray", "gray_shulker_box": "textures/blocks/shulker_top_gray", "gray_stained_glass": "textures/blocks/glass_gray", "gray_stained_glass_pane": "textures/blocks/glass_gray", "gray_terracotta": "textures/blocks/hardened_clay_stained_gray", "gray_wool": "textures/blocks/wool_colored_gray", "gray_wool_slab": "textures/blocks/wool_colored_gray", "gray_wool_stairs": "textures/blocks/wool_colored_gray", "green_bundle": "textures/items/bundle_green", "green_candle": "textures/items/candles/green_candle", "green_carpet": "textures/blocks/wool_colored_green", "green_concrete": "textures/blocks/concrete_green", "green_concrete_powder": "textures/blocks/concrete_powder_green", "green_concrete_slab": "textures/blocks/concrete_green", "green_concrete_stairs": "textures/blocks/concrete_green", "green_dye": "textures/items/dye_powder_green", "green_glazed_terracotta": "textures/blocks/glazed_terracotta_green", "green_harness": "textures/items/harness/harness_green", "green_shulker_box": "textures/blocks/shulker_top_green", "green_stained_glass": "textures/blocks/glass_green", "green_stained_glass_pane": "textures/blocks/glass_green", "green_terracotta": "textures/blocks/hardened_clay_stained_green", "green_wool": "textures/blocks/wool_colored_green", "green_wool_slab": "textures/blocks/wool_colored_green", "green_wool_stairs": "textures/blocks/wool_colored_green", "grindstone": "textures/blocks/grindstone_pivot", "guardian_spawn_egg": "textures/items/spawn_eggs/spawn_egg_guardian", "happy_ghast_spawn_egg": "textures/items/spawn_eggs/spawn_egg_happy_ghast", "hay_block": "textures/blocks/hay_block_side", "heart_of_the_sea": "textures/items/heartofthesea_closed", "heavy_weighted_pressure_plate": "textures/blocks/iron_block", "hoglin_spawn_egg": "textures/items/spawn_eggs/spawn_egg_hoglin", "honey_block": "textures/blocks/honey_side", "honeycomb_block": "textures/blocks/honeycomb", "hopper_minecart": "textures/items/minecart_hopper", "horn_coral": "textures/blocks/coral_plant_yellow", "horn_coral_block": "textures/blocks/coral_yellow", "horn_coral_fan": "textures/blocks/coral_fan_yellow", "horse_spawn_egg": "textures/items/spawn_eggs/spawn_egg_horse", "husk_spawn_egg": "textures/items/spawn_eggs/spawn_egg_husk", "infested_chiseled_stone_bricks": "textures/blocks/stonebrick_carved", "infested_cobblestone": "textures/blocks/cobblestone", "infested_cracked_stone_bricks": "textures/blocks/stonebrick_cracked", "infested_deepslate": "textures/blocks/deepslate/deepslate", "infested_mossy_stone_bricks": "textures/blocks/stonebrick_mossy", "infested_stone": "textures/blocks/stone", "infested_stone_bricks": "textures/blocks/stonebrick", "ink_sac": "textures/items/dye_powder_black", "iron_chain": "textures/items/chain", "iron_door": "textures/items/door_iron", "iron_golem_spawn_egg": "textures/items/spawn_eggs/spawn_egg_iron_golem", "iron_nautilus_armor": "textures/items/nautilus_armor/iron_nautilus_armor", "iron_spear": "textures/items/spear/iron_spear", "jigsaw": "textures/blocks/jigsaw_front", "jukebox": "textures/blocks/jukebox_side", "jungle_boat": "textures/items/boat_jungle", "jungle_button": "textures/blocks/planks_jungle", "jungle_door": "textures/items/door_jungle", "jungle_fence": "textures/blocks/planks_jungle", "jungle_fence_gate": "textures/blocks/planks_jungle", "jungle_leaves": "textures/blocks/leaves_jungle_carried", "jungle_log": "textures/blocks/log_jungle", "jungle_planks": "textures/blocks/planks_jungle", "jungle_pressure_plate": "textures/blocks/planks_jungle", "jungle_sapling": "textures/blocks/sapling_jungle", "jungle_sign": "textures/items/sign_jungle", "jungle_slab": "textures/blocks/planks_jungle", "jungle_stairs": "textures/blocks/planks_jungle", "jungle_wood": "textures/blocks/log_jungle", "lapis_lazuli": "textures/items/dye_powder_blue", "large_fern": "textures/blocks/double_plant_fern_carried", "lava_bucket": "textures/items/bucket_lava", "lectern": "textures/blocks/lectern_front", "light_blue_bundle": "textures/items/bundle_light_blue", "light_blue_candle": "textures/items/candles/light_blue_candle", "light_blue_carpet": "textures/blocks/wool_colored_light_blue", "light_blue_concrete": "textures/blocks/concrete_light_blue", "light_blue_concrete_powder": "textures/blocks/concrete_powder_light_blue", "light_blue_concrete_slab": "textures/blocks/concrete_light_blue", "light_blue_concrete_stairs": "textures/blocks/concrete_light_blue", "light_blue_dye": "textures/items/dye_powder_light_blue", "light_blue_glazed_terracotta": "textures/blocks/glazed_terracotta_light_blue", "light_blue_harness": "textures/items/harness/harness_light_blue", "light_blue_shulker_box": "textures/blocks/shulker_top_light_blue", "light_blue_stained_glass": "textures/blocks/glass_light_blue", "light_blue_stained_glass_pane": "textures/blocks/glass_light_blue", "light_blue_terracotta": "textures/blocks/hardened_clay_stained_light_blue", "light_blue_wool": "textures/blocks/wool_colored_light_blue", "light_blue_wool_slab": "textures/blocks/wool_colored_light_blue", "light_blue_wool_stairs": "textures/blocks/wool_colored_light_blue", "light_gray_bundle": "textures/items/bundle_light_gray", "light_gray_candle": "textures/items/candles/light_gray_candle", "light_gray_carpet": "textures/blocks/wool_colored_silver", "light_gray_concrete": "textures/blocks/concrete_silver", "light_gray_concrete_powder": "textures/blocks/concrete_powder_silver", "light_gray_concrete_slab": "textures/blocks/concrete_silver", "light_gray_concrete_stairs": "textures/blocks/concrete_silver", "light_gray_dye": "textures/items/dye_powder_silver", "light_gray_harness": "textures/items/harness/harness_light_gray", "light_gray_shulker_box": "textures/blocks/shulker_top_silver", "light_gray_stained_glass": "textures/blocks/glass_silver", "light_gray_stained_glass_pane": "textures/blocks/glass_silver", "light_gray_terracotta": "textures/blocks/hardened_clay_stained_silver", "light_gray_wool": "textures/blocks/wool_colored_silver", "light_gray_wool_slab": "textures/blocks/wool_colored_silver", "light_gray_wool_stairs": "textures/blocks/wool_colored_silver", "light_weighted_pressure_plate": "textures/blocks/gold_block", "lilac": "textures/blocks/double_plant_syringa_top", "lily_of_the_valley": "textures/blocks/flower_lily_of_the_valley", "lime_bundle": "textures/items/bundle_lime", "lime_candle": "textures/items/candles/lime_candle", "lime_carpet": "textures/blocks/wool_colored_lime", "lime_concrete": "textures/blocks/concrete_lime", "lime_concrete_powder": "textures/blocks/concrete_powder_lime", "lime_concrete_slab": "textures/blocks/concrete_lime", "lime_concrete_stairs": "textures/blocks/concrete_lime", "lime_dye": "textures/items/dye_powder_lime", "lime_glazed_terracotta": "textures/blocks/glazed_terracotta_lime", "lime_harness": "textures/items/harness/harness_lime", "lime_shulker_box": "textures/blocks/shulker_top_lime", "lime_stained_glass": "textures/blocks/glass_lime", "lime_stained_glass_pane": "textures/blocks/glass_lime", "lime_terracotta": "textures/blocks/hardened_clay_stained_lime", "lime_wool": "textures/blocks/wool_colored_lime", "lime_wool_slab": "textures/blocks/wool_colored_lime", "lime_wool_stairs": "textures/blocks/wool_colored_lime", "lingering_potion": "textures/items/potion_bottle_lingering", "lit_pumpkin": "textures/blocks/pumpkin_side", "llama_spawn_egg": "textures/items/spawn_eggs/spawn_egg_llama", "lodestone": "textures/blocks/lodestone_side", "lodestone_compass": "textures/items/lodestonecompass_item", "loom": "textures/blocks/loom_front", "magenta_bundle": "textures/items/bundle_magenta", "magenta_candle": "textures/items/candles/magenta_candle", "magenta_carpet": "textures/blocks/wool_colored_magenta", "magenta_concrete": "textures/blocks/concrete_magenta", "magenta_concrete_powder": "textures/blocks/concrete_powder_magenta", "magenta_concrete_slab": "textures/blocks/concrete_magenta", "magenta_concrete_stairs": "textures/blocks/concrete_magenta", "magenta_dye": "textures/items/dye_powder_magenta", "magenta_glazed_terracotta": "textures/blocks/glazed_terracotta_magenta", "magenta_harness": "textures/items/harness/harness_magenta", "magenta_shulker_box": "textures/blocks/shulker_top_magenta", "magenta_stained_glass": "textures/blocks/glass_magenta", "magenta_stained_glass_pane": "textures/blocks/glass_magenta", "magenta_terracotta": "textures/blocks/hardened_clay_stained_magenta", "magenta_wool": "textures/blocks/wool_colored_magenta", "magenta_wool_slab": "textures/blocks/wool_colored_magenta", "magenta_wool_stairs": "textures/blocks/wool_colored_magenta", "magma_cube_spawn_egg": "textures/items/spawn_eggs/spawn_egg_magma_cube", "mangrove_button": "textures/blocks/mangrove_planks", "mangrove_fence": "textures/blocks/mangrove_planks", "mangrove_fence_gate": "textures/blocks/mangrove_planks", "mangrove_leaves": "textures/blocks/mangrove_leaves_carried", "mangrove_log": "textures/blocks/mangrove_log_side", "mangrove_pressure_plate": "textures/blocks/mangrove_planks", "mangrove_roots": "textures/blocks/mangrove_roots_side", "mangrove_slab": "textures/blocks/mangrove_planks", "mangrove_stairs": "textures/blocks/mangrove_planks", "mangrove_wood": "textures/blocks/mangrove_log_side", "melon_block": "textures/blocks/melon_side", "melon_seeds": "textures/items/seeds_melon", "melon_slice": "textures/items/melon", "milk_bucket": "textures/items/bucket_milk", "minecart": "textures/items/minecart_normal", "mooshroom_spawn_egg": "textures/items/spawn_eggs/spawn_egg_mooshroom", "moss_carpet": "textures/blocks/moss_block", "mossy_cobblestone": "textures/blocks/cobblestone_mossy", "mossy_cobblestone_slab": "textures/blocks/cobblestone_mossy", "mossy_cobblestone_stairs": "textures/blocks/cobblestone_mossy", "mossy_cobblestone_wall": "textures/blocks/cobblestone_mossy", "mossy_stone_brick_slab": "textures/blocks/stonebrick_mossy", "mossy_stone_brick_stairs": "textures/blocks/stonebrick_mossy", "mossy_stone_brick_wall": "textures/blocks/stonebrick_mossy", "mossy_stone_bricks": "textures/blocks/stonebrick_mossy", "mud_brick_slab": "textures/blocks/mud_bricks", "mud_brick_stairs": "textures/blocks/mud_bricks", "mud_brick_wall": "textures/blocks/mud_bricks", "muddy_mangrove_roots": "textures/blocks/muddy_mangrove_roots_side", "mule_spawn_egg": "textures/items/spawn_eggs/spawn_egg_mule", "mushroom_stem": "textures/blocks/mushroom_block_skin_stem", "music_disc_11": "textures/items/record_11", "music_disc_13": "textures/items/record_13", "music_disc_5": "textures/items/record_5", "music_disc_blocks": "textures/items/record_blocks", "music_disc_cat": "textures/items/record_cat", "music_disc_chirp": "textures/items/record_chirp", "music_disc_far": "textures/items/record_far", "music_disc_mall": "textures/items/record_mall", "music_disc_mellohi": "textures/items/record_mellohi", "music_disc_otherside": "textures/items/record_otherside", "music_disc_pigstep": "textures/items/record_pigstep", "music_disc_stal": "textures/items/record_stal", "music_disc_strad": "textures/items/record_strad", "music_disc_wait": "textures/items/record_wait", "music_disc_ward": "textures/items/record_ward", "mutton": "textures/items/mutton_raw", "mycelium": "textures/blocks/mycelium_side", "nautilus_shell": "textures/items/nautilus", "nautilus_spawn_egg": "textures/items/spawn_eggs/spawn_egg_nautilus", "nether_brick_fence": "textures/blocks/nether_brick", "nether_brick_slab": "textures/blocks/nether_brick", "nether_brick_stairs": "textures/blocks/nether_brick", "nether_brick_wall": "textures/blocks/nether_brick", "netherite_nautilus_armor": "textures/items/nautilus_armor/netherite_nautilus_armor", "netherite_spear": "textures/items/spear/netherite_spear", "normal_stone_slab": "textures/blocks/stone", "normal_stone_stairs": "textures/blocks/stone", "oak_boat": "textures/items/boat_oak", "oak_fence": "textures/blocks/planks_oak", "oak_leaves": "textures/blocks/leaves_oak_carried", "oak_log": "textures/blocks/log_oak", "oak_planks": "textures/blocks/planks_oak", "oak_sapling": "textures/blocks/sapling_oak", "oak_sign": "textures/items/sign", "oak_slab": "textures/blocks/planks_oak", "oak_stairs": "textures/blocks/planks_oak", "oak_wood": "textures/blocks/log_oak", "observer": "textures/blocks/observer_front", "ocelot_spawn_egg": "textures/items/spawn_eggs/spawn_egg_ocelot", "ochre_froglight": "textures/blocks/ochre_froglight_side", "open_eyeblossom": "textures/blocks/eyeblossom_blooming", "orange_bundle": "textures/items/bundle_orange", "orange_candle": "textures/items/candles/orange_candle", "orange_carpet": "textures/blocks/wool_colored_orange", "orange_concrete": "textures/blocks/concrete_orange", "orange_concrete_powder": "textures/blocks/concrete_powder_orange", "orange_concrete_slab": "textures/blocks/concrete_orange", "orange_concrete_stairs": "textures/blocks/concrete_orange", "orange_dye": "textures/items/dye_powder_orange", "orange_glazed_terracotta": "textures/blocks/glazed_terracotta_orange", "orange_harness": "textures/items/harness/harness_orange", "orange_shulker_box": "textures/blocks/shulker_top_orange", "orange_stained_glass": "textures/blocks/glass_orange", "orange_stained_glass_pane": "textures/blocks/glass_orange", "orange_terracotta": "textures/blocks/hardened_clay_stained_orange", "orange_tulip": "textures/blocks/flower_tulip_orange", "orange_wool": "textures/blocks/wool_colored_orange", "orange_wool_slab": "textures/blocks/wool_colored_orange", "orange_wool_stairs": "textures/blocks/wool_colored_orange", "oxeye_daisy": "textures/blocks/flower_oxeye_daisy", "oxidized_copper_chest": "textures/blocks/oxidized_copper_chest_inventory_side", "oxidized_copper_golem_statue": "textures/blocks/oxidized_copper", "oxidized_cut_copper_slab": "textures/blocks/oxidized_cut_copper", "oxidized_cut_copper_stairs": "textures/blocks/oxidized_cut_copper", "packed_ice": "textures/blocks/ice_packed", "pale_hanging_moss": "textures/blocks/pale_hanging_moss_middle", "pale_moss_carpet": "textures/blocks/pale_moss_carpet_side_base", "pale_oak_button": "textures/blocks/pale_oak_planks", "pale_oak_fence": "textures/blocks/pale_oak_planks", "pale_oak_fence_gate": "textures/blocks/pale_oak_planks", "pale_oak_log": "textures/blocks/pale_oak_log_side", "pale_oak_pressure_plate": "textures/blocks/pale_oak_planks", "pale_oak_slab": "textures/blocks/pale_oak_planks", "pale_oak_stairs": "textures/blocks/pale_oak_planks", "pale_oak_wood": "textures/blocks/pale_oak_log_side", "panda_spawn_egg": "textures/items/spawn_eggs/spawn_egg_panda", "parched_spawn_egg": "textures/items/spawn_eggs/spawn_egg_parched", "parrot_spawn_egg": "textures/items/spawn_eggs/spawn_egg_parrot", "pearlescent_froglight": "textures/blocks/pearlescent_froglight_side", "peony": "textures/blocks/double_plant_paeonia_top", "petrified_oak_slab": "textures/blocks/planks_oak", "phantom_spawn_egg": "textures/items/spawn_eggs/spawn_egg_phantom", "pig_spawn_egg": "textures/items/spawn_eggs/spawn_egg_pig", "piglin_brute_spawn_egg": "textures/items/spawn_eggs/spawn_egg_piglin_brute", "piglin_head": "textures/blocks/soul_sand", "piglin_spawn_egg": "textures/items/spawn_eggs/spawn_egg_piglin", "pillager_spawn_egg": "textures/items/spawn_eggs/spawn_egg_pillager", "pink_bundle": "textures/items/bundle_pink", "pink_candle": "textures/items/candles/pink_candle", "pink_carpet": "textures/blocks/wool_colored_pink", "pink_concrete": "textures/blocks/concrete_pink", "pink_concrete_powder": "textures/blocks/concrete_powder_pink", "pink_concrete_slab": "textures/blocks/concrete_pink", "pink_concrete_stairs": "textures/blocks/concrete_pink", "pink_dye": "textures/items/dye_powder_pink", "pink_glazed_terracotta": "textures/blocks/glazed_terracotta_pink", "pink_harness": "textures/items/harness/harness_pink", "pink_shulker_box": "textures/blocks/shulker_top_pink", "pink_stained_glass": "textures/blocks/glass_pink", "pink_stained_glass_pane": "textures/blocks/glass_pink", "pink_terracotta": "textures/blocks/hardened_clay_stained_pink", "pink_tulip": "textures/blocks/flower_tulip_pink", "pink_wool": "textures/blocks/wool_colored_pink", "pink_wool_slab": "textures/blocks/wool_colored_pink", "pink_wool_stairs": "textures/blocks/wool_colored_pink", "piston": "textures/blocks/piston_side", "pitcher_plant": "textures/blocks/pitcher_crop_top_stage_4", "player_head": "textures/blocks/soul_sand", "podzol": "textures/blocks/dirt_podzol_side", "pointed_dripstone": "textures/blocks/pointed_dripstone_down_tip", "poisonous_potato": "textures/items/potato_poisonous", "polar_bear_spawn_egg": "textures/items/spawn_eggs/spawn_egg_polar_bear", "polished_andesite": "textures/blocks/stone_andesite_smooth", "polished_andesite_slab": "textures/blocks/stone_andesite_smooth", "polished_andesite_stairs": "textures/blocks/stone_andesite_smooth", "polished_basalt": "textures/blocks/polished_basalt_side", "polished_blackstone_brick_slab": "textures/blocks/polished_blackstone_bricks", "polished_blackstone_brick_stairs": "textures/blocks/polished_blackstone_bricks", "polished_blackstone_brick_wall": "textures/blocks/polished_blackstone_bricks", "polished_blackstone_button": "textures/blocks/polished_blackstone", "polished_blackstone_pressure_plate": "textures/blocks/polished_blackstone", "polished_blackstone_slab": "textures/blocks/polished_blackstone", "polished_blackstone_stairs": "textures/blocks/polished_blackstone", "polished_blackstone_wall": "textures/blocks/polished_blackstone", "polished_cinnabar_slab": "textures/blocks/polished_cinnabar", "polished_cinnabar_stairs": "textures/blocks/polished_cinnabar", "polished_cinnabar_wall": "textures/blocks/polished_cinnabar", "polished_deepslate": "textures/blocks/deepslate/polished_deepslate", "polished_deepslate_slab": "textures/blocks/deepslate/polished_deepslate", "polished_deepslate_stairs": "textures/blocks/deepslate/polished_deepslate", "polished_deepslate_wall": "textures/blocks/deepslate/polished_deepslate", "polished_diorite": "textures/blocks/stone_diorite_smooth", "polished_diorite_slab": "textures/blocks/stone_diorite_smooth", "polished_diorite_stairs": "textures/blocks/stone_diorite_smooth", "polished_granite": "textures/blocks/stone_granite_smooth", "polished_granite_slab": "textures/blocks/stone_granite_smooth", "polished_granite_stairs": "textures/blocks/stone_granite_smooth", "polished_sulfur_slab": "textures/blocks/polished_sulfur", "polished_sulfur_stairs": "textures/blocks/polished_sulfur", "polished_sulfur_wall": "textures/blocks/polished_sulfur", "polished_tuff_slab": "textures/blocks/polished_tuff", "polished_tuff_stairs": "textures/blocks/polished_tuff", "polished_tuff_wall": "textures/blocks/polished_tuff", "poplar_button": "textures/blocks/poplar_planks", "poplar_fence": "textures/blocks/poplar_planks", "poplar_fence_gate": "textures/blocks/poplar_planks", "poplar_log": "textures/blocks/poplar_log_side", "poplar_pressure_plate": "textures/blocks/poplar_planks", "poplar_slab": "textures/blocks/poplar_planks", "poplar_stairs": "textures/blocks/poplar_planks", "poplar_wood": "textures/blocks/poplar_log_side", "popped_chorus_fruit": "textures/items/chorus_fruit_popped", "poppy": "textures/blocks/flower_rose", "porkchop": "textures/items/porkchop_raw", "potion": "textures/items/potion_bottle_drinkable", "powder_snow_bucket": "textures/items/bucket_powder_snow", "prismarine": "textures/blocks/prismarine_rough", "prismarine_brick_slab": "textures/blocks/prismarine_bricks", "prismarine_bricks_stairs": "textures/blocks/prismarine_bricks", "prismarine_slab": "textures/blocks/prismarine_rough", "prismarine_stairs": "textures/blocks/prismarine_rough", "prismarine_wall": "textures/blocks/prismarine_rough", "pufferfish": "textures/items/fish_pufferfish_raw", "pufferfish_bucket": "textures/items/bucket_pufferfish", "pufferfish_spawn_egg": "textures/items/spawn_eggs/spawn_egg_pufferfish", "pumpkin": "textures/blocks/pumpkin_side", "pumpkin_seeds": "textures/items/seeds_pumpkin", "purple_bundle": "textures/items/bundle_purple", "purple_candle": "textures/items/candles/purple_candle", "purple_carpet": "textures/blocks/wool_colored_purple", "purple_concrete": "textures/blocks/concrete_purple", "purple_concrete_powder": "textures/blocks/concrete_powder_purple", "purple_concrete_slab": "textures/blocks/concrete_purple", "purple_concrete_stairs": "textures/blocks/concrete_purple", "purple_dye": "textures/items/dye_powder_purple", "purple_glazed_terracotta": "textures/blocks/glazed_terracotta_purple", "purple_harness": "textures/items/harness/harness_purple", "purple_shulker_box": "textures/blocks/shulker_top_purple", "purple_stained_glass": "textures/blocks/glass_purple", "purple_stained_glass_pane": "textures/blocks/glass_purple", "purple_terracotta": "textures/blocks/hardened_clay_stained_purple", "purple_wool": "textures/blocks/wool_colored_purple", "purple_wool_slab": "textures/blocks/wool_colored_purple", "purple_wool_stairs": "textures/blocks/wool_colored_purple", "purpur_slab": "textures/blocks/purpur_block", "purpur_stairs": "textures/blocks/purpur_block", "quartz_block": "textures/blocks/quartz_block_side", "quartz_pillar": "textures/blocks/quartz_block_lines", "quartz_slab": "textures/blocks/quartz_block_side", "quartz_stairs": "textures/blocks/quartz_block_side", "rabbit": "textures/items/rabbit_raw", "rabbit_spawn_egg": "textures/items/spawn_eggs/spawn_egg_rabbit", "rail": "textures/blocks/rail_normal", "ravager_spawn_egg": "textures/items/spawn_eggs/spawn_egg_ravager", "recovery_compass": "textures/items/recovery_compass_item", "red_bundle": "textures/items/bundle_red", "red_candle": "textures/items/candles/red_candle", "red_carpet": "textures/blocks/wool_colored_red", "red_concrete": "textures/blocks/concrete_red", "red_concrete_powder": "textures/blocks/concrete_powder_red", "red_concrete_slab": "textures/blocks/concrete_red", "red_concrete_stairs": "textures/blocks/concrete_red", "red_dye": "textures/items/dye_powder_red", "red_glazed_terracotta": "textures/blocks/glazed_terracotta_red", "red_harness": "textures/items/harness/harness_red", "red_mushroom": "textures/blocks/mushroom_red", "red_mushroom_block": "textures/blocks/mushroom_block_inside", "red_nether_brick_slab": "textures/blocks/red_nether_brick", "red_nether_brick_stairs": "textures/blocks/red_nether_brick", "red_nether_brick_wall": "textures/blocks/red_nether_brick", "red_sandstone": "textures/blocks/red_sandstone_normal", "red_sandstone_slab": "textures/blocks/red_sandstone_normal", "red_sandstone_stairs": "textures/blocks/red_sandstone_normal", "red_sandstone_wall": "textures/blocks/red_sandstone_normal", "red_shulker_box": "textures/blocks/shulker_top_red", "red_stained_glass": "textures/blocks/glass_red", "red_stained_glass_pane": "textures/blocks/glass_red", "red_terracotta": "textures/blocks/hardened_clay_stained_red", "red_tulip": "textures/blocks/flower_tulip_red", "red_wool": "textures/blocks/wool_colored_red", "red_wool_slab": "textures/blocks/wool_colored_red", "red_wool_stairs": "textures/blocks/wool_colored_red", "redstone": "textures/items/redstone_dust", "redstone_lamp": "textures/blocks/redstone_lamp_off", "redstone_torch": "textures/blocks/redstone_torch_on", "reinforced_deepslate": "textures/blocks/reinforced_deepslate_side", "repeating_command_block": "textures/blocks/repeating_command_block_front_mipmap", "resin_brick_slab": "textures/blocks/resin_bricks", "resin_brick_stairs": "textures/blocks/resin_bricks", "resin_brick_wall": "textures/blocks/resin_bricks", "respawn_anchor": "textures/blocks/respawn_anchor_side0", "rose_bush": "textures/blocks/double_plant_rose_top", "salmon": "textures/items/fish_salmon_raw", "salmon_bucket": "textures/items/bucket_salmon", "salmon_spawn_egg": "textures/items/spawn_eggs/spawn_egg_salmon", "sandstone": "textures/blocks/sandstone_normal", "sandstone_slab": "textures/blocks/sandstone_normal", "sandstone_stairs": "textures/blocks/sandstone_normal", "sandstone_wall": "textures/blocks/sandstone_normal", "scaffolding": "textures/blocks/scaffolding_side", "sculk_catalyst": "textures/blocks/sculk_catalyst_side", "sculk_sensor": "textures/blocks/sculk_sensor_tendril_active", "sculk_shrieker": "textures/blocks/sculk_shrieker_inner_top", "seagrass": "textures/blocks/seagrass_carried", "sheep_spawn_egg": "textures/items/spawn_eggs/spawn_egg_sheep", "shield": "textures/entity/shield", "short_grass": "textures/blocks/tallgrass_carried", "shulker_spawn_egg": "textures/items/spawn_eggs/spawn_egg_shulker", "silver_glazed_terracotta": "textures/blocks/glazed_terracotta_silver", "silverfish_spawn_egg": "textures/items/spawn_eggs/spawn_egg_silverfish", "skeleton_horse_spawn_egg": "textures/items/spawn_eggs/spawn_egg_skeleton_horse", "skeleton_skull": "textures/blocks/soul_sand", "skeleton_spawn_egg": "textures/items/spawn_eggs/spawn_egg_skeleton", "slime_ball": "textures/items/slimeball", "slime_spawn_egg": "textures/items/spawn_eggs/spawn_egg_slime", "small_dripleaf_block": "textures/blocks/small_dripleaf_stem_top", "smithing_table": "textures/blocks/smithing_table_front", "smoker": "textures/blocks/smoker_side", "smooth_quartz": "textures/blocks/quartz_block_bottom", "smooth_quartz_slab": "textures/blocks/quartz_block_bottom", "smooth_quartz_stairs": "textures/blocks/quartz_block_bottom", "smooth_red_sandstone": "textures/blocks/red_sandstone_top", "smooth_red_sandstone_slab": "textures/blocks/red_sandstone_top", "smooth_red_sandstone_stairs": "textures/blocks/red_sandstone_top", "smooth_sandstone": "textures/blocks/sandstone_top", "smooth_sandstone_slab": "textures/blocks/sandstone_top", "smooth_sandstone_stairs": "textures/blocks/sandstone_top", "smooth_stone": "textures/blocks/stone_slab_top", "smooth_stone_slab": "textures/blocks/stone_slab_side", "sniffer_spawn_egg": "textures/items/spawn_eggs/spawn_egg_sniffer", "snow_golem_spawn_egg": "textures/items/spawn_eggs/spawn_egg_snow_golem", "snow_layer": "textures/blocks/snow", "spider_spawn_egg": "textures/items/spawn_eggs/spawn_egg_spider", "splash_potion": "textures/items/potion_bottle_splash", "spore_blossom": "textures/blocks/spore_blossom_base", "spruce_boat": "textures/items/boat_spruce", "spruce_button": "textures/blocks/planks_spruce", "spruce_door": "textures/items/door_spruce", "spruce_fence": "textures/blocks/planks_spruce", "spruce_fence_gate": "textures/blocks/planks_spruce", "spruce_leaves": "textures/blocks/leaves_spruce_carried", "spruce_log": "textures/blocks/log_spruce", "spruce_planks": "textures/blocks/planks_spruce", "spruce_pressure_plate": "textures/blocks/planks_spruce", "spruce_sapling": "textures/blocks/sapling_spruce", "spruce_sign": "textures/items/sign_spruce", "spruce_slab": "textures/blocks/planks_spruce", "spruce_stairs": "textures/blocks/planks_spruce", "spruce_wood": "textures/blocks/log_spruce", "squid_spawn_egg": "textures/items/spawn_eggs/spawn_egg_squid", "sticky_piston": "textures/blocks/piston_side", "stone_brick_slab": "textures/blocks/stonebrick", "stone_brick_stairs": "textures/blocks/stonebrick", "stone_brick_wall": "textures/blocks/stonebrick", "stone_bricks": "textures/blocks/stonebrick", "stone_button": "textures/blocks/stone", "stone_pressure_plate": "textures/blocks/stone", "stone_spear": "textures/items/spear/stone_spear", "stone_stairs": "textures/blocks/cobblestone", "stonecutter_block": "textures/blocks/stonecutter2_side", "stray_spawn_egg": "textures/items/spawn_eggs/spawn_egg_stray", "strider_spawn_egg": "textures/items/spawn_eggs/spawn_egg_strider", "stripped_acacia_wood": "textures/blocks/stripped_acacia_log", "stripped_birch_wood": "textures/blocks/stripped_birch_log", "stripped_cherry_log": "textures/blocks/stripped_cherry_log_side", "stripped_cherry_wood": "textures/blocks/stripped_cherry_log_side", "stripped_crimson_hyphae": "textures/blocks/huge_fungus/stripped_crimson_stem_side", "stripped_crimson_stem": "textures/blocks/huge_fungus/stripped_crimson_stem_side", "stripped_dark_oak_wood": "textures/blocks/stripped_dark_oak_log", "stripped_jungle_wood": "textures/blocks/stripped_jungle_log", "stripped_mangrove_log": "textures/blocks/stripped_mangrove_log_side", "stripped_mangrove_wood": "textures/blocks/stripped_mangrove_log_side", "stripped_oak_wood": "textures/blocks/stripped_oak_log", "stripped_pale_oak_log": "textures/blocks/stripped_pale_oak_log_side", "stripped_pale_oak_wood": "textures/blocks/stripped_pale_oak_log_side", "stripped_poplar_log": "textures/blocks/stripped_poplar_log_side", "stripped_poplar_wood": "textures/blocks/stripped_poplar_log_side", "stripped_spruce_wood": "textures/blocks/stripped_spruce_log", "stripped_warped_hyphae": "textures/blocks/huge_fungus/stripped_warped_stem_side", "stripped_warped_stem": "textures/blocks/huge_fungus/stripped_warped_stem_side", "sugar_cane": "textures/items/reeds", "sulfur_brick_slab": "textures/blocks/sulfur_bricks", "sulfur_brick_stairs": "textures/blocks/sulfur_bricks", "sulfur_brick_wall": "textures/blocks/sulfur_bricks", "sulfur_cube_bucket": "textures/items/bucket_sulfur_cube", "sulfur_cube_spawn_egg": "textures/items/spawn_eggs/spawn_egg_sulfur_cube", "sulfur_slab": "textures/blocks/sulfur", "sulfur_spike": "textures/blocks/sulfur_spike_down_tip", "sulfur_stairs": "textures/blocks/sulfur", "sulfur_wall": "textures/blocks/sulfur", "sunflower": "textures/blocks/double_plant_sunflower_front", "suspicious_gravel": "textures/blocks/suspicious_gravel_0", "suspicious_sand": "textures/blocks/suspicious_sand_0", "tadpole_bucket": "textures/items/bucket_tadpole", "tadpole_spawn_egg": "textures/items/spawn_eggs/spawn_egg_tadpole", "tall_grass": "textures/blocks/double_plant_grass_carried", "target": "textures/blocks/target_side", "tnt": "textures/blocks/tnt_side", "tnt_minecart": "textures/items/minecart_tnt", "torch": "textures/blocks/torch_on", "totem_of_undying": "textures/items/totem", "trader_llama_spawn_egg": "textures/items/spawn_eggs/spawn_egg_trader_llama", "trapped_chest": "textures/blocks/chest_side", "trial_spawner": "textures/blocks/trial_spawner_side_inactive", "tripwire_hook": "textures/blocks/trip_wire_source", "tropical_fish": "textures/items/fish_clownfish_raw", "tropical_fish_bucket": "textures/items/bucket_tropical", "tube_coral": "textures/blocks/coral_plant_blue", "tube_coral_block": "textures/blocks/coral_blue", "tube_coral_fan": "textures/blocks/coral_fan_blue", "tuff_brick_slab": "textures/blocks/tuff_bricks", "tuff_brick_stairs": "textures/blocks/tuff_bricks", "tuff_brick_wall": "textures/blocks/tuff_bricks", "tuff_slab": "textures/blocks/tuff", "tuff_stairs": "textures/blocks/tuff", "tuff_wall": "textures/blocks/tuff", "turtle_scute": "textures/items/turtle_shell_piece", "turtle_spawn_egg": "textures/items/spawn_eggs/spawn_egg_turtle", "twisting_vines": "textures/blocks/twisting_vines_base", "undyed_shulker_box": "textures/blocks/shulker_top_undyed", "vault": "textures/blocks/vault_front_off", "verdant_froglight": "textures/blocks/verdant_froglight_side", "vex_spawn_egg": "textures/items/spawn_eggs/spawn_egg_vex", "villager_spawn_egg": "textures/items/spawn_eggs/spawn_egg_villager", "vindicator_spawn_egg": "textures/items/spawn_eggs/spawn_egg_vindicator", "vine": "textures/blocks/vine_carried", "wandering_trader_spawn_egg": "textures/items/spawn_eggs/spawn_egg_wandering_trader", "warden_spawn_egg": "textures/items/spawn_eggs/spawn_egg_warden", "warped_button": "textures/blocks/huge_fungus/warped_planks", "warped_fence": "textures/blocks/huge_fungus/warped_planks", "warped_fence_gate": "textures/blocks/huge_fungus/warped_planks", "warped_hyphae": "textures/blocks/huge_fungus/warped_stem_side", "warped_nylium": "textures/blocks/warped_nylium_side", "warped_planks": "textures/blocks/huge_fungus/warped_planks", "warped_pressure_plate": "textures/blocks/huge_fungus/warped_planks", "warped_sign": "textures/items/sign_warped", "warped_slab": "textures/blocks/huge_fungus/warped_planks", "warped_stairs": "textures/blocks/huge_fungus/warped_planks", "warped_stem": "textures/blocks/huge_fungus/warped_stem_side", "warped_trapdoor": "textures/blocks/huge_fungus/warped_trapdoor", "water_bucket": "textures/items/bucket_water", "waterlily": "textures/blocks/carried_waterlily", "waxed_chiseled_copper": "textures/blocks/chiseled_copper", "waxed_copper": "textures/blocks/copper_block", "waxed_copper_bars": "textures/blocks/copper_bars", "waxed_copper_bulb": "textures/blocks/copper_bulb", "waxed_copper_chain": "textures/items/copper_chain", "waxed_copper_chest": "textures/blocks/copper_chest_inventory_side", "waxed_copper_door": "textures/blocks/copper_door_top", "waxed_copper_golem_statue": "textures/blocks/copper_block", "waxed_copper_grate": "textures/blocks/copper_grate", "waxed_copper_lantern": "textures/items/copper_lantern", "waxed_copper_trapdoor": "textures/blocks/copper_trapdoor", "waxed_cut_copper": "textures/blocks/cut_copper", "waxed_cut_copper_slab": "textures/blocks/cut_copper", "waxed_cut_copper_stairs": "textures/blocks/cut_copper", "waxed_exposed_chiseled_copper": "textures/blocks/exposed_chiseled_copper", "waxed_exposed_copper": "textures/blocks/exposed_copper", "waxed_exposed_copper_bars": "textures/blocks/exposed_copper_bars", "waxed_exposed_copper_bulb": "textures/blocks/exposed_copper_bulb", "waxed_exposed_copper_chain": "textures/items/exposed_copper_chain", "waxed_exposed_copper_chest": "textures/blocks/exposed_copper_chest_inventory_side", "waxed_exposed_copper_door": "textures/blocks/exposed_copper_door_top", "waxed_exposed_copper_golem_statue": "textures/blocks/exposed_copper", "waxed_exposed_copper_grate": "textures/blocks/exposed_copper_grate", "waxed_exposed_copper_lantern": "textures/items/exposed_copper_lantern", "waxed_exposed_copper_trapdoor": "textures/blocks/exposed_copper_trapdoor", "waxed_exposed_cut_copper": "textures/blocks/exposed_cut_copper", "waxed_exposed_cut_copper_slab": "textures/blocks/exposed_cut_copper", "waxed_exposed_cut_copper_stairs": "textures/blocks/exposed_cut_copper", "waxed_exposed_lightning_rod": "textures/blocks/exposed_lightning_rod", "waxed_lightning_rod": "textures/blocks/lightning_rod", "waxed_oxidized_chiseled_copper": "textures/blocks/oxidized_chiseled_copper", "waxed_oxidized_copper": "textures/blocks/oxidized_copper", "waxed_oxidized_copper_bars": "textures/blocks/oxidized_copper_bars", "waxed_oxidized_copper_bulb": "textures/blocks/oxidized_copper_bulb", "waxed_oxidized_copper_chain": "textures/items/oxidized_copper_chain", "waxed_oxidized_copper_chest": "textures/blocks/oxidized_copper_chest_inventory_side", "waxed_oxidized_copper_door": "textures/blocks/oxidized_copper_door_top", "waxed_oxidized_copper_golem_statue": "textures/blocks/oxidized_copper", "waxed_oxidized_copper_grate": "textures/blocks/oxidized_copper_grate", "waxed_oxidized_copper_lantern": "textures/items/oxidized_copper_lantern", "waxed_oxidized_copper_trapdoor": "textures/blocks/oxidized_copper_trapdoor", "waxed_oxidized_cut_copper": "textures/blocks/oxidized_cut_copper", "waxed_oxidized_cut_copper_slab": "textures/blocks/oxidized_cut_copper", "waxed_oxidized_cut_copper_stairs": "textures/blocks/oxidized_cut_copper", "waxed_oxidized_lightning_rod": "textures/blocks/oxidized_lightning_rod", "waxed_weathered_chiseled_copper": "textures/blocks/weathered_chiseled_copper", "waxed_weathered_copper": "textures/blocks/weathered_copper", "waxed_weathered_copper_bars": "textures/blocks/weathered_copper_bars", "waxed_weathered_copper_bulb": "textures/blocks/weathered_copper_bulb", "waxed_weathered_copper_chain": "textures/items/weathered_copper_chain", "waxed_weathered_copper_chest": "textures/blocks/weathered_copper_chest_inventory_side", "waxed_weathered_copper_door": "textures/blocks/weathered_copper_door_top", "waxed_weathered_copper_golem_statue": "textures/blocks/weathered_copper", "waxed_weathered_copper_grate": "textures/blocks/weathered_copper_grate", "waxed_weathered_copper_lantern": "textures/items/weathered_copper_lantern", "waxed_weathered_copper_trapdoor": "textures/blocks/weathered_copper_trapdoor", "waxed_weathered_cut_copper": "textures/blocks/weathered_cut_copper", "waxed_weathered_cut_copper_slab": "textures/blocks/weathered_cut_copper", "waxed_weathered_cut_copper_stairs": "textures/blocks/weathered_cut_copper", "waxed_weathered_lightning_rod": "textures/blocks/weathered_lightning_rod", "weathered_copper_chest": "textures/blocks/weathered_copper_chest_inventory_side", "weathered_copper_golem_statue": "textures/blocks/weathered_copper", "weathered_cut_copper_slab": "textures/blocks/weathered_cut_copper", "weathered_cut_copper_stairs": "textures/blocks/weathered_cut_copper", "weeping_vines": "textures/blocks/weeping_vines_base", "wet_sponge": "textures/blocks/sponge_wet", "wheat_seeds": "textures/items/seeds_wheat", "white_bundle": "textures/items/bundle_white", "white_candle": "textures/items/candles/white_candle", "white_carpet": "textures/blocks/wool_colored_white", "white_concrete": "textures/blocks/concrete_white", "white_concrete_powder": "textures/blocks/concrete_powder_white", "white_concrete_slab": "textures/blocks/concrete_white", "white_concrete_stairs": "textures/blocks/concrete_white", "white_dye": "textures/items/dye_powder_white", "white_glazed_terracotta": "textures/blocks/glazed_terracotta_white", "white_harness": "textures/items/harness/harness_white", "white_shulker_box": "textures/blocks/shulker_top_white", "white_stained_glass": "textures/blocks/glass_white", "white_stained_glass_pane": "textures/blocks/glass_white", "white_terracotta": "textures/blocks/hardened_clay_stained_white", "white_tulip": "textures/blocks/flower_tulip_white", "white_wool": "textures/blocks/wool_colored_white", "white_wool_slab": "textures/blocks/wool_colored_white", "white_wool_stairs": "textures/blocks/wool_colored_white", "witch_spawn_egg": "textures/items/spawn_eggs/spawn_egg_witch", "wither_rose": "textures/blocks/flower_wither_rose", "wither_skeleton_skull": "textures/blocks/soul_sand", "wither_skeleton_spawn_egg": "textures/items/spawn_eggs/spawn_egg_wither_skeleton", "wither_spawn_egg": "textures/items/spawn_eggs/spawn_egg_wither", "wolf_spawn_egg": "textures/items/spawn_eggs/spawn_egg_wolf", "wooden_axe": "textures/items/wood_axe", "wooden_button": "textures/blocks/planks_oak", "wooden_door": "textures/items/door_wood", "wooden_hoe": "textures/items/wood_hoe", "wooden_pickaxe": "textures/items/wood_pickaxe", "wooden_pressure_plate": "textures/blocks/planks_oak", "wooden_shovel": "textures/items/wood_shovel", "wooden_spear": "textures/items/spear/wood_spear", "wooden_sword": "textures/items/wood_sword", "writable_book": "textures/items/book_writable", "yellow_bundle": "textures/items/bundle_yellow", "yellow_candle": "textures/items/candles/yellow_candle", "yellow_carpet": "textures/blocks/wool_colored_yellow", "yellow_concrete": "textures/blocks/concrete_yellow", "yellow_concrete_powder": "textures/blocks/concrete_powder_yellow", "yellow_concrete_slab": "textures/blocks/concrete_yellow", "yellow_concrete_stairs": "textures/blocks/concrete_yellow", "yellow_dye": "textures/items/dye_powder_yellow", "yellow_glazed_terracotta": "textures/blocks/glazed_terracotta_yellow", "yellow_harness": "textures/items/harness/harness_yellow", "yellow_shulker_box": "textures/blocks/shulker_top_yellow", "yellow_stained_glass": "textures/blocks/glass_yellow", "yellow_stained_glass_pane": "textures/blocks/glass_yellow", "yellow_terracotta": "textures/blocks/hardened_clay_stained_yellow", "yellow_wool": "textures/blocks/wool_colored_yellow", "yellow_wool_slab": "textures/blocks/wool_colored_yellow", "yellow_wool_stairs": "textures/blocks/wool_colored_yellow", "zoglin_spawn_egg": "textures/items/spawn_eggs/spawn_egg_zoglin", "zombie_head": "textures/blocks/soul_sand", "zombie_horse_spawn_egg": "textures/items/spawn_eggs/spawn_egg_zombie_horse", "zombie_nautilus_spawn_egg": "textures/items/spawn_eggs/spawn_egg_zombie_nautilus", "zombie_spawn_egg": "textures/items/spawn_eggs/spawn_egg_zombie", "zombie_villager_spawn_egg": "textures/items/spawn_eggs/spawn_egg_zombie_villager" };
+var ECONOMY_ICONS = { "economy:bank_card": "textures/items/bank_card", "economy:bounty_compass": "textures/items/bounty_compass", "economy:storage_builder": "textures/items/minecart_chest", "economy:admin_tool": "textures/items/compass_item" };
+
+// src/gameplay/item_presentation.ts
+function friendlyItemName(id2) {
+  return id2.replace(/^[^:]+:/, "").replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+}
+function itemIcon(id2) {
+  if (ECONOMY_ICONS[id2]) return ECONOMY_ICONS[id2];
+  if (!/^minecraft:/.test(id2) && id2.includes(":")) return void 0;
+  const short = id2.replace(/^minecraft:/, "");
+  if (ITEM_DIRECT.has(short)) return `textures/items/${short}`;
+  if (BLOCK_DIRECT.has(short)) return `textures/blocks/${short}`;
+  return EXPLICIT_ICONS[short];
+}
+function searchItemCatalog(ids, query) {
+  const normalize = (text) => text.toLowerCase().replace(/^minecraft:/, "").replace(/[_\s-]+/g, " ").trim();
+  const wanted = normalize(query);
+  if (!wanted || wanted.length > 80) return [];
+  const exact = ids.filter((id2) => normalize(id2) === wanted);
+  if (exact.length) return exact;
+  const terms = wanted.split(" ");
+  return ids.filter((id2) => {
+    const words = normalize(id2).split(" ");
+    return terms.every((term) => words.includes(term));
+  });
+}
+
 // src/gameplay/crown_auction_ui.ts
 var sessions = /* @__PURE__ */ new Set();
 var clean = (value) => sanitizeDisplayName(value, 48);
@@ -695,6 +726,10 @@ function chicagoTime(epoch) {
 }
 function lotName(day) {
   return CROWN_LOTS[day - 1]?.name ?? "Unavailable lot";
+}
+function lotIcon(day) {
+  const first = CROWN_LOTS[day - 1]?.items[0];
+  return first ? itemIcon(first.typeId) : void 0;
 }
 function lotDetails(day) {
   const lot = CROWN_LOTS[day - 1];
@@ -792,8 +827,8 @@ Additional coins held: ${Math.max(0, amount - auction.ownBidCoins)}.
 Available after bid: ${state2.availableCoins - Math.max(0, amount - auction.ownBidCoins)} coins.
 Outbid funds are returned to your account; capped refunds stay protected for collection.`).button1("Confirm bid").button2("Cancel").show(player);
       if (!allowed() || confirmation.canceled || confirmation.selection !== 0) return;
-      const current = port2.snapshot(accountId).auction;
-      if (!current || current.id !== auction.id || current.revision !== auction.revision || current.status !== "OPEN" || (port2.now?.() ?? Date.now()) >= current.closesAt) {
+      const current2 = port2.snapshot(accountId).auction;
+      if (!current2 || current2.id !== auction.id || current2.revision !== auction.revision || current2.status !== "OPEN" || (port2.now?.() ?? Date.now()) >= current2.closesAt) {
         player.sendMessage("\xA7eThis auction changed or closed. Review its current price before bidding.");
         continue;
       }
@@ -842,7 +877,7 @@ async function showRewardStatus(player, port2, accountId, allowed) {
     const form = new ActionFormData().title("My Crown Rewards").body(`Visit a teller to collect ready rewards. Offline winners keep their claims.
 Page ${page + 1}/${Math.max(1, Math.ceil(claims.length / 8))}`);
     for (const claim of rows) form.button(`${lotName(claim.day)}
-${claim.status === "PENDING" ? "Ready at the teller" : claim.status === "CLAIMED" ? "Collected" : "Held for operator review"}`);
+${claim.status === "PENDING" ? "Ready at the teller" : claim.status === "CLAIMED" ? "Collected" : "Held for operator review"}`, lotIcon(claim.day));
     form.button("Previous page").button("Next page").button("Back");
     const response = await form.show(player);
     if (!allowed() || response.canceled || response.selection === void 0 || response.selection === rows.length + 2) return;
@@ -867,7 +902,7 @@ async function showCalendar(player, allowed) {
   for (let step = 0; step < 50 && allowed(); step++) {
     const lots = CROWN_LOTS.slice(page * 6, page * 6 + 6);
     const form = new ActionFormData().title(`Crown Calendar \u2014 ${page + 1}/4`).body("Choose a lot to view its exact contents.");
-    for (const lot2 of lots) form.button(`Day ${lot2.day}: ${lot2.name}`);
+    for (const lot2 of lots) form.button(`Day ${lot2.day}: ${lot2.name}`, lotIcon(lot2.day));
     form.button("Previous page").button("Next page").button("Back");
     const result = await form.show(player);
     if (!allowed() || result.canceled || result.selection === void 0 || result.selection === lots.length + 2) return;
@@ -893,7 +928,7 @@ async function openCrownClaimsMenu(player, port2, options = {}) {
       const rows = claims.slice(page * 8, page * 8 + 8);
       const form = new ActionFormData().title("Crown Auction Rewards").body(claims.length ? `Page ${page + 1}/${Math.ceil(claims.length / 8)}. Make room for the entire reward before collecting.` : "No auction rewards yet. Offline winners can collect here after settlement.");
       for (const claim of rows) form.button(`${lotName(claim.day)}
-${claim.status === "PENDING" ? "Ready to collect" : claim.status === "CLAIMED" ? "Collected" : "Held for operator review"}`);
+${claim.status === "PENDING" ? "Ready to collect" : claim.status === "CLAIMED" ? "Collected" : "Held for operator review"}`, lotIcon(claim.day));
       form.button("Previous page").button("Next page").button("Close");
       const response = await form.show(player);
       if (!allowed() || response.canceled || response.selection === void 0 || response.selection === rows.length + 2) return;
@@ -1369,37 +1404,37 @@ var OwnedCombatEffects = class {
     }
     return state2.leases;
   }
-  save(leases2) {
-    this.player.setDynamicProperty(PROPERTY, leases2.length ? JSON.stringify({ version: 1, leases: leases2 }) : void 0);
+  save(leases3) {
+    this.player.setDynamicProperty(PROPERTY, leases3.length ? JSON.stringify({ version: 1, leases: leases3 }) : void 0);
   }
   observation(id2) {
     const value = this.player.getEffect(id2);
     if (value && (!Number.isSafeInteger(value.amplifier) || !Number.isSafeInteger(value.duration) || value.duration < 0)) throw Error("Invalid native effect");
     return value;
   }
-  owns(lease, current, now2) {
-    return lease.boot === this.boot && lease.status === "APPLIED" && !!current && current.amplifier === lease.amplifier && Math.abs(current.duration - Math.max(0, lease.expires - now2)) <= 2;
+  owns(lease, current2, now2) {
+    return lease.boot === this.boot && lease.status === "APPLIED" && !!current2 && current2.amplifier === lease.amplifier && Math.abs(current2.duration - Math.max(0, lease.expires - now2)) <= 2;
   }
   apply(id2, ticks, amplifier, refreshShield = false) {
     if (!["speed", "night_vision", "absorption", "slowness"].includes(id2)) throw Error("Unsupported owned combat effect");
     if (!Number.isSafeInteger(ticks) || ticks <= 0 || ticks > 2e7 || !Number.isSafeInteger(amplifier) || amplifier < 0 || amplifier > 255) throw Error("Invalid requested combat effect");
     this.maintain();
-    const now2 = this.tick(), leases2 = this.read(), old = leases2.find((v) => v.id === id2), current = this.observation(id2);
+    const now2 = this.tick(), leases3 = this.read(), old = leases3.find((v) => v.id === id2), current2 = this.observation(id2);
     if (old && (old.boot !== this.boot || old.status !== "APPLIED")) throw Error("Combat effect ownership needs recovery");
-    if (old && current?.amplifier === old.amplifier && !this.owns(old, current, now2)) {
+    if (old && current2?.amplifier === old.amplifier && !this.owns(old, current2, now2)) {
       old.status = "INTENT";
-      this.save(leases2);
+      this.save(leases3);
       throw Error("Combat effect duration changed; ownership needs recovery");
     }
-    if (current && (current.amplifier > amplifier || current.amplifier === amplifier && current.duration >= ticks && !refreshShield)) return;
-    const baseline = old && this.owns(old, current, now2) ? old.baseline : current ? { amplifier: current.amplifier, expires: now2 + current.duration } : void 0;
-    const duration = Math.max(ticks, current?.amplifier === amplifier ? current.duration : 0);
+    if (current2 && (current2.amplifier > amplifier || current2.amplifier === amplifier && current2.duration >= ticks && !refreshShield)) return;
+    const baseline = old && this.owns(old, current2, now2) ? old.baseline : current2 ? { amplifier: current2.amplifier, expires: now2 + current2.duration } : void 0;
+    const duration = Math.max(ticks, current2?.amplifier === amplifier ? current2.duration : 0);
     const lease = { id: id2, boot: this.boot, status: "INTENT", amplifier, expires: now2 + duration, ...baseline ? { baseline } : {} };
-    const next = leases2.filter((v) => v.id !== id2);
+    const next = leases3.filter((v) => v.id !== id2);
     next.push(lease);
     if (next.length > 8) throw Error("Combat effect lease capacity exceeded");
     this.save(next);
-    if (refreshShield && id2 === "absorption" && current) {
+    if (refreshShield && id2 === "absorption" && current2) {
       this.player.removeEffect(id2);
       if (this.observation(id2)) throw Error("Absorption reset not observed");
     }
@@ -1410,33 +1445,33 @@ var OwnedCombatEffects = class {
     this.save(next);
   }
   suppress(id2) {
-    const leases2 = this.read(), lease = leases2.find((v) => v.id === id2);
+    const leases3 = this.read(), lease = leases3.find((v) => v.id === id2);
     if (!lease) return;
-    const current = this.observation(id2), now2 = this.tick();
+    const current2 = this.observation(id2), now2 = this.tick();
     if (lease.boot !== this.boot || lease.status !== "APPLIED") {
-      if (current || lease.baseline) throw Error("Combat effect ownership needs recovery before arena admission");
-      this.save(leases2.filter((v) => v !== lease));
+      if (current2) throw Error("Combat effect ownership needs recovery before arena admission");
+      this.save(leases3.filter((v) => v !== lease));
       return;
     }
-    if (current && !this.owns(lease, current, now2)) {
-      if (current.amplifier === lease.amplifier) {
+    if (current2 && !this.owns(lease, current2, now2)) {
+      if (current2.amplifier === lease.amplifier) {
         lease.status = "INTENT";
-        this.save(leases2);
+        this.save(leases3);
         throw Error("Combat effect duration changed; ownership needs recovery");
       }
-      this.save(leases2.filter((v) => v !== lease));
+      this.save(leases3.filter((v) => v !== lease));
       return;
     }
     lease.status = "INTENT";
-    this.save(leases2);
-    if (current) this.player.removeEffect(id2);
+    this.save(leases3);
+    if (current2) this.player.removeEffect(id2);
     if (lease.baseline && lease.baseline.expires > now2) {
       const duration = lease.baseline.expires - now2;
       this.player.addEffect(id2, duration, { amplifier: lease.baseline.amplifier, showParticles: true });
       const restored = this.observation(id2);
       if (!restored || restored.amplifier !== lease.baseline.amplifier || Math.abs(restored.duration - duration) > 2) throw Error("External effect restoration not observed");
     }
-    this.save(leases2.filter((v) => v !== lease));
+    this.save(leases3.filter((v) => v !== lease));
   }
   /** A confirmed native respawn starts a new life. Never resurrect old baselines. */
   forgetAfterDeath() {
@@ -1445,7 +1480,10 @@ var OwnedCombatEffects = class {
   maintain() {
     const now2 = this.tick();
     for (const lease of this.read()) {
-      if (lease.boot !== this.boot || lease.status !== "APPLIED") continue;
+      if (lease.boot !== this.boot || lease.status !== "APPLIED") {
+        if (!this.observation(lease.id)) this.suppress(lease.id);
+        continue;
+      }
       if (lease.expires <= now2) this.suppress(lease.id);
     }
   }
@@ -1632,10 +1670,10 @@ var CombatTrophies = class {
   /** Only the native observer may supply this exact saved manifest after finding
    * one matching receipt. This acknowledges delivery; it never writes an item. */
   acknowledgeObservedDelivery(owner, key4, manifest, now2) {
-    const current = validate(this.gateway.read(key4), key4, owner);
-    if (!current.receiptId || !current.manifest || current.manifest !== manifest || !["INTENT", "HELD", "DELIVERED"].includes(current.status)) throw Error("Trophy delivery observation does not match saved intent");
+    const current2 = validate(this.gateway.read(key4), key4, owner);
+    if (!current2.receiptId || !current2.manifest || current2.manifest !== manifest || !["INTENT", "HELD", "DELIVERED"].includes(current2.status)) throw Error("Trophy delivery observation does not match saved intent");
     const issuer = `trophy_observed:${key4}`;
-    this.gateway.transact({ issuer, sequence: 1, body: { receiptId: current.receiptId }, now: now2 }, (draft) => {
+    this.gateway.transact({ issuer, sequence: 1, body: { receiptId: current2.receiptId }, now: now2 }, (draft) => {
       draft.account(owner);
       const record = validate(draft.data(key4), key4, owner);
       if (!record.receiptId || !record.manifest || record.manifest !== manifest || !["INTENT", "HELD", "DELIVERED"].includes(record.status)) throw Error("Trophy delivery observation does not match saved intent");
@@ -1645,8 +1683,8 @@ var CombatTrophies = class {
     });
   }
   claim(owner, key4, plan, now2) {
-    const current = validate(this.gateway.read(key4), key4, owner);
-    if (current.status !== "PENDING") return current.status;
+    const current2 = validate(this.gateway.read(key4), key4, owner);
+    if (current2.status !== "PENDING") return current2.status;
     if (!plan.hasCapacity) return "PENDING";
     if (!plan.manifest || plan.manifest.length > 4e3) throw Error("Unverified trophy preparation");
     const issuer = `trophy_claim:${key4}`, sequence2 = this.gateway.nextSequence(issuer);
@@ -1706,9 +1744,9 @@ function validateQuantityOffers(base, offers) {
   }
   let previous = 0;
   for (let quantity = 1; quantity <= MAX_CHECKOUT_COPIES; quantity++) {
-    const current = total(base, quantity, offers);
-    if (current < previous) throw Error("A larger checkout cannot cost less than a smaller checkout");
-    previous = current;
+    const current2 = total(base, quantity, offers);
+    if (current2 < previous) throw Error("A larger checkout cannot cost less than a smaller checkout");
+    previous = current2;
   }
 }
 function validateListingCatalog(catalog2, base) {
@@ -7020,8 +7058,8 @@ function observeTrophyDelivery(player, record, allowed) {
 }
 
 // src/gameplay/financial_gameplay.ts
-import { world as world16, system as system12, PlayerPermissionLevel as PlayerPermissionLevel4, ItemStack as ItemStack7, ItemLockMode } from "@minecraft/server";
-import { ActionFormData as ActionFormData6, ModalFormData as ModalFormData4, MessageFormData as MessageFormData5 } from "@minecraft/server-ui";
+import { world as world15, system as system11, PlayerPermissionLevel as PlayerPermissionLevel4, ItemStack as ItemStack7, ItemLockMode } from "@minecraft/server";
+import { ActionFormData as ActionFormData7, ModalFormData as ModalFormData4, MessageFormData as MessageFormData6 } from "@minecraft/server-ui";
 
 // src/core/fee_router.ts
 var TREASURY_HOLD_ID = "royal:free";
@@ -7631,6 +7669,17 @@ function purchaseMegaTickets(state2, accountId, ticketCount, buyerAvailableCoins
     deltas
   });
 }
+function selectMegaTicketIndex(population, rng) {
+  if (typeof rng === "function") {
+    const fraction = rng();
+    const bounded = Math.max(0, Math.min(0.999999999999, Number.isFinite(fraction) ? fraction : 0));
+    return Math.floor(bounded * population);
+  }
+  const index3 = rng.pickIndex(population);
+  if (!Number.isSafeInteger(index3) || index3 < 0 || index3 >= population)
+    throw new MegaLotteryError("INVALID_STATE", "Ticket index outside the current draw");
+  return index3;
+}
 function evaluateMegaDraw(state2, nowEpochMs, rng = Math.random) {
   assertValidEpoch(nowEpochMs, "nowEpochMs");
   if (state2.status !== "OPEN" && state2.status !== "CLOSED_WAITING_DRAW") {
@@ -7650,9 +7699,7 @@ function evaluateMegaDraw(state2, nowEpochMs, rng = Math.random) {
     if (state2.tickets.length === 0) {
       throw new MegaLotteryError("INVALID_STATE", "Quorum met but zero tickets in pool");
     }
-    const randomVal = rng();
-    const clampedRandom = Math.max(0, Math.min(0.999999999999, Number.isFinite(randomVal) ? randomVal : 0));
-    const winningTicketIndex = Math.floor(clampedRandom * state2.tickets.length);
+    const winningTicketIndex = selectMegaTicketIndex(state2.tickets.length, rng);
     const winningTicket = state2.tickets[winningTicketIndex];
     const winnerAccountId = winningTicket.accountId;
     const nextRound = deepFreeze4({
@@ -7886,30 +7933,30 @@ var LotteryServices = class {
     if (mega && (mega.status === "OPEN" || mega.status === "CLOSED_WAITING_DRAW") && now2 >= mega.schedule.drawTargetEpochMs) {
       const issuer = "lottery_mega_clock";
       this.gateway.transact({ issuer, sequence: this.gateway.nextSequence(issuer), body: { kind: "decide", round: mega.roundId }, now: now2 }, (draft) => {
-        const current = draft.data(MEGA);
-        const evaluated = evaluateMegaDraw(current, now2, () => randomIndex(current.tickets.length, this.rng) / current.tickets.length);
+        const current2 = draft.data(MEGA);
+        const evaluated = evaluateMegaDraw(current2, now2, { pickIndex: (population) => randomIndex(population, this.rng) });
         const next = { ...evaluated.nextRound };
         if (evaluated.outcome === "DRAWN") {
           const winner = evaluated.winnerAccountId;
-          const payment = draft.pay("mega:prize", winner, 200, `claim:${current.roundId}:${winner}`);
+          const payment = draft.pay("mega:prize", winner, 200, `claim:${current2.roundId}:${winner}`);
           const refunds = draft.hold("mega:refunds")?.coins ?? 0;
           if (refunds) draft.move("mega:refunds", ROYAL_FREE_HOLD, "ROYAL_TREASURY", refunds);
           next.megaPrizeClaims = 0;
           next.megaRefundLiabilities = 0;
-          queueRewardNotice(draft, { id: current.roundId, kind: "MEGA", accountId: winner, amount: 200, ...payment, timestamp: now2 });
+          queueRewardNotice(draft, { id: current2.roundId, kind: "MEGA", accountId: winner, amount: 200, ...payment, timestamp: now2 });
         } else {
           draft.move("mega:prize", ROYAL_FREE_HOLD, "ROYAL_TREASURY", 200);
           const credited = /* @__PURE__ */ new Set();
-          for (const refund of current.tickets.reduce((map, t) => map.set(t.accountId, (map.get(t.accountId) ?? 0) + 10), /* @__PURE__ */ new Map())) {
-            const payment = draft.pay("mega:refunds", refund[0], refund[1], `claim:${current.roundId}:refund:${refund[0]}`);
+          for (const refund of current2.tickets.reduce((map, t) => map.set(t.accountId, (map.get(t.accountId) ?? 0) + 10), /* @__PURE__ */ new Map())) {
+            const payment = draft.pay("mega:refunds", refund[0], refund[1], `claim:${current2.roundId}:refund:${refund[0]}`);
             if (payment.pendingCoins === 0) credited.add(refund[0]);
           }
           next.megaRefundLiabilities = 0;
           next.refunds = next.refunds?.map((r) => ({ ...r, status: credited.has(r.accountId) ? "CREDITED" : "PENDING" }));
-          queueRewardNotice(draft, { id: current.roundId, kind: "MEGA_CANCELLED", amount: 0, paidCoins: 0, pendingCoins: 0, timestamp: now2 });
+          queueRewardNotice(draft, { id: current2.roundId, kind: "MEGA_CANCELLED", amount: 0, paidCoins: 0, pendingCoins: 0, timestamp: now2 });
         }
         draft.state(MEGA, next);
-        return { round: current.roundId, outcome: evaluated.outcome };
+        return { round: current2.roundId, outcome: evaluated.outcome };
       });
       mega = this.mega();
     }
@@ -8010,10 +8057,10 @@ var CombatEffects = class {
       const issuer = `combat_effect:${record.key}`, sequence2 = this.gateway.nextSequence(issuer);
       if (life.dead || life.sequence !== record.lifeSequence || record.kind === "ADRENALINE" && now2 >= record.createdAt + 5e3) {
         this.gateway.transact({ issuer, sequence: sequence2, body: { expired: true }, now: now2 }, (draft) => {
-          const current = validate2(draft.data(record.key));
-          if (current.status !== "PENDING") throw Error("Effect changed");
-          current.status = "EXPIRED";
-          draft.state(current.key, current);
+          const current2 = validate2(draft.data(record.key));
+          if (current2.status !== "PENDING") throw Error("Effect changed");
+          current2.status = "EXPIRED";
+          draft.state(current2.key, current2);
           return { expired: true };
         });
         continue;
@@ -8022,12 +8069,12 @@ var CombatEffects = class {
       if (!plan) continue;
       if (!plan.manifest || plan.manifest.length > 4e3) throw Error("Effect plan is unverified or too large");
       this.gateway.transact({ issuer, sequence: sequence2, body: { intent: true, lifeSequence: record.lifeSequence }, now: now2 }, (draft) => {
-        const current = validate2(draft.data(record.key)), currentLife = draft.data(`combat:life:${owner}`);
-        if (current.status !== "PENDING" || currentLife?.sequence !== record.lifeSequence || currentLife.dead) throw Error("Effect life or state changed");
+        const current2 = validate2(draft.data(record.key)), currentLife = draft.data(`combat:life:${owner}`);
+        if (current2.status !== "PENDING" || currentLife?.sequence !== record.lifeSequence || currentLife.dead) throw Error("Effect life or state changed");
         draft.account(owner);
-        current.status = "INTENT";
-        current.manifest = plan.manifest;
-        draft.state(current.key, current);
+        current2.status = "INTENT";
+        current2.manifest = plan.manifest;
+        draft.state(current2.key, current2);
         return { intent: true };
       });
       let outcome = "AMBIGUOUS";
@@ -8036,11 +8083,11 @@ var CombatEffects = class {
       } catch {
       }
       this.gateway.transact({ issuer, sequence: sequence2 + 1, body: { outcome }, now: now2 }, (draft) => {
-        const current = validate2(draft.data(record.key));
-        if (current.status !== "INTENT" || current.manifest !== plan.manifest) throw Error("Effect intent changed");
-        current.status = outcome === "APPLIED" ? "APPLIED" : outcome === "NO_EFFECT" ? "PENDING" : "HELD";
-        draft.state(current.key, current);
-        return { status: current.status };
+        const current2 = validate2(draft.data(record.key));
+        if (current2.status !== "INTENT" || current2.manifest !== plan.manifest) throw Error("Effect intent changed");
+        current2.status = outcome === "APPLIED" ? "APPLIED" : outcome === "NO_EFFECT" ? "PENDING" : "HELD";
+        draft.state(current2.key, current2);
+        return { status: current2.status };
       });
     }
   }
@@ -8089,8 +8136,8 @@ var NativeCombatEffects = class {
     return { manifest: JSON.stringify({ player: player.id, life: record.lifeSequence, attributes, effects }), execute: () => {
       if (this.resolve(record.owner) !== player || !player.isValid) return "NO_EFFECT";
       for (const write of attributes) {
-        const current = player.getComponent(write.id);
-        if (!current || current.currentValue !== write.before) return "NO_EFFECT";
+        const current2 = player.getComponent(write.id);
+        if (!current2 || current2.currentValue !== write.before) return "NO_EFFECT";
       }
       for (const write of attributes) {
         const component = player.getComponent(write.id);
@@ -8427,24 +8474,24 @@ var TeamService = class {
       if (member.role === "OWNER" && team.members.length > 1) throw Error("Transfer leadership before leaving");
       this.bases?.assertChestClosed(target);
       if (team.members.length === 1 && this.bases?.plots().some((p) => baseTitle(draft, p) === teamNumber(team.id))) throw Error("Release the team bases in My Claims before disbanding. They remain protected until you confirm.");
-      for (const current of team.members) {
-        const m = draftMembership(draft, current.accountId);
+      for (const current2 of team.members) {
+        const m = draftMembership(draft, current2.accountId);
         if (m.teamId !== team.id) throw Error("Roster/membership mismatch");
         m.formerAllies = m.formerAllies.filter((a) => now2 < a.until);
-        const excluded = current.accountId === target ? team.members.filter((x) => x.accountId !== target).map((x) => x.accountId) : [target];
+        const excluded = current2.accountId === target ? team.members.filter((x) => x.accountId !== target).map((x) => x.accountId) : [target];
         for (const accountId of excluded) {
           const previous = m.formerAllies.find((a) => a.accountId === accountId);
           if (previous) previous.until = Math.max(previous.until, now2 + DAY);
           else m.formerAllies.push({ accountId, until: now2 + DAY });
         }
         m.notices.push({ id: `${team.id}:${team.revision}:${target}`, message: `${draft.account(target).displayName.slice(0, 64)} left ${team.name}. No mutual kill credit for 24 hours.`, createdAt: now2 });
-        if (current.accountId === target) {
+        if (current2.accountId === target) {
           delete m.teamId;
           delete m.joinedAt;
           m.lastLeftAt = now2;
           m.invitations = [];
         }
-        draft.state(memberKey(current.accountId), m);
+        draft.state(memberKey(current2.accountId), m);
       }
       team.members = team.members.filter((m) => m.accountId !== target);
       if (!team.members.length) {
@@ -8553,8 +8600,8 @@ var WeeklyHuntingCaches = class {
     account(actor);
     account(recipient);
     if (operator2) operator2.assertAuthorized();
-    const current = this.record(id2);
-    if (current.status !== "PENDING" || current.revision !== expectedRevision || !current.members.includes(recipient) || !operator2 && actor !== current.leader) throw Error("Only the snapshot leader may designate a snapshot member before delivery");
+    const current2 = this.record(id2);
+    if (current2.status !== "PENDING" || current2.revision !== expectedRevision || !current2.members.includes(recipient) || !operator2 && actor !== current2.leader) throw Error("Only the snapshot leader may designate a snapshot member before delivery");
     if (operator2 && (typeof operator2.reason !== "string" || !operator2.reason.trim() || operator2.reason.trim().length > 200)) throw Error("Record a short operator reassignment reason");
     const issuer = `cache_assignment:${actor}`;
     this.gateway.transact({ issuer, sequence: this.gateway.nextSequence(issuer), body: { id: id2, recipient, expectedRevision }, now: now2 }, (draft) => {
@@ -8577,17 +8624,17 @@ var WeeklyHuntingCaches = class {
   }
   claim(owner, id2, plan, now2) {
     time(now2);
-    const current = this.record(id2);
-    if (current.recipient !== owner) throw Error("This team cache is assigned to another snapshot member");
-    if (current.status !== "PENDING") return current.status;
+    const current2 = this.record(id2);
+    if (current2.recipient !== owner) throw Error("This team cache is assigned to another snapshot member");
+    if (current2.status !== "PENDING") return current2.status;
     if (!plan.nativeQualified) throw Error("Native hunting-cache delivery is not qualified");
-    if (plan.awardId !== id2 || plan.recipient !== owner || plan.revision !== current.revision || plan.catalog !== current.catalog || typeof plan.manifest !== "string" || !plan.manifest || plan.manifest.length > 14e3) throw Error("Cache preparation does not match the saved entitlement");
+    if (plan.awardId !== id2 || plan.recipient !== owner || plan.revision !== current2.revision || plan.catalog !== current2.catalog || typeof plan.manifest !== "string" || !plan.manifest || plan.manifest.length > 14e3) throw Error("Cache preparation does not match the saved entitlement");
     if (!plan.hasCapacity) return "PENDING";
     const issuer = `cache_claim:${id2}`, sequence2 = this.gateway.nextSequence(issuer);
-    this.gateway.transact({ issuer, sequence: sequence2, body: { intent: true, revision: current.revision }, now: now2 }, (draft) => {
+    this.gateway.transact({ issuer, sequence: sequence2, body: { intent: true, revision: current2.revision }, now: now2 }, (draft) => {
       draft.account(owner);
       const record = validate3(draft.data(id2), id2);
-      if (record.status !== "PENDING" || record.recipient !== owner || record.revision !== current.revision) throw Error("Cache changed before delivery");
+      if (record.status !== "PENDING" || record.recipient !== owner || record.revision !== current2.revision) throw Error("Cache changed before delivery");
       record.status = "INTENT";
       record.deliveryManifest = plan.manifest;
       record.revision++;
@@ -8614,8 +8661,8 @@ var WeeklyHuntingCaches = class {
    * may create, repair, replace or redeliver any missing part of the prize. */
   acknowledgeObserved(owner, id2, manifest, now2) {
     time(now2);
-    const current = this.record(id2);
-    if (current.recipient !== owner || !["INTENT", "HELD", "DELIVERED"].includes(current.status) || current.deliveryManifest !== manifest) throw Error("Cache observation does not match its saved delivery");
+    const current2 = this.record(id2);
+    if (current2.recipient !== owner || !["INTENT", "HELD", "DELIVERED"].includes(current2.status) || current2.deliveryManifest !== manifest) throw Error("Cache observation does not match its saved delivery");
     const issuer = `cache_observed:${id2}`;
     this.gateway.transact({ issuer, sequence: 1, body: { owner }, now: now2 }, (draft) => {
       draft.account(owner);
@@ -8990,10 +9037,10 @@ var WeeklyCompetition = class {
     const key4 = `competition:credit:${victim}`, window = draft.data(key4) ?? { version: 1, victim, lastAt: 0, entries: [] };
     if (window.version !== 1 || window.victim !== victim || !Number.isSafeInteger(window.lastAt) || window.lastAt < 0 || !Array.isArray(window.entries) || window.entries.some((e) => !e.attacker || !e.group || !Number.isSafeInteger(e.until) || e.until < 0)) throw Error("Invalid hourly credit window");
     if (now2 < window.lastAt) throw Error("Death credit clock regressed; hold for review");
-    const group = attackerTeam ? `team:${attackerTeam.id}` : `solo:${killer}`, active3 = window.entries.filter((e) => now2 < e.until);
-    const blocked = active3.filter((e) => e.group === group || e.attacker === killer);
+    const group = attackerTeam ? `team:${attackerTeam.id}` : `solo:${killer}`, active2 = window.entries.filter((e) => now2 < e.until);
+    const blocked = active2.filter((e) => e.group === group || e.attacker === killer);
     if (blocked.length) return no("RECENT_VICTIM", { until: Math.max(...blocked.map((e) => e.until)), teamId: attackerTeam?.id });
-    draft.state(key4, { version: 1, victim, lastAt: now2, entries: [...active3, { attacker: killer, group, until: now2 + HOUR }] });
+    draft.state(key4, { version: 1, victim, lastAt: now2, entries: [...active2, { attacker: killer, group, until: now2 + HOUR }] });
     const week = competitionWeek(now2), result = { eligible: true, teamPoint: false, ...attackerTeam ? { teamId: attackerTeam.id } : {} };
     const recordLifetimeOnly = (kind, subject) => {
       const key5 = scoreKey(kind, "outside", subject);
@@ -9297,7 +9344,7 @@ function recordSimultaneousKnockout(match, playerIds, timestamp2) {
   });
   return evaluateCombatOutcome(match, updatedParticipants, timestamp2);
 }
-function recordDisconnect(match, playerId, timestamp2) {
+function recordDisconnect(match, playerId, timestamp2, confirmedKnockoutAt) {
   if (match.state !== "ACTIVE") {
     throw new ColosseumEngineError(
       "INVALID_STATE_TRANSITION",
@@ -9319,7 +9366,8 @@ function recordDisconnect(match, playerId, timestamp2) {
         isDisconnected: true,
         isEliminated: true,
         disconnectedAt: timestamp2,
-        eliminatedAt: p.eliminatedAt ?? timestamp2
+        disconnectedWhileAlive: !p.isEliminated && confirmedKnockoutAt === void 0,
+        eliminatedAt: p.eliminatedAt ?? confirmedKnockoutAt ?? timestamp2
       };
     }
     return p;
@@ -9479,24 +9527,18 @@ function computeSettlement(match, settledAt) {
     const losingTeamRating = calculateTeamAverageRating(losingParticipants.map((p) => p.initialRating));
     eloDelta = calculateDecisiveEloDelta(winningTeamRating, losingTeamRating);
   }
-  const connectedWinners = winningParticipants.filter((p) => !p.isDisconnected);
-  const isSoloClutch = match.mode === "2v2" && connectedWinners.length === 1;
+  const forfeitsPurse = (p) => p.isDisconnected && (match.mode !== "2v2" || (p.disconnectedWhileAlive ?? !(p.eliminatedAt !== void 0 && p.disconnectedAt !== void 0 && p.eliminatedAt < p.disconnectedAt)));
+  const soloClutch = match.mode === "2v2" && winningParticipants.filter((p) => !forfeitsPurse(p)).length === 1;
   const playerSettlements = match.participants.map((p) => {
     const isWinner = p.team === winningTeam;
     let payout = 0;
     let ratingDelta = 0;
     let newRating = p.initialRating;
     if (isWinner) {
-      if (p.isDisconnected) {
-        payout = 0;
-        ratingDelta = 0;
-        newRating = p.initialRating;
-      } else if (isSoloClutch) {
-        payout = economics.soloClutchPayout;
-        ratingDelta = eloDelta;
-        newRating = p.initialRating + eloDelta;
-      } else {
-        payout = economics.normalPerWinnerPayout;
+      if (!forfeitsPurse(p)) {
+        payout = soloClutch ? economics.soloClutchPayout : economics.normalPerWinnerPayout;
+      }
+      if (!p.isDisconnected) {
         ratingDelta = eloDelta;
         newRating = p.initialRating + eloDelta;
       }
@@ -10397,12 +10439,12 @@ var CombatServices = class {
       const life = draft.data(`combat:life:${accountId}`) ?? { sequence: 1, dead: false };
       if (life.dead || draft.data(`combat:pending_death:${accountId}`)) throw Error("Finish the current death/respawn before joining an arena");
       entry = { ...entry, lifeSequence: life.sequence };
-      const reservation = draft.data(ARENA_RESERVATION), current = reservation ? draft.data(`arena:match:${reservation.matchId}`) : void 0;
-      if (entry.kind === "FFA" && current?.kind === "FFA" && ["QUEUED", "STAGING"].includes(current.state) && now2 < current.admissionClosesAt && current.participants.length < 8) {
-        const updated = addFfaParticipant(current, { playerId: accountId, initialRating: profile(draft, accountId).elo }, now2);
-        this.reserveArenaParticipant(draft, entry, current.matchId);
-        draft.put(`arena:match:${current.matchId}`, "ARENA_ESCROW", 0, updated);
-        return { queued: false, matchId: current.matchId };
+      const reservation = draft.data(ARENA_RESERVATION), current2 = reservation ? draft.data(`arena:match:${reservation.matchId}`) : void 0;
+      if (entry.kind === "FFA" && current2?.kind === "FFA" && ["QUEUED", "STAGING"].includes(current2.state) && now2 < current2.admissionClosesAt && current2.participants.length < 8) {
+        const updated = addFfaParticipant(current2, { playerId: accountId, initialRating: profile(draft, accountId).elo }, now2);
+        this.reserveArenaParticipant(draft, entry, current2.matchId);
+        draft.put(`arena:match:${current2.matchId}`, "ARENA_ESCROW", 0, updated);
+        return { queued: false, matchId: current2.matchId };
       }
       if (stake !== null) draft.debit(accountId, stake);
       draft.put(`arena:queue:${accountId}`, "ARENA_ESCROW", stake ?? 0, void 0, accountId);
@@ -10419,9 +10461,10 @@ var CombatServices = class {
     if (!Array.isArray(queue.entries) || queue.entries.length > 64 || !Number.isSafeInteger(queue.nextMatch) || queue.nextMatch < 1 || !Number.isSafeInteger(queue.nextMatch + 1)) throw Error("Invalid arena queue");
     const groups = /* @__PURE__ */ new Map();
     for (const entry of queue.entries) {
-      const key5 = `${entry.kind ?? "RANKED"}:${entry.mode}:${entry.stake ?? "free"}`, group = groups.get(key5) ?? [];
       const life = draft.data(`combat:life:${entry.accountId}`);
-      if (eligible(entry.accountId) && !life?.dead && (entry.lifeSequence === void 0 || !life || life.sequence === entry.lifeSequence)) group.push(entry);
+      if (!eligible(entry.accountId) || life?.dead || entry.lifeSequence !== void 0 && life && life.sequence !== entry.lifeSequence) continue;
+      const key5 = `${entry.kind ?? "RANKED"}:${entry.mode}:${entry.stake ?? "free"}`, group = groups.get(key5) ?? [];
+      group.push(entry);
       groups.set(key5, group);
     }
     const ready = [...groups.values()].filter((g) => g.length >= (g[0].mode === "2v2" ? 4 : 2)).map((g) => g.slice(0, g[0].mode === "2v2" ? 4 : 2)).sort((a, b) => a[a.length - 1].queuedAt - b[b.length - 1].queuedAt || queue.entries.indexOf(a[0]) - queue.entries.indexOf(b[0]));
@@ -10460,9 +10503,9 @@ var CombatServices = class {
     if (!ready) return;
     const issuer = "arena_queue_advance";
     return this.gateway.transact({ issuer, sequence: this.gateway.nextSequence(issuer), body: { at: now2 }, now: now2 }, (draft) => {
-      const current = draft.data("arena:queue");
-      const matchId = this.reserveReadyArena(draft, current, now2, eligible);
-      draft.state("arena:queue", current);
+      const current2 = draft.data("arena:queue");
+      const matchId = this.reserveReadyArena(draft, current2, now2, eligible);
+      draft.state("arena:queue", current2);
       return { matchId: matchId ?? null };
     }).matchId ?? void 0;
   }
@@ -10473,8 +10516,8 @@ var CombatServices = class {
     if (isRankedMatch(updated) || !["QUEUED", "STAGING", "ACTIVE"].includes(updated.state)) throw Error("Only a current casual admission phase can be saved here");
     const key4 = `arena:match:${updated.matchId}`, issuer = `arena_phase:${updated.matchId}`, order = ["QUEUED", "STAGING", "ACTIVE"];
     this.gateway.transact({ issuer, sequence: this.gateway.nextSequence(issuer), body: { phase: updated.state, at: now2 }, now: now2 }, (draft) => {
-      const current = draft.data(key4);
-      if (!current || !sameArenaRoster(current, updated) || isRankedMatch(current) || !order.includes(current.state) || order.indexOf(updated.state) < order.indexOf(current.state) || current.participants.some((p, i) => p.isEliminated && !updated.participants[i].isEliminated || p.isWithdrawn && !updated.participants[i].isWithdrawn)) throw Error("Casual phase or participation regressed");
+      const current2 = draft.data(key4);
+      if (!current2 || !sameArenaRoster(current2, updated) || isRankedMatch(current2) || !order.includes(current2.state) || order.indexOf(updated.state) < order.indexOf(current2.state) || current2.participants.some((p, i) => p.isEliminated && !updated.participants[i].isEliminated || p.isWithdrawn && !updated.participants[i].isWithdrawn)) throw Error("Casual phase or participation regressed");
       draft.put(key4, "ARENA_ESCROW", 0, updated);
       return { saved: true };
     });
@@ -10702,8 +10745,8 @@ var CombatServices = class {
       body: { matchId: outcome.matchId, outcome: outcome.outcome, ggStartedAt: outcome.ggStartedAt },
       now: now2
     }, (draft) => {
-      const current = draft.data(key4);
-      if (!current || !sameArenaRoster(current, outcome) || draft.hold(key4)?.coins !== (isRankedMatch(outcome) ? outcome.stakeTier * outcome.participants.length : 0)) throw Error("Arena result collateral changed");
+      const current2 = draft.data(key4);
+      if (!current2 || !sameArenaRoster(current2, outcome) || draft.hold(key4)?.coins !== (isRankedMatch(outcome) ? outcome.stakeTier * outcome.participants.length : 0)) throw Error("Arena result collateral changed");
       draft.put(key4, "ARENA_ESCROW", draft.hold(key4).coins, outcome);
       return { saved: true };
     });
@@ -10812,17 +10855,17 @@ function activity(value) {
   return value;
 }
 function state(value, now2) {
-  const current = value ?? { version: 1, dateKey: utcEpochToChicagoCivil(now2).dateKey, stage: 0, notices: [] };
-  parseDateKey(current.dateKey);
-  if (current.activeWeek) weekFromKey(current.activeWeek);
-  if (current.lastClosedWeek) weekFromKey(current.lastClosedWeek);
-  if (current.version !== 1 || ![0, 1, 2, 3].includes(current.stage) || !Array.isArray(current.notices) || current.notices.length > 32 || new Set(current.notices.map((n) => n.id)).size !== current.notices.length) throw Error("Invalid evening checkpoint");
-  for (const notice of current.notices) {
+  const current2 = value ?? { version: 1, dateKey: utcEpochToChicagoCivil(now2).dateKey, stage: 0, notices: [] };
+  parseDateKey(current2.dateKey);
+  if (current2.activeWeek) weekFromKey(current2.activeWeek);
+  if (current2.lastClosedWeek) weekFromKey(current2.lastClosedWeek);
+  if (current2.version !== 1 || ![0, 1, 2, 3].includes(current2.stage) || !Array.isArray(current2.notices) || current2.notices.length > 32 || new Set(current2.notices.map((n) => n.id)).size !== current2.notices.length) throw Error("Invalid evening checkpoint");
+  for (const notice of current2.notices) {
     parseDateKey(notice.dateKey);
     time2(notice.at);
     if (!["HUNT_PAUSED", "CENTER_INVITATION", "WILDERNESS_PEACE", "HUNT_RESUMED"].includes(notice.kind) || notice.id !== `${notice.dateKey}:${notice.kind}`) throw Error("Invalid evening notice");
   }
-  return current;
+  return current2;
 }
 var EveningCoordinator = class {
   constructor(gateway, port2) {
@@ -10866,34 +10909,34 @@ var EveningCoordinator = class {
     const witness = activity(this.gateway.read(ACTIVITY));
     if (witness && now2 < witness.observedAt) throw Error("Evening clock regressed; admissions remain closed");
     if (!this.gateway.ready) {
-      const current = this.gateway.read(STATE);
-      if (current?.activeWeek && now2 >= weekFromKey(current.activeWeek).cutoffAt) throw Error("A due weekly cutoff must be reviewed after financial recovery; later transactions cannot change its standings");
+      const current2 = this.gateway.read(STATE);
+      if (current2?.activeWeek && now2 >= weekFromKey(current2.activeWeek).cutoffAt) throw Error("A due weekly cutoff must be reviewed after financial recovery; later transactions cannot change its standings");
       return;
     }
     const launch = this.weekly.launch();
     if (!launch) return;
     this.busy = true;
     try {
-      let current = state(this.gateway.read(STATE), now2);
-      if (current.activeWeek && now2 >= weekFromKey(current.activeWeek).cutoffAt) {
-        const week2 = weekFromKey(current.activeWeek), ledger = this.gateway.engine.getLedger();
+      let current2 = state(this.gateway.read(STATE), now2);
+      if (current2.activeWeek && now2 >= weekFromKey(current2.activeWeek).cutoffAt) {
+        const week2 = weekFromKey(current2.activeWeek), ledger = this.gateway.engine.getLedger();
         const verified2 = !!witness && witness.generation === ledger.generation && witness.observedAt >= week2.startAt && witness.observedAt < week2.cutoffAt;
-        this.closeWeek(current.activeWeek, now2, verified2 ? void 0 : "Persisted pre-cutoff history cannot be verified. Review the paired historical snapshot; current balances cannot replace it.");
-        current = state(this.gateway.read(STATE), now2);
+        this.closeWeek(current2.activeWeek, now2, verified2 ? void 0 : "Persisted pre-cutoff history cannot be verified. Review the paired historical snapshot; current balances cannot replace it.");
+        current2 = state(this.gateway.read(STATE), now2);
       }
       this.weekly.expireCharters(now2);
-      const window = eveningWindow(now2), week = competitionWeek(now2), next = { ...current, notices: [...current.notices] };
-      if (week.open && now2 >= launch.firstWeekStartAt && current.lastClosedWeek !== week.weekKey) next.activeWeek = week.weekKey;
+      const window = eveningWindow(now2), week = competitionWeek(now2), next = { ...current2, notices: [...current2.notices] };
+      if (week.open && now2 >= launch.firstWeekStartAt && current2.lastClosedWeek !== week.weekKey) next.activeWeek = week.weekKey;
       const stage = now2 >= window.cutoffAt ? 3 : now2 >= window.invitationAt ? 2 : now2 >= window.warningAt ? 1 : 0;
-      if (window.dateKey < current.dateKey || window.dateKey === current.dateKey && stage < current.stage) throw Error("Evening stage clock regressed");
-      if (window.dateKey !== current.dateKey || stage !== current.stage) {
-        const kind = stage === 3 ? "WILDERNESS_PEACE" : stage === 2 ? "CENTER_INVITATION" : stage === 1 ? "HUNT_PAUSED" : current.stage === 3 ? "HUNT_RESUMED" : void 0;
+      if (window.dateKey < current2.dateKey || window.dateKey === current2.dateKey && stage < current2.stage) throw Error("Evening stage clock regressed");
+      if (window.dateKey !== current2.dateKey || stage !== current2.stage) {
+        const kind = stage === 3 ? "WILDERNESS_PEACE" : stage === 2 ? "CENTER_INVITATION" : stage === 1 ? "HUNT_PAUSED" : current2.stage === 3 ? "HUNT_RESUMED" : void 0;
         next.dateKey = window.dateKey;
         next.stage = stage;
         if (kind) next.notices.push({ id: `${window.dateKey}:${kind}`, kind, dateKey: window.dateKey, at: now2 });
         next.notices = next.notices.slice(-32);
       }
-      if (JSON.stringify(next) !== JSON.stringify(current) || !this.gateway.read(STATE)) {
+      if (JSON.stringify(next) !== JSON.stringify(current2) || !this.gateway.read(STATE)) {
         const issuer = "evening_checkpoint";
         this.gateway.transact({ issuer, sequence: this.gateway.nextSequence(issuer), body: { date: next.dateKey, stage: next.stage, week: next.activeWeek ?? null }, now: now2 }, (draft) => {
           draft.state(STATE, next);
@@ -10930,9 +10973,9 @@ var EveningCoordinator = class {
     if (!Array.isArray(ids) || ids.length > 8 || ids.some((id2) => typeof id2 !== "string")) throw Error("Acknowledge at most eight evening notices");
     const issuer = "evening_notices";
     this.gateway.transact({ issuer, sequence: this.gateway.nextSequence(issuer), body: { ids }, now: now2 }, (draft) => {
-      const current = state(draft.data(STATE), now2);
-      current.notices = current.notices.filter((n) => !ids.includes(n.id));
-      draft.state(STATE, current);
+      const current2 = state(draft.data(STATE), now2);
+      current2.notices = current2.notices.filter((n) => !ids.includes(n.id));
+      draft.state(STATE, current2);
       return { acknowledged: true };
     });
   }
@@ -11758,53 +11801,192 @@ function getVerifiedWealthRanking(platform) {
 
 // src/runtime/hud_notice.ts
 import { system as system5 } from "@minecraft/server";
-var noticeUntil = /* @__PURE__ */ new Map();
-var active2 = /* @__PURE__ */ new Map();
-function reserveHudNotice(id2, ticks) {
-  noticeUntil.set(id2, Math.max(noticeUntil.get(id2) ?? 0, system5.currentTick + ticks));
-  active2.delete(id2);
-}
-function hudNoticeActive(id2) {
-  const until = noticeUntil.get(id2);
-  if (until === void 0) return false;
-  if (until <= system5.currentTick) {
-    noticeUntil.delete(id2);
-    active2.delete(id2);
-    return false;
+var HUD_PRIORITY_RANK = { direction: 1, event: 2, critical: 3 };
+var ECONOMY_HUD_SOURCE = "economy";
+var MAX_NOTICE_TICKS = 100;
+var leases = /* @__PURE__ */ new Map();
+function current(id2) {
+  const lease = leases.get(id2);
+  if (!lease) return void 0;
+  if (lease.until <= system5.currentTick) {
+    leases.delete(id2);
+    return void 0;
   }
+  return lease;
+}
+function canTakeHud(id2, priority) {
+  const lease = current(id2);
+  return !lease || HUD_PRIORITY_RANK[priority] >= HUD_PRIORITY_RANK[lease.priority];
+}
+function reserveHudNotice(id2, ticks, opts = {}) {
+  const priority = opts.priority ?? "event", source = opts.source ?? "unknown", lease = current(id2);
+  if (lease?.token && HUD_PRIORITY_RANK[lease.priority] > HUD_PRIORITY_RANK[priority]) return;
+  leases.set(id2, { until: system5.currentTick + ticks, priority, source });
+}
+function releaseHudNotice(id2, source) {
+  const lease = current(id2);
+  if (!lease || lease.source !== source) return false;
+  leases.delete(id2);
   return true;
 }
+function hudNoticeActive(id2) {
+  return current(id2) !== void 0;
+}
 function retainHudNotices(ids) {
-  for (const id2 of noticeUntil.keys()) if (!ids.has(id2)) {
-    noticeUntil.delete(id2);
-    active2.delete(id2);
+  for (const id2 of leases.keys()) if (!ids.has(id2)) leases.delete(id2);
+}
+function announce(message) {
+  try {
+    if (typeof system5.sendScriptEvent === "function") system5.sendScriptEvent("economy:hud_notice", JSON.stringify(message));
+  } catch {
   }
 }
-function showScreenNotice(player, text, ticks = 80) {
-  if (!player.isValid) return;
-  reserveHudNotice(player.id, ticks);
+function showScreenNotice(player, text, ticks = 80, opts = {}) {
+  if (!player.isValid) return false;
+  const priority = opts.priority ?? "event";
+  if (!canTakeHud(player.id, priority)) return false;
   const token2 = {}, until = system5.currentTick + ticks;
-  active2.set(player.id, token2);
+  leases.set(player.id, { until, priority, source: ECONOMY_HUD_SOURCE, token: token2 });
+  announce({ player: player.id, ticks: Math.min(ticks, MAX_NOTICE_TICKS), priority, source: ECONOMY_HUD_SOURCE });
   const refresh = () => {
-    if (active2.get(player.id) !== token2) return;
+    const lease = leases.get(player.id);
+    if (lease?.token !== token2) return;
     if (!player.isValid || system5.currentTick >= until) {
-      active2.delete(player.id);
+      leases.delete(player.id);
       return;
     }
     try {
       player.onScreenDisplay.setActionBar(text);
     } catch {
-      active2.delete(player.id);
+      leases.delete(player.id);
       return;
     }
     system5.runTimeout(refresh, 20);
   };
   refresh();
+  return true;
+}
+function parseHudNoticeMessage(message) {
+  if (message.length > 512) return void 0;
+  let data;
+  try {
+    data = JSON.parse(message);
+  } catch {
+    return void 0;
+  }
+  if (!data || typeof data !== "object" || typeof data.player !== "string" || !data.player) return void 0;
+  const source = data.source === void 0 ? "unknown" : data.source;
+  if (typeof source !== "string" || !/^[a-z0-9_.:-]{1,32}$/.test(source)) return void 0;
+  if (data.release === true) return source === "unknown" ? void 0 : { kind: "release", player: data.player, source };
+  const priority = data.priority === void 0 ? "event" : data.priority;
+  if (!Object.prototype.hasOwnProperty.call(HUD_PRIORITY_RANK, priority)) return void 0;
+  if (typeof data.ticks !== "number" || !Number.isInteger(data.ticks) || data.ticks < 1 || data.ticks > MAX_NOTICE_TICKS) return void 0;
+  return { kind: "reserve", player: data.player, ticks: data.ticks, priority, source };
+}
+function applyHudNoticeMessage(message) {
+  if (message.source === ECONOMY_HUD_SOURCE) return;
+  if (message.kind === "release") releaseHudNotice(message.player, message.source);
+  else reserveHudNotice(message.player, message.ticks, { priority: message.priority, source: message.source });
+}
+function writeHudOnce(player, text, opts = {}) {
+  if (!player || player.isValid === false || !player.onScreenDisplay) return false;
+  const priority = opts.priority ?? "event", ticks = Math.max(1, Math.min(opts.ticks ?? 40, MAX_NOTICE_TICKS));
+  if (typeof player.id === "string") {
+    if (!canTakeHud(player.id, priority)) return false;
+    leases.set(player.id, { until: system5.currentTick + ticks, priority, source: ECONOMY_HUD_SOURCE });
+    announce({ player: player.id, ticks, priority, source: ECONOMY_HUD_SOURCE });
+  }
+  try {
+    player.onScreenDisplay.setActionBar(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// src/gameplay/ui/menu.ts
+import { ActionFormData as ActionFormData2, FormCancelationReason, MessageFormData as MessageFormData2 } from "@minecraft/server-ui";
+var TONE = { success: "\xA7a", warning: "\xA76", error: "\xA7c", value: "\xA7e", muted: "\xA77", text: "\xA7f" };
+var WORDS = { back: "Back", close: "Close", cancel: "Cancel", next: "Next page", previous: "Previous page" };
+var PAGE_SIZE = 8;
+var TITLE_MAX = 32;
+var LABEL_MAX = 28;
+function tone(kind, text) {
+  return `${TONE[kind]}${text}\xA7r`;
+}
+function plain(text) {
+  return text.replace(/§./g, "").replace(/[\x00-\x1f\x7f]/g, " ").replace(/\s+/g, " ").trim();
+}
+function truncate(text, max) {
+  const chars = Array.from(text);
+  return chars.length <= max ? text : chars.slice(0, Math.max(1, max - 1)).join("") + "\u2026";
+}
+function menuTitle(area, screen) {
+  const a = plain(area), s = screen ? plain(screen) : "";
+  return truncate(s ? `${a} \xB7 ${s}` : a, TITLE_MAX);
+}
+var ROLE_ORDER = { primary: 0, secondary: 1, destructive: 2 };
+function orderButtons(buttons) {
+  return buttons.map((b, i) => ({ b, i })).sort((x, y) => ROLE_ORDER[x.b.role ?? "secondary"] - ROLE_ORDER[y.b.role ?? "secondary"] || x.i - y.i).map((x) => x.b);
+}
+function buttonText(button) {
+  const label = truncate(plain(button.label), LABEL_MAX);
+  const head = button.role === "destructive" ? tone("error", label) : label;
+  return button.detail ? `${head}
+${tone("muted", truncate(plain(button.detail), LABEL_MAX + 8))}` : head;
+}
+function paginate(items, page, size = PAGE_SIZE) {
+  const pages = Math.max(1, Math.ceil(items.length / size)), p = Math.min(Math.max(0, Math.floor(page) || 0), pages - 1);
+  return { items: items.slice(p * size, p * size + size), page: p, pages, hasPrevious: p > 0, hasNext: p < pages - 1 };
+}
+function buildMenu(spec) {
+  const form = new ActionFormData2().title(menuTitle(spec.area, spec.screen));
+  const body = [...spec.body ?? []];
+  if (spec.pager && spec.pager.pages > 1) body.push(tone("muted", `Page ${spec.pager.page + 1} of ${spec.pager.pages}`));
+  if (body.length) form.body(body.join("\n"));
+  const ids = [];
+  for (const b of orderButtons(spec.buttons)) {
+    form.button(buttonText(b), b.icon);
+    ids.push(b.id);
+  }
+  if (spec.pager && spec.pager.page > 0) {
+    form.button(WORDS.previous);
+    ids.push("previous");
+  }
+  if (spec.pager && spec.pager.page < spec.pager.pages - 1) {
+    form.button(WORDS.next);
+    ids.push("next");
+  }
+  const exit = spec.exit ?? "back";
+  if (exit !== "none") {
+    form.button(exit === "close" ? WORDS.close : WORDS.back);
+    ids.push("exit");
+  }
+  return { form, ids };
+}
+function cancelKind(response) {
+  return response.cancelationReason === FormCancelationReason.UserBusy ? "busy" : "closed";
+}
+async function showMenu(player, spec) {
+  const { form, ids } = buildMenu(spec);
+  const response = await form.show(player);
+  if (response.canceled || response.selection === void 0) return { kind: cancelKind(response) };
+  const id2 = ids[response.selection];
+  return id2 === void 0 ? { kind: "closed" } : { kind: "selected", id: id2 };
+}
+function buildConfirm(spec) {
+  const label = truncate(plain(spec.confirmLabel), LABEL_MAX);
+  return new MessageFormData2().title(menuTitle(spec.area, spec.screen)).body(spec.lines.join("\n")).button1(spec.destructive ? tone("error", label) : label).button2(spec.cancelLabel ?? WORDS.cancel);
+}
+async function showConfirm(player, spec) {
+  const response = await buildConfirm(spec).show(player);
+  if (response.canceled || response.selection === void 0) return cancelKind(response) === "busy" ? "busy" : "cancelled";
+  return response.selection === 0 ? "confirmed" : "cancelled";
 }
 
 // src/gameplay/teams_ui.ts
 import { PlayerPermissionLevel } from "@minecraft/server";
-import { ActionFormData as ActionFormData2, ModalFormData as ModalFormData2, MessageFormData as MessageFormData2 } from "@minecraft/server-ui";
+import { ActionFormData as ActionFormData3, ModalFormData as ModalFormData2, MessageFormData as MessageFormData3 } from "@minecraft/server-ui";
 
 // src/runtime/weekly_cache.ts
 import { ItemStack as ItemStack2, Potions } from "@minecraft/server";
@@ -11909,7 +12091,7 @@ async function openTeamsMenu(player, state2, valid2, start = "HOME") {
   const seq = () => state2.gateway.nextSequence(`teams:${owner}`);
   const choose = async (title2, body, labels) => {
     guard();
-    const form = new ActionFormData2().title(title2).body(body);
+    const form = new ActionFormData3().title(title2).body(body);
     labels.forEach((label) => form.button(label));
     const reply = await form.show(player);
     guard();
@@ -11935,7 +12117,7 @@ Page ${page + 1} of ${Math.ceil(items.length / 6)}` : "Nothing here yet.", label
   };
   const confirm = async (title2, body, action) => {
     guard();
-    const answer = await new MessageFormData2().title(title2).body(body).button1("Cancel").button2(action).show(player);
+    const answer = await new MessageFormData3().title(title2).body(body).button1("Cancel").button2(action).show(player);
     guard();
     return !answer.canceled && answer.selection === 1;
   };
@@ -12061,8 +12243,8 @@ Charters: ${result.charterStatus.toLowerCase()}`;
       if (snapshot.status !== "healthy") throw Error("Current verified wealth is unavailable. Try again after bank recovery.");
       const balances = new Map(snapshot.entries.map((entry) => [entry.accountId, entry.totalWealth]));
       const scores = state2.weekly.killStandings(week.weekKey);
-      const current = action === 2 ? snapshot.entries.map((entry) => ({ name: clean2(entry.displayName), wealth: entry.totalWealth, score: scores.players.get(entry.accountId) })) : state2.teams.list().map((team) => ({ name: clean2(team.name), wealth: team.members.reduce((sum, member) => sum + (balances.get(member.accountId) ?? 0), 0), score: scores.teams.get(team.id) }));
-      rows = current.sort((a, b) => b.wealth - a.wealth || (b.score?.weekly ?? 0) - (a.score?.weekly ?? 0) || a.name.localeCompare(b.name)).map((row) => `${row.name} \xB7 ${row.wealth} coins
+      const current2 = action === 2 ? snapshot.entries.map((entry) => ({ name: clean2(entry.displayName), wealth: entry.totalWealth, score: scores.players.get(entry.accountId) })) : state2.teams.list().map((team) => ({ name: clean2(team.name), wealth: team.members.reduce((sum, member) => sum + (balances.get(member.accountId) ?? 0), 0), score: scores.teams.get(team.id) }));
+      rows = current2.sort((a, b) => b.wealth - a.wealth || (b.score?.weekly ?? 0) - (a.score?.weekly ?? 0) || a.name.localeCompare(b.name)).map((row) => `${row.name} \xB7 ${row.wealth} coins
 Kills \xB7 ${row.score?.weekly ?? 0} this week \xB7 ${row.score?.allTime ?? 0} all time`);
     }
     await pick(action === 2 ? "Player Standings" : "Team Standings", rows, (row) => row, "Eligible wilderness kills only. Weekly standings close Saturday at 22:00 Chicago time.");
@@ -12081,10 +12263,10 @@ Needs19 empty slots. Claims never expire.`, labels);
     if (choice === void 0 || choice === labels.length - 1) return;
     if (record.recipient === owner && choice === 0) {
       if (!await confirm("Collect Hunting Cache", "Collect the whole prize into your inventory? Keep19 slots empty until delivery finishes.", "Collect cache")) return;
-      const current = caches.record(record.id);
-      if (current.revision !== record.revision) throw Error("The cache changed. Reopen its details.");
-      if (["HELD", "INTENT"].includes(current.status)) {
-        const observed = observeNativeHuntingCache(player, current, () => {
+      const current2 = caches.record(record.id);
+      if (current2.revision !== record.revision) throw Error("The cache changed. Reopen its details.");
+      if (["HELD", "INTENT"].includes(current2.status)) {
+        const observed = observeNativeHuntingCache(player, current2, () => {
           try {
             guard();
             return true;
@@ -12093,21 +12275,21 @@ Needs19 empty slots. Claims never expire.`, labels);
           }
         });
         if (!observed) throw Error("Delivery is held for review. Missing or moved items are not automatically replaced.");
-        caches.acknowledgeObserved(owner, current.id, observed, Date.now());
+        caches.acknowledgeObserved(owner, current2.id, observed, Date.now());
         player.sendMessage("\xA7a[Cache] Existing complete delivery verified.");
         return;
       }
       const qualified = state2.platform.isNativeHuntingCacheQualified?.() === true;
       if (!qualified) throw Error("Hunting-cache delivery is awaiting native qualification. Your prize remains saved.");
-      const plan = prepareNativeHuntingCache(player, current, () => {
+      const plan = prepareNativeHuntingCache(player, current2, () => {
         try {
           guard();
-          return caches.record(current.id).recipient === owner;
+          return caches.record(current2.id).recipient === owner;
         } catch {
           return false;
         }
       }, qualified);
-      const status = caches.claim(owner, current.id, plan, Date.now());
+      const status = caches.claim(owner, current2.id, plan, Date.now());
       player.sendMessage(status === "DELIVERED" ? "\xA7a[Cache] Complete hunting cache collected." : status === "PENDING" ? "\xA7e[Cache] Keep19 inventory slots empty, then collect again." : "\xA7e[Cache] Delivery is held for review. Do not attempt to replace missing items.");
     } else {
       if (record.leader !== owner) throw Error("Only the winning snapshot leader can change the collector. Ask an operator if that leader is unavailable.");
@@ -12268,8 +12450,8 @@ var StaffTreasuryReserve = class {
     return this.gateway.transact({ issuer, sequence: this.gateway.nextSequence(issuer), body: { operator: operator2, sourceId: source.sourceId, expectedRevision }, now: now2 }, (draft) => {
       assertAuthorized();
       draft.account(operator2);
-      const current = draft.data(CONFIG);
-      if ((current?.revision ?? 0) !== expectedRevision) throw Error("Staff reserve registration changed");
+      const current2 = draft.data(CONFIG);
+      if ((current2?.revision ?? 0) !== expectedRevision) throw Error("Staff reserve registration changed");
       const config2 = { ...source, version: 1, revision: expectedRevision + 1, configuredBy: operator2, configuredAt: now2 };
       const port2 = this.resolve(config2);
       if (!port2 || port2.sourceId !== config2.sourceId) throw Error("Staff reserve is not a verified protected source");
@@ -12514,8 +12696,8 @@ var MinecraftInventory = class {
     const container2 = this.getPlayer(holderId).getComponent("minecraft:inventory")?.container;
     if (!container2) throw Error("Inventory unavailable");
     for (const entry of binding.group ?? []) {
-      const current = container2.getItem(entry.slot);
-      if (!current || displaySampleIdentity(current) !== displaySampleIdentity(entry.expected)) throw Error("Exact inventory stock changed");
+      const current2 = container2.getItem(entry.slot);
+      if (!current2 || displaySampleIdentity(current2) !== displaySampleIdentity(entry.expected)) throw Error("Exact inventory stock changed");
     }
   }
   removeStockGroup(holderId, binding, count2) {
@@ -12867,8 +13049,8 @@ var NativeStaffDiamondSource = class {
     return { diamonds, manifest };
   }
   current() {
-    const current = this.access.registration();
-    if (!current || ["version", "revision", "configuredBy", "configuredAt", "sourceId", "dimension", "x", "y", "z"].some((key4) => current[key4] !== this.config[key4])) throw Error("Staff source registration changed");
+    const current2 = this.access.registration();
+    if (!current2 || ["version", "revision", "configuredBy", "configuredAt", "sourceId", "dimension", "x", "y", "z"].some((key4) => current2[key4] !== this.config[key4])) throw Error("Staff source registration changed");
   }
   removeDiamonds(count2, expectedManifest) {
     if (!Number.isSafeInteger(count2) || count2 < 1 || count2 > 500) throw Error("Invalid staff chest removal");
@@ -15864,20 +16046,20 @@ function readColumnSetup(state2) {
   return registry;
 }
 function beginColumnExpansion(state2, capacity) {
-  const current = readColumnSetup(state2);
-  if (columnCapacity(current) === capacity) return current;
-  if (capacity < columnCapacity(current)) throw Error("Registered storage capacity cannot shrink");
-  const next = { ...current, capacity, phase: "BUILDING", revision: current.revision + 1 };
+  const current2 = readColumnSetup(state2);
+  if (columnCapacity(current2) === capacity) return current2;
+  if (capacity < columnCapacity(current2)) throw Error("Registered storage capacity cannot shrink");
+  const next = { ...current2, capacity, phase: "BUILDING", revision: current2.revision + 1 };
   validateSetup(next);
   writeNativeRegistry(DRAFT_KEY, next);
   return next;
 }
 function linkPlacedColumnUnit(state2, stallId, columnId, unit, witness) {
-  const current = readColumnSetup(state2);
-  if (current.phase === "READY") throw Error("The registered storage layout is locked");
+  const current2 = readColumnSetup(state2);
+  if (current2.phase === "READY") throw Error("The registered storage layout is locked");
   const inside = (p) => p.x > state2.bounds.min.x && p.x < state2.bounds.max.x && p.z > state2.bounds.min.z && p.z < state2.bounds.max.z && p.y >= state2.origin.y + 6 && p.y <= state2.bounds.max.y;
   if (!inside(unit.a) || !inside(unit.b)) throw Error("Register storage inside the upstairs bank");
-  const columns = current.columns.map((c) => ({ ...c, units: [...c.units] }));
+  const columns = current2.columns.map((c) => ({ ...c, units: [...c.units] }));
   let column = columns.find((c) => c.columnId === columnId);
   if (!column) {
     column = { columnId, stallId, units: [] };
@@ -15885,8 +16067,8 @@ function linkPlacedColumnUnit(state2, stallId, columnId, unit, witness) {
   }
   if (column.stallId !== stallId || column.units.some((u) => u.role === unit.role)) throw Error("This column role is already linked");
   column.units.push(unit);
-  const ready = columns.length === columnCapacity(current) && columns.every((c) => c.units.length === 4);
-  const next = { ...current, revision: current.revision + 1, phase: ready ? "READY" : "BUILDING", columns };
+  const ready = columns.length === columnCapacity(current2) && columns.every((c) => c.units.length === 4);
+  const next = { ...current2, revision: current2.revision + 1, phase: ready ? "READY" : "BUILDING", columns };
   validateSetup(next);
   witness.commission(state2.dimension, unit);
   writeNativeRegistry(DRAFT_KEY, next);
@@ -16135,12 +16317,12 @@ var RegisteredStorage = class {
       } catch {
         return { status: "NO_EFFECT", deliveredCount: 0, remainderCount: requested };
       }
-      const current = this.getContainer(unit), actual = this.peek(key4);
+      const current2 = this.getContainer(unit), actual = this.peek(key4);
       if (record.loan || record.phase !== "STORED" || actual === void 0 || this.fingerprint(actual) !== sourceFingerprint || JSON.stringify(snapshot().map((value) => value === void 0 ? null : this.fingerprint(value))) !== JSON.stringify(fingerprints)) return { status: "NO_EFFECT", deliveredCount: 0, remainderCount: requested };
-      if (!current.transferItem) throw Error("Native transfer capability disappeared");
+      if (!current2.transferItem) throw Error("Native transfer capability disappeared");
       record.phase = "TAKE_INTENT";
       this.save(unit);
-      const returned = current.transferItem(record.slot, target), after = snapshot(), remaining = current.getItem(record.slot), remainderCount = remaining === void 0 ? 0 : evidence.amount(remaining), deliveredCount = matching(after) - originalMatching;
+      const returned = current2.transferItem(record.slot, target), after = snapshot(), remaining = current2.getItem(record.slot), remainderCount = remaining === void 0 ? 0 : evidence.amount(remaining), deliveredCount = matching(after) - originalMatching;
       const otherItemsIntact = before.every((value, slot) => value === void 0 || evidence.identity(value) === identity3 || after[slot] !== void 0 && this.fingerprint(after[slot]) === fingerprints[slot]);
       const valid2 = otherItemsIntact && Number.isSafeInteger(remainderCount) && remainderCount >= 0 && Number.isSafeInteger(deliveredCount) && deliveredCount >= 0 && deliveredCount + remainderCount === requested && (remaining === void 0 || evidence.identity(remaining) === identity3) && (returned === void 0 || remaining !== void 0 && this.fingerprint(returned) === this.fingerprint(remaining));
       if (!valid2) return { status: "AMBIGUOUS", deliveredCount: 0, remainderCount: requested };
@@ -16168,8 +16350,8 @@ var RegisteredStorage = class {
   /** Only a caller's persisted transfer intent may replace its explicitly owned
    * buffer. A partial write leaves the slot journal uncertain rather than reusable. */
   replaceOwned(key4, expectedFingerprint, replacement) {
-    const { unit, record } = this.binding(key4), current = this.peek(key4);
-    if (record.phase !== "STORED" || current === void 0 || this.fingerprint(current) !== expectedFingerprint) throw new Error("Owned buffer changed");
+    const { unit, record } = this.binding(key4), current2 = this.peek(key4);
+    if (record.phase !== "STORED" || current2 === void 0 || this.fingerprint(current2) !== expectedFingerprint) throw new Error("Owned buffer changed");
     const c = this.getContainer(unit);
     if (record.role === "DISPLAY" && replacement !== void 0) record.beforeFingerprint = record.fingerprint;
     record.phase = replacement === void 0 ? "TAKE_INTENT" : "WRITE_INTENT";
@@ -16433,8 +16615,8 @@ function columnMarketPairs(origin, registry) {
   }));
 }
 function registerColumnMarketStorage(state2, registry) {
-  const current = readColumnSetup(state2);
-  if (current.phase !== "READY" || JSON.stringify(current) !== JSON.stringify(registry)) throw new Error("Finish registering every declared storage pair first");
+  const current2 = readColumnSetup(state2);
+  if (current2.phase !== "READY" || JSON.stringify(current2) !== JSON.stringify(registry)) throw new Error("Finish registering every declared storage pair first");
   const capacity = columnCapacity(registry), units2 = columnMarketPairs(state2.origin, registry);
   validateUnits(units2, capacity);
   const candidate = { version: 1, bankId: registry.bankId, dimension: registry.dimension, origin: { ...state2.origin }, layoutHash: computeChecksum3(JSON.stringify(units2)), phase: "READY", units: units2, columnRegistryHash: computeChecksum3(JSON.stringify(registry)), ...capacity === 40 ? { capacity } : {} };
@@ -16544,11 +16726,11 @@ var BankChestEscrow = class {
       this.cached = new RegisteredStorage(this.store, reg.bankId, reg.units, (u) => {
         const latestState = this.state();
         if (!latestState) throw new Error("Bank registration disappeared");
-        const current = readStorageRegistry(latestState, this.expectedPairs);
-        if (!current || current.bankId !== reg.bankId || current.phase !== "READY") throw new Error("Bank registry changed");
-        const unit = current.units.find((p) => p.unitId === u.unitId && p.stallId === u.stallId && p.phase === "READY");
+        const current2 = readStorageRegistry(latestState, this.expectedPairs);
+        if (!current2 || current2.bankId !== reg.bankId || current2.phase !== "READY") throw new Error("Bank registry changed");
+        const unit = current2.units.find((p) => p.unitId === u.unitId && p.stallId === u.stallId && p.phase === "READY");
         if (!unit) throw new Error("Storage unit identity changed");
-        return pairContainer(current, unit);
+        return pairContainer(current2, unit);
       }, (item2) => item2.clone(), itemFingerprint);
       this.bankId = reg.bankId;
       this.registryStamp = reg.checksum;
@@ -16559,8 +16741,8 @@ var BankChestEscrow = class {
     if (!this.deliveryInventory) throw Error("Native recipient binding is unavailable");
     const target = this.deliveryInventory(account2);
     const guard = () => {
-      const current = this.deliveryInventory(account2);
-      if (current.playerId !== target.playerId) throw Error("Native recipient session changed");
+      const current2 = this.deliveryInventory(account2);
+      if (current2.playerId !== target.playerId) throw Error("Native recipient session changed");
     };
     return this.active().prepareNativeTransfer(key4, target.container, { identity: (item2) => {
       const unit = item2.clone();
@@ -16688,9 +16870,9 @@ function containers(state2, unit) {
 function identical(a, b) {
   return JSON.stringify(a) === JSON.stringify(b);
 }
-function expectedRegistry(state2, current) {
+function expectedRegistry(state2, current2) {
   const expectedUnits = new Map(units(state2).map((entry) => [entry.unit.unitId, entry.unit]));
-  for (const column of current.columns) {
+  for (const column of current2.columns) {
     const bay = BANK_SETUP_BAYS.find((b) => `column_${b.bayNumber}` === column.columnId && b.stallId === column.stallId);
     if (!bay) throw Error("Existing manual columns need inspection; they will not be replaced");
     for (const unit of column.units) {
@@ -16702,10 +16884,10 @@ function expectedRegistry(state2, current) {
 function preflight(state2, journal, onlyIndex) {
   bound(state2);
   const dim = world8.getDimension(state2.dimension), all = units(state2), cells = new Set(all.flatMap(({ unit }) => [point(unit.a), point(unit.b)]));
-  const current = readColumnSetup(state2);
-  if (onlyIndex === void 0) expectedRegistry(state2, current);
-  if (journal?.retainedPairs === 80 && (current.columns.length < 20 || current.columns.slice(0, 20).some((c) => c.units.length !== 4))) throw Error("Retained original bays no longer match their complete registry");
-  if (!journal && (current.columns.length || readStorageRegistry(state2))) throw Error("Existing storage has no matching setup journal; inspect rather than adopt it");
+  const current2 = readColumnSetup(state2);
+  if (onlyIndex === void 0) expectedRegistry(state2, current2);
+  if (journal?.retainedPairs === 80 && (current2.columns.length < 20 || current2.columns.slice(0, 20).some((c) => c.units.length !== 4))) throw Error("Retained original bays no longer match their complete registry");
+  if (!journal && (current2.columns.length || readStorageRegistry(state2))) throw Error("Existing storage has no matching setup journal; inspect rather than adopt it");
   for (const [index3, { unit }] of all.entries()) {
     if (onlyIndex !== void 0 && index3 !== onlyIndex) continue;
     const phase = journal?.pairs[index3].phase ?? "PLANNED";
@@ -16769,10 +16951,10 @@ async function finishBankSetup(state2, port2) {
   let journal = readJournal(state2);
   preflight(state2, journal);
   if (journal?.phase === "STORAGE_READY") {
-    const current = readColumnSetup(state2);
-    validateColumnRegistry(current);
-    if (!port2.verifyServices(current)) throw Error("Published service registry changed; inspect before reopening");
-    return current;
+    const current2 = readColumnSetup(state2);
+    validateColumnRegistry(current2);
+    if (!port2.verifyServices(current2)) throw Error("Published service registry changed; inspect before reopening");
+    return current2;
   }
   building = true;
   try {
@@ -17148,8 +17330,8 @@ async function prepareStaffReserveChest(platform, gateway, actor, point2, assert
   const bank = platform.bank.getState(), bankId = bankZoneId(bank), source = site.source, issuer = "staff_chest_site";
   gateway.transact({ issuer, sequence: gateway.nextSequence(issuer), body: { sourceId: source.sourceId, actor }, now: Date.now() }, (draft) => {
     assertAuthorized();
-    const current = inspectStaffReserveSite(platform, point2, true);
-    if (current.container || current.source.sourceId !== source.sourceId) throw Error("Staff placement changed before its intent");
+    const current2 = inspectStaffReserveSite(platform, point2, true);
+    if (current2.container || current2.source.sourceId !== source.sourceId) throw Error("Staff placement changed before its intent");
     draft.state(SITE, { version: 1, sourceId: source.sourceId, bankId, actor, phase: "INTENT", at: Date.now() });
     return { intent: true };
   });
@@ -17351,16 +17533,16 @@ var CombatLogRecovery = class {
     if (now2 < record.departedAt) throw Error("Combat-log update clock regressed");
     const issuer = `disconnect_${action}:${owner}`;
     return this.gateway.transact({ issuer, sequence: this.gateway.nextSequence(issuer), body: { consequenceId: id2 }, now: now2 }, (draft) => {
-      const current = validate4(draft.data(key2(owner)), owner);
-      if (current.consequenceId !== id2) throw Error("Combat-log consequence identity changed");
-      edit(current, draft);
-      if (current.deathAcknowledged && current.financialAcknowledged && (current.graveId || current.emptyCustody)) {
-        current.phase = "COMPLETE";
-        delete current.heldReason;
+      const current2 = validate4(draft.data(key2(owner)), owner);
+      if (current2.consequenceId !== id2) throw Error("Combat-log consequence identity changed");
+      edit(current2, draft);
+      if (current2.deathAcknowledged && current2.financialAcknowledged && (current2.graveId || current2.emptyCustody)) {
+        current2.phase = "COMPLETE";
+        delete current2.heldReason;
       }
-      validate4(current, owner);
-      draft.state(key2(owner), current);
-      return current;
+      validate4(current2, owner);
+      draft.state(key2(owner), current2);
+      return current2;
     });
   }
 };
@@ -17478,17 +17660,17 @@ var CombatLogCoordinator = class {
     const originalSession = player.sessionId;
     this.port.writable(() => {
       if (this.stopping || !this.port.qualified) return;
-      const current = this.port.observe(entityId);
-      if (!current || current.accountId !== player.accountId || current.sessionId !== originalSession || current.lifeSequence !== record.lifeSequence || current.inArena) return;
-      record = this.recovery.read(current.accountId);
+      const current2 = this.port.observe(entityId);
+      if (!current2 || current2.accountId !== player.accountId || current2.sessionId !== originalSession || current2.lifeSequence !== record.lifeSequence || current2.inArena) return;
+      record = this.recovery.read(current2.accountId);
       if (record?.phase !== "READY") return;
-      this.recovery.beginExecution(current.accountId, record.consequenceId, current.lifeSequence, this.bootId, this.port.now(), { entityId, sessionId: current.sessionId });
+      this.recovery.beginExecution(current2.accountId, record.consequenceId, current2.lifeSequence, this.bootId, this.port.now(), { entityId, sessionId: current2.sessionId });
       this.port.requestExecution({
         version: 1,
         consequenceId: record.consequenceId,
-        accountId: current.accountId,
+        accountId: current2.accountId,
         entityId,
-        sessionId: current.sessionId,
+        sessionId: current2.sessionId,
         lifeSequence: record.lifeSequence,
         location: { ...record.location }
       });
@@ -17972,53 +18154,6 @@ function spawnExecutionerParticles(viewer, location2) {
   }
 }
 
-// src/gameplay/wealth_hud.ts
-import { ScriptEventSource as ScriptEventSource3, system as system11, world as world12 } from "@minecraft/server";
-var HUD_NOTICE_EVENT = "economy:hud_notice";
-var REFRESH_TICKS = 40;
-var MAX_NOTICE_TICKS = 100;
-function installWealthHud(platform) {
-  system11.afterEvents.scriptEventReceive.subscribe((event) => {
-    if (event.id !== HUD_NOTICE_EVENT || event.sourceType !== ScriptEventSource3.Server) return;
-    if (event.message.length > 512) return;
-    try {
-      const data = JSON.parse(event.message);
-      if (typeof data.player !== "string" || !Number.isInteger(data.ticks) || typeof data.ticks !== "number" || data.ticks < 1 || data.ticks > MAX_NOTICE_TICKS) return;
-      if (!world12.getAllPlayers().some((player) => player.id === data.player)) return;
-      reserveHudNotice(data.player, data.ticks);
-    } catch {
-    }
-  });
-  system11.runInterval(() => {
-    const players = world12.getAllPlayers();
-    const online = new Set(players.map((player) => player.id));
-    retainHudNotices(online);
-    for (const player of players) {
-      if (hudNoticeActive(player.id)) continue;
-      refreshWealthHud(player, platform);
-    }
-  }, REFRESH_TICKS);
-}
-function refreshWealthHud(player, platform) {
-  try {
-    if (!player.isValid) return;
-    const accountId = player.getDynamicProperty("bedrock_econ:account_id");
-    if (typeof accountId !== "string") {
-      player.onScreenDisplay.setActionBar("\xA76Coins: \xA7f0 \xA77| \xA7ePending: \xA7f0\xA7r");
-      return;
-    }
-    const balance = platform.engine.getBalance(accountId);
-    if (!balance.ok) {
-      player.onScreenDisplay.setActionBar("\xA77Coins: unavailable\xA7r");
-      return;
-    }
-    player.onScreenDisplay.setActionBar(
-      `\xA76Coins: \xA7f${balance.value.coins.toLocaleString()} \xA77| \xA7ePending: \xA7f${balance.value.pendingCoins.toLocaleString()}\xA7r`
-    );
-  } catch {
-  }
-}
-
 // src/core/auction_bid_evidence.ts
 var key3 = (auctionId, accountId) => `crown-bidder:${auctionId}:${accountId}`;
 function read2(record) {
@@ -18215,7 +18350,7 @@ function prepareNativeCrownDelivery(player, day, allowed, nativeQualified) {
 }
 
 // src/gameplay/crown_finance_adapter.ts
-import { world as world13 } from "@minecraft/server";
+import { world as world12 } from "@minecraft/server";
 
 // src/gameplay/bank_access.ts
 import { EquipmentSlot as EquipmentSlot2 } from "@minecraft/server";
@@ -18281,7 +18416,7 @@ function crownFinancePort(player, platform, serviceAccess) {
   const boundAccount = platform.account(player);
   const allowed = (service) => {
     try {
-      return player.isValid && world13.getAllPlayers().some((p) => p === player) && platform.account(player) === boundAccount && platform.engine.getBankCommission()?.commissioned === true && !platform.bank.isMaintenance() && platform.engine.getDiagnostics().healthy && requireBankAccess(player, platform) && (service === "claims" ? platform.bank.canUseTeller(player) : platform.bank.cardAllowed(player) || serviceAccess?.() === true);
+      return player.isValid && world12.getAllPlayers().some((p) => p === player) && platform.account(player) === boundAccount && platform.engine.getBankCommission()?.commissioned === true && !platform.bank.isMaintenance() && platform.engine.getDiagnostics().healthy && requireBankAccess(player, platform) && (service === "claims" ? platform.bank.canUseTeller(player) : platform.bank.cardAllowed(player) || serviceAccess?.() === true);
     } catch {
       return false;
     }
@@ -18398,14 +18533,14 @@ async function openAuctionService(player, platform, claimsOnly = false, callerOw
 
 // src/gameplay/combat_ui.ts
 import {
-  ActionFormData as ActionFormData4,
+  ActionFormData as ActionFormData5,
   ModalFormData as ModalFormData3,
-  MessageFormData as MessageFormData3
+  MessageFormData as MessageFormData4
 } from "@minecraft/server-ui";
 
 // src/gameplay/slayer_standings.ts
-import { world as world14 } from "@minecraft/server";
-import { ActionFormData as ActionFormData3 } from "@minecraft/server-ui";
+import { world as world13 } from "@minecraft/server";
+import { ActionFormData as ActionFormData4 } from "@minecraft/server-ui";
 var STARTING_GLORY_ELO2 = 1e3;
 var GLORY_ELO_FLOOR2 = 500;
 var CROWN_ICON = "\u{1F451}";
@@ -18626,7 +18761,7 @@ async function openSlayerLeaderboardMenu(player, records, page = 0) {
 \xA77Page: \xA7f${currentPage + 1} / ${totalPages}
 
 \xA7fSelect a slayer for standing breakdown:`;
-      const form = new ActionFormData3().title("\xA76SMP Slayer Standings").body(header);
+      const form = new ActionFormData4().title("SMP Slayer Standings").body(header);
       for (const e of pageEntries) {
         const topTag = e.rank === 1 ? ` \xA76[Grand Champion]` : "";
         form.button(
@@ -18640,14 +18775,14 @@ async function openSlayerLeaderboardMenu(player, records, page = 0) {
       let nextIndex = -1;
       if (currentPage > 0) {
         prevIndex = buttonIndex++;
-        form.button("\xA7b\xAB Previous Page", "textures/ui/left_arrow");
+        form.button("\xA7b\xAB Previous Page", "textures/ui/arrow_left");
       }
       if (currentPage < totalPages - 1) {
         nextIndex = buttonIndex++;
-        form.button("\xA7bNext Page \xBB", "textures/ui/right_arrow");
+        form.button("\xA7bNext Page \xBB", "textures/ui/arrow_right");
       }
       const closeIndex = buttonIndex++;
-      form.button("\xA7cClose", "textures/ui/cancel");
+      form.button("Close", "textures/ui/cancel");
       const res = await form.show(player);
       if (res.canceled || res.selection === void 0) return;
       if (res.selection === closeIndex) return;
@@ -18670,8 +18805,8 @@ async function openSlayerLeaderboardMenu(player, records, page = 0) {
 \xA77Current Active Streak: \xA7a${selected.currentStreak}
 \xA77Gladiator Ascensions: \xA76${selected.totalAscensions}
 
-\xA78Rules: Ranked strictly by verified wilderness bounty kills. Best streak is retained forever.`;
-      const detailForm = new ActionFormData3().title(`\xA76Slayer: ${selected.displayName}`).body(detailBody).button("\xA7b\xAB Back to Standings", "textures/ui/left_arrow").button("\xA7cClose", "textures/ui/cancel");
+\xA77Rules: Ranked strictly by verified wilderness bounty kills. Best streak is retained forever.`;
+      const detailForm = new ActionFormData4().title(`Slayer: ${selected.displayName}`).body(detailBody).button("\xA7b\xAB Back to Standings", "textures/ui/arrow_left").button("Close", "textures/ui/cancel");
       const dRes = await detailForm.show(player);
       if (dRes.canceled || dRes.selection !== 0) return;
     }
@@ -18703,12 +18838,12 @@ async function openGloryEloLeaderboardMenu(player, records, page = 0) {
 \xA77Page: \xA7f${currentPage + 1} / ${totalPages}
 
 \xA7fSelect a gladiator for rating details:`;
-      const form = new ActionFormData3().title("\xA76Glory Elo Standings").body(header);
+      const form = new ActionFormData4().title("Glory Elo Standings").body(header);
       for (const e of pageEntries) {
         form.button(
           `${e.rankDisplay} \xA7f${e.displayName}
 \xA76${e.gloryElo} Elo \xA77| W: \xA7a${e.wins} \xA77L: \xA7c${e.losses} \xA77(Matches: ${e.matchesPlayed})`,
-          "textures/items/golden_sword"
+          "textures/items/gold_sword"
         );
       }
       let buttonIndex = pageEntries.length;
@@ -18716,14 +18851,14 @@ async function openGloryEloLeaderboardMenu(player, records, page = 0) {
       let nextIndex = -1;
       if (currentPage > 0) {
         prevIndex = buttonIndex++;
-        form.button("\xA7b\xAB Previous Page", "textures/ui/left_arrow");
+        form.button("\xA7b\xAB Previous Page", "textures/ui/arrow_left");
       }
       if (currentPage < totalPages - 1) {
         nextIndex = buttonIndex++;
-        form.button("\xA7bNext Page \xBB", "textures/ui/right_arrow");
+        form.button("\xA7bNext Page \xBB", "textures/ui/arrow_right");
       }
       const closeIndex = buttonIndex++;
-      form.button("\xA7cClose", "textures/ui/cancel");
+      form.button("Close", "textures/ui/cancel");
       const res = await form.show(player);
       if (res.canceled || res.selection === void 0) return;
       if (res.selection === closeIndex) return;
@@ -18746,8 +18881,8 @@ async function openGloryEloLeaderboardMenu(player, records, page = 0) {
 \xA77Arena Record: \xA7a${selected.wins}W \xA77- \xA7c${selected.losses}L \xA77(${selected.matchesPlayed} total)
 \xA77Win Rate: \xA7b${winRate}
 
-\xA78Colosseum Rules: Elo is modified exclusively in 1v1 and 2v2 Colosseum arena matches. Zero effect from wilderness combat.`;
-      const detailForm = new ActionFormData3().title(`\xA76Gladiator: ${selected.displayName}`).body(detailBody).button("\xA7b\xAB Back to Standings", "textures/ui/left_arrow").button("\xA7cClose", "textures/ui/cancel");
+\xA77Colosseum Rules: Elo is modified exclusively in 1v1 and 2v2 Colosseum arena matches. Zero effect from wilderness combat.`;
+      const detailForm = new ActionFormData4().title(`Gladiator: ${selected.displayName}`).body(detailBody).button("\xA7b\xAB Back to Standings", "textures/ui/arrow_left").button("Close", "textures/ui/cancel");
       const dRes = await detailForm.show(player);
       if (dRes.canceled || dRes.selection !== 0) return;
     }
@@ -18814,7 +18949,7 @@ async function openColosseumDuelModal(player, onSubmit) {
       "10 Coins (1v1: Pot 20c/Win 18c | 2v2: Pot 40c/Purse 36c)",
       "25 Coins (1v1: Pot 50c/Win 45c | 2v2: Pot 100c/Purse 90c)"
     ];
-    const form = new ModalFormData3().title("\xA76Colosseum Duel Setup").dropdown("Select Duel Mode", modeOptions, { defaultValueIndex: 0 }).dropdown("Select Stake Tier", stakeOptions, { defaultValueIndex: 0 }).toggle("Confirm arena rules & zero item loss", { defaultValue: true });
+    const form = new ModalFormData3().title("Colosseum Duel Setup").dropdown("Select Duel Mode", modeOptions, { defaultValueIndex: 0 }).dropdown("Select Stake Tier", stakeOptions, { defaultValueIndex: 0 }).toggle("Confirm arena rules & zero item loss", { defaultValue: true });
     const res = await form.show(player);
     if (res.canceled || !res.formValues || !player.isValid) {
       return { canceled: true };
@@ -18863,7 +18998,7 @@ async function openColosseumMainMenu(player, options) {
 \xA7f${COLOSSEUM_RULES_DISCLAIMER}
 
 \xA77Choose a wager tier or configure custom duel:`;
-    const form = new ActionFormData4().title("\xA76Imperial Colosseum").body(body).button("\xA761v1 Duel (10c Stake)\n\xA78Pot 20c | Fee 2c | Winner 18c", "textures/items/iron_sword").button("\xA7e2v2 Team Battle (10c Stake)\n\xA78Pot 40c | Fee 4c | Team 36c (18c ea)", "textures/items/golden_sword").button("\xA7bConfigure Custom Duel...\n\xA78Choose 1v1/2v2 and 5c/10c/25c", "textures/items/paper").button("\xA7aView All Stake Tiers & Purses\n\xA78Transparent economic breakdown", "textures/items/book_normal").button("\xA7cClose", "textures/ui/cancel");
+    const form = new ActionFormData5().title("Imperial Colosseum").body(body).button("\xA761v1 Duel (10c Stake)\n\xA77Pot 20c | Fee 2c | Winner 18c", "textures/items/iron_sword").button("\xA7e2v2 Team Battle (10c Stake)\n\xA77Pot 40c | Fee 4c | Team 36c (18c ea)", "textures/items/gold_sword").button("\xA7bConfigure Custom Duel...\n\xA77Choose 1v1/2v2 and 5c/10c/25c", "textures/items/paper").button("\xA7aView All Stake Tiers & Purses\n\xA77Transparent economic breakdown", "textures/items/book_normal").button("Close", "textures/ui/cancel");
     const res = await form.show(player);
     if (res.canceled || res.selection === void 0 || !player.isValid) return;
     if (res.selection === 0) {
@@ -18927,7 +19062,7 @@ async function openColosseumEconomicsView(player, options) {
 
 \xA7eSafety Guarantee:
 \xA7f${COLOSSEUM_RULES_DISCLAIMER}`;
-    const form = new ActionFormData4().title("\xA76Colosseum Wager Economics").body(body).button("\xA7b\xAB Back to Colosseum", "textures/ui/left_arrow").button("\xA7cClose", "textures/ui/cancel");
+    const form = new ActionFormData5().title("Colosseum Wager Economics").body(body).button("\xA7b\xAB Back to Colosseum", "textures/ui/arrow_left").button("Close", "textures/ui/cancel");
     const res = await form.show(player);
     if (!res.canceled && res.selection === 0) {
       SessionManager.release(player);
@@ -18977,22 +19112,22 @@ Your Balance: ${balText}\xA7r
 Players entered \xB7 ${view.distinctBuyerCount}/${view.quorumMin} needed
 
 ` + (view.quorumMet ? "Enough players have entered for the draw." : "If fewer than three players enter, everyone receives a full refund.");
-    const form = new ActionFormData4().title("\xA76Saturday Mega Lottery").body(body);
+    const form = new ActionFormData5().title("Saturday Mega Lottery").body(body);
     let buyBtnIdx = -1;
     if (view.remainingAllowed === 0) {
-      form.button("\xA78Maximum Tickets Reached (3/3)\n\xA78Ticket limit per round", "textures/ui/lock");
+      form.button("\xA77Maximum Tickets Reached (3/3)\n\xA77Ticket limit per round", "textures/ui/lock");
     } else if (context.playerBalance !== void 0 && context.playerBalance < view.ticketPrice) {
-      form.button("\xA78Insufficient Coins (10c required)\n\xA78Deposit diamonds at teller", "textures/ui/lock");
+      form.button("\xA77Insufficient Coins (10c required)\n\xA77Deposit diamonds at teller", "textures/ui/lock");
     } else {
       buyBtnIdx = 0;
       form.button(
         `\xA7aBuy Tickets (10c each)
-\xA78Purchase up to ${view.remainingAllowed} ticket${view.remainingAllowed === 1 ? "" : "s"}`,
+\xA77Purchase up to ${view.remainingAllowed} ticket${view.remainingAllowed === 1 ? "" : "s"}`,
         "textures/items/paper"
       );
     }
     form.button("\xA7eLottery Rules & Refund Terms\n\xA77Draw and refund times", "textures/items/book_normal");
-    form.button("\xA7cClose", "textures/ui/cancel");
+    form.button("Close", "textures/ui/cancel");
     const res = await form.show(player);
     if (res.canceled || res.selection === void 0 || !player.isValid) return;
     if (res.selection === buyBtnIdx) {
@@ -19023,7 +19158,7 @@ async function openPurchaseMegaTicketsModal(player, context) {
     for (let i = 1; i <= view.remainingAllowed; i++) {
       options.push(`${i} Ticket${i > 1 ? "s" : ""} (${i * MEGA_TICKET_PRICE_COINS} Coins)`);
     }
-    const form = new ModalFormData3().title("\xA76Buy Mega Lottery Tickets").dropdown("Select Quantity", options, { defaultValueIndex: 0 }).toggle("Acknowledge 100% refund policy if quorum fails", { defaultValue: true });
+    const form = new ModalFormData3().title("Buy Mega Lottery Tickets").dropdown("Select Quantity", options, { defaultValueIndex: 0 }).toggle("Acknowledge 100% refund policy if quorum fails", { defaultValue: true });
     const res = await form.show(player);
     if (res.canceled || !res.formValues || !player.isValid || !SessionManager.isCurrent(player, sessionToken)) return;
     const index3 = Number(res.formValues[0]);
@@ -19077,7 +19212,7 @@ async function openMegaLotteryRulesView(player, context) {
 \u2022 Quorum requires at least 3 distinct buyer accounts.
 \u2022 If Quorum Met (\u22653 buyers): Exactly 1 winning ticket is uniformly drawn. Winner receives 200 Coins from Royal Treasury.
 \u2022 If Quorum Fails (<3 buyers): Round is cancelled immediately. 100% of all ticket payments are refunded to buyers. NO rollover, NO postponement.`;
-    const form = new ActionFormData4().title("\xA76Mega Lottery Rules").body(body).button("\xA7b\xAB Back to Mega Lottery", "textures/ui/left_arrow").button("\xA7cClose", "textures/ui/cancel");
+    const form = new ActionFormData5().title("Mega Lottery Rules").body(body).button("\xA7b\xAB Back to Mega Lottery", "textures/ui/arrow_left").button("Close", "textures/ui/cancel");
     const res = await form.show(player);
     if (!res.canceled && res.selection === 0 && player.isValid) {
       SessionManager.release(player);
@@ -19089,18 +19224,18 @@ async function openMegaLotteryRulesView(player, context) {
 }
 
 // src/gameplay/arena_modes_ui.ts
-import { ActionFormData as ActionFormData5, MessageFormData as MessageFormData4 } from "@minecraft/server-ui";
+import { ActionFormData as ActionFormData6, MessageFormData as MessageFormData5 } from "@minecraft/server-ui";
 async function openArenaModes(player, options) {
   if (!player.isValid || !SessionManager.acquire(player, "arena_modes")) return;
-  const token2 = SessionManager.token(player), current = () => player.isValid && SessionManager.isCurrent(player, token2) && options.valid();
+  const token2 = SessionManager.token(player), current2 = () => player.isValid && SessionManager.isCurrent(player, token2) && options.valid();
   let ranked = false;
   try {
     const available2 = options.practiceAvailable();
-    const form = new ActionFormData5().title("Colosseum").body(
+    const form = new ActionFormData6().title("Colosseum").body(
       "One shared arena. Bring your own gear; normal wear and consumable use apply.\n\nRanked: coin stakes and Glory Elo.\nCasual and FFA: no stakes, fee or Elo.\n" + (available2 ? "All modes use real deaths, owner-only graves and preserved arena XP." : "Casual and FFA are awaiting native qualification. Ranked readiness is checked separately.")
     ).button("Ranked 1v1 / 2v2").button("Casual 1v1").button("Casual 2v2").button("Join FFA Practice\n2\u20138 fighters \xB7 30-second join window").button("Leave practice / cancel waiting queue").button("Close");
     const choice = await form.show(player);
-    if (!current() || choice.canceled || choice.selection === void 0) return;
+    if (!current2() || choice.canceled || choice.selection === void 0) return;
     if (choice.selection === 0) {
       ranked = true;
       return;
@@ -19115,10 +19250,10 @@ async function openArenaModes(player, options) {
       return;
     }
     const format = choice.selection === 1 ? "1v1" : choice.selection === 2 ? "2v2" : "ffa";
-    const confirmed = await new MessageFormData4().title(format === "ffa" ? "Join FFA Practice?" : `Join casual ${format}?`).body(
+    const confirmed = await new MessageFormData5().title(format === "ffa" ? "Join FFA Practice?" : `Join casual ${format}?`).body(
       "Real deaths. Gold hearts, armor and Totems work normally. Your remaining items stay in your owner-only grave; arena XP is preserved. Respawn just outside the schematic entryway, then your previous personal spawn is restored.\n\nNo stakes, fee or Elo. Spectators may throw any potion. Their direct attacks and arrows stay blocked. Wilderness powers and awards are disabled.\n\n" + (format === "ffa" ? "Confirm at the arena entrance. The first two entrants start a 30-second join window, then the roster locks. One survivor ends the round; five minutes gives no winner.\n\n" : "Wait for a matching group, then accept at the entrance checkpoint.\n\n") + "Leave practice or !leavepractice exits safely and restores your entry health and food. Wear and consumed items stay used. You cannot rejoin that round. Actual deaths use normal respawn health and food."
     ).button1("Cancel").button2(format === "ffa" ? "Join Practice" : "Join casual queue").show(player);
-    if (current() && !confirmed.canceled && confirmed.selection === 1 && options.practiceAvailable()) {
+    if (current2() && !confirmed.canceled && confirmed.selection === 1 && options.practiceAvailable()) {
       SessionManager.release(player);
       await options.joinPractice(format);
     }
@@ -19131,7 +19266,7 @@ async function openArenaModes(player, options) {
 }
 
 // src/gameplay/practice_return.ts
-import { world as world15 } from "@minecraft/server";
+import { world as world14 } from "@minecraft/server";
 function readPracticeEntry(player) {
   const health = player.getComponent("minecraft:health"), hunger = player.getComponent("minecraft:player.hunger"), saturation = player.getComponent("minecraft:player.saturation");
   if (!player.isValid || !health || !hunger || !saturation) throw Error("Native health and food are unavailable for practice admission");
@@ -19140,18 +19275,18 @@ function readPracticeEntry(player) {
   return value;
 }
 function returnPracticePlayer(player, record, combat, entrance, valid2, now2) {
-  const current = () => {
+  const current2 = () => {
     if (!player.isValid || !valid2() || !combat.isPracticeReturnPending(record.accountId)) throw Error("Casual return player/session changed");
     const saved = combat.gateway.read(`arena:practice_return:${record.accountId}`), life = combat.gateway.read(`combat:life:${record.accountId}`);
     if (JSON.stringify(saved) !== JSON.stringify(record) || life?.sequence !== record.lifeSequence || life.dead) throw Error("Casual return belongs to another incarnation");
   };
-  current();
-  const dimension = world15.getDimension(entrance.dimension), feet = { x: Math.floor(entrance.x), y: Math.floor(entrance.y), z: Math.floor(entrance.z) }, below = dimension.getBlock({ ...feet, y: feet.y - 1 }), at2 = dimension.getBlock(feet), head = dimension.getBlock({ ...feet, y: feet.y + 1 });
+  current2();
+  const dimension = world14.getDimension(entrance.dimension), feet = { x: Math.floor(entrance.x), y: Math.floor(entrance.y), z: Math.floor(entrance.z) }, below = dimension.getBlock({ ...feet, y: feet.y - 1 }), at2 = dimension.getBlock(feet), head = dimension.getBlock({ ...feet, y: feet.y + 1 });
   if (!below?.isSolid || at2?.typeId !== "minecraft:air" || head?.typeId !== "minecraft:air") throw Error("The automatic arena entryway return is obstructed or unloaded");
   const health = player.getComponent("minecraft:health"), hunger = player.getComponent("minecraft:player.hunger"), saturation = player.getComponent("minecraft:player.saturation");
   if (!health || !hunger || !saturation || health.currentValue <= 0 || record.health > health.effectiveMax || record.hunger > hunger.effectiveMax || record.saturation > saturation.effectiveMax) throw Error("Native health/food cannot restore the valid entry snapshot");
   player.teleport({ x: entrance.x, y: entrance.y, z: entrance.z }, { dimension });
-  current();
+  current2();
   const arrived = () => player.dimension.id === entrance.dimension && Math.hypot(player.location.x - entrance.x, player.location.y - entrance.y, player.location.z - entrance.z) <= 0.2;
   if (!arrived()) throw Error("Casual entryway teleport could not be verified");
   const restore = (component, value) => {
@@ -19162,7 +19297,7 @@ function returnPracticePlayer(player, record, combat, entrance, valid2, now2) {
   restore(hunger, record.hunger);
   restore(saturation, record.saturation);
   combat.acknowledgePracticeReturn(record.accountId, record.matchId, record.lifeSequence, now2, () => {
-    current();
+    current2();
     if (!arrived() || Math.abs(health.currentValue - record.health) > 0.01 || Math.abs(hunger.currentValue - record.hunger) > 0.01 || Math.abs(saturation.currentValue - record.saturation) > 0.01) throw Error("Casual return readback changed before acknowledgement");
   });
 }
@@ -19187,7 +19322,7 @@ function name(state2, account2) {
   return sanitizePlayerDisplayName(account2 ? state2.platform.engine.getAccount(account2)?.displayName ?? "Player" : "Player");
 }
 function validPlayer(state2, player, account2) {
-  return player.isValid && available(state2) && world16.getAllPlayers().some((p) => p.id === player.id && p === player) && state2.platform.account(player) === account2 && requireBankAccess(player, state2.platform);
+  return player.isValid && available(state2) && world15.getAllPlayers().some((p) => p.id === player.id && p === player) && state2.platform.account(player) === account2 && requireBankAccess(player, state2.platform);
 }
 function broadcastReward(state2, notice) {
   const pending3 = notice.pendingCoins > 0 ? ` Award recorded; ${notice.pendingCoins} coins protected pending account capacity.` : "";
@@ -19197,7 +19332,7 @@ function broadcastReward(state2, notice) {
     message = `\xA7c[RAMPAGE] ${name(state2, notice.accountId)} reached five eligible wilderness kills. Civic bounty: ${notice.amount} coins.`;
     if (notice.accountId) distributeRampageCompasses(state2, notice.accountId);
   } else message = `\xA76[${notice.kind}] ${name(state2, notice.accountId)} ${notice.kind === "BOUNTY" ? "earned" : "won"} ${notice.amount} coins${notice.targetId ? ` for defeating ${name(state2, notice.targetId)}` : ""}.${pending3}`;
-  world16.sendMessage(message);
+  world15.sendMessage(message);
   const recipient = [...state2.online.values()].find((p) => p.account === notice.accountId)?.player;
   if (recipient?.isValid) {
     recipient.sendMessage(`\xA7a[Bank receipt] ${notice.paidCoins} coins credited.${pending3}`);
@@ -19446,13 +19581,13 @@ function installFinancialGameplay(platform) {
       }
     }
   };
-  for (const player of world16.getAllPlayers()) online(player, false);
+  for (const player of world15.getAllPlayers()) online(player, false);
   if (available(state2)) {
     for (const match of state2.combat.matches()) if (match.state !== "GG") state2.combat.settleArena(cancelMatch(match, "Server restart before committed result", Date.now()), Date.now());
     state2.combat.settleSavedArenaOutcomes(Date.now());
   }
-  const after = world16.afterEvents;
-  const before = world16.beforeEvents;
+  const after = world15.afterEvents;
+  const before = world15.beforeEvents;
   state2.classify = (player) => {
     if (townAt(player.dimension.id, player.location)) return "PLAZA_SAFE";
     const bank = platform.engine.getBankCommission();
@@ -19550,7 +19685,7 @@ function installFinancialGameplay(platform) {
         if (attacker?.player.isValid) {
           try {
             attacker.player.playSound("item.shield.block", { pitch: 0.8, volume: 0.5 });
-            attacker.player.onScreenDisplay?.setActionBar("\xA77[Protected] Combat not authorized with this player.");
+            writeHudOnce(attacker.player, "\xA7c[Protected] Combat not authorized with this player.\xA7r", { priority: "critical", ticks: 40 });
           } catch {
           }
         }
@@ -19630,7 +19765,7 @@ function installFinancialGameplay(platform) {
       if (forced && state2.combatLog) state2.combatLog.coordinator.acknowledge(combatLogRequest(consequence), { death: true, financial: true });
       if (attributed || !state2.combat.isWanted(target.account, now2)) {
         for (const b of state2.online.values()) cleanupPlayerBountyCompasses(b.player, { target: target.account });
-        for (const p of world16.getAllPlayers()) cleanupPlayerBountyCompasses(p, { target: target.account });
+        for (const p of world15.getAllPlayers()) cleanupPlayerBountyCompasses(p, { target: target.account });
       }
     } catch (error) {
       state2.lastError = String(error);
@@ -19641,9 +19776,9 @@ function installFinancialGameplay(platform) {
   const samples = /* @__PURE__ */ new Map();
   const heartbeatTimes = /* @__PURE__ */ new Map();
   const trackerTick = (now2) => {
-    const active3 = [...state2.online.values()];
-    const byAccount = new Map(active3.map((binding) => [binding.account, binding.player]));
-    for (const binding of active3) {
+    const active2 = [...state2.online.values()];
+    const byAccount = new Map(active2.map((binding) => [binding.account, binding.player]));
+    for (const binding of active2) {
       const hunter = binding.player;
       if (!hunter.isValid) continue;
       const held = getHeldBountyCompassIdentity(hunter);
@@ -19679,8 +19814,7 @@ function installFinancialGameplay(platform) {
         targetBiome: sample?.biome
       }) + (sample ? ` [${Math.max(0, Math.floor((now2 - sample.time) / 1e3))}s old]` : "")) + reticle;
       try {
-        system12.sendScriptEvent(HUD_NOTICE_EVENT, JSON.stringify({ player: hunter.id, ticks: 30 }));
-        hunter.onScreenDisplay.setActionBar(text);
+        writeHudOnce(hunter, text, { priority: "direction", ticks: 30 });
       } catch {
       }
       if (!paused && target?.isValid && target.dimension.id === hunter.dimension.id && isBountyCombatAllowed(target.id, hunter.id) && state2.classify?.(hunter) !== "ARENA" && state2.classify?.(target) !== "ARENA" && !state2.combat.isArenaAdmitted(binding.account) && !state2.combat.isArenaAdmitted(targetAccount)) {
@@ -19702,15 +19836,15 @@ function installFinancialGameplay(platform) {
         }
       }
     }
-    for (const key4 of samples.keys()) if (!active3.some((binding) => state2.combat.isAcceptedHunter(binding.account, key4, now2))) samples.delete(key4);
+    for (const key4 of samples.keys()) if (!active2.some((binding) => state2.combat.isAcceptedHunter(binding.account, key4, now2))) samples.delete(key4);
     for (const key4 of heartbeatTimes.keys()) if (!byAccount.has(key4)) heartbeatTimes.delete(key4);
   };
   const phoenixRecoveryNotices = /* @__PURE__ */ new Set();
   const passives = new StreakPassives();
-  const interval = system12.runInterval(() => {
+  const interval = system11.runInterval(() => {
     if (!available(state2)) return;
     try {
-      notifyTreasuryOperators(world16.getAllPlayers(), platform.engine.getLedger().publicHolds.get(ROYAL_FREE_HOLD)?.coins ?? 0, Date.now());
+      notifyTreasuryOperators(world15.getAllPlayers(), platform.engine.getLedger().publicHolds.get(ROYAL_FREE_HOLD)?.coins ?? 0, Date.now());
     } catch (error) {
       console.warn(`[Treasury monitor] ${String(error)}`);
     }
@@ -19719,7 +19853,7 @@ function installFinancialGameplay(platform) {
       if (state2.weekly.launch()) {
         const refill = state2.staffReserve.tick(Date.now());
         if (refill.notice) {
-          for (const player of world16.getAllPlayers()) if (player.isValid && player.playerPermissionLevel === PlayerPermissionLevel4.Operator) player.sendMessage(`\xA7e[Treasury] ${refill.notice}`);
+          for (const player of world15.getAllPlayers()) if (player.isValid && player.playerPermissionLevel === PlayerPermissionLevel4.Operator) player.sendMessage(`\xA7e[Treasury] ${refill.notice}`);
         }
       }
       state2.combat.settleSavedArenaOutcomes(Date.now());
@@ -19730,7 +19864,7 @@ function installFinancialGameplay(platform) {
           state2.lastError = String(error);
         }
       }
-      for (const player of world16.getAllPlayers().slice(0, 256)) if (!state2.online.has(player.id)) online(player, false);
+      for (const player of world15.getAllPlayers().slice(0, 256)) if (!state2.online.has(player.id)) online(player, false);
       state2.lottery.tick(Date.now());
       state2.combat.resolvePendingDeaths();
       state2.combat.settleExpired(Date.now());
@@ -19752,10 +19886,10 @@ function installFinancialGameplay(platform) {
       }
       const now2 = Date.now(), window = eveningWindow(now2), clockNotices = state2.evening.notices().slice(0, 8);
       for (const notice of clockNotices) {
-        const current = notice.dateKey === window.dateKey && (notice.kind === "WILDERNESS_PEACE" ? window.wildernessPeace : notice.kind === "CENTER_INVITATION" ? now2 >= window.invitationAt && !window.wildernessPeace : notice.kind === "HUNT_PAUSED" ? window.huntPaused && now2 < window.invitationAt : !window.huntPaused);
-        if (!current) continue;
+        const current2 = notice.dateKey === window.dateKey && (notice.kind === "WILDERNESS_PEACE" ? window.wildernessPeace : notice.kind === "CENTER_INVITATION" ? now2 >= window.invitationAt && !window.wildernessPeace : notice.kind === "HUNT_PAUSED" ? window.huntPaused && now2 < window.invitationAt : !window.huntPaused);
+        if (!current2) continue;
         const message = notice.kind === "CENTER_INVITATION" ? "\xA7eTown center: results and rewards at22:00 Chicago. Attendance is optional." : notice.kind === "WILDERNESS_PEACE" ? "\xA7aWilderness peace until00:00 Chicago. Arena matches may continue." : notice.kind === "HUNT_PAUSED" ? "\xA7eHunts pause until midnight. Ordinary wilderness PvP continues until22:00 Chicago." : "\xA7aWilderness PvP and unexpired hunts have resumed. Contract deadlines stay unchanged.";
-        for (const player of world16.getAllPlayers().slice(0, 256)) if (player.isValid) {
+        for (const player of world15.getAllPlayers().slice(0, 256)) if (player.isValid) {
           try {
             player.sendMessage(message);
             if (notice.kind === "CENTER_INVITATION") showScreenNotice(player, message);
@@ -19837,7 +19971,7 @@ function installFinancialGameplay(platform) {
       console.warn(`[ECONOMY_FINANCE] Service held: ${String(error)}`);
     }
   }, 20);
-  state2.stop.push(() => system12.clearRun(interval));
+  state2.stop.push(() => system11.clearRun(interval));
 }
 function setFinancialCombatPort(port2, classify) {
   if (!installed2) return;
@@ -19851,7 +19985,7 @@ function financialError(player, error) {
   if (player.isValid) player.sendMessage(`\xA7c[Bank] ${error instanceof Error ? error.message : String(error)}`);
 }
 function leaveArenaPractice(state2, player, account2) {
-  if (!player.isValid || !world16.getAllPlayers().some((p) => p === player) || state2.platform.account(player) !== account2) throw Error("Practice exit session changed");
+  if (!player.isValid || !world15.getAllPlayers().some((p) => p === player) || state2.platform.account(player) !== account2) throw Error("Practice exit session changed");
   const match = state2.combat.matches().find((m) => m.matchId === state2.combat.profile(account2).arenaMatch);
   if (match) {
     if (match.kind !== "CASUAL" && match.kind !== "FFA") throw Error("A ranked match cannot use the safe practice exit");
@@ -19940,7 +20074,7 @@ async function handleFinancialCommand(player, command, atService = () => true) {
       const round = state2.lottery.mega(), sequence2 = state2.gateway.nextSequence(`mega:${account2}`);
       if (!round || round.status !== "OPEN") {
         const status = round?.status === "DRAWN" ? "This draw has finished. Check your bank account for winnings." : round?.status === "CANCELLED" ? "This round closed without enough players. Refunds go to the original buyers." : "Ticket sales are closed. Check back for the next funded Saturday draw.";
-        await new ActionFormData6().title("Saturday Mega Lottery").body(status).button("Back").show(player);
+        await new ActionFormData7().title("Saturday Mega Lottery").body(status).button("Back").show(player);
         return true;
       }
       await openMegaLotteryMenu(player, {
@@ -19950,10 +20084,10 @@ async function handleFinancialCommand(player, command, atService = () => true) {
         onBuyTickets: async (count2) => {
           try {
             if (!atService() || !validPlayer(state2, player, account2)) throw Error("Bank/player state changed");
-            const token2 = SessionManager.token(player), current = state2.lottery.mega(), balance = state2.platform.engine.getAccount(account2).coins;
+            const token2 = SessionManager.token(player), current2 = state2.lottery.mega(), balance = state2.platform.engine.getAccount(account2).coins;
             if (balance < count2 * 10) throw Error("Not enough available coins for these entries");
-            if (!round || !current || current.roundId !== round.roundId || current.accountTicketCounts[account2] !== round.accountTicketCounts[account2]) throw Error("Mega round or your entries changed. Reopen the lottery");
-            const review = await new MessageFormData5().title("Confirm Mega entries").body(`Round: ${current.roundId}
+            if (!round || !current2 || current2.roundId !== round.roundId || current2.accountTicketCounts[account2] !== round.accountTicketCounts[account2]) throw Error("Mega round or your entries changed. Reopen the lottery");
+            const review = await new MessageFormData6().title("Confirm Mega entries").body(`Round: ${current2.roundId}
 Draw: Saturday 22:00 Chicago
 Tickets: ${count2}
 Cost: ${count2 * 10} coins
@@ -19962,7 +20096,7 @@ Balance after purchase: ${balance - count2 * 10} coins
 Payment automatically registers these entries. No physical ticket or second enrollment is needed. If quorum fails, the full ticket cost is refunded.`).button1("Pay and enter").button2("Cancel").show(player);
             if (review.canceled || review.selection !== 0) return { success: false, error: "Purchase cancelled; no coins paid." };
             const latest = state2.lottery.mega();
-            if (!atService() || !validPlayer(state2, player, account2) || !SessionManager.isCurrent(player, token2) || !latest || latest.roundId !== current.roundId || latest.accountTicketCounts[account2] !== current.accountTicketCounts[account2] || state2.platform.engine.getAccount(account2).coins !== balance) throw Error("Mega round, balance, entries or session changed. Reopen to review");
+            if (!atService() || !validPlayer(state2, player, account2) || !SessionManager.isCurrent(player, token2) || !latest || latest.roundId !== current2.roundId || latest.accountTicketCounts[account2] !== current2.accountTicketCounts[account2] || state2.platform.engine.getAccount(account2).coins !== balance) throw Error("Mega round, balance, entries or session changed. Reopen to review");
             state2.lottery.buyMega(account2, count2, sequence2, Date.now());
             return { success: true };
           } catch (error) {
@@ -19981,7 +20115,7 @@ Payment automatically registers these entries. No physical ticket or second enro
         const balance = state2.platform.engine.getAccount(account2).coins;
         const limit = saturday ? 0 : Math.max(0, Math.min(5 - bought, Math.floor(balance / 5)));
         const entries = round.tickets.find((entry) => entry.accountId === account2)?.tickets ?? 0;
-        const form = new ActionFormData6().title("Daily Lottery").body(
+        const form = new ActionFormData7().title("Daily Lottery").body(
           `\xA76${state2.platform.engine.getLedger().monetary.lotteryPotCoins} coins in the draw\xA7r
 Next draw \xB7 ${chicagoTime(round.nextDraw)}
 
@@ -19996,7 +20130,7 @@ Bought today \xB7 ${bought}/5     Balance \xB7 ${balance} coins
         if (!choice.canceled && choice.selection !== void 0 && choice.selection >= 0 && choice.selection < limit && atService() && validPlayer(state2, player, account2) && SessionManager.isCurrent(player, financialToken)) {
           const count2 = choice.selection + 1, cost = count2 * 5, balance2 = state2.platform.engine.getAccount(account2).coins, token2 = SessionManager.token(player), day = utcEpochToChicagoCivil(Date.now()).dateKey;
           if (balance2 < cost) throw Error("Not enough available coins for these tickets");
-          const review = await new MessageFormData5().title("Confirm Daily entries").body(`Round: ${round.round}
+          const review = await new MessageFormData6().title("Confirm Daily entries").body(`Round: ${round.round}
 Draw: ${chicagoTime(round.nextDraw)}
 Tickets: ${count2}
 Cost: ${cost} coins
@@ -20046,129 +20180,183 @@ Payment automatically registers your entries. No physical ticket or second enrol
 }
 async function bountyMenu(state2, player, account2) {
   const token2 = SessionManager.token(player), valid2 = () => validPlayer(state2, player, account2) && SessionManager.isCurrent(player, token2);
-  const bounties = state2.combat.bounties(), now2 = Date.now(), form = new ActionFormData6().title("Bounties").body("Accept a target hunt, post a funded PvP contract, or manage your contributions. Item Requests and Jobs are separate services. Select a target to review its actual saved reward and expiry.");
-  form.button("Post bounty");
-  for (const bounty of bounties) form.button(`${name(state2, bounty.target)} \xB7 ${bountyRow(bounty, now2, state2.combat.isWanted(bounty.target, now2), state2.combat.newTermsVersion)}`);
-  form.button("Cancel my contribution");
-  form.button("My trophies");
-  form.button("Hall of Fame");
-  form.button("Close");
-  form.button("Rules & Fees");
-  const choice = await form.show(player);
-  if (choice.canceled || choice.selection === void 0 || !valid2()) return;
-  if (choice.selection === bounties.length + 5) {
-    await new ActionFormData6().title("Bounty Rules & Fees").body(bountyRules(state2.combat.newTermsVersion)).button("Close").show(player);
-    return;
-  }
-  if (choice.selection > 0 && choice.selection <= bounties.length) {
-    const target = bounties[choice.selection - 1].target, sequence2 = state2.gateway.nextSequence(`hunt:${account2}`);
-    const menu = await new ActionFormData6().title(`Hunt ${name(state2, target)}`).body(bountyDetails(bounties[choice.selection - 1]) + "\n\nAccepting this hunt costs 2 coins and includes a target-bound compass. Only accepted hunters may initiate this target hunt. Review Rules & Fees for the server\u2019s current hunting pause.").button("Accept hunt & receive compass \u2014 2 coins").button("Close").show(player);
-    if (menu.canceled || !valid2()) return;
-    if (menu.selection === 0) {
-      if (JSON.stringify(state2.combat.bounties().find((row) => row.target === target)) !== JSON.stringify(bounties[choice.selection - 1])) throw Error("This bounty changed; reopen it before accepting");
-      const inv = player.getComponent("minecraft:inventory") ?? player.getComponent("inventory");
-      const targetBounty = bounties.find((b) => b.target === target);
-      const episode = targetBounty?.episode ?? 1;
-      if (hasPlayerBountyCompass(player, target, account2, episode)) {
-        player.sendMessage(`\xA7a[Hunt] You already have an active tracking compass for ${name(state2, target)}.`);
-        return;
-      }
-      if (!inv?.container) {
-        player.sendMessage("\xA7cCannot access inventory. Please try again.");
-        return;
-      }
-      let emptyCount = inv.container.emptySlotsCount;
-      if (emptyCount === void 0 && typeof inv.container.getItem === "function") {
-        emptyCount = 0;
-        const size = typeof inv.container.size === "number" ? inv.container.size : 36;
-        for (let i = 0; i < size; i++) {
-          if (!inv.container.getItem(i)) emptyCount++;
+  for (let round = 0; round < 20 && valid2(); round++) {
+    const bounties = state2.combat.bounties(), now2 = Date.now();
+    const main = await showMenu(player, {
+      area: "Bounties",
+      exit: "close",
+      body: [bounties.length ? `${tone("value", String(bounties.length))} active ${bounties.length === 1 ? "bounty" : "bounties"}.` : "No active bounties right now.", "Hunt a target for its reward, or post a bounty on someone."],
+      buttons: [
+        { id: "targets", label: "Browse targets", role: "primary", detail: `${bounties.length} listed`, icon: "textures/items/iron_sword" },
+        { id: "post", label: "Post a bounty", detail: "10\u201350 coins + 10% fee", icon: "textures/items/paper" },
+        { id: "contributions", label: "My contributions", detail: "Cancel and refund" },
+        { id: "trophies", label: "My trophies" },
+        { id: "hall", label: "Hall of Fame" },
+        { id: "rules", label: "Rules & fees", icon: "textures/items/book_normal" }
+      ]
+    });
+    if (main.kind !== "selected" || main.id === "exit" || !valid2()) return;
+    const choice = { selection: main.id === "post" ? 0 : main.id === "contributions" ? bounties.length + 1 : main.id === "trophies" ? bounties.length + 2 : main.id === "hall" ? bounties.length + 3 : main.id === "rules" ? bounties.length + 5 : -1 };
+    if (main.id === "targets") {
+      let page = 0, picked = -1;
+      for (let step = 0; step < 50 && picked < 0; step++) {
+        const view = paginate(bounties.map((bounty, index3) => ({ bounty, index: index3 })), page);
+        page = view.page;
+        const listed = await showMenu(player, {
+          area: "Bounties",
+          screen: "Targets",
+          pager: { page: view.page, pages: view.pages },
+          body: [bounties.length ? "Choose a target to see its reward and expiry." : "No one has a bounty right now."],
+          buttons: view.items.map(({ bounty, index: index3 }) => ({ id: String(index3), label: name(state2, bounty.target), detail: bountyRow(bounty, now2, state2.combat.isWanted(bounty.target, now2), state2.combat.newTermsVersion) }))
+        });
+        if (listed.kind !== "selected" || !valid2()) return;
+        if (listed.id === "exit") break;
+        if (listed.id === "previous") {
+          page--;
+          continue;
         }
+        if (listed.id === "next") {
+          page++;
+          continue;
+        }
+        picked = Number(listed.id);
       }
-      if (emptyCount !== void 0 && emptyCount <= 0) {
-        player.sendMessage("\xA7cInventory is full. Please free a slot before accepting this hunt.");
+      if (picked < 0) continue;
+      if (!bounties[picked]) return;
+      choice.selection = picked + 1;
+    }
+    if (choice.selection === bounties.length + 5) {
+      await new ActionFormData7().title(menuTitle("Bounties", "Rules & fees")).body(bountyRules(state2.combat.newTermsVersion)).button(WORDS.close).show(player);
+      return;
+    }
+    if (choice.selection > 0 && choice.selection <= bounties.length) {
+      const target = bounties[choice.selection - 1].target, sequence2 = state2.gateway.nextSequence(`hunt:${account2}`);
+      const hunt = await showMenu(player, {
+        area: "Bounties",
+        screen: `Hunt ${name(state2, target)}`,
+        body: [bountyDetails(bounties[choice.selection - 1]), "", `Accepting costs ${tone("value", "2 coins")} and gives you a compass that tracks this target. Only accepted hunters can start this hunt.`],
+        buttons: [{ id: "accept", label: "Accept hunt (2 coins)", role: "primary", detail: "Includes a tracking compass", icon: "textures/items/compass_item" }]
+      });
+      const menu = { canceled: hunt.kind !== "selected", selection: hunt.kind === "selected" && hunt.id === "accept" ? 0 : 1 };
+      if (menu.canceled || !valid2()) return;
+      if (menu.selection === 0) {
+        if (JSON.stringify(state2.combat.bounties().find((row) => row.target === target)) !== JSON.stringify(bounties[choice.selection - 1])) throw Error("This bounty changed; reopen it before accepting");
+        const inv = player.getComponent("minecraft:inventory") ?? player.getComponent("inventory");
+        const targetBounty = bounties.find((b) => b.target === target);
+        const episode = targetBounty?.episode ?? 1;
+        if (hasPlayerBountyCompass(player, target, account2, episode)) {
+          player.sendMessage(`\xA7a[Hunt] You already have an active tracking compass for ${name(state2, target)}.`);
+          return;
+        }
+        if (!inv?.container) {
+          player.sendMessage("\xA7cCannot access inventory. Please try again.");
+          return;
+        }
+        let emptyCount = inv.container.emptySlotsCount;
+        if (emptyCount === void 0 && typeof inv.container.getItem === "function") {
+          emptyCount = 0;
+          const size = typeof inv.container.size === "number" ? inv.container.size : 36;
+          for (let i = 0; i < size; i++) {
+            if (!inv.container.getItem(i)) emptyCount++;
+          }
+        }
+        if (emptyCount !== void 0 && emptyCount <= 0) {
+          player.sendMessage("\xA7cInventory is full. Please free a slot before accepting this hunt.");
+          return;
+        }
+        const receipt = state2.combat.acceptHunt(account2, target, sequence2, Date.now());
+        deliverBountyCompass(state2, player, account2, target, name(state2, target), episode, receipt.licenseId, false);
+      }
+      return;
+    }
+    if (choice.selection === 0) {
+      const accounts = [...state2.platform.engine.getLedger().accounts.values()].filter((a) => a.accountId !== account2).slice(0, 256);
+      if (!accounts.length) {
+        player.sendMessage("No other registered players are available for a bounty yet.");
         return;
       }
-      const receipt = state2.combat.acceptHunt(account2, target, sequence2, Date.now());
-      deliverBountyCompass(state2, player, account2, target, name(state2, target), episode, receipt.licenseId, false);
+      const sequence2 = state2.gateway.nextSequence(`bounty:${account2}`);
+      const response = await new ModalFormData4().title(menuTitle("Bounties", "Post a bounty")).dropdown("Target", accounts.map((a) => a.displayName), { defaultValueIndex: 0 }).dropdown("Reward + 10% fee", ["10 + 1 = 11 coins", "20 + 2 = 22 coins", "30 + 3 = 33 coins", "40 + 4 = 44 coins", "50 + 5 = 55 coins"], { defaultValueIndex: 0 }).show(player);
+      if (response.canceled || !response.formValues || !valid2()) return;
+      const target = accounts[Number(response.formValues[0])], amountIndex = Number(response.formValues[1]), amount = (amountIndex + 1) * 10;
+      if (!target || !Number.isSafeInteger(amountIndex) || amountIndex < 0 || amountIndex > 4) throw Error("Target or amount selection changed");
+      const quotedExpiry = bountyScheduleForTerms(Date.now(), state2.combat.newTermsVersion).expires, balance = state2.platform.engine.getAccount(account2).coins;
+      const confirm = await buildConfirm({ area: "Bounties", screen: "Confirm bounty", confirmLabel: `Pay ${amount + amount / 10} coins`, lines: [
+        `Bounty on ${tone("value", name(state2, target.accountId))}`,
+        `Reward ${amount} + fee ${amount / 10} = ${tone("value", `${amount + amount / 10} coins`)}`,
+        `Your balance after: ${tone("value", `${balance - amount - amount / 10} coins`)}`,
+        `Expires: ${bountyTime(quotedExpiry)}`,
+        tone("muted", "You can cancel an unclaimed reward after 4 hours. The fee is not refunded.")
+      ] }).show(player);
+      if (confirm.canceled || confirm.selection !== 0 || !valid2()) return;
+      if (state2.platform.engine.getAccount(account2).coins !== balance || bountyScheduleForTerms(Date.now(), state2.combat.newTermsVersion).expires !== quotedExpiry) throw Error("Balance or bounty deadline changed; reopen the posting review");
+      const receipt = state2.combat.postBounty(account2, target.accountId, amount, sequence2, Date.now());
+      player.sendMessage(`\xA7a[Bounty] ${receipt.cost} coins charged. Saved expiry: ${bountyTime(receipt.expires)}.`);
+    } else if (choice.selection === bounties.length + 1) {
+      const own = bounties.flatMap((b) => b.contributions.filter((c) => c.poster === account2).map((c) => ({ target: b.target, contribution: c })));
+      const sequence2 = state2.gateway.nextSequence(`bounty:${account2}`);
+      const picked = await showMenu(player, {
+        area: "Bounties",
+        screen: "My contributions",
+        body: [own.length ? "Choose one to cancel. The reward comes back; the fee does not." : "You have no active contributions."],
+        buttons: own.map((row2, index3) => ({ id: String(index3), label: name(state2, row2.target), detail: `${row2.contribution.amount} coins` }))
+      });
+      if (picked.kind !== "selected" || picked.id === "exit" || !valid2()) return;
+      const row = own[Number(picked.id)];
+      if (!row) return;
+      const sure = await showConfirm(player, {
+        area: "Bounties",
+        screen: "Cancel contribution",
+        destructive: true,
+        confirmLabel: "Cancel and refund",
+        cancelLabel: "Keep bounty",
+        lines: [`Cancel your ${tone("value", `${row.contribution.amount} coins`)} on ${name(state2, row.target)}?`, "The reward is refunded. The posting fee is kept."]
+      });
+      if (sure !== "confirmed" || !valid2()) return;
+      const result = state2.combat.cancelBounty(account2, row.target, row.contribution.id, sequence2, Date.now());
+      player.sendMessage(`\xA7a[Bounty] Refunded ${result.paidCoins} coins; protected pending ${result.pendingCoins}. Posting fee retained.`);
+    } else if (choice.selection === bounties.length + 2) {
+      const trophies = new CombatTrophies(state2.gateway);
+      let offset = 0;
+      while (valid2()) {
+        const records = trophies.records(account2).filter((record2) => record2.status !== "DELIVERED");
+        offset = Math.min(offset, Math.max(0, Math.ceil(records.length / 20) - 1) * 20);
+        const page = new ActionFormData7().title("My bounty trophies").body(`Page ${Math.floor(offset / 20) + 1}. Named vanilla heads commemorate successful hunts. Full inventories keep trophies pending; uncertain delivery is held for operator recovery.`);
+        const visible = records.slice(offset, offset + 20);
+        for (const record2 of visible) page.button(`${name(state2, record2.target)} \u2014 ${record2.status}`);
+        const previous = visible.length, next = visible.length + 1;
+        page.button("Previous page");
+        page.button("Next page");
+        page.button("Close");
+        const response = await page.show(player);
+        if (response.canceled || response.selection === void 0 || !valid2()) return;
+        if (response.selection === previous) {
+          offset = Math.max(0, offset - 20);
+          continue;
+        }
+        if (response.selection === next) {
+          if (offset + 20 < records.length) offset += 20;
+          continue;
+        }
+        const record = visible[response.selection];
+        if (!record) return;
+        if (record.status !== "PENDING") {
+          const observed = observeTrophyDelivery(player, record, () => validPlayer(state2, player, account2));
+          if (observed) {
+            trophies.acknowledgeObservedDelivery(account2, record.key, observed, Date.now());
+            player.sendMessage("\xA7a[Trophy] Your saved trophy was found. Delivery acknowledged; no second item was issued.");
+          } else player.sendMessage("\xA7e[Trophy] Delivery is uncertain. Operator review is needed; no second item will be issued automatically.");
+          continue;
+        }
+        const prepared = prepareTrophy(player, record, { target: name(state2, record.target), hunter: name(state2, record.hunter) }, () => validPlayer(state2, player, account2));
+        const status = trophies.claim(account2, record.key, prepared, Date.now());
+        player.sendMessage(status === "DELIVERED" ? "\xA7a[Trophy] Your bounty trophy was delivered." : status === "PENDING" ? "\xA7e[Trophy] Free one inventory slot, then collect again." : "\xA7e[Trophy] Delivery held for operator recovery.");
+        return;
+      }
+    } else if (choice.selection === bounties.length + 3) {
+      await hallOfFameMenu(state2, player, account2);
     }
     return;
-  }
-  if (choice.selection === 0) {
-    const accounts = [...state2.platform.engine.getLedger().accounts.values()].filter((a) => a.accountId !== account2).slice(0, 256);
-    if (!accounts.length) {
-      player.sendMessage("No other registered players are available for a bounty yet.");
-      return;
-    }
-    const sequence2 = state2.gateway.nextSequence(`bounty:${account2}`);
-    const response = await new ModalFormData4().title("Post bounty").dropdown("Registered target", accounts.map((a) => a.displayName), { defaultValueIndex: 0 }).dropdown("Principal plus 10% posting fee", ["10 + 1", "20 + 2", "30 + 3", "40 + 4", "50 + 5"], { defaultValueIndex: 0 }).show(player);
-    if (response.canceled || !response.formValues || !valid2()) return;
-    const target = accounts[Number(response.formValues[0])], amountIndex = Number(response.formValues[1]), amount = (amountIndex + 1) * 10;
-    if (!target || !Number.isSafeInteger(amountIndex) || amountIndex < 0 || amountIndex > 4) throw Error("Target or amount selection changed");
-    const quotedExpiry = bountyScheduleForTerms(Date.now(), state2.combat.newTermsVersion).expires, balance = state2.platform.engine.getAccount(account2).coins;
-    const confirm = await new MessageFormData5().title("Confirm Bounty Contribution").body(`${name(state2, target.accountId)}
-Principal: ${amount} coins
-Posting fee: ${amount / 10} coins (retained on refunds)
-Total: ${amount + amount / 10} coins
-Balance after posting: ${balance - amount - amount / 10} coins
-Saved expiry: ${bountyTime(quotedExpiry)}
-
-Unclaimed principal can be cancelled after four hours. The target\u2019s saved contract terms govern survival settlement.`).button1("Post & Pay").button2("Cancel").show(player);
-    if (confirm.canceled || confirm.selection !== 0 || !valid2()) return;
-    if (state2.platform.engine.getAccount(account2).coins !== balance || bountyScheduleForTerms(Date.now(), state2.combat.newTermsVersion).expires !== quotedExpiry) throw Error("Balance or bounty deadline changed; reopen the posting review");
-    const receipt = state2.combat.postBounty(account2, target.accountId, amount, sequence2, Date.now());
-    player.sendMessage(`\xA7a[Bounty] ${receipt.cost} coins charged. Saved expiry: ${bountyTime(receipt.expires)}.`);
-  } else if (choice.selection === bounties.length + 1) {
-    const own = bounties.flatMap((b) => b.contributions.filter((c) => c.poster === account2).map((c) => ({ target: b.target, contribution: c })));
-    const sequence2 = state2.gateway.nextSequence(`bounty:${account2}`), cancel = new ActionFormData6().title("My contributions");
-    for (const row2 of own) cancel.button(`${name(state2, row2.target)} \u2014 ${row2.contribution.amount}c`);
-    cancel.button("Close");
-    const response = await cancel.show(player);
-    if (response.canceled || response.selection === void 0 || !valid2()) return;
-    const row = own[response.selection];
-    if (!row) return;
-    const result = state2.combat.cancelBounty(account2, row.target, row.contribution.id, sequence2, Date.now());
-    player.sendMessage(`\xA7a[Bounty] Refunded ${result.paidCoins} coins; protected pending ${result.pendingCoins}. Posting fee retained.`);
-  } else if (choice.selection === bounties.length + 2) {
-    const trophies = new CombatTrophies(state2.gateway);
-    let offset = 0;
-    while (valid2()) {
-      const records = trophies.records(account2).filter((record2) => record2.status !== "DELIVERED");
-      offset = Math.min(offset, Math.max(0, Math.ceil(records.length / 20) - 1) * 20);
-      const page = new ActionFormData6().title("My bounty trophies").body(`Page ${Math.floor(offset / 20) + 1}. Named vanilla heads commemorate successful hunts. Full inventories keep trophies pending; uncertain delivery is held for operator recovery.`);
-      const visible = records.slice(offset, offset + 20);
-      for (const record2 of visible) page.button(`${name(state2, record2.target)} \u2014 ${record2.status}`);
-      const previous = visible.length, next = visible.length + 1;
-      page.button("Previous page");
-      page.button("Next page");
-      page.button("Close");
-      const response = await page.show(player);
-      if (response.canceled || response.selection === void 0 || !valid2()) return;
-      if (response.selection === previous) {
-        offset = Math.max(0, offset - 20);
-        continue;
-      }
-      if (response.selection === next) {
-        if (offset + 20 < records.length) offset += 20;
-        continue;
-      }
-      const record = visible[response.selection];
-      if (!record) return;
-      if (record.status !== "PENDING") {
-        const observed = observeTrophyDelivery(player, record, () => validPlayer(state2, player, account2));
-        if (observed) {
-          trophies.acknowledgeObservedDelivery(account2, record.key, observed, Date.now());
-          player.sendMessage("\xA7a[Trophy] Your saved trophy was found. Delivery acknowledged; no second item was issued.");
-        } else player.sendMessage("\xA7e[Trophy] Delivery is uncertain. Operator review is needed; no second item will be issued automatically.");
-        continue;
-      }
-      const prepared = prepareTrophy(player, record, { target: name(state2, record.target), hunter: name(state2, record.hunter) }, () => validPlayer(state2, player, account2));
-      const status = trophies.claim(account2, record.key, prepared, Date.now());
-      player.sendMessage(status === "DELIVERED" ? "\xA7a[Trophy] Your bounty trophy was delivered." : status === "PENDING" ? "\xA7e[Trophy] Free one inventory slot, then collect again." : "\xA7e[Trophy] Delivery held for operator recovery.");
-      return;
-    }
-  } else if (choice.selection === bounties.length + 3) {
-    await hallOfFameMenu(state2, player, account2);
   }
 }
 async function hallOfFameMenu(state2, player, account2) {
@@ -20186,7 +20374,7 @@ async function hallOfFameMenu(state2, player, account2) {
     page = Math.min(page, pages - 1);
     const lines = rows.slice(page * 8, page * 8 + 8).map((row) => `${row.name} \u2014 Ascension #${row.entry.ascensionNumber}
 ${new Date(row.entry.timestamp).toISOString().slice(0, 10)} UTC \xB7 ${row.entry.totalCoinsAwarded} coins recorded`);
-    const form = new ActionFormData6().title("Hall of Fame").body(
+    const form = new ActionFormData7().title("Hall of Fame").body(
       `Ten eligible wilderness bounty kills retire a streak. Latest induction per player; offline players included. Awards shown are historical receipts, not new payments.
 Page ${page + 1}/${pages}
 
@@ -20236,16 +20424,16 @@ var CivicBoardLabelController = class {
     this.shapes.clear();
   }
   refresh(players, now2 = Date.now()) {
-    const active3 = /* @__PURE__ */ new Set(), state2 = this.readState();
+    const active2 = /* @__PURE__ */ new Set(), state2 = this.readState();
     for (const zone2 of civicZones().filter((zone3) => zone3.kind === "bounty")) {
       const fixture = zone2.fixtures.find((row) => row.service === "bounty");
       if (!fixture) continue;
       const viewers = players.filter((player) => player.isValid && contains(zone2, player.dimension.id, player.location) && Math.hypot(player.location.x - fixture.x, player.location.y - fixture.y, player.location.z - fixture.z) <= 16);
       if (!viewers.length) continue;
-      const dimension = world17.getDimension(zone2.dimension);
+      const dimension = world16.getDimension(zone2.dimension);
       if (dimension.getBlock(fixture)?.typeId !== fixture.typeId) continue;
       const bounties = state2?.combat.bounties() ?? [], rows = bounties.slice(0, 3).map((bounty) => `${clean3(state2.platform.engine.getAccount(bounty.target)?.displayName ?? "Player")} \xB7 ${bountyRow(bounty, now2, state2.combat.isWanted(bounty.target, now2), state2.combat.newTermsVersion)}`);
-      const text = [`${BOARD_ICONS.bounty} BOUNTIES`, "PvP contracts", ...rows, ...rows.length ? [] : [state2 ? "No targets currently listed" : "Open for current targets"], "Tap for targets, rewards, expiry & Rules / Fees"].join("\n");
+      const text = [`${BOARD_ICONS.bounty} BOUNTIES`, ...rows, ...rows.length ? [] : [state2 ? "No targets right now" : "Bounty board"], "Use the board for details"].join("\n");
       const key4 = JSON.stringify([zone2.id, zone2.dimension, fixture.x, fixture.y, fixture.z]);
       let shape = this.shapes.get(key4);
       if (!shape) {
@@ -20255,13 +20443,13 @@ var CivicBoardLabelController = class {
         shape.color = { red: 1, green: 1, blue: 1, alpha: 1 };
         shape.depthTest = true;
         shape.backgroundColorOverride = { red: 0, green: 0, blue: 0, alpha: 0 };
-        world17.primitiveShapesManager.addText(shape, dimension);
+        world16.primitiveShapesManager.addText(shape, dimension);
         this.shapes.set(key4, shape);
       } else if (shape.text !== text) shape.setText(text);
       shape.visibleTo = [...viewers];
-      active3.add(key4);
+      active2.add(key4);
     }
-    for (const [id2, shape] of this.shapes) if (!active3.has(id2)) {
+    for (const [id2, shape] of this.shapes) if (!active2.has(id2)) {
       try {
         shape.remove();
       } catch {
@@ -20275,9 +20463,9 @@ function installCivicBoardLabels() {
   if (installed3) return;
   installed3 = true;
   const controller = new CivicBoardLabelController();
-  system13.runInterval(() => {
+  system12.runInterval(() => {
     try {
-      controller.refresh(world17.getAllPlayers());
+      controller.refresh(world16.getAllPlayers());
     } catch (error) {
       controller.clear();
       console.warn(`[CIVIC_BOARD_LABELS] ${String(error)}`);
@@ -20286,7 +20474,7 @@ function installCivicBoardLabels() {
 }
 
 // src/runtime/arena_height_move.ts
-import { world as world21, system as system15, ScriptEventSource as ScriptEventSource5, PlayerPermissionLevel as PlayerPermissionLevel5, BlockPermutation as BlockPermutation4, StructureSaveMode } from "@minecraft/server";
+import { world as world20, system as system14, ScriptEventSource as ScriptEventSource4, PlayerPermissionLevel as PlayerPermissionLevel5, BlockPermutation as BlockPermutation4, StructureSaveMode } from "@minecraft/server";
 
 // src/core/arena_relocation.ts
 function validPlacement(value) {
@@ -20647,7 +20835,7 @@ function arenaPlacementGeometry(placement2) {
 }
 
 // src/runtime/civic_structures.ts
-import { world as world18 } from "@minecraft/server";
+import { world as world17 } from "@minecraft/server";
 
 // src/runtime/civic_catalog.ts
 var CIVIC_CATALOG = {
@@ -21421,7 +21609,7 @@ function civicPlacementZone(p) {
   return zone2;
 }
 function verifyCivicPlacement(p) {
-  const profile2 = civicProfile(p.kind), [w, , l] = profile2.dimensions, dimension = world18.getDimension("minecraft:overworld");
+  const profile2 = civicProfile(p.kind), [w, , l] = profile2.dimensions, dimension = world17.getDimension("minecraft:overworld");
   for (const a of [...profile2.anchors, ...profile2.fixtures]) {
     const point2 = civicTransform(a, p.origin, p.rotation, w, l);
     if (dimension.getBlock(point2)?.typeId !== a.typeId) throw Error(`Structure landmark missing at ${point2.x},${point2.y},${point2.z}`);
@@ -21439,15 +21627,15 @@ function verifyCivicPlacement(p) {
 }
 
 // src/runtime/civic_placement_claims.ts
-import { world as world19, system as system14, ScriptEventSource as ScriptEventSource4 } from "@minecraft/server";
+import { world as world18, system as system13, ScriptEventSource as ScriptEventSource3 } from "@minecraft/server";
 var installed4 = false;
 var pending = /* @__PURE__ */ new Map();
 function requireCivicClaimClearance(zone2, relocateArenaFrom) {
   if (pending.size) throw Error("Another placement claim check is already running");
   if (!installed4) {
     installed4 = true;
-    system14.afterEvents.scriptEventReceive.subscribe((event) => {
-      if (event.id !== "economy:civic_placement_check_ack" || event.sourceType !== ScriptEventSource4.Server || event.sourceEntity || event.sourceBlock || event.message.length > 2e3) return;
+    system13.afterEvents.scriptEventReceive.subscribe((event) => {
+      if (event.id !== "economy:civic_placement_check_ack" || event.sourceType !== ScriptEventSource3.Server || event.sourceEntity || event.sourceBlock || event.message.length > 2e3) return;
       try {
         const data = JSON.parse(event.message), entry = pending.get(data.requestId);
         if (!entry || data.bounds !== entry.bounds) return;
@@ -21459,15 +21647,15 @@ function requireCivicClaimClearance(zone2, relocateArenaFrom) {
   const requestId = `placement_${Date.now()}_${Math.floor(Math.random() * 1e6)}`;
   const bounds = JSON.stringify({ dimension: zone2.dimension, min: zone2.min, max: zone2.max });
   return new Promise((resolve, reject) => {
-    const timeout = system14.runTimeout(() => finish("Land Claim placement check timed out; no structure was placed"), 100);
+    const timeout = system13.runTimeout(() => finish("Land Claim placement check timed out; no structure was placed"), 100);
     const finish = (error) => {
       if (!pending.delete(requestId)) return;
-      system14.clearRun(timeout);
+      system13.clearRun(timeout);
       error ? reject(Error(error)) : resolve();
     };
     pending.set(requestId, { bounds, finish });
     try {
-      world19.getDimension("minecraft:overworld").runCommand("scriptevent economy:civic_placement_check " + JSON.stringify({ version: 1, requestId, bounds, ...relocateArenaFrom ? { relocateArenaFrom } : {} }));
+      world18.getDimension("minecraft:overworld").runCommand("scriptevent economy:civic_placement_check " + JSON.stringify({ version: 1, requestId, bounds, ...relocateArenaFrom ? { relocateArenaFrom } : {} }));
     } catch (error) {
       finish(String(error));
     }
@@ -21475,15 +21663,15 @@ function requireCivicClaimClearance(zone2, relocateArenaFrom) {
 }
 
 // src/runtime/arena_relocation_state.ts
-import { world as world20 } from "@minecraft/server";
+import { world as world19 } from "@minecraft/server";
 var ARENA_MOVE_KEY = "bedrock_econ:arena_height_move_v1";
 var ARENA_PROCESS_NONCE = `arena_boot_${Date.now().toString(36)}_${Math.random().toString(36).slice(2)}`;
 function arenaRelocationBlocksRuntime() {
   try {
-    const raw = world20.getDynamicProperty(ARENA_MOVE_KEY);
+    const raw = world19.getDynamicProperty(ARENA_MOVE_KEY);
     if (raw === void 0) return false;
     const record = JSON.parse(String(raw));
-    return record.version !== 1 || record.phase !== "RESTART_REQUIRED" || record.bootNonce === ARENA_PROCESS_NONCE || typeof record.targetConfigurationSignature !== "string" || world20.getDynamicProperty("bedrock_econ:combat_zone") !== record.targetConfigurationSignature;
+    return record.version !== 1 || record.phase !== "RESTART_REQUIRED" || record.bootNonce === ARENA_PROCESS_NONCE || typeof record.targetConfigurationSignature !== "string" || world19.getDynamicProperty("bedrock_econ:combat_zone") !== record.targetConfigurationSignature;
   } catch {
     return true;
   }
@@ -21491,7 +21679,7 @@ function arenaRelocationBlocksRuntime() {
 
 // src/runtime/arena_height_move.ts
 var BACKUP_PROOF = "bedrock_econ:arena_move_paired_backup_v1";
-var wait2 = () => new Promise((resolve) => system15.runTimeout(resolve, 1));
+var wait2 = () => new Promise((resolve) => system14.runTimeout(resolve, 1));
 var configKey = "bedrock_econ:combat_zone";
 var config = (placement2) => {
   const geometry = arenaPlacementGeometry(placement2);
@@ -21510,7 +21698,7 @@ function placement(value) {
   return { version: 1, dimension: "minecraft:overworld", ...value };
 }
 function arenaHeightMoveRecord() {
-  const raw = world21.getDynamicProperty(ARENA_MOVE_KEY);
+  const raw = world20.getDynamicProperty(ARENA_MOVE_KEY);
   if (raw === void 0) return;
   const value = JSON.parse(String(raw));
   if (value.version !== 1 || typeof value.id !== "string" || !value.preview || !["BACKUP", "PLACING", "CLEANUP", "PUBLISHING", "RESTART_REQUIRED", "HELD"].includes(value.phase)) throw Error("Arena move journal needs review");
@@ -21519,7 +21707,7 @@ function arenaHeightMoveRecord() {
     if (!Number.isSafeInteger(manifest.total) || manifest.total < 0 || manifest.total > 43 * 43 * 16 || !Array.isArray(manifest.digests) || manifest.digests.length !== Math.ceil(manifest.total / 64)) throw Error("Arena cleanup manifest is invalid");
     const cleanup = [];
     for (let i = 0; i < manifest.digests.length; i++) {
-      const chunk = world21.getDynamicProperty(`${ARENA_MOVE_KEY}:${value.id}:${i}`);
+      const chunk = world20.getDynamicProperty(`${ARENA_MOVE_KEY}:${value.id}:${i}`);
       if (typeof chunk !== "string" || computeChecksum3(chunk) !== manifest.digests[i]) throw Error("Arena cleanup journal shard is missing or changed");
       const rows = JSON.parse(chunk);
       if (!Array.isArray(rows) || rows.length > 64) throw Error("Invalid arena cleanup shard");
@@ -21531,7 +21719,7 @@ function arenaHeightMoveRecord() {
   return value;
 }
 function savedArenaPlacement() {
-  const zone2 = civicZones().find((row) => row.kind === "arena"), raw = world21.getDynamicProperty(configKey);
+  const zone2 = civicZones().find((row) => row.kind === "arena"), raw = world20.getDynamicProperty(configKey);
   if (!zone2 || typeof raw !== "string") throw Error("Register the existing exact arena geometry before changing its height");
   const saved = JSON.parse(raw);
   for (const rotation of [0, 90, 180, 270]) {
@@ -21551,15 +21739,15 @@ function assertArenaMoveIdle(platform) {
   for (const recovery of ledger.recoveries.values()) if (["PENDING", "BLOCKED"].includes(recovery.status) && /arena|practice|respawn/i.test(JSON.stringify(recovery))) throw Error("Resolve saved arena custody before relocation");
 }
 function actors(preview) {
-  const min = { ...preview.from.origin, y: Math.min(preview.from.origin.y, preview.to.origin.y) }, max = { x: min.x + 42, y: Math.max(preview.from.origin.y, preview.to.origin.y) + 23, z: min.z + 42 }, dimension = world21.getDimension("minecraft:overworld");
+  const min = { ...preview.from.origin, y: Math.min(preview.from.origin.y, preview.to.origin.y) }, max = { x: min.x + 42, y: Math.max(preview.from.origin.y, preview.to.origin.y) + 23, z: min.z + 42 }, dimension = world20.getDimension("minecraft:overworld");
   const present = dimension.getEntities({ location: min, volume: { x: 43, y: max.y - min.y + 1, z: 43 } }).filter((entity2) => entity2.isValid);
   if (present.length) throw Error(`Everyone, loose items, decorations and other entities must leave the complete arena move volume: ${present.slice(0, 6).map((entity2) => entity2.typeId).join(", ")}`);
-  for (const player of world21.getAllPlayers()) if (player.isValid && player.dimension.id === dimension.id && player.location.x >= min.x && player.location.x < max.x + 1 && player.location.z >= min.z && player.location.z < max.z + 1 && player.location.y >= min.y && player.location.y < max.y + 1) throw Error("Players must leave both old and new arena heights");
+  for (const player of world20.getAllPlayers()) if (player.isValid && player.dimension.id === dimension.id && player.location.x >= min.x && player.location.x < max.x + 1 && player.location.z >= min.z && player.location.z < max.z + 1 && player.location.y >= min.y && player.location.y < max.y + 1) throw Error("Players must leave both old and new arena heights");
 }
 async function survey(preview, guard, cleanup, details) {
-  const source = world21.structureManager.get("economy:arena_colosseum");
+  const source = world20.structureManager.get("economy:arena_colosseum");
   if (!source || source.size.x !== 43 || source.size.y !== 24 || source.size.z !== 43) throw Error("Reviewed arena asset is unavailable");
-  const dimension = world21.getDimension("minecraft:overworld"), from = preview.from.origin, to = preview.to.origin, minY = Math.min(from.y, to.y), maxY = Math.max(from.y, to.y) + 23, rows = [];
+  const dimension = world20.getDimension("minecraft:overworld"), from = preview.from.origin, to = preview.to.origin, minY = Math.min(from.y, to.y), maxY = Math.max(from.y, to.y) + 23, rows = [];
   let count2 = 0;
   for (let x = 0; x < 43; x++) for (let z = 0; z < 43; z++) for (let y = minY; y <= maxY; y++) {
     const point2 = { x: from.x + x, y, z: from.z + z }, block = dimension.getBlock(point2);
@@ -21585,15 +21773,15 @@ async function previewArenaHeight(player, platform, groundY, allowed = () => tru
   if (!Number.isSafeInteger(groundY)) throw Error("Use whole-number intended entrance height");
   const from = savedArenaPlacement(), to = { ...from, origin: { ...from.origin, y: groundY - ARENA_PROFILE.floorY } };
   if (Math.abs(to.origin.y - from.origin.y) > 16 || to.origin.y === from.origin.y || to.origin.y < -64 || to.origin.y + 23 > 319) throw Error("Choose a changed entrance height within16blocks and world limits");
-  const preview = { version: 1, from: { origin: from.origin, rotation: from.rotation, sourceSha256: from.sourceSha256 }, to: { origin: to.origin, rotation: to.rotation, sourceSha256: to.sourceSha256 }, geometrySignature: String(world21.getDynamicProperty(configKey)), worldSignature: "preview", cleanup: [] };
+  const preview = { version: 1, from: { origin: from.origin, rotation: from.rotation, sourceSha256: from.sourceSha256 }, to: { origin: to.origin, rotation: to.rotation, sourceSha256: to.sourceSha256 }, geometrySignature: String(world20.getDynamicProperty(configKey)), worldSignature: "preview", cleanup: [] };
   const guard = () => {
     if (!allowed() || !player.isValid || player.playerPermissionLevel !== PlayerPermissionLevel5.Operator || player.dimension.id !== "minecraft:overworld") throw Error("Operator access changed");
     assertArenaMoveIdle(platform);
     actors(preview);
-    if (world21.getDynamicProperty(configKey) !== preview.geometrySignature) throw Error("Saved arena geometry changed");
+    if (world20.getDynamicProperty(configKey) !== preview.geometrySignature) throw Error("Saved arena geometry changed");
   };
   guard();
-  const dimension = world21.getDimension("minecraft:overworld"), ground = to.origin.y + ARENA_PROFILE.floorY;
+  const dimension = world20.getDimension("minecraft:overworld"), ground = to.origin.y + ARENA_PROFILE.floorY;
   for (const [x, z] of [[from.origin.x - 1, from.origin.z - 1], [from.origin.x + 43, from.origin.z - 1], [from.origin.x - 1, from.origin.z + 43], [from.origin.x + 43, from.origin.z + 43], [from.origin.x + 21, from.origin.z - 1], [from.origin.x + 21, from.origin.z + 43]]) {
     const support = dimension.getBlock({ x, y: ground - 1, z });
     if (!support?.isSolid || !["minecraft:grass_block", "minecraft:dirt", "minecraft:stone", "minecraft:gravel", "minecraft:sand"].includes(support.typeId) || !dimension.getBlock({ x, y: ground, z })?.isAir || !dimension.getBlock({ x, y: ground + 1, z })?.isAir) throw Error("Intended entrance height does not match the loaded natural ground beside the arena");
@@ -21609,12 +21797,12 @@ async function previewArenaHeight(player, platform, groundY, allowed = () => tru
 }
 function createArenaHeightMovePort(player, platform, preview, allowed = () => true) {
   if (platform.isNativeArenaHeightMoveQualified?.() !== true) throw Error("Current-source backed arena move and restart recovery must pass native qualification before relocation");
-  const dimension = world21.getDimension("minecraft:overworld");
+  const dimension = world20.getDimension("minecraft:overworld");
   const guard = () => {
     if (!allowed() || !player.isValid || player.playerPermissionLevel !== PlayerPermissionLevel5.Operator || player.dimension.id !== dimension.id) throw Error("Operator session changed");
     assertArenaMoveIdle(platform);
     actors(preview);
-    if (world21.getDynamicProperty(configKey) !== preview.geometrySignature) throw Error("Saved arena geometry changed");
+    if (world20.getDynamicProperty(configKey) !== preview.geometrySignature) throw Error("Saved arena geometry changed");
   };
   let cleanupManifest;
   const detachedOriginals = /* @__PURE__ */ new Set();
@@ -21624,18 +21812,18 @@ function createArenaHeightMovePort(player, platform, preview, allowed = () => tr
       if (chunks.some((chunk) => chunk.length > 29e3)) throw Error("Arena cleanup evidence exceeds a bounded shard");
       cleanupManifest = { total: record.preview.cleanup.length, digests: chunks.map(computeChecksum3) };
       const initial = { ...record, preview: { ...record.preview, cleanup: [] }, cleanupManifest, bootNonce: ARENA_PROCESS_NONCE };
-      world21.setDynamicProperty(ARENA_MOVE_KEY, JSON.stringify(initial));
+      world20.setDynamicProperty(ARENA_MOVE_KEY, JSON.stringify(initial));
       for (let i = 0; i < chunks.length; i++) {
         const key4 = `${ARENA_MOVE_KEY}:${record.id}:${i}`;
-        world21.setDynamicProperty(key4, chunks[i]);
-        if (world21.getDynamicProperty(key4) !== chunks[i]) throw Error("Arena cleanup shard save unverified");
+        world20.setDynamicProperty(key4, chunks[i]);
+        if (world20.getDynamicProperty(key4) !== chunks[i]) throw Error("Arena cleanup shard save unverified");
       }
     }
-    const value = { ...record, preview: { ...record.preview, cleanup: [] }, cleanupManifest, bootNonce: ARENA_PROCESS_NONCE, ...record.phase === "RESTART_REQUIRED" ? { targetConfigurationSignature: String(world21.getDynamicProperty(configKey)) } : {} };
+    const value = { ...record, preview: { ...record.preview, cleanup: [] }, cleanupManifest, bootNonce: ARENA_PROCESS_NONCE, ...record.phase === "RESTART_REQUIRED" ? { targetConfigurationSignature: String(world20.getDynamicProperty(configKey)) } : {} };
     const encoded = JSON.stringify(value);
     if (encoded.length > 3e4) throw Error("Arena cleanup header exceeds bounded storage");
-    world21.setDynamicProperty(ARENA_MOVE_KEY, encoded);
-    if (world21.getDynamicProperty(ARENA_MOVE_KEY) !== encoded) throw Error("Arena move journal readback failed");
+    world20.setDynamicProperty(ARENA_MOVE_KEY, encoded);
+    if (world20.getDynamicProperty(ARENA_MOVE_KEY) !== encoded) throw Error("Arena move journal readback failed");
   };
   const port2 = {
     guard: () => guard(),
@@ -21643,7 +21831,7 @@ function createArenaHeightMovePort(player, platform, preview, allowed = () => tr
     load: () => arenaHeightMoveRecord(),
     save: write,
     pairedBackup: () => {
-      const raw = world21.getDynamicProperty(BACKUP_PROOF);
+      const raw = world20.getDynamicProperty(BACKUP_PROOF);
       if (typeof raw !== "string") throw Error("Prepare and verify the stopped paired world+packs backup on the host first");
       const proof2 = JSON.parse(raw);
       if (proof2.version !== 1 || proof2.previewSignature !== computeChecksum3(JSON.stringify(preview)) || proof2.expiresAt < Date.now() || proof2.expiresAt > Date.now() + 3e5 || !proof2.verified) throw Error("Paired backup proof is stale or belongs to a different preview");
@@ -21651,9 +21839,9 @@ function createArenaHeightMovePort(player, platform, preview, allowed = () => tr
     },
     createNativeBackup: async (record) => {
       const from = preview.from.origin, to = preview.to.origin, id2 = `economy:${record.id}`, union = `${id2}_union`;
-      world21.structureManager.createFromWorld(id2, dimension, from, { x: from.x + 42, y: from.y + 23, z: from.z + 42 }, { includeBlocks: true, includeEntities: false, saveMode: StructureSaveMode.World });
-      world21.structureManager.createFromWorld(union, dimension, { ...from, y: Math.min(from.y, to.y) }, { x: from.x + 42, y: Math.max(from.y, to.y) + 23, z: from.z + 42 }, { includeBlocks: true, includeEntities: false, saveMode: StructureSaveMode.World });
-      const source = world21.structureManager.get(id2), backup = world21.structureManager.get(union);
+      world20.structureManager.createFromWorld(id2, dimension, from, { x: from.x + 42, y: from.y + 23, z: from.z + 42 }, { includeBlocks: true, includeEntities: false, saveMode: StructureSaveMode.World });
+      world20.structureManager.createFromWorld(union, dimension, { ...from, y: Math.min(from.y, to.y) }, { x: from.x + 42, y: Math.max(from.y, to.y) + 23, z: from.z + 42 }, { includeBlocks: true, includeEntities: false, saveMode: StructureSaveMode.World });
+      const source = world20.structureManager.get(id2), backup = world20.structureManager.get(union);
       for (const [snapshot, origin] of [[source, from], [backup, { ...from, y: Math.min(from.y, to.y) }]]) {
         if (!snapshot) throw Error("Persistent arena backup missing");
         let written = 0;
@@ -21675,8 +21863,8 @@ function createArenaHeightMovePort(player, platform, preview, allowed = () => tr
         snapshot.saveToWorld();
       }
       if (!source) throw Error("Original arena source backup missing");
-      world21.structureManager.createFromWorld(`${id2}_placement`, dimension, from, { x: from.x + 42, y: from.y + 23, z: from.z + 42 }, { includeBlocks: true, includeEntities: false, saveMode: StructureSaveMode.World });
-      const moving = world21.structureManager.get(`${id2}_placement`);
+      world20.structureManager.createFromWorld(`${id2}_placement`, dimension, from, { x: from.x + 42, y: from.y + 23, z: from.z + 42 }, { includeBlocks: true, includeEntities: false, saveMode: StructureSaveMode.World });
+      const moving = world20.structureManager.get(`${id2}_placement`);
       if (!moving) throw Error("Independent moving snapshot missing");
       let stabilized = 0;
       for (let x = 0; x < 43; x++) for (let y = 0; y < 24; y++) for (let z = 0; z < 43; z++) {
@@ -21691,8 +21879,8 @@ function createArenaHeightMovePort(player, platform, preview, allowed = () => tr
         }
       }
       moving.saveToWorld();
-      world21.structureManager.createFromWorld(`${id2}_body`, dimension, from, { x: from.x + 42, y: from.y + 23, z: from.z + 42 }, { includeBlocks: true, includeEntities: false, saveMode: StructureSaveMode.World });
-      const body = world21.structureManager.get(`${id2}_body`);
+      world20.structureManager.createFromWorld(`${id2}_body`, dimension, from, { x: from.x + 42, y: from.y + 23, z: from.z + 42 }, { includeBlocks: true, includeEntities: false, saveMode: StructureSaveMode.World });
+      const body = world20.structureManager.get(`${id2}_body`);
       if (!body) throw Error("Independent body snapshot missing");
       let detail = 0;
       for (let y = 0; y < 24; y++) for (let x = 0; x < 43; x++) for (let z = 0; z < 43; z++) {
@@ -21702,7 +21890,7 @@ function createArenaHeightMovePort(player, platform, preview, allowed = () => tr
         if (value && arenaMoveDetachType(value.type.id)) {
           if (["minecraft:wall_banner", "minecraft:flower_pot"].includes(value.type.id)) {
             const point2 = { x: from.x + x, y: from.y + y, z: from.z + z };
-            world21.structureManager.createFromWorld(`${id2}_detail_${detail}`, dimension, point2, point2, { includeBlocks: true, includeEntities: false, saveMode: StructureSaveMode.World });
+            world20.structureManager.createFromWorld(`${id2}_detail_${detail}`, dimension, point2, point2, { includeBlocks: true, includeEntities: false, saveMode: StructureSaveMode.World });
           }
           body.setBlockPermutation(cell, BlockPermutation4.resolve("minecraft:air"), false);
           detail++;
@@ -21718,7 +21906,7 @@ function createArenaHeightMovePort(player, platform, preview, allowed = () => tr
       return id2;
     },
     placeOriginal: async (record) => {
-      const source = world21.structureManager.get(record.nativeBackup + "_placement"), original = world21.structureManager.get(record.nativeBackup);
+      const source = world20.structureManager.get(record.nativeBackup + "_placement"), original = world20.structureManager.get(record.nativeBackup);
       if (!source || !original) throw Error("Saved original structure backup is missing");
       const cells = [];
       for (let y = 23; y >= 0; y--) for (let x = 0; x < 43; x++) for (let z = 0; z < 43; z++) {
@@ -21743,9 +21931,9 @@ function createArenaHeightMovePort(player, platform, preview, allowed = () => tr
           guard();
         }
       }
-      const body = world21.structureManager.get(record.nativeBackup + "_body");
+      const body = world20.structureManager.get(record.nativeBackup + "_body");
       if (!body) throw Error("Backed arena body missing");
-      world21.structureManager.place(body, dimension, preview.to.origin, { includeBlocks: true, includeEntities: false, integrity: 1 });
+      world20.structureManager.place(body, dimension, preview.to.origin, { includeBlocks: true, includeEntities: false, integrity: 1 });
       await wait2();
       guard();
       let detail = 0;
@@ -21761,9 +21949,9 @@ function createArenaHeightMovePort(player, platform, preview, allowed = () => tr
           write(record);
           guard();
           if (["minecraft:wall_banner", "minecraft:flower_pot"].includes(value.type.id)) {
-            const snapshot = world21.structureManager.get(`${record.nativeBackup}_detail_${backupIndex}`);
+            const snapshot = world20.structureManager.get(`${record.nativeBackup}_detail_${backupIndex}`);
             if (!snapshot) throw Error("Exact native detail backup missing");
-            world21.structureManager.place(snapshot, dimension, point2, { includeBlocks: true, includeEntities: false, integrity: 1 });
+            world20.structureManager.place(snapshot, dimension, point2, { includeBlocks: true, includeEntities: false, integrity: 1 });
           } else {
             const block = dimension.getBlock(point2);
             if (!block) throw Error("Arena detail chunk unloaded");
@@ -21782,7 +21970,7 @@ function createArenaHeightMovePort(player, platform, preview, allowed = () => tr
       await wait2();
     },
     verifyTarget: async (record) => {
-      const source = world21.structureManager.get(record.nativeBackup + "_placement");
+      const source = world20.structureManager.get(record.nativeBackup + "_placement");
       if (!source) throw Error("Original native backup is missing during target verification");
       let checked = 0;
       for (let x = 0; x < 43; x++) for (let y = 0; y < 24; y++) for (let z = 0; z < 43; z++) {
@@ -21813,8 +22001,8 @@ function createArenaHeightMovePort(player, platform, preview, allowed = () => tr
       saveCivicZone(zone2);
       await waitForCivicRegistration(zone2);
       const encoded = JSON.stringify(config(placement(preview.to)));
-      world21.setDynamicProperty(configKey, encoded);
-      if (world21.getDynamicProperty(configKey) !== encoded) throw Error("New arena geometry publication is unverified");
+      world20.setDynamicProperty(configKey, encoded);
+      if (world20.getDynamicProperty(configKey) !== encoded) throw Error("New arena geometry publication is unverified");
     },
     yield: wait2
   };
@@ -21828,11 +22016,11 @@ function requestArenaHeightBackup(player, platform, preview) {
   if (!player.isValid || player.playerPermissionLevel !== PlayerPermissionLevel5.Operator) throw Error("Operator permission required");
   assertArenaMoveIdle(platform);
   actors(preview);
-  if (world21.getDynamicProperty(configKey) !== preview.geometrySignature || arenaHeightMoveRecord()) throw Error("Arena state changed; reopen its preview");
+  if (world20.getDynamicProperty(configKey) !== preview.geometrySignature || arenaHeightMoveRecord()) throw Error("Arena state changed; reopen its preview");
   const requestId = `arena_backup_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`, request = { version: 1, requestId, previewSignature: computeChecksum3(JSON.stringify(preview)), geometrySignature: preview.geometrySignature, worldSignature: preview.worldSignature, expiresAt: Date.now() + 3e5 };
   const encoded = JSON.stringify(request);
-  world21.setDynamicProperty(REQUEST, encoded);
-  if (world21.getDynamicProperty(REQUEST) !== encoded) throw Error("Backup request save unverified");
+  world20.setDynamicProperty(REQUEST, encoded);
+  if (world20.getDynamicProperty(REQUEST) !== encoded) throw Error("Backup request save unverified");
   console.warn(`[ARENA_MOVE_BACKUP_REQUEST]${encoded}`);
   return requestId;
 }
@@ -21842,7 +22030,7 @@ function installArenaHeightBackupBridge() {
   bridgeInstalled2 = true;
   const blockMoveEdit = (event) => {
     try {
-      const raw = world21.getDynamicProperty(ARENA_MOVE_KEY);
+      const raw = world20.getDynamicProperty(ARENA_MOVE_KEY);
       if (typeof raw !== "string" || !event.block) return;
       const saved = JSON.parse(raw), p = saved.preview;
       if (!p || saved.phase === "RESTART_REQUIRED" && saved.bootNonce !== ARENA_PROCESS_NONCE) return;
@@ -21851,18 +22039,18 @@ function installArenaHeightBackupBridge() {
     } catch {
     }
   };
-  world21.beforeEvents.playerPlaceBlock.subscribe(blockMoveEdit);
-  world21.beforeEvents.playerBreakBlock.subscribe(blockMoveEdit);
-  system15.afterEvents.scriptEventReceive.subscribe((event) => {
-    if (event.id !== "economy:arena_move_backup_ack" || event.sourceType !== ScriptEventSource5.Server || event.sourceEntity || event.sourceBlock || event.message.length > 3e3) return;
+  world20.beforeEvents.playerPlaceBlock.subscribe(blockMoveEdit);
+  world20.beforeEvents.playerBreakBlock.subscribe(blockMoveEdit);
+  system14.afterEvents.scriptEventReceive.subscribe((event) => {
+    if (event.id !== "economy:arena_move_backup_ack" || event.sourceType !== ScriptEventSource4.Server || event.sourceEntity || event.sourceBlock || event.message.length > 3e3) return;
     try {
-      const reply = JSON.parse(event.message), raw = world21.getDynamicProperty(REQUEST);
+      const reply = JSON.parse(event.message), raw = world20.getDynamicProperty(REQUEST);
       if (typeof raw !== "string") throw Error("No saved backup request");
       const request = JSON.parse(raw);
       if (request.version !== 1 || request.expiresAt < Date.now() || reply.requestId !== request.requestId || reply.previewSignature !== request.previewSignature || typeof reply.id !== "string" || !reply.id || !/^[a-f0-9]{64}$/.test(reply.manifestSha256) || reply.verified !== true) throw Error("Backup acknowledgement differs from the current request");
       const proof2 = { version: 1, id: reply.id, manifestSha256: reply.manifestSha256, previewSignature: reply.previewSignature, expiresAt: request.expiresAt, verified: true }, encoded = JSON.stringify(proof2);
-      world21.setDynamicProperty(BACKUP_PROOF, encoded);
-      if (world21.getDynamicProperty(BACKUP_PROOF) !== encoded) throw Error("Backup proof save unverified");
+      world20.setDynamicProperty(BACKUP_PROOF, encoded);
+      if (world20.getDynamicProperty(BACKUP_PROOF) !== encoded) throw Error("Backup proof save unverified");
     } catch (error) {
       console.warn(`[ARENA_MOVE_BACKUP_REJECTED] ${String(error)}`);
     }
@@ -21871,10 +22059,10 @@ function installArenaHeightBackupBridge() {
 
 // src/gameplay/map_setup_ui.ts
 import { PlayerPermissionLevel as PlayerPermissionLevel7 } from "@minecraft/server";
-import { ActionFormData as ActionFormData7, ModalFormData as ModalFormData5 } from "@minecraft/server-ui";
+import { ActionFormData as ActionFormData8, ModalFormData as ModalFormData5 } from "@minecraft/server-ui";
 
 // src/runtime/map_commissioning.ts
-import { world as world22, PlayerPermissionLevel as PlayerPermissionLevel6 } from "@minecraft/server";
+import { world as world21, PlayerPermissionLevel as PlayerPermissionLevel6 } from "@minecraft/server";
 var KEY4 = "bedrock_econ:map_commission_v1";
 var idPattern = /^-?[0-9]{1,20}$/;
 var validMapId = (value) => idPattern.test(value) && BigInt(value) >= -9223372036854775808n && BigInt(value) <= 9223372036854775807n;
@@ -21888,7 +22076,7 @@ var signature3 = () => {
   return JSON.stringify([value.dimension, value.min, value.max, value.fixtures]);
 };
 function mapCommission() {
-  const raw = world22.getDynamicProperty(KEY4);
+  const raw = world21.getDynamicProperty(KEY4);
   if (raw === void 0) return;
   const value = JSON.parse(String(raw));
   if (value.version !== 1 || value.zoneSignature !== signature3() || ![0, 90, 180, 270].includes(value.rotation) || !Number.isSafeInteger(value.revision) || value.revision < 1 || typeof value.townFinalReported !== "boolean" || !Array.isArray(value.reports) || value.reports.length > 64 || new Set(value.reports.map((row) => `${row.row}:${row.column}`)).size !== value.reports.length || new Set(value.reports.map((row) => row.mapId)).size !== value.reports.length || value.reports.some((row) => !Number.isSafeInteger(row.row) || row.row < 1 || row.row > 8 || !Number.isSafeInteger(row.column) || row.column < 1 || row.column > 8 || typeof row.mapId !== "string" || !validMapId(row.mapId) || row.mapId !== BigInt(row.mapId).toString() || [row.filled, row.locked, row.mounted, row.restartObserved].some((flag) => typeof flag !== "boolean") || row.locked && !row.filled || row.mounted && !row.locked || row.restartObserved && !row.mounted || typeof row.operator !== "string" || !row.operator || !Number.isSafeInteger(row.at) || row.at < 1)) throw Error("Map commissioning record needs operator review");
@@ -21897,8 +22085,8 @@ function mapCommission() {
 function save3(value) {
   const encoded = JSON.stringify(value);
   if (encoded.length > 24e3) throw Error("Map report exceeds its bound");
-  world22.setDynamicProperty(KEY4, encoded);
-  if (world22.getDynamicProperty(KEY4) !== encoded) throw Error("Map report save could not be verified");
+  world21.setDynamicProperty(KEY4, encoded);
+  if (world21.getDynamicProperty(KEY4) !== encoded) throw Error("Map report save could not be verified");
 }
 function op(player) {
   if (!player.isValid || player.playerPermissionLevel !== PlayerPermissionLevel6.Operator || player.dimension.id !== zone().dimension) throw Error("Use an Operator at the registered World Map Monument");
@@ -21922,7 +22110,7 @@ function recordMapObservation(player, expectedRevision, report) {
   const record = mapCommission();
   if (!record || record.revision !== expectedRevision) throw Error("Map report changed; reopen its cell");
   if (!record.townFinalReported) throw Error("Finish town placement before recording the final Day0 map grid");
-  const point2 = mapFramePoint(record, report.row, report.column), block = world22.getDimension(zone().dimension).getBlock(point2);
+  const point2 = mapFramePoint(record, report.row, report.column), block = world21.getDimension(zone().dimension).getBlock(point2);
   if (block?.typeId !== "minecraft:frame" && block?.typeId !== "minecraft:glow_frame") throw Error("Load the reviewed item frame before recording its map");
   if (block.permutation.getState("facing_direction") !== [3, 4, 2, 5][record.rotation / 90]) throw Error("The frame faces away from the reviewed map wall; restore its orientation before recording");
   const mapId = String(report.mapId).trim();
@@ -21949,7 +22137,7 @@ async function openMapSetupGuide(player, anchor) {
   try {
     for (let step = 0; step < 80 && valid2(); step++) {
       const record = mapCommission(), reports = record?.reports ?? [], filled = reports.filter((row2) => row2.filled).length, locked = reports.filter((row2) => row2.locked).length, mounted = reports.filter((row2) => row2.mounted).length, restarted = reports.filter((row2) => row2.restartObserved).length;
-      const home = new ActionFormData7().title("Server Day 0 World Map").body(`8\xD78 final town snapshot. Viewed from the front: row1 is the northernmost row; each row runs west\u2192east. Continue south down the wall. Northwest top-left, southeast bottom-right.
+      const home = new ActionFormData8().title("Server Day 0 World Map").body(`8\xD78 final town snapshot. Viewed from the front: row1 is the northernmost row; each row runs west\u2192east. Continue south down the wall. Northwest top-left, southeast bottom-right.
 
 ${record ? "Recorded observations" : "Setup not yet started"}: ${filled}/64 filled \xB7 ${locked}/64 locked \xB7 ${mounted}/64 mounted \xB7 ${restarted}/64 checked after restart.
 
@@ -21959,7 +22147,7 @@ These are operator records. World data and client pixels still require independe
       const response = await home.show(player);
       if (response.canceled || response.selection === void 0 || !valid2()) return;
       if (response.selection === 0) {
-        await new ActionFormData7().title("Prepare the Final 64 Maps").body("1. Finish final town construction and register its boundaries and monument. Preserve a paired world and pack backup.\n2. Survey64distinct real maps at one uniform zoom and orientation. Verify their actual native centers and edge continuity before locking; native map snapping determines the grid. Visiting waypoints alone does not fill map pixels.\n3. Fill every map completely, compare neighboring edges and check that all64identities differ. Keep the saved town border; do not expand to a9\xD79grid to hide alignment errors.\n4. Lock all64maps after the final survey. Mount north\u2192south rows, west\u2192east across each row.\n5. Check every frame\u2019s map identity, orientation, protection and pixels on the phone/iPad. Restart safely, then recheck all64.\n\nAn empty monument or a checklist does not complete the map. Enter a map identity only from a real world inspection record; leave unknown cells unrecorded.").button("Back").show(player);
+        await showMapGuide(player);
         continue;
       }
       if (response.selection === 2 && operator2()) {
@@ -21976,12 +22164,12 @@ These are operator records. World data and client pixels still require independe
         player.sendMessage("\xA7eAsk an Operator to set up the registered monument before using its mounting grid.");
         continue;
       }
-      const rowForm = new ActionFormData7().title("Mounting Rows").body("Row1contains the northernmost map coverage. Columns run west\u2192east within each row.");
+      const rowForm = new ActionFormData8().title("Mounting Rows").body("Row1contains the northernmost map coverage. Columns run west\u2192east within each row.");
       for (let row2 = 1; row2 <= 8; row2++) rowForm.button(`Row ${row2} \xB7 ${row2 === 1 ? "Northern edge" : row2 === 8 ? "Southern edge" : "continue south"} \xB7 ${reports.filter((cell2) => cell2.row === row2 && cell2.mounted).length}/8 mounted`);
       rowForm.button("Back");
       const rowResponse = await rowForm.show(player);
       if (rowResponse.canceled || rowResponse.selection === void 0 || rowResponse.selection < 0 || rowResponse.selection > 7 || !valid2()) continue;
-      const row = rowResponse.selection + 1, columnForm = new ActionFormData7().title(`Row ${row}: West \u2192 East`);
+      const row = rowResponse.selection + 1, columnForm = new ActionFormData8().title(`Row ${row}: West \u2192 East`);
       for (let column2 = 1; column2 <= 8; column2++) {
         const report = record.reports.find((cell2) => cell2.row === row && cell2.column === column2), point3 = mapFramePoint(record, row, column2);
         columnForm.button(`Column ${column2} \xB7 ${report ? `Map ${report.mapId}` : "Unrecorded"}
@@ -21992,7 +22180,7 @@ Frame ${point3.x},${point3.y},${point3.z}`);
       if (cellResponse.canceled || cellResponse.selection === void 0 || cellResponse.selection < 0 || cellResponse.selection > 7 || !valid2()) continue;
       const column = cellResponse.selection + 1, cell = record.reports.find((cell2) => cell2.row === row && cell2.column === column), point2 = mapFramePoint(record, row, column);
       if (!operator2()) {
-        await new ActionFormData7().title(`Map Row ${row}, Column ${column}`).body(`Frame ${point2.x},${point2.y},${point2.z}
+        await new ActionFormData8().title(`Map Row ${row}, Column ${column}`).body(`Frame ${point2.x},${point2.y},${point2.z}
 ${cell ? `Recorded map identity: ${cell.mapId}` : "This cell has no verified observation record."}`).button("Back").show(player);
         continue;
       }
@@ -22007,9 +22195,34 @@ ${cell ? `Recorded map identity: ${cell.mapId}` : "This cell has no verified obs
     if (SessionManager.isCurrent(player, token2)) SessionManager.release(player);
   }
 }
+var MAP_GUIDE = [
+  "Finish the final town and register its boundaries and monument. Keep a paired world and pack backup.",
+  "Survey 64 different real maps at one zoom and orientation. Check their native centres and edge continuity before locking: native map snapping sets the grid. Visiting waypoints does not fill map pixels.",
+  "Fill every map completely. Compare neighbouring edges and check all 64 identities differ. Keep the saved town border; don't grow to a 9\xD79 grid to hide alignment errors.",
+  "Lock all 64 maps after the final survey. Mount rows north to south, each row west to east.",
+  "On phone or iPad, check every frame's map identity, orientation, protection and pixels. Restart safely, then check all 64 again.",
+  "An empty monument or a checklist does not finish the map. Record a map identity only from a real world inspection; leave unknown cells blank."
+];
+async function showMapGuide(player) {
+  let step = 0;
+  for (let guard = 0; guard < 40; guard++) {
+    const { form, ids } = buildMenu({
+      area: "World Map",
+      screen: `Step ${step + 1} of ${MAP_GUIDE.length}`,
+      body: [MAP_GUIDE[step]],
+      buttons: [],
+      pager: { page: step, pages: MAP_GUIDE.length }
+    });
+    const response = await form.show(player);
+    const id2 = response.canceled ? "exit" : ids[response.selection ?? -1];
+    if (id2 === "previous") step--;
+    else if (id2 === "next") step++;
+    else return;
+  }
+}
 
 // src/runtime/gazebo_host.ts
-import { world as world23, system as system16, PlayerPermissionLevel as PlayerPermissionLevel8 } from "@minecraft/server";
+import { world as world22, system as system15, PlayerPermissionLevel as PlayerPermissionLevel8 } from "@minecraft/server";
 var GazeboUnloaded = class extends Error {
 };
 var HOST_LABEL = "\xA76Lottery & Auctions\xA7r\nInteract for tickets or bids";
@@ -22018,7 +22231,7 @@ var PROOF = "economy:gazebo_host";
 var TYPE = "economy:lottery_host";
 var signature4 = (zone2) => JSON.stringify([zone2.dimension, zone2.min, zone2.max, zone2.fixtures]);
 function gazeboHostState() {
-  const raw = world23.getDynamicProperty(KEY5);
+  const raw = world22.getDynamicProperty(KEY5);
   if (raw === void 0) return;
   const state2 = JSON.parse(String(raw));
   if (state2.version !== 1 || state2.placement?.kind !== "gazebo" || typeof state2.zoneSignature !== "string" || typeof state2.nonce !== "string" || !/^gazebo_host_[a-z0-9_]+$/.test(state2.nonce) || !["INTENT", "READY", "HELD"].includes(state2.phase) || !Array.isArray(state2.retired) || state2.retired.length > 8 || new Set(state2.retired.map((row) => row.id)).size !== state2.retired.length || state2.retired.some((row) => !row || typeof row.id !== "string" || !row.id || typeof row.nonce !== "string" || !/^gazebo_host_[a-z0-9_]+$/.test(row.nonce)) || state2.entityId !== void 0 && (typeof state2.entityId !== "string" || !state2.entityId) || state2.phase === "READY" && !state2.entityId) throw Error("Gazebo host recovery record is invalid");
@@ -22027,8 +22240,8 @@ function gazeboHostState() {
 }
 function save4(state2) {
   const raw = JSON.stringify(state2);
-  world23.setDynamicProperty(KEY5, raw);
-  if (world23.getDynamicProperty(KEY5) !== raw) throw Error("Gazebo host save could not be verified; inspect before retrying");
+  world22.setDynamicProperty(KEY5, raw);
+  if (world22.getDynamicProperty(KEY5) !== raw) throw Error("Gazebo host save could not be verified; inspect before retrying");
 }
 function registeredZone(p) {
   const expected = civicPlacementZone(p), zone2 = civicZones().find((z) => z.kind === "gazebo");
@@ -22040,7 +22253,7 @@ function gazeboHostPoints(p) {
   return { point: { x: block.x + 0.5, y: block.y, z: block.z + 0.5 }, approach: { x: approach.x + 0.5, y: approach.y, z: approach.z + 0.5 } };
 }
 function verifyFloor(p) {
-  const zone2 = registeredZone(p), dimension = world23.getDimension(zone2.dimension);
+  const zone2 = registeredZone(p), dimension = world22.getDimension(zone2.dimension);
   for (const position of Object.values(gazeboHostPoints(p))) {
     const floor = dimension.getBlock({ ...position, y: position.y - 1 });
     if (!floor) throw new GazeboUnloaded("Gazebo chunk is unloaded");
@@ -22052,11 +22265,11 @@ function verifyFloor(p) {
     }
   }
 }
-var actors2 = (zone2) => world23.getDimension(zone2.dimension).getEntities({ type: TYPE });
+var actors2 = (zone2) => world22.getDimension(zone2.dimension).getEntities({ type: TYPE });
 function entity(id2) {
   if (!id2) return;
   try {
-    const value = world23.getEntity(id2);
+    const value = world22.getEntity(id2);
     return value?.isValid ? value : void 0;
   } catch {
     return;
@@ -22095,13 +22308,13 @@ function reconcileGazeboHost() {
     if (unknown.length) throw Error("Another lottery host is in the gazebo; inspect it before creating or replacing one");
     if (!host) {
       if (state2.phase !== "INTENT") throw Error("Saved host is missing or unloaded. Load the gazebo and explicitly review replacement");
-      host = world23.getDimension(zone2.dimension).spawnEntity(TYPE, gazeboHostPoints(state2.placement).point);
+      host = world22.getDimension(zone2.dimension).spawnEntity(TYPE, gazeboHostPoints(state2.placement).point);
       host.setDynamicProperty(PROOF, state2.nonce);
       host.addTag("economy:gazebo_host");
       if (!proof(host, state2.nonce)) throw Error("Spawn identity could not be verified");
     }
     const { point: point2, approach } = gazeboHostPoints(state2.placement);
-    if (host.dimension.id !== zone2.dimension || Math.hypot(host.location.x - point2.x, host.location.y - point2.y, host.location.z - point2.z) > 0.01 || host.nameTag !== HOST_LABEL) host.teleport(point2, { dimension: world23.getDimension(zone2.dimension), checkForBlocks: true, rotation: { x: 0, y: Math.atan2(-(approach.x - point2.x), approach.z - point2.z) * 180 / Math.PI } });
+    if (host.dimension.id !== zone2.dimension || Math.hypot(host.location.x - point2.x, host.location.y - point2.y, host.location.z - point2.z) > 0.01 || host.nameTag !== HOST_LABEL) host.teleport(point2, { dimension: world22.getDimension(zone2.dimension), checkForBlocks: true, rotation: { x: 0, y: Math.atan2(-(approach.x - point2.x), approach.z - point2.z) * 180 / Math.PI } });
     if (host.nameTag !== HOST_LABEL) host.nameTag = HOST_LABEL;
     if (state2.entityId !== host.id || state2.phase !== "READY" || state2.reason) {
       state2.entityId = host.id;
@@ -22126,8 +22339,8 @@ function reconcileGazeboHost() {
 }
 function configureGazeboHost(preview, player, allowed, replace = false) {
   if (!player.isValid || player.playerPermissionLevel !== PlayerPermissionLevel8.Operator || !allowed()) throw Error("Operator setup access changed");
-  const current = previewGazeboHost(preview.placement);
-  if (JSON.stringify(current) !== JSON.stringify(preview)) throw Error("Gazebo, host or floor changed; reopen the preview");
+  const current2 = previewGazeboHost(preview.placement);
+  if (JSON.stringify(current2) !== JSON.stringify(preview)) throw Error("Gazebo, host or floor changed; reopen the preview");
   const old = gazeboHostState();
   if (old && !replace) {
     reconcileGazeboHost();
@@ -22138,7 +22351,7 @@ function configureGazeboHost(preview, player, allowed, replace = false) {
     for (const actor of actors2(registeredZone(old.placement))) if (proof(actor, old.nonce) && !retired.some((row) => row.id === actor.id)) retired.push({ id: actor.id, nonce: old.nonce });
   }
   if (retired.length > 8) throw Error("Host replacement history needs operator review; no actors changed");
-  save4({ version: 1, placement: current.placement, zoneSignature: current.zoneSignature, nonce: `gazebo_host_${Date.now().toString(36)}_${Math.floor(Math.random() * 1e9).toString(36)}`, phase: "INTENT", retired });
+  save4({ version: 1, placement: current2.placement, zoneSignature: current2.zoneSignature, nonce: `gazebo_host_${Date.now().toString(36)}_${Math.floor(Math.random() * 1e9).toString(36)}`, phase: "INTENT", retired });
   reconcileGazeboHost();
 }
 function gazeboHostAnchor(target) {
@@ -22158,7 +22371,7 @@ var installed5 = false;
 function installGazeboHost() {
   if (installed5) return;
   installed5 = true;
-  system16.runInterval(() => {
+  system15.runInterval(() => {
     try {
       const state2 = gazeboHostState();
       if (state2 && (state2.phase !== "HELD" || state2.reason?.includes("unloaded") || state2.reason === "Error: Load and restore the reviewed host floor and approach")) reconcileGazeboHost();
@@ -22169,7 +22382,7 @@ function installGazeboHost() {
 }
 
 // src/gameplay/gazebo_service.ts
-import { ActionFormData as ActionFormData8 } from "@minecraft/server-ui";
+import { ActionFormData as ActionFormData9 } from "@minecraft/server-ui";
 function gazeboServiceAvailable(player, anchor) {
   try {
     return player.isValid && isPlayerInProximity(player, anchor, 8) && civicFixture(player.dimension.getBlock(anchor)) === "lottery";
@@ -22192,7 +22405,7 @@ async function openGazeboServices(player, platform, anchor) {
     try {
       const state2 = financialServices();
       if (!state2 || state2.platform !== platform) throw Error("Lottery services are not ready");
-      const choice = await new ActionFormData8().title("Lottery & Auctions").body("Choose a draw to enter, or open the Crown Auction to see today\u2019s lot. You\u2019ll review the cost before spending coins.").button("Daily Lottery\n5 coins per entry", "textures/items/paper").button("Saturday Mega Lottery\n10 coins per entry", "textures/items/diamond").button("Crown Auction\nView lot & bid", "textures/items/gold_ingot").button("My Entries & Rewards", "textures/items/book_normal").button("Rules & Times", "textures/items/clock_item").button("Close").show(player);
+      const choice = await new ActionFormData9().title("Lottery & Auctions").body("Choose a draw to enter, or open the Crown Auction to see today\u2019s lot. You\u2019ll review the cost before spending coins.").button("Daily Lottery\n5 coins per entry", "textures/items/paper").button("Saturday Mega Lottery\n10 coins per entry", "textures/items/diamond").button("Crown Auction\nView lot & bid", "textures/items/gold_ingot").button("My Entries & Rewards", "textures/items/book_normal").button("Rules & Times", "textures/items/clock_item").button("Close").show(player);
       if (choice.canceled || !valid2() || !SessionManager.isCurrent(player, token2)) return;
       selected = choice.selection;
     } catch (error) {
@@ -22231,7 +22444,7 @@ Mega: 10 coins per ticket, max 3 per round, 200-coin Saturday at 22:00 prize. Ne
 Crown: no admission charge. Only the leader\u2019s bid stays held; outbid coins are refunded. Current auction close: ${auction ? chicagoTime(auction.endEpochMs) : "not scheduled"}; settlement: ${auction ? chicagoTime(auction.settlementEpochMs ?? auction.endEpochMs) : "not scheduled"}. Saved auction terms govern existing rounds.
 
 Payment confirms automatic entry.`;
-      await new ActionFormData8().title(selected === 3 ? "My Entries & Rewards" : "Rules & Times").body(body).button("Back to Lottery & Auctions").show(player);
+      await new ActionFormData9().title(selected === 3 ? "My Entries & Rewards" : "Rules & Times").body(body).button("Back to Lottery & Auctions").show(player);
     } catch (error) {
       if (player.isValid) player.sendMessage(`\xA7eLottery & Auctions: ${String(error)}. Reopen to check saved results.`);
       return;
@@ -22250,7 +22463,7 @@ async function withListingStock(platform, stall, guard, action) {
 
 // src/gameplay/competition_setup.ts
 import { PlayerPermissionLevel as PlayerPermissionLevel9 } from "@minecraft/server";
-import { MessageFormData as MessageFormData6 } from "@minecraft/server-ui";
+import { MessageFormData as MessageFormData7 } from "@minecraft/server-ui";
 async function openCompetitionSetup(player, platform) {
   const token2 = SessionManager.token(player), bank = platform.bank.getState(), placement2 = JSON.stringify(bank), state2 = financialServices(), initial = JSON.stringify(state2?.weekly.launch());
   const guard = () => {
@@ -22268,7 +22481,7 @@ async function openCompetitionSetup(player, platform) {
       return;
     }
     const quotedAt = Date.now(), firstWeek = firstCompetitionSunday(quotedAt);
-    const confirmation = await new MessageFormData6().title("Launch Competitive Season").body(`Launch the official persistent competitive season and shared evening schedule. This does not commission the bank or set up buildings.
+    const confirmation = await new MessageFormData7().title("Launch Competitive Season").body(`Launch the official persistent competitive season and shared evening schedule. This does not commission the bank or set up buildings.
 
 First full competition week: ${utcEpochToChicagoCivil(firstWeek).dateKey},00:00 Chicago.
 Weekly standings freeze Saturday22:00 Chicago; the roster locks at21:45.
@@ -22289,14 +22502,14 @@ No coins or items are issued by activation. Confirm only after the reviewed serv
 
 // src/gameplay/civic_setup.ts
 import { PlayerPermissionLevel as PlayerPermissionLevel11 } from "@minecraft/server";
-import { ActionFormData as ActionFormData9, ModalFormData as ModalFormData6, MessageFormData as MessageFormData7 } from "@minecraft/server-ui";
+import { ActionFormData as ActionFormData10, ModalFormData as ModalFormData6, MessageFormData as MessageFormData8 } from "@minecraft/server-ui";
 
 // src/runtime/civic_relocation.ts
-import { world as world24, system as system17 } from "@minecraft/server";
+import { world as world23, system as system16 } from "@minecraft/server";
 var movable = /* @__PURE__ */ new Set(["minecraft:item", "minecraft:cow", "minecraft:pig", "minecraft:sheep", "minecraft:chicken", "minecraft:rabbit"]);
 var inFootprint = (zone2, p) => p.x >= zone2.min.x && p.x < zone2.max.x + 1 && p.z >= zone2.min.z && p.z < zone2.max.z + 1;
 function placementActors(zone2) {
-  return world24.getDimension(zone2.dimension).getEntities({ location: zone2.min, volume: { x: zone2.max.x - zone2.min.x + 1, y: zone2.max.y - zone2.min.y + 1, z: zone2.max.z - zone2.min.z + 1 } }).filter((entity2) => entity2.isValid);
+  return world23.getDimension(zone2.dimension).getEntities({ location: zone2.min, volume: { x: zone2.max.x - zone2.min.x + 1, y: zone2.max.y - zone2.min.y + 1, z: zone2.max.z - zone2.min.z + 1 } }).filter((entity2) => entity2.isValid);
 }
 function assertMovable(entity2) {
   if (entity2.typeId === "minecraft:falling_block") throw Error("Falling blocks must settle before placement; wait and preview again");
@@ -22307,7 +22520,7 @@ function safeRelocationTarget(zone2, p, bank) {
   if (inFootprint(zone2, p) || Math.abs(p.x) > 29999e3 || Math.abs(p.z) > 29999e3 || p.y < -62 || p.y > 316) return false;
   if (bank?.dimension === zone2.dimension && p.x >= bank.bounds.min.x - 1 && p.x <= bank.bounds.max.x + 1 && p.z >= bank.bounds.min.z - 1 && p.z <= bank.bounds.max.z + 1) return false;
   if (civicZones().some((other) => other.kind !== "town" && other.dimension === zone2.dimension && p.x >= other.min.x - 1 && p.x <= other.max.x + 1 && p.z >= other.min.z - 1 && p.z <= other.max.z + 1)) return false;
-  const dimension = world24.getDimension(zone2.dimension);
+  const dimension = world23.getDimension(zone2.dimension);
   for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
     const floor = dimension.getBlock({ x: Math.floor(p.x) + dx, y: p.y - 1, z: Math.floor(p.z) + dz });
     if (!floor?.isSolid || !["minecraft:grass_block", "minecraft:dirt", "minecraft:stone", "minecraft:gravel", "minecraft:sand"].includes(floor.typeId)) return false;
@@ -22320,7 +22533,7 @@ function previewCivicRelocation(zone2, bank) {
   if (actors3.length > 32) throw Error("More than 32 entities need relocation; split the cleanup into reviewed batches");
   actors3.forEach(assertMovable);
   if (!actors3.length) return [];
-  const dimension = world24.getDimension(zone2.dimension), targets = [];
+  const dimension = world23.getDimension(zone2.dimension), targets = [];
   let inspected = 0;
   for (let ring = 4; ring <= 16 && targets.length < actors3.length; ring += 4) {
     for (let edge = 0; edge < 4 && targets.length < actors3.length; edge++) {
@@ -22355,7 +22568,7 @@ function moveCivicActor(zone2, row, bank) {
   if (!actor || actor.typeId !== row.typeId) throw Error("Original entity is missing; never recreate it");
   assertMovable(actor);
   if (!safeRelocationTarget(zone2, row.to, bank)) throw Error("Relocation destination changed; inspect partial relocation before continuing");
-  actor.teleport(row.to, { dimension: world24.getDimension(zone2.dimension), checkForBlocks: true });
+  actor.teleport(row.to, { dimension: world23.getDimension(zone2.dimension), checkForBlocks: true });
   actor.clearVelocity();
   if (!actor.isValid || actor.id !== row.id || actor.dimension.id !== zone2.dimension || Math.hypot(actor.location.x - row.to.x, actor.location.y - row.to.y, actor.location.z - row.to.z) > 0.1) throw Error("Relocation result is uncertain; inspect the original entity and saved coordinates");
 }
@@ -22363,18 +22576,18 @@ async function waitForCivicSettling(zone2, allowed) {
   for (let tick = 0; tick < 40; tick++) {
     if (!allowed()) throw Error("Operator access changed while waiting for falling blocks");
     if (!placementActors(zone2).some((entity2) => entity2.typeId === "minecraft:falling_block")) return;
-    await new Promise((resolve) => system17.runTimeout(resolve, 1));
+    await new Promise((resolve) => system16.runTimeout(resolve, 1));
   }
   if (placementActors(zone2).some((entity2) => entity2.typeId === "minecraft:falling_block")) throw Error("Falling blocks have not settled. Inspect the terrain and preview again");
 }
 
 // src/runtime/civic_placement.ts
-import { world as world25, StructureRotation, PlayerPermissionLevel as PlayerPermissionLevel10 } from "@minecraft/server";
+import { world as world24, StructureRotation, PlayerPermissionLevel as PlayerPermissionLevel10 } from "@minecraft/server";
 var PREFIX = "bedrock_econ:civic_placement_v1:";
 var busy = false;
 var overlaps = (a, b) => a.min.x <= b.max.x && a.max.x >= b.min.x && a.min.z <= b.max.z && a.max.z >= b.min.z;
 function placementOperation(kind) {
-  const raw = world25.getDynamicProperty(PREFIX + kind);
+  const raw = world24.getDynamicProperty(PREFIX + kind);
   if (raw === void 0) return;
   const value = JSON.parse(String(raw));
   if (value.version !== 1 || value.placement?.kind !== kind || typeof value.id !== "string" || !["RELOCATING", "PLACING", "PLACED", "REGISTRATION_PENDING", "REGISTERED", "NEEDS_REVIEW"].includes(value.phase)) throw Error("Placement recovery record is invalid; inspect server storage before continuing");
@@ -22384,8 +22597,8 @@ function placementOperation(kind) {
 }
 function writeOperation(value) {
   const encoded = JSON.stringify(value);
-  world25.setDynamicProperty(PREFIX + value.placement.kind, encoded);
-  if (world25.getDynamicProperty(PREFIX + value.placement.kind) !== encoded) throw Error("Placement recovery record could not be verified");
+  world24.setDynamicProperty(PREFIX + value.placement.kind, encoded);
+  if (world24.getDynamicProperty(PREFIX + value.placement.kind) !== encoded) throw Error("Placement recovery record could not be verified");
 }
 function settlePlacementRegistration(zone2) {
   if (!["arena", "gazebo", "nether_hub", "map", "bounty"].includes(zone2.kind)) return;
@@ -22397,10 +22610,10 @@ function settlePlacementRegistration(zone2) {
   writeOperation(old);
 }
 function surveyCivicPlacement(p, bank, options = {}) {
-  const zone2 = civicPlacementZone(p), dimension = world25.getDimension(zone2.dimension), zones = civicZones();
+  const zone2 = civicPlacementZone(p), dimension = world24.getDimension(zone2.dimension), zones = civicZones();
   if (civicRegistrationPending()) throw Error("Another civic registration is awaiting confirmation");
   if (zones.some((z) => z.kind === p.kind)) throw Error("This structure is already registered; use Register existing to inspect it");
-  if (p.kind === "arena" && world25.getDynamicProperty("bedrock_econ:combat_zone") !== void 0) throw Error("Arena coordinates are already saved; use Register existing");
+  if (p.kind === "arena" && world24.getDynamicProperty("bedrock_econ:combat_zone") !== void 0) throw Error("Arena coordinates are already saved; use Register existing");
   validateCivicZones([...zones, zone2]);
   if (bank && bank.dimension === zone2.dimension && overlaps(zone2, bank.bounds)) throw Error("Placement overlaps Central Bank");
   for (const other of zones) {
@@ -22413,7 +22626,7 @@ function surveyCivicPlacement(p, bank, options = {}) {
     const q = old.placement;
     throw Error(`A ${old.phase.toLowerCase().replace(/_/g, " ")} placement already exists at ${q.origin.x},${q.origin.y},${q.origin.z}; use Register existing there. Do not place it again.`);
   }
-  for (const player of world25.getAllPlayers()) if (player.isValid && player.dimension.id === zone2.dimension && player.location.x >= zone2.min.x && player.location.x < zone2.max.x + 1 && player.location.z >= zone2.min.z && player.location.z < zone2.max.z + 1 && player.location.y >= zone2.min.y && player.location.y < zone2.max.y + 1) throw Error("Everyone must leave the structure footprint before placement");
+  for (const player of world24.getAllPlayers()) if (player.isValid && player.dimension.id === zone2.dimension && player.location.x >= zone2.min.x && player.location.x < zone2.max.x + 1 && player.location.z >= zone2.min.z && player.location.z < zone2.max.z + 1 && player.location.y >= zone2.min.y && player.location.y < zone2.max.y + 1) throw Error("Everyone must leave the structure footprint before placement");
   if (!options.allowEntities && dimension.getEntities({ location: zone2.min, volume: { x: zone2.max.x - zone2.min.x + 1, y: zone2.max.y - zone2.min.y + 1, z: zone2.max.z - zone2.min.z + 1 } }).some((e) => e.isValid)) throw Error("Move animals, entities and loose items outside the footprint before placement");
   for (let x = zone2.min.x; x <= zone2.max.x; x++) for (let z = zone2.min.z; z <= zone2.max.z; z++) {
     const top = dimension.getTopmostBlock({ x, z });
@@ -22447,7 +22660,7 @@ async function placeCivicStructure(input, context) {
     if (!allowed()) throw Error("Operator access, dimension or maintenance changed; no structure was placed");
     surveyCivicPlacement(p, context.bank(), { allowEntities: relocations.length > 0 });
     if (relocations.length) assertRelocationActors(zone2, relocations);
-    const profile2 = civicProfile(p.kind), asset = world25.structureManager.get(profile2.asset);
+    const profile2 = civicProfile(p.kind), asset = world24.structureManager.get(profile2.asset);
     if (!asset || [asset.size.x, asset.size.y, asset.size.z].join() !== profile2.dimensions.join()) throw Error("The reviewed structure asset is missing or has unexpected dimensions");
     operation = { version: 1, id: `placement_${Date.now()}_${Math.floor(Math.random() * 1e6)}`, placement: p, phase: relocations.length ? "RELOCATING" : "PLACING", relocations, blocksStarted: false };
     writeOperation(operation);
@@ -22466,7 +22679,7 @@ async function placeCivicStructure(input, context) {
     operation.blocksStarted = true;
     writeOperation(operation);
     const rotations = { 0: StructureRotation.None, 90: StructureRotation.Rotate90, 180: StructureRotation.Rotate180, 270: StructureRotation.Rotate270 };
-    world25.structureManager.place(asset, world25.getDimension(zone2.dimension), p.origin, { rotation: rotations[p.rotation], includeBlocks: true, includeEntities: false, integrity: 1 });
+    world24.structureManager.place(asset, world24.getDimension(zone2.dimension), p.origin, { rotation: rotations[p.rotation], includeBlocks: true, includeEntities: false, integrity: 1 });
     operation.phase = "PLACED";
     writeOperation(operation);
     verifyCivicPlacement(p);
@@ -22504,7 +22717,7 @@ async function openCivicSetup(player) {
   const allowed = () => player.isValid && player.playerPermissionLevel === PlayerPermissionLevel11.Operator;
   if (!allowed()) return;
   const choices = ["Mark town corner 1 here", "Mark town corner 2 here", "Review and save town corners", "Register placed civic structure", "View current zones"];
-  const form = new ActionFormData9().title("Civic town setup").body("Town boundaries come from your two marked corners. Structures must already be placed before registration. No structures or currency are created here.");
+  const form = new ActionFormData10().title("Civic town setup").body("Town boundaries come from your two marked corners. Structures must already be placed before registration. No structures or currency are created here.");
   for (const label of choices) form.button(label);
   const result = await form.show(player);
   if (result.canceled || !allowed()) return;
@@ -22520,7 +22733,7 @@ async function openCivicSetup(player) {
     const { a, b } = corners.get(player.id) ?? {};
     if (!a || !b) throw Error("Mark both town corners first");
     const zone2 = { id: "civic:town", kind: "town", name: "Central Town", dimension: "minecraft:overworld", min: { x: Math.min(a.x, b.x), y: -64, z: Math.min(a.z, b.z) }, max: { x: Math.max(a.x, b.x), y: 319, z: Math.max(a.z, b.z) }, fixtures: [] };
-    const response = await new MessageFormData7().title("Save Central Town boundary").body(`X ${zone2.min.x} to ${zone2.max.x}
+    const response = await new MessageFormData8().title("Save Central Town boundary").body(`X ${zone2.min.x} to ${zone2.max.x}
 Z ${zone2.min.z} to ${zone2.max.z}
 ${zone2.max.x - zone2.min.x + 1} \xD7 ${zone2.max.z - zone2.min.z + 1} blocks, full world height.
 
@@ -22565,7 +22778,7 @@ async function registerExistingCivic(player, fixedKind, prefill) {
   };
   verify();
   const zone2 = { id: `civic:${kind}`, kind, name: kind === "nether_hub" ? "Nether Portal Hub" : CIVIC_NAMES[kind], dimension: dim.id, min: origin, max: { x: origin.x + (rotation % 180 ? l : w) - 1, y: origin.y + h - 1, z: origin.z + (rotation % 180 ? w : l) - 1 }, fixtures: profile2.fixtures.map((f) => ({ ...civicTransform(f, origin, rotation, w, l), typeId: f.typeId, service: f.service })) };
-  const confirm = await new MessageFormData7().title(`Register ${zone2.name}`).body(`${profile2.asset}
+  const confirm = await new MessageFormData8().title(`Register ${zone2.name}`).body(`${profile2.asset}
 Center X/Z: ${values[0]},${values[2]}; base Y ${values[1]}; rotation ${rotation}\xB0
 Footprint: X ${zone2.min.x} to ${zone2.max.x}, Z ${zone2.min.z} to ${zone2.max.z}
 Verified existing structure. Save protection and entry/exit feedback?`).button1("Register structure").button2("Cancel").show(player);
@@ -22579,11 +22792,11 @@ Verified existing structure. Save protection and entry/exit feedback?`).button1(
 }
 
 // src/gameplay/bank_setup.ts
-import { PlayerPermissionLevel as PlayerPermissionLevel12, system as system18 } from "@minecraft/server";
-import { MessageFormData as MessageFormData8 } from "@minecraft/server-ui";
+import { PlayerPermissionLevel as PlayerPermissionLevel12, system as system17 } from "@minecraft/server";
+import { MessageFormData as MessageFormData9 } from "@minecraft/server-ui";
 
 // src/runtime/bank_setup_evidence.ts
-var BANK_SETUP_NATIVE_PROOF_SHA256 = "b683d2103839f56be9fc4503d6de90bcc042d8f4482d66fe5675b9f59e01604f";
+var BANK_SETUP_NATIVE_PROOF_SHA256 = "485d4416cb53bc863a815c25e52bc9d496ba91f8c18741dbaf2074ab3dfbb66d";
 var BANK_SETUP_NATIVE_QUALIFIED = true;
 var BANK_SETUP_NATIVE_REASON = "Source-bound native bank setup and recovery checks passed.";
 
@@ -22600,7 +22813,7 @@ async function openFinishBankSetup(player, platform) {
     assertAuthorized();
     if (!BANK_SETUP_NATIVE_QUALIFIED) throw Error(BANK_SETUP_NATIVE_REASON);
     const preview = previewFinishBankSetup(state2);
-    const result = await new MessageFormData8().title("Finish Bank Setup").body(
+    const result = await new MessageFormData9().title("Finish Bank Setup").body(
       `Bank origin: ${state2.origin.x}, ${state2.origin.y}, ${state2.origin.z}
 
 40 numbered bays, four chests high
@@ -22630,7 +22843,7 @@ Confirm that the bank administrative claim is configured for placement, fire, pi
     });
     assertAuthorized();
     requestBankProtection(state2, true, BANK_LAYOUT);
-    await new Promise((resolve) => system18.runTimeout(resolve, 20));
+    await new Promise((resolve) => system17.runTimeout(resolve, 20));
     assertAuthorized();
     if (!bankProtectionReady(state2, BANK_LAYOUT)) throw Error("All 160 pairs are ready. Land Claim or Grave protection has not acknowledged this bank; keep maintenance on and inspect addon logs.");
     platform.bank.refreshDisplays();
@@ -22649,21 +22862,21 @@ Confirm that the bank administrative claim is configured for placement, fire, pi
 }
 
 // src/gameplay/storefront_setup.ts
-import { world as world27, system as system20, PlayerPermissionLevel as PlayerPermissionLevel14 } from "@minecraft/server";
-import { ActionFormData as ActionFormData10, MessageFormData as MessageFormData9 } from "@minecraft/server-ui";
+import { world as world26, system as system19, PlayerPermissionLevel as PlayerPermissionLevel14 } from "@minecraft/server";
+import { ActionFormData as ActionFormData11, MessageFormData as MessageFormData10 } from "@minecraft/server-ui";
 
 // src/runtime/bank_renovation.ts
-import { system as system19, PlayerPermissionLevel as PlayerPermissionLevel13, ScriptEventSource as ScriptEventSource6 } from "@minecraft/server";
-var leases = /* @__PURE__ */ new Map();
+import { system as system18, PlayerPermissionLevel as PlayerPermissionLevel13, ScriptEventSource as ScriptEventSource5 } from "@minecraft/server";
+var leases2 = /* @__PURE__ */ new Map();
 var sequence = 0;
 var installed6 = false;
 function install() {
   if (installed6) return;
   installed6 = true;
-  system19.afterEvents.scriptEventReceive.subscribe((event) => {
-    if (event.id !== "economy:bank_renovation_ack" || event.sourceType !== ScriptEventSource6.Server || event.sourceEntity || event.sourceBlock) return;
+  system18.afterEvents.scriptEventReceive.subscribe((event) => {
+    if (event.id !== "economy:bank_renovation_ack" || event.sourceType !== ScriptEventSource5.Server || event.sourceEntity || event.sourceBlock) return;
     try {
-      const data = JSON.parse(event.message), lease = leases.get(data.playerId);
+      const data = JSON.parse(event.message), lease = leases2.get(data.playerId);
       if (data.version === 1 && lease && data.nonce === lease.nonce && data.zoneId === lease.zoneId && Date.now() < lease.expiresAt) lease.ready = data.ready === true;
     } catch {
     }
@@ -22675,7 +22888,7 @@ function grantBankRenovation(bank, player, slotId, assertAuthorized) {
   const slot = inspectStorefrontSlot(bank, slotId, false);
   install();
   const now2 = Date.now();
-  for (const [id2, old] of leases) if (now2 >= old.expiresAt || now2 < old.expiresAt - 12e4) leases.delete(id2);
+  for (const [id2, old] of leases2) if (now2 >= old.expiresAt || now2 < old.expiresAt - 12e4) leases2.delete(id2);
   const lease = {
     nonce: `renovation_${now2}_${++sequence}`,
     playerId: player.id,
@@ -22685,24 +22898,24 @@ function grantBankRenovation(bank, player, slotId, assertAuthorized) {
     ready: false,
     assertAuthorized
   };
-  leases.set(player.id, lease);
+  leases2.set(player.id, lease);
   try {
-    system19.sendScriptEvent("economy:bank_renovation", JSON.stringify({ version: 1, nonce: lease.nonce, playerId: lease.playerId, zoneId: lease.zoneId, expiresAt: lease.expiresAt, cells: lease.cells }));
+    system18.sendScriptEvent("economy:bank_renovation", JSON.stringify({ version: 1, nonce: lease.nonce, playerId: lease.playerId, zoneId: lease.zoneId, expiresAt: lease.expiresAt, cells: lease.cells }));
   } catch (error) {
-    leases.delete(player.id);
+    leases2.delete(player.id);
     throw error;
   }
   return { nonce: lease.nonce, expiresAt: lease.expiresAt };
 }
 function bankRenovationReady(playerId, nonce) {
-  const lease = leases.get(playerId);
+  const lease = leases2.get(playerId);
   return !!lease && lease.nonce === nonce && lease.ready && Date.now() < lease.expiresAt && Date.now() >= lease.expiresAt - 12e4;
 }
 function allowsBankFixturePlacement(bank, player, target, typeId) {
-  const lease = leases.get(player.id);
+  const lease = leases2.get(player.id);
   if (!lease) return false;
   if (Date.now() >= lease.expiresAt || Date.now() < lease.expiresAt - 12e4) {
-    leases.delete(player.id);
+    leases2.delete(player.id);
     return false;
   }
   try {
@@ -22713,7 +22926,7 @@ function allowsBankFixturePlacement(bank, player, target, typeId) {
   }
 }
 function revokeBankRenovation(playerId) {
-  leases.delete(playerId);
+  leases2.delete(playerId);
 }
 
 // src/gameplay/storefront_setup.ts
@@ -22727,7 +22940,7 @@ function isStorefrontLinking(playerId) {
   }
   return true;
 }
-var wait3 = (ticks) => new Promise((resolve) => system20.runTimeout(resolve, ticks));
+var wait3 = (ticks) => new Promise((resolve) => system19.runTimeout(resolve, ticks));
 var same = (a, b) => a.x === b.x && a.y === b.y && a.z === b.z;
 var errorText = (error) => String(error instanceof Error ? error.message : error).slice(0, 300);
 function operator(player, platform, bankSnapshot) {
@@ -22738,17 +22951,17 @@ function operator(player, platform, bankSnapshot) {
 }
 async function openStorefrontSetup(player, platform) {
   const state2 = platform.bank.getState(), snapshot = JSON.stringify(state2), session = SessionManager.token(player);
-  const current = () => {
+  const current2 = () => {
     operator(player, platform, snapshot);
     if (!SessionManager.isCurrent(player, session)) throw Error("Operator session changed. Reopen storefront setup.");
   };
   try {
-    current();
+    current2();
     let page = 0;
     while (true) {
-      current();
+      current2();
       const rows = BANK_SETUP_BAYS.slice(page * 5, page * 5 + 5), bindings = storefrontBindings(state2);
-      const form = new ActionFormData10().title("Link Counter & Shelf").body("40 positions: 20 perimeter units and 20 island units. Waiting chairs and armrests stay in place. Use economy:market_stall with a birch shelf directly above. Choose the numbered upstairs bay.");
+      const form = new ActionFormData11().title("Link Counter & Shelf").body("40 positions: 20 perimeter units and 20 island units. Waiting chairs and armrests stay in place. Use economy:market_stall with a birch shelf directly above. Choose the numbered upstairs bay.");
       for (const bay2 of rows) form.button(`Stall ${String(bay2.bayNumber).padStart(2, "0")}
 ${bindings.find((b) => b.bayNumber === bay2.bayNumber)?.slotId.replace("_", " ") ?? "Unlinked"}`);
       if (page > 0) form.button("Previous");
@@ -22756,7 +22969,7 @@ ${bindings.find((b) => b.bayNumber === bay2.bayNumber)?.slotId.replace("_", " ")
       form.button("Close");
       const choice = await form.show(player);
       if (choice.canceled || choice.selection === void 0) return;
-      current();
+      current2();
       if (choice.selection >= rows.length) {
         let button = rows.length;
         if (page > 0 && choice.selection === button++) {
@@ -22774,18 +22987,18 @@ ${bindings.find((b) => b.bayNumber === bay2.bayNumber)?.slotId.replace("_", " ")
       const slots = storefrontSlots(state2), old = bindings.find((b) => b.bayNumber === bay.bayNumber);
       let slot = slots.find((s) => s.slotId === old?.slotId) ?? slots[bay.bayNumber - 1];
       while (true) {
-        const unit = await new ActionFormData10().title(`Stall ${String(bay.bayNumber).padStart(2, "0")}`).body(
+        const unit = await new ActionFormData11().title(`Stall ${String(bay.bayNumber).padStart(2, "0")}`).body(
           `Counter: ${slot.counter.x}, ${slot.counter.y}, ${slot.counter.z}
 Birch shelf: directly above, facing ${slot.facing}. Place both blocks facing the direction shown.
 
 Storage and shop ownership remain with this numbered bay. Linking routes menus; sample insertion stays protected.`
-        ).button("Enable Placement\nTwo approved cells for two minutes").button("Link This Unit\nTap counter, then shelf").button("Choose Another Position").button("Back").show(player);
+        ).button("Enable Placement\nTwo approved cells for two minutes").button("Link This Unit\nUse counter, then shelf").button("Choose Another Position").button("Back").show(player);
         if (unit.canceled || unit.selection === void 0) return;
-        current();
+        current2();
         if (unit.selection === 3) break;
         if (unit.selection === 2) {
           if (old && platform.canRelinkStorefront?.(bay.stallId) !== true) throw Error("Return or resolve display samples before moving this storefront.");
-          const choose = new ActionFormData10().title("Choose Storefront Position").body("Choose an available position. The numbered shop and its upstairs storage stay together.");
+          const choose = new ActionFormData11().title("Choose Storefront Position").body("Choose an available position. The numbered shop and its upstairs storage stay together.");
           for (const s of slots) {
             const owner = bindings.find((b) => b.slotId === s.slotId);
             choose.button(`${s.slotId.replace("_", " ")}
@@ -22793,7 +23006,7 @@ ${owner ? `Stall ${owner.bayNumber}` : "Available"}`);
           }
           const answer = await choose.show(player);
           if (answer.canceled || answer.selection === void 0) continue;
-          current();
+          current2();
           const selected = slots[answer.selection];
           if (!selected) continue;
           if (bindings.some((b) => b.slotId === selected.slotId && b.bayNumber !== bay.bayNumber)) throw Error("That position belongs to another numbered bay.");
@@ -22809,7 +23022,7 @@ ${owner ? `Stall ${owner.bayNumber}` : "Available"}`);
             if (storefrontRevision(state2) !== revision) throw Error("Storefront mapping changed.");
           });
           await wait3(10);
-          current();
+          current2();
           if (!bankRenovationReady(player.id, lease.nonce)) {
             revokeBankRenovation(player.id);
             throw Error("Land Claim did not acknowledge these placement cells. Reopen setup after checking the bridge.");
@@ -22820,7 +23033,7 @@ ${owner ? `Stall ${owner.bayNumber}` : "Available"}`);
         if (unit.selection === 1) {
           inspectStorefrontSlot(state2, slot.slotId, true);
           pending2.set(player.id, { bank: snapshot, bayNumber: bay.bayNumber, slotId: slot.slotId, revision: storefrontRevision(state2), expiresAt: Date.now() + 12e4, stage: "COUNTER" });
-          player.sendMessage(`\xA7eStall ${bay.bayNumber}: tap the counter, then its birch shelf above. This linking mode expires in two minutes.`);
+          player.sendMessage(`\xA7eStall ${bay.bayNumber}: use the counter, then its birch shelf above. This linking mode expires in two minutes.`);
           return;
         }
       }
@@ -22836,14 +23049,14 @@ async function confirmLink(player, platform, intent) {
     return;
   }
   const token2 = SessionManager.token(player);
-  const current = () => {
+  const current2 = () => {
     operator(player, platform, intent.bank);
     if (pending2.get(player.id) !== intent || Date.now() >= intent.expiresAt || Date.now() < intent.expiresAt - 12e4 || !SessionManager.isCurrent(player, token2)) throw Error("Linking confirmation expired. Reopen setup.");
   };
   try {
-    current();
+    current2();
     const state2 = platform.bank.getState(), slot = inspectStorefrontSlot(state2, intent.slotId, true);
-    const response = await new MessageFormData9().title("Confirm Storefront Link").body(
+    const response = await new MessageFormData10().title("Confirm Storefront Link").body(
       `Stall ${String(intent.bayNumber).padStart(2, "0")}
 Counter + birch shelf \u2192 numbered upstairs bay
 
@@ -22853,17 +23066,17 @@ Shelf faces ${slot.facing}.
 Stock, coins and ownership stay in the existing shop and column.`
     ).button1("Confirm Link").button2("Cancel").show(player);
     if (response.canceled || response.selection !== 0) return;
-    current();
+    current2();
     if (Math.hypot(player.location.x - slot.counter.x, player.location.y - slot.counter.y, player.location.z - slot.counter.z) > 8) throw Error("Return to this counter before confirming.");
     bindStorefront(
       state2,
       { bayNumber: intent.bayNumber, slotId: intent.slotId, expectedRevision: intent.revision, operatorId: platform.account(player), now: Date.now() },
-      current,
+      current2,
       (stallId) => platform.canRelinkStorefront?.(stallId) === true
     );
     requestBankProtection(state2, false, BANK_LAYOUT);
     await wait3(20);
-    current();
+    current2();
     if (!bankProtectionReady(state2, BANK_LAYOUT)) throw Error("Link saved; fixture protection is awaiting acknowledgement. Keep maintenance on and check addon logs.");
     player.sendMessage(`\xA7aStall ${intent.bayNumber} linked. Its counter and shelf open the same shop; raw shelf swaps stay blocked.`);
   } catch (error) {
@@ -22877,7 +23090,7 @@ var installed7 = false;
 function installStorefrontSetup(platform) {
   if (installed7) return;
   installed7 = true;
-  world27.beforeEvents.playerInteractWithBlock.subscribe((event) => {
+  world26.beforeEvents.playerInteractWithBlock.subscribe((event) => {
     const intent = pending2.get(event.player.id);
     if (!intent) return;
     event.cancel = true;
@@ -22888,22 +23101,22 @@ function installStorefrontSetup(platform) {
       const block = event.block;
       if (Math.hypot(event.player.location.x - block.location.x, event.player.location.y - block.location.y, event.player.location.z - block.location.z) > 8) throw Error("Move closer to the selected fixture.");
       if (intent.stage === "COUNTER") {
-        if (block.typeId !== "economy:market_stall" || !same(block.location, slot.counter)) throw Error("Tap the selected custom counter.");
+        if (block.typeId !== "economy:market_stall" || !same(block.location, slot.counter)) throw Error("Use the selected custom counter.");
         intent.stage = "SHELF";
-        system20.run(() => event.player.sendMessage("\xA7eNow tap its birch shelf directly above."));
+        system19.run(() => event.player.sendMessage("\xA7eNow use its birch shelf directly above.\xA7r"));
         return;
       }
       if (intent.stage === "SHELF") {
-        if (block.typeId !== "minecraft:birch_shelf" || !same(block.location, slot.shelf)) throw Error("Tap the birch shelf directly above that counter.");
+        if (block.typeId !== "minecraft:birch_shelf" || !same(block.location, slot.shelf)) throw Error("Use the birch shelf directly above that counter.");
         inspectStorefrontSlot(state2, intent.slotId, true);
         intent.stage = "CONFIRM";
-        system20.run(() => {
+        system19.run(() => {
           void confirmLink(event.player, platform, intent);
         });
       }
     } catch (error) {
       pending2.delete(event.player.id);
-      system20.run(() => {
+      system19.run(() => {
         if (event.player.isValid) event.player.sendMessage(`\xA7cStorefront link: ${errorText(error)}`);
       });
     }
@@ -22912,7 +23125,7 @@ function installStorefrontSetup(platform) {
 
 // src/gameplay/staff_reserve_setup.ts
 import { PlayerPermissionLevel as PlayerPermissionLevel15 } from "@minecraft/server";
-import { ActionFormData as ActionFormData11, ModalFormData as ModalFormData7, MessageFormData as MessageFormData10 } from "@minecraft/server-ui";
+import { ActionFormData as ActionFormData12, ModalFormData as ModalFormData7, MessageFormData as MessageFormData11 } from "@minecraft/server-ui";
 async function openStaffReserveSetup(player, platform) {
   const state2 = financialServices(), session = SessionManager.token(player), bank = platform.bank.getState(), bankSnapshot = JSON.stringify(bank);
   const guard = () => {
@@ -22922,7 +23135,7 @@ async function openStaffReserveSetup(player, platform) {
   try {
     guard();
     const reserve = state2.staffReserve, config2 = reserve.config();
-    const menu = await new ActionFormData11().title("Staff Diamond Reserve").body(
+    const menu = await new ActionFormData12().title("Staff Diamond Reserve").body(
       `${config2 ? `Registered chest: ${config2.x}, ${config2.y}, ${config2.z}.` : "No staff chest registered."}
 Below1,000 free Treasury coins, transfer real diamonds toward5,000 coins. Up to500diamonds per operation. Customer storage and reserved rewards are separate.
 Register empty, then stock ordinary diamonds through the chest. Refill pauses during maintenance.`
@@ -22949,7 +23162,7 @@ Register empty, then stock ordinary diamonds through the chest. Refill pauses du
     }
     if (!preview.empty) throw Error("Choose an empty chest. Stock it after registration.");
     if (config2 && !inspectStaffReserveSite(platform, config2).empty) throw Error("Empty the old staff chest before moving its registration. Never move customer goods.");
-    const confirmation = await new MessageFormData10().title("Register Staff Diamond Reserve").body(
+    const confirmation = await new MessageFormData11().title("Register Staff Diamond Reserve").body(
       `Exact point: ${point2.x}, ${point2.y}, ${point2.z} in ${bank.dimension}.
 ${preview.container ? "Use this existing empty single chest." : "Place one empty ordinary chest in this air cell."}
 No surrounding blocks are removed. This becomes the sole staff funding source. Stock it with your diamonds after registration.`
@@ -22973,14 +23186,14 @@ No surrounding blocks are removed. This becomes the sole staff funding source. S
 
 // src/gameplay/arena_height_move_ui.ts
 import { PlayerPermissionLevel as PlayerPermissionLevel16 } from "@minecraft/server";
-import { ModalFormData as ModalFormData8, MessageFormData as MessageFormData11, ActionFormData as ActionFormData12 } from "@minecraft/server-ui";
+import { ModalFormData as ModalFormData8, MessageFormData as MessageFormData12, ActionFormData as ActionFormData13 } from "@minecraft/server-ui";
 async function openArenaHeightMove(player, platform) {
   const token2 = SessionManager.token(player), allowed = () => player.isValid && player.playerPermissionLevel === PlayerPermissionLevel16.Operator && player.dimension.id === "minecraft:overworld" && platform.bank.isMaintenance() && SessionManager.isCurrent(player, token2);
   try {
     if (!allowed()) return;
     const existing = arenaHeightMoveRecord();
     if (existing) {
-      await new ActionFormData12().title("Saved Arena Move").body(`Transaction: ${existing.id}
+      await new ActionFormData13().title("Saved Arena Move").body(`Transaction: ${existing.id}
 Status: ${existing.phase}
 Old origin Y: ${existing.preview.from.origin.y}
 New origin Y: ${existing.preview.to.origin.y}
@@ -22994,14 +23207,14 @@ ${existing.reason ?? ""}
 ${existing.phase === "RESTART_REQUIRED" ? "Restart and verify the new entrance, respawn and protection before reopening arena play." : "Keep maintenance enabled. Inspect the actual partial blocks and paired/native backups; do not repeat placement or blanket-clear the old area."}`).button("Close").show(player);
       return;
     }
-    const current = savedArenaPlacement(), form = await new ModalFormData8().title("Existing Arena Ground Height").textField("Intended entrance / standing Y", "Flat world: 4", { defaultValue: String(current.origin.y + 3) }).show(player);
+    const current2 = savedArenaPlacement(), form = await new ModalFormData8().title("Existing Arena Ground Height").textField("Intended entrance / standing Y", "Flat world: 4", { defaultValue: String(current2.origin.y + 3) }).show(player);
     if (form.canceled || !form.formValues || !allowed()) return;
     const text = String(form.formValues[0] ?? "").trim();
     if (!/^-?\d+$/.test(text) || !Number.isSafeInteger(Number(text))) throw Error("Enter a whole-number entrance height");
     player.sendMessage("\xA7eSurveying the exact source, destination ground, actors and claims. No blocks are moved during preview.");
     const preview = await previewArenaHeight(player, platform, Number(text), allowed);
     if (!allowed()) return;
-    const mode = await new ActionFormData12().title("Review Existing Arena Height Move").body(`Center footprint stays X ${preview.from.origin.x}\u2013${preview.from.origin.x + 42}, Z ${preview.from.origin.z}\u2013${preview.from.origin.z + 42}.
+    const mode = await new ActionFormData13().title("Review Existing Arena Height Move").body(`Center footprint stays X ${preview.from.origin.x}\u2013${preview.from.origin.x + 42}, Z ${preview.from.origin.z}\u2013${preview.from.origin.z + 42}.
 Rotation: ${preview.from.rotation}\xB0
 Original origin Y: ${preview.from.origin.y}; entrance Y: ${preview.from.origin.y + 3}
 New origin Y: ${preview.to.origin.y}; entrance Y: ${preview.to.origin.y + 3}
@@ -23018,7 +23231,7 @@ New geometry, entrance checkpoint and protection are published together; arena p
       return;
     }
     if (mode.selection !== 1) return;
-    const confirmation = await new MessageFormData11().title("Move This Exact Arena?").body(`Change entrance Y ${preview.from.origin.y + 3} \u2192 ${preview.to.origin.y + 3}, preserving the same source, footprint and rotation?
+    const confirmation = await new MessageFormData12().title("Move This Exact Arena?").body(`Change entrance Y ${preview.from.origin.y + 3} \u2192 ${preview.to.origin.y + 3}, preserving the same source, footprint and rotation?
 
 Only the verified paired backup for this exact preview can authorize movement. The actual source/destination and access are surveyed again. Keep maintenance enabled afterward and restart before client acceptance.`).button1("Move & Require Restart").button2("Cancel").show(player);
     if (confirmation.canceled || confirmation.selection !== 0 || !allowed()) return;
@@ -23031,7 +23244,7 @@ Only the verified paired backup for this exact preview can authorize movement. T
 
 // src/gameplay/gazebo_host_setup.ts
 import { PlayerPermissionLevel as PlayerPermissionLevel17 } from "@minecraft/server";
-import { ModalFormData as ModalFormData9, MessageFormData as MessageFormData12 } from "@minecraft/server-ui";
+import { ModalFormData as ModalFormData9, MessageFormData as MessageFormData13 } from "@minecraft/server-ui";
 async function openGazeboHostSetup(player, platform, prefill, callerOwnsSession = false) {
   if (!player.isValid || player.playerPermissionLevel !== PlayerPermissionLevel17.Operator) return;
   if (callerOwnsSession ? !SessionManager.isBusy(player) : !SessionManager.acquire(player, "gazebo-host-setup")) return;
@@ -23046,7 +23259,7 @@ async function openGazeboHostSetup(player, platform, prefill, callerOwnsSession 
     const rotation = [0, 90, 180, 270][Number(choice.formValues[0])];
     if (rotation === void 0) throw Error("Choose the registered rotation");
     const preview = previewGazeboHost({ kind: "gazebo", origin: { ...zone2.min }, rotation }), replace = choice.formValues[1] === true;
-    const review = await new MessageFormData12().title(replace ? "Replace Gazebo Host?" : "Set Up Gazebo Host?").body(`Host feet: ${preview.point.x}, ${preview.point.y}, ${preview.point.z}
+    const review = await new MessageFormData13().title(replace ? "Replace Gazebo Host?" : "Set Up Gazebo Host?").body(`Host feet: ${preview.point.x}, ${preview.point.y}, ${preview.point.z}
 Clear approach: ${preview.approach.x}, ${preview.approach.y}, ${preview.approach.z}
 
 The stationary host stands above the floor near its northwest edge, facing the approach. The center walkway stays clear.
@@ -23066,11 +23279,11 @@ Uses the same Daily, Mega, Crown Auction, entries/rewards and rules menu as the 
 
 // src/gameplay/civic_placement_ui.ts
 import { PlayerPermissionLevel as PlayerPermissionLevel19 } from "@minecraft/server";
-import { ActionFormData as ActionFormData13, ModalFormData as ModalFormData11, MessageFormData as MessageFormData14 } from "@minecraft/server-ui";
+import { ActionFormData as ActionFormData14, ModalFormData as ModalFormData11, MessageFormData as MessageFormData15 } from "@minecraft/server-ui";
 
 // src/gameplay/arena_setup_ui.ts
-import { world as world31, PlayerPermissionLevel as PlayerPermissionLevel18 } from "@minecraft/server";
-import { ModalFormData as ModalFormData10, MessageFormData as MessageFormData13 } from "@minecraft/server-ui";
+import { world as world30, PlayerPermissionLevel as PlayerPermissionLevel18 } from "@minecraft/server";
+import { ModalFormData as ModalFormData10, MessageFormData as MessageFormData14 } from "@minecraft/server-ui";
 
 // src/runtime/melee_evidence.ts
 function qualifiedFallingCritical(state2) {
@@ -23081,8 +23294,8 @@ var MeleeEvidence = class {
   capture(attacker, target, damage, tick, state2) {
     if (!Number.isFinite(damage) || damage <= 0 || !Number.isSafeInteger(tick) || tick < 0) return;
     for (const [key5, rows2] of this.samples) {
-      const current = rows2.filter((r) => tick >= r.tick && tick - r.tick <= 2);
-      if (current.length) this.samples.set(key5, current);
+      const current2 = rows2.filter((r) => tick >= r.tick && tick - r.tick <= 2);
+      if (current2.length) this.samples.set(key5, current2);
       else this.samples.delete(key5);
     }
     const key4 = JSON.stringify([attacker, target]), rows = this.samples.get(key4) ?? [];
@@ -23318,9 +23531,9 @@ var ArenaCheckpoint = class {
   }
   async countdown(players, valid2) {
     for (let seconds = 30; seconds >= 1; seconds--) {
-      const active3 = players.filter((player) => !this.withdrawn.has(player.id));
-      if (this.disposed || !valid2() || active3.some((player) => !player.isValid)) throw Error("Match preparation failed during countdown");
-      for (const player of active3) this.ports.showCountdown(player, seconds);
+      const active2 = players.filter((player) => !this.withdrawn.has(player.id));
+      if (this.disposed || !valid2() || active2.some((player) => !player.isValid)) throw Error("Match preparation failed during countdown");
+      for (const player of active2) this.ports.showCountdown(player, seconds);
       await new Promise((resolve) => this.ports.schedule(resolve, 20));
     }
   }
@@ -23374,13 +23587,13 @@ var ArenaCheckpoint = class {
 
 // src/gameplay/combat_integration.ts
 import {
-  world as world30,
-  system as system21,
+  world as world29,
+  system as system20,
   EquipmentSlot as EquipmentSlot3
 } from "@minecraft/server";
 
 // src/runtime/storage.ts
-import { world as world29 } from "@minecraft/server";
+import { world as world28 } from "@minecraft/server";
 var WorldStoragePort = class _WorldStoragePort {
   static PREFIX = "bedrock_econ:shard:";
   static INDEX_KEY = "bedrock_econ:shard_index";
@@ -23415,7 +23628,7 @@ var WorldStoragePort = class _WorldStoragePort {
     }
   }
   getIndex() {
-    const raw = world29.getDynamicProperty(_WorldStoragePort.INDEX_KEY);
+    const raw = world28.getDynamicProperty(_WorldStoragePort.INDEX_KEY);
     if (raw === void 0 || raw === null) return [];
     if (typeof raw !== "string") {
       throw new Error(`Corrupted index property for ${_WorldStoragePort.INDEX_KEY}`);
@@ -23439,15 +23652,15 @@ var WorldStoragePort = class _WorldStoragePort {
     if (bytes > _WorldStoragePort.MAX_SHARD_BYTES) {
       throw new Error(`Shard index exceeds ${_WorldStoragePort.MAX_SHARD_BYTES} byte limit (${bytes} bytes)`);
     }
-    world29.setDynamicProperty(_WorldStoragePort.INDEX_KEY, serialized);
+    world28.setDynamicProperty(_WorldStoragePort.INDEX_KEY, serialized);
   }
   /** Bedrock already persists and enumerates property names. A single JSON
    * duplicate of all COW keys hits30KB long before the ledger itself is full.
    * Legacy indexes are validated before adopting native enumeration, not erased. */
   nativeIndexAvailable() {
-    const mode = world29.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY);
+    const mode = world28.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY);
     if (mode !== void 0 && mode !== "native-v1") throw new Error("Unsupported storage index mode");
-    const available2 = typeof world29.getDynamicPropertyIds === "function";
+    const available2 = typeof world28.getDynamicPropertyIds === "function";
     if (mode === "native-v1") {
       if (!available2) throw new Error("Native storage enumeration is required for this world");
       return true;
@@ -23456,12 +23669,12 @@ var WorldStoragePort = class _WorldStoragePort {
     return available2;
   }
   publishNativeIndexMode() {
-    if (world29.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY) === "native-v1") return;
-    world29.setDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY, "native-v1");
-    if (world29.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY) !== "native-v1") throw new Error("Storage index mode publication unverified");
+    if (world28.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY) === "native-v1") return;
+    world28.setDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY, "native-v1");
+    if (world28.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY) !== "native-v1") throw new Error("Storage index mode publication unverified");
   }
   nativeKeys() {
-    const ids = world29.getDynamicPropertyIds();
+    const ids = world28.getDynamicPropertyIds();
     if (!Array.isArray(ids) || ids.some((id2) => typeof id2 !== "string" || !id2 || id2.includes("\0")) || new Set(ids).size !== ids.length) throw new Error("Invalid native storage property enumeration");
     return ids.filter((id2) => id2.startsWith(_WorldStoragePort.PREFIX)).map((id2) => {
       const key4 = id2.slice(_WorldStoragePort.PREFIX.length);
@@ -23472,7 +23685,7 @@ var WorldStoragePort = class _WorldStoragePort {
   loadShard(key4) {
     this.validateKey(key4);
     this.nativeIndexAvailable();
-    const val = world29.getDynamicProperty(_WorldStoragePort.PREFIX + key4);
+    const val = world28.getDynamicProperty(_WorldStoragePort.PREFIX + key4);
     if (val === void 0) return null;
     if (typeof val !== "string") throw new Error(`Corrupted non-string shard '${key4}'`);
     return val;
@@ -23488,7 +23701,7 @@ var WorldStoragePort = class _WorldStoragePort {
     }
     if (this.nativeIndexAvailable()) {
       this.publishNativeIndexMode();
-      world29.setDynamicProperty(_WorldStoragePort.PREFIX + key4, data);
+      world28.setDynamicProperty(_WorldStoragePort.PREFIX + key4, data);
       return;
     }
     const index3 = this.getIndex();
@@ -23498,7 +23711,7 @@ var WorldStoragePort = class _WorldStoragePort {
         throw new Error("Shard index capacity exhausted before write");
       }
     }
-    world29.setDynamicProperty(_WorldStoragePort.PREFIX + key4, data);
+    world28.setDynamicProperty(_WorldStoragePort.PREFIX + key4, data);
     if (!this.getIndex().includes(key4)) {
       this.saveIndex(index3);
     }
@@ -23507,11 +23720,11 @@ var WorldStoragePort = class _WorldStoragePort {
     this.validateKey(key4);
     if (this.nativeIndexAvailable()) {
       this.publishNativeIndexMode();
-      world29.setDynamicProperty(_WorldStoragePort.PREFIX + key4, void 0);
+      world28.setDynamicProperty(_WorldStoragePort.PREFIX + key4, void 0);
       return;
     }
     const index3 = this.getIndex();
-    world29.setDynamicProperty(_WorldStoragePort.PREFIX + key4, void 0);
+    world28.setDynamicProperty(_WorldStoragePort.PREFIX + key4, void 0);
     if (index3.includes(key4)) {
       const updated = index3.filter((k) => k !== key4);
       this.saveIndex(updated);
@@ -24543,8 +24756,8 @@ var CombatRuntime = class {
   executeDeferredMutation(m) {
     const target = m.targetId ? this.resolveEntityId(m.targetId) ?? m.targetId : void 0;
     if (m.targetId && this.env?.getSessionIdentity) {
-      const current = (target ? this.env.getSessionIdentity(target) : void 0) ?? this.env.getSessionIdentity(m.targetId);
-      if (!current || current !== m.sessionIdentity) {
+      const current2 = (target ? this.env.getSessionIdentity(target) : void 0) ?? this.env.getSessionIdentity(m.targetId);
+      if (!current2 || current2 !== m.sessionIdentity) {
         throw new CombatRuntimeError("STALE_SESSION", `Deferred effect belongs to another incarnation of ${m.targetId}`);
       }
     }
@@ -25322,7 +25535,8 @@ var CombatRuntime = class {
         return { playerId, inArena: true, wasCombatTagged: wasTagged, match: updated };
       }
       if (match.state === "ACTIVE") {
-        const updated = recordDisconnect(match, participantId, timestamp2);
+        const confirmedDeath = [...this.pendingArenaDeaths.values()].find((pending3) => pending3.matchId === match.matchId && pending3.players.has(participantId));
+        const updated = recordDisconnect(match, participantId, timestamp2, confirmedDeath?.timestamp);
         this.matches.set(match.matchId, updated);
         this.eliminatedFighters.add(participantId);
         this.eliminatedFighters.add(playerId);
@@ -26275,8 +26489,8 @@ function validateCommissionedZone(config2) {
 }
 function loadCommissionedZoneConfig() {
   if (arenaRelocationBlocksRuntime()) return void 0;
-  if (typeof world30.getDynamicProperty !== "function") return void 0;
-  const raw = world30.getDynamicProperty("bedrock_econ:combat_zone");
+  if (typeof world29.getDynamicProperty !== "function") return void 0;
+  const raw = world29.getDynamicProperty("bedrock_econ:combat_zone");
   if (raw === void 0) return void 0;
   if (typeof raw !== "string") {
     console.warn("[Arena commissioning] Invalid stored geometry type; arena remains disabled");
@@ -26291,8 +26505,8 @@ function loadCommissionedZoneConfig() {
 }
 function saveCommissionedZoneConfig(config2) {
   const raw = config2 ? JSON.stringify(validateCommissionedZone(config2)) : void 0;
-  world30.setDynamicProperty("bedrock_econ:combat_zone", raw);
-  if (world30.getDynamicProperty("bedrock_econ:combat_zone") !== raw) throw new Error("Arena configuration publication is unverified");
+  world29.setDynamicProperty("bedrock_econ:combat_zone", raw);
+  if (world29.getDynamicProperty("bedrock_econ:combat_zone") !== raw) throw new Error("Arena configuration publication is unverified");
 }
 var combatRuntimeInstance;
 var subscriptionsActive = false;
@@ -26312,7 +26526,7 @@ function findBedrockPlayer(playerId, customResolver) {
     if (custom) return custom;
   }
   try {
-    for (const p of world30.getAllPlayers()) {
+    for (const p of world29.getAllPlayers()) {
       if (p.id === playerId || activePlatform && activePlatform.account(p) === playerId) return p;
     }
   } catch {
@@ -26408,9 +26622,9 @@ function evaluateReadiness(platform, dependencies) {
   if (!financialQualified) {
     blockers.push("FINANCIAL_GATEWAY_NOT_QUALIFIED: authoritative financial root transactions and ledger qualification pending");
   }
-  const before = world30.beforeEvents;
-  const after = world30.afterEvents;
-  if (![before?.entityHurt, after?.entityHurt, after?.entityDie, after?.playerLeave, after?.playerSpawn].every((signal) => typeof signal?.subscribe === "function" && typeof signal?.unsubscribe === "function") || typeof system21.run !== "function" || typeof system21.runInterval !== "function") blockers.push("COMBAT_EVENT_CAPABILITY_MISSING");
+  const before = world29.beforeEvents;
+  const after = world29.afterEvents;
+  if (![before?.entityHurt, after?.entityHurt, after?.entityDie, after?.playerLeave, after?.playerSpawn].every((signal) => typeof signal?.subscribe === "function" && typeof signal?.unsubscribe === "function") || typeof system20.run !== "function" || typeof system20.runInterval !== "function") blockers.push("COMBAT_EVENT_CAPABILITY_MISSING");
   if (installationFailure || lifecycle?.failure) blockers.push(`COMBAT_RECOVERY_OR_INSTALLATION_FENCED: ${installationFailure ?? lifecycle?.failure}`);
   const operational = blockers.length === 0;
   return {
@@ -26437,7 +26651,7 @@ function createBedrockCombatEnvironmentPort(playerResolver) {
   return {
     isSafeArenaSpawn(location2, dimension) {
       try {
-        const dim = world30.getDimension(dimension), p = { x: Math.floor(location2.x), y: Math.floor(location2.y), z: Math.floor(location2.z) };
+        const dim = world29.getDimension(dimension), p = { x: Math.floor(location2.x), y: Math.floor(location2.y), z: Math.floor(location2.z) };
         return dim.getBlock(p)?.isAir === true && dim.getBlock({ ...p, y: p.y + 1 })?.isAir === true && dim.getBlock({ ...p, y: p.y - 1 })?.isSolid === true;
       } catch {
         return false;
@@ -26455,7 +26669,7 @@ function createBedrockCombatEnvironmentPort(playerResolver) {
       if (!p || !p.isValid) throw new Error(`Player ${playerId} unavailable for teleport`);
       if (p && p.isValid) {
         try {
-          const dim = dimensionName ? world30.getDimension(dimensionName) : p.dimension;
+          const dim = dimensionName ? world29.getDimension(dimensionName) : p.dimension;
           p.teleport(location2, { dimension: dim });
         } catch (err) {
           console.warn(`[CombatRuntime:Port] Teleport failed for ${playerId}: ${String(err)}`);
@@ -26559,7 +26773,7 @@ function createBedrockCombatEnvironmentPort(playerResolver) {
     },
     broadcastMessage(message) {
       try {
-        world30.sendMessage(message);
+        world29.sendMessage(message);
       } catch (err) {
         console.warn(`[CombatRuntime:Port] BroadcastMessage failed: ${String(err)}`);
       }
@@ -26800,8 +27014,8 @@ function getCombatRuntime() {
 function createArenaCheckpoint(zone2, resolver) {
   if (!zone2?.arenaCheckpoint || !zone2.dimension) return void 0;
   try {
-    const dimension = world30.getDimension(zone2.dimension), entrance = zone2.arenaCheckpoint;
-    const interact = world30.beforeEvents.playerInteractWithBlock, events = system21.afterEvents.scriptEventReceive;
+    const dimension = world29.getDimension(zone2.dimension), entrance = zone2.arenaCheckpoint;
+    const interact = world29.beforeEvents.playerInteractWithBlock, events = system20.afterEvents.scriptEventReceive;
     let sequence2 = 0;
     const boot = `${Date.now().toString(36)}_${Math.random().toString(36).slice(2)}`;
     const checkpoint = new ArenaCheckpoint({
@@ -26823,8 +27037,8 @@ function createArenaCheckpoint(zone2, resolver) {
         };
         try {
           add(interact, (event) => callback(event));
-          add(world30.beforeEvents.playerBreakBlock, (event) => callback(event));
-          add(world30.afterEvents.entityHitBlock, (event) => {
+          add(world29.beforeEvents.playerBreakBlock, (event) => callback(event));
+          add(world29.afterEvents.entityHitBlock, (event) => {
             if (event.damagingEntity?.typeId === "minecraft:player") callback({ player: event.damagingEntity, block: event.hitBlock, cancel: false });
           });
         } catch (error) {
@@ -26850,19 +27064,19 @@ function createArenaCheckpoint(zone2, resolver) {
         return () => events.unsubscribe(handler);
       },
       send(packet) {
-        world30.getDimension(zone2.dimension).runCommand("scriptevent economy:arena_respawn " + JSON.stringify(packet));
+        world29.getDimension(zone2.dimension).runCommand("scriptevent economy:arena_respawn " + JSON.stringify(packet));
       },
-      schedule: (callback, ticks) => system21.runTimeout(callback, ticks),
-      clear: (handle) => system21.clearRun(handle),
+      schedule: (callback, ticks) => system20.runTimeout(callback, ticks),
+      clear: (handle) => system20.clearRun(handle),
       defer: (callback) => {
-        system21.run(callback);
+        system20.run(callback);
       },
       nonce: () => `${boot}_${++sequence2}`,
       finishAcknowledged(matchId, playerId) {
         const finance = financialServices();
         if (!finance) throw Error("Arena cleanup service unavailable");
         for (const record of finance.combat.pendingArenaSpawnCleanup().filter((record2) => record2.matchId === matchId)) {
-          const bound2 = world30.getDynamicProperty(`bedrock_econ:account_binding:${record.accountId}`);
+          const bound2 = world29.getDynamicProperty(`bedrock_econ:account_binding:${record.accountId}`);
           const player = findBedrockPlayer(record.accountId, resolver);
           if (bound2 === playerId || player?.id === playerId) finance.combat.acknowledgeArenaSpawnCleanup(matchId, record.accountId, Date.now());
         }
@@ -26919,7 +27133,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
         const player = findBedrockPlayer(id2, activeDependencies?.playerResolver);
         if (player) checkpoint?.withdraw?.(updated.matchId, player.id);
       }
-      system21.run(() => {
+      system20.run(() => {
         const pending3 = finance2.combat.pendingPracticeReturns().find((p) => p.accountId === accountId);
         if (pending3) try {
           arenaPort.returnPractice?.(pending3);
@@ -26932,8 +27146,8 @@ function installCombatAndBountySubsystem(platform, dependencies) {
       const finance2 = financialServices(), zone2 = activeDependencies?.zoneConfig, player = findBedrockPlayer(record.accountId, activeDependencies?.playerResolver);
       if (!finance2 || !zone2?.dimension || !player?.isValid) return;
       returnPracticePlayer(player, record, finance2.combat, { ...zone2.safePlazaSpawn, dimension: zone2.dimension }, () => {
-        const current2 = findBedrockPlayer(record.accountId, activeDependencies?.playerResolver);
-        return current2 === player && player.isValid && finance2.platform.account(player) === record.accountId;
+        const current3 = findBedrockPlayer(record.accountId, activeDependencies?.playerResolver);
+        return current3 === player && player.isValid && finance2.platform.account(player) === record.accountId;
       }, Date.now());
     },
     get qualified() {
@@ -26979,7 +27193,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
     async admit(match) {
       if (match.kind === "FFA") {
         if (!this.practiceQualified) throw Error("Native casual and FFA qualification is unavailable");
-        const saved = financialServices()?.combat.matches().find((current2) => current2.matchId === match.matchId);
+        const saved = financialServices()?.combat.matches().find((current3) => current3.matchId === match.matchId);
         if (saved) runtime.registerMatch(saved);
         const existing = ffaAdmissions.get(match.matchId);
         if (existing) return existing;
@@ -27041,7 +27255,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
           const finance2 = financialServices();
           if (!finance2) throw new Error("Staging failed; financial cancellation remains held for recovery");
           finance2.combat.settleArena(cancelled, failedAt);
-          checkpoint?.finish(match.matchId, match.participants.map((p) => findBedrockPlayer(p.playerId, activeDependencies?.playerResolver)?.id ?? String(world30.getDynamicProperty(`bedrock_econ:account_binding:${p.playerId}`) ?? p.playerId)));
+          checkpoint?.finish(match.matchId, match.participants.map((p) => findBedrockPlayer(p.playerId, activeDependencies?.playerResolver)?.id ?? String(world29.getDynamicProperty(`bedrock_econ:account_binding:${p.playerId}`) ?? p.playerId)));
         }
         throw err;
       }
@@ -27050,26 +27264,26 @@ function installCombatAndBountySubsystem(platform, dependencies) {
   async function admitFfa(matchId) {
     const finance2 = financialServices();
     if (!finance2 || !checkpoint?.preparePractice || !checkpoint.activatePractice || !checkpoint.practiceCountdown) throw Error("FFA native admission is unavailable");
-    const current2 = () => {
+    const current3 = () => {
       const match = finance2.gateway.read(`arena:match:${matchId}`);
       return match && !["SETTLED", "CANCELLED"].includes(match.state) ? match : void 0;
     };
-    const initial = current2();
+    const initial = current3();
     if (initial?.kind !== "FFA" || initial.state !== "QUEUED" || !Number.isSafeInteger(initial.admissionClosesAt)) throw Error("FFA admission round changed");
     const deadline = initial.admissionClosesAt, ready = /* @__PURE__ */ new Set(), preparing = /* @__PURE__ */ new Map();
     runtime.registerMatch(initial);
     const cancel = (reason) => {
-      const match = current2();
+      const match = current3();
       if (!match || !["QUEUED", "STAGING"].includes(match.state)) return;
       runtime.registerMatch(match);
       const cancelled = runtime.cancelStagingMatch(matchId, reason, Date.now());
       finance2.combat.settleArena(cancelled, Date.now());
-      checkpoint.finish(matchId, match.participants.map((p) => findBedrockPlayer(p.playerId, activeDependencies?.playerResolver)?.id ?? String(world30.getDynamicProperty(`bedrock_econ:account_binding:${p.playerId}`) ?? p.playerId)));
+      checkpoint.finish(matchId, match.participants.map((p) => findBedrockPlayer(p.playerId, activeDependencies?.playerResolver)?.id ?? String(world29.getDynamicProperty(`bedrock_econ:account_binding:${p.playerId}`) ?? p.playerId)));
     };
     const prepare = async (accountId) => {
       const player = findBedrockPlayer(accountId, activeDependencies?.playerResolver);
       const valid2 = () => {
-        const match = current2(), participant = match?.participants.find((p) => p.playerId === accountId);
+        const match = current3(), participant = match?.participants.find((p) => p.playerId === accountId);
         return arenaPort.practiceQualified === true && Date.now() < deadline && !!player?.isValid && findBedrockPlayer(accountId, activeDependencies?.playerResolver) === player && !!match && ["QUEUED", "STAGING"].includes(match.state) && !!participant && !participant.isEliminated && !participant.isWithdrawn && !participant.isDisconnected && finance2.combat.isCurrentArenaReservation(accountId, matchId);
       };
       try {
@@ -27079,7 +27293,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
         if (!valid2() || !arenaPort.practiceEligible?.(accountId, true)) throw Error("Practice admission or entrance changed");
         finance2.combat.refreshPracticeEntry(accountId, readPracticeEntry(player), Date.now());
         finance2.combat.preparePracticeTransport(matchId, [accountId], Date.now());
-        runtime.registerMatch(current2());
+        runtime.registerMatch(current3());
         if (runtime.getMatch(matchId).state === "QUEUED") {
           runtime.startStagingMatch(matchId, Date.now(), [accountId]);
           finance2.combat.savePracticeState(runtime.getMatch(matchId), Date.now());
@@ -27089,7 +27303,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
         if (!valid2()) throw Error("Practice countdown ended before native activation");
         ready.add(accountId);
       } catch (error) {
-        const participant = current2()?.participants.find((p) => p.playerId === accountId);
+        const participant = current3()?.participants.find((p) => p.playerId === accountId);
         if (participant && !participant.isEliminated && !participant.isWithdrawn && !participant.isDisconnected) arenaPort.withdrawPractice(accountId);
         if (player?.isValid) player.sendMessage(`\xA7e[Practice] Admission cancelled: ${error instanceof Error ? error.message : String(error)}`);
       }
@@ -27097,7 +27311,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
     try {
       let shown = 31;
       while (Date.now() < deadline) {
-        const match2 = current2();
+        const match2 = current3();
         if (!match2 || !["QUEUED", "STAGING"].includes(match2.state) || !arenaPort.practiceQualified) throw Error("FFA readiness changed during countdown");
         for (const participant of match2.participants) if (!participant.isEliminated && !participant.isWithdrawn && !participant.isDisconnected && !preparing.has(participant.playerId)) {
           const job = prepare(participant.playerId);
@@ -27109,12 +27323,12 @@ function installCombatAndBountySubsystem(platform, dependencies) {
           shown = seconds;
           checkpoint.practiceCountdown(match2.participants.filter((p) => ready.has(p.playerId) && !p.isEliminated && !p.isWithdrawn && !p.isDisconnected).map((p) => findBedrockPlayer(p.playerId, activeDependencies?.playerResolver)).filter((p) => !!p), seconds);
         }
-        await new Promise((resolve) => system21.runTimeout(resolve, 1));
+        await new Promise((resolve) => system20.runTimeout(resolve, 1));
       }
-      for (const participant of current2()?.participants ?? []) if (!ready.has(participant.playerId) && !participant.isEliminated && !participant.isWithdrawn && !participant.isDisconnected) arenaPort.withdrawPractice(participant.playerId);
+      for (const participant of current3()?.participants ?? []) if (!ready.has(participant.playerId) && !participant.isEliminated && !participant.isWithdrawn && !participant.isDisconnected) arenaPort.withdrawPractice(participant.playerId);
       const jobs = await Promise.allSettled(preparing.values());
       for (const job of jobs) if (job.status === "rejected") throw job.reason;
-      const match = current2();
+      const match = current3();
       if (!match || match.participants.filter((p) => ready.has(p.playerId) && !p.isEliminated && !p.isWithdrawn && !p.isDisconnected).length < 2) {
         cancel("Fewer than two fully admitted practice fighters");
         return;
@@ -27142,7 +27356,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
   let readiness = evaluateCombatReadiness(activePlatform, activeDependencies);
   if (!readiness.operational) return { operational: false, readiness, subscriptionsInstalled: false };
   const generation = ++installationGeneration;
-  const current = () => generation === installationGeneration;
+  const current2 = () => generation === installationGeneration;
   const envPlayer = (id2) => findBedrockPlayer(id2, activeDependencies?.playerResolver);
   const registerSession = (player) => {
     const session = { player, token: `session_${Date.now()}_${++sessionCounter}` };
@@ -27163,8 +27377,8 @@ function installCombatAndBountySubsystem(platform, dependencies) {
   const meleeEvidence = new MeleeEvidence();
   const pendingPhoenix = new PhoenixInterceptions(() => financialServices()?.phoenix);
   const scheduleFlush = () => {
-    system21.run(() => {
-      if (!current() || !isCombatSubsystemOperational()) return;
+    system20.run(() => {
+      if (!current2() || !isCombatSubsystemOperational()) return;
       try {
         pendingPhoenix.flush(Date.now());
         lifecycle.persist();
@@ -27176,15 +27390,15 @@ function installCombatAndBountySubsystem(platform, dependencies) {
   };
   const subscribe = (signal, callback) => {
     const guarded = (event) => {
-      if (current()) callback(event);
+      if (current2()) callback(event);
     };
     subscriptionCleanup.push(() => signal.unsubscribe(guarded));
     signal.subscribe(guarded);
   };
   try {
-    for (const player of world30.getAllPlayers()) registerSession(player);
-    const before = world30.beforeEvents;
-    const after = world30.afterEvents;
+    for (const player of world29.getAllPlayers()) registerSession(player);
+    const before = world29.beforeEvents;
+    const after = world29.afterEvents;
     subscribe(before.entityHurt, (event) => {
       if (event.hurtEntity?.typeId !== "minecraft:player") return;
       const id2 = event.hurtEntity.id;
@@ -27193,7 +27407,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
         return;
       }
       try {
-        if (!Number.isSafeInteger(system21.currentTick) || system21.currentTick < 0) throw new Error("Invalid native resolution tick");
+        if (!Number.isSafeInteger(system20.currentTick) || system20.currentTick < 0) throw new Error("Invalid native resolution tick");
         const health = runtime.getEnvironmentPort()?.getPlayerHealth(id2);
         if (!health) throw new Error("Native post-damage health observation unavailable");
         if (pendingPhoenix.pending(id2)) {
@@ -27218,7 +27432,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
           hurtLocation: event.hurtEntity.location,
           hurtDimension: event.hurtEntity.dimension?.id,
           cancel: false,
-          resolutionTick: system21.currentTick
+          resolutionTick: system20.currentTick
         };
         inPreHurtRestrictedPhase = true;
         let result;
@@ -27230,7 +27444,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
         if (result.cancelled) event.cancel = true;
         const source = event.damageSource, attacker = source?.damagingEntity;
         if (!event.cancel && result.action.startsWith("WILDERNESS_") && source?.cause === "entityAttack" && !source.damagingProjectile && attacker?.typeId === "minecraft:player") {
-          meleeEvidence.capture(attacker.id, id2, event.damage, system21.currentTick, { onGround: attacker.isOnGround, falling: attacker.isFalling, climbing: attacker.isClimbing, inWater: attacker.isInWater, flying: attacker.isFlying, gliding: attacker.isGliding, sprinting: attacker.isSprinting, blindness: !!attacker.getEffect("blindness"), riding: !!attacker.getComponent("minecraft:riding")?.entityRidingOn, velocityY: attacker.getVelocity().y });
+          meleeEvidence.capture(attacker.id, id2, event.damage, system20.currentTick, { onGround: attacker.isOnGround, falling: attacker.isFalling, climbing: attacker.isClimbing, inWater: attacker.isInWater, flying: attacker.isFlying, gliding: attacker.isGliding, sprinting: attacker.isSprinting, blindness: !!attacker.getEffect("blindness"), riding: !!attacker.getComponent("minecraft:riding")?.entityRidingOn, velocityY: attacker.getVelocity().y });
         }
         if (result.action === "WILDERNESS_PHOENIX_INTERCEPTED") {
           if (!account2) throw Error("Phoenix owner unavailable");
@@ -27256,7 +27470,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
           attackerLocation: attacker.location,
           targetLocation: target.location,
           dimension: attacker.dimension.id,
-          isJumpCrit: meleeEvidence.consume(attacker.id, target.id, event.damage, system21.currentTick)
+          isJumpCrit: meleeEvidence.consume(attacker.id, target.id, event.damage, system20.currentTick)
         }, Date.now());
       } catch (error) {
         fail2(error);
@@ -27288,9 +27502,9 @@ function installCombatAndBountySubsystem(platform, dependencies) {
     subscribe(after.entityDie, (event) => {
       if (event.deadEntity?.typeId !== "minecraft:player" || !isCombatSubsystemOperational()) return;
       try {
-        if (runtime.handleConfirmedArenaDeath(event.deadEntity.id, system21.currentTick, Date.now())) {
-          system21.run(() => {
-            if (current() && isCombatSubsystemOperational()) try {
+        if (runtime.handleConfirmedArenaDeath(event.deadEntity.id, system20.currentTick, Date.now())) {
+          system20.run(() => {
+            if (current2() && isCombatSubsystemOperational()) try {
               runtime.flushConfirmedArenaDeaths();
               const finance2 = financialServices();
               if (finance2) for (const outcome of runtime.pendingArenaResults()) finance2.combat.saveArenaOutcome(outcome, Date.now());
@@ -27306,9 +27520,9 @@ function installCombatAndBountySubsystem(platform, dependencies) {
     subscribe(after.playerSpawn, (event) => {
       if (!event.initialSpawn || !event.player?.id) return;
       const session = registerSession(event.player);
-      system21.run(() => {
-        if (!current() || !isCombatSubsystemOperational()) return;
-        const guard = () => current() && isCombatSubsystemOperational() && sessions2.get(event.player.id) === session && envPlayer(event.player.id) === session.player && session.player.isValid;
+      system20.run(() => {
+        if (!current2() || !isCombatSubsystemOperational()) return;
+        const guard = () => current2() && isCombatSubsystemOperational() && sessions2.get(event.player.id) === session && envPlayer(event.player.id) === session.player && session.player.isValid;
         try {
           lifecycle.reconnect(event.player.id, guard, activeDependencies?.recoveryActions);
         } catch (err) {
@@ -27316,17 +27530,17 @@ function installCombatAndBountySubsystem(platform, dependencies) {
         }
       });
     });
-    const boundaryGuard = system21.runInterval(() => {
-      if (!current() || !subscriptionsActive) return;
+    const boundaryGuard = system20.runInterval(() => {
+      if (!current2() || !subscriptionsActive) return;
       try {
         runtime.enforceArenaBoundaries();
       } catch (error) {
         fail2(error);
       }
     }, 1);
-    subscriptionCleanup.push(() => system21.clearRun(boundaryGuard));
-    const interval = system21.runInterval(() => {
-      if (!current() || !isCombatSubsystemOperational()) return;
+    subscriptionCleanup.push(() => system20.clearRun(boundaryGuard));
+    const interval = system20.runInterval(() => {
+      if (!current2() || !isCombatSubsystemOperational()) return;
       try {
         const tickRes = runtime.tick(Date.now(), false);
         const finance2 = financialServices();
@@ -27338,7 +27552,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
             if (!finance2) throw Error("Arena financial settlement service unavailable");
             finance2.combat.settleArena(settled, tickRes.timestamp);
             runtime.acknowledgeArenaResult(settled.matchId);
-            checkpoint?.finish(settled.matchId, settled.participants.map((p) => findBedrockPlayer(p.playerId, activeDependencies?.playerResolver)?.id ?? String(world30.getDynamicProperty(`bedrock_econ:account_binding:${p.playerId}`) ?? p.playerId)));
+            checkpoint?.finish(settled.matchId, settled.participants.map((p) => findBedrockPlayer(p.playerId, activeDependencies?.playerResolver)?.id ?? String(world29.getDynamicProperty(`bedrock_econ:account_binding:${p.playerId}`) ?? p.playerId)));
           } catch (err) {
             console.warn(`[ECONOMY_COMBAT] Settle arena bridge failed: ${String(err)}`);
           }
@@ -27346,7 +27560,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
         const cleanup = financialServices()?.combat.pendingArenaSpawnCleanup() ?? [];
         for (const record of cleanup) {
           const player = findBedrockPlayer(record.accountId, activeDependencies?.playerResolver);
-          const entityId = player?.id ?? world30.getDynamicProperty(`bedrock_econ:account_binding:${record.accountId}`);
+          const entityId = player?.id ?? world29.getDynamicProperty(`bedrock_econ:account_binding:${record.accountId}`);
           if (typeof entityId === "string" && entityId) checkpoint?.finish(record.matchId, [entityId]);
         }
         scheduleFlush();
@@ -27354,7 +27568,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
         fail2(err);
       }
     }, 20);
-    subscriptionCleanup.push(() => system21.clearRun(interval));
+    subscriptionCleanup.push(() => system20.clearRun(interval));
     subscriptionsActive = true;
   } catch (err) {
     fail2(err);
@@ -27413,7 +27627,7 @@ function integer3(value) {
   return Number(text);
 }
 function verifyPlacedArena(placement2) {
-  const geometry = arenaPlacementGeometry(placement2), dimension = world31.getDimension(placement2.dimension);
+  const geometry = arenaPlacementGeometry(placement2), dimension = world30.getDimension(placement2.dimension);
   for (const anchor of ARENA_PROFILE.anchors) {
     const center = arenaPoint(placement2.origin, placement2.rotation, { x: anchor.x + 0.5, y: anchor.y, z: anchor.z + 0.5 });
     const point2 = { x: Math.floor(center.x), y: center.y, z: Math.floor(center.z) };
@@ -27423,7 +27637,7 @@ function verifyPlacedArena(placement2) {
     const p = { x: Math.floor(point2.x), y: Math.floor(point2.y), z: Math.floor(point2.z) };
     if (!dimension.getBlock(p)?.isAir || !dimension.getBlock({ ...p, y: p.y + 1 })?.isAir || !dimension.getBlock({ ...p, y: p.y - 1 })?.isSolid) throw Error("A fighter or entryway standing position is unloaded, obstructed or unsupported");
   }
-  for (const player of world31.getAllPlayers()) if (player.dimension.id === placement2.dimension && player.location.x >= placement2.origin.x && player.location.x < placement2.origin.x + 43 && player.location.z >= placement2.origin.z && player.location.z < placement2.origin.z + 43 && player.location.y >= placement2.origin.y && player.location.y < placement2.origin.y + ARENA_PROFILE.dimensions[1]) throw Error("Everyone must leave the arena footprint before commissioning");
+  for (const player of world30.getAllPlayers()) if (player.dimension.id === placement2.dimension && player.location.x >= placement2.origin.x && player.location.x < placement2.origin.x + 43 && player.location.z >= placement2.origin.z && player.location.z < placement2.origin.z + 43 && player.location.y >= placement2.origin.y && player.location.y < placement2.origin.y + ARENA_PROFILE.dimensions[1]) throw Error("Everyone must leave the arena footprint before commissioning");
 }
 function persistArenaPlacement(placement2) {
   const geometry = arenaPlacementGeometry(placement2);
@@ -27448,14 +27662,14 @@ async function openArenaSetup(player, platform, prefill) {
     const baseGeometry = arenaPlacementGeometry(placement2);
     const geometry = { ...baseGeometry, arenaCheckpoint: { x: Math.floor(baseGeometry.safePlazaSpawn.x), y: baseGeometry.safePlazaSpawn.y - 1, z: Math.floor(baseGeometry.safePlazaSpawn.z) } };
     const verifyCheckpoint = () => {
-      const block = world31.getDimension(placement2.dimension).getBlock(geometry.arenaCheckpoint);
+      const block = world30.getDimension(placement2.dimension).getBlock(geometry.arenaCheckpoint);
       if (!block || !block.isSolid && block.typeId !== "minecraft:bed") throw Error(`The automatic entrance floor checkpoint at ${geometry.arenaCheckpoint.x},${geometry.arenaCheckpoint.y},${geometry.arenaCheckpoint.z} is unloaded or missing (found ${block?.typeId ?? "unloaded"}); check center X/Z, base Y and rotation`);
     };
     stage = "entrance checkpoint";
     verifyCheckpoint();
     stage = "placed structure survey";
     verifyPlacedArena(placement2);
-    const confirm = await new MessageFormData13().title("Confirm arena geometry").body(`Reviewed structure:43\xD724\xD743
+    const confirm = await new MessageFormData14().title("Confirm arena geometry").body(`Reviewed structure:43\xD724\xD743
 Center X/Z: ${center.x}, ${center.z}
 Base Y: ${center.y}
 Rotation: ${rotation}\xB0
@@ -27494,7 +27708,7 @@ async function openStructurePlacement(player, platform) {
   }
   let selected;
   try {
-    const selector = new ActionFormData13().title("Structure Placement").body("Choose the center X/Z and base Y for a saved structure, or register one you already loaded. Stand outside the proposed footprint.");
+    const selector = new ActionFormData14().title("Structure Placement").body("Choose the center X/Z and base Y for a saved structure, or register one you already loaded. Stand outside the proposed footprint.");
     for (const kind2 of kinds) selector.button(CIVIC_NAMES[kind2]);
     selector.button("Set Up Gazebo Host").button("Close");
     const choice = await selector.show(player);
@@ -27508,7 +27722,7 @@ async function openStructurePlacement(player, platform) {
     selected = kind;
     const record = placementOperation(kind), groundHint = kind === "arena" ? "Ground / entrance Y is where players stand. On this flat world use Y=4; the reviewed arena origin is Y=1." : "Ground Y is the clear plane above the terrain. On this flat world use Y=4.";
     const savedCenter = record ? civicCenter(record.placement) : void 0;
-    const modeForm = new ActionFormData13().title(CIVIC_NAMES[kind]).body(groundHint + (savedCenter ? `
+    const modeForm = new ActionFormData14().title(CIVIC_NAMES[kind]).body(groundHint + (savedCenter ? `
 
 Saved center X/Z: ${savedCenter.x},${savedCenter.z}; base Y ${savedCenter.y}; ${record.phase}. Use Register existing to recover; do not place it again.` : "")).button("Place new\nPreview, place and register").button("Register existing\nCheck a structure already in the world").button("Cancel");
     if (kind === "arena") modeForm.button("Change Saved Arena Height\nBacked-up exact relocation");
@@ -27543,7 +27757,7 @@ Saved center X/Z: ${savedCenter.x},${savedCenter.z}; base Y ${savedCenter.y}; ${
 
 Move ${relocations.length} original entities aside before placing blocks:
 ` + relocations.map((row) => `${row.typeId.replace("minecraft:", "")} (${row.id}): ${row.from.x.toFixed(1)},${row.from.y.toFixed(1)},${row.from.z.toFixed(1)} \u2192 ${row.to.x},${row.to.y},${row.to.z}`).join("\n") : "\nNo entities need relocation.";
-    const confirm = await new MessageFormData14().title(`Place ${CIVIC_NAMES[kind]}?`).body(`Center X/Z: ${center.x}, ${center.z}
+    const confirm = await new MessageFormData15().title(`Place ${CIVIC_NAMES[kind]}?`).body(`Center X/Z: ${center.x}, ${center.z}
 Ground / entrance Y: ${center.y}
 Derived structure origin Y: ${p.origin.y}
 Rotation: ${rotation}\xB0
@@ -27565,12 +27779,12 @@ Places the saved structure in this clear, level area, then registers protection 
 
 // src/gameplay/admin_ui.ts
 import {
-  ActionFormData as ActionFormData15,
-  FormCancelationReason,
-  MessageFormData as MessageFormData16,
+  ActionFormData as ActionFormData16,
+  FormCancelationReason as FormCancelationReason2,
+  MessageFormData as MessageFormData17,
   ModalFormData as ModalFormData14
 } from "@minecraft/server-ui";
-import { PlayerPermissionLevel as PlayerPermissionLevel21, ItemStack as ItemStack8, system as system22 } from "@minecraft/server";
+import { PlayerPermissionLevel as PlayerPermissionLevel21, ItemStack as ItemStack8, system as system21 } from "@minecraft/server";
 
 // src/gameplay/recovery_readiness.ts
 function isRecoveryReady(platform, allowFencedOperations = false) {
@@ -27598,12 +27812,12 @@ import { ModalFormData as ModalFormData13 } from "@minecraft/server-ui";
 
 // src/gameplay/admin_recovery_tools.ts
 import {
-  ActionFormData as ActionFormData14,
-  MessageFormData as MessageFormData15,
+  ActionFormData as ActionFormData15,
+  MessageFormData as MessageFormData16,
   ModalFormData as ModalFormData12
 } from "@minecraft/server-ui";
 import {
-  world as world32,
+  world as world31,
   PlayerPermissionLevel as PlayerPermissionLevel20
 } from "@minecraft/server";
 var AUDIT_PROPERTY_KEY = "bank:op_audit_records";
@@ -27619,7 +27833,7 @@ function isOperator(player) {
   );
 }
 function readAuditRecords() {
-  const raw = world32.getDynamicProperty(AUDIT_PROPERTY_KEY);
+  const raw = world31.getDynamicProperty(AUDIT_PROPERTY_KEY);
   if (raw === void 0) return [];
   if (typeof raw !== "string") throw new Error("Operator audit property has invalid type");
   const records = JSON.parse(raw);
@@ -27632,8 +27846,8 @@ function appendAuditRecord(record) {
     records.push({ ...record, reason: record.reason.slice(0, 512), error: record.error?.slice(0, 256) });
     while (records.length > MAX_AUDIT_RECORDS || JSON.stringify(records).length > 9500) records.shift();
     const payload = JSON.stringify(records);
-    world32.setDynamicProperty(AUDIT_PROPERTY_KEY, payload);
-    return world32.getDynamicProperty(AUDIT_PROPERTY_KEY) === payload;
+    world31.setDynamicProperty(AUDIT_PROPERTY_KEY, payload);
+    return world31.getDynamicProperty(AUDIT_PROPERTY_KEY) === payload;
   } catch {
     return false;
   }
@@ -27671,7 +27885,7 @@ async function openRecoveryTools(player, platform, companion, initialView) {
     await handleAuditHistoryFlow(player);
     return;
   }
-  const menu = new ActionFormData14().title("\xA74Recovery & Admin Audit Tools").body("\xA7eOperator Gateway \u2014 Fenced operation recovery, diagnostics chunks & milestone attestations:").button("\xA7eMachine Diagnostics Chunks\n\xA78Copyable JSON slices (<=1800 chars)", "textures/items/book_enchanted").button("\xA7cFenced Operations Recovery\n\xA78Reconcile frozen transactions (Maint mode)", "textures/items/recovery_compass_item").button("\xA7dOperator Audit History\n\xA78Inspect 100 dynamic property records", "textures/items/paper").button("\xA7bMilestone Attestation Gateway\n\xA78Verify BA milestones (#2, #4, #6, #8)", "textures/items/totem").button("\xA77Close", "textures/ui/cancel");
+  const menu = new ActionFormData15().title("Recovery & Admin Audit Tools").body("\xA7eOperator Gateway \u2014 Fenced operation recovery, diagnostics chunks & milestone attestations:").button("\xA7eMachine Diagnostics Chunks\n\xA77Copyable JSON slices (<=1800 chars)", "textures/items/book_enchanted").button("\xA7cFenced Operations Recovery\n\xA77Reconcile frozen transactions (Maint mode)", "textures/items/recovery_compass_item").button("\xA7dOperator Audit History\n\xA77Inspect 100 dynamic property records", "textures/items/paper").button("\xA7bMilestone Attestation Gateway\n\xA77Verify BA milestones (#2, #4, #6, #8)", "textures/items/totem").button("Close", "textures/ui/cancel");
   const res = await menu.show(player);
   if (!isOperator(player)) return;
   if (res.canceled || res.selection === void 0) return;
@@ -27718,7 +27932,7 @@ async function handleDiagnosticsChunksFlow(player, platform, chunkIndex = 0) {
   const chunks = chunkText(payload, MAX_CHUNK_LENGTH);
   const safeIndex = Math.max(0, Math.min(chunkIndex, chunks.length - 1));
   const currentChunk = chunks[safeIndex] ?? "{}";
-  const form = new ModalFormData12().title(`\xA7eDiagnostics JSON (${safeIndex + 1}/${chunks.length})`).textField(
+  const form = new ModalFormData12().title(`Diagnostics JSON (${safeIndex + 1}/${chunks.length})`).textField(
     `\xA77Machine diagnostic chunk (${currentChunk.length} chars, max ${MAX_CHUNK_LENGTH}):`,
     currentChunk,
     { defaultValue: currentChunk }
@@ -27751,7 +27965,7 @@ async function handleFencedOpsFlow(player, platform) {
     player.sendMessage("\xA7aNo operations are currently fenced in ledger.");
     return;
   }
-  const selectForm = new ModalFormData12().title("\xA7cFenced Operation Reconciliation").dropdown("Select Fenced Operation:", fencedIds, { defaultValueIndex: 0 }).dropdown("Resolution Action:", ["DISMISS (mark failed; no refund)", "RESOLVE (Finalize manual state)"], { defaultValueIndex: 0 }).textField("Investigation Reason / Evidence:", "Investigated external transaction proof").submitButton("Review Safety Warning");
+  const selectForm = new ModalFormData12().title("Fenced Operation Reconciliation").dropdown("Select Fenced Operation:", fencedIds, { defaultValueIndex: 0 }).dropdown("Resolution Action:", ["DISMISS (mark failed; no refund)", "RESOLVE (Finalize manual state)"], { defaultValueIndex: 0 }).textField("Investigation Reason / Evidence:", "Investigated external transaction proof").submitButton("Review Safety Warning");
   const res = await selectForm.show(player);
   if (!isOperator(player)) {
     player.sendMessage("\xA7cOperation aborted: Operator status lost during form interaction.");
@@ -27769,7 +27983,7 @@ async function handleFencedOpsFlow(player, platform) {
     player.sendMessage("\xA7cOperation rejected: Substantive investigation reason required (min 8 chars).");
     return;
   }
-  const confirmForm = new MessageFormData15().title("\xA74\u26A0 RECONCILIATION SAFETY ATTESTATION").body(
+  const confirmForm = new MessageFormData16().title("\u26A0 RECONCILIATION SAFETY ATTESTATION").body(
     `\xA7cCRITICAL RECONCILIATION SAFETY ATTESTATION:
 
 \xA7eOp ID: \xA7f${chosenOpId}
@@ -27856,12 +28070,12 @@ async function handleMilestonesFlow(player, platform, companion) {
     player.sendMessage("\xA7cMilestone companion not configured. Set via setAdminMilestonesCompanion.");
     return;
   }
-  const form = new ActionFormData14().title("\xA7bMilestone Attestation Gateway").body("\xA7eOperator Milestone Gateway (Grants send request to BA only):\n\xA77Attestation records manual proof; never fake automatic verification.").button("\xA7e#2 Loud and Clear\n\xA78Dispatch server_milestones:loud_and_clear", "textures/items/sign").button("\xA7a#4 Staking Your Claim\n\xA78Dispatch server_milestones:staking_your_claim", "textures/items/compass_item").button("\xA7c#6 Bounced Back\n\xA78Dispatch server_milestones:bounced_back", "textures/items/iron_sword").button("\xA76#8 Reconcile First Listing\n\xA78Audit & clear pending first listing", "textures/items/emerald").button("\xA77Back", "textures/ui/cancel");
+  const form = new ActionFormData15().title("Milestone Attestation Gateway").body("\xA7eOperator Milestone Gateway (Grants send request to BA only):\n\xA77Attestation records manual proof; never fake automatic verification.").button("\xA7e#2 Loud and Clear\n\xA77Dispatch server_milestones:loud_and_clear", "textures/items/sign").button("\xA7a#4 Staking Your Claim\n\xA77Dispatch server_milestones:staking_your_claim", "textures/items/compass_item").button("\xA7c#6 Bounced Back\n\xA77Dispatch server_milestones:bounced_back", "textures/items/iron_sword").button("\xA76#8 Reconcile First Listing\n\xA77Audit & clear pending first listing", "textures/items/emerald").button("Back", "textures/ui/cancel");
   const res = await form.show(player);
   if (!isOperator(player)) return;
   if (res.canceled || res.selection === void 0 || res.selection === 4) return;
   if (res.selection === 3) {
-    const m8Form = new ModalFormData12().title("\xA76Reconcile Milestone #8").textField("Target Account ID:", "Account UUID").textField("Operator Audit Proof:", "Verified BA achievement completion reference").submitButton("Audit & Reconcile");
+    const m8Form = new ModalFormData12().title("Reconcile Milestone #8").textField("Target Account ID:", "Account UUID").textField("Operator Audit Proof:", "Verified BA achievement completion reference").submitButton("Audit & Reconcile");
     const mRes = await m8Form.show(player);
     if (!isOperator(player)) return;
     if (mRes.canceled || !mRes.formValues) return;
@@ -27880,7 +28094,7 @@ async function handleMilestonesFlow(player, platform, companion) {
       player.sendMessage("\xA7cCannot reconcile milestone #8: Account must have hasListedBefore=true and firstListingMilestonePending=true.");
       return;
     }
-    const targetPlayer = world32.getAllPlayers?.().find((p) => p.isValid && platform.account(p) === targetAcctId);
+    const targetPlayer = world31.getAllPlayers?.().find((p) => p.isValid && platform.account(p) === targetAcctId);
     if (!targetPlayer) {
       player.sendMessage("\xA7cTarget player must be online to receive Bedrock Achievement milestone dispatch.");
       return;
@@ -27921,7 +28135,7 @@ async function handleMilestonesFlow(player, platform, companion) {
     ];
     const targetMilestone = milestones[res.selection];
     if (!targetMilestone) return;
-    const mForm = new ModalFormData12().title(`\xA7bAttest ${targetMilestone.label}`).textField("Target Player Name:", "Player name").textField("Manual Operator Proof Attestation:", "Documented external event evidence").submitButton("Send Request to BA");
+    const mForm = new ModalFormData12().title(`Attest ${targetMilestone.label}`).textField("Target Player Name:", "Player name").textField("Manual Operator Proof Attestation:", "Documented external event evidence").submitButton("Send Request to BA");
     const mRes = await mForm.show(player);
     if (!isOperator(player)) return;
     if (mRes.canceled || !mRes.formValues) return;
@@ -27931,7 +28145,7 @@ async function handleMilestonesFlow(player, platform, companion) {
       player.sendMessage("\xA7cTarget player and non-empty proof attestation required.");
       return;
     }
-    const targetPlayer = world32.getAllPlayers?.().find((p) => p.name === targetName || p.id === targetName);
+    const targetPlayer = world31.getAllPlayers?.().find((p) => p.name === targetName || p.id === targetName);
     if (!targetPlayer) {
       player.sendMessage(`\xA7cPlayer ${targetName} not found online.`);
       return;
@@ -27979,12 +28193,12 @@ async function handleAuditHistoryFlow(player) {
   for (let i = records.length - 1; i >= Math.max(0, records.length - 12); i--) {
     const r = records[i];
     text += `\xA77[${new Date(r.timestamp).toLocaleTimeString()}] \xA7e${r.action} \xA7f(${r.status})
- \xA77Op: \xA78${r.operatorName} \xA77| Target: \xA78${r.targetId}
+ \xA77Op: \xA77${r.operatorName} \xA77| Target: \xA77${r.targetId}
  \xA77Reason: \xA77${r.reason}
 ` + (r.error ? ` \xA7cError: ${r.error}
 ` : "");
   }
-  const form = new MessageFormData15().title("\xA7dOperator Audit History").body(text).button1("Back").button2("Close");
+  const form = new MessageFormData16().title("Operator Audit History").body(text).button1("Back").button2("Close");
   await form.show(player);
 }
 
@@ -28017,13 +28231,13 @@ async function reviewBlockedRecovery(player, platform, recoveryId) {
 \xA7eAPPROVE requires physical proof. REJECT writes off entitlement with a documented reason. System will NOT mint, reissue, or refund items.
 
 \xA77Incident: \xA7f${recoveryId} \xA77| Owner: \xA7f${snapshot.ownerAccountId ?? "unknown"}
-\xA77Item: \xA7f${initialRecord.itemPreview?.typeId ?? "item"} x${snapshot.count} \xA77| Key: \xA78${snapshot.escrowSlotKey ?? "none"}
+\xA77Item: \xA7f${initialRecord.itemPreview?.typeId ?? "item"} x${snapshot.count} \xA77| Key: \xA77${snapshot.escrowSlotKey ?? "none"}
 \xA77Original Reason: \xA77${snapshot.reason ?? "none"}
 
 ` + (initialRecord.cargo ? `${initialRecord.cargo.name}: ${initialRecord.cargo.components.length} exact components, ${initialRecord.cargo.pieces.filter((piece) => piece.phase === "CLAIMED").length} completed stack deliveries. APPROVE requires every remaining original stack in its exact owned slot. Completed deliveries are never repeated.
 
 ` : "") + "\xA7fSelect explicit review action:";
-  const form = new ModalFormData13().title("\xA7dBlocked Recovery Review").dropdown(notice, ["-- Select Action --", "APPROVE", "REJECT"], { defaultValueIndex: 0 }).textField(
+  const form = new ModalFormData13().title("Blocked Recovery Review").dropdown(notice, ["-- Select Action --", "APPROVE", "REJECT"], { defaultValueIndex: 0 }).textField(
     "\xA7eExternal Investigation Reason (16-512 chars):\n\xA77Document off-chain / ticket / physical check details",
     "Enter reason (min 16 chars)...",
     { defaultValue: "" }
@@ -28121,7 +28335,7 @@ function adminErrorMessage(error) {
 }
 function delayTicks(ticks) {
   return new Promise((resolve) => {
-    system22.runTimeout(() => resolve(), ticks);
+    system21.runTimeout(() => resolve(), ticks);
   });
 }
 async function showAdminFormWithRetry(player, form, maxAttempts = 10, intervalTicks = 10) {
@@ -28139,7 +28353,7 @@ async function showAdminFormWithRetry(player, form, maxAttempts = 10, intervalTi
       return null;
     }
     if (!res.canceled) return res;
-    const isBusy = res.cancelationReason === FormCancelationReason.UserBusy || res.cancelationReason === "UserBusy";
+    const isBusy = res.cancelationReason === FormCancelationReason2.UserBusy || res.cancelationReason === "UserBusy";
     console.warn(`[AdminUI] Form canceled (attempt ${attempt}/${maxAttempts}, reason=${res.cancelationReason})`);
     if (!isBusy) return null;
     if (attempt < maxAttempts) await delayTicks(intervalTicks);
@@ -28204,9 +28418,9 @@ async function openAdminMenu(player, platform, resume = false) {
         if (player.isValid) player.sendMessage("\xA77Use the Admin Tool to resume Civic Setup after marking corners.");
         return;
       }
-      const form = new ActionFormData15().title("\xA74Central Bank Administration").body("\xA7eOperator Controls \u2014 Manage bank commissioning, parameters, and audits:").button("\xA7eDiagnostics & Status\n\xA78View health metrics & ledger stats", "textures/items/book_enchanted").button("\xA7bBank Setup & Commission\n\xA78Placement preview, register & commission", "textures/items/compass_item").button("\xA76Maintenance Mode\n\xA78Enable or disable transactions", "textures/items/redstone").button("\xA7aAdjust Coins (Give / Take)\n\xA78Multiples of 10 with reserve sync", "textures/items/gold_ingot").button("\xA7cForeclose Market Stall\n\xA78Preview stock and seize stall", "textures/items/iron_bars").button("\xA7dAudit Log & Quarantines\n\xA78Review operations & incident proofs", "textures/items/paper").button("\xA75Recovery & Diagnostics\n\xA78Fenced ops & machine diagnostics", "textures/items/recovery_compass_item").button("\xA7bMilestone Attestation Gateway\n\xA78Operator proof audit & BA sync", "textures/items/totem").button("\xA7bStructure Placement\n\xA78Arena, gazebo, hub, map & bounty board", "textures/items/compass_item").button("\xA77Close", "textures/ui/cancel").button("\xA7bTown & Civic Structures\n\xA78Mark town corners or register structures", "textures/items/compass_item").button("Get Admin Tool\nResume this menu after building", "textures/items/compass_item");
+      const form = new ActionFormData16().title("Bank \xB7 Administration").body("Operator tools. Changes here affect every player.").button("\xA7eDiagnostics & Status\n\xA77View health metrics & ledger stats", "textures/items/book_enchanted").button("\xA7bBank Setup & Commission\n\xA77Placement preview, register & commission", "textures/items/compass_item").button("\xA76Maintenance Mode\n\xA77Enable or disable transactions", "textures/items/redstone_dust").button("\xA7aAdjust Coins (Give / Take)\n\xA77Multiples of 10 with reserve sync", "textures/items/gold_ingot").button("\xA7cForeclose Market Stall\n\xA77Preview stock and seize stall", "textures/blocks/iron_bars").button("\xA7dAudit Log & Quarantines\n\xA77Review operations & incident proofs", "textures/items/paper").button("\xA75Recovery & Diagnostics\n\xA77Fenced ops & machine diagnostics", "textures/items/recovery_compass_item").button("\xA7bMilestone Attestation Gateway\n\xA77Operator proof audit & BA sync", "textures/items/totem").button("\xA7bStructure Placement\n\xA77Arena, gazebo, hub, map & bounty board", "textures/items/compass_item").button("\xA7bTown & Civic Structures\n\xA77Mark town corners or register structures", "textures/items/compass_item").button("Get Admin Tool\n\xA77Resume this menu after building", "textures/items/compass_item").button("Close");
       const response = await showAdminFormWithRetry(player, form);
-      if (!response || response.selection === void 0 || response.selection === 9) return;
+      if (!response || response.selection === void 0 || response.selection === 11) return;
       actionStarted = true;
       switch (response.selection) {
         case 0:
@@ -28236,10 +28450,10 @@ async function openAdminMenu(player, platform, resume = false) {
         case 8:
           page = "structures";
           break;
-        case 10:
+        case 9:
           page = "civic";
           break;
-        case 11:
+        case 10:
           issueAdminReopenTool(player);
           break;
         default:
@@ -28278,21 +28492,21 @@ async function handleDiagnosticsFlow(player, platform) {
 \xA77Active Stalls: \xA7f${diag.activeStalls}
 \xA77Active Lots: \xA7f${diag.activeLots}
 \xA77Quarantine Count: \xA7f${diag.quarantineCount} (\xA7e${diag.pendingQuarantineCount} pending\xA7f)
-\xA77Ledger Generation: \xA78${diag.currentGeneration}`;
-  const form = new MessageFormData16().title("\xA7eBank Diagnostics").body(body).button1("Back to Admin").button2("Close");
+\xA77Ledger Generation: \xA77${diag.currentGeneration}`;
+  const form = new MessageFormData17().title("Bank Diagnostics").body(body).button1("Back to Admin").button2("Close");
   const res = await form.show(player);
   return !res.canceled && res.selection === 0 ? "home" : void 0;
 }
 async function handleSetupFlow(player, platform) {
   const token2 = SessionManager.token(player), allowed = () => player.isValid && player.playerPermissionLevel === PlayerPermissionLevel21.Operator && SessionManager.isCurrent(player, token2);
   if (!allowed()) return;
-  const form = new ActionFormData15().title("\xA7bBank Setup & Commissioning").body("\xA7fSelect bank setup stage:").button("\xA7e1. Placement Preview\n\xA78Survey terrain & verify bounds", "textures/items/compass_item").button("\xA7b2. Register Manual Placement\n\xA78Record structure origin", "textures/items/sign").button("\xA7a3. Commission Bank\n\xA78Confirm external claim & activate", "textures/items/emerald").button("Finish Bank Setup\n40 bays \xB7 160 pairs \xB7 commission", "textures/blocks/chest_front").button("Link Counter & Shelf\nPlacement mode and numbered bay linking", "textures/items/sign").button("Staff Diamond Reserve\nRegister an empty protected staff chest", "textures/items/diamond").button("Launch Competitive Season\nPersistent rules \xB7 preview first full week").button("\xA77Back to Admin", "textures/ui/cancel").button("Close");
+  const form = new ActionFormData16().title("Bank Setup & Commissioning").body("\xA7fSelect bank setup stage:").button("\xA7e1. Placement Preview\n\xA77Survey terrain & verify bounds", "textures/items/compass_item").button("\xA7b2. Register Manual Placement\n\xA77Record structure origin", "textures/items/sign").button("\xA7a3. Commission Bank\n\xA77Confirm external claim & activate", "textures/items/emerald").button("Finish Bank Setup\n40 bays \xB7 160 pairs \xB7 commission", "textures/blocks/chest_front").button("Link Counter & Shelf\nPlacement mode and numbered bay linking", "textures/items/sign").button("Staff Diamond Reserve\nRegister an empty protected staff chest", "textures/items/diamond").button("Launch Competitive Season\nPersistent rules \xB7 preview first full week").button("\xA77Back to Admin", "textures/ui/cancel").button("Close");
   const res = await form.show(player);
   if (res.canceled || res.selection === void 0 || !allowed()) return;
   if (res.selection === 7) return "home";
   if (res.selection === 8) return;
   if (res.selection === 0) {
-    const modal = new ModalFormData14().title("\xA7eBank Placement Preview").textField("Structure origin X (whole number; negatives allowed):", "0", { defaultValue: "0" }).textField("Structure origin Z (whole number; negatives allowed):", "0", { defaultValue: "0" }).submitButton("Calculate Bounds");
+    const modal = new ModalFormData14().title("Bank Placement Preview").textField("Structure origin X (whole number; negatives allowed):", "0", { defaultValue: "0" }).textField("Structure origin Z (whole number; negatives allowed):", "0", { defaultValue: "0" }).submitButton("Calculate Bounds");
     const mRes = await modal.show(player);
     if (mRes.canceled || !mRes.formValues) return "setup";
     const vX = validateCoordinateText(String(mRes.formValues[0]), -3e7, 3e7, "Origin X");
@@ -28315,7 +28529,7 @@ async function handleSetupFlow(player, platform) {
       player.sendMessage("\xA7ePrepare the footprint and verify aboveground clearance, or choose another location, then run Placement Preview again. No blocks were changed.");
       return "setup";
     }
-    const confirm = new MessageFormData16().title("\xA7eConfirm Bank Placement").body(
+    const confirm = new MessageFormData17().title("Confirm Bank Placement").body(
       `\xA77Summary:
 ${preview.summary}
 
@@ -28335,7 +28549,7 @@ ${preview.summary}
       player.sendMessage(`\xA7cPlacement error: ${reason}`);
     }
   } else if (res.selection === 1) {
-    const modal = new ModalFormData14().title("\xA7bRegister Bank Placement").textField("Structure origin X (same as structure load; unrotated):", "0", { defaultValue: "0" }).textField("Structure origin Y (the Y used in structure load):", "4", { defaultValue: "4" }).textField("Structure origin Z (same as structure load; unrotated):", "0", { defaultValue: "0" }).submitButton("Register Bank Coordinates");
+    const modal = new ModalFormData14().title("Register Bank Placement").textField("Structure origin X (same as structure load; unrotated):", "0", { defaultValue: "0" }).textField("Structure origin Y (the Y used in structure load):", "4", { defaultValue: "4" }).textField("Structure origin Z (same as structure load; unrotated):", "0", { defaultValue: "0" }).submitButton("Register Bank Coordinates");
     const mRes = await modal.show(player);
     if (mRes.canceled || !mRes.formValues) return "setup";
     const vX = validateCoordinateText(String(mRes.formValues[0]), -3e7, 3e7, "Origin X");
@@ -28366,7 +28580,7 @@ ${preview.summary}
     await openFinishBankSetup(player, platform);
     return;
   } else if (res.selection === 2) {
-    const confirm = new MessageFormData16().title("\xA7aCommission Central Bank").body(
+    const confirm = new MessageFormData17().title("Commission Central Bank").body(
       `\xA7eCommissioning Checklist:
 
 \xA771. Administrative claim established via Land Claim addon
@@ -28395,9 +28609,9 @@ ${preview.summary}
 async function handleMaintenanceFlow(player, platform) {
   const token2 = SessionManager.token(player), allowed = () => player.isValid && player.playerPermissionLevel === PlayerPermissionLevel21.Operator && SessionManager.isCurrent(player, token2);
   if (!allowed()) return;
-  const current = platform.bank.isMaintenance();
-  const modal = new ModalFormData14().title("\xA76Central Bank Maintenance").toggle("Enable Maintenance Mode (Pauses financial & market transactions)", {
-    defaultValue: current
+  const current2 = platform.bank.isMaintenance();
+  const modal = new ModalFormData14().title("Central Bank Maintenance").toggle("Enable Maintenance Mode (Pauses financial & market transactions)", {
+    defaultValue: current2
   }).submitButton("Update Maintenance Status");
   const res = await modal.show(player);
   if (res.canceled || !res.formValues) return;
@@ -28412,7 +28626,7 @@ async function handleMaintenanceFlow(player, platform) {
 async function handleGiveTakeFlow(player, platform) {
   const token2 = SessionManager.token(player), allowed = () => player.isValid && player.playerPermissionLevel === PlayerPermissionLevel21.Operator && SessionManager.isCurrent(player, token2);
   if (!allowed()) return;
-  const modal = new ModalFormData14().title("\xA7aAdjust Coin Balance").dropdown("Action:", ["Give Coins (Issuance)", "Take Coins (Redemption)"], {
+  const modal = new ModalFormData14().title("Adjust Coin Balance").dropdown("Action:", ["Give Coins (Issuance)", "Take Coins (Redemption)"], {
     defaultValueIndex: 0
   }).textField("Target Account ID:", "e.g. account_uuid").textField("Coin Amount (Must be multiple of 10):", "10", { defaultValue: "10" }).textField("Reason / Reference:", "Administrative adjustment", {
     defaultValue: "Operator audit adjustment"
@@ -28438,11 +28652,11 @@ async function handleGiveTakeFlow(player, platform) {
   }
   const amount = validatedAmount.value;
   const reserveChange = amount / 10;
-  const confirm = new MessageFormData16().title(`\xA7aConfirm ${action} Operation`).body(
+  const confirm = new MessageFormData17().title(`Confirm ${action} Operation`).body(
     `\xA7eOperation Details:
 
 \xA77Action: \xA7f${action}
-\xA77Target Account: \xA78${targetAccountId}
+\xA77Target Account: \xA77${targetAccountId}
 \xA77Coin Amount: \xA76${amount} coins
 ` + (action === "TAKE" ? `\xA77Deductions use available coins first, then pending earnings.
 ` : "") + `\xA77Reserve Diamond Adjustment: \xA7b${action === "GIVE" ? "+" : "-"}${reserveChange} diamonds
@@ -28467,7 +28681,7 @@ async function handleGiveTakeFlow(player, platform) {
 async function handleForeclosureFlow(player, platform) {
   const token2 = SessionManager.token(player), allowed = () => player.isValid && player.playerPermissionLevel === PlayerPermissionLevel21.Operator && SessionManager.isCurrent(player, token2);
   if (!allowed()) return;
-  const modal = new ModalFormData14().title("\xA7cForeclose Market Stall").textField("Stall ID to foreclose:", "e.g. stall_01").textField("Reason for foreclosure:", "Abandoned stall", { defaultValue: "Stall abandoned" }).submitButton("Preview Foreclosure");
+  const modal = new ModalFormData14().title("Foreclose Market Stall").textField("Stall ID to foreclose:", "e.g. stall_01").textField("Reason for foreclosure:", "Abandoned stall", { defaultValue: "Stall abandoned" }).submitButton("Preview Foreclosure");
   const res = await modal.show(player);
   if (res.canceled || !res.formValues) return;
   const stallId = String(res.formValues[0] ?? "").trim();
@@ -28484,7 +28698,7 @@ async function handleForeclosureFlow(player, platform) {
   }
   const ownerAccount = platform.engine.getAccount(stall.ownerAccountId);
   const activeLots = stall.lotIds.length;
-  const confirm = new MessageFormData16().title("\xA7cConfirm Stall Foreclosure").body(
+  const confirm = new MessageFormData17().title("Confirm Stall Foreclosure").body(
     `\xA7c\u26A0 Foreclosure Preview:
 
 \xA77Stall ID: \xA7f${stall.stallId}
@@ -28515,7 +28729,7 @@ async function handleForeclosureFlow(player, platform) {
 }
 async function handleAuditQuarantineFlow(player, platform) {
   if (!player.isValid) return;
-  const form = new ActionFormData15().title("\xA7dAudit Log & Quarantines").body("\xA7fSelect audit function:").button("\xA7eRecent Operations Log\n\xA78Inspect last 20 ledger operations", "textures/items/book_written").button("\xA7dQuarantined Incidents\n\xA78Review and resolve quarantined goods", "textures/items/chest").button("\xA77Back to Admin", "textures/ui/cancel");
+  const form = new ActionFormData16().title("Audit Log & Quarantines").body("\xA7fSelect audit function:").button("\xA7eRecent Operations Log\n\xA77Inspect last 20 ledger operations", "textures/items/book_written").button("\xA7dQuarantined Incidents\n\xA77Review and resolve quarantined goods", "textures/blocks/chest_front").button("\xA77Back to Admin", "textures/ui/cancel");
   const res = await form.show(player);
   if (res.canceled || res.selection === void 0 || !player.isValid || player.playerPermissionLevel !== PlayerPermissionLevel21.Operator) return;
   if (res.selection === 2) return "home";
@@ -28526,11 +28740,11 @@ async function handleAuditQuarantineFlow(player, platform) {
 `;
     for (const op2 of ops) {
       logText += `\xA77[${new Date(op2.timestamp).toLocaleTimeString()}] \xA7e${op2.type} \xA7f(${op2.status})
- \xA77Actor: \xA78${op2.initiatorAccountId} \xA77| Op: \xA78${op2.opId}
+ \xA77Actor: \xA77${op2.initiatorAccountId} \xA77| Op: \xA77${op2.opId}
 ` + (op2.failureReason ? ` \xA7cError: ${op2.failureReason}
 ` : "");
     }
-    const logForm = new MessageFormData16().title("\xA7eAudit Operations Log").body(logText).button1("Back").button2("Close");
+    const logForm = new MessageFormData17().title("Audit Operations Log").body(logText).button1("Back").button2("Close");
     const lRes = await logForm.show(player);
     return !lRes.canceled && lRes.selection === 0 ? "audit" : void 0;
   } else if (res.selection === 1) {
@@ -28542,17 +28756,17 @@ async function handleAuditQuarantineFlow(player, platform) {
       }
     }
     if (pendingIncidents.length === 0) {
-      const emptyForm = new MessageFormData16().title("\xA7dQuarantine Review").body("\xA7aNo blocked incidents need manual review. Check diagnostics for other pending recovery entries.").button1("Back").button2("Close");
+      const emptyForm = new MessageFormData17().title("Quarantine Review").body("\xA7aNo blocked incidents need manual review. Check diagnostics for other pending recovery entries.").button1("Back").button2("Close");
       const eRes = await emptyForm.show(player);
       return !eRes.canceled && eRes.selection === 0 ? "audit" : void 0;
     }
-    const qForm = new ActionFormData15().title("\xA7dPending Quarantined Incidents").body(`\xA7eFound ${pendingIncidents.length} pending incident(s):
+    const qForm = new ActionFormData16().title("Pending Quarantined Incidents").body(`\xA7eFound ${pendingIncidents.length} pending incident(s):
 Select an incident to review proof:`);
     for (const q of pendingIncidents) {
       qForm.button(
         `\xA7f${q.itemPreview.typeId} x${q.count}
 \xA77Owner: ${q.ownerAccountId}`,
-        "textures/items/chest"
+        "textures/blocks/chest_front"
       );
     }
     const qRes = await qForm.show(player);
@@ -28565,10 +28779,10 @@ Select an incident to review proof:`);
 }
 
 // src/gameplay/civic_guard.ts
-import { world as world34, system as system24 } from "@minecraft/server";
+import { world as world33, system as system23 } from "@minecraft/server";
 
 // src/gameplay/bank_entry.ts
-import { world as world33, system as system23 } from "@minecraft/server";
+import { world as world32, system as system22 } from "@minecraft/server";
 var CIVIC_ENTRY_SOUND = { id: "note.bell", pitch: 1.15, volume: 0.45 };
 var CIVIC_EXIT_SOUND = { id: "note.bell", pitch: 0.8, volume: 0.45 };
 var BankEntryTracker = class {
@@ -28604,11 +28818,11 @@ function installBankWelcome(platform) {
   if (installed8) return;
   installed8 = true;
   const tracker = new BankEntryTracker();
-  system23.runInterval(() => {
+  system22.runInterval(() => {
     try {
       const state2 = platform.bank.getState();
       const bank = state2?.structureHash === BANK_LAYOUT.structureHash ? state2 : void 0;
-      const players = world33.getAllPlayers().filter((p) => p?.isValid);
+      const players = world32.getAllPlayers().filter((p) => p?.isValid);
       tracker.retain(new Set(players.map((p) => p.id)));
       for (const player of players) {
         if (!player.isValid) continue;
@@ -28628,7 +28842,7 @@ function installBankWelcome(platform) {
   }, 5);
 }
 async function showBankWelcome(player, direction = "entry") {
-  showScreenNotice(player, direction === "exit" ? "\xA7eLeaving Central Bank \xA77\u2014 thanks for visiting.\xA7r" : "\xA76Central Bank \xA7f\u2014 Tellers ahead\n\xA7fMarket left \u2022 Wealth right \u2022 Requests by counter\xA7r");
+  showScreenNotice(player, direction === "exit" ? "\xA7eLeaving Central Bank \xA77\u2014 thanks for visiting.\xA7r" : "\xA76Central Bank \xA7f\u2014 Tellers ahead\n\xA7fMarket left \u2022 Wealth right \u2022 Requests by counter\xA7r", 80, { priority: "direction" });
 }
 
 // src/gameplay/civic_guard.ts
@@ -28657,8 +28871,8 @@ function installCivicGuard(allowedArenaAttack) {
     } catch {
     }
   };
-  world34.afterEvents.entitySpawn.subscribe((event) => removeHostile(event.entity));
-  world34.beforeEvents.entityHurt.subscribe((event) => {
+  world33.afterEvents.entitySpawn.subscribe((event) => removeHostile(event.entity));
+  world33.beforeEvents.entityHurt.subscribe((event) => {
     try {
       const victim = event.hurtEntity, source = event.damageSource.damagingEntity;
       if (civicDamageDenied(civicZones(), victim, source, source ? allowedArenaAttack(source, victim) : false)) event.cancel = true;
@@ -28666,38 +28880,38 @@ function installCivicGuard(allowedArenaAttack) {
       event.cancel = true;
     }
   });
-  system24.runInterval(() => {
+  system23.runInterval(() => {
     try {
       for (const z of civicZones()) {
-        const dimension = world34.getDimension(z.dimension), volume = { x: z.max.x - z.min.x + 1, y: z.max.y - z.min.y + 1, z: z.max.z - z.min.z + 1 };
+        const dimension = world33.getDimension(z.dimension), volume = { x: z.max.x - z.min.x + 1, y: z.max.y - z.min.y + 1, z: z.max.z - z.min.z + 1 };
         for (const families of [["monster"], ["pntmc", "mob"]]) for (const e of dimension.getEntities({ location: z.min, volume, families })) removeHostile(e);
       }
     } catch (error) {
       console.warn(`[CIVIC_GUARD] ${String(error)}`);
     }
-  }, 1);
-  system24.runInterval(() => {
+  }, 5);
+  system23.runInterval(() => {
     try {
       broadcastCivicZones();
     } catch (error) {
       console.warn(`[CIVIC_CLAIMS] ${String(error)}`);
     }
   }, 200);
-  system24.runInterval(() => {
+  system23.runInterval(() => {
     try {
-      const zones = civicZones(), players = world34.getAllPlayers().filter((p) => p?.isValid), live = new Set(players.map((p) => p.id));
+      const zones = civicZones(), players = world33.getAllPlayers().filter((p) => p?.isValid), live = new Set(players.map((p) => p.id));
       for (const id2 of known.keys()) if (!live.has(id2)) known.delete(id2);
       for (const key4 of noticeCooldown.keys()) if (!live.has(key4.split("|")[0])) noticeCooldown.delete(key4);
       for (const p of players) {
-        const current = new Set(zones.filter((z) => contains(z, p.dimension.id, p.location)).map((z) => z.id)), previous = known.get(p.id);
-        known.set(p.id, current);
+        const current2 = new Set(zones.filter((z) => contains(z, p.dimension.id, p.location)).map((z) => z.id)), previous = known.get(p.id);
+        known.set(p.id, current2);
         if (!previous) continue;
-        const changes = zones.filter((z) => current.has(z.id) !== previous.has(z.id));
+        const changes = zones.filter((z) => current2.has(z.id) !== previous.has(z.id));
         if (!changes.length) continue;
         const messages = [];
         let direction = "exit";
         for (const z of changes) {
-          const enter = current.has(z.id), key4 = `${p.id}|${z.id}|${enter}`;
+          const enter = current2.has(z.id), key4 = `${p.id}|${z.id}|${enter}`;
           if ((noticeCooldown.get(key4) ?? 0) > Date.now()) continue;
           noticeCooldown.set(key4, Date.now() + 5e3);
           if (enter) direction = "entry";
@@ -28709,7 +28923,7 @@ function installCivicGuard(allowedArenaAttack) {
           p.playSound(sound.id, { pitch: sound.pitch, volume: sound.volume });
         } catch {
         }
-        showScreenNotice(p, messages.join("\n") + "\xA7r");
+        showScreenNotice(p, messages.join("\n") + "\xA7r", 60, { priority: "event" });
       }
     } catch (error) {
       console.warn(`[CIVIC_NOTICE] ${String(error)}`);
@@ -28718,7 +28932,7 @@ function installCivicGuard(allowedArenaAttack) {
 }
 
 // src/gameplay/bank_teller_labels.ts
-import { world as world35, system as system25, TextPrimitive as TextPrimitive2 } from "@minecraft/server";
+import { world as world34, system as system24, TextPrimitive as TextPrimitive2 } from "@minecraft/server";
 
 // src/gameplay/bank_label_visibility.ts
 import { PlayerPermissionLevel as PlayerPermissionLevel22 } from "@minecraft/server";
@@ -28842,7 +29056,7 @@ var BankTellerLabelController = class {
       this.clear();
       return;
     }
-    const dimension = world35.getDimension(bank.dimension), live = /* @__PURE__ */ new Set();
+    const dimension = world34.getDimension(bank.dimension), live = /* @__PURE__ */ new Set();
     for (const teller of dimension.getEntities({ type: "economy:teller", tags: ["economy:bank"] })) {
       if (!teller.isValid || !platform.bank.isTeller(teller)) continue;
       const location2 = { dimension, x: teller.location.x, y: teller.location.y + 2.3, z: teller.location.z };
@@ -28863,7 +29077,7 @@ var BankTellerLabelController = class {
         shape.color = { red: 0.4, green: 1, blue: 1, alpha: 1 };
         shape.scale = 0.65;
         shape.backgroundColorOverride = { red: 0, green: 0, blue: 0, alpha: 0 };
-        world35.primitiveShapesManager.addText(shape, dimension);
+        world34.primitiveShapesManager.addText(shape, dimension);
         this.shapes.set(teller.id, shape);
       } else shape.visibleTo = local;
     }
@@ -28881,9 +29095,9 @@ function installBankTellerLabels(platform) {
   if (installed10) return;
   installed10 = true;
   const controller = new BankTellerLabelController();
-  system25.runInterval(() => {
+  system24.runInterval(() => {
     try {
-      controller.refresh(platform, world35.getAllPlayers());
+      controller.refresh(platform, world34.getAllPlayers());
     } catch (error) {
       controller.clear();
       console.warn(`[BANK_TELLER_LABELS] ${String(error)}`);
@@ -28891,51 +29105,13 @@ function installBankTellerLabels(platform) {
   }, 20);
 }
 
-// src/gameplay/item_presentation.ts
-var ITEM_ICONS = {
-  apple: "textures/items/apple",
-  carrot: "textures/items/carrot",
-  potato: "textures/items/potato",
-  diamond: "textures/items/diamond",
-  emerald: "textures/items/emerald",
-  iron_ingot: "textures/items/iron_ingot",
-  gold_ingot: "textures/items/gold_ingot",
-  coal: "textures/items/coal",
-  stick: "textures/items/stick",
-  paper: "textures/items/paper",
-  book: "textures/items/book_normal",
-  bow: "textures/items/bow_standby",
-  arrow: "textures/items/arrow",
-  cobblestone: "textures/blocks/cobblestone",
-  stone: "textures/blocks/stone",
-  dirt: "textures/blocks/dirt",
-  oak_log: "textures/blocks/log_oak",
-  oak_planks: "textures/blocks/planks_oak",
-  sand: "textures/blocks/sand",
-  gravel: "textures/blocks/gravel",
-  glass: "textures/blocks/glass"
-};
-function friendlyItemName(id2) {
-  return id2.replace(/^[^:]+:/, "").replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-}
-function itemIcon(id2) {
-  return ITEM_ICONS[id2.replace(/^minecraft:/, "")] ?? "textures/items/book_normal";
-}
-function searchItemCatalog(ids, query) {
-  const normalize = (text) => text.toLowerCase().replace(/^minecraft:/, "").replace(/[_\s-]+/g, " ").trim();
-  const wanted = normalize(query);
-  if (!wanted || wanted.length > 80) return [];
-  const exact = ids.filter((id2) => normalize(id2) === wanted);
-  if (exact.length) return exact;
-  const terms = wanted.split(" ");
-  return ids.filter((id2) => {
-    const words = normalize(id2).split(" ");
-    return terms.every((term) => words.includes(term));
-  });
+// src/gameplay/request_activity.ts
+function isRequestActive(job, now2) {
+  return job.status === "OPEN" && now2 < job.expiresAt;
 }
 
 // src/gameplay/bank_wall_screens.ts
-import { world as world36, system as system26, TextPrimitive as TextPrimitive3 } from "@minecraft/server";
+import { world as world35, system as system25, TextPrimitive as TextPrimitive3 } from "@minecraft/server";
 
 // src/runtime/bank_screens_layout.ts
 var BANK_SCREENS = [
@@ -29107,7 +29283,7 @@ var BANK_FACADE_CLEANUP = [
 ];
 
 // src/gameplay/leaderboard_ui.ts
-import { ActionFormData as ActionFormData16 } from "@minecraft/server-ui";
+import { ActionFormData as ActionFormData17 } from "@minecraft/server-ui";
 var cachedLeaderboard;
 var cachedLedger;
 var CACHE_TTL_MS = 15e3;
@@ -29183,7 +29359,7 @@ async function openTerminalLeaderboard(player, platform, page = 0) {
 
 `;
       } else {
-        personalStatus = "\xA77Your Wealth: \xA78(No registered account)\n\n";
+        personalStatus = "\xA77Your Wealth: \xA77(No registered account)\n\n";
       }
       let bodyText = `\xA7eCentral Bank Wealth Registry
 \xA77Ranked by total wealth: available + pending earnings + request holds.
@@ -29192,7 +29368,7 @@ async function openTerminalLeaderboard(player, platform, page = 0) {
 \xA77Page: \xA7f${currentPage + 1} / ${totalPages}
 
 ` + personalStatus + `\xA7fServer Accounts (select an account for details):`;
-      const form = new ActionFormData16().title("\xA76SMP Wealth Registry").body(bodyText);
+      const form = new ActionFormData17().title("SMP Wealth Registry").body(bodyText);
       for (const e of pageEntries) {
         form.button(
           `#${e.rank} \xA7f${e.displayName}
@@ -29205,14 +29381,14 @@ async function openTerminalLeaderboard(player, platform, page = 0) {
       let nextIndex = -1;
       if (currentPage > 0) {
         prevIndex = buttonIndex++;
-        form.button("\xA7b\xAB Previous Page", "textures/ui/left_arrow");
+        form.button("\xA7b\xAB Previous Page", "textures/ui/arrow_left");
       }
       if (currentPage < totalPages - 1) {
         nextIndex = buttonIndex++;
-        form.button("\xA7bNext Page \xBB", "textures/ui/right_arrow");
+        form.button("\xA7bNext Page \xBB", "textures/ui/arrow_right");
       }
       const closeIndex = buttonIndex++;
-      form.button("\xA7cClose", "textures/ui/cancel");
+      form.button("Close", "textures/ui/cancel");
       const res = await form.show(player);
       if (res.canceled || res.selection === void 0) return;
       if (res.selection === closeIndex) {
@@ -29231,7 +29407,7 @@ async function openTerminalLeaderboard(player, platform, page = 0) {
       const freshData = getRankedLeaderboard(platform, true);
       const freshEntry = freshData.entries.find((e) => e.accountId === selected.accountId);
       if (!freshEntry) {
-        const notFoundForm = new ActionFormData16().title("\xA76Account Details").body(`\xA7cAccount for "\xA7f${selected.displayName}\xA7c" is no longer available in the registry.`).button("\xA7b\xAB Back to Registry", "textures/ui/left_arrow").button("\xA7cClose", "textures/ui/cancel");
+        const notFoundForm = new ActionFormData17().title("Account Details").body(`\xA7cAccount for "\xA7f${selected.displayName}\xA7c" is no longer available in the registry.`).button("\xA7b\xAB Back to Registry", "textures/ui/arrow_left").button("Close", "textures/ui/cancel");
         const nfRes = await notFoundForm.show(player);
         if (nfRes.canceled || nfRes.selection !== 0) return;
         continue;
@@ -29248,7 +29424,7 @@ async function openTerminalLeaderboard(player, platform, page = 0) {
 \xA77Circulating Supply: \xA76${freshData.totalCoins.toLocaleString()} coins
 \xA77Reserve Diamonds: \xA7b${freshData.totalDiamonds.toLocaleString()} diamonds
 \xA77Active Market Lots: \xA7f${freshData.activeLotsCount}`;
-      const detailForm = new ActionFormData16().title("\xA76Account Details").body(detailBody).button("\xA7b\xAB Back to Registry", "textures/ui/left_arrow").button("\xA7cClose", "textures/ui/cancel");
+      const detailForm = new ActionFormData17().title("Account Details").body(detailBody).button("\xA7b\xAB Back to Registry", "textures/ui/arrow_left").button("Close", "textures/ui/cancel");
       const detailRes = await detailForm.show(player);
       if (detailRes.canceled || detailRes.selection !== 0) return;
     }
@@ -29305,7 +29481,7 @@ async function openMarketBoardDirectory(player, platform, initialPage = 0) {
 \xA77Page: \xA7f${currentPage + 1} / ${totalPages}
 
 Browse stalls to view listed goods or check the daily Crown Auction:`;
-      const form = new ActionFormData16().title("\xA76Market Stall Directory").body(body);
+      const form = new ActionFormData17().title("Market Stall Directory").body(body);
       for (let i = 0; i < pageStalls.length; i++) {
         const stall = pageStalls[i];
         const owner = ledger.accounts.get(stall.ownerAccountId)?.displayName ?? "Merchant";
@@ -29319,16 +29495,16 @@ Browse stalls to view listed goods or check the daily Crown Auction:`;
       let nextIndex = -1;
       if (currentPage > 0) {
         prevIndex = btnIndex++;
-        form.button("\xA7b\xAB Previous Page", "textures/ui/left_arrow");
+        form.button("\xA7b\xAB Previous Page", "textures/ui/arrow_left");
       }
       if (currentPage < totalPages - 1) {
         nextIndex = btnIndex++;
-        form.button("\xA7bNext Page \xBB", "textures/ui/right_arrow");
+        form.button("\xA7bNext Page \xBB", "textures/ui/arrow_right");
       }
       const auctionIndex = btnIndex++;
       form.button("\xA76Browse Crown Auction", "textures/ui/icon_recipe_nature");
       const closeIndex = btnIndex++;
-      form.button("\xA7cClose", "textures/ui/cancel");
+      form.button("Close", "textures/ui/cancel");
       const res = await form.show(player);
       if (res.canceled || res.selection === void 0) return;
       if (!revalidateDirectoryContext(player, platform, boundAccountId)) return;
@@ -29384,7 +29560,7 @@ ${loc}
 
 `;
   if (lots.length === 0) {
-    body += `\xA78(No items currently listed for sale)`;
+    body += `\xA77(No items currently listed for sale)`;
   } else {
     body += `\xA7fCurrent Lots for Sale:
 `;
@@ -29394,7 +29570,7 @@ ${loc}
 `;
     }
   }
-  const form = new ActionFormData16().title(`\xA76${currentStall.displayName}`).body(body).button("\xA7a\xAB Back to Directory", "textures/ui/left_arrow").button("\xA7cClose", "textures/ui/cancel");
+  const form = new ActionFormData17().title(`${currentStall.displayName}`).body(body).button("\xA7a\xAB Back to Directory", "textures/ui/arrow_left").button("Close", "textures/ui/cancel");
   const res = await form.show(player);
   if (res.canceled || res.selection === void 0 || res.selection === 1) {
     return "close";
@@ -29410,11 +29586,11 @@ var clean4 = (value, max = 30) => String(value ?? "").replace(/§./g, "").replac
 function wallScreenText(platform, now2 = Date.now()) {
   const lots = [...platform.engine.getLedger().lots.values()].filter((lot) => lot.status === "ACTIVE");
   const ranking = getRankedLeaderboard(platform);
-  const requests = (platform.requests?.all() ?? []).filter((job) => job.status === "OPEN");
+  const requests = (platform.requests?.all() ?? []).filter((job) => isRequestActive(job, now2));
   const screens = {
-    market: [`${BOARD_ICONS.market} MARKET DIRECTORY`, `${lots.length} active listings`, ...lots.slice(0, 4).map((lot) => `${clean4(lot.itemPreview.nameTag || friendlyItemName(lot.itemPreview.typeId), 22)}  ${lot.priceCoins} coins`), ...lots.length ? [] : ["No listings yet"], "Tap screen to browse"].join("\n"),
-    wealth: [`${BOARD_ICONS.wealth} WEALTH RANKINGS`, ...ranking.entries.slice(0, 5).map((entry) => `${entry.rank}. ${clean4(entry.displayName, 20)}  ${entry.coins.toLocaleString()}`), ...ranking.entries.length ? [] : ["No ranked accounts yet"], "Tap screen for full rankings"].join("\n"),
-    requests: [`${BOARD_ICONS.requests} ITEM REQUESTS`, `${requests.length} open requests`, ...requests.slice(0, 1).map((job) => `${clean4(friendlyItemName(job.item.typeId), 18)} x${job.item.count}  ${job.reward} coins`), ...requests.length ? [] : ["No open requests yet"], "Tap screen to browse or post"].join("\n")
+    market: [`${BOARD_ICONS.market} MARKET DIRECTORY`, `${lots.length} active listings`, ...lots.slice(0, 4).map((lot) => `${clean4(lot.itemPreview.nameTag || friendlyItemName(lot.itemPreview.typeId), 22)}  ${lot.priceCoins} coins`), ...lots.length ? [] : ["No listings yet"], "Use the screen to browse"].join("\n"),
+    wealth: [`${BOARD_ICONS.wealth} WEALTH RANKINGS`, ...ranking.entries.slice(0, 5).map((entry) => `${entry.rank}. ${clean4(entry.displayName, 20)}  ${entry.coins.toLocaleString()}`), ...ranking.entries.length ? [] : ["No ranked accounts yet"], "Use the screen for full rankings"].join("\n"),
+    requests: [`${BOARD_ICONS.requests} ITEM REQUESTS`, `${requests.length} town request${requests.length === 1 ? "" : "s"}`, ...requests.slice(0, 1).map((job) => `${clean4(friendlyItemName(job.item.typeId), 18)} x${job.item.count}  ${job.reward} coins`), ...requests.length ? [] : ["No open requests yet"], "Use the screen to browse or post"].join("\n")
   };
   if (Math.floor(now2 / 1e4) % 2 === 1 && platform.engine.getLedger().publicHolds.has("competition:launch")) {
     const weekly = new WeeklyCompetition(new FinancialGateway(platform.engine)), result = weekly.latestResult();
@@ -29438,7 +29614,7 @@ function wallScreenText(platform, now2 = Date.now()) {
 var BankWallScreenController = class {
   shapes = /* @__PURE__ */ new Map();
   key = "";
-  content = "";
+  lastText;
   clear() {
     for (const shape of this.shapes.values()) try {
       shape.remove();
@@ -29446,7 +29622,7 @@ var BankWallScreenController = class {
     }
     this.shapes.clear();
     this.key = "";
-    this.content = "";
+    this.lastText = void 0;
   }
   refresh(platform, players) {
     const bank = platform.bank.getState();
@@ -29459,7 +29635,7 @@ var BankWallScreenController = class {
       this.clear();
       return;
     }
-    const key4 = JSON.stringify([bank.dimension, bank.origin]), texts = wallScreenText(platform), encoded = JSON.stringify(texts);
+    const key4 = JSON.stringify([bank.dimension, bank.origin]), texts = wallScreenText(platform);
     if (key4 !== this.key) this.clear();
     this.key = key4;
     for (const screen of BANK_SCREENS) {
@@ -29475,7 +29651,7 @@ var BankWallScreenController = class {
       }
       let shape = this.shapes.get(screen.id);
       if (!shape) {
-        const height = screen.height, location2 = { dimension: world36.getDimension(bank.dimension), x: bank.origin.x + screen.x + (screen.direction === "east" ? 0.08 : screen.direction === "west" ? 0.92 : screen.width / 2), y: bank.origin.y + screen.y + height / 2, z: bank.origin.z + screen.z + (screen.direction === "south" ? 0.08 : screen.width / 2) };
+        const height = screen.height, location2 = { dimension: world35.getDimension(bank.dimension), x: bank.origin.x + screen.x + (screen.direction === "east" ? 0.08 : screen.direction === "west" ? 0.92 : screen.width / 2), y: bank.origin.y + screen.y + height / 2, z: bank.origin.z + screen.z + (screen.direction === "south" ? 0.08 : screen.width / 2) };
         shape = new TextPrimitive3(location2, texts[screen.id]);
         shape.useRotation = true;
         shape.rotation = { x: 0, y: screen.direction === "east" ? 270 : screen.direction === "west" ? 90 : 180, z: 0 };
@@ -29488,12 +29664,12 @@ var BankWallScreenController = class {
         shape.visibleTo = [...localViewers];
         shape.scale = screen.id === "requests" ? 0.55 : 1;
         shape.lineGapHeight = 1;
-        world36.primitiveShapesManager.addText(shape, location2.dimension);
+        world35.primitiveShapesManager.addText(shape, location2.dimension);
         this.shapes.set(screen.id, shape);
-      } else if (this.content !== encoded) shape.setText(texts[screen.id]);
+      } else if (this.lastText?.[screen.id] !== texts[screen.id]) shape.setText(texts[screen.id]);
       shape.visibleTo = [...localViewers];
     }
-    this.content = encoded;
+    this.lastText = texts;
   }
 };
 var installed11 = false;
@@ -29501,14 +29677,88 @@ function installBankWallScreens(platform) {
   if (installed11) return;
   installed11 = true;
   const controller = new BankWallScreenController();
-  system26.runInterval(() => {
+  system25.runInterval(() => {
     try {
-      controller.refresh(platform, world36.getAllPlayers());
+      controller.refresh(platform, world35.getAllPlayers());
     } catch (error) {
       controller.clear();
       console.warn(`[BANK_SCREENS] ${String(error)}`);
     }
   }, 40);
+}
+
+// src/runtime/structure_signs.ts
+import { BlockVolume, SignSide, system as system26, world as world36 } from "@minecraft/server";
+var BANK_SIGN_REMOVALS = [
+  // Former ATM/Tickets wall, now the Item Requests screen (often already screen tiles).
+  { x: 4, y: 3, z: 15, texts: [["ATM"], ["Item", "Requests"]] },
+  { x: 7, y: 3, z: 15, texts: [["Tickets"], ["Item", "Requests"]] },
+  { x: 9, y: 3, z: 11, texts: [["ATM&Tickets", "machine"], ["Item", "Requests"]] },
+  // Front-entrance "ATM" signs; also on the facade-cleanup list for upgraded banks.
+  { x: 12, y: 3, z: 28, texts: [["ATM"], ["Bank", "Tellers"]] },
+  { x: 22, y: 3, z: 28, texts: [["ATM"], ["Bank", "Tellers"]] },
+  // Upstairs office sign with a real-looking player name.
+  { x: 16, y: 15, z: 15, texts: [["CEO", "Mr. steve2443"], ["CEO", "Office"]] }
+];
+var NETHER_HUB_SIGN_TEXTS = [[], ["Nether", "Portals"]];
+function signLines(text) {
+  return String(text ?? "").split("\n").map((line) => line.trim()).filter(Boolean);
+}
+var same2 = (a, b) => a.length === b.length && a.every((line, i) => line === b[i]);
+function removeSign(block, texts) {
+  if (!block) return "skipped";
+  if (block.typeId === "minecraft:air") return "already";
+  if (!/sign$/.test(block.typeId)) return "skipped";
+  const sign = block.getComponent("minecraft:sign");
+  if (!sign) return "skipped";
+  const front = signLines(sign.getText(SignSide.Front)), back = signLines(sign.getText(SignSide.Back));
+  if (back.length || !texts.some((text) => same2(front, text))) return "skipped";
+  block.setType("minecraft:air");
+  return "removed";
+}
+function removeBankSigns(dimension, origin) {
+  const result = { removed: 0, already: 0, skipped: 0 };
+  for (const spec of BANK_SIGN_REMOVALS) {
+    let block;
+    try {
+      block = dimension.getBlock({ x: origin.x + spec.x, y: origin.y + spec.y, z: origin.z + spec.z });
+    } catch {
+      block = void 0;
+    }
+    result[removeSign(block, spec.texts)]++;
+  }
+  return result;
+}
+function removeNetherHubSign(dimension, zone2) {
+  const signs = [...dimension.getBlocks(new BlockVolume(zone2.min, zone2.max), { includeTypes: ["minecraft:wall_sign"] }, false).getBlockLocationIterator()];
+  if (signs.length === 0) return "already";
+  if (signs.length !== 1) return "skipped";
+  return removeSign(dimension.getBlock(signs[0]), NETHER_HUB_SIGN_TEXTS);
+}
+var installed12 = false;
+function installStructureSignCleanup() {
+  if (installed12) return;
+  installed12 = true;
+  const settled = /* @__PURE__ */ new Set();
+  system26.runInterval(() => {
+    try {
+      for (const zone2 of civicZones()) {
+        if (zone2.kind !== "nether_hub" || settled.has(zone2.id)) continue;
+        const near = world36.getAllPlayers().some((p) => p.dimension.id === zone2.dimension && p.location.x >= zone2.min.x - 16 && p.location.x <= zone2.max.x + 16 && p.location.z >= zone2.min.z - 16 && p.location.z <= zone2.max.z + 16);
+        if (!near) continue;
+        let outcome;
+        try {
+          outcome = removeNetherHubSign(world36.getDimension(zone2.dimension), zone2);
+        } catch {
+          continue;
+        }
+        settled.add(zone2.id);
+        if (outcome === "removed") console.warn(`[STRUCTURE_SIGNS] Removed Nether Portal Hub sign in ${zone2.id}`);
+      }
+    } catch (error) {
+      console.warn(`[STRUCTURE_SIGNS] ${String(error)}`);
+    }
+  }, 100);
 }
 
 // src/gameplay/financial_milestones.ts
@@ -29641,7 +29891,8 @@ function notifyMarketStorageFull(player, platform, accountId) {
 
 // src/gameplay/special_requests_ui.ts
 import { ItemStack as ItemStack9, ItemTypes } from "@minecraft/server";
-import { ActionFormData as ActionFormData17, MessageFormData as MessageFormData17, ModalFormData as ModalFormData15 } from "@minecraft/server-ui";
+import { ModalFormData as ModalFormData15 } from "@minecraft/server-ui";
+var AREA = "Item Requests";
 var itemName = friendlyItemName;
 var ordinaryCatalog;
 function catalog() {
@@ -29656,38 +29907,89 @@ function catalog() {
   }).sort((a, b) => itemName(a).localeCompare(itemName(b)));
   return ordinaryCatalog;
 }
+function requestStatusLabel(job, own) {
+  switch (job.status) {
+    case "OPEN":
+      return "Open";
+    case "DELIVERY_INTENT":
+      return "Delivering\u2026";
+    case "COMPLETE":
+      return own ? "Delivered: collect it" : "Delivered";
+    case "COLLECTION_INTENT":
+      return "Collecting\u2026";
+    case "COLLECTED":
+      return "Collected";
+    case "CANCELLED":
+      return "Cancelled, refunded";
+    case "EXPIRED":
+      return "Expired, refunded";
+    case "HELD":
+      return "Held for operator review";
+  }
+}
+function timeLeft(expiresAt, now2) {
+  const ms = expiresAt - now2;
+  if (ms <= 0) return "Expired";
+  const h = Math.floor(ms / 36e5), d = Math.floor(h / 24);
+  return d ? `${d}d ${h % 24}h left` : h ? `${h}h left` : `${Math.max(1, Math.ceil(ms / 6e4))}m left`;
+}
+function requirements(item2) {
+  const lines = [];
+  if (item2.maxDamage !== void 0) lines.push(`Damage no worse than ${item2.maxDamage}`);
+  if (item2.enchantments && Object.keys(item2.enchantments).length)
+    lines.push("Exact enchantments: " + Object.entries(item2.enchantments).map(([k, v]) => `${friendlyItemName(k)} ${v}`).join(", "));
+  return lines;
+}
+function groupRequestExamples(examples) {
+  const seen = /* @__PURE__ */ new Set(), out = [];
+  for (const example of examples) {
+    const { typeId, maxDamage, enchantments } = example.spec;
+    const key4 = JSON.stringify([typeId, maxDamage ?? null, enchantments ? Object.entries(enchantments).sort() : null]);
+    if (!seen.has(key4)) {
+      seen.add(key4);
+      out.push(example);
+    }
+  }
+  return out;
+}
 async function selectItem(player, valid2) {
-  const source = await new ActionFormData17().title("Requested item").body("Choose an ordinary item, or use an item in your inventory as a requirements example. The example is not taken.").button("Search ordinary items", "textures/items/compass_item").button("Use an inventory example").show(player);
-  if (source.canceled || source.selection === void 0 || !valid2()) return;
-  if (source.selection === 0) {
+  const source = await showMenu(player, {
+    area: AREA,
+    screen: "Choose item",
+    body: ["Search for an item, or use one you carry as an example. The example is not taken."],
+    buttons: [{ id: "search", label: "Search items", role: "primary", icon: "textures/items/compass_item" }, { id: "example", label: "Use an inventory example" }]
+  });
+  if (source.kind !== "selected" || source.id === "exit" || !valid2()) return;
+  if (source.id === "search") {
     for (let attempt = 0; attempt < 20 && valid2(); attempt++) {
-      const search = await new ModalFormData15().title("Find an item").textField("Item name", "For example: oak log or cobblestone").show(player);
+      const search = await new ModalFormData15().title(menuTitle(AREA, "Find an item")).textField("Item name", "For example: oak log or cobblestone").show(player);
       if (search.canceled || !search.formValues || !valid2()) return;
       const query = String(search.formValues[0] ?? "").trim(), items = searchItemCatalog(catalog(), query);
       if (!query || query.length > 80) {
-        player.sendMessage("\xA7eEnter an item name of 1\u201380 characters.");
+        player.sendMessage("\xA7eEnter an item name of 1\u201380 characters.\xA7r");
         continue;
       }
       if (!items.length) {
-        player.sendMessage("\xA7eNo supported ordinary item matches that name. Try a singular item name, or use an inventory example.");
+        player.sendMessage("\xA7eNo item matches that name. Try the singular name, or use an inventory example.\xA7r");
         continue;
       }
-      if (items.length > 12) {
-        player.sendMessage(`\xA7e${items.length} items match. Add a material or item type to narrow your search.`);
+      if (items.length > 6) {
+        player.sendMessage(`\xA7e${items.length} items match. Add a material or type, e.g. "oak log".\xA7r`);
         continue;
       }
-      const picker = new ActionFormData17().title("Choose requested item").body(`Matches for \u201C${query}\u201D. Choose the exact item before setting quantity and reward.`);
-      items.forEach((id2) => picker.button(itemName(id2), itemIcon(id2)));
-      picker.button("Search again").button("Cancel");
-      const chosen = await picker.show(player);
-      if (chosen.canceled || chosen.selection === void 0 || !valid2()) return;
-      if (chosen.selection === items.length) continue;
-      if (chosen.selection < 0 || chosen.selection >= items.length) return;
-      return { typeId: items[chosen.selection], count: 1 };
+      const chosen = await showMenu(player, {
+        area: AREA,
+        screen: "Pick the item",
+        body: [`Matches for \u201C${query}\u201D.`],
+        buttons: [...items.map((id2) => ({ id: id2, label: itemName(id2), icon: itemIcon(id2) })), { id: "again", label: "Search again" }]
+      });
+      if (chosen.kind !== "selected" || chosen.id === "exit" || !valid2()) return;
+      if (chosen.id === "again") continue;
+      if (!items.includes(chosen.id)) return;
+      return { typeId: chosen.id, count: 1 };
     }
     return;
   }
-  if (source.selection !== 1) return;
   const inventory2 = player.getComponent("minecraft:inventory")?.container;
   if (!inventory2) throw Error("Your inventory is unavailable");
   const examples = [];
@@ -29702,14 +30004,33 @@ async function selectItem(player, valid2) {
       if (damage) spec.maxDamage = damage.damage;
       if (enchants) spec.enchantments = Object.fromEntries(enchants.getEnchantments().map((e) => [e.type.id.replace(/^minecraft:/, ""), e.level]));
     }
-    examples.push({ spec, label: `${itemName(item2.typeId)}${ordinary ? "" : ` \u2014 ${spec.maxDamage === void 0 ? "" : `damage \u2264${spec.maxDamage}; `}${JSON.stringify(spec.enchantments ?? {})}`}` });
+    examples.push({ spec, label: itemName(item2.typeId), detail: ordinary ? void 0 : requirements(spec).join(" \xB7 ") || void 0 });
   }
-  if (!examples.length) throw Error("Carry a matching ordinary item, tool or enchanted item whose requirements the server can read");
-  const form = new ActionFormData17().title("Inventory example").body("Special requests match the shown enchantments exactly and accept damage no worse than the example. Names and other hidden properties are not requested.");
-  examples.forEach((example) => form.button(example.label, itemIcon(example.spec.typeId)));
-  const response = await form.show(player);
-  if (response.canceled || response.selection === void 0 || !valid2()) return;
-  return examples[response.selection]?.spec;
+  if (!examples.length) throw Error("Carry an item, tool or enchanted item to use as an example");
+  const options = groupRequestExamples(examples);
+  let page = 0;
+  for (let step = 0; step < 50 && valid2(); step++) {
+    const view = paginate(options, page, 6);
+    page = view.page;
+    const response = await showMenu(player, {
+      area: AREA,
+      screen: "Inventory example",
+      pager: { page: view.page, pages: view.pages },
+      body: ["Requests match the shown enchantments exactly and accept damage no worse than the example."],
+      buttons: view.items.map((example) => ({ id: String(options.indexOf(example)), label: example.label, detail: example.detail, icon: itemIcon(example.spec.typeId) }))
+    });
+    if (response.kind !== "selected" || response.id === "exit" || !valid2()) return;
+    if (response.id === "previous") {
+      page--;
+      continue;
+    }
+    if (response.id === "next") {
+      page++;
+      continue;
+    }
+    return options[Number(response.id)]?.spec;
+  }
+  return;
 }
 async function openSpecialRequestsMenu(player, platform, anchor) {
   if (!player.isValid || !SessionManager.acquire(player, "special_requests")) return;
@@ -29723,80 +30044,114 @@ async function openSpecialRequestsMenu(player, platform, anchor) {
     if (!valid2()) return;
     const jobs = platform.requests, services = platform.services;
     if (!jobs || !services) throw Error("Item Requests are unavailable; ask an operator");
-    if (!services.binding(account2)?.requestTier) throw Error("Item Requests are not enabled. Visit a teller \u2192 Bank Card Services \u2192 Enable Item Requests (free).");
-    const selected = await new ActionFormData17().title("Item Requests").body("Fulfill the entire quantity at once. Rewards become pending earnings at the teller. Delivered items wait in the poster\u2019s own request chest. Open requests expire after three real days with a full refund.").button("Post an item request").button("Browse open requests").button("My requests and deliveries").show(player);
-    if (selected.canceled || selected.selection === void 0 || !valid2()) return;
-    if (selected.selection === 0) {
-      const item2 = await selectItem(player, valid2);
-      if (!item2 || !valid2()) return;
-      const values = await new ModalFormData15().title(`Request ${itemName(item2.typeId)}`).textField("Full quantity required", "For example: 64").textField("Reward in bank coins", "For example: 20").show(player);
-      if (values.canceled || !values.formValues || !valid2()) return;
-      const quantity = validateIntegerText(String(values.formValues[0] ?? ""), 1, 3456, "Quantity"), reward = validateIntegerText(String(values.formValues[1] ?? ""), 1, platform.engine.getConfig().maxBalanceCoins, "Reward");
-      if (!quantity.valid) throw Error(quantity.error);
-      if (!reward.valid) throw Error(reward.error);
-      item2.count = quantity.value;
-      const sequence2 = services.gateway.nextSequence(`requests_post:${account2}`);
-      const confirmation = await new MessageFormData17().title("Confirm Item Request").body(`${item2.count} \xD7 ${itemName(item2.typeId)}
-Reward: ${reward.value} coins, held from your available balance.
-${item2.maxDamage === void 0 ? "" : `Maximum damage: ${item2.maxDamage}
-`}${item2.enchantments ? `Exact enchantments: ${JSON.stringify(item2.enchantments)}
-` : ""}Expiry: three real days. Cancel before fulfillment for a full refund.`).button1("Post and hold reward").button2("Cancel").show(player);
-      if (confirmation.canceled || confirmation.selection !== 0 || !valid2()) return;
-      const posted = jobs.post(account2, item2, reward.value, sequence2, Date.now());
-      playTransactionSuccessFeedback(player, platform, { opId: `${posted.id}:posted`, accountId: account2 });
-      player.sendMessage("\xA7aItem Request posted. Its reward is held safely until fulfillment or refund.");
-      return;
-    }
-    if (selected.selection !== 1 && selected.selection !== 2) return;
-    const own = selected.selection === 2;
-    let page = 0;
-    for (let attempt = 0; attempt < 100 && valid2(); attempt++) {
-      const entries = jobs.all().filter((job2) => own ? job2.poster === account2 : job2.status === "OPEN" && Date.now() < job2.expiresAt && job2.poster !== account2);
-      page = Math.min(page, Math.max(0, Math.ceil(entries.length / 20) - 1));
-      const visible = entries.slice(page * 20, page * 20 + 20);
-      const form = new ActionFormData17().title(own ? "My requests and deliveries" : "Open Item Requests").body(entries.length ? `Page ${page + 1}/${Math.ceil(entries.length / 20)}` : "No matching requests.");
-      visible.forEach((job2) => form.button(`${job2.item.count} \xD7 ${itemName(job2.item.typeId)}
-${job2.reward} coins \xB7 ${job2.status}`, itemIcon(job2.item.typeId)));
-      form.button("Previous page").button("Next page");
-      const response = await form.show(player);
-      if (response.canceled || response.selection === void 0 || !valid2()) return;
-      if (response.selection === visible.length) {
-        page = Math.max(0, page - 1);
-        continue;
-      }
-      if (response.selection === visible.length + 1) {
-        page++;
-        continue;
-      }
-      const selectedJob = visible[response.selection];
-      if (!selectedJob) return;
-      const job = jobs.get(selectedJob.id), isOwner = job.poster === account2;
-      const action = job.status === "OPEN" ? isOwner ? "Cancel and refund" : "Deliver all items" : job.status === "COMPLETE" && isOwner ? "Collect entire delivery" : void 0;
-      if (!action) {
-        player.sendMessage(`\xA7eRequest status: ${job.status}.${job.status === "HELD" || job.status.endsWith("INTENT") ? " An operator must inspect this interrupted transfer." : ""}`);
+    const tier = services.binding(account2)?.requestTier;
+    if (!tier) throw Error("Item Requests are not enabled. Visit a teller \u2192 Bank Card Services \u2192 Enable Item Requests (free).");
+    const mine = () => jobs.all().filter((job) => job.poster === account2);
+    const openSlots = () => mine().filter((job) => ["OPEN", "DELIVERY_INTENT"].includes(job.status) || job.status === "HELD" && job.rewardState === "FUNDED").length;
+    for (let round = 0; round < 20 && valid2(); round++) {
+      const selected = await showMenu(player, {
+        area: AREA,
+        exit: "close",
+        body: ["Ask for items and pay a reward when someone delivers the full amount.", tone("muted", `Your open requests: ${openSlots()} of ${tier}`)],
+        buttons: [
+          { id: "post", label: "Post a request", role: "primary", icon: "textures/items/paper" },
+          { id: "browse", label: "Browse open requests", icon: "textures/items/book_normal" },
+          { id: "mine", label: "My requests", detail: `${mine().length} total`, icon: "textures/blocks/chest_front" }
+        ]
+      });
+      if (selected.kind !== "selected" || selected.id === "exit" || !valid2()) return;
+      if (selected.id === "post") {
+        if (openSlots() >= tier) {
+          throw Error(tier < 5 ? `You have ${tier} open request. Upgrade to 5 at a teller (Bank Card Services, 10 coins), or wait for one to finish.` : "You have 5 open requests, the maximum. Wait for one to be fulfilled, cancelled or expire.");
+        }
+        const item2 = await selectItem(player, valid2);
+        if (!item2 || !valid2()) return;
+        const values = await new ModalFormData15().title(menuTitle(AREA, `Request ${itemName(item2.typeId)}`)).textField("Full quantity required", "For example: 64").textField("Reward in bank coins", "For example: 20").show(player);
+        if (values.canceled || !values.formValues || !valid2()) return;
+        const quantity = validateIntegerText(String(values.formValues[0] ?? ""), 1, 3456, "Quantity"), reward = validateIntegerText(String(values.formValues[1] ?? ""), 1, platform.engine.getConfig().maxBalanceCoins, "Reward");
+        if (!quantity.valid) throw Error(quantity.error);
+        if (!reward.valid) throw Error(reward.error);
+        item2.count = quantity.value;
+        const sequence2 = services.gateway.nextSequence(`requests_post:${account2}`);
+        const confirmed = await showConfirm(player, { area: AREA, screen: "Confirm request", confirmLabel: `Post for ${reward.value} coins`, lines: [
+          `${tone("value", `${item2.count} \xD7 ${itemName(item2.typeId)}`)} for ${tone("value", `${reward.value} coins`)}`,
+          ...requirements(item2),
+          `The reward is held from your balance now and paid on delivery.`,
+          `Cancel before delivery, or let it expire in 3 days, for a full refund.`,
+          tone("muted", `Uses 1 of your ${tier} request slots.`)
+        ] });
+        if (confirmed !== "confirmed" || !valid2()) return;
+        const posted = jobs.post(account2, item2, reward.value, sequence2, Date.now());
+        playTransactionSuccessFeedback(player, platform, { opId: `${posted.id}:posted`, accountId: account2 });
+        player.sendMessage(`\xA7aRequest posted: ${item2.count} \xD7 ${itemName(item2.typeId)} for ${reward.value} coins. The reward is held until delivery or refund.\xA7r`);
         return;
       }
-      const cancelSequence = services.gateway.nextSequence(`requests_cancel:${account2}`);
-      const confirmation = await new MessageFormData17().title(action).body(`${job.item.count} \xD7 ${itemName(job.item.typeId)}
-Reward: ${job.reward} coins
-Poster: ${sanitizeSafeDisplayName(platform.engine.getAccount(job.poster)?.displayName)}
-${job.item.maxDamage === void 0 ? "" : `Maximum damage: ${job.item.maxDamage}`} ${job.item.enchantments ? JSON.stringify(job.item.enchantments) : ""}`.replace(/\n$/, "")).button1(action).button2("Back").show(player);
-      if (confirmation.canceled || confirmation.selection !== 0 || !valid2()) return;
-      if (isOwner && job.status === "OPEN") {
-        jobs.cancel(account2, job.id, cancelSequence, job.revision, Date.now());
-        player.sendMessage("\xA7aRequest cancelled. The full reward was returned or protected as a bank refund if your account is at its limit.");
-      } else if (isOwner) {
-        jobs.collect(account2, job.id, job.revision, Date.now());
-        player.sendMessage("\xA7aEntire request delivery collected.");
-      } else {
-        jobs.fulfill(account2, job.id, job.revision, Date.now());
-        player.sendMessage(`\xA7aRequest fulfilled. ${job.reward} coins are pending earnings; collect them at a teller.`);
+      const own = selected.id === "mine";
+      let page = 0;
+      for (let attempt = 0; attempt < 100 && valid2(); attempt++) {
+        const now2 = Date.now();
+        const entries = jobs.all().filter((job2) => own ? job2.poster === account2 : isRequestActive(job2, now2) && job2.poster !== account2);
+        const view = paginate(entries, page);
+        page = view.page;
+        const response = await showMenu(player, {
+          area: AREA,
+          screen: own ? "My requests" : "Open requests",
+          pager: { page: view.page, pages: view.pages },
+          body: [entries.length ? own ? "Choose a request to collect or cancel it." : "Deliver the full amount to earn the reward." : own ? "You have no requests yet." : "No open requests right now."],
+          buttons: view.items.map((job2) => ({
+            id: job2.id,
+            icon: itemIcon(job2.item.typeId),
+            label: `${job2.item.count} \xD7 ${itemName(job2.item.typeId)}`,
+            detail: own ? `${job2.reward} coins \xB7 ${requestStatusLabel(job2, true)}${job2.status === "OPEN" ? ` \xB7 ${timeLeft(job2.expiresAt, now2)}` : ""}` : `${job2.reward} coins \xB7 ${timeLeft(job2.expiresAt, now2)} \xB7 ${sanitizeSafeDisplayName(platform.engine.getAccount(job2.poster)?.displayName)}`
+          }))
+        });
+        if (response.kind !== "selected" || !valid2()) return;
+        if (response.id === "exit") break;
+        if (response.id === "previous") {
+          page--;
+          continue;
+        }
+        if (response.id === "next") {
+          page++;
+          continue;
+        }
+        const job = jobs.get(response.id), isOwner = job.poster === account2;
+        const action = job.status === "OPEN" ? isOwner ? "cancel" : "deliver" : job.status === "COMPLETE" && isOwner ? "collect" : void 0;
+        if (!action) {
+          player.sendMessage(`\xA7eThis request is ${requestStatusLabel(job, isOwner).toLowerCase()}.${job.status === "HELD" || job.status.endsWith("INTENT") ? " An operator must check this interrupted transfer." : ""}\xA7r`);
+          continue;
+        }
+        const cancelSequence = services.gateway.nextSequence(`requests_cancel:${account2}`);
+        const what = tone("value", `${job.item.count} \xD7 ${itemName(job.item.typeId)}`);
+        const spec = action === "deliver" ? { screen: "Deliver items", confirmLabel: `Deliver ${job.item.count} items`, lines: [
+          `Give ${what} from your inventory?`,
+          ...requirements(job.item),
+          `You earn ${tone("value", `${job.reward} coins`)}, collected at a teller.`,
+          tone("muted", `Requested by ${sanitizeSafeDisplayName(platform.engine.getAccount(job.poster)?.displayName)}`)
+        ] } : action === "cancel" ? { screen: "Cancel request", confirmLabel: "Cancel and refund", cancelLabel: "Keep request", destructive: true, lines: [
+          `Cancel your request for ${what}?`,
+          `Your ${tone("value", `${job.reward} coins`)} come back to your balance.`
+        ] } : { screen: "Collect delivery", confirmLabel: "Collect delivery", lines: [
+          `Collect your delivered ${what}?`
+        ] };
+        const confirmed = await showConfirm(player, { area: AREA, ...spec });
+        if (confirmed !== "confirmed" || !valid2()) return;
+        if (action === "cancel") {
+          jobs.cancel(account2, job.id, cancelSequence, job.revision, Date.now());
+          player.sendMessage(`\xA7aRequest cancelled. ${job.reward} coins refunded (held as a bank refund if your account is at its limit).\xA7r`);
+        } else if (action === "collect") {
+          jobs.collect(account2, job.id, job.revision, Date.now());
+          player.sendMessage(`\xA7aCollected ${job.item.count} \xD7 ${itemName(job.item.typeId)}.\xA7r`);
+        } else {
+          jobs.fulfill(account2, job.id, job.revision, Date.now());
+          player.sendMessage(`\xA7aDelivered. ${job.reward} coins are waiting for you at a teller.\xA7r`);
+        }
+        playTransactionSuccessFeedback(player, platform, { opId: `${job.id}:${jobs.get(job.id).revision}`, accountId: account2 });
+        return;
       }
-      playTransactionSuccessFeedback(player, platform, { opId: `${job.id}:${jobs.get(job.id).revision}`, accountId: account2 });
-      return;
     }
   } catch (error) {
-    if (player.isValid) player.sendMessage(`\xA7cItem Requests: ${String(error)}`);
+    if (player.isValid) player.sendMessage(`\xA7cItem Requests: ${String(error).replace(/^Error: /, "")}\xA7r`);
   } finally {
     SessionManager.release(player.id);
   }
@@ -29814,18 +30169,18 @@ async function chooseUnit(player, platform, target) {
   }
   if (!SessionManager.acquire(player, "storage_builder")) return;
   try {
-    const current = readColumnSetup(state2);
-    if (current.phase === "READY") {
+    const current2 = readColumnSetup(state2);
+    if (current2.phase === "READY") {
       if (!platform.services) throw Error("Player services are unavailable");
       const issuer = `columns_register:${platform.account(player)}`;
-      platform.services.register(current, platform.account(player), platform.services.gateway.nextSequence(issuer), Date.now());
-      registerColumnMarketStorage(state2, current);
-      player.sendMessage(`\xA7aAll ${current.columns.length} storage columns are registered.`);
+      platform.services.register(current2, platform.account(player), platform.services.gateway.nextSequence(issuer), Date.now());
+      registerColumnMarketStorage(state2, current2);
+      player.sendMessage(`\xA7aAll ${current2.columns.length} storage columns are registered.`);
       return;
     }
     const form = new ActionFormData18().title("Link placed double chest").body("You place the chests. This tool registers them without building or moving blocks. Each player column has three market double chests and one separate request double chest.");
     BANK_LAYOUT.shulkers.forEach((stall2, i) => form.button(`Column ${i + 1}
-${current.columns.find((c) => c.stallId === stall2.id)?.units.length ?? 0}/4 linked`));
+${current2.columns.find((c) => c.stallId === stall2.id)?.units.length ?? 0}/4 linked`));
     const response = await form.show(player);
     if (response.canceled || response.selection === void 0) return;
     const stall = BANK_LAYOUT.shulkers[response.selection];
@@ -29835,7 +30190,7 @@ ${current.columns.find((c) => c.stallId === stall2.id)?.units.length ?? 0}/4 lin
     if (!player.isValid || player.playerPermissionLevel !== PlayerPermissionLevel23.Operator || !platform.bank.isMaintenance() || player.dimension.id !== state2.dimension || Math.hypot(player.location.x - target.x, player.location.y - target.y, player.location.z - target.z) > 8 || JSON.stringify(platform.bank.getState()) !== JSON.stringify(state2)) throw Error("Return to this chest in maintenance mode and reopen setup");
     if (!platform.services) throw Error("Player services are unavailable");
     const block = player.dimension.getBlock(target);
-    if (block?.typeId !== "minecraft:chest") throw Error("Tap one half of an already-placed normal double chest");
+    if (block?.typeId !== "minecraft:chest") throw Error("Use one half of an already-placed normal double chest");
     const facing = block.permutation.getState("facing_direction");
     if (![2, 3, 4, 5].includes(Number(facing))) throw Error("Unsupported chest facing");
     const candidates = (Number(facing) < 4 ? [{ x: 1, z: 0 }, { x: -1, z: 0 }] : [{ x: 0, z: 1 }, { x: 0, z: -1 }]).map((d) => ({ x: target.x + d.x, y: target.y, z: target.z + d.z })).filter((p) => player.dimension.getBlock(p)?.typeId === "minecraft:chest");
@@ -29870,10 +30225,10 @@ function installStorageBuilder(platform) {
 }
 
 // src/gameplay/index.ts
-import { world as world49, system as system39, PlayerPermissionLevel as PlayerPermissionLevel27 } from "@minecraft/server";
+import { world as world50, system as system40, PlayerPermissionLevel as PlayerPermissionLevel27 } from "@minecraft/server";
 
 // src/runtime/competitive_qualification.ts
-var COMPETITIVE_NATIVE_PROOF_SHA256 = "59a74f7b22188213332a4f11ae457b0972fafb8612ee9020f934ce41681e12b3";
+var COMPETITIVE_NATIVE_PROOF_SHA256 = "78c917b5fa51c95aa14f14513e7d74634dcecaa3e047441773c2f0669beec6ba";
 function isNativeArenaHeightMoveQualified() {
   return true;
 }
@@ -29896,8 +30251,25 @@ function isNativeCompetitivePolicyQualified() {
   return true;
 }
 
+// src/core/listing_policy.ts
+function listingBlockReason(typeId) {
+  const id2 = typeId.trim().toLowerCase();
+  if (id2.startsWith("effect99:")) return "Gravestones and grave keys can\u2019t be sold.";
+  if (id2.startsWith("ba:")) return "The Advancements book can\u2019t be sold.";
+  if (id2.startsWith("economy:")) return "Bank cards, compasses and other server items can\u2019t be sold.";
+  return void 0;
+}
+
+// src/runtime/listing_guarded_inventory.ts
+var ListingGuardedInventory = class extends MinecraftInventory {
+  isSupportedItem(item2) {
+    const blocked = item2 ? listingBlockReason(item2.typeId) : void 0;
+    return blocked ? { supported: false, reason: blocked } : super.isSupportedItem(item2);
+  }
+};
+
 // src/runtime/auction_qualification.ts
-var AUCTION_NATIVE_QUALIFICATION_SHA256 = "a288c8912cb62cf7197b5a5b58e6c85b3fd68a1592ef148bb080a401dd4ab19a";
+var AUCTION_NATIVE_QUALIFICATION_SHA256 = "659853ab855a8b8292f5492940bc8a64fba8a93f9504d2ae0dc856ec12deac81";
 function isNativeAuctionDeliveryQualified(day) {
   return AUCTION_NATIVE_QUALIFICATION_SHA256.length === 64 && Number.isSafeInteger(day) && day >= 1 && day <= 24;
 }
@@ -29911,8 +30283,26 @@ var ListingShelves = class {
     this.escrow = escrow;
     this.qualified = qualified;
   }
-  busy = false;
-  mutating;
+  busy = /* @__PURE__ */ new Set();
+  mutating = /* @__PURE__ */ new Set();
+  refreshFinished = /* @__PURE__ */ new Map();
+  waitingForRefresh = /* @__PURE__ */ new Set();
+  // Every stall shares the bank's physical transfer blocks. Serialize only
+  // calls that actually move originals through those blocks.
+  workspaceTail = Promise.resolve();
+  async transfer(operation) {
+    const previous = this.workspaceTail;
+    let release;
+    this.workspaceTail = new Promise((resolve) => {
+      release = resolve;
+    });
+    try {
+      await previous;
+      await operation();
+    } finally {
+      release();
+    }
+  }
   key(stall) {
     return `listing_shelf_v1_${stall}`;
   }
@@ -29945,7 +30335,7 @@ var ListingShelves = class {
   }
   ready(stall) {
     try {
-      if (this.busy && this.mutating !== stall) return false;
+      if (this.native.isMoving(stall) || this.busy.has(stall) && !this.mutating.has(stall)) return false;
       const record = this.native.snapshot(stall);
       return record.status === "READY" && !record.pending && this.escrow.stockReady(stall) && !record.samples.some((sample) => sample.sourceKey);
     } catch {
@@ -29958,7 +30348,7 @@ var ListingShelves = class {
       if (record.status !== "READY") throw Error("Legacy sample return needs owner recovery");
       return;
     }
-    if (record.samples.length || record.pending || this.escrow.stockLoans(stall).length) await this.native.recallListingStock(stall);
+    if (record.samples.length || record.pending || this.escrow.stockLoans(stall).length) await this.transfer(() => this.native.recallListingStock(stall));
   }
   async draw(stall, rotate = false) {
     if (!this.qualified()) return;
@@ -29978,22 +30368,31 @@ var ListingShelves = class {
     });
     state2.nextRotationAt = Date.now() + 6e4;
     this.save(stall, state2);
-    if (keys.length) await this.native.showListingStock(stall, keys);
+    if (keys.length) await this.transfer(() => this.native.showListingStock(stall, keys));
   }
   async withStockReady(stall, guard, action) {
-    if (this.busy) throw Error("Another shelf transaction is finishing; reopen to check the saved result");
-    this.busy = true;
+    const refresh = this.refreshFinished.get(stall);
+    if (refresh && !this.waitingForRefresh.has(stall)) {
+      this.waitingForRefresh.add(stall);
+      try {
+        await refresh;
+      } finally {
+        this.waitingForRefresh.delete(stall);
+      }
+    }
+    if (this.native.isMoving(stall) || this.busy.has(stall) || this.waitingForRefresh.has(stall)) throw Error("Another shelf transaction is finishing; reopen to check the saved result");
+    this.busy.add(stall);
     try {
       guard();
       await this.recall(stall);
       guard();
-      this.mutating = stall;
+      this.mutating.add(stall);
       if (!this.ready(stall)) throw Error("Shelf originals remain held; inspect their native custody");
       let result;
       try {
         result = action();
       } finally {
-        this.mutating = void 0;
+        this.mutating.delete(stall);
       }
       try {
         await this.draw(stall);
@@ -30002,13 +30401,13 @@ var ListingShelves = class {
       }
       return result;
     } finally {
-      this.mutating = void 0;
-      this.busy = false;
+      this.mutating.delete(stall);
+      this.busy.delete(stall);
     }
   }
   async select(stall, choices, guard) {
-    if (this.busy) throw Error("Another shelf transaction is finishing");
-    this.busy = true;
+    if (this.busy.has(stall) || this.waitingForRefresh.has(stall)) throw Error("Another shelf transaction is finishing");
+    this.busy.add(stall);
     try {
       guard();
       const shop = this.engine.getLedger().stalls.get(stall), available2 = this.choices(stall), limit = (shop?.tier ?? 5) >= 10 ? 9 : 3;
@@ -30022,36 +30421,45 @@ var ListingShelves = class {
       this.save(stall, state2);
       await this.draw(stall);
     } finally {
-      this.busy = false;
+      this.busy.delete(stall);
     }
   }
   async migrateLegacy(stall, player, guard) {
-    if (this.busy) throw Error("Another shelf transaction is finishing");
-    this.busy = true;
+    if (this.busy.has(stall) || this.waitingForRefresh.has(stall)) throw Error("Another shelf transaction is finishing");
+    this.busy.add(stall);
     try {
       guard();
       const record = this.native.snapshot(stall);
-      if (record.samples.some((sample) => !sample.sourceKey)) await this.native.returnAll(stall, player);
+      if (record.samples.some((sample) => !sample.sourceKey)) await this.transfer(() => {
+        guard();
+        return this.native.returnAll(stall, player);
+      });
       else await this.recall(stall);
       guard();
       await this.draw(stall);
     } finally {
-      this.busy = false;
+      this.busy.delete(stall);
     }
   }
   async refresh(stall) {
-    if (this.busy || !this.qualified()) return;
+    if (this.busy.has(stall) || this.waitingForRefresh.has(stall) || !this.qualified()) return;
     const shop = this.engine.getLedger().stalls.get(stall);
     if (!shop || shop.status !== "ACTIVE") return;
     const state2 = this.state(stall), record = this.native.snapshot(stall);
     if (record.samples.some((sample) => !sample.sourceKey) || record.status !== "READY" || record.pending) return;
     if (record.samples.length && ((shop.tier ?? 5) < 10 || Date.now() < state2.nextRotationAt)) return;
-    this.busy = true;
+    let release;
+    this.refreshFinished.set(stall, new Promise((resolve) => {
+      release = resolve;
+    }));
+    this.busy.add(stall);
     try {
       await this.recall(stall);
       await this.draw(stall, true);
     } finally {
-      this.busy = false;
+      this.busy.delete(stall);
+      this.refreshFinished.delete(stall);
+      release();
     }
   }
 };
@@ -30127,6 +30535,9 @@ var NativeShelfDisplays = class {
       throw error;
     }
   }
+  isMoving(stall) {
+    return this.busy.has(stall);
+  }
   snapshot(stall) {
     return this.load(this.context(stall));
   }
@@ -30149,10 +30560,10 @@ var NativeShelfDisplays = class {
   }
   guard(ctx, player) {
     if (!this.qualified()) throw Error("Native shelf custody is awaiting qualification");
-    const current = this.context(ctx.stallId);
+    const current2 = this.context(ctx.stallId);
     if (![5, 10, 20].includes(ctx.tier)) throw Error("The saved market tier is unavailable");
     if (!ctx.owner) throw Error("This stall does not have an active sample owner");
-    if (current.bankId !== ctx.bankId || current.owner !== ctx.owner || current.binding.revision !== ctx.binding.revision || current.binding.slotId !== ctx.binding.slotId || JSON.stringify(current.slot) !== JSON.stringify(ctx.slot) || JSON.stringify(current.workspace) !== JSON.stringify(ctx.workspace)) throw Error("Display ownership, bank or fixture changed");
+    if (current2.bankId !== ctx.bankId || current2.owner !== ctx.owner || current2.binding.revision !== ctx.binding.revision || current2.binding.slotId !== ctx.binding.slotId || JSON.stringify(current2.slot) !== JSON.stringify(ctx.slot) || JSON.stringify(current2.workspace) !== JSON.stringify(ctx.workspace)) throw Error("Display ownership, bank or fixture changed");
     if (player && (!player.isValid || !world38.getAllPlayers().some((p) => p === player) || this.account(player) !== ctx.owner || player.dimension.id !== ctx.bank.dimension || Math.hypot(player.location.x - ctx.slot.approach.x, player.location.y - ctx.slot.approach.y, player.location.z - ctx.slot.approach.z) > 8)) throw Error("Return to your own storefront before managing samples");
     const dimension = world38.getDimension(ctx.bank.dimension), counter = dimension.getBlock(ctx.slot.counter), shelf = dimension.getBlock(ctx.slot.shelf);
     if (counter?.typeId !== "economy:market_stall" || shelf?.typeId !== "minecraft:birch_shelf" || shelf.permutation.getState("minecraft:cardinal_direction") !== ctx.slot.facing) throw Error("The linked counter and birch shelf are unavailable");
@@ -30584,10 +30995,10 @@ var NativeShelfDisplays = class {
       this.save(record);
       this.guard(ctx, player);
       inventory2 = this.inventory(player);
-      const current = inventory2.getItem(slot);
-      if (!current || displaySampleIdentity(current) !== identity3.original) throw Error("Selected inventory sample changed");
+      const current2 = inventory2.getItem(slot);
+      if (!current2 || displaySampleIdentity(current2) !== identity3.original) throw Error("Selected inventory sample changed");
       this.escrow.moveDisplayIn(key4, inventory2, slot);
-      this.escrow.replaceOwned(key4, itemFingerprint(current), markDisplaySample(current, identity3));
+      this.escrow.replaceOwned(key4, itemFingerprint(current2), markDisplaySample(current2, identity3));
       if (record.samples.filter((s) => s.place === "SHELF").length < 3) await this.cycle(ctx, record, [...record.samples.filter((s) => s.place === "SHELF"), sample], player);
       else this.finish(ctx, record);
       if (ctx.tier === 5) for (const key5 of this.ownedBuffers(stall)) {
@@ -30752,8 +31163,8 @@ var AutomaticRestock = class {
     if (!description.identity) throw Error("Item identity cannot be verified");
     this.gateway.transact({ issuer: `restock_create:${owner}`, sequence: sequence2, body: { lotId, revision: lot.revision }, now: now2 }, (draft) => {
       draft.account(owner);
-      const current = draft.lots.get(lotId), templates = this.templates();
-      if (!current || current.revision !== lot.revision || current.status !== "ACTIVE" || current.sellerAccountId !== owner) throw Error("Listing changed");
+      const current2 = draft.lots.get(lotId), templates = this.templates();
+      if (!current2 || current2.revision !== lot.revision || current2.status !== "ACTIVE" || current2.sellerAccountId !== owner) throw Error("Listing changed");
       if (templates.some((t) => t.currentLotId === lotId)) throw Error("This listing already has a restock template");
       if (templates.filter((t) => t.stallId === lot.stallId).length >= 20) throw Error("Maximum twenty restock templates per stall");
       const template = { ...description.catalog ? { catalog: { ...description.catalog, stock: [] }, componentOrdinary: description.componentOrdinary } : {}, id: id2, owner, stallId: lot.stallId, currentLotId: lotId, identity: description.identity, ordinary: description.ordinary, count: lot.count, priceCoins: lot.priceCoins, preview: { ...lot.itemPreview, amount: lot.count }, revision: 1, generation: 0, enabled: true, status: "READY", completedRestockedSales: 0 };
@@ -30805,12 +31216,12 @@ var AutomaticRestock = class {
     } catch {
     }
     this.gateway.transact({ issuer: `restock_buffer_ack:${key4}`, sequence: 1, body: { outcome }, now: now2 }, (draft) => {
-      const current = draft.data(key4);
-      if (!current || current.status !== "INTENT") throw Error("Buffer custody intent changed");
-      current.status = outcome === "COMPLETE" ? "STORED" : outcome === "NO_EFFECT" ? "CONSUMED" : "HELD";
-      if (outcome === "NO_EFFECT") current.count = 0;
-      draft.state(key4, current);
-      return { status: current.status };
+      const current2 = draft.data(key4);
+      if (!current2 || current2.status !== "INTENT") throw Error("Buffer custody intent changed");
+      current2.status = outcome === "COMPLETE" ? "STORED" : outcome === "NO_EFFECT" ? "CONSUMED" : "HELD";
+      if (outcome === "NO_EFFECT") current2.count = 0;
+      draft.state(key4, current2);
+      return { status: current2.status };
     });
     if (outcome !== "COMPLETE") throw Error(outcome === "NO_EFFECT" ? "No stock was deposited" : "Buffer transfer held for operator inspection; do not retry");
   }
@@ -30822,11 +31233,11 @@ var AutomaticRestock = class {
     if (!plan.manifest || plan.manifest.length > 12e3) throw Error("Buffer return evidence unavailable");
     this.gateway.transact({ issuer: `restock_return:${owner}`, sequence: sequence2, body: { key: key4, fingerprint: buffer.fingerprint }, now: now2 }, (draft) => {
       draft.account(owner);
-      const current = draft.data(key4);
-      if (!current || current.status !== "STORED" || current.fingerprint !== buffer.fingerprint) throw Error("Buffer changed");
-      current.status = "RESERVED";
-      current.manifest = plan.manifest;
-      draft.state(key4, current);
+      const current2 = draft.data(key4);
+      if (!current2 || current2.status !== "STORED" || current2.fingerprint !== buffer.fingerprint) throw Error("Buffer changed");
+      current2.status = "RESERVED";
+      current2.manifest = plan.manifest;
+      draft.state(key4, current2);
       return { intent: true };
     });
     let outcome = "AMBIGUOUS";
@@ -30836,12 +31247,12 @@ var AutomaticRestock = class {
     }
     const issuer = `restock_return_ack:${key4}`;
     this.gateway.transact({ issuer, sequence: this.gateway.nextSequence(issuer), body: { outcome }, now: now2 }, (draft) => {
-      const current = draft.data(key4);
-      if (!current || current.status !== "RESERVED" || current.manifest !== plan.manifest) throw Error("Buffer return intent changed");
-      current.status = outcome === "COMPLETE" ? "CONSUMED" : outcome === "NO_EFFECT" ? "STORED" : "HELD";
-      if (outcome === "COMPLETE") current.count = 0;
-      draft.state(key4, current);
-      return { status: current.status };
+      const current2 = draft.data(key4);
+      if (!current2 || current2.status !== "RESERVED" || current2.manifest !== plan.manifest) throw Error("Buffer return intent changed");
+      current2.status = outcome === "COMPLETE" ? "CONSUMED" : outcome === "NO_EFFECT" ? "STORED" : "HELD";
+      if (outcome === "COMPLETE") current2.count = 0;
+      draft.state(key4, current2);
+      return { status: current2.status };
     });
     if (outcome !== "COMPLETE") throw Error(outcome === "NO_EFFECT" ? "Nothing returned; inventory or stock changed" : "Buffer return held for operator inspection; do not retry");
     const drained = this.gateway.engine.reconcileDrainedStorage();
@@ -30854,17 +31265,17 @@ var AutomaticRestock = class {
     if (!Number.isSafeInteger(price) || price < config2.minPriceCoins || price > config2.maxPriceCoins) throw Error("Invalid restock price");
     this.gateway.transact({ issuer: `restock_price:${owner}`, sequence: sequence2, body: { id: id2, revision, lotRevision, price }, now: now2 }, (draft) => {
       draft.account(owner);
-      const current = draft.data(id2);
-      if (!current || current.owner !== owner || current.revision !== revision || current.status !== "READY") throw Error("Restock template changed");
-      const lot = draft.lots.get(current.currentLotId);
+      const current2 = draft.data(id2);
+      if (!current2 || current2.owner !== owner || current2.revision !== revision || current2.status !== "READY") throw Error("Restock template changed");
+      const lot = draft.lots.get(current2.currentLotId);
       if (!lot || lot.revision !== lotRevision || lot.status !== "ACTIVE" || lot.sellerAccountId !== owner) throw Error("Listing changed");
       if (lot.catalog) validateQuantityOffers(price, lot.catalog.offers);
       lot.priceCoins = price;
       lot.revision++;
       lot.updatedAt = now2;
-      current.priceCoins = price;
-      current.revision++;
-      draft.state(id2, current);
+      current2.priceCoins = price;
+      current2.revision++;
+      draft.state(id2, current2);
       return { price };
     });
   }
@@ -30876,12 +31287,12 @@ var AutomaticRestock = class {
         if (completed.length) {
           const through = Math.max(...completed.map((entry) => entry.sequence)), issuer2 = `restock_sale:${template.id}`;
           this.gateway.transact({ issuer: issuer2, sequence: this.gateway.nextSequence(issuer2), body: { through }, now: now2 }, (draft) => {
-            const current = draft.data(template.id);
-            if (!current || current.currentLotId !== template.currentLotId || (current.lastCountedCompletionSequence ?? 0) !== cutoff) throw Error("Saved restocked sale progress changed");
-            current.completedRestockedSales += completed.length;
-            current.lastCountedCompletionSequence = through;
-            current.revision++;
-            draft.state(current.id, current);
+            const current2 = draft.data(template.id);
+            if (!current2 || current2.currentLotId !== template.currentLotId || (current2.lastCountedCompletionSequence ?? 0) !== cutoff) throw Error("Saved restocked sale progress changed");
+            current2.completedRestockedSales += completed.length;
+            current2.lastCountedCompletionSequence = through;
+            current2.revision++;
+            draft.state(current2.id, current2);
             return { completed: completed.length };
           });
         }
@@ -30892,13 +31303,13 @@ var AutomaticRestock = class {
       if (lot?.status !== "SOLD" || !ledger.operations.some((op2) => op2.type === "BUY" && op2.details.lotId === lot.lotId && op2.details.saleCompleted === true)) continue;
       const issuer = `restock_sale:${template.id}`;
       this.gateway.transact({ issuer, sequence: this.gateway.nextSequence(issuer), body: { lotId: lot.lotId }, now: now2 }, (draft) => {
-        const current = draft.data(template.id);
-        if (!current || current.currentLotId !== lot.lotId) throw Error("Restocked sale changed");
-        if (current.lastCountedLotId !== lot.lotId) {
-          current.completedRestockedSales++;
-          current.lastCountedLotId = lot.lotId;
-          current.revision++;
-          draft.state(current.id, current);
+        const current2 = draft.data(template.id);
+        if (!current2 || current2.currentLotId !== lot.lotId) throw Error("Restocked sale changed");
+        if (current2.lastCountedLotId !== lot.lotId) {
+          current2.completedRestockedSales++;
+          current2.lastCountedLotId = lot.lotId;
+          current2.revision++;
+          draft.state(current2.id, current2);
         }
         return { completed: true };
       });
@@ -30931,18 +31342,18 @@ var AutomaticRestock = class {
     const issuer = `restock_refill:${template.id}`, sequence2 = this.gateway.nextSequence(issuer);
     this.gateway.transact({ issuer, sequence: sequence2, body: { revision: template.revision, lotId: lot.lotId, copyId }, now: now2 }, (draft) => {
       draft.account(template.owner);
-      const current = draft.data(template.id), target = draft.lots.get(lot.lotId), shop = draft.stalls.get(template.stallId);
-      if (!current || current.status !== "READY" || current.revision !== template.revision || target?.revision !== lot.revision || !shop || shop.ownerAccountId !== template.owner || shop.status !== "ACTIVE" || !target.catalog || target.catalog.stock.length >= 16) throw Error("Composite restock confirmation changed");
+      const current2 = draft.data(template.id), target = draft.lots.get(lot.lotId), shop = draft.stalls.get(template.stallId);
+      if (!current2 || current2.status !== "READY" || current2.revision !== template.revision || target?.revision !== lot.revision || !shop || shop.ownerAccountId !== template.owner || shop.status !== "ACTIVE" || !target.catalog || target.catalog.stock.length >= 16) throw Error("Composite restock confirmation changed");
       for (const [key4] of remaining) {
         const buffer = draft.data(key4), original = buffers.find((b) => b.key === key4);
         if (!buffer || buffer.status !== "STORED" || buffer.count !== original.count || buffer.fingerprint !== original.fingerprint) throw Error("Component buffer changed");
         buffer.status = "RESERVED";
         draft.state(key4, buffer);
       }
-      current.status = "INTENT";
-      current.manifest = prepared.plan.manifest;
-      current.revision++;
-      draft.state(current.id, current);
+      current2.status = "INTENT";
+      current2.manifest = prepared.plan.manifest;
+      current2.revision++;
+      draft.state(current2.id, current2);
       return { intent: true };
     });
     let outcome = "AMBIGUOUS";
@@ -30951,8 +31362,8 @@ var AutomaticRestock = class {
     } catch {
     }
     this.gateway.transact({ issuer, sequence: sequence2 + 1, body: { outcome, copyId }, now: now2 }, (draft) => {
-      const current = draft.data(template.id), target = draft.lots.get(lot.lotId), shop = draft.stalls.get(template.stallId);
-      if (!current || current.status !== "INTENT" || current.manifest !== prepared.plan.manifest || !target?.catalog || !shop || shop.ownerAccountId !== template.owner || shop.status !== "ACTIVE" || target.revision !== lot.revision) throw Error("Saved composite restock intent changed");
+      const current2 = draft.data(template.id), target = draft.lots.get(lot.lotId), shop = draft.stalls.get(template.stallId);
+      if (!current2 || current2.status !== "INTENT" || current2.manifest !== prepared.plan.manifest || !target?.catalog || !shop || shop.ownerAccountId !== template.owner || shop.status !== "ACTIVE" || target.revision !== lot.revision) throw Error("Saved composite restock intent changed");
       for (const [key4, remainder] of remaining) {
         const buffer = draft.data(key4);
         if (!buffer || buffer.status !== "RESERVED") throw Error("Reserved component buffer changed");
@@ -30969,17 +31380,17 @@ var AutomaticRestock = class {
         target.revision++;
         target.updatedAt = now2;
         validateListingCatalog(target.catalog, target.priceCoins);
-        current.generation++;
-        current.priceCoins = target.priceCoins;
-        current.catalog = { ...target.catalog, stock: [] };
+        current2.generation++;
+        current2.priceCoins = target.priceCoins;
+        current2.catalog = { ...target.catalog, stock: [] };
         draft.lots.set(target.lotId, { ...target, escrowSlotKey: target.catalog.stock[0].escrowSlotKeys[0] });
         shop.revision++;
         shop.updatedAt = now2;
       }
-      current.status = outcome === "AMBIGUOUS" ? "HELD" : "READY";
-      current.revision++;
-      draft.state(current.id, current);
-      return { status: current.status };
+      current2.status = outcome === "AMBIGUOUS" ? "HELD" : "READY";
+      current2.revision++;
+      draft.state(current2.id, current2);
+      return { status: current2.status };
     });
     if (outcome === "AMBIGUOUS") throw Error("Complete-pack transfer held for inspection; no automatic retry");
     return outcome === "COMPLETE";
@@ -31007,18 +31418,18 @@ var AutomaticRestock = class {
     const issuer = `restock_refill:${id2}`, sequence2 = this.gateway.nextSequence(issuer);
     this.gateway.transact({ issuer, sequence: sequence2, body: { revision: template.revision, lotId }, now: now2 }, (draft) => {
       draft.account(template.owner);
-      const current = draft.data(id2), old = draft.lots.get(template.currentLotId);
-      if (!current || current.revision !== template.revision || current.status !== "READY" || old?.status !== "SOLD") throw Error("Restock state changed");
+      const current2 = draft.data(id2), old = draft.lots.get(template.currentLotId);
+      if (!current2 || current2.revision !== template.revision || current2.status !== "READY" || old?.status !== "SOLD") throw Error("Restock state changed");
       for (const key4 of remaining.keys()) {
         const buffer = draft.data(key4), observed = buffers.find((b) => b.key === key4);
         if (!buffer || buffer.status !== "STORED" || buffer.count !== observed.count || buffer.fingerprint !== observed.fingerprint) throw Error("Buffer changed before reservation");
         buffer.status = "RESERVED";
         draft.state(key4, buffer);
       }
-      current.status = "INTENT";
-      current.manifest = prepared.plan.manifest;
-      current.revision++;
-      draft.state(id2, current);
+      current2.status = "INTENT";
+      current2.manifest = prepared.plan.manifest;
+      current2.revision++;
+      draft.state(id2, current2);
       return { intent: true };
     });
     let outcome = "AMBIGUOUS";
@@ -31027,8 +31438,8 @@ var AutomaticRestock = class {
     } catch {
     }
     this.gateway.transact({ issuer, sequence: sequence2 + 1, body: { outcome, lotId }, now: now2 }, (draft) => {
-      const current = draft.data(id2);
-      if (!current || current.status !== "INTENT" || current.manifest !== prepared.plan.manifest) throw Error("Restock intent changed");
+      const current2 = draft.data(id2);
+      if (!current2 || current2.status !== "INTENT" || current2.manifest !== prepared.plan.manifest) throw Error("Restock intent changed");
       if (outcome === "COMPLETE") {
         const target = draft.stalls.get(template.stallId);
         if (!target || target.ownerAccountId !== template.owner || target.status !== "ACTIVE") throw Error("Restock stall changed after native transfer");
@@ -31044,8 +31455,8 @@ var AutomaticRestock = class {
         target.lotIds.push(lotId);
         target.revision++;
         target.updatedAt = now2;
-        current.generation++;
-        current.currentLotId = lotId;
+        current2.generation++;
+        current2.currentLotId = lotId;
       }
       if (outcome !== "COMPLETE") for (const key4 of remaining.keys()) {
         const buffer = draft.data(key4);
@@ -31053,10 +31464,10 @@ var AutomaticRestock = class {
         buffer.status = outcome === "AMBIGUOUS" ? "HELD" : "STORED";
         draft.state(key4, buffer);
       }
-      current.status = outcome === "AMBIGUOUS" ? "HELD" : "READY";
-      current.revision++;
-      draft.state(id2, current);
-      return { status: current.status };
+      current2.status = outcome === "AMBIGUOUS" ? "HELD" : "READY";
+      current2.revision++;
+      draft.state(id2, current2);
+      return { status: current2.status };
     });
     if (outcome === "AMBIGUOUS") throw Error("Restock custody held for inspection; no automatic retry");
     return outcome === "COMPLETE";
@@ -35145,11 +35556,13 @@ function validateSpecialRequest(job) {
   return job;
 }
 var SpecialRequests = class {
-  constructor(gateway, services, custody) {
+  constructor(gateway, services, custody, reportExpiryError) {
     this.gateway = gateway;
     this.services = services;
     this.custody = custody;
+    this.reportExpiryError = reportExpiryError;
   }
+  lastExpiryAttempt;
   all() {
     const ids = this.gateway.read(INDEX2)?.ids ?? [];
     if (!Array.isArray(ids) || ids.length > 1e3 || new Set(ids).size !== ids.length) throw Error("Invalid request index");
@@ -35235,15 +35648,15 @@ var SpecialRequests = class {
     if (typeof plan.manifest !== "string" || !plan.manifest || plan.manifest.length > 12e3) throw Error("Native custody evidence unavailable or exceeds capacity");
     const issuer = `request_transfer:${job.id}`, seq = this.gateway.nextSequence(issuer), originalStatus = job.status;
     this.gateway.transact({ issuer, sequence: seq, body: { phase, revision: job.revision, actor }, now: now2 }, (draft) => {
-      const current = validateSpecialRequest(draft.data(job.id));
-      if (current.revision !== job.revision || current.status !== originalStatus) throw Error("Request changed before custody");
+      const current2 = validateSpecialRequest(draft.data(job.id));
+      if (current2.revision !== job.revision || current2.status !== originalStatus) throw Error("Request changed before custody");
       draft.account(actor);
-      current.status = phase === "DELIVERY" ? "DELIVERY_INTENT" : "COLLECTION_INTENT";
-      current.manifest = plan.manifest;
-      current.heldPhase = phase;
-      current.fulfiller = phase === "DELIVERY" ? actor : current.fulfiller;
-      current.revision++;
-      draft.state(job.id, current);
+      current2.status = phase === "DELIVERY" ? "DELIVERY_INTENT" : "COLLECTION_INTENT";
+      current2.manifest = plan.manifest;
+      current2.heldPhase = phase;
+      current2.fulfiller = phase === "DELIVERY" ? actor : current2.fulfiller;
+      current2.revision++;
+      draft.state(job.id, current2);
       return { intent: true };
     });
     let outcome = "AMBIGUOUS";
@@ -35252,32 +35665,40 @@ var SpecialRequests = class {
     } catch {
     }
     const settled = this.gateway.transact({ issuer, sequence: seq + 1, body: { phase, outcome, actor }, now: now2 }, (draft) => {
-      const current = validateSpecialRequest(draft.data(job.id));
-      if (current.manifest !== plan.manifest || current.status !== (phase === "DELIVERY" ? "DELIVERY_INTENT" : "COLLECTION_INTENT")) throw Error("Custody intent changed");
-      if (outcome === "NO_EFFECT") current.status = originalStatus;
-      else if (outcome === "AMBIGUOUS") current.status = "HELD";
+      const current2 = validateSpecialRequest(draft.data(job.id));
+      if (current2.manifest !== plan.manifest || current2.status !== (phase === "DELIVERY" ? "DELIVERY_INTENT" : "COLLECTION_INTENT")) throw Error("Custody intent changed");
+      if (outcome === "NO_EFFECT") current2.status = originalStatus;
+      else if (outcome === "AMBIGUOUS") current2.status = "HELD";
       else if (phase === "DELIVERY") {
         const account2 = draft.account(actor);
-        if (checkedCoinSum([account2.coins, account2.pendingCoins, current.reward], "pending reward") > this.gateway.engine.getConfig().maxBalanceCoins) {
-          current.status = "HELD";
+        if (checkedCoinSum([account2.coins, account2.pendingCoins, current2.reward], "pending reward") > this.gateway.engine.getConfig().maxBalanceCoins) {
+          current2.status = "HELD";
         } else {
-          account2.pendingCoins += current.reward;
-          draft.monetary.jobHeldCoins -= current.reward;
-          current.rewardState = "PAID";
-          current.status = "COMPLETE";
+          account2.pendingCoins += current2.reward;
+          draft.monetary.jobHeldCoins -= current2.reward;
+          current2.rewardState = "PAID";
+          current2.status = "COMPLETE";
         }
-      } else current.status = "COLLECTED";
-      current.revision++;
-      draft.state(job.id, current);
-      return { status: current.status };
+      } else current2.status = "COLLECTED";
+      current2.revision++;
+      draft.state(job.id, current2);
+      return { status: current2.status };
     });
     if (settled.status === "HELD") throw Error("Custody is held for operator review; do not retry");
     if (outcome !== "COMPLETE") throw Error(outcome === "NO_EFFECT" ? "Nothing transferred; capacity or item state changed" : "Custody is held for operator review; do not retry");
   }
   expire(now2) {
-    for (const job of this.all().filter((j) => j.status === "OPEN" && now2 >= j.expiresAt).slice(0, 4)) {
-      const issuer = `requests_cancel:${job.poster}`;
-      this.cancel(job.poster, job.id, this.gateway.nextSequence(issuer), job.revision, now2, true);
+    const expired = this.all().filter((job) => job.status === "OPEN" && now2 >= job.expiresAt);
+    const start = expired.findIndex((job) => job.id === this.lastExpiryAttempt) + 1;
+    for (let offset = 0; offset < Math.min(4, expired.length); offset++) {
+      const job = expired[(start + offset) % expired.length];
+      this.lastExpiryAttempt = job.id;
+      try {
+        this.cancel(job.poster, job.id, this.gateway.nextSequence(`requests_cancel:${job.poster}`), job.revision, now2, true);
+      } catch (error) {
+        if (!this.gateway.ready) throw error;
+        this.reportExpiryError?.(job.id, error);
+      }
     }
   }
 };
@@ -35535,10 +35956,10 @@ function updateBankPresentation(state2, newHash, dimension) {
 import {
   world as world41,
   system as system29,
-  BlockVolume,
+  BlockVolume as BlockVolume2,
   BlockPermutation as BlockPermutation7,
   PlayerPermissionLevel as PlayerPermissionLevel24,
-  ScriptEventSource as ScriptEventSource7
+  ScriptEventSource as ScriptEventSource6
 } from "@minecraft/server";
 var defaultLayoutConfig = {
   verified: false,
@@ -36008,7 +36429,7 @@ function createBankRuntime(customLayout) {
       const max = { x: state2.bounds.max.x + 12, y: Math.min(319, state2.bounds.max.y + 12), z: state2.bounds.max.z + 12 };
       const types = ["minecraft:hopper", "minecraft:piston", "minecraft:sticky_piston", "minecraft:rail", "minecraft:golden_rail", "minecraft:detector_rail", "minecraft:activator_rail"];
       for (let x = min.x; x <= max.x; x += 16) for (let y = min.y; y <= max.y; y += 16) for (let z = min.z; z <= max.z; z += 16) {
-        const hazards = dim.getBlocks(new BlockVolume({ x, y, z }, { x: Math.min(x + 15, max.x), y: Math.min(y + 15, max.y), z: Math.min(z + 15, max.z) }), { includeTypes: types }, false);
+        const hazards = dim.getBlocks(new BlockVolume2({ x, y, z }, { x: Math.min(x + 15, max.x), y: Math.min(y + 15, max.y), z: Math.min(z + 15, max.z) }), { includeTypes: types }, false);
         if (hazards.getCapacity() > 0) throw new Error("Remove extraction rails, hoppers and pistons within 12 blocks of the bank before commissioning.");
       }
       const carts = dim.getEntities({ type: "minecraft:hopper_minecart" }).some((entity2) => entity2.typeId === "minecraft:hopper_minecart" && entity2.location.x >= min.x && entity2.location.x <= max.x && entity2.location.y >= min.y && entity2.location.y <= max.y && entity2.location.z >= min.z && entity2.location.z <= max.z);
@@ -36077,18 +36498,18 @@ function createBankRuntime(customLayout) {
   }
   function protectedManualEditCell(state2, point2) {
     if (getActiveLayout().layoutVersion !== 2) return false;
-    const same2 = (p) => p.x === point2.x && p.y === point2.y && p.z === point2.z;
-    if (readColumnSetup(state2).columns.some((column) => column.units.some((unit) => [unit.a, unit.b].some(same2)))) return true;
+    const same3 = (p) => p.x === point2.x && p.y === point2.y && p.z === point2.z;
+    if (readColumnSetup(state2).columns.some((column) => column.units.some((unit) => [unit.a, unit.b].some(same3)))) return true;
     if (state2.structureHash === BANK_SETUP_TEMPLATE_SHA256) {
       const slots = storefrontSlots(state2);
       if (storefrontBindings(state2).some((binding) => {
         const slot = slots.find((slot2) => slot2.slotId === binding.slotId);
-        return [slot.counter, slot.shelf].some(same2);
+        return [slot.counter, slot.shelf].some(same3);
       })) return true;
       const registry = readStorageRegistry(state2, getActiveLayout().storagePairs);
       if (registry && new WorldStoragePort().loadShard(`shelf_workspace_${registry.bankId}`) !== null) {
         const absolute3 = (p) => ({ x: p.x + state2.origin.x, y: p.y + state2.origin.y, z: p.z + state2.origin.z });
-        if ([SHELF_WORKSPACE.shelf, SHELF_WORKSPACE.input, { ...SHELF_WORKSPACE.shelf, y: SHELF_WORKSPACE.shelf.y - 1 }].map(absolute3).some(same2)) return true;
+        if ([SHELF_WORKSPACE.shelf, SHELF_WORKSPACE.input, { ...SHELF_WORKSPACE.shelf, y: SHELF_WORKSPACE.shelf.y - 1 }].map(absolute3).some(same3)) return true;
       }
     }
     return false;
@@ -36162,6 +36583,12 @@ function createBankRuntime(customLayout) {
       if (!sign) continue;
       sign.setText("");
       sign.setWaxed(true);
+    }
+    if (state2.structureHash === layout.structureHash) {
+      try {
+        removeBankSigns(dim, state2.origin);
+      } catch {
+      }
     }
     const centroid = {
       x: state2.origin.x + layout.centroidOffset.x,
@@ -36272,7 +36699,7 @@ function createBankRuntime(customLayout) {
   function installProtection() {
     installBankProtectionBridge();
     system29.afterEvents.scriptEventReceive.subscribe((event) => {
-      if (!["economy:bank_runtime_audit", "economy:bank_service_repair"].includes(event.id) || event.sourceType !== ScriptEventSource7.Server || event.sourceEntity || event.sourceBlock) return;
+      if (!["economy:bank_runtime_audit", "economy:bank_service_repair"].includes(event.id) || event.sourceType !== ScriptEventSource6.Server || event.sourceEntity || event.sourceBlock) return;
       system29.run(() => {
         try {
           const state2 = getState(), layout = getActiveLayout();
@@ -36288,7 +36715,7 @@ function createBankRuntime(customLayout) {
       });
     });
     system29.afterEvents.scriptEventReceive.subscribe((event) => {
-      if (event.id !== "economy:bank_presentation_upgrade" || event.sourceType !== ScriptEventSource7.Server || event.sourceEntity || event.sourceBlock) return;
+      if (event.id !== "economy:bank_presentation_upgrade" || event.sourceType !== ScriptEventSource6.Server || event.sourceEntity || event.sourceBlock) return;
       system29.run(() => {
         try {
           const state2 = getState(), layout = getActiveLayout();
@@ -36647,7 +37074,7 @@ function createBankRuntime(customLayout) {
 function createPlatform() {
   const storage = new WorldStoragePort();
   const bank = createBankRuntime();
-  const inventory2 = new MinecraftInventory();
+  const inventory2 = new ListingGuardedInventory();
   const escrow = new BankChestEscrow(storage, () => bank.getState(), BANK_LAYOUT.storagePairs, (account3) => inventory2.deliveryTarget(account3));
   const engine = new EconomyEngine(storage, escrow, inventory2, { ...DEFAULT_ECONOMY_CONFIG, storageBackend: "cow" });
   const initResult = engine.initialize();
@@ -36656,7 +37083,12 @@ function createPlatform() {
   }
   const services = new PlayerServices(new FinancialGateway(engine), new NativeColumnWitness());
   const restock = new AutomaticRestock(services.gateway, new NativeRestockCustody(escrow, inventory2), () => platform?.isNativeCatalogQualified?.() === true);
-  const requests = new SpecialRequests(services.gateway, services, new NativeRequestCustody(services, () => requests.all()));
+  const requests = new SpecialRequests(
+    services.gateway,
+    services,
+    new NativeRequestCustody(services, () => requests.all()),
+    (id2, error) => console.warn(`[Special Requests expiry] ${id2}: ${String(error)}`)
+  );
   const wealthContributionAdapter = { getOwnFundedRequestHolds: (accountId) => requests.heldRewards(accountId) };
   let platform;
   engine.installCatalogQualification(() => platform?.isNativeCatalogQualified?.() === true && !bank.isMaintenance() && services.gateway.ready);
@@ -36723,7 +37155,7 @@ function createPlatform() {
       const templates = restock.templates();
       for (let n = 0; n < Math.min(4, templates.length); n++) {
         const template = templates[restockCursor++ % templates.length], stockLot = engine.getLedger().lots.get(template.currentLotId);
-        if (!template.enabled || template.status !== "READY" || !stockLot || stockLot.catalog && stockLot.catalog.stock.length >= 16 || !restock.buffers().some((buffer) => buffer.stallId === template.stallId && buffer.owner === template.owner && buffer.status === "STORED" && buffer.count > 0)) continue;
+        if (shelfDisplays.isMoving(template.stallId) || !template.enabled || template.status !== "READY" || !stockLot || stockLot.catalog && stockLot.catalog.stock.length >= 16 || !restock.buffers().some((buffer) => buffer.stallId === template.stallId && buffer.owner === template.owner && buffer.status === "STORED" && buffer.count > 0)) continue;
         try {
           if (platform.listingShelves) void platform.listingShelves.withStockReady(template.stallId, () => {
             if (bank.isMaintenance() || !services.gateway.ready) throw Error("Restock paused");
@@ -36841,11 +37273,11 @@ var TemplateShop = class {
     if (!saved || saved.phase !== "INTENT" || saved.manifest !== manifest) throw Error("No matching saved template intent");
     const issuer = this.issuer(account2);
     this.gateway.transact({ issuer, sequence: this.gateway.nextSequence(issuer), body: { reconcile: saved.sequence, manifest }, now: now2 }, (draft) => {
-      const current = draft.data(`template:purchase:${account2}`);
-      if (current?.phase !== "INTENT" || current.manifest !== manifest) throw Error("Template intent changed");
+      const current2 = draft.data(`template:purchase:${account2}`);
+      if (current2?.phase !== "INTENT" || current2.manifest !== manifest) throw Error("Template intent changed");
       draft.reduce(`template:escrow:${account2}`, 100);
       draft.routeFee(100);
-      draft.state(`template:purchase:${account2}`, { ...current, phase: "DELIVERED" });
+      draft.state(`template:purchase:${account2}`, { ...current2, phase: "DELIVERED" });
       return { confirmed: true };
     });
   }
@@ -36896,13 +37328,13 @@ function prepareTemplatePurchase(player, allowed, receipt) {
     break;
   }
   const item2 = new ItemStack13(NETHERITE_TEMPLATE_ITEM, 1);
-  item2.setLore([`\xA78Bank purchase: ${receipt}`]);
+  item2.setLore([`\xA77Bank purchase: ${receipt}`]);
   return { hasCapacity: slot >= 0, manifest: receipt, deliver() {
     if (slot < 0 || !player.isValid || !allowed() || container2.getItem(slot)) return "NOT_DELIVERED";
     try {
       container2.setItem(slot, item2);
       const observed = container2.getItem(slot);
-      return observed?.typeId === NETHERITE_TEMPLATE_ITEM && observed.amount === 1 && observed.getLore().includes(`\xA78Bank purchase: ${receipt}`) ? "DELIVERED" : "AMBIGUOUS";
+      return observed?.typeId === NETHERITE_TEMPLATE_ITEM && observed.amount === 1 && observed.getLore().includes(`\xA77Bank purchase: ${receipt}`) ? "DELIVERED" : "AMBIGUOUS";
     } catch {
       return "AMBIGUOUS";
     }
@@ -36918,7 +37350,7 @@ async function openTemplateShop(player, platform) {
     const container2 = player.getComponent("minecraft:inventory")?.container;
     let matches2 = 0;
     const inspect = (item2) => {
-      if (item2?.typeId === NETHERITE_TEMPLATE_ITEM && item2.getLore().includes(`\xA78Bank purchase: ${pending3.manifest}`)) matches2 += item2.amount;
+      if (item2?.typeId === NETHERITE_TEMPLATE_ITEM && item2.getLore().includes(`\xA77Bank purchase: ${pending3.manifest}`)) matches2 += item2.amount;
     };
     if (container2) for (let i = 0; i < container2.size; i++) inspect(container2.getItem(i));
     inspect(player.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot4.Offhand));
@@ -37364,10 +37796,10 @@ async function openTellerMenu(player, platform) {
       const diamonds = coins / 10;
       const isMaintenance = platform.bank.isMaintenance();
       const canMutate = platform.bank.canUseTeller(player);
-      let statusHeader = `\xA77Available: \xA76${coins.toLocaleString()} coins
-\xA77Pending: \xA76${balRes.value.pendingCoins.toLocaleString()} coins
-\xA77Total wealth: \xA76${balRes.value.totalWealth.toLocaleString()} coins
-\xA77Collect pending earnings here to make them available to spend.`;
+      const pending3 = balRes.value.pendingCoins;
+      let statusHeader = `Balance: ${tone("value", `${coins.toLocaleString()} coins`)}` + (pending3 ? `
+Pending earnings: ${tone("value", `${pending3.toLocaleString()} coins`)}` : "") + `
+${tone("muted", "1 diamond = 10 coins")}`;
       if (!platform.engine.getBankCommission?.()?.commissioned) {
         statusHeader += "\n\xA7eBank setup is incomplete. Operator: Bank Setup & Commission. Storage must be linked and protection verified before services open.";
       } else if (isMaintenance) {
@@ -37375,42 +37807,59 @@ async function openTellerMenu(player, platform) {
       } else if (!canMutate) {
         statusHeader += "\n\xA7e\u26A0 Bank teller services are currently restricted (verify proximity and gateway readiness).";
       }
-      const form = new ActionFormData22().title("\xA76Bank Teller").body(`\xA7eWelcome to the Central Bank of the SMP, \xA7f${player.name}\xA7e!
-
-${statusHeader}
-
-\xA77Exchange rate: \xA7f1 diamond = 10 coins\xA77. Choose an option:`).button("\xA7aDeposit Diamonds\n\xA78Exchange diamonds for coins", "textures/items/diamond").button("\xA7bWithdraw Diamonds\n\xA78Redeem coins for diamonds", "textures/items/diamond").button("\xA7bTransfer Coins\n\xA78Send to a registered player", "textures/items/gold_nugget").button("\xA7dRecover Items\n\xA78Retrieve quarantined goods", "textures/items/chest").button("\xA7aCollect Earnings\n\xA78Move pending coins to available", "textures/items/gold_ingot").button("\xA76Activate / Replace Bank Card\n\xA78Free account pairing or missing card", "textures/items/paper").button("\xA76Crown Auction & Rewards\n\xA78Browse, bid, collect saved rewards", "textures/items/diamond").button("\xA7bBank Card Services\n\xA78Enable stalls, Item Requests & upgrades", "textures/items/paper").button("\xA76Netherite Upgrade Template\n\xA78100 coins each", "textures/items/netherite_upgrade_smithing_template");
-      const res = await form.show(player);
-      if (res.canceled || res.selection === void 0) return;
+      const res = await showMenu(player, {
+        area: "Bank",
+        screen: "Teller",
+        exit: "close",
+        body: [statusHeader],
+        buttons: [
+          { id: "deposit", label: "Deposit diamonds", role: "primary", detail: "Diamonds \u2192 coins", icon: "textures/items/diamond" },
+          { id: "withdraw", label: "Withdraw diamonds", detail: "Coins \u2192 diamonds", icon: "textures/items/diamond" },
+          { id: "transfer", label: "Transfer coins", detail: "Send to another player", icon: "textures/items/gold_nugget" },
+          { id: "earnings", label: "Collect earnings", detail: pending3 ? `${pending3.toLocaleString()} coins waiting` : "Nothing waiting", icon: "textures/items/gold_ingot" },
+          { id: "auction", label: "Crown Auction", detail: "Bid and collect rewards", icon: "textures/items/gold_ingot" },
+          { id: "more", label: "More services", detail: "Card, stalls, recovery, shop" }
+        ]
+      });
+      if (res.kind !== "selected" || res.id === "exit") return;
       let reopenTeller = false;
-      switch (res.selection) {
-        case 8:
-          await openTemplateShop(player, platform);
-          break;
-        case 0:
+      switch (res.id) {
+        case "deposit":
           reopenTeller = await handleDepositFlow(player, platform, accountId);
           break;
-        case 1:
+        case "withdraw":
           reopenTeller = await handleWithdrawFlow(player, platform, accountId);
           break;
-        case 5:
-          reopenTeller = await handleCardIssueFlow(player, platform);
-          break;
-        case 4:
-          reopenTeller = await handleEarningsFlow(player, platform, accountId);
-          break;
-        case 3:
-          reopenTeller = await handleRecoveryFlow(player, platform, accountId);
-          break;
-        case 2:
+        case "transfer":
           await handleTransferFlow(player, platform, "teller");
           break;
-        case 7:
-          await openPlayerServicesMenu(player, platform);
+        case "earnings":
+          reopenTeller = await handleEarningsFlow(player, platform, accountId);
           break;
-        case 6:
+        case "auction":
           await openAuctionService(player, platform, false, true);
           break;
+        case "more": {
+          const more = await showMenu(player, {
+            area: "Bank",
+            screen: "More services",
+            buttons: [
+              { id: "card", label: "Activate or replace card", detail: "Free \xB7 pair or replace a lost card", icon: "textures/items/paper" },
+              { id: "services", label: "Bank Card Services", detail: "Stalls, Item Requests, upgrades", icon: "textures/items/paper" },
+              { id: "recover", label: "Recover items", detail: "Collect held or undelivered goods", icon: "textures/blocks/chest_front" },
+              { id: "template", label: "Netherite Upgrade Template", detail: "100 coins each", icon: "textures/items/netherite_upgrade_smithing_template" }
+            ]
+          });
+          if (more.kind !== "selected" || more.id === "exit") {
+            reopenTeller = more.kind === "selected";
+            break;
+          }
+          if (more.id === "card") reopenTeller = await handleCardIssueFlow(player, platform);
+          else if (more.id === "services") await openPlayerServicesMenu(player, platform);
+          else if (more.id === "recover") reopenTeller = await handleRecoveryFlow(player, platform, accountId);
+          else if (more.id === "template") await openTemplateShop(player, platform);
+          break;
+        }
       }
       if (!reopenTeller) {
         return;
@@ -37478,7 +37927,7 @@ async function handleDepositFlow(player, platform, accountId) {
     );
     return backRes === 0;
   }
-  const modal = new ModalFormData18().title("\xA76Deposit Diamonds").slider(
+  const modal = new ModalFormData18().title("Deposit Diamonds").slider(
     `Select diamonds to deposit (Available: ${diamondCount}):`,
     1,
     diamondCount,
@@ -37493,7 +37942,7 @@ async function handleDepositFlow(player, platform, accountId) {
     return false;
   }
   const coinsCredited = depositQuantity * 10;
-  const confirmForm = new MessageFormData22().title("\xA76Confirm Diamond Deposit").body(
+  const confirmForm = new MessageFormData22().title("Confirm Diamond Deposit").body(
     `\xA7eDeposit Summary:
 
 \xA77Diamonds to Deposit: \xA7b${depositQuantity} diamonds
@@ -37529,7 +37978,7 @@ async function handleDepositFlow(player, platform, accountId) {
     "\xA7aDeposit Successful",
     `\xA77Credited: \xA76+${result.value.coinsCredited} coins
 \xA77New Balance: \xA76${result.value.newBalanceCoins} coins
-\xA78Operation ID: ${result.value.opId}`,
+\xA77Operation ID: ${result.value.opId}`,
     "Back to Teller"
   );
   return successRes === 0;
@@ -37575,7 +38024,7 @@ Minimum withdrawal is ${coinCostPerDiamond} coins (1 diamond${useFeePolicy ? " p
     return backRes === 0;
   }
   const allowedDiamonds = Math.min(maxDiamondsByCoins, capacity);
-  const modal = new ModalFormData18().title("\xA7bWithdraw Diamonds").slider(
+  const modal = new ModalFormData18().title("Withdraw Diamonds").slider(
     `Select diamonds to withdraw (Max: ${allowedDiamonds}):`,
     1,
     allowedDiamonds,
@@ -37590,7 +38039,7 @@ Minimum withdrawal is ${coinCostPerDiamond} coins (1 diamond${useFeePolicy ? " p
     return false;
   }
   const coinsToDebit = withdrawDiamonds * coinCostPerDiamond;
-  const confirmForm = new MessageFormData22().title("\xA7bConfirm Diamond Withdrawal").body(
+  const confirmForm = new MessageFormData22().title("Confirm Diamond Withdrawal").body(
     `\xA7eWithdrawal Summary:
 
 \xA77Diamonds to Receive: \xA7b${withdrawDiamonds} diamonds
@@ -37628,7 +38077,7 @@ Minimum withdrawal is ${coinCostPerDiamond} coins (1 diamond${useFeePolicy ? " p
     `\xA77Dispensed: \xA7b${result.value.diamondCountDispensed} diamonds
 \xA77Coins Debited: \xA76-${result.value.coinsDebited}
 \xA77New Balance: \xA76${result.value.newBalanceCoins} coins
-\xA78Operation ID: ${result.value.opId}`,
+\xA77Operation ID: ${result.value.opId}`,
     "Back to Teller"
   );
   return successRes === 0;
@@ -37722,14 +38171,14 @@ async function handleRecoveryFlow(player, platform, accountId) {
     );
     return backRes === 0;
   }
-  const form = new ActionFormData22().title("\xA7dPending Item Recoveries").body(`\xA7eFound \xA7f${pending3.length}\xA7e quarantined item(s) awaiting claim:
+  const form = new ActionFormData22().title("Pending Item Recoveries").body(`\xA7eFound \xA7f${pending3.length}\xA7e quarantined item(s) awaiting claim:
 Select an item to claim to your inventory:`);
   for (const r of pending3) {
     const itemName2 = r.cargo?.name || r.itemPreview.nameTag || r.itemPreview.typeId;
     form.button(`\xA7f${itemName2} x${r.count}
-\xA77Reason: ${r.reason}`, "textures/items/chest");
+\xA77Reason: ${r.reason}`, "textures/blocks/chest_front");
   }
-  form.button("\xA7b\xAB Back to Teller", "textures/ui/left_arrow");
+  form.button("\xA7b\xAB Back to Teller", "textures/ui/arrow_left");
   const res = await form.show(player);
   if (res.canceled || res.selection === void 0) return false;
   if (res.selection === pending3.length) {
@@ -37741,14 +38190,14 @@ Select an item to claim to your inventory:`);
     const remaining = selectedEntry.cargo.pieces.filter((piece) => piece.component === index3).reduce((sum, piece) => sum + piece.count - piece.delivered, 0);
     return remaining ? `${remaining} \xD7 ${component.preview.nameTag || component.preview.typeId}${component.preview.damage !== void 0 ? ` (damage ${component.preview.damage})` : ""}` : "";
   }).filter(Boolean).join("\n");
-  const confirmForm = new MessageFormData22().title("\xA7dClaim Quarantined Item").body(
+  const confirmForm = new MessageFormData22().title("Claim Quarantined Item").body(
     `\xA7eItem Details:
 \xA77Item: \xA7f${selectedEntry.cargo?.name || selectedEntry.itemPreview.nameTag || selectedEntry.itemPreview.typeId} x${selectedEntry.count}
 ` + (cargoDetails ? `${cargoDetails}
 
 All remaining components need inventory space. Confirmed deliveries will not be repeated.
 ` : "") + `\xA77Reason: \xA77${selectedEntry.reason}
-\xA77Recovery ID: \xA78${selectedEntry.recoveryId}
+\xA77Recovery ID: \xA77${selectedEntry.recoveryId}
 
 \xA7fClaim this item into your inventory?`
   ).button1("\xA7aClaim Item").button2("\xA7cCancel");
@@ -37798,8 +38247,8 @@ All remaining components need inventory space. Confirmed deliveries will not be 
   player.sendMessage(`\xA7a[Recovery] Successfully retrieved \xA7f${selectedEntry.itemPreview.typeId} x${claimRes.value.count}\xA7a!`);
   return false;
 }
-async function showMessage(player, title2, body, buttonText) {
-  const form = new MessageFormData22().title(title2).body(body).button1(buttonText).button2("Close");
+async function showMessage(player, title2, body, buttonText2) {
+  const form = new MessageFormData22().title(title2).body(body).button1(buttonText2).button2("Close");
   const res = await form.show(player);
   return res.selection;
 }
@@ -37828,12 +38277,12 @@ import { ActionFormData as ActionFormData24, MessageFormData as MessageFormData2
 // src/gameplay/catalog_ui.ts
 import { system as system34 } from "@minecraft/server";
 import { ActionFormData as ActionFormData23, MessageFormData as MessageFormData23, ModalFormData as ModalFormData19 } from "@minecraft/server-ui";
-var PAGE_SIZE = 5;
+var PAGE_SIZE2 = 5;
 function describeMarketItem(preview, quantity = preview.amount) {
-  const rows = [`${quantity} \xD7 ${preview.nameTag || preview.typeId.replace(/^minecraft:/, "").replace(/_/g, " ")}`];
+  const rows = [`${quantity} \xD7 ${preview.nameTag ? plain(preview.nameTag) : friendlyItemName(preview.typeId)}`];
   if (preview.nameTag) rows.push(`Item: ${friendlyItemName(preview.typeId)}`);
   if (preview.damage !== void 0) rows.push(preview.maxDamage ? `Durability: ${preview.maxDamage - preview.damage}/${preview.maxDamage}` : `Damage: ${preview.damage}`);
-  if (preview.enchantmentsSummary?.length) rows.push(`Enchantments: ${preview.enchantmentsSummary.join(", ")}`);
+  if (preview.enchantmentsSummary?.length) rows.push(`Enchantments: ${preview.enchantmentsSummary.map((e) => friendlyItemName(e.replace(/:(\d+)$/, " $1"))).join(", ")}`);
   if (preview.potion) rows.push(`Potion: ${friendlyItemName(preview.potion.effectId)} \xB7 ${friendlyItemName(preview.potion.deliveryId)}${preview.potion.durationTicks !== void 0 ? ` \xB7 ${preview.potion.durationTicks / 20}s` : ""}`);
   if (preview.lore?.length) rows.push(`Lore:
 ${preview.lore.join("\n")}`);
@@ -37841,11 +38290,11 @@ ${preview.lore.join("\n")}`);
 }
 var contents = (quote) => quote.components.map((component) => describeMarketItem(component.preview, component.quantity)).join("\n\n");
 var pack = (lot) => lot.catalog?.kind === "PACK" || (lot.catalog?.components.length ?? 1) > 1;
-var title = (lot) => lot.catalog?.name || lot.itemPreview.nameTag || lot.itemPreview.typeId.replace(/^minecraft:/, "").replace(/_/g, " ");
+var title = (lot) => plain(lot.catalog?.name || lot.itemPreview.nameTag || friendlyItemName(lot.itemPreview.typeId));
 async function openShopCatalog(player, platform, stall, location2, preview = false) {
   const token2 = SessionManager.token(player), account2 = platform.account(player), stallId = stall.stallId, ownerAtOpen = stall.ownerAccountId, target = { ...location2 };
   let page = 0;
-  const current = () => {
+  const current2 = () => {
     if (!player.isValid || !SessionManager.isCurrent(player, token2) || platform.account(player) !== account2 || !isPlayerInProximity(player, target, 8) || !platform.bank.canMutate(player)) throw Error("Return to this shop and reopen its catalog");
     if (!requireBankAccess(player, platform)) throw Error("Your Bank Card access changed");
     if (typeof platform.bank.stallAt === "function" && typeof player.dimension.getBlock === "function") {
@@ -37858,21 +38307,21 @@ async function openShopCatalog(player, platform, stall, location2, preview = fal
   };
   try {
     while (true) {
-      const live = current(), lots = live.lotIds.map((id2) => platform.engine.getLedger().lots.get(id2)).filter((lot) => lot?.status === "ACTIVE");
-      const pages = Math.max(1, Math.ceil(lots.length / PAGE_SIZE));
+      const live = current2(), lots = live.lotIds.map((id2) => platform.engine.getLedger().lots.get(id2)).filter((lot) => lot?.status === "ACTIVE");
+      const pages = Math.max(1, Math.ceil(lots.length / PAGE_SIZE2));
       page = Math.min(page, pages - 1);
-      const rows = lots.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE), ids = rows.map((lot) => lot.lotId);
-      const form = new ActionFormData23().title(live.displayName).body(`${preview ? "Customer preview \xB7 " : ""}${platform.engine.getAccount(live.ownerAccountId)?.displayName || "Merchant"}
-Page ${page + 1}/${pages}${rows.length ? "\nChoose a listing to inspect." : "\nNo items are currently for sale."}`);
-      for (const lot of rows) form.button(`${title(lot)}
-${pack(lot) ? `${lot.catalog.components.length} components` : `${lot.count} items`} \xB7 ${lot.priceCoins} coins per ${pack(lot) ? "pack" : "lot"}`, itemIcon(lot.itemPreview.typeId));
+      const rows = lots.slice(page * PAGE_SIZE2, page * PAGE_SIZE2 + PAGE_SIZE2), ids = rows.map((lot) => lot.lotId);
+      const form = new ActionFormData23().title(menuTitle("Shop", live.displayName)).body(`${preview ? tone("warning", "Customer preview") + " \xB7 " : ""}Sold by ${tone("value", plain(platform.engine.getAccount(live.ownerAccountId)?.displayName || "Merchant"))}
+${tone("muted", `Page ${page + 1}/${pages}`)}${rows.length ? "\nChoose a listing to see details." : "\nNothing is for sale right now."}`);
+      for (const lot of rows) form.button(`${truncate(title(lot), LABEL_MAX)}
+${tone("muted", `${lot.priceCoins} coins \xB7 ${pack(lot) ? `${lot.catalog.components.length} items in pack` : `${lot.count} items`}`)}`, itemIcon(lot.itemPreview.typeId));
       const previous = page > 0 ? rows.length : -1, next = page + 1 < pages ? rows.length + (page > 0 ? 1 : 0) : -1;
-      if (previous >= 0) form.button("Previous");
-      if (next >= 0) form.button("Next");
-      form.button("Close");
+      if (previous >= 0) form.button(WORDS.previous);
+      if (next >= 0) form.button(WORDS.next);
+      form.button(WORDS.close);
       const answer = await form.show(player);
       if (answer.canceled || answer.selection === void 0) return;
-      current();
+      current2();
       if (answer.selection === previous) {
         page--;
         continue;
@@ -37884,12 +38333,12 @@ ${pack(lot) ? `${lot.catalog.components.length} components` : `${lot.count} item
       const lotId = ids[answer.selection];
       if (!lotId) return;
       while (true) {
-        current();
+        current2();
         const liveLot = platform.engine.getLedger().lots.get(lotId);
         if (!liveLot || liveLot.status !== "ACTIVE" || liveLot.stallId !== stallId) break;
         const captured = JSON.parse(JSON.stringify(liveLot)), one = quoteListing(captured, 1, captured.catalog), max = Math.min(16, captured.catalog?.stock.length ?? 1);
         const offers = captured.catalog?.offers.map((offer) => `${offer.minimumCopies} or more: ${offer.totalCoins} coins for ${offer.minimumCopies}; larger quantities use the same rate, rounded up.`).join("\n");
-        const details = new ActionFormData23().title(title(captured)).body(`One complete ${pack(captured) ? "pack" : "lot"}:
+        const details = new ActionFormData23().title(menuTitle("Shop", title(captured))).body(`One complete ${pack(captured) ? "pack" : "lot"}:
 
 ${contents(one)}
 
@@ -37898,11 +38347,11 @@ ${captured.priceCoins} coins each${offers ? `
 
 Quantity offers:
 ${offers}` : ""}`);
-        if (!preview) details.button(max === 1 ? "Review Purchase" : "Choose Quantity");
-        details.button("Back to Catalog");
+        if (!preview) details.button(max === 1 ? "Review purchase" : "Choose quantity");
+        details.button(WORDS.back);
         const selected = await details.show(player);
         if (selected.canceled || selected.selection === void 0) return;
-        current();
+        current2();
         if (preview || selected.selection !== 0) break;
         let copies = 1;
         if (max !== 1) {
@@ -37910,9 +38359,9 @@ ${offers}` : ""}`);
             const quote2 = quoteListing(captured, i + 1, captured.catalog);
             return `${i + 1} ${pack(captured) ? "pack(s)" : "lot(s)"} \xB7 ${quote2.priceCoins} coins${quote2.savingCoins ? ` \xB7 save ${quote2.savingCoins}` : ""}`;
           });
-          const quantity = await new ModalFormData19().title("Quantity & Offers").dropdown("Complete listing copies", labels, { defaultValueIndex: 0 }).submitButton("Review Total").show(player);
+          const quantity = await new ModalFormData19().title(menuTitle("Shop", "Quantity")).dropdown("Complete listing copies", labels, { defaultValueIndex: 0 }).submitButton("Review Total").show(player);
           if (quantity.canceled || !quantity.formValues) continue;
-          current();
+          current2();
           const index3 = quantity.formValues[0];
           if (typeof index3 !== "number" || !Number.isSafeInteger(index3) || index3 < 0 || index3 >= max) continue;
           copies = index3 + 1;
@@ -37925,7 +38374,7 @@ ${offers}` : ""}`);
         const balance = platform.engine.getBalance(account2);
         if (!balance.ok) throw Error(balance.error.message);
         const enough = balance.value.coins >= quote.priceCoins;
-        const confirm = await new MessageFormData23().title("Confirm Purchase").body(`${title(captured)} \xB7 ${quote.copies} complete ${pack(captured) ? "pack(s)" : "lot(s)"}
+        const confirm = await new MessageFormData23().title(menuTitle("Shop", "Confirm purchase")).body(`${title(captured)} \xB7 ${quote.copies} complete ${pack(captured) ? "pack(s)" : "lot(s)"}
 
 ${contents(quote)}
 
@@ -37934,9 +38383,9 @@ Saving: ${quote.savingCoins} coins` : ""}
 Current balance: ${balance.value.coins} coins
 ${enough ? `Balance after purchase: ${balance.value.coins - quote.priceCoins} coins` : `Short by ${quote.priceCoins - balance.value.coins} coins`}
 
-${enough ? "Confirm the complete purchase?" : "Add funds at a teller before buying."}`).button1(enough ? "Confirm Purchase" : "Back").button2("Back").show(player);
+${enough ? "Confirm the complete purchase?" : "Add funds at a teller before buying."}`).button1(enough ? `Buy for ${quote.priceCoins} coins` : WORDS.back).button2(WORDS.cancel).show(player);
         if (confirm.canceled || confirm.selection !== 0 || !enough) continue;
-        current();
+        current2();
         const latestBalance = platform.engine.getBalance(account2);
         if (!latestBalance.ok) throw Error(latestBalance.error.message);
         if (latestBalance.value.coins !== balance.value.coins) {
@@ -37944,7 +38393,7 @@ ${enough ? "Confirm the complete purchase?" : "Add funds at a teller before buyi
           continue;
         }
         const bought = await withListingStock(platform, stallId, () => {
-          current();
+          current2();
           const latest = platform.engine.getBalance(account2);
           if (!latest.ok || latest.value.coins !== balance.value.coins) throw Error("Balance changed while recalling display stock; reopen the purchase review");
         }, () => platform.engine.buyLot(account2, lotId, { copies: quote.copies, expectedRevision: quote.revision, expectedPrice: captured.priceCoins, expectedTotal: quote.priceCoins }));
@@ -37956,7 +38405,7 @@ ${enough ? "Confirm the complete purchase?" : "Add funds at a teller before buyi
           let delivered = 0, completed = false;
           for (let step = 0; step < 96; step++) {
             try {
-              current();
+              current2();
             } catch {
               if (player.isValid) player.sendMessage("\xA7eYour purchase is saved. Collect the remaining original items at a teller.");
               return;
@@ -38000,13 +38449,13 @@ function ownerSession(player, platform, stall, location2) {
   const token2 = SessionManager.token(player), owner = platform.account(player), stallId = stall.stallId, target = { ...location2 };
   return () => {
     if (!player.isValid || !SessionManager.isCurrent(player, token2) || platform.account(player) !== owner || !isPlayerInProximity(player, target, 8) || !platform.bank.canMutate(player) || !requireBankAccess(player, platform)) throw Error("Return to your shop and reopen its owner menu");
-    const current = platform.engine.getLedger().stalls.get(stallId);
-    if (!current || current.status !== "ACTIVE" || current.ownerAccountId !== owner) throw Error("This shop no longer belongs to your active session");
+    const current2 = platform.engine.getLedger().stalls.get(stallId);
+    if (!current2 || current2.status !== "ACTIVE" || current2.ownerAccountId !== owner) throw Error("This shop no longer belongs to your active session");
     if (typeof platform.bank.stallAt === "function" && typeof player.dimension.getBlock === "function") {
       const block = player.dimension.getBlock(target);
       if (!block || platform.bank.stallAt(block)?.id !== stallId) throw Error("This storefront is no longer linked to your shop");
     }
-    return { owner, stall: current };
+    return { owner, stall: current2 };
   };
 }
 async function openCatalogFeatureInfo(player, platform, stall, feature) {
@@ -38019,16 +38468,16 @@ Buy capacity through Teller \u2192 Bank Card Services. Selecting this feature do
   if (!response.canceled && response.selection === 0 && tier < 20 && player.isValid) player.sendMessage("\xA7eVisit a teller \u2192 Bank Card Services \u2192 listing capacity. Review its ordinary upgrade confirmation before paying.");
 }
 async function openPackListing(player, platform, stall, location2, milestones) {
-  const current = ownerSession(player, platform, stall, location2);
+  const current2 = ownerSession(player, platform, stall, location2);
   try {
-    const initial = current();
+    const initial = current2();
     if ((initial.stall.tier ?? 5) !== 20 || platform.isNativeCatalogQualified?.() !== true) {
       await openCatalogFeatureInfo(player, platform, initial.stall, "Pack Listings");
       return;
     }
     const details = await new ModalFormData20().title("New Pack Listing").textField("Pack name (up to 48 characters)", "Hunting Pack").textField("Price for one whole pack", "Whole coins").dropdown("Component stacks", ["1", "2", "3", "4", "5", "6"], { defaultValueIndex: 1 }).submitButton("Choose Real Items").show(player);
     if (details.canceled || !details.formValues) return;
-    current();
+    current2();
     const name2 = sanitizeDisplayName(String(details.formValues[0] ?? ""), 48), price = validateIntegerText(String(details.formValues[1] ?? ""), 1, platform.engine.getConfig().maxPriceCoins, "Whole-pack price"), choice = details.formValues[2];
     if (!price.valid) throw Error(price.error);
     if (!name2 || typeof choice !== "number" || !Number.isSafeInteger(choice) || choice < 0 || choice > 5) throw Error("Enter a name and one to six component entries");
@@ -38036,7 +38485,7 @@ async function openPackListing(player, platform, stall, location2, milestones) {
     for (let component = 0; component <= choice; component++) {
       let page = 0;
       while (true) {
-        current();
+        current2();
         const inventory3 = player.getComponent("minecraft:inventory")?.container;
         if (!inventory3) throw Error("Your inventory is unavailable");
         const options = Array.from({ length: inventory3.size }, (_, slot) => ({ slot, item: inventory3.getItem(slot) })).filter((entry2) => entry2.item && !selected.some((s) => s.slot === entry2.slot) && platform.inventory.isSupportedItem(entry2.item).supported);
@@ -38052,7 +38501,7 @@ ${entry2.item.amount} available`, itemIcon(entry2.item.typeId));
         form.button("Cancel");
         const picked = await form.show(player);
         if (picked.canceled || picked.selection === void 0) return;
-        current();
+        current2();
         if (picked.selection === previous) {
           page--;
           continue;
@@ -38068,7 +38517,7 @@ ${entry2.item.amount} available`, itemIcon(entry2.item.typeId));
         const identity3 = displaySampleIdentity(item2), maximum = Math.min(item2.amount, item2.maxAmount);
         const amount = await new ModalFormData20().title(`Component ${component + 1} Quantity`).textField(`Whole quantity (1\u2013${maximum})`, "Quantity", { defaultValue: String(maximum) }).submitButton("Add Component").show(player);
         if (amount.canceled || !amount.formValues) return;
-        current();
+        current2();
         const quantity = validateIntegerText(String(amount.formValues[0] ?? ""), 1, maximum, "Component quantity");
         if (!quantity.valid) throw Error(quantity.error);
         const fresh = player.getComponent("minecraft:inventory")?.container?.getItem(entry.slot);
@@ -38084,7 +38533,7 @@ ${selected.map((entry) => describeMarketItem(entry.preview, entry.quantity)).joi
 ${price.value} coins for this whole pack
 Uses one listing position. These real items enter sale custody. Shelf originals remain accounted within complete sale stock.`).button1("List This Pack").button2("Cancel").show(player);
     if (confirmed.canceled || confirmed.selection !== 0) return;
-    const latest = current();
+    const latest = current2();
     if ((latest.stall.tier ?? 5) !== 20 || platform.isNativeCatalogQualified?.() !== true) throw Error("Pack entitlement or server qualification changed");
     const inventory2 = player.getComponent("minecraft:inventory")?.container;
     for (const entry of selected) {
@@ -38092,7 +38541,7 @@ Uses one listing position. These real items enter sale custody. Shelf originals 
       if (!item2 || displaySampleIdentity(item2) !== entry.identity) throw Error("A selected stack changed; reopen pack creation");
     }
     const result = await withListingStock(platform, stall.stallId, () => {
-      current();
+      current2();
       for (const entry of selected) {
         const item2 = player.getComponent("minecraft:inventory")?.container?.getItem(entry.slot);
         if (!item2 || displaySampleIdentity(item2) !== entry.identity) throw Error("Selected pack stock changed during shelf recall");
@@ -38110,16 +38559,16 @@ Uses one listing position. These real items enter sale custody. Shelf originals 
   }
 }
 async function openQuantityOffers(player, platform, stall, location2) {
-  const current = ownerSession(player, platform, stall, location2);
+  const current2 = ownerSession(player, platform, stall, location2);
   try {
-    const initial = current();
+    const initial = current2();
     if ((initial.stall.tier ?? 5) !== 20 || platform.isNativeCatalogQualified?.() !== true) {
       await openCatalogFeatureInfo(player, platform, initial.stall, "Quantity Offers");
       return;
     }
     let page = 0, selected;
     while (!selected) {
-      const latest2 = current(), lots = latest2.stall.lotIds.map((id2) => platform.engine.getLedger().lots.get(id2)).filter((lot) => lot?.status === "ACTIVE");
+      const latest2 = current2(), lots = latest2.stall.lotIds.map((id2) => platform.engine.getLedger().lots.get(id2)).filter((lot) => lot?.status === "ACTIVE");
       if (!lots.length) throw Error("Create a listing before configuring its offers");
       const pages = Math.ceil(lots.length / 5);
       page = Math.min(page, pages - 1);
@@ -38132,7 +38581,7 @@ ${lot.priceCoins} coins per complete copy`));
       form2.button("Back");
       const choice = await form2.show(player);
       if (choice.canceled || choice.selection === void 0) return;
-      current();
+      current2();
       if (choice.selection === previous) {
         page--;
         continue;
@@ -38152,7 +38601,7 @@ ${lot.priceCoins} coins per complete copy`));
     }
     const values = await form.submitButton("Review Offers").show(player);
     if (values.canceled || !values.formValues) return;
-    current();
+    current2();
     const offers = [];
     for (let i = 0; i < 3; i++) {
       const quantity = String(values.formValues[i * 2] ?? "").trim(), total2 = String(values.formValues[i * 2 + 1] ?? "").trim();
@@ -38170,10 +38619,10 @@ ${offers.length ? offers.map((offer) => `${offer.minimumCopies} or more: ${offer
 
 Larger checkouts use one eligible rate, rounded up to whole coins. Maximum 16 copies. Normal sales tax applies to the actual discounted payment. This configuration has no charge.`).button1("Save Offers").button2("Cancel").show(player);
     if (confirm.canceled || confirm.selection !== 0) return;
-    const latest = current();
+    const latest = current2();
     if ((latest.stall.tier ?? 5) !== 20 || platform.isNativeCatalogQualified?.() !== true) throw Error("Offer entitlement or qualification changed");
     const result = await withListingStock(platform, stall.stallId, () => {
-      current();
+      current2();
     }, () => platform.engine.setQuantityOffers(latest.owner, captured.lotId, offers, captured.revision));
     if (!result.ok) throw Error(result.error.message);
     player.sendMessage("\xA7aQuantity offers saved for this exact listing.");
@@ -38182,13 +38631,13 @@ Larger checkouts use one eligible rate, rounded up to whole coins. Maximum 16 co
   }
 }
 async function openStockListing(player, platform, stall, location2, milestones) {
-  const current = ownerSession(player, platform, stall, location2);
+  const current2 = ownerSession(player, platform, stall, location2);
   try {
-    current();
+    current2();
     if (platform.isNativeCatalogQualified?.() !== true) throw Error("Stock transfer is awaiting server qualification. Existing goods remain owned.");
     let page = 0, selected;
     while (!selected) {
-      current();
+      current2();
       const inventory3 = player.getComponent("minecraft:inventory")?.container;
       if (!inventory3) throw Error("Inventory is unavailable");
       const groups = inventoryStockGroups(Array.from({ length: inventory3.size }, (_, slot) => ({ slot, item: inventory3.getItem(slot) })).filter((entry) => !!entry.item && platform.inventory.isSupportedItem(entry.item).supported));
@@ -38200,7 +38649,7 @@ ${group.total} available`, itemIcon(group.item.typeId)));
       form.button("Previous page").button("Next page").button("Cancel");
       const picked = await form.show(player);
       if (picked.canceled || picked.selection === void 0) return;
-      current();
+      current2();
       if (picked.selection === visible.length) {
         page = Math.max(0, page - 1);
         continue;
@@ -38214,14 +38663,14 @@ ${group.total} available`, itemIcon(group.item.typeId)));
     }
     const maximum = Math.min(selected.total, selected.item.maxAmount), details = await new ModalFormData20().title("Purchase Size & Price").textField(`Units per purchase (1\u2013${maximum})`, "For example: 16", { defaultValue: String(maximum) }).textField("Coins per purchase", "For example: 5", { defaultValue: "5" }).show(player);
     if (details.canceled || !details.formValues) return;
-    current();
+    current2();
     const units2 = validateIntegerText(String(details.formValues[0] ?? ""), 1, maximum, "Units per purchase"), price = validateIntegerText(String(details.formValues[1] ?? ""), 1, platform.engine.getConfig().maxPriceCoins, "Price per purchase");
     if (!units2.valid) throw Error(units2.error);
     if (!price.valid) throw Error(price.error);
     const maximumStock = Math.min(Math.floor(selected.total / units2.value), 16) * units2.value;
     const stockForm = await new ModalFormData20().title("Total Listing Stock").textField(`Total units to stock (${units2.value}\u2013${maximumStock}; multiples of ${units2.value})`, "Whole units", { defaultValue: String(maximumStock) }).show(player);
     if (stockForm.canceled || !stockForm.formValues) return;
-    current();
+    current2();
     const stock = validateIntegerText(String(stockForm.formValues[0] ?? ""), units2.value, maximumStock, "Stock units");
     if (!stock.valid) throw Error(stock.error);
     if (stock.value % units2.value) throw Error(`Choose a whole multiple of ${units2.value}. Unsold remainders stay in your inventory.`);
@@ -38235,7 +38684,7 @@ ${selected.total - stock.value} matching units stay in your inventory
 
 Uses one listing slot. Maximum 16 complete purchases in this stock pool. Review exact variants above; real stock enters protected sale custody.`).button1("List Stock").button2("Cancel").show(player);
     if (review.canceled || review.selection !== 0) return;
-    const latest = current();
+    const latest = current2();
     if (platform.isNativeCatalogQualified?.() !== true) throw Error("Stock transfer qualification changed");
     const inventory2 = player.getComponent("minecraft:inventory")?.container;
     for (const source of selected.slots) {
@@ -38244,7 +38693,7 @@ Uses one listing slot. Maximum 16 complete purchases in this stock pool. Review 
     }
     const chosen = selected;
     const result = await withListingStock(platform, stall.stallId, () => {
-      current();
+      current2();
       for (const source of chosen.slots) {
         const item2 = player.getComponent("minecraft:inventory")?.container?.getItem(source.slot);
         if (!item2 || displaySampleIdentity(item2) !== source.fingerprint) throw Error("Selected stock changed during shelf recall");
@@ -38424,7 +38873,7 @@ async function handleClaimFlow(player, stallId, location2, platform) {
   let sanitized = "";
   for (let attempt = 0; attempt < 5; attempt++) {
     const prompt = attempt > 0 ? "\xA7cStall name cannot be empty.\n\xA7rEnter a display name for your new stall (max 24 characters):" : "Enter a display name for your new stall (max 24 characters):";
-    const modal = new ModalFormData21().title("\xA76Claim Market Stall").textField(prompt, "e.g. Diamond Emporium", { defaultValue: draftName }).submitButton("Confirm Claim");
+    const modal = new ModalFormData21().title("Claim Market Stall").textField(prompt, "e.g. Diamond Emporium", { defaultValue: draftName }).submitButton("Confirm Claim");
     const res = await modal.show(player);
     if (res.canceled || !res.formValues) return;
     const rawName = String(res.formValues[0] ?? "");
@@ -38436,13 +38885,13 @@ async function handleClaimFlow(player, stallId, location2, platform) {
       return;
     }
   }
-  const confirm = new MessageFormData26().title("\xA76Confirm Stall Claim").body(
+  const confirm = new MessageFormData26().title("Confirm Stall Claim").body(
     `\xA7eClaim Details:
 
 \xA77Stall ID: \xA7f${stallId}
 \xA77Shop Name: \xA7f${sanitized}
 \xA77Owner: \xA7f${player.name}
-\xA77Claim Fee: \xA7610 coins \xA78(5 listing capacity)
+\xA77Claim Fee: \xA7610 coins \xA77(5 listing capacity)
 
 \xA7fClaim this market stall?`
   ).button1("\xA7aClaim Stall (10c)").button2("\xA7cCancel");
@@ -38463,71 +38912,74 @@ async function handleClaimFlow(player, stallId, location2, platform) {
     return;
   }
   platform.bank.refreshDisplays();
-  player.sendMessage(`\xA7a[Market Stall] Successfully claimed \xA7f${sanitized}\xA7a! Tap again to manage your listings.`);
+  player.sendMessage(`\xA7a[Market Stall] Successfully claimed \xA7f${sanitized}\xA7a! Use the stall again to manage your listings.\xA7r`);
 }
 async function handleOwnerMenu(player, stall, stallLocation, platform, milestonesCompanion2) {
-  if (!player.isValid) return;
-  const activeLotCount = stall.lotIds.filter((id2) => platform.engine.getLedger().lots.get(id2)?.status === "ACTIVE").length;
-  const account2 = platform.engine.getAccount(stall.ownerAccountId);
-  const grossSales = account2?.lifetimeSalesCoins ?? 0;
-  const currentTier = stall.tier ?? 5;
-  const canUpgrade = currentTier < 20;
-  const nextTier = currentTier === 5 ? 10 : 20;
-  const upgradeCost = nextTier === 10 ? 10 : 20;
-  const form = new ActionFormData26().title(`\xA76Stall: ${stall.displayName}`).body(
-    `\xA77Stall ID: \xA78${stall.stallId}
-\xA77Active Listings: \xA7e${activeLotCount} / ${currentTier}
-\xA77Capacity Tier: \xA7b${currentTier} Lots
-\xA77Lifetime sales (since bank upgrade): \xA76${grossSales} coins
-
-\xA7fSelect a management action:`
-  ).button("\xA7aView Active Listings\n\xA78Reprice or delist items", "textures/items/book_written").button("\xA76List New Lot\n\xA78Offer an item from inventory", "textures/items/emerald").button("\xA7eRename Stall\n\xA78Update shop display name", "textures/items/sign");
-  if (canUpgrade) {
-    form.button(`\xA7bUpgrade Capacity (${currentTier} \u2192 ${nextTier})
-\xA78Cost: ${upgradeCost} coins`, "textures/items/emerald");
-  }
-  form.button("\xA7cAbandon Stall\n\xA78Close shop and return goods", "textures/ui/cancel");
-  if (platform.restock) form.button("\xA7bAutomatic Restocking\n\xA78Templates and protected buffer stock", "textures/items/chest");
-  const displayIndex = (canUpgrade ? 5 : 4) + (platform.restock ? 1 : 0);
-  if (platform.shelfDisplays) form.button("Listing Shelf\nSelect sale stock or return old samples", "textures/blocks/birch_planks");
-  const catalogIndex = displayIndex + (platform.shelfDisplays ? 1 : 0), catalogState = currentTier < 20 ? "LOCKED: " : platform.isNativeCatalogQualified?.() === true ? "" : "Unavailable: ";
-  form.button(`${catalogState}Pack Listings
-${currentTier < 20 ? "Requires 20 listing slots" : "One price for real mixed components"}`);
-  form.button(`${catalogState}Quantity Offers
-${currentTier < 20 ? "Requires 20 listing slots" : "Up to three offers for one exact listing"}`);
-  form.button("Preview Customer Catalog\nBrowse your shop without purchasing");
-  const res = await form.show(player);
-  if (res.canceled || res.selection === void 0) return;
-  if (res.selection === catalogIndex) {
-    await openPackListing(player, platform, stall, stallLocation, milestonesCompanion2);
-    return;
-  }
-  if (res.selection === catalogIndex + 1) {
-    await openQuantityOffers(player, platform, stall, stallLocation);
-    return;
-  }
-  if (res.selection === catalogIndex + 2) {
-    await openShopCatalog(player, platform, stall, stallLocation, true);
-    return;
-  }
-  if (res.selection === 0) {
-    await handleOwnerListingsList(player, stall, stallLocation, platform);
-  } else if (res.selection === 1) {
-    await handleOwnerCreateListing(player, stall, stallLocation, platform, milestonesCompanion2);
-  } else if (res.selection === 2) {
-    await handleOwnerRename(player, stall, stallLocation, platform);
-  } else if (canUpgrade && res.selection === 3) {
-    if (platform.services) {
-      player.sendMessage("\xA7eVisit a bank teller \u2192 Bank Card Services to buy listing upgrades.");
+  for (let step = 0; step < 20 && player.isValid; step++) {
+    const activeLotCount = stall.lotIds.filter((id2) => platform.engine.getLedger().lots.get(id2)?.status === "ACTIVE").length;
+    const account2 = platform.engine.getAccount(stall.ownerAccountId);
+    const grossSales = account2?.lifetimeSalesCoins ?? 0;
+    const currentTier = stall.tier ?? 5;
+    const canUpgrade = currentTier < 20;
+    const nextTier = currentTier === 5 ? 10 : 20;
+    const upgradeCost = nextTier === 10 ? 10 : 20;
+    const lockedCatalog = currentTier < 20 ? "Needs 20 listing slots" : platform.isNativeCatalogQualified?.() === true ? void 0 : "Unavailable right now";
+    const main = await showMenu(player, {
+      area: "Stall",
+      screen: stall.displayName,
+      exit: "close",
+      body: [`${tone("value", `${activeLotCount} of ${currentTier}`)} listing slots used.`, tone("muted", `Lifetime sales: ${grossSales} coins`)],
+      buttons: [
+        { id: "listings", label: "My listings", role: "primary", detail: "Reprice or remove items", icon: "textures/items/book_written" },
+        { id: "list", label: "List an item", detail: "Sell from your inventory", icon: "textures/items/emerald" },
+        { id: "preview", label: "Preview as customer", detail: "See what buyers see" },
+        { id: "settings", label: "Stall settings", detail: "Name, capacity, stock tools" }
+      ]
+    });
+    if (main.kind !== "selected" || main.id === "exit") return;
+    if (main.id === "listings") {
+      if (await handleOwnerListingsList(player, stall, stallLocation, platform) === "back") continue;
       return;
     }
-    await handleOwnerUpgradeCapacity(player, stall, stallLocation, platform, nextTier, upgradeCost);
-  } else if (platform.restock && res.selection === (canUpgrade ? 5 : 4)) {
-    await openRestockMenu(player, platform, stall);
-  } else if (platform.shelfDisplays && res.selection === displayIndex) {
-    await openDisplaySamples(player, platform, stall);
-  } else if (res.selection === (canUpgrade ? 4 : 3)) {
-    await handleOwnerAbandon(player, stall, stallLocation, platform);
+    if (main.id === "list") return handleOwnerCreateListing(player, stall, stallLocation, platform, milestonesCompanion2);
+    if (main.id === "preview") {
+      await openShopCatalog(player, platform, stall, stallLocation, true);
+      return;
+    }
+    const buttons = [{ id: "rename", label: "Rename stall", icon: "textures/items/sign" }];
+    if (canUpgrade) buttons.push({ id: "upgrade", label: `Upgrade to ${nextTier} slots`, detail: platform.services ? "Buy at a teller" : `${upgradeCost} coins`, icon: "textures/items/emerald" });
+    if (platform.restock) buttons.push({ id: "restock", label: "Automatic restocking", detail: "Templates and buffer stock", icon: "textures/blocks/chest_front" });
+    if (platform.shelfDisplays) buttons.push({ id: "shelf", label: "Listing shelf", detail: "Display stock, return samples", icon: "textures/blocks/planks_birch" });
+    buttons.push({ id: "pack", label: "Pack listings", detail: lockedCatalog ?? "One price for mixed items" });
+    buttons.push({ id: "offers", label: "Quantity offers", detail: lockedCatalog ?? "Up to three bulk prices" });
+    buttons.push({ id: "abandon", label: "Abandon stall", role: "destructive", detail: "Close shop, return goods" });
+    const settings = await showMenu(player, { area: "Stall", screen: "Settings", buttons });
+    if (settings.kind !== "selected") return;
+    if (settings.id === "exit") continue;
+    switch (settings.id) {
+      case "rename":
+        return handleOwnerRename(player, stall, stallLocation, platform);
+      case "upgrade":
+        if (platform.services) {
+          player.sendMessage("\xA7eBuy listing upgrades at a bank teller \u2192 Bank Card Services.\xA7r");
+          return;
+        }
+        return handleOwnerUpgradeCapacity(player, stall, stallLocation, platform, nextTier, upgradeCost);
+      case "restock":
+        await openRestockMenu(player, platform, stall);
+        return;
+      case "shelf":
+        await openDisplaySamples(player, platform, stall);
+        return;
+      case "pack":
+        await openPackListing(player, platform, stall, stallLocation, milestonesCompanion2);
+        return;
+      case "offers":
+        await openQuantityOffers(player, platform, stall, stallLocation);
+        return;
+      case "abandon":
+        return handleOwnerAbandon(player, stall, stallLocation, platform);
+    }
   }
 }
 async function handleOwnerUpgradeCapacity(player, stall, stallLocation, platform, nextTier, cost) {
@@ -38556,7 +39008,7 @@ async function handleOwnerUpgradeCapacity(player, stall, stallLocation, platform
   const quotedTier = nextTier;
   const quotedCost = cost;
   const requestNonce = String((account2.lastUpgradeSequence ?? 0) + 1);
-  const confirm = new MessageFormData26().title("\xA76Confirm Capacity Upgrade").body(
+  const confirm = new MessageFormData26().title("Confirm Capacity Upgrade").body(
     `\xA7eUpgrade Stall Listing Capacity
 
 \xA77Current Capacity: \xA7f${currentStallTier} lots
@@ -38613,18 +39065,37 @@ async function handleOwnerListingsList(player, stall, stallLocation, platform) {
     }
   }
   if (lots.length === 0) {
-    await showNotice(player, "\xA76Active Listings", "You currently have no active items listed in this stall.");
+    await showNotice(player, "Stall \xB7 My listings", "Nothing is listed yet. Use List an item to start selling.");
     return;
   }
-  const form = new ActionFormData26().title("\xA76Your Active Listings").body(`\xA77Select an item to reprice or delist:`);
-  for (const lot of lots) {
-    const name2 = lot.itemPreview.nameTag || friendlyItemName(lot.itemPreview.typeId);
-    form.button(`\xA7f${name2} x${lot.count}
-\xA76${lot.priceCoins} coins`, itemIcon(lot.itemPreview.typeId));
+  let page = 0, selectedLot;
+  for (let step = 0; step < 50 && !selectedLot; step++) {
+    const view = paginate(lots, page);
+    page = view.page;
+    const res = await showMenu(player, {
+      area: "Stall",
+      screen: "My listings",
+      pager: { page: view.page, pages: view.pages },
+      body: ["Choose a listing to reprice or remove it."],
+      buttons: view.items.map((lot) => ({
+        id: lot.lotId,
+        icon: itemIcon(lot.itemPreview.typeId),
+        label: `${plain(lot.itemPreview.nameTag || friendlyItemName(lot.itemPreview.typeId))} \xD7${lot.count}`,
+        detail: `${lot.priceCoins} coins`
+      }))
+    });
+    if (res.kind !== "selected") return;
+    if (res.id === "exit") return "back";
+    if (res.id === "previous") {
+      page--;
+      continue;
+    }
+    if (res.id === "next") {
+      page++;
+      continue;
+    }
+    selectedLot = lots.find((lot) => lot.lotId === res.id);
   }
-  const res = await form.show(player);
-  if (res.canceled || res.selection === void 0) return;
-  const selectedLot = lots[res.selection];
   if (!selectedLot) return;
   await handleLotOptions(player, selectedLot, stall, stallLocation, platform);
 }
@@ -38632,13 +39103,13 @@ async function handleLotOptions(player, lot, stall, stallLocation, platform) {
   if (!player.isValid) return;
   const stockSession = SessionManager.token(player);
   const itemName2 = lot.itemPreview.nameTag || friendlyItemName(lot.itemPreview.typeId);
-  const form = new ActionFormData26().title(`\xA76Listing: ${itemName2}`).body(
+  const form = new ActionFormData26().title(`Listing: ${itemName2}`).body(
     `\xA77Item: \xA7f${itemName2} x${lot.count}
 \xA77Current Price: \xA76${lot.priceCoins} coins
-\xA77Revision: \xA78${lot.revision}
+\xA77Revision: \xA77${lot.revision}
 
 \xA7fChoose an action:`
-  ).button("\xA7eReprice Lot\n\xA78Change coin price", "textures/items/gold_ingot").button("\xA7cDelist Lot\n\xA78Return item to inventory", "textures/ui/cancel");
+  ).button("\xA7eReprice Lot\n\xA77Change coin price", "textures/items/gold_ingot").button("\xA7cDelist Lot\n\xA77Return item to inventory", "textures/ui/cancel");
   const res = await form.show(player);
   if (res.canceled || res.selection === void 0) return;
   if (res.selection === 0) {
@@ -38647,7 +39118,7 @@ async function handleLotOptions(player, lot, stall, stallLocation, platform) {
     for (let attempt = 0; attempt < 5; attempt++) {
       const prompt = validatedPrice.error ? `\xA7c${validatedPrice.error}
 \xA7rEnter new integer price (1\u20139999 coins for entire lot of ${lot.count} items):` : `Enter new integer price (1\u20139999 coins for entire lot of ${lot.count} items):`;
-      const modal = new ModalFormData21().title("\xA7eReprice Lot").textField(prompt, "1\u20139999", { defaultValue: draftPrice }).submitButton("Confirm New Price");
+      const modal = new ModalFormData21().title("Reprice Lot").textField(prompt, "1\u20139999", { defaultValue: draftPrice }).submitButton("Confirm New Price");
       const modalRes = await modal.show(player);
       if (modalRes.canceled || !modalRes.formValues) return;
       const rawPrice = String(modalRes.formValues[0] ?? "");
@@ -38660,7 +39131,7 @@ async function handleLotOptions(player, lot, stall, stallLocation, platform) {
       }
     }
     if (!validatedPrice.valid) return;
-    const confirm = new MessageFormData26().title("\xA7eConfirm Reprice").body(
+    const confirm = new MessageFormData26().title("Confirm Reprice").body(
       `\xA77Item: \xA7f${itemName2} x${lot.count}
 \xA77Old Price: \xA76${lot.priceCoins} coins (whole lot)
 \xA77New Price: \xA76${validatedPrice.value} coins (whole lot)
@@ -38708,7 +39179,7 @@ async function handleLotOptions(player, lot, stall, stallLocation, platform) {
     platform.bank.refreshDisplays();
     player.sendMessage(`\xA7a[Market Stall] Lot repriced to \xA76${validatedPrice.value} coins\xA7a.`);
   } else if (res.selection === 1) {
-    const confirm = new MessageFormData26().title("\xA7cConfirm Delist").body(
+    const confirm = new MessageFormData26().title("Confirm Delist").body(
       `\xA77Item: \xA7f${itemName2} x${lot.count}
 \xA77Price: \xA76${lot.priceCoins} coins
 
@@ -38776,7 +39247,7 @@ async function handleOwnerCreateListing(player, stall, stallLocation, platform, 
     const eligibleSlots = [];
     for (let slot = 0; slot < container2.size; slot++) {
       const item2 = container2.getItem(slot);
-      if (item2 && !isPortableItem(item2)) {
+      if (item2 && !isPortableItem(item2) && !listingBlockReason(item2.typeId)) {
         const cloned = typeof item2.clone === "function" ? item2.clone() : item2;
         eligibleSlots.push({
           slot,
@@ -38813,7 +39284,7 @@ async function handleOwnerCreateListing(player, stall, stallLocation, platform, 
     );
     const prompt = inlineError ? `\xA7c${inlineError}
 \xA7rSelect item from inventory:` : "Select item from inventory:";
-    const modal = new ModalFormData21().title("\xA76List Item For Sale").dropdown(prompt, slotOptions, { defaultValueIndex: Math.min(defaultIndex, slotOptions.length - 1) }).textField("Quantity to sell (1 to stack count):", "1", { defaultValue: draftQty }).textField("Total price for the entire lot (1\u20139999 coins):", "10", { defaultValue: draftPrice }).submitButton("Review Listing");
+    const modal = new ModalFormData21().title("List Item For Sale").dropdown(prompt, slotOptions, { defaultValueIndex: Math.min(defaultIndex, slotOptions.length - 1) }).textField("Quantity to sell (1 to stack count):", "1", { defaultValue: draftQty }).textField("Total price for the entire lot (1\u20139999 coins):", "10", { defaultValue: draftPrice }).submitButton("Review Listing");
     const modalRes = await modal.show(player);
     if (modalRes.canceled || !modalRes.formValues) return;
     const selectedIndex = typeof modalRes.formValues[0] === "number" ? modalRes.formValues[0] : 0;
@@ -38838,11 +39309,11 @@ async function handleOwnerCreateListing(player, stall, stallLocation, platform, 
     const listingQty = validatedQty.value;
     const listingPrice = validatedPrice.value;
     const itemName2 = chosenSlotMeta.nameTag || friendlyItemName(chosenSlotMeta.typeId);
-    const confirm = new MessageFormData26().title("\xA76Confirm Listing").body(
+    const confirm = new MessageFormData26().title("Confirm Listing").body(
       `\xA7eListing Summary:
 
 \xA77Item: \xA7f${itemName2} x${listingQty}
-\xA77Slot: \xA78${chosenSlotMeta.slot}
+\xA77Slot: \xA77${chosenSlotMeta.slot}
 \xA77Price for Entire Lot: \xA76${listingPrice} coins (whole lot)
 
 \xA7fPlace this lot into Central Bank escrow?`
@@ -38893,7 +39364,7 @@ async function handleOwnerRename(player, stall, stallLocation, platform) {
   let sanitized = "";
   for (let attempt = 0; attempt < 5; attempt++) {
     const prompt = attempt > 0 ? "\xA7cStall name cannot be empty.\n\xA7rNew Shop Name (max 24 characters):" : "New Shop Name (max 24 characters):";
-    const modal = new ModalFormData21().title("\xA7eRename Market Stall").textField(prompt, "Stall name", { defaultValue: draftName }).submitButton("Update Name");
+    const modal = new ModalFormData21().title("Rename Market Stall").textField(prompt, "Stall name", { defaultValue: draftName }).submitButton("Update Name");
     const res = await modal.show(player);
     if (res.canceled || !res.formValues) return;
     const rawName = String(res.formValues[0] ?? "");
@@ -38928,7 +39399,7 @@ async function handleOwnerRename(player, stall, stallLocation, platform) {
 async function handleOwnerAbandon(player, stall, stallLocation, platform) {
   if (!player.isValid) return;
   const stockSession = SessionManager.token(player);
-  const confirm = new MessageFormData26().title("\xA7c\u26A0 Abandon Market Stall").body(
+  const confirm = new MessageFormData26().title("\u26A0 Abandon Market Stall").body(
     `\xA7cClose this market stall? Ownership is released after all stored goods and recovery are resolved.
 
 \xA77All ${stall.lotIds.length} active listing(s) will be closed.
@@ -38985,25 +39456,40 @@ async function handleBuyerMenu(player, stall, stallLocation, platform) {
   const ownerAccount = platform.engine.getAccount(stall.ownerAccountId);
   const ownerName = ownerAccount?.displayName || "Unknown Merchant";
   if (lots.length === 0) {
-    await showNotice(
-      player,
-      `\xA76${stall.displayName}`,
-      `\xA77Owner: \xA7e${ownerName}
-
-\xA78(No items currently listed for sale in this stall)`
-    );
+    await showNotice(player, `Stall \xB7 ${plain(stall.displayName)}`, `Sold by ${plain(ownerName)}.
+Nothing is for sale right now.`);
     return;
   }
-  const form = new ActionFormData26().title(`\xA76${stall.displayName}`).body(`\xA77Merchant: \xA7e${ownerName}
-\xA7fSelect an item to purchase:`);
-  for (const lot of lots) {
-    const name2 = lot.itemPreview.nameTag || friendlyItemName(lot.itemPreview.typeId);
-    form.button(`\xA7f${name2} x${lot.count}
-\xA76${lot.priceCoins} coins`, itemIcon(lot.itemPreview.typeId));
+  const balance = platform.engine.getBalance(platform.account(player));
+  const coins = balance.ok ? balance.value.coins : void 0;
+  let page = 0, chosenLot;
+  for (let step = 0; step < 50 && !chosenLot; step++) {
+    const view = paginate(lots, page);
+    page = view.page;
+    const res = await showMenu(player, {
+      area: "Stall",
+      screen: stall.displayName,
+      exit: "close",
+      pager: { page: view.page, pages: view.pages },
+      body: [`Sold by ${tone("value", plain(ownerName))}.`, ...coins === void 0 ? [] : [tone("muted", `Your balance: ${coins} coins`)]],
+      buttons: view.items.map((lot) => ({
+        id: lot.lotId,
+        icon: itemIcon(lot.itemPreview.typeId),
+        label: `${plain(lot.itemPreview.nameTag || friendlyItemName(lot.itemPreview.typeId))} \xD7${lot.count}`,
+        detail: `${lot.priceCoins} coins${coins !== void 0 && coins < lot.priceCoins ? " \xB7 not enough coins" : ""}`
+      }))
+    });
+    if (res.kind !== "selected" || res.id === "exit") return;
+    if (res.id === "previous") {
+      page--;
+      continue;
+    }
+    if (res.id === "next") {
+      page++;
+      continue;
+    }
+    chosenLot = lots.find((lot) => lot.lotId === res.id);
   }
-  const res = await form.show(player);
-  if (res.canceled || res.selection === void 0) return;
-  const chosenLot = lots[res.selection];
   if (!chosenLot) return;
   await handleBuyerPurchaseConfirmation(player, chosenLot, stall, stallLocation, platform);
 }
@@ -39026,33 +39512,26 @@ async function handleBuyerPurchaseConfirmation(player, lot, stall, stallLocation
     );
     return;
   }
-  const itemName2 = lot.itemPreview.nameTag || friendlyItemName(lot.itemPreview.typeId);
-  let metadataSummary = "";
-  if (lot.itemPreview.enchantmentsSummary && lot.itemPreview.enchantmentsSummary.length > 0) {
-    metadataSummary += `
-\xA7dEnchantments: \xA77${lot.itemPreview.enchantmentsSummary.join(", ")}`;
-  }
-  if (lot.itemPreview.damage !== void 0 && lot.itemPreview.maxDamage) {
-    metadataSummary += `
-\xA77Durability: \xA7f${lot.itemPreview.maxDamage - lot.itemPreview.damage} / ${lot.itemPreview.maxDamage}`;
-  }
-  if (lot.itemPreview.lore && lot.itemPreview.lore.length > 0) {
-    metadataSummary += `
-\xA77Lore: \xA7o${lot.itemPreview.lore.join(" ")}\xA7r`;
-  }
-  const confirm = new MessageFormData26().title("\xA76Confirm Purchase").body(
-    `\xA7ePurchase Summary:
-
-\xA77Item: \xA7f${itemName2} x${lot.count}${metadataSummary}
-
-\xA77Price for Entire Lot: \xA76${lot.priceCoins} coins (whole lot)
-\xA77Available: \xA76${buyerCoins} coins
-\xA77Available after purchase: \xA76${buyerCoins - lot.priceCoins} coins
-
-\xA7fConfirm purchase?`
-  ).button1("\xA7aConfirm Purchase").button2("\xA7cCancel");
-  const cRes = await confirm.show(player);
-  if (cRes.selection !== 0) return;
+  const itemName2 = plain(lot.itemPreview.nameTag || friendlyItemName(lot.itemPreview.typeId));
+  const details = [];
+  if (lot.itemPreview.enchantmentsSummary && lot.itemPreview.enchantmentsSummary.length > 0)
+    details.push(`Enchantments: ${lot.itemPreview.enchantmentsSummary.map((e) => friendlyItemName(e.replace(/:(\d+)$/, " $1"))).join(", ")}`);
+  if (lot.itemPreview.damage !== void 0 && lot.itemPreview.maxDamage)
+    details.push(`Durability: ${lot.itemPreview.maxDamage - lot.itemPreview.damage} / ${lot.itemPreview.maxDamage}`);
+  if (lot.itemPreview.lore && lot.itemPreview.lore.length > 0)
+    details.push(`Lore: ${truncate(plain(lot.itemPreview.lore.join(" ")), 60)}`);
+  const decision = await showConfirm(player, {
+    area: "Stall",
+    screen: "Confirm purchase",
+    confirmLabel: `Buy for ${lot.priceCoins} coins`,
+    lines: [
+      `Buy ${tone("value", `${itemName2} \xD7${lot.count}`)} from ${plain(stall.displayName)}?`,
+      ...details.map((line) => tone("muted", line)),
+      `Price: ${tone("value", `${lot.priceCoins} coins`)} for the whole lot`,
+      `Your balance after: ${tone("value", `${buyerCoins - lot.priceCoins} coins`)}`
+    ]
+  });
+  if (decision !== "confirmed") return;
   if (!player.isValid) return;
   if (!isPlayerInProximity(player, stallLocation, 8)) {
     player.sendMessage("\xA7cPurchase failed: you moved too far from the market stall.");
@@ -39094,7 +39573,7 @@ async function handleBuyerPurchaseConfirmation(player, lot, stall, stallLocation
   platform.bank.refreshDisplays();
   if (buyRes.value.quarantined) {
     player.sendMessage(
-      `\xA7e[Market Stall] Purchase successful! However, your inventory had insufficient space for the item, so it was placed in the Central Bank recovery vault (Recovery ID: \xA78${buyRes.value.recoveryId}\xA7e).`
+      `\xA7e[Market Stall] Purchase successful! However, your inventory had insufficient space for the item, so it was placed in the Central Bank recovery vault (Recovery ID: \xA77${buyRes.value.recoveryId}\xA7e).`
     );
   } else {
     playTransactionSuccessFeedback(player, platform, {
@@ -39155,20 +39634,20 @@ async function openCardUI(player, platform) {
 \xA7eActive Market Listings (${myLots.length} / ${platform.engine.getConfig().maxLotsPerStall}):
 `;
     if (myLots.length === 0) {
-      bodyText += "\xA78(No active lots currently listed)\n";
+      bodyText += "\xA77(No active lots currently listed)\n";
     } else {
       for (const lot of myLots) {
         const itemName2 = lot.itemPreview.nameTag || lot.itemPreview.typeId;
-        bodyText += ` \xA77\u2022 \xA7f${itemName2} x${lot.count} \xA77\u2014 \xA76${lot.priceCoins} coins \xA78[Stall ${lot.stallId}]
+        bodyText += ` \xA77\u2022 \xA7f${itemName2} x${lot.count} \xA77\u2014 \xA76${lot.priceCoins} coins \xA77[Stall ${lot.stallId}]
 `;
       }
     }
     bodyText += developmentServices ? `
-\xA78Deposits, withdrawals and earnings collection require a teller.
-\xA78Transfers require your activated card within the bank territory.` : `
-\xA78Note: Bank Cards are strictly read-only.
-\xA78Financial transactions and market operations require visiting the Central Bank.`;
-    const form = new ActionFormData27().title("\xA76Central Bank Card").body(bodyText).button("\xA76Wealth Rankings", "textures/items/gold_ingot").button("\xA7cClose", "textures/ui/cancel");
+\xA77Deposits, withdrawals and earnings collection require a teller.
+\xA77Transfers require your activated card within the bank territory.` : `
+\xA77Note: Bank Cards are strictly read-only.
+\xA77Financial transactions and market operations require visiting the Central Bank.`;
+    const form = new ActionFormData27().title("Central Bank Card").body(bodyText).button("\xA76Wealth Rankings", "textures/items/gold_ingot").button("Close", "textures/ui/cancel");
     if (developmentServices) form.button("\xA7bTransfer Coins", "textures/items/gold_nugget");
     const response = await form.show(player);
     showRankings = !response.canceled && response.selection === 0;
@@ -39184,10 +39663,51 @@ async function openCardUI(player, platform) {
   }
 }
 
+// src/gameplay/wealth_hud.ts
+import { ScriptEventSource as ScriptEventSource7, system as system35, world as world45 } from "@minecraft/server";
+var HUD_NOTICE_EVENT = "economy:hud_notice";
+var REFRESH_TICKS = 40;
+function installWealthHud(platform) {
+  system35.afterEvents.scriptEventReceive.subscribe((event) => {
+    if (event.id !== HUD_NOTICE_EVENT || event.sourceType !== ScriptEventSource7.Server) return;
+    const message = parseHudNoticeMessage(event.message);
+    if (!message || !world45.getAllPlayers().some((player) => player.id === message.player)) return;
+    applyHudNoticeMessage(message);
+  });
+  system35.runInterval(() => {
+    const players = world45.getAllPlayers();
+    const online = new Set(players.map((player) => player.id));
+    retainHudNotices(online);
+    for (const player of players) {
+      if (hudNoticeActive(player.id)) continue;
+      refreshWealthHud(player, platform);
+    }
+  }, REFRESH_TICKS);
+}
+function refreshWealthHud(player, platform) {
+  try {
+    if (!player.isValid) return;
+    const accountId = player.getDynamicProperty("bedrock_econ:account_id");
+    if (typeof accountId !== "string") {
+      player.onScreenDisplay.setActionBar("\xA76Coins: \xA7f0 \xA77| \xA7ePending: \xA7f0\xA7r");
+      return;
+    }
+    const balance = platform.engine.getBalance(accountId);
+    if (!balance.ok) {
+      player.onScreenDisplay.setActionBar("\xA77Coins: unavailable\xA7r");
+      return;
+    }
+    player.onScreenDisplay.setActionBar(
+      `\xA76Coins: \xA7f${balance.value.coins.toLocaleString()} \xA77| \xA7ePending: \xA7f${balance.value.pendingCoins.toLocaleString()}\xA7r`
+    );
+  } catch {
+  }
+}
+
 // src/gameplay/chat_and_commands.ts
 import {
-  world as world45,
-  system as system35,
+  world as world46,
+  system as system36,
   PlayerPermissionLevel as PlayerPermissionLevel25,
   CommandPermissionLevel,
   CustomCommandParamType,
@@ -39362,7 +39882,7 @@ function registerCustomCommands(registry) {
       const adminId = player ? player.name : "ServerConsole";
       if (player && (!action || action === "menu")) {
         console.warn("[ECONOMY_ADMIN] route=slash operator=true");
-        system35.run(() => {
+        system36.run(() => {
           void openAdminMenu(player, platform);
         });
         return { status: CustomCommandStatus.Success };
@@ -39394,13 +39914,14 @@ function handleAdminCliCommand(adminId, action, arg1, arg2, arg3, platform, play
       return { status: CustomCommandStatus.Success, message: out };
     }
     case "maintenance": {
-      if (!arg1) {
+      const setting = arg1?.toLowerCase();
+      if (setting !== "enable" && setting !== "disable") {
         return {
           status: CustomCommandStatus.Failure,
           message: "Usage: /economy:admin maintenance <enable|disable>"
         };
       }
-      const enable = arg1.toLowerCase() === "enable";
+      const enable = setting === "enable";
       if (!player) {
         return {
           status: CustomCommandStatus.Failure,
@@ -39471,7 +39992,7 @@ Lots foreclosed: ${res.value.lotsForeclosed} | Goods moved to recovery: ${res.va
 }
 function initializeChatAndBroadcasts(platform) {
   setGameplayPlatform(platform);
-  const beforeEvents = world45.beforeEvents;
+  const beforeEvents = world46.beforeEvents;
   if (beforeEvents && typeof beforeEvents["chatSend"] === "object" && beforeEvents["chatSend"] !== null) {
     const chatSignal = beforeEvents["chatSend"];
     chatSignal.subscribe((ev) => {
@@ -39482,7 +40003,7 @@ function initializeChatAndBroadcasts(platform) {
         ev.cancel = true;
         const sender = ev.sender;
         if (lower === "!admin") console.warn("[ECONOMY_ADMIN] chat received");
-        system35.run(() => {
+        system36.run(() => {
           handleChatAlias(sender, msg, platform);
         });
       }
@@ -39493,15 +40014,15 @@ function initializeChatAndBroadcasts(platform) {
   try {
     const dailyScheduler = createDailyWealthAnnouncementScheduler({
       worldId: "overworld",
-      worldDayPort: createBedrockWorldDayPort(world45),
-      audiencePort: createBedrockAudiencePort(world45),
-      broadcastPort: createBedrockBroadcastPort(world45),
+      worldDayPort: createBedrockWorldDayPort(world46),
+      audiencePort: createBedrockAudiencePort(world46),
+      broadcastPort: createBedrockBroadcastPort(world46),
       rankingSnapshotPort: {
         getWealthRanking() {
           return getVerifiedWealthRanking(platform);
         }
       },
-      storagePort: createBedrockDynamicPropertyStoragePort(world45)
+      storagePort: createBedrockDynamicPropertyStoragePort(world46)
     });
     dailyScheduler.install();
   } catch (err) {
@@ -39584,7 +40105,7 @@ function executeLeaderboardCommand(player, platform) {
   if (snapshot.status !== "healthy") {
     const unavail = "\xA7c[SMP Wealth Registry] Wealth rankings are temporarily unavailable.";
     if (player && player.isValid) player.sendMessage(unavail);
-    else world45.sendMessage(unavail);
+    else world46.sendMessage(unavail);
     return;
   }
   const data = getRankedLeaderboard(platform);
@@ -39596,7 +40117,7 @@ function executeLeaderboardCommand(player, platform) {
 `;
   }
   publicMsg += `\xA77Circulating Supply: \xA76${data.totalCoins.toLocaleString()} coins \xA77(\xA7b${data.totalDiamonds.toLocaleString()} diamonds\xA77)`;
-  world45.sendMessage(publicMsg);
+  world46.sendMessage(publicMsg);
   if (player && player.isValid) {
     const myAccountId = platform.account(player);
     const myEntry = data.entries.find((e) => e.accountId === myAccountId);
@@ -39611,10 +40132,10 @@ function executeLeaderboardCommand(player, platform) {
 }
 
 // src/gameplay/vendor_milestone_bridges.ts
-import { world as world47, system as system37 } from "@minecraft/server";
+import { world as world48, system as system38 } from "@minecraft/server";
 
 // src/gameplay/advancements.ts
-import { PlayerPermissionLevel as PlayerPermissionLevel26, ScriptEventSource as ScriptEventSource8, world as world46, system as system36 } from "@minecraft/server";
+import { PlayerPermissionLevel as PlayerPermissionLevel26, ScriptEventSource as ScriptEventSource8, world as world47, system as system37 } from "@minecraft/server";
 var CONFIRMED_MILESTONES_PROPERTY = "server_milestones:confirmed";
 var ALLOWED_MILESTONE_IDS = [
   "server_milestones:welcome_to_smp",
@@ -39688,13 +40209,13 @@ var BAClient = class {
     this.sendRegistrationChunks(definitions);
     if (!this.listenerInstalled) {
       this.listenerInstalled = true;
-      system36.afterEvents.scriptEventReceive.subscribe((event) => {
+      system37.afterEvents.scriptEventReceive.subscribe((event) => {
         if (event.sourceType !== ScriptEventSource8.Server || event.sourceEntity || event.sourceBlock) return;
         if (event.id === "ba:ready") {
           if (this.registeredDefinitions) {
             this.sendRegistrationChunks(this.registeredDefinitions);
           }
-          system36.runTimeout(() => {
+          system37.runTimeout(() => {
             for (const listener of this.readyListeners) {
               try {
                 listener();
@@ -39712,7 +40233,7 @@ var BAClient = class {
             const playerId = typeof data.playerId === "string" ? data.playerId : "";
             const playerName = typeof data.player === "string" ? data.player : "";
             if (!advId) return;
-            const player = world46.getAllPlayers().find((p) => {
+            const player = world47.getAllPlayers().find((p) => {
               if (!p.isValid) return false;
               if (playerId && p.id === playerId) return true;
               if (!playerId && playerName && p.name === playerName) return true;
@@ -39760,7 +40281,7 @@ var BAClient = class {
     const effectiveLimit = Math.min(Math.max(Math.floor(maxChunkChars), 256), 2e3);
     if (serialized.length <= effectiveLimit) {
       try {
-        system36.sendScriptEvent("ba:register", serialized);
+        system37.sendScriptEvent("ba:register", serialized);
       } catch {
       }
       return;
@@ -39782,7 +40303,7 @@ var BAClient = class {
         throw new Error(`Registration chunk exceeded 2048 character limit (${chunkMessage.length} chars)`);
       }
       try {
-        system36.sendScriptEvent("ba:register", chunkMessage);
+        system37.sendScriptEvent("ba:register", chunkMessage);
       } catch {
         break;
       }
@@ -39791,7 +40312,7 @@ var BAClient = class {
   award(player, id2, criterion) {
     if (!player.isValid) return false;
     try {
-      system36.sendScriptEvent(
+      system37.sendScriptEvent(
         "ba:award",
         JSON.stringify({ player: player.name, id: id2, criterion })
       );
@@ -39803,7 +40324,7 @@ var BAClient = class {
   grant(player, id2) {
     if (!player.isValid) return false;
     try {
-      system36.sendScriptEvent(
+      system37.sendScriptEvent(
         "ba:grant",
         JSON.stringify({ player: player.name, id: id2 })
       );
@@ -39815,7 +40336,7 @@ var BAClient = class {
   revoke(player, id2) {
     if (!player.isValid) return false;
     try {
-      system36.sendScriptEvent(
+      system37.sendScriptEvent(
         "ba:revoke",
         JSON.stringify({ player: player.name, id: id2 })
       );
@@ -39827,7 +40348,7 @@ var BAClient = class {
   emit(player, event, data) {
     if (!player.isValid) return false;
     try {
-      system36.sendScriptEvent(
+      system37.sendScriptEvent(
         "ba:event",
         JSON.stringify({ player: player.name, event, data, amount: 1 })
       );
@@ -39839,7 +40360,7 @@ var BAClient = class {
   open(player, tabId) {
     if (!player.isValid) return false;
     try {
-      system36.sendScriptEvent(
+      system37.sendScriptEvent(
         "ba:open",
         JSON.stringify({ player: player.name, tab: tabId })
       );
@@ -40077,26 +40598,26 @@ var ServerMilestonesCompanion = class {
     this.ba.onCompleted((event) => {
       this.handleCompletedEvent(event);
     });
-    system36.runInterval(() => {
+    system37.runInterval(() => {
       this.checkProximityMilestones();
     }, 20);
-    system36.runInterval(() => {
+    system37.runInterval(() => {
       this.checkSleepTransitions();
     }, 10);
-    system36.runInterval(() => {
+    system37.runInterval(() => {
       this.retryAllPendingOnline();
     }, 200);
-    world46.afterEvents.playerInteractWithBlock.subscribe((event) => {
+    world47.afterEvents.playerInteractWithBlock.subscribe((event) => {
       this.handleBlockInteraction(event.player, event.block);
     });
-    system36.afterEvents.scriptEventReceive.subscribe((event) => {
+    system37.afterEvents.scriptEventReceive.subscribe((event) => {
       if (event.sourceType !== ScriptEventSource8.Server || event.sourceEntity || event.sourceBlock) return;
       this.handleExternalScriptEvent(event.id, event.message);
     });
-    world46.afterEvents.playerSpawn.subscribe((event) => {
+    world47.afterEvents.playerSpawn.subscribe((event) => {
       if (event.initialSpawn && event.player.isValid) {
         this.loadPlayerConfirmedMilestones(event.player);
-        system36.runTimeout(() => {
+        system37.runTimeout(() => {
           if (event.player.isValid) {
             this.retryPendingMilestone(event.player);
           }
@@ -40108,9 +40629,9 @@ var ServerMilestonesCompanion = class {
    * Registers a documented verified script event hook for external systems.
    * Eliminates fake or guessed default vendor prefixes.
    */
-  registerExternalHook(milestoneId, scriptEventId, verifier) {
+  registerExternalHook(milestoneId, scriptEventId, verifier, receiveProof) {
     const cleanMilestone = milestoneId.startsWith("server_milestones:") ? milestoneId : `server_milestones:${milestoneId}`;
-    this.externalHooks.set(scriptEventId, { milestone: cleanMilestone, verifier });
+    this.externalHooks.set(scriptEventId, { milestone: cleanMilestone, verifier, receiveProof });
   }
   onMilestoneConfirmed(callback) {
     this.milestoneConfirmedListeners.push(callback);
@@ -40206,7 +40727,7 @@ var ServerMilestonesCompanion = class {
     }
   }
   retryAllPendingOnline() {
-    for (const player of world46.getAllPlayers()) {
+    for (const player of world47.getAllPlayers()) {
       if (player.isValid) {
         this.retryPendingMilestone(player);
       }
@@ -40354,9 +40875,9 @@ var ServerMilestonesCompanion = class {
     const cz = bankState.cz;
     const netherCx = Math.floor(cx / 8);
     const netherCz = Math.floor(cz / 8);
-    const currentTick = system36.currentTick;
+    const currentTick = system37.currentTick;
     const activePlayerIds = /* @__PURE__ */ new Set();
-    for (const player of world46.getAllPlayers()) {
+    for (const player of world47.getAllPlayers()) {
       if (!player.isValid) continue;
       activePlayerIds.add(player.id);
       try {
@@ -40415,7 +40936,7 @@ var ServerMilestonesCompanion = class {
       if (player.dimension.id !== "minecraft:overworld") return;
       let timeOfDay = -1;
       try {
-        timeOfDay = world46.getTimeOfDay();
+        timeOfDay = world47.getTimeOfDay();
       } catch {
       }
       if (timeOfDay >= 12500 && timeOfDay <= 23500) {
@@ -40423,8 +40944,8 @@ var ServerMilestonesCompanion = class {
         this.sleepCandidates.set(player.id, {
           player,
           bedLocation: { x: block.location.x, y: block.location.y, z: block.location.z },
-          startTick: system36.currentTick,
-          observedTick: playerObj.isSleeping === true ? system36.currentTick : void 0
+          startTick: system37.currentTick,
+          observedTick: playerObj.isSleeping === true ? system37.currentTick : void 0
         });
       }
     } catch {
@@ -40437,11 +40958,11 @@ var ServerMilestonesCompanion = class {
   checkSleepTransitions() {
     let currentTime = -1;
     try {
-      currentTime = world46.getTimeOfDay();
+      currentTime = world47.getTimeOfDay();
     } catch {
       return;
     }
-    const currentTick = system36.currentTick;
+    const currentTick = system37.currentTick;
     for (const candidate of this.sleepCandidates.values()) {
       if (!candidate.player.isValid) continue;
       const playerObj = candidate.player;
@@ -40498,14 +41019,21 @@ var ServerMilestonesCompanion = class {
         const pid = typeof parsed.playerId === "string" ? parsed.playerId : "";
         const pname = typeof parsed.player === "string" ? parsed.player : "";
         if (pid) {
-          player = world46.getAllPlayers().find((p) => p.id === pid);
+          player = world47.getAllPlayers().find((p) => p.id === pid);
         } else if (pname) {
-          player = world46.getAllPlayers().find((p) => p.name === pname || p.id === pname);
+          player = world47.getAllPlayers().find((p) => p.name === pname || p.id === pname);
         }
       } catch {
       }
     }
     if (!player || !player.isValid) return;
+    if (hook.receiveProof) {
+      try {
+        if (!hook.receiveProof(player, JSON.parse(message))) return;
+      } catch {
+        return;
+      }
+    }
     if (this.loadPersistedMilestones(player).has(hook.milestone)) {
       this.notifyMilestoneConfirmed(player, hook.milestone);
       return;
@@ -40582,8 +41110,8 @@ function bindAwaitingGraveProof(companion, playerId, proof2) {
 function cleanupDisconnectedAndStaleAwaiting(companion) {
   let activeIds = null;
   try {
-    if (typeof world47.getAllPlayers === "function") {
-      const players = world47.getAllPlayers();
+    if (typeof world48.getAllPlayers === "function") {
+      const players = world48.getAllPlayers();
       if (Array.isArray(players) && players.length > 0) {
         activeIds = new Set(players.filter((p) => p && p.isValid).map((p) => p.id));
       }
@@ -40693,8 +41221,8 @@ function verifyGraveKeyReleased(player, eventData, companion) {
     if (!validEvent) return false;
     const holder = player;
     let pendingRaw = typeof holder.getDynamicProperty === "function" ? holder.getDynamicProperty(GRAVE_KEY_RELEASE_PENDING_PROP) : void 0;
-    if ((pendingRaw === void 0 || pendingRaw === null) && typeof world47.getDynamicProperty === "function") {
-      pendingRaw = world47.getDynamicProperty(GRAVE_ORPHAN_PREFIX + player.id);
+    if ((pendingRaw === void 0 || pendingRaw === null) && typeof world48.getDynamicProperty === "function") {
+      pendingRaw = world48.getDynamicProperty(GRAVE_ORPHAN_PREFIX + player.id);
     }
     if (typeof pendingRaw !== "string" || pendingRaw.length === 0) return false;
     if (getUtf8ByteLength2(pendingRaw) > 1024) return false;
@@ -40742,6 +41270,7 @@ function clearStalkerPendingIfConfirmed(player, companion, expectedEncounterId) 
     if (expectedEncounterId && validProof.encounterId !== expectedEncounterId) {
       return false;
     }
+    system38.sendScriptEvent("economy:stalker_eye_contact_ack", JSON.stringify({ playerId: player.id, encounterId: validProof.encounterId }));
     holder.setDynamicProperty(STALKER_EYE_CONTACT_PENDING_PROP, void 0);
     const check = holder.getDynamicProperty(STALKER_EYE_CONTACT_PENDING_PROP);
     if (check !== void 0) {
@@ -40759,8 +41288,8 @@ function emitGraveKeyReleaseAckIfConfirmed(player, companion, expectedEncounterI
   try {
     const holder = player;
     let raw = typeof holder.getDynamicProperty === "function" ? holder.getDynamicProperty(GRAVE_KEY_RELEASE_PENDING_PROP) : void 0;
-    if ((raw === void 0 || raw === null) && typeof world47.getDynamicProperty === "function") {
-      raw = world47.getDynamicProperty(GRAVE_ORPHAN_PREFIX + player.id);
+    if ((raw === void 0 || raw === null) && typeof world48.getDynamicProperty === "function") {
+      raw = world48.getDynamicProperty(GRAVE_ORPHAN_PREFIX + player.id);
     }
     if (typeof raw !== "string" || raw.length === 0) return false;
     if (getUtf8ByteLength2(raw) > 1024) return false;
@@ -40780,7 +41309,9 @@ function emitGraveKeyReleaseAckIfConfirmed(player, companion, expectedEncounterI
       playerId: player.id,
       encounterId: encounterIdToAck
     });
-    system37.sendScriptEvent(GRAVE_KEY_RELEASE_ACK_EVENT_ID, payload);
+    system38.sendScriptEvent(GRAVE_KEY_RELEASE_ACK_EVENT_ID, payload);
+    if (encounterIdToAck === validProof.encounterId && player.getDynamicProperty(GRAVE_KEY_RELEASE_PENDING_PROP) === raw)
+      player.setDynamicProperty(GRAVE_KEY_RELEASE_PENDING_PROP, void 0);
     return true;
   } catch {
     return false;
@@ -40817,8 +41348,8 @@ function retryVendorPendingMilestones(player, companion) {
     } else {
       const holder = player;
       let raw = typeof holder.getDynamicProperty === "function" ? holder.getDynamicProperty(GRAVE_KEY_RELEASE_PENDING_PROP) : void 0;
-      if ((raw === void 0 || raw === null) && typeof world47.getDynamicProperty === "function") {
-        raw = world47.getDynamicProperty(GRAVE_ORPHAN_PREFIX + player.id);
+      if ((raw === void 0 || raw === null) && typeof world48.getDynamicProperty === "function") {
+        raw = world48.getDynamicProperty(GRAVE_ORPHAN_PREFIX + player.id);
       }
       if (typeof raw === "string" && raw.length > 0 && getUtf8ByteLength2(raw) <= 1024) {
         try {
@@ -40835,11 +41366,20 @@ function retryVendorPendingMilestones(player, companion) {
   } catch {
   }
 }
+function receiveVendorProof(player, key4, proof2) {
+  if (!proof2) return false;
+  const raw = JSON.stringify(proof2);
+  if (getUtf8ByteLength2(raw) > 1024) return false;
+  const existing = player.getDynamicProperty(key4);
+  if (existing !== void 0 && existing !== raw) return false;
+  if (existing === void 0) player.setDynamicProperty(key4, raw);
+  return player.getDynamicProperty(key4) === raw;
+}
 function installVendorMilestoneBridges(platform, companion) {
   companion.registerExternalHook("loud_and_clear", "economy:voice_linked", (player, raw) => {
     const data = raw;
     return Boolean(
-      player.isValid && data?.version === 1 && data.player === player.id && data.status === "verified" && player.getDynamicProperty?.("vcmc:account_linked") === true
+      player.isValid && data?.version === 1 && data.player === player.id && data.status === "verified"
     );
   });
   companion.registerExternalHook(
@@ -40964,14 +41504,16 @@ function installVendorMilestoneBridges(platform, companion) {
     STALKER_EYE_CONTACT_EVENT_ID,
     (player, eventData) => {
       return verifyStalkerEyeContactRetreat(player, eventData, companion);
-    }
+    },
+    (player, data) => receiveVendorProof(player, STALKER_EYE_CONTACT_PENDING_PROP, validateStalkerPendingProof(data, player.id))
   );
   companion.registerExternalHook(
     "back_from_the_dead",
     GRAVE_KEY_RELEASED_EVENT_ID,
     (player, eventData) => {
       return verifyGraveKeyReleased(player, eventData, companion);
-    }
+    },
+    (player, data) => receiveVendorProof(player, GRAVE_KEY_RELEASE_PENDING_PROP, validateGravePendingProof(data, player.id))
   );
   if (typeof companion.onMilestoneConfirmed === "function") {
     companion.onMilestoneConfirmed((player, milestoneId) => {
@@ -40998,7 +41540,7 @@ function installVendorMilestoneBridges(platform, companion) {
 }
 
 // src/gameplay/bank_bay_labels.ts
-import { world as world48, system as system38, TextPrimitive as TextPrimitive4 } from "@minecraft/server";
+import { world as world49, system as system39, TextPrimitive as TextPrimitive4 } from "@minecraft/server";
 var clean6 = (value) => Array.from(value.replace(/§./g, "").replace(/[\x00-\x1f\x7f-\x9f]/g, " ").trim()).slice(0, 24).join("") || "Assigned player";
 var BankBayLabelController = class {
   shapes = /* @__PURE__ */ new Map();
@@ -41028,7 +41570,7 @@ var BankBayLabelController = class {
       this.clear();
       return;
     }
-    const dimension = world48.getDimension(bank.dimension), key4 = JSON.stringify([bank.origin, bank.dimension]);
+    const dimension = world49.getDimension(bank.dimension), key4 = JSON.stringify([bank.origin, bank.dimension]);
     if (key4 !== this.originKey) this.clear();
     this.originKey = key4;
     const owners = new Map(platform.services.ownership().map((row) => [row.columnId, row.accountId]));
@@ -41087,7 +41629,7 @@ ${ownerText}`, unit: bay.units[3], dy: 1.15 },
           shape.scale = row.id === "owner" ? 0.7 : 0.55;
           shape.lineGapHeight = 0.1;
           shape.defaultVisibleToAll = false;
-          world48.primitiveShapesManager.addText(shape, dimension);
+          world49.primitiveShapesManager.addText(shape, dimension);
           this.shapes.set(id2, shape);
         } else if (changed) shape.setText(row.text);
         const localViewers = bankLabelViewers(bank, staffViewers, "upstairs", shape.location);
@@ -41149,7 +41691,7 @@ ${ownerText}`, unit: bay.units[3], dy: 1.15 },
         shape.scale = 0.55;
         shape.lineGapHeight = 0.1;
         shape.defaultVisibleToAll = false;
-        world48.primitiveShapesManager.addText(shape, dimension);
+        world49.primitiveShapesManager.addText(shape, dimension);
         this.storefrontShapes.set(binding.stallId, shape);
       } else if (changed) shape.setText(text);
       shape.visibleTo = [...viewers];
@@ -41157,14 +41699,14 @@ ${ownerText}`, unit: bay.units[3], dy: 1.15 },
     this.generation = generation;
   }
 };
-var installed12 = false;
+var installed13 = false;
 function installBankBayLabels(platform) {
-  if (installed12) return;
-  installed12 = true;
+  if (installed13) return;
+  installed13 = true;
   const controller = new BankBayLabelController();
-  system38.runInterval(() => {
+  system39.runInterval(() => {
     try {
-      controller.refresh(platform, world48.getAllPlayers());
+      controller.refresh(platform, world49.getAllPlayers());
     } catch (error) {
       controller.clear();
       console.warn(`[Bank bay labels] ${String(error)}`);
@@ -41181,6 +41723,7 @@ function startGameplay(platform) {
   installStorageBuilder(platform);
   installBankWelcome(platform);
   installBankWallScreens(platform);
+  installStructureSignCleanup();
   installBankTellerLabels(platform);
   installGazeboHost();
   installCivicBoardLabels();
@@ -41196,7 +41739,7 @@ function startGameplay(platform) {
   installWealthHud(platform);
   installPortableItemProtection(platform);
   installSaleNotices(platform);
-  world49.afterEvents.playerSpawn.subscribe((event) => {
+  world50.afterEvents.playerSpawn.subscribe((event) => {
     if (event.initialSpawn && !isCombatSubsystemOperational()) event.player.sendMessage("\xA7eArena and combat services are waiting for native qualification, bank commissioning or arena setup.");
   });
   installFinancialGameplay(platform);
@@ -41206,32 +41749,32 @@ function startGameplay(platform) {
     ...productionCombatReadiness(platform),
     zoneConfig: commissionedZone
   });
-  world49.beforeEvents.playerInteractWithEntity.subscribe((event) => {
+  world50.beforeEvents.playerInteractWithEntity.subscribe((event) => {
     try {
       const gazeboAnchor = gazeboHostAnchor(event.target);
       if (gazeboAnchor) {
         event.cancel = true;
-        system39.run(() => {
+        system40.run(() => {
           void openGazeboServices(event.player, platform, gazeboAnchor);
         });
         return;
       }
       if (platform.bank.isTeller(event.target)) {
         event.cancel = true;
-        system39.run(() => {
+        system40.run(() => {
           openTellerMenu(event.player, platform);
         });
       }
     } catch {
     }
   });
-  world49.beforeEvents.playerInteractWithBlock.subscribe((event) => {
+  world50.beforeEvents.playerInteractWithBlock.subscribe((event) => {
     try {
       if (isStorefrontLinking(event.player.id)) return;
       const block = event.block;
       if (platform.bank.stallAt(block)) {
         event.cancel = true;
-        system39.run(() => {
+        system40.run(() => {
           handleStallInteraction(event.player, block, platform, milestonesCompanion);
         });
         return;
@@ -41239,7 +41782,7 @@ function startGameplay(platform) {
       const civic = civicFixture(block);
       if (civic) {
         event.cancel = true;
-        system39.run(() => {
+        system40.run(() => {
           if (civic === "lottery") void openGazeboServices(event.player, platform, { dimension: block.dimension.id, ...block.location });
           else if (civic === "bounty") void handleFinancialCommand(event.player, "!bounty");
           else void openMapSetupGuide(event.player, { dimension: block.dimension.id, ...block.location });
@@ -41249,7 +41792,7 @@ function startGameplay(platform) {
       if (platform.bank.isTerminal(block)) {
         event.cancel = true;
         const typeId = block.typeId;
-        system39.run(() => {
+        system40.run(() => {
           if (typeId === "economy:wealth_board") {
             openTerminalLeaderboard(event.player, platform, 0);
           } else if (typeId === "economy:market_board") {
@@ -41268,11 +41811,11 @@ function startGameplay(platform) {
     } catch {
     }
   });
-  world49.beforeEvents.itemUse.subscribe((event) => {
+  world50.beforeEvents.itemUse.subscribe((event) => {
     try {
       if (event.itemStack.typeId === "economy:admin_tool") {
         event.cancel = true;
-        if (event.source.playerPermissionLevel === PlayerPermissionLevel27.Operator) system39.run(() => {
+        if (event.source.playerPermissionLevel === PlayerPermissionLevel27.Operator) system40.run(() => {
           void openAdminMenu(event.source, platform, true);
         });
         else event.source.sendMessage("\xA7cThe Admin Tool requires server Operator permission.");
@@ -41280,7 +41823,7 @@ function startGameplay(platform) {
       }
       if (event.itemStack.typeId === "economy:bank_card") {
         event.cancel = true;
-        system39.run(() => {
+        system40.run(() => {
           openCardUI(event.source, platform);
         });
       }
@@ -41294,7 +41837,7 @@ async function openJobBoardMenu(player, platform, anchor) {
 
 // src/main.ts
 var commandRegistrationSucceeded = false;
-system40.beforeEvents.startup.subscribe((event) => {
+system41.beforeEvents.startup.subscribe((event) => {
   try {
     registerCustomCommands(event.customCommandRegistry);
     commandRegistrationSucceeded = true;
@@ -41303,14 +41846,14 @@ system40.beforeEvents.startup.subscribe((event) => {
     console.error(`[ECONOMY_STARTUP_ERROR] Command registration failed: ${String(error)}`);
   }
 });
-system40.run(() => {
+system41.run(() => {
   try {
     if (!commandRegistrationSucceeded) throw new Error("Command registration incomplete; gameplay remains closed");
     configureBankLayout(BANK_LAYOUT);
     const platform = createPlatform();
     startGameplay(platform);
     try {
-      const asset = world50.structureManager.get(BANK_LAYOUT.name);
+      const asset = world51.structureManager.get(BANK_LAYOUT.name);
       console.warn(`[ECONOMY_BANK_ASSET] ${JSON.stringify({
         identifier: BANK_LAYOUT.name,
         available: Boolean(asset),
@@ -41325,7 +41868,7 @@ system40.run(() => {
     }
     for (const identifier of ["economy:arena_colosseum", "economy:lottery_final", "mystructure:nether_portal_hub"]) {
       try {
-        const asset = world50.structureManager.get(identifier);
+        const asset = world51.structureManager.get(identifier);
         console.warn(`[ECONOMY_CIVIC_ASSET] ${JSON.stringify({ identifier, available: Boolean(asset), size: asset?.size })}`);
       } catch (error) {
         console.warn(`[ECONOMY_CIVIC_ASSET] ${JSON.stringify({ identifier, available: false, error: String(error) })}`);
@@ -41335,7 +41878,7 @@ system40.run(() => {
     console.warn(`[ECONOMY_RUNTIME] ${JSON.stringify({
       ...status,
       commandsRegistered: true,
-      chatAliasesAvailable: Boolean(world50.beforeEvents.chatSend),
+      chatAliasesAvailable: Boolean(world51.beforeEvents.chatSend),
       bankStructureHash: BANK_LAYOUT.structureHash
     })}`);
     if (!status.commissioned) console.warn("[ECONOMY_SETUP] Bank is in maintenance. Operator: /economy:admin for placement, claim certification and commissioning.");

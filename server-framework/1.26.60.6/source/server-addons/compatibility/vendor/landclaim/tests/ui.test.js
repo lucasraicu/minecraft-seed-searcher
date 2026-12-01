@@ -17,23 +17,23 @@ function fixture(responses = [], others = []) {
       assert.equal(typeof options, 'object'); this.fields.push({ label, options }); return this;
     }
     dropdown(label, values, options) { assert.equal(typeof options, 'object'); return this; }
+    async show() {
+      forms.push(this);
+      const response = responses.shift() ?? { canceled: true };
+      return typeof response === 'function' ? response() : response;
+    }
   }
   const claim = { id: 1, owner: 'Owner', name: 'Hill House', min: { x: 0, z: 0 }, max: { x: 10, z: 10 },
     flags: { pvp: false, interact: false, tnt: true }, welcomeMessage: 'Welcome home', members: [],
     visitors: [], upvotes: [], downvotes: [], isPublished: true };
-  const player = { name: 'Owner', isValid: true, dimension: { id: 'minecraft:overworld' },
+  const player = { id:'owner', name: 'Owner', hasTag: () => false, isValid: true, dimension: { id: 'minecraft:overworld' },
     sendMessage: value => messages.push(value) };
   const context = vm.createContext({
     ALL_DATA: { claims: [claim] }, world: { getPlayers: () => [player, ...others], getDimension: id => ({ id }) },
     getClaimAt: () => undefined, FormCancelationReason: { UserBusy: 'UserBusy', UserClosed: 'UserClosed' },
-    system: { run: callback => queued.push(callback) },
+    ADMIN_TAG: 'Admin', system: { run: callback => queued.push(callback), runTimeout: cb => queueMicrotask(cb) },
     isStorageReady: () => true, isAdmin: () => false, saveAllData: () => { saves++; return true; },
     ActionFormData: Form, ModalFormData: Form, MessageFormData: Form,
-    forceShow: async (_, form) => {
-      forms.push(form);
-      const response = responses.shift() ?? { canceled: true };
-      return typeof response === 'function' ? response() : response;
-    },
   });
   const source = readFileSync(new URL('../scripts/ui-main.js', import.meta.url), 'utf8')
     .replace(/^import .*;\r?$/gm, '').replace(/^export /gm, '');
@@ -41,8 +41,83 @@ function fixture(responses = [], others = []) {
   // The shared house-style helper, loaded the same way the pack's import resolves it.
   vm.runInContext(readFileSync(new URL('../scripts/menu-style.js', import.meta.url), 'utf8').replace(/^import .*;\r?$/gm, '').replace(/^export /gm, ''), context);
   vm.runInContext(source, context);
+  vm.runInContext(readFileSync(new URL('../scripts/utils.js', import.meta.url), 'utf8').replace(/^import .*;\r?$/gm, '').replace(/^export /gm, ''), context);
   return { context, claim, player, forms, queued, messages, get saves() { return saves; } };
 }
+
+const busy = {canceled:true, cancelationReason:'UserBusy'};
+
+test('busy forms wait ten ticks and stop after ten attempts without reopening their parent', async () => {
+  const f = fixture(Array(10).fill(busy)), delays = [];
+  f.context.system.runTimeout = (cb, ticks) => { delays.push(ticks); queueMicrotask(cb); };
+  await f.context.showMyClaimsList(f.player);
+  assert.equal(f.forms.length, 10);
+  assert.ok(f.forms.every(form => form.heading === 'My Claims'));
+  assert.deepEqual(delays, Array(9).fill(10));
+  assert.deepEqual(f.queued, []);
+  const ready = fixture([busy, {selection:0}]);
+  assert.equal((await ready.context.forceShow(ready.player, new ready.context.ActionFormData())).selection, 0);
+  assert.equal(ready.forms.length, 2);
+});
+
+test('disconnect or a newer menu during a retry ends the old navigation', async () => {
+  for (const disconnect of [false, true]) {
+    const f = fixture([busy]);
+    let resume;
+    const waiting = new Promise(resolve => {
+      f.context.system.runTimeout = cb => { resume = cb; resolve(); };
+    });
+    const old = f.context.showMyClaimsList(f.player);
+    await waiting;
+    if (disconnect) f.player.isValid = false;
+    else await f.context.showMainMenu(f.player);
+    resume();
+    await old;
+    assert.deepEqual(f.forms.map(form => form.heading), disconnect ? ['My Claims'] : ['My Claims','Land Claim Menu']);
+    assert.deepEqual(f.queued, []);
+  }
+});
+
+test('claim detail and vote require current publication at selection, retry and vote time', async () => {
+  for (const when of ['selection', 'retry', 'vote']) {
+    const f = fixture([{selection:0}, () => {
+      f.claim.isPublished = false;
+      return when === 'retry' ? busy : {selection:0};
+    }]);
+    f.player.name = 'Visitor';
+    await f.context.showPublishedClaimsList(f.player);
+    if (when === 'selection') f.claim.isPublished = false;
+    await f.queued.shift()();
+    const details = f.forms.filter(form => form.heading === f.claim.name);
+    assert.equal(details.length, when === 'selection' ? 0 : 1);
+    assert.ok(f.forms.slice(1).some(form => form.heading === 'Published Claims' && form.buttons.length === 1));
+    assert.ok(f.messages.some(message => message.includes('no longer published')));
+    assert.deepEqual(f.claim.upvotes, []);
+    assert.equal(f.saves, 0);
+  }
+});
+
+test('a late vote response cannot act after the visitor opens a newer claim menu', async () => {
+  let answer;
+  const f = fixture([() => new Promise(resolve => { answer = resolve; })]);
+  f.player.name = 'Visitor';
+  const pending = f.context.showPublishedClaimInfo(f.player, f.claim);
+  await f.context.showMainMenu(f.player);
+  answer({selection:0});
+  await pending;
+  assert.deepEqual(f.claim.upvotes, []);
+  assert.equal(f.saves, 0);
+  assert.deepEqual(f.queued, []);
+});
+
+test('a directory retry rebuilds the list before displaying private coordinates', async () => {
+  const f = fixture([() => { f.claim.isPublished = false; return busy; }]);
+  await f.context.showPublishedClaimsList(f.player);
+  const lists = f.forms.filter(form => form.heading === 'Published Claims');
+  assert.equal(lists.length, 2);
+  assert.ok(lists[0].buttons.some(button => button.includes('Hill House')));
+  assert.deepEqual(lists[1].buttons, ['Back']);
+});
 
 test('owners can change PvP and visitor interaction while TNT remains forced off', async () => {
   for (const [selection, key] of [[0, 'interact'], [2, 'pvp'], [1, 'tnt']]) {

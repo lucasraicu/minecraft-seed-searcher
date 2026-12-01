@@ -1125,3 +1125,10 @@ describe('Player Storage Columns - True ReadonlyMap Facade & Caller Object Prote
     });
   });
 });
+
+it('snapshots retain the forty-bay capacity in a complete READY registry',()=>{
+ const reg:ColumnRegistry={...create20ColumnsRegistry('READY'),capacity:40,
+  columns:Array.from({length:40},(_,i)=>createColumn(i+1,10+i*4,10))};
+ const snapshot=new PlayerStorageColumns(reg,createReadonlyBindings([])).getRegistry();
+ assert.equal(snapshot.capacity,40);validateColumnRegistry(snapshot);
+});

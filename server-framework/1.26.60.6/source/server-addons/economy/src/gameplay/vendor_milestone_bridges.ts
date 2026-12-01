@@ -431,6 +431,7 @@ export function clearStalkerPendingIfConfirmed(
       return false;
     }
 
+    system.sendScriptEvent("economy:stalker_eye_contact_ack",JSON.stringify({playerId:player.id,encounterId:validProof.encounterId}));
     holder.setDynamicProperty(STALKER_EYE_CONTACT_PENDING_PROP, undefined);
 
     // Readback verification: property must now be undefined
@@ -498,6 +499,8 @@ export function emitGraveKeyReleaseAckIfConfirmed(
       encounterId: encounterIdToAck,
     });
     system.sendScriptEvent(GRAVE_KEY_RELEASE_ACK_EVENT_ID, payload);
+    if (encounterIdToAck===validProof.encounterId && player.getDynamicProperty(GRAVE_KEY_RELEASE_PENDING_PROP)===raw)
+      player.setDynamicProperty(GRAVE_KEY_RELEASE_PENDING_PROP,undefined);
     return true;
   } catch {
     return false;
@@ -586,6 +589,16 @@ export function retryVendorPendingMilestones(
  * - Milestone #11: Don't Blink (Stalker eye contact retreat)
  * - Milestone #16: Back from the Dead (Grave key nonempty retrieval)
  */
+function receiveVendorProof(player:Player,key:string,proof:{encounterId:string}|null):boolean {
+  if (!proof) return false;
+  const raw=JSON.stringify(proof);
+  if (getUtf8ByteLength(raw)>1024) return false;
+  const existing=player.getDynamicProperty(key);
+  if (existing!==undefined && existing!==raw) return false;
+  if (existing===undefined) player.setDynamicProperty(key,raw);
+  return player.getDynamicProperty(key)===raw;
+}
+
 export function installVendorMilestoneBridges(
   platform: EconomyPlatform,
   companion: ServerMilestonesCompanion
@@ -597,8 +610,7 @@ export function installVendorMilestoneBridges(
       player.isValid &&
         data?.version === 1 &&
         data.player === player.id &&
-        data.status === "verified" &&
-        player.getDynamicProperty?.("vcmc:account_linked") === true
+        data.status === "verified"
     );
   });
 
@@ -814,7 +826,8 @@ export function installVendorMilestoneBridges(
     STALKER_EYE_CONTACT_EVENT_ID,
     (player: Player, eventData: unknown): boolean => {
       return verifyStalkerEyeContactRetreat(player, eventData, companion);
-    }
+    },
+    (player,data)=>receiveVendorProof(player,STALKER_EYE_CONTACT_PENDING_PROP,validateStalkerPendingProof(data,player.id))
   );
 
   // Milestone #16: Back from the Dead (back_from_the_dead) — Grave Key release with durable DP match
@@ -823,7 +836,8 @@ export function installVendorMilestoneBridges(
     GRAVE_KEY_RELEASED_EVENT_ID,
     (player: Player, eventData: unknown): boolean => {
       return verifyGraveKeyReleased(player, eventData, companion);
-    }
+    },
+    (player,data)=>receiveVendorProof(player,GRAVE_KEY_RELEASE_PENDING_PROP,validateGravePendingProof(data,player.id))
   );
 
   // Confirmed milestone subscription for durable ACK / pending cleanup

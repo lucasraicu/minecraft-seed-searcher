@@ -12,5 +12,5 @@ const sha=path=>createHash('sha256').update(readFileSync(path)).digest('hex'),in
 for(const name of Object.keys(result.metafile.inputs))inputs[name]=sha(resolve(root,name));
 for(const file of [fileURLToPath(import.meta.url),resolve(out,'auction_native.py'),resolve(out,'integrated_native.py'),resolve(economy,'tools/bedrock/harness.py'),resolve(root,'reviews/colosseum-fix-implementation-2026-10-26/stopped_native_backup.py')])inputs[relative(root,file)]=sha(file);
 const productionInputs=Object.keys(inputs).filter(name=>name.startsWith('server-addons/economy/src/'));
-writeFileSync(resolve(out,`SOURCE_auction_${phase}.json`),JSON.stringify({phase:`auction_${phase}`,bundleSha256:sha(outfile),inputs,productionInputs,auctionInputs:productionInputs,image:'bedrock-verification-poc:1.26.60.6'},null,2)+'\n');
+writeFileSync(resolve(out,`SOURCE_auction_${phase}.json`),JSON.stringify({phase:`auction_${phase}`,bundleSha256:sha(outfile),inputs,productionInputs,auctionInputs:productionInputs,targetVersion:'1.26.60.6'},null,2)+'\n');
 console.log(JSON.stringify({phase,inputs:Object.keys(inputs).length,productionInputs:productionInputs.length,bundleSha256:sha(outfile)}));

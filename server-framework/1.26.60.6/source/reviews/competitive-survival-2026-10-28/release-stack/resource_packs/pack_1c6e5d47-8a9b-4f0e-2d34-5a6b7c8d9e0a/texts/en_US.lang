@@ -19,3 +19,5 @@ item.economy:lottery_terminal.name=Gazebo Lottery Terminal
 
 item.economy:admin_tool.name=Admin Tool
 action.interact.economy.gazebo=Tickets & Bids
+entity.economy:lottery_host.name=Lottery Host
+entity.economy:display_extractor.name=Shelf Item Collector

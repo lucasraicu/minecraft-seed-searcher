@@ -14,7 +14,7 @@ import {competitionWeek} from '../../server-addons/economy/src/core/competitive_
 import {chicagoCivilToUtcEpoch} from '../../server-addons/economy/src/core/lottery_schedule.js';
 import {MinecraftInventory} from '../../server-addons/economy/src/runtime/inventory.js';
 import {getVerifiedWealthRanking} from '../../server-addons/economy/src/gameplay/verified_wealth_snapshot.js';
-import {assert,QualificationStorage} from './native_support.js';
+import {assert,QualificationStorage,wait} from './native_support.js';
 const KEY='qualification:competitive_policy_finance',LAUNCH=chicagoCivilToUtcEpoch(2026,10,28,12,0).epochMs,HOUR=3600000;
 interface Checkpoint {version:1;actors:[string,string,string];oldExpiry:number;newExpiry:number;oldContribution:string;newContribution:string;cycles:{owner:string;coins:number;hall:string;reserveDiamonds:number};weekly:{week:string;now:number;teams:[string,string];result:string;snapshots:string[];charters:string[];cacheIds:string[];balances:number[]};}
 function engine(scope:string):EconomyEngine<ItemStack>{const value=new EconomyEngine(new QualificationStorage(scope),{} as any,new MinecraftInventory(),{storageBackend:'cow'});assert(value.initialize().ok,'Native policy fixture financial root could not initialize');return value;}
@@ -23,30 +23,38 @@ function fund(value:EconomyEngine<ItemStack>,account:string,player:Player,count=
  assert((royal?value.depositRoyalDiamonds(account,count,1):value.deposit(account,count)).ok,'Native policy fixture did not consume real diamond backing');assert(container.emptySlotsCount===container.size,'Native policy funding left unobserved diamond custody');
 }
 function verified(platform:EconomyPlatform,value:EconomyEngine<ItemStack>){assert(value.getLedger().monetary.jobHeldCoins===0,'Native policy fixture unexpectedly contains request holds');const snapshot=getVerifiedWealthRanking({...platform,engine:value,wealthContributionAdapter:undefined});assert(snapshot.status==='healthy','Native policy wealth adapter is not verified');return snapshot.entries;}
-function qualifyCycles(actors:readonly [string,string,string],players:readonly [Player,Player,Player]):Checkpoint['cycles'] {
+async function qualifyCycles(actors:readonly [string,string,string],players:readonly [Player,Player,Player]):Promise<Checkpoint['cycles']> {
  const [owner,target,admin]=actors,value=engine('policy_cycles');for(const [index,id] of actors.entries())fund(value,id,players[index]);fund(value,admin,players[2],50,true);
  const gateway=new FinancialGateway(value),old=new CombatServices(gateway),current=new CombatServices(gateway,2),held=(id:string)=>value.getLedger().publicHolds.get(id)?.coins??0;
  new WeeklyCompetition(gateway).activate(admin,LAUNCH,()=>{});
  old.postBounty(admin,target,10,1,LAUNCH);old.acceptHunt(owner,target,1,LAUNCH);const baseline=value.getAccount(owner)!.coins;
  assert(held(`royal:streak:${owner}`)===250,'Native legacy entitlement lost its250coin backing');current.beginLife(owner,false,LAUNCH);
- const kill=(index:number,now:number)=>{const victim=`qualification_policy_victim_${index}`;value.getOrCreateAccount(victim,`Native credit fixture ${index}`);const lifeSequence=current.beginLife(victim,true,now);current.pendingDeath({victim,killer:owner,lifeSequence,now,serverVerified:true,wilderness:true});};
- for(let i=1;i<=5;i++)kill(i,LAUNCH+i);
+ // Simulated deaths are independent game events. Schedule each on a fresh
+ // tick, leaving the capture, settlement and replay transactions intact.
+ const kill=async(index:number,now:number)=>{
+  await wait(2);
+  const victim=`qualification_policy_victim_${index}`;
+  value.getOrCreateAccount(victim,`Native credit fixture ${index}`);
+  const lifeSequence=current.beginLife(victim,true,now);
+  current.pendingDeath({victim,killer:owner,lifeSequence,now,serverVerified:true,wilderness:true});
+ };
+ for(let i=1;i<=5;i++)await kill(i,LAUNCH+i);
  assert(held(`combat:bounty:${owner}`)===50&&held(`royal:streak:${owner}`)===200&&current.profile(owner).cycle?.termsVersion===1,'Native new producer reinterpreted a funded old50/200promise');
- for(let i=6;i<=10;i++)kill(i,LAUNCH+i);current.resolvePendingDeaths();current.resolvePendingDeaths();assert(value.getAccount(owner)!.coins===baseline+250&&held(`royal:streak:${owner}`)===0,'Native old cycle did not settle exactly its promised250coins');
- for(let i=11;i<=15;i++)kill(i,LAUNCH+100+i);
+ for(let i=6;i<=10;i++)await kill(i,LAUNCH+i);await wait(2);current.resolvePendingDeaths();current.resolvePendingDeaths();assert(value.getAccount(owner)!.coins===baseline+250&&held(`royal:streak:${owner}`)===0,'Native old cycle did not settle exactly its promised250coins');
+ for(let i=11;i<=15;i++)await kill(i,LAUNCH+100+i);
  const rampage=gateway.read<any>(`combat:bounty:${owner}`);assert(rampage.civic===25&&held(`royal:streak:${owner}`)===125&&current.profile(owner).cycle?.termsVersion===2&&current.profile(owner).cycle?.civicTopupCoins===25,'Native new cycle did not reserve150with25visible and25survivaltopup');
- current.resolvePendingDeaths();current.settleExpired(rampage.civicExpiry);current.settleExpired(rampage.civicExpiry+1);assert(value.getAccount(owner)!.coins===baseline+300&&held(`royal:streak:${owner}`)===100,'Native new survival did not pay50once and preserve100Ascensionbacking');
- const afterPeace=chicagoCivilToUtcEpoch(2026,10,30,12,0).epochMs;for(let i=16;i<=20;i++)kill(i,afterPeace+i);current.resolvePendingDeaths();current.resolvePendingDeaths();
+ await wait(2);current.resolvePendingDeaths();current.settleExpired(rampage.civicExpiry);current.settleExpired(rampage.civicExpiry+1);assert(value.getAccount(owner)!.coins===baseline+300&&held(`royal:streak:${owner}`)===100,'Native new survival did not pay50once and preserve100Ascensionbacking');
+ const afterPeace=chicagoCivilToUtcEpoch(2026,10,30,12,0).epochMs;for(let i=16;i<=20;i++)await kill(i,afterPeace+i);await wait(2);current.resolvePendingDeaths();current.resolvePendingDeaths();
  assert(value.getAccount(owner)!.coins===baseline+400&&held(`royal:streak:${owner}`)===0&&current.profile(owner).cycle===undefined&&value.getDiagnostics().invariantHolds,'Native new100Ascension or conservation failed');
  return {owner,coins:value.getAccount(owner)!.coins,hall:JSON.stringify(gateway.read(`combat:hall:${owner}`)),reserveDiamonds:value.getLedger().reserveDiamonds};
 }
-export function qualifyNativePolicyFinance(platform:EconomyPlatform,players:readonly [Player,Player,Player],receipt:any):void {
+export async function qualifyNativePolicyFinance(platform:EconomyPlatform,players:readonly [Player,Player,Player],receipt:any):Promise<void> {
  const actors=players.map(player=>platform.account(player)) as [string,string,string],[a,b,admin]=actors,promises=engine('policy_promises');
  for(const [index,id] of actors.entries())fund(promises,id,players[index]);
  const gateway=new FinancialGateway(promises),legacy=new CombatServices(gateway),current=new CombatServices(gateway,2),old=legacy.postBounty(a,admin,20,1,LAUNCH),next=current.postBounty(b,admin,20,1,LAUNCH+1),contributions=current.bounties().find(row=>row.target===admin)!.contributions;
  assert(old.expires===chicagoCivilToUtcEpoch(2026,10,29,21,30).epochMs&&next.expires===chicagoCivilToUtcEpoch(2026,10,29,22,0).epochMs&&contributions[0].termsVersion===undefined&&contributions[1].termsVersion===2,'Native old/new funded promises were reinterpreted');
  assert(JSON.stringify(current.postBounty(a,admin,20,1,LAUNCH+2))===JSON.stringify(old)&&promises.getLedger().publicHolds.get(`combat:bounty:${admin}`)?.coins===40,'Native legacy request replay changed its promise or backing');
- const cycles=qualifyCycles(actors,players),weeklyEngine=engine('policy_weekly');for(const [index,id] of actors.entries())fund(weeklyEngine,id,players[index]);fund(weeklyEngine,admin,players[2],4,true);
+ const cycles=await qualifyCycles(actors,players),weeklyEngine=engine('policy_weekly');for(const [index,id] of actors.entries())fund(weeklyEngine,id,players[index]);fund(weeklyEngine,admin,players[2],4,true);
  const weeklyGateway=new FinancialGateway(weeklyEngine),weekly=new WeeklyCompetition(weeklyGateway),launch=weekly.activate(admin,LAUNCH,()=>{});let now=launch.firstWeekStartAt+12*HOUR;
  const coordinator=new EveningCoordinator(weeklyGateway,{now:()=>now,verifiedWealth:()=>verified(platform,weeklyEngine)});coordinator.tick();
  try{

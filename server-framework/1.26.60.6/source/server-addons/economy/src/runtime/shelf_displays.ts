@@ -49,6 +49,7 @@ export class NativeShelfDisplays {
   try{const raw=JSON.stringify(record);if(utf8ByteLength(raw)>30000)throw Error('Display custody evidence exceeds its bound');this.store.saveShard(this.key(record.stallId),raw);if(this.store.loadShard(this.key(record.stallId))!==raw)throw Error('Display journal readback failed');}
   catch(error){this.failed.add(record.stallId);throw error;}
  }
+ isMoving(stall:string):boolean{return this.busy.has(stall);}
  snapshot(stall:string):Readonly<ShelfDisplayRecord>{return this.load(this.context(stall));}
  canRelink(stall:string):boolean {try{const record=this.load(this.context(stall));return record.status==='READY'&&!record.samples.length&&!record.pending;}catch{return false;}}
  releaseEmptyBuffers(stall:string):void {

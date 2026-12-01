@@ -64,7 +64,8 @@ export function createPlatform(): EconomyPlatform {
 
   const services = new PlayerServices(new FinancialGateway(engine), new NativeColumnWitness());
   const restock=new AutomaticRestock(services.gateway,new NativeRestockCustody(escrow,inventory),()=>platform?.isNativeCatalogQualified?.()===true);
-  const requests: SpecialRequests = new SpecialRequests(services.gateway, services, new NativeRequestCustody(services, () => requests.all()));
+  const requests: SpecialRequests = new SpecialRequests(services.gateway, services, new NativeRequestCustody(services, () => requests.all()),
+    (id,error) => console.warn(`[Special Requests expiry] ${id}: ${String(error)}`));
   const wealthContributionAdapter = {getOwnFundedRequestHolds: (accountId:string) => requests.heldRewards(accountId)};
   let platform:EconomyPlatform;
   engine.installCatalogQualification(()=>platform?.isNativeCatalogQualified?.()===true&&!bank.isMaintenance()&&services.gateway.ready);
@@ -113,7 +114,7 @@ export function createPlatform(): EconomyPlatform {
       const templates=restock.templates();
       for(let n=0;n<Math.min(4,templates.length);n++){
         const template=templates[restockCursor++%templates.length],stockLot=engine.getLedger().lots.get(template.currentLotId);
-        if(!template.enabled||template.status!=='READY'||!stockLot||stockLot.catalog&&stockLot.catalog.stock.length>=16||!restock.buffers().some(buffer=>buffer.stallId===template.stallId&&buffer.owner===template.owner&&buffer.status==='STORED'&&buffer.count>0))continue;
+        if(shelfDisplays.isMoving(template.stallId)||!template.enabled||template.status!=='READY'||!stockLot||stockLot.catalog&&stockLot.catalog.stock.length>=16||!restock.buffers().some(buffer=>buffer.stallId===template.stallId&&buffer.owner===template.owner&&buffer.status==='STORED'&&buffer.count>0))continue;
         try{if(platform.listingShelves)void platform.listingShelves.withStockReady(template.stallId,()=>{if(bank.isMaintenance()||!services.gateway.ready)throw Error('Restock paused');},()=>restock.refill(template.id,Date.now())).catch(error=>console.warn(`[Restock shelf] ${String(error)}`));else restock.refill(template.id,Date.now());}catch(error){console.warn(`[Restock ${template.id}] ${String(error)}`);}
       }
     }catch(error){console.warn(`[Restock] ${String(error)}`);}

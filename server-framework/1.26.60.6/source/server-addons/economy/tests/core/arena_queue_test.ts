@@ -16,6 +16,19 @@ function fixture(){
   const cleanup=(id:string,now=T+100)=>{const match=gateway.read<any>(`arena:match:${id}`);for(const p of match.participants)service.acknowledgeArenaSpawnCleanup(id,p.playerId,now);};
   return {storage,inventory,escrow,engine,gateway,service,ranked,casual,ffa,cleanup,seq};
 }
+test('an ineligible ranked entrant stays queued while eligible casual players match',()=>{
+  const f=fixture();
+  assert.equal(f.ranked('a').queued,true);
+  const eligible=(id:string)=>id!=='a';
+  const join=(id:string,now:number)=>f.service.joinCasualArena(id,'1v1',VITALS,f.seq(id),now,eligible);
+  assert.equal(join('b',T+1).queued,true);
+  assert.ok(join('c',T+2).matchId);
+  assert.deepEqual(f.service.matches()[0].participants.map(p=>p.playerId),['b','c']);
+  const queue=f.gateway.read<{entries:Array<{accountId:string}>}>('arena:queue')!;
+  assert.deepEqual(queue.entries.map(entry=>entry.accountId),['a']);
+  assert.equal(f.engine.getAccount('a')!.coins,990);
+  assert.equal(f.engine.getDiagnostics().invariantHolds,true);
+});
 test('one persisted pit reservation blocks a second ready group until every first-match cleanup is acknowledged',()=>{
   const f=fixture();f.ranked('a');const first=f.ranked('b').matchId!;f.casual('c',T+1);assert.equal(f.casual('d',T+2).queued,true);
   assert.equal(f.service.matches().length,1);assert.equal(f.service.advanceArenaQueue(T+3,()=>true),undefined);

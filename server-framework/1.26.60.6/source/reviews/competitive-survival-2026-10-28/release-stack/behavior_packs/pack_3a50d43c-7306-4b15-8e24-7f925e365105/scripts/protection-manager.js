@@ -1,3 +1,5 @@
+import { installHudNoticeClient, showSharedHudNotice, clearSharedHudNotice } from './hud-notice-client.js';
+installHudNoticeClient('landclaim');
 import {allocateBaseId,baseScope,baseTeam,baseOwnerLabel,ownsBase,mayUseBase,quotaClaims} from './team-bases.js';
 import { world, system, PlayerPermissionLevel } from "@minecraft/server";
 import { ALL_DATA, isStorageReady, saveAllData, getClaimAt, getPlayerData } from "./database.js";
@@ -361,7 +363,7 @@ export function initializeProtection() {
                 const welcome = (currentClaim.welcomeMessage && currentClaim.welcomeMessage.trim().length > 0)
                     ? currentClaim.welcomeMessage.trim()
                     : defaultWelcome;
-                showHudNotice(player, `${claimHeader}\n§f${welcome}`);
+                showHudNotice(player, `${claimHeader}\n§f${welcome}`, 'direction');
                 if (isBankClaim(currentClaim) && player.onScreenDisplay?.setTitle) {
                     try {
                         player.onScreenDisplay.setTitle(`§6${currentClaim.name}§r`, {
@@ -393,7 +395,7 @@ export function initializeProtection() {
                 const welcome = (currentClaim.welcomeMessage && currentClaim.welcomeMessage.trim().length > 0)
                     ? currentClaim.welcomeMessage.trim()
                     : defaultWelcome;
-                showHudNotice(player, `${claimHeader}\n§f${welcome}`);
+                showHudNotice(player, `${claimHeader}\n§f${welcome}`, 'direction');
                 if (isBankClaim(currentClaim) && player.onScreenDisplay?.setTitle) {
                     try {
                         player.onScreenDisplay.setTitle(`§6${currentClaim.name}§r`, {
@@ -470,14 +472,15 @@ function handleClaimTool(player, location) {
 
         visualizeClaim(player.dimension, selection.pos1, selection.pos2);
 
+        if (isAdminClaiming) adminsInClaimMode.delete(player.name);
         system.run(async () => {
             const form = new MessageFormData().title("Confirm Claim").body(`${scope?.team?'Create a shared team base':'Create a protected claim'} · ${sizeX} × ${sizeZ} blocks?`).button2("§aCreate").button1("Cancel");
             const res = await forceShow(player, form);
+            if (!res) return;
             if (res.selection === 1) {
                 confirmBaseSelection(player,min,max,selection.pos1.y,isAdminClaiming,scope?.team);
             } else {
                 player.sendMessage("§eClaim creation canceled.");
-                if (isAdminClaiming) adminsInClaimMode.delete(player.name);
             }
         });
     }
@@ -550,11 +553,10 @@ export function confirmBaseSelection(player,min,max,baseY,isAdminClaiming,expect
 \____|__  (____  /____  >(____  /  |__|    \___  >__|_|  /__/__/\_ \ /____  > |__| |____/\____ | |__|\____/____  >
         \/     \/     \/      \/               \/      \/         \/      \/                  \/               \/ 
 */
-// Let the economy HUD yield while a warning or navigation message is visible.
-function showHudNotice(player, text) {
-    try {
-        system.sendScriptEvent("economy:hud_notice", JSON.stringify({ player: player.id, ticks: 80 }));
-    } catch { /* The original message still works without the economy bridge. */ }
-    player.onScreenDisplay.setActionBar(text);
+// Action-bar writes go through the shared arbitration client (STYLE.md § Action bar):
+// a lower-priority message can't overwrite a higher one, and '' clears only our own.
+function showHudNotice(player, text, priority = 'event', ticks = 80) {
+    if (text === '') return clearSharedHudNotice(player);
+    return showSharedHudNotice(player, text, { priority, ticks });
 }
 

@@ -139,6 +139,21 @@ describe('Shared-root arena, bounty, wilderness progress and rewards',()=>{
     assert.equal(f.gateway.read('combat:adrenaline:b'),undefined);
   });
 
+  it('pays the knocked-out disconnected winner half once through the financial gateway',()=>{
+    const f=fixture();
+    for(const id of ['a','b','c','d'])f.service.joinArena(id,'2v2',5,1,T,()=>true);
+    let match=startCombat(startStaging(f.service.matches()[0],T+1),T+2);
+    match=recordKnockout(match,'a',T+3);
+    match=recordDisconnect(match,'a',T+3);
+    match=recordKnockout(match,'c',T+4);
+    match=settleMatch(recordKnockout(match,'d',T+5),T+6005);
+    for(const now of [T+6005,T+7000]){
+      f.service.settleArena(match,now);
+      assert.deepEqual(['a','b','c','d'].map(id=>f.engine.getAccount(id)!.coins),[1004,1004,995,995]);
+      assert.equal(f.engine.getLedger().monetary.lotteryPotCoins,2);
+      assert.equal(f.engine.getDiagnostics().invariantHolds,true);
+    }
+  });
   it('reserves all stakes before a match; solo 2v2 clutcher gets whole purse and disconnected winner gains no Elo',()=>{
     const f=fixture();for(const name of ['a','b','c','d'])f.service.joinArena(name,'2v2',5,1,T,()=>true);
     let match=f.service.matches()[0];assert.equal(match.state,'QUEUED');

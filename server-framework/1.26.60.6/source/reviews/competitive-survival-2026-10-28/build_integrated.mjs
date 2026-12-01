@@ -21,6 +21,6 @@ for(const name of ['src','config','economy_bp','economy_rp'])tree(resolve(econom
 tree(resolve(root,'server-addons/compatibility/vendor'));
 for(const name of ['generated/bank-empty.mcstructure','tools/generate_competitive_qualification.py','tools/generate_bank_setup.py','tools/packaging/auction_qualification.py','tools/bedrock/harness.py'])bind(resolve(economy,name));
 for(const name of ['native_check.py','integrated_native.py','build_integrated.mjs','compatibility-dist/The land claim Addon[4.0.0].mcaddon','compatibility-dist/Gravestones V2.0.8.mcaddon','compatibility-dist/delta-provenance-manifest.json'])bind(resolve(out,name));
-bind(resolve(root,'reviews/colosseum-fix-implementation-2026-10-26/stopped_native_backup.py'));bind(resolve(root,'server-addons/compatibility/build.py'));bind(resolve(base,'runtime/IMAGE.json'));
+bind(resolve(root,'reviews/colosseum-fix-implementation-2026-10-26/stopped_native_backup.py'));bind(resolve(root,'server-addons/compatibility/build.py'));
 writeFileSync(resolve(out,'SOURCE_'+phase+'.json'),JSON.stringify({phase,bundleSha256:digest(outfile),excludedGeneratedGates:gates,inputs},null,2)+'\n');
 console.log(JSON.stringify({phase,inputs:Object.keys(inputs).length,bundleSha256:digest(outfile),excludedGeneratedGates:gates}));
