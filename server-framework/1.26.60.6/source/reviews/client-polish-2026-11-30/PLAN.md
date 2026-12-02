@@ -622,7 +622,49 @@ testing confirms the parts that need a client (milestones, HUD/form overlap).
   - Shelf refusal message: a buyer can see "Another shelf transaction is finishing" while the background restock holds the stall. Give it player-facing wording.
   - Performance nit: the shelf refresh timer in `runtime/platform.ts` fetches the player list once per stall (40 times a second). Fetch it once per pass.
   - Device-checklist additions: steps to build the test town in a blank world; explicit rows for the three cross-pack milestones (Loud & Clear, Don't Blink, Back from the Dead); testers as members, not operators, for player-facing rows.
-- **Still a user decision:** the v2 combat rules (dead hunter's licences not revoked, no "Turn the Tables" counter-kill).
+- **v2 combat rules** (user decision 2026-12-01; v2 is the competitive-season rule set):
+  - **Bring back "Turn the Tables" in v2.** If a hunter attacks their target first and
+    the target kills them within **1 minute** (user decision 2026-12-01; v1 used 10
+    seconds), the target gets up to 5 coins from the hunter, a 3-heart heal, and that
+    hunter's licence on them is cancelled. It still counts as a kill for the weekly
+    Wilderness crown.
+  - **Visible countdown.** The minute starts at the hunter's first hit and **restarts on
+    every later hit by the hunter** (user decision 2026-12-01), so a hunter can't hit,
+    wait out the minute, then fight on safely. The window closes 1 minute after the
+    hunter's last hit. Hits by the target don't restart it. The target sees an action-bar countdown: "Turn the tables: kill
+    *Hunter* · 0:42". The hunter sees "*Target* can turn the tables · 0:42", so the
+    rule is never a surprise. The countdown ends early if either player dies, leaves the
+    wilderness or disconnects; the server's saved time decides, not the display.
+    Device check: the countdown doesn't collide with the VCMC HUD or other action-bar
+    messages.
+  - **A dying hunter keeps their other licences.** Unlike v1, other deaths (lava, mobs,
+    other players) never cancel licences. Only losing to your own target costs that hunt.
+  - **Re-accepting:** same place and price as the first time: `!bounty` → target →
+    Accept hunt (2 coins), with a new tracking compass. The cancelled hunt's compass
+    stops tracking.
+  - **Tell the hunter:** on a counter-kill, the hunter sees "*Target* turned the tables:
+    you paid *N* coins and lost your hunt. Re-accept from !bounty for 2 coins." The
+    target sees what they received.
+  - **Bounties on the Server Card:** add a Bounties button alongside the Teams and Land
+    claims buttons (C6 item 5), so players don't need to know `!bounty`.
+  - **Leaving during the countdown** (user decision 2026-12-01). Normal combat-log
+    tagging lasts only 10 seconds, so without this a hunter could hit, wait 11 seconds
+    and log out to dodge the rule.
+    - **Hunter leaves while the countdown runs:** treated as a counter-kill. The target
+      gets the up-to-5 coins and the weekly kill credit; the hunter loses that hunt. The
+      heal is skipped if the target is no longer in the fight. Uses the existing
+      crash-safe combat-log records; a server stop or crash is never counted.
+    - **Target leaves while the countdown runs:** the target loses the chance. Normal
+      combat-log rules apply to them, unchanged.
+    - A logout inside protected land follows the existing combat-log exemption.
+  - Tests: counter-kill at 59 s after the hunter's last hit and refused at 60 s; hunter
+    logout at 30 s counts as a counter-kill; hunter logout after the window does not;
+    target logout ends the chance; server shutdown punishes no one; a new
+    hunter hit restarts the minute; a target hit does not; countdown cleared on death, leaving the wilderness or disconnect; hunter not
+    the attacker; hunter
+    with less than 5 coins; other licences kept; PvE death keeps licences; re-accept
+    charges 2 coins; weekly kill credit counted once; old compass stops. Combat native
+    capture/restore re-run, shared with the other Economy changes.
 
 ## Phase C5 — Self-serve stalls
 
@@ -845,6 +887,157 @@ right effect), and a Wealth winner's sale showing 0 tax.
 **Covered elsewhere:** moving the team menu onto the shared helper, with online status
 and a player picker for invitations, is part of C1. The device acceptance scenarios
 in Codex's `TEAMS_CLAIMS_REWARDS.md` also apply to C6 device checks.
+
+## Phase C7 — Crown Auction start and reveal rules
+
+User decisions 2026-12-01. Found during device testing: the 24-day Crown calendar can
+only be started by test scripts (`configureCrownCalendar` has no in-game caller), so
+`!auction` always says no auction is scheduled.
+
+- **Admin start:** `/economy:admin` → **Start Crown Auction** → choose the first day
+  (Chicago date), with a confirm screen. Shows the saved start once set; changing it
+  after day 1 has opened is refused.
+- **Players don't see the calendar.** Remove the "Lots & calendar" list from the
+  player menu. Players see only **today's lot**, once it is announced.
+- **Announcement:** when bidding opens each day (midnight Chicago), a chat and
+  action-bar notice names the lot and the closing time. `!auction` shows the same lot.
+- **Sneak peek, 50 coins:** a player can pay 50 coins to see the lots of the **next 3
+  days**. Paying unlocks the peek for that player until the next day starts, so
+  reopening it the same day costs nothing. The fee goes to the Treasury and counts in
+  the weekly fee tally (C6 item 16) as its own source. Fewer than 3 days left shows
+  what remains, and the price is unchanged.
+- Operators keep the full calendar in the admin view.
+- Tests: start refused twice or after day 1; player view never lists future lots
+  without a paid peek; peek charges once per day; tally records the peek fee.
+- Device checks: start the calendar, see the announcement, buy a peek, bid.
+
+## Phase C8 — Colosseum attendant
+
+User decision 2026-12-01. An NPC attendant stands at the Colosseum entrance; tapping it
+opens the existing Colosseum menu (the same one as `!arena`, which keeps working).
+- Placed with the arena by Structure Placement, at a saved spot by the entrance; it
+  can't be hurt, pushed or traded with and doesn't wander.
+- A respawn check puts it back if it is missing after a restart or a chunk reload,
+  without ever creating a second one.
+- No pit protection: outsiders may still walk into the pit (user decision); they
+  already can't damage fighters.
+- Tests: one attendant after placement and after restart; tapping opens the menu.
+  Device check: the attendant's name and look, and tapping it on touch and controller.
+
+## Phase C9 — Device-testing round 1 fixes (user decisions 2026-12-01)
+
+Found on the phone (iPhone, Tailscale) on the populated 18-pack candidate.
+
+1. **Teller: no "More services" submenu.** Put every teller action on the main teller
+   screen as its own button (Deposit, Withdraw, Transfer, Collect earnings, Activate or
+   replace card, Card services, Recover items, Netherite template, Close). Players
+   scroll; nothing is hidden. Crown Auction moves off the teller (item 3).
+2. **Simpler rules and times at the lottery and auction NPCs.** Rewrite the rules
+   screens in short plain lines: what it costs, when it opens and closes (Chicago time
+   with the player's own local hint where Bedrock allows), and what you win. Long policy
+   text moves to one "More details" page.
+3. **Crown Auction rewards are collected at the auction NPC**, not the bank teller.
+   Bidding and "My rewards" live there; the teller button is removed. Rewards already
+   waiting stay claimable during the move.
+4. **Every listing, item and button has an icon.**
+   - Comprehensive sweep: every button in every Economy menu gets a representative icon.
+   - Every item icon path is checked by an automated test against the real game's
+     texture list (the server copy has no images, so use a client resource export),
+     including enchanted and named items. Known miss: the diamond helmet ("the miner
+     one") showed no icon.
+   - Items with no texture fall back to a generic icon, never a blank.
+5. **Listings flicker when adding another.** Adding a second listing made the first
+   disappear for a few seconds before both returned. Find the cause (likely the shelf
+   display rebuild after the per-stall shelf lock) and update in place so existing
+   listings never vanish.
+6. **Listing details always fully shown.** The price, "per one" price and quantity must
+   never be cut off or overlap. Shorten or move text to its own line rather than
+   truncate it.
+7. **Remove quantity deals.** Drop the Quantity offers feature from stall settings and
+   listings. Existing offers end cleanly: listings keep their base price, nothing is lost.
+8. **Simplify bundle packs.** One clear flow: choose items, set one price, confirm.
+   Fewer screens and plain wording (exact design to review before building).
+9. **Gravestone returns items immediately.** Retest 2026-12-01 in Survival: the grave
+   held the items correctly, but after "Collect items" they only appeared in the phone's
+   inventory a few seconds later (same symptom earlier in Creative). The server moves
+   them instantly (`grave-recovery.js` `recoverGrave` → `transferItem`), so the delay is
+   most likely the phone not redrawing an inventory changed while the grave form closes.
+   - Fix: run the transfer one tick after the form fully closes; if the phone still
+     lags, re-set the changed slots on the next tick to force an inventory refresh.
+   - Device check 2026-12-01: no duplication (grave removed, exact item count).
+   - **Applies to every action, not just graves** (user rule 2026-12-01): anything that
+     changes a player's inventory or what they see must show on the client right away.
+     - One shared helper for inventory changes made from a menu: apply after the form
+       has closed (next tick), then refresh the changed slots so the phone redraws.
+     - Use it everywhere items move: withdrawals, purchases, collecting earnings,
+       request deliveries, listing and unlisting, restock, auction rewards, Hunting
+       Cache, bounty trophies, card issue and replacement, item recovery, arena gear.
+     - Shelf and stall displays update in place (see item 5), never vanish and return.
+     - A unit test fails any menu action that writes inventory outside the helper.
+     - Device check: each of the actions above shows the result within about a second
+       on the phone.
+   - The Grave pack depends on `keepinventory true` (it sets it at startup) and silently
+     stops collecting items if an operator turns it off. Warn operators in chat and in
+     the admin menu when it is off.
+11. **No hidden text anywhere** (user rule 2026-12-01, applies to every menu, C1 and
+    Part B included). On phones, long button text is cut off and only shows in full
+    while the button is held or focused. Every label must be fully readable without
+    holding anything.
+    - Measure on the phone at default GUI scale how many characters fit on each button
+      line, and set a limit for the label and its detail line.
+    - Anything longer is shortened by rewording, or moves into the screen's body text,
+      which scrolls. Never rely on hover, hold or scrolling text.
+    - Long player, team, shop and item names wrap or appear in full on the next screen.
+      This replaces the earlier "end long names with …" rule wherever the name would
+      otherwise be lost.
+    - A unit test fails any player-facing button label or detail over the limit.
+12. **Item Requests wall freeze** (watch only): the phone froze once at the request
+    board; it did not happen again on retest the same day, after server restarts.
+    Reopen if it recurs. Fix depends on whether walking up (floating text and its
+    custom icon) or tapping it (the menu) triggers it.
+
+**Tests:** teller shows every action without a submenu; no Economy button without an
+icon; every icon path exists in the client texture list; adding a listing never removes
+another, even briefly; listing text fits at phone GUI scale; quantity offers gone with
+no lost listings; grave collection is immediate.
+**Device checks:** repeat each finding above on the phone.
+
+## Phase C10 — Self-updating town map wall (user decision 2026-12-01: Option A)
+
+The map monument's 64 maps (8 × 8) stay **unlocked**. Once a day at a quiet time
+(default 05:00 Chicago, operator-adjustable), a server "surveyor" refreshes them: an
+invisible test player (GameTest simulated player) holds each map in turn and visits
+its area briefly, so every framed copy of that map updates.
+
+**Step 1: feasibility spike first (no product change).** On the Docker test world,
+prove that:
+- a simulated player can be created from a production pack on Bedrock Dedicated
+  Server 1.26.60 (in Bedrock it normally exists only inside a running GameTest, which
+  may need a registered test and a test structure);
+- a map it carries updates the copy in an item frame;
+- the server stays within the script watchdog while loading each area.
+If any of these fails, stop and report back with alternatives (players keep maps
+fresh, or a web map) before building anything.
+
+**Step 2: build, if the spike passes:**
+- The surveyor visits the 64 tile centres one at a time, a few seconds each, then
+  leaves. Daily, plus an operator "Refresh map now" button.
+- **Kept out of everything else:** it must never get a bank card, account, team,
+  weekly credit, milestone, VCMC tracking, Stalkers events or chat notices. It is
+  hidden, can't be hurt or interact, and is removed if anything goes wrong.
+- It skips the run (and tries next day) if the server is busy or in maintenance, and
+  never runs during the evening competitive schedule.
+- **Setup:** the first run creates any of the 64 maps not yet made. Mounting the maps
+  in the frames stays a one-time operator step, because scripts can't place items in
+  frames. The existing map commission record tracks it.
+- Map copies on the wall are protected from removal (existing Central Town protection).
+
+**Risks:** relies on Bedrock's experimental test-player feature, so a Bedrock update
+can break it (a native re-test each update). The test player may appear briefly in the
+player list and uses a slot (max players is 10). A few minutes of extra load daily.
+**Tests:** surveyor excluded from every Economy hook; skip rules; one run at a time;
+cleanup after a failure or restart. Native capture of a refreshed map; device check
+that the wall shows a change made the day before.
 
 ## Order after device testing
 

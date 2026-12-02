@@ -35,7 +35,7 @@ PC and controller can wait; release stays "not client-qualified" until all four 
 | No dark-grey text that's hard to read | | | | |
 | Main action is the first button; Back/Close is always last | | | | |
 | Red buttons are only for things you can't undo, and never first | | | | |
-| Long item or player names end in "…" instead of breaking the layout | | | | |
+| No text is cut off or only readable while holding a button: note every label that is (long names should wrap or show in full on the next screen) | | | | |
 | Nothing says "Tap" or "Click" | | | | |
 | Closing a menu (Esc / B / closing the window) never confirms anything | | | | |
 
@@ -155,6 +155,19 @@ in this build; buttons come later (plan C6). The numbers glued to words in these
 | Teammates can't damage each other in the wilderness; a solo player can make only one base, a team two | | | | |
 | `!teams` opened straight from chat: does the menu ever fail to appear? (known issue; note how often) | | | | |
 | `!crowns` and the Weekly Crowns wall: readable; note anything missing or glued text | | | | |
+
+## Leaving mid-fight (two devices)
+
+Close the app fully (don't just pause) to leave, then rejoin. Record where the player
+reappears, what is in their inventory, and any message.
+
+| Check | Phone | Tablet | PC | PS5 |
+|---|---|---|---|---|
+| Arena 1v1: one player leaves mid-match. The other is told they won; the leaver rejoins outside the arena with their items, and their stake is lost | | | | |
+| Arena 2v2: a player leaves while still alive; their partner wins alone and gets the whole team purse | | | | |
+| Wilderness: get hit by the other player, leave within 10 seconds, rejoin. Your character dies on return, a Grave holds your items, the other player gets the kill | | | | |
+| Same, but wait 15 seconds before leaving: no penalty on return | | | | |
+| Same, but leave while standing inside your own claim: no penalty on return | | | | |
 
 ## FFA spectator potion impact
 
