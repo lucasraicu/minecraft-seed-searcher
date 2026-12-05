@@ -1,3 +1,4 @@
+import { isGameplayPlayer, isMapSurveyor } from '../vendor/stalkers/scripts/map-surveyor.js';
 import { hudClientPrelude } from './helpers/hud_client_inline.mjs';
 import test, { describe, it, beforeEach } from "node:test";
 import assert from "node:assert/strict";
@@ -393,7 +394,7 @@ function loadMainJsInVm(customSandbox = {}) {
 		}
 	};
 
-	const context = vm.createContext(baseSandbox);
+	const context = vm.createContext(Object.assign(baseSandbox,{isGameplayPlayer,isMapSurveyor}));
 	vm.runInContext(hudClientPrelude() + transformed, context);
 	return baseSandbox;
 }
@@ -1226,4 +1227,19 @@ it('the Stalkers outbox retries online and clears only the matching server ackno
  ack({...event,sourceEntity:player});assert.ok(raw);
  ack({...event,message:JSON.stringify({playerId:'p',encounterId:'stale'})});assert.ok(raw);
  ack(event);assert.equal(raw,undefined);retry();assert.equal(sent.length,1);
+});
+
+it('every Stalkers spawn handler returns quietly for a player who disconnected in the same tick',()=>{
+ const spawns=[],dummy={subscribe:()=>{}};
+ const sandbox=loadMainJsInVm({world:{afterEvents:new Proxy({},{get:(_,name)=>name==='playerSpawn'?{subscribe:fn=>spawns.push(fn)}:dummy})}});
+ assert.ok(spawns.length>=3,'Expected the Stalkers spawn subscriptions');
+ const gone=new Proxy(Object.create(sandbox.Player.prototype),{get:(target,key)=>{
+  if(key==='isValid')return false;if(key===Symbol.toPrimitive||key==='then')return undefined;
+  throw new Error("InvalidEntityError: Failed to get property '"+String(key)+"'");
+ }});
+ for(const initialSpawn of [true,false])for(const fn of spawns)assert.doesNotThrow(()=>fn({player:gone,initialSpawn}));
+ const properties=new Map(),player=Object.assign(Object.create(sandbox.Player.prototype),{id:'p1',name:'Alex',isValid:true,hasTag:()=>false,
+  getDynamicProperty:key=>properties.get(key),setDynamicProperty:(key,value)=>properties.set(key,value),onScreenDisplay:{setTitle(){}}});
+ for(const fn of spawns)fn({player,initialSpawn:true});
+ assert.equal(properties.get('pntmc:initalspawn_twixxelstalkers'),true,'A valid player still gets the first-join marker');
 });

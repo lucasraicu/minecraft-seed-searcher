@@ -1,3 +1,4 @@
+import {isMapSurveyor,isGameplayPlayer} from './map-surveyor.js';
 import { installHudNoticeClient, showSharedHudNotice, clearSharedHudNotice } from './hud-notice-client.js';
 installHudNoticeClient('stalkers');
 import { system, world } from "@minecraft/server"
@@ -1445,7 +1446,7 @@ export function shouldDespawnDoorWatch(dim, entity) {
 	const eloc = entity.location
 	let nearestDist = Infinity
 	let faceToFace = false
-	for (const player of world.getPlayers()) {
+	for (const player of world.getPlayers().filter(isGameplayPlayer)) {
 		if (!player.isValid || player.dimension !== dim) continue
 		const pl = player.location
 		const dist = Math.hypot(pl.x - eloc.x, pl.y - eloc.y, pl.z - eloc.z)
@@ -1562,7 +1563,7 @@ function showHudJumpscare(player, uiKey) {
 	if (!token) return
 	const playerId = player.id
 	system.runTimeout(() => {
-		for (const p of world.getAllPlayers()) {
+		for (const p of world.getAllPlayers().filter(isGameplayPlayer)) {
 			if (p.id !== playerId || !p.isValid) continue
 			clearSharedHudNotice(p, token)
 			return

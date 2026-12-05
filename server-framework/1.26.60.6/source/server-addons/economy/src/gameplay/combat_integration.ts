@@ -1,8 +1,14 @@
+import { clearTestStreak, consumeTestPhoenix, testPhoenixState, testStreakTier } from './streak_test_mode.js';
+import {MatchTimerHud,formatClock,matchTimeLeftMs,matchTimerText,setArenaClockSource,setMatchClockSource,type ColosseumHudEntry} from './colosseum_timer.js';
+import {gameplayPlayers,isMapSurveyor,isSurveyorDeparture,afterGameplaySpawn} from '../runtime/map_surveyor_identity.js';
 import {arenaRelocationBlocksRuntime} from '../runtime/arena_relocation_state.js';
 import {MeleeEvidence} from '../runtime/melee_evidence.js';
 import {PhoenixInterceptions} from '../runtime/phoenix_interceptions.js';
 import {installCombatLogNative} from './combat_log_native.js';
-import {ArenaCheckpoint,type CheckpointPlayer} from './arena_checkpoint.js';
+import {ARENA_COUNTDOWN_SECONDS,ArenaCheckpoint,type CheckpointPlayer} from './arena_checkpoint.js';
+import {ArenaReadyForms,type ArenaReadyChoice,type ArenaReadyPrompt,type ArenaReadyState} from './arena_ready.js';
+import {showMenu,tone} from './ui/menu.js';
+import {CIVIC_ARENA_LEASE_REFRESH_TICKS,CivicArenaCombatLeasePublisher,isPointInsideArenaPit} from './civic_arena_combat.js';
 import {combatEffectsFor} from '../runtime/owned_combat_effects.js';
 /**
  * Fail-closed Bedrock combat adapter. Commissioned geometry, healthy bank state,
@@ -22,14 +28,15 @@ import {
   type Player,
 } from "@minecraft/server";
 import type { EconomyPlatform } from "./types.js";
-import { financialServices,handleFinancialCommand,setFinancialCombatPort,isBountyCombatAllowed,resolveAttackingPlayer,type ArenaAdmissionPort } from "./financial_gameplay.js";
-import { type ColosseumMatch } from "../core/colosseum_engine.js";
+import { financialServices,handleFinancialCommand,setFinancialCombatPort,isBountyCombatAllowed,resolveAttackingPlayer,announceArenaLive,announceCommittedArenaResult,type ArenaAdmissionPort } from "./financial_gameplay.js";
+import { GG_DURATION_MS, type ColosseumMatch } from "../core/colosseum_engine.js";
 import {readPracticeEntry,returnPracticePlayer} from './practice_return.js';
 import type { StoragePort } from "../core/ports.js";
 import { WorldStoragePort } from "../runtime/storage.js";
 import { CombatLifecycle, type CombatRecoveryActions } from "../runtime/combat_lifecycle.js";
 import {
   CombatRuntime,
+  isInsideBoundingBox,
   isValidArmorSnapshot,
   type CombatEnvironmentPort,
   type CombatPreHurtEvent,
@@ -87,15 +94,20 @@ export interface CombatSubsystemDependencies {
   readonly playerResolver?: (playerId: string) => Player | undefined;
   readonly recoveryStorage?: StoragePort;
   readonly recoveryActions?: CombatRecoveryActions;
-  readonly arenaCheckpointService?:Pick<ArenaCheckpoint,'prepare'|'activate'|'countdown'|'finish'|'announceFight'>&Partial<Pick<ArenaCheckpoint,'withdraw'|'atEntrance'|'preparePractice'|'activatePractice'|'practiceCountdown'>>;
+  readonly arenaReadyPrompt?: (player:Player,prompt:ArenaReadyPrompt)=>Promise<ArenaReadyChoice>;
+  readonly arenaCheckpointService?:Pick<ArenaCheckpoint,'prepare'|'activate'|'countdown'|'finish'|'announceFight'>&Partial<Pick<ArenaCheckpoint,'prepareConfirmed'|'withdraw'|'atEntrance'|'preparePractice'|'activatePractice'|'practiceCountdown'|'checkpointDeadline'|'isAwaitingTap'|'checkpointBlock'>>;
 }
+
+const productionFinancialPorts = new WeakMap<FinancialReadinessPort, EconomyPlatform>();
 
 /** Shared production wiring. Proofs stay false until exact-source native
  * qualification; live money health is rechecked rather than captured at boot. */
 export function productionCombatReadiness(platform:EconomyPlatform):Pick<CombatSubsystemDependencies,'financialPort'|'nativeCustodyPort'|'combatLogPort'> {
   const proof=(kind:'practice'|'policy')=>{try{return (kind==='practice'?platform.isNativePracticeQualified?.():platform.isNativeCompetitivePolicyQualified?.())===true;}catch{return false;}};
+  const financialPort:FinancialReadinessPort={get isQualified(){try{const diag=platform.engine?.getDiagnostics();return !!diag&&diag.healthy&&diag.invariantHolds&&diag.discrepancyCoins===0;}catch{return false;}}};
+  productionFinancialPorts.set(financialPort,platform);
   return {
-    financialPort:{get isQualified(){try{const diag=platform.engine?.getDiagnostics();return !!diag&&diag.healthy&&diag.invariantHolds&&diag.discrepancyCoins===0;}catch{return false;}}},
+    financialPort,
     nativeCustodyPort:{get isQualified(){return proof('practice')&&proof('policy');}},
     combatLogPort:{get isQualified(){return proof('policy');}},
   };
@@ -220,7 +232,11 @@ let lifecycle: CombatLifecycle | undefined;
 let installationFailure: string | undefined;
 let installationGeneration = 0;
 let sessionCounter = 0;
+let arenaLeasePublisher: CivicArenaCombatLeasePublisher | undefined;
+/** Minimum ticks between boundary-fault warnings (10 s at 20 TPS). */
+export const BOUNDARY_WARNING_INTERVAL_TICKS = 200;
 const sessions = new Map<string, { player: Player; token: string }>();
+const accountSessions = new Map<string, Player>();
 const subscriptionCleanup: Array<() => void> = [];
 
 // ============================================================================
@@ -232,8 +248,16 @@ function findBedrockPlayer(playerId: string, customResolver?: (id: string) => Pl
     const custom = customResolver(playerId);
     if (custom) return custom;
   }
+  const direct = sessions.get(playerId)?.player;
+  if (direct?.isValid) return direct;
+  const byAccount = accountSessions.get(playerId);
+  if (byAccount?.isValid) {
+    try {
+      if (!activePlatform || activePlatform.account(byAccount) === playerId) return byAccount;
+    } catch {}
+  }
   try {
-    for (const p of world.getAllPlayers()) {
+    for (const p of gameplayPlayers()) {
       if (p.id === playerId || (activePlatform && activePlatform.account(p) === playerId)) return p;
     }
   } catch {
@@ -271,28 +295,7 @@ function evaluateReadiness(platform?: EconomyPlatform, dependencies?: CombatSubs
     blockers.push("BANK_NOT_COMMISSIONED");
   }
 
-  // 2. Platform Bank Health & Invariant Integrity
-  let bankHealthy = false;
-  let bankFrozen = false;
-  if (platform) {
-    const diag = platform.engine?.getDiagnostics();
-    const discrepancy = diag?.discrepancyCoins;
-    const invHolds = diag?.invariantHolds === true;
-    const isHealthy = diag?.healthy === true;
-    const quarantineCount = diag?.quarantineCount;
-    const pendingQuarantine = diag?.pendingQuarantineCount;
-
-    bankHealthy = isHealthy && invHolds && discrepancy === 0 && Number.isSafeInteger(quarantineCount) && Number.isSafeInteger(pendingQuarantine);
-    bankFrozen = !invHolds || quarantineCount !== 0 || pendingQuarantine !== 0;
-  }
-  if (!bankHealthy) {
-    blockers.push("BANK_UNHEALTHY_OR_INVARIANT_VIOLATION");
-  }
-  if (bankFrozen) {
-    blockers.push("BANK_FROZEN_OR_QUARANTINED");
-  }
-
-  // 3. Platform Bank Maintenance
+  // 2. Platform Bank Maintenance
   let bankMaintenance = true;
   if (platform) {
     bankMaintenance = platform.bank?.isMaintenance() !== false;
@@ -301,7 +304,7 @@ function evaluateReadiness(platform?: EconomyPlatform, dependencies?: CombatSubs
     blockers.push("BANK_IN_MAINTENANCE");
   }
 
-  // 4. Commissioned Zone Configuration
+  // 3. Commissioned Zone Configuration
   let zoneCommissioned = false;
   if (dependencies?.zoneConfig) {
     const z = dependencies.zoneConfig;
@@ -330,7 +333,7 @@ function evaluateReadiness(platform?: EconomyPlatform, dependencies?: CombatSubs
     blockers.push("ZONE_NOT_COMMISSIONED: default world coordinates disabled; validated zone bounds required");
   }
 
-  // 5. Native Equipment Custody Qualification
+  // 4. Native Equipment Custody Qualification
   // Production wiring reads the exact-source native gates, never method presence.
   let nativeCustodyQualified = false;
   if (dependencies?.nativeCustodyPort) {
@@ -340,11 +343,34 @@ function evaluateReadiness(platform?: EconomyPlatform, dependencies?: CombatSubs
     blockers.push("NATIVE_CUSTODY_NOT_QUALIFIED: whole-equipment preservation (broken items, swaps, offhand/mainhand) pending BDS qualification");
   }
 
+  // 5. Platform Bank Health & Invariant Integrity (evaluated after callback gates)
+  let bankHealthy = false;
+  let bankFrozen = false;
+  const diag = platform ? platform.engine?.getDiagnostics() : undefined;
+  if (platform) {
+    const discrepancy = diag?.discrepancyCoins;
+    const invHolds = diag?.invariantHolds === true;
+    const isHealthy = diag?.healthy === true;
+    const quarantineCount = diag?.quarantineCount;
+    const pendingQuarantine = diag?.pendingQuarantineCount;
+
+    bankHealthy = isHealthy && invHolds && discrepancy === 0 && Number.isSafeInteger(quarantineCount) && Number.isSafeInteger(pendingQuarantine);
+    bankFrozen = !invHolds || quarantineCount !== 0 || pendingQuarantine !== 0;
+  }
+  if (!bankHealthy) {
+    blockers.push("BANK_UNHEALTHY_OR_INVARIANT_VIOLATION");
+  }
+  if (bankFrozen) {
+    blockers.push("BANK_FROZEN_OR_QUARANTINED");
+  }
+
   // 6. Authoritative Financial Readiness Qualification
   // Never declared qualified from mere function presence or mock money injection
   let financialQualified = false;
   if (dependencies?.financialPort) {
-    financialQualified = dependencies.financialPort.isQualified === true;
+    financialQualified = platform && productionFinancialPorts.get(dependencies.financialPort) === platform
+      ? !!diag && diag.healthy && diag.invariantHolds && diag.discrepancyCoins === 0
+      : dependencies.financialPort.isQualified === true;
   }
   if (!financialQualified) {
     blockers.push("FINANCIAL_GATEWAY_NOT_QUALIFIED: authoritative financial root transactions and ledger qualification pending");
@@ -692,6 +718,9 @@ export function createBedrockCombatEnvironmentPort(
 // Accessors & Subsystem Lifecycle
 // ============================================================================
 
+const matchTimer=new MatchTimerHud();
+// The attendant's "Match in progress" screen reads the live clock through this source.
+setMatchClockSource(matchId=>getCombatRuntime().getMatch(matchId));
 export function getCombatRuntime(): CombatRuntime {
   if (!combatRuntimeInstance) {
     const zoneConfig = activeDependencies?.zoneConfig;
@@ -797,14 +826,22 @@ function createArenaCheckpoint(zone:CombatZoneCoordinates|undefined,resolver?: (
         try{const block=dimension.getBlock(entrance);return !!block&&(block.isSolid||block.typeId==='minecraft:bed');}
         catch{return false;}
       },
+      getRegisteredBlock(){
+        try{return dimension.getBlock(entrance);}
+        catch{return undefined;}
+      },
+      currentTick:()=>system.currentTick,
+      now:()=>Date.now(),
       subscribeTap(callback){
         const cleanup:Array<()=>void>=[];
         const add=(signal:any,handler:(event:any)=>void)=>{cleanup.push(()=>signal.unsubscribe(handler));signal.subscribe(handler);};
         try{
           add(interact,(event:any)=>callback(event));
-          add(world.beforeEvents.playerBreakBlock,(event:any)=>callback(event));
-          add(world.afterEvents.entityHitBlock,(event:any)=>{
-            if(event.damagingEntity?.typeId==='minecraft:player')callback({player:event.damagingEntity,block:event.hitBlock,cancel:false});
+          const breakSignal=(world.beforeEvents as Record<string,any>)?.playerBreakBlock;
+          if(typeof breakSignal?.subscribe==='function')add(breakSignal,(event:any)=>callback(event));
+          const hitSignal=(world.afterEvents as Record<string,any>)?.entityHitBlock;
+          if(typeof hitSignal?.subscribe==='function')add(hitSignal,(event:any)=>{
+            if(event.damagingEntity?.typeId==='minecraft:player'&&event.hitBlock)callback({player:event.damagingEntity,block:event.hitBlock,cancel:false});
           });
         }catch(error){for(const dispose of cleanup)try{dispose();}catch{}throw error;}
         return ()=>{for(const dispose of cleanup)dispose();};
@@ -831,7 +868,7 @@ function createArenaCheckpoint(zone:CombatZoneCoordinates|undefined,resolver?: (
         const native=findBedrockPlayer(player.id,resolver);
         if(!native||!native.isValid)throw Error('Arena fighter disconnected');
         native.onScreenDisplay.setTitle(seconds?`Fight in ${seconds}`:'Fight!',{
-          subtitle:seconds?'Stay in the fighting pit. Combat is protected until the countdown ends.':'Only your registered opponents can fight you.',
+          subtitle:seconds?'Combat is protected until the countdown ends.':'Only your registered opponents can fight you.',
           fadeInDuration:0,stayDuration:25,fadeOutDuration:0,
         });
       },
@@ -842,8 +879,15 @@ function createArenaCheckpoint(zone:CombatZoneCoordinates|undefined,resolver?: (
 
 export function resetCombatSubsystemForTesting(): void {
   installationGeneration++;
+  matchTimer.reset();
+  setArenaClockSource(undefined);
+  setMatchClockSource(matchId=>getCombatRuntime().getMatch(matchId));
+  try { arenaLeasePublisher?.clear(Number.isSafeInteger(system.currentTick) ? system.currentTick : 0); } catch {}
+  arenaLeasePublisher?.reset();
+  arenaLeasePublisher = undefined;
   for (const dispose of subscriptionCleanup.splice(0)) { try { dispose(); } catch {} }
   sessions.clear();
+  accountSessions.clear();
   lifecycle = undefined;
   installationFailure = undefined;
   combatRuntimeInstance = undefined;
@@ -891,21 +935,210 @@ export function installCombatAndBountySubsystem(
   combatRuntimeInstance = undefined;
   const runtime = getCombatRuntime();
   const checkpoint=activeDependencies?.arenaCheckpointService??createArenaCheckpoint(activeDependencies?.zoneConfig,activeDependencies?.playerResolver);
-  const ffaAdmissions=new Map<string,Promise<void>>();
+  const matchAdmissions=new Map<string,Promise<void>>();
+  let admittedMatchId:string|undefined;
+  let activeCountdown:{matchId:string;endsTick:number}|undefined;
+  let activeRuntimeMatchId:string|undefined;
+  let readySession:{match:ColosseumMatch;players:ReadonlyMap<string,Player>}|undefined;
+  const isInArenaPublicArea=(player:Player):boolean=>{
+    const zone=activeDependencies?.zoneConfig, bounds=zone?.arenaPublicBounds;
+    return !!bounds&&player.dimension.id===zone?.dimension&&isInsideBoundingBox(player.location,bounds);
+  };
+  const inspectReady=(match:ColosseumMatch,accountId:string,player:Player|undefined):ArenaReadyState=>{
+    const connected=!!player?.isValid&&findBedrockPlayer(accountId,activeDependencies?.playerResolver)===player;
+    const finance=financialServices();
+    const valid=connected&&!!finance&&finance.platform.account(player!)===accountId&&
+      finance.combat.isCurrentArenaReservation(accountId,match.matchId)&&runtime.getMatch(match.matchId)?.state==='QUEUED';
+    if(!connected||!valid)return {connected,valid,inside:false,eligible:false};
+    const inside=isInArenaPublicArea(player!);
+    if(!inside)return {connected,valid,inside,eligible:false,reason:'Enter the public Colosseum area to confirm Ready.'};
+    const now=Date.now();
+    if((finance!.combatTagUntil?.(accountId)??0)>now||runtime.isCombatTagged(player!.id,now))
+      return {connected,valid,inside,eligible:false,reason:'Your combat tag must expire before you can confirm Ready.'};
+    const eligible=activePlatform?.bank?.isMaintenance()===false&&finance!.combatLog?.recovery.blocksGameplay(accountId)!==true;
+    return {connected,valid,inside,eligible,...(eligible?{}:{reason:'Arena recovery or Bank maintenance is blocking Ready.'})};
+  };
+  const readyForms=new ArenaReadyForms({
+    now:()=>Date.now(),
+    schedule:(run,ticks)=>system.runTimeout(run,ticks),
+    clear:handle=>system.clearRun(handle),
+    inspect:({id})=>readySession?inspectReady(readySession.match,id,readySession.players.get(id)):
+      {connected:false,valid:false,inside:false,eligible:false},
+    async show({id},{deadline,stake}){
+      const player=readySession?.players.get(id);
+      if(!player?.isValid)return 'retry';
+      if(activeDependencies?.arenaReadyPrompt)return activeDependencies.arenaReadyPrompt(player,{deadline,stake});
+      const seconds=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+      const choice=await showMenu<'ready'|'leave'>(player,{area:'Colosseum',screen:'Ready',exit:'back',
+        body:[tone('muted',stake===0?'Free practice':`Reserved stake ${stake} coins`),`Confirm within ${seconds} seconds.`],
+        buttons:[{id:'ready',label:'Ready',role:'primary'},{id:'leave',label:'Leave match',role:'destructive'}]});
+      return choice.kind==='selected'&&(choice.id==='ready'||choice.id==='leave')?choice.id:'retry';
+    },
+    notify:({id},message)=>readySession?.players.get(id)?.sendMessage(`§e[Colosseum] ${message}`),
+  });
+  const admissionTimeLeft=(match:ColosseumMatch,now:number):number|undefined=>{
+    if(match.readyProtocol===1&&match.state==='QUEUED'){
+      const end=readyForms.deadline(match.matchId);
+      return end===undefined?undefined:Math.max(0,end-now);
+    }
+    if(activeCountdown?.matchId===match.matchId)return Math.max(0,activeCountdown.endsTick-system.currentTick)*50;
+    if(match.kind==='FFA')return match.admissionClosesAt===undefined?undefined:Math.max(0,match.admissionClosesAt-now);
+    if(match.state==='QUEUED'){
+      const deadline=checkpoint?.checkpointDeadline?.(match.matchId,now);
+      return deadline===undefined?undefined:Math.max(0,deadline-now);
+    }
+  };
+  const resolveMatchParticipants=(match:ColosseumMatch)=>
+    match.participants.filter(p=>!p.isEliminated&&!p.isWithdrawn&&!p.isDisconnected)
+      .map(p=>findBedrockPlayer(p.playerId,activeDependencies?.playerResolver))
+      .filter((p):p is Player=>!!p&&p.isValid);
+  const notifyMatchCancelled=(match:ColosseumMatch,reason:string)=>{
+    const clean=reason.replace(/^Error:\s*/,'').trim();
+    const online=match.participants.map(p=>findBedrockPlayer(p.playerId,activeDependencies?.playerResolver))
+      .filter((p):p is Player=>!!p&&p.isValid);
+    for(const p of online)try{p.sendMessage(`§e[Colosseum] Match cancelled: ${clean}`);}catch{}
+    matchTimer.notifyCancelled(online,clean);
+  };
+  const resolveArenaHudEntries=(now:number):ColosseumHudEntry[]=>{
+    const finance=financialServices();
+    const reservedId=finance?.combat.reservedArenaMatchId()??activeRuntimeMatchId;
+    const match=reservedId?(runtime.getMatch(reservedId)??finance?.gateway.read<ColosseumMatch>(`arena:match:${reservedId}`)):undefined;
+    if(match&&!['SETTLED','CANCELLED'].includes(match.state)){
+      const participants=resolveMatchParticipants(match);
+      if(match.state==='ACTIVE'){
+        const left=matchTimeLeftMs(match,now);
+        return left===undefined?[]:participants.map(player=>({player,text:matchTimerText(left)}));
+      }
+      if(match.state==='STAGING'){
+        const left=admissionTimeLeft(match,now);
+        const text=left===undefined?'Colosseum · Verifying respawns':`Colosseum · Protected ${formatClock(left)}`;
+        return participants.map(player=>({player,text}));
+      }
+      if(match.state==='QUEUED'){
+        const left=admissionTimeLeft(match,now);
+        const timer=left===undefined?'':` · ${formatClock(left)}`;
+        if(match.readyProtocol===1)return participants.map(player=>({player,text:left===undefined?
+          'Colosseum · Verifying respawns':`Colosseum · Ready${timer}`}));
+        const coord=checkpoint?.checkpointBlock?.()??activeDependencies?.zoneConfig?.arenaCheckpoint;
+        return participants.map(player=>{
+          if(match.kind!=='FFA'&&coord){
+            const awaiting=checkpoint?.isAwaitingTap?.(player.id,match.matchId)!==false;
+            return {player,text:awaiting?`Colosseum · Use checkpoint ${coord.x},${coord.y},${coord.z}${timer}`:`Colosseum · Waiting on group${timer}`};
+          }
+          return {player,text:`Colosseum · Entrance check${timer}`};
+        });
+      }
+      if(match.state==='GG'){
+        const left=match.ggStartedAt!==undefined?Math.max(0,match.ggStartedAt+GG_DURATION_MS-now):0;
+        return participants.map(player=>({player,text:`Colosseum · Match ending ${formatClock(left)}`}));
+      }
+      return [];
+    }
+    const lobby=finance?.combat.arenaLobby(now);
+    if(lobby&&now<lobby.expiresAt){
+      const left=Math.max(0,lobby.expiresAt-now);
+      const label=lobby.kind==='FFA'?'FFA':`${lobby.kind==='RANKED'?'Ranked':'Casual'} ${lobby.mode}`;
+      const text=`Colosseum · ${label} (${lobby.joined.length}/${lobby.needed}) · ${formatClock(left)}`;
+      return lobby.joined.map(id=>findBedrockPlayer(id,activeDependencies?.playerResolver))
+        .filter((p):p is Player=>!!p&&p.isValid)
+        .map(player=>({player,text}));
+    }
+    return [];
+  };
+  const syncArenaHud=(now=Date.now())=>{
+    try{matchTimer.sync(resolveArenaHudEntries(now));}catch{/* Cosmetic HUD never interrupts combat. */}
+  };
+  setArenaClockSource((matchId,now)=>{
+    const match=runtime.getMatch(matchId)??financialServices()?.gateway.read<ColosseumMatch>(`arena:match:${matchId}`);
+    if(!match)return undefined;
+    if(match.state==='ACTIVE')return {state:match.state,timeLeftMs:matchTimeLeftMs(match,now)};
+    if(match.state==='STAGING'){
+      return {state:match.state,countdownMs:admissionTimeLeft(match,now)};
+    }
+    if(match.state==='QUEUED'){
+      const cp=checkpoint?.checkpointBlock?.()??activeDependencies?.zoneConfig?.arenaCheckpoint;
+      return {state:match.state,countdownMs:admissionTimeLeft(match,now),...(cp&&match.readyProtocol!==1?{checkpoint:cp}:{})};
+    }
+    if(match.state==='GG'){
+      return {state:match.state,countdownMs:match.ggStartedAt!==undefined?Math.max(0,match.ggStartedAt+GG_DURATION_MS-now):undefined};
+    }
+    return {state:match.state};
+  });
+  const isArenaOperational = (): boolean => {
+    if (arenaRelocationBlocksRuntime() || !subscriptionsActive || lifecycle?.healthy !== true) return false;
+    const report = evaluateCombatReadiness(activePlatform, activeDependencies);
+    return report.operational && report.zoneCommissioned && report.nativeCustodyQualified && report.financialQualified;
+  };
+  const isPracticeOperational = (): boolean => {
+    try {
+      return !!checkpoint?.preparePractice &&
+        !!checkpoint.activatePractice &&
+        !!checkpoint.practiceCountdown &&
+        activeDependencies?.zoneConfig?.arenaFfaSpawns?.length === 8 &&
+        activePlatform?.isNativePracticeQualified?.() === true &&
+        isArenaOperational();
+    } catch {
+      return false;
+    }
+  };
+  const isPlayerArenaEligible = (accountId: string): boolean => {
+    if (!checkpoint) return false;
+    const player = findBedrockPlayer(accountId, activeDependencies?.playerResolver);
+    if (!player || !player.isValid) return false;
+    const platform = activePlatform;
+    if (!platform || platform.bank?.isMaintenance() !== false) return false;
+    const rt = getCombatRuntime();
+    const entityId = player.id;
+    rt.bindPlayerIdentity(entityId, accountId);
+    const preflight = rt.validateArenaEquipment(entityId);
+    if (!preflight.qualified) return false;
+    return true;
+  };
   const arenaPort: ArenaAdmissionPort = {
-    canFight:(attacker,target)=>runtime.canArenaPlayersFight(attacker,target),
-    allowPotionDamage:target=>runtime.isLiveArenaFighter(target),
+    canFight:(attacker,target)=>{
+      if(!isCombatSubsystemOperational()||!runtime.canArenaPlayersFight(attacker,target))return false;
+      const zone=activeDependencies?.zoneConfig;if(!zone)return false;
+      const aPos=runtime.getEnvironmentPort()?.getPlayerPosition?.(attacker),tPos=runtime.getEnvironmentPort()?.getPlayerPosition?.(target);
+      if(!aPos||!tPos||!isPointInsideArenaPit(aPos.location,aPos.dimension,zone)||!isPointInsideArenaPit(tPos.location,tPos.dimension,zone))return false;
+      const finance=financialServices(),match=runtime.getPlayerActiveMatch(attacker);
+      if(finance&&match){
+        const aAcc=runtime.resolveAccountId(attacker),tAcc=runtime.resolveAccountId(target);
+        if(!finance.combat.isCurrentArenaReservation(aAcc,match.matchId)||!finance.combat.isCurrentArenaReservation(tAcc,match.matchId))return false;
+      }
+      return true;
+    },
+    allowPotionDamage:target=>{
+      if(!isCombatSubsystemOperational()||!runtime.isLiveArenaFighter(target))return false;
+      const zone=activeDependencies?.zoneConfig;if(!zone)return false;
+      const tPos=runtime.getEnvironmentPort()?.getPlayerPosition?.(target);
+      if(!tPos||!isPointInsideArenaPit(tPos.location,tPos.dimension,zone))return false;
+      const finance=financialServices(),match=runtime.getPlayerActiveMatch(target);
+      if(finance&&match&&!finance.combat.isCurrentArenaReservation(runtime.resolveAccountId(target),match.matchId))return false;
+      return true;
+    },
     withdrawPractice:accountId=>{
       const finance=financialServices();if(!finance)throw Error('Arena finance recovery is unavailable');
       const live=runtime.getPlayerActiveMatch(accountId);
+      if(live?.readyProtocol===1&&['QUEUED','STAGING'].includes(live.state)){
+        arenaPort.leaveBeforeFight?.(accountId);
+        return;
+      }
       if(live&&live.kind!==undefined&&live.kind!=='RANKED'&&['QUEUED','STAGING','ACTIVE'].includes(live.state))finance.combat.savePracticeState(live,Date.now());
       const updated=finance.combat.withdrawPractice(accountId,finance.gateway.nextSequence(`arena_withdraw:${accountId}`),Date.now());
       runtime.registerMatch(updated);
+      syncCivicArenaLease();
       const exiting=updated.state==='GG'?updated.participants.map(p=>p.playerId):[accountId];
       for(const id of exiting){const player=findBedrockPlayer(id,activeDependencies?.playerResolver);if(player)checkpoint?.withdraw?.(updated.matchId,player.id);}
       // The financial state is already inactive and damage-protected. Native
       // entryway transport is deferred and independently verified by its port.
       system.run(()=>{const pending=finance.combat.pendingPracticeReturns().find(p=>p.accountId===accountId);if(pending)try{arenaPort.returnPractice?.(pending);}catch(error){console.warn(`[Practice return] ${String(error)}`);}});
+    },
+    leaveBeforeFight:accountId=>{
+      const live=runtime.getPlayerActiveMatch(accountId);
+      if(live?.readyProtocol!==1||!['QUEUED','STAGING'].includes(live.state))return false;
+      const reason='A fighter chose Leave match.';
+      if(!readyForms.cancel(live.matchId,reason))runtime.cancelStagingMatch(live.matchId,reason,Date.now());
+      return true;
     },
     returnPractice:record=>{
       const finance=financialServices(),zone=activeDependencies?.zoneConfig,player=findBedrockPlayer(record.accountId,activeDependencies?.playerResolver);
@@ -916,92 +1149,151 @@ export function installCombatAndBountySubsystem(
       },Date.now());
     },
     get qualified(): boolean {
-      if (!isCombatSubsystemOperational()) return false;
-      const report = evaluateCombatReadiness(activePlatform, activeDependencies);
-      if (!report.operational || !report.zoneCommissioned || !report.nativeCustodyQualified || !report.financialQualified) {
-        return false;
-      }
-      return true;
+      return isArenaOperational();
     },
     get practiceQualified():boolean {
-      try{return this.qualified&&activePlatform?.isNativePracticeQualified?.()===true&&!!checkpoint?.preparePractice&&!!checkpoint.activatePractice&&!!checkpoint.practiceCountdown&&activeDependencies?.zoneConfig?.arenaFfaSpawns?.length===8;}catch{return false;}
+      return isPracticeOperational();
     },
     practiceEligible(accountId,atEntrance):boolean {
-      if(!this.practiceQualified||!this.eligible(accountId))return false;
+      if(!isPracticeOperational()||!isPlayerArenaEligible(accountId))return false;
       const player=findBedrockPlayer(accountId,activeDependencies?.playerResolver),finance=financialServices();
       if(!player||!finance||(finance.combatTagUntil?.(accountId)??0)>Date.now()||runtime.isCombatTagged(player.id,Date.now()))return false;
       if(atEntrance&&checkpoint?.atEntrance?.(player)!==true)return false;
       try{readPracticeEntry(player);return !finance.combatLog?.recovery.blocksGameplay(accountId);}catch{return false;}
     },
     eligible(accountId: string): boolean {
-      if (!this.qualified||!checkpoint) return false;
-      const player = findBedrockPlayer(accountId, activeDependencies?.playerResolver);
-      if (!player || !player.isValid) return false;
-      const platform = activePlatform;
-      if (!platform || platform.bank?.isMaintenance() !== false) return false;
-      const rt = getCombatRuntime();
-      const entityId = player.id;
-      rt.bindPlayerIdentity(entityId, accountId);
-      const preflight = rt.validateArenaEquipment(entityId);
-      if (!preflight.qualified) return false;
-      return true;
+      return isArenaOperational()&&isPlayerArenaEligible(accountId);
     },
-    async admit(match: ColosseumMatch):Promise<void> {
-      if(match.kind==='FFA'){
-        if(!this.practiceQualified)throw Error('Native casual and FFA qualification is unavailable');
-        const saved=financialServices()?.combat.matches().find(current=>current.matchId===match.matchId);if(saved)runtime.registerMatch(saved);
-        const existing=ffaAdmissions.get(match.matchId);if(existing)return existing;
-        const preparing=admitFfa(match.matchId);ffaAdmissions.set(match.matchId,preparing);
-        try{await preparing;}finally{if(ffaAdmissions.get(match.matchId)===preparing)ffaAdmissions.delete(match.matchId);}return;
-      }
-      if(match.kind==='CASUAL'&&!this.practiceQualified)throw Error('Native casual qualification is unavailable');
-      const rt = getCombatRuntime();
-      rt.registerMatch(match);
-      const now = Date.now();
-      try {
-        if(!checkpoint)throw Error('Ask an operator to register the arena entrance checkpoint');
-        const players:Player[]=[];
-        for (const p of match.participants) {
-          const player=findBedrockPlayer(p.playerId,activeDependencies?.playerResolver);
-          if(!player||!player.isValid)throw Error('Arena participant is unavailable');
-          rt.bindPlayerIdentity(player.id,p.playerId);
-          players.push(player);
+    notifyCancellation(accountIds:readonly string[],reason?:string):void {
+      const players=accountIds.map(id=>findBedrockPlayer(id,activeDependencies?.playerResolver))
+        .filter((p):p is Player=>!!p&&p.isValid);
+      matchTimer.notifyCancelled(players,reason);
+    },
+    syncHud():void {
+      syncArenaHud();
+    },
+    admit(match: ColosseumMatch):Promise<void> {
+      if(admittedMatchId===match.matchId)return Promise.resolve();
+      const existing=matchAdmissions.get(match.matchId);
+      if(existing)return existing;
+      if(financialServices()?.combat.reservedArenaMatchId()!==match.matchId)return Promise.reject(Error('Arena reservation changed'));
+      const run=(async()=>{
+        const groupReady=match.readyProtocol===1;
+        const practice=match.kind==='CASUAL'||match.kind==='FFA';
+        if(match.kind==='FFA'&&!groupReady){
+          if(!this.practiceQualified)throw Error('Native casual and FFA qualification is unavailable');
+          const saved=financialServices()?.gateway.read<ColosseumMatch>(`arena:match:${match.matchId}`);if(saved)runtime.registerMatch(saved);
+          activeRuntimeMatchId=match.matchId;
+          await admitFfa(match.matchId);
+          admittedMatchId=match.matchId;
+          return;
         }
-        const valid=()=>isCombatSubsystemOperational()&&['QUEUED','STAGING','ACTIVE'].includes(rt.getMatch(match.matchId)?.state??'')&&players.every((player,index)=>{
-          const participant=rt.getMatch(match.matchId)?.participants[index];if(participant?.isWithdrawn||participant?.isEliminated||participant?.isDisconnected)return true;
-          return player.isValid&&findBedrockPlayer(player.id,activeDependencies?.playerResolver)===player&&financialServices()?.combat.isCurrentArenaReservation(match.participants[index].playerId,match.matchId)===true;
-        });
-        await checkpoint.prepare(match.matchId,players,valid);
-        if(!valid())throw Error('Arena readiness changed before staging');
-        if(match.kind==='CASUAL')for(let index=0;index<players.length;index++){
-          const participant=rt.getMatch(match.matchId)?.participants[index];if(participant?.isEliminated||participant?.isWithdrawn||participant?.isDisconnected)continue;
-          if(!arenaPort.practiceEligible?.(participant!.playerId,true))throw Error('Casual entry combat obligations or health changed');
-          financialServices()!.combat.refreshPracticeEntry(participant!.playerId,readPracticeEntry(players[index]),Date.now());
+        if(practice&&!this.practiceQualified)throw Error('Native practice qualification is unavailable');
+        const rt = getCombatRuntime();
+        rt.registerMatch(match);
+        activeRuntimeMatchId=match.matchId;
+        try {
+          if(!checkpoint)throw Error('Ask an operator to register the arena entrance checkpoint');
+          const players:Player[]=[];
+          for (const p of match.participants) {
+            const player=findBedrockPlayer(p.playerId,activeDependencies?.playerResolver);
+            if(!player||!player.isValid)throw Error('Arena participant is unavailable');
+            rt.bindPlayerIdentity(player.id,p.playerId);
+            players.push(player);
+          }
+          const validReservation=()=>['QUEUED','STAGING','ACTIVE'].includes(rt.getMatch(match.matchId)?.state??'')&&players.every((player,index)=>{
+            const participant=rt.getMatch(match.matchId)?.participants[index];
+            if(participant?.isWithdrawn||participant?.isEliminated||participant?.isDisconnected)return !groupReady;
+            return player.isValid&&findBedrockPlayer(player.id,activeDependencies?.playerResolver)===player&&financialServices()?.combat.isCurrentArenaReservation(match.participants[index].playerId,match.matchId)===true;
+          });
+          const valid=()=>isCombatSubsystemOperational()&&validReservation();
+          system.run(()=>syncArenaHud());
+          if(groupReady){
+            if(!checkpoint.prepareConfirmed||!activeDependencies?.zoneConfig?.arenaPublicBounds)
+              throw Error('Colosseum Ready is unavailable until the public area and arena return are registered');
+            const byAccount=new Map(match.participants.map((p,index)=>[p.playerId,players[index]]));
+            readySession={match,players:byAccount};
+            const stake=financialServices()!.combat.readyArenaStake(match.matchId);
+            const ready=await readyForms.wait(match.matchId,match.participants.map(p=>({id:p.playerId,stake})));
+            if(ready.kind==='cancelled')throw Error(ready.reason);
+            const validBeforeTransport=()=>valid()&&match.participants.every(p=>{
+              const state=inspectReady(match,p.playerId,byAccount.get(p.playerId));
+              return state.connected&&state.valid&&state.inside&&state.eligible;
+            });
+            const accounts=new Map(players.map((player,index)=>[player.id,match.participants[index].playerId]));
+            await checkpoint.prepareConfirmed(match.matchId,players,validBeforeTransport,playerId=>{
+              const account=accounts.get(playerId);
+              if(!account)throw Error('Arena ARM player identity changed');
+              financialServices()!.combat.markReadyArenaArmAttempt(match.matchId,account,Date.now());
+            });
+            if(!validBeforeTransport())throw Error('Arena readiness changed before staging');
+          }else await checkpoint.prepare(match.matchId,players,valid);
+          if(practice){
+            if(!validReservation())throw Error('Arena readiness changed before staging');
+            let checked=false;
+            for(let index=0;index<players.length;index++){
+              const participant=rt.getMatch(match.matchId)?.participants[index];if(participant?.isEliminated||participant?.isWithdrawn||participant?.isDisconnected)continue;
+              checked=true;
+              if(!arenaPort.practiceEligible?.(participant!.playerId,!groupReady))throw Error('Practice entry combat obligations or health changed');
+              financialServices()!.combat.refreshPracticeEntry(participant!.playerId,readPracticeEntry(players[index]),Date.now());
+            }
+            if(!checked&&!isCombatSubsystemOperational())throw Error('Arena readiness changed before staging');
+          }else if(!valid())throw Error('Arena readiness changed before staging');
+          const combat=financialServices()!.combat;
+          if(practice&&!groupReady)combat.preparePracticeTransport(match.matchId,rt.getMatch(match.matchId)!.participants.filter(p=>
+            !p.isEliminated&&!p.isWithdrawn&&!p.isDisconnected).map(p=>p.playerId),Date.now());
+          rt.startStagingMatch(match.matchId,Date.now(),undefined,groupReady?(id)=>{
+            if(practice)combat.preparePracticeTransport(match.matchId,[id],Date.now());
+            else combat.prepareRankedTransport(match.matchId,id,Date.now());
+          }:undefined);
+          if(practice)combat.savePracticeState(rt.getMatch(match.matchId)!,Date.now());
+          financialServices()!.combat.activateArenaAdmission(match.matchId,Date.now());
+          await checkpoint.activate(match.matchId,players,valid);
+          const protectedAt=Date.now();
+          if(groupReady)rt.beginProtectedCountdown(match.matchId,protectedAt);
+          activeCountdown={matchId:match.matchId,endsTick:system.currentTick+ARENA_COUNTDOWN_SECONDS*20};
+          syncArenaHud();
+          const countdownValid=()=>valid()&&rt.getMatch(match.matchId)?.state==='STAGING';
+          await checkpoint.countdown(players,countdownValid);
+          while(groupReady&&countdownValid()&&Date.now()<protectedAt+ARENA_COUNTDOWN_SECONDS*1000)
+            await new Promise<void>(resolve=>system.runTimeout(resolve,1));
+          if(activeCountdown?.matchId===match.matchId)activeCountdown=undefined;
+          if(!countdownValid())throw Error('Arena readiness changed before combat');
+          rt.enforceArenaBoundaries();
+          rt.startCombatMatch(match.matchId,Date.now());
+          syncCivicArenaLease();
+          const finance=financialServices()!,live=rt.getMatch(match.matchId)!;
+          if(practice)finance.combat.savePracticeState(live,Date.now());
+          announceArenaLive(finance,live,Date.now());
+          syncArenaHud();
+          try{checkpoint.announceFight(players);}catch(error){console.warn(`[Colosseum] Fight announcement unavailable: ${String(error)}`);}
+          admittedMatchId=match.matchId;
+        } catch (err) {
+          if(activeCountdown?.matchId===match.matchId)activeCountdown=undefined;
+          const phase=rt.getMatch(match.matchId)?.state;
+          if (phase==='QUEUED'||phase==='STAGING'||phase==='CANCELLED') {
+            const failedAt=Date.now();
+            const reason=err instanceof Error?err.message:String(err);
+            const cancelled=phase==='CANCELLED'?rt.getMatch(match.matchId)!:rt.cancelStagingMatch(match.matchId, `Staging failed: ${reason}`,failedAt);
+            const finance=financialServices();
+            if (!finance) throw new Error('Staging failed; financial cancellation remains held for recovery');
+            finance.combat.settleArena(cancelled,failedAt);
+            announceCommittedArenaResult(finance,cancelled.matchId,failedAt);
+            if(!groupReady)checkpoint?.finish(match.matchId,match.participants.map(p=>findBedrockPlayer(p.playerId,activeDependencies?.playerResolver)?.id??
+              String(world.getDynamicProperty(`bedrock_econ:account_binding:${p.playerId}`)??p.playerId)));
+            notifyMatchCancelled(cancelled,reason);
+          }
+          if(activeRuntimeMatchId===match.matchId)activeRuntimeMatchId=undefined;
+          throw err;
+        } finally {
+          readyForms.cancel(match.matchId,'Arena Ready ended.');
+          if(readySession?.match.matchId===match.matchId)readySession=undefined;
         }
-        if(match.kind==='CASUAL')financialServices()!.combat.preparePracticeTransport(match.matchId,rt.getMatch(match.matchId)!.participants.filter(p=>!p.isEliminated&&!p.isWithdrawn&&!p.isDisconnected).map(p=>p.playerId),Date.now());
-        rt.startStagingMatch(match.matchId,Date.now());
-        if(match.kind==='CASUAL')financialServices()!.combat.savePracticeState(rt.getMatch(match.matchId)!,Date.now());
-        financialServices()!.combat.activateArenaAdmission(match.matchId,Date.now());
-        await checkpoint.activate(match.matchId,players,valid);
-        await checkpoint.countdown(players,()=>valid()&&rt.getMatch(match.matchId)?.state==='STAGING');
-        if(!valid())throw Error('Arena readiness changed before combat');
-        rt.enforceArenaBoundaries();
-        rt.startCombatMatch(match.matchId,Date.now());
-        if(match.kind==='CASUAL')financialServices()!.combat.savePracticeState(rt.getMatch(match.matchId)!,Date.now());
-        try{checkpoint.announceFight(players);}catch(error){console.warn(`[Colosseum] Fight announcement unavailable: ${String(error)}`);}
-      } catch (err) {
-        const phase=rt.getMatch(match.matchId)?.state;
-        if (phase==='QUEUED'||phase==='STAGING'||phase==='CANCELLED') {
-          const failedAt=Date.now();
-          const cancelled=phase==='CANCELLED'?rt.getMatch(match.matchId)!:rt.cancelStagingMatch(match.matchId, `Staging failed: ${String(err)}`,failedAt);
-          const finance=financialServices();
-          if (!finance) throw new Error('Staging failed; financial cancellation remains held for recovery');
-          finance.combat.settleArena(cancelled,failedAt);
-          checkpoint?.finish(match.matchId,match.participants.map(p=>findBedrockPlayer(p.playerId,activeDependencies?.playerResolver)?.id??
-            String(world.getDynamicProperty(`bedrock_econ:account_binding:${p.playerId}`)??p.playerId)));
-        }
-        throw err;
-      }
+      })();
+      matchAdmissions.set(match.matchId,run);
+      const releaseAdmission=()=>{if(matchAdmissions.get(match.matchId)===run)matchAdmissions.delete(match.matchId);};
+      run.then(releaseAdmission,releaseAdmission);
+      return run;
     },
   };
   async function admitFfa(matchId:string):Promise<void> {
@@ -1015,25 +1307,30 @@ export function installCombatAndBountySubsystem(
     const initial=current();if(initial?.kind!=='FFA'||initial.state!=='QUEUED'||!Number.isSafeInteger(initial.admissionClosesAt))throw Error('FFA admission round changed');
     const deadline=initial.admissionClosesAt!,ready=new Set<string>(),preparing=new Map<string,Promise<void>>();
     runtime.registerMatch(initial);
+    system.run(()=>syncArenaHud());
     const cancel=(reason:string)=>{
       const match=current();if(!match||!['QUEUED','STAGING'].includes(match.state))return;
       runtime.registerMatch(match);const cancelled=runtime.cancelStagingMatch(matchId,reason,Date.now());
       finance.combat.settleArena(cancelled,Date.now());
+      announceCommittedArenaResult(finance,cancelled.matchId,Date.now());
       checkpoint.finish(matchId,match.participants.map(p=>findBedrockPlayer(p.playerId,activeDependencies?.playerResolver)?.id??
         String(world.getDynamicProperty(`bedrock_econ:account_binding:${p.playerId}`)??p.playerId)));
+      notifyMatchCancelled(cancelled,reason);
+      if(activeRuntimeMatchId===matchId)activeRuntimeMatchId=undefined;
     };
     const prepare=async(accountId:string)=>{
       const player=findBedrockPlayer(accountId,activeDependencies?.playerResolver);
-      const valid=()=>{
+      const validReservation=()=>{
         const match=current(),participant=match?.participants.find(p=>p.playerId===accountId);
-        return arenaPort.practiceQualified===true&&Date.now()<deadline&&!!player?.isValid&&findBedrockPlayer(accountId,activeDependencies?.playerResolver)===player&&
+        return Date.now()<deadline&&!!player?.isValid&&findBedrockPlayer(accountId,activeDependencies?.playerResolver)===player&&
           !!match&&['QUEUED','STAGING'].includes(match.state)&&!!participant&&!participant.isEliminated&&!participant.isWithdrawn&&!participant.isDisconnected&&finance.combat.isCurrentArenaReservation(accountId,matchId);
       };
+      const valid=()=>arenaPort.practiceQualified===true&&validReservation();
       try{
-        if(!player||!valid()||!arenaPort.practiceEligible?.(accountId,true))throw Error('Confirm Join Practice at the entrance without an outside combat obligation');
+        if(!player||!validReservation()||!arenaPort.practiceEligible?.(accountId,true))throw Error('Confirm Join Practice at the entrance without an outside combat obligation');
         runtime.bindPlayerIdentity(player.id,accountId);
         await checkpoint.preparePractice!(matchId,player,valid,Math.max(1,Math.ceil((deadline-Date.now())/50)));
-        if(!valid()||!arenaPort.practiceEligible?.(accountId,true))throw Error('Practice admission or entrance changed');
+        if(!validReservation()||!arenaPort.practiceEligible?.(accountId,true))throw Error('Practice admission or entrance changed');
         finance.combat.refreshPracticeEntry(accountId,readPracticeEntry(player),Date.now());
         finance.combat.preparePracticeTransport(matchId,[accountId],Date.now());
         runtime.registerMatch(current()!);
@@ -1075,6 +1372,9 @@ export function installCombatAndBountySubsystem(
       const checked=runtime.getMatch(matchId)!;
       if(checked.participants.filter(p=>!p.isEliminated&&!p.isWithdrawn&&!p.isDisconnected).length<2){cancel('Fewer than two practice fighters remain');return;}
       runtime.startCombatMatch(matchId,Date.now());finance.combat.savePracticeState(runtime.getMatch(matchId)!,Date.now());
+      syncCivicArenaLease();
+      announceArenaLive(finance,runtime.getMatch(matchId)!,Date.now());
+      syncArenaHud();
       checkpoint.announceFight(checked.participants.filter(p=>!p.isEliminated&&!p.isWithdrawn&&!p.isDisconnected).map(p=>findBedrockPlayer(p.playerId,activeDependencies?.playerResolver)).filter((p):p is Player=>!!p));
     }catch(error){cancel(`Practice preparation failed: ${String(error)}`);throw error;}
   }
@@ -1088,6 +1388,57 @@ export function installCombatAndBountySubsystem(
 
   const generation = ++installationGeneration;
   const current = () => generation === installationGeneration;
+  let lastOperationalReady = true;
+  let lastLeaseSyncTick = -1;
+  arenaLeasePublisher = new CivicArenaCombatLeasePublisher(`econ_${Date.now().toString(36)}_${generation}`);
+  const syncCivicArenaLease = (checkFullReadiness = true) => {
+    if (!arenaLeasePublisher) return;
+    const tick = system.currentTick;
+    if (!Number.isSafeInteger(tick) || tick < 0) return;
+    const zone = activeDependencies?.zoneConfig;
+    if (checkFullReadiness) {
+      lastOperationalReady = current() && subscriptionsActive && isCombatSubsystemOperational();
+    }
+    const cheapOperational =
+      current() &&
+      subscriptionsActive &&
+      lifecycle?.healthy === true &&
+      !installationFailure &&
+      activePlatform?.bank?.isMaintenance() === false &&
+      activePlatform?.engine?.getBankCommission()?.commissioned === true &&
+      !arenaRelocationBlocksRuntime();
+    const operational = cheapOperational && lastOperationalReady;
+    const qualified = operational && !!zone;
+    lastLeaseSyncTick = tick;
+    if (!operational || !qualified || !zone) {
+      arenaLeasePublisher.clear(tick);
+      return;
+    }
+    const finance = financialServices();
+    const reservedMatchId = finance?.combat.reservedArenaMatchId();
+    const match = reservedMatchId ? runtime.getMatch(reservedMatchId) : undefined;
+    if (!match || match.state !== 'ACTIVE') {
+      arenaLeasePublisher.clear(tick, reservedMatchId);
+      return;
+    }
+    const fighters: Array<{ entityId: string; team: string }> = [];
+    for (const participant of match.participants) {
+      if (participant.isEliminated || participant.isWithdrawn || participant.isDisconnected) continue;
+      const player = findBedrockPlayer(participant.playerId, activeDependencies?.playerResolver);
+      if (!player || !player.isValid || player.dimension?.id !== zone.dimension) continue;
+      if (!runtime.isLiveArenaFighter(player.id)) continue;
+      if (finance && finance.combat.isCurrentArenaReservation(participant.playerId, match.matchId) !== true) continue;
+      fighters.push({ entityId: player.id, team: participant.team });
+    }
+    arenaLeasePublisher.sync({
+      operational,
+      qualified,
+      currentTick: tick,
+      zone,
+      match,
+      fighters,
+    });
+  };
   const envPlayer = (id: string) => findBedrockPlayer(id, activeDependencies?.playerResolver);
   const registerSession = (player: Player) => {
     const session = {player,token:`session_${Date.now()}_${++sessionCounter}`};
@@ -1095,14 +1446,39 @@ export function installCombatAndBountySubsystem(
     if (activePlatform) {
       try {
         const accountId = activePlatform.account(player);
-        if (accountId) runtime.bindPlayerIdentity(player.id, accountId);
+        if (accountId) {
+          accountSessions.set(accountId, player);
+          runtime.bindPlayerIdentity(player.id, accountId);
+        }
       } catch {}
     }
     return session;
   };
-  const fail = (err: unknown) => { installationFailure = String(err); console.warn(`[ECONOMY_COMBAT] Fenced: ${installationFailure}`); };
+  // A persistent boundary fault re-fences every tick. Keep the fence on every
+  // call, but print a boundary warning at most once per interval.
+  let boundaryWarning: { tick: number; suppressed: number } | undefined;
+  const fail = (err: unknown, source?: 'boundary') => {
+    installationFailure = String(err);
+    lastOperationalReady = false;
+    const tick = system.currentTick;
+    if (source === 'boundary' && boundaryWarning &&
+      Number.isSafeInteger(tick) && tick >= boundaryWarning.tick && tick - boundaryWarning.tick < BOUNDARY_WARNING_INTERVAL_TICKS) {
+      boundaryWarning.suppressed++;
+    } else {
+      const repeats = source === 'boundary' && boundaryWarning?.suppressed ? ` (${boundaryWarning.suppressed} boundary warnings suppressed)` : '';
+      console.warn(`[ECONOMY_COMBAT] Fenced: ${installationFailure}${repeats}`);
+      if (source === 'boundary') boundaryWarning = { tick: Number.isSafeInteger(tick) ? tick : 0, suppressed: 0 };
+    }
+    if (source === 'boundary' && !arenaLeasePublisher?.isActive()) return;
+    if (!inPreHurtRestrictedPhase) {
+      try { syncCivicArenaLease(false); } catch {}
+    } else {
+      try { system.run(() => syncCivicArenaLease(false)); } catch {}
+    }
+  };
   const meleeEvidence=new MeleeEvidence();
   const pendingPhoenix=new PhoenixInterceptions(()=>financialServices()?.phoenix);
+  const testPhoenixPending=new Set<string>();
   const scheduleFlush = () => {
     system.run(() => {
       if (!current() || !isCombatSubsystemOperational()) return;
@@ -1110,7 +1486,7 @@ export function installCombatAndBountySubsystem(
       // An unrelated departure must not fence every remaining arena fighter.
       try {
         pendingPhoenix.flush(Date.now());
-        lifecycle!.persist(); runtime.processDeferredMutations();
+        lifecycle!.persist(); runtime.processDeferredMutations();testPhoenixPending.clear();
       }
       catch (err) { fail(err); }
     });
@@ -1122,7 +1498,7 @@ export function installCombatAndBountySubsystem(
     signal.subscribe(guarded);
   };
   try {
-    for (const player of world.getAllPlayers()) registerSession(player);
+    for (const player of gameplayPlayers()) registerSession(player);
     const before = world.beforeEvents as Record<string, any>;
     const after = world.afterEvents as Record<string, any>;
     subscribe(before.entityHurt, event => {
@@ -1136,13 +1512,16 @@ export function installCombatAndBountySubsystem(
         if (!Number.isSafeInteger(system.currentTick) || system.currentTick < 0) throw new Error('Invalid native resolution tick');
         const health=runtime.getEnvironmentPort()?.getPlayerHealth(id);
         if(!health)throw new Error('Native post-damage health observation unavailable');
-        if(pendingPhoenix.pending(id)){event.cancel=true;return;}
+        if(pendingPhoenix.pending(id)||testPhoenixPending.has(id)){event.cancel=true;return;}
         const finance=financialServices(),account=activePlatform?.account(event.hurtEntity);
-        if(finance&&account)runtime.setStreakState(id,finance.combat.profile(account).streak);
+        const saved=finance&&account?finance.combat.profile(account).streak:undefined;
+        if(saved)runtime.setStreakState(id,saved);
+        const testStreak=saved?testPhoenixState(event.hurtEntity,saved):undefined;
+        const testing=!!testStreak||!!testStreakTier(resolveAttackingPlayer(event.damageSource));
         const preHurt: CombatPreHurtEvent = {
           hurtEntityId:id,damage:event.damage,healthPhase:'POST_DAMAGE',observedHealthAfterDamage:health.currentValue,
           absorptionUnresolved:!!event.hurtEntity.getEffect?.('absorption'),
-          phoenixAuthorized:!!finance&&!!account&&finance.phoenix.authorized(account),
+          phoenixAuthorized:testStreak?testStreak.phoenixAvailable:!!finance&&!!account&&finance.phoenix.authorized(account),
           heldTotem:[EquipmentSlot.Mainhand,EquipmentSlot.Offhand].some(slot=>event.hurtEntity.getComponent('minecraft:equippable')?.getEquipment(slot)?.typeId==='minecraft:totem_of_undying'),
           damageSource:{cause:event.damageSource?.cause,damagingEntityId:resolveAttackingPlayer(event.damageSource)?.id??event.damageSource?.damagingEntity?.id,
             isProjectile:!!event.damageSource?.damagingProjectile||event.damageSource?.isProjectile},
@@ -1151,7 +1530,7 @@ export function installCombatAndBountySubsystem(
         };
         inPreHurtRestrictedPhase = true;
         let result;
-        try { result = runtime.handleEntityHurtBefore(preHurt); }
+        try { result = runtime.handleEntityHurtBefore(preHurt,Date.now(),testStreak,testing); }
         finally { inPreHurtRestrictedPhase = false; }
         if (result.cancelled) event.cancel = true;
         const source=event.damageSource,attacker=source?.damagingEntity;
@@ -1160,7 +1539,8 @@ export function installCombatAndBountySubsystem(
         }
         if(result.action==='WILDERNESS_PHOENIX_INTERCEPTED'){
           if(!account)throw Error('Phoenix owner unavailable');
-          pendingPhoenix.reserve(id,account);
+          if(testStreak){consumeTestPhoenix(event.hurtEntity);testPhoenixPending.add(id);}
+          else pendingPhoenix.reserve(id,account);
         }
         scheduleFlush();
       } catch (err) {
@@ -1175,32 +1555,42 @@ export function installCombatAndBountySubsystem(
       try{
         const finance=financialServices(),account=activePlatform?.account(attacker);if(!finance||!account)return;
         runtime.setStreakState(attacker.id,finance.combat.profile(account).streak);
+        const testTier=testStreakTier(attacker);
         runtime.handlePlayerMeleeAttack({attackerId:attacker.id,targetId:target.id,attackerLocation:attacker.location,targetLocation:target.location,dimension:attacker.dimension.id,
-          isJumpCrit:meleeEvidence.consume(attacker.id,target.id,event.damage,system.currentTick)},Date.now());
+          isJumpCrit:meleeEvidence.consume(attacker.id,target.id,event.damage,system.currentTick)},Date.now(),testTier,!!testTier||!!testStreakTier(target));
       }catch(error){fail(error);}
     });
     subscribe(after.playerLeave,event => {
-      if (!event.playerId || !lifecycle?.healthy) return;
+      if (!event.playerId || isSurveyorDeparture(event.playerId) || !lifecycle?.healthy) return;
+      clearTestStreak(event.playerId);testPhoenixPending.delete(event.playerId);
       const session = sessions.get(event.playerId);
       sessions.delete(event.playerId);
-      try { lifecycle.disconnect(event.playerId,Date.now(),session?.token ?? `left_${event.playerId}_${Date.now()}`,financialServices()?.combatLog?.ownsWilderness===true); }
+      if (session?.player && activePlatform) {
+        try {
+          const acc = activePlatform.account(session.player);
+          if (acc && accountSessions.get(acc) === session.player) accountSessions.delete(acc);
+        } catch {}
+      }
+      try { lifecycle.disconnect(event.playerId,Date.now(),session?.token ?? `left_${event.playerId}_${Date.now()}`,financialServices()?.combatLog?.ownsWilderness===true); syncCivicArenaLease(); }
       catch (err) { fail(err); }
     });
     if(typeof after.playerDimensionChange?.subscribe==='function')subscribe(after.playerDimensionChange,event=>{
-      const player=event.player;if(!player?.id)return;const match=runtime.getPlayerActiveMatch(player.id);
+      const player=event.player;if(!player?.id||isMapSurveyor(player))return;const match=runtime.getPlayerActiveMatch(player.id);
       if((match?.kind==='CASUAL'||match?.kind==='FFA')&&['QUEUED','STAGING','ACTIVE'].includes(match.state)){
-        try{const account=runtime.resolveAccountId(player.id);arenaPort.withdrawPractice?.(account);}catch(error){fail(error);}
+        try{const account=runtime.resolveAccountId(player.id);arenaPort.withdrawPractice?.(account);syncCivicArenaLease();}catch(error){fail(error);}
       }
     });
     subscribe(after.entityDie,event=>{
       if(event.deadEntity?.typeId!=='minecraft:player'||!isCombatSubsystemOperational())return;
       try{
         if(runtime.handleConfirmedArenaDeath(event.deadEntity.id,system.currentTick,Date.now())){
+          syncCivicArenaLease();
           // Collect all confirmed deaths from this native tick before selecting a
           // winner, including a mutual final hit or a shared potion explosion.
           system.run(()=>{
             if(current()&&isCombatSubsystemOperational())try{
               runtime.flushConfirmedArenaDeaths();
+              syncCivicArenaLease();
               const finance=financialServices();
               if(finance)for(const outcome of runtime.pendingArenaResults())finance.combat.saveArenaOutcome(outcome,Date.now());
             }catch(error){fail(error);}
@@ -1208,7 +1598,7 @@ export function installCombatAndBountySubsystem(
         }
       }catch(error){fail(error);}
     });
-    subscribe(after.playerSpawn,event => {
+    subscribe(after.playerSpawn,event => afterGameplaySpawn(event.player,()=>{
       if (!event.initialSpawn || !event.player?.id) return;
       const session = registerSession(event.player);
       system.run(() => {
@@ -1218,19 +1608,48 @@ export function installCombatAndBountySubsystem(
         try { lifecycle!.reconnect(event.player.id,guard,activeDependencies?.recoveryActions); }
         catch (err) { fail(err); }
       });
-    });
+    }));
     const boundaryGuard=system.runInterval(()=>{
       // This guard examines only the at-most-eight fighters. Monetary readiness is
       // checked by admission, damage and the existing service heartbeat; avoid
       // repeating whole-bank diagnostics every native tick for a position check.
       if(!current()||!subscriptionsActive)return;
-      try{runtime.enforceArenaBoundaries();}catch(error){fail(error);}
+      try{
+        runtime.enforceArenaBoundaries();
+      }catch(error){fail(error,'boundary');}
+      try{
+        const tick=system.currentTick;
+        const cheapOperational=lifecycle?.healthy===true&&!installationFailure&&activePlatform?.bank?.isMaintenance()===false&&!arenaRelocationBlocksRuntime();
+        if(!arenaLeasePublisher)return;
+        if(!cheapOperational||!lastOperationalReady){
+          arenaLeasePublisher.clear(Number.isSafeInteger(tick)&&tick>=0?tick:0);
+          return;
+        }
+        if(!Number.isSafeInteger(tick)||tick<0)return;
+        const reservedMatchId=financialServices()?.combat.reservedArenaMatchId();
+        const activeMatch=reservedMatchId?runtime.getMatch(reservedMatchId):undefined;
+        if(!activeMatch||activeMatch.state!=='ACTIVE'){
+          if(arenaLeasePublisher.isActive())arenaLeasePublisher.clear(tick,reservedMatchId);
+          return;
+        }
+        if(!arenaLeasePublisher.isActive()||tick<lastLeaseSyncTick||tick-lastLeaseSyncTick>=CIVIC_ARENA_LEASE_REFRESH_TICKS){
+          syncCivicArenaLease(false);
+        }
+      }catch(error){fail(error);}
     },1);
     subscriptionCleanup.push(()=>system.clearRun(boundaryGuard));
     const interval = system.runInterval(() => {
-      if (!current() || !isCombatSubsystemOperational()) return;
+      if (!current()) return;
+      const operational = isCombatSubsystemOperational();
+      lastOperationalReady = operational;
+      if (!operational) {
+        syncCivicArenaLease(false);
+        matchTimer.sync([]);
+        return;
+      }
       try {
         const tickRes = runtime.tick(Date.now(), false);
+        syncCivicArenaLease(false);
         const finance=financialServices();
         if(finance)for(const outcome of runtime.pendingArenaResults())finance.combat.saveArenaOutcome(outcome,tickRes.timestamp);
         const results=new Map(tickRes.settledMatches.map(match=>[match.matchId,match]));
@@ -1239,19 +1658,48 @@ export function installCombatAndBountySubsystem(
           try {
             if(!finance)throw Error('Arena financial settlement service unavailable');
             finance.combat.settleArena(settled, tickRes.timestamp);
+            announceCommittedArenaResult(finance,settled.matchId,tickRes.timestamp);
             runtime.acknowledgeArenaResult(settled.matchId);
-            checkpoint?.finish(settled.matchId,settled.participants.map(p=>findBedrockPlayer(p.playerId,activeDependencies?.playerResolver)?.id??
+            if(settled.readyProtocol!==1||settled.state!=='CANCELLED')checkpoint?.finish(settled.matchId,settled.participants.map(p=>findBedrockPlayer(p.playerId,activeDependencies?.playerResolver)?.id??
               String(world.getDynamicProperty(`bedrock_econ:account_binding:${p.playerId}`)??p.playerId)));
           } catch (err) {
             console.warn(`[ECONOMY_COMBAT] Settle arena bridge failed: ${String(err)}`);
           }
         }
-        const cleanup=financialServices()?.combat.pendingArenaSpawnCleanup()??[];
+        const cleanup=finance?.combat.pendingArenaSpawnCleanup()??[];
         for(const record of cleanup){
           const player=findBedrockPlayer(record.accountId,activeDependencies?.playerResolver);
+          if(record.returnLifeSequence!==undefined){
+            const zone=activeDependencies?.zoneConfig;
+            const life=finance!.gateway.read<{sequence:number;dead:boolean}>(`combat:life:${record.accountId}`);
+            try{
+              const assertReturned=()=>{
+                if(!zone?.dimension||!player?.isValid||findBedrockPlayer(record.accountId,activeDependencies?.playerResolver)!==player||
+                  finance!.platform.account(player)!==record.accountId||player.dimension.id!==zone.dimension||
+                  Math.hypot(player.location.x-zone.safePlazaSpawn.x,player.location.y-zone.safePlazaSpawn.y,player.location.z-zone.safePlazaSpawn.z)>0.2)
+                  throw Error('Ranked entryway return could not be verified');
+              };
+              if(!life)continue;
+              if(!life.dead&&life.sequence===record.returnLifeSequence){
+                if(!zone?.dimension||!player?.isValid||finance!.platform.account(player)!==record.accountId)continue;
+                const dimension=world.getDimension(zone.dimension), target=zone.safePlazaSpawn;
+                const feet={x:Math.floor(target.x),y:Math.floor(target.y),z:Math.floor(target.z)};
+                if(!dimension.getBlock({...feet,y:feet.y-1})?.isSolid||dimension.getBlock(feet)?.typeId!=='minecraft:air'||
+                  dimension.getBlock({...feet,y:feet.y+1})?.typeId!=='minecraft:air')continue;
+                player.teleport(target,{dimension});
+                assertReturned();
+              }
+              finance!.combat.acknowledgeRankedPreFightReturn(record,tickRes.timestamp,assertReturned);
+            }catch(error){
+              console.warn(`[Ranked return] ${String(error)}`);
+              continue;
+            }
+          }
           const entityId=player?.id??world.getDynamicProperty(`bedrock_econ:account_binding:${record.accountId}`);
-          if(typeof entityId==='string'&&entityId)checkpoint?.finish(record.matchId,[entityId]);
+          if(typeof entityId==='string'&&entityId)checkpoint?.finish(record.matchId,[entityId],player?.isValid===true);
         }
+        // Display-only Colosseum clock/status via O(1) lookup (no full hold scan).
+        syncArenaHud(tickRes.timestamp);
         scheduleFlush();
       } catch (err) { fail(err); }
     }, 20);

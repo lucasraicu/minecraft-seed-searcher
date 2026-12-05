@@ -71,6 +71,20 @@ class BookOverlayTests(unittest.TestCase):
         result = self.inspect("advancements", "items/advancements_book.json")
         self.assertIn("items/advancements_book.json", result["advancements"]["files"])
 
+    def test_advancement_lectern_loot_keeps_the_block_without_reissuing_a_book(self):
+        loot_path = "loot_tables/blocks/advancement_lectern.json"
+        overlay = Path(__file__).resolve().parents[1] / "vendor/advancements" / loot_path
+        payload = json.loads(overlay.read_text())
+        self.assertEqual(
+            [item["name"] for pool in payload["pools"] for item in pool["entries"]],
+            ["minecraft:lectern"],
+        )
+        self.assertIn(loot_path, self.inspect("advancements", loot_path)["advancements"]["files"])
+        with self.assertRaises(UnsupportedOverlayError):
+            self.inspect("worldborder", loot_path)
+        with self.assertRaises(UnsupportedOverlayError):
+            self.inspect("advancements", "loot_tables/blocks/another_block.json")
+
     def test_other_item_assets_are_still_rejected(self):
         with self.assertRaises(UnsupportedOverlayError):
             self.inspect("advancements", "items/another_item.json")

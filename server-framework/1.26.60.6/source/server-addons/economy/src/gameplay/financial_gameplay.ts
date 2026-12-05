@@ -1,6 +1,14 @@
+import { clearTestStreak, testStreakTier } from './streak_test_mode.js';
+import {HostStandingsEvidence} from './held_standings_evidence.js';
+import {claimDeadlineReminders,claimTownNotices,queueOfflineTownNotices,takeOfflineTownNotices,townNoticeWasClaimed} from './town_notice_schedule.js';
+import {deliverTownNotices} from './town_notice_delivery.js';
+import {formatBountyClaimNotice,formatBountyExpiryNotice,formatBountyPostedNotice,formatStreakMilestoneNotice,formatColosseumCancelledNotice,formatColosseumLobbyOpenedNotice,formatColosseumLiveNotice,formatColosseumResultNotice,formatCrownOutcomeNotice,formatCrownOutbidNotice,formatDailyOutcomeNotice,formatEveningTransitionNotice,formatMegaOutcomeNotice,formatPhoenixStatusNotice,formatSaturdayStandingsNotice,
+  type TownNoticePacket} from './town_notice_formatters.js';
+import {gameplayPlayers} from '../runtime/map_surveyor_identity.js';
+import { isMapSurveyor, SURVEYOR_NAME } from '../runtime/map_surveyor_identity.js';
 import {installCacheItemUse} from './place_hunting_cache.js';
 import {showProfile} from './profiles_ui.js';
-import {bountyRow,bountyDetails,bountyRules,bountyTime} from './bounty_presentation.js';
+import {bountyActiveReward,bountyDetails,bountyNextExpiry,bountyPolicySummary,bountyRules,bountyTargetSummary,bountyTime,bountyTotalEscrow,contributionRowDetail,isBountyHuntingPaused} from './bounty_presentation.js';
 import {changeMenuInventory} from '../runtime/menu_inventory.js';
 import {bountyScheduleForTerms} from '../core/competitive_policy.js';
 import {chicagoTime} from './crown_auction_ui.js';
@@ -10,48 +18,57 @@ import {StreakPassives} from '../runtime/streak_passives.js';
 import {COUNTER_WINDOW,CombatEncounters,type EncounterEvidence} from '../core/combat_encounters.js';
 import {PhoenixRecovery} from '../core/phoenix_recovery.js';
 import {combatEffectsFor} from '../runtime/owned_combat_effects.js';
-import {CombatTrophies} from '../core/combat_trophies.js';
+import {CombatTrophies,type TrophyRecord} from '../core/combat_trophies.js';
 import {prepareTrophy,observeTrophyDelivery} from '../runtime/combat_trophies.js';
 import { world,system,PlayerPermissionLevel,ItemStack,ItemLockMode,type Player,type Entity,type EntityDamageSource } from '@minecraft/server';
-import { ActionFormData,ModalFormData,MessageFormData } from '@minecraft/server-ui';
+import { ActionFormData,FormCancelationReason,ModalFormData,MessageFormData } from '@minecraft/server-ui';
 import type { EconomyPlatform } from './types.js';
-import { FinancialGateway,ROYAL_FREE_HOLD } from '../core/financial_gateway.js';
-import { LotteryServices,type RewardNotice } from '../core/lottery_services.js';
+import { FinancialGateway,ROYAL_FREE_HOLD,type FinancialDraft } from '../core/financial_gateway.js';
+import { isDailySalesOpen,LotteryServices,type RewardNotice } from '../core/lottery_services.js';
 import {CombatEffects} from '../core/combat_effects.js';
 import {NativeCombatEffects,type RewardPlayer} from '../runtime/combat_effects.js';
-import { CombatServices,type PracticeReturn } from '../core/combat_services.js';
-import {WeeklyCompetition} from '../core/weekly_competition.js';
-import {EveningCoordinator} from '../core/evening_coordinator.js';
+import { CombatServices,lobbySize,type DeathEvidence,type PracticeReturn,type StartLobbyExpectation } from '../core/combat_services.js';
+import {WeeklyCompetition,type KillCredit} from '../core/weekly_competition.js';
+import {EveningCoordinator,type EveningNotice} from '../core/evening_coordinator.js';
 import {teamBaseBridge} from '../runtime/team_base_bridge.js';
 import {TeamService} from '../core/teams.js';
-import {eveningWindow} from '../core/competitive_policy.js';
+import {CURRENT_COMPETITIVE_TERMS,eveningWindow} from '../core/competitive_policy.js';
 import {getVerifiedWealthRanking} from './verified_wealth_snapshot.js';
-import { CROWN_LOTS } from '../core/auction_calendar.js';
-import {showScreenNotice} from '../runtime/hud_notice.js';
+import { CROWN_LOTS,crownDayAt,type CrownAuctionState } from '../core/auction_calendar.js';
 import {writeHudOnce} from '../runtime/hud_notice.js';
-import {WORDS,buildConfirm,menuTitle,paginate,showConfirm,showMenu,tone} from './ui/menu.js';
-import {openTeamsMenu,showTeamInbox,composeCompetitionIdentity} from './teams_ui.js';
+import {WORDS,buildConfirm,menuTitle,modalTitle,paginate,plain,showConfirm,showMenu,tone} from './ui/menu.js';
+import {dailyConfirmSpec,dailyLotterySpec,dailyRulesSpec,lotteryResultsSpec,myEntriesSpec,type DailyLotteryView} from './lottery_ui.js';
+import {computeMegaRoundSchedule,megaFundingCloseEpochMs,getMegaWeekStatus,isMegaSalesWindowOpen,MEGA_MAX_TICKETS_PER_ACCOUNT,MEGA_PRIZE_COINS,MEGA_TICKET_PRICE_COINS,type MegaWeekStatus} from '../core/mega_lottery.js';
+import {openTeamsMenu,showTeamInbox,composeCompetitionIdentity,type HeldStandingsEvidenceProvider} from './teams_ui.js';
 import {createStaffReserveService} from '../runtime/staff_reserve_bank.js';
 import type {StaffTreasuryReserve} from '../core/treasury_reserve.js';
 import type {CombatLogRecovery} from '../core/combat_log_recovery.js';
 import type {CombatLogCoordinator} from './combat_log_coordinator.js';
 import {combatLogRequest} from './combat_log_native.js';
-import { cancelMatch,type ColosseumMatch } from '../core/colosseum_engine.js';
-import { STARTING_TREASURY_DIAMONDS, STARTING_TREASURY_COINS } from '../core/treasury_policy.js';
-import { notifyTreasuryOperators } from './treasury_alerts.js';
+import { cancelMatch,isRankedMatch,type ColosseumMatch } from '../core/colosseum_engine.js';
+import {
+  FUNDED_ASCENSION_ACTIVATION,STARTING_TREASURY_DIAMONDS,STARTING_TREASURY_COINS,fundedAscensionActivation,
+  type FundedAscensionActivation,
+} from '../core/treasury_policy.js';
+import { notifyTreasuryOperators,notifyStaffFunding } from './treasury_alerts.js';
+import {staffFundingLines} from './treasury_funding_status.js';
 import { canRetryDelivery } from '../core/hunt_issuance.js';
 import { isPlayerAttackAllowed,validHunterAttribution } from '../core/pvp_policy.js';
-import { isBountyGracePeriod } from '../core/bounty_engine.js';
-import { formatTrackerCompassHud,getHeldBountyCompassIdentity,cleanupPlayerBountyCompasses,hasPlayerBountyCompass,evaluateExecutionerSense,spawnExecutionerParticles } from '../runtime/tracker_compass.js';
+import { CANCELLATION_LOCK_DURATION_MS,CIVIC_BOUNTY_REQUIRED_STREAK,MAX_PLAYER_POOL,POSTING_FEE_PERCENT,VALID_PLAYER_CONTRIBUTION_AMOUNTS,calculatePostingFee,isBountyGracePeriod } from '../core/bounty_engine.js';
+import { TRACKER_LICENSE_COST,formatTrackerCompassHud,getHeldBountyCompassIdentity,cleanupPlayerBountyCompasses,hasPlayerBountyCompass,evaluateExecutionerSense,spawnExecutionerParticles } from '../runtime/tracker_compass.js';
 import { HUD_NOTICE_EVENT } from './wealth_hud.js';
 import { openAuctionService } from './crown_finance_adapter.js';
 import { SessionManager,validateIntegerText } from './validation.js';
 import type {HallOfFameEntry} from '../core/streak_powers.js';
 import { requireBankAccess } from './bank_access.js';
-import { openMegaLotteryMenu,openColosseumMainMenu } from './combat_ui.js';
-import {openArenaModes} from './arena_modes_ui.js';
+import { openMegaLotteryMenu,openColosseumMainMenu,type ColosseumAuditedResult,type ColosseumJoinQuote,type ColosseumQuoteProvider,type ColosseumViewerStats } from './combat_ui.js';
+import {openArenaModes,lobbyLabel,type ArenaBusyInfo,type PracticeFormat} from './arena_modes_ui.js';
+import {liveArenaClockSnapshot,liveMatchTimeLeftMs} from './colosseum_timer.js';
+import type {ColosseumMode,StakeTier} from '../core/colosseum_engine.js';
 import {readPracticeEntry} from './practice_return.js';
+import { isSafeCivicArenaMagicSource } from './civic_arena_combat.js';
 import { openSlayerLeaderboardMenu,openGloryEloLeaderboardMenu,sanitizePlayerDisplayName } from './slayer_standings.js';
+import { openBountyHallMenus,openBountyTrophyMenus,type BountyHallRow,type BountyTrophyRow } from './bounty_rewards_ui.js';
 
 let checkBountyCombat: ((targetId: string, attackerId?: string) => boolean) | undefined;
 export function isBountyCombatAllowed(targetId: string, attackerId?: string): boolean {
@@ -68,11 +85,14 @@ export interface ArenaAdmissionPort {
   allowPotionDamage?(targetEntityId:string):boolean;
   returnPractice?(record:PracticeReturn):void;
   withdrawPractice?(accountId:string):void;
+  leaveBeforeFight?(accountId:string):boolean;
+  notifyCancellation?(accountIds:readonly string[],reason?:string):void;
+  syncHud?():void;
 }
 export interface Installed {
   platform:EconomyPlatform;gateway:FinancialGateway;lottery:LotteryServices;combat:CombatServices;phoenix:PhoenixRecovery;
   weekly:WeeklyCompetition;evening:EveningCoordinator;teams:TeamService;staffReserve:StaffTreasuryReserve;
-  milestoneCount?:(player:Player)=>number;
+  milestoneCount?:(player:Player)=>number;heldStandingsEvidence?:HeldStandingsEvidenceProvider;
   online:Map<string,{account:string;player:Player}>;arena?:ArenaAdmissionPort;
   classify?:(player:Player)=>'PLAZA_SAFE'|'ARENA'|'WILDERNESS';
   deathProducer:boolean;lastError?:string;stop:Array<()=>void>;
@@ -91,14 +111,268 @@ function name(state:Installed,account?:string):string {
   return sanitizePlayerDisplayName(account?state.platform.engine.getAccount(account)?.displayName??'Player':'Player');
 }
 function validPlayer(state:Installed,player:Player,account:string):boolean {
-  return player.isValid&&available(state)&&world.getAllPlayers().some(p=>p.id===player.id&&p===player)&&
+  return player.isValid&&available(state)&&gameplayPlayers().some(p=>p.id===player.id&&p===player)&&
     state.platform.account(player)===account&&requireBankAccess(player,state.platform);
 }
+function announceTown(state:Installed,packets:readonly TownNoticePacket[]):void {
+  if(!packets.some(packet=>packet.messages.length))return;
+  const audience=new Map([...state.online.values()].filter(row=>row.player.isValid).map(row=>[row.account,row.player]));
+  try{queueOfflineTownNotices(world,Date.now(),packets,account=>audience.has(account));}
+  catch{/* If private storage is unavailable the committed public outcome can still be announced. */}
+  deliverTownNotices({
+    publicMessage:text=>world.sendMessage(text),
+    privateMessage:(account,text)=>audience.get(account)?.sendMessage(text),
+    playSound:(account,sound)=>{
+      const options={volume:sound.volume,pitch:sound.pitch};
+      if(account)audience.get(account)?.playSound(sound.id,options);
+      else for(const player of gameplayPlayers()){
+        if(player.isValid)try{player.playSound(sound.id,options);}catch{}
+      }
+    },
+  },packets);
+}
+
+function announceOnce(state:Installed,packet:TownNoticePacket,now:number,expiresAt:number):void {
+  if(!packet.messages.length)return;
+  announceTown(state,claimTownNotices(world,now,[{id:packet.dedupeKey,expiresAt,packet}]).map(row=>row.packet));
+}
+
+export function announceArenaLive(state:Installed,match:ColosseumMatch,now:number):void {
+  if(match.state!=='ACTIVE'||state.combat.reservedArenaMatchId()!==match.matchId)return;
+  const entrants=match.participants.filter(p=>!p.isEliminated&&!p.isWithdrawn&&!p.isDisconnected&&state.combat.isArenaAdmitted(p.playerId));
+  if(entrants.length<2)return;
+  try{
+    announceOnce(state,formatColosseumLiveNotice({
+      matchId:match.matchId,phase:match.state,mode:match.mode,kind:match.kind??'RANKED',fighterCount:entrants.length,
+      sideANames:entrants.filter(p=>p.team==='team_a').map(p=>name(state,p.playerId)),
+      sideBNames:entrants.filter(p=>p.team==='team_b').map(p=>name(state,p.playerId)),
+    }),now,match.createdAt+15*60_000);
+  }catch{/* Chat must never stop an admitted match. */}
+}
+
+export function announceCommittedArenaResult(state:Installed,matchId:string,now:number):void {
+  try{
+    const match=state.gateway.read<ColosseumMatch>(`arena:match:${matchId}`);
+    const receipt=match?.settlement;
+    if(!match||!receipt||receipt.matchId!==matchId)return;
+    const ranked=isRankedMatch(match);
+    if(match.state==='CANCELLED'&&match.publicLobbyGeneration!==undefined&&!match.combatStartedAt){
+      const wasOpen=townNoticeWasClaimed(world,now,`colosseum:lobby:${match.publicLobbyGeneration}:OPEN`);
+      const wasLive=townNoticeWasClaimed(world,now,`colosseum:match:${matchId}:LIVE`);
+      announceOnce(state,formatColosseumCancelledNotice({
+        lobbyOrMatchId:String(match.publicLobbyGeneration),kind:match.kind??'RANKED',mode:match.mode,
+        previouslyAnnounced:wasOpen&&!wasLive,
+        authoritativeRefundVerified:ranked&&receipt.totalRefunds===receipt.totalPot&&receipt.playerSettlements.every(p=>
+          !state.gateway.engine.getLedger().publicHolds.has(`claim:${matchId}:${p.playerId}`)),
+      }),now,receipt.settledAt+15*60_000);
+      return;
+    }
+    if(match.state!=='SETTLED')return;
+    const fee=receipt.houseFee/receipt.playerSettlements.length;
+    const participants=receipt.playerSettlements.map(player=>{
+      const amount=player.payout+player.refund;
+      const pending=state.gateway.engine.getLedger().publicHolds.get(`claim:${matchId}:${player.playerId}`);
+      const pendingCoins=pending?.kind==='PROTECTED_REFUND'&&pending.ownerAccountId===player.playerId?pending.coins:0;
+      if(pendingCoins>amount)throw Error('Arena notice credit does not match the committed receipt');
+      const outcomeLabel=receipt.outcome==='DRAW'?'DRAW':
+        match.participants.find(p=>p.playerId===player.playerId)?.isWithdrawn?'WITHDRAWN':
+        player.team!==receipt.outcome?'LOST':ranked&&player.isDisconnected&&player.payout===0?'FORFEITED':'WON';
+      return {
+        accountId:player.playerId,payoutCoins:player.payout,refundCoins:player.refund,
+        feeCoins:fee,
+        paidCoins:amount-pendingCoins,pendingCoins,initialRating:player.initialRating,
+        newRating:player.newRating,ratingDelta:player.ratingDelta,outcomeLabel,
+      } as const;
+    });
+    announceOnce(state,formatColosseumResultNotice({
+      matchId,settled:true,kind:match.kind??'RANKED',mode:match.mode,
+      outcome:receipt.outcome==='DRAW'?'DRAW':'DECISIVE',
+      winnerNameOrTeam:receipt.outcome==='DRAW'?undefined:
+        receipt.playerSettlements.filter(p=>p.team===receipt.outcome).map(p=>name(state,p.playerId)).join(' & '),
+      rankedRefundConfirmed:ranked&&receipt.outcome==='DRAW'&&receipt.totalRefunds===receipt.totalPot,
+      participants,
+    }),now,receipt.settledAt+15*60_000);
+  }catch{/* The saved outcome and its escrow disposition remain authoritative. */}
+}
+
+function townCrownLot(state:Installed,now:number):CrownAuctionState|undefined {
+  const ledger=state.gateway.engine.getLedger(),calendar=ledger.auctionCalendar;
+  if(!calendar)return;
+  const day=crownDayAt(calendar.firstChicagoDate,now);
+  return day===null?undefined:ledger.auctions.get(`crown:${calendar.calendarId}:${day}`);
+}
+
+function announceGazeboDeadlines(state:Installed,now:number,window:ReturnType<typeof eveningWindow>,competitive:boolean):void {
+  const ledger=state.gateway.engine.getLedger();
+  const daily=state.lottery.daily(now);
+  const mega=state.lottery.megaClock();
+  const crown=townCrownLot(state,now);
+  announceTown(state,claimDeadlineReminders(world,now,{
+    daily:{open:isDailySalesOpen(now),round:daily.round,closesAtMs:daily.nextDraw},
+    ...(mega?{mega:{open:isMegaSalesWindowOpen(mega,now),funded:ledger.publicHolds.get('mega:prize')?.coins===MEGA_PRIZE_COINS,
+      roundId:mega.roundId,closesAtMs:mega.schedule.salesCloseEpochMs}}:{}),
+    ...(crown&&crown.status==='OPEN'&&now>=crown.startEpochMs&&now<crown.endEpochMs?{crown:{open:true,auctionId:crown.id,day:crown.day,closesAtMs:crown.endEpochMs,
+      settlesAtMs:crown.settlementEpochMs??crown.endEpochMs}}:{}),
+    competitive:{enabled:competitive,wildernessPeaceAtMs:window.cutoffAt},
+  }));
+}
+
+const DAY_MS=86_400_000;
+function announceScheduledTownResults(state:Installed,now:number):void {
+  const scheduled:Array<{id:string;expiresAt:number;packet:TownNoticePacket}>=[];
+  const crown=townCrownLot(state,now);
+  if(crown?.status==='OPEN'&&crown.settlementEpochMs!==undefined&&now>=crown.endEpochMs&&now<crown.settlementEpochMs){
+    const id=`crown:closed:${crown.id}:${crown.endEpochMs}`;
+    scheduled.push({id,expiresAt:crown.settlementEpochMs,packet:formatCrownOutcomeNotice({eventId:id,
+      outcome:'BIDDING_CLOSED_AWAITING_SETTLEMENT',auctionId:crown.id,day:crown.day,lotName:CROWN_LOTS[crown.day-1].name,
+      currentBidCoins:crown.currentBid,highBidderName:crown.highBidderAccountId?name(state,crown.highBidderAccountId):null,
+      settlesAtMs:crown.settlementEpochMs,nowMs:now})});
+  }
+
+  const week=computeMegaRoundSchedule(now),fundingCutoff=megaFundingCloseEpochMs(week);
+  if(now>=fundingCutoff&&now<week.salesCloseEpochMs&&state.lottery.megaClock()?.roundId!==week.roundId){
+    const id=`mega:skipped:${week.roundId}`;
+    scheduled.push({id,expiresAt:week.salesCloseEpochMs,packet:formatMegaOutcomeNotice({eventId:id,
+      outcome:'SKIPPED_UNFUNDED',roundId:week.roundId,requiredCoins:MEGA_PRIZE_COINS})});
+  }
+
+  const result=state.weekly.latestResult();
+  if(result&&now<result.recordedAt+DAY_MS){
+    const id=`standings:${result.weekKey}:${result.status}`;
+    const teamName=(team:string)=>state.weekly.teamSnapshot(result.weekKey,team)?.name??'Team';
+    const packet=result.status==='HELD'
+      ?formatSaturdayStandingsNotice({eventId:id,kind:'HELD',weekKey:result.weekKey})
+      :formatSaturdayStandingsNotice({eventId:id,kind:'FROZEN',weekKey:result.weekKey,
+        wealthWinners:result.wealthWinners.map(teamName),wildernessWinners:result.wildernessWinners.map(teamName),
+        topMerchants:result.topMerchants.map(account=>name(state,account)),topHunters:result.topHunters.map(account=>name(state,account)),
+        wealthReward:result.wealthReward,charterStatus:result.charterStatus});
+    scheduled.push({id,expiresAt:result.recordedAt+DAY_MS,packet});
+  }
+
+  announceTown(state,claimTownNotices(world,now,scheduled).map(entry=>entry.packet));
+}
+
+function announceEveningChat(state:Installed,now:number,window:ReturnType<typeof eveningWindow>,weeklyActive:boolean,notices:readonly EveningNotice[]):void {
+  const due=notices.flatMap(notice=>{
+    if(notice.dateKey!==window.dateKey||notice.kind==='CENTER_INVITATION')return [];
+    const id=`evening:${notice.id}`;
+    if(notice.kind==='HUNT_PAUSED'){
+      if(!window.huntPaused||window.wildernessPeace)return [];
+      return [{id,expiresAt:window.cutoffAt,packet:formatEveningTransitionNotice({
+        eventId:id,kind:'HUNT_PAUSED_945',dateKey:notice.dateKey,peaceAtMs:window.cutoffAt,resumesAtMs:window.resumesAt,
+        saturday:window.saturday,weeklyActive,
+      })}];
+    }
+    if(notice.kind==='WILDERNESS_PEACE'){
+      if(!window.wildernessPeace)return [];
+      const cutoffs:Array<'DAILY'|'MEGA'|'CROWN'|'SATURDAY_STANDINGS'>=[];
+      const crown=townCrownLot(state,now);
+      const mega=state.lottery.megaClock();
+      if(!window.saturday)cutoffs.push('DAILY');
+      if(mega&&mega.schedule.salesCloseEpochMs===window.cutoffAt)cutoffs.push('MEGA');
+      if(crown?.endEpochMs===window.cutoffAt)cutoffs.push('CROWN');
+      return [{id,expiresAt:window.resumesAt,packet:formatEveningTransitionNotice({
+        eventId:id,kind:'WILDERNESS_PEACE_1000',dateKey:notice.dateKey,resumesAtMs:window.resumesAt,coincidedCutoffs:cutoffs,
+      })}];
+    }
+    if(window.huntPaused)return [];
+    const crown=townCrownLot(state,now),mega=state.lottery.megaClock();
+    return [{id,expiresAt:window.warningAt,packet:formatEveningTransitionNotice({
+      eventId:id,kind:'WILDERNESS_REOPEN_0000',dateKey:notice.dateKey,competitive:true,dailyReopens:isDailySalesOpen(now),
+      megaOpens:!!mega&&isMegaSalesWindowOpen(mega,now),
+      ...(crown?.status==='OPEN'&&now<crown.endEpochMs?{crownDay:crown.day,crownLotName:CROWN_LOTS[crown.day-1].name}:{}),
+    })}];
+  });
+  announceTown(state,claimTownNotices(world,now,due).map(entry=>entry.packet));
+}
+
 function broadcastReward(state:Installed,notice:Readonly<RewardNotice>):void {
+  if(notice.kind==='DAILY'&&notice.accountId){
+    const round=Number(notice.id.replace(/^daily_/,''));
+    announceTown(state,[formatDailyOutcomeNotice({eventId:notice.id,outcome:'WON',round,
+      winnerAccountId:notice.accountId,winnerName:name(state,notice.accountId),prizeCoins:notice.amount,
+      paidCoins:notice.paidCoins,pendingCoins:notice.pendingCoins})]);
+    return;
+  }
+  if(notice.kind==='DAILY_ROLLOVER'&&notice.rollover){
+    announceTown(state,[formatDailyOutcomeNotice({eventId:notice.id,outcome:'ROLLOVER',potCoins:notice.amount,...notice.rollover})]);
+    return;
+  }
+  if(notice.kind==='MEGA'&&notice.accountId){
+    announceTown(state,[formatMegaOutcomeNotice({eventId:notice.id,roundId:notice.id,outcome:'WON',winnerAccountId:notice.accountId,
+      winnerName:name(state,notice.accountId),prizeCoins:notice.amount,paidCoins:notice.paidCoins,pendingCoins:notice.pendingCoins})]);
+    return;
+  }
+  if(notice.kind==='MEGA_CANCELLED'){
+    announceTown(state,[formatMegaOutcomeNotice({eventId:notice.id,roundId:notice.id,outcome:'CANCELLED_REFUND',
+      reason:'NO_QUORUM',refundedBuyers:notice.megaRefunds})]);
+    return;
+  }
+  if(notice.kind==='CROWN_OUTBID'&&notice.crown&&notice.accountId){
+    const {auctionId,day,previousBidCoins,newHighBidCoins,closesAtMs}=notice.crown;
+    const lotName=CROWN_LOTS[day-1]?.name;
+    if(lotName)announceTown(state,[formatCrownOutbidNotice({eventId:notice.id,auctionId,day,lotName,
+      outbidAccountId:notice.accountId,previousBidCoins,newHighBidCoins,closesAtMs,nowMs:notice.timestamp,
+      escrowDisposition:notice.pendingCoins===0?'CREDITED':notice.paidCoins===0?'PENDING_CAPACITY':'PARTIAL_PENDING',
+      refundedCoins:notice.paidCoins,pendingCoins:notice.pendingCoins})]);
+    return;
+  }
+  if(notice.kind==='CROWN_SETTLED'&&notice.crown){
+    const {auctionId,day}=notice.crown,lotName=CROWN_LOTS[day-1]?.name;
+    if(lotName)announceTown(state,[formatCrownOutcomeNotice(notice.accountId?
+      {eventId:notice.id,outcome:'SETTLED',auctionId,day,lotName,winnerAccountId:notice.accountId,
+        winnerName:name(state,notice.accountId),winningBidCoins:notice.amount}:
+      {eventId:notice.id,outcome:'NO_BIDS',auctionId,day,lotName})]);
+    return;
+  }
+  if(notice.accountId&&notice.combat&&'milestone' in notice.combat){
+    const accountId=notice.accountId,playerName=name(state,accountId),eventId=notice.id;
+    const common={accountId,playerName,eventId},facts=notice.combat;
+    if(facts.milestone===10){
+      announceTown(state,[formatStreakMilestoneNotice({...common,milestone:10,funded:facts.treasuryCoins>0,
+        treasuryPrizeCoins:facts.treasuryCoins,sweptBountyCoins:facts.sweptCoins,totalAwardCoins:notice.amount,
+        paidCoins:notice.paidCoins,pendingCoins:notice.pendingCoins,bestStreak:facts.bestStreak,careerKills:facts.careerKills})]);
+    }else if(facts.milestone===5){
+      const now=Date.now(),window=eveningWindow(now);
+      const bounty=state.gateway.read<{civic:number;civicExpiry:number}>(`combat:bounty:${accountId}`);
+      const civicCoins=bounty&&bounty.civic===facts.civicCoins&&bounty.civicExpiry>now?facts.civicCoins:0;
+      const huntPaused=isBountyHuntingPaused(state.combat.newTermsVersion,now);
+      announceTown(state,[formatStreakMilestoneNotice({...common,milestone:5,civicBountyCoins:civicCoins,
+        civicBountyFunded:civicCoins>0,huntPaused,resumesAtMs:window.resumesAt,nowMs:now})]);
+      if(civicCoins>0&&!huntPaused)distributeRampageCompasses(state,accountId);
+    }else if(facts.milestone===7){
+      announceTown(state,[formatStreakMilestoneNotice({...common,milestone:7,
+        phoenixArmed:state.phoenix.authorized(accountId)})]);
+    }else{
+      const milestone=facts.milestone;
+      announceTown(state,[formatStreakMilestoneNotice({...common,milestone})]);
+    }
+    return;
+  }
+  if(notice.kind==='BOUNTY'&&notice.accountId&&notice.targetId&&notice.combat&&'claim' in notice.combat){
+    announceTown(state,[formatBountyClaimNotice({
+      eventId:notice.id,hunterAccountId:notice.accountId,hunterName:name(state,notice.accountId),
+      targetAccountId:notice.targetId,targetName:name(state,notice.targetId),amountCoins:notice.amount,
+      paidCoins:notice.paidCoins,pendingCoins:notice.pendingCoins,stoppedStreak:notice.combat.stoppedStreak,
+    })]);
+    return;
+  }
+  if(notice.accountId&&notice.combat&&'expiry' in notice.combat){
+    const {expiry,target,episode,forfeited}=notice.combat;
+    const survival=expiry==='SURVIVAL';
+    const {amount,paidCoins,pendingCoins}=notice;
+    announceTown(state,[formatBountyExpiryNotice({
+      eventId:notice.id,episode,targetAccountId:target,targetName:name(state,target),
+      targetSurvivedCoins:survival?amount:0,targetPaidCoins:survival?paidCoins:0,targetPendingCoins:survival?pendingCoins:0,
+      survivalForfeited:expiry==='FORFEITED',
+      posterRefunds:expiry==='REFUND'?[{accountId:notice.accountId,refundCoins:amount,paidCoins,pendingCoins,forfeited}]:[],
+    })]);
+    return;
+  }
+  if(notice.kind==='STREAK_UNLOCK')return;
   const pending=notice.pendingCoins>0?` Award recorded; ${notice.pendingCoins} coins protected pending account capacity.`:'';
   let message:string;
-  if(notice.kind==='MEGA_CANCELLED')message='§e[MEGA] This week’s draw was cancelled: fewer than three buyers. Ticket refunds are credited or protected.';
-  else if(notice.kind==='RAMPAGE'){
+  if(notice.kind==='RAMPAGE'){
     message=`§c[RAMPAGE] ${name(state,notice.accountId)} reached five eligible wilderness kills. Civic bounty: ${notice.amount} coins.`;
     if(notice.accountId)distributeRampageCompasses(state,notice.accountId);
   }
@@ -107,7 +381,7 @@ function broadcastReward(state:Installed,notice:Readonly<RewardNotice>):void {
   const recipient=[...state.online.values()].find(p=>p.account===notice.accountId)?.player;
   if(recipient?.isValid){
     recipient.sendMessage(`§a[Bank receipt] ${notice.paidCoins} coins credited.${pending}`);
-    if(notice.kind!=='RAMPAGE'&&notice.kind!=='MEGA_CANCELLED'){
+    if(notice.kind!=='RAMPAGE'){
       try{recipient.playSound('random.levelup');recipient.spawnParticle('minecraft:totem_particle',recipient.location);}catch{/* Cosmetic failure cannot repay an award. */}
     }
   }
@@ -118,8 +392,9 @@ export function resolveAttackingPlayer(source?: EntityDamageSource): Player | un
   if (source.damagingEntity?.typeId === 'minecraft:player') {
     return source.damagingEntity as Player;
   }
-  const projectile = (source as any).damagingProjectile;
-  if (projectile) {
+  const raw = source as { damagingProjectile?: Entity; damagingEntity?: Entity };
+  for (const projectile of [raw.damagingProjectile, raw.damagingEntity]) {
+    if (!projectile) continue;
     try {
       const comp = projectile.getComponent('minecraft:projectile') as { owner?: Entity } | undefined;
       if (comp?.owner?.typeId === 'minecraft:player') {
@@ -311,7 +586,7 @@ function ensureAcceptedHunt(state: Installed, hunterAccount: string, targetAccou
   const bounty = state.combat.bounties().find(b => b.target === targetAccount);
   if (!bounty || !state.combat.isWanted(targetAccount, now)) return;
   if(bounty.civic<=0&&state.combat.profile(targetAccount).streak.currentStreak<5)return;
-  if(state.combat.newTermsVersion===2&&(eveningWindow(now).huntPaused||state.teams.sameTeam(hunterAccount,targetAccount)))return;
+  if(state.combat.newTermsVersion!==1&&(eveningWindow(now).huntPaused||state.teams.sameTeam(hunterAccount,targetAccount)))return;
   if(state.gateway.read<{episode:number}>(`combat:counter_lost:${hunterAccount}:${targetAccount}`)?.episode===bounty.episode)return;
   const sequence = state.gateway.nextSequence(`hunt:${hunterAccount}`);
   state.combat.acceptHunt(hunterAccount, targetAccount, sequence, now, true);
@@ -324,17 +599,21 @@ export function installFinancialGameplay(platform:EconomyPlatform,milestoneCount
   const combatTagUntil=(account:string)=>{
     let expiry=0;for(const [pair,until] of retaliation)if(pair.split('/').includes(account))expiry=Math.max(expiry,until);return expiry;
   };
-  const gateway=new FinancialGateway(platform.engine),weekly=new WeeklyCompetition(gateway),terms=weekly.launch()?2:1;
-  const evening=new EveningCoordinator(gateway,{now:Date.now,verifiedWealth:()=>{
+  const gateway=new FinancialGateway(platform.engine),weekly=new WeeklyCompetition(gateway);
+  const enabled=fundedAscensionActivation(gateway.read<FundedAscensionActivation>(FUNDED_ASCENSION_ACTIVATION));
+  const launch=weekly.launch();
+  if(enabled&&!launch)throw Error('Funded Ascension activation has no verified competition launch');
+  const terms=launch?(enabled?.termsVersion??2):1;
+  const evening=new EveningCoordinator(gateway,{now:()=>Date.now(),verifiedWealth:()=>{
     const snapshot=getVerifiedWealthRanking(platform);if(snapshot.status!=='healthy')throw Error(snapshot.reason);return snapshot.entries;
   }});
-  const baseAccess=teamBaseBridge(platform,gateway);
-  const state:Installed={platform,milestoneCount,gateway,weekly,evening,staffReserve:createStaffReserveService(platform,gateway),lottery:new LotteryServices(gateway),
+  const baseAccess=teamBaseBridge(platform,gateway),heldStandingsEvidence=new HostStandingsEvidence();
+  const state:Installed={platform,milestoneCount,heldStandingsEvidence,gateway,weekly,evening,staffReserve:createStaffReserveService(platform,gateway),lottery:new LotteryServices(gateway),
     teams:new TeamService(gateway,account=>!state.combat.isArenaAdmitted(account)&&!state.combatLog?.recovery.blocksGameplay(account)&&
       !state.combat.isWanted(account,Date.now())&&!state.combat.acceptedHunts(account,Date.now()).length&&
       combatTagUntil(account)<=Date.now(),baseAccess),
-    combat:new CombatServices(gateway,terms),phoenix:new PhoenixRecovery(gateway,`phoenix_${Date.now()}_${Math.random().toString(36).slice(2)}`),online:new Map(),deathProducer:false,combatTagUntil,stop:[]};installed=state;
-  state.stop.push(baseAccess.start(),installCacheItemUse(state),()=>evening.dispose());
+    combat:new CombatServices(gateway,terms,true),phoenix:new PhoenixRecovery(gateway,`phoenix_${Date.now()}_${Math.random().toString(36).slice(2)}`),online:new Map(),deathProducer:false,combatTagUntil,stop:[]};installed=state;
+  state.stop.push(baseAccess.start(),installCacheItemUse(state),heldStandingsEvidence.install(),()=>evening.dispose());
   if(gateway.ready)evening.tick();
   const combatEffects=new CombatEffects(gateway,new NativeCombatEffects(owner=>{
     if(!available(state))return;
@@ -343,9 +622,10 @@ export function installFinancialGameplay(platform:EconomyPlatform,milestoneCount
     return binding.player as unknown as RewardPlayer;
   }));
   const online=(player:Player,respawn:boolean)=>{
+    if(isMapSurveyor(player))return;
     if(!player?.isValid||!available(state))return;
     const account=platform.account(player);state.online.set(player.id,{account,player});
-    if(respawn){if(state.combat.newTermsVersion!==2&&!state.combat.isArenaAdmitted(account))cleanupPlayerBountyCompasses(player);combatEffectsFor(player).forgetAfterDeath();}
+    if(respawn){if(state.combat.newTermsVersion===1&&!state.combat.isArenaAdmitted(account))cleanupPlayerBountyCompasses(player);combatEffectsFor(player).forgetAfterDeath();}
     if(!respawn)state.teams.observeOwnerActivity(account,Date.now());
     state.combat.beginLife(account,respawn,Date.now());
     if(platform.engine.isAccountFenced(account)){
@@ -353,6 +633,9 @@ export function installFinancialGameplay(platform:EconomyPlatform,milestoneCount
       return;
     }
     state.gateway.retryClaims(account,Date.now());
+    try{
+      for(const receipt of takeOfflineTownNotices(world,Date.now(),account))player.sendMessage(receipt);
+    }catch{/* Private chat recovery cannot block login or access. */}
     const inbox=state.lottery.takeInbox(account,Date.now());
     if(inbox){
       if(inbox.olderCount)player.sendMessage(`§e[Bank receipts] ${inbox.olderCount} earlier awards totaling ${inbox.olderCoins} coins were recorded.`);
@@ -380,11 +663,12 @@ export function installFinancialGameplay(platform:EconomyPlatform,milestoneCount
       }
     }
   };
-  for(const player of world.getAllPlayers())online(player,false);
+  for(const player of gameplayPlayers())online(player,false);
   // A restarted match has no native combat proof to resume. Preserve original stakes via full cancellation refunds.
   if(available(state)){
     for(const match of state.combat.matches())if(match.state!=='GG')state.combat.settleArena(cancelMatch(match,'Server restart before committed result',Date.now()),Date.now());
     state.combat.settleSavedArenaOutcomes(Date.now());
+    for(const matchId of new Set(state.combat.pendingArenaSpawnCleanup().map(row=>row.matchId)))announceCommittedArenaResult(state,matchId,Date.now());
   }
   const after=world.afterEvents as Record<string,any>;
   const before=world.beforeEvents as Record<string,any>;
@@ -401,7 +685,11 @@ export function installFinancialGameplay(platform:EconomyPlatform,milestoneCount
     signal.subscribe(fn);state.stop.push(()=>signal.unsubscribe(fn));return true;
   };
   const encounters=new CombatEncounters();
-  subscribe(after.playerSpawn,event=>{try{online(event.player,!event.initialSpawn);}catch(error){state.lastError=String(error);}});
+  subscribe(after.playerSpawn,({player,initialSpawn})=>{
+    if(!player?.isValid)return; // Spawned and gone in the same tick: the next spawn registers them.
+    const register=()=>{try{if(player.isValid)online(player,!initialSpawn);}catch(error){state.lastError=String(error);}};
+    if(player.name===SURVEYOR_NAME)system.run(register);else register();
+  });
   subscribe(after.playerLeave,event=>{
     const binding=state.online.get(event.playerId);state.online.delete(event.playerId);if(binding)encounters.clear(binding.account);
     if(binding&&available(state))try{state.combat.cancelQueue(binding.account,Date.now());}catch(error){state.lastError=String(error);}
@@ -417,6 +705,7 @@ export function installFinancialGameplay(platform:EconomyPlatform,milestoneCount
   };
   state.counterDeparture=(hunter,now)=>liveCounters(now).find(hit=>hit.initiator===hunter);
   const encounterFailures=new Set<string>();
+  const testHitUntil=new Map<string,{hunter:string;targetLife:number;expires:number}>();
   const policyAllowed=(attacker:{account:string;player:Player},target:{account:string;player:Player},now:number):boolean=>{
     if(state.combatLog?.recovery.blocksGameplay(attacker.account)||state.combatLog?.recovery.blocksGameplay(target.account))return false;
     const attackerZone=state.classify!(attacker.player),targetZone=state.classify!(target.player);
@@ -436,7 +725,7 @@ export function installFinancialGameplay(platform:EconomyPlatform,milestoneCount
     const acceptedHunt=isAcceptedHunter||openSeasonHunt;
 
     // No Safe Harbor: outlaws are not protected in PLAZA_SAFE from authorized hunters, and authorized hunters are not blocked by plaza safe status when engaging an outlaw!
-    const competitive=state.combat.newTermsVersion===2;
+    const competitive=state.combat.newTermsVersion!==1;
     const targetProtected = targetZone === 'PLAZA_SAFE' && (competitive||!acceptedHunt);
     const attackerProtected = attackerZone === 'PLAZA_SAFE' && (competitive||(!acceptedHunt&&!isRetaliating));
 
@@ -460,8 +749,11 @@ export function installFinancialGameplay(platform:EconomyPlatform,milestoneCount
     if(event.hurtEntity?.typeId!=='minecraft:player')return;
     try{const target=state.online.get(event.hurtEntity.id);if(target&&state.combat.practiceTransportProtected(target.account)){event.cancel=true;return;}}
     catch(error){event.cancel=true;state.lastError=String(error);return;}
-    if(event.damageSource?.cause==='magic'&&available(state)&&state.classify?.(event.hurtEntity)==='ARENA'&&
-      state.arena?.qualified===true&&state.arena.allowPotionDamage?.(event.hurtEntity.id)===true)return;
+    if(isSafeCivicArenaMagicSource(event.damageSource)&&available(state)&&state.classify?.(event.hurtEntity)==='ARENA'&&
+      state.arena?.qualified===true&&state.arena.allowPotionDamage?.(event.hurtEntity.id)===true){
+      const magicAttacker=resolveAttackingPlayer(event.damageSource);
+      if(!magicAttacker||magicAttacker.isValid!==false)return;
+    }
     const attackerPlayer=resolveAttackingPlayer(event.damageSource);
     if(!attackerPlayer)return;
     const target=state.online.get(event.hurtEntity.id),attacker=state.online.get(attackerPlayer.id);
@@ -488,14 +780,19 @@ export function installFinancialGameplay(platform:EconomyPlatform,milestoneCount
     const hunterLife=gateway.read<{sequence:number;dead:boolean}>(`combat:life:${hunter.account}`),targetLife=gateway.read<{sequence:number;dead:boolean}>(`combat:life:${target.account}`);
     if(!hunterLife||!targetLife||hunterLife.dead||targetLife.dead)return;
     try{
-      if(state.combat.newTermsVersion===2)state.combat.breakRespawnShield(hunter.account,hunterLife.sequence,now);
+      if(state.combat.newTermsVersion!==1)state.combat.breakRespawnShield(hunter.account,hunterLife.sequence,now);
+      if(testStreakTier(hunter.player)||testStreakTier(target.player)){
+        testHitUntil.set(target.account,{hunter:hunter.account,targetLife:targetLife.sequence,expires:now+10_000});
+        return; // Use actual native effects without creating a financial combat-log encounter.
+      }
+      testHitUntil.delete(target.account);
       if(targetZone==='WILDERNESS'&&hunterZone==='WILDERNESS')state.combatLog?.coordinator.acceptedHit(hunter.account,target.account);
-      const episode=state.combat.newTermsVersion===2&&targetZone==='WILDERNESS'&&hunterZone==='WILDERNESS'&&!eveningWindow(now).huntPaused?
+      const episode=state.combat.newTermsVersion!==1&&targetZone==='WILDERNESS'&&hunterZone==='WILDERNESS'&&!eveningWindow(now).huntPaused?
         state.combat.acceptedHunts(hunter.account,now).find(hunt=>hunt.target===target.account)?.episode:undefined;
       encounters.hit(hunter.account,target.account,hunterLife.sequence,targetLife.sequence,now,episode);
     }catch(error){encounterFailures.add(hunter.account);encounterFailures.add(target.account);state.lastError=String(error);console.warn(`[ECONOMY_COMBAT] Encounter evidence fenced: ${String(error)}`);return;}
     retaliation.set(`${target.account}/${hunter.account}`,now+10000);
-    const competitive=state.combat.newTermsVersion===2,huntPaused=competitive?eveningWindow(now).huntPaused:isBountyGracePeriod(now);
+    const competitive=state.combat.newTermsVersion!==1,huntPaused=competitive?eveningWindow(now).huntPaused:isBountyGracePeriod(now);
     if(competitive||!huntPaused)tags.set(target.account,{hunter:hunter.account,hunterLife:hunterLife.sequence,targetLife:targetLife.sequence,hunterDimension:hunter.player.dimension.id,targetDimension:target.player.dimension.id,expires:now+10000});
     if(!huntPaused){
       ensureAcceptedHunt(state,hunter.account,target.account,now);
@@ -503,7 +800,32 @@ export function installFinancialGameplay(platform:EconomyPlatform,milestoneCount
       catch(error){state.lastError=String(error);console.warn(`[ECONOMY_COMBAT] Adrenaline held: ${String(error)}`);}
     }
   });
+  const reportKillCredit=(event:DeathEvidence,credit:KillCredit)=>{
+    if(credit.eligible||!event.killer||event.killer===event.victim||!credit.reason)return;
+    const hunter=[...state.online.values()].find(binding=>binding.account===event.killer)?.player;
+    if(!hunter?.isValid)return;
+    const victim=name(state,event.victim);
+    const until=credit.until;
+    const minutes=until===undefined?undefined:Math.max(0,Math.ceil((until-Date.now())/60_000));
+    const reasons:Record<NonNullable<KillCredit['reason']>,string>={
+      NOT_LAUNCHED:'The Competitive season has not launched.',
+      UNVERIFIED:'The server could not verify this kill.',
+      ARENA_OR_OTHER_ZONE:'Only wilderness kills count.',
+      TEST_DEATH:'Test deaths do not count.',
+      NO_OPPONENT:'No eligible opponent was recorded.',
+      SAME_TEAM:`${victim} is on your team.`,
+      FORMER_TEAMMATE:`${victim} is a recent former teammate.`,
+      PEACE:'Wilderness peace is active.',
+      RECENT_VICTIM:minutes?
+        `You already got credit for ${victim} in the last 30 minutes. Next eligible in ${minutes} min.`:
+        `You already got credit for ${victim} in the 30-minute window at the time of this kill.`,
+    };
+    try{hunter.sendMessage(`${tone('warning','Kill not counted')} · ${reasons[credit.reason]}`);}
+    catch(error){console.warn(`[ECONOMY_COMBAT] Kill credit notice failed: ${String(error)}`);}
+  };
   const dieSupported=subscribe(after.entityDie,event=>{
+    const testTarget=testStreakTier(event.deadEntity);
+    if(testTarget)clearTestStreak(event.deadEntity.id);
     if(!available(state)||!state.classify)return;
     const target=state.online.get(event.deadEntity?.id);if(!target)return;
     state.combatLog?.coordinator.confirmedOrdinaryDeath(target.account);
@@ -513,7 +835,7 @@ export function installFinancialGameplay(platform:EconomyPlatform,milestoneCount
       catch(error){state.lastError=String(error);console.warn(`[ECONOMY_COMBAT] Arena death recovery held: ${String(error)}`);}
       return;
     }
-    if(state.combat.newTermsVersion!==2)cleanupPlayerBountyCompasses(target.player);
+    if(state.combat.newTermsVersion===1)cleanupPlayerBountyCompasses(target.player);
     try{
       const life=gateway.read<{sequence:number;dead:boolean}>(`combat:life:${target.account}`);if(!life||life.dead)return;
       const killerPlayer=resolveAttackingPlayer(event.damageSource);
@@ -521,17 +843,22 @@ export function installFinancialGameplay(platform:EconomyPlatform,milestoneCount
       const direct=killer&&killer.player.dimension.id===target.player.dimension.id?killer.account:undefined;
       const consequence=state.combatLog?.recovery.read(target.account);
       const forced=consequence?.phase==='EXECUTING'&&consequence.executionEntityId===target.player.id&&consequence.lifeSequence===life.sequence;
-      const competitive=state.combat.newTermsVersion===2;
+      const competitive=state.combat.newTermsVersion!==1;
       const attributed=forced?((competitive||state.combat.isAcceptedHunter(consequence.opponentAccountId,target.account,now))?consequence.opponentAccountId:undefined):
         direct??validHunterAttribution(tag&&tag.targetLife===life.sequence?{hunter:tag.hunter,expires:tag.expires,dimension:tag.targetDimension}:undefined,now,target.player.dimension.id);
       if(attributed&&!competitive)ensureAcceptedHunt(state,attributed,target.account,now);
       const killerLifeSequence=attributed?(tag?.hunter===attributed&&tag.targetLife===life.sequence?tag.hunterLife:gateway.read<{sequence:number}>(`combat:life:${attributed}`)?.sequence):undefined;
-      state.combat.pendingDeath({victim:target.account,killer:attributed,...(killerLifeSequence?{killerLifeSequence}:{}),lifeSequence:life.sequence,now,wilderness:forced||!competitive||targetZone==='WILDERNESS',serverVerified:!encounterFailures.has(target.account)&&(!attributed||!encounterFailures.has(attributed)),...(attributed?{encounter:encounters.evidence(target.account,attributed,now)}:{})});
-      tags.delete(target.account);encounters.clear(target.account);state.combat.resolvePendingDeaths();
+      const testHit=testHitUntil.get(target.account);
+      testHitUntil.delete(target.account);
+      const recentlyTested=testHit?.targetLife===life.sequence&&now<testHit.expires&&(!direct||direct===testHit.hunter);
+      const testing=!forced&&(recentlyTested||testTarget||testStreakTier(killer?.player)||
+        (attributed?testStreakTier([...state.online.values()].find(binding=>binding.account===attributed)?.player):undefined));
+      state.combat.pendingDeath({victim:target.account,killer:attributed,...(killerLifeSequence?{killerLifeSequence}:{}),lifeSequence:life.sequence,now,...(testing?{testDeath:true}:{}),wilderness:forced||targetZone==='WILDERNESS',serverVerified:!encounterFailures.has(target.account)&&(!attributed||!encounterFailures.has(attributed)),...(attributed?{encounter:encounters.evidence(target.account,attributed,now)}:{})});
+      tags.delete(target.account);encounters.clear(target.account);state.combat.resolvePendingDeaths(undefined,reportKillCredit);
       if(forced&&state.combatLog)state.combatLog.coordinator.acknowledge(combatLogRequest(consequence),{death:true,financial:true});
       if((!competitive&&attributed) || !state.combat.isWanted(target.account, now)){
         for(const b of state.online.values())cleanupPlayerBountyCompasses(b.player,{target:target.account});
-        for(const p of world.getAllPlayers())cleanupPlayerBountyCompasses(p,{target:target.account});
+        for(const p of gameplayPlayers())cleanupPlayerBountyCompasses(p,{target:target.account});
       }
     }catch(error){state.lastError=String(error);console.warn(`[ECONOMY_COMBAT] Pending death resolution fenced: ${String(error)}`);}
   });
@@ -544,6 +871,7 @@ export function installFinancialGameplay(platform:EconomyPlatform,milestoneCount
     for(const binding of active){
       const hunter=binding.player;
       if(!hunter.isValid)continue;
+      if(state.combat.isArenaAdmitted(binding.account)||state.gateway.read(`arena:respawn:${binding.account}`)!==undefined||state.gateway.read(`arena:queue:${binding.account}`)!==undefined)continue;
       const held=getHeldBountyCompassIdentity(hunter);
       if(!held||held.hunter!==binding.account)continue;
       const issuance=state.combat.getIssuance(binding.account,held.target,held.episode);
@@ -552,9 +880,9 @@ export function installFinancialGameplay(platform:EconomyPlatform,milestoneCount
       const bounty=state.combat.bounties().find(entry=>entry.target===held.target);
       if(!bounty||bounty.episode!==held.episode)continue;
       const targetAccount=held.target;
-      const paused=state.combat.newTermsVersion===2?eveningWindow(now).huntPaused:isBountyGracePeriod(now),target=byAccount.get(targetAccount);
+      const paused=state.combat.newTermsVersion!==1?eveningWindow(now).huntPaused:isBountyGracePeriod(now),target=byAccount.get(targetAccount);
       if(!paused&&target?.isValid){
-        const interval=state.combat.profile(targetAccount).streak.currentStreak>=7?5000:30000;
+        const interval=(testStreakTier(target)??state.combat.profile(targetAccount).streak.currentStreak)>=7?5000:30000;
         const previous=samples.get(targetAccount);
         if(!previous||now-previous.time>=interval){
           let biome='Unknown';try{biome=target.dimension.getBiome(target.location)?.id??'Unknown';}catch{}
@@ -589,55 +917,94 @@ export function installFinancialGameplay(platform:EconomyPlatform,milestoneCount
     for(const key of samples.keys())if(!active.some(binding=>state.combat.isAcceptedHunter(binding.account,key,now)))samples.delete(key);
     for(const key of heartbeatTimes.keys())if(!byAccount.has(key))heartbeatTimes.delete(key);
   };
-  const phoenixRecoveryNotices=new Set<string>();
   const passives=new StreakPassives();
+  let lastLotteryFailure:string|undefined;
+  let nextStaffFundingCheck=0;
   const interval=system.runInterval(()=>{
     if(!available(state))return;
-    try { notifyTreasuryOperators(world.getAllPlayers(),platform.engine.getLedger().publicHolds.get(ROYAL_FREE_HOLD)?.coins??0,Date.now()); }
+    try { notifyTreasuryOperators(gameplayPlayers(),platform.engine.getLedger().publicHolds.get(ROYAL_FREE_HOLD)?.coins??0,Date.now()); }
     catch(error) { console.warn(`[Treasury monitor] ${String(error)}`); }
     try{
       state.evening.tick();
       if(state.weekly.launch()){
-        const refill=state.staffReserve.tick(Date.now());
-        if(refill.notice)for(const player of world.getAllPlayers())if(player.isValid&&player.playerPermissionLevel===PlayerPermissionLevel.Operator)player.sendMessage(`§e[Treasury] ${refill.notice}`);
+        const treasuryNow=Date.now();
+        if(treasuryNow>=nextStaffFundingCheck){
+          nextStaffFundingCheck=treasuryNow+60_000;
+          notifyStaffFunding(state,gameplayPlayers(),treasuryNow);
+        }
+        const refill=state.staffReserve.tick(treasuryNow);
+        if(refill.notice)for(const player of gameplayPlayers())if(player.isValid&&player.playerPermissionLevel===PlayerPermissionLevel.Operator)player.sendMessage(`§e[Treasury] ${refill.notice}`);
       }
       state.combat.settleSavedArenaOutcomes(Date.now());
+      for(const matchId of new Set(state.combat.pendingArenaSpawnCleanup().map(row=>row.matchId)))announceCommittedArenaResult(state,matchId,Date.now());
       for(const record of state.combat.pendingPracticeReturns().slice(0,8)){
         try{state.arena?.returnPractice?.(record);}catch(error){state.lastError=String(error);/* Protected pending state retains the exact return without native death or item replay. */}
       }
-      for(const player of world.getAllPlayers().slice(0,256))if(!state.online.has(player.id))online(player,false);
-      state.lottery.tick(Date.now());state.combat.resolvePendingDeaths();state.combat.settleExpired(Date.now());
+      for(const player of gameplayPlayers().slice(0,256))if(!state.online.has(player.id))online(player,false);
+      let lotteryFailure: string | undefined;
+      try {
+        state.lottery.tick(Date.now());
+      } catch (error) {
+        // Continue unrelated work only after proving that the shared ledger is
+        // still usable. An uncertain publication must hold all financial work.
+        if (!state.gateway.ready) throw error;
+        lotteryFailure = String(error);
+        if(lotteryFailure!==lastLotteryFailure)console.warn(`[ECONOMY_FINANCE] Lottery held: ${lotteryFailure}`);
+      }
+      lastLotteryFailure=lotteryFailure;
+      state.combat.resolvePendingDeaths(undefined,reportKillCredit);
+      state.combat.settleExpired(Date.now());
       for(const auction of platform.engine.getLedger().auctions.values())if(auction.status==='OPEN'&&Date.now()>=(auction.settlementEpochMs??auction.endEpochMs)){
         const result=platform.engine.settleCrownAuction(auction.id);if(!result.ok)throw Error(result.error.message);
       }
       state.weekly.fundCharters(Date.now());
-      const countBeforeOpen = platform.engine.getLedger().auctions.size;
-      const opened = platform.engine.openCrownAuction();
-      if (opened?.ok && opened.value && platform.engine.getLedger().auctions.size > countBeforeOpen) {
-        const lot = opened.value;
-        const message = `Crown Auction: ${CROWN_LOTS[lot.day - 1].name}. Bidding closes ${chicagoTime(lot.endEpochMs)}.`;
-        world.sendMessage(message);
-        for (const player of world.getAllPlayers()) if (player.isValid) showScreenNotice(player, message);
-      }
+      platform.engine.openCrownAuction();
       if(state.arena?.qualified){
-        const nextMatch=state.combat.advanceArenaQueue(Date.now(),account=>state.arena?.eligible(account)===true);
-        if(nextMatch){const match=state.combat.matches().find(m=>m.matchId===nextMatch);if(match)void Promise.resolve(state.arena.admit(match)).catch(error=>{state.lastError=String(error);console.warn(`[Arena queue] Admission recovery held: ${String(error)}`);});}
-      }
-      const now=Date.now(),window=eveningWindow(now),clockNotices=state.evening.notices().slice(0,8);
-      for(const notice of clockNotices){
-        const current=notice.dateKey===window.dateKey&&(notice.kind==='WILDERNESS_PEACE'?window.wildernessPeace:
-          notice.kind==='CENTER_INVITATION'?now>=window.invitationAt&&!window.wildernessPeace:
-          notice.kind==='HUNT_PAUSED'?window.huntPaused&&now<window.invitationAt:!window.huntPaused);
-        if(!current)continue;
-        const message=notice.kind==='CENTER_INVITATION'?'§eTown center: results and rewards at 22:00 Chicago. Attendance is optional.':
-          notice.kind==='WILDERNESS_PEACE'?'§aWilderness peace until 00:00 Chicago. Arena matches may continue.':
-          notice.kind==='HUNT_PAUSED'?'§eHunts pause until midnight. Ordinary wilderness PvP continues until 22:00 Chicago.':
-          '§aWilderness PvP and unexpired hunts have resumed. Contract deadlines stay unchanged.';
-        for(const player of world.getAllPlayers().slice(0,256))if(player.isValid){
-          try{player.sendMessage(message);if(notice.kind==='CENTER_INVITATION')showScreenNotice(player,message);}catch{/* Informational notice; no financial delivery obligation. */}
+        const tickNow=Date.now();
+        const beforeLobby=state.combat.arenaLobby(tickNow);
+        if(beforeLobby&&tickNow<beforeLobby.expiresAt&&beforeLobby.joined.length<beforeLobby.needed){
+          try{announceOnce(state,formatColosseumLobbyOpenedNotice({
+            lobbyGeneration:beforeLobby.generation,isPublic:true,kind:beforeLobby.kind,mode:beforeLobby.mode,
+            hostName:name(state,beforeLobby.host),stakeCoins:beforeLobby.stake,
+          }),tickNow,beforeLobby.expiresAt+15*60_000);}catch{/* The queue can advance without chat. */}
+        }
+        const queueEligible=(id:string)=>
+          beforeLobby?.kind==='FFA'||beforeLobby?.kind==='CASUAL'?state.arena?.practiceEligible?.(id,false)===true:
+          state.arena?.eligible(id)===true;
+        const expiringRanked=beforeLobby?.kind==='RANKED'&&tickNow>=beforeLobby.expiresAt?beforeLobby:undefined;
+        const preRefund=expiringRanked?.joined.map(id=>({
+          id,coins:state.gateway.engine.getAccount(id)?.coins,
+        }));
+        const nextMatch=state.combat.advanceArenaQueue(tickNow,queueEligible);
+        if(nextMatch){
+          const match=state.gateway.read<ColosseumMatch>(`arena:match:${nextMatch}`)??state.combat.matches().find(m=>m.matchId===nextMatch);
+          if(match)void Promise.resolve(state.arena.admit(match)).catch(error=>{state.lastError=String(error);console.warn(`[Arena queue] Admission recovery held: ${String(error)}`);});
+        }else if(beforeLobby&&tickNow>=beforeLobby.expiresAt&&!state.combat.arenaLobby(tickNow)&&!state.combat.reservedArenaMatchId()){
+          try{
+            const publicOpenId=`colosseum:lobby:${beforeLobby.generation}:OPEN`;
+            const refunded=!!expiringRanked?.stake&&!!preRefund?.length&&preRefund.every(({id,coins})=>
+              coins!==undefined&&state.gateway.engine.getAccount(id)?.coins===coins+expiringRanked.stake!);
+            announceOnce(state,formatColosseumCancelledNotice({
+              lobbyOrMatchId:String(beforeLobby.generation),kind:beforeLobby.kind,mode:beforeLobby.mode,
+              previouslyAnnounced:townNoticeWasClaimed(world,tickNow,publicOpenId),authoritativeRefundVerified:refunded,
+            }),tickNow,beforeLobby.expiresAt+15*60_000);
+          }catch{/* Missing chat evidence cannot hold the next lobby. */}
+          state.arena.notifyCancellation?.(beforeLobby.joined,'Lobby expired without enough fighters');
         }
       }
-      if(clockNotices.length)state.evening.acknowledgeNotices(clockNotices.map(n=>n.id),now);
+      const now=Date.now(),window=eveningWindow(now),clockNotices=state.evening.notices().slice(0,8);
+      const launchRecord=state.weekly.launch();
+      const weeklyActive=Boolean(launchRecord&&now>=launchRecord.firstWeekStartAt);
+      try{announceGazeboDeadlines(state,now,window,Boolean(launchRecord));}
+      catch{/* An unreadable clock or notice store cannot interrupt finance. */}
+      try{announceScheduledTownResults(state,now);}
+      catch{/* An unreadable notice store cannot interrupt finance. */}
+      if(clockNotices.length){
+        try{
+          announceEveningChat(state,now,window,weeklyActive,clockNotices);
+          state.evening.acknowledgeNotices(clockNotices.map(n=>n.id),now);
+        }catch{/* The saved notice expires on its original schedule if the chat store stays unavailable. */}
+      }
       for(const notice of state.lottery.pendingNotices().slice(0,4))broadcastReward(state,state.lottery.takeNotice(notice.id,Date.now()));
       trackerTick(now);
       const shown=new Set<string>();
@@ -650,7 +1017,8 @@ export function installFinancialGameplay(platform:EconomyPlatform,milestoneCount
           if(line){writeHudOnce(binding.player,line,{priority:'critical',ticks:21});shown.add(binding.account);}
         }
       }
-      for(const [key,tag] of tags)if(tag.expires<=Date.now())tags.delete(key);
+      for(const [key,tag] of tags)if(tag.expires<=now)tags.delete(key);
+      for(const [key,tag] of testHitUntil)if(tag.expires<=now)testHitUntil.delete(key);
       for(const [key,expiry] of retaliation)if(expiry<=Date.now())retaliation.delete(key);
       for(const binding of state.online.values()){
         const p=binding.player;if(!p?.isValid)continue;
@@ -684,15 +1052,17 @@ export function installFinancialGameplay(platform:EconomyPlatform,milestoneCount
           }
         }
         const phoenixLease=state.phoenix.arm(binding.account,Date.now())??state.phoenix.current(binding.account);
-        if(phoenixLease?.spentReason==='UNCERTAIN_RESTART'){
-          const notice=`${binding.account}:${phoenixLease.id}`;
-          if(!phoenixRecoveryNotices.has(notice)){p.sendMessage('§e[Phoenix] A restart left your previous charge uncertain. It counts as spent for this streak; your streak itself is preserved.');phoenixRecoveryNotices.add(notice);}
+        if(phoenixLease?.changedAt!==undefined&&now<phoenixLease.changedAt+DAY_MS){
+          const status=phoenixLease.spentReason??(state.phoenix.authorized(binding.account)?'ARMED':undefined);
+          if(status)try{
+            announceOnce(state,formatPhoenixStatusNotice({status,accountId:binding.account,leaseId:phoenixLease.id}),now,phoenixLease.changedAt+DAY_MS);
+          }catch{/* A private chat failure does not change the saved charge. */}
         }
         combatEffectsFor(p).maintain();
         combatEffects.pump(binding.account,Date.now());
         const prof=state.combat.profile(binding.account);
         const zone=state.classify?.(p);
-        passives.update(p,prof.streak.currentStreak,zone==='ARENA'||state.combat.isArenaAdmitted(binding.account),zone!==undefined);
+        passives.update(p,testStreakTier(p)??prof.streak.currentStreak,zone==='ARENA'||state.combat.isArenaAdmitted(binding.account),zone!==undefined);
         const wanted=state.combat.isWanted(binding.account,Date.now());
         const isCombatTagged=combatTagUntil(binding.account)>Date.now();
         const arenaMatch=prof.arenaMatch;
@@ -719,7 +1089,7 @@ export function installFinancialGameplay(platform:EconomyPlatform,milestoneCount
         }
         if(p.nameTag!==expectedNameTag)try{p.nameTag=expectedNameTag;}catch{}
       }
-      state.lastError=undefined;
+      state.lastError=lotteryFailure;
     }catch(error){state.lastError=String(error);console.warn(`[ECONOMY_FINANCE] Service held: ${String(error)}`);}
   },20);state.stop.push(()=>system.clearRun(interval));
 }
@@ -732,16 +1102,126 @@ export function resetFinancialGameplayForTesting():void {
 }
 function financialError(player:Player,error:unknown):void {if(player.isValid)player.sendMessage(`§c[Bank] ${error instanceof Error?error.message:String(error)}`);}
 function leaveArenaPractice(state:Installed,player:Player,account:string):void {
-  if(!player.isValid||!world.getAllPlayers().some(p=>p===player)||state.platform.account(player)!==account)throw Error('Practice exit session changed');
+  if(!player.isValid||!gameplayPlayers().some(p=>p===player)||state.platform.account(player)!==account)throw Error('Practice exit session changed');
   const match=state.combat.matches().find(m=>m.matchId===state.combat.profile(account).arenaMatch);
   if(match){
+    if(match.readyProtocol===1&&state.arena?.leaveBeforeFight?.(account))return;
     if(match.kind!=='CASUAL'&&match.kind!=='FFA')throw Error('A ranked match cannot use the safe practice exit');
     if(!state.arena?.withdrawPractice)throw Error('Practice exit recovery is unavailable');state.arena.withdrawPractice(account);
     player.sendMessage('§a[Practice] Participation ended. Your verified entryway return is being completed.');
   }else if(state.combat.isPracticeReturnPending(account)){
     const record=state.combat.pendingPracticeReturns().find(r=>r.accountId===account);if(record)state.arena?.returnPractice?.(record);
     player.sendMessage('§e[Practice] Your saved return remains protected until its native readback succeeds.');
-  }else{state.combat.cancelQueue(account,Date.now());player.sendMessage('§a[Colosseum] Waiting queue cancelled. Any reserved stake is refunded.');}
+  }else{state.combat.cancelQueue(account,Date.now());state.arena?.syncHud?.();player.sendMessage('§a[Colosseum] Waiting queue cancelled. Any reserved stake is refunded.');}
+}
+
+function nextMegaDrawEpoch(megaWeek:MegaWeekStatus):number {
+  if(megaWeek.phase==='OPEN'||megaWeek.phase==='AWAITING_FUNDING'||megaWeek.phase==='SALES_CLOSED'){
+    return megaWeek.currentWeek.drawTargetEpochMs;
+  }
+  return computeMegaRoundSchedule(megaWeek.currentWeek.roundEndEpochMs+1).drawTargetEpochMs;
+}
+async function showDailyResultsFlow(player:Player,view:DailyLotteryView,valid:()=>boolean):Promise<boolean> {
+  for(let step=0;step<20&&valid();step++){
+    const choice=await showMenu(player,lotteryResultsSpec(view));
+    if(!valid()||choice.kind!=='selected')return false;
+    if(choice.id==='exit')return true;
+    if(choice.id==='entries'){
+      const entriesChoice=await showMenu(player,myEntriesSpec(view));
+      if(!valid()||entriesChoice.kind!=='selected'||entriesChoice.id!=='exit')return false;
+      continue;
+    }
+  }
+  return false;
+}
+
+async function runMegaCommand(
+  state:Installed,
+  player:Player,
+  account:string,
+  atService:()=>boolean,
+  fromDaily=false
+):Promise<'back'|'closed'> {
+  const now=Date.now();
+  state.lottery.tick(now);
+  const round=state.lottery.mega();
+  const freeTreasury=state.platform.engine.getLedger().publicHolds.get(ROYAL_FREE_HOLD)?.coins??0;
+  const megaWeek=getMegaWeekStatus(round,freeTreasury,now);
+  if(!round||round.status!=='OPEN'||!isMegaSalesWindowOpen(round,now)){
+    if(!SessionManager.acquire(player,'mega_lottery_menu')){
+      player.sendMessage('§e[Mega Lottery] You already have an open menu.');
+      return 'closed';
+    }
+    const token=SessionManager.token(player);
+    try{
+      const priorNote=round&&round.roundId!==megaWeek.currentWeek.roundId
+        ?(round.status==='DRAWN'
+          ?`Last week (${round.roundId}): ${MEGA_PRIZE_COINS}c draw completed.`
+          :round.status==='CANCELLED'
+            ?`Last week (${round.roundId}): Cancelled (100% refunded).`
+            :undefined)
+        :undefined;
+      const status=megaWeek.phase==='DRAWN'
+        ?`This draw has finished (${MEGA_PRIZE_COINS}c prize). Check your bank account for winnings.`
+        :megaWeek.phase==='CANCELLED'
+          ?'This round closed without enough buyers. Refunds go to the original buyers.'
+          :megaWeek.phase==='SALES_CLOSED'
+            ?'Ticket sales are closed for this week’s draw (Saturday 22:00 Chicago).'
+            :megaWeek.phase==='AWAITING_FUNDING'
+              ?(megaWeek.missingCoins>0
+                ?`Awaiting ${megaWeek.missingCoins} more coins in Royal Treasury (${megaWeek.freeTreasuryCoins}/${MEGA_PRIZE_COINS}c backed) before Saturday 12:00 Chicago.`
+                :`${MEGA_PRIZE_COINS}c backed in Royal Treasury; opening for this week before Saturday 12:00 Chicago.`)
+              :`Skipped this week: ${MEGA_PRIZE_COINS}c Royal Treasury backing missed the Saturday 12:00 Chicago cutoff (next window opens Sunday 00:00).`;
+      const nextDrawLine=`Next eligible draw: ${chicagoTime(nextMegaDrawEpoch(megaWeek))}`;
+      const choice=await showMenu(player,{
+        area:'Saturday Mega Lottery',
+        theme:'crown',
+        body:priorNote?[status,nextDrawLine,priorNote]:[status,nextDrawLine],
+        buttons:[],
+        exit:fromDaily?'back':'close'
+      });
+      return fromDaily&&player.isValid&&SessionManager.isCurrent(player,token)&&
+        choice.kind==='selected'&&choice.id==='exit'?'back':'closed';
+    }finally{
+      if(SessionManager.isCurrent(player,token))SessionManager.release(player);
+    }
+  }
+
+  const initialRoundId=round.roundId;
+  const initialEntries=round.accountTicketCounts[account]??0;
+  const initialAccount=state.platform.engine.getAccount(account);
+  if(!initialAccount)throw Error('Bank account not found');
+  const shownBalance=initialAccount.coins;
+  const sequence=state.gateway.nextSequence(`mega:${account}`);
+
+  return openMegaLotteryMenu(player,{
+    roundState:round,
+    userTickets:initialEntries,
+    playerBalance:shownBalance,
+    exit:fromDaily?'back':'close',
+    onBuyTickets:async count=>{
+      try{
+        if(!atService()||!validPlayer(state,player,account))throw Error('Bank/player state changed');
+        if(!Number.isSafeInteger(count)||count<1||count>MEGA_MAX_TICKETS_PER_ACCOUNT)throw Error('Invalid Mega ticket count');
+        const debitNow=Date.now();
+        const latest=state.lottery.mega();
+        const latestAccount=state.platform.engine.getAccount(account);
+        const latestBalance=latestAccount?.coins;
+        if(!latest||latest.status!=='OPEN'||!isMegaSalesWindowOpen(latest,debitNow))throw Error('Mega Lottery sales are closed');
+        const latestEntries=latest.accountTicketCounts[account]??0;
+        if(latest.roundId!==initialRoundId||latestEntries!==initialEntries||latestBalance!==shownBalance){
+          throw Error('Mega round, balance or entries changed. Reopen to review');
+        }
+        if(latestEntries+count>MEGA_MAX_TICKETS_PER_ACCOUNT)throw Error('Exceeds maximum Mega tickets for this round');
+        const cost=count*MEGA_TICKET_PRICE_COINS;
+        if(latestBalance<cost)throw Error('Not enough available coins for these entries');
+        state.lottery.buyMega(account,count,sequence,debitNow);
+        return {success:true};
+      }catch(error){
+        return {success:false,error:error instanceof Error?error.message:String(error)};
+      }
+    }
+  });
 }
 
 export async function handleFinancialCommand(player:Player,command:string,atService:()=>boolean=()=>true):Promise<boolean> {
@@ -766,275 +1246,901 @@ export async function handleFinancialCommand(player:Player,command:string,atServ
       player.sendMessage('§eVisit the Lottery & Auctions host at the gazebo to bid or collect your auction winnings.');return true;
     }
     state.lottery.tick(Date.now());
-    if(cmd==='!slayer'||cmd==='!glory'){
+    const openGloryStandings=async(exit:'close'|'back'='close',onBack?:()=>Promise<void>)=>{
+      if(!validPlayer(state,player,account))return;
       const accounts=[...state.platform.engine.getLedger().accounts.values()];
-      const profile=(id:string)=>showProfile(player,state,{kind:'player',id},()=>validPlayer(state,player,account));
-      if(cmd==='!slayer')await openSlayerLeaderboardMenu(player,accounts.map(a=>({...state.combat.profile(a.accountId).streak,accountId:a.accountId,displayName:a.displayName})),0,profile);
-      else await openGloryEloLeaderboardMenu(player,accounts.map(a=>{const p=state.combat.profile(a.accountId);return {accountId:a.accountId,displayName:a.displayName,gloryElo:p.elo,wins:p.arenaWins,losses:p.arenaLosses,matchesPlayed:p.arenaWins+p.arenaLosses+p.arenaDraws};}),0,profile);
+      const records=accounts.map(a=>{
+        const p=state.combat.profile(a.accountId);
+        return {
+          accountId:a.accountId,
+          displayName:a.displayName,
+          gloryElo:p.elo,
+          wins:p.arenaWins,
+          losses:p.arenaLosses,
+          draws:p.arenaDraws,
+          matchesPlayed:p.arenaWins+p.arenaLosses+p.arenaDraws,
+        };
+      });
+      await openGloryEloLeaderboardMenu(player,records,{
+        page:0,
+        viewerAccountId:account,
+        viewerName:state.platform.engine.getAccount(account)?.displayName??player.name,
+        valid:()=>validPlayer(state,player,account),
+        exit,
+        ...(onBack?{onBack}:{}),
+      });
+    };
+    if(cmd==='!slayer'){
+      const accounts=[...state.platform.engine.getLedger().accounts.values()];
+      const profile=async(id:string)=>{await showProfile(player,state,{kind:'player',id},()=>validPlayer(state,player,account));};
+      await openSlayerLeaderboardMenu(player,accounts.map(a=>({...state.combat.profile(a.accountId).streak,accountId:a.accountId,displayName:a.displayName})),0,profile);
+      return true;
+    }
+    if(cmd==='!glory'){
+      await openGloryStandings('close');
       return true;
     }
     if(cmd==='!arena'||cmd==='!colosseum'){
       if(!state.arena?.qualified){player.sendMessage('§c[Colosseum] Service unavailable: native death, gravestone and respawn protection not qualified.');return true;}
-      await openArenaModes(player,{valid:()=>validPlayer(state,player,account),practiceAvailable:()=>state.arena?.practiceQualified===true,
-        leavePractice:()=>leaveArenaPractice(state,player,account),
-        joinPractice:async format=>{
-          if(!validPlayer(state,player,account)||!state.arena?.practiceQualified||!state.arena.practiceEligible?.(account,format==='ffa'))throw Error('Practice entry, session or outside combat obligations changed');
-          const now=Date.now(),entry=readPracticeEntry(player),sequence=state.gateway.nextSequence(`arena:${account}`),eligible=(id:string)=>state.arena?.practiceEligible?.(id,format==='ffa')===true;
-          const queued=format==='ffa'?state.combat.joinFfaPractice(account,entry,sequence,now,eligible):state.combat.joinCasualArena(account,format,entry,sequence,now,eligible);
-          player.sendMessage(queued.queued?'§a[Practice] Joined the free queue; waiting for matching players and the shared arena.':'§a[Practice] Admission is preparing. Combat stays protected until Fight.');
-          if(queued.matchId){const match=state.combat.matches().find(m=>m.matchId===queued.matchId);if(match)await state.arena.admit(match);}
-        },
-        ranked:()=>openColosseumMainMenu(player,{balance:state.platform.engine.getAccount(account)!.coins,onQueue:async(mode,stake)=>{
+      const nameOf=(id:string)=>sanitizePlayerDisplayName(state.platform.engine.getAccount(id)?.displayName??'Player');
+      const lobbyIdentity=(lobby:ReturnType<CombatServices['arenaLobby']>)=>
+        lobby?`${lobby.generation}:${lobby.kind}:${lobby.mode}:${lobby.stake??'free'}:${lobby.host}:${lobby.expiresAt}:${lobby.joined.join(',')}`:'none';
+      const viewerStats=():ColosseumViewerStats|undefined=>{
+        if(!validPlayer(state,player,account))return undefined;
+        const acct=state.platform.engine.getAccount(account);
+        const prof=state.combat.profile(account);
+        return {
+          elo:prof.elo,
+          wins:prof.arenaWins,
+          losses:prof.arenaLosses,
+          draws:prof.arenaDraws,
+          ...(acct?{balance:acct.coins}:{}),
+        };
+      };
+      const canLeaveArena=():boolean=>{
+        if(state.combat.isPracticeReturnPending(account))return true;
+        const queue=state.gateway.read<{entries?:Array<{accountId:string}>}>('arena:queue');
+        if(queue?.entries?.some(e=>e.accountId===account))return true;
+        const matchId=state.combat.profile(account).arenaMatch;
+        if(!matchId)return false;
+        const match=state.gateway.read<ColosseumMatch>(`arena:match:${matchId}`);
+        const phase=liveArenaClockSnapshot(matchId,Date.now())?.state??match?.state;
+        return !!match&&((match.readyProtocol===1&&['QUEUED','STAGING'].includes(phase??''))||
+          ((match.kind==='CASUAL'||match.kind==='FFA')&&['QUEUED','STAGING','ACTIVE'].includes(phase??'')))&&
+          match.participants.some(p=>p.playerId===account&&!p.isEliminated&&!p.isWithdrawn&&!p.isDisconnected);
+      };
+      const ownerRankedResults=():readonly ColosseumAuditedResult[]=>{
+        if(!validPlayer(state,player,account))return [];
+        return state.combat.rankedHistory(account).map(entry=>{
+          const allies=[nameOf(account),...entry.teammates.map(id=>nameOf(id))].join(' & ');
+          const foes=entry.opponents.map(id=>nameOf(id)).join(' & ');
+          return {
+            matchId:entry.matchId,
+            label:entry.label,
+            kind:entry.kind,
+            outcomeText:entry.outcomeText,
+            participants:foes?[allies,foes]:entry.participants.map(id=>nameOf(id)),
+            settledAtMs:entry.settledAtMs,
+            stake:entry.stake,
+            payout:entry.payout,
+            eloDelta:entry.eloDelta,
+          };
+        });
+      };
+      const sameQuote=(a:ColosseumJoinQuote,b:ColosseumJoinQuote):boolean=>
+        a.mode===b.mode&&a.stakeTier===b.stakeTier&&a.balance===b.balance&&a.viewerElo===b.viewerElo&&
+        a.opponentElo===b.opponentElo&&a.lobbyId===b.lobbyId;
+      let confirmedQuote:ColosseumJoinQuote|undefined;
+      const computeRankedQuote=(mode:ColosseumMode,stakeTier:StakeTier):ColosseumJoinQuote=>{
+        if(!validPlayer(state,player,account)||!state.arena?.qualified){
+          return {mode,stakeTier,available:false,unavailableReason:'Player session or arena readiness changed.'};
+        }
+        const acct=state.platform.engine.getAccount(account);
+        if(!acct)return {mode,stakeTier,available:false,unavailableReason:'Bank account unavailable.'};
+        const balance=acct.coins,viewerElo=state.combat.profile(account).elo;
+        if(!state.arena.eligible(account)){
+          return {mode,stakeTier,balance,viewerElo,available:false,unavailableReason:'Player equipment or admission ineligible.'};
+        }
+        if(state.combat.profile(account).arenaMatch||state.combat.isPracticeReturnPending(account)||
+          state.combat.pendingArenaSpawnCleanup().some(r=>r.accountId===account)){
+          return {mode,stakeTier,balance,viewerElo,available:false,unavailableReason:'Finish your current match or recovery first.'};
+        }
+        if(state.combat.arenaBusy()){
+          return {mode,stakeTier,balance,viewerElo,available:false,unavailableReason:'Match in progress. Wait for the arena to be free.'};
+        }
+        const now=Date.now(),lobby=state.combat.arenaLobby(now),lobbyId=lobbyIdentity(lobby);
+        if(lobby){
+          if(now>=lobby.expiresAt){
+            return {mode,stakeTier,balance,viewerElo,lobbyId,available:false,unavailableReason:'The open lobby expired. Reopen to check the arena.'};
+          }
+          if(lobby.kind!=='RANKED'||lobby.mode!==mode||lobby.stake!==stakeTier){
+            return {mode,stakeTier,balance,viewerElo,lobbyId,available:false,unavailableReason:'Another match is open. Join it or wait for it to finish.'};
+          }
+          if(lobby.joined.includes(account)){
+            return {mode,stakeTier,balance,viewerElo,lobbyId,available:false,unavailableReason:'You are already in this lobby.'};
+          }
+          if(lobby.joined.length>=lobby.needed){
+            return {mode,stakeTier,balance,viewerElo,lobbyId,available:false,unavailableReason:'This match is full.'};
+          }
+          const knownOpponent=mode==='1v1'&&lobby.joined.length===1?lobby.joined[0]:undefined;
+          const opponentElo=knownOpponent?state.combat.profile(knownOpponent).elo:undefined;
+          const opponentLabel=knownOpponent?nameOf(knownOpponent):undefined;
+          return {
+            mode,
+            stakeTier,
+            balance,
+            available:true,
+            viewerElo,
+            ...(opponentElo!==undefined?{opponentElo,opponentLabel}:{}),
+            lobbyId,
+          };
+        }
+        return {mode,stakeTier,balance,available:true,viewerElo,lobbyId};
+      };
+      const rankedQuote:ColosseumQuoteProvider=(mode,stakeTier)=>{
+        const quote=computeRankedQuote(mode,stakeTier);
+        confirmedQuote=quote.available!==false?quote:undefined;
+        return quote;
+      };
+      const rankedJoin=async(mode:ColosseumMode,stake:StakeTier)=>{
+        const expected=confirmedQuote;
+        confirmedQuote=undefined;
         if(!validPlayer(state,player,account)||!state.arena?.qualified)throw Error('Player session or arena readiness changed');
         if(!state.arena.eligible(account))throw Error('Player equipment or admission ineligible');
+        const fresh=computeRankedQuote(mode,stake);
+        if(fresh.available===false)throw Error(fresh.unavailableReason??'Arena entry is no longer available');
+        if(fresh.balance!==undefined&&fresh.balance<stake){
+          throw Error(`Insufficient available balance: Ranked ${mode} requires ${stake} coins (available: ${fresh.balance} coins).`);
+        }
+        if(!expected||!sameQuote(expected,fresh)){
+          throw Error('Match quote or hosted lobby changed before commit. Reopen to review.');
+        }
         const queued=state.combat.joinArena(account,mode,stake,state.gateway.nextSequence(`arena:${account}`),Date.now(),id=>state.arena!.eligible(id));
+        if(queued.queued)state.arena?.syncHud?.();
         if(queued.matchId){
-          const match=state.combat.matches().find(m=>m.matchId===queued.matchId)!;
+          const match=state.gateway.read<ColosseumMatch>(`arena:match:${queued.matchId}`)??state.combat.matches().find(m=>m.matchId===queued.matchId)!;
           await state.arena.admit(match);
         }
-        player.sendMessage(queued.queued?'§a[Colosseum] Stake reserved; waiting for matching players and the shared arena.':'§a[Colosseum] Stakes reserved; match staging.');
-      }})});return true;
+        player.sendMessage(queued.queued?'§a[Colosseum] Stake reserved in the lobby. It starts when full; if it does not fill in 60 seconds, your stake is refunded.':'§a[Colosseum] Lobby full. Stakes reserved; match staging.');
+      };
+      const openRankedHub=async():Promise<void>=>{
+        if(!validPlayer(state,player,account)||!state.arena?.qualified)return;
+        await openColosseumMainMenu(player,{
+          viewer:viewerStats,
+          valid:()=>validPlayer(state,player,account),
+          quote:rankedQuote,
+          onQueue:rankedJoin,
+          auditedResults:ownerRankedResults,
+          exit:'back',
+          onBack:openAttendantMenu,
+        });
+      };
+      const openAttendantMenu=async():Promise<void>=>{
+        if(!validPlayer(state,player,account)||!state.arena?.qualified)return;
+        await openArenaModes(player,{
+          valid:()=>validPlayer(state,player,account),
+          practiceAvailable:()=>state.arena?.practiceQualified===true,
+          leavePractice:()=>leaveArenaPractice(state,player,account),
+          canLeave:canLeaveArena,
+          viewer:viewerStats,
+          quote:rankedQuote,
+          auditedResults:ownerRankedResults,
+          busy:():ArenaBusyInfo|undefined=>{
+            if(!state.combat.arenaBusy())return undefined;
+            const reservedId=state.combat.reservedArenaMatchId();
+            const candidate=(reservedId?state.gateway.read<ColosseumMatch>(`arena:match:${reservedId}`):undefined)??state.combat.matches()[0];
+            if(!candidate||candidate.state==='SETTLED'){
+              return {label:'Arena recovery',sides:[],state:'RECOVERY',canLeave:canLeaveArena(),canSpectate:false};
+            }
+            const kind:ArenaBusyInfo['kind']=candidate.kind==='FFA'?'FFA':candidate.kind==='CASUAL'?'CASUAL':'RANKED';
+            const label=lobbyLabel(kind,candidate.mode as PracticeFormat);
+            const teams=[...new Set(candidate.participants.map(p=>p.team))].map(team=>candidate.participants.filter(p=>p.team===team).map(p=>nameOf(p.playerId)));
+            const member=candidate.participants.some(p=>p.playerId===account&&!p.isEliminated&&!p.isWithdrawn&&!p.isDisconnected);
+            if(candidate.state==='CANCELLED'){
+              return {label,sides:teams,kind,state:'CANCELLED',...(candidate.cancelReason?{cancelReason:candidate.cancelReason}:{}),member,canLeave:canLeaveArena(),canSpectate:false};
+            }
+            const now=Date.now();
+            const snap=liveArenaClockSnapshot(candidate.matchId,now);
+            const liveState=snap?.state??candidate.state;
+            const left=snap?.timeLeftMs??liveMatchTimeLeftMs(candidate.matchId,now);
+            return {
+              label,
+              sides:teams,
+              kind,
+              state:liveState,
+              member,
+              canLeave:canLeaveArena(),
+              ...(left!==undefined?{timeLeftMs:left}:{}),
+              ...(snap?.countdownMs!==undefined?{countdownMs:snap.countdownMs}:{}),
+              ...(snap?.checkpoint?{checkpoint:snap.checkpoint}:{}),
+            };
+          },
+          lobby:()=>{
+            const now=Date.now(),lobby=state.combat.arenaLobby(now);if(!lobby)return undefined;
+            const kind=lobby.kind==='FFA'?'FFA':lobby.kind==='CASUAL'?'CASUAL':'RANKED';
+            const isHost=lobby.host===account;
+            const minNeeded=lobby.mode==='ffa'?2:lobbySize(lobby.mode);
+            const eligible=(id:string)=>
+              kind!=='RANKED'?state.arena?.practiceEligible?.(id,false)===true:
+              state.arena?.eligible(id)===true;
+            const canStartNow=isHost&&now<lobby.expiresAt&&!state.combat.arenaBusy()&&
+              lobby.joined.length>=minNeeded&&lobby.joined.length<=lobby.needed&&
+              (kind==='RANKED'?state.arena?.qualified===true:state.arena?.practiceQualified===true)&&
+              lobby.joined.every(eligible);
+            return {
+              generation:lobby.generation,
+              kind,
+              mode:lobby.mode as PracticeFormat,
+              stake:lobby.stake,
+              hostId:lobby.host,
+              hostName:nameOf(lobby.host),
+              ...(kind==='RANKED'?{hostElo:state.combat.profile(lobby.host).elo}:{}),
+              joined:lobby.joined.length,
+              needed:lobby.needed,
+              secondsLeft:lobby.secondsLeft,
+              member:lobby.joined.includes(account),
+              isHost,
+              canStartNow,
+              roster:lobby.joined.map(id=>nameOf(id)),
+              rosterIds:[...lobby.joined],
+            };
+          },
+          startLobby:async displayed=>{
+            if(!validPlayer(state,player,account)||!state.arena?.qualified)throw Error('Player session or arena readiness changed');
+            if(displayed.generation===undefined||!displayed.rosterIds)throw Error('Open lobby changed; reopen to review');
+            const now=Date.now();
+            const eligible=(id:string)=>
+              displayed.kind!=='RANKED'?state.arena?.practiceEligible?.(id,false)===true:
+              state.arena?.eligible(id)===true;
+            const expected:StartLobbyExpectation={
+              generation:displayed.generation,
+              kind:displayed.kind,
+              mode:displayed.mode,
+              stake:displayed.stake as StakeTier|null,
+              host:displayed.hostId??account,
+              roster:displayed.rosterIds,
+            };
+            const sequence=state.gateway.nextSequence(`arena_start:${account}`);
+            const started=state.combat.startArenaLobby(account,expected,sequence,now,eligible);
+            state.arena?.syncHud?.();
+            const match=state.gateway.read<ColosseumMatch>(`arena:match:${started.matchId}`)??state.combat.matches().find(m=>m.matchId===started.matchId);
+            if(match)await state.arena.admit(match);
+          },
+          joinRanked:(mode,stake)=>rankedJoin(mode,stake as StakeTier),
+          joinPractice:async format=>{
+            if(!validPlayer(state,player,account)||!state.arena?.practiceQualified||!state.arena.practiceEligible?.(account,false))throw Error('Practice entry, session or outside combat obligations changed');
+            const now=Date.now(),entry=readPracticeEntry(player),sequence=state.gateway.nextSequence(`arena:${account}`),eligible=(id:string)=>state.arena?.practiceEligible?.(id,false)===true;
+            const queued=format==='ffa'?state.combat.joinFfaPractice(account,entry,sequence,now,eligible):state.combat.joinCasualArena(account,format,entry,sequence,now,eligible);
+            if(queued.queued)state.arena?.syncHud?.();
+            player.sendMessage(queued.queued?'§a[Practice] Joined the lobby. It starts when full (FFA: at the 60-second mark with two or more).':'§a[Practice] Admission is preparing. Combat stays protected until Fight.');
+            if(queued.matchId){
+              const match=state.gateway.read<ColosseumMatch>(`arena:match:${queued.matchId}`)??state.combat.matches().find(m=>m.matchId===queued.matchId);
+              if(match)await state.arena.admit(match);
+            }
+          },
+          ranked:openRankedHub,
+        });
+      };
+      await openAttendantMenu();
+      return true;
     }
     if(cmd==='!mega'){
-      const round=state.lottery.mega(),sequence=state.gateway.nextSequence(`mega:${account}`);
-      if(!round||round.status!=='OPEN'){
-        const status=round?.status==='DRAWN'?'This draw has finished. Check your bank account for winnings.':round?.status==='CANCELLED'?'This round closed without enough players. Refunds go to the original buyers.':'Ticket sales are closed. Check back for the next funded Saturday draw.';
-        await showMenu(player,{area:'Saturday Mega Lottery',body:[status],buttons:[]});
-        return true;
-      }
-      await openMegaLotteryMenu(player,{roundState:round,userTickets:round?.accountTicketCounts[account]??0,
-        playerBalance:state.platform.engine.getAccount(account)!.coins,onBuyTickets:async count=>{
-          try{
-            if(!atService()||!validPlayer(state,player,account))throw Error('Bank/player state changed');
-            const token=SessionManager.token(player),current=state.lottery.mega(),balance=state.platform.engine.getAccount(account)!.coins;
-            if(balance<count*10)throw Error('Not enough available coins for these entries');
-            if(!round||!current||current.roundId!==round.roundId||current.accountTicketCounts[account]!==round.accountTicketCounts[account])throw Error('Mega round or your entries changed. Reopen the lottery');
-            const review = await showConfirm(player, {
-              area: 'Confirm Mega entries', screen: '',
-              lines: [`Round: ${current.roundId}\nDraw: Saturday 22:00 Chicago\nTickets: ${count}\nCost: ${count*10} coins\nBalance after purchase: ${balance-count*10} coins\n\nPayment automatically registers these entries. No physical ticket or second enrollment is needed. If quorum fails, the full ticket cost is refunded.`],
-              confirmLabel: 'Pay and enter'
-            });
-            if(review !== 'confirmed')return {success:false,error:'Purchase cancelled; no coins paid.'};
-            const latest=state.lottery.mega();
-            if(!atService()||!validPlayer(state,player,account)||!SessionManager.isCurrent(player,token)||!latest||latest.roundId!==current.roundId||latest.accountTicketCounts[account]!==current.accountTicketCounts[account]||state.platform.engine.getAccount(account)!.coins!==balance)throw Error('Mega round, balance, entries or session changed. Reopen to review');
-            state.lottery.buyMega(account,count,sequence,Date.now());return {success:true};
-          }
-          catch(error){return {success:false,error:String(error)};}
-        }});return true;
+      await runMegaCommand(state,player,account,atService,false);
+      return true;
     }
     if(!SessionManager.acquire(player,'financial_service'))return true;
-    const financialToken=SessionManager.token(player);
+    let financialToken=SessionManager.token(player);
     try{
       if(cmd==='!daily'||cmd==='!lottery'){
-        const bought=state.lottery.dailyTicketsToday(account,Date.now()),sequence=state.gateway.nextSequence(`daily:${account}`),round=state.lottery.daily(Date.now());
-        const civil=utcEpochToChicagoCivil(Date.now()), saturday=dayOfWeek(civil.year,civil.month,civil.day)===6;
-        const balance=state.platform.engine.getAccount(account)!.coins;
-        const limit=saturday?0:Math.max(0,Math.min(5-bought,Math.floor(balance/5)));
-        const entries=round.tickets.find(entry=>entry.accountId===account)?.tickets??0;
-        const body=
-          `§6${state.platform.engine.getLedger().monetary.lotteryPotCoins} coins in the draw§r\nNext draw · ${chicagoTime(round.nextDraw)}\n\n`+
-          `Your entries · ${entries} in this round\nBought today · ${bought}/5     Balance · ${balance} coins\n\n`+
-          (saturday?'Daily sales reopen Sunday. Saturday is the Mega draw.':bought>=5?'You have all five tickets for today.':limit===0?'One entry costs 5 coins. Add funds at the bank.':'Choose your entries. The next screen shows your total.')+
-          '\nTwo different players must enter for a draw. Your entries carry over.'
-        ;
-        const counts=Array.from({length:limit},(_,i)=>i+1);
-        const choice=await showMenu(player,{area:'Daily Lottery',body:[body],buttons:counts.map(n=>({id:'tickets:'+n,
-          label:n+' ticket'+(n===1?'':'s')+' · '+(n*5)+' coins',icon:'textures/items/paper'})),exit:'close'});
-        const count=choice.kind==='selected'?counts.find(n=>'tickets:'+n===choice.id):undefined;
-        if(count!==undefined&&atService()&&validPlayer(state,player,account)&&SessionManager.isCurrent(player,financialToken)){
-          const cost=count*5,balance=state.platform.engine.getAccount(account)!.coins,token=SessionManager.token(player),day=utcEpochToChicagoCivil(Date.now()).dateKey;
+        const nameOf=(id:string)=>plain(state.platform.engine.getAccount(id)?.displayName??'Former player');
+        for(let step=0;step<20;step++){
+          if(!atService()||!validPlayer(state,player,account)||!SessionManager.isCurrent(player,financialToken))return true;
+          const now=Date.now();
+          state.lottery.tick(now);
+          const bought=state.lottery.dailyTicketsToday(account,now),round=state.lottery.daily(now);
+          const civil=utcEpochToChicagoCivil(now),dow=dayOfWeek(civil.year,civil.month,civil.day),saturday=dow===6;
+          const salesOpen=isDailySalesOpen(now),eveningClosed=!saturday&&!salesOpen,fridayEvening=eveningClosed&&dow===5;
+          const balance=state.platform.engine.getAccount(account)!.coins;
+          const limit=salesOpen?Math.max(0,Math.min(5-bought,Math.floor(balance/5))):0;
+          const entries=round.tickets.find(entry=>entry.accountId===account)?.tickets??0;
+          const mega=state.lottery.mega();
+          const freeTreasury=state.platform.engine.getLedger().publicHolds.get(ROYAL_FREE_HOLD)?.coins??0;
+          const megaWeek=getMegaWeekStatus(mega,freeTreasury,now);
+          const displayMega=megaWeek.currentRound??mega;
+          const view:DailyLotteryView={
+            pot:state.platform.engine.getLedger().monetary.lotteryPotCoins,
+            round:round.round,
+            nextDraw:round.nextDraw,
+            entries,
+            bought,
+            balance,
+            limit,
+            saturday,
+            eveningClosed,
+            fridayEvening,
+            nextMegaDraw:nextMegaDrawEpoch(megaWeek),
+            ...(round.lastDraw?{last:{winner:nameOf(round.lastDraw.winner),prize:round.lastDraw.prize,timestamp:round.lastDraw.timestamp}}:{}),
+            mega:{
+              roundId:displayMega?.roundId??megaWeek.currentWeek.roundId,
+              status:displayMega?.status??'UNOPENED',
+              phase:megaWeek.phase,
+              myTickets:megaWeek.currentRound?.accountTicketCounts[account]??0,
+              ...(megaWeek.currentRound?{distinctBuyers:megaWeek.currentRound.distinctBuyerCount}:{}),
+              missingCoins:megaWeek.missingCoins,
+              freeTreasuryCoins:megaWeek.freeTreasuryCoins,
+              fundingCloseEpochMs:megaWeek.fundingCloseEpochMs,
+              ...(displayMega?.winnerAccountId?{winner:nameOf(displayMega.winnerAccountId)}:{}),
+              ...(displayMega?.drawnAtMs?{drawnAtMs:displayMega.drawnAtMs}:{})
+            }
+          };
+          const counts=Array.from({length:limit},(_,i)=>i+1);
+          const choice=await showMenu(player,dailyLotterySpec(view));
+          if(choice.kind!=='selected'||choice.id==='exit'||!atService()||!validPlayer(state,player,account)||!SessionManager.isCurrent(player,financialToken))return true;
+          if(choice.id==='mega'){
+            if(SessionManager.isCurrent(player,financialToken))SessionManager.release(player);
+            const nav=await runMegaCommand(state,player,account,atService,true);
+            if(nav!=='back'||!atService()||!validPlayer(state,player,account))return true;
+            if(!SessionManager.acquire(player,'financial_service'))return true;
+            financialToken=SessionManager.token(player);
+            continue;
+          }
+          if(choice.id==='results'){
+            const stay=await showDailyResultsFlow(player,view,()=>atService()&&validPlayer(state,player,account)&&SessionManager.isCurrent(player,financialToken));
+            if(!stay)return true;
+            continue;
+          }
+          if(choice.id==='rules'){
+            const back=await showMenu(player,dailyRulesSpec());
+            if(back.kind!=='selected'||back.id!=='exit'||!atService()||!validPlayer(state,player,account)||!SessionManager.isCurrent(player,financialToken))return true;
+            continue;
+          }
+          const count=counts.find(n=>'tickets:'+n===choice.id);
+          if(count===undefined)return true;
+          const cost=count*5;
           if(balance<cost)throw Error('Not enough available coins for these tickets');
-          const review = await showConfirm(player, {
-            area: 'Confirm Daily entries', screen: '',
-            lines: [`Round: ${round.round}\nDraw: ${chicagoTime(round.nextDraw)}\nTickets: ${count}\nCost: ${cost} coins\nBalance after purchase: ${balance-cost} coins\n\nPayment automatically registers your entries. No physical ticket or second enrollment is needed. Entries carry over until an eligible draw.`],
-            confirmLabel: 'Pay and enter'
-          });
-          if(review !== 'confirmed')return true;
+          const review=await showConfirm(player,dailyConfirmSpec(view,count));
+          if(review!=='confirmed'||!atService()||!validPlayer(state,player,account)||!SessionManager.isCurrent(player,financialToken))return true;
+          const sequence=state.gateway.nextSequence(`daily:${account}`);
           const latest=state.lottery.daily(Date.now());
-          if(!atService()||!validPlayer(state,player,account)||!SessionManager.isCurrent(player,token)||latest.round!==round.round||latest.nextDraw!==round.nextDraw||utcEpochToChicagoCivil(Date.now()).dateKey!==day||state.lottery.dailyTicketsToday(account,Date.now())!==bought||state.platform.engine.getAccount(account)!.coins!==balance)throw Error('Daily round, balance, entries or session changed. Reopen to review');
+          if(latest.round!==round.round||latest.nextDraw!==round.nextDraw||utcEpochToChicagoCivil(Date.now()).dateKey!==civil.dateKey||state.lottery.dailyTicketsToday(account,Date.now())!==bought||state.platform.engine.getAccount(account)!.coins!==balance)throw Error('Daily round, balance, entries or session changed. Reopen to review');
           const receipt=state.lottery.buyDaily(account,count,sequence,Date.now());player.sendMessage(`§a[Daily] Receipt — round ${receipt.round}: ${receipt.cost} coins paid; ${count} entries registered automatically; ${receipt.tickets}/5 tickets today. Balance: ${state.platform.engine.getAccount(account)!.coins} coins.`);
-        }return true;
+          return true;
+        }
+        return true;
       }
       if(cmd==='!treasury'){
         if(player.playerPermissionLevel!==PlayerPermissionLevel.Operator){player.sendMessage('§cOperator permission required.');return true;}
         const sequence=(state.platform.engine.getAccount(account)!.lastRoyalDepositSequence??0)+1;
-        const form=await new ModalFormData().title('Royal Treasury replenishment').textField(
-          `Free reserve: ${state.platform.engine.getLedger().publicHolds.get(ROYAL_FREE_HOLD)?.coins??0} coins. Starting reserve target: ${STARTING_TREASURY_DIAMONDS} diamonds (${STARTING_TREASURY_COINS} coins). Deposit ordinary diamonds from your inventory (10 coins each).`,'Whole diamonds',{defaultValue:(state.platform.engine.getLedger().publicHolds.get(ROYAL_FREE_HOLD)?.coins??0)===0?String(STARTING_TREASURY_DIAMONDS):''}).show(player);
-        if(form.canceled||!form.formValues||!validPlayer(state,player,account)||player.playerPermissionLevel!==PlayerPermissionLevel.Operator)return true;
+        const canReplenish=()=>installed===state&&atService()&&validPlayer(state,player,account)&&
+          SessionManager.isCurrent(player,financialToken)&&player.playerPermissionLevel===PlayerPermissionLevel.Operator&&
+          (state.platform.engine.getAccount(account)?.lastRoyalDepositSequence??0)+1===sequence;
+        let form:Awaited<ReturnType<ModalFormData['show']>>|undefined;
+        const maxAttempts=10;
+        for(let attempt=1;attempt<=maxAttempts;attempt++){
+          if(!canReplenish()){
+            if(player.isValid&&player.playerPermissionLevel!==PlayerPermissionLevel.Operator)player.sendMessage('§cOperator permission required.');
+            return true;
+          }
+          const freeReserve=state.platform.engine.getLedger().publicHolds.get(ROYAL_FREE_HOLD)?.coins??0;
+          const res=await new ModalFormData().title('Royal Treasury replenishment').textField(
+            [...staffFundingLines(state,Date.now()),`Starting target: ${STARTING_TREASURY_DIAMONDS} diamonds (${STARTING_TREASURY_COINS} coins).`,
+              'Deposit ordinary diamonds from your inventory (10 coins each).'].join('\n'),
+            'Whole diamonds',
+            {defaultValue:freeReserve===0?String(STARTING_TREASURY_DIAMONDS):''}
+          ).show(player);
+          if(!canReplenish()){
+            if(player.isValid&&player.playerPermissionLevel!==PlayerPermissionLevel.Operator)player.sendMessage('§cOperator permission required.');
+            return true;
+          }
+          if(!res.canceled){form=res;break;}
+          const isBusy=res.cancelationReason===FormCancelationReason.UserBusy||(res.cancelationReason as unknown)==='UserBusy';
+          if(!isBusy)return true;
+          if(attempt<maxAttempts){
+            await new Promise<void>(resolve=>system.runTimeout(()=>resolve(),10));
+          }
+        }
+        if(!form||form.canceled||!form.formValues){
+          if(player.isValid)player.sendMessage('§e[Treasury] UI busy. Close chat or current UI and run !treasury again.');
+          return true;
+        }
         const amount=validateIntegerText(String(form.formValues[0]),1,1000000,'Diamonds');if(!amount.valid)throw Error(amount.error);
         const result=state.platform.engine.depositRoyalDiamonds(account,amount.value!,sequence);if(!result.ok)throw Error(result.error.message);
         player.sendMessage(`§a[Treasury] ${result.value.depositedDiamonds} diamonds deposited; free reserve ${result.value.treasuryCoins} coins. No personal coins issued.`);return true;
       }
       if(!state.deathProducer||!state.classify){player.sendMessage('§c[Bounty] Service unavailable: native death attribution and protected zones are not ready.');return true;}
-      await bountyMenu(state,player,account,cmd==='!trophies');return true;
+      await bountyMenu(state,player,account,cmd==='!trophies',atService);return true;
     }finally{if(SessionManager.isCurrent(player,financialToken))SessionManager.release(player);}
   }catch(error){financialError(player,error);return true;}
 }
 
-async function bountyMenu(state:Installed,player:Player,account:string,openTrophies=false):Promise<void> {
-  const token=SessionManager.token(player),valid=()=>validPlayer(state,player,account)&&SessionManager.isCurrent(player,token);
+async function bountyMenu(state:Installed,player:Player,account:string,openTrophies=false,atService:()=>boolean=()=>true):Promise<void> {
+  const token=SessionManager.token(player),valid=()=>atService()&&validPlayer(state,player,account)&&SessionManager.isCurrent(player,token);
   for(let round=0;round<20&&valid();round++){
-  const bounties=state.combat.bounties(),now=Date.now();
+  const bounties=state.combat.bounties(),now=Date.now(),mode=state.combat.newTermsVersion;
+  const activeBounties=bounties.filter(b=>state.combat.isWanted(b.target,now)&&bountyActiveReward(b,now)>0);
+  const resolvingCount=bounties.length-activeBounties.length;
+  const paused=isBountyHuntingPaused(mode,now);
+  const balance=state.platform.engine.getAccount(account)?.coins??0;
+  const ownContributions=bounties.flatMap(b=>b.contributions.filter(c=>c.poster===account));
+  const readyCancelCount=ownContributions.filter(c=>now>=c.unlock&&now<c.expires).length;
+  const acceptedCount=state.combat.acceptedHunts(account,now).length;
+  const minAmount=VALID_PLAYER_CONTRIBUTION_AMOUNTS[0];
+  const maxAmount=VALID_PLAYER_CONTRIBUTION_AMOUNTS[VALID_PLAYER_CONTRIBUTION_AMOUNTS.length-1];
   type BountyChoice='targets'|'post'|'contributions'|'trophies'|'hall'|'rules';
   const main=openTrophies&&round===0?{kind:'selected' as const,id:'trophies'}:await showMenu<BountyChoice>(player,{area:'Bounties',exit:'close',
-    body:[bounties.length?`${tone('value',String(bounties.length))} active ${bounties.length===1?'bounty':'bounties'}.`:'No active bounties right now.','Hunt a target for its reward, or post a bounty on someone.'],
+    body:[
+      `${activeBounties.length?`${tone('value',String(activeBounties.length))} active ${activeBounties.length===1?'bounty':'bounties'}`:'No active bounties right now.'}${resolvingCount>0?` · ${resolvingCount} resolving`:''}${paused?` · ${tone('warning','Hunting paused')}`:''}`,
+      `Balance: ${tone('value',`${balance} coins`)}${acceptedCount>0?` · Active hunts: ${acceptedCount}`:''}`,
+      `Tracking compass: ${TRACKER_LICENSE_COST} coins. Open a wanted player's listing and choose Accept hunt.`,
+      bountyPolicySummary(mode,now),
+    ],
+    summary:{caption:'Wanted board',headline:`${activeBounties.length} active`,note:'Hunt a target for its reward, or post a bounty on someone.'},
     buttons:[
-      {id:'targets',label:'Browse targets',role:'primary',detail:`${bounties.length} listed`,icon:'textures/items/iron_sword'},
-      {id:'post',label:'Post a bounty',detail:'10–50 coins + 10% fee',icon:'textures/items/paper'},
-      {id:'contributions',label:'My contributions',detail:'Cancel and refund'},
-      {id:'trophies',label:'My trophies'},
-      {id:'hall',label:'Hall of Fame'},
-      {id:'rules',label:'Rules & fees',icon:'textures/items/book_normal'},
+      {id:'targets',label:'Browse targets',role:'primary',detail:bounties.length?(activeBounties.length?`${activeBounties.length} active${resolvingCount?` · ${resolvingCount} resolving`:''}`:`${resolvingCount} resolving`):'No active targets',icon:'textures/items/iron_sword'},
+      {id:'post',label:'Post a bounty',detail:`${minAmount}–${maxAmount} coins + ${POSTING_FEE_PERCENT}% fee`,icon:'textures/items/gold_ingot'},
+      {id:'contributions',label:'My contributions',detail:ownContributions.length?`${ownContributions.length} active${readyCancelCount?` · ${readyCancelCount} ready`:''}`:'None active',icon:'textures/items/gold_nugget'},
+      {id:'trophies',label:'My trophies',icon:'textures/blocks/chest_front'},
+      {id:'hall',label:'Hall of Fame',icon:'textures/items/book_written'},
+      {id:'rules',label:'Rules & fees',detail:'Schedules, payouts & caps',icon:'textures/items/book_normal'},
     ]});
   if(main.kind!=='selected'||main.id==='exit'||!valid())return;
-  if(main.id==='rules'){await showMenu(player,{area:'Bounties',screen:'Rules & fees',body:[bountyRules(state.combat.newTermsVersion)],buttons:[],exit:'close'});return;}
+  if(main.id==='rules'){
+    const rulesView=await showMenu(player,{area:'Bounties',screen:'Rules & fees',theme:'bounties',body:[bountyRules(state.combat.newTermsVersion)],buttons:[],exit:'back'});
+    if(rulesView.kind!=='selected'||rulesView.id!=='exit'||!valid())return;
+    continue;
+  }
   if(main.id==='targets'){
-    let page=0,selectedBounty:typeof bounties[number]|undefined;
-    for(let step=0;step<50&&!selectedBounty;step++){
-      const view=paginate(bounties,page);page=view.page;
-      const listed=await showMenu(player,{area:'Bounties',screen:'Targets',pager:{page:view.page,pages:view.pages},
-        body:[bounties.length?'Choose a target to see its reward and expiry.':'No one has a bounty right now.'],
-        buttons:view.items.map(b=>({id:'target:'+b.target,label:name(state,b.target),detail:bountyRow(b,now,state.combat.isWanted(b.target,now),state.combat.newTermsVersion)}))});
+    let page=0;
+    for(let step=0;step<50&&valid();step++){
+      const browseNow=Date.now(),browseMode=state.combat.newTermsVersion,browsePaused=isBountyHuntingPaused(browseMode,browseNow);
+      const sorted=[...state.combat.bounties()].sort((a,b)=>{
+        const aw=Number(state.combat.isWanted(a.target,browseNow)&&bountyActiveReward(a,browseNow)>0);
+        const bw=Number(state.combat.isWanted(b.target,browseNow)&&bountyActiveReward(b,browseNow)>0);
+        return bw-aw||bountyActiveReward(b,browseNow)-bountyActiveReward(a,browseNow)||name(state,a.target).localeCompare(name(state,b.target))||a.target.localeCompare(b.target);
+      });
+      const activeCount=sorted.filter(b=>state.combat.isWanted(b.target,browseNow)&&bountyActiveReward(b,browseNow)>0).length;
+      const pendingCount=sorted.length-activeCount;
+      const view=paginate(sorted,page);page=view.page;
+      const listed=await showMenu(player,{area:'Bounties',screen:'Targets',exit:'back',pager:{page:view.page,pages:view.pages},
+        body:[
+          activeCount
+            ?`${tone('value',String(activeCount))} active ${activeCount===1?'target':'targets'}${pendingCount?` · ${pendingCount} resolving`:''}.`
+            :pendingCount
+              ?`No active hunts right now · ${pendingCount} resolving.`
+              :'No one has a bounty right now.',
+          browsePaused
+            ?tone('warning',browseMode===2?'Hunting paused until midnight Chicago (21:45–00:00).':'Hunting paused until midnight Chicago (21:30–00:00).')
+            :'Open a target to inspect funded reward, expiry, policy and compass status.',
+        ],
+        summary:{caption:'Wanted players',headline:`${activeCount} active`,note:sorted.length?'Open a target to see its reward and expiry.':'No one has a bounty right now.'},
+        buttons:view.items.map(b=>{
+          const wanted=state.combat.isWanted(b.target,browseNow);
+          const ep=b.episode??1;
+          const issued=state.combat.getIssuance(account,b.target,ep);
+          const hasCompass=!!issued&&issued.status!=='REVOKED'&&hasPlayerBountyCompass(player,b.target,account,ep,issued.licenseId);
+          const accepted=state.combat.isAcceptedHunter(account,b.target,browseNow,ep);
+          const isRampage=b.civic>0||state.combat.profile(b.target).streak.currentStreak>=CIVIC_BOUNTY_REQUIRED_STREAK;
+          const tag=hasCompass?'Compass':accepted?'Accepted':undefined;
+          const targetName=name(state,b.target);
+          return {
+            id:'target:'+b.target,
+            label:b.target===account?`${targetName} (You)`:targetName,
+            detail:bountyTargetSummary(b,browseNow,wanted,browseMode,tag),
+            icon:hasCompass||accepted?'textures/items/compass_item':!wanted?'textures/items/paper':isRampage?'textures/items/gold_sword':'textures/items/iron_sword',
+          };
+        })});
       if(listed.kind!=='selected'||!valid())return;
       if(listed.id==='exit')break;
       if(listed.id==='previous'){page--;continue;}if(listed.id==='next'){page++;continue;}
-      selectedBounty=view.items.find(b=>'target:'+b.target===listed.id);
-    }
-    if(!selectedBounty)continue;
-    const target=selectedBounty.target,sequence=state.gateway.nextSequence(`hunt:${account}`);
-    const hunt=await showMenu(player,{area:'Bounties',screen:`Hunt ${name(state,target)}`,
-      body:[bountyDetails(selectedBounty),'',`Accepting costs ${tone('value','2 coins')} and gives you a compass that tracks this target. Only accepted hunters can start this hunt.`],
-      buttons:[{id:'accept',label:'Accept hunt (2 coins)',role:'primary',detail:'Includes a tracking compass',icon:'textures/items/compass_item'}]});
-    if(hunt.kind!=='selected'||!valid())return;
-    if(hunt.id==='accept'){
-      await changeMenuInventory(player,()=>{
-        if(!valid())return;
-        if(JSON.stringify(state.combat.bounties().find(row=>row.target===target))!==JSON.stringify(selectedBounty))throw Error('This bounty changed; reopen it before accepting');
-        const inv=(player.getComponent('minecraft:inventory') ?? player.getComponent('inventory')) as { container?: { emptySlotsCount?: number; size?: number; getItem?(slot: number): any; addItem(item: ItemStack): any } } | undefined;
-        const episode = selectedBounty.episode ?? 1;
-        const issued=state.combat.getIssuance(account,target,episode);
-        if(issued?.status==='REVOKED')cleanupPlayerBountyCompasses(player,{hunter:account,target,episode,licenseId:issued.licenseId});
-        if(issued&&issued.status!=='REVOKED'&&hasPlayerBountyCompass(player,target,account,episode,issued.licenseId)){
-          player.sendMessage(`§a[Hunt] You already have an active tracking compass for ${name(state,target)}.`);
-          return;
-        }
-        if (!inv?.container) {
-          player.sendMessage("§cCannot access inventory. Please try again.");
-          return;
-        }
-        let emptyCount = inv.container.emptySlotsCount;
-        if (emptyCount === undefined && typeof inv.container.getItem === 'function') {
-          emptyCount = 0;
-          const size = typeof inv.container.size === 'number' ? inv.container.size : 36;
-          for (let i = 0; i < size; i++) {
-            if (!inv.container.getItem(i)) emptyCount++;
+      const selectedBounty=view.items.find(b=>'target:'+b.target===listed.id);
+      if(!selectedBounty)continue;
+
+      const target=selectedBounty.target,targetName=name(state,target),detailNow=Date.now(),detailMode=state.combat.newTermsVersion;
+      const detailPaused=isBountyHuntingPaused(detailMode,detailNow);
+      const wanted=state.combat.isWanted(target,detailNow);
+      const activeReward=bountyActiveReward(selectedBounty,detailNow),totalEscrow=bountyTotalEscrow(selectedBounty);
+      const nextExpiry=bountyNextExpiry(selectedBounty,detailNow);
+      const episode=selectedBounty.episode??1;
+      const accepted=state.combat.isAcceptedHunter(account,target,detailNow,episode);
+      const issued=state.combat.getIssuance(account,target,episode);
+      const hasCompass=!!issued&&issued.status!=='REVOKED'&&hasPlayerBountyCompass(player,target,account,episode,issued.licenseId);
+      const canRetry=accepted&&!!issued&&canRetryDelivery(issued);
+      const isSelf=target===account,isArena=state.combat.isArenaAdmitted(account),sameTeam=detailMode===2&&state.teams.sameTeam(account,target);
+      const counterLost=state.gateway.read<{episode:number}>(`combat:counter_lost:${account}:${target}`)?.episode===episode;
+      const targetStreak=state.combat.profile(target).streak.currentStreak;
+      const isRampage=selectedBounty.civic>0||targetStreak>=CIVIC_BOUNTY_REQUIRED_STREAK;
+      const viewerBalance=state.platform.engine.getAccount(account)?.coins??0;
+      let statusLine:string;
+      if(!wanted){
+        statusLine='Status: Resolving / settlement pending. New hunts cannot be accepted.';
+      }else if(isSelf){
+        statusLine='This bounty is on you. You cannot hunt yourself.';
+      }else if(sameTeam){
+        statusLine='Same social team: competitive rules block hunting teammates.';
+      }else if(isArena){
+        statusLine='Leave the Colosseum before accepting a hunt.';
+      }else if(hasCompass){
+        statusLine='Accepted hunt: active. You already hold the tracking compass.';
+      }else if(accepted&&issued?.status==='AMBIGUOUS_BLOCKED'){
+        statusLine='Accepted hunt: compass delivery blocked for operator review.';
+      }else if(accepted&&issued?.status==='INTENT'){
+        statusLine='Accepted hunt: compass delivery in progress.';
+      }else if(canRetry){
+        statusLine='Accepted hunt: active. Compass waiting for a free inventory slot (0 coins to claim).';
+      }else if(accepted&&issued?.status==='DELIVERED'){
+        statusLine='Accepted hunt: active. Tracking compass was already delivered for this episode.';
+      }else if(accepted){
+        statusLine='Accepted hunt: active.';
+      }else if(detailPaused){
+        statusLine=detailMode===2?'Hunting pauses 21:45–00:00 Chicago. You cannot accept a hunt right now.':'Hunting pauses 21:30–00:00 Chicago. You cannot accept a hunt right now.';
+      }else if(viewerBalance<TRACKER_LICENSE_COST){
+        statusLine=`Accepting costs ${tone('value',`${TRACKER_LICENSE_COST} coins`)} (balance: ${viewerBalance} coins — insufficient funds).`;
+      }else{
+        statusLine=`${counterLost?'Previous hunt lost to Turn the Tables. ':''}Accepting costs ${tone('value',`${TRACKER_LICENSE_COST} coins`)} (balance: ${viewerBalance} coins) and issues a target-bound compass.`;
+      }
+      const canAcceptNew=!accepted&&wanted&&!isSelf&&!detailPaused&&!isArena&&!sameTeam&&viewerBalance>=TRACKER_LICENSE_COST;
+      const canClaimCompass=canRetry&&wanted&&!isSelf&&!detailPaused&&!isArena&&!sameTeam;
+      const huntButtons=hasCompass
+        ?[{id:'accept' as const,label:'Compass already active',role:'primary' as const,detail:'Already accepted · 0 coins',icon:'textures/items/compass_item'}]
+        :canClaimCompass
+          ?[{id:'accept' as const,label:'Claim compass (0 coins)',role:'primary' as const,detail:'Free slot required · already accepted',icon:'textures/items/compass_item'}]
+          :canAcceptNew
+            ?[{id:'accept' as const,label:`Accept hunt (${TRACKER_LICENSE_COST} coins)`,role:'primary' as const,detail:'Includes a tracking compass',icon:'textures/items/compass_item'}]
+            :[];
+      const hunt=await showMenu(player,{area:'Bounties',screen:`Hunt ${targetName}`,exit:'back',
+        body:[
+          `Active funded reward: ${tone('value',`${activeReward} coins`)}${totalEscrow>activeReward?` (${totalEscrow}c total escrow)`:''}${nextExpiry!==undefined?` · next expiry ${bountyTime(nextExpiry)}`:''}`,
+          bountyDetails(selectedBounty,detailNow),
+          bountyPolicySummary(detailMode,detailNow),
+          ...(isRampage?[`Rampage outlaw (streak ${targetStreak}): eligible for Open Season.`]:[]),
+          statusLine,
+        ],
+        buttons:huntButtons});
+      if(hunt.kind!=='selected'||!valid())return;
+      if(hunt.id==='exit')continue;
+      if(hunt.id==='accept'){
+        await changeMenuInventory(player,()=>{
+          if(!valid())return;
+          const acceptNow=Date.now();
+          if(JSON.stringify(state.combat.bounties().find(row=>row.target===target))!==JSON.stringify(selectedBounty))throw Error('This bounty changed; reopen it before accepting');
+          const liveIssued=state.combat.getIssuance(account,target,episode);
+          if(liveIssued?.status==='REVOKED')cleanupPlayerBountyCompasses(player,{hunter:account,target,episode,licenseId:liveIssued.licenseId});
+          if(liveIssued&&liveIssued.status!=='REVOKED'&&hasPlayerBountyCompass(player,target,account,episode,liveIssued.licenseId)){
+            player.sendMessage(`§a[Hunt] You already have an active tracking compass for ${name(state,target)}.`);
+            return;
           }
-        }
-        if (emptyCount !== undefined && emptyCount <= 0) {
-          player.sendMessage("§cInventory is full. Please free a slot before accepting this hunt.");
-          return;
-        }
-        const receipt=state.combat.acceptHunt(account,target,sequence,Date.now());
-        deliverBountyCompass(state, player, account, target, name(state, target), episode, receipt.licenseId, false);
-      });
+          if(!state.combat.isWanted(target,acceptNow))throw Error('This bounty is no longer active');
+          const liveMode=state.combat.newTermsVersion;
+          if(isBountyHuntingPaused(liveMode,acceptNow))throw Error('Hunt acceptance pauses during grace');
+          if(state.combat.isArenaAdmitted(account))throw Error('Leave the arena before accepting a hunt');
+          if(liveMode===2&&state.teams.sameTeam(account,target))throw Error('Cannot hunt a teammate');
+          const inv=(player.getComponent('minecraft:inventory') ?? player.getComponent('inventory')) as { container?: { emptySlotsCount?: number; size?: number; getItem?(slot: number): any; addItem(item: ItemStack): any } } | undefined;
+          const alreadyAccepted=state.combat.isAcceptedHunter(account,target,acceptNow,episode);
+          if(!alreadyAccepted&&(state.platform.engine.getAccount(account)?.coins??0)<TRACKER_LICENSE_COST){
+            throw Error(`Not enough available coins: accepting a hunt requires ${TRACKER_LICENSE_COST} coins`);
+          }
+          if (!inv?.container) {
+            player.sendMessage("§cCannot access inventory. Please try again.");
+            return;
+          }
+          let emptyCount = inv.container.emptySlotsCount;
+          if (emptyCount === undefined && typeof inv.container.getItem === 'function') {
+            emptyCount = 0;
+            const size = typeof inv.container.size === 'number' ? inv.container.size : 36;
+            for (let i = 0; i < size; i++) {
+              if (!inv.container.getItem(i)) emptyCount++;
+            }
+          }
+          if (emptyCount !== undefined && emptyCount <= 0) {
+            player.sendMessage("§cInventory is full. Please free a slot before accepting this hunt.");
+            return;
+          }
+          if(alreadyAccepted&&liveIssued&&canRetryDelivery(liveIssued)){
+            deliverBountyCompass(state,player,account,target,name(state,target),episode,liveIssued.licenseId,liveIssued.kind==='FREE_RAMPAGE');
+            return;
+          }
+          const sequence=state.gateway.nextSequence(`hunt:${account}`);
+          const receipt=state.combat.acceptHunt(account,target,sequence,acceptNow);
+          deliverBountyCompass(state, player, account, target, name(state, target), episode, receipt.licenseId, false);
+        });
+        return;
+      }
     }
-    return;
+    continue;
   }
   if(main.id==='post'){
-    const accounts=[...state.platform.engine.getLedger().accounts.values()].filter(a=>a.accountId!==account).slice(0,256);
-    if(!accounts.length){player.sendMessage('No other registered players are available for a bounty yet.');return;}const sequence=state.gateway.nextSequence(`bounty:${account}`);
-    const response=await new ModalFormData().title(menuTitle('Bounties','Post a bounty')).dropdown('Target',accounts.map(a=>a.displayName),{defaultValueIndex:0})
-      .dropdown('Reward + 10% fee',['10 + 1 = 11 coins','20 + 2 = 22 coins','30 + 3 = 33 coins','40 + 4 = 44 coins','50 + 5 = 55 coins'],{defaultValueIndex:0}).show(player);
-    if(response.canceled||!response.formValues||!valid())return;
-    const target=accounts[Number(response.formValues[0])],amountIndex=Number(response.formValues[1]),amount=(amountIndex+1)*10;if(!target||!Number.isSafeInteger(amountIndex)||amountIndex<0||amountIndex>4)throw Error('Target or amount selection changed');
-    const quotedExpiry=bountyScheduleForTerms(Date.now(),state.combat.newTermsVersion).expires,balance=state.platform.engine.getAccount(account)!.coins;
-    const confirm=await buildConfirm({area:'Bounties',screen:'Confirm bounty',confirmLabel:`Pay ${amount+amount/10} coins`,lines:[
-      `Bounty on ${tone('value',name(state,target.accountId))}`,
-      `Reward ${amount} + fee ${amount/10} = ${tone('value',`${amount+amount/10} coins`)}`,
-      `Your balance after: ${tone('value',`${balance-amount-amount/10} coins`)}`,
-      `Expires: ${bountyTime(quotedExpiry)}`,
-      tone('muted','You can cancel an unclaimed reward after 4 hours. The fee is not refunded.')]}).show(player);
-    if(confirm.canceled||confirm.selection!==0||!valid())return;
-    if(state.platform.engine.getAccount(account)!.coins!==balance||bountyScheduleForTerms(Date.now(),state.combat.newTermsVersion).expires!==quotedExpiry)throw Error('Balance or bounty deadline changed; reopen the posting review');
-    const receipt=state.combat.postBounty(account,target.accountId,amount,sequence,Date.now());player.sendMessage(`§a[Bounty] ${receipt.cost} coins charged. Saved expiry: ${bountyTime(receipt.expires)}.`);
-  }else if(main.id==='contributions'){
-    const own=bounties.flatMap(b=>b.contributions.filter(c=>c.poster===account).map(c=>({target:b.target,contribution:c})));
-    const sequence=state.gateway.nextSequence(`bounty:${account}`);
-    const picked=await showMenu(player,{area:'Bounties',screen:'My contributions',
-      body:[own.length?'Choose one to cancel. The reward comes back; the fee does not.':'You have no active contributions.'],
-      buttons:own.map(row=>({id:'contribution:'+row.target+':'+row.contribution.id,label:name(state,row.target),detail:`${row.contribution.amount} coins`}))});
-    if(picked.kind!=='selected'||picked.id==='exit'||!valid())return;
-    const row=own.find(r=>'contribution:'+r.target+':'+r.contribution.id===picked.id);if(!row)return;
-    const sure=await showConfirm(player,{area:'Bounties',screen:'Cancel contribution',destructive:true,confirmLabel:'Cancel and refund',cancelLabel:'Keep bounty',
-      lines:[`Cancel your ${tone('value',`${row.contribution.amount} coins`)} on ${name(state,row.target)}?`,'The reward is refunded. The posting fee is kept.']});
-    if(sure!=='confirmed'||!valid())return;
-    const result=state.combat.cancelBounty(account,row.target,row.contribution.id,sequence,Date.now());
-    player.sendMessage(`§a[Bounty] Refunded ${result.paidCoins} coins; protected pending ${result.pendingCoins}. Posting fee retained.`);
-  }else if(main.id==='trophies'){
-    const trophies=new CombatTrophies(state.gateway);let offset=0;
-    while(valid()){
-      const records=trophies.records(account).filter(record=>record.status!=='DELIVERED');
-      offset=Math.min(offset,Math.max(0,Math.ceil(records.length/20)-1)*20);
-      const visible=records.slice(offset,offset+20);
-      const response=await showMenu(player,{area:'My bounty trophies',body:['Named vanilla heads commemorate successful hunts. If your inventory is full, your trophy stays here.'],
-        buttons:visible.map(r=>({id:'trophy:'+r.key,label:name(state,r.target),detail:r.status})),pager:{page:Math.floor(offset/20),pages:Math.max(1,Math.ceil(records.length/20))},exit:'close'});
-      if(response.kind!=='selected'||!valid())return;
-      if(response.id==='previous'){offset=Math.max(0,offset-20);continue;}
-      if(response.id==='next'){offset+=20;continue;}
-      const record=visible.find(r=>'trophy:'+r.key===response.id);if(!record)return;
-      if(record.status!=='PENDING'){
-        const observed=observeTrophyDelivery(player,record,()=>validPlayer(state,player,account));
-        if(observed){trophies.acknowledgeObservedDelivery(account,record.key,observed,Date.now());player.sendMessage('§a[Trophy] Your saved trophy was found. Delivery acknowledged; no second item was issued.');}
-        else player.sendMessage('§e[Trophy] Delivery is uncertain. Operator review is needed; no second item will be issued automatically.');
-        continue;
+    let selectedTargetId:string|undefined;
+    let selectedAmount:typeof VALID_PLAYER_CONTRIBUTION_AMOUNTS[number]|undefined;
+    for(let step=0;step<50&&valid();step++){
+      const minCost=minAmount+calculatePostingFee(minAmount);
+      const startBalance=state.platform.engine.getAccount(account)?.coins??0;
+      if(startBalance<minCost){
+        player.sendMessage(`§c[Bounty] Not enough available coins: minimum bounty costs ${minCost} coins (available: ${startBalance} coins).`);
+        return;
       }
-      const status=await changeMenuInventory(player,()=>{
-        if(!valid())throw Error('Bounty trophy session changed');
-        const prepared=prepareTrophy(player,record,{target:name(state,record.target),hunter:name(state,record.hunter)},()=>validPlayer(state,player,account));
-        return trophies.claim(account,record.key,prepared,Date.now());
+      const onlineAccounts=new Set([...state.online.values()].filter(b=>b.player.isValid).map(b=>b.account));
+      const accounts=[...state.platform.engine.getLedger().accounts.values()]
+        .filter(a=>a.accountId!==account)
+        .sort((a,b)=>Number(onlineAccounts.has(b.accountId))-Number(onlineAccounts.has(a.accountId))||name(state,a.accountId).localeCompare(name(state,b.accountId))||a.accountId.localeCompare(b.accountId))
+        .slice(0,256);
+      if(!accounts.length){player.sendMessage('No other registered players are available for a bounty yet.');return;}
+      const poolByTarget=new Map(state.combat.bounties().map(b=>[b.target,b.contributions.reduce((s,c)=>s+c.amount,0)]));
+      const targetLabels=accounts.map(a=>{
+        const pool=poolByTarget.get(a.accountId)??0;
+        const label=name(state,a.accountId);
+        return pool>0?`${label} (${pool}/${MAX_PLAYER_POOL}c pool)`:label;
       });
-      player.sendMessage(status==='DELIVERED'?'§a[Trophy] Your bounty trophy was delivered.':status==='PENDING'?'§e[Trophy] Free one inventory slot, then collect again.':'§e[Trophy] Delivery held for operator recovery.');
+      const amounts=VALID_PLAYER_CONTRIBUTION_AMOUNTS;
+      const stakeChoices=amounts.map(amt=>{
+        const fee=calculatePostingFee(amt);
+        return `${amt} + ${fee} fee = ${amt+fee} coins`;
+      });
+      const targetMatchIndex=selectedTargetId?accounts.findIndex(a=>a.accountId===selectedTargetId):-1;
+      const defaultTargetIndex=targetMatchIndex>=0?targetMatchIndex:0;
+      const amountMatchIndex=selectedAmount!==undefined?amounts.indexOf(selectedAmount):-1;
+      const selectedTargetPool=targetMatchIndex>=0?(poolByTarget.get(accounts[targetMatchIndex].accountId)??0):0;
+      const amountStillValid=amountMatchIndex>=0&&selectedAmount!==undefined&&
+        startBalance>=selectedAmount+calculatePostingFee(selectedAmount)&&
+        (targetMatchIndex<0||selectedTargetPool+selectedAmount<=MAX_PLAYER_POOL);
+      const defaultAmountIndex=amountStillValid?amountMatchIndex:0;
+      const response=await new ModalFormData()
+        .title(modalTitle(menuTitle('Bounties','Post a bounty'),'Bounties','Post a bounty'))
+        .dropdown(`Target · Balance: ${startBalance} coins`,targetLabels,{defaultValueIndex:defaultTargetIndex})
+        .dropdown(`Reward + ${POSTING_FEE_PERCENT}% non-refundable fee`,stakeChoices,{defaultValueIndex:defaultAmountIndex})
+        .show(player);
+      if(response.canceled||!response.formValues||!valid())return;
+      const targetIndex=Number(response.formValues[0]),amountIndex=Number(response.formValues[1]);
+      const target=Number.isSafeInteger(targetIndex)?accounts[targetIndex]:undefined;
+      const amount=Number.isSafeInteger(amountIndex)?amounts[amountIndex]:undefined;
+      if(!target||amount===undefined)throw Error('Target or amount selection changed');
+      const fee=calculatePostingFee(amount),totalCost=amount+fee;
+      const quoteNow=Date.now(),quoteMode=state.combat.newTermsVersion;
+      const quoteAccount=state.platform.engine.getAccount(account),quoteTargetAccount=state.platform.engine.getAccount(target.accountId);
+      if(!quoteAccount||!quoteTargetAccount||target.accountId===account)throw Error('Target or player account changed');
+      const balance=quoteAccount.coins;
+      if(balance<totalCost)throw Error(`Not enough available coins: posting ${amount} + ${fee} fee requires ${totalCost} coins (available: ${balance} coins)`);
+      const targetBounty=state.combat.bounties().find(b=>b.target===target.accountId);
+      const quotedEpisode=targetBounty?.episode??0;
+      const quotedCivic=targetBounty?.civic??0;
+      const quotedPool=targetBounty?.contributions.reduce((s,c)=>s+c.amount,0)??0;
+      const quotedContribCount=targetBounty?.contributions.length??0;
+      if(targetBounty&&(targetBounty.contributions.some(c=>c.expires<=quoteNow)||(targetBounty.civic>0&&targetBounty.civicExpiry<=quoteNow))){
+        throw Error('Target bounty expiry is settling; reopen the board in a moment');
+      }
+      if(quotedPool+amount>MAX_PLAYER_POOL){
+        throw Error(`Player bounty pool capped at ${MAX_PLAYER_POOL} coins (current pool: ${quotedPool} coins; max add: ${MAX_PLAYER_POOL-quotedPool} coins)`);
+      }
+      const quotedExpiry=bountyScheduleForTerms(quoteNow,quoteMode).expires;
+      const targetName=name(state,target.accountId);
+      const lockHours=Math.round(CANCELLATION_LOCK_DURATION_MS/3_600_000);
+      const confirm=await buildConfirm({area:'Bounties',screen:'Confirm bounty',confirmLabel:`Pay ${totalCost} coins`,cancelLabel:WORDS.cancel,
+        summary:{caption:`Bounty on ${targetName}`,headline:`${totalCost} coins`,note:`Cancel unclaimed reward after ${lockHours} hours. ${POSTING_FEE_PERCENT}% fee is non-refundable.`},
+        facts:[['Reward',`${amount} coins`],['Posting fee',`${fee} coins (${POSTING_FEE_PERCENT}%, kept)`],['Current balance',`${balance} coins`],['Balance after',`${balance-totalCost} coins`],['Expires',bountyTime(quotedExpiry)]],
+        lines:[
+          `Target: ${tone('value',targetName)}${quotedPool>0?` (current pool: ${quotedPool}/${MAX_PLAYER_POOL} coins)`:''}`,
+          `Reward ${amount} + fee ${fee} = ${tone('value',`${totalCost} coins`)}`,
+          `Current balance: ${balance} coins`,
+          `Balance after: ${tone('value',`${balance-totalCost} coins`)}`,
+          `Expires: ${bountyTime(quotedExpiry)}`,
+          tone('muted',`Cancel unclaimed reward after ${lockHours} hours. The ${fee}-coin fee is non-refundable.`),
+        ]}).show(player);
+      if(!valid())return;
+      if(confirm.canceled||confirm.selection===undefined)return;
+      if(confirm.selection===1){selectedTargetId=target.accountId;selectedAmount=amount;continue;}
+      if(confirm.selection!==0)return;
+      const commitNow=Date.now(),latestMode=state.combat.newTermsVersion;
+      const latestAccount=state.platform.engine.getAccount(account),latestTargetAccount=state.platform.engine.getAccount(target.accountId);
+      if(!latestAccount||!latestTargetAccount||target.accountId===account||name(state,target.accountId)!==targetName){
+        throw Error('Target identity or account changed; reopen the posting review');
+      }
+      if(latestAccount.coins!==balance||latestAccount.coins<totalCost){
+        throw Error('Balance changed; reopen the posting review');
+      }
+      if(latestMode!==quoteMode||bountyScheduleForTerms(commitNow,latestMode).expires!==quotedExpiry){
+        throw Error('Balance or bounty deadline changed; reopen the posting review');
+      }
+      const latestBounty=state.combat.bounties().find(b=>b.target===target.accountId);
+      const latestPool=latestBounty?.contributions.reduce((s,c)=>s+c.amount,0)??0;
+      if((latestBounty?.episode??0)!==quotedEpisode||(latestBounty?.civic??0)!==quotedCivic||latestPool!==quotedPool||(latestBounty?.contributions.length??0)!==quotedContribCount){
+        throw Error('Target bounty state changed; reopen the posting review');
+      }
+      if(latestBounty&&(latestBounty.contributions.some(c=>c.expires<=commitNow)||(latestBounty.civic>0&&latestBounty.civicExpiry<=commitNow))){
+        throw Error('Target bounty expiry is settling; reopen the board in a moment');
+      }
+      if(latestPool+amount>MAX_PLAYER_POOL){
+        throw Error(`Player bounty pool capped at ${MAX_PLAYER_POOL} coins`);
+      }
+      const sequence=state.gateway.nextSequence(`bounty:${account}`);
+      const receipt=state.combat.postBounty(account,target.accountId,amount,sequence,commitNow);
+      const added=quotedCivic>0||quotedContribCount>0;
+      const window=eveningWindow(commitNow);
+      const notice=formatBountyPostedNotice({
+        kind:added?'CONTRIBUTION':'NEW_EPISODE',episode:quotedEpisode+(added?0:1),
+        contributionId:receipt.contributionId,posterAccountId:account,targetAccountId:target.accountId,
+        targetName,amountCoins:amount,totalPoolCoins:quotedCivic+quotedPool+amount,feeCoins:receipt.cost-amount,
+        expiresAtMs:receipt.expires,huntPaused:isBountyHuntingPaused(state.combat.newTermsVersion,commitNow),
+        resumesAtMs:window.resumesAt,nowMs:commitNow,
+      });
+      try{
+        announceTown(state,claimTownNotices(world,commitNow,[{id:notice.dedupeKey,expiresAt:receipt.expires,packet:notice}]).map(row=>row.packet));
+      }catch{/* The posting receipt and the board stay authoritative if chat fails. */}
       return;
     }
+    return;
+  }else if(main.id==='contributions'){
+    let page=0;
+    for(let step=0;step<50&&valid();step++){
+      const contribNow=Date.now();
+      const own=state.combat.bounties()
+        .flatMap(b=>b.contributions.filter(c=>c.poster===account).map(c=>({target:b.target,contribution:c})))
+        .sort((a,b)=>{
+          const rank=(c:typeof a.contribution)=>contribNow>=c.expires?2:contribNow>=c.unlock?0:1;
+          return rank(a.contribution)-rank(b.contribution)||a.contribution.unlock-b.contribution.unlock||a.target.localeCompare(b.target);
+        });
+      const view=paginate(own,page);page=view.page;
+      const readyCount=own.filter(r=>contribNow>=r.contribution.unlock&&contribNow<r.contribution.expires).length;
+      const lockedCount=own.filter(r=>contribNow<r.contribution.unlock&&contribNow<r.contribution.expires).length;
+      const totalPrincipal=own.reduce((sum,r)=>sum+r.contribution.amount,0);
+      const totalFees=own.reduce((sum,r)=>sum+r.contribution.fee,0);
+      const picked=await showMenu(player,{area:'Bounties',screen:'My contributions',exit:'back',pager:{page:view.page,pages:view.pages},
+        body:own.length?[
+          `${tone('value',`${totalPrincipal} coins`)} active across ${own.length} ${own.length===1?'bounty':'bounties'} (${readyCount} cancellable, ${lockedCount} pending).`,
+          `Non-refundable fees paid (${POSTING_FEE_PERCENT}%): ${totalFees} coins.`,
+          'Select an entry to view recorded unlock time or cancel.',
+        ]:['You have no active contributions.'],
+        buttons:view.items.map(row=>{
+          const c=row.contribution;
+          const expired=contribNow>=c.expires,unlocked=!expired&&contribNow>=c.unlock;
+          return {
+            id:'contribution:'+row.target+':'+c.id,
+            label:name(state,row.target),
+            detail:contributionRowDetail(c,contribNow),
+            icon:expired?'textures/items/paper':unlocked?'textures/items/gold_nugget':'textures/items/gold_ingot',
+          };
+        })});
+      if(picked.kind!=='selected'||!valid())return;
+      if(picked.id==='exit')break;
+      if(picked.id==='previous'){page--;continue;}if(picked.id==='next'){page++;continue;}
+      const row=view.items.find(r=>'contribution:'+r.target+':'+r.contribution.id===picked.id);
+      if(!row)continue;
+      const reviewNow=Date.now();
+      const liveMatch=state.combat.bounties().find(b=>b.target===row.target)?.contributions.find(c=>c.id===row.contribution.id&&c.poster===account);
+      if(!liveMatch){
+        player.sendMessage('§e[Bounty] This contribution is no longer active.');
+        continue;
+      }
+      const targetName=name(state,row.target);
+      if(reviewNow>=liveMatch.expires||reviewNow<liveMatch.unlock){
+        const statusLine=reviewNow>=liveMatch.expires
+          ?'Status: Expired · settlement pending (cannot cancel manually).'
+          :`Status: Pending unlock · unlocks ${bountyTime(liveMatch.unlock)}.`;
+        const detailRes=await showMenu(player,{area:'Bounties',screen:'Contribution',exit:'back',
+          body:[
+            `Target: ${tone('value',targetName)}`,
+            `Active amount: ${tone('value',`${liveMatch.amount} coins`)}`,
+            `Non-refundable fee paid: ${liveMatch.fee} coins`,
+            statusLine,
+            `Saved expiry: ${bountyTime(liveMatch.expires)}`,
+            liveMatch.survivalForfeited
+              ?'Target survival share forfeited; unclaimed principal fully refunds at expiry.'
+              :'Recorded survival split: half to surviving target, half refunded to you.',
+          ],
+          buttons:[]});
+        if(detailRes.kind!=='selected'||!valid())return;
+        continue;
+      }
+      const cancelResponse=await buildConfirm({area:'Bounties',screen:'Cancel contribution',destructive:true,confirmLabel:'Cancel and refund',cancelLabel:'Keep bounty',
+        lines:[
+          `Cancel your ${tone('value',`${liveMatch.amount} coins`)} on ${tone('value',targetName)}?`,
+          `Refund principal: ${tone('value',`${liveMatch.amount} coins`)}`,
+          `Non-refundable fee kept: ${liveMatch.fee} coins`,
+          `Cancellation unlocked: ${bountyTime(liveMatch.unlock)}`,
+          `Saved expiry: ${bountyTime(liveMatch.expires)}`,
+          'Status: Cancellable now.',
+        ]}).show(player);
+      if(!valid())return;
+      if(cancelResponse.canceled||cancelResponse.selection===undefined)return;
+      if(cancelResponse.selection!==0)continue;
+      const commitNow=Date.now();
+      const latest=state.combat.bounties().find(b=>b.target===row.target)?.contributions.find(c=>c.id===liveMatch.id&&c.poster===account);
+      if(!latest||latest.amount!==liveMatch.amount||latest.fee!==liveMatch.fee||latest.unlock!==liveMatch.unlock||latest.expires!==liveMatch.expires){
+        throw Error('Contribution state changed; reopen My contributions to review');
+      }
+      if(commitNow<latest.unlock)throw Error(`Bounty cancellation locked until ${bountyTime(latest.unlock)}`);
+      if(commitNow>=latest.expires)throw Error('Contribution already expired');
+      const sequence=state.gateway.nextSequence(`bounty:${account}`);
+      const result=state.combat.cancelBounty(account,row.target,latest.id,sequence,commitNow);
+      player.sendMessage(`§a[Bounty] Refunded ${result.paidCoins} coins; protected pending ${result.pendingCoins}. Non-refundable posting fee (${latest.fee} coins) retained.`);
+      return;
+    }
+    continue;
+  }else if(main.id==='trophies'){
+    const trophies=new CombatTrophies(state.gateway);
+    const hasLiveTrophyFence=()=>installed===state&&Boolean(state.deathProducer&&state.classify)&&valid();
+    const readOwnerRecord=(key:string,expectedStatus:TrophyRecord['status'],expectedReceiptId?:string):TrophyRecord=>{
+      const fresh=trophies.records(account).find(record=>record.key===key);
+      if(!fresh||fresh.poster!==account||fresh.status!==expectedStatus||fresh.receiptId!==expectedReceiptId){
+        throw Error('Bounty trophy state changed; reopen My bounty trophies');
+      }
+      return fresh;
+    };
+    const nav=await openBountyTrophyMenus(player,{
+      valid,
+      list:():BountyTrophyRow[]=>trophies.records(account).map(record=>({
+        key:record.key,
+        targetName:name(state,record.target),
+        status:record.status,
+        hunterName:name(state,record.hunter),
+        streak:record.streak,
+        timestamp:record.timestamp,
+        ...(record.receiptId?{receiptId:record.receiptId}:{}),
+      })),
+      onClaim:async quoted=>{
+        if(quoted.status!=='PENDING')return;
+        const status=await changeMenuInventory(player,()=>{
+          if(!hasLiveTrophyFence())throw Error('Bounty trophy session changed');
+          const fresh=readOwnerRecord(quoted.key,'PENDING',quoted.receiptId);
+          const prepared=prepareTrophy(player,fresh,{target:name(state,fresh.target),hunter:name(state,fresh.hunter)},()=>installed===state&&validPlayer(state,player,account));
+          return trophies.claim(account,fresh.key,prepared,Date.now());
+        });
+        player.sendMessage(status==='DELIVERED'?'§a[Trophy] Your bounty trophy was delivered.':status==='PENDING'?'§e[Trophy] Free one inventory slot, then collect again.':'§e[Trophy] Delivery held for operator recovery.');
+      },
+      checkSaved:quoted=>{
+        if(quoted.status!=='INTENT'&&quoted.status!=='HELD')return;
+        if(!hasLiveTrophyFence())throw Error('Bounty trophy session changed');
+        const fresh=readOwnerRecord(quoted.key,quoted.status,quoted.receiptId);
+        const observed=observeTrophyDelivery(player,fresh,()=>installed===state&&validPlayer(state,player,account));
+        if(observed){trophies.acknowledgeObservedDelivery(account,fresh.key,observed,Date.now());player.sendMessage('§a[Trophy] Your saved trophy was found. Delivery acknowledged; no second item was issued.');}
+        else player.sendMessage('§e[Trophy] Delivery is uncertain. Operator review is needed; no second item will be issued automatically.');
+      },
+      exit:openTrophies?'close':'back',
+    });
+    if(nav==='back'&&!openTrophies&&valid())continue;
+    return;
   }else if(main.id==='hall'){
-    await hallOfFameMenu(state,player,account);
+    const nav=await openBountyHallMenus(player,{
+      valid,
+      list:()=>readHallOfFameRows(state),
+      exit:'back',
+    });
+    if(nav==='back'&&valid())continue;
+    return;
   }
   return;
   }
 }
 
 /** Read-only presentation of the latest committed induction for each account.
- * The outer bounty menu owns the form session; browsing never repeats an award. */
-async function hallOfFameMenu(state:Installed,player:Player,account:string):Promise<void> {
-  let page=0;
-  for(let iteration=0;iteration<50&&validPlayer(state,player,account);iteration++){
-    const rows:Array<{name:string;entry:HallOfFameEntry}>=[];
-    for(const registered of state.platform.engine.getLedger().accounts.values()){
-      const entry=state.gateway.read<HallOfFameEntry>(`combat:hall:${registered.accountId}`);
-      if(!entry)continue;
-      if(entry.accountId!==registered.accountId||!entry.inductionId||entry.streakRetired!==10||
-        !Number.isSafeInteger(entry.timestamp)||entry.timestamp<0||entry.timestamp>8640000000000000||
-        !Number.isSafeInteger(entry.ascensionNumber)||entry.ascensionNumber<1||
-        !Number.isSafeInteger(entry.slayerKillsTotal)||entry.slayerKillsTotal<10||
-        ![100,200].includes(entry.treasuryRewardCoins)||
-        [entry.civicBountySweptCoins,entry.playerBountySweptCoins,entry.totalCoinsAwarded].some(value=>!Number.isSafeInteger(value)||value<0)||
-        entry.totalCoinsAwarded!==entry.treasuryRewardCoins+entry.civicBountySweptCoins+entry.playerBountySweptCoins)throw Error('Hall of Fame record needs operator review');
-      rows.push({name:sanitizePlayerDisplayName(registered.displayName),entry});
-    }
-    rows.sort((a,b)=>b.entry.timestamp-a.entry.timestamp||a.entry.accountId.localeCompare(b.entry.accountId));
-    const pages=Math.max(1,Math.ceil(rows.length/8));page=Math.min(page,pages-1);
-    const lines=rows.slice(page*8,page*8+8).map(row=>
-      `${row.name} — Ascension #${row.entry.ascensionNumber}\n${new Date(row.entry.timestamp).toISOString().slice(0,10)} UTC · ${row.entry.totalCoinsAwarded} coins recorded`);
-    const response=await showMenu(player,{area:'Hall of Fame',body:[`Ten eligible wilderness bounty kills retire a streak. Latest induction per player; offline players included. Awards shown are historical receipts, not new payments.\nPage ${page+1}/${pages}\n\n${lines.join('\n\n')||'No ascensions recorded yet.'}`],
-      buttons:[],pager:{page,pages},exit:'close'});
-    if(response.kind!=='selected'||!validPlayer(state,player,account))return;
-    if(response.id==='previous')page=Math.max(0,page-1);
-    else if(response.id==='next')page=Math.min(pages-1,page+1);
-    else return;
+ * Browsing validates persisted figures and never repeats an award. */
+function readHallOfFameRows(state:Installed):BountyHallRow[] {
+  const rows:BountyHallRow[]=[];
+  for(const registered of state.platform.engine.getLedger().accounts.values()){
+    const entry=state.gateway.read<HallOfFameEntry>(`combat:hall:${registered.accountId}`);
+    if(!entry)continue;
+    if(entry.accountId!==registered.accountId||!entry.inductionId||entry.streakRetired!==10||
+      !Number.isSafeInteger(entry.timestamp)||entry.timestamp<0||entry.timestamp>8640000000000000||
+      !Number.isSafeInteger(entry.ascensionNumber)||entry.ascensionNumber<1||
+      !Number.isSafeInteger(entry.slayerKillsTotal)||entry.slayerKillsTotal<10||
+      ![100,200].includes(entry.treasuryRewardCoins)||
+      [entry.civicBountySweptCoins,entry.playerBountySweptCoins,entry.totalCoinsAwarded].some(value=>!Number.isSafeInteger(value)||value<0)||
+      entry.totalCoinsAwarded!==entry.treasuryRewardCoins+entry.civicBountySweptCoins+entry.playerBountySweptCoins)throw Error('Hall of Fame record needs operator review');
+    rows.push({name:sanitizePlayerDisplayName(registered.displayName),entry});
   }
+  return rows;
 }
 
-export function authorizedCivicArenaAttack(attacker:Entity,victim:Entity):boolean {return installed?.arena?.qualified===true&&installed.arena.canFight?.(attacker.id,victim.id)===true;}
+export function authorizedCivicArenaAttack(attacker:Entity,victim:Entity):boolean {
+  if(attacker?.typeId!=='minecraft:player'||attacker.isValid===false||victim?.typeId!=='minecraft:player'||victim.isValid===false)return false;
+  return installed?.arena?.qualified===true&&installed.arena.canFight?.(attacker.id,victim.id)===true;
+}
+export function authorizedCivicArenaMagic(victim:Entity,damageSource:EntityDamageSource):boolean {
+  if(victim?.typeId!=='minecraft:player'||victim.isValid===false)return false;
+  if(!isSafeCivicArenaMagicSource(damageSource))return false;
+  if(installed?.arena?.qualified!==true||installed.arena.allowPotionDamage?.(victim.id)!==true)return false;
+  const attacker=resolveAttackingPlayer(damageSource);
+  if(attacker&&attacker.isValid===false)return false;
+  return true;
+}
 
 /** Explicit operator launch uses the same persisted competition checkpoint and
  * existing financial services. It never rewrites old funded cycle terms. */
@@ -1046,9 +2152,34 @@ export function activateCompetitiveGameplay(platform:EconomyPlatform,operator:st
     if(platform.isNativeCompetitivePolicyQualified?.()!==true||platform.isNativePracticeQualified?.()!==true||platform.isNativeHuntingCacheQualified?.()!==true||platform.isNativeStaffReserveQualified?.()!==true||platform.isNativeShelfDisplayQualified?.()!==true||platform.isNativeCatalogQualified?.()!==true)throw Error('Complete current-source native qualification before activating the competitive rules');
     if(!state.staffReserve.config())throw Error('Register the protected staff diamond reserve before activating competition');
   };
-  guard();const launch=state.weekly.activate(operator,now,guard);
-  // Consumers resolve state.combat at each callback; replace only the policy
-  // owner after its durable launch commits. Existing obligations carry versions.
-  if(state.combat.newTermsVersion!==2)state.combat=new CombatServices(state.gateway,2);
+  guard();
+  const existing=state.weekly.launch();
+  const enabled=fundedAscensionActivation(state.gateway.read<FundedAscensionActivation>(FUNDED_ASCENSION_ACTIVATION));
+  if(enabled){
+    if(!existing)throw Error('Funded Ascension activation has no verified competition launch');
+    return existing;
+  }
+  const source=state.staffReserve.config()!;
+  const requireCapital=(freeCoins:number)=>{
+    if(freeCoins<STARTING_TREASURY_COINS)throw Error(`Funded Ascension needs ${STARTING_TREASURY_COINS} free Treasury coins. Verify ${STARTING_TREASURY_COINS-freeCoins} more coins before enabling it.`);
+  };
+  requireCapital(state.gateway.engine.getLedger().publicHolds.get(ROYAL_FREE_HOLD)?.coins??0);
+  const enable=(draft:FinancialDraft)=>{
+    guard();
+    const current=state.staffReserve.config();
+    if(!current||current.sourceId!==source.sourceId||current.revision!==source.revision)throw Error('Staff reserve changed before activation');
+    const freeCoins=draft.hold(ROYAL_FREE_HOLD)?.coins??0;
+    requireCapital(freeCoins);
+    draft.state(FUNDED_ASCENSION_ACTIVATION,{
+      version:1,termsVersion:CURRENT_COMPETITIVE_TERMS,enabledAt:now,enabledBy:operator,
+      freeCoinsAtActivation:freeCoins,sourceId:source.sourceId,sourceRevision:source.revision,
+    } satisfies FundedAscensionActivation);
+  };
+  const launch=existing??state.weekly.activate(operator,now,guard,enable);
+  if(existing)state.gateway.transact({issuer:'funded_ascension_activation',sequence:1,body:{operator,sourceRevision:source.revision},now},draft=>{
+    draft.account(operator);enable(draft);return {enabled:true};
+  });
+  // A verified root publishes the new terms before the runtime starts offering them.
+  state.combat=new CombatServices(state.gateway,CURRENT_COMPETITIVE_TERMS);
   state.evening.tick();return launch;
 }

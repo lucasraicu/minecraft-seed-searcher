@@ -10,19 +10,24 @@ import { initializeChatAndBroadcasts, registerCustomCommands, setGameplayPlatfor
 
 test("failed balance cannot display zero or open teller transaction choices", async () => {
   const { platform } = createMockPlatform();
-  const player = new MockPlayer("unavailable", "Unavailable", false);
-  (platform.engine as any).getBalance = () => ({ ok: false, error: { message: "Ledger unavailable" } });
   const actionShow = ActionFormData.prototype.show;
   const messageShow = MessageFormData.prototype.show;
-  let choices = 0;
-  let body = "";
-  ActionFormData.prototype.show = async function () { choices++; return { canceled: true } as any; };
-  MessageFormData.prototype.show = async function () { body = (this as any).bodyText; return { canceled: true } as any; };
   try {
-    await openTellerMenu(player as any, platform);
-    assert.equal(choices, 0);
-    assert.match(body, /Ledger unavailable/);
-    assert.doesNotMatch(body, /0 coins/);
+    for (const response of [{ canceled: true }, { canceled: false, selection: 0 }] as const) {
+      const player = new MockPlayer("unavailable", "Unavailable", false);
+      (platform.engine as any).getBalance = () => ({ ok: false, error: { message: "Ledger unavailable" } });
+      const notices: any[] = [];
+      ActionFormData.prototype.show = async function () { notices.push(this); return response as any; };
+      MessageFormData.prototype.show = async function () { assert.fail("The unavailable balance uses a single Close action"); };
+      await openTellerMenu(player as any, platform);
+      assert.equal(notices.length, 1);
+      const [notice] = notices;
+      assert.equal(notice.titleText, "Account Unavailable");
+      assert.deepEqual(notice.buttons.map((button: {text: string}) => button.text), ["Close"]);
+      assert.match(notice.bodyText, /Ledger unavailable/);
+      assert.doesNotMatch(notice.bodyText, /0 coins/);
+      assert.equal(SessionManager.isBusy(player as any), false);
+    }
   } finally {
     ActionFormData.prototype.show = actionShow;
     MessageFormData.prototype.show = messageShow;

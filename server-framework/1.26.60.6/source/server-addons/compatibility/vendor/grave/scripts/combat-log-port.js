@@ -23,15 +23,15 @@ function identity(item) {
         dynamic:item.getDynamicPropertyIds().sort().map(key=>[key,item.getDynamicProperty(key)]),
         canDestroy:item.getCanDestroy().sort(),canPlace:item.getCanPlaceOn().sort(),tags:item.getTags().sort(),lock:item.lockMode,keep:item.keepOnDeath});
 }
-export function createCombatLogPort(world,arenaRespawns,insideBank,equipmentSlots,portableItems) {
+export function createCombatLogPort(world,arenaRespawns,insideBank,equipmentSlots,portableItems,staysWithPlayer=item=>portableItems.has(item.typeId)) {
     const capture=player=>{
         const container=player.getComponent('inventory')?.container,equipment=player.getComponent('equippable');
         if(!container||container.size<36||!equipment)throw Error('Combat-log player custody unavailable');
         const result=[];
-        for(let slot=0;slot<36;slot++){const item=container.getItem(slot);if(item&&!portableItems.has(item.typeId))result.push({slot,identity:identity(item)});}
+        for(let slot=0;slot<36;slot++){const item=container.getItem(slot);if(item&&!staysWithPlayer(item))result.push({slot,identity:identity(item)});}
         for(let index=0;index<equipmentSlots.length;index++){
             const item=equipment.getEquipment(equipmentSlots[index]);
-            if(item&&!portableItems.has(item.typeId))result.push({slot:37+index,identity:identity(item)});
+            if(item&&!staysWithPlayer(item))result.push({slot:37+index,identity:identity(item)});
         }
         return result;
     };

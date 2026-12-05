@@ -1,3 +1,4 @@
+import {gameplayPlayers} from '../runtime/map_surveyor_identity.js';
 import {world,system,TextPrimitive,type Player} from '@minecraft/server';
 import {bankLabelViewers} from './bank_label_visibility.js';
 import type {EconomyPlatform} from './types.js';
@@ -64,9 +65,10 @@ export class BankBayLabelController {
       if(!shape){
         shape=new TextPrimitive(location,text);shape.useRotation=true;shape.rotation={x:0,y:slot.facing==='east'?270:90,z:0};
         shape.depthTest=true;shape.backfaceVisible=false;shape.textBackfaceVisible=false;shape.backgroundColorOverride={red:0,green:0,blue:0,alpha:0};
-        shape.color={red:1,green:1,blue:1,alpha:1};shape.scale=.55;shape.lineGapHeight=.1;shape.defaultVisibleToAll=false;
+        shape.scale=.55;shape.lineGapHeight=.1;shape.defaultVisibleToAll=false;
         world.primitiveShapesManager.addText(shape,dimension);this.storefrontShapes.set(binding.stallId,shape);
       }else if(changed)shape.setText(text);
+      shape.color=stall?{red:1,green:1,blue:.33,alpha:1}:{red:1,green:1,blue:1,alpha:1};
       shape.visibleTo=[...viewers];
     }
     this.generation=generation;
@@ -75,5 +77,5 @@ export class BankBayLabelController {
 let installed=false;
 export function installBankBayLabels(platform:EconomyPlatform):void {
   if(installed)return;installed=true;const controller=new BankBayLabelController();
-  system.runInterval(()=>{try{controller.refresh(platform,world.getAllPlayers());}catch(error){controller.clear();console.warn(`[Bank bay labels] ${String(error)}`);}},40);
+  system.runInterval(()=>{try{controller.refresh(platform,gameplayPlayers());}catch(error){controller.clear();console.warn(`[Bank bay labels] ${String(error)}`);}},40);
 }

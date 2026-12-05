@@ -1,3 +1,6 @@
+import {streakKillRewards,createInitialStreakState} from '../../src/core/streak_powers.js';
+import {PlayerPermissionLevel,world} from '@minecraft/server';
+import {configureTestStreak,testStreakTier,testPhoenixState,consumeTestPhoenix,clearTestStreak} from '../../src/gameplay/streak_test_mode.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {NativeCombatEffects,type RewardPlayer} from '../../src/runtime/combat_effects.js';
@@ -55,4 +58,38 @@ test('clock rollback cannot extend a five-second activation into a longer grant'
  const f=fixture(),record:CombatEffectRecord={key:'dash',id:'dash',owner:'owner',lifeSequence:1,status:'PENDING',kind:'ADRENALINE',createdAt:1000};
  assert.equal(f.port.prepare(record,999),undefined);assert.equal(f.writes.length,0);
  assert.equal(f.port.prepare(record,2000)!.execute(),'APPLIED');assert.deepEqual(f.effects.get('speed'),{amplifier:1,duration:80});
+});
+
+test('tiers 3, 5 and 7 apply their actual kill-effect recipe and read back hunger and duration',()=>{
+ for(const streak of [3,5,7]){
+  const f=fixture();
+  assert.equal(f.port.prepare({...f.record,streak,rewards:streakKillRewards(streak)!},1000)!.execute(),'APPLIED');
+  assert.equal(f.attributes.get('minecraft:player.hunger')!.currentValue,20);
+  assert.equal(f.attributes.get('minecraft:player.saturation')!.currentValue,20);
+  assert.deepEqual([...f.effects.entries()],streak===3?
+    [['speed',{amplifier:0,duration:100}]]:[['absorption',{amplifier:0,duration:600}]]);
+ }
+});
+test('default-off operator test overlay does not write a saved streak and spends its own test Phoenix once',()=>{
+ const f=fixture(),target=Object.assign(f.player,{name:'Tester'}),saved=createInitialStreakState('account');
+ const operator={id:'operator',name:'Op',isValid:true,playerPermissionLevel:PlayerPermissionLevel.Member};
+ try{
+  assert.throws(()=>configureTestStreak(operator as any,target as any,'enable',false),/operator/);
+  operator.playerPermissionLevel=PlayerPermissionLevel.Operator;
+  assert.throws(()=>configureTestStreak(operator as any,target as any,'7',true),/Enable/);
+  configureTestStreak(operator as any,target as any,'enable',false);
+  assert.throws(()=>configureTestStreak(operator as any,target as any,'7',false),/wilderness/);
+  configureTestStreak(operator as any,target as any,'7',true);
+  assert.equal(testPhoenixState(target as any,saved)?.phoenixAvailable,true);
+  consumeTestPhoenix(target as any);
+  assert.equal(testPhoenixState(target as any,saved)?.phoenixAvailable,false);
+  assert.throws(()=>consumeTestPhoenix(target as any),/unavailable/);
+  assert.equal(saved.currentStreak,0);
+  assert.equal(saved.slayerKillsTotal,0);
+  assert.equal(saved.phoenixAvailable,false);
+  configureTestStreak(operator as any,target as any,'0',true);
+  assert.equal(testStreakTier(target),undefined);
+  assert.equal(f.effects.get('absorption'),undefined);
+  configureTestStreak(operator as any,target as any,'disable',false);
+ }finally{clearTestStreak(target.id);world.setDynamicProperty('economy:streak_test_world',undefined);}
 });

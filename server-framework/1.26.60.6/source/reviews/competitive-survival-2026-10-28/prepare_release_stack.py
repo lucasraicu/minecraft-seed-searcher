@@ -1,4 +1,4 @@
-"""Prepare a separate, hash-bound 18-pack candidate. No server/world writes.
+"""Prepare a separate, hash-bound 16-pack candidate. No server/world writes.
 Historical selected packages and original publisher archives stay unchanged.
 """
 from pathlib import Path
@@ -8,6 +8,11 @@ ROOT=OUT.parents[1]
 BASE=ROOT.parent
 TARGET=OUT/'release-stack'
 SILENT_MOVEMENT='48e422e3-d218-5676-a842-ab941b8f5fae'
+EXCLUDED_SELECTED={
+ SILENT_MOVEMENT:('behavior_packs','Test-only prototype excluded from the candidate.'),
+ '657087d5-3a90-4ea6-b7dc-10ae07e31ce5':('behavior_packs','Dynamic Lighting removed from the Central Town release.'),
+ 'f94c7e73-0928-4acf-904f-70920c796729':('resource_packs','Dynamic Lighting removed from the Central Town release.'),
+}
 # World resource stack in declared priority order. Keep the three UI packs
 # together; the remaining entries preserve their prior relative order.
 RESOURCE_PACK_ORDER=(
@@ -20,7 +25,6 @@ RESOURCE_PACK_ORDER=(
  'b17af4d5-486d-480e-8d1f-f864c9a33a20',  # Gravestones
  'c99fc491-08bc-4c78-9fd3-378352949a2c',  # Land Claim
  'd4a9f04d-9f14-4b2c-a2a1-c7e612381c33',  # Brewing Potion Guide
- 'f94c7e73-0928-4acf-904f-70920c796729',  # Dynamic Lightning
 )
 def sha(data):return hashlib.sha256(data).hexdigest()
 def main():
@@ -54,6 +58,7 @@ if(result.outputFiles.length!==1||!Buffer.from(result.outputFiles[0].contents).e
      assert uid not in packs
      excluded[uid]={'uuid':uid,'name':manifest['header']['name'],'reason':'Publisher Realms/World voice alternative is outside the established dedicated-server selection; retain the selected dedicated VCMC server pack instead.'};continue
     assert uid in packs,'Candidate would add an unreviewed pack UUID: '+uid
+    if uid in EXCLUDED_SELECTED:continue
     prefix=name[:-len('manifest.json')];files={entry[len(prefix):]:z.read(entry) for entry in z.namelist() if entry.startswith(prefix) and not entry.endswith('/')}
     assert all(not Path(entry).is_absolute() and '..' not in Path(entry).parts for entry in files)
     packs[uid]={'category':packs[uid]['category'],'files':files}
@@ -65,16 +70,23 @@ if(result.outputFiles.length!==1||!Buffer.from(result.outputFiles[0].contents).e
   if path.is_file() and '__pycache__' not in path.parts:
    inputs[str(path.relative_to(BASE))]=sha(path.read_bytes());packs[uid]['files'][str(path.relative_to(voice))]=path.read_bytes()
  assert len(packs)==19 and set(packs)=={row['uuid'] for row in baseline['packs']}
- prototype=packs.pop(SILENT_MOVEMENT)
- assert prototype['category']=='behavior_packs'
- excluded[SILENT_MOVEMENT]={'uuid':SILENT_MOVEMENT,'name':compat.parse_jsonc(prototype['files']['manifest.json'])['header']['name'],'reason':'Test-only prototype excluded from the device candidate.'}
- previous=TARGET/'behavior_packs'/('pack_'+SILENT_MOVEMENT)
- if previous.exists():
-  assert not previous.is_symlink() and all(not path.is_symlink() for path in previous.rglob('*'))
-  assert {str(path.relative_to(previous)):path.read_bytes() for path in previous.rglob('*') if path.is_file()}==prototype['files'],'Unexpected local changes in staged prototype'
-  shutil.rmtree(previous)
+ output=OUT/'RELEASE_STACK.json'
+ previously_staged={row['uuid']:row for row in json.loads(output.read_text())['packs']} if output.is_file() else {}
+ for uid,(category,reason) in EXCLUDED_SELECTED.items():
+  item=packs.pop(uid)
+  assert item['category']==category
+  excluded[uid]={'uuid':uid,'name':compat.parse_jsonc(item['files']['manifest.json'])['header']['name'],'reason':reason}
+  previous=TARGET/category/('pack_'+uid)
+  if previous.is_symlink() or previous.exists():
+   assert previous.is_dir() and not any(path.is_symlink() for path in (TARGET,previous.parent,previous))
+   assert all(not path.is_symlink() for path in previous.rglob('*'))
+   known=previously_staged.get(uid)
+   expected=known['hashes'] if known and known['folder']==str(previous.relative_to(BASE)) else {name:sha(data) for name,data in item['files'].items()}
+   actual={str(path.relative_to(previous)):sha(path.read_bytes()) for path in previous.rglob('*') if path.is_file()}
+   assert actual==expected,'Unexpected local changes in excluded staged pack '+uid
+   shutil.rmtree(previous)
  resources={uid for uid,item in packs.items() if item['category']=='resource_packs'}
- assert len(packs)==18 and resources==set(RESOURCE_PACK_ORDER) and len(RESOURCE_PACK_ORDER)==len(resources)
+ assert len(packs)==16 and resources==set(RESOURCE_PACK_ORDER) and len(RESOURCE_PACK_ORDER)==len(resources)
  rows=[]
  for uid in [*sorted(set(packs)-resources),*RESOURCE_PACK_ORDER]:
   item=packs[uid]
@@ -88,5 +100,5 @@ if(result.outputFiles.length!==1||!Buffer.from(result.outputFiles[0].contents).e
  for category in ('behavior_packs','resource_packs'):
   expected={'pack_'+row['uuid'] for row in rows if row['category']==category}
   assert {path.name for path in (TARGET/category).iterdir() if path.is_dir()}==expected,'Unexpected directory in packaged release stack'
- output=OUT/'RELEASE_STACK.json';output.write_text(json.dumps({'version':1,'target':'1.26.60.6','status':'CANDIDATE_NOT_DEPLOYED','clientQualified':False,'inputs':inputs,'excludedArchivePacks':list(excluded.values()),'packs':rows},indent=2)+'\n');print(json.dumps({'packs':len(rows),'manifest':str(output),'sha256':sha(output.read_bytes()),'liveWorldModified':False}))
+ output.write_text(json.dumps({'version':1,'target':'1.26.60.6','status':'CANDIDATE_NOT_DEPLOYED','clientQualified':False,'inputs':inputs,'excludedArchivePacks':list(excluded.values()),'packs':rows},indent=2)+'\n');print(json.dumps({'packs':len(rows),'manifest':str(output),'sha256':sha(output.read_bytes()),'liveWorldModified':False}))
 if __name__=='__main__':main()

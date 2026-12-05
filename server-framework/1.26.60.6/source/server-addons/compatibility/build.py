@@ -25,6 +25,10 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 FIXED_ZIP_DATETIME = (2026, 1, 1, 0, 0, 0)
 DEFAULT_LOCK_FILE = "server-addons/economy/config/compatibility-lock.json"
 DEFAULT_VENDOR_DIR = "server-addons/compatibility/vendor"
+ADVANCEMENTS_ASSET_OVERLAYS = (
+    "items/advancements_book.json",
+    "loot_tables/blocks/advancement_lectern.json",
+)
 PROVENANCE_MANIFEST_FILENAME = "delta-provenance-manifest.json"
 
 
@@ -311,12 +315,12 @@ def inspect_vendor_overlays(vendor_dir: str) -> Dict[str, dict]:
                     pass
                 elif rel_p.startswith("scripts/"):
                     pass
-                elif vendor_name == "advancements" and rel_p == "items/advancements_book.json":
-                    pass  # Dedicated book touch affordance; no broader asset overlay permission.
+                elif vendor_name == "advancements" and rel_p in ADVANCEMENTS_ASSET_OVERLAYS:
+                    pass
                 else:
                     raise UnsupportedOverlayError(
                         f"Vendor overlay '{vendor_name}' contains unsupported file '{rel_p}'. "
-                        "Only 'manifest.json', files under 'scripts/', and the advancements book item are permitted."
+                        "Only 'manifest.json', files under 'scripts/', and the approved Advancements assets are permitted."
                     )
 
                 with open(full_p, "rb") as fp:
@@ -430,16 +434,16 @@ def overlay_archive_data(
         validate_path_safety(v_rel)
         if v_rel == "manifest.json" or v_rel.startswith("scripts/"):
             pass
-        elif v_rel == "items/advancements_book.json":
+        elif v_rel in ADVANCEMENTS_ASSET_OVERLAYS:
             if vendor_name is not None and vendor_name != "advancements":
                 raise UnsupportedOverlayError(
                     f"Vendor overlay '{vendor_name}' contains unsupported file '{v_rel}'. "
-                    "Item overlays are only supported for 'advancements'."
+                    "These asset overlays are only supported for 'advancements'."
                 )
         else:
             raise UnsupportedOverlayError(
                 f"Vendor overlay contains unsupported file '{v_rel}'. "
-                "Only 'manifest.json', files under 'scripts/', and the advancements book item are permitted."
+                "Only 'manifest.json', files under 'scripts/', and the approved Advancements assets are permitted."
             )
 
     with zipfile.ZipFile(orig_path, "r") as zf:
@@ -525,11 +529,10 @@ def overlay_archive_data(
                 layout_type = "direct-pack"
 
             scripts_prefix = bp_prefix + "scripts/"
-            target_book_entry = (
-                bp_prefix + "items/advancements_book.json"
-                if "items/advancements_book.json" in vendor_overlay.get("files", {})
-                else None
-            )
+            target_assets = {
+                bp_prefix + relative: relative for relative in ADVANCEMENTS_ASSET_OVERLAYS
+                if relative in vendor_overlay.get("files", {})
+            }
 
             # Read all original entries
             replaced_scripts: List[str] = []
@@ -555,8 +558,8 @@ def overlay_archive_data(
                             unrelated_bytes += len(raw)
                         continue
 
-                if target_book_entry is not None and name == target_book_entry:
-                    replaced_items.append("items/advancements_book.json")
+                if name in target_assets:
+                    replaced_items.append(target_assets[name])
                     continue
 
                 raw = zf.read(name)
@@ -580,12 +583,10 @@ def overlay_archive_data(
 
             # Insert vendor non-script item overlay (advancements book)
             added_items: List[str] = []
-            if "items/advancements_book.json" in vendor_overlay.get("files", {}):
-                v_data = vendor_overlay["files"]["items/advancements_book.json"]
-                target_entry_name = bp_prefix + "items/advancements_book.json"
-                output_entries[target_entry_name] = v_data
-                if "items/advancements_book.json" not in replaced_items:
-                    added_items.append("items/advancements_book.json")
+            for name, relative in target_assets.items():
+                output_entries[name] = vendor_overlay["files"][relative]
+                if relative not in replaced_items:
+                    added_items.append(relative)
 
             delta_info = {
                 "layout": layout_type,
@@ -622,11 +623,10 @@ def overlay_archive_data(
                     n_bp_prefix = ""
 
                 n_scripts_prefix = n_bp_prefix + "scripts/"
-                n_target_book_entry = (
-                    n_bp_prefix + "items/advancements_book.json"
-                    if "items/advancements_book.json" in vendor_overlay.get("files", {})
-                    else None
-                )
+                target_assets = {
+                    n_bp_prefix + relative: relative for relative in ADVANCEMENTS_ASSET_OVERLAYS
+                    if relative in vendor_overlay.get("files", {})
+                }
 
                 nested_output_entries: Dict[str, bytes] = {}
                 replaced_scripts = []
@@ -652,8 +652,8 @@ def overlay_archive_data(
                                 n_unrelated_bytes += len(raw)
                             continue
 
-                    if n_target_book_entry is not None and name == n_target_book_entry:
-                        replaced_items.append("items/advancements_book.json")
+                    if name in target_assets:
+                        replaced_items.append(target_assets[name])
                         continue
 
                     raw = nzf.read(name)
@@ -677,12 +677,10 @@ def overlay_archive_data(
 
                 # Overlaid non-script item overlay (advancements book)
                 added_items = []
-                if "items/advancements_book.json" in vendor_overlay.get("files", {}):
-                    v_data = vendor_overlay["files"]["items/advancements_book.json"]
-                    target_entry_name = n_bp_prefix + "items/advancements_book.json"
-                    nested_output_entries[target_entry_name] = v_data
-                    if "items/advancements_book.json" not in replaced_items:
-                        added_items.append("items/advancements_book.json")
+                for name, relative in target_assets.items():
+                    nested_output_entries[name] = vendor_overlay["files"][relative]
+                    if relative not in replaced_items:
+                        added_items.append(relative)
 
                 new_nested_zip_bytes = write_deterministic_zip_bytes(nested_output_entries)
 

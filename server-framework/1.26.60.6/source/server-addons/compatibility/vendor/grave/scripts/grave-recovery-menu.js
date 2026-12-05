@@ -1,7 +1,7 @@
 import { system } from '@minecraft/server';
 import { afterMenuInventoryChange } from './menu-inventory.js';
 import { observeGrave, recoverGrave, discardGraveContents } from './grave-recovery.js';
-import { buildConfirm, buildMenu, itemLabel, paginate, tone } from './menu-style.js';
+import { buildConfirmForm, buildMenu, itemLabel, paginate, tone } from './menu-style.js';
 
 const busy = new Set();
 function preview(observations) {
@@ -32,6 +32,8 @@ async function showContents(player, observations) {
     }
 }
 
+const RECOVER_TEXT = "Collect puts them in your inventory. Anything that doesn't fit stays safe here.";
+
 export async function openGraveRecovery(player, block, graves, hooks) {
     if (busy.has(player.id)) return;
     busy.add(player.id);
@@ -51,7 +53,7 @@ export async function openGraveRecovery(player, block, graves, hooks) {
         for (let step = 0; step < 100 && choice === undefined; step++) {
             const { form, ids } = buildMenu({ area: 'Gravestone', screen: 'Recover', exit: 'close',
                 body: [count ? `${tone('value', `${count} items`)} in ${stacks} ${stacks === 1 ? 'stack' : 'stacks'}.` : 'This gravestone is empty.',
-                    "Collect puts them in your inventory. Anything that doesn't fit stays safe here."],
+                    RECOVER_TEXT],
                 buttons: [
                     { id: 'collect', label: 'Collect items', role: 'primary' },
                     { id: 'view', label: `View contents (${stacks})` },
@@ -64,12 +66,13 @@ export async function openGraveRecovery(player, block, graves, hooks) {
                 valid();
                 const listed = rows(observations), shown = listed.slice(0, 5);
                 if (listed.length > shown.length) shown.push(tone('muted', `…and ${listed.length - shown.length} more (see View contents)`));
-                const confirm = await buildConfirm({ area: 'Gravestone', screen: 'Discard items', destructive: true,
+                const dialog = buildConfirmForm({ area: 'Gravestone', screen: 'Discard items', destructive: true,
                     lines: [`Permanently delete ${tone('value', `${count} items`)} and remove this gravestone?`, ...shown, tone('error', 'This cannot be undone.')],
-                    confirmLabel: `Discard ${count} items`, cancelLabel: 'Keep my gravestone' }).show(player);
+                    confirmLabel: `Discard ${count} items`, cancelLabel: 'Keep my gravestone' });
+                const confirm = await dialog.form.show(player);
                 if (confirm.canceled) return;
                 // "Keep my gravestone" goes back to the recovery screen to review contents.
-                if (confirm.selection !== 0) { valid(); continue; }
+                if (confirm.selection !== dialog.confirmIndex) { valid(); continue; }
             }
             choice = id ?? 'exit';
         }
@@ -81,12 +84,18 @@ export async function openGraveRecovery(player, block, graves, hooks) {
         if (response.selection === 1) {
             // Confirmed in the loop above; recheck against the original snapshot below.
             // Validate ALL observations before the first irreversible deletion.
+            const liveSnapshots = [];
             for (let i=0; i<graves.length; i++) {
                 const fresh=observeGrave(graves[i],player), original=observations[i];
                 if (fresh.revision !== original.revision || preview([fresh]) !== preview([original]))
                     throw Error('Grave contents changed. Review the new contents before discarding');
+                liveSnapshots.push(fresh);
             }
+            const discarded = itemCount(liveSnapshots);
             for (let i=0; i<graves.length; i++) discardGraveContents(graves[i],player,observations[i]);
+            player.sendMessage(discarded
+                ? `§eDiscarded ${discarded} item${discarded === 1 ? '' : 's'} from your grave.`
+                : '§aEmpty gravestone cleared.');
         } else if (response.selection === 0) {
             await afterMenuInventoryChange(player, callback => system.runTimeout(callback, 1), () => {
                 valid();
@@ -101,8 +110,14 @@ export async function openGraveRecovery(player, block, graves, hooks) {
                         hooks.retrieved(graves[i],result.transferred,slots);
                     }
                 }
-                player.sendMessage(transferred ? `§aRecovered ${transferred} items. Remaining items stay in your grave.` :
-                    '§eYour inventory has no space for these items. Your grave keeps them safely.');
+                const remainingCount = itemCount(valid());
+                if (!transferred) {
+                    player.sendMessage('§eYour inventory has no space for these items. Your grave keeps them safely.');
+                } else if (remainingCount > 0) {
+                    player.sendMessage(`§aRecovered ${transferred} item${transferred === 1 ? '' : 's'}. Remaining ${remainingCount} stay in your grave.`);
+                } else {
+                    player.sendMessage(`§aRecovered ${transferred} item${transferred === 1 ? '' : 's'}. Gravestone is now empty.`);
+                }
             });
         } else return;
         const remaining=valid();

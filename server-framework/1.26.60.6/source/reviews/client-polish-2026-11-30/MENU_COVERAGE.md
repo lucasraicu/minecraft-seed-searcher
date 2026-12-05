@@ -1,5 +1,13 @@
 # Shared menu helper coverage (review finding #7)
 
+## Current status (stock Bedrock follow-up)
+
+- **Stock-only mode:** Economy runs in **stock Bedrock mode** (`customUiEnabled() === false` in `economy/src/gameplay/ui/menu.ts`; custom JSON-UI overlays are retired from `economy_rp/ui/`). Shared helpers (`showMenu`, `buildMenu`, `showConfirm`, `buildConfirm`) emit standard Bedrock stock `ActionFormData` and `MessageFormData`. `ModalFormData` remains native by design for input controls ([STYLE.md](STYLE.md)). The coexistence probe in [ui-spike/README.md](ui-spike/README.md) is **historical and retained for the prior custom-UI build only**.
+- **Teller shared-helper follow-up:** In `economy/src/gameplay/teller_ui.ts`, `showMessage` now builds its two-choice notice (`Back to Teller` vs `Close`) through `buildConfirm`, while close-only notices remain on single-button `showMenu`. All selected player-facing routes pass `menu_coverage_test.py` (`test_all_selected_player_routes_use_the_shared_action_and_confirm_helpers`) with **zero** player-facing direct `ActionFormData`/`MessageFormData` constructors and no new exception.
+- **Current inventory.** The stock source has 126 shared-helper call sites, 61 direct action or message constructors on operator/setup and unselected legacy paths, and 54 native input forms. The exact device stack and physical rendering qualify separately. [Source inventory](menu_coverage.json)
+
+---
+
 **Correction to the A5 report.** A5 was reported done, but its check that every
 in-scope menu goes through the shared helper was never run. The style guard in
 `menu_test.ts` only checks colours and wording. This inventory is that check.

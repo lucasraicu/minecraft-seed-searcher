@@ -1,3 +1,4 @@
+import {staffFundingLines} from './treasury_funding_status.js';
 import {feeWeek,FEE_SOURCES,readWeeklyFees} from '../core/weekly_fees.js';
 import {PlayerPermissionLevel,type Player} from '@minecraft/server';
 import {ActionFormData,ModalFormData,MessageFormData} from '@minecraft/server-ui';
@@ -17,7 +18,9 @@ export async function openStaffReserveSetup(player:Player,platform:EconomyPlatfo
     const holds=platform.engine.getLedger().publicHolds;
     const weeks=[...holds.keys()].filter(k=>k.startsWith('weekly:fees:')).map(k=>k.slice(12)).sort().reverse();
     const menu=await new ActionFormData().title('Staff Diamond Reserve').body(
-      `${config?`Registered chest: ${config.x}, ${config.y}, ${config.z}.`:'No staff chest registered.'}\nBelow 1,000 free Treasury coins, transfer real diamonds toward 5,000 coins. Up to 500 diamonds per operation. Customer storage and reserved rewards are separate.\nRegister empty, then stock ordinary diamonds through the chest. Refill pauses during maintenance.`)
+      [config?`Registered chest: ${config.x}, ${config.y}, ${config.z}.`:'No staff chest registered.',
+        ...staffFundingLines(state!,Date.now()),
+        'Register empty, then stock ordinary diamonds. Refill pauses during maintenance.'].join('\n'))
       .button(config?'Inspect registered chest':'Register empty staff chest').button('Choose another staff point').button('Back').button('Weekly fee totals').show(player);guard();
     if(menu.canceled||menu.selection===undefined||menu.selection===2)return;
     if(menu.selection===3){

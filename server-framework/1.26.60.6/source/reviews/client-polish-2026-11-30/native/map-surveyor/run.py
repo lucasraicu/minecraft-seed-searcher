@@ -15,6 +15,43 @@ harness = module('surveyor_harness', SOURCE / 'server-addons/economy/tools/bedro
 economy = SOURCE / 'server-addons/economy'
 
 
+
+def check_changed_release_stack(stack, base, candidate):
+    if stack['target'] != '1.26.60.6' or stack['status'] != 'CANDIDATE_NOT_DEPLOYED' or len(stack['packs']) != 18:
+        raise ValueError('Changed tiles require a freshly prepared 18-pack stack')
+    for name, sha in stack['inputs'].items():
+        path = (base/name).resolve()
+        if Path(name).is_absolute() or not path.is_relative_to(base.resolve()) or not path.is_file() or digest(path) != sha:
+            raise ValueError('Changed-tile release stack input changed: '+name)
+    for directory, category in [('economy_bp','behavior_packs'),('economy_rp','resource_packs')]:
+        manifest = candidate/directory/'manifest.json'
+        header = json.loads(manifest.read_text())['header']
+        row, = [row for row in stack['packs'] if row['uuid'] == header['uuid'] and row['category'] == category]
+        if row['version'] != header['version'] or row['hashes'].get('manifest.json') != digest(manifest):
+            raise ValueError('Rebuild the changed-tile stack from the current '+directory)
+        if directory == 'economy_bp' and row['hashes'].get('scripts/main.js') != digest(candidate/directory/'scripts/main.js'):
+            raise ValueError('Rebuild the changed-tile stack from the current compiled Economy entry')
+
+
+def refresh_changed_pack_versions(folder, packs):
+    # Keep the exact stopped world's pack order and its one existing probe.
+    probe = json.loads((folder/'behavior_packs/economy_probe/manifest.json').read_text())['header']
+    world = folder/'worlds/Bedrock level'
+    for category, filename in [('behavior_packs','world_behavior_packs.json'),('resource_packs','world_resource_packs.json')]:
+        path = world/filename
+        loaded = json.loads(path.read_text())
+        expected = [row for row in packs if row['category'] == category]
+        uuids = ([probe['uuid']] if category == 'behavior_packs' else []) + [row['uuid'] for row in expected]
+        if [row['pack_id'] for row in loaded] != uuids or len(uuids) != len(set(uuids)):
+            raise ValueError('Unexpected stopped-world pack order or UUIDs: '+filename)
+        if category == 'behavior_packs' and loaded[0]['version'] != probe['version']:
+            raise ValueError('Stopped-world probe version changed')
+        versions = {row['uuid']: row['version'] for row in expected}
+        updated = [dict(row, version=versions[row['pack_id']]) if row['pack_id'] in versions else row for row in loaded]
+        if updated != loaded:
+            path.write_text(json.dumps(updated))
+
+
 def run(capture_file, zoom=None, terrain=None, candidate=None, partial=None, changed=None, terrain_seed=None):
     if terrain_seed is not None and (zoom!='coverage' or capture_file or candidate or partial or changed):
         raise ValueError('A real-terrain seed applies only to a fresh single-tile coverage run')
@@ -39,6 +76,7 @@ def run(capture_file, zoom=None, terrain=None, candidate=None, partial=None, cha
         backup.verify_backup(seed)
     proof=None
     if changed:
+        check_changed_release_stack(stack, SOURCE.parent, candidate)
         # Seed: the stopped, independently audited fully mounted wall (attempt 156 pair).
         source=json.loads(changed.read_text())
         seed=Path(source['pairedBackupPath']).resolve()
@@ -76,6 +114,8 @@ def run(capture_file, zoom=None, terrain=None, candidate=None, partial=None, cha
                         stage_full_pack(row,SOURCE.parent/row['folder'],staged,candidate,proof,'changed_tiles_fixture.js' if changed else 'full_wall_fixture.js')
                         shutil.rmtree(dest)
                         shutil.copytree(staged,dest)
+                if changed:
+                    refresh_changed_pack_versions(folder, stack['packs'])
             return
         probe_manifest=folder/'behavior_packs/economy_probe/manifest.json'
         manifest=json.loads(probe_manifest.read_text())

@@ -1,5 +1,6 @@
 import { describe, it, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
+import {FormCancelationReason} from './mock_minecraft.js';
 import {
   world,
   system,
@@ -46,11 +47,39 @@ function setupDynamicProperties(): void {
   (ItemStack.prototype as any).getDynamicProperty = function (key: string) {
     return this._dynamicProperties ? this._dynamicProperties[key] : undefined;
   };
+  (ItemStack.prototype as any).getDynamicPropertyIds = function () {
+    return this._dynamicProperties ? Object.keys(this._dynamicProperties) : [];
+  };
+  (ItemStack.prototype as any).setLore = function (lines: string[]) {
+    this._lore = [...lines];
+  };
+  (ItemStack.prototype as any).getLore = function () {
+    return this._lore ? [...this._lore] : [];
+  };
+  (ItemStack.prototype as any).getCanDestroy = () => [];
+  (ItemStack.prototype as any).getCanPlaceOn = () => [];
+  (ItemStack.prototype as any).getTags = () => [];
+  (ItemStack.prototype as any).clone = function () {
+    const copy = new ItemStack(this.typeId, this.amount) as any;
+    copy.nameTag = this.nameTag;
+    copy.lockMode = this.lockMode;
+    copy.keepOnDeath = this.keepOnDeath;
+    if (this._lore) copy._lore = [...this._lore];
+    if (this._dynamicProperties) copy._dynamicProperties = { ...this._dynamicProperties };
+    return copy;
+  };
 }
 
 function cleanupDynamicProperties(): void {
   delete (ItemStack.prototype as any).setDynamicProperty;
   delete (ItemStack.prototype as any).getDynamicProperty;
+  delete (ItemStack.prototype as any).getDynamicPropertyIds;
+  delete (ItemStack.prototype as any).setLore;
+  delete (ItemStack.prototype as any).getLore;
+  delete (ItemStack.prototype as any).getCanDestroy;
+  delete (ItemStack.prototype as any).getCanPlaceOn;
+  delete (ItemStack.prototype as any).getTags;
+  delete (ItemStack.prototype as any).clone;
 }
 
 beforeEach(() => {
@@ -139,9 +168,21 @@ describe('Hunt Issuance & Delivery Gateway Integration', () => {
     const coins=f.engine.getAccount(f.hunterAccount)!.coins;let calls=0;
     ActionFormData.prototype.show=async function(){
       calls++;
-      if(calls===1)return {canceled:false,selection:this.buttons.findIndex(b=>b.text==='My trophies')};
-      if(calls===2){assert.equal(this.titleText,'My bounty trophies');return {canceled:false,selection:0};}
-      return {canceled:true};
+      if(calls===1){assert.equal(this.titleText,'Bounties');return {canceled:false,selection:this.buttons.findIndex(b=>b.text==='My trophies')};}
+      if(calls===2){
+        assert.equal(this.titleText,'Bounties · My bounty trophies');
+        assert.match(this.buttons[0].text,/^acc_outlaw\n.*Held for review/);
+        assert.doesNotMatch(this.buttons[0].text,/\bHELD\b/);
+        return {canceled:false,selection:0};
+      }
+      assert.equal(this.titleText,'Bounty trophy · acc_outlaw');
+      assert.match(this.bodyText??'',/Status: Held for review/);
+      assert.match(this.bodyText??'',/Hunter: acc_hunter1/);
+      assert.match(this.bodyText??'',/Target streak: 7/);
+      assert.match(this.bodyText??'',/Recorded date: 2026-10-26 UTC/);
+      assert.match(this.bodyText??'',new RegExp(`Receipt: ${record.receiptId}`));
+      assert.deepEqual(this.buttons.map(b=>b.text.split('\n')[0]),['Check saved delivery','Back']);
+      return {canceled:false,selection:0};
     };
     await handleFinancialCommand(f.hunterPlayer as any,'!bounty');
     assert.equal(calls,3);assert.equal(trophies.records(f.hunterAccount)[0].status,'DELIVERED');assert.equal(writes,1);
@@ -150,7 +191,184 @@ describe('Hunt Issuance & Delivery Gateway Integration', () => {
     assert.equal(SessionManager.isBusy(f.hunterPlayer as any),false);
   });
 
-  it('Hall of Fame opens from the board, includes offline inductions and paginates without paying again',async()=>{
+  it('!trophies enforces owner isolation, claims PENDING via deferred write, renders read-only DELIVERED, and never reissues held/canceled/stale',async()=>{
+    const f=fixture();
+    const pendingKey='trophy:own-pending',heldMissingKey='trophy:own-held-missing',intentKey='trophy:own-intent',otherKey='trophy:other-owner';
+    f.installed.gateway.transact({issuer:'trophy_owner_fixture',sequence:1,body:{},now:T},draft=>{
+      queueTrophy(draft,{key:pendingKey,poster:f.hunterAccount,target:f.outlawAccount,hunter:f.hunterAccount,streak:5,timestamp:T});
+      queueTrophy(draft,{key:heldMissingKey,poster:f.hunterAccount,target:f.outlawAccount,hunter:f.hunterAccount,streak:6,timestamp:T-1000});
+      queueTrophy(draft,{key:intentKey,poster:f.hunterAccount,target:f.outlawAccount,hunter:f.hunterAccount,streak:8,timestamp:T-2000});
+      queueTrophy(draft,{key:otherKey,poster:f.outlawAccount,target:f.hunterAccount,hunter:f.outlawAccount,streak:9,timestamp:T});
+      return {queued:true};
+    });
+    const trophies=new CombatTrophies(f.installed.gateway);
+    const heldMissingRecord=trophies.records(f.hunterAccount).find(r=>r.key===heldMissingKey)!;
+    const missingHead:any={typeId:'minecraft:player_head',amount:1,nameTag:'Lost Head',getLore:()=>[`§8Trophy receipt: ${heldMissingRecord.receiptId}`],getComponent:()=>undefined,
+      getDynamicPropertyIds:()=>[],getCanDestroy:()=>[],getCanPlaceOn:()=>[],getTags:()=>[],lockMode:'none',keepOnDeath:false};
+    let heldWrites=0;
+    assert.equal(trophies.claim(f.hunterAccount,heldMissingKey,{manifest:itemIdentity(missingHead),hasCapacity:true,deliver:()=>{heldWrites++;return 'AMBIGUOUS';}},T),'HELD');
+    // Put an INTENT record directly in gateway to test INTENT non-reissue path
+    f.installed.gateway.transact({issuer:'trophy_intent_fixture',sequence:1,body:{},now:T},draft=>{
+      const r=draft.data<any>(intentKey)!;
+      draft.state(intentKey,{...r,status:'INTENT',manifest:'expected-manifest-missing'});
+      return {ok:true};
+    });
+
+    // 1. Direct !trophies Close exits command without opening Bounties board, and shows only owner's trophies
+    const directScreens:string[]=[];
+    let step=0;
+    ActionFormData.prototype.show=async function(){
+      step++;
+      directScreens.push(this.titleText??'');
+      if(step===1){
+        assert.equal(this.titleText,'Bounties · My bounty trophies');
+        assert.equal(this.buttons.at(-1)?.text,'Close');
+        assert.equal(this.buttons.length,4); // 3 owner rows + Close (never otherKey)
+        assert.match(this.buttons[0].text,/^acc_outlaw\n.*Ready to collect/);
+        assert.doesNotMatch(this.buttons[0].text,/\bPENDING\b/);
+        assert.match(this.buttons[1].text,/^acc_outlaw\n.*Held for review/);
+        assert.doesNotMatch(this.buttons[1].text,/\b(HELD|INTENT)\b/);
+        return {canceled:false,selection:0};
+      }
+      if(step===2){
+        assert.equal(this.titleText,'Bounty trophy · acc_outlaw');
+        assert.deepEqual(this.buttons.map(b=>b.text.split('\n')[0]),['Collect trophy','Back']);
+        return {canceled:false,selection:1}; // Back returns to trophy list
+      }
+      assert.equal(this.titleText,'Bounties · My bounty trophies');
+      assert.equal(this.buttons.at(-1)?.text,'Close');
+      return {canceled:false,selection:this.buttons.length-1}; // Close
+    };
+    assert.equal(await handleFinancialCommand(f.hunterPlayer as any,'!trophies'),true);
+    assert.deepEqual(directScreens,['Bounties · My bounty trophies','Bounty trophy · acc_outlaw','Bounties · My bounty trophies']);
+    assert.equal(trophies.records(f.hunterAccount).find(r=>r.key===pendingKey)?.status,'PENDING');
+    assert.equal(SessionManager.isBusy(f.hunterPlayer as any),false);
+
+    // 2. Board -> My trophies -> list Back returns to Bounties board; native X exits without returning to board
+    const boardScreens:string[]=[];
+    step=0;
+    ActionFormData.prototype.show=async function(){
+      step++;
+      boardScreens.push(this.titleText??'');
+      if(step===1)return {canceled:false,selection:this.buttons.findIndex(b=>b.text==='My trophies')};
+      if(step===2){
+        assert.equal(this.buttons.at(-1)?.text,'Back');
+        return {canceled:false,selection:this.buttons.length-1}; // Back -> board
+      }
+      if(step===3)return {canceled:false,selection:this.buttons.findIndex(b=>b.text==='My trophies')};
+      return {canceled:true,cancelationReason:FormCancelationReason.UserClosed};
+    };
+    assert.equal(await handleFinancialCommand(f.hunterPlayer as any,'!bounty'),true);
+    assert.deepEqual(boardScreens,['Bounties','Bounties · My bounty trophies','Bounties','Bounties · My bounty trophies']);
+    assert.equal(SessionManager.isBusy(f.hunterPlayer as any),false);
+
+    // 3. Direct !trophies claims PENDING trophy through prepareTrophy + CombatTrophies inside changeMenuInventory
+    const coinsBefore=f.engine.getAccount(f.hunterAccount)!.coins;
+    step=0;
+    ActionFormData.prototype.show=async function(){
+      step++;
+      if(step===1)return {canceled:false,selection:0}; // PENDING row
+      assert.equal(this.titleText,'Bounty trophy · acc_outlaw');
+      return {canceled:false,selection:0}; // Collect trophy
+    };
+    assert.equal(await handleFinancialCommand(f.hunterPlayer as any,'!trophies'),true);
+    assert.equal(trophies.records(f.hunterAccount).find(r=>r.key===pendingKey)?.status,'DELIVERED');
+    assert.equal(trophies.records(f.outlawAccount)[0].status,'PENDING');
+    assert.equal(f.engine.getAccount(f.hunterAccount)!.coins,coinsBefore);
+    const deliveredHead:any=f.hunterPlayer.inventoryItems[1];
+    assert.equal(deliveredHead?.typeId,'minecraft:player_head');
+    assert.ok(deliveredHead.getLore().some((l:string)=>l.includes('Trophy receipt: T-1')));
+    assert.ok(f.hunterPlayer.messagesSent.some(m=>m.includes('trophy was delivered')));
+    assert.equal(SessionManager.isBusy(f.hunterPlayer as any),false);
+
+    // 4. Re-open !trophies -> DELIVERED row is read-only (no Collect/Check button) & missing HELD/INTENT never reissue
+    for(const checkIdx of [0,1] as const){
+      step=0;
+      ActionFormData.prototype.show=async function(){
+        step++;
+        if(step===1){
+          if(checkIdx===0){
+            // First verify DELIVERED row (last row) is read-only, Back returns to list, then select HELD/INTENT
+            return {canceled:false,selection:2};
+          }
+          return {canceled:false,selection:1};
+        }
+        if(checkIdx===0&&step===2){
+          assert.match(this.bodyText??'',/Status: Collected/);
+          assert.match(this.bodyText??'',/No replacement item is issued/);
+          assert.deepEqual(this.buttons.map(b=>b.text),['Back']);
+          return {canceled:false,selection:0};
+        }
+        if(checkIdx===0&&step===3)return {canceled:false,selection:0}; // first uncertain row
+        assert.deepEqual(this.buttons.map(b=>b.text.split('\n')[0]),['Check saved delivery','Back']);
+        return {canceled:false,selection:0};
+      };
+      assert.equal(await handleFinancialCommand(f.hunterPlayer as any,'!trophies'),true);
+    }
+    assert.equal(heldWrites,1);
+    assert.equal(trophies.records(f.hunterAccount).find(r=>r.key===heldMissingKey)?.status,'HELD');
+    assert.equal(trophies.records(f.hunterAccount).find(r=>r.key===intentKey)?.status,'INTENT');
+    assert.equal(f.hunterPlayer.inventoryItems.filter(x=>x?.typeId==='minecraft:player_head').length,1);
+    assert.equal(SessionManager.isBusy(f.hunterPlayer as any),false);
+  });
+
+  it('!trophies deferred write rejects stale status/receipt and lost access/proximity without writing inventory',async()=>{
+    const originalRunTimeout=system.runTimeout;
+    try{
+      for(const reason of ['stale_status','stale_receipt','lost_card','left_service'] as const){
+        resetFinancialGameplayForTesting();
+        Date.now=()=>T;
+        system.runTimeout=originalRunTimeout;
+        const f=fixture();
+        const key='trophy:guard';
+        f.installed.gateway.transact({issuer:'trophy_guard_fixture',sequence:1,body:{},now:T},draft=>{
+          queueTrophy(draft,{key,poster:f.hunterAccount,target:f.outlawAccount,hunter:f.hunterAccount,streak:5,timestamp:T});
+          return {queued:true};
+        });
+        let atService=true,step=0,mutatedDeferred=false;
+        if(reason==='stale_receipt'){
+          system.runTimeout=(fn:Function,ticks:number)=>originalRunTimeout(()=>{
+            if(!mutatedDeferred){
+              mutatedDeferred=true;
+              f.installed.gateway.transact({issuer:'concurrent_replace',sequence:1,body:{},now:T},draft=>{
+                const r=draft.data<any>(key)!;
+                draft.state(key,{...r,receiptId:'T-999'});
+                return {ok:true};
+              });
+            }
+            fn();
+          },ticks);
+        }
+        ActionFormData.prototype.show=async function(){
+          step++;
+          if(step===1)return {canceled:false,selection:0};
+          if(reason==='stale_status'){
+            f.installed.gateway.transact({issuer:'concurrent_claim',sequence:1,body:{},now:T},draft=>{
+              const r=draft.data<any>(key)!;
+              draft.state(key,{...r,status:'DELIVERED'});
+              return {ok:true};
+            });
+          }else if(reason==='lost_card'){
+            f.hunterPlayer.inventoryItems[0]=undefined;
+          }else if(reason==='left_service'){
+            atService=false;
+          }
+          return {canceled:false,selection:0};
+        };
+        await handleFinancialCommand(f.hunterPlayer as any,'!trophies',()=>atService);
+        assert.equal(f.hunterPlayer.inventoryItems.some(x=>x?.typeId==='minecraft:player_head'),false,reason);
+        assert.equal(SessionManager.isBusy(f.hunterPlayer as any),false,reason);
+        if(reason==='stale_receipt'){
+          assert.equal(mutatedDeferred,true);
+          assert.ok(f.hunterPlayer.messagesSent.some(m=>m.includes('Bounty trophy state changed')));
+        }
+      }
+    }finally{
+      system.runTimeout=originalRunTimeout;
+    }
+  });
+
+  it('Hall of Fame opens from the board, includes offline inductions, paginates with Back/Close and read-only detail without paying again',async()=>{
     const f=fixture();
     for(let i=0;i<9;i++)f.engine.getOrCreateAccount(`hall_offline_${i}`,`§cOffline ${i}`);
     f.engine.commit();
@@ -162,16 +380,69 @@ describe('Hunt Issuance & Delivery Gateway Integration', () => {
     });
     const balances=()=>[...f.engine.getLedger().accounts.values()].map(a=>[a.accountId,a.coins,a.pendingCoins]);
     const before=balances();let calls=0;
+    const screens:string[]=[];
     ActionFormData.prototype.show=async function(){
       calls++;
+      screens.push(this.titleText??'');
       if(calls===1){assert.equal(this.titleText,'Bounties');return {canceled:false,selection:this.buttons.findIndex(b=>b.text==='Hall of Fame')};}
-      assert.equal(this.titleText,'Hall of Fame');assert.ok(this.bodyText!.includes('not new payments'));assert.ok(!this.bodyText!.includes('ForgedStoredName'));assert.ok(!this.bodyText!.includes('hall_offline_'));
-      if(calls===2){assert.ok(this.bodyText!.includes('Page 1/2'));assert.ok(this.bodyText!.includes('Offline 0'));assert.ok(!this.bodyText!.includes('Offline 8'));return {canceled:false,selection:this.buttons.findIndex(b=>b.text==='Next page')};}
-      if(calls===3){assert.ok(this.bodyText!.includes('Page 2/2'));assert.ok(this.bodyText!.includes('Offline 8'));return {canceled:false,selection:this.buttons.findIndex(b=>b.text==='Previous page')};}
-      assert.ok(this.bodyText!.includes('Page 1/2'));return {canceled:true};
+      if(calls===2){
+        assert.equal(this.titleText,'Bounties · Hall of Fame');
+        assert.ok(this.bodyText!.includes('not new payments'));
+        assert.ok(!this.bodyText!.includes('ForgedStoredName'));
+        assert.ok(!this.bodyText!.includes('hall_offline_'));
+        assert.ok(!this.bodyText!.includes('induction_'));
+        assert.ok(this.bodyText!.includes('Page 1 of 2'));
+        assert.ok(this.buttons.some(b=>b.text.startsWith('Offline 0')));
+        assert.ok(!this.buttons.some(b=>b.text.startsWith('Offline 8')));
+        return {canceled:false,selection:this.buttons.findIndex(b=>b.text==='Next page')};
+      }
+      if(calls===3){
+        assert.equal(this.titleText,'Bounties · Hall of Fame');
+        assert.ok(this.bodyText!.includes('Page 2 of 2'));
+        const idx=this.buttons.findIndex(b=>b.text.startsWith('Offline 8'));
+        assert.ok(idx>=0);
+        return {canceled:false,selection:idx};
+      }
+      if(calls===4){
+        assert.equal(this.titleText,'Hall of Fame · Offline 8');
+        assert.deepEqual(this.buttons.map(b=>b.text),['Back']);
+        assert.match(this.bodyText??'',/Player: Offline 8/);
+        assert.match(this.bodyText??'',/270 coins \(200 treasury \+ 50 civic \+ 20 player bounty\)/);
+        assert.match(this.bodyText??'',/Browsing issues no new payments\./);
+        assert.ok(!this.bodyText!.includes('ForgedStoredName'));
+        assert.ok(!this.bodyText!.includes('induction_'));
+        return {canceled:false,selection:0};
+      }
+      if(calls===5){
+        assert.equal(this.titleText,'Bounties · Hall of Fame');
+        assert.ok(this.bodyText!.includes('Page 2 of 2'));
+        assert.ok(this.buttons.some(b=>b.text.startsWith('Offline 8')));
+        return {canceled:false,selection:this.buttons.findIndex(b=>b.text==='Previous page')};
+      }
+      if(calls===6){
+        assert.equal(this.titleText,'Bounties · Hall of Fame');
+        assert.ok(this.bodyText!.includes('Page 1 of 2'));
+        return {canceled:false,selection:this.buttons.findIndex(b=>b.text==='Back')};
+      }
+      if(calls===7){
+        assert.equal(this.titleText,'Bounties');
+        return {canceled:false,selection:this.buttons.findIndex(b=>b.text==='Hall of Fame')};
+      }
+      return {canceled:true,cancelationReason:FormCancelationReason.UserClosed};
     };
     assert.equal(await handleFinancialCommand(f.hunterPlayer as any,'!bounty'),true);
-    assert.equal(calls,4);assert.deepEqual(balances(),before);assert.equal(SessionManager.isBusy(f.hunterPlayer as any),false);
+    assert.equal(calls,8);
+    assert.deepEqual(screens,[
+      'Bounties',
+      'Bounties · Hall of Fame',
+      'Bounties · Hall of Fame',
+      'Hall of Fame · Offline 8',
+      'Bounties · Hall of Fame',
+      'Bounties · Hall of Fame',
+      'Bounties',
+      'Bounties · Hall of Fame',
+    ]);
+    assert.deepEqual(balances(),before);assert.equal(SessionManager.isBusy(f.hunterPlayer as any),false);
   });
 
   it('Hall of Fame stops navigating after a stale player session and releases the form lock',async()=>{
@@ -179,8 +450,9 @@ describe('Hunt Issuance & Delivery Gateway Integration', () => {
     ActionFormData.prototype.show=async function(){
       calls++;
       if(calls===1)return {canceled:false,selection:this.buttons.findIndex(b=>b.text==='Hall of Fame')};
+      assert.equal(this.titleText,'Bounties · Hall of Fame');
       assert.ok(this.bodyText!.includes('No ascensions recorded yet.'));
-      f.hunterPlayer.isValid=false;return {canceled:false,selection:1};
+      f.hunterPlayer.isValid=false;return {canceled:false,selection:0};
     };
     await handleFinancialCommand(f.hunterPlayer as any,'!bounty');
     assert.equal(calls,2);assert.equal(SessionManager.isBusy(f.hunterPlayer as any),false);

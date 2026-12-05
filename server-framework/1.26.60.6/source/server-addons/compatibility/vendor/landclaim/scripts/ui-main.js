@@ -5,16 +5,26 @@ import { ALL_DATA, isStorageReady, saveAllData, getPlayerData, getClaimAt } from
 import { isAdmin, forceShow, visualizeClaim } from "./utils.js";
 import { showAdminMenu, showAdminPlayerClaimList, showServerClaimsList } from "./ui-admin.js";
 import { activeClaimingPlayers } from "./protection-manager.js";
-import { buildMenu, buildConfirm, plain, tone } from "./menu-style.js";
+import { buildMenu, buildConfirmForm, plain, tone } from "./menu-style.js";
 
 // Preserve the pack's busy retries and session supersession while keeping the
 // displayed action map immutable for the lifetime of this particular form.
+// Land Claim forms always render the stock layout regardless of any legacy scoreboard switch.
 async function claimMenu(player, spec, current) {
     const {form,ids}=buildMenu(spec);
     const response=await forceShow(player,form,current);
     if(!response)return;
     return response.canceled?'exit':ids[response.selection];
 }
+
+/** Confirm through forceShow; true only for the confirm button of the dialog actually shown. */
+async function claimConfirm(player, spec) {
+    const {form,confirmIndex}=buildConfirmForm(spec);
+    const response=await forceShow(player,form);
+    if(!response)return;
+    return {canceled:response.canceled,confirmed:!response.canceled&&response.selection===confirmIndex};
+}
+function claimModal(title){return title;}
 
 function claimKey(claim) {
     return 'claim:'+JSON.stringify([claim.dimension||'minecraft:overworld',claim.id??claim.baseId??null,claim.min.x,claim.min.z]);
@@ -68,6 +78,7 @@ export async function showMainMenu(player) {
 export async function showMyClaimsList(player) {
     const myClaims = ALL_DATA.claims.filter(c => c.owner!=='Server'&&ownsBase(player,c));
     const selected=await claimMenu(player,{area:'My Claims',body:[`Protected bases · ${myClaims.length}/${baseScope(player)?.limit??1}`],
+        summary:{caption:'Protected bases',headline:`${myClaims.length} of ${baseScope(player)?.limit??1}`,note:'Choose a base to manage it.'},
         buttons:myClaims.map(c=>({id:claimKey(c),label:plain(c.name),detail:(c.max.x-c.min.x+1)+' × '+(c.max.z-c.min.z+1)+' blocks'}))});
     if(!selected)return;
     if(selected==='exit')return showMainMenu(player);
@@ -78,7 +89,7 @@ export async function showMyClaimsList(player) {
           'Team base · '+baseOwnerLabel(claim),directoryLocation(player,claim).text,
           `Coordinates: ${claim.min.x}, ${claim.min.z} to ${claim.max.x}, ${claim.max.z}`,
           'Current teammates can build here and open containers. Owners and officers manage the base.'
-        ],buttons:[]},()=>isStorageReady()&&ALL_DATA.claims.includes(claim)&&ownsBase(player,claim));
+        ],summary:{caption:'Team base',headline:claim.isPublished?'Published':'Private',note:'Current teammates can build here and open containers. Owners and officers manage the base.'},buttons:[]},()=>isStorageReady()&&ALL_DATA.claims.includes(claim)&&ownsBase(player,claim));
         if(close==='exit')return showMyClaimsList(player);
         return;
     }
@@ -95,9 +106,13 @@ export async function showClaimEditor(player, claim, fromAdmin = false, adminCon
     const body = `Where: ${directoryLocation(player,claim).text}\nOwner: ${baseOwnerLabel(claim)}\nCoordinates: (${claim.min.x}, ${claim.min.z}) to (${claim.max.x}, ${claim.max.z})\nSize: ${sizeX}x${sizeZ}\nPublished: ${claim.isPublished ? tone("success", "Yes") : tone("error", "No")}`;
     const publishedAtOpen=claim.isPublished;
     const publication={id:'publish',label:claim.isPublished?'Unpublish base':'Publish base'};
+    const facts=`${sizeX} × ${sizeZ} blocks · ${claim.isPublished?'published':'private'}`;
     if(claim.baseId&&baseTeam(claim)){
         const action=await claimMenu(player,{area:plain(claim.name),body:[body,'All current teammates can build and use containers. Team bases are protected from PvP.'],
-          buttons:[{id:'boundary',label:'Show boundary'},{id:'rename',label:'Rename base'},publication,{id:'release',label:'Release base',role:'destructive'}]});
+          summary:{caption:'Team base',headline:claim.isPublished?'Published':'Private',note:'Current teammates can build here and open containers.'},
+          buttons:[{id:'boundary',label:'Show boundary',hint:'Preview the outline'},{id:'rename',label:'Rename base'},
+            {...publication,hint:claim.isPublished?'Remove it from the directory':'Share its location in the directory'},
+            {id:'release',label:'Release base',role:'destructive',hint:'Remove protection from this land'}]});
         if(!action||!canEditClaim(player,claim))return;
         if(action==='exit')return showMyClaimsList(player);
         if(action==='boundary')visualizeClaim(player,world.getDimension(claim.dimension),{...claim.min,y:player.location.y},{...claim.max,y:player.location.y});
@@ -111,12 +126,13 @@ export async function showClaimEditor(player, claim, fromAdmin = false, adminCon
         }
         return;
     }
-    const selection=await claimMenu(player,{area:plain(claim.name),body:[body],buttons:[publication,
+    const selection=await claimMenu(player,{area:plain(claim.name),body:[body],
+        summary:{caption:'Personal claim',headline:claim.isPublished?'Published':'Private',note:facts+'\n'+directoryLocation(player,claim).text},buttons:[publication,
         {id:'messages',label:'Set custom messages',detail:'Entry and exit text'},
         {id:'boundary',label:'Show boundary'},{id:'flags',label:'Manage flags',detail:'PvP, TNT and interaction'},
         {id:'members',label:'Manage members'},{id:'bans',label:'Manage bans'},
         {id:'log',label:'View activity log',detail:'Recent broken blocks'},{id:'rename',label:'Rename claim'},
-        {id:'transfer',label:'Transfer ownership'},{id:'release',label:'Release claim',role:'destructive'}]});
+        {id:'transfer',label:'Transfer ownership'},{id:'release',label:'Release claim',role:'destructive',hint:'Remove protection from this land'}]});
     if(!selection||!canEditClaim(player,claim))return;
     if(selection==='exit'){
         if (fromAdmin) {
@@ -157,7 +173,7 @@ async function transferClaimMenu(player, claim, fromAdmin, adminContext) {
         return showClaimEditor(player, claim, fromAdmin, adminContext);
     }
 
-    const form = new ModalFormData().title("Transfer Ownership")
+    const form = new ModalFormData().title(claimModal("Transfer Ownership"))
         .dropdown("Select a player to give this claim to:", allPlayers, { defaultValueIndex: 0 });
 
     const res = await forceShow(player, form);
@@ -177,15 +193,15 @@ async function transferClaimMenu(player, claim, fromAdmin, adminContext) {
     }
 
     const originalOwner = claim.owner;
-    const confirm = await forceShow(player, buildConfirm({
+    const confirm = await claimConfirm(player, {
         area: "Land Claim", screen: "Transfer ownership", destructive: true,
         lines: [`Give ${tone("value", plain(claim.name))} to ${tone("value", targetName)}?`,
             "They become the owner. You lose owner access unless they give it back."],
         confirmLabel: `Give claim to ${targetName}`,
-    }));
+    });
     if (!confirm) return;
     if (!canEditClaim(player, claim)) return;
-    if (confirm.canceled || confirm.selection !== 0) return showClaimEditor(player, claim, fromAdmin, adminContext);
+    if (!confirm.confirmed) return showClaimEditor(player, claim, fromAdmin, adminContext);
     // Recheck everything: the owner, the recipient and their free slot may have changed.
     const current = Array.from(world.getPlayers()).find(p => p.id === target.id && p.name === targetName);
     const currentScope = current && baseScope(current);
@@ -251,7 +267,7 @@ async function showManageMessagesMenu(player, claim, fromAdmin, adminContext, dr
     if (!canEditClaim(player, claim)) return;
     const defaultWelcome = draft ? draft.welcome : (claim.welcomeMessage || `Welcome to ${claim.name}!`);
     const defaultFarewell = draft ? draft.farewell : (claim.farewellMessage || "");
-    const form = new ModalFormData().title("Set Custom Messages")
+    const form = new ModalFormData().title(claimModal("Set Custom Messages"))
         .textField("Welcome Message (required, shows on enter):", "Enter welcome message", { defaultValue: defaultWelcome })
         .textField("Farewell Message (optional, shows on leave):", "Leave blank for none", { defaultValue: defaultFarewell });
     const res = await forceShow(player, form);
@@ -288,7 +304,7 @@ async function showManageMessagesMenu(player, claim, fromAdmin, adminContext, dr
 async function renameClaim(player, claim, fromAdmin, adminContext, draftName = null) {
     if (!canEditClaim(player, claim)) return;
     const defaultName = draftName !== null ? draftName : claim.name;
-    const form = new ModalFormData().title("Rename Claim").textField("Enter a new name for the claim:", "Claim Name", { defaultValue: defaultName });
+    const form = new ModalFormData().title(claimModal("Rename Claim")).textField("Enter a new name for the claim:", "Claim Name", { defaultValue: defaultName });
     const res = await forceShow(player, form);
     if (!res) return;
     if (!canEditClaim(player, claim)) return;
@@ -330,15 +346,15 @@ async function manageClaimMembers(player, claim, fromAdmin, adminContext) {
         if(selectedName==='exit')return system.run(()=>manageClaimMembers(player,claim,fromAdmin,adminContext));
         const removedName=shown.find(name=>'player:'+name===selectedName);
         if (removedName === undefined) return system.run(() => manageClaimMembers(player, claim, fromAdmin, adminContext));
-        const confirm = await forceShow(player, buildConfirm({
+        const confirm = await claimConfirm(player, {
             area: "Land Claim", screen: "Remove member", destructive: true,
             lines: [`Remove ${tone("value", removedName)} from ${tone("value", plain(claim.name))}?`,
                 "They lose build and container access here."],
             confirmLabel: `Remove ${removedName}`,
-        }));
+        });
         if (!confirm) return;
         if (!canEditClaim(player, claim)) return;
-        if (confirm.canceled || confirm.selection !== 0) return system.run(() => manageClaimMembers(player, claim, fromAdmin, adminContext));
+        if (!confirm.confirmed) return system.run(() => manageClaimMembers(player, claim, fromAdmin, adminContext));
         // Find them again by name: the list may have changed while the form was open.
         const index = claim.members.indexOf(removedName);
         if (index < 0) {
@@ -367,7 +383,7 @@ async function addMemberFromList(player, claim, fromAdmin, adminContext) {
         return system.run(() => manageClaimMembers(player, claim, fromAdmin, adminContext));
     }
 
-    const form = new ModalFormData().title("Add Member");
+    const form = new ModalFormData().title(claimModal("Add Member"));
     const names = candidates.map(p => p.name);
     form.dropdown("Select Player to Add:", names, { defaultValueIndex: 0 });
 
@@ -444,7 +460,7 @@ async function banPlayerFromList(player, claim, fromAdmin, adminContext) {
         return system.run(() => manageClaimBans(player, claim, fromAdmin, adminContext));
     }
 
-    const form = new ModalFormData().title("Ban Online Player");
+    const form = new ModalFormData().title(claimModal("Ban Online Player"));
     const names = banCandidates.map(p => p.name);
     form.dropdown("Select Player to Ban:", names, { defaultValueIndex: 0 });
 
@@ -455,15 +471,15 @@ async function banPlayerFromList(player, claim, fromAdmin, adminContext) {
 
     const selectedName = names[res.formValues[0]];
     if (selectedName) {
-        const confirm = await forceShow(player, buildConfirm({
+        const confirm = await claimConfirm(player, {
             area: "Land Claim", screen: "Ban player", destructive: true,
             lines: [`Ban ${tone("value", selectedName)} from ${tone("value", plain(claim.name))}?`,
                 "They can't enter, and are pushed out if they're inside now."],
             confirmLabel: `Ban ${selectedName}`,
-        }));
+        });
         if (!confirm) return;
         if (!canEditClaim(player, claim)) return;
-        if (confirm.canceled || confirm.selection !== 0) return system.run(() => manageClaimBans(player, claim, fromAdmin, adminContext));
+        if (!confirm.confirmed) return system.run(() => manageClaimBans(player, claim, fromAdmin, adminContext));
         if (claim.banned.includes(selectedName) || selectedName === claim.owner || (claim.members ?? []).includes(selectedName)) {
             player.sendMessage(`§eNothing changed: ${selectedName}'s access changed while you were deciding.§r`);
             return system.run(() => manageClaimBans(player, claim, fromAdmin, adminContext));
@@ -494,14 +510,13 @@ async function banPlayerFromList(player, claim, fromAdmin, adminContext) {
 async function deleteClaim(player, claim, fromAdmin = false, adminContext = {}) {
     if (!canEditClaim(player, claim)) return;
     const originalTeam=baseTeam(claim),originalOwner=claim.owner;
-    const form=buildConfirm({area:'Land Claim',screen:'Release claim',destructive:true,lines:[
+    const res = await claimConfirm(player, {area:'Land Claim',screen:'Release claim',destructive:true,lines:[
       'Release '+plain(claim.name)+'?','Anyone will be able to build here and open its chests.'
     ],confirmLabel:'Release claim'});
-    const res = await forceShow(player, form);
     if (!res) return;
     if (!canEditClaim(player, claim)) return;
     if(baseTeam(claim)!==originalTeam||claim.owner!==originalOwner)return player.sendMessage('Base ownership changed. Review the new owner before releasing this land.');
-    if (!res.canceled && res.selection === 0) {
+    if (res.confirmed) {
         ALL_DATA.claims = ALL_DATA.claims.filter(c => c !== claim);
         if (!saveAllData()) return player.sendMessage("§cClaim change was not saved. Storage is paused; ask an operator to restore or reload it.");
         player.sendMessage(`§eClaim '${claim.name}' deleted.`);
@@ -517,12 +532,12 @@ function directoryLocation(player,claim) {
     const dimension=claim.dimension||'minecraft:overworld';
     const where=dimension.replace('minecraft:','').replace(/_/g,' ');
     if(player.dimension.id!==dimension)return {distance:Infinity,text:where};
-    const {x,z}=player.location;
-    const dx=Math.max(claim.min.x,Math.min(x,claim.max.x+1))-x,dz=Math.max(claim.min.z,Math.min(z,claim.max.z+1))-z;
+    const x=Math.floor(player.location.x),z=Math.floor(player.location.z);
+    const dx=Math.max(claim.min.x,Math.min(x,claim.max.x))-x,dz=Math.max(claim.min.z,Math.min(z,claim.max.z))-z;
     const distance=Math.ceil(Math.hypot(dx,dz));
     if(!distance)return {distance,text:'You are here · '+where};
     const bearing=Math.round(Math.atan2(dx,-dz)/(Math.PI/4));
-    return {distance,text:distance+' blocks '+['N','NE','E','SE','S','SW','W','NW'][(bearing+8)%8]+' · '+where};
+    return {distance,text:distance+(distance===1?' block ':' blocks ')+['N','NE','E','SE','S','SW','W','NW'][(bearing+8)%8]+' · '+where};
 }
 
 export async function showPublishedClaimsList(player,page=0,serverOnly=false) {
@@ -537,6 +552,7 @@ export async function showPublishedClaimsList(player,page=0,serverOnly=false) {
     if(serverOnly||publishedClaims.some(row=>row.claim.owner==='Server'))buttons.push({id:'filter',label:serverOnly?'Show all locations':'Show server locations'});
     const current=()=>isStorageReady()&&shown.every(({claim})=>ALL_DATA.claims.includes(claim)&&publishedBase(claim));
     const selected=await claimMenu(player,{area:'Published Claims',body:[(serverOnly?'Server locations':'All published locations')+(shown.length?'':' · Nothing published here yet.')],
+        summary:{caption:serverOnly?'Server locations':'All published locations',headline:publishedClaims.length+(publishedClaims.length===1?' location':' locations'),note:shown.length?'Nearest first.':'Nothing published here yet.'},
         buttons,pager:{page,pages}},current);
     if(!selected||!player.isValid||!isStorageReady())return;
     if(!current())return showPublishedClaimsList(player,page,serverOnly);
@@ -544,15 +560,15 @@ export async function showPublishedClaimsList(player,page=0,serverOnly=false) {
     if(selected==='filter')return system.run(()=>showPublishedClaimsList(player,0,!serverOnly));
     if(selected==='previous'||selected==='next')return system.run(()=>showPublishedClaimsList(player,page+(selected==='next'?1:-1),serverOnly));
     const target=shown.find(row=>claimKey(row.claim)===selected);
-    if(target)system.run(()=>showPublishedClaimInfo(player,target.claim));
+    if(target)system.run(()=>showPublishedClaimInfo(player,target.claim,page,serverOnly));
 }
 
-export async function showPublishedClaimInfo(player, claim) {
+export async function showPublishedClaimInfo(player, claim, page=0, serverOnly=false) {
     const published = () => isStorageReady() && publishedBase(claim) && ALL_DATA.claims.includes(claim);
     const refreshDirectory = () => {
         if (!player.isValid || !isStorageReady()) return;
         player.sendMessage("§eThat claim is no longer published.");
-        return showPublishedClaimsList(player);
+        return showPublishedClaimsList(player,page,serverOnly);
     };
     if (!published()) return refreshDirectory();
     if (!claim.visitors) claim.visitors = [];
@@ -564,7 +580,7 @@ export async function showPublishedClaimInfo(player, claim) {
     const action=await claimMenu(player,{area:plain(claim.name),body:[body],buttons:[{id:'up',label:'Vote up'},{id:'down',label:'Vote down'}]},published);
     if(!action||!player.isValid)return;
     if(!published())return refreshDirectory();
-    if(action==='exit')return system.run(()=>showPublishedClaimsList(player));
+    if(action==='exit')return system.run(()=>showPublishedClaimsList(player,page,serverOnly));
     const playerName=player.name;
     switch(action){
         case 'up':
@@ -578,7 +594,7 @@ export async function showPublishedClaimInfo(player, claim) {
                 if (!saveAllData()) return player.sendMessage("§cClaim change was not saved. Storage is paused; ask an operator to restore or reload it.");
                 player.sendMessage("§aYour upvote has been cast!");
             }
-            return system.run(() => showPublishedClaimInfo(player, claim));
+            return system.run(() => showPublishedClaimInfo(player,claim,page,serverOnly));
         case 'down':
             if (playerName === claim.owner) {
                 player.sendMessage("§cYou cannot vote on your own claim.");
@@ -590,7 +606,7 @@ export async function showPublishedClaimInfo(player, claim) {
                 if (!saveAllData()) return player.sendMessage("§cClaim change was not saved. Storage is paused; ask an operator to restore or reload it.");
                 player.sendMessage("§cYour downvote has been cast!");
             }
-            return system.run(() => showPublishedClaimInfo(player, claim));
+            return system.run(() => showPublishedClaimInfo(player,claim,page,serverOnly));
     }
 }
 

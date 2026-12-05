@@ -19,7 +19,7 @@ import {
   type MessageFormResponse,
   type ModalFormResponse,
 } from "@minecraft/server-ui";
-import { type Player, type Block, type EntityInventoryComponent } from "@minecraft/server";
+import { world, type Player, type Block, type EntityInventoryComponent } from "@minecraft/server";
 import { isPortableItem } from "./portable_items.js";
 import { listingBlockReason } from "../core/listing_policy.js";
 import { showMenu, showConfirm, tone, plain, truncate, paginate, type MenuButton } from "./ui/menu.js";
@@ -208,10 +208,13 @@ async function handleOwnerMenu(
 ): Promise<void> {
   // Back on a sub-screen returns here; closing any window ends the flow.
   for (let step = 0; step < 20 && player.isValid; step++) {
-    const activeLotCount = stall.lotIds.filter(id=>platform.engine.getLedger().lots.get(id)?.status === "ACTIVE").length;
+    const ledger=platform.engine.getLedger();
+    const currentStall=ledger.stalls.get(stall.stallId)??stall;
+    const activeLotCount = currentStall.lotIds.filter(id=>ledger.lots.get(id)?.status === "ACTIVE").length;
     const account = platform.engine.getAccount(stall.ownerAccountId);
     const grossSales = account?.lifetimeSalesCoins ?? 0;
-    const currentTier = stall.tier ?? 5;
+    const currentTier = currentStall.tier ?? 5;
+    const maxLots=Math.min(currentTier,platform.engine.getConfig().maxLotsPerStall);
     const canUpgrade = currentTier < 20;
     const nextTier = currentTier === 5 ? 10 : 20;
     const upgradeCost = nextTier === 10 ? 10 : 20;
@@ -219,7 +222,7 @@ async function handleOwnerMenu(
     const lockedCatalog = currentTier < 20 ? 'Needs 20 listing slots' : platform.isNativeCatalogQualified?.() === true ? undefined : 'Unavailable right now';
     const main = await showMenu(player, {
       area: 'Stall', screen: stall.displayName, exit: 'close',
-      body: [`${tone('value', `${activeLotCount} of ${currentTier}`)} listing slots used.`, tone('muted', `Lifetime sales: ${grossSales} coins`)],
+      body: [`${tone('value', `${activeLotCount} of ${maxLots}`)} listing slots used.`, tone('muted', `Lifetime sales: ${grossSales} coins`)],
       buttons: [
         { id: 'listings', label: 'My listings', role: 'primary', detail: 'Reprice or remove items', icon: 'textures/items/book_written' },
         { id: 'list', label: 'List an item', detail: 'Sell from your inventory', icon: 'textures/items/emerald' },
@@ -344,6 +347,7 @@ async function handleOwnerUpgradeCapacity(
 
   platform.bank.refreshDisplays();
   player.sendMessage(`§a[Market Stall] Successfully upgraded stall capacity to §f${upgradeRes.value.newTier}§a lots!`);
+  world.sendMessage(`${tone('success','[Market]')} ${plain(player.name)} upgraded their stall to ${tone('value',`${upgradeRes.value.newTier} lots`)}.`);
 }
 
 /**
@@ -377,6 +381,7 @@ async function handleOwnerListingsList(
     const res = await showMenu(player, {
       area: 'Stall', screen: 'My listings', pager: { page: view.page, pages: view.pages },
       body: ['Choose a listing to reprice or remove it.'],
+      summary: { caption: stall.displayName, headline: `${lots.length} ${lots.length === 1 ? 'listing' : 'listings'}`, note: 'Choose a listing to reprice or remove it.' },
       buttons: view.items.map(lot => ({ id: lot.lotId, icon: itemIcon(lot.itemPreview.typeId),
         label: `${plain(lot.itemPreview.nameTag || friendlyItemName(lot.itemPreview.typeId))} ×${lot.count}`,
         detail: `${lot.priceCoins} coins` })),
@@ -543,9 +548,7 @@ async function handleOwnerCreateListing(
     }
   }
 
-  const maxLots = currentStall.tier !== undefined
-    ? Math.min(currentStall.tier, platform.engine.getConfig().maxLotsPerStall)
-    : platform.engine.getConfig().maxLotsPerStall;
+  const maxLots = Math.min(currentStall.tier ?? 5,platform.engine.getConfig().maxLotsPerStall);
 
   if (activeLotCount >= maxLots) {
     await showNotice(
@@ -867,6 +870,7 @@ async function handleBuyerMenu(
     const res = await showMenu(player, {
       area: 'Stall', screen: stall.displayName, exit: 'close', pager: { page: view.page, pages: view.pages },
       body: [`Sold by ${tone('value', plain(ownerName))}.`, ...(coins === undefined ? [] : [tone('muted', `Your balance: ${coins} coins`)])],
+      summary: { caption: 'Seller', headline: ownerName, note: coins === undefined ? 'Each price buys the quantity shown.' : `Your balance: ${coins} coins` },
       buttons: view.items.map(lot => ({ id: lot.lotId, icon: itemIcon(lot.itemPreview.typeId),
         label: `${plain(lot.itemPreview.nameTag || friendlyItemName(lot.itemPreview.typeId))} ×${lot.count}`,
         detail: `${lot.priceCoins} coins${coins !== undefined && coins < lot.priceCoins ? ' · not enough coins' : ''}` })),

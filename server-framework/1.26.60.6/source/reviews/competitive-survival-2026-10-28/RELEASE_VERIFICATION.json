@@ -1,13 +1,13 @@
 {
   "version": 1,
   "status": "PRODUCTION_STACK_NATIVE_PASS_FOR_RECORDED_INPUTS",
-  "releaseStackSha256": "e88763e3c18424002487d2878c5d270348abc97c17b6be35274bacd984db061c",
+  "releaseStackSha256": "c1e07482c36b59b0484ea51048d9ea9632f7fa19848441f678a1556edfce71f6",
   "imageId": "sha256:df504f2334db85a6cb4e69808e04e6d13d2c351358c7bcb51a9ab0bd277b18ba",
-  "captureResult": "RESULT_release_capture_lraicu_82.json",
-  "captureResultSha256": "d24a26ba33716c8e9702606f5775809b1194bd52c8ee82a089fa9e43e0ac8db8",
-  "restoreResult": "RESULT_release_restore_lraicu_83.json",
-  "restoreResultSha256": "d94014e2a8e7117af96a123fe3d44c624c0d2da3583b9bed66f3a1daec821664",
-  "pairedBackupPath": "/Users/lraicu/minecraft-native/1.26.60.6/native-paired-backup-competitive-62bcacb866",
-  "pairedBackupManifestSha256": "9952599a5cf3ee48c67df131b632efb6696f230ef0b309a26a2ebc2fbc54458f",
+  "captureResult": "RESULT_release_capture_lraicu_368.json",
+  "captureResultSha256": "6d991b351e1ef4d6b731f23aedd611db4e866ca896893718d570bdd4d927c8e8",
+  "restoreResult": "RESULT_release_restore_lraicu_369.json",
+  "restoreResultSha256": "743bccfffd42a6376dbf67c4071f5299546244cee294bf9e19268aa136a8d632",
+  "pairedBackupPath": "/Users/lraicu/minecraft-native/1.26.60.6/native-paired-backup-competitive-5c8abf7998",
+  "pairedBackupManifestSha256": "0159a0350b2af0191fe77e7656f6b2c94af62cdc147e321e42664a9cf31d3251",
   "clientQualified": false
 }

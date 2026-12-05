@@ -111,7 +111,7 @@ export class CombatLogRecovery {
      if(!onCounter)throw Error('Counter departure settlement unavailable');
      onCounter(draft,record);
    }
-  });
+  },{accountId:owner,consequenceId,requestId});
  }
  beginExecution(owner:string,consequenceId:string,lifeSequence:number,bootId:string,now:number,session?:{entityId:string;sessionId:string}):CombatLogRecord {
   token(bootId,'boot');integer(now,'execution');
@@ -157,11 +157,11 @@ export class CombatLogRecovery {
   if(record?.consequenceId===consequenceId&&(record.phase==='COMPLETE'||record.phase==='EXEMPT'||record.phase==='HELD'&&record.heldReason===reason))return record;
   return this.change(owner,consequenceId,'review',now,value=>{value.phase='HELD';value.heldReason=reason;});
  }
- private change(owner:string,id:string,action:string,now:number,edit:(record:CombatLogRecord,draft:import('./financial_gateway.js').FinancialDraft)=>void):CombatLogRecord {
+ private change(owner:string,id:string,action:string,now:number,edit:(record:CombatLogRecord,draft:import('./financial_gateway.js').FinancialDraft)=>void,departureSafety?:{readonly accountId:string;readonly consequenceId:string;readonly requestId:string}):CombatLogRecord {
   const record=this.read(owner);if(!record||record.consequenceId!==id)throw Error('Combat-log consequence identity changed');
   integer(now,'update');if(now<record.departedAt)throw Error('Combat-log update clock regressed');
   const issuer=`disconnect_${action}:${owner}`;
-  return this.gateway.transact({issuer,sequence:this.gateway.nextSequence(issuer),body:{consequenceId:id},now},draft=>{
+  return this.gateway.transact({issuer,sequence:this.gateway.nextSequence(issuer),body:{consequenceId:id},now,...(departureSafety?{departureSafety}:{})},draft=>{
    const current=validate(draft.data<CombatLogRecord>(key(owner))!,owner);if(current.consequenceId!==id)throw Error('Combat-log consequence identity changed');
    edit(current,draft);
    if(current.deathAcknowledged&&current.financialAcknowledged&&(current.graveId||current.emptyCustody)){current.phase='COMPLETE';delete current.heldReason;}

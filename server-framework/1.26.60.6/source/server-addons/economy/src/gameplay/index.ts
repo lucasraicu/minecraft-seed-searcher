@@ -1,10 +1,12 @@
-import {arenaAttendantAvailable,installArenaAttendant} from '../runtime/arena_attendant.js';
+import {gameplayPlayers,afterGameplaySpawn,installSurveyorProtection,isMapSurveyor} from '../runtime/map_surveyor_identity.js';
+import {installMapWallDots} from './map_wall_dots.js';
+import {arenaActorCommand,installArenaAttendant} from '../runtime/arena_attendant.js';
 import {welcomeNewPlayer} from './start_guide.js';
-import {installCivicBoardLabels} from './civic_board_labels.js';
 import {installArenaHeightBackupBridge} from '../runtime/arena_height_move.js';
 import {openMapSetupGuide} from './map_setup_ui.js';
 import {installGazeboHost,gazeboHostAnchor} from '../runtime/gazebo_host.js';
 import {openGazeboServices} from './gazebo_service.js';
+import {routeBountyHostInteraction,retiredMonumentInteraction} from './gazebo_bounties.js';
 import {openAdminMenu,graveRetentionWarning} from './admin_ui.js';
 import {installCivicGuard} from './civic_guard.js';
 import {civicFixture} from '../runtime/civic_zones.js';
@@ -15,6 +17,7 @@ import {installStructureSignCleanup} from '../runtime/structure_signs.js';
 import {installFinancialMilestones} from './financial_milestones.js';
 import {openSpecialRequestsMenu,type RequestBoardAnchor} from './special_requests_ui.js';
 import {installStorageBuilder} from "./storage_builder.js";
+import {syncCustomUiMirror} from "./ui/menu.js";
 /**
  * Central Bank & Player Economy — Gameplay UI & Integrations Entry Point
  * Wires interaction listeners, forms, terminal displays, and milestones companion.
@@ -28,6 +31,7 @@ import { openTellerMenu } from "./teller_ui.js";
 import { handleStallInteraction } from "./stall_ui.js";
 import { openTerminalLeaderboard, openMarketBoardDirectory } from "./leaderboard_ui.js";
 import { openCardUI } from "./card_ui.js";
+import { openRulesGuide } from "./rules_guide_ui.js";
 import { installWealthHud } from "./wealth_hud.js";
 import { installPortableItemProtection } from "./portable_items.js";
 import {
@@ -42,6 +46,7 @@ import { installSaleNotices } from './sale_notices.js';
 import {installBankBayLabels} from './bank_bay_labels.js';
 import {installStorefrontSetup,isStorefrontLinking} from './storefront_setup.js';
 import { installFinancialGameplay, handleFinancialCommand, authorizedCivicArenaAttack } from './financial_gameplay.js';
+import { handleTellerBlockInteraction } from './teller_interaction.js';
 
 export { createPlatform };
 export { registerCustomCommands as registerGameplayCommands };
@@ -58,6 +63,36 @@ export * from "./combat_integration.js";
 let gameplayStarted = false;
 let milestonesCompanion: ServerMilestonesCompanion | undefined;
 
+export function handleGameplayItemUse(
+  event: { source: Player; itemStack: { typeId: string }; cancel: boolean },
+  platform: EconomyPlatform
+): boolean {
+  try {
+    if (event.itemStack.typeId === 'economy:admin_tool') {
+      event.cancel = true;
+      if (event.source.playerPermissionLevel === PlayerPermissionLevel.Operator) {
+        system.run(() => { void openAdminMenu(event.source, platform, true); });
+      } else {
+        event.source.sendMessage('§cThe Admin Tool requires server Operator permission.');
+      }
+      return true;
+    }
+    if (event.itemStack.typeId === 'economy:rules_guide') {
+      event.cancel = true;
+      system.run(() => { void openRulesGuide(event.source, platform, { retryOnBusy: true }); });
+      return true;
+    }
+    if (event.itemStack.typeId === 'economy:bank_card') {
+      event.cancel = true;
+      system.run(() => { openCardUI(event.source, platform); });
+      return true;
+    }
+  } catch {
+    // Ignore errors in event callback
+  }
+  return false;
+}
+
 /**
  * Initializes and starts all gameplay UI interactions.
  * Called once during world-ready execution (system.run), NOT during early startup.
@@ -65,14 +100,17 @@ let milestonesCompanion: ServerMilestonesCompanion | undefined;
 export function startGameplay(platform: EconomyPlatform): void {
   if (gameplayStarted) return;
   gameplayStarted = true;
+  // Vendor packs read the custom-menu switch from this scoreboard mirror.
+  syncCustomUiMirror();
   installStorageBuilder(platform);
   installBankWelcome(platform);
   installBankWallScreens(platform);
   installStructureSignCleanup();
   installBankTellerLabels(platform);
+  installSurveyorProtection();
+  installMapWallDots();
   installGazeboHost();
   installArenaAttendant();
-  installCivicBoardLabels();
   installArenaHeightBackupBridge();
   installBankBayLabels(platform);
   installStorefrontSetup(platform);
@@ -93,16 +131,16 @@ export function startGameplay(platform: EconomyPlatform): void {
   // Initialize Colosseum, Bounty Board, and Royal Expansion Subsystem
   world.afterEvents.gameRuleChange.subscribe(({rule,value})=>{
     if(rule!=='keepInventory'||value!==false)return;
-    for(const player of world.getAllPlayers()){
+    for(const player of gameplayPlayers()){
       if(player.playerPermissionLevel===PlayerPermissionLevel.Operator)player.sendMessage(graveRetentionWarning);
     }
   });
-  world.afterEvents.playerSpawn.subscribe(event=>{
+  world.afterEvents.playerSpawn.subscribe(event=>afterGameplaySpawn(event.player,()=>{
     if(event.initialSpawn)welcomeNewPlayer(event.player);
     if(event.initialSpawn&&event.player.playerPermissionLevel===PlayerPermissionLevel.Operator&&world.gameRules?.keepInventory===false)
       event.player.sendMessage(graveRetentionWarning);
     if(event.initialSpawn&&!isCombatSubsystemOperational())event.player.sendMessage('§eArena and combat services are waiting for native qualification, bank commissioning or arena setup.');
-  });
+  }));
   installFinancialGameplay(platform,player=>ALLOWED_MILESTONE_IDS.filter(id=>milestonesCompanion!.isMilestoneConfirmed(player,id)).length);
   installCivicGuard(authorizedCivicArenaAttack);
   const commissionedZone = loadCommissionedZoneConfig();
@@ -113,13 +151,16 @@ export function startGameplay(platform: EconomyPlatform): void {
 
   // 1. Teller NPC interaction listener
   world.beforeEvents.playerInteractWithEntity.subscribe((event) => {
+    if(isMapSurveyor(event.player)){event.cancel=true;return;}
     try {
-      if(arenaAttendantAvailable(event.player,event.target)){
+      const arenaCommand=arenaActorCommand(event.player,event.target);
+      if(arenaCommand){
         event.cancel=true;const {player,target}=event;
-        system.run(()=>{if(arenaAttendantAvailable(player,target))void handleFinancialCommand(player,'!arena');});return;
+        system.run(()=>{if(arenaActorCommand(player,target)===arenaCommand)void handleFinancialCommand(player,arenaCommand);});return;
       }
       const gazeboAnchor=gazeboHostAnchor(event.target);
       if(gazeboAnchor){event.cancel=true;system.run(()=>{void openGazeboServices(event.player,platform,gazeboAnchor);});return;}
+      if(routeBountyHostInteraction(event))return;
       if (platform.bank.isTeller(event.target)) {
         // CANCELED: suppress default NPC dialog
         event.cancel = true;
@@ -135,6 +176,7 @@ export function startGameplay(platform: EconomyPlatform): void {
 
   // 2. Market stall chest & terminal lectern interaction listener
   world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
+    if(isMapSurveyor(event.player)){event.cancel=true;return;}
     try {
       if(isStorefrontLinking(event.player.id))return;
       const block = event.block;
@@ -153,7 +195,7 @@ export function startGameplay(platform: EconomyPlatform): void {
       const civic=civicFixture(block);
       if(civic){event.cancel=true;system.run(()=>{
         if(civic==='lottery')void openGazeboServices(event.player,platform,{dimension:block.dimension.id,...block.location});
-        else if(civic==='bounty')void handleFinancialCommand(event.player,'!bounty');
+        else if(civic==='bounty')retiredMonumentInteraction(event.player);
         else void openMapSetupGuide(event.player,{dimension:block.dimension.id,...block.location});
       });return;}
 
@@ -178,30 +220,18 @@ export function startGameplay(platform: EconomyPlatform): void {
         });
         return;
       }
+
+      if (handleTellerBlockInteraction(event, platform)) {
+        return;
+      }
     } catch {
       // Ignore errors in event callback
     }
   });
 
-  // 3. Server Card item use listener
+  // 3. Server Card & portable item use listener
   world.beforeEvents.itemUse.subscribe((event) => {
-    try {
-      if(event.itemStack.typeId==='economy:admin_tool'){
-        event.cancel=true;
-        if(event.source.playerPermissionLevel===PlayerPermissionLevel.Operator)system.run(()=>{void openAdminMenu(event.source,platform,true);});
-        else event.source.sendMessage('§cThe Admin Tool requires server Operator permission.');
-        return;
-      }
-      if (event.itemStack.typeId === "economy:bank_card") {
-        event.cancel = true;
-
-        system.run(() => {
-          openCardUI(event.source, platform);
-        });
-      }
-    } catch {
-      // Ignore errors in event callback
-    }
+    handleGameplayItemUse(event, platform);
   });
 }
 

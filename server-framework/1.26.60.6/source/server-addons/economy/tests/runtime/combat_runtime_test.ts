@@ -333,6 +333,9 @@ describe('Colosseum Combat Runtime & Zero-Loss Adapter', () => {
       const meleeResult = customRuntime.handlePlayerMeleeAttack(meleeAttack, START_TIME);
       assert.equal(meleeResult.allowed, true);
       assert.equal(meleeResult.combatTagged, true);
+      const testHit=customRuntime.handlePlayerMeleeAttack(meleeAttack,START_TIME,7,true);
+      assert.equal(testHit.hitEffects.igniteEnemies,true);
+      assert.equal(testHit.combatTagged,false);
     });
   });
 

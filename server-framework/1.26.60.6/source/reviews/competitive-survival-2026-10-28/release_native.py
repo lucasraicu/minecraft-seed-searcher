@@ -1,4 +1,4 @@
-"""Run the actual compiled 18-pack candidate and exact stopped restore.
+"""Run the actual compiled 16-pack candidate and exact stopped restore.
 No qualification overrides, simulated player input, live server or rollout.
 """
 from pathlib import Path
@@ -31,7 +31,12 @@ def main():
  CAMPAIGN=config.CAMPAIGN
  capabilities=proof.check();assert all(row['qualified'] for row in capabilities['features'].values()),'Missing current native proof for '+', '.join(name for name,row in capabilities['features'].items() if not row['qualified'])
  bank_capabilities=bank.check();assert bank_capabilities['qualified'],'Current native bank setup proof required';auction.check()
- stack_path=OUT/'RELEASE_STACK.json';stack=json.loads(stack_path.read_text());assert len(stack['packs'])==18 and stack['status']=='CANDIDATE_NOT_DEPLOYED'
+ stack_path=OUT/'RELEASE_STACK.json';stack=json.loads(stack_path.read_text())
+ assembly=load('release_stack_assembly',OUT/'prepare_release_stack.py')
+ selected=json.loads((BASE/'packages/SELECTED_PACKS.json').read_text())
+ retained_behavior={row['uuid'] for row in selected['packs'] if row['category']=='behavior_packs'}-assembly.EXCLUDED_SELECTED.keys()
+ expected_order=[*sorted(retained_behavior),*assembly.RESOURCE_PACK_ORDER]
+ assert len(expected_order)==16 and [row['uuid'] for row in stack['packs']]==expected_order and stack['status']=='CANDIDATE_NOT_DEPLOYED','Unexpected production pack selection or order'
  for name,digest in stack['inputs'].items():
   path=(BASE/name).resolve();assert path.is_relative_to(BASE) and path.is_file() and sha(path)==digest,'Candidate provenance changed: '+name
  for row in stack['packs']:
@@ -53,20 +58,26 @@ def main():
  if restoring:
   capture_path=args.capture_result.resolve();assert capture_path.is_relative_to(OUT) and capture_path.name.startswith('RESULT_release_capture_');capture=json.loads(capture_path.read_text());seed,metadata=common.owned_backup(args.restore,helper)
   assert capture['status']=='PASS' and capture['pairedBackupPath']==str(seed) and capture['pairedBackupManifestSha256']==sha(seed/'paired_backup.json') and capture['releaseStackSha256']==sha(stack_path),'Different release capture/backup/stack'
- script=OUT/(phase+'.js');script.write_text("""import {world,system} from '@minecraft/server';
+ script=OUT/(phase+'.js');script.write_text("""import {ItemStack,world,system} from '@minecraft/server';
 const wait=ticks=>new Promise(resolve=>system.runTimeout(resolve,ticks));
-system.run(async()=>{const receipt={probe:'competitive-production-stack-v1',phase:PHASE,status:'FAIL',checks:{},errors:[],clientTested:false,productionPacks:18,qualificationOverrides:false};
+system.run(async()=>{const receipt={probe:'competitive-production-stack-v1',phase:PHASE,status:'FAIL',checks:{},errors:[],clientTested:false,productionPacks:EXPECTED_PACKS,qualificationOverrides:false};
 try{await wait(50);const dimension=world.getDimension('minecraft:overworld');if(dimension.runCommand('economy:bank').successCount<1)throw Error('Compiled production bank command unavailable');receipt.checks.productionCommands=true;
 for(const id of ['economy:bank_empty','economy:arena_colosseum','economy:lottery_final','mystructure:nether_portal_hub'])if(!world.structureManager.get(id))throw Error('Compiled production asset missing: '+id);receipt.checks.productionAssets=true;
+if(new ItemStack('economy:rules_guide',1).typeId!=='economy:rules_guide')throw Error('Rules Guide item is unavailable');
+receipt.checks.rulesGuideItemRegistered=true;
+for(const id of ['economy:city_fountain','mystructure:city_fountain'])if(world.structureManager.get(id))throw Error('Retired fountain still registered: '+id);
+receipt.checks.fountainExcluded=true;
+for(const id of ['economy:lamp_post_medieval','mystructure:lamp_post_medieval'])if(world.structureManager.get(id))throw Error('Retired lamppost still registered: '+id);
+receipt.checks.lamppostExcluded=true;
 if(typeof world.beforeEvents.entityHurt?.subscribe!=='function'||typeof world.afterEvents.entityDie?.subscribe!=='function')throw Error('Native combat events unavailable');receipt.checks.nativeCombatEvents=true;
 const boots=Number(world.getDynamicProperty('qualification:production_stack_boots')??0)+1;if(boots!==EXPECTED_BOOTS)throw Error('Wrong stopped-world boot checkpoint');world.setDynamicProperty('qualification:production_stack_boots',boots);receipt.boots=boots;receipt.status='PASS';
 }catch(error){receipt.errors.push(String(error));}console.warn('[ECONOMY_RECEIPT]'+JSON.stringify(receipt));});
-""".replace('PHASE',json.dumps(phase)).replace('EXPECTED_BOOTS','2' if restoring else '1'))
+""".replace('PHASE',json.dumps(phase)).replace('EXPECTED_PACKS',str(len(expected_order))).replace('EXPECTED_BOOTS','2' if restoring else '1'))
  inputs={str(path.relative_to(BASE)):sha(path) for path in [Path(__file__),OUT/'integrated_native.py',stack_path,script,ROOT/'server-addons/economy/tools/bedrock/harness.py',ROOT/'server-addons/economy/tools/generate_competitive_qualification.py',ROOT/'server-addons/economy/generated/competitive-native-qualification.json',ROOT/'server-addons/economy/src/runtime/competitive_qualification.ts',ROOT/'server-addons/economy/src/runtime/bank_setup_evidence.ts',ROOT/'server-addons/economy/src/runtime/auction_qualification.ts',BASE/'runtime/IMAGE.json']}
  inputs.update(config.profile_inputs())
  if capture:
   assert capture['imagePinned']==image and capture.get('nativeProfile',config.PROFILE['id'] if config.LEGACY else None)==config.PROFILE['id'],'Capture image/profile mismatch'
- if not args.execute:print(json.dumps({'phase':phase,'productionPacks':18,'nativeExecution':False,'nativeProfile':config.PROFILE['id'],'image':image,'probeTimeoutSeconds':timeout,'releaseStackSha256':sha(stack_path)}));return
+ if not args.execute:print(json.dumps({'phase':phase,'productionPacks':len(expected_order),'nativeExecution':False,'nativeProfile':config.PROFILE['id'],'image':image,'probeTimeoutSeconds':timeout,'releaseStackSha256':sha(stack_path)}));return
  original=harness.setup_staging
  def setup(folder,probe_js,bank_path=None):
   nonlocal restored_files
@@ -85,6 +96,10 @@ const boots=Number(world.getDynamicProperty('qualification:production_stack_boot
  with harness.GlobalBDSLock():
   grant=json.loads(grant_path.read_text());assert grant['approved'] and grant['usedRuns']<grant['maximumRuns'] and grant['chargedSeconds']+limit<=grant['maximumAdditionalChargedSeconds'];fingerprint=hashlib.sha256(json.dumps(inputs,sort_keys=True).encode()).hexdigest()
   assert not any(row['phase']==phase and row['status']=='PASS' and row.get('sourceManifestSha256')==fingerprint for row in grant['attempts']),'Stop after matching release PASS'
+  # Release campaign bounds (Codex audit): stay inside the campaign's slots and seconds; keep the three reserves.
+  release=grant['releaseVerificationCampaign'];number=grant['usedRuns']+1
+  assert release['afterAttempt']<number<=release['afterAttempt']+release['maximumRuns'] and number<=grant['maximumRuns']-3,'Release campaign slots exhausted; record a new allocation'
+  assert grant['chargedSeconds']-release['baselineChargedSeconds']+limit+grant['cleanupReserveSeconds']<=release['maxAdditionalSecondsIncludingCleanup'],'Release campaign seconds exhausted'
   harness.inspect_docker_image(harness.IMAGE_NAME,harness.EXPECTED_IMAGE_PREFIX)
   engine_packs=common.engine_pack_hashes(image)
   output=config.result_path(phase,grant['usedRuns']+1)

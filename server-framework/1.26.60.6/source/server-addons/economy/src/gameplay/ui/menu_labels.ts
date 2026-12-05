@@ -8,7 +8,7 @@ export const menuLabels = {
   "withdraw": "Withdraw diamonds",
   "transfer": "Transfer coins",
   "earnings": "Collect earnings",
-  "activateCard": "Activate or replace card",
+  "activateCard": "Activate Server Card",
   "services": "Server Card Services",
   "recovery": "Recover items",
   "template": "Netherite Upgrade Template",

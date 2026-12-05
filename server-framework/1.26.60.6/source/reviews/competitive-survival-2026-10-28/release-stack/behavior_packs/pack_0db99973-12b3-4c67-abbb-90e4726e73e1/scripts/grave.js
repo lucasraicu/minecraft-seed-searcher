@@ -4,7 +4,7 @@ import { openGraveRecovery } from './grave-recovery-menu.js'
 import { ArenaRespawns } from './arena-respawn.js'
 import { CombatLogGraves } from './combat-log-recovery.js'
 import { createCombatLogPort } from './combat-log-port.js'
-import { world, EquipmentSlot, ItemStack, ItemLockMode, system, MolangVariableMap } from "@minecraft/server"
+import { world, EquipmentSlot, ItemLockMode, system, MolangVariableMap } from "@minecraft/server"
 const equipmentSlots = [EquipmentSlot.Head, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Feet, EquipmentSlot.Offhand]
 const arenaRespawns = new ArenaRespawns(world);
 
@@ -161,8 +161,19 @@ const graves = [
 // These access items remain movable inside the inventory, but cannot be dropped.
 // Bounty compasses stay available to economy's death revocation even when this
 // handler runs first; never bury an expired, inventory-locked license in a grave.
-const portableItems = new Set(['effect99:key', 'economy:bank_card', 'ba:advancements_book', 'economy:bounty_compass'])
-const combatLogGraves = new CombatLogGraves(world,createCombatLogPort(world,arenaRespawns,insideBank,equipmentSlots,portableItems));
+const portableItems = new Set(['effect99:key', 'economy:bank_card', 'ba:advancements_book', 'economy:rules_guide', 'economy:bounty_compass'])
+// Economy's unplaced team Hunting Cache token stays with its holder like the portable items above. Only the exact
+// protected form qualifies: the economy:hunting_cache type, one item, inventory-locked, kept on death, with its
+// saved cache id. Any other item of that type goes to the grave as before.
+function staysWithPlayer(item) {
+    if (!item) return false
+    if (portableItems.has(item.typeId)) return true
+    try {
+        return item.typeId === 'economy:hunting_cache' && item.amount === 1 && item.lockMode === ItemLockMode.inventory && item.keepOnDeath === true &&
+            typeof item.getDynamicProperty === 'function' && typeof item.getDynamicProperty('economy:cache_id') === 'string'
+    } catch { return false }
+}
+const combatLogGraves = new CombatLogGraves(world,createCombatLogPort(world,arenaRespawns,insideBank,equipmentSlots,portableItems,staysWithPlayer));
 function acknowledgeCombatLog(record) {
     if(!record)return;
     const phase=record.phase==='GRAVE_READY'&&record.retrievalUnlocked!==true?'HELD':record.phase;
@@ -322,6 +333,8 @@ system.runInterval(() => {
 }, 200);
 
 world.afterEvents.playerSpawn.subscribe(({ player }) => {
+    // Spawned and disconnected in the same tick: the next real spawn restores and protects.
+    if (!player || (typeof player.isValid === 'boolean' && !player.isValid)) return;
     try{arenaRespawns.afterSpawn(player);}catch(error){console.warn('[Grave] Arena return held: '+String(error));}
     protectPlayerGraveKeys(player);
     try {
@@ -761,7 +774,7 @@ function breakGrave(player, block, ownerMining = false) {
     const inventory = player.getComponent('inventory')?.container
     const item = inventory?.getItem(player.selectedSlotIndex)
     if (!ownerMining && (!item || item.typeId !== 'effect99:key')) {
-        showHudNotice(player, "§7Use a grave key to retrieve your items.")
+        showHudNotice(player, "§7Use a grave key or hit your own gravestone to open recovery.")
         return
     }
     const keyed = item?.typeId === 'effect99:key';
@@ -786,7 +799,7 @@ function breakGrave(player, block, ownerMining = false) {
             for(let i=0;i<12;i++)try{
                 block.dimension.spawnParticle('effect99:souls', {...block.location,x:block.location.x+0.5,y:block.location.y+0.5,z:block.location.z+0.5},new MolangVariableMap());
             }catch{ }
-            showHudNotice(player, '§aGravestone removed. Your reusable key is kept.');
+            showHudNotice(player, keyed ? '§aGravestone removed. Your reusable key is kept.' : '§aGravestone removed.');
         },
     });
 }
@@ -811,7 +824,15 @@ world.afterEvents.entityDie.subscribe(e => {
                 if(nearby)setLocation=nearby
                 else bankPlacementPending=true
             } else if (!insideBank(dimension, setLocation) && (block.typeId === 'minecraft:lava' || block.typeId === 'minecraft:flowing_lava')) {
-                entity.runCommand(`fill ~1 ~1 ~1 ~-1 ~-1 ~-1 magma replace lava`)
+                for (let dx=-1; dx<=1; dx++) for (let dy=-1; dy<=1; dy++) for (let dz=-1; dz<=1; dz++) {
+                    const point={x:Math.floor(x)+dx,y:y+dy,z:Math.floor(z)+dz};
+                    if (insideBank(dimension,point)) continue;
+                    try {
+                        const liquid=dimension.getBlock(point)?.typeId;
+                        if (liquid==='minecraft:lava'||liquid==='minecraft:flowing_lava')
+                            dimension.setBlockType(point,'minecraft:magma');
+                    } catch { /* Unloaded edge cells cannot prevent grave recovery. */ }
+                }
             }
             if (insideBank(dimension, setLocation)) {
                 const safe = safeBankGraveLocation(dimension, setLocation)
@@ -851,7 +872,7 @@ world.afterEvents.entityDie.subscribe(e => {
 
             for (let i = 0; i < 36; i++) {
                 const item = inventory.getItem(i)
-                if (portableItems.has(item?.typeId)) continue
+                if (staysWithPlayer(item)) continue
                 inventory.moveItem(i, i, graveInventory)
                 if (item) isEmpty = false
             }
@@ -859,7 +880,7 @@ world.afterEvents.entityDie.subscribe(e => {
             let i = 37
             for (const slot of equipmentSlots) {
                 const item = equipment.getEquipmentSlot(slot).getItem()?.clone()
-                if (portableItems.has(item?.typeId)) { i++; continue }
+                if (staysWithPlayer(item)) { i++; continue }
                 graveInventory.setItem(i, item)
                 equipment.setEquipment(slot)
                 if (item) isEmpty = false
@@ -869,21 +890,19 @@ world.afterEvents.entityDie.subscribe(e => {
             if (!bankPlacementPending) block.setPermutation(block.permutation.withState("minecraft:cardinal_direction", ["north", "south", "west", "east"][Math.floor(Math.random() * 4)]).withState("block:destructible", 1))
 
             {
-                // Empty graves also need a key so their owner can remove them.
+                // Economy owns issuance. Update any retained key with this grave location.
                 let keySlot = -1
                 for (let slot = 0; slot < 36; slot++) {
                     if (inventory.getItem(slot)?.typeId === 'effect99:key') { keySlot = slot; break }
                 }
                 const offhandKey = equipment.getEquipmentSlot(EquipmentSlot.Offhand).getItem()
                 const useOffhand = keySlot < 0 && offhandKey?.typeId === 'effect99:key'
-                const key = keySlot >= 0 ? inventory.getItem(keySlot) : useOffhand ? offhandKey : new ItemStack('effect99:key')
-                protectGraveKey(key)
-                key.setLore([`§r§9Place of death: §c${x - 0.5}, ${y}, ${z - 0.5}`, `§r§8${dimension.id}`, "§r§7Reusable: opens all YOUR gravestones"])
-                if (keySlot >= 0) inventory.setItem(keySlot, key)
-                else if (useOffhand) equipment.setEquipment(EquipmentSlot.Offhand, key)
-                else {
-                    const leftover = inventory.addItem(key)
-                    if (leftover) dimension.spawnItem(leftover, setLocation)
+                const key = keySlot >= 0 ? inventory.getItem(keySlot) : useOffhand ? offhandKey : undefined
+                if (key) {
+                    protectGraveKey(key)
+                    key.setLore([`§r§9Place of death: §c${x - 0.5}, ${y}, ${z - 0.5}`, `§r§8${dimension.id}`, "§r§7Reusable: opens all YOUR gravestones"])
+                    if (useOffhand) equipment.setEquipment(EquipmentSlot.Offhand, key)
+                    else inventory.setItem(keySlot, key)
                 }
             }
             try { rememberGrave(graveEntity, entity.id) } catch { /* Contents and ownership are independent of navigation. */ }

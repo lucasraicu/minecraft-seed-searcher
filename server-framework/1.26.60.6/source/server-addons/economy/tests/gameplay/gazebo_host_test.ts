@@ -1,4 +1,4 @@
-import {arenaAttendantAvailable,reconcileArenaAttendant} from '../../src/runtime/arena_attendant.js';
+import {arenaActorCommand,reconcileArenaAttendant} from '../../src/runtime/arena_attendant.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {world,MockPlayer} from './mock_minecraft.js';
@@ -78,7 +78,9 @@ test('arena attendant waits for a loaded point, restores a missing actor once an
  const props=new Map(),actors:any[]=[];
  const dimension={id:'minecraft:overworld',getBlock:(p:any)=>loaded?{typeId:p.y===3?'minecraft:stone':'minecraft:air',isAir:p.y!==3}:undefined,
    getEntities:()=>actors.filter(a=>a.isValid),spawnEntity:(typeId:string,location:any)=>{
-    const actor={id:'npc'+actors.length,typeId,isValid:true,dimension,location,nameTag:'',teleport(p:any){this.location=p;}};
+    const tags=new Set<string>();
+    const actor={id:'npc'+actors.length,typeId,isValid:true,dimension,location,nameTag:'',
+      hasTag:(tag:string)=>tags.has(tag),addTag:(tag:string)=>{tags.add(tag);return true;},teleport(p:any){this.location=p;}};
     actors.push(actor);return actor;
    }};
  const saved=[world.getDynamicProperty,(world as any).setDynamicProperty,(world as any).getDimension];
@@ -90,11 +92,17 @@ test('arena attendant waits for a loaded point, restores a missing actor once an
  try{
   tick();tick();assert.equal(actors.length,0);
   loaded=true;tick();tick();tick();assert.equal(actors.length,1);
-  assert.equal(arenaAttendantAvailable(player as any,actors[0]),true);
-  assert.equal(arenaAttendantAvailable({...player,location:{...point,x:100}} as any,actors[0]),false);
+  assert.equal(arenaActorCommand(player as any,actors[0]),'!arena');
+  assert.equal(arenaActorCommand({...player,location:{...point,x:100}} as any,actors[0]),undefined);
   loaded=false;tick();loaded=true;tick();assert.equal(actors.length,1);
   actors[0].isValid=false;tick();tick();tick();assert.equal(actors.length,2);
-  assert.equal(arenaAttendantAvailable(player as any,actors[0]),false);
-  assert.equal(arenaAttendantAvailable(player as any,actors[1]),true);
+  assert.equal(arenaActorCommand(player as any,actors[0]),undefined);
+  assert.equal(arenaActorCommand(player as any,actors[1]),'!arena');
+  const standings={...point,z:point.z-4};
+  for(let i=0;i<3;i++)reconcileArenaAttendant(standings,dimension.id,'standings');
+  tick();assert.equal(actors.length,3);
+  assert.equal(actors[2].nameTag,'§cGlory Standings§r');
+  assert.equal(arenaActorCommand(player as any,actors[2]),'!glory');
+  assert.equal(arenaActorCommand(player as any,actors[1]),'!arena');
  }finally{[world.getDynamicProperty,(world as any).setDynamicProperty,(world as any).getDimension]=saved;}
 });

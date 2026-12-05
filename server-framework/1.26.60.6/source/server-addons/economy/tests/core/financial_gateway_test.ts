@@ -90,5 +90,99 @@ describe('Shared financial gateway and replay-safe protected payments',()=>{
     const cold=new EconomyEngine(f.storage,f.escrow,f.inventory,{storageBackend:'cow'});assert.equal(cold.initialize().ok,true);
     assert.equal(cold.depositRoyalDiamonds('payer',20,1).ok,false);assert.equal(cold.getDiagnostics().invariantHolds,true);
   });
+  it('rechecks readiness before replay after a coordinator that cannot certify its in-memory work',()=>{
+    const f=fixture();
+    const request={issuer:'payer',sequence:1,body:{op:'original'},now:MONDAY};
+    f.gateway.transact(request,()=>({ok:true}));
+    const account=f.engine.getAccount('payer')!;
+    const uninstall=f.engine.installFinancialCoordinator({
+      beforeEntry:()=>{
+        assert.equal(f.gateway.ready,true);
+        account.coins++;
+      },
+      beforeCommit:()=>{},
+    });
+    try {
+      assert.throws(()=>f.gateway.transact(request,()=>{throw Error('replay must not execute');}),/unavailable/);
+    } finally {
+      account.coins--;
+      uninstall();
+    }
+    assert.equal(f.gateway.ready,true);
+  });
 
+  it('eliminates duplicate entry readiness inside transact while preserving direct drift, in-transition fault, cold-load and SETTLED hold checks',()=>{
+    const f=fixture();
+    let diagCalls=0;
+    const origDiag=f.engine.getDiagnostics.bind(f.engine);
+    f.engine.getDiagnostics=()=>{diagCalls++;return origDiag();};
+
+    let coordinatorReadyReads=0;
+    let commitInsideEntry=false;
+    const uninstall=f.engine.installFinancialCoordinator({
+      beforeEntry:()=>{
+        coordinatorReadyReads++;
+        if(!f.gateway.ready)return;
+        if(commitInsideEntry){
+          commitInsideEntry=false;
+          f.engine.getOrCreateAccount('extra','Extra');
+        }
+        return true;
+      },
+      beforeCommit:()=>{}
+    });
+    try{
+      // 1. Normal transact with coordinator: entry check (1) + pre-commit check (1) = 2 (down from 3).
+      diagCalls=0;
+      const r1=f.gateway.transact({issuer:'payer',sequence:1,body:{op:'ok'},now:MONDAY},draft=>{
+        draft.debit('payer',10);draft.put('hold:1','ARENA_ESCROW',10,{step:1});return {ok:true};
+      });
+      assert.deepEqual(r1,{ok:true});
+      assert.equal(coordinatorReadyReads,1);
+      assert.equal(diagCalls,2);
+
+      // 2. Same-sequence replay: entry check only = 1 (down from 2).
+      diagCalls=0;
+      const r1Replay=f.gateway.transact({issuer:'payer',sequence:1,body:{op:'ok'},now:MONDAY+1},()=>{throw Error('must not execute');});
+      assert.deepEqual(r1Replay,{ok:true});
+      assert.equal(diagCalls,1);
+
+      // 3. Nested commit inside beforeEntry invalidates captured entry readiness -> re-evaluates ready fresh (3 calls).
+      commitInsideEntry=true;
+      diagCalls=0;
+      const r2=f.gateway.transact({issuer:'payer',sequence:2,body:{op:'settle_hold'},now:MONDAY+2},draft=>{
+        draft.pay('hold:1','payer',10,'claim:r2');
+        draft.put('hold:1','ARENA_ESCROW',0,{step:2},undefined,'SETTLED');
+        return {settled:true};
+      });
+      assert.deepEqual(r2,{settled:true});
+      assert.equal(diagCalls,3);
+      assert.equal(f.engine.getLedger().publicHolds.get('hold:1')!.status,'SETTLED');
+
+      // 4. Settled hold cannot be reopened and cannot hold coins.
+      assert.throws(()=>f.gateway.transact({issuer:'payer',sequence:3,body:{op:'reopen'},now:MONDAY+3},draft=>{
+        draft.put('hold:1','ARENA_ESCROW',0,{step:3});return {reopened:true};
+      }),/Settled hold/);
+      assert.throws(()=>f.gateway.transact({issuer:'payer',sequence:3,body:{op:'nonzero_settled'},now:MONDAY+3},draft=>{
+        draft.put('hold:2','ARENA_ESCROW',5,undefined,undefined,'SETTLED');return {bad:true};
+      }),/Settled hold/);
+
+      // 5. Direct in-memory ledger drift without generation bump is immediately caught by ready and pre-commit check.
+      const acc=f.engine.getAccount('payer')!;
+      acc.coins+=1;
+      assert.equal(f.gateway.ready,false);
+      assert.throws(()=>f.gateway.transact({issuer:'payer',sequence:3,body:{op:'drift'},now:MONDAY+3},()=>({ok:true})),/unavailable/);
+      acc.coins-=1;
+      assert.equal(f.gateway.ready,true);
+
+      // 6. Drift introduced during transition(draft) callback is caught by pre-commit ready check before commit.
+      assert.throws(()=>f.gateway.transact({issuer:'payer',sequence:3,body:{op:'mid_tx_drift'},now:MONDAY+3},()=>{
+        acc.coins+=1;return {ok:true};
+      }),/generation changed|unavailable/);
+      acc.coins-=1;
+      assert.equal(f.engine.getDiagnostics().invariantHolds,true);
+    }finally{
+      uninstall();
+    }
+  });
 });

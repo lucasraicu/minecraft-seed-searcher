@@ -88,7 +88,9 @@ export function installTeamBases(){
 // Economy grants expiry for the saved serial and owner. Removing the claim releases its protection.
 export function reconcileTeamLand(){
     const board=access();if(!board)return;
-    const previous=ALL_DATA.claims.slice(),undo=[],migrated=[];
+    const previous=ALL_DATA.claims.slice(),undo=[],migrated=[],renamed=[];
+    // Label only: an ID-owned solo base shows its owner's current gamertag. Access never reads this name.
+    const online=new Map((world.getAllPlayers?.()??[]).map(p=>[p.id,p.name]));
     for(const claim of previous){
         if(!claim.baseId||claim.owner==='Server'||claim.baseTeam)continue;
         const reclaimed=scoreOf(board,'reclaim|'+claim.baseId);
@@ -102,6 +104,11 @@ export function reconcileTeamLand(){
             ALL_DATA.claims.splice(ALL_DATA.claims.indexOf(claim),1);
             continue;
         }
+        if(claim.basePlayerId&&!baseTeam(claim)){
+            const current=online.get(claim.basePlayerId);
+            if(typeof current==='string'&&current.trim()&&current!==claim.owner){renamed.push([claim,claim.owner]);claim.owner=current;}
+            continue;
+        }
         if(!claim.basePlayerId&&!baseTeam(claim)&&!scoreOf(board,'grace|'+claim.baseId)){
             const candidates=(world.getAllPlayers?.()??[]).filter(p=>p.name===claim.owner&&scoreOf(board,'legacy|'+p.name+'|'+p.id)===1);
             if(candidates.length===1&&!previous.some(c=>c.owner===claim.owner&&c.basePlayerId&&c.basePlayerId!==candidates[0].id)){
@@ -109,10 +116,11 @@ export function reconcileTeamLand(){
             }
         }
     }
-    if(previous.length===ALL_DATA.claims.length&&!undo.length&&!migrated.length)return;
+    if(previous.length===ALL_DATA.claims.length&&!undo.length&&!migrated.length&&!renamed.length)return;
     if(!saveAllData(true)){
         ALL_DATA.claims.splice(0,ALL_DATA.claims.length,...previous);
         for(const claim of migrated)delete claim.basePlayerId;
+        for(const [claim,name] of renamed)claim.owner=name;
         for(const [claim,published,team] of undo){claim.isPublished=published;claim.baseTeam=team;}
     }
 }
@@ -171,4 +179,32 @@ export function baseOwnerLabel(claim){
     const prefix='n|'+team+'|';
     const found=access()?.getParticipants().find(p=>p.displayName.startsWith(prefix));
     return found?.displayName.slice(prefix.length)??'Team '+team;
+}
+
+// A wall snapshot uses the same publication and current team directory as the claim editor.
+export function installMapBaseDirectory(){
+    system.afterEvents.scriptEventReceive.subscribe(event=>{
+        if(event.id!=='economy:map_wall_bases'||event.sourceType!=='Server'||event.sourceEntity||event.sourceBlock||
+           !/^wall_[0-9]+_[0-9]+$/.test(event.message)||event.message.length>64)return;
+        const board=access();
+        const names=new Map();
+        if(board)for(const entry of board.getParticipants()){
+            const match=/^n\|(\d+)\|(.+)$/.exec(entry.displayName);
+            if(match)names.set(Number(match[1]),match[2]);
+        }
+        const online=new Map(world.getAllPlayers().map(player=>[player.id,player.name]));
+        const rows=[];
+        if(board)for(const claim of ALL_DATA.claims){
+            if(!Number.isSafeInteger(claim.baseId)||claim.baseId<1||claim.owner==='Server'||
+               (claim.dimension??'minecraft:overworld')!=='minecraft:overworld'||!publishedBase(claim))continue;
+            const team=baseTeam(claim),owner=team?names.get(team):(online.get(claim.basePlayerId)??claim.owner);
+            if(typeof owner!=='string'||!owner.trim())continue;
+            const x=(claim.min.x+claim.max.x+1)/2,z=(claim.min.z+claim.max.z+1)/2;
+            if(Number.isFinite(x)&&Number.isFinite(z))rows.push({id:claim.baseId,name:owner,x,z});
+        }
+        const pages=Math.max(1,Math.ceil(rows.length/16));
+        for(let page=0;page<pages;page++)system.sendScriptEvent('economy:map_wall_base_rows',JSON.stringify({
+            request:event.message,page,pages,rows:rows.slice(page*16,page*16+16)
+        }));
+    },{namespaces:['economy']});
 }

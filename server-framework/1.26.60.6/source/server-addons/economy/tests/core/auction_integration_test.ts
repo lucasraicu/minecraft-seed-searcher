@@ -14,7 +14,7 @@ function fixture(cap=1000){
   const engine=new EconomyEngine(storage,escrow,inventory,{storageBackend:'cow',maxBalanceCoins:cap});
   assert.equal(engine.initialize().ok,true);
   for(const id of ['alice','bob']){inventory.getOrCreateInventory(id).diamonds=cap/10;assert.equal(engine.deposit(id,cap/10).ok,true);assert.equal(engine.activateBankCard(id).ok,true);}
-  const window=crownAuctionWindow('2026-10-26',1);
+  const window=crownAuctionWindow('2026-10-26',1,3);
   assert.equal(engine.configureCrownCalendar('operator','season1','2026-10-26',window.startEpochMs).ok,true);
   const opened=engine.openCrownAuction(window.startEpochMs);assert.equal(opened.ok,true);
   if(!opened.ok||!opened.value)throw new Error('Not opened');
@@ -56,21 +56,53 @@ describe('Daily Crown Auction authoritative integration',()=>{
     assert.equal(f.engine.getLedger().auctionCalendar?.calendarId,'season1');
   });
   it('new competitive auctions close at22:00 while an already opened21:30promise survives activation and cold load',()=>{
-    const f=fixture();new WeeklyCompetition(new FinancialGateway(f.engine)).activate('alice',f.window.startEpochMs+1,()=>{});
-    assert.equal(f.engine.getLedger().auctions.get(f.id)!.timingPolicyVersion,2);
-    assert.equal(f.engine.getLedger().auctions.get(f.id)!.endEpochMs,f.window.endEpochMs);
-    assert.equal(f.engine.settleCrownAuction(f.id,f.window.settlementEpochMs).ok,true);
-    const next=crownAuctionWindow('2026-10-26',2,3),opened=f.engine.openCrownAuction(next.endEpochMs-60000);
+    const storage=new MockStoragePort(),inventory=new MockInventoryPort(),escrow=new MockEscrowPort();
+    const engine=new EconomyEngine(storage,escrow,inventory,{storageBackend:'cow',maxBalanceCoins:1000});
+    assert.equal(engine.initialize().ok,true);
+    for(const id of ['alice','bob']){inventory.getOrCreateInventory(id).diamonds=100;assert.equal(engine.deposit(id,100).ok,true);assert.equal(engine.activateBankCard(id).ok,true);}
+    const v2=crownAuctionWindow('2026-10-26',1,2);
+    assert.equal(engine.configureCrownCalendar('operator','season1','2026-10-26',v2.startEpochMs).ok,true);
+    const id1='crown:season1:1';
+    engine.getLedger().auctions.set(id1,{id:id1,recordType:'AUCTION',calendarId:'season1',day:1,startEpochMs:v2.startEpochMs,
+      scheduledEndEpochMs:v2.endEpochMs,endEpochMs:v2.endEpochMs,timingPolicyVersion:2,settlementEpochMs:v2.settlementEpochMs,
+      extensionsCount:0,revision:1,currentBid:0,highBidderAccountId:null,status:'OPEN'});
+    engine.commit();
+    new WeeklyCompetition(new FinancialGateway(engine)).activate('alice',v2.startEpochMs+1,()=>{});
+    assert.equal(engine.getLedger().auctions.get(id1)!.timingPolicyVersion,2);
+    assert.equal(engine.getLedger().auctions.get(id1)!.endEpochMs,v2.endEpochMs);
+    assert.equal(engine.bidCrownAuction('alice',id1,10,1,1,v2.endEpochMs-1).ok,true);
+    assert.equal(engine.bidCrownAuction('bob',id1,12,1,2,v2.endEpochMs).ok,false);
+    assert.equal(engine.settleCrownAuction(id1,v2.settlementEpochMs).ok,true);
+    const next=crownAuctionWindow('2026-10-26',2,3),opened=engine.openCrownAuction(next.endEpochMs-60000);
     assert.equal(opened.ok,true);if(!opened.ok||!opened.value)throw Error('New day did not open');
     assert.equal(opened.value.timingPolicyVersion,3);assert.equal(opened.value.endEpochMs,next.settlementEpochMs);
     const id=opened.value.id;
-    assert.equal(f.engine.bidCrownAuction('alice',id,10,1,opened.value.revision,next.endEpochMs-1).ok,true);
-    const saved=f.engine.getLedger().auctions.get(id)!;assert.equal(saved.extensionsCount,0);assert.equal(saved.endEpochMs,next.endEpochMs);
-    assert.equal(f.engine.bidCrownAuction('bob',id,12,1,saved.revision,next.endEpochMs).ok,false);
-    const cold=new EconomyEngine(f.storage,f.escrow,f.inventory,{storageBackend:'cow',maxBalanceCoins:1000});assert.equal(cold.initialize().ok,true);
+    assert.equal(engine.bidCrownAuction('alice',id,10,2,opened.value.revision,next.endEpochMs-1).ok,true);
+    const saved=engine.getLedger().auctions.get(id)!;assert.equal(saved.extensionsCount,0);assert.equal(saved.endEpochMs,next.endEpochMs);
+    assert.equal(engine.bidCrownAuction('bob',id,12,1,saved.revision,next.endEpochMs).ok,false);
+    const cold=new EconomyEngine(storage,escrow,inventory,{storageBackend:'cow',maxBalanceCoins:1000});assert.equal(cold.initialize().ok,true);
+    assert.equal(cold.getLedger().auctions.get(id1)!.timingPolicyVersion,2);assert.equal(cold.getLedger().auctions.get(id1)!.endEpochMs,v2.endEpochMs);
     assert.equal(cold.getLedger().auctions.get(id)!.timingPolicyVersion,3);assert.equal(cold.getLedger().auctions.get(id)!.endEpochMs,next.endEpochMs);
     assert.equal(cold.settleCrownAuction(id,next.endEpochMs).ok,true);assert.equal(cold.settleCrownAuction(id,next.endEpochMs+1).ok,true);
-    assert.equal(cold.getLedger().auctionClaims.size,1);assert.equal(cold.getDiagnostics().invariantHolds,true);
+    assert.equal(cold.getLedger().auctionClaims.size,2);assert.equal(cold.getDiagnostics().invariantHolds,true);
+  });
+  it('preserves an already-open legacy auction extension and reserved bid across restart',()=>{
+    const f=fixture();
+    const current=f.engine.getLedger().auctions.get(f.id)!;
+    const end=current.scheduledEndEpochMs+180_000;
+    f.engine.getLedger().auctions.set(f.id,{...current,timingPolicyVersion:undefined,
+      settlementEpochMs:undefined,endEpochMs:end,extensionsCount:1});
+    f.engine.commit();
+    assert.equal(f.engine.bidCrownAuction('alice',f.id,10,1,1,current.startEpochMs+1).ok,true);
+    const cold=new EconomyEngine(f.storage,f.escrow,f.inventory,{storageBackend:'cow',maxBalanceCoins:1000});
+    assert.equal(cold.initialize().ok,true);
+    const saved=cold.getLedger().auctions.get(f.id)!;
+    assert.equal(saved.endEpochMs,end);
+    assert.equal(saved.extensionsCount,1);
+    assert.equal(saved.highBidderAccountId,'alice');
+    assert.equal(cold.getLedger().monetary.publicHeldCoins,10);
+    assert.equal(cold.settleCrownAuction(f.id,end-1).ok,false);
+    assert.equal(cold.settleCrownAuction(f.id,end).ok,true);
   });
   it('contains the exact 24-day calendar and handles Chicago DST boundaries without repeating day24',()=>{
     assert.equal(CROWN_LOTS.length,24);assert.equal(CROWN_LOTS[5].delivery,'BUNDLE');
@@ -100,15 +132,25 @@ describe('Daily Crown Auction authoritative integration',()=>{
     assert.equal(f.engine.bidCrownAuction('bob',f.id,12,1,2,f.window.endEpochMs).ok,false);
   });
   it('hard closes at21:30 without extensions and settles at22:00 exactly once for an offline winner',()=>{
-    const f=fixture();
+    const storage=new MockStoragePort(),inventory=new MockInventoryPort(),escrow=new MockEscrowPort();
+    const engine=new EconomyEngine(storage,escrow,inventory,{storageBackend:'cow',maxBalanceCoins:1000});
+    assert.equal(engine.initialize().ok,true);
+    inventory.getOrCreateInventory('alice').diamonds=100;assert.equal(engine.deposit('alice',100).ok,true);assert.equal(engine.activateBankCard('alice').ok,true);
+    const v2=crownAuctionWindow('2026-10-26',1,2);
+    assert.equal(engine.configureCrownCalendar('operator','season1','2026-10-26',v2.startEpochMs).ok,true);
+    const id='crown:season1:1';
+    engine.getLedger().auctions.set(id,{id,recordType:'AUCTION',calendarId:'season1',day:1,startEpochMs:v2.startEpochMs,
+      scheduledEndEpochMs:v2.endEpochMs,endEpochMs:v2.endEpochMs,timingPolicyVersion:2,settlementEpochMs:v2.settlementEpochMs,
+      extensionsCount:0,revision:1,currentBid:0,highBidderAccountId:null,status:'OPEN'});
+    engine.commit();
     for(let i=0;i<6;i++){
-      const a=f.engine.getLedger().auctions.get(f.id)!;
-      assert.equal(f.engine.bidCrownAuction('alice',f.id,10+10*i,i+1,a.revision,a.endEpochMs-60000).ok,true);
+      const a=engine.getLedger().auctions.get(id)!;
+      assert.equal(engine.bidCrownAuction('alice',id,10+10*i,i+1,a.revision,a.endEpochMs-60000).ok,true);
     }
-    const a=f.engine.getLedger().auctions.get(f.id)!;assert.equal(a.extensionsCount,0);assert.equal(a.endEpochMs,f.window.endEpochMs);
-    const cold=new EconomyEngine(f.storage,f.escrow,f.inventory,{storageBackend:'cow'});assert.equal(cold.initialize().ok,true);
-    assert.equal(cold.settleCrownAuction(f.id,a.endEpochMs).ok,false);assert.equal(cold.settleCrownAuction(f.id,f.window.settlementEpochMs-1).ok,false);
-    assert.equal(cold.settleCrownAuction(f.id,f.window.settlementEpochMs).ok,true);assert.equal(cold.settleCrownAuction(f.id,f.window.settlementEpochMs+1).ok,true);
+    const a=engine.getLedger().auctions.get(id)!;assert.equal(a.extensionsCount,0);assert.equal(a.endEpochMs,v2.endEpochMs);
+    const cold=new EconomyEngine(storage,escrow,inventory,{storageBackend:'cow'});assert.equal(cold.initialize().ok,true);
+    assert.equal(cold.settleCrownAuction(id,a.endEpochMs).ok,false);assert.equal(cold.settleCrownAuction(id,v2.settlementEpochMs-1).ok,false);
+    assert.equal(cold.settleCrownAuction(id,v2.settlementEpochMs).ok,true);assert.equal(cold.settleCrownAuction(id,v2.settlementEpochMs+1).ok,true);
     assert.equal(cold.getLedger().auctionClaims.size,1);assert.equal(cold.getLedger().publicHolds.get('royal:free')?.coins,60);
     assert.equal(cold.getLedger().monetary.publicHeldCoins,60);assert.equal(cold.getDiagnostics().invariantHolds,true);
   });

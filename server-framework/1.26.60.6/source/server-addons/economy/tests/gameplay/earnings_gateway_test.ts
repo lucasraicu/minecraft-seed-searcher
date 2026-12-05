@@ -1,7 +1,7 @@
 import { beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { ActionFormData, MessageFormData } from "@minecraft/server-ui";
-import { createMockPlatform, MockPlayer } from "./mock_minecraft.js";
+import { createMockPlatform, MockPlayer, PlayerPermissionLevel } from "./mock_minecraft.js";
 import { openTellerMenu } from "../../src/gameplay/teller_ui.js";
 import { openCardUI } from "../../src/gameplay/card_ui.js";
 import { getRankedLeaderboard } from "../../src/gameplay/leaderboard_ui.js";
@@ -143,7 +143,7 @@ test("bank card exposes pending separately and has no remote collection action",
   assert.match(seen[0].body, /Pending:.*10 coins/);
   assert.match(seen[0].body, /Total wealth:.*10 coins/);
   assert.ok(seen[0].buttons?.some(button => /Close/.test(button.text)));
-  assert.ok(seen[0].buttons?.every(button => /Close|Wealth Rankings|My profile|Ready to collect|Teams|Land claims|Bounties/.test(button.text)), "Portable card must expose only read-only navigation");
+  assert.ok(seen[0].buttons?.every(button => /Close|Wealth Rankings|My profile|Ready to collect|Calendar|Rules Guide|Teams|Land claims|Bounties/.test(button.text)), "Portable card must expose only read-only navigation");
 });
 
 test("bank card opens wealth rankings after releasing its session and never collects earnings", async () => {
@@ -172,4 +172,21 @@ test('opening a pending sale through a remote card shows teller directions and k
  assert.ok(f.seller.messagesSent.some(msg=>msg.includes('downstairs Central Bank teller')));
  assert.equal(f.collects(),0);
  assert.equal(f.engine.getAccount(f.sellerId)?.pendingCoins,10);
+});
+
+test("the card's Land claims button opens Land Claim through the player's own scriptevent, for a non-operator", async () => {
+  const f = fixture(false), commands: string[] = [];
+  assert.notEqual(f.seller.playerPermissionLevel, PlayerPermissionLevel.Operator);
+  (f.seller as any).runCommand = (command: string) => { commands.push(command); return { successCount: 1 }; };
+  actionResponse = () => seen.length === 1
+    ? { canceled: false, selection: seen[0].buttons!.findIndex(button => /Land claims/.test(button.text)) }
+    : { canceled: true };
+  await openCardUI(f.seller as any, f.platform);
+  assert.deepEqual(commands, ["scriptevent nasa:claims"]);
+  assert.equal(f.seller.messagesSent.some(message => /compass or stick/.test(message)), false);
+  assert.equal(SessionManager.isBusy(f.seller as any), false);
+  (f.seller as any).runCommand = () => { throw Error("Command permission denied"); };
+  seen.length = 0;
+  await openCardUI(f.seller as any, f.platform);
+  assert.ok(f.seller.messagesSent.some(message => message === "Open Land claims with a compass or stick."));
 });

@@ -17,6 +17,8 @@ import type {
 import { emptyMonetaryState, validateMonetaryState, validatePublicHold, checkedCoinSum, type MonetaryState, type PublicHoldRecord } from './financial_state.js';
 import { validateAuctionCalendar, validateCrownRecord, type AuctionCalendarConfig, type CrownAuctionState, type CrownAuctionClaim } from './auction_calendar.js';
 
+import {PublicHolds} from './public_holds.js';
+
 export function totalWealth(account: Pick<AccountRecord, 'coins' | 'pendingCoins'>): number {
   return account.coins + account.pendingCoins;
 }
@@ -33,7 +35,7 @@ export class Ledger {
   public operations: OperationRecord[] = [];
   public reserveDiamonds = 0;
   public monetary: MonetaryState = emptyMonetaryState();
-  public publicHolds = new Map<string, PublicHoldRecord>();
+  public publicHolds = new PublicHolds();
   public auctionCalendar: AuctionCalendarConfig | null = null;
   public auctions = new Map<string, CrownAuctionState>();
   public auctionClaims = new Map<string, CrownAuctionClaim>();

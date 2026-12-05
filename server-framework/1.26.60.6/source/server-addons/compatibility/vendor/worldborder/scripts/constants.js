@@ -204,14 +204,15 @@ export const MESSAGES = {
     AREA_INVALID_NAME: `${COLORS.ERROR}Area name cannot be empty.`,
 
     // Bypass whitelist
-    WHITELIST_ADDED: (name) => `${COLORS.SUCCESS}Added ${COLORS.INFO}${name} ${COLORS.SUCCESS}to the border bypass whitelist.`,
-    WHITELIST_REMOVED: (name) => `${COLORS.SUCCESS}Removed ${COLORS.INFO}${name} ${COLORS.SUCCESS}from the border bypass whitelist.`,
+    WHITELIST_ADDED: (name) => `${COLORS.SUCCESS}Added ${COLORS.INFO}${name} ${COLORS.SUCCESS}to the End/area bypass whitelist (Overworld and Nether forbid all bypasses; ordinary Survival players cannot bypass).`,
+    WHITELIST_REMOVED: (name) => `${COLORS.SUCCESS}Removed ${COLORS.INFO}${name} ${COLORS.SUCCESS}from the End/area bypass whitelist.`,
     WHITELIST_ALREADY: (name) => `${COLORS.WARNING}${name} is already on the bypass whitelist.`,
     WHITELIST_NOT_FOUND: (name) => `${COLORS.ERROR}${name} is not on the bypass whitelist.`,
-    WHITELIST_CLEARED: `${COLORS.SUCCESS}Cleared the border bypass whitelist.`,
+    WHITELIST_CLEARED: `${COLORS.SUCCESS}Cleared the End/area border bypass whitelist.`,
     WHITELIST_INVALID_NAME: `${COLORS.ERROR}Player name cannot be empty.`,
-    BYPASS_GRANTED_SELF: `${COLORS.SUCCESS}You can now bypass the world border.`,
-    BYPASS_REVOKED_SELF: `${COLORS.ERROR}You can no longer bypass the world border.`,
+    BYPASS_GRANTED_SELF: `${COLORS.SUCCESS}You are on the End/area bypass whitelist (applies in The End or custom areas while operator, creative, or spectator; Overworld and Nether forbid all bypasses).`,
+    WHITELIST_NO_SURVIVAL_BYPASS: `${COLORS.WARNING}You were added to the whitelist, but server policy forbids border bypass in Survival mode and throughout the Overworld and Nether.`,
+    BYPASS_REVOKED_SELF: `${COLORS.ERROR}You were removed from the End/area border bypass whitelist.`,
 };
 
 /**
@@ -240,7 +241,7 @@ const BASE_SETTINGS = {
  * Default dimension configurations
  */
 export const DEFAULT_DIMENSION_CONFIG = {
-    overworld: { ...BASE_SETTINGS, enabled: true, sizeChunks: 64, preventInteraction: true },
+    overworld: { ...BASE_SETTINGS, centerX: -64, centerZ: -64, enabled: true, sizeChunks: 64, preventInteraction: true },
     nether: { ...BASE_SETTINGS, enabled: true, sizeChunks: 32, followOverworld: false, preventInteraction: true },
     end: { ...BASE_SETTINGS },
 };
@@ -286,7 +287,7 @@ export const TOOLTIPS = {
     CENTER_X: "X coordinate of the border's centre.",
     CENTER_Z: "Z coordinate of the border's centre.",
     DAMAGE_BUFFER: 'How far past the border players can go before they take damage.',
-    PREVENT_INTERACTION: 'Stop players breaking, placing or using blocks outside the border, and stop explosions inside it from breaking blocks outside. Whitelisted players are not affected.',
+    PREVENT_INTERACTION: 'Stop players breaking, placing or using blocks outside the border, and stop explosions inside it from breaking blocks outside. Enforced for everyone in the Overworld and Nether; whitelisted operators/creative/spectator players bypass in The End and custom areas.',
     WARNING: 'Show the distance left above the hotbar as players get close to the border.',
     WARN_DISTANCE: 'How close to the border, in blocks, the warning starts.',
     PARTICLES: 'The animated wall along the border. Turn off for an invisible border.',
@@ -294,7 +295,7 @@ export const TOOLTIPS = {
     STYLE: 'The pattern drawn on the wall. The preview below shows it in the chosen colour.',
     COLOR: 'Tint of the wall. While a timed resize runs, the wall is red as it shrinks and green as it grows.',
     OPACITY: 'How see-through the wall is. 100% is solid.',
-    WHITELIST_ADD: 'Whitelisted players can cross the border and use blocks outside it.',
+    WHITELIST_ADD: 'Applies only in The End and custom areas for operators, creative, or spectator players. Overworld and Nether forbid all bypasses.',
     WHITELIST_NAME: 'For players who are not online. Type their gamertag exactly.',
     AREA_ID: 'Short unique id used by scriptevents, e.g. pvp_arena. Lowercase letters, numbers and underscores. Cannot be changed later.',
     AREA_NAME: 'Name shown in menus.',

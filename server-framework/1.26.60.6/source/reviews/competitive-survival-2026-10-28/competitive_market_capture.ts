@@ -11,7 +11,6 @@ import {requestBankProtection,bankProtectionReady} from '../../server-addons/eco
 import {qualifyCatalogService,checkpointCatalogOriginals} from './catalog_service.js';
 import {qualifyCatalogRecovery} from './catalog_recovery_service.js';
 import {qualifyNative193} from './sample_sale_service.js';
-import {qualifyNativeCaches} from './cache_service.js';
 import {qualifyStaffReserve} from './staff_service.js';
 import {assert,wait} from './native_support.js';
 system.run(async()=>{
@@ -28,8 +27,7 @@ system.run(async()=>{
   receipt.stage='193-arrow';await qualifyNative193(platform,seller,buyer,registry.columns[2].stallId,{...sample,slot:0},receipt);
   receipt.stage='six-component-catalog';await qualifyCatalogService(platform,seller,buyer,receipt);checkpointCatalogOriginals(buyer,catalog,receipt,seller);
   receipt.stage='catalog-recovery';await qualifyCatalogRecovery(platform,seller,buyer,[registry.columns[3].stallId,registry.columns[4].stallId],recovery,receipt);
-  receipt.stage='cache';qualifyNativeCaches(platform,seller,cache,receipt);
-  receipt.stage='placeable-cache';await qualifyPlaceableCache(platform,seller,receipt);
+  receipt.stage='placeable-cache';await qualifyPlaceableCache(platform,seller,cache,receipt);
   receipt.stage='staff-reserve';await qualifyStaffReserve(platform,seller,{x:bank.origin.x+13,y:bank.origin.y+20,z:bank.origin.z+17},{...sample,slot:1},receipt);
   const accounts={seller:platform.account(seller),buyer:platform.account(buyer)};world.setDynamicProperty('qualification:competitive_market_accounts',JSON.stringify(accounts));receipt.accounts=accounts;
   assert(platform.engine.getDiagnostics().invariantHolds,'Integrated native market failed financial conservation');receipt.status='PASS';

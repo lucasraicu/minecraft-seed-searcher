@@ -9,7 +9,7 @@ import type {RequestItemSpec,SpecialRequest} from '../core/special_requests_engi
 import {SessionManager,isPlayerInProximity,validateIntegerText} from './validation.js';
 import {requireBankAccess} from './bank_access.js';
 import {sanitizeSafeDisplayName} from './verified_wealth_snapshot.js';
-import {menuTitle,paginate,showConfirm,showMenu,tone} from './ui/menu.js';
+import {menuTitle,modalTitle,paginate,showConfirm,showMenu,tone,type ConfirmSpec} from './ui/menu.js';
 export interface RequestBoardAnchor {dimension:string;x:number;y:number;z:number;}
 const AREA='Item Requests';
 const itemName=friendlyItemName;
@@ -49,6 +49,26 @@ function requirements(item:RequestItemSpec):string[]{
  return lines;
 }
 
+/** Custom-confirm rows for the same conditions: one row per enchantment so none is cut off. */
+function requirementFacts(item:RequestItemSpec):[string,string][]{
+ const facts:[string,string][]=[];
+ if(item.maxDamage!==undefined)facts.push(['Max damage',`No worse than ${item.maxDamage}`]);
+ for(const [k,v] of Object.entries(item.enchantments??{}))facts.push(['Exact enchantment',`${friendlyItemName(k)} ${v}`]);
+ return facts;
+}
+/** Post-request confirmation. Stock lines and custom facts carry every delivery condition. */
+export function requestConfirmSpec(item:RequestItemSpec,reward:number,tier:number):ConfirmSpec{
+ return {area:AREA,screen:'Confirm request',confirmLabel:`Post for ${reward} coins`,
+  summary:{caption:'New request',headline:`${item.count} × ${itemName(item.typeId)}`,note:'Cancel before delivery, or let it expire in 3 days, for a full refund.'},
+  facts:[...requirementFacts(item),['Reward held now',`${reward} coins`],['Request slots',`1 of ${tier}`],['Expires','In 3 days']],
+  lines:[
+  `${tone('value',`${item.count} × ${itemName(item.typeId)}`)} for ${tone('value',`${reward} coins`)}`,
+  ...requirements(item),
+  `The reward is held from your balance now and paid on delivery.`,
+  `Cancel before delivery, or let it expire in 3 days, for a full refund.`,
+  tone('muted',`Uses 1 of your ${tier} request slots.`)]};
+}
+
 function requestExampleId({typeId,maxDamage,enchantments}:RequestItemSpec):string {
  return JSON.stringify([typeId,maxDamage??null,enchantments?Object.entries(enchantments).sort():null]);
 }
@@ -70,7 +90,7 @@ async function selectItem(player:Player,valid:()=>boolean):Promise<RequestItemSp
  if(source.kind!=='selected'||source.id==='exit'||!valid())return;
  if(source.id==='search'){
   for(let attempt=0;attempt<20&&valid();attempt++){
-   const search=await new ModalFormData().title(menuTitle(AREA,'Find an item')).textField('Item name','For example: oak log or cobblestone').show(player);
+   const search=await new ModalFormData().title(modalTitle(menuTitle(AREA,'Find an item'),AREA,'Find an item')).textField('Item name','For example: oak log or cobblestone').show(player);
    if(search.canceled||!search.formValues||!valid())return;
    const query=String(search.formValues[0]??'').trim(),items=searchItemCatalog(catalog(),query);
    if(!query||query.length>80){player.sendMessage('§eEnter an item name of 1–80 characters.§r');continue;}
@@ -131,6 +151,7 @@ export async function openSpecialRequestsMenu(player:Player,platform:EconomyPlat
   for(let round=0;round<20&&valid();round++){
   const selected=collect&&round===0?{kind:'selected' as const,id:'mine'}:await showMenu(player,{area:AREA,exit:'close',
    body:['Ask for items and pay a reward when someone delivers the full amount.',tone('muted',`Your open requests: ${openSlots()} of ${tier}`)],
+   summary:{caption:'Your open requests',headline:`${openSlots()} of ${tier}`,note:'Ask for items and pay a reward when someone delivers the full amount.'},
    buttons:[
     {id:'post',label:'Post a request',role:'primary',icon:'textures/items/paper'},
     {id:'browse',label:'Browse open requests',icon:'textures/items/book_normal'},
@@ -143,17 +164,12 @@ export async function openSpecialRequestsMenu(player:Player,platform:EconomyPlat
      :'You have 5 open requests, the maximum. Wait for one to be fulfilled, cancelled or expire.');
    }
    const item=await selectItem(player,valid);if(!item||!valid())return;
-   const values=await new ModalFormData().title(menuTitle(AREA,`Request ${itemName(item.typeId)}`)).textField('Full quantity required','For example: 64').textField('Reward in bank coins','For example: 20').show(player);
+   const values=await new ModalFormData().title(modalTitle(menuTitle(AREA,`Request ${itemName(item.typeId)}`),AREA,`Request ${itemName(item.typeId)}`)).textField('Full quantity required','For example: 64').textField('Reward in bank coins','For example: 20').show(player);
    if(values.canceled||!values.formValues||!valid())return;
    const quantity=validateIntegerText(String(values.formValues[0]??''),1,3456,'Quantity'),reward=validateIntegerText(String(values.formValues[1]??''),1,platform.engine.getConfig().maxBalanceCoins,'Reward');
    if(!quantity.valid)throw Error(quantity.error);if(!reward.valid)throw Error(reward.error);
    item.count=quantity.value;const sequence=services.gateway.nextSequence(`requests_post:${account}`);
-   const confirmed=await showConfirm(player,{area:AREA,screen:'Confirm request',confirmLabel:`Post for ${reward.value} coins`,lines:[
-    `${tone('value',`${item.count} × ${itemName(item.typeId)}`)} for ${tone('value',`${reward.value} coins`)}`,
-    ...requirements(item),
-    `The reward is held from your balance now and paid on delivery.`,
-    `Cancel before delivery, or let it expire in 3 days, for a full refund.`,
-    tone('muted',`Uses 1 of your ${tier} request slots.`)]});
+   const confirmed=await showConfirm(player,requestConfirmSpec(item,reward.value,tier));
    if(confirmed!=='confirmed'||!valid())return;
    const posted=jobs.post(account,item,reward.value,sequence,Date.now());
    playTransactionSuccessFeedback(player,platform,{opId:`${posted.id}:posted`,accountId:account});
@@ -166,6 +182,8 @@ export async function openSpecialRequestsMenu(player:Player,platform:EconomyPlat
    const view=paginate(entries,page);page=view.page;
    const response=await showMenu(player,{area:AREA,screen:own?'My requests':'Open requests',pager:{page:view.page,pages:view.pages},
     body:[entries.length?(own?'Choose a request to collect or cancel it.':'Deliver the full amount to earn the reward.'):(own?'You have no requests yet.':'No open requests right now.')],
+    summary:{caption:own?'Your requests':'Available requests',headline:own?`${entries.length} ${entries.length===1?'request':'requests'}`:`${entries.length} open`,
+     note:entries.length?(own?'Open a fulfilled request to collect its delivery.':'Deliver the exact items to receive the posted reward.'):(own?'You have no requests yet.':'No open requests right now.')},
     buttons:view.items.map(job=>({id:job.id,icon:itemIcon(job.item.typeId),label:`${job.item.count} × ${itemName(job.item.typeId)}`,
      detail:own?`${job.reward} coins · ${requestStatusLabel(job,true)}${job.status==='OPEN'?` · ${timeLeft(job.expiresAt,now)}`:''}`
       :`${job.reward} coins · ${timeLeft(job.expiresAt,now)} · ${sanitizeSafeDisplayName(platform.engine.getAccount(job.poster)?.displayName)}`}))});

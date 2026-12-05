@@ -1,3 +1,4 @@
+import {gameplayPlayers,afterGameplaySpawn,isMapSurveyor} from '../runtime/map_surveyor_identity.js';
 /**
  * Central Bank & Player Economy — BedrockAdvancements (BA) Integration & Milestones Companion
  * Corrected external client protocol matching BA 2.0.6 bridge specifications.
@@ -217,7 +218,7 @@ export class BAClient {
 
             if (!advId) return;
 
-            const player = world.getAllPlayers().find((p) => {
+            const player = gameplayPlayers().find((p) => {
               if (!p.isValid) return false;
               if (playerId && p.id === playerId) return true;
               if (!playerId && playerName && p.name === playerName) return true;
@@ -638,7 +639,7 @@ export class ServerMilestonesCompanion {
 
     // Block interaction listener (afterEvent to avoid phantom cancel triggers)
     world.afterEvents.playerInteractWithBlock.subscribe((event) => {
-      this.handleBlockInteraction(event.player, event.block);
+      if(!isMapSurveyor(event.player))this.handleBlockInteraction(event.player, event.block);
     });
 
     // Script event listener for registered external integration hooks
@@ -648,7 +649,7 @@ export class ServerMilestonesCompanion {
     });
 
     // Player join hook to load persisted milestones and retry pending milestone #8
-    world.afterEvents.playerSpawn.subscribe((event) => {
+    world.afterEvents.playerSpawn.subscribe((event) => afterGameplaySpawn(event.player,()=>{
       if (event.initialSpawn && event.player.isValid) {
         this.loadPlayerConfirmedMilestones(event.player);
         system.runTimeout(() => {
@@ -657,7 +658,7 @@ export class ServerMilestonesCompanion {
           }
         }, 20);
       }
-    });
+    }));
   }
 
   /**
@@ -799,7 +800,7 @@ export class ServerMilestonesCompanion {
   }
 
   private retryAllPendingOnline(): void {
-    for (const player of world.getAllPlayers()) {
+    for (const player of gameplayPlayers()) {
       if (player.isValid) {
         this.retryPendingMilestone(player);
       }
@@ -978,7 +979,7 @@ export class ServerMilestonesCompanion {
     const currentTick = system.currentTick;
     const activePlayerIds = new Set<string>();
 
-    for (const player of world.getAllPlayers()) {
+    for (const player of gameplayPlayers()) {
       if (!player.isValid) continue;
       activePlayerIds.add(player.id);
 
@@ -1158,9 +1159,9 @@ export class ServerMilestonesCompanion {
         const pid = typeof parsed.playerId === "string" ? parsed.playerId : "";
         const pname = typeof parsed.player === "string" ? parsed.player : "";
         if (pid) {
-          player = world.getAllPlayers().find((p) => p.id === pid);
+          player = gameplayPlayers().find((p) => p.id === pid);
         } else if (pname) {
-          player = world.getAllPlayers().find((p) => p.name === pname || p.id === pname);
+          player = gameplayPlayers().find((p) => p.name === pname || p.id === pname);
         }
       } catch {
         // Not a JSON payload

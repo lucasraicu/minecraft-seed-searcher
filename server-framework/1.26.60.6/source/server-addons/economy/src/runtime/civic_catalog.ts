@@ -77,6 +77,17 @@ export const CIVIC_CATALOG = {
         "y": 1,
         "z": 13
       }
+    },
+    "bountyHost": {
+      "x": 17,
+      "y": 1,
+      "z": 18,
+      "support": "minecraft:smooth_quartz",
+      "approach": {
+        "x": 17,
+        "y": 1,
+        "z": 17
+      }
     }
   },
   "nether_hub": {

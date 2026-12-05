@@ -4,6 +4,7 @@ import { ALL_DATA, isStorageReady, saveAllData, getPlayerData } from "./database
 import { forceShow, isAdmin } from "./utils.js";
 import { adminsInClaimMode } from "./protection-manager.js";
 import { showMainMenu, showClaimEditor } from "./ui-main.js";
+import { buildConfirmForm } from "./menu-style.js";
 
 export async function showAdminMenu(player) {
     if (!isStorageReady() || !player.isValid || !isAdmin(player)) return;
@@ -26,12 +27,12 @@ export async function showAdminMenu(player) {
     }
 }
 
-async function showAdminPurgeSelect(player) {
+export async function showAdminPurgeSelect(player) {
     if (!isStorageReady() || !player.isValid || !isAdmin(player)) return;
     const playersWithClaims = [...new Set(ALL_DATA.claims.map(c => c.owner).filter(o => o !== "Server"))];
     const form = new ActionFormData().title("§cPurge Claims");
     if (playersWithClaims.length === 0) form.body("No players have claims yet.");
-    else form.body("Select a player to completely WIPE all of their claims instantly.");
+    else form.body("Select a player to inspect and purge all of their claims.");
 
     playersWithClaims.forEach(p => form.button(p));
     form.button("Back");
@@ -42,9 +43,48 @@ async function showAdminPurgeSelect(player) {
     if (res.canceled || res.selection >= playersWithClaims.length) return system.run(() => showAdminMenu(player));
 
     const targetName = playersWithClaims[res.selection];
+    const targetSnapshot = ALL_DATA.claims.filter(c => c.owner === targetName);
+    if (targetSnapshot.length === 0) {
+        player.sendMessage(`§e${targetName} no longer owns any claims.`);
+        return system.run(() => showAdminPurgeSelect(player));
+    }
+
+    const expectedIds = targetSnapshot.map(c => c.id);
+    const claimWord = targetSnapshot.length === 1 ? "claim" : "claims";
+    const { form: confirmForm, confirmIndex } = buildConfirmForm({
+        area: "Land Claim",
+        screen: "Purge claims",
+        destructive: true,
+        confirmLabel: `Purge ${targetSnapshot.length} ${claimWord}`,
+        lines: [
+            `Owner: ${targetName}`,
+            `Claims: ${targetSnapshot.length}`,
+            "This permanently deletes all claims owned by this player."
+        ]
+    });
+    const confirmRes = await forceShow(player, confirmForm);
+    if (!confirmRes) return;
+    if (!isStorageReady() || !player.isValid || !isAdmin(player)) return;
+    if (confirmRes.canceled || confirmRes.selection !== confirmIndex) {
+        return system.run(() => showAdminPurgeSelect(player));
+    }
+
+    const liveMatching = ALL_DATA.claims.filter(c => c.owner === targetName);
+    const snapshotMatches =
+        liveMatching.length === targetSnapshot.length &&
+        liveMatching.every((claim, idx) => claim === targetSnapshot[idx] && claim.id === expectedIds[idx]);
+    if (!snapshotMatches) {
+        player.sendMessage("§ePurge cancelled: target player's claims changed before confirmation.");
+        return system.run(() => showAdminPurgeSelect(player));
+    }
+
+    const previousClaims = [...ALL_DATA.claims];
     ALL_DATA.claims = ALL_DATA.claims.filter(c => c.owner !== targetName);
-    if (!saveAllData()) return player.sendMessage("§cClaim change was not saved. Storage is paused; ask an operator to restore or reload it.");
-    player.sendMessage(`§aSuccessfully purged all claims owned by ${targetName}.`);
+    if (!saveAllData()) {
+        ALL_DATA.claims = previousClaims;
+        return player.sendMessage("§cClaim change was not saved; previous claims were restored.");
+    }
+    player.sendMessage(`§aSuccessfully purged ${targetSnapshot.length} ${claimWord} owned by ${targetName}.`);
     system.run(() => showAdminMenu(player));
 }
 

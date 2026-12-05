@@ -8,7 +8,7 @@ import {quoteListing,type ListingQuote} from '../core/market_listing.js';
 import {SessionManager,isPlayerInProximity} from './validation.js';
 import {requireBankAccess} from './bank_access.js';
 import {playTransactionSuccessFeedback} from './transaction_feedback.js';
-import {WORDS,menuTitle,plain,tone,showMenu,showConfirm} from './ui/menu.js';
+import {WORDS,menuTitle,modalTitle,plain,tone,showMenu,showConfirm} from './ui/menu.js';
 const PAGE_SIZE=5;
 export function describeMarketItem(preview:ItemPreview,quantity=preview.amount):string {
  const rows=[`${quantity} × ${preview.nameTag?plain(preview.nameTag):friendlyItemName(preview.typeId)}`];
@@ -23,6 +23,8 @@ const pack=(lot:LotRecord)=>lot.catalog?.kind==='PACK'||(lot.catalog?.components
 const title=(lot:LotRecord)=>plain(lot.catalog?.name||lot.itemPreview.nameTag||friendlyItemName(lot.itemPreview.typeId));
 /** Native forms deliberately show five catalog entries, then exact details,
  * quantity/rates and a separate final confirmation. Browsing never charges. */
+/** Custom-UI marker on the owner's preview so it can't be mistaken for the live shop. */
+export const PREVIEW_MARK='Customer preview — purchases disabled';
 export async function openShopCatalog(player:Player,platform:EconomyPlatform,stall:StallRecord,location:StallLocation,preview=false):Promise<void> {
  const token=SessionManager.token(player),account=platform.account(player),stallId=stall.stallId,ownerAtOpen=stall.ownerAccountId,target={...location};let page=0;
  const current=()=>{
@@ -35,7 +37,9 @@ export async function openShopCatalog(player:Player,platform:EconomyPlatform,sta
   while(true){
    const live=current(),lots=live.lotIds.map(id=>platform.engine.getLedger().lots.get(id)).filter((lot):lot is LotRecord=>lot?.status==='ACTIVE');
    const pages=Math.max(1,Math.ceil(lots.length/PAGE_SIZE));page=Math.min(page,pages-1);const rows=lots.slice(page*PAGE_SIZE,page*PAGE_SIZE+PAGE_SIZE);
+   const seller=plain(platform.engine.getAccount(live.ownerAccountId)?.displayName||'Merchant');
    const answer=await showMenu(player,{area:'Shop',screen:live.displayName,exit:'close',pager:{page,pages},
+    summary:{caption:preview?PREVIEW_MARK:'Seller',headline:seller,note:preview?'What customers see. Sold by '+seller+'.':rows.length?'Each price buys the quantity shown.':'Nothing is for sale right now.'},
     body:[live.displayName,(preview?'Customer preview · ':'')+'Sold by '+plain(platform.engine.getAccount(live.ownerAccountId)?.displayName||'Merchant'),
      rows.length?'Choose a listing to see details.':'Nothing is for sale right now.'],
     buttons:rows.map(lot=>({id:lot.lotId,label:title(lot),detail:`${lot.priceCoins} coins · ${pack(lot)?lot.catalog!.components.length+' items in pack':lot.count+' items'}`,icon:itemIcon(lot.itemPreview.typeId)}))
@@ -47,7 +51,8 @@ export async function openShopCatalog(player:Player,platform:EconomyPlatform,sta
     current();const liveLot=platform.engine.getLedger().lots.get(lotId);if(!liveLot||liveLot.status!=='ACTIVE'||liveLot.stallId!==stallId)break;
     const captured=JSON.parse(JSON.stringify(liveLot)) as LotRecord,one=quoteListing(captured,1,captured.catalog),max=Math.min(16,captured.catalog?.stock.length??1);
     const selected=await showMenu(player,{area:'Shop',screen:title(captured),body:[
-     title(captured),`One complete ${pack(captured)?'pack':'lot'}:\n\n${contents(one)}`,
+     // Keep a clear customer-preview notice on listing details in stock menus too.
+     ...(preview?[tone('warning',PREVIEW_MARK)]:[]),title(captured),`One complete ${pack(captured)?'pack':'lot'}:\n\n${contents(one)}`,
      `${max} complete ${pack(captured)?'packs':'lots'} available`,`${captured.priceCoins} coins each`,
      ...(!pack(captured)&&captured.count>1?[`Unit price: ${captured.priceCoins} coins for ${captured.count} items`]:[])
     ],buttons:preview?[]:[{id:'review',label:max===1?'Review purchase':'Choose quantity',icon:itemIcon(captured.itemPreview.typeId)}]});
@@ -55,7 +60,7 @@ export async function openShopCatalog(player:Player,platform:EconomyPlatform,sta
     let copies=1;
     if(max!==1){
      const labels=Array.from({length:max},(_,i)=>{const quote=quoteListing(captured,i+1,captured.catalog);return `${i+1} ${pack(captured)?'pack(s)':'lot(s)'} · ${quote.priceCoins} coins`;});
-     const quantity=await new ModalFormData().title(menuTitle('Shop','Quantity')).dropdown('Complete listing copies',labels,{defaultValueIndex:0}).submitButton('Review Total').show(player);
+     const quantity=await new ModalFormData().title(modalTitle(menuTitle('Shop','Quantity'),'Shop','Quantity')).dropdown('Complete listing copies',labels,{defaultValueIndex:0}).submitButton('Review Total').show(player);
      if(quantity.canceled||!quantity.formValues)continue;current();const index=quantity.formValues[0];if(typeof index!=='number'||!Number.isSafeInteger(index)||index<0||index>=max)continue;
      copies=index+1;
     }

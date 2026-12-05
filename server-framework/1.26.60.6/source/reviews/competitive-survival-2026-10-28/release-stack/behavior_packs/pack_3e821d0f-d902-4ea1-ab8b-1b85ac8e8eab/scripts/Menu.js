@@ -37,6 +37,7 @@ import {
 } from './constants.js';
 import { getDimensionKey, parseDuration, formatDuration } from './utils.js';
 import { rich, present, go, live, confirm } from './ddui.js';
+import { isPolicyLockedRegion, POLICY_LOCKED_MESSAGE } from './server-policy.js';
 
 const CLIENT_WRITABLE = { clientWritable: true };
 
@@ -85,14 +86,15 @@ export class BorderMenu {
             const state = s.enabled ? `${COLORS.SUCCESS}On` : `${COLORS.ERROR}Off`;
             const { centerX, centerZ } = m.geometry(s);
             const follows = m.followsOverworld(s) ? `${COLORS.NEUTRAL}, follows the Overworld` : '';
-            lines.push(`${DIMENSION_COLORS[dim]}${DIMENSION_NAMES[dim]}${COLORS.NEUTRAL}: ${state}${follows}`);
+            const locked = dim === 'overworld' || dim === 'nether' ? `${COLORS.DARK_GRAY} · server policy` : '';
+            lines.push(`${DIMENSION_COLORS[dim]}${DIMENSION_NAMES[dim]}${COLORS.NEUTRAL}: ${state}${follows}${locked}`);
             lines.push(`${COLORS.INFO}${m.sizeText(s)} ${COLORS.NEUTRAL}around ${COLORS.INFO}${Math.round(centerX)}, ${Math.round(centerZ)}`);
         }
         const areas = m.areas.length;
         const enabledAreas = m.areas.filter(a => a.settings.enabled).length;
         lines.push('');
         lines.push(`${COLORS.NEUTRAL}Custom areas: ${COLORS.WHITE}${areas}${areas ? `${COLORS.NEUTRAL}, ${enabledAreas} on` : ''}`);
-        lines.push(`${COLORS.NEUTRAL}Bypass whitelist: ${COLORS.WHITE}${m.whitelist.length} ${m.whitelist.length === 1 ? 'player' : 'players'}`);
+        lines.push(`${COLORS.NEUTRAL}Bypass whitelist (End/areas only): ${COLORS.WHITE}${m.whitelist.length} ${m.whitelist.length === 1 ? 'player' : 'players'}`);
         return rich(lines.join('\n'));
     }
 
@@ -121,7 +123,7 @@ export class BorderMenu {
                 tooltip: 'Separate bordered regions, such as a PvP arena far from your main world.',
             })
             .button('Bypass whitelist', () => go(form, () => this.openWhitelist(player)), {
-                tooltip: 'Players who can cross the border. Operators are not exempt unless listed.',
+                tooltip: 'Applies only in The End and custom areas for operators, creative, or spectator players. Overworld and Nether forbid all bypasses.',
             })
             .spacer()
             .label(rich(`${COLORS.DARK_GRAY}v${VERSION} · mygen.co.uk`))
@@ -151,6 +153,7 @@ export class BorderMenu {
         const s = primary.settings;
         const isArea = !isAll && !primary.isMain;
         const isNether = !isAll && primary.isMain && primary.dimension === 'nether';
+        const isPolicyLocked = !isAll && isPolicyLockedRegion(primary);
         const back = () => (isArea ? this.openAreas(player) : this.openMain(player));
 
         // Damage rates: the presets, plus whatever a scriptevent set if it isn't one
@@ -232,7 +235,7 @@ export class BorderMenu {
 
         // ---- Border ----
         if (isAll) {
-            form.label(rich(`${COLORS.NEUTRAL}Settings you change here are applied to all three dimensions; the rest keep each dimension's own value. Values start from the Overworld's. Size and centre are set in each dimension.`))
+            form.label(rich(`${COLORS.NEUTRAL}Applies only unlocked settings across dimensions. Server policy fixes Overworld (64 chunks) and The Nether (32 chunks) limits, action, and block protection.`))
                 .spacer();
         } else if (isArea) {
             form.label(rich(`${COLORS.NEUTRAL}Area ${COLORS.INFO}${primary.id} ${COLORS.NEUTRAL}in ${DIMENSION_COLORS[primary.dimension]}${DIMENSION_NAMES[primary.dimension]}`))
@@ -240,51 +243,64 @@ export class BorderMenu {
                 .textField('Name', v.name, { description: TOOLTIPS.AREA_NAME });
         }
 
-        form.toggle('Border on', v.enabled, { description: TOOLTIPS.ENABLED });
-
-        if (isNether) {
-            form.spacer().toggle('Follow the Overworld', v.follow, { description: TOOLTIPS.FOLLOW });
-        }
-
-        if (!isAll) {
-            const sizeHelp = s.resize
-                ? `${TOOLTIPS.SIZE} Saving a different size here stops the timed resize under way.`
-                : TOOLTIPS.SIZE;
+        if (isPolicyLocked) {
             form
+                .label(rich(`${COLORS.NEUTRAL}Fixed by server policy: ${COLORS.SUCCESS}Border On ${COLORS.NEUTRAL}· ${COLORS.INFO}${s.sizeChunks} chunks (${s.sizeChunks * CHUNK_SIZE} blocks) ${COLORS.NEUTRAL}· ${COLORS.WHITE}Teleport back ${COLORS.NEUTRAL}· ${COLORS.SUCCESS}Protect blocks outside: On${isNether ? ` ${COLORS.NEUTRAL}· Independent of Overworld` : ''}`))
                 .spacer({ visible: ownGeometry })
-                .textField('Size (chunks)', v.size, { description: sizeHelp, visible: ownGeometry })
                 .textField('Centre X', v.centerX, { description: TOOLTIPS.CENTER_X, visible: ownGeometry })
                 .textField('Centre Z', v.centerZ, { description: TOOLTIPS.CENTER_Z, visible: ownGeometry })
                 .button('Centre on me', () => {
                     v.centerX.setData(String(Math.floor(player.location.x)));
                     v.centerZ.setData(String(Math.floor(player.location.z)));
                     message.setData(rich(`${COLORS.NEUTRAL}Centre set to where you stand. Save to apply it.`));
-                }, { tooltip: 'Fill in the centre with your position. Nothing changes until you save.', visible: ownGeometry })
-                .label(resizeStatus, { visible: resizing });
-        }
+                }, { tooltip: 'Fill in the centre with your position. Nothing changes until you save.', visible: ownGeometry });
+        } else {
+            form.toggle('Border on', v.enabled, { description: TOOLTIPS.ENABLED });
 
-        // ---- Players outside ----
-        form
-            .spacer()
-            .header('Players outside')
-            .spacer()
-            .dropdown('Action', v.action, ACTIONS.NAMES.map((name, index) => ({
-                label: name,
-                value: index,
-                description: ACTIONS.DESCRIPTIONS[index],
-            })))
-            .slider('Safe zone (blocks)', v.damageBuffer, 0, DAMAGE.MAX_BUFFER, {
-                description: TOOLTIPS.DAMAGE_BUFFER,
-                visible: isDamage,
-            })
-            .dropdown('Damage', v.damageRate, rates.map((rate, index) => ({
-                label: rate.name,
-                value: index,
-                description: `${heartsPerSecond(damageAt(1, rate.value))} just past the safe zone, `
-                    + `${heartsPerSecond(damageAt(20, rate.value))} 20 blocks past it.`,
-            })), { visible: isDamage })
-            .spacer()
-            .toggle('Protect blocks outside', v.preventInteraction, { description: TOOLTIPS.PREVENT_INTERACTION });
+            if (isNether) {
+                form.spacer().toggle('Follow the Overworld', v.follow, { description: TOOLTIPS.FOLLOW });
+            }
+
+            if (!isAll) {
+                const sizeHelp = s.resize
+                    ? `${TOOLTIPS.SIZE} Saving a different size here stops the timed resize under way.`
+                    : TOOLTIPS.SIZE;
+                form
+                    .spacer({ visible: ownGeometry })
+                    .textField('Size (chunks)', v.size, { description: sizeHelp, visible: ownGeometry })
+                    .textField('Centre X', v.centerX, { description: TOOLTIPS.CENTER_X, visible: ownGeometry })
+                    .textField('Centre Z', v.centerZ, { description: TOOLTIPS.CENTER_Z, visible: ownGeometry })
+                    .button('Centre on me', () => {
+                        v.centerX.setData(String(Math.floor(player.location.x)));
+                        v.centerZ.setData(String(Math.floor(player.location.z)));
+                        message.setData(rich(`${COLORS.NEUTRAL}Centre set to where you stand. Save to apply it.`));
+                    }, { tooltip: 'Fill in the centre with your position. Nothing changes until you save.', visible: ownGeometry })
+                    .label(resizeStatus, { visible: resizing });
+            }
+
+            // ---- Players outside ----
+            form
+                .spacer()
+                .header('Players outside')
+                .spacer()
+                .dropdown('Action', v.action, ACTIONS.NAMES.map((name, index) => ({
+                    label: name,
+                    value: index,
+                    description: ACTIONS.DESCRIPTIONS[index],
+                })))
+                .slider('Safe zone (blocks)', v.damageBuffer, 0, DAMAGE.MAX_BUFFER, {
+                    description: TOOLTIPS.DAMAGE_BUFFER,
+                    visible: isDamage,
+                })
+                .dropdown('Damage', v.damageRate, rates.map((rate, index) => ({
+                    label: rate.name,
+                    value: index,
+                    description: `${heartsPerSecond(damageAt(1, rate.value))} just past the safe zone, `
+                        + `${heartsPerSecond(damageAt(20, rate.value))} 20 blocks past it.`,
+                })), { visible: isDamage })
+                .spacer()
+                .toggle('Protect blocks outside', v.preventInteraction, { description: TOOLTIPS.PREVENT_INTERACTION });
+        }
 
         // ---- Warnings ----
         form
@@ -341,12 +357,15 @@ export class BorderMenu {
         form
             .spacer()
             .label(message)
-            .button('Save', save, { tooltip: 'Apply the settings you changed.' })
-            .spacer()
-            .button('Resize over time', () => go(form, () => this.openResize(player, target)), {
-                tooltip: 'Shrink or grow the border gradually, as in Java Edition. Unsaved changes here are discarded.',
-                visible: ownGeometry,
-            });
+            .button('Save', save, { tooltip: 'Apply the settings you changed.' });
+        if (!isPolicyLocked) {
+            form
+                .spacer()
+                .button('Resize over time', () => go(form, () => this.openResize(player, target)), {
+                    tooltip: 'Shrink or grow unlocked borders gradually, as in Java Edition. Overworld and Nether cannot be resized.',
+                    visible: ownGeometry,
+                });
+        }
         if (!isAll) {
             form.button('Teleport to centre', () => go(form, () => {
                 const region = m.getRegion(primary.id);
@@ -448,6 +467,10 @@ export class BorderMenu {
         const { regions, error } = m.resolveGeometryTargets(target);
         if (error) {
             player.sendMessage(error.message);
+            return this.openRegion(player, target);
+        }
+        if (regions.some(isPolicyLockedRegion)) {
+            player.sendMessage(POLICY_LOCKED_MESSAGE);
             return this.openRegion(player, target);
         }
 
@@ -722,7 +745,7 @@ export class BorderMenu {
             ? names.map(n => `${COLORS.NEUTRAL}- ${COLORS.INFO}${n}`).join('\n')
             : `${COLORS.NEUTRAL}(none)`;
         form
-            .label(rich(`${COLORS.NEUTRAL}Players who can cross the border. Authoritative policy restricts bypass to verified operators; ordinary players cannot bypass.\n\n${COLORS.HIGHLIGHT}Whitelisted ${COLORS.DARK_GRAY}(${names.length})\n${listed}`))
+            .label(rich(`${COLORS.NEUTRAL}Applies only in The End and custom areas for whitelisted operators, creative, or spectator players. Overworld and Nether forbid all bypasses, and ordinary Survival players never bypass.\n\n${COLORS.HIGHLIGHT}Whitelisted ${COLORS.DARK_GRAY}(${names.length})\n${listed}`))
             .spacer()
             .header('Add')
             .spacer();

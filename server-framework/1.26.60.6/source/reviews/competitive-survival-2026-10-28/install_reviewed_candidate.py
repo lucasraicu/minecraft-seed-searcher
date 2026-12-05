@@ -28,7 +28,10 @@ def stop():
  deadline=time.monotonic()+30
  while running() and time.monotonic()<deadline:time.sleep(.2)
  assert not running() and run('docker','inspect','--format','{{.State.ExitCode}}',NAME)=='0','Normal clean stop required; refuse a forced backup'
+RETIRED='REFUSED: install_reviewed_candidate.py targets the retired 19-pack proof and the old Bank Layout test container. It cannot install the Central Town 16-pack candidate; use central_town_install.py.'
 def main():
+ # Early refusal before any Docker call or file read (kept as historical evidence only).
+ raise SystemExit(RETIRED)
  parser=argparse.ArgumentParser();parser.add_argument('--execute',action='store_true');parser.add_argument('--approval-evidence');args=parser.parse_args()
  assert not args.execute or args.approval_evidence and len(args.approval_evidence.strip())>=3,'Record the separate actual user deployment approval'
  snapshot=json.loads((OUT/'INSTALLED_READ_ONLY_SNAPSHOT_20261029.json').read_text());stack=json.loads((OUT/'RELEASE_STACK.json').read_text());assert snapshot['releaseStackSha256']==sha(OUT/'RELEASE_STACK.json')

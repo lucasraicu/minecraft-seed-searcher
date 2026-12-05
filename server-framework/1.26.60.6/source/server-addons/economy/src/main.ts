@@ -1,5 +1,9 @@
 /** World-local economy bootstrap. Commissioning is an explicit operator action. */
-import { system, world } from "@minecraft/server";
+import {spawnSimulatedPlayer} from "@minecraft/server-gametest";
+import {installMapSurvey} from "./runtime/map_survey_controller.js";
+import {SURVEY_OPTIONS} from "./runtime/map_tile_terrain.js";
+import {SURVEYOR_NAME} from "./runtime/map_surveyor_identity.js";
+import { GameMode, system, world } from "@minecraft/server";
 import { createPlatform, startGameplay, registerGameplayCommands } from "./gameplay/index.js";
 import { configureBankLayout } from "./runtime/bank.js";
 import { BANK_LAYOUT } from "./runtime/layout.js";
@@ -20,6 +24,9 @@ system.run(() => {
     configureBankLayout(BANK_LAYOUT);
     const platform = createPlatform();
     startGameplay(platform);
+    void installMapSurvey((dimension,point)=>spawnSimulatedPlayer({dimension,...point},SURVEYOR_NAME,
+      SURVEY_OPTIONS.gameMode==='Spectator'?GameMode.Spectator:GameMode.Survival))
+      .catch(error=>console.warn("[Town Map] Startup failed: "+String(error)));
     try {
       const asset = world.structureManager.get(BANK_LAYOUT.name);
       console.warn(`[ECONOMY_BANK_ASSET] ${JSON.stringify({ identifier: BANK_LAYOUT.name,

@@ -20,9 +20,9 @@ function fixture(saving=()=>true) {
   };
   const world={scoreboard,afterEvents:Object.fromEntries(['blockContainerOpened','blockContainerClosed','playerLeave'].map(name=>[name,{subscribe:callback=>{subscribe[name]=callback;}}]))};
   const claims=[{owner:'old-name',members:['Trusted'],banned:[]}];
-  const sandbox=vm.createContext({world,system:{runInterval(){}},ALL_DATA:{claims,globalSettings:{}},isStorageReady:()=>true,saveAllData:saving,observeClaimWrites:()=>{},getClaimAt:()=>claims[0],console});
+  const sandbox=vm.createContext({world,system:{runInterval(){},afterEvents:{scriptEventReceive:{subscribe:fn=>{subscribe.wall=fn;}}},sendScriptEvent:(id,data)=>{subscribe.reply={id,...JSON.parse(data)};}},ALL_DATA:{claims,globalSettings:{}},isStorageReady:()=>true,saveAllData:saving,observeClaimWrites:()=>{},getClaimAt:()=>claims[0],console});
   const code=readFileSync(new URL('../vendor/landclaim/scripts/team-bases.js',import.meta.url),'utf8').replace(/^import .*;\r?$/gm,'').replace(/^export /gm,'');
-  const api=vm.runInContext(code+'\ninstallTeamBases(); ({baseScope,mayUseBase,ownsBase,baseOwnerLabel,quotaClaims,reconcileTeamLand,safeBaseDeparture})',sandbox);
+  const api=vm.runInContext(code+'\ninstallTeamBases(); ({baseScope,mayUseBase,ownsBase,baseOwnerLabel,quotaClaims,reconcileTeamLand,safeBaseDeparture,installMapBaseDirectory})',sandbox);
   const access=scoreboard.addObjective('ec_base_access'),epoch=scoreboard.getObjective('lc_base_plots').getScore('!epoch');
   access.setScore('!ready',epoch);
   return {world,api,access,epoch,scoreboard,claim:claims[0],claims,subscribe};
@@ -112,4 +112,31 @@ test('a cold permission projection holds the departure; a migrated solo house fo
  assert.throws(()=>api.safeBaseDeparture(claim,{playerName:'old-name'}),/Stable departure identity/);
  access.setScore('!ready',epoch-1);
  assert.throws(()=>api.safeBaseDeparture(claim,{playerName:'Renamed',nativePlayerId:'p1'}),/loading/);
+});
+test('wall directory uses one owner or team name per published base and hides reclaimed or withdrawn bases',()=>{
+ const {world,api,access,claims,claim,subscribe}=fixture();
+ world.getAllPlayers=()=>[{id:'original',name:'New solo name'}];
+ Object.assign(claim,{basePlayerId:'original',isPublished:true,min:{x:-6,z:0},max:{x:5,z:5}});
+ claims.push({...claim,baseId:2,baseTeam:7},{...claim,baseId:3,baseTeam:7},{...claim,baseId:4,isPublished:false});
+ access.setScore('n|7|Blue',7);api.installMapBaseDirectory();
+ const ask=()=>subscribe.wall({id:'economy:map_wall_bases',message:'wall_2_1',sourceType:'Server'});
+ ask();assert.deepEqual(subscribe.reply.rows.map(r=>r.name),['New solo name','Blue','Blue']);
+ assert.deepEqual(subscribe.reply.rows.map(r=>r.id),[claim.baseId,2,3]);
+ assert.equal(subscribe.reply.rows[0].x,0);
+ access.setScore('reclaim|'+claim.baseId,7);claims[1].isPublished=false;
+ ask();assert.deepEqual(subscribe.reply.rows.map(r=>r.id),[3]);
+});
+test('an online renamed owner refreshes only the label of an ID-owned solo base; a failed save restores it',()=>{
+ let commit=false;
+ const {world,api,claim,claims,access,subscribe}=fixture(verify=>verify===true?commit:true);
+ Object.assign(claim,{basePlayerId:'p1',isPublished:true,min:{x:0,z:0},max:{x:3,z:3}});
+ claims.push({owner:'Team #4',baseId:claim.baseId+1,baseTeam:4,isPublished:true,min:{x:0,z:0},max:{x:1,z:1}});
+ world.getAllPlayers=()=>[{id:'p1',name:'Renamed'}];
+ api.reconcileTeamLand();assert.equal(claim.owner,'old-name','Unsaved rename is rolled back');
+ commit=true;api.reconcileTeamLand();assert.equal(claim.owner,'Renamed');assert.equal(claims[1].owner,'Team #4');
+ world.getAllPlayers=()=>[];access.setScore('n|4|Blue',4);api.installMapBaseDirectory();
+ subscribe.wall({id:'economy:map_wall_bases',message:'wall_0_0',sourceType:'Server'});
+ assert.deepEqual(subscribe.reply.rows.map(r=>r.name),['Renamed','Blue'],'Offline owner keeps the current name');
+ access.setScore('p|p1',0);
+ assert.equal(api.ownsBase({id:'p1',name:'Renamed'},claim),true);assert.equal(api.ownsBase({id:'p2',name:'old-name'},claim),false);
 });

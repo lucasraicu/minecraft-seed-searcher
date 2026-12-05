@@ -16,3 +16,11 @@ test('Saturday 22:00 Chicago moves both winter and summer fees to the next open 
   assert.throws(()=>recordWeeklyFee(holds,1,cutoff,'other' as any),/Unknown/);
  }
 });
+test('the Crown Auction peek is tallied but excluded from the weekly wealth share',()=>{
+ const now=chicagoCivilToUtcEpoch(2026,12,2,12,0).epochMs,holds=new Map<string,PublicHoldRecord>();
+ recordWeeklyFee(holds,50,now,'crownPeek');recordWeeklyFee(holds,50,now,'crownPeek');
+ assert.deepEqual(readWeeklyFees(holds,feeWeek(now)),{crownPeek:100});
+ assert.equal(weeklyWealthShare(readWeeklyFees(holds,feeWeek(now))),0);
+ recordWeeklyFee(holds,100,now,'arenaHouse');recordWeeklyFee(holds,30,now,'ticket');recordWeeklyFee(holds,20,now,'templatePurchase');
+ assert.equal(weeklyWealthShare(readWeeklyFees(holds,feeWeek(now))),10);
+});

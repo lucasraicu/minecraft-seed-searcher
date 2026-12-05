@@ -77,3 +77,45 @@ test('deleting an upgraded template preserves a previously delivered pack sale b
  assert.equal(cold.getAccount('seller')?.hasSoldRestockedStock,true);
  assert.equal(service.templates().length,0);
 });
+
+test('two pack templates competing over the last shared component buffer cannot place twice even on lost reply',()=>{
+ const storage=new MockStoragePort(),escrow=new MockEscrowPort(),inventory=new MockInventoryPort();
+ const engine=new EconomyEngine<MockItemStack>(storage,escrow,inventory,{storageBackend:'cow'});assert.equal(engine.initialize().ok,true);engine.installCatalogQualification(()=>true);
+ assert.equal(engine.claimStall('seller','stall','Supplies',{dimension:'minecraft:overworld',x:0,y:64,z:0},{tier:20,skipFee:true}).ok,true);
+ const arrow1:MockItemStack={id:'arrows_1',typeId:'minecraft:arrow',amount:64},arrow2:MockItemStack={id:'arrows_2',typeId:'minecraft:arrow',amount:64};
+ const shield1:MockItemStack={id:'shield_1',typeId:'minecraft:shield',amount:1,nameTag:'Pack1',damage:7,customTags:{opaque:'n1'}};
+ const shield2:MockItemStack={id:'shield_2',typeId:'minecraft:shield',amount:1,nameTag:'Pack2',damage:7,customTags:{opaque:'n2'}};
+ inventory.getOrCreateInventory('seller').items.push(arrow1,shield1,arrow2,shield2);
+ const lot1=engine.listPack('seller','stall','Pack One',[{item:arrow1,count:64},{item:shield1,count:1}],20);
+ const lot2=engine.listPack('seller','stall','Pack Two',[{item:arrow2,count:64},{item:shield2,count:1}],20);
+ assert.equal(lot1.ok,true);assert.equal(lot2.ok,true);if(!lot1.ok||!lot2.ok)throw Error('Listing failed');
+ let mode:'COMPLETE'|'AMBIGUOUS'='COMPLETE',writes=0;
+ const identity=(item:MockItemStack)=>inventory.describeExactItem(item).identity;
+ const custody:RestockCustodyPort<MockItemStack>={
+  describeListing:lot=>({identity:'whole_pack',ordinary:false,catalog:{...lot.catalog!,stock:[]},componentOrdinary:[true,false]}),
+  prepareBuffer:(owner,key,item,count,template)=>({buffer:{key,owner,stallId:template.stallId,identity:identity(item),count,ordinary:item.typeId!=='minecraft:shield',fingerprint:JSON.stringify({...item,amount:count})},plan:{manifest:JSON.stringify({key,count}),execute:()=>{writes++;escrow.reserve(key,template.stallId);const removed=inventory.removeItem(owner,c=>c===item,count);if(!removed.item)return 'NO_EFFECT';escrow.deposit(key,removed.item);return 'COMPLETE';}}}),
+  prepareRestock:()=>{throw Error('Composite path must not call one-item restock');},
+  prepareCatalogRestock:(template,buffers,copyId)=>{
+   const chosen=template.catalog!.components.map(c=>buffers.find(b=>b.identity===c.identity&&b.count>=c.quantity&&(b.ordinary||b.approvedTemplate===template.id))!);
+   assert.equal(chosen.every(Boolean),true);
+   const keys=chosen.map((_,i)=>`esc_${copyId}_${i}`),remaining=chosen.map((b,i)=>({key:b.key,count:b.count-template.catalog!.components[i].quantity,fingerprint:b.fingerprint}));
+   return {copy:{copyId,escrowSlotKeys:keys},remaining,plan:{manifest:JSON.stringify({keys,buffers:remaining}),execute:()=>{writes++;if(mode!=='COMPLETE')return mode;
+    for(const [i,b] of chosen.entries()){const item=escrow.withdraw(b.key);escrow.reserve(keys[i],template.stallId);escrow.deposit(keys[i],{...item,amount:template.catalog!.components[i].quantity});if(remaining[i].count)escrow.deposit(b.key,{...item,amount:remaining[i].count});else escrow.release(b.key);}return 'COMPLETE';
+   }}};
+  }
+ };
+ const restock=new AutomaticRestock(new FinancialGateway(engine),custody,()=>true);
+ const t1=restock.create('seller',lot1.value.lotId,1,now),t2=restock.create('seller',lot2.value.lotId,2,now);
+ const bufArrow:MockItemStack={id:'buf_arrow',typeId:'minecraft:arrow',amount:64};
+ const bufShield1:MockItemStack={...shield1,id:'buf_s1'},bufShield2:MockItemStack={...shield2,id:'buf_s2'};
+ inventory.getOrCreateInventory('seller').items.push(bufArrow,bufShield1,bufShield2);
+ restock.addBuffer('seller',t1.id,bufArrow,64,1,now+1);
+ restock.addBuffer('seller',t1.id,bufShield1,1,2,now+1,true);
+ restock.addBuffer('seller',t2.id,bufShield2,1,3,now+1,true);
+ // Both pack templates observe the shortlist before refill.
+ assert.equal(restock.shortlistedBuffers().hasStoredFor('seller','stall'),true);
+ assert.equal(restock.refill(t1.id,now+2),true);
+ assert.equal(restock.refill(t2.id,now+3),false);
+ assert.equal(engine.getLedger().lots.get(lot1.value.lotId)!.catalog!.stock.length,2);
+ assert.equal(engine.getLedger().lots.get(lot2.value.lotId)!.catalog!.stock.length,1);
+});

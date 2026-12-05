@@ -190,7 +190,7 @@ class TestCandidateMetadata(unittest.TestCase):
         qualification = json.loads((root / "generated/qualification.json").read_text())
         self.assertIs(qualification["live_deployment_approved"], False)
         language = (root / "economy_rp/texts/en_US.lang").read_text().splitlines()
-        for entity in ("lottery_host", "display_extractor"):
+        for entity in ("lottery_host", "bounty_host", "display_extractor"):
             prefix = f"entity.economy:{entity}.name="
             names = [row[len(prefix):] for row in language if row.startswith(prefix)]
             self.assertEqual(len(names), 1)
@@ -335,11 +335,24 @@ class TestPackagingDeterminismAndSafety(unittest.TestCase):
         with zipfile.ZipFile(self.out1 / "economy_bp.mcpack") as zf:
             bp_names = set(zf.namelist())
             self.assertIn("structures/economy/arena_colosseum.mcstructure", bp_names)
-            self.assertIn("structures/economy/bounty_board_monument.mcstructure", bp_names)
+            self.assertFalse(any(name.endswith("bounty_board_monument.mcstructure") for name in bp_names))
         with zipfile.ZipFile(self.out1 / "Central_Bank_Economy_BDS.zip") as zf:
             bds_names = set(zf.namelist())
             self.assertIn("behavior_packs/economy_bp/structures/economy/arena_colosseum.mcstructure", bds_names)
-            self.assertIn("behavior_packs/economy_bp/structures/economy/bounty_board_monument.mcstructure", bds_names)
+            self.assertFalse(any(name.endswith("bounty_board_monument.mcstructure") for name in bds_names))
+
+    def test_retired_bounty_monument_is_refused_but_preserved_for_rollback(self):
+        for name in ("structures/bounty_board_monument.mcstructure",
+                     "structures/economy/bounty_board_monument.mcstructure",
+                     "structures/mystructure/bounty_board_monument.mcstructure",
+                     "behavior_packs/economy_bp/structures/economy/bounty_board_monument.mcstructure"):
+            self.assertFalse(self.packager.is_approved_distributable_structure(name), name)
+        self.assertTrue(self.packager.is_approved_distributable_structure("structures/economy/lottery_final.mcstructure"))
+        root = get_addon_root()
+        self.assertFalse(list((root / "economy_bp").rglob("bounty_board_monument.mcstructure")))
+        rollback = root.parents[1] / "structures" / "bounty_board_monument.mcstructure"
+        self.assertEqual(hashlib.sha256(rollback.read_bytes()).hexdigest(),
+                         "1d7727c9f8b585b35d169478338ba4c0c90e430d60c010513b1bc7240435ca81")
 
 
 class TestNegativeMutations(unittest.TestCase):

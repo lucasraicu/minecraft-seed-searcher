@@ -1,3 +1,4 @@
+import {streakKillRewards} from '../../src/core/streak_powers.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {EconomyEngine} from '../../src/core/engine.js';
@@ -42,4 +43,16 @@ test('write-before-throw stays held after cold load and is never automatically r
  const effects=new CombatEffects(f.gateway,port);effects.pump('owner',1001);assert.equal(effects.records('owner')[0].status,'HELD');
  const cold=new EconomyEngine(f.store,f.escrow,f.inventory,{storageBackend:'cow'});assert.equal(cold.initialize().ok,true);
  const resumed=new CombatEffects(new FinancialGateway(cold),port);resumed.pump('owner',1002);assert.equal(writes,1);assert.equal(resumed.records('owner')[0].status,'HELD');
+});
+
+test('a queued kill effect cannot apply after the same life retires its streak',()=>{
+ const f=fixture();
+ f.gateway.transact({issuer:'retired_streak_fixture',sequence:1,body:{},now:1000},draft=>{
+  draft.state('combat:profile:owner',{streak:{currentStreak:0}});
+  queueCombatEffect(draft,'owner',{id:'retired',kind:'KILL_REWARDS',rewards:streakKillRewards(7)!,streak:7,createdAt:1000});
+  return {};
+ });
+ const effects=new CombatEffects(f.gateway,{prepare:()=>{throw Error('Retired effects must not reach native preparation');}});
+ effects.pump('owner',1001);
+ assert.equal(effects.records('owner')[0].status,'EXPIRED');
 });

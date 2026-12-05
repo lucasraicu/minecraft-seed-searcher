@@ -6,17 +6,17 @@ import {CombatServices,type DeathEvidence,type FundedBounty} from '../../src/cor
 import {WeeklyCompetition} from '../../src/core/weekly_competition.js';
 import {TeamService} from '../../src/core/teams.js';
 import {CombatLogRecovery} from '../../src/core/combat_log_recovery.js';
-import {competitionWeek} from '../../src/core/competitive_policy.js';
+import {competitionWeek,CURRENT_COMPETITIVE_TERMS} from '../../src/core/competitive_policy.js';
 import {chicagoCivilToUtcEpoch} from '../../src/core/lottery_schedule.js';
 import {MockStoragePort,MockInventoryPort,MockEscrowPort} from './mock_ports.js';
 const LAUNCH=chicagoCivilToUtcEpoch(2026,10,28,12,0).epochMs,HOUR=3600000;
-function fixture(free=1000){
+function fixture(free=1000,terms:2|3=2){
   const storage=new MockStoragePort(),inventory=new MockInventoryPort(),escrow=new MockEscrowPort();
   const engine=new EconomyEngine(storage,escrow,inventory,{storageBackend:'cow'});assert.equal(engine.initialize().ok,true);
   for(const id of ['a','b','poster','oldposter','admin',...Array.from({length:11},(_,i)=>`v${i+1}`)]){
     inventory.getOrCreateInventory(id).diamonds=100;assert.equal(engine.deposit(id,100).ok,true);
   }
-  const gateway=new FinancialGateway(engine),combat=new CombatServices(gateway,2),weekly=new WeeklyCompetition(gateway);
+  const gateway=new FinancialGateway(engine),combat=new CombatServices(gateway,terms),weekly=new WeeklyCompetition(gateway);
   const T=weekly.activate('admin',LAUNCH,()=>{}).firstWeekStartAt+12*HOUR;
   gateway.transact({issuer:'test_royal_seed',sequence:1,body:{free},now:T},draft=>{
     draft.debit('admin',free);draft.put(ROYAL_FREE_HOLD,'ROYAL_TREASURY',free);return {free};
@@ -99,12 +99,34 @@ test('unaccepted death resets the victim, preserves private principal/deadline a
   assert.equal(f.engine.getAccount('poster')!.coins,998);assert.equal(f.engine.getAccount('oldposter')!.coins,988);
   assert.equal(f.engine.getDiagnostics().invariantHolds,true);
 });
-test('hourly repeat deaths reset the victim without another score, while an already accepted private claim remains independently payable',()=>{
-  const f=fixture();f.kill('b');f.combat.resolvePendingDeaths();
-  f.combat.beginLife('b',true,f.T+1);f.combat.postBounty('poster','b',10,1,f.T+1);f.combat.acceptHunt('a','b',1,f.T+1);
-  const before=f.engine.getAccount('a')!.coins;f.kill('b','a',f.T+2);f.combat.resolvePendingDeaths();
-  assert.equal(f.combat.profile('a').streak.currentStreak,1);assert.equal(f.weekly.playerScore(competitionWeek(f.T).weekKey,'a').kills,1);
-  assert.equal(f.engine.getAccount('a')!.coins,before+10);assert.equal(f.engine.getDiagnostics().invariantHolds,true);
+test('a new funded episode pays exactly once across cold replay of a death without repeat credit',()=>{
+  const f=fixture();
+  f.combat.postBounty('poster','b',10,1,f.T);f.combat.acceptHunt('a','b',1,f.T);
+  f.kill('b');f.combat.resolvePendingDeaths();
+  f.combat.beginLife('b',true,f.T+1);f.combat.postBounty('poster','b',20,2,f.T+1);f.combat.acceptHunt('a','b',2,f.T+1);
+  const before=f.engine.getAccount('a')!.coins;
+  f.kill('b','a',f.T+2);
+  const cold=new EconomyEngine(f.storage,f.escrow,f.inventory,{storageBackend:'cow'});assert.ok(cold.initialize().ok);
+  const gateway=new FinancialGateway(cold),combat=new CombatServices(gateway,2),weekly=new WeeklyCompetition(gateway);
+  const reasons:string[]=[];
+  const report=(_e:DeathEvidence,credit:{reason?:string})=>reasons.push(credit.reason!);
+  combat.resolvePendingDeaths(undefined,report);combat.resolvePendingDeaths(undefined,report);
+  assert.deepEqual(reasons,['RECENT_VICTIM']);
+  assert.equal(combat.profile('a').streak.currentStreak,1);
+  assert.equal(weekly.playerScore(competitionWeek(f.T).weekKey,'a').kills,1);
+  assert.equal(cold.getAccount('a')!.coins,before+20);assert.equal(cold.getDiagnostics().invariantHolds,true);
+});
+test('a funded accepted hunt belongs only to the accepting hunter and current team rules still apply before launch',()=>{
+  const f=fixture(),teams=new TeamService(f.gateway,()=>true);
+  f.combat.postBounty('poster','b',20,1,f.T);f.combat.acceptHunt('a','b',1,f.T);
+  const before=f.engine.getAccount('v1')!.coins;f.kill('b','v1');f.combat.resolvePendingDeaths();
+  assert.equal(f.engine.getAccount('v1')!.coins,before);
+  const team=teams.create('a','Alpha','ALP',1,f.T+1).teamId;
+  teams.invite('a','b',2,f.T+1);teams.join('b',team,1,f.T+1);
+  f.gateway.transact({issuer:'test_before_season_launch',sequence:1,body:{},now:f.T+1},draft=>{draft.removeEmpty('competition:launch');return {};});
+  const hunterBefore=f.engine.getAccount('a')!.coins;f.kill('b','a',f.T+2);f.combat.resolvePendingDeaths();
+  assert.equal(f.engine.getAccount('a')!.coins,hunterBefore);
+  assert.equal(f.coins('combat:bounty:b'),20);
 });
 test('hunt-warning deaths still score ordinary progress but do not pay paused claims; native death never grants the former counter bonus',()=>{
   const f=fixture(),warning=chicagoCivilToUtcEpoch(2026,11,1,21,45).epochMs;
@@ -220,4 +242,46 @@ for(const safe of [true,false])test('hunter departure at 30 seconds checks prote
   assert.equal(f.engine.getAccount('b')!.coins,1003);
  }
  assert.ok(f.engine.getDiagnostics().invariantHolds);
+});
+
+test('the current funded tenth kill pays the 200 jackpot and the saved bounty sweep once and retires the powers',()=>{
+ const f=fixture(1000,CURRENT_COMPETITIVE_TERMS);
+ f.combat.postBounty('poster','a',20,1,f.T);
+ for(let i=1;i<=10;i++)f.kill(`v${i}`,'a',f.T+i);
+ const hall=f.gateway.read<{treasuryRewardCoins:number;totalCoinsAwarded:number}>('combat:hall:a');
+ assert.equal(hall?.treasuryRewardCoins,200);
+ assert.equal(hall?.totalCoinsAwarded,245);
+ assert.equal(f.combat.profile('a').streak.currentStreak,0);
+ assert.equal(f.combat.profile('a').streak.killStreakBest,10);
+ assert.equal(f.combat.profile('a').streak.phoenixAvailable,false);
+ assert.equal(f.coins('combat:bounty:a'),0);
+ const before=f.engine.getAccount('a')!.coins;
+ f.combat.resolvePendingDeaths();f.combat.resolvePendingDeaths();
+ assert.equal(f.engine.getAccount('a')!.coins,before+245);
+});
+test('a test-tier death preserves real streaks, bounty holds and both wallets',()=>{
+ const f=fixture();f.kill('v1','b');f.combat.resolvePendingDeaths();
+ f.combat.postBounty('poster','b',20,1,f.T+1);f.combat.acceptHunt('a','b',1,f.T+1);
+ const before=[f.engine.getAccount('a')!.coins,f.engine.getAccount('b')!.coins];
+ f.kill('b','a',f.T+2,{testDeath:true});f.combat.resolvePendingDeaths();
+ assert.deepEqual([f.engine.getAccount('a')!.coins,f.engine.getAccount('b')!.coins],before);
+ assert.equal(f.coins('combat:bounty:b'),20);
+ assert.equal(f.combat.profile('b').streak.currentStreak,1);
+ assert.equal(f.combat.profile('a').streak.currentStreak,0);
+ assert.equal(f.weekly.playerScore(competitionWeek(f.T).weekKey,'a').kills,0);
+});
+
+test('production capture before the season reports NOT_LAUNCHED while a valid separate bounty pays',()=>{
+ const f=fixture();f.gateway.transact({issuer:'unlaunched_fixture',sequence:1,body:{},now:f.T},draft=>{
+  draft.removeEmpty('competition:launch');return {};
+ });
+ const combat=new CombatServices(f.gateway,1,true);
+ combat.postBounty('poster','b',20,1,f.T);combat.acceptHunt('a','b',1,f.T);
+ const before=f.engine.getAccount('a')!.coins;
+ const lifeSequence=combat.beginLife('b',true,f.T);
+ combat.pendingDeath({victim:'b',killer:'a',now:f.T,lifeSequence,serverVerified:true,wilderness:true});
+ const outcomes:string[]=[];combat.resolvePendingDeaths(undefined,(_event,credit)=>outcomes.push(credit.reason!));
+ assert.deepEqual(outcomes,['NOT_LAUNCHED']);
+ assert.equal(f.engine.getAccount('a')!.coins,before+20);
+ assert.equal(combat.profile('a').streak.currentStreak,0);
 });

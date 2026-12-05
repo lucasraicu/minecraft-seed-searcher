@@ -1,7 +1,8 @@
 import {system,world,type Player,type Block,type ItemStack} from '@minecraft/server';
-import {WeeklyHuntingCaches,cacheChestContents,type ChestTarget} from '../core/weekly_cache.js';
+import {WeeklyHuntingCaches,awardedCacheChestContents,type ChestTarget} from '../core/weekly_cache.js';
 import {teamNumber} from '../core/team_bases.js';
-import {prepareHuntingCacheItems,cacheItemIdentity} from '../runtime/weekly_cache.js';
+import {prepareHuntingCacheItems,cacheItemIdentity,CACHE_TOKEN} from '../runtime/weekly_cache.js';
+import {refreshCacheTokens} from '../runtime/hunting_cache_custody.js';
 import type {Installed} from './financial_gameplay.js';
 type CachePlacementServices=Pick<Installed,'gateway'|'teams'|'platform'>;
 
@@ -48,7 +49,7 @@ export function installCacheItemUse(state:CachePlacementServices):()=>void{
    const p=player,t=row.target,dim=world.getDimension(t.dimension),record=cache.record(row.award);
    const container=()=>p.getComponent('minecraft:inventory')?.container;
    const block=():Block=>{const result=dim.getBlock(t);if(!result)throw Error('Load the cache position first.');return result;};
-   const expected=prepareHuntingCacheItems(cacheChestContents(record.members.length));
+   const expected=prepareHuntingCacheItems(awardedCacheChestContents(record));
    const guard=()=>{
     const auth=world.scoreboard.getObjective('lc_cache_auth'),feet=p.location;
     if(!p.isValid||!ready()||proof.allowed!==true||Date.now()>row.expires||!auth||!Number.isSafeInteger(proof.boot)||proof.boot<=0||!Number.isSafeInteger(proof.revision)||proof.revision<=0||auth.getScore('boot')!==proof.boot||auth.getScore('revision')!==proof.revision||
@@ -63,10 +64,32 @@ export function installCacheItemUse(state:CachePlacementServices):()=>void{
    const chest=()=>{const b=block(),c=b.getComponent('minecraft:inventory')?.container;if(b.typeId!=='minecraft:chest'||c?.size!==27)throw Error('Expected a single cache chest');return c;};
    cache.place(row.account,record.id,t,Date.now(),{guard,fill:()=>{block().setType('minecraft:chest');const c=chest();if(c.emptySlotsCount!==27)throw Error('New cache chest is not empty');expected.forEach((item,slot)=>c.setItem(slot,item));},
     verify:()=>{const c=chest();for(let i=0;i<c.size;i++){const actual=c.getItem(i),wanted=expected[i];if(wanted?(!actual||cacheItemIdentity(actual)!==cacheItemIdentity(wanted)):!!actual)return false;}return true;},
-    consume:()=>{const c=container();if(c&&idOf(c.getItem(row.slot))===record.id)c.setItem(row.slot,undefined);}
+    consume:()=>{const c=container();if(c&&idOf(c.getItem(row.slot))===record.id){c.setItem(row.slot,undefined);
+     // The spent receipt is already durable; an unverified removal is retired by the next inventory refresh.
+     if(idOf(c.getItem(row.slot))===record.id)console.warn(`[HUNTING_CACHE] ${JSON.stringify({spentTokenRetained:record.id})}`);}}
    });
    p.sendMessage('Your Hunting Cache is ready. Open the chest to collect the prize.');
   }catch(error){if(player?.isValid)player.sendMessage(String(error));}
  });
- return ()=>{world.beforeEvents.playerInteractWithBlock.unsubscribe(interact);system.afterEvents.scriptEventReceive.unsubscribe(ack);pending.clear();};
+ const custody=installCacheTokenCustody(state,cache);
+ return ()=>{world.beforeEvents.playerInteractWithBlock.unsubscribe(interact);system.afterEvents.scriptEventReceive.unsubscribe(ack);pending.clear();custody();};
+}
+
+/** Locks old unplaced tokens, retires spent ones and refuses entity handoff (allays, item frames, trades). */
+export function installCacheTokenCustody(state:CachePlacementServices,cache:WeeklyHuntingCaches=new WeeklyHuntingCaches(state.gateway)):()=>void{
+ const context={caches:cache,account:(p:Player)=>state.platform.account(p),teamOf:(account:string)=>state.teams.member(account).teamId};
+ const holding=(p:Player)=>{try{const c=p.getComponent('minecraft:inventory')?.container;if(!c)return false;for(let i=0;i<c.size;i++)if(c.getItem(i)?.typeId===CACHE_TOKEN)return true;}catch{}return false;};
+ const refresh=(p:Player)=>{
+  if(!p.isValid||!state.gateway.ready||!holding(p))return;
+  try{const result=refreshCacheTokens(p,context);if(result.upgraded.length||result.retired.length||result.skipped.length)console.warn(`[HUNTING_CACHE] ${JSON.stringify({player:p.name,...result})}`);}
+  catch(error){console.warn(`[HUNTING_CACHE] ${String(error)}`);}
+ };
+ const spawn=world.afterEvents.playerSpawn.subscribe(({player})=>system.run(()=>refresh(player)));
+ const change=world.afterEvents.playerInventoryItemChange.subscribe(({player,itemStack})=>{if(itemStack?.typeId===CACHE_TOKEN)system.run(()=>refresh(player));});
+ const handoff=world.beforeEvents.playerInteractWithEntity.subscribe(event=>{
+  if(event.itemStack?.typeId!==CACHE_TOKEN)return;
+  event.cancel=true;const p=event.player;system.run(()=>{if(p.isValid)p.sendMessage('Hunting Cache tokens stay with your team. Use it inside your team base.');});
+ });
+ const interval=system.runInterval(()=>{for(const p of world.getAllPlayers())refresh(p);},200);
+ return ()=>{world.afterEvents.playerSpawn.unsubscribe(spawn);world.afterEvents.playerInventoryItemChange.unsubscribe(change);world.beforeEvents.playerInteractWithEntity.unsubscribe(handoff);system.clearRun(interval);};
 }

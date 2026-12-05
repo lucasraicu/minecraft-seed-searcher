@@ -256,7 +256,7 @@ async function handleSetupFlow(
     .button("Finish Bank Setup\n40 bays · 160 pairs · commission", "textures/blocks/chest_front")
     .button("Link Counter & Shelf\nPlacement mode and numbered bay linking", "textures/items/sign")
     .button("Staff Diamond Reserve\nRegister an empty protected staff chest", "textures/items/diamond")
-    .button("Launch Competitive Season\nPersistent rules · preview first full week")
+    .button("Competitive season & Ascension\nPreview launch or enable funded cycles")
     .button("§7Back to Admin", "textures/ui/cancel").button("Close");
 
   const res: ActionFormResponse = await form.show(player);

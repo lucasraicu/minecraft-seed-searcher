@@ -1,11 +1,28 @@
-import {
+import * as mc from "@minecraft/server"
+const {
 	CommandPermissionLevel,
 	CustomCommandStatus,
 	Player,
+	PlayerPermissionLevel,
 	system,
 	world
-} from "@minecraft/server"
+} = mc
 import { ActionFormData, MessageFormData, ModalFormData } from "@minecraft/server-ui"
+
+const OPERATOR_LEVEL = PlayerPermissionLevel?.Operator ?? 2
+
+export function isStalkerConfigOperator(player) {
+	return player instanceof Player && Boolean(player.isValid) && (
+		player.playerPermissionLevel === OPERATOR_LEVEL ||
+		player.isOp?.() === true
+	)
+}
+
+function denyNonOperator(player) {
+	try {
+		if (player instanceof Player && player.isValid) player.sendMessage?.("§cOperators only.")
+	} catch {}
+}
 
 export const CONFIG_DEFAULTS = {
 	encGapMinMinutes: 8,
@@ -280,13 +297,22 @@ export function saveStalkerConfig() {
 	world.setDynamicProperty("pntmc:stalker_config", JSON.stringify(getStalkerConfig()))
 }
 
-export function resetStalkerConfig() {
+export function resetStalkerConfig(actor = undefined) {
+	if (actor !== undefined && !isStalkerConfigOperator(actor)) {
+		denyNonOperator(actor)
+		return null
+	}
 	cached = { ...CONFIG_DEFAULTS }
 	saveStalkerConfig()
 	return cached
 }
 
-export function applyConfigPatch(patch) {
+export function applyConfigPatch(patch, actor = undefined) {
+	if (actor !== undefined && !isStalkerConfigOperator(actor)) {
+		denyNonOperator(actor)
+		return null
+	}
+	if (!patch || typeof patch !== "object") return getStalkerConfig()
 	const c = getStalkerConfig()
 	for (const key of Object.keys(CONFIG_DEFAULTS)) {
 		if (patch[key] === undefined) continue
@@ -674,12 +700,16 @@ async function goBack(player, backTo) {
 }
 
 async function showSectionForm(player, sectionId, opts = {}) {
-	if (!(player instanceof Player) || !player.isValid) return
+	if (!isStalkerConfigOperator(player)) {
+		denyNonOperator(player)
+		return
+	}
 	const section = SECTIONS[sectionId]
 	if (!section) return
 	if (!section.fields.length) {
 		const empty = new ActionFormData().title(section.modalTitle).body(section.note ?? "No settings.").button("Back")
 		await empty.show(player)
+		if (!isStalkerConfigOperator(player)) return
 		await goBack(player, opts.backTo)
 		return
 	}
@@ -688,45 +718,64 @@ async function showSectionForm(player, sectionId, opts = {}) {
 	const { form, fields } = buildSectionForm(sectionId, cfg)
 	if (!fields.length) {
 		const response = await form.show(player)
+		if (!isStalkerConfigOperator(player)) return
 		if (!response.canceled) console.warn(`[stalker config] ${sectionId} has no editable fields`)
 		await goBack(player, opts.backTo)
 		return
 	}
 	const response = await form.show(player)
+	if (!isStalkerConfigOperator(player)) {
+		denyNonOperator(player)
+		return
+	}
 	if (response.canceled) {
 		await goBack(player, opts.backTo)
 		return
 	}
 	const patch = parseSectionValues(fields, response.formValues)
-	if (patch) applyConfigPatch(patch)
+	if (patch) applyConfigPatch(patch, player)
 	else console.warn(`[stalker config] submit ignored — no valid values (${sectionId})`)
 	await goBack(player, opts.backTo)
 }
 
 async function confirmReset(player) {
+	if (!isStalkerConfigOperator(player)) {
+		denyNonOperator(player)
+		return
+	}
 	const msg = new MessageFormData()
 		.title("Reset to defaults")
 		.body("Reset all values?")
 		.button1("§aYes")
 		.button2("§cNo")
 	const response = await msg.show(player)
+	if (!isStalkerConfigOperator(player)) {
+		denyNonOperator(player)
+		return
+	}
 	if (response.canceled || response.selection !== 0) {
 		await openStalkerConfigMenu(player)
 		return
 	}
-	resetStalkerConfig()
-	console.warn("[stalker config] reset to defaults (form)")
+	if (resetStalkerConfig(player)) console.warn("[stalker config] reset to defaults (form)")
 	await openStalkerConfigMenu(player)
 }
 
 export async function openStalkerConfigMain(player) {
-	if (!(player instanceof Player) || !player.isValid) return
+	if (!isStalkerConfigOperator(player)) {
+		denyNonOperator(player)
+		return false
+	}
 	reloadStalkerConfig()
 	await openStalkerConfigMenu(player)
+	return true
 }
 
 async function openStalkerConfigMenu(player) {
-	if (!(player instanceof Player) || !player.isValid) return
+	if (!isStalkerConfigOperator(player)) {
+		denyNonOperator(player)
+		return
+	}
 	const menu = new ActionFormData()
 		.title("Twixxel's Stalkers Config")
 		.body("Pick a section to edit")
@@ -735,6 +784,7 @@ async function openStalkerConfigMenu(player) {
 		.button("§eReset to defaults")
 		.button("§cClose")
 	const response = await menu.show(player)
+	if (!isStalkerConfigOperator(player)) return
 	if (response.canceled || response.selection === undefined) return
 	if (response.selection === 0) await showSectionForm(player, "general", { backTo: "menu" })
 	else if (response.selection === 1) await openEventsMenu(player)
@@ -742,7 +792,10 @@ async function openStalkerConfigMenu(player) {
 }
 
 async function openEventsMenu(player) {
-	if (!(player instanceof Player) || !player.isValid) return
+	if (!isStalkerConfigOperator(player)) {
+		denyNonOperator(player)
+		return
+	}
 	reloadStalkerConfig()
 	const cfg = getStalkerConfig()
 	let menu = new ActionFormData().title("Events").body("Pick an event")
@@ -753,6 +806,7 @@ async function openEventsMenu(player) {
 	}
 	menu = menu.button("§cBack")
 	const response = await menu.show(player)
+	if (!isStalkerConfigOperator(player)) return
 	if (response.canceled || response.selection === undefined) return
 	if (response.selection >= EVENT_BUTTONS.length) {
 		await openStalkerConfigMenu(player)
@@ -767,7 +821,7 @@ export function registerStalkerConfigCommands() {
 			{
 				name: "pntmc:stalker_config",
 				description: "Open stalker config form.",
-				permissionLevel: CommandPermissionLevel.Any,
+				permissionLevel: CommandPermissionLevel?.GameDirectors ?? 1,
 				cheatsRequired: false,
 				mandatoryParameters: []
 			},
@@ -775,6 +829,9 @@ export function registerStalkerConfigCommands() {
 				const p = origin.initiator ?? origin.sourceEntity
 				if (!(p instanceof Player)) {
 					return { status: CustomCommandStatus.Failure, message: "Players only." }
+				}
+				if (!isStalkerConfigOperator(p)) {
+					return { status: CustomCommandStatus.Failure, message: "Operators only." }
 				}
 				system.run(() => openStalkerConfigMain(p))
 				return { status: CustomCommandStatus.Success, message: "Opening config..." }

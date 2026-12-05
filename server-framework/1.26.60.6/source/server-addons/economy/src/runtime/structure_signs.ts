@@ -1,3 +1,4 @@
+import {gameplayPlayers} from './map_surveyor_identity.js';
 import {BlockVolume,SignSide,system,world,type Block,type Dimension} from '@minecraft/server';
 import {civicZones,type CivicZone} from './civic_zones.js';
 
@@ -78,7 +79,7 @@ export function installStructureSignCleanup():void{
   try{
    for(const zone of civicZones()){
     if(zone.kind!=='nether_hub'||settled.has(zone.id))continue;
-    const near=world.getAllPlayers().some(p=>p.dimension.id===zone.dimension&&p.location.x>=zone.min.x-16&&p.location.x<=zone.max.x+16&&p.location.z>=zone.min.z-16&&p.location.z<=zone.max.z+16);
+    const near=gameplayPlayers().some(p=>p.dimension.id===zone.dimension&&p.location.x>=zone.min.x-16&&p.location.x<=zone.max.x+16&&p.location.z>=zone.min.z-16&&p.location.z<=zone.max.z+16);
     if(!near)continue;
     let outcome:RemovalResult;
     try{outcome=removeNetherHubSign(world.getDimension(zone.dimension),zone);}

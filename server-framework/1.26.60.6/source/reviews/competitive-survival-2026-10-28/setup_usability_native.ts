@@ -1,11 +1,11 @@
-import {CivicBoardLabelController} from '../../server-addons/economy/src/gameplay/civic_board_labels.js';
 import {world,ItemStack,type Player} from '@minecraft/server';
 import type {EconomyPlatform} from '../../server-addons/economy/src/runtime/platform.js';
 import {CIVIC_CATALOG} from '../../server-addons/economy/src/runtime/civic_catalog.js';
+import {surveyCivicPlacement} from '../../server-addons/economy/src/runtime/civic_placement.js';
 import {civicPlacementZone,verifyCivicPlacement} from '../../server-addons/economy/src/runtime/civic_structures.js';
 import {saveCivicZone,waitForCivicRegistration} from '../../server-addons/economy/src/runtime/civic_zones.js';
 import {previewCivicRelocation,assertRelocationActors,moveCivicActor,placementActors} from '../../server-addons/economy/src/runtime/civic_relocation.js';
-import {previewGazeboHost,configureGazeboHost,gazeboHostState,reconcileGazeboHost,gazeboHostAnchor} from '../../server-addons/economy/src/runtime/gazebo_host.js';
+import {previewGazeboHost,configureGazeboHost,gazeboHostState,reconcileGazeboHost,gazeboHostAnchor,previewGazeboHosts,configureGazeboHosts,isBountyHost,bountyHostAvailable} from '../../server-addons/economy/src/runtime/gazebo_host.js';
 import {assert,wait} from './native_support.js';
 
 /** Actual native adapters; forms and device rendering remain separate checks. */
@@ -30,9 +30,26 @@ export async function qualifySetupUsability(platform:EconomyPlatform,player:Play
  assert(dimension.getEntities({type:'economy:lottery_host'}).length===1&&platform.engine.getLedger().generation===before,'Native host replacement duplicated an actor or changed financial state');
  assert(gazeboHostAnchor(world.getEntity(replacement!.entityId!)!)!==undefined,'Replacement host lost the shared gazebo service');
  receipt.checks.nativeGazeboStationaryProtectedHostReplacement=true;receipt.gazeboHostIdentity=replacement!.entityId;
- const bountyPlacement={kind:'bounty' as const,origin:{x:48,y:80,z:0},rotation:0 as const},bountyZone=civicPlacementZone(bountyPlacement),originalLocation={...player.location};
- world.structureManager.place(CIVIC_CATALOG.bounty.asset,dimension,bountyPlacement.origin,{includeBlocks:true,includeEntities:false,integrity:1});await wait(2);verifyCivicPlacement(bountyPlacement);saveCivicZone(bountyZone);await waitForCivicRegistration(bountyZone);
- const labels=new CivicBoardLabelController(()=>undefined);player.teleport({x:53.5,y:83,z:2.5},{dimension});labels.refresh([player]);await wait(1);
- const captions=world.primitiveShapesManager.getShapes();assert(captions.length===1&&String(captions[0].text).includes('BOUNTIES')&&!captions[0].defaultVisibleToAll&&captions[0].visibleTo.length===1,'Standalone bounty board label did not use its own registered zone');
- player.teleport({x:70,y:83,z:2},{dimension});labels.refresh([player]);await wait(1);assert(world.primitiveShapesManager.getShapes().length===0,'Standalone bounty caption leaked outside its registered zone');labels.clear();player.teleport(originalLocation,{dimension});receipt.checks.nativeStandaloneBountyCaptionBoundary=true;
+ const hostPreview=previewGazeboHosts(placement), originalLocation={...player.location};
+ configureGazeboHosts(hostPreview,player,()=>platform.bank.isMaintenance());
+ const bountyState=gazeboHostState('bounties');
+ const bounty=bountyState?.entityId?world.getEntity(bountyState.entityId):undefined;
+ assert(bountyState?.phase==='READY'&&bounty&&isBountyHost(bounty),'Actual Bounties host did not register');
+ assert(gazeboHostState()?.entityId===replacement!.entityId,'Adding Bounties replaced the saved Lottery host');
+ assert(!gazeboHostAnchor(bounty)&&!isBountyHost(world.getEntity(replacement!.entityId!)!),'The two native host roles shared an interaction identity');
+ configureGazeboHosts(previewGazeboHosts(placement),player,()=>platform.bank.isMaintenance());
+ assert(reconcileGazeboHost('bounties')?.id===bounty.id&&dimension.getEntities({type:'economy:bounty_host'}).length===1,'Native Bounties setup replay duplicated or replaced its actor');
+ player.teleport(hostPreview.bounties.approach,{dimension});
+ assert(bountyHostAvailable(player,bounty),'The registered Bounties approach could not reach its host');
+ player.teleport({x:placement.origin.x,y:hostPreview.bounties.approach.y,z:placement.origin.z},{dimension});
+ assert(!bountyHostAvailable(player,bounty),'Bounties interaction accepted a distant player');
+ player.teleport(originalLocation,{dimension});
+ assert(platform.engine.getLedger().generation===before,'Bounties host setup changed financial state');
+ let retired=false;
+ try{surveyCivicPlacement({kind:'bounty',origin:{x:48,y:80,z:0},rotation:0});}
+ catch(error){retired=error instanceof Error&&error.message.startsWith('The Bounty Board monument is retired.');}
+ assert(retired,'The civic placement survey accepted the retired Bounty Board monument');
+ receipt.checks.nativeRetiredBountyPlacementRefused=true;
+ receipt.checks.nativeIndependentGazeboBountiesHost=true;
+ receipt.bountyHostIdentity=bounty.id;
 }

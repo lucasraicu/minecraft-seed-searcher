@@ -32,30 +32,42 @@ export async function forceShow(player, form, canShow = () => true) {
     }
 }
 
-export function visualizeClaim(dimension, pos1, pos2, overrideY = null) {
-    const minX = Math.min(pos1.x, pos2.x);
-    const minZ = Math.min(pos1.z, pos2.z);
-    const maxX = Math.max(pos1.x, pos2.x);
-    const maxZ = Math.max(pos1.z, pos2.z);
+const previews = new WeakMap();
 
-    const y = overrideY !== null ? overrideY : Math.floor(pos1.y);
-
-    for (let i = 0; i < 10; i++) {
-        system.runTimeout(() => {
-            for (let x = minX; x <= maxX; x += 2) {
-                try {
-                    dimension.spawnParticle("minecraft:campfire_smoke_particle", { x, y: y + 1, z: minZ });
-                    dimension.spawnParticle("minecraft:campfire_smoke_particle", { x, y: y + 1, z: maxZ });
-                } catch (e) { }
-            }
-            for (let z = minZ; z <= maxZ; z += 2) {
-                try {
-                    dimension.spawnParticle("minecraft:campfire_smoke_particle", { x: minX, y: y + 1, z });
-                    dimension.spawnParticle("minecraft:campfire_smoke_particle", { x: maxX, y: y + 1, z });
-                } catch (e) { }
-            }
-        }, i * 10);
-    }
+// min and max are inclusive block coordinates. Each far edge sits one block beyond max.
+export function claimPreviewPoints(pos1, pos2, viewer, y) {
+    const x0 = Math.min(pos1.x, pos2.x), x1 = Math.max(pos1.x, pos2.x) + 1;
+    const z0 = Math.min(pos1.z, pos2.z), z1 = Math.max(pos1.z, pos2.z) + 1;
+    if (![x0,x1,z0,z1,y,viewer.x,viewer.z].every(Number.isFinite)) return [];
+    const points = new Map();
+    const add = (x,z) => {
+        const distance = Math.hypot(x-viewer.x,z-viewer.z);
+        if (distance <= 48) points.set(x+','+z,{x,y,z,distance});
+    };
+    const along = (lo,hi,near,draw) => {
+        const step=Math.max(2,Math.ceil((hi-lo)/8));
+        draw(lo);draw(hi);draw(Math.max(lo,Math.min(hi,Math.round(near))));
+        for(let n=lo+step;n<hi;n+=step)draw(n);
+    };
+    along(x0,x1,viewer.x,x=>{add(x,z0);add(x,z1);});
+    along(z0,z1,viewer.z,z=>{add(x0,z);add(x1,z);});
+    return [...points.values()].sort((a,b)=>a.distance-b.distance).slice(0,32).map(({x,y,z})=>({x,y,z}));
+}
+export function visualizeClaim(player, dimension, pos1, pos2, overrideY = null) {
+    if (!player.isValid || player.dimension.id!==dimension.id) return;
+    const token=Symbol();previews.set(player,token);
+    const points=claimPreviewPoints(pos1,pos2,player.location,overrideY ?? Math.floor(player.location.y)+0.3);
+    if(!points.length)return;
+    let offset=0,round=0;
+    const draw=()=>{
+        if(!player.isValid||previews.get(player)!==token||player.dimension.id!==dimension.id)return;
+        const end=Math.min(points.length,offset+8);
+        for(;offset<end;offset++)try{player.spawnParticle('minecraft:basic_flame_particle',points[offset]);}catch{}
+        if(offset<points.length)system.runTimeout(draw,1);
+        else if(++round<3){offset=0;system.runTimeout(draw,20);}
+        else previews.delete(player);
+    };
+    system.run(draw);
 }
 /*
 ╔═════════════════════════════════════════════════════════════════════════════╗

@@ -1,3 +1,4 @@
+import {gameplayPlayers,isMapSurveyor,isSurveyorDeparture,afterGameplaySpawn} from '../runtime/map_surveyor_identity.js';
 import {world,system,PlayerPermissionLevel,type Player} from '@minecraft/server';
 import {CombatLogRecovery,type CombatLogRecord} from '../core/combat_log_recovery.js';
 import {CombatLogCoordinator,type CombatLogNativeRequest} from './combat_log_coordinator.js';
@@ -19,7 +20,7 @@ export function installCombatLogNative(state:Installed,qualification:()=>boolean
  const supported=[before.playerLeave,after.playerLeave,after.playerSpawn,system.afterEvents.scriptEventReceive,shutdown]
   .every(signal=>typeof signal?.subscribe==='function'&&typeof signal?.unsubscribe==='function');
  const register=(player:Player)=>{if(player?.isValid)sessions.set(player.id,{player,token:`${boot}_${++serial}`});};
- for(const player of world.getAllPlayers())register(player);
+ for(const player of gameplayPlayers())register(player);
  const recovery=new CombatLogRecovery(state.gateway);
  const qualified=()=>supported&&!stopping&&qualification();
  const send=(action:string,request:CombatLogNativeRequest)=>world.getDimension('minecraft:overworld').runCommand('scriptevent economy:combat_log '+JSON.stringify({action,request}));
@@ -54,11 +55,11 @@ export function installCombatLogNative(state:Installed,qualification:()=>boolean
  const subscribe=(signal:any,callback:(event:any)=>void)=>{signal.subscribe(callback);state.stop.push(()=>signal.unsubscribe(callback));};
  if(!supported)return;
  subscribe(shutdown,()=>{stopping=true;coordinator.shutdown();});
- subscribe(before.playerLeave,event=>{try{if(departingNames.size<256)departingNames.set(event.player.id,event.player.name);coordinator.beforeLeave(event.player.id);}catch(error){state.lastError=String(error);}});
- subscribe(after.playerLeave,event=>{try{coordinator.afterLeave(event.playerId);}catch(error){state.lastError=String(error);}sessions.delete(event.playerId);system.run(()=>departingNames.delete(event.playerId));});
- subscribe(after.playerSpawn,event=>{
+ subscribe(before.playerLeave,event=>{if(isMapSurveyor(event.player))return;try{if(departingNames.size<256)departingNames.set(event.player.id,event.player.name);coordinator.beforeLeave(event.player.id);}catch(error){state.lastError=String(error);}});
+ subscribe(after.playerLeave,event=>{if(isSurveyorDeparture(event.playerId))return;try{coordinator.afterLeave(event.playerId);}catch(error){state.lastError=String(error);}sessions.delete(event.playerId);system.run(()=>departingNames.delete(event.playerId));});
+ subscribe(after.playerSpawn,event=>afterGameplaySpawn(event.player,()=>{
   register(event.player);system.run(()=>{try{coordinator.reconnect(event.player.id);}catch(error){state.lastError=String(error);}});
- });
+ }));
  subscribe(system.afterEvents.scriptEventReceive,event=>{
   if(event.id==='economy:departure_safety_ack'){
    if(event.sourceType!=='Server'||event.sourceEntity||event.sourceBlock||stopping)return;
@@ -88,7 +89,7 @@ export function installCombatLogNative(state:Installed,qualification:()=>boolean
     if(!notified.has(request.consequenceId)){
      notified.add(request.consequenceId);
      state.online.get(request.entityId)?.player.sendMessage('§e[Combat-log] Recovery is held safely for operator review: '+reason);
-     for(const player of world.getAllPlayers())if(player.playerPermissionLevel===PlayerPermissionLevel.Operator)player.sendMessage('§e[Combat-log review] '+request.accountId+': '+reason);
+     for(const player of gameplayPlayers())if(player.playerPermissionLevel===PlayerPermissionLevel.Operator)player.sendMessage('§e[Combat-log review] '+request.accountId+': '+reason);
     }
     return;
    }
@@ -113,5 +114,5 @@ export function installCombatLogNative(state:Installed,qualification:()=>boolean
    else if(record.executionEntityId)send('STATUS',combatLogRequest(record));
   }catch(error){state.lastError=String(error);}
  },40);state.stop.push(()=>{stopping=true;coordinator.shutdown();system.clearRun(interval);for(const entry of safetyRequests.values())system.clearRun(entry.timer);safetyRequests.clear();departingNames.clear();});
- for(const player of world.getAllPlayers())system.run(()=>coordinator.reconnect(player.id));
+ for(const player of gameplayPlayers())system.run(()=>coordinator.reconnect(player.id));
 }

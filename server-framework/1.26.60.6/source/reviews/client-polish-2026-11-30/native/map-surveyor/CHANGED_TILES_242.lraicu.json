@@ -1,0 +1,55 @@
+{
+  "seed": "RESULT_map_surveyor_wall_restore_lraicu_156.json",
+  "seedSha256": "2f50e0c4fa0cbb1bbb1240ef98d3a992cfc5ddba92039aec905300ada1255fe0",
+  "changed": "RESULT_map_surveyor_changed_tiles_lraicu_242.json",
+  "changedSha256": "a4f70d36171e0fd3fa1f7dccde511479318eded8d6acd27147df19cf0703a4a4",
+  "archiveId": "-8589934590",
+  "redrawnTiles": [
+    14,
+    49
+  ],
+  "pixelChangedTiles": [
+    14,
+    49
+  ],
+  "unchangedTiles": 62,
+  "allPixelsOpaqueBothSaves": true,
+  "surveyor": {
+    "samples": 59,
+    "minY": 292.11029052734375,
+    "maxY": 300,
+    "gameModes": [
+      "Survival"
+    ]
+  },
+  "monsters": {
+    "before": {
+      "14": 0,
+      "49": 0
+    },
+    "duringMax": {
+      "14": 0,
+      "49": 0
+    }
+  },
+  "refresh": {
+    "seconds": 59.908,
+    "lastRun": {
+      "at": 1796351013039,
+      "mode": "changed",
+      "redrawn": 2,
+      "outcome": "complete"
+    },
+    "tps": {
+      "samples": 10,
+      "averageTps": 20,
+      "worstTps": 18.377285674905817
+    },
+    "lagAborts": 0
+  },
+  "options": {
+    "altitude": "high",
+    "highY": 300,
+    "gameMode": "Survival"
+  }
+}

@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Container,ItemStack,Potions} from '@minecraft/server';
-import {WeeklyHuntingCaches,queueHuntingCache,type HuntingCacheRecord} from '../../src/core/weekly_cache.js';
+import {WeeklyHuntingCaches,queueHuntingCache,cacheChestContents,type HuntingCacheRecord} from '../../src/core/weekly_cache.js';
 import {EconomyEngine} from '../../src/core/engine.js';
 import {FinancialGateway} from '../../src/core/financial_gateway.js';
 import {prepareHuntingCacheItems,prepareNativeHuntingCache,observeNativeHuntingCache} from '../../src/runtime/weekly_cache.js';
@@ -57,7 +57,7 @@ test('wrong potion strength, duration or delivery metadata is refused instead of
   const original=Potions.resolve;
   try{
     (Potions as any).resolve=(...args:any[])=>{const item=(original as any).apply(Potions,args);item._comps.get('potion').potionEffectType.durationTicks=9600;return item;};
-    assert.throws(()=>prepareHuntingCacheItems(),/three-minute/);
+    assert.throws(()=>prepareHuntingCacheItems(),/drinkable/);
   }finally{Potions.resolve=original;}
   const f=fixture(),plan=f.plan();assert.equal(f.service.claim('leader',ID,plan,T+1),'DELIVERED');
   const saved=f.service.record(ID),record:HuntingCacheRecord={...saved,status:'HELD'};
@@ -74,4 +74,16 @@ test('a signed Hunting Cache uses one free slot, survives readback, and contains
  const token=f.container.getItem(35)!;assert.equal(token.typeId,'economy:hunting_cache');assert.equal(token.amount,1);assert.equal(token.maxAmount,1);assert.equal(token.getDynamicProperty('economy:cache_id'),id);
  assert.equal(observeNativeHuntingCache(f.player,{...record,status:'HELD',deliveryManifest:plan.manifest},()=>true),plan.manifest);
  assert.equal(prepareNativeHuntingCache(f.player,record,()=>true,true).hasCapacity,false);
+});
+
+test('a four-person award prepares 26 native-shaped items, including four ordinary drinkable Regeneration potions',()=>{
+ const items=prepareHuntingCacheItems(cacheChestContents(4));
+ assert.equal(items.length,26);
+ const potions=items.flatMap(item=>{const potion=item.getComponent('minecraft:potion');return potion?[potion]:[];});
+ const regeneration=potions.filter(potion=>potion.potionEffectType.id==='minecraft:regeneration');
+ assert.equal(regeneration.length,4);
+ for(const potion of regeneration){
+  assert.equal(potion.potionEffectType.durationTicks,900);
+  assert.match(potion.potionDeliveryType.id,/consume/i);
+ }
 });

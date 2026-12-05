@@ -59,3 +59,15 @@ test('wrong identity, code, expired pending request or failed result cannot emit
     assert.equal(f.player.properties.get('vcmc:account_linked'), undefined, mode);
   }
 });
+
+import {voicePlayers,ignoreSurveySpawn,ignoreSurveyLeave} from '../dedicated/vcmc-server/scripts/map-surveyor.js';
+test('dedicated voice relay filters survey actors from its roster, join and leave paths',()=>{
+  const survey={id:'s',name:'TownMapSurveyor',hasTag:t=>t==='economy:map_surveyor:s'};
+  const human={id:'h',name:'TownMapSurveyor',hasTag:()=>false};
+  assert.deepEqual(voicePlayers({getPlayers:()=>[human,survey]}),[human]);
+  assert.equal(ignoreSurveySpawn(human),false);assert.equal(ignoreSurveySpawn(survey),true);
+  assert.equal(ignoreSurveyLeave(human.id),false);assert.equal(ignoreSurveyLeave(survey.id),true);
+  assert.equal(ignoreSurveyLeave(survey.id),false);
+  assert.equal(source.includes("world['getPlayers']"),false);
+  assert.ok(source.includes('ignoreSurveySpawn(_0x4db40b)')&&source.includes('ignoreSurveyLeave(playerId)'));
+});

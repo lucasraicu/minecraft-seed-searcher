@@ -37,7 +37,9 @@ export function recordWeeklyFee(holds:Map<string,PublicHoldRecord>,coins:number,
  holds.set(key,validatePublicHold({holdId:key,kind:'SERVICE_STATE',status:'HELD',coins:0,
   createdAt:previous?.createdAt??now,revision:(previous?.revision??0)+1,payload:JSON.stringify({version:1,data})}));
 }
+// Lottery tickets, template purchases and the Crown Auction peek are tallied but never shared.
+export const UNSHARED_FEE_SOURCES:readonly CollectedSource[]=['ticket','templatePurchase','crownPeek'];
 export function weeklyWealthShare(tally:FeeTally):number{
- const eligible=checkedCoinSum(FEE_SOURCES.filter(s=>s!=='ticket'&&s!=='templatePurchase').map(s=>tally[s]??0),'eligible weekly fees');
+ const eligible=checkedCoinSum(FEE_SOURCES.filter(s=>!UNSHARED_FEE_SOURCES.includes(s)).map(s=>tally[s]??0),'eligible weekly fees');
  return Math.floor(eligible/100)*WEALTH_SHARE_PERCENT+Math.floor((eligible%100)*WEALTH_SHARE_PERCENT/100);
 }

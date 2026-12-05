@@ -1,5 +1,8 @@
 # Client checklist: client polish (Parts A1–A4)
 
+> **Current build mode (stock Bedrock):** Economy renders all menus, confirmations, modals, profiles and hero screens as standard Bedrock stock forms (`customUiEnabled() === false`, custom JSON-UI overlays retired from `economy_rp/ui/`). VCMC and Advancements keep their own screens. See [PLAN.md](PLAN.md), [MENU_COVERAGE.md](MENU_COVERAGE.md), and [STYLE.md](STYLE.md).
+> **Qualification status:** `clientQualified: false`. Current-source native qualification and **all physical phone, tablet, keyboard/mouse and controller outcomes remain pending / unverified**.
+
 Use a test world with the current build. Do each section once per device. Mark
 **✓**, **✗** or **–** (not reachable) and add a note for anything that looks off.
 Screenshots of anything marked ✗ help most.
@@ -14,6 +17,22 @@ Screenshots of anything marked ✗ help most.
 | Tester | | | | |
 
 PC and controller can wait; release stays "not client-qualified" until all four columns are done.
+
+## Current stock candidate (stock Bedrock) — active device checks
+
+Run all player-facing rows below with **two ordinary Survival players** (`member` permission, `/gamemode survival` and deopped — never operators). Keep a separate operator account only for initial test-world setup or starting the Crown calendar if needed. Record actual physical results per input; leave unverified cells blank.
+
+| Area | Check | Phone (touch) | Tablet (touch) | PC (keyboard / mouse) | Controller (PS5 / DualSense) |
+|---|---|---|---|---|---|
+| **Two ordinary Survival players** | Both testers join as deopped Survival `member` accounts, open player menus (`Bank · Teller`, `Server Card`, `!teams`, `!bounty`), confirm `/economy:admin` is denied, and confirm each player sees only their own claims, collections, and stall-selection labels/particles | | | | |
+| **Teller opening** | Use a downstairs Bank Teller: `Bank · Teller` opens cleanly as a stock form showing balance, pending earnings (only if present), the configured diamond exchange rate, and all buttons reachable by scrolling (Deposit, Withdraw, Transfer, Collect earnings, Activate/replace card, Services, Recover items, Netherite template, Ready to collect, Open a stall when eligible, Teams, Land claims, Bounties, Rules & fees, Close). Close-only error/unavailable notices show one `Close` button and release the session cleanly | | | | |
+| **Explicit cancel / Back** | On Teller sub-screens (`Transfer coins`, `Server Card Services`, `Pending Item Recoveries`, `Rules & fees`) and `Server Card → Transfer Coins`, press `Back` (or `Back to Teller` on two-choice notices): returns once to the parent menu in the same session with no coin/item change. On any `MessageFormData` confirm or two-choice notice, press `Cancel` or `Close`: nothing is confirmed and nothing changes | | | | |
+| **Native close (`Esc` / `B` / `X`)** | Close any open menu, modal input/slider, or confirm via native `X` / outside tap / `Esc` / `B` (Circle): never confirms, changes no coins/items, does not reopen the parent menu, and reopening the teller or Server Card immediately afterward succeeds (no stuck active-menu lock) | | | | |
+| **Long title / icon / scroll / focus** | Long `Area · Screen` titles (>32 chars) truncate cleanly in the header and show in full in the body without `§` color leaks; all buttons/items show valid icons (no blank/missing art); long lists and `Rules & fees` scroll cleanly to `Back`/`Close`; keyboard (`Tab`/arrows/`Enter`) and controller (D-pad/Stick) show visible focus starting on the main action, reach every row/page control, and confirm `MessageFormData` `button1` vs `button2` visual order | | | | |
+| **Team role & standalone chat** | Across two Survival accounts covering **Owner**, **Officer**, **Member**, and **solo**: create a team, invite via picker, accept/decline, apply, accept/decline application, change roles, remove member (immediate team-base access loss), owner handover/disband, and leave. Open Teams via **standalone chat** (`!teams`, `!team`, `!crowns`, `!teamcache`) as well as Teller/Server Card `Teams` button; confirm chat launch retries cleanly when chat closes, **Team chat** delivers only to online current teammates, and `Land claims` / `Bounties` / `!help` work | | | | |
+| **Colosseum** | Open the Attendant menu and enter a casual/1v1 or 2-fighter match. Watch the countdown and match clock, confirm pre-fight swings are blocked, then during Fight in the active pit confirm an **actual swing** by an opponent deals damage and **self Harming** (splash potion of Harming thrown at yourself) deals damage, then check the outcome and return route. Two-player passes do not cover 2v2 cases (four participants required below). | | | | |
+| **Colosseum 2v2 (4 participants)** | Requires **four participants** in an active 2v2 match (cannot be covered by the two-player pass alone). During Fight in the active pit, confirm **teammate Harming** (splash potion of Harming hitting a teammate) and **blocked friendly arrows** (shooting a teammate with a bow/crossbow deals no damage, while arrows hitting opponents still deal damage). | | | | |
+| **Hunting Cache** | On a winning team with a saved Hunting Cache: verify an eligible **Owner or Officer**, or a saved award's assigned collector, can collect `economy:hunting_cache` from `!teams → Saved hunting caches` (1 free slot), inspect its custom item icon and label on each device, try using it outside the team base (refused with `"Use this inside your team base."` and item kept), then place inside the team's own base (places one single chest matching the frozen team size, consumes the item, and a second collector or copied item places nothing) | | | | |
 
 ---
 
@@ -147,7 +166,7 @@ in this build; buttons come later (plan C6). The numbers glued to words in these
 
 | Check | Phone | Tablet | PC | PS5 |
 |---|---|---|---|---|
-| Create a team; invite the second player by exact name; they accept from Invitations. Note: the invited player gets no message (known) | | | | |
+| Create a team; invite the second player from the Invite Player picker; confirm an online invited player receives the invitation notice and accepts from Invitations | | | | |
 | Second route: Browse teams → Apply to join; an officer accepts or declines from Applications | | | | |
 | Both members can build and open a chest in a team base; a third, non-member player is refused | | | | |
 | Remove a member: their base access ends at once. If they had brought a solo base, note what happened to it | | | | |
@@ -164,7 +183,7 @@ reappears, what is in their inventory, and any message.
 | Check | Phone | Tablet | PC | PS5 |
 |---|---|---|---|---|
 | Arena 1v1: one player leaves mid-match. The other is told they won; the leaver rejoins outside the arena with their items, and their stake is lost | | | | |
-| Arena 2v2: a player leaves while still alive; their partner wins alone and gets the whole team purse | | | | |
+| Arena 2v2 (requires four participants; not covered by a two-device pass alone): a player leaves while still alive; their partner wins alone and gets the whole team purse | | | | |
 | Wilderness: get hit by the other player, leave within 10 seconds, rejoin. Your character dies on return, a Grave holds your items, the other player gets the kill | | | | |
 | Same, but wait 15 seconds before leaving: no penalty on return | | | | |
 | Same, but leave while standing inside your own claim: no penalty on return | | | | |

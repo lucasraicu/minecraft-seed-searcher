@@ -1,3 +1,4 @@
+import {gameplayPlayers} from '../runtime/map_surveyor_identity.js';
 import {BOARD_ICONS} from './board_icons.js';
 import {friendlyItemName} from './item_presentation.js';
 import {isRequestActive} from './request_activity.js';
@@ -69,5 +70,5 @@ let installed=false;
 export function installBankWallScreens(platform:EconomyPlatform):void{
  if(installed)return;installed=true;
  const controller=new BankWallScreenController();
- system.runInterval(()=>{try{controller.refresh(platform,world.getAllPlayers());}catch(error){controller.clear();console.warn(`[BANK_SCREENS] ${String(error)}`);}},40);
+ system.runInterval(()=>{try{controller.refresh(platform,gameplayPlayers());}catch(error){controller.clear();console.warn(`[BANK_SCREENS] ${String(error)}`);}},40);
 }

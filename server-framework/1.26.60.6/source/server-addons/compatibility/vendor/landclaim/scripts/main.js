@@ -1,5 +1,5 @@
 import { installBankBridge } from "./bank-bridge.js";
-import {installTeamBases} from './team-bases.js';
+import {installTeamBases,installMapBaseDirectory} from './team-bases.js';
 import {installCachePlacement} from './cache-placement.js';
 import {installDepartureSafety} from './departure-safety.js';
 import { world, system } from "@minecraft/server";
@@ -12,6 +12,7 @@ import { installMilestoneBridge } from "./milestone-bridge.js";
 
 system.run(() => { loadAllData(); installTeamBases(); installMilestoneBridge(); installBankBridge(); installDepartureSafety(); installCachePlacement(); });
 
+installMapBaseDirectory();
 initializeProtection();
 
 system.runInterval(saveAllData, 20 * 60);

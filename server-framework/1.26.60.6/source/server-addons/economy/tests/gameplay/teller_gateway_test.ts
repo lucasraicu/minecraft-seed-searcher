@@ -8,6 +8,10 @@ import {
 import { openTellerMenu } from "../../src/gameplay/teller_ui.js";
 import { SessionManager } from "../../src/gameplay/validation.js";
 import type { EconomyPlatform } from "../../src/gameplay/types.js";
+import { createMockPlatform as createIntegrationPlatform, ItemStack, world } from './mock_minecraft.js';
+import { EconomyEngine } from '../../src/core/engine.js';
+import { WITHDRAWAL_TOTAL_COINS_PER_DIAMOND } from '../../src/core/fee_policy.js';
+import { MockStoragePort, MockInventoryPort, MockEscrowPort } from '../core/mock_ports.js';
 
 interface QueuedFormResponse {
   type: "action" | "modal" | "message";
@@ -146,6 +150,7 @@ function createMockPlatform(state: PlatformState): EconomyPlatform {
         return {
           ok: true,
           value: {
+            diamondCount: qty,
             coinsCredited: qty * 10,
             newBalanceCoins: state.coinBalance,
             opId: "op_dep_1001",
@@ -250,6 +255,57 @@ describe("Teller UI Gateway & Single Inventory Effect Regression Suite", () => {
     assert.strictEqual(state.gatewayAddCount, 0, "Gateway must not duplicate inventory addition");
     assert.strictEqual(state.refreshDisplaysCount, 1, "Bank displays must refresh once upon completion");
     assert.strictEqual(SessionManager.isBusy(player as any), false, "SessionManager must be cleanly released");
+  });
+
+  it("announces only committed deposits of at least ten diamonds with the exact public name and amount", async () => {
+    const player = createMockPlayer('teller-public-notice', '§cAlicia');
+    const { platform } = createIntegrationPlatform();
+    const inventory = new MockInventoryPort();
+    const engine = new EconomyEngine(new MockStoragePort(), new MockEscrowPort(), inventory, {storageBackend:'cow'});
+    assert.equal(engine.initialize().ok,true);
+    engine.getBankCommission=()=>({commissioned:true} as any);
+    platform.engine = engine as any;
+    platform.inventory = inventory as any;
+    const account = platform.account(player as any);
+    engine.getOrCreateAccount(account, player.name);
+    inventory.getOrCreateInventory(account).diamonds = 36;
+    const announces: Array<{message:string,diamonds:number,coins:number}> = [];
+    const send = world.sendMessage;
+    world.sendMessage = message => announces.push({message:message.replace(/§./g,''),diamonds:inventory.countDiamonds(account),
+      coins:engine.getAccount(account)!.coins});
+    const transact = async (kind: 0 | 1, quantity: number, ok = true) => {
+      queueAction(kind);
+      queueModal([quantity]);
+      queueMessage(0);
+      if (ok) queueMessage(0);
+      await openTellerMenu(player as any, platform);
+      assert.equal(formQueue.length, 0);
+      assert.equal(SessionManager.isBusy(player as any), false);
+    };
+    try {
+      inventory.failDiamondRemoval = true;
+      await transact(0,10,false);
+      inventory.failDiamondRemoval = false;
+      assert.deepEqual(announces,[]);
+      assert.equal(inventory.countDiamonds(account),36);
+      await transact(0,9);
+      assert.equal(engine.getAccount(account)!.coins,90);
+      assert.deepEqual(announces,[]);
+      await transact(0,10);
+      await transact(0,12);
+      const expected=[
+        {message:'[Central Bank] Alicia deposited 10 diamonds.',diamonds:17,coins:190},
+        {message:'[Central Bank] Alicia deposited 12 diamonds.',diamonds:5,coins:310},
+      ];
+      assert.deepEqual(announces,expected);
+      await transact(1,10);
+      assert.equal(inventory.countDiamonds(account),15);
+      assert.equal(engine.getAccount(account)!.coins,310 - 10 * WITHDRAWAL_TOTAL_COINS_PER_DIAMOND);
+      assert.deepEqual(announces,expected,'a successful withdrawal never broadcasts the player or amount');
+      assert.equal(engine.getDiagnostics().invariantHolds,true);
+    } finally {
+      world.sendMessage = send;
+    }
   });
 
   it("aborts deposit without engine call when bank proximity/canMutate flips after confirmation await", async () => {
@@ -370,8 +426,11 @@ describe("Teller UI Gateway & Single Inventory Effect Regression Suite", () => {
     assert.strictEqual(SessionManager.isBusy(player as any), false, "Session must be released");
   });
 
-  it("handles full inventory during card issuance without leaving orphaned drops or stale cooldown", async () => {
+  it("handles full inventory during initial card issuance without drops or a false issuance record", async () => {
     const player = createMockPlayer("p1", "Frank");
+    Object.assign(player, { getDynamicProperty: () => undefined, getComponent: (name: string) =>
+      name === "minecraft:inventory" ? { container: { size: 1, getItem: () => new ItemStack("minecraft:stone"),
+        setItem: () => { throw Error("Full slot must remain untouched"); } } } : undefined });
     SessionManager.release(player as any);
 
     const state: PlatformState = {

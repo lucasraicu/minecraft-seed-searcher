@@ -441,11 +441,15 @@ export function getClaimAt(location, dimensionId) {
     if (typeof targetDim !== 'string' || targetDim.length === 0) return undefined;
     if (!Array.isArray(ALL_DATA.claims)) return undefined;
 
+    const blockX = Math.floor(location.x);
+    const blockZ = Math.floor(location.z);
+    if (!Number.isFinite(blockX) || !Number.isFinite(blockZ)) return undefined;
+
     return ALL_DATA.claims.filter(claim => {
         const claimDim = claim.dimension || 'minecraft:overworld';
         if (claimDim !== targetDim) return false;
-        const inXZ = location.x >= claim.min.x && location.x <= claim.max.x &&
-            location.z >= claim.min.z && location.z <= claim.max.z;
+        const inXZ = blockX >= claim.min.x && blockX <= claim.max.x &&
+            blockZ >= claim.min.z && blockZ <= claim.max.z;
         if (!inXZ) return false;
         if (typeof claim.baseY === 'number') {
             return location.y >= (claim.baseY - CLAIM_DEPTH);

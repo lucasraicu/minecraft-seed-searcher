@@ -1,3 +1,4 @@
+import {gameplayPlayers} from './map_surveyor_identity.js';
 import {showScreenNotice} from './hud_notice.js';
 import {system,world,type ScoreboardObjective} from '@minecraft/server';
 import type {TeamBasePort,BasePlot,BaseGrace} from '../core/team_bases.js';
@@ -67,7 +68,7 @@ export function teamBaseBridge(platform:EconomyPlatform,gateway:FinancialGateway
       const name=account.displayName?.toLowerCase();
       if(name)names.set(name,(names.get(name)??0)+1);
     }
-    for(const player of world.getAllPlayers()){
+    for(const player of gameplayPlayers()){
       const account=world.getDynamicProperty('bedrock_econ:player_binding:'+player.id);
       const reverse=typeof account==='string'&&world.getDynamicProperty('bedrock_econ:account_binding:'+account);
       desired.set('p|'+player.id,reverse===player.id?desired.get('a|'+account)??0:0);
@@ -100,7 +101,7 @@ export function teamBaseBridge(platform:EconomyPlatform,gateway:FinancialGateway
     }
     for(const [key,value] of desired)board!.setScore(key,value);
     board!.setScore('!ready',epoch);activeGrace=graces;
-    lastEpoch=epoch;lastOnline=world.getAllPlayers().map(p=>p.id).sort().join(',');
+    lastEpoch=epoch;lastOnline=gameplayPlayers().map(p=>p.id).sort().join(',');
   }
   return {
     plots:readPlots,nativeOwner:account=>world.getDynamicProperty('bedrock_econ:account_binding:'+account) as string|undefined,
@@ -114,7 +115,7 @@ export function teamBaseBridge(platform:EconomyPlatform,gateway:FinancialGateway
         try{
           const epoch=scoreOf(world.scoreboard?.getObjective(LAND),'!epoch');
           if(!epoch||!gateway.ready){if(lastEpoch)invalidate();return;}
-          const online=world.getAllPlayers();
+          const online=gameplayPlayers();
           if(Date.now()>=nextDeadline||lastEpoch!==epoch||lastOnline!==online.map(p=>p.id).sort().join(','))publish();
           if(activeGrace.length||notified.size){
             const active=new Set<string>(),now=Date.now();

@@ -1,3 +1,4 @@
+import { isMapSurveyor, isGameplayPlayer } from "./map-surveyor.js";
 /**
  * Shared event hub. Each world/system event is subscribed natively at most
  * once, then fanned out to every listener with errors isolated per listener.
@@ -29,6 +30,17 @@ function hub(map, source, name) {
   if (!signal) throw new Error(`Unknown event ${name}`);
   entry = { listeners: [] };
   signal.subscribe((ev) => {
+    // A player who spawned and disconnected in the same tick is already gone.
+    if (name === "playerSpawn" && !ev.player?.isValid) return;
+    if (name === "playerSpawn" && ev.player.name === "TownMapSurveyor") {
+      const player = ev.player, initialSpawn = ev.initialSpawn;
+      system.run(() => {
+        if (player.isValid && isGameplayPlayer(player))
+          for (const fn of entry.listeners) listen(name, fn, {player, initialSpawn});
+      });
+      return;
+    }
+    if (isMapSurveyor(ev.player) || isMapSurveyor(ev.source) || isMapSurveyor(ev.entity)) return;
     for (const fn of entry.listeners) listen(name, fn, ev);
   });
   map.set(name, entry);

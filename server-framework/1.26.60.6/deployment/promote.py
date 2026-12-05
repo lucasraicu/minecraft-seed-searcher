@@ -1,4 +1,10 @@
 """Promote the verified26.60candidate using a COPY of the clean-stopped Creative world."""
+import sys
+# Early refusal (Central Town 16-pack release): this historical Creative route selects
+# the old 19-pack SELECTED_PACKS set and a retired Creative world. It is kept only as
+# evidence and must never promote the current candidate. Use
+# source/reviews/competitive-survival-2026-10-28/central_town_install.py instead.
+sys.exit('REFUSED: deployment/promote.py is the retired Creative promotion route and cannot promote the Central Town 16-pack candidate. Use source/reviews/competitive-survival-2026-10-28/central_town_install.py.')
 from pathlib import Path
 import subprocess,json,time,shutil,hashlib
 BASE=Path(__file__).resolve().parents[1]

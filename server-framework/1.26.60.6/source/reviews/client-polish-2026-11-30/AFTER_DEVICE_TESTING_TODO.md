@@ -1,7 +1,5 @@
 # After device testing: to-do list
 
-> **Status, December 2 (Claude Code):** many unchecked boxes below are implemented and tested in the requalified candidate (runs 170–194). See `RECONCILIATION_2026-12-02.md` for the per-item evidence and the remaining gaps, and `/CODEX_POST_PART1_HANDOFF.md` for what changed in Part 1 and what remains (phone session, final 18-pack pair, two-player checklist).
-
 Short version of `PLAN.md` Part C, in build order. Each line links to its plan section
 for details. The first iPhone round is complete. Two-player and post-change device checks remain open.
 

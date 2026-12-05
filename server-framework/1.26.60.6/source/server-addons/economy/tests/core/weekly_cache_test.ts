@@ -78,9 +78,10 @@ import {cacheChestContents} from '../../src/core/weekly_cache.js';
 import {TeamService} from '../../src/core/teams.js';
 test('new weekly chests have the exact frozen one-to-four member assortment and stack sizes',()=>{
  for(let size=1;size<=4;size++){
-  const items=cacheChestContents(size);assert.equal(items.length,[7,10,15,18][size-1]);
-  for(const [id,each] of [['arrow',32],['cooked_beef',32],['web',8],['golden_apple',2],['shield',1]] as const)
+  const items=cacheChestContents(size);assert.equal(items.length,[8,14,20,26][size-1]);
+  for(const [id,each] of [['arrow',64],['cooked_beef',64],['web',16],['golden_apple',2],['shield',1]] as const)
    assert.equal(items.filter(i=>i.typeId==='minecraft:'+id).reduce((s,i)=>s+i.amount,0),each*size);
+  assert.equal(items.filter(i=>i.potion==='Regeneration').length,size);
   assert.equal(items.filter(i=>i.potion==='Swiftness').length,size);assert.equal(items.filter(i=>i.potion==='FireResistance').length,size);
   assert.ok(items.every(i=>i.amount<=64&&(!i.potion||i.amount===1)));assert.ok(items.length<=27);
  }

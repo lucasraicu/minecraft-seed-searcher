@@ -34,6 +34,8 @@ function state(value:EveningState|undefined,now:number):EveningState {
  * engine mutations. It freezes standings only; payout owners run afterwards. */
 export class EveningCoordinator<TItem=unknown> implements FinancialEntryCoordinator {
   private busy=false;
+  private verifiedHeldDirectory=false;
+  private activeEntryNow?:number;
   private readonly weekly:WeeklyCompetition<TItem>;
   private readonly uninstall:()=>void;
   constructor(readonly gateway:FinancialGateway<TItem>,private readonly port:EveningPort){
@@ -44,41 +46,81 @@ export class EveningCoordinator<TItem=unknown> implements FinancialEntryCoordina
    * source writing without the guard cannot silently certify a missed cutoff. */
   beforeCommit(ledger:Ledger,now:number):void {
     if(!ledger.publicHolds.has('competition:launch'))return;
-    time(now);const previous=ledger.publicHolds.get(ACTIVITY),old=previous?.payload?activity(JSON.parse(previous.payload).data as Activity):undefined;
+    let commitNow=this.activeEntryNow??now;
+    time(commitNow);const previous=ledger.publicHolds.get(ACTIVITY),old=previous?.payload?activity(JSON.parse(previous.payload).data as Activity):undefined;
     if(previous&&(previous.kind!=='SERVICE_STATE'||previous.coins!==0||previous.status!=='HELD'||previous.ownerAccountId))throw Error('Evening commit witness identity changed');
-    if(old&&now<old.observedAt)throw Error('Evening clock regressed before commit');
+    const eveningHold=ledger.publicHolds.get(STATE);
+    const currentState=eveningHold?.payload?state(JSON.parse(eveningHold.payload).data as EveningState,commitNow):undefined;
+    if(currentState?.activeWeek){
+      const week=weekFromKey(currentState.activeWeek);
+      if(commitNow>=week.cutoffAt&&old&&old.generation===ledger.generation&&old.observedAt>=week.startAt&&old.observedAt<week.cutoffAt){
+        const safety=this.gateway.engine.getDepartureSafetyScope();
+        if(safety&&safety.departedAt>=week.startAt&&safety.departedAt<week.cutoffAt&&safety.requestNow<=safety.departedAt+5000){
+          commitNow=Math.max(old.observedAt,safety.departedAt);
+        }else if(this.gateway.engine.shouldPreserveWitnessObservedAt()){
+          commitNow=old.observedAt;
+        }
+      }
+    }
+    if(old&&commitNow<old.observedAt)throw Error('Evening clock regressed before commit');
     if(!previous&&ledger.publicHolds.size>=8192)throw Error('No capacity for the evening commit witness');
-    const witness:Activity={version:1,generation:ledger.generation+1,observedAt:now};
+    const witness:Activity={version:1,generation:ledger.generation+1,observedAt:commitNow};
     ledger.publicHolds.set(ACTIVITY,validatePublicHold({holdId:ACTIVITY,kind:'SERVICE_STATE',coins:0,status:'HELD',
-      revision:(previous?.revision??0)+1,createdAt:previous?.createdAt??now,payload:JSON.stringify({version:1,data:witness})}));
+      revision:(previous?.revision??0)+1,createdAt:previous?.createdAt??commitNow,payload:JSON.stringify({version:1,data:witness})}));
   }
-  tick():void {this.beforeEntry(this.port.now());}
-  beforeEntry(now:number):void {
-    if(this.busy)return;
+  private pendingPreCutoffDepartures(week:{startAt:number;cutoffAt:number},now:number):{canWait:boolean} {
+    let hasPending=false,hasExpired=false;
+    for(const id of this.gateway.engine.getLedger().publicHolds.keys()){
+      if(!id.startsWith('combat:disconnect:'))continue;
+      const departure=this.gateway.read<{counter?:object;departedAt?:number;phase?:string;safety?:{status?:string}}>(id);
+      if(departure?.counter&&Number.isSafeInteger(departure.departedAt)&&departure.departedAt!>=week.startAt&&
+        departure.departedAt!<week.cutoffAt&&departure.safety?.status==='PENDING'){
+        hasPending=true;
+        if((departure.phase!==undefined&&departure.phase!=='READY')||now>departure.departedAt!+5000)hasExpired=true;
+      }
+    }
+    return {canWait:hasPending&&!hasExpired};
+  }
+  tick():void {this.gateway.engine.withFinancialScope(()=>this.advance(this.gateway.engine.financialNow(),false));}
+  beforeEntry(now:number):boolean {return this.advance(now,true);}
+  private advance(now:number,blockPendingSafety:boolean):boolean {
+    if(this.busy)return false;
     time(now);const witness=activity(this.gateway.read<Activity>(ACTIVITY));
     if(witness&&now<witness.observedAt)throw Error('Evening clock regressed; admissions remain closed');
     if(!this.gateway.ready){
       const current=this.gateway.read<EveningState>(STATE);
       if(current?.activeWeek&&now>=weekFromKey(current.activeWeek).cutoffAt)throw Error('A due weekly cutoff must be reviewed after financial recovery; later transactions cannot change its standings');
-      return;
+      return false;
     }
-    const launch=this.weekly.launch();if(!launch)return;
-    this.busy=true;
+    const launch=this.weekly.launch();if(!launch)return true;
+    this.busy=true;this.activeEntryNow=now;
     try{
       let current=state(this.gateway.read<EveningState>(STATE),now);
       if(current.activeWeek&&now>=weekFromKey(current.activeWeek).cutoffAt){
-        const week=weekFromKey(current.activeWeek),ledger=this.gateway.engine.getLedger();
+        const week=weekFromKey(current.activeWeek);
+        if(this.pendingPreCutoffDepartures(week,now).canWait){
+          const safety=this.gateway.engine.getDepartureSafetyScope();
+          const authorizedSafety=!!safety&&safety.departedAt>=week.startAt&&safety.departedAt<week.cutoffAt&&safety.requestNow<=safety.departedAt+5000;
+          if(authorizedSafety)return true;
+          if(blockPendingSafety)throw Error('A pre-cutoff hunter departure still needs its land-safety receipt before weekly cutoff can settle');
+          return false;
+        }
+        const ledger=this.gateway.engine.getLedger();
         const verified=!!witness&&witness.generation===ledger.generation&&witness.observedAt>=week.startAt&&witness.observedAt<week.cutoffAt;
         this.closeWeek(current.activeWeek,now,verified?undefined:'Persisted pre-cutoff history cannot be verified. Review the paired historical snapshot; current balances cannot replace it.');
         current=state(this.gateway.read<EveningState>(STATE),now);
       }
+      if(!this.verifiedHeldDirectory){
+        this.weekly.reconcileHeldDirectory(now);
+        this.verifiedHeldDirectory=true;
+      }
       this.weekly.expireCharters(now);
       const window=eveningWindow(now),week=competitionWeek(now),next:EveningState={...current,notices:[...current.notices]};
       if(week.open&&now>=launch.firstWeekStartAt&&current.lastClosedWeek!==week.weekKey)next.activeWeek=week.weekKey;
-      const stage:0|1|2|3=now>=window.cutoffAt?3:now>=window.invitationAt?2:now>=window.warningAt?1:0;
+      const stage:0|1|2|3=now>=window.cutoffAt?3:now>=window.warningAt?(current.dateKey===window.dateKey&&current.stage===2?2:1):0;
       if(window.dateKey<current.dateKey||(window.dateKey===current.dateKey&&stage<current.stage))throw Error('Evening stage clock regressed');
       if(window.dateKey!==current.dateKey||stage!==current.stage){
-        const kind:EveningNoticeKind|undefined=stage===3?'WILDERNESS_PEACE':stage===2?'CENTER_INVITATION':stage===1?'HUNT_PAUSED':current.stage===3?'HUNT_RESUMED':undefined;
+        const kind:EveningNoticeKind|undefined=stage===3?'WILDERNESS_PEACE':stage===1?'HUNT_PAUSED':current.stage===3?'HUNT_RESUMED':undefined;
         next.dateKey=window.dateKey;next.stage=stage;
         if(kind)next.notices.push({id:`${window.dateKey}:${kind}`,kind,dateKey:window.dateKey,at:now});
         // These are informational notices, not financial claims. Offline notices
@@ -91,7 +133,8 @@ export class EveningCoordinator<TItem=unknown> implements FinancialEntryCoordina
           draft.state(STATE,next);return {recorded:true};
         });
       }
-    }finally{this.busy=false;}
+    }finally{this.activeEntryNow=undefined;this.busy=false;}
+    return true;
   }
   private closeWeek(weekKey:string,now:number,unverifiedReason?:string):void {
     const issuer=`weekly_cutoff:${weekKey}`,request={issuer,sequence:this.gateway.nextSequence(issuer),body:{weekKey},now};

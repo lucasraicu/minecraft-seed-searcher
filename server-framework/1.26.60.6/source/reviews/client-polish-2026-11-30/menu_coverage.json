@@ -1,9 +1,9 @@
 {
- "scanned": "/Users/lraicu/Documents/minecraft-seed-searcher/server-framework/1.26.60.6/source/server-addons",
+ "scanned": "/Users/lraicu/minecraft-native/1.26.60.6/codex-stock-followup-2026-12-03/server-framework/1.26.60.6/source/server-addons",
  "rows": [
   {
    "file": "compatibility/vendor/grave/scripts/grave-recovery-menu.js",
-   "helper": 3,
+   "helper": 2,
    "directMenus": 0,
    "directInputForms": 0
   },
@@ -21,7 +21,7 @@
   },
   {
    "file": "compatibility/vendor/landclaim/scripts/ui-main.js",
-   "helper": 5,
+   "helper": 1,
    "directMenus": 0,
    "directInputForms": 5
   },
@@ -51,7 +51,7 @@
   },
   {
    "file": "economy/src/gameplay/arena_modes_ui.ts",
-   "helper": 2,
+   "helper": 4,
    "directMenus": 0,
    "directInputForms": 0
   },
@@ -72,6 +72,12 @@
    "helper": 0,
    "directMenus": 0,
    "directInputForms": 1
+  },
+  {
+   "file": "economy/src/gameplay/bounty_rewards_ui.ts",
+   "helper": 2,
+   "directMenus": 0,
+   "directInputForms": 0
   },
   {
    "file": "economy/src/gameplay/card_ui.ts",
@@ -99,7 +105,7 @@
   },
   {
    "file": "economy/src/gameplay/combat_ui.ts",
-   "helper": 8,
+   "helper": 13,
    "directMenus": 0,
    "directInputForms": 3
   },
@@ -111,7 +117,7 @@
   },
   {
    "file": "economy/src/gameplay/crown_auction_ui.ts",
-   "helper": 11,
+   "helper": 13,
    "directMenus": 0,
    "directInputForms": 1
   },
@@ -123,7 +129,7 @@
   },
   {
    "file": "economy/src/gameplay/financial_gameplay.ts",
-   "helper": 13,
+   "helper": 14,
    "directMenus": 0,
    "directInputForms": 2
   },
@@ -135,7 +141,7 @@
   },
   {
    "file": "economy/src/gameplay/gazebo_service.ts",
-   "helper": 2,
+   "helper": 1,
    "directMenus": 0,
    "directInputForms": 0
   },
@@ -148,8 +154,8 @@
   {
    "file": "economy/src/gameplay/map_setup_ui.ts",
    "helper": 1,
-   "directMenus": 4,
-   "directInputForms": 2
+   "directMenus": 7,
+   "directInputForms": 3
   },
   {
    "file": "economy/src/gameplay/market_owner_ui.ts",
@@ -171,7 +177,7 @@
   },
   {
    "file": "economy/src/gameplay/ready_to_collect.ts",
-   "helper": 1,
+   "helper": 7,
    "directMenus": 0,
    "directInputForms": 0
   },
@@ -183,7 +189,7 @@
   },
   {
    "file": "economy/src/gameplay/slayer_standings.ts",
-   "helper": 4,
+   "helper": 3,
    "directMenus": 0,
    "directInputForms": 0
   },
@@ -237,7 +243,7 @@
   },
   {
    "file": "economy/src/gameplay/teller_ui.ts",
-   "helper": 7,
+   "helper": 9,
    "directMenus": 0,
    "directInputForms": 2
   },
@@ -261,8 +267,8 @@
   }
  ],
  "totals": {
-  "helper": 113,
-  "directMenus": 58,
-  "directInputForms": 53
+  "helper": 126,
+  "directMenus": 61,
+  "directInputForms": 54
  }
 }

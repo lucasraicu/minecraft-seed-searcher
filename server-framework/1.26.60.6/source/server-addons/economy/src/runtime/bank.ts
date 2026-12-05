@@ -1,3 +1,4 @@
+import {gameplayPlayers} from './map_surveyor_identity.js';
 import {BANK_SETUP_TEMPLATE_SHA256} from './bank_setup_layout.js';
 import {civicFixture} from './civic_zones.js';
 import {showScreenNotice} from './hud_notice.js';
@@ -19,6 +20,7 @@ import {
   isAuthorizedWallboard,
   isAuthorizedLotteryTerminal
 } from './bank_access_policy.js';
+import { resolveTellerWindowBlock, type TellerWindowMatch } from './teller_interaction.js';
 import {
   world,
   system,
@@ -94,6 +96,7 @@ export interface BankRuntime {
   stallAt(block: Block): { id: string; location: { dimension: string; x: number; y: number; z: number } } | undefined;
   isTerminal(block: Block): boolean;
   isTeller(entity: Entity): boolean;
+  tellerWindowAt?(block: Block, player: Player, itemStack?: { readonly typeId?: string }): TellerWindowMatch | undefined;
   cardAllowed(player: Player): boolean;
   previewPlacement(player: Player, cx: number, cz: number): PlacementPreview;
   place(player: Player, preview: PlacementPreview): void;
@@ -389,6 +392,24 @@ export function createBankRuntime(customLayout?: BankLayoutConfig): BankRuntime 
     } catch {
       return false;
     }
+  }
+
+  function tellerWindowAt(
+    block: Block,
+    player: Player,
+    itemStack?: { readonly typeId?: string }
+  ): TellerWindowMatch | undefined {
+    return resolveTellerWindowBlock({
+      block,
+      player,
+      itemStack,
+      state: getState(),
+      layout: getActiveLayout(),
+      stateMatchesLayout,
+      isMaintenance,
+      isTeller,
+      canUseTeller,
+    });
   }
 
   function cardAllowed(player: Player): boolean {
@@ -999,7 +1020,7 @@ export function createBankRuntime(customLayout?: BankLayoutConfig): BankRuntime 
           requestBankProtection(state,true,layout);
         }
         const dim=state?world.getDimension(state.dimension):undefined;
-        console.warn(`[BANK_RUNTIME_AUDIT] ${JSON.stringify({stateHash:state?.structureHash,layoutHash:layout.structureHash,stateMatches:state?stateMatchesLayout(state):false,rawCommissioned:world.getDynamicProperty('bedrock_econ:commissioned'),rawMaintenance:world.getDynamicProperty('bedrock_econ:maintenance_mode'),effectiveMaintenance:isMaintenance(),coreCommission:activeEngine?.getBankCommission(),protectionReady:state?bankProtectionReady(state,layout):false,storageReady:state?storageReady(state,layout.storagePairs):false,storageRegistry:world.getDynamicProperty('bedrock_econ:bank_storage_registry')!==undefined,tellers:dim?.getEntities({type:'economy:teller',tags:['economy:bank']}).map(e=>({location:e.location,authorized:isTeller(e)})),players:world.getAllPlayers().map(p=>({operator:isOperator(p),location:p.location,canMutate:canMutate(p),canUseTeller:canUseTeller(p)})),screens:world.primitiveShapesManager.getShapes().map(s=>({location:s.location,visibleTo:s.visibleTo.length,defaultVisibleToAll:s.defaultVisibleToAll,color:s.color}))})}`);
+        console.warn(`[BANK_RUNTIME_AUDIT] ${JSON.stringify({stateHash:state?.structureHash,layoutHash:layout.structureHash,stateMatches:state?stateMatchesLayout(state):false,rawCommissioned:world.getDynamicProperty('bedrock_econ:commissioned'),rawMaintenance:world.getDynamicProperty('bedrock_econ:maintenance_mode'),effectiveMaintenance:isMaintenance(),coreCommission:activeEngine?.getBankCommission(),protectionReady:state?bankProtectionReady(state,layout):false,storageReady:state?storageReady(state,layout.storagePairs):false,storageRegistry:world.getDynamicProperty('bedrock_econ:bank_storage_registry')!==undefined,tellers:dim?.getEntities({type:'economy:teller',tags:['economy:bank']}).map(e=>({location:e.location,authorized:isTeller(e)})),players:gameplayPlayers().map(p=>({operator:isOperator(p),location:p.location,canMutate:canMutate(p),canUseTeller:canUseTeller(p)})),screens:world.primitiveShapesManager.getShapes().map(s=>({location:s.location,visibleTo:s.visibleTo.length,defaultVisibleToAll:s.defaultVisibleToAll,color:s.color}))})}`);
       }catch(error){console.warn(`[BANK_RUNTIME_AUDIT] ${String(error)}`);}});
     });
     system.afterEvents.scriptEventReceive.subscribe(event=>{
@@ -1018,7 +1039,7 @@ export function createBankRuntime(customLayout?: BankLayoutConfig): BankRuntime 
         const state=getState();if(!state || getActiveLayout().layoutVersion!==2)return;
         const landing={x:state.origin.x+16.5,y:state.origin.y+2,z:state.origin.z+15.5};
         const dim=world.getDimension(state.dimension);
-        for(const player of world.getAllPlayers()) {
+        for(const player of gameplayPlayers()) {
           if(isOperator(player) || player.dimension.id!==state.dimension)continue;
           const p=player.location;
           if(p.x<state.bounds.min.x || p.x>state.bounds.max.x+1 || p.z<state.bounds.min.z || p.z>state.bounds.max.z+1)continue;
@@ -1211,7 +1232,8 @@ export function createBankRuntime(customLayout?: BankLayoutConfig): BankRuntime 
 
           const stall = stallAt(event.block);
           const term = isTerminal(event.block);
-          if (stall || term) {
+          const tellerWindow = tellerWindowAt(event.block, event.player, event.itemStack);
+          if (stall || term || tellerWindow) {
             event.cancel = true;
             return;
           }
@@ -1341,6 +1363,7 @@ export function createBankRuntime(customLayout?: BankLayoutConfig): BankRuntime 
     stallAt,
     isTerminal,
     isTeller,
+    tellerWindowAt,
     cardAllowed,
     previewPlacement,
     place,

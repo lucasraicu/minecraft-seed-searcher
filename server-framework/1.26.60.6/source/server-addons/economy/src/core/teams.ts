@@ -1,6 +1,7 @@
 import {ownedSoloPlots,beginBaseGrace,graceKey,type BaseGrace,baseTitle,teamNumber,type TeamBasePort} from './team_bases.js';
 import {FinancialGateway, type FinancialDraft} from './financial_gateway.js';
-import {eveningWindow} from './competitive_policy.js';
+import {competitionWeek,eveningWindow} from './competitive_policy.js';
+import {chicagoCivilToUtcEpoch,parseDateKey} from './lottery_schedule.js';
 
 export type TeamRole='OWNER'|'OFFICER'|'MEMBER';
 export interface TeamMember {accountId:string;role:TeamRole;joinedAt:number;}
@@ -50,15 +51,28 @@ const memberKey=(id:string)=>`team:member:${id}`;
 const copy=<T>(value:T):T=>JSON.parse(JSON.stringify(value));
 function id(value:string):void {if(!/^[-a-zA-Z0-9_:./]{1,160}$/.test(value))throw Error('Invalid team/account identity');}
 function timestamp(value:number):void {if(!Number.isSafeInteger(value)||value<0||!Number.isSafeInteger(value+DAY))throw Error('Invalid team time');}
-function display(value:string,max:number):string {
+function display(value:string,max:number,optional=false):string {
+  if(typeof value!=='string'||/[\u0000-\u001f\u007f§\r\n]/.test(value)){
+    throw Error(optional
+      ?'Invalid team tag: enter up to 6 characters without formatting or line breaks, or leave blank.'
+      :'Invalid team name: enter 1–32 characters without formatting or line breaks.');
+  }
   const clean=value.trim();
-  if(!clean||clean.length>max||/[\u0000-\u001f\u007f§\r\n]/.test(clean))throw Error('Invalid team name or tag');
+  if((!optional&&!clean)||clean.length>max){
+    throw Error(optional
+      ?'Invalid team tag: enter up to 6 characters without formatting or line breaks, or leave blank.'
+      :'Invalid team name: enter 1–32 characters without formatting or line breaks.');
+  }
   return clean;
 }
+/** Validate and normalize a required team name (1–32 visible characters). */
+export function validateTeamName(value:string):string {return display(value,32);}
+/** Validate and normalize an optional team tag (blank/whitespace-only becomes "", or 1–6 visible characters). */
+export function validateTeamTag(value:string):string {return display(value,6,true);}
 export function validateTeam(value:TeamRecord):TeamRecord {
   if(!value||value.version!==1)throw Error('Invalid team version');
   id(value.id);timestamp(value.createdAt);
-  if(display(value.name,32)!==value.name||display(value.tag,6)!==value.tag||!Number.isSafeInteger(value.revision)||value.revision<1||
+  if(validateTeamName(value.name)!==value.name||validateTeamTag(value.tag)!==value.tag||!Number.isSafeInteger(value.revision)||value.revision<1||
     !Array.isArray(value.members)||value.members.length>4||!Array.isArray(value.applications)||value.applications.length>64||
     new Set(value.applications).size!==value.applications.length||new Set(value.members.map(m=>m.accountId)).size!==value.members.length)throw Error('Invalid team roster');
   for(const member of value.members){id(member.accountId);timestamp(member.joinedAt);if(!['OWNER','OFFICER','MEMBER'].includes(member.role)||member.joinedAt<value.createdAt)throw Error('Invalid team role');}
@@ -105,11 +119,55 @@ function saveTeam(draft:FinancialDraft,team:TeamRecord):void {team.revision++;dr
 export function teamRosterLocked(now:number):boolean {
   timestamp(now);return eveningWindow(now).rosterLocked;
 }
+function weekCutoffAt(weekKey:string):number {
+  const date=parseDateKey(weekKey);
+  return competitionWeek(chicagoCivilToUtcEpoch(date.year,date.month,date.day,0,0).epochMs).cutoffAt;
+}
+export function rosterLockReason(read:<T>(key:string)=>T|undefined,now:number):string|undefined {
+  timestamp(now);
+  const window=eveningWindow(now);
+  const launch=read<{firstWeekStartAt:number}>('competition:launch');
+  if(!launch||now<launch.firstWeekStartAt){
+    return window.rosterLocked?'Team roster is locked Saturday 21:45–midnight Chicago':undefined;
+  }
+  const evening=read<{activeWeek?:string}>('evening:state');
+  if(evening?.activeWeek&&now>=weekCutoffAt(evening.activeWeek)){
+    return 'Team roster remains locked until the Saturday standings freeze is durably verified';
+  }
+  const latest=read<{weekKey:string}>('competition:latest');
+  const latestResult=latest?read<{weekKey:string;status:'FROZEN'|'HELD'}>(`competition:result:${latest.weekKey}`):undefined;
+  if(latest&&(!latestResult||latestResult.status!=='FROZEN')){
+    return 'Team roster remains locked because the last Saturday standings freeze is unverified';
+  }
+  const held=read<{weekKeys?:string[]}>('competition:held');
+  if(held?.weekKeys?.some(weekKey=>{
+    const res=read<{weekKey:string;status:'FROZEN'|'HELD'}>(`competition:result:${weekKey}`);
+    return !res||res.status!=='FROZEN';
+  })){
+    return 'Team roster remains locked because a prior Saturday standings freeze is unverified';
+  }
+  if(window.saturday&&now>=window.warningAt){
+    if(now<window.cutoffAt){
+      return 'Team roster is locked Saturday 21:45 until the Saturday standings freeze is verified';
+    }
+    const week=competitionWeek(now);
+    if(!latestResult||latestResult.weekKey!==week.weekKey||latestResult.status!=='FROZEN'){
+      return 'Team roster remains locked until the Saturday standings freeze is durably verified';
+    }
+  }
+  return undefined;
+}
 
 /** One roster in the existing financial root. Permission predicates use current
  * combat/arena/hunt state, never player names or client-supplied membership. */
 export class TeamService<TItem=unknown> {
   constructor(readonly gateway:FinancialGateway<TItem>,private readonly canChange:(accountId:string)=>boolean,private readonly bases?:TeamBasePort) {}
+  isRosterLocked(now:number):boolean {
+    return rosterLockReason(key=>this.gateway.read(key),now)!==undefined;
+  }
+  rosterLockMessage(now:number):string|undefined {
+    return rosterLockReason(key=>this.gateway.read(key),now);
+  }
   team(teamId:string):TeamRecord|undefined {
     id(teamId);const value=this.gateway.read<TeamRecord>(recordKey(teamId));return value?copy(validateTeam(value)):undefined;
   }
@@ -201,8 +259,9 @@ export class TeamService<TItem=unknown> {
     if(!team)throw Error('You are not in a team');
     return {teamId:team.id,revision:team.revision,warning:'Leaving ends your access to the team bases and starts a 24-hour team-switch cooldown. You and your former teammates cannot earn kill credit from each other for 24 hours. Earned team points stay with the team.'};
   }
-  private changeAllowed(accounts:readonly string[],now:number):void {
-    if(teamRosterLocked(now))throw Error('Team roster is locked Saturday 21:45–midnight Chicago');
+  private changeAllowed(draft:FinancialDraft,accounts:readonly string[],now:number):void {
+    const locked=rosterLockReason(key=>draft.data(key),now);
+    if(locked)throw Error(locked);
     for(const account of accounts)if(!this.canChange(account))throw Error('Finish combat, arena participation or conflicting hunts before changing teams');
   }
   private transact<T>(actor:string,sequence:number,now:number,body:Record<string,unknown>,transition:(draft:FinancialDraft)=>T):Readonly<T> {
@@ -212,12 +271,12 @@ export class TeamService<TItem=unknown> {
     try{return this.gateway.transact({issuer:`teams:${actor}`,sequence,now,body},draft=>{draft.account(actor);return transition(draft);});}finally{if(changesLand)this.bases?.publish();}
   }
   create(actor:string,name:string,tag:string,sequence:number,now:number,baseIds:number[]=[]):Readonly<{teamId:string}> {
-    name=display(name,32);tag=display(tag,6);
+    name=validateTeamName(name);tag=validateTeamTag(tag);
     return this.transact(actor,sequence,now,{action:'create',name,tag,baseIds},draft=>{
-      this.changeAllowed([actor],now);const m=draftMembership(draft,actor);this.joinAllowed(m,now);
+      this.changeAllowed(draft,[actor],now);const m=draftMembership(draft,actor);this.joinAllowed(m,now);
       const directory=draft.data<{nextId:number}>('team:directory')??{nextId:1};
       if(!Number.isSafeInteger(directory.nextId)||directory.nextId<1||!Number.isSafeInteger(directory.nextId+1))throw Error('Invalid team directory');
-      if(this.list().some(t=>t.name.toLowerCase()===name.toLowerCase()||t.tag.toLowerCase()===tag.toLowerCase()))throw Error('Team name or tag already used');
+      if(this.list().some(t=>t.name.toLowerCase()===name.toLowerCase()||(tag!==''&&t.tag.toLowerCase()===tag.toLowerCase())))throw Error('Team name or tag already used');
       const teamId=`team_${directory.nextId++}`;
       if(draft.hold(recordKey(teamId)))throw Error('Team identity already exists');
       const team:TeamRecord={version:1,id:teamId,name,tag,revision:1,createdAt:now,members:[{accountId:actor,role:'OWNER',joinedAt:now}],applications:[]};
@@ -284,7 +343,7 @@ export class TeamService<TItem=unknown> {
     if(m.lastLeftAt!==undefined&&now<m.lastLeftAt+DAY)throw Error('Wait 24 hours after leaving before joining another team');
   }
   private addMember(draft:FinancialDraft,team:TeamRecord,m:TeamMembership,now:number,baseIds:number[]):void {
-    this.changeAllowed([m.accountId,...team.members.map(x=>x.accountId)],now);this.joinAllowed(m,now);
+    this.changeAllowed(draft,[m.accountId,...team.members.map(x=>x.accountId)],now);this.joinAllowed(m,now);
     if(team.disbandedAt!==undefined||team.members.length>=4)throw Error('Team is closed or full');
     if(this.bases)beginBaseGrace(this.bases,draft,team,m.accountId,baseIds,now);
     this.cancelOtherApplications(draft,m.accountId,team.id);removeApplication(team,m.accountId);
@@ -324,7 +383,7 @@ export class TeamService<TItem=unknown> {
       if(!prior||!next||prior===next||team.revision!==revision)throw Error('Roster changed. Review the current team.');
       if(!options.authorizeOperator&&(actor!==target||options.ownerOnline(prior.accountId)||successor(team,draft.data<OwnerActivity>(activityKey(teamId)),now)!==target))
         throw Error('Leadership is unavailable. The owner must be away for 14 days and the senior eligible teammate must claim.');
-      this.changeAllowed(team.members.map(m=>m.accountId),now);
+      this.changeAllowed(draft,team.members.map(m=>m.accountId),now);
       prior.role='OFFICER';next.role='OWNER';saveTeam(draft,team);
       draft.state(activityKey(teamId),{owner:target,at:now});
       for(const teammate of team.members){
@@ -340,7 +399,7 @@ export class TeamService<TItem=unknown> {
     id(target);if(!['OFFICER','MEMBER','OWNER'].includes(role))throw Error('Invalid role');
     return this.transact(actor,sequence,now,{action:'role',target,role,expectedRevision},draft=>{
       const team=this.actorTeam(draft,actor);if(this.officer(team,actor)!=='OWNER')throw Error('Team owner permission required');
-      this.changeAllowed(team.members.map(m=>m.accountId),now);
+      this.changeAllowed(draft,team.members.map(m=>m.accountId),now);
       if(team.revision!==expectedRevision)throw Error('Team roster changed; reopen management');
       const member=team.members.find(m=>m.accountId===target);
       if(!member||target===actor)throw Error('Choose another current member');
@@ -359,7 +418,7 @@ export class TeamService<TItem=unknown> {
       const team=this.actorTeam(draft,actor),member=team.members.find(m=>m.accountId===target);
       if(!confirmed)throw Error('Confirm the team-departure warning first');
       if(!member||team.revision!==expectedRevision)throw Error('Team roster changed; review departure again');
-      this.changeAllowed(team.members.map(m=>m.accountId),now);
+      this.changeAllowed(draft,team.members.map(m=>m.accountId),now);
       if(actor!==target){const role=this.officer(team,actor);if(member.role==='OWNER'||(role==='OFFICER'&&member.role!=='MEMBER'))throw Error('Cannot remove that team role');}
       if(member.role==='OWNER'&&team.members.length>1)throw Error('Transfer leadership before leaving');
       this.bases?.assertChestClosed(target);

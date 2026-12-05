@@ -4,6 +4,7 @@ import type { AccountRecord, StallRecord, LotRecord } from './types.js';
 import { checkedCoins, checkedCoinSum, jsonBytes, validateMonetaryState, validatePublicHold,
   type MonetaryState, type PublicHoldKind, type PublicHoldRecord } from './financial_state.js';
 import { routeCollectedFee } from './fee_router.js';
+import { PublicHolds } from './public_holds.js';
 
 const clone=<T>(value:T):T=>JSON.parse(JSON.stringify(value));
 function identity(value:string):string {
@@ -13,7 +14,8 @@ function identity(value:string):string {
 export const ROYAL_FREE_HOLD='royal:free';
 export interface FinancialRequest { readonly issuer:string; readonly sequence:number; readonly body:Record<string,unknown>; readonly now:number;
   readonly nativeDeathCapture?:{readonly victim:string;readonly lifeSequence:number};
-  readonly combatLogRecovery?:{readonly accountId:string;readonly consequenceId:string;readonly lifeSequence:number}; }
+  readonly combatLogRecovery?:{readonly accountId:string;readonly consequenceId:string;readonly lifeSequence:number};
+  readonly departureSafety?:{readonly accountId:string;readonly consequenceId:string;readonly requestId:string}; }
 interface Cursor { lastSequence:number; receipts:Array<{sequence:number;body:string;result:unknown}>; }
 export interface PaymentResult { readonly paidCoins:number; readonly pendingCoins:number; readonly claimId?:string; }
 
@@ -22,14 +24,14 @@ export class FinancialDraft {
   readonly stalls:Map<string,StallRecord>;
   readonly lots:Map<string,LotRecord>;
   readonly accounts:Map<string,AccountRecord>;
-  readonly holds:Map<string,PublicHoldRecord>;
+  readonly holds:PublicHolds;
   readonly monetary:MonetaryState;
   constructor(private readonly engine:EconomyEngine<unknown>,readonly now:number,private readonly recoveryAccount?:string) {
     const ledger=engine.getLedger();
     this.lots=new Map([...ledger.lots].map(([key,value])=>[key,clone(value)]));
     this.stalls=new Map([...ledger.stalls].map(([key,value])=>[key,clone(value)]));
     this.accounts=new Map([...ledger.accounts].map(([key,value])=>[key,clone(value)]));
-    this.holds=new Map([...ledger.publicHolds].map(([key,value])=>[key,clone(value)]));
+    this.holds=new PublicHolds([...ledger.publicHolds].map(([key,value])=>[key,clone(value)]));
     this.monetary=clone(ledger.monetary);
   }
   account(accountId:string):AccountRecord {
@@ -46,14 +48,16 @@ export class FinancialDraft {
   data<T>(holdId:string):T|undefined {
     const hold=this.hold(holdId);return hold?.payload?clone(JSON.parse(hold.payload).data as T):undefined;
   }
-  put(holdId:string,kind:PublicHoldKind,coins:number,data?:object,ownerAccountId?:string):PublicHoldRecord {
+  put(holdId:string,kind:PublicHoldKind,coins:number,data?:object,ownerAccountId?:string,status:'HELD'|'SETTLED'='HELD'):PublicHoldRecord {
     identity(holdId);checkedCoins(coins,'hold');const old=this.holds.get(holdId);
     if(!old&&this.holds.size>=8192)throw new Error('Financial service record capacity reached; operator review required');
     if(old&&(old.kind!==kind||old.ownerAccountId!==ownerAccountId))throw new Error('Hold identity/ownership changed');
-    const hold=validatePublicHold({holdId,kind,coins,status:'HELD',ownerAccountId,operationId:old?.operationId,
+    if(old?.status==='SETTLED')throw new Error('Settled hold cannot be reopened');
+    if(status==='SETTLED'&&coins!==0)throw new Error('Settled hold cannot hold coins');
+    const hold=validatePublicHold({holdId,kind,coins,status,ownerAccountId,operationId:old?.operationId,
       revision:(old?.revision??0)+1,createdAt:old?.createdAt??this.now,
       ...(data!==undefined?{payload:JSON.stringify({version:1,data})}:old?.payload?{payload:old.payload}:{})});
-    this.monetary.publicHeldCoins=checkedCoinSum([this.monetary.publicHeldCoins-(old?.coins??0),coins],'public hold total');
+    this.monetary.publicHeldCoins=checkedCoinSum([this.monetary.publicHeldCoins-(old?.status==='HELD'?old.coins:0),status==='HELD'?coins:0],'public hold total');
     this.holds.set(holdId,hold);return hold;
   }
   state(holdId:string,data:object):void { this.put(holdId,'SERVICE_STATE',0,data); }
@@ -103,10 +107,24 @@ export class FinancialDraft {
  * per-issuer cursors reject ancient replay even after its detailed receipt retires. */
 export class FinancialGateway<TItem=unknown> {
   private busy=false;
+  private capturingEntryReady=false;
+  private capturedEntryReady?:{result:boolean;generation:number;frozen:boolean;fencedCount:number;corrupted:boolean};
   constructor(readonly engine:EconomyEngine<TItem>) {}
+  private consumeCapturedEntryReady(){
+    const captured=this.capturedEntryReady;
+    this.capturedEntryReady=undefined;
+    return captured;
+  }
   get ready():boolean {
-    const d=this.engine.getDiagnostics();return this.engine.getConfig().storageBackend==='cow'&&!this.engine.isFrozen()&&
+    const d=this.engine.getDiagnostics();
+    const result=this.engine.getConfig().storageBackend==='cow'&&!this.engine.isFrozen()&&
       this.engine.getFencedOpIds().length===0&&d.healthy&&d.invariantHolds&&d.discrepancyCoins===0;
+    if(this.capturingEntryReady){
+      const ledger=this.engine.getLedger();
+      this.capturedEntryReady={result,generation:ledger.generation,frozen:this.engine.isFrozen(),
+        fencedCount:this.engine.getFencedOpIds().length,corrupted:ledger.corrupted};
+    }
+    return result;
   }
   read<T>(holdId:string):T|undefined {
     const hold=this.engine.getLedger().publicHolds.get(identity(holdId));
@@ -128,6 +146,19 @@ export class FinancialGateway<TItem=unknown> {
       if(request.issuer!==`death_capture:${capture.victim}`||request.body.life!==capture.lifeSequence||!Number.isSafeInteger(capture.lifeSequence)||capture.lifeSequence<1)throw Error('Native capture admission requires its exact death/life issuer');
       return this.engine.withNativeDeathCaptureTime(request.now,()=>this.performTransaction(request,transition));
     }
+    if(request.departureSafety){
+      const auth=request.departureSafety;
+      if(request.issuer!==`disconnect_safety:${auth.accountId}`||request.body.consequenceId!==auth.consequenceId){
+        throw Error('Departure safety acknowledgement does not match its issuer');
+      }
+      const record=this.read<{version:number;accountId:string;consequenceId:string;phase:string;departedAt:number;safety?:{requestId:string;status:string}}>(`combat:disconnect:${auth.accountId}`);
+      if(record?.version===1&&record.accountId===auth.accountId&&record.consequenceId===auth.consequenceId&&
+        record.phase==='READY'&&record.safety?.status==='PENDING'&&record.safety.requestId===auth.requestId&&
+        Number.isSafeInteger(record.departedAt)&&request.now>=record.departedAt&&request.now<=record.departedAt+5000){
+        return this.engine.withDepartureSafetyScope({accountId:auth.accountId,departedAt:record.departedAt,requestNow:request.now},
+          ()=>this.performTransaction(request,transition));
+      }
+    }
     return this.performTransaction(request,transition);
   }
   private performTransaction<T>(request:FinancialRequest,transition:(draft:FinancialDraft)=>T):Readonly<T> {
@@ -136,8 +167,17 @@ export class FinancialGateway<TItem=unknown> {
     if(this.busy)throw new Error('Financial gateway unavailable or busy');
     // The coordinator uses the actual shared clock, not an old saved death's
     // request timestamp. Cutoff snapshots precede delayed wallet payments.
-    this.engine.enterFinancial();
-    if(!this.ready)throw new Error('Financial gateway unavailable or busy');
+    return this.engine.withFinancialScope(()=>{
+    this.capturedEntryReady=undefined;
+    this.capturingEntryReady=true;
+    let reusable:boolean;
+    try{reusable=this.engine.enterFinancial();}finally{this.capturingEntryReady=false;}
+    const captured=this.consumeCapturedEntryReady();
+    const currentLedger=this.engine.getLedger();
+    const entryReady=reusable&&captured&&captured.generation===currentLedger.generation&&captured.frozen===this.engine.isFrozen()&&
+      captured.fencedCount===this.engine.getFencedOpIds().length&&captured.corrupted===currentLedger.corrupted&&!this.busy
+      ?captured.result:this.ready;
+    if(!entryReady)throw new Error('Financial gateway unavailable or busy');
     const body=JSON.stringify(request.body);if(jsonBytes(body)>512)throw new Error('Request identity exceeds bound');
     const cursor=this.cursor(request.issuer);
     if(request.sequence<=cursor.lastSequence) {
@@ -180,13 +220,14 @@ export class FinancialGateway<TItem=unknown> {
       }
       draft.validate(ledger.reserveDiamonds);
       ledger.accounts=new Map([...draft.accounts].map(([key,value])=>[key,clone(value)]));
-      ledger.publicHolds=new Map([...draft.holds].map(([key,value])=>[key,clone(value)]));
+      ledger.publicHolds=new PublicHolds([...draft.holds].map(([key,value])=>[key,clone(value)]));
       ledger.monetary=clone(draft.monetary);
       ledger.lots=new Map([...draft.lots].map(([key,value])=>[key,clone(value)]));
       ledger.stalls=new Map([...draft.stalls].map(([key,value])=>[key,clone(value)]));
       this.engine.commit();
       return Object.freeze(clone(stored));
     } finally { this.busy=false; }
+    });
   }
   retryClaims(accountId:string,now:number):PaymentResult {
     if(![...this.engine.getLedger().publicHolds.values()].some(h=>h.kind==='PROTECTED_REFUND'&&h.ownerAccountId===accountId&&h.coins))

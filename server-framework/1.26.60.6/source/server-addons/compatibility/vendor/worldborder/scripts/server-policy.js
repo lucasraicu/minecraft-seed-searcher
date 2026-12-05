@@ -31,6 +31,13 @@
 import { PlayerPermissionLevel, GameMode } from '@minecraft/server';
 import { CHUNK_SIZE } from './constants.js';
 
+export const POLICY_LOCKED_MESSAGE =
+    'Overworld and Nether border limits, action, and protection are fixed by server policy. Centers, warnings, and wall appearance remain configurable.';
+
+export function isPolicyLockedRegion(region) {
+    return Boolean(region?.isMain && ['overworld', 'nether'].includes(region.dimension));
+}
+
 export const SERVER_BORDER_POLICY = {
     overworld: {
         sizeChunks: 64, // 1024 blocks half-extent (2048 total width)

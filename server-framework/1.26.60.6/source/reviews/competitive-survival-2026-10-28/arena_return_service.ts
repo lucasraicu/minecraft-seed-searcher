@@ -1,7 +1,7 @@
 /** Immediate native withdrawal and saved-return acceptance. The final FFA case
  * deliberately holds one native return before effects for a stopped restore. */
 import {world,ItemStack,BlockPermutation,EntityDamageCause,type Player} from '@minecraft/server';
-import type {PracticeReturn} from '../../server-addons/economy/src/core/combat_services.js';
+import {LOBBY_MS,type PracticeReturn} from '../../server-addons/economy/src/core/combat_services.js';
 import {financialServices} from '../../server-addons/economy/src/gameplay/financial_gameplay.js';
 import {getCombatRuntime} from '../../server-addons/economy/src/gameplay/combat_integration.js';
 import {readPracticeEntry} from '../../server-addons/economy/src/gameplay/practice_return.js';
@@ -25,7 +25,25 @@ export async function verifyNativePracticeExit({platform,players,name,scene,rece
  owner.getComponent('minecraft:health')!.setCurrentValue(13);owner.getComponent('minecraft:player.hunger')!.setCurrentValue(12);owner.getComponent('minecraft:player.saturation')!.setCurrentValue(1);
  assert(!inventory.getItem(1)&&!inventory.getItem(2),'Native withdrawal fixture would overwrite an original');inventory.setItem(1,new ItemStack('minecraft:cooked_beef',2));const original=new ItemStack('minecraft:shield',1);original.nameTag=`Original ${name} safe-exit shield`;original.getComponent('minecraft:durability')!.damage=7;original.setDynamicProperty('economy:safe_exit_original',name);inventory.setItem(2,original);
  const snapshot=readPracticeEntry(owner),balances=entries.map(player=>platform.engine.getAccount(platform.account(player))!.coins);let matchId:string|undefined;
- for(const player of entries){const id=platform.account(player),sequence=finance.gateway.nextSequence(`arena:${id}`),now=Date.now(),joined=ffa?finance.combat.joinFfaPractice(id,readPracticeEntry(player),sequence,now,candidate=>finance.arena!.practiceEligible!(candidate,true)):finance.combat.joinCasualArena(id,team?'2v2':'1v1',readPracticeEntry(player),sequence,now,candidate=>finance.arena!.practiceEligible!(candidate,true));if(joined.matchId)matchId=joined.matchId;}
+ const eligible=(candidate:string)=>finance.arena!.practiceEligible!(candidate,true);
+ // Seed the secondary FFA lobby's opening time so the fixture exercises its
+ // real expiry without spending another 60 seconds of the native probe cap.
+ const openedAt=Date.now()-LOBBY_MS;
+ for(const player of entries){
+  const id=platform.account(player),sequence=finance.gateway.nextSequence(`arena:${id}`);
+  const joined=ffa
+   ?finance.combat.joinFfaPractice(id,readPracticeEntry(player),sequence,openedAt,eligible)
+   :finance.combat.joinCasualArena(id,team?'2v2':'1v1',readPracticeEntry(player),sequence,Date.now(),eligible);
+  if(joined.matchId)matchId=joined.matchId;
+ }
+ if(ffa){
+  const expiresAt=openedAt+LOBBY_MS,lobby=finance.combat.arenaLobby(expiresAt-1);
+  assert(!matchId&&lobby?.mode==='ffa'&&lobby.joined.length===2&&lobby.expiresAt===expiresAt,
+   'Two FFA entrants should wait in the open lobby');
+  assert(finance.combat.advanceArenaQueue(expiresAt-1,eligible)===undefined,'FFA lobby reserved before its expiry');
+  matchId=finance.combat.advanceArenaQueue(Date.now(),eligible);
+  receipt.nativeSecondaryFfaLobby={openedAt,expiresAt,entrants:lobby.joined.length,matchId};
+ }
  assert(matchId,'Secondary native practice group did not reserve a round');const match=finance.combat.matches().find(row=>row.matchId===matchId)!;let admissionEnded=false,admissionError:unknown;
  const admission=Promise.resolve(finance.arena!.admit(match));admission.then(()=>{admissionEnded=true;},error=>{admissionEnded=true;admissionError=error;});
  await until(()=>admissionEnded||runtime.getMatch(matchId!)?.state==='STAGING','Native practice transport did not reach staged protection');assert(runtime.getMatch(matchId!)?.state==='STAGING','Native practice failed before transport: '+String(admissionError));

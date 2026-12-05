@@ -1,12 +1,27 @@
 import {calculateBountySchedule} from './bounty_engine.js';
 import {utcEpochToChicagoCivil,chicagoCivilToUtcEpoch,shiftDateKey,parseDateKey} from './lottery_schedule.js';
 
-export type CombatTermsVersion=1|2;
-export interface PersonalCycleTerms {readonly version:CombatTermsVersion;readonly reserveCoins:number;readonly civicHunterCoins:number;readonly civicSurvivalCoins:number;readonly ascensionCoins:number;}
-const LEGACY:PersonalCycleTerms=Object.freeze({version:1,reserveCoins:250,civicHunterCoins:50,civicSurvivalCoins:50,ascensionCoins:200});
-const COMPETITIVE:PersonalCycleTerms=Object.freeze({version:2,reserveCoins:150,civicHunterCoins:25,civicSurvivalCoins:50,ascensionCoins:100});
+export type CombatTermsVersion=1|2|3;
+export const CURRENT_COMPETITIVE_TERMS=3 as const;
+export interface PersonalCycleTerms {
+  readonly version:CombatTermsVersion;
+  readonly reserveCoins:number;
+  readonly civicHunterCoins:25|50;
+  readonly civicSurvivalCoins:50;
+  readonly survivalTopUpCoins:0|25;
+  readonly ascensionCoins:100|200;
+}
+const LEGACY:PersonalCycleTerms=Object.freeze({version:1,reserveCoins:250,civicHunterCoins:50,civicSurvivalCoins:50,survivalTopUpCoins:0,ascensionCoins:200});
+const COMPETITIVE:PersonalCycleTerms=Object.freeze({version:2,reserveCoins:150,civicHunterCoins:25,civicSurvivalCoins:50,survivalTopUpCoins:25,ascensionCoins:100});
+const FUNDED_COMPETITIVE:PersonalCycleTerms=Object.freeze({
+  ...COMPETITIVE,version:CURRENT_COMPETITIVE_TERMS,ascensionCoins:200,
+  reserveCoins:200+COMPETITIVE.civicHunterCoins+COMPETITIVE.survivalTopUpCoins,
+});
 export function personalCycleTerms(version:CombatTermsVersion):PersonalCycleTerms {
-  if(version===1)return LEGACY;if(version===2)return COMPETITIVE;throw Error('Unknown combat promise version; operator review required');
+  if(version===1)return LEGACY;
+  if(version===2)return COMPETITIVE;
+  if(version===CURRENT_COMPETITIVE_TERMS)return FUNDED_COMPETITIVE;
+  throw Error('Unknown combat promise version; operator review required');
 }
 const at=(key:string,hour:number,minute:number):number=>{const d=parseDateKey(key);return chicagoCivilToUtcEpoch(d.year,d.month,d.day,hour,minute).epochMs;};
 export interface EveningWindow {
@@ -15,7 +30,7 @@ export interface EveningWindow {
 }
 /** Shared Chicago/DST boundary calculations. Hunt pause is not wilderness peace. */
 export function eveningWindow(now:number):EveningWindow {
-  const civil=utcEpochToChicagoCivil(now),warningAt=at(civil.dateKey,21,45),invitationAt=at(civil.dateKey,21,55),cutoffAt=at(civil.dateKey,22,0);
+  const civil=utcEpochToChicagoCivil(now),warningAt=at(civil.dateKey,21,45),invitationAt=warningAt,cutoffAt=at(civil.dateKey,22,0);
   const saturday=new Date(Date.UTC(civil.year,civil.month-1,civil.day)).getUTCDay()===6;
   return {dateKey:civil.dateKey,warningAt,invitationAt,cutoffAt,resumesAt:at(shiftDateKey(civil.dateKey,1),0,0),huntPaused:now>=warningAt,
     wildernessPeace:now>=cutoffAt,rosterLocked:saturday&&now>=warningAt,saturday};

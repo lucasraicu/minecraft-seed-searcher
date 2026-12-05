@@ -1,3 +1,4 @@
+import {gameplayPlayers} from './map_surveyor_identity.js';
 import {world,system,BlockPermutation,type Container,type Player,type Entity,type ItemStack} from '@minecraft/server';
 import type {StoragePort} from '../core/ports.js';
 import {utf8ByteLength} from '../core/storage.js';
@@ -66,7 +67,7 @@ export class NativeShelfDisplays {
   if(!ctx.owner)throw Error('This stall does not have an active sample owner');
   if(current.bankId!==ctx.bankId||current.owner!==ctx.owner||current.binding.revision!==ctx.binding.revision||current.binding.slotId!==ctx.binding.slotId||
    JSON.stringify(current.slot)!==JSON.stringify(ctx.slot)||JSON.stringify(current.workspace)!==JSON.stringify(ctx.workspace))throw Error('Display ownership, bank or fixture changed');
-  if(player&&(!player.isValid||!world.getAllPlayers().some(p=>p===player)||this.account(player)!==ctx.owner||player.dimension.id!==ctx.bank.dimension||Math.hypot(player.location.x-ctx.slot.approach.x,player.location.y-ctx.slot.approach.y,player.location.z-ctx.slot.approach.z)>8))throw Error('Return to your own storefront before managing samples');
+  if(player&&(!player.isValid||!gameplayPlayers().some(p=>p===player)||this.account(player)!==ctx.owner||player.dimension.id!==ctx.bank.dimension||Math.hypot(player.location.x-ctx.slot.approach.x,player.location.y-ctx.slot.approach.y,player.location.z-ctx.slot.approach.z)>8))throw Error('Return to your own storefront before managing samples');
   const dimension=world.getDimension(ctx.bank.dimension),counter=dimension.getBlock(ctx.slot.counter),shelf=dimension.getBlock(ctx.slot.shelf);
   if(counter?.typeId!=='economy:market_stall'||shelf?.typeId!=='minecraft:birch_shelf'||shelf.permutation.getState('minecraft:cardinal_direction')!==ctx.slot.facing)throw Error('The linked counter and birch shelf are unavailable');
  }

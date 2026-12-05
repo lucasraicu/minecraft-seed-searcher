@@ -37,6 +37,7 @@ const worldProps = new Map();
 const players = [];
 const dims = new Map();
 
+export const ItemLockMode = Object.freeze({inventory:'inventory',none:'none',slot:'slot'});
 export class BlockPermutation {
   constructor(typeId, states={}) { this.type={id:typeId}; this.states={...states}; }
   static resolve(typeId, states={}) { return new BlockPermutation(typeId, states); }
@@ -55,6 +56,8 @@ export class ItemStack {
     this._enchants = [];
     this._comps = new Map();
     this.__payload = undefined;
+    this.lockMode = 'none';
+    this.keepOnDeath = false;
   }
   getLore() { return [...this._lore]; }
   getCanDestroy() { return []; }
@@ -78,6 +81,8 @@ export class ItemStack {
     c._dp = new Map(this._dp);
     c._damage = this._damage;
     c._enchants = this._enchants.map(e => ({ ...e }));
+    c.lockMode = this.lockMode;
+    c.keepOnDeath = this.keepOnDeath;
     for (const [k, v] of this._comps.entries()) c._comps.set(k, JSON.parse(JSON.stringify(v)));
     if (this.__payload !== undefined) {
       c.__payload = typeof this.__payload === 'object' && this.__payload !== null
@@ -98,7 +103,7 @@ export class ItemStack {
 
 // Native-shaped ordinary potion fixtures; tests still do not qualify BDS delivery.
 export const Potions = {
-  getEffectType(id) { return ['minecraft:swiftness','minecraft:fire_resistance'].includes(id) ? {id,durationTicks:3600} : undefined; },
+  getEffectType(id) { return id==='minecraft:regeneration' ? {id,durationTicks:900} : ['minecraft:swiftness','minecraft:fire_resistance'].includes(id) ? {id,durationTicks:3600} : undefined; },
   resolve(id,delivery) {
     const effect=typeof id==='string'?this.getEffectType(id):id;
     if(!effect||delivery!=='Consume')throw Error('Unsupported test potion');

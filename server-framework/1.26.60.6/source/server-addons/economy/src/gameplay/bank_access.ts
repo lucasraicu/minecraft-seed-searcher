@@ -44,7 +44,7 @@ export function requireBankAccess(player: Player, platform: EconomyPlatform): bo
     return false;
   }
   if (!hasAccountBankCard(player, accountId)) {
-    player.sendMessage('§e[Central Bank] Carry your activated Server Card anywhere in your inventory or offhand. Visit a teller for a free replacement.');
+    player.sendMessage('§e[Central Bank] Carry your activated Server Card anywhere in your inventory or offhand. Ask an operator for a replacement if you lost it.');
     return false;
   }
   return true;

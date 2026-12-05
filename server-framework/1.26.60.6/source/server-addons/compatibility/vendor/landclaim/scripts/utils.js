@@ -56,7 +56,7 @@ export function claimPreviewPoints(pos1, pos2, viewer, y) {
 export function visualizeClaim(player, dimension, pos1, pos2, overrideY = null) {
     if (!player.isValid || player.dimension.id!==dimension.id) return;
     const token=Symbol();previews.set(player,token);
-    const points=claimPreviewPoints(pos1,pos2,player.location,overrideY ?? Math.floor(pos1.y)+0.3);
+    const points=claimPreviewPoints(pos1,pos2,player.location,overrideY ?? Math.floor(player.location.y)+0.3);
     if(!points.length)return;
     let offset=0,round=0;
     const draw=()=>{

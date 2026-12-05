@@ -51,10 +51,11 @@ export function reserveHudNotice(id:string,ticks:number,opts:{priority?:HudPrior
  leases.set(id,{until:system.currentTick+ticks,priority,source});
 }
 
-/** Drop a lease only if `source` still owns it. Returns whether it did. */
-export function releaseHudNotice(id:string,source:string):boolean{
+/** Drop a lease only if `source` (and optional `token`) still owns it. Returns whether it did. */
+export function releaseHudNotice(id:string,source:string,token?:object):boolean{
  const lease=current(id);
  if(!lease||lease.source!==source)return false;
+ if(token!==undefined&&lease.token!==token)return false;
  leases.delete(id);return true;
 }
 
@@ -124,13 +125,13 @@ export function applyHudNoticeMessage(message:HudNoticeMessage):void{
  * compasses) or flash once (combat denial). Same rules as showScreenNotice, but no
  * refresh loop: the caller writes again on its own schedule.
  */
-export function writeHudOnce(player:{id?:string;isValid?:boolean;onScreenDisplay?:{setActionBar(text:string):void}},text:string,opts:{priority?:HudPriority;ticks?:number}={}):boolean{
+export function writeHudOnce(player:{id?:string;isValid?:boolean;onScreenDisplay?:{setActionBar(text:string):void}},text:string,opts:{priority?:HudPriority;ticks?:number;token?:object}={}):boolean{
  if(!player||player.isValid===false||!player.onScreenDisplay)return false;
  const priority=opts.priority??'event',ticks=Math.max(1,Math.min(opts.ticks??40,MAX_NOTICE_TICKS));
  if(typeof player.id==='string'){
   if(!canTakeHud(player.id,priority))return false;
-  leases.set(player.id,{until:system.currentTick+ticks,priority,source:ECONOMY_HUD_SOURCE});
+  leases.set(player.id,{until:system.currentTick+ticks,priority,source:ECONOMY_HUD_SOURCE,...(opts.token?{token:opts.token}:{})});
   announce({player:player.id,ticks,priority,source:ECONOMY_HUD_SOURCE});
  }
- try{player.onScreenDisplay.setActionBar(text);return true;}catch{return false;}
+ try{player.onScreenDisplay.setActionBar(text);return true;}catch{if(typeof player.id==='string'&&(!opts.token||leases.get(player.id)?.token===opts.token))leases.delete(player.id);return false;}
 }

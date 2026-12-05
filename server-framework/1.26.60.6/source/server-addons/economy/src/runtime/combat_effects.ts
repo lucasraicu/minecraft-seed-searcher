@@ -3,7 +3,7 @@ import type {CombatEffectPort,CombatEffectRecord,CombatEffectPlan} from '../core
 interface Attribute {currentValue:number;effectiveMax:number;setCurrentValue(value:number):void;}
 interface Effect {amplifier:number;duration:number;}
 export interface RewardPlayer extends EffectPlayer {
- readonly id:string;readonly isValid:boolean;
+ readonly id:string;readonly isValid:boolean;readonly name?:string;
  getComponent(id:string):unknown;
  getEffect(id:string):Effect|undefined;
  addEffect(id:string,ticks:number,options:{amplifier:number;showParticles:boolean}):unknown;
@@ -48,9 +48,16 @@ export class NativeCombatEffects implements CombatEffectPort {
   return {manifest:JSON.stringify({player:player.id,life:record.lifeSequence,attributes,effects}),execute:()=>{
    if(this.resolve(record.owner)!==player||!player.isValid)return 'NO_EFFECT';
    for(const write of attributes){const current=player.getComponent(write.id) as Attribute|undefined;if(!current||current.currentValue!==write.before)return 'NO_EFFECT';}
-   // All checks above precede the first write; any exception after it is ambiguous.
-   for(const write of attributes){const component=player.getComponent(write.id) as Attribute;component.setCurrentValue(write.after);if(component.currentValue!==write.after)throw Error('Native attribute write not observed');}
-   for(const write of effects){combatEffectsFor(player).apply(write.id,write.ticks,write.amplifier,write.id==='absorption');const observed=player.getEffect(write.id);if(!observed||observed.amplifier!==write.amplifier||observed.duration<write.ticks-1)throw Error('Native effect write not observed');}
+   try {
+    // All checks above precede the first write; any exception after it is ambiguous.
+    for(const write of attributes){const component=player.getComponent(write.id) as Attribute;component.setCurrentValue(write.after);if(component.currentValue!==write.after)throw Error('Native attribute write not observed');}
+    for(const write of effects){combatEffectsFor(player).apply(write.id,write.ticks,write.amplifier,write.id==='absorption');const observed=player.getEffect(write.id);if(!observed||observed.amplifier!==write.amplifier||observed.duration<write.ticks-1)throw Error('Native effect write not observed');}
+    if(record.kind==='KILL_REWARDS')console.log(`[STREAK_POWERS] ${JSON.stringify({player:player.name??player.id,
+     streak:record.streak,applied:[...attributes.map(({id,after})=>({id,value:after})),...effects.map(({id})=>{const observed=player.getEffect(id);return {id,amplifier:observed?.amplifier,duration:observed?.duration};})]})}`);
+   }catch(error){
+    if(record.kind==='KILL_REWARDS')console.warn(`[STREAK_POWERS] ${JSON.stringify({player:player.name??player.id,streak:record.streak,error:String(error)})}`);
+    throw error;
+   }
    return 'APPLIED';
   }};
  }

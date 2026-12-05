@@ -1,3 +1,4 @@
+import { isGameplayPlayer } from "./map-surveyor.js";
 /**
  * Online players and a staggered per-player scheduler for checks that have no
  * event (biome, height, effects...). Tasks with the same interval are spread
@@ -13,7 +14,7 @@ let cachedPlayers = [];
 export function onlinePlayers() {
   if (cachedTick !== system.currentTick) {
     cachedTick = system.currentTick;
-    cachedPlayers = world.getAllPlayers();
+    cachedPlayers = world.getAllPlayers().filter(isGameplayPlayer);
   }
   return cachedPlayers;
 }

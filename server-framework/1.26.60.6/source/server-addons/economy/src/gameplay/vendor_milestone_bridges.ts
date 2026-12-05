@@ -1,3 +1,4 @@
+import {gameplayPlayers} from '../runtime/map_surveyor_identity.js';
 /**
  * Central Bank & Player Economy — External Vendor Milestone Bridges
  * Connects LandClaim (Milestone #4 Homestead / staking_your_claim),
@@ -103,7 +104,7 @@ function cleanupDisconnectedAndStaleAwaiting(companion: ServerMilestonesCompanio
   let activeIds: Set<string> | null = null;
   try {
     if (typeof world.getAllPlayers === "function") {
-      const players = world.getAllPlayers();
+      const players = gameplayPlayers();
       if (Array.isArray(players) && players.length > 0) {
         activeIds = new Set(players.filter((p) => p && p.isValid).map((p) => p.id));
       }

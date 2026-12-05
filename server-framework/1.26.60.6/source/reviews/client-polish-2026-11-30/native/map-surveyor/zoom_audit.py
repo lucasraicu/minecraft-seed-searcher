@@ -21,7 +21,7 @@ def inspect(result_path):
         raise ValueError('Backup hash mismatch')
     backup.verify_backup(folder)
     packs=[path.parent for path in (folder/'behavior_packs').glob('*/manifest.json') if json.loads(path.read_text())['header']['uuid']==setup.ECONOMY]
-    if rec['phase'] not in ('zoom','zoom_hopper','coverage','coverage_loaded') or len(packs)!=1 or digest(packs[0]/'scripts/framed_map_spike.js')!=digest(HERE/('terrain_tile.js' if rec.get('seedWorld') is True else rec['phase']+'.js')):
+    if rec['phase'] not in ('zoom','zoom_hopper','coverage','coverage_loaded') or len(packs)!=1 or digest(packs[0]/'scripts/framed_map_spike.js')!=digest(HERE/(rec['phase']+'.js')):
         raise ValueError('Unexpected crafting fixture')
     expected=rec['witness']
     with tempfile.TemporaryDirectory() as tmp:
@@ -53,8 +53,7 @@ def inspect(result_path):
     if rec['phase'].startswith('coverage') and row['opaquePixels']!=128*128:
         raise ValueError(f'Coverage route produced {row["opaquePixels"]} of 16384 opaque pixels')
     return {'result':result_path.name,'resultSha256':digest(result_path),'originalMapId':slots[0],
-            'craftedMapId':slots[1],'craftedScale':1,'craftedCenter':[576,576],'opaquePixels':row['opaquePixels'],
-            **({'seedWorld':True,'surveySeconds':rec.get('surveySeconds'),'surveyor':rec.get('surveyor'),'monsters':{k:rec.get(k) for k in ('monstersBefore','monstersDuringMax','monstersAfter')}} if rec.get('seedWorld') is True else {})}
+            'craftedMapId':slots[1],'craftedScale':1,'craftedCenter':[576,576],'opaquePixels':row['opaquePixels']}
 
 
 if __name__=='__main__':

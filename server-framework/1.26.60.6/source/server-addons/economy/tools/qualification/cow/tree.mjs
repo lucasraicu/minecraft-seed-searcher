@@ -160,7 +160,7 @@ export function loadVerifiedPage(storagePort, pageKey, expectedChecksum, expecte
   }
   if (parsed && parsed.type === 'cow_leaf' && Array.isArray(parsed.entries)) {
     for (const ent of parsed.entries) {
-      if (ent && typeof ent._bytes !== 'number') {
+      if (ent && typeof ent._bytes !== 'number' && Object.isExtensible(ent)) {
         COW_COUNTERS.encodeCount++;
         Object.defineProperty(ent, '_bytes', {
           value: utf8ByteLength(JSON.stringify(ent)),
@@ -274,18 +274,119 @@ export function packNode(category, generation, node, keyAllocator, timing = null
   return { pageKey, raw, byteLength, checksum, count, keyRangeEnd, node };
 }
 
+class TreeDepthShapeError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'TreeDepthShapeError';
+  }
+}
+
+const JSON_ESCAPE_RE = /["\\\x00-\x1f\uD800-\uDFFF]/;
+
+export function jsonStringByteLength(str) {
+  if (typeof str !== 'string') return 0;
+  return JSON_ESCAPE_RE.test(str)
+    ? utf8ByteLength(JSON.stringify(str))
+    : utf8ByteLength(str) + 2;
+}
+
+function splitBalanced(items, maxPerGroup) {
+  const n = items.length;
+  if (n <= maxPerGroup) return [items];
+  const groupCount = Math.ceil(n / maxPerGroup);
+  const baseSize = Math.floor(n / groupCount);
+  const extra = n % groupCount;
+  const groups = [];
+  let offset = 0;
+  for (let g = 0; g < groupCount; g++) {
+    const size = baseSize + (g < extra ? 1 : 0);
+    groups.push(items.slice(offset, offset + size));
+    offset += size;
+  }
+  return groups;
+}
+
+function estimateIndexPointerBytes(ptr) {
+  const kLen = jsonStringByteLength(ptr.keyRangeEnd);
+  const pLen = typeof ptr.pageKey === 'string' ? ptr.pageKey.length : 0;
+  const cLen = typeof ptr.checksum === 'string' ? ptr.checksum.length : 0;
+  return kLen + pLen + cLen + 80;
+}
+
+function splitIndexGroupByBytes(category, depth, group, outGroups) {
+  if (group.length <= 1) {
+    outGroups.push(group);
+    return;
+  }
+  let est = 68 + jsonStringByteLength(category);
+  for (let i = 0; i < group.length; i++) {
+    est += estimateIndexPointerBytes(group[i]);
+  }
+  if (est > COW_CONSTANTS.MAX_PAGE_CEILING_BYTES - 2048) {
+    const actual = utf8ByteLength(JSON.stringify({ type: 'cow_index', category, depth, children: group }));
+    if (actual > COW_CONSTANTS.MAX_PAGE_CEILING_BYTES) {
+      const mid = Math.ceil(group.length / 2);
+      splitIndexGroupByBytes(category, depth, group.slice(0, mid), outGroups);
+      splitIndexGroupByBytes(category, depth, group.slice(mid), outGroups);
+      return;
+    }
+  }
+  outGroups.push(group);
+}
+
+function groupIndexChildren(category, depth, pointers) {
+  const fanoutGroups = splitBalanced(pointers, COW_CONSTANTS.NODE_FANOUT);
+  const outGroups = [];
+  for (const g of fanoutGroups) {
+    splitIndexGroupByBytes(category, depth, g, outGroups);
+  }
+  return outGroups;
+}
+
+function packLeafEntriesChunk(category, generation, chunk, keyAllocator, outPages, timing, storagePort, leafPointers) {
+  let est = 54 + jsonStringByteLength(category);
+  for (let i = 0; i < chunk.length; i++) {
+    const entry = chunk[i];
+    est += (typeof entry._bytes === 'number' ? entry._bytes + 1 : utf8ByteLength(JSON.stringify(entry)) + 1);
+  }
+  if (chunk.length > 1 && est > COW_CONSTANTS.MAX_PAGE_CEILING_BYTES - 1024) {
+    const testLeaf = { type: 'cow_leaf', category, depth: 1, entries: chunk };
+    const actual = utf8ByteLength(JSON.stringify(testLeaf));
+    if (actual > COW_CONSTANTS.MAX_PAGE_CEILING_BYTES) {
+      const mid = Math.ceil(chunk.length / 2);
+      packLeafEntriesChunk(category, generation, chunk.slice(0, mid), keyAllocator, outPages, timing, storagePort, leafPointers);
+      packLeafEntriesChunk(category, generation, chunk.slice(mid), keyAllocator, outPages, timing, storagePort, leafPointers);
+      return;
+    }
+  }
+  const leafNode = { type: 'cow_leaf', category, depth: 1, entries: chunk };
+  const packed = packNode(category, generation, leafNode, keyAllocator, timing, storagePort);
+  outPages.push({ key: packed.pageKey, raw: packed.raw, byteLength: packed.byteLength, checksum: packed.checksum, node: packed.node });
+  leafPointers.push({
+    keyRangeEnd: packed.keyRangeEnd,
+    pageKey: packed.pageKey,
+    checksum: packed.checksum,
+    byteLength: packed.byteLength,
+    count: packed.count,
+  });
+}
+
 /**
  * Packs sorted entries into leaf page nodes targeting <= TARGET_PAGE_BYTES (4096 bytes).
  * Uses linear estimation to avoid quadratic JSON stringification.
+ * When balancedSplit is enabled (incremental mutations), splits overflowing leaves into
+ * byte-balanced pages so subsequent inserts do not immediately re-split full leaves.
  * @param {string} category
  * @param {number} generation
  * @param {Array<{ key: string, data: any, isSegmented?: boolean, segmentKeys?: string[], totalBytes?: number, checksum?: string }>} sortedEntries
  * @param {import('./keys.mjs').MonotonicKeyAllocator} keyAllocator
  * @param {Array<{ key: string, raw: string, byteLength: number, checksum: string }>} outPages
  * @param {object} [timing]
+ * @param {object} [storagePort=null]
+ * @param {object} [options={}]
  * @returns {Array<{ keyRangeEnd: string, pageKey: string, checksum: string, byteLength: number, count: number }>}
  */
-function packEntriesIntoLeafPointers(category, generation, sortedEntries, keyAllocator, outPages, timing = null, storagePort = null) {
+function packEntriesIntoLeafPointers(category, generation, sortedEntries, keyAllocator, outPages, timing = null, storagePort = null, options = {}) {
   if (sortedEntries.length === 0) {
     const emptyLeaf = { type: 'cow_leaf', category, depth: 1, entries: [] };
     const packed = packNode(category, generation, emptyLeaf, keyAllocator, timing, storagePort);
@@ -299,9 +400,78 @@ function packEntriesIntoLeafPointers(category, generation, sortedEntries, keyAll
     }];
   }
 
+  const leafEnvelopeOverhead = 54 + jsonStringByteLength(category);
+  const balancedSplit = Boolean(options && options.balancedSplit);
+
+  if (balancedSplit && sortedEntries.length > 1) {
+    const n = sortedEntries.length;
+    const prefix = new Array(n + 1);
+    prefix[0] = 0;
+    for (let i = 0; i < n; i++) {
+      const entry = sortedEntries[i];
+      const est = typeof entry._bytes === 'number'
+        ? (entry._bytes + 1)
+        : (COW_COUNTERS.encodeCount++, utf8ByteLength(JSON.stringify(entry)) + 1);
+      prefix[i + 1] = prefix[i] + est;
+    }
+
+    if (leafEnvelopeOverhead + prefix[n] <= COW_CONSTANTS.TARGET_PAGE_BYTES) {
+      const leafPointers = [];
+      packLeafEntriesChunk(category, generation, sortedEntries, keyAllocator, outPages, timing, storagePort, leafPointers);
+      return leafPointers;
+    }
+
+    const limit = Math.max(1, COW_CONSTANTS.TARGET_PAGE_BYTES - leafEnvelopeOverhead);
+    const rightmost = new Array(n);
+    let r = 0;
+    for (let i = 0; i < n; i++) {
+      if (r < i) r = i;
+      while (r + 1 < n && (prefix[r + 2] - prefix[i]) <= limit) {
+        r++;
+      }
+      rightmost[i] = r;
+    }
+
+    const dp = new Array(n + 1);
+    dp[n] = 0;
+    for (let i = n - 1; i >= 0; i--) {
+      dp[i] = 1 + dp[rightmost[i] + 1];
+    }
+
+    const leafPointers = [];
+    let start = 0;
+    let remLeaves = dp[0];
+    while (start < n) {
+      const maxEnd = rightmost[start] + 1;
+      let bestCut = maxEnd;
+      if (remLeaves > 1) {
+        const remBytes = prefix[n] - prefix[start];
+        const target = remBytes / remLeaves;
+        let bestDiff = Infinity;
+        for (let cut = start + 1; cut <= maxEnd; cut++) {
+          if (dp[cut] <= remLeaves - 1) {
+            const chunkBytes = prefix[cut] - prefix[start];
+            const diff = Math.abs(chunkBytes - target);
+            if (diff < bestDiff) {
+              bestDiff = diff;
+              bestCut = cut;
+            }
+          }
+        }
+      } else {
+        bestCut = n;
+      }
+      const chunk = sortedEntries.slice(start, bestCut);
+      packLeafEntriesChunk(category, generation, chunk, keyAllocator, outPages, timing, storagePort, leafPointers);
+      start = bestCut;
+      remLeaves--;
+    }
+    return leafPointers;
+  }
+
   const leafPointers = [];
   let curLeafEntries = [];
-  let curEstimatedBytes = 60; // approximate overhead of leaf envelope
+  let curEstimatedBytes = leafEnvelopeOverhead;
 
   for (let i = 0; i < sortedEntries.length; i++) {
     const entry = sortedEntries[i];
@@ -310,20 +480,9 @@ function packEntriesIntoLeafPointers(category, generation, sortedEntries, keyAll
       : (COW_COUNTERS.encodeCount++, utf8ByteLength(JSON.stringify(entry)) + 1);
 
     if (curEstimatedBytes + entryEst > COW_CONSTANTS.TARGET_PAGE_BYTES && curLeafEntries.length > 0) {
-      // Test actual JSON size
-      const testLeaf = { type: 'cow_leaf', category, depth: 1, entries: curLeafEntries };
-      const packed = packNode(category, generation, testLeaf, keyAllocator, timing, storagePort);
-      outPages.push({ key: packed.pageKey, raw: packed.raw, byteLength: packed.byteLength, checksum: packed.checksum, node: packed.node });
-      leafPointers.push({
-        keyRangeEnd: packed.keyRangeEnd,
-        pageKey: packed.pageKey,
-        checksum: packed.checksum,
-        byteLength: packed.byteLength,
-        count: packed.count,
-      });
-
+      packLeafEntriesChunk(category, generation, curLeafEntries, keyAllocator, outPages, timing, storagePort, leafPointers);
       curLeafEntries = [entry];
-      curEstimatedBytes = 60 + entryEst;
+      curEstimatedBytes = leafEnvelopeOverhead + entryEst;
     } else {
       curLeafEntries.push(entry);
       curEstimatedBytes += entryEst;
@@ -331,23 +490,15 @@ function packEntriesIntoLeafPointers(category, generation, sortedEntries, keyAll
   }
 
   if (curLeafEntries.length > 0) {
-    const testLeaf = { type: 'cow_leaf', category, depth: 1, entries: curLeafEntries };
-    const packed = packNode(category, generation, testLeaf, keyAllocator, timing, storagePort);
-    outPages.push({ key: packed.pageKey, raw: packed.raw, byteLength: packed.byteLength, checksum: packed.checksum, node: packed.node });
-    leafPointers.push({
-      keyRangeEnd: packed.keyRangeEnd,
-      pageKey: packed.pageKey,
-      checksum: packed.checksum,
-      byteLength: packed.byteLength,
-      count: packed.count,
-    });
+    packLeafEntriesChunk(category, generation, curLeafEntries, keyAllocator, outPages, timing, storagePort, leafPointers);
   }
 
   return leafPointers;
 }
 
 /**
- * Builds index levels bottom-up from leaf pointers with fanout <= NODE_FANOUT (16).
+ * Builds index levels bottom-up from leaf pointers with balanced fanout <= NODE_FANOUT (16)
+ * and node bytes <= MAX_PAGE_CEILING_BYTES (16 KiB).
  * @param {string} category
  * @param {number} generation
  * @param {Array<{ keyRangeEnd: string, pageKey: string, checksum: string, byteLength: number, count: number }>} leafPointers
@@ -381,8 +532,8 @@ function buildIndexLevels(category, generation, leafPointers, keyAllocator, outP
     }
 
     const nextLevelPointers = [];
-    for (let i = 0; i < currentLevelPointers.length; i += COW_CONSTANTS.NODE_FANOUT) {
-      const childrenSlice = currentLevelPointers.slice(i, i + COW_CONSTANTS.NODE_FANOUT);
+    const groups = groupIndexChildren(category, currentDepth, currentLevelPointers);
+    for (const childrenSlice of groups) {
       const indexNode = {
         type: 'cow_index',
         category,
@@ -427,7 +578,7 @@ export function buildTreeFromEntries(category, generation, entries, keyAllocator
   const timing = options?.timing || null;
   const storagePort = options?.storagePort || null;
   for (const ent of entries) {
-    if (ent && typeof ent._bytes !== 'number') {
+    if (ent && typeof ent._bytes !== 'number' && Object.isExtensible(ent)) {
       COW_COUNTERS.encodeCount++;
       Object.defineProperty(ent, '_bytes', {
         value: utf8ByteLength(JSON.stringify(ent)),
@@ -516,9 +667,10 @@ export async function buildTreeFromEntriesChunked(
   }
 
   // 1. Pack and publish leaf pages in bounded tick-metered batches
+  const leafEnvelopeOverhead = 54 + jsonStringByteLength(category);
   const leafPointers = [];
   let curLeafEntries = [];
-  let curEstimatedBytes = 60;
+  let curEstimatedBytes = leafEnvelopeOverhead;
   const pendingLeavesToWrite = [];
 
   for (let i = 0; i < sorted.length; i++) {
@@ -548,7 +700,7 @@ export async function buildTreeFromEntriesChunked(
       }
 
       curLeafEntries = [entry];
-      curEstimatedBytes = 60 + entryEst;
+      curEstimatedBytes = leafEnvelopeOverhead + entryEst;
     } else {
       curLeafEntries.push(entry);
       curEstimatedBytes += entryEst;
@@ -660,8 +812,8 @@ export async function buildTreeFromEntriesChunked(
     const nextLevelPointers = [];
     const pendingIndexToWrite = [];
 
-    for (let i = 0; i < currentLevelPointers.length; i += COW_CONSTANTS.NODE_FANOUT) {
-      const childrenSlice = currentLevelPointers.slice(i, i + COW_CONSTANTS.NODE_FANOUT);
+    const groups = groupIndexChildren(category, currentDepth, currentLevelPointers);
+    for (const childrenSlice of groups) {
       const indexNode = {
         type: 'cow_index',
         category,
@@ -918,7 +1070,7 @@ export function applyTreeMutations(
         return [];
       }
 
-      return packEntriesIntoLeafPointers(category, generation, updatedEntries, keyAllocator, outPages, timing, storagePort);
+      return packEntriesIntoLeafPointers(category, generation, updatedEntries, keyAllocator, outPages, timing, storagePort, { balancedSplit: true });
     }
 
     if (node.type === 'cow_index') {
@@ -954,36 +1106,9 @@ export function applyTreeMutations(
         return [];
       }
 
-      if (newChildren.length <= COW_CONSTANTS.NODE_FANOUT) {
-        const indexNode = {
-          type: 'cow_index',
-          category,
-          depth: node.depth,
-          children: newChildren,
-        };
-        const packed = packNode(category, generation, indexNode, keyAllocator, timing, storagePort);
-        outPages.push({
-          key: packed.pageKey,
-          raw: packed.raw,
-          byteLength: packed.byteLength,
-          checksum: packed.checksum,
-          node: packed.node,
-        });
-        return [
-          {
-            keyRangeEnd: packed.keyRangeEnd,
-            pageKey: packed.pageKey,
-            checksum: packed.checksum,
-            byteLength: packed.byteLength,
-            count: packed.count,
-          },
-        ];
-      }
-
-      // Fanout exceeded: split index node
       const resultIndexPointers = [];
-      for (let i = 0; i < newChildren.length; i += COW_CONSTANTS.NODE_FANOUT) {
-        const slice = newChildren.slice(i, i + COW_CONSTANTS.NODE_FANOUT);
+      const groups = groupIndexChildren(category, node.depth, newChildren);
+      for (const slice of groups) {
         const indexNode = {
           type: 'cow_index',
           category,
@@ -1012,61 +1137,13 @@ export function applyTreeMutations(
     throw new Error(`STORAGE_ERROR: Unknown tree node type '${node.type}'`);
   }
 
-  const topPointers = updateSubtree(rootDesc.pageKey, rootDesc.checksum, rootDesc.depth, dirtyMutations);
+  const outPagesStartLen = outPages.length;
+  try {
+    const topPointers = updateSubtree(rootDesc.pageKey, rootDesc.checksum, rootDesc.depth, dirtyMutations);
 
-  if (topPointers.length === 0) {
-    const emptyLeaf = { type: 'cow_leaf', category, depth: 1, entries: [] };
-    const packed = packNode(category, generation, emptyLeaf, keyAllocator, timing, storagePort);
-    outPages.push({
-      key: packed.pageKey,
-      raw: packed.raw,
-      byteLength: packed.byteLength,
-      checksum: packed.checksum,
-      node: packed.node,
-    });
-    recordTreeTiming();
-    return {
-      pageKey: packed.pageKey,
-      checksum: packed.checksum,
-      byteLength: packed.byteLength,
-      count: 0,
-      depth: 1,
-    };
-  }
-
-  if (topPointers.length === 1) {
-    const ptr = topPointers[0];
-    recordTreeTiming();
-    return {
-      pageKey: ptr.pageKey,
-      checksum: ptr.checksum,
-      byteLength: ptr.byteLength,
-      count: ptr.count,
-      depth: rootDesc.depth,
-    };
-  }
-
-  // Root split: create new parent index node(s)
-  let curPointers = topPointers;
-  let curDepth = rootDesc.depth;
-
-  while (curPointers.length > 1) {
-    curDepth += 1;
-    if (curDepth > COW_CONSTANTS.MAX_TREE_DEPTH) {
-      throw new Error(
-        `STORAGE_ERROR: Tree depth exceeded ceiling (${curDepth} > ${COW_CONSTANTS.MAX_TREE_DEPTH}) for category '${category}'`
-      );
-    }
-    const nextPointers = [];
-    for (let i = 0; i < curPointers.length; i += COW_CONSTANTS.NODE_FANOUT) {
-      const slice = curPointers.slice(i, i + COW_CONSTANTS.NODE_FANOUT);
-      const indexNode = {
-        type: 'cow_index',
-        category,
-        depth: curDepth,
-        children: slice,
-      };
-      const packed = packNode(category, generation, indexNode, keyAllocator, timing, storagePort);
+    if (topPointers.length === 0) {
+      const emptyLeaf = { type: 'cow_leaf', category, depth: 1, entries: [] };
+      const packed = packNode(category, generation, emptyLeaf, keyAllocator, timing, storagePort);
       outPages.push({
         key: packed.pageKey,
         raw: packed.raw,
@@ -1074,24 +1151,109 @@ export function applyTreeMutations(
         checksum: packed.checksum,
         node: packed.node,
       });
-      nextPointers.push({
-        keyRangeEnd: packed.keyRangeEnd,
+      recordTreeTiming();
+      return {
         pageKey: packed.pageKey,
         checksum: packed.checksum,
         byteLength: packed.byteLength,
-        count: packed.count,
-      });
+        count: 0,
+        depth: 1,
+      };
     }
-    curPointers = nextPointers;
-  }
 
-  const finalRoot = curPointers[0];
-  recordTreeTiming();
-  return {
-    pageKey: finalRoot.pageKey,
-    checksum: finalRoot.checksum,
-    byteLength: finalRoot.byteLength,
-    count: finalRoot.count,
-    depth: curDepth,
-  };
+    if (topPointers.length === 1) {
+      if (rootDesc.depth > COW_CONSTANTS.MAX_TREE_DEPTH) {
+        throw new TreeDepthShapeError(
+          `Tree depth exceeded ceiling (${rootDesc.depth} > ${COW_CONSTANTS.MAX_TREE_DEPTH}) for category '${category}'`
+        );
+      }
+      const ptr = topPointers[0];
+      recordTreeTiming();
+      return {
+        pageKey: ptr.pageKey,
+        checksum: ptr.checksum,
+        byteLength: ptr.byteLength,
+        count: ptr.count,
+        depth: rootDesc.depth,
+      };
+    }
+
+    // Root split: create new balanced parent index node(s)
+    let curPointers = topPointers;
+    let curDepth = rootDesc.depth;
+
+    while (curPointers.length > 1) {
+      curDepth += 1;
+      if (curDepth > COW_CONSTANTS.MAX_TREE_DEPTH) {
+        throw new TreeDepthShapeError(
+          `Tree depth exceeded ceiling (${curDepth} > ${COW_CONSTANTS.MAX_TREE_DEPTH}) for category '${category}'`
+        );
+      }
+      const nextPointers = [];
+      const groups = groupIndexChildren(category, curDepth, curPointers);
+      for (const slice of groups) {
+        const indexNode = {
+          type: 'cow_index',
+          category,
+          depth: curDepth,
+          children: slice,
+        };
+        const packed = packNode(category, generation, indexNode, keyAllocator, timing, storagePort);
+        outPages.push({
+          key: packed.pageKey,
+          raw: packed.raw,
+          byteLength: packed.byteLength,
+          checksum: packed.checksum,
+          node: packed.node,
+        });
+        nextPointers.push({
+          keyRangeEnd: packed.keyRangeEnd,
+          pageKey: packed.pageKey,
+          checksum: packed.checksum,
+          byteLength: packed.byteLength,
+          count: packed.count,
+        });
+      }
+      curPointers = nextPointers;
+    }
+
+    const finalRoot = curPointers[0];
+    recordTreeTiming();
+    return {
+      pageKey: finalRoot.pageKey,
+      checksum: finalRoot.checksum,
+      byteLength: finalRoot.byteLength,
+      count: finalRoot.count,
+      depth: curDepth,
+    };
+  } catch (err) {
+    if (err instanceof TreeDepthShapeError) {
+      // Discard speculative path-copied pages from the failed incremental split,
+      // verify and scan only the affected category, and rebuild with the existing builder.
+      outPages.length = outPagesStartLen;
+      const verifiedEntries = scanAllEntriesInTree(storagePort, rootDesc);
+      const mergedMap = new Map();
+      for (const entry of verifiedEntries) {
+        mergedMap.set(entry.key, entry);
+      }
+      for (const [k, v] of dirtyMutations.entries()) {
+        if (v === null) {
+          mergedMap.delete(k);
+        } else {
+          mergedMap.set(k, v);
+        }
+      }
+      const rebuilt = buildTreeFromEntries(
+        category,
+        generation,
+        Array.from(mergedMap.values()),
+        keyAllocator,
+        outPages,
+        { timing, storagePort }
+      );
+      recordTreeTiming();
+      return rebuilt;
+    }
+    throw err;
+  }
 }

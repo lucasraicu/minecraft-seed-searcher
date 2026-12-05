@@ -51,3 +51,80 @@ test('component delivery yields between durable claims and announces success onl
  try{await forms(f,async()=>++actions<=2?{selection:0}:{canceled:true},async()=>({formValues:[0]}),async()=>({selection:0}));}finally{system.runTimeout=timeout;}
  assert.equal(claims,2);assert.deepEqual(claimTicks,[2,3]);assert.ok(f.player.messagesSent.some(message=>message.includes('Purchased 1 complete pack')));
 });
+
+import {world} from './mock_minecraft.js';
+import {CUSTOM_UI_KEY,FOOTER_TAG,LAYOUT_MARKERS,MARKER_PREFIX} from '../../src/gameplay/ui/menu.js';
+const assertNoCustomMarkers=(text:string)=>{
+ for(const marker of [...Object.values(LAYOUT_MARKERS),FOOTER_TAG,MARKER_PREFIX])assert.ok(!text.includes(marker),`unexpected marker in ${text}`);
+};
+test('legacy custom switch still renders five-row stock shop, preserves real lot details and page on Back',async()=>{
+ const f=fixture(7),get=world.getDynamicProperty;let step=0;
+ world.getDynamicProperty=key=>key===CUSTOM_UI_KEY?true:get(key);
+ try{
+  await forms(f,async function(){
+   step++;
+   assertNoCustomMarkers(this.titleText??'');
+   assert.ok(this.buttons.every(b=>b.text!==''&&typeof b.icon==='string'&&b.icon.startsWith('textures/')),'no empty/phantom buttons');
+   for(const b of this.buttons)assertNoCustomMarkers(b.text);
+   if(step===1){
+    assert.equal(this.titleText,'Shop · Trail Shop');
+    assert.match(this.bodyText!,/Page 1 of 2/);
+    assert.deepEqual(this.buttons.map(b=>b.text.split('\n')[0]),['Pack 0','Pack 1','Pack 2','Pack 3','Pack 4','Next page','Close']);
+    assert.equal(this.buttons[0].icon,'textures/items/arrow');
+    assert.match(this.buttons[4].text,/20 coins · 2 items in pack/);
+    return {selection:5};
+   }
+   if(step===2){
+    assert.match(this.bodyText!,/Page 2 of 2/);
+    assert.deepEqual(this.buttons.map(b=>b.text.split('\n')[0]),['Pack 5','Pack 6','Previous page','Close']);
+    return {selection:1};
+   }
+   if(step===3){
+    assert.equal(this.titleText,'Shop · Pack 6');
+    assert.match(this.bodyText!,/Pack 6/);
+    assert.match(this.bodyText!,/64 × Arrow/);
+    assert.match(this.bodyText!,/Original shield/);
+    assert.match(this.bodyText!,/Damage: 7/);
+    assert.match(this.bodyText!,/20 coins each/);
+    assert.deepEqual(this.buttons.map(b=>b.text),['Choose quantity','Back']);
+    assert.equal(this.buttons[0].icon,'textures/items/arrow');
+    return {selection:1};
+   }
+   assert.match(this.bodyText!,/Page 2 of 2/);
+   assert.deepEqual(this.buttons.map(b=>b.text.split('\n')[0]),['Pack 5','Pack 6','Previous page','Close']);
+   return {selection:3};
+  },async()=>assert.fail('Unexpected quantity'),async()=>assert.fail('Unexpected purchase'));
+  assert.equal(step,4);assert.equal(f.calls.length,0);
+ }finally{world.getDynamicProperty=get;}
+});
+
+import {PREVIEW_MARK} from '../../src/gameplay/catalog_ui.js';
+test('stock shop and listing details keep a clear customer-preview label without purchase actions',async()=>{
+ for(const custom of [true,false]){
+  const f=fixture(),get=world.getDynamicProperty,bodies:string[]=[];let step=0;
+  world.getDynamicProperty=key=>key===CUSTOM_UI_KEY?custom:get(key);
+  try{
+   await forms(f,async function(){step++;bodies.push(this.bodyText??'');
+    assertNoCustomMarkers(this.titleText??'');
+    assert.ok(this.buttons.every(b=>b.text!==''),'no phantom buttons');
+    if(step===1){
+     assert.deepEqual(this.buttons.map(b=>b.text.split('\n')[0]),['Pack 0','Close']);
+     return {selection:0};
+    }
+    assert.equal(this.titleText,'Shop · Pack 0');
+    assert.deepEqual(this.buttons.map(b=>b.text),['Back']);
+    return {canceled:true};
+   },async()=>assert.fail('Preview cannot choose quantity'),async()=>assert.fail('Preview cannot pay'),true);
+  }finally{world.getDynamicProperty=get;}
+  assert.equal(step,2);assert.equal(f.calls.length,0);
+  assert.match(bodies[0],/Customer preview · Sold by Seller/);
+  assert.match(bodies[1],new RegExp(PREVIEW_MARK));
+  assert.match(bodies[1],/64 × Arrow/);
+  assert.match(bodies[1],/Original shield/);
+  assert.match(bodies[1],/20 coins each/);
+ }
+ // A live shop (not a preview) never shows the marker.
+ const f=fixture(),get=world.getDynamicProperty;let body='';world.getDynamicProperty=key=>key===CUSTOM_UI_KEY?true:get(key);
+ try{await forms(f,async function(){body=this.bodyText??'';return {canceled:true};},async()=>({canceled:true}),async()=>({canceled:true}));}finally{world.getDynamicProperty=get;}
+ assert.doesNotMatch(body,/Customer preview/);assert.match(body,/Seller/);
+});

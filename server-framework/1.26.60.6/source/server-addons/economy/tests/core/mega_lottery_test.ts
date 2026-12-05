@@ -513,5 +513,32 @@ describe('Mega Lottery Engine ($L_{mega})', () => {
       assert.equal(ledger.T_royal, 9_860);
       assert.ok(verifyMacroInvariant(ledger));
     });
+
+    it('preserves exact ticket IDs, schedule and liabilities across 91-ticket UUID pool and CLOSED_WAITING_DRAW transition', () => {
+      const openEpoch = Date.UTC(2026, 11, 1, 18);
+      const drawEpoch = Date.UTC(2026, 11, 6, 4);
+      const schedule = computeMegaRoundSchedule(openEpoch);
+      const treasury = createInitialTreasuryState(1_000, 100);
+      let round = openMegaRound(schedule, treasury).nextRound;
+      for (let i = 1; i <= 31; i++) {
+        const accountId = `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`;
+        const count = i <= 30 ? 3 : 1;
+        round = purchaseMegaTickets(round, accountId, count, 100, openEpoch).nextRound;
+      }
+      assert.equal(round.tickets.length, 91);
+      assert.equal(round.distinctBuyerCount, 31);
+      assert.equal(round.megaRefundLiabilities, 910);
+
+      const closed = closeMegaSales(round, drawEpoch);
+      assert.equal(closed.status, 'CLOSED_WAITING_DRAW');
+      const drawn = evaluateMegaDraw(closed, drawEpoch, { pickIndex: () => 90 });
+      assert.equal(drawn.outcome, 'DRAWN');
+      assert.equal(drawn.winnerAccountId, '00000000-0000-4000-8000-000000000031');
+      assert.equal(drawn.winningTicketIndex, 90);
+      assert.equal(drawn.winningTicketId, `${schedule.roundId}-00000000-0000-4000-8000-000000000031-91`);
+      assert.deepEqual(drawn.nextRound.schedule, schedule);
+      assert.deepEqual(drawn.nextRound.tickets, round.tickets);
+      assert.equal(calculateMegaLiabilities(drawn.nextRound), 200);
+    });
   });
 });

@@ -490,6 +490,7 @@ test("listing capacity: 10 ACTIVE lots under configured 20 allows opening new li
     stallId: "stall-001",
     ownerAccountId: "acc-uuid-owner-1",
     displayName: "Steve Shop",
+    tier: 20,
     lotIds,
   });
 
@@ -549,6 +550,7 @@ test("listing capacity: 19 active lots plus old SOLD/DELISTED lots (>20 total lo
     stallId: "stall-001",
     ownerAccountId: "acc-uuid-owner-1",
     displayName: "Steve Shop",
+    tier: 20,
     lotIds,
   });
 

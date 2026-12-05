@@ -14,7 +14,7 @@ test("teller offers its services and transfers without a leaderboard action and 
     const labels = (this as any).buttons.map((b: any) => b.text.replace(/§./g, "").split("\n")[0]);
     assert.ok(labels.every((label: string) => !/rank|registry|leaderboard/i.test(label)));
     assert.equal((this as any).titleText, "Bank · Teller");
-    assert.deepEqual(labels, ["Deposit diamonds", "Withdraw diamonds", "Transfer coins", "Collect earnings", "Activate or replace card", "Server Card Services", "Recover items", "Netherite Upgrade Template", "Ready to collect", "Teams", "Land claims", "Bounties", "Close"]);
+    assert.deepEqual(labels, ["Deposit diamonds", "Withdraw diamonds", "Transfer coins", "Collect earnings", "Activate Server Card", "Server Card Services", "Recover items", "Netherite Upgrade Template", "Ready to collect", "Teams", "Land claims", "Bounties", "Rules & fees", "Close"]);
     return { canceled: true } as any;
   };
   try {

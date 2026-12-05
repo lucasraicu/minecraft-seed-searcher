@@ -3,6 +3,8 @@ import {combatEffectsFor,type EffectPlayer} from './owned_combat_effects.js';
 /** Authoritative financial streaks drive passive entitlement. Short leases renew
  * near expiry, rather than rewriting player properties every heartbeat. */
 interface CosmeticPlayer extends EffectPlayer {
+ name?:string;
+ id?:string;
  location?:{x:number;y:number;z:number};
  dimension?:{id:string;spawnParticle?(id:string,location:{x:number;y:number;z:number}):void};
 }
@@ -19,25 +21,34 @@ export class StreakPassives {
   if(powers.whiteWindTrail&&moved)emit('economy:white_wind_trail');
   if(powers.fieryAura)emit('minecraft:basic_flame_particle');
  }
- private readonly active=new WeakMap<object,boolean>();
+ private readonly previousStreak=new WeakMap<object,number>();
  update(player:EffectPlayer,streak:number,inArena:boolean,zoneKnown:boolean):void {
   if(!Number.isSafeInteger(streak)||streak<0)throw Error('Invalid passive streak');
   this.cosmetics(player,streak,!inArena&&zoneKnown);
-  const owned=combatEffectsFor(player);
+  const owned=combatEffectsFor(player),previous=this.previousStreak.get(player)??0;
   if(inArena||!zoneKnown){
    for(const effect of ['speed','night_vision','absorption','slowness'])owned.suppress(effect);
-   this.active.set(player,false);return;
+   this.previousStreak.delete(player);return;
   }
-  const entitled=streak>=5;
-  if(!entitled){
-   if(this.active.get(player)){owned.suppress('speed');owned.suppress('night_vision');}
-   this.active.set(player,false);return;
+  this.previousStreak.set(player,streak);
+  if(streak<5){
+   if(previous>=5){owned.suppress('night_vision');owned.suppress('absorption');}
+   if(previous>=5||(previous>=3&&streak<3))owned.suppress('speed');
+   return;
   }
   for(const effect of ['speed','night_vision']){
    const existing=player.getEffect(effect);
    if(existing&&(existing.amplifier>0||existing.amplifier===0&&existing.duration>40))continue;
-   owned.apply(effect,200,0);
+   try{
+    owned.apply(effect,200,0);
+    const observed=player.getEffect(effect);
+    if(!observed||observed.amplifier!==0||observed.duration<199)throw Error('Passive effect write not observed');
+    console.log(`[STREAK_POWERS] ${JSON.stringify({player:(player as CosmeticPlayer).name??(player as CosmeticPlayer).id,streak,
+      applied:[{id:effect,amplifier:observed.amplifier,duration:observed.duration}]})}`);
+   }catch(error){
+    console.warn(`[STREAK_POWERS] ${JSON.stringify({player:(player as CosmeticPlayer).name??(player as CosmeticPlayer).id,streak,effect,error:String(error)})}`);
+    throw error;
+   }
   }
-  this.active.set(player,true);
  }
 }

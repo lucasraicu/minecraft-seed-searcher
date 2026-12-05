@@ -1,8 +1,21 @@
 // source/reviews/competitive-survival-2026-10-28/placeable_cache_service.ts
-import { world as world4, system as system5, Direction } from "@minecraft/server";
+import { world as world5, system as system6, Direction, PlayerPermissionLevel, ItemStack as ItemStack2 } from "@minecraft/server";
+
+// source/server-addons/economy/src/runtime/map_surveyor_identity.ts
+import { system, world } from "@minecraft/server";
+var SURVEYOR_NAME = "TownMapSurveyor";
+function marker(player) {
+  return "economy:map_surveyor:" + player.id;
+}
+function isMapSurveyor(player) {
+  return player.name === SURVEYOR_NAME && player.hasTag(marker(player));
+}
+function gameplayPlayers() {
+  return world.getAllPlayers().filter((player) => !isMapSurveyor(player));
+}
 
 // source/server-addons/economy/src/runtime/hud_notice.ts
-import { system } from "@minecraft/server";
+import { system as system2 } from "@minecraft/server";
 var HUD_PRIORITY_RANK = { direction: 1, event: 2, critical: 3 };
 var ECONOMY_HUD_SOURCE = "economy";
 var MAX_NOTICE_TICKS = 100;
@@ -10,7 +23,7 @@ var leases = /* @__PURE__ */ new Map();
 function current(id2) {
   const lease = leases.get(id2);
   if (!lease) return void 0;
-  if (lease.until <= system.currentTick) {
+  if (lease.until <= system2.currentTick) {
     leases.delete(id2);
     return void 0;
   }
@@ -22,7 +35,7 @@ function canTakeHud(id2, priority) {
 }
 function announce(message) {
   try {
-    if (typeof system.sendScriptEvent === "function") system.sendScriptEvent("economy:hud_notice", JSON.stringify(message));
+    if (typeof system2.sendScriptEvent === "function") system2.sendScriptEvent("economy:hud_notice", JSON.stringify(message));
   } catch {
   }
 }
@@ -30,13 +43,13 @@ function showScreenNotice(player, text, ticks = 80, opts = {}) {
   if (!player.isValid) return false;
   const priority = opts.priority ?? "event";
   if (!canTakeHud(player.id, priority)) return false;
-  const token = {}, until = system.currentTick + ticks;
+  const token = {}, until = system2.currentTick + ticks;
   leases.set(player.id, { until, priority, source: ECONOMY_HUD_SOURCE, token });
   announce({ player: player.id, ticks: Math.min(ticks, MAX_NOTICE_TICKS), priority, source: ECONOMY_HUD_SOURCE });
   const refresh = () => {
     const lease = leases.get(player.id);
     if (lease?.token !== token) return;
-    if (!player.isValid || system.currentTick >= until) {
+    if (!player.isValid || system2.currentTick >= until) {
       leases.delete(player.id);
       return;
     }
@@ -46,7 +59,7 @@ function showScreenNotice(player, text, ticks = 80, opts = {}) {
       leases.delete(player.id);
       return;
     }
-    system.runTimeout(refresh, 20);
+    system2.runTimeout(refresh, 20);
   };
   refresh();
   return true;
@@ -56,19 +69,20 @@ function writeHudOnce(player, text, opts = {}) {
   const priority = opts.priority ?? "event", ticks = Math.max(1, Math.min(opts.ticks ?? 40, MAX_NOTICE_TICKS));
   if (typeof player.id === "string") {
     if (!canTakeHud(player.id, priority)) return false;
-    leases.set(player.id, { until: system.currentTick + ticks, priority, source: ECONOMY_HUD_SOURCE });
+    leases.set(player.id, { until: system2.currentTick + ticks, priority, source: ECONOMY_HUD_SOURCE, ...opts.token ? { token: opts.token } : {} });
     announce({ player: player.id, ticks, priority, source: ECONOMY_HUD_SOURCE });
   }
   try {
     player.onScreenDisplay.setActionBar(text);
     return true;
   } catch {
+    if (typeof player.id === "string" && (!opts.token || leases.get(player.id)?.token === opts.token)) leases.delete(player.id);
     return false;
   }
 }
 
 // source/server-addons/economy/src/runtime/team_base_bridge.ts
-import { system as system2, world } from "@minecraft/server";
+import { system as system3, world as world2 } from "@minecraft/server";
 
 // source/server-addons/economy/src/core/team_bases.ts
 function teamNumber(id2) {
@@ -354,14 +368,21 @@ var VALID_PLAYER_CONTRIBUTION_AMOUNTS = Object.freeze([10, 20, 30, 40, 50]);
 var CANCELLATION_LOCK_DURATION_MS = 4 * 60 * 60 * 1e3;
 
 // source/server-addons/economy/src/core/competitive_policy.ts
-var LEGACY = Object.freeze({ version: 1, reserveCoins: 250, civicHunterCoins: 50, civicSurvivalCoins: 50, ascensionCoins: 200 });
-var COMPETITIVE = Object.freeze({ version: 2, reserveCoins: 150, civicHunterCoins: 25, civicSurvivalCoins: 50, ascensionCoins: 100 });
+var CURRENT_COMPETITIVE_TERMS = 3;
+var LEGACY = Object.freeze({ version: 1, reserveCoins: 250, civicHunterCoins: 50, civicSurvivalCoins: 50, survivalTopUpCoins: 0, ascensionCoins: 200 });
+var COMPETITIVE = Object.freeze({ version: 2, reserveCoins: 150, civicHunterCoins: 25, civicSurvivalCoins: 50, survivalTopUpCoins: 25, ascensionCoins: 100 });
+var FUNDED_COMPETITIVE = Object.freeze({
+  ...COMPETITIVE,
+  version: CURRENT_COMPETITIVE_TERMS,
+  ascensionCoins: 200,
+  reserveCoins: 200 + COMPETITIVE.civicHunterCoins + COMPETITIVE.survivalTopUpCoins
+});
 var at = (key2, hour, minute) => {
   const d = parseDateKey(key2);
   return chicagoCivilToUtcEpoch(d.year, d.month, d.day, hour, minute).epochMs;
 };
 function eveningWindow(now2) {
-  const civil = utcEpochToChicagoCivil(now2), warningAt = at(civil.dateKey, 21, 45), invitationAt = at(civil.dateKey, 21, 55), cutoffAt = at(civil.dateKey, 22, 0);
+  const civil = utcEpochToChicagoCivil(now2), warningAt = at(civil.dateKey, 21, 45), invitationAt = warningAt, cutoffAt = at(civil.dateKey, 22, 0);
   const saturday = new Date(Date.UTC(civil.year, civil.month - 1, civil.day)).getUTCDay() === 6;
   return {
     dateKey: civil.dateKey,
@@ -422,16 +443,27 @@ function id(value) {
 function timestamp(value) {
   if (!Number.isSafeInteger(value) || value < 0 || !Number.isSafeInteger(value + DAY)) throw Error("Invalid team time");
 }
-function display(value, max) {
+function display(value, max, optional = false) {
+  if (typeof value !== "string" || /[\u0000-\u001f\u007f§\r\n]/.test(value)) {
+    throw Error(optional ? "Invalid team tag: enter up to 6 characters without formatting or line breaks, or leave blank." : "Invalid team name: enter 1\u201332 characters without formatting or line breaks.");
+  }
   const clean = value.trim();
-  if (!clean || clean.length > max || /[\u0000-\u001f\u007f§\r\n]/.test(clean)) throw Error("Invalid team name or tag");
+  if (!optional && !clean || clean.length > max) {
+    throw Error(optional ? "Invalid team tag: enter up to 6 characters without formatting or line breaks, or leave blank." : "Invalid team name: enter 1\u201332 characters without formatting or line breaks.");
+  }
   return clean;
+}
+function validateTeamName(value) {
+  return display(value, 32);
+}
+function validateTeamTag(value) {
+  return display(value, 6, true);
 }
 function validateTeam(value) {
   if (!value || value.version !== 1) throw Error("Invalid team version");
   id(value.id);
   timestamp(value.createdAt);
-  if (display(value.name, 32) !== value.name || display(value.tag, 6) !== value.tag || !Number.isSafeInteger(value.revision) || value.revision < 1 || !Array.isArray(value.members) || value.members.length > 4 || !Array.isArray(value.applications) || value.applications.length > 64 || new Set(value.applications).size !== value.applications.length || new Set(value.members.map((m) => m.accountId)).size !== value.members.length) throw Error("Invalid team roster");
+  if (validateTeamName(value.name) !== value.name || validateTeamTag(value.tag) !== value.tag || !Number.isSafeInteger(value.revision) || value.revision < 1 || !Array.isArray(value.members) || value.members.length > 4 || !Array.isArray(value.applications) || value.applications.length > 64 || new Set(value.applications).size !== value.applications.length || new Set(value.members.map((m) => m.accountId)).size !== value.members.length) throw Error("Invalid team roster");
   for (const member of value.members) {
     id(member.accountId);
     timestamp(member.joinedAt);
@@ -488,15 +520,55 @@ function saveTeam(draft, team) {
   team.revision++;
   draft.state(recordKey(team.id), validateTeam(team));
 }
-function teamRosterLocked(now2) {
+function weekCutoffAt(weekKey) {
+  const date = parseDateKey(weekKey);
+  return competitionWeek(chicagoCivilToUtcEpoch(date.year, date.month, date.day, 0, 0).epochMs).cutoffAt;
+}
+function rosterLockReason(read3, now2) {
   timestamp(now2);
-  return eveningWindow(now2).rosterLocked;
+  const window = eveningWindow(now2);
+  const launch = read3("competition:launch");
+  if (!launch || now2 < launch.firstWeekStartAt) {
+    return window.rosterLocked ? "Team roster is locked Saturday 21:45\u2013midnight Chicago" : void 0;
+  }
+  const evening = read3("evening:state");
+  if (evening?.activeWeek && now2 >= weekCutoffAt(evening.activeWeek)) {
+    return "Team roster remains locked until the Saturday standings freeze is durably verified";
+  }
+  const latest = read3("competition:latest");
+  const latestResult = latest ? read3(`competition:result:${latest.weekKey}`) : void 0;
+  if (latest && (!latestResult || latestResult.status !== "FROZEN")) {
+    return "Team roster remains locked because the last Saturday standings freeze is unverified";
+  }
+  const held = read3("competition:held");
+  if (held?.weekKeys?.some((weekKey) => {
+    const res = read3(`competition:result:${weekKey}`);
+    return !res || res.status !== "FROZEN";
+  })) {
+    return "Team roster remains locked because a prior Saturday standings freeze is unverified";
+  }
+  if (window.saturday && now2 >= window.warningAt) {
+    if (now2 < window.cutoffAt) {
+      return "Team roster is locked Saturday 21:45 until the Saturday standings freeze is verified";
+    }
+    const week = competitionWeek(now2);
+    if (!latestResult || latestResult.weekKey !== week.weekKey || latestResult.status !== "FROZEN") {
+      return "Team roster remains locked until the Saturday standings freeze is durably verified";
+    }
+  }
+  return void 0;
 }
 var TeamService = class {
   constructor(gateway, canChange, bases) {
     this.gateway = gateway;
     this.canChange = canChange;
     this.bases = bases;
+  }
+  isRosterLocked(now2) {
+    return rosterLockReason((key2) => this.gateway.read(key2), now2) !== void 0;
+  }
+  rosterLockMessage(now2) {
+    return rosterLockReason((key2) => this.gateway.read(key2), now2);
   }
   team(teamId) {
     id(teamId);
@@ -608,8 +680,9 @@ var TeamService = class {
     if (!team) throw Error("You are not in a team");
     return { teamId: team.id, revision: team.revision, warning: "Leaving ends your access to the team bases and starts a 24-hour team-switch cooldown. You and your former teammates cannot earn kill credit from each other for 24 hours. Earned team points stay with the team." };
   }
-  changeAllowed(accounts, now2) {
-    if (teamRosterLocked(now2)) throw Error("Team roster is locked Saturday 21:45\u2013midnight Chicago");
+  changeAllowed(draft, accounts, now2) {
+    const locked = rosterLockReason((key2) => draft.data(key2), now2);
+    if (locked) throw Error(locked);
     for (const account2 of accounts) if (!this.canChange(account2)) throw Error("Finish combat, arena participation or conflicting hunts before changing teams");
   }
   transact(actor, sequence, now2, body, transition) {
@@ -627,15 +700,15 @@ var TeamService = class {
     }
   }
   create(actor, name, tag, sequence, now2, baseIds = []) {
-    name = display(name, 32);
-    tag = display(tag, 6);
+    name = validateTeamName(name);
+    tag = validateTeamTag(tag);
     return this.transact(actor, sequence, now2, { action: "create", name, tag, baseIds }, (draft) => {
-      this.changeAllowed([actor], now2);
+      this.changeAllowed(draft, [actor], now2);
       const m = draftMembership(draft, actor);
       this.joinAllowed(m, now2);
       const directory = draft.data("team:directory") ?? { nextId: 1 };
       if (!Number.isSafeInteger(directory.nextId) || directory.nextId < 1 || !Number.isSafeInteger(directory.nextId + 1)) throw Error("Invalid team directory");
-      if (this.list().some((t) => t.name.toLowerCase() === name.toLowerCase() || t.tag.toLowerCase() === tag.toLowerCase())) throw Error("Team name or tag already used");
+      if (this.list().some((t) => t.name.toLowerCase() === name.toLowerCase() || tag !== "" && t.tag.toLowerCase() === tag.toLowerCase())) throw Error("Team name or tag already used");
       const teamId = `team_${directory.nextId++}`;
       if (draft.hold(recordKey(teamId))) throw Error("Team identity already exists");
       const team = { version: 1, id: teamId, name, tag, revision: 1, createdAt: now2, members: [{ accountId: actor, role: "OWNER", joinedAt: now2 }], applications: [] };
@@ -731,7 +804,7 @@ var TeamService = class {
     if (m.lastLeftAt !== void 0 && now2 < m.lastLeftAt + DAY) throw Error("Wait 24 hours after leaving before joining another team");
   }
   addMember(draft, team, m, now2, baseIds) {
-    this.changeAllowed([m.accountId, ...team.members.map((x) => x.accountId)], now2);
+    this.changeAllowed(draft, [m.accountId, ...team.members.map((x) => x.accountId)], now2);
     this.joinAllowed(m, now2);
     if (team.disbandedAt !== void 0 || team.members.length >= 4) throw Error("Team is closed or full");
     if (this.bases) beginBaseGrace(this.bases, draft, team, m.accountId, baseIds, now2);
@@ -780,7 +853,7 @@ var TeamService = class {
       if (!prior || !next || prior === next || team.revision !== revision) throw Error("Roster changed. Review the current team.");
       if (!options.authorizeOperator && (actor !== target2 || options.ownerOnline(prior.accountId) || successor(team, draft.data(activityKey(teamId)), now2) !== target2))
         throw Error("Leadership is unavailable. The owner must be away for 14 days and the senior eligible teammate must claim.");
-      this.changeAllowed(team.members.map((m) => m.accountId), now2);
+      this.changeAllowed(draft, team.members.map((m) => m.accountId), now2);
       prior.role = "OFFICER";
       next.role = "OWNER";
       saveTeam(draft, team);
@@ -800,7 +873,7 @@ var TeamService = class {
     return this.transact(actor, sequence, now2, { action: "role", target: target2, role, expectedRevision }, (draft) => {
       const team = this.actorTeam(draft, actor);
       if (this.officer(team, actor) !== "OWNER") throw Error("Team owner permission required");
-      this.changeAllowed(team.members.map((m) => m.accountId), now2);
+      this.changeAllowed(draft, team.members.map((m) => m.accountId), now2);
       if (team.revision !== expectedRevision) throw Error("Team roster changed; reopen management");
       const member = team.members.find((m) => m.accountId === target2);
       if (!member || target2 === actor) throw Error("Choose another current member");
@@ -826,7 +899,7 @@ var TeamService = class {
       const team = this.actorTeam(draft, actor), member = team.members.find((m) => m.accountId === target2);
       if (!confirmed) throw Error("Confirm the team-departure warning first");
       if (!member || team.revision !== expectedRevision) throw Error("Team roster changed; review departure again");
-      this.changeAllowed(team.members.map((m) => m.accountId), now2);
+      this.changeAllowed(draft, team.members.map((m) => m.accountId), now2);
       if (actor !== target2) {
         const role = this.officer(team, actor);
         if (member.role === "OWNER" || role === "OFFICER" && member.role !== "MEMBER") throw Error("Cannot remove that team role");
@@ -887,15 +960,28 @@ var HUNTING_CACHE_ITEMS = Object.freeze([
 ].map((item2) => Object.freeze(item2)));
 var HUNTING_CACHE_CATALOG = JSON.stringify({ version: 1, source: "SERVER_WEEKLY_PRIZE", items: HUNTING_CACHE_ITEMS, potionDurationTicks: 3600 });
 function cacheChestContents(size) {
+  return teamChestContents(size, 3);
+}
+function teamChestContents(size, version) {
   if (!Number.isInteger(size) || size < 1 || size > 4) throw Error("Invalid winning team size");
   const contents = [];
-  for (const [id2, perPlayer, stack] of [["arrow", 32, 64], ["cooked_beef", 32, 64], ["web", 8, 64], ["golden_apple", 2, 64], ["shield", 1, 1]]) {
+  const portions = version === 2 ? 32 : 64;
+  for (const [id2, perPlayer, stack] of [["arrow", portions, 64], ["cooked_beef", portions, 64], ["web", portions / 4, 64], ["golden_apple", 2, 64], ["shield", 1, 1]]) {
     for (let count2 = perPlayer * size; count2 > 0; count2 -= stack) contents.push({ typeId: "minecraft:" + id2, amount: Math.min(stack, count2) });
   }
-  for (const potion of ["Swiftness", "FireResistance"]) for (let i = 0; i < size; i++) contents.push({ typeId: "minecraft:potion", amount: 1, potion });
+  const potions = version === 2 ? ["Swiftness", "FireResistance"] : ["Regeneration", "Swiftness", "FireResistance"];
+  for (const potion of potions) for (let i = 0; i < size; i++) contents.push({ typeId: "minecraft:potion", amount: 1, potion });
   return contents;
 }
-var chestCatalog = (size) => JSON.stringify({ version: 2, items: cacheChestContents(size), potionDurationTicks: 3600 });
+var chestCatalog = (size, version) => version === 2 ? JSON.stringify({ version, items: teamChestContents(size, version), potionDurationTicks: 3600 }) : JSON.stringify({ version, items: teamChestContents(size, version) });
+function awardedCacheChestContents(record) {
+  if (record.format === "TEAM_CHEST") {
+    for (const version of [2, 3]) {
+      if (record.catalog === chestCatalog(record.members.length, version)) return teamChestContents(record.members.length, version);
+    }
+  }
+  throw Error("Invalid saved team-chest catalog");
+}
 var PAGE = 16;
 var index = (owner) => `competition:cache_inbox:${owner}`;
 var pageKey = (owner, page) => `${index(owner)}:${page}`;
@@ -913,7 +999,7 @@ function validate(record, id2) {
   account(record.leader);
   account(record.recipient);
   time(record.createdAt);
-  if (record.version !== 1 || record.id !== id2 || id2 !== cacheId(record.weekKey, record.teamId) || record.format !== void 0 && record.format !== "TEAM_CHEST" || record.catalog !== (record.format === "TEAM_CHEST" ? chestCatalog(record.members.length) : HUNTING_CACHE_CATALOG) || typeof record.teamName !== "string" || !record.teamName || record.teamName.length > 32 || !Number.isSafeInteger(record.revision) || record.revision < 1 || !Array.isArray(record.members) || record.members.length < 1 || record.members.length > 4 || new Set(record.members).size !== record.members.length || !record.members.includes(record.leader) || !record.format && !record.members.includes(record.recipient) || !Array.isArray(record.indexedRecipients) || record.indexedRecipients.length > 4 || new Set(record.indexedRecipients).size !== record.indexedRecipients.length || !record.format && !record.indexedRecipients.includes(record.recipient) || record.indexedRecipients.some((id3) => !record.members.includes(id3)) || !(record.format ? ["PENDING", "INTENT", "HELD", "COLLECTED", "PLACING", "DELIVERED"] : ["PENDING", "INTENT", "HELD", "DELIVERED"]).includes(record.status)) throw Error("Invalid hunting cache entitlement");
+  if (record.version !== 1 || record.id !== id2 || id2 !== cacheId(record.weekKey, record.teamId) || record.format !== void 0 && record.format !== "TEAM_CHEST" || !record.format && record.catalog !== HUNTING_CACHE_CATALOG || typeof record.teamName !== "string" || !record.teamName || record.teamName.length > 32 || !Number.isSafeInteger(record.revision) || record.revision < 1 || !Array.isArray(record.members) || record.members.length < 1 || record.members.length > 4 || new Set(record.members).size !== record.members.length || !record.members.includes(record.leader) || !record.format && !record.members.includes(record.recipient) || !Array.isArray(record.indexedRecipients) || record.indexedRecipients.length > 4 || new Set(record.indexedRecipients).size !== record.indexedRecipients.length || !record.format && !record.indexedRecipients.includes(record.recipient) || record.indexedRecipients.some((id3) => !record.members.includes(id3)) || !(record.format ? ["PENDING", "INTENT", "HELD", "COLLECTED", "PLACING", "DELIVERED"] : ["PENDING", "INTENT", "HELD", "DELIVERED"]).includes(record.status)) throw Error("Invalid hunting cache entitlement");
   record.members.forEach(account);
   if (record.placement) {
     const t = record.placement.target;
@@ -931,6 +1017,18 @@ function validate(record, id2) {
     time(record.assignment.at);
     if (typeof record.assignment.reason !== "string" || !record.assignment.reason || record.assignment.reason.length > 200) throw Error("Invalid operator cache reassignment evidence");
   }
+  if (record.custodyRecovery !== void 0) {
+    const r = record.custodyRecovery;
+    if (!r || record.format !== "TEAM_CHEST" || !["INTENT", "REMOVED", "DONE", "HELD"].includes(r.phase) || typeof r.reason !== "string" || !r.reason || r.reason.length > 200 || r.from === r.to) throw Error("Invalid cache custody recovery evidence");
+    account(r.operator);
+    account(r.from);
+    account(r.to);
+    time(r.at);
+    if (r.proven !== void 0 && r.proven !== "LOCKED" && r.proven !== "LEGACY") throw Error("Invalid cache custody recovery evidence");
+    if (r.phase === "DONE" && record.recipient !== r.to) throw Error("Invalid cache custody recovery evidence");
+    if (r.phase !== "DONE" && !["COLLECTED"].includes(record.status)) throw Error("Cache custody recovery requires an unplaced token");
+  }
+  if (record.format === "TEAM_CHEST") awardedCacheChestContents(record);
   return record;
 }
 function count(value) {
@@ -1056,6 +1154,8 @@ var WeeklyHuntingCaches = class {
   place(actor, id2, target2, now2, port2) {
     const record = this.record(id2);
     if (!record.format || !["COLLECTED", "PLACING"].includes(record.status)) throw Error("This Hunting Cache has already been used or is unavailable");
+    const recovering = (r) => !!r.custodyRecovery && r.custodyRecovery.phase !== "DONE";
+    if (recovering(record)) throw Error("This Hunting Cache is being returned to its team by staff");
     const issuer = "cache_place:" + id2, same2 = (a, b) => a.dimension === b.dimension && a.x === b.x && a.y === b.y && a.z === b.z;
     const checkMember = (draft) => {
       if (!draftTeam(draft, record.teamId).members.some((m) => m.accountId === actor)) throw Error("Only a member of the winning team can use this item");
@@ -1073,7 +1173,7 @@ var WeeklyHuntingCaches = class {
     port2.guard();
     if (record.status === "COLLECTED") {
       step("begin", (saved) => {
-        if (saved.status !== "COLLECTED") throw Error("Another cache placement started");
+        if (saved.status !== "COLLECTED" || recovering(saved)) throw Error("Another cache placement started");
         saved.status = "PLACING";
         saved.placement = { owner: actor, target: { ...target2 } };
       });
@@ -1090,6 +1190,94 @@ var WeeklyHuntingCaches = class {
       saved.deliveredAt = now2;
     });
     port2.consume();
+  }
+  /**
+   * Staff return of an unplaced, locked token held by someone who is no longer on the winning team. Proven custody
+   * (the exact token in the holder's inventory) is required to start. Each native step is durable before the next:
+   * INTENT, then REMOVED after readback shows the token gone, then DONE after the receiver holds the one replacement.
+   * A completed recovery can never run again; an ambiguous native write is HELD for review rather than retried.
+   */
+  recoverCustody(operatorId, id2, input, port2) {
+    const { from, to, now: now2 } = input, reason = String(input.reason ?? "").trim();
+    time(now2);
+    account(operatorId);
+    account(from);
+    account(to);
+    input.assertAuthorized();
+    if (!reason || reason.length > 200) throw Error("Record a short operator recovery reason");
+    const teams = new TeamService(this.gateway, () => false), current2 = this.record(id2);
+    if (!current2.format || current2.status !== "COLLECTED") throw Error("Only an unplaced team cache token can be recovered");
+    const prior = current2.custodyRecovery;
+    if (prior?.phase === "DONE") throw Error("This cache token was already recovered once; inspect its saved recovery receipt");
+    if (prior?.phase === "HELD") throw Error("This cache recovery is held for staff review; its last token change could not be verified, so check both inventories. Nothing is retried automatically");
+    if (prior && (prior.from !== from || prior.to !== to)) throw Error("Finish the saved recovery for its original holder and receiver first");
+    const issuer = "cache_custody:" + id2;
+    const eligible = () => {
+      input.assertAuthorized();
+      const saved = this.record(id2), team = teams.team(saved.teamId);
+      if (!team) throw Error("The winning team no longer exists; an operator must review this award");
+      if (team.members.some((m) => m.accountId === from)) throw Error("The holder is still on the winning team; they can place the cache themselves");
+      if (!team.members.some((m) => m.accountId === to)) throw Error("The receiver must be a current member of the original winning team");
+      return saved;
+    };
+    const step = (phase2, check, proven) => this.gateway.transact({ issuer, sequence: this.gateway.nextSequence(issuer), body: { operatorId, from, to, phase: phase2 }, now: now2 }, (draft) => {
+      input.assertAuthorized();
+      const saved = validate(draft.data(id2), id2);
+      check(saved);
+      const team = draftTeam(draft, saved.teamId);
+      if (team.members.some((m) => m.accountId === from)) throw Error("The holder is still on the winning team; they can place the cache themselves");
+      if (phase2 !== "HELD" && !team.members.some((m) => m.accountId === to)) throw Error("The receiver must be a current member of the original winning team");
+      const kept = proven ?? saved.custodyRecovery?.proven;
+      saved.custodyRecovery = { operator: operatorId, reason, at: now2, from, to, phase: phase2, ...kept ? { proven: kept } : {} };
+      if (phase2 === "DONE") saved.recipient = to;
+      saved.revision++;
+      draft.state(id2, validate(saved, id2));
+      return { phase: phase2 };
+    });
+    let phase = prior?.phase;
+    if (!phase) {
+      eligible();
+      const custody = port2.custody();
+      if (custody.state !== "PRESENT") throw Error("The holder does not have this exact cache token; custody is not proven");
+      step("INTENT", (saved) => {
+        if (saved.status !== "COLLECTED" || saved.custodyRecovery) throw Error("Cache changed; reopen recovery");
+      }, custody.form);
+      phase = "INTENT";
+    }
+    if (phase === "INTENT") {
+      const saved = eligible(), custody = port2.custody();
+      let removed;
+      if (custody.state === "UNKNOWN") throw Error("The holder must be online with a readable inventory holding exactly the cache token; nothing was changed");
+      if (custody.state === "PRESENT") {
+        eligible();
+        removed = port2.remove();
+      } else {
+        removed = saved.custodyRecovery?.proven === "LOCKED" && !port2.elsewhere() ? "REMOVED" : "AMBIGUOUS";
+      }
+      if (removed === "NOT_REMOVED") throw Error("The token could not be removed; nothing was changed. Retry with the holder online");
+      const next = removed === "REMOVED" ? "REMOVED" : "HELD";
+      step(next, (current3) => {
+        if (current3.custodyRecovery?.phase !== "INTENT") throw Error("Cache recovery changed");
+      });
+      if (next === "HELD") return "HELD";
+      phase = "REMOVED";
+    }
+    if (phase === "REMOVED") {
+      eligible();
+      let delivered;
+      if (port2.receiverHolds()) delivered = "DELIVERED";
+      else {
+        eligible();
+        delivered = port2.deliver();
+      }
+      if (delivered === "NOT_DELIVERED") return "REMOVED";
+      const next = delivered === "DELIVERED" ? "DONE" : "HELD";
+      step(next, (current3) => {
+        if (current3.custodyRecovery?.phase !== "REMOVED") throw Error("Cache recovery changed");
+      });
+      return next;
+    }
+    return phase;
   }
   /** Native read-only observation of every saved destination; no observation
    * may create, repair, replace or redeliver any missing part of the prize. */
@@ -1114,7 +1302,7 @@ var WeeklyHuntingCaches = class {
 };
 
 // source/server-addons/economy/src/runtime/weekly_cache.ts
-import { ItemStack, Potions } from "@minecraft/server";
+import { ItemStack, ItemLockMode, Potions } from "@minecraft/server";
 
 // source/server-addons/economy/src/core/market_listing.ts
 var MAX_PACK_COMPONENTS = 6;
@@ -2173,7 +2361,7 @@ function loadVerifiedPage(storagePort, pageKey2, expectedChecksum, expectedDepth
   }
   if (parsed && parsed.type === "cow_leaf" && Array.isArray(parsed.entries)) {
     for (const ent of parsed.entries) {
-      if (ent && typeof ent._bytes !== "number") {
+      if (ent && typeof ent._bytes !== "number" && Object.isExtensible(ent)) {
         COW_COUNTERS.encodeCount++;
         Object.defineProperty(ent, "_bytes", {
           value: utf8ByteLength(JSON.stringify(ent)),
@@ -2270,7 +2458,94 @@ function packNode(category, generation, node, keyAllocator, timing = null, stora
   deepFreeze(node);
   return { pageKey: pageKey2, raw, byteLength, checksum, count: count2, keyRangeEnd, node };
 }
-function packEntriesIntoLeafPointers(category, generation, sortedEntries, keyAllocator, outPages, timing = null, storagePort = null) {
+var TreeDepthShapeError = class extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "TreeDepthShapeError";
+  }
+};
+var JSON_ESCAPE_RE = /["\\\x00-\x1f\uD800-\uDFFF]/;
+function jsonStringByteLength(str) {
+  if (typeof str !== "string") return 0;
+  return JSON_ESCAPE_RE.test(str) ? utf8ByteLength(JSON.stringify(str)) : utf8ByteLength(str) + 2;
+}
+function splitBalanced(items, maxPerGroup) {
+  const n = items.length;
+  if (n <= maxPerGroup) return [items];
+  const groupCount = Math.ceil(n / maxPerGroup);
+  const baseSize = Math.floor(n / groupCount);
+  const extra = n % groupCount;
+  const groups = [];
+  let offset = 0;
+  for (let g = 0; g < groupCount; g++) {
+    const size = baseSize + (g < extra ? 1 : 0);
+    groups.push(items.slice(offset, offset + size));
+    offset += size;
+  }
+  return groups;
+}
+function estimateIndexPointerBytes(ptr) {
+  const kLen = jsonStringByteLength(ptr.keyRangeEnd);
+  const pLen = typeof ptr.pageKey === "string" ? ptr.pageKey.length : 0;
+  const cLen = typeof ptr.checksum === "string" ? ptr.checksum.length : 0;
+  return kLen + pLen + cLen + 80;
+}
+function splitIndexGroupByBytes(category, depth, group, outGroups) {
+  if (group.length <= 1) {
+    outGroups.push(group);
+    return;
+  }
+  let est = 68 + jsonStringByteLength(category);
+  for (let i = 0; i < group.length; i++) {
+    est += estimateIndexPointerBytes(group[i]);
+  }
+  if (est > COW_CONSTANTS.MAX_PAGE_CEILING_BYTES - 2048) {
+    const actual = utf8ByteLength(JSON.stringify({ type: "cow_index", category, depth, children: group }));
+    if (actual > COW_CONSTANTS.MAX_PAGE_CEILING_BYTES) {
+      const mid = Math.ceil(group.length / 2);
+      splitIndexGroupByBytes(category, depth, group.slice(0, mid), outGroups);
+      splitIndexGroupByBytes(category, depth, group.slice(mid), outGroups);
+      return;
+    }
+  }
+  outGroups.push(group);
+}
+function groupIndexChildren(category, depth, pointers) {
+  const fanoutGroups = splitBalanced(pointers, COW_CONSTANTS.NODE_FANOUT);
+  const outGroups = [];
+  for (const g of fanoutGroups) {
+    splitIndexGroupByBytes(category, depth, g, outGroups);
+  }
+  return outGroups;
+}
+function packLeafEntriesChunk(category, generation, chunk, keyAllocator, outPages, timing, storagePort, leafPointers) {
+  let est = 54 + jsonStringByteLength(category);
+  for (let i = 0; i < chunk.length; i++) {
+    const entry = chunk[i];
+    est += typeof entry._bytes === "number" ? entry._bytes + 1 : utf8ByteLength(JSON.stringify(entry)) + 1;
+  }
+  if (chunk.length > 1 && est > COW_CONSTANTS.MAX_PAGE_CEILING_BYTES - 1024) {
+    const testLeaf = { type: "cow_leaf", category, depth: 1, entries: chunk };
+    const actual = utf8ByteLength(JSON.stringify(testLeaf));
+    if (actual > COW_CONSTANTS.MAX_PAGE_CEILING_BYTES) {
+      const mid = Math.ceil(chunk.length / 2);
+      packLeafEntriesChunk(category, generation, chunk.slice(0, mid), keyAllocator, outPages, timing, storagePort, leafPointers);
+      packLeafEntriesChunk(category, generation, chunk.slice(mid), keyAllocator, outPages, timing, storagePort, leafPointers);
+      return;
+    }
+  }
+  const leafNode = { type: "cow_leaf", category, depth: 1, entries: chunk };
+  const packed = packNode(category, generation, leafNode, keyAllocator, timing, storagePort);
+  outPages.push({ key: packed.pageKey, raw: packed.raw, byteLength: packed.byteLength, checksum: packed.checksum, node: packed.node });
+  leafPointers.push({
+    keyRangeEnd: packed.keyRangeEnd,
+    pageKey: packed.pageKey,
+    checksum: packed.checksum,
+    byteLength: packed.byteLength,
+    count: packed.count
+  });
+}
+function packEntriesIntoLeafPointers(category, generation, sortedEntries, keyAllocator, outPages, timing = null, storagePort = null, options = {}) {
   if (sortedEntries.length === 0) {
     const emptyLeaf = { type: "cow_leaf", category, depth: 1, entries: [] };
     const packed = packNode(category, generation, emptyLeaf, keyAllocator, timing, storagePort);
@@ -2283,41 +2558,84 @@ function packEntriesIntoLeafPointers(category, generation, sortedEntries, keyAll
       count: 0
     }];
   }
+  const leafEnvelopeOverhead = 54 + jsonStringByteLength(category);
+  const balancedSplit = Boolean(options && options.balancedSplit);
+  if (balancedSplit && sortedEntries.length > 1) {
+    const n = sortedEntries.length;
+    const prefix = new Array(n + 1);
+    prefix[0] = 0;
+    for (let i = 0; i < n; i++) {
+      const entry = sortedEntries[i];
+      const est = typeof entry._bytes === "number" ? entry._bytes + 1 : (COW_COUNTERS.encodeCount++, utf8ByteLength(JSON.stringify(entry)) + 1);
+      prefix[i + 1] = prefix[i] + est;
+    }
+    if (leafEnvelopeOverhead + prefix[n] <= COW_CONSTANTS.TARGET_PAGE_BYTES) {
+      const leafPointers3 = [];
+      packLeafEntriesChunk(category, generation, sortedEntries, keyAllocator, outPages, timing, storagePort, leafPointers3);
+      return leafPointers3;
+    }
+    const limit = Math.max(1, COW_CONSTANTS.TARGET_PAGE_BYTES - leafEnvelopeOverhead);
+    const rightmost = new Array(n);
+    let r = 0;
+    for (let i = 0; i < n; i++) {
+      if (r < i) r = i;
+      while (r + 1 < n && prefix[r + 2] - prefix[i] <= limit) {
+        r++;
+      }
+      rightmost[i] = r;
+    }
+    const dp = new Array(n + 1);
+    dp[n] = 0;
+    for (let i = n - 1; i >= 0; i--) {
+      dp[i] = 1 + dp[rightmost[i] + 1];
+    }
+    const leafPointers2 = [];
+    let start = 0;
+    let remLeaves = dp[0];
+    while (start < n) {
+      const maxEnd = rightmost[start] + 1;
+      let bestCut = maxEnd;
+      if (remLeaves > 1) {
+        const remBytes = prefix[n] - prefix[start];
+        const target2 = remBytes / remLeaves;
+        let bestDiff = Infinity;
+        for (let cut = start + 1; cut <= maxEnd; cut++) {
+          if (dp[cut] <= remLeaves - 1) {
+            const chunkBytes = prefix[cut] - prefix[start];
+            const diff = Math.abs(chunkBytes - target2);
+            if (diff < bestDiff) {
+              bestDiff = diff;
+              bestCut = cut;
+            }
+          }
+        }
+      } else {
+        bestCut = n;
+      }
+      const chunk = sortedEntries.slice(start, bestCut);
+      packLeafEntriesChunk(category, generation, chunk, keyAllocator, outPages, timing, storagePort, leafPointers2);
+      start = bestCut;
+      remLeaves--;
+    }
+    return leafPointers2;
+  }
   const leafPointers = [];
   let curLeafEntries = [];
-  let curEstimatedBytes = 60;
+  let curEstimatedBytes = leafEnvelopeOverhead;
   for (let i = 0; i < sortedEntries.length; i++) {
     const entry = sortedEntries[i];
     const entryEst = typeof entry._bytes === "number" ? entry._bytes + 1 : (COW_COUNTERS.encodeCount++, utf8ByteLength(JSON.stringify(entry)) + 1);
     if (curEstimatedBytes + entryEst > COW_CONSTANTS.TARGET_PAGE_BYTES && curLeafEntries.length > 0) {
-      const testLeaf = { type: "cow_leaf", category, depth: 1, entries: curLeafEntries };
-      const packed = packNode(category, generation, testLeaf, keyAllocator, timing, storagePort);
-      outPages.push({ key: packed.pageKey, raw: packed.raw, byteLength: packed.byteLength, checksum: packed.checksum, node: packed.node });
-      leafPointers.push({
-        keyRangeEnd: packed.keyRangeEnd,
-        pageKey: packed.pageKey,
-        checksum: packed.checksum,
-        byteLength: packed.byteLength,
-        count: packed.count
-      });
+      packLeafEntriesChunk(category, generation, curLeafEntries, keyAllocator, outPages, timing, storagePort, leafPointers);
       curLeafEntries = [entry];
-      curEstimatedBytes = 60 + entryEst;
+      curEstimatedBytes = leafEnvelopeOverhead + entryEst;
     } else {
       curLeafEntries.push(entry);
       curEstimatedBytes += entryEst;
     }
   }
   if (curLeafEntries.length > 0) {
-    const testLeaf = { type: "cow_leaf", category, depth: 1, entries: curLeafEntries };
-    const packed = packNode(category, generation, testLeaf, keyAllocator, timing, storagePort);
-    outPages.push({ key: packed.pageKey, raw: packed.raw, byteLength: packed.byteLength, checksum: packed.checksum, node: packed.node });
-    leafPointers.push({
-      keyRangeEnd: packed.keyRangeEnd,
-      pageKey: packed.pageKey,
-      checksum: packed.checksum,
-      byteLength: packed.byteLength,
-      count: packed.count
-    });
+    packLeafEntriesChunk(category, generation, curLeafEntries, keyAllocator, outPages, timing, storagePort, leafPointers);
   }
   return leafPointers;
 }
@@ -2342,8 +2660,8 @@ function buildIndexLevels(category, generation, leafPointers, keyAllocator, outP
       );
     }
     const nextLevelPointers = [];
-    for (let i = 0; i < currentLevelPointers.length; i += COW_CONSTANTS.NODE_FANOUT) {
-      const childrenSlice = currentLevelPointers.slice(i, i + COW_CONSTANTS.NODE_FANOUT);
+    const groups = groupIndexChildren(category, currentDepth, currentLevelPointers);
+    for (const childrenSlice of groups) {
       const indexNode = {
         type: "cow_index",
         category,
@@ -2375,7 +2693,7 @@ function buildTreeFromEntries(category, generation, entries, keyAllocator, outPa
   const timing = options?.timing || null;
   const storagePort = options?.storagePort || null;
   for (const ent of entries) {
-    if (ent && typeof ent._bytes !== "number") {
+    if (ent && typeof ent._bytes !== "number" && Object.isExtensible(ent)) {
       COW_COUNTERS.encodeCount++;
       Object.defineProperty(ent, "_bytes", {
         value: utf8ByteLength(JSON.stringify(ent)),
@@ -2433,9 +2751,10 @@ async function buildTreeFromEntriesChunked(category, generation, entries, keyAll
       depth: 1
     };
   }
+  const leafEnvelopeOverhead = 54 + jsonStringByteLength(category);
   const leafPointers = [];
   let curLeafEntries = [];
-  let curEstimatedBytes = 60;
+  let curEstimatedBytes = leafEnvelopeOverhead;
   const pendingLeavesToWrite = [];
   for (let i = 0; i < sorted.length; i++) {
     const entry = sorted[i];
@@ -2458,7 +2777,7 @@ async function buildTreeFromEntriesChunked(category, generation, entries, keyAll
         }
       }
       curLeafEntries = [entry];
-      curEstimatedBytes = 60 + entryEst;
+      curEstimatedBytes = leafEnvelopeOverhead + entryEst;
     } else {
       curLeafEntries.push(entry);
       curEstimatedBytes += entryEst;
@@ -2560,8 +2879,8 @@ async function buildTreeFromEntriesChunked(category, generation, entries, keyAll
     }
     const nextLevelPointers = [];
     const pendingIndexToWrite = [];
-    for (let i = 0; i < currentLevelPointers.length; i += COW_CONSTANTS.NODE_FANOUT) {
-      const childrenSlice = currentLevelPointers.slice(i, i + COW_CONSTANTS.NODE_FANOUT);
+    const groups = groupIndexChildren(category, currentDepth, currentLevelPointers);
+    for (const childrenSlice of groups) {
       const indexNode = {
         type: "cow_index",
         category,
@@ -2752,7 +3071,7 @@ function applyTreeMutations(category, generation, rootDesc, dirtyMutations, stor
       if (updatedEntries.length === 0) {
         return [];
       }
-      return packEntriesIntoLeafPointers(category, generation, updatedEntries, keyAllocator, outPages, timing, storagePort);
+      return packEntriesIntoLeafPointers(category, generation, updatedEntries, keyAllocator, outPages, timing, storagePort, { balancedSplit: true });
     }
     if (node.type === "cow_index") {
       const childMutationsMap = /* @__PURE__ */ new Map();
@@ -2782,34 +3101,9 @@ function applyTreeMutations(category, generation, rootDesc, dirtyMutations, stor
       if (newChildren.length === 0) {
         return [];
       }
-      if (newChildren.length <= COW_CONSTANTS.NODE_FANOUT) {
-        const indexNode = {
-          type: "cow_index",
-          category,
-          depth: node.depth,
-          children: newChildren
-        };
-        const packed = packNode(category, generation, indexNode, keyAllocator, timing, storagePort);
-        outPages.push({
-          key: packed.pageKey,
-          raw: packed.raw,
-          byteLength: packed.byteLength,
-          checksum: packed.checksum,
-          node: packed.node
-        });
-        return [
-          {
-            keyRangeEnd: packed.keyRangeEnd,
-            pageKey: packed.pageKey,
-            checksum: packed.checksum,
-            byteLength: packed.byteLength,
-            count: packed.count
-          }
-        ];
-      }
       const resultIndexPointers = [];
-      for (let i = 0; i < newChildren.length; i += COW_CONSTANTS.NODE_FANOUT) {
-        const slice = newChildren.slice(i, i + COW_CONSTANTS.NODE_FANOUT);
+      const groups = groupIndexChildren(category, node.depth, newChildren);
+      for (const slice of groups) {
         const indexNode = {
           type: "cow_index",
           category,
@@ -2836,56 +3130,12 @@ function applyTreeMutations(category, generation, rootDesc, dirtyMutations, stor
     }
     throw new Error(`STORAGE_ERROR: Unknown tree node type '${node.type}'`);
   }
-  const topPointers = updateSubtree(rootDesc.pageKey, rootDesc.checksum, rootDesc.depth, dirtyMutations);
-  if (topPointers.length === 0) {
-    const emptyLeaf = { type: "cow_leaf", category, depth: 1, entries: [] };
-    const packed = packNode(category, generation, emptyLeaf, keyAllocator, timing, storagePort);
-    outPages.push({
-      key: packed.pageKey,
-      raw: packed.raw,
-      byteLength: packed.byteLength,
-      checksum: packed.checksum,
-      node: packed.node
-    });
-    recordTreeTiming();
-    return {
-      pageKey: packed.pageKey,
-      checksum: packed.checksum,
-      byteLength: packed.byteLength,
-      count: 0,
-      depth: 1
-    };
-  }
-  if (topPointers.length === 1) {
-    const ptr = topPointers[0];
-    recordTreeTiming();
-    return {
-      pageKey: ptr.pageKey,
-      checksum: ptr.checksum,
-      byteLength: ptr.byteLength,
-      count: ptr.count,
-      depth: rootDesc.depth
-    };
-  }
-  let curPointers = topPointers;
-  let curDepth = rootDesc.depth;
-  while (curPointers.length > 1) {
-    curDepth += 1;
-    if (curDepth > COW_CONSTANTS.MAX_TREE_DEPTH) {
-      throw new Error(
-        `STORAGE_ERROR: Tree depth exceeded ceiling (${curDepth} > ${COW_CONSTANTS.MAX_TREE_DEPTH}) for category '${category}'`
-      );
-    }
-    const nextPointers = [];
-    for (let i = 0; i < curPointers.length; i += COW_CONSTANTS.NODE_FANOUT) {
-      const slice = curPointers.slice(i, i + COW_CONSTANTS.NODE_FANOUT);
-      const indexNode = {
-        type: "cow_index",
-        category,
-        depth: curDepth,
-        children: slice
-      };
-      const packed = packNode(category, generation, indexNode, keyAllocator, timing, storagePort);
+  const outPagesStartLen = outPages.length;
+  try {
+    const topPointers = updateSubtree(rootDesc.pageKey, rootDesc.checksum, rootDesc.depth, dirtyMutations);
+    if (topPointers.length === 0) {
+      const emptyLeaf = { type: "cow_leaf", category, depth: 1, entries: [] };
+      const packed = packNode(category, generation, emptyLeaf, keyAllocator, timing, storagePort);
       outPages.push({
         key: packed.pageKey,
         raw: packed.raw,
@@ -2893,25 +3143,104 @@ function applyTreeMutations(category, generation, rootDesc, dirtyMutations, stor
         checksum: packed.checksum,
         node: packed.node
       });
-      nextPointers.push({
-        keyRangeEnd: packed.keyRangeEnd,
+      recordTreeTiming();
+      return {
         pageKey: packed.pageKey,
         checksum: packed.checksum,
         byteLength: packed.byteLength,
-        count: packed.count
-      });
+        count: 0,
+        depth: 1
+      };
     }
-    curPointers = nextPointers;
+    if (topPointers.length === 1) {
+      if (rootDesc.depth > COW_CONSTANTS.MAX_TREE_DEPTH) {
+        throw new TreeDepthShapeError(
+          `Tree depth exceeded ceiling (${rootDesc.depth} > ${COW_CONSTANTS.MAX_TREE_DEPTH}) for category '${category}'`
+        );
+      }
+      const ptr = topPointers[0];
+      recordTreeTiming();
+      return {
+        pageKey: ptr.pageKey,
+        checksum: ptr.checksum,
+        byteLength: ptr.byteLength,
+        count: ptr.count,
+        depth: rootDesc.depth
+      };
+    }
+    let curPointers = topPointers;
+    let curDepth = rootDesc.depth;
+    while (curPointers.length > 1) {
+      curDepth += 1;
+      if (curDepth > COW_CONSTANTS.MAX_TREE_DEPTH) {
+        throw new TreeDepthShapeError(
+          `Tree depth exceeded ceiling (${curDepth} > ${COW_CONSTANTS.MAX_TREE_DEPTH}) for category '${category}'`
+        );
+      }
+      const nextPointers = [];
+      const groups = groupIndexChildren(category, curDepth, curPointers);
+      for (const slice of groups) {
+        const indexNode = {
+          type: "cow_index",
+          category,
+          depth: curDepth,
+          children: slice
+        };
+        const packed = packNode(category, generation, indexNode, keyAllocator, timing, storagePort);
+        outPages.push({
+          key: packed.pageKey,
+          raw: packed.raw,
+          byteLength: packed.byteLength,
+          checksum: packed.checksum,
+          node: packed.node
+        });
+        nextPointers.push({
+          keyRangeEnd: packed.keyRangeEnd,
+          pageKey: packed.pageKey,
+          checksum: packed.checksum,
+          byteLength: packed.byteLength,
+          count: packed.count
+        });
+      }
+      curPointers = nextPointers;
+    }
+    const finalRoot = curPointers[0];
+    recordTreeTiming();
+    return {
+      pageKey: finalRoot.pageKey,
+      checksum: finalRoot.checksum,
+      byteLength: finalRoot.byteLength,
+      count: finalRoot.count,
+      depth: curDepth
+    };
+  } catch (err) {
+    if (err instanceof TreeDepthShapeError) {
+      outPages.length = outPagesStartLen;
+      const verifiedEntries = scanAllEntriesInTree(storagePort, rootDesc);
+      const mergedMap = /* @__PURE__ */ new Map();
+      for (const entry of verifiedEntries) {
+        mergedMap.set(entry.key, entry);
+      }
+      for (const [k, v] of dirtyMutations.entries()) {
+        if (v === null) {
+          mergedMap.delete(k);
+        } else {
+          mergedMap.set(k, v);
+        }
+      }
+      const rebuilt = buildTreeFromEntries(
+        category,
+        generation,
+        Array.from(mergedMap.values()),
+        keyAllocator,
+        outPages,
+        { timing, storagePort }
+      );
+      recordTreeTiming();
+      return rebuilt;
+    }
+    throw err;
   }
-  const finalRoot = curPointers[0];
-  recordTreeTiming();
-  return {
-    pageKey: finalRoot.pageKey,
-    checksum: finalRoot.checksum,
-    byteLength: finalRoot.byteLength,
-    count: finalRoot.count,
-    depth: curDepth
-  };
 }
 var INIT_H1 = 2166136261;
 var INIT_H2 = 2654435769;
@@ -4466,7 +4795,7 @@ var StorageGateway = class _StorageGateway {
         } else {
           const entryObj = { key: recordKey2, data: clonedRec };
           Object.defineProperty(entryObj, "_bytes", {
-            value: 18 + utf8ByteLength(recordKey2) + encodedBytes,
+            value: 16 + jsonStringByteLength(recordKey2) + encodedBytes,
             writable: false,
             enumerable: false,
             configurable: true
@@ -4570,7 +4899,7 @@ var StorageGateway = class _StorageGateway {
         } else {
           const entryObj = { key: recordKey2, data: clonedRec };
           Object.defineProperty(entryObj, "_bytes", {
-            value: 18 + utf8ByteLength(recordKey2) + encodedBytes,
+            value: 16 + jsonStringByteLength(recordKey2) + encodedBytes,
             writable: false,
             enumerable: false,
             configurable: true
@@ -4989,7 +5318,7 @@ var StorageGateway = class _StorageGateway {
           } else {
             const entryObj = { key: key2, data: rec };
             Object.defineProperty(entryObj, "_bytes", {
-              value: 18 + utf8ByteLength(key2) + encodedBytes,
+              value: 16 + jsonStringByteLength(key2) + encodedBytes,
               writable: false,
               enumerable: false,
               configurable: true
@@ -5197,7 +5526,7 @@ var StorageGateway = class _StorageGateway {
           } else {
             const entryObj = { key: key2, data: rec };
             Object.defineProperty(entryObj, "_bytes", {
-              value: 18 + utf8ByteLength(key2) + encodedBytes,
+              value: 16 + jsonStringByteLength(key2) + encodedBytes,
               writable: false,
               enumerable: false,
               configurable: true
@@ -6510,15 +6839,20 @@ var cacheItemIdentity = (item2) => {
   const potion = item2.getComponent("minecraft:potion");
   return JSON.stringify({ identity: itemIdentity(item2), amount: item2.amount, ...potion ? { potion: { effect: potion.potionEffectType.id, delivery: potion.potionDeliveryType.id, duration: potion.potionEffectType.durationTicks } } : {} });
 };
+var POTIONS = {
+  Regeneration: { effectId: "minecraft:regeneration", duration: 900 },
+  Swiftness: { effectId: "minecraft:swiftness", duration: 3600 },
+  FireResistance: { effectId: "minecraft:fire_resistance", duration: 3600 }
+};
 function prepareHuntingCacheItems(specs = HUNTING_CACHE_ITEMS) {
   return specs.map((spec) => {
-    const effectId = spec.potion === "Swiftness" ? "minecraft:swiftness" : spec.potion === "FireResistance" ? "minecraft:fire_resistance" : void 0;
-    const effect = effectId ? Potions.getEffectType(effectId) : void 0;
-    if (spec.potion && !effect) throw Error("Ordinary three-minute cache potion could not be verified");
+    const recipe = spec.potion ? POTIONS[spec.potion] : void 0;
+    const effect = recipe ? Potions.getEffectType(recipe.effectId) : void 0;
+    if (spec.potion && !effect) throw Error("Ordinary drinkable cache potion could not be verified");
     const item2 = effect ? Potions.resolve(effect, "Consume") : new ItemStack(spec.typeId, spec.amount);
     if (spec.potion) {
       const component = item2.getComponent("minecraft:potion");
-      if (!effect || !component || effect.durationTicks !== 3600 || component.potionEffectType.id !== effect.id || component.potionEffectType.durationTicks !== 3600 || component.potionDeliveryType.id.replace(/^minecraft:/, "").toLowerCase() !== "consume") throw Error("Ordinary three-minute cache potion could not be verified");
+      if (!recipe || !effect || !component || effect.durationTicks !== recipe.duration || component.potionEffectType.id !== effect.id || component.potionEffectType.durationTicks !== recipe.duration || component.potionDeliveryType.id.replace(/^minecraft:/, "").toLowerCase() !== "consume") throw Error("Ordinary drinkable cache potion could not be verified");
     }
     if (item2.typeId !== spec.typeId || item2.amount !== spec.amount || item2.maxAmount < spec.amount || item2.nameTag || item2.getLore().length || item2.getDynamicPropertyIds().length || item2.getCanDestroy().length || item2.getCanPlaceOn().length) throw Error("Cache prize metadata differs from its plain catalog");
     const durability = item2.getComponent("minecraft:durability");
@@ -6529,15 +6863,17 @@ function prepareHuntingCacheItems(specs = HUNTING_CACHE_ITEMS) {
     return clone5;
   });
 }
+var CACHE_TOKEN = "economy:hunting_cache";
+var isLockedCacheToken = (item2) => !!item2 && item2.typeId === CACHE_TOKEN && item2.lockMode === ItemLockMode.inventory && item2.keepOnDeath === true;
 
 // source/server-addons/economy/src/gameplay/place_hunting_cache.ts
-import { system as system3, world as world2 } from "@minecraft/server";
+import { system as system4, world as world3 } from "@minecraft/server";
 
 // source/reviews/competitive-survival-2026-10-28/native_support.ts
-import { system as system4 } from "@minecraft/server";
+import { system as system5 } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/storage.ts
-import { world as world3 } from "@minecraft/server";
+import { world as world4 } from "@minecraft/server";
 var WorldStoragePort = class _WorldStoragePort {
   static PREFIX = "bedrock_econ:shard:";
   static INDEX_KEY = "bedrock_econ:shard_index";
@@ -6572,7 +6908,7 @@ var WorldStoragePort = class _WorldStoragePort {
     }
   }
   getIndex() {
-    const raw = world3.getDynamicProperty(_WorldStoragePort.INDEX_KEY);
+    const raw = world4.getDynamicProperty(_WorldStoragePort.INDEX_KEY);
     if (raw === void 0 || raw === null) return [];
     if (typeof raw !== "string") {
       throw new Error(`Corrupted index property for ${_WorldStoragePort.INDEX_KEY}`);
@@ -6596,15 +6932,15 @@ var WorldStoragePort = class _WorldStoragePort {
     if (bytes > _WorldStoragePort.MAX_SHARD_BYTES) {
       throw new Error(`Shard index exceeds ${_WorldStoragePort.MAX_SHARD_BYTES} byte limit (${bytes} bytes)`);
     }
-    world3.setDynamicProperty(_WorldStoragePort.INDEX_KEY, serialized);
+    world4.setDynamicProperty(_WorldStoragePort.INDEX_KEY, serialized);
   }
   /** Bedrock already persists and enumerates property names. A single JSON
    * duplicate of all COW keys hits30KB long before the ledger itself is full.
    * Legacy indexes are validated before adopting native enumeration, not erased. */
   nativeIndexAvailable() {
-    const mode = world3.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY);
+    const mode = world4.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY);
     if (mode !== void 0 && mode !== "native-v1") throw new Error("Unsupported storage index mode");
-    const available = typeof world3.getDynamicPropertyIds === "function";
+    const available = typeof world4.getDynamicPropertyIds === "function";
     if (mode === "native-v1") {
       if (!available) throw new Error("Native storage enumeration is required for this world");
       return true;
@@ -6613,12 +6949,12 @@ var WorldStoragePort = class _WorldStoragePort {
     return available;
   }
   publishNativeIndexMode() {
-    if (world3.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY) === "native-v1") return;
-    world3.setDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY, "native-v1");
-    if (world3.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY) !== "native-v1") throw new Error("Storage index mode publication unverified");
+    if (world4.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY) === "native-v1") return;
+    world4.setDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY, "native-v1");
+    if (world4.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY) !== "native-v1") throw new Error("Storage index mode publication unverified");
   }
   nativeKeys() {
-    const ids = world3.getDynamicPropertyIds();
+    const ids = world4.getDynamicPropertyIds();
     if (!Array.isArray(ids) || ids.some((id2) => typeof id2 !== "string" || !id2 || id2.includes("\0")) || new Set(ids).size !== ids.length) throw new Error("Invalid native storage property enumeration");
     return ids.filter((id2) => id2.startsWith(_WorldStoragePort.PREFIX)).map((id2) => {
       const key2 = id2.slice(_WorldStoragePort.PREFIX.length);
@@ -6629,7 +6965,7 @@ var WorldStoragePort = class _WorldStoragePort {
   loadShard(key2) {
     this.validateKey(key2);
     this.nativeIndexAvailable();
-    const val = world3.getDynamicProperty(_WorldStoragePort.PREFIX + key2);
+    const val = world4.getDynamicProperty(_WorldStoragePort.PREFIX + key2);
     if (val === void 0) return null;
     if (typeof val !== "string") throw new Error(`Corrupted non-string shard '${key2}'`);
     return val;
@@ -6645,7 +6981,7 @@ var WorldStoragePort = class _WorldStoragePort {
     }
     if (this.nativeIndexAvailable()) {
       this.publishNativeIndexMode();
-      world3.setDynamicProperty(_WorldStoragePort.PREFIX + key2, data);
+      world4.setDynamicProperty(_WorldStoragePort.PREFIX + key2, data);
       return;
     }
     const index2 = this.getIndex();
@@ -6655,7 +6991,7 @@ var WorldStoragePort = class _WorldStoragePort {
         throw new Error("Shard index capacity exhausted before write");
       }
     }
-    world3.setDynamicProperty(_WorldStoragePort.PREFIX + key2, data);
+    world4.setDynamicProperty(_WorldStoragePort.PREFIX + key2, data);
     if (!this.getIndex().includes(key2)) {
       this.saveIndex(index2);
     }
@@ -6664,11 +7000,11 @@ var WorldStoragePort = class _WorldStoragePort {
     this.validateKey(key2);
     if (this.nativeIndexAvailable()) {
       this.publishNativeIndexMode();
-      world3.setDynamicProperty(_WorldStoragePort.PREFIX + key2, void 0);
+      world4.setDynamicProperty(_WorldStoragePort.PREFIX + key2, void 0);
       return;
     }
     const index2 = this.getIndex();
-    world3.setDynamicProperty(_WorldStoragePort.PREFIX + key2, void 0);
+    world4.setDynamicProperty(_WorldStoragePort.PREFIX + key2, void 0);
     if (index2.includes(key2)) {
       const updated = index2.filter((k) => k !== key2);
       this.saveIndex(updated);
@@ -6687,7 +7023,7 @@ var WorldStoragePort = class _WorldStoragePort {
 };
 
 // source/reviews/competitive-survival-2026-10-28/native_support.ts
-var wait = (ticks) => new Promise((resolve) => system4.runTimeout(resolve, ticks));
+var wait = (ticks) => new Promise((resolve) => system5.runTimeout(resolve, ticks));
 function assert(value, message) {
   if (!value) throw Error(message);
 }
@@ -6717,7 +7053,7 @@ var KEY = "qualification:team_cache_chest";
 var target = { dimension: "minecraft:overworld", x: 166, y: 82, z: 120 };
 var outside = { ...target, x: 172 };
 function observeChest(point, size) {
-  const block = world4.getDimension(point.dimension).getBlock(point), chest = block?.getComponent("minecraft:inventory")?.container;
+  const block = world5.getDimension(point.dimension).getBlock(point), chest = block?.getComponent("minecraft:inventory")?.container;
   assert(block?.typeId === "minecraft:chest" && chest?.size === 27, "Expected a native single cache chest");
   const wanted = prepareHuntingCacheItems(cacheChestContents(size)), observed = [];
   for (let slot = 0; slot < 27; slot++) {
@@ -6731,16 +7067,56 @@ function observeChest(point, size) {
   }
   return observed;
 }
+var enrolledDeviceId;
+world5.beforeEvents.chatSend?.subscribe((event) => {
+  if (event.message.trim().toLowerCase() !== "!cachecheck") return;
+  event.cancel = true;
+  const who = event.sender;
+  system6.run(() => {
+    if (!who.isValid) return;
+    if (who.playerPermissionLevel !== PlayerPermissionLevel.Member) {
+      who.sendMessage("Join as a member to test the cache.");
+      return;
+    }
+    if (enrolledDeviceId && enrolledDeviceId !== who.id) {
+      who.sendMessage("Another player is already doing the cache check.");
+      return;
+    }
+    enrolledDeviceId = who.id;
+    who.sendMessage("Ready for the Hunting Cache test. Wait for the prompt before each tap.");
+  });
+});
 async function verifyPlaceableCache(platform, receipt) {
-  const dim = world4.getDimension(target.dimension);
-  await world4.tickingAreaManager.createTickingArea("cache_plot_restore", { dimension: dim, from: { x: 160, y: 64, z: 112 }, to: { x: 191, y: 100, z: 143 } });
+  const dim = world5.getDimension(target.dimension);
+  await world5.tickingAreaManager.createTickingArea("cache_plot_restore", { dimension: dim, from: { x: 160, y: 64, z: 112 }, to: { x: 191, y: 100, z: 143 } });
   await wait(3);
-  const raw = world4.getDynamicProperty(KEY);
+  const raw = world5.getDynamicProperty(KEY);
   assert(typeof raw === "string", "Stopped placeable cache checkpoint missing");
   const saved = JSON.parse(raw), service = new WeeklyHuntingCaches(platform.services.gateway);
   assert(JSON.stringify(saved.target) === JSON.stringify(target) && JSON.stringify(observeChest(target, 1)) === JSON.stringify(saved.contents), "Stopped native cache chest identity changed");
   const record = service.record(saved.award);
   assert(record.status === "DELIVERED" && record.placement?.verified && record.placement.owner === saved.member, "Stopped cache entitlement changed");
+  const held = service.record(saved.heldAward), token = world5.getDimension(saved.witness.dimension).getBlock(saved.witness)?.getComponent("minecraft:inventory")?.container?.getItem(0);
+  assert(held.status === "HELD" && token && isLockedCacheToken(token) && cacheItemIdentity(token) === saved.heldIdentity, "Saved held token or its entitlement changed");
+  let deliveries = 0;
+  for (const fresh of [record, held]) {
+    const plan = {
+      awardId: fresh.id,
+      recipient: fresh.recipient,
+      revision: fresh.revision,
+      catalog: fresh.catalog,
+      manifest: fresh.deliveryManifest,
+      hasCapacity: true,
+      nativeQualified: true,
+      deliver: () => {
+        deliveries++;
+        return "DELIVERED";
+      }
+    };
+    assert(service.claim(fresh.recipient, fresh.id, plan, Date.now()) === fresh.status, "A stopped cache claim changed its state");
+  }
+  assert(deliveries === 0, "A stopped cache claim attempted to mint a second token");
+  receipt.checks.nativeHuntingCacheRestartNoReplay = true;
   let refused = false, writes = 0;
   try {
     service.place(saved.member, saved.award, target, Date.now(), { guard: () => {
@@ -6757,13 +7133,14 @@ async function verifyPlaceableCache(platform, receipt) {
 }
 
 // source/reviews/competitive-survival-2026-10-28/competitive_market_restore.ts
-import { world as world26, system as system18, GameMode, PlayerPermissionLevel as PlayerPermissionLevel4 } from "@minecraft/server";
+import { world as world28, system as system19, GameMode, PlayerPermissionLevel as PlayerPermissionLevel6 } from "@minecraft/server";
 import * as gameTest from "@minecraft/server-gametest";
 
 // source/server-addons/economy/src/gameplay/stall_selection.ts
-import { system as system8, world as world11, TextPrimitive } from "@minecraft/server";
+import { system as system9, world as world13 } from "@minecraft/server";
 
 // source/server-addons/economy/src/gameplay/ui/menu.ts
+import { world as world6 } from "@minecraft/server";
 import { ActionFormData, FormCancelationReason, MessageFormData } from "@minecraft/server-ui";
 var TONE = { success: "\xA7a", warning: "\xA76", error: "\xA7c", value: "\xA7e", muted: "\xA77", text: "\xA7f" };
 var WORDS = { back: "Back", close: "Close", cancel: "Cancel", next: "Next page", previous: "Previous page" };
@@ -6793,7 +7170,7 @@ function buttonText(button) {
   return button.detail ? `${head}
 ${tone("muted", truncate(plain(button.detail), LABEL_MAX + 8))}` : head;
 }
-function buildMenu(spec) {
+function buildMenu(spec, _custom = false) {
   const form = new ActionFormData().title(menuTitle(spec.area, spec.screen));
   const fullTitle = [spec.area, spec.screen].filter(Boolean).map((t) => plain(t)).join(" \xB7 ");
   const body = [...Array.from(fullTitle).length > TITLE_MAX ? [fullTitle] : [], ...spec.body ?? []];
@@ -6824,7 +7201,7 @@ function buildMenu(spec) {
   return { form, ids };
 }
 function cancelKind(response) {
-  return response.cancelationReason === FormCancelationReason.UserBusy ? "busy" : "closed";
+  return response.cancelationReason === FormCancelationReason.UserBusy || response.cancelationReason === "UserBusy" ? "busy" : "closed";
 }
 async function showMenu(player, spec) {
   const { form, ids } = buildMenu(spec);
@@ -6833,6 +7210,8 @@ async function showMenu(player, spec) {
   const id2 = ids[response.selection];
   return id2 === void 0 ? { kind: "closed" } : { kind: "selected", id: id2 };
 }
+var BAR_TAG = "\xA7r\xA72\xA73";
+var BAR_STEPS = Array.from({ length: 11 }, (_, k) => `${BAR_TAG}\xA7${"0123456789a"[k]}\xA7r`);
 
 // source/server-addons/economy/src/gameplay/bank_access.ts
 import { EquipmentSlot } from "@minecraft/server";
@@ -6861,14 +7240,14 @@ function requireBankAccess(player, platform) {
     return false;
   }
   if (!hasAccountBankCard(player, accountId)) {
-    player.sendMessage("\xA7e[Central Bank] Carry your activated Server Card anywhere in your inventory or offhand. Visit a teller for a free replacement.");
+    player.sendMessage("\xA7e[Central Bank] Carry your activated Server Card anywhere in your inventory or offhand. Ask an operator for a replacement if you lost it.");
     return false;
   }
   return true;
 }
 
 // source/server-addons/economy/src/runtime/stall_placement.ts
-import { BlockPermutation as BlockPermutation3, world as world10 } from "@minecraft/server";
+import { BlockPermutation as BlockPermutation3, world as world12 } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/layout.ts
 var BANK_LAYOUT = {
@@ -9391,10 +9770,10 @@ var BANK_SETUP_TEMPLATE_SHA256 = "5485c52236f2f4f0a48471539e24ed97a400f2f7652ef1
 var BANK_SETUP_BAYS = [{ "bayNumber": 1, "stallId": "retail_x3_y1_z15", "units": [{ "a": { "x": 11, "y": 13, "z": 4 }, "b": { "x": 12, "y": 13, "z": 4 }, "facing": 3, "unitId": "s01A", "role": "market1" }, { "a": { "x": 11, "y": 14, "z": 4 }, "b": { "x": 12, "y": 14, "z": 4 }, "facing": 3, "unitId": "s01B", "role": "market2" }, { "a": { "x": 11, "y": 15, "z": 4 }, "b": { "x": 12, "y": 15, "z": 4 }, "facing": 3, "unitId": "s01C", "role": "market3" }, { "a": { "x": 11, "y": 16, "z": 4 }, "b": { "x": 12, "y": 16, "z": 4 }, "facing": 3, "unitId": "s01J", "role": "job" }] }, { "bayNumber": 2, "stallId": "retail_x3_y1_z17", "units": [{ "a": { "x": 14, "y": 13, "z": 5 }, "b": { "x": 15, "y": 13, "z": 5 }, "facing": 3, "unitId": "s02A", "role": "market1" }, { "a": { "x": 14, "y": 14, "z": 5 }, "b": { "x": 15, "y": 14, "z": 5 }, "facing": 3, "unitId": "s02B", "role": "market2" }, { "a": { "x": 14, "y": 15, "z": 5 }, "b": { "x": 15, "y": 15, "z": 5 }, "facing": 3, "unitId": "s02C", "role": "market3" }, { "a": { "x": 14, "y": 16, "z": 5 }, "b": { "x": 15, "y": 16, "z": 5 }, "facing": 3, "unitId": "s02J", "role": "job" }] }, { "bayNumber": 3, "stallId": "retail_x3_y1_z18", "units": [{ "a": { "x": 5, "y": 13, "z": 6 }, "b": { "x": 6, "y": 13, "z": 6 }, "facing": 3, "unitId": "s03A", "role": "market1" }, { "a": { "x": 5, "y": 14, "z": 6 }, "b": { "x": 6, "y": 14, "z": 6 }, "facing": 3, "unitId": "s03B", "role": "market2" }, { "a": { "x": 5, "y": 15, "z": 6 }, "b": { "x": 6, "y": 15, "z": 6 }, "facing": 3, "unitId": "s03C", "role": "market3" }, { "a": { "x": 5, "y": 16, "z": 6 }, "b": { "x": 6, "y": 16, "z": 6 }, "facing": 3, "unitId": "s03J", "role": "job" }] }, { "bayNumber": 4, "stallId": "retail_x3_y1_z20", "units": [{ "a": { "x": 9, "y": 13, "z": 6 }, "b": { "x": 10, "y": 13, "z": 6 }, "facing": 3, "unitId": "s04A", "role": "market1" }, { "a": { "x": 9, "y": 14, "z": 6 }, "b": { "x": 10, "y": 14, "z": 6 }, "facing": 3, "unitId": "s04B", "role": "market2" }, { "a": { "x": 9, "y": 15, "z": 6 }, "b": { "x": 10, "y": 15, "z": 6 }, "facing": 3, "unitId": "s04C", "role": "market3" }, { "a": { "x": 9, "y": 16, "z": 6 }, "b": { "x": 10, "y": 16, "z": 6 }, "facing": 3, "unitId": "s04J", "role": "job" }] }, { "bayNumber": 5, "stallId": "retail_x5_y1_z15", "units": [{ "a": { "x": 12, "y": 13, "z": 6 }, "b": { "x": 13, "y": 13, "z": 6 }, "facing": 3, "unitId": "s05A", "role": "market1" }, { "a": { "x": 12, "y": 14, "z": 6 }, "b": { "x": 13, "y": 14, "z": 6 }, "facing": 3, "unitId": "s05B", "role": "market2" }, { "a": { "x": 12, "y": 15, "z": 6 }, "b": { "x": 13, "y": 15, "z": 6 }, "facing": 3, "unitId": "s05C", "role": "market3" }, { "a": { "x": 12, "y": 16, "z": 6 }, "b": { "x": 13, "y": 16, "z": 6 }, "facing": 3, "unitId": "s05J", "role": "job" }] }, { "bayNumber": 6, "stallId": "retail_x6_y1_z15", "units": [{ "a": { "x": 9, "y": 13, "z": 9 }, "b": { "x": 10, "y": 13, "z": 9 }, "facing": 3, "unitId": "s06A", "role": "market1" }, { "a": { "x": 9, "y": 14, "z": 9 }, "b": { "x": 10, "y": 14, "z": 9 }, "facing": 3, "unitId": "s06B", "role": "market2" }, { "a": { "x": 9, "y": 15, "z": 9 }, "b": { "x": 10, "y": 15, "z": 9 }, "facing": 3, "unitId": "s06C", "role": "market3" }, { "a": { "x": 9, "y": 16, "z": 9 }, "b": { "x": 10, "y": 16, "z": 9 }, "facing": 3, "unitId": "s06J", "role": "job" }] }, { "bayNumber": 7, "stallId": "retail_x8_y1_z15", "units": [{ "a": { "x": 15, "y": 13, "z": 9 }, "b": { "x": 16, "y": 13, "z": 9 }, "facing": 3, "unitId": "s07A", "role": "market1" }, { "a": { "x": 15, "y": 14, "z": 9 }, "b": { "x": 16, "y": 14, "z": 9 }, "facing": 3, "unitId": "s07B", "role": "market2" }, { "a": { "x": 15, "y": 15, "z": 9 }, "b": { "x": 16, "y": 15, "z": 9 }, "facing": 3, "unitId": "s07C", "role": "market3" }, { "a": { "x": 15, "y": 16, "z": 9 }, "b": { "x": 16, "y": 16, "z": 9 }, "facing": 3, "unitId": "s07J", "role": "job" }] }, { "bayNumber": 8, "stallId": "retail_x9_y1_z16", "units": [{ "a": { "x": 4, "y": 13, "z": 10 }, "b": { "x": 5, "y": 13, "z": 10 }, "facing": 3, "unitId": "s08A", "role": "market1" }, { "a": { "x": 4, "y": 14, "z": 10 }, "b": { "x": 5, "y": 14, "z": 10 }, "facing": 3, "unitId": "s08B", "role": "market2" }, { "a": { "x": 4, "y": 15, "z": 10 }, "b": { "x": 5, "y": 15, "z": 10 }, "facing": 3, "unitId": "s08C", "role": "market3" }, { "a": { "x": 4, "y": 16, "z": 10 }, "b": { "x": 5, "y": 16, "z": 10 }, "facing": 3, "unitId": "s08J", "role": "job" }] }, { "bayNumber": 9, "stallId": "retail_x13_y1_z16", "units": [{ "a": { "x": 15, "y": 13, "z": 11 }, "b": { "x": 16, "y": 13, "z": 11 }, "facing": 3, "unitId": "s09A", "role": "market1" }, { "a": { "x": 15, "y": 14, "z": 11 }, "b": { "x": 16, "y": 14, "z": 11 }, "facing": 3, "unitId": "s09B", "role": "market2" }, { "a": { "x": 15, "y": 15, "z": 11 }, "b": { "x": 16, "y": 15, "z": 11 }, "facing": 3, "unitId": "s09C", "role": "market3" }, { "a": { "x": 15, "y": 16, "z": 11 }, "b": { "x": 16, "y": 16, "z": 11 }, "facing": 3, "unitId": "s09J", "role": "job" }] }, { "bayNumber": 10, "stallId": "retail_x17_y1_z26", "units": [{ "a": { "x": 4, "y": 13, "z": 12 }, "b": { "x": 5, "y": 13, "z": 12 }, "facing": 3, "unitId": "s10A", "role": "market1" }, { "a": { "x": 4, "y": 14, "z": 12 }, "b": { "x": 5, "y": 14, "z": 12 }, "facing": 3, "unitId": "s10B", "role": "market2" }, { "a": { "x": 4, "y": 15, "z": 12 }, "b": { "x": 5, "y": 15, "z": 12 }, "facing": 3, "unitId": "s10C", "role": "market3" }, { "a": { "x": 4, "y": 16, "z": 12 }, "b": { "x": 5, "y": 16, "z": 12 }, "facing": 3, "unitId": "s10J", "role": "job" }] }, { "bayNumber": 11, "stallId": "retail_x21_y1_z16", "units": [{ "a": { "x": 15, "y": 13, "z": 13 }, "b": { "x": 16, "y": 13, "z": 13 }, "facing": 3, "unitId": "s11A", "role": "market1" }, { "a": { "x": 15, "y": 14, "z": 13 }, "b": { "x": 16, "y": 14, "z": 13 }, "facing": 3, "unitId": "s11B", "role": "market2" }, { "a": { "x": 15, "y": 15, "z": 13 }, "b": { "x": 16, "y": 15, "z": 13 }, "facing": 3, "unitId": "s11C", "role": "market3" }, { "a": { "x": 15, "y": 16, "z": 13 }, "b": { "x": 16, "y": 16, "z": 13 }, "facing": 3, "unitId": "s11J", "role": "job" }] }, { "bayNumber": 12, "stallId": "retail_x29_y1_z16", "units": [{ "a": { "x": 16, "y": 13, "z": 17 }, "b": { "x": 17, "y": 13, "z": 17 }, "facing": 3, "unitId": "s12A", "role": "market1" }, { "a": { "x": 16, "y": 14, "z": 17 }, "b": { "x": 17, "y": 14, "z": 17 }, "facing": 3, "unitId": "s12B", "role": "market2" }, { "a": { "x": 16, "y": 15, "z": 17 }, "b": { "x": 17, "y": 15, "z": 17 }, "facing": 3, "unitId": "s12C", "role": "market3" }, { "a": { "x": 16, "y": 16, "z": 17 }, "b": { "x": 17, "y": 16, "z": 17 }, "facing": 3, "unitId": "s12J", "role": "job" }] }, { "bayNumber": 13, "stallId": "retail_x31_y1_z16", "units": [{ "a": { "x": 5, "y": 13, "z": 19 }, "b": { "x": 6, "y": 13, "z": 19 }, "facing": 3, "unitId": "s13A", "role": "market1" }, { "a": { "x": 5, "y": 14, "z": 19 }, "b": { "x": 6, "y": 14, "z": 19 }, "facing": 3, "unitId": "s13B", "role": "market2" }, { "a": { "x": 5, "y": 15, "z": 19 }, "b": { "x": 6, "y": 15, "z": 19 }, "facing": 3, "unitId": "s13C", "role": "market3" }, { "a": { "x": 5, "y": 16, "z": 19 }, "b": { "x": 6, "y": 16, "z": 19 }, "facing": 3, "unitId": "s13J", "role": "job" }] }, { "bayNumber": 14, "stallId": "retail_x31_y1_z17", "units": [{ "a": { "x": 8, "y": 13, "z": 19 }, "b": { "x": 9, "y": 13, "z": 19 }, "facing": 3, "unitId": "s14A", "role": "market1" }, { "a": { "x": 8, "y": 14, "z": 19 }, "b": { "x": 9, "y": 14, "z": 19 }, "facing": 3, "unitId": "s14B", "role": "market2" }, { "a": { "x": 8, "y": 15, "z": 19 }, "b": { "x": 9, "y": 15, "z": 19 }, "facing": 3, "unitId": "s14C", "role": "market3" }, { "a": { "x": 8, "y": 16, "z": 19 }, "b": { "x": 9, "y": 16, "z": 19 }, "facing": 3, "unitId": "s14J", "role": "job" }] }, { "bayNumber": 15, "stallId": "retail_x31_y1_z18", "units": [{ "a": { "x": 14, "y": 13, "z": 20 }, "b": { "x": 15, "y": 13, "z": 20 }, "facing": 3, "unitId": "s15A", "role": "market1" }, { "a": { "x": 14, "y": 14, "z": 20 }, "b": { "x": 15, "y": 14, "z": 20 }, "facing": 3, "unitId": "s15B", "role": "market2" }, { "a": { "x": 14, "y": 15, "z": 20 }, "b": { "x": 15, "y": 15, "z": 20 }, "facing": 3, "unitId": "s15C", "role": "market3" }, { "a": { "x": 14, "y": 16, "z": 20 }, "b": { "x": 15, "y": 16, "z": 20 }, "facing": 3, "unitId": "s15J", "role": "job" }] }, { "bayNumber": 16, "stallId": "retail_x31_y1_z20", "units": [{ "a": { "x": 4, "y": 13, "z": 23 }, "b": { "x": 5, "y": 13, "z": 23 }, "facing": 3, "unitId": "s16A", "role": "market1" }, { "a": { "x": 4, "y": 14, "z": 23 }, "b": { "x": 5, "y": 14, "z": 23 }, "facing": 3, "unitId": "s16B", "role": "market2" }, { "a": { "x": 4, "y": 15, "z": 23 }, "b": { "x": 5, "y": 15, "z": 23 }, "facing": 3, "unitId": "s16C", "role": "market3" }, { "a": { "x": 4, "y": 16, "z": 23 }, "b": { "x": 5, "y": 16, "z": 23 }, "facing": 3, "unitId": "s16J", "role": "job" }] }, { "bayNumber": 17, "stallId": "retail_x22_y2_z15", "units": [{ "a": { "x": 7, "y": 13, "z": 23 }, "b": { "x": 8, "y": 13, "z": 23 }, "facing": 3, "unitId": "s17A", "role": "market1" }, { "a": { "x": 7, "y": 14, "z": 23 }, "b": { "x": 8, "y": 14, "z": 23 }, "facing": 3, "unitId": "s17B", "role": "market2" }, { "a": { "x": 7, "y": 15, "z": 23 }, "b": { "x": 8, "y": 15, "z": 23 }, "facing": 3, "unitId": "s17C", "role": "market3" }, { "a": { "x": 7, "y": 16, "z": 23 }, "b": { "x": 8, "y": 16, "z": 23 }, "facing": 3, "unitId": "s17J", "role": "job" }] }, { "bayNumber": 18, "stallId": "retail_x24_y2_z15", "units": [{ "a": { "x": 4, "y": 13, "z": 25 }, "b": { "x": 5, "y": 13, "z": 25 }, "facing": 3, "unitId": "s18A", "role": "market1" }, { "a": { "x": 4, "y": 14, "z": 25 }, "b": { "x": 5, "y": 14, "z": 25 }, "facing": 3, "unitId": "s18B", "role": "market2" }, { "a": { "x": 4, "y": 15, "z": 25 }, "b": { "x": 5, "y": 15, "z": 25 }, "facing": 3, "unitId": "s18C", "role": "market3" }, { "a": { "x": 4, "y": 16, "z": 25 }, "b": { "x": 5, "y": 16, "z": 25 }, "facing": 3, "unitId": "s18J", "role": "job" }] }, { "bayNumber": 19, "stallId": "retail_x3_y1_z21", "units": [{ "a": { "x": 7, "y": 13, "z": 25 }, "b": { "x": 8, "y": 13, "z": 25 }, "facing": 3, "unitId": "s19A", "role": "market1" }, { "a": { "x": 7, "y": 14, "z": 25 }, "b": { "x": 8, "y": 14, "z": 25 }, "facing": 3, "unitId": "s19B", "role": "market2" }, { "a": { "x": 7, "y": 15, "z": 25 }, "b": { "x": 8, "y": 15, "z": 25 }, "facing": 3, "unitId": "s19C", "role": "market3" }, { "a": { "x": 7, "y": 16, "z": 25 }, "b": { "x": 8, "y": 16, "z": 25 }, "facing": 3, "unitId": "s19J", "role": "job" }] }, { "bayNumber": 20, "stallId": "retail_x3_y1_z24", "units": [{ "a": { "x": 10, "y": 13, "z": 25 }, "b": { "x": 11, "y": 13, "z": 25 }, "facing": 3, "unitId": "s20A", "role": "market1" }, { "a": { "x": 10, "y": 14, "z": 25 }, "b": { "x": 11, "y": 14, "z": 25 }, "facing": 3, "unitId": "s20B", "role": "market2" }, { "a": { "x": 10, "y": 15, "z": 25 }, "b": { "x": 11, "y": 15, "z": 25 }, "facing": 3, "unitId": "s20C", "role": "market3" }, { "a": { "x": 10, "y": 16, "z": 25 }, "b": { "x": 11, "y": 16, "z": 25 }, "facing": 3, "unitId": "s20J", "role": "job" }] }, { "bayNumber": 21, "stallId": "retail_island_a_west_01", "units": [{ "unitId": "s21A", "role": "market1", "a": { "x": 23, "y": 13, "z": 3 }, "b": { "x": 24, "y": 13, "z": 3 }, "facing": 3 }, { "unitId": "s21B", "role": "market2", "a": { "x": 23, "y": 14, "z": 3 }, "b": { "x": 24, "y": 14, "z": 3 }, "facing": 3 }, { "unitId": "s21C", "role": "market3", "a": { "x": 23, "y": 15, "z": 3 }, "b": { "x": 24, "y": 15, "z": 3 }, "facing": 3 }, { "unitId": "s21J", "role": "job", "a": { "x": 23, "y": 16, "z": 3 }, "b": { "x": 24, "y": 16, "z": 3 }, "facing": 3 }] }, { "bayNumber": 22, "stallId": "retail_island_a_west_02", "units": [{ "unitId": "s22A", "role": "market1", "a": { "x": 26, "y": 13, "z": 3 }, "b": { "x": 26, "y": 13, "z": 4 }, "facing": 4 }, { "unitId": "s22B", "role": "market2", "a": { "x": 26, "y": 14, "z": 3 }, "b": { "x": 26, "y": 14, "z": 4 }, "facing": 4 }, { "unitId": "s22C", "role": "market3", "a": { "x": 26, "y": 15, "z": 3 }, "b": { "x": 26, "y": 15, "z": 4 }, "facing": 4 }, { "unitId": "s22J", "role": "job", "a": { "x": 26, "y": 16, "z": 3 }, "b": { "x": 26, "y": 16, "z": 4 }, "facing": 4 }] }, { "bayNumber": 23, "stallId": "retail_island_a_west_03", "units": [{ "unitId": "s23A", "role": "market1", "a": { "x": 29, "y": 13, "z": 8 }, "b": { "x": 30, "y": 13, "z": 8 }, "facing": 3 }, { "unitId": "s23B", "role": "market2", "a": { "x": 29, "y": 14, "z": 8 }, "b": { "x": 30, "y": 14, "z": 8 }, "facing": 3 }, { "unitId": "s23C", "role": "market3", "a": { "x": 29, "y": 15, "z": 8 }, "b": { "x": 30, "y": 15, "z": 8 }, "facing": 3 }, { "unitId": "s23J", "role": "job", "a": { "x": 29, "y": 16, "z": 8 }, "b": { "x": 30, "y": 16, "z": 8 }, "facing": 3 }] }, { "bayNumber": 24, "stallId": "retail_island_a_west_04", "units": [{ "unitId": "s24A", "role": "market1", "a": { "x": 29, "y": 13, "z": 19 }, "b": { "x": 30, "y": 13, "z": 19 }, "facing": 3 }, { "unitId": "s24B", "role": "market2", "a": { "x": 29, "y": 14, "z": 19 }, "b": { "x": 30, "y": 14, "z": 19 }, "facing": 3 }, { "unitId": "s24C", "role": "market3", "a": { "x": 29, "y": 15, "z": 19 }, "b": { "x": 30, "y": 15, "z": 19 }, "facing": 3 }, { "unitId": "s24J", "role": "job", "a": { "x": 29, "y": 16, "z": 19 }, "b": { "x": 30, "y": 16, "z": 19 }, "facing": 3 }] }, { "bayNumber": 25, "stallId": "retail_island_a_west_05", "units": [{ "unitId": "s25A", "role": "market1", "a": { "x": 4, "y": 13, "z": 14 }, "b": { "x": 4, "y": 13, "z": 15 }, "facing": 5 }, { "unitId": "s25B", "role": "market2", "a": { "x": 4, "y": 14, "z": 14 }, "b": { "x": 4, "y": 14, "z": 15 }, "facing": 5 }, { "unitId": "s25C", "role": "market3", "a": { "x": 4, "y": 15, "z": 14 }, "b": { "x": 4, "y": 15, "z": 15 }, "facing": 5 }, { "unitId": "s25J", "role": "job", "a": { "x": 4, "y": 16, "z": 14 }, "b": { "x": 4, "y": 16, "z": 15 }, "facing": 5 }] }, { "bayNumber": 26, "stallId": "retail_island_a_east_01", "units": [{ "unitId": "s26A", "role": "market1", "a": { "x": 17, "y": 13, "z": 4 }, "b": { "x": 18, "y": 13, "z": 4 }, "facing": 3 }, { "unitId": "s26B", "role": "market2", "a": { "x": 17, "y": 14, "z": 4 }, "b": { "x": 18, "y": 14, "z": 4 }, "facing": 3 }, { "unitId": "s26C", "role": "market3", "a": { "x": 17, "y": 15, "z": 4 }, "b": { "x": 18, "y": 15, "z": 4 }, "facing": 3 }, { "unitId": "s26J", "role": "job", "a": { "x": 17, "y": 16, "z": 4 }, "b": { "x": 18, "y": 16, "z": 4 }, "facing": 3 }] }, { "bayNumber": 27, "stallId": "retail_island_a_east_02", "units": [{ "unitId": "s27A", "role": "market1", "a": { "x": 22, "y": 13, "z": 5 }, "b": { "x": 23, "y": 13, "z": 5 }, "facing": 2 }, { "unitId": "s27B", "role": "market2", "a": { "x": 22, "y": 14, "z": 5 }, "b": { "x": 23, "y": 14, "z": 5 }, "facing": 2 }, { "unitId": "s27C", "role": "market3", "a": { "x": 22, "y": 15, "z": 5 }, "b": { "x": 23, "y": 15, "z": 5 }, "facing": 2 }, { "unitId": "s27J", "role": "job", "a": { "x": 22, "y": 16, "z": 5 }, "b": { "x": 23, "y": 16, "z": 5 }, "facing": 2 }] }, { "bayNumber": 28, "stallId": "retail_island_a_east_03", "units": [{ "unitId": "s28A", "role": "market1", "a": { "x": 25, "y": 13, "z": 5 }, "b": { "x": 25, "y": 13, "z": 6 }, "facing": 4 }, { "unitId": "s28B", "role": "market2", "a": { "x": 25, "y": 14, "z": 5 }, "b": { "x": 25, "y": 14, "z": 6 }, "facing": 4 }, { "unitId": "s28C", "role": "market3", "a": { "x": 25, "y": 15, "z": 5 }, "b": { "x": 25, "y": 15, "z": 6 }, "facing": 4 }, { "unitId": "s28J", "role": "job", "a": { "x": 25, "y": 16, "z": 5 }, "b": { "x": 25, "y": 16, "z": 6 }, "facing": 4 }] }, { "bayNumber": 29, "stallId": "retail_island_a_east_04", "units": [{ "unitId": "s29A", "role": "market1", "a": { "x": 27, "y": 13, "z": 6 }, "b": { "x": 27, "y": 13, "z": 7 }, "facing": 4 }, { "unitId": "s29B", "role": "market2", "a": { "x": 27, "y": 14, "z": 6 }, "b": { "x": 27, "y": 14, "z": 7 }, "facing": 4 }, { "unitId": "s29C", "role": "market3", "a": { "x": 27, "y": 15, "z": 6 }, "b": { "x": 27, "y": 15, "z": 7 }, "facing": 4 }, { "unitId": "s29J", "role": "job", "a": { "x": 27, "y": 16, "z": 6 }, "b": { "x": 27, "y": 16, "z": 7 }, "facing": 4 }] }, { "bayNumber": 30, "stallId": "retail_island_a_east_05", "units": [{ "unitId": "s30A", "role": "market1", "a": { "x": 27, "y": 13, "z": 9 }, "b": { "x": 27, "y": 13, "z": 10 }, "facing": 4 }, { "unitId": "s30B", "role": "market2", "a": { "x": 27, "y": 14, "z": 9 }, "b": { "x": 27, "y": 14, "z": 10 }, "facing": 4 }, { "unitId": "s30C", "role": "market3", "a": { "x": 27, "y": 15, "z": 9 }, "b": { "x": 27, "y": 15, "z": 10 }, "facing": 4 }, { "unitId": "s30J", "role": "job", "a": { "x": 27, "y": 16, "z": 9 }, "b": { "x": 27, "y": 16, "z": 10 }, "facing": 4 }] }, { "bayNumber": 31, "stallId": "retail_island_b_west_01", "units": [{ "unitId": "s31A", "role": "market1", "a": { "x": 27, "y": 13, "z": 12 }, "b": { "x": 27, "y": 13, "z": 13 }, "facing": 4 }, { "unitId": "s31B", "role": "market2", "a": { "x": 27, "y": 14, "z": 12 }, "b": { "x": 27, "y": 14, "z": 13 }, "facing": 4 }, { "unitId": "s31C", "role": "market3", "a": { "x": 27, "y": 15, "z": 12 }, "b": { "x": 27, "y": 15, "z": 13 }, "facing": 4 }, { "unitId": "s31J", "role": "job", "a": { "x": 27, "y": 16, "z": 12 }, "b": { "x": 27, "y": 16, "z": 13 }, "facing": 4 }] }, { "bayNumber": 32, "stallId": "retail_island_b_west_02", "units": [{ "unitId": "s32A", "role": "market1", "a": { "x": 27, "y": 13, "z": 15 }, "b": { "x": 27, "y": 13, "z": 16 }, "facing": 4 }, { "unitId": "s32B", "role": "market2", "a": { "x": 27, "y": 14, "z": 15 }, "b": { "x": 27, "y": 14, "z": 16 }, "facing": 4 }, { "unitId": "s32C", "role": "market3", "a": { "x": 27, "y": 15, "z": 15 }, "b": { "x": 27, "y": 15, "z": 16 }, "facing": 4 }, { "unitId": "s32J", "role": "job", "a": { "x": 27, "y": 16, "z": 15 }, "b": { "x": 27, "y": 16, "z": 16 }, "facing": 4 }] }, { "bayNumber": 33, "stallId": "retail_island_b_west_03", "units": [{ "unitId": "s33A", "role": "market1", "a": { "x": 27, "y": 13, "z": 18 }, "b": { "x": 27, "y": 13, "z": 19 }, "facing": 4 }, { "unitId": "s33B", "role": "market2", "a": { "x": 27, "y": 14, "z": 18 }, "b": { "x": 27, "y": 14, "z": 19 }, "facing": 4 }, { "unitId": "s33C", "role": "market3", "a": { "x": 27, "y": 15, "z": 18 }, "b": { "x": 27, "y": 15, "z": 19 }, "facing": 4 }, { "unitId": "s33J", "role": "job", "a": { "x": 27, "y": 16, "z": 18 }, "b": { "x": 27, "y": 16, "z": 19 }, "facing": 4 }] }, { "bayNumber": 34, "stallId": "retail_island_b_west_04", "units": [{ "unitId": "s34A", "role": "market1", "a": { "x": 27, "y": 13, "z": 21 }, "b": { "x": 27, "y": 13, "z": 22 }, "facing": 4 }, { "unitId": "s34B", "role": "market2", "a": { "x": 27, "y": 14, "z": 21 }, "b": { "x": 27, "y": 14, "z": 22 }, "facing": 4 }, { "unitId": "s34C", "role": "market3", "a": { "x": 27, "y": 15, "z": 21 }, "b": { "x": 27, "y": 15, "z": 22 }, "facing": 4 }, { "unitId": "s34J", "role": "job", "a": { "x": 27, "y": 16, "z": 21 }, "b": { "x": 27, "y": 16, "z": 22 }, "facing": 4 }] }, { "bayNumber": 35, "stallId": "retail_island_b_west_05", "units": [{ "unitId": "s35A", "role": "market1", "a": { "x": 27, "y": 13, "z": 24 }, "b": { "x": 27, "y": 13, "z": 25 }, "facing": 4 }, { "unitId": "s35B", "role": "market2", "a": { "x": 27, "y": 14, "z": 24 }, "b": { "x": 27, "y": 14, "z": 25 }, "facing": 4 }, { "unitId": "s35C", "role": "market3", "a": { "x": 27, "y": 15, "z": 24 }, "b": { "x": 27, "y": 15, "z": 25 }, "facing": 4 }, { "unitId": "s35J", "role": "job", "a": { "x": 27, "y": 16, "z": 24 }, "b": { "x": 27, "y": 16, "z": 25 }, "facing": 4 }] }, { "bayNumber": 36, "stallId": "retail_island_b_east_01", "units": [{ "unitId": "s36A", "role": "market1", "a": { "x": 16, "y": 13, "z": 6 }, "b": { "x": 17, "y": 13, "z": 6 }, "facing": 2 }, { "unitId": "s36B", "role": "market2", "a": { "x": 16, "y": 14, "z": 6 }, "b": { "x": 17, "y": 14, "z": 6 }, "facing": 2 }, { "unitId": "s36C", "role": "market3", "a": { "x": 16, "y": 15, "z": 6 }, "b": { "x": 17, "y": 15, "z": 6 }, "facing": 2 }, { "unitId": "s36J", "role": "job", "a": { "x": 16, "y": 16, "z": 6 }, "b": { "x": 17, "y": 16, "z": 6 }, "facing": 2 }] }, { "bayNumber": 37, "stallId": "retail_island_b_east_02", "units": [{ "unitId": "s37A", "role": "market1", "a": { "x": 19, "y": 13, "z": 6 }, "b": { "x": 19, "y": 13, "z": 7 }, "facing": 4 }, { "unitId": "s37B", "role": "market2", "a": { "x": 19, "y": 14, "z": 6 }, "b": { "x": 19, "y": 14, "z": 7 }, "facing": 4 }, { "unitId": "s37C", "role": "market3", "a": { "x": 19, "y": 15, "z": 6 }, "b": { "x": 19, "y": 15, "z": 7 }, "facing": 4 }, { "unitId": "s37J", "role": "job", "a": { "x": 19, "y": 16, "z": 6 }, "b": { "x": 19, "y": 16, "z": 7 }, "facing": 4 }] }, { "bayNumber": 38, "stallId": "retail_island_b_east_03", "units": [{ "unitId": "s38A", "role": "market1", "a": { "x": 23, "y": 13, "z": 7 }, "b": { "x": 23, "y": 13, "z": 8 }, "facing": 5 }, { "unitId": "s38B", "role": "market2", "a": { "x": 23, "y": 14, "z": 7 }, "b": { "x": 23, "y": 14, "z": 8 }, "facing": 5 }, { "unitId": "s38C", "role": "market3", "a": { "x": 23, "y": 15, "z": 7 }, "b": { "x": 23, "y": 15, "z": 8 }, "facing": 5 }, { "unitId": "s38J", "role": "job", "a": { "x": 23, "y": 16, "z": 7 }, "b": { "x": 23, "y": 16, "z": 8 }, "facing": 5 }] }, { "bayNumber": 39, "stallId": "retail_island_b_east_04", "units": [{ "unitId": "s39A", "role": "market1", "a": { "x": 25, "y": 13, "z": 8 }, "b": { "x": 25, "y": 13, "z": 9 }, "facing": 4 }, { "unitId": "s39B", "role": "market2", "a": { "x": 25, "y": 14, "z": 8 }, "b": { "x": 25, "y": 14, "z": 9 }, "facing": 4 }, { "unitId": "s39C", "role": "market3", "a": { "x": 25, "y": 15, "z": 8 }, "b": { "x": 25, "y": 15, "z": 9 }, "facing": 4 }, { "unitId": "s39J", "role": "job", "a": { "x": 25, "y": 16, "z": 8 }, "b": { "x": 25, "y": 16, "z": 9 }, "facing": 4 }] }, { "bayNumber": 40, "stallId": "retail_island_b_east_05", "units": [{ "unitId": "s40A", "role": "market1", "a": { "x": 25, "y": 13, "z": 19 }, "b": { "x": 25, "y": 13, "z": 20 }, "facing": 4 }, { "unitId": "s40B", "role": "market2", "a": { "x": 25, "y": 14, "z": 19 }, "b": { "x": 25, "y": 14, "z": 20 }, "facing": 4 }, { "unitId": "s40C", "role": "market3", "a": { "x": 25, "y": 15, "z": 19 }, "b": { "x": 25, "y": 15, "z": 20 }, "facing": 4 }, { "unitId": "s40J", "role": "job", "a": { "x": 25, "y": 16, "z": 19 }, "b": { "x": 25, "y": 16, "z": 20 }, "facing": 4 }] }];
 
 // source/server-addons/economy/src/runtime/bank_protection_bridge.ts
-import { system as system7, ScriptEventSource } from "@minecraft/server";
+import { system as system8, ScriptEventSource } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/bank_setup.ts
-import { world as world8, system as system6, BlockPermutation as BlockPermutation2 } from "@minecraft/server";
+import { world as world10, system as system7, BlockPermutation as BlockPermutation2 } from "@minecraft/server";
 
 // source/server-addons/economy/src/core/player_storage_columns.ts
 var TOTAL_COLUMNS = 20;
@@ -9633,10 +10012,10 @@ function validateNativeWitness(unit, witness, options) {
 }
 
 // source/server-addons/economy/src/runtime/player_columns.ts
-import { world as world6, ItemStack as ItemStack2 } from "@minecraft/server";
+import { world as world8, ItemStack as ItemStack3 } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/native_registry_store.ts
-import { world as world5 } from "@minecraft/server";
+import { world as world7 } from "@minecraft/server";
 
 // source/server-addons/economy/src/core/column_registry_codec.ts
 var MAX_BYTES = 128e3;
@@ -9700,7 +10079,7 @@ function writeRegistryRecord(port2, key2, value) {
 // source/server-addons/economy/src/runtime/native_registry_store.ts
 var port = {
   get: (key2) => {
-    const raw = world5.getDynamicProperty(key2);
+    const raw = world7.getDynamicProperty(key2);
     if (raw === void 0) return;
     if (typeof raw !== "string") throw Error("Invalid native registry property");
     return JSON.parse(raw);
@@ -9708,21 +10087,21 @@ var port = {
   set: (key2, value) => {
     const raw = JSON.stringify(value);
     if (utf8ByteLength2(raw) > 3e4) throw Error("Native registry property exceeds byte limit");
-    world5.setDynamicProperty(key2, raw);
-    if (world5.getDynamicProperty(key2) !== raw) throw Error("Native registry write could not be verified");
+    world7.setDynamicProperty(key2, raw);
+    if (world7.getDynamicProperty(key2) !== raw) throw Error("Native registry write could not be verified");
   },
-  remove: (key2) => world5.setDynamicProperty(key2, void 0)
+  remove: (key2) => world7.setDynamicProperty(key2, void 0)
 };
 var verified = /* @__PURE__ */ new Map();
 function readNativeRegistry(key2, validate2) {
   let cached = verified.get(key2);
-  if (cached && ![...cached.reads].every(([property, raw]) => world5.getDynamicProperty(property) === raw)) {
+  if (cached && ![...cached.reads].every(([property, raw]) => world7.getDynamicProperty(property) === raw)) {
     verified.delete(key2);
     cached = void 0;
   }
   if (!cached) {
     const reads = /* @__PURE__ */ new Map(), value2 = readRegistryRecord({ ...port, get: (property) => {
-      const raw = world5.getDynamicProperty(property);
+      const raw = world7.getDynamicProperty(property);
       reads.set(property, raw);
       if (raw === void 0) return;
       if (typeof raw !== "string") throw Error("Invalid native registry property");
@@ -9746,14 +10125,14 @@ var pointKey = (p) => `${p.x},${p.y},${p.z}`;
 var signature = (dimension, unit) => JSON.stringify({ dimension, ...unit });
 var proofKey = (unit) => `economy:column_pair:${unit.unitId}`;
 function container(dimension, p) {
-  const block = world6.getDimension(dimension).getBlock(p);
+  const block = world8.getDimension(dimension).getBlock(p);
   if (block?.typeId !== "minecraft:chest") throw Error(`Place a normal double chest at ${pointKey(p)}`);
   const c = block.getComponent("minecraft:inventory")?.container;
   if (!c || c.size !== 54) throw Error(`The chest at ${pointKey(p)} must be a loaded 54-slot double chest`);
   return c;
 }
 function inspectPair(dimension, unit) {
-  const dimensionRef = world6.getDimension(dimension);
+  const dimensionRef = world8.getDimension(dimension);
   for (const p of [unit.a, unit.b]) {
     const block = dimensionRef.getBlock(p);
     if (block?.permutation.getState("facing_direction") !== unit.facing) throw Error("Chest facing changed");
@@ -9774,7 +10153,7 @@ var NativeColumnWitness = class {
     try {
       const [a, b] = inspectPair(dimension, unit);
       const proof = JSON.stringify({ status: "READY", signature: signature(dimension, unit) });
-      return { unitId: unit.unitId, loaded: true, size: a.size, halvesMatched: world6.getDynamicProperty(proofKey(unit)) === proof && a.emptySlotsCount === b.emptySlotsCount, emptySlotsCount: a.emptySlotsCount };
+      return { unitId: unit.unitId, loaded: true, size: a.size, halvesMatched: world8.getDynamicProperty(proofKey(unit)) === proof && a.emptySlotsCount === b.emptySlotsCount, emptySlotsCount: a.emptySlotsCount };
     } catch (error) {
       return { unitId: unit.unitId, loaded: false, size: 0, halvesMatched: false, emptySlotsCount: 0, error: String(error) };
     }
@@ -9782,27 +10161,27 @@ var NativeColumnWitness = class {
   commission(dimension, unit) {
     const [a, b] = inspectPair(dimension, unit);
     if (a.emptySlotsCount !== 54 || b.emptySlotsCount !== 54) throw Error("Empty both halves before registering storage");
-    const key2 = proofKey(unit), sig = signature(dimension, unit), previous = world6.getDynamicProperty(key2);
+    const key2 = proofKey(unit), sig = signature(dimension, unit), previous = world8.getDynamicProperty(key2);
     if (previous !== void 0) {
       const parsed = JSON.parse(String(previous));
       if (parsed.status === "INTENT") throw Error("An interrupted chest pairing probe needs operator inspection");
       if (parsed.status === "READY" && parsed.signature === sig) return;
       throw Error("This unit was already registered at another location");
     }
-    const marker = new ItemStack2("minecraft:wooden_shovel", 1), token = `pair:${unit.unitId}:${Date.now()}`;
-    if (marker.maxAmount !== 1) throw Error("Pair-probe marker must be nonstackable");
-    marker.setDynamicProperty("economy:pair_probe", token);
-    if (marker.getDynamicProperty("economy:pair_probe") !== token) throw Error("Pair-probe item properties unsupported");
+    const marker2 = new ItemStack3("minecraft:wooden_shovel", 1), token = `pair:${unit.unitId}:${Date.now()}`;
+    if (marker2.maxAmount !== 1) throw Error("Pair-probe marker must be nonstackable");
+    marker2.setDynamicProperty("economy:pair_probe", token);
+    if (marker2.getDynamicProperty("economy:pair_probe") !== token) throw Error("Pair-probe item properties unsupported");
     const intent = JSON.stringify({ status: "INTENT", signature: sig });
-    world6.setDynamicProperty(key2, intent);
-    if (world6.getDynamicProperty(key2) !== intent) throw Error("Pairing intent could not be saved");
-    a.setItem(0, marker);
+    world8.setDynamicProperty(key2, intent);
+    if (world8.getDynamicProperty(key2) !== intent) throw Error("Pairing intent could not be saved");
+    a.setItem(0, marker2);
     if (b.getItem(0)?.getDynamicProperty("economy:pair_probe") !== token) throw Error("Chest halves do not expose the same inventory");
     b.setItem(0, void 0);
     if (a.getItem(0) !== void 0 || a.emptySlotsCount !== 54 || b.emptySlotsCount !== 54) throw Error("Pair-probe removal could not be verified");
     const proof = JSON.stringify({ status: "READY", signature: sig });
-    world6.setDynamicProperty(key2, proof);
-    if (world6.getDynamicProperty(key2) !== proof) throw Error("Pairing receipt could not be verified");
+    world8.setDynamicProperty(key2, proof);
+    if (world8.getDynamicProperty(key2) !== proof) throw Error("Pairing receipt could not be verified");
   }
 };
 function validateSetup(registry) {
@@ -9872,7 +10251,7 @@ function restoreDisplaySample(item2, identity2) {
 }
 
 // source/server-addons/economy/src/runtime/bank_storage.ts
-import { world as world7, BlockPermutation } from "@minecraft/server";
+import { world as world9, BlockPermutation } from "@minecraft/server";
 
 // source/server-addons/economy/src/core/ports.ts
 var EscrowCapacityError = class extends Error {
@@ -10409,7 +10788,7 @@ function containerAt(dim, p) {
   return c;
 }
 function pairContainer(reg, unit) {
-  const dim = world7.getDimension(reg.dimension);
+  const dim = world9.getDimension(reg.dimension);
   const a = absolute(reg.origin, unit.a), b = absolute(reg.origin, unit.b);
   const approach = absolute(reg.origin, unit.approach);
   if (!dim.getBlock(approach)?.isAir || !dim.getBlock({ ...approach, y: approach.y + 1 })?.isAir) throw new Error("Storage approach is obstructed or unsupported");
@@ -10444,7 +10823,7 @@ function storageReady(state, pairs) {
   }
 }
 function preflightUnit(reg, unit) {
-  const dim = world7.getDimension(reg.dimension);
+  const dim = world9.getDimension(reg.dimension);
   const approach = absolute(reg.origin, unit.approach);
   if (!dim.getBlock(approach)?.isAir || !dim.getBlock({ ...approach, y: approach.y + 1 })?.isAir || !dim.getBlock({ ...approach, y: approach.y - 1 })?.isSolid) throw new Error("Storage approach is obstructed or unsupported");
   for (const rel of [unit.a, unit.b]) {
@@ -10608,7 +10987,7 @@ function bound(state) {
   for (const { unit } of units(state)) for (const p of [unit.a, unit.b]) if (p.x <= state.bounds.min.x || p.x >= state.bounds.max.x || p.z <= state.bounds.min.z || p.z >= state.bounds.max.z || p.y < state.origin.y + 6 || p.y + 1 > state.bounds.max.y) throw Error("Bay coordinates exceed protected upstairs bounds");
 }
 function readJournal(state) {
-  const raw = world8.getDynamicProperty(KEY3);
+  const raw = world10.getDynamicProperty(KEY3);
   if (raw === void 0) return;
   if (typeof raw !== "string") throw Error("Invalid bank setup journal");
   const value = JSON.parse(raw), expected = units(state);
@@ -10633,7 +11012,7 @@ function expectedRegistry(state, current2) {
 }
 var organizedCache;
 function organizedBankSetupReady(state) {
-  const placement = JSON.stringify(state), raw = world8.getDynamicProperty(KEY3), columns = world8.getDynamicProperty("economy:column_setup");
+  const placement = JSON.stringify(state), raw = world10.getDynamicProperty(KEY3), columns = world10.getDynamicProperty("economy:column_setup");
   const paged = typeof columns === "string" && columns.includes('"pagedRegistry":1');
   if (!paged && organizedCache?.placement === placement && organizedCache.journal === raw && organizedCache.columns === columns) return organizedCache.ready;
   let ready = false;
@@ -10649,7 +11028,7 @@ function organizedBankSetupReady(state) {
 }
 
 // source/server-addons/economy/src/runtime/storefronts.ts
-import { world as world9 } from "@minecraft/server";
+import { world as world11 } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/storefront_layout.ts
 var STOREFRONT_OFFSETS = [{ "slotId": "left_01", "x": 4, "y": 1, "z": 16, "facing": "east" }, { "slotId": "left_02", "x": 4, "y": 1, "z": 17, "facing": "east" }, { "slotId": "left_03", "x": 4, "y": 1, "z": 18, "facing": "east" }, { "slotId": "left_04", "x": 4, "y": 1, "z": 19, "facing": "east" }, { "slotId": "left_05", "x": 4, "y": 1, "z": 20, "facing": "east" }, { "slotId": "left_06", "x": 4, "y": 1, "z": 21, "facing": "east" }, { "slotId": "left_07", "x": 4, "y": 1, "z": 22, "facing": "east" }, { "slotId": "left_08", "x": 4, "y": 1, "z": 23, "facing": "east" }, { "slotId": "left_09", "x": 4, "y": 1, "z": 24, "facing": "east" }, { "slotId": "left_10", "x": 4, "y": 1, "z": 25, "facing": "east" }, { "slotId": "right_01", "x": 30, "y": 1, "z": 16, "facing": "west" }, { "slotId": "right_02", "x": 30, "y": 1, "z": 17, "facing": "west" }, { "slotId": "right_03", "x": 30, "y": 1, "z": 18, "facing": "west" }, { "slotId": "right_04", "x": 30, "y": 1, "z": 19, "facing": "west" }, { "slotId": "right_05", "x": 30, "y": 1, "z": 20, "facing": "west" }, { "slotId": "right_06", "x": 30, "y": 1, "z": 21, "facing": "west" }, { "slotId": "right_07", "x": 30, "y": 1, "z": 22, "facing": "west" }, { "slotId": "right_08", "x": 30, "y": 1, "z": 23, "facing": "west" }, { "slotId": "right_09", "x": 30, "y": 1, "z": 24, "facing": "west" }, { "slotId": "right_10", "x": 30, "y": 1, "z": 25, "facing": "west" }, { "slotId": "island_a_west_01", "x": 10, "y": 1, "z": 18, "facing": "west" }, { "slotId": "island_a_west_02", "x": 10, "y": 1, "z": 19, "facing": "west" }, { "slotId": "island_a_west_03", "x": 10, "y": 1, "z": 20, "facing": "west" }, { "slotId": "island_a_west_04", "x": 10, "y": 1, "z": 21, "facing": "west" }, { "slotId": "island_a_west_05", "x": 10, "y": 1, "z": 22, "facing": "west" }, { "slotId": "island_a_east_01", "x": 11, "y": 1, "z": 18, "facing": "east" }, { "slotId": "island_a_east_02", "x": 11, "y": 1, "z": 19, "facing": "east" }, { "slotId": "island_a_east_03", "x": 11, "y": 1, "z": 20, "facing": "east" }, { "slotId": "island_a_east_04", "x": 11, "y": 1, "z": 21, "facing": "east" }, { "slotId": "island_a_east_05", "x": 11, "y": 1, "z": 22, "facing": "east" }, { "slotId": "island_b_west_01", "x": 23, "y": 1, "z": 18, "facing": "west" }, { "slotId": "island_b_west_02", "x": 23, "y": 1, "z": 19, "facing": "west" }, { "slotId": "island_b_west_03", "x": 23, "y": 1, "z": 20, "facing": "west" }, { "slotId": "island_b_west_04", "x": 23, "y": 1, "z": 21, "facing": "west" }, { "slotId": "island_b_west_05", "x": 23, "y": 1, "z": 22, "facing": "west" }, { "slotId": "island_b_east_01", "x": 24, "y": 1, "z": 18, "facing": "east" }, { "slotId": "island_b_east_02", "x": 24, "y": 1, "z": 19, "facing": "east" }, { "slotId": "island_b_east_03", "x": 24, "y": 1, "z": 20, "facing": "east" }, { "slotId": "island_b_east_04", "x": 24, "y": 1, "z": 21, "facing": "east" }, { "slotId": "island_b_east_05", "x": 24, "y": 1, "z": 22, "facing": "east" }];
@@ -10669,7 +11048,7 @@ function bankBound(bank) {
 }
 function read(bank) {
   bankBound(bank);
-  const raw = world9.getDynamicProperty(KEY4);
+  const raw = world11.getDynamicProperty(KEY4);
   if (raw === void 0) return { version: 1, bankSignature: stamp(bank), revision: 1, bindings: [] };
   if (typeof raw !== "string") throw Error("Invalid storefront registry");
   const value = JSON.parse(raw);
@@ -10693,7 +11072,7 @@ function inspectStorefrontSlot(bank, slotId, placed) {
   bankBound(bank);
   const slot = storefrontSlots(bank).find((s) => s.slotId === slotId);
   if (!slot) throw Error("Choose a reviewed storefront position");
-  const dimension = world9.getDimension(bank.dimension), counter = dimension.getBlock(slot.counter), shelf = dimension.getBlock(slot.shelf);
+  const dimension = world11.getDimension(bank.dimension), counter = dimension.getBlock(slot.counter), shelf = dimension.getBlock(slot.shelf);
   for (const p of [slot.counter, slot.shelf, slot.approach]) if (p.x <= bank.bounds.min.x || p.x >= bank.bounds.max.x || p.z <= bank.bounds.min.z || p.z >= bank.bounds.max.z || p.y >= bank.origin.y + 6) throw Error("Storefront position is outside the approved downstairs area");
   if (!counter || !shelf) throw Error("Load this storefront before setup");
   if (placed) {
@@ -10722,8 +11101,8 @@ function bindStorefront(bank, input, assertAuthorized, canRelink) {
   const next = { ...registry, revision: registry.revision + 1, bindings: [...registry.bindings.filter((b) => b.bayNumber !== bay.bayNumber), binding].sort((a, b) => a.bayNumber - b.bayNumber) };
   const raw = JSON.stringify(next);
   if (utf8ByteLength2(raw) > 3e4) throw Error("Storefront registry exceeds capacity");
-  world9.setDynamicProperty(KEY4, raw);
-  if (world9.getDynamicProperty(KEY4) !== raw) throw Error("Storefront link save could not be verified; inspect before retrying");
+  world11.setDynamicProperty(KEY4, raw);
+  if (world11.getDynamicProperty(KEY4) !== raw) throw Error("Storefront link save could not be verified; inspect before retrying");
   return { ...binding };
 }
 function boundStorefrontAt(bank, block) {
@@ -10743,8 +11122,8 @@ function unbindStorefront(bank, expected, revision, canRelease) {
   const registry = read(bank), current2 = registry.bindings.find((row) => row.bayNumber === expected.bayNumber);
   if (registry.revision !== revision || !current2 || current2.slotId !== expected.slotId || current2.revision !== expected.revision || current2.linkedBy !== expected.linkedBy || current2.linkedAt !== expected.linkedAt || !canRelease()) throw Error("Storefront ownership or shelf custody changed");
   const raw = JSON.stringify({ ...registry, revision: registry.revision + 1, bindings: registry.bindings.filter((row) => row !== current2) });
-  world9.setDynamicProperty(KEY4, raw);
-  if (world9.getDynamicProperty(KEY4) !== raw) throw Error("Storefront unlink could not be verified");
+  world11.setDynamicProperty(KEY4, raw);
+  if (world11.getDynamicProperty(KEY4) !== raw) throw Error("Storefront unlink could not be verified");
 }
 function storefrontLabel(slotId) {
   const index2 = STOREFRONT_OFFSETS.findIndex((slot) => slot.slotId === slotId);
@@ -10831,7 +11210,7 @@ function normalizeBankFixtures(state, layout) {
 function installBankProtectionBridge() {
   if (installed) return;
   installed = true;
-  system7.afterEvents.scriptEventReceive.subscribe((event) => {
+  system8.afterEvents.scriptEventReceive.subscribe((event) => {
     if (event.id !== "economy:bank_protection_ack" || event.sourceType !== ScriptEventSource.Server || event.sourceEntity || event.sourceBlock) return;
     try {
       const data = JSON.parse(event.message);
@@ -10906,7 +11285,7 @@ function requestBankProtection(state, createClaim = false, layout) {
   } else {
     delete record.invalidLayout;
   }
-  system7.sendScriptEvent("economy:bank_protection", JSON.stringify(payload));
+  system8.sendScriptEvent("economy:bank_protection", JSON.stringify(payload));
 }
 function bankProtectionReady(state, layout) {
   const zoneId = bankZoneId(state);
@@ -10932,7 +11311,7 @@ function bankProtectionReady(state, layout) {
 var KEY5 = "economy:self_serve_stalls";
 var bankKey = (bank) => JSON.stringify([bank.dimension, bank.origin, bank.structureHash]);
 function journal(bank) {
-  const raw = world10.getDynamicProperty(KEY5);
+  const raw = world12.getDynamicProperty(KEY5);
   if (raw === void 0) return { bank: bankKey(bank), rows: [] };
   if (typeof raw !== "string") throw Error("Storefront recovery record cannot be read");
   const data = JSON.parse(raw), slots = storefrontSlots(bank);
@@ -10945,16 +11324,16 @@ function save(bank, note, remove = false) {
   record.rows = record.rows.filter((row) => row.slot !== note.slot);
   if (!remove) record.rows.push(note);
   const raw = JSON.stringify(record);
-  world10.setDynamicProperty(KEY5, raw);
-  if (world10.getDynamicProperty(KEY5) !== raw) throw Error("Storefront recovery save unverified");
+  world12.setDynamicProperty(KEY5, raw);
+  if (world12.getDynamicProperty(KEY5) !== raw) throw Error("Storefront recovery save unverified");
 }
 function cells(bank, slot) {
-  const dim = world10.getDimension(bank.dimension), counter = dim.getBlock(slot.counter), shelf = dim.getBlock(slot.shelf);
+  const dim = world12.getDimension(bank.dimension), counter = dim.getBlock(slot.counter), shelf = dim.getBlock(slot.shelf);
   if (!counter || !shelf) throw Error("Load the storefront before continuing");
   return { dim, counter, shelf };
 }
 function clearForBuild(bank, slot) {
-  return world10.getDimension(bank.dimension).getEntities({ location: slot.counter, volume: { x: 0.999, y: 1.999, z: 0.999 } }).length === 0;
+  return world12.getDimension(bank.dimension).getEntities({ location: slot.counter, volume: { x: 0.999, y: 1.999, z: 0.999 } }).length === 0;
 }
 var StallPlacement = class {
   constructor(platform, publish = (bank) => {
@@ -11131,11 +11510,10 @@ var StallSelection = class {
         deadline: Date.now() + 12e4,
         phase: "PICK",
         nextRefresh: 0,
-        wasCrouching: player.isSneaking,
-        labels: /* @__PURE__ */ new Map()
+        wasCrouching: player.isSneaking
       });
       player.sendMessage("Choose a glowing stall position and crouch. At a prebuilt stall, stand in front of the shelf.");
-      if (this.interval === void 0) this.interval = system8.runInterval(() => this.tick(), 4);
+      if (this.interval === void 0) this.interval = system9.runInterval(() => this.tick(), 4);
     } catch (error) {
       player.sendMessage(String(error));
     }
@@ -11163,14 +11541,9 @@ var StallSelection = class {
     }
   }
   end(s, message) {
-    for (const shape of s.labels.values()) try {
-      shape.remove();
-    } catch {
-    }
-    s.labels.clear();
     for (const [id2, session] of this.active) if (session === s) this.active.delete(id2);
     if (!this.active.size && this.interval !== void 0) {
-      system8.clearRun(this.interval);
+      system9.clearRun(this.interval);
       this.interval = void 0;
     }
     if (message && s.player.isValid) s.player.sendMessage(message);
@@ -11178,28 +11551,6 @@ var StallSelection = class {
   valid(s, now2) {
     const p = s.player, b = s.bank, l = p.isValid ? p.location : void 0;
     return !!l && now2 < s.deadline && p.dimension.id === b.dimension && l.x >= b.bounds.min.x && l.x <= b.bounds.max.x && l.z >= b.origin.z + 14 && l.z <= b.bounds.max.z && l.y >= b.origin.y && l.y < b.origin.y + 6 && this.platform.account(p) === s.account;
-  }
-  labels(s, open) {
-    const nearest = open.filter((pos) => distance(s.player, pos) <= 12).sort((a, b) => distance(s.player, a) - distance(s.player, b)).slice(0, 12);
-    const keep = new Set(nearest.map((row) => row.slot.slotId));
-    for (const [id2, shape] of s.labels) if (!keep.has(id2)) {
-      shape.remove();
-      s.labels.delete(id2);
-    }
-    for (const pos of nearest) {
-      const id2 = pos.slot.slotId, c = pos.slot.counter, dim = s.player.dimension;
-      const text = storefrontLabel(id2).replace(" \xB7 ", "\n") + (s.phase === "HELD" ? "\nStep off to build" : "");
-      let shape = s.labels.get(id2);
-      if (!shape) {
-        shape = new TextPrimitive({ dimension: dim, x: c.x + 0.5, y: c.y + 2, z: c.z + 0.5 }, text);
-        shape.defaultVisibleToAll = false;
-        shape.visibleTo = [s.player];
-        shape.scale = 0.55;
-        shape.depthTest = true;
-        world11.primitiveShapesManager.addText(shape, dim);
-        s.labels.set(id2, shape);
-      } else if (shape.text !== text) shape.setText(text);
-    }
   }
   async review(s, spot) {
     const player = s.player;
@@ -11255,6 +11606,7 @@ var StallSelection = class {
             if (!this.valid(s, Date.now()) || !this.platform.bank.canMutate(p) || !requireBankAccess(p, this.platform)) throw Error("Bank access changed.");
           });
           this.end(s, `${storefrontLabel(spot.slot.slotId)} is open. Use the shelf to list items.`);
+          world13.sendMessage(`${tone("success", "[Market]")} ${plain(p.name)} opened a stall at ${storefrontLabel(spot.slot.slotId)}.`);
           try {
             p.playSound("random.levelup");
             p.spawnParticle("minecraft:totem_particle", spot.slot.approach);
@@ -11274,7 +11626,6 @@ var StallSelection = class {
           } catch {
           }
         }
-        this.labels(s, open);
         const seconds = Math.ceil((s.deadline - now2) / 1e3), clock = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
         writeHudOnce(p, `${s.chosen ? "Step off to build" : "Stand on a glowing spot and crouch"} \xB7 ${clock} left`, { priority: "direction", ticks: 22 });
       }
@@ -11293,7 +11644,7 @@ var StallSelection = class {
 };
 
 // source/server-addons/economy/src/runtime/competitive_qualification.ts
-var COMPETITIVE_NATIVE_PROOF_SHA256 = "cb25fef4efc8650c2a05897acc0e4eda875f2059b53f576f797110d32e978ac8";
+var COMPETITIVE_NATIVE_PROOF_SHA256 = "df03b5ad3892d0f18893b975a8a0335790d958f11b79ab1419d19e04b85148b1";
 function isNativeSelfServeQualified() {
   return true;
 }
@@ -11304,13 +11655,13 @@ function isNativeShelfDisplayQualified() {
   return true;
 }
 function isNativeCatalogQualified() {
-  return false;
+  return true;
 }
 function isNativeHuntingCacheQualified() {
-  return false;
+  return true;
 }
 function isNativeStaffReserveQualified() {
-  return false;
+  return true;
 }
 function isNativePracticeQualified() {
   return true;
@@ -11364,9 +11715,9 @@ function canFitCheckout(slots, deliveries, port2) {
 
 // source/server-addons/economy/src/runtime/inventory.ts
 import {
-  world as world12,
-  system as system9,
-  ItemStack as ItemStack4
+  world as world14,
+  system as system10,
+  ItemStack as ItemStack5
 } from "@minecraft/server";
 function isOrdinaryDiamond(item2) {
   if (!item2 || item2.typeId !== "minecraft:diamond" || item2.nameTag !== void 0 && item2.nameTag !== "") return false;
@@ -11383,7 +11734,7 @@ var MinecraftInventory = class {
       throw new Error("Invalid holderId: account ID must be a non-empty string");
     }
     const matching = [];
-    for (const p of world12.getAllPlayers()) {
+    for (const p of gameplayPlayers()) {
       if (p.getDynamicProperty("bedrock_econ:account_id") === holderId) {
         matching.push(p);
       }
@@ -11395,11 +11746,11 @@ var MinecraftInventory = class {
       throw new Error(`Duplicate players found for account ID ${holderId}`);
     }
     const player = matching[0];
-    const worldPlayerId = world12.getDynamicProperty(`bedrock_econ:account_binding:${holderId}`);
+    const worldPlayerId = world14.getDynamicProperty(`bedrock_econ:account_binding:${holderId}`);
     if (typeof worldPlayerId === "string" && worldPlayerId !== player.id) {
       throw new Error(`Conflicting world reverse binding for account ${holderId}`);
     }
-    const worldAccountId = world12.getDynamicProperty(`bedrock_econ:player_binding:${player.id}`);
+    const worldAccountId = world14.getDynamicProperty(`bedrock_econ:player_binding:${player.id}`);
     if (typeof worldAccountId === "string" && worldAccountId !== holderId) {
       throw new Error(`Conflicting world reverse binding for player ${player.id}`);
     }
@@ -11420,7 +11771,7 @@ var MinecraftInventory = class {
     const handle = item2.clone();
     this.activeBindings.set(holderId, [{
       slot,
-      tick: system9.currentTick,
+      tick: system10.currentTick,
       handle
     }]);
     return handle;
@@ -11434,7 +11785,7 @@ var MinecraftInventory = class {
       if (!Number.isSafeInteger(slot) || slot < 0 || slot >= container2.size) throw Error("Invalid component slot");
       const item2 = container2.getItem(slot);
       if (!item2) throw Error("A component slot is empty");
-      return { slot, tick: system9.currentTick, handle: item2.clone() };
+      return { slot, tick: system10.currentTick, handle: item2.clone() };
     });
     this.activeBindings.set(holderId, bindings);
     return bindings.map((b) => b.handle);
@@ -11462,7 +11813,7 @@ var MinecraftInventory = class {
     }
     const handle = first.clone();
     handle.amount = 1;
-    this.activeBindings.set(holderId, [{ slot: slots[0], tick: system9.currentTick, handle, group }]);
+    this.activeBindings.set(holderId, [{ slot: slots[0], tick: system10.currentTick, handle, group }]);
     return handle;
   }
   stockBinding(item2) {
@@ -11478,7 +11829,7 @@ var MinecraftInventory = class {
     return { identity: this.describeExactItem(item2).identity, slots: binding.group.map((entry) => ({ slot: entry.slot, count: entry.expected.amount })) };
   }
   verifyStockGroup(holderId, binding) {
-    if (binding.tick !== system9.currentTick) throw Error("Stock selection expired");
+    if (binding.tick !== system10.currentTick) throw Error("Stock selection expired");
     const container2 = this.getPlayer(holderId).getComponent("minecraft:inventory")?.container;
     if (!container2) throw Error("Inventory unavailable");
     for (const entry of binding.group ?? []) {
@@ -11646,7 +11997,7 @@ var MinecraftInventory = class {
     let remaining = count2;
     while (remaining > 0) {
       const chunk = Math.min(remaining, 64);
-      const stack = new ItemStack4("minecraft:diamond", chunk);
+      const stack = new ItemStack5("minecraft:diamond", chunk);
       const rem = inv.container.addItem(stack);
       if (rem && rem.amount > 0) {
         remaining -= chunk - rem.amount;
@@ -11662,7 +12013,7 @@ var MinecraftInventory = class {
     const inv = player.getComponent("inventory");
     if (!inv || !inv.container) return false;
     const bindings = this.activeBindings.get(holderId) ?? [];
-    for (const binding of bindings) if (binding.tick === system9.currentTick && itemMatcher(binding.handle)) {
+    for (const binding of bindings) if (binding.tick === system10.currentTick && itemMatcher(binding.handle)) {
       if (binding.group) {
         try {
           this.verifyStockGroup(holderId, binding);
@@ -11700,7 +12051,7 @@ var MinecraftInventory = class {
     } else {
       const bindings = this.activeBindings.get(holderId);
       if (!bindings?.length) return { success: false, errorReason: "NO_ACTIVE_BINDING" };
-      if (bindings.some((binding2) => binding2.tick !== system9.currentTick)) {
+      if (bindings.some((binding2) => binding2.tick !== system10.currentTick)) {
         this.activeBindings.delete(holderId);
         return { success: false, errorReason: "SELECTION_EXPIRED" };
       }
@@ -11813,10 +12164,10 @@ var ListingGuardedInventory = class extends MinecraftInventory {
 };
 
 // source/server-addons/economy/src/runtime/bank_setup_evidence.ts
-var BANK_SETUP_NATIVE_PROOF_SHA256 = "e735a90274b20ff055d5143002851de158d5222f824f83a64e4f742f636766c4";
+var BANK_SETUP_NATIVE_PROOF_SHA256 = "870e46bfdce58f3f4df9fbb53a7f583fa4e11d74dedbee80e8b9f297b5d09bfd";
 
 // source/server-addons/economy/src/runtime/auction_qualification.ts
-var AUCTION_NATIVE_QUALIFICATION_SHA256 = "ea0ec094873bbcfc3442139947e4de20ea0e08cdf3043e6e3ebcbf427d256e9a";
+var AUCTION_NATIVE_QUALIFICATION_SHA256 = "ab96c897d68e6ac9a14dbe814ab8933a9458498ab59af813bad64dc23bc45fd1";
 function isNativeAuctionDeliveryQualified(day) {
   return AUCTION_NATIVE_QUALIFICATION_SHA256.length === 64 && Number.isSafeInteger(day) && day >= 1 && day <= 24;
 }
@@ -12021,8 +12372,8 @@ var ListingShelves = class {
 };
 
 // source/server-addons/economy/src/runtime/shelf_displays.ts
-import { world as world13, system as system10, BlockPermutation as BlockPermutation4 } from "@minecraft/server";
-var wait2 = () => new Promise((resolve) => system10.runTimeout(resolve, 1));
+import { world as world15, system as system11, BlockPermutation as BlockPermutation4 } from "@minecraft/server";
+var wait2 = () => new Promise((resolve) => system11.runTimeout(resolve, 1));
 var entityProperty = "economy:display_transit";
 var NativeShelfDisplays = class {
   constructor(store, escrow, context2, qualified, account2) {
@@ -12122,8 +12473,8 @@ var NativeShelfDisplays = class {
     if (![5, 10, 20].includes(ctx.tier)) throw Error("The saved market tier is unavailable");
     if (!ctx.owner) throw Error("This stall does not have an active sample owner");
     if (current2.bankId !== ctx.bankId || current2.owner !== ctx.owner || current2.binding.revision !== ctx.binding.revision || current2.binding.slotId !== ctx.binding.slotId || JSON.stringify(current2.slot) !== JSON.stringify(ctx.slot) || JSON.stringify(current2.workspace) !== JSON.stringify(ctx.workspace)) throw Error("Display ownership, bank or fixture changed");
-    if (player && (!player.isValid || !world13.getAllPlayers().some((p) => p === player) || this.account(player) !== ctx.owner || player.dimension.id !== ctx.bank.dimension || Math.hypot(player.location.x - ctx.slot.approach.x, player.location.y - ctx.slot.approach.y, player.location.z - ctx.slot.approach.z) > 8)) throw Error("Return to your own storefront before managing samples");
-    const dimension = world13.getDimension(ctx.bank.dimension), counter = dimension.getBlock(ctx.slot.counter), shelf = dimension.getBlock(ctx.slot.shelf);
+    if (player && (!player.isValid || !gameplayPlayers().some((p) => p === player) || this.account(player) !== ctx.owner || player.dimension.id !== ctx.bank.dimension || Math.hypot(player.location.x - ctx.slot.approach.x, player.location.y - ctx.slot.approach.y, player.location.z - ctx.slot.approach.z) > 8)) throw Error("Return to your own storefront before managing samples");
+    const dimension = world15.getDimension(ctx.bank.dimension), counter = dimension.getBlock(ctx.slot.counter), shelf = dimension.getBlock(ctx.slot.shelf);
     if (counter?.typeId !== "economy:market_stall" || shelf?.typeId !== "minecraft:birch_shelf" || shelf.permutation.getState("minecraft:cardinal_direction") !== ctx.slot.facing) throw Error("The linked counter and birch shelf are unavailable");
   }
   inventory(player) {
@@ -12132,10 +12483,10 @@ var NativeShelfDisplays = class {
     return value;
   }
   top(ctx) {
-    return world13.getDimension(ctx.bank.dimension).getBlock(ctx.workspace.input);
+    return world15.getDimension(ctx.bank.dimension).getBlock(ctx.workspace.input);
   }
   work(ctx) {
-    return world13.getDimension(ctx.bank.dimension).getBlock(ctx.workspace.shelf);
+    return world15.getDimension(ctx.bank.dimension).getBlock(ctx.workspace.shelf);
   }
   acquireWorkspace(ctx, record) {
     const expected = JSON.stringify({ bankId: ctx.bankId, stallId: ctx.stallId, nonce: record.pending.nonce, workspace: ctx.workspace }), key2 = this.workKey(ctx), saved = this.store.loadShard(key2);
@@ -12179,8 +12530,8 @@ var NativeShelfDisplays = class {
     return container2;
   }
   cart(ctx, record, create) {
-    const pending2 = record.pending, dimension = world13.getDimension(ctx.bank.dimension), proof = JSON.stringify([ctx.bankId, ctx.stallId, pending2.nonce]);
-    let entity = pending2.cartId ? world13.getEntity(pending2.cartId) : void 0;
+    const pending2 = record.pending, dimension = world15.getDimension(ctx.bank.dimension), proof = JSON.stringify([ctx.bankId, ctx.stallId, pending2.nonce]);
+    let entity = pending2.cartId ? world15.getEntity(pending2.cartId) : void 0;
     if (!entity) {
       const matches2 = dimension.getEntities({ type: "economy:display_extractor" }).filter((e) => e.getDynamicProperty(entityProperty) === proof);
       if (matches2.length > 1) throw Error("Duplicate display transit identity needs review");
@@ -12341,7 +12692,7 @@ var NativeShelfDisplays = class {
   begin(ctx, record, kind) {
     if (record.status !== "READY" || record.pending) throw Error("Resolve the saved display transfer before another action");
     if (this.store.loadShard(this.workKey(ctx)) !== null) throw Error("Another display is using the private transfer workspace. Try again after it finishes.");
-    const dimension = world13.getDimension(ctx.bank.dimension);
+    const dimension = world15.getDimension(ctx.bank.dimension);
     for (const point of [ctx.workspace.shelf, ctx.workspace.input, { ...ctx.workspace.shelf, y: ctx.workspace.shelf.y - 1 }]) if (!dimension.getBlock(point)?.isAir) throw Error("The private transfer workspace is occupied or unloaded; no existing block will be replaced");
     if (dimension.getEntities({ type: "economy:display_extractor", location: ctx.workspace.shelf, maxDistance: 3 }).length) throw Error("A previous private extraction still needs review");
     record.status = "INTENT";
@@ -12385,8 +12736,8 @@ var NativeShelfDisplays = class {
     if (![source.x, source.y, source.z, target2.x, target2.y, target2.z].every(Number.isSafeInteger)) throw Error("Native display transfer coordinates are invalid");
     record.pending.cloning = true;
     this.save(record);
-    const moved = world13.getDimension(ctx.bank.dimension).runCommand(`clone ${source.x} ${source.y} ${source.z} ${source.x} ${source.y} ${source.z} ${target2.x} ${target2.y} ${target2.z} replace move`);
-    if (moved.successCount !== 1 || !this.work(ctx)?.isAir || world13.getDimension(ctx.bank.dimension).getBlock(target2)?.typeId !== "minecraft:birch_shelf") throw Error("The complete native shelf move could not be verified; do not repeat it");
+    const moved = world15.getDimension(ctx.bank.dimension).runCommand(`clone ${source.x} ${source.y} ${source.z} ${source.x} ${source.y} ${source.z} ${target2.x} ${target2.y} ${target2.z} replace move`);
+    if (moved.successCount !== 1 || !this.work(ctx)?.isAir || world15.getDimension(ctx.bank.dimension).getBlock(target2)?.typeId !== "minecraft:birch_shelf") throw Error("The complete native shelf move could not be verified; do not repeat it");
     record.pending.workEmpty = true;
     record.pending.workShelf = false;
     this.save(record);
@@ -12427,7 +12778,7 @@ var NativeShelfDisplays = class {
   }
   cloneShelf(ctx, from, to, mode) {
     if (![from.x, from.y, from.z, to.x, to.y, to.z].every(Number.isSafeInteger)) throw Error("Invalid display transfer coordinates");
-    const dim = world13.getDimension(ctx.bank.dimension), source = dim.getBlock(from);
+    const dim = world15.getDimension(ctx.bank.dimension), source = dim.getBlock(from);
     if (source?.typeId !== "minecraft:birch_shelf" || source.permutation.getState("minecraft:cardinal_direction") !== ctx.slot.facing) throw Error("Display stage source changed");
     const result = dim.runCommand(`clone ${from.x} ${from.y} ${from.z} ${from.x} ${from.y} ${from.z} ${to.x} ${to.y} ${to.z} replace ${mode}`);
     if (result.successCount !== 1 || dim.getBlock(to)?.typeId !== "minecraft:birch_shelf" || mode === "move" && !dim.getBlock(from)?.isAir)
@@ -12728,37 +13079,90 @@ var SHELF_WORKSPACE = { "version": 1, "templateSha256": "5485c52236f2f4f0a484715
 // source/server-addons/economy/src/core/restock_engine.ts
 var INDEX = "restock:index";
 var BUFFER_INDEX = "restock:buffers";
+var EMPTY_BUFFERS = Object.freeze([]);
 var AutomaticRestock = class {
   constructor(gateway, custody, catalogQualified = () => false) {
     this.gateway = gateway;
     this.custody = custody;
     this.catalogQualified = catalogQualified;
   }
-  templates() {
-    return this.records(INDEX).map((t) => {
-      if (!t || typeof t.owner !== "string" || typeof t.stallId !== "string" || typeof t.currentLotId !== "string" || !t.identity || typeof t.ordinary !== "boolean" || !Number.isSafeInteger(t.count) || t.count < 1 || !Number.isSafeInteger(t.priceCoins) || t.priceCoins < 1 || !Number.isSafeInteger(t.generation) || t.generation < 0 || !Number.isSafeInteger(t.revision) || t.revision < 1 || !Number.isSafeInteger(t.completedRestockedSales) || t.completedRestockedSales < 0 || typeof t.enabled !== "boolean" || !["READY", "INTENT", "HELD"].includes(t.status)) throw Error("Invalid restock template");
-      if (t.catalog) {
-        validateListingCatalog(t.catalog, t.priceCoins);
-        if (t.catalog.stock.length || !Array.isArray(t.componentOrdinary) || t.componentOrdinary.length !== t.catalog.components.length || t.componentOrdinary.some((value) => typeof value !== "boolean") || t.catalog.components.reduce((sum, c) => sum + c.quantity, 0) !== t.count) throw Error("Invalid composite restock template");
-      }
-      return t;
-    });
+  templateCache;
+  shortlistCache;
+  validateTemplate(t) {
+    if (!t || typeof t.owner !== "string" || typeof t.stallId !== "string" || typeof t.currentLotId !== "string" || !t.identity || typeof t.ordinary !== "boolean" || !Number.isSafeInteger(t.count) || t.count < 1 || !Number.isSafeInteger(t.priceCoins) || t.priceCoins < 1 || !Number.isSafeInteger(t.generation) || t.generation < 0 || !Number.isSafeInteger(t.revision) || t.revision < 1 || !Number.isSafeInteger(t.completedRestockedSales) || t.completedRestockedSales < 0 || typeof t.enabled !== "boolean" || !["READY", "INTENT", "HELD"].includes(t.status)) throw Error("Invalid restock template");
+    if (t.catalog) {
+      validateListingCatalog(t.catalog, t.priceCoins);
+      if (t.catalog.stock.length || !Array.isArray(t.componentOrdinary) || t.componentOrdinary.length !== t.catalog.components.length || t.componentOrdinary.some((value) => typeof value !== "boolean") || t.catalog.components.reduce((sum, c) => sum + c.quantity, 0) !== t.count) throw Error("Invalid composite restock template");
+    }
+    return t;
   }
-  buffers() {
-    return this.records(BUFFER_INDEX).map((b) => {
-      if (!b || !b.key || !b.owner || !b.stallId || !b.identity || !b.fingerprint || typeof b.ordinary !== "boolean" || !Number.isSafeInteger(b.count) || b.count < 0 || !["INTENT", "STORED", "RESERVED", "HELD", "CONSUMED"].includes(b.status) || b.status === "STORED" && b.count === 0) throw Error("Invalid restock buffer");
-      return b;
-    });
+  validateBuffer(b) {
+    if (!b || !b.key || !b.owner || !b.stallId || !b.identity || !b.fingerprint || typeof b.ordinary !== "boolean" || !Number.isSafeInteger(b.count) || b.count < 0 || !["INTENT", "STORED", "RESERVED", "HELD", "CONSUMED"].includes(b.status) || b.status === "STORED" && b.count === 0) throw Error("Invalid restock buffer");
+    return b;
   }
-  records(index2) {
+  readIds(index2) {
     const ids = this.gateway.read(index2)?.ids ?? [];
     if (!Array.isArray(ids) || ids.length > 2e3 || new Set(ids).size !== ids.length) throw Error("Invalid restock index");
-    return ids.map((id2) => {
-      if (typeof id2 !== "string" || !id2.startsWith(index2 === INDEX ? "restock:template:" : "restock:buffer:")) throw Error("Invalid restock record identity");
-      const value = this.gateway.read(id2);
-      if (!value || (index2 === INDEX ? value.id : value.key) !== id2) throw Error("Missing or mismatched restock record");
-      return value;
+    const prefix = index2 === INDEX ? "restock:template:" : "restock:buffer:";
+    for (const id2 of ids) if (typeof id2 !== "string" || !id2.startsWith(prefix)) throw Error("Invalid restock record identity");
+    return ids;
+  }
+  readRecord(index2, id2) {
+    const value = this.gateway.read(id2);
+    if (!value || (index2 === INDEX ? value.id : value.key) !== id2) throw Error("Missing or mismatched restock record");
+    return value;
+  }
+  templates() {
+    return this.records(INDEX).map((t) => this.validateTemplate(t));
+  }
+  buffers() {
+    return this.records(BUFFER_INDEX).map((b) => this.validateBuffer(b));
+  }
+  records(index2) {
+    return this.readIds(index2).map((id2) => this.readRecord(index2, id2));
+  }
+  /** Returns one frozen template snapshot per stable observation for read-only tick checks. */
+  observeTemplates() {
+    const ledger = this.gateway.engine.getLedger(), indexHold = ledger.publicHolds.get(INDEX), indexRevision = indexHold?.revision ?? 0, holdsSize = ledger.publicHolds.size;
+    if (this.templateCache && this.templateCache.generation === ledger.generation && this.templateCache.indexHold === indexHold && this.templateCache.indexRevision === indexRevision && this.templateCache.holdsSize === holdsSize) {
+      return this.templateCache.templates;
+    }
+    const templates = Object.freeze(this.templates().map((t) => Object.freeze({ ...t })));
+    this.templateCache = { generation: ledger.generation, indexHold, indexRevision, holdsSize, templates };
+    return templates;
+  }
+  /** Returns one read-only shortlisted STORED buffer snapshot per stable observation. Never use for actual reservations. */
+  shortlistedBuffers() {
+    const ledger = this.gateway.engine.getLedger(), indexHold = ledger.publicHolds.get(BUFFER_INDEX), indexRevision = indexHold?.revision ?? 0, holdsSize = ledger.publicHolds.size;
+    if (this.shortlistCache && this.shortlistCache.generation === ledger.generation && this.shortlistCache.indexHold === indexHold && this.shortlistCache.indexRevision === indexRevision && this.shortlistCache.holdsSize === holdsSize) {
+      return this.shortlistCache.shortlist;
+    }
+    const ids = this.readIds(BUFFER_INDEX), stored = [], byOwnerStall = /* @__PURE__ */ new Map();
+    for (const id2 of ids) {
+      const b = this.validateBuffer(this.readRecord(BUFFER_INDEX, id2));
+      if (b.status !== "STORED" || b.count <= 0) continue;
+      const frozen = Object.freeze({ ...b });
+      stored.push(frozen);
+      const groupKey = `${b.owner}\0${b.stallId}`;
+      let group = byOwnerStall.get(groupKey);
+      if (!group) {
+        group = [];
+        byOwnerStall.set(groupKey, group);
+      }
+      group.push(frozen);
+    }
+    const frozenByOwnerStall = /* @__PURE__ */ new Map();
+    for (const [k, group] of byOwnerStall) frozenByOwnerStall.set(k, Object.freeze(group));
+    const buffers = Object.freeze(stored);
+    const shortlist = Object.freeze({
+      generation: ledger.generation,
+      totalScanned: ids.length,
+      buffers,
+      hasStoredFor: (owner, stallId) => frozenByOwnerStall.has(`${owner}\0${stallId}`),
+      forOwnerStall: (owner, stallId) => frozenByOwnerStall.get(`${owner}\0${stallId}`) ?? EMPTY_BUFFERS
     });
+    this.shortlistCache = { generation: ledger.generation, indexHold, indexRevision, holdsSize, shortlist };
+    return shortlist;
   }
   create(owner, lotId, sequence, now2) {
     const lot = this.gateway.engine.getLedger().lots.get(lotId);
@@ -12910,7 +13314,7 @@ var AutomaticRestock = class {
   }
   recordCompletedSales(now2) {
     const ledger = this.gateway.engine.getLedger();
-    for (const template of this.templates()) {
+    for (const template of this.observeTemplates()) {
       const lot = ledger.lots.get(template.currentLotId);
       if (template.catalog) {
         const counted = template.countedLotRestocks ?? 0, total2 = lot?.deliveredRestockSales ?? 0;
@@ -12973,11 +13377,12 @@ var AutomaticRestock = class {
       const consumed = buffers.filter((b) => b.identity === identity2).reduce((sum, b) => sum + b.count - (remaining.get(b.key)?.count ?? b.count), 0);
       if (consumed !== count2) throw Error("Restocking must consume every exact component quantity");
     }
+    if (!this.gateway.engine.isStallCustodyReady(template.stallId)) return false;
     const issuer = `restock_refill:${template.id}`, sequence = this.gateway.nextSequence(issuer);
     this.gateway.transact({ issuer, sequence, body: { revision: template.revision, lotId: lot.lotId, copyId }, now: now2 }, (draft) => {
       draft.account(template.owner);
       const current2 = draft.data(template.id), target2 = draft.lots.get(lot.lotId), shop = draft.stalls.get(template.stallId);
-      if (!current2 || current2.status !== "READY" || current2.revision !== template.revision || target2?.revision !== lot.revision || !shop || shop.ownerAccountId !== template.owner || shop.status !== "ACTIVE" || !target2.catalog || target2.catalog.stock.length >= 16) throw Error("Composite restock confirmation changed");
+      if (!current2 || !current2.enabled || current2.status !== "READY" || current2.revision !== template.revision || current2.currentLotId !== lot.lotId || !target2 || target2.revision !== lot.revision || !["ACTIVE", "SOLD"].includes(target2.status) || !shop || shop.ownerAccountId !== template.owner || shop.status !== "ACTIVE" || !target2.catalog || target2.catalog.stock.length >= 16) throw Error("Composite restock confirmation changed");
       for (const [key2] of remaining) {
         const buffer = draft.data(key2), original = buffers.find((b) => b.key === key2);
         if (!buffer || buffer.status !== "STORED" || buffer.count !== original.count || buffer.fingerprint !== original.fingerprint) throw Error("Component buffer changed");
@@ -13030,9 +13435,11 @@ var AutomaticRestock = class {
     return outcome === "COMPLETE";
   }
   refill(id2, now2) {
-    const template = this.templates().find((t) => t.id === id2);
-    if (template && !this.gateway.engine.isStallCustodyReady(template.stallId)) return false;
-    if (!template || !template.enabled || template.status !== "READY") return false;
+    const templateIds = this.readIds(INDEX);
+    if (!templateIds.includes(id2)) return false;
+    const template = this.validateTemplate(this.readRecord(INDEX, id2));
+    if (!this.gateway.engine.isStallCustodyReady(template.stallId)) return false;
+    if (!template.enabled || template.status !== "READY") return false;
     const ledger = this.gateway.engine.getLedger(), lot = ledger.lots.get(template.currentLotId), stall = ledger.stalls.get(template.stallId);
     if (lot?.catalog && template.catalog) return this.refillCatalog(template, lot, now2);
     if (!lot || lot.status !== "SOLD" || !stall || stall.status !== "ACTIVE" || stall.ownerAccountId !== template.owner) return false;
@@ -13049,11 +13456,12 @@ var AutomaticRestock = class {
     const before = buffers.reduce((n, b) => n + b.count, 0), after = buffers.reduce((n, b) => n + (remaining.get(b.key)?.count ?? b.count), 0);
     if (prepared.remaining.some((b) => b.count > buffers.find((original) => original.key === b.key).count)) throw Error("A restock plan cannot increase buffer quantities");
     if (before - after !== template.count) throw Error("Native restock plan must consume exactly the seller bundle quantity");
+    if (!this.gateway.engine.isStallCustodyReady(template.stallId)) return false;
     const issuer = `restock_refill:${id2}`, sequence = this.gateway.nextSequence(issuer);
     this.gateway.transact({ issuer, sequence, body: { revision: template.revision, lotId }, now: now2 }, (draft) => {
       draft.account(template.owner);
-      const current2 = draft.data(id2), old = draft.lots.get(template.currentLotId);
-      if (!current2 || current2.revision !== template.revision || current2.status !== "READY" || old?.status !== "SOLD") throw Error("Restock state changed");
+      const current2 = draft.data(id2), old = draft.lots.get(template.currentLotId), shop = draft.stalls.get(template.stallId);
+      if (!current2 || !current2.enabled || current2.revision !== template.revision || current2.status !== "READY" || current2.currentLotId !== lot.lotId || !old || old.revision !== lot.revision || old.status !== "SOLD" || !shop || shop.status !== "ACTIVE" || shop.ownerAccountId !== template.owner) throw Error("Restock state changed");
       for (const key2 of remaining.keys()) {
         const buffer = draft.data(key2), observed = buffers.find((b) => b.key === key2);
         if (!buffer || buffer.status !== "STORED" || buffer.count !== observed.count || buffer.fingerprint !== observed.fingerprint) throw Error("Buffer changed before reservation");
@@ -13075,8 +13483,8 @@ var AutomaticRestock = class {
       const current2 = draft.data(id2);
       if (!current2 || current2.status !== "INTENT" || current2.manifest !== prepared.plan.manifest) throw Error("Restock intent changed");
       if (outcome === "COMPLETE") {
-        const target2 = draft.stalls.get(template.stallId);
-        if (!target2 || target2.ownerAccountId !== template.owner || target2.status !== "ACTIVE") throw Error("Restock stall changed after native transfer");
+        const target2 = draft.stalls.get(template.stallId), old = draft.lots.get(template.currentLotId);
+        if (!target2 || target2.ownerAccountId !== template.owner || target2.status !== "ACTIVE" || !old || old.revision !== lot.revision || old.status !== "SOLD") throw Error("Restock stall changed after native transfer");
         for (const [key2, remainder] of remaining) {
           const b = draft.data(key2);
           if (!b || b.status !== "RESERVED") throw Error("Buffer ownership changed");
@@ -13113,8 +13521,8 @@ var AutomaticRestock = class {
 };
 
 // source/server-addons/economy/src/runtime/restock_custody.ts
-import { ItemStack as ItemStack5 } from "@minecraft/server";
-var isOrdinary = (item2) => item2.maxAmount > 1 && item2.isStackableWith(new ItemStack5(item2.typeId, 1));
+import { ItemStack as ItemStack6 } from "@minecraft/server";
+var isOrdinary = (item2) => item2.maxAmount > 1 && item2.isStackableWith(new ItemStack6(item2.typeId, 1));
 var NativeRestockCustody = class {
   constructor(escrow, inventory) {
     this.escrow = escrow;
@@ -13283,14 +13691,53 @@ var NativeRestockCustody = class {
 };
 
 // source/server-addons/economy/src/runtime/platform.ts
-import { world as world19, system as system15 } from "@minecraft/server";
+import { world as world22, system as system16 } from "@minecraft/server";
+
+// source/server-addons/economy/src/core/crown_notice_records.ts
+function saveCrownNotice(holds, notice) {
+  const key2 = `notice:${notice.id}`;
+  if (holds.has(key2) || holds.size >= 8192 || holds.rewardNotices.size >= 1024) return;
+  holds.set(key2, validatePublicHold({
+    holdId: key2,
+    kind: "SERVICE_STATE",
+    status: "HELD",
+    coins: 0,
+    createdAt: notice.timestamp,
+    revision: 1,
+    payload: JSON.stringify({ version: 1, data: notice })
+  }));
+}
+function saveCrownOutbidNotice(holds, auction, previousAccount, previousBid, refunded, now2) {
+  saveCrownNotice(holds, {
+    id: `crown_outbid:${auction.id}:${auction.revision}`,
+    kind: "CROWN_OUTBID",
+    timestamp: now2,
+    accountId: previousAccount,
+    amount: previousBid,
+    paidCoins: refunded,
+    pendingCoins: previousBid - refunded,
+    crown: { auctionId: auction.id, day: auction.day, previousBidCoins: previousBid, newHighBidCoins: auction.currentBid, closesAtMs: auction.endEpochMs }
+  });
+}
+function saveCrownSettlementNotice(holds, auction, now2) {
+  saveCrownNotice(holds, {
+    id: `crown_settled:${auction.id}`,
+    kind: "CROWN_SETTLED",
+    timestamp: now2,
+    accountId: auction.highBidderAccountId ?? void 0,
+    amount: auction.currentBid,
+    paidCoins: 0,
+    pendingCoins: 0,
+    crown: { auctionId: auction.id, day: auction.day, previousBidCoins: 0, newHighBidCoins: auction.currentBid, closesAtMs: auction.endEpochMs }
+  });
+}
 
 // source/server-addons/economy/src/core/treasury_policy.ts
 var STAFF_RESERVE_CONFIG = "royal:staff_reserve_config";
 var STARTING_TREASURY_DIAMONDS = 1280;
 var STARTING_TREASURY_COINS = STARTING_TREASURY_DIAMONDS * 10;
 var TREASURY_ALERT_INTERVAL_MS = 30 * 60 * 1e3;
-var STAFF_REFILL_TRIGGER_COINS = 1e3;
+var STAFF_REFILL_TRIGGER_COINS = 3e3;
 var STAFF_REFILL_TARGET_COINS = 5e3;
 var STAFF_REFILL_MAX_DIAMONDS = 500;
 function staffRefillPlan(freeCoins, verifiedStock, continuing = false) {
@@ -13317,6 +13764,51 @@ function prepareAcceptedCrownBid(records, auctionId, accountId, amount, revision
   return proposed;
 }
 
+// source/server-addons/economy/src/core/public_holds.ts
+var ARENA_PENDING_RESULT = "arena:pending_result:";
+var PublicHolds = class extends Map {
+  rewardNotices = /* @__PURE__ */ new Set();
+  arenaPendingResults = /* @__PURE__ */ new Set();
+  arenaStakeMatches = /* @__PURE__ */ new Set();
+  arenaSpawnCleanups = /* @__PURE__ */ new Set();
+  arenaPracticeReturns = /* @__PURE__ */ new Set();
+  constructor(entries = []) {
+    super();
+    for (const [key2, hold] of entries) this.set(key2, hold);
+  }
+  set(key2, hold) {
+    if (key2.startsWith("notice:")) this.rewardNotices.add(key2);
+    if (key2.startsWith("arena:")) {
+      if (key2.startsWith(ARENA_PENDING_RESULT)) this.arenaPendingResults.add(key2);
+      else if (key2.startsWith("arena:spawn_cleanup:")) this.arenaSpawnCleanups.add(key2);
+      else if (key2.startsWith("arena:practice_return:")) this.arenaPracticeReturns.add(key2);
+      else if (key2.startsWith("arena:match:")) {
+        if (hold.kind === "ARENA_ESCROW" && hold.status === "HELD" && hold.coins > 0) this.arenaStakeMatches.add(key2);
+        else this.arenaStakeMatches.delete(key2);
+      }
+    }
+    return super.set(key2, hold);
+  }
+  delete(key2) {
+    if (key2.startsWith("notice:")) this.rewardNotices.delete(key2);
+    if (key2.startsWith("arena:")) {
+      this.arenaPendingResults.delete(key2);
+      this.arenaStakeMatches.delete(key2);
+      this.arenaSpawnCleanups.delete(key2);
+      this.arenaPracticeReturns.delete(key2);
+    }
+    return super.delete(key2);
+  }
+  clear() {
+    this.rewardNotices.clear();
+    this.arenaPendingResults.clear();
+    this.arenaStakeMatches.clear();
+    this.arenaSpawnCleanups.clear();
+    this.arenaPracticeReturns.clear();
+    super.clear();
+  }
+};
+
 // source/server-addons/economy/src/core/ledger.ts
 function totalWealth(account2) {
   return account2.coins + account2.pendingCoins;
@@ -13335,7 +13827,7 @@ var Ledger = class {
   operations = [];
   reserveDiamonds = 0;
   monetary = emptyMonetaryState();
-  publicHolds = /* @__PURE__ */ new Map();
+  publicHolds = new PublicHolds();
   auctionCalendar = null;
   auctions = /* @__PURE__ */ new Map();
   auctionClaims = /* @__PURE__ */ new Map();
@@ -13895,7 +14387,7 @@ var FinancialDraft = class {
     this.lots = new Map([...ledger.lots].map(([key2, value]) => [key2, clone4(value)]));
     this.stalls = new Map([...ledger.stalls].map(([key2, value]) => [key2, clone4(value)]));
     this.accounts = new Map([...ledger.accounts].map(([key2, value]) => [key2, clone4(value)]));
-    this.holds = new Map([...ledger.publicHolds].map(([key2, value]) => [key2, clone4(value)]));
+    this.holds = new PublicHolds([...ledger.publicHolds].map(([key2, value]) => [key2, clone4(value)]));
     this.monetary = clone4(ledger.monetary);
   }
   stalls;
@@ -13924,24 +14416,26 @@ var FinancialDraft = class {
     const hold = this.hold(holdId);
     return hold?.payload ? clone4(JSON.parse(hold.payload).data) : void 0;
   }
-  put(holdId, kind, coins, data, ownerAccountId) {
+  put(holdId, kind, coins, data, ownerAccountId, status = "HELD") {
     identity(holdId);
     checkedCoins(coins, "hold");
     const old = this.holds.get(holdId);
     if (!old && this.holds.size >= 8192) throw new Error("Financial service record capacity reached; operator review required");
     if (old && (old.kind !== kind || old.ownerAccountId !== ownerAccountId)) throw new Error("Hold identity/ownership changed");
+    if (old?.status === "SETTLED") throw new Error("Settled hold cannot be reopened");
+    if (status === "SETTLED" && coins !== 0) throw new Error("Settled hold cannot hold coins");
     const hold = validatePublicHold({
       holdId,
       kind,
       coins,
-      status: "HELD",
+      status,
       ownerAccountId,
       operationId: old?.operationId,
       revision: (old?.revision ?? 0) + 1,
       createdAt: old?.createdAt ?? this.now,
       ...data !== void 0 ? { payload: JSON.stringify({ version: 1, data }) } : old?.payload ? { payload: old.payload } : {}
     });
-    this.monetary.publicHeldCoins = checkedCoinSum([this.monetary.publicHeldCoins - (old?.coins ?? 0), coins], "public hold total");
+    this.monetary.publicHeldCoins = checkedCoinSum([this.monetary.publicHeldCoins - (old?.status === "HELD" ? old.coins : 0), status === "HELD" ? coins : 0], "public hold total");
     this.holds.set(holdId, hold);
     return hold;
   }
@@ -14003,9 +14497,27 @@ var FinancialGateway = class {
     this.engine = engine;
   }
   busy = false;
+  capturingEntryReady = false;
+  capturedEntryReady;
+  consumeCapturedEntryReady() {
+    const captured = this.capturedEntryReady;
+    this.capturedEntryReady = void 0;
+    return captured;
+  }
   get ready() {
     const d = this.engine.getDiagnostics();
-    return this.engine.getConfig().storageBackend === "cow" && !this.engine.isFrozen() && this.engine.getFencedOpIds().length === 0 && d.healthy && d.invariantHolds && d.discrepancyCoins === 0;
+    const result = this.engine.getConfig().storageBackend === "cow" && !this.engine.isFrozen() && this.engine.getFencedOpIds().length === 0 && d.healthy && d.invariantHolds && d.discrepancyCoins === 0;
+    if (this.capturingEntryReady) {
+      const ledger = this.engine.getLedger();
+      this.capturedEntryReady = {
+        result,
+        generation: ledger.generation,
+        frozen: this.engine.isFrozen(),
+        fencedCount: this.engine.getFencedOpIds().length,
+        corrupted: ledger.corrupted
+      };
+    }
+    return result;
   }
   read(holdId) {
     const hold = this.engine.getLedger().publicHolds.get(identity(holdId));
@@ -14028,6 +14540,19 @@ var FinancialGateway = class {
       if (request.issuer !== `death_capture:${capture.victim}` || request.body.life !== capture.lifeSequence || !Number.isSafeInteger(capture.lifeSequence) || capture.lifeSequence < 1) throw Error("Native capture admission requires its exact death/life issuer");
       return this.engine.withNativeDeathCaptureTime(request.now, () => this.performTransaction(request, transition));
     }
+    if (request.departureSafety) {
+      const auth = request.departureSafety;
+      if (request.issuer !== `disconnect_safety:${auth.accountId}` || request.body.consequenceId !== auth.consequenceId) {
+        throw Error("Departure safety acknowledgement does not match its issuer");
+      }
+      const record = this.read(`combat:disconnect:${auth.accountId}`);
+      if (record?.version === 1 && record.accountId === auth.accountId && record.consequenceId === auth.consequenceId && record.phase === "READY" && record.safety?.status === "PENDING" && record.safety.requestId === auth.requestId && Number.isSafeInteger(record.departedAt) && request.now >= record.departedAt && request.now <= record.departedAt + 5e3) {
+        return this.engine.withDepartureSafetyScope(
+          { accountId: auth.accountId, departedAt: record.departedAt, requestNow: request.now },
+          () => this.performTransaction(request, transition)
+        );
+      }
+    }
     return this.performTransaction(request, transition);
   }
   performTransaction(request, transition) {
@@ -14036,60 +14561,72 @@ var FinancialGateway = class {
     checkedCoins(request.now, "commit date");
     if (!request.sequence) throw new Error("Request sequence must be positive");
     if (this.busy) throw new Error("Financial gateway unavailable or busy");
-    this.engine.enterFinancial();
-    if (!this.ready) throw new Error("Financial gateway unavailable or busy");
-    const body = JSON.stringify(request.body);
-    if (jsonBytes(body) > 512) throw new Error("Request identity exceeds bound");
-    const cursor = this.cursor(request.issuer);
-    if (request.sequence <= cursor.lastSequence) {
-      const receipt = cursor.receipts.find((r) => r.sequence === request.sequence);
-      if (!receipt) throw new Error("Old request already retired; do not replay");
-      if (receipt.body !== body) throw new Error("Request identity reused with different arguments");
-      return Object.freeze(clone4(receipt.result));
-    }
-    if (request.sequence !== cursor.lastSequence + 1) throw new Error("Request sequence gap");
-    let recoveryAccount;
-    if (request.combatLogRecovery) {
-      const authorization = request.combatLogRecovery, record = this.read(`combat:disconnect:${authorization.accountId}`);
-      const death = this.read(`combat:pending_death:${authorization.accountId}`);
-      if (request.issuer !== `death:${authorization.accountId}` || request.sequence !== authorization.lifeSequence || record?.version !== 1 || record.accountId !== authorization.accountId || record.consequenceId !== authorization.consequenceId || record.lifeSequence !== authorization.lifeSequence || !record.executionEntityId || !["EXECUTING", "DEATH_CONFIRMED", "HELD"].includes(record.phase) || death?.victim !== authorization.accountId || death.lifeSequence !== authorization.lifeSequence || death.serverVerified !== true || death.wilderness !== true) throw Error("Combat-log recovery transaction is not authorized by a verified pending death");
-      recoveryAccount = authorization.accountId;
-    }
-    this.busy = true;
-    try {
-      const ledger = this.engine.getLedger(), generation = ledger.generation;
-      const draft = new FinancialDraft(this.engine, request.now, recoveryAccount);
-      const result = transition(draft);
-      if (result && typeof result === "object" && "then" in result) throw new Error("Financial transitions must be synchronous");
-      const encoded = JSON.stringify(result);
-      if (encoded === void 0 || jsonBytes(encoded) > 1600) throw new Error("Receipt must be bounded JSON");
-      const stored = clone4(result);
-      if (request.nativeDeathCapture) {
-        if ([...draft.accounts].some(([id2, account2]) => JSON.stringify(account2) !== JSON.stringify(ledger.accounts.get(id2))) || draft.accounts.size !== ledger.accounts.size || JSON.stringify([...draft.stalls]) !== JSON.stringify([...ledger.stalls]) || JSON.stringify([...draft.lots]) !== JSON.stringify([...ledger.lots]) || Object.keys(draft.monetary).some((key2) => key2 !== "publicHeldCoins" && draft.monetary[key2] !== ledger.monetary[key2])) throw Error("Native death capture cannot pay wallets, change goods or change request ownership before cutoff");
+    return this.engine.withFinancialScope(() => {
+      this.capturedEntryReady = void 0;
+      this.capturingEntryReady = true;
+      let reusable;
+      try {
+        reusable = this.engine.enterFinancial();
+      } finally {
+        this.capturingEntryReady = false;
       }
-      draft.state(`service:cursor:${request.issuer}`, {
-        lastSequence: request.sequence,
-        receipts: [...cursor.receipts, { sequence: request.sequence, body, result: stored }].slice(-8)
-      });
-      if (ledger.generation !== generation || !this.ready) throw new Error("Financial generation changed during transition");
-      for (const [key2, account2] of draft.accounts) {
-        const old = ledger.accounts.get(key2);
-        if (JSON.stringify(account2) !== JSON.stringify(old)) {
-          account2.revision = old.revision + 1;
-          account2.updatedAt = request.now;
+      const captured = this.consumeCapturedEntryReady();
+      const currentLedger = this.engine.getLedger();
+      const entryReady = reusable && captured && captured.generation === currentLedger.generation && captured.frozen === this.engine.isFrozen() && captured.fencedCount === this.engine.getFencedOpIds().length && captured.corrupted === currentLedger.corrupted && !this.busy ? captured.result : this.ready;
+      if (!entryReady) throw new Error("Financial gateway unavailable or busy");
+      const body = JSON.stringify(request.body);
+      if (jsonBytes(body) > 512) throw new Error("Request identity exceeds bound");
+      const cursor = this.cursor(request.issuer);
+      if (request.sequence <= cursor.lastSequence) {
+        const receipt = cursor.receipts.find((r) => r.sequence === request.sequence);
+        if (!receipt) throw new Error("Old request already retired; do not replay");
+        if (receipt.body !== body) throw new Error("Request identity reused with different arguments");
+        return Object.freeze(clone4(receipt.result));
+      }
+      if (request.sequence !== cursor.lastSequence + 1) throw new Error("Request sequence gap");
+      let recoveryAccount;
+      if (request.combatLogRecovery) {
+        const authorization = request.combatLogRecovery, record = this.read(`combat:disconnect:${authorization.accountId}`);
+        const death = this.read(`combat:pending_death:${authorization.accountId}`);
+        if (request.issuer !== `death:${authorization.accountId}` || request.sequence !== authorization.lifeSequence || record?.version !== 1 || record.accountId !== authorization.accountId || record.consequenceId !== authorization.consequenceId || record.lifeSequence !== authorization.lifeSequence || !record.executionEntityId || !["EXECUTING", "DEATH_CONFIRMED", "HELD"].includes(record.phase) || death?.victim !== authorization.accountId || death.lifeSequence !== authorization.lifeSequence || death.serverVerified !== true || death.wilderness !== true) throw Error("Combat-log recovery transaction is not authorized by a verified pending death");
+        recoveryAccount = authorization.accountId;
+      }
+      this.busy = true;
+      try {
+        const ledger = this.engine.getLedger(), generation = ledger.generation;
+        const draft = new FinancialDraft(this.engine, request.now, recoveryAccount);
+        const result = transition(draft);
+        if (result && typeof result === "object" && "then" in result) throw new Error("Financial transitions must be synchronous");
+        const encoded = JSON.stringify(result);
+        if (encoded === void 0 || jsonBytes(encoded) > 1600) throw new Error("Receipt must be bounded JSON");
+        const stored = clone4(result);
+        if (request.nativeDeathCapture) {
+          if ([...draft.accounts].some(([id2, account2]) => JSON.stringify(account2) !== JSON.stringify(ledger.accounts.get(id2))) || draft.accounts.size !== ledger.accounts.size || JSON.stringify([...draft.stalls]) !== JSON.stringify([...ledger.stalls]) || JSON.stringify([...draft.lots]) !== JSON.stringify([...ledger.lots]) || Object.keys(draft.monetary).some((key2) => key2 !== "publicHeldCoins" && draft.monetary[key2] !== ledger.monetary[key2])) throw Error("Native death capture cannot pay wallets, change goods or change request ownership before cutoff");
         }
+        draft.state(`service:cursor:${request.issuer}`, {
+          lastSequence: request.sequence,
+          receipts: [...cursor.receipts, { sequence: request.sequence, body, result: stored }].slice(-8)
+        });
+        if (ledger.generation !== generation || !this.ready) throw new Error("Financial generation changed during transition");
+        for (const [key2, account2] of draft.accounts) {
+          const old = ledger.accounts.get(key2);
+          if (JSON.stringify(account2) !== JSON.stringify(old)) {
+            account2.revision = old.revision + 1;
+            account2.updatedAt = request.now;
+          }
+        }
+        draft.validate(ledger.reserveDiamonds);
+        ledger.accounts = new Map([...draft.accounts].map(([key2, value]) => [key2, clone4(value)]));
+        ledger.publicHolds = new PublicHolds([...draft.holds].map(([key2, value]) => [key2, clone4(value)]));
+        ledger.monetary = clone4(draft.monetary);
+        ledger.lots = new Map([...draft.lots].map(([key2, value]) => [key2, clone4(value)]));
+        ledger.stalls = new Map([...draft.stalls].map(([key2, value]) => [key2, clone4(value)]));
+        this.engine.commit();
+        return Object.freeze(clone4(stored));
+      } finally {
+        this.busy = false;
       }
-      draft.validate(ledger.reserveDiamonds);
-      ledger.accounts = new Map([...draft.accounts].map(([key2, value]) => [key2, clone4(value)]));
-      ledger.publicHolds = new Map([...draft.holds].map(([key2, value]) => [key2, clone4(value)]));
-      ledger.monetary = clone4(draft.monetary);
-      ledger.lots = new Map([...draft.lots].map(([key2, value]) => [key2, clone4(value)]));
-      ledger.stalls = new Map([...draft.stalls].map(([key2, value]) => [key2, clone4(value)]));
-      this.engine.commit();
-      return Object.freeze(clone4(stored));
-    } finally {
-      this.busy = false;
-    }
+    });
   }
   retryClaims(accountId, now2) {
     if (![...this.engine.getLedger().publicHolds.values()].some((h) => h.kind === "PROTECTED_REFUND" && h.ownerAccountId === accountId && h.coins))
@@ -14113,8 +14650,76 @@ var FinancialGateway = class {
 };
 
 // source/server-addons/economy/src/core/weekly_competition.ts
+var LEGACY_KILL_CREDIT_WINDOW_MS = 60 * 6e4;
+var KILL_CREDIT_WINDOW_MS = 30 * 6e4;
 var charterKey = (week, teamId) => `competition:charter:${week}:${teamId}`;
 var beneficiaryKey = (account2) => `competition:charter_for:${account2}`;
+var SHA256_K = new Uint32Array([
+  1116352408,
+  1899447441,
+  3049323471,
+  3921009573,
+  961987163,
+  1508970993,
+  2453635748,
+  2870763221,
+  3624381080,
+  310598401,
+  607225278,
+  1426881987,
+  1925078388,
+  2162078206,
+  2614888103,
+  3248222580,
+  3835390401,
+  4022224774,
+  264347078,
+  604807628,
+  770255983,
+  1249150122,
+  1555081692,
+  1996064986,
+  2554220882,
+  2821834349,
+  2952996808,
+  3210313671,
+  3336571891,
+  3584528711,
+  113926993,
+  338241895,
+  666307205,
+  773529912,
+  1294757372,
+  1396182291,
+  1695183700,
+  1986661051,
+  2177026350,
+  2456956037,
+  2730485921,
+  2820302411,
+  3259730800,
+  3345764771,
+  3516065817,
+  3600352804,
+  4094571909,
+  275423344,
+  430227734,
+  506948616,
+  659060556,
+  883997877,
+  958139571,
+  1322822218,
+  1537002063,
+  1747873779,
+  1955562222,
+  2024104815,
+  2227730452,
+  2361852424,
+  2428436474,
+  2756734187,
+  3204031479,
+  3329325298
+]);
 function holdData(hold) {
   if (!hold) return;
   validatePublicHold(hold);
@@ -14205,6 +14810,10 @@ var EconomyEngine = class {
   financialClock = Date.now;
   enteringFinance = false;
   nativeDeathCaptureAt;
+  activeFinancialAt;
+  departureSafetyScope;
+  preserveWitnessObservedAt = false;
+  initializingStartupCommit = false;
   /** Only the gateway's zero-wallet native death capture uses this synchronous
    * scope. Observation before22:00 stays ordered before that cutoff even if the
    * clock crosses while the callback commits; later payouts use the real clock. */
@@ -14216,6 +14825,33 @@ var EconomyEngine = class {
       return transition();
     } finally {
       this.nativeDeathCaptureAt = void 0;
+    }
+  }
+  getDepartureSafetyScope() {
+    return this.departureSafetyScope;
+  }
+  withDepartureSafetyScope(scope, transition) {
+    if (this.departureSafetyScope !== void 0) throw Error("Nested departure safety scope is not allowed");
+    this.departureSafetyScope = scope;
+    try {
+      return transition();
+    } finally {
+      this.departureSafetyScope = void 0;
+    }
+  }
+  shouldPreserveWitnessObservedAt() {
+    return this.preserveWitnessObservedAt;
+  }
+  /** Pins one entry timestamp across a synchronous transaction so crossing
+   * 22:00 mid-call cannot stamp a post-cutoff witness onto an admitted pre-cutoff write. */
+  withFinancialScope(transition) {
+    if (this.activeFinancialAt !== void 0) return transition();
+    const at2 = this.nativeDeathCaptureAt ?? this.financialClock();
+    this.activeFinancialAt = at2;
+    try {
+      return transition();
+    } finally {
+      this.activeFinancialAt = void 0;
     }
   }
   /** One shared evening owner. The guard runs before any draft or native
@@ -14232,10 +14868,10 @@ var EconomyEngine = class {
     };
   }
   enterFinancial() {
-    if (!this.financialCoordinator || this.enteringFinance) return;
+    if (!this.financialCoordinator || this.enteringFinance) return false;
     this.enteringFinance = true;
     try {
-      this.financialCoordinator.beforeEntry(this.nativeDeathCaptureAt ?? this.financialClock());
+      return this.financialCoordinator.beforeEntry(this.nativeDeathCaptureAt ?? this.activeFinancialAt ?? this.financialClock()) === true;
     } finally {
       this.enteringFinance = false;
     }
@@ -14258,7 +14894,7 @@ var EconomyEngine = class {
     return this.storageManager.isCowEnabled() ? { ...this.config, storageBackend: "cow" } : this.config;
   }
   financialNow() {
-    return this.nativeDeathCaptureAt ?? this.financialClock();
+    return this.nativeDeathCaptureAt ?? this.activeFinancialAt ?? this.financialClock();
   }
   getLedger() {
     return this.ledger;
@@ -14402,8 +15038,13 @@ var EconomyEngine = class {
         const migratedPublicPolicy = this.reconcilePublicPolicy();
         this.shardBytesUsage = data.shardBytesUsage;
         if (!this.ledger.checkInvariant().holds) throw new Error("Reserve invariant failed; startup and migration refused");
-        this.reconcileStartupOperations();
-        if (data.schemaVersion === 1 || migratedPublicPolicy || data.schemaVersion < 3 && this.config.storageBackend === "cow") this.commit();
+        this.initializingStartupCommit = true;
+        try {
+          this.reconcileStartupOperations();
+          if (data.schemaVersion === 1 || migratedPublicPolicy || data.schemaVersion < 3 && this.config.storageBackend === "cow") this.commit();
+        } finally {
+          this.initializingStartupCommit = false;
+        }
       }
       return ok(this.getDiagnostics());
     } catch (err) {
@@ -14437,15 +15078,8 @@ var EconomyEngine = class {
       if (auction.status !== "OPEN" || auction.timingPolicyVersion !== void 0) continue;
       const civil = utcEpochToChicagoCivil(auction.startEpochMs);
       const window = crownAuctionWindow(civil.dateKey, 1);
-      this.ledger.auctions.set(auction.id, {
-        ...auction,
-        timingPolicyVersion: 2,
-        scheduledEndEpochMs: window.endEpochMs,
-        endEpochMs: window.endEpochMs,
-        settlementEpochMs: window.settlementEpochMs,
-        extensionsCount: 0,
-        revision: auction.revision + 1
-      });
+      if (auction.scheduledEndEpochMs !== window.endEpochMs || auction.endEpochMs !== window.endEpochMs || auction.settlementEpochMs !== window.settlementEpochMs || auction.extensionsCount !== 0) continue;
+      this.ledger.auctions.set(auction.id, { ...auction, timingPolicyVersion: 2, revision: auction.revision + 1 });
       changed = true;
     }
     return changed;
@@ -14521,7 +15155,12 @@ var EconomyEngine = class {
     this.recomputeFences();
     this.ledger.pruneOperations();
     try {
-      this.commit();
+      this.preserveWitnessObservedAt = true;
+      try {
+        this.commit();
+      } finally {
+        this.preserveWitnessObservedAt = false;
+      }
     } catch (err) {
       return fail("STORAGE_ERROR", `Failed to commit operation reconciliation: ${String(err)}`);
     }
@@ -14533,6 +15172,24 @@ var EconomyEngine = class {
     this.fencedOpIds.add(op.opId);
     this.recomputeFences();
   }
+  advanceStartupWitnessIfMatched() {
+    if (!this.ledger.publicHolds.has("competition:launch")) return;
+    const hold = this.ledger.publicHolds.get("evening:activity");
+    if (!hold || hold.kind !== "SERVICE_STATE" || hold.coins !== 0 || hold.status !== "HELD" || hold.ownerAccountId || !hold.payload) return;
+    let parsed;
+    try {
+      parsed = JSON.parse(hold.payload);
+    } catch {
+      return;
+    }
+    const data = parsed?.data;
+    if (parsed?.version !== 1 || !data || data.version !== 1 || data.generation !== this.ledger.generation || !Number.isSafeInteger(data.observedAt) || data.observedAt < 0) return;
+    this.ledger.publicHolds.set("evening:activity", {
+      ...hold,
+      revision: hold.revision + 1,
+      payload: JSON.stringify({ version: 1, data: { version: 1, generation: this.ledger.generation + 1, observedAt: data.observedAt } })
+    });
+  }
   commit(allowIfFrozen = false, persistencePhase = "FINAL") {
     if (this.ledger.corrupted) {
       throw new EconomyError("READ_ONLY_MODE", "Cannot commit mutations to corrupted ledger");
@@ -14542,11 +15199,13 @@ var EconomyEngine = class {
     }
     if (this.financialCoordinator) {
       try {
-        this.financialCoordinator.beforeCommit(this.ledger, this.nativeDeathCaptureAt ?? this.financialClock());
+        this.financialCoordinator.beforeCommit(this.ledger, this.nativeDeathCaptureAt ?? this.activeFinancialAt ?? this.financialClock());
       } catch (error) {
         this.freezeGateway(`Evening commit checkpoint failed: ${String(error)}`);
         throw error;
       }
+    } else if (this.initializingStartupCommit) {
+      this.advanceStartupWitnessIfMatched();
     }
     for (const account2 of this.ledger.accounts.values()) if (!account2.centralBankerMilestoneEligible && account2.coins + account2.pendingCoins >= 500) {
       account2.centralBankerMilestoneEligible = true;
@@ -14636,57 +15295,61 @@ var EconomyEngine = class {
   // BANK COMMISSIONING & STATUS
   // ==========================================
   commissionBank(adminId, origin, bounds, structureHash, dimension) {
-    const blocked = this.checkReady();
-    if (blocked) return blocked;
-    return this.locker.withLocks(["global:bank"], () => {
-      let intent;
-      try {
-        intent = this.createAndPersistIntent("COMMISSION_BANK", adminId, {
+    return this.withFinancialScope(() => {
+      const blocked = this.checkReady();
+      if (blocked) return blocked;
+      return this.locker.withLocks(["global:bank"], () => {
+        let intent;
+        try {
+          intent = this.createAndPersistIntent("COMMISSION_BANK", adminId, {
+            origin,
+            bounds,
+            structureHash,
+            dimension
+          });
+        } catch (err) {
+          return fail("STORAGE_ERROR", `Failed to persist commission intent: ${String(err)}`);
+        }
+        const record = {
+          commissioned: true,
           origin,
           bounds,
           structureHash,
-          dimension
-        });
-      } catch (err) {
-        return fail("STORAGE_ERROR", `Failed to persist commission intent: ${String(err)}`);
-      }
-      const record = {
-        commissioned: true,
-        origin,
-        bounds,
-        structureHash,
-        dimension,
-        commissionedAt: Date.now(),
-        commissionedBy: adminId
-      };
-      this.ledger.bankCommission = record;
-      intent.status = "COMMITTED";
-      try {
-        this.commit();
-      } catch (err) {
-        return fail("STORAGE_ERROR", `Failed to commit bank commission: ${String(err)}`);
-      }
-      return ok(record);
+          dimension,
+          commissionedAt: Date.now(),
+          commissionedBy: adminId
+        };
+        this.ledger.bankCommission = record;
+        intent.status = "COMMITTED";
+        try {
+          this.commit();
+        } catch (err) {
+          return fail("STORAGE_ERROR", `Failed to commit bank commission: ${String(err)}`);
+        }
+        return ok(record);
+      });
     });
   }
   decommissionBank(adminId) {
-    const blocked = this.checkReady();
-    if (blocked) return blocked;
-    return this.locker.withLocks(["global:bank"], () => {
-      let intent;
-      try {
-        intent = this.createAndPersistIntent("DECOMMISSION_BANK", adminId, {});
-      } catch (err) {
-        return fail("STORAGE_ERROR", `Failed to persist decommission intent: ${String(err)}`);
-      }
-      this.ledger.bankCommission = null;
-      intent.status = "COMMITTED";
-      try {
-        this.commit();
-      } catch (err) {
-        return fail("STORAGE_ERROR", `Failed to commit bank decommission: ${String(err)}`);
-      }
-      return ok(void 0);
+    return this.withFinancialScope(() => {
+      const blocked = this.checkReady();
+      if (blocked) return blocked;
+      return this.locker.withLocks(["global:bank"], () => {
+        let intent;
+        try {
+          intent = this.createAndPersistIntent("DECOMMISSION_BANK", adminId, {});
+        } catch (err) {
+          return fail("STORAGE_ERROR", `Failed to persist decommission intent: ${String(err)}`);
+        }
+        this.ledger.bankCommission = null;
+        intent.status = "COMMITTED";
+        try {
+          this.commit();
+        } catch (err) {
+          return fail("STORAGE_ERROR", `Failed to commit bank decommission: ${String(err)}`);
+        }
+        return ok(void 0);
+      });
     });
   }
   getBankCommission() {
@@ -14698,26 +15361,29 @@ var EconomyEngine = class {
   getOrCreateAccount(accountId, displayName) {
     let acc = this.ledger.accounts.get(accountId);
     if (!acc) {
-      this.enterFinancial();
-      if (this.ledger.corrupted || this.frozen || this.globalFenced || this.fencedAccounts.has(accountId)) {
-        throw new EconomyError("READ_ONLY_MODE", "Cannot create account in read-only / frozen / fenced mode");
-      }
-      const sanitizedName = this.sanitizeDisplayName(displayName || accountId);
-      acc = {
-        accountId,
-        displayName: sanitizedName,
-        coins: 0,
-        pendingCoins: 0,
-        lifetimeSalesCoins: 0,
-        salesTrackedSince: Date.now(),
-        revision: 1,
-        firstListingMilestonePending: false,
-        hasListedBefore: false,
-        createdAt: Date.now(),
-        updatedAt: Date.now()
-      };
-      this.ledger.accounts.set(accountId, acc);
-      this.commit();
+      return this.withFinancialScope(() => {
+        this.enterFinancial();
+        if (this.ledger.corrupted || this.frozen || this.globalFenced || this.fencedAccounts.has(accountId)) {
+          throw new EconomyError("READ_ONLY_MODE", "Cannot create account in read-only / frozen / fenced mode");
+        }
+        const sanitizedName = this.sanitizeDisplayName(displayName || accountId);
+        acc = {
+          accountId,
+          displayName: sanitizedName,
+          coins: 0,
+          pendingCoins: 0,
+          lifetimeSalesCoins: 0,
+          salesTrackedSince: Date.now(),
+          revision: 1,
+          firstListingMilestonePending: false,
+          hasListedBefore: false,
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        };
+        this.ledger.accounts.set(accountId, acc);
+        this.commit();
+        return acc;
+      });
     }
     return acc;
   }
@@ -14725,21 +15391,23 @@ var EconomyEngine = class {
     return this.ledger.accounts.get(accountId) ?? null;
   }
   updateDisplayName(accountId, newDisplayName) {
-    const blocked = this.checkReady(accountId);
-    if (blocked) return blocked;
-    return this.locker.withLocks([`acc:${accountId}`], () => {
-      const acc = this.ledger.accounts.get(accountId);
-      if (!acc) return fail("ACCOUNT_NOT_FOUND", `Account '${accountId}' not found`);
-      const sanitized = this.sanitizeDisplayName(newDisplayName);
-      acc.displayName = sanitized;
-      acc.revision++;
-      acc.updatedAt = Date.now();
-      try {
-        this.commit();
-      } catch (err) {
-        return fail("STORAGE_ERROR", `Failed to commit display name update: ${String(err)}`);
-      }
-      return ok(acc);
+    return this.withFinancialScope(() => {
+      const blocked = this.checkReady(accountId);
+      if (blocked) return blocked;
+      return this.locker.withLocks([`acc:${accountId}`], () => {
+        const acc = this.ledger.accounts.get(accountId);
+        if (!acc) return fail("ACCOUNT_NOT_FOUND", `Account '${accountId}' not found`);
+        const sanitized = this.sanitizeDisplayName(newDisplayName);
+        acc.displayName = sanitized;
+        acc.revision++;
+        acc.updatedAt = Date.now();
+        try {
+          this.commit();
+        } catch (err) {
+          return fail("STORAGE_ERROR", `Failed to commit display name update: ${String(err)}`);
+        }
+        return ok(acc);
+      });
     });
   }
   getBalance(accountId) {
@@ -14758,45 +15426,49 @@ var EconomyEngine = class {
   }
   /** Ledger-only transfer; runtime must enforce physical teller proximity. */
   collectEarnings(accountId, expectedRevision) {
-    const blocked = this.checkReady(accountId);
-    if (blocked) return blocked;
-    return this.locker.withLocks([`acc:${accountId}`], () => {
-      const account2 = this.ledger.accounts.get(accountId);
-      if (!account2) return fail("ACCOUNT_NOT_FOUND", "Account not found");
-      if (expectedRevision !== void 0 && expectedRevision !== account2.revision) return fail("STALE_REVISION", "Balance changed; review earnings again");
-      if (account2.pendingCoins === 0) return ok({ collectedCoins: 0, availableCoins: account2.coins });
-      const amount = account2.pendingCoins;
-      try {
-        const intent = this.createAndPersistIntent("COLLECT_EARNINGS", accountId, { amount }, [accountId]);
-        account2.coins += amount;
-        account2.pendingCoins = 0;
-        account2.revision++;
-        account2.updatedAt = Date.now();
-        intent.status = "COMMITTED";
-        this.commit();
-        return ok({ collectedCoins: amount, availableCoins: account2.coins, opId: intent.opId });
-      } catch (error) {
-        return fail("STORAGE_ERROR", `Earnings collection held: ${String(error)}`);
-      }
+    return this.withFinancialScope(() => {
+      const blocked = this.checkReady(accountId);
+      if (blocked) return blocked;
+      return this.locker.withLocks([`acc:${accountId}`], () => {
+        const account2 = this.ledger.accounts.get(accountId);
+        if (!account2) return fail("ACCOUNT_NOT_FOUND", "Account not found");
+        if (expectedRevision !== void 0 && expectedRevision !== account2.revision) return fail("STALE_REVISION", "Balance changed; review earnings again");
+        if (account2.pendingCoins === 0) return ok({ collectedCoins: 0, availableCoins: account2.coins });
+        const amount = account2.pendingCoins;
+        try {
+          const intent = this.createAndPersistIntent("COLLECT_EARNINGS", accountId, { amount }, [accountId]);
+          account2.coins += amount;
+          account2.pendingCoins = 0;
+          account2.revision++;
+          account2.updatedAt = Date.now();
+          intent.status = "COMMITTED";
+          this.commit();
+          return ok({ collectedCoins: amount, availableCoins: account2.coins, opId: intent.opId });
+        } catch (error) {
+          return fail("STORAGE_ERROR", `Earnings collection held: ${String(error)}`);
+        }
+      });
     });
   }
   clearMilestonePending(accountId) {
-    const blocked = this.checkReady(accountId);
-    if (blocked) return blocked;
-    return this.locker.withLocks([`acc:${accountId}`], () => {
-      const acc = this.ledger.accounts.get(accountId);
-      if (!acc) return fail("ACCOUNT_NOT_FOUND", `Account '${accountId}' not found`);
-      if (acc.firstListingMilestonePending) {
-        acc.firstListingMilestonePending = false;
-        acc.revision++;
-        acc.updatedAt = Date.now();
-        try {
-          this.commit();
-        } catch (err) {
-          return fail("STORAGE_ERROR", `Failed to commit milestone clear: ${String(err)}`);
+    return this.withFinancialScope(() => {
+      const blocked = this.checkReady(accountId);
+      if (blocked) return blocked;
+      return this.locker.withLocks([`acc:${accountId}`], () => {
+        const acc = this.ledger.accounts.get(accountId);
+        if (!acc) return fail("ACCOUNT_NOT_FOUND", `Account '${accountId}' not found`);
+        if (acc.firstListingMilestonePending) {
+          acc.firstListingMilestonePending = false;
+          acc.revision++;
+          acc.updatedAt = Date.now();
+          try {
+            this.commit();
+          } catch (err) {
+            return fail("STORAGE_ERROR", `Failed to commit milestone clear: ${String(err)}`);
+          }
         }
-      }
-      return ok(void 0);
+        return ok(void 0);
+      });
     });
   }
   // ==========================================
@@ -14804,462 +15476,485 @@ var EconomyEngine = class {
   // ==========================================
   /** Operator authorization is enforced by the runtime before invoking this API. */
   configureCrownCalendar(adminId, calendarId, firstChicagoDate, now2 = Date.now()) {
-    const blocked = this.checkReady();
-    if (blocked) return blocked;
-    if (!this.storageManager.isCowEnabled()) return fail("READ_ONLY_MODE", "Crown auctions require the development COW gateway");
-    try {
-      validateAuctionCalendar({ calendarId, firstChicagoDate, configuredBy: adminId, configuredAt: now2 });
-    } catch (error) {
-      return fail("INVALID_AMOUNT", String(error));
-    }
-    return this.locker.withLocks(["global:crown-auction"], () => {
-      const previous = this.ledger.auctionCalendar;
-      if (previous && now2 >= crownAuctionWindow(previous.firstChicagoDate, 1).startEpochMs)
-        return fail("READ_ONLY_MODE", "The Crown Auction calendar is locked after day one starts");
-      if (this.ledger.auctionCalendar?.calendarId === calendarId) return fail("INVALID_AMOUNT", "Calendar ID is already configured");
-      if (Array.from(this.ledger.auctions.values()).some((a) => a.status === "OPEN")) return fail("READ_ONLY_MODE", "Settle existing auctions before changing the calendar");
-      if (Array.from(this.ledger.auctions.values()).some((a) => a.calendarId === calendarId)) return fail("INVALID_AMOUNT", "Do not reuse an old calendar ID");
-      let intent;
+    return this.withFinancialScope(() => {
+      const blocked = this.checkReady();
+      if (blocked) return blocked;
+      if (!this.storageManager.isCowEnabled()) return fail("READ_ONLY_MODE", "Crown auctions require the development COW gateway");
       try {
-        intent = this.createAndPersistIntent("AUCTION_CONFIGURE", adminId, { calendarId, firstChicagoDate });
+        validateAuctionCalendar({ calendarId, firstChicagoDate, configuredBy: adminId, configuredAt: now2 });
       } catch (error) {
-        return fail("STORAGE_ERROR", String(error));
+        return fail("INVALID_AMOUNT", String(error));
       }
-      this.ledger.auctionCalendar = { calendarId, firstChicagoDate, configuredBy: adminId, configuredAt: now2 };
-      intent.status = "COMMITTED";
-      try {
-        this.commit();
-        return ok(void 0);
-      } catch (error) {
-        return fail("STORAGE_ERROR", String(error));
-      }
+      return this.locker.withLocks(["global:crown-auction"], () => {
+        const previous = this.ledger.auctionCalendar;
+        if (previous && now2 >= crownAuctionWindow(previous.firstChicagoDate, 1).startEpochMs)
+          return fail("READ_ONLY_MODE", "The Crown Auction calendar is locked after day one starts");
+        if (this.ledger.auctionCalendar?.calendarId === calendarId) return fail("INVALID_AMOUNT", "Calendar ID is already configured");
+        if (Array.from(this.ledger.auctions.values()).some((a) => a.status === "OPEN")) return fail("READ_ONLY_MODE", "Settle existing auctions before changing the calendar");
+        if (Array.from(this.ledger.auctions.values()).some((a) => a.calendarId === calendarId)) return fail("INVALID_AMOUNT", "Do not reuse an old calendar ID");
+        let intent;
+        try {
+          intent = this.createAndPersistIntent("AUCTION_CONFIGURE", adminId, { calendarId, firstChicagoDate });
+        } catch (error) {
+          return fail("STORAGE_ERROR", String(error));
+        }
+        this.ledger.auctionCalendar = { calendarId, firstChicagoDate, configuredBy: adminId, configuredAt: now2 };
+        intent.status = "COMMITTED";
+        try {
+          this.commit();
+          return ok(void 0);
+        } catch (error) {
+          return fail("STORAGE_ERROR", String(error));
+        }
+      });
     });
   }
   openCrownAuction(now2 = Date.now()) {
-    const blocked = this.checkReady();
-    if (blocked) return blocked;
-    const calendar = this.ledger.auctionCalendar;
-    if (!calendar) return ok(null);
-    let day;
-    try {
-      day = crownDayAt(calendar.firstChicagoDate, now2);
-    } catch (error) {
-      return fail("INVALID_AMOUNT", String(error));
-    }
-    if (day === null) return ok(null);
-    const timingPolicyVersion = this.ledger.publicHolds.has("competition:launch") ? 3 : 2;
-    const window = crownAuctionWindow(calendar.firstChicagoDate, day, timingPolicyVersion);
-    if (now2 < window.startEpochMs || now2 >= window.endEpochMs) return ok(null);
-    const id2 = `crown:${calendar.calendarId}:${day}`;
-    return this.locker.withLocks(["global:crown-auction"], () => {
-      const existing = this.ledger.auctions.get(id2);
-      if (existing) return ok({ ...existing });
-      if (Array.from(this.ledger.auctions.values()).some((a) => a.status === "OPEN")) return fail("READ_ONLY_MODE", "Prior auction settlement is pending");
-      let intent;
+    return this.withFinancialScope(() => {
+      const blocked = this.checkReady();
+      if (blocked) return blocked;
+      const calendar = this.ledger.auctionCalendar;
+      if (!calendar) return ok(null);
+      let day;
       try {
-        intent = this.createAndPersistIntent("AUCTION_OPEN", "system", { auctionId: id2, day });
+        day = crownDayAt(calendar.firstChicagoDate, now2);
       } catch (error) {
-        return fail("STORAGE_ERROR", String(error));
+        return fail("INVALID_AMOUNT", String(error));
       }
-      const auction = {
-        id: id2,
-        recordType: "AUCTION",
-        calendarId: calendar.calendarId,
-        day,
-        startEpochMs: window.startEpochMs,
-        scheduledEndEpochMs: window.endEpochMs,
-        endEpochMs: window.endEpochMs,
-        timingPolicyVersion,
-        settlementEpochMs: window.settlementEpochMs,
-        extensionsCount: 0,
-        revision: 1,
-        currentBid: 0,
-        highBidderAccountId: null,
-        status: "OPEN"
-      };
-      this.ledger.auctions.set(id2, auction);
-      intent.status = "COMMITTED";
-      try {
-        this.commit();
-        return ok({ ...auction });
-      } catch (error) {
-        return fail("STORAGE_ERROR", String(error));
-      }
+      if (day === null) return ok(null);
+      const timingPolicyVersion = 3;
+      const window = crownAuctionWindow(calendar.firstChicagoDate, day, timingPolicyVersion);
+      if (now2 < window.startEpochMs || now2 >= window.endEpochMs) return ok(null);
+      const id2 = `crown:${calendar.calendarId}:${day}`;
+      return this.locker.withLocks(["global:crown-auction"], () => {
+        const existing = this.ledger.auctions.get(id2);
+        if (existing) return ok({ ...existing });
+        if (Array.from(this.ledger.auctions.values()).some((a) => a.status === "OPEN")) return fail("READ_ONLY_MODE", "Prior auction settlement is pending");
+        let intent;
+        try {
+          intent = this.createAndPersistIntent("AUCTION_OPEN", "system", { auctionId: id2, day });
+        } catch (error) {
+          return fail("STORAGE_ERROR", String(error));
+        }
+        const auction = {
+          id: id2,
+          recordType: "AUCTION",
+          calendarId: calendar.calendarId,
+          day,
+          startEpochMs: window.startEpochMs,
+          scheduledEndEpochMs: window.endEpochMs,
+          endEpochMs: window.endEpochMs,
+          timingPolicyVersion,
+          settlementEpochMs: window.settlementEpochMs,
+          extensionsCount: 0,
+          revision: 1,
+          currentBid: 0,
+          highBidderAccountId: null,
+          status: "OPEN"
+        };
+        this.ledger.auctions.set(id2, auction);
+        intent.status = "COMMITTED";
+        try {
+          this.commit();
+          return ok({ ...auction });
+        } catch (error) {
+          return fail("STORAGE_ERROR", String(error));
+        }
+      });
     });
   }
   bidCrownAuction(accountId, auctionId, amount, requestSequence, expectedRevision, now2 = Date.now()) {
-    const blocked = this.checkReady(accountId);
-    if (blocked) return blocked;
-    if (!Number.isSafeInteger(amount) || amount < 10 || !Number.isSafeInteger(requestSequence) || requestSequence < 1 || !Number.isSafeInteger(now2)) return fail("INVALID_AMOUNT", "Invalid auction bid");
-    const preliminary = this.ledger.auctions.get(auctionId);
-    if (!preliminary) return fail("INVALID_AMOUNT", "Auction is not open");
-    const affected = [accountId, ...preliminary.highBidderAccountId ? [preliminary.highBidderAccountId] : []];
-    const fenced = this.checkReady(affected);
-    if (fenced) return fenced;
-    return this.locker.withLocks(["global:crown-auction", ...affected.map((id2) => `acc:${id2}`)], () => {
-      const auction = this.ledger.auctions.get(auctionId), bidder = this.ledger.accounts.get(accountId);
-      if (!bidder) return fail("ACCOUNT_NOT_FOUND", "Visit a teller before bidding");
-      if (!bidder.bankCardActivated) return fail("READ_ONLY_MODE", "Activate your Server Card before bidding");
-      if (auction.status !== "OPEN" || now2 < auction.startEpochMs || now2 >= auction.endEpochMs) return fail("INVALID_AMOUNT", "Auction is closed");
-      if (auction.revision !== expectedRevision) return fail("STALE_REVISION", "Auction changed; review the current high bid");
-      if (requestSequence <= (bidder.lastAuctionBidSequence ?? 0)) return fail("STALE_REVISION", "Bid request was already consumed");
-      if (amount < crownMinimumBid(auction.currentBid)) return fail("INVALID_AMOUNT", `Minimum bid is ${crownMinimumBid(auction.currentBid)} coins`);
-      const previousId = auction.highBidderAccountId, previous = previousId ? this.ledger.accounts.get(previousId) : null;
-      const increase = amount - (previousId === accountId ? auction.currentBid : 0);
-      if (increase > bidder.coins) return fail("INSUFFICIENT_FUNDS", "Available coins do not cover this bid");
-      if (amount > this.config.maxBalanceCoins) return fail("BALANCE_OVERFLOW", "Bid exceeds account cap");
-      const oldHold = this.ledger.publicHolds.get(`bid:${auctionId}`);
-      if (auction.currentBid > 0 && (!previous || !oldHold || oldHold.coins !== auction.currentBid || oldHold.ownerAccountId !== previousId)) return fail("CORRUPTED_DATA", "Prior bid escrow missing");
-      let evidence;
-      try {
-        evidence = prepareAcceptedCrownBid(this.ledger.publicHolds, auctionId, accountId, amount, auction.revision + 1, now2);
-      } catch (error) {
-        return fail("STORAGE_ERROR", String(error));
-      }
-      let intent;
-      try {
-        intent = this.createAndPersistIntent("AUCTION_BID", accountId, { auctionId, amount, requestSequence, previousId, previousBid: auction.currentBid }, affected);
-      } catch (error) {
-        return fail("STORAGE_ERROR", String(error));
-      }
-      bidder.coins -= increase;
-      bidder.lastAuctionBidSequence = requestSequence;
-      bidder.revision++;
-      bidder.updatedAt = now2;
-      if (previous && previousId !== accountId) {
-        if (totalWealth(previous) + auction.currentBid <= this.config.maxBalanceCoins) {
-          previous.coins += auction.currentBid;
-          previous.revision++;
-          previous.updatedAt = now2;
-        } else this.ledger.publicHolds.set(`refund:${intent.opId}`, {
-          holdId: `refund:${intent.opId}`,
-          kind: "PROTECTED_REFUND",
-          ownerAccountId: previousId,
+    return this.withFinancialScope(() => {
+      const blocked = this.checkReady(accountId);
+      if (blocked) return blocked;
+      if (!Number.isSafeInteger(amount) || amount < 10 || !Number.isSafeInteger(requestSequence) || requestSequence < 1 || !Number.isSafeInteger(now2)) return fail("INVALID_AMOUNT", "Invalid auction bid");
+      const preliminary = this.ledger.auctions.get(auctionId);
+      if (!preliminary) return fail("INVALID_AMOUNT", "Auction is not open");
+      const affected = [accountId, ...preliminary.highBidderAccountId ? [preliminary.highBidderAccountId] : []];
+      const fenced = this.checkReady(affected);
+      if (fenced) return fenced;
+      return this.locker.withLocks(["global:crown-auction", ...affected.map((id2) => `acc:${id2}`)], () => {
+        const auction = this.ledger.auctions.get(auctionId), bidder = this.ledger.accounts.get(accountId);
+        if (!bidder) return fail("ACCOUNT_NOT_FOUND", "Visit a teller before bidding");
+        if (!bidder.bankCardActivated) return fail("READ_ONLY_MODE", "Activate your Server Card before bidding");
+        if (auction.status !== "OPEN" || now2 < auction.startEpochMs || now2 >= auction.endEpochMs) return fail("INVALID_AMOUNT", "Auction is closed");
+        if (auction.revision !== expectedRevision) return fail("STALE_REVISION", "Auction changed; review the current high bid");
+        if (requestSequence <= (bidder.lastAuctionBidSequence ?? 0)) return fail("STALE_REVISION", "Bid request was already consumed");
+        if (amount < crownMinimumBid(auction.currentBid)) return fail("INVALID_AMOUNT", `Minimum bid is ${crownMinimumBid(auction.currentBid)} coins`);
+        const previousId = auction.highBidderAccountId, previous = previousId ? this.ledger.accounts.get(previousId) : null;
+        const increase = amount - (previousId === accountId ? auction.currentBid : 0);
+        if (increase > bidder.coins) return fail("INSUFFICIENT_FUNDS", "Available coins do not cover this bid");
+        if (amount > this.config.maxBalanceCoins) return fail("BALANCE_OVERFLOW", "Bid exceeds account cap");
+        const oldHold = this.ledger.publicHolds.get(`bid:${auctionId}`);
+        if (auction.currentBid > 0 && (!previous || !oldHold || oldHold.coins !== auction.currentBid || oldHold.ownerAccountId !== previousId)) return fail("CORRUPTED_DATA", "Prior bid escrow missing");
+        let evidence;
+        try {
+          evidence = prepareAcceptedCrownBid(this.ledger.publicHolds, auctionId, accountId, amount, auction.revision + 1, now2);
+        } catch (error) {
+          return fail("STORAGE_ERROR", String(error));
+        }
+        let intent;
+        try {
+          intent = this.createAndPersistIntent("AUCTION_BID", accountId, { auctionId, amount, requestSequence, previousId, previousBid: auction.currentBid }, affected);
+        } catch (error) {
+          return fail("STORAGE_ERROR", String(error));
+        }
+        bidder.coins -= increase;
+        bidder.lastAuctionBidSequence = requestSequence;
+        bidder.revision++;
+        bidder.updatedAt = now2;
+        const previousBid = auction.currentBid;
+        let refunded = 0;
+        if (previous && previousId !== accountId) {
+          if (totalWealth(previous) + auction.currentBid <= this.config.maxBalanceCoins) {
+            refunded = previousBid;
+            previous.coins += auction.currentBid;
+            previous.revision++;
+            previous.updatedAt = now2;
+          } else this.ledger.publicHolds.set(`refund:${intent.opId}`, {
+            holdId: `refund:${intent.opId}`,
+            kind: "PROTECTED_REFUND",
+            ownerAccountId: previousId,
+            operationId: intent.opId,
+            coins: auction.currentBid,
+            status: "HELD",
+            revision: 1,
+            createdAt: now2
+          });
+        }
+        this.ledger.publicHolds.set(`bid:${auctionId}`, {
+          holdId: `bid:${auctionId}`,
+          kind: "AUCTION_ESCROW",
+          ownerAccountId: accountId,
           operationId: intent.opId,
-          coins: auction.currentBid,
+          coins: amount,
           status: "HELD",
-          revision: 1,
-          createdAt: now2
+          revision: (oldHold?.revision ?? 0) + 1,
+          createdAt: oldHold?.createdAt ?? now2
         });
-      }
-      this.ledger.publicHolds.set(`bid:${auctionId}`, {
-        holdId: `bid:${auctionId}`,
-        kind: "AUCTION_ESCROW",
-        ownerAccountId: accountId,
-        operationId: intent.opId,
-        coins: amount,
-        status: "HELD",
-        revision: (oldHold?.revision ?? 0) + 1,
-        createdAt: oldHold?.createdAt ?? now2
+        this.ledger.monetary.publicHeldCoins = checkedCoinSum(Array.from(this.ledger.publicHolds.values(), (h) => h.status === "HELD" ? h.coins : 0), "public holds");
+        auction.currentBid = amount;
+        auction.highBidderAccountId = accountId;
+        auction.revision++;
+        this.ledger.publicHolds.set(evidence.holdId, evidence);
+        if (auction.timingPolicyVersion === void 0 && auction.endEpochMs - now2 <= 12e4 && auction.extensionsCount < 5) {
+          auction.endEpochMs += 18e4;
+          auction.extensionsCount++;
+        }
+        if (previousId && previousId !== accountId) saveCrownOutbidNotice(this.ledger.publicHolds, auction, previousId, previousBid, refunded, now2);
+        intent.status = "COMMITTED";
+        try {
+          this.commit();
+          return ok({ ...auction });
+        } catch (error) {
+          return fail("STORAGE_ERROR", `Bid held for recovery: ${String(error)}`);
+        }
       });
-      this.ledger.monetary.publicHeldCoins = checkedCoinSum(Array.from(this.ledger.publicHolds.values(), (h) => h.status === "HELD" ? h.coins : 0), "public holds");
-      auction.currentBid = amount;
-      auction.highBidderAccountId = accountId;
-      auction.revision++;
-      this.ledger.publicHolds.set(evidence.holdId, evidence);
-      if (auction.timingPolicyVersion === void 0 && auction.endEpochMs - now2 <= 12e4 && auction.extensionsCount < 5) {
-        auction.endEpochMs += 18e4;
-        auction.extensionsCount++;
-      }
-      intent.status = "COMMITTED";
-      try {
-        this.commit();
-        return ok({ ...auction });
-      } catch (error) {
-        return fail("STORAGE_ERROR", `Bid held for recovery: ${String(error)}`);
-      }
     });
   }
   settleCrownAuction(auctionId, now2 = Date.now()) {
-    const blocked = this.checkReady();
-    if (blocked) return blocked;
-    return this.locker.withLocks(["global:crown-auction", "global:royal-treasury"], () => {
-      const auction = this.ledger.auctions.get(auctionId);
-      if (!auction) return fail("INVALID_AMOUNT", "Auction missing");
-      if (auction.status !== "OPEN") return ok(void 0);
-      if (!Number.isSafeInteger(now2) || now2 < (auction.settlementEpochMs ?? auction.endEpochMs)) return fail("INVALID_AMOUNT", "Auction rewards settle at the saved settlement time");
-      const bid = this.ledger.publicHolds.get(`bid:${auctionId}`);
-      if (auction.currentBid > 0 && (!bid || bid.coins !== auction.currentBid || bid.ownerAccountId !== auction.highBidderAccountId)) return fail("CORRUPTED_DATA", "Funded winning bid missing");
-      const treasury = this.ledger.publicHolds.get(TREASURY_HOLD_ID);
-      const nextTreasury = checkedCoinSum([treasury?.coins ?? 0, auction.currentBid], "Royal Treasury");
-      let intent;
-      try {
-        intent = this.createAndPersistIntent("AUCTION_SETTLE", "system", { auctionId, winningBid: auction.currentBid, winner: auction.highBidderAccountId }, auction.highBidderAccountId ? [auction.highBidderAccountId] : []);
-      } catch (error) {
-        return fail("STORAGE_ERROR", String(error));
-      }
-      auction.status = auction.currentBid === 0 ? "NO_BIDS" : "SETTLED";
-      auction.settledAt = now2;
-      auction.revision++;
-      if (auction.currentBid > 0) {
-        this.ledger.publicHolds.delete(`bid:${auctionId}`);
-        this.ledger.publicHolds.set(TREASURY_HOLD_ID, { holdId: TREASURY_HOLD_ID, kind: "ROYAL_TREASURY", coins: nextTreasury, status: "HELD", revision: (treasury?.revision ?? 0) + 1, createdAt: treasury?.createdAt ?? now2 });
-        const id2 = `claim:${auctionId}`;
-        if (this.ledger.auctionClaims.has(id2)) {
-          this.freezeGateway("Duplicate auction winner claim");
-          return fail("CORRUPTED_DATA", "Winner claim already exists");
+    return this.withFinancialScope(() => {
+      const blocked = this.checkReady();
+      if (blocked) return blocked;
+      return this.locker.withLocks(["global:crown-auction", "global:royal-treasury"], () => {
+        const auction = this.ledger.auctions.get(auctionId);
+        if (!auction) return fail("INVALID_AMOUNT", "Auction missing");
+        if (auction.status !== "OPEN") return ok(void 0);
+        if (!Number.isSafeInteger(now2) || now2 < (auction.settlementEpochMs ?? auction.endEpochMs)) return fail("INVALID_AMOUNT", "Auction rewards settle at the saved settlement time");
+        const bid = this.ledger.publicHolds.get(`bid:${auctionId}`);
+        if (auction.currentBid > 0 && (!bid || bid.coins !== auction.currentBid || bid.ownerAccountId !== auction.highBidderAccountId)) return fail("CORRUPTED_DATA", "Funded winning bid missing");
+        const treasury = this.ledger.publicHolds.get(TREASURY_HOLD_ID);
+        const nextTreasury = checkedCoinSum([treasury?.coins ?? 0, auction.currentBid], "Royal Treasury");
+        let intent;
+        try {
+          intent = this.createAndPersistIntent("AUCTION_SETTLE", "system", { auctionId, winningBid: auction.currentBid, winner: auction.highBidderAccountId }, auction.highBidderAccountId ? [auction.highBidderAccountId] : []);
+        } catch (error) {
+          return fail("STORAGE_ERROR", String(error));
         }
-        this.ledger.auctionClaims.set(id2, {
-          id: id2,
-          recordType: "AUCTION_CLAIM",
-          auctionId,
-          winnerAccountId: auction.highBidderAccountId,
-          day: auction.day,
-          winningBidAmount: auction.currentBid,
-          settledAt: now2,
-          status: "PENDING",
-          catalogVersion: 1,
-          rewardSpec: JSON.stringify(CROWN_LOTS[auction.day - 1])
-        });
-      }
-      intent.status = "COMMITTED";
-      try {
-        this.commit();
-        return ok(void 0);
-      } catch (error) {
-        return fail("STORAGE_ERROR", `Auction settlement held: ${String(error)}`);
-      }
+        auction.status = auction.currentBid === 0 ? "NO_BIDS" : "SETTLED";
+        auction.settledAt = now2;
+        auction.revision++;
+        if (auction.currentBid > 0) {
+          this.ledger.publicHolds.delete(`bid:${auctionId}`);
+          this.ledger.publicHolds.set(TREASURY_HOLD_ID, { holdId: TREASURY_HOLD_ID, kind: "ROYAL_TREASURY", coins: nextTreasury, status: "HELD", revision: (treasury?.revision ?? 0) + 1, createdAt: treasury?.createdAt ?? now2 });
+          const id2 = `claim:${auctionId}`;
+          if (this.ledger.auctionClaims.has(id2)) {
+            this.freezeGateway("Duplicate auction winner claim");
+            return fail("CORRUPTED_DATA", "Winner claim already exists");
+          }
+          this.ledger.auctionClaims.set(id2, {
+            id: id2,
+            recordType: "AUCTION_CLAIM",
+            auctionId,
+            winnerAccountId: auction.highBidderAccountId,
+            day: auction.day,
+            winningBidAmount: auction.currentBid,
+            settledAt: now2,
+            status: "PENDING",
+            catalogVersion: 1,
+            rewardSpec: JSON.stringify(CROWN_LOTS[auction.day - 1])
+          });
+        }
+        saveCrownSettlementNotice(this.ledger.publicHolds, auction, now2);
+        intent.status = "COMMITTED";
+        try {
+          this.commit();
+          return ok(void 0);
+        } catch (error) {
+          return fail("STORAGE_ERROR", `Auction settlement held: ${String(error)}`);
+        }
+      });
     });
   }
   /** Exact observed items/capacity must be prepared before this durable claim boundary. */
   deliverCrownClaim(accountId, claimId, prepared, now2 = Date.now()) {
-    const blocked = this.checkReady(accountId);
-    if (blocked) return blocked;
-    return this.locker.withLocks([`acc:${accountId}`, `crown-claim:${claimId}`], () => {
-      const claim = this.ledger.auctionClaims.get(claimId);
-      if (!claim || claim.winnerAccountId !== accountId) return fail("INVALID_AMOUNT", "Auction claim not owned by this account");
-      if (claim.status === "CLAIMED") return ok({ claimId, operationId: claim.operationId, status: "CLAIMED", day: claim.day });
-      if (claim.status !== "PENDING") return fail("QUARANTINE_ERROR", "Auction delivery needs investigation; do not retry");
-      if (claim.catalogVersion !== 1 || claim.rewardSpec !== JSON.stringify(CROWN_LOTS[claim.day - 1])) return fail("QUARANTINE_ERROR", "Saved auction reward definition requires review before delivery");
-      if (!prepared.nativeQualified || !prepared.hasCapacity || prepared.day !== claim.day || typeof prepared.manifest !== "string" || !prepared.manifest || prepared.manifest.length > 3e3 || !Number.isSafeInteger(now2) || now2 < claim.settledAt)
-        return fail("INVALID_AMOUNT", "Qualified exact reward and full inventory capacity are required before claiming");
-      let intent;
-      try {
-        intent = this.createAndPersistIntent("AUCTION_CLAIM", accountId, { claimId, day: claim.day, manifest: prepared.manifest }, [accountId]);
-      } catch (error) {
-        return fail("STORAGE_ERROR", String(error));
-      }
-      claim.status = "DELIVERY_INTENT";
-      claim.operationId = intent.opId;
-      let result = "AMBIGUOUS";
-      try {
-        result = prepared.deliver(intent.opId);
-      } catch {
-      }
-      if (result === "DELIVERED") {
-        claim.status = "CLAIMED";
-        claim.claimedAt = now2;
-        intent.status = "COMMITTED";
-      } else if (result === "NOT_DELIVERED") {
-        claim.status = "PENDING";
-        delete claim.operationId;
-        intent.status = "FAILED";
-        intent.failureReason = "Native adapter proved zero delivery";
-      } else {
-        claim.status = "BLOCKED";
-        this.quarantineOperation(intent, "Auction item delivery ambiguous; native custody proof required");
-      }
-      try {
-        this.commit();
-      } catch (error) {
-        return fail("STORAGE_ERROR", `Auction delivery fenced after publication failure: ${String(error)}`);
-      }
-      if (result !== "DELIVERED") return fail("QUARANTINE_ERROR", result === "NOT_DELIVERED" ? "Nothing delivered; capacity changed" : "Delivery ambiguous; claim blocked for investigation");
-      return ok({ claimId, operationId: intent.opId, status: "CLAIMED", day: claim.day });
+    return this.withFinancialScope(() => {
+      const blocked = this.checkReady(accountId);
+      if (blocked) return blocked;
+      return this.locker.withLocks([`acc:${accountId}`, `crown-claim:${claimId}`], () => {
+        const claim = this.ledger.auctionClaims.get(claimId);
+        if (!claim || claim.winnerAccountId !== accountId) return fail("INVALID_AMOUNT", "Auction claim not owned by this account");
+        if (claim.status === "CLAIMED") return ok({ claimId, operationId: claim.operationId, status: "CLAIMED", day: claim.day });
+        if (claim.status !== "PENDING") return fail("QUARANTINE_ERROR", "Auction delivery needs investigation; do not retry");
+        if (claim.catalogVersion !== 1 || claim.rewardSpec !== JSON.stringify(CROWN_LOTS[claim.day - 1])) return fail("QUARANTINE_ERROR", "Saved auction reward definition requires review before delivery");
+        if (!prepared.nativeQualified || !prepared.hasCapacity || prepared.day !== claim.day || typeof prepared.manifest !== "string" || !prepared.manifest || prepared.manifest.length > 3e3 || !Number.isSafeInteger(now2) || now2 < claim.settledAt)
+          return fail("INVALID_AMOUNT", "Qualified exact reward and full inventory capacity are required before claiming");
+        let intent;
+        try {
+          intent = this.createAndPersistIntent("AUCTION_CLAIM", accountId, { claimId, day: claim.day, manifest: prepared.manifest }, [accountId]);
+        } catch (error) {
+          return fail("STORAGE_ERROR", String(error));
+        }
+        claim.status = "DELIVERY_INTENT";
+        claim.operationId = intent.opId;
+        let result = "AMBIGUOUS";
+        try {
+          result = prepared.deliver(intent.opId);
+        } catch {
+        }
+        if (result === "DELIVERED") {
+          claim.status = "CLAIMED";
+          claim.claimedAt = now2;
+          intent.status = "COMMITTED";
+        } else if (result === "NOT_DELIVERED") {
+          claim.status = "PENDING";
+          delete claim.operationId;
+          intent.status = "FAILED";
+          intent.failureReason = "Native adapter proved zero delivery";
+        } else {
+          claim.status = "BLOCKED";
+          this.quarantineOperation(intent, "Auction item delivery ambiguous; native custody proof required");
+        }
+        try {
+          this.commit();
+        } catch (error) {
+          return fail("STORAGE_ERROR", `Auction delivery fenced after publication failure: ${String(error)}`);
+        }
+        if (result !== "DELIVERED") return fail("QUARANTINE_ERROR", result === "NOT_DELIVERED" ? "Nothing delivered; capacity changed" : "Delivery ambiguous; claim blocked for investigation");
+        return ok({ claimId, operationId: intent.opId, status: "CLAIMED", day: claim.day });
+      });
     });
   }
   collectProtectedRefund(accountId, holdId) {
-    const blocked = this.checkReady(accountId);
-    if (blocked) return blocked;
-    return this.locker.withLocks([`acc:${accountId}`, `hold:${holdId}`], () => {
-      const hold = this.ledger.publicHolds.get(holdId), account2 = this.ledger.accounts.get(accountId);
-      if (!hold || hold.kind !== "PROTECTED_REFUND" || hold.ownerAccountId !== accountId || hold.status !== "HELD" || !account2) return fail("INVALID_AMOUNT", "Protected refund not available");
-      const amount = hold.coins;
-      if (totalWealth(account2) + amount > this.config.maxBalanceCoins) return fail("BALANCE_OVERFLOW", "Free balance headroom before collecting this protected refund");
-      let intent;
-      try {
-        intent = this.createAndPersistIntent("AUCTION_BID", accountId, { collectRefund: holdId, amount }, [accountId]);
-      } catch (error) {
-        return fail("STORAGE_ERROR", String(error));
-      }
-      account2.coins += amount;
-      account2.revision++;
-      this.ledger.publicHolds.delete(holdId);
-      this.ledger.monetary.publicHeldCoins -= amount;
-      intent.status = "COMMITTED";
-      try {
-        this.commit();
-        return ok(amount);
-      } catch (error) {
-        return fail("STORAGE_ERROR", String(error));
-      }
+    return this.withFinancialScope(() => {
+      const blocked = this.checkReady(accountId);
+      if (blocked) return blocked;
+      return this.locker.withLocks([`acc:${accountId}`, `hold:${holdId}`], () => {
+        const hold = this.ledger.publicHolds.get(holdId), account2 = this.ledger.accounts.get(accountId);
+        if (!hold || hold.kind !== "PROTECTED_REFUND" || hold.ownerAccountId !== accountId || hold.status !== "HELD" || !account2) return fail("INVALID_AMOUNT", "Protected refund not available");
+        const amount = hold.coins;
+        if (totalWealth(account2) + amount > this.config.maxBalanceCoins) return fail("BALANCE_OVERFLOW", "Free balance headroom before collecting this protected refund");
+        let intent;
+        try {
+          intent = this.createAndPersistIntent("AUCTION_BID", accountId, { collectRefund: holdId, amount }, [accountId]);
+        } catch (error) {
+          return fail("STORAGE_ERROR", String(error));
+        }
+        account2.coins += amount;
+        account2.revision++;
+        this.ledger.publicHolds.delete(holdId);
+        this.ledger.monetary.publicHeldCoins -= amount;
+        intent.status = "COMMITTED";
+        try {
+          this.commit();
+          return ok(amount);
+        } catch (error) {
+          return fail("STORAGE_ERROR", String(error));
+        }
+      });
     });
   }
   /** Free teller activation; it reserves no stall, column or job storage. */
   activateBankCard(accountId) {
-    const blocked = this.checkReady(accountId);
-    if (blocked) return blocked;
-    return this.locker.withLocks([`acc:${accountId}`], () => {
-      const account2 = this.ledger.accounts.get(accountId);
-      if (!account2) return fail("ACCOUNT_NOT_FOUND", "Visit a teller to register your account");
-      if (account2.bankCardActivated) return ok(void 0);
-      let intent;
-      try {
-        intent = this.createAndPersistIntent("ACTIVATE_CARD", accountId, {}, [accountId]);
-      } catch (error) {
-        return fail("STORAGE_ERROR", `Card activation intent not saved: ${String(error)}`);
-      }
-      account2.bankCardActivated = true;
-      account2.revision++;
-      account2.updatedAt = Date.now();
-      intent.status = "COMMITTED";
-      intent.afterRevisions[accountId] = account2.revision;
-      try {
-        this.commit();
-      } catch (error) {
-        return fail("STORAGE_ERROR", `Card activation held for recovery: ${String(error)}`);
-      }
-      return ok(void 0);
+    return this.withFinancialScope(() => {
+      const blocked = this.checkReady(accountId);
+      if (blocked) return blocked;
+      return this.locker.withLocks([`acc:${accountId}`], () => {
+        const account2 = this.ledger.accounts.get(accountId);
+        if (!account2) return fail("ACCOUNT_NOT_FOUND", "Visit a teller to register your account");
+        if (account2.bankCardActivated) return ok(void 0);
+        let intent;
+        try {
+          intent = this.createAndPersistIntent("ACTIVATE_CARD", accountId, {}, [accountId]);
+        } catch (error) {
+          return fail("STORAGE_ERROR", `Card activation intent not saved: ${String(error)}`);
+        }
+        account2.bankCardActivated = true;
+        account2.revision++;
+        account2.updatedAt = Date.now();
+        intent.status = "COMMITTED";
+        intent.afterRevisions[accountId] = account2.revision;
+        try {
+          this.commit();
+        } catch (error) {
+          return fail("STORAGE_ERROR", `Card activation held for recovery: ${String(error)}`);
+        }
+        return ok(void 0);
+      });
     });
   }
   /** Account IDs must be resolved by the authenticated caller; names are never IDs. */
   transferCoins(senderId, recipientId, amountCoins, requestId, expectedRevisions) {
-    const blocked = this.checkReady([senderId, recipientId]);
-    if (blocked) return blocked;
-    if (!senderId || !recipientId || senderId === recipientId || !Number.isSafeInteger(amountCoins) || amountCoins < 1 || typeof requestId !== "string" || !/^[1-9][0-9]{0,14}$/.test(requestId) || !Number.isSafeInteger(Number(requestId))) {
-      return fail("INVALID_AMOUNT", "Choose distinct registered accounts, a positive integer amount and a valid request ID");
-    }
-    return this.locker.withLocks([`acc:${senderId}`, `acc:${recipientId}`], () => {
-      const previous = this.ledger.operations.find((op) => op.type === "TRANSFER" && op.initiatorAccountId === senderId && op.details.requestId === requestId);
-      if (previous) {
-        if (previous.details.recipientId !== recipientId || previous.details.amountCoins !== amountCoins) {
-          return fail("INVALID_AMOUNT", "Transfer request ID already belongs to different payment details");
+    return this.withFinancialScope(() => {
+      const blocked = this.checkReady([senderId, recipientId]);
+      if (blocked) return blocked;
+      if (!senderId || !recipientId || senderId === recipientId || !Number.isSafeInteger(amountCoins) || amountCoins < 1 || typeof requestId !== "string" || !/^[1-9][0-9]{0,14}$/.test(requestId) || !Number.isSafeInteger(Number(requestId))) {
+        return fail("INVALID_AMOUNT", "Choose distinct registered accounts, a positive integer amount and a valid request ID");
+      }
+      return this.locker.withLocks([`acc:${senderId}`, `acc:${recipientId}`], () => {
+        const previous = this.ledger.operations.find((op) => op.type === "TRANSFER" && op.initiatorAccountId === senderId && op.details.requestId === requestId);
+        if (previous) {
+          if (previous.details.recipientId !== recipientId || previous.details.amountCoins !== amountCoins) {
+            return fail("INVALID_AMOUNT", "Transfer request ID already belongs to different payment details");
+          }
+          if (previous.status === "COMMITTED" && previous.details.receipt) return ok(previous.details.receipt);
+          return fail("READ_ONLY_MODE", "The original transfer is held for recovery; do not submit a replacement");
         }
-        if (previous.status === "COMMITTED" && previous.details.receipt) return ok(previous.details.receipt);
-        return fail("READ_ONLY_MODE", "The original transfer is held for recovery; do not submit a replacement");
-      }
-      const sender = this.ledger.accounts.get(senderId), recipient = this.ledger.accounts.get(recipientId);
-      if (!sender || !recipient) return fail("ACCOUNT_NOT_FOUND", "Both transfer accounts must already be registered");
-      if (Number(requestId) <= (sender.lastTransferSequence ?? 0)) return fail("INVALID_AMOUNT", "Transfer request was already consumed");
-      if (expectedRevisions && (sender.revision !== expectedRevisions.sender || recipient.revision !== expectedRevisions.recipient)) {
-        return fail("INVALID_AMOUNT", "Balances changed; review a fresh transfer confirmation");
-      }
-      if (sender.coins < amountCoins) return fail("INSUFFICIENT_FUNDS", "Available coins do not cover this transfer");
-      const recipientWealth = totalWealth(recipient) + amountCoins;
-      if (!Number.isSafeInteger(recipientWealth) || recipientWealth > this.config.maxBalanceCoins) {
-        return fail("BALANCE_OVERFLOW", "Recipient balance cap would be exceeded, including pending earnings");
-      }
-      let intent;
-      try {
-        intent = this.createAndPersistIntent("TRANSFER", senderId, {
+        const sender = this.ledger.accounts.get(senderId), recipient = this.ledger.accounts.get(recipientId);
+        if (!sender || !recipient) return fail("ACCOUNT_NOT_FOUND", "Both transfer accounts must already be registered");
+        if (Number(requestId) <= (sender.lastTransferSequence ?? 0)) return fail("INVALID_AMOUNT", "Transfer request was already consumed");
+        if (expectedRevisions && (sender.revision !== expectedRevisions.sender || recipient.revision !== expectedRevisions.recipient)) {
+          return fail("INVALID_AMOUNT", "Balances changed; review a fresh transfer confirmation");
+        }
+        if (sender.coins < amountCoins) return fail("INSUFFICIENT_FUNDS", "Available coins do not cover this transfer");
+        const recipientWealth = totalWealth(recipient) + amountCoins;
+        if (!Number.isSafeInteger(recipientWealth) || recipientWealth > this.config.maxBalanceCoins) {
+          return fail("BALANCE_OVERFLOW", "Recipient balance cap would be exceeded, including pending earnings");
+        }
+        let intent;
+        try {
+          intent = this.createAndPersistIntent("TRANSFER", senderId, {
+            requestId,
+            recipientId,
+            amountCoins,
+            senderBefore: sender.coins,
+            recipientBefore: recipient.coins,
+            senderRevision: sender.revision,
+            recipientRevision: recipient.revision
+          }, [senderId, recipientId]);
+        } catch (error) {
+          return fail("STORAGE_ERROR", `Transfer intent not committed: ${String(error)}`);
+        }
+        sender.coins -= amountCoins;
+        recipient.coins += amountCoins;
+        sender.lastTransferSequence = Number(requestId);
+        sender.revision++;
+        recipient.revision++;
+        sender.updatedAt = recipient.updatedAt = Date.now();
+        const receipt = {
+          opId: intent.opId,
           requestId,
-          recipientId,
+          senderAccountId: senderId,
+          recipientAccountId: recipientId,
           amountCoins,
-          senderBefore: sender.coins,
-          recipientBefore: recipient.coins,
-          senderRevision: sender.revision,
-          recipientRevision: recipient.revision
-        }, [senderId, recipientId]);
-      } catch (error) {
-        return fail("STORAGE_ERROR", `Transfer intent not committed: ${String(error)}`);
-      }
-      sender.coins -= amountCoins;
-      recipient.coins += amountCoins;
-      sender.lastTransferSequence = Number(requestId);
-      sender.revision++;
-      recipient.revision++;
-      sender.updatedAt = recipient.updatedAt = Date.now();
-      const receipt = {
-        opId: intent.opId,
-        requestId,
-        senderAccountId: senderId,
-        recipientAccountId: recipientId,
-        amountCoins,
-        senderAvailableCoins: sender.coins,
-        recipientAvailableCoins: recipient.coins,
-        timestamp: intent.timestamp
-      };
-      intent.details.receipt = receipt;
-      intent.afterRevisions[senderId] = sender.revision;
-      intent.afterRevisions[recipientId] = recipient.revision;
-      intent.status = "COMMITTED";
-      try {
-        this.commit();
-      } catch (error) {
-        return fail("STORAGE_ERROR", `Transfer held after persistence failure: ${String(error)}`);
-      }
-      return ok(receipt);
+          senderAvailableCoins: sender.coins,
+          recipientAvailableCoins: recipient.coins,
+          timestamp: intent.timestamp
+        };
+        intent.details.receipt = receipt;
+        intent.afterRevisions[senderId] = sender.revision;
+        intent.afterRevisions[recipientId] = recipient.revision;
+        intent.status = "COMMITTED";
+        try {
+          this.commit();
+        } catch (error) {
+          return fail("STORAGE_ERROR", `Transfer held after persistence failure: ${String(error)}`);
+        }
+        return ok(receipt);
+      });
     });
   }
   deposit(accountId, diamondCount) {
-    const blocked = this.checkReady(accountId);
-    if (blocked) return blocked;
-    if (!Number.isSafeInteger(diamondCount) || diamondCount < 1) {
-      return fail("INVALID_AMOUNT", "Deposit diamond count must be an integer >= 1");
-    }
-    return this.locker.withLocks([`acc:${accountId}`, "global:reserve"], () => {
-      const acc = this.getOrCreateAccount(accountId, accountId);
-      const coinsToCredit = diamondCount * this.config.diamondToCoinRate;
-      if (totalWealth(acc) + coinsToCredit > this.config.maxBalanceCoins) {
-        return fail("BALANCE_OVERFLOW", `Deposit exceeds maximum balance cap of ${this.config.maxBalanceCoins}`);
+    return this.withFinancialScope(() => {
+      const blocked = this.checkReady(accountId);
+      if (blocked) return blocked;
+      if (!Number.isSafeInteger(diamondCount) || diamondCount < 1) {
+        return fail("INVALID_AMOUNT", "Deposit diamond count must be an integer >= 1");
       }
-      const availableDiamonds = this.inventoryPort.countDiamonds(accountId);
-      if (availableDiamonds < diamondCount) {
-        return fail("INSUFFICIENT_ITEMS", `Holder only has ${availableDiamonds} diamonds; requires ${diamondCount}`);
-      }
-      let intent;
-      try {
-        intent = this.createAndPersistIntent(
-          "DEPOSIT",
+      return this.locker.withLocks([`acc:${accountId}`, "global:reserve"], () => {
+        const acc = this.getOrCreateAccount(accountId, accountId);
+        const coinsToCredit = diamondCount * this.config.diamondToCoinRate;
+        if (totalWealth(acc) + coinsToCredit > this.config.maxBalanceCoins) {
+          return fail("BALANCE_OVERFLOW", `Deposit exceeds maximum balance cap of ${this.config.maxBalanceCoins}`);
+        }
+        const availableDiamonds = this.inventoryPort.countDiamonds(accountId);
+        if (availableDiamonds < diamondCount) {
+          return fail("INSUFFICIENT_ITEMS", `Holder only has ${availableDiamonds} diamonds; requires ${diamondCount}`);
+        }
+        let intent;
+        try {
+          intent = this.createAndPersistIntent(
+            "DEPOSIT",
+            accountId,
+            { diamondCount, coinsToCredit },
+            [accountId]
+          );
+        } catch (err) {
+          if (err instanceof EconomyError) {
+            return fail(err.code, err.message, err.context);
+          }
+          return fail("STORAGE_ERROR", `Failed to persist deposit intent: ${String(err)}`);
+        }
+        let removal;
+        try {
+          removal = this.inventoryPort.removeDiamonds(accountId, diamondCount);
+        } catch (err) {
+          this.freezeGateway(`Diamond removal threw unexpectedly: ${String(err)}`);
+          this.quarantineOperation(intent, `Diamond removal threw unexpectedly: ${String(err)}`);
+          try {
+            this.commit();
+          } catch (_) {
+          }
+          return fail("READ_ONLY_MODE", `Diamond removal threw unexpectedly; gateway frozen: ${String(err)}`);
+        }
+        if (!removal.success || removal.removedCount !== diamondCount) {
+          intent.status = "FAILED";
+          intent.failureReason = "Failed to remove diamonds from player inventory";
+          try {
+            this.commit();
+          } catch (_) {
+          }
+          return fail("INSUFFICIENT_ITEMS", "Failed to remove diamonds from player inventory");
+        }
+        acc.coins += coinsToCredit;
+        acc.revision++;
+        acc.updatedAt = Date.now();
+        this.ledger.reserveDiamonds += diamondCount;
+        intent.status = "COMMITTED";
+        try {
+          this.commit();
+        } catch (err) {
+          return fail("STORAGE_ERROR", `Storage failure during deposit commit: ${String(err)}`);
+        }
+        return ok({
+          opId: intent.opId,
           accountId,
-          { diamondCount, coinsToCredit },
-          [accountId]
-        );
-      } catch (err) {
-        if (err instanceof EconomyError) {
-          return fail(err.code, err.message, err.context);
-        }
-        return fail("STORAGE_ERROR", `Failed to persist deposit intent: ${String(err)}`);
-      }
-      let removal;
-      try {
-        removal = this.inventoryPort.removeDiamonds(accountId, diamondCount);
-      } catch (err) {
-        this.freezeGateway(`Diamond removal threw unexpectedly: ${String(err)}`);
-        this.quarantineOperation(intent, `Diamond removal threw unexpectedly: ${String(err)}`);
-        try {
-          this.commit();
-        } catch (_) {
-        }
-        return fail("READ_ONLY_MODE", `Diamond removal threw unexpectedly; gateway frozen: ${String(err)}`);
-      }
-      if (!removal.success || removal.removedCount !== diamondCount) {
-        intent.status = "FAILED";
-        intent.failureReason = "Failed to remove diamonds from player inventory";
-        try {
-          this.commit();
-        } catch (_) {
-        }
-        return fail("INSUFFICIENT_ITEMS", "Failed to remove diamonds from player inventory");
-      }
-      acc.coins += coinsToCredit;
-      acc.revision++;
-      acc.updatedAt = Date.now();
-      this.ledger.reserveDiamonds += diamondCount;
-      intent.status = "COMMITTED";
-      try {
-        this.commit();
-      } catch (err) {
-        return fail("STORAGE_ERROR", `Storage failure during deposit commit: ${String(err)}`);
-      }
-      return ok({
-        opId: intent.opId,
-        accountId,
-        diamondCount,
-        coinsCredited: coinsToCredit,
-        newBalanceCoins: acc.coins,
-        reserveDiamonds: this.ledger.reserveDiamonds,
-        timestamp: intent.timestamp
+          diamondCount,
+          coinsCredited: coinsToCredit,
+          newBalanceCoins: acc.coins,
+          reserveDiamonds: this.ledger.reserveDiamonds,
+          timestamp: intent.timestamp
+        });
       });
     });
   }
@@ -15291,83 +15986,86 @@ var EconomyEngine = class {
     return null;
   }
   recordRoyalDeposit(actorAccountId, diamondCount, requestSequence, source) {
-    const automatic = requestSequence === void 0;
-    const blocked = this.checkReady(automatic ? void 0 : actorAccountId);
-    if (blocked) return blocked;
-    if (!this.storageManager.isCowEnabled() || !Number.isSafeInteger(diamondCount) || diamondCount < 1 || !Number.isSafeInteger(diamondCount * 10) || automatic && !source)
-      return fail("INVALID_AMOUNT", "A positive whole diamond quantity and fresh request sequence are required");
-    if (source && (typeof source.sourceId !== "string" || !/^[-a-zA-Z0-9_:./]{1,200}$/.test(source.sourceId) || diamondCount > 500)) return fail("INVALID_AMOUNT", "Registered staff source requires a valid identity and at most 500 diamonds per operation");
-    return this.locker.withLocks([`acc:${actorAccountId}`, "global:reserve", "global:royal-treasury", ...source ? [`royal-source:${source.sourceId}`] : []], () => {
-      if (automatic && source) {
-        const invalid = this.checkStaffRefill(actorAccountId, diamondCount, source.sourceId);
-        if (invalid) return invalid;
-      }
-      const actor = this.ledger.accounts.get(actorAccountId);
-      if (!actor) return fail("ACCOUNT_NOT_FOUND", "Operator bank account missing");
-      if (requestSequence !== void 0 && requestSequence <= (actor.lastRoyalDepositSequence ?? 0)) return fail("INVALID_AMOUNT", "Royal deposit request already consumed; inspect its audit receipt");
-      const old = this.ledger.publicHolds.get(TREASURY_HOLD_ID), credit = diamondCount * 10;
-      if (old && (old.kind !== "ROYAL_TREASURY" || old.status !== "HELD")) return fail("CORRUPTED_DATA", "Royal Treasury identity invalid");
-      if (!Number.isSafeInteger((old?.coins ?? 0) + credit) || !Number.isSafeInteger((this.ledger.reserveDiamonds + diamondCount) * 10)) return fail("BALANCE_OVERFLOW", "Royal deposit exceeds numeric backing capacity");
-      let sourceSnapshot;
-      try {
-        if (source) {
-          sourceSnapshot = source.inspect();
-          if (!sourceSnapshot || !Number.isSafeInteger(sourceSnapshot.diamonds) || sourceSnapshot.diamonds < 0 || typeof sourceSnapshot.manifest !== "string" || !sourceSnapshot.manifest || sourceSnapshot.manifest.length > 4096) throw Error("Registered source inspection is invalid");
+    return this.withFinancialScope(() => {
+      const automatic = requestSequence === void 0;
+      const blocked = this.checkReady(automatic ? void 0 : actorAccountId);
+      if (blocked) return blocked;
+      if (!this.storageManager.isCowEnabled() || !Number.isSafeInteger(diamondCount) || diamondCount < 1 || !Number.isSafeInteger(diamondCount * 10) || automatic && !source)
+        return fail("INVALID_AMOUNT", "A positive whole diamond quantity and fresh request sequence are required");
+      if (source && (typeof source.sourceId !== "string" || !/^[-a-zA-Z0-9_:./]{1,200}$/.test(source.sourceId) || diamondCount > STAFF_REFILL_MAX_DIAMONDS))
+        return fail("INVALID_AMOUNT", `Registered staff source requires a valid identity and at most ${STAFF_REFILL_MAX_DIAMONDS} diamonds per operation`);
+      return this.locker.withLocks([`acc:${actorAccountId}`, "global:reserve", "global:royal-treasury", ...source ? [`royal-source:${source.sourceId}`] : []], () => {
+        if (automatic && source) {
+          const invalid = this.checkStaffRefill(actorAccountId, diamondCount, source.sourceId);
+          if (invalid) return invalid;
         }
-        if ((sourceSnapshot?.diamonds ?? this.inventoryPort.countDiamonds(actorAccountId)) < diamondCount) return fail("INSUFFICIENT_ITEMS", "Diamond source lacks the required ordinary diamonds");
-      } catch (error) {
-        return fail("STORAGE_ERROR", `Diamond source could not be inspected: ${String(error)}`);
-      }
-      let intent;
-      if (requestSequence !== void 0) actor.lastRoyalDepositSequence = requestSequence;
-      try {
-        intent = this.createAndPersistIntent(
-          "ROYAL_DEPOSIT",
-          automatic ? "staff_reserve_monitor" : actorAccountId,
-          { diamondCount, ...automatic ? { configuredBy: actorAccountId } : { requestSequence }, ...source ? { sourceId: source.sourceId, sourceManifest: sourceSnapshot.manifest } : {} },
-          automatic ? [] : [actorAccountId]
-        );
-      } catch (error) {
-        return fail("STORAGE_ERROR", String(error));
-      }
-      let removed;
-      try {
-        const result = source ? source.removeDiamonds(diamondCount, sourceSnapshot.manifest) : this.inventoryPort.removeDiamonds(actorAccountId, diamondCount);
-        removed = result.removedCount;
-        if (!Number.isSafeInteger(removed) || removed < 0 || removed > diamondCount || result.success && removed !== diamondCount) throw new Error("Native removal count is contradictory");
-      } catch (error) {
-        this.quarantineOperation(intent, `Royal diamond custody ambiguous: ${String(error)}`);
+        const actor = this.ledger.accounts.get(actorAccountId);
+        if (!actor) return fail("ACCOUNT_NOT_FOUND", "Operator bank account missing");
+        if (requestSequence !== void 0 && requestSequence <= (actor.lastRoyalDepositSequence ?? 0)) return fail("INVALID_AMOUNT", "Royal deposit request already consumed; inspect its audit receipt");
+        const old = this.ledger.publicHolds.get(TREASURY_HOLD_ID), credit = diamondCount * 10;
+        if (old && (old.kind !== "ROYAL_TREASURY" || old.status !== "HELD")) return fail("CORRUPTED_DATA", "Royal Treasury identity invalid");
+        if (!Number.isSafeInteger((old?.coins ?? 0) + credit) || !Number.isSafeInteger((this.ledger.reserveDiamonds + diamondCount) * 10)) return fail("BALANCE_OVERFLOW", "Royal deposit exceeds numeric backing capacity");
+        let sourceSnapshot;
+        try {
+          if (source) {
+            sourceSnapshot = source.inspect();
+            if (!sourceSnapshot || !Number.isSafeInteger(sourceSnapshot.diamonds) || sourceSnapshot.diamonds < 0 || typeof sourceSnapshot.manifest !== "string" || !sourceSnapshot.manifest || sourceSnapshot.manifest.length > 4096) throw Error("Registered source inspection is invalid");
+          }
+          if ((sourceSnapshot?.diamonds ?? this.inventoryPort.countDiamonds(actorAccountId)) < diamondCount) return fail("INSUFFICIENT_ITEMS", "Diamond source lacks the required ordinary diamonds");
+        } catch (error) {
+          return fail("STORAGE_ERROR", `Diamond source could not be inspected: ${String(error)}`);
+        }
+        let intent;
+        if (requestSequence !== void 0) actor.lastRoyalDepositSequence = requestSequence;
+        try {
+          intent = this.createAndPersistIntent(
+            "ROYAL_DEPOSIT",
+            automatic ? "staff_reserve_monitor" : actorAccountId,
+            { diamondCount, ...automatic ? { configuredBy: actorAccountId } : { requestSequence }, ...source ? { sourceId: source.sourceId, sourceManifest: sourceSnapshot.manifest } : {} },
+            automatic ? [] : [actorAccountId]
+          );
+        } catch (error) {
+          return fail("STORAGE_ERROR", String(error));
+        }
+        let removed;
+        try {
+          const result = source ? source.removeDiamonds(diamondCount, sourceSnapshot.manifest) : this.inventoryPort.removeDiamonds(actorAccountId, diamondCount);
+          removed = result.removedCount;
+          if (!Number.isSafeInteger(removed) || removed < 0 || removed > diamondCount || result.success && removed !== diamondCount) throw new Error("Native removal count is contradictory");
+        } catch (error) {
+          this.quarantineOperation(intent, `Royal diamond custody ambiguous: ${String(error)}`);
+          try {
+            this.commit();
+          } catch {
+          }
+          return fail("QUARANTINE_ERROR", "Diamond transfer uncertain; do not retry or mint Treasury funds");
+        }
+        if (removed === 0) {
+          intent.status = "FAILED";
+          intent.failureReason = "Native adapter proved zero diamonds removed";
+        } else {
+          this.ledger.reserveDiamonds += removed;
+          this.ledger.publicHolds.set(TREASURY_HOLD_ID, {
+            holdId: TREASURY_HOLD_ID,
+            kind: "ROYAL_TREASURY",
+            status: "HELD",
+            coins: (old?.coins ?? 0) + removed * 10,
+            revision: (old?.revision ?? 0) + 1,
+            createdAt: old?.createdAt ?? intent.timestamp
+          });
+          this.ledger.monetary.publicHeldCoins += removed * 10;
+          intent.status = "COMMITTED";
+          intent.details.depositedDiamonds = removed;
+          intent.details.treasuryCredit = removed * 10;
+        }
         try {
           this.commit();
-        } catch {
+        } catch (error) {
+          return fail("STORAGE_ERROR", `Royal deposit publication uncertain; inspect audit: ${String(error)}`);
         }
-        return fail("QUARANTINE_ERROR", "Diamond transfer uncertain; do not retry or mint Treasury funds");
-      }
-      if (removed === 0) {
-        intent.status = "FAILED";
-        intent.failureReason = "Native adapter proved zero diamonds removed";
-      } else {
-        this.ledger.reserveDiamonds += removed;
-        this.ledger.publicHolds.set(TREASURY_HOLD_ID, {
-          holdId: TREASURY_HOLD_ID,
-          kind: "ROYAL_TREASURY",
-          status: "HELD",
-          coins: (old?.coins ?? 0) + removed * 10,
-          revision: (old?.revision ?? 0) + 1,
-          createdAt: old?.createdAt ?? intent.timestamp
-        });
-        this.ledger.monetary.publicHeldCoins += removed * 10;
-        intent.status = "COMMITTED";
-        intent.details.depositedDiamonds = removed;
-        intent.details.treasuryCredit = removed * 10;
-      }
-      try {
-        this.commit();
-      } catch (error) {
-        return fail("STORAGE_ERROR", `Royal deposit publication uncertain; inspect audit: ${String(error)}`);
-      }
-      if (!removed) return fail("INSUFFICIENT_ITEMS", "No diamonds transferred");
-      return ok({ opId: intent.opId, requestedDiamonds: diamondCount, depositedDiamonds: removed, treasuryCoins: (old?.coins ?? 0) + removed * 10, timestamp: intent.timestamp });
+        if (!removed) return fail("INSUFFICIENT_ITEMS", "No diamonds transferred");
+        return ok({ opId: intent.opId, requestedDiamonds: diamondCount, depositedDiamonds: removed, treasuryCoins: (old?.coins ?? 0) + removed * 10, timestamp: intent.timestamp });
+      });
     });
   }
   /** Explicit diamond unit API. The development COW policy charges 11 coins per diamond. */
@@ -15380,113 +16078,115 @@ var EconomyEngine = class {
   }
   /** Compatibility API uses a coin budget; callers selecting diamonds use withdrawDiamonds. */
   withdraw(accountId, coinAmount) {
-    const blocked = this.checkReady(accountId);
-    if (blocked) return blocked;
-    const unitPrice = this.storageManager.isCowEnabled() ? 11 : this.config.diamondToCoinRate;
-    if (!Number.isSafeInteger(coinAmount) || coinAmount < unitPrice) {
-      return fail(
-        "INVALID_AMOUNT",
-        `Withdrawal coin budget must be >= ${unitPrice} coins for one diamond`
-      );
-    }
-    return this.locker.withLocks([`acc:${accountId}`, "global:reserve"], () => {
-      const acc = this.ledger.accounts.get(accountId);
-      if (!acc) return fail("ACCOUNT_NOT_FOUND", `Account '${accountId}' not found`);
-      const diamondsToDispense = Math.floor(coinAmount / unitPrice);
-      const coinsToDebit = diamondsToDispense * unitPrice;
-      const remainderCoins = coinAmount % unitPrice;
-      if (acc.coins < coinsToDebit) {
-        return fail("INSUFFICIENT_FUNDS", `Account has ${acc.coins} coins; requires ${coinsToDebit}`);
-      }
-      const fee = this.storageManager.isCowEnabled() ? calculateWithdrawal(diamondsToDispense, this.ledger.monetary.lotteryPotCoins, acc.coins) : null;
-      if (this.ledger.reserveDiamonds < diamondsToDispense) {
-        return fail("INSUFFICIENT_RESERVE", "Bank reserve has insufficient diamonds for withdrawal");
-      }
-      const capacity = this.inventoryPort.getDiamondCapacity(accountId);
-      if (capacity < diamondsToDispense) {
+    return this.withFinancialScope(() => {
+      const blocked = this.checkReady(accountId);
+      if (blocked) return blocked;
+      const unitPrice = this.storageManager.isCowEnabled() ? 11 : this.config.diamondToCoinRate;
+      if (!Number.isSafeInteger(coinAmount) || coinAmount < unitPrice) {
         return fail(
-          "INSUFFICIENT_ITEM_SPACE",
-          `Inventory capacity (${capacity}) is insufficient for ${diamondsToDispense} diamonds`
+          "INVALID_AMOUNT",
+          `Withdrawal coin budget must be >= ${unitPrice} coins for one diamond`
         );
       }
-      const capErr = this.checkRecoveryCapacity(accountId, 1);
-      if (capErr) return capErr;
-      let intent;
-      try {
-        intent = this.createAndPersistIntent(
-          "WITHDRAW",
-          accountId,
-          { coinAmount, coinsToDebit, diamondsToDispense, remainderCoins },
-          [accountId]
-        );
-      } catch (err) {
-        if (err instanceof EconomyError) {
-          return fail(err.code, err.message, err.context);
+      return this.locker.withLocks([`acc:${accountId}`, "global:reserve"], () => {
+        const acc = this.ledger.accounts.get(accountId);
+        if (!acc) return fail("ACCOUNT_NOT_FOUND", `Account '${accountId}' not found`);
+        const diamondsToDispense = Math.floor(coinAmount / unitPrice);
+        const coinsToDebit = diamondsToDispense * unitPrice;
+        const remainderCoins = coinAmount % unitPrice;
+        if (acc.coins < coinsToDebit) {
+          return fail("INSUFFICIENT_FUNDS", `Account has ${acc.coins} coins; requires ${coinsToDebit}`);
         }
-        return fail("STORAGE_ERROR", `Failed to persist withdraw intent: ${String(err)}`);
-      }
-      acc.coins -= coinsToDebit;
-      acc.revision++;
-      acc.updatedAt = Date.now();
-      this.ledger.reserveDiamonds -= diamondsToDispense;
-      if (fee) {
-        routeCollectedFee(this.ledger, fee.feeCoins, intent.timestamp, "withdrawal");
-      }
-      let dispenseSuccess = false;
-      let dispenseError = void 0;
-      try {
-        const addResult = this.inventoryPort.addDiamonds(accountId, diamondsToDispense);
-        dispenseSuccess = Boolean(addResult.success && addResult.addedCount === diamondsToDispense);
-      } catch (err) {
-        dispenseError = err;
-        dispenseSuccess = false;
-      }
-      if (!dispenseSuccess) {
-        const recoveryId = this.generateRecoveryId();
-        this.ledger.recoveries.set(recoveryId, {
-          recoveryId,
-          ownerAccountId: accountId,
-          opId: intent.opId,
-          escrowSlotKey: "",
-          // no physical recovery item in escrow
-          itemPreview: {
-            typeId: "minecraft:diamond",
-            amount: diamondsToDispense
-          },
-          count: diamondsToDispense,
-          reason: `WITHDRAW_DISPENSE_AMBIGUITY: ${dispenseError ? String(dispenseError) : "External dispense failure"}`,
-          status: "BLOCKED",
-          createdAt: Date.now()
-        });
-        intent.status = "QUARANTINED";
-        intent.failureReason = "Diamond dispense encountered external failure; placed into blocked quarantine";
+        const fee = this.storageManager.isCowEnabled() ? calculateWithdrawal(diamondsToDispense, this.ledger.monetary.lotteryPotCoins, acc.coins) : null;
+        if (this.ledger.reserveDiamonds < diamondsToDispense) {
+          return fail("INSUFFICIENT_RESERVE", "Bank reserve has insufficient diamonds for withdrawal");
+        }
+        const capacity = this.inventoryPort.getDiamondCapacity(accountId);
+        if (capacity < diamondsToDispense) {
+          return fail(
+            "INSUFFICIENT_ITEM_SPACE",
+            `Inventory capacity (${capacity}) is insufficient for ${diamondsToDispense} diamonds`
+          );
+        }
+        const capErr = this.checkRecoveryCapacity(accountId, 1);
+        if (capErr) return capErr;
+        let intent;
+        try {
+          intent = this.createAndPersistIntent(
+            "WITHDRAW",
+            accountId,
+            { coinAmount, coinsToDebit, diamondsToDispense, remainderCoins },
+            [accountId]
+          );
+        } catch (err) {
+          if (err instanceof EconomyError) {
+            return fail(err.code, err.message, err.context);
+          }
+          return fail("STORAGE_ERROR", `Failed to persist withdraw intent: ${String(err)}`);
+        }
+        acc.coins -= coinsToDebit;
+        acc.revision++;
+        acc.updatedAt = Date.now();
+        this.ledger.reserveDiamonds -= diamondsToDispense;
+        if (fee) {
+          routeCollectedFee(this.ledger, fee.feeCoins, intent.timestamp, "withdrawal");
+        }
+        let dispenseSuccess = false;
+        let dispenseError = void 0;
+        try {
+          const addResult = this.inventoryPort.addDiamonds(accountId, diamondsToDispense);
+          dispenseSuccess = Boolean(addResult.success && addResult.addedCount === diamondsToDispense);
+        } catch (err) {
+          dispenseError = err;
+          dispenseSuccess = false;
+        }
+        if (!dispenseSuccess) {
+          const recoveryId = this.generateRecoveryId();
+          this.ledger.recoveries.set(recoveryId, {
+            recoveryId,
+            ownerAccountId: accountId,
+            opId: intent.opId,
+            escrowSlotKey: "",
+            // no physical recovery item in escrow
+            itemPreview: {
+              typeId: "minecraft:diamond",
+              amount: diamondsToDispense
+            },
+            count: diamondsToDispense,
+            reason: `WITHDRAW_DISPENSE_AMBIGUITY: ${dispenseError ? String(dispenseError) : "External dispense failure"}`,
+            status: "BLOCKED",
+            createdAt: Date.now()
+          });
+          intent.status = "QUARANTINED";
+          intent.failureReason = "Diamond dispense encountered external failure; placed into blocked quarantine";
+          try {
+            this.commit();
+          } catch (err) {
+            return fail("STORAGE_ERROR", `Storage failure during quarantine commit: ${String(err)}`);
+          }
+          return fail(
+            "QUARANTINE_ERROR",
+            `Diamond dispensing failed ambiguously. Dispense liability quarantined under recoveryId '${recoveryId}'.`,
+            { recoveryId }
+          );
+        }
+        intent.status = "COMMITTED";
         try {
           this.commit();
         } catch (err) {
-          return fail("STORAGE_ERROR", `Storage failure during quarantine commit: ${String(err)}`);
+          return fail("STORAGE_ERROR", `Storage failure during withdraw commit: ${String(err)}`);
         }
-        return fail(
-          "QUARANTINE_ERROR",
-          `Diamond dispensing failed ambiguously. Dispense liability quarantined under recoveryId '${recoveryId}'.`,
-          { recoveryId }
-        );
-      }
-      intent.status = "COMMITTED";
-      try {
-        this.commit();
-      } catch (err) {
-        return fail("STORAGE_ERROR", `Storage failure during withdraw commit: ${String(err)}`);
-      }
-      return ok({
-        opId: intent.opId,
-        accountId,
-        coinsDebited: coinsToDebit,
-        feeCoins: fee?.feeCoins ?? 0,
-        diamondCountDispensed: diamondsToDispense,
-        remainderCoins,
-        newBalanceCoins: acc.coins,
-        reserveDiamonds: this.ledger.reserveDiamonds,
-        timestamp: intent.timestamp
+        return ok({
+          opId: intent.opId,
+          accountId,
+          coinsDebited: coinsToDebit,
+          feeCoins: fee?.feeCoins ?? 0,
+          diamondCountDispensed: diamondsToDispense,
+          remainderCoins,
+          newBalanceCoins: acc.coins,
+          reserveDiamonds: this.ledger.reserveDiamonds,
+          timestamp: intent.timestamp
+        });
       });
     });
   }
@@ -15494,200 +16194,206 @@ var EconomyEngine = class {
   // STALL APIS (CLAIM, RENAME, ABANDON, FORECLOSE)
   // ==========================================
   claimStall(accountId, stallId, displayName, location2, options) {
-    const blocked = this.checkReady(accountId);
-    if (blocked) return blocked;
-    return this.locker.withLocks([`acc:${accountId}`, `stl:${stallId}`], () => {
-      const account2 = this.getOrCreateAccount(accountId, accountId);
-      if (this.ledger.stalls.has(stallId)) {
-        return fail("STALL_ALREADY_EXISTS", `Stall '${stallId}' is already claimed`);
-      }
-      try {
-        if (!this.escrowPort.isStallEmpty(stallId)) return fail("ESCROW_ERROR", "Stall storage is not clear; turnover refused");
-      } catch (error) {
-        return fail("ESCROW_ERROR", `Storage unavailable: ${String(error)}`);
-      }
-      const existingStall = this.ledger.getStallByOwner(accountId);
-      if (existingStall) {
-        return fail(
-          "STALL_LIMIT_EXCEEDED",
-          `Account '${accountId}' already owns stall '${existingStall.stallId}' (max 1 stall/account)`
-        );
-      }
-      const isFeeRequired = !options?.skipFee && (options?.requireFee === true || account2.bankCardActivated === true);
-      if (isFeeRequired) {
-        if (account2.coins < 10) {
-          return fail("INSUFFICIENT_FUNDS", `Insufficient available coins for stall opening: required 10, available ${account2.coins}`);
+    return this.withFinancialScope(() => {
+      const blocked = this.checkReady(accountId);
+      if (blocked) return blocked;
+      return this.locker.withLocks([`acc:${accountId}`, `stl:${stallId}`], () => {
+        const account2 = this.getOrCreateAccount(accountId, accountId);
+        if (this.ledger.stalls.has(stallId)) {
+          return fail("STALL_ALREADY_EXISTS", `Stall '${stallId}' is already claimed`);
         }
-      }
-      let intent;
-      try {
-        intent = this.createAndPersistIntent("CLAIM_STALL", accountId, { stallId, location: location2, feePaid: isFeeRequired ? 10 : 0 }, [accountId]);
-      } catch (err) {
-        return fail("STORAGE_ERROR", `Failed to persist claim stall intent: ${String(err)}`);
-      }
-      if (isFeeRequired) {
-        account2.coins -= 10;
-        account2.revision++;
-        account2.updatedAt = Date.now();
-        routeCollectedFee(this.ledger, 10, intent.timestamp, "stallOpening");
-      }
-      const stallTier = options?.tier ?? 5;
-      let columnId = options?.columnId;
-      if (!columnId && this.columnAllocator) {
-        const allocated = this.columnAllocator.allocateColumn(stallId, accountId);
-        if (allocated) columnId = allocated;
-      }
-      if (!columnId) {
-        columnId = `col_${stallId}`;
-      }
-      const stall = {
-        status: "ACTIVE",
-        stallId,
-        ownerAccountId: accountId,
-        displayName: this.sanitizeDisplayName(displayName || stallId),
-        location: location2,
-        revision: 1,
-        tier: stallTier,
-        columnId,
-        lotIds: [],
-        createdAt: Date.now(),
-        updatedAt: Date.now()
-      };
-      this.ledger.stalls.set(stallId, stall);
-      intent.status = "COMMITTED";
-      try {
-        this.commit();
-      } catch (err) {
-        return fail("STORAGE_ERROR", `Failed to commit stall claim: ${String(err)}`);
-      }
-      return ok(stall);
+        try {
+          if (!this.escrowPort.isStallEmpty(stallId)) return fail("ESCROW_ERROR", "Stall storage is not clear; turnover refused");
+        } catch (error) {
+          return fail("ESCROW_ERROR", `Storage unavailable: ${String(error)}`);
+        }
+        const existingStall = this.ledger.getStallByOwner(accountId);
+        if (existingStall) {
+          return fail(
+            "STALL_LIMIT_EXCEEDED",
+            `Account '${accountId}' already owns stall '${existingStall.stallId}' (max 1 stall/account)`
+          );
+        }
+        const isFeeRequired = !options?.skipFee && (options?.requireFee === true || account2.bankCardActivated === true);
+        if (isFeeRequired) {
+          if (account2.coins < 10) {
+            return fail("INSUFFICIENT_FUNDS", `Insufficient available coins for stall opening: required 10, available ${account2.coins}`);
+          }
+        }
+        let intent;
+        try {
+          intent = this.createAndPersistIntent("CLAIM_STALL", accountId, { stallId, location: location2, feePaid: isFeeRequired ? 10 : 0 }, [accountId]);
+        } catch (err) {
+          return fail("STORAGE_ERROR", `Failed to persist claim stall intent: ${String(err)}`);
+        }
+        if (isFeeRequired) {
+          account2.coins -= 10;
+          account2.revision++;
+          account2.updatedAt = Date.now();
+          routeCollectedFee(this.ledger, 10, intent.timestamp, "stallOpening");
+        }
+        const stallTier = options?.tier ?? 5;
+        let columnId = options?.columnId;
+        if (!columnId && this.columnAllocator) {
+          const allocated = this.columnAllocator.allocateColumn(stallId, accountId);
+          if (allocated) columnId = allocated;
+        }
+        if (!columnId) {
+          columnId = `col_${stallId}`;
+        }
+        const stall = {
+          status: "ACTIVE",
+          stallId,
+          ownerAccountId: accountId,
+          displayName: this.sanitizeDisplayName(displayName || stallId),
+          location: location2,
+          revision: 1,
+          tier: stallTier,
+          columnId,
+          lotIds: [],
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        };
+        this.ledger.stalls.set(stallId, stall);
+        intent.status = "COMMITTED";
+        try {
+          this.commit();
+        } catch (err) {
+          return fail("STORAGE_ERROR", `Failed to commit stall claim: ${String(err)}`);
+        }
+        return ok(stall);
+      });
     });
   }
   upgradeStall(accountId, stallId, options) {
-    const blocked = this.checkReady(accountId);
-    if (blocked) return blocked;
-    return this.locker.withLocks([`acc:${accountId}`, `stl:${stallId}`], () => {
-      const stall = this.ledger.stalls.get(stallId);
-      if (!stall) return fail("STALL_NOT_FOUND", `Stall '${stallId}' does not exist`);
-      if (stall.ownerAccountId !== accountId) return fail("STALL_NOT_OWNED", "Only the stall owner can upgrade listing capacity");
-      const rawNonce = options?.requestId ?? options?.requestNonce;
-      const nonceStr = rawNonce !== void 0 ? String(rawNonce) : void 0;
-      if (nonceStr !== void 0) {
-        if (!/^[1-9][0-9]{0,14}$/.test(nonceStr) || !Number.isSafeInteger(Number(nonceStr))) {
-          return fail("INVALID_AMOUNT", "Upgrade request ID must be a positive integer sequence");
-        }
-        const previous = this.ledger.operations.find(
-          (op) => op.type === "UPGRADE_STALL" && op.initiatorAccountId === accountId && op.details.requestId === nonceStr
-        );
-        if (previous) {
-          if (previous.details.stallId !== stallId) {
-            return fail("INVALID_AMOUNT", "Upgrade request ID already belongs to different upgrade details");
+    return this.withFinancialScope(() => {
+      const blocked = this.checkReady(accountId);
+      if (blocked) return blocked;
+      return this.locker.withLocks([`acc:${accountId}`, `stl:${stallId}`], () => {
+        const stall = this.ledger.stalls.get(stallId);
+        if (!stall) return fail("STALL_NOT_FOUND", `Stall '${stallId}' does not exist`);
+        if (stall.ownerAccountId !== accountId) return fail("STALL_NOT_OWNED", "Only the stall owner can upgrade listing capacity");
+        const rawNonce = options?.requestId ?? options?.requestNonce;
+        const nonceStr = rawNonce !== void 0 ? String(rawNonce) : void 0;
+        if (nonceStr !== void 0) {
+          if (!/^[1-9][0-9]{0,14}$/.test(nonceStr) || !Number.isSafeInteger(Number(nonceStr))) {
+            return fail("INVALID_AMOUNT", "Upgrade request ID must be a positive integer sequence");
           }
-          if (previous.status === "COMMITTED" && previous.details.receipt) {
-            return ok(previous.details.receipt);
+          const previous = this.ledger.operations.find(
+            (op) => op.type === "UPGRADE_STALL" && op.initiatorAccountId === accountId && op.details.requestId === nonceStr
+          );
+          if (previous) {
+            if (previous.details.stallId !== stallId) {
+              return fail("INVALID_AMOUNT", "Upgrade request ID already belongs to different upgrade details");
+            }
+            if (previous.status === "COMMITTED" && previous.details.receipt) {
+              return ok(previous.details.receipt);
+            }
+            return fail("READ_ONLY_MODE", "The original upgrade is held for recovery; do not submit a replacement");
           }
-          return fail("READ_ONLY_MODE", "The original upgrade is held for recovery; do not submit a replacement");
+          const account3 = this.ledger.accounts.get(accountId);
+          if (account3 && Number(nonceStr) <= (account3.lastUpgradeSequence ?? 0)) {
+            return fail("STALE_REVISION", "Upgrade request was already consumed");
+          }
         }
-        const account3 = this.ledger.accounts.get(accountId);
-        if (account3 && Number(nonceStr) <= (account3.lastUpgradeSequence ?? 0)) {
-          return fail("STALE_REVISION", "Upgrade request was already consumed");
+        if (options?.expectedRevision !== void 0 && stall.revision !== options.expectedRevision) {
+          return fail("STALE_REVISION", `Stall revision changed; expected ${options.expectedRevision}, current ${stall.revision}`);
         }
-      }
-      if (options?.expectedRevision !== void 0 && stall.revision !== options.expectedRevision) {
-        return fail("STALE_REVISION", `Stall revision changed; expected ${options.expectedRevision}, current ${stall.revision}`);
-      }
-      const currentTier = stall.tier ?? 5;
-      if (currentTier >= 20) return fail("LOT_LIMIT_EXCEEDED", "Stall is already at the maximum capacity tier (20 lots)");
-      const targetTier = currentTier === 5 ? 10 : 20;
-      const cost = targetTier === 10 ? 10 : 20;
-      if (options?.expectedTier !== void 0 && options.expectedTier !== targetTier) {
-        return fail("STALE_REVISION", `Quoted upgrade tier changed; quoted ${options.expectedTier}, current target ${targetTier}`);
-      }
-      if (options?.expectedCost !== void 0 && options.expectedCost !== cost) {
-        return fail("STALE_PRICE", `Quoted upgrade cost changed; quoted ${options.expectedCost}, current cost ${cost}`);
-      }
-      const account2 = this.ledger.accounts.get(accountId);
-      if (!account2 || account2.coins < cost) {
-        return fail("INSUFFICIENT_FUNDS", `Insufficient coins to upgrade stall listing capacity: required ${cost}, available ${account2?.coins ?? 0}`);
-      }
-      let intent;
-      try {
-        intent = this.createAndPersistIntent("UPGRADE_STALL", accountId, {
+        const currentTier = stall.tier ?? 5;
+        if (currentTier >= 20) return fail("LOT_LIMIT_EXCEEDED", "Stall is already at the maximum capacity tier (20 lots)");
+        const targetTier = currentTier === 5 ? 10 : 20;
+        const cost = targetTier === 10 ? 10 : 20;
+        if (options?.expectedTier !== void 0 && options.expectedTier !== targetTier) {
+          return fail("STALE_REVISION", `Quoted upgrade tier changed; quoted ${options.expectedTier}, current target ${targetTier}`);
+        }
+        if (options?.expectedCost !== void 0 && options.expectedCost !== cost) {
+          return fail("STALE_PRICE", `Quoted upgrade cost changed; quoted ${options.expectedCost}, current cost ${cost}`);
+        }
+        const account2 = this.ledger.accounts.get(accountId);
+        if (!account2 || account2.coins < cost) {
+          return fail("INSUFFICIENT_FUNDS", `Insufficient coins to upgrade stall listing capacity: required ${cost}, available ${account2?.coins ?? 0}`);
+        }
+        let intent;
+        try {
+          intent = this.createAndPersistIntent("UPGRADE_STALL", accountId, {
+            stallId,
+            fromTier: currentTier,
+            toTier: targetTier,
+            cost,
+            requestId: nonceStr
+          }, [accountId]);
+        } catch (err) {
+          return fail("STORAGE_ERROR", `Failed to persist upgrade stall intent: ${String(err)}`);
+        }
+        account2.coins -= cost;
+        if (nonceStr !== void 0) {
+          account2.lastUpgradeSequence = Math.max(account2.lastUpgradeSequence ?? 0, Number(nonceStr));
+        }
+        account2.revision++;
+        account2.updatedAt = Date.now();
+        stall.tier = targetTier;
+        stall.revision++;
+        stall.updatedAt = Date.now();
+        routeCollectedFee(this.ledger, cost, intent.timestamp, "stallUpgrade");
+        const receipt = {
+          opId: intent.opId,
           stallId,
-          fromTier: currentTier,
-          toTier: targetTier,
+          accountId,
+          previousTier: currentTier,
+          newTier: targetTier,
           cost,
-          requestId: nonceStr
-        }, [accountId]);
-      } catch (err) {
-        return fail("STORAGE_ERROR", `Failed to persist upgrade stall intent: ${String(err)}`);
-      }
-      account2.coins -= cost;
-      if (nonceStr !== void 0) {
-        account2.lastUpgradeSequence = Math.max(account2.lastUpgradeSequence ?? 0, Number(nonceStr));
-      }
-      account2.revision++;
-      account2.updatedAt = Date.now();
-      stall.tier = targetTier;
-      stall.revision++;
-      stall.updatedAt = Date.now();
-      routeCollectedFee(this.ledger, cost, intent.timestamp, "stallUpgrade");
-      const receipt = {
-        opId: intent.opId,
-        stallId,
-        accountId,
-        previousTier: currentTier,
-        newTier: targetTier,
-        cost,
-        requestId: nonceStr,
-        timestamp: intent.timestamp
-      };
-      intent.details.receipt = receipt;
-      intent.afterRevisions[accountId] = account2.revision;
-      intent.status = "COMMITTED";
-      try {
-        this.commit();
-      } catch (err) {
-        return fail("STORAGE_ERROR", `Failed to commit stall upgrade: ${String(err)}`);
-      }
-      return ok(receipt);
+          requestId: nonceStr,
+          timestamp: intent.timestamp
+        };
+        intent.details.receipt = receipt;
+        intent.afterRevisions[accountId] = account2.revision;
+        intent.status = "COMMITTED";
+        try {
+          this.commit();
+        } catch (err) {
+          return fail("STORAGE_ERROR", `Failed to commit stall upgrade: ${String(err)}`);
+        }
+        return ok(receipt);
+      });
     });
   }
   renameStall(accountId, stallId, newDisplayName) {
-    const custodyStall = stallId;
-    if (custodyStall) {
-      const custody = this.stallCustodyBlocked(custodyStall);
-      if (custody) return custody;
-    }
-    const blocked = this.checkReady(accountId);
-    if (blocked) return blocked;
-    return this.locker.withLocks([`acc:${accountId}`, `stl:${stallId}`], () => {
-      const stall = this.ledger.stalls.get(stallId);
-      if (!stall) return fail("STALL_NOT_FOUND", `Stall '${stallId}' not found`);
-      if (stall.ownerAccountId !== accountId) {
-        return fail("STALL_NOT_OWNED", `Account '${accountId}' does not own stall '${stallId}'`);
+    return this.withFinancialScope(() => {
+      const custodyStall = stallId;
+      if (custodyStall) {
+        const custody = this.stallCustodyBlocked(custodyStall);
+        if (custody) return custody;
       }
-      let intent;
-      try {
-        intent = this.createAndPersistIntent(
-          "RENAME_STALL",
-          accountId,
-          { stallId, newDisplayName },
-          [accountId]
-        );
-      } catch (err) {
-        return fail("STORAGE_ERROR", `Failed to persist rename stall intent: ${String(err)}`);
-      }
-      stall.displayName = this.sanitizeDisplayName(newDisplayName);
-      stall.revision++;
-      stall.updatedAt = Date.now();
-      intent.status = "COMMITTED";
-      try {
-        this.commit();
-      } catch (err) {
-        return fail("STORAGE_ERROR", `Failed to commit rename stall: ${String(err)}`);
-      }
-      return ok(stall);
+      const blocked = this.checkReady(accountId);
+      if (blocked) return blocked;
+      return this.locker.withLocks([`acc:${accountId}`, `stl:${stallId}`], () => {
+        const stall = this.ledger.stalls.get(stallId);
+        if (!stall) return fail("STALL_NOT_FOUND", `Stall '${stallId}' not found`);
+        if (stall.ownerAccountId !== accountId) {
+          return fail("STALL_NOT_OWNED", `Account '${accountId}' does not own stall '${stallId}'`);
+        }
+        let intent;
+        try {
+          intent = this.createAndPersistIntent(
+            "RENAME_STALL",
+            accountId,
+            { stallId, newDisplayName },
+            [accountId]
+          );
+        } catch (err) {
+          return fail("STORAGE_ERROR", `Failed to persist rename stall intent: ${String(err)}`);
+        }
+        stall.displayName = this.sanitizeDisplayName(newDisplayName);
+        stall.revision++;
+        stall.updatedAt = Date.now();
+        intent.status = "COMMITTED";
+        try {
+          this.commit();
+        } catch (err) {
+          return fail("STORAGE_ERROR", `Failed to commit rename stall: ${String(err)}`);
+        }
+        return ok(stall);
+      });
     });
   }
   /**
@@ -15695,114 +16401,118 @@ var EconomyEngine = class {
    * Serializes with buyLot by locking all active lot keys in deterministic order.
    */
   abandonStall(accountId, stallId) {
-    const custodyStall = stallId;
-    if (custodyStall) {
-      const custody = this.stallCustodyBlocked(custodyStall);
-      if (custody) return custody;
-    }
-    const blocked = this.checkReady(accountId);
-    if (blocked) return blocked;
-    const prelimStall = this.ledger.stalls.get(stallId);
-    if (!prelimStall) return fail("STALL_NOT_FOUND", `Stall '${stallId}' not found`);
-    if (prelimStall.ownerAccountId !== accountId) {
-      return fail("STALL_NOT_OWNED", `Account '${accountId}' does not own stall '${stallId}'`);
-    }
-    const lotLockKeys = prelimStall.lotIds.map((id2) => `lot:${id2}`);
-    const lockKeys = [`acc:${accountId}`, `stl:${stallId}`, ...lotLockKeys];
-    return this.locker.withLocks(lockKeys, () => {
-      const stall = this.ledger.stalls.get(stallId);
-      if (!stall) return fail("STALL_NOT_FOUND", `Stall '${stallId}' not found`);
-      if (stall.ownerAccountId !== accountId) {
+    return this.withFinancialScope(() => {
+      const custodyStall = stallId;
+      if (custodyStall) {
+        const custody = this.stallCustodyBlocked(custodyStall);
+        if (custody) return custody;
+      }
+      const blocked = this.checkReady(accountId);
+      if (blocked) return blocked;
+      const prelimStall = this.ledger.stalls.get(stallId);
+      if (!prelimStall) return fail("STALL_NOT_FOUND", `Stall '${stallId}' not found`);
+      if (prelimStall.ownerAccountId !== accountId) {
         return fail("STALL_NOT_OWNED", `Account '${accountId}' does not own stall '${stallId}'`);
       }
-      let activeLotsCount = 0;
-      for (const lotId of stall.lotIds) {
-        const lot = this.ledger.lots.get(lotId);
-        if (lot && lot.status === "ACTIVE") activeLotsCount++;
-      }
-      if (activeLotsCount > 0) {
-        const capErr = this.checkRecoveryCapacity(accountId, activeLotsCount);
-        if (capErr) return capErr;
-      }
-      const compositeRecoveries = /* @__PURE__ */ new Map();
-      try {
-        for (const id2 of stall.lotIds) {
-          const lot = this.ledger.lots.get(id2);
-          if (lot?.status === "ACTIVE" && lot.catalog) compositeRecoveries.set(id2, this.prepareCatalogRecovery(lot, accountId, "pending-operation", "STALL_ABANDONED"));
+      const lotLockKeys = prelimStall.lotIds.map((id2) => `lot:${id2}`);
+      const lockKeys = [`acc:${accountId}`, `stl:${stallId}`, ...lotLockKeys];
+      return this.locker.withLocks(lockKeys, () => {
+        const stall = this.ledger.stalls.get(stallId);
+        if (!stall) return fail("STALL_NOT_FOUND", `Stall '${stallId}' not found`);
+        if (stall.ownerAccountId !== accountId) {
+          return fail("STALL_NOT_OWNED", `Account '${accountId}' does not own stall '${stallId}'`);
         }
-      } catch (error) {
-        return fail("QUARANTINE_ERROR", String(error));
-      }
-      let intent;
-      try {
-        intent = this.createAndPersistIntent(
-          "ABANDON_STALL",
-          accountId,
-          { stallId, activeLotsCount },
-          [accountId]
-        );
-      } catch (err) {
-        return fail("STORAGE_ERROR", `Failed to persist abandon stall intent: ${String(err)}`);
-      }
-      for (const lotId of stall.lotIds) {
-        const lot = this.ledger.lots.get(lotId);
-        if (lot && lot.status === "ACTIVE") {
-          lot.status = "DELISTED";
-          lot.revision++;
-          lot.updatedAt = Date.now();
-          const composite = compositeRecoveries.get(lotId);
-          if (composite) {
-            this.ledger.recoveries.set(composite.recoveryId, { ...composite, opId: intent.opId });
-            continue;
-          }
-          const recoveryId = this.generateRecoveryId();
-          const recSlotKey = lot.escrowSlotKey;
-          let present = false;
-          try {
-            present = this.escrowPort.has(recSlotKey);
-          } catch (error) {
-            this.quarantineOperation(intent, `Abandon stock unavailable: ${String(error)}`);
-          }
-          this.ledger.recoveries.set(recoveryId, {
-            recoveryId,
-            originStallId: lot.stallId,
-            ownerAccountId: accountId,
-            opId: intent.opId,
-            escrowSlotKey: recSlotKey,
-            itemPreview: lot.itemPreview,
-            count: lot.count,
-            reason: "STALL_ABANDONED",
-            status: present ? "PENDING" : "BLOCKED",
-            createdAt: Date.now()
-          });
+        let activeLotsCount = 0;
+        for (const lotId of stall.lotIds) {
+          const lot = this.ledger.lots.get(lotId);
+          if (lot && lot.status === "ACTIVE") activeLotsCount++;
         }
-      }
-      stall.status = "DRAINING";
-      stall.lotIds = [];
-      stall.revision++;
-      this.releaseDrainedStalls();
-      if (intent.status !== "QUARANTINED") intent.status = "COMMITTED";
-      try {
-        this.commit();
-      } catch (err) {
-        return fail("STORAGE_ERROR", `Failed to commit stall abandonment: ${String(err)}`);
-      }
-      return ok(void 0);
+        if (activeLotsCount > 0) {
+          const capErr = this.checkRecoveryCapacity(accountId, activeLotsCount);
+          if (capErr) return capErr;
+        }
+        const compositeRecoveries = /* @__PURE__ */ new Map();
+        try {
+          for (const id2 of stall.lotIds) {
+            const lot = this.ledger.lots.get(id2);
+            if (lot?.status === "ACTIVE" && lot.catalog) compositeRecoveries.set(id2, this.prepareCatalogRecovery(lot, accountId, "pending-operation", "STALL_ABANDONED"));
+          }
+        } catch (error) {
+          return fail("QUARANTINE_ERROR", String(error));
+        }
+        let intent;
+        try {
+          intent = this.createAndPersistIntent(
+            "ABANDON_STALL",
+            accountId,
+            { stallId, activeLotsCount },
+            [accountId]
+          );
+        } catch (err) {
+          return fail("STORAGE_ERROR", `Failed to persist abandon stall intent: ${String(err)}`);
+        }
+        for (const lotId of stall.lotIds) {
+          const lot = this.ledger.lots.get(lotId);
+          if (lot && lot.status === "ACTIVE") {
+            lot.status = "DELISTED";
+            lot.revision++;
+            lot.updatedAt = Date.now();
+            const composite = compositeRecoveries.get(lotId);
+            if (composite) {
+              this.ledger.recoveries.set(composite.recoveryId, { ...composite, opId: intent.opId });
+              continue;
+            }
+            const recoveryId = this.generateRecoveryId();
+            const recSlotKey = lot.escrowSlotKey;
+            let present = false;
+            try {
+              present = this.escrowPort.has(recSlotKey);
+            } catch (error) {
+              this.quarantineOperation(intent, `Abandon stock unavailable: ${String(error)}`);
+            }
+            this.ledger.recoveries.set(recoveryId, {
+              recoveryId,
+              originStallId: lot.stallId,
+              ownerAccountId: accountId,
+              opId: intent.opId,
+              escrowSlotKey: recSlotKey,
+              itemPreview: lot.itemPreview,
+              count: lot.count,
+              reason: "STALL_ABANDONED",
+              status: present ? "PENDING" : "BLOCKED",
+              createdAt: Date.now()
+            });
+          }
+        }
+        stall.status = "DRAINING";
+        stall.lotIds = [];
+        stall.revision++;
+        this.releaseDrainedStalls();
+        if (intent.status !== "QUARANTINED") intent.status = "COMMITTED";
+        try {
+          this.commit();
+        } catch (err) {
+          return fail("STORAGE_ERROR", `Failed to commit stall abandonment: ${String(err)}`);
+        }
+        return ok(void 0);
+      });
     });
   }
   reconcileDrainedStorage() {
-    const blocked = this.checkReady();
-    if (blocked) return blocked;
-    const before = this.ledger.stalls.size;
-    this.releaseDrainedStalls();
-    if (this.ledger.stalls.size !== before) {
-      try {
-        this.commit();
-      } catch (error) {
-        return fail("STORAGE_ERROR", String(error));
+    return this.withFinancialScope(() => {
+      const blocked = this.checkReady();
+      if (blocked) return blocked;
+      const before = this.ledger.stalls.size;
+      this.releaseDrainedStalls();
+      if (this.ledger.stalls.size !== before) {
+        try {
+          this.commit();
+        } catch (error) {
+          return fail("STORAGE_ERROR", String(error));
+        }
       }
-    }
-    return ok(void 0);
+      return ok(void 0);
+    });
   }
   releaseDrainedStalls() {
     for (const [id2, stall] of this.ledger.stalls) {
@@ -15832,97 +16542,99 @@ var EconomyEngine = class {
     }
   }
   forecloseStall(adminId, stallId, reason) {
-    const custodyStall = stallId;
-    if (custodyStall) {
-      const custody = this.stallCustodyBlocked(custodyStall);
-      if (custody) return custody;
-    }
-    const prelimStall = this.ledger.stalls.get(stallId);
-    if (!prelimStall) return fail("STALL_NOT_FOUND", `Stall '${stallId}' not found`);
-    const blocked = this.checkReady(prelimStall.ownerAccountId);
-    if (blocked) return blocked;
-    const lotLockKeys = prelimStall.lotIds.map((id2) => `lot:${id2}`);
-    const lockKeys = [`stl:${stallId}`, ...lotLockKeys];
-    return this.locker.withLocks(lockKeys, () => {
-      const stall = this.ledger.stalls.get(stallId);
-      if (!stall) return fail("STALL_NOT_FOUND", `Stall '${stallId}' not found`);
-      let foreclosedCount = 0;
-      let quarantinedCount = 0;
-      for (const lotId of stall.lotIds) {
-        const lot = this.ledger.lots.get(lotId);
-        if (lot && lot.status === "ACTIVE") {
-          foreclosedCount++;
-          quarantinedCount += lot.catalog ? cargoRemaining(cargoFromListing(lot.catalog)) : lot.count;
-        }
+    return this.withFinancialScope(() => {
+      const custodyStall = stallId;
+      if (custodyStall) {
+        const custody = this.stallCustodyBlocked(custodyStall);
+        if (custody) return custody;
       }
-      const ownerAccountId = stall.ownerAccountId;
-      if (foreclosedCount > 0) {
-        const capErr = this.checkRecoveryCapacity(ownerAccountId, foreclosedCount);
-        if (capErr) return capErr;
-      }
-      const compositeRecoveries = /* @__PURE__ */ new Map();
-      try {
-        for (const id2 of stall.lotIds) {
-          const lot = this.ledger.lots.get(id2);
-          if (lot?.status === "ACTIVE" && lot.catalog) compositeRecoveries.set(id2, this.prepareCatalogRecovery(lot, ownerAccountId, "pending-operation", `STALL_FORECLOSED: ${reason}`));
-        }
-      } catch (error) {
-        return fail("QUARANTINE_ERROR", String(error));
-      }
-      let intent;
-      try {
-        intent = this.createAndPersistIntent(
-          "FORECLOSE_STALL",
-          adminId,
-          { stallId, ownerAccountId, shopName: stall.displayName, ownerName: this.ledger.accounts.get(ownerAccountId)?.displayName ?? ownerAccountId, reason, foreclosedCount, quarantinedCount },
-          [ownerAccountId]
-        );
-      } catch (err) {
-        return fail("STORAGE_ERROR", `Failed to persist foreclose stall intent: ${String(err)}`);
-      }
-      for (const lotId of stall.lotIds) {
-        const lot = this.ledger.lots.get(lotId);
-        if (lot && lot.status === "ACTIVE") {
-          lot.status = "FORECLOSED";
-          lot.revision++;
-          lot.updatedAt = Date.now();
-          const composite = compositeRecoveries.get(lotId);
-          if (composite) {
-            this.ledger.recoveries.set(composite.recoveryId, { ...composite, opId: intent.opId });
-            continue;
+      const prelimStall = this.ledger.stalls.get(stallId);
+      if (!prelimStall) return fail("STALL_NOT_FOUND", `Stall '${stallId}' not found`);
+      const blocked = this.checkReady(prelimStall.ownerAccountId);
+      if (blocked) return blocked;
+      const lotLockKeys = prelimStall.lotIds.map((id2) => `lot:${id2}`);
+      const lockKeys = [`stl:${stallId}`, ...lotLockKeys];
+      return this.locker.withLocks(lockKeys, () => {
+        const stall = this.ledger.stalls.get(stallId);
+        if (!stall) return fail("STALL_NOT_FOUND", `Stall '${stallId}' not found`);
+        let foreclosedCount = 0;
+        let quarantinedCount = 0;
+        for (const lotId of stall.lotIds) {
+          const lot = this.ledger.lots.get(lotId);
+          if (lot && lot.status === "ACTIVE") {
+            foreclosedCount++;
+            quarantinedCount += lot.catalog ? cargoRemaining(cargoFromListing(lot.catalog)) : lot.count;
           }
-          const recoveryId = this.generateRecoveryId();
-          this.ledger.recoveries.set(recoveryId, {
-            recoveryId,
-            originStallId: lot.stallId,
-            ownerAccountId: lot.sellerAccountId,
-            opId: intent.opId,
-            escrowSlotKey: lot.escrowSlotKey,
-            itemPreview: lot.itemPreview,
-            count: lot.count,
-            reason: `STALL_FORECLOSED: ${reason}`,
-            status: "PENDING",
-            createdAt: Date.now()
-          });
         }
-      }
-      stall.status = "DRAINING";
-      stall.lotIds = [];
-      stall.revision++;
-      this.releaseDrainedStalls();
-      intent.status = "COMMITTED";
-      try {
-        this.commit();
-      } catch (err) {
-        return fail("STORAGE_ERROR", `Failed to commit foreclose stall: ${String(err)}`);
-      }
-      return ok({
-        opId: intent.opId,
-        stallId,
-        ownerAccountId,
-        lotsForeclosed: foreclosedCount,
-        quarantinedItemCount: quarantinedCount,
-        timestamp: intent.timestamp
+        const ownerAccountId = stall.ownerAccountId;
+        if (foreclosedCount > 0) {
+          const capErr = this.checkRecoveryCapacity(ownerAccountId, foreclosedCount);
+          if (capErr) return capErr;
+        }
+        const compositeRecoveries = /* @__PURE__ */ new Map();
+        try {
+          for (const id2 of stall.lotIds) {
+            const lot = this.ledger.lots.get(id2);
+            if (lot?.status === "ACTIVE" && lot.catalog) compositeRecoveries.set(id2, this.prepareCatalogRecovery(lot, ownerAccountId, "pending-operation", `STALL_FORECLOSED: ${reason}`));
+          }
+        } catch (error) {
+          return fail("QUARANTINE_ERROR", String(error));
+        }
+        let intent;
+        try {
+          intent = this.createAndPersistIntent(
+            "FORECLOSE_STALL",
+            adminId,
+            { stallId, ownerAccountId, shopName: stall.displayName, ownerName: this.ledger.accounts.get(ownerAccountId)?.displayName ?? ownerAccountId, reason, foreclosedCount, quarantinedCount },
+            [ownerAccountId]
+          );
+        } catch (err) {
+          return fail("STORAGE_ERROR", `Failed to persist foreclose stall intent: ${String(err)}`);
+        }
+        for (const lotId of stall.lotIds) {
+          const lot = this.ledger.lots.get(lotId);
+          if (lot && lot.status === "ACTIVE") {
+            lot.status = "FORECLOSED";
+            lot.revision++;
+            lot.updatedAt = Date.now();
+            const composite = compositeRecoveries.get(lotId);
+            if (composite) {
+              this.ledger.recoveries.set(composite.recoveryId, { ...composite, opId: intent.opId });
+              continue;
+            }
+            const recoveryId = this.generateRecoveryId();
+            this.ledger.recoveries.set(recoveryId, {
+              recoveryId,
+              originStallId: lot.stallId,
+              ownerAccountId: lot.sellerAccountId,
+              opId: intent.opId,
+              escrowSlotKey: lot.escrowSlotKey,
+              itemPreview: lot.itemPreview,
+              count: lot.count,
+              reason: `STALL_FORECLOSED: ${reason}`,
+              status: "PENDING",
+              createdAt: Date.now()
+            });
+          }
+        }
+        stall.status = "DRAINING";
+        stall.lotIds = [];
+        stall.revision++;
+        this.releaseDrainedStalls();
+        intent.status = "COMMITTED";
+        try {
+          this.commit();
+        } catch (err) {
+          return fail("STORAGE_ERROR", `Failed to commit foreclose stall: ${String(err)}`);
+        }
+        return ok({
+          opId: intent.opId,
+          stallId,
+          ownerAccountId,
+          lotsForeclosed: foreclosedCount,
+          quarantinedItemCount: quarantinedCount,
+          timestamp: intent.timestamp
+        });
       });
     });
   }
@@ -15930,220 +16642,222 @@ var EconomyEngine = class {
   // SHOP LISTING APIS (LIST, REPRICE, DELIST, BUY)
   // ==========================================
   listLot(sellerAccountId, stallId, item2, priceCoins, count2, pack) {
-    const custodyStall = stallId;
-    if (custodyStall) {
-      const custody = this.stallCustodyBlocked(custodyStall, true);
-      if (custody) return custody;
-    }
-    const blocked = this.checkReady(sellerAccountId);
-    if (blocked) return blocked;
-    if (!Number.isSafeInteger(priceCoins) || priceCoins < this.config.minPriceCoins || priceCoins > this.config.maxPriceCoins) {
-      return fail(
-        "INVALID_PRICE",
-        `Listing price must be between ${this.config.minPriceCoins} and ${this.config.maxPriceCoins} coins`
-      );
-    }
-    if (!Number.isSafeInteger(count2) || count2 < 1) {
-      return fail("INVALID_AMOUNT", "Listing count must be an integer >= 1");
-    }
-    const stock = pack?.kind === "LOT";
-    if (stock && (!Number.isSafeInteger(pack.stockCopies) || pack.stockCopies < 1 || pack.stockCopies > 16 || pack.components.length !== 1)) return fail("INVALID_AMOUNT", "Stock must be one to sixteen complete purchases of one exact item");
-    const selections = stock ? Array.from({ length: pack.stockCopies }, () => ({ item: item2, count: count2 })) : pack?.components ?? [{ item: item2, count: count2 }];
-    if (pack && (this.catalogQualified?.() !== true || !Array.isArray(selections) || selections.length < 1 || selections.length > (stock ? 16 : 6))) return fail("READ_ONLY_MODE", "Pack custody is awaiting qualification");
-    if (pack && (!stock && new Set(selections.map((c) => c.item)).size !== selections.length || selections.some((c) => !Number.isSafeInteger(c.count) || c.count < 1))) return fail("INVALID_AMOUNT", "Choose distinct actual component stacks and positive quantities");
-    return this.locker.withLocks([`acc:${sellerAccountId}`, `stl:${stallId}`], () => {
-      const seller = this.getOrCreateAccount(sellerAccountId, sellerAccountId);
-      const stall = this.ledger.stalls.get(stallId);
-      if (!stall) return fail("STALL_NOT_FOUND", `Stall '${stallId}' not found`);
-      if (stall.ownerAccountId !== sellerAccountId) {
-        return fail("STALL_NOT_OWNED", `Account '${sellerAccountId}' does not own stall '${stallId}'`);
+    return this.withFinancialScope(() => {
+      const custodyStall = stallId;
+      if (custodyStall) {
+        const custody = this.stallCustodyBlocked(custodyStall, true);
+        if (custody) return custody;
       }
-      if (stall.status === "DRAINING") return fail("STALL_NOT_OWNED", "Stall is closing; collect remaining goods at the teller");
-      let activeLots = 0;
-      for (const lotId2 of stall.lotIds) {
-        const lot = this.ledger.lots.get(lotId2);
-        if (lot && lot.status === "ACTIVE") activeLots++;
-      }
-      const stallListingLimit = Math.min(stall.tier ?? 5, this.config.maxLotsPerStall);
-      if (activeLots >= stallListingLimit) {
-        return fail("LOT_LIMIT_EXCEEDED", `Stall reached maximum capacity of ${stallListingLimit} lots`);
-      }
-      if (pack && !stock && (stall.tier ?? 5) !== 20) return fail("LOT_LIMIT_EXCEEDED", "Pack listings require twenty listing slots");
-      for (const selection of selections) {
-        const support = this.inventoryPort.isSupportedItem(selection.item);
-        if (!support.supported) return fail("ITEM_TYPE_UNSUPPORTED", support.reason ?? "Item type is unsupported for economy listing");
-      }
-      const preview = { ...this.inventoryPort.createPreview(item2), ...stock ? { amount: count2 } : {} }, lotId = this.generateLotId(), escrowSlotKey = `esc_${stallId}_${lotId}`;
-      const keys = selections.map((_, index2) => index2 ? `${escrowSlotKey}_c${index2 + 1}` : escrowSlotKey);
-      let catalog;
-      if (pack) {
-        if (!this.inventoryPort.describeExactItem) return fail("ITEM_TYPE_UNSUPPORTED", "Exact native component identity is unavailable");
-        try {
-          if (stock && !this.inventoryPort.hasItem(sellerAccountId, (it) => it === item2, count2 * selections.length)) throw Error("Total selected stock changed");
-          catalog = { version: 1, kind: stock ? "LOT" : "PACK", name: pack.name, components: (stock ? selections.slice(0, 1) : selections).map((selection) => {
-            const native = this.inventoryPort.describeExactItem(selection.item);
-            if (selection.count > native.count || !this.inventoryPort.hasItem(sellerAccountId, (it) => it === selection.item, selection.count)) throw Error("Selected component stock changed");
-            return { quantity: selection.count, nativeMaxStack: native.nativeMaxStack, identity: native.identity, preview: { ...this.inventoryPort.createPreview(selection.item), amount: selection.count } };
-          }), stock: stock ? keys.map((key2, index2) => ({ copyId: `${lotId}_stock${index2 + 1}`, escrowSlotKeys: [key2] })) : [{ copyId: lotId, escrowSlotKeys: keys }], offers: [] };
-          validateListingCatalog(catalog, priceCoins);
-          catalog = JSON.parse(JSON.stringify(catalog));
-          if (utf8ByteLength2(JSON.stringify(catalog)) > 22e3) throw Error("Exact pack metadata exceeds the bounded listing record");
-          const capacity = this.checkRecoveryCapacity(sellerAccountId, selections.length);
-          if (capacity) return capacity;
-        } catch (error) {
-          return fail("INVALID_AMOUNT", String(error));
-        }
-        if (!stock) count2 = selections.reduce((sum, selection) => sum + selection.count, 0);
-      }
-      let intent;
-      try {
-        intent = this.createAndPersistIntent(
-          "LIST",
-          sellerAccountId,
-          { stallId, lotId, escrowSlotKey, priceCoins, count: count2, ...catalog ? { ...stock ? { stockComponent: { quantity: catalog.components[0].quantity, identity: catalog.components[0].identity, keys }, initialStockCopies: selections.length, sourceSelection: this.inventoryPort.selectionEvidence?.(item2) } : { packComponents: catalog.components.map((component, index2) => ({ key: keys[index2], quantity: component.quantity, identity: component.identity })) }, componentIndex: 0 } : {} },
-          [sellerAccountId]
+      const blocked = this.checkReady(sellerAccountId);
+      if (blocked) return blocked;
+      if (!Number.isSafeInteger(priceCoins) || priceCoins < this.config.minPriceCoins || priceCoins > this.config.maxPriceCoins) {
+        return fail(
+          "INVALID_PRICE",
+          `Listing price must be between ${this.config.minPriceCoins} and ${this.config.maxPriceCoins} coins`
         );
-      } catch (err) {
-        return fail("STORAGE_ERROR", `Failed to persist list intent: ${String(err)}`);
       }
-      const reserved = [], stored = [];
-      try {
-        for (const key2 of keys) {
-          this.escrowPort.reserve(key2, stallId);
-          reserved.push(key2);
+      if (!Number.isSafeInteger(count2) || count2 < 1) {
+        return fail("INVALID_AMOUNT", "Listing count must be an integer >= 1");
+      }
+      const stock = pack?.kind === "LOT";
+      if (stock && (!Number.isSafeInteger(pack.stockCopies) || pack.stockCopies < 1 || pack.stockCopies > 16 || pack.components.length !== 1)) return fail("INVALID_AMOUNT", "Stock must be one to sixteen complete purchases of one exact item");
+      const selections = stock ? Array.from({ length: pack.stockCopies }, () => ({ item: item2, count: count2 })) : pack?.components ?? [{ item: item2, count: count2 }];
+      if (pack && (this.catalogQualified?.() !== true || !Array.isArray(selections) || selections.length < 1 || selections.length > (stock ? 16 : 6))) return fail("READ_ONLY_MODE", "Pack custody is awaiting qualification");
+      if (pack && (!stock && new Set(selections.map((c) => c.item)).size !== selections.length || selections.some((c) => !Number.isSafeInteger(c.count) || c.count < 1))) return fail("INVALID_AMOUNT", "Choose distinct actual component stacks and positive quantities");
+      return this.locker.withLocks([`acc:${sellerAccountId}`, `stl:${stallId}`], () => {
+        const seller = this.getOrCreateAccount(sellerAccountId, sellerAccountId);
+        const stall = this.ledger.stalls.get(stallId);
+        if (!stall) return fail("STALL_NOT_FOUND", `Stall '${stallId}' not found`);
+        if (stall.ownerAccountId !== sellerAccountId) {
+          return fail("STALL_NOT_OWNED", `Account '${sellerAccountId}' does not own stall '${stallId}'`);
         }
-      } catch (error) {
-        if (error instanceof EscrowCapacityError) {
+        if (stall.status === "DRAINING") return fail("STALL_NOT_OWNED", "Stall is closing; collect remaining goods at the teller");
+        let activeLots = 0;
+        for (const lotId2 of stall.lotIds) {
+          const lot = this.ledger.lots.get(lotId2);
+          if (lot && lot.status === "ACTIVE") activeLots++;
+        }
+        const stallListingLimit = Math.min(stall.tier ?? 5, this.config.maxLotsPerStall);
+        if (activeLots >= stallListingLimit) {
+          return fail("LOT_LIMIT_EXCEEDED", `Stall reached maximum capacity of ${stallListingLimit} lots`);
+        }
+        if (pack && !stock && (stall.tier ?? 5) !== 20) return fail("LOT_LIMIT_EXCEEDED", "Pack listings require twenty listing slots");
+        for (const selection of selections) {
+          const support = this.inventoryPort.isSupportedItem(selection.item);
+          if (!support.supported) return fail("ITEM_TYPE_UNSUPPORTED", support.reason ?? "Item type is unsupported for economy listing");
+        }
+        const preview = { ...this.inventoryPort.createPreview(item2), ...stock ? { amount: count2 } : {} }, lotId = this.generateLotId(), escrowSlotKey = `esc_${stallId}_${lotId}`;
+        const keys = selections.map((_, index2) => index2 ? `${escrowSlotKey}_c${index2 + 1}` : escrowSlotKey);
+        let catalog;
+        if (pack) {
+          if (!this.inventoryPort.describeExactItem) return fail("ITEM_TYPE_UNSUPPORTED", "Exact native component identity is unavailable");
           try {
-            for (const key2 of reserved) this.escrowPort.release(key2);
-          } catch (releaseError) {
-            this.freezeGateway(`Reservation cleanup failed: ${String(releaseError)}`);
-            this.quarantineOperation(intent, String(releaseError));
+            if (stock && !this.inventoryPort.hasItem(sellerAccountId, (it) => it === item2, count2 * selections.length)) throw Error("Total selected stock changed");
+            catalog = { version: 1, kind: stock ? "LOT" : "PACK", name: pack.name, components: (stock ? selections.slice(0, 1) : selections).map((selection) => {
+              const native = this.inventoryPort.describeExactItem(selection.item);
+              if (selection.count > native.count || !this.inventoryPort.hasItem(sellerAccountId, (it) => it === selection.item, selection.count)) throw Error("Selected component stock changed");
+              return { quantity: selection.count, nativeMaxStack: native.nativeMaxStack, identity: native.identity, preview: { ...this.inventoryPort.createPreview(selection.item), amount: selection.count } };
+            }), stock: stock ? keys.map((key2, index2) => ({ copyId: `${lotId}_stock${index2 + 1}`, escrowSlotKeys: [key2] })) : [{ copyId: lotId, escrowSlotKeys: keys }], offers: [] };
+            validateListingCatalog(catalog, priceCoins);
+            catalog = JSON.parse(JSON.stringify(catalog));
+            if (utf8ByteLength2(JSON.stringify(catalog)) > 22e3) throw Error("Exact pack metadata exceeds the bounded listing record");
+            const capacity = this.checkRecoveryCapacity(sellerAccountId, selections.length);
+            if (capacity) return capacity;
+          } catch (error) {
+            return fail("INVALID_AMOUNT", String(error));
+          }
+          if (!stock) count2 = selections.reduce((sum, selection) => sum + selection.count, 0);
+        }
+        let intent;
+        try {
+          intent = this.createAndPersistIntent(
+            "LIST",
+            sellerAccountId,
+            { stallId, lotId, escrowSlotKey, priceCoins, count: count2, ...catalog ? { ...stock ? { stockComponent: { quantity: catalog.components[0].quantity, identity: catalog.components[0].identity, keys }, initialStockCopies: selections.length, sourceSelection: this.inventoryPort.selectionEvidence?.(item2) } : { packComponents: catalog.components.map((component, index2) => ({ key: keys[index2], quantity: component.quantity, identity: component.identity })) }, componentIndex: 0 } : {} },
+            [sellerAccountId]
+          );
+        } catch (err) {
+          return fail("STORAGE_ERROR", `Failed to persist list intent: ${String(err)}`);
+        }
+        const reserved = [], stored = [];
+        try {
+          for (const key2 of keys) {
+            this.escrowPort.reserve(key2, stallId);
+            reserved.push(key2);
+          }
+        } catch (error) {
+          if (error instanceof EscrowCapacityError) {
+            try {
+              for (const key2 of reserved) this.escrowPort.release(key2);
+            } catch (releaseError) {
+              this.freezeGateway(`Reservation cleanup failed: ${String(releaseError)}`);
+              this.quarantineOperation(intent, String(releaseError));
+              try {
+                this.commit();
+              } catch {
+              }
+              return fail("READ_ONLY_MODE", "Pack storage reservation is held");
+            }
+            intent.status = "FAILED";
+            intent.failureReason = error.message;
+            try {
+              this.commit();
+            } catch (failure) {
+              return fail("STORAGE_ERROR", String(failure));
+            }
+            return fail("ESCROW_ERROR", error.message);
+          }
+          this.quarantineOperation(intent, `Storage reservation failed: ${String(error)}`);
+          try {
+            this.commit();
+          } catch {
+          }
+          return fail("ESCROW_ERROR", `Storage reservation failed; listing held: ${String(error)}`);
+        }
+        const recoverStored = () => {
+          for (const index2 of stored) {
+            const recoveryId = this.generateRecoveryId();
+            this.ledger.recoveries.set(recoveryId, { recoveryId, originStallId: stallId, ownerAccountId: sellerAccountId, opId: intent.opId, escrowSlotKey: keys[index2], itemPreview: catalog.components[stock ? 0 : index2].preview, count: selections[index2].count, reason: "PACK_LISTING_INCOMPLETE_REAL_STOCK", status: "PENDING", createdAt: Date.now() });
+          }
+        };
+        for (const [index2, selection] of selections.entries()) {
+          if (pack) {
+            intent.details.componentIndex = index2;
+            try {
+              this.commit();
+            } catch (error) {
+              return fail("STORAGE_ERROR", `Component intent could not be persisted: ${String(error)}`);
+            }
+          }
+          let removal;
+          try {
+            removal = this.inventoryPort.removeItem(sellerAccountId, (it) => it === selection.item, selection.count);
+          } catch (error) {
+            if (pack) recoverStored();
+            this.freezeGateway(`removeItem threw unexpectedly during listLot: ${String(error)}`);
+            this.quarantineOperation(intent, `Item removal threw unexpectedly: ${String(error)}`);
             try {
               this.commit();
             } catch {
             }
-            return fail("READ_ONLY_MODE", "Pack storage reservation is held");
+            return fail("READ_ONLY_MODE", "Item removal is held for investigation");
           }
-          intent.status = "FAILED";
-          intent.failureReason = error.message;
+          if (!removal.success || !removal.item) {
+            if (pack) recoverStored();
+            try {
+              for (const key2 of reserved.slice(index2)) this.escrowPort.release(key2);
+            } catch (error) {
+              this.freezeGateway(`Reservation release failed: ${String(error)}`);
+            }
+            intent.status = "FAILED";
+            intent.failureReason = removal.errorReason ?? "Failed to remove item from seller inventory";
+            try {
+              this.commit();
+            } catch {
+            }
+            return fail("INSUFFICIENT_ITEMS", removal.errorReason ?? "Listing incomplete; original stored components are available in recovery");
+          }
           try {
-            this.commit();
-          } catch (failure) {
-            return fail("STORAGE_ERROR", String(failure));
+            this.escrowPort.deposit(keys[index2], removal.item);
+            if (catalog) {
+              const actual = this.inventoryPort.describeExactItem(removal.item);
+              if (actual.identity !== catalog.components[stock ? 0 : index2].identity || actual.count !== selection.count) throw Error("Removed component identity or quantity differs from the confirmed pack");
+            }
+            stored.push(index2);
+          } catch (error) {
+            if (pack) recoverStored();
+            this.freezeGateway(`escrow deposit threw unexpectedly during listLot: ${String(error)}`);
+            this.quarantineOperation(intent, `Escrow deposit threw unexpectedly: ${String(error)}`);
+            try {
+              this.commit();
+            } catch {
+            }
+            return fail("READ_ONLY_MODE", "Escrow deposit is held for investigation");
           }
-          return fail("ESCROW_ERROR", error.message);
         }
-        this.quarantineOperation(intent, `Storage reservation failed: ${String(error)}`);
+        const lotRecord = {
+          ...catalog ? { catalog } : {},
+          lotId,
+          stallId,
+          sellerAccountId,
+          priceCoins,
+          count: count2,
+          escrowSlotKey,
+          itemPreview: preview,
+          revision: 1,
+          status: "ACTIVE",
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        };
+        this.ledger.lots.set(lotId, lotRecord);
+        stall.lotIds.push(lotId);
+        stall.updatedAt = Date.now();
+        let milestonePending = false;
+        if (!seller.hasListedBefore) {
+          seller.hasListedBefore = true;
+          seller.firstListingMilestonePending = true;
+          milestonePending = true;
+          seller.revision++;
+          seller.updatedAt = Date.now();
+        }
+        intent.status = "COMMITTED";
         try {
           this.commit();
-        } catch {
+        } catch (err) {
+          return fail("STORAGE_ERROR", `Failed to commit list lot: ${String(err)}`);
         }
-        return fail("ESCROW_ERROR", `Storage reservation failed; listing held: ${String(error)}`);
-      }
-      const recoverStored = () => {
-        for (const index2 of stored) {
-          const recoveryId = this.generateRecoveryId();
-          this.ledger.recoveries.set(recoveryId, { recoveryId, originStallId: stallId, ownerAccountId: sellerAccountId, opId: intent.opId, escrowSlotKey: keys[index2], itemPreview: catalog.components[stock ? 0 : index2].preview, count: selections[index2].count, reason: "PACK_LISTING_INCOMPLETE_REAL_STOCK", status: "PENDING", createdAt: Date.now() });
-        }
-      };
-      for (const [index2, selection] of selections.entries()) {
-        if (pack) {
-          intent.details.componentIndex = index2;
-          try {
-            this.commit();
-          } catch (error) {
-            return fail("STORAGE_ERROR", `Component intent could not be persisted: ${String(error)}`);
-          }
-        }
-        let removal;
-        try {
-          removal = this.inventoryPort.removeItem(sellerAccountId, (it) => it === selection.item, selection.count);
-        } catch (error) {
-          if (pack) recoverStored();
-          this.freezeGateway(`removeItem threw unexpectedly during listLot: ${String(error)}`);
-          this.quarantineOperation(intent, `Item removal threw unexpectedly: ${String(error)}`);
-          try {
-            this.commit();
-          } catch {
-          }
-          return fail("READ_ONLY_MODE", "Item removal is held for investigation");
-        }
-        if (!removal.success || !removal.item) {
-          if (pack) recoverStored();
-          try {
-            for (const key2 of reserved.slice(index2)) this.escrowPort.release(key2);
-          } catch (error) {
-            this.freezeGateway(`Reservation release failed: ${String(error)}`);
-          }
-          intent.status = "FAILED";
-          intent.failureReason = removal.errorReason ?? "Failed to remove item from seller inventory";
-          try {
-            this.commit();
-          } catch {
-          }
-          return fail("INSUFFICIENT_ITEMS", removal.errorReason ?? "Listing incomplete; original stored components are available in recovery");
-        }
-        try {
-          this.escrowPort.deposit(keys[index2], removal.item);
-          if (catalog) {
-            const actual = this.inventoryPort.describeExactItem(removal.item);
-            if (actual.identity !== catalog.components[stock ? 0 : index2].identity || actual.count !== selection.count) throw Error("Removed component identity or quantity differs from the confirmed pack");
-          }
-          stored.push(index2);
-        } catch (error) {
-          if (pack) recoverStored();
-          this.freezeGateway(`escrow deposit threw unexpectedly during listLot: ${String(error)}`);
-          this.quarantineOperation(intent, `Escrow deposit threw unexpectedly: ${String(error)}`);
-          try {
-            this.commit();
-          } catch {
-          }
-          return fail("READ_ONLY_MODE", "Escrow deposit is held for investigation");
-        }
-      }
-      const lotRecord = {
-        ...catalog ? { catalog } : {},
-        lotId,
-        stallId,
-        sellerAccountId,
-        priceCoins,
-        count: count2,
-        escrowSlotKey,
-        itemPreview: preview,
-        revision: 1,
-        status: "ACTIVE",
-        createdAt: Date.now(),
-        updatedAt: Date.now()
-      };
-      this.ledger.lots.set(lotId, lotRecord);
-      stall.lotIds.push(lotId);
-      stall.updatedAt = Date.now();
-      let milestonePending = false;
-      if (!seller.hasListedBefore) {
-        seller.hasListedBefore = true;
-        seller.firstListingMilestonePending = true;
-        milestonePending = true;
-        seller.revision++;
-        seller.updatedAt = Date.now();
-      }
-      intent.status = "COMMITTED";
-      try {
-        this.commit();
-      } catch (err) {
-        return fail("STORAGE_ERROR", `Failed to commit list lot: ${String(err)}`);
-      }
-      return ok({
-        opId: intent.opId,
-        stallId,
-        lotId,
-        sellerAccountId,
-        priceCoins,
-        count: count2,
-        escrowSlotKey,
-        itemPreview: preview,
-        firstListingMilestonePending: milestonePending,
-        timestamp: intent.timestamp
+        return ok({
+          opId: intent.opId,
+          stallId,
+          lotId,
+          sellerAccountId,
+          priceCoins,
+          count: count2,
+          escrowSlotKey,
+          itemPreview: preview,
+          firstListingMilestonePending: milestonePending,
+          timestamp: intent.timestamp
+        });
       });
     });
   }
@@ -16166,287 +16880,293 @@ var EconomyEngine = class {
     }
   }
   repriceLot(sellerAccountId, lotId, newPriceCoins, expectedRevision) {
-    const custodyStall = this.ledger.lots.get(lotId)?.stallId;
-    if (custodyStall) {
-      const custody = this.stallCustodyBlocked(custodyStall);
-      if (custody) return custody;
-    }
-    const blocked = this.checkReady(sellerAccountId);
-    if (blocked) return blocked;
-    if (!Number.isSafeInteger(newPriceCoins) || newPriceCoins < this.config.minPriceCoins || newPriceCoins > this.config.maxPriceCoins) {
-      return fail(
-        "INVALID_PRICE",
-        `New price must be between ${this.config.minPriceCoins} and ${this.config.maxPriceCoins} coins`
-      );
-    }
-    return this.locker.withLocks([`acc:${sellerAccountId}`, `lot:${lotId}`], () => {
-      const lot = this.ledger.lots.get(lotId);
-      if (!lot) return fail("LOT_NOT_FOUND", `Lot '${lotId}' not found`);
-      if (lot.sellerAccountId !== sellerAccountId) {
-        return fail("LOT_NOT_OWNED", `Account '${sellerAccountId}' does not own lot '${lotId}'`);
+    return this.withFinancialScope(() => {
+      const custodyStall = this.ledger.lots.get(lotId)?.stallId;
+      if (custodyStall) {
+        const custody = this.stallCustodyBlocked(custodyStall);
+        if (custody) return custody;
       }
-      if (lot.status !== "ACTIVE") {
-        return fail("LOT_NOT_ACTIVE", `Lot '${lotId}' is not active`);
+      const blocked = this.checkReady(sellerAccountId);
+      if (blocked) return blocked;
+      if (!Number.isSafeInteger(newPriceCoins) || newPriceCoins < this.config.minPriceCoins || newPriceCoins > this.config.maxPriceCoins) {
+        return fail(
+          "INVALID_PRICE",
+          `New price must be between ${this.config.minPriceCoins} and ${this.config.maxPriceCoins} coins`
+        );
       }
-      if (expectedRevision !== void 0 && lot.revision !== expectedRevision) {
-        return fail("STALE_REVISION", `Stale revision: expected ${expectedRevision}, actual is ${lot.revision}`);
-      }
-      let intent;
-      try {
-        intent = this.createAndPersistIntent("REPRICE", sellerAccountId, { lotId, newPriceCoins }, [sellerAccountId]);
-      } catch (err) {
-        return fail("STORAGE_ERROR", `Failed to persist reprice intent: ${String(err)}`);
-      }
-      if (lot.catalog) lot.catalog.offers = [];
-      lot.priceCoins = newPriceCoins;
-      lot.revision++;
-      lot.updatedAt = Date.now();
-      intent.status = "COMMITTED";
-      try {
-        this.commit();
-      } catch (err) {
-        return fail("STORAGE_ERROR", `Failed to commit reprice: ${String(err)}`);
-      }
-      return ok(lot);
-    });
-  }
-  delistLot(sellerAccountId, lotId, expectedRevision) {
-    const custodyStall = this.ledger.lots.get(lotId)?.stallId;
-    if (custodyStall) {
-      const custody = this.stallCustodyBlocked(custodyStall);
-      if (custody) return custody;
-    }
-    const blocked = this.checkReady(sellerAccountId);
-    if (blocked) return blocked;
-    const preliminary = this.ledger.lots.get(lotId);
-    if (!preliminary) return fail("LOT_NOT_FOUND", `Lot '${lotId}' not found`);
-    if (preliminary.catalog) return this.locker.withLocks([`acc:${sellerAccountId}`, `stl:${preliminary.stallId}`, `lot:${lotId}`, ...preliminary.catalog.stock.flatMap((copy2) => copy2.escrowSlotKeys.map((key2) => `esc:${key2}`))], () => {
-      const lot = this.ledger.lots.get(lotId);
-      if (!lot || lot.sellerAccountId !== sellerAccountId) return fail("LOT_NOT_OWNED", "Choose one of your listings");
-      if (lot.status !== "ACTIVE" || expectedRevision !== void 0 && lot.revision !== expectedRevision) return fail("STALE_REVISION", "Listing changed");
-      const capacity = this.checkRecoveryCapacity(sellerAccountId, 1);
-      if (capacity) return capacity;
-      let intent;
-      try {
-        intent = this.createAndPersistIntent("DELIST", sellerAccountId, { lotId, composite: true }, [sellerAccountId]);
-      } catch (error) {
-        return fail("STORAGE_ERROR", String(error));
-      }
-      let recovery;
-      try {
-        recovery = this.prepareCatalogRecovery(lot, sellerAccountId, intent.opId, "COMPOSITE_DELISTED");
-        this.ledger.recoveries.set(recovery.recoveryId, recovery);
-      } catch (error) {
-        intent.status = "FAILED";
-        intent.failureReason = String(error);
+      return this.locker.withLocks([`acc:${sellerAccountId}`, `lot:${lotId}`], () => {
+        const lot = this.ledger.lots.get(lotId);
+        if (!lot) return fail("LOT_NOT_FOUND", `Lot '${lotId}' not found`);
+        if (lot.sellerAccountId !== sellerAccountId) {
+          return fail("LOT_NOT_OWNED", `Account '${sellerAccountId}' does not own lot '${lotId}'`);
+        }
+        if (lot.status !== "ACTIVE") {
+          return fail("LOT_NOT_ACTIVE", `Lot '${lotId}' is not active`);
+        }
+        if (expectedRevision !== void 0 && lot.revision !== expectedRevision) {
+          return fail("STALE_REVISION", `Stale revision: expected ${expectedRevision}, actual is ${lot.revision}`);
+        }
+        let intent;
         try {
-          this.commit();
-        } catch {
+          intent = this.createAndPersistIntent("REPRICE", sellerAccountId, { lotId, newPriceCoins }, [sellerAccountId]);
+        } catch (err) {
+          return fail("STORAGE_ERROR", `Failed to persist reprice intent: ${String(err)}`);
         }
-        return fail("QUARANTINE_ERROR", String(error));
-      }
-      lot.status = "DELISTED";
-      lot.revision++;
-      lot.updatedAt = Date.now();
-      intent.status = "COMMITTED";
-      try {
-        this.commit();
-      } catch (error) {
-        return fail("STORAGE_ERROR", String(error));
-      }
-      return ok({ opId: intent.opId, stallId: lot.stallId, lotId, sellerAccountId, returnedCount: 0, recoveryId: recovery.recoveryId, queuedCount: recovery.count, timestamp: intent.timestamp });
-    });
-    return this.locker.withLocks([`acc:${sellerAccountId}`, `lot:${lotId}`, `stl:${preliminary.stallId}`, `esc:${preliminary.escrowSlotKey}`], () => {
-      const lot = this.ledger.lots.get(lotId);
-      if (!lot) return fail("LOT_NOT_FOUND", `Lot '${lotId}' not found`);
-      if (lot.sellerAccountId !== sellerAccountId) {
-        return fail("LOT_NOT_OWNED", `Account '${sellerAccountId}' does not own lot '${lotId}'`);
-      }
-      if (lot.status !== "ACTIVE") {
-        return fail("LOT_NOT_ACTIVE", `Lot '${lotId}' is not active`);
-      }
-      if (expectedRevision !== void 0 && lot.revision !== expectedRevision) {
-        return fail("STALE_REVISION", `Stale revision: expected ${expectedRevision}, actual ${lot.revision}`);
-      }
-      const escrowItem = this.escrowPort.peek(lot.escrowSlotKey);
-      if (!escrowItem) {
-        return fail("ESCROW_ERROR", `Missing escrow item at slot '${lot.escrowSlotKey}'`);
-      }
-      const capacity = this.inventoryPort.getAvailableCapacity(sellerAccountId, escrowItem, lot.count);
-      if (capacity < lot.count) {
-        return fail("INSUFFICIENT_ITEM_SPACE", "Seller inventory has insufficient space to receive delisted item");
-      }
-      const capErr = this.checkRecoveryCapacity(sellerAccountId, 1);
-      if (capErr) return capErr;
-      let intent;
-      try {
-        intent = this.createAndPersistIntent("DELIST", sellerAccountId, { lotId, count: lot.count }, [sellerAccountId]);
-      } catch (err) {
-        if (err instanceof EconomyError) {
-          return fail(err.code, err.message, err.context);
-        }
-        return fail("STORAGE_ERROR", `Failed to persist delist intent: ${String(err)}`);
-      }
-      let item2;
-      try {
-        item2 = this.escrowPort.withdraw(lot.escrowSlotKey);
-      } catch (err) {
-        this.quarantineOperation(intent, `Escrow withdraw threw: ${String(err)}`);
-        try {
-          this.commit(true);
-        } catch (_) {
-        }
-        this.freezeGateway(`Escrow withdraw threw during delist: ${String(err)}`);
-        return fail("READ_ONLY_MODE", `Escrow withdrawal threw unexpectedly; gateway frozen: ${String(err)}`);
-      }
-      let addRes;
-      let addException = void 0;
-      try {
-        addRes = this.inventoryPort.addItem(sellerAccountId, item2);
-      } catch (err) {
-        addException = err;
-      }
-      if (addException !== void 0) {
-        const recoveryId = this.generateRecoveryId();
-        this.ledger.recoveries.set(recoveryId, {
-          recoveryId,
-          originStallId: lot.stallId,
-          ownerAccountId: sellerAccountId,
-          opId: intent.opId,
-          escrowSlotKey: "",
-          // no physical recovery item in escrow
-          itemPreview: lot.itemPreview,
-          count: lot.count,
-          reason: `DELIST_DELIVERY_AMBIGUITY: ${String(addException)}`,
-          status: "BLOCKED",
-          createdAt: Date.now()
-        });
-        lot.status = "DELISTED";
+        if (lot.catalog) lot.catalog.offers = [];
+        lot.priceCoins = newPriceCoins;
         lot.revision++;
         lot.updatedAt = Date.now();
-        intent.status = "QUARANTINED";
-        intent.failureReason = "Delist delivery ambiguous; incident blocked pending investigation";
+        intent.status = "COMMITTED";
         try {
           this.commit();
         } catch (err) {
-          return fail("STORAGE_ERROR", `Storage failure during delist quarantine commit: ${String(err)}`);
+          return fail("STORAGE_ERROR", `Failed to commit reprice: ${String(err)}`);
         }
-        return fail(
-          "QUARANTINE_ERROR",
-          `Delist delivery failed ambiguously; incident quarantined under recoveryId '${recoveryId}'`,
-          { recoveryId }
-        );
+        return ok(lot);
+      });
+    });
+  }
+  delistLot(sellerAccountId, lotId, expectedRevision) {
+    return this.withFinancialScope(() => {
+      const custodyStall = this.ledger.lots.get(lotId)?.stallId;
+      if (custodyStall) {
+        const custody = this.stallCustodyBlocked(custodyStall);
+        if (custody) return custody;
       }
-      const remainderVal = this.validateDelivery(addRes, lot.count);
-      if (!remainderVal.valid || remainderVal.remainderCount > 0) {
-        const recoveryId = this.generateRecoveryId();
-        const recSlotKey = lot.escrowSlotKey;
-        if (remainderVal.valid && remainderVal.remainderItem !== void 0 && remainderVal.remainderCount > 0) {
+      const blocked = this.checkReady(sellerAccountId);
+      if (blocked) return blocked;
+      const preliminary = this.ledger.lots.get(lotId);
+      if (!preliminary) return fail("LOT_NOT_FOUND", `Lot '${lotId}' not found`);
+      if (preliminary.catalog) return this.locker.withLocks([`acc:${sellerAccountId}`, `stl:${preliminary.stallId}`, `lot:${lotId}`, ...preliminary.catalog.stock.flatMap((copy2) => copy2.escrowSlotKeys.map((key2) => `esc:${key2}`))], () => {
+        const lot = this.ledger.lots.get(lotId);
+        if (!lot || lot.sellerAccountId !== sellerAccountId) return fail("LOT_NOT_OWNED", "Choose one of your listings");
+        if (lot.status !== "ACTIVE" || expectedRevision !== void 0 && lot.revision !== expectedRevision) return fail("STALE_REVISION", "Listing changed");
+        const capacity = this.checkRecoveryCapacity(sellerAccountId, 1);
+        if (capacity) return capacity;
+        let intent;
+        try {
+          intent = this.createAndPersistIntent("DELIST", sellerAccountId, { lotId, composite: true }, [sellerAccountId]);
+        } catch (error) {
+          return fail("STORAGE_ERROR", String(error));
+        }
+        let recovery;
+        try {
+          recovery = this.prepareCatalogRecovery(lot, sellerAccountId, intent.opId, "COMPOSITE_DELISTED");
+          this.ledger.recoveries.set(recovery.recoveryId, recovery);
+        } catch (error) {
+          intent.status = "FAILED";
+          intent.failureReason = String(error);
           try {
-            this.escrowPort.deposit(recSlotKey, remainderVal.remainderItem);
-          } catch (err) {
-            this.freezeGateway(`Escrow deposit threw during delist remainder: ${String(err)}`);
-            this.quarantineOperation(intent, `Escrow deposit threw: ${String(err)}`);
-            try {
-              this.commit();
-            } catch (_) {
-            }
-            return fail("READ_ONLY_MODE", `Escrow deposit threw unexpectedly; gateway frozen: ${String(err)}`);
+            this.commit();
+          } catch {
           }
-          this.ledger.recoveries.set(recoveryId, {
-            recoveryId,
-            originStallId: lot.stallId,
-            ownerAccountId: sellerAccountId,
-            opId: intent.opId,
-            escrowSlotKey: recSlotKey,
-            itemPreview: lot.itemPreview,
-            count: remainderVal.remainderCount,
-            reason: "DELIST_PARTIAL_DELIVERY_REMAINDER",
-            status: "PENDING",
-            createdAt: Date.now()
-          });
-        } else {
+          return fail("QUARANTINE_ERROR", String(error));
+        }
+        lot.status = "DELISTED";
+        lot.revision++;
+        lot.updatedAt = Date.now();
+        intent.status = "COMMITTED";
+        try {
+          this.commit();
+        } catch (error) {
+          return fail("STORAGE_ERROR", String(error));
+        }
+        return ok({ opId: intent.opId, stallId: lot.stallId, lotId, sellerAccountId, returnedCount: 0, recoveryId: recovery.recoveryId, queuedCount: recovery.count, timestamp: intent.timestamp });
+      });
+      return this.locker.withLocks([`acc:${sellerAccountId}`, `lot:${lotId}`, `stl:${preliminary.stallId}`, `esc:${preliminary.escrowSlotKey}`], () => {
+        const lot = this.ledger.lots.get(lotId);
+        if (!lot) return fail("LOT_NOT_FOUND", `Lot '${lotId}' not found`);
+        if (lot.sellerAccountId !== sellerAccountId) {
+          return fail("LOT_NOT_OWNED", `Account '${sellerAccountId}' does not own lot '${lotId}'`);
+        }
+        if (lot.status !== "ACTIVE") {
+          return fail("LOT_NOT_ACTIVE", `Lot '${lotId}' is not active`);
+        }
+        if (expectedRevision !== void 0 && lot.revision !== expectedRevision) {
+          return fail("STALE_REVISION", `Stale revision: expected ${expectedRevision}, actual ${lot.revision}`);
+        }
+        const escrowItem = this.escrowPort.peek(lot.escrowSlotKey);
+        if (!escrowItem) {
+          return fail("ESCROW_ERROR", `Missing escrow item at slot '${lot.escrowSlotKey}'`);
+        }
+        const capacity = this.inventoryPort.getAvailableCapacity(sellerAccountId, escrowItem, lot.count);
+        if (capacity < lot.count) {
+          return fail("INSUFFICIENT_ITEM_SPACE", "Seller inventory has insufficient space to receive delisted item");
+        }
+        const capErr = this.checkRecoveryCapacity(sellerAccountId, 1);
+        if (capErr) return capErr;
+        let intent;
+        try {
+          intent = this.createAndPersistIntent("DELIST", sellerAccountId, { lotId, count: lot.count }, [sellerAccountId]);
+        } catch (err) {
+          if (err instanceof EconomyError) {
+            return fail(err.code, err.message, err.context);
+          }
+          return fail("STORAGE_ERROR", `Failed to persist delist intent: ${String(err)}`);
+        }
+        let item2;
+        try {
+          item2 = this.escrowPort.withdraw(lot.escrowSlotKey);
+        } catch (err) {
+          this.quarantineOperation(intent, `Escrow withdraw threw: ${String(err)}`);
+          try {
+            this.commit(true);
+          } catch (_) {
+          }
+          this.freezeGateway(`Escrow withdraw threw during delist: ${String(err)}`);
+          return fail("READ_ONLY_MODE", `Escrow withdrawal threw unexpectedly; gateway frozen: ${String(err)}`);
+        }
+        let addRes;
+        let addException = void 0;
+        try {
+          addRes = this.inventoryPort.addItem(sellerAccountId, item2);
+        } catch (err) {
+          addException = err;
+        }
+        if (addException !== void 0) {
+          const recoveryId = this.generateRecoveryId();
           this.ledger.recoveries.set(recoveryId, {
             recoveryId,
             originStallId: lot.stallId,
             ownerAccountId: sellerAccountId,
             opId: intent.opId,
             escrowSlotKey: "",
+            // no physical recovery item in escrow
             itemPreview: lot.itemPreview,
-            count: remainderVal.remainderCount,
-            reason: `DELIST_PARTIAL_AMBIGUITY: ${remainderVal.reason ?? "Contradictory or absent remainder"}`,
+            count: lot.count,
+            reason: `DELIST_DELIVERY_AMBIGUITY: ${String(addException)}`,
             status: "BLOCKED",
             createdAt: Date.now()
           });
+          lot.status = "DELISTED";
+          lot.revision++;
+          lot.updatedAt = Date.now();
+          intent.status = "QUARANTINED";
+          intent.failureReason = "Delist delivery ambiguous; incident blocked pending investigation";
+          try {
+            this.commit();
+          } catch (err) {
+            return fail("STORAGE_ERROR", `Storage failure during delist quarantine commit: ${String(err)}`);
+          }
+          return fail(
+            "QUARANTINE_ERROR",
+            `Delist delivery failed ambiguously; incident quarantined under recoveryId '${recoveryId}'`,
+            { recoveryId }
+          );
+        }
+        const remainderVal = this.validateDelivery(addRes, lot.count);
+        if (!remainderVal.valid || remainderVal.remainderCount > 0) {
+          const recoveryId = this.generateRecoveryId();
+          const recSlotKey = lot.escrowSlotKey;
+          if (remainderVal.valid && remainderVal.remainderItem !== void 0 && remainderVal.remainderCount > 0) {
+            try {
+              this.escrowPort.deposit(recSlotKey, remainderVal.remainderItem);
+            } catch (err) {
+              this.freezeGateway(`Escrow deposit threw during delist remainder: ${String(err)}`);
+              this.quarantineOperation(intent, `Escrow deposit threw: ${String(err)}`);
+              try {
+                this.commit();
+              } catch (_) {
+              }
+              return fail("READ_ONLY_MODE", `Escrow deposit threw unexpectedly; gateway frozen: ${String(err)}`);
+            }
+            this.ledger.recoveries.set(recoveryId, {
+              recoveryId,
+              originStallId: lot.stallId,
+              ownerAccountId: sellerAccountId,
+              opId: intent.opId,
+              escrowSlotKey: recSlotKey,
+              itemPreview: lot.itemPreview,
+              count: remainderVal.remainderCount,
+              reason: "DELIST_PARTIAL_DELIVERY_REMAINDER",
+              status: "PENDING",
+              createdAt: Date.now()
+            });
+          } else {
+            this.ledger.recoveries.set(recoveryId, {
+              recoveryId,
+              originStallId: lot.stallId,
+              ownerAccountId: sellerAccountId,
+              opId: intent.opId,
+              escrowSlotKey: "",
+              itemPreview: lot.itemPreview,
+              count: remainderVal.remainderCount,
+              reason: `DELIST_PARTIAL_AMBIGUITY: ${remainderVal.reason ?? "Contradictory or absent remainder"}`,
+              status: "BLOCKED",
+              createdAt: Date.now()
+            });
+          }
+          lot.status = "DELISTED";
+          lot.revision++;
+          lot.updatedAt = Date.now();
+          intent.status = remainderVal.valid ? "COMMITTED" : "QUARANTINED";
+          try {
+            this.commit();
+          } catch (err) {
+            return fail("STORAGE_ERROR", `Storage failure during delist partial commit: ${String(err)}`);
+          }
+          return fail(
+            "QUARANTINE_ERROR",
+            `Delist partially delivered (${remainderVal.deliveredCount} delivered, ${remainderVal.remainderCount} in recovery)`,
+            { recoveryId, deliveredCount: remainderVal.deliveredCount, remainderCount: remainderVal.remainderCount }
+          );
+        }
+        try {
+          this.escrowPort.release(lot.escrowSlotKey);
+        } catch (error) {
+          this.quarantineOperation(intent, `Release failed: ${String(error)}`);
+          this.freezeGateway("Escrow release failed");
+          try {
+            this.commit(true);
+          } catch (_) {
+          }
+          return fail("READ_ONLY_MODE", "Delivery recorded for investigation; storage release failed");
         }
         lot.status = "DELISTED";
         lot.revision++;
         lot.updatedAt = Date.now();
-        intent.status = remainderVal.valid ? "COMMITTED" : "QUARANTINED";
+        intent.status = "COMMITTED";
         try {
           this.commit();
         } catch (err) {
-          return fail("STORAGE_ERROR", `Storage failure during delist partial commit: ${String(err)}`);
+          return fail("STORAGE_ERROR", `Storage failure during delist commit: ${String(err)}`);
         }
-        return fail(
-          "QUARANTINE_ERROR",
-          `Delist partially delivered (${remainderVal.deliveredCount} delivered, ${remainderVal.remainderCount} in recovery)`,
-          { recoveryId, deliveredCount: remainderVal.deliveredCount, remainderCount: remainderVal.remainderCount }
-        );
-      }
-      try {
-        this.escrowPort.release(lot.escrowSlotKey);
-      } catch (error) {
-        this.quarantineOperation(intent, `Release failed: ${String(error)}`);
-        this.freezeGateway("Escrow release failed");
-        try {
-          this.commit(true);
-        } catch (_) {
-        }
-        return fail("READ_ONLY_MODE", "Delivery recorded for investigation; storage release failed");
-      }
-      lot.status = "DELISTED";
-      lot.revision++;
-      lot.updatedAt = Date.now();
-      intent.status = "COMMITTED";
-      try {
-        this.commit();
-      } catch (err) {
-        return fail("STORAGE_ERROR", `Storage failure during delist commit: ${String(err)}`);
-      }
-      return ok({
-        opId: intent.opId,
-        stallId: lot.stallId,
-        lotId,
-        sellerAccountId,
-        returnedCount: lot.count,
-        timestamp: intent.timestamp
+        return ok({
+          opId: intent.opId,
+          stallId: lot.stallId,
+          lotId,
+          sellerAccountId,
+          returnedCount: lot.count,
+          timestamp: intent.timestamp
+        });
       });
     });
   }
   claimNextSaleAnnouncement() {
-    const blocked = this.checkReady();
-    if (blocked) return blocked;
-    return this.locker.withLocks(["global:sale-announcements"], () => {
-      const op = this.ledger.operations.find((record) => record.type === "BUY" && record.details.saleCompleted === true && record.details.saleAnnouncementClaimed !== true);
-      if (!op) return ok(null);
-      const receipt = op.details.saleReceipt;
-      if (!receipt || receipt.saleId !== op.opId) return fail("CORRUPTED_DATA", "Completed sale receipt missing; announcement held");
-      const announcement = {
-        opId: op.opId,
-        buyerDisplayName: receipt.buyerDisplayName,
-        sellerDisplayName: String(op.details.sellerDisplayName ?? "Seller"),
-        itemDisplayName: receipt.itemDisplayName,
-        count: receipt.bundleCount,
-        priceCoins: receipt.grossCoins
-      };
-      op.details.saleAnnouncementClaimed = true;
-      try {
-        this.commit();
-      } catch (error) {
-        return fail("STORAGE_ERROR", `Announcement claim not proven saved: ${String(error)}`);
-      }
-      return ok(announcement);
+    return this.withFinancialScope(() => {
+      const blocked = this.checkReady();
+      if (blocked) return blocked;
+      return this.locker.withLocks(["global:sale-announcements"], () => {
+        const op = this.ledger.operations.find((record) => record.type === "BUY" && record.details.saleCompleted === true && record.details.saleAnnouncementClaimed !== true);
+        if (!op) return ok(null);
+        const receipt = op.details.saleReceipt;
+        if (!receipt || receipt.saleId !== op.opId) return fail("CORRUPTED_DATA", "Completed sale receipt missing; announcement held");
+        const announcement = {
+          opId: op.opId,
+          buyerDisplayName: receipt.buyerDisplayName,
+          sellerDisplayName: String(op.details.sellerDisplayName ?? "Seller"),
+          itemDisplayName: receipt.itemDisplayName,
+          count: receipt.bundleCount,
+          priceCoins: receipt.grossCoins
+        };
+        op.details.saleAnnouncementClaimed = true;
+        try {
+          this.commit();
+        } catch (error) {
+          return fail("STORAGE_ERROR", `Announcement claim not proven saved: ${String(error)}`);
+        }
+        return ok(announcement);
+      });
     });
   }
   captureSaleNotice(accountId) {
@@ -16466,33 +17186,35 @@ var EconomyEngine = class {
     return snapshot;
   }
   acknowledgeSaleNotice(accountId, snapshot) {
-    const blocked = this.checkReady(accountId);
-    if (blocked) return blocked;
-    const evidence = this.saleNoticeSnapshots.get(snapshot);
-    if (!evidence || evidence.accountId !== accountId) return fail("STALE_REVISION", "Sale notice snapshot is not an authenticated captured range");
-    return this.locker.withLocks([`acc:${accountId}`], () => {
-      const account2 = this.ledger.accounts.get(accountId);
-      if (!account2) return fail("ACCOUNT_NOT_FOUND", "Sale notice account missing");
-      const fields = validatedSalesFields(account2);
-      if (fields.salesAcknowledgedSequence !== evidence.acknowledgedSequence || snapshot.throughSequence > fields.salesCompletionSequence) {
-        return fail("STALE_REVISION", "This sale notice was already superseded");
-      }
-      account2.salesAcknowledgedSequence = snapshot.throughSequence;
-      account2.unreadSaleCount = fields.unreadSaleCount - snapshot.count;
-      account2.unreadSaleGrossCoins = fields.unreadSaleGrossCoins - snapshot.grossCoins;
-      account2.unreadSaleTaxCoins = fields.unreadSaleTaxCoins - snapshot.taxCoins;
-      account2.unreadSaleNetCoins = fields.unreadSaleNetCoins - snapshot.netCoins;
-      account2.unreadSaleRebateCoins = fields.unreadSaleRebateCoins - (snapshot.charterRebateCoins ?? 0);
-      account2.revision++;
-      account2.updatedAt = Date.now();
-      try {
-        validatedSalesFields(account2);
-        this.commit();
-      } catch (error) {
-        return fail("STORAGE_ERROR", `Sale notice acknowledgement held: ${String(error)}`);
-      }
-      this.saleNoticeSnapshots.delete(snapshot);
-      return ok(void 0);
+    return this.withFinancialScope(() => {
+      const blocked = this.checkReady(accountId);
+      if (blocked) return blocked;
+      const evidence = this.saleNoticeSnapshots.get(snapshot);
+      if (!evidence || evidence.accountId !== accountId) return fail("STALE_REVISION", "Sale notice snapshot is not an authenticated captured range");
+      return this.locker.withLocks([`acc:${accountId}`], () => {
+        const account2 = this.ledger.accounts.get(accountId);
+        if (!account2) return fail("ACCOUNT_NOT_FOUND", "Sale notice account missing");
+        const fields = validatedSalesFields(account2);
+        if (fields.salesAcknowledgedSequence !== evidence.acknowledgedSequence || snapshot.throughSequence > fields.salesCompletionSequence) {
+          return fail("STALE_REVISION", "This sale notice was already superseded");
+        }
+        account2.salesAcknowledgedSequence = snapshot.throughSequence;
+        account2.unreadSaleCount = fields.unreadSaleCount - snapshot.count;
+        account2.unreadSaleGrossCoins = fields.unreadSaleGrossCoins - snapshot.grossCoins;
+        account2.unreadSaleTaxCoins = fields.unreadSaleTaxCoins - snapshot.taxCoins;
+        account2.unreadSaleNetCoins = fields.unreadSaleNetCoins - snapshot.netCoins;
+        account2.unreadSaleRebateCoins = fields.unreadSaleRebateCoins - (snapshot.charterRebateCoins ?? 0);
+        account2.revision++;
+        account2.updatedAt = Date.now();
+        try {
+          validatedSalesFields(account2);
+          this.commit();
+        } catch (error) {
+          return fail("STORAGE_ERROR", `Sale notice acknowledgement held: ${String(error)}`);
+        }
+        this.saleNoticeSnapshots.delete(snapshot);
+        return ok(void 0);
+      });
     });
   }
   completeDeliveredSale(operation) {
@@ -16507,7 +17229,7 @@ var EconomyEngine = class {
     }
     const seller = this.ledger.accounts.get(sellerId);
     if (!seller) throw new Error("Sale seller missing");
-    const completedAt = this.financialClock(), carry = seller.marketTaxRemainder ?? 0;
+    const completedAt = this.financialNow(), carry = seller.marketTaxRemainder ?? 0;
     const tax = sellerTaxExempt(this.ledger, sellerId, completedAt) ? { taxCoins: 0, nextCarry: carry, netSellerCoins: gross } : calculateSalesTax(gross, carry, this.ledger.monetary.lotteryPotCoins);
     const rebate = planCharterRebate(this.ledger, sellerId, tax.taxCoins, completedAt);
     if (checkedCoinSum([seller.coins, seller.pendingCoins, tax.netSellerCoins, rebate.coins], "seller headroom") > this.config.maxBalanceCoins) {
@@ -16626,217 +17348,259 @@ var EconomyEngine = class {
     return this.ledger.operations.some((op) => op.opId === opId && op.type === "BUY" && op.details.saleCompleted === true);
   }
   buyLot(buyerAccountId, lotId, options) {
-    const custodyStall = this.ledger.lots.get(lotId)?.stallId;
-    if (custodyStall) {
-      const custody = this.stallCustodyBlocked(custodyStall);
-      if (custody) return custody;
-    }
-    const buyerBlocked = this.checkReady(buyerAccountId);
-    if (buyerBlocked) return buyerBlocked;
-    const prelimLot = this.ledger.lots.get(lotId);
-    if (!prelimLot) return fail("LOT_NOT_FOUND", `Lot '${lotId}' not found`);
-    if (this.catalogQualified?.() === true) return this.beginCatalogCheckout(buyerAccountId, lotId, options);
-    if (prelimLot.catalog || options?.copies !== void 0 && options.copies !== 1) return fail("READ_ONLY_MODE", "Composite checkout is awaiting qualification");
-    const sellerBlocked = this.checkReady(prelimLot.sellerAccountId);
-    if (sellerBlocked) return sellerBlocked;
-    const lockKeys = [
-      `acc:${buyerAccountId}`,
-      `acc:${prelimLot.sellerAccountId}`,
-      `lot:${lotId}`,
-      `stl:${prelimLot.stallId}`,
-      `esc:${prelimLot.escrowSlotKey}`
-    ];
-    return this.locker.withLocks(lockKeys, () => {
-      const lot = this.ledger.lots.get(lotId);
-      if (!lot) return fail("LOT_NOT_FOUND", `Lot '${lotId}' not found`);
-      if (lot.status !== "ACTIVE") {
-        return fail("LOT_NOT_ACTIVE", `Lot '${lotId}' is no longer active (status: ${lot.status})`);
+    return this.withFinancialScope(() => {
+      const custodyStall = this.ledger.lots.get(lotId)?.stallId;
+      if (custodyStall) {
+        const custody = this.stallCustodyBlocked(custodyStall);
+        if (custody) return custody;
       }
-      if (options?.expectedRevision !== void 0 && lot.revision !== options.expectedRevision) {
-        return fail("STALE_REVISION", `Stale lot revision: expected ${options.expectedRevision}, actual ${lot.revision}`);
-      }
-      if (options?.expectedPrice !== void 0 && lot.priceCoins !== options.expectedPrice) {
-        return fail("STALE_PRICE", `Stale lot price: expected ${options.expectedPrice}, actual ${lot.priceCoins}`);
-      }
-      if (buyerAccountId === lot.sellerAccountId) {
-        return fail("CANNOT_BUY_OWN_LOT", "Sellers cannot purchase their own lots");
-      }
-      const buyer = this.getOrCreateAccount(buyerAccountId, buyerAccountId);
-      if (buyer.coins < lot.priceCoins) {
-        return fail("INSUFFICIENT_FUNDS", `Buyer has ${buyer.coins} coins; lot requires ${lot.priceCoins} coins`);
-      }
-      const seller = this.getOrCreateAccount(lot.sellerAccountId, lot.sellerAccountId);
-      if (totalWealth(seller) + lot.priceCoins > this.config.maxBalanceCoins) {
-        return fail("BALANCE_OVERFLOW", "Seller account would exceed maximum balance cap");
-      }
-      if (!Number.isSafeInteger(seller.lifetimeSalesCoins + lot.priceCoins)) {
-        return fail("BALANCE_OVERFLOW", "Lifetime sales counter exceeds exact integer capacity");
-      }
-      const escrowItem = this.escrowPort.peek(lot.escrowSlotKey);
-      if (!escrowItem) {
-        return fail("ESCROW_ERROR", `Missing escrow item for lot '${lotId}'`);
-      }
-      const capacity = this.inventoryPort.getAvailableCapacity(buyerAccountId, escrowItem, lot.count);
-      if (capacity < lot.count) {
-        return fail(
-          "INSUFFICIENT_ITEM_SPACE",
-          `Buyer inventory only has capacity for ${capacity} items; requires ${lot.count}`
-        );
-      }
-      const capErr = this.checkRecoveryCapacity(buyerAccountId, 1);
-      if (capErr) return capErr;
-      let intent;
-      try {
-        intent = this.createAndPersistIntent(
-          "BUY",
-          buyerAccountId,
-          {
-            stallId: lot.stallId,
-            lotId,
-            sellerAccountId: lot.sellerAccountId,
-            priceCoins: lot.priceCoins,
-            count: lot.count,
-            buyerDisplayName: buyer.displayName,
-            sellerDisplayName: seller.displayName,
-            itemDisplayName: (lot.itemPreview.nameTag || lot.itemPreview.typeId).slice(0, 160)
-          },
-          [buyerAccountId, lot.sellerAccountId]
-        );
-      } catch (err) {
-        if (err instanceof EconomyError) {
-          return fail(err.code, err.message, err.context);
+      const buyerBlocked = this.checkReady(buyerAccountId);
+      if (buyerBlocked) return buyerBlocked;
+      const prelimLot = this.ledger.lots.get(lotId);
+      if (!prelimLot) return fail("LOT_NOT_FOUND", `Lot '${lotId}' not found`);
+      if (this.catalogQualified?.() === true) return this.beginCatalogCheckout(buyerAccountId, lotId, options);
+      if (prelimLot.catalog || options?.copies !== void 0 && options.copies !== 1) return fail("READ_ONLY_MODE", "Composite checkout is awaiting qualification");
+      const sellerBlocked = this.checkReady(prelimLot.sellerAccountId);
+      if (sellerBlocked) return sellerBlocked;
+      const lockKeys = [
+        `acc:${buyerAccountId}`,
+        `acc:${prelimLot.sellerAccountId}`,
+        `lot:${lotId}`,
+        `stl:${prelimLot.stallId}`,
+        `esc:${prelimLot.escrowSlotKey}`
+      ];
+      return this.locker.withLocks(lockKeys, () => {
+        const lot = this.ledger.lots.get(lotId);
+        if (!lot) return fail("LOT_NOT_FOUND", `Lot '${lotId}' not found`);
+        if (lot.status !== "ACTIVE") {
+          return fail("LOT_NOT_ACTIVE", `Lot '${lotId}' is no longer active (status: ${lot.status})`);
         }
-        return fail("STORAGE_ERROR", `Failed to persist buy intent: ${String(err)}`);
-      }
-      buyer.coins -= lot.priceCoins;
-      buyer.revision++;
-      buyer.updatedAt = Date.now();
-      if (this.storageManager.isCowEnabled()) {
-        this.ledger.publicHolds.set(`sale:${intent.opId}`, {
-          holdId: `sale:${intent.opId}`,
-          kind: "SALE_ESCROW",
-          operationId: intent.opId,
-          ownerAccountId: buyerAccountId,
-          coins: lot.priceCoins,
-          status: "HELD",
-          revision: 1,
-          createdAt: intent.timestamp
-        });
-        this.ledger.monetary.publicHeldCoins += lot.priceCoins;
-      } else {
-        seller.pendingCoins += lot.priceCoins;
-        seller.lifetimeSalesCoins += lot.priceCoins;
-        seller.revision++;
-        seller.updatedAt = Date.now();
-      }
-      let item2;
-      try {
-        item2 = this.escrowPort.withdraw(lot.escrowSlotKey);
-      } catch (err) {
-        this.quarantineOperation(intent, `Escrow withdraw threw: ${String(err)}`);
-        try {
-          this.commit(true);
-        } catch (_) {
+        if (options?.expectedRevision !== void 0 && lot.revision !== options.expectedRevision) {
+          return fail("STALE_REVISION", `Stale lot revision: expected ${options.expectedRevision}, actual ${lot.revision}`);
         }
-        this.freezeGateway(`Escrow withdraw threw during buy: ${String(err)}`);
-        return fail("READ_ONLY_MODE", `Escrow withdrawal threw unexpectedly; gateway frozen: ${String(err)}`);
-      }
-      let addRes;
-      let addException = void 0;
-      try {
-        addRes = this.inventoryPort.addItem(buyerAccountId, item2);
-      } catch (err) {
-        addException = err;
-      }
-      let recoveryId;
-      if (addException !== void 0) {
-        recoveryId = this.generateRecoveryId();
-        this.ledger.recoveries.set(recoveryId, {
-          recoveryId,
-          originStallId: lot.stallId,
-          ownerAccountId: buyerAccountId,
-          opId: intent.opId,
-          escrowSlotKey: "",
-          // no physical recovery item in escrow
-          itemPreview: lot.itemPreview,
-          count: lot.count,
-          reason: `BUY_DELIVERY_AMBIGUITY: ${String(addException)}`,
-          status: "BLOCKED",
-          createdAt: Date.now()
-        });
-        lot.status = "SOLD";
-        lot.revision++;
-        lot.updatedAt = Date.now();
-        intent.status = "QUARANTINED";
-        intent.failureReason = "Buyer item delivery ambiguous; incident blocked pending investigation";
+        if (options?.expectedPrice !== void 0 && lot.priceCoins !== options.expectedPrice) {
+          return fail("STALE_PRICE", `Stale lot price: expected ${options.expectedPrice}, actual ${lot.priceCoins}`);
+        }
+        if (buyerAccountId === lot.sellerAccountId) {
+          return fail("CANNOT_BUY_OWN_LOT", "Sellers cannot purchase their own lots");
+        }
+        const buyer = this.getOrCreateAccount(buyerAccountId, buyerAccountId);
+        if (buyer.coins < lot.priceCoins) {
+          return fail("INSUFFICIENT_FUNDS", `Buyer has ${buyer.coins} coins; lot requires ${lot.priceCoins} coins`);
+        }
+        const seller = this.getOrCreateAccount(lot.sellerAccountId, lot.sellerAccountId);
+        if (totalWealth(seller) + lot.priceCoins > this.config.maxBalanceCoins) {
+          return fail("BALANCE_OVERFLOW", "Seller account would exceed maximum balance cap");
+        }
+        if (!Number.isSafeInteger(seller.lifetimeSalesCoins + lot.priceCoins)) {
+          return fail("BALANCE_OVERFLOW", "Lifetime sales counter exceeds exact integer capacity");
+        }
+        const escrowItem = this.escrowPort.peek(lot.escrowSlotKey);
+        if (!escrowItem) {
+          return fail("ESCROW_ERROR", `Missing escrow item for lot '${lotId}'`);
+        }
+        const capacity = this.inventoryPort.getAvailableCapacity(buyerAccountId, escrowItem, lot.count);
+        if (capacity < lot.count) {
+          return fail(
+            "INSUFFICIENT_ITEM_SPACE",
+            `Buyer inventory only has capacity for ${capacity} items; requires ${lot.count}`
+          );
+        }
+        const capErr = this.checkRecoveryCapacity(buyerAccountId, 1);
+        if (capErr) return capErr;
+        let intent;
         try {
-          this.commit();
+          intent = this.createAndPersistIntent(
+            "BUY",
+            buyerAccountId,
+            {
+              stallId: lot.stallId,
+              lotId,
+              sellerAccountId: lot.sellerAccountId,
+              priceCoins: lot.priceCoins,
+              count: lot.count,
+              buyerDisplayName: buyer.displayName,
+              sellerDisplayName: seller.displayName,
+              itemDisplayName: (lot.itemPreview.nameTag || lot.itemPreview.typeId).slice(0, 160)
+            },
+            [buyerAccountId, lot.sellerAccountId]
+          );
         } catch (err) {
-          return fail("STORAGE_ERROR", `Storage failure during buy quarantine commit: ${String(err)}`);
-        }
-        return ok({
-          opId: intent.opId,
-          stallId: lot.stallId,
-          lotId,
-          buyerAccountId,
-          sellerAccountId: lot.sellerAccountId,
-          priceCoins: lot.priceCoins,
-          count: lot.count,
-          quarantined: true,
-          recoveryId,
-          timestamp: intent.timestamp
-        });
-      }
-      const remainderVal = this.validateDelivery(addRes, lot.count);
-      if (!remainderVal.valid || remainderVal.remainderCount > 0) {
-        recoveryId = this.generateRecoveryId();
-        const recSlotKey = lot.escrowSlotKey;
-        if (remainderVal.valid && remainderVal.remainderItem !== void 0 && remainderVal.remainderCount > 0) {
-          try {
-            this.escrowPort.deposit(recSlotKey, remainderVal.remainderItem);
-          } catch (err) {
-            this.freezeGateway(`Escrow deposit threw during buy remainder: ${String(err)}`);
-            this.quarantineOperation(intent, `Escrow deposit threw: ${String(err)}`);
-            try {
-              this.commit();
-            } catch (_) {
-            }
-            return fail("READ_ONLY_MODE", `Escrow deposit threw unexpectedly; gateway frozen: ${String(err)}`);
+          if (err instanceof EconomyError) {
+            return fail(err.code, err.message, err.context);
           }
-          this.ledger.recoveries.set(recoveryId, {
-            recoveryId,
-            originStallId: lot.stallId,
+          return fail("STORAGE_ERROR", `Failed to persist buy intent: ${String(err)}`);
+        }
+        buyer.coins -= lot.priceCoins;
+        buyer.revision++;
+        buyer.updatedAt = Date.now();
+        if (this.storageManager.isCowEnabled()) {
+          this.ledger.publicHolds.set(`sale:${intent.opId}`, {
+            holdId: `sale:${intent.opId}`,
+            kind: "SALE_ESCROW",
+            operationId: intent.opId,
             ownerAccountId: buyerAccountId,
-            opId: intent.opId,
-            escrowSlotKey: recSlotKey,
-            itemPreview: lot.itemPreview,
-            count: remainderVal.remainderCount,
-            reason: "BUY_PARTIAL_DELIVERY_REMAINDER",
-            status: "PENDING",
-            createdAt: Date.now()
+            coins: lot.priceCoins,
+            status: "HELD",
+            revision: 1,
+            createdAt: intent.timestamp
           });
+          this.ledger.monetary.publicHeldCoins += lot.priceCoins;
         } else {
+          seller.pendingCoins += lot.priceCoins;
+          seller.lifetimeSalesCoins += lot.priceCoins;
+          seller.revision++;
+          seller.updatedAt = Date.now();
+        }
+        let item2;
+        try {
+          item2 = this.escrowPort.withdraw(lot.escrowSlotKey);
+        } catch (err) {
+          this.quarantineOperation(intent, `Escrow withdraw threw: ${String(err)}`);
+          try {
+            this.commit(true);
+          } catch (_) {
+          }
+          this.freezeGateway(`Escrow withdraw threw during buy: ${String(err)}`);
+          return fail("READ_ONLY_MODE", `Escrow withdrawal threw unexpectedly; gateway frozen: ${String(err)}`);
+        }
+        let addRes;
+        let addException = void 0;
+        try {
+          addRes = this.inventoryPort.addItem(buyerAccountId, item2);
+        } catch (err) {
+          addException = err;
+        }
+        let recoveryId;
+        if (addException !== void 0) {
+          recoveryId = this.generateRecoveryId();
           this.ledger.recoveries.set(recoveryId, {
             recoveryId,
             originStallId: lot.stallId,
             ownerAccountId: buyerAccountId,
             opId: intent.opId,
             escrowSlotKey: "",
+            // no physical recovery item in escrow
             itemPreview: lot.itemPreview,
-            count: remainderVal.remainderCount,
-            reason: `BUY_PARTIAL_AMBIGUITY: ${remainderVal.reason ?? "Contradictory or absent remainder"}`,
+            count: lot.count,
+            reason: `BUY_DELIVERY_AMBIGUITY: ${String(addException)}`,
             status: "BLOCKED",
             createdAt: Date.now()
           });
+          lot.status = "SOLD";
+          lot.revision++;
+          lot.updatedAt = Date.now();
+          intent.status = "QUARANTINED";
+          intent.failureReason = "Buyer item delivery ambiguous; incident blocked pending investigation";
+          try {
+            this.commit();
+          } catch (err) {
+            return fail("STORAGE_ERROR", `Storage failure during buy quarantine commit: ${String(err)}`);
+          }
+          return ok({
+            opId: intent.opId,
+            stallId: lot.stallId,
+            lotId,
+            buyerAccountId,
+            sellerAccountId: lot.sellerAccountId,
+            priceCoins: lot.priceCoins,
+            count: lot.count,
+            quarantined: true,
+            recoveryId,
+            timestamp: intent.timestamp
+          });
+        }
+        const remainderVal = this.validateDelivery(addRes, lot.count);
+        if (!remainderVal.valid || remainderVal.remainderCount > 0) {
+          recoveryId = this.generateRecoveryId();
+          const recSlotKey = lot.escrowSlotKey;
+          if (remainderVal.valid && remainderVal.remainderItem !== void 0 && remainderVal.remainderCount > 0) {
+            try {
+              this.escrowPort.deposit(recSlotKey, remainderVal.remainderItem);
+            } catch (err) {
+              this.freezeGateway(`Escrow deposit threw during buy remainder: ${String(err)}`);
+              this.quarantineOperation(intent, `Escrow deposit threw: ${String(err)}`);
+              try {
+                this.commit();
+              } catch (_) {
+              }
+              return fail("READ_ONLY_MODE", `Escrow deposit threw unexpectedly; gateway frozen: ${String(err)}`);
+            }
+            this.ledger.recoveries.set(recoveryId, {
+              recoveryId,
+              originStallId: lot.stallId,
+              ownerAccountId: buyerAccountId,
+              opId: intent.opId,
+              escrowSlotKey: recSlotKey,
+              itemPreview: lot.itemPreview,
+              count: remainderVal.remainderCount,
+              reason: "BUY_PARTIAL_DELIVERY_REMAINDER",
+              status: "PENDING",
+              createdAt: Date.now()
+            });
+          } else {
+            this.ledger.recoveries.set(recoveryId, {
+              recoveryId,
+              originStallId: lot.stallId,
+              ownerAccountId: buyerAccountId,
+              opId: intent.opId,
+              escrowSlotKey: "",
+              itemPreview: lot.itemPreview,
+              count: remainderVal.remainderCount,
+              reason: `BUY_PARTIAL_AMBIGUITY: ${remainderVal.reason ?? "Contradictory or absent remainder"}`,
+              status: "BLOCKED",
+              createdAt: Date.now()
+            });
+          }
+          lot.status = "SOLD";
+          lot.revision++;
+          lot.updatedAt = Date.now();
+          intent.status = remainderVal.valid ? "COMMITTED" : "QUARANTINED";
+          try {
+            this.commit();
+          } catch (err) {
+            return fail("STORAGE_ERROR", `Storage failure during buy partial commit: ${String(err)}`);
+          }
+          return ok({
+            opId: intent.opId,
+            stallId: lot.stallId,
+            lotId,
+            buyerAccountId,
+            sellerAccountId: lot.sellerAccountId,
+            priceCoins: lot.priceCoins,
+            count: lot.count,
+            quarantined: true,
+            recoveryId,
+            timestamp: intent.timestamp
+          });
+        }
+        try {
+          this.escrowPort.release(lot.escrowSlotKey);
+        } catch (error) {
+          this.quarantineOperation(intent, `Release failed: ${String(error)}`);
+          this.freezeGateway("Escrow release failed");
+          try {
+            this.commit(true);
+          } catch (_) {
+          }
+          return fail("READ_ONLY_MODE", "Delivery recorded for investigation; storage release failed");
         }
         lot.status = "SOLD";
         lot.revision++;
         lot.updatedAt = Date.now();
-        intent.status = remainderVal.valid ? "COMMITTED" : "QUARANTINED";
+        intent.status = "COMMITTED";
+        if (this.storageManager.isCowEnabled()) {
+          try {
+            this.completeDeliveredSale(intent);
+          } catch (error) {
+            this.freezeGateway(`Sale settlement failed: ${String(error)}`);
+            return fail("STORAGE_ERROR", "Delivered sale held for settlement review");
+          }
+        }
         try {
           this.commit();
         } catch (err) {
-          return fail("STORAGE_ERROR", `Storage failure during buy partial commit: ${String(err)}`);
+          return fail("STORAGE_ERROR", `Storage failure during buy commit: ${String(err)}`);
         }
         return ok({
           opId: intent.opId,
@@ -16846,49 +17610,9 @@ var EconomyEngine = class {
           sellerAccountId: lot.sellerAccountId,
           priceCoins: lot.priceCoins,
           count: lot.count,
-          quarantined: true,
-          recoveryId,
+          quarantined: false,
           timestamp: intent.timestamp
         });
-      }
-      try {
-        this.escrowPort.release(lot.escrowSlotKey);
-      } catch (error) {
-        this.quarantineOperation(intent, `Release failed: ${String(error)}`);
-        this.freezeGateway("Escrow release failed");
-        try {
-          this.commit(true);
-        } catch (_) {
-        }
-        return fail("READ_ONLY_MODE", "Delivery recorded for investigation; storage release failed");
-      }
-      lot.status = "SOLD";
-      lot.revision++;
-      lot.updatedAt = Date.now();
-      intent.status = "COMMITTED";
-      if (this.storageManager.isCowEnabled()) {
-        try {
-          this.completeDeliveredSale(intent);
-        } catch (error) {
-          this.freezeGateway(`Sale settlement failed: ${String(error)}`);
-          return fail("STORAGE_ERROR", "Delivered sale held for settlement review");
-        }
-      }
-      try {
-        this.commit();
-      } catch (err) {
-        return fail("STORAGE_ERROR", `Storage failure during buy commit: ${String(err)}`);
-      }
-      return ok({
-        opId: intent.opId,
-        stallId: lot.stallId,
-        lotId,
-        buyerAccountId,
-        sellerAccountId: lot.sellerAccountId,
-        priceCoins: lot.priceCoins,
-        count: lot.count,
-        quarantined: false,
-        timestamp: intent.timestamp
       });
     });
   }
@@ -17070,309 +17794,317 @@ var EconomyEngine = class {
     });
   }
   claimRecoveryItem(accountId, recoveryId) {
-    const blocked = this.checkReady(accountId);
-    if (blocked) return blocked;
-    const preliminary = this.ledger.recoveries.get(recoveryId);
-    if (!preliminary) return fail("RECOVERY_NOT_FOUND", `Recovery entry '${recoveryId}' not found`);
-    if (preliminary.cargo) return this.claimCargoRecovery(accountId, recoveryId);
-    const lockKeys = [`acc:${accountId}`, `rec:${recoveryId}`, `esc:${preliminary.escrowSlotKey}`];
-    if (preliminary.originStallId) lockKeys.push(`stl:${preliminary.originStallId}`);
-    const saleOperation = this.ledger.operations.find((op) => op.opId === preliminary.opId && op.type === "BUY");
-    if (saleOperation && typeof saleOperation.details.sellerAccountId === "string") lockKeys.push(`acc:${saleOperation.details.sellerAccountId}`);
-    return this.locker.withLocks(lockKeys, () => {
-      const rec = this.ledger.recoveries.get(recoveryId);
-      if (!rec) return fail("RECOVERY_NOT_FOUND", `Recovery entry '${recoveryId}' not found`);
-      if (rec.ownerAccountId !== accountId) {
-        return fail("RECOVERY_NOT_FOUND", `Recovery entry '${recoveryId}' belongs to another account`);
-      }
-      if (rec.status === "BLOCKED") {
-        return fail(
-          "QUARANTINE_ERROR",
-          `Recovery entry '${recoveryId}' is blocked for investigation and cannot be claimed automatically`
-        );
-      }
-      if (rec.status !== "PENDING") {
-        return fail("RECOVERY_ALREADY_CLAIMED", `Recovery entry '${recoveryId}' is already ${rec.status}`);
-      }
-      if (!rec.escrowSlotKey || !this.escrowPort.has(rec.escrowSlotKey)) {
-        return fail("ESCROW_ERROR", `No untouched physical escrow item exists for recovery slot '${rec.escrowSlotKey}'`);
-      }
-      const escrowItem = this.escrowPort.peek(rec.escrowSlotKey);
-      if (!escrowItem) {
-        return fail("ESCROW_ERROR", `Missing item in escrow slot '${rec.escrowSlotKey}'`);
-      }
-      const capacity = this.inventoryPort.getAvailableCapacity(accountId, escrowItem, rec.count);
-      if (capacity < rec.count) {
-        return fail(
-          "INSUFFICIENT_ITEM_SPACE",
-          `Inventory capacity (${capacity}) is insufficient for ${rec.count} items`
-        );
-      }
-      let intent;
-      try {
-        intent = this.createAndPersistIntent("RECOVERY_CLAIM", accountId, { recoveryId, count: rec.count }, [accountId]);
-      } catch (err) {
-        if (err instanceof EconomyError) {
-          return fail(err.code, err.message, err.context);
+    return this.withFinancialScope(() => {
+      const blocked = this.checkReady(accountId);
+      if (blocked) return blocked;
+      const preliminary = this.ledger.recoveries.get(recoveryId);
+      if (!preliminary) return fail("RECOVERY_NOT_FOUND", `Recovery entry '${recoveryId}' not found`);
+      if (preliminary.cargo) return this.claimCargoRecovery(accountId, recoveryId);
+      const lockKeys = [`acc:${accountId}`, `rec:${recoveryId}`, `esc:${preliminary.escrowSlotKey}`];
+      if (preliminary.originStallId) lockKeys.push(`stl:${preliminary.originStallId}`);
+      const saleOperation = this.ledger.operations.find((op) => op.opId === preliminary.opId && op.type === "BUY");
+      if (saleOperation && typeof saleOperation.details.sellerAccountId === "string") lockKeys.push(`acc:${saleOperation.details.sellerAccountId}`);
+      return this.locker.withLocks(lockKeys, () => {
+        const rec = this.ledger.recoveries.get(recoveryId);
+        if (!rec) return fail("RECOVERY_NOT_FOUND", `Recovery entry '${recoveryId}' not found`);
+        if (rec.ownerAccountId !== accountId) {
+          return fail("RECOVERY_NOT_FOUND", `Recovery entry '${recoveryId}' belongs to another account`);
         }
-        return fail("STORAGE_ERROR", `Failed to persist recovery claim intent: ${String(err)}`);
-      }
-      let item2;
-      try {
-        item2 = this.escrowPort.withdraw(rec.escrowSlotKey);
-      } catch (err) {
-        this.freezeGateway(`Escrow withdraw threw during claim: ${String(err)}`);
-        this.quarantineOperation(intent, `Escrow withdraw threw: ${String(err)}`);
+        if (rec.status === "BLOCKED") {
+          return fail(
+            "QUARANTINE_ERROR",
+            `Recovery entry '${recoveryId}' is blocked for investigation and cannot be claimed automatically`
+          );
+        }
+        if (rec.status !== "PENDING") {
+          return fail("RECOVERY_ALREADY_CLAIMED", `Recovery entry '${recoveryId}' is already ${rec.status}`);
+        }
+        if (!rec.escrowSlotKey || !this.escrowPort.has(rec.escrowSlotKey)) {
+          return fail("ESCROW_ERROR", `No untouched physical escrow item exists for recovery slot '${rec.escrowSlotKey}'`);
+        }
+        const escrowItem = this.escrowPort.peek(rec.escrowSlotKey);
+        if (!escrowItem) {
+          return fail("ESCROW_ERROR", `Missing item in escrow slot '${rec.escrowSlotKey}'`);
+        }
+        const capacity = this.inventoryPort.getAvailableCapacity(accountId, escrowItem, rec.count);
+        if (capacity < rec.count) {
+          return fail(
+            "INSUFFICIENT_ITEM_SPACE",
+            `Inventory capacity (${capacity}) is insufficient for ${rec.count} items`
+          );
+        }
+        let intent;
         try {
-          this.commit();
-        } catch (_) {
-        }
-        return fail("READ_ONLY_MODE", `Escrow withdrawal threw unexpectedly; gateway frozen: ${String(err)}`);
-      }
-      let addRes;
-      let addException = void 0;
-      try {
-        addRes = this.inventoryPort.addItem(accountId, item2);
-      } catch (err) {
-        addException = err;
-      }
-      if (addException !== void 0) {
-        rec.status = "BLOCKED";
-        rec.escrowSlotKey = "";
-        rec.reason = `CLAIM_DELIVERY_AMBIGUITY: ${String(addException)}`;
-        intent.status = "QUARANTINED";
-        intent.failureReason = "Recovery claim delivery ambiguous; entry blocked";
-        try {
-          this.commit();
-        } catch (_) {
-        }
-        return fail("QUARANTINE_ERROR", "Delivery failed ambiguously during recovery claim; incident blocked");
-      }
-      const remainderVal = this.validateDelivery(addRes, rec.count);
-      if (!remainderVal.valid || remainderVal.remainderCount > 0) {
-        if (remainderVal.valid && remainderVal.remainderItem !== void 0 && remainderVal.remainderCount > 0) {
-          try {
-            this.escrowPort.deposit(rec.escrowSlotKey, remainderVal.remainderItem);
-          } catch (err) {
-            this.freezeGateway(`Escrow deposit threw during claim remainder: ${String(err)}`);
-            this.quarantineOperation(intent, `Escrow deposit threw: ${String(err)}`);
-            try {
-              this.commit();
-            } catch (_) {
-            }
-            return fail("READ_ONLY_MODE", `Escrow deposit threw unexpectedly; gateway frozen: ${String(err)}`);
+          intent = this.createAndPersistIntent("RECOVERY_CLAIM", accountId, { recoveryId, count: rec.count }, [accountId]);
+        } catch (err) {
+          if (err instanceof EconomyError) {
+            return fail(err.code, err.message, err.context);
           }
-          rec.count = remainderVal.remainderCount;
-          rec.status = "PENDING";
-        } else {
-          rec.count = remainderVal.remainderCount;
+          return fail("STORAGE_ERROR", `Failed to persist recovery claim intent: ${String(err)}`);
+        }
+        let item2;
+        try {
+          item2 = this.escrowPort.withdraw(rec.escrowSlotKey);
+        } catch (err) {
+          this.freezeGateway(`Escrow withdraw threw during claim: ${String(err)}`);
+          this.quarantineOperation(intent, `Escrow withdraw threw: ${String(err)}`);
+          try {
+            this.commit();
+          } catch (_) {
+          }
+          return fail("READ_ONLY_MODE", `Escrow withdrawal threw unexpectedly; gateway frozen: ${String(err)}`);
+        }
+        let addRes;
+        let addException = void 0;
+        try {
+          addRes = this.inventoryPort.addItem(accountId, item2);
+        } catch (err) {
+          addException = err;
+        }
+        if (addException !== void 0) {
           rec.status = "BLOCKED";
           rec.escrowSlotKey = "";
-          rec.reason = `CLAIM_PARTIAL_AMBIGUITY: ${remainderVal.reason ?? "Contradictory or absent remainder"}`;
+          rec.reason = `CLAIM_DELIVERY_AMBIGUITY: ${String(addException)}`;
+          intent.status = "QUARANTINED";
+          intent.failureReason = "Recovery claim delivery ambiguous; entry blocked";
+          try {
+            this.commit();
+          } catch (_) {
+          }
+          return fail("QUARANTINE_ERROR", "Delivery failed ambiguously during recovery claim; incident blocked");
         }
-        intent.status = remainderVal.valid ? "COMMITTED" : "QUARANTINED";
+        const remainderVal = this.validateDelivery(addRes, rec.count);
+        if (!remainderVal.valid || remainderVal.remainderCount > 0) {
+          if (remainderVal.valid && remainderVal.remainderItem !== void 0 && remainderVal.remainderCount > 0) {
+            try {
+              this.escrowPort.deposit(rec.escrowSlotKey, remainderVal.remainderItem);
+            } catch (err) {
+              this.freezeGateway(`Escrow deposit threw during claim remainder: ${String(err)}`);
+              this.quarantineOperation(intent, `Escrow deposit threw: ${String(err)}`);
+              try {
+                this.commit();
+              } catch (_) {
+              }
+              return fail("READ_ONLY_MODE", `Escrow deposit threw unexpectedly; gateway frozen: ${String(err)}`);
+            }
+            rec.count = remainderVal.remainderCount;
+            rec.status = "PENDING";
+          } else {
+            rec.count = remainderVal.remainderCount;
+            rec.status = "BLOCKED";
+            rec.escrowSlotKey = "";
+            rec.reason = `CLAIM_PARTIAL_AMBIGUITY: ${remainderVal.reason ?? "Contradictory or absent remainder"}`;
+          }
+          intent.status = remainderVal.valid ? "COMMITTED" : "QUARANTINED";
+          try {
+            this.commit();
+          } catch (err) {
+            return fail("STORAGE_ERROR", `Storage failure during partial claim commit: ${String(err)}`);
+          }
+          if (!remainderVal.valid) return fail("QUARANTINE_ERROR", "Recovery delivery evidence is contradictory or incomplete; incident blocked", { recoveryId });
+          return ok({
+            opId: intent.opId,
+            recoveryId,
+            accountId,
+            count: remainderVal.deliveredCount,
+            timestamp: intent.timestamp
+          });
+        }
+        try {
+          this.escrowPort.release(rec.escrowSlotKey);
+        } catch (error) {
+          this.quarantineOperation(intent, `Recovery release failed: ${String(error)}`);
+          this.freezeGateway("Recovery release failed");
+          try {
+            this.commit(true);
+          } catch (_) {
+          }
+          return fail("READ_ONLY_MODE", "Recovery requires investigation");
+        }
+        rec.status = "CLAIMED";
+        if (this.storageManager.isCowEnabled() && saleOperation && !Array.from(this.ledger.recoveries.values()).some((other) => other.opId === saleOperation.opId && other.status !== "CLAIMED")) {
+          try {
+            this.completeDeliveredSale(saleOperation);
+          } catch (error) {
+            this.freezeGateway(`Recovered sale settlement failed: ${String(error)}`);
+            return fail("STORAGE_ERROR", "Delivered recovery held for sale settlement review");
+          }
+        }
+        rec.claimedAt = Date.now();
+        this.releaseDrainedStalls();
+        intent.status = "COMMITTED";
         try {
           this.commit();
         } catch (err) {
-          return fail("STORAGE_ERROR", `Storage failure during partial claim commit: ${String(err)}`);
+          return fail("STORAGE_ERROR", `Storage failure during claim commit: ${String(err)}`);
         }
-        if (!remainderVal.valid) return fail("QUARANTINE_ERROR", "Recovery delivery evidence is contradictory or incomplete; incident blocked", { recoveryId });
         return ok({
           opId: intent.opId,
           recoveryId,
           accountId,
-          count: remainderVal.deliveredCount,
+          count: rec.count,
           timestamp: intent.timestamp
         });
-      }
-      try {
-        this.escrowPort.release(rec.escrowSlotKey);
-      } catch (error) {
-        this.quarantineOperation(intent, `Recovery release failed: ${String(error)}`);
-        this.freezeGateway("Recovery release failed");
-        try {
-          this.commit(true);
-        } catch (_) {
-        }
-        return fail("READ_ONLY_MODE", "Recovery requires investigation");
-      }
-      rec.status = "CLAIMED";
-      if (this.storageManager.isCowEnabled() && saleOperation && !Array.from(this.ledger.recoveries.values()).some((other) => other.opId === saleOperation.opId && other.status !== "CLAIMED")) {
-        try {
-          this.completeDeliveredSale(saleOperation);
-        } catch (error) {
-          this.freezeGateway(`Recovered sale settlement failed: ${String(error)}`);
-          return fail("STORAGE_ERROR", "Delivered recovery held for sale settlement review");
-        }
-      }
-      rec.claimedAt = Date.now();
-      this.releaseDrainedStalls();
-      intent.status = "COMMITTED";
-      try {
-        this.commit();
-      } catch (err) {
-        return fail("STORAGE_ERROR", `Storage failure during claim commit: ${String(err)}`);
-      }
-      return ok({
-        opId: intent.opId,
-        recoveryId,
-        accountId,
-        count: rec.count,
-        timestamp: intent.timestamp
       });
     });
   }
   reviewRecoveryIncident(adminId, recoveryId, action, reason, expectedSnapshot) {
-    const recCheck = this.ledger.recoveries.get(recoveryId);
-    if (!recCheck) return fail("RECOVERY_NOT_FOUND", `Recovery entry '${recoveryId}' not found`);
-    const blocked = this.checkReady(recCheck.ownerAccountId);
-    if (blocked) return blocked;
-    return this.locker.withLocks([`rec:${recoveryId}`], () => {
-      const rec = this.ledger.recoveries.get(recoveryId);
-      if (!rec) return fail("RECOVERY_NOT_FOUND", `Recovery entry '${recoveryId}' not found`);
-      if (rec.status !== "BLOCKED") {
-        return fail("QUARANTINE_ERROR", `Recovery entry '${recoveryId}' is not blocked (status: ${rec.status})`);
-      }
-      if (expectedSnapshot !== void 0 && JSON.stringify(rec) !== expectedSnapshot) return fail("STALE_REVISION", "Recovery evidence changed during review");
-      if (rec.cargo && (!reason || reason.trim().length < 16 || reason.trim().length > 512)) return fail("QUARANTINE_ERROR", "Document the original component investigation in 16 to 512 characters");
-      if (action === "APPROVE" && rec.cargo) {
-        try {
-          for (const piece of rec.cargo.pieces) {
-            if (piece.phase === "CLAIMED") continue;
-            const item2 = this.escrowPort.peek(piece.escrowSlotKey), actual = item2 && this.inventoryPort.describeExactItem?.(item2);
-            if (!actual || actual.identity !== rec.cargo.components[piece.component].identity || actual.count !== piece.count - piece.delivered || !rec.originStallId || this.escrowPort.owns?.(piece.escrowSlotKey, rec.originStallId) !== true) throw Error("Every remaining component must exist untouched in its original owned native slot");
+    return this.withFinancialScope(() => {
+      const recCheck = this.ledger.recoveries.get(recoveryId);
+      if (!recCheck) return fail("RECOVERY_NOT_FOUND", `Recovery entry '${recoveryId}' not found`);
+      const blocked = this.checkReady(recCheck.ownerAccountId);
+      if (blocked) return blocked;
+      return this.locker.withLocks([`rec:${recoveryId}`], () => {
+        const rec = this.ledger.recoveries.get(recoveryId);
+        if (!rec) return fail("RECOVERY_NOT_FOUND", `Recovery entry '${recoveryId}' not found`);
+        if (rec.status !== "BLOCKED") {
+          return fail("QUARANTINE_ERROR", `Recovery entry '${recoveryId}' is not blocked (status: ${rec.status})`);
+        }
+        if (expectedSnapshot !== void 0 && JSON.stringify(rec) !== expectedSnapshot) return fail("STALE_REVISION", "Recovery evidence changed during review");
+        if (rec.cargo && (!reason || reason.trim().length < 16 || reason.trim().length > 512)) return fail("QUARANTINE_ERROR", "Document the original component investigation in 16 to 512 characters");
+        if (action === "APPROVE" && rec.cargo) {
+          try {
+            for (const piece of rec.cargo.pieces) {
+              if (piece.phase === "CLAIMED") continue;
+              const item2 = this.escrowPort.peek(piece.escrowSlotKey), actual = item2 && this.inventoryPort.describeExactItem?.(item2);
+              if (!actual || actual.identity !== rec.cargo.components[piece.component].identity || actual.count !== piece.count - piece.delivered || !rec.originStallId || this.escrowPort.owns?.(piece.escrowSlotKey, rec.originStallId) !== true) throw Error("Every remaining component must exist untouched in its original owned native slot");
+            }
+          } catch (error) {
+            return fail("QUARANTINE_ERROR", `Cannot approve composite recovery: ${String(error)}`);
           }
-        } catch (error) {
-          return fail("QUARANTINE_ERROR", `Cannot approve composite recovery: ${String(error)}`);
+        } else if (action === "APPROVE") {
+          if (!rec.escrowSlotKey || !this.escrowPort.has(rec.escrowSlotKey)) {
+            return fail(
+              "QUARANTINE_ERROR",
+              `Cannot approve recovery entry '${recoveryId}': absent proven untouched existing escrow item`
+            );
+          }
         }
-      } else if (action === "APPROVE") {
-        if (!rec.escrowSlotKey || !this.escrowPort.has(rec.escrowSlotKey)) {
-          return fail(
-            "QUARANTINE_ERROR",
-            `Cannot approve recovery entry '${recoveryId}': absent proven untouched existing escrow item`
-          );
+        let intent;
+        try {
+          intent = this.createAndPersistIntent("ADMIN_TAKE", adminId, { recoveryId, action, ...reason ? { reason: reason.trim() } : {}, ...rec.cargo ? { componentKeys: rec.cargo.pieces.filter((piece) => piece.phase !== "CLAIMED").map((piece) => piece.escrowSlotKey) } : {} });
+        } catch (err) {
+          return fail("STORAGE_ERROR", `Failed to persist review intent: ${String(err)}`);
         }
-      }
-      let intent;
-      try {
-        intent = this.createAndPersistIntent("ADMIN_TAKE", adminId, { recoveryId, action, ...reason ? { reason: reason.trim() } : {}, ...rec.cargo ? { componentKeys: rec.cargo.pieces.filter((piece) => piece.phase !== "CLAIMED").map((piece) => piece.escrowSlotKey) } : {} });
-      } catch (err) {
-        return fail("STORAGE_ERROR", `Failed to persist review intent: ${String(err)}`);
-      }
-      if (action === "APPROVE" && rec.cargo) {
-        for (const piece of rec.cargo.pieces) if (piece.phase !== "CLAIMED") piece.phase = "PENDING";
-      }
-      rec.status = action === "APPROVE" ? "PENDING" : "WRITTEN_OFF";
-      rec.reason = `${rec.reason} [REVIEWED: ${action} by ${adminId}${reason ? `: ${reason.trim()}` : ""}]`;
-      intent.status = "COMMITTED";
-      try {
-        this.commit();
-      } catch (err) {
-        return fail("STORAGE_ERROR", `Failed to commit incident review: ${String(err)}`);
-      }
-      return ok(rec);
+        if (action === "APPROVE" && rec.cargo) {
+          for (const piece of rec.cargo.pieces) if (piece.phase !== "CLAIMED") piece.phase = "PENDING";
+        }
+        rec.status = action === "APPROVE" ? "PENDING" : "WRITTEN_OFF";
+        rec.reason = `${rec.reason} [REVIEWED: ${action} by ${adminId}${reason ? `: ${reason.trim()}` : ""}]`;
+        intent.status = "COMMITTED";
+        try {
+          this.commit();
+        } catch (err) {
+          return fail("STORAGE_ERROR", `Failed to commit incident review: ${String(err)}`);
+        }
+        return ok(rec);
+      });
     });
   }
   // ==========================================
   // BACKED ADMIN GIVE / TAKE
   // ==========================================
   adminGiveCoins(adminId, targetAccountId, amount, reason) {
-    const blocked = this.checkReady(targetAccountId);
-    if (blocked) return blocked;
-    if (!Number.isSafeInteger(amount) || amount <= 0 || amount % this.config.diamondToCoinRate !== 0) {
-      return fail(
-        "INVALID_AMOUNT",
-        `Admin give amount must be a positive integer multiple of ${this.config.diamondToCoinRate}`
-      );
-    }
-    return this.locker.withLocks([`acc:${targetAccountId}`, "global:reserve"], () => {
-      const target2 = this.getOrCreateAccount(targetAccountId, targetAccountId);
-      if (totalWealth(target2) + amount > this.config.maxBalanceCoins) {
-        return fail("BALANCE_OVERFLOW", `Target account would exceed balance cap of ${this.config.maxBalanceCoins}`);
-      }
-      const reserveIncrease = amount / this.config.diamondToCoinRate;
-      let intent;
-      try {
-        intent = this.createAndPersistIntent(
-          "ADMIN_GIVE",
-          adminId,
-          { targetAccountId, amount, reason, reserveIncrease },
-          [targetAccountId]
+    return this.withFinancialScope(() => {
+      const blocked = this.checkReady(targetAccountId);
+      if (blocked) return blocked;
+      if (!Number.isSafeInteger(amount) || amount <= 0 || amount % this.config.diamondToCoinRate !== 0) {
+        return fail(
+          "INVALID_AMOUNT",
+          `Admin give amount must be a positive integer multiple of ${this.config.diamondToCoinRate}`
         );
-      } catch (err) {
-        return fail("STORAGE_ERROR", `Failed to persist admin give intent: ${String(err)}`);
       }
-      target2.coins += amount;
-      target2.revision++;
-      target2.updatedAt = Date.now();
-      this.ledger.reserveDiamonds += reserveIncrease;
-      intent.status = "COMMITTED";
-      try {
-        this.commit();
-      } catch (err) {
-        return fail("STORAGE_ERROR", `Storage failure during admin give commit: ${String(err)}`);
-      }
-      return ok({
-        opId: intent.opId,
-        targetAccountId,
-        amountCoins: amount,
-        reserveChangeDiamonds: reserveIncrease,
-        newBalanceCoins: target2.coins,
-        newReserveDiamonds: this.ledger.reserveDiamonds,
-        timestamp: intent.timestamp
+      return this.locker.withLocks([`acc:${targetAccountId}`, "global:reserve"], () => {
+        const target2 = this.getOrCreateAccount(targetAccountId, targetAccountId);
+        if (totalWealth(target2) + amount > this.config.maxBalanceCoins) {
+          return fail("BALANCE_OVERFLOW", `Target account would exceed balance cap of ${this.config.maxBalanceCoins}`);
+        }
+        const reserveIncrease = amount / this.config.diamondToCoinRate;
+        let intent;
+        try {
+          intent = this.createAndPersistIntent(
+            "ADMIN_GIVE",
+            adminId,
+            { targetAccountId, amount, reason, reserveIncrease },
+            [targetAccountId]
+          );
+        } catch (err) {
+          return fail("STORAGE_ERROR", `Failed to persist admin give intent: ${String(err)}`);
+        }
+        target2.coins += amount;
+        target2.revision++;
+        target2.updatedAt = Date.now();
+        this.ledger.reserveDiamonds += reserveIncrease;
+        intent.status = "COMMITTED";
+        try {
+          this.commit();
+        } catch (err) {
+          return fail("STORAGE_ERROR", `Storage failure during admin give commit: ${String(err)}`);
+        }
+        return ok({
+          opId: intent.opId,
+          targetAccountId,
+          amountCoins: amount,
+          reserveChangeDiamonds: reserveIncrease,
+          newBalanceCoins: target2.coins,
+          newReserveDiamonds: this.ledger.reserveDiamonds,
+          timestamp: intent.timestamp
+        });
       });
     });
   }
   adminTakeCoins(adminId, targetAccountId, amount, reason) {
-    const blocked = this.checkReady(targetAccountId);
-    if (blocked) return blocked;
-    if (!Number.isSafeInteger(amount) || amount <= 0 || amount % this.config.diamondToCoinRate !== 0) {
-      return fail(
-        "INVALID_AMOUNT",
-        `Admin take amount must be a positive integer multiple of ${this.config.diamondToCoinRate}`
-      );
-    }
-    return this.locker.withLocks([`acc:${targetAccountId}`, "global:reserve"], () => {
-      const target2 = this.ledger.accounts.get(targetAccountId);
-      if (!target2) return fail("ACCOUNT_NOT_FOUND", `Account '${targetAccountId}' not found`);
-      if (totalWealth(target2) < amount) {
-        return fail("INSUFFICIENT_FUNDS", `Target account has ${target2.coins} coins; requires ${amount}`);
-      }
-      const reserveDecrease = amount / this.config.diamondToCoinRate;
-      if (this.ledger.reserveDiamonds < reserveDecrease) {
-        return fail("INSUFFICIENT_RESERVE", "Bank reserve has insufficient diamonds for backed deduction");
-      }
-      let intent;
-      try {
-        intent = this.createAndPersistIntent(
-          "ADMIN_TAKE",
-          adminId,
-          { targetAccountId, amount, reason, reserveDecrease },
-          [targetAccountId]
+    return this.withFinancialScope(() => {
+      const blocked = this.checkReady(targetAccountId);
+      if (blocked) return blocked;
+      if (!Number.isSafeInteger(amount) || amount <= 0 || amount % this.config.diamondToCoinRate !== 0) {
+        return fail(
+          "INVALID_AMOUNT",
+          `Admin take amount must be a positive integer multiple of ${this.config.diamondToCoinRate}`
         );
-      } catch (err) {
-        return fail("STORAGE_ERROR", `Failed to persist admin take intent: ${String(err)}`);
       }
-      const fromAvailable = Math.min(target2.coins, amount);
-      target2.coins -= fromAvailable;
-      target2.pendingCoins -= amount - fromAvailable;
-      target2.revision++;
-      target2.updatedAt = Date.now();
-      this.ledger.reserveDiamonds -= reserveDecrease;
-      intent.status = "COMMITTED";
-      try {
-        this.commit();
-      } catch (err) {
-        return fail("STORAGE_ERROR", `Storage failure during admin take commit: ${String(err)}`);
-      }
-      return ok({
-        opId: intent.opId,
-        targetAccountId,
-        amountCoins: amount,
-        reserveChangeDiamonds: -reserveDecrease,
-        newBalanceCoins: target2.coins,
-        newReserveDiamonds: this.ledger.reserveDiamonds,
-        timestamp: intent.timestamp
+      return this.locker.withLocks([`acc:${targetAccountId}`, "global:reserve"], () => {
+        const target2 = this.ledger.accounts.get(targetAccountId);
+        if (!target2) return fail("ACCOUNT_NOT_FOUND", `Account '${targetAccountId}' not found`);
+        if (totalWealth(target2) < amount) {
+          return fail("INSUFFICIENT_FUNDS", `Target account has ${target2.coins} coins; requires ${amount}`);
+        }
+        const reserveDecrease = amount / this.config.diamondToCoinRate;
+        if (this.ledger.reserveDiamonds < reserveDecrease) {
+          return fail("INSUFFICIENT_RESERVE", "Bank reserve has insufficient diamonds for backed deduction");
+        }
+        let intent;
+        try {
+          intent = this.createAndPersistIntent(
+            "ADMIN_TAKE",
+            adminId,
+            { targetAccountId, amount, reason, reserveDecrease },
+            [targetAccountId]
+          );
+        } catch (err) {
+          return fail("STORAGE_ERROR", `Failed to persist admin take intent: ${String(err)}`);
+        }
+        const fromAvailable = Math.min(target2.coins, amount);
+        target2.coins -= fromAvailable;
+        target2.pendingCoins -= amount - fromAvailable;
+        target2.revision++;
+        target2.updatedAt = Date.now();
+        this.ledger.reserveDiamonds -= reserveDecrease;
+        intent.status = "COMMITTED";
+        try {
+          this.commit();
+        } catch (err) {
+          return fail("STORAGE_ERROR", `Storage failure during admin take commit: ${String(err)}`);
+        }
+        return ok({
+          opId: intent.opId,
+          targetAccountId,
+          amountCoins: amount,
+          reserveChangeDiamonds: -reserveDecrease,
+          newBalanceCoins: target2.coins,
+          newReserveDiamonds: this.ledger.reserveDiamonds,
+          timestamp: intent.timestamp
+        });
       });
     });
   }
@@ -17565,6 +18297,12 @@ var PlayerServices = class {
 };
 
 // source/server-addons/economy/src/core/special_requests_engine.ts
+var SpecialRequestError = class extends Error {
+  constructor(code, message) {
+    super(message);
+    this.code = code;
+  }
+};
 var INDEX2 = "requests:index";
 function validateRequestItem(item2) {
   if (!item2 || !/^minecraft:[a-z0-9_]+$/.test(item2.typeId) || !Number.isSafeInteger(item2.count) || item2.count < 1 || item2.count > 3456) throw Error("Select a valid Minecraft item and whole quantity fitting the request chest");
@@ -17605,7 +18343,7 @@ var SpecialRequests = class {
   }
   get(id2) {
     const job = this.all().find((j) => j.id === id2);
-    if (!job) throw Error("Request unavailable or mismatched identity");
+    if (!job) throw new SpecialRequestError("REQUEST_UNAVAILABLE", "Request unavailable or mismatched identity");
     return job;
   }
   heldRewards(accountId) {
@@ -17669,7 +18407,7 @@ var SpecialRequests = class {
   }
   collect(poster, id2, revision, now2) {
     const job = this.get(id2);
-    if (job.poster !== poster || job.revision !== revision || job.status !== "COMPLETE") throw Error("Delivery changed or cannot be collected");
+    if (job.poster !== poster || job.revision !== revision || job.status !== "COMPLETE") throw new SpecialRequestError("REQUEST_NOT_COLLECTIBLE", "Delivery changed or cannot be collected");
     this.transfer(job, poster, this.custody.prepareCollection(job), "COLLECTION", now2);
   }
   transfer(job, actor, plan, phase, now2) {
@@ -17677,7 +18415,7 @@ var SpecialRequests = class {
     const issuer = `request_transfer:${job.id}`, seq = this.gateway.nextSequence(issuer), originalStatus = job.status;
     this.gateway.transact({ issuer, sequence: seq, body: { phase, revision: job.revision, actor }, now: now2 }, (draft) => {
       const current2 = validateSpecialRequest(draft.data(job.id));
-      if (current2.revision !== job.revision || current2.status !== originalStatus) throw Error("Request changed before custody");
+      if (current2.revision !== job.revision || current2.status !== originalStatus) throw new SpecialRequestError("REQUEST_CHANGED_BEFORE_CUSTODY", "Request changed before custody");
       draft.account(actor);
       current2.status = phase === "DELIVERY" ? "DELIVERY_INTENT" : "COLLECTION_INTENT";
       current2.manifest = plan.manifest;
@@ -17712,8 +18450,8 @@ var SpecialRequests = class {
       draft.state(job.id, current2);
       return { status: current2.status };
     });
-    if (settled.status === "HELD") throw Error("Custody is held for operator review; do not retry");
-    if (outcome !== "COMPLETE") throw Error(outcome === "NO_EFFECT" ? "Nothing transferred; capacity or item state changed" : "Custody is held for operator review; do not retry");
+    if (settled.status === "HELD") throw new SpecialRequestError("CUSTODY_HELD", "Custody is held for operator review; do not retry");
+    if (outcome !== "COMPLETE") throw new SpecialRequestError(outcome === "NO_EFFECT" ? "CUSTODY_NO_EFFECT" : "CUSTODY_HELD", outcome === "NO_EFFECT" ? "Nothing transferred; capacity or item state changed" : "Custody is held for operator review; do not retry");
   }
   expire(now2) {
     const expired = this.all().filter((job) => job.status === "OPEN" && now2 >= job.expiresAt);
@@ -17732,11 +18470,17 @@ var SpecialRequests = class {
 };
 
 // source/server-addons/economy/src/runtime/request_custody.ts
-import { world as world14, ItemStack as ItemStack6 } from "@minecraft/server";
+import { world as world16, ItemStack as ItemStack7 } from "@minecraft/server";
+var RequestCustodyError = class extends Error {
+  constructor(code, message) {
+    super(message);
+    this.code = code;
+  }
+};
 var fingerprint = (item2) => item2 ? itemFingerprint(item2) : void 0;
 function playerInventory(account2) {
-  const players = world14.getAllPlayers().filter((p) => p.getDynamicProperty("bedrock_econ:account_id") === account2);
-  if (players.length !== 1 || world14.getDynamicProperty(`bedrock_econ:account_binding:${account2}`) !== players[0].id || world14.getDynamicProperty(`bedrock_econ:player_binding:${players[0].id}`) !== account2) throw Error("Authenticated player inventory is unavailable");
+  const players = gameplayPlayers().filter((p) => p.getDynamicProperty("bedrock_econ:account_id") === account2);
+  if (players.length !== 1 || world16.getDynamicProperty(`bedrock_econ:account_binding:${account2}`) !== players[0].id || world16.getDynamicProperty(`bedrock_econ:player_binding:${players[0].id}`) !== account2) throw Error("Authenticated player inventory is unavailable");
   const inventory = players[0].getComponent("minecraft:inventory")?.container;
   if (!players[0].isValid || !inventory) throw Error("Player inventory is unavailable");
   return inventory;
@@ -17744,7 +18488,7 @@ function playerInventory(account2) {
 function matches(item2, spec) {
   if (item2.typeId !== spec.typeId) return false;
   if (spec.maxDamage === void 0 && !spec.enchantments) {
-    const ordinary = new ItemStack6(spec.typeId, 1);
+    const ordinary = new ItemStack7(spec.typeId, 1);
     return item2.maxAmount > 1 && item2.isStackableWith(ordinary);
   }
   if (spec.maxDamage !== void 0) {
@@ -17821,7 +18565,7 @@ var NativeRequestCustody = class {
         after.amount = (item2?.amount ?? 0) + count2;
         virtual.set(slot, after);
       }
-      if (remaining) throw Error(mergeExisting ? "Make room for the entire delivery before collecting. Nothing was moved." : "The poster\u2019s request chest is full. Ask them to collect completed deliveries. Nothing was taken.");
+      if (remaining) throw new RequestCustodyError(mergeExisting ? "INSUFFICIENT_ITEM_SPACE" : "DESTINATION_FULL", mergeExisting ? "Make room for the entire delivery before collecting. Nothing was moved." : "The poster\u2019s request chest is full. Ask them to collect completed deliveries. Nothing was taken.");
     }
     return moves;
   }
@@ -17861,7 +18605,7 @@ var NativeRequestCustody = class {
 };
 
 // source/server-addons/economy/src/runtime/civic_zones.ts
-import { world as world15, system as system11, ScriptEventSource as ScriptEventSource2 } from "@minecraft/server";
+import { world as world17, system as system12, ScriptEventSource as ScriptEventSource2 } from "@minecraft/server";
 var CIVIC_KEY = "bedrock_econ:civic_zones_v1";
 function contains(zone, dimension, p) {
   return zone.dimension === dimension && p.x >= zone.min.x && p.x <= zone.max.x && p.y >= zone.min.y && p.y <= zone.max.y && p.z >= zone.min.z && p.z <= zone.max.z;
@@ -17879,7 +18623,7 @@ function validateCivicZones(value) {
   return value;
 }
 function civicZones() {
-  const raw = world15.getDynamicProperty(CIVIC_KEY);
+  const raw = world17.getDynamicProperty(CIVIC_KEY);
   return raw === void 0 ? [] : validateCivicZones(JSON.parse(String(raw)));
 }
 var PENDING_KEY = CIVIC_KEY + "_pending";
@@ -17892,7 +18636,7 @@ function civicFixture(block) {
 }
 
 // source/server-addons/economy/src/runtime/bank_presentation.ts
-import { BlockPermutation as BlockPermutation5, world as world16 } from "@minecraft/server";
+import { BlockPermutation as BlockPermutation5, world as world18 } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/bank_screens_layout.ts
 var BANK_SCREENS = [
@@ -18068,7 +18812,7 @@ var BEFORE_SCREENS = "66b94034a582b124c6fd75f362f86b37d46251872d95e892b387a78b9e
 var BEFORE_FACADE = "f422ba031a0e3ea617972f274add22061f24fbe19eb15af20da8fd71f5466253";
 function cleanFacade(state, newHash, dimension) {
   if (newHash !== BANK_LAYOUT.structureHash) throw Error("Exterior target does not match active template");
-  if (world16.getDynamicProperty("bedrock_econ:commissioned") === true && world16.getDynamicProperty("bedrock_econ:maintenance_mode") !== true) throw Error("Enable maintenance before exterior cleanup");
+  if (world18.getDynamicProperty("bedrock_econ:commissioned") === true && world18.getDynamicProperty("bedrock_econ:maintenance_mode") !== true) throw Error("Enable maintenance before exterior cleanup");
   const changes = BANK_FACADE_CLEANUP.map((cell) => {
     const block = dimension.getBlock({ x: state.origin.x + cell.x, y: state.origin.y + cell.y, z: state.origin.z + cell.z });
     if (!block || block.typeId !== cell.expected) throw Error(`Exterior fixture changed at ${cell.x},${cell.y},${cell.z}; no blocks changed`);
@@ -18083,20 +18827,20 @@ function cleanFacade(state, newHash, dimension) {
       change.block.setPermutation(change.after);
     }
     const next = { ...state, structureHash: newHash };
-    world16.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(next));
-    if (world16.getDynamicProperty("bedrock_econ:bank_state") !== JSON.stringify(next)) throw Error("Exterior template binding failed");
+    world18.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(next));
+    if (world18.getDynamicProperty("bedrock_econ:bank_state") !== JSON.stringify(next)) throw Error("Exterior template binding failed");
     return next;
   } catch (error) {
     for (const change of done.reverse()) try {
       change.block.setPermutation(change.before);
     } catch {
     }
-    world16.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(state));
+    world18.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(state));
     throw error;
   }
 }
 function installScreens(state, newHash, dimension) {
-  if (world16.getDynamicProperty("bedrock_econ:maintenance_mode") !== true) throw Error("Enable maintenance before installing wall screens");
+  if (world18.getDynamicProperty("bedrock_econ:maintenance_mode") !== true) throw Error("Enable maintenance before installing wall screens");
   if (newHash !== BANK_LAYOUT.structureHash) throw Error("Screen target does not match active layout");
   const writes = [];
   for (const screen of BANK_SCREENS) for (let row = 0; row < screen.height; row++) for (let col = 0; col < screen.width; col++) {
@@ -18120,15 +18864,15 @@ function installScreens(state, newHash, dimension) {
       item2.block.setPermutation(item2.after);
     }
     const next = { ...state, structureHash: newHash };
-    world16.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(next));
-    if (world16.getDynamicProperty("bedrock_econ:bank_state") !== JSON.stringify(next)) throw Error("Screen presentation binding save failed");
+    world18.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(next));
+    if (world18.getDynamicProperty("bedrock_econ:bank_state") !== JSON.stringify(next)) throw Error("Screen presentation binding save failed");
     return next;
   } catch (error) {
     for (const item2 of done.reverse()) try {
       item2.block.setPermutation(item2.before);
     } catch {
     }
-    world16.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(state));
+    world18.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(state));
     throw error;
   }
 }
@@ -18138,7 +18882,7 @@ function updateBankPresentation(state, newHash, dimension) {
   if (state.structureHash === BEFORE_FACADE) return cleanFacade(state, newHash, dimension);
   if (state.structureHash === BEFORE_SCREENS) return installScreens(state, newHash, dimension);
   if (state.structureHash !== PREVIOUS_BANK_PRESENTATION) throw Error("Unsupported bank presentation; no blocks changed");
-  if (world16.getDynamicProperty("bedrock_econ:maintenance_mode") !== true) throw Error("Enable maintenance before updating bank presentation");
+  if (world18.getDynamicProperty("bedrock_econ:maintenance_mode") !== true) throw Error("Enable maintenance before updating bank presentation");
   const block = (x, y, z) => {
     const b = dimension.getBlock({ x: state.origin.x + x, y: state.origin.y + y, z: state.origin.z + z });
     if (!b) throw Error("Bank presentation chunk is unloaded");
@@ -18170,7 +18914,7 @@ function updateBankPresentation(state, newHash, dimension) {
       move.from.setPermutation(BlockPermutation5.resolve("minecraft:air"));
     }
     const next = { ...state, structureHash: newHash };
-    world16.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(next));
+    world18.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(next));
     return next;
   } catch (error) {
     for (const move of applied.reverse()) try {
@@ -18183,7 +18927,7 @@ function updateBankPresentation(state, newHash, dimension) {
 }
 
 // source/server-addons/economy/src/runtime/structure_signs.ts
-import { BlockVolume, SignSide, system as system12, world as world17 } from "@minecraft/server";
+import { BlockVolume, SignSide, system as system13, world as world19 } from "@minecraft/server";
 var BANK_SIGN_REMOVALS = [
   // Former ATM/Tickets wall, now the Item Requests screen (often already screen tiles).
   { x: 4, y: 3, z: 15, texts: [["ATM"], ["Item", "Requests"]] },
@@ -18225,7 +18969,7 @@ function removeBankSigns(dimension, origin) {
 }
 
 // source/server-addons/economy/src/runtime/bank_renovation.ts
-import { system as system13, PlayerPermissionLevel, ScriptEventSource as ScriptEventSource3 } from "@minecraft/server";
+import { system as system14, PlayerPermissionLevel as PlayerPermissionLevel2, ScriptEventSource as ScriptEventSource3 } from "@minecraft/server";
 var leases2 = /* @__PURE__ */ new Map();
 function allowsBankFixturePlacement(bank, player, target2, typeId) {
   const lease = leases2.get(player.id);
@@ -18236,7 +18980,7 @@ function allowsBankFixturePlacement(bank, player, target2, typeId) {
   }
   try {
     lease.assertAuthorized();
-    return lease.ready && player.isValid && player.playerPermissionLevel === PlayerPermissionLevel.Operator && player.dimension.id === bank.dimension && lease.zoneId === bankZoneId(bank) && Math.hypot(player.location.x - target2.x, player.location.y - target2.y, player.location.z - target2.z) <= 8 && lease.cells.some((c) => c.x === target2.x && c.y === target2.y && c.z === target2.z && c.typeId === typeId);
+    return lease.ready && player.isValid && player.playerPermissionLevel === PlayerPermissionLevel2.Operator && player.dimension.id === bank.dimension && lease.zoneId === bankZoneId(bank) && Math.hypot(player.location.x - target2.x, player.location.y - target2.y, player.location.z - target2.z) <= 8 && lease.cells.some((c) => c.x === target2.x && c.y === target2.y && c.z === target2.z && c.typeId === typeId);
   } catch {
     return false;
   }
@@ -18329,13 +19073,141 @@ function isAuthorizedLotteryTerminal(block, gazeboPolicy) {
   return block.location.x >= b.min.x && block.location.x <= b.max.x && block.location.y >= b.min.y && block.location.y <= b.max.y && block.location.z >= b.min.z && block.location.z <= b.max.z;
 }
 
+// source/server-addons/economy/src/runtime/teller_interaction.ts
+import { world as world20, PlayerPermissionLevel as PlayerPermissionLevel3 } from "@minecraft/server";
+var V2_WINDOW_HITS = [
+  { part: "center_pane", dx: 0, y: 3, z: 14, typeId: "minecraft:white_stained_glass_pane" },
+  { part: "left_pane", dx: -1, y: 2, z: 14, typeId: "minecraft:white_stained_glass_pane" },
+  { part: "right_pane", dx: 1, y: 2, z: 14, typeId: "minecraft:white_stained_glass_pane" },
+  { part: "counter", dx: 0, y: 1, z: 14, typeId: "minecraft:quartz_block" },
+  { part: "stair", dx: 0, y: 1, z: 15, typeId: "minecraft:quartz_stairs" }
+];
+var MAX_BLOCK_REACH_SQ = 36;
+var MAX_TELLER_REACH_SQ = 64;
+function isV2TellerLayout(layout) {
+  return layout.layoutVersion === 2 || layout.name === "economy:bank_empty" || layout.enforceStateBinding === true;
+}
+function isRestrictedTellerHeldItem(player, itemStack) {
+  const typeId = itemStack?.typeId;
+  if (!typeId) return false;
+  if (typeId === "economy:admin_tool") return true;
+  if (isDestructiveItem(typeId) || isExtractionHazard(typeId) || typeId === "minecraft:hopper_minecart") {
+    return true;
+  }
+  if (player.playerPermissionLevel !== PlayerPermissionLevel3.Operator && isMovementItem(typeId)) {
+    return true;
+  }
+  return false;
+}
+function resolveTellerWindowBlock(opts) {
+  try {
+    const {
+      block,
+      player,
+      itemStack,
+      state,
+      layout,
+      stateMatchesLayout,
+      isMaintenance,
+      isTeller,
+      canUseTeller
+    } = opts;
+    if (!player || !player.isValid || !block?.typeId || !block.dimension?.id || !player.dimension?.id) {
+      return void 0;
+    }
+    if (!state || !stateMatchesLayout(state)) return void 0;
+    if (!isV2TellerLayout(layout) || !Array.isArray(layout.tellers) || layout.tellers.length === 0) {
+      return void 0;
+    }
+    if (block.dimension.id !== state.dimension || player.dimension.id !== state.dimension) {
+      return void 0;
+    }
+    if (player.isSneaking === true) return void 0;
+    if (player.playerPermissionLevel === PlayerPermissionLevel3.Operator && isMaintenance()) {
+      return void 0;
+    }
+    if (isRestrictedTellerHeldItem(player, itemStack)) return void 0;
+    const staffMinY = layout.staffMinY ?? 6;
+    if (classifyBankZone(player.location, state, staffMinY) !== "public_concourse") {
+      return void 0;
+    }
+    if (player.location.z < state.origin.z + 15) return void 0;
+    if (player.location.y < state.origin.y + 0.5 || player.location.y > state.origin.y + 3.5) {
+      return void 0;
+    }
+    const blockDistSq = (player.location.x - (block.location.x + 0.5)) ** 2 + (player.location.y - (block.location.y + 0.5)) ** 2 + (player.location.z - (block.location.z + 0.5)) ** 2;
+    if (blockDistSq > MAX_BLOCK_REACH_SQ) return void 0;
+    const relX = block.location.x - state.origin.x;
+    const relY = block.location.y - state.origin.y;
+    const relZ = block.location.z - state.origin.z;
+    if (!Number.isInteger(relX) || !Number.isInteger(relY) || !Number.isInteger(relZ)) {
+      return void 0;
+    }
+    let matchedSlot = -1;
+    let matchedPart;
+    let matchedCx = 0;
+    for (let i = 0; i < layout.tellers.length; i++) {
+      const t = layout.tellers[i];
+      if (t.typeId !== "economy:teller" || Math.floor(t.y) !== 1 || Math.floor(t.z) !== 12) {
+        continue;
+      }
+      const cx = Math.floor(t.x);
+      const hit = V2_WINDOW_HITS.find(
+        (entry) => relX === cx + entry.dx && relY === entry.y && relZ === entry.z && block.typeId === entry.typeId
+      );
+      if (hit) {
+        matchedSlot = i;
+        matchedPart = hit.part;
+        matchedCx = cx;
+        break;
+      }
+    }
+    if (matchedSlot < 0 || !matchedPart) return void 0;
+    const dim = world20.getDimension(state.dimension);
+    if (!dim) return void 0;
+    const gap = dim.getBlock({
+      x: state.origin.x + matchedCx,
+      y: state.origin.y + 2,
+      z: state.origin.z + 14
+    });
+    if (!gap || gap.typeId !== "minecraft:air" || gap.isAir === false) return void 0;
+    for (const entry of V2_WINDOW_HITS) {
+      const cell = dim.getBlock({
+        x: state.origin.x + matchedCx + entry.dx,
+        y: state.origin.y + entry.y,
+        z: state.origin.z + entry.z
+      });
+      if (!cell || cell.typeId !== entry.typeId) return void 0;
+    }
+    const tellerSpec = layout.tellers[matchedSlot];
+    const tx = state.origin.x + tellerSpec.x;
+    const ty = state.origin.y + tellerSpec.y;
+    const tz = state.origin.z + tellerSpec.z;
+    const liveTeller = dim.getEntities({ type: "economy:teller", tags: ["economy:bank"] }).find((entity) => {
+      if (!isTeller(entity)) return false;
+      if (layout.tellers.some((_, j) => j !== matchedSlot && entity.hasTag(`economy:teller_slot_${j}`))) {
+        return false;
+      }
+      const loc = entity.location;
+      return Math.abs(loc.x - tx) <= 1.5 && Math.abs(loc.y - ty) <= 2 && Math.abs(loc.z - tz) <= 1.5;
+    });
+    if (!liveTeller) return void 0;
+    const tellerDistSq = (player.location.x - liveTeller.location.x) ** 2 + (player.location.y - liveTeller.location.y) ** 2 + (player.location.z - liveTeller.location.z) ** 2;
+    if (tellerDistSq > MAX_TELLER_REACH_SQ) return void 0;
+    if (!canUseTeller(player)) return void 0;
+    return { slotIndex: matchedSlot, part: matchedPart, teller: liveTeller };
+  } catch {
+    return void 0;
+  }
+}
+
 // source/server-addons/economy/src/runtime/bank.ts
 import {
-  world as world18,
-  system as system14,
+  world as world21,
+  system as system15,
   BlockVolume as BlockVolume2,
   BlockPermutation as BlockPermutation6,
-  PlayerPermissionLevel as PlayerPermissionLevel2,
+  PlayerPermissionLevel as PlayerPermissionLevel4,
   ScriptEventSource as ScriptEventSource4
 } from "@minecraft/server";
 var defaultLayoutConfig = {
@@ -18352,7 +19224,7 @@ function configureBankLayout(layout) {
   defaultLayoutConfig = layout;
 }
 function isOperator(player) {
-  return player.playerPermissionLevel === PlayerPermissionLevel2.Operator;
+  return player.playerPermissionLevel === PlayerPermissionLevel4.Operator;
 }
 function surveyFootprint(dimension, origin, layout) {
   if (dimension.id !== "minecraft:overworld") {
@@ -18400,7 +19272,7 @@ function createBankRuntime(customLayout) {
   let cachedLeaderboardText = "\xA76\xA7lCentral Bank Status\xA7r\n\xA77Awaiting core data\xA7r";
   let reconciliationIntervalId;
   function getState() {
-    const raw = world18.getDynamicProperty("bedrock_econ:bank_state");
+    const raw = world21.getDynamicProperty("bedrock_econ:bank_state");
     if (raw === void 0 || raw === null || raw === "") return void 0;
     let parsed;
     try {
@@ -18419,32 +19291,32 @@ function createBankRuntime(customLayout) {
   }
   function assertRegistrationAvailable() {
     const existing = getState();
-    const commissioned = world18.getDynamicProperty("bedrock_econ:commissioned") === true;
+    const commissioned = world21.getDynamicProperty("bedrock_econ:commissioned") === true;
     if (!existing && !commissioned) return;
     const diag = activeEngine?.getDiagnostics();
-    if (existing && getActiveLayout().enforceStateBinding && !stateMatchesLayout(existing) && !commissioned && !activeEngine?.getBankCommission() && diag?.totalCoins === 0 && diag.activeStalls === 0 && diag.activeLots === 0 && world18.getDynamicProperty("bedrock_econ:bank_storage_registry") === void 0) return;
+    if (existing && getActiveLayout().enforceStateBinding && !stateMatchesLayout(existing) && !commissioned && !activeEngine?.getBankCommission() && diag?.totalCoins === 0 && diag.activeStalls === 0 && diag.activeLots === 0 && world21.getDynamicProperty("bedrock_econ:bank_storage_registry") === void 0) return;
     throw Error("Registration blocked: existing commissioned bank or state already present; replacement is currently unsupported");
   }
   function isMaintenance() {
     const state = getState();
     if (state && !stateMatchesLayout(state)) return true;
-    const comm = world18.getDynamicProperty("bedrock_econ:commissioned") === true;
+    const comm = world21.getDynamicProperty("bedrock_econ:commissioned") === true;
     if (!comm) return true;
-    const raw = world18.getDynamicProperty("bedrock_econ:maintenance_mode");
+    const raw = world21.getDynamicProperty("bedrock_econ:maintenance_mode");
     return raw === void 0 ? true : raw === true || raw === "true";
   }
   function setMaintenance(player, enabled) {
     if (!isOperator(player)) {
       throw new Error("Operator permission required to modify maintenance mode");
     }
-    world18.setDynamicProperty("bedrock_econ:maintenance_mode", enabled);
+    world21.setDynamicProperty("bedrock_econ:maintenance_mode", enabled);
   }
   function canMutate(player) {
     const layout = getActiveLayout();
     const state = getState();
     if (!state || !stateMatchesLayout(state)) return false;
     if (getActiveLayout().layoutVersion === 2 && !bankProtectionReady(state, getActiveLayout())) return false;
-    const commProp = world18.getDynamicProperty("bedrock_econ:commissioned") === true;
+    const commProp = world21.getDynamicProperty("bedrock_econ:commissioned") === true;
     if (!commProp) return false;
     if (activeEngine) {
       const coreComm = activeEngine.getBankCommission();
@@ -18545,7 +19417,7 @@ function createBankRuntime(customLayout) {
       if (!player || !player.isValid || !canMutate(player)) return false;
       const state = getState();
       if (!state || player.location.y >= state.origin.y + 6) return false;
-      const dim = world18.getDimension(state.dimension);
+      const dim = world21.getDimension(state.dimension);
       return dim.getEntities({ type: "economy:teller", tags: ["economy:bank"] }).some((entity) => {
         if (!isTeller(entity)) return false;
         const a = player.location, b = entity.location;
@@ -18554,6 +19426,19 @@ function createBankRuntime(customLayout) {
     } catch {
       return false;
     }
+  }
+  function tellerWindowAt(block, player, itemStack) {
+    return resolveTellerWindowBlock({
+      block,
+      player,
+      itemStack,
+      state: getState(),
+      layout: getActiveLayout(),
+      stateMatchesLayout,
+      isMaintenance,
+      isTeller,
+      canUseTeller
+    });
   }
   function cardAllowed(player) {
     if (player.dimension.id !== "minecraft:overworld") return false;
@@ -18625,7 +19510,7 @@ function createBankRuntime(customLayout) {
       throw new Error("Placement blocked: clean verified bank asset not certified; manual template required");
     }
     const assetId = layout.name;
-    const structure = world18.structureManager.get(assetId);
+    const structure = world21.structureManager.get(assetId);
     if (!structure) {
       throw new Error(`Bank structure asset '${assetId}' not found in StructureManager`);
     }
@@ -18633,7 +19518,7 @@ function createBankRuntime(customLayout) {
       throw new Error("Structure asset dimension mismatch with layout configuration");
     }
     assertRegistrationAvailable();
-    world18.structureManager.place(structure, player.dimension, preview.origin);
+    world21.structureManager.place(structure, player.dimension, preview.origin);
     register(player, preview.cx, preview.groundY, preview.cz);
   }
   function register(player, cx, groundY, cz) {
@@ -18709,10 +19594,10 @@ function createBankRuntime(customLayout) {
       }
     };
     if (layout.layoutVersion === 2) preflightStorageConstruction(state, layout.storagePairs ?? []);
-    world18.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(state));
+    world21.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(state));
     if (layout.layoutVersion === 2) requestBankProtection(state, false, layout);
     refreshDisplays();
-    world18.setDynamicProperty("bedrock_econ:maintenance_mode", true);
+    world21.setDynamicProperty("bedrock_econ:maintenance_mode", true);
   }
   function commission(player, claimConfirmed) {
     if (!isOperator(player)) throw new Error("Operator permission required");
@@ -18729,7 +19614,7 @@ function createBankRuntime(customLayout) {
     const state = getState();
     if (!state) throw new Error("Bank state must be registered before commissioning");
     if (!stateMatchesLayout(state)) throw Error("This bank uses an older template. Place and register the remodeled bank before commissioning; the old building is not automatically changed.");
-    const dim = world18.getDimension(state.dimension);
+    const dim = world21.getDimension(state.dimension);
     if (!activeEngine) throw new Error("Commission blocked: economy engine unavailable");
     if (layout.structureHash === BANK_SETUP_TEMPLATE_SHA256 && !organizedBankSetupReady(state)) throw Error("Use Finish Bank Setup to verify all 40 numbered bays before commissioning this bank. Existing storage is not replaced by the legacy builder.");
     for (let i = 0; layout.layoutVersion !== 2 && i < 80; i++) {
@@ -18746,7 +19631,7 @@ function createBankRuntime(customLayout) {
     if (layout.overlay && layout.overlay.length > 0 && !organizedBankSetupReady(state)) {
       const ownershipKey = `bedrock_econ:retail_owner_${state.origin.x}_${state.origin.y}_${state.origin.z}`;
       const ownershipFingerprint = `${state.dimension}:${layout.structureHash}:${JSON.stringify(layout.overlay)}`;
-      const isOwned = world18.getDynamicProperty(ownershipKey) === ownershipFingerprint;
+      const isOwned = world21.getDynamicProperty(ownershipKey) === ownershipFingerprint;
       const permutations = layout.overlay.map((entry) => BlockPermutation6.resolve(entry.typeId, entry.states));
       for (const entry of layout.overlay) {
         if (entry.typeId !== "minecraft:wall_sign") continue;
@@ -18796,7 +19681,7 @@ function createBankRuntime(customLayout) {
               }
             }
           }
-          world18.setDynamicProperty(ownershipKey, ownershipFingerprint);
+          world21.setDynamicProperty(ownershipKey, ownershipFingerprint);
         }
       };
     }
@@ -18814,7 +19699,7 @@ function createBankRuntime(customLayout) {
     }
     if (layout.layoutVersion === 2 && !bankProtectionReady(state, layout)) {
       requestBankProtection(state, true, layout);
-      system14.runTimeout(() => {
+      system15.runTimeout(() => {
         try {
           if (!bankProtectionReady(state, layout)) throw new Error("Land Claim and Grave protection must both acknowledge this bank. Check overlapping claims and addon logs.");
           const status = commission(player, claimConfirmed);
@@ -18868,8 +19753,8 @@ function createBankRuntime(customLayout) {
         throw new Error(`Core commissionBank failed: ${res.error.message}`);
       }
     }
-    world18.setDynamicProperty("bedrock_econ:commissioned", true);
-    world18.setDynamicProperty("bedrock_econ:maintenance_mode", false);
+    world21.setDynamicProperty("bedrock_econ:commissioned", true);
+    world21.setDynamicProperty("bedrock_econ:maintenance_mode", false);
     refreshDisplays();
     return "ready";
   }
@@ -18902,7 +19787,7 @@ function createBankRuntime(customLayout) {
     if (barrelIndex < 0 || barrelIndex >= 80) return void 0;
     const state = getState();
     if (!state) return void 0;
-    const dim = world18.getDimension(state.dimension);
+    const dim = world21.getDimension(state.dimension);
     const bx = state.origin.x + 1 + barrelIndex % 16 * 2;
     const by = state.origin.y - 3;
     const bz = state.origin.z + 1 + Math.floor(barrelIndex / 16) * 2;
@@ -18945,7 +19830,7 @@ function createBankRuntime(customLayout) {
     if (!state || !stateMatchesLayout(state)) return;
     let dim;
     try {
-      dim = world18.getDimension(state.dimension);
+      dim = world21.getDimension(state.dimension);
     } catch {
       return;
     }
@@ -19075,29 +19960,29 @@ function createBankRuntime(customLayout) {
   }
   function installProtection() {
     installBankProtectionBridge();
-    system14.afterEvents.scriptEventReceive.subscribe((event) => {
+    system15.afterEvents.scriptEventReceive.subscribe((event) => {
       if (!["economy:bank_runtime_audit", "economy:bank_service_repair"].includes(event.id) || event.sourceType !== ScriptEventSource4.Server || event.sourceEntity || event.sourceBlock) return;
-      system14.run(() => {
+      system15.run(() => {
         try {
           const state = getState(), layout = getActiveLayout();
           if (event.id === "economy:bank_service_repair") {
             if (!state || !stateMatchesLayout(state) || !activeEngine?.getBankCommission()?.commissioned) throw Error("Repair requires the matching already-commissioned bank");
             requestBankProtection(state, true, layout);
           }
-          const dim = state ? world18.getDimension(state.dimension) : void 0;
-          console.warn(`[BANK_RUNTIME_AUDIT] ${JSON.stringify({ stateHash: state?.structureHash, layoutHash: layout.structureHash, stateMatches: state ? stateMatchesLayout(state) : false, rawCommissioned: world18.getDynamicProperty("bedrock_econ:commissioned"), rawMaintenance: world18.getDynamicProperty("bedrock_econ:maintenance_mode"), effectiveMaintenance: isMaintenance(), coreCommission: activeEngine?.getBankCommission(), protectionReady: state ? bankProtectionReady(state, layout) : false, storageReady: state ? storageReady(state, layout.storagePairs) : false, storageRegistry: world18.getDynamicProperty("bedrock_econ:bank_storage_registry") !== void 0, tellers: dim?.getEntities({ type: "economy:teller", tags: ["economy:bank"] }).map((e) => ({ location: e.location, authorized: isTeller(e) })), players: world18.getAllPlayers().map((p) => ({ operator: isOperator(p), location: p.location, canMutate: canMutate(p), canUseTeller: canUseTeller(p) })), screens: world18.primitiveShapesManager.getShapes().map((s) => ({ location: s.location, visibleTo: s.visibleTo.length, defaultVisibleToAll: s.defaultVisibleToAll, color: s.color })) })}`);
+          const dim = state ? world21.getDimension(state.dimension) : void 0;
+          console.warn(`[BANK_RUNTIME_AUDIT] ${JSON.stringify({ stateHash: state?.structureHash, layoutHash: layout.structureHash, stateMatches: state ? stateMatchesLayout(state) : false, rawCommissioned: world21.getDynamicProperty("bedrock_econ:commissioned"), rawMaintenance: world21.getDynamicProperty("bedrock_econ:maintenance_mode"), effectiveMaintenance: isMaintenance(), coreCommission: activeEngine?.getBankCommission(), protectionReady: state ? bankProtectionReady(state, layout) : false, storageReady: state ? storageReady(state, layout.storagePairs) : false, storageRegistry: world21.getDynamicProperty("bedrock_econ:bank_storage_registry") !== void 0, tellers: dim?.getEntities({ type: "economy:teller", tags: ["economy:bank"] }).map((e) => ({ location: e.location, authorized: isTeller(e) })), players: gameplayPlayers().map((p) => ({ operator: isOperator(p), location: p.location, canMutate: canMutate(p), canUseTeller: canUseTeller(p) })), screens: world21.primitiveShapesManager.getShapes().map((s) => ({ location: s.location, visibleTo: s.visibleTo.length, defaultVisibleToAll: s.defaultVisibleToAll, color: s.color })) })}`);
         } catch (error) {
           console.warn(`[BANK_RUNTIME_AUDIT] ${String(error)}`);
         }
       });
     });
-    system14.afterEvents.scriptEventReceive.subscribe((event) => {
+    system15.afterEvents.scriptEventReceive.subscribe((event) => {
       if (event.id !== "economy:bank_presentation_upgrade" || event.sourceType !== ScriptEventSource4.Server || event.sourceEntity || event.sourceBlock) return;
-      system14.run(() => {
+      system15.run(() => {
         try {
           const state = getState(), layout = getActiveLayout();
           if (!state || !layout.structureHash) throw Error("Bank registration missing");
-          const next = updateBankPresentation(state, layout.structureHash, world18.getDimension(state.dimension));
+          const next = updateBankPresentation(state, layout.structureHash, world21.getDimension(state.dimension));
           refreshDisplays();
           requestBankProtection(next, false, layout);
           console.warn(`[BANK_PRESENTATION] ${JSON.stringify({ status: "PASS", origin: next.origin, customerChairWorldZ: next.origin.z + 17, structureHash: next.structureHash })}`);
@@ -19106,13 +19991,13 @@ function createBankRuntime(customLayout) {
         }
       });
     });
-    system14.runInterval(() => {
+    system15.runInterval(() => {
       try {
         const state = getState();
         if (!state || getActiveLayout().layoutVersion !== 2) return;
         const landing = { x: state.origin.x + 16.5, y: state.origin.y + 2, z: state.origin.z + 15.5 };
-        const dim = world18.getDimension(state.dimension);
-        for (const player of world18.getAllPlayers()) {
+        const dim = world21.getDimension(state.dimension);
+        for (const player of gameplayPlayers()) {
           if (isOperator(player) || player.dimension.id !== state.dimension) continue;
           const p = player.location;
           if (p.x < state.bounds.min.x || p.x > state.bounds.max.x + 1 || p.z < state.bounds.min.z || p.z > state.bounds.max.z + 1) continue;
@@ -19127,7 +20012,7 @@ function createBankRuntime(customLayout) {
               player.sendMessage("\xA7eBank counter and staff areas are restricted. Please remain in the lobby.");
             }
           } else {
-            world18.setDynamicProperty("bedrock_econ:maintenance_mode", true);
+            world21.setDynamicProperty("bedrock_econ:maintenance_mode", true);
           }
         }
       } catch (error) {
@@ -19135,7 +20020,7 @@ function createBankRuntime(customLayout) {
       }
     }, 1);
     if (reconciliationIntervalId === void 0) {
-      reconciliationIntervalId = system14.runInterval(() => {
+      reconciliationIntervalId = system15.runInterval(() => {
         try {
           reconcileEntitiesAndDisplays();
           const state = getState();
@@ -19144,7 +20029,7 @@ function createBankRuntime(customLayout) {
         }
       }, 600);
     }
-    world18.beforeEvents.playerBreakBlock.subscribe((event) => {
+    world21.beforeEvents.playerBreakBlock.subscribe((event) => {
       if (isOperator(event.player)) return;
       let state;
       try {
@@ -19173,7 +20058,7 @@ function createBankRuntime(customLayout) {
       }
       if (reg?.units.some((u) => [u.a, u.b].some((p) => p.x + state.origin.x === x && p.y + state.origin.y === y && p.z + state.origin.z === z))) {
         event.cancel = true;
-        system14.run(() => showScreenNotice(event.player, "\xA7cYou cannot destroy blocks in Central Bank.\xA7r"));
+        system15.run(() => showScreenNotice(event.player, "\xA7cYou cannot destroy blocks in Central Bank.\xA7r"));
         return;
       }
       if (x >= state.bounds.min.x && x <= state.bounds.max.x && y >= state.bounds.min.y && y <= state.bounds.max.y && z >= state.bounds.min.z && z <= state.bounds.max.z) {
@@ -19185,10 +20070,10 @@ function createBankRuntime(customLayout) {
           }
         }
         event.cancel = true;
-        system14.run(() => showScreenNotice(event.player, "\xA7cYou cannot destroy blocks in Central Bank.\xA7r"));
+        system15.run(() => showScreenNotice(event.player, "\xA7cYou cannot destroy blocks in Central Bank.\xA7r"));
       }
     });
-    world18.beforeEvents.playerPlaceBlock.subscribe((event) => {
+    world21.beforeEvents.playerPlaceBlock.subscribe((event) => {
       if (isOperator(event.player)) return;
       let state;
       try {
@@ -19225,7 +20110,7 @@ function createBankRuntime(customLayout) {
       if ((inside(origin) || inside(target2)) && /hopper|piston|chest|barrel/.test(event.permutationToPlace.type.id)) event.cancel = true;
       if (getActiveLayout().layoutVersion === 2 && /hopper|piston|rail/.test(event.permutationToPlace.type.id) && target2.x >= state.bounds.min.x - 12 && target2.x <= state.bounds.max.x + 12 && target2.z >= state.bounds.min.z - 12 && target2.z <= state.bounds.max.z + 12 && target2.y >= state.bounds.min.y - 12 && target2.y <= state.bounds.max.y + 12) event.cancel = true;
     });
-    world18.beforeEvents.explosion.subscribe((event) => {
+    world21.beforeEvents.explosion.subscribe((event) => {
       let state;
       try {
         state = getState();
@@ -19266,7 +20151,7 @@ function createBankRuntime(customLayout) {
       if (isDestructiveItem(typeId) || isExtractionHazard(typeId)) return true;
       return false;
     };
-    world18.beforeEvents.playerInteractWithBlock.subscribe((event) => {
+    world21.beforeEvents.playerInteractWithBlock.subscribe((event) => {
       let state;
       try {
         state = getState();
@@ -19321,7 +20206,8 @@ function createBankRuntime(customLayout) {
           }
           const stall2 = stallAt(event.block);
           const term2 = isTerminal(event.block);
-          if (stall2 || term2) {
+          const tellerWindow = tellerWindowAt(event.block, event.player, event.itemStack);
+          if (stall2 || term2 || tellerWindow) {
             event.cancel = true;
             return;
           }
@@ -19344,7 +20230,7 @@ function createBankRuntime(customLayout) {
         event.cancel = true;
       }
     });
-    world18.beforeEvents.playerInteractWithEntity.subscribe((event) => {
+    world21.beforeEvents.playerInteractWithEntity.subscribe((event) => {
       try {
         const state2 = getState();
         if (state2 && ["minecraft:hopper_minecart", "economy:display_extractor"].includes(event.target.typeId) && event.target.dimension.id === state2.dimension && isInsideBank(event.target.location, state2, true)) {
@@ -19381,7 +20267,7 @@ function createBankRuntime(customLayout) {
         event.cancel = true;
       }
     });
-    world18.beforeEvents.entityHurt.subscribe((event) => {
+    world21.beforeEvents.entityHurt.subscribe((event) => {
       let state;
       try {
         state = getState();
@@ -19402,7 +20288,7 @@ function createBankRuntime(customLayout) {
         }
       }
     });
-    const beforeEventsObj = world18.beforeEvents;
+    const beforeEventsObj = world21.beforeEvents;
     if (beforeEventsObj.itemUse) {
       beforeEventsObj.itemUse.subscribe((event) => {
         try {
@@ -19435,6 +20321,7 @@ function createBankRuntime(customLayout) {
     stallAt,
     isTerminal,
     isTeller,
+    tellerWindowAt,
     cardAllowed,
     previewPlacement,
     place,
@@ -19448,6 +20335,43 @@ function createBankRuntime(customLayout) {
 }
 
 // source/server-addons/economy/src/runtime/platform.ts
+function runRestockCycle(deps) {
+  const { bank, services, engine, restock, shelfDisplays, listingShelves } = deps;
+  let cursor = deps.cursor;
+  if (bank.isMaintenance() || !services.gateway.ready) return cursor;
+  const now2 = deps.now ?? Date.now;
+  const logError = deps.onError ?? ((scope, error) => console.warn(`${scope} ${String(error)}`));
+  try {
+    restock.recordCompletedSales(now2());
+    const templates = restock.observeTemplates();
+    const checks = Math.min(4, templates.length);
+    for (let n = 0; n < checks; n++) {
+      const template = templates[cursor++ % templates.length];
+      const stockLot = engine.getLedger().lots.get(template.currentLotId);
+      if (shelfDisplays.isMoving(template.stallId) || !template.enabled || template.status !== "READY" || !stockLot || stockLot.catalog && stockLot.catalog.stock.length >= 16 || !restock.shortlistedBuffers().hasStoredFor(template.owner, template.stallId)) {
+        continue;
+      }
+      try {
+        if (listingShelves) {
+          void listingShelves.withStockReady(
+            template.stallId,
+            () => {
+              if (bank.isMaintenance() || !services.gateway.ready) throw Error("Restock paused");
+            },
+            () => restock.refill(template.id, now2())
+          ).catch((error) => logError("[Restock shelf]", error));
+        } else {
+          restock.refill(template.id, now2());
+        }
+      } catch (error) {
+        logError(`[Restock ${template.id}]`, error);
+      }
+    }
+  } catch (error) {
+    logError("[Restock]", error);
+  }
+  return cursor;
+}
 function createPlatform() {
   const storage = new WorldStoragePort();
   const bank = createBankRuntime();
@@ -19492,7 +20416,7 @@ function createPlatform() {
     }
   });
   let shelfTickBusy = false;
-  system15.runInterval(() => {
+  system16.runInterval(() => {
     if (shelfTickBusy || platform?.isNativeShelfDisplayQualified?.() !== true || platform?.isNativeCatalogQualified?.() !== true || bank.isMaintenance() || !services.gateway.ready) return;
     shelfTickBusy = true;
     void (async () => {
@@ -19500,7 +20424,7 @@ function createPlatform() {
         const state = bank.getState();
         if (!state) return;
         const linked = new Set(storefrontBindings(state).map((binding) => binding.stallId));
-        const players = world19.getAllPlayers();
+        const players = gameplayPlayers();
         for (const stall of engine.getLedger().stalls.values()) {
           if (stall.status !== "ACTIVE" || !linked.has(stall.stallId) || !players.some((player) => player.isValid && player.dimension.id === stall.location.dimension && Math.hypot(player.location.x - stall.location.x, player.location.z - stall.location.z) < 32)) continue;
           try {
@@ -19516,9 +20440,9 @@ function createPlatform() {
   }, 20);
   bank.setEngine(engine);
   bank.installProtection();
-  system15.runInterval(() => engine.collectStorageGarbage(), 20);
+  system16.runInterval(() => engine.collectStorageGarbage(), 20);
   let priorStallCount = -1, nextStallRecovery = 0;
-  system15.runInterval(() => {
+  system16.runInterval(() => {
     if (bank.isMaintenance() || !services.gateway.ready) return;
     const stallCount = engine.getLedger().stalls.size;
     if (priorStallCount !== stallCount || platform?.stallSelection?.recoveryPending && Date.now() >= nextStallRecovery) {
@@ -19533,26 +20457,8 @@ function createPlatform() {
     }
   }, 100);
   let restockCursor = 0;
-  system15.runInterval(() => {
-    if (bank.isMaintenance() || !services.gateway.ready) return;
-    try {
-      restock.recordCompletedSales(Date.now());
-      const templates = restock.templates();
-      for (let n = 0; n < Math.min(4, templates.length); n++) {
-        const template = templates[restockCursor++ % templates.length], stockLot = engine.getLedger().lots.get(template.currentLotId);
-        if (shelfDisplays.isMoving(template.stallId) || !template.enabled || template.status !== "READY" || !stockLot || stockLot.catalog && stockLot.catalog.stock.length >= 16 || !restock.buffers().some((buffer) => buffer.stallId === template.stallId && buffer.owner === template.owner && buffer.status === "STORED" && buffer.count > 0)) continue;
-        try {
-          if (platform.listingShelves) void platform.listingShelves.withStockReady(template.stallId, () => {
-            if (bank.isMaintenance() || !services.gateway.ready) throw Error("Restock paused");
-          }, () => restock.refill(template.id, Date.now())).catch((error) => console.warn(`[Restock shelf] ${String(error)}`));
-          else restock.refill(template.id, Date.now());
-        } catch (error) {
-          console.warn(`[Restock ${template.id}] ${String(error)}`);
-        }
-      }
-    } catch (error) {
-      console.warn(`[Restock] ${String(error)}`);
-    }
+  system16.runInterval(() => {
+    restockCursor = runRestockCycle({ bank, services, engine, restock, shelfDisplays, listingShelves: platform?.listingShelves, cursor: restockCursor });
   }, 20);
   function generateUUID() {
     return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
@@ -19562,14 +20468,15 @@ function createPlatform() {
     });
   }
   function account2(player) {
+    if (isMapSurveyor(player)) throw Error("The map surveyor has no player account");
     const playerProp = player.getDynamicProperty("bedrock_econ:account_id");
-    const worldProp = world19.getDynamicProperty(`bedrock_econ:player_binding:${player.id}`);
+    const worldProp = world22.getDynamicProperty(`bedrock_econ:player_binding:${player.id}`);
     if (playerProp && worldProp && playerProp !== worldProp) {
       throw new Error(`Identity conflict: player DP (${playerProp}) != world binding (${worldProp}) for player ${player.id}`);
     }
     let accountId = playerProp || worldProp;
     if (accountId) {
-      const boundPlayerId = world19.getDynamicProperty(`bedrock_econ:account_binding:${accountId}`);
+      const boundPlayerId = world22.getDynamicProperty(`bedrock_econ:account_binding:${accountId}`);
       if (boundPlayerId && boundPlayerId !== player.id) {
         throw new Error(`Conflicting cloned account binding: account ${accountId} is bound to player ${boundPlayerId}, not ${player.id}`);
       }
@@ -19580,11 +20487,11 @@ function createPlatform() {
       player.setDynamicProperty("bedrock_econ:account_id", accountId);
     }
     if (worldProp !== accountId) {
-      world19.setDynamicProperty(`bedrock_econ:player_binding:${player.id}`, accountId);
+      world22.setDynamicProperty(`bedrock_econ:player_binding:${player.id}`, accountId);
     }
-    const reverseBinding = world19.getDynamicProperty(`bedrock_econ:account_binding:${accountId}`);
+    const reverseBinding = world22.getDynamicProperty(`bedrock_econ:account_binding:${accountId}`);
     if (reverseBinding !== player.id) {
-      world19.setDynamicProperty(`bedrock_econ:account_binding:${accountId}`, player.id);
+      world22.setDynamicProperty(`bedrock_econ:account_binding:${accountId}`, player.id);
     }
     const acc = engine.getAccount(accountId);
     if (!acc) {
@@ -19621,7 +20528,7 @@ function createPlatform() {
       currentGeneration: diag.currentGeneration,
       shardCount: diag.shardCount,
       warnings: diag.warnings,
-      tick: system15.currentTick
+      tick: system16.currentTick
     });
   }
   function marketStorageStatus(accountId) {
@@ -19634,22 +20541,22 @@ function createPlatform() {
   }
   platform = { isNativeSelfServeQualified, isNativeArenaHeightMoveQualified, engine, inventory, account: account2, bank, status, isNativeHuntingCacheQualified, isNativeStaffReserveQualified, isNativePracticeQualified, isNativeShelfDisplayQualified, isNativeCatalogQualified, isNativeCompetitivePolicyQualified, services, requests, restock, shelfDisplays, listingShelves, canRelinkStorefront: (stall) => shelfDisplays.canRelink(stall), wealthContributionAdapter, marketStorageStatus, isNativeAuctionDeliveryQualified };
   platform.stallSelection = new StallSelection(platform);
-  system15.run(() => platform.stallSelection?.reconcile());
+  system16.run(() => platform.stallSelection?.reconcile());
   return platform;
 }
 
 // source/reviews/competitive-survival-2026-10-28/catalog_service.ts
-import { world as world20, ItemStack as ItemStack8, Potions as Potions2, system as system16 } from "@minecraft/server";
+import { world as world23, ItemStack as ItemStack9, Potions as Potions2, system as system17 } from "@minecraft/server";
 var assert2 = (condition, message) => {
   if (!condition) throw Error(message);
 };
 var CHECKPOINT = "qualification:competitive_catalog";
 function verifyStoppedCatalogOriginals(platform, receipt) {
-  const raw = world20.getDynamicProperty(CHECKPOINT);
+  const raw = world23.getDynamicProperty(CHECKPOINT);
   assert2(typeof raw === "string", "Stopped native catalog checkpoint missing");
   const checkpoint = JSON.parse(String(raw));
   assert2(checkpoint.version === 1 && checkpoint.items.length >= 6, "Stopped native catalog checkpoint malformed");
-  const witness = world20.getDimension(checkpoint.witness.dimension).getBlock(checkpoint.witness).getComponent("minecraft:inventory").container;
+  const witness = world23.getDimension(checkpoint.witness.dimension).getBlock(checkpoint.witness).getComponent("minecraft:inventory").container;
   assert2(checkpoint.items.every((row) => {
     const item2 = witness.getItem(row.slot);
     return item2 && displaySampleIdentity(item2) === row.identity;
@@ -19662,14 +20569,14 @@ function verifyStoppedCatalogOriginals(platform, receipt) {
 }
 
 // source/reviews/competitive-survival-2026-10-28/catalog_recovery_service.ts
-import { world as world21, ItemStack as ItemStack9 } from "@minecraft/server";
+import { world as world24, ItemStack as ItemStack10 } from "@minecraft/server";
 var CHECKPOINT2 = "qualification:competitive_catalog_recovery";
 function verifyStoppedCatalogRecovery(platform, receipt) {
-  const raw = world21.getDynamicProperty(CHECKPOINT2);
+  const raw = world24.getDynamicProperty(CHECKPOINT2);
   assert(typeof raw === "string", "Stopped catalog interruption checkpoint missing");
   const saved = JSON.parse(raw), state = platform.bank.getState();
   assert(saved.version === 1 && saved.cases.length === 2, "Stopped catalog interruption checkpoint malformed");
-  const witness = world21.getDimension(saved.witness.dimension).getBlock(saved.witness).getComponent("minecraft:inventory").container;
+  const witness = world24.getDimension(saved.witness.dimension).getBlock(saved.witness).getComponent("minecraft:inventory").container;
   assert(saved.items.every((row) => {
     const item2 = witness.getItem(row.slot);
     return item2 && displaySampleIdentity(item2) === row.identity;
@@ -19691,7 +20598,7 @@ function verifyStoppedCatalogRecovery(platform, receipt) {
 }
 
 // source/reviews/competitive-survival-2026-10-28/sample_sale_service.ts
-import { world as world22, ItemStack as ItemStack10 } from "@minecraft/server";
+import { world as world25, ItemStack as ItemStack11 } from "@minecraft/server";
 var CHECKPOINT3 = "qualification:competitive_193";
 var SCOPE = "sample_sale_193";
 function context(platform, owner, stallId) {
@@ -19703,57 +20610,27 @@ function arrowCount(container2) {
   return Array.from({ length: container2.size }, (_, slot) => container2.getItem(slot)).reduce((sum, item2) => sum + (item2?.typeId === "minecraft:arrow" ? item2.amount : 0), 0);
 }
 async function verifyStoppedNative193(platform, seller, receipt) {
-  const raw = world22.getDynamicProperty(CHECKPOINT3);
+  const raw = world25.getDynamicProperty(CHECKPOINT3);
   assert(typeof raw === "string", "Stopped 193-arrow checkpoint missing");
   const saved = JSON.parse(raw);
   assert(saved.version === 1 && platform.account(seller) === saved.owner, "Stopped sample requires its original authenticated owner");
   const state = platform.bank.getState(), store = new QualificationStorage(SCOPE), inventory = new MinecraftInventory(), escrow = new BankChestEscrow(store, () => state, BANK_LAYOUT.storagePairs, (account2) => inventory.deliveryTarget(account2)), engine = new EconomyEngine(store, escrow, inventory, { storageBackend: "cow" });
   assert(engine.initialize().ok, "Stopped 193-arrow financial root did not restore");
-  const restock = new AutomaticRestock(new FinancialGateway(engine), new NativeRestockCustody(escrow, inventory), () => true), ctx = context(platform, saved.owner, saved.stall), samples = new NativeShelfDisplays(store, escrow, () => ctx, () => true, (player) => platform.account(player)), witness = world22.getDimension(saved.witness.dimension).getBlock(saved.witness).getComponent("minecraft:inventory").container;
+  const restock = new AutomaticRestock(new FinancialGateway(engine), new NativeRestockCustody(escrow, inventory), () => true), ctx = context(platform, saved.owner, saved.stall), samples = new NativeShelfDisplays(store, escrow, () => ctx, () => true, (player) => platform.account(player)), witness = world25.getDimension(saved.witness.dimension).getBlock(saved.witness).getComponent("minecraft:inventory").container;
   assert(displaySampleIdentity(witness.getItem(saved.witness.slot)) === saved.identity && escrow.peek(engine.getLedger().lots.get(saved.lotId).escrowSlotKey)?.amount === 64 && restock.buffers().reduce((sum, row) => sum + row.count, 0) === 64 && samples.snapshot(saved.stall).samples.length === 1, "Stopped 193-arrow fixture lost original purchased/active/buffer/sample stock");
   assert(engine.getAccount(saved.buyer).coins === 30 && engine.getAccount(saved.owner).pendingCoins === 19 && engine.isSaleCompleted(saved.operationId) && !engine.claimRecoveryItem(saved.buyer, saved.recoveryId).ok && !restock.refill(saved.templateId, Date.now()), "Stopped 193-arrow fixture replayed money, goods or restock");
-  seller.teleport(ctx.slot.approach, { dimension: world22.getDimension(state.dimension) });
+  seller.teleport(ctx.slot.approach, { dimension: world25.getDimension(state.dimension) });
   await samples.returnAll(saved.stall, seller);
   const container2 = seller.getComponent("minecraft:inventory").container;
   assert(arrowCount(container2) === 1 && samples.snapshot(saved.stall).samples.length === 0, "Stopped loaded native shelf did not return exactly the original arrow");
   receipt.checks.native193ArrowStoppedConservation = true;
 }
 
-// source/reviews/competitive-survival-2026-10-28/cache_service.ts
-import { world as world23 } from "@minecraft/server";
-var assert3 = (value, message) => {
-  if (!value) throw Error(message);
-};
-var CHECKPOINT4 = "qualification:competitive_cache";
-function verifyStoppedNativeCaches(platform, receipt) {
-  const raw = world23.getDynamicProperty(CHECKPOINT4);
-  assert3(typeof raw === "string", "Stopped native cache checkpoint missing");
-  const checkpoint = JSON.parse(String(raw));
-  assert3(checkpoint.version === 1 && checkpoint.items.length === 24, "Stopped native cache checkpoint malformed");
-  const container2 = world23.getDimension(checkpoint.witness.dimension).getBlock(checkpoint.witness).getComponent("minecraft:inventory").container;
-  assert3(checkpoint.items.every((identity2, slot) => {
-    const item2 = container2.getItem(slot);
-    return item2 && displaySampleIdentity(item2) === identity2;
-  }), "Stopped native cache witness lost or changed original items");
-  const service = new WeeklyHuntingCaches(platform.services.gateway);
-  let deliveries = 0;
-  for (const [id2, status] of [[checkpoint.fullId, "DELIVERED"], [checkpoint.heldId, "HELD"]]) {
-    const record = service.record(id2);
-    assert3(record.status === status && record.recipient === checkpoint.recipient, "Stopped native cache entitlement changed");
-    assert3(service.claim(checkpoint.recipient, id2, { awardId: id2, recipient: record.recipient, revision: record.revision, catalog: record.catalog, manifest: record.deliveryManifest, hasCapacity: true, nativeQualified: true, deliver: () => {
-      deliveries++;
-      return "DELIVERED";
-    } }, Date.now()) === status, "Stopped cache claim changed delivery state");
-  }
-  assert3(deliveries === 0, "Stopped native cache replay minted another prize");
-  receipt.checks.nativeHuntingCacheRestartNoReplay = true;
-}
-
 // source/reviews/competitive-survival-2026-10-28/staff_service.ts
-import { world as world25, ItemStack as ItemStack11, PlayerPermissionLevel as PlayerPermissionLevel3 } from "@minecraft/server";
+import { world as world27, ItemStack as ItemStack12, PlayerPermissionLevel as PlayerPermissionLevel5 } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/staff_reserve_bank.ts
-import { world as world24, system as system17, BlockPermutation as BlockPermutation7 } from "@minecraft/server";
+import { world as world26, system as system18, BlockPermutation as BlockPermutation7 } from "@minecraft/server";
 
 // source/server-addons/economy/src/core/treasury_reserve.ts
 var MONITOR = "royal:staff_reserve_monitor";
@@ -19804,6 +20681,19 @@ var StaffTreasuryReserve = class {
       return config;
     });
   }
+  verifiedStock() {
+    const config = this.config();
+    if (!config) return { status: "UNCONFIGURED" };
+    try {
+      const port2 = this.resolve(config);
+      if (!port2 || port2.sourceId !== config.sourceId) return { status: "UNAVAILABLE" };
+      const { diamonds: diamonds2 } = port2.inspect();
+      if (!Number.isSafeInteger(diamonds2) || diamonds2 < 0 || diamonds2 > 27 * 64) return { status: "UNAVAILABLE" };
+      return { status: "VERIFIED", diamonds: diamonds2 };
+    } catch {
+      return { status: "UNAVAILABLE" };
+    }
+  }
   checkpoint(value, now2) {
     if (JSON.stringify(this.gateway.read(MONITOR)) === JSON.stringify(value)) return;
     const issuer = "staff_reserve_monitor";
@@ -19851,7 +20741,7 @@ var StaffTreasuryReserve = class {
       status: unavailable ? "HELD" : shortage ? "SHORTAGE" : deposited ? "REFILLED" : "READY",
       diamonds: deposited,
       freeCoins: free(),
-      ...notify ? { notice: `Staff Treasury reserve ${unavailable ? "is unavailable" : "has insufficient ordinary diamonds"}. Free reserve: ${free()} coins; target: 5000. Existing reward commitments remain protected.` } : {}
+      ...notify ? { notice: `Staff Treasury reserve ${unavailable ? "is unavailable" : "has insufficient ordinary diamonds"}. Free reserve: ${free()} coins; target: ${STAFF_REFILL_TARGET_COINS}. Existing reward commitments remain protected.` } : {}
     };
   }
 };
@@ -19924,7 +20814,7 @@ function inspectStaffReserveSite(platform, point, allowAir = false) {
   if (![point.x, point.y, point.z].every(Number.isSafeInteger) || point.x <= bank.bounds.min.x + 1 || point.x >= bank.bounds.max.x - 1 || point.z <= bank.bounds.min.z + 1 || point.z >= bank.bounds.max.z - 1 || point.y < bank.origin.y + 6 || point.y > bank.bounds.max.y - 2) throw Error("Choose a staff-area point inside the bank, with room above and on every side.");
   const registry = readColumnSetup(bank);
   if (registry.columns.some((c) => c.units.some((u) => [u.a, u.b].some((p) => Math.abs(p.x - point.x) <= 1 && Math.abs(p.y - point.y) <= 1 && Math.abs(p.z - point.z) <= 1)))) throw Error("The staff chest must be separate from every customer storage pair.");
-  const dimension = world24.getDimension(bank.dimension), block = dimension.getBlock(point);
+  const dimension = world26.getDimension(bank.dimension), block = dimension.getBlock(point);
   if (!block || block.typeId !== "minecraft:chest" && (!allowAir || block.typeId !== "minecraft:air")) throw Error("Choose an empty air cell or an empty ordinary single chest. No blocks are removed.");
   for (const delta of [{ x: -1, y: 0, z: 0 }, { x: 1, y: 0, z: 0 }, { x: 0, y: -1, z: 0 }, { x: 0, y: 1, z: 0 }, { x: 0, y: 0, z: -1 }, { x: 0, y: 0, z: 1 }]) {
     const neighbor = dimension.getBlock({ x: point.x + delta.x, y: point.y + delta.y, z: point.z + delta.z });
@@ -19956,18 +20846,18 @@ function createStaffReserveService(platform, gateway) {
 }
 
 // source/reviews/competitive-survival-2026-10-28/staff_service.ts
-var CHECKPOINT5 = "qualification:competitive_staff";
+var CHECKPOINT4 = "qualification:competitive_staff";
 var FAULT_SCOPE = "staff_reply_loss";
 var diamonds = (container2) => Array.from({ length: container2.size }, (_, slot) => container2.getItem(slot)?.amount ?? 0).reduce((sum, count2) => sum + count2, 0);
 function verifyStoppedStaffReserve(platform, receipt) {
-  const raw = world25.getDynamicProperty(CHECKPOINT5);
+  const raw = world27.getDynamicProperty(CHECKPOINT4);
   assert(typeof raw === "string", "Stopped staff checkpoint missing");
   const checkpoint = JSON.parse(raw);
   assert(checkpoint.version === 1 && checkpoint.faultOperations.length === 1, "Stopped staff checkpoint malformed");
   platform.isNativeStaffReserveQualified = () => true;
   const service = createStaffReserveService(platform, platform.services.gateway), site = inspectStaffReserveSite(platform, checkpoint.config);
   assert(JSON.stringify(service.config()) === JSON.stringify(checkpoint.config) && site.container && diamonds(site.container) === checkpoint.remaining, "Stopped native staff source/configuration changed");
-  const witness = world25.getDimension(checkpoint.witness.dimension).getBlock(checkpoint.witness).getComponent("minecraft:inventory").container;
+  const witness = world27.getDimension(checkpoint.witness.dimension).getBlock(checkpoint.witness).getComponent("minecraft:inventory").container;
   assert(displaySampleIdentity(witness.getItem(checkpoint.witness.slot)) === checkpoint.namedIdentity, "Stopped named diamond witness changed");
   assert(platform.engine.getLedger().reserveDiamonds === checkpoint.backing && (platform.engine.getLedger().publicHolds.get("royal:free")?.coins ?? 0) === checkpoint.freeCoins, "Stopped staff backing/commitments changed");
   const fault = new EconomyEngine(new QualificationStorage(FAULT_SCOPE), {}, {}, { storageBackend: "cow" });
@@ -19985,14 +20875,14 @@ function verifyStoppedStaffReserve(platform, receipt) {
 }
 
 // source/reviews/competitive-survival-2026-10-28/competitive_market_restore.ts
-system18.run(async () => {
+system19.run(async () => {
   const receipt = { probe: "competitive-integrated-v1", phase: "competitive_market_restore", status: "FAIL", checks: {}, errors: [], clientTested: false, fixtureOnly: true };
   let owner;
   try {
-    const dimension = world26.getDimension("minecraft:overworld");
-    await world26.tickingAreaManager.createTickingArea("competitive_market_restore", { dimension, from: { x: -32, y: 60, z: -32 }, to: { x: 79, y: 127, z: 79 } });
+    const dimension = world28.getDimension("minecraft:overworld");
+    await world28.tickingAreaManager.createTickingArea("competitive_market_restore", { dimension, from: { x: -32, y: 60, z: -32 }, to: { x: 79, y: 127, z: 79 } });
     await wait(3);
-    const raw = world26.getDynamicProperty("qualification:competitive_market_accounts");
+    const raw = world28.getDynamicProperty("qualification:competitive_market_accounts");
     assert(typeof raw === "string", "Stopped native market actor checkpoint missing");
     const accounts = JSON.parse(raw);
     configureBankLayout(BANK_LAYOUT);
@@ -20000,10 +20890,10 @@ system18.run(async () => {
     assert(bank && platform.engine.getBankCommission()?.commissioned, "Stopped native market commission missing");
     owner = gameTest.spawnSimulatedPlayer({ dimension, x: 16, y: 82, z: 18 }, "CompetitiveMarketRestoredOwner", GameMode.Creative);
     await wait(3);
-    assert(owner.playerPermissionLevel === PlayerPermissionLevel4.Operator, "Restored native operator permission missing");
+    assert(owner.playerPermissionLevel === PlayerPermissionLevel6.Operator, "Restored native operator permission missing");
     owner.setDynamicProperty("bedrock_econ:account_id", accounts.seller);
-    world26.setDynamicProperty(`bedrock_econ:player_binding:${owner.id}`, accounts.seller);
-    world26.setDynamicProperty(`bedrock_econ:account_binding:${accounts.seller}`, owner.id);
+    world28.setDynamicProperty(`bedrock_econ:player_binding:${owner.id}`, accounts.seller);
+    world28.setDynamicProperty(`bedrock_econ:account_binding:${accounts.seller}`, owner.id);
     assert(platform.account(owner) === accounts.seller, "Restored sample owner authentication failed");
     requestBankProtection(bank, false, BANK_LAYOUT);
     await wait(22);
@@ -20011,7 +20901,6 @@ system18.run(async () => {
     platform.bank.setMaintenance(owner, false);
     verifyStoppedCatalogOriginals(platform, receipt);
     verifyStoppedCatalogRecovery(platform, receipt);
-    verifyStoppedNativeCaches(platform, receipt);
     await verifyPlaceableCache(platform, receipt);
     verifyStoppedStaffReserve(platform, receipt);
     await verifyStoppedNative193(platform, owner, receipt);

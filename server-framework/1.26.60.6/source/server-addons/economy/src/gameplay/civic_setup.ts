@@ -32,7 +32,8 @@ export async function openCivicSetup(player:Player):Promise<void>{
 export async function registerExistingCivic(player:Player,fixedKind?:keyof typeof CIVIC_CATALOG,prefill?:{origin:CivicPoint;rotation:number}):Promise<void>{
  const dimension=player.dimension.id,allowed=()=>player.isValid&&player.playerPermissionLevel===PlayerPermissionLevel.Operator&&player.dimension.id===dimension;
  if(!allowed())return;
- const kinds=Object.keys(CIVIC_CATALOG) as Array<keyof typeof CIVIC_CATALOG>;
+ // The retired Bounty Board is registered only through its explicit recovery entry, never offered as a new structure.
+ const kinds=(Object.keys(CIVIC_CATALOG) as Array<keyof typeof CIVIC_CATALOG>).filter(kind=>kind!=='bounty');
  const dimensions=fixedKind?CIVIC_CATALOG[fixedKind].dimensions:undefined;
  const center=prefill&&dimensions?{x:prefill.origin.x+Math.floor((prefill.rotation%180?dimensions[2]:dimensions[0])/2),y:prefill.origin.y,z:prefill.origin.z+Math.floor((prefill.rotation%180?dimensions[0]:dimensions[2])/2)}:undefined;
  const form=new ModalFormData().title('Register placed civic structure');

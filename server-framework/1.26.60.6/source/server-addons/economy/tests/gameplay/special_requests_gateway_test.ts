@@ -2,7 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {ActionFormData,MessageFormData,ModalFormData} from './mock_minecraft.js';
 import {serviceUiFixture} from './service_fixture.js';
-import {SpecialRequests} from '../../src/core/special_requests_engine.js';
+import {SpecialRequestError,SpecialRequests} from '../../src/core/special_requests_engine.js';
+import {RequestCustodyError} from '../../src/runtime/request_custody.js';
 import {openSpecialRequestsMenu} from '../../src/gameplay/special_requests_ui.js';
 import {SessionManager} from '../../src/gameplay/validation.js';
 function fixture(){
@@ -120,4 +121,26 @@ test('four fenced expiry attempts leave room for a later poster on the next swee
  f.jobs.cancel=(_,id)=>{seen.push(id);if(id!=='request4')throw Error('fenced');jobs[4].status='EXPIRED';};
  f.jobs.expire(2);assert.deepEqual(seen,jobs.slice(0,4).map(j=>j.id));
  f.jobs.expire(3);assert.equal(seen[4],'request4');assert.equal(jobs[4].status,'EXPIRED');
+});
+
+test('SpecialRequestError and RequestCustodyError preserve existing messages and Error formatting while exposing typed codes',()=>{
+ const f=fixture();
+ f.services.enable(f.account,'REQUESTS',1,Date.now());
+ const job=f.jobs.post(f.account,{typeId:'minecraft:carrot',count:4},10,1,Date.now());
+
+ assert.throws(()=>f.jobs.get('request:missing:1'),(err:unknown)=>{
+  assert.ok(err instanceof SpecialRequestError);
+  assert.equal(err.code,'REQUEST_UNAVAILABLE');
+  assert.equal(String(err),'Error: Request unavailable or mismatched identity');
+  return true;
+ });
+ assert.throws(()=>f.jobs.collect(f.account,job.id,job.revision,Date.now()),(err:unknown)=>{
+  assert.ok(err instanceof SpecialRequestError);
+  assert.equal(err.code,'REQUEST_NOT_COLLECTIBLE');
+  assert.equal(String(err),'Error: Delivery changed or cannot be collected');
+  return true;
+ });
+ const custodyErr=new RequestCustodyError('INSUFFICIENT_ITEM_SPACE','Make room for the entire delivery before collecting. Nothing was moved.');
+ assert.equal(custodyErr.code,'INSUFFICIENT_ITEM_SPACE');
+ assert.equal(String(custodyErr),'Error: Make room for the entire delivery before collecting. Nothing was moved.');
 });

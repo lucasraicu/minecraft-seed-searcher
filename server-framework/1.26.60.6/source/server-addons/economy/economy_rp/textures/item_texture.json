@@ -16,6 +16,9 @@
     },
     "economy_hunting_cache": {
       "textures": "textures/items/hunting_cache"
+    },
+    "economy_rules_guide": {
+      "textures": "textures/items/book_written"
     }
   }
 }

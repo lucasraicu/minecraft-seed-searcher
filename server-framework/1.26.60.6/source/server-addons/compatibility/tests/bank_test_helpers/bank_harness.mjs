@@ -12,6 +12,7 @@ const VENDOR_DIR = path.resolve(__dirname, '../../vendor');
 const GRAVE_SCRIPT_PATH = path.join(VENDOR_DIR, 'grave/scripts/grave.js');
 const LANDCLAIM_DB_PATH = path.join(VENDOR_DIR, 'landclaim/scripts/database.js');
 const LANDCLAIM_BRIDGE_PATH = path.join(VENDOR_DIR, 'landclaim/scripts/bank-bridge.js');
+const LANDCLAIM_ARENA_COMBAT_PATH = path.join(VENDOR_DIR, 'landclaim/scripts/civic-arena-combat.js');
 
 export class MockEventSignal {
   constructor() {
@@ -464,6 +465,9 @@ export function createLandClaimBankModule({ world, system, customConfig = {} } =
     .replace(/import\s*\{[^}]*\}\s*from\s*["'][^"']+["'];?/g, '')
     .replace(/export\s+function\s+/g, 'function ');
 
+  const arenaCombatCode = fs.readFileSync(LANDCLAIM_ARENA_COMBAT_PATH, 'utf8')
+    .replace(/^export\s+(?=const\s|function\s)/gm, '');
+
   const context = vm.createContext({
     world: mockWorld,
     system: mockSystem,
@@ -485,6 +489,10 @@ export function createLandClaimBankModule({ world, system, customConfig = {} } =
     `
     (function() {
       ${dbCode}
+      const { CIVIC_ARENA_COMBAT_EVENT, handleCivicArenaCombatEvent } = (() => {
+        ${arenaCombatCode}
+        return { CIVIC_ARENA_COMBAT_EVENT, handleCivicArenaCombatEvent };
+      })();
       ${bridgeCode}
       installBankBridge();
       return {

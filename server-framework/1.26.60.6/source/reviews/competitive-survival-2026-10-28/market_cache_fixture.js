@@ -1,8 +1,14 @@
 // Disposable market capture only. Seeds a private, bounded team claim in the
 // real Land Claim DB. Only the ordinary pack can authorize a cache placement.
-import {system} from '@minecraft/server';
+import {system,world} from '@minecraft/server';
 import {ALL_DATA,getClaimAt,isStorageReady,saveAllData} from './database.js';
 import {allocateBaseId} from './team-bases.js';
+world.beforeEvents.playerInteractWithBlock.subscribe(event=>{
+ const {x,y,z}=event.block.location;
+ if((x!==166&&x!==172)||y!==81||z!==120||event.itemStack?.typeId!=='economy:hunting_cache')return;
+ const data=JSON.stringify({player:event.player.id,block:{x,y,z},face:event.blockFace,first:event.isFirstEvent,item:event.itemStack.typeId});
+ system.run(()=>system.sendScriptEvent('qualification:cache_tap_observed',data));
+});
 system.afterEvents.scriptEventReceive.subscribe(event=>{
  if(event.id!=='qualification:cache_plot'||event.sourceType!=='Server'||event.sourceEntity||event.sourceBlock||event.message.length>512)return;
  try{

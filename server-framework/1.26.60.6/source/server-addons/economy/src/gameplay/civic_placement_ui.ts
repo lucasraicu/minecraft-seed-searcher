@@ -6,12 +6,14 @@ import {ActionFormData,ModalFormData,MessageFormData} from '@minecraft/server-ui
 import type {EconomyPlatform} from './types.js';
 import {CIVIC_NAMES,civicPlacementZone,civicProfile,civicCenter,civicOriginFromCenter,civicPlacementFromGround,civicStandingOffset,type CivicPlacement,type PlaceableCivicKind} from '../runtime/civic_structures.js';
 import {placeCivicStructure,surveyCivicPlacement,placementOperation,settlePlacementRegistration} from '../runtime/civic_placement.js';
-import {waitForCivicRegistration} from '../runtime/civic_zones.js';
+import {waitForCivicRegistration,civicZones} from '../runtime/civic_zones.js';
 import {ARENA_PROFILE} from '../runtime/arena_profile.js';
 import {registerExistingCivic} from './civic_setup.js';
 import {openArenaSetup,persistArenaPlacement} from './arena_setup_ui.js';
 
-const kinds:PlaceableCivicKind[]=['arena','gazebo','nether_hub','map','bounty'];
+const placeable:PlaceableCivicKind[]=['arena','gazebo','nether_hub','map'];
+/** The retired Bounty Board appears only to finish registering an interrupted older placement; never to place one. */
+function bountyRecovery():boolean{try{const record=placementOperation('bounty');return !!record&&record.phase!=='REGISTERED'&&!civicZones().some(zone=>zone.kind==='bounty');}catch{return true;}}
 const integer=(value:unknown)=>{const text=String(value??'').trim();if(!/^-?\d+$/.test(text)||!Number.isSafeInteger(Number(text)))throw Error('Use whole-number center X/Z coordinates and base Y');return Number(text);};
 const arenaPlacement=(p:CivicPlacement)=>({version:1 as const,dimension:'minecraft:overworld',origin:p.origin,rotation:p.rotation,sourceSha256:ARENA_PROFILE.sourceSha256});
 
@@ -21,10 +23,12 @@ export async function openStructurePlacement(player:Player,platform:EconomyPlatf
  let selected:PlaceableCivicKind|undefined;
  try{
   const selector=new ActionFormData().title('Structure Placement').body('Choose the center X/Z and base Y for a saved structure, or register one you already loaded. Stand outside the proposed footprint.');
-  for(const kind of kinds)selector.button(CIVIC_NAMES[kind]);selector.button('Set Up Gazebo Host').button('Close');
+  const kinds=bountyRecovery()?[...placeable,'bounty' as const]:placeable;
+  for(const kind of kinds)selector.button(kind==='bounty'?'Bounty Board (retired)\nFinish an earlier registration':CIVIC_NAMES[kind]);selector.button('Set Up Gazebo Hosts\nLottery & Auctions and Bounties').button('Close');
   const choice=await selector.show(player);if(choice.canceled||!allowed())return;
   if(choice.selection===kinds.length){await openGazeboHostSetup(player,platform,undefined,true);return;}
   const kind=kinds[choice.selection??-1];if(!kind)return;selected=kind;
+  if(kind==='bounty'){const record=placementOperation('bounty');await registerExistingCivic(player,'bounty',record?.placement);return;}
   const record=placementOperation(kind),groundHint=kind==='arena'?'Ground / entrance Y is where players stand. On this flat world use Y=4; the reviewed arena origin is Y=1.':'Ground Y is the clear plane above the terrain. On this flat world use Y=4.';
   const savedCenter=record?civicCenter(record.placement):undefined;
   const modeForm=new ActionFormData().title(CIVIC_NAMES[kind]).body(groundHint+(savedCenter?`\n\nSaved center X/Z: ${savedCenter.x},${savedCenter.z}; base Y ${savedCenter.y}; ${record!.phase}. Use Register existing to recover; do not place it again.`:''))

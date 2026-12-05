@@ -1,10 +1,11 @@
+import { isMapSurveyor } from "./map-surveyor.js";
 /**
  * Progress engine: criteria, completion, revocation and completion listeners.
  *
  * An advancement is complete when every requirement group (Java's CNF
  * "requirements") has at least one completed criterion.
  */
-import { GameMode } from "@minecraft/server";
+import { GameMode, world } from "@minecraft/server";
 import { getAdvancement, isTabOpen, isTabEnabled } from "./registry.js";
 import { getRecord, recordOf } from "./store.js";
 import { getSetting } from "./settings.js";
@@ -37,6 +38,7 @@ export function onRevoke(fn) {
 
 /** Why the player can't make progress on `adv` right now, or undefined if they can. */
 export function blockedReason(player, adv) {
+  if (isMapSurveyor(player)) return "map surveyor";
   if (!isTabOpen(adv.tab, recordOf(player))) return isTabEnabled(adv.tab) ? `tab ${adv.tab} is locked for them (unlockedBy)` : `tab ${adv.tab} is switched off`;
   if (!getSetting("creativeProgress")) {
     try {
@@ -93,7 +95,7 @@ export function awardCriterion(player, advId, criterion) {
     log.warn(`awardCriterion: ${advId} has no criterion "${criterion}"`);
     return false;
   }
-  if (!player?.isValid) return false;
+  if (!player?.isValid || isMapSurveyor(player)) return false;
   const record = recordOf(player);
   if (record.isDone(advId) || record.hasCriterion(advId, criterion)) return false;
   if (!canProgress(player, adv)) return false;
@@ -105,10 +107,12 @@ export function awardCriterion(player, advId, criterion) {
 
 /** Quick check used by triggers to skip work for finished advancements. */
 export function isDone(player, advId) {
+  if (isMapSurveyor(player)) return false;
   return recordOf(player).isDone(advId);
 }
 
 export function hasCriterion(player, advId, criterion) {
+  if (isMapSurveyor(player)) return false;
   return recordOf(player).hasCriterion(advId, criterion);
 }
 
@@ -122,6 +126,7 @@ export function grant(target, advId, source = "api") {
   const adv = getAdvancement(advId);
   if (!adv) return false;
   const player = typeof target === "string" ? undefined : target;
+  if (isMapSurveyor(player) || (!player && world.getAllPlayers().some(p => p.id === target && isMapSurveyor(p)))) return false;
   const record = player ? recordOf(player) : getRecord(target);
   if (record.isDone(advId)) return false;
   for (const c of adv.criterionOrder) record.addCriterion(advId, c);

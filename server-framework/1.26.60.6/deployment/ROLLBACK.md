@@ -1,3 +1,5 @@
+> **Historical (Creative 1.26.52.3 → 1.26.60.6 promotion only).** For the Central Town 16-pack release use `CENTRAL_TOWN_UPGRADE_AND_ROLLBACK.md`.
+
 # Rollback to the preserved 1.26.52.3 Creative server
 
 The previous server is `minecraft-civic-creative-test-20261028`, root `/Users/lucasraicu/Downloads/minecraft-civic-creative-test-20261028`, clean-stopped with restart disabled. Its previous policy was `unless-stopped`. Its world files remain hash-identical to the verified pre-upgrade backup.

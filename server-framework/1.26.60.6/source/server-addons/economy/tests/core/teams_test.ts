@@ -212,3 +212,41 @@ it('a name match alone cannot move an old house into grace or authorize team own
  assert.deepEqual(teams.soloBaseIds('a'),[17]);
  assert.ok(teams.create('a','Oak','OAK',f.seq('a'),T,[17]).teamId);
 });
+
+describe('Optional team tags',()=>{
+ it('allows multiple distinct untagged teams while preserving name uniqueness, nonempty tag uniqueness, old tagged rows and normal authorization',()=>{
+  const f=fixture();
+  const taggedId=f.teams.create('a','Legacy','LEG',1,T).teamId;
+  const untagged1=f.teams.create('b','Alpha','',1,T).teamId;
+  const untagged2=f.teams.create('c','Bravo','   ',1,T).teamId;
+  assert.equal(f.teams.team(taggedId)!.tag,'LEG');
+  assert.equal(f.teams.team(untagged1)!.tag,'');
+  assert.equal(f.teams.team(untagged2)!.tag,'');
+  assert.equal(f.teams.list().length,3);
+  // Replay idempotency with equivalent blank/whitespace tag, and mismatch rejection for supplied tag.
+  assert.deepEqual(f.teams.create('b','Alpha','  ',1,T+1),{teamId:untagged1});
+  assert.throws(()=>f.teams.create('b','Alpha','ALP',1,T+1),/different arguments/);
+  // Case-insensitive name uniqueness and nonempty tag uniqueness still apply.
+  assert.throws(()=>f.teams.create('d','alpha','',f.seq('d'),T),/already used/);
+  assert.throws(()=>f.teams.create('d','Delta','leg',f.seq('d'),T),/already used/);
+  // Supplied invalid tags remain rejected.
+  assert.throws(()=>f.teams.create('d','Delta','TOOLONG',f.seq('d'),T),/Invalid/);
+  assert.throws(()=>f.teams.create('d','Delta','§cBAD',f.seq('d'),T),/Invalid/);
+  assert.throws(()=>f.teams.create('d','Delta','\n',f.seq('d'),T),/Invalid/);
+  // Normal membership and authorization continue on untagged teams.
+  f.teams.invite('b','d',f.seq('b'),T);
+  f.teams.join('d',untagged1,f.seq('d'),T);
+  assert.throws(()=>f.teams.invite('d','e',f.seq('d'),T),/officer/);
+  f.teams.setRole('b','d','OFFICER',f.teams.team(untagged1)!.revision,f.seq('b'),T);
+  f.teams.invite('d','e',f.seq('d'),T);
+  f.teams.join('e',untagged1,f.seq('e'),T);
+  // Cold restart reloads both tagged and untagged records cleanly.
+  const cold=new EconomyEngine(f.storage,f.escrow,f.inventory,{storageBackend:'cow'});
+  assert.equal(cold.initialize().ok,true);
+  const restored=new TeamService(new FinancialGateway(cold),()=>true);
+  assert.equal(restored.team(taggedId)!.tag,'LEG');
+  assert.equal(restored.team(untagged1)!.tag,'');
+  assert.equal(restored.team(untagged2)!.tag,'');
+  assert.equal(restored.list().length,3);
+ });
+});

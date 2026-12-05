@@ -15,7 +15,7 @@ export async function openStartGuide(player:Player,automatic=false):Promise<void
  try{
   while(player.isValid&&SessionManager.isCurrent(player,token)){
    const result=await showMenu(player,{area:'Central Town',screen:'Start here',exit:'close',
-    body:['Choose what you want to do first. Reopen with !help.\nShortcuts: !teams · !claims · !bounty · !profile · !crowns · !bank.'],buttons:routes});
+    body:['Choose what you want to do first. Reopen with !help or open the Rules Guide anytime with !rules.\nShortcuts: !rules · !teams · !claims · !bounty · !profile · !crowns · !bank.'],buttons:routes});
    if(!player.isValid||!SessionManager.isCurrent(player,token))return;
    if(result.kind==='busy'){player.sendMessage('Welcome to Central Town. Type !help for the starter guide.');return;}
    if(player.getDynamicProperty(seen)!==true)player.setDynamicProperty(seen,true);

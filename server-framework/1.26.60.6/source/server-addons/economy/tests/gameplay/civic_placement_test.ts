@@ -39,11 +39,18 @@ function fixture(kind:CivicPlacement['kind']='gazebo',rotation:CivicPlacement['r
  return {p,zone,props,blocks,context,player,dimension,get calls(){return calls;},set allowed(v:boolean){allowed=v;},set denyClaim(v:boolean){denyClaim=v;},set rejectRegistration(v:boolean){rejectRegistration=v;},set failPlace(v:boolean){failPlace=v;},set skipGeometry(v:boolean){skipGeometry=v;},set unloaded(v:boolean){unloaded=v;},set occupied(v:boolean){occupied=v;},set afterClaim(v:()=>void){afterClaim=v;},restore(){world.getDynamicProperty=saved.get;(world as any).setDynamicProperty=saved.set;(world as any).getDimension=saved.dimension;world.getAllPlayers=saved.players;(world as any).structureManager=saved.structures;}};
 }
 
-for(const kind of ['arena','gazebo','nether_hub','map','bounty'] as const)for(const rotation of [0,90,180,270] as const)test(`${kind} ${rotation}: confirmed placement uses native rotation and waits for correlated registration`,async()=>{
+// The retired Bounty Board monument is refused before any write; see gazebo_bounties_test.ts.
+for(const kind of ['arena','gazebo','nether_hub','map'] as const)for(const rotation of [0,90,180,270] as const)test(`${kind} ${rotation}: confirmed placement uses native rotation and waits for correlated registration`,async()=>{
  const f=fixture(kind,rotation);try{
   const result=await placeCivicStructure(f.p,f.context);assert.deepEqual(result,f.zone);assert.equal(f.calls,1);assert.equal(placementOperation(kind)?.phase,'REGISTERED');
   assert.deepEqual(JSON.parse(String(f.props.get(CIVIC_KEY))),[f.zone]);
   await assert.rejects(placeCivicStructure(f.p,f.context),/already registered/);assert.equal(f.calls,1);
+ }finally{f.restore();}
+});
+
+for(const rotation of [0,90,180,270] as const)test(`retired bounty ${rotation}: placement is refused before claim checks or native writes`,async()=>{
+ const f=fixture('bounty',rotation);try{
+  await assert.rejects(placeCivicStructure(f.p,f.context),/retired/);assert.equal(f.calls,0);assert.equal(placementOperation('bounty'),undefined);
  }finally{f.restore();}
 });
 

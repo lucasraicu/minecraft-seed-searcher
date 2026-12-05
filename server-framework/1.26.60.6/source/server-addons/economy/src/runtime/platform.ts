@@ -1,3 +1,5 @@
+import {gameplayPlayers} from './map_surveyor_identity.js';
+import { isMapSurveyor } from './map_surveyor_identity.js';
 import {StallSelection} from '../gameplay/stall_selection.js';
 import {isNativeSelfServeQualified,isNativeArenaHeightMoveQualified,COMPETITIVE_NATIVE_PROOF_SHA256,isNativeHuntingCacheQualified,isNativeStaffReserveQualified,isNativePracticeQualified,isNativeShelfDisplayQualified,isNativeCatalogQualified,isNativeCompetitivePolicyQualified} from './competitive_qualification.js';
 import { ListingGuardedInventory } from './listing_guarded_inventory.js';
@@ -51,6 +53,67 @@ export interface EconomyPlatform {
   canRelinkStorefront?(stallId:string):boolean;
 }
 
+export interface RestockIntervalDeps {
+  bank: Pick<BankRuntime, 'isMaintenance'>;
+  services: { gateway: Pick<FinancialGateway<ItemStack>, 'ready'> };
+  engine: EconomyEngine<ItemStack>;
+  restock: AutomaticRestock<ItemStack>;
+  shelfDisplays: Pick<NativeShelfDisplays, 'isMoving'>;
+  listingShelves?: Pick<ListingShelves, 'withStockReady'>;
+  cursor: number;
+  now?: () => number;
+  onError?: (scope: string, error: unknown) => void;
+}
+
+/** Evaluates up to four restock templates per tick using one read-only shortlisted
+ * buffer snapshot per stable observation; actual writes recheck authoritative state. */
+export function runRestockCycle(deps: RestockIntervalDeps): number {
+  const { bank, services, engine, restock, shelfDisplays, listingShelves } = deps;
+  let cursor = deps.cursor;
+  if (bank.isMaintenance() || !services.gateway.ready) return cursor;
+  const now = deps.now ?? Date.now;
+  const logError = deps.onError ?? ((scope: string, error: unknown) => console.warn(`${scope} ${String(error)}`));
+  try {
+    restock.recordCompletedSales(now());
+    const templates = restock.observeTemplates();
+    const checks = Math.min(4, templates.length);
+    for (let n = 0; n < checks; n++) {
+      const template = templates[cursor++ % templates.length];
+      const stockLot = engine.getLedger().lots.get(template.currentLotId);
+      if (
+        shelfDisplays.isMoving(template.stallId) ||
+        !template.enabled ||
+        template.status !== 'READY' ||
+        !stockLot ||
+        (stockLot.catalog && stockLot.catalog.stock.length >= 16) ||
+        !restock.shortlistedBuffers().hasStoredFor(template.owner, template.stallId)
+      ) {
+        continue;
+      }
+      try {
+        if (listingShelves) {
+          void listingShelves
+            .withStockReady(
+              template.stallId,
+              () => {
+                if (bank.isMaintenance() || !services.gateway.ready) throw Error('Restock paused');
+              },
+              () => restock.refill(template.id, now())
+            )
+            .catch((error) => logError('[Restock shelf]', error));
+        } else {
+          restock.refill(template.id, now());
+        }
+      } catch (error) {
+        logError(`[Restock ${template.id}]`, error);
+      }
+    }
+  } catch (error) {
+    logError('[Restock]', error);
+  }
+  return cursor;
+}
+
 export function createPlatform(): EconomyPlatform {
   const storage = new WorldStoragePort();
   const bank = createBankRuntime();
@@ -93,7 +156,7 @@ export function createPlatform(): EconomyPlatform {
     shelfTickBusy=true;
     void (async()=>{try{
       const state=bank.getState();if(!state)return;const linked=new Set(storefrontBindings(state).map(binding=>binding.stallId));
-      const players=world.getAllPlayers();
+      const players=gameplayPlayers();
       for(const stall of engine.getLedger().stalls.values()){
         if(stall.status!=='ACTIVE'||!linked.has(stall.stallId)||!players.some(player=>player.isValid&&player.dimension.id===stall.location.dimension&&Math.hypot(player.location.x-stall.location.x,player.location.z-stall.location.z)<32))continue;
         try{await listingShelves.refresh(stall.stallId);}catch(error){console.warn(`[Listing shelf ${stall.stallId}] ${String(error)}`);}
@@ -119,16 +182,7 @@ export function createPlatform(): EconomyPlatform {
 
   let restockCursor=0;
   system.runInterval(()=>{
-    if(bank.isMaintenance()||!services.gateway.ready)return;
-    try{
-      restock.recordCompletedSales(Date.now());
-      const templates=restock.templates();
-      for(let n=0;n<Math.min(4,templates.length);n++){
-        const template=templates[restockCursor++%templates.length],stockLot=engine.getLedger().lots.get(template.currentLotId);
-        if(shelfDisplays.isMoving(template.stallId)||!template.enabled||template.status!=='READY'||!stockLot||stockLot.catalog&&stockLot.catalog.stock.length>=16||!restock.buffers().some(buffer=>buffer.stallId===template.stallId&&buffer.owner===template.owner&&buffer.status==='STORED'&&buffer.count>0))continue;
-        try{if(platform.listingShelves)void platform.listingShelves.withStockReady(template.stallId,()=>{if(bank.isMaintenance()||!services.gateway.ready)throw Error('Restock paused');},()=>restock.refill(template.id,Date.now())).catch(error=>console.warn(`[Restock shelf] ${String(error)}`));else restock.refill(template.id,Date.now());}catch(error){console.warn(`[Restock ${template.id}] ${String(error)}`);}
-      }
-    }catch(error){console.warn(`[Restock] ${String(error)}`);}
+    restockCursor=runRestockCycle({bank,services,engine,restock,shelfDisplays,listingShelves:platform?.listingShelves,cursor:restockCursor});
   },20);
 
   function generateUUID(): string {
@@ -140,6 +194,7 @@ export function createPlatform(): EconomyPlatform {
   }
 
   function account(player: Player): string {
+    if(isMapSurveyor(player))throw Error('The map surveyor has no player account');
     const playerProp = player.getDynamicProperty('bedrock_econ:account_id') as string | undefined;
     const worldProp = world.getDynamicProperty(`bedrock_econ:player_binding:${player.id}`) as string | undefined;
 

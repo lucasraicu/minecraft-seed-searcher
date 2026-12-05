@@ -18,7 +18,7 @@ spec.loader.exec_module(runner)
 
 
 class LocalOnlyProcess:
-    """Route only the harness-owned BDS launch through a loopback-only namespace."""
+    """Route the harness-owned BDS through a dedicated network with no published ports."""
     def __init__(self, phase, network):
         self.network=network
         self.phase=phase
@@ -45,14 +45,26 @@ class LocalOnlyProcess:
 
 def phone_address(value):
     address=ipaddress.IPv4Address(value)
-    if not any(address in ipaddress.IPv4Network(net) for net in ('10.0.0.0/8','172.16.0.0/12','192.168.0.0/16')):
-        raise ValueError('Select a private IPv4 address assigned to the LAN interface')
-    return str(address)
+    if any(address in ipaddress.IPv4Network(net) for net in ('10.0.0.0/8','172.16.0.0/12','192.168.0.0/16')):
+        return str(address)
+    if address in ipaddress.IPv4Network('100.64.0.0/10'):
+        tailscale = shutil.which('tailscale') or shutil.which('/Applications/Tailscale.app/Contents/MacOS/Tailscale')
+        if not tailscale:
+            raise ValueError('Tailscale CLI is required to verify the local Tailscale IPv4 address')
+        try:
+            result = subprocess.run([tailscale, 'ip', '-4'], check=True, capture_output=True, text=True, timeout=5)
+        except (OSError, subprocess.SubprocessError) as error:
+            raise ValueError('Could not verify the local Tailscale IPv4 address') from error
+        if result.stdout.strip() == str(address):
+            return str(address)
+        raise ValueError('Phone address must match the local Tailscale IPv4 address')
+    raise ValueError('Select a private LAN IPv4 address or the local Tailscale IPv4 address')
 
 
 class PhoneProcess:
-    def __init__(self, address):
+    def __init__(self, address, port=19142):
         self.address=phone_address(address)
+        self.port=port
 
     def __getattr__(self,name):
         return getattr(subprocess,name)
@@ -64,11 +76,12 @@ class PhoneProcess:
             assert 'economy-harness-owner=economy-probe' in cmd
             cmd=cmd.copy()
             offset=cmd.index('--network=bridge')
-            cmd[offset:offset]=['-p',self.address+':19142:19132/udp','-p',self.address+':19142:19132/tcp']
+            mapping=f'{self.address}:{self.port}:19132'
+            cmd[offset:offset]=['-p',mapping+'/udp','-p',mapping+'/tcp']
         return subprocess.run(cmd,*args,**kwargs)
 
 
-def configure_phone(folder, gamertag, address, known_allowlist):
+def configure_phone(folder, gamertag, address, known_allowlist, port=19142):
     props=folder/'server.properties'
     text=props.read_text()
     required=['online-mode=true','server-port=19132','default-player-permission-level=operator']
@@ -80,7 +93,7 @@ def configure_phone(folder, gamertag, address, known_allowlist):
         raise ValueError('Expected exactly one previously authenticated account matching the tester')
     xuid=str(matches[0]['xuid'])
     settings={'white-list':'true','allow-list':'true',
-              'enable-lan-visibility':'false','server-udp-ports':phone_address(address)+':19142:19132'}
+              'enable-lan-visibility':'false','server-udp-ports':f'{phone_address(address)}:{port}:19132'}
     lines=[line for line in text.splitlines() if line.partition('=')[0] not in settings]
     props.write_text('\n'.join(lines+[k+'='+v for k,v in settings.items()])+'\n')
     (folder/'allowlist.json').write_text(json.dumps([{'name':matches[0]['name'],'xuid':xuid,'ignoresPlayerLimit':False}]))
@@ -94,7 +107,9 @@ def main():
     parser.add_argument('--capture-result',type=Path)
     parser.add_argument('--restore',type=Path)
     parser.add_argument('--execute',action='store_true')
-    parser.add_argument('--phone-lan',type=phone_address,metavar='PRIVATE_IPV4')
+    parser.add_argument('--phone-lan', type=phone_address, metavar='IPV4',
+                        help='Private LAN IPv4 or this host’s verified Tailscale IPv4 for phone capture')
+    parser.add_argument('--phone-port', type=int, metavar='PORT', help='Published phone port, defaults to 19142')
     parser.add_argument('--tester',metavar='GAMERTAG')
     parser.add_argument('--tester-allowlist',type=Path,help='Read the authenticated account ID from an existing local allowlist')
     args=parser.parse_args()
@@ -102,6 +117,9 @@ def main():
         parser.error('--phone-lan and --tester are used together for capture')
     if args.tester and not args.tester.strip():
         parser.error('Supply the signed-in tester gamertag')
+    if args.phone_port is not None and (not args.phone_lan or not 1024 <= args.phone_port <= 65535):
+        parser.error('--phone-port requires a phone capture and a port from 1024 to 65535')
+    phone_port=19142 if args.phone_port is None else args.phone_port
     args.phase='competitive_market_'+args.stage
     if not args.execute:
         runner.main(args)
@@ -116,7 +134,7 @@ def main():
         module=original(name,path)
         if name!='integrated_native_harness':
             return module
-        module.subprocess=PhoneProcess(args.phone_lan) if args.phone_lan else LocalOnlyProcess(args.stage,network)
+        module.subprocess=PhoneProcess(args.phone_lan,phone_port) if args.phone_lan else LocalOnlyProcess(args.stage,network)
         execute=module.run_bds_harness
         def run(folder,*values,**options):
             previous=module.setup_staging
@@ -124,7 +142,7 @@ def main():
                 previous(target,probe,bank)
                 props=target/'server.properties'
                 if args.phone_lan:
-                    configure_phone(target,args.tester.strip(),args.phone_lan,args.tester_allowlist)
+                    configure_phone(target,args.tester.strip(),args.phone_lan,args.tester_allowlist,phone_port)
                 elif args.stage=='capture':
                     content=props.read_text()
                     assert 'online-mode=true' in content
@@ -139,7 +157,10 @@ def main():
     if args.phone_lan:
         runner.main(args)
         return
-    subprocess.run(['docker','network','create','--internal','--label','purpose=disposable-cache-input',network],check=True,stdout=subprocess.DEVNULL)
+    network_options=['--internal'] if args.stage=='capture' else ['--driver','bridge']
+    # The exact stopped phone backup requires online authentication during BDS startup.
+    subprocess.run(['docker','network','create',*network_options,'--label','purpose=disposable-cache-input',network],
+                   check=True,stdout=subprocess.DEVNULL)
     try:
         runner.main(args)
     finally:

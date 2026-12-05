@@ -1069,7 +1069,7 @@ test('owner correct boundkey can original retrieval', async (t) => {
   });
 });
 
-test('empty player death retains graveentity protected state and receives key', async () => {
+test('empty player death retains grave protection without issuing a key', async () => {
   const { world, playerBreakBlockSignal, entityDieSignal, breakGrave } = createGraveModule();
   const dim = world.getDimension('minecraft:overworld');
 
@@ -1099,12 +1099,8 @@ test('empty player death retains graveentity protected state and receives key', 
   const block = dim.getBlock({ x: 100, y: 64, z: 200 });
   assert.equal(block.permutation.getState('block:destructible'), 1);
 
-  // 3. Player receives key in inventory
-  const receivedKey = player.inventory.getItem(0);
-  assert.ok(receivedKey, 'Player must receive key on death');
-  assert.equal(receivedKey.typeId, 'effect99:key');
-  assert.equal(receivedKey.getLore()[0], '§r§9Place of death: §c100, 64, 200');
-  assert.equal(receivedKey.getLore()[1], '§r§8minecraft:overworld');
+  // Item issuance is owned by Economy even if this is the player's first death.
+  assert.equal(player.inventory.getItem(0), undefined);
 
   // 4. Mining is cancelled for anyone (protected grave)
   const breakEvent = {
@@ -1115,14 +1111,16 @@ test('empty player death retains graveentity protected state and receives key', 
   await playerBreakBlockSignal.fire(breakEvent);
   assert.equal(breakEvent.cancel, true);
 
-  // 5. Owner can retrieve and remove empty grave with the key
+  // Seed the item Economy would deliver, then verify normal owner recovery.
+  const economyKey = new MockItemStack('effect99:key');
+  player.inventory.setItem(0, economyKey);
   player.selectedSlotIndex = 0;
   player.location={...block.location};
   await breakGrave(player, block);
   assert.equal(graveEntity.removed,true);
     assert.deepEqual(graveEntity.triggeredEvents,[]);
   assert.equal(block.typeId, 'minecraft:air');
-  assert.equal(player.inventory.getItem(0), receivedKey, 'Reusable key remains after retrieval');
+  assert.equal(player.inventory.getItem(0), economyKey, 'Owner retrieval retains the Economy-issued key');
 });
 
 test('worldInitialize and keepInventory registration handlers', async () => {
@@ -1150,6 +1148,7 @@ test('two deaths retain one reusable key that retrieves both graves, with duplic
   const { world, system, entityDieSignal, breakGrave } = createGraveModule();
   const dim = world.getDimension('minecraft:overworld');
   const owner = new MockEntity({ typeId: 'minecraft:player', id: 'two-deaths', name: 'Owner', dimension: dim, location: { x: 8, y: 64, z: 8 } });
+  owner.inventory.setItem(0, new MockItemStack('effect99:key'));
   owner.inventory.setItem(4, new MockItemStack('minecraft:diamond', 3));
   await entityDieSignal.fire({ deadEntity: owner });
   const first = dim.getBlock(owner.location);
@@ -1219,10 +1218,11 @@ test('legacy label remains visible across repeated updates while the owner is of
   assert.equal(grave.getDynamicProperty('owner_name'), undefined);
 });
 
-test('new death keys use the native non-droppable inventory lock and keep-on-death flag', async () => {
+test('death lore retains the verified protection of an existing key', async () => {
   const { world, entityDieSignal, breakGrave } = createGraveModule();
   const dim = world.getDimension('minecraft:overworld');
   const owner = new MockEntity({ typeId: 'minecraft:player', id: 'locked-owner', dimension: dim, location: { x: 3, y: 64, z: 3 } });
+  owner.inventory.setItem(0, new MockItemStack('effect99:key'));
   await entityDieSignal.fire({ deadEntity: owner });
   const key = owner.inventory.getItem(0);
   assert.equal(key.lockMode, 'inventory'); // inventory mode permits rearranging slots
@@ -1264,6 +1264,20 @@ test('a key in the offhand stays with the player through death without creating 
   assert.match(key.getLore()[0], /5, 64, 5/);
   const grave = dim.entities.find(e => e.typeId === 'entity:grave_inventory');
   assert.equal([...grave.inventory.slots.values()].some(i => i.typeId === 'effect99:key'), false);
+});
+
+test('the four access items stay with the player and remain absent from the grave', async () => {
+  const {world,entityDieSignal}=createGraveModule(),dim=world.getDimension('minecraft:overworld');
+  const owner=new MockEntity({typeId:'minecraft:player',id:'access-item-owner',dimension:dim,location:{x:8,y:64,z:8}});
+  const protectedIds=['economy:bank_card','ba:advancements_book','effect99:key','economy:rules_guide'];
+  const items=protectedIds.map(id=>new MockItemStack(id));
+  items.forEach((item,slot)=>owner.inventory.setItem(slot,item));
+  owner.inventory.setItem(4,new MockItemStack('minecraft:diamond',3));
+  await entityDieSignal.fire({deadEntity:owner});
+  assert.deepEqual([...owner.inventory.slots.values()].map(item=>item.typeId),protectedIds);
+  const grave=dim.entities.find(entity=>entity.typeId==='entity:grave_inventory');
+  assert.ok(grave);
+  assert.deepEqual([...grave.inventory.slots.values()].map(item=>item.typeId),['minecraft:diamond']);
 });
 
 test('bounty compasses stay outside grave custody so economy death cleanup can reach inventory and offhand',async ()=>{
@@ -1374,4 +1388,13 @@ test('a lava death cools nearby source and flowing lava and preserves ordinary b
   assert.equal(dim.getBlock({x:9,y:64,z:8}).typeId,'minecraft:magma');
   assert.equal(dim.getBlock({x:7,y:64,z:7}).typeId,'minecraft:stone');
   assert.ok(dim.entities.some(e=>e.typeId==='entity:grave_inventory'));
+});
+
+test('a player who disconnected in the same tick as spawning is skipped without reading the entity', async () => {
+  const { world } = createGraveModule();
+  const gone = new Proxy({}, { get: (_, key) => {
+    if (key === 'isValid') return false; if (key === 'then') return undefined;
+    throw new Error("InvalidEntityError: Failed to get property '" + String(key) + "'");
+  } });
+  for (const initialSpawn of [true, false]) await world.afterEvents.playerSpawn.fire({ player: gone, initialSpawn });
 });

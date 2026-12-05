@@ -8,13 +8,3 @@ Build from this directory using the reviewed go.mod and go.sum. Use an external 
     python3 run.py --help
 
 Runs 122–125 established a genuine network session and server teleport. Run 124 observed the single held item from the equipment update and sent the selected block use through PlayerAuthInput. Run 125 used the standalone InventoryTransaction. Neither produced the server's playerInteractWithBlock callback. The native placement and restore remain open. The next client comparison needs to capture the first real handheld use and the server event on a disposable world, including the selected item, face and target. Do not infer that an ordinary player will reproduce the headless result.
-
-### Final signed-in phone session
-
-Once the candidate market bundle, bank backup and native allowance are ready, supply the host's private LAN IPv4 address and the tester's signed-in gamertag to the capture command:
-
-```sh
-python3 run.py capture --seed-bank-backup "$BANK_BACKUP" --phone-lan "$LAN_IP" --tester "$TESTER_GAMERTAG" --tester-allowlist "$KNOWN_ALLOWLIST" --execute
-```
-
-Join the specified LAN address on port 19142 and type `!cachecheck`. Follow each tap prompt on the phone. The disposable server requires authentication, enables the tester allowlist and assigns member permissions to that authenticated account. The local allowlist supplies its Xbox account ID. The simulated market setup operator retains its required permissions. Its Docker port mappings are bound to the supplied local address. The fixture records the interaction and verifies consumption and chest contents. Restore from the resulting passing capture and paired backup using the same candidate. Omit `--execute` for the candidate preflight. Real connectivity and placement still require player acceptance.

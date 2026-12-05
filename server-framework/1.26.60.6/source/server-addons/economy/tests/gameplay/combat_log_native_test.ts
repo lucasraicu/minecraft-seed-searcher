@@ -66,3 +66,10 @@ test('verified exact protected-base departure bypasses death without erasing lif
 test('missing protected-base proof never authorizes reconnect execution',()=>{
  const f=fixture();try{f.leave();f.flush();f.reconnect();assert.equal(f.state.platform.engine.isAccountFenced('victim'),true);assert.equal(f.commands.some(c=>c.includes('"action":"EXECUTE"')),false);}finally{f.cleanup();}
 });
+test('an invalid player at spawn time registers nothing and schedules no reconnect',()=>{
+ const f=fixture();try{
+  const gone={id:'gone',typeId:'minecraft:player',isValid:false,get name():string{throw Error("Failed to get property 'name'");}};
+  assert.doesNotThrow(()=>f.after.playerSpawn.emit({player:gone,initialSpawn:true}));f.flush();
+  assert.equal(f.state.lastError,undefined);
+ }finally{f.cleanup();}
+});

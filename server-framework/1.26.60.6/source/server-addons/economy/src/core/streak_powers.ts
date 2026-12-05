@@ -1,3 +1,4 @@
+import {personalCycleTerms,type CombatTermsVersion} from './competitive_policy.js';
 /**
  * Central Bank & Player Economy - Streak Powers & Gladiator Ascension Logic
  *
@@ -162,7 +163,10 @@ export interface WildernessBountyKillContext {
   readonly activePlayerBountyOnKiller?: number;
   readonly timestamp: number;
   /** Recorded cycle promises, never inferred from the current server defaults. */
-  readonly cashTerms?: {readonly civicHunterCoins:25|50;readonly ascensionCoins:100|200;readonly funded:boolean};
+  readonly cashTerms?: {readonly funded:boolean}&(
+    {readonly termsVersion:CombatTermsVersion}|
+    {readonly civicHunterCoins:25|50;readonly ascensionCoins:100|200}
+  );
 }
 
 /**
@@ -634,6 +638,41 @@ export function processArenaMatch(
   });
 }
 
+export function streakKillRewards(newStreak: number): KillRewards | null {
+  if (newStreak >= ASCENSION_STREAK_THRESHOLD) return null;
+  if (newStreak >= STREAK_TIER_RAMPAGE_MIN) {
+    // Streak 5+: 2 absorption hearts (4 HP) for 30s + hunger refill
+    return Object.freeze({
+      speedGranted: false, // passive speed is already persistent at streak 5+
+      speedLevel: 0,
+      speedDurationSeconds: 0,
+      hungerRefilled: true,
+      saturationRefilled: true,
+      absorptionGranted: true,
+      absorptionHearts: TIER_5_KILL_ABSORPTION_HEARTS,
+      absorptionHp: TIER_5_KILL_ABSORPTION_HP,
+      absorptionDurationSeconds: TIER_5_KILL_ABSORPTION_DURATION_SECONDS,
+      absorptionRefreshOnly: true, // refreshes duration, does not stack infinitely
+    });
+  }
+  if (newStreak >= STREAK_TIER_WIND_TRAIL_MIN) {
+    // Streak 3-4: Speed I (5s) + hunger refill
+    return Object.freeze({
+      speedGranted: true,
+      speedLevel: TIER_3_KILL_SPEED_LEVEL,
+      speedDurationSeconds: TIER_3_KILL_SPEED_DURATION_SECONDS,
+      hungerRefilled: true,
+      saturationRefilled: true,
+      absorptionGranted: false,
+      absorptionHearts: 0,
+      absorptionHp: 0,
+      absorptionDurationSeconds: 0,
+      absorptionRefreshOnly: false,
+    });
+  }
+  return null;
+}
+
 /**
  * Processes an eligible wilderness bounty kill and performs state progression & Ascension logic.
  *
@@ -728,8 +767,12 @@ export function processWildernessBountyKill(
   const killerName = context.killerDisplayName.trim() || state.displayName.trim() || state.accountId;
 
   const killingSpreeAnnouncement = isKillingSpree ? formatKillingSpreeAnnouncement(killerName) : null;
-  const cash=context.cashTerms??{civicHunterCoins:50,ascensionCoins:200,funded:true};
-  if(!((cash.civicHunterCoins===25&&cash.ascensionCoins===100)||(cash.civicHunterCoins===50&&cash.ascensionCoins===200))||typeof cash.funded!=='boolean')throw new StreakPowersError('INVALID_INPUT','Invalid recorded cash terms');
+  const recorded=context.cashTerms;
+  const terms=!recorded?personalCycleTerms(1):'termsVersion' in recorded?personalCycleTerms(recorded.termsVersion):
+    ([1,2] as const).map(personalCycleTerms).find(term=>
+      term.civicHunterCoins===recorded.civicHunterCoins&&term.ascensionCoins===recorded.ascensionCoins);
+  if(!terms||(recorded&&typeof recorded.funded!=='boolean'))throw new StreakPowersError('INVALID_INPUT','Invalid recorded cash terms');
+  const cash={...terms,funded:recorded?.funded??true};
   const rampageAnnouncement = isRampage ? (context.cashTerms
     ? `§c[RAMPAGE] ${killerName} is on a 5-Kill Rampage!${cash.funded?` A ${cash.civicHunterCoins}-Coin Civic Bounty has been issued!`:' This cycle has no Treasury cash rewards.'}`
     : formatRampageAnnouncement(killerName)) : null;
@@ -745,39 +788,7 @@ export function processWildernessBountyKill(
     phoenixAvailable = true;
   }
 
-  // Derive immediate on-kill rewards
-  let killRewards: KillRewards | null = null;
-  if (!isAscension) {
-    if (newStreak >= STREAK_TIER_RAMPAGE_MIN) {
-      // Streak 5+: 2 absorption hearts (4 HP) for 30s + hunger refill
-      killRewards = Object.freeze({
-        speedGranted: false, // passive speed is already persistent at streak 5+
-        speedLevel: 0,
-        speedDurationSeconds: 0,
-        hungerRefilled: true,
-        saturationRefilled: true,
-        absorptionGranted: true,
-        absorptionHearts: TIER_5_KILL_ABSORPTION_HEARTS,
-        absorptionHp: TIER_5_KILL_ABSORPTION_HP,
-        absorptionDurationSeconds: TIER_5_KILL_ABSORPTION_DURATION_SECONDS,
-        absorptionRefreshOnly: true, // refreshes duration, does not stack infinitely
-      });
-    } else if (newStreak >= STREAK_TIER_WIND_TRAIL_MIN) {
-      // Streak 3-4: Speed I (5s) + hunger refill
-      killRewards = Object.freeze({
-        speedGranted: true,
-        speedLevel: TIER_3_KILL_SPEED_LEVEL,
-        speedDurationSeconds: TIER_3_KILL_SPEED_DURATION_SECONDS,
-        hungerRefilled: true,
-        saturationRefilled: true,
-        absorptionGranted: false,
-        absorptionHearts: 0,
-        absorptionHp: 0,
-        absorptionDurationSeconds: 0,
-        absorptionRefreshOnly: false,
-      });
-    }
-  }
+  const killRewards = streakKillRewards(newStreak);
 
   // Handle Ascension if 10th kill reached
   if (isAscension) {
@@ -797,7 +808,9 @@ export function processWildernessBountyKill(
     const treasuryJackpotCoins = cash.funded?cash.ascensionCoins:0;
     const totalCoinsAwarded = treasuryJackpotCoins + civicBountySwept + playerBountySwept; // 200 + civic + player
 
-    const globalAnnouncement = formatAscensionAnnouncement(killerName);
+    const globalAnnouncement = recorded
+      ? `§6[ASCENSION] ${killerName} reached Ascension! ${treasuryJackpotCoins>0?`Treasury prize: ${treasuryJackpotCoins} coins.`:'This cycle had no backed Treasury prize.'}`
+      : formatAscensionAnnouncement(killerName);
 
     const hallOfFameEntry: HallOfFameEntry = Object.freeze({
       inductionId: `hof_${state.accountId}_${context.timestamp}`,

@@ -1,6 +1,6 @@
 import {FinancialGateway,type FinancialDraft} from './financial_gateway.js';
 import type {KillRewards} from './streak_powers.js';
-export type CombatEffectPayload={id:string;kind:'COUNTER_HEAL';healHp:number;createdAt:number}|{id:string;kind:'KILL_REWARDS';rewards:KillRewards;createdAt:number}|{id:string;kind:'ADRENALINE';createdAt:number};
+export type CombatEffectPayload={id:string;kind:'COUNTER_HEAL';healHp:number;createdAt:number}|{id:string;kind:'KILL_REWARDS';rewards:KillRewards;createdAt:number;streak?:number}|{id:string;kind:'ADRENALINE';createdAt:number};
 export type CombatEffectRecord=CombatEffectPayload&{key:string;owner:string;lifeSequence:number;status:'PENDING'|'INTENT'|'APPLIED'|'HELD'|'EXPIRED';manifest?:string};
 export interface CombatEffectPlan {manifest:string;execute():'APPLIED'|'NO_EFFECT'|'AMBIGUOUS';}
 export interface CombatEffectPort {prepare(record:Readonly<CombatEffectRecord>,now:number):CombatEffectPlan|undefined;}
@@ -10,6 +10,7 @@ function validate(record:CombatEffectRecord):CombatEffectRecord {
  if(record.kind==='COUNTER_HEAL'){if(record.healHp!==6)throw Error('Invalid counterkill heal');}
  else if(record.kind==='KILL_REWARDS'){
   const rewards=record.rewards;if(!rewards)throw Error('Missing kill rewards');
+  if(record.streak!==undefined&&(!Number.isSafeInteger(record.streak)||record.streak<3||record.streak>9))throw Error('Invalid kill-reward streak');
   for(const key of ['speedLevel','speedDurationSeconds','absorptionHearts','absorptionHp','absorptionDurationSeconds'] as const)if(!Number.isFinite(rewards[key])||rewards[key]<0||rewards[key]>1200)throw Error('Invalid effect parameter');
   for(const key of ['speedGranted','hungerRefilled','saturationRefilled','absorptionGranted','absorptionRefreshOnly'] as const)if(typeof rewards[key]!=='boolean')throw Error('Invalid reward flag');
  }else if(record.kind!=='ADRENALINE')throw Error('Unknown combat effect');
@@ -43,7 +44,9 @@ export class CombatEffects {
   for(const record of this.records(owner).filter(record=>record.status==='PENDING').slice(0,4)){
    const life=this.gateway.read<{sequence:number;dead:boolean}>(`combat:life:${owner}`);if(!life)continue;
    const issuer=`combat_effect:${record.key}`,sequence=this.gateway.nextSequence(issuer);
-   if(life.dead||life.sequence!==record.lifeSequence||(record.kind==='ADRENALINE'&&now>=record.createdAt+5000)){
+   const staleKillReward=record.kind==='KILL_REWARDS'&&record.streak!==undefined&&
+    (this.gateway.read<{streak:{currentStreak:number}}>(`combat:profile:${owner}`)?.streak.currentStreak??0)<record.streak;
+   if(life.dead||life.sequence!==record.lifeSequence||staleKillReward||(record.kind==='ADRENALINE'&&now>=record.createdAt+5000)){
     this.gateway.transact({issuer,sequence,body:{expired:true},now},draft=>{const current=validate(draft.data<CombatEffectRecord>(record.key)!);if(current.status!=='PENDING')throw Error('Effect changed');current.status='EXPIRED';draft.state(current.key,current);return {expired:true};});continue;
    }
    const plan=this.port.prepare(record,now);if(!plan)continue;

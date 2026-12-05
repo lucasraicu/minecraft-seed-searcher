@@ -1,3 +1,4 @@
+import {isMapSurveyor,isGameplayPlayer} from './map-surveyor.js';
 import { installHudNoticeClient, showSharedHudNotice, clearSharedHudNotice } from './hud-notice-client.js';
 installHudNoticeClient('stalkers');
 import {
@@ -218,7 +219,7 @@ function pruneAmbientControllers() {
 		entity.remove()
 	}
 	if (keeper) return
-	const anchor = world.getPlayers().find((p) => p.isValid && p.dimension.id === dim.id)
+	const anchor = world.getPlayers().filter(isGameplayPlayer).find((p) => p.isValid && p.dimension.id === dim.id)
 	if (!anchor || !dim.isChunkLoaded(anchor.location)) return
 	dim.spawnEntity("pntmc:ambient_system", {
 		x: anchor.location.x,
@@ -230,7 +231,7 @@ function pruneAmbientControllers() {
 function capAmbientWatches() {
 	const MAX_NEAR_PLAYER = 2
 	const NEAR_RADIUS = 48
-	for (const player of world.getPlayers()) {
+	for (const player of world.getPlayers().filter(isGameplayPlayer)) {
 		if (!player.isValid) continue
 		let watches
 		watches = player.dimension.getEntities({
@@ -268,7 +269,7 @@ export function registerAmbientSys() {
 	}, CLEANUP_TICKS)
 	system.runInterval(() => {
 		if (getStalkerConfig().ambientWatchEnabled) return
-		for (const player of world.getPlayers()) {
+		for (const player of world.getPlayers().filter(isGameplayPlayer)) {
 			if (!player.isValid) continue
 			for (const watch of player.dimension.getEntities({ type: "pntmc:ambient_watch" })) {
 				if (watch.isValid && !watch.hasTag("pntmc_debug")) watch.triggerEvent("pntmc:despawn")
@@ -468,7 +469,7 @@ function scanBedsAround(loc, dim, radius) {
 function scanPlayersForBeds() {
 	scanKeysThisTick.clear()
 	scanGeneration++
-	const players = world.getPlayers().filter((p) => p.isValid)
+	const players = world.getPlayers().filter(isGameplayPlayer).filter((p) => p.isValid)
 	if (!players.length) return
 	scanPlayerIndex = scanPlayerIndex % players.length
 	const player = players[scanPlayerIndex++]
@@ -553,7 +554,7 @@ function watchBedHide(player, seat) {
 function tickBedHideSeats() {
 	const n = system.currentTick
 	const alive = new Set()
-	for (const player of world.getAllPlayers()) {
+	for (const player of world.getAllPlayers().filter(isGameplayPlayer)) {
 		if (!player.isValid) continue
 		alive.add(player.id)
 		const rec = bedHideRiders.get(player.id)
@@ -703,7 +704,7 @@ function finishUnderbedScare(player, seq) {
 	const dimId = seq.dimId
 	stopUnderbedSeq(player.id)
 	system.runTimeout(() => {
-		for (const p of world.getAllPlayers()) {
+		for (const p of world.getAllPlayers().filter(isGameplayPlayer)) {
 			if (p.id !== playerId || !p.isValid || p.dimension.id !== dimId) continue
 			p.kill()
 			return
@@ -850,8 +851,10 @@ function armUnderbed(player) {
 
 export function registerUnderBedStalker() {
 	world.afterEvents.playerSpawn.subscribe(({ player }) => {
+	if (!player?.isValid || isMapSurveyor(player)) return;
 		if (!(player instanceof Player)) return
 		system.run(() => {
+			if (!player.isValid) return
 			if (player.getDynamicProperty(DP_START_DAY) == null) {
 				player.setDynamicProperty(DP_START_DAY, world.getDay())
 			}
@@ -909,7 +912,7 @@ export function registerUnderBedStalker() {
 		const tod = world.getTimeOfDay()
 		const night = tod >= 12500 && tod < 23500
 		const day = world.getDay()
-		for (const player of world.getAllPlayers()) {
+		for (const player of world.getAllPlayers().filter(isGameplayPlayer)) {
 			if (!(player instanceof Player) || !player.isValid || !isOverworld(player.dimension)) continue
 			if (player.getDynamicProperty(DP_START_DAY) == null) {
 				player.setDynamicProperty(DP_START_DAY, day)
@@ -1010,7 +1013,7 @@ function dist3(a, b) {
 
 function nearbyPlayers(dim, loc, radius) {
 	const out = []
-	for (const p of world.getAllPlayers()) {
+	for (const p of world.getAllPlayers().filter(isGameplayPlayer)) {
 		if (!p.isValid || p.dimension.id !== dim.id) continue
 		if (dist3(p.location, loc) <= radius) out.push(p)
 	}
@@ -1157,7 +1160,7 @@ class EvilStalkerHunt {
 		this.nearSoundPlayed = false
 	}
 	primary() {
-		const p = world.getAllPlayers().find((x) => x.id === this.primaryId && x.isValid)
+		const p = world.getAllPlayers().filter(isGameplayPlayer).find((x) => x.id === this.primaryId && x.isValid)
 		return p ?? null
 	}
 	players() {
@@ -1467,7 +1470,7 @@ export function registerEvilStalker() {
 			if (!(tod >= 12500 && tod < 23500)) return
 		}
 		if (Math.random() * 100 >= cfg.evilStalkerChance) return
-		const plist = world.getAllPlayers().filter((p) => p.isValid && isOverworld(p.dimension))
+		const plist = world.getAllPlayers().filter(isGameplayPlayer).filter((p) => p.isValid && isOverworld(p.dimension))
 		if (!plist.length) return
 		const target = plist[Math.floor(Math.random() * plist.length)]
 		let tod = 0
@@ -1537,7 +1540,7 @@ function now() {
 }
 
 function players() {
-	return world.getAllPlayers()
+	return world.getAllPlayers().filter(isGameplayPlayer)
 }
 
 function targetOf(e, list) {
@@ -3303,7 +3306,7 @@ function despawnReloadLeftover(entity) {
 	reloadCleared.add(entity.id)
 	if (entity.typeId === "pntmc:only_head") entity.removeTag("pntmc_waterhead")
 	if (entity.typeId === "pntmc:evil_stalker") {
-		for (const player of world.getPlayers()) {
+		for (const player of world.getPlayers().filter(isGameplayPlayer)) {
 			if (!player.isValid) continue
 			player.removeEffect("slowness")
 			player.removeEffect("blindness")
@@ -3372,7 +3375,7 @@ function spawnDoorStalkerAt(dim, loc, yaw) {
 
 function getPlayerById(id) {
 	if (!id) return null
-	for (const p of world.getPlayers()) {
+	for (const p of world.getPlayers().filter(isGameplayPlayer)) {
 		if (p.id === id) return p
 	}
 	return null
@@ -3676,7 +3679,7 @@ function ensureTreeRetreatLoop() {
 
 function tickTreePeekAll() {
 	if (aliveStalkerIds.size === 0) return
-	const players = world.getPlayers().filter((p) => p.isValid)
+	const players = world.getPlayers().filter(isGameplayPlayer).filter((p) => p.isValid)
 	if (!players.length) return
 		const byDim = new Map()
 	for (const p of players) {
@@ -3833,7 +3836,7 @@ function ensureChickenLoop() {
 
 function forgetChicken(id) {
 	chickenIds.delete(id)
-	for (const player of world.getPlayers()) {
+	for (const player of world.getPlayers().filter(isGameplayPlayer)) {
 		if (player.getDynamicProperty(DP_CHICKEN) === id) player.setDynamicProperty(DP_CHICKEN, "")
 	}
 }
@@ -3911,7 +3914,7 @@ function tickChickens() {
 			entity.triggerEvent("pntmc:despawn")
 			continue
 		}
-		for (const player of world.getPlayers()) {
+		for (const player of world.getPlayers().filter(isGameplayPlayer)) {
 			if (player.getDynamicProperty(DP_CHICKEN) !== id) continue
 			const loc = entity.location
 			player.setDynamicProperty("pntmc:chicken_dim", entity.dimension.id)
@@ -3935,7 +3938,7 @@ function countPlayerEgg(ev) {
 	let src = ev.source
 	if (playerId && (!(src instanceof Player) || src.id !== playerId)) {
 		src = null
-		for (const player of world.getPlayers()) {
+		for (const player of world.getPlayers().filter(isGameplayPlayer)) {
 			if (player.id === playerId) src = player
 		}
 	}
@@ -3963,6 +3966,7 @@ export function registerChickenEgg() {
 		forgetChicken(ev.deadEntity.id)
 	})
 	world.afterEvents.playerSpawn.subscribe(({ player }) => {
+	if (!player?.isValid || isMapSurveyor(player)) return;
 		const id = player.getDynamicProperty(DP_CHICKEN)
 		if (typeof id !== "string" || !id) return
 		chickenIds.add(id)
@@ -4163,7 +4167,7 @@ function armHorrorNight(day) {
 }
 
 function spawnHorrorFromNight() {
-	const players = world.getPlayers().filter((p) => p.isValid && isPlayerAlive(p) && p.dimension.id === "minecraft:overworld")
+	const players = world.getPlayers().filter(isGameplayPlayer).filter((p) => p.isValid && isPlayerAlive(p) && p.dimension.id === "minecraft:overworld")
 	for (let i = players.length - 1; i > 0; i--) {
 		const j = Math.floor(Math.random() * (i + 1))
 		const swap = players[i]
@@ -4234,7 +4238,7 @@ function iceMemory(id) {
 function nearestIcePlayer(entity) {
 	let best = null
 	let bestD = Infinity
-	for (const player of world.getPlayers()) {
+	for (const player of world.getPlayers().filter(isGameplayPlayer)) {
 		if (!isPlayerAlive(player) || player.dimension.id !== entity.dimension.id) continue
 		const d = Math.hypot(player.location.x - entity.location.x, player.location.y - entity.location.y, player.location.z - entity.location.z)
 		if (d < bestD) {
@@ -4247,7 +4251,7 @@ function nearestIcePlayer(entity) {
 
 function playersNearIce(entity, radius, skipId) {
 	const list = []
-	for (const player of world.getPlayers()) {
+	for (const player of world.getPlayers().filter(isGameplayPlayer)) {
 		if (!isPlayerAlive(player) || player.id === skipId) continue
 		if (player.dimension.id !== entity.dimension.id) continue
 		const d = Math.hypot(player.location.x - entity.location.x, player.location.y - entity.location.y, player.location.z - entity.location.z)
@@ -4588,7 +4592,7 @@ function rollIceStalkers() {
 	try { tod = world.getTimeOfDay() } catch {}
 	let day = 0
 	try { day = world.getDay() } catch {}
-	for (const player of world.getPlayers()) {
+	for (const player of world.getPlayers().filter(isGameplayPlayer)) {
 		if (!isPlayerAlive(player) || !isOverworld(player.dimension)) continue
 		if (active.has(player.id)) continue
 		if (Math.random() * 100 >= cfg.iceStalkerChance) continue
@@ -4702,7 +4706,7 @@ function tickShadows() {
 			despawnShadow(entity)
 			continue
 		}
-		for (const player of world.getPlayers()) {
+		for (const player of world.getPlayers().filter(isGameplayPlayer)) {
 			if (!player.isValid || player.dimension.id !== dim.id) continue
 			const dist = Math.hypot(player.location.x - loc.x, player.location.y - loc.y, player.location.z - loc.z)
 			if (dist > TUNING.shadowNearBlocks) continue
@@ -4844,7 +4848,7 @@ function tickOnlyHeads() {
 		if (entity.getDynamicProperty("pntmc:burying")) continue
 		const ownerId = entity.getDynamicProperty("pntmc:only_owner")
 		let owner = null
-		for (const player of world.getPlayers()) {
+		for (const player of world.getPlayers().filter(isGameplayPlayer)) {
 			if (player.id === ownerId) owner = player
 		}
 		if (!isPlayerAlive(owner) || owner.dimension.id !== entity.dimension.id) {
@@ -5024,7 +5028,7 @@ function rollWaterHeads() {
 	try { tod = world.getTimeOfDay() } catch {}
 	let day = 0
 	try { day = world.getDay() } catch {}
-	for (const player of world.getPlayers()) {
+	for (const player of world.getPlayers().filter(isGameplayPlayer)) {
 		if (!isPlayerAlive(player) || player.getGameMode() === GameMode.spectator) continue
 		if (!isOverworld(player.dimension)) continue
 		if (now < (player.getDynamicProperty("pntmc:wh_until") ?? 0)) continue
@@ -5101,7 +5105,7 @@ function ensureBehindLookLoop() {
 			if (!e?.isValid || e.getProperty("pntmc:mode") !== "behind") continue
 			any = true
 			const height = stalkerHeightForIndex(0)
-			for (const p of world.getPlayers()) {
+			for (const p of world.getPlayers().filter(isGameplayPlayer)) {
 				if (!p.isValid || p.dimension !== e.dimension) continue
 				if (!isInPlayerView(p, e.location, height, 38, e.dimension)) continue
 				despawnStalker(e)
@@ -5459,7 +5463,7 @@ function tickChaseEntity(entity) {
 
 function tickStalkerEntities() {
 	if (aliveStalkerIds.size === 0) return
-	const players = world.getPlayers()
+	const players = world.getPlayers().filter(isGameplayPlayer)
 	if (!players.length) return
 		const playersByDim = new Map()
 	for (const player of players) {
@@ -5524,7 +5528,7 @@ function resetScheduler() {
 function tickScheduler() {
 	if (serverStartTick < 0) return
 	const now = nowTick()
-	const players = world.getPlayers().filter((p) => p.isValid && isOverworld(p.dimension))
+	const players = world.getPlayers().filter(isGameplayPlayer).filter((p) => p.isValid && isOverworld(p.dimension))
 	if (!players.length) return
 	if (getStalkerConfig().breakEventEnabled && now - lastBreakEventTick >= nextBreakTicks) {
 		queueGlobalEvent("break", () => playBreakEventToAll(players), players[0])
@@ -5826,7 +5830,7 @@ function hole2TryArm(player, row) {
 
 function tickHole2Players() {
 	const now = nowTick()
-	for (const player of world.getPlayers()) {
+	for (const player of world.getPlayers().filter(isGameplayPlayer)) {
 		const row = hole2Row(player.id)
 		const alive = isPlayerAlive(player) && player.getGameMode() !== GameMode.spectator
 		const over = !TUNING.holeStalker2Overworld || player.dimension.id === "minecraft:overworld"
@@ -6183,9 +6187,11 @@ world.afterEvents.entityDie.subscribe(
 	{ entityTypes: ["minecraft:player"] }
 )
 world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
+	if (!player?.isValid || isMapSurveyor(player)) return;
 	if (!initialSpawn) resetHud(player)
 })
 world.afterEvents.playerSpawn.subscribe(({ player }) => {
+	if (!player?.isValid || isMapSurveyor(player)) return;
 	if (player.getDynamicProperty("pntmc:initalspawn_twixxelstalkers") === true) return
 	player.setDynamicProperty("pntmc:initalspawn_twixxelstalkers", true)
 	system.runTimeout(() => {
@@ -6209,7 +6215,7 @@ export { tickCave, startTreeRetreat, tickTreePeekEntity, TUNING }
 // Pending evidence belongs to Stalkers. Economy receives a server event and
 // acknowledges the encounter only after the player's milestone is durable.
 system.runInterval(()=>{
-  for(const player of world.getAllPlayers()){
+  for(const player of world.getAllPlayers().filter(isGameplayPlayer)){
     try{
       const raw=player.getDynamicProperty("economy:stalker_eye_contact_pending");
       if(typeof raw==="string"&&raw.length<=1024)
@@ -6221,7 +6227,7 @@ system.afterEvents.scriptEventReceive.subscribe(event=>{
   if(event.id!=="economy:stalker_eye_contact_ack"||event.sourceType!=="Server"||event.sourceEntity||event.sourceBlock)return;
   try{
     const ack=JSON.parse(event.message);
-    const player=world.getAllPlayers().find(p=>p.id===ack.playerId);
+    const player=world.getAllPlayers().filter(isGameplayPlayer).find(p=>p.id===ack.playerId);
     const raw=player?.getDynamicProperty("economy:stalker_eye_contact_pending");
     if(typeof raw==="string"&&typeof ack.encounterId==="string"&&JSON.parse(raw).encounterId===ack.encounterId)
       player.setDynamicProperty("economy:stalker_eye_contact_pending",undefined);

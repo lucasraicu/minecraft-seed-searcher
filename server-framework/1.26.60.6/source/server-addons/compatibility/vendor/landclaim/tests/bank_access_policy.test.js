@@ -169,6 +169,8 @@ function createFullLandClaimEnvironment() {
     (function() {
       ${utilsCode}
       ${dbCode}
+      ${fs.readFileSync(path.join(SCRIPTS_DIR, 'civic-arena-combat.js'), 'utf8').replace(/^export /gm, '')}
+      ${fs.readFileSync(path.join(SCRIPTS_DIR, 'combat-policy.js'), 'utf8').replace(/^import .*;\r?$/gm, '').replace(/^export /gm, '')}
       ${bridgeCode}
       ${fs.readFileSync(path.join(SCRIPTS_DIR,'team-bases.js'),'utf8').replace(/^import .*;\r?$/gm,'').replace(/^export /gm,'')}
       ${hudClientPrelude()}

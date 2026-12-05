@@ -32,7 +32,7 @@ export interface OperatorAuditRecord {
   timestamp: number;
   operatorId: string;
   operatorName: string;
-  action: "RECONCILE_DISMISS" | "RECONCILE_RESOLVE" | "MILESTONE_AWARD" | "MILESTONE_RECONCILE_8" | "RECOVERY_APPROVE" | "RECOVERY_REJECT";
+  action: "RECONCILE_DISMISS" | "RECONCILE_RESOLVE" | "MILESTONE_AWARD" | "MILESTONE_RECONCILE_8" | "RECOVERY_APPROVE" | "RECOVERY_REJECT" | "PORTABLE_ITEM_REISSUE" | "STREAK_TEST";
   targetId: string;
   reason: string;
   status: "ATTEMPTED" | "COMMITTED" | "FAILED";

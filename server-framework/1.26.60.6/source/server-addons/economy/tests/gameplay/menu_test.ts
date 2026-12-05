@@ -1,7 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {ActionFormData,MessageFormData,FormCancelationReason} from '@minecraft/server-ui';
-import {buildMenu,buildConfirm,showMenu,showConfirm,menuTitle,orderButtons,paginate,plain,tone,truncate,buttonText,TITLE_MAX} from '../../src/gameplay/ui/menu.js';
+import {world} from './mock_minecraft.js';
+import {buildMenu,buildConfirm,showMenu,showConfirm,showProfileCard,showHero,showHeroConfirm,modalTitle,customUiEnabled,CUSTOM_UI_KEY,MARKER_PREFIX,FOOTER_TAG,FACT_TAG,STAT_TAG,BAR_TAG,ART_TAG,menuTitle,orderButtons,paginate,plain,tone,truncate,buttonText,TITLE_MAX,LABEL_MAX} from '../../src/gameplay/ui/menu.js';
 
 test('titles are "Area · Screen", plain, and fit a phone header',()=>{
  assert.equal(menuTitle('Gravestone','Recover'),'Gravestone · Recover');
@@ -117,4 +118,55 @@ test('full long titles and both confirmation labels remain readable in the body'
  const form=buildConfirm({area,screen:'Transfer',lines:['Review this transfer.'],confirmLabel:action,cancelLabel:cancel}) as any;
  for(const value of [area+' · Transfer',action,cancel])assert.ok(form.bodyText.includes(value));
  assert.ok((buildMenu({area,buttons:[]}).form as any).bodyText.includes(area));
+});
+
+test('confirmation labels reject duplicates, truncated collisions, empty and misleading wording',()=>{
+ assert.throws(()=>buildConfirm({area:'Bank',screen:'Confirm',lines:[],confirmLabel:'Cancel'}),/distinct|misleading/);
+ assert.throws(()=>buildConfirm({area:'Bank',screen:'Confirm',lines:[],confirmLabel:'cancel'}),/distinct|misleading/);
+ assert.throws(()=>buildConfirm({area:'Bank',screen:'Confirm',lines:[],confirmLabel:'Back',cancelLabel:'Back'}),/distinct/);
+ assert.throws(()=>buildConfirm({area:'Bank',screen:'Confirm',lines:[],confirmLabel:'   '}),/non-empty/);
+ assert.throws(()=>buildConfirm({area:'Bank',screen:'Confirm',lines:[],confirmLabel:'OK'}),/misleading/);
+ assert.throws(()=>buildConfirm({area:'Bank',screen:'Confirm',lines:[],confirmLabel:'Yes'}),/misleading/);
+ assert.throws(()=>buildConfirm({area:'Bank',screen:'Confirm',lines:[],confirmLabel:'Close'}),/misleading/);
+ const prefix='A'.repeat(LABEL_MAX);
+ assert.throws(()=>buildConfirm({area:'Bank',screen:'Confirm',lines:[],confirmLabel:`${prefix}1`,cancelLabel:`${prefix}2`}),/distinct/);
+});
+
+test('confirmation routing and old world switch state stay strictly stock and safe',async()=>{
+ const saved=world.getDynamicProperty(CUSTOM_UI_KEY);
+ world.setDynamicProperty(CUSTOM_UI_KEY,true);
+ try{
+  assert.equal(customUiEnabled(),false);
+  assert.equal(modalTitle('Send to Bob','Transfer coins','Send to Bob',undefined,true),'Send to Bob');
+  const seen:string[]=[];
+  const origAction=ActionFormData.prototype.show,origMsg=MessageFormData.prototype.show;
+  try{
+   (ActionFormData.prototype as any).show=async function(this:any){seen.push(this.titleText);return {selection:0};};
+   await showMenu({} as any,{area:'Bank',screen:'Teller',buttons:[{id:'a',label:'Deposit'}]});
+   await showProfileCard({} as any,{area:'Player profile',screen:'Rowan',summary:{caption:'Independent',headline:'No title'},stats:[['Kills','1']],bars:[{label:'Milestones',done:1,total:16}],rows:['Details']});
+   await showHero({} as any,{area:'Crown Auction',screen:'Lot',art:'textures/items/gold_ingot',summary:{caption:'Day 1',headline:'Lot'},facts:[['Bid','10 coins']],primary:{id:'bid',label:'Bid'}});
+   for(const title of seen){
+    for(const marker of [MARKER_PREFIX,'§2§9',FOOTER_TAG,FACT_TAG,STAT_TAG,BAR_TAG,ART_TAG])assert.ok(!title.includes(marker),title);
+   }
+   for(const [res,want] of [
+    [{selection:0},'confirmed'],
+    [{selection:1},'cancelled'],
+    [{selection:2},'cancelled'],
+    [{selection:undefined},'cancelled'],
+    [{canceled:true,selection:0},'cancelled'],
+    [{canceled:true,cancelationReason:FormCancelationReason.UserClosed},'cancelled'],
+    [{canceled:true,cancelationReason:FormCancelationReason.UserBusy},'busy'],
+    [{canceled:true,cancelationReason:'UserBusy'},'busy'],
+   ] as const){
+    (MessageFormData.prototype as any).show=async()=>res;
+    assert.equal(await showConfirm({} as any,{area:'Bank',screen:'Confirm transfer',lines:['Send 10 coins?'],confirmLabel:'Send coins'}),want);
+    assert.equal(await showHeroConfirm({} as any,{area:'Daily Lottery',screen:'Confirm',art:'textures/items/paper',summary:{caption:'Round 1',headline:'5 coins'},facts:[],confirmLabel:'Pay and enter'}),want);
+   }
+  }finally{
+   (ActionFormData.prototype as any).show=origAction;
+   (MessageFormData.prototype as any).show=origMsg;
+  }
+ }finally{
+  world.setDynamicProperty(CUSTOM_UI_KEY,saved);
+ }
 });

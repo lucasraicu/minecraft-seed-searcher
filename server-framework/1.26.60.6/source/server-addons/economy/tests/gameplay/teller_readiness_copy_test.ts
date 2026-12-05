@@ -9,7 +9,7 @@ test('Bank Teller title and card activation explain bank-wide maintenance withou
  const show=ActionFormData.prototype.show;let calls=0;
  try{
   ActionFormData.prototype.show=async function(){calls++;
-   assert.equal(this.titleText,'Bank · Teller');assert.match(this.buttons[4].text,/Activate or replace card/);return {selection:4} as any;};
+   assert.equal(this.titleText,'Bank · Teller');assert.match(this.buttons[4].text,/Activate Server Card/);return {selection:4} as any;};
   await openTellerMenu(player as any,platform);
   assert.equal(calls,1);assert(player.messagesSent.some(m=>m.includes('maintenance is enabled')&&m.includes('All five tellers')));
   assert.equal(platform.bank.maintenance,true,'Copy correction cannot disable maintenance');
