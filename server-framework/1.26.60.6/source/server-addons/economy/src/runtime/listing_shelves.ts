@@ -3,6 +3,7 @@ import type {StoragePort} from '../core/ports.js';
 import type {ItemStack,Player} from '@minecraft/server';
 import type {NativeShelfDisplays} from './shelf_displays.js';
 import type {BankChestEscrow} from './bank_storage.js';
+export const SHELF_BUSY_MESSAGE='This shop is updating its display. Reopen the shop in a moment.';
 export interface ListingShelfChoice{lotId:string;component:number;label:string;}
 interface Selection{version:1;owner:string;choices:Array<{lotId:string;component:number}>;cursor:number;nextRotationAt:number;}
 /** One coordinator owns the bank's shared native workspace. Financial mutation
@@ -39,8 +40,13 @@ export class ListingShelves{
   return shop.lotIds.flatMap(id=>{const lot=this.engine.getLedger().lots.get(id);if(!lot||lot.status!=='ACTIVE'||lot.sellerAccountId!==shop.ownerAccountId||lot.catalog&&!lot.catalog.stock.length)return [];
    return lot.catalog?lot.catalog.components.map((component,index)=>({lotId:id,component:index,label:`${lot.catalog!.name}: ${component.preview.nameTag||component.preview.typeId.replace('minecraft:','').replace(/_/g,' ')}`})):[{lotId:id,component:0,label:lot.itemPreview.nameTag||lot.itemPreview.typeId.replace('minecraft:','').replace(/_/g,' ')}];});
  }
- ready(stall:string):boolean{
-  try{if(this.native.isMoving(stall)||(this.busy.has(stall)&&!this.mutating.has(stall)))return false;const record=this.native.snapshot(stall);return record.status==='READY'&&!record.pending&&this.escrow.stockReady(stall)&&!record.samples.some(sample=>sample.sourceKey);}catch{return false;}
+ ready(stall:string,creating=false):boolean{
+  try{if(this.native.isMoving(stall)||(this.busy.has(stall)&&!this.mutating.has(stall)))return false;const record=this.native.snapshot(stall);if(record.status!=='READY'||record.pending)return false;
+   if(creating&&this.mutating.has(stall)&&record.samples.length&&this.qualified()){
+    const loans=this.escrow.stockLoans(stall);
+    return loans.length===record.samples.length&&record.samples.every(sample=>sample.place==='SHELF'&&loans.some(row=>row.key===sample.sourceKey&&row.loan.phase==='BORROWED'&&row.loan.id===sample.identity.sampleId));
+   }
+   return this.escrow.stockReady(stall)&&!record.samples.some(sample=>sample.sourceKey);}catch{return false;}
  }
  private async recall(stall:string):Promise<void>{
   const record=this.native.snapshot(stall);
@@ -51,7 +57,7 @@ export class ListingShelves{
   if(!this.qualified())return;
   const shop=this.engine.getLedger().stalls.get(stall);if(!shop||shop.status!=='ACTIVE')return;
   const record=this.native.snapshot(stall);if(record.samples.some(sample=>!sample.sourceKey))return;
-  if(record.samples.length||record.pending)throw Error('Recall shelf stock before redrawing');
+  if(record.pending)throw Error('Resolve the shelf transfer before redrawing');
   const state=this.state(stall),available=this.choices(stall),limit=(shop.tier??5)>=10?9:3;
   let pool=state.choices.length?state.choices.map(row=>available.find(choice=>choice.lotId===row.lotId&&choice.component===row.component)).filter((row):row is ListingShelfChoice=>!!row):available.slice(0,limit);
   if(!pool.length)pool=available.slice(0,limit);
@@ -59,20 +65,25 @@ export class ListingShelves{
   const selected=Array.from({length:Math.min(3,pool.length)},(_,index)=>pool[(state.cursor+index)%pool.length]);
   const keys=selected.map(choice=>{const lot=this.engine.getLedger().lots.get(choice.lotId)!;return lot.catalog?lot.catalog.stock[0].escrowSlotKeys[choice.component]:lot.escrowSlotKey;});
   state.nextRotationAt=Date.now()+60000;this.save(stall,state);
-  if(keys.length)await this.transfer(()=>this.native.showListingStock(stall,keys));
+  if(record.samples.length&&!record.samples.every((sample,i)=>sample.sourceKey===keys[i]))return;
+  if(keys.length>record.samples.length)await this.transfer(()=>this.native.showListingStock(stall,keys));
  }
- async withStockReady<T>(stall:string,guard:()=>void,action:()=>T):Promise<T>{
+ async withStockReady<T>(stall:string,guard:()=>void,action:()=>T,creating=false):Promise<T>{
   // One foreground operation can reserve the next turn behind background IO.
   const refresh=this.refreshFinished.get(stall);
   if(refresh&&!this.waitingForRefresh.has(stall)){
    this.waitingForRefresh.add(stall);
    try{await refresh;}finally{this.waitingForRefresh.delete(stall);}
   }
-  if(this.native.isMoving(stall)||this.busy.has(stall)||this.waitingForRefresh.has(stall))throw Error('Another shelf transaction is finishing; reopen to check the saved result');
+  if(this.native.isMoving(stall)||this.busy.has(stall)||this.waitingForRefresh.has(stall))throw Error(SHELF_BUSY_MESSAGE);
   this.busy.add(stall);
   try{
-   guard();await this.recall(stall);guard();this.mutating.add(stall);
-   if(!this.ready(stall))throw Error('Shelf originals remain held; inspect their native custody');
+   guard();
+   const record=this.native.snapshot(stall);
+   const append=creating&&this.qualified()&&record.status==='READY'&&!record.pending&&record.samples.length>0&&record.samples.every(s=>s.sourceKey&&s.place==='SHELF');
+   if(!append)await this.recall(stall);
+   guard();this.mutating.add(stall);
+   if(!this.ready(stall,creating))throw Error('Shelf originals remain held; inspect their native custody');
    let result:T;
    try{result=action();}finally{this.mutating.delete(stall);}
    // Redraw failure must never turn a saved financial result into a retry prompt.
@@ -81,7 +92,7 @@ export class ListingShelves{
   }finally{this.mutating.delete(stall);this.busy.delete(stall);}
  }
  async select(stall:string,choices:readonly {lotId:string;component:number}[],guard:()=>void):Promise<void>{
-  if(this.busy.has(stall)||this.waitingForRefresh.has(stall))throw Error('Another shelf transaction is finishing');this.busy.add(stall);
+  if(this.busy.has(stall)||this.waitingForRefresh.has(stall))throw Error(SHELF_BUSY_MESSAGE);this.busy.add(stall);
   try{
    guard();const shop=this.engine.getLedger().stalls.get(stall),available=this.choices(stall),limit=(shop?.tier??5)>=10?9:3;
    if(!shop||choices.length>limit||new Set(choices.map(row=>`${row.lotId}:${row.component}`)).size!==choices.length||choices.some(row=>!available.some(option=>option.lotId===row.lotId&&option.component===row.component)))throw Error(`Choose up to ${limit} distinct available listing components`);
@@ -89,7 +100,7 @@ export class ListingShelves{
   }finally{this.busy.delete(stall);}
  }
  async migrateLegacy(stall:string,player:Player,guard:()=>void):Promise<void>{
-  if(this.busy.has(stall)||this.waitingForRefresh.has(stall))throw Error('Another shelf transaction is finishing');this.busy.add(stall);
+  if(this.busy.has(stall)||this.waitingForRefresh.has(stall))throw Error(SHELF_BUSY_MESSAGE);this.busy.add(stall);
   try{guard();const record=this.native.snapshot(stall);if(record.samples.some(sample=>!sample.sourceKey))await this.transfer(()=>{guard();return this.native.returnAll(stall,player);});else await this.recall(stall);guard();await this.draw(stall);}finally{this.busy.delete(stall);}
  }
  async refresh(stall:string):Promise<void>{

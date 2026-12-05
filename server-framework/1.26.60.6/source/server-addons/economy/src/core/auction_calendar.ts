@@ -53,7 +53,7 @@ export interface CrownAuctionState {
   readonly day: number;
   readonly startEpochMs: number;
   readonly scheduledEndEpochMs: number;
-  /** Version2 retains21:30close; new version3 closes bidding at22:00. */
+  /** Version2 retains21:30close; new version3 closes bidding at 22:00. */
   readonly timingPolicyVersion?:2|3;
   readonly settlementEpochMs?:number;
   endEpochMs: number;

@@ -5,8 +5,8 @@
  * - Diamond deposits (10 coins per diamond mint rate)
  * - Diamond withdrawals (10 coins base + 1 coin withdrawal fee = 11 coins per diamond)
  * - Sales tax (5% stall sales tax with exact 0..19 per-seller carry)
- * - Fee routing (non-ticket fees route into unallocated next-prize pot up to 100, overflow burns)
- * - Lottery tickets (5 coins per ticket, 1..5 tickets, 100% burned, zero to lottery pot)
+ * - Live fee routing fills the Daily pot up to 100 outside Saturday. The Royal Treasury receives the remainder.
+ * - Daily tickets cost 5 coins each and use the same live routing. Mega stakes stay refundable until settlement.
  * - Stall listing capacity (0->5 cost 10, 5->10 cost 10, 10->20 cost 20; no 15 or jumps)
  * - Special Requests capacity (1 free, 1->5 cost 10)
  * - Stall claim/reclaim pricing (tier 0: 10 coins -> tier 5; existing tier: 0 coins retain tier)

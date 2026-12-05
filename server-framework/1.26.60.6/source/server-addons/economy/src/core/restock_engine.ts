@@ -1,11 +1,11 @@
-import {validateListingCatalog,validateQuantityOffers,type ListingCatalog,type ListingCopy} from './market_listing.js';
+import {validateListingCatalog,type ListingCatalog,type ListingCopy} from './market_listing.js';
 import {FinancialGateway} from './financial_gateway.js';
 import type {ItemPreview,LotRecord} from './types.js';
 export interface RestockTemplate {
  catalog?:ListingCatalog;componentOrdinary?:boolean[];
  id:string;owner:string;stallId:string;currentLotId:string;identity:string;ordinary:boolean;
  count:number;priceCoins:number;preview:ItemPreview;revision:number;generation:number;
- enabled:boolean;status:'READY'|'INTENT'|'HELD';manifest?:string;completedRestockedSales:number;lastCountedLotId?:string;lastCountedCompletionSequence?:number;
+ enabled:boolean;status:'READY'|'INTENT'|'HELD';manifest?:string;completedRestockedSales:number;lastCountedLotId?:string;lastCountedCompletionSequence?:number;countedLotRestocks?:number;
 }
 export interface RestockBuffer {
  key:string;owner:string;stallId:string;identity:string;fingerprint:string;count:number;
@@ -40,15 +40,15 @@ export class AutomaticRestock<TItem> {
   if(lot&&!this.gateway.engine.isStallCustodyReady(lot.stallId))throw Error('Recall listing shelf originals before creating a restock template');
   if(!lot||lot.sellerAccountId!==owner||lot.status!=='ACTIVE')throw Error('Choose one of your active listings as the exact restock template');
   if(lot.catalog&&(this.catalogQualified()!==true||!this.custody.prepareCatalogRestock))throw Error('Composite restocking is awaiting qualification');
-  const shop=this.gateway.engine.getLedger().stalls.get(lot.stallId);if(!shop||shop.status!=='ACTIVE'||shop.ownerAccountId!==owner||lot.catalog&&(lot.catalog.kind==='PACK'||lot.catalog.components.length>1||lot.catalog.offers.length)&&(shop.tier??5)!==20)throw Error('Active shop ownership or pack entitlement changed');
+  const shop=this.gateway.engine.getLedger().stalls.get(lot.stallId);if(!shop||shop.status!=='ACTIVE'||shop.ownerAccountId!==owner||lot.catalog&&(lot.catalog.kind==='PACK'||lot.catalog.components.length>1)&&(shop.tier??5)!==20)throw Error('Active shop ownership or pack entitlement changed');
   const description=this.custody.describeListing(lot),id=`restock:template:${owner}:${sequence}`;
   if(!description.identity)throw Error('Item identity cannot be verified');
   this.gateway.transact({issuer:`restock_create:${owner}`,sequence,body:{lotId,revision:lot.revision},now},draft=>{
-   draft.account(owner);const current=draft.lots.get(lotId),templates=this.templates();
+   const seller=draft.account(owner),current=draft.lots.get(lotId),templates=this.templates();
    if(!current||current.revision!==lot.revision||current.status!=='ACTIVE'||current.sellerAccountId!==owner)throw Error('Listing changed');
    if(templates.some(t=>t.currentLotId===lotId))throw Error('This listing already has a restock template');
    if(templates.filter(t=>t.stallId===lot.stallId).length>=20)throw Error('Maximum twenty restock templates per stall');
-   const template:RestockTemplate={...(description.catalog?{catalog:{...description.catalog,stock:[]},componentOrdinary:description.componentOrdinary}:{}),id,owner,stallId:lot.stallId,currentLotId:lotId,identity:description.identity,ordinary:description.ordinary,count:lot.count,priceCoins:lot.priceCoins,preview:{...lot.itemPreview,amount:lot.count},revision:1,generation:0,enabled:true,status:'READY',completedRestockedSales:0};
+   const template:RestockTemplate={...(description.catalog?{catalog:{...description.catalog,stock:[]},componentOrdinary:description.componentOrdinary}:{}),id,owner,stallId:lot.stallId,currentLotId:lotId,identity:description.identity,ordinary:description.ordinary,count:lot.count,priceCoins:lot.priceCoins,preview:{...lot.itemPreview,amount:lot.count},revision:1,generation:0,enabled:true,status:'READY',completedRestockedSales:0,countedLotRestocks:lot.deliveredRestockSales??0,lastCountedCompletionSequence:seller.salesCompletionSequence??0};
    // Exact component metadata belongs in the existing template state. Returning
    // it again as a cursor receipt exceeds the shared1600-byte receipt bound for
    // real native potion/shield identities and duplicates the entire catalog.
@@ -63,9 +63,30 @@ export class AutomaticRestock<TItem> {
    template.enabled=enabled;template.revision++;draft.state(id,template);return {enabled};
   });
  }
+ deleteTemplate(owner:string,id:string,revision:number,sequence:number,now:number):void {
+  this.gateway.transact({issuer:`restock_delete:${owner}`,sequence,body:{id,revision},now},draft=>{
+   const seller=draft.account(owner),template=draft.data<RestockTemplate>(id),templates=this.templates();
+   if(!template||template.owner!==owner||template.revision!==revision||template.status!=='READY'||
+      !templates.some(t=>t.id===id))throw Error('Restock template changed or is held');
+   if(draft.stalls.get(template.stallId)?.ownerAccountId!==owner)throw Error('Stall ownership changed');
+   const identities=new Set(template.catalog?.components.map(c=>c.identity)??[template.identity]);
+   const held=this.buffers().some(b=>b.owner===owner&&b.stallId===template.stallId&&
+    (b.approvedTemplate===id||b.ordinary&&identities.has(b.identity))&&['RESERVED','INTENT','HELD'].includes(b.status));
+   if(held)throw Error('Resolve the interrupted buffer transfer before deleting this template');
+   if(!seller.hasSoldRestockedStock){
+    // Older worlds may have a delivered sale whose periodic milestone count has not run yet.
+    const delivered=template.completedRestockedSales>0||this.gateway.engine.getLedger().operations.some(op=>
+     op.type==='BUY'&&op.details.lotId===template.currentLotId&&op.details.saleCompleted===true&&
+     (Number(op.details.restockedCopies)>0||!template.catalog&&template.generation>0));
+    if(delivered){seller.hasSoldRestockedStock=true;seller.revision++;seller.updatedAt=now;}
+   }
+   draft.state(INDEX,{ids:templates.filter(t=>t.id!==id).map(t=>t.id)});
+   draft.removeEmpty(id);return {deleted:true};
+  });
+ }
  addBuffer(owner:string,id:string,item:TItem,count:number,sequence:number,now:number,approveSpecial=false):void {
   const template=this.templates().find(t=>t.id===id&&t.owner===owner);if(!template)throw Error('Restock template unavailable');
-  const shop=this.gateway.engine.getLedger().stalls.get(template.stallId);if(!shop||shop.ownerAccountId!==owner||shop.status!=='ACTIVE'||template.catalog&&(template.catalog.kind==='PACK'||template.catalog.components.length>1||template.catalog.offers.length)&&(shop.tier??5)!==20)throw Error('Active shop ownership or pack entitlement changed');
+  const shop=this.gateway.engine.getLedger().stalls.get(template.stallId);if(!shop||shop.ownerAccountId!==owner||shop.status!=='ACTIVE'||template.catalog&&(template.catalog.kind==='PACK'||template.catalog.components.length>1)&&(shop.tier??5)!==20)throw Error('Active shop ownership or pack entitlement changed');
   const key=`restock:buffer:${owner}:${sequence}`;
   if(this.gateway.read<RestockBuffer>(key))throw Error('Buffer request was already submitted; inspect its saved status instead of adding again');
   const prepared=this.custody.prepareBuffer(owner,key,item,count,template),buffer=prepared.buffer;
@@ -114,23 +135,39 @@ export class AutomaticRestock<TItem> {
    draft.account(owner);const current=draft.data<RestockTemplate>(id);
    if(!current||current.owner!==owner||current.revision!==revision||current.status!=='READY')throw Error('Restock template changed');
    const lot=draft.lots.get(current.currentLotId);if(!lot||lot.revision!==lotRevision||lot.status!=='ACTIVE'||lot.sellerAccountId!==owner)throw Error('Listing changed');
-   if(lot.catalog)validateQuantityOffers(price,lot.catalog.offers);
+   if (lot.catalog) lot.catalog.offers = [];
+   if (current.catalog) current.catalog.offers = [];
    lot.priceCoins=price;lot.revision++;lot.updatedAt=now;current.priceCoins=price;current.revision++;draft.state(id,current);return {price};
   });
  }
  recordCompletedSales(now:number):void {
   const ledger=this.gateway.engine.getLedger();
   for(const template of this.templates()){
+   const lot=ledger.lots.get(template.currentLotId);
    if(template.catalog){
-    const cutoff=template.lastCountedCompletionSequence??0,completed=ledger.operations.filter(op=>op.type==='BUY'&&op.details.lotId===template.currentLotId&&op.details.saleCompleted===true&&typeof op.details.restockedCopies==='number'&&op.details.restockedCopies>0).map(op=>({op,sequence:(op.details.saleReceipt as {completionSequence?:number}|undefined)?.completionSequence})).filter((entry):entry is {op:typeof ledger.operations[number];sequence:number}=>Number.isSafeInteger(entry.sequence)&&entry.sequence!>cutoff);
-    if(completed.length){const through=Math.max(...completed.map(entry=>entry.sequence)),issuer=`restock_sale:${template.id}`;
-     this.gateway.transact({issuer,sequence:this.gateway.nextSequence(issuer),body:{through},now},draft=>{const current=draft.data<RestockTemplate>(template.id);if(!current||current.currentLotId!==template.currentLotId||(current.lastCountedCompletionSequence??0)!==cutoff)throw Error('Saved restocked sale progress changed');current.completedRestockedSales+=completed.length;current.lastCountedCompletionSequence=through;current.revision++;draft.state(current.id,current);return {completed:completed.length};});
+    const counted=template.countedLotRestocks??0,total=lot?.deliveredRestockSales??0;
+    if(!Number.isSafeInteger(counted)||counted<0||total<counted)throw Error('Restock sale counter is inconsistent');
+    // Earlier worlds only recorded completions in the audit history. Import
+    // surviving pre-upgrade receipts once, separately from the new durable count.
+    const cutoff=template.lastCountedCompletionSequence??0;
+    const oldSequences=ledger.operations.filter(op=>op.type==='BUY'&&op.details.lotId===template.currentLotId&&
+     op.details.saleCompleted===true&&op.details.lotSaleRecorded!==true&&Number(op.details.restockedCopies)>0)
+     .map(op=>(op.details.saleReceipt as {completionSequence?:number}|undefined)?.completionSequence)
+     .filter((n):n is number=>Number.isSafeInteger(n)&&n!>cutoff);
+    const added=total-counted+oldSequences.length;
+    if(added){
+     const issuer=`restock_sale:${template.id}`,through=Math.max(cutoff,...oldSequences);
+     this.gateway.transact({issuer,sequence:this.gateway.nextSequence(issuer),body:{through,total},now},draft=>{
+      const current=draft.data<RestockTemplate>(template.id);
+      if(!current||current.revision!==template.revision)throw Error('Saved restocked sale progress changed');
+      current.completedRestockedSales+=added;current.lastCountedCompletionSequence=through;current.countedLotRestocks=total;
+      current.revision++;draft.state(current.id,current);return {completed:added};
+     });
     }
     continue;
    }
    if(template.generation<1||template.lastCountedLotId===template.currentLotId)continue;
-   const lot=ledger.lots.get(template.currentLotId);
-   if(lot?.status!=='SOLD'||!ledger.operations.some(op=>op.type==='BUY'&&op.details.lotId===lot.lotId&&op.details.saleCompleted===true))continue;
+   if(lot?.status!=='SOLD'||(lot.deliveredRestockSales===undefined&&!ledger.operations.some(op=>op.type==='BUY'&&op.details.lotId===lot.lotId&&op.details.saleCompleted===true)))continue;
    const issuer=`restock_sale:${template.id}`;
    this.gateway.transact({issuer,sequence:this.gateway.nextSequence(issuer),body:{lotId:lot.lotId},now},draft=>{
     const current=draft.data<RestockTemplate>(template.id);if(!current||current.currentLotId!==lot.lotId)throw Error('Restocked sale changed');
@@ -143,7 +180,7 @@ export class AutomaticRestock<TItem> {
   if(!this.catalogQualified()||!this.custody.prepareCatalogRestock||!template.catalog||!lot.catalog)return false;
   const stall=this.gateway.engine.getLedger().stalls.get(template.stallId);
   if(!stall||stall.status!=='ACTIVE'||stall.ownerAccountId!==template.owner||!['ACTIVE','SOLD'].includes(lot.status)||lot.catalog.stock.length>=16)return false;
-  if((lot.catalog.kind==='PACK'||lot.catalog.components.length>1||lot.catalog.offers.length)&&(stall.tier??5)!==20)return false;
+  if((lot.catalog.kind==='PACK'||lot.catalog.components.length>1)&&(stall.tier??5)!==20)return false;
   if(JSON.stringify(lot.catalog.components)!==JSON.stringify(template.catalog.components))throw Error('Listing component identity changed; review its restock template');
   // Original copies may be stocked before the first sale, but no in-flight or
   // held purchase for this listing can trigger more stock during delivery.
@@ -153,7 +190,7 @@ export class AutomaticRestock<TItem> {
   const buffers=this.buffers().filter(b=>b.owner===template.owner&&b.stallId===template.stallId&&b.status==='STORED'&&template.catalog!.components.some((component,index)=>component.identity===b.identity&&b.ordinary===template.componentOrdinary![index]&&(b.ordinary||b.approvedTemplate===template.id)));
   const demand=new Map<string,number>();for(const component of template.catalog.components)demand.set(component.identity,(demand.get(component.identity)??0)+component.quantity);
   if([...demand].some(([identity,count])=>buffers.filter(b=>b.identity===identity).reduce((sum,b)=>sum+b.count,0)<count))return false;
-  const copyId=`restock_${template.id.replace(/:/g,'_')}_${template.generation+1}`,prepared=this.custody.prepareCatalogRestock({...template,priceCoins:lot.priceCoins,catalog:{...template.catalog,offers:lot.catalog.offers}},buffers,copyId),remaining=new Map(prepared.remaining.map(b=>[b.key,b]));
+  const copyId=`restock_${template.id.replace(/:/g,'_')}_${template.generation+1}`,prepared=this.custody.prepareCatalogRestock({...template,priceCoins:lot.priceCoins,catalog:{...template.catalog,offers:[]}},buffers,copyId),remaining=new Map(prepared.remaining.map(b=>[b.key,b]));
   if(!prepared.plan.manifest||prepared.plan.manifest.length>12000||prepared.copy.copyId!==copyId||remaining.size!==prepared.remaining.length)throw Error('Invalid complete-pack native manifest');
   validateListingCatalog({...lot.catalog,stock:[...lot.catalog.stock,prepared.copy]},lot.priceCoins);
   for(const [key,remainder] of remaining){const original=buffers.find(b=>b.key===key);if(!original||!Number.isSafeInteger(remainder.count)||remainder.count<0||remainder.count>original.count||!remainder.fingerprint)throw Error('Invalid composite buffer evidence');}
@@ -185,7 +222,7 @@ export class AutomaticRestock<TItem> {
   if(lot?.catalog&&template.catalog)return this.refillCatalog(template,lot,now);
   if(!lot||lot.status!=='SOLD'||!stall||stall.status!=='ACTIVE'||stall.ownerAccountId!==template.owner)return false;
   // A quarantined/partially delivered SOLD bundle must not create replacement stock.
-  if(!ledger.operations.some(op=>op.type==='BUY'&&op.details.lotId===lot.lotId&&op.details.saleCompleted===true))return false;
+  if((lot.deliveredRestockSales===undefined&&!ledger.operations.some(op=>op.type==='BUY'&&op.details.lotId===lot.lotId&&op.details.saleCompleted===true)))return false;
   const limit=Math.min(stall.tier??5,this.gateway.engine.getConfig().maxLotsPerStall);
   if(stall.lotIds.filter(id=>ledger.lots.get(id)?.status==='ACTIVE').length>=limit)return false;
   const buffers=this.buffers().filter(b=>b.owner===template.owner&&b.stallId===template.stallId&&b.status==='STORED'&&b.identity===template.identity&&(template.ordinary?b.ordinary:b.approvedTemplate===template.id));
@@ -217,6 +254,9 @@ export class AutomaticRestock<TItem> {
     for(const [key,remainder] of remaining){const b=draft.data<RestockBuffer>(key);if(!b||b.status!=='RESERVED')throw Error('Buffer ownership changed');b.count=remainder.count;b.fingerprint=remainder.fingerprint;b.status=b.count?'STORED':'CONSUMED';draft.state(key,b);}
     draft.lots.set(lotId,{lotId,stallId:template.stallId,sellerAccountId:template.owner,count:template.count,priceCoins:template.priceCoins,itemPreview:template.preview,escrowSlotKey:destinationKey,status:'ACTIVE',revision:1,createdAt:now,updatedAt:now});
     target.lotIds.push(lotId);target.revision++;target.updatedAt=now;
+    if(current.generation>0&&current.lastCountedLotId!==current.currentLotId){
+     current.completedRestockedSales++;current.lastCountedLotId=current.currentLotId;
+    }
     current.generation++;current.currentLotId=lotId;
    }
    if(outcome!=='COMPLETE')for(const key of remaining.keys()){

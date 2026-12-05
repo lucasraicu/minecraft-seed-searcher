@@ -109,6 +109,21 @@ test("Colosseum mandatory rules disclaimer is present in all breakdowns", () => 
   assert.ok(b2.displayText.includes(disclaimer));
 });
 
+test("an unchecked arena rules box leaves the player out of the queue", async () => {
+  const player = new MockPlayer("arena-rules", "Marcus", false);
+  const original = ModalFormData.prototype.show;
+  ModalFormData.prototype.show = async () => ({ canceled: false, formValues: [1, 2, false] }) as any;
+  try {
+    let queued = false;
+    const result = await openColosseumDuelModal(player as any, () => { queued = true; });
+    assert.equal(result.canceled, true);
+    assert.equal(queued, false);
+    assert.equal(SessionManager.isBusy(player as any), false);
+  } finally {
+    ModalFormData.prototype.show = original;
+  }
+});
+
 test("openColosseumDuelModal submits valid mode and stake tier and releases session", async () => {
   const player = new MockPlayer("gladiator-1", "Marcus", false);
   const origModal = ModalFormData.prototype.show;
@@ -297,8 +312,9 @@ test("openBountyBoardMenu displays active bounties with streak, civic (50c), pla
     });
 
     assert.ok(bodyCaptured.includes("Active Wanted Bounties (1)"));
-    assert.ok(buttonsCaptured.some((b) => b.includes("acc_bandit") && b.includes("Streak: §e6")));
-    assert.ok(buttonsCaptured.some((b) => b.includes("Jackpot: 80c") && b.includes("Civic: §a50c") && b.includes("Pool: §e30c")));
+    assert.ok(buttonsCaptured.some((b) => b.includes("acc_bandit") && b.includes("Streak: 6")));
+    assert.ok(buttonsCaptured.some(b=>b.includes("Jackpot: 80c")));
+    assert.match(bodyCaptured,/Jackpot: 80c · Civic: 50c · Pool: 30c · Expires/);
     assert.equal(SessionManager.isBusy(player as any), false);
   } finally {
     ActionFormData.prototype.show = origAction;
@@ -915,7 +931,7 @@ test("openMegaLotteryMenu distinguishes verified 0 balance from undefined balanc
     });
     assert.ok(capturedBody.includes("Your Balance: §60 coins"));
     // First button must be locked with Insufficient Coins
-    assert.ok(capturedButtons[0]?.includes("Insufficient Coins (10c required)"));
+    assert.ok(capturedButtons[0]?.includes("Need 10 coins to enter"));
 
     // Case 2: Undefined balance (e.g. from chat command !mega)
     capturedBody = "";
@@ -945,7 +961,7 @@ test("openMegaLotteryMenu distinguishes verified 0 balance from undefined balanc
       userTickets: 3,
       playerBalance: 50,
     });
-    assert.ok(capturedButtons[0]?.includes("Maximum Tickets Reached (3/3)"));
+    assert.ok(capturedButtons[0]?.includes("All 3 tickets purchased"));
   } finally {
     ActionFormData.prototype.show = origAction;
     SessionManager.release(player as any);

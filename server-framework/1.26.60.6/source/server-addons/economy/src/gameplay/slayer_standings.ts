@@ -1,3 +1,4 @@
+import {showMenu} from './ui/menu.js';
 /**
  * Central Bank & Player Economy — Authoritative Slayer & Glory Elo Standings
  *
@@ -659,7 +660,8 @@ const MAX_MENU_ITERATIONS = 50;
 export async function openSlayerLeaderboardMenu(
   player: Player,
   records: readonly PlayerSlayerRecord[],
-  page = 0
+  page = 0,
+  showProfile?: (accountId:string)=>Promise<void>
 ): Promise<void> {
   if (!player || !player.isValid) return;
 
@@ -692,51 +694,14 @@ export async function openSlayerLeaderboardMenu(
         `§7Page: §f${currentPage + 1} / ${totalPages}\n\n` +
         `§fSelect a slayer for standing breakdown:`;
 
-      const form = new ActionFormData()
-        .title("SMP Slayer Standings")
-        .body(header);
-
-      for (const e of pageEntries) {
-        const topTag = e.rank === 1 ? ` §6[Grand Champion]` : "";
-        form.button(
-          `${e.rankDisplay} §f${e.displayName}${topTag}\n§c${e.slayerKillsTotal} Kills §7| Best: §e${e.killStreakBest} §7| Asc: §6${e.totalAscensions}`,
-          "textures/items/iron_sword"
-        );
-      }
-
-      let buttonIndex = pageEntries.length;
-      let prevIndex = -1;
-      let nextIndex = -1;
-
-      if (currentPage > 0) {
-        prevIndex = buttonIndex++;
-        form.button("§b« Previous Page", "textures/ui/arrow_left");
-      }
-      if (currentPage < totalPages - 1) {
-        nextIndex = buttonIndex++;
-        form.button("§bNext Page »", "textures/ui/arrow_right");
-      }
-      const closeIndex = buttonIndex++;
-      form.button("Close", "textures/ui/cancel");
-
-      const res: ActionFormResponse = await form.show(player);
-      if (res.canceled || res.selection === undefined) return;
-
-      if (res.selection === closeIndex) return;
-
-      if (res.selection === prevIndex) {
-        currentPage = Math.max(0, currentPage - 1);
-        continue;
-      }
-
-      if (res.selection === nextIndex) {
-        currentPage = Math.min(totalPages - 1, currentPage + 1);
-        continue;
-      }
-
-      // Entry selected
-      const selected = pageEntries[res.selection];
+      const res=await showMenu(player,{area:'SMP Slayer Standings',body:[header],pager:{page:currentPage,pages:totalPages},exit:'close',
+        buttons:pageEntries.map(e=>({id:'account:'+e.accountId,label:e.rankDisplay+' '+e.displayName+(e.rank===1?' [Grand Champion]':''),detail:e.slayerKillsTotal+' Kills · Best: '+e.killStreakBest+' · Asc: '+e.totalAscensions,icon:'textures/items/iron_sword'}))});
+      if(res.kind!=='selected'||res.id==='exit')return;
+      if(res.id==='previous'){currentPage--;continue;}
+      if(res.id==='next'){currentPage++;continue;}
+      const selected=pageEntries.find(entry=>'account:'+entry.accountId===res.id);
       if (!selected) continue;
+      if(showProfile){await showProfile(selected.accountId);continue;}
 
       const detailBody =
         `§6Slayer Standing Details\n\n` +
@@ -748,14 +713,8 @@ export async function openSlayerLeaderboardMenu(
         `§7Gladiator Ascensions: §6${selected.totalAscensions}\n\n` +
         `§7Rules: Ranked strictly by verified wilderness bounty kills. Best streak is retained forever.`;
 
-      const detailForm = new ActionFormData()
-        .title(`Slayer: ${selected.displayName}`)
-        .body(detailBody)
-        .button("§b« Back to Standings", "textures/ui/arrow_left")
-        .button("Close", "textures/ui/cancel");
-
-      const dRes: ActionFormResponse = await detailForm.show(player);
-      if (dRes.canceled || dRes.selection !== 0) return;
+      const detail=await showMenu(player,{area:`Slayer: ${selected.displayName}`,body:[detailBody],exit:'close',buttons:[{id:'back',label:'Back to Standings',icon:'textures/ui/arrow_left'}]});
+      if(detail.kind!=='selected'||detail.id!=='back')return;
     }
   } finally {
     SessionManager.release(player);
@@ -768,7 +727,8 @@ export async function openSlayerLeaderboardMenu(
 export async function openGloryEloLeaderboardMenu(
   player: Player,
   records: readonly PlayerGloryEloRecord[],
-  page = 0
+  page = 0,
+  showProfile?: (accountId:string)=>Promise<void>
 ): Promise<void> {
   if (!player || !player.isValid) return;
 
@@ -800,50 +760,14 @@ export async function openGloryEloLeaderboardMenu(
         `§7Page: §f${currentPage + 1} / ${totalPages}\n\n` +
         `§fSelect a gladiator for rating details:`;
 
-      const form = new ActionFormData()
-        .title("Glory Elo Standings")
-        .body(header);
-
-      for (const e of pageEntries) {
-        form.button(
-          `${e.rankDisplay} §f${e.displayName}\n§6${e.gloryElo} Elo §7| W: §a${e.wins} §7L: §c${e.losses} §7(Matches: ${e.matchesPlayed})`,
-          "textures/items/gold_sword"
-        );
-      }
-
-      let buttonIndex = pageEntries.length;
-      let prevIndex = -1;
-      let nextIndex = -1;
-
-      if (currentPage > 0) {
-        prevIndex = buttonIndex++;
-        form.button("§b« Previous Page", "textures/ui/arrow_left");
-      }
-      if (currentPage < totalPages - 1) {
-        nextIndex = buttonIndex++;
-        form.button("§bNext Page »", "textures/ui/arrow_right");
-      }
-      const closeIndex = buttonIndex++;
-      form.button("Close", "textures/ui/cancel");
-
-      const res: ActionFormResponse = await form.show(player);
-      if (res.canceled || res.selection === undefined) return;
-
-      if (res.selection === closeIndex) return;
-
-      if (res.selection === prevIndex) {
-        currentPage = Math.max(0, currentPage - 1);
-        continue;
-      }
-
-      if (res.selection === nextIndex) {
-        currentPage = Math.min(totalPages - 1, currentPage + 1);
-        continue;
-      }
-
-      // Entry selected
-      const selected = pageEntries[res.selection];
+      const res=await showMenu(player,{area:'Glory Elo Standings',body:[header],pager:{page:currentPage,pages:totalPages},exit:'close',
+        buttons:pageEntries.map(e=>({id:'account:'+e.accountId,label:e.rankDisplay+' '+e.displayName,detail:e.gloryElo+' Elo · '+e.wins+'W '+e.losses+'L · '+e.matchesPlayed+' matches',icon:'textures/items/gold_sword'}))});
+      if(res.kind!=='selected'||res.id==='exit')return;
+      if(res.id==='previous'){currentPage--;continue;}
+      if(res.id==='next'){currentPage++;continue;}
+      const selected=pageEntries.find(entry=>'account:'+entry.accountId===res.id);
       if (!selected) continue;
+      if(showProfile){await showProfile(selected.accountId);continue;}
 
       const winRate =
         selected.matchesPlayed > 0
@@ -859,14 +783,8 @@ export async function openGloryEloLeaderboardMenu(
         `§7Win Rate: §b${winRate}\n\n` +
         `§7Colosseum Rules: Elo is modified exclusively in 1v1 and 2v2 Colosseum arena matches. Zero effect from wilderness combat.`;
 
-      const detailForm = new ActionFormData()
-        .title(`Gladiator: ${selected.displayName}`)
-        .body(detailBody)
-        .button("§b« Back to Standings", "textures/ui/arrow_left")
-        .button("Close", "textures/ui/cancel");
-
-      const dRes: ActionFormResponse = await detailForm.show(player);
-      if (dRes.canceled || dRes.selection !== 0) return;
+      const detail=await showMenu(player,{area:`Gladiator: ${selected.displayName}`,body:[detailBody],exit:'close',buttons:[{id:'back',label:'Back to Standings',icon:'textures/ui/arrow_left'}]});
+      if(detail.kind!=='selected'||detail.id!=='back')return;
     }
   } finally {
     SessionManager.release(player);

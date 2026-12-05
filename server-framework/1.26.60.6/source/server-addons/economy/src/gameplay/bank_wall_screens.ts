@@ -15,8 +15,10 @@ export function wallScreenText(platform:EconomyPlatform,now=Date.now()):Record<'
  const lots=[...platform.engine.getLedger().lots.values()].filter(lot=>lot.status==='ACTIVE');
  const ranking=getRankedLeaderboard(platform);
  const requests=(platform.requests?.all()??[]).filter(job=>isRequestActive(job,now));
+ const bank=platform.stallSelection&&platform.bank.getState();
+ const availability=bank&&platform.stallSelection?[`${platform.stallSelection.available(bank)} stalls available · open one at a teller`]:[];
  const screens={
-  market:[`${BOARD_ICONS.market} MARKET DIRECTORY`,`${lots.length} active listings`,...lots.slice(0,4).map(lot=>`${clean(lot.itemPreview.nameTag||friendlyItemName(lot.itemPreview.typeId),22)}  ${lot.priceCoins} coins`),...(lots.length?[]:['No listings yet']), 'Use the screen to browse'].join('\n'),
+  market:[`${BOARD_ICONS.market} MARKET DIRECTORY`,`${lots.length} active listings`,...availability,...lots.slice(0,4).map(lot=>`${clean(lot.itemPreview.nameTag||friendlyItemName(lot.itemPreview.typeId),22)}  ${lot.priceCoins} coins`),...(lots.length?[]:['No listings yet']), 'Use the screen to browse'].join('\n'),
   wealth:[`${BOARD_ICONS.wealth} WEALTH RANKINGS`,...ranking.entries.slice(0,5).map(entry=>`${entry.rank}. ${clean(entry.displayName,20)}  ${entry.coins.toLocaleString()}`),...(ranking.entries.length?[]:['No ranked accounts yet']),'Use the screen for full rankings'].join('\n'),
   requests:[`${BOARD_ICONS.requests} ITEM REQUESTS`,`${requests.length} town request${requests.length===1?'':'s'}`,...requests.slice(0,1).map(job=>`${clean(friendlyItemName(job.item.typeId),18)} x${job.item.count}  ${job.reward} coins`),...(requests.length?[]:['No open requests yet']),'Use the screen to browse or post'].join('\n')
  };
@@ -30,7 +32,7 @@ export function wallScreenText(platform:EconomyPlatform,now=Date.now()):Record<'
    screens.wealth=['WEEKLY CROWNS',`Week ${result.weekKey}`,
     `Wealth: ${summary(teamNames(result.wealthWinners))}`,`Wilderness: ${summary(teamNames(result.wildernessWinners))}`,
     `Top Merchant: ${summary(playerNames(result.topMerchants))}`,`Top Hunter: ${summary(playerNames(result.topHunters))}`,'Use !crowns for all ties'].join('\n');
-  }else screens.wealth=['WEEKLY CROWNS',result?.status==='HELD'?'Result held for staff review':'First full week awaiting results','Standings freeze Saturday22:00 Chicago','Use !teams for your team'].join('\n');
+  }else screens.wealth=['WEEKLY CROWNS',result?.status==='HELD'?'Result held for staff review':'First full week awaiting results','Standings freeze Saturday 22:00 Chicago','Use !teams for your team'].join('\n');
  }
  return screens;
 }

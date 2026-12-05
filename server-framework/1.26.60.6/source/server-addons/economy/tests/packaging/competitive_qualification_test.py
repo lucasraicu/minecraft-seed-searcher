@@ -35,6 +35,19 @@ class CompetitiveQualificationTests(unittest.TestCase):
  def tearDown(self):self.tmp.cleanup()
  def save(self):self.result_path.write_text(json.dumps(self.result))
  def qualified(self,scope='catalog'):return module.qualify(scope,[self.result_path],self.root,self.economy)['qualified']
+ def test_native_boundary_accepts_only_reviewed_copy_and_pinned_consumers(self):
+  for path in ['tools/menu_label_boundary.py','src/gameplay/ui/menu_labels.ts','src/gameplay/ui/menu.ts','src/gameplay/arena_modes_ui.ts','src/gameplay/teller_ui.ts']:
+   dest=self.economy/path;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy(BASE/path,dest)
+  labels='src/gameplay/ui/menu_labels.ts'
+  inputs={module.PREFIX+path:module.sha(self.economy/path) for path in ['tools/menu_label_boundary.py','src/gameplay/ui/menu.ts','src/gameplay/arena_modes_ui.ts','src/gameplay/teller_ui.ts']}
+  manifest={'inputs':inputs,'presentationOnly':[module.PREFIX+labels]}
+  module.check_menu_boundary(manifest,inputs,self.root,self.economy)
+  file=self.economy/labels;file.write_text(file.read_text().replace('Deposit diamonds','Bank diamonds'))
+  module.check_menu_boundary(manifest,inputs,self.root,self.economy)
+  for changed in [dict(manifest,presentationOnly=[module.PREFIX+'src/core/engine.ts']),{'inputs':inputs}]:
+   with self.assertRaises(ValueError):module.check_menu_boundary(changed,inputs,self.root,self.economy)
+  file.write_text(file.read_text()+'debit();')
+  with self.assertRaises(ValueError):module.check_menu_boundary(manifest,inputs,self.root,self.economy)
  def test_required_production_paths_refer_to_actual_current_source_and_assets(self):
   paths=set(module.COMMON)|{name for names in module.ARTIFACTS.values() for name in names}|{module.PREFIX+'src/'+name for names in module.FILES.values() for name in names}
   for name in paths:self.assertTrue((module.VERSION/name).is_file(),name)

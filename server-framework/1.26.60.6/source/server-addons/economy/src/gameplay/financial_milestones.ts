@@ -12,7 +12,7 @@ export function retryFinancialMilestones(player:Player,platform:EconomyPlatform,
  const eligible:string[]=[];
  if(record.centralBankerMilestoneEligible||record.coins+record.pendingCoins+getAccountRequestHolds(account,platform)>=500)eligible.push('central_banker');
  if(record.lifetimeSalesCoins>=500)eligible.push('market_maker');
- if(platform.restock?.templates().some(template=>template.owner===account&&template.completedRestockedSales>0))eligible.push('back_in_stock');
+ if(record.hasSoldRestockedStock||platform.restock?.templates().some(template=>template.owner===account&&template.completedRestockedSales>0))eligible.push('back_in_stock');
  if(platform.requests){
   const paid=platform.requests.all().filter(job=>job.rewardState==='PAID'&&job.fulfiller&&job.fulfiller!==job.poster);
   const deliveries=new Set(paid.filter(job=>job.fulfiller===account).map(job=>job.id));

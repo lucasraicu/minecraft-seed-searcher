@@ -32,8 +32,7 @@ already know. Long lists go on their own "View …" screen.
    the same way.
 
 Labels: at most 28 characters per line. One optional muted second line for detail
-(`12 coins · 3 left`). Item buttons show the item's real icon (`itemIcon()`), or no icon
-if there isn't one. Never show a placeholder.
+(`12 coins · 3 left`). Item buttons use the item's icon when it is supported. The approved generic paper icon covers unknown art. Preserve the full item name and detail in the body whenever a button label is shortened.
 
 **Lists.** More than 8 rows → pages of 8, with `Page 2 of 5` under the body.
 
@@ -110,7 +109,7 @@ The action bar shows one message. Every pack announces its writes on the
 ## Not sellable
 
 Players can't list items from the `effect99:` namespace (graves, grave key, admin key),
-`ba:` (advancements book) or `economy:` (bank card, bounty compass, tools). Enforced in
+`ba:` (advancements book) or `economy:` (server card, bounty compass, tools). Enforced in
 `core/listing_policy.ts` through the production inventory adapter, so every listing
 path rejects them with a plain reason.
 

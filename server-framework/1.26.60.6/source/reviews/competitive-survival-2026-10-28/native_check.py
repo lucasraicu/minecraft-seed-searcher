@@ -39,7 +39,7 @@ def bank_run_seconds(phase,grant):
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument('phase',choices=['competitive_height_fault_capture','competitive_height_fault_restore','competitive_height_inspect_capture','competitive_height_prepare_capture','capabilities','solutions','knockout','knockout_buffer','bank_setup','bank_setup_fixture','bank_setup_40','bank_setup_capture','bank_setup_shelf_restore','bank_setup_shelves','shelf_rotation']+[f'competitive_{scope}_{stage}' for scope in ['market','shelf','policy','arena','height'] for stage in ['capture','restore']]+[f'competitive_arena_{case}_capture' for case in ['ranked1v1','ranked2v2','casual1v1','casual2v2','ffa']])
+    parser.add_argument('phase',choices=['competitive_height_fault_capture','competitive_height_fault_restore','competitive_height_inspect_capture','competitive_height_prepare_capture','capabilities','solutions','knockout','knockout_buffer','bank_setup','bank_setup_fixture','bank_setup_40','bank_setup_capture','bank_setup_shelf_restore','bank_setup_shelves','shelf_rotation']+[f'competitive_{scope}_{stage}' for scope in ['market','shelf','policy','arena','height','stall'] for stage in ['capture','restore']]+[f'competitive_arena_{case}_capture' for case in ['ranked1v1','ranked2v2','casual1v1','casual2v2','ffa']])
     parser.add_argument('--execute',action='store_true')
     parser.add_argument('--restore',type=Path)
     parser.add_argument('--capture-result',type=Path)

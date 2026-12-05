@@ -48,6 +48,6 @@ export async function openFinishBankSetup(player:Player,platform:EconomyPlatform
     const status=platform.bank.commission(player,true);
     if(status!=='ready'||!platform.engine.getBankCommission()?.commissioned||platform.bank.isMaintenance())throw Error('Storage is ready; commissioning is still pending. Check Bank Status before opening services.');
     platform.bank.refreshDisplays();
-    player.sendMessage('§aBank commissioned: 40 storage bays and 160 pairs verified. Tellers and Bank Card activation are ready. Place and link the 40 downstairs counter/shelf units next.');
+    player.sendMessage('§aBank commissioned: 40 storage bays and 160 pairs verified. Tellers and Server Card activation are ready. Place and link the 40 downstairs counter/shelf units next.');
   }catch(error){if(player.isValid)player.sendMessage(`§cBank setup: ${String(error instanceof Error?error.message:error).slice(0,350)}`);}
 }

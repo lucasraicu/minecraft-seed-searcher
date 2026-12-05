@@ -366,7 +366,7 @@ export function loadAllData() {
 
 let claimWriteObserver;
 export function observeClaimWrites(observer){claimWriteObserver=observer;}
-export function saveAllData() {
+export function saveAllData(verify = false) {
     if (!isStorageInitialized) {
         console.error('[Claims] Storage must be loaded successfully before saving.');
         return false;
@@ -383,7 +383,9 @@ export function saveAllData() {
         const chunks = splitIntoChunks(fullString, CHUNK_CHAR_LIMIT);
 
         for (let i = 0; i < chunks.length; i++) {
-            world.setDynamicProperty(`${DATA_KEY}_g${nextGen}_${i}`, chunks[i]);
+            const key = `${DATA_KEY}_g${nextGen}_${i}`;
+            world.setDynamicProperty(key, chunks[i]);
+            if (verify && world.getDynamicProperty(key) !== chunks[i]) throw Error('Claim snapshot did not read back');
         }
 
         let cleanupIndex = chunks.length;
@@ -400,6 +402,7 @@ export function saveAllData() {
             chunkCount: chunks.length
         });
         world.setDynamicProperty(HEAD_KEY, headPayload);
+        if (verify && world.getDynamicProperty(HEAD_KEY) !== headPayload) throw Error('Claim snapshot head did not read back');
 
         currentGeneration = nextGen;
         claimWriteObserver?.();

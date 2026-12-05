@@ -76,20 +76,8 @@ describe("Market Directory Pagination & Session Lifecycle", () => {
         buttons: (this as any).buttons.map((b: any) => b.text),
       });
 
-      if (step === 0) {
-        step++;
-        // On Page 1 (8 stalls + Next Page + Crown Auction + Close):
-        // Buttons: stalls 0..7, Next Page (index 8), Crown Auction (index 9), Close (index 10)
-        return { canceled: false, selection: 8 } as ActionFormResponse;
-      } else if (step === 1) {
-        step++;
-        // On Page 2 (8 stalls + Prev + Next + Crown Auction + Close):
-        // Buttons: stalls 0..7, Prev (index 8), Next (index 9), Crown Auction (index 10), Close (index 11)
-        return { canceled: false, selection: 8 } as ActionFormResponse; // Prev page
-      } else {
-        // Page 1 => Close button (index 10)
-        return { canceled: false, selection: 10 } as ActionFormResponse;
-      }
+      const wanted=['Next page','Previous page','Close'][step++],selection=this.buttons.findIndex(b=>b.text===wanted);
+      assert.ok(selection>=0,wanted);return {canceled:false,selection} as ActionFormResponse;
     };
 
     try {
@@ -99,11 +87,11 @@ describe("Market Directory Pagination & Session Lifecycle", () => {
       assert.match(forms[0].body.replace(/§./g, ""), /Page: 1 \/ 3/);
       assert.match(forms[0].buttons[0], /#1 Merchant Stall 1/);
       assert.match(forms[0].buttons[7], /#8 Merchant Stall 8/);
-      assert.ok(forms[0].buttons.some((b: string) => b.includes("Next Page")));
+      assert.ok(forms[0].buttons.some((b: string) => b.includes("Next page")));
 
       assert.match(forms[1].body.replace(/§./g, ""), /Page: 2 \/ 3/);
       assert.match(forms[1].buttons[0], /#9 Merchant Stall 9/);
-      assert.ok(forms[1].buttons.some((b: string) => b.includes("Previous Page")));
+      assert.ok(forms[1].buttons.some((b: string) => b.includes("Previous page")));
 
       assert.match(forms[2].body.replace(/§./g, ""), /Page: 1 \/ 3/);
       assert.equal(SessionManager.isBusy(player as any), false);

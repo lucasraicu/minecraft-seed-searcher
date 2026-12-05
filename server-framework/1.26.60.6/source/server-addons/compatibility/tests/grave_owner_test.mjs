@@ -1361,3 +1361,17 @@ test('a dense grave cluster exhausts 80 unique neighbors and skips unloaded or o
   dimension.getEntitiesAtBlockLocation=()=>[];
   assert.ok(context.nearbyGraveSpace(dimension,origin));assert.equal(seen.size,3);
 });
+
+test('a lava death cools nearby source and flowing lava and preserves ordinary blocks',async()=>{
+  const {world,entityDieSignal}=createGraveModule(),dim=world.getDimension('minecraft:overworld');
+  const owner=new MockEntity({typeId:'minecraft:player',id:'lava-owner',dimension:dim,location:{x:8,y:64,z:8}});
+  owner.inventory.setItem(0,new MockItemStack('minecraft:diamond',1));
+  for(const [x,type] of [[7,'minecraft:flowing_lava'],[8,'minecraft:flowing_lava'],[9,'minecraft:lava']])
+    dim.setBlockType({x,y:64,z:8},type);
+  dim.setBlockType({x:7,y:64,z:7},'minecraft:stone');
+  await entityDieSignal.fire({deadEntity:owner});
+  assert.equal(dim.getBlock({x:7,y:64,z:8}).typeId,'minecraft:magma');
+  assert.equal(dim.getBlock({x:9,y:64,z:8}).typeId,'minecraft:magma');
+  assert.equal(dim.getBlock({x:7,y:64,z:7}).typeId,'minecraft:stone');
+  assert.ok(dim.entities.some(e=>e.typeId==='entity:grave_inventory'));
+});

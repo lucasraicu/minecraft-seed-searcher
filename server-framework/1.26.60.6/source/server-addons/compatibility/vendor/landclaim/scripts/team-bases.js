@@ -22,11 +22,11 @@ function syncDirectory(){
     const board=world.scoreboard.getObjective(LAND)??world.scoreboard.addObjective(LAND,'Protected bases');
     if(!isStorageReady()){board.setScore('!epoch',0);published='';return;}
     const plots=ALL_DATA.claims.filter(c=>c.owner!=='Server');
-    const rows=plots.map(c=>{
+    const rows=plots.flatMap(c=>{
         if(!Number.isSafeInteger(c.baseId)||c.baseId<1)throw Error('Missing protected base serial');
         const title=c.baseTeam??0;
         const owner=title?'':c.basePlayerId?'id:'+c.basePlayerId:'name:'+c.owner;
-        return [c.baseId+'|'+owner,title];
+        return [[c.baseId+'|'+owner,title],['meta|'+c.baseId+'|'+String(c.name??'Base').replace(/[\x00-\x1f§]/g,'').slice(0,32),c.isPublished?1:0]];
     });
     const signature=JSON.stringify(rows);
     if(signature===published&&scoreOf(board,'!epoch')===epoch)return;
@@ -71,9 +71,50 @@ export function installTeamBases(){
         if(actor?.typeId==='minecraft:player')clearOpened(opened,'p|'+actor.id);
     });
     world.afterEvents.playerLeave.subscribe(event=>clearOpened(opened,'p|'+event.playerId));
-    observeClaimWrites(refresh);
+    const cacheAuthority=world.scoreboard.getObjective('lc_cache_auth')??world.scoreboard.addObjective('lc_cache_auth','Cache placement authority');
+    cacheAuthority.setScore('boot',epoch);
+    let claimRevision=1;
+    cacheAuthority.setScore('revision',claimRevision);
+    observeClaimWrites(()=>{
+        cacheAuthority.setScore('revision',++claimRevision);
+        refresh();
+    });
     refresh();
-    system.runInterval(()=>{if(scoreOf(board,'!epoch')!==epoch)refresh();},20);
+    system.runInterval(()=>{
+        if(scoreOf(board,'!epoch')!==epoch)refresh();
+        reconcileTeamLand();
+    },20);
+}
+// Economy grants expiry for the saved serial and owner. Removing the claim releases its protection.
+export function reconcileTeamLand(){
+    const board=access();if(!board)return;
+    const previous=ALL_DATA.claims.slice(),undo=[],migrated=[];
+    for(const claim of previous){
+        if(!claim.baseId||claim.owner==='Server'||claim.baseTeam)continue;
+        const reclaimed=scoreOf(board,'reclaim|'+claim.baseId);
+        if(reclaimed>0&&reclaimed===scoreOf(board,'b|'+claim.baseId)){
+            undo.push([claim,claim.isPublished,claim.baseTeam]);
+            claim.baseTeam=reclaimed;claim.isPublished=false;
+            continue;
+        }
+        const owner=claim.basePlayerId?'id:'+claim.basePlayerId:'name:'+claim.owner;
+        if(scoreOf(board,'expire|'+claim.baseId+'|'+owner)===1&&!baseTeam(claim)){
+            ALL_DATA.claims.splice(ALL_DATA.claims.indexOf(claim),1);
+            continue;
+        }
+        if(!claim.basePlayerId&&!baseTeam(claim)&&!scoreOf(board,'grace|'+claim.baseId)){
+            const candidates=(world.getAllPlayers?.()??[]).filter(p=>p.name===claim.owner&&scoreOf(board,'legacy|'+p.name+'|'+p.id)===1);
+            if(candidates.length===1&&!previous.some(c=>c.owner===claim.owner&&c.basePlayerId&&c.basePlayerId!==candidates[0].id)){
+                migrated.push(claim);claim.basePlayerId=candidates[0].id;
+            }
+        }
+    }
+    if(previous.length===ALL_DATA.claims.length&&!undo.length&&!migrated.length)return;
+    if(!saveAllData(true)){
+        ALL_DATA.claims.splice(0,ALL_DATA.claims.length,...previous);
+        for(const claim of migrated)delete claim.basePlayerId;
+        for(const [claim,published,team] of undo){claim.isPublished=published;claim.baseTeam=team;}
+    }
 }
 function access(){
     if(!epoch||!isStorageReady()||scoreOf(world.scoreboard.getObjective(LAND),'!epoch')!==epoch)return;
@@ -85,6 +126,9 @@ export function baseScope(player){
     if(!Number.isInteger(value)||value<0)return;
     const team=Math.floor(value/16), role=value%16;
     return {team,manager:!team||((role-1)%3)>0,limit:team?2:1};
+}
+export function publishedBase(claim){
+    return !!claim?.isPublished&&(!claim.baseId||!!claim.baseTeam||!scoreOf(access(),'reclaim|'+claim.baseId));
 }
 export function baseTeam(claim){
     if(!claim.baseId)return 0;
@@ -101,13 +145,8 @@ export function ownsBase(player,claim){
 export function quotaClaims(player){
     const scope=baseScope(player), board=access();
     if(!scope||!board)throw Error('Base permissions are loading');
-    return ALL_DATA.claims.filter(claim=>{
-        if(claim.owner==='Server')return false;
-        if(ownsBase(player,claim))return true;
-        if(!scope.team||baseTeam(claim))return false;
-        const owner=claim.basePlayerId?'p|'+claim.basePlayerId:'u|'+claim.owner;
-        return Math.floor((scoreOf(board,owner)??0)/16)===scope.team;
-    });
+    return ALL_DATA.claims.filter(claim=>claim.owner!=='Server'&&(scope.team?
+        baseTeam(claim)===scope.team:ownsBase(player,claim)));
 }
 export function mayUseBase(player,claim){
     if(!claim.baseId)return claim.owner===player.name||(!(claim.banned??[]).includes(player.name)&&(claim.members??[]).includes(player.name));
@@ -117,10 +156,13 @@ export function mayUseBase(player,claim){
 }
 export function safeBaseDeparture(claim,packet){
     const board=access();
-    if(!board)return false;
+    if(!board)throw Error('Base permissions are loading');
     const team=baseTeam(claim);
     if(team)return Math.floor((scoreOf(board,'a|'+packet.accountId)??0)/16)===team;
-    return (claim.owner===packet.playerName||(claim.members??[]).includes(packet.playerName))&&!(claim.banned??[]).includes(packet.playerName);
+    if(claim.basePlayerId&&(typeof packet.nativePlayerId!=='string'||!packet.nativePlayerId||packet.nativePlayerId.length>160))
+        throw Error('Stable departure identity required');
+    const owner=claim.basePlayerId?claim.basePlayerId===packet.nativePlayerId:claim.owner===packet.playerName;
+    return (owner||(claim.members??[]).includes(packet.playerName))&&!(claim.banned??[]).includes(packet.playerName);
 }
 export function baseOwnerLabel(claim){
     if(!claim.baseId)return claim.owner;

@@ -1,0 +1,68 @@
+{
+  "status": "PASS",
+  "run_id": "a814e04b6474",
+  "image": {
+    "name": "bedrock-verification-poc:1.26.60.6-lraicu",
+    "id": "sha256:df504f2334db85a6cb4e69808e04e6d13d2c351358c7bcb51a9ab0bd277b18ba",
+    "prefix_verified": true
+  },
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "isolated-hidden-shelf-v1",
+    "status": "PASS",
+    "errors": [],
+    "phase": "capture",
+    "capture": {
+      "samples": 7,
+      "originals": [
+        [
+          "minecraft:shield",
+          1,
+          "First original",
+          [
+            "Shelf witness A"
+          ],
+          7,
+          "survives restore"
+        ],
+        [
+          "minecraft:diamond",
+          1,
+          "Second original",
+          [
+            "Shelf witness B"
+          ],
+          0,
+          ""
+        ]
+      ],
+      "hopperTicks": 1
+    }
+  },
+  "errors": [],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 19.4,
+    "cumulative_sec": 5172.26,
+    "cap_sec": 6000,
+    "exceeded": false,
+    "campaign_id": "client-polish-lraicu-2026-11-30"
+  },
+  "pairedBackupPath": "/Users/lraicu/minecraft-native/1.26.60.6/native-paired-backup-hidden-shelf-ee59cbe7d9",
+  "pairedBackupManifestSha256": "dc7847b54882bb924d55c01cca93e8d3b66ffb2a7af466e8a6ddb925257bca83",
+  "inputs": {
+    "source/reviews/client-polish-2026-11-30/native/hidden_shelf_probe.js": "5dbdcb36f23ae8653f52973c0e6823302ae1b48a45ac9c9b2476f3f4ada6b88a",
+    "source/reviews/client-polish-2026-11-30/native/hidden_shelf_check.py": "8c5061a9062e421ac6a794377d22f58f994ab0345923070fbeeed0a0743d8520",
+    "source/server-addons/economy/tools/bedrock/harness.py": "315242cc9eb3323954470958a34fec9b11e3659ce0d01d514e4614e515ef9f4d",
+    "source/reviews/colosseum-fix-implementation-2026-10-26/stopped_native_backup.py": "536cf2c840f31aa87d4a8fa301c143fdda9d84abfa3d0eab39c1aa86ef854037"
+  },
+  "imageId": "sha256:df504f2334db85a6cb4e69808e04e6d13d2c351358c7bcb51a9ab0bd277b18ba",
+  "scratchPath": "/Users/lraicu/minecraft-native/1.26.60.6/hidden-shelf-capture-6f2478ec",
+  "clientTested": false
+}

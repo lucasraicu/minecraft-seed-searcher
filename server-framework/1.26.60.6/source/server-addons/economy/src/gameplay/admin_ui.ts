@@ -23,7 +23,9 @@ import {
   type MessageFormResponse,
   type ModalFormResponse,
 } from "@minecraft/server-ui";
-import { type Player, PlayerPermissionLevel, ItemStack, system } from "@minecraft/server";
+import { type Player, PlayerPermissionLevel, ItemStack, system, world } from "@minecraft/server";
+import {changeMenuInventory} from '../runtime/menu_inventory.js';
+export const graveRetentionWarning = '§cGraves cannot collect dropped inventory while Keep Inventory is off. Run /gamerule keepinventory true.';
 import type { EconomyPlatform, QuarantineRecord } from "./types.js";
 import {
   SessionManager,
@@ -31,6 +33,8 @@ import {
   validateCoordinateText,
 } from "./validation.js";
 import { reviewBlockedRecovery } from "./blocked_recovery_review.js";
+import { isValidDateKey, utcEpochToChicagoCivil } from '../core/lottery_schedule.js';
+import { showOperatorCrownCalendar } from './crown_auction_ui.js';
 import { openRecoveryTools } from "./admin_recovery_tools.js";
 
 function adminErrorMessage(error: unknown): string {
@@ -116,7 +120,7 @@ export async function openAdminMenu(player:Player,platform:EconomyPlatform,resum
    if(page==='civic'){await openCivicSetup(player);if(player.isValid)player.sendMessage('§7Use the Admin Tool to resume Civic Setup after marking corners.');return;}
     const form = new ActionFormData()
       .title("Bank · Administration")
-      .body("Operator tools. Changes here affect every player.")
+      .body(world.gameRules?.keepInventory === false ? graveRetentionWarning : "Operator tools. Changes here affect every player.")
       .button("§eDiagnostics & Status\n§7View health metrics & ledger stats", "textures/items/book_enchanted")
       .button("§bBank Setup & Commission\n§7Placement preview, register & commission", "textures/items/compass_item")
       .button("§6Maintenance Mode\n§7Enable or disable transactions", "textures/items/redstone_dust")
@@ -128,11 +132,12 @@ export async function openAdminMenu(player:Player,platform:EconomyPlatform,resum
       .button("§bStructure Placement\n§7Arena, gazebo, hub, map & bounty board", "textures/items/compass_item")
       .button("§bTown & Civic Structures\n§7Mark town corners or register structures", "textures/items/compass_item")
       .button("Get Admin Tool\n§7Resume this menu after building", "textures/items/compass_item")
+      .button("Start Crown Auction", "textures/items/gold_ingot")
       .button("Close");
 
 
    const response=await showAdminFormWithRetry(player,form);
-   if(!response||response.selection===undefined||response.selection===11)return;
+   if(!response||response.selection===undefined||response.selection===12)return;
    actionStarted=true;
    switch(response.selection){
     case 0: page=await handleDiagnosticsFlow(player,platform);break;
@@ -145,7 +150,8 @@ export async function openAdminMenu(player:Player,platform:EconomyPlatform,resum
     case 7: await openRecoveryTools(player,platform,undefined,'milestones');break;
     case 8: page='structures';break;
     case 9: page='civic';break;
-    case 10: issueAdminReopenTool(player);break;
+    case 10: await changeMenuInventory(player,()=>issueAdminReopenTool(player));break;
+    case 11: await manageCrownCalendar(player, platform);break;
     default:return;
    }
   }catch(error){
@@ -155,6 +161,38 @@ export async function openAdminMenu(player:Player,platform:EconomyPlatform,resum
    return;
   }finally{if(SessionManager.isCurrent(player,sessionToken))SessionManager.release(player.id);}
  }
+}
+
+async function manageCrownCalendar(player: Player, platform: EconomyPlatform): Promise<void> {
+  const token = SessionManager.token(player);
+  const allowed = () => player.isValid && player.playerPermissionLevel === PlayerPermissionLevel.Operator
+    && SessionManager.isCurrent(player, token);
+  const calendar = platform.engine.getLedger().auctionCalendar;
+  const today = () => utcEpochToChicagoCivil(Date.now()).dateKey;
+  const canSchedule = !calendar || calendar.firstChicagoDate > today();
+  const menu = new ActionFormData().title('Crown Auction')
+    .body(calendar ? `First day: ${calendar.firstChicagoDate} (Chicago)` : 'Choose the first Chicago date for the 24 daily lots.')
+    .button('View full calendar', 'textures/items/book_normal');
+  if (canSchedule) menu.button(calendar ? 'Change first day' : 'Choose first day', 'textures/items/clock_item');
+  const choice = await menu.button('Back').show(player);
+  if (!allowed() || choice.canceled) return;
+  if (choice.selection === 0) { await showOperatorCrownCalendar(player, allowed); return; }
+  if (choice.selection !== 1 || !canSchedule) return;
+  const input = await new ModalFormData().title('First auction day')
+    .textField('Chicago date (YYYY-MM-DD)', today(), { defaultValue: calendar?.firstChicagoDate ?? today() })
+    .submitButton('Review date').show(player);
+  if (!allowed() || input.canceled) return;
+  const date = String(input.formValues?.[0] ?? '').trim();
+  if (!isValidDateKey(date) || date < today()) { player.sendMessage('Choose today or a future Chicago date.'); return; }
+  const confirm = await new MessageFormData().title('Start Crown Auction?')
+    .body(`Day one is ${date} in Chicago. The calendar locks when day one starts.`)
+    .button1('Save first day').button2('Cancel').show(player);
+  if (!allowed() || confirm.canceled || confirm.selection !== 0) return;
+  const live = platform.engine.getLedger().auctionCalendar;
+  if (live?.calendarId !== calendar?.calendarId || live?.configuredAt !== calendar?.configuredAt || date < today())
+    throw Error('The calendar or date changed. Reopen the auction setup.');
+  const result = platform.engine.configureCrownCalendar(platform.account(player), `crown_${date}`, date);
+  player.sendMessage(result.ok ? `Crown Auction day one is ${date} (Chicago).` : result.error.message);
 }
 
 /**
@@ -537,6 +575,7 @@ async function handleForeclosureFlow(
     return;
   }
 
+  platform.stallSelection?.reconcile();
   platform.bank.refreshDisplays();
   player.sendMessage(
     `§a[Admin] Stall ${stallId} foreclosed.\n` +

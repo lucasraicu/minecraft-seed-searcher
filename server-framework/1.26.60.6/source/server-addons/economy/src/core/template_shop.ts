@@ -12,7 +12,7 @@ export class TemplateShop {
   const saved=this.record(account);if(!saved||saved.phase!=='INTENT'||saved.manifest!==manifest)throw Error('No matching saved template intent');
   const issuer=this.issuer(account);this.gateway.transact({issuer,sequence:this.gateway.nextSequence(issuer),body:{reconcile:saved.sequence,manifest},now},draft=>{
    const current=draft.data<TemplatePurchase>(`template:purchase:${account}`);if(current?.phase!=='INTENT'||current.manifest!==manifest)throw Error('Template intent changed');
-   draft.reduce(`template:escrow:${account}`,100);draft.routeFee(100);draft.state(`template:purchase:${account}`,{...current,phase:'DELIVERED'});return {confirmed:true};
+   draft.reduce(`template:escrow:${account}`,100);draft.routeFee(100,'templatePurchase');draft.state(`template:purchase:${account}`,{...current,phase:'DELIVERED'});return {confirmed:true};
   });
  }
  purchase(account:string,sequence:number,plan:TemplatePurchasePlan,now:number):Readonly<TemplatePurchase>{
@@ -33,7 +33,7 @@ export class TemplateShop {
   return this.gateway.transact({issuer,sequence:sequence+1,body:{settle:sequence,delivery},now},draft=>{
    const saved=draft.data<TemplatePurchase>(key);
    if(saved?.sequence!==intent.sequence||saved.phase!=='INTENT'||saved.manifest!==plan.manifest)throw Error('Template purchase state changed');
-   if(delivery==='DELIVERED'){draft.reduce(hold,NETHERITE_TEMPLATE_PRICE);draft.routeFee(NETHERITE_TEMPLATE_PRICE);}
+   if(delivery==='DELIVERED'){draft.reduce(hold,NETHERITE_TEMPLATE_PRICE);draft.routeFee(NETHERITE_TEMPLATE_PRICE,'templatePurchase');}
    else draft.pay(hold,account,NETHERITE_TEMPLATE_PRICE,`template:refund:${account}:${sequence}`);
    const result:TemplatePurchase={...saved,phase:delivery==='DELIVERED'?'DELIVERED':'REFUNDED'};draft.state(key,result);return result;
   });

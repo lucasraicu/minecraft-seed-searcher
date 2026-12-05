@@ -1,39 +1,2705 @@
 // source/reviews/competitive-survival-2026-10-28/arena_entry_service.ts
-import { world as world31, system as system21, GameMode as GameMode2 } from "@minecraft/server";
+import { world as world34, system as system26, GameMode as GameMode2 } from "@minecraft/server";
 import * as gameTest from "@minecraft/server-gametest";
 
-// source/server-addons/economy/src/runtime/competitive_qualification.ts
-var COMPETITIVE_NATIVE_PROOF_SHA256 = "38df6d67b110ed755dfddaa1bf62a3aaf62e6eed7239fca54f1ba43a2df05885";
-function isNativeArenaHeightMoveQualified() {
-  return true;
+// source/server-addons/economy/src/gameplay/stall_selection.ts
+import { system as system4, world as world7, TextPrimitive } from "@minecraft/server";
+
+// source/server-addons/economy/src/gameplay/ui/menu.ts
+import { ActionFormData, FormCancelationReason, MessageFormData } from "@minecraft/server-ui";
+var TONE = { success: "\xA7a", warning: "\xA76", error: "\xA7c", value: "\xA7e", muted: "\xA77", text: "\xA7f" };
+var WORDS = { back: "Back", close: "Close", cancel: "Cancel", next: "Next page", previous: "Previous page" };
+var TITLE_MAX = 32;
+var LABEL_MAX = 28;
+function tone(kind, text) {
+  return `${TONE[kind]}${text}\xA7r`;
 }
-function isNativeShelfDisplayQualified() {
-  return true;
+function plain(text) {
+  return text.replace(/§./g, "").replace(/[\x00-\x1f\x7f]/g, " ").replace(/\s+/g, " ").trim();
 }
-function isNativeCatalogQualified() {
-  return true;
+function truncate(text, max) {
+  const chars = Array.from(text);
+  return chars.length <= max ? text : chars.slice(0, Math.max(1, max - 1)).join("") + "\u2026";
 }
-function isNativeHuntingCacheQualified() {
-  return true;
+function menuTitle(area, screen) {
+  const a = plain(area), s = screen ? plain(screen) : "";
+  return truncate(s ? `${a} \xB7 ${s}` : a, TITLE_MAX);
 }
-function isNativeStaffReserveQualified() {
-  return true;
+var ROLE_ORDER = { primary: 0, secondary: 1, destructive: 2 };
+function orderButtons(buttons) {
+  return buttons.map((b, i) => ({ b, i })).sort((x, y) => ROLE_ORDER[x.b.role ?? "secondary"] - ROLE_ORDER[y.b.role ?? "secondary"] || x.i - y.i).map((x) => x.b);
 }
-function isNativePracticeQualified() {
-  return true;
+function buttonText(button) {
+  const label = truncate(plain(button.label), LABEL_MAX);
+  const head = button.role === "destructive" ? tone("error", label) : label;
+  return button.detail ? `${head}
+${tone("muted", truncate(plain(button.detail), LABEL_MAX + 8))}` : head;
 }
-function isNativeCompetitivePolicyQualified() {
+function buildMenu(spec) {
+  const form = new ActionFormData().title(menuTitle(spec.area, spec.screen));
+  const fullTitle = [spec.area, spec.screen].filter(Boolean).map((t) => plain(t)).join(" \xB7 ");
+  const body = [...Array.from(fullTitle).length > TITLE_MAX ? [fullTitle] : [], ...spec.body ?? []];
+  if (spec.pager && spec.pager.pages > 1) body.push(tone("muted", `Page ${spec.pager.page + 1} of ${spec.pager.pages}`));
+  for (const b of spec.buttons) {
+    const label = plain(b.label), detail = b.detail ? plain(b.detail) : "";
+    if (Array.from(label).length > LABEL_MAX || Array.from(detail).length > LABEL_MAX + 8) body.push(detail ? `${label} \xB7 ${detail}` : label);
+  }
+  if (body.length) form.body(body.join("\n"));
+  const ids = [];
+  for (const b of orderButtons(spec.buttons)) {
+    form.button(buttonText(b), b.icon ?? "textures/items/paper");
+    ids.push(b.id);
+  }
+  if (spec.pager && spec.pager.page > 0) {
+    form.button(WORDS.previous, "textures/ui/arrow_left");
+    ids.push("previous");
+  }
+  if (spec.pager && spec.pager.page < spec.pager.pages - 1) {
+    form.button(WORDS.next, "textures/ui/arrow_right");
+    ids.push("next");
+  }
+  const exit = spec.exit ?? "back";
+  if (exit !== "none") {
+    form.button(exit === "close" ? WORDS.close : WORDS.back, exit === "close" ? "textures/ui/cancel" : "textures/ui/arrow_left");
+    ids.push("exit");
+  }
+  return { form, ids };
+}
+function cancelKind(response) {
+  return response.cancelationReason === FormCancelationReason.UserBusy ? "busy" : "closed";
+}
+async function showMenu(player, spec) {
+  const { form, ids } = buildMenu(spec);
+  const response = await form.show(player);
+  if (response.canceled || response.selection === void 0) return { kind: cancelKind(response) };
+  const id2 = ids[response.selection];
+  return id2 === void 0 ? { kind: "closed" } : { kind: "selected", id: id2 };
+}
+
+// source/server-addons/economy/src/gameplay/bank_access.ts
+import { EquipmentSlot } from "@minecraft/server";
+var BANK_CARD_OWNER_PROPERTY = "economy:card_owner";
+function hasAccountBankCard(player, accountId) {
+  try {
+    const owns = (item2) => item2?.typeId === "economy:bank_card" && item2.getDynamicProperty(BANK_CARD_OWNER_PROPERTY) === accountId;
+    const inventory = player.getComponent("minecraft:inventory")?.container;
+    if (inventory) {
+      for (let slot = 0; slot < inventory.size; slot++) if (owns(inventory.getItem(slot))) return true;
+    }
+    return owns(player.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Offhand));
+  } catch {
+    return false;
+  }
+}
+function requireBankAccess(player, platform) {
+  if (platform.engine.getConfig?.()?.storageBackend !== "cow") return true;
+  const accountId = platform.account(player);
+  if (platform.engine.isAccountFenced?.(accountId)) {
+    player.sendMessage("\xA7e[Central Bank] Your account has unresolved recovery. If you disconnected during combat, your saved consequence must finish first; contact an operator if it is held.");
+    return false;
+  }
+  if (!platform.engine.getAccount(accountId)?.bankCardActivated) {
+    player.sendMessage("\xA7e[Central Bank] Visit a teller and activate your Server Card for free before using this service.");
+    return false;
+  }
+  if (!hasAccountBankCard(player, accountId)) {
+    player.sendMessage("\xA7e[Central Bank] Carry your activated Server Card anywhere in your inventory or offhand. Visit a teller for a free replacement.");
+    return false;
+  }
   return true;
 }
 
-// source/server-addons/economy/src/core/listing_policy.ts
-function listingBlockReason(typeId) {
-  const id2 = typeId.trim().toLowerCase();
-  if (id2.startsWith("effect99:")) return "Gravestones and grave keys can\u2019t be sold.";
-  if (id2.startsWith("ba:")) return "The Advancements book can\u2019t be sold.";
-  if (id2.startsWith("economy:")) return "Bank cards, compasses and other server items can\u2019t be sold.";
-  return void 0;
+// source/server-addons/economy/src/runtime/hud_notice.ts
+import { system } from "@minecraft/server";
+var HUD_PRIORITY_RANK = { direction: 1, event: 2, critical: 3 };
+var ECONOMY_HUD_SOURCE = "economy";
+var MAX_NOTICE_TICKS = 100;
+var leases = /* @__PURE__ */ new Map();
+function current(id2) {
+  const lease = leases.get(id2);
+  if (!lease) return void 0;
+  if (lease.until <= system.currentTick) {
+    leases.delete(id2);
+    return void 0;
+  }
+  return lease;
 }
+function canTakeHud(id2, priority) {
+  const lease = current(id2);
+  return !lease || HUD_PRIORITY_RANK[priority] >= HUD_PRIORITY_RANK[lease.priority];
+}
+function announce(message) {
+  try {
+    if (typeof system.sendScriptEvent === "function") system.sendScriptEvent("economy:hud_notice", JSON.stringify(message));
+  } catch {
+  }
+}
+function showScreenNotice(player, text, ticks = 80, opts = {}) {
+  if (!player.isValid) return false;
+  const priority = opts.priority ?? "event";
+  if (!canTakeHud(player.id, priority)) return false;
+  const token2 = {}, until2 = system.currentTick + ticks;
+  leases.set(player.id, { until: until2, priority, source: ECONOMY_HUD_SOURCE, token: token2 });
+  announce({ player: player.id, ticks: Math.min(ticks, MAX_NOTICE_TICKS), priority, source: ECONOMY_HUD_SOURCE });
+  const refresh = () => {
+    const lease = leases.get(player.id);
+    if (lease?.token !== token2) return;
+    if (!player.isValid || system.currentTick >= until2) {
+      leases.delete(player.id);
+      return;
+    }
+    try {
+      player.onScreenDisplay.setActionBar(text);
+    } catch {
+      leases.delete(player.id);
+      return;
+    }
+    system.runTimeout(refresh, 20);
+  };
+  refresh();
+  return true;
+}
+function writeHudOnce(player, text, opts = {}) {
+  if (!player || player.isValid === false || !player.onScreenDisplay) return false;
+  const priority = opts.priority ?? "event", ticks = Math.max(1, Math.min(opts.ticks ?? 40, MAX_NOTICE_TICKS));
+  if (typeof player.id === "string") {
+    if (!canTakeHud(player.id, priority)) return false;
+    leases.set(player.id, { until: system.currentTick + ticks, priority, source: ECONOMY_HUD_SOURCE });
+    announce({ player: player.id, ticks, priority, source: ECONOMY_HUD_SOURCE });
+  }
+  try {
+    player.onScreenDisplay.setActionBar(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// source/server-addons/economy/src/runtime/stall_placement.ts
+import { BlockPermutation as BlockPermutation3, world as world6 } from "@minecraft/server";
+
+// source/server-addons/economy/src/runtime/layout.ts
+var BANK_LAYOUT = {
+  "verified": true,
+  "name": "economy:bank_empty",
+  "structureHash": "5485c52236f2f4f0a48471539e24ed97a400f2f7652ef1b739bffcab57eb5f84",
+  "dimensions": {
+    "width": 33,
+    "height": 32,
+    "length": 37
+  },
+  "centroidOffset": {
+    "x": 16,
+    "y": 0,
+    "z": 18
+  },
+  "shulkers": [
+    {
+      "id": "retail_x3_y1_z15",
+      "x": 3,
+      "y": 1,
+      "z": 15,
+      "blockType": "economy:market_stall",
+      "sign": {
+        "x": 3,
+        "y": 2,
+        "z": 15
+      }
+    },
+    {
+      "id": "retail_x3_y1_z17",
+      "x": 3,
+      "y": 1,
+      "z": 17,
+      "blockType": "economy:market_stall",
+      "sign": {
+        "x": 3,
+        "y": 2,
+        "z": 17
+      }
+    },
+    {
+      "id": "retail_x3_y1_z18",
+      "x": 3,
+      "y": 1,
+      "z": 18,
+      "blockType": "economy:market_stall",
+      "sign": {
+        "x": 3,
+        "y": 2,
+        "z": 18
+      }
+    },
+    {
+      "id": "retail_x3_y1_z20",
+      "x": 3,
+      "y": 1,
+      "z": 20,
+      "blockType": "economy:market_stall",
+      "sign": {
+        "x": 3,
+        "y": 2,
+        "z": 20
+      }
+    },
+    {
+      "id": "retail_x5_y1_z15",
+      "x": 5,
+      "y": 1,
+      "z": 15,
+      "blockType": "economy:market_stall",
+      "sign": {
+        "x": 5,
+        "y": 2,
+        "z": 15
+      }
+    },
+    {
+      "id": "retail_x6_y1_z15",
+      "x": 6,
+      "y": 1,
+      "z": 15,
+      "blockType": "economy:market_stall",
+      "sign": {
+        "x": 6,
+        "y": 2,
+        "z": 15
+      }
+    },
+    {
+      "id": "retail_x8_y1_z15",
+      "x": 8,
+      "y": 1,
+      "z": 15,
+      "blockType": "economy:market_stall",
+      "sign": {
+        "x": 8,
+        "y": 2,
+        "z": 15
+      }
+    },
+    {
+      "id": "retail_x9_y1_z16",
+      "x": 9,
+      "y": 1,
+      "z": 16,
+      "blockType": "economy:market_stall",
+      "sign": {
+        "x": 9,
+        "y": 2,
+        "z": 16
+      }
+    },
+    {
+      "id": "retail_x13_y1_z16",
+      "x": 13,
+      "y": 1,
+      "z": 16,
+      "blockType": "economy:market_stall",
+      "sign": {
+        "x": 13,
+        "y": 2,
+        "z": 16
+      }
+    },
+    {
+      "id": "retail_x17_y1_z26",
+      "x": 17,
+      "y": 1,
+      "z": 26,
+      "blockType": "economy:market_stall",
+      "sign": {
+        "x": 17,
+        "y": 2,
+        "z": 26
+      }
+    },
+    {
+      "id": "retail_x21_y1_z16",
+      "x": 21,
+      "y": 1,
+      "z": 16,
+      "blockType": "economy:market_stall",
+      "sign": {
+        "x": 21,
+        "y": 2,
+        "z": 16
+      }
+    },
+    {
+      "id": "retail_x29_y1_z16",
+      "x": 29,
+      "y": 1,
+      "z": 16,
+      "blockType": "economy:market_stall",
+      "sign": {
+        "x": 29,
+        "y": 2,
+        "z": 16
+      }
+    },
+    {
+      "id": "retail_x31_y1_z16",
+      "x": 31,
+      "y": 1,
+      "z": 16,
+      "blockType": "economy:market_stall",
+      "sign": {
+        "x": 31,
+        "y": 2,
+        "z": 16
+      }
+    },
+    {
+      "id": "retail_x31_y1_z17",
+      "x": 31,
+      "y": 1,
+      "z": 17,
+      "blockType": "economy:market_stall",
+      "sign": {
+        "x": 31,
+        "y": 2,
+        "z": 17
+      }
+    },
+    {
+      "id": "retail_x31_y1_z18",
+      "x": 31,
+      "y": 1,
+      "z": 18,
+      "blockType": "economy:market_stall",
+      "sign": {
+        "x": 31,
+        "y": 2,
+        "z": 18
+      }
+    },
+    {
+      "id": "retail_x31_y1_z20",
+      "x": 31,
+      "y": 1,
+      "z": 20,
+      "blockType": "economy:market_stall",
+      "sign": {
+        "x": 31,
+        "y": 2,
+        "z": 20
+      }
+    },
+    {
+      "id": "retail_x22_y2_z15",
+      "x": 22,
+      "y": 2,
+      "z": 15,
+      "blockType": "economy:market_stall",
+      "sign": {
+        "x": 22,
+        "y": 3,
+        "z": 15
+      }
+    },
+    {
+      "id": "retail_x24_y2_z15",
+      "x": 24,
+      "y": 2,
+      "z": 15,
+      "blockType": "economy:market_stall",
+      "sign": {
+        "x": 24,
+        "y": 3,
+        "z": 15
+      }
+    },
+    {
+      "id": "retail_x3_y1_z21",
+      "x": 3,
+      "y": 1,
+      "z": 21,
+      "blockType": "economy:market_stall"
+    },
+    {
+      "id": "retail_x3_y1_z24",
+      "x": 3,
+      "y": 1,
+      "z": 24,
+      "blockType": "economy:market_stall"
+    }
+  ],
+  "tellers": [
+    {
+      "typeId": "economy:teller",
+      "x": 11.5,
+      "y": 1,
+      "z": 12.5
+    },
+    {
+      "typeId": "economy:teller",
+      "x": 15.5,
+      "y": 1,
+      "z": 12.5
+    },
+    {
+      "typeId": "economy:teller",
+      "x": 19.5,
+      "y": 1,
+      "z": 12.5
+    },
+    {
+      "typeId": "economy:teller",
+      "x": 23.5,
+      "y": 1,
+      "z": 12.5
+    },
+    {
+      "typeId": "economy:teller",
+      "x": 27.5,
+      "y": 1,
+      "z": 12.5
+    }
+  ],
+  "displays": [],
+  "terminals": [
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 3,
+      "z": 16
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 3,
+      "z": 17
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 3,
+      "z": 18
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 3,
+      "z": 19
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 3,
+      "z": 20
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 3,
+      "z": 21
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 3,
+      "z": 22
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 3,
+      "z": 23
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 3,
+      "z": 24
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 3,
+      "z": 25
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 4,
+      "z": 16
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 4,
+      "z": 17
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 4,
+      "z": 18
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 4,
+      "z": 19
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 4,
+      "z": 20
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 4,
+      "z": 21
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 4,
+      "z": 22
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 4,
+      "z": 23
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 4,
+      "z": 24
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 4,
+      "z": 25
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 5,
+      "z": 16
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 5,
+      "z": 17
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 5,
+      "z": 18
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 5,
+      "z": 19
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 5,
+      "z": 20
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 5,
+      "z": 21
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 5,
+      "z": 22
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 5,
+      "z": 23
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 5,
+      "z": 24
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 5,
+      "z": 25
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 6,
+      "z": 16
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 6,
+      "z": 17
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 6,
+      "z": 18
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 6,
+      "z": 19
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 6,
+      "z": 20
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 6,
+      "z": 21
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 6,
+      "z": 22
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 6,
+      "z": 23
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 6,
+      "z": 24
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 6,
+      "z": 25
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 7,
+      "z": 16
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 7,
+      "z": 17
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 7,
+      "z": 18
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 7,
+      "z": 19
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 7,
+      "z": 20
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 7,
+      "z": 21
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 7,
+      "z": 22
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 7,
+      "z": 23
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 7,
+      "z": 24
+    },
+    {
+      "typeId": "economy:market_board",
+      "x": 3,
+      "y": 7,
+      "z": 25
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 3,
+      "z": 16
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 3,
+      "z": 17
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 3,
+      "z": 18
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 3,
+      "z": 19
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 3,
+      "z": 20
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 3,
+      "z": 21
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 3,
+      "z": 22
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 3,
+      "z": 23
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 3,
+      "z": 24
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 3,
+      "z": 25
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 4,
+      "z": 16
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 4,
+      "z": 17
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 4,
+      "z": 18
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 4,
+      "z": 19
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 4,
+      "z": 20
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 4,
+      "z": 21
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 4,
+      "z": 22
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 4,
+      "z": 23
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 4,
+      "z": 24
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 4,
+      "z": 25
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 5,
+      "z": 16
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 5,
+      "z": 17
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 5,
+      "z": 18
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 5,
+      "z": 19
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 5,
+      "z": 20
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 5,
+      "z": 21
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 5,
+      "z": 22
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 5,
+      "z": 23
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 5,
+      "z": 24
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 5,
+      "z": 25
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 6,
+      "z": 16
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 6,
+      "z": 17
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 6,
+      "z": 18
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 6,
+      "z": 19
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 6,
+      "z": 20
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 6,
+      "z": 21
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 6,
+      "z": 22
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 6,
+      "z": 23
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 6,
+      "z": 24
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 6,
+      "z": 25
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 7,
+      "z": 16
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 7,
+      "z": 17
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 7,
+      "z": 18
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 7,
+      "z": 19
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 7,
+      "z": 20
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 7,
+      "z": 21
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 7,
+      "z": 22
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 7,
+      "z": 23
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 7,
+      "z": 24
+    },
+    {
+      "typeId": "economy:wealth_board",
+      "x": 31,
+      "y": 7,
+      "z": 25
+    },
+    {
+      "typeId": "economy:job_board",
+      "x": 3,
+      "y": 3,
+      "z": 15
+    },
+    {
+      "typeId": "economy:job_board",
+      "x": 4,
+      "y": 3,
+      "z": 15
+    },
+    {
+      "typeId": "economy:job_board",
+      "x": 5,
+      "y": 3,
+      "z": 15
+    },
+    {
+      "typeId": "economy:job_board",
+      "x": 6,
+      "y": 3,
+      "z": 15
+    },
+    {
+      "typeId": "economy:job_board",
+      "x": 7,
+      "y": 3,
+      "z": 15
+    },
+    {
+      "typeId": "economy:job_board",
+      "x": 8,
+      "y": 3,
+      "z": 15
+    },
+    {
+      "typeId": "economy:job_board",
+      "x": 3,
+      "y": 4,
+      "z": 15
+    },
+    {
+      "typeId": "economy:job_board",
+      "x": 4,
+      "y": 4,
+      "z": 15
+    },
+    {
+      "typeId": "economy:job_board",
+      "x": 5,
+      "y": 4,
+      "z": 15
+    },
+    {
+      "typeId": "economy:job_board",
+      "x": 6,
+      "y": 4,
+      "z": 15
+    },
+    {
+      "typeId": "economy:job_board",
+      "x": 7,
+      "y": 4,
+      "z": 15
+    },
+    {
+      "typeId": "economy:job_board",
+      "x": 8,
+      "y": 4,
+      "z": 15
+    }
+  ],
+  "overlay": [
+    {
+      "x": 3,
+      "y": 1,
+      "z": 15,
+      "typeId": "economy:market_stall",
+      "states": {}
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "z": 15,
+      "typeId": "minecraft:wall_sign",
+      "states": {
+        "facing_direction": 3
+      }
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "z": 17,
+      "typeId": "economy:market_stall",
+      "states": {}
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "z": 17,
+      "typeId": "minecraft:wall_sign",
+      "states": {
+        "facing_direction": 5
+      }
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "z": 18,
+      "typeId": "economy:market_stall",
+      "states": {}
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "z": 18,
+      "typeId": "minecraft:wall_sign",
+      "states": {
+        "facing_direction": 5
+      }
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "z": 20,
+      "typeId": "economy:market_stall",
+      "states": {}
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "z": 20,
+      "typeId": "minecraft:wall_sign",
+      "states": {
+        "facing_direction": 5
+      }
+    },
+    {
+      "x": 5,
+      "y": 1,
+      "z": 15,
+      "typeId": "economy:market_stall",
+      "states": {}
+    },
+    {
+      "x": 5,
+      "y": 2,
+      "z": 15,
+      "typeId": "minecraft:wall_sign",
+      "states": {
+        "facing_direction": 3
+      }
+    },
+    {
+      "x": 6,
+      "y": 1,
+      "z": 15,
+      "typeId": "economy:market_stall",
+      "states": {}
+    },
+    {
+      "x": 6,
+      "y": 2,
+      "z": 15,
+      "typeId": "minecraft:wall_sign",
+      "states": {
+        "facing_direction": 3
+      }
+    },
+    {
+      "x": 8,
+      "y": 1,
+      "z": 15,
+      "typeId": "economy:market_stall",
+      "states": {}
+    },
+    {
+      "x": 8,
+      "y": 2,
+      "z": 15,
+      "typeId": "minecraft:wall_sign",
+      "states": {
+        "facing_direction": 3
+      }
+    },
+    {
+      "x": 9,
+      "y": 1,
+      "z": 16,
+      "typeId": "economy:market_stall",
+      "states": {}
+    },
+    {
+      "x": 9,
+      "y": 2,
+      "z": 16,
+      "typeId": "minecraft:wall_sign",
+      "states": {
+        "facing_direction": 3
+      }
+    },
+    {
+      "x": 13,
+      "y": 1,
+      "z": 16,
+      "typeId": "economy:market_stall",
+      "states": {}
+    },
+    {
+      "x": 13,
+      "y": 2,
+      "z": 16,
+      "typeId": "minecraft:wall_sign",
+      "states": {
+        "facing_direction": 3
+      }
+    },
+    {
+      "x": 17,
+      "y": 1,
+      "z": 26,
+      "typeId": "economy:market_stall",
+      "states": {}
+    },
+    {
+      "x": 17,
+      "y": 2,
+      "z": 26,
+      "typeId": "minecraft:wall_sign",
+      "states": {
+        "facing_direction": 2
+      }
+    },
+    {
+      "x": 21,
+      "y": 1,
+      "z": 16,
+      "typeId": "economy:market_stall",
+      "states": {}
+    },
+    {
+      "x": 21,
+      "y": 2,
+      "z": 16,
+      "typeId": "minecraft:wall_sign",
+      "states": {
+        "facing_direction": 3
+      }
+    },
+    {
+      "x": 29,
+      "y": 1,
+      "z": 16,
+      "typeId": "economy:market_stall",
+      "states": {}
+    },
+    {
+      "x": 29,
+      "y": 2,
+      "z": 16,
+      "typeId": "minecraft:wall_sign",
+      "states": {
+        "facing_direction": 3
+      }
+    },
+    {
+      "x": 31,
+      "y": 1,
+      "z": 16,
+      "typeId": "economy:market_stall",
+      "states": {}
+    },
+    {
+      "x": 31,
+      "y": 2,
+      "z": 16,
+      "typeId": "minecraft:wall_sign",
+      "states": {
+        "facing_direction": 4
+      }
+    },
+    {
+      "x": 31,
+      "y": 1,
+      "z": 17,
+      "typeId": "economy:market_stall",
+      "states": {}
+    },
+    {
+      "x": 31,
+      "y": 2,
+      "z": 17,
+      "typeId": "minecraft:wall_sign",
+      "states": {
+        "facing_direction": 4
+      }
+    },
+    {
+      "x": 31,
+      "y": 1,
+      "z": 18,
+      "typeId": "economy:market_stall",
+      "states": {}
+    },
+    {
+      "x": 31,
+      "y": 2,
+      "z": 18,
+      "typeId": "minecraft:wall_sign",
+      "states": {
+        "facing_direction": 4
+      }
+    },
+    {
+      "x": 31,
+      "y": 1,
+      "z": 20,
+      "typeId": "economy:market_stall",
+      "states": {}
+    },
+    {
+      "x": 31,
+      "y": 2,
+      "z": 20,
+      "typeId": "minecraft:wall_sign",
+      "states": {
+        "facing_direction": 4
+      }
+    },
+    {
+      "x": 22,
+      "y": 2,
+      "z": 15,
+      "typeId": "economy:market_stall",
+      "states": {}
+    },
+    {
+      "x": 22,
+      "y": 3,
+      "z": 15,
+      "typeId": "minecraft:wall_sign",
+      "states": {
+        "facing_direction": 5
+      }
+    },
+    {
+      "x": 24,
+      "y": 2,
+      "z": 15,
+      "typeId": "economy:market_stall",
+      "states": {}
+    },
+    {
+      "x": 24,
+      "y": 3,
+      "z": 15,
+      "typeId": "minecraft:wall_sign",
+      "states": {
+        "facing_direction": 4
+      }
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "z": 21,
+      "typeId": "economy:market_stall",
+      "states": {}
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "z": 24,
+      "typeId": "economy:market_stall",
+      "states": {}
+    }
+  ],
+  "layoutVersion": 2,
+  "storagePairs": [
+    {
+      "a": {
+        "x": 22,
+        "y": 13,
+        "z": 9
+      },
+      "b": {
+        "x": 22,
+        "y": 13,
+        "z": 10
+      },
+      "facing": 5,
+      "approach": {
+        "x": 23,
+        "y": 13,
+        "z": 9
+      },
+      "stallId": "retail_x3_y1_z15",
+      "unitId": "s01A"
+    },
+    {
+      "a": {
+        "x": 22,
+        "y": 13,
+        "z": 18
+      },
+      "b": {
+        "x": 22,
+        "y": 13,
+        "z": 19
+      },
+      "facing": 5,
+      "approach": {
+        "x": 23,
+        "y": 13,
+        "z": 18
+      },
+      "stallId": "retail_x3_y1_z15",
+      "unitId": "s01B"
+    },
+    {
+      "a": {
+        "x": 23,
+        "y": 13,
+        "z": 25
+      },
+      "b": {
+        "x": 23,
+        "y": 13,
+        "z": 26
+      },
+      "facing": 5,
+      "approach": {
+        "x": 24,
+        "y": 13,
+        "z": 25
+      },
+      "stallId": "retail_x3_y1_z15",
+      "unitId": "s01C"
+    },
+    {
+      "a": {
+        "x": 19,
+        "y": 13,
+        "z": 14
+      },
+      "b": {
+        "x": 20,
+        "y": 13,
+        "z": 14
+      },
+      "facing": 2,
+      "approach": {
+        "x": 19,
+        "y": 13,
+        "z": 13
+      },
+      "stallId": "retail_x3_y1_z17",
+      "unitId": "s02A"
+    },
+    {
+      "a": {
+        "x": 4,
+        "y": 13,
+        "z": 19
+      },
+      "b": {
+        "x": 4,
+        "y": 13,
+        "z": 20
+      },
+      "facing": 5,
+      "approach": {
+        "x": 5,
+        "y": 13,
+        "z": 19
+      },
+      "stallId": "retail_x3_y1_z17",
+      "unitId": "s02B"
+    },
+    {
+      "a": {
+        "x": 17,
+        "y": 13,
+        "z": 15
+      },
+      "b": {
+        "x": 18,
+        "y": 13,
+        "z": 15
+      },
+      "facing": 2,
+      "approach": {
+        "x": 17,
+        "y": 13,
+        "z": 14
+      },
+      "stallId": "retail_x3_y1_z17",
+      "unitId": "s02C"
+    },
+    {
+      "a": {
+        "x": 18,
+        "y": 13,
+        "z": 7
+      },
+      "b": {
+        "x": 19,
+        "y": 13,
+        "z": 7
+      },
+      "facing": 2,
+      "approach": {
+        "x": 18,
+        "y": 13,
+        "z": 6
+      },
+      "stallId": "retail_x3_y1_z18",
+      "unitId": "s03A"
+    },
+    {
+      "a": {
+        "x": 15,
+        "y": 13,
+        "z": 14
+      },
+      "b": {
+        "x": 15,
+        "y": 13,
+        "z": 15
+      },
+      "facing": 5,
+      "approach": {
+        "x": 16,
+        "y": 13,
+        "z": 14
+      },
+      "stallId": "retail_x3_y1_z18",
+      "unitId": "s03B"
+    },
+    {
+      "a": {
+        "x": 14,
+        "y": 13,
+        "z": 7
+      },
+      "b": {
+        "x": 15,
+        "y": 13,
+        "z": 7
+      },
+      "facing": 2,
+      "approach": {
+        "x": 14,
+        "y": 13,
+        "z": 6
+      },
+      "stallId": "retail_x3_y1_z18",
+      "unitId": "s03C"
+    },
+    {
+      "a": {
+        "x": 9,
+        "y": 13,
+        "z": 11
+      },
+      "b": {
+        "x": 10,
+        "y": 13,
+        "z": 11
+      },
+      "facing": 2,
+      "approach": {
+        "x": 9,
+        "y": 13,
+        "z": 10
+      },
+      "stallId": "retail_x3_y1_z20",
+      "unitId": "s04A"
+    },
+    {
+      "a": {
+        "x": 6,
+        "y": 13,
+        "z": 11
+      },
+      "b": {
+        "x": 7,
+        "y": 13,
+        "z": 11
+      },
+      "facing": 2,
+      "approach": {
+        "x": 6,
+        "y": 13,
+        "z": 10
+      },
+      "stallId": "retail_x3_y1_z20",
+      "unitId": "s04B"
+    },
+    {
+      "a": {
+        "x": 10,
+        "y": 13,
+        "z": 3
+      },
+      "b": {
+        "x": 10,
+        "y": 13,
+        "z": 4
+      },
+      "facing": 5,
+      "approach": {
+        "x": 11,
+        "y": 13,
+        "z": 3
+      },
+      "stallId": "retail_x3_y1_z20",
+      "unitId": "s04C"
+    },
+    {
+      "a": {
+        "x": 4,
+        "y": 13,
+        "z": 10
+      },
+      "b": {
+        "x": 4,
+        "y": 13,
+        "z": 11
+      },
+      "facing": 5,
+      "approach": {
+        "x": 5,
+        "y": 13,
+        "z": 10
+      },
+      "stallId": "retail_x5_y1_z15",
+      "unitId": "s05A"
+    },
+    {
+      "a": {
+        "x": 4,
+        "y": 13,
+        "z": 7
+      },
+      "b": {
+        "x": 5,
+        "y": 13,
+        "z": 7
+      },
+      "facing": 2,
+      "approach": {
+        "x": 4,
+        "y": 13,
+        "z": 6
+      },
+      "stallId": "retail_x5_y1_z15",
+      "unitId": "s05B"
+    },
+    {
+      "a": {
+        "x": 11,
+        "y": 13,
+        "z": 20
+      },
+      "b": {
+        "x": 12,
+        "y": 13,
+        "z": 20
+      },
+      "facing": 2,
+      "approach": {
+        "x": 11,
+        "y": 13,
+        "z": 19
+      },
+      "stallId": "retail_x5_y1_z15",
+      "unitId": "s05C"
+    },
+    {
+      "a": {
+        "x": 15,
+        "y": 13,
+        "z": 9
+      },
+      "b": {
+        "x": 15,
+        "y": 13,
+        "z": 10
+      },
+      "facing": 5,
+      "approach": {
+        "x": 16,
+        "y": 13,
+        "z": 9
+      },
+      "stallId": "retail_x6_y1_z15",
+      "unitId": "s06A"
+    },
+    {
+      "a": {
+        "x": 11,
+        "y": 13,
+        "z": 12
+      },
+      "b": {
+        "x": 12,
+        "y": 13,
+        "z": 12
+      },
+      "facing": 2,
+      "approach": {
+        "x": 11,
+        "y": 13,
+        "z": 11
+      },
+      "stallId": "retail_x6_y1_z15",
+      "unitId": "s06B"
+    },
+    {
+      "a": {
+        "x": 4,
+        "y": 13,
+        "z": 13
+      },
+      "b": {
+        "x": 4,
+        "y": 13,
+        "z": 14
+      },
+      "facing": 5,
+      "approach": {
+        "x": 5,
+        "y": 13,
+        "z": 13
+      },
+      "stallId": "retail_x6_y1_z15",
+      "unitId": "s06C"
+    },
+    {
+      "a": {
+        "x": 9,
+        "y": 13,
+        "z": 7
+      },
+      "b": {
+        "x": 10,
+        "y": 13,
+        "z": 7
+      },
+      "facing": 2,
+      "approach": {
+        "x": 9,
+        "y": 13,
+        "z": 6
+      },
+      "stallId": "retail_x8_y1_z15",
+      "unitId": "s07A"
+    },
+    {
+      "a": {
+        "x": 25,
+        "y": 13,
+        "z": 26
+      },
+      "b": {
+        "x": 26,
+        "y": 13,
+        "z": 26
+      },
+      "facing": 2,
+      "approach": {
+        "x": 25,
+        "y": 13,
+        "z": 25
+      },
+      "stallId": "retail_x8_y1_z15",
+      "unitId": "s07B"
+    },
+    {
+      "a": {
+        "x": 26,
+        "y": 13,
+        "z": 17
+      },
+      "b": {
+        "x": 26,
+        "y": 13,
+        "z": 18
+      },
+      "facing": 5,
+      "approach": {
+        "x": 27,
+        "y": 13,
+        "z": 17
+      },
+      "stallId": "retail_x8_y1_z15",
+      "unitId": "s07C"
+    },
+    {
+      "a": {
+        "x": 23,
+        "y": 13,
+        "z": 3
+      },
+      "b": {
+        "x": 23,
+        "y": 13,
+        "z": 4
+      },
+      "facing": 5,
+      "approach": {
+        "x": 24,
+        "y": 13,
+        "z": 3
+      },
+      "stallId": "retail_x9_y1_z16",
+      "unitId": "s08A"
+    },
+    {
+      "a": {
+        "x": 23,
+        "y": 13,
+        "z": 20
+      },
+      "b": {
+        "x": 23,
+        "y": 13,
+        "z": 21
+      },
+      "facing": 5,
+      "approach": {
+        "x": 24,
+        "y": 13,
+        "z": 20
+      },
+      "stallId": "retail_x9_y1_z16",
+      "unitId": "s08B"
+    },
+    {
+      "a": {
+        "x": 28,
+        "y": 13,
+        "z": 20
+      },
+      "b": {
+        "x": 29,
+        "y": 13,
+        "z": 20
+      },
+      "facing": 2,
+      "approach": {
+        "x": 28,
+        "y": 13,
+        "z": 19
+      },
+      "stallId": "retail_x9_y1_z16",
+      "unitId": "s08C"
+    },
+    {
+      "a": {
+        "x": 26,
+        "y": 13,
+        "z": 14
+      },
+      "b": {
+        "x": 26,
+        "y": 13,
+        "z": 15
+      },
+      "facing": 5,
+      "approach": {
+        "x": 27,
+        "y": 13,
+        "z": 14
+      },
+      "stallId": "retail_x13_y1_z16",
+      "unitId": "s09A"
+    },
+    {
+      "a": {
+        "x": 26,
+        "y": 13,
+        "z": 10
+      },
+      "b": {
+        "x": 26,
+        "y": 13,
+        "z": 11
+      },
+      "facing": 5,
+      "approach": {
+        "x": 27,
+        "y": 13,
+        "z": 10
+      },
+      "stallId": "retail_x13_y1_z16",
+      "unitId": "s09B"
+    },
+    {
+      "a": {
+        "x": 7,
+        "y": 13,
+        "z": 20
+      },
+      "b": {
+        "x": 8,
+        "y": 13,
+        "z": 20
+      },
+      "facing": 2,
+      "approach": {
+        "x": 7,
+        "y": 13,
+        "z": 19
+      },
+      "stallId": "retail_x13_y1_z16",
+      "unitId": "s09C"
+    },
+    {
+      "a": {
+        "x": 24,
+        "y": 13,
+        "z": 9
+      },
+      "b": {
+        "x": 25,
+        "y": 13,
+        "z": 9
+      },
+      "facing": 2,
+      "approach": {
+        "x": 24,
+        "y": 13,
+        "z": 8
+      },
+      "stallId": "retail_x17_y1_z26",
+      "unitId": "s10A"
+    },
+    {
+      "a": {
+        "x": 4,
+        "y": 13,
+        "z": 16
+      },
+      "b": {
+        "x": 4,
+        "y": 13,
+        "z": 17
+      },
+      "facing": 5,
+      "approach": {
+        "x": 5,
+        "y": 13,
+        "z": 16
+      },
+      "stallId": "retail_x17_y1_z26",
+      "unitId": "s10B"
+    },
+    {
+      "a": {
+        "x": 23,
+        "y": 13,
+        "z": 6
+      },
+      "b": {
+        "x": 23,
+        "y": 13,
+        "z": 7
+      },
+      "facing": 5,
+      "approach": {
+        "x": 24,
+        "y": 13,
+        "z": 6
+      },
+      "stallId": "retail_x17_y1_z26",
+      "unitId": "s10C"
+    },
+    {
+      "a": {
+        "x": 28,
+        "y": 13,
+        "z": 9
+      },
+      "b": {
+        "x": 29,
+        "y": 13,
+        "z": 9
+      },
+      "facing": 2,
+      "approach": {
+        "x": 28,
+        "y": 13,
+        "z": 8
+      },
+      "stallId": "retail_x21_y1_z16",
+      "unitId": "s11A"
+    },
+    {
+      "a": {
+        "x": 15,
+        "y": 13,
+        "z": 4
+      },
+      "b": {
+        "x": 15,
+        "y": 13,
+        "z": 5
+      },
+      "facing": 5,
+      "approach": {
+        "x": 16,
+        "y": 13,
+        "z": 4
+      },
+      "stallId": "retail_x21_y1_z16",
+      "unitId": "s11B"
+    },
+    {
+      "a": {
+        "x": 13,
+        "y": 13,
+        "z": 4
+      },
+      "b": {
+        "x": 13,
+        "y": 13,
+        "z": 5
+      },
+      "facing": 5,
+      "approach": {
+        "x": 14,
+        "y": 13,
+        "z": 4
+      },
+      "stallId": "retail_x21_y1_z16",
+      "unitId": "s11C"
+    },
+    {
+      "a": {
+        "x": 26,
+        "y": 13,
+        "z": 24
+      },
+      "b": {
+        "x": 27,
+        "y": 13,
+        "z": 24
+      },
+      "facing": 2,
+      "approach": {
+        "x": 26,
+        "y": 13,
+        "z": 23
+      },
+      "stallId": "retail_x29_y1_z16",
+      "unitId": "s12A"
+    },
+    {
+      "a": {
+        "x": 26,
+        "y": 13,
+        "z": 3
+      },
+      "b": {
+        "x": 26,
+        "y": 13,
+        "z": 4
+      },
+      "facing": 5,
+      "approach": {
+        "x": 27,
+        "y": 13,
+        "z": 3
+      },
+      "stallId": "retail_x29_y1_z16",
+      "unitId": "s12B"
+    },
+    {
+      "a": {
+        "x": 17,
+        "y": 13,
+        "z": 4
+      },
+      "b": {
+        "x": 17,
+        "y": 13,
+        "z": 5
+      },
+      "facing": 5,
+      "approach": {
+        "x": 18,
+        "y": 13,
+        "z": 4
+      },
+      "stallId": "retail_x29_y1_z16",
+      "unitId": "s12C"
+    },
+    {
+      "a": {
+        "x": 26,
+        "y": 13,
+        "z": 7
+      },
+      "b": {
+        "x": 27,
+        "y": 13,
+        "z": 7
+      },
+      "facing": 2,
+      "approach": {
+        "x": 26,
+        "y": 13,
+        "z": 6
+      },
+      "stallId": "retail_x31_y1_z16",
+      "unitId": "s13A"
+    },
+    {
+      "a": {
+        "x": 23,
+        "y": 13,
+        "z": 23
+      },
+      "b": {
+        "x": 24,
+        "y": 13,
+        "z": 23
+      },
+      "facing": 2,
+      "approach": {
+        "x": 23,
+        "y": 13,
+        "z": 22
+      },
+      "stallId": "retail_x31_y1_z16",
+      "unitId": "s13B"
+    },
+    {
+      "a": {
+        "x": 15,
+        "y": 13,
+        "z": 12
+      },
+      "b": {
+        "x": 16,
+        "y": 13,
+        "z": 12
+      },
+      "facing": 2,
+      "approach": {
+        "x": 15,
+        "y": 13,
+        "z": 11
+      },
+      "stallId": "retail_x31_y1_z16",
+      "unitId": "s13C"
+    },
+    {
+      "a": {
+        "x": 20,
+        "y": 13,
+        "z": 5
+      },
+      "b": {
+        "x": 21,
+        "y": 13,
+        "z": 5
+      },
+      "facing": 2,
+      "approach": {
+        "x": 20,
+        "y": 13,
+        "z": 4
+      },
+      "stallId": "retail_x31_y1_z17",
+      "unitId": "s14A"
+    },
+    {
+      "a": {
+        "x": 25,
+        "y": 13,
+        "z": 19
+      },
+      "b": {
+        "x": 25,
+        "y": 13,
+        "z": 20
+      },
+      "facing": 5,
+      "approach": {
+        "x": 26,
+        "y": 13,
+        "z": 19
+      },
+      "stallId": "retail_x31_y1_z17",
+      "unitId": "s14B"
+    },
+    {
+      "a": {
+        "x": 26,
+        "y": 13,
+        "z": 22
+      },
+      "b": {
+        "x": 27,
+        "y": 13,
+        "z": 22
+      },
+      "facing": 2,
+      "approach": {
+        "x": 26,
+        "y": 13,
+        "z": 21
+      },
+      "stallId": "retail_x31_y1_z17",
+      "unitId": "s14C"
+    },
+    {
+      "a": {
+        "x": 15,
+        "y": 13,
+        "z": 18
+      },
+      "b": {
+        "x": 15,
+        "y": 13,
+        "z": 19
+      },
+      "facing": 5,
+      "approach": {
+        "x": 16,
+        "y": 13,
+        "z": 18
+      },
+      "stallId": "retail_x31_y1_z18",
+      "unitId": "s15A"
+    },
+    {
+      "a": {
+        "x": 4,
+        "y": 13,
+        "z": 26
+      },
+      "b": {
+        "x": 5,
+        "y": 13,
+        "z": 26
+      },
+      "facing": 2,
+      "approach": {
+        "x": 4,
+        "y": 13,
+        "z": 25
+      },
+      "stallId": "retail_x31_y1_z18",
+      "unitId": "s15B"
+    },
+    {
+      "a": {
+        "x": 4,
+        "y": 13,
+        "z": 23
+      },
+      "b": {
+        "x": 4,
+        "y": 13,
+        "z": 24
+      },
+      "facing": 5,
+      "approach": {
+        "x": 5,
+        "y": 13,
+        "z": 23
+      },
+      "stallId": "retail_x31_y1_z18",
+      "unitId": "s15C"
+    },
+    {
+      "a": {
+        "x": 9,
+        "y": 13,
+        "z": 26
+      },
+      "b": {
+        "x": 10,
+        "y": 13,
+        "z": 26
+      },
+      "facing": 2,
+      "approach": {
+        "x": 9,
+        "y": 13,
+        "z": 25
+      },
+      "stallId": "retail_x31_y1_z20",
+      "unitId": "s16A"
+    },
+    {
+      "a": {
+        "x": 7,
+        "y": 13,
+        "z": 23
+      },
+      "b": {
+        "x": 7,
+        "y": 13,
+        "z": 24
+      },
+      "facing": 5,
+      "approach": {
+        "x": 8,
+        "y": 13,
+        "z": 23
+      },
+      "stallId": "retail_x31_y1_z20",
+      "unitId": "s16B"
+    },
+    {
+      "a": {
+        "x": 9,
+        "y": 13,
+        "z": 23
+      },
+      "b": {
+        "x": 9,
+        "y": 13,
+        "z": 24
+      },
+      "facing": 5,
+      "approach": {
+        "x": 10,
+        "y": 13,
+        "z": 23
+      },
+      "stallId": "retail_x31_y1_z20",
+      "unitId": "s16C"
+    },
+    {
+      "a": {
+        "x": 18,
+        "y": 20,
+        "z": 17
+      },
+      "b": {
+        "x": 19,
+        "y": 20,
+        "z": 17
+      },
+      "facing": 2,
+      "approach": {
+        "x": 18,
+        "y": 20,
+        "z": 16
+      },
+      "stallId": "retail_x22_y2_z15",
+      "unitId": "s17A"
+    },
+    {
+      "a": {
+        "x": 17,
+        "y": 20,
+        "z": 8
+      },
+      "b": {
+        "x": 17,
+        "y": 20,
+        "z": 9
+      },
+      "facing": 5,
+      "approach": {
+        "x": 18,
+        "y": 20,
+        "z": 8
+      },
+      "stallId": "retail_x22_y2_z15",
+      "unitId": "s17B"
+    },
+    {
+      "a": {
+        "x": 24,
+        "y": 20,
+        "z": 7
+      },
+      "b": {
+        "x": 25,
+        "y": 20,
+        "z": 7
+      },
+      "facing": 2,
+      "approach": {
+        "x": 24,
+        "y": 20,
+        "z": 6
+      },
+      "stallId": "retail_x22_y2_z15",
+      "unitId": "s17C"
+    },
+    {
+      "a": {
+        "x": 18,
+        "y": 20,
+        "z": 4
+      },
+      "b": {
+        "x": 18,
+        "y": 20,
+        "z": 5
+      },
+      "facing": 5,
+      "approach": {
+        "x": 19,
+        "y": 20,
+        "z": 4
+      },
+      "stallId": "retail_x24_y2_z15",
+      "unitId": "s18A"
+    },
+    {
+      "a": {
+        "x": 20,
+        "y": 20,
+        "z": 18
+      },
+      "b": {
+        "x": 20,
+        "y": 20,
+        "z": 19
+      },
+      "facing": 5,
+      "approach": {
+        "x": 21,
+        "y": 20,
+        "z": 18
+      },
+      "stallId": "retail_x24_y2_z15",
+      "unitId": "s18B"
+    },
+    {
+      "a": {
+        "x": 21,
+        "y": 20,
+        "z": 26
+      },
+      "b": {
+        "x": 22,
+        "y": 20,
+        "z": 26
+      },
+      "facing": 2,
+      "approach": {
+        "x": 21,
+        "y": 20,
+        "z": 25
+      },
+      "stallId": "retail_x24_y2_z15",
+      "unitId": "s18C"
+    },
+    {
+      "a": {
+        "x": 20,
+        "y": 20,
+        "z": 10
+      },
+      "b": {
+        "x": 20,
+        "y": 20,
+        "z": 11
+      },
+      "facing": 5,
+      "approach": {
+        "x": 21,
+        "y": 20,
+        "z": 10
+      },
+      "stallId": "retail_x3_y1_z21",
+      "unitId": "s19A"
+    },
+    {
+      "a": {
+        "x": 20,
+        "y": 20,
+        "z": 3
+      },
+      "b": {
+        "x": 20,
+        "y": 20,
+        "z": 4
+      },
+      "facing": 5,
+      "approach": {
+        "x": 21,
+        "y": 20,
+        "z": 3
+      },
+      "stallId": "retail_x3_y1_z21",
+      "unitId": "s19B"
+    },
+    {
+      "a": {
+        "x": 20,
+        "y": 20,
+        "z": 21
+      },
+      "b": {
+        "x": 20,
+        "y": 20,
+        "z": 22
+      },
+      "facing": 5,
+      "approach": {
+        "x": 21,
+        "y": 20,
+        "z": 21
+      },
+      "stallId": "retail_x3_y1_z21",
+      "unitId": "s19C"
+    },
+    {
+      "a": {
+        "x": 20,
+        "y": 20,
+        "z": 13
+      },
+      "b": {
+        "x": 20,
+        "y": 20,
+        "z": 14
+      },
+      "facing": 5,
+      "approach": {
+        "x": 21,
+        "y": 20,
+        "z": 13
+      },
+      "stallId": "retail_x3_y1_z24",
+      "unitId": "s20A"
+    },
+    {
+      "a": {
+        "x": 20,
+        "y": 20,
+        "z": 6
+      },
+      "b": {
+        "x": 20,
+        "y": 20,
+        "z": 7
+      },
+      "facing": 5,
+      "approach": {
+        "x": 21,
+        "y": 20,
+        "z": 6
+      },
+      "stallId": "retail_x3_y1_z24",
+      "unitId": "s20B"
+    },
+    {
+      "a": {
+        "x": 21,
+        "y": 20,
+        "z": 16
+      },
+      "b": {
+        "x": 22,
+        "y": 20,
+        "z": 16
+      },
+      "facing": 2,
+      "approach": {
+        "x": 21,
+        "y": 20,
+        "z": 15
+      },
+      "stallId": "retail_x3_y1_z24",
+      "unitId": "s20C"
+    }
+  ],
+  "staffMinY": 6,
+  "enforceStateBinding": true,
+  "sourceStructureHash": "e572d384b4d7a72a5527d0adaa2b883e446587729bdf7c2912fbfebbd0f3cfbe",
+  "registrationAnchors": [
+    {
+      "x": 2,
+      "y": 0,
+      "z": 2,
+      "typeId": "minecraft:quartz_block"
+    },
+    {
+      "x": 30,
+      "y": 0,
+      "z": 2,
+      "typeId": "minecraft:quartz_block"
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "z": 34,
+      "typeId": "minecraft:quartz_block"
+    },
+    {
+      "x": 30,
+      "y": 0,
+      "z": 34,
+      "typeId": "minecraft:quartz_block"
+    },
+    {
+      "x": 2,
+      "y": 12,
+      "z": 2,
+      "typeId": "minecraft:quartz_block"
+    },
+    {
+      "x": 30,
+      "y": 12,
+      "z": 26,
+      "typeId": "minecraft:quartz_block"
+    },
+    {
+      "x": 2,
+      "y": 19,
+      "z": 2,
+      "typeId": "minecraft:quartz_block"
+    },
+    {
+      "x": 30,
+      "y": 19,
+      "z": 26,
+      "typeId": "minecraft:quartz_block"
+    }
+  ]
+};
+
+// source/server-addons/economy/src/runtime/bank_setup_layout.ts
+var BANK_SETUP_TEMPLATE_SHA256 = "5485c52236f2f4f0a48471539e24ed97a400f2f7652ef1b739bffcab57eb5f84";
+var BANK_SETUP_BAYS = [{ "bayNumber": 1, "stallId": "retail_x3_y1_z15", "units": [{ "a": { "x": 11, "y": 13, "z": 4 }, "b": { "x": 12, "y": 13, "z": 4 }, "facing": 3, "unitId": "s01A", "role": "market1" }, { "a": { "x": 11, "y": 14, "z": 4 }, "b": { "x": 12, "y": 14, "z": 4 }, "facing": 3, "unitId": "s01B", "role": "market2" }, { "a": { "x": 11, "y": 15, "z": 4 }, "b": { "x": 12, "y": 15, "z": 4 }, "facing": 3, "unitId": "s01C", "role": "market3" }, { "a": { "x": 11, "y": 16, "z": 4 }, "b": { "x": 12, "y": 16, "z": 4 }, "facing": 3, "unitId": "s01J", "role": "job" }] }, { "bayNumber": 2, "stallId": "retail_x3_y1_z17", "units": [{ "a": { "x": 14, "y": 13, "z": 5 }, "b": { "x": 15, "y": 13, "z": 5 }, "facing": 3, "unitId": "s02A", "role": "market1" }, { "a": { "x": 14, "y": 14, "z": 5 }, "b": { "x": 15, "y": 14, "z": 5 }, "facing": 3, "unitId": "s02B", "role": "market2" }, { "a": { "x": 14, "y": 15, "z": 5 }, "b": { "x": 15, "y": 15, "z": 5 }, "facing": 3, "unitId": "s02C", "role": "market3" }, { "a": { "x": 14, "y": 16, "z": 5 }, "b": { "x": 15, "y": 16, "z": 5 }, "facing": 3, "unitId": "s02J", "role": "job" }] }, { "bayNumber": 3, "stallId": "retail_x3_y1_z18", "units": [{ "a": { "x": 5, "y": 13, "z": 6 }, "b": { "x": 6, "y": 13, "z": 6 }, "facing": 3, "unitId": "s03A", "role": "market1" }, { "a": { "x": 5, "y": 14, "z": 6 }, "b": { "x": 6, "y": 14, "z": 6 }, "facing": 3, "unitId": "s03B", "role": "market2" }, { "a": { "x": 5, "y": 15, "z": 6 }, "b": { "x": 6, "y": 15, "z": 6 }, "facing": 3, "unitId": "s03C", "role": "market3" }, { "a": { "x": 5, "y": 16, "z": 6 }, "b": { "x": 6, "y": 16, "z": 6 }, "facing": 3, "unitId": "s03J", "role": "job" }] }, { "bayNumber": 4, "stallId": "retail_x3_y1_z20", "units": [{ "a": { "x": 9, "y": 13, "z": 6 }, "b": { "x": 10, "y": 13, "z": 6 }, "facing": 3, "unitId": "s04A", "role": "market1" }, { "a": { "x": 9, "y": 14, "z": 6 }, "b": { "x": 10, "y": 14, "z": 6 }, "facing": 3, "unitId": "s04B", "role": "market2" }, { "a": { "x": 9, "y": 15, "z": 6 }, "b": { "x": 10, "y": 15, "z": 6 }, "facing": 3, "unitId": "s04C", "role": "market3" }, { "a": { "x": 9, "y": 16, "z": 6 }, "b": { "x": 10, "y": 16, "z": 6 }, "facing": 3, "unitId": "s04J", "role": "job" }] }, { "bayNumber": 5, "stallId": "retail_x5_y1_z15", "units": [{ "a": { "x": 12, "y": 13, "z": 6 }, "b": { "x": 13, "y": 13, "z": 6 }, "facing": 3, "unitId": "s05A", "role": "market1" }, { "a": { "x": 12, "y": 14, "z": 6 }, "b": { "x": 13, "y": 14, "z": 6 }, "facing": 3, "unitId": "s05B", "role": "market2" }, { "a": { "x": 12, "y": 15, "z": 6 }, "b": { "x": 13, "y": 15, "z": 6 }, "facing": 3, "unitId": "s05C", "role": "market3" }, { "a": { "x": 12, "y": 16, "z": 6 }, "b": { "x": 13, "y": 16, "z": 6 }, "facing": 3, "unitId": "s05J", "role": "job" }] }, { "bayNumber": 6, "stallId": "retail_x6_y1_z15", "units": [{ "a": { "x": 9, "y": 13, "z": 9 }, "b": { "x": 10, "y": 13, "z": 9 }, "facing": 3, "unitId": "s06A", "role": "market1" }, { "a": { "x": 9, "y": 14, "z": 9 }, "b": { "x": 10, "y": 14, "z": 9 }, "facing": 3, "unitId": "s06B", "role": "market2" }, { "a": { "x": 9, "y": 15, "z": 9 }, "b": { "x": 10, "y": 15, "z": 9 }, "facing": 3, "unitId": "s06C", "role": "market3" }, { "a": { "x": 9, "y": 16, "z": 9 }, "b": { "x": 10, "y": 16, "z": 9 }, "facing": 3, "unitId": "s06J", "role": "job" }] }, { "bayNumber": 7, "stallId": "retail_x8_y1_z15", "units": [{ "a": { "x": 15, "y": 13, "z": 9 }, "b": { "x": 16, "y": 13, "z": 9 }, "facing": 3, "unitId": "s07A", "role": "market1" }, { "a": { "x": 15, "y": 14, "z": 9 }, "b": { "x": 16, "y": 14, "z": 9 }, "facing": 3, "unitId": "s07B", "role": "market2" }, { "a": { "x": 15, "y": 15, "z": 9 }, "b": { "x": 16, "y": 15, "z": 9 }, "facing": 3, "unitId": "s07C", "role": "market3" }, { "a": { "x": 15, "y": 16, "z": 9 }, "b": { "x": 16, "y": 16, "z": 9 }, "facing": 3, "unitId": "s07J", "role": "job" }] }, { "bayNumber": 8, "stallId": "retail_x9_y1_z16", "units": [{ "a": { "x": 4, "y": 13, "z": 10 }, "b": { "x": 5, "y": 13, "z": 10 }, "facing": 3, "unitId": "s08A", "role": "market1" }, { "a": { "x": 4, "y": 14, "z": 10 }, "b": { "x": 5, "y": 14, "z": 10 }, "facing": 3, "unitId": "s08B", "role": "market2" }, { "a": { "x": 4, "y": 15, "z": 10 }, "b": { "x": 5, "y": 15, "z": 10 }, "facing": 3, "unitId": "s08C", "role": "market3" }, { "a": { "x": 4, "y": 16, "z": 10 }, "b": { "x": 5, "y": 16, "z": 10 }, "facing": 3, "unitId": "s08J", "role": "job" }] }, { "bayNumber": 9, "stallId": "retail_x13_y1_z16", "units": [{ "a": { "x": 15, "y": 13, "z": 11 }, "b": { "x": 16, "y": 13, "z": 11 }, "facing": 3, "unitId": "s09A", "role": "market1" }, { "a": { "x": 15, "y": 14, "z": 11 }, "b": { "x": 16, "y": 14, "z": 11 }, "facing": 3, "unitId": "s09B", "role": "market2" }, { "a": { "x": 15, "y": 15, "z": 11 }, "b": { "x": 16, "y": 15, "z": 11 }, "facing": 3, "unitId": "s09C", "role": "market3" }, { "a": { "x": 15, "y": 16, "z": 11 }, "b": { "x": 16, "y": 16, "z": 11 }, "facing": 3, "unitId": "s09J", "role": "job" }] }, { "bayNumber": 10, "stallId": "retail_x17_y1_z26", "units": [{ "a": { "x": 4, "y": 13, "z": 12 }, "b": { "x": 5, "y": 13, "z": 12 }, "facing": 3, "unitId": "s10A", "role": "market1" }, { "a": { "x": 4, "y": 14, "z": 12 }, "b": { "x": 5, "y": 14, "z": 12 }, "facing": 3, "unitId": "s10B", "role": "market2" }, { "a": { "x": 4, "y": 15, "z": 12 }, "b": { "x": 5, "y": 15, "z": 12 }, "facing": 3, "unitId": "s10C", "role": "market3" }, { "a": { "x": 4, "y": 16, "z": 12 }, "b": { "x": 5, "y": 16, "z": 12 }, "facing": 3, "unitId": "s10J", "role": "job" }] }, { "bayNumber": 11, "stallId": "retail_x21_y1_z16", "units": [{ "a": { "x": 15, "y": 13, "z": 13 }, "b": { "x": 16, "y": 13, "z": 13 }, "facing": 3, "unitId": "s11A", "role": "market1" }, { "a": { "x": 15, "y": 14, "z": 13 }, "b": { "x": 16, "y": 14, "z": 13 }, "facing": 3, "unitId": "s11B", "role": "market2" }, { "a": { "x": 15, "y": 15, "z": 13 }, "b": { "x": 16, "y": 15, "z": 13 }, "facing": 3, "unitId": "s11C", "role": "market3" }, { "a": { "x": 15, "y": 16, "z": 13 }, "b": { "x": 16, "y": 16, "z": 13 }, "facing": 3, "unitId": "s11J", "role": "job" }] }, { "bayNumber": 12, "stallId": "retail_x29_y1_z16", "units": [{ "a": { "x": 16, "y": 13, "z": 17 }, "b": { "x": 17, "y": 13, "z": 17 }, "facing": 3, "unitId": "s12A", "role": "market1" }, { "a": { "x": 16, "y": 14, "z": 17 }, "b": { "x": 17, "y": 14, "z": 17 }, "facing": 3, "unitId": "s12B", "role": "market2" }, { "a": { "x": 16, "y": 15, "z": 17 }, "b": { "x": 17, "y": 15, "z": 17 }, "facing": 3, "unitId": "s12C", "role": "market3" }, { "a": { "x": 16, "y": 16, "z": 17 }, "b": { "x": 17, "y": 16, "z": 17 }, "facing": 3, "unitId": "s12J", "role": "job" }] }, { "bayNumber": 13, "stallId": "retail_x31_y1_z16", "units": [{ "a": { "x": 5, "y": 13, "z": 19 }, "b": { "x": 6, "y": 13, "z": 19 }, "facing": 3, "unitId": "s13A", "role": "market1" }, { "a": { "x": 5, "y": 14, "z": 19 }, "b": { "x": 6, "y": 14, "z": 19 }, "facing": 3, "unitId": "s13B", "role": "market2" }, { "a": { "x": 5, "y": 15, "z": 19 }, "b": { "x": 6, "y": 15, "z": 19 }, "facing": 3, "unitId": "s13C", "role": "market3" }, { "a": { "x": 5, "y": 16, "z": 19 }, "b": { "x": 6, "y": 16, "z": 19 }, "facing": 3, "unitId": "s13J", "role": "job" }] }, { "bayNumber": 14, "stallId": "retail_x31_y1_z17", "units": [{ "a": { "x": 8, "y": 13, "z": 19 }, "b": { "x": 9, "y": 13, "z": 19 }, "facing": 3, "unitId": "s14A", "role": "market1" }, { "a": { "x": 8, "y": 14, "z": 19 }, "b": { "x": 9, "y": 14, "z": 19 }, "facing": 3, "unitId": "s14B", "role": "market2" }, { "a": { "x": 8, "y": 15, "z": 19 }, "b": { "x": 9, "y": 15, "z": 19 }, "facing": 3, "unitId": "s14C", "role": "market3" }, { "a": { "x": 8, "y": 16, "z": 19 }, "b": { "x": 9, "y": 16, "z": 19 }, "facing": 3, "unitId": "s14J", "role": "job" }] }, { "bayNumber": 15, "stallId": "retail_x31_y1_z18", "units": [{ "a": { "x": 14, "y": 13, "z": 20 }, "b": { "x": 15, "y": 13, "z": 20 }, "facing": 3, "unitId": "s15A", "role": "market1" }, { "a": { "x": 14, "y": 14, "z": 20 }, "b": { "x": 15, "y": 14, "z": 20 }, "facing": 3, "unitId": "s15B", "role": "market2" }, { "a": { "x": 14, "y": 15, "z": 20 }, "b": { "x": 15, "y": 15, "z": 20 }, "facing": 3, "unitId": "s15C", "role": "market3" }, { "a": { "x": 14, "y": 16, "z": 20 }, "b": { "x": 15, "y": 16, "z": 20 }, "facing": 3, "unitId": "s15J", "role": "job" }] }, { "bayNumber": 16, "stallId": "retail_x31_y1_z20", "units": [{ "a": { "x": 4, "y": 13, "z": 23 }, "b": { "x": 5, "y": 13, "z": 23 }, "facing": 3, "unitId": "s16A", "role": "market1" }, { "a": { "x": 4, "y": 14, "z": 23 }, "b": { "x": 5, "y": 14, "z": 23 }, "facing": 3, "unitId": "s16B", "role": "market2" }, { "a": { "x": 4, "y": 15, "z": 23 }, "b": { "x": 5, "y": 15, "z": 23 }, "facing": 3, "unitId": "s16C", "role": "market3" }, { "a": { "x": 4, "y": 16, "z": 23 }, "b": { "x": 5, "y": 16, "z": 23 }, "facing": 3, "unitId": "s16J", "role": "job" }] }, { "bayNumber": 17, "stallId": "retail_x22_y2_z15", "units": [{ "a": { "x": 7, "y": 13, "z": 23 }, "b": { "x": 8, "y": 13, "z": 23 }, "facing": 3, "unitId": "s17A", "role": "market1" }, { "a": { "x": 7, "y": 14, "z": 23 }, "b": { "x": 8, "y": 14, "z": 23 }, "facing": 3, "unitId": "s17B", "role": "market2" }, { "a": { "x": 7, "y": 15, "z": 23 }, "b": { "x": 8, "y": 15, "z": 23 }, "facing": 3, "unitId": "s17C", "role": "market3" }, { "a": { "x": 7, "y": 16, "z": 23 }, "b": { "x": 8, "y": 16, "z": 23 }, "facing": 3, "unitId": "s17J", "role": "job" }] }, { "bayNumber": 18, "stallId": "retail_x24_y2_z15", "units": [{ "a": { "x": 4, "y": 13, "z": 25 }, "b": { "x": 5, "y": 13, "z": 25 }, "facing": 3, "unitId": "s18A", "role": "market1" }, { "a": { "x": 4, "y": 14, "z": 25 }, "b": { "x": 5, "y": 14, "z": 25 }, "facing": 3, "unitId": "s18B", "role": "market2" }, { "a": { "x": 4, "y": 15, "z": 25 }, "b": { "x": 5, "y": 15, "z": 25 }, "facing": 3, "unitId": "s18C", "role": "market3" }, { "a": { "x": 4, "y": 16, "z": 25 }, "b": { "x": 5, "y": 16, "z": 25 }, "facing": 3, "unitId": "s18J", "role": "job" }] }, { "bayNumber": 19, "stallId": "retail_x3_y1_z21", "units": [{ "a": { "x": 7, "y": 13, "z": 25 }, "b": { "x": 8, "y": 13, "z": 25 }, "facing": 3, "unitId": "s19A", "role": "market1" }, { "a": { "x": 7, "y": 14, "z": 25 }, "b": { "x": 8, "y": 14, "z": 25 }, "facing": 3, "unitId": "s19B", "role": "market2" }, { "a": { "x": 7, "y": 15, "z": 25 }, "b": { "x": 8, "y": 15, "z": 25 }, "facing": 3, "unitId": "s19C", "role": "market3" }, { "a": { "x": 7, "y": 16, "z": 25 }, "b": { "x": 8, "y": 16, "z": 25 }, "facing": 3, "unitId": "s19J", "role": "job" }] }, { "bayNumber": 20, "stallId": "retail_x3_y1_z24", "units": [{ "a": { "x": 10, "y": 13, "z": 25 }, "b": { "x": 11, "y": 13, "z": 25 }, "facing": 3, "unitId": "s20A", "role": "market1" }, { "a": { "x": 10, "y": 14, "z": 25 }, "b": { "x": 11, "y": 14, "z": 25 }, "facing": 3, "unitId": "s20B", "role": "market2" }, { "a": { "x": 10, "y": 15, "z": 25 }, "b": { "x": 11, "y": 15, "z": 25 }, "facing": 3, "unitId": "s20C", "role": "market3" }, { "a": { "x": 10, "y": 16, "z": 25 }, "b": { "x": 11, "y": 16, "z": 25 }, "facing": 3, "unitId": "s20J", "role": "job" }] }, { "bayNumber": 21, "stallId": "retail_island_a_west_01", "units": [{ "unitId": "s21A", "role": "market1", "a": { "x": 23, "y": 13, "z": 3 }, "b": { "x": 24, "y": 13, "z": 3 }, "facing": 3 }, { "unitId": "s21B", "role": "market2", "a": { "x": 23, "y": 14, "z": 3 }, "b": { "x": 24, "y": 14, "z": 3 }, "facing": 3 }, { "unitId": "s21C", "role": "market3", "a": { "x": 23, "y": 15, "z": 3 }, "b": { "x": 24, "y": 15, "z": 3 }, "facing": 3 }, { "unitId": "s21J", "role": "job", "a": { "x": 23, "y": 16, "z": 3 }, "b": { "x": 24, "y": 16, "z": 3 }, "facing": 3 }] }, { "bayNumber": 22, "stallId": "retail_island_a_west_02", "units": [{ "unitId": "s22A", "role": "market1", "a": { "x": 26, "y": 13, "z": 3 }, "b": { "x": 26, "y": 13, "z": 4 }, "facing": 4 }, { "unitId": "s22B", "role": "market2", "a": { "x": 26, "y": 14, "z": 3 }, "b": { "x": 26, "y": 14, "z": 4 }, "facing": 4 }, { "unitId": "s22C", "role": "market3", "a": { "x": 26, "y": 15, "z": 3 }, "b": { "x": 26, "y": 15, "z": 4 }, "facing": 4 }, { "unitId": "s22J", "role": "job", "a": { "x": 26, "y": 16, "z": 3 }, "b": { "x": 26, "y": 16, "z": 4 }, "facing": 4 }] }, { "bayNumber": 23, "stallId": "retail_island_a_west_03", "units": [{ "unitId": "s23A", "role": "market1", "a": { "x": 29, "y": 13, "z": 8 }, "b": { "x": 30, "y": 13, "z": 8 }, "facing": 3 }, { "unitId": "s23B", "role": "market2", "a": { "x": 29, "y": 14, "z": 8 }, "b": { "x": 30, "y": 14, "z": 8 }, "facing": 3 }, { "unitId": "s23C", "role": "market3", "a": { "x": 29, "y": 15, "z": 8 }, "b": { "x": 30, "y": 15, "z": 8 }, "facing": 3 }, { "unitId": "s23J", "role": "job", "a": { "x": 29, "y": 16, "z": 8 }, "b": { "x": 30, "y": 16, "z": 8 }, "facing": 3 }] }, { "bayNumber": 24, "stallId": "retail_island_a_west_04", "units": [{ "unitId": "s24A", "role": "market1", "a": { "x": 29, "y": 13, "z": 19 }, "b": { "x": 30, "y": 13, "z": 19 }, "facing": 3 }, { "unitId": "s24B", "role": "market2", "a": { "x": 29, "y": 14, "z": 19 }, "b": { "x": 30, "y": 14, "z": 19 }, "facing": 3 }, { "unitId": "s24C", "role": "market3", "a": { "x": 29, "y": 15, "z": 19 }, "b": { "x": 30, "y": 15, "z": 19 }, "facing": 3 }, { "unitId": "s24J", "role": "job", "a": { "x": 29, "y": 16, "z": 19 }, "b": { "x": 30, "y": 16, "z": 19 }, "facing": 3 }] }, { "bayNumber": 25, "stallId": "retail_island_a_west_05", "units": [{ "unitId": "s25A", "role": "market1", "a": { "x": 4, "y": 13, "z": 14 }, "b": { "x": 4, "y": 13, "z": 15 }, "facing": 5 }, { "unitId": "s25B", "role": "market2", "a": { "x": 4, "y": 14, "z": 14 }, "b": { "x": 4, "y": 14, "z": 15 }, "facing": 5 }, { "unitId": "s25C", "role": "market3", "a": { "x": 4, "y": 15, "z": 14 }, "b": { "x": 4, "y": 15, "z": 15 }, "facing": 5 }, { "unitId": "s25J", "role": "job", "a": { "x": 4, "y": 16, "z": 14 }, "b": { "x": 4, "y": 16, "z": 15 }, "facing": 5 }] }, { "bayNumber": 26, "stallId": "retail_island_a_east_01", "units": [{ "unitId": "s26A", "role": "market1", "a": { "x": 17, "y": 13, "z": 4 }, "b": { "x": 18, "y": 13, "z": 4 }, "facing": 3 }, { "unitId": "s26B", "role": "market2", "a": { "x": 17, "y": 14, "z": 4 }, "b": { "x": 18, "y": 14, "z": 4 }, "facing": 3 }, { "unitId": "s26C", "role": "market3", "a": { "x": 17, "y": 15, "z": 4 }, "b": { "x": 18, "y": 15, "z": 4 }, "facing": 3 }, { "unitId": "s26J", "role": "job", "a": { "x": 17, "y": 16, "z": 4 }, "b": { "x": 18, "y": 16, "z": 4 }, "facing": 3 }] }, { "bayNumber": 27, "stallId": "retail_island_a_east_02", "units": [{ "unitId": "s27A", "role": "market1", "a": { "x": 22, "y": 13, "z": 5 }, "b": { "x": 23, "y": 13, "z": 5 }, "facing": 2 }, { "unitId": "s27B", "role": "market2", "a": { "x": 22, "y": 14, "z": 5 }, "b": { "x": 23, "y": 14, "z": 5 }, "facing": 2 }, { "unitId": "s27C", "role": "market3", "a": { "x": 22, "y": 15, "z": 5 }, "b": { "x": 23, "y": 15, "z": 5 }, "facing": 2 }, { "unitId": "s27J", "role": "job", "a": { "x": 22, "y": 16, "z": 5 }, "b": { "x": 23, "y": 16, "z": 5 }, "facing": 2 }] }, { "bayNumber": 28, "stallId": "retail_island_a_east_03", "units": [{ "unitId": "s28A", "role": "market1", "a": { "x": 25, "y": 13, "z": 5 }, "b": { "x": 25, "y": 13, "z": 6 }, "facing": 4 }, { "unitId": "s28B", "role": "market2", "a": { "x": 25, "y": 14, "z": 5 }, "b": { "x": 25, "y": 14, "z": 6 }, "facing": 4 }, { "unitId": "s28C", "role": "market3", "a": { "x": 25, "y": 15, "z": 5 }, "b": { "x": 25, "y": 15, "z": 6 }, "facing": 4 }, { "unitId": "s28J", "role": "job", "a": { "x": 25, "y": 16, "z": 5 }, "b": { "x": 25, "y": 16, "z": 6 }, "facing": 4 }] }, { "bayNumber": 29, "stallId": "retail_island_a_east_04", "units": [{ "unitId": "s29A", "role": "market1", "a": { "x": 27, "y": 13, "z": 6 }, "b": { "x": 27, "y": 13, "z": 7 }, "facing": 4 }, { "unitId": "s29B", "role": "market2", "a": { "x": 27, "y": 14, "z": 6 }, "b": { "x": 27, "y": 14, "z": 7 }, "facing": 4 }, { "unitId": "s29C", "role": "market3", "a": { "x": 27, "y": 15, "z": 6 }, "b": { "x": 27, "y": 15, "z": 7 }, "facing": 4 }, { "unitId": "s29J", "role": "job", "a": { "x": 27, "y": 16, "z": 6 }, "b": { "x": 27, "y": 16, "z": 7 }, "facing": 4 }] }, { "bayNumber": 30, "stallId": "retail_island_a_east_05", "units": [{ "unitId": "s30A", "role": "market1", "a": { "x": 27, "y": 13, "z": 9 }, "b": { "x": 27, "y": 13, "z": 10 }, "facing": 4 }, { "unitId": "s30B", "role": "market2", "a": { "x": 27, "y": 14, "z": 9 }, "b": { "x": 27, "y": 14, "z": 10 }, "facing": 4 }, { "unitId": "s30C", "role": "market3", "a": { "x": 27, "y": 15, "z": 9 }, "b": { "x": 27, "y": 15, "z": 10 }, "facing": 4 }, { "unitId": "s30J", "role": "job", "a": { "x": 27, "y": 16, "z": 9 }, "b": { "x": 27, "y": 16, "z": 10 }, "facing": 4 }] }, { "bayNumber": 31, "stallId": "retail_island_b_west_01", "units": [{ "unitId": "s31A", "role": "market1", "a": { "x": 27, "y": 13, "z": 12 }, "b": { "x": 27, "y": 13, "z": 13 }, "facing": 4 }, { "unitId": "s31B", "role": "market2", "a": { "x": 27, "y": 14, "z": 12 }, "b": { "x": 27, "y": 14, "z": 13 }, "facing": 4 }, { "unitId": "s31C", "role": "market3", "a": { "x": 27, "y": 15, "z": 12 }, "b": { "x": 27, "y": 15, "z": 13 }, "facing": 4 }, { "unitId": "s31J", "role": "job", "a": { "x": 27, "y": 16, "z": 12 }, "b": { "x": 27, "y": 16, "z": 13 }, "facing": 4 }] }, { "bayNumber": 32, "stallId": "retail_island_b_west_02", "units": [{ "unitId": "s32A", "role": "market1", "a": { "x": 27, "y": 13, "z": 15 }, "b": { "x": 27, "y": 13, "z": 16 }, "facing": 4 }, { "unitId": "s32B", "role": "market2", "a": { "x": 27, "y": 14, "z": 15 }, "b": { "x": 27, "y": 14, "z": 16 }, "facing": 4 }, { "unitId": "s32C", "role": "market3", "a": { "x": 27, "y": 15, "z": 15 }, "b": { "x": 27, "y": 15, "z": 16 }, "facing": 4 }, { "unitId": "s32J", "role": "job", "a": { "x": 27, "y": 16, "z": 15 }, "b": { "x": 27, "y": 16, "z": 16 }, "facing": 4 }] }, { "bayNumber": 33, "stallId": "retail_island_b_west_03", "units": [{ "unitId": "s33A", "role": "market1", "a": { "x": 27, "y": 13, "z": 18 }, "b": { "x": 27, "y": 13, "z": 19 }, "facing": 4 }, { "unitId": "s33B", "role": "market2", "a": { "x": 27, "y": 14, "z": 18 }, "b": { "x": 27, "y": 14, "z": 19 }, "facing": 4 }, { "unitId": "s33C", "role": "market3", "a": { "x": 27, "y": 15, "z": 18 }, "b": { "x": 27, "y": 15, "z": 19 }, "facing": 4 }, { "unitId": "s33J", "role": "job", "a": { "x": 27, "y": 16, "z": 18 }, "b": { "x": 27, "y": 16, "z": 19 }, "facing": 4 }] }, { "bayNumber": 34, "stallId": "retail_island_b_west_04", "units": [{ "unitId": "s34A", "role": "market1", "a": { "x": 27, "y": 13, "z": 21 }, "b": { "x": 27, "y": 13, "z": 22 }, "facing": 4 }, { "unitId": "s34B", "role": "market2", "a": { "x": 27, "y": 14, "z": 21 }, "b": { "x": 27, "y": 14, "z": 22 }, "facing": 4 }, { "unitId": "s34C", "role": "market3", "a": { "x": 27, "y": 15, "z": 21 }, "b": { "x": 27, "y": 15, "z": 22 }, "facing": 4 }, { "unitId": "s34J", "role": "job", "a": { "x": 27, "y": 16, "z": 21 }, "b": { "x": 27, "y": 16, "z": 22 }, "facing": 4 }] }, { "bayNumber": 35, "stallId": "retail_island_b_west_05", "units": [{ "unitId": "s35A", "role": "market1", "a": { "x": 27, "y": 13, "z": 24 }, "b": { "x": 27, "y": 13, "z": 25 }, "facing": 4 }, { "unitId": "s35B", "role": "market2", "a": { "x": 27, "y": 14, "z": 24 }, "b": { "x": 27, "y": 14, "z": 25 }, "facing": 4 }, { "unitId": "s35C", "role": "market3", "a": { "x": 27, "y": 15, "z": 24 }, "b": { "x": 27, "y": 15, "z": 25 }, "facing": 4 }, { "unitId": "s35J", "role": "job", "a": { "x": 27, "y": 16, "z": 24 }, "b": { "x": 27, "y": 16, "z": 25 }, "facing": 4 }] }, { "bayNumber": 36, "stallId": "retail_island_b_east_01", "units": [{ "unitId": "s36A", "role": "market1", "a": { "x": 16, "y": 13, "z": 6 }, "b": { "x": 17, "y": 13, "z": 6 }, "facing": 2 }, { "unitId": "s36B", "role": "market2", "a": { "x": 16, "y": 14, "z": 6 }, "b": { "x": 17, "y": 14, "z": 6 }, "facing": 2 }, { "unitId": "s36C", "role": "market3", "a": { "x": 16, "y": 15, "z": 6 }, "b": { "x": 17, "y": 15, "z": 6 }, "facing": 2 }, { "unitId": "s36J", "role": "job", "a": { "x": 16, "y": 16, "z": 6 }, "b": { "x": 17, "y": 16, "z": 6 }, "facing": 2 }] }, { "bayNumber": 37, "stallId": "retail_island_b_east_02", "units": [{ "unitId": "s37A", "role": "market1", "a": { "x": 19, "y": 13, "z": 6 }, "b": { "x": 19, "y": 13, "z": 7 }, "facing": 4 }, { "unitId": "s37B", "role": "market2", "a": { "x": 19, "y": 14, "z": 6 }, "b": { "x": 19, "y": 14, "z": 7 }, "facing": 4 }, { "unitId": "s37C", "role": "market3", "a": { "x": 19, "y": 15, "z": 6 }, "b": { "x": 19, "y": 15, "z": 7 }, "facing": 4 }, { "unitId": "s37J", "role": "job", "a": { "x": 19, "y": 16, "z": 6 }, "b": { "x": 19, "y": 16, "z": 7 }, "facing": 4 }] }, { "bayNumber": 38, "stallId": "retail_island_b_east_03", "units": [{ "unitId": "s38A", "role": "market1", "a": { "x": 23, "y": 13, "z": 7 }, "b": { "x": 23, "y": 13, "z": 8 }, "facing": 5 }, { "unitId": "s38B", "role": "market2", "a": { "x": 23, "y": 14, "z": 7 }, "b": { "x": 23, "y": 14, "z": 8 }, "facing": 5 }, { "unitId": "s38C", "role": "market3", "a": { "x": 23, "y": 15, "z": 7 }, "b": { "x": 23, "y": 15, "z": 8 }, "facing": 5 }, { "unitId": "s38J", "role": "job", "a": { "x": 23, "y": 16, "z": 7 }, "b": { "x": 23, "y": 16, "z": 8 }, "facing": 5 }] }, { "bayNumber": 39, "stallId": "retail_island_b_east_04", "units": [{ "unitId": "s39A", "role": "market1", "a": { "x": 25, "y": 13, "z": 8 }, "b": { "x": 25, "y": 13, "z": 9 }, "facing": 4 }, { "unitId": "s39B", "role": "market2", "a": { "x": 25, "y": 14, "z": 8 }, "b": { "x": 25, "y": 14, "z": 9 }, "facing": 4 }, { "unitId": "s39C", "role": "market3", "a": { "x": 25, "y": 15, "z": 8 }, "b": { "x": 25, "y": 15, "z": 9 }, "facing": 4 }, { "unitId": "s39J", "role": "job", "a": { "x": 25, "y": 16, "z": 8 }, "b": { "x": 25, "y": 16, "z": 9 }, "facing": 4 }] }, { "bayNumber": 40, "stallId": "retail_island_b_east_05", "units": [{ "unitId": "s40A", "role": "market1", "a": { "x": 25, "y": 13, "z": 19 }, "b": { "x": 25, "y": 13, "z": 20 }, "facing": 4 }, { "unitId": "s40B", "role": "market2", "a": { "x": 25, "y": 14, "z": 19 }, "b": { "x": 25, "y": 14, "z": 20 }, "facing": 4 }, { "unitId": "s40C", "role": "market3", "a": { "x": 25, "y": 15, "z": 19 }, "b": { "x": 25, "y": 15, "z": 20 }, "facing": 4 }, { "unitId": "s40J", "role": "job", "a": { "x": 25, "y": 16, "z": 19 }, "b": { "x": 25, "y": 16, "z": 20 }, "facing": 4 }] }];
+
+// source/server-addons/economy/src/runtime/bank_protection_bridge.ts
+import { system as system3, ScriptEventSource } from "@minecraft/server";
 
 // source/server-addons/economy/src/core/market_listing.ts
 var MAX_PACK_COMPONENTS = 6;
@@ -102,14 +2768,14 @@ function quoteListing(lot, copies, catalog) {
   if (lot.status !== "ACTIVE") throw Error("This listing is no longer available");
   const listing = normalizeListing(lot, catalog);
   if (listing.stock.length < copies) throw Error("Not enough complete listing copies remain");
-  const priceCoins = total(lot.priceCoins, copies, listing.offers), baseCoins = lot.priceCoins * copies;
+  const priceCoins = lot.priceCoins * copies;
   return {
     lotId: lot.lotId,
     revision: lot.revision,
     copies,
     priceCoins,
-    baseCoins,
-    savingCoins: baseCoins - priceCoins,
+    baseCoins: priceCoins,
+    savingCoins: 0,
     components: listing.components.map((c) => ({ quantity: c.quantity * copies, identity: c.identity, preview: { ...clone(c.preview), amount: c.quantity * copies } })),
     stock: clone(listing.stock.slice(0, copies))
   };
@@ -120,7 +2786,7 @@ var clone2 = (value) => JSON.parse(JSON.stringify(value));
 function validateRecoveryCargo(cargo) {
   if (!cargo || cargo.version !== 1) throw Error("Unsupported composite recovery");
   validateListingCatalog({ version: 1, name: cargo.name, components: cargo.components, stock: [], offers: [] }, 1);
-  if (!Array.isArray(cargo.pieces) || cargo.pieces.length < 1 || cargo.pieces.length > 96) throw Error("Composite recovery requires one to96actual stock pieces");
+  if (!Array.isArray(cargo.pieces) || cargo.pieces.length < 1 || cargo.pieces.length > 96) throw Error("Composite recovery requires one to 96 actual stock pieces");
   const keys = /* @__PURE__ */ new Set();
   for (const piece of cargo.pieces) {
     if (!piece || typeof piece.copyId !== "string" || !piece.copyId || piece.copyId.length > 128 || !Number.isSafeInteger(piece.component) || piece.component < 0 || piece.component >= cargo.components.length || typeof piece.escrowSlotKey !== "string" || !piece.escrowSlotKey.startsWith("esc_") || piece.escrowSlotKey.length > 256 || keys.has(piece.escrowSlotKey)) throw Error("Composite recovery custody identity changed");
@@ -2874,9 +5540,9 @@ function assertMonetaryConservation(gateway, label = "") {
           if (!Number.isSafeInteger(newAcc.coins) || newAcc.coins < 0) {
             throw new Error(`MONETARY_CONSERVATION_ERROR: Negative or non-safe coins in ${accId}: ${newAcc.coins} [${label}]`);
           }
-          const pending = newAcc.pendingCoins ?? 0;
-          if (!Number.isSafeInteger(pending) || pending < 0) {
-            throw new Error(`MONETARY_CONSERVATION_ERROR: Negative or non-safe pendingCoins in ${accId}: ${pending} [${label}]`);
+          const pending2 = newAcc.pendingCoins ?? 0;
+          if (!Number.isSafeInteger(pending2) || pending2 < 0) {
+            throw new Error(`MONETARY_CONSERVATION_ERROR: Negative or non-safe pendingCoins in ${accId}: ${pending2} [${label}]`);
           }
         }
         deltaC += newVal - oldVal;
@@ -2975,11 +5641,11 @@ function assertMonetaryConservation(gateway, label = "") {
         if (!Number.isSafeInteger(acc.coins) || acc.coins < 0) {
           throw new Error(`MONETARY_CONSERVATION_ERROR: Negative or non-safe coins in ${acc.accountId}: ${acc.coins} [${label}]`);
         }
-        const pending = acc.pendingCoins ?? 0;
-        if (!Number.isSafeInteger(pending) || pending < 0) {
-          throw new Error(`MONETARY_CONSERVATION_ERROR: Negative or non-safe pendingCoins in ${acc.accountId}: ${pending} [${label}]`);
+        const pending2 = acc.pendingCoins ?? 0;
+        if (!Number.isSafeInteger(pending2) || pending2 < 0) {
+          throw new Error(`MONETARY_CONSERVATION_ERROR: Negative or non-safe pendingCoins in ${acc.accountId}: ${pending2} [${label}]`);
         }
-        C += acc.coins + pending;
+        C += acc.coins + pending2;
       }
     }
   } else {
@@ -2993,11 +5659,11 @@ function assertMonetaryConservation(gateway, label = "") {
       if (!Number.isSafeInteger(acc.coins) || acc.coins < 0) {
         throw new Error(`MONETARY_CONSERVATION_ERROR: Negative or non-safe coins in ${acc.accountId}: ${acc.coins} [${label}]`);
       }
-      const pending = acc.pendingCoins ?? 0;
-      if (!Number.isSafeInteger(pending) || pending < 0) {
-        throw new Error(`MONETARY_CONSERVATION_ERROR: Negative or non-safe pendingCoins in ${acc.accountId}: ${pending} [${label}]`);
+      const pending2 = acc.pendingCoins ?? 0;
+      if (!Number.isSafeInteger(pending2) || pending2 < 0) {
+        throw new Error(`MONETARY_CONSERVATION_ERROR: Negative or non-safe pendingCoins in ${acc.accountId}: ${pending2} [${label}]`);
       }
-      C += acc.coins + pending;
+      C += acc.coins + pending2;
     }
   }
   if (!Number.isSafeInteger(C)) {
@@ -4369,6 +7035,7 @@ function validateMonetaryState(value) {
   return result;
 }
 var HOLD_KINDS = ["ROYAL_TREASURY", "ARENA_ESCROW", "BOUNTY_ESCROW", "MEGA_LOTTERY", "AUCTION_ESCROW", "PROTECTED_REFUND", "SALE_ESCROW", "SERVICE_STATE"];
+var MAX_HOLD_PAYLOAD_BYTES = 2e4;
 function jsonBytes(text) {
   let bytes = 0;
   for (const char of text) {
@@ -4388,7 +7055,7 @@ function validatePublicHold(value) {
   if (r.operationId !== void 0 && (typeof r.operationId !== "string" || !r.operationId)) throw new Error("Invalid hold operation binding");
   if (r.kind === "SERVICE_STATE" && r.coins !== 0) throw new Error("Service metadata cannot hide currency");
   if (r.payload !== void 0) {
-    if (typeof r.payload !== "string" || jsonBytes(r.payload) > 2e4) throw new Error("Public hold payload exceeds limit");
+    if (typeof r.payload !== "string" || jsonBytes(r.payload) > MAX_HOLD_PAYLOAD_BYTES) throw new Error("Public hold payload exceeds limit");
     const p = JSON.parse(r.payload);
     if (!p || typeof p !== "object" || Array.isArray(p) || Object.keys(p).sort().join(",") !== "data,version" || p.version !== 1 || !p.data || typeof p.data !== "object") throw new Error("Invalid public hold payload");
   }
@@ -5406,6 +8073,7 @@ var LegacyStorageManager = class {
       lastRoyalDepositSequence: rec.lastRoyalDepositSequence,
       pendingCoins,
       lifetimeSalesCoins,
+      ...rec.hasSoldRestockedStock === true ? { hasSoldRestockedStock: true } : {},
       salesTrackedSince,
       displayName: typeof rec.displayName === "string" ? rec.displayName : rec.accountId,
       coins: rec.coins,
@@ -5477,7 +8145,10 @@ var LegacyStorageManager = class {
         throw new EconomyError("CORRUPTED_DATA", `Invalid catalog for lot ${rec.lotId}: ${String(error)}`);
       }
     }
+    if (rec.deliveredRestockSales !== void 0 && (!Number.isSafeInteger(rec.deliveredRestockSales) || rec.deliveredRestockSales < 0))
+      throw new EconomyError("CORRUPTED_DATA", "Invalid delivered restock sale count");
     return {
+      ...rec.deliveredRestockSales !== void 0 ? { deliveredRestockSales: rec.deliveredRestockSales } : {},
       ...rec.catalog !== void 0 ? { catalog: JSON.parse(JSON.stringify(rec.catalog)) } : {},
       lotId: rec.lotId,
       stallId: rec.stallId,
@@ -5639,1397 +8310,8 @@ var StorageManager = class {
   }
 };
 
-// source/server-addons/economy/src/runtime/item_fingerprint.ts
-function metadata(item2, includeAmount) {
-  const durability = item2.getComponent("durability");
-  const enchantable = item2.getComponent("enchantable");
-  return JSON.stringify({
-    type: item2.typeId,
-    ...includeAmount ? { amount: item2.amount } : {},
-    name: item2.nameTag,
-    lore: item2.getLore(),
-    damage: durability?.damage,
-    enchants: enchantable?.getEnchantments().map((e) => [e.type.id, e.level]).sort(),
-    dynamic: item2.getDynamicPropertyIds().sort().map((k) => [k, item2.getDynamicProperty(k)]),
-    canDestroy: item2.getCanDestroy().sort(),
-    canPlace: item2.getCanPlaceOn().sort(),
-    tags: item2.getTags().sort(),
-    lock: item2.lockMode,
-    keep: item2.keepOnDeath
-  });
-}
-function itemIdentity(item2) {
-  return metadata(item2, false);
-}
-function itemFingerprint(item2) {
-  return computeChecksum3(metadata(item2, true));
-}
-
-// source/server-addons/economy/src/runtime/display_sample_identity.ts
-function displaySampleIdentity(item2) {
-  const potion = item2.getComponent("minecraft:potion");
-  return JSON.stringify({ item: itemIdentity(item2), amount: item2.amount, ...potion ? { potion: { effect: potion.potionEffectType.id, delivery: potion.potionDeliveryType.id, duration: potion.potionEffectType.durationTicks } } : {} });
-}
-function prepareDisplaySampleIdentity(item2, sampleId) {
-  if (item2.amount !== 1 || !/^[-a-zA-Z0-9_:]{1,120}$/.test(sampleId)) throw Error("Split one actual item into its own inventory slot for a display sample");
-  const originalLore = item2.getLore();
-  if (originalLore.length > 20) throw Error("This sample has unsupported native lore");
-  return { version: 1, sampleId, original: displaySampleIdentity(item2), originalLore, marker: `\xA70[economy-display:${sampleId}]` };
-}
-var markedLore = (identity2) => identity2.originalLore.length === 20 ? [...identity2.originalLore.slice(0, 19), identity2.marker] : [...identity2.originalLore, identity2.marker];
-function markDisplaySample(item2, identity2) {
-  if (identity2.version !== 1 || displaySampleIdentity(item2) !== identity2.original || JSON.stringify(item2.getLore()) !== JSON.stringify(identity2.originalLore)) throw Error("Original display sample changed before marking");
-  const marked = item2.clone();
-  marked.setLore(markedLore(identity2));
-  if (marked.amount !== 1 || !marked.getLore().includes(identity2.marker)) throw Error("Display custody marker could not be applied");
-  return marked;
-}
-function restoreDisplaySample(item2, identity2) {
-  if (identity2.version !== 1 || item2.amount !== 1 || JSON.stringify(item2.getLore()) !== JSON.stringify(markedLore(identity2))) throw Error("Display sample marker changed; native item remains held");
-  const restored = item2.clone();
-  restored.setLore(identity2.originalLore);
-  if (displaySampleIdentity(restored) !== identity2.original) throw Error("Display sample metadata changed; native item remains held");
-  return restored;
-}
-
-// source/server-addons/economy/src/core/inventory_capacity.ts
-function canFitCheckout(slots, deliveries, port2) {
-  if (slots.length < 1 || slots.length > 256 || deliveries.length < 1 || deliveries.length > 96) return false;
-  try {
-    const valid2 = (count2, max) => Number.isSafeInteger(max) && max >= 1 && max <= 255 && Number.isSafeInteger(count2) && count2 >= 1 && count2 <= max;
-    const virtual = slots.map((item2) => {
-      if (item2 === void 0) return void 0;
-      const count2 = port2.amount(item2), max = port2.maximum(item2);
-      if (!valid2(count2, max)) throw Error("Invalid inventory stack");
-      return { item: item2, count: count2, max };
-    });
-    for (const item2 of deliveries) {
-      const max = port2.maximum(item2);
-      let remaining = port2.amount(item2);
-      if (!valid2(remaining, max)) return false;
-      for (const slot of virtual) {
-        if (!slot || slot.max !== max || slot.count >= max || !port2.stackable(slot.item, item2)) continue;
-        const moved = Math.min(remaining, max - slot.count);
-        slot.count += moved;
-        remaining -= moved;
-        if (!remaining) break;
-      }
-      if (remaining) {
-        const empty = virtual.findIndex((slot) => slot === void 0);
-        if (empty < 0) return false;
-        virtual[empty] = { item: item2, count: remaining, max };
-      }
-    }
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-// source/server-addons/economy/src/runtime/inventory.ts
-import {
-  world,
-  system,
-  ItemStack
-} from "@minecraft/server";
-function isOrdinaryDiamond(item2) {
-  if (!item2 || item2.typeId !== "minecraft:diamond" || item2.nameTag !== void 0 && item2.nameTag !== "") return false;
-  if (item2.getLore()?.length || item2.getDynamicPropertyIds()?.length) return false;
-  const enchant = item2.getComponent("enchantable");
-  if (enchant && typeof enchant.getEnchantments === "function" && enchant.getEnchantments()?.length) return false;
-  const durability = item2.getComponent("durability");
-  return !durability || typeof durability.damage !== "number" || durability.damage <= 0;
-}
-var MinecraftInventory = class {
-  activeBindings = /* @__PURE__ */ new Map();
-  getPlayer(holderId) {
-    if (!holderId || typeof holderId !== "string") {
-      throw new Error("Invalid holderId: account ID must be a non-empty string");
-    }
-    const matching = [];
-    for (const p of world.getAllPlayers()) {
-      if (p.getDynamicProperty("bedrock_econ:account_id") === holderId) {
-        matching.push(p);
-      }
-    }
-    if (matching.length === 0) {
-      throw new Error(`Player with account ID ${holderId} not found`);
-    }
-    if (matching.length > 1) {
-      throw new Error(`Duplicate players found for account ID ${holderId}`);
-    }
-    const player = matching[0];
-    const worldPlayerId = world.getDynamicProperty(`bedrock_econ:account_binding:${holderId}`);
-    if (typeof worldPlayerId === "string" && worldPlayerId !== player.id) {
-      throw new Error(`Conflicting world reverse binding for account ${holderId}`);
-    }
-    const worldAccountId = world.getDynamicProperty(`bedrock_econ:player_binding:${player.id}`);
-    if (typeof worldAccountId === "string" && worldAccountId !== holderId) {
-      throw new Error(`Conflicting world reverse binding for player ${player.id}`);
-    }
-    return player;
-  }
-  isOrdinaryDiamond(item2) {
-    return isOrdinaryDiamond(item2);
-  }
-  selectStack(holderId, slot) {
-    const player = this.getPlayer(holderId);
-    const inv = player.getComponent("inventory");
-    if (!inv || !inv.container) throw new Error("Player inventory container unavailable");
-    if (slot < 0 || slot >= inv.container.size) {
-      throw new Error(`Invalid slot index ${slot}`);
-    }
-    const item2 = inv.container.getItem(slot);
-    if (!item2) throw new Error(`No item at slot ${slot}`);
-    const handle = item2.clone();
-    this.activeBindings.set(holderId, [{
-      slot,
-      tick: system.currentTick,
-      handle
-    }]);
-    return handle;
-  }
-  selectStacks(holderId, slots) {
-    this.activeBindings.delete(holderId);
-    if (!Array.isArray(slots) || slots.length < 1 || slots.length > 6 || new Set(slots).size !== slots.length) throw Error("Choose one to six distinct inventory slots");
-    const container2 = this.getPlayer(holderId).getComponent("minecraft:inventory")?.container;
-    if (!container2) throw Error("Player inventory container unavailable");
-    const bindings = slots.map((slot) => {
-      if (!Number.isSafeInteger(slot) || slot < 0 || slot >= container2.size) throw Error("Invalid component slot");
-      const item2 = container2.getItem(slot);
-      if (!item2) throw Error("A component slot is empty");
-      return { slot, tick: system.currentTick, handle: item2.clone() };
-    });
-    this.activeBindings.set(holderId, bindings);
-    return bindings.map((b) => b.handle);
-  }
-  /** Bind an exact stackable variant across inventory slots for one synchronous
-   * listing transaction. Each removal revalidates every remaining native slot. */
-  selectStockGroup(holderId, slots) {
-    this.activeBindings.delete(holderId);
-    if (!Array.isArray(slots) || !slots.length || slots.length > 36 || new Set(slots).size !== slots.length) throw Error("Choose distinct inventory stock slots");
-    const container2 = this.getPlayer(holderId).getComponent("minecraft:inventory")?.container;
-    if (!container2) throw Error("Inventory is unavailable");
-    const group = slots.map((slot) => {
-      if (!Number.isSafeInteger(slot) || slot < 0 || slot >= container2.size) throw Error("Invalid stock slot");
-      const item2 = container2.getItem(slot);
-      if (!item2 || !this.isSupportedItem(item2).supported) throw Error("Selected stock changed");
-      return { slot, expected: item2.clone() };
-    });
-    const first = group[0].expected, unit = first.clone();
-    unit.amount = 1;
-    const identity2 = displaySampleIdentity(unit);
-    for (const entry of group) {
-      const other = entry.expected.clone();
-      other.amount = 1;
-      if (displaySampleIdentity(other) !== identity2 || group.length > 1 && !first.isStackableWith(entry.expected)) throw Error("Group only truly equivalent native stackable items");
-    }
-    const handle = first.clone();
-    handle.amount = 1;
-    this.activeBindings.set(holderId, [{ slot: slots[0], tick: system.currentTick, handle, group }]);
-    return handle;
-  }
-  stockBinding(item2) {
-    for (const bindings of this.activeBindings.values()) {
-      const binding = bindings.find((binding2) => binding2.handle === item2 && binding2.group);
-      if (binding) return binding;
-    }
-    return;
-  }
-  selectionEvidence(item2) {
-    const binding = this.stockBinding(item2);
-    if (!binding?.group) return;
-    return { identity: this.describeExactItem(item2).identity, slots: binding.group.map((entry) => ({ slot: entry.slot, count: entry.expected.amount })) };
-  }
-  verifyStockGroup(holderId, binding) {
-    if (binding.tick !== system.currentTick) throw Error("Stock selection expired");
-    const container2 = this.getPlayer(holderId).getComponent("minecraft:inventory")?.container;
-    if (!container2) throw Error("Inventory unavailable");
-    for (const entry of binding.group ?? []) {
-      const current2 = container2.getItem(entry.slot);
-      if (!current2 || displaySampleIdentity(current2) !== displaySampleIdentity(entry.expected)) throw Error("Exact inventory stock changed");
-    }
-  }
-  removeStockGroup(holderId, binding, count2) {
-    this.verifyStockGroup(holderId, binding);
-    const group = binding.group, total2 = group.reduce((sum, entry) => sum + entry.expected.amount, 0);
-    if (!Number.isSafeInteger(count2) || count2 < 1 || count2 > binding.handle.maxAmount || count2 > total2) return { success: false, errorReason: "INVALID_STOCK_QUANTITY" };
-    const container2 = this.getPlayer(holderId).getComponent("minecraft:inventory").container, result = binding.handle.clone();
-    result.amount = count2;
-    let remaining = count2;
-    for (const entry of group) {
-      if (!remaining) break;
-      const take = Math.min(entry.expected.amount, remaining), left = entry.expected.amount - take;
-      if (left) {
-        const next = entry.expected.clone();
-        next.amount = left;
-        container2.setItem(entry.slot, next);
-        const actual = container2.getItem(entry.slot);
-        if (!actual || displaySampleIdentity(actual) !== displaySampleIdentity(next)) throw Error("Stock source write is uncertain");
-        entry.expected = next;
-      } else {
-        container2.setItem(entry.slot, void 0);
-        if (container2.getItem(entry.slot) !== void 0) throw Error("Stock source removal is uncertain");
-        entry.expected = entry.expected.clone();
-        entry.expected.amount = 1;
-      }
-      remaining -= take;
-      if (!left) entry.slot = -1;
-    }
-    binding.group = group.filter((entry) => entry.slot >= 0);
-    if (!binding.group.length) this.activeBindings.delete(holderId);
-    return { success: true, item: result };
-  }
-  describeExactItem(item2) {
-    const unit = item2.clone();
-    unit.amount = 1;
-    const binding = this.stockBinding(item2);
-    return { identity: displaySampleIdentity(unit), count: binding?.group?.reduce((sum, entry) => sum + entry.expected.amount, 0) ?? item2.amount, nativeMaxStack: item2.maxAmount };
-  }
-  isSupportedItem(item2) {
-    if (!item2 || item2.typeId === "minecraft:air") {
-      return { supported: false, reason: "Air or empty item is not supported" };
-    }
-    if (item2.typeId.includes("shulker_box") || item2.typeId.includes("bundle")) {
-      return { supported: false, reason: "Nested containers (all shulker boxes and bundles, including empty ones) are not qualified for listing" };
-    }
-    return { supported: true };
-  }
-  createPreview(item2) {
-    const durability = item2.getComponent("durability");
-    const enchantable = item2.getComponent("enchantable");
-    let enchants;
-    if (enchantable && typeof enchantable.getEnchantments === "function") {
-      enchants = enchantable.getEnchantments().map((e) => {
-        const typeId = e?.type?.id ?? "unknown";
-        return `${typeId}:${e.level}`;
-      });
-    }
-    const potion = item2.getComponent("minecraft:potion");
-    return {
-      ...potion ? { potion: { effectId: potion.potionEffectType.id, deliveryId: potion.potionDeliveryType.id, durationTicks: potion.potionEffectType.durationTicks } } : {},
-      typeId: item2.typeId,
-      nameTag: item2.nameTag,
-      amount: item2.amount,
-      damage: durability ? durability.damage : void 0,
-      enchantmentsSummary: enchants,
-      lore: item2.getLore()
-    };
-  }
-  deliveryTarget(holderId) {
-    const player = this.getPlayer(holderId), container2 = player.getComponent("minecraft:inventory")?.container;
-    if (!player.isValid || !container2) throw Error("Authenticated recipient inventory is unavailable");
-    return { container: container2, playerId: player.id };
-  }
-  canReceiveItems(holderId, items) {
-    try {
-      const container2 = this.getPlayer(holderId).getComponent("minecraft:inventory")?.container;
-      if (!container2) return false;
-      return canFitCheckout(Array.from({ length: container2.size }, (_, slot) => container2.getItem(slot)), items, { amount: (item2) => item2.amount, maximum: (item2) => item2.maxAmount, stackable: (left, right) => left.isStackableWith(right) });
-    } catch {
-      return false;
-    }
-  }
-  getAvailableCapacity(holderId, itemTemplate, requestedCount) {
-    const player = this.getPlayer(holderId);
-    const inv = player.getComponent("inventory");
-    if (!inv || !inv.container) return 0;
-    const maxStack = itemTemplate.maxAmount || 64;
-    let space = 0;
-    for (let i = 0; i < inv.container.size; i++) {
-      const item2 = inv.container.getItem(i);
-      if (!item2) {
-        space += maxStack;
-      } else if (item2.isStackableWith(itemTemplate)) {
-        space += Math.max(0, maxStack - item2.amount);
-      }
-      if (space >= requestedCount) return requestedCount;
-    }
-    return space;
-  }
-  getDiamondCapacity(holderId) {
-    const player = this.getPlayer(holderId);
-    const inv = player.getComponent("inventory");
-    if (!inv || !inv.container) return 0;
-    let space = 0;
-    for (let i = 0; i < inv.container.size; i++) {
-      const item2 = inv.container.getItem(i);
-      if (!item2) {
-        space += 64;
-      } else if (this.isOrdinaryDiamond(item2)) {
-        space += Math.max(0, 64 - item2.amount);
-      }
-    }
-    return space;
-  }
-  countDiamonds(holderId) {
-    const player = this.getPlayer(holderId);
-    const inv = player.getComponent("inventory");
-    if (!inv || !inv.container) return 0;
-    let count2 = 0;
-    for (let i = 0; i < inv.container.size; i++) {
-      const item2 = inv.container.getItem(i);
-      if (item2 && this.isOrdinaryDiamond(item2)) {
-        count2 += item2.amount;
-      }
-    }
-    return count2;
-  }
-  removeDiamonds(holderId, count2) {
-    if (count2 <= 0) return { success: true, removedCount: 0 };
-    const player = this.getPlayer(holderId);
-    const inv = player.getComponent("inventory");
-    if (!inv || !inv.container) return { success: false, removedCount: 0 };
-    if (this.countDiamonds(holderId) < count2) {
-      return { success: false, removedCount: 0 };
-    }
-    let remaining = count2;
-    for (let i = 0; i < inv.container.size && remaining > 0; i++) {
-      const item2 = inv.container.getItem(i);
-      if (item2 && this.isOrdinaryDiamond(item2)) {
-        if (item2.amount <= remaining) {
-          remaining -= item2.amount;
-          inv.container.setItem(i, void 0);
-        } else {
-          item2.amount -= remaining;
-          inv.container.setItem(i, item2);
-          remaining = 0;
-        }
-      }
-    }
-    return { success: remaining === 0, removedCount: count2 - remaining };
-  }
-  addDiamonds(holderId, count2) {
-    if (count2 <= 0) return { success: true, addedCount: 0 };
-    if (this.getDiamondCapacity(holderId) < count2) {
-      return { success: false, addedCount: 0 };
-    }
-    const player = this.getPlayer(holderId);
-    const inv = player.getComponent("inventory");
-    if (!inv || !inv.container) return { success: false, addedCount: 0 };
-    let remaining = count2;
-    while (remaining > 0) {
-      const chunk = Math.min(remaining, 64);
-      const stack = new ItemStack("minecraft:diamond", chunk);
-      const rem = inv.container.addItem(stack);
-      if (rem && rem.amount > 0) {
-        remaining -= chunk - rem.amount;
-        break;
-      }
-      remaining -= chunk;
-    }
-    return { success: remaining === 0, addedCount: count2 - remaining };
-  }
-  hasItem(holderId, itemMatcher, count2) {
-    if (count2 <= 0) return true;
-    const player = this.getPlayer(holderId);
-    const inv = player.getComponent("inventory");
-    if (!inv || !inv.container) return false;
-    const bindings = this.activeBindings.get(holderId) ?? [];
-    for (const binding of bindings) if (binding.tick === system.currentTick && itemMatcher(binding.handle)) {
-      if (binding.group) {
-        try {
-          this.verifyStockGroup(holderId, binding);
-          return binding.group.reduce((sum, entry) => sum + entry.expected.amount, 0) >= count2;
-        } catch {
-          return false;
-        }
-      }
-      const actual = inv.container.getItem(binding.slot);
-      if (actual && displaySampleIdentity(actual) === displaySampleIdentity(binding.handle) && actual.amount >= count2) return true;
-    }
-    let total2 = 0;
-    for (let i = 0; i < inv.container.size; i++) {
-      const item2 = inv.container.getItem(i);
-      if (item2 && itemMatcher(item2)) {
-        total2 += item2.amount;
-        if (total2 >= count2) return true;
-      }
-    }
-    return false;
-  }
-  removeItem(holderId, matcherOrSlot, count2) {
-    if (count2 <= 0) {
-      return { success: false, errorReason: "INVALID_COUNT" };
-    }
-    const player = this.getPlayer(holderId);
-    const inv = player.getComponent("inventory");
-    if (!inv || !inv.container) {
-      return { success: false, errorReason: "INVENTORY_UNAVAILABLE" };
-    }
-    let targetSlot = -1;
-    let expectedHandle;
-    if (typeof matcherOrSlot === "number") {
-      targetSlot = matcherOrSlot;
-    } else {
-      const bindings = this.activeBindings.get(holderId);
-      if (!bindings?.length) return { success: false, errorReason: "NO_ACTIVE_BINDING" };
-      if (bindings.some((binding2) => binding2.tick !== system.currentTick)) {
-        this.activeBindings.delete(holderId);
-        return { success: false, errorReason: "SELECTION_EXPIRED" };
-      }
-      const matches2 = bindings.filter((binding2) => matcherOrSlot(binding2.handle));
-      if (matches2.length !== 1) return { success: false, errorReason: matches2.length ? "MATCHER_AMBIGUOUS" : "MATCHER_MISMATCH" };
-      const binding = matches2[0];
-      if (binding.group) return this.removeStockGroup(holderId, binding, count2);
-      targetSlot = binding.slot;
-      expectedHandle = binding.handle;
-      const rest = bindings.filter((b) => b !== binding);
-      if (rest.length) this.activeBindings.set(holderId, rest);
-      else this.activeBindings.delete(holderId);
-    }
-    if (typeof matcherOrSlot === "number") this.activeBindings.delete(holderId);
-    if (targetSlot < 0 || targetSlot >= inv.container.size) {
-      return { success: false, errorReason: "ITEM_NOT_FOUND" };
-    }
-    const currentStack = inv.container.getItem(targetSlot);
-    if (!currentStack) {
-      return { success: false, errorReason: "SLOT_EMPTY" };
-    }
-    if (expectedHandle) {
-      if (displaySampleIdentity(currentStack) !== displaySampleIdentity(expectedHandle)) {
-        return { success: false, errorReason: "SLOT_MUTATED" };
-      }
-    }
-    if (currentStack.amount < count2) {
-      return { success: false, errorReason: "INSUFFICIENT_ITEMS" };
-    }
-    const removedPayload = currentStack.clone();
-    removedPayload.amount = count2;
-    if (currentStack.amount === count2) {
-      inv.container.setItem(targetSlot, void 0);
-    } else {
-      currentStack.amount -= count2;
-      inv.container.setItem(targetSlot, currentStack);
-    }
-    return { success: true, item: removedPayload };
-  }
-  addItem(holderId, item2) {
-    if (!item2 || item2.amount <= 0) {
-      return { success: true, overflowCount: 0, deliveredCount: 0, remainderCount: 0, ambiguous: false };
-    }
-    const player = this.getPlayer(holderId);
-    const inv = player.getComponent("inventory");
-    if (!inv || !inv.container) {
-      return {
-        success: false,
-        overflowCount: item2.amount,
-        deliveredCount: 0,
-        remainderCount: item2.amount,
-        remainderItem: item2.clone(),
-        ambiguous: false
-      };
-    }
-    const original = item2.amount;
-    const capacity = this.getAvailableCapacity(holderId, item2, original);
-    if (capacity === 0) {
-      return {
-        success: false,
-        overflowCount: original,
-        deliveredCount: 0,
-        remainderCount: original,
-        remainderItem: item2.clone(),
-        ambiguous: false
-      };
-    }
-    try {
-      const toAdd = item2.clone();
-      const remainder = inv.container.addItem(toAdd);
-      if (!remainder || remainder.amount === 0) {
-        return {
-          success: true,
-          overflowCount: 0,
-          deliveredCount: original,
-          remainderCount: 0,
-          ambiguous: false
-        };
-      }
-      const remCount = remainder.amount;
-      const delivered = original - remCount;
-      return {
-        success: false,
-        overflowCount: remCount,
-        deliveredCount: delivered,
-        remainderCount: remCount,
-        remainderItem: remainder.clone(),
-        ambiguous: false
-      };
-    } catch (err) {
-      return {
-        success: false,
-        overflowCount: original,
-        deliveredCount: 0,
-        remainderCount: original,
-        remainderItem: item2.clone(),
-        errorReason: err instanceof Error ? err.message : String(err),
-        ambiguous: true
-      };
-    }
-  }
-};
-
-// source/server-addons/economy/src/runtime/listing_guarded_inventory.ts
-var ListingGuardedInventory = class extends MinecraftInventory {
-  isSupportedItem(item2) {
-    const blocked = item2 ? listingBlockReason(item2.typeId) : void 0;
-    return blocked ? { supported: false, reason: blocked } : super.isSupportedItem(item2);
-  }
-};
-
-// source/server-addons/economy/src/runtime/bank_setup_evidence.ts
-var BANK_SETUP_NATIVE_PROOF_SHA256 = "485d4416cb53bc863a815c25e52bc9d496ba91f8c18741dbaf2074ab3dfbb66d";
-
-// source/server-addons/economy/src/runtime/auction_qualification.ts
-var AUCTION_NATIVE_QUALIFICATION_SHA256 = "659853ab855a8b8292f5492940bc8a64fba8a93f9504d2ae0dc856ec12deac81";
-function isNativeAuctionDeliveryQualified(day) {
-  return AUCTION_NATIVE_QUALIFICATION_SHA256.length === 64 && Number.isSafeInteger(day) && day >= 1 && day <= 24;
-}
-
-// source/server-addons/economy/src/runtime/listing_shelves.ts
-var ListingShelves = class {
-  constructor(store, engine, native, escrow, qualified) {
-    this.store = store;
-    this.engine = engine;
-    this.native = native;
-    this.escrow = escrow;
-    this.qualified = qualified;
-  }
-  busy = /* @__PURE__ */ new Set();
-  mutating = /* @__PURE__ */ new Set();
-  refreshFinished = /* @__PURE__ */ new Map();
-  waitingForRefresh = /* @__PURE__ */ new Set();
-  // Every stall shares the bank's physical transfer blocks. Serialize only
-  // calls that actually move originals through those blocks.
-  workspaceTail = Promise.resolve();
-  async transfer(operation) {
-    const previous = this.workspaceTail;
-    let release;
-    this.workspaceTail = new Promise((resolve) => {
-      release = resolve;
-    });
-    try {
-      await previous;
-      await operation();
-    } finally {
-      release();
-    }
-  }
-  key(stall) {
-    return `listing_shelf_v1_${stall}`;
-  }
-  state(stall) {
-    const shop = this.engine.getLedger().stalls.get(stall);
-    if (!shop) throw Error("Shop is unavailable");
-    const raw = this.store.loadShard(this.key(stall));
-    if (raw === null) return { version: 1, owner: shop.ownerAccountId, choices: [], cursor: 0, nextRotationAt: 0 };
-    const value = JSON.parse(raw);
-    if (value.version !== 1 || typeof value.owner !== "string" || !Array.isArray(value.choices) || value.choices.length > 9 || new Set(value.choices.map((row) => `${row.lotId}:${row.component}`)).size !== value.choices.length || value.choices.some((row) => typeof row.lotId !== "string" || !row.lotId || !Number.isSafeInteger(row.component) || row.component < 0 || row.component > 5) || !Number.isSafeInteger(value.cursor) || value.cursor < 0 || !Number.isSafeInteger(value.nextRotationAt) || value.nextRotationAt < 0) throw Error("Listing shelf selection is invalid");
-    if (value.owner !== shop.ownerAccountId) {
-      if (!this.native.canRelink(stall)) throw Error("Old shelf custody still belongs to its original owner");
-      return { version: 1, owner: shop.ownerAccountId, choices: [], cursor: 0, nextRotationAt: 0 };
-    }
-    return value;
-  }
-  save(stall, value) {
-    const raw = JSON.stringify(value);
-    this.store.saveShard(this.key(stall), raw);
-    if (this.store.loadShard(this.key(stall)) !== raw) throw Error("Shelf selection save unverified");
-  }
-  choices(stall) {
-    const shop = this.engine.getLedger().stalls.get(stall);
-    if (!shop || shop.status !== "ACTIVE") return [];
-    return shop.lotIds.flatMap((id2) => {
-      const lot = this.engine.getLedger().lots.get(id2);
-      if (!lot || lot.status !== "ACTIVE" || lot.sellerAccountId !== shop.ownerAccountId || lot.catalog && !lot.catalog.stock.length) return [];
-      return lot.catalog ? lot.catalog.components.map((component, index3) => ({ lotId: id2, component: index3, label: `${lot.catalog.name}: ${component.preview.nameTag || component.preview.typeId.replace("minecraft:", "").replace(/_/g, " ")}` })) : [{ lotId: id2, component: 0, label: lot.itemPreview.nameTag || lot.itemPreview.typeId.replace("minecraft:", "").replace(/_/g, " ") }];
-    });
-  }
-  ready(stall) {
-    try {
-      if (this.native.isMoving(stall) || this.busy.has(stall) && !this.mutating.has(stall)) return false;
-      const record = this.native.snapshot(stall);
-      return record.status === "READY" && !record.pending && this.escrow.stockReady(stall) && !record.samples.some((sample) => sample.sourceKey);
-    } catch {
-      return false;
-    }
-  }
-  async recall(stall) {
-    const record = this.native.snapshot(stall);
-    if (record.samples.some((sample) => !sample.sourceKey)) {
-      if (record.status !== "READY") throw Error("Legacy sample return needs owner recovery");
-      return;
-    }
-    if (record.samples.length || record.pending || this.escrow.stockLoans(stall).length) await this.transfer(() => this.native.recallListingStock(stall));
-  }
-  async draw(stall, rotate = false) {
-    if (!this.qualified()) return;
-    const shop = this.engine.getLedger().stalls.get(stall);
-    if (!shop || shop.status !== "ACTIVE") return;
-    const record = this.native.snapshot(stall);
-    if (record.samples.some((sample) => !sample.sourceKey)) return;
-    if (record.samples.length || record.pending) throw Error("Recall shelf stock before redrawing");
-    const state2 = this.state(stall), available2 = this.choices(stall), limit = (shop.tier ?? 5) >= 10 ? 9 : 3;
-    let pool = state2.choices.length ? state2.choices.map((row) => available2.find((choice) => choice.lotId === row.lotId && choice.component === row.component)).filter((row) => !!row) : available2.slice(0, limit);
-    if (!pool.length) pool = available2.slice(0, limit);
-    if (rotate && pool.length > 3) state2.cursor = (state2.cursor + 3) % pool.length;
-    const selected = Array.from({ length: Math.min(3, pool.length) }, (_, index3) => pool[(state2.cursor + index3) % pool.length]);
-    const keys = selected.map((choice) => {
-      const lot = this.engine.getLedger().lots.get(choice.lotId);
-      return lot.catalog ? lot.catalog.stock[0].escrowSlotKeys[choice.component] : lot.escrowSlotKey;
-    });
-    state2.nextRotationAt = Date.now() + 6e4;
-    this.save(stall, state2);
-    if (keys.length) await this.transfer(() => this.native.showListingStock(stall, keys));
-  }
-  async withStockReady(stall, guard, action) {
-    const refresh = this.refreshFinished.get(stall);
-    if (refresh && !this.waitingForRefresh.has(stall)) {
-      this.waitingForRefresh.add(stall);
-      try {
-        await refresh;
-      } finally {
-        this.waitingForRefresh.delete(stall);
-      }
-    }
-    if (this.native.isMoving(stall) || this.busy.has(stall) || this.waitingForRefresh.has(stall)) throw Error("Another shelf transaction is finishing; reopen to check the saved result");
-    this.busy.add(stall);
-    try {
-      guard();
-      await this.recall(stall);
-      guard();
-      this.mutating.add(stall);
-      if (!this.ready(stall)) throw Error("Shelf originals remain held; inspect their native custody");
-      let result;
-      try {
-        result = action();
-      } finally {
-        this.mutating.delete(stall);
-      }
-      try {
-        await this.draw(stall);
-      } catch (error) {
-        console.warn(`[LISTING_SHELF_DRAW] Saved transaction result retained; display requires recovery: ${String(error)}`);
-      }
-      return result;
-    } finally {
-      this.mutating.delete(stall);
-      this.busy.delete(stall);
-    }
-  }
-  async select(stall, choices, guard) {
-    if (this.busy.has(stall) || this.waitingForRefresh.has(stall)) throw Error("Another shelf transaction is finishing");
-    this.busy.add(stall);
-    try {
-      guard();
-      const shop = this.engine.getLedger().stalls.get(stall), available2 = this.choices(stall), limit = (shop?.tier ?? 5) >= 10 ? 9 : 3;
-      if (!shop || choices.length > limit || new Set(choices.map((row) => `${row.lotId}:${row.component}`)).size !== choices.length || choices.some((row) => !available2.some((option) => option.lotId === row.lotId && option.component === row.component))) throw Error(`Choose up to ${limit} distinct available listing components`);
-      await this.recall(stall);
-      guard();
-      const state2 = this.state(stall);
-      state2.choices = choices.map((row) => ({ ...row }));
-      state2.cursor = 0;
-      state2.nextRotationAt = 0;
-      this.save(stall, state2);
-      await this.draw(stall);
-    } finally {
-      this.busy.delete(stall);
-    }
-  }
-  async migrateLegacy(stall, player, guard) {
-    if (this.busy.has(stall) || this.waitingForRefresh.has(stall)) throw Error("Another shelf transaction is finishing");
-    this.busy.add(stall);
-    try {
-      guard();
-      const record = this.native.snapshot(stall);
-      if (record.samples.some((sample) => !sample.sourceKey)) await this.transfer(() => {
-        guard();
-        return this.native.returnAll(stall, player);
-      });
-      else await this.recall(stall);
-      guard();
-      await this.draw(stall);
-    } finally {
-      this.busy.delete(stall);
-    }
-  }
-  async refresh(stall) {
-    if (this.busy.has(stall) || this.waitingForRefresh.has(stall) || !this.qualified()) return;
-    const shop = this.engine.getLedger().stalls.get(stall);
-    if (!shop || shop.status !== "ACTIVE") return;
-    const state2 = this.state(stall), record = this.native.snapshot(stall);
-    if (record.samples.some((sample) => !sample.sourceKey) || record.status !== "READY" || record.pending) return;
-    if (record.samples.length && ((shop.tier ?? 5) < 10 || Date.now() < state2.nextRotationAt)) return;
-    let release;
-    this.refreshFinished.set(stall, new Promise((resolve) => {
-      release = resolve;
-    }));
-    this.busy.add(stall);
-    try {
-      await this.recall(stall);
-      await this.draw(stall, true);
-    } finally {
-      this.busy.delete(stall);
-      this.refreshFinished.delete(stall);
-      release();
-    }
-  }
-};
-
-// source/server-addons/economy/src/runtime/shelf_displays.ts
-import { world as world2, system as system2, BlockPermutation } from "@minecraft/server";
-var wait = () => new Promise((resolve) => system2.runTimeout(resolve, 1));
-var entityProperty = "economy:display_transit";
-var NativeShelfDisplays = class {
-  constructor(store, escrow, context, qualified, account2) {
-    this.store = store;
-    this.escrow = escrow;
-    this.context = context;
-    this.qualified = qualified;
-    this.account = account2;
-  }
-  busy = /* @__PURE__ */ new Set();
-  failed = /* @__PURE__ */ new Set();
-  rotatingLoaded = false;
-  key(stall) {
-    return `shelf_samples_${stall}`;
-  }
-  workKey(ctx) {
-    return `shelf_workspace_${ctx.bankId}`;
-  }
-  buffers(stall) {
-    return Array.from({ length: 6 }, (_, i) => `display:${stall}:buffer:${i}`);
-  }
-  ownedBuffers(stall) {
-    return this.buffers(stall).filter((key4) => this.escrow.owns(key4, stall));
-  }
-  load(ctx) {
-    const raw = this.store.loadShard(this.key(ctx.stallId));
-    if (raw === null) return {
-      version: 1,
-      bankId: ctx.bankId,
-      stallId: ctx.stallId,
-      owner: ctx.owner,
-      fixtureRevision: ctx.binding.revision,
-      fixtureSlot: ctx.binding.slotId,
-      revision: 1,
-      nextSample: 1,
-      status: "READY",
-      cursor: 0,
-      nextRotationAt: 0,
-      samples: []
-    };
-    if (utf8ByteLength2(raw) > 3e4) throw Error("Display custody evidence exceeds its bound");
-    const value = JSON.parse(raw);
-    if (value.version !== 1 || value.bankId !== ctx.bankId || value.stallId !== ctx.stallId || value.owner !== ctx.owner && (value.samples?.length || value.pending) || !Number.isSafeInteger(value.revision) || value.revision < 1 || !Number.isSafeInteger(value.nextSample) || value.nextSample < 1 || !Number.isSafeInteger(value.cursor) || value.cursor < 0 || !Number.isSafeInteger(value.nextRotationAt) || value.nextRotationAt < 0 || !["READY", "INTENT", "HELD"].includes(value.status) || !Array.isArray(value.samples) || value.samples.length > 9 || new Set(value.samples.map((s) => s.identity?.sampleId)).size !== value.samples.length || value.samples.some((s) => s.identity?.version !== 1 || typeof s.identity.original !== "string" || !s.identity.original || !Array.isArray(s.identity.originalLore) || s.identity.originalLore.length > 20 || typeof s.identity.marker !== "string" || s.identity.marker !== `\xA70[economy-display:${s.identity.sampleId}]` || s.sourceKey !== void 0 && (!s.sourceKey.startsWith("esc_") || typeof s.sourceOriginal !== "string") || !["SHELF", "BUFFER"].includes(s.place) || s.place === "BUFFER" && !this.buffers(ctx.stallId).includes(s.buffer ?? ""))) throw Error("Display ownership or custody journal is invalid");
-    if (value.samples.length || value.pending) {
-      if (value.fixtureRevision !== ctx.binding.revision || value.fixtureSlot !== ctx.binding.slotId) throw Error("The display fixture changed while it still owns items");
-    }
-    if (value.status !== "READY" && !value.pending || value.pending && (!["DEPOSIT", "ROTATE", "RETURN", "BORROW", "RECALL"].includes(value.pending.kind) || typeof value.pending.nonce !== "string" || !value.pending.nonce || typeof value.pending.hopper !== "boolean")) throw Error("Display transfer evidence is missing");
-    if (value.pending && value.pending.workspace !== JSON.stringify(ctx.workspace)) throw Error("The saved private workspace changed; inspect existing custody");
-    if (value.status === "READY" && (value.pending || value.samples.filter((s) => s.place === "SHELF").length > 3 || value.samples.filter((s) => s.place === "BUFFER").length > 6 || new Set(value.samples.filter((s) => s.place === "BUFFER").map((s) => s.buffer)).size !== value.samples.filter((s) => s.place === "BUFFER").length)) throw Error("Ready display positions are inconsistent");
-    if (!value.samples.length && !value.pending) {
-      value.owner = ctx.owner;
-      value.fixtureRevision = ctx.binding.revision;
-      value.fixtureSlot = ctx.binding.slotId;
-    }
-    return value;
-  }
-  save(record) {
-    if (this.failed.has(record.stallId)) throw Error("Display journal is fenced after a persistence failure");
-    try {
-      const raw = JSON.stringify(record);
-      if (utf8ByteLength2(raw) > 3e4) throw Error("Display custody evidence exceeds its bound");
-      this.store.saveShard(this.key(record.stallId), raw);
-      if (this.store.loadShard(this.key(record.stallId)) !== raw) throw Error("Display journal readback failed");
-    } catch (error) {
-      this.failed.add(record.stallId);
-      throw error;
-    }
-  }
-  isMoving(stall) {
-    return this.busy.has(stall);
-  }
-  snapshot(stall) {
-    return this.load(this.context(stall));
-  }
-  canRelink(stall) {
-    try {
-      const record = this.load(this.context(stall));
-      return record.status === "READY" && !record.samples.length && !record.pending;
-    } catch {
-      return false;
-    }
-  }
-  releaseEmptyBuffers(stall) {
-    const record = this.load(this.context(stall));
-    if (record.status !== "READY" || record.samples.length || record.pending || this.busy.has(stall)) throw Error("Return or resolve all display custody before releasing its addresses");
-    for (const key4 of this.buffers(stall)) if (this.escrow.owns(key4, stall)) {
-      const evidence = this.escrow.inspectDisplay(key4);
-      if (evidence.item || !["RESERVED", "WITHDRAWN"].includes(evidence.phase)) throw Error("Display buffer is not proven empty");
-      this.escrow.release(key4);
-    }
-  }
-  guard(ctx, player) {
-    if (!this.qualified()) throw Error("Native shelf custody is awaiting qualification");
-    const current2 = this.context(ctx.stallId);
-    if (![5, 10, 20].includes(ctx.tier)) throw Error("The saved market tier is unavailable");
-    if (!ctx.owner) throw Error("This stall does not have an active sample owner");
-    if (current2.bankId !== ctx.bankId || current2.owner !== ctx.owner || current2.binding.revision !== ctx.binding.revision || current2.binding.slotId !== ctx.binding.slotId || JSON.stringify(current2.slot) !== JSON.stringify(ctx.slot) || JSON.stringify(current2.workspace) !== JSON.stringify(ctx.workspace)) throw Error("Display ownership, bank or fixture changed");
-    if (player && (!player.isValid || !world2.getAllPlayers().some((p) => p === player) || this.account(player) !== ctx.owner || player.dimension.id !== ctx.bank.dimension || Math.hypot(player.location.x - ctx.slot.approach.x, player.location.y - ctx.slot.approach.y, player.location.z - ctx.slot.approach.z) > 8)) throw Error("Return to your own storefront before managing samples");
-    const dimension = world2.getDimension(ctx.bank.dimension), counter = dimension.getBlock(ctx.slot.counter), shelf = dimension.getBlock(ctx.slot.shelf);
-    if (counter?.typeId !== "economy:market_stall" || shelf?.typeId !== "minecraft:birch_shelf" || shelf.permutation.getState("minecraft:cardinal_direction") !== ctx.slot.facing) throw Error("The linked counter and birch shelf are unavailable");
-  }
-  inventory(player) {
-    const value = player.getComponent("minecraft:inventory")?.container;
-    if (!value || value.size !== 36) throw Error("Native player inventory is unavailable");
-    return value;
-  }
-  top(ctx) {
-    return world2.getDimension(ctx.bank.dimension).getBlock(ctx.workspace.input);
-  }
-  work(ctx) {
-    return world2.getDimension(ctx.bank.dimension).getBlock(ctx.workspace.shelf);
-  }
-  acquireWorkspace(ctx, record) {
-    const expected = JSON.stringify({ bankId: ctx.bankId, stallId: ctx.stallId, nonce: record.pending.nonce, workspace: ctx.workspace }), key4 = this.workKey(ctx), saved = this.store.loadShard(key4);
-    if (saved !== null && saved !== expected) throw Error("Another display owns the private transfer workspace; complete its saved recovery first");
-    if (saved === null) {
-      this.store.saveShard(key4, expected);
-      if (this.store.loadShard(key4) !== expected) throw Error("Private workspace ownership could not be verified");
-    }
-  }
-  prepareWorkShelf(ctx, record) {
-    const block = this.work(ctx);
-    if (!block) throw Error("The private transfer workspace is unloaded");
-    if (!record.pending.workShelf) {
-      if (!block.isAir) throw Error("The private workspace is occupied; no block will be replaced");
-      record.pending.workShelf = true;
-      record.pending.workEmpty = true;
-      this.save(record);
-    }
-    if (block.isAir) {
-      if (record.pending.workEmpty === false && !record.pending.cloning) throw Error("The owned private shelf disappeared while it may contain samples");
-      record.pending.workEmpty = true;
-      this.save(record);
-      block.setPermutation(BlockPermutation.resolve("minecraft:birch_shelf", { "minecraft:cardinal_direction": ctx.slot.facing }));
-    }
-    if (block.typeId !== "minecraft:birch_shelf" || block.permutation.getState("minecraft:cardinal_direction") !== ctx.slot.facing) throw Error("The owned private shelf changed");
-  }
-  hopper(ctx, record) {
-    const block = this.top(ctx);
-    if (!block) throw Error("Load the storefront before moving samples");
-    this.prepareWorkShelf(ctx, record);
-    if (!record.pending.hopper) {
-      if (!block.isAir) throw Error("Keep the space above the shelf clear");
-      record.pending.hopper = true;
-      this.save(record);
-    }
-    if (block.isAir) block.setPermutation(BlockPermutation.resolve("minecraft:hopper", { facing_direction: 0, toggle_bit: true }));
-    if (block.typeId !== "minecraft:hopper") throw Error("Display transit block changed");
-    block.setPermutation(BlockPermutation.resolve("minecraft:hopper", { facing_direction: 0, toggle_bit: true }));
-    const container2 = block.getComponent("minecraft:inventory")?.container;
-    if (!container2 || container2.size !== 5) throw Error("Display transit inventory is unavailable");
-    return container2;
-  }
-  cart(ctx, record, create) {
-    const pending = record.pending, dimension = world2.getDimension(ctx.bank.dimension), proof = JSON.stringify([ctx.bankId, ctx.stallId, pending.nonce]);
-    let entity = pending.cartId ? world2.getEntity(pending.cartId) : void 0;
-    if (!entity) {
-      const matches2 = dimension.getEntities({ type: "economy:display_extractor" }).filter((e) => e.getDynamicProperty(entityProperty) === proof);
-      if (matches2.length > 1) throw Error("Duplicate display transit identity needs review");
-      entity = matches2[0];
-    }
-    if (entity) {
-      if (entity.typeId !== "economy:display_extractor" || entity.dimension.id !== ctx.bank.dimension || entity.getDynamicProperty(entityProperty) !== proof) throw Error("Display extraction identity changed");
-      return entity;
-    }
-    if (pending.cartId) {
-      if (!pending.cartEmpty) throw Error("A recorded display extraction entity is missing; never replace its contents");
-      delete pending.cartId;
-      delete pending.cartEmpty;
-      this.save(record);
-    }
-    if (!create) return;
-    if (dimension.getEntities({ location: ctx.slot.counter, maxDistance: 3 }).some((entity2) => ["minecraft:hopper_minecart", "economy:display_extractor"].includes(entity2.typeId))) throw Error("Another extraction cart is near the storefront");
-    entity = dimension.spawnEntity("economy:display_extractor", { x: ctx.slot.counter.x + 0.5, y: ctx.slot.counter.y + 0.5, z: ctx.slot.counter.z + 0.5 });
-    entity.setDynamicProperty(entityProperty, proof);
-    entity.addTag("economy:bank");
-    pending.cartId = entity.id;
-    this.save(record);
-    return entity;
-  }
-  cartInventory(entity) {
-    if (!entity.isValid) throw Error("The owned display extraction entity disappeared; native custody needs review");
-    const value = entity.getComponent("minecraft:inventory")?.container;
-    if (!value || value.size !== 9) throw Error("Display extraction inventory is unavailable");
-    return value;
-  }
-  sampleFor(record, item2) {
-    const matches2 = record.samples.filter((s) => item2.getLore().includes(s.identity.marker));
-    if (matches2.length > 1) throw Error("A sample contains conflicting display markers");
-    return matches2[0];
-  }
-  references(ctx, record, player) {
-    const refs = [];
-    const add = (item2, location2) => {
-      if (!item2) return;
-      let sample = this.sampleFor(record, item2);
-      if (sample) {
-        restoreDisplaySample(item2, sample.identity);
-      } else {
-        const pending = record.pending, added = pending.added, restoring = pending.restoring;
-        const expected = added && location2.buffer === added.buffer ? added.id : restoring && location2.buffer && location2.buffer === restoring.buffer ? restoring.id : restoring && location2.container && location2.kind === restoring.kind && location2.slot === restoring.cartSlot ? restoring.id : void 0;
-        sample = record.samples.find((s) => s.identity.sampleId === expected && s.identity.original === displaySampleIdentity(item2));
-      }
-      if (!sample) throw Error("Unrecognized native item in display custody; it cannot be assigned or replaced");
-      if (refs.some((r) => r.id === sample.identity.sampleId)) throw Error("Duplicate physical sample identity needs review");
-      refs.push({ id: sample.identity.sampleId, item: item2, ...location2 });
-    };
-    for (const key4 of this.ownedBuffers(ctx.stallId)) {
-      const inspected = this.escrow.inspectDisplay(key4);
-      add(inspected.item, { buffer: key4 });
-    }
-    if (record.pending?.hopper) {
-      const block = this.top(ctx);
-      if (block?.typeId === "minecraft:hopper") {
-        const container2 = block.getComponent("minecraft:inventory")?.container;
-        if (!container2) throw Error("Display input inventory unavailable");
-        for (let slot = 0; slot < container2.size; slot++) add(container2.getItem(slot), { container: container2, slot, kind: "INPUT" });
-      } else if (!block?.isAir) throw Error("Display input block is altered");
-    }
-    const cart = this.cart(ctx, record, false);
-    if (cart) {
-      const container2 = this.cartInventory(cart);
-      for (let slot = 0; slot < container2.size; slot++) add(container2.getItem(slot), { container: container2, slot, kind: "CART" });
-    }
-    if (player) {
-      const owner = this.inventory(player);
-      for (const destination of record.pending?.destinations ?? []) {
-        const sample2 = record.samples.find((s) => s.identity.sampleId === destination.id), item3 = owner.getItem(destination.slot);
-        if (sample2 && item3 && displaySampleIdentity(item3) === sample2.identity.original) {
-          if (refs.some((r) => r.id === destination.id)) throw Error("A delivered sample also exists in native custody");
-          refs.push({ id: destination.id, item: item3, container: owner, slot: destination.slot, delivered: true });
-        }
-      }
-      const added = record.pending?.added, sample = record.samples.find((s) => s.identity.sampleId === added?.id), item2 = added ? owner.getItem(added.sourceSlot) : void 0;
-      if (added && sample && item2 && !refs.some((r) => r.id === added.id) && displaySampleIdentity(item2) === sample.identity.original) refs.push({ id: added.id, item: item2, container: owner, slot: added.sourceSlot, delivered: true });
-    }
-    return refs;
-  }
-  async drain(ctx, record, expected, player, site = "SURFACE") {
-    if (expected < 0 || expected > 3) throw Error("Native shelf evidence exceeds three physical positions");
-    const entity = this.cart(ctx, record, true);
-    let container2 = this.cartInventory(entity);
-    const before = container2.size - container2.emptySlotsCount;
-    if (container2.emptySlotsCount < expected) throw Error("Extraction capacity is unavailable");
-    let quiet = 0, previous = before;
-    for (let tick = 0; tick < 50; tick++) {
-      const point = site === "SURFACE" ? ctx.slot.shelf : ctx.workspace.shelf;
-      this.guard(ctx, player);
-      entity.teleport({ x: point.x + 0.5, y: point.y - 0.5, z: point.z + 0.5 });
-      entity.clearVelocity();
-      await wait();
-      container2 = this.cartInventory(entity);
-      const count2 = container2.size - container2.emptySlotsCount;
-      quiet = count2 === previous ? quiet + 1 : 0;
-      previous = count2;
-      if (count2 - before > expected) throw Error("Unexpected extra shelf contents remain protected for review");
-      if (count2 - before === expected && quiet >= 16) break;
-    }
-    if (container2.size - container2.emptySlotsCount - before !== expected) throw Error("The shelf contents differ from saved custody; native items remain held");
-    if (site === "WORKSPACE") record.pending.workEmpty = true;
-    else record.pending.surfaceEmpty = true;
-    this.save(record);
-  }
-  cleanup(ctx, record) {
-    const entity = this.cart(ctx, record, false);
-    if (entity) {
-      const contents = this.cartInventory(entity);
-      if (contents.emptySlotsCount !== contents.size) throw Error("Cannot remove extraction with items");
-      record.pending.cartEmpty = true;
-      this.save(record);
-      entity.remove();
-      delete record.pending.cartId;
-      delete record.pending.cartEmpty;
-      this.save(record);
-    }
-    if (record.pending.hopper) {
-      const block = this.top(ctx);
-      if (block?.typeId === "minecraft:hopper") {
-        const contents = block.getComponent("minecraft:inventory")?.container;
-        if (!contents || contents.emptySlotsCount !== contents.size) throw Error("Cannot remove transit with items");
-        block.setType("minecraft:air");
-      } else if (!block?.isAir) throw Error("Transit block changed");
-      record.pending.hopper = false;
-      this.save(record);
-    }
-    if (record.pending.workShelf) {
-      const block = this.work(ctx);
-      if (block?.typeId === "minecraft:birch_shelf") {
-        if (!record.pending.workEmpty) throw Error("Private shelf contents are not proven empty");
-        block.setType("minecraft:air");
-      } else if (!block?.isAir) throw Error("The private shelf changed");
-      record.pending.workShelf = false;
-      this.save(record);
-    }
-    const key4 = this.workKey(ctx), lease = this.store.loadShard(key4), expected = JSON.stringify({ bankId: ctx.bankId, stallId: ctx.stallId, nonce: record.pending.nonce, workspace: ctx.workspace });
-    if (lease !== null && lease !== expected) throw Error("Private workspace ownership changed");
-    if (lease !== null) {
-      this.store.deleteShard(key4);
-      if (this.store.loadShard(key4) !== null) throw Error("Private workspace release could not be verified");
-    }
-  }
-  async push(ctx, record, player) {
-    const input = this.hopper(ctx, record), block = this.top(ctx);
-    record.pending.workEmpty = false;
-    this.save(record);
-    block.setPermutation(BlockPermutation.resolve("minecraft:hopper", { facing_direction: 0, toggle_bit: false }));
-    for (let tick = 0; tick < 40 && input.emptySlotsCount !== input.size; tick++) {
-      this.guard(ctx, player);
-      await wait();
-    }
-    block.setPermutation(BlockPermutation.resolve("minecraft:hopper", { facing_direction: 0, toggle_bit: true }));
-    if (input.emptySlotsCount !== input.size) throw Error("Display insertion did not finish; samples remain protected");
-  }
-  begin(ctx, record, kind) {
-    if (record.status !== "READY" || record.pending) throw Error("Resolve the saved display transfer before another action");
-    if (this.store.loadShard(this.workKey(ctx)) !== null) throw Error("Another display is using the private transfer workspace. Try again after it finishes.");
-    const dimension = world2.getDimension(ctx.bank.dimension);
-    for (const point of [ctx.workspace.shelf, ctx.workspace.input, { ...ctx.workspace.shelf, y: ctx.workspace.shelf.y - 1 }]) if (!dimension.getBlock(point)?.isAir) throw Error("The private transfer workspace is occupied or unloaded; no existing block will be replaced");
-    if (dimension.getEntities({ type: "economy:display_extractor", location: ctx.workspace.shelf, maxDistance: 3 }).length) throw Error("A previous private extraction still needs review");
-    record.status = "INTENT";
-    record.fixtureRevision = ctx.binding.revision;
-    record.fixtureSlot = ctx.binding.slotId;
-    record.pending = { kind, nonce: `${ctx.stallId}_${Date.now()}_${record.revision}`, hopper: false, workspace: JSON.stringify(ctx.workspace) };
-    this.save(record);
-    this.acquireWorkspace(ctx, record);
-  }
-  async cycle(ctx, record, desired, player) {
-    const input = this.hopper(ctx, record);
-    let next = 0;
-    for (const sample of desired) if (sample.place === "BUFFER") this.escrow.moveDisplayOut(sample.buffer, input, next++);
-    await this.drain(ctx, record, record.samples.filter((sample) => sample.place === "SHELF").length, player);
-    const entity = this.cart(ctx, record, false), cart = this.cartInventory(entity);
-    for (let slot = 0; slot < cart.size; slot++) {
-      const item2 = cart.getItem(slot);
-      if (!item2) continue;
-      const sample = this.sampleFor(record, item2);
-      if (!sample) throw Error("Unknown item extracted from shelf");
-      if (desired.includes(sample)) cart.moveItem(slot, next++, input);
-      else {
-        const key4 = this.ownedBuffers(ctx.stallId).find((k) => !this.escrow.inspectDisplay(k).item && ["RESERVED", "WITHDRAWN"].includes(this.escrow.inspectDisplay(k).phase));
-        if (!key4) throw Error("No owned hidden display address available");
-        this.escrow.moveDisplayIn(key4, cart, slot);
-        sample.place = "BUFFER";
-        sample.buffer = key4;
-      }
-    }
-    if (cart.emptySlotsCount !== cart.size) throw Error("Shelf extraction is not empty");
-    record.pending.cartEmpty = true;
-    this.save(record);
-    entity.remove();
-    delete record.pending.cartId;
-    delete record.pending.cartEmpty;
-    this.save(record);
-    await this.push(ctx, record, player);
-    this.guard(ctx, player);
-    if (!record.pending.surfaceEmpty || this.work(ctx)?.typeId !== "minecraft:birch_shelf") throw Error("Native shelf move source or emptied surface changed");
-    const source = ctx.workspace.shelf, target = ctx.slot.shelf;
-    if (![source.x, source.y, source.z, target.x, target.y, target.z].every(Number.isSafeInteger)) throw Error("Native display transfer coordinates are invalid");
-    record.pending.cloning = true;
-    this.save(record);
-    const moved = world2.getDimension(ctx.bank.dimension).runCommand(`clone ${source.x} ${source.y} ${source.z} ${source.x} ${source.y} ${source.z} ${target.x} ${target.y} ${target.z} replace move`);
-    if (moved.successCount !== 1 || !this.work(ctx)?.isAir || world2.getDimension(ctx.bank.dimension).getBlock(target)?.typeId !== "minecraft:birch_shelf") throw Error("The complete native shelf move could not be verified; do not repeat it");
-    record.pending.workEmpty = true;
-    record.pending.workShelf = false;
-    this.save(record);
-    for (const sample of desired) {
-      sample.place = "SHELF";
-      delete sample.buffer;
-    }
-    this.finish(ctx, record);
-  }
-  finish(ctx, record) {
-    this.cleanup(ctx, record);
-    record.status = "READY";
-    delete record.pending;
-    delete record.reason;
-    record.revision++;
-    record.nextRotationAt = Date.now() + 6e4;
-    this.save(record);
-  }
-  async run(stall, action, player) {
-    if (this.busy.has(stall)) throw Error("This shelf is already moving samples");
-    this.busy.add(stall);
-    let record;
-    try {
-      const ctx = this.context(stall);
-      this.guard(ctx, player);
-      record = this.load(ctx);
-      await action(ctx, record);
-    } catch (error) {
-      if (record?.pending && !this.failed.has(stall)) {
-        record.status = "HELD";
-        record.reason = String(error instanceof Error ? error.message : error).slice(0, 400);
-        this.save(record);
-      }
-      throw error;
-    } finally {
-      this.busy.delete(stall);
-    }
-  }
-  /** Borrowed display originals remain part of the exact listing stock. */
-  async showListingStock(stall, keys) {
-    await this.run(stall, async (ctx, record) => {
-      if (!ctx.active) throw Error("Only active shops can display listing stock");
-      if (record.samples.length || record.pending || record.status !== "READY") throw Error("Recall listing originals or return legacy samples before changing the display");
-      if (!Array.isArray(keys) || keys.length > 3 || new Set(keys).size !== keys.length) throw Error("Choose up to three distinct listing components");
-      if (!keys.length) return;
-      this.escrow.reserveDisplayBuffers(stall);
-      const selected = keys.map((key4) => {
-        if (!key4.startsWith("esc_") || !this.escrow.owns(key4, stall)) throw Error("Choose stock owned by this storefront");
-        const item2 = this.escrow.peek(key4);
-        if (!item2) throw Error("Selected listing is sold out");
-        const unit = item2.clone();
-        unit.amount = 1;
-        return { key: key4, item: item2, unit };
-      });
-      this.begin(ctx, record, "BORROW");
-      for (const selectedItem of selected) {
-        this.guard(ctx);
-        const buffer = this.ownedBuffers(stall).find((key4) => !this.escrow.inspectDisplay(key4).item && ["RESERVED", "WITHDRAWN"].includes(this.escrow.inspectDisplay(key4).phase));
-        if (!buffer) throw Error("No owned stock-display transit address is free");
-        const identity2 = prepareDisplaySampleIdentity(selectedItem.unit, `${stall}_${record.nextSample++}`), sample = { identity: identity2, place: "BUFFER", buffer, sourceKey: selectedItem.key, sourceOriginal: itemFingerprint(selectedItem.item) };
-        record.samples.push(sample);
-        record.pending.added = { id: identity2.sampleId, sourceSlot: -1, buffer };
-        this.save(record);
-        this.escrow.borrowStockUnit(selectedItem.key, buffer, identity2.sampleId);
-        const actual = this.escrow.inspectDisplay(buffer).item;
-        if (!actual || displaySampleIdentity(actual) !== identity2.original) throw Error("Borrowed stock identity differs from the listing");
-        this.escrow.replaceOwned(buffer, itemFingerprint(actual), markDisplaySample(actual, identity2));
-        delete record.pending.added;
-        this.save(record);
-      }
-      await this.cycle(ctx, record, [...record.samples]);
-    });
-  }
-  /** Recall all displayed sale originals before finance/restock. Legacy inventory
-   * samples use their separate original-owner return flow and are never converted. */
-  async recallListingStock(stall) {
-    await this.run(stall, async (ctx, record) => {
-      if (record.samples.some((sample) => !sample.sourceKey)) throw Error("Legacy display samples must return to their original owner first");
-      if (record.status === "READY") {
-        if (!record.samples.length) return;
-        this.begin(ctx, record, "RECALL");
-      } else if (!record.pending) throw Error("Saved stock recall evidence is missing");
-      this.acquireWorkspace(ctx, record);
-      for (const sample of [...record.samples]) {
-        const loan = this.escrow.stockLoans(stall).find((row) => row.key === sample.sourceKey && row.loan.id === sample.identity.sampleId);
-        if (loan?.loan.phase === "BORROWING") {
-          const result = this.escrow.reconcileStockBorrow(sample.sourceKey, sample.identity.sampleId);
-          if (result === "NO_EFFECT") {
-            record.samples = record.samples.filter((row) => row !== sample);
-            this.save(record);
-          }
-        } else if (loan?.loan.phase === "RETURNING") {
-          this.escrow.reconcileStockReturn(sample.sourceKey, sample.identity.sampleId);
-          record.samples = record.samples.filter((row) => row !== sample);
-          this.save(record);
-        } else if (!loan) {
-          const original = this.escrow.peek(sample.sourceKey);
-          if (!original || itemFingerprint(original) !== sample.sourceOriginal || record.pending.restoring?.id !== sample.identity.sampleId && !(record.pending.added?.id === sample.identity.sampleId && !this.escrow.inspectDisplay(record.pending.added.buffer).item)) throw Error("Missing stock loan cannot be inferred or recreated");
-          record.samples = record.samples.filter((row) => row !== sample);
-          this.save(record);
-        }
-      }
-      const fromWork = record.pending.surfaceEmpty === true && record.pending.workEmpty !== true && this.work(ctx)?.typeId === "minecraft:birch_shelf";
-      const input = this.hopper(ctx, record);
-      let refs = this.references(ctx, record), missing = record.samples.length - refs.length;
-      if (missing > 0) {
-        await this.drain(ctx, record, missing, void 0, fromWork ? "WORKSPACE" : "SURFACE");
-        refs = this.references(ctx, record);
-      }
-      if (fromWork) await this.drain(ctx, record, 0, void 0, "SURFACE");
-      else if (record.pending.workEmpty === false) await this.drain(ctx, record, 0, void 0, "WORKSPACE");
-      if (refs.length !== record.samples.length) throw Error("Some original listing display units are missing; retain custody for review");
-      for (const ref of refs) {
-        const sample = record.samples.find((row) => row.identity.sampleId === ref.id);
-        const loan = this.escrow.stockLoans(stall).find((row) => row.key === sample.sourceKey && row.loan.id === ref.id);
-        if (!loan) throw Error("Original listing loan identity changed");
-        const buffer = loan.loan.bufferKey;
-        const evidence = this.escrow.inspectDisplay(buffer);
-        if (["WRITE_INTENT", "TAKE_INTENT"].includes(evidence.phase)) {
-          if (ref.container && ref.slot !== void 0) this.escrow.reconcileDisplayMove(buffer, ref.container, ref.slot, evidence.fingerprint);
-          else if (evidence.item) {
-            const empty = Array.from({ length: input.size }, (_, slot) => slot).find((slot) => !input.getItem(slot));
-            if (empty === void 0) throw Error("No recall reconciliation position is free");
-            this.escrow.reconcileDisplayMove(buffer, input, empty, evidence.fingerprint);
-          } else throw Error("Uncertain listing-display transit needs review");
-        }
-        record.pending.restoring = { id: ref.id, buffer, ...ref.container ? { cartSlot: ref.slot, kind: ref.kind } : {} };
-        this.save(record);
-        const restored = ref.item.getLore().includes(sample.identity.marker) ? restoreDisplaySample(ref.item, sample.identity) : ref.item;
-        if (displaySampleIdentity(restored) !== sample.identity.original) throw Error("Exact original listing unit changed");
-        if (ref.buffer) {
-          if (ref.buffer !== buffer) throw Error("Recalled stock buffer changed");
-          if (itemFingerprint(ref.item) !== itemFingerprint(restored)) this.escrow.replaceOwned(buffer, itemFingerprint(ref.item), restored);
-        } else {
-          ref.container.setItem(ref.slot, restored);
-          if (displaySampleIdentity(ref.container.getItem(ref.slot)) !== sample.identity.original) throw Error("Native unmark readback failed");
-          this.escrow.moveDisplayIn(buffer, ref.container, ref.slot);
-        }
-        this.escrow.returnStockUnit(sample.sourceKey, ref.id);
-        record.samples = record.samples.filter((row) => row !== sample);
-        this.save(record);
-      }
-      this.cleanup(ctx, record);
-      record.samples = [];
-      record.cursor = 0;
-      this.finish(ctx, record);
-    });
-  }
-  async deposit(stall, player, slot) {
-    await this.run(stall, async (ctx, record) => {
-      if (!ctx.active) throw Error("A closed shop can only return its remaining display samples");
-      const maximum = ctx.tier >= 10 ? 9 : 3;
-      if (record.samples.length >= maximum) throw Error(`This storefront permits ${maximum} samples; nine-sample rotation requires ten listing slots`);
-      this.escrow.reserveDisplayBuffers(stall, ctx.tier >= 10 ? 6 : 1);
-      let inventory = this.inventory(player);
-      const item2 = inventory.getItem(slot);
-      if (!item2 || !Number.isSafeInteger(slot) || slot < 0 || slot >= 36 || item2.typeId.includes("shulker_box") || item2.typeId.includes("bundle")) throw Error("Choose one supported actual item in your inventory");
-      const key4 = this.ownedBuffers(stall).find((key5) => !this.escrow.inspectDisplay(key5).item && ["RESERVED", "WITHDRAWN"].includes(this.escrow.inspectDisplay(key5).phase));
-      if (!key4) throw Error("No hidden display transit address is free");
-      const identity2 = prepareDisplaySampleIdentity(item2, `${ctx.stallId}_${record.nextSample++}`), sample = { identity: identity2, place: "BUFFER", buffer: key4 };
-      this.begin(ctx, record, "DEPOSIT");
-      record.pending.added = { id: identity2.sampleId, sourceSlot: slot, buffer: key4 };
-      record.samples.push(sample);
-      this.save(record);
-      this.guard(ctx, player);
-      inventory = this.inventory(player);
-      const current2 = inventory.getItem(slot);
-      if (!current2 || displaySampleIdentity(current2) !== identity2.original) throw Error("Selected inventory sample changed");
-      this.escrow.moveDisplayIn(key4, inventory, slot);
-      this.escrow.replaceOwned(key4, itemFingerprint(current2), markDisplaySample(current2, identity2));
-      if (record.samples.filter((s) => s.place === "SHELF").length < 3) await this.cycle(ctx, record, [...record.samples.filter((s) => s.place === "SHELF"), sample], player);
-      else this.finish(ctx, record);
-      if (ctx.tier === 5) for (const key5 of this.ownedBuffers(stall)) {
-        const evidence = this.escrow.inspectDisplay(key5);
-        if (evidence.item || !["RESERVED", "WITHDRAWN"].includes(evidence.phase)) throw Error("Manual display transport is not empty");
-        this.escrow.release(key5);
-      }
-    }, player);
-  }
-  async rotate(stall) {
-    const snapshot = this.snapshot(stall);
-    if (snapshot.samples.some((sample) => sample.sourceKey)) throw Error("Listing stock rotation requires the shared shelf coordinator");
-    if (snapshot.status !== "READY" || snapshot.samples.length <= 3 || Date.now() < snapshot.nextRotationAt) return;
-    await this.run(stall, async (ctx, record) => {
-      if (!ctx.active || ctx.tier < 10 || record.status !== "READY" || record.samples.length <= 3 || Date.now() < record.nextRotationAt) return;
-      this.escrow.reserveDisplayBuffers(stall);
-      const desired = Array.from({ length: Math.min(3, record.samples.length) }, (_, i) => record.samples[(record.cursor + 3 + i) % record.samples.length]);
-      this.begin(ctx, record, "ROTATE");
-      record.cursor = (record.cursor + 3) % record.samples.length;
-      await this.cycle(ctx, record, desired);
-    });
-  }
-  /** One bounded pass over the registered bank's loaded displays. Do not spend
-   * forty seconds polling forty not-yet-due shelves, or overlap native workspace
-   * operations when several shelves become due together. rotate() retains each
-   * shelf's own60second deadline and all current ownership/custody checks. */
-  async rotateLoaded(stalls, isLoaded) {
-    if (stalls.length > 40) throw Error("Rotating displays exceed the reviewed forty-stall capacity");
-    if (this.rotatingLoaded || !this.qualified()) return;
-    this.rotatingLoaded = true;
-    try {
-      for (const stall of stalls) {
-        if (!this.qualified()) return;
-        if (!isLoaded(stall)) continue;
-        try {
-          const ctx = this.context(stall);
-          if (this.store.loadShard(this.workKey(ctx)) !== null) return;
-          await this.rotate(stall);
-        } catch (error) {
-          console.warn(`[Display ${stall}] ${String(error)}`);
-        }
-      }
-    } finally {
-      this.rotatingLoaded = false;
-    }
-  }
-  async returnAll(stall, player) {
-    const before = this.snapshot(stall);
-    if (before.samples.some((sample) => sample.sourceKey)) {
-      await this.recallListingStock(stall);
-      return;
-    }
-    if (before.status === "READY") {
-      const inventory = this.inventory(player);
-      if (inventory.emptySlotsCount < before.samples.length) throw Error(`Keep ${before.samples.length} inventory slots empty before returning legacy samples`);
-    }
-    await this.run(stall, async (ctx, record) => {
-      if (record.status === "READY") this.begin(ctx, record, "RETURN");
-      else if (!record.pending) throw Error("Display recovery evidence is missing");
-      this.acquireWorkspace(ctx, record);
-      const fromWork = record.pending.surfaceEmpty === true && record.pending.workEmpty !== true && this.work(ctx)?.typeId === "minecraft:birch_shelf";
-      const owner = this.inventory(player), input = this.hopper(ctx, record);
-      let refs = this.references(ctx, record, player), missing = record.samples.length - refs.length;
-      if (missing > 0) {
-        await this.drain(ctx, record, missing, player, fromWork ? "WORKSPACE" : "SURFACE");
-        refs = this.references(ctx, record, player);
-      }
-      if (fromWork) await this.drain(ctx, record, 0, player, "SURFACE");
-      else if (record.pending.workEmpty === false) await this.drain(ctx, record, 0, player, "WORKSPACE");
-      if (refs.length !== record.samples.length) throw Error("Not every real sample could be located; never replace missing items");
-      for (const key4 of this.ownedBuffers(stall)) {
-        const evidence = this.escrow.inspectDisplay(key4);
-        if (!["WRITE_INTENT", "TAKE_INTENT"].includes(evidence.phase)) continue;
-        const matching = refs.find((r) => itemFingerprint(r.item) === evidence.fingerprint && !r.delivered), empty2 = Array.from({ length: input.size }, (_, i) => i).find((slot) => !input.getItem(slot));
-        if (evidence.item && empty2 !== void 0) this.escrow.reconcileDisplayMove(key4, input, empty2, evidence.fingerprint);
-        else if (matching?.container && matching.slot !== void 0) this.escrow.reconcileDisplayMove(key4, matching.container, matching.slot, evidence.fingerprint);
-        else throw Error("An uncertain sample transfer still needs native review");
-      }
-      const waiting = refs.filter((r) => !r.delivered), empty = Array.from({ length: owner.size }, (_, i) => i).filter((slot) => !owner.getItem(slot));
-      if (empty.length < waiting.length) throw Error(`Keep ${waiting.length} inventory slots empty to return every sample`);
-      const retained = (record.pending.destinations ?? []).filter((d) => refs.some((r) => r.id === d.id && r.delivered));
-      record.pending.destinations = [...retained, ...waiting.map((r, i) => ({ id: r.id, slot: empty[i] }))];
-      this.save(record);
-      for (const ref of waiting) {
-        this.guard(ctx, player);
-        const sample = record.samples.find((s) => s.identity.sampleId === ref.id), destination = record.pending.destinations.find((d) => d.id === ref.id).slot;
-        if (owner.getItem(destination)) throw Error("Return inventory destination changed");
-        record.pending.restoring = { id: ref.id, ...ref.buffer ? { buffer: ref.buffer } : { cartSlot: ref.slot, kind: ref.kind } };
-        this.save(record);
-        const restored = ref.item.getLore().includes(sample.identity.marker) ? restoreDisplaySample(ref.item, sample.identity) : ref.item;
-        if (displaySampleIdentity(restored) !== sample.identity.original) throw Error("Original sample metadata could not be verified");
-        if (ref.buffer) {
-          this.escrow.replaceOwned(ref.buffer, itemFingerprint(ref.item), restored);
-          this.escrow.moveDisplayOut(ref.buffer, owner, destination);
-        } else {
-          ref.container.setItem(ref.slot, restored);
-          if (displaySampleIdentity(ref.container.getItem(ref.slot)) !== sample.identity.original) throw Error("Native restored sample readback failed");
-          ref.container.moveItem(ref.slot, destination, owner);
-        }
-        const actual = owner.getItem(destination);
-        if (!actual || displaySampleIdentity(actual) !== sample.identity.original) throw Error("Returned sample could not be verified");
-      }
-      this.cleanup(ctx, record);
-      record.samples = [];
-      record.cursor = 0;
-      this.finish(ctx, record);
-      for (const key4 of this.ownedBuffers(stall)) {
-        const evidence = this.escrow.inspectDisplay(key4);
-        if (evidence.item || !["RESERVED", "WITHDRAWN"].includes(evidence.phase)) throw Error("Display buffer is not proven empty");
-        this.escrow.release(key4);
-      }
-    }, player);
-  }
-};
-
-// source/server-addons/economy/src/runtime/storefronts.ts
-import { world as world5 } from "@minecraft/server";
-
-// source/server-addons/economy/src/runtime/player_columns.ts
-import { world as world4, ItemStack as ItemStack2 } from "@minecraft/server";
+// source/server-addons/economy/src/runtime/bank_setup.ts
+import { world as world4, system as system2, BlockPermutation as BlockPermutation2 } from "@minecraft/server";
 
 // source/server-addons/economy/src/core/player_storage_columns.ts
 var TOTAL_COLUMNS = 20;
@@ -7267,12 +8549,18 @@ function validateNativeWitness(unit, witness, options) {
   }
 }
 
+// source/server-addons/economy/src/runtime/player_columns.ts
+import { world as world2, ItemStack } from "@minecraft/server";
+
 // source/server-addons/economy/src/runtime/native_registry_store.ts
-import { world as world3 } from "@minecraft/server";
+import { world } from "@minecraft/server";
 
 // source/server-addons/economy/src/core/column_registry_codec.ts
 var MAX_BYTES = 128e3;
 var CHARS = 4e3;
+function payloadBytes(value) {
+  return utf8ByteLength2(JSON.stringify({ version: 1, data: value }));
+}
 function envelope(value) {
   return !!value && typeof value === "object" && "pagedRegistry" in value;
 }
@@ -7306,7 +8594,7 @@ function writeRegistryRecord(port2, key4, value) {
     const id2 = `${computeChecksum3(text)}_${bytes}`, parts = [];
     for (let start = 0, index3 = 0; start < text.length; start += CHARS, index3++) {
       const packet = { id: id2, index: index3, text: text.slice(start, start + CHARS) }, partKey = `${key4}:page:${id2}:${index3}`, raw = JSON.stringify(packet);
-      if (utf8ByteLength2(raw) > 26e3) throw Error("Registry fragment exceeds native property bounds");
+      if (payloadBytes(packet) > MAX_HOLD_PAYLOAD_BYTES) throw Error("Registry fragment exceeds native property bounds");
       const existing = port2.get(partKey);
       if (existing !== void 0 && JSON.stringify(existing) !== raw) throw Error("Registry fragment identity collision; inspect before replacing");
       if (existing === void 0) port2.set(partKey, packet);
@@ -7317,7 +8605,7 @@ function writeRegistryRecord(port2, key4, value) {
     root = { pagedRegistry: 1, id: id2, bytes, parts };
   }
   const encoded = JSON.stringify(root);
-  if (utf8ByteLength2(encoded) > 26e3) throw Error("Registry manifest exceeds native bounds");
+  if (payloadBytes(root) > MAX_HOLD_PAYLOAD_BYTES) throw Error("Registry manifest exceeds native bounds");
   port2.set(key4, root);
   if (JSON.stringify(port2.get(key4)) !== encoded) throw Error("Registry manifest write could not be verified");
   for (const part of oldParts) if (!newKeys.has(part.key)) {
@@ -7329,7 +8617,7 @@ function writeRegistryRecord(port2, key4, value) {
 // source/server-addons/economy/src/runtime/native_registry_store.ts
 var port = {
   get: (key4) => {
-    const raw = world3.getDynamicProperty(key4);
+    const raw = world.getDynamicProperty(key4);
     if (raw === void 0) return;
     if (typeof raw !== "string") throw Error("Invalid native registry property");
     return JSON.parse(raw);
@@ -7337,21 +8625,21 @@ var port = {
   set: (key4, value) => {
     const raw = JSON.stringify(value);
     if (utf8ByteLength2(raw) > 3e4) throw Error("Native registry property exceeds byte limit");
-    world3.setDynamicProperty(key4, raw);
-    if (world3.getDynamicProperty(key4) !== raw) throw Error("Native registry write could not be verified");
+    world.setDynamicProperty(key4, raw);
+    if (world.getDynamicProperty(key4) !== raw) throw Error("Native registry write could not be verified");
   },
-  remove: (key4) => world3.setDynamicProperty(key4, void 0)
+  remove: (key4) => world.setDynamicProperty(key4, void 0)
 };
 var verified = /* @__PURE__ */ new Map();
 function readNativeRegistry(key4, validate5) {
   let cached = verified.get(key4);
-  if (cached && ![...cached.reads].every(([property, raw]) => world3.getDynamicProperty(property) === raw)) {
+  if (cached && ![...cached.reads].every(([property, raw]) => world.getDynamicProperty(property) === raw)) {
     verified.delete(key4);
     cached = void 0;
   }
   if (!cached) {
     const reads = /* @__PURE__ */ new Map(), value2 = readRegistryRecord({ ...port, get: (property) => {
-      const raw = world3.getDynamicProperty(property);
+      const raw = world.getDynamicProperty(property);
       reads.set(property, raw);
       if (raw === void 0) return;
       if (typeof raw !== "string") throw Error("Invalid native registry property");
@@ -7375,14 +8663,14 @@ var pointKey = (p) => `${p.x},${p.y},${p.z}`;
 var signature = (dimension, unit) => JSON.stringify({ dimension, ...unit });
 var proofKey = (unit) => `economy:column_pair:${unit.unitId}`;
 function container(dimension, p) {
-  const block = world4.getDimension(dimension).getBlock(p);
+  const block = world2.getDimension(dimension).getBlock(p);
   if (block?.typeId !== "minecraft:chest") throw Error(`Place a normal double chest at ${pointKey(p)}`);
   const c = block.getComponent("minecraft:inventory")?.container;
   if (!c || c.size !== 54) throw Error(`The chest at ${pointKey(p)} must be a loaded 54-slot double chest`);
   return c;
 }
 function inspectPair(dimension, unit) {
-  const dimensionRef = world4.getDimension(dimension);
+  const dimensionRef = world2.getDimension(dimension);
   for (const p of [unit.a, unit.b]) {
     const block = dimensionRef.getBlock(p);
     if (block?.permutation.getState("facing_direction") !== unit.facing) throw Error("Chest facing changed");
@@ -7403,7 +8691,7 @@ var NativeColumnWitness = class {
     try {
       const [a, b] = inspectPair(dimension, unit);
       const proof = JSON.stringify({ status: "READY", signature: signature(dimension, unit) });
-      return { unitId: unit.unitId, loaded: true, size: a.size, halvesMatched: world4.getDynamicProperty(proofKey(unit)) === proof && a.emptySlotsCount === b.emptySlotsCount, emptySlotsCount: a.emptySlotsCount };
+      return { unitId: unit.unitId, loaded: true, size: a.size, halvesMatched: world2.getDynamicProperty(proofKey(unit)) === proof && a.emptySlotsCount === b.emptySlotsCount, emptySlotsCount: a.emptySlotsCount };
     } catch (error) {
       return { unitId: unit.unitId, loaded: false, size: 0, halvesMatched: false, emptySlotsCount: 0, error: String(error) };
     }
@@ -7411,27 +8699,27 @@ var NativeColumnWitness = class {
   commission(dimension, unit) {
     const [a, b] = inspectPair(dimension, unit);
     if (a.emptySlotsCount !== 54 || b.emptySlotsCount !== 54) throw Error("Empty both halves before registering storage");
-    const key4 = proofKey(unit), sig = signature(dimension, unit), previous = world4.getDynamicProperty(key4);
+    const key4 = proofKey(unit), sig = signature(dimension, unit), previous = world2.getDynamicProperty(key4);
     if (previous !== void 0) {
       const parsed = JSON.parse(String(previous));
       if (parsed.status === "INTENT") throw Error("An interrupted chest pairing probe needs operator inspection");
       if (parsed.status === "READY" && parsed.signature === sig) return;
       throw Error("This unit was already registered at another location");
     }
-    const marker = new ItemStack2("minecraft:wooden_shovel", 1), token2 = `pair:${unit.unitId}:${Date.now()}`;
+    const marker = new ItemStack("minecraft:wooden_shovel", 1), token2 = `pair:${unit.unitId}:${Date.now()}`;
     if (marker.maxAmount !== 1) throw Error("Pair-probe marker must be nonstackable");
     marker.setDynamicProperty("economy:pair_probe", token2);
     if (marker.getDynamicProperty("economy:pair_probe") !== token2) throw Error("Pair-probe item properties unsupported");
     const intent = JSON.stringify({ status: "INTENT", signature: sig });
-    world4.setDynamicProperty(key4, intent);
-    if (world4.getDynamicProperty(key4) !== intent) throw Error("Pairing intent could not be saved");
+    world2.setDynamicProperty(key4, intent);
+    if (world2.getDynamicProperty(key4) !== intent) throw Error("Pairing intent could not be saved");
     a.setItem(0, marker);
     if (b.getItem(0)?.getDynamicProperty("economy:pair_probe") !== token2) throw Error("Chest halves do not expose the same inventory");
     b.setItem(0, void 0);
     if (a.getItem(0) !== void 0 || a.emptySlotsCount !== 54 || b.emptySlotsCount !== 54) throw Error("Pair-probe removal could not be verified");
     const proof = JSON.stringify({ status: "READY", signature: sig });
-    world4.setDynamicProperty(key4, proof);
-    if (world4.getDynamicProperty(key4) !== proof) throw Error("Pairing receipt could not be verified");
+    world2.setDynamicProperty(key4, proof);
+    if (world2.getDynamicProperty(key4) !== proof) throw Error("Pairing receipt could not be verified");
   }
 };
 function validateSetup(registry) {
@@ -7473,77 +8761,61 @@ function registeredColumnContainer(dimension, unit) {
   return container(dimension, unit.a);
 }
 
-// source/server-addons/economy/src/runtime/bank_setup_layout.ts
-var BANK_SETUP_TEMPLATE_SHA256 = "5485c52236f2f4f0a48471539e24ed97a400f2f7652ef1b739bffcab57eb5f84";
-var BANK_SETUP_BAYS = [{ "bayNumber": 1, "stallId": "retail_x3_y1_z15", "units": [{ "a": { "x": 11, "y": 13, "z": 4 }, "b": { "x": 12, "y": 13, "z": 4 }, "facing": 3, "unitId": "s01A", "role": "market1" }, { "a": { "x": 11, "y": 14, "z": 4 }, "b": { "x": 12, "y": 14, "z": 4 }, "facing": 3, "unitId": "s01B", "role": "market2" }, { "a": { "x": 11, "y": 15, "z": 4 }, "b": { "x": 12, "y": 15, "z": 4 }, "facing": 3, "unitId": "s01C", "role": "market3" }, { "a": { "x": 11, "y": 16, "z": 4 }, "b": { "x": 12, "y": 16, "z": 4 }, "facing": 3, "unitId": "s01J", "role": "job" }] }, { "bayNumber": 2, "stallId": "retail_x3_y1_z17", "units": [{ "a": { "x": 14, "y": 13, "z": 5 }, "b": { "x": 15, "y": 13, "z": 5 }, "facing": 3, "unitId": "s02A", "role": "market1" }, { "a": { "x": 14, "y": 14, "z": 5 }, "b": { "x": 15, "y": 14, "z": 5 }, "facing": 3, "unitId": "s02B", "role": "market2" }, { "a": { "x": 14, "y": 15, "z": 5 }, "b": { "x": 15, "y": 15, "z": 5 }, "facing": 3, "unitId": "s02C", "role": "market3" }, { "a": { "x": 14, "y": 16, "z": 5 }, "b": { "x": 15, "y": 16, "z": 5 }, "facing": 3, "unitId": "s02J", "role": "job" }] }, { "bayNumber": 3, "stallId": "retail_x3_y1_z18", "units": [{ "a": { "x": 5, "y": 13, "z": 6 }, "b": { "x": 6, "y": 13, "z": 6 }, "facing": 3, "unitId": "s03A", "role": "market1" }, { "a": { "x": 5, "y": 14, "z": 6 }, "b": { "x": 6, "y": 14, "z": 6 }, "facing": 3, "unitId": "s03B", "role": "market2" }, { "a": { "x": 5, "y": 15, "z": 6 }, "b": { "x": 6, "y": 15, "z": 6 }, "facing": 3, "unitId": "s03C", "role": "market3" }, { "a": { "x": 5, "y": 16, "z": 6 }, "b": { "x": 6, "y": 16, "z": 6 }, "facing": 3, "unitId": "s03J", "role": "job" }] }, { "bayNumber": 4, "stallId": "retail_x3_y1_z20", "units": [{ "a": { "x": 9, "y": 13, "z": 6 }, "b": { "x": 10, "y": 13, "z": 6 }, "facing": 3, "unitId": "s04A", "role": "market1" }, { "a": { "x": 9, "y": 14, "z": 6 }, "b": { "x": 10, "y": 14, "z": 6 }, "facing": 3, "unitId": "s04B", "role": "market2" }, { "a": { "x": 9, "y": 15, "z": 6 }, "b": { "x": 10, "y": 15, "z": 6 }, "facing": 3, "unitId": "s04C", "role": "market3" }, { "a": { "x": 9, "y": 16, "z": 6 }, "b": { "x": 10, "y": 16, "z": 6 }, "facing": 3, "unitId": "s04J", "role": "job" }] }, { "bayNumber": 5, "stallId": "retail_x5_y1_z15", "units": [{ "a": { "x": 12, "y": 13, "z": 6 }, "b": { "x": 13, "y": 13, "z": 6 }, "facing": 3, "unitId": "s05A", "role": "market1" }, { "a": { "x": 12, "y": 14, "z": 6 }, "b": { "x": 13, "y": 14, "z": 6 }, "facing": 3, "unitId": "s05B", "role": "market2" }, { "a": { "x": 12, "y": 15, "z": 6 }, "b": { "x": 13, "y": 15, "z": 6 }, "facing": 3, "unitId": "s05C", "role": "market3" }, { "a": { "x": 12, "y": 16, "z": 6 }, "b": { "x": 13, "y": 16, "z": 6 }, "facing": 3, "unitId": "s05J", "role": "job" }] }, { "bayNumber": 6, "stallId": "retail_x6_y1_z15", "units": [{ "a": { "x": 9, "y": 13, "z": 9 }, "b": { "x": 10, "y": 13, "z": 9 }, "facing": 3, "unitId": "s06A", "role": "market1" }, { "a": { "x": 9, "y": 14, "z": 9 }, "b": { "x": 10, "y": 14, "z": 9 }, "facing": 3, "unitId": "s06B", "role": "market2" }, { "a": { "x": 9, "y": 15, "z": 9 }, "b": { "x": 10, "y": 15, "z": 9 }, "facing": 3, "unitId": "s06C", "role": "market3" }, { "a": { "x": 9, "y": 16, "z": 9 }, "b": { "x": 10, "y": 16, "z": 9 }, "facing": 3, "unitId": "s06J", "role": "job" }] }, { "bayNumber": 7, "stallId": "retail_x8_y1_z15", "units": [{ "a": { "x": 15, "y": 13, "z": 9 }, "b": { "x": 16, "y": 13, "z": 9 }, "facing": 3, "unitId": "s07A", "role": "market1" }, { "a": { "x": 15, "y": 14, "z": 9 }, "b": { "x": 16, "y": 14, "z": 9 }, "facing": 3, "unitId": "s07B", "role": "market2" }, { "a": { "x": 15, "y": 15, "z": 9 }, "b": { "x": 16, "y": 15, "z": 9 }, "facing": 3, "unitId": "s07C", "role": "market3" }, { "a": { "x": 15, "y": 16, "z": 9 }, "b": { "x": 16, "y": 16, "z": 9 }, "facing": 3, "unitId": "s07J", "role": "job" }] }, { "bayNumber": 8, "stallId": "retail_x9_y1_z16", "units": [{ "a": { "x": 4, "y": 13, "z": 10 }, "b": { "x": 5, "y": 13, "z": 10 }, "facing": 3, "unitId": "s08A", "role": "market1" }, { "a": { "x": 4, "y": 14, "z": 10 }, "b": { "x": 5, "y": 14, "z": 10 }, "facing": 3, "unitId": "s08B", "role": "market2" }, { "a": { "x": 4, "y": 15, "z": 10 }, "b": { "x": 5, "y": 15, "z": 10 }, "facing": 3, "unitId": "s08C", "role": "market3" }, { "a": { "x": 4, "y": 16, "z": 10 }, "b": { "x": 5, "y": 16, "z": 10 }, "facing": 3, "unitId": "s08J", "role": "job" }] }, { "bayNumber": 9, "stallId": "retail_x13_y1_z16", "units": [{ "a": { "x": 15, "y": 13, "z": 11 }, "b": { "x": 16, "y": 13, "z": 11 }, "facing": 3, "unitId": "s09A", "role": "market1" }, { "a": { "x": 15, "y": 14, "z": 11 }, "b": { "x": 16, "y": 14, "z": 11 }, "facing": 3, "unitId": "s09B", "role": "market2" }, { "a": { "x": 15, "y": 15, "z": 11 }, "b": { "x": 16, "y": 15, "z": 11 }, "facing": 3, "unitId": "s09C", "role": "market3" }, { "a": { "x": 15, "y": 16, "z": 11 }, "b": { "x": 16, "y": 16, "z": 11 }, "facing": 3, "unitId": "s09J", "role": "job" }] }, { "bayNumber": 10, "stallId": "retail_x17_y1_z26", "units": [{ "a": { "x": 4, "y": 13, "z": 12 }, "b": { "x": 5, "y": 13, "z": 12 }, "facing": 3, "unitId": "s10A", "role": "market1" }, { "a": { "x": 4, "y": 14, "z": 12 }, "b": { "x": 5, "y": 14, "z": 12 }, "facing": 3, "unitId": "s10B", "role": "market2" }, { "a": { "x": 4, "y": 15, "z": 12 }, "b": { "x": 5, "y": 15, "z": 12 }, "facing": 3, "unitId": "s10C", "role": "market3" }, { "a": { "x": 4, "y": 16, "z": 12 }, "b": { "x": 5, "y": 16, "z": 12 }, "facing": 3, "unitId": "s10J", "role": "job" }] }, { "bayNumber": 11, "stallId": "retail_x21_y1_z16", "units": [{ "a": { "x": 15, "y": 13, "z": 13 }, "b": { "x": 16, "y": 13, "z": 13 }, "facing": 3, "unitId": "s11A", "role": "market1" }, { "a": { "x": 15, "y": 14, "z": 13 }, "b": { "x": 16, "y": 14, "z": 13 }, "facing": 3, "unitId": "s11B", "role": "market2" }, { "a": { "x": 15, "y": 15, "z": 13 }, "b": { "x": 16, "y": 15, "z": 13 }, "facing": 3, "unitId": "s11C", "role": "market3" }, { "a": { "x": 15, "y": 16, "z": 13 }, "b": { "x": 16, "y": 16, "z": 13 }, "facing": 3, "unitId": "s11J", "role": "job" }] }, { "bayNumber": 12, "stallId": "retail_x29_y1_z16", "units": [{ "a": { "x": 16, "y": 13, "z": 17 }, "b": { "x": 17, "y": 13, "z": 17 }, "facing": 3, "unitId": "s12A", "role": "market1" }, { "a": { "x": 16, "y": 14, "z": 17 }, "b": { "x": 17, "y": 14, "z": 17 }, "facing": 3, "unitId": "s12B", "role": "market2" }, { "a": { "x": 16, "y": 15, "z": 17 }, "b": { "x": 17, "y": 15, "z": 17 }, "facing": 3, "unitId": "s12C", "role": "market3" }, { "a": { "x": 16, "y": 16, "z": 17 }, "b": { "x": 17, "y": 16, "z": 17 }, "facing": 3, "unitId": "s12J", "role": "job" }] }, { "bayNumber": 13, "stallId": "retail_x31_y1_z16", "units": [{ "a": { "x": 5, "y": 13, "z": 19 }, "b": { "x": 6, "y": 13, "z": 19 }, "facing": 3, "unitId": "s13A", "role": "market1" }, { "a": { "x": 5, "y": 14, "z": 19 }, "b": { "x": 6, "y": 14, "z": 19 }, "facing": 3, "unitId": "s13B", "role": "market2" }, { "a": { "x": 5, "y": 15, "z": 19 }, "b": { "x": 6, "y": 15, "z": 19 }, "facing": 3, "unitId": "s13C", "role": "market3" }, { "a": { "x": 5, "y": 16, "z": 19 }, "b": { "x": 6, "y": 16, "z": 19 }, "facing": 3, "unitId": "s13J", "role": "job" }] }, { "bayNumber": 14, "stallId": "retail_x31_y1_z17", "units": [{ "a": { "x": 8, "y": 13, "z": 19 }, "b": { "x": 9, "y": 13, "z": 19 }, "facing": 3, "unitId": "s14A", "role": "market1" }, { "a": { "x": 8, "y": 14, "z": 19 }, "b": { "x": 9, "y": 14, "z": 19 }, "facing": 3, "unitId": "s14B", "role": "market2" }, { "a": { "x": 8, "y": 15, "z": 19 }, "b": { "x": 9, "y": 15, "z": 19 }, "facing": 3, "unitId": "s14C", "role": "market3" }, { "a": { "x": 8, "y": 16, "z": 19 }, "b": { "x": 9, "y": 16, "z": 19 }, "facing": 3, "unitId": "s14J", "role": "job" }] }, { "bayNumber": 15, "stallId": "retail_x31_y1_z18", "units": [{ "a": { "x": 14, "y": 13, "z": 20 }, "b": { "x": 15, "y": 13, "z": 20 }, "facing": 3, "unitId": "s15A", "role": "market1" }, { "a": { "x": 14, "y": 14, "z": 20 }, "b": { "x": 15, "y": 14, "z": 20 }, "facing": 3, "unitId": "s15B", "role": "market2" }, { "a": { "x": 14, "y": 15, "z": 20 }, "b": { "x": 15, "y": 15, "z": 20 }, "facing": 3, "unitId": "s15C", "role": "market3" }, { "a": { "x": 14, "y": 16, "z": 20 }, "b": { "x": 15, "y": 16, "z": 20 }, "facing": 3, "unitId": "s15J", "role": "job" }] }, { "bayNumber": 16, "stallId": "retail_x31_y1_z20", "units": [{ "a": { "x": 4, "y": 13, "z": 23 }, "b": { "x": 5, "y": 13, "z": 23 }, "facing": 3, "unitId": "s16A", "role": "market1" }, { "a": { "x": 4, "y": 14, "z": 23 }, "b": { "x": 5, "y": 14, "z": 23 }, "facing": 3, "unitId": "s16B", "role": "market2" }, { "a": { "x": 4, "y": 15, "z": 23 }, "b": { "x": 5, "y": 15, "z": 23 }, "facing": 3, "unitId": "s16C", "role": "market3" }, { "a": { "x": 4, "y": 16, "z": 23 }, "b": { "x": 5, "y": 16, "z": 23 }, "facing": 3, "unitId": "s16J", "role": "job" }] }, { "bayNumber": 17, "stallId": "retail_x22_y2_z15", "units": [{ "a": { "x": 7, "y": 13, "z": 23 }, "b": { "x": 8, "y": 13, "z": 23 }, "facing": 3, "unitId": "s17A", "role": "market1" }, { "a": { "x": 7, "y": 14, "z": 23 }, "b": { "x": 8, "y": 14, "z": 23 }, "facing": 3, "unitId": "s17B", "role": "market2" }, { "a": { "x": 7, "y": 15, "z": 23 }, "b": { "x": 8, "y": 15, "z": 23 }, "facing": 3, "unitId": "s17C", "role": "market3" }, { "a": { "x": 7, "y": 16, "z": 23 }, "b": { "x": 8, "y": 16, "z": 23 }, "facing": 3, "unitId": "s17J", "role": "job" }] }, { "bayNumber": 18, "stallId": "retail_x24_y2_z15", "units": [{ "a": { "x": 4, "y": 13, "z": 25 }, "b": { "x": 5, "y": 13, "z": 25 }, "facing": 3, "unitId": "s18A", "role": "market1" }, { "a": { "x": 4, "y": 14, "z": 25 }, "b": { "x": 5, "y": 14, "z": 25 }, "facing": 3, "unitId": "s18B", "role": "market2" }, { "a": { "x": 4, "y": 15, "z": 25 }, "b": { "x": 5, "y": 15, "z": 25 }, "facing": 3, "unitId": "s18C", "role": "market3" }, { "a": { "x": 4, "y": 16, "z": 25 }, "b": { "x": 5, "y": 16, "z": 25 }, "facing": 3, "unitId": "s18J", "role": "job" }] }, { "bayNumber": 19, "stallId": "retail_x3_y1_z21", "units": [{ "a": { "x": 7, "y": 13, "z": 25 }, "b": { "x": 8, "y": 13, "z": 25 }, "facing": 3, "unitId": "s19A", "role": "market1" }, { "a": { "x": 7, "y": 14, "z": 25 }, "b": { "x": 8, "y": 14, "z": 25 }, "facing": 3, "unitId": "s19B", "role": "market2" }, { "a": { "x": 7, "y": 15, "z": 25 }, "b": { "x": 8, "y": 15, "z": 25 }, "facing": 3, "unitId": "s19C", "role": "market3" }, { "a": { "x": 7, "y": 16, "z": 25 }, "b": { "x": 8, "y": 16, "z": 25 }, "facing": 3, "unitId": "s19J", "role": "job" }] }, { "bayNumber": 20, "stallId": "retail_x3_y1_z24", "units": [{ "a": { "x": 10, "y": 13, "z": 25 }, "b": { "x": 11, "y": 13, "z": 25 }, "facing": 3, "unitId": "s20A", "role": "market1" }, { "a": { "x": 10, "y": 14, "z": 25 }, "b": { "x": 11, "y": 14, "z": 25 }, "facing": 3, "unitId": "s20B", "role": "market2" }, { "a": { "x": 10, "y": 15, "z": 25 }, "b": { "x": 11, "y": 15, "z": 25 }, "facing": 3, "unitId": "s20C", "role": "market3" }, { "a": { "x": 10, "y": 16, "z": 25 }, "b": { "x": 11, "y": 16, "z": 25 }, "facing": 3, "unitId": "s20J", "role": "job" }] }, { "bayNumber": 21, "stallId": "retail_island_a_west_01", "units": [{ "unitId": "s21A", "role": "market1", "a": { "x": 23, "y": 13, "z": 3 }, "b": { "x": 24, "y": 13, "z": 3 }, "facing": 3 }, { "unitId": "s21B", "role": "market2", "a": { "x": 23, "y": 14, "z": 3 }, "b": { "x": 24, "y": 14, "z": 3 }, "facing": 3 }, { "unitId": "s21C", "role": "market3", "a": { "x": 23, "y": 15, "z": 3 }, "b": { "x": 24, "y": 15, "z": 3 }, "facing": 3 }, { "unitId": "s21J", "role": "job", "a": { "x": 23, "y": 16, "z": 3 }, "b": { "x": 24, "y": 16, "z": 3 }, "facing": 3 }] }, { "bayNumber": 22, "stallId": "retail_island_a_west_02", "units": [{ "unitId": "s22A", "role": "market1", "a": { "x": 26, "y": 13, "z": 3 }, "b": { "x": 26, "y": 13, "z": 4 }, "facing": 4 }, { "unitId": "s22B", "role": "market2", "a": { "x": 26, "y": 14, "z": 3 }, "b": { "x": 26, "y": 14, "z": 4 }, "facing": 4 }, { "unitId": "s22C", "role": "market3", "a": { "x": 26, "y": 15, "z": 3 }, "b": { "x": 26, "y": 15, "z": 4 }, "facing": 4 }, { "unitId": "s22J", "role": "job", "a": { "x": 26, "y": 16, "z": 3 }, "b": { "x": 26, "y": 16, "z": 4 }, "facing": 4 }] }, { "bayNumber": 23, "stallId": "retail_island_a_west_03", "units": [{ "unitId": "s23A", "role": "market1", "a": { "x": 29, "y": 13, "z": 8 }, "b": { "x": 30, "y": 13, "z": 8 }, "facing": 3 }, { "unitId": "s23B", "role": "market2", "a": { "x": 29, "y": 14, "z": 8 }, "b": { "x": 30, "y": 14, "z": 8 }, "facing": 3 }, { "unitId": "s23C", "role": "market3", "a": { "x": 29, "y": 15, "z": 8 }, "b": { "x": 30, "y": 15, "z": 8 }, "facing": 3 }, { "unitId": "s23J", "role": "job", "a": { "x": 29, "y": 16, "z": 8 }, "b": { "x": 30, "y": 16, "z": 8 }, "facing": 3 }] }, { "bayNumber": 24, "stallId": "retail_island_a_west_04", "units": [{ "unitId": "s24A", "role": "market1", "a": { "x": 29, "y": 13, "z": 19 }, "b": { "x": 30, "y": 13, "z": 19 }, "facing": 3 }, { "unitId": "s24B", "role": "market2", "a": { "x": 29, "y": 14, "z": 19 }, "b": { "x": 30, "y": 14, "z": 19 }, "facing": 3 }, { "unitId": "s24C", "role": "market3", "a": { "x": 29, "y": 15, "z": 19 }, "b": { "x": 30, "y": 15, "z": 19 }, "facing": 3 }, { "unitId": "s24J", "role": "job", "a": { "x": 29, "y": 16, "z": 19 }, "b": { "x": 30, "y": 16, "z": 19 }, "facing": 3 }] }, { "bayNumber": 25, "stallId": "retail_island_a_west_05", "units": [{ "unitId": "s25A", "role": "market1", "a": { "x": 4, "y": 13, "z": 14 }, "b": { "x": 4, "y": 13, "z": 15 }, "facing": 5 }, { "unitId": "s25B", "role": "market2", "a": { "x": 4, "y": 14, "z": 14 }, "b": { "x": 4, "y": 14, "z": 15 }, "facing": 5 }, { "unitId": "s25C", "role": "market3", "a": { "x": 4, "y": 15, "z": 14 }, "b": { "x": 4, "y": 15, "z": 15 }, "facing": 5 }, { "unitId": "s25J", "role": "job", "a": { "x": 4, "y": 16, "z": 14 }, "b": { "x": 4, "y": 16, "z": 15 }, "facing": 5 }] }, { "bayNumber": 26, "stallId": "retail_island_a_east_01", "units": [{ "unitId": "s26A", "role": "market1", "a": { "x": 17, "y": 13, "z": 4 }, "b": { "x": 18, "y": 13, "z": 4 }, "facing": 3 }, { "unitId": "s26B", "role": "market2", "a": { "x": 17, "y": 14, "z": 4 }, "b": { "x": 18, "y": 14, "z": 4 }, "facing": 3 }, { "unitId": "s26C", "role": "market3", "a": { "x": 17, "y": 15, "z": 4 }, "b": { "x": 18, "y": 15, "z": 4 }, "facing": 3 }, { "unitId": "s26J", "role": "job", "a": { "x": 17, "y": 16, "z": 4 }, "b": { "x": 18, "y": 16, "z": 4 }, "facing": 3 }] }, { "bayNumber": 27, "stallId": "retail_island_a_east_02", "units": [{ "unitId": "s27A", "role": "market1", "a": { "x": 22, "y": 13, "z": 5 }, "b": { "x": 23, "y": 13, "z": 5 }, "facing": 2 }, { "unitId": "s27B", "role": "market2", "a": { "x": 22, "y": 14, "z": 5 }, "b": { "x": 23, "y": 14, "z": 5 }, "facing": 2 }, { "unitId": "s27C", "role": "market3", "a": { "x": 22, "y": 15, "z": 5 }, "b": { "x": 23, "y": 15, "z": 5 }, "facing": 2 }, { "unitId": "s27J", "role": "job", "a": { "x": 22, "y": 16, "z": 5 }, "b": { "x": 23, "y": 16, "z": 5 }, "facing": 2 }] }, { "bayNumber": 28, "stallId": "retail_island_a_east_03", "units": [{ "unitId": "s28A", "role": "market1", "a": { "x": 25, "y": 13, "z": 5 }, "b": { "x": 25, "y": 13, "z": 6 }, "facing": 4 }, { "unitId": "s28B", "role": "market2", "a": { "x": 25, "y": 14, "z": 5 }, "b": { "x": 25, "y": 14, "z": 6 }, "facing": 4 }, { "unitId": "s28C", "role": "market3", "a": { "x": 25, "y": 15, "z": 5 }, "b": { "x": 25, "y": 15, "z": 6 }, "facing": 4 }, { "unitId": "s28J", "role": "job", "a": { "x": 25, "y": 16, "z": 5 }, "b": { "x": 25, "y": 16, "z": 6 }, "facing": 4 }] }, { "bayNumber": 29, "stallId": "retail_island_a_east_04", "units": [{ "unitId": "s29A", "role": "market1", "a": { "x": 27, "y": 13, "z": 6 }, "b": { "x": 27, "y": 13, "z": 7 }, "facing": 4 }, { "unitId": "s29B", "role": "market2", "a": { "x": 27, "y": 14, "z": 6 }, "b": { "x": 27, "y": 14, "z": 7 }, "facing": 4 }, { "unitId": "s29C", "role": "market3", "a": { "x": 27, "y": 15, "z": 6 }, "b": { "x": 27, "y": 15, "z": 7 }, "facing": 4 }, { "unitId": "s29J", "role": "job", "a": { "x": 27, "y": 16, "z": 6 }, "b": { "x": 27, "y": 16, "z": 7 }, "facing": 4 }] }, { "bayNumber": 30, "stallId": "retail_island_a_east_05", "units": [{ "unitId": "s30A", "role": "market1", "a": { "x": 27, "y": 13, "z": 9 }, "b": { "x": 27, "y": 13, "z": 10 }, "facing": 4 }, { "unitId": "s30B", "role": "market2", "a": { "x": 27, "y": 14, "z": 9 }, "b": { "x": 27, "y": 14, "z": 10 }, "facing": 4 }, { "unitId": "s30C", "role": "market3", "a": { "x": 27, "y": 15, "z": 9 }, "b": { "x": 27, "y": 15, "z": 10 }, "facing": 4 }, { "unitId": "s30J", "role": "job", "a": { "x": 27, "y": 16, "z": 9 }, "b": { "x": 27, "y": 16, "z": 10 }, "facing": 4 }] }, { "bayNumber": 31, "stallId": "retail_island_b_west_01", "units": [{ "unitId": "s31A", "role": "market1", "a": { "x": 27, "y": 13, "z": 12 }, "b": { "x": 27, "y": 13, "z": 13 }, "facing": 4 }, { "unitId": "s31B", "role": "market2", "a": { "x": 27, "y": 14, "z": 12 }, "b": { "x": 27, "y": 14, "z": 13 }, "facing": 4 }, { "unitId": "s31C", "role": "market3", "a": { "x": 27, "y": 15, "z": 12 }, "b": { "x": 27, "y": 15, "z": 13 }, "facing": 4 }, { "unitId": "s31J", "role": "job", "a": { "x": 27, "y": 16, "z": 12 }, "b": { "x": 27, "y": 16, "z": 13 }, "facing": 4 }] }, { "bayNumber": 32, "stallId": "retail_island_b_west_02", "units": [{ "unitId": "s32A", "role": "market1", "a": { "x": 27, "y": 13, "z": 15 }, "b": { "x": 27, "y": 13, "z": 16 }, "facing": 4 }, { "unitId": "s32B", "role": "market2", "a": { "x": 27, "y": 14, "z": 15 }, "b": { "x": 27, "y": 14, "z": 16 }, "facing": 4 }, { "unitId": "s32C", "role": "market3", "a": { "x": 27, "y": 15, "z": 15 }, "b": { "x": 27, "y": 15, "z": 16 }, "facing": 4 }, { "unitId": "s32J", "role": "job", "a": { "x": 27, "y": 16, "z": 15 }, "b": { "x": 27, "y": 16, "z": 16 }, "facing": 4 }] }, { "bayNumber": 33, "stallId": "retail_island_b_west_03", "units": [{ "unitId": "s33A", "role": "market1", "a": { "x": 27, "y": 13, "z": 18 }, "b": { "x": 27, "y": 13, "z": 19 }, "facing": 4 }, { "unitId": "s33B", "role": "market2", "a": { "x": 27, "y": 14, "z": 18 }, "b": { "x": 27, "y": 14, "z": 19 }, "facing": 4 }, { "unitId": "s33C", "role": "market3", "a": { "x": 27, "y": 15, "z": 18 }, "b": { "x": 27, "y": 15, "z": 19 }, "facing": 4 }, { "unitId": "s33J", "role": "job", "a": { "x": 27, "y": 16, "z": 18 }, "b": { "x": 27, "y": 16, "z": 19 }, "facing": 4 }] }, { "bayNumber": 34, "stallId": "retail_island_b_west_04", "units": [{ "unitId": "s34A", "role": "market1", "a": { "x": 27, "y": 13, "z": 21 }, "b": { "x": 27, "y": 13, "z": 22 }, "facing": 4 }, { "unitId": "s34B", "role": "market2", "a": { "x": 27, "y": 14, "z": 21 }, "b": { "x": 27, "y": 14, "z": 22 }, "facing": 4 }, { "unitId": "s34C", "role": "market3", "a": { "x": 27, "y": 15, "z": 21 }, "b": { "x": 27, "y": 15, "z": 22 }, "facing": 4 }, { "unitId": "s34J", "role": "job", "a": { "x": 27, "y": 16, "z": 21 }, "b": { "x": 27, "y": 16, "z": 22 }, "facing": 4 }] }, { "bayNumber": 35, "stallId": "retail_island_b_west_05", "units": [{ "unitId": "s35A", "role": "market1", "a": { "x": 27, "y": 13, "z": 24 }, "b": { "x": 27, "y": 13, "z": 25 }, "facing": 4 }, { "unitId": "s35B", "role": "market2", "a": { "x": 27, "y": 14, "z": 24 }, "b": { "x": 27, "y": 14, "z": 25 }, "facing": 4 }, { "unitId": "s35C", "role": "market3", "a": { "x": 27, "y": 15, "z": 24 }, "b": { "x": 27, "y": 15, "z": 25 }, "facing": 4 }, { "unitId": "s35J", "role": "job", "a": { "x": 27, "y": 16, "z": 24 }, "b": { "x": 27, "y": 16, "z": 25 }, "facing": 4 }] }, { "bayNumber": 36, "stallId": "retail_island_b_east_01", "units": [{ "unitId": "s36A", "role": "market1", "a": { "x": 16, "y": 13, "z": 6 }, "b": { "x": 17, "y": 13, "z": 6 }, "facing": 2 }, { "unitId": "s36B", "role": "market2", "a": { "x": 16, "y": 14, "z": 6 }, "b": { "x": 17, "y": 14, "z": 6 }, "facing": 2 }, { "unitId": "s36C", "role": "market3", "a": { "x": 16, "y": 15, "z": 6 }, "b": { "x": 17, "y": 15, "z": 6 }, "facing": 2 }, { "unitId": "s36J", "role": "job", "a": { "x": 16, "y": 16, "z": 6 }, "b": { "x": 17, "y": 16, "z": 6 }, "facing": 2 }] }, { "bayNumber": 37, "stallId": "retail_island_b_east_02", "units": [{ "unitId": "s37A", "role": "market1", "a": { "x": 19, "y": 13, "z": 6 }, "b": { "x": 19, "y": 13, "z": 7 }, "facing": 4 }, { "unitId": "s37B", "role": "market2", "a": { "x": 19, "y": 14, "z": 6 }, "b": { "x": 19, "y": 14, "z": 7 }, "facing": 4 }, { "unitId": "s37C", "role": "market3", "a": { "x": 19, "y": 15, "z": 6 }, "b": { "x": 19, "y": 15, "z": 7 }, "facing": 4 }, { "unitId": "s37J", "role": "job", "a": { "x": 19, "y": 16, "z": 6 }, "b": { "x": 19, "y": 16, "z": 7 }, "facing": 4 }] }, { "bayNumber": 38, "stallId": "retail_island_b_east_03", "units": [{ "unitId": "s38A", "role": "market1", "a": { "x": 23, "y": 13, "z": 7 }, "b": { "x": 23, "y": 13, "z": 8 }, "facing": 5 }, { "unitId": "s38B", "role": "market2", "a": { "x": 23, "y": 14, "z": 7 }, "b": { "x": 23, "y": 14, "z": 8 }, "facing": 5 }, { "unitId": "s38C", "role": "market3", "a": { "x": 23, "y": 15, "z": 7 }, "b": { "x": 23, "y": 15, "z": 8 }, "facing": 5 }, { "unitId": "s38J", "role": "job", "a": { "x": 23, "y": 16, "z": 7 }, "b": { "x": 23, "y": 16, "z": 8 }, "facing": 5 }] }, { "bayNumber": 39, "stallId": "retail_island_b_east_04", "units": [{ "unitId": "s39A", "role": "market1", "a": { "x": 25, "y": 13, "z": 8 }, "b": { "x": 25, "y": 13, "z": 9 }, "facing": 4 }, { "unitId": "s39B", "role": "market2", "a": { "x": 25, "y": 14, "z": 8 }, "b": { "x": 25, "y": 14, "z": 9 }, "facing": 4 }, { "unitId": "s39C", "role": "market3", "a": { "x": 25, "y": 15, "z": 8 }, "b": { "x": 25, "y": 15, "z": 9 }, "facing": 4 }, { "unitId": "s39J", "role": "job", "a": { "x": 25, "y": 16, "z": 8 }, "b": { "x": 25, "y": 16, "z": 9 }, "facing": 4 }] }, { "bayNumber": 40, "stallId": "retail_island_b_east_05", "units": [{ "unitId": "s40A", "role": "market1", "a": { "x": 25, "y": 13, "z": 19 }, "b": { "x": 25, "y": 13, "z": 20 }, "facing": 4 }, { "unitId": "s40B", "role": "market2", "a": { "x": 25, "y": 14, "z": 19 }, "b": { "x": 25, "y": 14, "z": 20 }, "facing": 4 }, { "unitId": "s40C", "role": "market3", "a": { "x": 25, "y": 15, "z": 19 }, "b": { "x": 25, "y": 15, "z": 20 }, "facing": 4 }, { "unitId": "s40J", "role": "job", "a": { "x": 25, "y": 16, "z": 19 }, "b": { "x": 25, "y": 16, "z": 20 }, "facing": 4 }] }];
-
-// source/server-addons/economy/src/runtime/storefront_layout.ts
-var STOREFRONT_OFFSETS = [{ "slotId": "left_01", "x": 4, "y": 1, "z": 16, "facing": "east" }, { "slotId": "left_02", "x": 4, "y": 1, "z": 17, "facing": "east" }, { "slotId": "left_03", "x": 4, "y": 1, "z": 18, "facing": "east" }, { "slotId": "left_04", "x": 4, "y": 1, "z": 19, "facing": "east" }, { "slotId": "left_05", "x": 4, "y": 1, "z": 20, "facing": "east" }, { "slotId": "left_06", "x": 4, "y": 1, "z": 21, "facing": "east" }, { "slotId": "left_07", "x": 4, "y": 1, "z": 22, "facing": "east" }, { "slotId": "left_08", "x": 4, "y": 1, "z": 23, "facing": "east" }, { "slotId": "left_09", "x": 4, "y": 1, "z": 24, "facing": "east" }, { "slotId": "left_10", "x": 4, "y": 1, "z": 25, "facing": "east" }, { "slotId": "right_01", "x": 30, "y": 1, "z": 16, "facing": "west" }, { "slotId": "right_02", "x": 30, "y": 1, "z": 17, "facing": "west" }, { "slotId": "right_03", "x": 30, "y": 1, "z": 18, "facing": "west" }, { "slotId": "right_04", "x": 30, "y": 1, "z": 19, "facing": "west" }, { "slotId": "right_05", "x": 30, "y": 1, "z": 20, "facing": "west" }, { "slotId": "right_06", "x": 30, "y": 1, "z": 21, "facing": "west" }, { "slotId": "right_07", "x": 30, "y": 1, "z": 22, "facing": "west" }, { "slotId": "right_08", "x": 30, "y": 1, "z": 23, "facing": "west" }, { "slotId": "right_09", "x": 30, "y": 1, "z": 24, "facing": "west" }, { "slotId": "right_10", "x": 30, "y": 1, "z": 25, "facing": "west" }, { "slotId": "island_a_west_01", "x": 10, "y": 1, "z": 18, "facing": "west" }, { "slotId": "island_a_west_02", "x": 10, "y": 1, "z": 19, "facing": "west" }, { "slotId": "island_a_west_03", "x": 10, "y": 1, "z": 20, "facing": "west" }, { "slotId": "island_a_west_04", "x": 10, "y": 1, "z": 21, "facing": "west" }, { "slotId": "island_a_west_05", "x": 10, "y": 1, "z": 22, "facing": "west" }, { "slotId": "island_a_east_01", "x": 11, "y": 1, "z": 18, "facing": "east" }, { "slotId": "island_a_east_02", "x": 11, "y": 1, "z": 19, "facing": "east" }, { "slotId": "island_a_east_03", "x": 11, "y": 1, "z": 20, "facing": "east" }, { "slotId": "island_a_east_04", "x": 11, "y": 1, "z": 21, "facing": "east" }, { "slotId": "island_a_east_05", "x": 11, "y": 1, "z": 22, "facing": "east" }, { "slotId": "island_b_west_01", "x": 23, "y": 1, "z": 18, "facing": "west" }, { "slotId": "island_b_west_02", "x": 23, "y": 1, "z": 19, "facing": "west" }, { "slotId": "island_b_west_03", "x": 23, "y": 1, "z": 20, "facing": "west" }, { "slotId": "island_b_west_04", "x": 23, "y": 1, "z": 21, "facing": "west" }, { "slotId": "island_b_west_05", "x": 23, "y": 1, "z": 22, "facing": "west" }, { "slotId": "island_b_east_01", "x": 24, "y": 1, "z": 18, "facing": "east" }, { "slotId": "island_b_east_02", "x": 24, "y": 1, "z": 19, "facing": "east" }, { "slotId": "island_b_east_03", "x": 24, "y": 1, "z": 20, "facing": "east" }, { "slotId": "island_b_east_04", "x": 24, "y": 1, "z": 21, "facing": "east" }, { "slotId": "island_b_east_05", "x": 24, "y": 1, "z": 22, "facing": "east" }];
-
-// source/server-addons/economy/src/runtime/storefronts.ts
-var KEY = "economy:storefront_registry";
-var coord = (p) => `${p.x},${p.y},${p.z}`;
-var stamp = (bank) => computeChecksum3(JSON.stringify([bank.dimension, bank.origin, bank.structureHash]));
-function storefrontSlots(bank) {
-  return STOREFRONT_OFFSETS.map((offset) => {
-    const { slotId, facing } = offset, x = bank.origin.x + offset.x, y = bank.origin.y + offset.y, z = bank.origin.z + offset.z;
-    return { slotId, counter: { x, y, z }, shelf: { x, y: y + 1, z }, approach: { x: x + (facing === "east" ? 1 : -1), y, z }, facing };
+// source/server-addons/economy/src/runtime/item_fingerprint.ts
+function metadata(item2, includeAmount) {
+  const durability = item2.getComponent("durability");
+  const enchantable = item2.getComponent("enchantable");
+  return JSON.stringify({
+    type: item2.typeId,
+    ...includeAmount ? { amount: item2.amount } : {},
+    name: item2.nameTag,
+    lore: item2.getLore(),
+    damage: durability?.damage,
+    enchants: enchantable?.getEnchantments().map((e) => [e.type.id, e.level]).sort(),
+    dynamic: item2.getDynamicPropertyIds().sort().map((k) => [k, item2.getDynamicProperty(k)]),
+    canDestroy: item2.getCanDestroy().sort(),
+    canPlace: item2.getCanPlaceOn().sort(),
+    tags: item2.getTags().sort(),
+    lock: item2.lockMode,
+    keep: item2.keepOnDeath
   });
 }
-function bankBound(bank) {
-  if (bank.dimension !== "minecraft:overworld" || bank.structureHash !== BANK_SETUP_TEMPLATE_SHA256 || ![bank.origin.x, bank.origin.y, bank.origin.z].every(Number.isSafeInteger)) throw Error("Storefronts require the current registered bank");
+function itemIdentity(item2) {
+  return metadata(item2, false);
 }
-function read(bank) {
-  bankBound(bank);
-  const raw = world5.getDynamicProperty(KEY);
-  if (raw === void 0) return { version: 1, bankSignature: stamp(bank), revision: 1, bindings: [] };
-  if (typeof raw !== "string") throw Error("Invalid storefront registry");
-  const value = JSON.parse(raw);
-  if (value.version !== 1 || value.bankSignature !== stamp(bank) || !Number.isSafeInteger(value.revision) || value.revision < 1 || !Array.isArray(value.bindings) || value.bindings.length > BANK_SETUP_BAYS.length) throw Error("Storefront registry belongs to another bank or is corrupt");
-  const bays = /* @__PURE__ */ new Set(), slots = /* @__PURE__ */ new Set(), approved = storefrontSlots(bank);
-  for (const row of value.bindings) {
-    const bay = BANK_SETUP_BAYS.find((b) => b.bayNumber === row.bayNumber);
-    if (!bay || bay.stallId !== row.stallId || row.columnId !== `column_${row.bayNumber}` || !approved.some((s) => s.slotId === row.slotId) || bays.has(row.bayNumber) || slots.has(row.slotId) || !Number.isSafeInteger(row.revision) || row.revision < 1 || typeof row.linkedBy !== "string" || !row.linkedBy || !Number.isSafeInteger(row.linkedAt) || row.linkedAt < 0) throw Error("Invalid, duplicate or stale storefront binding");
-    bays.add(row.bayNumber);
-    slots.add(row.slotId);
-  }
-  return value;
+function itemFingerprint(item2) {
+  return computeChecksum3(metadata(item2, true));
 }
-function storefrontBindings(bank) {
-  return read(bank).bindings.map((row) => ({ ...row }));
+
+// source/server-addons/economy/src/runtime/display_sample_identity.ts
+function displaySampleIdentity(item2) {
+  const potion = item2.getComponent("minecraft:potion");
+  return JSON.stringify({ item: itemIdentity(item2), amount: item2.amount, ...potion ? { potion: { effect: potion.potionEffectType.id, delivery: potion.potionDeliveryType.id, duration: potion.potionEffectType.durationTicks } } : {} });
 }
-function inspectStorefrontSlot(bank, slotId, placed) {
-  bankBound(bank);
-  const slot = storefrontSlots(bank).find((s) => s.slotId === slotId);
-  if (!slot) throw Error("Choose a reviewed storefront position");
-  const dimension = world5.getDimension(bank.dimension), counter = dimension.getBlock(slot.counter), shelf = dimension.getBlock(slot.shelf);
-  for (const p of [slot.counter, slot.shelf, slot.approach]) if (p.x <= bank.bounds.min.x || p.x >= bank.bounds.max.x || p.z <= bank.bounds.min.z || p.z >= bank.bounds.max.z || p.y >= bank.origin.y + 6) throw Error("Storefront position is outside the approved downstairs area");
-  if (!counter || !shelf) throw Error("Load this storefront before setup");
-  if (placed) {
-    if (counter.typeId !== "economy:market_stall" || shelf.typeId !== "minecraft:birch_shelf") throw Error("Place economy:market_stall with a birch shelf directly above");
-    if (shelf.permutation.getState("minecraft:cardinal_direction") !== slot.facing) throw Error(`Face the birch shelf ${slot.facing}, toward the middle aisle`);
-  } else if (!counter.isAir && counter.typeId !== "economy:market_stall" || !shelf.isAir && shelf.typeId !== "minecraft:birch_shelf") throw Error("This target contains another fixture; setup does not remove it");
-  if (!dimension.getBlock({ ...slot.counter, y: slot.counter.y - 1 })?.isSolid) throw Error("Counter floor support is missing");
-  if (!dimension.getBlock({ ...slot.shelf, y: slot.shelf.y + 1 })?.isAir) throw Error("Keep the owner-label space above the shelf clear");
-  if (!dimension.getBlock(slot.approach)?.isAir || !dimension.getBlock({ ...slot.approach, y: slot.approach.y + 1 })?.isAir || !dimension.getBlock({ ...slot.approach, y: slot.approach.y - 1 })?.isSolid) throw Error("The storefront aisle must remain clear and supported");
-  return slot;
+function prepareDisplaySampleIdentity(item2, sampleId) {
+  if (item2.amount !== 1 || !/^[-a-zA-Z0-9_:]{1,120}$/.test(sampleId)) throw Error("Split one actual item into its own inventory slot for a display sample");
+  const originalLore = item2.getLore();
+  if (originalLore.length > 20) throw Error("This sample has unsupported native lore");
+  return { version: 1, sampleId, original: displaySampleIdentity(item2), originalLore, marker: `\xA70[economy-display:${sampleId}]` };
 }
-function boundStorefrontAt(bank, block) {
-  if (!block || block.dimension.id !== bank.dimension) return;
-  const slots = storefrontSlots(bank), slot = slots.find((s) => block.typeId === "economy:market_stall" && coord(block.location) === coord(s.counter) || block.typeId === "minecraft:birch_shelf" && coord(block.location) === coord(s.shelf));
-  if (!slot) return;
-  const binding = read(bank).bindings.find((b) => b.slotId === slot.slotId);
-  if (!binding) return;
-  try {
-    inspectStorefrontSlot(bank, slot.slotId, true);
-  } catch {
-    return;
-  }
-  return { binding: { ...binding }, slot };
+var markedLore = (identity2) => identity2.originalLore.length === 20 ? [...identity2.originalLore.slice(0, 19), identity2.marker] : [...identity2.originalLore, identity2.marker];
+function markDisplaySample(item2, identity2) {
+  if (identity2.version !== 1 || displaySampleIdentity(item2) !== identity2.original || JSON.stringify(item2.getLore()) !== JSON.stringify(identity2.originalLore)) throw Error("Original display sample changed before marking");
+  const marked = item2.clone();
+  marked.setLore(markedLore(identity2));
+  if (marked.amount !== 1 || !marked.getLore().includes(identity2.marker)) throw Error("Display custody marker could not be applied");
+  return marked;
+}
+function restoreDisplaySample(item2, identity2) {
+  if (identity2.version !== 1 || item2.amount !== 1 || JSON.stringify(item2.getLore()) !== JSON.stringify(markedLore(identity2))) throw Error("Display sample marker changed; native item remains held");
+  const restored = item2.clone();
+  restored.setLore(identity2.originalLore);
+  if (displaySampleIdentity(restored) !== identity2.original) throw Error("Display sample metadata changed; native item remains held");
+  return restored;
 }
 
 // source/server-addons/economy/src/runtime/bank_storage.ts
-import { world as world6, BlockPermutation as BlockPermutation2 } from "@minecraft/server";
+import { world as world3, BlockPermutation } from "@minecraft/server";
 
 // source/server-addons/economy/src/core/ports.ts
 var EscrowCapacityError = class extends Error {
@@ -7586,10 +8858,10 @@ var RegisteredStorage = class {
     for (const unit of this.units) {
       const raw = this.store.loadShard(this.journalKey(unit));
       if (raw !== null && utf8ByteLength2(raw) > 3e4) throw new Error("Stock unit journal exceeds byte limit");
-      const journal = raw === null ? { version: 1, bankId: this.bankId, unitId: unit.unitId, records: [] } : JSON.parse(raw);
-      if (!journal || journal.version !== 1 || journal.bankId !== this.bankId || journal.unitId !== unit.unitId || !Array.isArray(journal.records) || journal.records.length > 54) throw new Error("Invalid stock journal identity");
+      const journal2 = raw === null ? { version: 1, bankId: this.bankId, unitId: unit.unitId, records: [] } : JSON.parse(raw);
+      if (!journal2 || journal2.version !== 1 || journal2.bankId !== this.bankId || journal2.unitId !== unit.unitId || !Array.isArray(journal2.records) || journal2.records.length > 54) throw new Error("Invalid stock journal identity");
       const slots = /* @__PURE__ */ new Set();
-      for (const r of journal.records) {
+      for (const r of journal2.records) {
         if (!r || typeof r.key !== "string" || !r.key || keys.has(r.key) || !Number.isInteger(r.slot) || r.slot < 0 || r.slot >= 54 || slots.has(r.slot) || !["RESERVED", "WRITE_INTENT", "STORED", "TAKE_INTENT", "WITHDRAWN"].includes(r.phase) || r.role !== void 0 && r.role !== "DISPLAY") throw new Error("Invalid or duplicate stock binding");
         if (r.role === "DISPLAY" && !Array.from({ length: 6 }, (_, i) => `display:${unit.stallId}:buffer:${i}`).includes(r.key)) throw Error("Display slot is outside the six owned market buffers");
         if (r.beforeFingerprint !== void 0 && (r.role !== "DISPLAY" || r.phase !== "WRITE_INTENT" || typeof r.beforeFingerprint !== "string")) throw Error("Invalid display metadata intent evidence");
@@ -7599,9 +8871,9 @@ var RegisteredStorage = class {
         slots.add(r.slot);
         bindings.set(r.key, { unit, record: r });
       }
-      journals.set(unit.unitId, journal);
+      journals.set(unit.unitId, journal2);
     }
-    for (const [id2, journal] of journals) this.journals.set(id2, journal);
+    for (const [id2, journal2] of journals) this.journals.set(id2, journal2);
     for (const [key4, binding] of bindings) this.bindings.set(key4, binding);
     this.loaded = true;
   }
@@ -7635,13 +8907,13 @@ var RegisteredStorage = class {
     const units2 = this.units.filter((u) => u.stallId === stallId);
     if (units2.length !== 3) throw new Error("Unknown stall storage domain");
     for (const unit of units2) {
-      const journal = this.journals.get(unit.unitId);
+      const journal2 = this.journals.get(unit.unitId);
       const c = this.getContainer(unit);
-      const reserved = new Set(journal.records.map((r) => r.slot));
+      const reserved = new Set(journal2.records.map((r) => r.slot));
       for (let slot = 0; slot < 54; slot++) {
         if (reserved.has(slot) || c.getItem(slot) !== void 0) continue;
         const record = { key: key4, slot, phase: "RESERVED" };
-        journal.records.push(record);
+        journal2.records.push(record);
         this.save(unit);
         this.bindings.set(key4, { unit, record });
         return;
@@ -7662,7 +8934,7 @@ var RegisteredStorage = class {
     }
     const missing = keys.filter((key4) => !this.bindings.has(key4)), free = [];
     for (const unit of units2) {
-      const journal = this.journals.get(unit.unitId), reserved = new Set(journal.records.map((r) => r.slot)), container2 = this.getContainer(unit);
+      const journal2 = this.journals.get(unit.unitId), reserved = new Set(journal2.records.map((r) => r.slot)), container2 = this.getContainer(unit);
       for (let slot = 0; slot < 54; slot++) if (!reserved.has(slot) && container2.getItem(slot) === void 0) free.push({ unit, slot });
     }
     if (free.length < missing.length) throw new EscrowCapacityError();
@@ -7964,8 +9236,8 @@ var RegisteredStorage = class {
     const { unit, record } = this.binding(key4);
     if (record.loan) throw Error("Loaned stock cannot be released");
     if (!["RESERVED", "WITHDRAWN"].includes(record.phase) || this.getContainer(unit).getItem(record.slot) !== void 0) throw new Error("Cannot release occupied or uncertain stock");
-    const journal = this.journals.get(unit.unitId);
-    journal.records = journal.records.filter((r) => r.key !== key4);
+    const journal2 = this.journals.get(unit.unitId);
+    journal2.records = journal2.records.filter((r) => r.key !== key4);
     this.save(unit);
     this.bindings.delete(key4);
   }
@@ -7989,9 +9261,9 @@ var RegisteredStorage = class {
 };
 
 // source/server-addons/economy/src/runtime/bank_storage.ts
-var KEY2 = "bedrock_econ:bank_storage_registry";
+var KEY = "bedrock_econ:bank_storage_registry";
 var absolute = (origin, point) => ({ x: origin.x + point.x, y: origin.y + point.y, z: origin.z + point.z });
-var coord2 = (p) => `${p.x},${p.y},${p.z}`;
+var coord = (p) => `${p.x},${p.y},${p.z}`;
 function registryChecksum(reg) {
   const { checksum: _, ...value } = reg;
   return computeChecksum3(JSON.stringify(value));
@@ -8010,10 +9282,10 @@ function validateUnits(units2, capacity = 20) {
     ids.add(unit.unitId);
     counts.set(unit.stallId, (counts.get(unit.stallId) ?? 0) + 1);
     for (const p of [unit.a, unit.b]) {
-      if (!validPoint(p) || seen.has(coord2(p))) throw new Error("Duplicate or invalid chest coordinates");
+      if (!validPoint(p) || seen.has(coord(p))) throw new Error("Duplicate or invalid chest coordinates");
       if (p.y < 6 || p.y > 29 || p.x < 1 || p.x > 31 || p.z < 1 || p.z > 35) throw new Error("Storage coordinates must remain inside the upstairs bank");
-      seen.add(coord2(p));
-      owners.set(coord2(p), unit.unitId);
+      seen.add(coord(p));
+      owners.set(coord(p), unit.unitId);
     }
     const adjacent = unit.a.y === unit.b.y && Math.abs(unit.a.x - unit.b.x) + Math.abs(unit.a.z - unit.b.z) === 1;
     if (!adjacent || ![2, 3, 4, 5].includes(unit.facing) || (unit.facing < 4 ? unit.a.z !== unit.b.z : unit.a.x !== unit.b.x)) throw new Error("Invalid chest pairing");
@@ -8022,9 +9294,9 @@ function validateUnits(units2, capacity = 20) {
   }
   if (counts.size !== capacity || [...counts.values()].some((n) => n !== 3)) throw new Error(`Three units per ${capacity} stalls required`);
   for (const unit of units2) {
-    if (seen.has(coord2(unit.approach))) throw new Error("Storage blocks another unit approach");
+    if (seen.has(coord(unit.approach))) throw new Error("Storage blocks another unit approach");
     for (const rel of [unit.a, unit.b]) for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const owner = owners.get(coord2({ x: rel.x + dx, y: rel.y, z: rel.z + dz }));
+      const owner = owners.get(coord({ x: rel.x + dx, y: rel.y, z: rel.z + dz }));
       if (owner !== void 0 && owner !== unit.unitId) throw new Error("Registered storage pairs must have a gap");
     }
   }
@@ -8054,9 +9326,9 @@ function validateMarketRegistry(reg) {
   if (reg.units.some((u) => !["PLANNED", "BUILDING", "READY"].includes(u.phase)) || reg.phase === "READY" && reg.units.some((u) => u.phase !== "READY")) throw new Error("Invalid storage readiness phases");
 }
 function parsedRegistry(state2) {
-  const reg = readNativeRegistry(KEY2, validateMarketRegistry);
+  const reg = readNativeRegistry(KEY, validateMarketRegistry);
   if (reg === void 0) return;
-  if (state2 && (reg.dimension !== state2.dimension || coord2(reg.origin) !== coord2(state2.origin))) throw Error("Bank registry location mismatch");
+  if (state2 && (reg.dimension !== state2.dimension || coord(reg.origin) !== coord(state2.origin))) throw Error("Bank registry location mismatch");
   return reg;
 }
 function readStorageRegistry(state2, pairs) {
@@ -8074,13 +9346,13 @@ function columnMarketPairs(origin, registry) {
 }
 function containerAt(dim, p) {
   const block = dim.getBlock(p);
-  if (!block || block.typeId !== "minecraft:chest") throw new Error(`Native chest unavailable at ${coord2(p)}`);
+  if (!block || block.typeId !== "minecraft:chest") throw new Error(`Native chest unavailable at ${coord(p)}`);
   const c = block.getComponent("inventory")?.container;
-  if (!c || c.size !== 54) throw new Error(`Chest at ${coord2(p)} is not a joined54-slot pair`);
+  if (!c || c.size !== 54) throw new Error(`Chest at ${coord(p)} is not a joined54-slot pair`);
   return c;
 }
 function pairContainer(reg, unit) {
-  const dim = world6.getDimension(reg.dimension);
+  const dim = world3.getDimension(reg.dimension);
   const a = absolute(reg.origin, unit.a), b = absolute(reg.origin, unit.b);
   const approach = absolute(reg.origin, unit.approach);
   if (!dim.getBlock(approach)?.isAir || !dim.getBlock({ ...approach, y: approach.y + 1 })?.isAir) throw new Error("Storage approach is obstructed or unsupported");
@@ -8098,7 +9370,7 @@ function pairContainer(reg, unit) {
     containerAt(dim, p);
     for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const other = { x: p.x + dx, y: p.y, z: p.z + dz };
-      if (coord2(other) === coord2(a) || coord2(other) === coord2(b)) continue;
+      if (coord(other) === coord(a) || coord(other) === coord(b)) continue;
       const n = dim.getBlock(other);
       if (!n) throw new Error("Storage neighbour unloaded");
       if (n.typeId === "minecraft:chest") throw new Error("Unexpected adjacent chest; pair identity uncertain");
@@ -8115,12 +9387,12 @@ function storageReady(state2, pairs) {
   }
 }
 function preflightUnit(reg, unit) {
-  const dim = world6.getDimension(reg.dimension);
+  const dim = world3.getDimension(reg.dimension);
   const approach = absolute(reg.origin, unit.approach);
   if (!dim.getBlock(approach)?.isAir || !dim.getBlock({ ...approach, y: approach.y + 1 })?.isAir || !dim.getBlock({ ...approach, y: approach.y - 1 })?.isSolid) throw new Error("Storage approach is obstructed or unsupported");
   for (const rel of [unit.a, unit.b]) {
     const p = absolute(reg.origin, rel), block = dim.getBlock(p), above = dim.getBlock({ ...p, y: p.y + 1 }), below = dim.getBlock({ ...p, y: p.y - 1 });
-    if (rel.y < 6 || rel.x < 1 || rel.x > 31 || rel.z < 1 || rel.z > 35 || rel.y > 29 || !block?.isAir || !above?.isAir || !below?.isSolid) throw new Error(`Storage needs clear supported upstairs space at ${coord2(p)}`);
+    if (rel.y < 6 || rel.x < 1 || rel.x > 31 || rel.z < 1 || rel.z > 35 || rel.y > 29 || !block?.isAir || !above?.isAir || !below?.isSolid) throw new Error(`Storage needs clear supported upstairs space at ${coord(p)}`);
     for (const other of reg.units) if (other.unitId !== unit.unitId) {
       for (const q of [other.a, other.b]) if (q.y === rel.y && Math.abs(q.x - rel.x) + Math.abs(q.z - rel.z) <= 1) throw new Error("Registered storage pairs must have a gap");
     }
@@ -8267,6 +9539,2132 @@ var BankChestEscrow = class {
   }
 };
 
+// source/server-addons/economy/src/runtime/bank_setup.ts
+var KEY2 = "economy:finish_bank_setup";
+var absolute2 = (state2, p) => ({ x: state2.origin.x + p.x, y: state2.origin.y + p.y, z: state2.origin.z + p.z });
+var units = (state2) => BANK_SETUP_BAYS.flatMap((b) => b.units.map((unit) => ({ bay: b, unit: { ...unit, a: absolute2(state2, unit.a), b: absolute2(state2, unit.b) } })));
+var signature2 = (state2) => computeChecksum3(JSON.stringify({ state: state2, template: BANK_SETUP_TEMPLATE_SHA256, bays: BANK_SETUP_BAYS }));
+var legacySignature = (state2) => computeChecksum3(JSON.stringify({ state: state2, template: BANK_SETUP_TEMPLATE_SHA256, bays: BANK_SETUP_BAYS.slice(0, 20) }));
+function bound(state2) {
+  if (state2.dimension !== "minecraft:overworld" || state2.structureHash !== BANK_SETUP_TEMPLATE_SHA256) throw Error("Register the current bank template before finishing setup");
+  if (![state2.origin.x, state2.origin.y, state2.origin.z].every(Number.isSafeInteger)) throw Error("Invalid bank origin");
+  for (const { unit } of units(state2)) for (const p of [unit.a, unit.b]) if (p.x <= state2.bounds.min.x || p.x >= state2.bounds.max.x || p.z <= state2.bounds.min.z || p.z >= state2.bounds.max.z || p.y < state2.origin.y + 6 || p.y + 1 > state2.bounds.max.y) throw Error("Bay coordinates exceed protected upstairs bounds");
+}
+function readJournal(state2) {
+  const raw = world4.getDynamicProperty(KEY2);
+  if (raw === void 0) return;
+  if (typeof raw !== "string") throw Error("Invalid bank setup journal");
+  const value = JSON.parse(raw), expected = units(state2);
+  const legacy = Array.isArray(value.pairs) && value.pairs.length === 80 && expected.length === 160 && value.signature === legacySignature(state2);
+  if (value.version !== 1 || value.signature !== signature2(state2) && !legacy || !["BUILDING", "STORAGE_READY"].includes(value.phase) || !Array.isArray(value.pairs) || value.pairs.length !== expected.length && !legacy || value.pairs.some((p, i) => p.id !== expected[i].unit.unitId || !["PLANNED", "INTENT", "PLACED", "VERIFIED", "LINKED"].includes(p.phase)) || value.phase === "STORAGE_READY" && value.pairs.some((p) => p.phase !== "LINKED") || value.retainedPairs !== void 0 && (value.retainedPairs !== 80 || legacy || value.pairs.slice(0, 80).some((p) => p.phase !== "LINKED"))) throw Error("Bank setup journal does not match this placement; inspect before continuing");
+  if (legacy) return { ...value, ...value.phase === "STORAGE_READY" ? { retainedPairs: 80 } : {}, signature: signature2(state2), phase: "BUILDING", pairs: [...value.pairs, ...expected.slice(80).map(({ unit }) => ({ id: unit.unitId, phase: "PLANNED" }))] };
+  return value;
+}
+function identical(a, b) {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+function expectedRegistry(state2, current2) {
+  const expectedUnits = new Map(units(state2).map((entry) => [entry.unit.unitId, entry.unit]));
+  for (const column of current2.columns) {
+    const bay = BANK_SETUP_BAYS.find((b) => `column_${b.bayNumber}` === column.columnId && b.stallId === column.stallId);
+    if (!bay) throw Error("Existing manual columns need inspection; they will not be replaced");
+    for (const unit of column.units) {
+      const expected = expectedUnits.get(unit.unitId);
+      if (!expected || !identical(expected, unit)) throw Error("Existing manual chest coordinates need inspection");
+    }
+  }
+}
+var organizedCache;
+function organizedBankSetupReady(state2) {
+  const placement = JSON.stringify(state2), raw = world4.getDynamicProperty(KEY2), columns = world4.getDynamicProperty("economy:column_setup");
+  const paged = typeof columns === "string" && columns.includes('"pagedRegistry":1');
+  if (!paged && organizedCache?.placement === placement && organizedCache.journal === raw && organizedCache.columns === columns) return organizedCache.ready;
+  let ready = false;
+  try {
+    bound(state2);
+    const journal2 = readJournal(state2), registry = readColumnSetup(state2);
+    expectedRegistry(state2, registry);
+    ready = journal2?.phase === "STORAGE_READY" && registry.phase === "READY" && registry.columns.length === BANK_SETUP_BAYS.length;
+  } catch {
+  }
+  organizedCache = { placement, journal: raw, columns, ready };
+  return ready;
+}
+
+// source/server-addons/economy/src/runtime/storefronts.ts
+import { world as world5 } from "@minecraft/server";
+
+// source/server-addons/economy/src/runtime/storefront_layout.ts
+var STOREFRONT_OFFSETS = [{ "slotId": "left_01", "x": 4, "y": 1, "z": 16, "facing": "east" }, { "slotId": "left_02", "x": 4, "y": 1, "z": 17, "facing": "east" }, { "slotId": "left_03", "x": 4, "y": 1, "z": 18, "facing": "east" }, { "slotId": "left_04", "x": 4, "y": 1, "z": 19, "facing": "east" }, { "slotId": "left_05", "x": 4, "y": 1, "z": 20, "facing": "east" }, { "slotId": "left_06", "x": 4, "y": 1, "z": 21, "facing": "east" }, { "slotId": "left_07", "x": 4, "y": 1, "z": 22, "facing": "east" }, { "slotId": "left_08", "x": 4, "y": 1, "z": 23, "facing": "east" }, { "slotId": "left_09", "x": 4, "y": 1, "z": 24, "facing": "east" }, { "slotId": "left_10", "x": 4, "y": 1, "z": 25, "facing": "east" }, { "slotId": "right_01", "x": 30, "y": 1, "z": 16, "facing": "west" }, { "slotId": "right_02", "x": 30, "y": 1, "z": 17, "facing": "west" }, { "slotId": "right_03", "x": 30, "y": 1, "z": 18, "facing": "west" }, { "slotId": "right_04", "x": 30, "y": 1, "z": 19, "facing": "west" }, { "slotId": "right_05", "x": 30, "y": 1, "z": 20, "facing": "west" }, { "slotId": "right_06", "x": 30, "y": 1, "z": 21, "facing": "west" }, { "slotId": "right_07", "x": 30, "y": 1, "z": 22, "facing": "west" }, { "slotId": "right_08", "x": 30, "y": 1, "z": 23, "facing": "west" }, { "slotId": "right_09", "x": 30, "y": 1, "z": 24, "facing": "west" }, { "slotId": "right_10", "x": 30, "y": 1, "z": 25, "facing": "west" }, { "slotId": "island_a_west_01", "x": 10, "y": 1, "z": 18, "facing": "west" }, { "slotId": "island_a_west_02", "x": 10, "y": 1, "z": 19, "facing": "west" }, { "slotId": "island_a_west_03", "x": 10, "y": 1, "z": 20, "facing": "west" }, { "slotId": "island_a_west_04", "x": 10, "y": 1, "z": 21, "facing": "west" }, { "slotId": "island_a_west_05", "x": 10, "y": 1, "z": 22, "facing": "west" }, { "slotId": "island_a_east_01", "x": 11, "y": 1, "z": 18, "facing": "east" }, { "slotId": "island_a_east_02", "x": 11, "y": 1, "z": 19, "facing": "east" }, { "slotId": "island_a_east_03", "x": 11, "y": 1, "z": 20, "facing": "east" }, { "slotId": "island_a_east_04", "x": 11, "y": 1, "z": 21, "facing": "east" }, { "slotId": "island_a_east_05", "x": 11, "y": 1, "z": 22, "facing": "east" }, { "slotId": "island_b_west_01", "x": 23, "y": 1, "z": 18, "facing": "west" }, { "slotId": "island_b_west_02", "x": 23, "y": 1, "z": 19, "facing": "west" }, { "slotId": "island_b_west_03", "x": 23, "y": 1, "z": 20, "facing": "west" }, { "slotId": "island_b_west_04", "x": 23, "y": 1, "z": 21, "facing": "west" }, { "slotId": "island_b_west_05", "x": 23, "y": 1, "z": 22, "facing": "west" }, { "slotId": "island_b_east_01", "x": 24, "y": 1, "z": 18, "facing": "east" }, { "slotId": "island_b_east_02", "x": 24, "y": 1, "z": 19, "facing": "east" }, { "slotId": "island_b_east_03", "x": 24, "y": 1, "z": 20, "facing": "east" }, { "slotId": "island_b_east_04", "x": 24, "y": 1, "z": 21, "facing": "east" }, { "slotId": "island_b_east_05", "x": 24, "y": 1, "z": 22, "facing": "east" }];
+
+// source/server-addons/economy/src/runtime/storefronts.ts
+var KEY3 = "economy:storefront_registry";
+var coord2 = (p) => `${p.x},${p.y},${p.z}`;
+var stamp = (bank) => computeChecksum3(JSON.stringify([bank.dimension, bank.origin, bank.structureHash]));
+function storefrontSlots(bank) {
+  return STOREFRONT_OFFSETS.map((offset) => {
+    const { slotId, facing } = offset, x = bank.origin.x + offset.x, y = bank.origin.y + offset.y, z = bank.origin.z + offset.z;
+    return { slotId, counter: { x, y, z }, shelf: { x, y: y + 1, z }, approach: { x: x + (facing === "east" ? 1 : -1), y, z }, facing };
+  });
+}
+function bankBound(bank) {
+  if (bank.dimension !== "minecraft:overworld" || bank.structureHash !== BANK_SETUP_TEMPLATE_SHA256 || ![bank.origin.x, bank.origin.y, bank.origin.z].every(Number.isSafeInteger)) throw Error("Storefronts require the current registered bank");
+}
+function read(bank) {
+  bankBound(bank);
+  const raw = world5.getDynamicProperty(KEY3);
+  if (raw === void 0) return { version: 1, bankSignature: stamp(bank), revision: 1, bindings: [] };
+  if (typeof raw !== "string") throw Error("Invalid storefront registry");
+  const value = JSON.parse(raw);
+  if (value.version !== 1 || value.bankSignature !== stamp(bank) || !Number.isSafeInteger(value.revision) || value.revision < 1 || !Array.isArray(value.bindings) || value.bindings.length > BANK_SETUP_BAYS.length) throw Error("Storefront registry belongs to another bank or is corrupt");
+  const bays = /* @__PURE__ */ new Set(), slots = /* @__PURE__ */ new Set(), approved = storefrontSlots(bank);
+  for (const row of value.bindings) {
+    const bay = BANK_SETUP_BAYS.find((b) => b.bayNumber === row.bayNumber);
+    if (!bay || bay.stallId !== row.stallId || row.columnId !== `column_${row.bayNumber}` || !approved.some((s) => s.slotId === row.slotId) || bays.has(row.bayNumber) || slots.has(row.slotId) || !Number.isSafeInteger(row.revision) || row.revision < 1 || typeof row.linkedBy !== "string" || !row.linkedBy || !Number.isSafeInteger(row.linkedAt) || row.linkedAt < 0) throw Error("Invalid, duplicate or stale storefront binding");
+    bays.add(row.bayNumber);
+    slots.add(row.slotId);
+  }
+  return value;
+}
+function storefrontBindings(bank) {
+  return read(bank).bindings.map((row) => ({ ...row }));
+}
+function storefrontRevision(bank) {
+  return read(bank).revision;
+}
+function inspectStorefrontSlot(bank, slotId, placed) {
+  bankBound(bank);
+  const slot = storefrontSlots(bank).find((s) => s.slotId === slotId);
+  if (!slot) throw Error("Choose a reviewed storefront position");
+  const dimension = world5.getDimension(bank.dimension), counter = dimension.getBlock(slot.counter), shelf = dimension.getBlock(slot.shelf);
+  for (const p of [slot.counter, slot.shelf, slot.approach]) if (p.x <= bank.bounds.min.x || p.x >= bank.bounds.max.x || p.z <= bank.bounds.min.z || p.z >= bank.bounds.max.z || p.y >= bank.origin.y + 6) throw Error("Storefront position is outside the approved downstairs area");
+  if (!counter || !shelf) throw Error("Load this storefront before setup");
+  if (placed) {
+    if (counter.typeId !== "economy:market_stall" || shelf.typeId !== "minecraft:birch_shelf") throw Error("Place economy:market_stall with a birch shelf directly above");
+    if (shelf.permutation.getState("minecraft:cardinal_direction") !== slot.facing) throw Error(`Face the birch shelf ${slot.facing}, toward the middle aisle`);
+  } else if (!counter.isAir && counter.typeId !== "economy:market_stall" || !shelf.isAir && shelf.typeId !== "minecraft:birch_shelf") throw Error("This target contains another fixture; setup does not remove it");
+  if (!dimension.getBlock({ ...slot.counter, y: slot.counter.y - 1 })?.isSolid) throw Error("Counter floor support is missing");
+  if (!dimension.getBlock({ ...slot.shelf, y: slot.shelf.y + 1 })?.isAir) throw Error("Keep the owner-label space above the shelf clear");
+  if (!dimension.getBlock(slot.approach)?.isAir || !dimension.getBlock({ ...slot.approach, y: slot.approach.y + 1 })?.isAir || !dimension.getBlock({ ...slot.approach, y: slot.approach.y - 1 })?.isSolid) throw Error("The storefront aisle must remain clear and supported");
+  return slot;
+}
+function bindStorefront(bank, input, assertAuthorized, canRelink) {
+  assertAuthorized();
+  const registry = read(bank), bay = BANK_SETUP_BAYS.find((b) => b.bayNumber === input.bayNumber);
+  if (!bay || registry.revision !== input.expectedRevision) throw Error("Storefront mapping changed; reopen the preview");
+  if (!input.operatorId || input.operatorId.length > 160 || !Number.isSafeInteger(input.now) || input.now < 0) throw Error("Invalid linking identity or time");
+  const columns = readColumnSetup(bank), column = columns.columns.find((c) => c.columnId === `column_${bay.bayNumber}` && c.stallId === bay.stallId);
+  if (columns.phase !== "READY" || column?.units.length !== 4) throw Error("Finish the numbered upstairs bay before linking its storefront");
+  inspectStorefrontSlot(bank, input.slotId, true);
+  if (registry.bindings.some((b) => b.slotId === input.slotId && b.bayNumber !== bay.bayNumber)) throw Error("This fixture already belongs to another numbered bay");
+  const previous = registry.bindings.find((b) => b.bayNumber === bay.bayNumber);
+  if (previous && previous.slotId === input.slotId) return { ...previous };
+  if (previous && !canRelink(bay.stallId)) throw Error("Return or resolve display samples before moving this storefront");
+  assertAuthorized();
+  const binding = { bayNumber: bay.bayNumber, stallId: bay.stallId, columnId: column.columnId, slotId: input.slotId, revision: (previous?.revision ?? 0) + 1, linkedBy: input.operatorId, linkedAt: input.now };
+  const next = { ...registry, revision: registry.revision + 1, bindings: [...registry.bindings.filter((b) => b.bayNumber !== bay.bayNumber), binding].sort((a, b) => a.bayNumber - b.bayNumber) };
+  const raw = JSON.stringify(next);
+  if (utf8ByteLength2(raw) > 3e4) throw Error("Storefront registry exceeds capacity");
+  world5.setDynamicProperty(KEY3, raw);
+  if (world5.getDynamicProperty(KEY3) !== raw) throw Error("Storefront link save could not be verified; inspect before retrying");
+  return { ...binding };
+}
+function boundStorefrontAt(bank, block) {
+  if (!block || block.dimension.id !== bank.dimension) return;
+  const slots = storefrontSlots(bank), slot = slots.find((s) => block.typeId === "economy:market_stall" && coord2(block.location) === coord2(s.counter) || block.typeId === "minecraft:birch_shelf" && coord2(block.location) === coord2(s.shelf));
+  if (!slot) return;
+  const binding = read(bank).bindings.find((b) => b.slotId === slot.slotId);
+  if (!binding) return;
+  try {
+    inspectStorefrontSlot(bank, slot.slotId, true);
+  } catch {
+    return;
+  }
+  return { binding: { ...binding }, slot };
+}
+function unbindStorefront(bank, expected, revision, canRelease) {
+  const registry = read(bank), current2 = registry.bindings.find((row) => row.bayNumber === expected.bayNumber);
+  if (registry.revision !== revision || !current2 || current2.slotId !== expected.slotId || current2.revision !== expected.revision || current2.linkedBy !== expected.linkedBy || current2.linkedAt !== expected.linkedAt || !canRelease()) throw Error("Storefront ownership or shelf custody changed");
+  const raw = JSON.stringify({ ...registry, revision: registry.revision + 1, bindings: registry.bindings.filter((row) => row !== current2) });
+  world5.setDynamicProperty(KEY3, raw);
+  if (world5.getDynamicProperty(KEY3) !== raw) throw Error("Storefront unlink could not be verified");
+}
+function storefrontLabel(slotId) {
+  const index3 = STOREFRONT_OFFSETS.findIndex((slot) => slot.slotId === slotId);
+  if (index3 < 0) throw Error("Unknown storefront position");
+  return `Stall ${index3 + 1} \xB7 ${["Left wall", "Right wall", "Island A", "Island B"][Math.floor(index3 / 10)]}`;
+}
+
+// source/server-addons/economy/src/runtime/bank_protection_bridge.ts
+var ALLOWED_BANK_BOARD_IDS = [
+  "economy:market_board",
+  "economy:wealth_board",
+  "economy:job_board",
+  "economy:lottery_terminal",
+  "minecraft:cartography_table",
+  "minecraft:lectern",
+  "minecraft:frame",
+  "minecraft:glow_frame",
+  "minecraft:birch_shelf"
+];
+var acknowledgements = /* @__PURE__ */ new Map();
+var installed = false;
+function bankZoneId(state2) {
+  return computeChecksum3(JSON.stringify([state2.dimension, state2.origin, state2.bounds]));
+}
+function normalizeBankFixtures(state2, layout) {
+  if (!layout) return void 0;
+  const stalls = [];
+  const seenStalls = /* @__PURE__ */ new Set();
+  let placedCounters;
+  let linkedShelves = [];
+  try {
+    if (organizedBankSetupReady(state2)) {
+      const bindings = storefrontBindings(state2), slots = storefrontSlots(state2);
+      const relative = (p) => ({ x: p.x - state2.origin.x, y: p.y - state2.origin.y, z: p.z - state2.origin.z });
+      placedCounters = bindings.map((b) => ({ ...relative(slots.find((s) => s.slotId === b.slotId).counter), blockType: "economy:market_stall" }));
+      linkedShelves = bindings.map((b) => ({ ...relative(slots.find((s) => s.slotId === b.slotId).shelf), typeId: "minecraft:birch_shelf" }));
+    }
+  } catch {
+    return void 0;
+  }
+  for (const s of placedCounters ?? layout.shulkers ?? []) {
+    if (!Number.isSafeInteger(s.x) || !Number.isSafeInteger(s.y) || !Number.isSafeInteger(s.z)) return void 0;
+    const ax = state2.origin.x + s.x;
+    const ay = state2.origin.y + s.y;
+    const az = state2.origin.z + s.z;
+    if (ax < state2.bounds.min.x || ax > state2.bounds.max.x || ay < state2.bounds.min.y || ay > state2.bounds.max.y || az < state2.bounds.min.z || az > state2.bounds.max.z) {
+      return void 0;
+    }
+    const typeId = s.blockType ?? (layout.layoutVersion === 2 ? "economy:market_stall" : "minecraft:yellow_shulker_box");
+    if (layout.layoutVersion === 2) {
+      if (typeId !== "economy:market_stall") return void 0;
+    } else {
+      if (typeof typeId !== "string" || !typeId.includes("shulker_box")) return void 0;
+    }
+    const key4 = `${s.x},${s.y},${s.z}`;
+    if (seenStalls.has(key4)) return void 0;
+    seenStalls.add(key4);
+    stalls.push({ x: s.x, y: s.y, z: s.z, typeId });
+  }
+  if (stalls.length > 40) return void 0;
+  const boards = [];
+  const seenBoards = /* @__PURE__ */ new Set();
+  for (const t of [...layout.terminals ?? [], ...linkedShelves]) {
+    if (!ALLOWED_BANK_BOARD_IDS.includes(t.typeId)) continue;
+    if (!Number.isSafeInteger(t.x) || !Number.isSafeInteger(t.y) || !Number.isSafeInteger(t.z)) return void 0;
+    const ax = state2.origin.x + t.x;
+    const ay = state2.origin.y + t.y;
+    const az = state2.origin.z + t.z;
+    if (ax < state2.bounds.min.x || ax > state2.bounds.max.x || ay < state2.bounds.min.y || ay > state2.bounds.max.y || az < state2.bounds.min.z || az > state2.bounds.max.z) {
+      return void 0;
+    }
+    const key4 = `${t.x},${t.y},${t.z}`;
+    if (seenBoards.has(key4)) return void 0;
+    seenBoards.add(key4);
+    boards.push({ x: t.x, y: t.y, z: t.z, typeId: t.typeId });
+  }
+  if (boards.length > 160) return void 0;
+  stalls.sort((a, b) => a.x - b.x || a.y - b.y || a.z - b.z);
+  boards.sort((a, b) => a.x - b.x || a.y - b.y || a.z - b.z);
+  const fixtures = { stalls, boards };
+  const fixtureHash = computeChecksum3(JSON.stringify(fixtures));
+  return { fixtures, fixtureHash };
+}
+function installBankProtectionBridge() {
+  if (installed) return;
+  installed = true;
+  system3.afterEvents.scriptEventReceive.subscribe((event) => {
+    if (event.id !== "economy:bank_protection_ack" || event.sourceType !== ScriptEventSource.Server || event.sourceEntity || event.sourceBlock) return;
+    try {
+      const data = JSON.parse(event.message);
+      if (data.version !== 1 || !["landclaim", "grave"].includes(data.addon) || typeof data.zoneId !== "string" || typeof data.ready !== "boolean") return;
+      const record = acknowledgements.get(data.zoneId);
+      if (!record) return;
+      if (!data.ready) {
+        if (data.addon === "landclaim") {
+          delete record.landclaim;
+          delete record.landclaimFixtureHash;
+        } else {
+          delete record.grave;
+        }
+        return;
+      }
+      if (data.addon === "grave") {
+        record.grave = Date.now();
+        return;
+      }
+      if (data.addon === "landclaim") {
+        if (record.invalidLayout) return;
+        if (record.expectedFixtureHash) {
+          if (typeof data.fixtureHash !== "string" || !data.fixtureHash || data.fixtureHash !== record.expectedFixtureHash) {
+            return;
+          }
+          record.landclaimFixtureHash = data.fixtureHash;
+          record.landclaim = Date.now();
+          return;
+        }
+        if (typeof data.fixtureHash === "string" && data.fixtureHash) {
+          record.landclaimFixtureHash = data.fixtureHash;
+        }
+        record.landclaim = Date.now();
+      }
+    } catch (_) {
+    }
+  });
+}
+function requestBankProtection(state2, createClaim = false, layout) {
+  installBankProtectionBridge();
+  const zoneId = bankZoneId(state2);
+  let record = acknowledgements.get(zoneId);
+  if (!record) {
+    record = {};
+    acknowledgements.set(zoneId, record);
+  }
+  const payload = {
+    version: 1,
+    zoneId,
+    dimension: state2.dimension,
+    bounds: state2.bounds,
+    origin: state2.origin,
+    createClaim
+  };
+  if (layout) {
+    const normalized = normalizeBankFixtures(state2, layout);
+    if (!normalized) {
+      delete record.landclaim;
+      delete record.landclaimFixtureHash;
+      delete record.expectedFixtureHash;
+      record.invalidLayout = true;
+      return;
+    }
+    record.invalidLayout = false;
+    if (record.expectedFixtureHash !== normalized.fixtureHash) {
+      record.expectedFixtureHash = normalized.fixtureHash;
+      delete record.landclaim;
+      delete record.landclaimFixtureHash;
+    }
+    payload.fixtureHash = normalized.fixtureHash;
+    payload.fixtures = normalized.fixtures;
+  } else {
+    delete record.invalidLayout;
+  }
+  system3.sendScriptEvent("economy:bank_protection", JSON.stringify(payload));
+}
+function bankProtectionReady(state2, layout) {
+  const zoneId = bankZoneId(state2);
+  const a = acknowledgements.get(zoneId);
+  if (!a || a.invalidLayout) return false;
+  const now2 = Date.now();
+  const cutoff = now2 - 9e4;
+  if (a.grave === void 0 || a.grave <= cutoff || a.grave > now2) return false;
+  if (a.landclaim === void 0 || a.landclaim <= cutoff || a.landclaim > now2) return false;
+  if (layout) {
+    const normalized = normalizeBankFixtures(state2, layout);
+    if (!normalized) return false;
+    if (a.landclaimFixtureHash !== normalized.fixtureHash) {
+      return false;
+    }
+  } else if (a.expectedFixtureHash) {
+    if (a.landclaimFixtureHash !== a.expectedFixtureHash) return false;
+  }
+  return true;
+}
+
+// source/server-addons/economy/src/runtime/stall_placement.ts
+var KEY4 = "economy:self_serve_stalls";
+var bankKey = (bank) => JSON.stringify([bank.dimension, bank.origin, bank.structureHash]);
+function journal(bank) {
+  const raw = world6.getDynamicProperty(KEY4);
+  if (raw === void 0) return { bank: bankKey(bank), rows: [] };
+  if (typeof raw !== "string") throw Error("Storefront recovery record cannot be read");
+  const data = JSON.parse(raw), slots = storefrontSlots(bank);
+  if (data.bank !== bankKey(bank) || !Array.isArray(data.rows) || data.rows.length > slots.length || new Set(data.rows.map((r) => r.slot)).size !== data.rows.length || new Set(data.rows.map((r) => r.bay)).size !== data.rows.length || data.rows.some((r) => !slots.some((s) => s.slotId === r.slot) || !BANK_SETUP_BAYS.some((b) => b.bayNumber === r.bay) || !r.account || typeof r.account !== "string" || !Number.isSafeInteger(r.sequence) || r.sequence < 1 || !Number.isSafeInteger(r.at) || r.at < 0 || !["PLACING", "OPEN", "REMOVING"].includes(r.phase))) throw Error("Storefront recovery requires review");
+  return data;
+}
+function save(bank, note, remove = false) {
+  const record = journal(bank), old = record.rows.find((row) => row.slot === note.slot);
+  if (old && (old.account !== note.account || old.sequence !== note.sequence || old.bay !== note.bay || old.at !== note.at)) throw Error("Storefront placement changed");
+  record.rows = record.rows.filter((row) => row.slot !== note.slot);
+  if (!remove) record.rows.push(note);
+  const raw = JSON.stringify(record);
+  world6.setDynamicProperty(KEY4, raw);
+  if (world6.getDynamicProperty(KEY4) !== raw) throw Error("Storefront recovery save unverified");
+}
+function cells(bank, slot) {
+  const dim = world6.getDimension(bank.dimension), counter = dim.getBlock(slot.counter), shelf = dim.getBlock(slot.shelf);
+  if (!counter || !shelf) throw Error("Load the storefront before continuing");
+  return { dim, counter, shelf };
+}
+function clearForBuild(bank, slot) {
+  return world6.getDimension(bank.dimension).getEntities({ location: slot.counter, volume: { x: 0.999, y: 1.999, z: 0.999 } }).length === 0;
+}
+var StallPlacement = class {
+  constructor(platform, publish = (bank) => {
+    requestBankProtection(bank, false, BANK_LAYOUT);
+    platform.bank.refreshDisplays();
+  }) {
+    this.platform = platform;
+    this.publish = publish;
+  }
+  preview;
+  ownsBay(stallId) {
+    const bank = this.platform.bank.getState();
+    return !!bank && journal(bank).rows.some((row) => BANK_SETUP_BAYS.some((b) => b.bayNumber === row.bay && b.stallId === stallId));
+  }
+  ready(bank) {
+    const p = this.platform, current2 = p.bank.getState();
+    if (!p.services?.gateway.ready || p.bank.isMaintenance() || !p.engine.getBankCommission()?.commissioned || !current2 || bankKey(current2) !== bankKey(bank)) throw Error("Bank services are unavailable");
+  }
+  positions(bank, account2, options = {}) {
+    this.ready(bank);
+    const p = this.platform, services = p.services, store = services.registry(), owners = services.bindings(), own = owners.find((b) => b.accountId === account2);
+    if (!store || store.phase !== "READY") return [];
+    const ledger = p.engine.getLedger(), links = storefrontBindings(bank), notes = journal(bank).rows;
+    if (account2 && [...ledger.stalls.values()].some((s) => s.ownerAccountId === account2)) return [];
+    const bays = BANK_SETUP_BAYS.filter((b) => store.columns.some((c) => c.stallId === b.stallId) && !ledger.stalls.has(b.stallId) && !notes.some((n) => n.bay === b.bayNumber) && (own ? own.stallId === b.stallId : !owners.some((o) => o.stallId === b.stallId)));
+    const free = bays.find((b) => !links.some((row) => row.bayNumber === b.bayNumber)), result = [];
+    const now2 = Date.now(), signature3 = bankKey(bank);
+    if (options.preview && (!this.preview || this.preview.bank !== signature3 || now2 >= this.preview.expires)) {
+      this.preview = { bank: signature3, expires: now2 + 1e3, fits: /* @__PURE__ */ new Map() };
+    }
+    const fits = options.preview ? this.preview?.fits : void 0;
+    for (const slot of storefrontSlots(bank)) {
+      if (options.slotId && options.slotId !== slot.slotId) continue;
+      if (notes.some((note) => note.slot === slot.slotId)) continue;
+      const link = links.find((row) => row.slotId === slot.slotId);
+      if (!link && p.isNativeSelfServeQualified?.() !== true) continue;
+      const bay = link ? bays.find((b) => b.bayNumber === link.bayNumber) : free;
+      if (!bay) continue;
+      const key4 = slot.slotId + (link ? ":built" : ":empty");
+      let valid2 = fits?.get(key4);
+      if (valid2 === void 0) try {
+        inspectStorefrontSlot(bank, slot.slotId, !!link);
+        valid2 = true;
+        if (!link) {
+          const { counter, shelf } = cells(bank, slot);
+          valid2 = counter.isAir && shelf.isAir;
+        }
+      } catch {
+        valid2 = false;
+      }
+      fits?.set(key4, valid2);
+      if (valid2) result.push({ slot, bay: bay.bayNumber, legacy: !!link });
+    }
+    return result;
+  }
+  build(player, account2, bank, position, expectedFee, guard) {
+    guard();
+    const [current2] = this.positions(bank, account2, { slotId: position.slot.slotId });
+    if (!current2 || current2.legacy !== position.legacy) throw Error("That spot was just taken. Choose another.");
+    const { slot, bay, legacy } = current2, p = this.platform, service = p.services, at2 = Date.now(), baySpec = BANK_SETUP_BAYS.find((b) => b.bayNumber === bay);
+    const sequence = service.gateway.nextSequence("services:" + account2), balance = p.engine.getAccount(account2);
+    if (!balance || (service.binding(account2)?.marketTier ? 0 : 10) !== expectedFee || balance.coins < expectedFee) throw Error("Opening fee or available balance changed");
+    const purchase = () => service.enable(account2, "MARKET", sequence, at2, { stallId: baySpec.stallId, displayName: player.name, location: { dimension: bank.dimension, ...slot.counter } });
+    if (legacy) {
+      purchase();
+      try {
+        p.bank.refreshDisplays();
+      } catch {
+        throw Error("Your stall is open. Its display refresh is pending.");
+      }
+      return;
+    }
+    if (!clearForBuild(bank, slot)) throw Error("Step clear of the counter before building");
+    const rev = storefrontRevision(bank), note = { slot: slot.slotId, bay, at: at2, sequence, account: account2, phase: "PLACING" };
+    save(bank, note);
+    try {
+      const { counter, shelf } = cells(bank, slot);
+      if (!counter.isAir || !shelf.isAir) throw Error("Storefront cells changed");
+      counter.setType("economy:market_stall");
+      shelf.setPermutation(BlockPermutation3.resolve("minecraft:birch_shelf", { "minecraft:cardinal_direction": slot.facing }));
+      bindStorefront(bank, { bayNumber: bay, slotId: slot.slotId, expectedRevision: rev, operatorId: account2, now: at2 }, guard, () => false);
+      purchase();
+    } catch (error) {
+      this.recover(bank, note);
+      throw error;
+    }
+    try {
+      this.recover(bank, note);
+    } catch (error) {
+      console.warn("[Storefront publication] " + String(error));
+      throw Error("Your stall was purchased. Its display is awaiting recovery.");
+    }
+  }
+  reconcile(bank) {
+    this.ready(bank);
+    const ledger = this.platform.engine.getLedger();
+    const pending2 = [];
+    for (const note of journal(bank).rows) {
+      const bay = BANK_SETUP_BAYS.find((b) => b.bayNumber === note.bay);
+      if (note.phase === "OPEN" && ledger.stalls.get(bay.stallId)?.ownerAccountId === note.account) continue;
+      try {
+        this.recover(bank, note);
+      } catch (error) {
+        pending2.push(note.slot + " " + String(error));
+      }
+    }
+    if (pending2.length) throw Error(pending2.join(" / "));
+  }
+  recover(bank, note) {
+    this.ready(bank);
+    const p = this.platform, slot = storefrontSlots(bank).find((s) => s.slotId === note.slot), bay = BANK_SETUP_BAYS.find((b) => b.bayNumber === note.bay);
+    const stall = p.engine.getLedger().stalls.get(bay.stallId), links = storefrontBindings(bank);
+    const link = links.find((row) => row.slotId === note.slot || row.bayNumber === note.bay);
+    if (link && (link.slotId !== note.slot || link.bayNumber !== note.bay || link.linkedBy !== note.account || link.linkedAt !== note.at)) throw Error("Storefront mapping changed during recovery");
+    if (stall) {
+      if (stall.ownerAccountId !== note.account || !link || stall.createdAt !== note.at || note.phase === "REMOVING") throw Error("Storefront ownership changed during recovery");
+      if (note.phase === "PLACING") {
+        inspectStorefrontSlot(bank, note.slot, true);
+        this.publish(bank);
+        save(bank, { ...note, phase: "OPEN" });
+      }
+      return;
+    }
+    const { counter, shelf } = cells(bank, slot);
+    if (!counter.isAir && counter.typeId !== "economy:market_stall" || !shelf.isAir && (shelf.typeId !== "minecraft:birch_shelf" || shelf.permutation.getState("minecraft:cardinal_direction") !== slot.facing)) throw Error("Storefront fixtures changed during recovery");
+    if (note.phase === "OPEN" && !link) throw Error("Released storefront mapping needs review");
+    if (link && p.canRelinkStorefront?.(bay.stallId) !== true) throw Error("Return all display stock before removing this storefront");
+    if (note.phase !== "REMOVING") {
+      note = { ...note, phase: "REMOVING" };
+      save(bank, note);
+    }
+    if (link) unbindStorefront(bank, link, storefrontRevision(bank), () => p.canRelinkStorefront?.(bay.stallId) === true);
+    if (!shelf.isAir) shelf.setType("minecraft:air");
+    if (!counter.isAir) counter.setType("minecraft:air");
+    const after = cells(bank, slot);
+    if (!after.shelf.isAir || !after.counter.isAir) throw Error("Storefront removal unverified");
+    this.publish(bank);
+    save(bank, note, true);
+  }
+};
+
+// source/server-addons/economy/src/gameplay/stall_selection.ts
+var distance = (p, spot) => Math.hypot(p.location.x - spot.slot.counter.x - 0.5, p.location.y - spot.slot.counter.y, p.location.z - spot.slot.counter.z - 0.5);
+var StallSelection = class {
+  constructor(platform) {
+    this.platform = platform;
+    this.placement = new StallPlacement(platform);
+  }
+  active = /* @__PURE__ */ new Map();
+  interval;
+  recoveryError;
+  get recoveryPending() {
+    return !!this.recoveryError;
+  }
+  placement;
+  start(player) {
+    const p = this.platform, bank = p.bank.getState();
+    if (!bank || !p.bank.canUseTeller(player) || !p.bank.canMutate(player) || !requireBankAccess(player, p)) return;
+    const prior = this.active.get(player.id);
+    if (prior) this.end(prior);
+    try {
+      this.reconcile();
+      const account2 = p.account(player), positions = this.placement.positions(bank, account2, { preview: true });
+      if (!positions.length) {
+        player.sendMessage("No stall position is available for your account right now.");
+        return;
+      }
+      this.active.set(player.id, {
+        player,
+        account: account2,
+        bank,
+        positions,
+        fee: p.services.binding(account2)?.marketTier ? 0 : 10,
+        deadline: Date.now() + 12e4,
+        phase: "PICK",
+        nextRefresh: 0,
+        wasCrouching: player.isSneaking,
+        labels: /* @__PURE__ */ new Map()
+      });
+      player.sendMessage("Choose a glowing stall position and crouch. At a prebuilt stall, stand in front of the shelf.");
+      if (this.interval === void 0) this.interval = system4.runInterval(() => this.tick(), 4);
+    } catch (error) {
+      player.sendMessage(String(error));
+    }
+  }
+  held(id2, except) {
+    return [...this.active.values()].some((s) => s !== except && s.phase === "HELD" && s.chosen?.slot.slotId === id2);
+  }
+  reconcile() {
+    const bank = this.platform.bank.getState();
+    if (!bank || !this.platform.services?.gateway.ready || this.platform.bank.isMaintenance()) return;
+    try {
+      this.placement.reconcile(bank);
+      this.recoveryError = void 0;
+    } catch (error) {
+      const message = String(error);
+      if (message !== this.recoveryError) console.warn("[STORE_FRONT_RECOVERY] " + message);
+      this.recoveryError = message;
+    }
+  }
+  available(bank) {
+    try {
+      return this.placement.positions(bank, void 0, { preview: true }).filter((s) => !this.held(s.slot.slotId)).length;
+    } catch {
+      return 0;
+    }
+  }
+  end(s, message) {
+    for (const shape of s.labels.values()) try {
+      shape.remove();
+    } catch {
+    }
+    s.labels.clear();
+    for (const [id2, session] of this.active) if (session === s) this.active.delete(id2);
+    if (!this.active.size && this.interval !== void 0) {
+      system4.clearRun(this.interval);
+      this.interval = void 0;
+    }
+    if (message && s.player.isValid) s.player.sendMessage(message);
+  }
+  valid(s, now2) {
+    const p = s.player, b = s.bank, l = p.isValid ? p.location : void 0;
+    return !!l && now2 < s.deadline && p.dimension.id === b.dimension && l.x >= b.bounds.min.x && l.x <= b.bounds.max.x && l.z >= b.origin.z + 14 && l.z <= b.bounds.max.z && l.y >= b.origin.y && l.y < b.origin.y + 6 && this.platform.account(p) === s.account;
+  }
+  labels(s, open) {
+    const nearest = open.filter((pos) => distance(s.player, pos) <= 12).sort((a, b) => distance(s.player, a) - distance(s.player, b)).slice(0, 12);
+    const keep = new Set(nearest.map((row) => row.slot.slotId));
+    for (const [id2, shape] of s.labels) if (!keep.has(id2)) {
+      shape.remove();
+      s.labels.delete(id2);
+    }
+    for (const pos of nearest) {
+      const id2 = pos.slot.slotId, c = pos.slot.counter, dim = s.player.dimension;
+      const text = storefrontLabel(id2).replace(" \xB7 ", "\n") + (s.phase === "HELD" ? "\nStep off to build" : "");
+      let shape = s.labels.get(id2);
+      if (!shape) {
+        shape = new TextPrimitive({ dimension: dim, x: c.x + 0.5, y: c.y + 2, z: c.z + 0.5 }, text);
+        shape.defaultVisibleToAll = false;
+        shape.visibleTo = [s.player];
+        shape.scale = 0.55;
+        shape.depthTest = true;
+        world7.primitiveShapesManager.addText(shape, dim);
+        s.labels.set(id2, shape);
+      } else if (shape.text !== text) shape.setText(text);
+    }
+  }
+  async review(s, spot) {
+    const player = s.player;
+    s.phase = "REVIEW";
+    try {
+      const balance = this.platform.engine.getAccount(s.account)?.coins ?? 0;
+      const choice = await showMenu(player, {
+        area: "Market",
+        screen: "Open your stall here?",
+        body: [storefrontLabel(spot.slot.slotId), `Fee: ${s.fee} coins \xB7 Balance after: ${balance - s.fee} coins`],
+        buttons: [{ id: "open", label: s.fee ? `Open stall for ${s.fee} coins` : "Reopen stall for free", role: "primary" }, { id: "again", label: "Pick another" }, { id: "cancel", label: "Cancel" }],
+        exit: "none"
+      });
+      if (![...this.active.values()].includes(s)) return;
+      if (!this.valid(s, Date.now()) || choice.kind !== "selected" || choice.id === "cancel") {
+        this.end(s, "Stall selection cancelled.");
+        return;
+      }
+      if (choice.id === "again") {
+        s.phase = "PICK";
+        s.wasCrouching = player.isSneaking;
+        return;
+      }
+      if (choice.id !== "open" || this.held(spot.slot.slotId, s) || distance(player, spot) > 4) {
+        this.end(s, "This position is no longer available.");
+        return;
+      }
+      s.chosen = spot;
+      s.phase = "HELD";
+      s.deadline = Date.now() + 3e4;
+      s.nextRefresh = 0;
+    } catch (error) {
+      this.end(s, String(error));
+    }
+  }
+  tick() {
+    const now2 = Date.now();
+    for (const s of this.active.values()) try {
+      if (!this.valid(s, now2)) {
+        this.end(s, "Stall selection ended.");
+        continue;
+      }
+      if (s.phase === "REVIEW") continue;
+      const p = s.player;
+      if (s.phase === "HELD" && s.chosen) {
+        const spot = s.chosen;
+        if (distance(p, spot) > 5) {
+          this.end(s, "You left the chosen position.");
+          continue;
+        }
+        if (spot.legacy || clearForBuild(s.bank, spot.slot)) {
+          this.placement.build(p, s.account, s.bank, spot, s.fee, () => {
+            if (!this.valid(s, Date.now()) || !this.platform.bank.canMutate(p) || !requireBankAccess(p, this.platform)) throw Error("Bank access changed.");
+          });
+          this.end(s, `${storefrontLabel(spot.slot.slotId)} is open. Use the shelf to list items.`);
+          try {
+            p.playSound("random.levelup");
+            p.spawnParticle("minecraft:totem_particle", spot.slot.approach);
+          } catch {
+          }
+          continue;
+        }
+      }
+      if (now2 >= s.nextRefresh) {
+        s.nextRefresh = now2 + 1e3;
+        if (s.phase === "PICK") s.positions = this.placement.positions(s.bank, s.account, { preview: true }).filter((pos) => !this.held(pos.slot.slotId, s));
+        const open = s.chosen ? [s.chosen] : s.positions;
+        for (const pos of open) {
+          const c = pos.legacy ? pos.slot.approach : pos.slot.counter;
+          try {
+            p.spawnParticle("minecraft:basic_flame_particle", { x: c.x + 0.5, y: c.y + 0.2, z: c.z + 0.5 });
+          } catch {
+          }
+        }
+        this.labels(s, open);
+        const seconds = Math.ceil((s.deadline - now2) / 1e3), clock = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+        writeHudOnce(p, `${s.chosen ? "Step off to build" : "Stand on a glowing spot and crouch"} \xB7 ${clock} left`, { priority: "direction", ticks: 22 });
+      }
+      if (s.phase === "PICK" && p.isSneaking && !s.wasCrouching) {
+        const spot = s.positions.find((pos) => {
+          const c = pos.legacy ? pos.slot.approach : pos.slot.counter;
+          return Math.floor(p.location.x) === c.x && Math.floor(p.location.y) === c.y && Math.floor(p.location.z) === c.z;
+        });
+        if (spot && !this.held(spot.slot.slotId, s)) void this.review(s, spot);
+      }
+      s.wasCrouching = p.isSneaking;
+    } catch (error) {
+      this.end(s, String(error));
+    }
+  }
+};
+
+// source/server-addons/economy/src/runtime/competitive_qualification.ts
+var COMPETITIVE_NATIVE_PROOF_SHA256 = "76b6829423387ad45b58d29b854f211a0a4952a554bf754aa4680f3cb3907369";
+function isNativeSelfServeQualified() {
+  return false;
+}
+function isNativeArenaHeightMoveQualified() {
+  return false;
+}
+function isNativeShelfDisplayQualified() {
+  return false;
+}
+function isNativeCatalogQualified() {
+  return false;
+}
+function isNativeHuntingCacheQualified() {
+  return false;
+}
+function isNativeStaffReserveQualified() {
+  return false;
+}
+function isNativePracticeQualified() {
+  return false;
+}
+function isNativeCompetitivePolicyQualified() {
+  return false;
+}
+
+// source/server-addons/economy/src/core/listing_policy.ts
+function listingBlockReason(typeId) {
+  const id2 = typeId.trim().toLowerCase();
+  if (id2.startsWith("effect99:")) return "Gravestones and grave keys can\u2019t be sold.";
+  if (id2.startsWith("ba:")) return "The Advancements book can\u2019t be sold.";
+  if (id2.startsWith("economy:")) return "Server Cards, compasses and other server items can\u2019t be sold.";
+  return void 0;
+}
+
+// source/server-addons/economy/src/core/inventory_capacity.ts
+function canFitCheckout(slots, deliveries, port2) {
+  if (slots.length < 1 || slots.length > 256 || deliveries.length < 1 || deliveries.length > 96) return false;
+  try {
+    const valid2 = (count2, max) => Number.isSafeInteger(max) && max >= 1 && max <= 255 && Number.isSafeInteger(count2) && count2 >= 1 && count2 <= max;
+    const virtual = slots.map((item2) => {
+      if (item2 === void 0) return void 0;
+      const count2 = port2.amount(item2), max = port2.maximum(item2);
+      if (!valid2(count2, max)) throw Error("Invalid inventory stack");
+      return { item: item2, count: count2, max };
+    });
+    for (const item2 of deliveries) {
+      const max = port2.maximum(item2);
+      let remaining = port2.amount(item2);
+      if (!valid2(remaining, max)) return false;
+      for (const slot of virtual) {
+        if (!slot || slot.max !== max || slot.count >= max || !port2.stackable(slot.item, item2)) continue;
+        const moved = Math.min(remaining, max - slot.count);
+        slot.count += moved;
+        remaining -= moved;
+        if (!remaining) break;
+      }
+      if (remaining) {
+        const empty = virtual.findIndex((slot) => slot === void 0);
+        if (empty < 0) return false;
+        virtual[empty] = { item: item2, count: remaining, max };
+      }
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// source/server-addons/economy/src/runtime/inventory.ts
+import {
+  world as world8,
+  system as system5,
+  ItemStack as ItemStack3
+} from "@minecraft/server";
+function isOrdinaryDiamond(item2) {
+  if (!item2 || item2.typeId !== "minecraft:diamond" || item2.nameTag !== void 0 && item2.nameTag !== "") return false;
+  if (item2.getLore()?.length || item2.getDynamicPropertyIds()?.length) return false;
+  const enchant = item2.getComponent("enchantable");
+  if (enchant && typeof enchant.getEnchantments === "function" && enchant.getEnchantments()?.length) return false;
+  const durability = item2.getComponent("durability");
+  return !durability || typeof durability.damage !== "number" || durability.damage <= 0;
+}
+var MinecraftInventory = class {
+  activeBindings = /* @__PURE__ */ new Map();
+  getPlayer(holderId) {
+    if (!holderId || typeof holderId !== "string") {
+      throw new Error("Invalid holderId: account ID must be a non-empty string");
+    }
+    const matching = [];
+    for (const p of world8.getAllPlayers()) {
+      if (p.getDynamicProperty("bedrock_econ:account_id") === holderId) {
+        matching.push(p);
+      }
+    }
+    if (matching.length === 0) {
+      throw new Error(`Player with account ID ${holderId} not found`);
+    }
+    if (matching.length > 1) {
+      throw new Error(`Duplicate players found for account ID ${holderId}`);
+    }
+    const player = matching[0];
+    const worldPlayerId = world8.getDynamicProperty(`bedrock_econ:account_binding:${holderId}`);
+    if (typeof worldPlayerId === "string" && worldPlayerId !== player.id) {
+      throw new Error(`Conflicting world reverse binding for account ${holderId}`);
+    }
+    const worldAccountId = world8.getDynamicProperty(`bedrock_econ:player_binding:${player.id}`);
+    if (typeof worldAccountId === "string" && worldAccountId !== holderId) {
+      throw new Error(`Conflicting world reverse binding for player ${player.id}`);
+    }
+    return player;
+  }
+  isOrdinaryDiamond(item2) {
+    return isOrdinaryDiamond(item2);
+  }
+  selectStack(holderId, slot) {
+    const player = this.getPlayer(holderId);
+    const inv = player.getComponent("inventory");
+    if (!inv || !inv.container) throw new Error("Player inventory container unavailable");
+    if (slot < 0 || slot >= inv.container.size) {
+      throw new Error(`Invalid slot index ${slot}`);
+    }
+    const item2 = inv.container.getItem(slot);
+    if (!item2) throw new Error(`No item at slot ${slot}`);
+    const handle = item2.clone();
+    this.activeBindings.set(holderId, [{
+      slot,
+      tick: system5.currentTick,
+      handle
+    }]);
+    return handle;
+  }
+  selectStacks(holderId, slots) {
+    this.activeBindings.delete(holderId);
+    if (!Array.isArray(slots) || slots.length < 1 || slots.length > 6 || new Set(slots).size !== slots.length) throw Error("Choose one to six distinct inventory slots");
+    const container2 = this.getPlayer(holderId).getComponent("minecraft:inventory")?.container;
+    if (!container2) throw Error("Player inventory container unavailable");
+    const bindings = slots.map((slot) => {
+      if (!Number.isSafeInteger(slot) || slot < 0 || slot >= container2.size) throw Error("Invalid component slot");
+      const item2 = container2.getItem(slot);
+      if (!item2) throw Error("A component slot is empty");
+      return { slot, tick: system5.currentTick, handle: item2.clone() };
+    });
+    this.activeBindings.set(holderId, bindings);
+    return bindings.map((b) => b.handle);
+  }
+  /** Bind an exact stackable variant across inventory slots for one synchronous
+   * listing transaction. Each removal revalidates every remaining native slot. */
+  selectStockGroup(holderId, slots) {
+    this.activeBindings.delete(holderId);
+    if (!Array.isArray(slots) || !slots.length || slots.length > 36 || new Set(slots).size !== slots.length) throw Error("Choose distinct inventory stock slots");
+    const container2 = this.getPlayer(holderId).getComponent("minecraft:inventory")?.container;
+    if (!container2) throw Error("Inventory is unavailable");
+    const group = slots.map((slot) => {
+      if (!Number.isSafeInteger(slot) || slot < 0 || slot >= container2.size) throw Error("Invalid stock slot");
+      const item2 = container2.getItem(slot);
+      if (!item2 || !this.isSupportedItem(item2).supported) throw Error("Selected stock changed");
+      return { slot, expected: item2.clone() };
+    });
+    const first = group[0].expected, unit = first.clone();
+    unit.amount = 1;
+    const identity2 = displaySampleIdentity(unit);
+    for (const entry of group) {
+      const other = entry.expected.clone();
+      other.amount = 1;
+      if (displaySampleIdentity(other) !== identity2 || group.length > 1 && !first.isStackableWith(entry.expected)) throw Error("Group only truly equivalent native stackable items");
+    }
+    const handle = first.clone();
+    handle.amount = 1;
+    this.activeBindings.set(holderId, [{ slot: slots[0], tick: system5.currentTick, handle, group }]);
+    return handle;
+  }
+  stockBinding(item2) {
+    for (const bindings of this.activeBindings.values()) {
+      const binding = bindings.find((binding2) => binding2.handle === item2 && binding2.group);
+      if (binding) return binding;
+    }
+    return;
+  }
+  selectionEvidence(item2) {
+    const binding = this.stockBinding(item2);
+    if (!binding?.group) return;
+    return { identity: this.describeExactItem(item2).identity, slots: binding.group.map((entry) => ({ slot: entry.slot, count: entry.expected.amount })) };
+  }
+  verifyStockGroup(holderId, binding) {
+    if (binding.tick !== system5.currentTick) throw Error("Stock selection expired");
+    const container2 = this.getPlayer(holderId).getComponent("minecraft:inventory")?.container;
+    if (!container2) throw Error("Inventory unavailable");
+    for (const entry of binding.group ?? []) {
+      const current2 = container2.getItem(entry.slot);
+      if (!current2 || displaySampleIdentity(current2) !== displaySampleIdentity(entry.expected)) throw Error("Exact inventory stock changed");
+    }
+  }
+  removeStockGroup(holderId, binding, count2) {
+    this.verifyStockGroup(holderId, binding);
+    const group = binding.group, total2 = group.reduce((sum, entry) => sum + entry.expected.amount, 0);
+    if (!Number.isSafeInteger(count2) || count2 < 1 || count2 > binding.handle.maxAmount || count2 > total2) return { success: false, errorReason: "INVALID_STOCK_QUANTITY" };
+    const container2 = this.getPlayer(holderId).getComponent("minecraft:inventory").container, result = binding.handle.clone();
+    result.amount = count2;
+    let remaining = count2;
+    for (const entry of group) {
+      if (!remaining) break;
+      const take = Math.min(entry.expected.amount, remaining), left = entry.expected.amount - take;
+      if (left) {
+        const next = entry.expected.clone();
+        next.amount = left;
+        container2.setItem(entry.slot, next);
+        const actual = container2.getItem(entry.slot);
+        if (!actual || displaySampleIdentity(actual) !== displaySampleIdentity(next)) throw Error("Stock source write is uncertain");
+        entry.expected = next;
+      } else {
+        container2.setItem(entry.slot, void 0);
+        if (container2.getItem(entry.slot) !== void 0) throw Error("Stock source removal is uncertain");
+        entry.expected = entry.expected.clone();
+        entry.expected.amount = 1;
+      }
+      remaining -= take;
+      if (!left) entry.slot = -1;
+    }
+    binding.group = group.filter((entry) => entry.slot >= 0);
+    if (!binding.group.length) this.activeBindings.delete(holderId);
+    return { success: true, item: result };
+  }
+  describeExactItem(item2) {
+    const unit = item2.clone();
+    unit.amount = 1;
+    const binding = this.stockBinding(item2);
+    return { identity: displaySampleIdentity(unit), count: binding?.group?.reduce((sum, entry) => sum + entry.expected.amount, 0) ?? item2.amount, nativeMaxStack: item2.maxAmount };
+  }
+  isSupportedItem(item2) {
+    if (!item2 || item2.typeId === "minecraft:air") {
+      return { supported: false, reason: "Air or empty item is not supported" };
+    }
+    if (item2.typeId.includes("shulker_box") || item2.typeId.includes("bundle")) {
+      return { supported: false, reason: "Nested containers (all shulker boxes and bundles, including empty ones) are not qualified for listing" };
+    }
+    return { supported: true };
+  }
+  createPreview(item2) {
+    const durability = item2.getComponent("durability");
+    const enchantable = item2.getComponent("enchantable");
+    let enchants;
+    if (enchantable && typeof enchantable.getEnchantments === "function") {
+      enchants = enchantable.getEnchantments().map((e) => {
+        const typeId = e?.type?.id ?? "unknown";
+        return `${typeId}:${e.level}`;
+      });
+    }
+    const potion = item2.getComponent("minecraft:potion");
+    return {
+      ...potion ? { potion: { effectId: potion.potionEffectType.id, deliveryId: potion.potionDeliveryType.id, durationTicks: potion.potionEffectType.durationTicks } } : {},
+      typeId: item2.typeId,
+      nameTag: item2.nameTag,
+      amount: item2.amount,
+      damage: durability ? durability.damage : void 0,
+      enchantmentsSummary: enchants,
+      lore: item2.getLore()
+    };
+  }
+  deliveryTarget(holderId) {
+    const player = this.getPlayer(holderId), container2 = player.getComponent("minecraft:inventory")?.container;
+    if (!player.isValid || !container2) throw Error("Authenticated recipient inventory is unavailable");
+    return { container: container2, playerId: player.id };
+  }
+  canReceiveItems(holderId, items) {
+    try {
+      const container2 = this.getPlayer(holderId).getComponent("minecraft:inventory")?.container;
+      if (!container2) return false;
+      return canFitCheckout(Array.from({ length: container2.size }, (_, slot) => container2.getItem(slot)), items, { amount: (item2) => item2.amount, maximum: (item2) => item2.maxAmount, stackable: (left, right) => left.isStackableWith(right) });
+    } catch {
+      return false;
+    }
+  }
+  getAvailableCapacity(holderId, itemTemplate, requestedCount) {
+    const player = this.getPlayer(holderId);
+    const inv = player.getComponent("inventory");
+    if (!inv || !inv.container) return 0;
+    const maxStack = itemTemplate.maxAmount || 64;
+    let space = 0;
+    for (let i = 0; i < inv.container.size; i++) {
+      const item2 = inv.container.getItem(i);
+      if (!item2) {
+        space += maxStack;
+      } else if (item2.isStackableWith(itemTemplate)) {
+        space += Math.max(0, maxStack - item2.amount);
+      }
+      if (space >= requestedCount) return requestedCount;
+    }
+    return space;
+  }
+  getDiamondCapacity(holderId) {
+    const player = this.getPlayer(holderId);
+    const inv = player.getComponent("inventory");
+    if (!inv || !inv.container) return 0;
+    let space = 0;
+    for (let i = 0; i < inv.container.size; i++) {
+      const item2 = inv.container.getItem(i);
+      if (!item2) {
+        space += 64;
+      } else if (this.isOrdinaryDiamond(item2)) {
+        space += Math.max(0, 64 - item2.amount);
+      }
+    }
+    return space;
+  }
+  countDiamonds(holderId) {
+    const player = this.getPlayer(holderId);
+    const inv = player.getComponent("inventory");
+    if (!inv || !inv.container) return 0;
+    let count2 = 0;
+    for (let i = 0; i < inv.container.size; i++) {
+      const item2 = inv.container.getItem(i);
+      if (item2 && this.isOrdinaryDiamond(item2)) {
+        count2 += item2.amount;
+      }
+    }
+    return count2;
+  }
+  removeDiamonds(holderId, count2) {
+    if (count2 <= 0) return { success: true, removedCount: 0 };
+    const player = this.getPlayer(holderId);
+    const inv = player.getComponent("inventory");
+    if (!inv || !inv.container) return { success: false, removedCount: 0 };
+    if (this.countDiamonds(holderId) < count2) {
+      return { success: false, removedCount: 0 };
+    }
+    let remaining = count2;
+    for (let i = 0; i < inv.container.size && remaining > 0; i++) {
+      const item2 = inv.container.getItem(i);
+      if (item2 && this.isOrdinaryDiamond(item2)) {
+        if (item2.amount <= remaining) {
+          remaining -= item2.amount;
+          inv.container.setItem(i, void 0);
+        } else {
+          item2.amount -= remaining;
+          inv.container.setItem(i, item2);
+          remaining = 0;
+        }
+      }
+    }
+    return { success: remaining === 0, removedCount: count2 - remaining };
+  }
+  addDiamonds(holderId, count2) {
+    if (count2 <= 0) return { success: true, addedCount: 0 };
+    if (this.getDiamondCapacity(holderId) < count2) {
+      return { success: false, addedCount: 0 };
+    }
+    const player = this.getPlayer(holderId);
+    const inv = player.getComponent("inventory");
+    if (!inv || !inv.container) return { success: false, addedCount: 0 };
+    let remaining = count2;
+    while (remaining > 0) {
+      const chunk = Math.min(remaining, 64);
+      const stack = new ItemStack3("minecraft:diamond", chunk);
+      const rem = inv.container.addItem(stack);
+      if (rem && rem.amount > 0) {
+        remaining -= chunk - rem.amount;
+        break;
+      }
+      remaining -= chunk;
+    }
+    return { success: remaining === 0, addedCount: count2 - remaining };
+  }
+  hasItem(holderId, itemMatcher, count2) {
+    if (count2 <= 0) return true;
+    const player = this.getPlayer(holderId);
+    const inv = player.getComponent("inventory");
+    if (!inv || !inv.container) return false;
+    const bindings = this.activeBindings.get(holderId) ?? [];
+    for (const binding of bindings) if (binding.tick === system5.currentTick && itemMatcher(binding.handle)) {
+      if (binding.group) {
+        try {
+          this.verifyStockGroup(holderId, binding);
+          return binding.group.reduce((sum, entry) => sum + entry.expected.amount, 0) >= count2;
+        } catch {
+          return false;
+        }
+      }
+      const actual = inv.container.getItem(binding.slot);
+      if (actual && displaySampleIdentity(actual) === displaySampleIdentity(binding.handle) && actual.amount >= count2) return true;
+    }
+    let total2 = 0;
+    for (let i = 0; i < inv.container.size; i++) {
+      const item2 = inv.container.getItem(i);
+      if (item2 && itemMatcher(item2)) {
+        total2 += item2.amount;
+        if (total2 >= count2) return true;
+      }
+    }
+    return false;
+  }
+  removeItem(holderId, matcherOrSlot, count2) {
+    if (count2 <= 0) {
+      return { success: false, errorReason: "INVALID_COUNT" };
+    }
+    const player = this.getPlayer(holderId);
+    const inv = player.getComponent("inventory");
+    if (!inv || !inv.container) {
+      return { success: false, errorReason: "INVENTORY_UNAVAILABLE" };
+    }
+    let targetSlot = -1;
+    let expectedHandle;
+    if (typeof matcherOrSlot === "number") {
+      targetSlot = matcherOrSlot;
+    } else {
+      const bindings = this.activeBindings.get(holderId);
+      if (!bindings?.length) return { success: false, errorReason: "NO_ACTIVE_BINDING" };
+      if (bindings.some((binding2) => binding2.tick !== system5.currentTick)) {
+        this.activeBindings.delete(holderId);
+        return { success: false, errorReason: "SELECTION_EXPIRED" };
+      }
+      const matches2 = bindings.filter((binding2) => matcherOrSlot(binding2.handle));
+      if (matches2.length !== 1) return { success: false, errorReason: matches2.length ? "MATCHER_AMBIGUOUS" : "MATCHER_MISMATCH" };
+      const binding = matches2[0];
+      if (binding.group) return this.removeStockGroup(holderId, binding, count2);
+      targetSlot = binding.slot;
+      expectedHandle = binding.handle;
+      const rest = bindings.filter((b) => b !== binding);
+      if (rest.length) this.activeBindings.set(holderId, rest);
+      else this.activeBindings.delete(holderId);
+    }
+    if (typeof matcherOrSlot === "number") this.activeBindings.delete(holderId);
+    if (targetSlot < 0 || targetSlot >= inv.container.size) {
+      return { success: false, errorReason: "ITEM_NOT_FOUND" };
+    }
+    const currentStack = inv.container.getItem(targetSlot);
+    if (!currentStack) {
+      return { success: false, errorReason: "SLOT_EMPTY" };
+    }
+    if (expectedHandle) {
+      if (displaySampleIdentity(currentStack) !== displaySampleIdentity(expectedHandle)) {
+        return { success: false, errorReason: "SLOT_MUTATED" };
+      }
+    }
+    if (currentStack.amount < count2) {
+      return { success: false, errorReason: "INSUFFICIENT_ITEMS" };
+    }
+    const removedPayload = currentStack.clone();
+    removedPayload.amount = count2;
+    if (currentStack.amount === count2) {
+      inv.container.setItem(targetSlot, void 0);
+    } else {
+      currentStack.amount -= count2;
+      inv.container.setItem(targetSlot, currentStack);
+    }
+    return { success: true, item: removedPayload };
+  }
+  addItem(holderId, item2) {
+    if (!item2 || item2.amount <= 0) {
+      return { success: true, overflowCount: 0, deliveredCount: 0, remainderCount: 0, ambiguous: false };
+    }
+    const player = this.getPlayer(holderId);
+    const inv = player.getComponent("inventory");
+    if (!inv || !inv.container) {
+      return {
+        success: false,
+        overflowCount: item2.amount,
+        deliveredCount: 0,
+        remainderCount: item2.amount,
+        remainderItem: item2.clone(),
+        ambiguous: false
+      };
+    }
+    const original = item2.amount;
+    const capacity = this.getAvailableCapacity(holderId, item2, original);
+    if (capacity === 0) {
+      return {
+        success: false,
+        overflowCount: original,
+        deliveredCount: 0,
+        remainderCount: original,
+        remainderItem: item2.clone(),
+        ambiguous: false
+      };
+    }
+    try {
+      const toAdd = item2.clone();
+      const remainder = inv.container.addItem(toAdd);
+      if (!remainder || remainder.amount === 0) {
+        return {
+          success: true,
+          overflowCount: 0,
+          deliveredCount: original,
+          remainderCount: 0,
+          ambiguous: false
+        };
+      }
+      const remCount = remainder.amount;
+      const delivered = original - remCount;
+      return {
+        success: false,
+        overflowCount: remCount,
+        deliveredCount: delivered,
+        remainderCount: remCount,
+        remainderItem: remainder.clone(),
+        ambiguous: false
+      };
+    } catch (err) {
+      return {
+        success: false,
+        overflowCount: original,
+        deliveredCount: 0,
+        remainderCount: original,
+        remainderItem: item2.clone(),
+        errorReason: err instanceof Error ? err.message : String(err),
+        ambiguous: true
+      };
+    }
+  }
+};
+
+// source/server-addons/economy/src/runtime/listing_guarded_inventory.ts
+var ListingGuardedInventory = class extends MinecraftInventory {
+  isSupportedItem(item2) {
+    const blocked = item2 ? listingBlockReason(item2.typeId) : void 0;
+    return blocked ? { supported: false, reason: blocked } : super.isSupportedItem(item2);
+  }
+};
+
+// source/server-addons/economy/src/runtime/bank_setup_evidence.ts
+var BANK_SETUP_NATIVE_PROOF_SHA256 = "e735a90274b20ff055d5143002851de158d5222f824f83a64e4f742f636766c4";
+
+// source/server-addons/economy/src/runtime/auction_qualification.ts
+var AUCTION_NATIVE_QUALIFICATION_SHA256 = "ea0ec094873bbcfc3442139947e4de20ea0e08cdf3043e6e3ebcbf427d256e9a";
+function isNativeAuctionDeliveryQualified(day) {
+  return AUCTION_NATIVE_QUALIFICATION_SHA256.length === 64 && Number.isSafeInteger(day) && day >= 1 && day <= 24;
+}
+
+// source/server-addons/economy/src/runtime/listing_shelves.ts
+var SHELF_BUSY_MESSAGE = "This shop is updating its display. Reopen the shop in a moment.";
+var ListingShelves = class {
+  constructor(store, engine, native, escrow, qualified) {
+    this.store = store;
+    this.engine = engine;
+    this.native = native;
+    this.escrow = escrow;
+    this.qualified = qualified;
+  }
+  busy = /* @__PURE__ */ new Set();
+  mutating = /* @__PURE__ */ new Set();
+  refreshFinished = /* @__PURE__ */ new Map();
+  waitingForRefresh = /* @__PURE__ */ new Set();
+  // Every stall shares the bank's physical transfer blocks. Serialize only
+  // calls that actually move originals through those blocks.
+  workspaceTail = Promise.resolve();
+  async transfer(operation) {
+    const previous = this.workspaceTail;
+    let release;
+    this.workspaceTail = new Promise((resolve) => {
+      release = resolve;
+    });
+    try {
+      await previous;
+      await operation();
+    } finally {
+      release();
+    }
+  }
+  key(stall) {
+    return `listing_shelf_v1_${stall}`;
+  }
+  state(stall) {
+    const shop = this.engine.getLedger().stalls.get(stall);
+    if (!shop) throw Error("Shop is unavailable");
+    const raw = this.store.loadShard(this.key(stall));
+    if (raw === null) return { version: 1, owner: shop.ownerAccountId, choices: [], cursor: 0, nextRotationAt: 0 };
+    const value = JSON.parse(raw);
+    if (value.version !== 1 || typeof value.owner !== "string" || !Array.isArray(value.choices) || value.choices.length > 9 || new Set(value.choices.map((row) => `${row.lotId}:${row.component}`)).size !== value.choices.length || value.choices.some((row) => typeof row.lotId !== "string" || !row.lotId || !Number.isSafeInteger(row.component) || row.component < 0 || row.component > 5) || !Number.isSafeInteger(value.cursor) || value.cursor < 0 || !Number.isSafeInteger(value.nextRotationAt) || value.nextRotationAt < 0) throw Error("Listing shelf selection is invalid");
+    if (value.owner !== shop.ownerAccountId) {
+      if (!this.native.canRelink(stall)) throw Error("Old shelf custody still belongs to its original owner");
+      return { version: 1, owner: shop.ownerAccountId, choices: [], cursor: 0, nextRotationAt: 0 };
+    }
+    return value;
+  }
+  save(stall, value) {
+    const raw = JSON.stringify(value);
+    this.store.saveShard(this.key(stall), raw);
+    if (this.store.loadShard(this.key(stall)) !== raw) throw Error("Shelf selection save unverified");
+  }
+  choices(stall) {
+    const shop = this.engine.getLedger().stalls.get(stall);
+    if (!shop || shop.status !== "ACTIVE") return [];
+    return shop.lotIds.flatMap((id2) => {
+      const lot = this.engine.getLedger().lots.get(id2);
+      if (!lot || lot.status !== "ACTIVE" || lot.sellerAccountId !== shop.ownerAccountId || lot.catalog && !lot.catalog.stock.length) return [];
+      return lot.catalog ? lot.catalog.components.map((component, index3) => ({ lotId: id2, component: index3, label: `${lot.catalog.name}: ${component.preview.nameTag || component.preview.typeId.replace("minecraft:", "").replace(/_/g, " ")}` })) : [{ lotId: id2, component: 0, label: lot.itemPreview.nameTag || lot.itemPreview.typeId.replace("minecraft:", "").replace(/_/g, " ") }];
+    });
+  }
+  ready(stall, creating = false) {
+    try {
+      if (this.native.isMoving(stall) || this.busy.has(stall) && !this.mutating.has(stall)) return false;
+      const record = this.native.snapshot(stall);
+      if (record.status !== "READY" || record.pending) return false;
+      if (creating && this.mutating.has(stall) && record.samples.length && this.qualified()) {
+        const loans = this.escrow.stockLoans(stall);
+        return loans.length === record.samples.length && record.samples.every((sample) => sample.place === "SHELF" && loans.some((row) => row.key === sample.sourceKey && row.loan.phase === "BORROWED" && row.loan.id === sample.identity.sampleId));
+      }
+      return this.escrow.stockReady(stall) && !record.samples.some((sample) => sample.sourceKey);
+    } catch {
+      return false;
+    }
+  }
+  async recall(stall) {
+    const record = this.native.snapshot(stall);
+    if (record.samples.some((sample) => !sample.sourceKey)) {
+      if (record.status !== "READY") throw Error("Legacy sample return needs owner recovery");
+      return;
+    }
+    if (record.samples.length || record.pending || this.escrow.stockLoans(stall).length) await this.transfer(() => this.native.recallListingStock(stall));
+  }
+  async draw(stall, rotate = false) {
+    if (!this.qualified()) return;
+    const shop = this.engine.getLedger().stalls.get(stall);
+    if (!shop || shop.status !== "ACTIVE") return;
+    const record = this.native.snapshot(stall);
+    if (record.samples.some((sample) => !sample.sourceKey)) return;
+    if (record.pending) throw Error("Resolve the shelf transfer before redrawing");
+    const state2 = this.state(stall), available2 = this.choices(stall), limit = (shop.tier ?? 5) >= 10 ? 9 : 3;
+    let pool = state2.choices.length ? state2.choices.map((row) => available2.find((choice) => choice.lotId === row.lotId && choice.component === row.component)).filter((row) => !!row) : available2.slice(0, limit);
+    if (!pool.length) pool = available2.slice(0, limit);
+    if (rotate && pool.length > 3) state2.cursor = (state2.cursor + 3) % pool.length;
+    const selected = Array.from({ length: Math.min(3, pool.length) }, (_, index3) => pool[(state2.cursor + index3) % pool.length]);
+    const keys = selected.map((choice) => {
+      const lot = this.engine.getLedger().lots.get(choice.lotId);
+      return lot.catalog ? lot.catalog.stock[0].escrowSlotKeys[choice.component] : lot.escrowSlotKey;
+    });
+    state2.nextRotationAt = Date.now() + 6e4;
+    this.save(stall, state2);
+    if (record.samples.length && !record.samples.every((sample, i) => sample.sourceKey === keys[i])) return;
+    if (keys.length > record.samples.length) await this.transfer(() => this.native.showListingStock(stall, keys));
+  }
+  async withStockReady(stall, guard, action, creating = false) {
+    const refresh = this.refreshFinished.get(stall);
+    if (refresh && !this.waitingForRefresh.has(stall)) {
+      this.waitingForRefresh.add(stall);
+      try {
+        await refresh;
+      } finally {
+        this.waitingForRefresh.delete(stall);
+      }
+    }
+    if (this.native.isMoving(stall) || this.busy.has(stall) || this.waitingForRefresh.has(stall)) throw Error(SHELF_BUSY_MESSAGE);
+    this.busy.add(stall);
+    try {
+      guard();
+      const record = this.native.snapshot(stall);
+      const append = creating && this.qualified() && record.status === "READY" && !record.pending && record.samples.length > 0 && record.samples.every((s) => s.sourceKey && s.place === "SHELF");
+      if (!append) await this.recall(stall);
+      guard();
+      this.mutating.add(stall);
+      if (!this.ready(stall, creating)) throw Error("Shelf originals remain held; inspect their native custody");
+      let result;
+      try {
+        result = action();
+      } finally {
+        this.mutating.delete(stall);
+      }
+      try {
+        await this.draw(stall);
+      } catch (error) {
+        console.warn(`[LISTING_SHELF_DRAW] Saved transaction result retained; display requires recovery: ${String(error)}`);
+      }
+      return result;
+    } finally {
+      this.mutating.delete(stall);
+      this.busy.delete(stall);
+    }
+  }
+  async select(stall, choices, guard) {
+    if (this.busy.has(stall) || this.waitingForRefresh.has(stall)) throw Error(SHELF_BUSY_MESSAGE);
+    this.busy.add(stall);
+    try {
+      guard();
+      const shop = this.engine.getLedger().stalls.get(stall), available2 = this.choices(stall), limit = (shop?.tier ?? 5) >= 10 ? 9 : 3;
+      if (!shop || choices.length > limit || new Set(choices.map((row) => `${row.lotId}:${row.component}`)).size !== choices.length || choices.some((row) => !available2.some((option) => option.lotId === row.lotId && option.component === row.component))) throw Error(`Choose up to ${limit} distinct available listing components`);
+      await this.recall(stall);
+      guard();
+      const state2 = this.state(stall);
+      state2.choices = choices.map((row) => ({ ...row }));
+      state2.cursor = 0;
+      state2.nextRotationAt = 0;
+      this.save(stall, state2);
+      await this.draw(stall);
+    } finally {
+      this.busy.delete(stall);
+    }
+  }
+  async migrateLegacy(stall, player, guard) {
+    if (this.busy.has(stall) || this.waitingForRefresh.has(stall)) throw Error(SHELF_BUSY_MESSAGE);
+    this.busy.add(stall);
+    try {
+      guard();
+      const record = this.native.snapshot(stall);
+      if (record.samples.some((sample) => !sample.sourceKey)) await this.transfer(() => {
+        guard();
+        return this.native.returnAll(stall, player);
+      });
+      else await this.recall(stall);
+      guard();
+      await this.draw(stall);
+    } finally {
+      this.busy.delete(stall);
+    }
+  }
+  async refresh(stall) {
+    if (this.busy.has(stall) || this.waitingForRefresh.has(stall) || !this.qualified()) return;
+    const shop = this.engine.getLedger().stalls.get(stall);
+    if (!shop || shop.status !== "ACTIVE") return;
+    const state2 = this.state(stall), record = this.native.snapshot(stall);
+    if (record.samples.some((sample) => !sample.sourceKey) || record.status !== "READY" || record.pending) return;
+    if (record.samples.length && ((shop.tier ?? 5) < 10 || Date.now() < state2.nextRotationAt)) return;
+    let release;
+    this.refreshFinished.set(stall, new Promise((resolve) => {
+      release = resolve;
+    }));
+    this.busy.add(stall);
+    try {
+      await this.recall(stall);
+      await this.draw(stall, true);
+    } finally {
+      this.busy.delete(stall);
+      this.refreshFinished.delete(stall);
+      release();
+    }
+  }
+};
+
+// source/server-addons/economy/src/runtime/shelf_displays.ts
+import { world as world9, system as system6, BlockPermutation as BlockPermutation4 } from "@minecraft/server";
+var wait = () => new Promise((resolve) => system6.runTimeout(resolve, 1));
+var entityProperty = "economy:display_transit";
+var NativeShelfDisplays = class {
+  constructor(store, escrow, context, qualified, account2) {
+    this.store = store;
+    this.escrow = escrow;
+    this.context = context;
+    this.qualified = qualified;
+    this.account = account2;
+  }
+  busy = /* @__PURE__ */ new Set();
+  failed = /* @__PURE__ */ new Set();
+  rotatingLoaded = false;
+  key(stall) {
+    return `shelf_samples_${stall}`;
+  }
+  workKey(ctx) {
+    return `shelf_workspace_${ctx.bankId}`;
+  }
+  buffers(stall) {
+    return Array.from({ length: 6 }, (_, i) => `display:${stall}:buffer:${i}`);
+  }
+  ownedBuffers(stall) {
+    return this.buffers(stall).filter((key4) => this.escrow.owns(key4, stall));
+  }
+  load(ctx) {
+    const raw = this.store.loadShard(this.key(ctx.stallId));
+    if (raw === null) return {
+      version: 1,
+      bankId: ctx.bankId,
+      stallId: ctx.stallId,
+      owner: ctx.owner,
+      fixtureRevision: ctx.binding.revision,
+      fixtureSlot: ctx.binding.slotId,
+      revision: 1,
+      nextSample: 1,
+      status: "READY",
+      cursor: 0,
+      nextRotationAt: 0,
+      samples: []
+    };
+    if (utf8ByteLength2(raw) > 3e4) throw Error("Display custody evidence exceeds its bound");
+    const value = JSON.parse(raw);
+    if (value.version !== 1 || value.bankId !== ctx.bankId || value.stallId !== ctx.stallId || value.owner !== ctx.owner && (value.samples?.length || value.pending) || !Number.isSafeInteger(value.revision) || value.revision < 1 || !Number.isSafeInteger(value.nextSample) || value.nextSample < 1 || !Number.isSafeInteger(value.cursor) || value.cursor < 0 || !Number.isSafeInteger(value.nextRotationAt) || value.nextRotationAt < 0 || !["READY", "INTENT", "HELD"].includes(value.status) || !Array.isArray(value.samples) || value.samples.length > 9 || new Set(value.samples.map((s) => s.identity?.sampleId)).size !== value.samples.length || value.samples.some((s) => s.identity?.version !== 1 || typeof s.identity.original !== "string" || !s.identity.original || !Array.isArray(s.identity.originalLore) || s.identity.originalLore.length > 20 || typeof s.identity.marker !== "string" || s.identity.marker !== `\xA70[economy-display:${s.identity.sampleId}]` || s.sourceKey !== void 0 && (!s.sourceKey.startsWith("esc_") || typeof s.sourceOriginal !== "string") || !["SHELF", "BUFFER"].includes(s.place) || s.place === "BUFFER" && !this.buffers(ctx.stallId).includes(s.buffer ?? ""))) throw Error("Display ownership or custody journal is invalid");
+    if (value.samples.length || value.pending) {
+      if (value.fixtureRevision !== ctx.binding.revision || value.fixtureSlot !== ctx.binding.slotId) throw Error("The display fixture changed while it still owns items");
+    }
+    if (value.status !== "READY" && !value.pending || value.pending && (!["DEPOSIT", "ROTATE", "RETURN", "BORROW", "RECALL"].includes(value.pending.kind) || typeof value.pending.nonce !== "string" || !value.pending.nonce || typeof value.pending.hopper !== "boolean")) throw Error("Display transfer evidence is missing");
+    if (value.pending?.appendPhase && (value.pending.kind !== "BORROW" || !["COPYING", "STAGED", "SWAPPING"].includes(value.pending.appendPhase) || !value.pending.workShelf))
+      throw Error("Invalid private shelf append journal");
+    if (value.pending && value.pending.workspace !== JSON.stringify(ctx.workspace)) throw Error("The saved private workspace changed; inspect existing custody");
+    if (value.status === "READY" && (value.pending || value.samples.filter((s) => s.place === "SHELF").length > 3 || value.samples.filter((s) => s.place === "BUFFER").length > 6 || new Set(value.samples.filter((s) => s.place === "BUFFER").map((s) => s.buffer)).size !== value.samples.filter((s) => s.place === "BUFFER").length)) throw Error("Ready display positions are inconsistent");
+    if (!value.samples.length && !value.pending) {
+      value.owner = ctx.owner;
+      value.fixtureRevision = ctx.binding.revision;
+      value.fixtureSlot = ctx.binding.slotId;
+    }
+    return value;
+  }
+  save(record) {
+    if (this.failed.has(record.stallId)) throw Error("Display journal is fenced after a persistence failure");
+    try {
+      const raw = JSON.stringify(record);
+      if (utf8ByteLength2(raw) > 3e4) throw Error("Display custody evidence exceeds its bound");
+      this.store.saveShard(this.key(record.stallId), raw);
+      if (this.store.loadShard(this.key(record.stallId)) !== raw) throw Error("Display journal readback failed");
+    } catch (error) {
+      this.failed.add(record.stallId);
+      throw error;
+    }
+  }
+  isMoving(stall) {
+    return this.busy.has(stall);
+  }
+  snapshot(stall) {
+    return this.load(this.context(stall));
+  }
+  canRelink(stall) {
+    try {
+      const record = this.load(this.context(stall));
+      return record.status === "READY" && !record.samples.length && !record.pending;
+    } catch {
+      return false;
+    }
+  }
+  releaseEmptyBuffers(stall) {
+    const record = this.load(this.context(stall));
+    if (record.status !== "READY" || record.samples.length || record.pending || this.busy.has(stall)) throw Error("Return or resolve all display custody before releasing its addresses");
+    for (const key4 of this.buffers(stall)) if (this.escrow.owns(key4, stall)) {
+      const evidence = this.escrow.inspectDisplay(key4);
+      if (evidence.item || !["RESERVED", "WITHDRAWN"].includes(evidence.phase)) throw Error("Display buffer is not proven empty");
+      this.escrow.release(key4);
+    }
+  }
+  guard(ctx, player) {
+    if (!this.qualified()) throw Error("Native shelf custody is awaiting qualification");
+    const current2 = this.context(ctx.stallId);
+    if (![5, 10, 20].includes(ctx.tier)) throw Error("The saved market tier is unavailable");
+    if (!ctx.owner) throw Error("This stall does not have an active sample owner");
+    if (current2.bankId !== ctx.bankId || current2.owner !== ctx.owner || current2.binding.revision !== ctx.binding.revision || current2.binding.slotId !== ctx.binding.slotId || JSON.stringify(current2.slot) !== JSON.stringify(ctx.slot) || JSON.stringify(current2.workspace) !== JSON.stringify(ctx.workspace)) throw Error("Display ownership, bank or fixture changed");
+    if (player && (!player.isValid || !world9.getAllPlayers().some((p) => p === player) || this.account(player) !== ctx.owner || player.dimension.id !== ctx.bank.dimension || Math.hypot(player.location.x - ctx.slot.approach.x, player.location.y - ctx.slot.approach.y, player.location.z - ctx.slot.approach.z) > 8)) throw Error("Return to your own storefront before managing samples");
+    const dimension = world9.getDimension(ctx.bank.dimension), counter = dimension.getBlock(ctx.slot.counter), shelf = dimension.getBlock(ctx.slot.shelf);
+    if (counter?.typeId !== "economy:market_stall" || shelf?.typeId !== "minecraft:birch_shelf" || shelf.permutation.getState("minecraft:cardinal_direction") !== ctx.slot.facing) throw Error("The linked counter and birch shelf are unavailable");
+  }
+  inventory(player) {
+    const value = player.getComponent("minecraft:inventory")?.container;
+    if (!value || value.size !== 36) throw Error("Native player inventory is unavailable");
+    return value;
+  }
+  top(ctx) {
+    return world9.getDimension(ctx.bank.dimension).getBlock(ctx.workspace.input);
+  }
+  work(ctx) {
+    return world9.getDimension(ctx.bank.dimension).getBlock(ctx.workspace.shelf);
+  }
+  acquireWorkspace(ctx, record) {
+    const expected = JSON.stringify({ bankId: ctx.bankId, stallId: ctx.stallId, nonce: record.pending.nonce, workspace: ctx.workspace }), key4 = this.workKey(ctx), saved = this.store.loadShard(key4);
+    if (saved !== null && saved !== expected) throw Error("Another display owns the private transfer workspace; complete its saved recovery first");
+    if (saved === null) {
+      this.store.saveShard(key4, expected);
+      if (this.store.loadShard(key4) !== expected) throw Error("Private workspace ownership could not be verified");
+    }
+  }
+  prepareWorkShelf(ctx, record) {
+    const block = this.work(ctx);
+    if (!block) throw Error("The private transfer workspace is unloaded");
+    if (!record.pending.workShelf) {
+      if (!block.isAir) throw Error("The private workspace is occupied; no block will be replaced");
+      record.pending.workShelf = true;
+      record.pending.workEmpty = true;
+      this.save(record);
+    }
+    if (block.isAir) {
+      if (record.pending.workEmpty === false && !record.pending.cloning) throw Error("The owned private shelf disappeared while it may contain samples");
+      record.pending.workEmpty = true;
+      this.save(record);
+      block.setPermutation(BlockPermutation4.resolve("minecraft:birch_shelf", { "minecraft:cardinal_direction": ctx.slot.facing }));
+    }
+    if (block.typeId !== "minecraft:birch_shelf" || block.permutation.getState("minecraft:cardinal_direction") !== ctx.slot.facing) throw Error("The owned private shelf changed");
+  }
+  hopper(ctx, record) {
+    const block = this.top(ctx);
+    if (!block) throw Error("Load the storefront before moving samples");
+    this.prepareWorkShelf(ctx, record);
+    if (!record.pending.hopper) {
+      if (!block.isAir) throw Error("Keep the space above the shelf clear");
+      record.pending.hopper = true;
+      this.save(record);
+    }
+    if (block.isAir) block.setPermutation(BlockPermutation4.resolve("minecraft:hopper", { facing_direction: 0, toggle_bit: true }));
+    if (block.typeId !== "minecraft:hopper") throw Error("Display transit block changed");
+    block.setPermutation(BlockPermutation4.resolve("minecraft:hopper", { facing_direction: 0, toggle_bit: true }));
+    const container2 = block.getComponent("minecraft:inventory")?.container;
+    if (!container2 || container2.size !== 5) throw Error("Display transit inventory is unavailable");
+    return container2;
+  }
+  cart(ctx, record, create) {
+    const pending2 = record.pending, dimension = world9.getDimension(ctx.bank.dimension), proof = JSON.stringify([ctx.bankId, ctx.stallId, pending2.nonce]);
+    let entity = pending2.cartId ? world9.getEntity(pending2.cartId) : void 0;
+    if (!entity) {
+      const matches2 = dimension.getEntities({ type: "economy:display_extractor" }).filter((e) => e.getDynamicProperty(entityProperty) === proof);
+      if (matches2.length > 1) throw Error("Duplicate display transit identity needs review");
+      entity = matches2[0];
+    }
+    if (entity) {
+      if (entity.typeId !== "economy:display_extractor" || entity.dimension.id !== ctx.bank.dimension || entity.getDynamicProperty(entityProperty) !== proof) throw Error("Display extraction identity changed");
+      return entity;
+    }
+    if (pending2.cartId) {
+      if (!pending2.cartEmpty) throw Error("A recorded display extraction entity is missing; never replace its contents");
+      delete pending2.cartId;
+      delete pending2.cartEmpty;
+      this.save(record);
+    }
+    if (!create) return;
+    if (dimension.getEntities({ location: ctx.slot.counter, maxDistance: 3 }).some((entity2) => ["minecraft:hopper_minecart", "economy:display_extractor"].includes(entity2.typeId))) throw Error("Another extraction cart is near the storefront");
+    entity = dimension.spawnEntity("economy:display_extractor", { x: ctx.slot.counter.x + 0.5, y: ctx.slot.counter.y + 0.5, z: ctx.slot.counter.z + 0.5 });
+    entity.setDynamicProperty(entityProperty, proof);
+    entity.addTag("economy:bank");
+    pending2.cartId = entity.id;
+    this.save(record);
+    return entity;
+  }
+  cartInventory(entity) {
+    if (!entity.isValid) throw Error("The owned display extraction entity disappeared; native custody needs review");
+    const value = entity.getComponent("minecraft:inventory")?.container;
+    if (!value || value.size !== 9) throw Error("Display extraction inventory is unavailable");
+    return value;
+  }
+  sampleFor(record, item2) {
+    const matches2 = record.samples.filter((s) => item2.getLore().includes(s.identity.marker));
+    if (matches2.length > 1) throw Error("A sample contains conflicting display markers");
+    return matches2[0];
+  }
+  references(ctx, record, player) {
+    const refs = [];
+    const add = (item2, location2) => {
+      if (!item2) return;
+      let sample = this.sampleFor(record, item2);
+      if (sample) {
+        restoreDisplaySample(item2, sample.identity);
+      } else {
+        const pending2 = record.pending, added = pending2.added, restoring = pending2.restoring;
+        const expected = added && location2.buffer === added.buffer ? added.id : restoring && location2.buffer && location2.buffer === restoring.buffer ? restoring.id : restoring && location2.container && location2.kind === restoring.kind && location2.slot === restoring.cartSlot ? restoring.id : void 0;
+        sample = record.samples.find((s) => s.identity.sampleId === expected && s.identity.original === displaySampleIdentity(item2));
+      }
+      if (!sample) throw Error("Unrecognized native item in display custody; it cannot be assigned or replaced");
+      if (refs.some((r) => r.id === sample.identity.sampleId)) throw Error("Duplicate physical sample identity needs review");
+      refs.push({ id: sample.identity.sampleId, item: item2, ...location2 });
+    };
+    for (const key4 of this.ownedBuffers(ctx.stallId)) {
+      const inspected = this.escrow.inspectDisplay(key4);
+      add(inspected.item, { buffer: key4 });
+    }
+    if (record.pending?.hopper) {
+      const block = this.top(ctx);
+      if (block?.typeId === "minecraft:hopper") {
+        const container2 = block.getComponent("minecraft:inventory")?.container;
+        if (!container2) throw Error("Display input inventory unavailable");
+        for (let slot = 0; slot < container2.size; slot++) add(container2.getItem(slot), { container: container2, slot, kind: "INPUT" });
+      } else if (!block?.isAir) throw Error("Display input block is altered");
+    }
+    const cart = this.cart(ctx, record, false);
+    if (cart) {
+      const container2 = this.cartInventory(cart);
+      for (let slot = 0; slot < container2.size; slot++) add(container2.getItem(slot), { container: container2, slot, kind: "CART" });
+    }
+    if (player) {
+      const owner = this.inventory(player);
+      for (const destination of record.pending?.destinations ?? []) {
+        const sample2 = record.samples.find((s) => s.identity.sampleId === destination.id), item3 = owner.getItem(destination.slot);
+        if (sample2 && item3 && displaySampleIdentity(item3) === sample2.identity.original) {
+          if (refs.some((r) => r.id === destination.id)) throw Error("A delivered sample also exists in native custody");
+          refs.push({ id: destination.id, item: item3, container: owner, slot: destination.slot, delivered: true });
+        }
+      }
+      const added = record.pending?.added, sample = record.samples.find((s) => s.identity.sampleId === added?.id), item2 = added ? owner.getItem(added.sourceSlot) : void 0;
+      if (added && sample && item2 && !refs.some((r) => r.id === added.id) && displaySampleIdentity(item2) === sample.identity.original) refs.push({ id: added.id, item: item2, container: owner, slot: added.sourceSlot, delivered: true });
+    }
+    return refs;
+  }
+  async drain(ctx, record, expected, player, site = "SURFACE") {
+    if (expected < 0 || expected > 3) throw Error("Native shelf evidence exceeds three physical positions");
+    const entity = this.cart(ctx, record, true);
+    let container2 = this.cartInventory(entity);
+    const before = container2.size - container2.emptySlotsCount;
+    if (container2.emptySlotsCount < expected) throw Error("Extraction capacity is unavailable");
+    let quiet = 0, previous = before;
+    for (let tick = 0; tick < 50; tick++) {
+      const point = site === "SURFACE" ? ctx.slot.shelf : ctx.workspace.shelf;
+      this.guard(ctx, player);
+      entity.teleport({ x: point.x + 0.5, y: point.y - 0.5, z: point.z + 0.5 });
+      entity.clearVelocity();
+      await wait();
+      container2 = this.cartInventory(entity);
+      const count2 = container2.size - container2.emptySlotsCount;
+      quiet = count2 === previous ? quiet + 1 : 0;
+      previous = count2;
+      if (count2 - before > expected) throw Error("Unexpected extra shelf contents remain protected for review");
+      if (count2 - before === expected && quiet >= 16) break;
+    }
+    if (container2.size - container2.emptySlotsCount - before !== expected) throw Error("The shelf contents differ from saved custody; native items remain held");
+    if (site === "WORKSPACE") record.pending.workEmpty = true;
+    else record.pending.surfaceEmpty = true;
+    this.save(record);
+  }
+  cleanup(ctx, record) {
+    const entity = this.cart(ctx, record, false);
+    if (entity) {
+      const contents = this.cartInventory(entity);
+      if (contents.emptySlotsCount !== contents.size) throw Error("Cannot remove extraction with items");
+      record.pending.cartEmpty = true;
+      this.save(record);
+      entity.remove();
+      delete record.pending.cartId;
+      delete record.pending.cartEmpty;
+      this.save(record);
+    }
+    if (record.pending.hopper) {
+      const block = this.top(ctx);
+      if (block?.typeId === "minecraft:hopper") {
+        const contents = block.getComponent("minecraft:inventory")?.container;
+        if (!contents || contents.emptySlotsCount !== contents.size) throw Error("Cannot remove transit with items");
+        block.setType("minecraft:air");
+      } else if (!block?.isAir) throw Error("Transit block changed");
+      record.pending.hopper = false;
+      this.save(record);
+    }
+    if (record.pending.workShelf) {
+      const block = this.work(ctx);
+      if (block?.typeId === "minecraft:birch_shelf") {
+        if (!record.pending.workEmpty) throw Error("Private shelf contents are not proven empty");
+        block.setType("minecraft:air");
+      } else if (!block?.isAir) throw Error("The private shelf changed");
+      record.pending.workShelf = false;
+      this.save(record);
+    }
+    const key4 = this.workKey(ctx), lease = this.store.loadShard(key4), expected = JSON.stringify({ bankId: ctx.bankId, stallId: ctx.stallId, nonce: record.pending.nonce, workspace: ctx.workspace });
+    if (lease !== null && lease !== expected) throw Error("Private workspace ownership changed");
+    if (lease !== null) {
+      this.store.deleteShard(key4);
+      if (this.store.loadShard(key4) !== null) throw Error("Private workspace release could not be verified");
+    }
+  }
+  async push(ctx, record, player) {
+    const input = this.hopper(ctx, record), block = this.top(ctx);
+    record.pending.workEmpty = false;
+    this.save(record);
+    block.setPermutation(BlockPermutation4.resolve("minecraft:hopper", { facing_direction: 0, toggle_bit: false }));
+    for (let tick = 0; tick < 40 && input.emptySlotsCount !== input.size; tick++) {
+      this.guard(ctx, player);
+      await wait();
+    }
+    block.setPermutation(BlockPermutation4.resolve("minecraft:hopper", { facing_direction: 0, toggle_bit: true }));
+    if (input.emptySlotsCount !== input.size) throw Error("Display insertion did not finish; samples remain protected");
+  }
+  begin(ctx, record, kind) {
+    if (record.status !== "READY" || record.pending) throw Error("Resolve the saved display transfer before another action");
+    if (this.store.loadShard(this.workKey(ctx)) !== null) throw Error("Another display is using the private transfer workspace. Try again after it finishes.");
+    const dimension = world9.getDimension(ctx.bank.dimension);
+    for (const point of [ctx.workspace.shelf, ctx.workspace.input, { ...ctx.workspace.shelf, y: ctx.workspace.shelf.y - 1 }]) if (!dimension.getBlock(point)?.isAir) throw Error("The private transfer workspace is occupied or unloaded; no existing block will be replaced");
+    if (dimension.getEntities({ type: "economy:display_extractor", location: ctx.workspace.shelf, maxDistance: 3 }).length) throw Error("A previous private extraction still needs review");
+    record.status = "INTENT";
+    record.fixtureRevision = ctx.binding.revision;
+    record.fixtureSlot = ctx.binding.slotId;
+    record.pending = { kind, nonce: `${ctx.stallId}_${Date.now()}_${record.revision}`, hopper: false, workspace: JSON.stringify(ctx.workspace) };
+    this.save(record);
+    this.acquireWorkspace(ctx, record);
+  }
+  async cycle(ctx, record, desired, player) {
+    const input = this.hopper(ctx, record);
+    let next = 0;
+    for (const sample of desired) if (sample.place === "BUFFER") this.escrow.moveDisplayOut(sample.buffer, input, next++);
+    await this.drain(ctx, record, record.samples.filter((sample) => sample.place === "SHELF").length, player);
+    const entity = this.cart(ctx, record, false), cart = this.cartInventory(entity);
+    for (let slot = 0; slot < cart.size; slot++) {
+      const item2 = cart.getItem(slot);
+      if (!item2) continue;
+      const sample = this.sampleFor(record, item2);
+      if (!sample) throw Error("Unknown item extracted from shelf");
+      if (desired.includes(sample)) cart.moveItem(slot, next++, input);
+      else {
+        const key4 = this.ownedBuffers(ctx.stallId).find((k) => !this.escrow.inspectDisplay(k).item && ["RESERVED", "WITHDRAWN"].includes(this.escrow.inspectDisplay(k).phase));
+        if (!key4) throw Error("No owned hidden display address available");
+        this.escrow.moveDisplayIn(key4, cart, slot);
+        sample.place = "BUFFER";
+        sample.buffer = key4;
+      }
+    }
+    if (cart.emptySlotsCount !== cart.size) throw Error("Shelf extraction is not empty");
+    record.pending.cartEmpty = true;
+    this.save(record);
+    entity.remove();
+    delete record.pending.cartId;
+    delete record.pending.cartEmpty;
+    this.save(record);
+    await this.push(ctx, record, player);
+    this.guard(ctx, player);
+    if (!record.pending.surfaceEmpty || this.work(ctx)?.typeId !== "minecraft:birch_shelf") throw Error("Native shelf move source or emptied surface changed");
+    const source = ctx.workspace.shelf, target = ctx.slot.shelf;
+    if (![source.x, source.y, source.z, target.x, target.y, target.z].every(Number.isSafeInteger)) throw Error("Native display transfer coordinates are invalid");
+    record.pending.cloning = true;
+    this.save(record);
+    const moved = world9.getDimension(ctx.bank.dimension).runCommand(`clone ${source.x} ${source.y} ${source.z} ${source.x} ${source.y} ${source.z} ${target.x} ${target.y} ${target.z} replace move`);
+    if (moved.successCount !== 1 || !this.work(ctx)?.isAir || world9.getDimension(ctx.bank.dimension).getBlock(target)?.typeId !== "minecraft:birch_shelf") throw Error("The complete native shelf move could not be verified; do not repeat it");
+    record.pending.workEmpty = true;
+    record.pending.workShelf = false;
+    this.save(record);
+    for (const sample of desired) {
+      sample.place = "SHELF";
+      delete sample.buffer;
+    }
+    this.finish(ctx, record);
+  }
+  finish(ctx, record) {
+    this.cleanup(ctx, record);
+    record.status = "READY";
+    delete record.pending;
+    delete record.reason;
+    record.revision++;
+    record.nextRotationAt = Date.now() + 6e4;
+    this.save(record);
+  }
+  async run(stall, action, player) {
+    if (this.busy.has(stall)) throw Error("This shelf is already moving samples");
+    this.busy.add(stall);
+    let record;
+    try {
+      const ctx = this.context(stall);
+      this.guard(ctx, player);
+      record = this.load(ctx);
+      await action(ctx, record);
+    } catch (error) {
+      if (record?.pending && !this.failed.has(stall)) {
+        record.status = "HELD";
+        record.reason = String(error instanceof Error ? error.message : error).slice(0, 400);
+        this.save(record);
+      }
+      throw error;
+    } finally {
+      this.busy.delete(stall);
+    }
+  }
+  cloneShelf(ctx, from, to, mode) {
+    if (![from.x, from.y, from.z, to.x, to.y, to.z].every(Number.isSafeInteger)) throw Error("Invalid display transfer coordinates");
+    const dim = world9.getDimension(ctx.bank.dimension), source = dim.getBlock(from);
+    if (source?.typeId !== "minecraft:birch_shelf" || source.permutation.getState("minecraft:cardinal_direction") !== ctx.slot.facing) throw Error("Display stage source changed");
+    const result = dim.runCommand(`clone ${from.x} ${from.y} ${from.z} ${from.x} ${from.y} ${from.z} ${to.x} ${to.y} ${to.z} replace ${mode}`);
+    if (result.successCount !== 1 || dim.getBlock(to)?.typeId !== "minecraft:birch_shelf" || mode === "move" && !dim.getBlock(from)?.isAir)
+      throw Error("Display stage transfer needs recovery");
+  }
+  /** Only the public shelf can be recalled. Collapse any private stage before
+   * allowing the ordinary loan journal to examine or return physical items. */
+  settleAppend(ctx, record) {
+    const pending2 = record.pending, work = this.work(ctx);
+    if (!pending2.appendPhase) return;
+    if (!work) throw Error("Private shelf stage is unloaded");
+    if (work.typeId === "minecraft:birch_shelf") {
+      pending2.appendPhase = "SWAPPING";
+      this.save(record);
+      this.cloneShelf(ctx, ctx.workspace.shelf, ctx.slot.shelf, "move");
+    } else if (!work.isAir || pending2.appendPhase === "STAGED") throw Error("Private shelf stage disappeared before cutover");
+    pending2.workEmpty = true;
+    pending2.workShelf = false;
+    delete pending2.appendPhase;
+    this.save(record);
+  }
+  /** Borrowed display originals remain part of the exact listing stock. */
+  async showListingStock(stall, keys) {
+    await this.run(stall, async (ctx, record) => {
+      if (!ctx.active) throw Error("Only active shops can display listing stock");
+      const existing = record.samples.length;
+      if (record.pending || record.status !== "READY" || record.samples.some((sample, i) => !sample.sourceKey || sample.place !== "SHELF" || sample.sourceKey !== keys[i]))
+        throw Error("Recall listing originals or return legacy samples before changing the display");
+      if (!Array.isArray(keys) || keys.length > 3 || new Set(keys).size !== keys.length) throw Error("Choose up to three distinct listing components");
+      if (keys.length === existing) return;
+      this.escrow.reserveDisplayBuffers(stall);
+      const selected = keys.slice(existing).map((key4) => {
+        if (!key4.startsWith("esc_") || !this.escrow.owns(key4, stall)) throw Error("Choose stock owned by this storefront");
+        const item2 = this.escrow.peek(key4);
+        if (!item2) throw Error("Selected listing is sold out");
+        const unit = item2.clone();
+        unit.amount = 1;
+        return { key: key4, item: item2, unit };
+      });
+      this.begin(ctx, record, "BORROW");
+      for (const selectedItem of selected) {
+        this.guard(ctx);
+        const buffer = this.ownedBuffers(stall).find((key4) => !this.escrow.inspectDisplay(key4).item && ["RESERVED", "WITHDRAWN"].includes(this.escrow.inspectDisplay(key4).phase));
+        if (!buffer) throw Error("No owned stock-display transit address is free");
+        const identity2 = prepareDisplaySampleIdentity(selectedItem.unit, `${stall}_${record.nextSample++}`), sample = { identity: identity2, place: "BUFFER", buffer, sourceKey: selectedItem.key, sourceOriginal: itemFingerprint(selectedItem.item) };
+        record.samples.push(sample);
+        record.pending.added = { id: identity2.sampleId, sourceSlot: -1, buffer };
+        this.save(record);
+        this.escrow.borrowStockUnit(selectedItem.key, buffer, identity2.sampleId);
+        const actual = this.escrow.inspectDisplay(buffer).item;
+        if (!actual || displaySampleIdentity(actual) !== identity2.original) throw Error("Borrowed stock identity differs from the listing");
+        this.escrow.replaceOwned(buffer, itemFingerprint(actual), markDisplaySample(actual, identity2));
+        delete record.pending.added;
+        this.save(record);
+      }
+      if (!existing) {
+        await this.cycle(ctx, record, [...record.samples]);
+        return;
+      }
+      const pending2 = record.pending;
+      if (!this.work(ctx)?.isAir) throw Error("Private shelf stage is occupied");
+      pending2.appendPhase = "COPYING";
+      pending2.workShelf = true;
+      pending2.workEmpty = false;
+      this.save(record);
+      this.cloneShelf(ctx, ctx.slot.shelf, ctx.workspace.shelf, "normal");
+      pending2.appendPhase = "STAGED";
+      this.save(record);
+      const input = this.hopper(ctx, record);
+      if (input.emptySlotsCount !== input.size) throw Error("Private input already contains an item");
+      for (const [slot, sample] of record.samples.slice(existing).entries()) this.escrow.moveDisplayOut(sample.buffer, input, slot);
+      await this.push(ctx, record);
+      this.guard(ctx);
+      this.settleAppend(ctx, record);
+      for (const sample of record.samples) {
+        sample.place = "SHELF";
+        delete sample.buffer;
+      }
+      this.finish(ctx, record);
+    });
+  }
+  /** Recall all displayed sale originals before finance/restock. Legacy inventory
+   * samples use their separate original-owner return flow and are never converted. */
+  async recallListingStock(stall) {
+    await this.run(stall, async (ctx, record) => {
+      if (record.samples.some((sample) => !sample.sourceKey)) throw Error("Legacy display samples must return to their original owner first");
+      if (record.status === "READY") {
+        if (!record.samples.length) return;
+        this.begin(ctx, record, "RECALL");
+      } else if (!record.pending) throw Error("Saved stock recall evidence is missing");
+      this.acquireWorkspace(ctx, record);
+      this.settleAppend(ctx, record);
+      for (const sample of [...record.samples]) {
+        const loan = this.escrow.stockLoans(stall).find((row) => row.key === sample.sourceKey && row.loan.id === sample.identity.sampleId);
+        if (loan?.loan.phase === "BORROWING") {
+          const result = this.escrow.reconcileStockBorrow(sample.sourceKey, sample.identity.sampleId);
+          if (result === "NO_EFFECT") {
+            record.samples = record.samples.filter((row) => row !== sample);
+            this.save(record);
+          }
+        } else if (loan?.loan.phase === "RETURNING") {
+          this.escrow.reconcileStockReturn(sample.sourceKey, sample.identity.sampleId);
+          record.samples = record.samples.filter((row) => row !== sample);
+          this.save(record);
+        } else if (!loan) {
+          const original = this.escrow.peek(sample.sourceKey);
+          if (!original || itemFingerprint(original) !== sample.sourceOriginal || record.pending.restoring?.id !== sample.identity.sampleId && !(record.pending.added?.id === sample.identity.sampleId && !this.escrow.inspectDisplay(record.pending.added.buffer).item)) throw Error("Missing stock loan cannot be inferred or recreated");
+          record.samples = record.samples.filter((row) => row !== sample);
+          this.save(record);
+        }
+      }
+      const fromWork = record.pending.surfaceEmpty === true && record.pending.workEmpty !== true && this.work(ctx)?.typeId === "minecraft:birch_shelf";
+      const input = this.hopper(ctx, record);
+      let refs = this.references(ctx, record), missing = record.samples.length - refs.length;
+      if (missing > 0) {
+        await this.drain(ctx, record, missing, void 0, fromWork ? "WORKSPACE" : "SURFACE");
+        refs = this.references(ctx, record);
+      }
+      if (fromWork) await this.drain(ctx, record, 0, void 0, "SURFACE");
+      else if (record.pending.workEmpty === false) await this.drain(ctx, record, 0, void 0, "WORKSPACE");
+      if (refs.length !== record.samples.length) throw Error("Some original listing display units are missing; retain custody for review");
+      for (const ref of refs) {
+        const sample = record.samples.find((row) => row.identity.sampleId === ref.id);
+        const loan = this.escrow.stockLoans(stall).find((row) => row.key === sample.sourceKey && row.loan.id === ref.id);
+        if (!loan) throw Error("Original listing loan identity changed");
+        const buffer = loan.loan.bufferKey;
+        const evidence = this.escrow.inspectDisplay(buffer);
+        if (["WRITE_INTENT", "TAKE_INTENT"].includes(evidence.phase)) {
+          if (ref.container && ref.slot !== void 0) this.escrow.reconcileDisplayMove(buffer, ref.container, ref.slot, evidence.fingerprint);
+          else if (evidence.item) {
+            const empty = Array.from({ length: input.size }, (_, slot) => slot).find((slot) => !input.getItem(slot));
+            if (empty === void 0) throw Error("No recall reconciliation position is free");
+            this.escrow.reconcileDisplayMove(buffer, input, empty, evidence.fingerprint);
+          } else throw Error("Uncertain listing-display transit needs review");
+        }
+        record.pending.restoring = { id: ref.id, buffer, ...ref.container ? { cartSlot: ref.slot, kind: ref.kind } : {} };
+        this.save(record);
+        const restored = ref.item.getLore().includes(sample.identity.marker) ? restoreDisplaySample(ref.item, sample.identity) : ref.item;
+        if (displaySampleIdentity(restored) !== sample.identity.original) throw Error("Exact original listing unit changed");
+        if (ref.buffer) {
+          if (ref.buffer !== buffer) throw Error("Recalled stock buffer changed");
+          if (itemFingerprint(ref.item) !== itemFingerprint(restored)) this.escrow.replaceOwned(buffer, itemFingerprint(ref.item), restored);
+        } else {
+          ref.container.setItem(ref.slot, restored);
+          if (displaySampleIdentity(ref.container.getItem(ref.slot)) !== sample.identity.original) throw Error("Native unmark readback failed");
+          this.escrow.moveDisplayIn(buffer, ref.container, ref.slot);
+        }
+        this.escrow.returnStockUnit(sample.sourceKey, ref.id);
+        record.samples = record.samples.filter((row) => row !== sample);
+        this.save(record);
+      }
+      this.cleanup(ctx, record);
+      record.samples = [];
+      record.cursor = 0;
+      this.finish(ctx, record);
+    });
+  }
+  async deposit(stall, player, slot) {
+    await this.run(stall, async (ctx, record) => {
+      if (!ctx.active) throw Error("A closed shop can only return its remaining display samples");
+      const maximum = ctx.tier >= 10 ? 9 : 3;
+      if (record.samples.length >= maximum) throw Error(`This storefront permits ${maximum} samples; nine-sample rotation requires ten listing slots`);
+      this.escrow.reserveDisplayBuffers(stall, ctx.tier >= 10 ? 6 : 1);
+      let inventory = this.inventory(player);
+      const item2 = inventory.getItem(slot);
+      if (!item2 || !Number.isSafeInteger(slot) || slot < 0 || slot >= 36 || item2.typeId.includes("shulker_box") || item2.typeId.includes("bundle")) throw Error("Choose one supported actual item in your inventory");
+      const key4 = this.ownedBuffers(stall).find((key5) => !this.escrow.inspectDisplay(key5).item && ["RESERVED", "WITHDRAWN"].includes(this.escrow.inspectDisplay(key5).phase));
+      if (!key4) throw Error("No hidden display transit address is free");
+      const identity2 = prepareDisplaySampleIdentity(item2, `${ctx.stallId}_${record.nextSample++}`), sample = { identity: identity2, place: "BUFFER", buffer: key4 };
+      this.begin(ctx, record, "DEPOSIT");
+      record.pending.added = { id: identity2.sampleId, sourceSlot: slot, buffer: key4 };
+      record.samples.push(sample);
+      this.save(record);
+      this.guard(ctx, player);
+      inventory = this.inventory(player);
+      const current2 = inventory.getItem(slot);
+      if (!current2 || displaySampleIdentity(current2) !== identity2.original) throw Error("Selected inventory sample changed");
+      this.escrow.moveDisplayIn(key4, inventory, slot);
+      this.escrow.replaceOwned(key4, itemFingerprint(current2), markDisplaySample(current2, identity2));
+      if (record.samples.filter((s) => s.place === "SHELF").length < 3) await this.cycle(ctx, record, [...record.samples.filter((s) => s.place === "SHELF"), sample], player);
+      else this.finish(ctx, record);
+      if (ctx.tier === 5) for (const key5 of this.ownedBuffers(stall)) {
+        const evidence = this.escrow.inspectDisplay(key5);
+        if (evidence.item || !["RESERVED", "WITHDRAWN"].includes(evidence.phase)) throw Error("Manual display transport is not empty");
+        this.escrow.release(key5);
+      }
+    }, player);
+  }
+  async rotate(stall) {
+    const snapshot = this.snapshot(stall);
+    if (snapshot.samples.some((sample) => sample.sourceKey)) throw Error("Listing stock rotation requires the shared shelf coordinator");
+    if (snapshot.status !== "READY" || snapshot.samples.length <= 3 || Date.now() < snapshot.nextRotationAt) return;
+    await this.run(stall, async (ctx, record) => {
+      if (!ctx.active || ctx.tier < 10 || record.status !== "READY" || record.samples.length <= 3 || Date.now() < record.nextRotationAt) return;
+      this.escrow.reserveDisplayBuffers(stall);
+      const desired = Array.from({ length: Math.min(3, record.samples.length) }, (_, i) => record.samples[(record.cursor + 3 + i) % record.samples.length]);
+      this.begin(ctx, record, "ROTATE");
+      record.cursor = (record.cursor + 3) % record.samples.length;
+      await this.cycle(ctx, record, desired);
+    });
+  }
+  /** One bounded pass over the registered bank's loaded displays. Do not spend
+   * forty seconds polling forty not-yet-due shelves, or overlap native workspace
+   * operations when several shelves become due together. rotate() retains each
+   * shelf's own60second deadline and all current ownership/custody checks. */
+  async rotateLoaded(stalls, isLoaded) {
+    if (stalls.length > 40) throw Error("Rotating displays exceed the reviewed forty-stall capacity");
+    if (this.rotatingLoaded || !this.qualified()) return;
+    this.rotatingLoaded = true;
+    try {
+      for (const stall of stalls) {
+        if (!this.qualified()) return;
+        if (!isLoaded(stall)) continue;
+        try {
+          const ctx = this.context(stall);
+          if (this.store.loadShard(this.workKey(ctx)) !== null) return;
+          await this.rotate(stall);
+        } catch (error) {
+          console.warn(`[Display ${stall}] ${String(error)}`);
+        }
+      }
+    } finally {
+      this.rotatingLoaded = false;
+    }
+  }
+  async returnAll(stall, player) {
+    const before = this.snapshot(stall);
+    if (before.samples.some((sample) => sample.sourceKey)) {
+      await this.recallListingStock(stall);
+      return;
+    }
+    if (before.status === "READY") {
+      const inventory = this.inventory(player);
+      if (inventory.emptySlotsCount < before.samples.length) throw Error(`Keep ${before.samples.length} inventory slots empty before returning legacy samples`);
+    }
+    await this.run(stall, async (ctx, record) => {
+      if (record.status === "READY") this.begin(ctx, record, "RETURN");
+      else if (!record.pending) throw Error("Display recovery evidence is missing");
+      this.acquireWorkspace(ctx, record);
+      const fromWork = record.pending.surfaceEmpty === true && record.pending.workEmpty !== true && this.work(ctx)?.typeId === "minecraft:birch_shelf";
+      const owner = this.inventory(player), input = this.hopper(ctx, record);
+      let refs = this.references(ctx, record, player), missing = record.samples.length - refs.length;
+      if (missing > 0) {
+        await this.drain(ctx, record, missing, player, fromWork ? "WORKSPACE" : "SURFACE");
+        refs = this.references(ctx, record, player);
+      }
+      if (fromWork) await this.drain(ctx, record, 0, player, "SURFACE");
+      else if (record.pending.workEmpty === false) await this.drain(ctx, record, 0, player, "WORKSPACE");
+      if (refs.length !== record.samples.length) throw Error("Not every real sample could be located; never replace missing items");
+      for (const key4 of this.ownedBuffers(stall)) {
+        const evidence = this.escrow.inspectDisplay(key4);
+        if (!["WRITE_INTENT", "TAKE_INTENT"].includes(evidence.phase)) continue;
+        const matching = refs.find((r) => itemFingerprint(r.item) === evidence.fingerprint && !r.delivered), empty2 = Array.from({ length: input.size }, (_, i) => i).find((slot) => !input.getItem(slot));
+        if (evidence.item && empty2 !== void 0) this.escrow.reconcileDisplayMove(key4, input, empty2, evidence.fingerprint);
+        else if (matching?.container && matching.slot !== void 0) this.escrow.reconcileDisplayMove(key4, matching.container, matching.slot, evidence.fingerprint);
+        else throw Error("An uncertain sample transfer still needs native review");
+      }
+      const waiting = refs.filter((r) => !r.delivered), empty = Array.from({ length: owner.size }, (_, i) => i).filter((slot) => !owner.getItem(slot));
+      if (empty.length < waiting.length) throw Error(`Keep ${waiting.length} inventory slots empty to return every sample`);
+      const retained = (record.pending.destinations ?? []).filter((d) => refs.some((r) => r.id === d.id && r.delivered));
+      record.pending.destinations = [...retained, ...waiting.map((r, i) => ({ id: r.id, slot: empty[i] }))];
+      this.save(record);
+      for (const ref of waiting) {
+        this.guard(ctx, player);
+        const sample = record.samples.find((s) => s.identity.sampleId === ref.id), destination = record.pending.destinations.find((d) => d.id === ref.id).slot;
+        if (owner.getItem(destination)) throw Error("Return inventory destination changed");
+        record.pending.restoring = { id: ref.id, ...ref.buffer ? { buffer: ref.buffer } : { cartSlot: ref.slot, kind: ref.kind } };
+        this.save(record);
+        const restored = ref.item.getLore().includes(sample.identity.marker) ? restoreDisplaySample(ref.item, sample.identity) : ref.item;
+        if (displaySampleIdentity(restored) !== sample.identity.original) throw Error("Original sample metadata could not be verified");
+        if (ref.buffer) {
+          this.escrow.replaceOwned(ref.buffer, itemFingerprint(ref.item), restored);
+          this.escrow.moveDisplayOut(ref.buffer, owner, destination);
+        } else {
+          ref.container.setItem(ref.slot, restored);
+          if (displaySampleIdentity(ref.container.getItem(ref.slot)) !== sample.identity.original) throw Error("Native restored sample readback failed");
+          ref.container.moveItem(ref.slot, destination, owner);
+        }
+        const actual = owner.getItem(destination);
+        if (!actual || displaySampleIdentity(actual) !== sample.identity.original) throw Error("Returned sample could not be verified");
+      }
+      this.cleanup(ctx, record);
+      record.samples = [];
+      record.cursor = 0;
+      this.finish(ctx, record);
+      for (const key4 of this.ownedBuffers(stall)) {
+        const evidence = this.escrow.inspectDisplay(key4);
+        if (evidence.item || !["RESERVED", "WITHDRAWN"].includes(evidence.phase)) throw Error("Display buffer is not proven empty");
+        this.escrow.release(key4);
+      }
+    }, player);
+  }
+};
+
 // source/server-addons/economy/src/runtime/shelf_workspace.ts
 var SHELF_WORKSPACE = { "version": 1, "templateSha256": "5485c52236f2f4f0a48471539e24ed97a400f2f7652ef1b739bffcab57eb5f84", "shelf": { "x": 18, "y": 24, "z": 21 }, "input": { "x": 18, "y": 25, "z": 21 } };
 
@@ -8311,16 +11709,15 @@ var AutomaticRestock = class {
     if (!lot || lot.sellerAccountId !== owner || lot.status !== "ACTIVE") throw Error("Choose one of your active listings as the exact restock template");
     if (lot.catalog && (this.catalogQualified() !== true || !this.custody.prepareCatalogRestock)) throw Error("Composite restocking is awaiting qualification");
     const shop = this.gateway.engine.getLedger().stalls.get(lot.stallId);
-    if (!shop || shop.status !== "ACTIVE" || shop.ownerAccountId !== owner || lot.catalog && (lot.catalog.kind === "PACK" || lot.catalog.components.length > 1 || lot.catalog.offers.length) && (shop.tier ?? 5) !== 20) throw Error("Active shop ownership or pack entitlement changed");
+    if (!shop || shop.status !== "ACTIVE" || shop.ownerAccountId !== owner || lot.catalog && (lot.catalog.kind === "PACK" || lot.catalog.components.length > 1) && (shop.tier ?? 5) !== 20) throw Error("Active shop ownership or pack entitlement changed");
     const description = this.custody.describeListing(lot), id2 = `restock:template:${owner}:${sequence}`;
     if (!description.identity) throw Error("Item identity cannot be verified");
     this.gateway.transact({ issuer: `restock_create:${owner}`, sequence, body: { lotId, revision: lot.revision }, now: now2 }, (draft) => {
-      draft.account(owner);
-      const current2 = draft.lots.get(lotId), templates = this.templates();
+      const seller = draft.account(owner), current2 = draft.lots.get(lotId), templates = this.templates();
       if (!current2 || current2.revision !== lot.revision || current2.status !== "ACTIVE" || current2.sellerAccountId !== owner) throw Error("Listing changed");
       if (templates.some((t) => t.currentLotId === lotId)) throw Error("This listing already has a restock template");
       if (templates.filter((t) => t.stallId === lot.stallId).length >= 20) throw Error("Maximum twenty restock templates per stall");
-      const template = { ...description.catalog ? { catalog: { ...description.catalog, stock: [] }, componentOrdinary: description.componentOrdinary } : {}, id: id2, owner, stallId: lot.stallId, currentLotId: lotId, identity: description.identity, ordinary: description.ordinary, count: lot.count, priceCoins: lot.priceCoins, preview: { ...lot.itemPreview, amount: lot.count }, revision: 1, generation: 0, enabled: true, status: "READY", completedRestockedSales: 0 };
+      const template = { ...description.catalog ? { catalog: { ...description.catalog, stock: [] }, componentOrdinary: description.componentOrdinary } : {}, id: id2, owner, stallId: lot.stallId, currentLotId: lotId, identity: description.identity, ordinary: description.ordinary, count: lot.count, priceCoins: lot.priceCoins, preview: { ...lot.itemPreview, amount: lot.count }, revision: 1, generation: 0, enabled: true, status: "READY", completedRestockedSales: 0, countedLotRestocks: lot.deliveredRestockSales ?? 0, lastCountedCompletionSequence: seller.salesCompletionSequence ?? 0 };
       draft.state(id2, template);
       draft.state(INDEX, { ids: [...templates.map((t) => t.id), id2] });
       return { id: id2 };
@@ -8340,11 +11737,32 @@ var AutomaticRestock = class {
       return { enabled };
     });
   }
+  deleteTemplate(owner, id2, revision, sequence, now2) {
+    this.gateway.transact({ issuer: `restock_delete:${owner}`, sequence, body: { id: id2, revision }, now: now2 }, (draft) => {
+      const seller = draft.account(owner), template = draft.data(id2), templates = this.templates();
+      if (!template || template.owner !== owner || template.revision !== revision || template.status !== "READY" || !templates.some((t) => t.id === id2)) throw Error("Restock template changed or is held");
+      if (draft.stalls.get(template.stallId)?.ownerAccountId !== owner) throw Error("Stall ownership changed");
+      const identities = new Set(template.catalog?.components.map((c) => c.identity) ?? [template.identity]);
+      const held = this.buffers().some((b) => b.owner === owner && b.stallId === template.stallId && (b.approvedTemplate === id2 || b.ordinary && identities.has(b.identity)) && ["RESERVED", "INTENT", "HELD"].includes(b.status));
+      if (held) throw Error("Resolve the interrupted buffer transfer before deleting this template");
+      if (!seller.hasSoldRestockedStock) {
+        const delivered = template.completedRestockedSales > 0 || this.gateway.engine.getLedger().operations.some((op) => op.type === "BUY" && op.details.lotId === template.currentLotId && op.details.saleCompleted === true && (Number(op.details.restockedCopies) > 0 || !template.catalog && template.generation > 0));
+        if (delivered) {
+          seller.hasSoldRestockedStock = true;
+          seller.revision++;
+          seller.updatedAt = now2;
+        }
+      }
+      draft.state(INDEX, { ids: templates.filter((t) => t.id !== id2).map((t) => t.id) });
+      draft.removeEmpty(id2);
+      return { deleted: true };
+    });
+  }
   addBuffer(owner, id2, item2, count2, sequence, now2, approveSpecial = false) {
     const template = this.templates().find((t) => t.id === id2 && t.owner === owner);
     if (!template) throw Error("Restock template unavailable");
     const shop = this.gateway.engine.getLedger().stalls.get(template.stallId);
-    if (!shop || shop.ownerAccountId !== owner || shop.status !== "ACTIVE" || template.catalog && (template.catalog.kind === "PACK" || template.catalog.components.length > 1 || template.catalog.offers.length) && (shop.tier ?? 5) !== 20) throw Error("Active shop ownership or pack entitlement changed");
+    if (!shop || shop.ownerAccountId !== owner || shop.status !== "ACTIVE" || template.catalog && (template.catalog.kind === "PACK" || template.catalog.components.length > 1) && (shop.tier ?? 5) !== 20) throw Error("Active shop ownership or pack entitlement changed");
     const key4 = `restock:buffer:${owner}:${sequence}`;
     if (this.gateway.read(key4)) throw Error("Buffer request was already submitted; inspect its saved status instead of adding again");
     const prepared = this.custody.prepareBuffer(owner, key4, item2, count2, template), buffer = prepared.buffer;
@@ -8422,7 +11840,8 @@ var AutomaticRestock = class {
       if (!current2 || current2.owner !== owner || current2.revision !== revision || current2.status !== "READY") throw Error("Restock template changed");
       const lot = draft.lots.get(current2.currentLotId);
       if (!lot || lot.revision !== lotRevision || lot.status !== "ACTIVE" || lot.sellerAccountId !== owner) throw Error("Listing changed");
-      if (lot.catalog) validateQuantityOffers(price, lot.catalog.offers);
+      if (lot.catalog) lot.catalog.offers = [];
+      if (current2.catalog) current2.catalog.offers = [];
       lot.priceCoins = price;
       lot.revision++;
       lot.updatedAt = now2;
@@ -8435,25 +11854,30 @@ var AutomaticRestock = class {
   recordCompletedSales(now2) {
     const ledger = this.gateway.engine.getLedger();
     for (const template of this.templates()) {
+      const lot = ledger.lots.get(template.currentLotId);
       if (template.catalog) {
-        const cutoff = template.lastCountedCompletionSequence ?? 0, completed = ledger.operations.filter((op) => op.type === "BUY" && op.details.lotId === template.currentLotId && op.details.saleCompleted === true && typeof op.details.restockedCopies === "number" && op.details.restockedCopies > 0).map((op) => ({ op, sequence: op.details.saleReceipt?.completionSequence })).filter((entry) => Number.isSafeInteger(entry.sequence) && entry.sequence > cutoff);
-        if (completed.length) {
-          const through = Math.max(...completed.map((entry) => entry.sequence)), issuer2 = `restock_sale:${template.id}`;
-          this.gateway.transact({ issuer: issuer2, sequence: this.gateway.nextSequence(issuer2), body: { through }, now: now2 }, (draft) => {
+        const counted = template.countedLotRestocks ?? 0, total2 = lot?.deliveredRestockSales ?? 0;
+        if (!Number.isSafeInteger(counted) || counted < 0 || total2 < counted) throw Error("Restock sale counter is inconsistent");
+        const cutoff = template.lastCountedCompletionSequence ?? 0;
+        const oldSequences = ledger.operations.filter((op) => op.type === "BUY" && op.details.lotId === template.currentLotId && op.details.saleCompleted === true && op.details.lotSaleRecorded !== true && Number(op.details.restockedCopies) > 0).map((op) => op.details.saleReceipt?.completionSequence).filter((n) => Number.isSafeInteger(n) && n > cutoff);
+        const added = total2 - counted + oldSequences.length;
+        if (added) {
+          const issuer2 = `restock_sale:${template.id}`, through = Math.max(cutoff, ...oldSequences);
+          this.gateway.transact({ issuer: issuer2, sequence: this.gateway.nextSequence(issuer2), body: { through, total: total2 }, now: now2 }, (draft) => {
             const current2 = draft.data(template.id);
-            if (!current2 || current2.currentLotId !== template.currentLotId || (current2.lastCountedCompletionSequence ?? 0) !== cutoff) throw Error("Saved restocked sale progress changed");
-            current2.completedRestockedSales += completed.length;
+            if (!current2 || current2.revision !== template.revision) throw Error("Saved restocked sale progress changed");
+            current2.completedRestockedSales += added;
             current2.lastCountedCompletionSequence = through;
+            current2.countedLotRestocks = total2;
             current2.revision++;
             draft.state(current2.id, current2);
-            return { completed: completed.length };
+            return { completed: added };
           });
         }
         continue;
       }
       if (template.generation < 1 || template.lastCountedLotId === template.currentLotId) continue;
-      const lot = ledger.lots.get(template.currentLotId);
-      if (lot?.status !== "SOLD" || !ledger.operations.some((op) => op.type === "BUY" && op.details.lotId === lot.lotId && op.details.saleCompleted === true)) continue;
+      if (lot?.status !== "SOLD" || lot.deliveredRestockSales === void 0 && !ledger.operations.some((op) => op.type === "BUY" && op.details.lotId === lot.lotId && op.details.saleCompleted === true)) continue;
       const issuer = `restock_sale:${template.id}`;
       this.gateway.transact({ issuer, sequence: this.gateway.nextSequence(issuer), body: { lotId: lot.lotId }, now: now2 }, (draft) => {
         const current2 = draft.data(template.id);
@@ -8472,7 +11896,7 @@ var AutomaticRestock = class {
     if (!this.catalogQualified() || !this.custody.prepareCatalogRestock || !template.catalog || !lot.catalog) return false;
     const stall = this.gateway.engine.getLedger().stalls.get(template.stallId);
     if (!stall || stall.status !== "ACTIVE" || stall.ownerAccountId !== template.owner || !["ACTIVE", "SOLD"].includes(lot.status) || lot.catalog.stock.length >= 16) return false;
-    if ((lot.catalog.kind === "PACK" || lot.catalog.components.length > 1 || lot.catalog.offers.length) && (stall.tier ?? 5) !== 20) return false;
+    if ((lot.catalog.kind === "PACK" || lot.catalog.components.length > 1) && (stall.tier ?? 5) !== 20) return false;
     if (JSON.stringify(lot.catalog.components) !== JSON.stringify(template.catalog.components)) throw Error("Listing component identity changed; review its restock template");
     if (this.gateway.engine.getLedger().operations.some((op) => op.type === "BUY" && op.details.lotId === lot.lotId && op.details.saleCompleted !== true)) return false;
     const limit = Math.min(stall.tier ?? 5, this.gateway.engine.getConfig().maxLotsPerStall);
@@ -8481,7 +11905,7 @@ var AutomaticRestock = class {
     const demand = /* @__PURE__ */ new Map();
     for (const component of template.catalog.components) demand.set(component.identity, (demand.get(component.identity) ?? 0) + component.quantity);
     if ([...demand].some(([identity2, count2]) => buffers.filter((b) => b.identity === identity2).reduce((sum, b) => sum + b.count, 0) < count2)) return false;
-    const copyId = `restock_${template.id.replace(/:/g, "_")}_${template.generation + 1}`, prepared = this.custody.prepareCatalogRestock({ ...template, priceCoins: lot.priceCoins, catalog: { ...template.catalog, offers: lot.catalog.offers } }, buffers, copyId), remaining = new Map(prepared.remaining.map((b) => [b.key, b]));
+    const copyId = `restock_${template.id.replace(/:/g, "_")}_${template.generation + 1}`, prepared = this.custody.prepareCatalogRestock({ ...template, priceCoins: lot.priceCoins, catalog: { ...template.catalog, offers: [] } }, buffers, copyId), remaining = new Map(prepared.remaining.map((b) => [b.key, b]));
     if (!prepared.plan.manifest || prepared.plan.manifest.length > 12e3 || prepared.copy.copyId !== copyId || remaining.size !== prepared.remaining.length) throw Error("Invalid complete-pack native manifest");
     validateListingCatalog({ ...lot.catalog, stock: [...lot.catalog.stock, prepared.copy] }, lot.priceCoins);
     for (const [key4, remainder] of remaining) {
@@ -8555,7 +11979,7 @@ var AutomaticRestock = class {
     const ledger = this.gateway.engine.getLedger(), lot = ledger.lots.get(template.currentLotId), stall = ledger.stalls.get(template.stallId);
     if (lot?.catalog && template.catalog) return this.refillCatalog(template, lot, now2);
     if (!lot || lot.status !== "SOLD" || !stall || stall.status !== "ACTIVE" || stall.ownerAccountId !== template.owner) return false;
-    if (!ledger.operations.some((op) => op.type === "BUY" && op.details.lotId === lot.lotId && op.details.saleCompleted === true)) return false;
+    if (lot.deliveredRestockSales === void 0 && !ledger.operations.some((op) => op.type === "BUY" && op.details.lotId === lot.lotId && op.details.saleCompleted === true)) return false;
     const limit = Math.min(stall.tier ?? 5, this.gateway.engine.getConfig().maxLotsPerStall);
     if (stall.lotIds.filter((id3) => ledger.lots.get(id3)?.status === "ACTIVE").length >= limit) return false;
     const buffers = this.buffers().filter((b) => b.owner === template.owner && b.stallId === template.stallId && b.status === "STORED" && b.identity === template.identity && (template.ordinary ? b.ordinary : b.approvedTemplate === template.id));
@@ -8608,6 +12032,10 @@ var AutomaticRestock = class {
         target.lotIds.push(lotId);
         target.revision++;
         target.updatedAt = now2;
+        if (current2.generation > 0 && current2.lastCountedLotId !== current2.currentLotId) {
+          current2.completedRestockedSales++;
+          current2.lastCountedLotId = current2.currentLotId;
+        }
         current2.generation++;
         current2.currentLotId = lotId;
       }
@@ -8798,7 +12226,30 @@ var NativeRestockCustody = class {
 };
 
 // source/server-addons/economy/src/runtime/platform.ts
-import { world as world14, system as system10 } from "@minecraft/server";
+import { world as world16, system as system11 } from "@minecraft/server";
+
+// source/server-addons/economy/src/core/treasury_policy.ts
+var STAFF_RESERVE_CONFIG = "royal:staff_reserve_config";
+var STARTING_TREASURY_DIAMONDS = 1280;
+var STARTING_TREASURY_COINS = STARTING_TREASURY_DIAMONDS * 10;
+var TREASURY_LOW_FREE_COINS = 250;
+var TREASURY_ALERT_INTERVAL_MS = 30 * 60 * 1e3;
+var STAFF_REFILL_TRIGGER_COINS = 1e3;
+var STAFF_REFILL_TARGET_COINS = 5e3;
+var STAFF_REFILL_MAX_DIAMONDS = 500;
+function staffRefillPlan(freeCoins, verifiedStock, continuing = false) {
+  if (!Number.isSafeInteger(freeCoins) || freeCoins < 0 || !Number.isSafeInteger(verifiedStock) || verifiedStock < 0 || typeof continuing !== "boolean") throw Error("Invalid staff reserve snapshot");
+  if (freeCoins >= STAFF_REFILL_TARGET_COINS || !continuing && freeCoins >= STAFF_REFILL_TRIGGER_COINS) return { diamonds: 0, neededDiamonds: 0, shortage: false, complete: true };
+  const neededDiamonds = Math.min(STAFF_REFILL_MAX_DIAMONDS, Math.ceil((STAFF_REFILL_TARGET_COINS - freeCoins) / 10));
+  return { diamonds: Math.min(neededDiamonds, verifiedStock), neededDiamonds, shortage: verifiedStock < neededDiamonds, complete: false };
+}
+function treasuryAlertDecision(freeCoins, now2, previous) {
+  if (!Number.isSafeInteger(freeCoins) || freeCoins < 0 || !Number.isSafeInteger(now2) || now2 < 0) throw new Error("Invalid Treasury monitor snapshot");
+  if (previous && (previous.version !== 1 || typeof previous.low !== "boolean" || !Number.isSafeInteger(previous.attemptedAt) || previous.attemptedAt < 0)) throw new Error("Invalid Treasury notification checkpoint");
+  const low = freeCoins < TREASURY_LOW_FREE_COINS;
+  const notify = low && (!previous?.low || now2 >= previous.attemptedAt + TREASURY_ALERT_INTERVAL_MS);
+  return { notify, checkpoint: { version: 1, low, attemptedAt: notify ? now2 : previous?.attemptedAt ?? 0 } };
+}
 
 // source/server-addons/economy/src/core/auction_bid_evidence.ts
 var key = (auctionId, accountId) => `crown-bidder:${auctionId}:${accountId}`;
@@ -9157,19 +12608,19 @@ function assertSafeDelta(value, name2) {
     );
   }
 }
-function assertMonetaryConservation2(deltas) {
-  assertSafeDelta(deltas.deltaC, "deltaC");
-  assertSafeDelta(deltas.deltaJ, "deltaJ");
-  assertSafeDelta(deltas.deltaL, "deltaL");
-  assertSafeDelta(deltas.deltaB, "deltaB");
-  assertSafeDelta(deltas.deltaR, "deltaR");
-  const coinsChange = deltas.deltaC + deltas.deltaJ + deltas.deltaL + deltas.deltaB;
-  const reserveEquivalentChange = DIAMOND_TO_COIN_RATE * deltas.deltaR;
+function assertMonetaryConservation2(deltas2) {
+  assertSafeDelta(deltas2.deltaC, "deltaC");
+  assertSafeDelta(deltas2.deltaJ, "deltaJ");
+  assertSafeDelta(deltas2.deltaL, "deltaL");
+  assertSafeDelta(deltas2.deltaB, "deltaB");
+  assertSafeDelta(deltas2.deltaR, "deltaR");
+  const coinsChange = deltas2.deltaC + deltas2.deltaJ + deltas2.deltaL + deltas2.deltaB;
+  const reserveEquivalentChange = DIAMOND_TO_COIN_RATE * deltas2.deltaR;
   if (coinsChange !== reserveEquivalentChange) {
     throw new FeePolicyError(
       "CONSERVATION_VIOLATION",
       `Monetary conservation violated: delta(C+J+L+B)=${coinsChange} != 10*delta(R)=${reserveEquivalentChange}`,
-      { deltas, coinsChange, reserveEquivalentChange }
+      { deltas: deltas2, coinsChange, reserveEquivalentChange }
     );
   }
 }
@@ -9201,21 +12652,21 @@ function routeNonTicketFee(fee, currentUnallocatedPot, feeSource) {
   const fundedCoins = Math.min(fee, potHeadroom);
   const burnedCoins = fee - fundedCoins;
   const nextUnallocatedPot = currentUnallocatedPot + fundedCoins;
-  const deltas = Object.freeze({
+  const deltas2 = Object.freeze({
     deltaC: fee === 0 ? 0 : -fee,
     deltaJ: 0,
     deltaL: fundedCoins,
     deltaB: burnedCoins,
     deltaR: 0
   });
-  assertMonetaryConservation2(deltas);
+  assertMonetaryConservation2(deltas2);
   return Object.freeze({
     grossFee: fee,
     fundedCoins,
     burnedCoins,
     nextUnallocatedPot,
     feeSource,
-    deltas
+    deltas: deltas2
   });
 }
 function calculateWithdrawal(diamondCount, currentUnallocatedPot, availableCoins) {
@@ -9243,14 +12694,14 @@ function calculateWithdrawal(diamondCount, currentUnallocatedPot, availableCoins
     }
   }
   const routing = routeNonTicketFee(feeCoins, currentUnallocatedPot, "withdrawal");
-  const deltas = Object.freeze({
+  const deltas2 = Object.freeze({
     deltaC: totalCoinsDebited === 0 ? 0 : -totalCoinsDebited,
     deltaJ: 0,
     deltaL: routing.fundedCoins,
     deltaB: routing.burnedCoins,
     deltaR: diamondCount === 0 ? 0 : -diamondCount
   });
-  assertMonetaryConservation2(deltas);
+  assertMonetaryConservation2(deltas2);
   return Object.freeze({
     diamondCount,
     baseCoinsDebited,
@@ -9259,7 +12710,7 @@ function calculateWithdrawal(diamondCount, currentUnallocatedPot, availableCoins
     fundedCoins: routing.fundedCoins,
     burnedCoins: routing.burnedCoins,
     nextUnallocatedPot: routing.nextUnallocatedPot,
-    deltas
+    deltas: deltas2
   });
 }
 function calculateSalesTax(grossPrice, sellerCarry, currentUnallocatedPot) {
@@ -9288,14 +12739,14 @@ function calculateSalesTax(grossPrice, sellerCarry, currentUnallocatedPot) {
   const taxCoins = q + qRem;
   const netSellerCoins = grossPrice - taxCoins;
   const routing = routeNonTicketFee(taxCoins, currentUnallocatedPot, "marketTax");
-  const deltas = Object.freeze({
+  const deltas2 = Object.freeze({
     deltaC: taxCoins === 0 ? 0 : -taxCoins,
     deltaJ: 0,
     deltaL: routing.fundedCoins,
     deltaB: routing.burnedCoins,
     deltaR: 0
   });
-  assertMonetaryConservation2(deltas);
+  assertMonetaryConservation2(deltas2);
   return Object.freeze({
     grossPrice,
     initialCarry: sellerCarry,
@@ -9305,15 +12756,66 @@ function calculateSalesTax(grossPrice, sellerCarry, currentUnallocatedPot) {
     fundedCoins: routing.fundedCoins,
     burnedCoins: routing.burnedCoins,
     nextUnallocatedPot: routing.nextUnallocatedPot,
-    deltas
+    deltas: deltas2
   });
+}
+
+// source/server-addons/economy/src/core/weekly_fees.ts
+var FEE_SOURCES = ["marketTax", "withdrawal", "stallOpening", "stallUpgrade", "requestUpgrade", "bountyPosting", "arenaHouse", "huntLicence", "ticket", "crownPeek", "templatePurchase"];
+var WEALTH_SHARE_PERCENT = 10;
+var PREFIX = "weekly:fees:";
+function feeWeek(now2) {
+  const date = utcEpochToChicagoCivil(now2), weekday = dayOfWeek(date.year, date.month, date.day);
+  return shiftDateKey(date.dateKey, weekday === 6 && date.hour >= 22 ? 1 : -weekday);
+}
+function readWeeklyFees(holds, week) {
+  const hold = holds.get(PREFIX + week);
+  if (!hold) return {};
+  validatePublicHold(hold);
+  if (hold.kind !== "SERVICE_STATE" || hold.coins !== 0 || !hold.payload) throw Error("Invalid weekly fee record");
+  const data = JSON.parse(hold.payload).data;
+  if (!data || typeof data !== "object" || Array.isArray(data)) throw Error("Invalid weekly fee totals");
+  for (const [key4, value] of Object.entries(data)) {
+    if (!FEE_SOURCES.includes(key4)) throw Error("Unknown recorded fee source");
+    checkedCoins(value, "weekly fee total");
+  }
+  return data;
+}
+function recordWeeklyFee(holds, coins, now2, source) {
+  if (!FEE_SOURCES.includes(source)) throw Error("Unknown collected fee source");
+  checkedCoins(coins, "collected amount");
+  if (!coins) return;
+  const week = feeWeek(now2), key4 = PREFIX + week, previous = holds.get(key4), data = readWeeklyFees(holds, week);
+  data[source] = checkedCoinSum([data[source] ?? 0, coins], "weekly fee total");
+  if (!previous) {
+    const oldest = shiftDateKey(week, -7 * 7);
+    for (const id2 of holds.keys()) if (id2.startsWith(PREFIX) && id2.slice(PREFIX.length) < oldest) {
+      readWeeklyFees(holds, id2.slice(PREFIX.length));
+      holds.delete(id2);
+    }
+    if (holds.size >= 8192) throw Error("Weekly fee record capacity reached");
+  }
+  holds.set(key4, validatePublicHold({
+    holdId: key4,
+    kind: "SERVICE_STATE",
+    status: "HELD",
+    coins: 0,
+    createdAt: previous?.createdAt ?? now2,
+    revision: (previous?.revision ?? 0) + 1,
+    payload: JSON.stringify({ version: 1, data })
+  }));
+}
+function weeklyWealthShare(tally) {
+  const eligible = checkedCoinSum(FEE_SOURCES.filter((s) => s !== "ticket" && s !== "templatePurchase").map((s) => tally[s] ?? 0), "eligible weekly fees");
+  return Math.floor(eligible / 100) * WEALTH_SHARE_PERCENT + Math.floor(eligible % 100 * WEALTH_SHARE_PERCENT / 100);
 }
 
 // source/server-addons/economy/src/core/fee_router.ts
 var TREASURY_HOLD_ID = "royal:free";
-function routeCollectedFee(state2, coins, commitTimestamp) {
+function routeCollectedFee(state2, coins, commitTimestamp, source) {
   checkedCoins(coins, "collected fee");
   const date = utcEpochToChicagoCivil(commitTimestamp);
+  recordWeeklyFee(state2.publicHolds, coins, commitTimestamp, source);
   const daily = dayOfWeek(date.year, date.month, date.day) === 6 ? 0 : Math.min(coins, 100 - state2.monetary.lotteryPotCoins);
   state2.monetary.lotteryPotCoins += daily;
   const treasury2 = coins - daily;
@@ -9433,8 +12935,8 @@ var FinancialDraft = class {
     this.put(claimId, "PROTECTED_REFUND", coins, { kind: "ACCOUNT_PAYMENT", accountId }, accountId);
     return { paidCoins: 0, pendingCoins: coins, claimId };
   }
-  routeFee(coins, when = this.now, _source = "other") {
-    routeCollectedFee({ monetary: this.monetary, publicHolds: this.holds }, coins, when);
+  routeFee(coins, source, when = this.now) {
+    routeCollectedFee({ monetary: this.monetary, publicHolds: this.holds }, coins, when, source);
   }
   validate(reserveDiamonds) {
     validateMonetaryState(this.monetary);
@@ -9576,17 +13078,27 @@ function teamNumber(id2) {
 function baseTitle(draft, plot) {
   return plot.team || draft.data(`base:title:${plot.serial}`)?.team || 0;
 }
-function soloPlots(port2, draft, account2) {
-  const native = port2.nativeOwner(account2), legacy = "name:" + draft.account(account2).displayName;
-  return port2.plots().filter((p) => (p.owner === legacy || p.owner === "id:" + native) && !baseTitle(draft, p));
+function ownedSoloPlots(plots, native, name2, priorGrace) {
+  return plots.filter((plot) => {
+    if (native && plot.owner === "id:" + native) return true;
+    if (plot.owner !== "name:" + name2) return false;
+    if (priorGrace(plot)) return true;
+    throw Error("Land Claim still needs to verify your name-owned house. Reopen Teams after it links your player ID, or ask an operator to review the owner.");
+  });
 }
-function adoptSoloBases(port2, draft, team, account2, approved) {
+var graceKey = (serial) => "base:grace:" + serial;
+function beginBaseGrace(port2, draft, team, account2, approved, now2) {
   port2.assertChestClosed(account2);
-  const solo = soloPlots(port2, draft, account2), n = teamNumber(team.id);
-  if (JSON.stringify(solo.map((p) => p.serial)) !== JSON.stringify(approved)) throw Error("Your protected land changed. Review the team invitation or submit a new application.");
-  const occupied = port2.plots().filter((p) => baseTitle(draft, p) === n).length;
-  if (occupied + solo.length > 2) throw Error("These bases would exceed the two-base team limit. Your land and membership are unchanged. Free a team slot or resolve your solo claims first.");
-  for (const plot of solo) draft.state(`base:title:${plot.serial}`, { team: n });
+  const plots = ownedSoloPlots(port2.plots().filter((plot) => !baseTitle(draft, plot)), port2.nativeOwner(account2), draft.account(account2).displayName, (plot) => {
+    const grace = draft.data(graceKey(plot.serial));
+    return grace?.account === account2 && grace.owner === plot.owner;
+  });
+  if (JSON.stringify(plots.map((plot) => plot.serial)) !== JSON.stringify(approved)) throw Error("Your protected land changed. Review the team invitation or submit a new application.");
+  for (const plot of plots) {
+    const key4 = graceKey(plot.serial), previous = draft.data(key4);
+    const until2 = previous?.owner === plot.owner ? previous.until : now2 + 864e5;
+    draft.state(key4, { serial: plot.serial, account: account2, owner: plot.owner, teamId: team.id, until: until2 });
+  }
 }
 
 // source/server-addons/economy/src/core/bounty_engine.ts
@@ -9696,6 +13208,36 @@ function competitionWeek(now2) {
 
 // source/server-addons/economy/src/core/teams.ts
 var DAY = 864e5;
+var RESPONSE_WINDOW = 7 * DAY;
+var OWNER_ABSENCE = 14 * DAY;
+var activityKey = (teamId) => "team:owner_activity:" + teamId;
+function successor(team, activity2, now2) {
+  const leader = team.members.find((m) => m.role === "OWNER");
+  if (!leader || activity2?.owner !== leader.accountId) return;
+  timestamp(activity2.at);
+  if (now2 - activity2.at < OWNER_ABSENCE) return;
+  const officers = team.members.filter((m) => m.role === "OFFICER");
+  return (officers.length ? officers : team.members.filter((m) => m.role === "MEMBER")).sort((a, b) => a.joinedAt - b.joinedAt || (a.accountId < b.accountId ? -1 : 1))[0]?.accountId;
+}
+function validateExpiry(keys, expires) {
+  if (expires === void 0) return;
+  if (!expires || typeof expires !== "object" || Array.isArray(expires)) throw Error("Invalid team response deadlines");
+  for (const [key4, deadline] of Object.entries(expires)) {
+    if (!keys.includes(key4) || !Number.isSafeInteger(deadline) || deadline < 0) throw Error("Invalid team response deadline");
+  }
+}
+function pending(keys, expires, now2) {
+  return keys.filter((key4) => Object.prototype.hasOwnProperty.call(expires ?? {}, key4) && now2 < expires[key4]);
+}
+function removeApplication(team, account2) {
+  team.applications = team.applications.filter((id2) => id2 !== account2);
+  if (team.applicationBases) delete team.applicationBases[account2];
+  if (team.applicationExpiry) delete team.applicationExpiry[account2];
+}
+function clearInvitations(member) {
+  member.invitations = [];
+  delete member.invitationExpiry;
+}
 var recordKey = (id2) => `team:record:${id2}`;
 var memberKey = (id2) => `team:member:${id2}`;
 var copy = (value) => JSON.parse(JSON.stringify(value));
@@ -9721,6 +13263,7 @@ function validateTeam(value) {
     if (!["OWNER", "OFFICER", "MEMBER"].includes(member.role) || member.joinedAt < value.createdAt) throw Error("Invalid team role");
   }
   value.applications.forEach(id);
+  validateExpiry(value.applications, value.applicationExpiry);
   if (value.applicationBases !== void 0) {
     if (!value.applicationBases || typeof value.applicationBases !== "object" || Array.isArray(value.applicationBases)) throw Error("Invalid protected-base consent");
     for (const [applicant, serials] of Object.entries(value.applicationBases)) {
@@ -9738,6 +13281,7 @@ function membership(value, accountId) {
   const state2 = value ?? { version: 1, accountId, invitations: [], formerAllies: [], notices: [] };
   if (state2.version !== 1 || state2.accountId !== accountId || !Array.isArray(state2.invitations) || state2.invitations.length > 32 || new Set(state2.invitations).size !== state2.invitations.length || !Array.isArray(state2.formerAllies) || !Array.isArray(state2.notices) || new Set(state2.formerAllies.map((a) => a.accountId)).size !== state2.formerAllies.length || new Set(state2.notices.map((n) => n.id)).size !== state2.notices.length) throw Error("Invalid membership record");
   state2.invitations.forEach(id);
+  validateExpiry(state2.invitations, state2.invitationExpiry);
   if (state2.teamId !== void 0) {
     id(state2.teamId);
     timestamp(state2.joinedAt);
@@ -9799,17 +13343,85 @@ var TeamService = class {
   list() {
     return [...this.gateway.engine.getLedger().publicHolds.keys()].filter((k) => k.startsWith("team:record:")).map((k) => this.team(k.slice("team:record:".length))).filter((t) => t.disbandedAt === void 0);
   }
+  invitations(account2, now2) {
+    const member = this.member(account2);
+    return pending(member.invitations, member.invitationExpiry, now2).filter((id2) => {
+      const team = this.team(id2);
+      return team && team.disbandedAt === void 0;
+    });
+  }
+  applicants(team, now2) {
+    return pending(team.applications, team.applicationExpiry, now2);
+  }
+  cancelOtherApplications(draft, account2, except) {
+    for (const key4 of draft.holds.keys()) {
+      if (!key4.startsWith("team:record:")) continue;
+      const team = draftTeam(draft, key4.slice("team:record:".length));
+      if (team.id !== except && team.applications.includes(account2)) {
+        removeApplication(team, account2);
+        saveTeam(draft, team);
+      }
+    }
+  }
+  declineInvitation(actor, teamId, expectedExpiry, sequence, now2) {
+    this.transact(actor, sequence, now2, { action: "declineInvitation", teamId, expectedExpiry }, (draft) => {
+      const m = draftMembership(draft, actor);
+      if (!pending(m.invitations, m.invitationExpiry, now2).includes(teamId) || m.invitationExpiry?.[teamId] !== expectedExpiry) throw Error("Team invitation changed. Reopen Invitations.");
+      m.invitations = m.invitations.filter((id2) => id2 !== teamId);
+      delete m.invitationExpiry[teamId];
+      draft.state(memberKey(actor), m);
+      return { declined: true };
+    });
+  }
+  withdrawApplication(actor, teamId, sequence, now2) {
+    this.transact(actor, sequence, now2, { action: "withdrawApplication", teamId }, (draft) => {
+      const team = draftTeam(draft, teamId);
+      if (!team.applications.includes(actor)) throw Error("Application is no longer pending");
+      removeApplication(team, actor);
+      saveTeam(draft, team);
+      return { withdrawn: true };
+    });
+  }
+  baseCount(teamId) {
+    if (!this.bases) return void 0;
+    const number = teamNumber(teamId);
+    return this.bases.plots().filter((plot) => (plot.team || this.gateway.read(`base:title:${plot.serial}`)?.team) === number).length;
+  }
   soloBaseIds(account2) {
     if (!this.bases) return [];
     const name2 = this.gateway.engine.getAccount(account2)?.displayName, native = this.bases.nativeOwner(account2);
-    return this.bases.plots().filter((p) => !p.team && !this.gateway.read(`base:title:${p.serial}`) && (p.owner === "name:" + name2 || p.owner === "id:" + native)).map((p) => p.serial);
+    const plots = this.bases.plots().filter((plot) => !plot.team && !this.gateway.read("base:title:" + plot.serial));
+    return ownedSoloPlots(plots, native, name2 ?? "", (plot) => {
+      const grace = this.gateway.read(graceKey(plot.serial));
+      return grace?.account === account2 && grace.owner === plot.owner;
+    }).map((plot) => plot.serial);
   }
-  shareExistingBases(actor, approved, sequence, now2) {
-    if (!this.bases || !approved.length) throw Error("No personal bases to share");
-    this.transact(actor, sequence, now2, { action: "shareBases", approved }, (draft) => {
-      const team = this.actorTeam(draft, actor);
-      adoptSoloBases(this.bases, draft, team, actor, approved);
-      return { shared: approved.length };
+  baseDetails(ids) {
+    return this.bases?.plots().filter((plot) => ids.includes(plot.serial)) ?? [];
+  }
+  reclaimableBases(actor, now2) {
+    const team = this.member(actor).teamId;
+    if (!this.bases || !team) return [];
+    const manager = this.team(team)?.members.some((m) => m.accountId === actor && m.role !== "MEMBER");
+    return this.bases.plots().filter((plot) => {
+      const grace = this.gateway.read(graceKey(plot.serial));
+      return grace && grace.teamId === team && now2 < grace.until && grace.owner === plot.owner && !plot.team && !this.gateway.read("base:title:" + plot.serial) && (manager || grace.account === actor);
+    });
+  }
+  reclaimBase(actor, serial, sequence, now2) {
+    if (!this.bases) throw Error("Land Claim is loading.");
+    const port2 = this.bases;
+    this.transact(actor, sequence, now2, { action: "reclaimBase", serial }, (draft) => {
+      const team = this.actorTeam(draft, actor), grace = draft.data(graceKey(serial));
+      const plots = port2.plots(), plot = plots.find((p) => p.serial === serial);
+      if (!plot || !grace || grace.owner !== plot.owner || grace.teamId !== team.id || now2 >= grace.until || baseTitle(draft, plot)) throw Error("This base is no longer available for reclaim.");
+      if (actor !== grace.account) this.officer(team, actor);
+      if (!team.members.some((m) => m.accountId === grace.account)) throw Error("The original owner has left this team.");
+      if (plots.filter((p) => baseTitle(draft, p) === teamNumber(team.id)).length >= 2) throw Error("Both team base slots are occupied.");
+      port2.assertChestClosed(grace.account);
+      draft.state("base:title:" + serial, { team: teamNumber(team.id), privateOnReclaim: true });
+      draft.removeEmpty(graceKey(serial));
+      return { reclaimed: true };
     });
   }
   sameTeam(a, b) {
@@ -9832,7 +13444,7 @@ var TeamService = class {
   transact(actor, sequence, now2, body, transition) {
     id(actor);
     timestamp(now2);
-    const changesLand = ["create", "join", "remove", "role", "shareBases"].includes(String(body.action)) || body.action === "application" && body.accept === true;
+    const changesLand = ["create", "join", "remove", "role", "leadership", "reclaimBase"].includes(String(body.action)) || body.action === "application" && body.accept === true;
     if (changesLand) this.bases?.invalidate();
     try {
       return this.gateway.transact({ issuer: `teams:${actor}`, sequence, now: now2, body }, (draft) => {
@@ -9856,12 +13468,14 @@ var TeamService = class {
       const teamId = `team_${directory.nextId++}`;
       if (draft.hold(recordKey(teamId))) throw Error("Team identity already exists");
       const team = { version: 1, id: teamId, name: name2, tag, revision: 1, createdAt: now2, members: [{ accountId: actor, role: "OWNER", joinedAt: now2 }], applications: [] };
-      if (this.bases) adoptSoloBases(this.bases, draft, team, actor, baseIds);
+      if (this.bases) beginBaseGrace(this.bases, draft, team, actor, baseIds, now2);
+      draft.state(activityKey(teamId), { owner: actor, at: now2 });
       draft.state(recordKey(teamId), validateTeam(team));
       draft.state("team:directory", directory);
+      this.cancelOtherApplications(draft, actor, teamId);
       m.teamId = teamId;
       m.joinedAt = now2;
-      m.invitations = [];
+      clearInvitations(m);
       draft.state(memberKey(actor), m);
       return { teamId };
     });
@@ -9874,13 +13488,19 @@ var TeamService = class {
       if (team.members.length >= 4) throw Error("Team already has four members");
       const m = draftMembership(draft, target);
       this.joinAllowed(m, now2);
-      if (!m.invitations.includes(team.id)) {
-        if (m.invitations.length >= 32) throw Error("Recipient has too many pending invitations");
-        m.invitations.push(team.id);
-      }
-      draft.state(memberKey(target), m);
+      this.offerInvitation(draft, m, team.id, now2);
       return { invited: true };
     });
+  }
+  offerInvitation(draft, member, teamId, now2) {
+    member.invitations = pending(member.invitations, member.invitationExpiry, now2);
+    member.invitationExpiry = Object.fromEntries(member.invitations.map((id2) => [id2, member.invitationExpiry[id2]]));
+    if (!member.invitations.includes(teamId)) {
+      if (member.invitations.length >= 32) throw Error("Recipient has too many pending invitations");
+      member.invitations.push(teamId);
+    }
+    member.invitationExpiry[teamId] = now2 + RESPONSE_WINDOW;
+    draft.state(memberKey(member.accountId), member);
   }
   apply(actor, teamId, sequence, now2, baseIds = []) {
     id(teamId);
@@ -9888,6 +13508,8 @@ var TeamService = class {
       this.joinAllowed(draftMembership(draft, actor), now2);
       const team = draftTeam(draft, teamId);
       if (team.disbandedAt !== void 0 || team.members.length >= 4) throw Error("Team is closed or full");
+      for (const applicant of [...team.applications]) if (!team.applicationExpiry?.[applicant] || now2 >= team.applicationExpiry[applicant]) removeApplication(team, applicant);
+      team.applicationExpiry = { ...team.applicationExpiry, [actor]: now2 + RESPONSE_WINDOW };
       if (!team.applications.includes(actor)) {
         if (team.applications.length >= 64) throw Error("Team applications are full");
         team.applications.push(actor);
@@ -9905,6 +13527,7 @@ var TeamService = class {
     return this.transact(actor, sequence, now2, { action: "join", teamId, baseIds }, (draft) => {
       const m = draftMembership(draft, actor);
       if (!m.invitations.includes(teamId)) throw Error("Team invitation required");
+      if (!pending(m.invitations, m.invitationExpiry, now2).includes(teamId)) throw Error("Team invitation expired. Ask for a new invitation.");
       this.addMember(draft, draftTeam(draft, teamId), m, now2, baseIds);
       return { joined: true };
     });
@@ -9915,10 +13538,18 @@ var TeamService = class {
       const team = this.actorTeam(draft, actor);
       this.officer(team, actor);
       if (!team.applications.includes(target)) throw Error("Application is no longer pending");
+      if (accept && !this.applicants(team, now2).includes(target)) throw Error("Application expired. Ask the player to apply again.");
+      if (accept && this.bases && JSON.stringify(team.applicationBases?.[target] ?? []) !== JSON.stringify(this.soloBaseIds(target))) {
+        const member = draftMembership(draft, target);
+        this.joinAllowed(member, now2);
+        this.offerInvitation(draft, member, team.id, now2);
+        removeApplication(team, target);
+        saveTeam(draft, team);
+        return { accepted: false, needsConsent: true };
+      }
       if (accept) this.addMember(draft, team, draftMembership(draft, target), now2, team.applicationBases?.[target] ?? []);
       else {
-        if (team.applicationBases) delete team.applicationBases[target];
-        team.applications = team.applications.filter((a) => a !== target);
+        removeApplication(team, target);
         saveTeam(draft, team);
       }
       return { accepted: accept };
@@ -9932,14 +13563,14 @@ var TeamService = class {
     this.changeAllowed([m.accountId, ...team.members.map((x) => x.accountId)], now2);
     this.joinAllowed(m, now2);
     if (team.disbandedAt !== void 0 || team.members.length >= 4) throw Error("Team is closed or full");
-    if (this.bases) adoptSoloBases(this.bases, draft, team, m.accountId, baseIds);
-    if (team.applicationBases) delete team.applicationBases[m.accountId];
+    if (this.bases) beginBaseGrace(this.bases, draft, team, m.accountId, baseIds, now2);
+    this.cancelOtherApplications(draft, m.accountId, team.id);
+    removeApplication(team, m.accountId);
     team.members.push({ accountId: m.accountId, role: "MEMBER", joinedAt: now2 });
-    team.applications = team.applications.filter((a) => a !== m.accountId);
     saveTeam(draft, team);
     m.teamId = team.id;
     m.joinedAt = now2;
-    m.invitations = [];
+    clearInvitations(m);
     draft.state(memberKey(m.accountId), m);
   }
   actorTeam(draft, actor) {
@@ -9954,6 +13585,44 @@ var TeamService = class {
     if (!role || role === "MEMBER") throw Error("Team officer permission required");
     return role;
   }
+  observeOwnerActivity(account2, now2) {
+    timestamp(now2);
+    const teamId = this.member(account2).teamId, team = teamId && this.team(teamId);
+    if (!team) return;
+    const owner = team.members.find((m) => m.role === "OWNER").accountId, previous = this.gateway.read(activityKey(team.id));
+    if (previous?.owner === owner && (account2 !== owner || previous.at >= now2)) return;
+    const issuer = "team_observe:" + team.id;
+    this.gateway.transact({ issuer, sequence: this.gateway.nextSequence(issuer), body: { owner, account: account2 }, now: now2 }, (draft) => {
+      if (draftTeam(draft, team.id).members.find((m) => m.role === "OWNER")?.accountId !== owner) throw Error("Team owner changed");
+      draft.state(activityKey(team.id), { owner, at: now2 });
+      return { observed: true };
+    });
+  }
+  leadershipCandidate(team, now2) {
+    return successor(team, this.gateway.read(activityKey(team.id)), now2);
+  }
+  transferLeadership(actor, teamId, target, revision, sequence, now2, options) {
+    options.authorizeOperator?.();
+    this.transact(actor, sequence, now2, { action: "leadership", teamId, target, revision, operator: !!options.authorizeOperator }, (draft) => {
+      options.authorizeOperator?.();
+      const team = draftTeam(draft, teamId), prior = team.members.find((m) => m.role === "OWNER"), next = team.members.find((m) => m.accountId === target);
+      if (!prior || !next || prior === next || team.revision !== revision) throw Error("Roster changed. Review the current team.");
+      if (!options.authorizeOperator && (actor !== target || options.ownerOnline(prior.accountId) || successor(team, draft.data(activityKey(teamId)), now2) !== target))
+        throw Error("Leadership is unavailable. The owner must be away for 14 days and the senior eligible teammate must claim.");
+      this.changeAllowed(team.members.map((m) => m.accountId), now2);
+      prior.role = "OFFICER";
+      next.role = "OWNER";
+      saveTeam(draft, team);
+      draft.state(activityKey(teamId), { owner: target, at: now2 });
+      for (const teammate of team.members) {
+        const m = draftMembership(draft, teammate.accountId);
+        if (m.teamId !== teamId) throw Error("Roster changed before transfer");
+        m.notices.push({ id: teamId + ":owner:" + team.revision, message: draft.account(target).displayName.slice(0, 64) + " is the new team owner. " + draft.account(prior.accountId).displayName.slice(0, 64) + " is now an officer.", createdAt: now2 });
+        draft.state(memberKey(teammate.accountId), m);
+      }
+      return { transferred: true };
+    });
+  }
   setRole(actor, target, role, expectedRevision, sequence, now2) {
     id(target);
     if (!["OFFICER", "MEMBER", "OWNER"].includes(role)) throw Error("Invalid role");
@@ -9964,7 +13633,10 @@ var TeamService = class {
       if (team.revision !== expectedRevision) throw Error("Team roster changed; reopen management");
       const member = team.members.find((m) => m.accountId === target);
       if (!member || target === actor) throw Error("Choose another current member");
-      if (role === "OWNER") team.members.find((m) => m.accountId === actor).role = "OFFICER";
+      if (role === "OWNER") {
+        team.members.find((m) => m.accountId === actor).role = "OFFICER";
+        draft.state(activityKey(team.id), { owner: target, at: now2 });
+      }
       member.role = role;
       saveTeam(draft, team);
       return { changed: true };
@@ -10006,7 +13678,7 @@ var TeamService = class {
           delete m.teamId;
           delete m.joinedAt;
           m.lastLeftAt = now2;
-          m.invitations = [];
+          clearInvitations(m);
         }
         draft.state(memberKey(current2.accountId), m);
       }
@@ -10015,6 +13687,7 @@ var TeamService = class {
         team.disbandedAt = now2;
         team.applications = [];
         delete team.applicationBases;
+        delete team.applicationExpiry;
       }
       saveTeam(draft, team);
       return { left: true };
@@ -10042,6 +13715,16 @@ var HUNTING_CACHE_ITEMS = Object.freeze([
   { typeId: "minecraft:web", amount: 16 }
 ].map((item2) => Object.freeze(item2)));
 var HUNTING_CACHE_CATALOG = JSON.stringify({ version: 1, source: "SERVER_WEEKLY_PRIZE", items: HUNTING_CACHE_ITEMS, potionDurationTicks: 3600 });
+function cacheChestContents(size) {
+  if (!Number.isInteger(size) || size < 1 || size > 4) throw Error("Invalid winning team size");
+  const contents = [];
+  for (const [id2, perPlayer, stack] of [["arrow", 32, 64], ["cooked_beef", 32, 64], ["web", 8, 64], ["golden_apple", 2, 64], ["shield", 1, 1]]) {
+    for (let count2 = perPlayer * size; count2 > 0; count2 -= stack) contents.push({ typeId: "minecraft:" + id2, amount: Math.min(stack, count2) });
+  }
+  for (const potion of ["Swiftness", "FireResistance"]) for (let i = 0; i < size; i++) contents.push({ typeId: "minecraft:potion", amount: 1, potion });
+  return contents;
+}
+var chestCatalog = (size) => JSON.stringify({ version: 2, items: cacheChestContents(size), potionDurationTicks: 3600 });
 var PAGE = 16;
 var index = (owner) => `competition:cache_inbox:${owner}`;
 var pageKey = (owner, page) => `${index(owner)}:${page}`;
@@ -10059,8 +13742,13 @@ function validate(record, id2) {
   account(record.leader);
   account(record.recipient);
   time(record.createdAt);
-  if (record.version !== 1 || record.id !== id2 || id2 !== cacheId(record.weekKey, record.teamId) || record.catalog !== HUNTING_CACHE_CATALOG || typeof record.teamName !== "string" || !record.teamName || record.teamName.length > 32 || !Number.isSafeInteger(record.revision) || record.revision < 1 || !Array.isArray(record.members) || record.members.length < 1 || record.members.length > 4 || new Set(record.members).size !== record.members.length || !record.members.includes(record.leader) || !record.members.includes(record.recipient) || !Array.isArray(record.indexedRecipients) || record.indexedRecipients.length > 4 || new Set(record.indexedRecipients).size !== record.indexedRecipients.length || !record.indexedRecipients.includes(record.recipient) || record.indexedRecipients.some((id3) => !record.members.includes(id3)) || !["PENDING", "INTENT", "HELD", "DELIVERED"].includes(record.status)) throw Error("Invalid hunting cache entitlement");
+  if (record.version !== 1 || record.id !== id2 || id2 !== cacheId(record.weekKey, record.teamId) || record.format !== void 0 && record.format !== "TEAM_CHEST" || record.catalog !== (record.format === "TEAM_CHEST" ? chestCatalog(record.members.length) : HUNTING_CACHE_CATALOG) || typeof record.teamName !== "string" || !record.teamName || record.teamName.length > 32 || !Number.isSafeInteger(record.revision) || record.revision < 1 || !Array.isArray(record.members) || record.members.length < 1 || record.members.length > 4 || new Set(record.members).size !== record.members.length || !record.members.includes(record.leader) || !record.format && !record.members.includes(record.recipient) || !Array.isArray(record.indexedRecipients) || record.indexedRecipients.length > 4 || new Set(record.indexedRecipients).size !== record.indexedRecipients.length || !record.format && !record.indexedRecipients.includes(record.recipient) || record.indexedRecipients.some((id3) => !record.members.includes(id3)) || !(record.format ? ["PENDING", "INTENT", "HELD", "COLLECTED", "PLACING", "DELIVERED"] : ["PENDING", "INTENT", "HELD", "DELIVERED"]).includes(record.status)) throw Error("Invalid hunting cache entitlement");
   record.members.forEach(account);
+  if (record.placement) {
+    const t = record.placement.target;
+    account(record.placement.owner);
+    if (record.format !== "TEAM_CHEST" || !["PLACING", "DELIVERED"].includes(record.status) || !t || !["minecraft:overworld", "minecraft:nether", "minecraft:the_end"].includes(t.dimension) || ![t.x, t.y, t.z].every(Number.isSafeInteger) || Math.abs(t.x) > 3e7 || Math.abs(t.z) > 3e7 || Math.abs(t.y) > 2048) throw Error("Invalid saved cache chest position");
+  } else if (record.status === "PLACING" || record.format && record.status === "DELIVERED") throw Error("Missing cache chest placement");
   if (record.deliveryManifest !== void 0 && (typeof record.deliveryManifest !== "string" || !record.deliveryManifest || record.deliveryManifest.length > 14e3)) throw Error("Invalid cache delivery manifest");
   if (record.status !== "PENDING" && !record.deliveryManifest) throw Error("Cache delivery intent is missing");
   if (record.status === "DELIVERED") {
@@ -10091,10 +13779,176 @@ function appendRecipient(draft, owner, id2) {
 function queueHuntingCache(draft, input) {
   const id2 = cacheId(input.weekKey, input.teamId);
   if (draft.hold(id2)) throw Error("Weekly team cache already exists");
-  const record = validate({ ...input, version: 1, id: id2, recipient: input.leader, indexedRecipients: [input.leader], revision: 1, catalog: HUNTING_CACHE_CATALOG, status: "PENDING" }, id2);
+  const record = validate({ ...input, version: 1, id: id2, recipient: input.leader, indexedRecipients: [input.leader], revision: 1, catalog: input.format ? chestCatalog(input.members.length) : HUNTING_CACHE_CATALOG, status: "PENDING" }, id2);
   draft.state(id2, record);
   appendRecipient(draft, record.recipient, id2);
+  if (record.format) appendRecipient(draft, "cacheTeam/" + record.teamId, id2);
 }
+var WeeklyHuntingCaches = class {
+  constructor(gateway) {
+    this.gateway = gateway;
+  }
+  record(id2) {
+    return validate(this.gateway.read(id2), id2);
+  }
+  /** Explicit menu paging only. No per-tick load of historical cache records. */
+  page(owner, page = 0) {
+    account(owner);
+    if (!Number.isSafeInteger(page) || page < 0) throw Error("Invalid cache page");
+    const total2 = count(this.gateway.read(index(owner))), pages = Math.ceil(total2 / PAGE);
+    if (page >= pages) return { page, pages, records: [] };
+    const ids = this.gateway.read(pageKey(owner, page))?.ids;
+    if (!Array.isArray(ids) || ids.length !== Math.min(PAGE, total2 - page * PAGE) || new Set(ids).size !== ids.length) throw Error("Cache inbox page missing or corrupt");
+    return { page, pages, records: ids.map((id2) => this.record(id2)).filter((r) => (r.recipient === owner || r.leader === owner) && r.status !== "DELIVERED") };
+  }
+  canCollect(record, actor) {
+    if (!record.format) return actor === record.recipient;
+    if (record.status !== "PENDING") return actor === record.recipient;
+    if (record.assignment) return actor === record.recipient;
+    return !!new TeamService(this.gateway, () => false).team(record.teamId)?.members.some((m) => m.accountId === actor && m.role !== "MEMBER");
+  }
+  /** Team and personal indexes also cover newly promoted officers and old saved awards. */
+  availablePage(owner, page = 0) {
+    const team = new TeamService(this.gateway, () => false).member(owner).teamId;
+    const personalPages = Math.ceil(count(this.gateway.read(index(owner))) / PAGE);
+    const teamIndex = team ? "cacheTeam/" + team : void 0;
+    const teamCount = teamIndex ? count(this.gateway.read(index(teamIndex))) : 0;
+    const teamPages = Math.ceil(teamCount / PAGE), pages = personalPages + teamPages;
+    if (!Number.isSafeInteger(page) || page < 0) throw Error("Invalid cache page");
+    if (page >= pages) return { page, pages, records: [] };
+    if (teamIndex && page < teamPages) {
+      const ids = this.gateway.read(pageKey(teamIndex, page))?.ids;
+      if (!Array.isArray(ids) || ids.length !== Math.min(PAGE, teamCount - page * PAGE) || new Set(ids).size !== ids.length) throw Error("Team cache index unavailable");
+      return { page, pages, records: ids.map((id2) => this.record(id2)).filter((r) => r.teamId === team && r.format && ["PENDING", "INTENT", "HELD"].includes(r.status) && this.canCollect(r, owner)) };
+    }
+    const personal = this.page(owner, page - teamPages);
+    return { page, pages, records: personal.records.filter((r) => !r.format || r.teamId !== team && this.canCollect(r, owner)) };
+  }
+  assign(actor, id2, recipient, expectedRevision, now2, operator) {
+    time(now2);
+    account(actor);
+    account(recipient);
+    if (operator) operator.assertAuthorized();
+    const current2 = this.record(id2);
+    if (current2.status !== "PENDING" || current2.revision !== expectedRevision || !current2.members.includes(recipient) || !operator && actor !== current2.leader) throw Error("Only the snapshot leader may designate a snapshot member before delivery");
+    if (operator && (typeof operator.reason !== "string" || !operator.reason.trim() || operator.reason.trim().length > 200)) throw Error("Record a short operator reassignment reason");
+    const issuer = `cache_assignment:${actor}`;
+    this.gateway.transact({ issuer, sequence: this.gateway.nextSequence(issuer), body: { id: id2, recipient, expectedRevision }, now: now2 }, (draft) => {
+      if (operator) operator.assertAuthorized();
+      draft.account(actor);
+      const record = validate(draft.data(id2), id2);
+      if (record.status !== "PENDING" || record.revision !== expectedRevision || !operator && actor !== record.leader || !record.members.includes(recipient)) throw Error("Cache assignment changed; reopen the menu");
+      if (record.recipient !== recipient) {
+        record.recipient = recipient;
+        if (!record.indexedRecipients.includes(recipient)) {
+          appendRecipient(draft, recipient, id2);
+          record.indexedRecipients.push(recipient);
+        }
+      }
+      if (operator) record.assignment = { operator: actor, reason: operator.reason.trim(), at: now2 };
+      record.revision++;
+      draft.state(id2, record);
+      return { assigned: true };
+    });
+  }
+  claim(owner, id2, plan, now2) {
+    time(now2);
+    const current2 = this.record(id2);
+    if (!this.canCollect(current2, owner)) throw Error("This cache requires its assigned collector or a winning team officer");
+    if (current2.status !== "PENDING") return current2.status;
+    if (!plan.nativeQualified) throw Error("Native hunting-cache delivery is not qualified");
+    if (plan.awardId !== id2 || plan.recipient !== owner || plan.revision !== current2.revision || plan.catalog !== current2.catalog || typeof plan.manifest !== "string" || !plan.manifest || plan.manifest.length > 14e3) throw Error("Cache preparation does not match the saved entitlement");
+    if (!plan.hasCapacity) return "PENDING";
+    const issuer = `cache_claim:${id2}`, sequence = this.gateway.nextSequence(issuer);
+    this.gateway.transact({ issuer, sequence, body: { intent: true, revision: current2.revision }, now: now2 }, (draft) => {
+      draft.account(owner);
+      const record = validate(draft.data(id2), id2);
+      if (record.status !== "PENDING" || record.revision !== current2.revision) throw Error("Cache changed before delivery");
+      if (record.format && !record.assignment) {
+        if (!draftTeam(draft, record.teamId).members.some((m) => m.accountId === owner && m.role !== "MEMBER")) throw Error("Winning team officer required");
+      } else if (record.recipient !== owner) throw Error("Cache collector changed");
+      record.recipient = owner;
+      record.status = "INTENT";
+      record.deliveryManifest = plan.manifest;
+      record.revision++;
+      draft.state(id2, record);
+      return { intent: true };
+    });
+    let outcome = "AMBIGUOUS";
+    try {
+      outcome = plan.deliver();
+    } catch {
+    }
+    return this.gateway.transact({ issuer, sequence: sequence + 1, body: { outcome }, now: now2 }, (draft) => {
+      const record = validate(draft.data(id2), id2);
+      if (record.status !== "INTENT" || record.deliveryManifest !== plan.manifest || record.recipient !== owner) throw Error("Cache delivery intent changed");
+      record.status = outcome === "DELIVERED" ? record.format ? "COLLECTED" : "DELIVERED" : outcome === "NOT_DELIVERED" ? "PENDING" : "HELD";
+      if (record.status === "DELIVERED") record.deliveredAt = now2;
+      if (record.status === "PENDING") delete record.deliveryManifest;
+      record.revision++;
+      draft.state(id2, record);
+      return { status: record.status };
+    }).status;
+  }
+  place(actor, id2, target, now2, port2) {
+    const record = this.record(id2);
+    if (!record.format || !["COLLECTED", "PLACING"].includes(record.status)) throw Error("This Hunting Cache has already been used or is unavailable");
+    const issuer = "cache_place:" + id2, same3 = (a, b) => a.dimension === b.dimension && a.x === b.x && a.y === b.y && a.z === b.z;
+    const checkMember = (draft) => {
+      if (!draftTeam(draft, record.teamId).members.some((m) => m.accountId === actor)) throw Error("Only a member of the winning team can use this item");
+    };
+    const step = (action, run) => {
+      this.gateway.transact({ issuer, sequence: this.gateway.nextSequence(issuer), body: { actor, target, action }, now: now2 }, (draft) => {
+        checkMember(draft);
+        const saved = validate(draft.data(id2), id2);
+        run(saved);
+        saved.revision++;
+        draft.state(id2, validate(saved, id2));
+        return { saved: true };
+      });
+    };
+    port2.guard();
+    if (record.status === "COLLECTED") {
+      step("begin", (saved) => {
+        if (saved.status !== "COLLECTED") throw Error("Another cache placement started");
+        saved.status = "PLACING";
+        saved.placement = { owner: actor, target: { ...target } };
+      });
+      port2.fill();
+    } else if (!record.placement || !same3(record.placement.target, target) || record.placement.owner !== actor) throw Error("This cache has a saved placement at another position");
+    if (!port2.verify()) throw Error("Chest contents need review at the original position. The cache item is retained.");
+    if (!record.placement?.verified) step("verify", (saved) => {
+      if (saved.status !== "PLACING" || !saved.placement || !same3(saved.placement.target, target)) throw Error("Cache position changed");
+      saved.placement.verified = true;
+    });
+    step("finish", (saved) => {
+      if (saved.status !== "PLACING" || !saved.placement?.verified) throw Error("Cache verification missing");
+      saved.status = "DELIVERED";
+      saved.deliveredAt = now2;
+    });
+    port2.consume();
+  }
+  /** Native read-only observation of every saved destination; no observation
+   * may create, repair, replace or redeliver any missing part of the prize. */
+  acknowledgeObserved(owner, id2, manifest, now2) {
+    time(now2);
+    const current2 = this.record(id2);
+    if (current2.recipient !== owner || current2.deliveryManifest !== manifest) throw Error("Cache observation does not match its saved delivery");
+    if (current2.status === "DELIVERED" || current2.status === "COLLECTED") return;
+    if (!["INTENT", "HELD"].includes(current2.status)) throw Error("Cache observation does not match its saved delivery");
+    const issuer = `cache_observed:${id2}`;
+    this.gateway.transact({ issuer, sequence: 1, body: { owner }, now: now2 }, (draft) => {
+      draft.account(owner);
+      const record = validate(draft.data(id2), id2);
+      if (record.recipient !== owner || !["INTENT", "HELD"].includes(record.status) || record.deliveryManifest !== manifest) throw Error("Cache observation changed");
+      record.status = record.format ? "COLLECTED" : "DELIVERED";
+      if (!record.format) record.deliveredAt = now2;
+      record.revision++;
+      draft.state(id2, record);
+      return { acknowledged: true };
+    });
+  }
+};
 
 // source/server-addons/economy/src/core/weekly_competition.ts
 var LAUNCH = "competition:launch";
@@ -10113,6 +13967,13 @@ function validateCharter(value, coins) {
   const week = weekFromKey(value?.weekKey);
   if (!value || value.version !== 1 || !value.teamId || !["ACTIVE", "EXPIRED"].includes(value.status) || !Number.isSafeInteger(value.activatedAt) || value.activatedAt < week.cutoffAt || value.expiresAt !== competitionWeek(week.nextStartAt).cutoffAt || value.activatedAt >= value.expiresAt || !Number.isSafeInteger(value.spentCoins) || value.spentCoins < 0 || value.spentCoins > 20 || coins !== (value.status === "ACTIVE" ? 20 - value.spentCoins : 0) || !Array.isArray(value.beneficiaries) || value.beneficiaries.length < 1 || value.beneficiaries.length > 4 || new Set(value.beneficiaries).size !== value.beneficiaries.length || value.beneficiaries.some((id2) => typeof id2 !== "string" || !id2) || !Array.isArray(value.halfCarry) || value.halfCarry.length > 4 || new Set(value.halfCarry.map((c) => c.accountId)).size !== value.halfCarry.length || value.halfCarry.some((c) => !value.beneficiaries.includes(c.accountId) || ![0, 1].includes(c.half))) throw Error("Invalid reserved Merchant Charter");
   return value;
+}
+function sellerTaxExempt(ledger, account2, now2) {
+  const right = holdData(ledger.publicHolds.get("competition:tax_free:" + account2));
+  if (!right) return false;
+  const week = weekFromKey(right.week);
+  if (right.start !== week.cutoffAt || right.end !== competitionWeek(week.nextStartAt).cutoffAt) throw Error("Invalid Wealth Crown tax exemption");
+  return now2 >= right.start && now2 < right.end;
 }
 function planCharterRebate(ledger, seller, taxCoins, now2) {
   checkedCoins(taxCoins, "actual sale tax");
@@ -10155,6 +14016,11 @@ function validateResult(value, weekKey) {
     if (!Array.isArray(ids) || new Set(ids).size !== ids.length || ids.some((id2) => typeof id2 !== "string" || !id2)) throw Error("Invalid weekly winner directory");
   }
   if ([...value.wealthWinners, ...value.wildernessWinners].some((id2) => !value.teamIds.includes(id2)) || value.status === "HELD" && (!value.reason || value.teamIds.length || value.wealthWinners.length || value.wildernessWinners.length || value.topMerchants.length || value.topHunters.length || value.charterStatus !== "NONE") || value.status === "FROZEN" && value.wealthWinners.length === 0 !== (value.charterStatus === "NONE")) throw Error("Invalid weekly result entitlement");
+  if (value.wealthReward) {
+    const reward = value.wealthReward;
+    for (const n of [reward.due, reward.paid, reward.shortfall]) checkedCoins(n, "wealth reward");
+    if (reward.due !== checkedCoinSum([reward.paid, reward.shortfall], "wealth reward") || !value.wealthWinners.length || value.status !== "FROZEN") throw Error("Invalid Wealth Crown reward");
+  }
   return value;
 }
 function best(entries, value, id2) {
@@ -10316,7 +14182,7 @@ var WeeklyCompetition = class {
   }
   expireChartersInDraft(draft, saved, now2) {
     if (now2 < saved.charterExpiresAt || !["PENDING", "FUNDED"].includes(saved.charterStatus)) return;
-    if (saved.charterStatus === "FUNDED") for (const teamId of saved.wealthWinners) {
+    if (saved.charterStatus === "FUNDED" && !saved.wealthReward) for (const teamId of saved.wealthWinners) {
       const key4 = charterKey(saved.weekKey, teamId), hold = draft.hold(key4), raw = draft.data(key4);
       if (!hold || !raw) throw Error("Expired Charter backing missing");
       const charter = validateCharter(raw, hold.coins);
@@ -10371,6 +14237,11 @@ var WeeklyCompetition = class {
     if (existing) return validateResult(existing, weekKey);
     const week = weekFromKey(weekKey), launch = validLaunch(draft.data(LAUNCH));
     if (!launch || week.startAt < launch.firstWeekStartAt || now2 < week.cutoffAt) throw Error("Competition week is not due");
+    for (const id2 of draft.holds.keys()) if (id2.startsWith("combat:disconnect:")) {
+      const departure = draft.data(id2);
+      if (departure?.counter && departure.departedAt >= week.startAt && departure.departedAt < week.cutoffAt && departure.safety?.status === "PENDING")
+        throw Error("A pre-cutoff hunter departure still needs its land-safety receipt");
+    }
     if (!Array.isArray(wealth) || wealth.length !== draft.accounts.size || new Set(wealth.map((e) => e.accountId)).size !== wealth.length) throw Error("Verified wealth must include every registered account once");
     const balances = /* @__PURE__ */ new Map();
     for (const entry of wealth) {
@@ -10428,9 +14299,21 @@ var WeeklyCompetition = class {
     for (const [account2, titles] of grants) draft.state(`competition:titles:${account2}`, { version: 1, weekKey, expiresAt: result.charterExpiresAt, titles });
     for (const teamId of result.wildernessWinners) {
       const team = frozen.find((t) => t.teamId === teamId);
-      queueHuntingCache(draft, { weekKey, teamId, teamName: team.name, leader: team.leader, members: team.members.map((m) => m.accountId), createdAt: now2 });
+      queueHuntingCache(draft, { format: "TEAM_CHEST", weekKey, teamId, teamName: team.name, leader: team.leader, members: team.members.map((m) => m.accountId), createdAt: now2 });
     }
     this.expirePreviousCharters(draft, now2);
+    if (wealthWinners.length) {
+      const due = weeklyWealthShare(readWeeklyFees(draft.holds, weekKey)), available2 = draft.hold(ROYAL_FREE_HOLD)?.coins ?? 0, paid = Math.min(due, available2);
+      const beneficiaries = wealthWinners.flatMap((id2) => draftTeam(draft, id2).members).sort((a, b) => a.joinedAt - b.joinedAt || a.accountId.localeCompare(b.accountId));
+      const base = Math.floor(paid / beneficiaries.length), extra = paid % beneficiaries.length;
+      beneficiaries.forEach((member, index3) => {
+        const amount = base + (index3 < extra ? 1 : 0);
+        draft.pay(ROYAL_FREE_HOLD, member.accountId, amount, `wealth_share:${weekKey}:${member.accountId}`);
+        draft.state("competition:tax_free:" + member.accountId, { week: weekKey, start: week.cutoffAt, end: result.charterExpiresAt });
+      });
+      result.wealthReward = { due, paid, shortfall: due - paid };
+      result.charterStatus = "FUNDED";
+    }
     draft.state(resultKey(weekKey), validateResult(result, weekKey));
     draft.state("competition:latest", { weekKey });
     return result;
@@ -10467,6 +14350,7 @@ var WeeklyCompetition = class {
       draft.state(key5, { kills: checkedCoinSum([prior?.kills ?? 0, 1], "all-time wilderness kills") });
     };
     if (now2 >= launch.firstWeekStartAt && week.open) {
+      if (draft.data(resultKey(week.weekKey))?.status === "FROZEN") throw Error("A frozen weekly result cannot receive a late death credit");
       const individualKey = scoreKey("player", week.weekKey, killer), individual = score(draft.data(individualKey), week.weekKey, killer, false);
       bump(individual, killer, false);
       draft.state(individualKey, individual);
@@ -10501,15 +14385,15 @@ var EconomyEngine = class {
     if (this.stallCustodyGuard && this.stallCustodyGuard !== guard) throw Error("Stall custody guard already installed");
     this.stallCustodyGuard = guard;
   }
-  isStallCustodyReady(stallId) {
+  isStallCustodyReady(stallId, creating = false) {
     try {
-      return !this.stallCustodyGuard || this.stallCustodyGuard(stallId);
+      return !this.stallCustodyGuard || this.stallCustodyGuard(stallId, creating);
     } catch {
       return false;
     }
   }
-  stallCustodyBlocked(stallId) {
-    return this.isStallCustodyReady(stallId) ? null : fail("READ_ONLY_MODE", "Listing shelf originals must finish recall before this stall can change");
+  stallCustodyBlocked(stallId, creating = false) {
+    return this.isStallCustodyReady(stallId, creating) ? null : fail("READ_ONLY_MODE", "Listing shelf originals must finish recall before this stall can change");
   }
   catalogQualified;
   installCatalogQualification(check) {
@@ -10574,6 +14458,9 @@ var EconomyEngine = class {
   saleNoticeSnapshots = /* @__PURE__ */ new WeakMap();
   getConfig() {
     return this.storageManager.isCowEnabled() ? { ...this.config, storageBackend: "cow" } : this.config;
+  }
+  financialNow() {
+    return this.nativeDeathCaptureAt ?? this.financialClock();
   }
   getLedger() {
     return this.ledger;
@@ -11128,6 +15015,9 @@ var EconomyEngine = class {
       return fail("INVALID_AMOUNT", String(error));
     }
     return this.locker.withLocks(["global:crown-auction"], () => {
+      const previous = this.ledger.auctionCalendar;
+      if (previous && now2 >= crownAuctionWindow(previous.firstChicagoDate, 1).startEpochMs)
+        return fail("READ_ONLY_MODE", "The Crown Auction calendar is locked after day one starts");
       if (this.ledger.auctionCalendar?.calendarId === calendarId) return fail("INVALID_AMOUNT", "Calendar ID is already configured");
       if (Array.from(this.ledger.auctions.values()).some((a) => a.status === "OPEN")) return fail("READ_ONLY_MODE", "Settle existing auctions before changing the calendar");
       if (Array.from(this.ledger.auctions.values()).some((a) => a.calendarId === calendarId)) return fail("INVALID_AMOUNT", "Do not reuse an old calendar ID");
@@ -11211,7 +15101,7 @@ var EconomyEngine = class {
     return this.locker.withLocks(["global:crown-auction", ...affected.map((id2) => `acc:${id2}`)], () => {
       const auction = this.ledger.auctions.get(auctionId), bidder = this.ledger.accounts.get(accountId);
       if (!bidder) return fail("ACCOUNT_NOT_FOUND", "Visit a teller before bidding");
-      if (!bidder.bankCardActivated) return fail("READ_ONLY_MODE", "Activate your Bank Card before bidding");
+      if (!bidder.bankCardActivated) return fail("READ_ONLY_MODE", "Activate your Server Card before bidding");
       if (auction.status !== "OPEN" || now2 < auction.startEpochMs || now2 >= auction.endEpochMs) return fail("INVALID_AMOUNT", "Auction is closed");
       if (auction.revision !== expectedRevision) return fail("STALE_REVISION", "Auction changed; review the current high bid");
       if (requestSequence <= (bidder.lastAuctionBidSequence ?? 0)) return fail("STALE_REVISION", "Bid request was already consumed");
@@ -11578,15 +15468,45 @@ var EconomyEngine = class {
   /** Operator authorization belongs to the native caller. Real diamonds are consumed
    * once behind a durable intent; no personal balance is credited for the same backing. */
   depositRoyalDiamonds(actorAccountId, diamondCount, requestSequence, source) {
-    const blocked = this.checkReady(actorAccountId);
+    if (!Number.isSafeInteger(requestSequence) || requestSequence < 1) return fail("INVALID_AMOUNT", "A fresh deposit request sequence is required");
+    return this.recordRoyalDeposit(actorAccountId, diamondCount, requestSequence, source);
+  }
+  /** The registered chest has its own custody. The operator is recorded as the
+   * registration author; their personal inventory and replay cursor are unused. */
+  refillFromStaffChest(configuredBy, diamondCount, source) {
+    return this.recordRoyalDeposit(configuredBy, diamondCount, void 0, source);
+  }
+  checkStaffRefill(configuredBy, diamondCount, sourceId) {
+    const hold = this.ledger.publicHolds.get(STAFF_RESERVE_CONFIG);
+    if (!hold?.payload || hold.kind !== "SERVICE_STATE" || hold.status !== "HELD" || hold.coins !== 0)
+      return fail("INVALID_AMOUNT", "Active staff chest registration is missing");
+    try {
+      const envelope2 = JSON.parse(hold.payload), registration = envelope2?.data;
+      if (envelope2?.version !== 1 || registration?.version !== 1 || registration.configuredBy !== configuredBy || registration.sourceId !== sourceId)
+        return fail("STALE_REVISION", "Staff chest registration changed");
+      const free = this.ledger.publicHolds.get(TREASURY_HOLD_ID)?.coins ?? 0;
+      if (staffRefillPlan(free, diamondCount, true).diamonds !== diamondCount)
+        return fail("STALE_REVISION", "Treasury refill target changed");
+    } catch (error) {
+      return fail("CORRUPTED_DATA", String(error));
+    }
+    return null;
+  }
+  recordRoyalDeposit(actorAccountId, diamondCount, requestSequence, source) {
+    const automatic = requestSequence === void 0;
+    const blocked = this.checkReady(automatic ? void 0 : actorAccountId);
     if (blocked) return blocked;
-    if (!this.storageManager.isCowEnabled() || !Number.isSafeInteger(diamondCount) || diamondCount < 1 || !Number.isSafeInteger(diamondCount * 10) || !Number.isSafeInteger(requestSequence) || requestSequence < 1)
+    if (!this.storageManager.isCowEnabled() || !Number.isSafeInteger(diamondCount) || diamondCount < 1 || !Number.isSafeInteger(diamondCount * 10) || automatic && !source)
       return fail("INVALID_AMOUNT", "A positive whole diamond quantity and fresh request sequence are required");
-    if (source && (typeof source.sourceId !== "string" || !/^[-a-zA-Z0-9_:./]{1,200}$/.test(source.sourceId) || diamondCount > 500)) return fail("INVALID_AMOUNT", "Registered staff source requires a valid identity and at most500diamonds per operation");
+    if (source && (typeof source.sourceId !== "string" || !/^[-a-zA-Z0-9_:./]{1,200}$/.test(source.sourceId) || diamondCount > 500)) return fail("INVALID_AMOUNT", "Registered staff source requires a valid identity and at most 500 diamonds per operation");
     return this.locker.withLocks([`acc:${actorAccountId}`, "global:reserve", "global:royal-treasury", ...source ? [`royal-source:${source.sourceId}`] : []], () => {
+      if (automatic && source) {
+        const invalid = this.checkStaffRefill(actorAccountId, diamondCount, source.sourceId);
+        if (invalid) return invalid;
+      }
       const actor = this.ledger.accounts.get(actorAccountId);
       if (!actor) return fail("ACCOUNT_NOT_FOUND", "Operator bank account missing");
-      if (requestSequence <= (actor.lastRoyalDepositSequence ?? 0)) return fail("INVALID_AMOUNT", "Royal deposit request already consumed; inspect its audit receipt");
+      if (requestSequence !== void 0 && requestSequence <= (actor.lastRoyalDepositSequence ?? 0)) return fail("INVALID_AMOUNT", "Royal deposit request already consumed; inspect its audit receipt");
       const old = this.ledger.publicHolds.get(TREASURY_HOLD_ID), credit = diamondCount * 10;
       if (old && (old.kind !== "ROYAL_TREASURY" || old.status !== "HELD")) return fail("CORRUPTED_DATA", "Royal Treasury identity invalid");
       if (!Number.isSafeInteger((old?.coins ?? 0) + credit) || !Number.isSafeInteger((this.ledger.reserveDiamonds + diamondCount) * 10)) return fail("BALANCE_OVERFLOW", "Royal deposit exceeds numeric backing capacity");
@@ -11601,9 +15521,14 @@ var EconomyEngine = class {
         return fail("STORAGE_ERROR", `Diamond source could not be inspected: ${String(error)}`);
       }
       let intent;
-      actor.lastRoyalDepositSequence = requestSequence;
+      if (requestSequence !== void 0) actor.lastRoyalDepositSequence = requestSequence;
       try {
-        intent = this.createAndPersistIntent("ROYAL_DEPOSIT", actorAccountId, { diamondCount, requestSequence, ...source ? { sourceId: source.sourceId, sourceManifest: sourceSnapshot.manifest } : {} }, [actorAccountId]);
+        intent = this.createAndPersistIntent(
+          "ROYAL_DEPOSIT",
+          automatic ? "staff_reserve_monitor" : actorAccountId,
+          { diamondCount, ...automatic ? { configuredBy: actorAccountId } : { requestSequence }, ...source ? { sourceId: source.sourceId, sourceManifest: sourceSnapshot.manifest } : {} },
+          automatic ? [] : [actorAccountId]
+        );
       } catch (error) {
         return fail("STORAGE_ERROR", String(error));
       }
@@ -11707,7 +15632,7 @@ var EconomyEngine = class {
       acc.updatedAt = Date.now();
       this.ledger.reserveDiamonds -= diamondsToDispense;
       if (fee) {
-        routeCollectedFee(this.ledger, fee.feeCoins, intent.timestamp);
+        routeCollectedFee(this.ledger, fee.feeCoins, intent.timestamp, "withdrawal");
       }
       let dispenseSuccess = false;
       let dispenseError = void 0;
@@ -11806,7 +15731,7 @@ var EconomyEngine = class {
         account2.coins -= 10;
         account2.revision++;
         account2.updatedAt = Date.now();
-        routeCollectedFee(this.ledger, 10, intent.timestamp);
+        routeCollectedFee(this.ledger, 10, intent.timestamp, "stallOpening");
       }
       const stallTier = options?.tier ?? 5;
       let columnId = options?.columnId;
@@ -11908,7 +15833,7 @@ var EconomyEngine = class {
       stall.tier = targetTier;
       stall.revision++;
       stall.updatedAt = Date.now();
-      routeCollectedFee(this.ledger, cost, intent.timestamp);
+      routeCollectedFee(this.ledger, cost, intent.timestamp, "stallUpgrade");
       const receipt = {
         opId: intent.opId,
         stallId,
@@ -12151,7 +16076,7 @@ var EconomyEngine = class {
         intent = this.createAndPersistIntent(
           "FORECLOSE_STALL",
           adminId,
-          { stallId, ownerAccountId, reason, foreclosedCount, quarantinedCount },
+          { stallId, ownerAccountId, shopName: stall.displayName, ownerName: this.ledger.accounts.get(ownerAccountId)?.displayName ?? ownerAccountId, reason, foreclosedCount, quarantinedCount },
           [ownerAccountId]
         );
       } catch (err) {
@@ -12209,7 +16134,7 @@ var EconomyEngine = class {
   listLot(sellerAccountId, stallId, item2, priceCoins, count2, pack) {
     const custodyStall = stallId;
     if (custodyStall) {
-      const custody = this.stallCustodyBlocked(custodyStall);
+      const custody = this.stallCustodyBlocked(custodyStall, true);
       if (custody) return custody;
     }
     const blocked = this.checkReady(sellerAccountId);
@@ -12442,50 +16367,6 @@ var EconomyEngine = class {
       return fail("LOT_NOT_ACTIVE", String(error));
     }
   }
-  setQuantityOffers(sellerAccountId, lotId, offers, expectedRevision) {
-    const custodyStall = this.ledger.lots.get(lotId)?.stallId;
-    if (custodyStall) {
-      const custody = this.stallCustodyBlocked(custodyStall);
-      if (custody) return custody;
-    }
-    const blocked = this.checkReady(sellerAccountId);
-    if (blocked) return blocked;
-    if (this.catalogQualified?.() !== true) return fail("READ_ONLY_MODE", "Quantity checkout is awaiting qualification");
-    return this.locker.withLocks([`acc:${sellerAccountId}`, `lot:${lotId}`], () => {
-      const lot = this.ledger.lots.get(lotId), stall = lot && this.ledger.stalls.get(lot.stallId);
-      if (!lot || lot.sellerAccountId !== sellerAccountId) return fail("LOT_NOT_OWNED", "Choose one of your listings");
-      if (!stall || stall.status !== "ACTIVE" || (stall.tier ?? 5) !== 20) return fail("LOT_LIMIT_EXCEEDED", "Quantity offers require twenty listing slots");
-      if (lot.status !== "ACTIVE" || lot.revision !== expectedRevision) return fail("STALE_REVISION", "Listing changed");
-      let catalog;
-      try {
-        catalog = lot.catalog ?? this.catalogForLegacy(lot);
-      } catch (error) {
-        return fail("ESCROW_ERROR", String(error));
-      }
-      try {
-        validateQuantityOffers(lot.priceCoins, offers);
-      } catch (error) {
-        return fail("INVALID_PRICE", String(error));
-      }
-      let intent;
-      try {
-        intent = this.createAndPersistIntent("REPRICE", sellerAccountId, { lotId, offers }, [sellerAccountId]);
-      } catch (error) {
-        return fail("STORAGE_ERROR", String(error));
-      }
-      catalog.offers = JSON.parse(JSON.stringify(offers));
-      lot.catalog = catalog;
-      lot.revision++;
-      lot.updatedAt = Date.now();
-      intent.status = "COMMITTED";
-      try {
-        this.commit();
-      } catch (error) {
-        return fail("STORAGE_ERROR", String(error));
-      }
-      return ok(lot);
-    });
-  }
   repriceLot(sellerAccountId, lotId, newPriceCoins, expectedRevision) {
     const custodyStall = this.ledger.lots.get(lotId)?.stallId;
     if (custodyStall) {
@@ -12512,19 +16393,13 @@ var EconomyEngine = class {
       if (expectedRevision !== void 0 && lot.revision !== expectedRevision) {
         return fail("STALE_REVISION", `Stale revision: expected ${expectedRevision}, actual is ${lot.revision}`);
       }
-      if (lot.catalog) {
-        try {
-          validateQuantityOffers(newPriceCoins, lot.catalog.offers);
-        } catch (error) {
-          return fail("INVALID_PRICE", String(error));
-        }
-      }
       let intent;
       try {
         intent = this.createAndPersistIntent("REPRICE", sellerAccountId, { lotId, newPriceCoins }, [sellerAccountId]);
       } catch (err) {
         return fail("STORAGE_ERROR", `Failed to persist reprice intent: ${String(err)}`);
       }
+      if (lot.catalog) lot.catalog.offers = [];
       lot.priceCoins = newPriceCoins;
       lot.revision++;
       lot.updatedAt = Date.now();
@@ -12834,8 +16709,9 @@ var EconomyEngine = class {
     }
     const seller = this.ledger.accounts.get(sellerId);
     if (!seller) throw new Error("Sale seller missing");
-    const tax = calculateSalesTax(gross, seller.marketTaxRemainder ?? 0, this.ledger.monetary.lotteryPotCoins);
-    const completedAt = this.financialClock(), rebate = planCharterRebate(this.ledger, sellerId, tax.taxCoins, completedAt);
+    const completedAt = this.financialClock(), carry = seller.marketTaxRemainder ?? 0;
+    const tax = sellerTaxExempt(this.ledger, sellerId, completedAt) ? { taxCoins: 0, nextCarry: carry, netSellerCoins: gross } : calculateSalesTax(gross, carry, this.ledger.monetary.lotteryPotCoins);
+    const rebate = planCharterRebate(this.ledger, sellerId, tax.taxCoins, completedAt);
     if (checkedCoinSum([seller.coins, seller.pendingCoins, tax.netSellerCoins, rebate.coins], "seller headroom") > this.config.maxBalanceCoins) {
       throw new Error("Seller earnings exceed balance cap; sale entitlement remains held");
     }
@@ -12858,10 +16734,17 @@ var EconomyEngine = class {
       timestamp: completedAt,
       ...rebate.coins ? { charterRebateCoins: rebate.coins } : {}
     });
+    const lot = typeof details.lotId === "string" ? this.ledger.lots.get(details.lotId) : void 0;
+    if (lot) {
+      const restocked = typeof details.restockedCopies === "number" && details.restockedCopies > 0;
+      lot.deliveredRestockSales = checkedCoinSum([lot.deliveredRestockSales ?? 0, restocked ? 1 : 0], "delivered restock sales");
+      if (restocked || !lot.catalog && lot.lotId.startsWith("restock_")) next.hasSoldRestockedStock = true;
+      details.lotSaleRecorded = true;
+    }
     Object.assign(seller, next);
     this.ledger.publicHolds.delete(hold.holdId);
     this.ledger.monetary.publicHeldCoins -= gross;
-    routeCollectedFee(this.ledger, tax.taxCoins, operation.timestamp);
+    routeCollectedFee(this.ledger, tax.taxCoins, completedAt, "marketTax");
     applyCharterRebate(this.ledger, rebate);
     details.saleCompleted = true;
     details.saleReceipt = receipt;
@@ -12896,8 +16779,9 @@ var EconomyEngine = class {
       try {
         catalog = lot.catalog ? JSON.parse(JSON.stringify(lot.catalog)) : this.catalogForLegacy(lot);
         quote = quoteListing(lot, options?.copies ?? 1, catalog);
-        if (options?.expectedTotal !== void 0 && quote.priceCoins !== options.expectedTotal) return fail("STALE_PRICE", "Quantity offer changed; confirm the new total");
-        if ((catalog.kind === "PACK" || catalog.components.length > 1 || catalog.offers.length) && (stall.tier ?? 5) !== 20) return fail("LOT_LIMIT_EXCEEDED", "This listing no longer has its required entitlement");
+        if (options?.expectedTotal !== void 0 && quote.priceCoins !== options.expectedTotal) return fail("STALE_PRICE", "Listing total changed; confirm the base price");
+        if ((catalog.kind === "PACK" || catalog.components.length > 1) && (stall.tier ?? 5) !== 20) return fail("LOT_LIMIT_EXCEEDED", "This listing no longer has its required entitlement");
+        catalog.offers = [];
         const selected = { ...catalog, stock: quote.stock };
         recovery = this.prepareCatalogRecovery({ ...lot, catalog: selected }, buyerAccountId, "pending-operation", "PURCHASE_COMPONENTS");
         if (recovery.cargo.pieces.some((piece) => piece.phase !== "PENDING")) return fail("ESCROW_ERROR", "A complete exact component set is unavailable");
@@ -13251,10 +17135,10 @@ var EconomyEngine = class {
       const rec = this.ledger.recoveries.get(recoveryId), cargo = rec?.cargo;
       if (!rec || !cargo || rec.ownerAccountId !== accountId) return fail("RECOVERY_NOT_FOUND", "Recovery belongs to another account");
       if (rec.status === "CLAIMED" || rec.status === "WRITTEN_OFF") return fail("RECOVERY_ALREADY_CLAIMED", "Recovery is already closed");
-      const pending = cargo.pieces.filter((piece2) => piece2.phase === "PENDING"), piece = pending[0];
+      const pending2 = cargo.pieces.filter((piece2) => piece2.phase === "PENDING"), piece = pending2[0];
       if (!piece) return fail("QUARANTINE_ERROR", "Remaining components require native investigation");
       try {
-        const items = pending.map((entry) => {
+        const items = pending2.map((entry) => {
           const item2 = this.escrowPort.peek(entry.escrowSlotKey), actual = item2 && this.inventoryPort.describeExactItem?.(item2);
           if (!item2 || !actual || actual.identity !== cargo.components[entry.component].identity || actual.count !== entry.count - entry.delivered) throw Error("A recovery component changed or is unavailable");
           return item2;
@@ -13552,7 +17436,7 @@ var EconomyEngine = class {
         return fail("QUARANTINE_ERROR", `Recovery entry '${recoveryId}' is not blocked (status: ${rec.status})`);
       }
       if (expectedSnapshot !== void 0 && JSON.stringify(rec) !== expectedSnapshot) return fail("STALE_REVISION", "Recovery evidence changed during review");
-      if (rec.cargo && (!reason || reason.trim().length < 16 || reason.trim().length > 512)) return fail("QUARANTINE_ERROR", "Document the original component investigation in16to512characters");
+      if (rec.cargo && (!reason || reason.trim().length < 16 || reason.trim().length > 512)) return fail("QUARANTINE_ERROR", "Document the original component investigation in 16 to 512 characters");
       if (action === "APPROVE" && rec.cargo) {
         try {
           for (const piece of rec.cargo.pieces) {
@@ -13826,7 +17710,7 @@ var PlayerServices = class {
     if (!registry) throw Error("An operator must register upstairs storage before services can be enabled");
     return this.gateway.transact({ issuer: `services:${accountId}`, sequence, body: { service, stallId: market?.stallId ?? null }, now: now2 }, (draft) => {
       const account2 = draft.account(accountId);
-      if (!account2.bankCardActivated) throw Error("Activate your bank card at a teller first");
+      if (!account2.bankCardActivated) throw Error("Activate your server card at a teller first");
       const rows = this.bindings(draft);
       let binding = rows.find((row) => row.accountId === accountId);
       const column = registry.columns.find((c) => binding ? c.columnId === binding.columnId : !rows.some((r) => r.columnId === c.columnId) && (!market || c.stallId === market.stallId));
@@ -13843,7 +17727,7 @@ var PlayerServices = class {
         if (draft.stalls.has(market.stallId) || [...draft.stalls.values()].some((s) => s.ownerAccountId === accountId)) throw Error("Market stall already assigned");
         if (!binding.marketTier) {
           draft.debit(accountId, 10);
-          draft.routeFee(10, now2);
+          draft.routeFee(10, "stallOpening", now2);
           binding.marketTier = 5;
         }
         const stall = {
@@ -13873,7 +17757,7 @@ var PlayerServices = class {
       if (!binding?.requestTier) throw Error("Enable Special Requests at a teller first");
       if (binding.revision !== revision || binding.requestTier !== 1) throw Error("Request capacity changed; refresh the teller menu");
       draft.debit(accountId, 10);
-      draft.routeFee(10, now2);
+      draft.routeFee(10, "requestUpgrade", now2);
       binding.requestTier = 5;
       binding.revision++;
       draft.state(BINDINGS, { rows });
@@ -14050,11 +17934,11 @@ var SpecialRequests = class {
 };
 
 // source/server-addons/economy/src/runtime/request_custody.ts
-import { world as world7, ItemStack as ItemStack5 } from "@minecraft/server";
+import { world as world10, ItemStack as ItemStack5 } from "@minecraft/server";
 var fingerprint = (item2) => item2 ? itemFingerprint(item2) : void 0;
 function playerInventory(account2) {
-  const players = world7.getAllPlayers().filter((p) => p.getDynamicProperty("bedrock_econ:account_id") === account2);
-  if (players.length !== 1 || world7.getDynamicProperty(`bedrock_econ:account_binding:${account2}`) !== players[0].id || world7.getDynamicProperty(`bedrock_econ:player_binding:${players[0].id}`) !== account2) throw Error("Authenticated player inventory is unavailable");
+  const players = world10.getAllPlayers().filter((p) => p.getDynamicProperty("bedrock_econ:account_id") === account2);
+  if (players.length !== 1 || world10.getDynamicProperty(`bedrock_econ:account_binding:${account2}`) !== players[0].id || world10.getDynamicProperty(`bedrock_econ:player_binding:${players[0].id}`) !== account2) throw Error("Authenticated player inventory is unavailable");
   const inventory = players[0].getComponent("minecraft:inventory")?.container;
   if (!players[0].isValid || !inventory) throw Error("Player inventory is unavailable");
   return inventory;
@@ -14178,2524 +18062,8 @@ var NativeRequestCustody = class {
   }
 };
 
-// source/server-addons/economy/src/runtime/layout.ts
-var BANK_LAYOUT = {
-  "verified": true,
-  "name": "economy:bank_empty",
-  "structureHash": "5485c52236f2f4f0a48471539e24ed97a400f2f7652ef1b739bffcab57eb5f84",
-  "dimensions": {
-    "width": 33,
-    "height": 32,
-    "length": 37
-  },
-  "centroidOffset": {
-    "x": 16,
-    "y": 0,
-    "z": 18
-  },
-  "shulkers": [
-    {
-      "id": "retail_x3_y1_z15",
-      "x": 3,
-      "y": 1,
-      "z": 15,
-      "blockType": "economy:market_stall",
-      "sign": {
-        "x": 3,
-        "y": 2,
-        "z": 15
-      }
-    },
-    {
-      "id": "retail_x3_y1_z17",
-      "x": 3,
-      "y": 1,
-      "z": 17,
-      "blockType": "economy:market_stall",
-      "sign": {
-        "x": 3,
-        "y": 2,
-        "z": 17
-      }
-    },
-    {
-      "id": "retail_x3_y1_z18",
-      "x": 3,
-      "y": 1,
-      "z": 18,
-      "blockType": "economy:market_stall",
-      "sign": {
-        "x": 3,
-        "y": 2,
-        "z": 18
-      }
-    },
-    {
-      "id": "retail_x3_y1_z20",
-      "x": 3,
-      "y": 1,
-      "z": 20,
-      "blockType": "economy:market_stall",
-      "sign": {
-        "x": 3,
-        "y": 2,
-        "z": 20
-      }
-    },
-    {
-      "id": "retail_x5_y1_z15",
-      "x": 5,
-      "y": 1,
-      "z": 15,
-      "blockType": "economy:market_stall",
-      "sign": {
-        "x": 5,
-        "y": 2,
-        "z": 15
-      }
-    },
-    {
-      "id": "retail_x6_y1_z15",
-      "x": 6,
-      "y": 1,
-      "z": 15,
-      "blockType": "economy:market_stall",
-      "sign": {
-        "x": 6,
-        "y": 2,
-        "z": 15
-      }
-    },
-    {
-      "id": "retail_x8_y1_z15",
-      "x": 8,
-      "y": 1,
-      "z": 15,
-      "blockType": "economy:market_stall",
-      "sign": {
-        "x": 8,
-        "y": 2,
-        "z": 15
-      }
-    },
-    {
-      "id": "retail_x9_y1_z16",
-      "x": 9,
-      "y": 1,
-      "z": 16,
-      "blockType": "economy:market_stall",
-      "sign": {
-        "x": 9,
-        "y": 2,
-        "z": 16
-      }
-    },
-    {
-      "id": "retail_x13_y1_z16",
-      "x": 13,
-      "y": 1,
-      "z": 16,
-      "blockType": "economy:market_stall",
-      "sign": {
-        "x": 13,
-        "y": 2,
-        "z": 16
-      }
-    },
-    {
-      "id": "retail_x17_y1_z26",
-      "x": 17,
-      "y": 1,
-      "z": 26,
-      "blockType": "economy:market_stall",
-      "sign": {
-        "x": 17,
-        "y": 2,
-        "z": 26
-      }
-    },
-    {
-      "id": "retail_x21_y1_z16",
-      "x": 21,
-      "y": 1,
-      "z": 16,
-      "blockType": "economy:market_stall",
-      "sign": {
-        "x": 21,
-        "y": 2,
-        "z": 16
-      }
-    },
-    {
-      "id": "retail_x29_y1_z16",
-      "x": 29,
-      "y": 1,
-      "z": 16,
-      "blockType": "economy:market_stall",
-      "sign": {
-        "x": 29,
-        "y": 2,
-        "z": 16
-      }
-    },
-    {
-      "id": "retail_x31_y1_z16",
-      "x": 31,
-      "y": 1,
-      "z": 16,
-      "blockType": "economy:market_stall",
-      "sign": {
-        "x": 31,
-        "y": 2,
-        "z": 16
-      }
-    },
-    {
-      "id": "retail_x31_y1_z17",
-      "x": 31,
-      "y": 1,
-      "z": 17,
-      "blockType": "economy:market_stall",
-      "sign": {
-        "x": 31,
-        "y": 2,
-        "z": 17
-      }
-    },
-    {
-      "id": "retail_x31_y1_z18",
-      "x": 31,
-      "y": 1,
-      "z": 18,
-      "blockType": "economy:market_stall",
-      "sign": {
-        "x": 31,
-        "y": 2,
-        "z": 18
-      }
-    },
-    {
-      "id": "retail_x31_y1_z20",
-      "x": 31,
-      "y": 1,
-      "z": 20,
-      "blockType": "economy:market_stall",
-      "sign": {
-        "x": 31,
-        "y": 2,
-        "z": 20
-      }
-    },
-    {
-      "id": "retail_x22_y2_z15",
-      "x": 22,
-      "y": 2,
-      "z": 15,
-      "blockType": "economy:market_stall",
-      "sign": {
-        "x": 22,
-        "y": 3,
-        "z": 15
-      }
-    },
-    {
-      "id": "retail_x24_y2_z15",
-      "x": 24,
-      "y": 2,
-      "z": 15,
-      "blockType": "economy:market_stall",
-      "sign": {
-        "x": 24,
-        "y": 3,
-        "z": 15
-      }
-    },
-    {
-      "id": "retail_x3_y1_z21",
-      "x": 3,
-      "y": 1,
-      "z": 21,
-      "blockType": "economy:market_stall"
-    },
-    {
-      "id": "retail_x3_y1_z24",
-      "x": 3,
-      "y": 1,
-      "z": 24,
-      "blockType": "economy:market_stall"
-    }
-  ],
-  "tellers": [
-    {
-      "typeId": "economy:teller",
-      "x": 11.5,
-      "y": 1,
-      "z": 12.5
-    },
-    {
-      "typeId": "economy:teller",
-      "x": 15.5,
-      "y": 1,
-      "z": 12.5
-    },
-    {
-      "typeId": "economy:teller",
-      "x": 19.5,
-      "y": 1,
-      "z": 12.5
-    },
-    {
-      "typeId": "economy:teller",
-      "x": 23.5,
-      "y": 1,
-      "z": 12.5
-    },
-    {
-      "typeId": "economy:teller",
-      "x": 27.5,
-      "y": 1,
-      "z": 12.5
-    }
-  ],
-  "displays": [],
-  "terminals": [
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 3,
-      "z": 16
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 3,
-      "z": 17
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 3,
-      "z": 18
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 3,
-      "z": 19
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 3,
-      "z": 20
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 3,
-      "z": 21
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 3,
-      "z": 22
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 3,
-      "z": 23
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 3,
-      "z": 24
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 3,
-      "z": 25
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 4,
-      "z": 16
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 4,
-      "z": 17
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 4,
-      "z": 18
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 4,
-      "z": 19
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 4,
-      "z": 20
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 4,
-      "z": 21
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 4,
-      "z": 22
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 4,
-      "z": 23
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 4,
-      "z": 24
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 4,
-      "z": 25
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 5,
-      "z": 16
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 5,
-      "z": 17
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 5,
-      "z": 18
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 5,
-      "z": 19
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 5,
-      "z": 20
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 5,
-      "z": 21
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 5,
-      "z": 22
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 5,
-      "z": 23
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 5,
-      "z": 24
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 5,
-      "z": 25
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 6,
-      "z": 16
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 6,
-      "z": 17
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 6,
-      "z": 18
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 6,
-      "z": 19
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 6,
-      "z": 20
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 6,
-      "z": 21
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 6,
-      "z": 22
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 6,
-      "z": 23
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 6,
-      "z": 24
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 6,
-      "z": 25
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 7,
-      "z": 16
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 7,
-      "z": 17
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 7,
-      "z": 18
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 7,
-      "z": 19
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 7,
-      "z": 20
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 7,
-      "z": 21
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 7,
-      "z": 22
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 7,
-      "z": 23
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 7,
-      "z": 24
-    },
-    {
-      "typeId": "economy:market_board",
-      "x": 3,
-      "y": 7,
-      "z": 25
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 3,
-      "z": 16
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 3,
-      "z": 17
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 3,
-      "z": 18
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 3,
-      "z": 19
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 3,
-      "z": 20
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 3,
-      "z": 21
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 3,
-      "z": 22
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 3,
-      "z": 23
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 3,
-      "z": 24
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 3,
-      "z": 25
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 4,
-      "z": 16
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 4,
-      "z": 17
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 4,
-      "z": 18
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 4,
-      "z": 19
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 4,
-      "z": 20
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 4,
-      "z": 21
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 4,
-      "z": 22
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 4,
-      "z": 23
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 4,
-      "z": 24
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 4,
-      "z": 25
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 5,
-      "z": 16
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 5,
-      "z": 17
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 5,
-      "z": 18
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 5,
-      "z": 19
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 5,
-      "z": 20
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 5,
-      "z": 21
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 5,
-      "z": 22
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 5,
-      "z": 23
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 5,
-      "z": 24
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 5,
-      "z": 25
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 6,
-      "z": 16
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 6,
-      "z": 17
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 6,
-      "z": 18
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 6,
-      "z": 19
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 6,
-      "z": 20
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 6,
-      "z": 21
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 6,
-      "z": 22
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 6,
-      "z": 23
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 6,
-      "z": 24
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 6,
-      "z": 25
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 7,
-      "z": 16
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 7,
-      "z": 17
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 7,
-      "z": 18
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 7,
-      "z": 19
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 7,
-      "z": 20
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 7,
-      "z": 21
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 7,
-      "z": 22
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 7,
-      "z": 23
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 7,
-      "z": 24
-    },
-    {
-      "typeId": "economy:wealth_board",
-      "x": 31,
-      "y": 7,
-      "z": 25
-    },
-    {
-      "typeId": "economy:job_board",
-      "x": 3,
-      "y": 3,
-      "z": 15
-    },
-    {
-      "typeId": "economy:job_board",
-      "x": 4,
-      "y": 3,
-      "z": 15
-    },
-    {
-      "typeId": "economy:job_board",
-      "x": 5,
-      "y": 3,
-      "z": 15
-    },
-    {
-      "typeId": "economy:job_board",
-      "x": 6,
-      "y": 3,
-      "z": 15
-    },
-    {
-      "typeId": "economy:job_board",
-      "x": 7,
-      "y": 3,
-      "z": 15
-    },
-    {
-      "typeId": "economy:job_board",
-      "x": 8,
-      "y": 3,
-      "z": 15
-    },
-    {
-      "typeId": "economy:job_board",
-      "x": 3,
-      "y": 4,
-      "z": 15
-    },
-    {
-      "typeId": "economy:job_board",
-      "x": 4,
-      "y": 4,
-      "z": 15
-    },
-    {
-      "typeId": "economy:job_board",
-      "x": 5,
-      "y": 4,
-      "z": 15
-    },
-    {
-      "typeId": "economy:job_board",
-      "x": 6,
-      "y": 4,
-      "z": 15
-    },
-    {
-      "typeId": "economy:job_board",
-      "x": 7,
-      "y": 4,
-      "z": 15
-    },
-    {
-      "typeId": "economy:job_board",
-      "x": 8,
-      "y": 4,
-      "z": 15
-    }
-  ],
-  "overlay": [
-    {
-      "x": 3,
-      "y": 1,
-      "z": 15,
-      "typeId": "economy:market_stall",
-      "states": {}
-    },
-    {
-      "x": 3,
-      "y": 2,
-      "z": 15,
-      "typeId": "minecraft:wall_sign",
-      "states": {
-        "facing_direction": 3
-      }
-    },
-    {
-      "x": 3,
-      "y": 1,
-      "z": 17,
-      "typeId": "economy:market_stall",
-      "states": {}
-    },
-    {
-      "x": 3,
-      "y": 2,
-      "z": 17,
-      "typeId": "minecraft:wall_sign",
-      "states": {
-        "facing_direction": 5
-      }
-    },
-    {
-      "x": 3,
-      "y": 1,
-      "z": 18,
-      "typeId": "economy:market_stall",
-      "states": {}
-    },
-    {
-      "x": 3,
-      "y": 2,
-      "z": 18,
-      "typeId": "minecraft:wall_sign",
-      "states": {
-        "facing_direction": 5
-      }
-    },
-    {
-      "x": 3,
-      "y": 1,
-      "z": 20,
-      "typeId": "economy:market_stall",
-      "states": {}
-    },
-    {
-      "x": 3,
-      "y": 2,
-      "z": 20,
-      "typeId": "minecraft:wall_sign",
-      "states": {
-        "facing_direction": 5
-      }
-    },
-    {
-      "x": 5,
-      "y": 1,
-      "z": 15,
-      "typeId": "economy:market_stall",
-      "states": {}
-    },
-    {
-      "x": 5,
-      "y": 2,
-      "z": 15,
-      "typeId": "minecraft:wall_sign",
-      "states": {
-        "facing_direction": 3
-      }
-    },
-    {
-      "x": 6,
-      "y": 1,
-      "z": 15,
-      "typeId": "economy:market_stall",
-      "states": {}
-    },
-    {
-      "x": 6,
-      "y": 2,
-      "z": 15,
-      "typeId": "minecraft:wall_sign",
-      "states": {
-        "facing_direction": 3
-      }
-    },
-    {
-      "x": 8,
-      "y": 1,
-      "z": 15,
-      "typeId": "economy:market_stall",
-      "states": {}
-    },
-    {
-      "x": 8,
-      "y": 2,
-      "z": 15,
-      "typeId": "minecraft:wall_sign",
-      "states": {
-        "facing_direction": 3
-      }
-    },
-    {
-      "x": 9,
-      "y": 1,
-      "z": 16,
-      "typeId": "economy:market_stall",
-      "states": {}
-    },
-    {
-      "x": 9,
-      "y": 2,
-      "z": 16,
-      "typeId": "minecraft:wall_sign",
-      "states": {
-        "facing_direction": 3
-      }
-    },
-    {
-      "x": 13,
-      "y": 1,
-      "z": 16,
-      "typeId": "economy:market_stall",
-      "states": {}
-    },
-    {
-      "x": 13,
-      "y": 2,
-      "z": 16,
-      "typeId": "minecraft:wall_sign",
-      "states": {
-        "facing_direction": 3
-      }
-    },
-    {
-      "x": 17,
-      "y": 1,
-      "z": 26,
-      "typeId": "economy:market_stall",
-      "states": {}
-    },
-    {
-      "x": 17,
-      "y": 2,
-      "z": 26,
-      "typeId": "minecraft:wall_sign",
-      "states": {
-        "facing_direction": 2
-      }
-    },
-    {
-      "x": 21,
-      "y": 1,
-      "z": 16,
-      "typeId": "economy:market_stall",
-      "states": {}
-    },
-    {
-      "x": 21,
-      "y": 2,
-      "z": 16,
-      "typeId": "minecraft:wall_sign",
-      "states": {
-        "facing_direction": 3
-      }
-    },
-    {
-      "x": 29,
-      "y": 1,
-      "z": 16,
-      "typeId": "economy:market_stall",
-      "states": {}
-    },
-    {
-      "x": 29,
-      "y": 2,
-      "z": 16,
-      "typeId": "minecraft:wall_sign",
-      "states": {
-        "facing_direction": 3
-      }
-    },
-    {
-      "x": 31,
-      "y": 1,
-      "z": 16,
-      "typeId": "economy:market_stall",
-      "states": {}
-    },
-    {
-      "x": 31,
-      "y": 2,
-      "z": 16,
-      "typeId": "minecraft:wall_sign",
-      "states": {
-        "facing_direction": 4
-      }
-    },
-    {
-      "x": 31,
-      "y": 1,
-      "z": 17,
-      "typeId": "economy:market_stall",
-      "states": {}
-    },
-    {
-      "x": 31,
-      "y": 2,
-      "z": 17,
-      "typeId": "minecraft:wall_sign",
-      "states": {
-        "facing_direction": 4
-      }
-    },
-    {
-      "x": 31,
-      "y": 1,
-      "z": 18,
-      "typeId": "economy:market_stall",
-      "states": {}
-    },
-    {
-      "x": 31,
-      "y": 2,
-      "z": 18,
-      "typeId": "minecraft:wall_sign",
-      "states": {
-        "facing_direction": 4
-      }
-    },
-    {
-      "x": 31,
-      "y": 1,
-      "z": 20,
-      "typeId": "economy:market_stall",
-      "states": {}
-    },
-    {
-      "x": 31,
-      "y": 2,
-      "z": 20,
-      "typeId": "minecraft:wall_sign",
-      "states": {
-        "facing_direction": 4
-      }
-    },
-    {
-      "x": 22,
-      "y": 2,
-      "z": 15,
-      "typeId": "economy:market_stall",
-      "states": {}
-    },
-    {
-      "x": 22,
-      "y": 3,
-      "z": 15,
-      "typeId": "minecraft:wall_sign",
-      "states": {
-        "facing_direction": 5
-      }
-    },
-    {
-      "x": 24,
-      "y": 2,
-      "z": 15,
-      "typeId": "economy:market_stall",
-      "states": {}
-    },
-    {
-      "x": 24,
-      "y": 3,
-      "z": 15,
-      "typeId": "minecraft:wall_sign",
-      "states": {
-        "facing_direction": 4
-      }
-    },
-    {
-      "x": 3,
-      "y": 1,
-      "z": 21,
-      "typeId": "economy:market_stall",
-      "states": {}
-    },
-    {
-      "x": 3,
-      "y": 1,
-      "z": 24,
-      "typeId": "economy:market_stall",
-      "states": {}
-    }
-  ],
-  "layoutVersion": 2,
-  "storagePairs": [
-    {
-      "a": {
-        "x": 22,
-        "y": 13,
-        "z": 9
-      },
-      "b": {
-        "x": 22,
-        "y": 13,
-        "z": 10
-      },
-      "facing": 5,
-      "approach": {
-        "x": 23,
-        "y": 13,
-        "z": 9
-      },
-      "stallId": "retail_x3_y1_z15",
-      "unitId": "s01A"
-    },
-    {
-      "a": {
-        "x": 22,
-        "y": 13,
-        "z": 18
-      },
-      "b": {
-        "x": 22,
-        "y": 13,
-        "z": 19
-      },
-      "facing": 5,
-      "approach": {
-        "x": 23,
-        "y": 13,
-        "z": 18
-      },
-      "stallId": "retail_x3_y1_z15",
-      "unitId": "s01B"
-    },
-    {
-      "a": {
-        "x": 23,
-        "y": 13,
-        "z": 25
-      },
-      "b": {
-        "x": 23,
-        "y": 13,
-        "z": 26
-      },
-      "facing": 5,
-      "approach": {
-        "x": 24,
-        "y": 13,
-        "z": 25
-      },
-      "stallId": "retail_x3_y1_z15",
-      "unitId": "s01C"
-    },
-    {
-      "a": {
-        "x": 19,
-        "y": 13,
-        "z": 14
-      },
-      "b": {
-        "x": 20,
-        "y": 13,
-        "z": 14
-      },
-      "facing": 2,
-      "approach": {
-        "x": 19,
-        "y": 13,
-        "z": 13
-      },
-      "stallId": "retail_x3_y1_z17",
-      "unitId": "s02A"
-    },
-    {
-      "a": {
-        "x": 4,
-        "y": 13,
-        "z": 19
-      },
-      "b": {
-        "x": 4,
-        "y": 13,
-        "z": 20
-      },
-      "facing": 5,
-      "approach": {
-        "x": 5,
-        "y": 13,
-        "z": 19
-      },
-      "stallId": "retail_x3_y1_z17",
-      "unitId": "s02B"
-    },
-    {
-      "a": {
-        "x": 17,
-        "y": 13,
-        "z": 15
-      },
-      "b": {
-        "x": 18,
-        "y": 13,
-        "z": 15
-      },
-      "facing": 2,
-      "approach": {
-        "x": 17,
-        "y": 13,
-        "z": 14
-      },
-      "stallId": "retail_x3_y1_z17",
-      "unitId": "s02C"
-    },
-    {
-      "a": {
-        "x": 18,
-        "y": 13,
-        "z": 7
-      },
-      "b": {
-        "x": 19,
-        "y": 13,
-        "z": 7
-      },
-      "facing": 2,
-      "approach": {
-        "x": 18,
-        "y": 13,
-        "z": 6
-      },
-      "stallId": "retail_x3_y1_z18",
-      "unitId": "s03A"
-    },
-    {
-      "a": {
-        "x": 15,
-        "y": 13,
-        "z": 14
-      },
-      "b": {
-        "x": 15,
-        "y": 13,
-        "z": 15
-      },
-      "facing": 5,
-      "approach": {
-        "x": 16,
-        "y": 13,
-        "z": 14
-      },
-      "stallId": "retail_x3_y1_z18",
-      "unitId": "s03B"
-    },
-    {
-      "a": {
-        "x": 14,
-        "y": 13,
-        "z": 7
-      },
-      "b": {
-        "x": 15,
-        "y": 13,
-        "z": 7
-      },
-      "facing": 2,
-      "approach": {
-        "x": 14,
-        "y": 13,
-        "z": 6
-      },
-      "stallId": "retail_x3_y1_z18",
-      "unitId": "s03C"
-    },
-    {
-      "a": {
-        "x": 9,
-        "y": 13,
-        "z": 11
-      },
-      "b": {
-        "x": 10,
-        "y": 13,
-        "z": 11
-      },
-      "facing": 2,
-      "approach": {
-        "x": 9,
-        "y": 13,
-        "z": 10
-      },
-      "stallId": "retail_x3_y1_z20",
-      "unitId": "s04A"
-    },
-    {
-      "a": {
-        "x": 6,
-        "y": 13,
-        "z": 11
-      },
-      "b": {
-        "x": 7,
-        "y": 13,
-        "z": 11
-      },
-      "facing": 2,
-      "approach": {
-        "x": 6,
-        "y": 13,
-        "z": 10
-      },
-      "stallId": "retail_x3_y1_z20",
-      "unitId": "s04B"
-    },
-    {
-      "a": {
-        "x": 10,
-        "y": 13,
-        "z": 3
-      },
-      "b": {
-        "x": 10,
-        "y": 13,
-        "z": 4
-      },
-      "facing": 5,
-      "approach": {
-        "x": 11,
-        "y": 13,
-        "z": 3
-      },
-      "stallId": "retail_x3_y1_z20",
-      "unitId": "s04C"
-    },
-    {
-      "a": {
-        "x": 4,
-        "y": 13,
-        "z": 10
-      },
-      "b": {
-        "x": 4,
-        "y": 13,
-        "z": 11
-      },
-      "facing": 5,
-      "approach": {
-        "x": 5,
-        "y": 13,
-        "z": 10
-      },
-      "stallId": "retail_x5_y1_z15",
-      "unitId": "s05A"
-    },
-    {
-      "a": {
-        "x": 4,
-        "y": 13,
-        "z": 7
-      },
-      "b": {
-        "x": 5,
-        "y": 13,
-        "z": 7
-      },
-      "facing": 2,
-      "approach": {
-        "x": 4,
-        "y": 13,
-        "z": 6
-      },
-      "stallId": "retail_x5_y1_z15",
-      "unitId": "s05B"
-    },
-    {
-      "a": {
-        "x": 11,
-        "y": 13,
-        "z": 20
-      },
-      "b": {
-        "x": 12,
-        "y": 13,
-        "z": 20
-      },
-      "facing": 2,
-      "approach": {
-        "x": 11,
-        "y": 13,
-        "z": 19
-      },
-      "stallId": "retail_x5_y1_z15",
-      "unitId": "s05C"
-    },
-    {
-      "a": {
-        "x": 15,
-        "y": 13,
-        "z": 9
-      },
-      "b": {
-        "x": 15,
-        "y": 13,
-        "z": 10
-      },
-      "facing": 5,
-      "approach": {
-        "x": 16,
-        "y": 13,
-        "z": 9
-      },
-      "stallId": "retail_x6_y1_z15",
-      "unitId": "s06A"
-    },
-    {
-      "a": {
-        "x": 11,
-        "y": 13,
-        "z": 12
-      },
-      "b": {
-        "x": 12,
-        "y": 13,
-        "z": 12
-      },
-      "facing": 2,
-      "approach": {
-        "x": 11,
-        "y": 13,
-        "z": 11
-      },
-      "stallId": "retail_x6_y1_z15",
-      "unitId": "s06B"
-    },
-    {
-      "a": {
-        "x": 4,
-        "y": 13,
-        "z": 13
-      },
-      "b": {
-        "x": 4,
-        "y": 13,
-        "z": 14
-      },
-      "facing": 5,
-      "approach": {
-        "x": 5,
-        "y": 13,
-        "z": 13
-      },
-      "stallId": "retail_x6_y1_z15",
-      "unitId": "s06C"
-    },
-    {
-      "a": {
-        "x": 9,
-        "y": 13,
-        "z": 7
-      },
-      "b": {
-        "x": 10,
-        "y": 13,
-        "z": 7
-      },
-      "facing": 2,
-      "approach": {
-        "x": 9,
-        "y": 13,
-        "z": 6
-      },
-      "stallId": "retail_x8_y1_z15",
-      "unitId": "s07A"
-    },
-    {
-      "a": {
-        "x": 25,
-        "y": 13,
-        "z": 26
-      },
-      "b": {
-        "x": 26,
-        "y": 13,
-        "z": 26
-      },
-      "facing": 2,
-      "approach": {
-        "x": 25,
-        "y": 13,
-        "z": 25
-      },
-      "stallId": "retail_x8_y1_z15",
-      "unitId": "s07B"
-    },
-    {
-      "a": {
-        "x": 26,
-        "y": 13,
-        "z": 17
-      },
-      "b": {
-        "x": 26,
-        "y": 13,
-        "z": 18
-      },
-      "facing": 5,
-      "approach": {
-        "x": 27,
-        "y": 13,
-        "z": 17
-      },
-      "stallId": "retail_x8_y1_z15",
-      "unitId": "s07C"
-    },
-    {
-      "a": {
-        "x": 23,
-        "y": 13,
-        "z": 3
-      },
-      "b": {
-        "x": 23,
-        "y": 13,
-        "z": 4
-      },
-      "facing": 5,
-      "approach": {
-        "x": 24,
-        "y": 13,
-        "z": 3
-      },
-      "stallId": "retail_x9_y1_z16",
-      "unitId": "s08A"
-    },
-    {
-      "a": {
-        "x": 23,
-        "y": 13,
-        "z": 20
-      },
-      "b": {
-        "x": 23,
-        "y": 13,
-        "z": 21
-      },
-      "facing": 5,
-      "approach": {
-        "x": 24,
-        "y": 13,
-        "z": 20
-      },
-      "stallId": "retail_x9_y1_z16",
-      "unitId": "s08B"
-    },
-    {
-      "a": {
-        "x": 28,
-        "y": 13,
-        "z": 20
-      },
-      "b": {
-        "x": 29,
-        "y": 13,
-        "z": 20
-      },
-      "facing": 2,
-      "approach": {
-        "x": 28,
-        "y": 13,
-        "z": 19
-      },
-      "stallId": "retail_x9_y1_z16",
-      "unitId": "s08C"
-    },
-    {
-      "a": {
-        "x": 26,
-        "y": 13,
-        "z": 14
-      },
-      "b": {
-        "x": 26,
-        "y": 13,
-        "z": 15
-      },
-      "facing": 5,
-      "approach": {
-        "x": 27,
-        "y": 13,
-        "z": 14
-      },
-      "stallId": "retail_x13_y1_z16",
-      "unitId": "s09A"
-    },
-    {
-      "a": {
-        "x": 26,
-        "y": 13,
-        "z": 10
-      },
-      "b": {
-        "x": 26,
-        "y": 13,
-        "z": 11
-      },
-      "facing": 5,
-      "approach": {
-        "x": 27,
-        "y": 13,
-        "z": 10
-      },
-      "stallId": "retail_x13_y1_z16",
-      "unitId": "s09B"
-    },
-    {
-      "a": {
-        "x": 7,
-        "y": 13,
-        "z": 20
-      },
-      "b": {
-        "x": 8,
-        "y": 13,
-        "z": 20
-      },
-      "facing": 2,
-      "approach": {
-        "x": 7,
-        "y": 13,
-        "z": 19
-      },
-      "stallId": "retail_x13_y1_z16",
-      "unitId": "s09C"
-    },
-    {
-      "a": {
-        "x": 24,
-        "y": 13,
-        "z": 9
-      },
-      "b": {
-        "x": 25,
-        "y": 13,
-        "z": 9
-      },
-      "facing": 2,
-      "approach": {
-        "x": 24,
-        "y": 13,
-        "z": 8
-      },
-      "stallId": "retail_x17_y1_z26",
-      "unitId": "s10A"
-    },
-    {
-      "a": {
-        "x": 4,
-        "y": 13,
-        "z": 16
-      },
-      "b": {
-        "x": 4,
-        "y": 13,
-        "z": 17
-      },
-      "facing": 5,
-      "approach": {
-        "x": 5,
-        "y": 13,
-        "z": 16
-      },
-      "stallId": "retail_x17_y1_z26",
-      "unitId": "s10B"
-    },
-    {
-      "a": {
-        "x": 23,
-        "y": 13,
-        "z": 6
-      },
-      "b": {
-        "x": 23,
-        "y": 13,
-        "z": 7
-      },
-      "facing": 5,
-      "approach": {
-        "x": 24,
-        "y": 13,
-        "z": 6
-      },
-      "stallId": "retail_x17_y1_z26",
-      "unitId": "s10C"
-    },
-    {
-      "a": {
-        "x": 28,
-        "y": 13,
-        "z": 9
-      },
-      "b": {
-        "x": 29,
-        "y": 13,
-        "z": 9
-      },
-      "facing": 2,
-      "approach": {
-        "x": 28,
-        "y": 13,
-        "z": 8
-      },
-      "stallId": "retail_x21_y1_z16",
-      "unitId": "s11A"
-    },
-    {
-      "a": {
-        "x": 15,
-        "y": 13,
-        "z": 4
-      },
-      "b": {
-        "x": 15,
-        "y": 13,
-        "z": 5
-      },
-      "facing": 5,
-      "approach": {
-        "x": 16,
-        "y": 13,
-        "z": 4
-      },
-      "stallId": "retail_x21_y1_z16",
-      "unitId": "s11B"
-    },
-    {
-      "a": {
-        "x": 13,
-        "y": 13,
-        "z": 4
-      },
-      "b": {
-        "x": 13,
-        "y": 13,
-        "z": 5
-      },
-      "facing": 5,
-      "approach": {
-        "x": 14,
-        "y": 13,
-        "z": 4
-      },
-      "stallId": "retail_x21_y1_z16",
-      "unitId": "s11C"
-    },
-    {
-      "a": {
-        "x": 26,
-        "y": 13,
-        "z": 24
-      },
-      "b": {
-        "x": 27,
-        "y": 13,
-        "z": 24
-      },
-      "facing": 2,
-      "approach": {
-        "x": 26,
-        "y": 13,
-        "z": 23
-      },
-      "stallId": "retail_x29_y1_z16",
-      "unitId": "s12A"
-    },
-    {
-      "a": {
-        "x": 26,
-        "y": 13,
-        "z": 3
-      },
-      "b": {
-        "x": 26,
-        "y": 13,
-        "z": 4
-      },
-      "facing": 5,
-      "approach": {
-        "x": 27,
-        "y": 13,
-        "z": 3
-      },
-      "stallId": "retail_x29_y1_z16",
-      "unitId": "s12B"
-    },
-    {
-      "a": {
-        "x": 17,
-        "y": 13,
-        "z": 4
-      },
-      "b": {
-        "x": 17,
-        "y": 13,
-        "z": 5
-      },
-      "facing": 5,
-      "approach": {
-        "x": 18,
-        "y": 13,
-        "z": 4
-      },
-      "stallId": "retail_x29_y1_z16",
-      "unitId": "s12C"
-    },
-    {
-      "a": {
-        "x": 26,
-        "y": 13,
-        "z": 7
-      },
-      "b": {
-        "x": 27,
-        "y": 13,
-        "z": 7
-      },
-      "facing": 2,
-      "approach": {
-        "x": 26,
-        "y": 13,
-        "z": 6
-      },
-      "stallId": "retail_x31_y1_z16",
-      "unitId": "s13A"
-    },
-    {
-      "a": {
-        "x": 23,
-        "y": 13,
-        "z": 23
-      },
-      "b": {
-        "x": 24,
-        "y": 13,
-        "z": 23
-      },
-      "facing": 2,
-      "approach": {
-        "x": 23,
-        "y": 13,
-        "z": 22
-      },
-      "stallId": "retail_x31_y1_z16",
-      "unitId": "s13B"
-    },
-    {
-      "a": {
-        "x": 15,
-        "y": 13,
-        "z": 12
-      },
-      "b": {
-        "x": 16,
-        "y": 13,
-        "z": 12
-      },
-      "facing": 2,
-      "approach": {
-        "x": 15,
-        "y": 13,
-        "z": 11
-      },
-      "stallId": "retail_x31_y1_z16",
-      "unitId": "s13C"
-    },
-    {
-      "a": {
-        "x": 20,
-        "y": 13,
-        "z": 5
-      },
-      "b": {
-        "x": 21,
-        "y": 13,
-        "z": 5
-      },
-      "facing": 2,
-      "approach": {
-        "x": 20,
-        "y": 13,
-        "z": 4
-      },
-      "stallId": "retail_x31_y1_z17",
-      "unitId": "s14A"
-    },
-    {
-      "a": {
-        "x": 25,
-        "y": 13,
-        "z": 19
-      },
-      "b": {
-        "x": 25,
-        "y": 13,
-        "z": 20
-      },
-      "facing": 5,
-      "approach": {
-        "x": 26,
-        "y": 13,
-        "z": 19
-      },
-      "stallId": "retail_x31_y1_z17",
-      "unitId": "s14B"
-    },
-    {
-      "a": {
-        "x": 26,
-        "y": 13,
-        "z": 22
-      },
-      "b": {
-        "x": 27,
-        "y": 13,
-        "z": 22
-      },
-      "facing": 2,
-      "approach": {
-        "x": 26,
-        "y": 13,
-        "z": 21
-      },
-      "stallId": "retail_x31_y1_z17",
-      "unitId": "s14C"
-    },
-    {
-      "a": {
-        "x": 15,
-        "y": 13,
-        "z": 18
-      },
-      "b": {
-        "x": 15,
-        "y": 13,
-        "z": 19
-      },
-      "facing": 5,
-      "approach": {
-        "x": 16,
-        "y": 13,
-        "z": 18
-      },
-      "stallId": "retail_x31_y1_z18",
-      "unitId": "s15A"
-    },
-    {
-      "a": {
-        "x": 4,
-        "y": 13,
-        "z": 26
-      },
-      "b": {
-        "x": 5,
-        "y": 13,
-        "z": 26
-      },
-      "facing": 2,
-      "approach": {
-        "x": 4,
-        "y": 13,
-        "z": 25
-      },
-      "stallId": "retail_x31_y1_z18",
-      "unitId": "s15B"
-    },
-    {
-      "a": {
-        "x": 4,
-        "y": 13,
-        "z": 23
-      },
-      "b": {
-        "x": 4,
-        "y": 13,
-        "z": 24
-      },
-      "facing": 5,
-      "approach": {
-        "x": 5,
-        "y": 13,
-        "z": 23
-      },
-      "stallId": "retail_x31_y1_z18",
-      "unitId": "s15C"
-    },
-    {
-      "a": {
-        "x": 9,
-        "y": 13,
-        "z": 26
-      },
-      "b": {
-        "x": 10,
-        "y": 13,
-        "z": 26
-      },
-      "facing": 2,
-      "approach": {
-        "x": 9,
-        "y": 13,
-        "z": 25
-      },
-      "stallId": "retail_x31_y1_z20",
-      "unitId": "s16A"
-    },
-    {
-      "a": {
-        "x": 7,
-        "y": 13,
-        "z": 23
-      },
-      "b": {
-        "x": 7,
-        "y": 13,
-        "z": 24
-      },
-      "facing": 5,
-      "approach": {
-        "x": 8,
-        "y": 13,
-        "z": 23
-      },
-      "stallId": "retail_x31_y1_z20",
-      "unitId": "s16B"
-    },
-    {
-      "a": {
-        "x": 9,
-        "y": 13,
-        "z": 23
-      },
-      "b": {
-        "x": 9,
-        "y": 13,
-        "z": 24
-      },
-      "facing": 5,
-      "approach": {
-        "x": 10,
-        "y": 13,
-        "z": 23
-      },
-      "stallId": "retail_x31_y1_z20",
-      "unitId": "s16C"
-    },
-    {
-      "a": {
-        "x": 18,
-        "y": 20,
-        "z": 17
-      },
-      "b": {
-        "x": 19,
-        "y": 20,
-        "z": 17
-      },
-      "facing": 2,
-      "approach": {
-        "x": 18,
-        "y": 20,
-        "z": 16
-      },
-      "stallId": "retail_x22_y2_z15",
-      "unitId": "s17A"
-    },
-    {
-      "a": {
-        "x": 17,
-        "y": 20,
-        "z": 8
-      },
-      "b": {
-        "x": 17,
-        "y": 20,
-        "z": 9
-      },
-      "facing": 5,
-      "approach": {
-        "x": 18,
-        "y": 20,
-        "z": 8
-      },
-      "stallId": "retail_x22_y2_z15",
-      "unitId": "s17B"
-    },
-    {
-      "a": {
-        "x": 24,
-        "y": 20,
-        "z": 7
-      },
-      "b": {
-        "x": 25,
-        "y": 20,
-        "z": 7
-      },
-      "facing": 2,
-      "approach": {
-        "x": 24,
-        "y": 20,
-        "z": 6
-      },
-      "stallId": "retail_x22_y2_z15",
-      "unitId": "s17C"
-    },
-    {
-      "a": {
-        "x": 18,
-        "y": 20,
-        "z": 4
-      },
-      "b": {
-        "x": 18,
-        "y": 20,
-        "z": 5
-      },
-      "facing": 5,
-      "approach": {
-        "x": 19,
-        "y": 20,
-        "z": 4
-      },
-      "stallId": "retail_x24_y2_z15",
-      "unitId": "s18A"
-    },
-    {
-      "a": {
-        "x": 20,
-        "y": 20,
-        "z": 18
-      },
-      "b": {
-        "x": 20,
-        "y": 20,
-        "z": 19
-      },
-      "facing": 5,
-      "approach": {
-        "x": 21,
-        "y": 20,
-        "z": 18
-      },
-      "stallId": "retail_x24_y2_z15",
-      "unitId": "s18B"
-    },
-    {
-      "a": {
-        "x": 21,
-        "y": 20,
-        "z": 26
-      },
-      "b": {
-        "x": 22,
-        "y": 20,
-        "z": 26
-      },
-      "facing": 2,
-      "approach": {
-        "x": 21,
-        "y": 20,
-        "z": 25
-      },
-      "stallId": "retail_x24_y2_z15",
-      "unitId": "s18C"
-    },
-    {
-      "a": {
-        "x": 20,
-        "y": 20,
-        "z": 10
-      },
-      "b": {
-        "x": 20,
-        "y": 20,
-        "z": 11
-      },
-      "facing": 5,
-      "approach": {
-        "x": 21,
-        "y": 20,
-        "z": 10
-      },
-      "stallId": "retail_x3_y1_z21",
-      "unitId": "s19A"
-    },
-    {
-      "a": {
-        "x": 20,
-        "y": 20,
-        "z": 3
-      },
-      "b": {
-        "x": 20,
-        "y": 20,
-        "z": 4
-      },
-      "facing": 5,
-      "approach": {
-        "x": 21,
-        "y": 20,
-        "z": 3
-      },
-      "stallId": "retail_x3_y1_z21",
-      "unitId": "s19B"
-    },
-    {
-      "a": {
-        "x": 20,
-        "y": 20,
-        "z": 21
-      },
-      "b": {
-        "x": 20,
-        "y": 20,
-        "z": 22
-      },
-      "facing": 5,
-      "approach": {
-        "x": 21,
-        "y": 20,
-        "z": 21
-      },
-      "stallId": "retail_x3_y1_z21",
-      "unitId": "s19C"
-    },
-    {
-      "a": {
-        "x": 20,
-        "y": 20,
-        "z": 13
-      },
-      "b": {
-        "x": 20,
-        "y": 20,
-        "z": 14
-      },
-      "facing": 5,
-      "approach": {
-        "x": 21,
-        "y": 20,
-        "z": 13
-      },
-      "stallId": "retail_x3_y1_z24",
-      "unitId": "s20A"
-    },
-    {
-      "a": {
-        "x": 20,
-        "y": 20,
-        "z": 6
-      },
-      "b": {
-        "x": 20,
-        "y": 20,
-        "z": 7
-      },
-      "facing": 5,
-      "approach": {
-        "x": 21,
-        "y": 20,
-        "z": 6
-      },
-      "stallId": "retail_x3_y1_z24",
-      "unitId": "s20B"
-    },
-    {
-      "a": {
-        "x": 21,
-        "y": 20,
-        "z": 16
-      },
-      "b": {
-        "x": 22,
-        "y": 20,
-        "z": 16
-      },
-      "facing": 2,
-      "approach": {
-        "x": 21,
-        "y": 20,
-        "z": 15
-      },
-      "stallId": "retail_x3_y1_z24",
-      "unitId": "s20C"
-    }
-  ],
-  "staffMinY": 6,
-  "enforceStateBinding": true,
-  "sourceStructureHash": "e572d384b4d7a72a5527d0adaa2b883e446587729bdf7c2912fbfebbd0f3cfbe",
-  "registrationAnchors": [
-    {
-      "x": 2,
-      "y": 0,
-      "z": 2,
-      "typeId": "minecraft:quartz_block"
-    },
-    {
-      "x": 30,
-      "y": 0,
-      "z": 2,
-      "typeId": "minecraft:quartz_block"
-    },
-    {
-      "x": 2,
-      "y": 0,
-      "z": 34,
-      "typeId": "minecraft:quartz_block"
-    },
-    {
-      "x": 30,
-      "y": 0,
-      "z": 34,
-      "typeId": "minecraft:quartz_block"
-    },
-    {
-      "x": 2,
-      "y": 12,
-      "z": 2,
-      "typeId": "minecraft:quartz_block"
-    },
-    {
-      "x": 30,
-      "y": 12,
-      "z": 26,
-      "typeId": "minecraft:quartz_block"
-    },
-    {
-      "x": 2,
-      "y": 19,
-      "z": 2,
-      "typeId": "minecraft:quartz_block"
-    },
-    {
-      "x": 30,
-      "y": 19,
-      "z": 26,
-      "typeId": "minecraft:quartz_block"
-    }
-  ]
-};
-
 // source/server-addons/economy/src/runtime/storage.ts
-import { world as world8 } from "@minecraft/server";
+import { world as world11 } from "@minecraft/server";
 var WorldStoragePort = class _WorldStoragePort {
   static PREFIX = "bedrock_econ:shard:";
   static INDEX_KEY = "bedrock_econ:shard_index";
@@ -16730,7 +18098,7 @@ var WorldStoragePort = class _WorldStoragePort {
     }
   }
   getIndex() {
-    const raw = world8.getDynamicProperty(_WorldStoragePort.INDEX_KEY);
+    const raw = world11.getDynamicProperty(_WorldStoragePort.INDEX_KEY);
     if (raw === void 0 || raw === null) return [];
     if (typeof raw !== "string") {
       throw new Error(`Corrupted index property for ${_WorldStoragePort.INDEX_KEY}`);
@@ -16754,15 +18122,15 @@ var WorldStoragePort = class _WorldStoragePort {
     if (bytes > _WorldStoragePort.MAX_SHARD_BYTES) {
       throw new Error(`Shard index exceeds ${_WorldStoragePort.MAX_SHARD_BYTES} byte limit (${bytes} bytes)`);
     }
-    world8.setDynamicProperty(_WorldStoragePort.INDEX_KEY, serialized);
+    world11.setDynamicProperty(_WorldStoragePort.INDEX_KEY, serialized);
   }
   /** Bedrock already persists and enumerates property names. A single JSON
    * duplicate of all COW keys hits30KB long before the ledger itself is full.
    * Legacy indexes are validated before adopting native enumeration, not erased. */
   nativeIndexAvailable() {
-    const mode = world8.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY);
+    const mode = world11.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY);
     if (mode !== void 0 && mode !== "native-v1") throw new Error("Unsupported storage index mode");
-    const available2 = typeof world8.getDynamicPropertyIds === "function";
+    const available2 = typeof world11.getDynamicPropertyIds === "function";
     if (mode === "native-v1") {
       if (!available2) throw new Error("Native storage enumeration is required for this world");
       return true;
@@ -16771,12 +18139,12 @@ var WorldStoragePort = class _WorldStoragePort {
     return available2;
   }
   publishNativeIndexMode() {
-    if (world8.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY) === "native-v1") return;
-    world8.setDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY, "native-v1");
-    if (world8.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY) !== "native-v1") throw new Error("Storage index mode publication unverified");
+    if (world11.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY) === "native-v1") return;
+    world11.setDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY, "native-v1");
+    if (world11.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY) !== "native-v1") throw new Error("Storage index mode publication unverified");
   }
   nativeKeys() {
-    const ids = world8.getDynamicPropertyIds();
+    const ids = world11.getDynamicPropertyIds();
     if (!Array.isArray(ids) || ids.some((id2) => typeof id2 !== "string" || !id2 || id2.includes("\0")) || new Set(ids).size !== ids.length) throw new Error("Invalid native storage property enumeration");
     return ids.filter((id2) => id2.startsWith(_WorldStoragePort.PREFIX)).map((id2) => {
       const key4 = id2.slice(_WorldStoragePort.PREFIX.length);
@@ -16787,7 +18155,7 @@ var WorldStoragePort = class _WorldStoragePort {
   loadShard(key4) {
     this.validateKey(key4);
     this.nativeIndexAvailable();
-    const val = world8.getDynamicProperty(_WorldStoragePort.PREFIX + key4);
+    const val = world11.getDynamicProperty(_WorldStoragePort.PREFIX + key4);
     if (val === void 0) return null;
     if (typeof val !== "string") throw new Error(`Corrupted non-string shard '${key4}'`);
     return val;
@@ -16803,7 +18171,7 @@ var WorldStoragePort = class _WorldStoragePort {
     }
     if (this.nativeIndexAvailable()) {
       this.publishNativeIndexMode();
-      world8.setDynamicProperty(_WorldStoragePort.PREFIX + key4, data);
+      world11.setDynamicProperty(_WorldStoragePort.PREFIX + key4, data);
       return;
     }
     const index3 = this.getIndex();
@@ -16813,7 +18181,7 @@ var WorldStoragePort = class _WorldStoragePort {
         throw new Error("Shard index capacity exhausted before write");
       }
     }
-    world8.setDynamicProperty(_WorldStoragePort.PREFIX + key4, data);
+    world11.setDynamicProperty(_WorldStoragePort.PREFIX + key4, data);
     if (!this.getIndex().includes(key4)) {
       this.saveIndex(index3);
     }
@@ -16822,11 +18190,11 @@ var WorldStoragePort = class _WorldStoragePort {
     this.validateKey(key4);
     if (this.nativeIndexAvailable()) {
       this.publishNativeIndexMode();
-      world8.setDynamicProperty(_WorldStoragePort.PREFIX + key4, void 0);
+      world11.setDynamicProperty(_WorldStoragePort.PREFIX + key4, void 0);
       return;
     }
     const index3 = this.getIndex();
-    world8.setDynamicProperty(_WorldStoragePort.PREFIX + key4, void 0);
+    world11.setDynamicProperty(_WorldStoragePort.PREFIX + key4, void 0);
     if (index3.includes(key4)) {
       const updated = index3.filter((k) => k !== key4);
       this.saveIndex(updated);
@@ -16845,7 +18213,7 @@ var WorldStoragePort = class _WorldStoragePort {
 };
 
 // source/server-addons/economy/src/runtime/civic_zones.ts
-import { world as world9, system as system3, ScriptEventSource } from "@minecraft/server";
+import { world as world12, system as system7, ScriptEventSource as ScriptEventSource2 } from "@minecraft/server";
 var CIVIC_KEY = "bedrock_econ:civic_zones_v1";
 function contains(zone, dimension, p) {
   return zone.dimension === dimension && p.x >= zone.min.x && p.x <= zone.max.x && p.y >= zone.min.y && p.y <= zone.max.y && p.z >= zone.min.z && p.z <= zone.max.z;
@@ -16863,7 +18231,7 @@ function validateCivicZones(value) {
   return value;
 }
 function civicZones() {
-  const raw = world9.getDynamicProperty(CIVIC_KEY);
+  const raw = world12.getDynamicProperty(CIVIC_KEY);
   return raw === void 0 ? [] : validateCivicZones(JSON.parse(String(raw)));
 }
 var PENDING_KEY = CIVIC_KEY + "_pending";
@@ -16878,74 +18246,8 @@ function civicFixture(block) {
   return void 0;
 }
 
-// source/server-addons/economy/src/runtime/hud_notice.ts
-import { system as system4 } from "@minecraft/server";
-var HUD_PRIORITY_RANK = { direction: 1, event: 2, critical: 3 };
-var ECONOMY_HUD_SOURCE = "economy";
-var MAX_NOTICE_TICKS = 100;
-var leases = /* @__PURE__ */ new Map();
-function current(id2) {
-  const lease = leases.get(id2);
-  if (!lease) return void 0;
-  if (lease.until <= system4.currentTick) {
-    leases.delete(id2);
-    return void 0;
-  }
-  return lease;
-}
-function canTakeHud(id2, priority) {
-  const lease = current(id2);
-  return !lease || HUD_PRIORITY_RANK[priority] >= HUD_PRIORITY_RANK[lease.priority];
-}
-function announce(message) {
-  try {
-    if (typeof system4.sendScriptEvent === "function") system4.sendScriptEvent("economy:hud_notice", JSON.stringify(message));
-  } catch {
-  }
-}
-function showScreenNotice(player, text, ticks = 80, opts = {}) {
-  if (!player.isValid) return false;
-  const priority = opts.priority ?? "event";
-  if (!canTakeHud(player.id, priority)) return false;
-  const token2 = {}, until2 = system4.currentTick + ticks;
-  leases.set(player.id, { until: until2, priority, source: ECONOMY_HUD_SOURCE, token: token2 });
-  announce({ player: player.id, ticks: Math.min(ticks, MAX_NOTICE_TICKS), priority, source: ECONOMY_HUD_SOURCE });
-  const refresh = () => {
-    const lease = leases.get(player.id);
-    if (lease?.token !== token2) return;
-    if (!player.isValid || system4.currentTick >= until2) {
-      leases.delete(player.id);
-      return;
-    }
-    try {
-      player.onScreenDisplay.setActionBar(text);
-    } catch {
-      leases.delete(player.id);
-      return;
-    }
-    system4.runTimeout(refresh, 20);
-  };
-  refresh();
-  return true;
-}
-function writeHudOnce(player, text, opts = {}) {
-  if (!player || player.isValid === false || !player.onScreenDisplay) return false;
-  const priority = opts.priority ?? "event", ticks = Math.max(1, Math.min(opts.ticks ?? 40, MAX_NOTICE_TICKS));
-  if (typeof player.id === "string") {
-    if (!canTakeHud(player.id, priority)) return false;
-    leases.set(player.id, { until: system4.currentTick + ticks, priority, source: ECONOMY_HUD_SOURCE });
-    announce({ player: player.id, ticks, priority, source: ECONOMY_HUD_SOURCE });
-  }
-  try {
-    player.onScreenDisplay.setActionBar(text);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 // source/server-addons/economy/src/runtime/bank_presentation.ts
-import { BlockPermutation as BlockPermutation3, world as world10 } from "@minecraft/server";
+import { BlockPermutation as BlockPermutation5, world as world13 } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/bank_screens_layout.ts
 var BANK_SCREENS = [
@@ -17121,13 +18423,13 @@ var BEFORE_SCREENS = "66b94034a582b124c6fd75f362f86b37d46251872d95e892b387a78b9e
 var BEFORE_FACADE = "f422ba031a0e3ea617972f274add22061f24fbe19eb15af20da8fd71f5466253";
 function cleanFacade(state2, newHash, dimension) {
   if (newHash !== BANK_LAYOUT.structureHash) throw Error("Exterior target does not match active template");
-  if (world10.getDynamicProperty("bedrock_econ:commissioned") === true && world10.getDynamicProperty("bedrock_econ:maintenance_mode") !== true) throw Error("Enable maintenance before exterior cleanup");
+  if (world13.getDynamicProperty("bedrock_econ:commissioned") === true && world13.getDynamicProperty("bedrock_econ:maintenance_mode") !== true) throw Error("Enable maintenance before exterior cleanup");
   const changes = BANK_FACADE_CLEANUP.map((cell) => {
     const block = dimension.getBlock({ x: state2.origin.x + cell.x, y: state2.origin.y + cell.y, z: state2.origin.z + cell.z });
     if (!block || block.typeId !== cell.expected) throw Error(`Exterior fixture changed at ${cell.x},${cell.y},${cell.z}; no blocks changed`);
     const inventory = block.getComponent("minecraft:inventory")?.container;
     if (inventory && inventory.emptySlotsCount !== inventory.size) throw Error("Exterior ATM contains items; remove them before cleanup");
-    return { block, before: block.permutation, after: BlockPermutation3.resolve(cell.replacement) };
+    return { block, before: block.permutation, after: BlockPermutation5.resolve(cell.replacement) };
   });
   const done = [];
   try {
@@ -17136,20 +18438,20 @@ function cleanFacade(state2, newHash, dimension) {
       change.block.setPermutation(change.after);
     }
     const next = { ...state2, structureHash: newHash };
-    world10.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(next));
-    if (world10.getDynamicProperty("bedrock_econ:bank_state") !== JSON.stringify(next)) throw Error("Exterior template binding failed");
+    world13.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(next));
+    if (world13.getDynamicProperty("bedrock_econ:bank_state") !== JSON.stringify(next)) throw Error("Exterior template binding failed");
     return next;
   } catch (error) {
     for (const change of done.reverse()) try {
       change.block.setPermutation(change.before);
     } catch {
     }
-    world10.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(state2));
+    world13.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(state2));
     throw error;
   }
 }
 function installScreens(state2, newHash, dimension) {
-  if (world10.getDynamicProperty("bedrock_econ:maintenance_mode") !== true) throw Error("Enable maintenance before installing wall screens");
+  if (world13.getDynamicProperty("bedrock_econ:maintenance_mode") !== true) throw Error("Enable maintenance before installing wall screens");
   if (newHash !== BANK_LAYOUT.structureHash) throw Error("Screen target does not match active layout");
   const writes = [];
   for (const screen of BANK_SCREENS) for (let row = 0; row < screen.height; row++) for (let col = 0; col < screen.width; col++) {
@@ -17159,12 +18461,12 @@ function installScreens(state2, newHash, dimension) {
     const legacy = screen.id === "requests" && x === 4 && y === 3;
     if (!block || !block.isAir && !(legacy && block.typeId === screen.typeId) || backing?.typeId !== "minecraft:quartz_block") throw Error(`Wall screen cell or backing changed at ${x},${y},${z}; no blocks changed`);
     const edge = (col === 0 ? 1 : 0) | (col === screen.width - 1 ? 2 : 0) | (row === 0 ? 4 : 0) | (row === screen.height - 1 ? 8 : 0);
-    writes.push({ block, before: block.permutation, after: BlockPermutation3.resolve(screen.typeId, { "minecraft:cardinal_direction": screen.direction, "economy:screen_edge": edge }) });
+    writes.push({ block, before: block.permutation, after: BlockPermutation5.resolve(screen.typeId, { "minecraft:cardinal_direction": screen.direction, "economy:screen_edge": edge }) });
   }
   for (const [x, y, z, type] of [[3, 2, 22, "economy:market_board"], [31, 2, 22, "economy:wealth_board"]]) {
     const block = dimension.getBlock({ x: state2.origin.x + x, y: state2.origin.y + y, z: state2.origin.z + z });
     if (block?.typeId !== type) throw Error("Previous wall panel changed; no blocks changed");
-    writes.push({ block, before: block.permutation, after: BlockPermutation3.resolve("minecraft:air") });
+    writes.push({ block, before: block.permutation, after: BlockPermutation5.resolve("minecraft:air") });
   }
   const done = [];
   try {
@@ -17173,15 +18475,15 @@ function installScreens(state2, newHash, dimension) {
       item2.block.setPermutation(item2.after);
     }
     const next = { ...state2, structureHash: newHash };
-    world10.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(next));
-    if (world10.getDynamicProperty("bedrock_econ:bank_state") !== JSON.stringify(next)) throw Error("Screen presentation binding save failed");
+    world13.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(next));
+    if (world13.getDynamicProperty("bedrock_econ:bank_state") !== JSON.stringify(next)) throw Error("Screen presentation binding save failed");
     return next;
   } catch (error) {
     for (const item2 of done.reverse()) try {
       item2.block.setPermutation(item2.before);
     } catch {
     }
-    world10.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(state2));
+    world13.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(state2));
     throw error;
   }
 }
@@ -17191,13 +18493,13 @@ function updateBankPresentation(state2, newHash, dimension) {
   if (state2.structureHash === BEFORE_FACADE) return cleanFacade(state2, newHash, dimension);
   if (state2.structureHash === BEFORE_SCREENS) return installScreens(state2, newHash, dimension);
   if (state2.structureHash !== PREVIOUS_BANK_PRESENTATION) throw Error("Unsupported bank presentation; no blocks changed");
-  if (world10.getDynamicProperty("bedrock_econ:maintenance_mode") !== true) throw Error("Enable maintenance before updating bank presentation");
+  if (world13.getDynamicProperty("bedrock_econ:maintenance_mode") !== true) throw Error("Enable maintenance before updating bank presentation");
   const block = (x, y, z) => {
     const b = dimension.getBlock({ x: state2.origin.x + x, y: state2.origin.y + y, z: state2.origin.z + z });
     if (!b) throw Error("Bank presentation chunk is unloaded");
     return b;
   };
-  const pending = [];
+  const pending2 = [];
   const matches2 = (b, center, dx) => b.typeId === (center ? "minecraft:birch_stairs" : "minecraft:wall_sign") && b.permutation.getState(center ? "weirdo_direction" : "facing_direction") === (center ? 2 : dx < 0 ? 4 : 5);
   for (const x of [11, 15, 19, 23, 27]) {
     for (const z of [11, 12]) {
@@ -17211,24 +18513,24 @@ function updateBankPresentation(state2, newHash, dimension) {
         continue;
       }
       const from = block(x + dx, 1, 16);
-      if (matches2(from, dx === 0, dx) && to.isAir) pending.push({ from, to, permutation: from.permutation });
+      if (matches2(from, dx === 0, dx) && to.isAir) pending2.push({ from, to, permutation: from.permutation });
       else if (!(from.isAir && matches2(to, dx === 0, dx))) throw Error("Customer chair source or destination changed; no blocks changed");
     }
   }
   const applied = [];
   try {
-    for (const move of pending) {
+    for (const move of pending2) {
       applied.push(move);
       move.to.setPermutation(move.permutation);
-      move.from.setPermutation(BlockPermutation3.resolve("minecraft:air"));
+      move.from.setPermutation(BlockPermutation5.resolve("minecraft:air"));
     }
     const next = { ...state2, structureHash: newHash };
-    world10.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(next));
+    world13.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(next));
     return next;
   } catch (error) {
     for (const move of applied.reverse()) try {
       move.from.setPermutation(move.permutation);
-      move.to.setPermutation(BlockPermutation3.resolve("minecraft:air"));
+      move.to.setPermutation(BlockPermutation5.resolve("minecraft:air"));
     } catch {
     }
     throw error;
@@ -17236,7 +18538,7 @@ function updateBankPresentation(state2, newHash, dimension) {
 }
 
 // source/server-addons/economy/src/runtime/structure_signs.ts
-import { BlockVolume, SignSide, system as system5, world as world11 } from "@minecraft/server";
+import { BlockVolume, SignSide, system as system8, world as world14 } from "@minecraft/server";
 var BANK_SIGN_REMOVALS = [
   // Former ATM/Tickets wall, now the Item Requests screen (often already screen tiles).
   { x: 4, y: 3, z: 15, texts: [["ATM"], ["Item", "Requests"]] },
@@ -17277,240 +18579,8 @@ function removeBankSigns(dimension, origin) {
   return result;
 }
 
-// source/server-addons/economy/src/runtime/bank_setup.ts
-import { world as world12, system as system6, BlockPermutation as BlockPermutation4 } from "@minecraft/server";
-var KEY3 = "economy:finish_bank_setup";
-var absolute2 = (state2, p) => ({ x: state2.origin.x + p.x, y: state2.origin.y + p.y, z: state2.origin.z + p.z });
-var units = (state2) => BANK_SETUP_BAYS.flatMap((b) => b.units.map((unit) => ({ bay: b, unit: { ...unit, a: absolute2(state2, unit.a), b: absolute2(state2, unit.b) } })));
-var signature2 = (state2) => computeChecksum3(JSON.stringify({ state: state2, template: BANK_SETUP_TEMPLATE_SHA256, bays: BANK_SETUP_BAYS }));
-var legacySignature = (state2) => computeChecksum3(JSON.stringify({ state: state2, template: BANK_SETUP_TEMPLATE_SHA256, bays: BANK_SETUP_BAYS.slice(0, 20) }));
-function bound(state2) {
-  if (state2.dimension !== "minecraft:overworld" || state2.structureHash !== BANK_SETUP_TEMPLATE_SHA256) throw Error("Register the current bank template before finishing setup");
-  if (![state2.origin.x, state2.origin.y, state2.origin.z].every(Number.isSafeInteger)) throw Error("Invalid bank origin");
-  for (const { unit } of units(state2)) for (const p of [unit.a, unit.b]) if (p.x <= state2.bounds.min.x || p.x >= state2.bounds.max.x || p.z <= state2.bounds.min.z || p.z >= state2.bounds.max.z || p.y < state2.origin.y + 6 || p.y + 1 > state2.bounds.max.y) throw Error("Bay coordinates exceed protected upstairs bounds");
-}
-function readJournal(state2) {
-  const raw = world12.getDynamicProperty(KEY3);
-  if (raw === void 0) return;
-  if (typeof raw !== "string") throw Error("Invalid bank setup journal");
-  const value = JSON.parse(raw), expected = units(state2);
-  const legacy = Array.isArray(value.pairs) && value.pairs.length === 80 && expected.length === 160 && value.signature === legacySignature(state2);
-  if (value.version !== 1 || value.signature !== signature2(state2) && !legacy || !["BUILDING", "STORAGE_READY"].includes(value.phase) || !Array.isArray(value.pairs) || value.pairs.length !== expected.length && !legacy || value.pairs.some((p, i) => p.id !== expected[i].unit.unitId || !["PLANNED", "INTENT", "PLACED", "VERIFIED", "LINKED"].includes(p.phase)) || value.phase === "STORAGE_READY" && value.pairs.some((p) => p.phase !== "LINKED") || value.retainedPairs !== void 0 && (value.retainedPairs !== 80 || legacy || value.pairs.slice(0, 80).some((p) => p.phase !== "LINKED"))) throw Error("Bank setup journal does not match this placement; inspect before continuing");
-  if (legacy) return { ...value, ...value.phase === "STORAGE_READY" ? { retainedPairs: 80 } : {}, signature: signature2(state2), phase: "BUILDING", pairs: [...value.pairs, ...expected.slice(80).map(({ unit }) => ({ id: unit.unitId, phase: "PLANNED" }))] };
-  return value;
-}
-function identical(a, b) {
-  return JSON.stringify(a) === JSON.stringify(b);
-}
-function expectedRegistry(state2, current2) {
-  const expectedUnits = new Map(units(state2).map((entry) => [entry.unit.unitId, entry.unit]));
-  for (const column of current2.columns) {
-    const bay = BANK_SETUP_BAYS.find((b) => `column_${b.bayNumber}` === column.columnId && b.stallId === column.stallId);
-    if (!bay) throw Error("Existing manual columns need inspection; they will not be replaced");
-    for (const unit of column.units) {
-      const expected = expectedUnits.get(unit.unitId);
-      if (!expected || !identical(expected, unit)) throw Error("Existing manual chest coordinates need inspection");
-    }
-  }
-}
-var organizedCache;
-function organizedBankSetupReady(state2) {
-  const placement = JSON.stringify(state2), raw = world12.getDynamicProperty(KEY3), columns = world12.getDynamicProperty("economy:column_setup");
-  const paged = typeof columns === "string" && columns.includes('"pagedRegistry":1');
-  if (!paged && organizedCache?.placement === placement && organizedCache.journal === raw && organizedCache.columns === columns) return organizedCache.ready;
-  let ready = false;
-  try {
-    bound(state2);
-    const journal = readJournal(state2), registry = readColumnSetup(state2);
-    expectedRegistry(state2, registry);
-    ready = journal?.phase === "STORAGE_READY" && registry.phase === "READY" && registry.columns.length === BANK_SETUP_BAYS.length;
-  } catch {
-  }
-  organizedCache = { placement, journal: raw, columns, ready };
-  return ready;
-}
-
 // source/server-addons/economy/src/runtime/bank_renovation.ts
-import { system as system8, PlayerPermissionLevel, ScriptEventSource as ScriptEventSource3 } from "@minecraft/server";
-
-// source/server-addons/economy/src/runtime/bank_protection_bridge.ts
-import { system as system7, ScriptEventSource as ScriptEventSource2 } from "@minecraft/server";
-var ALLOWED_BANK_BOARD_IDS = [
-  "economy:market_board",
-  "economy:wealth_board",
-  "economy:job_board",
-  "economy:lottery_terminal",
-  "minecraft:cartography_table",
-  "minecraft:lectern",
-  "minecraft:frame",
-  "minecraft:glow_frame",
-  "minecraft:birch_shelf"
-];
-var acknowledgements = /* @__PURE__ */ new Map();
-var installed = false;
-function bankZoneId(state2) {
-  return computeChecksum3(JSON.stringify([state2.dimension, state2.origin, state2.bounds]));
-}
-function normalizeBankFixtures(state2, layout) {
-  if (!layout) return void 0;
-  const stalls = [];
-  const seenStalls = /* @__PURE__ */ new Set();
-  let placedCounters;
-  let linkedShelves = [];
-  try {
-    if (organizedBankSetupReady(state2)) {
-      const bindings = storefrontBindings(state2), slots = storefrontSlots(state2);
-      const relative = (p) => ({ x: p.x - state2.origin.x, y: p.y - state2.origin.y, z: p.z - state2.origin.z });
-      placedCounters = bindings.map((b) => ({ ...relative(slots.find((s) => s.slotId === b.slotId).counter), blockType: "economy:market_stall" }));
-      linkedShelves = bindings.map((b) => ({ ...relative(slots.find((s) => s.slotId === b.slotId).shelf), typeId: "minecraft:birch_shelf" }));
-    }
-  } catch {
-    return void 0;
-  }
-  for (const s of placedCounters ?? layout.shulkers ?? []) {
-    if (!Number.isSafeInteger(s.x) || !Number.isSafeInteger(s.y) || !Number.isSafeInteger(s.z)) return void 0;
-    const ax = state2.origin.x + s.x;
-    const ay = state2.origin.y + s.y;
-    const az = state2.origin.z + s.z;
-    if (ax < state2.bounds.min.x || ax > state2.bounds.max.x || ay < state2.bounds.min.y || ay > state2.bounds.max.y || az < state2.bounds.min.z || az > state2.bounds.max.z) {
-      return void 0;
-    }
-    const typeId = s.blockType ?? (layout.layoutVersion === 2 ? "economy:market_stall" : "minecraft:yellow_shulker_box");
-    if (layout.layoutVersion === 2) {
-      if (typeId !== "economy:market_stall") return void 0;
-    } else {
-      if (typeof typeId !== "string" || !typeId.includes("shulker_box")) return void 0;
-    }
-    const key4 = `${s.x},${s.y},${s.z}`;
-    if (seenStalls.has(key4)) return void 0;
-    seenStalls.add(key4);
-    stalls.push({ x: s.x, y: s.y, z: s.z, typeId });
-  }
-  if (stalls.length > 40) return void 0;
-  const boards = [];
-  const seenBoards = /* @__PURE__ */ new Set();
-  for (const t of [...layout.terminals ?? [], ...linkedShelves]) {
-    if (!ALLOWED_BANK_BOARD_IDS.includes(t.typeId)) continue;
-    if (!Number.isSafeInteger(t.x) || !Number.isSafeInteger(t.y) || !Number.isSafeInteger(t.z)) return void 0;
-    const ax = state2.origin.x + t.x;
-    const ay = state2.origin.y + t.y;
-    const az = state2.origin.z + t.z;
-    if (ax < state2.bounds.min.x || ax > state2.bounds.max.x || ay < state2.bounds.min.y || ay > state2.bounds.max.y || az < state2.bounds.min.z || az > state2.bounds.max.z) {
-      return void 0;
-    }
-    const key4 = `${t.x},${t.y},${t.z}`;
-    if (seenBoards.has(key4)) return void 0;
-    seenBoards.add(key4);
-    boards.push({ x: t.x, y: t.y, z: t.z, typeId: t.typeId });
-  }
-  if (boards.length > 160) return void 0;
-  stalls.sort((a, b) => a.x - b.x || a.y - b.y || a.z - b.z);
-  boards.sort((a, b) => a.x - b.x || a.y - b.y || a.z - b.z);
-  const fixtures = { stalls, boards };
-  const fixtureHash = computeChecksum3(JSON.stringify(fixtures));
-  return { fixtures, fixtureHash };
-}
-function installBankProtectionBridge() {
-  if (installed) return;
-  installed = true;
-  system7.afterEvents.scriptEventReceive.subscribe((event) => {
-    if (event.id !== "economy:bank_protection_ack" || event.sourceType !== ScriptEventSource2.Server || event.sourceEntity || event.sourceBlock) return;
-    try {
-      const data = JSON.parse(event.message);
-      if (data.version !== 1 || !["landclaim", "grave"].includes(data.addon) || typeof data.zoneId !== "string" || typeof data.ready !== "boolean") return;
-      const record = acknowledgements.get(data.zoneId);
-      if (!record) return;
-      if (!data.ready) {
-        if (data.addon === "landclaim") {
-          delete record.landclaim;
-          delete record.landclaimFixtureHash;
-        } else {
-          delete record.grave;
-        }
-        return;
-      }
-      if (data.addon === "grave") {
-        record.grave = Date.now();
-        return;
-      }
-      if (data.addon === "landclaim") {
-        if (record.invalidLayout) return;
-        if (record.expectedFixtureHash) {
-          if (typeof data.fixtureHash !== "string" || !data.fixtureHash || data.fixtureHash !== record.expectedFixtureHash) {
-            return;
-          }
-          record.landclaimFixtureHash = data.fixtureHash;
-          record.landclaim = Date.now();
-          return;
-        }
-        if (typeof data.fixtureHash === "string" && data.fixtureHash) {
-          record.landclaimFixtureHash = data.fixtureHash;
-        }
-        record.landclaim = Date.now();
-      }
-    } catch (_) {
-    }
-  });
-}
-function requestBankProtection(state2, createClaim = false, layout) {
-  installBankProtectionBridge();
-  const zoneId = bankZoneId(state2);
-  let record = acknowledgements.get(zoneId);
-  if (!record) {
-    record = {};
-    acknowledgements.set(zoneId, record);
-  }
-  const payload = {
-    version: 1,
-    zoneId,
-    dimension: state2.dimension,
-    bounds: state2.bounds,
-    origin: state2.origin,
-    createClaim
-  };
-  if (layout) {
-    const normalized = normalizeBankFixtures(state2, layout);
-    if (!normalized) {
-      delete record.landclaim;
-      delete record.landclaimFixtureHash;
-      delete record.expectedFixtureHash;
-      record.invalidLayout = true;
-      return;
-    }
-    record.invalidLayout = false;
-    if (record.expectedFixtureHash !== normalized.fixtureHash) {
-      record.expectedFixtureHash = normalized.fixtureHash;
-      delete record.landclaim;
-      delete record.landclaimFixtureHash;
-    }
-    payload.fixtureHash = normalized.fixtureHash;
-    payload.fixtures = normalized.fixtures;
-  } else {
-    delete record.invalidLayout;
-  }
-  system7.sendScriptEvent("economy:bank_protection", JSON.stringify(payload));
-}
-function bankProtectionReady(state2, layout) {
-  const zoneId = bankZoneId(state2);
-  const a = acknowledgements.get(zoneId);
-  if (!a || a.invalidLayout) return false;
-  const now2 = Date.now();
-  const cutoff = now2 - 9e4;
-  if (a.grave === void 0 || a.grave <= cutoff || a.grave > now2) return false;
-  if (a.landclaim === void 0 || a.landclaim <= cutoff || a.landclaim > now2) return false;
-  if (layout) {
-    const normalized = normalizeBankFixtures(state2, layout);
-    if (!normalized) return false;
-    if (a.landclaimFixtureHash !== normalized.fixtureHash) {
-      return false;
-    }
-  } else if (a.expectedFixtureHash) {
-    if (a.landclaimFixtureHash !== a.expectedFixtureHash) return false;
-  }
-  return true;
-}
-
-// source/server-addons/economy/src/runtime/bank_renovation.ts
+import { system as system9, PlayerPermissionLevel, ScriptEventSource as ScriptEventSource3 } from "@minecraft/server";
 var leases2 = /* @__PURE__ */ new Map();
 function allowsBankFixturePlacement(bank, player, target, typeId) {
   const lease = leases2.get(player.id);
@@ -17616,10 +18686,10 @@ function isAuthorizedLotteryTerminal(block, gazeboPolicy) {
 
 // source/server-addons/economy/src/runtime/bank.ts
 import {
-  world as world13,
-  system as system9,
+  world as world15,
+  system as system10,
   BlockVolume as BlockVolume2,
-  BlockPermutation as BlockPermutation5,
+  BlockPermutation as BlockPermutation6,
   PlayerPermissionLevel as PlayerPermissionLevel2,
   ScriptEventSource as ScriptEventSource4
 } from "@minecraft/server";
@@ -17685,7 +18755,7 @@ function createBankRuntime(customLayout) {
   let cachedLeaderboardText = "\xA76\xA7lCentral Bank Status\xA7r\n\xA77Awaiting core data\xA7r";
   let reconciliationIntervalId;
   function getState() {
-    const raw = world13.getDynamicProperty("bedrock_econ:bank_state");
+    const raw = world15.getDynamicProperty("bedrock_econ:bank_state");
     if (raw === void 0 || raw === null || raw === "") return void 0;
     let parsed;
     try {
@@ -17704,32 +18774,32 @@ function createBankRuntime(customLayout) {
   }
   function assertRegistrationAvailable() {
     const existing = getState();
-    const commissioned = world13.getDynamicProperty("bedrock_econ:commissioned") === true;
+    const commissioned = world15.getDynamicProperty("bedrock_econ:commissioned") === true;
     if (!existing && !commissioned) return;
     const diag = activeEngine?.getDiagnostics();
-    if (existing && getActiveLayout().enforceStateBinding && !stateMatchesLayout(existing) && !commissioned && !activeEngine?.getBankCommission() && diag?.totalCoins === 0 && diag.activeStalls === 0 && diag.activeLots === 0 && world13.getDynamicProperty("bedrock_econ:bank_storage_registry") === void 0) return;
+    if (existing && getActiveLayout().enforceStateBinding && !stateMatchesLayout(existing) && !commissioned && !activeEngine?.getBankCommission() && diag?.totalCoins === 0 && diag.activeStalls === 0 && diag.activeLots === 0 && world15.getDynamicProperty("bedrock_econ:bank_storage_registry") === void 0) return;
     throw Error("Registration blocked: existing commissioned bank or state already present; replacement is currently unsupported");
   }
   function isMaintenance() {
     const state2 = getState();
     if (state2 && !stateMatchesLayout(state2)) return true;
-    const comm = world13.getDynamicProperty("bedrock_econ:commissioned") === true;
+    const comm = world15.getDynamicProperty("bedrock_econ:commissioned") === true;
     if (!comm) return true;
-    const raw = world13.getDynamicProperty("bedrock_econ:maintenance_mode");
+    const raw = world15.getDynamicProperty("bedrock_econ:maintenance_mode");
     return raw === void 0 ? true : raw === true || raw === "true";
   }
   function setMaintenance(player, enabled) {
     if (!isOperator(player)) {
       throw new Error("Operator permission required to modify maintenance mode");
     }
-    world13.setDynamicProperty("bedrock_econ:maintenance_mode", enabled);
+    world15.setDynamicProperty("bedrock_econ:maintenance_mode", enabled);
   }
   function canMutate(player) {
     const layout = getActiveLayout();
     const state2 = getState();
     if (!state2 || !stateMatchesLayout(state2)) return false;
     if (getActiveLayout().layoutVersion === 2 && !bankProtectionReady(state2, getActiveLayout())) return false;
-    const commProp = world13.getDynamicProperty("bedrock_econ:commissioned") === true;
+    const commProp = world15.getDynamicProperty("bedrock_econ:commissioned") === true;
     if (!commProp) return false;
     if (activeEngine) {
       const coreComm = activeEngine.getBankCommission();
@@ -17830,7 +18900,7 @@ function createBankRuntime(customLayout) {
       if (!player || !player.isValid || !canMutate(player)) return false;
       const state2 = getState();
       if (!state2 || player.location.y >= state2.origin.y + 6) return false;
-      const dim = world13.getDimension(state2.dimension);
+      const dim = world15.getDimension(state2.dimension);
       return dim.getEntities({ type: "economy:teller", tags: ["economy:bank"] }).some((entity) => {
         if (!isTeller(entity)) return false;
         const a = player.location, b = entity.location;
@@ -17910,7 +18980,7 @@ function createBankRuntime(customLayout) {
       throw new Error("Placement blocked: clean verified bank asset not certified; manual template required");
     }
     const assetId = layout.name;
-    const structure = world13.structureManager.get(assetId);
+    const structure = world15.structureManager.get(assetId);
     if (!structure) {
       throw new Error(`Bank structure asset '${assetId}' not found in StructureManager`);
     }
@@ -17918,7 +18988,7 @@ function createBankRuntime(customLayout) {
       throw new Error("Structure asset dimension mismatch with layout configuration");
     }
     assertRegistrationAvailable();
-    world13.structureManager.place(structure, player.dimension, preview.origin);
+    world15.structureManager.place(structure, player.dimension, preview.origin);
     register(player, preview.cx, preview.groundY, preview.cz);
   }
   function register(player, cx, groundY, cz) {
@@ -17994,10 +19064,10 @@ function createBankRuntime(customLayout) {
       }
     };
     if (layout.layoutVersion === 2) preflightStorageConstruction(state2, layout.storagePairs ?? []);
-    world13.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(state2));
+    world15.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(state2));
     if (layout.layoutVersion === 2) requestBankProtection(state2, false, layout);
     refreshDisplays();
-    world13.setDynamicProperty("bedrock_econ:maintenance_mode", true);
+    world15.setDynamicProperty("bedrock_econ:maintenance_mode", true);
   }
   function commission(player, claimConfirmed) {
     if (!isOperator(player)) throw new Error("Operator permission required");
@@ -18014,9 +19084,9 @@ function createBankRuntime(customLayout) {
     const state2 = getState();
     if (!state2) throw new Error("Bank state must be registered before commissioning");
     if (!stateMatchesLayout(state2)) throw Error("This bank uses an older template. Place and register the remodeled bank before commissioning; the old building is not automatically changed.");
-    const dim = world13.getDimension(state2.dimension);
+    const dim = world15.getDimension(state2.dimension);
     if (!activeEngine) throw new Error("Commission blocked: economy engine unavailable");
-    if (layout.structureHash === BANK_SETUP_TEMPLATE_SHA256 && !organizedBankSetupReady(state2)) throw Error("Use Finish Bank Setup to verify all40numbered bays before commissioning this bank. Existing storage is not replaced by the legacy builder.");
+    if (layout.structureHash === BANK_SETUP_TEMPLATE_SHA256 && !organizedBankSetupReady(state2)) throw Error("Use Finish Bank Setup to verify all 40 numbered bays before commissioning this bank. Existing storage is not replaced by the legacy builder.");
     for (let i = 0; layout.layoutVersion !== 2 && i < 80; i++) {
       const pos = { x: state2.origin.x + 1 + i % 16 * 2, y: state2.origin.y - 3, z: state2.origin.z + 1 + Math.floor(i / 16) * 2 };
       const block = dim.getBlock(pos);
@@ -18031,8 +19101,8 @@ function createBankRuntime(customLayout) {
     if (layout.overlay && layout.overlay.length > 0 && !organizedBankSetupReady(state2)) {
       const ownershipKey = `bedrock_econ:retail_owner_${state2.origin.x}_${state2.origin.y}_${state2.origin.z}`;
       const ownershipFingerprint = `${state2.dimension}:${layout.structureHash}:${JSON.stringify(layout.overlay)}`;
-      const isOwned = world13.getDynamicProperty(ownershipKey) === ownershipFingerprint;
-      const permutations = layout.overlay.map((entry) => BlockPermutation5.resolve(entry.typeId, entry.states));
+      const isOwned = world15.getDynamicProperty(ownershipKey) === ownershipFingerprint;
+      const permutations = layout.overlay.map((entry) => BlockPermutation6.resolve(entry.typeId, entry.states));
       for (const entry of layout.overlay) {
         if (entry.typeId !== "minecraft:wall_sign") continue;
         const facing = entry.states?.facing_direction;
@@ -18081,7 +19151,7 @@ function createBankRuntime(customLayout) {
               }
             }
           }
-          world13.setDynamicProperty(ownershipKey, ownershipFingerprint);
+          world15.setDynamicProperty(ownershipKey, ownershipFingerprint);
         }
       };
     }
@@ -18099,7 +19169,7 @@ function createBankRuntime(customLayout) {
     }
     if (layout.layoutVersion === 2 && !bankProtectionReady(state2, layout)) {
       requestBankProtection(state2, true, layout);
-      system9.runTimeout(() => {
+      system10.runTimeout(() => {
         try {
           if (!bankProtectionReady(state2, layout)) throw new Error("Land Claim and Grave protection must both acknowledge this bank. Check overlapping claims and addon logs.");
           const status = commission(player, claimConfirmed);
@@ -18130,7 +19200,7 @@ function createBankRuntime(customLayout) {
           throw new Error(`Vault barrel ${i} at (${bx}, ${by}, ${bz}) is not empty; existing stock overwrites prohibited`);
         }
       } else if (block.isAir) {
-        block.setPermutation(BlockPermutation5.resolve("minecraft:barrel"));
+        block.setPermutation(BlockPermutation6.resolve("minecraft:barrel"));
         const inv = block.getComponent("minecraft:inventory");
         if (!inv?.container || inv.container.size !== 27) {
           throw new Error(`Constructed vault barrel ${i} missing valid 27-slot container`);
@@ -18153,25 +19223,25 @@ function createBankRuntime(customLayout) {
         throw new Error(`Core commissionBank failed: ${res.error.message}`);
       }
     }
-    world13.setDynamicProperty("bedrock_econ:commissioned", true);
-    world13.setDynamicProperty("bedrock_econ:maintenance_mode", false);
+    world15.setDynamicProperty("bedrock_econ:commissioned", true);
+    world15.setDynamicProperty("bedrock_econ:maintenance_mode", false);
     refreshDisplays();
     return "ready";
   }
   function protectedManualEditCell(state2, point) {
     if (getActiveLayout().layoutVersion !== 2) return false;
-    const same2 = (p) => p.x === point.x && p.y === point.y && p.z === point.z;
-    if (readColumnSetup(state2).columns.some((column) => column.units.some((unit) => [unit.a, unit.b].some(same2)))) return true;
+    const same3 = (p) => p.x === point.x && p.y === point.y && p.z === point.z;
+    if (readColumnSetup(state2).columns.some((column) => column.units.some((unit) => [unit.a, unit.b].some(same3)))) return true;
     if (state2.structureHash === BANK_SETUP_TEMPLATE_SHA256) {
       const slots = storefrontSlots(state2);
       if (storefrontBindings(state2).some((binding) => {
         const slot = slots.find((slot2) => slot2.slotId === binding.slotId);
-        return [slot.counter, slot.shelf].some(same2);
+        return [slot.counter, slot.shelf].some(same3);
       })) return true;
       const registry = readStorageRegistry(state2, getActiveLayout().storagePairs);
       if (registry && new WorldStoragePort().loadShard(`shelf_workspace_${registry.bankId}`) !== null) {
         const absolute3 = (p) => ({ x: p.x + state2.origin.x, y: p.y + state2.origin.y, z: p.z + state2.origin.z });
-        if ([SHELF_WORKSPACE.shelf, SHELF_WORKSPACE.input, { ...SHELF_WORKSPACE.shelf, y: SHELF_WORKSPACE.shelf.y - 1 }].map(absolute3).some(same2)) return true;
+        if ([SHELF_WORKSPACE.shelf, SHELF_WORKSPACE.input, { ...SHELF_WORKSPACE.shelf, y: SHELF_WORKSPACE.shelf.y - 1 }].map(absolute3).some(same3)) return true;
       }
     }
     return false;
@@ -18187,7 +19257,7 @@ function createBankRuntime(customLayout) {
     if (barrelIndex < 0 || barrelIndex >= 80) return void 0;
     const state2 = getState();
     if (!state2) return void 0;
-    const dim = world13.getDimension(state2.dimension);
+    const dim = world15.getDimension(state2.dimension);
     const bx = state2.origin.x + 1 + barrelIndex % 16 * 2;
     const by = state2.origin.y - 3;
     const bz = state2.origin.z + 1 + Math.floor(barrelIndex / 16) * 2;
@@ -18230,7 +19300,7 @@ function createBankRuntime(customLayout) {
     if (!state2 || !stateMatchesLayout(state2)) return;
     let dim;
     try {
-      dim = world13.getDimension(state2.dimension);
+      dim = world15.getDimension(state2.dimension);
     } catch {
       return;
     }
@@ -18360,29 +19430,29 @@ function createBankRuntime(customLayout) {
   }
   function installProtection() {
     installBankProtectionBridge();
-    system9.afterEvents.scriptEventReceive.subscribe((event) => {
+    system10.afterEvents.scriptEventReceive.subscribe((event) => {
       if (!["economy:bank_runtime_audit", "economy:bank_service_repair"].includes(event.id) || event.sourceType !== ScriptEventSource4.Server || event.sourceEntity || event.sourceBlock) return;
-      system9.run(() => {
+      system10.run(() => {
         try {
           const state2 = getState(), layout = getActiveLayout();
           if (event.id === "economy:bank_service_repair") {
             if (!state2 || !stateMatchesLayout(state2) || !activeEngine?.getBankCommission()?.commissioned) throw Error("Repair requires the matching already-commissioned bank");
             requestBankProtection(state2, true, layout);
           }
-          const dim = state2 ? world13.getDimension(state2.dimension) : void 0;
-          console.warn(`[BANK_RUNTIME_AUDIT] ${JSON.stringify({ stateHash: state2?.structureHash, layoutHash: layout.structureHash, stateMatches: state2 ? stateMatchesLayout(state2) : false, rawCommissioned: world13.getDynamicProperty("bedrock_econ:commissioned"), rawMaintenance: world13.getDynamicProperty("bedrock_econ:maintenance_mode"), effectiveMaintenance: isMaintenance(), coreCommission: activeEngine?.getBankCommission(), protectionReady: state2 ? bankProtectionReady(state2, layout) : false, storageReady: state2 ? storageReady(state2, layout.storagePairs) : false, storageRegistry: world13.getDynamicProperty("bedrock_econ:bank_storage_registry") !== void 0, tellers: dim?.getEntities({ type: "economy:teller", tags: ["economy:bank"] }).map((e) => ({ location: e.location, authorized: isTeller(e) })), players: world13.getAllPlayers().map((p) => ({ operator: isOperator(p), location: p.location, canMutate: canMutate(p), canUseTeller: canUseTeller(p) })), screens: world13.primitiveShapesManager.getShapes().map((s) => ({ location: s.location, visibleTo: s.visibleTo.length, defaultVisibleToAll: s.defaultVisibleToAll, color: s.color })) })}`);
+          const dim = state2 ? world15.getDimension(state2.dimension) : void 0;
+          console.warn(`[BANK_RUNTIME_AUDIT] ${JSON.stringify({ stateHash: state2?.structureHash, layoutHash: layout.structureHash, stateMatches: state2 ? stateMatchesLayout(state2) : false, rawCommissioned: world15.getDynamicProperty("bedrock_econ:commissioned"), rawMaintenance: world15.getDynamicProperty("bedrock_econ:maintenance_mode"), effectiveMaintenance: isMaintenance(), coreCommission: activeEngine?.getBankCommission(), protectionReady: state2 ? bankProtectionReady(state2, layout) : false, storageReady: state2 ? storageReady(state2, layout.storagePairs) : false, storageRegistry: world15.getDynamicProperty("bedrock_econ:bank_storage_registry") !== void 0, tellers: dim?.getEntities({ type: "economy:teller", tags: ["economy:bank"] }).map((e) => ({ location: e.location, authorized: isTeller(e) })), players: world15.getAllPlayers().map((p) => ({ operator: isOperator(p), location: p.location, canMutate: canMutate(p), canUseTeller: canUseTeller(p) })), screens: world15.primitiveShapesManager.getShapes().map((s) => ({ location: s.location, visibleTo: s.visibleTo.length, defaultVisibleToAll: s.defaultVisibleToAll, color: s.color })) })}`);
         } catch (error) {
           console.warn(`[BANK_RUNTIME_AUDIT] ${String(error)}`);
         }
       });
     });
-    system9.afterEvents.scriptEventReceive.subscribe((event) => {
+    system10.afterEvents.scriptEventReceive.subscribe((event) => {
       if (event.id !== "economy:bank_presentation_upgrade" || event.sourceType !== ScriptEventSource4.Server || event.sourceEntity || event.sourceBlock) return;
-      system9.run(() => {
+      system10.run(() => {
         try {
           const state2 = getState(), layout = getActiveLayout();
           if (!state2 || !layout.structureHash) throw Error("Bank registration missing");
-          const next = updateBankPresentation(state2, layout.structureHash, world13.getDimension(state2.dimension));
+          const next = updateBankPresentation(state2, layout.structureHash, world15.getDimension(state2.dimension));
           refreshDisplays();
           requestBankProtection(next, false, layout);
           console.warn(`[BANK_PRESENTATION] ${JSON.stringify({ status: "PASS", origin: next.origin, customerChairWorldZ: next.origin.z + 17, structureHash: next.structureHash })}`);
@@ -18391,13 +19461,13 @@ function createBankRuntime(customLayout) {
         }
       });
     });
-    system9.runInterval(() => {
+    system10.runInterval(() => {
       try {
         const state2 = getState();
         if (!state2 || getActiveLayout().layoutVersion !== 2) return;
         const landing = { x: state2.origin.x + 16.5, y: state2.origin.y + 2, z: state2.origin.z + 15.5 };
-        const dim = world13.getDimension(state2.dimension);
-        for (const player of world13.getAllPlayers()) {
+        const dim = world15.getDimension(state2.dimension);
+        for (const player of world15.getAllPlayers()) {
           if (isOperator(player) || player.dimension.id !== state2.dimension) continue;
           const p = player.location;
           if (p.x < state2.bounds.min.x || p.x > state2.bounds.max.x + 1 || p.z < state2.bounds.min.z || p.z > state2.bounds.max.z + 1) continue;
@@ -18412,7 +19482,7 @@ function createBankRuntime(customLayout) {
               player.sendMessage("\xA7eBank counter and staff areas are restricted. Please remain in the lobby.");
             }
           } else {
-            world13.setDynamicProperty("bedrock_econ:maintenance_mode", true);
+            world15.setDynamicProperty("bedrock_econ:maintenance_mode", true);
           }
         }
       } catch (error) {
@@ -18420,7 +19490,7 @@ function createBankRuntime(customLayout) {
       }
     }, 1);
     if (reconciliationIntervalId === void 0) {
-      reconciliationIntervalId = system9.runInterval(() => {
+      reconciliationIntervalId = system10.runInterval(() => {
         try {
           reconcileEntitiesAndDisplays();
           const state2 = getState();
@@ -18429,7 +19499,7 @@ function createBankRuntime(customLayout) {
         }
       }, 600);
     }
-    world13.beforeEvents.playerBreakBlock.subscribe((event) => {
+    world15.beforeEvents.playerBreakBlock.subscribe((event) => {
       if (isOperator(event.player)) return;
       let state2;
       try {
@@ -18458,7 +19528,7 @@ function createBankRuntime(customLayout) {
       }
       if (reg?.units.some((u) => [u.a, u.b].some((p) => p.x + state2.origin.x === x && p.y + state2.origin.y === y && p.z + state2.origin.z === z))) {
         event.cancel = true;
-        system9.run(() => showScreenNotice(event.player, "\xA7cYou cannot destroy blocks in Central Bank.\xA7r"));
+        system10.run(() => showScreenNotice(event.player, "\xA7cYou cannot destroy blocks in Central Bank.\xA7r"));
         return;
       }
       if (x >= state2.bounds.min.x && x <= state2.bounds.max.x && y >= state2.bounds.min.y && y <= state2.bounds.max.y && z >= state2.bounds.min.z && z <= state2.bounds.max.z) {
@@ -18470,10 +19540,10 @@ function createBankRuntime(customLayout) {
           }
         }
         event.cancel = true;
-        system9.run(() => showScreenNotice(event.player, "\xA7cYou cannot destroy blocks in Central Bank.\xA7r"));
+        system10.run(() => showScreenNotice(event.player, "\xA7cYou cannot destroy blocks in Central Bank.\xA7r"));
       }
     });
-    world13.beforeEvents.playerPlaceBlock.subscribe((event) => {
+    world15.beforeEvents.playerPlaceBlock.subscribe((event) => {
       if (isOperator(event.player)) return;
       let state2;
       try {
@@ -18510,7 +19580,7 @@ function createBankRuntime(customLayout) {
       if ((inside(origin) || inside(target)) && /hopper|piston|chest|barrel/.test(event.permutationToPlace.type.id)) event.cancel = true;
       if (getActiveLayout().layoutVersion === 2 && /hopper|piston|rail/.test(event.permutationToPlace.type.id) && target.x >= state2.bounds.min.x - 12 && target.x <= state2.bounds.max.x + 12 && target.z >= state2.bounds.min.z - 12 && target.z <= state2.bounds.max.z + 12 && target.y >= state2.bounds.min.y - 12 && target.y <= state2.bounds.max.y + 12) event.cancel = true;
     });
-    world13.beforeEvents.explosion.subscribe((event) => {
+    world15.beforeEvents.explosion.subscribe((event) => {
       let state2;
       try {
         state2 = getState();
@@ -18551,7 +19621,7 @@ function createBankRuntime(customLayout) {
       if (isDestructiveItem(typeId) || isExtractionHazard(typeId)) return true;
       return false;
     };
-    world13.beforeEvents.playerInteractWithBlock.subscribe((event) => {
+    world15.beforeEvents.playerInteractWithBlock.subscribe((event) => {
       let state2;
       try {
         state2 = getState();
@@ -18629,7 +19699,7 @@ function createBankRuntime(customLayout) {
         event.cancel = true;
       }
     });
-    world13.beforeEvents.playerInteractWithEntity.subscribe((event) => {
+    world15.beforeEvents.playerInteractWithEntity.subscribe((event) => {
       try {
         const state3 = getState();
         if (state3 && ["minecraft:hopper_minecart", "economy:display_extractor"].includes(event.target.typeId) && event.target.dimension.id === state3.dimension && isInsideBank(event.target.location, state3, true)) {
@@ -18666,7 +19736,7 @@ function createBankRuntime(customLayout) {
         event.cancel = true;
       }
     });
-    world13.beforeEvents.entityHurt.subscribe((event) => {
+    world15.beforeEvents.entityHurt.subscribe((event) => {
       let state2;
       try {
         state2 = getState();
@@ -18687,7 +19757,7 @@ function createBankRuntime(customLayout) {
         }
       }
     });
-    const beforeEventsObj = world13.beforeEvents;
+    const beforeEventsObj = world15.beforeEvents;
     if (beforeEventsObj.itemUse) {
       beforeEventsObj.itemUse.subscribe((event) => {
         try {
@@ -18766,18 +19836,18 @@ function createPlatform() {
     return { bankId: registry.bankId, bank: state2, owner: stall?.ownerAccountId ?? "", active: stall?.status === "ACTIVE", tier: stall?.tier ?? 5, stallId, binding, slot, workspace: { shelf: absolute3(SHELF_WORKSPACE.shelf), input: absolute3(SHELF_WORKSPACE.input) } };
   }, () => platform?.isNativeShelfDisplayQualified?.() === true && !bank.isMaintenance() && engine.getBankCommission()?.commissioned === true && services.gateway.ready, (player) => account2(player));
   const listingShelves = new ListingShelves(storage, engine, shelfDisplays, escrow, () => platform?.isNativeShelfDisplayQualified?.() === true && platform?.isNativeCatalogQualified?.() === true && !bank.isMaintenance() && services.gateway.ready);
-  engine.installStallCustodyGuard((stall) => {
+  engine.installStallCustodyGuard((stall, creating) => {
     try {
       const state2 = bank.getState();
       if (!state2) return false;
       if (!storefrontBindings(state2).some((binding) => binding.stallId === stall)) return escrow.stockReady(stall);
-      return listingShelves.ready(stall);
+      return listingShelves.ready(stall, creating);
     } catch {
       return false;
     }
   });
   let shelfTickBusy = false;
-  system10.runInterval(() => {
+  system11.runInterval(() => {
     if (shelfTickBusy || platform?.isNativeShelfDisplayQualified?.() !== true || platform?.isNativeCatalogQualified?.() !== true || bank.isMaintenance() || !services.gateway.ready) return;
     shelfTickBusy = true;
     void (async () => {
@@ -18785,8 +19855,9 @@ function createPlatform() {
         const state2 = bank.getState();
         if (!state2) return;
         const linked = new Set(storefrontBindings(state2).map((binding) => binding.stallId));
+        const players = world16.getAllPlayers();
         for (const stall of engine.getLedger().stalls.values()) {
-          if (stall.status !== "ACTIVE" || !linked.has(stall.stallId) || !world14.getAllPlayers().some((player) => player.isValid && player.dimension.id === stall.location.dimension && Math.hypot(player.location.x - stall.location.x, player.location.z - stall.location.z) < 32)) continue;
+          if (stall.status !== "ACTIVE" || !linked.has(stall.stallId) || !players.some((player) => player.isValid && player.dimension.id === stall.location.dimension && Math.hypot(player.location.x - stall.location.x, player.location.z - stall.location.z) < 32)) continue;
           try {
             await listingShelves.refresh(stall.stallId);
           } catch (error) {
@@ -18800,9 +19871,16 @@ function createPlatform() {
   }, 20);
   bank.setEngine(engine);
   bank.installProtection();
-  system10.runInterval(() => engine.collectStorageGarbage(), 20);
-  system10.runInterval(() => {
+  system11.runInterval(() => engine.collectStorageGarbage(), 20);
+  let priorStallCount = -1, nextStallRecovery = 0;
+  system11.runInterval(() => {
     if (bank.isMaintenance() || !services.gateway.ready) return;
+    const stallCount = engine.getLedger().stalls.size;
+    if (priorStallCount !== stallCount || platform?.stallSelection?.recoveryPending && Date.now() >= nextStallRecovery) {
+      nextStallRecovery = Date.now() + 6e4;
+      priorStallCount = stallCount;
+      platform?.stallSelection?.reconcile();
+    }
     try {
       requests.expire(Date.now());
     } catch (error) {
@@ -18810,7 +19888,7 @@ function createPlatform() {
     }
   }, 100);
   let restockCursor = 0;
-  system10.runInterval(() => {
+  system11.runInterval(() => {
     if (bank.isMaintenance() || !services.gateway.ready) return;
     try {
       restock.recordCompletedSales(Date.now());
@@ -18840,13 +19918,13 @@ function createPlatform() {
   }
   function account2(player) {
     const playerProp = player.getDynamicProperty("bedrock_econ:account_id");
-    const worldProp = world14.getDynamicProperty(`bedrock_econ:player_binding:${player.id}`);
+    const worldProp = world16.getDynamicProperty(`bedrock_econ:player_binding:${player.id}`);
     if (playerProp && worldProp && playerProp !== worldProp) {
       throw new Error(`Identity conflict: player DP (${playerProp}) != world binding (${worldProp}) for player ${player.id}`);
     }
     let accountId = playerProp || worldProp;
     if (accountId) {
-      const boundPlayerId = world14.getDynamicProperty(`bedrock_econ:account_binding:${accountId}`);
+      const boundPlayerId = world16.getDynamicProperty(`bedrock_econ:account_binding:${accountId}`);
       if (boundPlayerId && boundPlayerId !== player.id) {
         throw new Error(`Conflicting cloned account binding: account ${accountId} is bound to player ${boundPlayerId}, not ${player.id}`);
       }
@@ -18857,11 +19935,11 @@ function createPlatform() {
       player.setDynamicProperty("bedrock_econ:account_id", accountId);
     }
     if (worldProp !== accountId) {
-      world14.setDynamicProperty(`bedrock_econ:player_binding:${player.id}`, accountId);
+      world16.setDynamicProperty(`bedrock_econ:player_binding:${player.id}`, accountId);
     }
-    const reverseBinding = world14.getDynamicProperty(`bedrock_econ:account_binding:${accountId}`);
+    const reverseBinding = world16.getDynamicProperty(`bedrock_econ:account_binding:${accountId}`);
     if (reverseBinding !== player.id) {
-      world14.setDynamicProperty(`bedrock_econ:account_binding:${accountId}`, player.id);
+      world16.setDynamicProperty(`bedrock_econ:account_binding:${accountId}`, player.id);
     }
     const acc = engine.getAccount(accountId);
     if (!acc) {
@@ -18898,7 +19976,7 @@ function createPlatform() {
       currentGeneration: diag.currentGeneration,
       shardCount: diag.shardCount,
       warnings: diag.warnings,
-      tick: system10.currentTick
+      tick: system11.currentTick
     });
   }
   function marketStorageStatus(accountId) {
@@ -18909,19 +19987,180 @@ function createPlatform() {
       return "UNAVAILABLE";
     }
   }
-  platform = { isNativeArenaHeightMoveQualified, engine, inventory, account: account2, bank, status, isNativeHuntingCacheQualified, isNativeStaffReserveQualified, isNativePracticeQualified, isNativeShelfDisplayQualified, isNativeCatalogQualified, isNativeCompetitivePolicyQualified, services, requests, restock, shelfDisplays, listingShelves, canRelinkStorefront: (stall) => shelfDisplays.canRelink(stall), wealthContributionAdapter, marketStorageStatus, isNativeAuctionDeliveryQualified };
+  platform = { isNativeSelfServeQualified, isNativeArenaHeightMoveQualified, engine, inventory, account: account2, bank, status, isNativeHuntingCacheQualified, isNativeStaffReserveQualified, isNativePracticeQualified, isNativeShelfDisplayQualified, isNativeCatalogQualified, isNativeCompetitivePolicyQualified, services, requests, restock, shelfDisplays, listingShelves, canRelinkStorefront: (stall) => shelfDisplays.canRelink(stall), wealthContributionAdapter, marketStorageStatus, isNativeAuctionDeliveryQualified };
+  platform.stallSelection = new StallSelection(platform);
+  system11.run(() => platform.stallSelection?.reconcile());
   return platform;
 }
 
 // source/reviews/competitive-survival-2026-10-28/arena_case_service.ts
-import { world as world28, system as system20, GameMode, ItemStack as ItemStack11, EquipmentSlot as EquipmentSlot4, EntityDamageCause, BlockPermutation as BlockPermutation7 } from "@minecraft/server";
+import { world as world31, system as system25, GameMode, ItemStack as ItemStack10, EquipmentSlot as EquipmentSlot4, EntityDamageCause, BlockPermutation as BlockPermutation8 } from "@minecraft/server";
 
-// source/server-addons/economy/src/gameplay/crown_auction_ui.ts
-import { ActionFormData, MessageFormData, ModalFormData } from "@minecraft/server-ui";
+// source/server-addons/economy/src/gameplay/place_hunting_cache.ts
+import { system as system12, world as world17 } from "@minecraft/server";
 
-// source/server-addons/economy/src/gameplay/item_icons.generated.ts
-var ITEM_DIRECT = new Set("acacia_chest_boat acacia_hanging_sign amethyst_shard angler_pottery_sherd apple archer_pottery_sherd armadillo_scute armor_stand arms_up_pottery_sherd arrow bamboo bamboo_chest_raft bamboo_door bamboo_hanging_sign bamboo_raft bamboo_sign beetroot beetroot_soup birch_chest_boat birch_hanging_sign black_cushion blade_pottery_sherd blaze_powder blaze_rod blue_cushion blue_egg bolt_armor_trim_smithing_template bone bordure_indented_banner_pattern bowl bread breeze_rod brewer_pottery_sherd brewing_stand brick brown_cushion brown_egg brush bundle burn_pottery_sherd bush cake campfire carrot carrot_on_a_stick cauldron chainmail_boots chainmail_chestplate chainmail_helmet chainmail_leggings charcoal cherry_boat cherry_chest_boat cherry_door cherry_hanging_sign cherry_sign chorus_fruit clay_ball coal coast_armor_trim_smithing_template comparator cookie copper_axe copper_boots copper_chain copper_chestplate copper_door copper_helmet copper_hoe copper_horse_armor copper_ingot copper_lantern copper_leggings copper_nugget copper_pickaxe copper_shovel copper_sword creeper_banner_pattern crimson_door crimson_hanging_sign cyan_cushion danger_pottery_sherd dark_oak_chest_boat dark_oak_hanging_sign diamond diamond_axe diamond_boots diamond_chestplate diamond_helmet diamond_hoe diamond_horse_armor diamond_leggings diamond_pickaxe diamond_shovel diamond_sword disc_fragment_5 dried_kelp dune_armor_trim_smithing_template echo_shard egg elytra emerald end_crystal ender_eye ender_pearl experience_bottle explorer_pottery_sherd exposed_copper_chain exposed_copper_door exposed_copper_lantern eye_armor_trim_smithing_template feather field_masoned_banner_pattern firefly_bush flint flint_and_steel flow_armor_trim_smithing_template flow_banner_pattern flow_pottery_sherd flower_banner_pattern flower_pot friend_pottery_sherd ghast_tear globe_banner_pattern glow_berries glowstone_dust goat_horn gold_ingot gold_nugget gray_cushion green_cushion gunpowder guster_banner_pattern guster_pottery_sherd hanging_roots heart_pottery_sherd heartbreak_pottery_sherd honey_bottle honeycomb hopper host_armor_trim_smithing_template howl_pottery_sherd iron_axe iron_boots iron_chestplate iron_helmet iron_hoe iron_horse_armor iron_ingot iron_leggings iron_nugget iron_pickaxe iron_shovel iron_sword jungle_chest_boat jungle_hanging_sign kelp lantern lead leaf_litter leather leather_boots leather_chestplate leather_helmet leather_horse_armor leather_leggings lever light_block_0 light_block_1 light_block_10 light_block_11 light_block_12 light_block_13 light_block_14 light_block_15 light_block_2 light_block_3 light_block_4 light_block_5 light_block_6 light_block_7 light_block_8 light_block_9 light_blue_cushion light_gray_cushion lime_cushion mace magenta_cushion magma_cream mangrove_boat mangrove_chest_boat mangrove_door mangrove_hanging_sign mangrove_propagule mangrove_sign miner_pottery_sherd mojang_banner_pattern mourner_pottery_sherd mushroom_stew music_disc_bounce music_disc_creator music_disc_creator_music_box music_disc_lava_chicken music_disc_precipice music_disc_relic music_disc_tears name_tag nether_sprouts nether_star nether_wart netherbrick netherite_axe netherite_boots netherite_chestplate netherite_helmet netherite_hoe netherite_horse_armor netherite_ingot netherite_leggings netherite_pickaxe netherite_scrap netherite_shovel netherite_sword netherite_upgrade_smithing_template oak_chest_boat oak_hanging_sign ominous_bottle ominous_trial_key orange_cushion oxidized_copper_chain oxidized_copper_door oxidized_copper_lantern painting pale_oak_boat pale_oak_chest_boat pale_oak_door pale_oak_hanging_sign pale_oak_sign paper phantom_membrane piglin_banner_pattern pink_cushion pink_petals pitcher_pod plenty_pottery_sherd poplar_boat poplar_chest_boat poplar_door poplar_hanging_sign poplar_sign potato prismarine_crystals prismarine_shard prize_pottery_sherd pumpkin_pie purple_cushion quartz rabbit_foot rabbit_hide rabbit_stew raiser_armor_trim_smithing_template raw_copper raw_gold raw_iron red_cushion repeater resin_brick resin_clump rib_armor_trim_smithing_template rotten_flesh saddle scrape_pottery_sherd sea_pickle sentry_armor_trim_smithing_template shaper_armor_trim_smithing_template sheaf_pottery_sherd shears shelter_pottery_sherd shulker_shell silence_armor_trim_smithing_template skull_banner_pattern skull_pottery_sherd sniffer_egg snort_pottery_sherd snout_armor_trim_smithing_template snowball soul_campfire soul_lantern spider_eye spire_armor_trim_smithing_template spruce_chest_boat spruce_hanging_sign spyglass stick stone_axe stone_hoe stone_pickaxe stone_shovel stone_sword straw_bed string sugar suspicious_stew sweet_berries tide_armor_trim_smithing_template torchflower_seeds trial_key trident turtle_egg turtle_helmet vex_armor_trim_smithing_template ward_armor_trim_smithing_template warped_door warped_fungus_on_a_stick warped_hanging_sign wayfinder_armor_trim_smithing_template weathered_copper_chain weathered_copper_door weathered_copper_lantern wheat white_cushion wild_armor_trim_smithing_template wildflowers wind_charge wolf_armor yellow_cushion".split(" "));
-var BLOCK_DIRECT = new Set("acacia_shelf acacia_trapdoor amethyst_block amethyst_cluster azalea_leaves bamboo_block bamboo_fence bamboo_fence_gate bamboo_mosaic bamboo_planks bamboo_shelf bamboo_trapdoor barrier bedrock birch_shelf birch_trapdoor blackstone blue_ice bookshelf budding_amethyst cactus_flower calcite cherry_leaves cherry_planks cherry_sapling cherry_shelf cherry_trapdoor chiseled_cinnabar chiseled_copper chiseled_nether_bricks chiseled_polished_blackstone chiseled_resin_bricks chiseled_sulfur chiseled_tuff chiseled_tuff_bricks chorus_flower chorus_plant cinnabar cinnabar_bricks clay coal_block coal_ore coarse_dirt cobblestone copper_bars copper_block copper_bulb copper_grate copper_ore copper_torch copper_trapdoor cracked_nether_bricks cracked_polished_blackstone_bricks crimson_fungus crimson_roots crimson_shelf crying_obsidian cut_copper dark_oak_shelf dark_oak_trapdoor deadbush diamond_block diamond_ore dirt dirt_with_roots dragon_egg dripstone_block emerald_block emerald_ore end_bricks end_rod end_stone exposed_chiseled_copper exposed_copper exposed_copper_bars exposed_copper_bulb exposed_copper_grate exposed_copper_trapdoor exposed_cut_copper exposed_lightning_rod gilded_blackstone glass glow_lichen glowstone gold_block gold_ore golden_dandelion gravel hardened_clay heavy_core ice iron_bars iron_block iron_ore iron_trapdoor jungle_shelf jungle_trapdoor ladder lapis_block lapis_ore large_amethyst_bud lightning_rod magma mangrove_planks mangrove_shelf mangrove_trapdoor medium_amethyst_bud mob_spawner moss_block mud mud_bricks nether_brick nether_gold_ore nether_wart_block netherite_block netherrack noteblock oak_shelf obsidian orange_poplar_leaves oxidized_chiseled_copper oxidized_copper oxidized_copper_bars oxidized_copper_bulb oxidized_copper_grate oxidized_copper_trapdoor oxidized_cut_copper oxidized_lightning_rod packed_mud pale_moss_block pale_oak_leaves pale_oak_planks pale_oak_sapling pale_oak_shelf pale_oak_trapdoor polished_blackstone polished_blackstone_bricks polished_cinnabar polished_sulfur polished_tuff poplar_planks poplar_sapling poplar_shelf poplar_trapdoor potent_sulfur prismarine_bricks purpur_block purpur_pillar quartz_bricks quartz_ore raw_copper_block raw_gold_block raw_iron_block red_nether_brick red_poplar_leaves red_sand red_shrub redstone_block redstone_ore resin_block resin_bricks sand sculk sculk_vein sea_lantern short_dry_grass shroomlight slime small_amethyst_bud smooth_basalt snow soul_sand soul_soil soul_torch sponge spruce_shelf spruce_trapdoor stone stripped_acacia_log stripped_bamboo_block stripped_birch_log stripped_dark_oak_log stripped_jungle_log stripped_oak_log stripped_spruce_log structure_block structure_void sulfur sulfur_bricks tall_dry_grass tinted_glass torchflower trapdoor tuff tuff_bricks warped_fungus warped_roots warped_shelf warped_wart_block weathered_chiseled_copper weathered_copper weathered_copper_bars weathered_copper_bulb weathered_copper_grate weathered_copper_trapdoor weathered_cut_copper weathered_lightning_rod web yellow_poplar_leaves".split(" "));
+// source/server-addons/economy/src/runtime/weekly_cache.ts
+import { ItemStack as ItemStack7, Potions } from "@minecraft/server";
+var cacheItemIdentity = (item2) => {
+  const potion = item2.getComponent("minecraft:potion");
+  return JSON.stringify({ identity: itemIdentity(item2), amount: item2.amount, ...potion ? { potion: { effect: potion.potionEffectType.id, delivery: potion.potionDeliveryType.id, duration: potion.potionEffectType.durationTicks } } : {} });
+};
+function prepareHuntingCacheItems(specs = HUNTING_CACHE_ITEMS) {
+  return specs.map((spec) => {
+    const effectId = spec.potion === "Swiftness" ? "minecraft:swiftness" : spec.potion === "FireResistance" ? "minecraft:fire_resistance" : void 0;
+    const effect = effectId ? Potions.getEffectType(effectId) : void 0;
+    if (spec.potion && !effect) throw Error("Ordinary three-minute cache potion could not be verified");
+    const item2 = effect ? Potions.resolve(effect, "Consume") : new ItemStack7(spec.typeId, spec.amount);
+    if (spec.potion) {
+      const component = item2.getComponent("minecraft:potion");
+      if (!effect || !component || effect.durationTicks !== 3600 || component.potionEffectType.id !== effect.id || component.potionEffectType.durationTicks !== 3600 || component.potionDeliveryType.id.replace(/^minecraft:/, "").toLowerCase() !== "consume") throw Error("Ordinary three-minute cache potion could not be verified");
+    }
+    if (item2.typeId !== spec.typeId || item2.amount !== spec.amount || item2.maxAmount < spec.amount || item2.nameTag || item2.getLore().length || item2.getDynamicPropertyIds().length || item2.getCanDestroy().length || item2.getCanPlaceOn().length) throw Error("Cache prize metadata differs from its plain catalog");
+    const durability = item2.getComponent("minecraft:durability");
+    const enchant = item2.getComponent("minecraft:enchantable");
+    if (spec.typeId === "minecraft:shield" && (!durability || durability.damage !== 0) || enchant?.getEnchantments().length) throw Error("Cache shield must be plain and undamaged");
+    const clone5 = item2.clone();
+    if (cacheItemIdentity(clone5) !== cacheItemIdentity(item2)) throw Error("Cache prize metadata did not survive cloning");
+    return clone5;
+  });
+}
+
+// source/server-addons/economy/src/gameplay/place_hunting_cache.ts
+var deltas = { Up: [0, 1, 0], Down: [0, -1, 0], North: [0, 0, -1], South: [0, 0, 1], West: [-1, 0, 0], East: [1, 0, 0] };
+var CARDINAL = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+var same2 = (a, b) => a.dimension === b.dimension && a.x === b.x && a.y === b.y && a.z === b.z;
+function idOf(item2) {
+  const id2 = item2?.typeId === "economy:hunting_cache" && item2.amount === 1 && item2.getDynamicProperty("economy:cache_id");
+  return typeof id2 === "string" ? id2 : void 0;
+}
+function installCacheItemUse(state2) {
+  const cache = new WeeklyHuntingCaches(state2.gateway);
+  const pending2 = /* @__PURE__ */ new Map();
+  let next = 0;
+  const ready = () => !state2.platform.bank.isMaintenance() && state2.gateway.ready && state2.platform.isNativeHuntingCacheQualified?.() === true;
+  const interact = world17.beforeEvents.playerInteractWithBlock.subscribe((event) => {
+    if (event.itemStack?.typeId !== "economy:hunting_cache") return;
+    event.cancel = true;
+    if (!event.isFirstEvent) return;
+    const p = event.player, slot = p.selectedSlotIndex, award = idOf(event.itemStack), clicked = event.block.location, dim = p.dimension.id, delta = deltas[event.blockFace];
+    system12.run(() => {
+      if (!p.isValid) return;
+      try {
+        if (!award || !delta || !ready()) throw Error("Hunting Cache placement is unavailable.");
+        const account2 = state2.platform.account(p), record = cache.record(award);
+        if (!record.format || !["COLLECTED", "PLACING"].includes(record.status)) throw Error("This Hunting Cache is unavailable or already used.");
+        if (state2.teams.member(account2).teamId !== record.teamId) throw Error("Use this inside your team base.");
+        const target = { dimension: dim, x: clicked.x + delta[0], y: clicked.y + delta[1], z: clicked.z + delta[2] };
+        if (record.placement && same2(record.placement.target, { dimension: dim, ...clicked })) Object.assign(target, clicked);
+        const id2 = "cache_" + system12.currentTick + "_" + ++next;
+        const row = { id: id2, player: p, account: account2, slot, award, target, expires: Date.now() + 3e3 };
+        pending2.set(p.id, row);
+        system12.runTimeout(() => {
+          if (pending2.get(p.id) === row) {
+            pending2.delete(p.id);
+            if (p.isValid) p.sendMessage("Use this inside your team base.");
+          }
+        }, 60);
+        system12.sendScriptEvent("economy:cache_base_check", JSON.stringify({ version: 1, id: id2, team: teamNumber(record.teamId), target, player: p.id }));
+      } catch (error) {
+        p.sendMessage(String(error));
+      }
+    });
+  });
+  const ack = system12.afterEvents.scriptEventReceive.subscribe((event) => {
+    if (event.id !== "economy:cache_base_ack" || event.sourceType !== "Server" || event.sourceEntity || event.sourceBlock || event.message.length > 1500) return;
+    let player;
+    try {
+      const proof = JSON.parse(event.message), row = [...pending2.values()].find((q) => q.id === proof.id);
+      if (!row) return;
+      player = row.player;
+      pending2.delete(player.id);
+      const p = player, t = row.target, dim = world17.getDimension(t.dimension), record = cache.record(row.award);
+      const container2 = () => p.getComponent("minecraft:inventory")?.container;
+      const block = () => {
+        const result = dim.getBlock(t);
+        if (!result) throw Error("Load the cache position first.");
+        return result;
+      };
+      const expected = prepareHuntingCacheItems(cacheChestContents(record.members.length));
+      const guard = () => {
+        const auth = world17.scoreboard.getObjective("lc_cache_auth"), feet = p.location;
+        if (!p.isValid || !ready() || proof.allowed !== true || Date.now() > row.expires || !auth || !Number.isSafeInteger(proof.boot) || proof.boot <= 0 || !Number.isSafeInteger(proof.revision) || proof.revision <= 0 || auth.getScore("boot") !== proof.boot || auth.getScore("revision") !== proof.revision || p.dimension.id !== t.dimension || !proof.feet || Math.floor(feet.x) !== proof.feet.x || Math.floor(feet.y) !== proof.feet.y || Math.floor(feet.z) !== proof.feet.z || state2.platform.account(p) !== row.account || state2.teams.member(row.account).teamId !== record.teamId || p.selectedSlotIndex !== row.slot || idOf(container2()?.getItem(row.slot)) !== record.id) throw Error("Use this inside your team base.");
+        if (record.status === "COLLECTED") {
+          if (!block().isAir || !dim.getBlock({ ...t, y: t.y - 1 })?.isSolid || !dim.getBlock({ ...t, y: t.y + 1 })?.isAir) throw Error("Choose an empty, supported chest position with room to open it.");
+          for (const [dx, dz] of CARDINAL) {
+            const side = dim.getBlock({ ...t, x: t.x + dx, z: t.z + dz });
+            if (!side || side.typeId === "minecraft:chest") throw Error("Leave a block of space between this cache and another chest.");
+          }
+          if (dim.getEntities({ location: t, volume: { x: 0.999, y: 0.999, z: 0.999 } }).length) throw Error("Step clear of the chest position.");
+        }
+      };
+      const chest = () => {
+        const b = block(), c = b.getComponent("minecraft:inventory")?.container;
+        if (b.typeId !== "minecraft:chest" || c?.size !== 27) throw Error("Expected a single cache chest");
+        return c;
+      };
+      cache.place(row.account, record.id, t, Date.now(), {
+        guard,
+        fill: () => {
+          block().setType("minecraft:chest");
+          const c = chest();
+          if (c.emptySlotsCount !== 27) throw Error("New cache chest is not empty");
+          expected.forEach((item2, slot) => c.setItem(slot, item2));
+        },
+        verify: () => {
+          const c = chest();
+          for (let i = 0; i < c.size; i++) {
+            const actual = c.getItem(i), wanted = expected[i];
+            if (wanted ? !actual || cacheItemIdentity(actual) !== cacheItemIdentity(wanted) : !!actual) return false;
+          }
+          return true;
+        },
+        consume: () => {
+          const c = container2();
+          if (c && idOf(c.getItem(row.slot)) === record.id) c.setItem(row.slot, void 0);
+        }
+      });
+      p.sendMessage("Your Hunting Cache is ready. Open the chest to collect the prize.");
+    } catch (error) {
+      if (player?.isValid) player.sendMessage(String(error));
+    }
+  });
+  return () => {
+    world17.beforeEvents.playerInteractWithBlock.unsubscribe(interact);
+    system12.afterEvents.scriptEventReceive.unsubscribe(ack);
+    pending2.clear();
+  };
+}
+
+// source/server-addons/economy/src/gameplay/profile_progress.ts
+import { system as system13, world as world18, ScriptEventSource as ScriptEventSource5 } from "@minecraft/server";
+
+// source/server-addons/economy/src/core/combat_trophies.ts
+var index2 = (owner) => `combat:trophies:${owner}`;
+function validate2(record, key4, owner) {
+  if (!record || record.key !== key4 || record.poster !== owner || !record.target || !record.hunter || !Number.isSafeInteger(record.streak) || record.streak < 0 || !Number.isSafeInteger(record.timestamp) || !["PENDING", "INTENT", "DELIVERED", "HELD"].includes(record.status)) throw Error("Invalid trophy entitlement");
+  if (record.receiptId !== void 0 && (!/^T-[1-9]\d{0,15}$/.test(record.receiptId) || !Number.isSafeInteger(Number(record.receiptId.slice(2))))) throw Error("Invalid trophy receipt");
+  return record;
+}
+function queueTrophy(draft, record) {
+  if (draft.hold(record.key)) throw Error("Trophy identity already used");
+  const ids = draft.data(index2(record.poster))?.ids ?? [];
+  if (!Array.isArray(ids) || ids.length > 256 || new Set(ids).size !== ids.length) throw Error("Trophy entitlement capacity reached");
+  const retained = [];
+  for (const key4 of ids) {
+    const previous = validate2(draft.data(key4), key4, record.poster);
+    if (ids.length >= 64 && previous.status === "DELIVERED") draft.removeEmpty(key4);
+    else retained.push(key4);
+  }
+  if (retained.length >= 256) throw Error("Uncollected trophy capacity reached; operator review required");
+  const counter = draft.data("combat:trophy_receipts"), serial = counter === void 0 ? 1 : counter.next;
+  if (!Number.isSafeInteger(serial) || serial < 1 || !Number.isSafeInteger(serial + 1)) throw Error("Trophy receipt counter needs review");
+  const entitlement = validate2({ ...record, status: "PENDING", receiptId: `T-${serial}` }, record.key, record.poster);
+  draft.state("combat:trophy_receipts", { next: serial + 1 });
+  draft.state(record.key, entitlement);
+  draft.state(index2(record.poster), { ids: [...retained, record.key] });
+}
 
 // source/server-addons/economy/src/core/streak_powers.ts
 var STREAK_TIER_WIND_TRAIL_MIN = 3;
@@ -19342,8 +20581,137 @@ function processWildernessBountyKill(state2, context) {
   });
 }
 
+// source/server-addons/economy/src/gameplay/daily_wealth_announcements.ts
+import { world as world19, system as system14 } from "@minecraft/server";
+function truncateSurrogateSafe(str, maxLength = 32) {
+  if (str.length <= maxLength) return str;
+  const code = str.charCodeAt(maxLength - 1);
+  if (code >= 55296 && code <= 56319) {
+    return str.slice(0, maxLength - 1);
+  }
+  return str.slice(0, maxLength);
+}
+
+// source/server-addons/economy/src/gameplay/verified_wealth_snapshot.ts
+var registeredContributionAdapter;
+function getAccountRequestHolds(accountId, platform) {
+  const adapter = registeredContributionAdapter ?? platform.wealthContributionAdapter;
+  if (adapter) {
+    const value = adapter.getOwnFundedRequestHolds(accountId, platform);
+    if (!Number.isSafeInteger(value) || value < 0) throw new Error("Unverified request reward balance");
+    return value;
+  }
+  const monetary = platform.engine.getLedger().monetary;
+  if (monetary && monetary.jobHeldCoins !== 0) throw new Error("Request ownership snapshot is unavailable");
+  return 0;
+}
+function sanitizeSafeDisplayName(rawName) {
+  if (typeof rawName !== "string") return "Unknown";
+  let cleaned = rawName.replace(/§./g, "");
+  cleaned = cleaned.replace(/[\r\n\x00-\x1f\x7f-\x9f]/g, " ");
+  cleaned = cleaned.replace(/\s+/g, " ").trim();
+  cleaned = truncateSurrogateSafe(cleaned, 32);
+  return cleaned.length > 0 ? cleaned : "Unknown";
+}
+function computeRankedWealthEntries(platform) {
+  const entries = [];
+  try {
+    const ledger = platform.engine?.getLedger();
+    if (!ledger?.accounts) throw new Error("Account snapshot unavailable");
+    const accounts = Array.from(ledger.accounts.values());
+    for (const acc of accounts) {
+      if (!acc || typeof acc.accountId !== "string" || !acc.accountId) throw new Error("Invalid account identity");
+      if (!Number.isSafeInteger(acc.coins) || acc.coins < 0 || !Number.isSafeInteger(acc.pendingCoins) || acc.pendingCoins < 0) throw new Error("Invalid account balance");
+      const available2 = acc.coins;
+      const pending2 = acc.pendingCoins;
+      const holds = getAccountRequestHolds(acc.accountId, platform);
+      const totalWealth2 = available2 + pending2 + holds;
+      if (!Number.isSafeInteger(totalWealth2) || totalWealth2 < 0) throw new Error("Wealth overflow");
+      entries.push({
+        accountId: acc.accountId,
+        displayName: sanitizeSafeDisplayName(acc.displayName),
+        totalWealth: totalWealth2,
+        availableCoins: available2,
+        pendingCoins: pending2,
+        holdCoins: holds
+      });
+    }
+  } catch (error) {
+    throw error;
+  }
+  entries.sort(
+    (a, b) => b.totalWealth - a.totalWealth || (a.accountId < b.accountId ? -1 : a.accountId > b.accountId ? 1 : 0)
+  );
+  return entries;
+}
+function getVerifiedWealthRanking(platform) {
+  if (!platform || !platform.engine) {
+    return { status: "unhealthy", reason: "Platform or engine unavailable" };
+  }
+  let diag;
+  try {
+    diag = platform.engine.getDiagnostics();
+  } catch (err) {
+    return { status: "unhealthy", reason: `Failed to retrieve engine diagnostics: ${String(err)}` };
+  }
+  if (!diag) {
+    return { status: "unhealthy", reason: "Engine diagnostics missing" };
+  }
+  if (!diag.healthy || !diag.invariantHolds || diag.discrepancyCoins !== 0) {
+    return {
+      status: "unhealthy",
+      reason: `Engine unhealthy or monetary invariant failed (healthy=${diag.healthy}, invariantHolds=${diag.invariantHolds}, discrepancy=${diag.discrepancyCoins})`
+    };
+  }
+  if (diag.warnings && diag.warnings.some(
+    (w) => w.includes("DATA_CORRUPTION") || w.includes("INVARIANT_DISCREPANCY") || w.includes("GATEWAY_FROZEN")
+  )) {
+    return {
+      status: "unhealthy",
+      reason: `Diagnostics warnings indicate corruption or frozen state: ${diag.warnings.join("; ")}`
+    };
+  }
+  let ledger;
+  try {
+    ledger = platform.engine.getLedger();
+  } catch (err) {
+    return { status: "unhealthy", reason: `Failed to access ledger: ${String(err)}` };
+  }
+  if (!ledger || ledger.corrupted) {
+    return { status: "unhealthy", reason: `Ledger corrupted or missing: ${ledger?.corruptionReason ?? "unknown"}` };
+  }
+  const engineAny = platform.engine;
+  if (engineAny.frozen === true) {
+    return { status: "unhealthy", reason: `Gateway frozen: ${engineAny.freezeReason ?? "unknown"}` };
+  }
+  if (engineAny.fencedOpIds && engineAny.fencedOpIds.size > 0) {
+    return { status: "unhealthy", reason: `Fenced operations pending: ${engineAny.fencedOpIds.size}` };
+  }
+  try {
+    return { status: "healthy", entries: computeRankedWealthEntries(platform) };
+  } catch (error) {
+    return { status: "unhealthy", reason: String(error) };
+  }
+}
+
+// source/server-addons/economy/src/runtime/menu_inventory.ts
+import { system as system15 } from "@minecraft/server";
+
+// source/server-addons/economy/src/gameplay/crown_auction_ui.ts
+import { ModalFormData } from "@minecraft/server-ui";
+
+// source/server-addons/economy/src/gameplay/item_icons.generated.ts
+var ITEM_DIRECT = new Set("acacia_chest_boat acacia_hanging_sign amethyst_shard angler_pottery_sherd apple archer_pottery_sherd armadillo_scute armor_stand arms_up_pottery_sherd arrow bamboo bamboo_chest_raft bamboo_door bamboo_hanging_sign bamboo_raft bamboo_sign beetroot beetroot_soup birch_chest_boat birch_hanging_sign black_cushion blade_pottery_sherd blaze_powder blaze_rod blue_cushion blue_egg bolt_armor_trim_smithing_template bone bordure_indented_banner_pattern bowl bread breeze_rod brewer_pottery_sherd brewing_stand brick brown_cushion brown_egg brush bundle burn_pottery_sherd bush cake campfire carrot carrot_on_a_stick cauldron chainmail_boots chainmail_chestplate chainmail_helmet chainmail_leggings charcoal cherry_boat cherry_chest_boat cherry_door cherry_hanging_sign cherry_sign chorus_fruit clay_ball coal coast_armor_trim_smithing_template comparator cookie copper_axe copper_boots copper_chain copper_chestplate copper_door copper_helmet copper_hoe copper_horse_armor copper_ingot copper_lantern copper_leggings copper_nugget copper_pickaxe copper_shovel copper_sword creeper_banner_pattern crimson_door crimson_hanging_sign cyan_cushion danger_pottery_sherd dark_oak_chest_boat dark_oak_hanging_sign diamond diamond_axe diamond_boots diamond_chestplate diamond_helmet diamond_hoe diamond_horse_armor diamond_leggings diamond_pickaxe diamond_shovel diamond_sword disc_fragment_5 dried_kelp dune_armor_trim_smithing_template echo_shard egg elytra emerald end_crystal ender_eye ender_pearl experience_bottle explorer_pottery_sherd exposed_copper_chain exposed_copper_door exposed_copper_lantern eye_armor_trim_smithing_template feather field_masoned_banner_pattern firefly_bush flint flint_and_steel flow_armor_trim_smithing_template flow_banner_pattern flow_pottery_sherd flower_banner_pattern flower_pot friend_pottery_sherd ghast_tear globe_banner_pattern glow_berries glowstone_dust goat_horn gold_ingot gold_nugget gray_cushion green_cushion gunpowder guster_banner_pattern guster_pottery_sherd hanging_roots heart_pottery_sherd heartbreak_pottery_sherd honey_bottle honeycomb hopper host_armor_trim_smithing_template howl_pottery_sherd iron_axe iron_boots iron_chestplate iron_helmet iron_hoe iron_horse_armor iron_ingot iron_leggings iron_nugget iron_pickaxe iron_shovel iron_sword jungle_chest_boat jungle_hanging_sign kelp lantern lead leaf_litter leather leather_boots leather_chestplate leather_helmet leather_horse_armor leather_leggings lever light_block_0 light_block_1 light_block_10 light_block_11 light_block_12 light_block_13 light_block_14 light_block_15 light_block_2 light_block_3 light_block_4 light_block_5 light_block_6 light_block_7 light_block_8 light_block_9 light_blue_cushion light_gray_cushion lime_cushion mace magenta_cushion magma_cream mangrove_boat mangrove_chest_boat mangrove_door mangrove_hanging_sign mangrove_propagule mangrove_sign miner_pottery_sherd mojang_banner_pattern mourner_pottery_sherd mushroom_stew music_disc_bounce music_disc_creator music_disc_creator_music_box music_disc_lava_chicken music_disc_precipice music_disc_relic music_disc_tears name_tag nether_sprouts nether_star nether_wart netherbrick netherite_axe netherite_boots netherite_chestplate netherite_helmet netherite_hoe netherite_horse_armor netherite_ingot netherite_leggings netherite_pickaxe netherite_scrap netherite_shovel netherite_sword netherite_upgrade_smithing_template oak_chest_boat oak_hanging_sign ominous_bottle ominous_trial_key orange_cushion oxidized_copper_chain oxidized_copper_door oxidized_copper_lantern painting pale_oak_boat pale_oak_chest_boat pale_oak_door pale_oak_hanging_sign pale_oak_sign paper phantom_membrane piglin_banner_pattern pink_cushion pink_petals pitcher_pod plenty_pottery_sherd poplar_boat poplar_chest_boat poplar_door poplar_hanging_sign poplar_sign potato prismarine_crystals prismarine_shard prize_pottery_sherd pumpkin_pie purple_cushion quartz rabbit_foot rabbit_hide rabbit_stew raiser_armor_trim_smithing_template raw_copper raw_gold raw_iron red_cushion repeater resin_brick resin_clump rib_armor_trim_smithing_template rotten_flesh saddle scrape_pottery_sherd sea_pickle sentry_armor_trim_smithing_template shaper_armor_trim_smithing_template sheaf_pottery_sherd shears shelter_pottery_sherd shulker_shell silence_armor_trim_smithing_template skull_banner_pattern skull_pottery_sherd sniffer_egg snort_pottery_sherd snout_armor_trim_smithing_template snowball soul_campfire soul_lantern spider_eye spire_armor_trim_smithing_template spruce_chest_boat spruce_hanging_sign spyglass stick stone_axe stone_hoe stone_pickaxe stone_shovel stone_sword straw_bed string sugar suspicious_stew sweet_berries tide_armor_trim_smithing_template torchflower_seeds trial_key trident turtle_egg turtle_helmet vex_armor_trim_smithing_template ward_armor_trim_smithing_template warped_door warped_fungus_on_a_stick warped_hanging_sign wayfinder_armor_trim_smithing_template weathered_copper_chain weathered_copper_door weathered_copper_lantern wheat white_cushion wild_armor_trim_smithing_template wildflowers wind_charge wolf_armor yellow_cushion".split(" "));
+var BLOCK_DIRECT = new Set("acacia_shelf acacia_trapdoor amethyst_block amethyst_cluster azalea_leaves bamboo_block bamboo_fence bamboo_fence_gate bamboo_mosaic bamboo_planks bamboo_shelf bamboo_trapdoor barrier bedrock birch_shelf birch_trapdoor blackstone blue_ice bookshelf budding_amethyst cactus_flower calcite cherry_leaves cherry_planks cherry_sapling cherry_shelf cherry_trapdoor chiseled_cinnabar chiseled_copper chiseled_nether_bricks chiseled_polished_blackstone chiseled_resin_bricks chiseled_sulfur chiseled_tuff chiseled_tuff_bricks chorus_flower chorus_plant cinnabar cinnabar_bricks clay coal_block coal_ore coarse_dirt cobblestone copper_bars copper_block copper_bulb copper_grate copper_ore copper_torch copper_trapdoor cracked_nether_bricks cracked_polished_blackstone_bricks crimson_fungus crimson_roots crimson_shelf crying_obsidian cut_copper dark_oak_shelf dark_oak_trapdoor deadbush diamond_block diamond_ore dirt dirt_with_roots dragon_egg dripstone_block emerald_block emerald_ore end_bricks end_rod end_stone exposed_chiseled_copper exposed_copper exposed_copper_bars exposed_copper_bulb exposed_copper_grate exposed_copper_trapdoor exposed_cut_copper exposed_lightning_rod gilded_blackstone glass glow_lichen glowstone gold_block gold_ore golden_dandelion gravel hardened_clay heavy_core ice iron_bars iron_block iron_ore iron_trapdoor jungle_shelf jungle_trapdoor ladder lapis_block lapis_ore large_amethyst_bud lightning_rod magma mangrove_planks mangrove_shelf mangrove_trapdoor medium_amethyst_bud mob_spawner moss_block mud mud_bricks nether_brick nether_gold_ore nether_wart_block netherite_block netherrack noteblock oak_shelf obsidian orange_poplar_leaves oxidized_chiseled_copper oxidized_copper oxidized_copper_bars oxidized_copper_bulb oxidized_copper_grate oxidized_copper_trapdoor oxidized_cut_copper oxidized_lightning_rod packed_mud pale_moss_block pale_oak_leaves pale_oak_planks pale_oak_sapling pale_oak_shelf pale_oak_trapdoor polished_blackstone polished_blackstone_bricks polished_cinnabar polished_sulfur polished_tuff poplar_planks poplar_sapling poplar_shelf poplar_trapdoor potent_sulfur prismarine_bricks purpur_block purpur_pillar quartz_bricks quartz_ore raw_copper_block raw_gold_block raw_iron_block red_nether_brick red_poplar_leaves red_sand red_shrub redstone_block redstone_ore resin_block resin_bricks sand sculk sculk_vein sea_lantern short_dry_grass shroomlight slime small_amethyst_bud smooth_basalt snow soul_sand soul_soil soul_torch sponge spruce_shelf spruce_trapdoor stone stripped_acacia_log stripped_bamboo_block stripped_birch_log stripped_dark_oak_log stripped_jungle_log stripped_oak_log stripped_spruce_log structure_block structure_void sulfur sulfur_bricks tall_dry_grass tinted_glass torchflower trapdoor tuff tuff_bricks warped_fungus warped_roots warped_shelf warped_wart_block weathered_chiseled_copper weathered_copper weathered_copper_bars weathered_copper_bulb weathered_copper_grate weathered_copper_trapdoor weathered_cut_copper weathered_lightning_rod web yellow_poplar_leaves".split(" "));
+
+// source/server-addons/economy/src/gameplay/crown_auction_ui.ts
+function chicagoTime(epoch) {
+  const civil = utcEpochToChicagoCivil(epoch);
+  return `${civil.dateKey} ${String(civil.hour).padStart(2, "0")}:${String(civil.minute).padStart(2, "0")} Chicago`;
+}
+
 // source/server-addons/economy/src/runtime/owned_combat_effects.ts
-import { system as system11 } from "@minecraft/server";
+import { system as system16 } from "@minecraft/server";
 var PROPERTY = "economy:combat_effect_leases";
 var BOOT = `combat_${Date.now()}_${Math.random().toString(36).slice(2)}`;
 var OwnedCombatEffects = class {
@@ -19388,8 +20756,8 @@ var OwnedCombatEffects = class {
     }
     if (current2 && (current2.amplifier > amplifier || current2.amplifier === amplifier && current2.duration >= ticks && !refreshShield)) return;
     const baseline = old && this.owns(old, current2, now2) ? old.baseline : current2 ? { amplifier: current2.amplifier, expires: now2 + current2.duration } : void 0;
-    const duration = Math.max(ticks, current2?.amplifier === amplifier ? current2.duration : 0);
-    const lease = { id: id2, boot: this.boot, status: "INTENT", amplifier, expires: now2 + duration, ...baseline ? { baseline } : {} };
+    const duration2 = Math.max(ticks, current2?.amplifier === amplifier ? current2.duration : 0);
+    const lease = { id: id2, boot: this.boot, status: "INTENT", amplifier, expires: now2 + duration2, ...baseline ? { baseline } : {} };
     const next = leases3.filter((v) => v.id !== id2);
     next.push(lease);
     if (next.length > 8) throw Error("Combat effect lease capacity exceeded");
@@ -19398,9 +20766,9 @@ var OwnedCombatEffects = class {
       this.player.removeEffect(id2);
       if (this.observation(id2)) throw Error("Absorption reset not observed");
     }
-    this.player.addEffect(id2, duration, { amplifier, showParticles: true });
+    this.player.addEffect(id2, duration2, { amplifier, showParticles: true });
     const observed = this.observation(id2);
-    if (!observed || observed.amplifier !== amplifier || Math.abs(observed.duration - duration) > 2) throw Error("Combat effect write not observed");
+    if (!observed || observed.amplifier !== amplifier || Math.abs(observed.duration - duration2) > 2) throw Error("Combat effect write not observed");
     lease.status = "APPLIED";
     this.save(next);
   }
@@ -19426,10 +20794,10 @@ var OwnedCombatEffects = class {
     this.save(leases3);
     if (current2) this.player.removeEffect(id2);
     if (lease.baseline && lease.baseline.expires > now2) {
-      const duration = lease.baseline.expires - now2;
-      this.player.addEffect(id2, duration, { amplifier: lease.baseline.amplifier, showParticles: true });
+      const duration2 = lease.baseline.expires - now2;
+      this.player.addEffect(id2, duration2, { amplifier: lease.baseline.amplifier, showParticles: true });
       const restored = this.observation(id2);
-      if (!restored || restored.amplifier !== lease.baseline.amplifier || Math.abs(restored.duration - duration) > 2) throw Error("External effect restoration not observed");
+      if (!restored || restored.amplifier !== lease.baseline.amplifier || Math.abs(restored.duration - duration2) > 2) throw Error("External effect restoration not observed");
     }
     this.save(leases3.filter((v) => v !== lease));
   }
@@ -19452,7 +20820,7 @@ var controllers = /* @__PURE__ */ new WeakMap();
 function combatEffectsFor(player) {
   let controller = controllers.get(player);
   if (!controller) {
-    controller = new OwnedCombatEffects(player, BOOT, () => system11.currentTick);
+    controller = new OwnedCombatEffects(player, BOOT, () => system16.currentTick);
     controllers.set(player, controller);
   }
   return controller;
@@ -19510,27 +20878,43 @@ var StreakPassives = class {
 
 // source/server-addons/economy/src/core/combat_encounters.ts
 function validateEncounter(value) {
-  if (!value || !value.initiator || !value.defender || value.initiator === value.defender || !Number.isSafeInteger(value.initiatorLife) || value.initiatorLife < 1 || !Number.isSafeInteger(value.defenderLife) || value.defenderLife < 1 || !Number.isSafeInteger(value.startedAt) || value.startedAt < 0 || !Number.isSafeInteger(value.lastHitAt) || value.lastHitAt < value.startedAt) throw Error("Invalid combat encounter evidence");
+  if (!value || value.huntEpisode !== void 0 && (!Number.isSafeInteger(value.huntEpisode) || value.huntEpisode < 1) || !value.initiator || !value.defender || value.initiator === value.defender || !Number.isSafeInteger(value.initiatorLife) || value.initiatorLife < 1 || !Number.isSafeInteger(value.defenderLife) || value.defenderLife < 1 || !Number.isSafeInteger(value.startedAt) || value.startedAt < 0 || !Number.isSafeInteger(value.lastHitAt) || value.lastHitAt < value.startedAt) throw Error("Invalid combat encounter evidence");
   return value;
 }
+var COUNTER_WINDOW = 6e4;
+var duration = (event) => event.huntEpisode !== void 0 ? COUNTER_WINDOW : 1e4;
 var pair = (a, b) => JSON.stringify([a, b].sort());
 var CombatEncounters = class {
   live = /* @__PURE__ */ new Map();
-  hit(attacker, target, attackerLife, targetLife, now2) {
-    const incoming = validateEncounter({ initiator: attacker, defender: target, initiatorLife: attackerLife, defenderLife: targetLife, startedAt: now2, lastHitAt: now2 }), key4 = pair(attacker, target);
-    for (const [id2, entry] of this.live) if (now2 >= entry.lastHitAt + 1e4) this.live.delete(id2);
+  hit(attacker, target, attackerLife, targetLife, now2, huntEpisode) {
+    const incoming = validateEncounter({ initiator: attacker, defender: target, initiatorLife: attackerLife, defenderLife: targetLife, startedAt: now2, lastHitAt: now2, ...huntEpisode === void 0 ? {} : { huntEpisode } }), key4 = pair(attacker, target);
+    for (const [id2, entry] of this.live) if (now2 >= entry.lastHitAt + duration(entry)) this.live.delete(id2);
     const old = this.live.get(key4), sameLife = old && (old.initiator === attacker ? old.initiatorLife === attackerLife && old.defenderLife === targetLife : old.initiatorLife === targetLife && old.defenderLife === attackerLife);
     if (old && sameLife && now2 < old.lastHitAt) throw Error("Combat encounter clock regressed");
     if (old && sameLife && now2 >= old.lastHitAt) {
-      this.live.set(key4, { ...old, lastHitAt: now2 });
+      if (old.huntEpisode === void 0 || old.initiator === attacker) this.live.set(key4, { ...old, lastHitAt: now2 });
       return;
     }
     if (!old && this.live.size >= 4096) throw Error("Live encounter capacity reached");
     this.live.set(key4, incoming);
   }
+  clear(account2) {
+    for (const [key4, event] of this.live) if (event.initiator === account2 || event.defender === account2) this.live.delete(key4);
+  }
+  counters(now2, valid2) {
+    const result = [];
+    for (const [key4, event] of this.live) {
+      if (now2 >= event.lastHitAt + duration(event) || event.huntEpisode !== void 0 && !valid2(event)) {
+        this.live.delete(key4);
+        continue;
+      }
+      if (event.huntEpisode !== void 0 && now2 >= event.lastHitAt) result.push({ ...event });
+    }
+    return result.sort((a, b) => b.lastHitAt - a.lastHitAt || a.defender.localeCompare(b.defender));
+  }
   evidence(a, b, now2) {
     const record = this.live.get(pair(a, b));
-    return record && now2 >= record.lastHitAt && now2 < record.lastHitAt + 1e4 ? { ...record } : void 0;
+    return record && now2 >= record.lastHitAt && now2 < record.lastHitAt + duration(record) ? { ...record } : void 0;
   }
 };
 
@@ -19593,60 +20977,12 @@ var PhoenixRecovery = class {
   }
 };
 
-// source/server-addons/economy/src/core/combat_trophies.ts
-var index2 = (owner) => `combat:trophies:${owner}`;
-function validate2(record, key4, owner) {
-  if (!record || record.key !== key4 || record.poster !== owner || !record.target || !record.hunter || !Number.isSafeInteger(record.streak) || record.streak < 0 || !Number.isSafeInteger(record.timestamp) || !["PENDING", "INTENT", "DELIVERED", "HELD"].includes(record.status)) throw Error("Invalid trophy entitlement");
-  if (record.receiptId !== void 0 && (!/^T-[1-9]\d{0,15}$/.test(record.receiptId) || !Number.isSafeInteger(Number(record.receiptId.slice(2))))) throw Error("Invalid trophy receipt");
-  return record;
-}
-function queueTrophy(draft, record) {
-  if (draft.hold(record.key)) throw Error("Trophy identity already used");
-  const ids = draft.data(index2(record.poster))?.ids ?? [];
-  if (!Array.isArray(ids) || ids.length > 256 || new Set(ids).size !== ids.length) throw Error("Trophy entitlement capacity reached");
-  const retained = [];
-  for (const key4 of ids) {
-    const previous = validate2(draft.data(key4), key4, record.poster);
-    if (ids.length >= 64 && previous.status === "DELIVERED") draft.removeEmpty(key4);
-    else retained.push(key4);
-  }
-  if (retained.length >= 256) throw Error("Uncollected trophy capacity reached; operator review required");
-  const counter = draft.data("combat:trophy_receipts"), serial = counter === void 0 ? 1 : counter.next;
-  if (!Number.isSafeInteger(serial) || serial < 1 || !Number.isSafeInteger(serial + 1)) throw Error("Trophy receipt counter needs review");
-  const entitlement = validate2({ ...record, status: "PENDING", receiptId: `T-${serial}` }, record.key, record.poster);
-  draft.state("combat:trophy_receipts", { next: serial + 1 });
-  draft.state(record.key, entitlement);
-  draft.state(index2(record.poster), { ids: [...retained, record.key] });
-}
-
 // source/server-addons/economy/src/runtime/combat_trophies.ts
-import { ItemStack as ItemStack7, EquipmentSlot } from "@minecraft/server";
+import { ItemStack as ItemStack8, EquipmentSlot as EquipmentSlot2 } from "@minecraft/server";
 
 // source/server-addons/economy/src/gameplay/financial_gameplay.ts
-import { world as world22, system as system16, PlayerPermissionLevel as PlayerPermissionLevel6, ItemStack as ItemStack10, ItemLockMode } from "@minecraft/server";
-import { ActionFormData as ActionFormData7, ModalFormData as ModalFormData4, MessageFormData as MessageFormData6 } from "@minecraft/server-ui";
-
-// source/server-addons/economy/src/core/treasury_policy.ts
-var STARTING_TREASURY_DIAMONDS = 1280;
-var STARTING_TREASURY_COINS = STARTING_TREASURY_DIAMONDS * 10;
-var TREASURY_LOW_FREE_COINS = 250;
-var TREASURY_ALERT_INTERVAL_MS = 30 * 60 * 1e3;
-var STAFF_REFILL_TRIGGER_COINS = 1e3;
-var STAFF_REFILL_TARGET_COINS = 5e3;
-var STAFF_REFILL_MAX_DIAMONDS = 500;
-function staffRefillPlan(freeCoins, verifiedStock, continuing = false) {
-  if (!Number.isSafeInteger(freeCoins) || freeCoins < 0 || !Number.isSafeInteger(verifiedStock) || verifiedStock < 0 || typeof continuing !== "boolean") throw Error("Invalid staff reserve snapshot");
-  if (freeCoins >= STAFF_REFILL_TARGET_COINS || !continuing && freeCoins >= STAFF_REFILL_TRIGGER_COINS) return { diamonds: 0, neededDiamonds: 0, shortage: false, complete: true };
-  const neededDiamonds = Math.min(STAFF_REFILL_MAX_DIAMONDS, Math.ceil((STAFF_REFILL_TARGET_COINS - freeCoins) / 10));
-  return { diamonds: Math.min(neededDiamonds, verifiedStock), neededDiamonds, shortage: verifiedStock < neededDiamonds, complete: false };
-}
-function treasuryAlertDecision(freeCoins, now2, previous) {
-  if (!Number.isSafeInteger(freeCoins) || freeCoins < 0 || !Number.isSafeInteger(now2) || now2 < 0) throw new Error("Invalid Treasury monitor snapshot");
-  if (previous && (previous.version !== 1 || typeof previous.low !== "boolean" || !Number.isSafeInteger(previous.attemptedAt) || previous.attemptedAt < 0)) throw new Error("Invalid Treasury notification checkpoint");
-  const low = freeCoins < TREASURY_LOW_FREE_COINS;
-  const notify = low && (!previous?.low || now2 >= previous.attemptedAt + TREASURY_ALERT_INTERVAL_MS);
-  return { notify, checkpoint: { version: 1, low, attemptedAt: notify ? now2 : previous?.attemptedAt ?? 0 } };
-}
+import { world as world25, system as system21, PlayerPermissionLevel as PlayerPermissionLevel6, ItemStack as ItemStack9, ItemLockMode } from "@minecraft/server";
+import { ModalFormData as ModalFormData4 } from "@minecraft/server-ui";
 
 // source/server-addons/economy/src/core/royal_treasury.ts
 var DIAMOND_TO_COIN_MINT_RATE = 10;
@@ -19738,28 +21074,28 @@ function assertSafeDelta2(value, name2) {
     );
   }
 }
-function verifyMonetaryDeltaConservation(deltas) {
-  assertSafeDelta2(deltas.deltaC, "deltaC");
-  assertSafeDelta2(deltas.deltaJ_jobs, "deltaJ_jobs");
-  assertSafeDelta2(deltas.deltaJ_arena, "deltaJ_arena");
-  assertSafeDelta2(deltas.deltaJ_bounty, "deltaJ_bounty");
-  assertSafeDelta2(deltas.deltaL_daily, "deltaL_daily");
-  assertSafeDelta2(deltas.deltaL_mega, "deltaL_mega");
-  assertSafeDelta2(deltas.deltaT_royal, "deltaT_royal");
-  assertSafeDelta2(deltas.deltaB, "deltaB");
-  assertSafeDelta2(deltas.deltaR, "deltaR");
-  const sumCoins = deltas.deltaC + deltas.deltaJ_jobs + deltas.deltaJ_arena + deltas.deltaJ_bounty + deltas.deltaL_daily + deltas.deltaL_mega + deltas.deltaT_royal + deltas.deltaB;
-  const sumDiamondsMint = deltas.deltaR * DIAMOND_TO_COIN_MINT_RATE;
+function verifyMonetaryDeltaConservation(deltas2) {
+  assertSafeDelta2(deltas2.deltaC, "deltaC");
+  assertSafeDelta2(deltas2.deltaJ_jobs, "deltaJ_jobs");
+  assertSafeDelta2(deltas2.deltaJ_arena, "deltaJ_arena");
+  assertSafeDelta2(deltas2.deltaJ_bounty, "deltaJ_bounty");
+  assertSafeDelta2(deltas2.deltaL_daily, "deltaL_daily");
+  assertSafeDelta2(deltas2.deltaL_mega, "deltaL_mega");
+  assertSafeDelta2(deltas2.deltaT_royal, "deltaT_royal");
+  assertSafeDelta2(deltas2.deltaB, "deltaB");
+  assertSafeDelta2(deltas2.deltaR, "deltaR");
+  const sumCoins = deltas2.deltaC + deltas2.deltaJ_jobs + deltas2.deltaJ_arena + deltas2.deltaJ_bounty + deltas2.deltaL_daily + deltas2.deltaL_mega + deltas2.deltaT_royal + deltas2.deltaB;
+  const sumDiamondsMint = deltas2.deltaR * DIAMOND_TO_COIN_MINT_RATE;
   return sumCoins === sumDiamondsMint;
 }
-function assertMonetaryDeltaConservation(deltas, context = "DeltaConservation") {
-  if (!verifyMonetaryDeltaConservation(deltas)) {
-    const sumCoins = deltas.deltaC + deltas.deltaJ_jobs + deltas.deltaJ_arena + deltas.deltaJ_bounty + deltas.deltaL_daily + deltas.deltaL_mega + deltas.deltaT_royal + deltas.deltaB;
-    const sumDiamondsMint = deltas.deltaR * DIAMOND_TO_COIN_MINT_RATE;
+function assertMonetaryDeltaConservation(deltas2, context = "DeltaConservation") {
+  if (!verifyMonetaryDeltaConservation(deltas2)) {
+    const sumCoins = deltas2.deltaC + deltas2.deltaJ_jobs + deltas2.deltaJ_arena + deltas2.deltaJ_bounty + deltas2.deltaL_daily + deltas2.deltaL_mega + deltas2.deltaT_royal + deltas2.deltaB;
+    const sumDiamondsMint = deltas2.deltaR * DIAMOND_TO_COIN_MINT_RATE;
     throw new RoyalTreasuryError(
       "CONSERVATION_VIOLATION",
       `Monetary delta conservation violated in ${context}: deltaCoins (${sumCoins}) !== 10 * deltaR (${sumDiamondsMint})`,
-      { deltas, sumCoins, sumDiamondsMint }
+      { deltas: deltas2, sumCoins, sumDiamondsMint }
     );
   }
 }
@@ -19779,7 +21115,7 @@ function reserveMegaJackpot(state2) {
     backingDiamonds: state2.backingDiamonds,
     revision: state2.revision + 1
   });
-  const deltas = deepFreeze5({
+  const deltas2 = deepFreeze5({
     deltaC: 0,
     deltaJ_jobs: 0,
     deltaJ_arena: 0,
@@ -19790,11 +21126,11 @@ function reserveMegaJackpot(state2) {
     deltaB: 0,
     deltaR: 0
   });
-  assertMonetaryDeltaConservation(deltas, "reserveMegaJackpot");
+  assertMonetaryDeltaConservation(deltas2, "reserveMegaJackpot");
   return deepFreeze5({
     nextState,
     reservedAmount: MEGA_JACKPOT_RESERVATION_COINS,
-    deltas
+    deltas: deltas2
   });
 }
 
@@ -19958,7 +21294,7 @@ function purchaseMegaTickets(state2, accountId, ticketCount, buyerAvailableCoins
     distinctBuyerCount: nextDistinctBuyers,
     revision: state2.revision + 1
   });
-  const deltas = deepFreeze5({
+  const deltas2 = deepFreeze5({
     deltaC: -costCoins,
     deltaJ_jobs: 0,
     deltaJ_arena: 0,
@@ -19969,12 +21305,12 @@ function purchaseMegaTickets(state2, accountId, ticketCount, buyerAvailableCoins
     deltaB: 0,
     deltaR: 0
   });
-  assertMonetaryDeltaConservation(deltas, "purchaseMegaTickets");
+  assertMonetaryDeltaConservation(deltas2, "purchaseMegaTickets");
   return deepFreeze5({
     nextRound,
     costCoins,
     buyerRemainingCoins: buyerAvailableCoins - costCoins,
-    deltas
+    deltas: deltas2
   });
 }
 function selectMegaTicketIndex(population, rng) {
@@ -20026,7 +21362,7 @@ function evaluateMegaDraw(state2, nowEpochMs, rng = Math.random) {
       drawnAtMs: nowEpochMs,
       revision: state2.revision + 1
     });
-    const deltas = deepFreeze5({
+    const deltas2 = deepFreeze5({
       deltaC: 0,
       deltaJ_jobs: 0,
       deltaJ_arena: 0,
@@ -20037,14 +21373,14 @@ function evaluateMegaDraw(state2, nowEpochMs, rng = Math.random) {
       deltaB: 0,
       deltaR: 0
     });
-    assertMonetaryDeltaConservation(deltas, "evaluateMegaDraw:QuorumMet");
+    assertMonetaryDeltaConservation(deltas2, "evaluateMegaDraw:QuorumMet");
     return deepFreeze5({
       nextRound,
       outcome: "DRAWN",
       winnerAccountId,
       winningTicketId: winningTicket.ticketId,
       winningTicketIndex,
-      deltas
+      deltas: deltas2
     });
   } else {
     const cancellationReason = `QUORUM_FAILED: Distinct buyer count (${state2.distinctBuyerCount}) did not meet minimum quorum of ${MEGA_QUORUM_ACCOUNTS}`;
@@ -20075,7 +21411,7 @@ function evaluateMegaDraw(state2, nowEpochMs, rng = Math.random) {
       refunds,
       revision: state2.revision + 1
     });
-    const deltas = deepFreeze5({
+    const deltas2 = deepFreeze5({
       deltaC: 0,
       deltaJ_jobs: 0,
       deltaJ_arena: 0,
@@ -20086,13 +21422,13 @@ function evaluateMegaDraw(state2, nowEpochMs, rng = Math.random) {
       deltaB: 0,
       deltaR: 0
     });
-    assertMonetaryDeltaConservation(deltas, "evaluateMegaDraw:QuorumFailed");
+    assertMonetaryDeltaConservation(deltas2, "evaluateMegaDraw:QuorumFailed");
     return deepFreeze5({
       nextRound,
       outcome: "CANCELLED",
       cancellationReason,
       refunds,
-      deltas
+      deltas: deltas2
     });
   }
 }
@@ -20181,7 +21517,7 @@ var LotteryServices = class {
       if (!existing && round.tickets.length >= 256) throw new Error("Daily buyer capacity reached");
       if (round.tickets.reduce((sum, e) => sum + e.tickets, 0) + count2 > 1e6) throw new Error("Daily ticket capacity reached");
       draft.debit(accountId, count2 * 5);
-      draft.routeFee(count2 * 5, now2, "ticket");
+      draft.routeFee(count2 * 5, "ticket", now2);
       if (existing) existing.tickets += count2;
       else round.tickets.push({ accountId, tickets: count2 });
       draft.state(`lottery:limit:${accountId}`, { date: civil.dateKey, tickets: bought + count2 });
@@ -20248,7 +21584,10 @@ var LotteryServices = class {
           const winner = evaluated.winnerAccountId;
           const payment = draft.pay("mega:prize", winner, 200, `claim:${current2.roundId}:${winner}`);
           const refunds = draft.hold("mega:refunds")?.coins ?? 0;
-          if (refunds) draft.move("mega:refunds", ROYAL_FREE_HOLD, "ROYAL_TREASURY", refunds);
+          if (refunds) {
+            draft.move("mega:refunds", ROYAL_FREE_HOLD, "ROYAL_TREASURY", refunds);
+            recordWeeklyFee(draft.holds, refunds, now2, "ticket");
+          }
           next.megaPrizeClaims = 0;
           next.megaRefundLiabilities = 0;
           queueRewardNotice(draft, { id: current2.roundId, kind: "MEGA", accountId: winner, amount: 200, ...payment, timestamp: now2 });
@@ -21283,6 +22622,18 @@ function revokeHunterLicenses(draft, hunter) {
   draft.removeEmpty(`combat:hunt:${hunter}`);
   revokeHunterAllIssuances(draft, hunter, draft.now);
 }
+function loseCounterHunt(draft, hunter, target, episode) {
+  draft.removeEmpty(huntKey(hunter, target));
+  if (draft.data("combat:hunt:" + hunter)?.target === target) draft.removeEmpty("combat:hunt:" + hunter);
+  const licenses = (draft.data(hunterLicensesKey(hunter)) ?? []).filter((id2) => id2 !== target);
+  if (licenses.length) draft.state(hunterLicensesKey(hunter), licenses);
+  else draft.removeEmpty(hunterLicensesKey(hunter));
+  const key4 = targetHuntersKey(target, episode), others = (draft.data(key4) ?? []).filter((id2) => id2 !== hunter);
+  if (others.length) draft.state(key4, others);
+  else draft.removeEmpty(key4);
+  revokeHuntIssuance(draft, hunter, target, episode, draft.now, "COUNTER_KILL");
+  draft.state(`combat:counter_lost:${hunter}:${target}`, { episode });
+}
 function revokeTargetHunts(draft, target, episode) {
   const hunters = draft.data(targetHuntersKey(target, episode)) ?? [];
   for (const h of hunters) {
@@ -21359,13 +22710,13 @@ var CombatServices = class {
     const bounty = validateBounty(this.gateway.read(hold.holdId), hold.coins);
     return bounty.civic > 0 && now2 < bounty.civicExpiry || bounty.contributions.some((c) => now2 < c.expires);
   }
-  isAcceptedHunter(hunter, target, now2) {
+  isAcceptedHunter(hunter, target, now2, episode) {
     if (!this.isWanted(target, now2)) return false;
     const bounty = this.gateway.read(bountyId(target));
     if (!bounty) return false;
     const accepted = this.gateway.read(huntKey(hunter, target)) ?? this.gateway.read(`combat:hunt:${hunter}`);
     if (!accepted || accepted.target !== target) return false;
-    return bounty.episode === accepted.episode;
+    return bounty.episode === accepted.episode && (episode === void 0 || episode === accepted.episode);
   }
   acceptedHunts(hunter, now2) {
     const targets = this.gateway.read(hunterLicensesKey(hunter)) ?? [];
@@ -21409,6 +22760,8 @@ var CombatServices = class {
       if (this.isArenaAdmitted(hunter)) throw new Error("Leave the arena before accepting a hunt");
       const state2 = readBounty(draft, target);
       if (!this.isWanted(target, now2)) throw new Error("Target has no active funded bounty");
+      if (isFreeRampage && draft.data(`combat:counter_lost:${hunter}:${target}`)?.episode === state2.episode)
+        throw Error("This hunt was lost. Re-accept it at the Bounty Board for 2 coins.");
       if (isFreeRampage) {
         const isRampageTarget = state2.civic > 0 || profile(draft, target).streak.currentStreak >= 5;
         if (!isRampageTarget) throw new Error("Target is not in Rampage state");
@@ -21421,7 +22774,7 @@ var CombatServices = class {
       const cost = isFreeRampage ? 0 : 2;
       if (!isFreeRampage) {
         draft.debit(hunter, 2);
-        draft.routeFee(2, now2);
+        draft.routeFee(2, "huntLicence", now2);
       }
       const currentProfile = profile(draft, hunter), required = currentProfile.streak.currentStreak < 5 ? 250 : 200;
       const already = draft.hold(streakReserveId(hunter))?.coins ?? 0;
@@ -21469,7 +22822,7 @@ var CombatServices = class {
       if (state2.contributions.reduce((sum, c) => sum + c.amount, 0) + amount > 50) throw new Error("Player bounty pool capped at 50 coins");
       const fee = calculatePostingFee(amount), cost = amount + fee;
       draft.debit(poster, cost);
-      draft.routeFee(fee);
+      draft.routeFee(fee, "bountyPosting");
       const contribution = {
         id: `${target}_${state2.nextContribution++}`,
         poster,
@@ -21498,13 +22851,13 @@ var CombatServices = class {
     });
   }
   settleExpired(now2) {
-    for (const pending of this.bounties()) {
-      if (this.gateway.read(`combat:pending_death:${pending.target}`)) continue;
-      if ((!pending.civic || pending.civicExpiry > now2) && pending.contributions.every((c) => c.expires > now2)) continue;
-      const issuer = `expiry:${pending.target}`;
-      this.gateway.transact({ issuer, sequence: this.gateway.nextSequence(issuer), body: { target: pending.target, due: Math.min(...pending.contributions.map((c) => c.expires), pending.civic ? pending.civicExpiry : Infinity) }, now: now2 }, (draft) => {
+    for (const pending2 of this.bounties()) {
+      if (this.gateway.read(`combat:pending_death:${pending2.target}`)) continue;
+      if ((!pending2.civic || pending2.civicExpiry > now2) && pending2.contributions.every((c) => c.expires > now2)) continue;
+      const issuer = `expiry:${pending2.target}`;
+      this.gateway.transact({ issuer, sequence: this.gateway.nextSequence(issuer), body: { target: pending2.target, due: Math.min(...pending2.contributions.map((c) => c.expires), pending2.civic ? pending2.civicExpiry : Infinity) }, now: now2 }, (draft) => {
         if (this.newTermsVersion === 2) {
-          const awards = [], state3 = readBounty(draft, pending.target);
+          const awards = [], state3 = readBounty(draft, pending2.target);
           this.expireCapturedBounty(draft, state3, awards, `expiry_${state3.target}_${draft.hold(bountyId(state3.target)).revision}`);
           let payout2 = 0;
           for (const award of awards) {
@@ -21514,7 +22867,7 @@ var CombatServices = class {
           }
           return { payout: payout2 };
         }
-        const state2 = readBounty(draft, pending.target);
+        const state2 = readBounty(draft, pending2.target);
         let payout = 0;
         if (state2.civic && state2.civicExpiry <= now2) {
           payout += state2.civic;
@@ -21568,10 +22921,53 @@ var CombatServices = class {
     if (!state2.civic && !state2.contributions.length) revokeTargetHunts(draft, state2.target, state2.episode);
     saveBounty(draft, state2);
   }
+  /** Called in the same transaction as the correlated unsafe-land receipt. */
+  settleCounterDeparture(draft, record, inFight) {
+    const hit = record.counter, owner = record.accountId, target = record.opponentAccountId;
+    if (this.newTermsVersion !== 2 || !hit?.huntEpisode || record.phase !== "READY" || record.safety?.status !== "UNSAFE" || record.counterResult || hit.initiator !== owner || hit.defender !== target || hit.initiatorLife !== record.lifeSequence || record.departedAt < hit.lastHitAt || record.departedAt >= hit.lastHitAt + COUNTER_WINDOW) throw Error("Counter departure evidence changed");
+    const saved = draft.data("combat:disconnect:" + owner), hunt = draft.data(huntKey(owner, target));
+    if (saved?.consequenceId !== record.consequenceId || saved.safety?.status !== "PENDING" || saved.counterResult || hunt?.episode !== hit.huntEpisode || !hunt || this.gateway.engine.getFencedAccounts().includes(owner)) throw Error("Saved counter departure or licence changed");
+    const wallet = draft.accounts.get(owner);
+    if (!wallet) throw Error("Hunter wallet unavailable");
+    const amount = Math.min(5, wallet.coins), event = "counter_" + owner + "_" + record.lifeSequence;
+    const credit = new WeeklyCompetition(this.gateway).captureCredit(draft, {
+      victim: owner,
+      killer: target,
+      lifeSequence: record.lifeSequence,
+      now: record.departedAt,
+      wilderness: true,
+      serverVerified: true
+    });
+    loseCounterHunt(draft, owner, target, hit.huntEpisode);
+    if (amount) {
+      wallet.coins -= amount;
+      const hold = "counter:" + owner + ":" + record.lifeSequence;
+      draft.put(hold, "BOUNTY_ESCROW", amount);
+      payNotice(draft, hold, target, amount, event, "BOUNTY", owner);
+      draft.removeEmpty(hold);
+    }
+    const life = draft.data("combat:life:" + target);
+    if (inFight && life && !life.dead && life.sequence === hit.defenderLife) queueCombatEffect(draft, target, { id: event, kind: "COUNTER_HEAL", healHp: 6, createdAt: record.departedAt });
+    draft.state("combat:counter_notice:" + owner, { target, amount, life: record.lifeSequence });
+    draft.state("combat:counter_won:" + target, { hunter: owner, amount, life: record.lifeSequence, heal: inFight && !!life && !life.dead && life.sequence === hit.defenderLife });
+    record.counterResult = { amount, credit };
+  }
   captureCompetitiveDeath(draft, evidence) {
     const { victim, killer, lifeSequence, now: now2 } = evidence;
     if (this.isArenaAdmitted(victim) || killer && this.isArenaAdmitted(killer)) throw Error("Arena results cannot enter wilderness death capture");
-    const credit = new WeeklyCompetition(this.gateway).captureCredit(draft, evidence), awards = [], event = `kill_${victim}_${lifeSequence}`;
+    const departure = draft.data("combat:disconnect:" + victim);
+    const settledDeparture = departure?.phase === "EXECUTING" && departure.lifeSequence === lifeSequence && departure.opponentAccountId === killer ? departure.counterResult : void 0;
+    const credit = settledDeparture?.credit ?? new WeeklyCompetition(this.gateway).captureCredit(draft, evidence), awards = [], event = `kill_${victim}_${lifeSequence}`;
+    const hit = evidence.encounter;
+    let counter;
+    if (killer && hit?.huntEpisode && evidence.serverVerified && evidence.wilderness && !evidence.testDeath && hit.initiator === victim && hit.defender === killer && hit.initiatorLife === lifeSequence && hit.defenderLife === evidence.killerLifeSequence && now2 >= hit.lastHitAt && now2 < hit.lastHitAt + COUNTER_WINDOW) {
+      const hunt = draft.data(huntKey(victim, killer));
+      const life = draft.data("combat:life:" + killer);
+      if (hunt?.episode === hit.huntEpisode && life && !life.dead && life.sequence === hit.defenderLife) {
+        counter = { target: killer, episode: hunt.episode, heal: true };
+        loseCounterHunt(draft, victim, killer, hunt.episode);
+      }
+    }
     const target = readBounty(draft, victim);
     this.expireCapturedBounty(draft, target, awards, event);
     const outlaw = profile(draft, victim, true), victimStreak = outlaw.streak.currentStreak;
@@ -21662,7 +23058,7 @@ var CombatServices = class {
       draft.state(profileId(killer), hunter);
       streak = hunter.streak.currentStreak;
     } else if (killer) streak = profile(draft, killer, true).streak.currentStreak;
-    return { ...evidence, policyVersion: 2, credit, awards, outcome: { eligible: credit.eligible, payout, streak, ascension: result?.isAscension ?? false } };
+    return { ...evidence, policyVersion: 2, credit, awards, ...counter ? { counter } : {}, outcome: { eligible: credit.eligible, payout, streak, ascension: result?.isAscension ?? false } };
   }
   wildernessDeath(evidence) {
     let captured = this.gateway.read(`combat:pending_death:${evidence.victim}`);
@@ -21680,6 +23076,19 @@ var CombatServices = class {
       return this.gateway.transact({ issuer: `death:${captured.victim}`, sequence: captured.lifeSequence, body: { victim: captured.victim, killer: captured.killer }, now: captured.now }, (draft) => {
         const saved = draft.data(`combat:pending_death:${captured.victim}`);
         if (!saved || JSON.stringify(saved) !== JSON.stringify(captured)) throw Error("Captured death changed before settlement");
+        if (saved.counter) {
+          const { target, heal } = saved.counter, amount = Math.min(5, draft.account(saved.victim).coins);
+          if (amount) {
+            const hold = `counter:${saved.victim}:${saved.lifeSequence}`;
+            draft.debit(saved.victim, amount);
+            draft.put(hold, "BOUNTY_ESCROW", amount);
+            payNotice(draft, hold, target, amount, `counter_${saved.victim}_${saved.lifeSequence}`, "BOUNTY", saved.victim);
+            draft.removeEmpty(hold);
+          }
+          if (heal) queueCombatEffect(draft, target, { id: `counter_${saved.victim}_${saved.lifeSequence}`, kind: "COUNTER_HEAL", healHp: 6, createdAt: saved.now });
+          draft.state("combat:counter_won:" + target, { hunter: saved.victim, amount, life: saved.lifeSequence, heal });
+          draft.state("combat:counter_notice:" + saved.victim, { target, amount, life: saved.lifeSequence });
+        }
         for (const award of saved.awards) {
           const hold = draft.hold(award.holdId);
           if (!hold || hold.kind !== "BOUNTY_ESCROW" || hold.ownerAccountId !== award.to || hold.coins !== award.coins) throw Error("Death award backing changed");
@@ -21932,8 +23341,8 @@ var CombatServices = class {
       draft.put(`arena:match:${matchId}`, "ARENA_ESCROW", 0, updated);
       if (marker.phase === "RESERVED") draft.state(`arena:respawn:${accountId}`, { ...marker, phase: "WITHDRAWN" });
       else {
-        const pending = { version: 1, matchId, accountId, lifeSequence: life.sequence, requestedAt: now2, health: entry.health, maxHealth: entry.maxHealth, hunger: entry.hunger, saturation: entry.saturation };
-        draft.state(`arena:practice_return:${accountId}`, pending);
+        const pending2 = { version: 1, matchId, accountId, lifeSequence: life.sequence, requestedAt: now2, health: entry.health, maxHealth: entry.maxHealth, hunger: entry.hunger, saturation: entry.saturation };
+        draft.state(`arena:practice_return:${accountId}`, pending2);
         draft.state(`arena:respawn:${accountId}`, { ...marker, phase: "RETURN_PENDING" });
       }
       return { matchId, withdrawn: true };
@@ -22111,13 +23520,13 @@ var CombatServices = class {
       return { recorded: true };
     });
   }
-  resolvePendingDeaths() {
+  resolvePendingDeaths(now2 = this.gateway.engine.financialNow()) {
     const events = [...this.gateway.engine.getLedger().publicHolds.values()].filter((h) => h.holdId.startsWith("combat:pending_death:")).map((h) => this.gateway.read(h.holdId));
     for (const event of events) {
       this.wildernessDeath(event);
-      this.cancelQueue(event.victim, Date.now());
+      this.cancelQueue(event.victim, now2);
       const issuer = `death_ack:${event.victim}`;
-      this.gateway.transact({ issuer, sequence: this.gateway.nextSequence(issuer), body: { life: event.lifeSequence }, now: Date.now() }, (draft) => {
+      this.gateway.transact({ issuer, sequence: this.gateway.nextSequence(issuer), body: { life: event.lifeSequence }, now: now2 }, (draft) => {
         draft.removeEmpty(`combat:pending_death:${event.victim}`);
         return { acknowledged: true };
       });
@@ -22182,7 +23591,7 @@ var CombatServices = class {
         draft.state(profileId(player.playerId), p);
       }
       draft.reduce(key4, result.houseFee);
-      draft.routeFee(result.houseFee);
+      draft.routeFee(result.houseFee, "arenaHouse");
       draft.put(key4, "ARENA_ESCROW", 0, settled);
       return { matchId: outcome.matchId, settled: true };
     });
@@ -22378,11 +23787,13 @@ var EveningCoordinator = class {
 };
 
 // source/server-addons/economy/src/runtime/team_base_bridge.ts
-import { system as system12, world as world15 } from "@minecraft/server";
+import { system as system17, world as world20 } from "@minecraft/server";
 var LAND = "lc_base_plots";
 var ACCESS = "ec_base_access";
 function teamBaseBridge(platform, gateway) {
-  let lastOnline = "", lastEpoch = 0, board;
+  let lastOnline = "", lastEpoch = 0, nextDeadline = Infinity, board;
+  const notified = /* @__PURE__ */ new Set();
+  let activeGrace = [];
   const reader = new TeamService(gateway, () => false);
   function scoreOf(objective, key4) {
     if (!objective) return;
@@ -22393,23 +23804,29 @@ function teamBaseBridge(platform, gateway) {
     }
   }
   const directory = () => {
-    const plots = world15.scoreboard.getObjective(LAND);
+    const plots = world20.scoreboard.getObjective(LAND);
     if (!plots || !(Number(scoreOf(plots, "!epoch")) > 0)) throw Error("Land Claim is loading. Reopen Teams in a moment.");
     return plots;
   };
   function readPlots() {
-    const rows = [];
+    const rows = [], details = /* @__PURE__ */ new Map();
     for (const entry of directory().getScores()) {
       const key4 = entry.participant.displayName;
       if (key4 === "!epoch") continue;
+      if (key4.startsWith("meta|")) {
+        const match2 = /^meta\|(\d+)\|([\s\S]*)$/.exec(key4);
+        if (!match2) throw Error("Invalid base description");
+        details.set(Number(match2[1]), { name: match2[2], published: entry.score === 1 });
+        continue;
+      }
       const match = /^(\d+)\|(.*)$/.exec(key4);
       if (!match || !Number.isSafeInteger(Number(match[1])) || entry.score < 0) throw Error("Invalid land ownership directory");
       rows.push({ serial: Number(match[1]), owner: match[2], team: entry.score });
     }
-    return rows.sort((a, b) => a.serial - b.serial);
+    return rows.map((plot) => ({ ...plot, ...details.get(plot.serial) })).sort((a, b) => a.serial - b.serial);
   }
   function invalidate() {
-    board = world15.scoreboard.getObjective(ACCESS) ?? world15.scoreboard.addObjective(ACCESS, "Team base access");
+    board = world20.scoreboard.getObjective(ACCESS) ?? world20.scoreboard.addObjective(ACCESS, "Team base access");
     board.setScore("!ready", 0);
     lastEpoch = 0;
   }
@@ -22426,19 +23843,40 @@ function teamBaseBridge(platform, gateway) {
         desired.set("a|" + m.accountId, value);
         const display2 = platform.engine.getAccount(m.accountId)?.displayName;
         if (display2) desired.set("u|" + display2, value);
-        const nativeId = world15.getDynamicProperty("bedrock_econ:account_binding:" + m.accountId);
+        const nativeId = world20.getDynamicProperty("bedrock_econ:account_binding:" + m.accountId);
         if (typeof nativeId === "string") desired.set("p|" + nativeId, value);
       }
     }
-    for (const player of world15.getAllPlayers()) {
-      const account2 = world15.getDynamicProperty("bedrock_econ:player_binding:" + player.id);
-      const reverse = typeof account2 === "string" && world15.getDynamicProperty("bedrock_econ:account_binding:" + account2);
-      desired.set("p|" + player.id, reverse === player.id ? desired.get("a|" + account2) ?? 0 : 0);
+    const names = /* @__PURE__ */ new Map();
+    for (const account2 of platform.engine.getLedger().accounts.values()) {
+      const name2 = account2.displayName?.toLowerCase();
+      if (name2) names.set(name2, (names.get(name2) ?? 0) + 1);
     }
+    for (const player of world20.getAllPlayers()) {
+      const account2 = world20.getDynamicProperty("bedrock_econ:player_binding:" + player.id);
+      const reverse = typeof account2 === "string" && world20.getDynamicProperty("bedrock_econ:account_binding:" + account2);
+      desired.set("p|" + player.id, reverse === player.id ? desired.get("a|" + account2) ?? 0 : 0);
+      if (typeof account2 === "string" && reverse === player.id && platform.engine.getAccount(account2)?.displayName === player.name && names.get(player.name.toLowerCase()) === 1)
+        desired.set("legacy|" + player.name + "|" + player.id, 1);
+    }
+    const now2 = Date.now(), graces = [];
+    nextDeadline = Infinity;
     for (const key4 of gateway.engine.getLedger().publicHolds.keys()) {
+      if (key4.startsWith("base:grace:")) {
+        const grace = gateway.read(key4);
+        if (!grace || !Number.isSafeInteger(grace.until) || grace.until < 0 || key4 !== "base:grace:" + grace.serial) throw Error("Invalid saved base grace");
+        if (now2 >= grace.until) desired.set("expire|" + grace.serial + "|" + grace.owner, 1);
+        else {
+          graces.push(grace);
+          nextDeadline = Math.min(nextDeadline, grace.until);
+          desired.set("grace|" + grace.serial, 1);
+        }
+        continue;
+      }
       if (!key4.startsWith("base:title:")) continue;
       const title = gateway.read(key4);
       if (!title || !Number.isSafeInteger(title.team) || title.team < 1) throw Error("Invalid saved base title");
+      if (title.privateOnReclaim) desired.set("reclaim|" + key4.slice("base:title:".length), title.team);
       desired.set("b|" + key4.slice("base:title:".length), title.team);
     }
     for (const row of board.getScores()) {
@@ -22449,164 +23887,61 @@ function teamBaseBridge(platform, gateway) {
     }
     for (const [key4, value] of desired) board.setScore(key4, value);
     board.setScore("!ready", epoch);
+    activeGrace = graces;
     lastEpoch = epoch;
-    lastOnline = world15.getAllPlayers().map((p) => p.id).sort().join(",");
+    lastOnline = world20.getAllPlayers().map((p) => p.id).sort().join(",");
   }
   return {
     plots: readPlots,
-    nativeOwner: (account2) => world15.getDynamicProperty("bedrock_econ:account_binding:" + account2),
+    nativeOwner: (account2) => world20.getDynamicProperty("bedrock_econ:account_binding:" + account2),
     assertChestClosed(account2) {
-      const native = world15.getDynamicProperty("bedrock_econ:account_binding:" + account2);
-      if (typeof native === "string" && scoreOf(world15.scoreboard.getObjective("lc_open_base"), "p|" + native)) throw Error("Close the open base container before changing its access. The roster is unchanged.");
+      const native = world20.getDynamicProperty("bedrock_econ:account_binding:" + account2);
+      if (typeof native === "string" && scoreOf(world20.scoreboard.getObjective("lc_open_base"), "p|" + native)) throw Error("Close the open base container before changing its access. The roster is unchanged.");
     },
     invalidate,
     publish,
     start() {
       const refresh = () => {
         try {
-          const epoch = scoreOf(world15.scoreboard?.getObjective(LAND), "!epoch");
+          const epoch = scoreOf(world20.scoreboard?.getObjective(LAND), "!epoch");
           if (!epoch || !gateway.ready) {
             if (lastEpoch) invalidate();
             return;
           }
-          if (lastEpoch !== epoch || lastOnline !== world15.getAllPlayers().map((p) => p.id).sort().join(",")) publish();
+          const online = world20.getAllPlayers();
+          if (Date.now() >= nextDeadline || lastEpoch !== epoch || lastOnline !== online.map((p) => p.id).sort().join(",")) publish();
+          if (activeGrace.length || notified.size) {
+            const active2 = /* @__PURE__ */ new Set(), now2 = Date.now();
+            for (const grace of activeGrace) {
+              const native = world20.getDynamicProperty("bedrock_econ:account_binding:" + grace.account), player = online.find((p) => p.id === native);
+              if (!player || !player.isValid || now2 >= grace.until) continue;
+              const minutes = Math.ceil((grace.until - now2) / 6e4), key4 = grace.serial + "|" + player.id + "|" + grace.until + "|" + (minutes <= 60 ? "hour" : "day");
+              active2.add(key4);
+              if (!notified.has(key4)) {
+                const message = `Your solo base will be unclaimed in ${minutes > 60 ? Math.ceil(minutes / 60) + " hours" : minutes + " minutes"}. Move your valuables or reclaim it in Teams.`;
+                player.sendMessage(message);
+                showScreenNotice(player, message);
+                notified.add(key4);
+              }
+            }
+            for (const key4 of notified) if (!active2.has(key4)) notified.delete(key4);
+          }
         } catch {
           if (lastEpoch) invalidate();
         }
       };
-      const timer = system12.runInterval(refresh, 10);
+      const timer = system17.runInterval(refresh, 10);
       return () => {
-        system12.clearRun(timer);
+        system17.clearRun(timer);
         if (board) invalidate();
       };
     }
   };
 }
 
-// source/server-addons/economy/src/gameplay/daily_wealth_announcements.ts
-import { world as world16, system as system13 } from "@minecraft/server";
-function truncateSurrogateSafe(str, maxLength = 32) {
-  if (str.length <= maxLength) return str;
-  const code = str.charCodeAt(maxLength - 1);
-  if (code >= 55296 && code <= 56319) {
-    return str.slice(0, maxLength - 1);
-  }
-  return str.slice(0, maxLength);
-}
-
-// source/server-addons/economy/src/gameplay/verified_wealth_snapshot.ts
-var registeredContributionAdapter;
-function getAccountRequestHolds(accountId, platform) {
-  const adapter = registeredContributionAdapter ?? platform.wealthContributionAdapter;
-  if (adapter) {
-    const value = adapter.getOwnFundedRequestHolds(accountId, platform);
-    if (!Number.isSafeInteger(value) || value < 0) throw new Error("Unverified request reward balance");
-    return value;
-  }
-  const monetary = platform.engine.getLedger().monetary;
-  if (monetary && monetary.jobHeldCoins !== 0) throw new Error("Request ownership snapshot is unavailable");
-  return 0;
-}
-function sanitizeSafeDisplayName(rawName) {
-  if (typeof rawName !== "string") return "Unknown";
-  let cleaned = rawName.replace(/§./g, "");
-  cleaned = cleaned.replace(/[\r\n\x00-\x1f\x7f-\x9f]/g, " ");
-  cleaned = cleaned.replace(/\s+/g, " ").trim();
-  cleaned = truncateSurrogateSafe(cleaned, 32);
-  return cleaned.length > 0 ? cleaned : "Unknown";
-}
-function computeRankedWealthEntries(platform) {
-  const entries = [];
-  try {
-    const ledger = platform.engine?.getLedger();
-    if (!ledger?.accounts) throw new Error("Account snapshot unavailable");
-    const accounts = Array.from(ledger.accounts.values());
-    for (const acc of accounts) {
-      if (!acc || typeof acc.accountId !== "string" || !acc.accountId) throw new Error("Invalid account identity");
-      if (!Number.isSafeInteger(acc.coins) || acc.coins < 0 || !Number.isSafeInteger(acc.pendingCoins) || acc.pendingCoins < 0) throw new Error("Invalid account balance");
-      const available2 = acc.coins;
-      const pending = acc.pendingCoins;
-      const holds = getAccountRequestHolds(acc.accountId, platform);
-      const totalWealth2 = available2 + pending + holds;
-      if (!Number.isSafeInteger(totalWealth2) || totalWealth2 < 0) throw new Error("Wealth overflow");
-      entries.push({
-        accountId: acc.accountId,
-        displayName: sanitizeSafeDisplayName(acc.displayName),
-        totalWealth: totalWealth2,
-        availableCoins: available2,
-        pendingCoins: pending,
-        holdCoins: holds
-      });
-    }
-  } catch (error) {
-    throw error;
-  }
-  entries.sort(
-    (a, b) => b.totalWealth - a.totalWealth || (a.accountId < b.accountId ? -1 : a.accountId > b.accountId ? 1 : 0)
-  );
-  return entries;
-}
-function getVerifiedWealthRanking(platform) {
-  if (!platform || !platform.engine) {
-    return { status: "unhealthy", reason: "Platform or engine unavailable" };
-  }
-  let diag;
-  try {
-    diag = platform.engine.getDiagnostics();
-  } catch (err) {
-    return { status: "unhealthy", reason: `Failed to retrieve engine diagnostics: ${String(err)}` };
-  }
-  if (!diag) {
-    return { status: "unhealthy", reason: "Engine diagnostics missing" };
-  }
-  if (!diag.healthy || !diag.invariantHolds || diag.discrepancyCoins !== 0) {
-    return {
-      status: "unhealthy",
-      reason: `Engine unhealthy or monetary invariant failed (healthy=${diag.healthy}, invariantHolds=${diag.invariantHolds}, discrepancy=${diag.discrepancyCoins})`
-    };
-  }
-  if (diag.warnings && diag.warnings.some(
-    (w) => w.includes("DATA_CORRUPTION") || w.includes("INVARIANT_DISCREPANCY") || w.includes("GATEWAY_FROZEN")
-  )) {
-    return {
-      status: "unhealthy",
-      reason: `Diagnostics warnings indicate corruption or frozen state: ${diag.warnings.join("; ")}`
-    };
-  }
-  let ledger;
-  try {
-    ledger = platform.engine.getLedger();
-  } catch (err) {
-    return { status: "unhealthy", reason: `Failed to access ledger: ${String(err)}` };
-  }
-  if (!ledger || ledger.corrupted) {
-    return { status: "unhealthy", reason: `Ledger corrupted or missing: ${ledger?.corruptionReason ?? "unknown"}` };
-  }
-  const engineAny = platform.engine;
-  if (engineAny.frozen === true) {
-    return { status: "unhealthy", reason: `Gateway frozen: ${engineAny.freezeReason ?? "unknown"}` };
-  }
-  if (engineAny.fencedOpIds && engineAny.fencedOpIds.size > 0) {
-    return { status: "unhealthy", reason: `Fenced operations pending: ${engineAny.fencedOpIds.size}` };
-  }
-  try {
-    return { status: "healthy", entries: computeRankedWealthEntries(platform) };
-  } catch (error) {
-    return { status: "unhealthy", reason: String(error) };
-  }
-}
-
-// source/server-addons/economy/src/gameplay/ui/menu.ts
-import { ActionFormData as ActionFormData2, FormCancelationReason, MessageFormData as MessageFormData2 } from "@minecraft/server-ui";
-
 // source/server-addons/economy/src/gameplay/teams_ui.ts
-import { PlayerPermissionLevel as PlayerPermissionLevel3 } from "@minecraft/server";
-import { ActionFormData as ActionFormData3, ModalFormData as ModalFormData2, MessageFormData as MessageFormData3 } from "@minecraft/server-ui";
-
-// source/server-addons/economy/src/runtime/weekly_cache.ts
-import { ItemStack as ItemStack8, Potions } from "@minecraft/server";
-
-// source/server-addons/economy/src/gameplay/teams_ui.ts
+import { system as system18, PlayerPermissionLevel as PlayerPermissionLevel3 } from "@minecraft/server";
+import { ModalFormData as ModalFormData2 } from "@minecraft/server-ui";
 var clean = (value, max = 32) => {
   let text = value.replace(/§./g, "").replace(/[\x00-\x1f\x7f-\x9f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
   if (/[\uD800-\uDBFF]$/.test(text)) text = text.slice(0, -1);
@@ -22615,12 +23950,26 @@ var clean = (value, max = 32) => {
 function composeCompetitionIdentity(name2, tag, title, status) {
   return [`${tag ? `\xA77[${clean(tag, 6)}] \xA7r` : ""}\xA7f${clean(name2)}`, ...title ? [`\xA76${clean(title)}`] : [], ...status.length ? [status.join(" \xA77| \xA7r")] : []].join("\n");
 }
+function showTeamInbox(player, state2, account2) {
+  const now2 = Date.now(), membership2 = state2.teams.member(account2);
+  const team = membership2.teamId ? state2.teams.team(membership2.teamId) : void 0;
+  const manager = team?.members.some((member) => member.accountId === account2 && member.role !== "MEMBER");
+  const count2 = team && manager ? state2.teams.applicants(team, now2).length : state2.teams.invitations(account2, now2).length;
+  if (membership2.notices.length) {
+    const message2 = `You have ${membership2.notices.length} unread team notice${membership2.notices.length === 1 ? "" : "s"} \xB7 !teams`;
+    player.sendMessage(message2);
+    showScreenNotice(player, message2);
+  }
+  if (!count2) return;
+  const message = `You have ${count2} team ${manager ? "application" : "invitation"}${count2 === 1 ? "" : "s"} \xB7 !teams`;
+  player.sendMessage(message);
+  showScreenNotice(player, message);
+}
 
 // source/server-addons/economy/src/runtime/staff_reserve_bank.ts
-import { world as world17, system as system14, BlockPermutation as BlockPermutation6 } from "@minecraft/server";
+import { world as world21, system as system19, BlockPermutation as BlockPermutation7 } from "@minecraft/server";
 
 // source/server-addons/economy/src/core/treasury_reserve.ts
-var CONFIG = "royal:staff_reserve_config";
 var MONITOR = "royal:staff_reserve_monitor";
 function location(value) {
   if (!value || !/^[-a-zA-Z0-9_:./]{1,200}$/.test(value.sourceId) || !["minecraft:overworld", "minecraft:nether", "minecraft:the_end"].includes(value.dimension) || ![value.x, value.y, value.z].every(Number.isSafeInteger) || Math.abs(value.x) > 3e7 || Math.abs(value.z) > 3e7 || value.y < -2048 || value.y > 2048) throw Error("Invalid staff reserve location");
@@ -22639,7 +23988,7 @@ var StaffTreasuryReserve = class {
     this.resolve = resolve;
   }
   config() {
-    const config = this.gateway.read(CONFIG);
+    const config = this.gateway.read(STAFF_RESERVE_CONFIG);
     if (!config) return;
     location(config);
     time3(config.configuredAt);
@@ -22658,13 +24007,13 @@ var StaffTreasuryReserve = class {
     return this.gateway.transact({ issuer, sequence: this.gateway.nextSequence(issuer), body: { operator, sourceId: source.sourceId, expectedRevision }, now: now2 }, (draft) => {
       assertAuthorized();
       draft.account(operator);
-      const current2 = draft.data(CONFIG);
+      const current2 = draft.data(STAFF_RESERVE_CONFIG);
       if ((current2?.revision ?? 0) !== expectedRevision) throw Error("Staff reserve registration changed");
       const config = { ...source, version: 1, revision: expectedRevision + 1, configuredBy: operator, configuredAt: now2 };
       const port2 = this.resolve(config);
       if (!port2 || port2.sourceId !== config.sourceId) throw Error("Staff reserve is not a verified protected source");
       port2.inspect();
-      draft.state(CONFIG, config);
+      draft.state(STAFF_RESERVE_CONFIG, config);
       draft.state(MONITOR, { version: 1, active: false, shortage: false, alertAt: 0 });
       return config;
     });
@@ -22703,9 +24052,7 @@ var StaffTreasuryReserve = class {
     const plan = staffRefillPlan(free(), stock, true);
     let deposited = 0;
     if (!unavailable && plan.diamonds) {
-      const actor = this.gateway.engine.getAccount(config.configuredBy);
-      if (!actor) throw Error("Staff reserve audit account missing");
-      const result = this.gateway.engine.depositRoyalDiamonds(config.configuredBy, plan.diamonds, (actor.lastRoyalDepositSequence ?? 0) + 1, port2);
+      const result = this.gateway.engine.refillFromStaffChest(config.configuredBy, plan.diamonds, port2);
       if (!result.ok) {
         if (!this.gateway.ready) return { status: "HELD", diamonds: 0, freeCoins: free() };
         unavailable = true;
@@ -22791,7 +24138,7 @@ function inspectStaffReserveSite(platform, point, allowAir = false) {
   if (![point.x, point.y, point.z].every(Number.isSafeInteger) || point.x <= bank.bounds.min.x + 1 || point.x >= bank.bounds.max.x - 1 || point.z <= bank.bounds.min.z + 1 || point.z >= bank.bounds.max.z - 1 || point.y < bank.origin.y + 6 || point.y > bank.bounds.max.y - 2) throw Error("Choose a staff-area point inside the bank, with room above and on every side.");
   const registry = readColumnSetup(bank);
   if (registry.columns.some((c) => c.units.some((u) => [u.a, u.b].some((p) => Math.abs(p.x - point.x) <= 1 && Math.abs(p.y - point.y) <= 1 && Math.abs(p.z - point.z) <= 1)))) throw Error("The staff chest must be separate from every customer storage pair.");
-  const dimension = world17.getDimension(bank.dimension), block = dimension.getBlock(point);
+  const dimension = world21.getDimension(bank.dimension), block = dimension.getBlock(point);
   if (!block || block.typeId !== "minecraft:chest" && (!allowAir || block.typeId !== "minecraft:air")) throw Error("Choose an empty air cell or an empty ordinary single chest. No blocks are removed.");
   for (const delta of [{ x: -1, y: 0, z: 0 }, { x: 1, y: 0, z: 0 }, { x: 0, y: -1, z: 0 }, { x: 0, y: 1, z: 0 }, { x: 0, y: 0, z: -1 }, { x: 0, y: 0, z: 1 }]) {
     const neighbor = dimension.getBlock({ x: point.x + delta.x, y: point.y + delta.y, z: point.z + delta.z });
@@ -22823,7 +24170,7 @@ function createStaffReserveService(platform, gateway) {
 }
 
 // source/server-addons/economy/src/gameplay/combat_log_native.ts
-import { world as world18, system as system15, PlayerPermissionLevel as PlayerPermissionLevel4 } from "@minecraft/server";
+import { world as world22, system as system20, PlayerPermissionLevel as PlayerPermissionLevel4 } from "@minecraft/server";
 
 // source/server-addons/economy/src/core/combat_log_recovery.ts
 var key3 = (owner) => `combat:disconnect:${owner}`;
@@ -22842,7 +24189,11 @@ function validateDeparture(value) {
   integer2(value.lifeSequence, "life", 1);
   integer2(value.departedAt, "departure");
   integer2(value.lastAcceptedHitAt, "hit");
-  if (value.departedAt < value.lastAcceptedHitAt || value.departedAt - value.lastAcceptedHitAt >= 1e4) throw Error("Combat-log tag expired or clock regressed");
+  if (value.counter) {
+    const hit = validateEncounter(value.counter);
+    if (!hit.huntEpisode || hit.initiator !== value.accountId || hit.defender !== value.opponentAccountId || hit.initiatorLife !== value.lifeSequence || hit.lastHitAt !== value.lastAcceptedHitAt) throw Error("Invalid combat-log counter evidence");
+  }
+  if (value.departedAt < value.lastAcceptedHitAt || value.departedAt - value.lastAcceptedHitAt >= (value.counter ? COUNTER_WINDOW : 1e4)) throw Error("Combat-log tag expired or clock regressed");
   if (!value.location || !["minecraft:overworld", "minecraft:nether", "minecraft:the_end"].includes(value.location.dimension) || ![value.location.x, value.location.y, value.location.z].every(Number.isFinite) || Math.abs(value.location.x) > 3e7 || Math.abs(value.location.z) > 3e7 || value.location.y < -2048 || value.location.y > 2048) throw Error("Invalid combat-log location");
 }
 function validate4(value, owner) {
@@ -22875,6 +24226,11 @@ function validate4(value, owner) {
     }
     if (value.safety.status === "SAFE") token(value.safety.claimId, "protected claim", 160);
   }
+  if (value.counterResult) {
+    const result = value.counterResult;
+    if (!value.counter || value.safety?.status !== "UNSAFE" || !Number.isSafeInteger(result.amount) || result.amount < 0 || result.amount > 5 || !result.credit || typeof result.credit.eligible !== "boolean" || typeof result.credit.teamPoint !== "boolean" || result.credit.teamPoint && !result.credit.eligible)
+      throw Error("Invalid settled hunter departure");
+  }
   if (value.phase === "EXEMPT" && (value.safety?.status !== "SAFE" || value.bootId || value.executingAt !== void 0 || value.deathAcknowledged || value.financialAcknowledged || value.graveId || value.emptyCustody)) throw Error("Safe departure cannot erase an executed consequence");
   return value;
 }
@@ -22897,7 +24253,7 @@ var CombatLogRecovery = class {
     const existing = this.read(departure.accountId);
     if (safetyRequestId) token(safetyRequestId, "safety request", 240);
     if (existing && !["COMPLETE", "EXEMPT"].includes(existing.phase)) {
-      if (existing.lifeSequence === departure.lifeSequence && existing.departedAt === departure.departedAt && JSON.stringify(existing.location) === JSON.stringify(departure.location) && existing.sessionId === departure.sessionId && existing.opponentAccountId === departure.opponentAccountId && existing.lastAcceptedHitAt === departure.lastAcceptedHitAt) return existing;
+      if (existing.lifeSequence === departure.lifeSequence && existing.departedAt === departure.departedAt && JSON.stringify(existing.location) === JSON.stringify(departure.location) && existing.sessionId === departure.sessionId && existing.opponentAccountId === departure.opponentAccountId && existing.lastAcceptedHitAt === departure.lastAcceptedHitAt && JSON.stringify(existing.counter) === JSON.stringify(departure.counter)) return existing;
       throw Error("Previous combat-log consequence unresolved");
     }
     if (existing && (departure.lifeSequence < existing.lifeSequence || departure.lifeSequence === existing.lifeSequence && !(existing.phase === "EXEMPT" && departure.departedAt > existing.departedAt))) throw Error("Combat-log life already consumed");
@@ -22921,16 +24277,20 @@ var CombatLogRecovery = class {
       return record;
     });
   }
-  acknowledgeDepartureSafety(owner, consequenceId, requestId, receipt, now2) {
+  acknowledgeDepartureSafety(owner, consequenceId, requestId, receipt, now2, onCounter) {
     token(requestId, "safety request", 240);
     integer2(receipt.checkedAt, "safety observation");
     if (typeof receipt.safe !== "boolean") throw Error("Departure safety acknowledgement must be explicit");
-    return this.change(owner, consequenceId, "safety", now2, (record) => {
+    return this.change(owner, consequenceId, "safety", now2, (record, draft) => {
       if (record.phase !== "READY" || record.bootId || record.deathAcknowledged || record.financialAcknowledged || record.graveId || record.emptyCustody || record.safety?.status !== "PENDING" || record.safety.requestId !== requestId) throw Error("Departure safety request changed or a consequence already exists");
       if (receipt.checkedAt < record.departedAt || receipt.checkedAt > record.departedAt + 5e3 || now2 < receipt.checkedAt || now2 > record.departedAt + 5e3) throw Error("Departure safety observation is stale");
       if (receipt.safe) token(receipt.claimId, "protected claim", 160);
       record.safety = { requestId, status: receipt.safe ? "SAFE" : "UNSAFE", checkedAt: receipt.checkedAt, ...receipt.safe ? { claimId: receipt.claimId } : {} };
       if (receipt.safe) record.phase = "EXEMPT";
+      else if (record.counter) {
+        if (!onCounter) throw Error("Counter departure settlement unavailable");
+        onCounter(draft, record);
+      }
     });
   }
   beginExecution(owner, consequenceId, lifeSequence, bootId, now2, session) {
@@ -23040,13 +24400,15 @@ var CombatLogDepartures = class {
     if (!entityId || !observation.accountId || !observation.sessionId || !Number.isSafeInteger(now2) || now2 < 0 || !Number.isSafeInteger(observation.lifeSequence) || observation.lifeSequence < 1) throw Error("Invalid departure observation");
     this.candidates.delete(entityId);
     if (observation.inArena) return;
-    const hit = this.hits.get(observation.accountId);
-    if (!hit || now2 < hit.at || now2 >= hit.at + 1e4) return;
+    const counter = observation.counter;
+    const hit = counter ? { opponent: counter.defender, at: counter.lastHitAt } : this.hits.get(observation.accountId);
+    if (!hit || now2 < hit.at || now2 >= hit.at + (counter ? COUNTER_WINDOW : 1e4)) return;
     if (this.candidates.size >= this.maximumPlayers) throw Error("Departure observation capacity reached");
     this.candidates.set(entityId, {
       accountId: observation.accountId,
       sessionId: observation.sessionId,
       lifeSequence: observation.lifeSequence,
+      ...counter ? { counter: { ...counter } } : {},
       location: { ...observation.location },
       departedAt: now2,
       lastAcceptedHitAt: hit.at,
@@ -23174,15 +24536,15 @@ function installCombatLogNative(state2, qualification) {
   let serial = 0, stopping = false;
   const departingNames = /* @__PURE__ */ new Map(), safetyRequests = /* @__PURE__ */ new Map();
   const boot = `clog_${Date.now()}_${Math.random().toString(36).slice(2)}`;
-  const before = world18.beforeEvents, after = world18.afterEvents, shutdown = system15.beforeEvents?.shutdown;
-  const supported = [before.playerLeave, after.playerLeave, after.playerSpawn, system15.afterEvents.scriptEventReceive, shutdown].every((signal) => typeof signal?.subscribe === "function" && typeof signal?.unsubscribe === "function");
+  const before = world22.beforeEvents, after = world22.afterEvents, shutdown = system20.beforeEvents?.shutdown;
+  const supported = [before.playerLeave, after.playerLeave, after.playerSpawn, system20.afterEvents.scriptEventReceive, shutdown].every((signal) => typeof signal?.subscribe === "function" && typeof signal?.unsubscribe === "function");
   const register = (player) => {
     if (player?.isValid) sessions2.set(player.id, { player, token: `${boot}_${++serial}` });
   };
-  for (const player of world18.getAllPlayers()) register(player);
+  for (const player of world22.getAllPlayers()) register(player);
   const recovery = new CombatLogRecovery(state2.gateway);
   const qualified = () => supported && !stopping && qualification();
-  const send = (action, request) => world18.getDimension("minecraft:overworld").runCommand("scriptevent economy:combat_log " + JSON.stringify({ action, request }));
+  const send = (action, request) => world22.getDimension("minecraft:overworld").runCommand("scriptevent economy:combat_log " + JSON.stringify({ action, request }));
   const notified = /* @__PURE__ */ new Set();
   const coordinator = new CombatLogCoordinator(recovery, {
     get qualified() {
@@ -23199,11 +24561,12 @@ function installCombatLogNative(state2, qualification) {
         sessionId: session.token,
         lifeSequence: life.sequence,
         location: { ...binding.player.location, dimension: binding.player.dimension.id },
+        counter: state2.counterDeparture?.(binding.account, Date.now()),
         inArena: state2.combat.isArenaAdmitted(binding.account) || state2.classify?.(binding.player) === "ARENA"
       };
     },
     writable: (callback) => {
-      system15.run(() => {
+      system20.run(() => {
         try {
           callback();
         } catch (error) {
@@ -23218,7 +24581,7 @@ function installCombatLogNative(state2, qualification) {
       if (!playerName || !requestId) throw Error("Captured native departure identity is unavailable");
       const entry = { accountId: record.accountId, consequenceId: record.consequenceId, timer: 0 };
       safetyRequests.set(requestId, entry);
-      entry.timer = system15.runTimeout(() => {
+      entry.timer = system20.runTimeout(() => {
         if (stopping || safetyRequests.get(requestId) !== entry) return;
         safetyRequests.delete(requestId);
         try {
@@ -23227,12 +24590,13 @@ function installCombatLogNative(state2, qualification) {
           state2.lastError = String(error);
         }
       }, 100);
-      world18.getDimension("minecraft:overworld").runCommand("scriptevent economy:departure_safety " + JSON.stringify({
+      world22.getDimension("minecraft:overworld").runCommand("scriptevent economy:departure_safety " + JSON.stringify({
         version: 1,
         requestId,
         accountId: record.accountId,
         consequenceId: record.consequenceId,
         playerName,
+        nativePlayerId: entityId,
         location: record.location,
         departedAt: record.departedAt
       }));
@@ -23265,11 +24629,11 @@ function installCombatLogNative(state2, qualification) {
       state2.lastError = String(error);
     }
     sessions2.delete(event.playerId);
-    system15.run(() => departingNames.delete(event.playerId));
+    system20.run(() => departingNames.delete(event.playerId));
   });
   subscribe(after.playerSpawn, (event) => {
     register(event.player);
-    system15.run(() => {
+    system20.run(() => {
       try {
         coordinator.reconnect(event.player.id);
       } catch (error) {
@@ -23277,7 +24641,7 @@ function installCombatLogNative(state2, qualification) {
       }
     });
   });
-  subscribe(system15.afterEvents.scriptEventReceive, (event) => {
+  subscribe(system20.afterEvents.scriptEventReceive, (event) => {
     if (event.id === "economy:departure_safety_ack") {
       if (event.sourceType !== "Server" || event.sourceEntity || event.sourceBlock || stopping) return;
       try {
@@ -23286,8 +24650,12 @@ function installCombatLogNative(state2, qualification) {
         if (!entry || packet.version !== 1 || entry.accountId !== packet.accountId || entry.consequenceId !== packet.consequenceId || typeof packet.safe !== "boolean") return;
         const record = recovery.read(entry.accountId);
         if (!record || record.consequenceId !== entry.consequenceId || record.departedAt !== packet.departedAt || !packet.location || ["dimension", "x", "y", "z"].some((key4) => record.location[key4] !== packet.location[key4])) return;
-        recovery.acknowledgeDepartureSafety(entry.accountId, entry.consequenceId, packet.requestId, { safe: packet.safe, claimId: packet.claimId, checkedAt: packet.checkedAt }, Date.now());
-        system15.clearRun(entry.timer);
+        recovery.acknowledgeDepartureSafety(entry.accountId, entry.consequenceId, packet.requestId, { safe: packet.safe, claimId: packet.claimId, checkedAt: packet.checkedAt }, Date.now(), (draft, record2) => {
+          const target = [...state2.online.values()].find((b) => b.account === record2.opponentAccountId)?.player;
+          const heal = !!target?.isValid && state2.classify?.(target) === "WILDERNESS" && target.dimension.id === record2.location.dimension;
+          state2.combat.settleCounterDeparture(draft, record2, heal);
+        });
+        system20.clearRun(entry.timer);
         safetyRequests.delete(packet.requestId);
       } catch (error) {
         state2.lastError = String(error);
@@ -23307,7 +24675,7 @@ function installCombatLogNative(state2, qualification) {
         if (!notified.has(request.consequenceId)) {
           notified.add(request.consequenceId);
           state2.online.get(request.entityId)?.player.sendMessage("\xA7e[Combat-log] Recovery is held safely for operator review: " + reason);
-          for (const player of world18.getAllPlayers()) if (player.playerPermissionLevel === PlayerPermissionLevel4.Operator) player.sendMessage("\xA7e[Combat-log review] " + request.accountId + ": " + reason);
+          for (const player of world22.getAllPlayers()) if (player.playerPermissionLevel === PlayerPermissionLevel4.Operator) player.sendMessage("\xA7e[Combat-log review] " + request.accountId + ": " + reason);
         }
         return;
       }
@@ -23322,7 +24690,7 @@ function installCombatLogNative(state2, qualification) {
       console.warn("[Combat-log] Native acknowledgement held: " + String(error));
     }
   });
-  const interval = system15.runInterval(() => {
+  const interval = system20.runInterval(() => {
     if (stopping || !state2.gateway.ready) return;
     for (const binding of state2.online.values()) try {
       const record = recovery.read(binding.account);
@@ -23340,12 +24708,12 @@ function installCombatLogNative(state2, qualification) {
   state2.stop.push(() => {
     stopping = true;
     coordinator.shutdown();
-    system15.clearRun(interval);
-    for (const entry of safetyRequests.values()) system15.clearRun(entry.timer);
+    system20.clearRun(interval);
+    for (const entry of safetyRequests.values()) system20.clearRun(entry.timer);
     safetyRequests.clear();
     departingNames.clear();
   });
-  for (const player of world18.getAllPlayers()) system15.run(() => coordinator.reconnect(player.id));
+  for (const player of world22.getAllPlayers()) system20.run(() => coordinator.reconnect(player.id));
 }
 
 // source/server-addons/economy/src/gameplay/treasury_alerts.ts
@@ -23427,12 +24795,12 @@ function calculateCardinalDirection(from, to) {
   if (bearing < 292.5) return "West";
   return "North-West";
 }
-function formatApproximateDistance(distance, resolution = 50) {
-  if (!Number.isFinite(distance) || distance < 0) {
+function formatApproximateDistance(distance2, resolution = 50) {
+  if (!Number.isFinite(distance2) || distance2 < 0) {
     return `~0m`;
   }
   const step = resolution === 10 ? 10 : 50;
-  const rounded = Math.max(step, Math.round(distance / step) * step);
+  const rounded = Math.max(step, Math.round(distance2 / step) * step);
   return `~${rounded}m`;
 }
 function formatBiomeName(rawBiome) {
@@ -23622,29 +24990,13 @@ function spawnExecutionerParticles(viewer, location2) {
   }
 }
 
-// source/server-addons/economy/src/runtime/crown_items.ts
-import {
-  ItemStack as ItemStack9,
-  EnchantmentTypes,
-  Potions as Potions2
-} from "@minecraft/server";
-
-// source/server-addons/economy/src/gameplay/crown_finance_adapter.ts
-import { world as world19 } from "@minecraft/server";
-
-// source/server-addons/economy/src/gameplay/bank_access.ts
-import { EquipmentSlot as EquipmentSlot2 } from "@minecraft/server";
-
 // source/server-addons/economy/src/gameplay/combat_ui.ts
 import {
-  ActionFormData as ActionFormData5,
-  ModalFormData as ModalFormData3,
-  MessageFormData as MessageFormData4
+  ModalFormData as ModalFormData3
 } from "@minecraft/server-ui";
 
 // source/server-addons/economy/src/gameplay/slayer_standings.ts
-import { world as world20 } from "@minecraft/server";
-import { ActionFormData as ActionFormData4 } from "@minecraft/server-ui";
+import { world as world23 } from "@minecraft/server";
 function sanitizePlayerDisplayName(rawName, maxLength = 24) {
   if (rawName === void 0 || rawName === null) return "Unknown";
   let s = String(rawName);
@@ -23664,11 +25016,8 @@ function sanitizePlayerDisplayName(rawName, maxLength = 24) {
   return s.length > 0 ? s : "Unknown";
 }
 
-// source/server-addons/economy/src/gameplay/arena_modes_ui.ts
-import { ActionFormData as ActionFormData6, MessageFormData as MessageFormData5 } from "@minecraft/server-ui";
-
 // source/server-addons/economy/src/gameplay/practice_return.ts
-import { world as world21 } from "@minecraft/server";
+import { world as world24 } from "@minecraft/server";
 function readPracticeEntry(player) {
   const health2 = player.getComponent("minecraft:health"), hunger = player.getComponent("minecraft:player.hunger"), saturation = player.getComponent("minecraft:player.saturation");
   if (!player.isValid || !health2 || !hunger || !saturation) throw Error("Native health and food are unavailable for practice admission");
@@ -23683,7 +25032,7 @@ function returnPracticePlayer(player, record, combat, entrance, valid2, now2) {
     if (JSON.stringify(saved) !== JSON.stringify(record) || life?.sequence !== record.lifeSequence || life.dead) throw Error("Casual return belongs to another incarnation");
   };
   current2();
-  const dimension = world21.getDimension(entrance.dimension), feet = { x: Math.floor(entrance.x), y: Math.floor(entrance.y), z: Math.floor(entrance.z) }, below = dimension.getBlock({ ...feet, y: feet.y - 1 }), at2 = dimension.getBlock(feet), head = dimension.getBlock({ ...feet, y: feet.y + 1 });
+  const dimension = world24.getDimension(entrance.dimension), feet = { x: Math.floor(entrance.x), y: Math.floor(entrance.y), z: Math.floor(entrance.z) }, below = dimension.getBlock({ ...feet, y: feet.y - 1 }), at2 = dimension.getBlock(feet), head = dimension.getBlock({ ...feet, y: feet.y + 1 });
   if (!below?.isSolid || at2?.typeId !== "minecraft:air" || head?.typeId !== "minecraft:air") throw Error("The automatic arena entryway return is obstructed or unloaded");
   const health2 = player.getComponent("minecraft:health"), hunger = player.getComponent("minecraft:player.hunger"), saturation = player.getComponent("minecraft:player.saturation");
   if (!health2 || !hunger || !saturation || health2.currentValue <= 0 || record.health > health2.effectiveMax || record.hunger > hunger.effectiveMax || record.saturation > saturation.effectiveMax) throw Error("Native health/food cannot restore the valid entry snapshot");
@@ -23724,17 +25073,17 @@ function name(state2, account2) {
   return sanitizePlayerDisplayName(account2 ? state2.platform.engine.getAccount(account2)?.displayName ?? "Player" : "Player");
 }
 function broadcastReward(state2, notice) {
-  const pending = notice.pendingCoins > 0 ? ` Award recorded; ${notice.pendingCoins} coins protected pending account capacity.` : "";
+  const pending2 = notice.pendingCoins > 0 ? ` Award recorded; ${notice.pendingCoins} coins protected pending account capacity.` : "";
   let message;
   if (notice.kind === "MEGA_CANCELLED") message = "\xA7e[MEGA] This week\u2019s draw was cancelled: fewer than three buyers. Ticket refunds are credited or protected.";
   else if (notice.kind === "RAMPAGE") {
     message = `\xA7c[RAMPAGE] ${name(state2, notice.accountId)} reached five eligible wilderness kills. Civic bounty: ${notice.amount} coins.`;
     if (notice.accountId) distributeRampageCompasses(state2, notice.accountId);
-  } else message = `\xA76[${notice.kind}] ${name(state2, notice.accountId)} ${notice.kind === "BOUNTY" ? "earned" : "won"} ${notice.amount} coins${notice.targetId ? ` for defeating ${name(state2, notice.targetId)}` : ""}.${pending}`;
-  world22.sendMessage(message);
+  } else message = `\xA76[${notice.kind}] ${name(state2, notice.accountId)} ${notice.kind === "BOUNTY" ? "earned" : "won"} ${notice.amount} coins${notice.targetId ? ` for defeating ${name(state2, notice.targetId)}` : ""}.${pending2}`;
+  world25.sendMessage(message);
   const recipient = [...state2.online.values()].find((p) => p.account === notice.accountId)?.player;
   if (recipient?.isValid) {
-    recipient.sendMessage(`\xA7a[Bank receipt] ${notice.paidCoins} coins credited.${pending}`);
+    recipient.sendMessage(`\xA7a[Bank receipt] ${notice.paidCoins} coins credited.${pending2}`);
     if (notice.kind !== "RAMPAGE" && notice.kind !== "MEGA_CANCELLED") {
       try {
         recipient.playSound("random.levelup");
@@ -23767,7 +25116,7 @@ function createBountyCompass(targetName, targetAccount, hunterAccount, licenseId
   }
   let item2;
   try {
-    item2 = new ItemStack10("economy:bounty_compass", 1);
+    item2 = new ItemStack9("economy:bounty_compass", 1);
   } catch (err) {
     throw new Error(`Custom bounty compass item unsupported: ${String(err)}`);
   }
@@ -23894,10 +25243,11 @@ function ensureAcceptedHunt(state2, hunterAccount, targetAccount, now2) {
   if (!bounty || !state2.combat.isWanted(targetAccount, now2)) return;
   if (bounty.civic <= 0 && state2.combat.profile(targetAccount).streak.currentStreak < 5) return;
   if (state2.combat.newTermsVersion === 2 && (eveningWindow(now2).huntPaused || state2.teams.sameTeam(hunterAccount, targetAccount))) return;
+  if (state2.gateway.read(`combat:counter_lost:${hunterAccount}:${targetAccount}`)?.episode === bounty.episode) return;
   const sequence = state2.gateway.nextSequence(`hunt:${hunterAccount}`);
   state2.combat.acceptHunt(hunterAccount, targetAccount, sequence, now2, true);
 }
-function installFinancialGameplay(platform) {
+function installFinancialGameplay(platform, milestoneCount) {
   if (installed2) {
     if (installed2.platform !== platform) throw new Error("Finance platform already installed");
     return;
@@ -23918,6 +25268,7 @@ function installFinancialGameplay(platform) {
   const baseAccess = teamBaseBridge(platform, gateway);
   const state2 = {
     platform,
+    milestoneCount,
     gateway,
     weekly,
     evening,
@@ -23932,7 +25283,7 @@ function installFinancialGameplay(platform) {
     stop: []
   };
   installed2 = state2;
-  state2.stop.push(baseAccess.start(), () => evening.dispose());
+  state2.stop.push(baseAccess.start(), installCacheItemUse(state2), () => evening.dispose());
   if (gateway.ready) evening.tick();
   const combatEffects = new CombatEffects(gateway, new NativeCombatEffects((owner) => {
     if (!available(state2)) return;
@@ -23945,9 +25296,10 @@ function installFinancialGameplay(platform) {
     const account2 = platform.account(player);
     state2.online.set(player.id, { account: account2, player });
     if (respawn) {
-      if (!state2.combat.isArenaAdmitted(account2)) cleanupPlayerBountyCompasses(player);
+      if (state2.combat.newTermsVersion !== 2 && !state2.combat.isArenaAdmitted(account2)) cleanupPlayerBountyCompasses(player);
       combatEffectsFor(player).forgetAfterDeath();
     }
+    if (!respawn) state2.teams.observeOwnerActivity(account2, Date.now());
     state2.combat.beginLife(account2, respawn, Date.now());
     if (platform.engine.isAccountFenced(account2)) {
       player.sendMessage("\xA7e[Bank recovery] Your account has saved recovery to finish before services or rewards can be used. A held combat-log consequence requires operator review.");
@@ -23960,6 +25312,7 @@ function installFinancialGameplay(platform) {
       for (const notice of inbox.notices) player.sendMessage(`\xA7a[Saved ${notice.kind} receipt] ${notice.amount} coins awarded${notice.pendingCoins ? " with a protected pending claim" : ""}. Your current bank balance includes completed credits.`);
     }
     if (!respawn) {
+      showTeamInbox(player, state2, account2);
       for (const b of state2.combat.bounties()) {
         const isRampage = b.civic > 0 || state2.combat.profile(b.target).streak.currentStreak >= 5;
         if (b.target !== account2 && isRampage && state2.combat.isWanted(b.target, Date.now())) {
@@ -23980,13 +25333,13 @@ function installFinancialGameplay(platform) {
       }
     }
   };
-  for (const player of world22.getAllPlayers()) online(player, false);
+  for (const player of world25.getAllPlayers()) online(player, false);
   if (available(state2)) {
     for (const match of state2.combat.matches()) if (match.state !== "GG") state2.combat.settleArena(cancelMatch(match, "Server restart before committed result", Date.now()), Date.now());
     state2.combat.settleSavedArenaOutcomes(Date.now());
   }
-  const after = world22.afterEvents;
-  const before = world22.beforeEvents;
+  const after = world25.afterEvents;
+  const before = world25.beforeEvents;
   state2.classify = (player) => {
     if (townAt(player.dimension.id, player.location)) return "PLAZA_SAFE";
     const bank = platform.engine.getBankCommission();
@@ -24000,6 +25353,7 @@ function installFinancialGameplay(platform) {
     state2.stop.push(() => signal.unsubscribe(fn));
     return true;
   };
+  const encounters = new CombatEncounters();
   subscribe(after.playerSpawn, (event) => {
     try {
       online(event.player, !event.initialSpawn);
@@ -24010,13 +25364,21 @@ function installFinancialGameplay(platform) {
   subscribe(after.playerLeave, (event) => {
     const binding = state2.online.get(event.playerId);
     state2.online.delete(event.playerId);
+    if (binding) encounters.clear(binding.account);
     if (binding && available(state2)) try {
       state2.combat.cancelQueue(binding.account, Date.now());
     } catch (error) {
       state2.lastError = String(error);
     }
   });
-  const encounters = new CombatEncounters();
+  const liveCounters = (now2) => {
+    const online2 = new Map([...state2.online.values()].map((row) => [row.account, row.player]));
+    return encounters.counters(now2, (hit) => {
+      const hunter = online2.get(hit.initiator), target = online2.get(hit.defender);
+      return !!hunter?.isValid && !!target?.isValid && hunter.dimension.id === target.dimension.id && state2.classify?.(hunter) === "WILDERNESS" && state2.classify(target) === "WILDERNESS" && state2.combat.isAcceptedHunter(hit.initiator, hit.defender, now2, hit.huntEpisode);
+    });
+  };
+  state2.counterDeparture = (hunter, now2) => liveCounters(now2).find((hit) => hit.initiator === hunter);
   const encounterFailures = /* @__PURE__ */ new Set();
   const policyAllowed = (attacker, target, now2) => {
     if (state2.combatLog?.recovery.blocksGameplay(attacker.account) || state2.combatLog?.recovery.blocksGameplay(target.account)) return false;
@@ -24108,7 +25470,8 @@ function installFinancialGameplay(platform) {
     try {
       if (state2.combat.newTermsVersion === 2) state2.combat.breakRespawnShield(hunter.account, hunterLife.sequence, now2);
       if (targetZone === "WILDERNESS" && hunterZone === "WILDERNESS") state2.combatLog?.coordinator.acceptedHit(hunter.account, target.account);
-      encounters.hit(hunter.account, target.account, hunterLife.sequence, targetLife.sequence, now2);
+      const episode = state2.combat.newTermsVersion === 2 && targetZone === "WILDERNESS" && hunterZone === "WILDERNESS" && !eveningWindow(now2).huntPaused ? state2.combat.acceptedHunts(hunter.account, now2).find((hunt) => hunt.target === target.account)?.episode : void 0;
+      encounters.hit(hunter.account, target.account, hunterLife.sequence, targetLife.sequence, now2, episode);
     } catch (error) {
       encounterFailures.add(hunter.account);
       encounterFailures.add(target.account);
@@ -24137,6 +25500,7 @@ function installFinancialGameplay(platform) {
     const targetZone = state2.classify(target.player);
     if (targetZone === "ARENA" || state2.combat.isArenaAdmitted(target.account)) {
       try {
+        encounters.clear(target.account);
         state2.combat.recordArenaDeath(target.account, Date.now());
         tags.delete(target.account);
       } catch (error) {
@@ -24145,7 +25509,7 @@ function installFinancialGameplay(platform) {
       }
       return;
     }
-    cleanupPlayerBountyCompasses(target.player);
+    if (state2.combat.newTermsVersion !== 2) cleanupPlayerBountyCompasses(target.player);
     try {
       const life = gateway.read(`combat:life:${target.account}`);
       if (!life || life.dead) return;
@@ -24160,11 +25524,12 @@ function installFinancialGameplay(platform) {
       const killerLifeSequence = attributed ? tag?.hunter === attributed && tag.targetLife === life.sequence ? tag.hunterLife : gateway.read(`combat:life:${attributed}`)?.sequence : void 0;
       state2.combat.pendingDeath({ victim: target.account, killer: attributed, ...killerLifeSequence ? { killerLifeSequence } : {}, lifeSequence: life.sequence, now: now2, wilderness: forced || !competitive || targetZone === "WILDERNESS", serverVerified: !encounterFailures.has(target.account) && (!attributed || !encounterFailures.has(attributed)), ...attributed ? { encounter: encounters.evidence(target.account, attributed, now2) } : {} });
       tags.delete(target.account);
+      encounters.clear(target.account);
       state2.combat.resolvePendingDeaths();
       if (forced && state2.combatLog) state2.combatLog.coordinator.acknowledge(combatLogRequest(consequence), { death: true, financial: true });
-      if (attributed || !state2.combat.isWanted(target.account, now2)) {
+      if (!competitive && attributed || !state2.combat.isWanted(target.account, now2)) {
         for (const b of state2.online.values()) cleanupPlayerBountyCompasses(b.player, { target: target.account });
-        for (const p of world22.getAllPlayers()) cleanupPlayerBountyCompasses(p, { target: target.account });
+        for (const p of world25.getAllPlayers()) cleanupPlayerBountyCompasses(p, { target: target.account });
       }
     } catch (error) {
       state2.lastError = String(error);
@@ -24240,10 +25605,10 @@ function installFinancialGameplay(platform) {
   };
   const phoenixRecoveryNotices = /* @__PURE__ */ new Set();
   const passives = new StreakPassives();
-  const interval = system16.runInterval(() => {
+  const interval = system21.runInterval(() => {
     if (!available(state2)) return;
     try {
-      notifyTreasuryOperators(world22.getAllPlayers(), platform.engine.getLedger().publicHolds.get(ROYAL_FREE_HOLD)?.coins ?? 0, Date.now());
+      notifyTreasuryOperators(world25.getAllPlayers(), platform.engine.getLedger().publicHolds.get(ROYAL_FREE_HOLD)?.coins ?? 0, Date.now());
     } catch (error) {
       console.warn(`[Treasury monitor] ${String(error)}`);
     }
@@ -24252,7 +25617,7 @@ function installFinancialGameplay(platform) {
       if (state2.weekly.launch()) {
         const refill = state2.staffReserve.tick(Date.now());
         if (refill.notice) {
-          for (const player of world22.getAllPlayers()) if (player.isValid && player.playerPermissionLevel === PlayerPermissionLevel6.Operator) player.sendMessage(`\xA7e[Treasury] ${refill.notice}`);
+          for (const player of world25.getAllPlayers()) if (player.isValid && player.playerPermissionLevel === PlayerPermissionLevel6.Operator) player.sendMessage(`\xA7e[Treasury] ${refill.notice}`);
         }
       }
       state2.combat.settleSavedArenaOutcomes(Date.now());
@@ -24263,7 +25628,7 @@ function installFinancialGameplay(platform) {
           state2.lastError = String(error);
         }
       }
-      for (const player of world22.getAllPlayers().slice(0, 256)) if (!state2.online.has(player.id)) online(player, false);
+      for (const player of world25.getAllPlayers().slice(0, 256)) if (!state2.online.has(player.id)) online(player, false);
       state2.lottery.tick(Date.now());
       state2.combat.resolvePendingDeaths();
       state2.combat.settleExpired(Date.now());
@@ -24272,7 +25637,14 @@ function installFinancialGameplay(platform) {
         if (!result.ok) throw Error(result.error.message);
       }
       state2.weekly.fundCharters(Date.now());
-      platform.engine.openCrownAuction();
+      const countBeforeOpen = platform.engine.getLedger().auctions.size;
+      const opened = platform.engine.openCrownAuction();
+      if (opened?.ok && opened.value && platform.engine.getLedger().auctions.size > countBeforeOpen) {
+        const lot = opened.value;
+        const message = `Crown Auction: ${CROWN_LOTS[lot.day - 1].name}. Bidding closes ${chicagoTime(lot.endEpochMs)}.`;
+        world25.sendMessage(message);
+        for (const player of world25.getAllPlayers()) if (player.isValid) showScreenNotice(player, message);
+      }
       if (state2.arena?.qualified) {
         const nextMatch = state2.combat.advanceArenaQueue(Date.now(), (account2) => state2.arena?.eligible(account2) === true);
         if (nextMatch) {
@@ -24287,8 +25659,8 @@ function installFinancialGameplay(platform) {
       for (const notice of clockNotices) {
         const current2 = notice.dateKey === window.dateKey && (notice.kind === "WILDERNESS_PEACE" ? window.wildernessPeace : notice.kind === "CENTER_INVITATION" ? now2 >= window.invitationAt && !window.wildernessPeace : notice.kind === "HUNT_PAUSED" ? window.huntPaused && now2 < window.invitationAt : !window.huntPaused);
         if (!current2) continue;
-        const message = notice.kind === "CENTER_INVITATION" ? "\xA7eTown center: results and rewards at22:00 Chicago. Attendance is optional." : notice.kind === "WILDERNESS_PEACE" ? "\xA7aWilderness peace until00:00 Chicago. Arena matches may continue." : notice.kind === "HUNT_PAUSED" ? "\xA7eHunts pause until midnight. Ordinary wilderness PvP continues until22:00 Chicago." : "\xA7aWilderness PvP and unexpired hunts have resumed. Contract deadlines stay unchanged.";
-        for (const player of world22.getAllPlayers().slice(0, 256)) if (player.isValid) {
+        const message = notice.kind === "CENTER_INVITATION" ? "\xA7eTown center: results and rewards at 22:00 Chicago. Attendance is optional." : notice.kind === "WILDERNESS_PEACE" ? "\xA7aWilderness peace until 00:00 Chicago. Arena matches may continue." : notice.kind === "HUNT_PAUSED" ? "\xA7eHunts pause until midnight. Ordinary wilderness PvP continues until 22:00 Chicago." : "\xA7aWilderness PvP and unexpired hunts have resumed. Contract deadlines stay unchanged.";
+        for (const player of world25.getAllPlayers().slice(0, 256)) if (player.isValid) {
           try {
             player.sendMessage(message);
             if (notice.kind === "CENTER_INVITATION") showScreenNotice(player, message);
@@ -24298,12 +25670,37 @@ function installFinancialGameplay(platform) {
       }
       if (clockNotices.length) state2.evening.acknowledgeNotices(clockNotices.map((n) => n.id), now2);
       for (const notice of state2.lottery.pendingNotices().slice(0, 4)) broadcastReward(state2, state2.lottery.takeNotice(notice.id, Date.now()));
-      trackerTick(Date.now());
+      trackerTick(now2);
+      const shown = /* @__PURE__ */ new Set();
+      for (const encounter of liveCounters(now2)) {
+        const seconds = Math.ceil((encounter.lastHitAt + COUNTER_WINDOW - now2) / 1e3), clock = Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+        for (const binding of state2.online.values()) {
+          if (shown.has(binding.account)) continue;
+          const line = binding.account === encounter.initiator ? `${name(state2, encounter.defender)} can turn the tables \xB7 ${clock}` : binding.account === encounter.defender ? `Turn the tables: kill ${name(state2, encounter.initiator)} \xB7 ${clock}` : void 0;
+          if (line) {
+            writeHudOnce(binding.player, line, { priority: "critical", ticks: 21 });
+            shown.add(binding.account);
+          }
+        }
+      }
       for (const [key4, tag] of tags) if (tag.expires <= Date.now()) tags.delete(key4);
       for (const [key4, expiry] of retaliation) if (expiry <= Date.now()) retaliation.delete(key4);
       for (const binding of state2.online.values()) {
         const p = binding.player;
         if (!p?.isValid) continue;
+        const lost = state2.gateway.read("combat:counter_notice:" + binding.account);
+        if (lost && p.getDynamicProperty("economy:counter_notice_life") !== lost.life) {
+          p.sendMessage(`${name(state2, lost.target)} turned the tables: you paid ${lost.amount} coins and lost your hunt. Re-accept from !bounty for 2 coins.`);
+          p.setDynamicProperty("economy:counter_notice_life", lost.life);
+        }
+        const won = state2.gateway.read("combat:counter_won:" + binding.account);
+        if (won) {
+          const receipt = JSON.stringify([won.hunter, won.life]);
+          if (p.getDynamicProperty("economy:counter_won") !== receipt) {
+            p.sendMessage(`You turned the tables on ${name(state2, won.hunter)}. Award: ${won.amount} coins${won.heal ? " and a 3-heart heal" : ""}. Their hunt on you ended.`);
+            p.setDynamicProperty("economy:counter_won", receipt);
+          }
+        }
         const issuances = state2.combat.hunterIssuances(binding.account);
         for (const iss of issuances) {
           if ((iss.status === "READY" || iss.status === "PENDING_INVENTORY_SPACE") && canRetryDelivery(iss)) {
@@ -24370,7 +25767,7 @@ function installFinancialGameplay(platform) {
       console.warn(`[ECONOMY_FINANCE] Service held: ${String(error)}`);
     }
   }, 20);
-  state2.stop.push(() => system16.clearRun(interval));
+  state2.stop.push(() => system21.clearRun(interval));
 }
 function setFinancialCombatPort(port2, classify) {
   if (!installed2) return;
@@ -24389,15 +25786,15 @@ function resetFinancialGameplayForTesting() {
 }
 
 // source/server-addons/economy/src/runtime/arena_relocation_state.ts
-import { world as world23 } from "@minecraft/server";
+import { world as world26 } from "@minecraft/server";
 var ARENA_MOVE_KEY = "bedrock_econ:arena_height_move_v1";
 var ARENA_PROCESS_NONCE = `arena_boot_${Date.now().toString(36)}_${Math.random().toString(36).slice(2)}`;
 function arenaRelocationBlocksRuntime() {
   try {
-    const raw = world23.getDynamicProperty(ARENA_MOVE_KEY);
+    const raw = world26.getDynamicProperty(ARENA_MOVE_KEY);
     if (raw === void 0) return false;
     const record = JSON.parse(String(raw));
-    return record.version !== 1 || record.phase !== "RESTART_REQUIRED" || record.bootNonce === ARENA_PROCESS_NONCE || typeof record.targetConfigurationSignature !== "string" || world23.getDynamicProperty("bedrock_econ:combat_zone") !== record.targetConfigurationSignature;
+    return record.version !== 1 || record.phase !== "RESTART_REQUIRED" || record.bootNonce === ARENA_PROCESS_NONCE || typeof record.targetConfigurationSignature !== "string" || world26.getDynamicProperty("bedrock_econ:combat_zone") !== record.targetConfigurationSignature;
   } catch {
     return true;
   }
@@ -24661,11 +26058,11 @@ var ArenaCheckpoint = class {
   withdraw(matchId, playerId) {
     if (this.activeMatch !== matchId) return;
     this.withdrawn.add(playerId);
-    const pending = this.pending.get(playerId);
-    if (pending?.matchId === matchId) {
+    const pending2 = this.pending.get(playerId);
+    if (pending2?.matchId === matchId) {
       this.pending.delete(playerId);
-      this.ports.clear(pending.timer);
-      pending.resolve();
+      this.ports.clear(pending2.timer);
+      pending2.resolve();
     }
     this.finish(matchId, [playerId]);
   }
@@ -24705,8 +26102,8 @@ var ArenaCheckpoint = class {
 
 // source/server-addons/economy/src/gameplay/combat_integration.ts
 import {
-  world as world24,
-  system as system17,
+  world as world27,
+  system as system22,
   EquipmentSlot as EquipmentSlot3
 } from "@minecraft/server";
 
@@ -25415,7 +26812,7 @@ var CombatRecoveryStore = class {
         "Domain codec roundtrip encoding is non-canonical: re-encoded payload does not match original encoded payload"
       );
     }
-    const payloadBytes = utf8ByteLength4(encodedPayload);
+    const payloadBytes2 = utf8ByteLength4(encodedPayload);
     const payloadChecksum = computeRecoveryChecksum(encodedPayload);
     const nextSlot = this.cachedSlot === "0" ? "1" : "0";
     const now2 = Date.now();
@@ -25426,7 +26823,7 @@ var CombatRecoveryStore = class {
       slot: nextSlot,
       timestamp: now2,
       checksum: payloadChecksum,
-      payloadBytes,
+      payloadBytes: payloadBytes2,
       payload: encodedPayload
     };
     const serializedEnvelope = JSON.stringify(envelope2);
@@ -26503,7 +27900,7 @@ var CombatRuntime = class {
         return { playerId, inArena: true, wasCombatTagged: wasTagged, match: updated };
       }
       if (match.state === "ACTIVE") {
-        const confirmedDeath = [...this.pendingArenaDeaths.values()].find((pending) => pending.matchId === match.matchId && pending.players.has(participantId));
+        const confirmedDeath = [...this.pendingArenaDeaths.values()].find((pending2) => pending2.matchId === match.matchId && pending2.players.has(participantId));
         const updated = recordDisconnect(match, participantId, timestamp2, confirmedDeath?.timestamp);
         this.matches.set(match.matchId, updated);
         this.eliminatedFighters.add(participantId);
@@ -27038,28 +28435,28 @@ var CombatRuntime = class {
     const participant = getParticipant(match, this.resolveAccountId(playerId)) ?? getParticipant(match, playerId);
     if (!participant || participant.isEliminated || participant.isDisconnected) return true;
     const key4 = `${match.matchId}:${tick}`;
-    let pending = this.pendingArenaDeaths.get(key4);
-    if (!pending) {
-      pending = { matchId: match.matchId, tick, timestamp: timestamp2, players: /* @__PURE__ */ new Set() };
-      this.pendingArenaDeaths.set(key4, pending);
+    let pending2 = this.pendingArenaDeaths.get(key4);
+    if (!pending2) {
+      pending2 = { matchId: match.matchId, tick, timestamp: timestamp2, players: /* @__PURE__ */ new Set() };
+      this.pendingArenaDeaths.set(key4, pending2);
     }
-    pending.players.add(participant.playerId);
+    pending2.players.add(participant.playerId);
     this.eliminatedFighters.add(participant.playerId);
     this.eliminatedFighters.add(playerId);
     return true;
   }
   flushConfirmedArenaDeaths() {
-    for (const [key4, pending] of [...this.pendingArenaDeaths].sort((a, b) => a[1].tick - b[1].tick)) {
-      const match = this.matches.get(pending.matchId);
+    for (const [key4, pending2] of [...this.pendingArenaDeaths].sort((a, b) => a[1].tick - b[1].tick)) {
+      const match = this.matches.get(pending2.matchId);
       if (match?.state === "ACTIVE") {
-        const players = [...pending.players].filter((id2) => {
+        const players = [...pending2.players].filter((id2) => {
           const p = getParticipant(match, id2);
           return p && !p.isEliminated && !p.isDisconnected;
         });
         if (players.length) {
-          const updated = recordSimultaneousKnockout(match, players, pending.timestamp);
+          const updated = recordSimultaneousKnockout(match, players, pending2.timestamp);
           this.matches.set(match.matchId, updated);
-          if (updated.state === "GG") this.handleGGTransition(updated, pending.timestamp);
+          if (updated.state === "GG") this.handleGGTransition(updated, pending2.timestamp);
         }
       }
       this.pendingArenaDeaths.delete(key4);
@@ -27457,8 +28854,8 @@ function validateCommissionedZone(config) {
 }
 function loadCommissionedZoneConfig() {
   if (arenaRelocationBlocksRuntime()) return void 0;
-  if (typeof world24.getDynamicProperty !== "function") return void 0;
-  const raw = world24.getDynamicProperty("bedrock_econ:combat_zone");
+  if (typeof world27.getDynamicProperty !== "function") return void 0;
+  const raw = world27.getDynamicProperty("bedrock_econ:combat_zone");
   if (raw === void 0) return void 0;
   if (typeof raw !== "string") {
     console.warn("[Arena commissioning] Invalid stored geometry type; arena remains disabled");
@@ -27491,7 +28888,7 @@ function findBedrockPlayer(playerId, customResolver) {
     if (custom) return custom;
   }
   try {
-    for (const p of world24.getAllPlayers()) {
+    for (const p of world27.getAllPlayers()) {
       if (p.id === playerId || activePlatform && activePlatform.account(p) === playerId) return p;
     }
   } catch {
@@ -27587,9 +28984,9 @@ function evaluateReadiness(platform, dependencies) {
   if (!financialQualified) {
     blockers.push("FINANCIAL_GATEWAY_NOT_QUALIFIED: authoritative financial root transactions and ledger qualification pending");
   }
-  const before = world24.beforeEvents;
-  const after = world24.afterEvents;
-  if (![before?.entityHurt, after?.entityHurt, after?.entityDie, after?.playerLeave, after?.playerSpawn].every((signal) => typeof signal?.subscribe === "function" && typeof signal?.unsubscribe === "function") || typeof system17.run !== "function" || typeof system17.runInterval !== "function") blockers.push("COMBAT_EVENT_CAPABILITY_MISSING");
+  const before = world27.beforeEvents;
+  const after = world27.afterEvents;
+  if (![before?.entityHurt, after?.entityHurt, after?.entityDie, after?.playerLeave, after?.playerSpawn].every((signal) => typeof signal?.subscribe === "function" && typeof signal?.unsubscribe === "function") || typeof system22.run !== "function" || typeof system22.runInterval !== "function") blockers.push("COMBAT_EVENT_CAPABILITY_MISSING");
   if (installationFailure || lifecycle?.failure) blockers.push(`COMBAT_RECOVERY_OR_INSTALLATION_FENCED: ${installationFailure ?? lifecycle?.failure}`);
   const operational = blockers.length === 0;
   return {
@@ -27616,7 +29013,7 @@ function createBedrockCombatEnvironmentPort(playerResolver) {
   return {
     isSafeArenaSpawn(location2, dimension) {
       try {
-        const dim = world24.getDimension(dimension), p = { x: Math.floor(location2.x), y: Math.floor(location2.y), z: Math.floor(location2.z) };
+        const dim = world27.getDimension(dimension), p = { x: Math.floor(location2.x), y: Math.floor(location2.y), z: Math.floor(location2.z) };
         return dim.getBlock(p)?.isAir === true && dim.getBlock({ ...p, y: p.y + 1 })?.isAir === true && dim.getBlock({ ...p, y: p.y - 1 })?.isSolid === true;
       } catch {
         return false;
@@ -27634,7 +29031,7 @@ function createBedrockCombatEnvironmentPort(playerResolver) {
       if (!p || !p.isValid) throw new Error(`Player ${playerId} unavailable for teleport`);
       if (p && p.isValid) {
         try {
-          const dim = dimensionName ? world24.getDimension(dimensionName) : p.dimension;
+          const dim = dimensionName ? world27.getDimension(dimensionName) : p.dimension;
           p.teleport(location2, { dimension: dim });
         } catch (err) {
           console.warn(`[CombatRuntime:Port] Teleport failed for ${playerId}: ${String(err)}`);
@@ -27738,7 +29135,7 @@ function createBedrockCombatEnvironmentPort(playerResolver) {
     },
     broadcastMessage(message) {
       try {
-        world24.sendMessage(message);
+        world27.sendMessage(message);
       } catch (err) {
         console.warn(`[CombatRuntime:Port] BroadcastMessage failed: ${String(err)}`);
       }
@@ -27979,8 +29376,8 @@ function getCombatRuntime() {
 function createArenaCheckpoint(zone, resolver) {
   if (!zone?.arenaCheckpoint || !zone.dimension) return void 0;
   try {
-    const dimension = world24.getDimension(zone.dimension), entrance = zone.arenaCheckpoint;
-    const interact = world24.beforeEvents.playerInteractWithBlock, events = system17.afterEvents.scriptEventReceive;
+    const dimension = world27.getDimension(zone.dimension), entrance = zone.arenaCheckpoint;
+    const interact = world27.beforeEvents.playerInteractWithBlock, events = system22.afterEvents.scriptEventReceive;
     let sequence = 0;
     const boot = `${Date.now().toString(36)}_${Math.random().toString(36).slice(2)}`;
     const checkpoint = new ArenaCheckpoint({
@@ -28002,8 +29399,8 @@ function createArenaCheckpoint(zone, resolver) {
         };
         try {
           add(interact, (event) => callback(event));
-          add(world24.beforeEvents.playerBreakBlock, (event) => callback(event));
-          add(world24.afterEvents.entityHitBlock, (event) => {
+          add(world27.beforeEvents.playerBreakBlock, (event) => callback(event));
+          add(world27.afterEvents.entityHitBlock, (event) => {
             if (event.damagingEntity?.typeId === "minecraft:player") callback({ player: event.damagingEntity, block: event.hitBlock, cancel: false });
           });
         } catch (error) {
@@ -28029,19 +29426,19 @@ function createArenaCheckpoint(zone, resolver) {
         return () => events.unsubscribe(handler);
       },
       send(packet) {
-        world24.getDimension(zone.dimension).runCommand("scriptevent economy:arena_respawn " + JSON.stringify(packet));
+        world27.getDimension(zone.dimension).runCommand("scriptevent economy:arena_respawn " + JSON.stringify(packet));
       },
-      schedule: (callback, ticks) => system17.runTimeout(callback, ticks),
-      clear: (handle) => system17.clearRun(handle),
+      schedule: (callback, ticks) => system22.runTimeout(callback, ticks),
+      clear: (handle) => system22.clearRun(handle),
       defer: (callback) => {
-        system17.run(callback);
+        system22.run(callback);
       },
       nonce: () => `${boot}_${++sequence}`,
       finishAcknowledged(matchId, playerId) {
         const finance = financialServices();
         if (!finance) throw Error("Arena cleanup service unavailable");
         for (const record of finance.combat.pendingArenaSpawnCleanup().filter((record2) => record2.matchId === matchId)) {
-          const bound2 = world24.getDynamicProperty(`bedrock_econ:account_binding:${record.accountId}`);
+          const bound2 = world27.getDynamicProperty(`bedrock_econ:account_binding:${record.accountId}`);
           const player = findBedrockPlayer(record.accountId, resolver);
           if (bound2 === playerId || player?.id === playerId) finance.combat.acknowledgeArenaSpawnCleanup(matchId, record.accountId, Date.now());
         }
@@ -28122,10 +29519,10 @@ function installCombatAndBountySubsystem(platform, dependencies) {
         const player = findBedrockPlayer(id2, activeDependencies?.playerResolver);
         if (player) checkpoint?.withdraw?.(updated.matchId, player.id);
       }
-      system17.run(() => {
-        const pending = finance2.combat.pendingPracticeReturns().find((p) => p.accountId === accountId);
-        if (pending) try {
-          arenaPort.returnPractice?.(pending);
+      system22.run(() => {
+        const pending2 = finance2.combat.pendingPracticeReturns().find((p) => p.accountId === accountId);
+        if (pending2) try {
+          arenaPort.returnPractice?.(pending2);
         } catch (error) {
           console.warn(`[Practice return] ${String(error)}`);
         }
@@ -28244,7 +29641,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
           const finance2 = financialServices();
           if (!finance2) throw new Error("Staging failed; financial cancellation remains held for recovery");
           finance2.combat.settleArena(cancelled, failedAt);
-          checkpoint?.finish(match.matchId, match.participants.map((p) => findBedrockPlayer(p.playerId, activeDependencies?.playerResolver)?.id ?? String(world24.getDynamicProperty(`bedrock_econ:account_binding:${p.playerId}`) ?? p.playerId)));
+          checkpoint?.finish(match.matchId, match.participants.map((p) => findBedrockPlayer(p.playerId, activeDependencies?.playerResolver)?.id ?? String(world27.getDynamicProperty(`bedrock_econ:account_binding:${p.playerId}`) ?? p.playerId)));
         }
         throw err;
       }
@@ -28267,7 +29664,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
       runtime.registerMatch(match);
       const cancelled = runtime.cancelStagingMatch(matchId, reason, Date.now());
       finance2.combat.settleArena(cancelled, Date.now());
-      checkpoint.finish(matchId, match.participants.map((p) => findBedrockPlayer(p.playerId, activeDependencies?.playerResolver)?.id ?? String(world24.getDynamicProperty(`bedrock_econ:account_binding:${p.playerId}`) ?? p.playerId)));
+      checkpoint.finish(matchId, match.participants.map((p) => findBedrockPlayer(p.playerId, activeDependencies?.playerResolver)?.id ?? String(world27.getDynamicProperty(`bedrock_econ:account_binding:${p.playerId}`) ?? p.playerId)));
     };
     const prepare = async (accountId) => {
       const player = findBedrockPlayer(accountId, activeDependencies?.playerResolver);
@@ -28312,7 +29709,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
           shown = seconds;
           checkpoint.practiceCountdown(match2.participants.filter((p) => ready.has(p.playerId) && !p.isEliminated && !p.isWithdrawn && !p.isDisconnected).map((p) => findBedrockPlayer(p.playerId, activeDependencies?.playerResolver)).filter((p) => !!p), seconds);
         }
-        await new Promise((resolve) => system17.runTimeout(resolve, 1));
+        await new Promise((resolve) => system22.runTimeout(resolve, 1));
       }
       for (const participant of current3()?.participants ?? []) if (!ready.has(participant.playerId) && !participant.isEliminated && !participant.isWithdrawn && !participant.isDisconnected) arenaPort.withdrawPractice(participant.playerId);
       const jobs = await Promise.allSettled(preparing.values());
@@ -28366,7 +29763,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
   const meleeEvidence = new MeleeEvidence();
   const pendingPhoenix = new PhoenixInterceptions(() => financialServices()?.phoenix);
   const scheduleFlush = () => {
-    system17.run(() => {
+    system22.run(() => {
       if (!current2() || !isCombatSubsystemOperational()) return;
       try {
         pendingPhoenix.flush(Date.now());
@@ -28385,9 +29782,9 @@ function installCombatAndBountySubsystem(platform, dependencies) {
     signal.subscribe(guarded);
   };
   try {
-    for (const player of world24.getAllPlayers()) registerSession(player);
-    const before = world24.beforeEvents;
-    const after = world24.afterEvents;
+    for (const player of world27.getAllPlayers()) registerSession(player);
+    const before = world27.beforeEvents;
+    const after = world27.afterEvents;
     subscribe(before.entityHurt, (event) => {
       if (event.hurtEntity?.typeId !== "minecraft:player") return;
       const id2 = event.hurtEntity.id;
@@ -28396,7 +29793,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
         return;
       }
       try {
-        if (!Number.isSafeInteger(system17.currentTick) || system17.currentTick < 0) throw new Error("Invalid native resolution tick");
+        if (!Number.isSafeInteger(system22.currentTick) || system22.currentTick < 0) throw new Error("Invalid native resolution tick");
         const health2 = runtime.getEnvironmentPort()?.getPlayerHealth(id2);
         if (!health2) throw new Error("Native post-damage health observation unavailable");
         if (pendingPhoenix.pending(id2)) {
@@ -28421,7 +29818,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
           hurtLocation: event.hurtEntity.location,
           hurtDimension: event.hurtEntity.dimension?.id,
           cancel: false,
-          resolutionTick: system17.currentTick
+          resolutionTick: system22.currentTick
         };
         inPreHurtRestrictedPhase = true;
         let result;
@@ -28433,7 +29830,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
         if (result.cancelled) event.cancel = true;
         const source = event.damageSource, attacker = source?.damagingEntity;
         if (!event.cancel && result.action.startsWith("WILDERNESS_") && source?.cause === "entityAttack" && !source.damagingProjectile && attacker?.typeId === "minecraft:player") {
-          meleeEvidence.capture(attacker.id, id2, event.damage, system17.currentTick, { onGround: attacker.isOnGround, falling: attacker.isFalling, climbing: attacker.isClimbing, inWater: attacker.isInWater, flying: attacker.isFlying, gliding: attacker.isGliding, sprinting: attacker.isSprinting, blindness: !!attacker.getEffect("blindness"), riding: !!attacker.getComponent("minecraft:riding")?.entityRidingOn, velocityY: attacker.getVelocity().y });
+          meleeEvidence.capture(attacker.id, id2, event.damage, system22.currentTick, { onGround: attacker.isOnGround, falling: attacker.isFalling, climbing: attacker.isClimbing, inWater: attacker.isInWater, flying: attacker.isFlying, gliding: attacker.isGliding, sprinting: attacker.isSprinting, blindness: !!attacker.getEffect("blindness"), riding: !!attacker.getComponent("minecraft:riding")?.entityRidingOn, velocityY: attacker.getVelocity().y });
         }
         if (result.action === "WILDERNESS_PHOENIX_INTERCEPTED") {
           if (!account2) throw Error("Phoenix owner unavailable");
@@ -28459,7 +29856,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
           attackerLocation: attacker.location,
           targetLocation: target.location,
           dimension: attacker.dimension.id,
-          isJumpCrit: meleeEvidence.consume(attacker.id, target.id, event.damage, system17.currentTick)
+          isJumpCrit: meleeEvidence.consume(attacker.id, target.id, event.damage, system22.currentTick)
         }, Date.now());
       } catch (error) {
         fail2(error);
@@ -28491,8 +29888,8 @@ function installCombatAndBountySubsystem(platform, dependencies) {
     subscribe(after.entityDie, (event) => {
       if (event.deadEntity?.typeId !== "minecraft:player" || !isCombatSubsystemOperational()) return;
       try {
-        if (runtime.handleConfirmedArenaDeath(event.deadEntity.id, system17.currentTick, Date.now())) {
-          system17.run(() => {
+        if (runtime.handleConfirmedArenaDeath(event.deadEntity.id, system22.currentTick, Date.now())) {
+          system22.run(() => {
             if (current2() && isCombatSubsystemOperational()) try {
               runtime.flushConfirmedArenaDeaths();
               const finance2 = financialServices();
@@ -28509,7 +29906,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
     subscribe(after.playerSpawn, (event) => {
       if (!event.initialSpawn || !event.player?.id) return;
       const session = registerSession(event.player);
-      system17.run(() => {
+      system22.run(() => {
         if (!current2() || !isCombatSubsystemOperational()) return;
         const guard = () => current2() && isCombatSubsystemOperational() && sessions.get(event.player.id) === session && envPlayer(event.player.id) === session.player && session.player.isValid;
         try {
@@ -28519,7 +29916,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
         }
       });
     });
-    const boundaryGuard = system17.runInterval(() => {
+    const boundaryGuard = system22.runInterval(() => {
       if (!current2() || !subscriptionsActive) return;
       try {
         runtime.enforceArenaBoundaries();
@@ -28527,21 +29924,21 @@ function installCombatAndBountySubsystem(platform, dependencies) {
         fail2(error);
       }
     }, 1);
-    subscriptionCleanup.push(() => system17.clearRun(boundaryGuard));
-    const interval = system17.runInterval(() => {
+    subscriptionCleanup.push(() => system22.clearRun(boundaryGuard));
+    const interval = system22.runInterval(() => {
       if (!current2() || !isCombatSubsystemOperational()) return;
       try {
         const tickRes = runtime.tick(Date.now(), false);
         const finance2 = financialServices();
         if (finance2) for (const outcome of runtime.pendingArenaResults()) finance2.combat.saveArenaOutcome(outcome, tickRes.timestamp);
         const results = new Map(tickRes.settledMatches.map((match) => [match.matchId, match]));
-        for (const pending of runtime.pendingArenaResults()) if (runtime.getMatch(pending.matchId)?.state === "SETTLED") results.set(pending.matchId, runtime.getMatch(pending.matchId));
+        for (const pending2 of runtime.pendingArenaResults()) if (runtime.getMatch(pending2.matchId)?.state === "SETTLED") results.set(pending2.matchId, runtime.getMatch(pending2.matchId));
         for (const settled of results.values()) {
           try {
             if (!finance2) throw Error("Arena financial settlement service unavailable");
             finance2.combat.settleArena(settled, tickRes.timestamp);
             runtime.acknowledgeArenaResult(settled.matchId);
-            checkpoint?.finish(settled.matchId, settled.participants.map((p) => findBedrockPlayer(p.playerId, activeDependencies?.playerResolver)?.id ?? String(world24.getDynamicProperty(`bedrock_econ:account_binding:${p.playerId}`) ?? p.playerId)));
+            checkpoint?.finish(settled.matchId, settled.participants.map((p) => findBedrockPlayer(p.playerId, activeDependencies?.playerResolver)?.id ?? String(world27.getDynamicProperty(`bedrock_econ:account_binding:${p.playerId}`) ?? p.playerId)));
           } catch (err) {
             console.warn(`[ECONOMY_COMBAT] Settle arena bridge failed: ${String(err)}`);
           }
@@ -28549,7 +29946,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
         const cleanup = financialServices()?.combat.pendingArenaSpawnCleanup() ?? [];
         for (const record of cleanup) {
           const player = findBedrockPlayer(record.accountId, activeDependencies?.playerResolver);
-          const entityId = player?.id ?? world24.getDynamicProperty(`bedrock_econ:account_binding:${record.accountId}`);
+          const entityId = player?.id ?? world27.getDynamicProperty(`bedrock_econ:account_binding:${record.accountId}`);
           if (typeof entityId === "string" && entityId) checkpoint?.finish(record.matchId, [entityId]);
         }
         scheduleFlush();
@@ -28557,7 +29954,7 @@ function installCombatAndBountySubsystem(platform, dependencies) {
         fail2(err);
       }
     }, 20);
-    subscriptionCleanup.push(() => system17.clearRun(interval));
+    subscriptionCleanup.push(() => system22.clearRun(interval));
     subscriptionsActive = true;
   } catch (err) {
     fail2(err);
@@ -28593,7 +29990,7 @@ function freezeZone(zone) {
 }
 
 // source/reviews/competitive-survival-2026-10-28/arena_support_service.ts
-import { world as world27, system as system19 } from "@minecraft/server";
+import { world as world30, system as system24 } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/arena_profile.ts
 var ARENA_PROFILE = {
@@ -28752,6 +30149,13 @@ var ARENA_PROFILE = {
       "support": "minecraft:stone"
     },
     {
+      "role": "attendant",
+      "x": 35.5,
+      "y": 3,
+      "z": 22.5,
+      "support": "minecraft:stone"
+    },
+    {
       "role": "team_a_0",
       "x": 19.5,
       "y": 3,
@@ -28877,15 +30281,15 @@ function arenaPlacementGeometry(placement) {
 }
 
 // source/server-addons/economy/src/gameplay/arena_setup_ui.ts
-import { world as world26, PlayerPermissionLevel as PlayerPermissionLevel7 } from "@minecraft/server";
-import { ModalFormData as ModalFormData5, MessageFormData as MessageFormData7 } from "@minecraft/server-ui";
+import { world as world29, PlayerPermissionLevel as PlayerPermissionLevel7 } from "@minecraft/server";
+import { ModalFormData as ModalFormData5, MessageFormData as MessageFormData4 } from "@minecraft/server-ui";
 
 // source/server-addons/economy/src/runtime/civic_structures.ts
-import { world as world25 } from "@minecraft/server";
+import { world as world28 } from "@minecraft/server";
 
 // source/server-addons/economy/src/gameplay/arena_setup_ui.ts
 function verifyPlacedArena(placement) {
-  const geometry = arenaPlacementGeometry(placement), dimension = world26.getDimension(placement.dimension);
+  const geometry = arenaPlacementGeometry(placement), dimension = world29.getDimension(placement.dimension);
   for (const anchor of ARENA_PROFILE.anchors) {
     const center = arenaPoint(placement.origin, placement.rotation, { x: anchor.x + 0.5, y: anchor.y, z: anchor.z + 0.5 });
     const point = { x: Math.floor(center.x), y: center.y, z: Math.floor(center.z) };
@@ -28895,28 +30299,28 @@ function verifyPlacedArena(placement) {
     const p = { x: Math.floor(point.x), y: Math.floor(point.y), z: Math.floor(point.z) };
     if (!dimension.getBlock(p)?.isAir || !dimension.getBlock({ ...p, y: p.y + 1 })?.isAir || !dimension.getBlock({ ...p, y: p.y - 1 })?.isSolid) throw Error("A fighter or entryway standing position is unloaded, obstructed or unsupported");
   }
-  for (const player of world26.getAllPlayers()) if (player.dimension.id === placement.dimension && player.location.x >= placement.origin.x && player.location.x < placement.origin.x + 43 && player.location.z >= placement.origin.z && player.location.z < placement.origin.z + 43 && player.location.y >= placement.origin.y && player.location.y < placement.origin.y + ARENA_PROFILE.dimensions[1]) throw Error("Everyone must leave the arena footprint before commissioning");
+  for (const player of world29.getAllPlayers()) if (player.dimension.id === placement.dimension && player.location.x >= placement.origin.x && player.location.x < placement.origin.x + 43 && player.location.z >= placement.origin.z && player.location.z < placement.origin.z + 43 && player.location.y >= placement.origin.y && player.location.y < placement.origin.y + ARENA_PROFILE.dimensions[1]) throw Error("Everyone must leave the arena footprint before commissioning");
 }
 
 // source/reviews/competitive-survival-2026-10-28/native_support.ts
-import { system as system18 } from "@minecraft/server";
-var wait2 = (ticks) => new Promise((resolve) => system18.runTimeout(resolve, ticks));
+import { system as system23 } from "@minecraft/server";
+var wait2 = (ticks) => new Promise((resolve) => system23.runTimeout(resolve, ticks));
 function assert(value, message) {
   if (!value) throw Error(message);
 }
 
 // source/reviews/competitive-survival-2026-10-28/arena_support_service.ts
-var KEY4 = "qualification:arena_scene";
+var KEY5 = "qualification:arena_scene";
 var ARENA_CASE_NAMES = ["ranked1v1", "ranked2v2", "casual1v1", "casual2v2", "ffa"];
 async function prepareNativeArenaScene(platform, players, receipt) {
-  const dimension = world27.getDimension("minecraft:overworld"), placement = { version: 1, dimension: dimension.id, origin: { x: 96, y: 80, z: 96 }, rotation: 0, sourceSha256: ARENA_PROFILE.sourceSha256 };
-  await world27.tickingAreaManager.createTickingArea("competitive_arena_native", { dimension, from: { x: 96, y: 64, z: 96 }, to: { x: 159, y: 111, z: 159 } });
+  const dimension = world30.getDimension("minecraft:overworld"), placement = { version: 1, dimension: dimension.id, origin: { x: 96, y: 80, z: 96 }, rotation: 0, sourceSha256: ARENA_PROFILE.sourceSha256 };
+  await world30.tickingAreaManager.createTickingArea("competitive_arena_native", { dimension, from: { x: 96, y: 64, z: 96 }, to: { x: 159, y: 111, z: 159 } });
   await wait2(3);
-  const saved = world27.getDynamicProperty(KEY4);
+  const saved = world30.getDynamicProperty(KEY5);
   if (saved === void 0) {
-    world27.structureManager.place("economy:arena_colosseum", dimension, placement.origin);
+    world30.structureManager.place("economy:arena_colosseum", dimension, placement.origin);
     await wait2(3);
-    world27.setDynamicProperty(KEY4, JSON.stringify(placement));
+    world30.setDynamicProperty(KEY5, JSON.stringify(placement));
   } else assert(saved === JSON.stringify(placement), "Existing native arena fixture belongs to another source or placement; do not remodel it");
   verifyPlacedArena(placement);
   receipt.nativeOperatorArenaSurveyPassed = true;
@@ -28971,29 +30375,29 @@ async function prepareNativeArenaScene(platform, players, receipt) {
         } catch {
         }
       };
-      system19.afterEvents.scriptEventReceive.subscribe(listener);
-      return () => system19.afterEvents.scriptEventReceive.unsubscribe(listener);
+      system24.afterEvents.scriptEventReceive.subscribe(listener);
+      return () => system24.afterEvents.scriptEventReceive.unsubscribe(listener);
     },
     send(packet) {
       dimension.runCommand("scriptevent economy:arena_respawn " + JSON.stringify(packet));
     },
-    schedule: (callback, ticks) => system19.runTimeout(callback, ticks),
-    clear: (handle) => system19.clearRun(handle),
+    schedule: (callback, ticks) => system24.runTimeout(callback, ticks),
+    clear: (handle) => system24.clearRun(handle),
     defer: (callback) => {
-      system19.run(callback);
+      system24.run(callback);
     },
     nonce: () => `qualification_arena_${Date.now()}_${++nonce}`,
     showCountdown(player, seconds) {
       const native2 = resolver(player.id);
       assert(native2?.isValid, "Native countdown participant disconnected");
-      countdowns.push({ player: player.id, seconds, tick: system19.currentTick, at: Date.now() });
+      countdowns.push({ player: player.id, seconds, tick: system24.currentTick, at: Date.now() });
       native2.onScreenDisplay.setTitle(seconds ? `Fight in ${seconds}` : "Fight!", { fadeInDuration: 0, fadeOutDuration: 0, stayDuration: 25 });
     },
     finishAcknowledged(matchId, entityId) {
       const finance = financialServices();
       assert(finance, "Native cleanup financial owner missing");
       for (const record of finance.combat.pendingArenaSpawnCleanup().filter((row) => row.matchId === matchId)) {
-        const player = resolver(record.accountId), bound2 = world27.getDynamicProperty(`bedrock_econ:account_binding:${record.accountId}`);
+        const player = resolver(record.accountId), bound2 = world30.getDynamicProperty(`bedrock_econ:account_binding:${record.accountId}`);
         if (player?.id === entityId || bound2 === entityId) finance.combat.acknowledgeArenaSpawnCleanup(matchId, record.accountId, Date.now());
       }
     }
@@ -29001,11 +30405,11 @@ async function prepareNativeArenaScene(platform, players, receipt) {
   const native = createBedrockCombatEnvironmentPort(resolver);
   const checkpointService = {
     prepare(matchId, entries, valid2) {
-      const pending = checkpoint.prepare(matchId, entries, valid2);
-      system19.run(() => {
+      const pending2 = checkpoint.prepare(matchId, entries, valid2);
+      system24.run(() => {
         for (const player of entries) tap?.({ player, block: { dimension, location: checkpointBlock }, cancel: false });
       });
-      return pending;
+      return pending2;
     },
     activate: checkpoint.activate.bind(checkpoint),
     countdown: checkpoint.countdown.bind(checkpoint),
@@ -29041,7 +30445,7 @@ async function until(condition, message, milliseconds = 1e4) {
 }
 async function runNativeArenaCase(platform, players, name2, implementation, receipt, verifyExit) {
   assert(ARENA_CASE_NAMES.includes(name2) && /^[a-f0-9]{64}$/.test(implementation), "Native arena case/source fingerprint is invalid");
-  const raw = world28.getDynamicProperty(ARENA_CASE_KEY), state2 = raw === void 0 ? { version: 1, implementation, cases: [] } : JSON.parse(String(raw));
+  const raw = world31.getDynamicProperty(ARENA_CASE_KEY), state2 = raw === void 0 ? { version: 1, implementation, cases: [] } : JSON.parse(String(raw));
   assert(state2.version === 1 && state2.implementation === implementation && !state2.cases.some((record) => record.name === name2), "Native arena seed has a different implementation or already completed this case");
   const ffa = name2 === "ffa", team = name2.endsWith("2v2"), ranked = name2.startsWith("ranked"), count2 = ffa ? 8 : team ? 4 : 2;
   assert(players.length === count2 + 1, "Native arena case must include its exact fighters and one spectator");
@@ -29054,10 +30458,10 @@ async function runNativeArenaCase(platform, players, name2, implementation, rece
     } catch {
     }
   };
-  system20.afterEvents.scriptEventReceive.subscribe(graveListener);
+  system25.afterEvents.scriptEventReceive.subscribe(graveListener);
   const witnessPoint = { x: 146 + ARENA_CASE_NAMES.indexOf(name2) * 3, y: 83, z: 140 }, witnessBlock = scene.dimension.getBlock(witnessPoint);
   assert(witnessBlock?.isAir, "Native grave-original witness would overwrite a block");
-  witnessBlock.setPermutation(BlockPermutation7.resolve("minecraft:chest", { facing_direction: 2 }));
+  witnessBlock.setPermutation(BlockPermutation8.resolve("minecraft:chest", { facing_direction: 2 }));
   const graveWitness = witnessBlock.getComponent("minecraft:inventory").container;
   assert(graveWitness.size === 27 && graveWitness.emptySlotsCount === 27, "Native grave-original witness must be empty");
   const retrieve = async (player, graveId) => {
@@ -29070,7 +30474,7 @@ async function runNativeArenaCase(platform, players, name2, implementation, rece
     for (const player of players) {
       const container2 = player.getComponent("minecraft:inventory").container;
       assert(container2.emptySlotsCount === container2.size, "Native arena funding would replace originals");
-      container2.setItem(35, new ItemStack11("minecraft:diamond", 10));
+      container2.setItem(35, new ItemStack10("minecraft:diamond", 10));
       assert(platform.engine.deposit(platform.account(player), 10).ok, "Native arena fixture did not consume real personal backing");
       player.setGameMode(GameMode.Survival);
     }
@@ -29133,7 +30537,7 @@ async function runNativeArenaCase(platform, players, name2, implementation, rece
         };
       });
       const outside = observations.filter((row) => !row.live || row.zone !== "ARENA" || row.withdrawn);
-      receipt.ffaFighterCheck = { stage, tick: system20.currentTick, state: active2?.state, expected: expected.length, outside };
+      receipt.ffaFighterCheck = { stage, tick: system25.currentTick, state: active2?.state, expected: expected.length, outside };
       assert(active2?.state === "ACTIVE" && outside.length === 0, "Native FFA fighter left combat during " + stage + ": " + JSON.stringify(outside));
     };
     verifyFfaFighters("admission", fighters);
@@ -29162,8 +30566,8 @@ async function runNativeArenaCase(platform, players, name2, implementation, rece
       }, hurtListener = (event) => {
         if (event.hurtEntity.id === victim.id && event.damageSource.cause === "projectile" && (event.damageSource.damagingProjectile?.id === arrow.id || event.damageSource.damagingEntity?.id === shooter.id)) hurt = true;
       };
-      world28.afterEvents.projectileHitEntity.subscribe(listener);
-      world28.beforeEvents.entityHurt.subscribe(hurtListener);
+      world31.afterEvents.projectileHitEntity.subscribe(listener);
+      world31.beforeEvents.entityHurt.subscribe(hurtListener);
       const beforeArrow = health(victim);
       try {
         projectile.shoot({ x: 0, y: 0, z: -1 });
@@ -29171,8 +30575,8 @@ async function runNativeArenaCase(platform, players, name2, implementation, rece
         (receipt.nativeArrowObservations ??= []).push({ shooter: shooter.id, victim: victim.id, hit, hurt, before: beforeArrow, after: health(victim), arrowValid: arrow.isValid, arrowLocation: arrow.isValid ? arrow.location : void 0, victimLocation: victim.location });
         assert((hit || hurt) && health(victim) === beforeArrow, "Native spectator arrow impact was missing or permitted damage");
       } finally {
-        world28.afterEvents.projectileHitEntity.unsubscribe(listener);
-        world28.beforeEvents.entityHurt.unsubscribe(hurtListener);
+        world31.afterEvents.projectileHitEntity.unsubscribe(listener);
+        world31.beforeEvents.entityHurt.unsubscribe(hurtListener);
         if (arrow.isValid) arrow.remove();
       }
     }
@@ -29186,7 +30590,7 @@ async function runNativeArenaCase(platform, players, name2, implementation, rece
     assert(health(target) > 0 && current2()?.state === "ACTIVE" && !current2().participants.find((row) => row.playerId === accounts[count2 - 1]).isEliminated, "Native golden-heart survival became elimination");
     target.removeEffect("absorption");
     target.getComponent("minecraft:health").setCurrentValue(20);
-    target.getComponent("minecraft:equippable").setEquipment(EquipmentSlot4.Offhand, new ItemStack11("minecraft:totem_of_undying", 1));
+    target.getComponent("minecraft:equippable").setEquipment(EquipmentSlot4.Offhand, new ItemStack10("minecraft:totem_of_undying", 1));
     await wait2(12);
     target.applyDamage(1e3, { cause: EntityDamageCause.entityAttack, damagingEntity: attacker });
     await wait2(4);
@@ -29198,7 +30602,7 @@ async function runNativeArenaCase(platform, players, name2, implementation, rece
     const defeated = ffa ? fighters.slice(1) : team ? fighters.slice(2) : fighters.slice(1), graves = [];
     for (const [index3, loser] of defeated.entries()) {
       verifyFfaFighters("before elimination " + (index3 + 1), [attacker, ...defeated.slice(index3)]);
-      const original = new ItemStack11("minecraft:shield", 1);
+      const original = new ItemStack10("minecraft:shield", 1);
       original.nameTag = `Native ${name2} original ${index3}`;
       original.setLore(["Actual native arena death custody"]);
       original.getComponent("minecraft:durability").damage = 17;
@@ -29264,14 +30668,14 @@ async function runNativeArenaCase(platform, players, name2, implementation, rece
       record.safeExit = await verifyExit({ platform, players, name: name2, scene, receipt });
     }
     state2.cases.push(record);
-    world28.setDynamicProperty(ARENA_CASE_KEY, JSON.stringify(state2));
-    assert(world28.getDynamicProperty(ARENA_CASE_KEY) === JSON.stringify(state2), "Native arena case checkpoint did not persist");
+    world31.setDynamicProperty(ARENA_CASE_KEY, JSON.stringify(state2));
+    assert(world31.getDynamicProperty(ARENA_CASE_KEY) === JSON.stringify(state2), "Native arena case checkpoint did not persist");
     receipt.arenaCase = record;
     receipt.checks.nativeArenaFormatCasePassed = true;
     return record;
   } finally {
     receipt.nativeAdmissionReachedCombat = prepared;
-    system20.afterEvents.scriptEventReceive.unsubscribe(graveListener);
+    system25.afterEvents.scriptEventReceive.unsubscribe(graveListener);
     resetCombatSubsystemForTesting();
     resetFinancialGameplayForTesting();
     scene.dispose();
@@ -29279,7 +30683,7 @@ async function runNativeArenaCase(platform, players, name2, implementation, rece
 }
 
 // source/reviews/competitive-survival-2026-10-28/arena_return_service.ts
-import { world as world29, ItemStack as ItemStack12, BlockPermutation as BlockPermutation8, EntityDamageCause as EntityDamageCause2 } from "@minecraft/server";
+import { world as world32, ItemStack as ItemStack11, BlockPermutation as BlockPermutation9, EntityDamageCause as EntityDamageCause2 } from "@minecraft/server";
 var ARENA_RETURN_KEY = "qualification:arena_pending_return";
 async function verifyNativePracticeExit({ platform, players, name: name2, scene, receipt }) {
   assert(!name2.startsWith("ranked"), "Ranked matches cannot use safe practice withdrawal");
@@ -29305,8 +30709,8 @@ async function verifyNativePracticeExit({ platform, players, name: name2, scene,
   owner.getComponent("minecraft:player.hunger").setCurrentValue(12);
   owner.getComponent("minecraft:player.saturation").setCurrentValue(1);
   assert(!inventory.getItem(1) && !inventory.getItem(2), "Native withdrawal fixture would overwrite an original");
-  inventory.setItem(1, new ItemStack12("minecraft:cooked_beef", 2));
-  const original = new ItemStack12("minecraft:shield", 1);
+  inventory.setItem(1, new ItemStack11("minecraft:cooked_beef", 2));
+  const original = new ItemStack11("minecraft:shield", 1);
   original.nameTag = `Original ${name2} safe-exit shield`;
   original.getComponent("minecraft:durability").damage = 7;
   original.setDynamicProperty("economy:safe_exit_original", name2);
@@ -29348,14 +30752,14 @@ async function verifyNativePracticeExit({ platform, players, name: name2, scene,
   const hurtListener = (event) => {
     if (event.hurtEntity.id === owner.id) observation.hurt.push({ cancelled: event.cancel, cause: event.damageSource.cause, attacker: event.damageSource.damagingEntity?.id, damage: event.damage, health: owner.getComponent("minecraft:health").currentValue });
   };
-  world29.beforeEvents.entityHurt.subscribe(hurtListener);
+  world32.beforeEvents.entityHurt.subscribe(hurtListener);
   try {
     observation.nativeApplied = owner.applyDamage(8, { cause: EntityDamageCause2.entityAttack, damagingEntity: enemy });
     await wait2(2);
     observation.after = owner.getComponent("minecraft:health").currentValue;
     assert(observation.after < beforeHit, "Native safe-exit fixture never entered legal combat");
   } finally {
-    world29.beforeEvents.entityHurt.unsubscribe(hurtListener);
+    world32.beforeEvents.entityHurt.unsubscribe(hurtListener);
   }
   const returnPort = finance.arena.returnPractice.bind(finance.arena), hold = ffa, boundary = name2 === "casual1v1";
   if (hold || boundary) {
@@ -29371,8 +30775,8 @@ async function verifyNativePracticeExit({ platform, players, name: name2, scene,
     owner.teleport(scene.entrance, { dimension: scene.dimension });
     await until(() => finance.combat.isPracticeReturnPending(account2), "Actual native boundary poll did not withdraw the fighter");
   } else finance.arena.withdrawPractice(account2);
-  const pending = finance.combat.pendingPracticeReturns().find((record) => record.accountId === account2);
-  assert(pending && pending.health === snapshot.health && pending.hunger === snapshot.hunger && pending.saturation === snapshot.saturation, "Native withdrawal did not persist its exact entry values before effects");
+  const pending2 = finance.combat.pendingPracticeReturns().find((record) => record.accountId === account2);
+  assert(pending2 && pending2.health === snapshot.health && pending2.hunger === snapshot.hunger && pending2.saturation === snapshot.saturation, "Native withdrawal did not persist its exact entry values before effects");
   assert(owner.getComponent("minecraft:health").currentValue > 0, "Voluntary native withdrawal deliberately killed the player");
   if (boundary) {
     assert(runtime.getMatch(matchId)?.participants.find((row) => row.playerId === account2)?.isWithdrawn, "Native boundary exit retained participation");
@@ -29384,7 +30788,7 @@ async function verifyNativePracticeExit({ platform, players, name: name2, scene,
     }
     assert(refused, "Native withdrawn fighter rejoined before its pending return");
     finance.arena.returnPractice = returnPort;
-    returnPort(pending);
+    returnPort(pending2);
   }
   if (team) assert(runtime.getMatch(matchId).participants.some((row) => row.playerId === platform.account(entries[1]) && !row.isWithdrawn && !row.isEliminated), "Casual teammate stopped participating when the partner withdrew");
   for (const player of entries.slice(1)) {
@@ -29404,7 +30808,7 @@ async function verifyNativePracticeExit({ platform, players, name: name2, scene,
     assert(owner.getComponent("minecraft:health").currentValue === before, "Pending native practice return lost damage protection");
     const point = { x: 154, y: 83, z: 150 }, block = scene.dimension.getBlock(point);
     assert(block?.isAir, "Stopped return witness would replace an existing block");
-    block.setPermutation(BlockPermutation8.resolve("minecraft:chest", { facing_direction: 2 }));
+    block.setPermutation(BlockPermutation9.resolve("minecraft:chest", { facing_direction: 2 }));
     await wait2(2);
     const witness = block.getComponent("minecraft:inventory").container;
     assert(witness.size === 27 && witness.emptySlotsCount === 27, "Stopped return native witness must be empty");
@@ -29419,9 +30823,9 @@ async function verifyNativePracticeExit({ platform, players, name: name2, scene,
     }
     const home = owner.getSpawnPoint();
     assert(home?.x === 150, "Native withdrawal did not restore its personal home checkpoint");
-    const saved = { version: 1, account: account2, record: pending, gear, foodCount: 1, witness: { dimension: scene.dimension.id, ...point }, items, home: { x: home.x, y: home.y, z: home.z } };
-    world29.setDynamicProperty(ARENA_RETURN_KEY, JSON.stringify(saved));
-    assert(world29.getDynamicProperty(ARENA_RETURN_KEY) === JSON.stringify(saved), "Native pending return checkpoint did not persist");
+    const saved = { version: 1, account: account2, record: pending2, gear, foodCount: 1, witness: { dimension: scene.dimension.id, ...point }, items, home: { x: home.x, y: home.y, z: home.z } };
+    world32.setDynamicProperty(ARENA_RETURN_KEY, JSON.stringify(saved));
+    assert(world32.getDynamicProperty(ARENA_RETURN_KEY) === JSON.stringify(saved), "Native pending return checkpoint did not persist");
     assert(entries.every((player, index3) => platform.engine.getAccount(platform.account(player)).coins === balances[index3]) && platform.engine.getDiagnostics().invariantHolds, "Held native voluntary exit changed coins");
     return { passed: true, pending: true, activeCombat: true, account: account2, snapshot, gear, consumedFood: 1, healthBefore };
   }
@@ -29435,17 +30839,17 @@ async function verifyNativePracticeExit({ platform, players, name: name2, scene,
 }
 
 // source/reviews/competitive-survival-2026-10-28/arena_restore_service.ts
-import { world as world30 } from "@minecraft/server";
+import { world as world33 } from "@minecraft/server";
 
 // source/reviews/competitive-survival-2026-10-28/arena_entry_service.ts
 function captureArenaFormat(name2, implementation) {
   const phase = `competitive_arena_${name2}_capture`;
-  system21.run(async () => {
+  system26.run(async () => {
     const receipt = { probe: "competitive-integrated-v1", phase, status: "FAIL", checks: {}, errors: [], clientTested: false, fixtureOnly: true, arenaImplementationSha256: implementation };
     const players = [];
     try {
-      const dimension = world31.getDimension("minecraft:overworld");
-      await world31.tickingAreaManager.createTickingArea("competitive_arena_bank", { dimension, from: { x: -32, y: 60, z: -32 }, to: { x: 79, y: 127, z: 79 } });
+      const dimension = world34.getDimension("minecraft:overworld");
+      await world34.tickingAreaManager.createTickingArea("competitive_arena_bank", { dimension, from: { x: -32, y: 60, z: -32 }, to: { x: 79, y: 127, z: 79 } });
       await wait2(3);
       configureBankLayout(BANK_LAYOUT);
       const platform = createPlatform(), bank = platform.bank.getState();
@@ -29473,4 +30877,4 @@ function captureArenaFormat(name2, implementation) {
 }
 
 // source/reviews/competitive-survival-2026-10-28/competitive_arena_ranked1v1_capture.ts
-captureArenaFormat("ranked1v1", "a1cf5c0228c589bb8cfebe6d00c0d14fe37a9332d8912d8a2e71e1d1b846d65d");
+captureArenaFormat("ranked1v1", "fcb3054aaa59808e30d0d86e29e5c5436a6754ce0883ffdcc73d73de723f4d7e");

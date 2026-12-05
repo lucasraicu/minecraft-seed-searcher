@@ -1,4 +1,5 @@
-import {validateEncounter,type EncounterEvidence} from './combat_encounters.js';
+import type {CombatLogRecord} from './combat_log_recovery.js';
+import {COUNTER_WINDOW,validateEncounter,type EncounterEvidence} from './combat_encounters.js';
 import {queueTrophy} from './combat_trophies.js';
 import {queueCombatEffect} from './combat_effects.js';
 import { FinancialGateway, type FinancialDraft, type PaymentResult, ROYAL_FREE_HOLD } from './financial_gateway.js';
@@ -15,7 +16,7 @@ import {
   witnessHuntDelivery,
   recordHuntSpaceBlocked,
   recordHuntAmbiguousBlocked,
-  revokeHunterAllIssuances,
+  revokeHunterAllIssuances,revokeHuntIssuance,
   revokeTargetAllIssuances,
   getHuntIssuance,
   getHunterIssuances,
@@ -34,7 +35,7 @@ interface ArenaQueue { entries:QueueEntry[];nextMatch:number; }
 export interface DeathEvidence { victim:string;killer?:string;killerLifeSequence?:number;lifeSequence:number;now:number;wilderness:boolean;serverVerified:boolean;testDeath?:boolean;encounter?:EncounterEvidence; }
 interface DeathAward {holdId:string;to:string;coins:number;event:string;kind:'BOUNTY'|'ASCENSION';target?:string;}
 interface DeathOutcome {eligible:boolean;payout:number;streak:number;ascension:boolean;}
-interface CapturedDeath extends DeathEvidence {policyVersion:2;credit:KillCredit;outcome:DeathOutcome;awards:DeathAward[];}
+interface CapturedDeath extends DeathEvidence {policyVersion:2;credit:KillCredit;outcome:DeathOutcome;awards:DeathAward[];counter?:{target:string;episode:number;heal:boolean};}
 export interface AcceptedHunt {
   readonly licenseId?: string;
   readonly hunter: string;
@@ -79,6 +80,16 @@ function revokeHunterLicenses(draft:FinancialDraft,hunter:string):void {
   revokeHunterAllIssuances(draft,hunter,draft.now);
 }
 
+function loseCounterHunt(draft:FinancialDraft,hunter:string,target:string,episode:number):void{
+  draft.removeEmpty(huntKey(hunter,target));
+  if(draft.data<AcceptedHunt>('combat:hunt:'+hunter)?.target===target)draft.removeEmpty('combat:hunt:'+hunter);
+  const licenses=(draft.data<string[]>(hunterLicensesKey(hunter))??[]).filter(id=>id!==target);
+  if(licenses.length)draft.state(hunterLicensesKey(hunter),licenses);else draft.removeEmpty(hunterLicensesKey(hunter));
+  const key=targetHuntersKey(target,episode),others=(draft.data<string[]>(key)??[]).filter(id=>id!==hunter);
+  if(others.length)draft.state(key,others);else draft.removeEmpty(key);
+  revokeHuntIssuance(draft,hunter,target,episode,draft.now,'COUNTER_KILL');
+  draft.state(`combat:counter_lost:${hunter}:${target}`,{episode});
+}
 function revokeTargetHunts(draft:FinancialDraft,target:string,episode:number):void {
   const hunters=draft.data<string[]>(targetHuntersKey(target,episode))??[];
   for(const h of hunters){
@@ -156,13 +167,13 @@ export class CombatServices<TItem=unknown> {
     const bounty=validateBounty(this.gateway.read<FundedBounty>(hold.holdId)!,hold.coins);
     return (bounty.civic>0&&now<bounty.civicExpiry)||bounty.contributions.some(c=>now<c.expires);
   }
-  isAcceptedHunter(hunter:string,target:string,now:number):boolean {
+  isAcceptedHunter(hunter:string,target:string,now:number,episode?:number):boolean {
     if(!this.isWanted(target,now))return false;
     const bounty=this.gateway.read<FundedBounty>(bountyId(target));
     if(!bounty)return false;
     const accepted=this.gateway.read<AcceptedHunt>(huntKey(hunter,target))??this.gateway.read<AcceptedHunt>(`combat:hunt:${hunter}`);
     if(!accepted||accepted.target!==target)return false;
-    return bounty.episode===accepted.episode;
+    return bounty.episode===accepted.episode&&(episode===undefined||episode===accepted.episode);
   }
   acceptedHunts(hunter:string,now:number):readonly AcceptedHunt[] {
     const targets=this.gateway.read<string[]>(hunterLicensesKey(hunter))??[];
@@ -209,6 +220,8 @@ export class CombatServices<TItem=unknown> {
       if(this.isArenaAdmitted(hunter))throw new Error('Leave the arena before accepting a hunt');
       const state=readBounty(draft,target);
       if(!this.isWanted(target,now))throw new Error('Target has no active funded bounty');
+      if(isFreeRampage&&draft.data<{episode:number}>(`combat:counter_lost:${hunter}:${target}`)?.episode===state.episode)
+        throw Error('This hunt was lost. Re-accept it at the Bounty Board for 2 coins.');
       if(isFreeRampage) {
         const isRampageTarget=state.civic>0||profile(draft,target).streak.currentStreak>=5;
         if(!isRampageTarget)throw new Error('Target is not in Rampage state');
@@ -223,7 +236,7 @@ export class CombatServices<TItem=unknown> {
       const cost=isFreeRampage?0:2;
       if(!isFreeRampage){
         draft.debit(hunter,2);
-        draft.routeFee(2,now);
+        draft.routeFee(2,'huntLicence',now);
       }
 
       const currentProfile=profile(draft,hunter),required=currentProfile.streak.currentStreak<5?250:200;
@@ -272,7 +285,7 @@ export class CombatServices<TItem=unknown> {
       if(!state.civic&&state.contributions.length===0)state.episode++;
       if(state.contributions.some(c=>c.expires<=now)||(state.civic&&state.civicExpiry<=now))throw new Error('Bounty expiry is being settled; reopen board');
       if(state.contributions.reduce((sum,c)=>sum+c.amount,0)+amount>50)throw new Error('Player bounty pool capped at 50 coins');
-      const fee=calculatePostingFee(amount),cost=amount+fee;draft.debit(poster,cost);draft.routeFee(fee);
+      const fee=calculatePostingFee(amount),cost=amount+fee;draft.debit(poster,cost);draft.routeFee(fee,'bountyPosting');
       const contribution:Contribution={id:`${target}_${state.nextContribution++}`,poster,amount,fee,posted:now,unlock:now+14400000,expires:bountyScheduleForTerms(now,this.newTermsVersion).expires,
         ...(this.newTermsVersion===2?{termsVersion:2}:{})};
       state.contributions.push(contribution);saveBounty(draft,state);
@@ -347,10 +360,48 @@ export class CombatServices<TItem=unknown> {
     if(!state.civic&&!state.contributions.length)revokeTargetHunts(draft,state.target,state.episode);
     saveBounty(draft,state);
   }
+  /** Called in the same transaction as the correlated unsafe-land receipt. */
+  settleCounterDeparture(draft:FinancialDraft,record:CombatLogRecord,inFight:boolean):void{
+    const hit=record.counter,owner=record.accountId,target=record.opponentAccountId;
+    if(this.newTermsVersion!==2||!hit?.huntEpisode||record.phase!=='READY'||record.safety?.status!=='UNSAFE'||record.counterResult||
+      hit.initiator!==owner||hit.defender!==target||hit.initiatorLife!==record.lifeSequence||
+      record.departedAt<hit.lastHitAt||record.departedAt>=hit.lastHitAt+COUNTER_WINDOW)throw Error('Counter departure evidence changed');
+    const saved=draft.data<CombatLogRecord>('combat:disconnect:'+owner),hunt=draft.data<AcceptedHunt>(huntKey(owner,target));
+    if(saved?.consequenceId!==record.consequenceId||saved.safety?.status!=='PENDING'||saved.counterResult||hunt?.episode!==hit.huntEpisode||
+      !hunt||this.gateway.engine.getFencedAccounts().includes(owner))throw Error('Saved counter departure or licence changed');
+    // The departure fence protects this wallet. Only this exact saved penalty can spend up to five coins.
+    const wallet=draft.accounts.get(owner);if(!wallet)throw Error('Hunter wallet unavailable');
+    const amount=Math.min(5,wallet.coins),event='counter_'+owner+'_'+record.lifeSequence;
+    const credit=new WeeklyCompetition(this.gateway).captureCredit(draft,{victim:owner,killer:target,lifeSequence:record.lifeSequence,
+      now:record.departedAt,wilderness:true,serverVerified:true});
+    loseCounterHunt(draft,owner,target,hit.huntEpisode);
+    if(amount){
+      wallet.coins-=amount;const hold='counter:'+owner+':'+record.lifeSequence;
+      draft.put(hold,'BOUNTY_ESCROW',amount);payNotice(draft,hold,target,amount,event,'BOUNTY',owner);draft.removeEmpty(hold);
+    }
+    const life=draft.data<{sequence:number;dead:boolean}>('combat:life:'+target);
+    if(inFight&&life&&!life.dead&&life.sequence===hit.defenderLife)queueCombatEffect(draft,target,{id:event,kind:'COUNTER_HEAL',healHp:6,createdAt:record.departedAt});
+    draft.state('combat:counter_notice:'+owner,{target,amount,life:record.lifeSequence});
+    draft.state('combat:counter_won:'+target,{hunter:owner,amount,life:record.lifeSequence,heal:inFight&&!!life&&!life.dead&&life.sequence===hit.defenderLife});
+    record.counterResult={amount,credit};
+  }
   private captureCompetitiveDeath(draft:FinancialDraft,evidence:DeathEvidence):CapturedDeath {
     const {victim,killer,lifeSequence,now}=evidence;
     if(this.isArenaAdmitted(victim)||(killer&&this.isArenaAdmitted(killer)))throw Error('Arena results cannot enter wilderness death capture');
-    const credit=new WeeklyCompetition(this.gateway).captureCredit(draft,evidence),awards:DeathAward[]=[],event=`kill_${victim}_${lifeSequence}`;
+    const departure=draft.data<CombatLogRecord>('combat:disconnect:'+victim);
+    const settledDeparture=departure?.phase==='EXECUTING'&&departure.lifeSequence===lifeSequence&&departure.opponentAccountId===killer?departure.counterResult:undefined;
+    const credit=settledDeparture?.credit??new WeeklyCompetition(this.gateway).captureCredit(draft,evidence),awards:DeathAward[]=[],event=`kill_${victim}_${lifeSequence}`;
+    const hit=evidence.encounter;
+    let counter:CapturedDeath['counter'];
+    if(killer&&hit?.huntEpisode&&evidence.serverVerified&&evidence.wilderness&&!evidence.testDeath&&
+      hit.initiator===victim&&hit.defender===killer&&hit.initiatorLife===lifeSequence&&
+      hit.defenderLife===evidence.killerLifeSequence&&now>=hit.lastHitAt&&now<hit.lastHitAt+COUNTER_WINDOW){
+      const hunt=draft.data<AcceptedHunt>(huntKey(victim,killer));
+      const life=draft.data<{sequence:number;dead:boolean}>('combat:life:'+killer);
+      if(hunt?.episode===hit.huntEpisode&&life&&!life.dead&&life.sequence===hit.defenderLife){
+        counter={target:killer,episode:hunt.episode,heal:true};loseCounterHunt(draft,victim,killer,hunt.episode);
+      }
+    }
     const target=readBounty(draft,victim);
     this.expireCapturedBounty(draft,target,awards,event);
     const outlaw=profile(draft,victim,true),victimStreak=outlaw.streak.currentStreak;
@@ -425,7 +476,7 @@ export class CombatServices<TItem=unknown> {
       }
       draft.state(profileId(killer),hunter);streak=hunter.streak.currentStreak;
     }else if(killer)streak=profile(draft,killer,true).streak.currentStreak;
-    return {...evidence,policyVersion:2,credit,awards,outcome:{eligible:credit.eligible,payout,streak,ascension:result?.isAscension??false}};
+    return {...evidence,policyVersion:2,credit,awards,...(counter?{counter}:{}),outcome:{eligible:credit.eligible,payout,streak,ascension:result?.isAscension??false}};
   }
   wildernessDeath(evidence:DeathEvidence):Readonly<{eligible:boolean;payout:number;streak:number;ascension:boolean;result?:StreakKillResult}> {
     let captured=this.gateway.read<CapturedDeath>(`combat:pending_death:${evidence.victim}`);
@@ -438,6 +489,17 @@ export class CombatServices<TItem=unknown> {
       return this.gateway.transact({issuer:`death:${captured.victim}`,sequence:captured.lifeSequence,body:{victim:captured.victim,killer:captured.killer},now:captured.now},draft=>{
         const saved=draft.data<CapturedDeath>(`combat:pending_death:${captured!.victim}`);
         if(!saved||JSON.stringify(saved)!==JSON.stringify(captured))throw Error('Captured death changed before settlement');
+        if(saved.counter){
+          const {target,heal}=saved.counter,amount=Math.min(5,draft.account(saved.victim).coins);
+          if(amount){
+            const hold=`counter:${saved.victim}:${saved.lifeSequence}`;
+            draft.debit(saved.victim,amount);draft.put(hold,'BOUNTY_ESCROW',amount);
+            payNotice(draft,hold,target,amount,`counter_${saved.victim}_${saved.lifeSequence}`,'BOUNTY',saved.victim);draft.removeEmpty(hold);
+          }
+          if(heal)queueCombatEffect(draft,target,{id:`counter_${saved.victim}_${saved.lifeSequence}`,kind:'COUNTER_HEAL',healHp:6,createdAt:saved.now});
+          draft.state('combat:counter_won:'+target,{hunter:saved.victim,amount,life:saved.lifeSequence,heal});
+          draft.state('combat:counter_notice:'+saved.victim,{target,amount,life:saved.lifeSequence});
+        }
         for(const award of saved.awards){
           const hold=draft.hold(award.holdId);
           if(!hold||hold.kind!=='BOUNTY_ESCROW'||hold.ownerAccountId!==award.to||hold.coins!==award.coins)throw Error('Death award backing changed');
@@ -801,14 +863,14 @@ export class CombatServices<TItem=unknown> {
       draft.state(key,saved);draft.state(`combat:life:${evidence.victim}`,{...life,dead:true});return {recorded:true};
     });
   }
-  resolvePendingDeaths():void {
+  resolvePendingDeaths(now=this.gateway.engine.financialNow()):void {
     const events=[...this.gateway.engine.getLedger().publicHolds.values()].filter(h=>h.holdId.startsWith('combat:pending_death:'))
       .map(h=>this.gateway.read<DeathEvidence>(h.holdId)!);
     for(const event of events) {
       this.wildernessDeath(event);
-      this.cancelQueue(event.victim,Date.now());
+      this.cancelQueue(event.victim,now);
       const issuer=`death_ack:${event.victim}`;
-      this.gateway.transact({issuer,sequence:this.gateway.nextSequence(issuer),body:{life:event.lifeSequence},now:Date.now()},draft=>{
+      this.gateway.transact({issuer,sequence:this.gateway.nextSequence(issuer),body:{life:event.lifeSequence},now},draft=>{
         draft.removeEmpty(`combat:pending_death:${event.victim}`);return {acknowledged:true};
       });
     }
@@ -861,7 +923,7 @@ export class CombatServices<TItem=unknown> {
         }
         draft.state(profileId(player.playerId),p);
       }
-      draft.reduce(key,result.houseFee);draft.routeFee(result.houseFee);draft.put(key,'ARENA_ESCROW',0,settled);return {matchId:outcome.matchId,settled:true};
+      draft.reduce(key,result.houseFee);draft.routeFee(result.houseFee,'arenaHouse');draft.put(key,'ARENA_ESCROW',0,settled);return {matchId:outcome.matchId,settled:true};
     });
   }
   pendingArenaSpawnCleanup():ReadonlyArray<{matchId:string;accountId:string}> {

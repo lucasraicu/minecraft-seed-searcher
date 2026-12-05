@@ -101,3 +101,31 @@ test('repricing updates both the current lot and future exact restock bundles an
  f.buffer(16);assert.equal(f.engine.buyLot('buyer',f.template.currentLotId).ok,true);assert.equal(f.restock.refill(f.template.id,1003),true);
  const latest=f.restock.templates()[0];assert.equal(f.engine.getLedger().lots.get(latest.currentLotId)!.priceCoins,55);
 });
+
+test('a completed sale still triggers exactly one refill after announcement, audit pruning and restart',()=>{
+ const f=fixture();f.buffer(32);
+ const sale=f.engine.buyLot('buyer',f.template.currentLotId);assert.equal(sale.ok,true);
+ assert.equal(f.engine.claimNextSaleAnnouncement().ok,true);
+ for(let n=0;n<=f.engine.getConfig().maxAuditLogEntries;n++){
+  assert.equal(f.engine.renameStall('seller','stall','Busy shop '+n).ok,true);
+ }
+ assert.equal(f.engine.getLedger().operations.some(op=>op.type==='BUY'),false);
+ const cold=new EconomyEngine(f.storage,f.escrow,f.inventory,{storageBackend:'cow'});assert.equal(cold.initialize().ok,true);
+ const restock=new AutomaticRestock(new FinancialGateway(cold),f.custody);
+ assert.equal(restock.refill(f.template.id,5000),true);
+ assert.equal(restock.refill(f.template.id,5001),false);
+ assert.equal(restock.buffers()[0].count,16);
+});
+
+test('deleting a template preserves the active listing and its exact returnable buffer across restart',()=>{
+ const f=fixture(false);f.buffer(1,1,true);const t=f.restock.templates()[0];
+ assert.throws(()=>f.restock.deleteTemplate('buyer',t.id,t.revision,1,2001),/changed/);
+ f.restock.deleteTemplate('seller',t.id,t.revision,1,2002);
+ f.restock.deleteTemplate('seller',t.id,t.revision,1,2002);
+ const cold=new EconomyEngine(f.storage,f.escrow,f.inventory,{storageBackend:'cow'});assert.equal(cold.initialize().ok,true);
+ const service=new AutomaticRestock(new FinancialGateway(cold),f.custody);
+ assert.equal(service.templates().length,0);assert.equal(cold.getLedger().lots.get(t.currentLotId)?.status,'ACTIVE');
+ const buffer=service.buffers()[0];assert.equal(buffer.status,'STORED');assert.equal(buffer.count,1);
+ assert.equal(service.refill(t.id,2003),false);service.returnBuffer('seller',buffer.key,1,2004);
+ assert.equal(service.buffers()[0].status,'CONSUMED');
+});

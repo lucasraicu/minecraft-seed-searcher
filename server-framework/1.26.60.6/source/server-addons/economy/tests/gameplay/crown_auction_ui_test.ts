@@ -18,10 +18,10 @@ async function fixture(run: (f: any) => Promise<void>) {
     bid: (request: any) => { bids.push(request); return { ok: true, message: 'Bid saved' }; },
     claim: (request: any) => { claims.push(request); return { ok: true, message: 'Reward delivered' }; } };
   const originals = [ActionFormData.prototype.show, ModalFormData.prototype.show, MessageFormData.prototype.show];
-  const f: any = { messages, bids, claims, forms, state, player, port, actions: [0, 3],
+  const f: any = { messages, bids, claims, forms, state, player, port, actions: [0, 4],
     confirm: () => {}, setAccess: (v: boolean) => { access = v; }, setIdentity: (v: string) => { identity = v; },
     setTime: (v: number) => { time = epoch + v; } };
-  ActionFormData.prototype.show = async function () { forms.push(this); return { canceled: false, selection: f.actions.shift() ?? 3 } as any; };
+  ActionFormData.prototype.show = async function () { forms.push(this); return { canceled: false, selection: f.actions.shift() ?? 4 } as any; };
   ModalFormData.prototype.show = async () => ({ canceled: false, formValues: [f.amount ?? '30'] } as any);
   MessageFormData.prototype.show = async function () { forms.push(this); f.confirm(); return { canceled: false, selection: f.cancel ? 1 : 0 } as any; };
   try { await run(f); }
@@ -50,14 +50,19 @@ test('cancel and invalid whole-coin amounts do not create a bid', async () => {
 });
 test('activation failure explains the missing teller/card step before showing a menu', async () => {
   await fixture(async f => { f.state.activated = false; await openCrownAuctionMenu(f.player, f.port);
-    assert.equal(f.forms.length, 0); assert.ok(f.messages[0].includes('activate your bank card')); });
+    assert.equal(f.forms.length, 0); assert.ok(f.messages[0].includes('activate your server card')); });
 });
-test('calendar has focusable pagination and exact bundle details without a payment call', async () => {
-  await fixture(async f => {
-    f.actions = [1, 7, 4, 0, 8, 3]; // Calendar page2, day11, detail back, exit calendar, close.
-    await openCrownAuctionMenu(f.player, f.port);
-    assert.ok(f.forms.some((form: any) => JSON.stringify(form).includes('One physical bundle containing')));
-    assert.equal(f.bids.length, 0);
+test('future lots require a daily peek confirmation and a cancelled payment reveals nothing', async () => {
+  for (const cancel of [true, false]) await fixture(async f => {
+    f.state.peek = {auctionId:'auction1',unlocked:false};
+    let paid = 0;
+    f.port.peek = (account:string, id:string) => {assert.equal(account,'alice');assert.equal(id,'auction1');paid++;return [2,3,4];};
+    f.actions = cancel ? [1,4] : [1,0,4];
+    f.cancel = cancel;
+    await openCrownAuctionMenu(f.player,f.port);
+    assert.equal(paid,cancel ? 0 : 1);
+    assert.equal(f.forms.some((form:any)=>form.titleText==='Upcoming Crown lots'),!cancel);
+    assert.ok(!f.forms.some((form:any)=>JSON.stringify(form).includes('Lots & calendar')));
   });
 });
 test('a claim confirmation submits its saved ID and revision without charging again', async () => {
@@ -92,9 +97,9 @@ test('thrown adapter failure releases the menu session for a later visit', async
 });
 test('public auction menu shows only the authenticated owners reward status and never collects remotely', async () => {
   await fixture(async f => {
-    f.actions = [2, 0, 0, 3, 3];
+    f.actions = [2, 0, 0, 1, 4];
     await openCrownAuctionMenu(f.player, f.port);
-    assert.ok(f.forms.some((form: any) => JSON.stringify(form).includes('Ready to collect at a teller')));
+    assert.ok(f.forms.some((form: any) => JSON.stringify(form).includes('Ready to collect at the auction host')));
     assert.equal(f.claims.length, 0);
   });
 });
@@ -124,7 +129,7 @@ test('auction respects other bank menus and nested teller claims preserve the ca
 test('ranked bidder navigation shows recorded accepted evidence without submitting a financial action',async()=>{
  await fixture(async f=>{
   f.state.auction.bidders=[{kind:'CROWN_BIDDER',auctionId:'auction1',accountId:'alice',displayName:'Offline Alice',highest:20,acceptedCount:2,recent:[{amount:10,at:Date.UTC(2026,9,26),revision:2},{amount:20,at:Date.UTC(2026,9,26)+1,revision:3}]}];
-  f.actions=[4,0,0,3,3];await openCrownAuctionMenu(f.player,f.port);
+  f.actions=[3,0,0,1,4];await openCrownAuctionMenu(f.player,f.port);
   assert.equal(f.bids.length,0);assert.equal(f.claims.length,0);assert(f.forms.some((form:any)=>form.buttons?.some((b:any)=>b.text.includes('Offline Alice')&&b.text.includes('20 coins'))));assert(f.forms.some((form:any)=>form.bodyText?.includes('2 recorded accepted bids')));
  });
 });

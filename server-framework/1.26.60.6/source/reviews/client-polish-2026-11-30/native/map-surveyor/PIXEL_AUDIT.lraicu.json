@@ -1,0 +1,16 @@
+{
+  "mapId": "-8589934590",
+  "changedTargetPixels": 16,
+  "unchangedControlPixels": 32,
+  "nativeFramedMapRecordUpdated": true,
+  "clientPixelsObserved": false,
+  "productionScheduleQualified": false,
+  "baseline": {
+    "result": "RESULT_map_surveyor_baseline_lraicu_109.json",
+    "sha256": "56a0b80a4cf9cec6df6668968cfe8e426ea36fc9354cd109dfd7811e8b942ea1"
+  },
+  "refresh": {
+    "result": "RESULT_map_surveyor_refresh_lraicu_110.json",
+    "sha256": "39dee752025db42903e91e617cbc6a4b23b4bbe82cafd43a2e5597fc7f813afa"
+  }
+}

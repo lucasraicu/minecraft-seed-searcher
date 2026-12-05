@@ -1,10 +1,12 @@
+import {recordWeeklyFee,type CollectedSource} from './weekly_fees.js';
 import { checkedCoins,checkedCoinSum,validatePublicHold,type MonetaryState,type PublicHoldRecord } from './financial_state.js';
 import { utcEpochToChicagoCivil,dayOfWeek } from './lottery_schedule.js';
 export const TREASURY_HOLD_ID='royal:free';
 /** Latest approved policy: future overflow replenishes Treasury, never burns.
  * Already burned amounts are historical backing and remain untouched. */
-export function routeCollectedFee(state:{monetary:MonetaryState;publicHolds:Map<string,PublicHoldRecord>},coins:number,commitTimestamp:number):void {
+export function routeCollectedFee(state:{monetary:MonetaryState;publicHolds:Map<string,PublicHoldRecord>},coins:number,commitTimestamp:number,source:CollectedSource):void {
   checkedCoins(coins,'collected fee');const date=utcEpochToChicagoCivil(commitTimestamp);
+  recordWeeklyFee(state.publicHolds,coins,commitTimestamp,source);
   const daily=dayOfWeek(date.year,date.month,date.day)===6?0:Math.min(coins,100-state.monetary.lotteryPotCoins);
   state.monetary.lotteryPotCoins+=daily;
   const treasury=coins-daily;if(!treasury)return;

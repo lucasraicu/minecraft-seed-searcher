@@ -1,5 +1,5 @@
 // source/server-addons/economy/src/gameplay/civic_board_labels.ts
-import { world as world16, system as system12, TextPrimitive } from "@minecraft/server";
+import { world as world17, system as system16, TextPrimitive } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/civic_zones.ts
 import { world, system, ScriptEventSource } from "@minecraft/server";
@@ -90,6 +90,9 @@ function civicFixture(block) {
   }
   return void 0;
 }
+
+// source/server-addons/economy/src/gameplay/place_hunting_cache.ts
+import { system as system2, world as world2 } from "@minecraft/server";
 
 // source/server-addons/economy/src/core/lottery_schedule.ts
 var LOTTERY_MIN_SUPPORTED_YEAR = 2020;
@@ -373,114 +376,24 @@ function competitionWeek(now2) {
   return { weekKey, startAt, cutoffAt, nextStartAt, open: now2 >= startAt && now2 < cutoffAt };
 }
 
-// source/server-addons/economy/src/gameplay/bounty_presentation.ts
-function bountyTime(epoch) {
-  const date = utcEpochToChicagoCivil(epoch);
-  return `${date.dateKey} ${String(date.hour).padStart(2, "0")}:${String(date.minute).padStart(2, "0")} Chicago`;
-}
-function bountyRow(bounty, now2, wanted, mode) {
-  const deadlines = [...bounty.civic > 0 ? [bounty.civicExpiry] : [], ...bounty.contributions.map((row) => row.expires)], active2 = deadlines.filter((expiry) => expiry > now2), reward = (bounty.civicExpiry > now2 ? bounty.civic : 0) + bounty.contributions.filter((row) => row.expires > now2).reduce((sum, row) => sum + row.amount, 0);
-  const paused = mode === 2 ? eveningWindow(now2).huntPaused : isBountyGracePeriod(now2);
-  return `${reward} coins \xB7 ${!wanted ? "Resolving" : paused ? "Hunting paused" : "Active"}
-${active2.length ? `Next expiry: ${bountyTime(Math.min(...active2))}` : "Settlement pending"}`;
-}
+// source/server-addons/economy/src/core/teams.ts
+var DAY = 864e5;
+var RESPONSE_WINDOW = 7 * DAY;
+var OWNER_ABSENCE = 14 * DAY;
 
-// source/server-addons/economy/src/gameplay/crown_auction_ui.ts
-import { ActionFormData, MessageFormData, ModalFormData } from "@minecraft/server-ui";
+// source/server-addons/economy/src/core/weekly_cache.ts
+var HUNTING_CACHE_ITEMS = Object.freeze([
+  ...Array.from({ length: 4 }, () => ({ typeId: "minecraft:arrow", amount: 64 })),
+  ...Array.from({ length: 2 }, () => ({ typeId: "minecraft:cooked_beef", amount: 64 })),
+  ...Array.from({ length: 4 }, () => ({ typeId: "minecraft:shield", amount: 1 })),
+  ...Array.from({ length: 4 }, () => ({ typeId: "minecraft:potion", amount: 1, potion: "Swiftness" })),
+  ...Array.from({ length: 4 }, () => ({ typeId: "minecraft:potion", amount: 1, potion: "FireResistance" })),
+  { typeId: "minecraft:web", amount: 16 }
+].map((item2) => Object.freeze(item2)));
+var HUNTING_CACHE_CATALOG = JSON.stringify({ version: 1, source: "SERVER_WEEKLY_PRIZE", items: HUNTING_CACHE_ITEMS, potionDurationTicks: 3600 });
 
-// source/server-addons/economy/src/core/auction_calendar.ts
-var item = (id, amount = 1, enchantments) => ({ typeId: `minecraft:${id}`, amount, ...enchantments ? { enchantments } : {} });
-var CROWN_LOTS = Object.freeze([
-  { day: 1, name: "Diamond Pickaxe", delivery: "ITEMS", items: [item("diamond_pickaxe", 1, { efficiency: 4, unbreaking: 3 })] },
-  { day: 2, name: "Master Angler\u2019s Rod", delivery: "ITEMS", items: [item("fishing_rod", 1, { luck_of_the_sea: 3, lure: 3, unbreaking: 3, mending: 1 })] },
-  { day: 3, name: "The Equestrian Pack", delivery: "ITEMS", items: [item("diamond_horse_armor"), item("saddle")] },
-  { day: 4, name: "Private Vault", delivery: "ITEMS", items: [item("ender_chest", 2)] },
-  { day: 5, name: "Sniper Bow", delivery: "ITEMS", items: [item("bow", 1, { power: 4, flame: 1, infinity: 1, unbreaking: 3 })] },
-  { day: 6, name: "Enchanting Bundle", delivery: "BUNDLE", items: [item("bookshelf", 15), item("enchanting_table"), item("lapis_lazuli", 48)] },
-  { day: 7, name: "Netherite Ingot", delivery: "ITEMS", items: [item("netherite_ingot")] },
-  { day: 8, name: "Gold Reserve", delivery: "ITEMS", items: [item("gold_block", 8)] },
-  { day: 9, name: "Fortune III Book", delivery: "ITEMS", items: [item("enchanted_book", 1, { fortune: 3 })] },
-  { day: 10, name: "Feather Falling Boots", delivery: "ITEMS", items: [item("diamond_boots", 1, { feather_falling: 4, unbreaking: 3 })] },
-  { day: 11, name: "Alchemist\u2019s Bundle", delivery: "BUNDLE", items: [item("brewing_stand"), item("blaze_powder", 8), item("nether_wart", 8), item("fermented_spider_eye", 8), item("gunpowder", 8), item("glass_bottle", 16)] },
-  { day: 12, name: "Ender Cache", delivery: "ITEMS", items: [item("ender_pearl", 16), item("ender_pearl", 16)] },
-  { day: 13, name: "Totem of Undying", delivery: "ITEMS", items: [item("totem_of_undying")] },
-  { day: 14, name: "Curing Pack", delivery: "ITEMS", items: [item("golden_apple", 2), { typeId: "minecraft:splash_potion", amount: 1, potion: "weakness" }, { typeId: "minecraft:splash_potion", amount: 1, potion: "weakness" }] },
-  { day: 15, name: "Automation Bundle", delivery: "BUNDLE", items: [item("hopper", 8), item("observer", 8), item("sticky_piston", 8), item("repeater", 8), item("comparator", 8), item("redstone_block", 8)] },
-  { day: 16, name: "Silk Touch Book", delivery: "ITEMS", items: [item("enchanted_book", 1, { silk_touch: 1 })] },
-  { day: 17, name: "Tidal Striker", delivery: "ITEMS", items: [item("trident", 1, { impaling: 4, loyalty: 3, unbreaking: 3 })] },
-  { day: 18, name: "Loyal Guardian Pack", delivery: "ITEMS", items: [item("wolf_armor"), item("armadillo_scute", 32)] },
-  { day: 19, name: "Mending Book", delivery: "ITEMS", items: [item("enchanted_book", 1, { mending: 1 })] },
-  { day: 20, name: "Nether Highway", delivery: "ITEMS", items: [item("blue_ice", 64)] },
-  { day: 21, name: "Deep Diver\u2019s Helmet", delivery: "ITEMS", items: [item("diamond_helmet", 1, { respiration: 3, aqua_affinity: 1, unbreaking: 3 })] },
-  { day: 22, name: "Experience Reserve", delivery: "ITEMS", items: [item("experience_bottle", 64)] },
-  { day: 23, name: "Enchanted Golden Apple", delivery: "ITEMS", items: [item("enchanted_golden_apple")] },
-  { day: 24, name: "Champion\u2019s Blade", delivery: "ITEMS", items: [item("diamond_sword", 1, { sharpness: 5, looting: 3, unbreaking: 3, mending: 1 })] }
-]);
-function crownAuctionWindow(firstDate, day, timingPolicyVersion = 2) {
-  if (!Number.isInteger(day) || day < 1 || day > 24) throw new Error("Auction day outside 24-day calendar");
-  if (timingPolicyVersion !== 2 && timingPolicyVersion !== 3) throw Error("Unknown Crown auction timing policy");
-  const date = parseDateKey(shiftDateKey(firstDate, day - 1));
-  return {
-    startEpochMs: chicagoCivilToUtcEpoch(date.year, date.month, date.day, 0, 0).epochMs,
-    endEpochMs: chicagoCivilToUtcEpoch(date.year, date.month, date.day, timingPolicyVersion === 3 ? 22 : 21, timingPolicyVersion === 3 ? 0 : 30).epochMs,
-    settlementEpochMs: chicagoCivilToUtcEpoch(date.year, date.month, date.day, 22, 0).epochMs
-  };
-}
-function crownDayAt(firstDate, now2) {
-  const key2 = utcEpochToChicagoCivil(now2).dateKey;
-  for (let day = 1; day <= 24; day++) if (shiftDateKey(firstDate, day - 1) === key2) return day;
-  return null;
-}
-function crownMinimumBid(current2) {
-  if (!Number.isSafeInteger(current2) || current2 < 0) throw new Error("Invalid current auction bid");
-  const result = current2 === 0 ? 10 : current2 + Math.max(2, Math.ceil(current2 / 20));
-  if (!Number.isSafeInteger(result)) throw new Error("Auction bid overflow");
-  return result;
-}
-function validateAuctionCalendar(value) {
-  if (!value || typeof value !== "object") throw new Error("Invalid auction calendar");
-  const c = value;
-  if (typeof c.calendarId !== "string" || !/^[a-zA-Z0-9_-]{1,64}$/.test(c.calendarId) || typeof c.configuredBy !== "string" || !c.configuredBy || !Number.isSafeInteger(c.configuredAt) || c.configuredAt < 0) throw new Error("Invalid auction calendar identity");
-  parseDateKey(c.firstChicagoDate);
-  crownAuctionWindow(c.firstChicagoDate, 24);
-  return { ...c };
-}
-function validateCrownRecord(value) {
-  if (!value || typeof value !== "object") throw new Error("Invalid crown record");
-  const r = value;
-  if (typeof r.id !== "string" || !r.id || !Number.isSafeInteger(r.day) || r.day < 1 || r.day > 24) throw new Error("Invalid crown record identity");
-  if (r.recordType === "AUCTION") {
-    const a = value;
-    for (const n of [a.startEpochMs, a.scheduledEndEpochMs, a.endEpochMs, a.extensionsCount, a.revision, a.currentBid]) if (!Number.isSafeInteger(n) || n < 0) throw new Error("Invalid auction integer");
-    if (a.startEpochMs >= a.scheduledEndEpochMs || a.endEpochMs < a.scheduledEndEpochMs || a.endEpochMs > a.scheduledEndEpochMs + 9e5 || a.extensionsCount > 5 || a.endEpochMs !== a.scheduledEndEpochMs + a.extensionsCount * 18e4 || !["OPEN", "SETTLED", "NO_BIDS"].includes(a.status) || typeof a.calendarId !== "string" || !a.calendarId || a.currentBid === 0 !== (a.highBidderAccountId === null) || a.highBidderAccountId !== null && (typeof a.highBidderAccountId !== "string" || !a.highBidderAccountId)) throw new Error("Invalid auction state");
-    if (a.status !== "OPEN" && (!Number.isSafeInteger(a.settledAt) || a.settledAt < a.endEpochMs)) throw new Error("Invalid auction settlement time");
-    if (a.timingPolicyVersion !== void 0) {
-      const date = utcEpochToChicagoCivil(a.startEpochMs);
-      if (![2, 3].includes(a.timingPolicyVersion) || a.extensionsCount !== 0 || a.endEpochMs !== a.scheduledEndEpochMs || a.endEpochMs !== chicagoCivilToUtcEpoch(date.year, date.month, date.day, a.timingPolicyVersion === 3 ? 22 : 21, a.timingPolicyVersion === 3 ? 0 : 30).epochMs || a.settlementEpochMs !== chicagoCivilToUtcEpoch(date.year, date.month, date.day, 22, 0).epochMs || a.status !== "OPEN" && a.settledAt < a.settlementEpochMs) throw new Error("Invalid hard-close auction timing");
-    }
-    return { ...a };
-  }
-  if (r.recordType === "AUCTION_CLAIM") {
-    const c = value;
-    if (typeof c.auctionId !== "string" || !c.auctionId || typeof c.winnerAccountId !== "string" || !c.winnerAccountId || !Number.isSafeInteger(c.winningBidAmount) || c.winningBidAmount < 10 || !Number.isSafeInteger(c.settledAt) || c.settledAt < 0 || !["PENDING", "DELIVERY_INTENT", "CLAIMED", "BLOCKED"].includes(c.status)) throw new Error("Invalid auction claim");
-    if (c.status !== "PENDING" && (typeof c.operationId !== "string" || !c.operationId)) throw new Error("Auction claim missing operation evidence");
-    if (c.catalogVersion !== void 0 && (c.catalogVersion !== 1 || typeof c.rewardSpec !== "string" || c.rewardSpec.length > 5e3)) throw new Error("Invalid claim catalog binding");
-    if (c.status === "CLAIMED" && (!Number.isSafeInteger(c.claimedAt) || c.claimedAt < c.settledAt)) throw new Error("Invalid auction claim time");
-    return { ...c };
-  }
-  throw new Error("Unknown Crown record type");
-}
-
-// source/server-addons/economy/src/gameplay/item_icons.generated.ts
-var ITEM_DIRECT = new Set("acacia_chest_boat acacia_hanging_sign amethyst_shard angler_pottery_sherd apple archer_pottery_sherd armadillo_scute armor_stand arms_up_pottery_sherd arrow bamboo bamboo_chest_raft bamboo_door bamboo_hanging_sign bamboo_raft bamboo_sign beetroot beetroot_soup birch_chest_boat birch_hanging_sign black_cushion blade_pottery_sherd blaze_powder blaze_rod blue_cushion blue_egg bolt_armor_trim_smithing_template bone bordure_indented_banner_pattern bowl bread breeze_rod brewer_pottery_sherd brewing_stand brick brown_cushion brown_egg brush bundle burn_pottery_sherd bush cake campfire carrot carrot_on_a_stick cauldron chainmail_boots chainmail_chestplate chainmail_helmet chainmail_leggings charcoal cherry_boat cherry_chest_boat cherry_door cherry_hanging_sign cherry_sign chorus_fruit clay_ball coal coast_armor_trim_smithing_template comparator cookie copper_axe copper_boots copper_chain copper_chestplate copper_door copper_helmet copper_hoe copper_horse_armor copper_ingot copper_lantern copper_leggings copper_nugget copper_pickaxe copper_shovel copper_sword creeper_banner_pattern crimson_door crimson_hanging_sign cyan_cushion danger_pottery_sherd dark_oak_chest_boat dark_oak_hanging_sign diamond diamond_axe diamond_boots diamond_chestplate diamond_helmet diamond_hoe diamond_horse_armor diamond_leggings diamond_pickaxe diamond_shovel diamond_sword disc_fragment_5 dried_kelp dune_armor_trim_smithing_template echo_shard egg elytra emerald end_crystal ender_eye ender_pearl experience_bottle explorer_pottery_sherd exposed_copper_chain exposed_copper_door exposed_copper_lantern eye_armor_trim_smithing_template feather field_masoned_banner_pattern firefly_bush flint flint_and_steel flow_armor_trim_smithing_template flow_banner_pattern flow_pottery_sherd flower_banner_pattern flower_pot friend_pottery_sherd ghast_tear globe_banner_pattern glow_berries glowstone_dust goat_horn gold_ingot gold_nugget gray_cushion green_cushion gunpowder guster_banner_pattern guster_pottery_sherd hanging_roots heart_pottery_sherd heartbreak_pottery_sherd honey_bottle honeycomb hopper host_armor_trim_smithing_template howl_pottery_sherd iron_axe iron_boots iron_chestplate iron_helmet iron_hoe iron_horse_armor iron_ingot iron_leggings iron_nugget iron_pickaxe iron_shovel iron_sword jungle_chest_boat jungle_hanging_sign kelp lantern lead leaf_litter leather leather_boots leather_chestplate leather_helmet leather_horse_armor leather_leggings lever light_block_0 light_block_1 light_block_10 light_block_11 light_block_12 light_block_13 light_block_14 light_block_15 light_block_2 light_block_3 light_block_4 light_block_5 light_block_6 light_block_7 light_block_8 light_block_9 light_blue_cushion light_gray_cushion lime_cushion mace magenta_cushion magma_cream mangrove_boat mangrove_chest_boat mangrove_door mangrove_hanging_sign mangrove_propagule mangrove_sign miner_pottery_sherd mojang_banner_pattern mourner_pottery_sherd mushroom_stew music_disc_bounce music_disc_creator music_disc_creator_music_box music_disc_lava_chicken music_disc_precipice music_disc_relic music_disc_tears name_tag nether_sprouts nether_star nether_wart netherbrick netherite_axe netherite_boots netherite_chestplate netherite_helmet netherite_hoe netherite_horse_armor netherite_ingot netherite_leggings netherite_pickaxe netherite_scrap netherite_shovel netherite_sword netherite_upgrade_smithing_template oak_chest_boat oak_hanging_sign ominous_bottle ominous_trial_key orange_cushion oxidized_copper_chain oxidized_copper_door oxidized_copper_lantern painting pale_oak_boat pale_oak_chest_boat pale_oak_door pale_oak_hanging_sign pale_oak_sign paper phantom_membrane piglin_banner_pattern pink_cushion pink_petals pitcher_pod plenty_pottery_sherd poplar_boat poplar_chest_boat poplar_door poplar_hanging_sign poplar_sign potato prismarine_crystals prismarine_shard prize_pottery_sherd pumpkin_pie purple_cushion quartz rabbit_foot rabbit_hide rabbit_stew raiser_armor_trim_smithing_template raw_copper raw_gold raw_iron red_cushion repeater resin_brick resin_clump rib_armor_trim_smithing_template rotten_flesh saddle scrape_pottery_sherd sea_pickle sentry_armor_trim_smithing_template shaper_armor_trim_smithing_template sheaf_pottery_sherd shears shelter_pottery_sherd shulker_shell silence_armor_trim_smithing_template skull_banner_pattern skull_pottery_sherd sniffer_egg snort_pottery_sherd snout_armor_trim_smithing_template snowball soul_campfire soul_lantern spider_eye spire_armor_trim_smithing_template spruce_chest_boat spruce_hanging_sign spyglass stick stone_axe stone_hoe stone_pickaxe stone_shovel stone_sword straw_bed string sugar suspicious_stew sweet_berries tide_armor_trim_smithing_template torchflower_seeds trial_key trident turtle_egg turtle_helmet vex_armor_trim_smithing_template ward_armor_trim_smithing_template warped_door warped_fungus_on_a_stick warped_hanging_sign wayfinder_armor_trim_smithing_template weathered_copper_chain weathered_copper_door weathered_copper_lantern wheat white_cushion wild_armor_trim_smithing_template wildflowers wind_charge wolf_armor yellow_cushion".split(" "));
-var BLOCK_DIRECT = new Set("acacia_shelf acacia_trapdoor amethyst_block amethyst_cluster azalea_leaves bamboo_block bamboo_fence bamboo_fence_gate bamboo_mosaic bamboo_planks bamboo_shelf bamboo_trapdoor barrier bedrock birch_shelf birch_trapdoor blackstone blue_ice bookshelf budding_amethyst cactus_flower calcite cherry_leaves cherry_planks cherry_sapling cherry_shelf cherry_trapdoor chiseled_cinnabar chiseled_copper chiseled_nether_bricks chiseled_polished_blackstone chiseled_resin_bricks chiseled_sulfur chiseled_tuff chiseled_tuff_bricks chorus_flower chorus_plant cinnabar cinnabar_bricks clay coal_block coal_ore coarse_dirt cobblestone copper_bars copper_block copper_bulb copper_grate copper_ore copper_torch copper_trapdoor cracked_nether_bricks cracked_polished_blackstone_bricks crimson_fungus crimson_roots crimson_shelf crying_obsidian cut_copper dark_oak_shelf dark_oak_trapdoor deadbush diamond_block diamond_ore dirt dirt_with_roots dragon_egg dripstone_block emerald_block emerald_ore end_bricks end_rod end_stone exposed_chiseled_copper exposed_copper exposed_copper_bars exposed_copper_bulb exposed_copper_grate exposed_copper_trapdoor exposed_cut_copper exposed_lightning_rod gilded_blackstone glass glow_lichen glowstone gold_block gold_ore golden_dandelion gravel hardened_clay heavy_core ice iron_bars iron_block iron_ore iron_trapdoor jungle_shelf jungle_trapdoor ladder lapis_block lapis_ore large_amethyst_bud lightning_rod magma mangrove_planks mangrove_shelf mangrove_trapdoor medium_amethyst_bud mob_spawner moss_block mud mud_bricks nether_brick nether_gold_ore nether_wart_block netherite_block netherrack noteblock oak_shelf obsidian orange_poplar_leaves oxidized_chiseled_copper oxidized_copper oxidized_copper_bars oxidized_copper_bulb oxidized_copper_grate oxidized_copper_trapdoor oxidized_cut_copper oxidized_lightning_rod packed_mud pale_moss_block pale_oak_leaves pale_oak_planks pale_oak_sapling pale_oak_shelf pale_oak_trapdoor polished_blackstone polished_blackstone_bricks polished_cinnabar polished_sulfur polished_tuff poplar_planks poplar_sapling poplar_shelf poplar_trapdoor potent_sulfur prismarine_bricks purpur_block purpur_pillar quartz_bricks quartz_ore raw_copper_block raw_gold_block raw_iron_block red_nether_brick red_poplar_leaves red_sand red_shrub redstone_block redstone_ore resin_block resin_bricks sand sculk sculk_vein sea_lantern short_dry_grass shroomlight slime small_amethyst_bud smooth_basalt snow soul_sand soul_soil soul_torch sponge spruce_shelf spruce_trapdoor stone stripped_acacia_log stripped_bamboo_block stripped_birch_log stripped_dark_oak_log stripped_jungle_log stripped_oak_log stripped_spruce_log structure_block structure_void sulfur sulfur_bricks tall_dry_grass tinted_glass torchflower trapdoor tuff tuff_bricks warped_fungus warped_roots warped_shelf warped_wart_block weathered_chiseled_copper weathered_copper weathered_copper_bars weathered_copper_bulb weathered_copper_grate weathered_copper_trapdoor weathered_cut_copper weathered_lightning_rod web yellow_poplar_leaves".split(" "));
-
-// source/server-addons/economy/src/runtime/owned_combat_effects.ts
-import { system as system2 } from "@minecraft/server";
-var BOOT = `combat_${Date.now()}_${Math.random().toString(36).slice(2)}`;
-
-// source/server-addons/economy/src/runtime/combat_trophies.ts
-import { ItemStack, EquipmentSlot } from "@minecraft/server";
+// source/server-addons/economy/src/runtime/weekly_cache.ts
+import { ItemStack, Potions } from "@minecraft/server";
 
 // source/server-addons/economy/src/core/market_listing.ts
 var MAX_PACK_COMPONENTS = 6;
@@ -549,14 +462,14 @@ function quoteListing(lot, copies, catalog) {
   if (lot.status !== "ACTIVE") throw Error("This listing is no longer available");
   const listing = normalizeListing(lot, catalog);
   if (listing.stock.length < copies) throw Error("Not enough complete listing copies remain");
-  const priceCoins = total(lot.priceCoins, copies, listing.offers), baseCoins = lot.priceCoins * copies;
+  const priceCoins = lot.priceCoins * copies;
   return {
     lotId: lot.lotId,
     revision: lot.revision,
     copies,
     priceCoins,
-    baseCoins,
-    savingCoins: baseCoins - priceCoins,
+    baseCoins: priceCoins,
+    savingCoins: 0,
     components: listing.components.map((c) => ({ quantity: c.quantity * copies, identity: c.identity, preview: { ...clone(c.preview), amount: c.quantity * copies } })),
     stock: clone(listing.stock.slice(0, copies))
   };
@@ -567,7 +480,7 @@ var clone2 = (value) => JSON.parse(JSON.stringify(value));
 function validateRecoveryCargo(cargo) {
   if (!cargo || cargo.version !== 1) throw Error("Unsupported composite recovery");
   validateListingCatalog({ version: 1, name: cargo.name, components: cargo.components, stock: [], offers: [] }, 1);
-  if (!Array.isArray(cargo.pieces) || cargo.pieces.length < 1 || cargo.pieces.length > 96) throw Error("Composite recovery requires one to96actual stock pieces");
+  if (!Array.isArray(cargo.pieces) || cargo.pieces.length < 1 || cargo.pieces.length > 96) throw Error("Composite recovery requires one to 96 actual stock pieces");
   const keys = /* @__PURE__ */ new Set();
   for (const piece of cargo.pieces) {
     if (!piece || typeof piece.copyId !== "string" || !piece.copyId || piece.copyId.length > 128 || !Number.isSafeInteger(piece.component) || piece.component < 0 || piece.component >= cargo.components.length || typeof piece.escrowSlotKey !== "string" || !piece.escrowSlotKey.startsWith("esc_") || piece.escrowSlotKey.length > 256 || keys.has(piece.escrowSlotKey)) throw Error("Composite recovery custody identity changed");
@@ -4816,6 +4729,7 @@ function validateMonetaryState(value) {
   return result;
 }
 var HOLD_KINDS = ["ROYAL_TREASURY", "ARENA_ESCROW", "BOUNTY_ESCROW", "MEGA_LOTTERY", "AUCTION_ESCROW", "PROTECTED_REFUND", "SALE_ESCROW", "SERVICE_STATE"];
+var MAX_HOLD_PAYLOAD_BYTES = 2e4;
 function jsonBytes(text) {
   let bytes = 0;
   for (const char of text) {
@@ -4835,7 +4749,7 @@ function validatePublicHold(value) {
   if (r.operationId !== void 0 && (typeof r.operationId !== "string" || !r.operationId)) throw new Error("Invalid hold operation binding");
   if (r.kind === "SERVICE_STATE" && r.coins !== 0) throw new Error("Service metadata cannot hide currency");
   if (r.payload !== void 0) {
-    if (typeof r.payload !== "string" || jsonBytes(r.payload) > 2e4) throw new Error("Public hold payload exceeds limit");
+    if (typeof r.payload !== "string" || jsonBytes(r.payload) > MAX_HOLD_PAYLOAD_BYTES) throw new Error("Public hold payload exceeds limit");
     const p = JSON.parse(r.payload);
     if (!p || typeof p !== "object" || Array.isArray(p) || Object.keys(p).sort().join(",") !== "data,version" || p.version !== 1 || !p.data || typeof p.data !== "object") throw new Error("Invalid public hold payload");
   }
@@ -4850,6 +4764,89 @@ function validatePublicHold(value) {
     createdAt: r.createdAt,
     ...r.payload !== void 0 ? { payload: r.payload } : {}
   };
+}
+
+// source/server-addons/economy/src/core/auction_calendar.ts
+var item = (id, amount = 1, enchantments) => ({ typeId: `minecraft:${id}`, amount, ...enchantments ? { enchantments } : {} });
+var CROWN_LOTS = Object.freeze([
+  { day: 1, name: "Diamond Pickaxe", delivery: "ITEMS", items: [item("diamond_pickaxe", 1, { efficiency: 4, unbreaking: 3 })] },
+  { day: 2, name: "Master Angler\u2019s Rod", delivery: "ITEMS", items: [item("fishing_rod", 1, { luck_of_the_sea: 3, lure: 3, unbreaking: 3, mending: 1 })] },
+  { day: 3, name: "The Equestrian Pack", delivery: "ITEMS", items: [item("diamond_horse_armor"), item("saddle")] },
+  { day: 4, name: "Private Vault", delivery: "ITEMS", items: [item("ender_chest", 2)] },
+  { day: 5, name: "Sniper Bow", delivery: "ITEMS", items: [item("bow", 1, { power: 4, flame: 1, infinity: 1, unbreaking: 3 })] },
+  { day: 6, name: "Enchanting Bundle", delivery: "BUNDLE", items: [item("bookshelf", 15), item("enchanting_table"), item("lapis_lazuli", 48)] },
+  { day: 7, name: "Netherite Ingot", delivery: "ITEMS", items: [item("netherite_ingot")] },
+  { day: 8, name: "Gold Reserve", delivery: "ITEMS", items: [item("gold_block", 8)] },
+  { day: 9, name: "Fortune III Book", delivery: "ITEMS", items: [item("enchanted_book", 1, { fortune: 3 })] },
+  { day: 10, name: "Feather Falling Boots", delivery: "ITEMS", items: [item("diamond_boots", 1, { feather_falling: 4, unbreaking: 3 })] },
+  { day: 11, name: "Alchemist\u2019s Bundle", delivery: "BUNDLE", items: [item("brewing_stand"), item("blaze_powder", 8), item("nether_wart", 8), item("fermented_spider_eye", 8), item("gunpowder", 8), item("glass_bottle", 16)] },
+  { day: 12, name: "Ender Cache", delivery: "ITEMS", items: [item("ender_pearl", 16), item("ender_pearl", 16)] },
+  { day: 13, name: "Totem of Undying", delivery: "ITEMS", items: [item("totem_of_undying")] },
+  { day: 14, name: "Curing Pack", delivery: "ITEMS", items: [item("golden_apple", 2), { typeId: "minecraft:splash_potion", amount: 1, potion: "weakness" }, { typeId: "minecraft:splash_potion", amount: 1, potion: "weakness" }] },
+  { day: 15, name: "Automation Bundle", delivery: "BUNDLE", items: [item("hopper", 8), item("observer", 8), item("sticky_piston", 8), item("repeater", 8), item("comparator", 8), item("redstone_block", 8)] },
+  { day: 16, name: "Silk Touch Book", delivery: "ITEMS", items: [item("enchanted_book", 1, { silk_touch: 1 })] },
+  { day: 17, name: "Tidal Striker", delivery: "ITEMS", items: [item("trident", 1, { impaling: 4, loyalty: 3, unbreaking: 3 })] },
+  { day: 18, name: "Loyal Guardian Pack", delivery: "ITEMS", items: [item("wolf_armor"), item("armadillo_scute", 32)] },
+  { day: 19, name: "Mending Book", delivery: "ITEMS", items: [item("enchanted_book", 1, { mending: 1 })] },
+  { day: 20, name: "Nether Highway", delivery: "ITEMS", items: [item("blue_ice", 64)] },
+  { day: 21, name: "Deep Diver\u2019s Helmet", delivery: "ITEMS", items: [item("diamond_helmet", 1, { respiration: 3, aqua_affinity: 1, unbreaking: 3 })] },
+  { day: 22, name: "Experience Reserve", delivery: "ITEMS", items: [item("experience_bottle", 64)] },
+  { day: 23, name: "Enchanted Golden Apple", delivery: "ITEMS", items: [item("enchanted_golden_apple")] },
+  { day: 24, name: "Champion\u2019s Blade", delivery: "ITEMS", items: [item("diamond_sword", 1, { sharpness: 5, looting: 3, unbreaking: 3, mending: 1 })] }
+]);
+function crownAuctionWindow(firstDate, day, timingPolicyVersion = 2) {
+  if (!Number.isInteger(day) || day < 1 || day > 24) throw new Error("Auction day outside 24-day calendar");
+  if (timingPolicyVersion !== 2 && timingPolicyVersion !== 3) throw Error("Unknown Crown auction timing policy");
+  const date = parseDateKey(shiftDateKey(firstDate, day - 1));
+  return {
+    startEpochMs: chicagoCivilToUtcEpoch(date.year, date.month, date.day, 0, 0).epochMs,
+    endEpochMs: chicagoCivilToUtcEpoch(date.year, date.month, date.day, timingPolicyVersion === 3 ? 22 : 21, timingPolicyVersion === 3 ? 0 : 30).epochMs,
+    settlementEpochMs: chicagoCivilToUtcEpoch(date.year, date.month, date.day, 22, 0).epochMs
+  };
+}
+function crownDayAt(firstDate, now2) {
+  const key2 = utcEpochToChicagoCivil(now2).dateKey;
+  for (let day = 1; day <= 24; day++) if (shiftDateKey(firstDate, day - 1) === key2) return day;
+  return null;
+}
+function crownMinimumBid(current2) {
+  if (!Number.isSafeInteger(current2) || current2 < 0) throw new Error("Invalid current auction bid");
+  const result = current2 === 0 ? 10 : current2 + Math.max(2, Math.ceil(current2 / 20));
+  if (!Number.isSafeInteger(result)) throw new Error("Auction bid overflow");
+  return result;
+}
+function validateAuctionCalendar(value) {
+  if (!value || typeof value !== "object") throw new Error("Invalid auction calendar");
+  const c = value;
+  if (typeof c.calendarId !== "string" || !/^[a-zA-Z0-9_-]{1,64}$/.test(c.calendarId) || typeof c.configuredBy !== "string" || !c.configuredBy || !Number.isSafeInteger(c.configuredAt) || c.configuredAt < 0) throw new Error("Invalid auction calendar identity");
+  parseDateKey(c.firstChicagoDate);
+  crownAuctionWindow(c.firstChicagoDate, 24);
+  return { ...c };
+}
+function validateCrownRecord(value) {
+  if (!value || typeof value !== "object") throw new Error("Invalid crown record");
+  const r = value;
+  if (typeof r.id !== "string" || !r.id || !Number.isSafeInteger(r.day) || r.day < 1 || r.day > 24) throw new Error("Invalid crown record identity");
+  if (r.recordType === "AUCTION") {
+    const a = value;
+    for (const n of [a.startEpochMs, a.scheduledEndEpochMs, a.endEpochMs, a.extensionsCount, a.revision, a.currentBid]) if (!Number.isSafeInteger(n) || n < 0) throw new Error("Invalid auction integer");
+    if (a.startEpochMs >= a.scheduledEndEpochMs || a.endEpochMs < a.scheduledEndEpochMs || a.endEpochMs > a.scheduledEndEpochMs + 9e5 || a.extensionsCount > 5 || a.endEpochMs !== a.scheduledEndEpochMs + a.extensionsCount * 18e4 || !["OPEN", "SETTLED", "NO_BIDS"].includes(a.status) || typeof a.calendarId !== "string" || !a.calendarId || a.currentBid === 0 !== (a.highBidderAccountId === null) || a.highBidderAccountId !== null && (typeof a.highBidderAccountId !== "string" || !a.highBidderAccountId)) throw new Error("Invalid auction state");
+    if (a.status !== "OPEN" && (!Number.isSafeInteger(a.settledAt) || a.settledAt < a.endEpochMs)) throw new Error("Invalid auction settlement time");
+    if (a.timingPolicyVersion !== void 0) {
+      const date = utcEpochToChicagoCivil(a.startEpochMs);
+      if (![2, 3].includes(a.timingPolicyVersion) || a.extensionsCount !== 0 || a.endEpochMs !== a.scheduledEndEpochMs || a.endEpochMs !== chicagoCivilToUtcEpoch(date.year, date.month, date.day, a.timingPolicyVersion === 3 ? 22 : 21, a.timingPolicyVersion === 3 ? 0 : 30).epochMs || a.settlementEpochMs !== chicagoCivilToUtcEpoch(date.year, date.month, date.day, 22, 0).epochMs || a.status !== "OPEN" && a.settledAt < a.settlementEpochMs) throw new Error("Invalid hard-close auction timing");
+    }
+    return { ...a };
+  }
+  if (r.recordType === "AUCTION_CLAIM") {
+    const c = value;
+    if (typeof c.auctionId !== "string" || !c.auctionId || typeof c.winnerAccountId !== "string" || !c.winnerAccountId || !Number.isSafeInteger(c.winningBidAmount) || c.winningBidAmount < 10 || !Number.isSafeInteger(c.settledAt) || c.settledAt < 0 || !["PENDING", "DELIVERY_INTENT", "CLAIMED", "BLOCKED"].includes(c.status)) throw new Error("Invalid auction claim");
+    if (c.status !== "PENDING" && (typeof c.operationId !== "string" || !c.operationId)) throw new Error("Auction claim missing operation evidence");
+    if (c.catalogVersion !== void 0 && (c.catalogVersion !== 1 || typeof c.rewardSpec !== "string" || c.rewardSpec.length > 5e3)) throw new Error("Invalid claim catalog binding");
+    if (c.status === "CLAIMED" && (!Number.isSafeInteger(c.claimedAt) || c.claimedAt < c.settledAt)) throw new Error("Invalid auction claim time");
+    return { ...c };
+  }
+  throw new Error("Unknown Crown record type");
 }
 
 // source/server-addons/economy/src/core/cow_storage.ts
@@ -5524,6 +5521,7 @@ var LegacyStorageManager = class {
       lastRoyalDepositSequence: rec.lastRoyalDepositSequence,
       pendingCoins,
       lifetimeSalesCoins,
+      ...rec.hasSoldRestockedStock === true ? { hasSoldRestockedStock: true } : {},
       salesTrackedSince,
       displayName: typeof rec.displayName === "string" ? rec.displayName : rec.accountId,
       coins: rec.coins,
@@ -5595,7 +5593,10 @@ var LegacyStorageManager = class {
         throw new EconomyError("CORRUPTED_DATA", `Invalid catalog for lot ${rec.lotId}: ${String(error)}`);
       }
     }
+    if (rec.deliveredRestockSales !== void 0 && (!Number.isSafeInteger(rec.deliveredRestockSales) || rec.deliveredRestockSales < 0))
+      throw new EconomyError("CORRUPTED_DATA", "Invalid delivered restock sale count");
     return {
+      ...rec.deliveredRestockSales !== void 0 ? { deliveredRestockSales: rec.deliveredRestockSales } : {},
       ...rec.catalog !== void 0 ? { catalog: JSON.parse(JSON.stringify(rec.catalog)) } : {},
       lotId: rec.lotId,
       stallId: rec.stallId,
@@ -5783,15 +5784,167 @@ function itemFingerprint(item2) {
   return computeChecksum3(metadata(item2, true));
 }
 
+// source/server-addons/economy/src/gameplay/profile_progress.ts
+import { system as system3, world as world3, ScriptEventSource as ScriptEventSource2 } from "@minecraft/server";
+
+// source/server-addons/economy/src/gameplay/daily_wealth_announcements.ts
+import { world as world4, system as system4 } from "@minecraft/server";
+
+// source/server-addons/economy/src/gameplay/ui/menu.ts
+import { ActionFormData, FormCancelationReason, MessageFormData } from "@minecraft/server-ui";
+var TONE = { success: "\xA7a", warning: "\xA76", error: "\xA7c", value: "\xA7e", muted: "\xA77", text: "\xA7f" };
+var WORDS = { back: "Back", close: "Close", cancel: "Cancel", next: "Next page", previous: "Previous page" };
+var TITLE_MAX = 32;
+var LABEL_MAX = 28;
+function tone(kind, text) {
+  return `${TONE[kind]}${text}\xA7r`;
+}
+function plain(text) {
+  return text.replace(/§./g, "").replace(/[\x00-\x1f\x7f]/g, " ").replace(/\s+/g, " ").trim();
+}
+function truncate(text, max) {
+  const chars = Array.from(text);
+  return chars.length <= max ? text : chars.slice(0, Math.max(1, max - 1)).join("") + "\u2026";
+}
+function menuTitle(area, screen) {
+  const a = plain(area), s = screen ? plain(screen) : "";
+  return truncate(s ? `${a} \xB7 ${s}` : a, TITLE_MAX);
+}
+var ROLE_ORDER = { primary: 0, secondary: 1, destructive: 2 };
+function orderButtons(buttons) {
+  return buttons.map((b, i) => ({ b, i })).sort((x, y) => ROLE_ORDER[x.b.role ?? "secondary"] - ROLE_ORDER[y.b.role ?? "secondary"] || x.i - y.i).map((x) => x.b);
+}
+function buttonText(button) {
+  const label = truncate(plain(button.label), LABEL_MAX);
+  const head = button.role === "destructive" ? tone("error", label) : label;
+  return button.detail ? `${head}
+${tone("muted", truncate(plain(button.detail), LABEL_MAX + 8))}` : head;
+}
+function buildMenu(spec) {
+  const form = new ActionFormData().title(menuTitle(spec.area, spec.screen));
+  const fullTitle = [spec.area, spec.screen].filter(Boolean).map((t) => plain(t)).join(" \xB7 ");
+  const body = [...Array.from(fullTitle).length > TITLE_MAX ? [fullTitle] : [], ...spec.body ?? []];
+  if (spec.pager && spec.pager.pages > 1) body.push(tone("muted", `Page ${spec.pager.page + 1} of ${spec.pager.pages}`));
+  for (const b of spec.buttons) {
+    const label = plain(b.label), detail = b.detail ? plain(b.detail) : "";
+    if (Array.from(label).length > LABEL_MAX || Array.from(detail).length > LABEL_MAX + 8) body.push(detail ? `${label} \xB7 ${detail}` : label);
+  }
+  if (body.length) form.body(body.join("\n"));
+  const ids = [];
+  for (const b of orderButtons(spec.buttons)) {
+    form.button(buttonText(b), b.icon ?? "textures/items/paper");
+    ids.push(b.id);
+  }
+  if (spec.pager && spec.pager.page > 0) {
+    form.button(WORDS.previous, "textures/ui/arrow_left");
+    ids.push("previous");
+  }
+  if (spec.pager && spec.pager.page < spec.pager.pages - 1) {
+    form.button(WORDS.next, "textures/ui/arrow_right");
+    ids.push("next");
+  }
+  const exit = spec.exit ?? "back";
+  if (exit !== "none") {
+    form.button(exit === "close" ? WORDS.close : WORDS.back, exit === "close" ? "textures/ui/cancel" : "textures/ui/arrow_left");
+    ids.push("exit");
+  }
+  return { form, ids };
+}
+function cancelKind(response) {
+  return response.cancelationReason === FormCancelationReason.UserBusy ? "busy" : "closed";
+}
+async function showMenu(player, spec) {
+  const { form, ids } = buildMenu(spec);
+  const response = await form.show(player);
+  if (response.canceled || response.selection === void 0) return { kind: cancelKind(response) };
+  const id = ids[response.selection];
+  return id === void 0 ? { kind: "closed" } : { kind: "selected", id };
+}
+
+// source/server-addons/economy/src/gameplay/bounty_presentation.ts
+function bountyTime(epoch) {
+  const date = utcEpochToChicagoCivil(epoch);
+  return `${date.dateKey} ${String(date.hour).padStart(2, "0")}:${String(date.minute).padStart(2, "0")} Chicago`;
+}
+function bountyRow(bounty, now2, wanted, mode) {
+  const deadlines = [...bounty.civic > 0 ? [bounty.civicExpiry] : [], ...bounty.contributions.map((row) => row.expires)], active2 = deadlines.filter((expiry) => expiry > now2), reward = (bounty.civicExpiry > now2 ? bounty.civic : 0) + bounty.contributions.filter((row) => row.expires > now2).reduce((sum, row) => sum + row.amount, 0);
+  const paused = mode === 2 ? eveningWindow(now2).huntPaused : isBountyGracePeriod(now2);
+  return `${reward} coins \xB7 ${!wanted ? "Resolving" : paused ? "Hunting paused" : "Active"}
+${active2.length ? `Next expiry: ${bountyTime(Math.min(...active2))}` : "Settlement pending"}`;
+}
+
+// source/server-addons/economy/src/runtime/menu_inventory.ts
+import { system as system5 } from "@minecraft/server";
+
+// source/server-addons/economy/src/gameplay/crown_auction_ui.ts
+import { ModalFormData } from "@minecraft/server-ui";
+
+// source/server-addons/economy/src/gameplay/item_icons.generated.ts
+var ITEM_DIRECT = new Set("acacia_chest_boat acacia_hanging_sign amethyst_shard angler_pottery_sherd apple archer_pottery_sherd armadillo_scute armor_stand arms_up_pottery_sherd arrow bamboo bamboo_chest_raft bamboo_door bamboo_hanging_sign bamboo_raft bamboo_sign beetroot beetroot_soup birch_chest_boat birch_hanging_sign black_cushion blade_pottery_sherd blaze_powder blaze_rod blue_cushion blue_egg bolt_armor_trim_smithing_template bone bordure_indented_banner_pattern bowl bread breeze_rod brewer_pottery_sherd brewing_stand brick brown_cushion brown_egg brush bundle burn_pottery_sherd bush cake campfire carrot carrot_on_a_stick cauldron chainmail_boots chainmail_chestplate chainmail_helmet chainmail_leggings charcoal cherry_boat cherry_chest_boat cherry_door cherry_hanging_sign cherry_sign chorus_fruit clay_ball coal coast_armor_trim_smithing_template comparator cookie copper_axe copper_boots copper_chain copper_chestplate copper_door copper_helmet copper_hoe copper_horse_armor copper_ingot copper_lantern copper_leggings copper_nugget copper_pickaxe copper_shovel copper_sword creeper_banner_pattern crimson_door crimson_hanging_sign cyan_cushion danger_pottery_sherd dark_oak_chest_boat dark_oak_hanging_sign diamond diamond_axe diamond_boots diamond_chestplate diamond_helmet diamond_hoe diamond_horse_armor diamond_leggings diamond_pickaxe diamond_shovel diamond_sword disc_fragment_5 dried_kelp dune_armor_trim_smithing_template echo_shard egg elytra emerald end_crystal ender_eye ender_pearl experience_bottle explorer_pottery_sherd exposed_copper_chain exposed_copper_door exposed_copper_lantern eye_armor_trim_smithing_template feather field_masoned_banner_pattern firefly_bush flint flint_and_steel flow_armor_trim_smithing_template flow_banner_pattern flow_pottery_sherd flower_banner_pattern flower_pot friend_pottery_sherd ghast_tear globe_banner_pattern glow_berries glowstone_dust goat_horn gold_ingot gold_nugget gray_cushion green_cushion gunpowder guster_banner_pattern guster_pottery_sherd hanging_roots heart_pottery_sherd heartbreak_pottery_sherd honey_bottle honeycomb hopper host_armor_trim_smithing_template howl_pottery_sherd iron_axe iron_boots iron_chestplate iron_helmet iron_hoe iron_horse_armor iron_ingot iron_leggings iron_nugget iron_pickaxe iron_shovel iron_sword jungle_chest_boat jungle_hanging_sign kelp lantern lead leaf_litter leather leather_boots leather_chestplate leather_helmet leather_horse_armor leather_leggings lever light_block_0 light_block_1 light_block_10 light_block_11 light_block_12 light_block_13 light_block_14 light_block_15 light_block_2 light_block_3 light_block_4 light_block_5 light_block_6 light_block_7 light_block_8 light_block_9 light_blue_cushion light_gray_cushion lime_cushion mace magenta_cushion magma_cream mangrove_boat mangrove_chest_boat mangrove_door mangrove_hanging_sign mangrove_propagule mangrove_sign miner_pottery_sherd mojang_banner_pattern mourner_pottery_sherd mushroom_stew music_disc_bounce music_disc_creator music_disc_creator_music_box music_disc_lava_chicken music_disc_precipice music_disc_relic music_disc_tears name_tag nether_sprouts nether_star nether_wart netherbrick netherite_axe netherite_boots netherite_chestplate netherite_helmet netherite_hoe netherite_horse_armor netherite_ingot netherite_leggings netherite_pickaxe netherite_scrap netherite_shovel netherite_sword netherite_upgrade_smithing_template oak_chest_boat oak_hanging_sign ominous_bottle ominous_trial_key orange_cushion oxidized_copper_chain oxidized_copper_door oxidized_copper_lantern painting pale_oak_boat pale_oak_chest_boat pale_oak_door pale_oak_hanging_sign pale_oak_sign paper phantom_membrane piglin_banner_pattern pink_cushion pink_petals pitcher_pod plenty_pottery_sherd poplar_boat poplar_chest_boat poplar_door poplar_hanging_sign poplar_sign potato prismarine_crystals prismarine_shard prize_pottery_sherd pumpkin_pie purple_cushion quartz rabbit_foot rabbit_hide rabbit_stew raiser_armor_trim_smithing_template raw_copper raw_gold raw_iron red_cushion repeater resin_brick resin_clump rib_armor_trim_smithing_template rotten_flesh saddle scrape_pottery_sherd sea_pickle sentry_armor_trim_smithing_template shaper_armor_trim_smithing_template sheaf_pottery_sherd shears shelter_pottery_sherd shulker_shell silence_armor_trim_smithing_template skull_banner_pattern skull_pottery_sherd sniffer_egg snort_pottery_sherd snout_armor_trim_smithing_template snowball soul_campfire soul_lantern spider_eye spire_armor_trim_smithing_template spruce_chest_boat spruce_hanging_sign spyglass stick stone_axe stone_hoe stone_pickaxe stone_shovel stone_sword straw_bed string sugar suspicious_stew sweet_berries tide_armor_trim_smithing_template torchflower_seeds trial_key trident turtle_egg turtle_helmet vex_armor_trim_smithing_template ward_armor_trim_smithing_template warped_door warped_fungus_on_a_stick warped_hanging_sign wayfinder_armor_trim_smithing_template weathered_copper_chain weathered_copper_door weathered_copper_lantern wheat white_cushion wild_armor_trim_smithing_template wildflowers wind_charge wolf_armor yellow_cushion".split(" "));
+var BLOCK_DIRECT = new Set("acacia_shelf acacia_trapdoor amethyst_block amethyst_cluster azalea_leaves bamboo_block bamboo_fence bamboo_fence_gate bamboo_mosaic bamboo_planks bamboo_shelf bamboo_trapdoor barrier bedrock birch_shelf birch_trapdoor blackstone blue_ice bookshelf budding_amethyst cactus_flower calcite cherry_leaves cherry_planks cherry_sapling cherry_shelf cherry_trapdoor chiseled_cinnabar chiseled_copper chiseled_nether_bricks chiseled_polished_blackstone chiseled_resin_bricks chiseled_sulfur chiseled_tuff chiseled_tuff_bricks chorus_flower chorus_plant cinnabar cinnabar_bricks clay coal_block coal_ore coarse_dirt cobblestone copper_bars copper_block copper_bulb copper_grate copper_ore copper_torch copper_trapdoor cracked_nether_bricks cracked_polished_blackstone_bricks crimson_fungus crimson_roots crimson_shelf crying_obsidian cut_copper dark_oak_shelf dark_oak_trapdoor deadbush diamond_block diamond_ore dirt dirt_with_roots dragon_egg dripstone_block emerald_block emerald_ore end_bricks end_rod end_stone exposed_chiseled_copper exposed_copper exposed_copper_bars exposed_copper_bulb exposed_copper_grate exposed_copper_trapdoor exposed_cut_copper exposed_lightning_rod gilded_blackstone glass glow_lichen glowstone gold_block gold_ore golden_dandelion gravel hardened_clay heavy_core ice iron_bars iron_block iron_ore iron_trapdoor jungle_shelf jungle_trapdoor ladder lapis_block lapis_ore large_amethyst_bud lightning_rod magma mangrove_planks mangrove_shelf mangrove_trapdoor medium_amethyst_bud mob_spawner moss_block mud mud_bricks nether_brick nether_gold_ore nether_wart_block netherite_block netherrack noteblock oak_shelf obsidian orange_poplar_leaves oxidized_chiseled_copper oxidized_copper oxidized_copper_bars oxidized_copper_bulb oxidized_copper_grate oxidized_copper_trapdoor oxidized_cut_copper oxidized_lightning_rod packed_mud pale_moss_block pale_oak_leaves pale_oak_planks pale_oak_sapling pale_oak_shelf pale_oak_trapdoor polished_blackstone polished_blackstone_bricks polished_cinnabar polished_sulfur polished_tuff poplar_planks poplar_sapling poplar_shelf poplar_trapdoor potent_sulfur prismarine_bricks purpur_block purpur_pillar quartz_bricks quartz_ore raw_copper_block raw_gold_block raw_iron_block red_nether_brick red_poplar_leaves red_sand red_shrub redstone_block redstone_ore resin_block resin_bricks sand sculk sculk_vein sea_lantern short_dry_grass shroomlight slime small_amethyst_bud smooth_basalt snow soul_sand soul_soil soul_torch sponge spruce_shelf spruce_trapdoor stone stripped_acacia_log stripped_bamboo_block stripped_birch_log stripped_dark_oak_log stripped_jungle_log stripped_oak_log stripped_spruce_log structure_block structure_void sulfur sulfur_bricks tall_dry_grass tinted_glass torchflower trapdoor tuff tuff_bricks warped_fungus warped_roots warped_shelf warped_wart_block weathered_chiseled_copper weathered_copper weathered_copper_bars weathered_copper_bulb weathered_copper_grate weathered_copper_trapdoor weathered_cut_copper weathered_lightning_rod web yellow_poplar_leaves".split(" "));
+
+// source/server-addons/economy/src/runtime/owned_combat_effects.ts
+import { system as system6 } from "@minecraft/server";
+var BOOT = `combat_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+
+// source/server-addons/economy/src/runtime/combat_trophies.ts
+import { ItemStack as ItemStack2, EquipmentSlot } from "@minecraft/server";
+
 // source/server-addons/economy/src/gameplay/financial_gameplay.ts
-import { world as world15, system as system11, PlayerPermissionLevel as PlayerPermissionLevel4, ItemStack as ItemStack7, ItemLockMode } from "@minecraft/server";
-import { ActionFormData as ActionFormData7, ModalFormData as ModalFormData4, MessageFormData as MessageFormData6 } from "@minecraft/server-ui";
+import { world as world16, system as system15, PlayerPermissionLevel as PlayerPermissionLevel4, ItemStack as ItemStack6, ItemLockMode } from "@minecraft/server";
+import { ModalFormData as ModalFormData4 } from "@minecraft/server-ui";
+
+// source/server-addons/economy/src/core/weekly_fees.ts
+var FEE_SOURCES = ["marketTax", "withdrawal", "stallOpening", "stallUpgrade", "requestUpgrade", "bountyPosting", "arenaHouse", "huntLicence", "ticket", "crownPeek", "templatePurchase"];
+var PREFIX = "weekly:fees:";
+function feeWeek(now2) {
+  const date = utcEpochToChicagoCivil(now2), weekday = dayOfWeek(date.year, date.month, date.day);
+  return shiftDateKey(date.dateKey, weekday === 6 && date.hour >= 22 ? 1 : -weekday);
+}
+function readWeeklyFees(holds, week) {
+  const hold = holds.get(PREFIX + week);
+  if (!hold) return {};
+  validatePublicHold(hold);
+  if (hold.kind !== "SERVICE_STATE" || hold.coins !== 0 || !hold.payload) throw Error("Invalid weekly fee record");
+  const data = JSON.parse(hold.payload).data;
+  if (!data || typeof data !== "object" || Array.isArray(data)) throw Error("Invalid weekly fee totals");
+  for (const [key2, value] of Object.entries(data)) {
+    if (!FEE_SOURCES.includes(key2)) throw Error("Unknown recorded fee source");
+    checkedCoins(value, "weekly fee total");
+  }
+  return data;
+}
+function recordWeeklyFee(holds, coins, now2, source) {
+  if (!FEE_SOURCES.includes(source)) throw Error("Unknown collected fee source");
+  checkedCoins(coins, "collected amount");
+  if (!coins) return;
+  const week = feeWeek(now2), key2 = PREFIX + week, previous = holds.get(key2), data = readWeeklyFees(holds, week);
+  data[source] = checkedCoinSum([data[source] ?? 0, coins], "weekly fee total");
+  if (!previous) {
+    const oldest = shiftDateKey(week, -7 * 7);
+    for (const id of holds.keys()) if (id.startsWith(PREFIX) && id.slice(PREFIX.length) < oldest) {
+      readWeeklyFees(holds, id.slice(PREFIX.length));
+      holds.delete(id);
+    }
+    if (holds.size >= 8192) throw Error("Weekly fee record capacity reached");
+  }
+  holds.set(key2, validatePublicHold({
+    holdId: key2,
+    kind: "SERVICE_STATE",
+    status: "HELD",
+    coins: 0,
+    createdAt: previous?.createdAt ?? now2,
+    revision: (previous?.revision ?? 0) + 1,
+    payload: JSON.stringify({ version: 1, data })
+  }));
+}
 
 // source/server-addons/economy/src/core/fee_router.ts
 var TREASURY_HOLD_ID = "royal:free";
-function routeCollectedFee(state, coins, commitTimestamp) {
+function routeCollectedFee(state, coins, commitTimestamp, source) {
   checkedCoins(coins, "collected fee");
   const date = utcEpochToChicagoCivil(commitTimestamp);
+  recordWeeklyFee(state.publicHolds, coins, commitTimestamp, source);
   const daily = dayOfWeek(date.year, date.month, date.day) === 6 ? 0 : Math.min(coins, 100 - state.monetary.lotteryPotCoins);
   state.monetary.lotteryPotCoins += daily;
   const treasury = coins - daily;
@@ -5910,8 +6063,8 @@ var FinancialDraft = class {
     this.put(claimId, "PROTECTED_REFUND", coins, { kind: "ACCOUNT_PAYMENT", accountId }, accountId);
     return { paidCoins: 0, pendingCoins: coins, claimId };
   }
-  routeFee(coins, when = this.now, _source = "other") {
-    routeCollectedFee({ monetary: this.monetary, publicHolds: this.holds }, coins, when);
+  routeFee(coins, source, when = this.now) {
+    routeCollectedFee({ monetary: this.monetary, publicHolds: this.holds }, coins, when, source);
   }
   validate(reserveDiamonds) {
     validateMonetaryState(this.monetary);
@@ -6044,9 +6197,19 @@ var FinancialGateway = class {
 };
 
 // source/server-addons/economy/src/core/treasury_policy.ts
+var STAFF_RESERVE_CONFIG = "royal:staff_reserve_config";
 var STARTING_TREASURY_DIAMONDS = 1280;
 var STARTING_TREASURY_COINS = STARTING_TREASURY_DIAMONDS * 10;
 var TREASURY_ALERT_INTERVAL_MS = 30 * 60 * 1e3;
+var STAFF_REFILL_TRIGGER_COINS = 1e3;
+var STAFF_REFILL_TARGET_COINS = 5e3;
+var STAFF_REFILL_MAX_DIAMONDS = 500;
+function staffRefillPlan(freeCoins, verifiedStock, continuing = false) {
+  if (!Number.isSafeInteger(freeCoins) || freeCoins < 0 || !Number.isSafeInteger(verifiedStock) || verifiedStock < 0 || typeof continuing !== "boolean") throw Error("Invalid staff reserve snapshot");
+  if (freeCoins >= STAFF_REFILL_TARGET_COINS || !continuing && freeCoins >= STAFF_REFILL_TRIGGER_COINS) return { diamonds: 0, neededDiamonds: 0, shortage: false, complete: true };
+  const neededDiamonds = Math.min(STAFF_REFILL_MAX_DIAMONDS, Math.ceil((STAFF_REFILL_TARGET_COINS - freeCoins) / 10));
+  return { diamonds: Math.min(neededDiamonds, verifiedStock), neededDiamonds, shortage: verifiedStock < neededDiamonds, complete: false };
+}
 
 // source/server-addons/economy/src/core/royal_treasury.ts
 var VALID_COMMERCIAL_FEE_SOURCES = Object.freeze([
@@ -6060,17 +6223,6 @@ var VALID_COMMERCIAL_FEE_SOURCES = Object.freeze([
   "trackerLicense"
 ]);
 
-// source/server-addons/economy/src/core/weekly_cache.ts
-var HUNTING_CACHE_ITEMS = Object.freeze([
-  ...Array.from({ length: 4 }, () => ({ typeId: "minecraft:arrow", amount: 64 })),
-  ...Array.from({ length: 2 }, () => ({ typeId: "minecraft:cooked_beef", amount: 64 })),
-  ...Array.from({ length: 4 }, () => ({ typeId: "minecraft:shield", amount: 1 })),
-  ...Array.from({ length: 4 }, () => ({ typeId: "minecraft:potion", amount: 1, potion: "Swiftness" })),
-  ...Array.from({ length: 4 }, () => ({ typeId: "minecraft:potion", amount: 1, potion: "FireResistance" })),
-  { typeId: "minecraft:web", amount: 16 }
-].map((item2) => Object.freeze(item2)));
-var HUNTING_CACHE_CATALOG = JSON.stringify({ version: 1, source: "SERVER_WEEKLY_PRIZE", items: HUNTING_CACHE_ITEMS, potionDurationTicks: 3600 });
-
 // source/server-addons/economy/src/core/weekly_competition.ts
 var charterKey = (week, teamId) => `competition:charter:${week}:${teamId}`;
 var beneficiaryKey = (account) => `competition:charter_for:${account}`;
@@ -6083,6 +6235,13 @@ function validateCharter(value, coins) {
   const week = weekFromKey(value?.weekKey);
   if (!value || value.version !== 1 || !value.teamId || !["ACTIVE", "EXPIRED"].includes(value.status) || !Number.isSafeInteger(value.activatedAt) || value.activatedAt < week.cutoffAt || value.expiresAt !== competitionWeek(week.nextStartAt).cutoffAt || value.activatedAt >= value.expiresAt || !Number.isSafeInteger(value.spentCoins) || value.spentCoins < 0 || value.spentCoins > 20 || coins !== (value.status === "ACTIVE" ? 20 - value.spentCoins : 0) || !Array.isArray(value.beneficiaries) || value.beneficiaries.length < 1 || value.beneficiaries.length > 4 || new Set(value.beneficiaries).size !== value.beneficiaries.length || value.beneficiaries.some((id) => typeof id !== "string" || !id) || !Array.isArray(value.halfCarry) || value.halfCarry.length > 4 || new Set(value.halfCarry.map((c) => c.accountId)).size !== value.halfCarry.length || value.halfCarry.some((c) => !value.beneficiaries.includes(c.accountId) || ![0, 1].includes(c.half))) throw Error("Invalid reserved Merchant Charter");
   return value;
+}
+function sellerTaxExempt(ledger, account, now2) {
+  const right = holdData(ledger.publicHolds.get("competition:tax_free:" + account));
+  if (!right) return false;
+  const week = weekFromKey(right.week);
+  if (right.start !== week.cutoffAt || right.end !== competitionWeek(week.nextStartAt).cutoffAt) throw Error("Invalid Wealth Crown tax exemption");
+  return now2 >= right.start && now2 < right.end;
 }
 function planCharterRebate(ledger, seller, taxCoins, now2) {
   checkedCoins(taxCoins, "actual sale tax");
@@ -6123,14 +6282,8 @@ function weekFromKey(weekKey) {
 var VALID_MODES = Object.freeze(["1v1", "2v2"]);
 var VALID_STAKE_TIERS = Object.freeze([5, 10, 25]);
 
-// source/server-addons/economy/src/runtime/team_base_bridge.ts
-import { system as system3, world as world2 } from "@minecraft/server";
-
-// source/server-addons/economy/src/gameplay/daily_wealth_announcements.ts
-import { world as world3, system as system4 } from "@minecraft/server";
-
 // source/server-addons/economy/src/runtime/hud_notice.ts
-import { system as system5 } from "@minecraft/server";
+import { system as system7 } from "@minecraft/server";
 var HUD_PRIORITY_RANK = { direction: 1, event: 2, critical: 3 };
 var ECONOMY_HUD_SOURCE = "economy";
 var MAX_NOTICE_TICKS = 100;
@@ -6138,7 +6291,7 @@ var leases = /* @__PURE__ */ new Map();
 function current(id) {
   const lease = leases.get(id);
   if (!lease) return void 0;
-  if (lease.until <= system5.currentTick) {
+  if (lease.until <= system7.currentTick) {
     leases.delete(id);
     return void 0;
   }
@@ -6150,7 +6303,7 @@ function canTakeHud(id, priority) {
 }
 function announce(message) {
   try {
-    if (typeof system5.sendScriptEvent === "function") system5.sendScriptEvent("economy:hud_notice", JSON.stringify(message));
+    if (typeof system7.sendScriptEvent === "function") system7.sendScriptEvent("economy:hud_notice", JSON.stringify(message));
   } catch {
   }
 }
@@ -6158,13 +6311,13 @@ function showScreenNotice(player, text, ticks = 80, opts = {}) {
   if (!player.isValid) return false;
   const priority = opts.priority ?? "event";
   if (!canTakeHud(player.id, priority)) return false;
-  const token = {}, until = system5.currentTick + ticks;
+  const token = {}, until = system7.currentTick + ticks;
   leases.set(player.id, { until, priority, source: ECONOMY_HUD_SOURCE, token });
   announce({ player: player.id, ticks: Math.min(ticks, MAX_NOTICE_TICKS), priority, source: ECONOMY_HUD_SOURCE });
   const refresh = () => {
     const lease = leases.get(player.id);
     if (lease?.token !== token) return;
-    if (!player.isValid || system5.currentTick >= until) {
+    if (!player.isValid || system7.currentTick >= until) {
       leases.delete(player.id);
       return;
     }
@@ -6174,24 +6327,36 @@ function showScreenNotice(player, text, ticks = 80, opts = {}) {
       leases.delete(player.id);
       return;
     }
-    system5.runTimeout(refresh, 20);
+    system7.runTimeout(refresh, 20);
   };
   refresh();
   return true;
 }
+function writeHudOnce(player, text, opts = {}) {
+  if (!player || player.isValid === false || !player.onScreenDisplay) return false;
+  const priority = opts.priority ?? "event", ticks = Math.max(1, Math.min(opts.ticks ?? 40, MAX_NOTICE_TICKS));
+  if (typeof player.id === "string") {
+    if (!canTakeHud(player.id, priority)) return false;
+    leases.set(player.id, { until: system7.currentTick + ticks, priority, source: ECONOMY_HUD_SOURCE });
+    announce({ player: player.id, ticks, priority, source: ECONOMY_HUD_SOURCE });
+  }
+  try {
+    player.onScreenDisplay.setActionBar(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
-// source/server-addons/economy/src/gameplay/ui/menu.ts
-import { ActionFormData as ActionFormData2, FormCancelationReason, MessageFormData as MessageFormData2 } from "@minecraft/server-ui";
+// source/server-addons/economy/src/runtime/team_base_bridge.ts
+import { system as system8, world as world5 } from "@minecraft/server";
 
 // source/server-addons/economy/src/gameplay/teams_ui.ts
-import { PlayerPermissionLevel } from "@minecraft/server";
-import { ActionFormData as ActionFormData3, ModalFormData as ModalFormData2, MessageFormData as MessageFormData3 } from "@minecraft/server-ui";
-
-// source/server-addons/economy/src/runtime/weekly_cache.ts
-import { ItemStack as ItemStack2, Potions } from "@minecraft/server";
+import { system as system9, PlayerPermissionLevel } from "@minecraft/server";
+import { ModalFormData as ModalFormData2 } from "@minecraft/server-ui";
 
 // source/server-addons/economy/src/runtime/staff_reserve_bank.ts
-import { world as world10, system as system9, BlockPermutation as BlockPermutation3 } from "@minecraft/server";
+import { world as world12, system as system13, BlockPermutation as BlockPermutation3 } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/display_sample_identity.ts
 function displaySampleIdentity(item2) {
@@ -6256,8 +6421,8 @@ function canFitCheckout(slots, deliveries, port2) {
 
 // source/server-addons/economy/src/runtime/inventory.ts
 import {
-  world as world4,
-  system as system6,
+  world as world6,
+  system as system10,
   ItemStack as ItemStack3
 } from "@minecraft/server";
 function isOrdinaryDiamond(item2) {
@@ -6275,7 +6440,7 @@ var MinecraftInventory = class {
       throw new Error("Invalid holderId: account ID must be a non-empty string");
     }
     const matching = [];
-    for (const p of world4.getAllPlayers()) {
+    for (const p of world6.getAllPlayers()) {
       if (p.getDynamicProperty("bedrock_econ:account_id") === holderId) {
         matching.push(p);
       }
@@ -6287,11 +6452,11 @@ var MinecraftInventory = class {
       throw new Error(`Duplicate players found for account ID ${holderId}`);
     }
     const player = matching[0];
-    const worldPlayerId = world4.getDynamicProperty(`bedrock_econ:account_binding:${holderId}`);
+    const worldPlayerId = world6.getDynamicProperty(`bedrock_econ:account_binding:${holderId}`);
     if (typeof worldPlayerId === "string" && worldPlayerId !== player.id) {
       throw new Error(`Conflicting world reverse binding for account ${holderId}`);
     }
-    const worldAccountId = world4.getDynamicProperty(`bedrock_econ:player_binding:${player.id}`);
+    const worldAccountId = world6.getDynamicProperty(`bedrock_econ:player_binding:${player.id}`);
     if (typeof worldAccountId === "string" && worldAccountId !== holderId) {
       throw new Error(`Conflicting world reverse binding for player ${player.id}`);
     }
@@ -6312,7 +6477,7 @@ var MinecraftInventory = class {
     const handle = item2.clone();
     this.activeBindings.set(holderId, [{
       slot,
-      tick: system6.currentTick,
+      tick: system10.currentTick,
       handle
     }]);
     return handle;
@@ -6326,7 +6491,7 @@ var MinecraftInventory = class {
       if (!Number.isSafeInteger(slot) || slot < 0 || slot >= container2.size) throw Error("Invalid component slot");
       const item2 = container2.getItem(slot);
       if (!item2) throw Error("A component slot is empty");
-      return { slot, tick: system6.currentTick, handle: item2.clone() };
+      return { slot, tick: system10.currentTick, handle: item2.clone() };
     });
     this.activeBindings.set(holderId, bindings);
     return bindings.map((b) => b.handle);
@@ -6354,7 +6519,7 @@ var MinecraftInventory = class {
     }
     const handle = first.clone();
     handle.amount = 1;
-    this.activeBindings.set(holderId, [{ slot: slots[0], tick: system6.currentTick, handle, group }]);
+    this.activeBindings.set(holderId, [{ slot: slots[0], tick: system10.currentTick, handle, group }]);
     return handle;
   }
   stockBinding(item2) {
@@ -6370,7 +6535,7 @@ var MinecraftInventory = class {
     return { identity: this.describeExactItem(item2).identity, slots: binding.group.map((entry) => ({ slot: entry.slot, count: entry.expected.amount })) };
   }
   verifyStockGroup(holderId, binding) {
-    if (binding.tick !== system6.currentTick) throw Error("Stock selection expired");
+    if (binding.tick !== system10.currentTick) throw Error("Stock selection expired");
     const container2 = this.getPlayer(holderId).getComponent("minecraft:inventory")?.container;
     if (!container2) throw Error("Inventory unavailable");
     for (const entry of binding.group ?? []) {
@@ -6554,7 +6719,7 @@ var MinecraftInventory = class {
     const inv = player.getComponent("inventory");
     if (!inv || !inv.container) return false;
     const bindings = this.activeBindings.get(holderId) ?? [];
-    for (const binding of bindings) if (binding.tick === system6.currentTick && itemMatcher(binding.handle)) {
+    for (const binding of bindings) if (binding.tick === system10.currentTick && itemMatcher(binding.handle)) {
       if (binding.group) {
         try {
           this.verifyStockGroup(holderId, binding);
@@ -6592,7 +6757,7 @@ var MinecraftInventory = class {
     } else {
       const bindings = this.activeBindings.get(holderId);
       if (!bindings?.length) return { success: false, errorReason: "NO_ACTIVE_BINDING" };
-      if (bindings.some((binding2) => binding2.tick !== system6.currentTick)) {
+      if (bindings.some((binding2) => binding2.tick !== system10.currentTick)) {
         this.activeBindings.delete(holderId);
         return { success: false, errorReason: "SELECTION_EXPIRED" };
       }
@@ -9213,7 +9378,7 @@ var BANK_LAYOUT = {
 };
 
 // source/server-addons/economy/src/runtime/bank_setup.ts
-import { world as world8, system as system7, BlockPermutation as BlockPermutation2 } from "@minecraft/server";
+import { world as world10, system as system11, BlockPermutation as BlockPermutation2 } from "@minecraft/server";
 
 // source/server-addons/economy/src/core/player_storage_columns.ts
 var TOTAL_COLUMNS = 20;
@@ -9452,14 +9617,17 @@ function validateNativeWitness(unit, witness, options) {
 }
 
 // source/server-addons/economy/src/runtime/player_columns.ts
-import { world as world6, ItemStack as ItemStack4 } from "@minecraft/server";
+import { world as world8, ItemStack as ItemStack4 } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/native_registry_store.ts
-import { world as world5 } from "@minecraft/server";
+import { world as world7 } from "@minecraft/server";
 
 // source/server-addons/economy/src/core/column_registry_codec.ts
 var MAX_BYTES = 128e3;
 var CHARS = 4e3;
+function payloadBytes(value) {
+  return utf8ByteLength2(JSON.stringify({ version: 1, data: value }));
+}
 function envelope(value) {
   return !!value && typeof value === "object" && "pagedRegistry" in value;
 }
@@ -9493,7 +9661,7 @@ function writeRegistryRecord(port2, key2, value) {
     const id = `${computeChecksum3(text)}_${bytes}`, parts = [];
     for (let start = 0, index = 0; start < text.length; start += CHARS, index++) {
       const packet = { id, index, text: text.slice(start, start + CHARS) }, partKey = `${key2}:page:${id}:${index}`, raw = JSON.stringify(packet);
-      if (utf8ByteLength2(raw) > 26e3) throw Error("Registry fragment exceeds native property bounds");
+      if (payloadBytes(packet) > MAX_HOLD_PAYLOAD_BYTES) throw Error("Registry fragment exceeds native property bounds");
       const existing = port2.get(partKey);
       if (existing !== void 0 && JSON.stringify(existing) !== raw) throw Error("Registry fragment identity collision; inspect before replacing");
       if (existing === void 0) port2.set(partKey, packet);
@@ -9504,7 +9672,7 @@ function writeRegistryRecord(port2, key2, value) {
     root = { pagedRegistry: 1, id, bytes, parts };
   }
   const encoded = JSON.stringify(root);
-  if (utf8ByteLength2(encoded) > 26e3) throw Error("Registry manifest exceeds native bounds");
+  if (payloadBytes(root) > MAX_HOLD_PAYLOAD_BYTES) throw Error("Registry manifest exceeds native bounds");
   port2.set(key2, root);
   if (JSON.stringify(port2.get(key2)) !== encoded) throw Error("Registry manifest write could not be verified");
   for (const part of oldParts) if (!newKeys.has(part.key)) {
@@ -9516,7 +9684,7 @@ function writeRegistryRecord(port2, key2, value) {
 // source/server-addons/economy/src/runtime/native_registry_store.ts
 var port = {
   get: (key2) => {
-    const raw = world5.getDynamicProperty(key2);
+    const raw = world7.getDynamicProperty(key2);
     if (raw === void 0) return;
     if (typeof raw !== "string") throw Error("Invalid native registry property");
     return JSON.parse(raw);
@@ -9524,21 +9692,21 @@ var port = {
   set: (key2, value) => {
     const raw = JSON.stringify(value);
     if (utf8ByteLength2(raw) > 3e4) throw Error("Native registry property exceeds byte limit");
-    world5.setDynamicProperty(key2, raw);
-    if (world5.getDynamicProperty(key2) !== raw) throw Error("Native registry write could not be verified");
+    world7.setDynamicProperty(key2, raw);
+    if (world7.getDynamicProperty(key2) !== raw) throw Error("Native registry write could not be verified");
   },
-  remove: (key2) => world5.setDynamicProperty(key2, void 0)
+  remove: (key2) => world7.setDynamicProperty(key2, void 0)
 };
 var verified = /* @__PURE__ */ new Map();
 function readNativeRegistry(key2, validate) {
   let cached = verified.get(key2);
-  if (cached && ![...cached.reads].every(([property, raw]) => world5.getDynamicProperty(property) === raw)) {
+  if (cached && ![...cached.reads].every(([property, raw]) => world7.getDynamicProperty(property) === raw)) {
     verified.delete(key2);
     cached = void 0;
   }
   if (!cached) {
     const reads = /* @__PURE__ */ new Map(), value2 = readRegistryRecord({ ...port, get: (property) => {
-      const raw = world5.getDynamicProperty(property);
+      const raw = world7.getDynamicProperty(property);
       reads.set(property, raw);
       if (raw === void 0) return;
       if (typeof raw !== "string") throw Error("Invalid native registry property");
@@ -9570,14 +9738,14 @@ var pointKey = (p) => `${p.x},${p.y},${p.z}`;
 var signature = (dimension, unit) => JSON.stringify({ dimension, ...unit });
 var proofKey = (unit) => `economy:column_pair:${unit.unitId}`;
 function container(dimension, p) {
-  const block = world6.getDimension(dimension).getBlock(p);
+  const block = world8.getDimension(dimension).getBlock(p);
   if (block?.typeId !== "minecraft:chest") throw Error(`Place a normal double chest at ${pointKey(p)}`);
   const c = block.getComponent("minecraft:inventory")?.container;
   if (!c || c.size !== 54) throw Error(`The chest at ${pointKey(p)} must be a loaded 54-slot double chest`);
   return c;
 }
 function inspectPair(dimension, unit) {
-  const dimensionRef = world6.getDimension(dimension);
+  const dimensionRef = world8.getDimension(dimension);
   for (const p of [unit.a, unit.b]) {
     const block = dimensionRef.getBlock(p);
     if (block?.permutation.getState("facing_direction") !== unit.facing) throw Error("Chest facing changed");
@@ -9598,7 +9766,7 @@ var NativeColumnWitness = class {
     try {
       const [a, b] = inspectPair(dimension, unit);
       const proof2 = JSON.stringify({ status: "READY", signature: signature(dimension, unit) });
-      return { unitId: unit.unitId, loaded: true, size: a.size, halvesMatched: world6.getDynamicProperty(proofKey(unit)) === proof2 && a.emptySlotsCount === b.emptySlotsCount, emptySlotsCount: a.emptySlotsCount };
+      return { unitId: unit.unitId, loaded: true, size: a.size, halvesMatched: world8.getDynamicProperty(proofKey(unit)) === proof2 && a.emptySlotsCount === b.emptySlotsCount, emptySlotsCount: a.emptySlotsCount };
     } catch (error) {
       return { unitId: unit.unitId, loaded: false, size: 0, halvesMatched: false, emptySlotsCount: 0, error: String(error) };
     }
@@ -9606,7 +9774,7 @@ var NativeColumnWitness = class {
   commission(dimension, unit) {
     const [a, b] = inspectPair(dimension, unit);
     if (a.emptySlotsCount !== 54 || b.emptySlotsCount !== 54) throw Error("Empty both halves before registering storage");
-    const key2 = proofKey(unit), sig = signature(dimension, unit), previous = world6.getDynamicProperty(key2);
+    const key2 = proofKey(unit), sig = signature(dimension, unit), previous = world8.getDynamicProperty(key2);
     if (previous !== void 0) {
       const parsed = JSON.parse(String(previous));
       if (parsed.status === "INTENT") throw Error("An interrupted chest pairing probe needs operator inspection");
@@ -9618,15 +9786,15 @@ var NativeColumnWitness = class {
     marker.setDynamicProperty("economy:pair_probe", token);
     if (marker.getDynamicProperty("economy:pair_probe") !== token) throw Error("Pair-probe item properties unsupported");
     const intent = JSON.stringify({ status: "INTENT", signature: sig });
-    world6.setDynamicProperty(key2, intent);
-    if (world6.getDynamicProperty(key2) !== intent) throw Error("Pairing intent could not be saved");
+    world8.setDynamicProperty(key2, intent);
+    if (world8.getDynamicProperty(key2) !== intent) throw Error("Pairing intent could not be saved");
     a.setItem(0, marker);
     if (b.getItem(0)?.getDynamicProperty("economy:pair_probe") !== token) throw Error("Chest halves do not expose the same inventory");
     b.setItem(0, void 0);
     if (a.getItem(0) !== void 0 || a.emptySlotsCount !== 54 || b.emptySlotsCount !== 54) throw Error("Pair-probe removal could not be verified");
     const proof2 = JSON.stringify({ status: "READY", signature: sig });
-    world6.setDynamicProperty(key2, proof2);
-    if (world6.getDynamicProperty(key2) !== proof2) throw Error("Pairing receipt could not be verified");
+    world8.setDynamicProperty(key2, proof2);
+    if (world8.getDynamicProperty(key2) !== proof2) throw Error("Pairing receipt could not be verified");
   }
 };
 function validateSetup(registry) {
@@ -9698,7 +9866,7 @@ function registeredColumnContainer(dimension, unit) {
 }
 
 // source/server-addons/economy/src/runtime/bank_storage.ts
-import { world as world7, BlockPermutation } from "@minecraft/server";
+import { world as world9, BlockPermutation } from "@minecraft/server";
 
 // source/server-addons/economy/src/core/ports.ts
 var EscrowCapacityError = class extends Error {
@@ -9741,10 +9909,10 @@ var RegisteredStorage = class {
     for (const unit of this.units) {
       const raw = this.store.loadShard(this.journalKey(unit));
       if (raw !== null && utf8ByteLength2(raw) > 3e4) throw new Error("Stock unit journal exceeds byte limit");
-      const journal = raw === null ? { version: 1, bankId: this.bankId, unitId: unit.unitId, records: [] } : JSON.parse(raw);
-      if (!journal || journal.version !== 1 || journal.bankId !== this.bankId || journal.unitId !== unit.unitId || !Array.isArray(journal.records) || journal.records.length > 54) throw new Error("Invalid stock journal identity");
+      const journal2 = raw === null ? { version: 1, bankId: this.bankId, unitId: unit.unitId, records: [] } : JSON.parse(raw);
+      if (!journal2 || journal2.version !== 1 || journal2.bankId !== this.bankId || journal2.unitId !== unit.unitId || !Array.isArray(journal2.records) || journal2.records.length > 54) throw new Error("Invalid stock journal identity");
       const slots = /* @__PURE__ */ new Set();
-      for (const r of journal.records) {
+      for (const r of journal2.records) {
         if (!r || typeof r.key !== "string" || !r.key || keys.has(r.key) || !Number.isInteger(r.slot) || r.slot < 0 || r.slot >= 54 || slots.has(r.slot) || !["RESERVED", "WRITE_INTENT", "STORED", "TAKE_INTENT", "WITHDRAWN"].includes(r.phase) || r.role !== void 0 && r.role !== "DISPLAY") throw new Error("Invalid or duplicate stock binding");
         if (r.role === "DISPLAY" && !Array.from({ length: 6 }, (_, i) => `display:${unit.stallId}:buffer:${i}`).includes(r.key)) throw Error("Display slot is outside the six owned market buffers");
         if (r.beforeFingerprint !== void 0 && (r.role !== "DISPLAY" || r.phase !== "WRITE_INTENT" || typeof r.beforeFingerprint !== "string")) throw Error("Invalid display metadata intent evidence");
@@ -9754,9 +9922,9 @@ var RegisteredStorage = class {
         slots.add(r.slot);
         bindings.set(r.key, { unit, record: r });
       }
-      journals.set(unit.unitId, journal);
+      journals.set(unit.unitId, journal2);
     }
-    for (const [id, journal] of journals) this.journals.set(id, journal);
+    for (const [id, journal2] of journals) this.journals.set(id, journal2);
     for (const [key2, binding] of bindings) this.bindings.set(key2, binding);
     this.loaded = true;
   }
@@ -9790,13 +9958,13 @@ var RegisteredStorage = class {
     const units2 = this.units.filter((u) => u.stallId === stallId);
     if (units2.length !== 3) throw new Error("Unknown stall storage domain");
     for (const unit of units2) {
-      const journal = this.journals.get(unit.unitId);
+      const journal2 = this.journals.get(unit.unitId);
       const c = this.getContainer(unit);
-      const reserved = new Set(journal.records.map((r) => r.slot));
+      const reserved = new Set(journal2.records.map((r) => r.slot));
       for (let slot = 0; slot < 54; slot++) {
         if (reserved.has(slot) || c.getItem(slot) !== void 0) continue;
         const record = { key: key2, slot, phase: "RESERVED" };
-        journal.records.push(record);
+        journal2.records.push(record);
         this.save(unit);
         this.bindings.set(key2, { unit, record });
         return;
@@ -9817,7 +9985,7 @@ var RegisteredStorage = class {
     }
     const missing = keys.filter((key2) => !this.bindings.has(key2)), free = [];
     for (const unit of units2) {
-      const journal = this.journals.get(unit.unitId), reserved = new Set(journal.records.map((r) => r.slot)), container2 = this.getContainer(unit);
+      const journal2 = this.journals.get(unit.unitId), reserved = new Set(journal2.records.map((r) => r.slot)), container2 = this.getContainer(unit);
       for (let slot = 0; slot < 54; slot++) if (!reserved.has(slot) && container2.getItem(slot) === void 0) free.push({ unit, slot });
     }
     if (free.length < missing.length) throw new EscrowCapacityError();
@@ -10119,8 +10287,8 @@ var RegisteredStorage = class {
     const { unit, record } = this.binding(key2);
     if (record.loan) throw Error("Loaned stock cannot be released");
     if (!["RESERVED", "WITHDRAWN"].includes(record.phase) || this.getContainer(unit).getItem(record.slot) !== void 0) throw new Error("Cannot release occupied or uncertain stock");
-    const journal = this.journals.get(unit.unitId);
-    journal.records = journal.records.filter((r) => r.key !== key2);
+    const journal2 = this.journals.get(unit.unitId);
+    journal2.records = journal2.records.filter((r) => r.key !== key2);
     this.save(unit);
     this.bindings.delete(key2);
   }
@@ -10257,7 +10425,7 @@ function containerAt(dim, p) {
   return c;
 }
 function pairContainer(reg, unit) {
-  const dim = world7.getDimension(reg.dimension);
+  const dim = world9.getDimension(reg.dimension);
   const a = absolute(reg.origin, unit.a), b = absolute(reg.origin, unit.b);
   const approach = absolute(reg.origin, unit.approach);
   if (!dim.getBlock(approach)?.isAir || !dim.getBlock({ ...approach, y: approach.y + 1 })?.isAir) throw new Error("Storage approach is obstructed or unsupported");
@@ -10292,7 +10460,7 @@ function storageReady(state, pairs) {
   }
 }
 function preflightUnit(reg, unit) {
-  const dim = world7.getDimension(reg.dimension);
+  const dim = world9.getDimension(reg.dimension);
   const approach = absolute(reg.origin, unit.approach);
   if (!dim.getBlock(approach)?.isAir || !dim.getBlock({ ...approach, y: approach.y + 1 })?.isAir || !dim.getBlock({ ...approach, y: approach.y - 1 })?.isSolid) throw new Error("Storage approach is obstructed or unsupported");
   for (const rel of [unit.a, unit.b]) {
@@ -10455,14 +10623,14 @@ var absolute2 = (state, p) => ({ x: state.origin.x + p.x, y: state.origin.y + p.
 var units = (state) => BANK_SETUP_BAYS.flatMap((b) => b.units.map((unit) => ({ bay: b, unit: { ...unit, a: absolute2(state, unit.a), b: absolute2(state, unit.b) } })));
 var signature2 = (state) => computeChecksum3(JSON.stringify({ state, template: BANK_SETUP_TEMPLATE_SHA256, bays: BANK_SETUP_BAYS }));
 var legacySignature = (state) => computeChecksum3(JSON.stringify({ state, template: BANK_SETUP_TEMPLATE_SHA256, bays: BANK_SETUP_BAYS.slice(0, 20) }));
-var nextTick = () => new Promise((resolve) => system7.runTimeout(resolve, 2));
+var nextTick = () => new Promise((resolve) => system11.runTimeout(resolve, 2));
 function bound(state) {
   if (state.dimension !== "minecraft:overworld" || state.structureHash !== BANK_SETUP_TEMPLATE_SHA256) throw Error("Register the current bank template before finishing setup");
   if (![state.origin.x, state.origin.y, state.origin.z].every(Number.isSafeInteger)) throw Error("Invalid bank origin");
   for (const { unit } of units(state)) for (const p of [unit.a, unit.b]) if (p.x <= state.bounds.min.x || p.x >= state.bounds.max.x || p.z <= state.bounds.min.z || p.z >= state.bounds.max.z || p.y < state.origin.y + 6 || p.y + 1 > state.bounds.max.y) throw Error("Bay coordinates exceed protected upstairs bounds");
 }
 function readJournal(state) {
-  const raw = world8.getDynamicProperty(KEY2);
+  const raw = world10.getDynamicProperty(KEY2);
   if (raw === void 0) return;
   if (typeof raw !== "string") throw Error("Invalid bank setup journal");
   const value = JSON.parse(raw), expected = units(state);
@@ -10474,12 +10642,12 @@ function readJournal(state) {
 function save2(value) {
   const raw = JSON.stringify(value);
   if (utf8ByteLength2(raw) > 3e4) throw Error("Bank setup journal exceeds persistence limit");
-  world8.setDynamicProperty(KEY2, raw);
-  if (world8.getDynamicProperty(KEY2) !== raw) throw Error("Bank setup journal write could not be verified");
+  world10.setDynamicProperty(KEY2, raw);
+  if (world10.getDynamicProperty(KEY2) !== raw) throw Error("Bank setup journal write could not be verified");
 }
 function containers(state, unit) {
   return [unit.a, unit.b].map((p) => {
-    const block = world8.getDimension(state.dimension).getBlock(p), container2 = block?.getComponent("minecraft:inventory")?.container;
+    const block = world10.getDimension(state.dimension).getBlock(p), container2 = block?.getComponent("minecraft:inventory")?.container;
     if (block?.typeId !== "minecraft:chest" || block.permutation.getState("facing_direction") !== unit.facing || container2?.size !== 54) throw Error(`Pair ${unit.unitId} is missing, changed or not joined`);
     return container2;
   });
@@ -10498,20 +10666,20 @@ function expectedRegistry(state, current2) {
     }
   }
 }
-function preflight(state, journal, onlyIndex) {
+function preflight(state, journal2, onlyIndex) {
   bound(state);
-  const dim = world8.getDimension(state.dimension), all = units(state), cells = new Set(all.flatMap(({ unit }) => [point(unit.a), point(unit.b)]));
+  const dim = world10.getDimension(state.dimension), all = units(state), cells2 = new Set(all.flatMap(({ unit }) => [point(unit.a), point(unit.b)]));
   const current2 = readColumnSetup(state);
   if (onlyIndex === void 0) expectedRegistry(state, current2);
-  if (journal?.retainedPairs === 80 && (current2.columns.length < 20 || current2.columns.slice(0, 20).some((c) => c.units.length !== 4))) throw Error("Retained original bays no longer match their complete registry");
-  if (!journal && (current2.columns.length || readStorageRegistry(state))) throw Error("Existing storage has no matching setup journal; inspect rather than adopt it");
+  if (journal2?.retainedPairs === 80 && (current2.columns.length < 20 || current2.columns.slice(0, 20).some((c) => c.units.length !== 4))) throw Error("Retained original bays no longer match their complete registry");
+  if (!journal2 && (current2.columns.length || readStorageRegistry(state))) throw Error("Existing storage has no matching setup journal; inspect rather than adopt it");
   for (const [index, { unit }] of all.entries()) {
     if (onlyIndex !== void 0 && index !== onlyIndex) continue;
-    const phase = journal?.pairs[index].phase ?? "PLANNED";
+    const phase = journal2?.pairs[index].phase ?? "PLANNED";
     if (phase === "INTENT") throw Error(`Pair ${unit.unitId} stopped during a block write. Inspect it before resuming; no automatic adoption`);
     if (phase !== "PLANNED") {
       const [a, b] = containers(state, unit);
-      if (journal?.phase !== "STORAGE_READY" && !(journal?.retainedPairs === 80 && index < 80) && (a.emptySlotsCount !== 54 || b.emptySlotsCount !== 54)) throw Error(`Pair ${unit.unitId} contains items; setup remains closed`);
+      if (journal2?.phase !== "STORAGE_READY" && !(journal2?.retainedPairs === 80 && index < 80) && (a.emptySlotsCount !== 54 || b.emptySlotsCount !== 54)) throw Error(`Pair ${unit.unitId} contains items; setup remains closed`);
       if (phase === "VERIFIED" || phase === "LINKED") {
         const witness = new NativeColumnWitness().queryUnitWitness(state.dimension, unit);
         if (!witness.loaded || !witness.halvesMatched) throw Error(`Pair ${unit.unitId} lost its native pairing receipt`);
@@ -10521,8 +10689,8 @@ function preflight(state, journal, onlyIndex) {
       const block = dim.getBlock(p), above = dim.getBlock({ ...p, y: p.y + 1 }), below = dim.getBlock({ ...p, y: p.y - 1 });
       if (!block || !above || !below) throw Error("Load all upstairs bay cells before setup");
       if (phase === "PLANNED" && !block.isAir) throw Error(`Bay target ${point(p)} is occupied; no blocks changed`);
-      if (!cells.has(point({ ...p, y: p.y + 1 })) && !above.isAir) throw Error(`Bay lid clearance changed at ${point(p)}`);
-      if (!cells.has(point({ ...p, y: p.y - 1 })) && !below.isSolid) throw Error(`Bay floor support changed at ${point(p)}`);
+      if (!cells2.has(point({ ...p, y: p.y + 1 })) && !above.isAir) throw Error(`Bay lid clearance changed at ${point(p)}`);
+      if (!cells2.has(point({ ...p, y: p.y - 1 })) && !below.isSolid) throw Error(`Bay floor support changed at ${point(p)}`);
       for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const q = { x: p.x + dx, y: p.y, z: p.z + dz };
         if (point(q) === point(unit.a) || point(q) === point(unit.b)) continue;
@@ -10541,21 +10709,21 @@ function preflight(state, journal, onlyIndex) {
   }
 }
 function previewFinishBankSetup(state) {
-  const journal = readJournal(state);
-  preflight(state, journal);
-  return { bays: BANK_SETUP_BAYS.length, pairs: units(state).length, verifiedPairs: journal?.pairs.filter((p) => p.phase === "LINKED").length ?? 0, resuming: !!journal };
+  const journal2 = readJournal(state);
+  preflight(state, journal2);
+  return { bays: BANK_SETUP_BAYS.length, pairs: units(state).length, verifiedPairs: journal2?.pairs.filter((p) => p.phase === "LINKED").length ?? 0, resuming: !!journal2 };
 }
 var organizedCache;
 function organizedBankSetupReady(state) {
-  const placement = JSON.stringify(state), raw = world8.getDynamicProperty(KEY2), columns = world8.getDynamicProperty("economy:column_setup");
+  const placement = JSON.stringify(state), raw = world10.getDynamicProperty(KEY2), columns = world10.getDynamicProperty("economy:column_setup");
   const paged = typeof columns === "string" && columns.includes('"pagedRegistry":1');
   if (!paged && organizedCache?.placement === placement && organizedCache.journal === raw && organizedCache.columns === columns) return organizedCache.ready;
   let ready = false;
   try {
     bound(state);
-    const journal = readJournal(state), registry = readColumnSetup(state);
+    const journal2 = readJournal(state), registry = readColumnSetup(state);
     expectedRegistry(state, registry);
-    ready = journal?.phase === "STORAGE_READY" && registry.phase === "READY" && registry.columns.length === BANK_SETUP_BAYS.length;
+    ready = journal2?.phase === "STORAGE_READY" && registry.phase === "READY" && registry.columns.length === BANK_SETUP_BAYS.length;
   } catch {
   }
   organizedCache = { placement, journal: raw, columns, ready };
@@ -10565,9 +10733,9 @@ var building = false;
 async function finishBankSetup(state, port2) {
   if (building) throw Error("Bank setup is already running");
   port2.assertAuthorized();
-  let journal = readJournal(state);
-  preflight(state, journal);
-  if (journal?.phase === "STORAGE_READY") {
+  let journal2 = readJournal(state);
+  preflight(state, journal2);
+  if (journal2?.phase === "STORAGE_READY") {
     const current2 = readColumnSetup(state);
     validateColumnRegistry(current2);
     if (!port2.verifyServices(current2)) throw Error("Published service registry changed; inspect before reopening");
@@ -10576,21 +10744,21 @@ async function finishBankSetup(state, port2) {
   building = true;
   try {
     const all = units(state);
-    journal ??= { version: 1, signature: signature2(state), phase: "BUILDING", pairs: all.map(({ unit }) => ({ id: unit.unitId, phase: "PLANNED" })) };
-    save2(journal);
+    journal2 ??= { version: 1, signature: signature2(state), phase: "BUILDING", pairs: all.map(({ unit }) => ({ id: unit.unitId, phase: "PLANNED" })) };
+    save2(journal2);
     beginColumnExpansion(state, BANK_SETUP_BAYS.length === 40 ? 40 : 20);
     const witness = new NativeColumnWitness();
     for (const [index, { bay, unit }] of all.entries()) {
       port2.assertAuthorized();
-      const record = journal.pairs[index];
+      const record = journal2.pairs[index];
       if (record.phase === "PLANNED") {
-        preflight(state, journal, index);
+        preflight(state, journal2, index);
         record.phase = "INTENT";
-        save2(journal);
-        const dim = world8.getDimension(state.dimension), permutation = BlockPermutation2.resolve("minecraft:chest", { facing_direction: unit.facing });
+        save2(journal2);
+        const dim = world10.getDimension(state.dimension), permutation = BlockPermutation2.resolve("minecraft:chest", { facing_direction: unit.facing });
         for (const p of [unit.a, unit.b]) dim.getBlock(p).setPermutation(permutation);
         record.phase = "PLACED";
-        save2(journal);
+        save2(journal2);
         await nextTick();
       }
       port2.assertAuthorized();
@@ -10598,7 +10766,7 @@ async function finishBankSetup(state, port2) {
         containers(state, unit);
         witness.commission(state.dimension, unit);
         record.phase = "VERIFIED";
-        save2(journal);
+        save2(journal2);
       }
       if (record.phase === "VERIFIED") {
         const registry2 = readColumnSetup(state), existing = registry2.columns.find((c) => c.columnId === `column_${bay.bayNumber}`)?.units.find((u) => u.unitId === unit.unitId);
@@ -10606,7 +10774,7 @@ async function finishBankSetup(state, port2) {
           if (!identical(existing, unit)) throw Error("Column changed during setup");
         } else linkPlacedColumnUnit(state, bay.stallId, `column_${bay.bayNumber}`, unit, witness);
         record.phase = "LINKED";
-        save2(journal);
+        save2(journal2);
       }
       port2.progress?.(index + 1, all.length);
     }
@@ -10617,8 +10785,8 @@ async function finishBankSetup(state, port2) {
     registerColumnMarketStorage(state, registry);
     port2.publishServices(registry);
     if (!port2.verifyServices(registry)) throw Error("Service registration did not verify");
-    journal.phase = "STORAGE_READY";
-    save2(journal);
+    journal2.phase = "STORAGE_READY";
+    save2(journal2);
     return registry;
   } finally {
     building = false;
@@ -10626,10 +10794,10 @@ async function finishBankSetup(state, port2) {
 }
 
 // source/server-addons/economy/src/runtime/bank_protection_bridge.ts
-import { system as system8, ScriptEventSource as ScriptEventSource2 } from "@minecraft/server";
+import { system as system12, ScriptEventSource as ScriptEventSource3 } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/storefronts.ts
-import { world as world9 } from "@minecraft/server";
+import { world as world11 } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/storefront_layout.ts
 var STOREFRONT_OFFSETS = [{ "slotId": "left_01", "x": 4, "y": 1, "z": 16, "facing": "east" }, { "slotId": "left_02", "x": 4, "y": 1, "z": 17, "facing": "east" }, { "slotId": "left_03", "x": 4, "y": 1, "z": 18, "facing": "east" }, { "slotId": "left_04", "x": 4, "y": 1, "z": 19, "facing": "east" }, { "slotId": "left_05", "x": 4, "y": 1, "z": 20, "facing": "east" }, { "slotId": "left_06", "x": 4, "y": 1, "z": 21, "facing": "east" }, { "slotId": "left_07", "x": 4, "y": 1, "z": 22, "facing": "east" }, { "slotId": "left_08", "x": 4, "y": 1, "z": 23, "facing": "east" }, { "slotId": "left_09", "x": 4, "y": 1, "z": 24, "facing": "east" }, { "slotId": "left_10", "x": 4, "y": 1, "z": 25, "facing": "east" }, { "slotId": "right_01", "x": 30, "y": 1, "z": 16, "facing": "west" }, { "slotId": "right_02", "x": 30, "y": 1, "z": 17, "facing": "west" }, { "slotId": "right_03", "x": 30, "y": 1, "z": 18, "facing": "west" }, { "slotId": "right_04", "x": 30, "y": 1, "z": 19, "facing": "west" }, { "slotId": "right_05", "x": 30, "y": 1, "z": 20, "facing": "west" }, { "slotId": "right_06", "x": 30, "y": 1, "z": 21, "facing": "west" }, { "slotId": "right_07", "x": 30, "y": 1, "z": 22, "facing": "west" }, { "slotId": "right_08", "x": 30, "y": 1, "z": 23, "facing": "west" }, { "slotId": "right_09", "x": 30, "y": 1, "z": 24, "facing": "west" }, { "slotId": "right_10", "x": 30, "y": 1, "z": 25, "facing": "west" }, { "slotId": "island_a_west_01", "x": 10, "y": 1, "z": 18, "facing": "west" }, { "slotId": "island_a_west_02", "x": 10, "y": 1, "z": 19, "facing": "west" }, { "slotId": "island_a_west_03", "x": 10, "y": 1, "z": 20, "facing": "west" }, { "slotId": "island_a_west_04", "x": 10, "y": 1, "z": 21, "facing": "west" }, { "slotId": "island_a_west_05", "x": 10, "y": 1, "z": 22, "facing": "west" }, { "slotId": "island_a_east_01", "x": 11, "y": 1, "z": 18, "facing": "east" }, { "slotId": "island_a_east_02", "x": 11, "y": 1, "z": 19, "facing": "east" }, { "slotId": "island_a_east_03", "x": 11, "y": 1, "z": 20, "facing": "east" }, { "slotId": "island_a_east_04", "x": 11, "y": 1, "z": 21, "facing": "east" }, { "slotId": "island_a_east_05", "x": 11, "y": 1, "z": 22, "facing": "east" }, { "slotId": "island_b_west_01", "x": 23, "y": 1, "z": 18, "facing": "west" }, { "slotId": "island_b_west_02", "x": 23, "y": 1, "z": 19, "facing": "west" }, { "slotId": "island_b_west_03", "x": 23, "y": 1, "z": 20, "facing": "west" }, { "slotId": "island_b_west_04", "x": 23, "y": 1, "z": 21, "facing": "west" }, { "slotId": "island_b_west_05", "x": 23, "y": 1, "z": 22, "facing": "west" }, { "slotId": "island_b_east_01", "x": 24, "y": 1, "z": 18, "facing": "east" }, { "slotId": "island_b_east_02", "x": 24, "y": 1, "z": 19, "facing": "east" }, { "slotId": "island_b_east_03", "x": 24, "y": 1, "z": 20, "facing": "east" }, { "slotId": "island_b_east_04", "x": 24, "y": 1, "z": 21, "facing": "east" }, { "slotId": "island_b_east_05", "x": 24, "y": 1, "z": 22, "facing": "east" }];
@@ -10649,7 +10817,7 @@ function bankBound(bank) {
 }
 function read(bank) {
   bankBound(bank);
-  const raw = world9.getDynamicProperty(KEY3);
+  const raw = world11.getDynamicProperty(KEY3);
   if (raw === void 0) return { version: 1, bankSignature: stamp(bank), revision: 1, bindings: [] };
   if (typeof raw !== "string") throw Error("Invalid storefront registry");
   const value = JSON.parse(raw);
@@ -10673,7 +10841,7 @@ function inspectStorefrontSlot(bank, slotId, placed) {
   bankBound(bank);
   const slot = storefrontSlots(bank).find((s) => s.slotId === slotId);
   if (!slot) throw Error("Choose a reviewed storefront position");
-  const dimension = world9.getDimension(bank.dimension), counter = dimension.getBlock(slot.counter), shelf = dimension.getBlock(slot.shelf);
+  const dimension = world11.getDimension(bank.dimension), counter = dimension.getBlock(slot.counter), shelf = dimension.getBlock(slot.shelf);
   for (const p of [slot.counter, slot.shelf, slot.approach]) if (p.x <= bank.bounds.min.x || p.x >= bank.bounds.max.x || p.z <= bank.bounds.min.z || p.z >= bank.bounds.max.z || p.y >= bank.origin.y + 6) throw Error("Storefront position is outside the approved downstairs area");
   if (!counter || !shelf) throw Error("Load this storefront before setup");
   if (placed) {
@@ -10702,8 +10870,8 @@ function bindStorefront(bank, input, assertAuthorized, canRelink) {
   const next = { ...registry, revision: registry.revision + 1, bindings: [...registry.bindings.filter((b) => b.bayNumber !== bay.bayNumber), binding].sort((a, b) => a.bayNumber - b.bayNumber) };
   const raw = JSON.stringify(next);
   if (utf8ByteLength2(raw) > 3e4) throw Error("Storefront registry exceeds capacity");
-  world9.setDynamicProperty(KEY3, raw);
-  if (world9.getDynamicProperty(KEY3) !== raw) throw Error("Storefront link save could not be verified; inspect before retrying");
+  world11.setDynamicProperty(KEY3, raw);
+  if (world11.getDynamicProperty(KEY3) !== raw) throw Error("Storefront link save could not be verified; inspect before retrying");
   return { ...binding };
 }
 function boundStorefrontAt(bank, block) {
@@ -10718,6 +10886,18 @@ function boundStorefrontAt(bank, block) {
     return;
   }
   return { binding: { ...binding }, slot };
+}
+function unbindStorefront(bank, expected, revision, canRelease) {
+  const registry = read(bank), current2 = registry.bindings.find((row) => row.bayNumber === expected.bayNumber);
+  if (registry.revision !== revision || !current2 || current2.slotId !== expected.slotId || current2.revision !== expected.revision || current2.linkedBy !== expected.linkedBy || current2.linkedAt !== expected.linkedAt || !canRelease()) throw Error("Storefront ownership or shelf custody changed");
+  const raw = JSON.stringify({ ...registry, revision: registry.revision + 1, bindings: registry.bindings.filter((row) => row !== current2) });
+  world11.setDynamicProperty(KEY3, raw);
+  if (world11.getDynamicProperty(KEY3) !== raw) throw Error("Storefront unlink could not be verified");
+}
+function storefrontLabel(slotId) {
+  const index = STOREFRONT_OFFSETS.findIndex((slot) => slot.slotId === slotId);
+  if (index < 0) throw Error("Unknown storefront position");
+  return `Stall ${index + 1} \xB7 ${["Left wall", "Right wall", "Island A", "Island B"][Math.floor(index / 10)]}`;
 }
 
 // source/server-addons/economy/src/runtime/bank_protection_bridge.ts
@@ -10799,8 +10979,8 @@ function normalizeBankFixtures(state, layout) {
 function installBankProtectionBridge() {
   if (installed) return;
   installed = true;
-  system8.afterEvents.scriptEventReceive.subscribe((event) => {
-    if (event.id !== "economy:bank_protection_ack" || event.sourceType !== ScriptEventSource2.Server || event.sourceEntity || event.sourceBlock) return;
+  system12.afterEvents.scriptEventReceive.subscribe((event) => {
+    if (event.id !== "economy:bank_protection_ack" || event.sourceType !== ScriptEventSource3.Server || event.sourceEntity || event.sourceBlock) return;
     try {
       const data = JSON.parse(event.message);
       if (data.version !== 1 || !["landclaim", "grave"].includes(data.addon) || typeof data.zoneId !== "string" || typeof data.ready !== "boolean") return;
@@ -10874,7 +11054,7 @@ function requestBankProtection(state, createClaim = false, layout) {
   } else {
     delete record.invalidLayout;
   }
-  system8.sendScriptEvent("economy:bank_protection", JSON.stringify(payload));
+  system12.sendScriptEvent("economy:bank_protection", JSON.stringify(payload));
 }
 function bankProtectionReady(state, layout) {
   const zoneId = bankZoneId(state);
@@ -10897,7 +11077,7 @@ function bankProtectionReady(state, layout) {
 }
 
 // source/server-addons/economy/src/gameplay/combat_log_native.ts
-import { world as world11, system as system10, PlayerPermissionLevel as PlayerPermissionLevel2 } from "@minecraft/server";
+import { world as world13, system as system14, PlayerPermissionLevel as PlayerPermissionLevel2 } from "@minecraft/server";
 
 // source/server-addons/economy/src/gameplay/treasury_alerts.ts
 import { PlayerPermissionLevel as PlayerPermissionLevel3 } from "@minecraft/server";
@@ -10915,52 +11095,49 @@ var CARDINAL_DIRECTIONS = Object.freeze([
   "North-West"
 ]);
 
-// source/server-addons/economy/src/core/auction_bid_evidence.ts
-var key = (auctionId, accountId) => `crown-bidder:${auctionId}:${accountId}`;
-function read2(record) {
-  validatePublicHold(record);
-  const value = JSON.parse(record.payload ?? "{}").data;
-  if (record.kind !== "SERVICE_STATE" || record.coins !== 0 || !value || value.kind !== "CROWN_BIDDER" || typeof value.auctionId !== "string" || !value.auctionId || typeof value.accountId !== "string" || !value.accountId || record.holdId !== key(value.auctionId, value.accountId) || record.ownerAccountId !== value.accountId || !Number.isSafeInteger(value.acceptedCount) || value.acceptedCount < 1 || !Number.isSafeInteger(value.highest) || value.highest < 10 || !Array.isArray(value.recent) || !value.recent.length || value.recent.length > 16 || value.recent.length > value.acceptedCount || value.recent.some((bid, i) => ![bid.amount, bid.at, bid.revision].every(Number.isSafeInteger) || bid.amount < 10 || bid.at < 0 || bid.revision < 2 || i > 0 && (bid.amount <= value.recent[i - 1].amount || bid.revision <= value.recent[i - 1].revision)) || value.recent.at(-1).amount !== value.highest) throw Error("Accepted auction bidder evidence is corrupt");
-  return value;
-}
-function prepareAcceptedCrownBid(records, auctionId, accountId, amount, revision, now2) {
-  const id = key(auctionId, accountId), previous = records.get(id), old = previous ? read2(previous) : void 0;
-  if (!previous && records.size >= 8191) throw Error("Financial service capacity reached; auction history needs operator review before further bids");
-  const data = { kind: "CROWN_BIDDER", auctionId, accountId, highest: amount, acceptedCount: (old?.acceptedCount ?? 0) + 1, recent: [...old?.recent ?? [], { amount, at: now2, revision }].slice(-16) };
-  const proposed = validatePublicHold({ holdId: id, kind: "SERVICE_STATE", ownerAccountId: accountId, coins: 0, status: "HELD", revision: (previous?.revision ?? 0) + 1, createdAt: previous?.createdAt ?? now2, payload: JSON.stringify({ version: 1, data }) });
-  read2(proposed);
-  return proposed;
-}
-
-// source/server-addons/economy/src/runtime/crown_items.ts
-import {
-  ItemStack as ItemStack6,
-  EnchantmentTypes,
-  Potions as Potions2
-} from "@minecraft/server";
-
-// source/server-addons/economy/src/gameplay/crown_finance_adapter.ts
-import { world as world12 } from "@minecraft/server";
-
 // source/server-addons/economy/src/gameplay/bank_access.ts
 import { EquipmentSlot as EquipmentSlot2 } from "@minecraft/server";
+var BANK_CARD_OWNER_PROPERTY = "economy:card_owner";
+function hasAccountBankCard(player, accountId) {
+  try {
+    const owns = (item2) => item2?.typeId === "economy:bank_card" && item2.getDynamicProperty(BANK_CARD_OWNER_PROPERTY) === accountId;
+    const inventory = player.getComponent("minecraft:inventory")?.container;
+    if (inventory) {
+      for (let slot = 0; slot < inventory.size; slot++) if (owns(inventory.getItem(slot))) return true;
+    }
+    return owns(player.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot2.Offhand));
+  } catch {
+    return false;
+  }
+}
+function requireBankAccess(player, platform) {
+  if (platform.engine.getConfig?.()?.storageBackend !== "cow") return true;
+  const accountId = platform.account(player);
+  if (platform.engine.isAccountFenced?.(accountId)) {
+    player.sendMessage("\xA7e[Central Bank] Your account has unresolved recovery. If you disconnected during combat, your saved consequence must finish first; contact an operator if it is held.");
+    return false;
+  }
+  if (!platform.engine.getAccount(accountId)?.bankCardActivated) {
+    player.sendMessage("\xA7e[Central Bank] Visit a teller and activate your Server Card for free before using this service.");
+    return false;
+  }
+  if (!hasAccountBankCard(player, accountId)) {
+    player.sendMessage("\xA7e[Central Bank] Carry your activated Server Card anywhere in your inventory or offhand. Visit a teller for a free replacement.");
+    return false;
+  }
+  return true;
+}
 
 // source/server-addons/economy/src/gameplay/combat_ui.ts
 import {
-  ActionFormData as ActionFormData5,
-  ModalFormData as ModalFormData3,
-  MessageFormData as MessageFormData4
+  ModalFormData as ModalFormData3
 } from "@minecraft/server-ui";
 
 // source/server-addons/economy/src/gameplay/slayer_standings.ts
-import { world as world13 } from "@minecraft/server";
-import { ActionFormData as ActionFormData4 } from "@minecraft/server-ui";
-
-// source/server-addons/economy/src/gameplay/arena_modes_ui.ts
-import { ActionFormData as ActionFormData6, MessageFormData as MessageFormData5 } from "@minecraft/server-ui";
+import { world as world14 } from "@minecraft/server";
 
 // source/server-addons/economy/src/gameplay/practice_return.ts
-import { world as world14 } from "@minecraft/server";
+import { world as world15 } from "@minecraft/server";
 
 // source/server-addons/economy/src/gameplay/financial_gameplay.ts
 var installed2;
@@ -10992,7 +11169,7 @@ var CivicBoardLabelController = class {
       if (!fixture) continue;
       const viewers = players.filter((player) => player.isValid && contains(zone, player.dimension.id, player.location) && Math.hypot(player.location.x - fixture.x, player.location.y - fixture.y, player.location.z - fixture.z) <= 16);
       if (!viewers.length) continue;
-      const dimension = world16.getDimension(zone.dimension);
+      const dimension = world17.getDimension(zone.dimension);
       if (dimension.getBlock(fixture)?.typeId !== fixture.typeId) continue;
       const bounties = state?.combat.bounties() ?? [], rows = bounties.slice(0, 3).map((bounty) => `${clean(state.platform.engine.getAccount(bounty.target)?.displayName ?? "Player")} \xB7 ${bountyRow(bounty, now2, state.combat.isWanted(bounty.target, now2), state.combat.newTermsVersion)}`);
       const text = [`${BOARD_ICONS.bounty} BOUNTIES`, ...rows, ...rows.length ? [] : [state ? "No targets right now" : "Bounty board"], "Use the board for details"].join("\n");
@@ -11005,7 +11182,7 @@ var CivicBoardLabelController = class {
         shape.color = { red: 1, green: 1, blue: 1, alpha: 1 };
         shape.depthTest = true;
         shape.backgroundColorOverride = { red: 0, green: 0, blue: 0, alpha: 0 };
-        world16.primitiveShapesManager.addText(shape, dimension);
+        world17.primitiveShapesManager.addText(shape, dimension);
         this.shapes.set(key2, shape);
       } else if (shape.text !== text) shape.setText(text);
       shape.visibleTo = [...viewers];
@@ -11022,7 +11199,7 @@ var CivicBoardLabelController = class {
 };
 
 // source/reviews/competitive-survival-2026-10-28/setup_usability_native.ts
-import { world as world21, ItemStack as ItemStack8 } from "@minecraft/server";
+import { world as world22, ItemStack as ItemStack7 } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/civic_catalog.ts
 var CIVIC_CATALOG = {
@@ -11754,7 +11931,7 @@ var CIVIC_CATALOG = {
 };
 
 // source/server-addons/economy/src/runtime/civic_structures.ts
-import { world as world17 } from "@minecraft/server";
+import { world as world18 } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/arena_profile.ts
 var ARENA_PROFILE = {
@@ -11913,6 +12090,13 @@ var ARENA_PROFILE = {
       "support": "minecraft:stone"
     },
     {
+      "role": "attendant",
+      "x": 35.5,
+      "y": 3,
+      "z": 22.5,
+      "support": "minecraft:stone"
+    },
+    {
       "role": "team_a_0",
       "x": 19.5,
       "y": 3,
@@ -12057,7 +12241,7 @@ function civicPlacementZone(p) {
   return zone;
 }
 function verifyCivicPlacement(p) {
-  const profile = civicProfile(p.kind), [w, , l] = profile.dimensions, dimension = world17.getDimension("minecraft:overworld");
+  const profile = civicProfile(p.kind), [w, , l] = profile.dimensions, dimension = world18.getDimension("minecraft:overworld");
   for (const a of [...profile.anchors, ...profile.fixtures]) {
     const point2 = civicTransform(a, p.origin, p.rotation, w, l);
     if (dimension.getBlock(point2)?.typeId !== a.typeId) throw Error(`Structure landmark missing at ${point2.x},${point2.y},${point2.z}`);
@@ -12075,11 +12259,11 @@ function verifyCivicPlacement(p) {
 }
 
 // source/server-addons/economy/src/runtime/civic_relocation.ts
-import { world as world18, system as system13 } from "@minecraft/server";
+import { world as world19, system as system17 } from "@minecraft/server";
 var movable = /* @__PURE__ */ new Set(["minecraft:item", "minecraft:cow", "minecraft:pig", "minecraft:sheep", "minecraft:chicken", "minecraft:rabbit"]);
 var inFootprint = (zone, p) => p.x >= zone.min.x && p.x < zone.max.x + 1 && p.z >= zone.min.z && p.z < zone.max.z + 1;
 function placementActors(zone) {
-  return world18.getDimension(zone.dimension).getEntities({ location: zone.min, volume: { x: zone.max.x - zone.min.x + 1, y: zone.max.y - zone.min.y + 1, z: zone.max.z - zone.min.z + 1 } }).filter((entity2) => entity2.isValid);
+  return world19.getDimension(zone.dimension).getEntities({ location: zone.min, volume: { x: zone.max.x - zone.min.x + 1, y: zone.max.y - zone.min.y + 1, z: zone.max.z - zone.min.z + 1 } }).filter((entity2) => entity2.isValid);
 }
 function assertMovable(entity2) {
   if (entity2.typeId === "minecraft:falling_block") throw Error("Falling blocks must settle before placement; wait and preview again");
@@ -12090,7 +12274,7 @@ function safeRelocationTarget(zone, p, bank) {
   if (inFootprint(zone, p) || Math.abs(p.x) > 29999e3 || Math.abs(p.z) > 29999e3 || p.y < -62 || p.y > 316) return false;
   if (bank?.dimension === zone.dimension && p.x >= bank.bounds.min.x - 1 && p.x <= bank.bounds.max.x + 1 && p.z >= bank.bounds.min.z - 1 && p.z <= bank.bounds.max.z + 1) return false;
   if (civicZones().some((other) => other.kind !== "town" && other.dimension === zone.dimension && p.x >= other.min.x - 1 && p.x <= other.max.x + 1 && p.z >= other.min.z - 1 && p.z <= other.max.z + 1)) return false;
-  const dimension = world18.getDimension(zone.dimension);
+  const dimension = world19.getDimension(zone.dimension);
   for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
     const floor = dimension.getBlock({ x: Math.floor(p.x) + dx, y: p.y - 1, z: Math.floor(p.z) + dz });
     if (!floor?.isSolid || !["minecraft:grass_block", "minecraft:dirt", "minecraft:stone", "minecraft:gravel", "minecraft:sand"].includes(floor.typeId)) return false;
@@ -12103,7 +12287,7 @@ function previewCivicRelocation(zone, bank) {
   if (actors2.length > 32) throw Error("More than 32 entities need relocation; split the cleanup into reviewed batches");
   actors2.forEach(assertMovable);
   if (!actors2.length) return [];
-  const dimension = world18.getDimension(zone.dimension), targets = [];
+  const dimension = world19.getDimension(zone.dimension), targets = [];
   let inspected = 0;
   for (let ring = 4; ring <= 16 && targets.length < actors2.length; ring += 4) {
     for (let edge = 0; edge < 4 && targets.length < actors2.length; edge++) {
@@ -12138,13 +12322,13 @@ function moveCivicActor(zone, row, bank) {
   if (!actor || actor.typeId !== row.typeId) throw Error("Original entity is missing; never recreate it");
   assertMovable(actor);
   if (!safeRelocationTarget(zone, row.to, bank)) throw Error("Relocation destination changed; inspect partial relocation before continuing");
-  actor.teleport(row.to, { dimension: world18.getDimension(zone.dimension), checkForBlocks: true });
+  actor.teleport(row.to, { dimension: world19.getDimension(zone.dimension), checkForBlocks: true });
   actor.clearVelocity();
   if (!actor.isValid || actor.id !== row.id || actor.dimension.id !== zone.dimension || Math.hypot(actor.location.x - row.to.x, actor.location.y - row.to.y, actor.location.z - row.to.z) > 0.1) throw Error("Relocation result is uncertain; inspect the original entity and saved coordinates");
 }
 
 // source/server-addons/economy/src/runtime/gazebo_host.ts
-import { world as world19, system as system14, PlayerPermissionLevel as PlayerPermissionLevel5 } from "@minecraft/server";
+import { world as world20, system as system18, PlayerPermissionLevel as PlayerPermissionLevel5 } from "@minecraft/server";
 var GazeboUnloaded = class extends Error {
 };
 var HOST_LABEL = "\xA76Lottery & Auctions\xA7r\nInteract for tickets or bids";
@@ -12153,7 +12337,7 @@ var PROOF = "economy:gazebo_host";
 var TYPE = "economy:lottery_host";
 var signature3 = (zone) => JSON.stringify([zone.dimension, zone.min, zone.max, zone.fixtures]);
 function gazeboHostState() {
-  const raw = world19.getDynamicProperty(KEY4);
+  const raw = world20.getDynamicProperty(KEY4);
   if (raw === void 0) return;
   const state = JSON.parse(String(raw));
   if (state.version !== 1 || state.placement?.kind !== "gazebo" || typeof state.zoneSignature !== "string" || typeof state.nonce !== "string" || !/^gazebo_host_[a-z0-9_]+$/.test(state.nonce) || !["INTENT", "READY", "HELD"].includes(state.phase) || !Array.isArray(state.retired) || state.retired.length > 8 || new Set(state.retired.map((row) => row.id)).size !== state.retired.length || state.retired.some((row) => !row || typeof row.id !== "string" || !row.id || typeof row.nonce !== "string" || !/^gazebo_host_[a-z0-9_]+$/.test(row.nonce)) || state.entityId !== void 0 && (typeof state.entityId !== "string" || !state.entityId) || state.phase === "READY" && !state.entityId) throw Error("Gazebo host recovery record is invalid");
@@ -12162,8 +12346,8 @@ function gazeboHostState() {
 }
 function save3(state) {
   const raw = JSON.stringify(state);
-  world19.setDynamicProperty(KEY4, raw);
-  if (world19.getDynamicProperty(KEY4) !== raw) throw Error("Gazebo host save could not be verified; inspect before retrying");
+  world20.setDynamicProperty(KEY4, raw);
+  if (world20.getDynamicProperty(KEY4) !== raw) throw Error("Gazebo host save could not be verified; inspect before retrying");
 }
 function registeredZone(p) {
   const expected = civicPlacementZone(p), zone = civicZones().find((z) => z.kind === "gazebo");
@@ -12175,7 +12359,7 @@ function gazeboHostPoints(p) {
   return { point: { x: block.x + 0.5, y: block.y, z: block.z + 0.5 }, approach: { x: approach.x + 0.5, y: approach.y, z: approach.z + 0.5 } };
 }
 function verifyFloor(p) {
-  const zone = registeredZone(p), dimension = world19.getDimension(zone.dimension);
+  const zone = registeredZone(p), dimension = world20.getDimension(zone.dimension);
   for (const position of Object.values(gazeboHostPoints(p))) {
     const floor = dimension.getBlock({ ...position, y: position.y - 1 });
     if (!floor) throw new GazeboUnloaded("Gazebo chunk is unloaded");
@@ -12187,11 +12371,11 @@ function verifyFloor(p) {
     }
   }
 }
-var actors = (zone) => world19.getDimension(zone.dimension).getEntities({ type: TYPE });
+var actors = (zone) => world20.getDimension(zone.dimension).getEntities({ type: TYPE });
 function entity(id) {
   if (!id) return;
   try {
-    const value = world19.getEntity(id);
+    const value = world20.getEntity(id);
     return value?.isValid ? value : void 0;
   } catch {
     return;
@@ -12230,13 +12414,13 @@ function reconcileGazeboHost() {
     if (unknown.length) throw Error("Another lottery host is in the gazebo; inspect it before creating or replacing one");
     if (!host) {
       if (state.phase !== "INTENT") throw Error("Saved host is missing or unloaded. Load the gazebo and explicitly review replacement");
-      host = world19.getDimension(zone.dimension).spawnEntity(TYPE, gazeboHostPoints(state.placement).point);
+      host = world20.getDimension(zone.dimension).spawnEntity(TYPE, gazeboHostPoints(state.placement).point);
       host.setDynamicProperty(PROOF, state.nonce);
       host.addTag("economy:gazebo_host");
       if (!proof(host, state.nonce)) throw Error("Spawn identity could not be verified");
     }
     const { point: point2, approach } = gazeboHostPoints(state.placement);
-    if (host.dimension.id !== zone.dimension || Math.hypot(host.location.x - point2.x, host.location.y - point2.y, host.location.z - point2.z) > 0.01 || host.nameTag !== HOST_LABEL) host.teleport(point2, { dimension: world19.getDimension(zone.dimension), checkForBlocks: true, rotation: { x: 0, y: Math.atan2(-(approach.x - point2.x), approach.z - point2.z) * 180 / Math.PI } });
+    if (host.dimension.id !== zone.dimension || Math.hypot(host.location.x - point2.x, host.location.y - point2.y, host.location.z - point2.z) > 0.01 || host.nameTag !== HOST_LABEL) host.teleport(point2, { dimension: world20.getDimension(zone.dimension), checkForBlocks: true, rotation: { x: 0, y: Math.atan2(-(approach.x - point2.x), approach.z - point2.z) * 180 / Math.PI } });
     if (host.nameTag !== HOST_LABEL) host.nameTag = HOST_LABEL;
     if (state.entityId !== host.id || state.phase !== "READY" || state.reason) {
       state.entityId = host.id;
@@ -12291,10 +12475,10 @@ function gazeboHostAnchor(target) {
 }
 
 // source/reviews/competitive-survival-2026-10-28/native_support.ts
-import { system as system15 } from "@minecraft/server";
+import { system as system19 } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/storage.ts
-import { world as world20 } from "@minecraft/server";
+import { world as world21 } from "@minecraft/server";
 var WorldStoragePort = class _WorldStoragePort {
   static PREFIX = "bedrock_econ:shard:";
   static INDEX_KEY = "bedrock_econ:shard_index";
@@ -12329,7 +12513,7 @@ var WorldStoragePort = class _WorldStoragePort {
     }
   }
   getIndex() {
-    const raw = world20.getDynamicProperty(_WorldStoragePort.INDEX_KEY);
+    const raw = world21.getDynamicProperty(_WorldStoragePort.INDEX_KEY);
     if (raw === void 0 || raw === null) return [];
     if (typeof raw !== "string") {
       throw new Error(`Corrupted index property for ${_WorldStoragePort.INDEX_KEY}`);
@@ -12353,15 +12537,15 @@ var WorldStoragePort = class _WorldStoragePort {
     if (bytes > _WorldStoragePort.MAX_SHARD_BYTES) {
       throw new Error(`Shard index exceeds ${_WorldStoragePort.MAX_SHARD_BYTES} byte limit (${bytes} bytes)`);
     }
-    world20.setDynamicProperty(_WorldStoragePort.INDEX_KEY, serialized);
+    world21.setDynamicProperty(_WorldStoragePort.INDEX_KEY, serialized);
   }
   /** Bedrock already persists and enumerates property names. A single JSON
    * duplicate of all COW keys hits30KB long before the ledger itself is full.
    * Legacy indexes are validated before adopting native enumeration, not erased. */
   nativeIndexAvailable() {
-    const mode = world20.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY);
+    const mode = world21.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY);
     if (mode !== void 0 && mode !== "native-v1") throw new Error("Unsupported storage index mode");
-    const available = typeof world20.getDynamicPropertyIds === "function";
+    const available = typeof world21.getDynamicPropertyIds === "function";
     if (mode === "native-v1") {
       if (!available) throw new Error("Native storage enumeration is required for this world");
       return true;
@@ -12370,12 +12554,12 @@ var WorldStoragePort = class _WorldStoragePort {
     return available;
   }
   publishNativeIndexMode() {
-    if (world20.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY) === "native-v1") return;
-    world20.setDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY, "native-v1");
-    if (world20.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY) !== "native-v1") throw new Error("Storage index mode publication unverified");
+    if (world21.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY) === "native-v1") return;
+    world21.setDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY, "native-v1");
+    if (world21.getDynamicProperty(_WorldStoragePort.INDEX_MODE_KEY) !== "native-v1") throw new Error("Storage index mode publication unverified");
   }
   nativeKeys() {
-    const ids = world20.getDynamicPropertyIds();
+    const ids = world21.getDynamicPropertyIds();
     if (!Array.isArray(ids) || ids.some((id) => typeof id !== "string" || !id || id.includes("\0")) || new Set(ids).size !== ids.length) throw new Error("Invalid native storage property enumeration");
     return ids.filter((id) => id.startsWith(_WorldStoragePort.PREFIX)).map((id) => {
       const key2 = id.slice(_WorldStoragePort.PREFIX.length);
@@ -12386,7 +12570,7 @@ var WorldStoragePort = class _WorldStoragePort {
   loadShard(key2) {
     this.validateKey(key2);
     this.nativeIndexAvailable();
-    const val = world20.getDynamicProperty(_WorldStoragePort.PREFIX + key2);
+    const val = world21.getDynamicProperty(_WorldStoragePort.PREFIX + key2);
     if (val === void 0) return null;
     if (typeof val !== "string") throw new Error(`Corrupted non-string shard '${key2}'`);
     return val;
@@ -12402,7 +12586,7 @@ var WorldStoragePort = class _WorldStoragePort {
     }
     if (this.nativeIndexAvailable()) {
       this.publishNativeIndexMode();
-      world20.setDynamicProperty(_WorldStoragePort.PREFIX + key2, data);
+      world21.setDynamicProperty(_WorldStoragePort.PREFIX + key2, data);
       return;
     }
     const index = this.getIndex();
@@ -12412,7 +12596,7 @@ var WorldStoragePort = class _WorldStoragePort {
         throw new Error("Shard index capacity exhausted before write");
       }
     }
-    world20.setDynamicProperty(_WorldStoragePort.PREFIX + key2, data);
+    world21.setDynamicProperty(_WorldStoragePort.PREFIX + key2, data);
     if (!this.getIndex().includes(key2)) {
       this.saveIndex(index);
     }
@@ -12421,11 +12605,11 @@ var WorldStoragePort = class _WorldStoragePort {
     this.validateKey(key2);
     if (this.nativeIndexAvailable()) {
       this.publishNativeIndexMode();
-      world20.setDynamicProperty(_WorldStoragePort.PREFIX + key2, void 0);
+      world21.setDynamicProperty(_WorldStoragePort.PREFIX + key2, void 0);
       return;
     }
     const index = this.getIndex();
-    world20.setDynamicProperty(_WorldStoragePort.PREFIX + key2, void 0);
+    world21.setDynamicProperty(_WorldStoragePort.PREFIX + key2, void 0);
     if (index.includes(key2)) {
       const updated = index.filter((k) => k !== key2);
       this.saveIndex(updated);
@@ -12444,16 +12628,16 @@ var WorldStoragePort = class _WorldStoragePort {
 };
 
 // source/reviews/competitive-survival-2026-10-28/native_support.ts
-var wait = (ticks) => new Promise((resolve) => system15.runTimeout(resolve, ticks));
+var wait = (ticks) => new Promise((resolve) => system19.runTimeout(resolve, ticks));
 function assert(value, message) {
   if (!value) throw Error(message);
 }
 
 // source/reviews/competitive-survival-2026-10-28/setup_usability_native.ts
 async function qualifySetupUsability(platform, player, receipt) {
-  const dimension = world21.getDimension("minecraft:overworld"), placement = { kind: "gazebo", origin: { x: 48, y: 80, z: 48 }, rotation: 0 }, zone = civicPlacementZone(placement);
+  const dimension = world22.getDimension("minecraft:overworld"), placement = { kind: "gazebo", origin: { x: 48, y: 80, z: 48 }, rotation: 0 }, zone = civicPlacementZone(placement);
   for (let x = 53; x <= 57; x++) for (let z = 53; z <= 57; z++) dimension.getBlock({ x, y: 80, z }).setType("minecraft:stone");
-  const cow = dimension.spawnEntity("minecraft:cow", { x: 54.5, y: 81, z: 54.5 }), item2 = dimension.spawnItem(new ItemStack8("minecraft:diamond", 7), { x: 56.5, y: 81, z: 55.5 }), ids = [cow.id, item2.id];
+  const cow = dimension.spawnEntity("minecraft:cow", { x: 54.5, y: 81, z: 54.5 }), item2 = dimension.spawnItem(new ItemStack7("minecraft:diamond", 7), { x: 56.5, y: 81, z: 55.5 }), ids = [cow.id, item2.id];
   const rows = previewCivicRelocation(zone, platform.bank.getState());
   assert(rows.length === 2 && ids.every((id) => rows.some((row) => row.id === id)), "Native placement relocation missed an original actor");
   for (const row of rows) {
@@ -12467,14 +12651,14 @@ async function qualifySetupUsability(platform, player, receipt) {
   const stack = item2.getComponent("minecraft:item")?.itemStack;
   assert(stack?.typeId === "minecraft:diamond" && stack.amount === 7, "Native relocation changed the dropped original stack");
   receipt.checks.nativeCivicOriginalActorRelocation = true;
-  world21.structureManager.place(CIVIC_CATALOG.gazebo.asset, dimension, placement.origin, { includeBlocks: true, includeEntities: false, integrity: 1 });
+  world22.structureManager.place(CIVIC_CATALOG.gazebo.asset, dimension, placement.origin, { includeBlocks: true, includeEntities: false, integrity: 1 });
   await wait(2);
   verifyCivicPlacement(placement);
   saveCivicZone(zone);
   await waitForCivicRegistration(zone);
   const before = platform.engine.getLedger().generation, preview = previewGazeboHost(placement);
   configureGazeboHost(preview, player, () => platform.bank.isMaintenance());
-  const first = gazeboHostState(), host = first?.entityId ? world21.getEntity(first.entityId) : void 0;
+  const first = gazeboHostState(), host = first?.entityId ? world22.getEntity(first.entityId) : void 0;
   assert(first?.phase === "READY" && host && gazeboHostAnchor(host), "Actual gazebo host was not registered with the shared service anchor");
   const health = host.getComponent("minecraft:health").currentValue;
   host.applyDamage(5);
@@ -12490,13 +12674,13 @@ async function qualifySetupUsability(platform, player, receipt) {
   assert(stale, "Stale native host setup was accepted");
   configureGazeboHost(previewGazeboHost(placement), player, () => platform.bank.isMaintenance(), true);
   const replacement = gazeboHostState();
-  assert(replacement?.phase === "READY" && replacement.entityId !== first.entityId && !world21.getEntity(first.entityId), "Native host replacement retained its retired actor");
+  assert(replacement?.phase === "READY" && replacement.entityId !== first.entityId && !world22.getEntity(first.entityId), "Native host replacement retained its retired actor");
   assert(dimension.getEntities({ type: "economy:lottery_host" }).length === 1 && platform.engine.getLedger().generation === before, "Native host replacement duplicated an actor or changed financial state");
-  assert(gazeboHostAnchor(world21.getEntity(replacement.entityId)) !== void 0, "Replacement host lost the shared gazebo service");
+  assert(gazeboHostAnchor(world22.getEntity(replacement.entityId)) !== void 0, "Replacement host lost the shared gazebo service");
   receipt.checks.nativeGazeboStationaryProtectedHostReplacement = true;
   receipt.gazeboHostIdentity = replacement.entityId;
   const bountyPlacement = { kind: "bounty", origin: { x: 48, y: 80, z: 0 }, rotation: 0 }, bountyZone = civicPlacementZone(bountyPlacement), originalLocation = { ...player.location };
-  world21.structureManager.place(CIVIC_CATALOG.bounty.asset, dimension, bountyPlacement.origin, { includeBlocks: true, includeEntities: false, integrity: 1 });
+  world22.structureManager.place(CIVIC_CATALOG.bounty.asset, dimension, bountyPlacement.origin, { includeBlocks: true, includeEntities: false, integrity: 1 });
   await wait(2);
   verifyCivicPlacement(bountyPlacement);
   saveCivicZone(bountyZone);
@@ -12505,43 +12689,414 @@ async function qualifySetupUsability(platform, player, receipt) {
   player.teleport({ x: 53.5, y: 83, z: 2.5 }, { dimension });
   labels.refresh([player]);
   await wait(1);
-  const captions = world21.primitiveShapesManager.getShapes();
+  const captions = world22.primitiveShapesManager.getShapes();
   assert(captions.length === 1 && String(captions[0].text).includes("BOUNTIES") && !captions[0].defaultVisibleToAll && captions[0].visibleTo.length === 1, "Standalone bounty board label did not use its own registered zone");
   player.teleport({ x: 70, y: 83, z: 2 }, { dimension });
   labels.refresh([player]);
   await wait(1);
-  assert(world21.primitiveShapesManager.getShapes().length === 0, "Standalone bounty caption leaked outside its registered zone");
+  assert(world22.primitiveShapesManager.getShapes().length === 0, "Standalone bounty caption leaked outside its registered zone");
   labels.clear();
   player.teleport(originalLocation, { dimension });
   receipt.checks.nativeStandaloneBountyCaptionBoundary = true;
 }
 
 // source/reviews/competitive-survival-2026-10-28/bank_setup.ts
-import { world as world30, system as system23, GameMode, PlayerPermissionLevel as PlayerPermissionLevel9, ItemStack as ItemStack13 } from "@minecraft/server";
+import { world as world33, system as system28, GameMode, PlayerPermissionLevel as PlayerPermissionLevel9, ItemStack as ItemStack12 } from "@minecraft/server";
 import * as gameTest from "@minecraft/server-gametest";
 
+// source/server-addons/economy/src/gameplay/stall_selection.ts
+import { system as system20, world as world24, TextPrimitive as TextPrimitive2 } from "@minecraft/server";
+
+// source/server-addons/economy/src/runtime/stall_placement.ts
+import { BlockPermutation as BlockPermutation4, world as world23 } from "@minecraft/server";
+var KEY5 = "economy:self_serve_stalls";
+var bankKey = (bank) => JSON.stringify([bank.dimension, bank.origin, bank.structureHash]);
+function journal(bank) {
+  const raw = world23.getDynamicProperty(KEY5);
+  if (raw === void 0) return { bank: bankKey(bank), rows: [] };
+  if (typeof raw !== "string") throw Error("Storefront recovery record cannot be read");
+  const data = JSON.parse(raw), slots = storefrontSlots(bank);
+  if (data.bank !== bankKey(bank) || !Array.isArray(data.rows) || data.rows.length > slots.length || new Set(data.rows.map((r) => r.slot)).size !== data.rows.length || new Set(data.rows.map((r) => r.bay)).size !== data.rows.length || data.rows.some((r) => !slots.some((s) => s.slotId === r.slot) || !BANK_SETUP_BAYS.some((b) => b.bayNumber === r.bay) || !r.account || typeof r.account !== "string" || !Number.isSafeInteger(r.sequence) || r.sequence < 1 || !Number.isSafeInteger(r.at) || r.at < 0 || !["PLACING", "OPEN", "REMOVING"].includes(r.phase))) throw Error("Storefront recovery requires review");
+  return data;
+}
+function save4(bank, note, remove = false) {
+  const record = journal(bank), old = record.rows.find((row) => row.slot === note.slot);
+  if (old && (old.account !== note.account || old.sequence !== note.sequence || old.bay !== note.bay || old.at !== note.at)) throw Error("Storefront placement changed");
+  record.rows = record.rows.filter((row) => row.slot !== note.slot);
+  if (!remove) record.rows.push(note);
+  const raw = JSON.stringify(record);
+  world23.setDynamicProperty(KEY5, raw);
+  if (world23.getDynamicProperty(KEY5) !== raw) throw Error("Storefront recovery save unverified");
+}
+function cells(bank, slot) {
+  const dim = world23.getDimension(bank.dimension), counter = dim.getBlock(slot.counter), shelf = dim.getBlock(slot.shelf);
+  if (!counter || !shelf) throw Error("Load the storefront before continuing");
+  return { dim, counter, shelf };
+}
+function clearForBuild(bank, slot) {
+  return world23.getDimension(bank.dimension).getEntities({ location: slot.counter, volume: { x: 0.999, y: 1.999, z: 0.999 } }).length === 0;
+}
+var StallPlacement = class {
+  constructor(platform, publish = (bank) => {
+    requestBankProtection(bank, false, BANK_LAYOUT);
+    platform.bank.refreshDisplays();
+  }) {
+    this.platform = platform;
+    this.publish = publish;
+  }
+  preview;
+  ownsBay(stallId) {
+    const bank = this.platform.bank.getState();
+    return !!bank && journal(bank).rows.some((row) => BANK_SETUP_BAYS.some((b) => b.bayNumber === row.bay && b.stallId === stallId));
+  }
+  ready(bank) {
+    const p = this.platform, current2 = p.bank.getState();
+    if (!p.services?.gateway.ready || p.bank.isMaintenance() || !p.engine.getBankCommission()?.commissioned || !current2 || bankKey(current2) !== bankKey(bank)) throw Error("Bank services are unavailable");
+  }
+  positions(bank, account, options = {}) {
+    this.ready(bank);
+    const p = this.platform, services = p.services, store = services.registry(), owners = services.bindings(), own = owners.find((b) => b.accountId === account);
+    if (!store || store.phase !== "READY") return [];
+    const ledger = p.engine.getLedger(), links = storefrontBindings(bank), notes = journal(bank).rows;
+    if (account && [...ledger.stalls.values()].some((s) => s.ownerAccountId === account)) return [];
+    const bays = BANK_SETUP_BAYS.filter((b) => store.columns.some((c) => c.stallId === b.stallId) && !ledger.stalls.has(b.stallId) && !notes.some((n) => n.bay === b.bayNumber) && (own ? own.stallId === b.stallId : !owners.some((o) => o.stallId === b.stallId)));
+    const free = bays.find((b) => !links.some((row) => row.bayNumber === b.bayNumber)), result = [];
+    const now2 = Date.now(), signature4 = bankKey(bank);
+    if (options.preview && (!this.preview || this.preview.bank !== signature4 || now2 >= this.preview.expires)) {
+      this.preview = { bank: signature4, expires: now2 + 1e3, fits: /* @__PURE__ */ new Map() };
+    }
+    const fits = options.preview ? this.preview?.fits : void 0;
+    for (const slot of storefrontSlots(bank)) {
+      if (options.slotId && options.slotId !== slot.slotId) continue;
+      if (notes.some((note) => note.slot === slot.slotId)) continue;
+      const link = links.find((row) => row.slotId === slot.slotId);
+      if (!link && p.isNativeSelfServeQualified?.() !== true) continue;
+      const bay = link ? bays.find((b) => b.bayNumber === link.bayNumber) : free;
+      if (!bay) continue;
+      const key2 = slot.slotId + (link ? ":built" : ":empty");
+      let valid = fits?.get(key2);
+      if (valid === void 0) try {
+        inspectStorefrontSlot(bank, slot.slotId, !!link);
+        valid = true;
+        if (!link) {
+          const { counter, shelf } = cells(bank, slot);
+          valid = counter.isAir && shelf.isAir;
+        }
+      } catch {
+        valid = false;
+      }
+      fits?.set(key2, valid);
+      if (valid) result.push({ slot, bay: bay.bayNumber, legacy: !!link });
+    }
+    return result;
+  }
+  build(player, account, bank, position, expectedFee, guard) {
+    guard();
+    const [current2] = this.positions(bank, account, { slotId: position.slot.slotId });
+    if (!current2 || current2.legacy !== position.legacy) throw Error("That spot was just taken. Choose another.");
+    const { slot, bay, legacy } = current2, p = this.platform, service = p.services, at2 = Date.now(), baySpec = BANK_SETUP_BAYS.find((b) => b.bayNumber === bay);
+    const sequence2 = service.gateway.nextSequence("services:" + account), balance = p.engine.getAccount(account);
+    if (!balance || (service.binding(account)?.marketTier ? 0 : 10) !== expectedFee || balance.coins < expectedFee) throw Error("Opening fee or available balance changed");
+    const purchase = () => service.enable(account, "MARKET", sequence2, at2, { stallId: baySpec.stallId, displayName: player.name, location: { dimension: bank.dimension, ...slot.counter } });
+    if (legacy) {
+      purchase();
+      try {
+        p.bank.refreshDisplays();
+      } catch {
+        throw Error("Your stall is open. Its display refresh is pending.");
+      }
+      return;
+    }
+    if (!clearForBuild(bank, slot)) throw Error("Step clear of the counter before building");
+    const rev = storefrontRevision(bank), note = { slot: slot.slotId, bay, at: at2, sequence: sequence2, account, phase: "PLACING" };
+    save4(bank, note);
+    try {
+      const { counter, shelf } = cells(bank, slot);
+      if (!counter.isAir || !shelf.isAir) throw Error("Storefront cells changed");
+      counter.setType("economy:market_stall");
+      shelf.setPermutation(BlockPermutation4.resolve("minecraft:birch_shelf", { "minecraft:cardinal_direction": slot.facing }));
+      bindStorefront(bank, { bayNumber: bay, slotId: slot.slotId, expectedRevision: rev, operatorId: account, now: at2 }, guard, () => false);
+      purchase();
+    } catch (error) {
+      this.recover(bank, note);
+      throw error;
+    }
+    try {
+      this.recover(bank, note);
+    } catch (error) {
+      console.warn("[Storefront publication] " + String(error));
+      throw Error("Your stall was purchased. Its display is awaiting recovery.");
+    }
+  }
+  reconcile(bank) {
+    this.ready(bank);
+    const ledger = this.platform.engine.getLedger();
+    const pending = [];
+    for (const note of journal(bank).rows) {
+      const bay = BANK_SETUP_BAYS.find((b) => b.bayNumber === note.bay);
+      if (note.phase === "OPEN" && ledger.stalls.get(bay.stallId)?.ownerAccountId === note.account) continue;
+      try {
+        this.recover(bank, note);
+      } catch (error) {
+        pending.push(note.slot + " " + String(error));
+      }
+    }
+    if (pending.length) throw Error(pending.join(" / "));
+  }
+  recover(bank, note) {
+    this.ready(bank);
+    const p = this.platform, slot = storefrontSlots(bank).find((s) => s.slotId === note.slot), bay = BANK_SETUP_BAYS.find((b) => b.bayNumber === note.bay);
+    const stall = p.engine.getLedger().stalls.get(bay.stallId), links = storefrontBindings(bank);
+    const link = links.find((row) => row.slotId === note.slot || row.bayNumber === note.bay);
+    if (link && (link.slotId !== note.slot || link.bayNumber !== note.bay || link.linkedBy !== note.account || link.linkedAt !== note.at)) throw Error("Storefront mapping changed during recovery");
+    if (stall) {
+      if (stall.ownerAccountId !== note.account || !link || stall.createdAt !== note.at || note.phase === "REMOVING") throw Error("Storefront ownership changed during recovery");
+      if (note.phase === "PLACING") {
+        inspectStorefrontSlot(bank, note.slot, true);
+        this.publish(bank);
+        save4(bank, { ...note, phase: "OPEN" });
+      }
+      return;
+    }
+    const { counter, shelf } = cells(bank, slot);
+    if (!counter.isAir && counter.typeId !== "economy:market_stall" || !shelf.isAir && (shelf.typeId !== "minecraft:birch_shelf" || shelf.permutation.getState("minecraft:cardinal_direction") !== slot.facing)) throw Error("Storefront fixtures changed during recovery");
+    if (note.phase === "OPEN" && !link) throw Error("Released storefront mapping needs review");
+    if (link && p.canRelinkStorefront?.(bay.stallId) !== true) throw Error("Return all display stock before removing this storefront");
+    if (note.phase !== "REMOVING") {
+      note = { ...note, phase: "REMOVING" };
+      save4(bank, note);
+    }
+    if (link) unbindStorefront(bank, link, storefrontRevision(bank), () => p.canRelinkStorefront?.(bay.stallId) === true);
+    if (!shelf.isAir) shelf.setType("minecraft:air");
+    if (!counter.isAir) counter.setType("minecraft:air");
+    const after = cells(bank, slot);
+    if (!after.shelf.isAir || !after.counter.isAir) throw Error("Storefront removal unverified");
+    this.publish(bank);
+    save4(bank, note, true);
+  }
+};
+
+// source/server-addons/economy/src/gameplay/stall_selection.ts
+var distance = (p, spot) => Math.hypot(p.location.x - spot.slot.counter.x - 0.5, p.location.y - spot.slot.counter.y, p.location.z - spot.slot.counter.z - 0.5);
+var StallSelection = class {
+  constructor(platform) {
+    this.platform = platform;
+    this.placement = new StallPlacement(platform);
+  }
+  active = /* @__PURE__ */ new Map();
+  interval;
+  recoveryError;
+  get recoveryPending() {
+    return !!this.recoveryError;
+  }
+  placement;
+  start(player) {
+    const p = this.platform, bank = p.bank.getState();
+    if (!bank || !p.bank.canUseTeller(player) || !p.bank.canMutate(player) || !requireBankAccess(player, p)) return;
+    const prior = this.active.get(player.id);
+    if (prior) this.end(prior);
+    try {
+      this.reconcile();
+      const account = p.account(player), positions = this.placement.positions(bank, account, { preview: true });
+      if (!positions.length) {
+        player.sendMessage("No stall position is available for your account right now.");
+        return;
+      }
+      this.active.set(player.id, {
+        player,
+        account,
+        bank,
+        positions,
+        fee: p.services.binding(account)?.marketTier ? 0 : 10,
+        deadline: Date.now() + 12e4,
+        phase: "PICK",
+        nextRefresh: 0,
+        wasCrouching: player.isSneaking,
+        labels: /* @__PURE__ */ new Map()
+      });
+      player.sendMessage("Choose a glowing stall position and crouch. At a prebuilt stall, stand in front of the shelf.");
+      if (this.interval === void 0) this.interval = system20.runInterval(() => this.tick(), 4);
+    } catch (error) {
+      player.sendMessage(String(error));
+    }
+  }
+  held(id, except) {
+    return [...this.active.values()].some((s) => s !== except && s.phase === "HELD" && s.chosen?.slot.slotId === id);
+  }
+  reconcile() {
+    const bank = this.platform.bank.getState();
+    if (!bank || !this.platform.services?.gateway.ready || this.platform.bank.isMaintenance()) return;
+    try {
+      this.placement.reconcile(bank);
+      this.recoveryError = void 0;
+    } catch (error) {
+      const message = String(error);
+      if (message !== this.recoveryError) console.warn("[STORE_FRONT_RECOVERY] " + message);
+      this.recoveryError = message;
+    }
+  }
+  available(bank) {
+    try {
+      return this.placement.positions(bank, void 0, { preview: true }).filter((s) => !this.held(s.slot.slotId)).length;
+    } catch {
+      return 0;
+    }
+  }
+  end(s, message) {
+    for (const shape of s.labels.values()) try {
+      shape.remove();
+    } catch {
+    }
+    s.labels.clear();
+    for (const [id, session] of this.active) if (session === s) this.active.delete(id);
+    if (!this.active.size && this.interval !== void 0) {
+      system20.clearRun(this.interval);
+      this.interval = void 0;
+    }
+    if (message && s.player.isValid) s.player.sendMessage(message);
+  }
+  valid(s, now2) {
+    const p = s.player, b = s.bank, l = p.isValid ? p.location : void 0;
+    return !!l && now2 < s.deadline && p.dimension.id === b.dimension && l.x >= b.bounds.min.x && l.x <= b.bounds.max.x && l.z >= b.origin.z + 14 && l.z <= b.bounds.max.z && l.y >= b.origin.y && l.y < b.origin.y + 6 && this.platform.account(p) === s.account;
+  }
+  labels(s, open) {
+    const nearest = open.filter((pos) => distance(s.player, pos) <= 12).sort((a, b) => distance(s.player, a) - distance(s.player, b)).slice(0, 12);
+    const keep = new Set(nearest.map((row) => row.slot.slotId));
+    for (const [id, shape] of s.labels) if (!keep.has(id)) {
+      shape.remove();
+      s.labels.delete(id);
+    }
+    for (const pos of nearest) {
+      const id = pos.slot.slotId, c = pos.slot.counter, dim = s.player.dimension;
+      const text = storefrontLabel(id).replace(" \xB7 ", "\n") + (s.phase === "HELD" ? "\nStep off to build" : "");
+      let shape = s.labels.get(id);
+      if (!shape) {
+        shape = new TextPrimitive2({ dimension: dim, x: c.x + 0.5, y: c.y + 2, z: c.z + 0.5 }, text);
+        shape.defaultVisibleToAll = false;
+        shape.visibleTo = [s.player];
+        shape.scale = 0.55;
+        shape.depthTest = true;
+        world24.primitiveShapesManager.addText(shape, dim);
+        s.labels.set(id, shape);
+      } else if (shape.text !== text) shape.setText(text);
+    }
+  }
+  async review(s, spot) {
+    const player = s.player;
+    s.phase = "REVIEW";
+    try {
+      const balance = this.platform.engine.getAccount(s.account)?.coins ?? 0;
+      const choice = await showMenu(player, {
+        area: "Market",
+        screen: "Open your stall here?",
+        body: [storefrontLabel(spot.slot.slotId), `Fee: ${s.fee} coins \xB7 Balance after: ${balance - s.fee} coins`],
+        buttons: [{ id: "open", label: s.fee ? `Open stall for ${s.fee} coins` : "Reopen stall for free", role: "primary" }, { id: "again", label: "Pick another" }, { id: "cancel", label: "Cancel" }],
+        exit: "none"
+      });
+      if (![...this.active.values()].includes(s)) return;
+      if (!this.valid(s, Date.now()) || choice.kind !== "selected" || choice.id === "cancel") {
+        this.end(s, "Stall selection cancelled.");
+        return;
+      }
+      if (choice.id === "again") {
+        s.phase = "PICK";
+        s.wasCrouching = player.isSneaking;
+        return;
+      }
+      if (choice.id !== "open" || this.held(spot.slot.slotId, s) || distance(player, spot) > 4) {
+        this.end(s, "This position is no longer available.");
+        return;
+      }
+      s.chosen = spot;
+      s.phase = "HELD";
+      s.deadline = Date.now() + 3e4;
+      s.nextRefresh = 0;
+    } catch (error) {
+      this.end(s, String(error));
+    }
+  }
+  tick() {
+    const now2 = Date.now();
+    for (const s of this.active.values()) try {
+      if (!this.valid(s, now2)) {
+        this.end(s, "Stall selection ended.");
+        continue;
+      }
+      if (s.phase === "REVIEW") continue;
+      const p = s.player;
+      if (s.phase === "HELD" && s.chosen) {
+        const spot = s.chosen;
+        if (distance(p, spot) > 5) {
+          this.end(s, "You left the chosen position.");
+          continue;
+        }
+        if (spot.legacy || clearForBuild(s.bank, spot.slot)) {
+          this.placement.build(p, s.account, s.bank, spot, s.fee, () => {
+            if (!this.valid(s, Date.now()) || !this.platform.bank.canMutate(p) || !requireBankAccess(p, this.platform)) throw Error("Bank access changed.");
+          });
+          this.end(s, `${storefrontLabel(spot.slot.slotId)} is open. Use the shelf to list items.`);
+          try {
+            p.playSound("random.levelup");
+            p.spawnParticle("minecraft:totem_particle", spot.slot.approach);
+          } catch {
+          }
+          continue;
+        }
+      }
+      if (now2 >= s.nextRefresh) {
+        s.nextRefresh = now2 + 1e3;
+        if (s.phase === "PICK") s.positions = this.placement.positions(s.bank, s.account, { preview: true }).filter((pos) => !this.held(pos.slot.slotId, s));
+        const open = s.chosen ? [s.chosen] : s.positions;
+        for (const pos of open) {
+          const c = pos.legacy ? pos.slot.approach : pos.slot.counter;
+          try {
+            p.spawnParticle("minecraft:basic_flame_particle", { x: c.x + 0.5, y: c.y + 0.2, z: c.z + 0.5 });
+          } catch {
+          }
+        }
+        this.labels(s, open);
+        const seconds = Math.ceil((s.deadline - now2) / 1e3), clock = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+        writeHudOnce(p, `${s.chosen ? "Step off to build" : "Stand on a glowing spot and crouch"} \xB7 ${clock} left`, { priority: "direction", ticks: 22 });
+      }
+      if (s.phase === "PICK" && p.isSneaking && !s.wasCrouching) {
+        const spot = s.positions.find((pos) => {
+          const c = pos.legacy ? pos.slot.approach : pos.slot.counter;
+          return Math.floor(p.location.x) === c.x && Math.floor(p.location.y) === c.y && Math.floor(p.location.z) === c.z;
+        });
+        if (spot && !this.held(spot.slot.slotId, s)) void this.review(s, spot);
+      }
+      s.wasCrouching = p.isSneaking;
+    } catch (error) {
+      this.end(s, String(error));
+    }
+  }
+};
+
 // source/server-addons/economy/src/runtime/competitive_qualification.ts
-var COMPETITIVE_NATIVE_PROOF_SHA256 = "38df6d67b110ed755dfddaa1bf62a3aaf62e6eed7239fca54f1ba43a2df05885";
+var COMPETITIVE_NATIVE_PROOF_SHA256 = "76b6829423387ad45b58d29b854f211a0a4952a554bf754aa4680f3cb3907369";
+function isNativeSelfServeQualified() {
+  return false;
+}
 function isNativeArenaHeightMoveQualified() {
-  return true;
+  return false;
 }
 function isNativeShelfDisplayQualified() {
-  return true;
+  return false;
 }
 function isNativeCatalogQualified() {
-  return true;
+  return false;
 }
 function isNativeHuntingCacheQualified() {
-  return true;
+  return false;
 }
 function isNativeStaffReserveQualified() {
-  return true;
+  return false;
 }
 function isNativePracticeQualified() {
-  return true;
+  return false;
 }
 function isNativeCompetitivePolicyQualified() {
-  return true;
+  return false;
 }
 
 // source/server-addons/economy/src/core/listing_policy.ts
@@ -12549,7 +13104,7 @@ function listingBlockReason(typeId) {
   const id = typeId.trim().toLowerCase();
   if (id.startsWith("effect99:")) return "Gravestones and grave keys can\u2019t be sold.";
   if (id.startsWith("ba:")) return "The Advancements book can\u2019t be sold.";
-  if (id.startsWith("economy:")) return "Bank cards, compasses and other server items can\u2019t be sold.";
+  if (id.startsWith("economy:")) return "Server Cards, compasses and other server items can\u2019t be sold.";
   return void 0;
 }
 
@@ -12562,15 +13117,16 @@ var ListingGuardedInventory = class extends MinecraftInventory {
 };
 
 // source/server-addons/economy/src/runtime/bank_setup_evidence.ts
-var BANK_SETUP_NATIVE_PROOF_SHA256 = "95aa2f2d565e9a4df2d61fc02f9610c18cbf19cd2ab47799b5fd6983d7848768";
+var BANK_SETUP_NATIVE_PROOF_SHA256 = "2107ab45dc53b2837155c1c2c2e5934e78f03ba6dd517b8ee8747b4c5d0ad6e5";
 
 // source/server-addons/economy/src/runtime/auction_qualification.ts
-var AUCTION_NATIVE_QUALIFICATION_SHA256 = "659853ab855a8b8292f5492940bc8a64fba8a93f9504d2ae0dc856ec12deac81";
+var AUCTION_NATIVE_QUALIFICATION_SHA256 = "ea0ec094873bbcfc3442139947e4de20ea0e08cdf3043e6e3ebcbf427d256e9a";
 function isNativeAuctionDeliveryQualified(day) {
   return AUCTION_NATIVE_QUALIFICATION_SHA256.length === 64 && Number.isSafeInteger(day) && day >= 1 && day <= 24;
 }
 
 // source/server-addons/economy/src/runtime/listing_shelves.ts
+var SHELF_BUSY_MESSAGE = "This shop is updating its display. Reopen the shop in a moment.";
 var ListingShelves = class {
   constructor(store, engine, native, escrow, qualified) {
     this.store = store;
@@ -12629,11 +13185,16 @@ var ListingShelves = class {
       return lot.catalog ? lot.catalog.components.map((component, index) => ({ lotId: id, component: index, label: `${lot.catalog.name}: ${component.preview.nameTag || component.preview.typeId.replace("minecraft:", "").replace(/_/g, " ")}` })) : [{ lotId: id, component: 0, label: lot.itemPreview.nameTag || lot.itemPreview.typeId.replace("minecraft:", "").replace(/_/g, " ") }];
     });
   }
-  ready(stall) {
+  ready(stall, creating = false) {
     try {
       if (this.native.isMoving(stall) || this.busy.has(stall) && !this.mutating.has(stall)) return false;
       const record = this.native.snapshot(stall);
-      return record.status === "READY" && !record.pending && this.escrow.stockReady(stall) && !record.samples.some((sample) => sample.sourceKey);
+      if (record.status !== "READY" || record.pending) return false;
+      if (creating && this.mutating.has(stall) && record.samples.length && this.qualified()) {
+        const loans = this.escrow.stockLoans(stall);
+        return loans.length === record.samples.length && record.samples.every((sample) => sample.place === "SHELF" && loans.some((row) => row.key === sample.sourceKey && row.loan.phase === "BORROWED" && row.loan.id === sample.identity.sampleId));
+      }
+      return this.escrow.stockReady(stall) && !record.samples.some((sample) => sample.sourceKey);
     } catch {
       return false;
     }
@@ -12652,7 +13213,7 @@ var ListingShelves = class {
     if (!shop || shop.status !== "ACTIVE") return;
     const record = this.native.snapshot(stall);
     if (record.samples.some((sample) => !sample.sourceKey)) return;
-    if (record.samples.length || record.pending) throw Error("Recall shelf stock before redrawing");
+    if (record.pending) throw Error("Resolve the shelf transfer before redrawing");
     const state = this.state(stall), available = this.choices(stall), limit = (shop.tier ?? 5) >= 10 ? 9 : 3;
     let pool = state.choices.length ? state.choices.map((row) => available.find((choice) => choice.lotId === row.lotId && choice.component === row.component)).filter((row) => !!row) : available.slice(0, limit);
     if (!pool.length) pool = available.slice(0, limit);
@@ -12664,9 +13225,10 @@ var ListingShelves = class {
     });
     state.nextRotationAt = Date.now() + 6e4;
     this.save(stall, state);
-    if (keys.length) await this.transfer(() => this.native.showListingStock(stall, keys));
+    if (record.samples.length && !record.samples.every((sample, i) => sample.sourceKey === keys[i])) return;
+    if (keys.length > record.samples.length) await this.transfer(() => this.native.showListingStock(stall, keys));
   }
-  async withStockReady(stall, guard, action) {
+  async withStockReady(stall, guard, action, creating = false) {
     const refresh = this.refreshFinished.get(stall);
     if (refresh && !this.waitingForRefresh.has(stall)) {
       this.waitingForRefresh.add(stall);
@@ -12676,14 +13238,16 @@ var ListingShelves = class {
         this.waitingForRefresh.delete(stall);
       }
     }
-    if (this.native.isMoving(stall) || this.busy.has(stall) || this.waitingForRefresh.has(stall)) throw Error("Another shelf transaction is finishing; reopen to check the saved result");
+    if (this.native.isMoving(stall) || this.busy.has(stall) || this.waitingForRefresh.has(stall)) throw Error(SHELF_BUSY_MESSAGE);
     this.busy.add(stall);
     try {
       guard();
-      await this.recall(stall);
+      const record = this.native.snapshot(stall);
+      const append = creating && this.qualified() && record.status === "READY" && !record.pending && record.samples.length > 0 && record.samples.every((s) => s.sourceKey && s.place === "SHELF");
+      if (!append) await this.recall(stall);
       guard();
       this.mutating.add(stall);
-      if (!this.ready(stall)) throw Error("Shelf originals remain held; inspect their native custody");
+      if (!this.ready(stall, creating)) throw Error("Shelf originals remain held; inspect their native custody");
       let result;
       try {
         result = action();
@@ -12702,7 +13266,7 @@ var ListingShelves = class {
     }
   }
   async select(stall, choices, guard) {
-    if (this.busy.has(stall) || this.waitingForRefresh.has(stall)) throw Error("Another shelf transaction is finishing");
+    if (this.busy.has(stall) || this.waitingForRefresh.has(stall)) throw Error(SHELF_BUSY_MESSAGE);
     this.busy.add(stall);
     try {
       guard();
@@ -12721,7 +13285,7 @@ var ListingShelves = class {
     }
   }
   async migrateLegacy(stall, player, guard) {
-    if (this.busy.has(stall) || this.waitingForRefresh.has(stall)) throw Error("Another shelf transaction is finishing");
+    if (this.busy.has(stall) || this.waitingForRefresh.has(stall)) throw Error(SHELF_BUSY_MESSAGE);
     this.busy.add(stall);
     try {
       guard();
@@ -12761,8 +13325,8 @@ var ListingShelves = class {
 };
 
 // source/server-addons/economy/src/runtime/shelf_displays.ts
-import { world as world22, system as system16, BlockPermutation as BlockPermutation4 } from "@minecraft/server";
-var wait2 = () => new Promise((resolve) => system16.runTimeout(resolve, 1));
+import { world as world25, system as system21, BlockPermutation as BlockPermutation5 } from "@minecraft/server";
+var wait2 = () => new Promise((resolve) => system21.runTimeout(resolve, 1));
 var entityProperty = "economy:display_transit";
 var NativeShelfDisplays = class {
   constructor(store, escrow, context, qualified, account) {
@@ -12810,6 +13374,8 @@ var NativeShelfDisplays = class {
       if (value.fixtureRevision !== ctx.binding.revision || value.fixtureSlot !== ctx.binding.slotId) throw Error("The display fixture changed while it still owns items");
     }
     if (value.status !== "READY" && !value.pending || value.pending && (!["DEPOSIT", "ROTATE", "RETURN", "BORROW", "RECALL"].includes(value.pending.kind) || typeof value.pending.nonce !== "string" || !value.pending.nonce || typeof value.pending.hopper !== "boolean")) throw Error("Display transfer evidence is missing");
+    if (value.pending?.appendPhase && (value.pending.kind !== "BORROW" || !["COPYING", "STAGED", "SWAPPING"].includes(value.pending.appendPhase) || !value.pending.workShelf))
+      throw Error("Invalid private shelf append journal");
     if (value.pending && value.pending.workspace !== JSON.stringify(ctx.workspace)) throw Error("The saved private workspace changed; inspect existing custody");
     if (value.status === "READY" && (value.pending || value.samples.filter((s) => s.place === "SHELF").length > 3 || value.samples.filter((s) => s.place === "BUFFER").length > 6 || new Set(value.samples.filter((s) => s.place === "BUFFER").map((s) => s.buffer)).size !== value.samples.filter((s) => s.place === "BUFFER").length)) throw Error("Ready display positions are inconsistent");
     if (!value.samples.length && !value.pending) {
@@ -12860,8 +13426,8 @@ var NativeShelfDisplays = class {
     if (![5, 10, 20].includes(ctx.tier)) throw Error("The saved market tier is unavailable");
     if (!ctx.owner) throw Error("This stall does not have an active sample owner");
     if (current2.bankId !== ctx.bankId || current2.owner !== ctx.owner || current2.binding.revision !== ctx.binding.revision || current2.binding.slotId !== ctx.binding.slotId || JSON.stringify(current2.slot) !== JSON.stringify(ctx.slot) || JSON.stringify(current2.workspace) !== JSON.stringify(ctx.workspace)) throw Error("Display ownership, bank or fixture changed");
-    if (player && (!player.isValid || !world22.getAllPlayers().some((p) => p === player) || this.account(player) !== ctx.owner || player.dimension.id !== ctx.bank.dimension || Math.hypot(player.location.x - ctx.slot.approach.x, player.location.y - ctx.slot.approach.y, player.location.z - ctx.slot.approach.z) > 8)) throw Error("Return to your own storefront before managing samples");
-    const dimension = world22.getDimension(ctx.bank.dimension), counter = dimension.getBlock(ctx.slot.counter), shelf = dimension.getBlock(ctx.slot.shelf);
+    if (player && (!player.isValid || !world25.getAllPlayers().some((p) => p === player) || this.account(player) !== ctx.owner || player.dimension.id !== ctx.bank.dimension || Math.hypot(player.location.x - ctx.slot.approach.x, player.location.y - ctx.slot.approach.y, player.location.z - ctx.slot.approach.z) > 8)) throw Error("Return to your own storefront before managing samples");
+    const dimension = world25.getDimension(ctx.bank.dimension), counter = dimension.getBlock(ctx.slot.counter), shelf = dimension.getBlock(ctx.slot.shelf);
     if (counter?.typeId !== "economy:market_stall" || shelf?.typeId !== "minecraft:birch_shelf" || shelf.permutation.getState("minecraft:cardinal_direction") !== ctx.slot.facing) throw Error("The linked counter and birch shelf are unavailable");
   }
   inventory(player) {
@@ -12870,10 +13436,10 @@ var NativeShelfDisplays = class {
     return value;
   }
   top(ctx) {
-    return world22.getDimension(ctx.bank.dimension).getBlock(ctx.workspace.input);
+    return world25.getDimension(ctx.bank.dimension).getBlock(ctx.workspace.input);
   }
   work(ctx) {
-    return world22.getDimension(ctx.bank.dimension).getBlock(ctx.workspace.shelf);
+    return world25.getDimension(ctx.bank.dimension).getBlock(ctx.workspace.shelf);
   }
   acquireWorkspace(ctx, record) {
     const expected = JSON.stringify({ bankId: ctx.bankId, stallId: ctx.stallId, nonce: record.pending.nonce, workspace: ctx.workspace }), key2 = this.workKey(ctx), saved = this.store.loadShard(key2);
@@ -12896,7 +13462,7 @@ var NativeShelfDisplays = class {
       if (record.pending.workEmpty === false && !record.pending.cloning) throw Error("The owned private shelf disappeared while it may contain samples");
       record.pending.workEmpty = true;
       this.save(record);
-      block.setPermutation(BlockPermutation4.resolve("minecraft:birch_shelf", { "minecraft:cardinal_direction": ctx.slot.facing }));
+      block.setPermutation(BlockPermutation5.resolve("minecraft:birch_shelf", { "minecraft:cardinal_direction": ctx.slot.facing }));
     }
     if (block.typeId !== "minecraft:birch_shelf" || block.permutation.getState("minecraft:cardinal_direction") !== ctx.slot.facing) throw Error("The owned private shelf changed");
   }
@@ -12909,16 +13475,16 @@ var NativeShelfDisplays = class {
       record.pending.hopper = true;
       this.save(record);
     }
-    if (block.isAir) block.setPermutation(BlockPermutation4.resolve("minecraft:hopper", { facing_direction: 0, toggle_bit: true }));
+    if (block.isAir) block.setPermutation(BlockPermutation5.resolve("minecraft:hopper", { facing_direction: 0, toggle_bit: true }));
     if (block.typeId !== "minecraft:hopper") throw Error("Display transit block changed");
-    block.setPermutation(BlockPermutation4.resolve("minecraft:hopper", { facing_direction: 0, toggle_bit: true }));
+    block.setPermutation(BlockPermutation5.resolve("minecraft:hopper", { facing_direction: 0, toggle_bit: true }));
     const container2 = block.getComponent("minecraft:inventory")?.container;
     if (!container2 || container2.size !== 5) throw Error("Display transit inventory is unavailable");
     return container2;
   }
   cart(ctx, record, create) {
-    const pending = record.pending, dimension = world22.getDimension(ctx.bank.dimension), proof2 = JSON.stringify([ctx.bankId, ctx.stallId, pending.nonce]);
-    let entity2 = pending.cartId ? world22.getEntity(pending.cartId) : void 0;
+    const pending = record.pending, dimension = world25.getDimension(ctx.bank.dimension), proof2 = JSON.stringify([ctx.bankId, ctx.stallId, pending.nonce]);
+    let entity2 = pending.cartId ? world25.getEntity(pending.cartId) : void 0;
     if (!entity2) {
       const matches2 = dimension.getEntities({ type: "economy:display_extractor" }).filter((e) => e.getDynamicProperty(entityProperty) === proof2);
       if (matches2.length > 1) throw Error("Duplicate display transit identity needs review");
@@ -13068,18 +13634,18 @@ var NativeShelfDisplays = class {
     const input = this.hopper(ctx, record), block = this.top(ctx);
     record.pending.workEmpty = false;
     this.save(record);
-    block.setPermutation(BlockPermutation4.resolve("minecraft:hopper", { facing_direction: 0, toggle_bit: false }));
+    block.setPermutation(BlockPermutation5.resolve("minecraft:hopper", { facing_direction: 0, toggle_bit: false }));
     for (let tick = 0; tick < 40 && input.emptySlotsCount !== input.size; tick++) {
       this.guard(ctx, player);
       await wait2();
     }
-    block.setPermutation(BlockPermutation4.resolve("minecraft:hopper", { facing_direction: 0, toggle_bit: true }));
+    block.setPermutation(BlockPermutation5.resolve("minecraft:hopper", { facing_direction: 0, toggle_bit: true }));
     if (input.emptySlotsCount !== input.size) throw Error("Display insertion did not finish; samples remain protected");
   }
   begin(ctx, record, kind) {
     if (record.status !== "READY" || record.pending) throw Error("Resolve the saved display transfer before another action");
     if (this.store.loadShard(this.workKey(ctx)) !== null) throw Error("Another display is using the private transfer workspace. Try again after it finishes.");
-    const dimension = world22.getDimension(ctx.bank.dimension);
+    const dimension = world25.getDimension(ctx.bank.dimension);
     for (const point2 of [ctx.workspace.shelf, ctx.workspace.input, { ...ctx.workspace.shelf, y: ctx.workspace.shelf.y - 1 }]) if (!dimension.getBlock(point2)?.isAir) throw Error("The private transfer workspace is occupied or unloaded; no existing block will be replaced");
     if (dimension.getEntities({ type: "economy:display_extractor", location: ctx.workspace.shelf, maxDistance: 3 }).length) throw Error("A previous private extraction still needs review");
     record.status = "INTENT";
@@ -13123,8 +13689,8 @@ var NativeShelfDisplays = class {
     if (![source.x, source.y, source.z, target.x, target.y, target.z].every(Number.isSafeInteger)) throw Error("Native display transfer coordinates are invalid");
     record.pending.cloning = true;
     this.save(record);
-    const moved = world22.getDimension(ctx.bank.dimension).runCommand(`clone ${source.x} ${source.y} ${source.z} ${source.x} ${source.y} ${source.z} ${target.x} ${target.y} ${target.z} replace move`);
-    if (moved.successCount !== 1 || !this.work(ctx)?.isAir || world22.getDimension(ctx.bank.dimension).getBlock(target)?.typeId !== "minecraft:birch_shelf") throw Error("The complete native shelf move could not be verified; do not repeat it");
+    const moved = world25.getDimension(ctx.bank.dimension).runCommand(`clone ${source.x} ${source.y} ${source.z} ${source.x} ${source.y} ${source.z} ${target.x} ${target.y} ${target.z} replace move`);
+    if (moved.successCount !== 1 || !this.work(ctx)?.isAir || world25.getDimension(ctx.bank.dimension).getBlock(target)?.typeId !== "minecraft:birch_shelf") throw Error("The complete native shelf move could not be verified; do not repeat it");
     record.pending.workEmpty = true;
     record.pending.workShelf = false;
     this.save(record);
@@ -13163,15 +13729,41 @@ var NativeShelfDisplays = class {
       this.busy.delete(stall);
     }
   }
+  cloneShelf(ctx, from, to, mode) {
+    if (![from.x, from.y, from.z, to.x, to.y, to.z].every(Number.isSafeInteger)) throw Error("Invalid display transfer coordinates");
+    const dim = world25.getDimension(ctx.bank.dimension), source = dim.getBlock(from);
+    if (source?.typeId !== "minecraft:birch_shelf" || source.permutation.getState("minecraft:cardinal_direction") !== ctx.slot.facing) throw Error("Display stage source changed");
+    const result = dim.runCommand(`clone ${from.x} ${from.y} ${from.z} ${from.x} ${from.y} ${from.z} ${to.x} ${to.y} ${to.z} replace ${mode}`);
+    if (result.successCount !== 1 || dim.getBlock(to)?.typeId !== "minecraft:birch_shelf" || mode === "move" && !dim.getBlock(from)?.isAir)
+      throw Error("Display stage transfer needs recovery");
+  }
+  /** Only the public shelf can be recalled. Collapse any private stage before
+   * allowing the ordinary loan journal to examine or return physical items. */
+  settleAppend(ctx, record) {
+    const pending = record.pending, work = this.work(ctx);
+    if (!pending.appendPhase) return;
+    if (!work) throw Error("Private shelf stage is unloaded");
+    if (work.typeId === "minecraft:birch_shelf") {
+      pending.appendPhase = "SWAPPING";
+      this.save(record);
+      this.cloneShelf(ctx, ctx.workspace.shelf, ctx.slot.shelf, "move");
+    } else if (!work.isAir || pending.appendPhase === "STAGED") throw Error("Private shelf stage disappeared before cutover");
+    pending.workEmpty = true;
+    pending.workShelf = false;
+    delete pending.appendPhase;
+    this.save(record);
+  }
   /** Borrowed display originals remain part of the exact listing stock. */
   async showListingStock(stall, keys) {
     await this.run(stall, async (ctx, record) => {
       if (!ctx.active) throw Error("Only active shops can display listing stock");
-      if (record.samples.length || record.pending || record.status !== "READY") throw Error("Recall listing originals or return legacy samples before changing the display");
+      const existing = record.samples.length;
+      if (record.pending || record.status !== "READY" || record.samples.some((sample, i) => !sample.sourceKey || sample.place !== "SHELF" || sample.sourceKey !== keys[i]))
+        throw Error("Recall listing originals or return legacy samples before changing the display");
       if (!Array.isArray(keys) || keys.length > 3 || new Set(keys).size !== keys.length) throw Error("Choose up to three distinct listing components");
-      if (!keys.length) return;
+      if (keys.length === existing) return;
       this.escrow.reserveDisplayBuffers(stall);
-      const selected = keys.map((key2) => {
+      const selected = keys.slice(existing).map((key2) => {
         if (!key2.startsWith("esc_") || !this.escrow.owns(key2, stall)) throw Error("Choose stock owned by this storefront");
         const item2 = this.escrow.peek(key2);
         if (!item2) throw Error("Selected listing is sold out");
@@ -13195,7 +13787,30 @@ var NativeShelfDisplays = class {
         delete record.pending.added;
         this.save(record);
       }
-      await this.cycle(ctx, record, [...record.samples]);
+      if (!existing) {
+        await this.cycle(ctx, record, [...record.samples]);
+        return;
+      }
+      const pending = record.pending;
+      if (!this.work(ctx)?.isAir) throw Error("Private shelf stage is occupied");
+      pending.appendPhase = "COPYING";
+      pending.workShelf = true;
+      pending.workEmpty = false;
+      this.save(record);
+      this.cloneShelf(ctx, ctx.slot.shelf, ctx.workspace.shelf, "normal");
+      pending.appendPhase = "STAGED";
+      this.save(record);
+      const input = this.hopper(ctx, record);
+      if (input.emptySlotsCount !== input.size) throw Error("Private input already contains an item");
+      for (const [slot, sample] of record.samples.slice(existing).entries()) this.escrow.moveDisplayOut(sample.buffer, input, slot);
+      await this.push(ctx, record);
+      this.guard(ctx);
+      this.settleAppend(ctx, record);
+      for (const sample of record.samples) {
+        sample.place = "SHELF";
+        delete sample.buffer;
+      }
+      this.finish(ctx, record);
     });
   }
   /** Recall all displayed sale originals before finance/restock. Legacy inventory
@@ -13208,6 +13823,7 @@ var NativeShelfDisplays = class {
         this.begin(ctx, record, "RECALL");
       } else if (!record.pending) throw Error("Saved stock recall evidence is missing");
       this.acquireWorkspace(ctx, record);
+      this.settleAppend(ctx, record);
       for (const sample of [...record.samples]) {
         const loan = this.escrow.stockLoans(stall).find((row) => row.key === sample.sourceKey && row.loan.id === sample.identity.sampleId);
         if (loan?.loan.phase === "BORROWING") {
@@ -13454,16 +14070,15 @@ var AutomaticRestock = class {
     if (!lot || lot.sellerAccountId !== owner || lot.status !== "ACTIVE") throw Error("Choose one of your active listings as the exact restock template");
     if (lot.catalog && (this.catalogQualified() !== true || !this.custody.prepareCatalogRestock)) throw Error("Composite restocking is awaiting qualification");
     const shop = this.gateway.engine.getLedger().stalls.get(lot.stallId);
-    if (!shop || shop.status !== "ACTIVE" || shop.ownerAccountId !== owner || lot.catalog && (lot.catalog.kind === "PACK" || lot.catalog.components.length > 1 || lot.catalog.offers.length) && (shop.tier ?? 5) !== 20) throw Error("Active shop ownership or pack entitlement changed");
+    if (!shop || shop.status !== "ACTIVE" || shop.ownerAccountId !== owner || lot.catalog && (lot.catalog.kind === "PACK" || lot.catalog.components.length > 1) && (shop.tier ?? 5) !== 20) throw Error("Active shop ownership or pack entitlement changed");
     const description = this.custody.describeListing(lot), id = `restock:template:${owner}:${sequence2}`;
     if (!description.identity) throw Error("Item identity cannot be verified");
     this.gateway.transact({ issuer: `restock_create:${owner}`, sequence: sequence2, body: { lotId, revision: lot.revision }, now: now2 }, (draft) => {
-      draft.account(owner);
-      const current2 = draft.lots.get(lotId), templates = this.templates();
+      const seller = draft.account(owner), current2 = draft.lots.get(lotId), templates = this.templates();
       if (!current2 || current2.revision !== lot.revision || current2.status !== "ACTIVE" || current2.sellerAccountId !== owner) throw Error("Listing changed");
       if (templates.some((t) => t.currentLotId === lotId)) throw Error("This listing already has a restock template");
       if (templates.filter((t) => t.stallId === lot.stallId).length >= 20) throw Error("Maximum twenty restock templates per stall");
-      const template = { ...description.catalog ? { catalog: { ...description.catalog, stock: [] }, componentOrdinary: description.componentOrdinary } : {}, id, owner, stallId: lot.stallId, currentLotId: lotId, identity: description.identity, ordinary: description.ordinary, count: lot.count, priceCoins: lot.priceCoins, preview: { ...lot.itemPreview, amount: lot.count }, revision: 1, generation: 0, enabled: true, status: "READY", completedRestockedSales: 0 };
+      const template = { ...description.catalog ? { catalog: { ...description.catalog, stock: [] }, componentOrdinary: description.componentOrdinary } : {}, id, owner, stallId: lot.stallId, currentLotId: lotId, identity: description.identity, ordinary: description.ordinary, count: lot.count, priceCoins: lot.priceCoins, preview: { ...lot.itemPreview, amount: lot.count }, revision: 1, generation: 0, enabled: true, status: "READY", completedRestockedSales: 0, countedLotRestocks: lot.deliveredRestockSales ?? 0, lastCountedCompletionSequence: seller.salesCompletionSequence ?? 0 };
       draft.state(id, template);
       draft.state(INDEX, { ids: [...templates.map((t) => t.id), id] });
       return { id };
@@ -13483,11 +14098,32 @@ var AutomaticRestock = class {
       return { enabled };
     });
   }
+  deleteTemplate(owner, id, revision, sequence2, now2) {
+    this.gateway.transact({ issuer: `restock_delete:${owner}`, sequence: sequence2, body: { id, revision }, now: now2 }, (draft) => {
+      const seller = draft.account(owner), template = draft.data(id), templates = this.templates();
+      if (!template || template.owner !== owner || template.revision !== revision || template.status !== "READY" || !templates.some((t) => t.id === id)) throw Error("Restock template changed or is held");
+      if (draft.stalls.get(template.stallId)?.ownerAccountId !== owner) throw Error("Stall ownership changed");
+      const identities = new Set(template.catalog?.components.map((c) => c.identity) ?? [template.identity]);
+      const held = this.buffers().some((b) => b.owner === owner && b.stallId === template.stallId && (b.approvedTemplate === id || b.ordinary && identities.has(b.identity)) && ["RESERVED", "INTENT", "HELD"].includes(b.status));
+      if (held) throw Error("Resolve the interrupted buffer transfer before deleting this template");
+      if (!seller.hasSoldRestockedStock) {
+        const delivered = template.completedRestockedSales > 0 || this.gateway.engine.getLedger().operations.some((op) => op.type === "BUY" && op.details.lotId === template.currentLotId && op.details.saleCompleted === true && (Number(op.details.restockedCopies) > 0 || !template.catalog && template.generation > 0));
+        if (delivered) {
+          seller.hasSoldRestockedStock = true;
+          seller.revision++;
+          seller.updatedAt = now2;
+        }
+      }
+      draft.state(INDEX, { ids: templates.filter((t) => t.id !== id).map((t) => t.id) });
+      draft.removeEmpty(id);
+      return { deleted: true };
+    });
+  }
   addBuffer(owner, id, item2, count, sequence2, now2, approveSpecial = false) {
     const template = this.templates().find((t) => t.id === id && t.owner === owner);
     if (!template) throw Error("Restock template unavailable");
     const shop = this.gateway.engine.getLedger().stalls.get(template.stallId);
-    if (!shop || shop.ownerAccountId !== owner || shop.status !== "ACTIVE" || template.catalog && (template.catalog.kind === "PACK" || template.catalog.components.length > 1 || template.catalog.offers.length) && (shop.tier ?? 5) !== 20) throw Error("Active shop ownership or pack entitlement changed");
+    if (!shop || shop.ownerAccountId !== owner || shop.status !== "ACTIVE" || template.catalog && (template.catalog.kind === "PACK" || template.catalog.components.length > 1) && (shop.tier ?? 5) !== 20) throw Error("Active shop ownership or pack entitlement changed");
     const key2 = `restock:buffer:${owner}:${sequence2}`;
     if (this.gateway.read(key2)) throw Error("Buffer request was already submitted; inspect its saved status instead of adding again");
     const prepared = this.custody.prepareBuffer(owner, key2, item2, count, template), buffer = prepared.buffer;
@@ -13565,7 +14201,8 @@ var AutomaticRestock = class {
       if (!current2 || current2.owner !== owner || current2.revision !== revision || current2.status !== "READY") throw Error("Restock template changed");
       const lot = draft.lots.get(current2.currentLotId);
       if (!lot || lot.revision !== lotRevision || lot.status !== "ACTIVE" || lot.sellerAccountId !== owner) throw Error("Listing changed");
-      if (lot.catalog) validateQuantityOffers(price, lot.catalog.offers);
+      if (lot.catalog) lot.catalog.offers = [];
+      if (current2.catalog) current2.catalog.offers = [];
       lot.priceCoins = price;
       lot.revision++;
       lot.updatedAt = now2;
@@ -13578,25 +14215,30 @@ var AutomaticRestock = class {
   recordCompletedSales(now2) {
     const ledger = this.gateway.engine.getLedger();
     for (const template of this.templates()) {
+      const lot = ledger.lots.get(template.currentLotId);
       if (template.catalog) {
-        const cutoff = template.lastCountedCompletionSequence ?? 0, completed = ledger.operations.filter((op) => op.type === "BUY" && op.details.lotId === template.currentLotId && op.details.saleCompleted === true && typeof op.details.restockedCopies === "number" && op.details.restockedCopies > 0).map((op) => ({ op, sequence: op.details.saleReceipt?.completionSequence })).filter((entry) => Number.isSafeInteger(entry.sequence) && entry.sequence > cutoff);
-        if (completed.length) {
-          const through = Math.max(...completed.map((entry) => entry.sequence)), issuer2 = `restock_sale:${template.id}`;
-          this.gateway.transact({ issuer: issuer2, sequence: this.gateway.nextSequence(issuer2), body: { through }, now: now2 }, (draft) => {
+        const counted = template.countedLotRestocks ?? 0, total2 = lot?.deliveredRestockSales ?? 0;
+        if (!Number.isSafeInteger(counted) || counted < 0 || total2 < counted) throw Error("Restock sale counter is inconsistent");
+        const cutoff = template.lastCountedCompletionSequence ?? 0;
+        const oldSequences = ledger.operations.filter((op) => op.type === "BUY" && op.details.lotId === template.currentLotId && op.details.saleCompleted === true && op.details.lotSaleRecorded !== true && Number(op.details.restockedCopies) > 0).map((op) => op.details.saleReceipt?.completionSequence).filter((n) => Number.isSafeInteger(n) && n > cutoff);
+        const added = total2 - counted + oldSequences.length;
+        if (added) {
+          const issuer2 = `restock_sale:${template.id}`, through = Math.max(cutoff, ...oldSequences);
+          this.gateway.transact({ issuer: issuer2, sequence: this.gateway.nextSequence(issuer2), body: { through, total: total2 }, now: now2 }, (draft) => {
             const current2 = draft.data(template.id);
-            if (!current2 || current2.currentLotId !== template.currentLotId || (current2.lastCountedCompletionSequence ?? 0) !== cutoff) throw Error("Saved restocked sale progress changed");
-            current2.completedRestockedSales += completed.length;
+            if (!current2 || current2.revision !== template.revision) throw Error("Saved restocked sale progress changed");
+            current2.completedRestockedSales += added;
             current2.lastCountedCompletionSequence = through;
+            current2.countedLotRestocks = total2;
             current2.revision++;
             draft.state(current2.id, current2);
-            return { completed: completed.length };
+            return { completed: added };
           });
         }
         continue;
       }
       if (template.generation < 1 || template.lastCountedLotId === template.currentLotId) continue;
-      const lot = ledger.lots.get(template.currentLotId);
-      if (lot?.status !== "SOLD" || !ledger.operations.some((op) => op.type === "BUY" && op.details.lotId === lot.lotId && op.details.saleCompleted === true)) continue;
+      if (lot?.status !== "SOLD" || lot.deliveredRestockSales === void 0 && !ledger.operations.some((op) => op.type === "BUY" && op.details.lotId === lot.lotId && op.details.saleCompleted === true)) continue;
       const issuer = `restock_sale:${template.id}`;
       this.gateway.transact({ issuer, sequence: this.gateway.nextSequence(issuer), body: { lotId: lot.lotId }, now: now2 }, (draft) => {
         const current2 = draft.data(template.id);
@@ -13615,7 +14257,7 @@ var AutomaticRestock = class {
     if (!this.catalogQualified() || !this.custody.prepareCatalogRestock || !template.catalog || !lot.catalog) return false;
     const stall = this.gateway.engine.getLedger().stalls.get(template.stallId);
     if (!stall || stall.status !== "ACTIVE" || stall.ownerAccountId !== template.owner || !["ACTIVE", "SOLD"].includes(lot.status) || lot.catalog.stock.length >= 16) return false;
-    if ((lot.catalog.kind === "PACK" || lot.catalog.components.length > 1 || lot.catalog.offers.length) && (stall.tier ?? 5) !== 20) return false;
+    if ((lot.catalog.kind === "PACK" || lot.catalog.components.length > 1) && (stall.tier ?? 5) !== 20) return false;
     if (JSON.stringify(lot.catalog.components) !== JSON.stringify(template.catalog.components)) throw Error("Listing component identity changed; review its restock template");
     if (this.gateway.engine.getLedger().operations.some((op) => op.type === "BUY" && op.details.lotId === lot.lotId && op.details.saleCompleted !== true)) return false;
     const limit = Math.min(stall.tier ?? 5, this.gateway.engine.getConfig().maxLotsPerStall);
@@ -13624,7 +14266,7 @@ var AutomaticRestock = class {
     const demand = /* @__PURE__ */ new Map();
     for (const component of template.catalog.components) demand.set(component.identity, (demand.get(component.identity) ?? 0) + component.quantity);
     if ([...demand].some(([identity2, count]) => buffers.filter((b) => b.identity === identity2).reduce((sum, b) => sum + b.count, 0) < count)) return false;
-    const copyId = `restock_${template.id.replace(/:/g, "_")}_${template.generation + 1}`, prepared = this.custody.prepareCatalogRestock({ ...template, priceCoins: lot.priceCoins, catalog: { ...template.catalog, offers: lot.catalog.offers } }, buffers, copyId), remaining = new Map(prepared.remaining.map((b) => [b.key, b]));
+    const copyId = `restock_${template.id.replace(/:/g, "_")}_${template.generation + 1}`, prepared = this.custody.prepareCatalogRestock({ ...template, priceCoins: lot.priceCoins, catalog: { ...template.catalog, offers: [] } }, buffers, copyId), remaining = new Map(prepared.remaining.map((b) => [b.key, b]));
     if (!prepared.plan.manifest || prepared.plan.manifest.length > 12e3 || prepared.copy.copyId !== copyId || remaining.size !== prepared.remaining.length) throw Error("Invalid complete-pack native manifest");
     validateListingCatalog({ ...lot.catalog, stock: [...lot.catalog.stock, prepared.copy] }, lot.priceCoins);
     for (const [key2, remainder] of remaining) {
@@ -13698,7 +14340,7 @@ var AutomaticRestock = class {
     const ledger = this.gateway.engine.getLedger(), lot = ledger.lots.get(template.currentLotId), stall = ledger.stalls.get(template.stallId);
     if (lot?.catalog && template.catalog) return this.refillCatalog(template, lot, now2);
     if (!lot || lot.status !== "SOLD" || !stall || stall.status !== "ACTIVE" || stall.ownerAccountId !== template.owner) return false;
-    if (!ledger.operations.some((op) => op.type === "BUY" && op.details.lotId === lot.lotId && op.details.saleCompleted === true)) return false;
+    if (lot.deliveredRestockSales === void 0 && !ledger.operations.some((op) => op.type === "BUY" && op.details.lotId === lot.lotId && op.details.saleCompleted === true)) return false;
     const limit = Math.min(stall.tier ?? 5, this.gateway.engine.getConfig().maxLotsPerStall);
     if (stall.lotIds.filter((id2) => ledger.lots.get(id2)?.status === "ACTIVE").length >= limit) return false;
     const buffers = this.buffers().filter((b) => b.owner === template.owner && b.stallId === template.stallId && b.status === "STORED" && b.identity === template.identity && (template.ordinary ? b.ordinary : b.approvedTemplate === template.id));
@@ -13751,6 +14393,10 @@ var AutomaticRestock = class {
         target.lotIds.push(lotId);
         target.revision++;
         target.updatedAt = now2;
+        if (current2.generation > 0 && current2.lastCountedLotId !== current2.currentLotId) {
+          current2.completedRestockedSales++;
+          current2.lastCountedLotId = current2.currentLotId;
+        }
         current2.generation++;
         current2.currentLotId = lotId;
       }
@@ -13771,8 +14417,8 @@ var AutomaticRestock = class {
 };
 
 // source/server-addons/economy/src/runtime/restock_custody.ts
-import { ItemStack as ItemStack9 } from "@minecraft/server";
-var isOrdinary = (item2) => item2.maxAmount > 1 && item2.isStackableWith(new ItemStack9(item2.typeId, 1));
+import { ItemStack as ItemStack8 } from "@minecraft/server";
+var isOrdinary = (item2) => item2.maxAmount > 1 && item2.isStackableWith(new ItemStack8(item2.typeId, 1));
 var NativeRestockCustody = class {
   constructor(escrow, inventory) {
     this.escrow = escrow;
@@ -13941,7 +14587,24 @@ var NativeRestockCustody = class {
 };
 
 // source/server-addons/economy/src/runtime/platform.ts
-import { world as world27, system as system20 } from "@minecraft/server";
+import { world as world30, system as system25 } from "@minecraft/server";
+
+// source/server-addons/economy/src/core/auction_bid_evidence.ts
+var key = (auctionId, accountId) => `crown-bidder:${auctionId}:${accountId}`;
+function read2(record) {
+  validatePublicHold(record);
+  const value = JSON.parse(record.payload ?? "{}").data;
+  if (record.kind !== "SERVICE_STATE" || record.coins !== 0 || !value || value.kind !== "CROWN_BIDDER" || typeof value.auctionId !== "string" || !value.auctionId || typeof value.accountId !== "string" || !value.accountId || record.holdId !== key(value.auctionId, value.accountId) || record.ownerAccountId !== value.accountId || !Number.isSafeInteger(value.acceptedCount) || value.acceptedCount < 1 || !Number.isSafeInteger(value.highest) || value.highest < 10 || !Array.isArray(value.recent) || !value.recent.length || value.recent.length > 16 || value.recent.length > value.acceptedCount || value.recent.some((bid, i) => ![bid.amount, bid.at, bid.revision].every(Number.isSafeInteger) || bid.amount < 10 || bid.at < 0 || bid.revision < 2 || i > 0 && (bid.amount <= value.recent[i - 1].amount || bid.revision <= value.recent[i - 1].revision)) || value.recent.at(-1).amount !== value.highest) throw Error("Accepted auction bidder evidence is corrupt");
+  return value;
+}
+function prepareAcceptedCrownBid(records, auctionId, accountId, amount, revision, now2) {
+  const id = key(auctionId, accountId), previous = records.get(id), old = previous ? read2(previous) : void 0;
+  if (!previous && records.size >= 8191) throw Error("Financial service capacity reached; auction history needs operator review before further bids");
+  const data = { kind: "CROWN_BIDDER", auctionId, accountId, highest: amount, acceptedCount: (old?.acceptedCount ?? 0) + 1, recent: [...old?.recent ?? [], { amount, at: now2, revision }].slice(-16) };
+  const proposed = validatePublicHold({ holdId: id, kind: "SERVICE_STATE", ownerAccountId: accountId, coins: 0, status: "HELD", revision: (previous?.revision ?? 0) + 1, createdAt: previous?.createdAt ?? now2, payload: JSON.stringify({ version: 1, data }) });
+  read2(proposed);
+  return proposed;
+}
 
 // source/server-addons/economy/src/core/ledger.ts
 function totalWealth(account) {
@@ -14451,15 +15114,15 @@ var EconomyEngine = class {
     if (this.stallCustodyGuard && this.stallCustodyGuard !== guard) throw Error("Stall custody guard already installed");
     this.stallCustodyGuard = guard;
   }
-  isStallCustodyReady(stallId) {
+  isStallCustodyReady(stallId, creating = false) {
     try {
-      return !this.stallCustodyGuard || this.stallCustodyGuard(stallId);
+      return !this.stallCustodyGuard || this.stallCustodyGuard(stallId, creating);
     } catch {
       return false;
     }
   }
-  stallCustodyBlocked(stallId) {
-    return this.isStallCustodyReady(stallId) ? null : fail("READ_ONLY_MODE", "Listing shelf originals must finish recall before this stall can change");
+  stallCustodyBlocked(stallId, creating = false) {
+    return this.isStallCustodyReady(stallId, creating) ? null : fail("READ_ONLY_MODE", "Listing shelf originals must finish recall before this stall can change");
   }
   catalogQualified;
   installCatalogQualification(check) {
@@ -14524,6 +15187,9 @@ var EconomyEngine = class {
   saleNoticeSnapshots = /* @__PURE__ */ new WeakMap();
   getConfig() {
     return this.storageManager.isCowEnabled() ? { ...this.config, storageBackend: "cow" } : this.config;
+  }
+  financialNow() {
+    return this.nativeDeathCaptureAt ?? this.financialClock();
   }
   getLedger() {
     return this.ledger;
@@ -15078,6 +15744,9 @@ var EconomyEngine = class {
       return fail("INVALID_AMOUNT", String(error));
     }
     return this.locker.withLocks(["global:crown-auction"], () => {
+      const previous = this.ledger.auctionCalendar;
+      if (previous && now2 >= crownAuctionWindow(previous.firstChicagoDate, 1).startEpochMs)
+        return fail("READ_ONLY_MODE", "The Crown Auction calendar is locked after day one starts");
       if (this.ledger.auctionCalendar?.calendarId === calendarId) return fail("INVALID_AMOUNT", "Calendar ID is already configured");
       if (Array.from(this.ledger.auctions.values()).some((a) => a.status === "OPEN")) return fail("READ_ONLY_MODE", "Settle existing auctions before changing the calendar");
       if (Array.from(this.ledger.auctions.values()).some((a) => a.calendarId === calendarId)) return fail("INVALID_AMOUNT", "Do not reuse an old calendar ID");
@@ -15161,7 +15830,7 @@ var EconomyEngine = class {
     return this.locker.withLocks(["global:crown-auction", ...affected.map((id) => `acc:${id}`)], () => {
       const auction = this.ledger.auctions.get(auctionId), bidder = this.ledger.accounts.get(accountId);
       if (!bidder) return fail("ACCOUNT_NOT_FOUND", "Visit a teller before bidding");
-      if (!bidder.bankCardActivated) return fail("READ_ONLY_MODE", "Activate your Bank Card before bidding");
+      if (!bidder.bankCardActivated) return fail("READ_ONLY_MODE", "Activate your Server Card before bidding");
       if (auction.status !== "OPEN" || now2 < auction.startEpochMs || now2 >= auction.endEpochMs) return fail("INVALID_AMOUNT", "Auction is closed");
       if (auction.revision !== expectedRevision) return fail("STALE_REVISION", "Auction changed; review the current high bid");
       if (requestSequence <= (bidder.lastAuctionBidSequence ?? 0)) return fail("STALE_REVISION", "Bid request was already consumed");
@@ -15528,15 +16197,45 @@ var EconomyEngine = class {
   /** Operator authorization belongs to the native caller. Real diamonds are consumed
    * once behind a durable intent; no personal balance is credited for the same backing. */
   depositRoyalDiamonds(actorAccountId, diamondCount, requestSequence, source) {
-    const blocked = this.checkReady(actorAccountId);
+    if (!Number.isSafeInteger(requestSequence) || requestSequence < 1) return fail("INVALID_AMOUNT", "A fresh deposit request sequence is required");
+    return this.recordRoyalDeposit(actorAccountId, diamondCount, requestSequence, source);
+  }
+  /** The registered chest has its own custody. The operator is recorded as the
+   * registration author; their personal inventory and replay cursor are unused. */
+  refillFromStaffChest(configuredBy, diamondCount, source) {
+    return this.recordRoyalDeposit(configuredBy, diamondCount, void 0, source);
+  }
+  checkStaffRefill(configuredBy, diamondCount, sourceId) {
+    const hold = this.ledger.publicHolds.get(STAFF_RESERVE_CONFIG);
+    if (!hold?.payload || hold.kind !== "SERVICE_STATE" || hold.status !== "HELD" || hold.coins !== 0)
+      return fail("INVALID_AMOUNT", "Active staff chest registration is missing");
+    try {
+      const envelope2 = JSON.parse(hold.payload), registration = envelope2?.data;
+      if (envelope2?.version !== 1 || registration?.version !== 1 || registration.configuredBy !== configuredBy || registration.sourceId !== sourceId)
+        return fail("STALE_REVISION", "Staff chest registration changed");
+      const free = this.ledger.publicHolds.get(TREASURY_HOLD_ID)?.coins ?? 0;
+      if (staffRefillPlan(free, diamondCount, true).diamonds !== diamondCount)
+        return fail("STALE_REVISION", "Treasury refill target changed");
+    } catch (error) {
+      return fail("CORRUPTED_DATA", String(error));
+    }
+    return null;
+  }
+  recordRoyalDeposit(actorAccountId, diamondCount, requestSequence, source) {
+    const automatic = requestSequence === void 0;
+    const blocked = this.checkReady(automatic ? void 0 : actorAccountId);
     if (blocked) return blocked;
-    if (!this.storageManager.isCowEnabled() || !Number.isSafeInteger(diamondCount) || diamondCount < 1 || !Number.isSafeInteger(diamondCount * 10) || !Number.isSafeInteger(requestSequence) || requestSequence < 1)
+    if (!this.storageManager.isCowEnabled() || !Number.isSafeInteger(diamondCount) || diamondCount < 1 || !Number.isSafeInteger(diamondCount * 10) || automatic && !source)
       return fail("INVALID_AMOUNT", "A positive whole diamond quantity and fresh request sequence are required");
-    if (source && (typeof source.sourceId !== "string" || !/^[-a-zA-Z0-9_:./]{1,200}$/.test(source.sourceId) || diamondCount > 500)) return fail("INVALID_AMOUNT", "Registered staff source requires a valid identity and at most500diamonds per operation");
+    if (source && (typeof source.sourceId !== "string" || !/^[-a-zA-Z0-9_:./]{1,200}$/.test(source.sourceId) || diamondCount > 500)) return fail("INVALID_AMOUNT", "Registered staff source requires a valid identity and at most 500 diamonds per operation");
     return this.locker.withLocks([`acc:${actorAccountId}`, "global:reserve", "global:royal-treasury", ...source ? [`royal-source:${source.sourceId}`] : []], () => {
+      if (automatic && source) {
+        const invalid = this.checkStaffRefill(actorAccountId, diamondCount, source.sourceId);
+        if (invalid) return invalid;
+      }
       const actor = this.ledger.accounts.get(actorAccountId);
       if (!actor) return fail("ACCOUNT_NOT_FOUND", "Operator bank account missing");
-      if (requestSequence <= (actor.lastRoyalDepositSequence ?? 0)) return fail("INVALID_AMOUNT", "Royal deposit request already consumed; inspect its audit receipt");
+      if (requestSequence !== void 0 && requestSequence <= (actor.lastRoyalDepositSequence ?? 0)) return fail("INVALID_AMOUNT", "Royal deposit request already consumed; inspect its audit receipt");
       const old = this.ledger.publicHolds.get(TREASURY_HOLD_ID), credit = diamondCount * 10;
       if (old && (old.kind !== "ROYAL_TREASURY" || old.status !== "HELD")) return fail("CORRUPTED_DATA", "Royal Treasury identity invalid");
       if (!Number.isSafeInteger((old?.coins ?? 0) + credit) || !Number.isSafeInteger((this.ledger.reserveDiamonds + diamondCount) * 10)) return fail("BALANCE_OVERFLOW", "Royal deposit exceeds numeric backing capacity");
@@ -15551,9 +16250,14 @@ var EconomyEngine = class {
         return fail("STORAGE_ERROR", `Diamond source could not be inspected: ${String(error)}`);
       }
       let intent;
-      actor.lastRoyalDepositSequence = requestSequence;
+      if (requestSequence !== void 0) actor.lastRoyalDepositSequence = requestSequence;
       try {
-        intent = this.createAndPersistIntent("ROYAL_DEPOSIT", actorAccountId, { diamondCount, requestSequence, ...source ? { sourceId: source.sourceId, sourceManifest: sourceSnapshot.manifest } : {} }, [actorAccountId]);
+        intent = this.createAndPersistIntent(
+          "ROYAL_DEPOSIT",
+          automatic ? "staff_reserve_monitor" : actorAccountId,
+          { diamondCount, ...automatic ? { configuredBy: actorAccountId } : { requestSequence }, ...source ? { sourceId: source.sourceId, sourceManifest: sourceSnapshot.manifest } : {} },
+          automatic ? [] : [actorAccountId]
+        );
       } catch (error) {
         return fail("STORAGE_ERROR", String(error));
       }
@@ -15657,7 +16361,7 @@ var EconomyEngine = class {
       acc.updatedAt = Date.now();
       this.ledger.reserveDiamonds -= diamondsToDispense;
       if (fee) {
-        routeCollectedFee(this.ledger, fee.feeCoins, intent.timestamp);
+        routeCollectedFee(this.ledger, fee.feeCoins, intent.timestamp, "withdrawal");
       }
       let dispenseSuccess = false;
       let dispenseError = void 0;
@@ -15756,7 +16460,7 @@ var EconomyEngine = class {
         account.coins -= 10;
         account.revision++;
         account.updatedAt = Date.now();
-        routeCollectedFee(this.ledger, 10, intent.timestamp);
+        routeCollectedFee(this.ledger, 10, intent.timestamp, "stallOpening");
       }
       const stallTier = options?.tier ?? 5;
       let columnId = options?.columnId;
@@ -15858,7 +16562,7 @@ var EconomyEngine = class {
       stall.tier = targetTier;
       stall.revision++;
       stall.updatedAt = Date.now();
-      routeCollectedFee(this.ledger, cost, intent.timestamp);
+      routeCollectedFee(this.ledger, cost, intent.timestamp, "stallUpgrade");
       const receipt = {
         opId: intent.opId,
         stallId,
@@ -16101,7 +16805,7 @@ var EconomyEngine = class {
         intent = this.createAndPersistIntent(
           "FORECLOSE_STALL",
           adminId,
-          { stallId, ownerAccountId, reason, foreclosedCount, quarantinedCount },
+          { stallId, ownerAccountId, shopName: stall.displayName, ownerName: this.ledger.accounts.get(ownerAccountId)?.displayName ?? ownerAccountId, reason, foreclosedCount, quarantinedCount },
           [ownerAccountId]
         );
       } catch (err) {
@@ -16159,7 +16863,7 @@ var EconomyEngine = class {
   listLot(sellerAccountId, stallId, item2, priceCoins, count, pack) {
     const custodyStall = stallId;
     if (custodyStall) {
-      const custody = this.stallCustodyBlocked(custodyStall);
+      const custody = this.stallCustodyBlocked(custodyStall, true);
       if (custody) return custody;
     }
     const blocked = this.checkReady(sellerAccountId);
@@ -16392,50 +17096,6 @@ var EconomyEngine = class {
       return fail("LOT_NOT_ACTIVE", String(error));
     }
   }
-  setQuantityOffers(sellerAccountId, lotId, offers, expectedRevision) {
-    const custodyStall = this.ledger.lots.get(lotId)?.stallId;
-    if (custodyStall) {
-      const custody = this.stallCustodyBlocked(custodyStall);
-      if (custody) return custody;
-    }
-    const blocked = this.checkReady(sellerAccountId);
-    if (blocked) return blocked;
-    if (this.catalogQualified?.() !== true) return fail("READ_ONLY_MODE", "Quantity checkout is awaiting qualification");
-    return this.locker.withLocks([`acc:${sellerAccountId}`, `lot:${lotId}`], () => {
-      const lot = this.ledger.lots.get(lotId), stall = lot && this.ledger.stalls.get(lot.stallId);
-      if (!lot || lot.sellerAccountId !== sellerAccountId) return fail("LOT_NOT_OWNED", "Choose one of your listings");
-      if (!stall || stall.status !== "ACTIVE" || (stall.tier ?? 5) !== 20) return fail("LOT_LIMIT_EXCEEDED", "Quantity offers require twenty listing slots");
-      if (lot.status !== "ACTIVE" || lot.revision !== expectedRevision) return fail("STALE_REVISION", "Listing changed");
-      let catalog;
-      try {
-        catalog = lot.catalog ?? this.catalogForLegacy(lot);
-      } catch (error) {
-        return fail("ESCROW_ERROR", String(error));
-      }
-      try {
-        validateQuantityOffers(lot.priceCoins, offers);
-      } catch (error) {
-        return fail("INVALID_PRICE", String(error));
-      }
-      let intent;
-      try {
-        intent = this.createAndPersistIntent("REPRICE", sellerAccountId, { lotId, offers }, [sellerAccountId]);
-      } catch (error) {
-        return fail("STORAGE_ERROR", String(error));
-      }
-      catalog.offers = JSON.parse(JSON.stringify(offers));
-      lot.catalog = catalog;
-      lot.revision++;
-      lot.updatedAt = Date.now();
-      intent.status = "COMMITTED";
-      try {
-        this.commit();
-      } catch (error) {
-        return fail("STORAGE_ERROR", String(error));
-      }
-      return ok(lot);
-    });
-  }
   repriceLot(sellerAccountId, lotId, newPriceCoins, expectedRevision) {
     const custodyStall = this.ledger.lots.get(lotId)?.stallId;
     if (custodyStall) {
@@ -16462,19 +17122,13 @@ var EconomyEngine = class {
       if (expectedRevision !== void 0 && lot.revision !== expectedRevision) {
         return fail("STALE_REVISION", `Stale revision: expected ${expectedRevision}, actual is ${lot.revision}`);
       }
-      if (lot.catalog) {
-        try {
-          validateQuantityOffers(newPriceCoins, lot.catalog.offers);
-        } catch (error) {
-          return fail("INVALID_PRICE", String(error));
-        }
-      }
       let intent;
       try {
         intent = this.createAndPersistIntent("REPRICE", sellerAccountId, { lotId, newPriceCoins }, [sellerAccountId]);
       } catch (err) {
         return fail("STORAGE_ERROR", `Failed to persist reprice intent: ${String(err)}`);
       }
+      if (lot.catalog) lot.catalog.offers = [];
       lot.priceCoins = newPriceCoins;
       lot.revision++;
       lot.updatedAt = Date.now();
@@ -16784,8 +17438,9 @@ var EconomyEngine = class {
     }
     const seller = this.ledger.accounts.get(sellerId);
     if (!seller) throw new Error("Sale seller missing");
-    const tax = calculateSalesTax(gross, seller.marketTaxRemainder ?? 0, this.ledger.monetary.lotteryPotCoins);
-    const completedAt = this.financialClock(), rebate = planCharterRebate(this.ledger, sellerId, tax.taxCoins, completedAt);
+    const completedAt = this.financialClock(), carry = seller.marketTaxRemainder ?? 0;
+    const tax = sellerTaxExempt(this.ledger, sellerId, completedAt) ? { taxCoins: 0, nextCarry: carry, netSellerCoins: gross } : calculateSalesTax(gross, carry, this.ledger.monetary.lotteryPotCoins);
+    const rebate = planCharterRebate(this.ledger, sellerId, tax.taxCoins, completedAt);
     if (checkedCoinSum([seller.coins, seller.pendingCoins, tax.netSellerCoins, rebate.coins], "seller headroom") > this.config.maxBalanceCoins) {
       throw new Error("Seller earnings exceed balance cap; sale entitlement remains held");
     }
@@ -16808,10 +17463,17 @@ var EconomyEngine = class {
       timestamp: completedAt,
       ...rebate.coins ? { charterRebateCoins: rebate.coins } : {}
     });
+    const lot = typeof details.lotId === "string" ? this.ledger.lots.get(details.lotId) : void 0;
+    if (lot) {
+      const restocked = typeof details.restockedCopies === "number" && details.restockedCopies > 0;
+      lot.deliveredRestockSales = checkedCoinSum([lot.deliveredRestockSales ?? 0, restocked ? 1 : 0], "delivered restock sales");
+      if (restocked || !lot.catalog && lot.lotId.startsWith("restock_")) next.hasSoldRestockedStock = true;
+      details.lotSaleRecorded = true;
+    }
     Object.assign(seller, next);
     this.ledger.publicHolds.delete(hold.holdId);
     this.ledger.monetary.publicHeldCoins -= gross;
-    routeCollectedFee(this.ledger, tax.taxCoins, operation.timestamp);
+    routeCollectedFee(this.ledger, tax.taxCoins, completedAt, "marketTax");
     applyCharterRebate(this.ledger, rebate);
     details.saleCompleted = true;
     details.saleReceipt = receipt;
@@ -16846,8 +17508,9 @@ var EconomyEngine = class {
       try {
         catalog = lot.catalog ? JSON.parse(JSON.stringify(lot.catalog)) : this.catalogForLegacy(lot);
         quote = quoteListing(lot, options?.copies ?? 1, catalog);
-        if (options?.expectedTotal !== void 0 && quote.priceCoins !== options.expectedTotal) return fail("STALE_PRICE", "Quantity offer changed; confirm the new total");
-        if ((catalog.kind === "PACK" || catalog.components.length > 1 || catalog.offers.length) && (stall.tier ?? 5) !== 20) return fail("LOT_LIMIT_EXCEEDED", "This listing no longer has its required entitlement");
+        if (options?.expectedTotal !== void 0 && quote.priceCoins !== options.expectedTotal) return fail("STALE_PRICE", "Listing total changed; confirm the base price");
+        if ((catalog.kind === "PACK" || catalog.components.length > 1) && (stall.tier ?? 5) !== 20) return fail("LOT_LIMIT_EXCEEDED", "This listing no longer has its required entitlement");
+        catalog.offers = [];
         const selected = { ...catalog, stock: quote.stock };
         recovery = this.prepareCatalogRecovery({ ...lot, catalog: selected }, buyerAccountId, "pending-operation", "PURCHASE_COMPONENTS");
         if (recovery.cargo.pieces.some((piece) => piece.phase !== "PENDING")) return fail("ESCROW_ERROR", "A complete exact component set is unavailable");
@@ -17502,7 +18165,7 @@ var EconomyEngine = class {
         return fail("QUARANTINE_ERROR", `Recovery entry '${recoveryId}' is not blocked (status: ${rec.status})`);
       }
       if (expectedSnapshot !== void 0 && JSON.stringify(rec) !== expectedSnapshot) return fail("STALE_REVISION", "Recovery evidence changed during review");
-      if (rec.cargo && (!reason || reason.trim().length < 16 || reason.trim().length > 512)) return fail("QUARANTINE_ERROR", "Document the original component investigation in16to512characters");
+      if (rec.cargo && (!reason || reason.trim().length < 16 || reason.trim().length > 512)) return fail("QUARANTINE_ERROR", "Document the original component investigation in 16 to 512 characters");
       if (action === "APPROVE" && rec.cargo) {
         try {
           for (const piece of rec.cargo.pieces) {
@@ -17776,7 +18439,7 @@ var PlayerServices = class {
     if (!registry) throw Error("An operator must register upstairs storage before services can be enabled");
     return this.gateway.transact({ issuer: `services:${accountId}`, sequence: sequence2, body: { service, stallId: market?.stallId ?? null }, now: now2 }, (draft) => {
       const account = draft.account(accountId);
-      if (!account.bankCardActivated) throw Error("Activate your bank card at a teller first");
+      if (!account.bankCardActivated) throw Error("Activate your server card at a teller first");
       const rows = this.bindings(draft);
       let binding = rows.find((row) => row.accountId === accountId);
       const column = registry.columns.find((c) => binding ? c.columnId === binding.columnId : !rows.some((r) => r.columnId === c.columnId) && (!market || c.stallId === market.stallId));
@@ -17793,7 +18456,7 @@ var PlayerServices = class {
         if (draft.stalls.has(market.stallId) || [...draft.stalls.values()].some((s) => s.ownerAccountId === accountId)) throw Error("Market stall already assigned");
         if (!binding.marketTier) {
           draft.debit(accountId, 10);
-          draft.routeFee(10, now2);
+          draft.routeFee(10, "stallOpening", now2);
           binding.marketTier = 5;
         }
         const stall = {
@@ -17823,7 +18486,7 @@ var PlayerServices = class {
       if (!binding?.requestTier) throw Error("Enable Special Requests at a teller first");
       if (binding.revision !== revision || binding.requestTier !== 1) throw Error("Request capacity changed; refresh the teller menu");
       draft.debit(accountId, 10);
-      draft.routeFee(10, now2);
+      draft.routeFee(10, "requestUpgrade", now2);
       binding.requestTier = 5;
       binding.revision++;
       draft.state(BINDINGS, { rows });
@@ -18000,11 +18663,11 @@ var SpecialRequests = class {
 };
 
 // source/server-addons/economy/src/runtime/request_custody.ts
-import { world as world23, ItemStack as ItemStack10 } from "@minecraft/server";
+import { world as world26, ItemStack as ItemStack9 } from "@minecraft/server";
 var fingerprint = (item2) => item2 ? itemFingerprint(item2) : void 0;
 function playerInventory(account) {
-  const players = world23.getAllPlayers().filter((p) => p.getDynamicProperty("bedrock_econ:account_id") === account);
-  if (players.length !== 1 || world23.getDynamicProperty(`bedrock_econ:account_binding:${account}`) !== players[0].id || world23.getDynamicProperty(`bedrock_econ:player_binding:${players[0].id}`) !== account) throw Error("Authenticated player inventory is unavailable");
+  const players = world26.getAllPlayers().filter((p) => p.getDynamicProperty("bedrock_econ:account_id") === account);
+  if (players.length !== 1 || world26.getDynamicProperty(`bedrock_econ:account_binding:${account}`) !== players[0].id || world26.getDynamicProperty(`bedrock_econ:player_binding:${players[0].id}`) !== account) throw Error("Authenticated player inventory is unavailable");
   const inventory = players[0].getComponent("minecraft:inventory")?.container;
   if (!players[0].isValid || !inventory) throw Error("Player inventory is unavailable");
   return inventory;
@@ -18012,7 +18675,7 @@ function playerInventory(account) {
 function matches(item2, spec) {
   if (item2.typeId !== spec.typeId) return false;
   if (spec.maxDamage === void 0 && !spec.enchantments) {
-    const ordinary = new ItemStack10(spec.typeId, 1);
+    const ordinary = new ItemStack9(spec.typeId, 1);
     return item2.maxAmount > 1 && item2.isStackableWith(ordinary);
   }
   if (spec.maxDamage !== void 0) {
@@ -18129,7 +18792,7 @@ var NativeRequestCustody = class {
 };
 
 // source/server-addons/economy/src/runtime/bank_presentation.ts
-import { BlockPermutation as BlockPermutation5, world as world24 } from "@minecraft/server";
+import { BlockPermutation as BlockPermutation6, world as world27 } from "@minecraft/server";
 
 // source/server-addons/economy/src/runtime/bank_screens_layout.ts
 var BANK_SCREENS = [
@@ -18305,13 +18968,13 @@ var BEFORE_SCREENS = "66b94034a582b124c6fd75f362f86b37d46251872d95e892b387a78b9e
 var BEFORE_FACADE = "f422ba031a0e3ea617972f274add22061f24fbe19eb15af20da8fd71f5466253";
 function cleanFacade(state, newHash, dimension) {
   if (newHash !== BANK_LAYOUT.structureHash) throw Error("Exterior target does not match active template");
-  if (world24.getDynamicProperty("bedrock_econ:commissioned") === true && world24.getDynamicProperty("bedrock_econ:maintenance_mode") !== true) throw Error("Enable maintenance before exterior cleanup");
+  if (world27.getDynamicProperty("bedrock_econ:commissioned") === true && world27.getDynamicProperty("bedrock_econ:maintenance_mode") !== true) throw Error("Enable maintenance before exterior cleanup");
   const changes = BANK_FACADE_CLEANUP.map((cell) => {
     const block = dimension.getBlock({ x: state.origin.x + cell.x, y: state.origin.y + cell.y, z: state.origin.z + cell.z });
     if (!block || block.typeId !== cell.expected) throw Error(`Exterior fixture changed at ${cell.x},${cell.y},${cell.z}; no blocks changed`);
     const inventory = block.getComponent("minecraft:inventory")?.container;
     if (inventory && inventory.emptySlotsCount !== inventory.size) throw Error("Exterior ATM contains items; remove them before cleanup");
-    return { block, before: block.permutation, after: BlockPermutation5.resolve(cell.replacement) };
+    return { block, before: block.permutation, after: BlockPermutation6.resolve(cell.replacement) };
   });
   const done = [];
   try {
@@ -18320,20 +18983,20 @@ function cleanFacade(state, newHash, dimension) {
       change.block.setPermutation(change.after);
     }
     const next = { ...state, structureHash: newHash };
-    world24.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(next));
-    if (world24.getDynamicProperty("bedrock_econ:bank_state") !== JSON.stringify(next)) throw Error("Exterior template binding failed");
+    world27.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(next));
+    if (world27.getDynamicProperty("bedrock_econ:bank_state") !== JSON.stringify(next)) throw Error("Exterior template binding failed");
     return next;
   } catch (error) {
     for (const change of done.reverse()) try {
       change.block.setPermutation(change.before);
     } catch {
     }
-    world24.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(state));
+    world27.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(state));
     throw error;
   }
 }
 function installScreens(state, newHash, dimension) {
-  if (world24.getDynamicProperty("bedrock_econ:maintenance_mode") !== true) throw Error("Enable maintenance before installing wall screens");
+  if (world27.getDynamicProperty("bedrock_econ:maintenance_mode") !== true) throw Error("Enable maintenance before installing wall screens");
   if (newHash !== BANK_LAYOUT.structureHash) throw Error("Screen target does not match active layout");
   const writes = [];
   for (const screen of BANK_SCREENS) for (let row = 0; row < screen.height; row++) for (let col = 0; col < screen.width; col++) {
@@ -18343,12 +19006,12 @@ function installScreens(state, newHash, dimension) {
     const legacy = screen.id === "requests" && x === 4 && y === 3;
     if (!block || !block.isAir && !(legacy && block.typeId === screen.typeId) || backing?.typeId !== "minecraft:quartz_block") throw Error(`Wall screen cell or backing changed at ${x},${y},${z}; no blocks changed`);
     const edge = (col === 0 ? 1 : 0) | (col === screen.width - 1 ? 2 : 0) | (row === 0 ? 4 : 0) | (row === screen.height - 1 ? 8 : 0);
-    writes.push({ block, before: block.permutation, after: BlockPermutation5.resolve(screen.typeId, { "minecraft:cardinal_direction": screen.direction, "economy:screen_edge": edge }) });
+    writes.push({ block, before: block.permutation, after: BlockPermutation6.resolve(screen.typeId, { "minecraft:cardinal_direction": screen.direction, "economy:screen_edge": edge }) });
   }
   for (const [x, y, z, type] of [[3, 2, 22, "economy:market_board"], [31, 2, 22, "economy:wealth_board"]]) {
     const block = dimension.getBlock({ x: state.origin.x + x, y: state.origin.y + y, z: state.origin.z + z });
     if (block?.typeId !== type) throw Error("Previous wall panel changed; no blocks changed");
-    writes.push({ block, before: block.permutation, after: BlockPermutation5.resolve("minecraft:air") });
+    writes.push({ block, before: block.permutation, after: BlockPermutation6.resolve("minecraft:air") });
   }
   const done = [];
   try {
@@ -18357,15 +19020,15 @@ function installScreens(state, newHash, dimension) {
       item2.block.setPermutation(item2.after);
     }
     const next = { ...state, structureHash: newHash };
-    world24.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(next));
-    if (world24.getDynamicProperty("bedrock_econ:bank_state") !== JSON.stringify(next)) throw Error("Screen presentation binding save failed");
+    world27.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(next));
+    if (world27.getDynamicProperty("bedrock_econ:bank_state") !== JSON.stringify(next)) throw Error("Screen presentation binding save failed");
     return next;
   } catch (error) {
     for (const item2 of done.reverse()) try {
       item2.block.setPermutation(item2.before);
     } catch {
     }
-    world24.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(state));
+    world27.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(state));
     throw error;
   }
 }
@@ -18375,7 +19038,7 @@ function updateBankPresentation(state, newHash, dimension) {
   if (state.structureHash === BEFORE_FACADE) return cleanFacade(state, newHash, dimension);
   if (state.structureHash === BEFORE_SCREENS) return installScreens(state, newHash, dimension);
   if (state.structureHash !== PREVIOUS_BANK_PRESENTATION) throw Error("Unsupported bank presentation; no blocks changed");
-  if (world24.getDynamicProperty("bedrock_econ:maintenance_mode") !== true) throw Error("Enable maintenance before updating bank presentation");
+  if (world27.getDynamicProperty("bedrock_econ:maintenance_mode") !== true) throw Error("Enable maintenance before updating bank presentation");
   const block = (x, y, z) => {
     const b = dimension.getBlock({ x: state.origin.x + x, y: state.origin.y + y, z: state.origin.z + z });
     if (!b) throw Error("Bank presentation chunk is unloaded");
@@ -18404,15 +19067,15 @@ function updateBankPresentation(state, newHash, dimension) {
     for (const move of pending) {
       applied.push(move);
       move.to.setPermutation(move.permutation);
-      move.from.setPermutation(BlockPermutation5.resolve("minecraft:air"));
+      move.from.setPermutation(BlockPermutation6.resolve("minecraft:air"));
     }
     const next = { ...state, structureHash: newHash };
-    world24.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(next));
+    world27.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(next));
     return next;
   } catch (error) {
     for (const move of applied.reverse()) try {
       move.from.setPermutation(move.permutation);
-      move.to.setPermutation(BlockPermutation5.resolve("minecraft:air"));
+      move.to.setPermutation(BlockPermutation6.resolve("minecraft:air"));
     } catch {
     }
     throw error;
@@ -18420,7 +19083,7 @@ function updateBankPresentation(state, newHash, dimension) {
 }
 
 // source/server-addons/economy/src/runtime/structure_signs.ts
-import { BlockVolume, SignSide, system as system17, world as world25 } from "@minecraft/server";
+import { BlockVolume, SignSide, system as system22, world as world28 } from "@minecraft/server";
 var BANK_SIGN_REMOVALS = [
   // Former ATM/Tickets wall, now the Item Requests screen (often already screen tiles).
   { x: 4, y: 3, z: 15, texts: [["ATM"], ["Item", "Requests"]] },
@@ -18462,15 +19125,15 @@ function removeBankSigns(dimension, origin) {
 }
 
 // source/server-addons/economy/src/runtime/bank_renovation.ts
-import { system as system18, PlayerPermissionLevel as PlayerPermissionLevel6, ScriptEventSource as ScriptEventSource3 } from "@minecraft/server";
+import { system as system23, PlayerPermissionLevel as PlayerPermissionLevel6, ScriptEventSource as ScriptEventSource4 } from "@minecraft/server";
 var leases2 = /* @__PURE__ */ new Map();
 var sequence = 0;
 var installed3 = false;
 function install() {
   if (installed3) return;
   installed3 = true;
-  system18.afterEvents.scriptEventReceive.subscribe((event) => {
-    if (event.id !== "economy:bank_renovation_ack" || event.sourceType !== ScriptEventSource3.Server || event.sourceEntity || event.sourceBlock) return;
+  system23.afterEvents.scriptEventReceive.subscribe((event) => {
+    if (event.id !== "economy:bank_renovation_ack" || event.sourceType !== ScriptEventSource4.Server || event.sourceEntity || event.sourceBlock) return;
     try {
       const data = JSON.parse(event.message), lease = leases2.get(data.playerId);
       if (data.version === 1 && lease && data.nonce === lease.nonce && data.zoneId === lease.zoneId && Date.now() < lease.expiresAt) lease.ready = data.ready === true;
@@ -18496,7 +19159,7 @@ function grantBankRenovation(bank, player, slotId, assertAuthorized) {
   };
   leases2.set(player.id, lease);
   try {
-    system18.sendScriptEvent("economy:bank_renovation", JSON.stringify({ version: 1, nonce: lease.nonce, playerId: lease.playerId, zoneId: lease.zoneId, expiresAt: lease.expiresAt, cells: lease.cells }));
+    system23.sendScriptEvent("economy:bank_renovation", JSON.stringify({ version: 1, nonce: lease.nonce, playerId: lease.playerId, zoneId: lease.zoneId, expiresAt: lease.expiresAt, cells: lease.cells }));
   } catch (error) {
     leases2.delete(player.id);
     throw error;
@@ -18611,12 +19274,12 @@ function isAuthorizedLotteryTerminal(block, gazeboPolicy) {
 
 // source/server-addons/economy/src/runtime/bank.ts
 import {
-  world as world26,
-  system as system19,
+  world as world29,
+  system as system24,
   BlockVolume as BlockVolume2,
-  BlockPermutation as BlockPermutation6,
+  BlockPermutation as BlockPermutation7,
   PlayerPermissionLevel as PlayerPermissionLevel7,
-  ScriptEventSource as ScriptEventSource4
+  ScriptEventSource as ScriptEventSource5
 } from "@minecraft/server";
 var defaultLayoutConfig = {
   verified: false,
@@ -18680,7 +19343,7 @@ function createBankRuntime(customLayout) {
   let cachedLeaderboardText = "\xA76\xA7lCentral Bank Status\xA7r\n\xA77Awaiting core data\xA7r";
   let reconciliationIntervalId;
   function getState() {
-    const raw = world26.getDynamicProperty("bedrock_econ:bank_state");
+    const raw = world29.getDynamicProperty("bedrock_econ:bank_state");
     if (raw === void 0 || raw === null || raw === "") return void 0;
     let parsed;
     try {
@@ -18699,32 +19362,32 @@ function createBankRuntime(customLayout) {
   }
   function assertRegistrationAvailable() {
     const existing = getState();
-    const commissioned = world26.getDynamicProperty("bedrock_econ:commissioned") === true;
+    const commissioned = world29.getDynamicProperty("bedrock_econ:commissioned") === true;
     if (!existing && !commissioned) return;
     const diag = activeEngine?.getDiagnostics();
-    if (existing && getActiveLayout().enforceStateBinding && !stateMatchesLayout(existing) && !commissioned && !activeEngine?.getBankCommission() && diag?.totalCoins === 0 && diag.activeStalls === 0 && diag.activeLots === 0 && world26.getDynamicProperty("bedrock_econ:bank_storage_registry") === void 0) return;
+    if (existing && getActiveLayout().enforceStateBinding && !stateMatchesLayout(existing) && !commissioned && !activeEngine?.getBankCommission() && diag?.totalCoins === 0 && diag.activeStalls === 0 && diag.activeLots === 0 && world29.getDynamicProperty("bedrock_econ:bank_storage_registry") === void 0) return;
     throw Error("Registration blocked: existing commissioned bank or state already present; replacement is currently unsupported");
   }
   function isMaintenance() {
     const state = getState();
     if (state && !stateMatchesLayout(state)) return true;
-    const comm = world26.getDynamicProperty("bedrock_econ:commissioned") === true;
+    const comm = world29.getDynamicProperty("bedrock_econ:commissioned") === true;
     if (!comm) return true;
-    const raw = world26.getDynamicProperty("bedrock_econ:maintenance_mode");
+    const raw = world29.getDynamicProperty("bedrock_econ:maintenance_mode");
     return raw === void 0 ? true : raw === true || raw === "true";
   }
   function setMaintenance(player, enabled) {
     if (!isOperator(player)) {
       throw new Error("Operator permission required to modify maintenance mode");
     }
-    world26.setDynamicProperty("bedrock_econ:maintenance_mode", enabled);
+    world29.setDynamicProperty("bedrock_econ:maintenance_mode", enabled);
   }
   function canMutate(player) {
     const layout = getActiveLayout();
     const state = getState();
     if (!state || !stateMatchesLayout(state)) return false;
     if (getActiveLayout().layoutVersion === 2 && !bankProtectionReady(state, getActiveLayout())) return false;
-    const commProp = world26.getDynamicProperty("bedrock_econ:commissioned") === true;
+    const commProp = world29.getDynamicProperty("bedrock_econ:commissioned") === true;
     if (!commProp) return false;
     if (activeEngine) {
       const coreComm = activeEngine.getBankCommission();
@@ -18825,7 +19488,7 @@ function createBankRuntime(customLayout) {
       if (!player || !player.isValid || !canMutate(player)) return false;
       const state = getState();
       if (!state || player.location.y >= state.origin.y + 6) return false;
-      const dim = world26.getDimension(state.dimension);
+      const dim = world29.getDimension(state.dimension);
       return dim.getEntities({ type: "economy:teller", tags: ["economy:bank"] }).some((entity2) => {
         if (!isTeller(entity2)) return false;
         const a = player.location, b = entity2.location;
@@ -18905,7 +19568,7 @@ function createBankRuntime(customLayout) {
       throw new Error("Placement blocked: clean verified bank asset not certified; manual template required");
     }
     const assetId = layout.name;
-    const structure = world26.structureManager.get(assetId);
+    const structure = world29.structureManager.get(assetId);
     if (!structure) {
       throw new Error(`Bank structure asset '${assetId}' not found in StructureManager`);
     }
@@ -18913,7 +19576,7 @@ function createBankRuntime(customLayout) {
       throw new Error("Structure asset dimension mismatch with layout configuration");
     }
     assertRegistrationAvailable();
-    world26.structureManager.place(structure, player.dimension, preview.origin);
+    world29.structureManager.place(structure, player.dimension, preview.origin);
     register(player, preview.cx, preview.groundY, preview.cz);
   }
   function register(player, cx, groundY, cz) {
@@ -18989,10 +19652,10 @@ function createBankRuntime(customLayout) {
       }
     };
     if (layout.layoutVersion === 2) preflightStorageConstruction(state, layout.storagePairs ?? []);
-    world26.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(state));
+    world29.setDynamicProperty("bedrock_econ:bank_state", JSON.stringify(state));
     if (layout.layoutVersion === 2) requestBankProtection(state, false, layout);
     refreshDisplays();
-    world26.setDynamicProperty("bedrock_econ:maintenance_mode", true);
+    world29.setDynamicProperty("bedrock_econ:maintenance_mode", true);
   }
   function commission(player, claimConfirmed) {
     if (!isOperator(player)) throw new Error("Operator permission required");
@@ -19009,9 +19672,9 @@ function createBankRuntime(customLayout) {
     const state = getState();
     if (!state) throw new Error("Bank state must be registered before commissioning");
     if (!stateMatchesLayout(state)) throw Error("This bank uses an older template. Place and register the remodeled bank before commissioning; the old building is not automatically changed.");
-    const dim = world26.getDimension(state.dimension);
+    const dim = world29.getDimension(state.dimension);
     if (!activeEngine) throw new Error("Commission blocked: economy engine unavailable");
-    if (layout.structureHash === BANK_SETUP_TEMPLATE_SHA256 && !organizedBankSetupReady(state)) throw Error("Use Finish Bank Setup to verify all40numbered bays before commissioning this bank. Existing storage is not replaced by the legacy builder.");
+    if (layout.structureHash === BANK_SETUP_TEMPLATE_SHA256 && !organizedBankSetupReady(state)) throw Error("Use Finish Bank Setup to verify all 40 numbered bays before commissioning this bank. Existing storage is not replaced by the legacy builder.");
     for (let i = 0; layout.layoutVersion !== 2 && i < 80; i++) {
       const pos = { x: state.origin.x + 1 + i % 16 * 2, y: state.origin.y - 3, z: state.origin.z + 1 + Math.floor(i / 16) * 2 };
       const block = dim.getBlock(pos);
@@ -19026,8 +19689,8 @@ function createBankRuntime(customLayout) {
     if (layout.overlay && layout.overlay.length > 0 && !organizedBankSetupReady(state)) {
       const ownershipKey = `bedrock_econ:retail_owner_${state.origin.x}_${state.origin.y}_${state.origin.z}`;
       const ownershipFingerprint = `${state.dimension}:${layout.structureHash}:${JSON.stringify(layout.overlay)}`;
-      const isOwned = world26.getDynamicProperty(ownershipKey) === ownershipFingerprint;
-      const permutations = layout.overlay.map((entry) => BlockPermutation6.resolve(entry.typeId, entry.states));
+      const isOwned = world29.getDynamicProperty(ownershipKey) === ownershipFingerprint;
+      const permutations = layout.overlay.map((entry) => BlockPermutation7.resolve(entry.typeId, entry.states));
       for (const entry of layout.overlay) {
         if (entry.typeId !== "minecraft:wall_sign") continue;
         const facing = entry.states?.facing_direction;
@@ -19076,7 +19739,7 @@ function createBankRuntime(customLayout) {
               }
             }
           }
-          world26.setDynamicProperty(ownershipKey, ownershipFingerprint);
+          world29.setDynamicProperty(ownershipKey, ownershipFingerprint);
         }
       };
     }
@@ -19094,7 +19757,7 @@ function createBankRuntime(customLayout) {
     }
     if (layout.layoutVersion === 2 && !bankProtectionReady(state, layout)) {
       requestBankProtection(state, true, layout);
-      system19.runTimeout(() => {
+      system24.runTimeout(() => {
         try {
           if (!bankProtectionReady(state, layout)) throw new Error("Land Claim and Grave protection must both acknowledge this bank. Check overlapping claims and addon logs.");
           const status = commission(player, claimConfirmed);
@@ -19125,7 +19788,7 @@ function createBankRuntime(customLayout) {
           throw new Error(`Vault barrel ${i} at (${bx}, ${by}, ${bz}) is not empty; existing stock overwrites prohibited`);
         }
       } else if (block.isAir) {
-        block.setPermutation(BlockPermutation6.resolve("minecraft:barrel"));
+        block.setPermutation(BlockPermutation7.resolve("minecraft:barrel"));
         const inv = block.getComponent("minecraft:inventory");
         if (!inv?.container || inv.container.size !== 27) {
           throw new Error(`Constructed vault barrel ${i} missing valid 27-slot container`);
@@ -19148,8 +19811,8 @@ function createBankRuntime(customLayout) {
         throw new Error(`Core commissionBank failed: ${res.error.message}`);
       }
     }
-    world26.setDynamicProperty("bedrock_econ:commissioned", true);
-    world26.setDynamicProperty("bedrock_econ:maintenance_mode", false);
+    world29.setDynamicProperty("bedrock_econ:commissioned", true);
+    world29.setDynamicProperty("bedrock_econ:maintenance_mode", false);
     refreshDisplays();
     return "ready";
   }
@@ -19182,7 +19845,7 @@ function createBankRuntime(customLayout) {
     if (barrelIndex < 0 || barrelIndex >= 80) return void 0;
     const state = getState();
     if (!state) return void 0;
-    const dim = world26.getDimension(state.dimension);
+    const dim = world29.getDimension(state.dimension);
     const bx = state.origin.x + 1 + barrelIndex % 16 * 2;
     const by = state.origin.y - 3;
     const bz = state.origin.z + 1 + Math.floor(barrelIndex / 16) * 2;
@@ -19225,7 +19888,7 @@ function createBankRuntime(customLayout) {
     if (!state || !stateMatchesLayout(state)) return;
     let dim;
     try {
-      dim = world26.getDimension(state.dimension);
+      dim = world29.getDimension(state.dimension);
     } catch {
       return;
     }
@@ -19355,29 +20018,29 @@ function createBankRuntime(customLayout) {
   }
   function installProtection() {
     installBankProtectionBridge();
-    system19.afterEvents.scriptEventReceive.subscribe((event) => {
-      if (!["economy:bank_runtime_audit", "economy:bank_service_repair"].includes(event.id) || event.sourceType !== ScriptEventSource4.Server || event.sourceEntity || event.sourceBlock) return;
-      system19.run(() => {
+    system24.afterEvents.scriptEventReceive.subscribe((event) => {
+      if (!["economy:bank_runtime_audit", "economy:bank_service_repair"].includes(event.id) || event.sourceType !== ScriptEventSource5.Server || event.sourceEntity || event.sourceBlock) return;
+      system24.run(() => {
         try {
           const state = getState(), layout = getActiveLayout();
           if (event.id === "economy:bank_service_repair") {
             if (!state || !stateMatchesLayout(state) || !activeEngine?.getBankCommission()?.commissioned) throw Error("Repair requires the matching already-commissioned bank");
             requestBankProtection(state, true, layout);
           }
-          const dim = state ? world26.getDimension(state.dimension) : void 0;
-          console.warn(`[BANK_RUNTIME_AUDIT] ${JSON.stringify({ stateHash: state?.structureHash, layoutHash: layout.structureHash, stateMatches: state ? stateMatchesLayout(state) : false, rawCommissioned: world26.getDynamicProperty("bedrock_econ:commissioned"), rawMaintenance: world26.getDynamicProperty("bedrock_econ:maintenance_mode"), effectiveMaintenance: isMaintenance(), coreCommission: activeEngine?.getBankCommission(), protectionReady: state ? bankProtectionReady(state, layout) : false, storageReady: state ? storageReady(state, layout.storagePairs) : false, storageRegistry: world26.getDynamicProperty("bedrock_econ:bank_storage_registry") !== void 0, tellers: dim?.getEntities({ type: "economy:teller", tags: ["economy:bank"] }).map((e) => ({ location: e.location, authorized: isTeller(e) })), players: world26.getAllPlayers().map((p) => ({ operator: isOperator(p), location: p.location, canMutate: canMutate(p), canUseTeller: canUseTeller(p) })), screens: world26.primitiveShapesManager.getShapes().map((s) => ({ location: s.location, visibleTo: s.visibleTo.length, defaultVisibleToAll: s.defaultVisibleToAll, color: s.color })) })}`);
+          const dim = state ? world29.getDimension(state.dimension) : void 0;
+          console.warn(`[BANK_RUNTIME_AUDIT] ${JSON.stringify({ stateHash: state?.structureHash, layoutHash: layout.structureHash, stateMatches: state ? stateMatchesLayout(state) : false, rawCommissioned: world29.getDynamicProperty("bedrock_econ:commissioned"), rawMaintenance: world29.getDynamicProperty("bedrock_econ:maintenance_mode"), effectiveMaintenance: isMaintenance(), coreCommission: activeEngine?.getBankCommission(), protectionReady: state ? bankProtectionReady(state, layout) : false, storageReady: state ? storageReady(state, layout.storagePairs) : false, storageRegistry: world29.getDynamicProperty("bedrock_econ:bank_storage_registry") !== void 0, tellers: dim?.getEntities({ type: "economy:teller", tags: ["economy:bank"] }).map((e) => ({ location: e.location, authorized: isTeller(e) })), players: world29.getAllPlayers().map((p) => ({ operator: isOperator(p), location: p.location, canMutate: canMutate(p), canUseTeller: canUseTeller(p) })), screens: world29.primitiveShapesManager.getShapes().map((s) => ({ location: s.location, visibleTo: s.visibleTo.length, defaultVisibleToAll: s.defaultVisibleToAll, color: s.color })) })}`);
         } catch (error) {
           console.warn(`[BANK_RUNTIME_AUDIT] ${String(error)}`);
         }
       });
     });
-    system19.afterEvents.scriptEventReceive.subscribe((event) => {
-      if (event.id !== "economy:bank_presentation_upgrade" || event.sourceType !== ScriptEventSource4.Server || event.sourceEntity || event.sourceBlock) return;
-      system19.run(() => {
+    system24.afterEvents.scriptEventReceive.subscribe((event) => {
+      if (event.id !== "economy:bank_presentation_upgrade" || event.sourceType !== ScriptEventSource5.Server || event.sourceEntity || event.sourceBlock) return;
+      system24.run(() => {
         try {
           const state = getState(), layout = getActiveLayout();
           if (!state || !layout.structureHash) throw Error("Bank registration missing");
-          const next = updateBankPresentation(state, layout.structureHash, world26.getDimension(state.dimension));
+          const next = updateBankPresentation(state, layout.structureHash, world29.getDimension(state.dimension));
           refreshDisplays();
           requestBankProtection(next, false, layout);
           console.warn(`[BANK_PRESENTATION] ${JSON.stringify({ status: "PASS", origin: next.origin, customerChairWorldZ: next.origin.z + 17, structureHash: next.structureHash })}`);
@@ -19386,13 +20049,13 @@ function createBankRuntime(customLayout) {
         }
       });
     });
-    system19.runInterval(() => {
+    system24.runInterval(() => {
       try {
         const state = getState();
         if (!state || getActiveLayout().layoutVersion !== 2) return;
         const landing = { x: state.origin.x + 16.5, y: state.origin.y + 2, z: state.origin.z + 15.5 };
-        const dim = world26.getDimension(state.dimension);
-        for (const player of world26.getAllPlayers()) {
+        const dim = world29.getDimension(state.dimension);
+        for (const player of world29.getAllPlayers()) {
           if (isOperator(player) || player.dimension.id !== state.dimension) continue;
           const p = player.location;
           if (p.x < state.bounds.min.x || p.x > state.bounds.max.x + 1 || p.z < state.bounds.min.z || p.z > state.bounds.max.z + 1) continue;
@@ -19407,7 +20070,7 @@ function createBankRuntime(customLayout) {
               player.sendMessage("\xA7eBank counter and staff areas are restricted. Please remain in the lobby.");
             }
           } else {
-            world26.setDynamicProperty("bedrock_econ:maintenance_mode", true);
+            world29.setDynamicProperty("bedrock_econ:maintenance_mode", true);
           }
         }
       } catch (error) {
@@ -19415,7 +20078,7 @@ function createBankRuntime(customLayout) {
       }
     }, 1);
     if (reconciliationIntervalId === void 0) {
-      reconciliationIntervalId = system19.runInterval(() => {
+      reconciliationIntervalId = system24.runInterval(() => {
         try {
           reconcileEntitiesAndDisplays();
           const state = getState();
@@ -19424,7 +20087,7 @@ function createBankRuntime(customLayout) {
         }
       }, 600);
     }
-    world26.beforeEvents.playerBreakBlock.subscribe((event) => {
+    world29.beforeEvents.playerBreakBlock.subscribe((event) => {
       if (isOperator(event.player)) return;
       let state;
       try {
@@ -19453,7 +20116,7 @@ function createBankRuntime(customLayout) {
       }
       if (reg?.units.some((u) => [u.a, u.b].some((p) => p.x + state.origin.x === x && p.y + state.origin.y === y && p.z + state.origin.z === z))) {
         event.cancel = true;
-        system19.run(() => showScreenNotice(event.player, "\xA7cYou cannot destroy blocks in Central Bank.\xA7r"));
+        system24.run(() => showScreenNotice(event.player, "\xA7cYou cannot destroy blocks in Central Bank.\xA7r"));
         return;
       }
       if (x >= state.bounds.min.x && x <= state.bounds.max.x && y >= state.bounds.min.y && y <= state.bounds.max.y && z >= state.bounds.min.z && z <= state.bounds.max.z) {
@@ -19465,10 +20128,10 @@ function createBankRuntime(customLayout) {
           }
         }
         event.cancel = true;
-        system19.run(() => showScreenNotice(event.player, "\xA7cYou cannot destroy blocks in Central Bank.\xA7r"));
+        system24.run(() => showScreenNotice(event.player, "\xA7cYou cannot destroy blocks in Central Bank.\xA7r"));
       }
     });
-    world26.beforeEvents.playerPlaceBlock.subscribe((event) => {
+    world29.beforeEvents.playerPlaceBlock.subscribe((event) => {
       if (isOperator(event.player)) return;
       let state;
       try {
@@ -19505,7 +20168,7 @@ function createBankRuntime(customLayout) {
       if ((inside(origin) || inside(target)) && /hopper|piston|chest|barrel/.test(event.permutationToPlace.type.id)) event.cancel = true;
       if (getActiveLayout().layoutVersion === 2 && /hopper|piston|rail/.test(event.permutationToPlace.type.id) && target.x >= state.bounds.min.x - 12 && target.x <= state.bounds.max.x + 12 && target.z >= state.bounds.min.z - 12 && target.z <= state.bounds.max.z + 12 && target.y >= state.bounds.min.y - 12 && target.y <= state.bounds.max.y + 12) event.cancel = true;
     });
-    world26.beforeEvents.explosion.subscribe((event) => {
+    world29.beforeEvents.explosion.subscribe((event) => {
       let state;
       try {
         state = getState();
@@ -19546,7 +20209,7 @@ function createBankRuntime(customLayout) {
       if (isDestructiveItem(typeId) || isExtractionHazard(typeId)) return true;
       return false;
     };
-    world26.beforeEvents.playerInteractWithBlock.subscribe((event) => {
+    world29.beforeEvents.playerInteractWithBlock.subscribe((event) => {
       let state;
       try {
         state = getState();
@@ -19624,7 +20287,7 @@ function createBankRuntime(customLayout) {
         event.cancel = true;
       }
     });
-    world26.beforeEvents.playerInteractWithEntity.subscribe((event) => {
+    world29.beforeEvents.playerInteractWithEntity.subscribe((event) => {
       try {
         const state2 = getState();
         if (state2 && ["minecraft:hopper_minecart", "economy:display_extractor"].includes(event.target.typeId) && event.target.dimension.id === state2.dimension && isInsideBank(event.target.location, state2, true)) {
@@ -19661,7 +20324,7 @@ function createBankRuntime(customLayout) {
         event.cancel = true;
       }
     });
-    world26.beforeEvents.entityHurt.subscribe((event) => {
+    world29.beforeEvents.entityHurt.subscribe((event) => {
       let state;
       try {
         state = getState();
@@ -19682,7 +20345,7 @@ function createBankRuntime(customLayout) {
         }
       }
     });
-    const beforeEventsObj = world26.beforeEvents;
+    const beforeEventsObj = world29.beforeEvents;
     if (beforeEventsObj.itemUse) {
       beforeEventsObj.itemUse.subscribe((event) => {
         try {
@@ -19761,18 +20424,18 @@ function createPlatform() {
     return { bankId: registry.bankId, bank: state, owner: stall?.ownerAccountId ?? "", active: stall?.status === "ACTIVE", tier: stall?.tier ?? 5, stallId, binding, slot, workspace: { shelf: absolute3(SHELF_WORKSPACE.shelf), input: absolute3(SHELF_WORKSPACE.input) } };
   }, () => platform?.isNativeShelfDisplayQualified?.() === true && !bank.isMaintenance() && engine.getBankCommission()?.commissioned === true && services.gateway.ready, (player) => account(player));
   const listingShelves = new ListingShelves(storage, engine, shelfDisplays, escrow, () => platform?.isNativeShelfDisplayQualified?.() === true && platform?.isNativeCatalogQualified?.() === true && !bank.isMaintenance() && services.gateway.ready);
-  engine.installStallCustodyGuard((stall) => {
+  engine.installStallCustodyGuard((stall, creating) => {
     try {
       const state = bank.getState();
       if (!state) return false;
       if (!storefrontBindings(state).some((binding) => binding.stallId === stall)) return escrow.stockReady(stall);
-      return listingShelves.ready(stall);
+      return listingShelves.ready(stall, creating);
     } catch {
       return false;
     }
   });
   let shelfTickBusy = false;
-  system20.runInterval(() => {
+  system25.runInterval(() => {
     if (shelfTickBusy || platform?.isNativeShelfDisplayQualified?.() !== true || platform?.isNativeCatalogQualified?.() !== true || bank.isMaintenance() || !services.gateway.ready) return;
     shelfTickBusy = true;
     void (async () => {
@@ -19780,8 +20443,9 @@ function createPlatform() {
         const state = bank.getState();
         if (!state) return;
         const linked = new Set(storefrontBindings(state).map((binding) => binding.stallId));
+        const players = world30.getAllPlayers();
         for (const stall of engine.getLedger().stalls.values()) {
-          if (stall.status !== "ACTIVE" || !linked.has(stall.stallId) || !world27.getAllPlayers().some((player) => player.isValid && player.dimension.id === stall.location.dimension && Math.hypot(player.location.x - stall.location.x, player.location.z - stall.location.z) < 32)) continue;
+          if (stall.status !== "ACTIVE" || !linked.has(stall.stallId) || !players.some((player) => player.isValid && player.dimension.id === stall.location.dimension && Math.hypot(player.location.x - stall.location.x, player.location.z - stall.location.z) < 32)) continue;
           try {
             await listingShelves.refresh(stall.stallId);
           } catch (error) {
@@ -19795,9 +20459,16 @@ function createPlatform() {
   }, 20);
   bank.setEngine(engine);
   bank.installProtection();
-  system20.runInterval(() => engine.collectStorageGarbage(), 20);
-  system20.runInterval(() => {
+  system25.runInterval(() => engine.collectStorageGarbage(), 20);
+  let priorStallCount = -1, nextStallRecovery = 0;
+  system25.runInterval(() => {
     if (bank.isMaintenance() || !services.gateway.ready) return;
+    const stallCount = engine.getLedger().stalls.size;
+    if (priorStallCount !== stallCount || platform?.stallSelection?.recoveryPending && Date.now() >= nextStallRecovery) {
+      nextStallRecovery = Date.now() + 6e4;
+      priorStallCount = stallCount;
+      platform?.stallSelection?.reconcile();
+    }
     try {
       requests.expire(Date.now());
     } catch (error) {
@@ -19805,7 +20476,7 @@ function createPlatform() {
     }
   }, 100);
   let restockCursor = 0;
-  system20.runInterval(() => {
+  system25.runInterval(() => {
     if (bank.isMaintenance() || !services.gateway.ready) return;
     try {
       restock.recordCompletedSales(Date.now());
@@ -19835,13 +20506,13 @@ function createPlatform() {
   }
   function account(player) {
     const playerProp = player.getDynamicProperty("bedrock_econ:account_id");
-    const worldProp = world27.getDynamicProperty(`bedrock_econ:player_binding:${player.id}`);
+    const worldProp = world30.getDynamicProperty(`bedrock_econ:player_binding:${player.id}`);
     if (playerProp && worldProp && playerProp !== worldProp) {
       throw new Error(`Identity conflict: player DP (${playerProp}) != world binding (${worldProp}) for player ${player.id}`);
     }
     let accountId = playerProp || worldProp;
     if (accountId) {
-      const boundPlayerId = world27.getDynamicProperty(`bedrock_econ:account_binding:${accountId}`);
+      const boundPlayerId = world30.getDynamicProperty(`bedrock_econ:account_binding:${accountId}`);
       if (boundPlayerId && boundPlayerId !== player.id) {
         throw new Error(`Conflicting cloned account binding: account ${accountId} is bound to player ${boundPlayerId}, not ${player.id}`);
       }
@@ -19852,11 +20523,11 @@ function createPlatform() {
       player.setDynamicProperty("bedrock_econ:account_id", accountId);
     }
     if (worldProp !== accountId) {
-      world27.setDynamicProperty(`bedrock_econ:player_binding:${player.id}`, accountId);
+      world30.setDynamicProperty(`bedrock_econ:player_binding:${player.id}`, accountId);
     }
-    const reverseBinding = world27.getDynamicProperty(`bedrock_econ:account_binding:${accountId}`);
+    const reverseBinding = world30.getDynamicProperty(`bedrock_econ:account_binding:${accountId}`);
     if (reverseBinding !== player.id) {
-      world27.setDynamicProperty(`bedrock_econ:account_binding:${accountId}`, player.id);
+      world30.setDynamicProperty(`bedrock_econ:account_binding:${accountId}`, player.id);
     }
     const acc = engine.getAccount(accountId);
     if (!acc) {
@@ -19893,7 +20564,7 @@ function createPlatform() {
       currentGeneration: diag.currentGeneration,
       shardCount: diag.shardCount,
       warnings: diag.warnings,
-      tick: system20.currentTick
+      tick: system25.currentTick
     });
   }
   function marketStorageStatus(accountId) {
@@ -19904,12 +20575,14 @@ function createPlatform() {
       return "UNAVAILABLE";
     }
   }
-  platform = { isNativeArenaHeightMoveQualified, engine, inventory, account, bank, status, isNativeHuntingCacheQualified, isNativeStaffReserveQualified, isNativePracticeQualified, isNativeShelfDisplayQualified, isNativeCatalogQualified, isNativeCompetitivePolicyQualified, services, requests, restock, shelfDisplays, listingShelves, canRelinkStorefront: (stall) => shelfDisplays.canRelink(stall), wealthContributionAdapter, marketStorageStatus, isNativeAuctionDeliveryQualified };
+  platform = { isNativeSelfServeQualified, isNativeArenaHeightMoveQualified, engine, inventory, account, bank, status, isNativeHuntingCacheQualified, isNativeStaffReserveQualified, isNativePracticeQualified, isNativeShelfDisplayQualified, isNativeCatalogQualified, isNativeCompetitivePolicyQualified, services, requests, restock, shelfDisplays, listingShelves, canRelinkStorefront: (stall) => shelfDisplays.canRelink(stall), wealthContributionAdapter, marketStorageStatus, isNativeAuctionDeliveryQualified };
+  platform.stallSelection = new StallSelection(platform);
+  system25.run(() => platform.stallSelection?.reconcile());
   return platform;
 }
 
 // source/server-addons/economy/src/gameplay/bank_bay_labels.ts
-import { world as world28, system as system21, TextPrimitive as TextPrimitive2 } from "@minecraft/server";
+import { world as world31, system as system26, TextPrimitive as TextPrimitive3 } from "@minecraft/server";
 
 // source/server-addons/economy/src/gameplay/bank_label_visibility.ts
 import { PlayerPermissionLevel as PlayerPermissionLevel8 } from "@minecraft/server";
@@ -19953,7 +20626,7 @@ var BankBayLabelController = class {
       this.clear();
       return;
     }
-    const dimension = world28.getDimension(bank.dimension), key2 = JSON.stringify([bank.origin, bank.dimension]);
+    const dimension = world31.getDimension(bank.dimension), key2 = JSON.stringify([bank.origin, bank.dimension]);
     if (key2 !== this.originKey) this.clear();
     this.originKey = key2;
     const owners = new Map(platform.services.ownership().map((row) => [row.columnId, row.accountId]));
@@ -20001,7 +20674,7 @@ ${ownerText}`, unit: bay.units[3], dy: 1.15 },
         if (!shape) {
           const facing = row.unit.facing, front = facing === 2 ? { x: 0, z: -0.53 } : facing === 3 ? { x: 0, z: 0.53 } : facing === 4 ? { x: -0.53, z: 0 } : { x: 0.53, z: 0 };
           const location = { dimension, x: bank.origin.x + (row.unit.a.x + row.unit.b.x) / 2 + 0.5 + front.x, y: bank.origin.y + row.unit.a.y + row.dy, z: bank.origin.z + (row.unit.a.z + row.unit.b.z) / 2 + 0.5 + front.z };
-          shape = new TextPrimitive2(location, row.text);
+          shape = new TextPrimitive3(location, row.text);
           shape.useRotation = true;
           shape.rotation = { x: 0, y: facing === 2 ? 0 : facing === 3 ? 180 : facing === 4 ? 90 : 270, z: 0 };
           shape.depthTest = true;
@@ -20012,7 +20685,7 @@ ${ownerText}`, unit: bay.units[3], dy: 1.15 },
           shape.scale = row.id === "owner" ? 0.7 : 0.55;
           shape.lineGapHeight = 0.1;
           shape.defaultVisibleToAll = false;
-          world28.primitiveShapesManager.addText(shape, dimension);
+          world31.primitiveShapesManager.addText(shape, dimension);
           this.shapes.set(id, shape);
         } else if (changed) shape.setText(row.text);
         const localViewers = bankLabelViewers(bank, staffViewers, "upstairs", shape.location);
@@ -20063,7 +20736,7 @@ ${ownerText}`, unit: bay.units[3], dy: 1.15 },
       }
       let shape = this.storefrontShapes.get(binding.stallId);
       if (!shape) {
-        shape = new TextPrimitive2(location, text);
+        shape = new TextPrimitive3(location, text);
         shape.useRotation = true;
         shape.rotation = { x: 0, y: slot.facing === "east" ? 270 : 90, z: 0 };
         shape.depthTest = true;
@@ -20074,7 +20747,7 @@ ${ownerText}`, unit: bay.units[3], dy: 1.15 },
         shape.scale = 0.55;
         shape.lineGapHeight = 0.1;
         shape.defaultVisibleToAll = false;
-        world28.primitiveShapesManager.addText(shape, dimension);
+        world31.primitiveShapesManager.addText(shape, dimension);
         this.storefrontShapes.set(binding.stallId, shape);
       } else if (changed) shape.setText(text);
       shape.visibleTo = [...viewers];
@@ -20084,25 +20757,25 @@ ${ownerText}`, unit: bay.units[3], dy: 1.15 },
 };
 
 // source/reviews/competitive-survival-2026-10-28/bank_setup.ts
-import { BlockPermutation as BlockPermutation7 } from "@minecraft/server";
+import { BlockPermutation as BlockPermutation8 } from "@minecraft/server";
 
 // source/reviews/competitive-survival-2026-10-28/shelf_service.ts
-import { world as world29, system as system22, ItemStack as ItemStack12, EntityDamageCause } from "@minecraft/server";
+import { world as world32, system as system27, ItemStack as ItemStack11, EntityDamageCause } from "@minecraft/server";
 
 // source/reviews/competitive-survival-2026-10-28/bank_setup.ts
-var wait3 = (ticks) => new Promise((resolve) => system23.runTimeout(resolve, ticks));
+var wait3 = (ticks) => new Promise((resolve) => system28.runTimeout(resolve, ticks));
 var assert2 = (value, message) => {
   if (!value) throw Error(message);
 };
-system23.run(async () => {
+system28.run(async () => {
   const receipt = { probe: "competitive-native-bank-setup-v1", status: "FAIL", checks: {}, errors: [], clientTested: false, stackedLidClientVisualPending: true };
   let player;
   try {
-    const d = world30.getDimension("minecraft:overworld");
-    await world30.tickingAreaManager.createTickingArea("competitive_bank", { dimension: d, from: { x: -32, y: 60, z: -32 }, to: { x: 79, y: 127, z: 79 } });
+    const d = world33.getDimension("minecraft:overworld");
+    await world33.tickingAreaManager.createTickingArea("competitive_bank", { dimension: d, from: { x: -32, y: 60, z: -32 }, to: { x: 79, y: 127, z: 79 } });
     await wait3(3);
     const origin = { x: 0, y: 80, z: 0 };
-    world30.structureManager.place(BANK_LAYOUT.name, d, origin);
+    world33.structureManager.place(BANK_LAYOUT.name, d, origin);
     await wait3(2);
     const waitingCells = [11, 15, 19, 23, 27].flatMap((x) => [x - 1, x, x + 1]).map((x) => ({ x, y: origin.y + 1, z: 17 }));
     const furniture = waitingCells.map((p) => JSON.stringify(d.getBlock(p).permutation.getAllStates()) + d.getBlock(p).typeId);
@@ -20132,7 +20805,7 @@ system23.run(async () => {
     } catch {
       refused = true;
     }
-    assert2(refused && world30.getDynamicProperty("economy:finish_bank_setup") === void 0, "Occupied target wrote a setup journal or was adopted");
+    assert2(refused && world33.getDynamicProperty("economy:finish_bank_setup") === void 0, "Occupied target wrote a setup journal or was adopted");
     const first = BANK_SETUP_BAYS[0].units[0].a;
     assert2(d.getBlock({ x: first.x, y: origin.y + first.y, z: first.z }).isAir, "Occupied preflight changed another target");
     target.setType("minecraft:air");
@@ -20186,7 +20859,7 @@ system23.run(async () => {
       for (let i = 0; i < slots.length; i++) {
         const slot = slots[i];
         d.getBlock(slot.counter).setType("economy:market_stall");
-        d.getBlock(slot.shelf).setPermutation(BlockPermutation7.resolve("minecraft:birch_shelf", { "minecraft:cardinal_direction": slot.facing }));
+        d.getBlock(slot.shelf).setPermutation(BlockPermutation8.resolve("minecraft:birch_shelf", { "minecraft:cardinal_direction": slot.facing }));
         bindStorefront(state, { bayNumber: i + 1, slotId: slot.slotId, expectedRevision: storefrontRevision(state), operatorId: operator, now: Date.now() }, port2.assertAuthorized, () => false);
         assert2(platform.bank.stallAt(d.getBlock(slot.counter))?.id === BANK_SETUP_BAYS[i].stallId && platform.bank.stallAt(d.getBlock(slot.shelf))?.id === BANK_SETUP_BAYS[i].stallId, "Counter/shelf did not route to identical stable shop");
       }
@@ -20199,21 +20872,21 @@ system23.run(async () => {
       const controller = new BankBayLabelController();
       controller.refresh(platform, [player]);
       await wait3(1);
-      let shapes = world30.primitiveShapesManager.getShapes();
+      let shapes = world33.primitiveShapesManager.getShapes();
       assert2(shapes.length > 0 && shapes.length <= 40 && !shapes.some((s) => /Market [ABC]|Item Requests|Setup customer/.test(String(s.text))), "Ground floor leaked private storage labels");
       const publicCount = shapes.length;
       player.teleport({ x: 16, y: 94, z: 20 }, { dimension: d });
       controller.refresh(platform, [player]);
       await wait3(1);
-      shapes = world30.primitiveShapesManager.getShapes();
+      shapes = world33.primitiveShapesManager.getShapes();
       assert2(shapes.length === 200 && shapes.some((s) => String(s.text).includes("Setup customer")), "Upstairs Operator did not receive the200storage labels/assigned owner");
       player.teleport({ x: 40, y: 82, z: 20 }, { dimension: d });
       controller.refresh(platform, [player]);
       await wait3(1);
-      assert2(world30.primitiveShapesManager.getShapes().length === 0, "Outside bank viewer retained native labels");
+      assert2(world33.primitiveShapesManager.getShapes().length === 0, "Outside bank viewer retained native labels");
       controller.refresh(platform, []);
-      assert2(world30.primitiveShapesManager.getShapes().length === 0, "Empty native viewer pool became globally visible");
-      receipt.labelShapes = { publicCount, staffCount: 200, outsideCount: 0, maximum: world30.primitiveShapesManager.maxShapes };
+      assert2(world33.primitiveShapesManager.getShapes().length === 0, "Empty native viewer pool became globally visible");
+      receipt.labelShapes = { publicCount, staffCount: 200, outsideCount: 0, maximum: world33.primitiveShapesManager.maxShapes };
       receipt.checks.nativeBankFloorSeparatedLabels = true;
       controller.clear();
       player.teleport(first2.approach, { dimension: d });
@@ -20238,7 +20911,7 @@ system23.run(async () => {
     if (false) await qualifyShelfService(platform, player, receipt);
     platform.bank.setMaintenance(player, true);
     const unit = registry.columns[0].units[0], chest = d.getBlock(unit.a).getComponent("minecraft:inventory").container;
-    chest.setItem(0, new ItemStack13("minecraft:diamond", 7));
+    chest.setItem(0, new ItemStack12("minecraft:diamond", 7));
     const cold = new EconomyEngine(new WorldStoragePort(), {}, {}, { storageBackend: "cow" });
     assert2(cold.initialize().ok, "Native financial root cold load failed");
     const restored = new PlayerServices(new FinancialGateway(cold), witness);

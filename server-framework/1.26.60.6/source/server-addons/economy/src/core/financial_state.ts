@@ -45,6 +45,7 @@ export function validateMonetaryState(value: unknown): MonetaryState {
   return result;
 }
 const HOLD_KINDS:readonly PublicHoldKind[]=['ROYAL_TREASURY','ARENA_ESCROW','BOUNTY_ESCROW','MEGA_LOTTERY','AUCTION_ESCROW','PROTECTED_REFUND','SALE_ESCROW','SERVICE_STATE'];
+export const MAX_HOLD_PAYLOAD_BYTES = 20000;
 export function jsonBytes(text: string): number {
   let bytes=0;
   for(const char of text) { const code=char.codePointAt(0)!;bytes+=code<=127?1:code<=2047?2:code<=65535?3:4; }
@@ -60,7 +61,7 @@ export function validatePublicHold(value: unknown): PublicHoldRecord {
   if(r.operationId!==undefined&&(typeof r.operationId!=='string'||!r.operationId))throw new Error('Invalid hold operation binding');
   if(r.kind==='SERVICE_STATE'&&r.coins!==0)throw new Error('Service metadata cannot hide currency');
   if(r.payload!==undefined){
-    if(typeof r.payload!=='string'||jsonBytes(r.payload)>20000)throw new Error('Public hold payload exceeds limit');
+    if(typeof r.payload!=='string'||jsonBytes(r.payload)>MAX_HOLD_PAYLOAD_BYTES)throw new Error('Public hold payload exceeds limit');
     const p:unknown=JSON.parse(r.payload);
     if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).sort().join(',')!=='data,version'||
       (p as {version?:unknown}).version!==1||!(p as {data?:unknown}).data||

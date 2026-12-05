@@ -44,7 +44,7 @@ describe('Authoritative teams in the financial root',()=>{
       assert.equal(teamRosterLocked(cutoff-1),false);assert.equal(teamRosterLocked(cutoff),true);
       const sunday=new Date(Date.UTC(2026,month-1,day+1));
       assert.equal(teamRosterLocked(chicagoCivilToUtcEpoch(sunday.getUTCFullYear(),sunday.getUTCMonth()+1,sunday.getUTCDate(),0,0).epochMs),false);
-      const f=fixture(),team=f.create('a');f.teams.invite('a','b',f.seq('a'),T);
+      const f=fixture(),team=f.create('a');f.teams.invite('a','b',f.seq('a'),cutoff-1);
       assert.throws(()=>f.teams.join('b',team,f.seq('b'),cutoff),/locked/);
       assert.throws(()=>f.teams.leave('a',f.teams.team(team)!.revision,true,f.seq('a'),cutoff),/locked/);
     }
@@ -112,7 +112,7 @@ describe('Authoritative teams in the financial root',()=>{
 });
 
 
-it('adopts land atomically with consent, rechecks stale applications and refuses excess bases or an open chest',()=>{
+it('protects solo houses during grace, requires renewed consent and enforces capacity when reclaiming',()=>{
  const f=fixture(),plots=[{serial:11,owner:'id:native-a',team:0},{serial:12,owner:'id:native-b',team:0}];
  const opened=new Set<string>();let ready=true;
  const teams=new TeamService(f.gateway,()=>true,{
@@ -123,23 +123,92 @@ it('adopts land atomically with consent, rechecks stale applications and refuses
  assert.throws(()=>teams.create('a','Owls','OWL',f.seq('a'),T),/land changed/);
  assert.equal(teams.member('a').teamId,undefined);
  const id=teams.create('a','Owls','OWL',f.seq('a'),T,[11]).teamId;
+ assert.deepEqual(teams.soloBaseIds('a'),[11]);teams.reclaimBase('a',11,f.seq('a'),T+1);
  teams.apply('b',id,f.seq('b'),T,[12]);
  plots[1].serial=13;
- assert.throws(()=>teams.decideApplication('a','b',true,f.seq('a'),T),/land changed/);
+ assert.equal(teams.decideApplication('a','b',true,f.seq('a'),T).needsConsent,true);
  assert.equal(teams.member('b').teamId,undefined);
- teams.apply('b',id,f.seq('b'),T,[13]);teams.decideApplication('a','b',true,f.seq('a'),T);
- assert.deepEqual(teams.soloBaseIds('b'),[]);
- assert.deepEqual(f.gateway.read('base:title:13'),{team:1});
+ teams.join('b',id,f.seq('b'),T,[13]);
+ assert.deepEqual(teams.soloBaseIds('b'),[13]);
+ teams.reclaimBase('b',13,f.seq('b'),T+DAY-1);
+ assert.deepEqual(f.gateway.read('base:title:13'),{team:1,privateOnReclaim:true});
  plots.push({serial:14,owner:'id:native-c',team:0});
  teams.invite('a','c',f.seq('a'),T);
- assert.throws(()=>teams.join('c',id,f.seq('c'),T,[14]),/two-base/);
- assert.deepEqual(teams.soloBaseIds('c'),[14]);assert.equal(teams.member('c').teamId,undefined);
+ teams.join('c',id,f.seq('c'),T,[14]);
+ assert.throws(()=>teams.reclaimBase('c',14,f.seq('c'),T+1),/occupied/);
+ assert.throws(()=>teams.reclaimBase('a',14,f.seq('a'),T+DAY),/no longer/);
+ assert.deepEqual(teams.soloBaseIds('c'),[14]);assert.equal(teams.member('c').teamId,id);
  opened.add('b');const rev=teams.team(id)!.revision;
  assert.throws(()=>teams.kick('a','b',rev,f.seq('a'),T),/open base/);
  assert.equal(ready,true);assert.equal(teams.member('b').teamId,id);
  opened.clear();teams.kick('a','b',rev,f.seq('a'),T);
  assert.deepEqual(teams.soloBaseIds('b'),[]);assert.equal(teams.member('b').teamId,undefined);
+ teams.leave('c',teams.team(id)!.revision,true,f.seq('c'),T);
  assert.throws(()=>teams.leave('a',teams.team(id)!.revision,true,f.seq('a'),T),/Release the team bases/);
  const cold=new EconomyEngine(f.storage,f.escrow,f.inventory,{storageBackend:'cow'});
- assert.equal(cold.initialize().ok,true);assert.deepEqual(new FinancialGateway(cold).read('base:title:13'),{team:1});
+ assert.equal(cold.initialize().ok,true);assert.deepEqual(new FinancialGateway(cold).read('base:title:13'),{team:1,privateOnReclaim:true});
+});
+
+it('expires both kinds of consent at exactly seven days and clears competing applications atomically',()=>{
+ const f=fixture(),first=f.create('a'),second=f.create('c');
+ f.teams.apply('b',first,f.seq('b'),T);f.teams.invite('c','b',f.seq('c'),T);
+ assert.deepEqual(f.teams.invitations('b',T+7*DAY-1),[second]);assert.deepEqual(f.teams.invitations('b',T+7*DAY),[]);
+
+ assert.throws(()=>f.teams.join('b',second,f.seq('b'),T+7*DAY),/expired/);
+ assert.throws(()=>f.teams.decideApplication('a','b',true,f.seq('a'),T+7*DAY),/expired/);
+ f.teams.invite('c','b',f.seq('c'),T+7*DAY);f.teams.join('b',second,f.seq('b'),T+7*DAY);
+ assert.deepEqual(f.teams.team(first)!.applications,[]);
+ f.teams.apply('d',first,f.seq('d'),T);f.teams.apply('d',second,f.seq('d'),T);
+ f.teams.withdrawApplication('d',second,f.seq('d'),T);assert.deepEqual(f.teams.team(second)!.applications,[]);
+ f.teams.create('d','Independent','IND',f.seq('d'),T);assert.deepEqual(f.teams.team(first)!.applications,[]);
+});
+
+describe('Leadership after an owner absence',()=>{
+ for(const officer of [false,true])it('permits exactly the senior '+(officer?'officer':'member')+' at fourteen days and keeps the returning owner as officer',()=>{
+  const f=fixture(),id=f.create('a'),end=T+14*DAY;
+  f.join('a','b',id,T+1);f.join('a','c',id,T+2);
+  if(officer)f.teams.setRole('a','c','OFFICER',f.teams.team(id)!.revision,f.seq('a'),T+3);
+  const team=f.teams.team(id)!,eligible=officer?'c':'b';
+  assert.equal(f.teams.leadershipCandidate(team,end-1),undefined);
+  assert.equal(f.teams.leadershipCandidate(team,end),eligible);
+  const claim=(actor:string,online=false)=>f.teams.transferLeadership(actor,id,actor,team.revision,f.seq(actor),end,{ownerOnline:()=>online});
+  assert.throws(()=>claim(officer?'b':'c'),/Leadership is unavailable/);assert.throws(()=>claim(eligible,true),/Leadership is unavailable/);
+  claim(eligible);f.teams.observeOwnerActivity('a',end+1);
+  assert.equal(f.teams.team(id)!.members.find(m=>m.accountId==='a')!.role,'OFFICER');
+  assert.equal(f.teams.team(id)!.members.find(m=>m.accountId===eligible)!.role,'OWNER');
+  assert.equal(f.teams.member('a').notices.length,1);assert.equal(f.teams.member('c').notices.length,1);
+  assert.throws(()=>claim(eligible),/Roster changed/);
+ });
+ it('rechecks a returning owner, starts legacy teams with a fresh absence window and verifies the operator at confirmation',()=>{
+  const f=fixture(),id=f.create('a');f.join('a','b',id);
+  const team=f.teams.team(id)!,now=T+14*DAY;
+  f.teams.observeOwnerActivity('a',now-1);
+  assert.equal(f.teams.leadershipCandidate(team,now),undefined);
+  f.gateway.transact({issuer:'fixture_legacy_roster',sequence:1,body:{},now},draft=>{draft.removeEmpty('team:owner_activity:'+id);return {};});
+  f.teams.observeOwnerActivity('b',now);assert.equal(f.teams.leadershipCandidate(team,now),undefined);
+  assert.equal(f.teams.leadershipCandidate(team,now+14*DAY),'b');
+  let calls=0;const assign=()=>f.teams.transferLeadership('f',id,'b',team.revision,f.seq('f'),now,{ownerOnline:()=>true,authorizeOperator:()=>{if(++calls===2)throw Error('Operator revoked');}});
+  assert.throws(assign,/Operator revoked/);assert.equal(f.teams.team(id)!.revision,team.revision);
+  assign();assert.equal(f.teams.team(id)!.members.find(m=>m.role==='OWNER')?.accountId,'b');
+ });
+});
+
+it('declining an invitation removes the exact offer and refuses an outdated confirmation',()=>{
+ const f=fixture(),second=f.create('c');f.teams.invite('c','b',f.seq('c'),T);
+ const expiry=f.teams.member('b').invitationExpiry![second];
+ assert.throws(()=>f.teams.declineInvitation('b',second,expiry-1,f.seq('b'),T+7*DAY-1),/changed/);
+ f.teams.declineInvitation('b',second,expiry,f.seq('b'),T+7*DAY-1);assert.deepEqual(f.teams.invitations('b',T+7*DAY-1),[]);
+});
+
+it('a name match alone cannot move an old house into grace or authorize team ownership',()=>{
+ const f=fixture(),label=f.engine.getAccount('a')!.displayName;
+ const plot={serial:17,owner:'name:'+label,team:0};
+ const teams=new TeamService(f.gateway,()=>true,{plots:()=>[plot],nativeOwner:()=> 'native-a',
+  invalidate(){},publish(){},assertChestClosed(){}});
+ assert.throws(()=>teams.soloBaseIds('a'),/verify your name-owned house/);
+ assert.throws(()=>teams.create('a','Oak','OAK',f.seq('a'),T,[17]),/verify your name-owned house/);
+ assert.equal(teams.member('a').teamId,undefined);assert.equal(f.gateway.read('base:grace:17'),undefined);
+ plot.owner='id:native-a';
+ assert.deepEqual(teams.soloBaseIds('a'),[17]);
+ assert.ok(teams.create('a','Oak','OAK',f.seq('a'),T,[17]).teamId);
 });

@@ -596,7 +596,7 @@ export function createBankRuntime(customLayout?: BankLayoutConfig): BankRuntime 
     const dim = world.getDimension(state.dimension);
 
     if (!activeEngine) throw new Error('Commission blocked: economy engine unavailable');
-    if(layout.structureHash===BANK_SETUP_TEMPLATE_SHA256&&!organizedBankSetupReady(state))throw Error('Use Finish Bank Setup to verify all40numbered bays before commissioning this bank. Existing storage is not replaced by the legacy builder.');
+    if(layout.structureHash===BANK_SETUP_TEMPLATE_SHA256&&!organizedBankSetupReady(state))throw Error('Use Finish Bank Setup to verify all 40 numbered bays before commissioning this bank. Existing storage is not replaced by the legacy builder.');
     // Legacy-only migration path keeps old geometry distinct.
     for (let i = 0; layout.layoutVersion !== 2 && i < 80; i++) {
       const pos = { x: state.origin.x + 1 + (i % 16) * 2, y: state.origin.y - 3, z: state.origin.z + 1 + Math.floor(i / 16) * 2 };

@@ -169,3 +169,55 @@ test('a verified combat-logout death can close the fenced victim cycle without o
   assert.equal(f.engine.getAccount('b')!.coins,balance);assert.equal(f.engine.isAccountFenced('b'),true,'Death settlement cannot erase the remaining grave/death acknowledgements');
   assert.equal(f.engine.getDiagnostics().invariantHolds,true);
 });
+
+test('queue refund and death acknowledgement use the same injected settlement time',()=>{
+  const f=fixture(),settledAt=f.T+1234;
+  const balance=f.engine.getAccount('b')!.coins;
+  assert.equal(f.combat.joinArena('b','1v1',5,1,f.T,()=>true).queued,true);
+  f.kill('b','a',f.T+1);
+  f.engine.installFinancialCoordinator({beforeEntry:()=>{},beforeCommit:()=>{}},()=>settledAt);
+  f.combat.resolvePendingDeaths();
+  for(const issuer of ['arena_queue_cancel:b','death_ack:b']){
+    assert.equal(f.engine.getLedger().publicHolds.get('service:cursor:'+issuer)?.createdAt,settledAt);
+  }
+  assert.equal(f.engine.getAccount('b')!.coins,balance);
+});
+
+for(const age of [59000,60000])test('counter at '+age+'ms enforces the deadline, keeps unrelated licences and settles once',()=>{
+ const f=fixture();f.combat.postBounty('poster','b',20,1,f.T);f.combat.postBounty('poster','v1',20,2,f.T);
+ const hunt=f.combat.acceptHunt('a','b',1,f.T);f.combat.acceptHunt('a','v1',2,f.T);
+ const balance=f.engine.getAccount('b')!.coins;
+ const encounter={initiator:'a',defender:'b',initiatorLife:1,defenderLife:1,startedAt:f.T,lastHitAt:f.T,huntEpisode:1};
+ f.kill('a','b',f.T+age,{killerLifeSequence:1,encounter});f.combat.resolvePendingDeaths();f.combat.resolvePendingDeaths();
+ assert.equal(f.engine.getAccount('b')!.coins,balance+(age<60000?5:0));
+ assert.equal(f.combat.isAcceptedHunter('a','v1',f.T+age),true);
+ assert.equal(f.combat.isAcceptedHunter('a','b',f.T+age),age===60000);
+ assert.equal(f.weekly.playerScore(competitionWeek(f.T).weekKey,'b').kills,1);
+ if(age<60000){
+  assert.equal(f.gateway.read<any>('combat:queued_effect:b:counter_a_1')?.healHp,6);
+  const renewed=f.combat.acceptHunt('a','b',3,f.T+age+2);assert.equal(renewed.cost,2);assert.notEqual(renewed.licenseId,hunt.licenseId);
+ }
+});
+for(const safe of [true,false])test('hunter departure at 30 seconds checks protected land before any charge or credit, safe='+safe,()=>{
+ const f=fixture();f.combat.postBounty('poster','b',20,1,f.T);f.combat.acceptHunt('a','b',1,f.T);
+ f.gateway.transact({issuer:'small_wallet',sequence:1,body:{},now:f.T},draft=>{const spend=draft.account('a').coins-3;draft.debit('a',spend);draft.account('poster').coins+=spend;return {};});
+ const r=new CombatLogRecovery(f.gateway),now=f.T+30000,record=r.confirmDeparture({
+  accountId:'a',opponentAccountId:'b',lifeSequence:1,sessionId:'test',lastAcceptedHitAt:f.T,departedAt:now,
+  counter:{initiator:'a',defender:'b',initiatorLife:1,defenderLife:1,startedAt:f.T,lastHitAt:f.T,huntEpisode:1},
+  location:{dimension:'minecraft:overworld',x:11,y:70,z:12}
+ },now,'proof');
+ assert.equal(f.engine.getAccount('a')!.coins,3);
+ const saved=r.acknowledgeDepartureSafety('a',record.consequenceId,'proof',{safe,claimId:safe?'home':undefined,checkedAt:now},now,
+  (draft,value)=>f.combat.settleCounterDeparture(draft,value,false));
+ assert.equal(f.engine.getAccount('a')!.coins,safe?3:0);assert.equal(f.engine.getAccount('b')!.coins,safe?1000:1003);
+ assert.equal(f.weekly.playerScore(competitionWeek(f.T).weekKey,'b').kills,safe?0:1);
+ assert.equal(f.gateway.read('combat:queued_effect:b:counter_a_1'),undefined);
+ if(!safe){
+  assert.equal(saved.counterResult?.amount,3);
+  r.beginExecution('a',record.consequenceId,1,'boot',now+10,{entityId:'player-a',sessionId:'return'});
+  f.combat.pendingDeath({victim:'a',killer:'b',lifeSequence:1,killerLifeSequence:1,wilderness:true,serverVerified:true,now:now+30});
+  f.combat.resolvePendingDeaths();assert.equal(f.weekly.playerScore(competitionWeek(f.T).weekKey,'b').kills,1);
+  assert.equal(f.engine.getAccount('b')!.coins,1003);
+ }
+ assert.ok(f.engine.getDiagnostics().invariantHolds);
+});

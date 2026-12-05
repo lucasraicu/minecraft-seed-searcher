@@ -1,5 +1,7 @@
+import {showConfirm} from './ui/menu.js';
 import {ItemStack,EquipmentSlot,type Player} from '@minecraft/server';
 import {MessageFormData} from '@minecraft/server-ui';
+import {changeMenuInventory} from '../runtime/menu_inventory.js';
 import {FinancialGateway} from '../core/financial_gateway.js';
 import {TemplateShop,NETHERITE_TEMPLATE_ITEM,NETHERITE_TEMPLATE_PRICE,type TemplatePurchasePlan} from '../core/template_shop.js';
 import type {EconomyPlatform} from './types.js';
@@ -29,11 +31,16 @@ export async function openTemplateShop(player:Player,platform:EconomyPlatform):P
   if(matches===1&&allowed()){shop.reconcileDelivered(account,pending.manifest,Date.now());player.sendMessage('§aYour earlier template delivery was verified. Its saved payment is settled. Reopen the teller to buy another.');return;}
   throw Error('Your previous template delivery remains held for operator review. No item will be delivered again automatically.');
  }
- const response=await new MessageFormData().title('Netherite Upgrade Template')
-  .body('Buy one Netherite Upgrade Smithing Template for 100 coins. Use it at a smithing table to upgrade diamond equipment to Netherite. Keep one inventory slot empty.')
-  .button1(`Buy 1 — ${NETHERITE_TEMPLATE_PRICE} coins`).button2('Cancel').show(player);
- if(response.canceled||response.selection!==0)return;
+ const response = await showConfirm(player, {
+   area: 'Netherite Upgrade Template', screen: '',
+   lines: ['Buy one Netherite Upgrade Smithing Template for 100 coins. Use it at a smithing table to upgrade diamond equipment to Netherite. Keep one inventory slot empty.'],
+   confirmLabel: `Buy 1 — ${NETHERITE_TEMPLATE_PRICE} coins`
+ });
+ if(response !== 'confirmed')return;
  if(!allowed())throw Error('Bank access changed; reopen the teller menu');
- const result=shop.purchase(account,sequence,prepareTemplatePurchase(player,allowed,`template:${account}:${sequence}`),Date.now());
+ const result=await changeMenuInventory(player,()=>{
+  if(!allowed())throw Error('Bank access changed; reopen the teller menu');
+  return shop.purchase(account,sequence,prepareTemplatePurchase(player,allowed,`template:${account}:${sequence}`),Date.now());
+ });
  player.sendMessage(result.phase==='DELIVERED'?'§aPurchased one Netherite Upgrade Smithing Template for 100 coins.':'§eNo template was delivered; your 100 coins were returned.');
 }

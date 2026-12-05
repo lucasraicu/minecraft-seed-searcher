@@ -647,11 +647,13 @@ describe('Bounty Engine & Combat Logic', () => {
       const postTime = chicagoCivilToUtcEpoch(2026, 10, 25, 14, 0, 0, 0).epochMs;
       const contract = engine.createCivicBounty('outlaw_steve', 5, postTime);
 
-      const afterExpiry = contract.expiryUtcMs + 1000;
-      assert.throws(
-        () => engine.claimBounty('outlaw_steve', 'hunter_zane', afterExpiry),
-        (err: unknown) => err instanceof BountyEngineError && err.code === 'CANNOT_CLAIM_EXPIRED_BOUNTY'
-      );
+      for (const time of [contract.expiryUtcMs, contract.expiryUtcMs + 1]) {
+        assert.throws(
+          () => engine.claimBounty('outlaw_steve', 'hunter_zane', time),
+          (err: unknown) => err instanceof BountyEngineError && err.code === 'CANNOT_CLAIM_EXPIRED_BOUNTY'
+        );
+      }
+      assert.ok(engine.claimBounty('outlaw_steve','hunter_zane',contract.expiryUtcMs-1));
     });
 
     it('rejects claiming an already settled bounty', () => {

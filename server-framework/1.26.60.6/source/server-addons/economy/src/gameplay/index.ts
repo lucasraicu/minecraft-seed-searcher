@@ -1,9 +1,11 @@
+import {arenaAttendantAvailable,installArenaAttendant} from '../runtime/arena_attendant.js';
+import {welcomeNewPlayer} from './start_guide.js';
 import {installCivicBoardLabels} from './civic_board_labels.js';
 import {installArenaHeightBackupBridge} from '../runtime/arena_height_move.js';
 import {openMapSetupGuide} from './map_setup_ui.js';
 import {installGazeboHost,gazeboHostAnchor} from '../runtime/gazebo_host.js';
 import {openGazeboServices} from './gazebo_service.js';
-import {openAdminMenu} from './admin_ui.js';
+import {openAdminMenu,graveRetentionWarning} from './admin_ui.js';
 import {installCivicGuard} from './civic_guard.js';
 import {civicFixture} from '../runtime/civic_zones.js';
 import {installBankWelcome} from './bank_entry.js';
@@ -34,7 +36,7 @@ import {
 } from "./chat_and_commands.js";
 import { setAdminMilestonesCompanion } from "./admin_recovery_tools.js";
 import { installVendorMilestoneBridges } from "./vendor_milestone_bridges.js";
-import { ServerMilestonesCompanion } from "./advancements.js";
+import { ALLOWED_MILESTONE_IDS,ServerMilestonesCompanion } from "./advancements.js";
 import { installCombatAndBountySubsystem, loadCommissionedZoneConfig, productionCombatReadiness, isCombatSubsystemOperational } from "./combat_integration.js";
 import { installSaleNotices } from './sale_notices.js';
 import {installBankBayLabels} from './bank_bay_labels.js';
@@ -69,6 +71,7 @@ export function startGameplay(platform: EconomyPlatform): void {
   installStructureSignCleanup();
   installBankTellerLabels(platform);
   installGazeboHost();
+  installArenaAttendant();
   installCivicBoardLabels();
   installArenaHeightBackupBridge();
   installBankBayLabels(platform);
@@ -88,10 +91,19 @@ export function startGameplay(platform: EconomyPlatform): void {
   installSaleNotices(platform);
 
   // Initialize Colosseum, Bounty Board, and Royal Expansion Subsystem
+  world.afterEvents.gameRuleChange.subscribe(({rule,value})=>{
+    if(rule!=='keepInventory'||value!==false)return;
+    for(const player of world.getAllPlayers()){
+      if(player.playerPermissionLevel===PlayerPermissionLevel.Operator)player.sendMessage(graveRetentionWarning);
+    }
+  });
   world.afterEvents.playerSpawn.subscribe(event=>{
+    if(event.initialSpawn)welcomeNewPlayer(event.player);
+    if(event.initialSpawn&&event.player.playerPermissionLevel===PlayerPermissionLevel.Operator&&world.gameRules?.keepInventory===false)
+      event.player.sendMessage(graveRetentionWarning);
     if(event.initialSpawn&&!isCombatSubsystemOperational())event.player.sendMessage('§eArena and combat services are waiting for native qualification, bank commissioning or arena setup.');
   });
-  installFinancialGameplay(platform);
+  installFinancialGameplay(platform,player=>ALLOWED_MILESTONE_IDS.filter(id=>milestonesCompanion!.isMilestoneConfirmed(player,id)).length);
   installCivicGuard(authorizedCivicArenaAttack);
   const commissionedZone = loadCommissionedZoneConfig();
   installCombatAndBountySubsystem(platform, {
@@ -102,6 +114,10 @@ export function startGameplay(platform: EconomyPlatform): void {
   // 1. Teller NPC interaction listener
   world.beforeEvents.playerInteractWithEntity.subscribe((event) => {
     try {
+      if(arenaAttendantAvailable(event.player,event.target)){
+        event.cancel=true;const {player,target}=event;
+        system.run(()=>{if(arenaAttendantAvailable(player,target))void handleFinancialCommand(player,'!arena');});return;
+      }
       const gazeboAnchor=gazeboHostAnchor(event.target);
       if(gazeboAnchor){event.cancel=true;system.run(()=>{void openGazeboServices(event.player,platform,gazeboAnchor);});return;}
       if (platform.bank.isTeller(event.target)) {
@@ -167,7 +183,7 @@ export function startGameplay(platform: EconomyPlatform): void {
     }
   });
 
-  // 3. Bank card item use listener
+  // 3. Server Card item use listener
   world.beforeEvents.itemUse.subscribe((event) => {
     try {
       if(event.itemStack.typeId==='economy:admin_tool'){

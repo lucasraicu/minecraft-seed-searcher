@@ -1,3 +1,4 @@
+export const STAFF_RESERVE_CONFIG = 'royal:staff_reserve_config';
 export const STARTING_TREASURY_DIAMONDS = 1280;
 export const STARTING_TREASURY_COINS = STARTING_TREASURY_DIAMONDS * 10;
 export const TREASURY_LOW_FREE_COINS = 250;

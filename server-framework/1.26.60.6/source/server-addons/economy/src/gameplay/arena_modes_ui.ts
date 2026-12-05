@@ -1,5 +1,7 @@
+import {menuLabels} from './ui/menu_labels.js';
+import {showConfirm} from './ui/menu.js';
 import type {Player} from '@minecraft/server';
-import {ActionFormData,MessageFormData} from '@minecraft/server-ui';
+import {showMenu} from './ui/menu.js';
 import {SessionManager} from './validation.js';
 export type PracticeFormat='1v1'|'2v2'|'ffa';
 export interface ArenaModesOptions {
@@ -17,25 +19,27 @@ export async function openArenaModes(player:Player,options:ArenaModesOptions):Pr
   let ranked=false;
   try{
     const available=options.practiceAvailable();
-    const form=new ActionFormData().title('Colosseum').body(
-      'One shared arena. Bring your own gear; normal wear and consumable use apply.\n\n'+
-      'Ranked: coin stakes and Glory Elo.\nCasual and FFA: no stakes, fee or Elo.\n'+
-      (available?'All modes use real deaths, owner-only graves and preserved arena XP.':'Casual and FFA are awaiting native qualification. Ranked readiness is checked separately.'))
-      .button('Ranked 1v1 / 2v2').button('Casual 1v1').button('Casual 2v2').button('Join FFA Practice\n2–8 fighters · 30-second join window')
-      .button('Leave practice / cancel waiting queue').button('Close');
-    const choice=await form.show(player);if(!current()||choice.canceled||choice.selection===undefined)return;
-    if(choice.selection===0){ranked=true;return;}
-    if(choice.selection===4){await options.leavePractice();return;}
-    if(choice.selection<1||choice.selection>3)return;
+    const choice=await showMenu(player,{area:'Colosseum',exit:'close',body:[
+      'One shared arena. Bring your own gear. Normal wear and consumable use apply.',
+      'Ranked: coin stakes and Glory Elo. Casual and FFA: no stakes, fee or Elo.',
+      available?'All modes use real deaths, owner-only graves and preserved arena XP.':'Casual and FFA are awaiting native qualification. Ranked readiness is checked separately.'
+    ],buttons:[{id:'ranked',label:menuLabels.ranked},{id:'1v1',label:menuLabels.casualSolo},{id:'2v2',label:menuLabels.casualPairs},
+      {id:'ffa',label:menuLabels.ffa,detail:'2–8 fighters · 30-second join window'},{id:'leave',label:menuLabels.leavePractice}]});
+    if(!current()||choice.kind!=='selected')return;
+    if(choice.id==='ranked'){ranked=true;return;}
+    if(choice.id==='leave'){await options.leavePractice();return;}
+    if(choice.id!=='1v1'&&choice.id!=='2v2'&&choice.id!=='ffa')return;
     if(!options.practiceAvailable()){player.sendMessage('§e[Practice] Casual and FFA need native qualification before admission.');return;}
-    const format:PracticeFormat=choice.selection===1?'1v1':choice.selection===2?'2v2':'ffa';
-    const confirmed=await new MessageFormData().title(format==='ffa'?'Join FFA Practice?':`Join casual ${format}?`).body(
-      'Real deaths. Gold hearts, armor and Totems work normally. Your remaining items stay in your owner-only grave; arena XP is preserved. Respawn just outside the schematic entryway, then your previous personal spawn is restored.\n\n'+
+    const format:PracticeFormat=choice.id;
+    const confirmed = await showConfirm(player, {
+      area: format==='ffa'?'Join FFA Practice?':`Join casual ${format}?`, screen: '',
+      lines: ['Real deaths. Gold hearts, armor and Totems work normally. Your remaining items stay in your owner-only grave; arena XP is preserved. Respawn just outside the schematic entryway, then your previous personal spawn is restored.\n\n'+
       'No stakes, fee or Elo. Spectators may throw any potion. Their direct attacks and arrows stay blocked. Wilderness powers and awards are disabled.\n\n'+
       (format==='ffa'?'Confirm at the arena entrance. The first two entrants start a 30-second join window, then the roster locks. One survivor ends the round; five minutes gives no winner.\n\n':'Wait for a matching group, then accept at the entrance checkpoint.\n\n')+
-      'Leave practice or !leavepractice exits safely and restores your entry health and food. Wear and consumed items stay used. You cannot rejoin that round. Actual deaths use normal respawn health and food.')
-      .button1('Cancel').button2(format==='ffa'?'Join Practice':'Join casual queue').show(player);
-    if(current()&&!confirmed.canceled&&confirmed.selection===1&&options.practiceAvailable()){
+      'Leave practice or !leavepractice exits safely and restores your entry health and food. Wear and consumed items stay used. You cannot rejoin that round. Actual deaths use normal respawn health and food.'],
+      confirmLabel: format==='ffa'?'Join Practice':'Join casual queue'
+    });
+    if(current()&&confirmed === 'confirmed'&&options.practiceAvailable()){
       // Native admission can wait for the group/countdown. Release this form
       // before it waits so Leave Practice remains immediately available.
       SessionManager.release(player);await options.joinPractice(format);

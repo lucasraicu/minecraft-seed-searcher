@@ -143,7 +143,7 @@ test("bank card exposes pending separately and has no remote collection action",
   assert.match(seen[0].body, /Pending:.*10 coins/);
   assert.match(seen[0].body, /Total wealth:.*10 coins/);
   assert.ok(seen[0].buttons?.some(button => /Close/.test(button.text)));
-  assert.ok(seen[0].buttons?.every(button => /Close|Wealth Rankings/.test(button.text)), "Portable card must expose only read-only navigation");
+  assert.ok(seen[0].buttons?.every(button => /Close|Wealth Rankings|My profile|Ready to collect|Teams|Land claims|Bounties/.test(button.text)), "Portable card must expose only read-only navigation");
 });
 
 test("bank card opens wealth rankings after releasing its session and never collects earnings", async () => {
@@ -160,4 +160,16 @@ test("bank card opens wealth rankings after releasing its session and never coll
   assert.match(seen[1].body, /available \+ pending/);
   assert.equal(f.collects(), 0);
   assert.equal(SessionManager.isBusy(f.seller as any), false);
+});
+
+test('opening a pending sale through a remote card shows teller directions and keeps the full balance pending',async()=>{
+ const f=fixture();
+ f.seller.location.x=20;
+ const choices=[2,0];
+ actionResponse=()=>({canceled:false,selection:choices.shift()});
+ await openCardUI(f.seller as any,f.platform);
+ assert.match(seen[1].title,/Ready to collect/);
+ assert.ok(f.seller.messagesSent.some(msg=>msg.includes('downstairs Central Bank teller')));
+ assert.equal(f.collects(),0);
+ assert.equal(f.engine.getAccount(f.sellerId)?.pendingCoins,10);
 });

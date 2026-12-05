@@ -54,7 +54,7 @@ describe('Shared financial gateway and replay-safe protected payments',()=>{
     assert.deepEqual(f.gateway.retryClaims('winner',MONDAY+1),{paidCoins:10,pendingCoins:10});
     assert.equal(f.engine.getAccount('winner')!.coins,100);
     f.gateway.transact({issuer:'winner',sequence:1,body:{action:'spend'},now:MONDAY+2},draft=>{
-      draft.debit('winner',10);draft.routeFee(10);return {ok:true};
+      draft.debit('winner',10);draft.routeFee(10,'marketTax');return {ok:true};
     });
     assert.deepEqual(f.gateway.retryClaims('winner',MONDAY+3),{paidCoins:10,pendingCoins:0});
     assert.deepEqual(f.gateway.retryClaims('winner',MONDAY+4),{paidCoins:0,pendingCoins:0});
@@ -62,10 +62,10 @@ describe('Shared financial gateway and replay-safe protected payments',()=>{
   });
   it('routes Monday fees to capped Daily/burn and Saturday fees entirely to the backed Treasury',()=>{
     const f=fixture();const saturday=Date.parse('2026-10-31T18:00:00Z');
-    f.gateway.transact({issuer:'payer',sequence:1,body:{fee:20},now:saturday},draft=>{draft.debit('payer',20);draft.routeFee(20);return {ok:true};});
+    f.gateway.transact({issuer:'payer',sequence:1,body:{fee:20},now:saturday},draft=>{draft.debit('payer',20);draft.routeFee(20,'marketTax');return {ok:true};});
     assert.equal(f.engine.getLedger().publicHolds.get(ROYAL_FREE_HOLD)!.coins,20);
     assert.equal(f.engine.getLedger().monetary.lotteryPotCoins,0);
-    f.gateway.transact({issuer:'payer',sequence:2,body:{fee:80},now:MONDAY},draft=>{draft.debit('payer',80);draft.routeFee(80);return {ok:true};});
+    f.gateway.transact({issuer:'payer',sequence:2,body:{fee:80},now:MONDAY},draft=>{draft.debit('payer',80);draft.routeFee(80,'marketTax');return {ok:true};});
     assert.equal(f.engine.getLedger().monetary.lotteryPotCoins,80);assert.equal(f.engine.getDiagnostics().invariantHolds,true);
   });
   it('root failure never returns success and freezes subsequent requests; cold state never duplicates the debit',()=>{

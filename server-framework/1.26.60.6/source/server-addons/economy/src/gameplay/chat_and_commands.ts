@@ -1,3 +1,5 @@
+import {openCommunityLink} from './community_links.js';
+import {openStartGuide} from './start_guide.js';
 /**
  * Central Bank & Player Economy — Custom Commands, Chat Aliases & Leaderboard Broadcasts
  * Registers namespaced custom commands via actualCustomCommandRegistry during startup beforeEvents.
@@ -376,6 +378,7 @@ export function handleAdminCliCommand(
         return { status: CustomCommandStatus.Failure, message: err };
       }
 
+      platform.stallSelection?.reconcile();
       platform.bank.refreshDisplays();
       const out =
         `§a[Admin] Stall ${stallId} foreclosed.\n` +
@@ -418,7 +421,7 @@ export function initializeChatAndBroadcasts(platform: EconomyPlatform): void {
         lower === "!bal" ||
         lower === "!balance" ||
         lower === "!bank" ||
-        lower === "!shop" ||
+        lower === "!claims" || lower === "!help" || lower === "!shop" ||
         lower === "!admin" ||
         lower === "!arena" ||
         lower === "!colosseum" ||
@@ -428,7 +431,7 @@ export function initializeChatAndBroadcasts(platform: EconomyPlatform): void {
         lower === "!mega" ||
         lower === "!lottery" ||
         lower === "!daily" ||
-        lower === "!team" || lower === "!teams" || lower === "!crowns" || lower === "!teamcache" ||
+        lower === "!profile" || lower === "!team" || lower === "!teams" || lower === "!crowns" || lower === "!teamcache" ||
         lower === "!treasury" ||
         lower === "!auction" ||
         lower === "!auctionclaims" ||
@@ -481,6 +484,10 @@ function handleChatAlias(sender: Player, message: string, platform: EconomyPlatf
   const cmd = parts[0].toLowerCase();
 
   switch (cmd) {
+    case "!claims":
+      void openCommunityLink(sender,'claims');break;
+    case "!help":
+      void openStartGuide(sender).catch(error=>console.warn('[Start guide] '+String(error)));break;
     case "!admin":
       console.warn(`[ECONOMY_ADMIN] route=chat operator=${sender.playerPermissionLevel === PlayerPermissionLevel.Operator}`);
       if (sender.playerPermissionLevel !== PlayerPermissionLevel.Operator) {

@@ -9,7 +9,7 @@ test('the exact future policy probe preserves legacy promises, freezes tied winn
   world.setDynamicProperty(`bedrock_econ:account_binding:${id}`,id);world.setDynamicProperty(`bedrock_econ:player_binding:${id}`,id);return player;
  });
  world.getAllPlayers=()=>players;const platform:any={account:(player:any)=>player.id},receipt:any={checks:{}};
- await qualifyNativePolicyFinance(platform,players as [any,any,any],receipt);assert.equal(receipt.checks.nativeVersionedOldAndNewPromises,true);assert.equal(receipt.checks.nativeEveningFreezeBeforePayout,true);assert.equal(receipt.checks.nativeWeeklyTieChartersAndSnapshots,true);assert.equal(receipt.policyDeathCreditsSeeded,true);
+ await qualifyNativePolicyFinance(platform,players as [any,any,any],receipt);assert.equal(receipt.checks.nativeVersionedOldAndNewPromises,true);assert.equal(receipt.checks.nativeEveningFreezeBeforePayout,true);assert.equal(receipt.checks.nativeWeeklyTieFeeSharesAndTaxWeeks,true);assert.equal(receipt.policyDeathCreditsSeeded,true);
  verifyStoppedNativePolicyFinance(platform,receipt);assert.equal(receipt.checks.nativeCompetitionStoppedRecovery,true);
  // This runner is an offline fixture check. Only a later actual BDS process
  // capture and exact stopped restore can qualify the native policy gate.

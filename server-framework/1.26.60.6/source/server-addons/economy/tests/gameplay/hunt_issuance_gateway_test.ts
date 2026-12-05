@@ -166,8 +166,8 @@ describe('Hunt Issuance & Delivery Gateway Integration', () => {
       calls++;
       if(calls===1){assert.equal(this.titleText,'Bounties');return {canceled:false,selection:this.buttons.findIndex(b=>b.text==='Hall of Fame')};}
       assert.equal(this.titleText,'Hall of Fame');assert.ok(this.bodyText!.includes('not new payments'));assert.ok(!this.bodyText!.includes('ForgedStoredName'));assert.ok(!this.bodyText!.includes('hall_offline_'));
-      if(calls===2){assert.ok(this.bodyText!.includes('Page 1/2'));assert.ok(this.bodyText!.includes('Offline 0'));assert.ok(!this.bodyText!.includes('Offline 8'));return {canceled:false,selection:1};}
-      if(calls===3){assert.ok(this.bodyText!.includes('Page 2/2'));assert.ok(this.bodyText!.includes('Offline 8'));return {canceled:false,selection:0};}
+      if(calls===2){assert.ok(this.bodyText!.includes('Page 1/2'));assert.ok(this.bodyText!.includes('Offline 0'));assert.ok(!this.bodyText!.includes('Offline 8'));return {canceled:false,selection:this.buttons.findIndex(b=>b.text==='Next page')};}
+      if(calls===3){assert.ok(this.bodyText!.includes('Page 2/2'));assert.ok(this.bodyText!.includes('Offline 8'));return {canceled:false,selection:this.buttons.findIndex(b=>b.text==='Previous page')};}
       assert.ok(this.bodyText!.includes('Page 1/2'));return {canceled:true};
     };
     assert.equal(await handleFinancialCommand(f.hunterPlayer as any,'!bounty'),true);

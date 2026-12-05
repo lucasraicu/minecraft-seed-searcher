@@ -1,3 +1,4 @@
+import {qualifyPlaceableCache} from './placeable_cache_service.js';
 import {world,system,GameMode,PlayerPermissionLevel,BlockPermutation,type Container,type Player} from '@minecraft/server';
 // Engine GameTest API was observed in the pinned disposable image; it is not a product dependency.
 // @ts-ignore no installed product GameTest SDK
@@ -28,6 +29,7 @@ system.run(async()=>{
   receipt.stage='six-component-catalog';await qualifyCatalogService(platform,seller,buyer,receipt);checkpointCatalogOriginals(buyer,catalog,receipt,seller);
   receipt.stage='catalog-recovery';await qualifyCatalogRecovery(platform,seller,buyer,[registry.columns[3].stallId,registry.columns[4].stallId],recovery,receipt);
   receipt.stage='cache';qualifyNativeCaches(platform,seller,cache,receipt);
+  receipt.stage='placeable-cache';await qualifyPlaceableCache(platform,seller,receipt);
   receipt.stage='staff-reserve';await qualifyStaffReserve(platform,seller,{x:bank.origin.x+13,y:bank.origin.y+20,z:bank.origin.z+17},{...sample,slot:1},receipt);
   const accounts={seller:platform.account(seller),buyer:platform.account(buyer)};world.setDynamicProperty('qualification:competitive_market_accounts',JSON.stringify(accounts));receipt.accounts=accounts;
   assert(platform.engine.getDiagnostics().invariantHolds,'Integrated native market failed financial conservation');receipt.status='PASS';

@@ -2,16 +2,15 @@ import {BLOCK_DIRECT,ECONOMY_ICONS,EXPLICIT_ICONS,ITEM_DIRECT} from './item_icon
 export function friendlyItemName(id:string):string{return id.replace(/^[^:]+:/,'').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());}
 /**
  * Form button icon for an item: the texture its inventory slot shows, from the generated
- * vanilla table (tools/packaging/item_icons.py). Unknown or modded IDs get no icon,
- * because a wrong icon misleads more than a missing one.
+ * vanilla table (tools/packaging/item_icons.py). Unknown or modded IDs use a paper label.
  */
-export function itemIcon(id:string):string|undefined{
+export function itemIcon(id:string):string{
  if(ECONOMY_ICONS[id])return ECONOMY_ICONS[id];
- if(!/^minecraft:/.test(id)&&id.includes(':'))return undefined;
+ if(!/^minecraft:/.test(id)&&id.includes(':'))return 'textures/items/paper';
  const short=id.replace(/^minecraft:/,'');
  if(ITEM_DIRECT.has(short))return `textures/items/${short}`;
  if(BLOCK_DIRECT.has(short))return `textures/blocks/${short}`;
- return EXPLICIT_ICONS[short];
+ return EXPLICIT_ICONS[short]??'textures/items/paper';
 }
 /** Full token matching avoids quietly interpreting ambiguous partial item names. */
 export function searchItemCatalog(ids:readonly string[],query:string):string[]{

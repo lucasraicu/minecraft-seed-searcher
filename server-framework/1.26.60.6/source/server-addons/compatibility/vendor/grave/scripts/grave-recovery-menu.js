@@ -1,3 +1,5 @@
+import { system } from '@minecraft/server';
+import { afterMenuInventoryChange } from './menu-inventory.js';
 import { observeGrave, recoverGrave, discardGraveContents } from './grave-recovery.js';
 import { buildConfirm, buildMenu, itemLabel, paginate, tone } from './menu-style.js';
 
@@ -86,19 +88,22 @@ export async function openGraveRecovery(player, block, graves, hooks) {
             }
             for (let i=0; i<graves.length; i++) discardGraveContents(graves[i],player,observations[i]);
         } else if (response.selection === 0) {
-            let transferred = 0;
-            for (let i=0; i<graves.length; i++) {
-                const result=recoverGrave(graves[i],player,observations[i]);
-                transferred+=result.transferred;
-                if(result.transferred>0){
-                    const stored=graves[i].getComponent('inventory').container;
-                    const slots=observations[i].contents.filter(({slot,item})=>
-                        (stored.getItem(slot)?.amount ?? 0)<item.amount).length;
-                    hooks.retrieved(graves[i],result.transferred,slots);
+            await afterMenuInventoryChange(player, callback => system.runTimeout(callback, 1), () => {
+                valid();
+                let transferred = 0;
+                for (let i=0; i<graves.length; i++) {
+                    const result=recoverGrave(graves[i],player,observations[i]);
+                    transferred+=result.transferred;
+                    if(result.transferred>0){
+                        const stored=graves[i].getComponent('inventory').container;
+                        const slots=observations[i].contents.filter(({slot,item})=>
+                            (stored.getItem(slot)?.amount ?? 0)<item.amount).length;
+                        hooks.retrieved(graves[i],result.transferred,slots);
+                    }
                 }
-            }
-            player.sendMessage(transferred ? `§aRecovered ${transferred} items. Remaining items stay in your grave.` :
-                '§eYour inventory has no space for these items. Your grave keeps them safely.');
+                player.sendMessage(transferred ? `§aRecovered ${transferred} items. Remaining items stay in your grave.` :
+                    '§eYour inventory has no space for these items. Your grave keeps them safely.');
+            });
         } else return;
         const remaining=valid();
         if (remaining.every(value => value.contents.length === 0)) hooks.removeEmpty();

@@ -1,3 +1,4 @@
+import {readWeeklyFees,weeklyWealthShare} from './weekly_fees.js';
 import {FinancialGateway,ROYAL_FREE_HOLD,type FinancialDraft} from './financial_gateway.js';
 import {readTeamMembershipSnapshot as readTeamMembershipInDraft,readTeamInDraft,type TeamRecord} from './teams.js';
 import {firstCompetitionSunday,competitionWeek,eveningWindow} from './competitive_policy.js';
@@ -23,6 +24,7 @@ export interface FrozenTeam {
 export interface WeeklyResult {
   version:1;weekKey:string;cutoffAt:number;recordedAt:number;status:'FROZEN'|'HELD';reason?:string;
   teamIds:string[];wealthWinners:string[];wildernessWinners:string[];topMerchants:string[];topHunters:string[];
+  wealthReward?:{due:number;paid:number;shortfall:number};
   charterStatus:'NONE'|'PENDING'|'FUNDED'|'EXPIRED';charterExpiresAt:number;
 }
 export const WEEKLY_TITLES=['Merchant Champion','Wilderness Champion','Top Merchant','Top Hunter'] as const;
@@ -47,6 +49,14 @@ function validateCharter(value:MerchantCharter,coins:number):MerchantCharter {
     value.beneficiaries.some(id=>typeof id!=='string'||!id)||!Array.isArray(value.halfCarry)||value.halfCarry.length>4||new Set(value.halfCarry.map(c=>c.accountId)).size!==value.halfCarry.length||
     value.halfCarry.some(c=>!value.beneficiaries.includes(c.accountId)||![0,1].includes(c.half)))throw Error('Invalid reserved Merchant Charter');
   return value;
+}
+/** Native checkout reads the winning membership saved at cutoff, including members who later leave. */
+export function sellerTaxExempt(ledger:Ledger,account:string,now:number):boolean{
+  const right=holdData<{week:string;start:number;end:number}>(ledger.publicHolds.get('competition:tax_free:'+account));
+  if(!right)return false;
+  const week=weekFromKey(right.week);
+  if(right.start!==week.cutoffAt||right.end!==competitionWeek(week.nextStartAt).cutoffAt)throw Error('Invalid Wealth Crown tax exemption');
+  return now>=right.start&&now<right.end;
 }
 export interface CharterRebatePlan {coins:number;holdId?:string;revision?:number;next?:MerchantCharter;}
 /** Bounded lookup of the seller's own winning-snapshot entitlement. Tax itself
@@ -88,6 +98,11 @@ function validateResult(value:WeeklyResult,weekKey:string):WeeklyResult {
   if([...value.wealthWinners,...value.wildernessWinners].some(id=>!value.teamIds.includes(id))||
     (value.status==='HELD'&&(!value.reason||value.teamIds.length||value.wealthWinners.length||value.wildernessWinners.length||value.topMerchants.length||value.topHunters.length||value.charterStatus!=='NONE'))||
     (value.status==='FROZEN'&&((value.wealthWinners.length===0)!==(value.charterStatus==='NONE'))))throw Error('Invalid weekly result entitlement');
+  if(value.wealthReward){
+    const reward=value.wealthReward;
+    for(const n of [reward.due,reward.paid,reward.shortfall])checkedCoins(n,'wealth reward');
+    if(reward.due!==checkedCoinSum([reward.paid,reward.shortfall],'wealth reward')||!value.wealthWinners.length||value.status!=='FROZEN')throw Error('Invalid Wealth Crown reward');
+  }
   return value;
 }
 function best<T>(entries:readonly T[],value:(entry:T)=>number,id:(entry:T)=>string):string[]{
@@ -213,7 +228,7 @@ export class WeeklyCompetition<TItem=unknown> {
   }
   private expireChartersInDraft(draft:FinancialDraft,saved:WeeklyResult,now:number):void {
     if(now<saved.charterExpiresAt||!['PENDING','FUNDED'].includes(saved.charterStatus))return;
-    if(saved.charterStatus==='FUNDED')for(const teamId of saved.wealthWinners){
+    if(saved.charterStatus==='FUNDED'&&!saved.wealthReward)for(const teamId of saved.wealthWinners){
         const key=charterKey(saved.weekKey,teamId),hold=draft.hold(key),raw=draft.data<MerchantCharter>(key);
         if(!hold||!raw)throw Error('Expired Charter backing missing');const charter=validateCharter(raw,hold.coins);
         if(hold.coins)draft.move(key,ROYAL_FREE_HOLD,'ROYAL_TREASURY',hold.coins);
@@ -247,6 +262,11 @@ export class WeeklyCompetition<TItem=unknown> {
     const existing=draft.data<WeeklyResult>(resultKey(weekKey));if(existing)return validateResult(existing,weekKey);
     const week=weekFromKey(weekKey),launch=validLaunch(draft.data<CompetitionLaunch>(LAUNCH));
     if(!launch||week.startAt<launch.firstWeekStartAt||now<week.cutoffAt)throw Error('Competition week is not due');
+    for(const id of draft.holds.keys())if(id.startsWith('combat:disconnect:')){
+      const departure=draft.data<{counter?:object;departedAt:number;safety?:{status:string}}>(id);
+      if(departure?.counter&&departure.departedAt>=week.startAt&&departure.departedAt<week.cutoffAt&&departure.safety?.status==='PENDING')
+        throw Error('A pre-cutoff hunter departure still needs its land-safety receipt');
+    }
     if(!Array.isArray(wealth)||wealth.length!==draft.accounts.size||new Set(wealth.map(e=>e.accountId)).size!==wealth.length)throw Error('Verified wealth must include every registered account once');
     const balances=new Map<string,CompetitionWealthEntry>();
     for(const entry of wealth){
@@ -278,9 +298,22 @@ export class WeeklyCompetition<TItem=unknown> {
     for(const [account,titles] of grants)draft.state(`competition:titles:${account}`,{version:1,weekKey,expiresAt:result.charterExpiresAt,titles} satisfies TitleGrant);
     for(const teamId of result.wildernessWinners){
       const team=frozen.find(t=>t.teamId===teamId)!;
-      queueHuntingCache(draft,{weekKey,teamId,teamName:team.name,leader:team.leader,members:team.members.map(m=>m.accountId),createdAt:now});
+      queueHuntingCache(draft,{format:'TEAM_CHEST',weekKey,teamId,teamName:team.name,leader:team.leader,members:team.members.map(m=>m.accountId),createdAt:now});
     }
-    this.expirePreviousCharters(draft,now);draft.state(resultKey(weekKey),validateResult(result,weekKey));draft.state('competition:latest',{weekKey});return result;
+    this.expirePreviousCharters(draft,now);
+    if(wealthWinners.length){
+      const due=weeklyWealthShare(readWeeklyFees(draft.holds,weekKey)),available=draft.hold(ROYAL_FREE_HOLD)?.coins??0,paid=Math.min(due,available);
+      const beneficiaries=wealthWinners.flatMap(id=>readTeamInDraft(draft,id).members)
+        .sort((a,b)=>a.joinedAt-b.joinedAt||a.accountId.localeCompare(b.accountId));
+      const base=Math.floor(paid/beneficiaries.length),extra=paid%beneficiaries.length;
+      beneficiaries.forEach((member,index)=>{
+        const amount=base+(index<extra?1:0);
+        draft.pay(ROYAL_FREE_HOLD,member.accountId,amount,`wealth_share:${weekKey}:${member.accountId}`);
+        draft.state('competition:tax_free:'+member.accountId,{week:weekKey,start:week.cutoffAt,end:result.charterExpiresAt});
+      });
+      result.wealthReward={due,paid,shortfall:due-paid};result.charterStatus='FUNDED';
+    }
+    draft.state(resultKey(weekKey),validateResult(result,weekKey));draft.state('competition:latest',{weekKey});return result;
   }
   /** Caller must use the authoritative once-per-life death-capture transition;
    * the saved credit result is reused at later monetary settlement/restart. */
@@ -315,6 +348,7 @@ export class WeeklyCompetition<TItem=unknown> {
       draft.state(key,{kills:checkedCoinSum([prior?.kills??0,1],'all-time wilderness kills')});
     };
     if(now>=launch.firstWeekStartAt&&week.open){
+      if(draft.data<WeeklyResult>(resultKey(week.weekKey))?.status==='FROZEN')throw Error('A frozen weekly result cannot receive a late death credit');
       const individualKey=scoreKey('player',week.weekKey,killer),individual=score(draft.data<WeeklyScore>(individualKey),week.weekKey,killer,false);
       bump(individual,killer,false);draft.state(individualKey,individual);result.weekKey=week.weekKey;
       if(attackerTeam){

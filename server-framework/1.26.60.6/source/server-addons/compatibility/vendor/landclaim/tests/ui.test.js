@@ -26,7 +26,7 @@ function fixture(responses = [], others = []) {
   const claim = { id: 1, owner: 'Owner', name: 'Hill House', min: { x: 0, z: 0 }, max: { x: 10, z: 10 },
     flags: { pvp: false, interact: false, tnt: true }, welcomeMessage: 'Welcome home', members: [],
     visitors: [], upvotes: [], downvotes: [], isPublished: true };
-  const player = { id:'owner', name: 'Owner', hasTag: () => false, isValid: true, dimension: { id: 'minecraft:overworld' },
+  const player = { id:'owner', name: 'Owner', location:{x:0,y:64,z:0}, hasTag: () => false, isValid: true, dimension: { id: 'minecraft:overworld' },
     sendMessage: value => messages.push(value) };
   const context = vm.createContext({
     ALL_DATA: { claims: [claim] }, world: { getPlayers: () => [player, ...others], getDimension: id => ({ id }) },
@@ -254,4 +254,22 @@ test('unban resolves the shown name, not a shifted index', async () => {
   f.claim.banned = ['Alex', 'Bo', 'Cy'];
   await f.context.manageClaimBans(f.player, f.claim);
   assert.deepEqual([...f.claim.banned], ['Cy'], 'Bo unbanned; Cy kept');
+});
+
+test('claim preview stays private, uses the real inclusive block edges and limits each tick',()=>{
+ const f=fixture(),particles=[];f.player.spawnParticle=(id,point)=>particles.push(point);
+ const jobs=[];f.context.system.run=cb=>jobs.push(cb);f.context.system.runTimeout=cb=>jobs.push(cb);
+ f.context.visualizeClaim(f.player,f.player.dimension,{x:0,y:64,z:0},{x:9,y:64,z:9});
+ while(jobs.length){const count=particles.length;jobs.shift()();assert.ok(particles.length-count<=8);}
+ assert.ok(particles.some(p=>p.x===10&&p.z===10));assert.ok(particles.every(p=>[0,10].includes(p.x)||[0,10].includes(p.z)));
+ f.context.visualizeClaim(f.player,f.player.dimension,{x:-50000,y:64,z:0},{x:50000,y:64,z:10});
+ f.player.isValid=false;const before=particles.length;while(jobs.length)jobs.shift()();assert.equal(particles.length,before);
+});
+test('published locations group server claims, hide private claims, page six rows and give the correct direction',async()=>{
+ const f=fixture([{selection:6}]);f.player.location={x:-10,y:64,z:0};
+ for(let i=1;i<=8;i++)f.context.ALL_DATA.claims.push({...f.claim,id:i+1,name:'Plot '+i,owner:i===1?'Server':'Player',min:{x:i,z:0},max:{x:i+1,z:2},isPublished:i!==8});
+ await f.context.showPublishedClaimsList(f.player);
+ assert.match(f.forms[0].buttons[0],/10 blocks E/);assert.ok(f.forms[0].buttons.includes('Next page'));
+ await f.queued.shift()();const filtered=f.forms.findLast(form=>form.heading==='Published Claims');
+ assert.match(filtered.text,/Server locations/);assert.ok(filtered.buttons.some(s=>s.includes('Plot 1')));assert.ok(!filtered.buttons.some(s=>s.includes('Hill House')||s.includes('Plot 8')));
 });

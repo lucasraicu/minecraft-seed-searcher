@@ -81,3 +81,19 @@ export function boundStorefrontAt(bank:BankState,block:Block):{binding:Storefron
   try{inspectStorefrontSlot(bank,slot.slotId,true);}catch{return;}
   return {binding:{...binding},slot};
 }
+
+/** A physical removal can retire only the precise mapping it inspected. */
+export function unbindStorefront(bank:BankState,expected:StorefrontBinding,revision:number,canRelease:()=>boolean):void {
+  const registry=read(bank),current=registry.bindings.find(row=>row.bayNumber===expected.bayNumber);
+  if(registry.revision!==revision||!current||current.slotId!==expected.slotId||current.revision!==expected.revision||
+    current.linkedBy!==expected.linkedBy||current.linkedAt!==expected.linkedAt||!canRelease())throw Error('Storefront ownership or shelf custody changed');
+  const raw=JSON.stringify({...registry,revision:registry.revision+1,bindings:registry.bindings.filter(row=>row!==current)});
+  world.setDynamicProperty(KEY,raw);
+  if(world.getDynamicProperty(KEY)!==raw)throw Error('Storefront unlink could not be verified');
+}
+
+export function storefrontLabel(slotId:string):string {
+  const index=STOREFRONT_OFFSETS.findIndex(slot=>slot.slotId===slotId);
+  if(index<0)throw Error('Unknown storefront position');
+  return `Stall ${index+1} · ${['Left wall','Right wall','Island A','Island B'][Math.floor(index/10)]}`;
+}

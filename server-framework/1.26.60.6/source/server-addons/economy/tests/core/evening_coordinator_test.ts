@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {EconomyEngine} from '../../src/core/engine.js';
 import {FinancialGateway} from '../../src/core/financial_gateway.js';
 import {EveningCoordinator} from '../../src/core/evening_coordinator.js';
-import {WeeklyCompetition,type CompetitionWealthEntry} from '../../src/core/weekly_competition.js';
+import {sellerTaxExempt,WeeklyCompetition,type CompetitionWealthEntry} from '../../src/core/weekly_competition.js';
 import {TeamService} from '../../src/core/teams.js';
 import {CombatServices} from '../../src/core/combat_services.js';
 import {competitionWeek} from '../../src/core/competitive_policy.js';
@@ -24,6 +24,17 @@ function fixture(){
   const teams=new TeamService(gateway,()=>true),team=(actor:string)=>teams.create(actor,actor.toUpperCase(),actor.toUpperCase(),gateway.nextSequence(`teams:${actor}`),now).teamId;
   const week=competitionWeek(now),set=(value:number)=>{now=value;};
   return {storage,inventory,escrow,engine,gateway,weekly,teams,coordinator,week,set,now:()=>now,wealth,team,unverified:()=>{wealthUnavailable=true;}};
+}
+// Stored pre-upgrade cutoff, serialized before fee sharing was available.
+function restoreLegacyCutoff(f:ReturnType<typeof fixture>){
+  const key='competition:result:'+f.week.weekKey;
+  f.gateway.transact({issuer:'fixture_old_cutoff',sequence:1,body:{},now:f.now()},draft=>{
+    const result=draft.data<any>(key);
+    assert.equal(result.wealthReward.paid,0);
+    delete result.wealthReward;result.charterStatus='PENDING';draft.state(key,result);
+    for(const id of draft.accounts.keys())draft.removeEmpty('competition:tax_free:'+id);
+    return {};
+  });
 }
 test('both shared drafts and direct engine entries freeze the same roster/wealth before post-cutoff transfers',()=>{
   const f=fixture(),a=f.team('a'),b=f.team('b');f.set(f.week.cutoffAt);
@@ -103,20 +114,20 @@ test('no competition awards exist before the first full Sunday or for a complete
   const gateway=new FinancialGateway(engine),weekly=new WeeklyCompetition(gateway);weekly.activate('admin',LAUNCH,()=>{});
   const coordinator=new EveningCoordinator(gateway,{now:()=>f.week.cutoffAt+1,verifiedWealth:()=>f.wealth(engine)});coordinator.tick();assert.equal(weekly.latestResult(),undefined);
 });
-test('tied Wealth winners retain full20coin budgets together, with no partial reservation or automatic personal grant',()=>{
+test('pre-upgrade tied Wealth winners retain full20coin budgets together, with no partial reservation or automatic personal grant',()=>{
   const f=fixture(),a=f.team('a'),b=f.team('b');
   f.gateway.transact({issuer:'seed_charter_budget',sequence:1,body:{},now:f.now()},draft=>{draft.debit('admin',30);draft.put('royal:free','ROYAL_TREASURY',30);return {};});
-  f.set(f.week.cutoffAt);f.coordinator.tick();assert.equal(f.weekly.fundCharters(f.now()),false);
+  f.set(f.week.cutoffAt);f.coordinator.tick();restoreLegacyCutoff(f);assert.equal(f.weekly.fundCharters(f.now()),false);
   for(const id of [a,b])assert.equal(f.engine.getLedger().publicHolds.has(`competition:charter:${f.week.weekKey}:${id}`),false);
   f.gateway.transact({issuer:'finish_charter_budget',sequence:1,body:{},now:f.now()},draft=>{draft.debit('admin',10);draft.put('royal:free','ROYAL_TREASURY',40);return {};});
   assert.equal(f.weekly.fundCharters(f.now()),true);assert.equal(f.weekly.fundCharters(f.now()),false);
   for(const id of [a,b])assert.equal(f.engine.getLedger().publicHolds.get(`competition:charter:${f.week.weekKey}:${id}`)!.coins,20);
   assert.equal(f.engine.getAccount('a')!.coins,1000);assert.equal(f.engine.getAccount('b')!.coins,1000);assert.equal(f.engine.getDiagnostics().invariantHolds,true);
 });
-test('Charter applies at real successful market settlement with seller half-tax carry,20team cap and unchanged actual tax',()=>{
+test('pre-upgrade Charter applies at real successful market settlement with seller half-tax carry,20team cap and unchanged actual tax',()=>{
   const f=fixture(),team=f.team('a');
   f.gateway.transact({issuer:'seed_single_charter',sequence:1,body:{},now:f.now()},draft=>{draft.debit('admin',20);draft.put('royal:free','ROYAL_TREASURY',20);return {};});
-  f.set(f.week.cutoffAt);f.coordinator.tick();assert.equal(f.weekly.fundCharters(f.now()),true);
+  f.set(f.week.cutoffAt);f.coordinator.tick();restoreLegacyCutoff(f);assert.equal(f.weekly.fundCharters(f.now()),true);
   assert.equal(f.engine.claimStall('a','stall_a','A Shop',{dimension:'minecraft:overworld',x:1,y:70,z:1}).ok,true);
   const sale=(price:number,id:string)=>{
     const item={id,typeId:'minecraft:iron_ingot',amount:1};f.inventory.getOrCreateInventory('a').items.push(item);
@@ -134,26 +145,26 @@ test('Charter applies at real successful market settlement with seller half-tax 
   const cold=new EconomyEngine(f.storage,f.escrow,f.inventory,{storageBackend:'cow'});assert.equal(cold.initialize().ok,true);
   assert.equal(cold.getAccount('a')!.pendingCoins,818);assert.equal(cold.getLedger().publicHolds.get(hold.holdId)!.coins,0);
 });
-test('winning snapshot beneficiaries retain the Charter after leaving, and new recruits never inherit it',()=>{
+test('pre-upgrade winning snapshot beneficiaries retain the Charter after leaving, and new recruits never inherit it',()=>{
   const f=fixture(),team=f.team('a'),seq=(actor:string)=>f.gateway.nextSequence(`teams:${actor}`);
   f.teams.invite('a','victim',seq('a'),f.now());f.teams.join('victim',team,seq('victim'),f.now());
   f.gateway.transact({issuer:'seed_members_charter',sequence:1,body:{},now:f.now()},draft=>{draft.debit('admin',20);draft.put('royal:free','ROYAL_TREASURY',20);return {};});
-  f.set(f.week.cutoffAt);f.coordinator.tick();f.weekly.fundCharters(f.now());
+  f.set(f.week.cutoffAt);f.coordinator.tick();restoreLegacyCutoff(f);f.weekly.fundCharters(f.now());
   f.set(f.week.nextStartAt+12*HOUR);f.teams.leave('victim',f.teams.team(team)!.revision,true,seq('victim'),f.now());
   f.teams.invite('a','poster',seq('a'),f.now());f.teams.join('poster',team,seq('poster'),f.now());
   const key=`competition:charter:${f.week.weekKey}:${team}`;
   assert.deepEqual(f.gateway.read<any>(key).beneficiaries,['a','victim']);assert.deepEqual(f.gateway.read('competition:charter_for:victim'),{charterId:key});
   assert.equal(f.gateway.read('competition:charter_for:poster'),undefined);assert.equal(f.weekly.teamSnapshot(f.week.weekKey,team)!.leader,'a');
 });
-test('unused Charter funding expires on the original next Saturday; late missing backing never creates a rolling week',()=>{
-  const f=fixture(),team=f.team('a');f.set(f.week.cutoffAt);f.coordinator.tick();assert.equal(f.weekly.fundCharters(f.now()),false);
+test('pre-upgrade unused Charter funding expires on the original next Saturday; late missing backing never creates a rolling week',()=>{
+  const f=fixture(),team=f.team('a');f.set(f.week.cutoffAt);f.coordinator.tick();restoreLegacyCutoff(f);assert.equal(f.weekly.fundCharters(f.now()),false);
   const expiry=f.weekly.result(f.week.weekKey)!.charterExpiresAt;
   f.set(expiry+2*HOUR);f.coordinator.tick();
   assert.equal(f.weekly.result(f.week.weekKey)!.charterStatus,'EXPIRED');
   f.gateway.transact({issuer:'too_late_charter_budget',sequence:1,body:{},now:f.now()},draft=>{draft.debit('admin',20);draft.put('royal:free','ROYAL_TREASURY',20);return {};});
   assert.equal(f.weekly.fundCharters(f.now()),false);assert.equal(f.engine.getLedger().publicHolds.has(`competition:charter:${f.week.weekKey}:${team}`),false);
   const g=fixture(),winner=g.team('a');g.gateway.transact({issuer:'seed_expiry_budget',sequence:1,body:{},now:g.now()},draft=>{draft.debit('admin',20);draft.put('royal:free','ROYAL_TREASURY',20);return {};});
-  g.set(g.week.cutoffAt);g.coordinator.tick();g.weekly.fundCharters(g.now());const end=g.weekly.result(g.week.weekKey)!.charterExpiresAt;
+  g.set(g.week.cutoffAt);g.coordinator.tick();restoreLegacyCutoff(g);g.weekly.fundCharters(g.now());const end=g.weekly.result(g.week.weekKey)!.charterExpiresAt;
   g.set(end+1);g.coordinator.tick();assert.equal(g.engine.getLedger().publicHolds.get(`competition:charter:${g.week.weekKey}:${winner}`)!.coins,0);
   assert.equal(g.engine.getLedger().publicHolds.get('royal:free')!.coins,20);assert.equal(g.engine.getDiagnostics().invariantHolds,true);
 });
@@ -184,4 +195,47 @@ test('all tied individuals and snapshot members receive selectable titles throug
   assert.deepEqual(f.weekly.titles('victim',f.now()),['Top Merchant'],'The recruit retains an independently earned tie title, but does not inherit the team title');f.teams.leave('b',f.teams.team(b)!.revision,true,f.gateway.nextSequence('teams:b'),f.now());
   assert.ok(f.weekly.titles('b',f.now()).includes('Merchant Champion'));
   const expiry=f.weekly.result(f.week.weekKey)!.charterExpiresAt;assert.deepEqual(f.weekly.titles('b',expiry),[]);
+});
+
+test('Wealth Crown shares eligible fees once, records a Treasury shortfall and preserves the frozen tax-free week across restart',()=>{
+ const f=fixture(),team=f.team('a'),seq=(actor:string)=>f.gateway.nextSequence('teams:'+actor);
+ f.teams.invite('a','victim',seq('a'),f.now());f.teams.join('victim',team,seq('victim'),f.now()+1);
+ f.gateway.transact({issuer:'test_fees',sequence:1,body:{},now:f.now()},draft=>{
+  draft.debit('admin',106);draft.routeFee(90,'marketTax');draft.routeFee(10,'ticket');
+  draft.put('royal:free','ROYAL_TREASURY',6);return {};
+ });
+ f.set(f.week.cutoffAt);f.coordinator.tick();f.coordinator.tick();
+ assert.deepEqual(f.weekly.result(f.week.weekKey)?.wealthReward,{due:9,paid:6,shortfall:3});
+ assert.equal(f.engine.getAccount('a')!.coins,1003);assert.equal(f.engine.getAccount('victim')!.coins,1003);
+ assert.equal(f.engine.claimStall('a','stall_a','A Shop',{dimension:'minecraft:overworld',x:1,y:70,z:1}).ok,true);
+ const sell=(price:number)=>{
+  const item={id:'w'+price,typeId:'minecraft:iron_ingot',amount:1};f.inventory.getOrCreateInventory('a').items.push(item);
+  const listing=f.engine.listLot('a','stall_a',item,price,1);assert.ok(listing.ok);if(listing.ok)assert.ok(f.engine.buyLot('b',listing.value.lotId).ok);
+ };
+ sell(800);assert.equal(f.engine.getAccount('a')!.pendingCoins,800);assert.equal(f.engine.getAccount('a')!.unreadSaleTaxCoins,0);
+ const cold=new EconomyEngine(f.storage,f.escrow,f.inventory,{storageBackend:'cow'});assert.ok(cold.initialize().ok);
+ const end=f.weekly.result(f.week.weekKey)!.charterExpiresAt;
+ assert.equal(sellerTaxExempt(cold.getLedger(),'a',end-1),true);assert.equal(sellerTaxExempt(cold.getLedger(),'a',end),false);
+ assert.equal(sellerTaxExempt(cold.getLedger(),'poster',end-1),false);
+ assert.equal(f.engine.getDiagnostics().invariantHolds,true);
+});
+test('eligible fee remainder follows original member join order across tied teams and ignores lottery tickets',()=>{
+ const f=fixture();f.team('b');f.set(f.now()+1);f.team('a');
+ f.gateway.transact({issuer:'test_fee_pool',sequence:1,now:f.now(),body:{}},draft=>{
+  draft.debit('admin',80);draft.routeFee(50,'huntLicence');draft.routeFee(20,'ticket');draft.put('royal:free','ROYAL_TREASURY',10);return {};
+ });
+ f.set(f.week.cutoffAt);f.coordinator.tick();
+ assert.deepEqual(f.weekly.result(f.week.weekKey)?.wealthReward,{due:5,paid:5,shortfall:0});
+ assert.equal(f.engine.getAccount('b')!.coins,1003);assert.equal(f.engine.getAccount('a')!.coins,1002);
+});
+
+test('an unresolved pre-cutoff hunter departure holds the result instead of paying a possibly incorrect winner',()=>{
+ const f=fixture(),week=f.week;f.team('a');
+ const departed=week.cutoffAt-1;f.set(departed);
+ f.gateway.transact({issuer:'fixture_departure_pending',sequence:1,body:{},now:departed},draft=>{
+  draft.state('combat:disconnect:victim',{counter:{initiator:'victim'},departedAt:departed,safety:{status:'PENDING'}});return {};
+ });
+ f.set(week.cutoffAt);f.coordinator.tick();
+ const result=f.weekly.result(week.weekKey)!;assert.equal(result.status,'HELD');assert.ok(result.reason?.includes('land-safety receipt'));
+ assert.deepEqual(result.wealthWinners,[]);assert.equal(result.wealthReward,undefined);
 });

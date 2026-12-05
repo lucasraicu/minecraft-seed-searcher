@@ -1,0 +1,9 @@
+{
+  "namespace": "server_form",
+  "main_screen_content/server_form_factory": {
+    "control_ids": {
+      "long_form": "@town_spike.action_router",
+      "custom_form": "@town_spike.modal_router"
+    }
+  }
+}

@@ -6,7 +6,7 @@ import { ALL_DATA, isStorageReady, saveAllData, getClaimAt, getPlayerData } from
 import { isBankClaim, isAuthorizedBankFixtureBlock, isVerifiedBankZone, isAuthorizedBankRenovation } from "./bank-bridge.js";
 import { INSPECTOR_TOOL, CLICK_DELAY_MS, PROTECTED_BLOCKS, CLAIM_DEPTH, DEFAULT_CLAIM_TOOL, SHOW_BORDER_PARTICLES_ON_ENTRY, HEAL_IN_CLAIMS } from "./config.js";
 import { isAdmin, visualizeClaim } from "./utils.js";
-import { MessageFormData } from "@minecraft/server-ui";
+import {buildConfirm} from "./menu-style.js";
 import { forceShow } from "./utils.js";
 import { claimCombatDenied } from './combat-policy.js';
 
@@ -158,7 +158,7 @@ export function initializeProtection() {
                             msg += `§eFlags: §7PvP:${claim.flags?.pvp ? "§aOn" : "§cOff"} | TNT:${claim.flags?.tnt ? "§aOn" : "§cOff"} | Interact:${claim.flags?.interact ? "§aOn" : "§cOff"}`;
 
                             visualizeClaim(
-                                player.dimension,
+                                player, player.dimension,
                                 { ...claim.min, y: block.location.y },
                                 { ...claim.max, y: block.location.y }
                             );
@@ -377,7 +377,7 @@ export function initializeProtection() {
                 player.playSound(currentClaim.owner === 'Server' ? 'note.bell' : 'random.orb', { pitch: currentClaim.owner === 'Server' ? 1.15 : 1.0, volume: 0.45 });
 
                 {
-                    visualizeClaim(player.dimension, { ...currentClaim.min, y: player.location.y }, { ...currentClaim.max, y: player.location.y });
+                    visualizeClaim(player, player.dimension, { ...currentClaim.min, y: player.location.y }, { ...currentClaim.max, y: player.location.y });
                 }
             }
             else if (lastKnownClaim && !currentClaim) {
@@ -409,7 +409,7 @@ export function initializeProtection() {
                 player.playSound(currentClaim.owner === 'Server' ? 'note.bell' : 'random.orb', { pitch: currentClaim.owner === 'Server' ? 1.15 : 1.0, volume: 0.45 });
 
                 {
-                    visualizeClaim(player.dimension, { ...currentClaim.min, y: player.location.y }, { ...currentClaim.max, y: player.location.y });
+                    visualizeClaim(player, player.dimension, { ...currentClaim.min, y: player.location.y }, { ...currentClaim.max, y: player.location.y });
                 }
             }
             playerLocationCache.set(playerName, currentClaim);
@@ -443,6 +443,7 @@ function handleClaimTool(player, location) {
         const isAdminClaiming = adminsInClaimMode.has(player.name);
         const scope=isAdminClaiming?undefined:baseScope(player);
         if(!isAdminClaiming&&!scope)return player.sendMessage('Base permissions are loading. Reopen the claim menu shortly.');
+        if(scope?.team&&!scope.manager)return player.sendMessage('Only the team owner or an officer can create a team base.');
         const atLimit=()=>quotaClaims(player).length>=baseScope(player).limit;
 
         if (!isAdminClaiming && atLimit()) {
@@ -470,14 +471,14 @@ function handleClaimTool(player, location) {
             }
         }
 
-        visualizeClaim(player.dimension, selection.pos1, selection.pos2);
+        visualizeClaim(player, player.dimension, selection.pos1, selection.pos2);
 
         if (isAdminClaiming) adminsInClaimMode.delete(player.name);
         system.run(async () => {
-            const form = new MessageFormData().title("Confirm Claim").body(`${scope?.team?'Create a shared team base':'Create a protected claim'} · ${sizeX} × ${sizeZ} blocks?`).button2("§aCreate").button1("Cancel");
+            const form = buildConfirm({area:'Land Claim',screen:'Confirm claim',lines:[`${scope?.team?'Create a shared team base':'Create a protected claim'} · ${sizeX} × ${sizeZ} blocks?`],confirmLabel:'Create claim'});
             const res = await forceShow(player, form);
             if (!res) return;
-            if (res.selection === 1) {
+            if (!res.canceled && res.selection === 0) {
                 confirmBaseSelection(player,min,max,selection.pos1.y,isAdminClaiming,scope?.team);
             } else {
                 player.sendMessage("§eClaim creation canceled.");
@@ -493,7 +494,7 @@ export function confirmBaseSelection(player,min,max,baseY,isAdminClaiming,expect
     if (!isStorageReady() || !player.isValid || player.dimension.id !== "minecraft:overworld" || (isAdminClaiming && !isAdmin(player))) return;
     // Confirm against current claims and limits after the asynchronous form.
     const limitsNow = getPlayerData(player.name).limits;
-    if (!isAdminClaiming && (!scope||scope.team!==expectedTeam||quotaClaims(player).length>=scope.limit||sizeX>Math.min(75,limitsNow.maxSize.x)||sizeZ>Math.min(75,limitsNow.maxSize.z))) {
+    if (!isAdminClaiming && (!scope||scope.team!==expectedTeam||(scope.team&&!scope.manager)||quotaClaims(player).length>=scope.limit||sizeX>Math.min(75,limitsNow.maxSize.x)||sizeZ>Math.min(75,limitsNow.maxSize.z))) {
         return player.sendMessage("§cClaim limits changed while this menu was open. Please select the area again.");
     }
     if (ALL_DATA.claims.some(c => (c.dimension || "minecraft:overworld") === "minecraft:overworld" && max.x >= c.min.x && min.x <= c.max.x && max.z >= c.min.z && min.z <= c.max.z)) {

@@ -31,7 +31,7 @@ export function installCombatLogNative(state:Installed,qualification:()=>boolean
    if(!binding||!session||!binding.player.isValid||session.player!==binding.player)return;
    const life=state.gateway.read<{sequence:number;dead:boolean}>(`combat:life:${binding.account}`);if(!life)return;
    return {entityId,accountId:binding.account,sessionId:session.token,lifeSequence:life.sequence,location:{...binding.player.location,dimension:binding.player.dimension.id},
-    inArena:state.combat.isArenaAdmitted(binding.account)||state.classify?.(binding.player)==='ARENA'};
+    counter:state.counterDeparture?.(binding.account,Date.now()),inArena:state.combat.isArenaAdmitted(binding.account)||state.classify?.(binding.player)==='ARENA'};
   },
   writable:callback=>{system.run(()=>{try{callback();}catch(error){state.lastError=String(error);console.warn('[Combat-log] Recovery held: '+String(error));}});},
   requestExecution:request=>send('EXECUTE',request),
@@ -44,7 +44,7 @@ export function installCombatLogNative(state:Installed,qualification:()=>boolean
     try{recovery.holdForReview(record.accountId,record.consequenceId,'Protected-base departure acknowledgement was not verified; inspect the captured location before any consequence.',Date.now());}catch(error){state.lastError=String(error);}
    },100);
    world.getDimension('minecraft:overworld').runCommand('scriptevent economy:departure_safety '+JSON.stringify({version:1,requestId,accountId:record.accountId,
-    consequenceId:record.consequenceId,playerName,location:record.location,departedAt:record.departedAt}));
+    consequenceId:record.consequenceId,playerName,nativePlayerId:entityId,location:record.location,departedAt:record.departedAt}));
   }},
   notifyPending:(entityId,message)=>state.online.get(entityId)?.player.sendMessage('§e[Combat-log] '+message),now:Date.now,
  },boot);
@@ -68,7 +68,11 @@ export function installCombatLogNative(state:Installed,qualification:()=>boolean
     const record=recovery.read(entry.accountId);
     if(!record||record.consequenceId!==entry.consequenceId||record.departedAt!==packet.departedAt||!packet.location||
       ['dimension','x','y','z'].some(key=>(record.location as any)[key]!==packet.location[key]))return;
-    recovery.acknowledgeDepartureSafety(entry.accountId,entry.consequenceId,packet.requestId,{safe:packet.safe,claimId:packet.claimId,checkedAt:packet.checkedAt},Date.now());
+    recovery.acknowledgeDepartureSafety(entry.accountId,entry.consequenceId,packet.requestId,{safe:packet.safe,claimId:packet.claimId,checkedAt:packet.checkedAt},Date.now(),(draft,record)=>{
+      const target=[...state.online.values()].find(b=>b.account===record.opponentAccountId)?.player;
+      const heal=!!target?.isValid&&state.classify?.(target)==='WILDERNESS'&&target.dimension.id===record.location.dimension;
+      state.combat.settleCounterDeparture(draft,record,heal);
+    });
     system.clearRun(entry.timer);safetyRequests.delete(packet.requestId);
    }catch(error){state.lastError=String(error);}
    return;

@@ -1,3 +1,4 @@
+import {arenaAttendantAvailable,reconcileArenaAttendant} from '../../src/runtime/arena_attendant.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {world,MockPlayer} from './mock_minecraft.js';
@@ -71,4 +72,29 @@ test('unloaded gazebo floor preserves the verified host and recovers the same in
   f.dimension.getBlock=getBlock;
   assert.equal(reconcileGazeboHost(),host);assert.equal(f.count,1);assert.ok(gazeboHostAnchor(host));
  }finally{f.restore();}
+});
+
+test('arena attendant waits for a loaded point, restores a missing actor once and recognizes only its own nearby interaction',()=>{
+ const props=new Map(),actors:any[]=[];
+ const dimension={id:'minecraft:overworld',getBlock:(p:any)=>loaded?{typeId:p.y===3?'minecraft:stone':'minecraft:air',isAir:p.y!==3}:undefined,
+   getEntities:()=>actors.filter(a=>a.isValid),spawnEntity:(typeId:string,location:any)=>{
+    const actor={id:'npc'+actors.length,typeId,isValid:true,dimension,location,nameTag:'',teleport(p:any){this.location=p;}};
+    actors.push(actor);return actor;
+   }};
+ const saved=[world.getDynamicProperty,(world as any).setDynamicProperty,(world as any).getDimension];
+ let loaded=false;
+ world.getDynamicProperty=(key:string)=>props.get(key);(world as any).setDynamicProperty=(key:string,value:unknown)=>props.set(key,value);
+ (world as any).getDimension=()=>dimension;
+ const point={x:15.5,y:4,z:22.5},player={isValid:true,dimension,location:point};
+ const tick=()=>reconcileArenaAttendant(point,dimension.id);
+ try{
+  tick();tick();assert.equal(actors.length,0);
+  loaded=true;tick();tick();tick();assert.equal(actors.length,1);
+  assert.equal(arenaAttendantAvailable(player as any,actors[0]),true);
+  assert.equal(arenaAttendantAvailable({...player,location:{...point,x:100}} as any,actors[0]),false);
+  loaded=false;tick();loaded=true;tick();assert.equal(actors.length,1);
+  actors[0].isValid=false;tick();tick();tick();assert.equal(actors.length,2);
+  assert.equal(arenaAttendantAvailable(player as any,actors[0]),false);
+  assert.equal(arenaAttendantAvailable(player as any,actors[1]),true);
+ }finally{[world.getDynamicProperty,(world as any).setDynamicProperty,(world as any).getDimension]=saved;}
 });

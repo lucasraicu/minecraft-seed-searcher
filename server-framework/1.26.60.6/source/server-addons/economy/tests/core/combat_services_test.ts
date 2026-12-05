@@ -325,6 +325,7 @@ describe('Shared-root arena, bounty, wilderness progress and rewards',()=>{
 
     // Both hunts are actively accepted
     assert.equal(f.service.isAcceptedHunter('a','b',T),true);
+    assert.equal(f.service.isAcceptedHunter('a','b',T,Number.MAX_SAFE_INTEGER),false);
     assert.equal(f.service.isAcceptedHunter('a','c',T),true);
     assert.equal(f.service.acceptedHunts('a',T).length,2);
 

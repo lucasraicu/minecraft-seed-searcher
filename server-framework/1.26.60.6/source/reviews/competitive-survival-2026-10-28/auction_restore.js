@@ -1,6 +1,21 @@
 // server-addons/economy/tools/bedrock/native_auction_failure_cases.js
 import { ItemStack as ItemStack3 } from "@minecraft/server";
 
+// server-addons/economy/src/core/treasury_policy.ts
+var STAFF_RESERVE_CONFIG = "royal:staff_reserve_config";
+var STARTING_TREASURY_DIAMONDS = 1280;
+var STARTING_TREASURY_COINS = STARTING_TREASURY_DIAMONDS * 10;
+var TREASURY_ALERT_INTERVAL_MS = 30 * 60 * 1e3;
+var STAFF_REFILL_TRIGGER_COINS = 1e3;
+var STAFF_REFILL_TARGET_COINS = 5e3;
+var STAFF_REFILL_MAX_DIAMONDS = 500;
+function staffRefillPlan(freeCoins, verifiedStock, continuing = false) {
+  if (!Number.isSafeInteger(freeCoins) || freeCoins < 0 || !Number.isSafeInteger(verifiedStock) || verifiedStock < 0 || typeof continuing !== "boolean") throw Error("Invalid staff reserve snapshot");
+  if (freeCoins >= STAFF_REFILL_TARGET_COINS || !continuing && freeCoins >= STAFF_REFILL_TRIGGER_COINS) return { diamonds: 0, neededDiamonds: 0, shortage: false, complete: true };
+  const neededDiamonds = Math.min(STAFF_REFILL_MAX_DIAMONDS, Math.ceil((STAFF_REFILL_TARGET_COINS - freeCoins) / 10));
+  return { diamonds: Math.min(neededDiamonds, verifiedStock), neededDiamonds, shortage: verifiedStock < neededDiamonds, complete: false };
+}
+
 // server-addons/economy/src/core/financial_state.ts
 function emptyMonetaryState() {
   return {
@@ -37,6 +52,7 @@ function validateMonetaryState(value) {
   return result;
 }
 var HOLD_KINDS = ["ROYAL_TREASURY", "ARENA_ESCROW", "BOUNTY_ESCROW", "MEGA_LOTTERY", "AUCTION_ESCROW", "PROTECTED_REFUND", "SALE_ESCROW", "SERVICE_STATE"];
+var MAX_HOLD_PAYLOAD_BYTES = 2e4;
 function jsonBytes(text) {
   let bytes = 0;
   for (const char of text) {
@@ -56,7 +72,7 @@ function validatePublicHold(value) {
   if (r.operationId !== void 0 && (typeof r.operationId !== "string" || !r.operationId)) throw new Error("Invalid hold operation binding");
   if (r.kind === "SERVICE_STATE" && r.coins !== 0) throw new Error("Service metadata cannot hide currency");
   if (r.payload !== void 0) {
-    if (typeof r.payload !== "string" || jsonBytes(r.payload) > 2e4) throw new Error("Public hold payload exceeds limit");
+    if (typeof r.payload !== "string" || jsonBytes(r.payload) > MAX_HOLD_PAYLOAD_BYTES) throw new Error("Public hold payload exceeds limit");
     const p = JSON.parse(r.payload);
     if (!p || typeof p !== "object" || Array.isArray(p) || Object.keys(p).sort().join(",") !== "data,version" || p.version !== 1 || !p.data || typeof p.data !== "object") throw new Error("Invalid public hold payload");
   }
@@ -157,14 +173,14 @@ function quoteListing(lot, copies, catalog) {
   if (lot.status !== "ACTIVE") throw Error("This listing is no longer available");
   const listing = normalizeListing(lot, catalog);
   if (listing.stock.length < copies) throw Error("Not enough complete listing copies remain");
-  const priceCoins = total(lot.priceCoins, copies, listing.offers), baseCoins = lot.priceCoins * copies;
+  const priceCoins = lot.priceCoins * copies;
   return {
     lotId: lot.lotId,
     revision: lot.revision,
     copies,
     priceCoins,
-    baseCoins,
-    savingCoins: baseCoins - priceCoins,
+    baseCoins: priceCoins,
+    savingCoins: 0,
     components: listing.components.map((c) => ({ quantity: c.quantity * copies, identity: c.identity, preview: { ...clone(c.preview), amount: c.quantity * copies } })),
     stock: clone(listing.stock.slice(0, copies))
   };
@@ -175,7 +191,7 @@ var clone2 = (value) => JSON.parse(JSON.stringify(value));
 function validateRecoveryCargo(cargo) {
   if (!cargo || cargo.version !== 1) throw Error("Unsupported composite recovery");
   validateListingCatalog({ version: 1, name: cargo.name, components: cargo.components, stock: [], offers: [] }, 1);
-  if (!Array.isArray(cargo.pieces) || cargo.pieces.length < 1 || cargo.pieces.length > 96) throw Error("Composite recovery requires one to96actual stock pieces");
+  if (!Array.isArray(cargo.pieces) || cargo.pieces.length < 1 || cargo.pieces.length > 96) throw Error("Composite recovery requires one to 96 actual stock pieces");
   const keys = /* @__PURE__ */ new Set();
   for (const piece of cargo.pieces) {
     if (!piece || typeof piece.copyId !== "string" || !piece.copyId || piece.copyId.length > 128 || !Number.isSafeInteger(piece.component) || piece.component < 0 || piece.component >= cargo.components.length || typeof piece.escrowSlotKey !== "string" || !piece.escrowSlotKey.startsWith("esc_") || piece.escrowSlotKey.length > 256 || keys.has(piece.escrowSlotKey)) throw Error("Composite recovery custody identity changed");
@@ -5670,6 +5686,7 @@ var LegacyStorageManager = class {
       lastRoyalDepositSequence: rec.lastRoyalDepositSequence,
       pendingCoins,
       lifetimeSalesCoins,
+      ...rec.hasSoldRestockedStock === true ? { hasSoldRestockedStock: true } : {},
       salesTrackedSince,
       displayName: typeof rec.displayName === "string" ? rec.displayName : rec.accountId,
       coins: rec.coins,
@@ -5741,7 +5758,10 @@ var LegacyStorageManager = class {
         throw new EconomyError("CORRUPTED_DATA", `Invalid catalog for lot ${rec.lotId}: ${String(error)}`);
       }
     }
+    if (rec.deliveredRestockSales !== void 0 && (!Number.isSafeInteger(rec.deliveredRestockSales) || rec.deliveredRestockSales < 0))
+      throw new EconomyError("CORRUPTED_DATA", "Invalid delivered restock sale count");
     return {
+      ...rec.deliveredRestockSales !== void 0 ? { deliveredRestockSales: rec.deliveredRestockSales } : {},
       ...rec.catalog !== void 0 ? { catalog: JSON.parse(JSON.stringify(rec.catalog)) } : {},
       lotId: rec.lotId,
       stallId: rec.stallId,
@@ -6122,11 +6142,57 @@ function calculateSalesTax(grossPrice, sellerCarry, currentUnallocatedPot) {
   });
 }
 
+// server-addons/economy/src/core/weekly_fees.ts
+var FEE_SOURCES = ["marketTax", "withdrawal", "stallOpening", "stallUpgrade", "requestUpgrade", "bountyPosting", "arenaHouse", "huntLicence", "ticket", "crownPeek", "templatePurchase"];
+var PREFIX = "weekly:fees:";
+function feeWeek(now2) {
+  const date = utcEpochToChicagoCivil(now2), weekday = dayOfWeek(date.year, date.month, date.day);
+  return shiftDateKey(date.dateKey, weekday === 6 && date.hour >= 22 ? 1 : -weekday);
+}
+function readWeeklyFees(holds, week) {
+  const hold = holds.get(PREFIX + week);
+  if (!hold) return {};
+  validatePublicHold(hold);
+  if (hold.kind !== "SERVICE_STATE" || hold.coins !== 0 || !hold.payload) throw Error("Invalid weekly fee record");
+  const data = JSON.parse(hold.payload).data;
+  if (!data || typeof data !== "object" || Array.isArray(data)) throw Error("Invalid weekly fee totals");
+  for (const [key2, value] of Object.entries(data)) {
+    if (!FEE_SOURCES.includes(key2)) throw Error("Unknown recorded fee source");
+    checkedCoins(value, "weekly fee total");
+  }
+  return data;
+}
+function recordWeeklyFee(holds, coins, now2, source) {
+  if (!FEE_SOURCES.includes(source)) throw Error("Unknown collected fee source");
+  checkedCoins(coins, "collected amount");
+  if (!coins) return;
+  const week = feeWeek(now2), key2 = PREFIX + week, previous = holds.get(key2), data = readWeeklyFees(holds, week);
+  data[source] = checkedCoinSum([data[source] ?? 0, coins], "weekly fee total");
+  if (!previous) {
+    const oldest = shiftDateKey(week, -7 * 7);
+    for (const id of holds.keys()) if (id.startsWith(PREFIX) && id.slice(PREFIX.length) < oldest) {
+      readWeeklyFees(holds, id.slice(PREFIX.length));
+      holds.delete(id);
+    }
+    if (holds.size >= 8192) throw Error("Weekly fee record capacity reached");
+  }
+  holds.set(key2, validatePublicHold({
+    holdId: key2,
+    kind: "SERVICE_STATE",
+    status: "HELD",
+    coins: 0,
+    createdAt: previous?.createdAt ?? now2,
+    revision: (previous?.revision ?? 0) + 1,
+    payload: JSON.stringify({ version: 1, data })
+  }));
+}
+
 // server-addons/economy/src/core/fee_router.ts
 var TREASURY_HOLD_ID = "royal:free";
-function routeCollectedFee(state, coins, commitTimestamp) {
+function routeCollectedFee(state, coins, commitTimestamp, source) {
   checkedCoins(coins, "collected fee");
   const date = utcEpochToChicagoCivil(commitTimestamp);
+  recordWeeklyFee(state.publicHolds, coins, commitTimestamp, source);
   const daily = dayOfWeek(date.year, date.month, date.day) === 6 ? 0 : Math.min(coins, 100 - state.monetary.lotteryPotCoins);
   state.monetary.lotteryPotCoins += daily;
   const treasury = coins - daily;
@@ -6163,6 +6229,11 @@ function competitionWeek(now2) {
   return { weekKey, startAt, cutoffAt, nextStartAt, open: now2 >= startAt && now2 < cutoffAt };
 }
 
+// server-addons/economy/src/core/teams.ts
+var DAY = 864e5;
+var RESPONSE_WINDOW = 7 * DAY;
+var OWNER_ABSENCE = 14 * DAY;
+
 // server-addons/economy/src/core/weekly_cache.ts
 var HUNTING_CACHE_ITEMS = Object.freeze([
   ...Array.from({ length: 4 }, () => ({ typeId: "minecraft:arrow", amount: 64 })),
@@ -6186,6 +6257,13 @@ function validateCharter(value, coins) {
   const week = weekFromKey(value?.weekKey);
   if (!value || value.version !== 1 || !value.teamId || !["ACTIVE", "EXPIRED"].includes(value.status) || !Number.isSafeInteger(value.activatedAt) || value.activatedAt < week.cutoffAt || value.expiresAt !== competitionWeek(week.nextStartAt).cutoffAt || value.activatedAt >= value.expiresAt || !Number.isSafeInteger(value.spentCoins) || value.spentCoins < 0 || value.spentCoins > 20 || coins !== (value.status === "ACTIVE" ? 20 - value.spentCoins : 0) || !Array.isArray(value.beneficiaries) || value.beneficiaries.length < 1 || value.beneficiaries.length > 4 || new Set(value.beneficiaries).size !== value.beneficiaries.length || value.beneficiaries.some((id) => typeof id !== "string" || !id) || !Array.isArray(value.halfCarry) || value.halfCarry.length > 4 || new Set(value.halfCarry.map((c) => c.accountId)).size !== value.halfCarry.length || value.halfCarry.some((c) => !value.beneficiaries.includes(c.accountId) || ![0, 1].includes(c.half))) throw Error("Invalid reserved Merchant Charter");
   return value;
+}
+function sellerTaxExempt(ledger, account, now2) {
+  const right = holdData(ledger.publicHolds.get("competition:tax_free:" + account));
+  if (!right) return false;
+  const week = weekFromKey(right.week);
+  if (right.start !== week.cutoffAt || right.end !== competitionWeek(week.nextStartAt).cutoffAt) throw Error("Invalid Wealth Crown tax exemption");
+  return now2 >= right.start && now2 < right.end;
 }
 function planCharterRebate(ledger, seller, taxCoins, now2) {
   checkedCoins(taxCoins, "actual sale tax");
@@ -6238,15 +6316,15 @@ var EconomyEngine = class {
     if (this.stallCustodyGuard && this.stallCustodyGuard !== guard) throw Error("Stall custody guard already installed");
     this.stallCustodyGuard = guard;
   }
-  isStallCustodyReady(stallId) {
+  isStallCustodyReady(stallId, creating = false) {
     try {
-      return !this.stallCustodyGuard || this.stallCustodyGuard(stallId);
+      return !this.stallCustodyGuard || this.stallCustodyGuard(stallId, creating);
     } catch {
       return false;
     }
   }
-  stallCustodyBlocked(stallId) {
-    return this.isStallCustodyReady(stallId) ? null : fail("READ_ONLY_MODE", "Listing shelf originals must finish recall before this stall can change");
+  stallCustodyBlocked(stallId, creating = false) {
+    return this.isStallCustodyReady(stallId, creating) ? null : fail("READ_ONLY_MODE", "Listing shelf originals must finish recall before this stall can change");
   }
   catalogQualified;
   installCatalogQualification(check) {
@@ -6311,6 +6389,9 @@ var EconomyEngine = class {
   saleNoticeSnapshots = /* @__PURE__ */ new WeakMap();
   getConfig() {
     return this.storageManager.isCowEnabled() ? { ...this.config, storageBackend: "cow" } : this.config;
+  }
+  financialNow() {
+    return this.nativeDeathCaptureAt ?? this.financialClock();
   }
   getLedger() {
     return this.ledger;
@@ -6865,6 +6946,9 @@ var EconomyEngine = class {
       return fail("INVALID_AMOUNT", String(error));
     }
     return this.locker.withLocks(["global:crown-auction"], () => {
+      const previous = this.ledger.auctionCalendar;
+      if (previous && now2 >= crownAuctionWindow(previous.firstChicagoDate, 1).startEpochMs)
+        return fail("READ_ONLY_MODE", "The Crown Auction calendar is locked after day one starts");
       if (this.ledger.auctionCalendar?.calendarId === calendarId) return fail("INVALID_AMOUNT", "Calendar ID is already configured");
       if (Array.from(this.ledger.auctions.values()).some((a) => a.status === "OPEN")) return fail("READ_ONLY_MODE", "Settle existing auctions before changing the calendar");
       if (Array.from(this.ledger.auctions.values()).some((a) => a.calendarId === calendarId)) return fail("INVALID_AMOUNT", "Do not reuse an old calendar ID");
@@ -6948,7 +7032,7 @@ var EconomyEngine = class {
     return this.locker.withLocks(["global:crown-auction", ...affected.map((id) => `acc:${id}`)], () => {
       const auction = this.ledger.auctions.get(auctionId), bidder = this.ledger.accounts.get(accountId);
       if (!bidder) return fail("ACCOUNT_NOT_FOUND", "Visit a teller before bidding");
-      if (!bidder.bankCardActivated) return fail("READ_ONLY_MODE", "Activate your Bank Card before bidding");
+      if (!bidder.bankCardActivated) return fail("READ_ONLY_MODE", "Activate your Server Card before bidding");
       if (auction.status !== "OPEN" || now2 < auction.startEpochMs || now2 >= auction.endEpochMs) return fail("INVALID_AMOUNT", "Auction is closed");
       if (auction.revision !== expectedRevision) return fail("STALE_REVISION", "Auction changed; review the current high bid");
       if (requestSequence <= (bidder.lastAuctionBidSequence ?? 0)) return fail("STALE_REVISION", "Bid request was already consumed");
@@ -7315,15 +7399,45 @@ var EconomyEngine = class {
   /** Operator authorization belongs to the native caller. Real diamonds are consumed
    * once behind a durable intent; no personal balance is credited for the same backing. */
   depositRoyalDiamonds(actorAccountId, diamondCount, requestSequence, source) {
-    const blocked = this.checkReady(actorAccountId);
+    if (!Number.isSafeInteger(requestSequence) || requestSequence < 1) return fail("INVALID_AMOUNT", "A fresh deposit request sequence is required");
+    return this.recordRoyalDeposit(actorAccountId, diamondCount, requestSequence, source);
+  }
+  /** The registered chest has its own custody. The operator is recorded as the
+   * registration author; their personal inventory and replay cursor are unused. */
+  refillFromStaffChest(configuredBy, diamondCount, source) {
+    return this.recordRoyalDeposit(configuredBy, diamondCount, void 0, source);
+  }
+  checkStaffRefill(configuredBy, diamondCount, sourceId) {
+    const hold = this.ledger.publicHolds.get(STAFF_RESERVE_CONFIG);
+    if (!hold?.payload || hold.kind !== "SERVICE_STATE" || hold.status !== "HELD" || hold.coins !== 0)
+      return fail("INVALID_AMOUNT", "Active staff chest registration is missing");
+    try {
+      const envelope = JSON.parse(hold.payload), registration = envelope?.data;
+      if (envelope?.version !== 1 || registration?.version !== 1 || registration.configuredBy !== configuredBy || registration.sourceId !== sourceId)
+        return fail("STALE_REVISION", "Staff chest registration changed");
+      const free = this.ledger.publicHolds.get(TREASURY_HOLD_ID)?.coins ?? 0;
+      if (staffRefillPlan(free, diamondCount, true).diamonds !== diamondCount)
+        return fail("STALE_REVISION", "Treasury refill target changed");
+    } catch (error) {
+      return fail("CORRUPTED_DATA", String(error));
+    }
+    return null;
+  }
+  recordRoyalDeposit(actorAccountId, diamondCount, requestSequence, source) {
+    const automatic = requestSequence === void 0;
+    const blocked = this.checkReady(automatic ? void 0 : actorAccountId);
     if (blocked) return blocked;
-    if (!this.storageManager.isCowEnabled() || !Number.isSafeInteger(diamondCount) || diamondCount < 1 || !Number.isSafeInteger(diamondCount * 10) || !Number.isSafeInteger(requestSequence) || requestSequence < 1)
+    if (!this.storageManager.isCowEnabled() || !Number.isSafeInteger(diamondCount) || diamondCount < 1 || !Number.isSafeInteger(diamondCount * 10) || automatic && !source)
       return fail("INVALID_AMOUNT", "A positive whole diamond quantity and fresh request sequence are required");
-    if (source && (typeof source.sourceId !== "string" || !/^[-a-zA-Z0-9_:./]{1,200}$/.test(source.sourceId) || diamondCount > 500)) return fail("INVALID_AMOUNT", "Registered staff source requires a valid identity and at most500diamonds per operation");
+    if (source && (typeof source.sourceId !== "string" || !/^[-a-zA-Z0-9_:./]{1,200}$/.test(source.sourceId) || diamondCount > 500)) return fail("INVALID_AMOUNT", "Registered staff source requires a valid identity and at most 500 diamonds per operation");
     return this.locker.withLocks([`acc:${actorAccountId}`, "global:reserve", "global:royal-treasury", ...source ? [`royal-source:${source.sourceId}`] : []], () => {
+      if (automatic && source) {
+        const invalid = this.checkStaffRefill(actorAccountId, diamondCount, source.sourceId);
+        if (invalid) return invalid;
+      }
       const actor = this.ledger.accounts.get(actorAccountId);
       if (!actor) return fail("ACCOUNT_NOT_FOUND", "Operator bank account missing");
-      if (requestSequence <= (actor.lastRoyalDepositSequence ?? 0)) return fail("INVALID_AMOUNT", "Royal deposit request already consumed; inspect its audit receipt");
+      if (requestSequence !== void 0 && requestSequence <= (actor.lastRoyalDepositSequence ?? 0)) return fail("INVALID_AMOUNT", "Royal deposit request already consumed; inspect its audit receipt");
       const old = this.ledger.publicHolds.get(TREASURY_HOLD_ID), credit = diamondCount * 10;
       if (old && (old.kind !== "ROYAL_TREASURY" || old.status !== "HELD")) return fail("CORRUPTED_DATA", "Royal Treasury identity invalid");
       if (!Number.isSafeInteger((old?.coins ?? 0) + credit) || !Number.isSafeInteger((this.ledger.reserveDiamonds + diamondCount) * 10)) return fail("BALANCE_OVERFLOW", "Royal deposit exceeds numeric backing capacity");
@@ -7338,9 +7452,14 @@ var EconomyEngine = class {
         return fail("STORAGE_ERROR", `Diamond source could not be inspected: ${String(error)}`);
       }
       let intent;
-      actor.lastRoyalDepositSequence = requestSequence;
+      if (requestSequence !== void 0) actor.lastRoyalDepositSequence = requestSequence;
       try {
-        intent = this.createAndPersistIntent("ROYAL_DEPOSIT", actorAccountId, { diamondCount, requestSequence, ...source ? { sourceId: source.sourceId, sourceManifest: sourceSnapshot.manifest } : {} }, [actorAccountId]);
+        intent = this.createAndPersistIntent(
+          "ROYAL_DEPOSIT",
+          automatic ? "staff_reserve_monitor" : actorAccountId,
+          { diamondCount, ...automatic ? { configuredBy: actorAccountId } : { requestSequence }, ...source ? { sourceId: source.sourceId, sourceManifest: sourceSnapshot.manifest } : {} },
+          automatic ? [] : [actorAccountId]
+        );
       } catch (error) {
         return fail("STORAGE_ERROR", String(error));
       }
@@ -7444,7 +7563,7 @@ var EconomyEngine = class {
       acc.updatedAt = Date.now();
       this.ledger.reserveDiamonds -= diamondsToDispense;
       if (fee) {
-        routeCollectedFee(this.ledger, fee.feeCoins, intent.timestamp);
+        routeCollectedFee(this.ledger, fee.feeCoins, intent.timestamp, "withdrawal");
       }
       let dispenseSuccess = false;
       let dispenseError = void 0;
@@ -7543,7 +7662,7 @@ var EconomyEngine = class {
         account.coins -= 10;
         account.revision++;
         account.updatedAt = Date.now();
-        routeCollectedFee(this.ledger, 10, intent.timestamp);
+        routeCollectedFee(this.ledger, 10, intent.timestamp, "stallOpening");
       }
       const stallTier = options?.tier ?? 5;
       let columnId = options?.columnId;
@@ -7645,7 +7764,7 @@ var EconomyEngine = class {
       stall.tier = targetTier;
       stall.revision++;
       stall.updatedAt = Date.now();
-      routeCollectedFee(this.ledger, cost, intent.timestamp);
+      routeCollectedFee(this.ledger, cost, intent.timestamp, "stallUpgrade");
       const receipt = {
         opId: intent.opId,
         stallId,
@@ -7888,7 +8007,7 @@ var EconomyEngine = class {
         intent = this.createAndPersistIntent(
           "FORECLOSE_STALL",
           adminId,
-          { stallId, ownerAccountId, reason, foreclosedCount, quarantinedCount },
+          { stallId, ownerAccountId, shopName: stall.displayName, ownerName: this.ledger.accounts.get(ownerAccountId)?.displayName ?? ownerAccountId, reason, foreclosedCount, quarantinedCount },
           [ownerAccountId]
         );
       } catch (err) {
@@ -7946,7 +8065,7 @@ var EconomyEngine = class {
   listLot(sellerAccountId, stallId, item2, priceCoins, count, pack) {
     const custodyStall = stallId;
     if (custodyStall) {
-      const custody = this.stallCustodyBlocked(custodyStall);
+      const custody = this.stallCustodyBlocked(custodyStall, true);
       if (custody) return custody;
     }
     const blocked = this.checkReady(sellerAccountId);
@@ -8179,50 +8298,6 @@ var EconomyEngine = class {
       return fail("LOT_NOT_ACTIVE", String(error));
     }
   }
-  setQuantityOffers(sellerAccountId, lotId, offers, expectedRevision) {
-    const custodyStall = this.ledger.lots.get(lotId)?.stallId;
-    if (custodyStall) {
-      const custody = this.stallCustodyBlocked(custodyStall);
-      if (custody) return custody;
-    }
-    const blocked = this.checkReady(sellerAccountId);
-    if (blocked) return blocked;
-    if (this.catalogQualified?.() !== true) return fail("READ_ONLY_MODE", "Quantity checkout is awaiting qualification");
-    return this.locker.withLocks([`acc:${sellerAccountId}`, `lot:${lotId}`], () => {
-      const lot = this.ledger.lots.get(lotId), stall = lot && this.ledger.stalls.get(lot.stallId);
-      if (!lot || lot.sellerAccountId !== sellerAccountId) return fail("LOT_NOT_OWNED", "Choose one of your listings");
-      if (!stall || stall.status !== "ACTIVE" || (stall.tier ?? 5) !== 20) return fail("LOT_LIMIT_EXCEEDED", "Quantity offers require twenty listing slots");
-      if (lot.status !== "ACTIVE" || lot.revision !== expectedRevision) return fail("STALE_REVISION", "Listing changed");
-      let catalog;
-      try {
-        catalog = lot.catalog ?? this.catalogForLegacy(lot);
-      } catch (error) {
-        return fail("ESCROW_ERROR", String(error));
-      }
-      try {
-        validateQuantityOffers(lot.priceCoins, offers);
-      } catch (error) {
-        return fail("INVALID_PRICE", String(error));
-      }
-      let intent;
-      try {
-        intent = this.createAndPersistIntent("REPRICE", sellerAccountId, { lotId, offers }, [sellerAccountId]);
-      } catch (error) {
-        return fail("STORAGE_ERROR", String(error));
-      }
-      catalog.offers = JSON.parse(JSON.stringify(offers));
-      lot.catalog = catalog;
-      lot.revision++;
-      lot.updatedAt = Date.now();
-      intent.status = "COMMITTED";
-      try {
-        this.commit();
-      } catch (error) {
-        return fail("STORAGE_ERROR", String(error));
-      }
-      return ok(lot);
-    });
-  }
   repriceLot(sellerAccountId, lotId, newPriceCoins, expectedRevision) {
     const custodyStall = this.ledger.lots.get(lotId)?.stallId;
     if (custodyStall) {
@@ -8249,19 +8324,13 @@ var EconomyEngine = class {
       if (expectedRevision !== void 0 && lot.revision !== expectedRevision) {
         return fail("STALE_REVISION", `Stale revision: expected ${expectedRevision}, actual is ${lot.revision}`);
       }
-      if (lot.catalog) {
-        try {
-          validateQuantityOffers(newPriceCoins, lot.catalog.offers);
-        } catch (error) {
-          return fail("INVALID_PRICE", String(error));
-        }
-      }
       let intent;
       try {
         intent = this.createAndPersistIntent("REPRICE", sellerAccountId, { lotId, newPriceCoins }, [sellerAccountId]);
       } catch (err) {
         return fail("STORAGE_ERROR", `Failed to persist reprice intent: ${String(err)}`);
       }
+      if (lot.catalog) lot.catalog.offers = [];
       lot.priceCoins = newPriceCoins;
       lot.revision++;
       lot.updatedAt = Date.now();
@@ -8571,8 +8640,9 @@ var EconomyEngine = class {
     }
     const seller = this.ledger.accounts.get(sellerId);
     if (!seller) throw new Error("Sale seller missing");
-    const tax = calculateSalesTax(gross, seller.marketTaxRemainder ?? 0, this.ledger.monetary.lotteryPotCoins);
-    const completedAt = this.financialClock(), rebate = planCharterRebate(this.ledger, sellerId, tax.taxCoins, completedAt);
+    const completedAt = this.financialClock(), carry = seller.marketTaxRemainder ?? 0;
+    const tax = sellerTaxExempt(this.ledger, sellerId, completedAt) ? { taxCoins: 0, nextCarry: carry, netSellerCoins: gross } : calculateSalesTax(gross, carry, this.ledger.monetary.lotteryPotCoins);
+    const rebate = planCharterRebate(this.ledger, sellerId, tax.taxCoins, completedAt);
     if (checkedCoinSum([seller.coins, seller.pendingCoins, tax.netSellerCoins, rebate.coins], "seller headroom") > this.config.maxBalanceCoins) {
       throw new Error("Seller earnings exceed balance cap; sale entitlement remains held");
     }
@@ -8595,10 +8665,17 @@ var EconomyEngine = class {
       timestamp: completedAt,
       ...rebate.coins ? { charterRebateCoins: rebate.coins } : {}
     });
+    const lot = typeof details.lotId === "string" ? this.ledger.lots.get(details.lotId) : void 0;
+    if (lot) {
+      const restocked = typeof details.restockedCopies === "number" && details.restockedCopies > 0;
+      lot.deliveredRestockSales = checkedCoinSum([lot.deliveredRestockSales ?? 0, restocked ? 1 : 0], "delivered restock sales");
+      if (restocked || !lot.catalog && lot.lotId.startsWith("restock_")) next.hasSoldRestockedStock = true;
+      details.lotSaleRecorded = true;
+    }
     Object.assign(seller, next);
     this.ledger.publicHolds.delete(hold.holdId);
     this.ledger.monetary.publicHeldCoins -= gross;
-    routeCollectedFee(this.ledger, tax.taxCoins, operation.timestamp);
+    routeCollectedFee(this.ledger, tax.taxCoins, completedAt, "marketTax");
     applyCharterRebate(this.ledger, rebate);
     details.saleCompleted = true;
     details.saleReceipt = receipt;
@@ -8633,8 +8710,9 @@ var EconomyEngine = class {
       try {
         catalog = lot.catalog ? JSON.parse(JSON.stringify(lot.catalog)) : this.catalogForLegacy(lot);
         quote = quoteListing(lot, options?.copies ?? 1, catalog);
-        if (options?.expectedTotal !== void 0 && quote.priceCoins !== options.expectedTotal) return fail("STALE_PRICE", "Quantity offer changed; confirm the new total");
-        if ((catalog.kind === "PACK" || catalog.components.length > 1 || catalog.offers.length) && (stall.tier ?? 5) !== 20) return fail("LOT_LIMIT_EXCEEDED", "This listing no longer has its required entitlement");
+        if (options?.expectedTotal !== void 0 && quote.priceCoins !== options.expectedTotal) return fail("STALE_PRICE", "Listing total changed; confirm the base price");
+        if ((catalog.kind === "PACK" || catalog.components.length > 1) && (stall.tier ?? 5) !== 20) return fail("LOT_LIMIT_EXCEEDED", "This listing no longer has its required entitlement");
+        catalog.offers = [];
         const selected = { ...catalog, stock: quote.stock };
         recovery = this.prepareCatalogRecovery({ ...lot, catalog: selected }, buyerAccountId, "pending-operation", "PURCHASE_COMPONENTS");
         if (recovery.cargo.pieces.some((piece) => piece.phase !== "PENDING")) return fail("ESCROW_ERROR", "A complete exact component set is unavailable");
@@ -9289,7 +9367,7 @@ var EconomyEngine = class {
         return fail("QUARANTINE_ERROR", `Recovery entry '${recoveryId}' is not blocked (status: ${rec.status})`);
       }
       if (expectedSnapshot !== void 0 && JSON.stringify(rec) !== expectedSnapshot) return fail("STALE_REVISION", "Recovery evidence changed during review");
-      if (rec.cargo && (!reason || reason.trim().length < 16 || reason.trim().length > 512)) return fail("QUARANTINE_ERROR", "Document the original component investigation in16to512characters");
+      if (rec.cargo && (!reason || reason.trim().length < 16 || reason.trim().length > 512)) return fail("QUARANTINE_ERROR", "Document the original component investigation in 16 to 512 characters");
       if (action === "APPROVE" && rec.cargo) {
         try {
           for (const piece of rec.cargo.pieces) {

@@ -21,7 +21,7 @@ function fixture(){
 }
 async function scripted(run:()=>Promise<void>,action:(form:ActionFormData)=>Promise<any>,modal?:()=>Promise<any>,confirm?:()=>Promise<any>){
   const a=ActionFormData.prototype.show,m=ModalFormData.prototype.show,c=MessageFormData.prototype.show;
-  ActionFormData.prototype.show=action;ModalFormData.prototype.show=modal??(async()=>({canceled:true}));MessageFormData.prototype.show=confirm??(async()=>({canceled:false,selection:1}));
+  ActionFormData.prototype.show=action;ModalFormData.prototype.show=modal??(async()=>({canceled:true}));MessageFormData.prototype.show=confirm??(async()=>({canceled:false,selection:0}));
   try{await run();}finally{ActionFormData.prototype.show=a;ModalFormData.prototype.show=m;MessageFormData.prototype.show=c;}
 }
 test('Teams form creates the real authoritative team once after explicit confirmation',async()=>{
@@ -39,8 +39,8 @@ test('stale form responses cannot create a team or release a replacement session
 test('departure warning is shown before confirmation and a changed roster refuses the old leave request',async()=>{
   const f=fixture(),team=f.create();let shown=0,warning='';
   const original=MessageFormData.prototype.show;
-  await scripted(()=>openTeamsMenu(f.player as any,f.state,()=>true),async function(){return ++shown===1?{canceled:false,selection:this.buttons.findIndex(b=>b.text==='Leave team')}:{canceled:true};},undefined,async function(){
-    warning=(this as any).bodyText;f.join(team);return {canceled:false,selection:1};
+  await scripted(()=>openTeamsMenu(f.player as any,f.state,()=>true),async function(){return ++shown===1?{canceled:false,selection:this.buttons.findIndex(b=>b.text==='Disband team')}:{canceled:true};},undefined,async function(){
+    warning=(this as any).bodyText;f.join(team);return {canceled:false,selection:0};
   });
   assert.match(warning,/24.hour/);assert.equal(f.teams.member('a').teamId,team);assert.equal(f.teams.team(team)!.members.length,2);
   assert.ok(f.player.messagesSent.some(m=>m.includes('roster changed')));assert.equal(MessageFormData.prototype.show,original);
@@ -75,14 +75,26 @@ test('operator cache reassignment is discoverable, limited to winning snapshot m
  f.gateway.transact({issuer:'op_cache_fixture',sequence:1,body:{},now},draft=>{queueHuntingCache(draft,{weekKey:'2026-11-01',teamId:'team_1',teamName:'Alpha',leader:'b',members:['a','b'],createdAt:now});return {};});
  let shown=0,inputs=0,confirmation='';
  await scripted(()=>openTeamsMenu(f.player as any,f.state,()=>true),async function(){
-  shown++;if(shown===1)return {canceled:false,selection:this.buttons.findIndex(b=>b.text==='Operator: reassign saved cache')};if(shown===2||shown===3)return {canceled:false,selection:0};return {canceled:true};
- },async()=>({canceled:false,formValues:[++inputs===1?'B':'Original snapshot leader unavailable']}),async function(){confirmation=(this as any).bodyText;return {canceled:false,selection:1};});
+  shown++;if(shown===1)return {canceled:false,selection:this.buttons.findIndex(b=>b.text==='Reassign saved cache')};if(shown===2||shown===3)return {canceled:false,selection:0};return {canceled:true};
+ },async()=>({canceled:false,formValues:[++inputs===1?'B':'Original snapshot leader unavailable']}),async function(){confirmation=(this as any).bodyText;return {canceled:false,selection:0};});
  const record=caches.record(id);assert.equal(record.recipient,'a');assert.equal(record.assignment!.operator,'a');assert.equal(record.assignment!.reason,'Original snapshot leader unavailable');assert.match(confirmation,/Current: B/);assert.match(confirmation,/New: A/);
 });
 test('operator permission lost during the confirmation cannot reassign a saved cache',async()=>{
  const f=fixture(),now=Date.now(),caches=new WeeklyHuntingCaches(f.gateway),id='competition:cache:2026-11-01:team_1';f.player.playerPermissionLevel=PlayerPermissionLevel.Operator;
  f.gateway.transact({issuer:'op_cache_fixture',sequence:1,body:{},now},draft=>{queueHuntingCache(draft,{weekKey:'2026-11-01',teamId:'team_1',teamName:'Alpha',leader:'b',members:['a','b'],createdAt:now});return {};});
- let shown=0,inputs=0;await scripted(()=>openTeamsMenu(f.player as any,f.state,()=>true),async function(){shown++;return shown===1?{canceled:false,selection:this.buttons.findIndex(b=>b.text==='Operator: reassign saved cache')}:shown<=3?{canceled:false,selection:0}:{canceled:true};},
-  async()=>({canceled:false,formValues:[++inputs===1?'B':'Unavailable leader']}),async()=>{f.player.playerPermissionLevel=PlayerPermissionLevel.Member;return {canceled:false,selection:1};});
+ let shown=0,inputs=0;await scripted(()=>openTeamsMenu(f.player as any,f.state,()=>true),async function(){shown++;return shown===1?{canceled:false,selection:this.buttons.findIndex(b=>b.text==='Reassign saved cache')}:shown<=3?{canceled:false,selection:0}:{canceled:true};},
+  async()=>({canceled:false,formValues:[++inputs===1?'B':'Unavailable leader']}),async()=>{f.player.playerPermissionLevel=PlayerPermissionLevel.Member;return {canceled:false,selection:0};});
  assert.equal(caches.record(id).recipient,'b');assert.equal(caches.record(id).assignment,undefined);
+});
+
+test('an officer invites an offline registered player from the picker by account, even after the player list changes',async()=>{
+ const f=fixture(),team=f.create();f.state.online.delete(f.b.id);
+ const select=(form:ActionFormData,label:string)=>({canceled:false,selection:form.buttons.findIndex(b=>b.text.split('\n')[0]===label)});
+ let step=0,detail='';
+ await scripted(()=>openTeamsMenu(f.player as any,f.state,()=>true),async function(){
+   if(++step===1)return select(this,'Invite player');
+   if(step===2){detail=this.buttons.find(b=>b.text.startsWith('B\n'))!.text;return select(this,'B');}
+   return {canceled:true};
+ },undefined,async()=>{f.state.online.clear();return {canceled:false,selection:0};});
+ assert.match(detail,/Offline/);assert.deepEqual(f.teams.invitations('b',Date.now()),[team]);assert.deepEqual(f.teams.invitations('outsider',Date.now()),[]);
 });

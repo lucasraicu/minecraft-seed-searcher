@@ -91,7 +91,7 @@ describe('Real bank-backed Daily and weekly Mega lifecycle',()=>{
 it('approved Daily ticket payments fill the100coin prize cap then replenish Treasury without burning',()=>{
  const f=fixture(),now=time(26);f.service.tick(now);
  f.gateway.transact({issuer:'test_fee_funding',sequence:1,body:{coins:98},now},draft=>{
-  draft.debit('treasurer',98);draft.routeFee(98,now);return {funded:98};
+  draft.debit('treasurer',98);draft.routeFee(98,'marketTax',now);return {funded:98};
  });
  const treasury=f.engine.getLedger().publicHolds.get(ROYAL_FREE_HOLD)!.coins,burned=f.engine.getLedger().monetary.ticketBurnCoins;
  f.service.buyDaily('a',2,1,now);

@@ -64,3 +64,14 @@ test('wrong potion strength, duration or delivery metadata is refused instead of
   const potion=f.container.getItem(10)!;(potion as any)._comps.get('potion').potionEffectType.durationTicks=9600;f.container.setItem(10,potion);
   assert.equal(observeNativeHuntingCache(f.player,record,()=>true),undefined);
 });
+
+test('a signed Hunting Cache uses one free slot, survives readback, and contains no loose prize stacks',()=>{
+ const f=fixture(),week='2026-11-08',id='competition:cache:'+week+':team_1';
+ f.gateway.transact({issuer:'token_recipe_fixture',sequence:1,body:{},now:T},draft=>{queueHuntingCache(draft,{format:'TEAM_CHEST',weekKey:week,teamId:'team_1',teamName:'Alpha',leader:'leader',members:['leader'],createdAt:T});return {};});
+ for(let i=0;i<35;i++)f.container.setItem(i,new ItemStack('minecraft:stone',1));
+ const record=f.service.record(id),plan=prepareNativeHuntingCache(f.player,record,()=>true,true);
+ assert.equal(plan.hasCapacity,true);assert.equal(plan.deliver(),'DELIVERED');
+ const token=f.container.getItem(35)!;assert.equal(token.typeId,'economy:hunting_cache');assert.equal(token.amount,1);assert.equal(token.maxAmount,1);assert.equal(token.getDynamicProperty('economy:cache_id'),id);
+ assert.equal(observeNativeHuntingCache(f.player,{...record,status:'HELD',deliveryManifest:plan.manifest},()=>true),plan.manifest);
+ assert.equal(prepareNativeHuntingCache(f.player,record,()=>true,true).hasCapacity,false);
+});

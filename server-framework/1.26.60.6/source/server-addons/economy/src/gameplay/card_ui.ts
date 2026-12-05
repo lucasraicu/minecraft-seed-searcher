@@ -1,10 +1,13 @@
+import {communityLinks,openCommunityLink,type CommunityLink} from './community_links.js';
 /**
- * Central Bank & Player Economy — Portable Bank Card Interface
+ * Central Bank & Player Economy — Portable Server Card Interface
  * Provides balance/listing inspection and authenticated, confirmed coin transfers
  * within the configured 2048x2048 Overworld bounds.
  */
 
-import { ActionFormData } from "@minecraft/server-ui";
+import {openReadyToCollect} from './ready_to_collect.js';
+import {showMenu} from './ui/menu.js';
+import {handleFinancialCommand} from './financial_gameplay.js';
 import type { Player } from "@minecraft/server";
 import type { EconomyPlatform, LotRecord } from "./types.js";
 import { SessionManager } from "./validation.js";
@@ -24,24 +27,28 @@ export async function openCardUI(
   // Strict geographical range check (2048x2048 Overworld centered on CX/CZ)
   if (!platform.bank.cardAllowed(player)) {
     player.sendMessage(
-      "§c[Bank Card] Signal unreachable. Bank Cards function exclusively within the certified 2048x2048 Overworld territory."
+      "§c[Server Card] Signal unreachable. Server Cards function exclusively within the certified 2048x2048 Overworld territory."
     );
     return;
   }
 
-  const sessionPlayerId = player.id;
+
   if (!SessionManager.acquire(player, "bank_card")) {
-    player.sendMessage("§e[Bank Card] You already have an open menu.");
+    player.sendMessage("§e[Server Card] You already have an open menu.");
     return;
   }
 
+  const token=SessionManager.token(player);
+  let community:CommunityLink|undefined;
+  let showCollections=false;
   let showRankings = false;
   let showTransfer = false;
+  let showOwnProfile = false;
   try {
     const accountId = platform.account(player);
     showCapturedSaleNotice(player, platform);
     const balRes = platform.engine.getBalance(accountId);
-    if (!balRes.ok) { player.sendMessage(`§c[Bank Card] Balance unavailable: ${balRes.error.message}`); return; }
+    if (!balRes.ok) { player.sendMessage(`§c[Server Card] Balance unavailable: ${balRes.error.message}`); return; }
     const coins = balRes.value.coins;
     const developmentServices = platform.engine.getConfig().storageBackend === 'cow';
     const diamonds = Math.floor(coins / (developmentServices ? 11 : 10));
@@ -75,27 +82,32 @@ export async function openCardUI(
 
     bodyText += developmentServices
       ? `\n§7Deposits, withdrawals and earnings collection require a teller.\n§7Transfers require your activated card within the bank territory.`
-      : `\n§7Note: Bank Cards are strictly read-only.\n§7Financial transactions and market operations require visiting the Central Bank.`;
+      : `\n§7Note: Server Cards are strictly read-only.\n§7Financial transactions and market operations require visiting the Central Bank.`;
 
-    const form = new ActionFormData()
-      .title("Central Bank Card")
-      .body(bodyText)
-      .button("§6Wealth Rankings", "textures/items/gold_ingot")
-      .button("Close", "textures/ui/cancel");
-    if (developmentServices) form.button("§bTransfer Coins", "textures/items/gold_nugget");
-
-    const response = await form.show(player);
-    showRankings = !response.canceled && response.selection === 0;
-    showTransfer = developmentServices && !response.canceled && response.selection === 2;
+    const response=await showMenu(player,{area:'Server Card',body:[bodyText],exit:'close',buttons:[
+      {id:'wealth',label:'Wealth Rankings',icon:'textures/items/gold_ingot'},
+      {id:'profile',label:'My profile',icon:'textures/items/book_normal'},
+      ...(developmentServices?[{id:'transfer',label:'Transfer Coins',icon:'textures/items/gold_nugget'}]:[]),
+      {id:'collect',label:'Ready to collect',icon:'textures/blocks/chest_front'},...communityLinks
+    ]});
+    if(!player.isValid||!SessionManager.isCurrent(player,token)||platform.account(player)!==accountId)return;
+    if(response.kind==='selected')community=communityLinks.find(link=>link.id===response.id)?.id;
+    showCollections=response.kind==='selected'&&response.id==='collect';
+    showRankings=response.kind==='selected'&&response.id==='wealth';
+    showOwnProfile=response.kind==='selected'&&response.id==='profile';
+    showTransfer=developmentServices&&response.kind==='selected'&&response.id==='transfer';
     if (showTransfer) {
       // Reuse the card's active session; a second input cannot open another transfer.
       await handleTransferFlow(player, platform, 'card');
     }
   } finally {
-    SessionManager.release(sessionPlayerId);
+    if(SessionManager.isCurrent(player,token))SessionManager.release(player);
   }
 
   // Hand off only after releasing the card's form session.
+  if(community&&player.isValid&&platform.bank.cardAllowed(player))await openCommunityLink(player,community);
+  if(showCollections&&player.isValid&&platform.bank.cardAllowed(player))await openReadyToCollect(player,platform);
+  if(showOwnProfile&&player.isValid&&platform.bank.cardAllowed(player))await handleFinancialCommand(player,'!profile');
   if (showRankings && player.isValid && platform.bank.cardAllowed(player)) {
     await openTerminalLeaderboard(player, platform);
   }

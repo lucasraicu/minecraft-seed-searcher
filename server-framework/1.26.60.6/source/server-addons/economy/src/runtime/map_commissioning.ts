@@ -27,7 +27,7 @@ export function initializeMapCommission(player:Player,rotation:MapCommissionReco
  save({version:1,zoneSignature:signature(),rotation,revision:(previous?.revision??0)+1,townFinalReported,...(townFinalReported?{townFinalAt:previous?.townFinalAt??Date.now()}:{}),reports:previous?.reports??[]});
 }
 export function mapFramePoint(record:MapCommissionRecord,row:number,column:number):CivicPoint{
- const frame=CIVIC_CATALOG.map.frames.find(frame=>frame.row===row&&frame.column===column);if(!frame)throw Error('Choose a map row and column from1to8');
+ const frame=CIVIC_CATALOG.map.frames.find(frame=>frame.row===row&&frame.column===column);if(!frame)throw Error('Choose a map row and column from 1 to 8');
  return civicTransform(frame,zone().min,record.rotation,CIVIC_CATALOG.map.dimensions[0],CIVIC_CATALOG.map.dimensions[2]);
 }
 export function recordMapObservation(player:Player,expectedRevision:number,report:Omit<MapCellReport,'operator'|'at'>):void{

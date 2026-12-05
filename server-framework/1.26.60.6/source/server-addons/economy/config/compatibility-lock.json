@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "target": {
-    "bedrock": "26.52",
-    "bds": "1.26.52.3",
+    "bedrock": "26.60",
+    "bds": "1.26.60.6",
     "beta_apis": "explicitly approved",
     "economy_script_api": {
-      "server": "2.11.0-beta",
-      "server_ui": "2.3.0-beta"
+      "server": "2.12.0-beta",
+      "server_ui": "2.4.0-beta"
     }
   },
   "source": "Observed original user archives; metadata only, no runtime compatibility claim",

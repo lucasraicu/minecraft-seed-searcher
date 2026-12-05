@@ -30,7 +30,7 @@ def profile():
             if max(xs)-min(xs)+1!=len(xs):
                 raise ValueError('Floor row contains an unreviewed gap')
             rows.append([z,min(xs),max(xs)])
-    points=[('entry',35,3,20),('team_a_0',19,3,14),('team_a_1',23,3,14),('team_b_0',19,3,28),('team_b_1',23,3,28)]
+    points=[('entry',35,3,20),('attendant',35,3,22),('team_a_0',19,3,14),('team_a_1',23,3,14),('team_b_0',19,3,28),('team_b_1',23,3,28)]
     standing=[]
     for role,x,y,z in points:
         support=block(x,y-1,z)
@@ -53,4 +53,4 @@ if __name__=='__main__':
         OUTPUT.write_text(expected)
     if args.receipt:
         args.receipt.write_text(json.dumps(value,indent=2)+'\n')
-    print('Arena source geometry verified:27floor rows,5supported clear standing positions; no live-world qualification implied.')
+    print('Arena source geometry verified:27 floor rows, 6 supported clear standing positions; no live-world qualification implied.')

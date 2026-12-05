@@ -22,8 +22,8 @@ test('item icons show the real texture and never a misleading generic fallback',
  assert.equal(itemIcon('minecraft:zombie_spawn_egg'),'textures/items/spawn_eggs/spawn_egg_zombie');
  assert.equal(itemIcon('minecraft:bow'),'textures/items/bow_standby');
  assert.equal(itemIcon('economy:bank_card'),'textures/items/bank_card');
- assert.equal(itemIcon('minecraft:unknown_variant'),undefined,'unknown ids get no icon, not a brown book');
- assert.equal(itemIcon('othermod:widget'),undefined);
+ assert.equal(itemIcon('minecraft:unknown_variant'),'textures/items/paper','unknown ids use the generic item label');
+ assert.equal(itemIcon('othermod:widget'),'textures/items/paper');
 });
 import {CROWN_LOTS} from '../../src/core/auction_calendar.js';
 test('every Crown Auction lot item has a real icon',()=>{

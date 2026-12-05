@@ -1,0 +1,24 @@
+{
+  "result": "RESULT_map_surveyor_coverage_lraicu_169.json",
+  "resultSha256": "2d93a68731f2ca1a70ccd06b68455b04ac3b4638978441de7802cb794ce62587",
+  "originalMapId": "-8589934590",
+  "craftedMapId": "-8589934589",
+  "craftedScale": 1,
+  "craftedCenter": [
+    576,
+    576
+  ],
+  "opaquePixels": 16384,
+  "seedWorld": true,
+  "surveySeconds": 41.434,
+  "surveyor": {
+    "samples": 41,
+    "minY": 71,
+    "maxY": 300
+  },
+  "monsters": {
+    "monstersBefore": 5,
+    "monstersDuringMax": 5,
+    "monstersAfter": 0
+  }
+}

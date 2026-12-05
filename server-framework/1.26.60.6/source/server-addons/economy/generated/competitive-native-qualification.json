@@ -3,61 +3,65 @@
   "engine": "1.26.60.6",
   "clientQualified": false,
   "features": {
+    "teamLand": {
+      "qualified": true,
+      "reason": "Exact-source integrated native capture and stopped restore passed. Client acceptance remains separate.",
+      "result": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_stall_restore_lraicu_117.json",
+      "resultSha256": "88960da8a80d439635dfd990219118296464d82f99913ca64978d3b8fa9055d3",
+      "captureResult": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_stall_capture_lraicu_116.json",
+      "captureSha256": "8c2c7d8536b7dd3f2c3430f947bdfa7cf9f9fd825f3c259a31a734705e206882"
+    },
+    "selfServe": {
+      "qualified": true,
+      "reason": "Exact-source integrated native capture and stopped restore passed. Client acceptance remains separate.",
+      "result": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_stall_restore_lraicu_117.json",
+      "resultSha256": "88960da8a80d439635dfd990219118296464d82f99913ca64978d3b8fa9055d3",
+      "captureResult": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_stall_capture_lraicu_116.json",
+      "captureSha256": "8c2c7d8536b7dd3f2c3430f947bdfa7cf9f9fd825f3c259a31a734705e206882"
+    },
     "arenaHeight": {
       "qualified": true,
       "reason": "Exact-source integrated native capture and stopped restore passed. Client acceptance remains separate.",
-      "result": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_height_restore_lraicu_81.json",
-      "resultSha256": "ea833aa7f8a2354bbc203aa63ae731d491cfd7e5782611cdbfef83085f98a34c",
-      "captureResult": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_height_capture_lraicu_80.json",
-      "captureSha256": "0680cb65738c65ea4603c0e41bd73374ad7fd05cb39eba91ec2fa84a9a186a84"
+      "result": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_height_restore_lraicu_108.json",
+      "resultSha256": "0551bf8b5b18d2df7d9cda712e7727f7b0658ef55e716ec4497a43a27f408aac",
+      "captureResult": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_height_capture_lraicu_107.json",
+      "captureSha256": "7b505c40c7ef5b1b0836e208857167617d6c942f53a4cb6f62a2569b285e264e"
     },
     "shelf": {
       "qualified": true,
       "reason": "Exact-source integrated native capture and stopped restore passed. Client acceptance remains separate.",
-      "result": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_shelf_restore_lraicu_63.json",
-      "resultSha256": "9335110a838db9dc5bbd56866539ee30c57cd48f1320aafcbeebbc2dd5702064",
-      "captureResult": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_shelf_capture_lraicu_62.json",
-      "captureSha256": "2254f5d473479bb174e8b93c47a6cc818b6c21278a6790a9d5a31aebf1370c2d"
+      "result": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_shelf_restore_lraicu_93.json",
+      "resultSha256": "60c42527a8f3a6659b1868e3fcf4e9e2aeb16e1e1482c61439bd5e2247e89119",
+      "captureResult": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_shelf_capture_lraicu_92.json",
+      "captureSha256": "4b7b24d0f8335d5e2bc8ea27ee98b2af0bbbbe6ba21609246f138281dd927a3c"
     },
     "catalog": {
-      "qualified": true,
-      "reason": "Exact-source integrated native capture and stopped restore passed. Client acceptance remains separate.",
-      "result": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_market_restore_lraicu_61.json",
-      "resultSha256": "266e43240871894280185f257e19001f6d2834864398b4cc47739fa95327111c",
-      "captureResult": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_market_capture_lraicu_60.json",
-      "captureSha256": "f21e1706aeb493b9dd29c650f2fd3759ab347160ac09a0a8cfba5ccd12463a13"
+      "qualified": false,
+      "reason": "Current-source integrated native capture and stopped-restore proof is missing or stale."
     },
     "cache": {
-      "qualified": true,
-      "reason": "Exact-source integrated native capture and stopped restore passed. Client acceptance remains separate.",
-      "result": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_market_restore_lraicu_61.json",
-      "resultSha256": "266e43240871894280185f257e19001f6d2834864398b4cc47739fa95327111c",
-      "captureResult": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_market_capture_lraicu_60.json",
-      "captureSha256": "f21e1706aeb493b9dd29c650f2fd3759ab347160ac09a0a8cfba5ccd12463a13"
+      "qualified": false,
+      "reason": "Current-source integrated native capture and stopped-restore proof is missing or stale."
     },
     "staffReserve": {
-      "qualified": true,
-      "reason": "Exact-source integrated native capture and stopped restore passed. Client acceptance remains separate.",
-      "result": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_market_restore_lraicu_61.json",
-      "resultSha256": "266e43240871894280185f257e19001f6d2834864398b4cc47739fa95327111c",
-      "captureResult": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_market_capture_lraicu_60.json",
-      "captureSha256": "f21e1706aeb493b9dd29c650f2fd3759ab347160ac09a0a8cfba5ccd12463a13"
+      "qualified": false,
+      "reason": "Current-source integrated native capture and stopped-restore proof is missing or stale."
     },
     "practice": {
       "qualified": true,
       "reason": "Exact-source integrated native capture and stopped restore passed. Client acceptance remains separate.",
-      "result": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_arena_restore_lraicu_76.json",
-      "resultSha256": "134c1be578da4ab2b83342cb3ab82ed5cdebe26d645b71be6664db67f536b022",
-      "captureResult": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_arena_ffa_capture_lraicu_75.json",
-      "captureSha256": "ed25928e651d9ea7b0ca7310e39be0edbce161417dcd9462b42bd9177ff920fc"
+      "result": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_arena_restore_lraicu_103.json",
+      "resultSha256": "fbe21d8a826491f596e0524f5462feec7066f2f21ed630023fa8f3101bddf491",
+      "captureResult": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_arena_ffa_capture_lraicu_102.json",
+      "captureSha256": "29a7d5a56505dcc9ab2f54f7f028f95fa9fa3edba6f1b64bbefab84b4c196317"
     },
     "policy": {
       "qualified": true,
       "reason": "Exact-source integrated native capture and stopped restore passed. Client acceptance remains separate.",
-      "result": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_policy_restore_lraicu_65.json",
-      "resultSha256": "aa3bb279e0e323ba4a29a79c7493d3a951b4561add8416f2a3de21c7e6c6764c",
-      "captureResult": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_policy_capture_lraicu_64.json",
-      "captureSha256": "4bcf49eb06a1e6d209a6829f8f5bf3adef0109b888e12206f1f08682947d1f47"
+      "result": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_policy_restore_lraicu_97.json",
+      "resultSha256": "9fa64656a19c89b68b1793342cb0baec9c39a44c31789546de664975c66257fd",
+      "captureResult": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_policy_capture_lraicu_96.json",
+      "captureSha256": "784ac82a876bc3656afd882ed3321f33a378dc1926c1fadce18812a70c7854e0"
     }
   }
 }

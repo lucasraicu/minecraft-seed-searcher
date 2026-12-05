@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { system, PlayerPermissionLevel } from "@minecraft/server";
-import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
+import { system, PlayerPermissionLevel, world } from "@minecraft/server";
+import { ActionFormData, MessageFormData, ModalFormData } from "@minecraft/server-ui";
 import { openAdminMenu,issueAdminReopenTool } from "../../src/gameplay/admin_ui.js";
 import { SessionManager } from "../../src/gameplay/validation.js";
 import { createMockPlatform, MockPlayer } from "./mock_minecraft.js";
@@ -26,7 +26,7 @@ async function scenario(mode: string) {
     if (mode !== "recover" || calls === 1) {
       return { canceled: true, cancelationReason: "UserBusy" } as any;
     }
-    return { canceled: false, selection: 11 } as any; // Close
+    return { canceled: false, selection: 12 } as any; // Close
   };
   ModalFormData.prototype.show = async () => {
     mutationForms++;
@@ -156,7 +156,7 @@ test('diagnostics Back returns through a fresh admin session without recursive a
  const {MessageFormData}=await import('@minecraft/server-ui');
  const message=MessageFormData.prototype.show;
  let shown=0;
- ActionFormData.prototype.show=async()=>({canceled:false,selection:shown++===0?0:11} as any);
+ ActionFormData.prototype.show=async function(){return {canceled:false,selection:shown++===0?0:(this as any).buttons.findIndex((b:any)=>b.text==="Close")} as any;};
  MessageFormData.prototype.show=async()=>({canceled:false,selection:0} as any);
  try{await openAdminMenu(player as any,platform);assert.equal(shown,2);assert.equal(SessionManager.isBusy(player as any),false);assert(!player.messagesSent.some(m=>m.includes('already have')));}
  finally{ActionFormData.prototype.show=action;MessageFormData.prototype.show=message;}
@@ -196,4 +196,50 @@ test('maintenance rejects misspellings without writing and accepts both explicit
  const run=(arg:string)=>handleAdminCliCommand('admin','maintenance',arg,undefined,undefined,platform as any,{sendMessage:()=>{}} as any);
  run('ENABLE');assert.match(run('enabled').message!,/Usage/);assert.deepEqual(changes,[true]);
  run('disable');assert.deepEqual(changes,[true,false]);
+});
+
+test('operator Crown start confirms the Chicago date and rechecks role before saving', async () => {
+  for (const revoked of [false,true]) {
+    const {platform}=createMockPlatform(), player=new MockPlayer('crown-start','Operator',true);
+    const originals=[ActionFormData.prototype.show,ModalFormData.prototype.show,MessageFormData.prototype.show];
+    const saved:string[]=[];
+    platform.engine.configureCrownCalendar=(_owner,_id,date)=>{saved.push(date);return {ok:true,value:undefined};};
+    let seen=0;
+    ActionFormData.prototype.show=async function(){
+      const text=['Start Crown Auction','Choose first day','Close'][seen++];
+      const selection=(this as any).buttons.findIndex((b:any)=>b.text===text);
+      return {canceled:selection<0,selection} as any;
+    };
+    ModalFormData.prototype.show=async()=>({canceled:false,formValues:['2099-02-14']} as any);
+    MessageFormData.prototype.show=async function(){
+      assert.match((this as any).bodyText,/2099-02-14/);
+      if(revoked)player.playerPermissionLevel=PlayerPermissionLevel.Member;
+      return {canceled:false,selection:0} as any;
+    };
+    try {await openAdminMenu(player as any,platform);assert.deepEqual(saved,revoked?[]:['2099-02-14']);}
+    finally {[ActionFormData.prototype.show,ModalFormData.prototype.show,MessageFormData.prototype.show]=originals;}
+  }
+});
+
+test('operator home shows the Grave repair command only while inventory retention is off', async () => {
+  const {platform}=createMockPlatform();
+  const player=new MockPlayer('retention-op','Operator',true);
+  const show=ActionFormData.prototype.show;
+  const prior=world.gameRules.keepInventory;
+  try {
+    for (const enabled of [false,true]) {
+      world.gameRules.keepInventory=enabled;
+      let shown=false;
+      ActionFormData.prototype.show=async function(){
+        shown=true;
+        assert.equal((this as any).bodyText.includes('/gamerule keepinventory true'), !enabled);
+        return {canceled:true} as any;
+      };
+      await openAdminMenu(player as any,platform);
+      assert.equal(shown,true);
+    }
+  } finally {
+    world.gameRules.keepInventory=prior;
+    ActionFormData.prototype.show=show;
+  }
 });

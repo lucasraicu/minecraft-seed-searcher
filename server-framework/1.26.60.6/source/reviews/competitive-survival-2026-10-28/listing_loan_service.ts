@@ -9,6 +9,7 @@ import {BANK_LAYOUT} from '../../server-addons/economy/src/runtime/layout.js';
 import {storefrontBindings,storefrontSlots} from '../../server-addons/economy/src/runtime/storefronts.js';
 import {displaySampleIdentity} from '../../server-addons/economy/src/runtime/display_sample_identity.js';
 import {assert,wait} from './native_support.js';
+import {captureListingAppend,verifyListingAppend} from './listing_append_witness.js';
 const KEY='qualification:listing_stock_loan';
 function fixture(platform:EconomyPlatform,player:Player){
  const bank=platform.bank.getState()!,account=platform.account(player),column=platform.services!.column(account)!,binding=storefrontBindings(bank).find(row=>row.stallId===column.stallId)!,slot=storefrontSlots(bank).find(row=>row.slotId===binding.slotId)!;
@@ -35,7 +36,11 @@ export async function qualifyListingLoans(platform:EconomyPlatform,owner:Player,
   const lot=platform.engine.getLedger().lots.get(listed.value.lotId)!,keys=lot.catalog!.stock[0].escrowSlotKeys,shelf=platform.shelfDisplays!,coordinator=platform.listingShelves!,nativeEscrow=()=>fixture(platform,owner).escrow;
   const template=catalog(()=>platform.restock!.create(seller,lot.lotId,platform.restock!.gateway.nextSequence(`restock_create:${seller}`),Date.now()));
   for(const [slot,item] of [[32,shield.clone()],[33,new ItemStack('minecraft:diamond',16)]] as const){inventory.setItem(slot,item);catalog(()=>{const actual=platform.inventory.selectStack(seller,slot);platform.restock!.addBuffer(seller,template.id,actual,item.amount,platform.restock!.gateway.nextSequence(`restock_buffer:${seller}`),Date.now(),true);});}
-  receipt.loanStage='borrow-mixed-originals';await shelf.showListingStock(sellerColumn.stallId,keys);assert(nativeEscrow().stockLoans(sellerColumn.stallId).length===2,'Native complete pack did not retain two source loans');
+  receipt.loanStage='borrow-mixed-originals';await shelf.showListingStock(sellerColumn.stallId,[keys[0]]);
+  receipt.appendTickFrames=await captureListingAppend(dimension,sellerSlot.shelf,state.origin,
+   ()=>shelf.showListingStock(sellerColumn.stallId,keys),()=>shelf.snapshot(sellerColumn.stallId).samples.map(sample=>sample.identity));
+  receipt.checks.nativePrivateAppendCapture=true;
+  assert(nativeEscrow().stockLoans(sellerColumn.stallId).length===2,'Native complete pack did not retain two source loans');
   const before=platform.engine.getAccount(customer)!.coins;assert(!catalog(()=>platform.engine.buyLot(customer,lot.lotId)).ok&&platform.engine.getAccount(customer)!.coins===before,'Direct native sale bypassed the shelf recall fence');
   const bought=await coordinator.withStockReady(sellerColumn.stallId,()=>{},()=>catalog(()=>platform.engine.buyLot(customer,lot.lotId,{expectedRevision:lot.revision,expectedTotal:20,copies:1})));assert(bought.ok,'Native last displayed purchase failed '+JSON.stringify(bought));if(!bought.ok)return;await collect(platform,customer,bought.value.recoveryId!);
   assert(Array.from({length:target.size},(_,slot)=>target.getItem(slot)).filter(item=>item&&displaySampleIdentity(item)===identity).length===1,'Buyer did not receive exactly the displayed shield original');
@@ -61,6 +66,8 @@ export async function qualifyListingLoans(platform:EconomyPlatform,owner:Player,
 export async function verifyStoppedListingLoan(platform:EconomyPlatform,receipt:any):Promise<void>{
  const raw=world.getDynamicProperty(KEY);assert(typeof raw==='string','Actual stopped loan checkpoint missing');const saved=JSON.parse(raw),shelf=platform.shelfDisplays!,state=platform.bank.getState()!,escrow=()=>new BankChestEscrow(new WorldStoragePort(),()=>state,BANK_LAYOUT.storagePairs);
  assert(shelf.snapshot(saved.stall).samples.length===1&&escrow().stockLoans(saved.stall).length===1,'Stopped actual display loan disappeared');platform.isNativeShelfDisplayQualified=()=>true;
+ receipt.appendTickCounts=await verifyListingAppend(world.getDimension(state.dimension));
+ receipt.checks.nativePrivateAppendStoppedContinuity=true;
  await shelf.recallListingStock(saved.stall);assert(escrow().stockLoans(saved.stall).length===0&&displaySampleIdentity(escrow().peek(saved.key)!)===saved.identity,'Stopped loan recall lost or changed its original');await shelf.recallListingStock(saved.stall);
  assert(displaySampleIdentity(escrow().peek(saved.key)!)===saved.identity&&platform.engine.getAccount(saved.owner)!.coins===saved.coins&&platform.engine.getDiagnostics().invariantHolds,'Repeated stopped loan recall duplicated stock or money');receipt.checks.nativeListingLoanStoppedRecovery=true;
 }

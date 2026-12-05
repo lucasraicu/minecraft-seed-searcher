@@ -44,7 +44,7 @@ for uid,item in packs.items():
   assert dep.get('version') not in ['2.11.0-beta','2.3.0-beta'],'Old beta dependency remains: '+uid
  rows.append({'uuid':uid,'category':item['category'],'version':item['manifest']['header']['version'],'dependencies':item['manifest'].get('dependencies',[]),'folder':str(folder.relative_to(BASE)),'hashes':{n:sha(data) for n,data in item['files'].items()}})
 assert len(rows)==19
-(BASE/'packages/SELECTED_PACKS.json').write_text(json.dumps({'target':'1.26.60.6','packs':rows},indent=2)+'\n')
+(BASE/'packages/SELECTED_PACKS.json').write_text(json.dumps({'target':'1.26.60.6','purpose':'Preserved 19-pack migration baseline','deviceCandidateManifest':'source/reviews/competitive-survival-2026-10-28/RELEASE_STACK.json','packs':rows},indent=2)+'\n')
 for name in ['Central_Bank_Economy.mcaddon','Central_Bank_Economy_BDS.zip','economy_bp.mcpack','economy_rp.mcpack']:
  shutil.copy2(ROOT/'server-addons/economy/dist'/name,BASE/'packages'/name)
 print('Staged19exactselectedpacks; old beta API references rejected')

@@ -182,6 +182,7 @@ class EventSignal {
 
 const worldProperties=new Map<string,unknown>();
 export const world = {
+  gameRules:{keepInventory:true},
   getDynamicProperty:(key:string)=>worldProperties.get(key),
   setDynamicProperty:(key:string,value:unknown)=>{if(value===undefined)worldProperties.delete(key);else worldProperties.set(key,value);},
   getDynamicPropertyIds:()=>[...worldProperties.keys()],
@@ -194,6 +195,7 @@ export const world = {
     chatSend: new EventSignal(),
   },
   afterEvents: {
+    gameRuleChange: new EventSignal(),
     playerSpawn: new EventSignal(),
     playerInventoryItemChange: new EventSignal(),
     playerInventoryItemChange: new EventSignal(),
@@ -212,7 +214,7 @@ export const system = {
   },
   run: (fn: Function) => { fn(); },
   runInterval: (fn: Function, ticks: number) => 0,
-  runTimeout: (fn: Function, ticks: number) => 0,
+  runTimeout: (fn: Function, ticks: number) => { if(ticks === 1) queueMicrotask(() => fn()); return 0; },
   clearRun: (_id:number) => {},
   sendScriptEvent: (id: string, message: string) => {},
 };

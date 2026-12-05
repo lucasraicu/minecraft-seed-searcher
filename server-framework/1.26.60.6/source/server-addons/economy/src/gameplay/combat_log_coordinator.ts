@@ -1,9 +1,10 @@
+import type {EncounterEvidence} from '../core/combat_encounters.js';
 import type {CombatLogDeparture,CombatLogRecord,CombatLogRecovery} from '../core/combat_log_recovery.js';
 import {CombatLogDepartures} from '../runtime/combat_log_departures.js';
 
 export interface CombatLogPlayerObservation {
  entityId:string;accountId:string;sessionId:string;lifeSequence:number;
- location:CombatLogDeparture['location'];inArena:boolean;
+ location:CombatLogDeparture['location'];inArena:boolean;counter?:EncounterEvidence;
 }
 export interface CombatLogNativeRequest {
  version:1;consequenceId:string;accountId:string;entityId:string;sessionId:string;

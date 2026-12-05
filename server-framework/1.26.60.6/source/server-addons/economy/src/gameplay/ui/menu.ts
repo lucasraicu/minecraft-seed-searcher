@@ -79,15 +79,20 @@ export function paginate<T>(items:readonly T[],page:number,size=PAGE_SIZE):Page<
 /** Build the stock ActionFormData and the id behind each button index. */
 export function buildMenu<K extends string>(spec:MenuSpec<K>):{form:ActionFormData;ids:MenuId<K>[]}{
  const form=new ActionFormData().title(menuTitle(spec.area,spec.screen));
- const body=[...(spec.body??[])];
+ const fullTitle=[spec.area,spec.screen].filter(Boolean).map(t=>plain(t!)).join(' · ');
+ const body=[...(Array.from(fullTitle).length>TITLE_MAX?[fullTitle]:[]),...(spec.body??[])];
  if(spec.pager&&spec.pager.pages>1)body.push(tone('muted',`Page ${spec.pager.page+1} of ${spec.pager.pages}`));
+ for(const b of spec.buttons){
+  const label=plain(b.label),detail=b.detail?plain(b.detail):'';
+  if(Array.from(label).length>LABEL_MAX||Array.from(detail).length>LABEL_MAX+8)body.push(detail?`${label} · ${detail}`:label);
+ }
  if(body.length)form.body(body.join('\n'));
  const ids:MenuId<K>[]=[];
- for(const b of orderButtons(spec.buttons)){form.button(buttonText(b),b.icon);ids.push(b.id);}
- if(spec.pager&&spec.pager.page>0){form.button(WORDS.previous);ids.push('previous');}
- if(spec.pager&&spec.pager.page<spec.pager.pages-1){form.button(WORDS.next);ids.push('next');}
+ for(const b of orderButtons(spec.buttons)){form.button(buttonText(b),b.icon??'textures/items/paper');ids.push(b.id);}
+ if(spec.pager&&spec.pager.page>0){form.button(WORDS.previous,'textures/ui/arrow_left');ids.push('previous');}
+ if(spec.pager&&spec.pager.page<spec.pager.pages-1){form.button(WORDS.next,'textures/ui/arrow_right');ids.push('next');}
  const exit=spec.exit??'back';
- if(exit!=='none'){form.button(exit==='close'?WORDS.close:WORDS.back);ids.push('exit');}
+ if(exit!=='none'){form.button(exit==='close'?WORDS.close:WORDS.back,exit==='close'?'textures/ui/cancel':'textures/ui/arrow_left');ids.push('exit');}
  return {form,ids};
 }
 
@@ -116,9 +121,14 @@ export interface ConfirmSpec{
  destructive?:boolean;
 }
 export function buildConfirm(spec:ConfirmSpec):MessageFormData{
- const label=truncate(plain(spec.confirmLabel),LABEL_MAX);
- return new MessageFormData().title(menuTitle(spec.area,spec.screen)).body(spec.lines.join('\n'))
-  .button1(spec.destructive?tone('error',label):label).button2(spec.cancelLabel??WORDS.cancel);
+ const fullTitle=[spec.area,spec.screen].filter(Boolean).map(t=>plain(t!)).join(' · ');
+ const action=plain(spec.confirmLabel),cancel=plain(spec.cancelLabel??WORDS.cancel);
+ const label=truncate(action,LABEL_MAX),cancelLabel=truncate(cancel,LABEL_MAX);
+ const lines=[...(Array.from(fullTitle).length>TITLE_MAX?[fullTitle]:[]),...spec.lines];
+ if(label!==action)lines.push(action);
+ if(cancelLabel!==cancel)lines.push(cancel);
+ return new MessageFormData().title(menuTitle(spec.area,spec.screen)).body(lines.join('\n'))
+  .button1(spec.destructive?tone('error',label):label).button2(cancelLabel);
 }
 /** Only an explicit press of the confirm button confirms. Closing or Cancel cancels. */
 export async function showConfirm(player:Player,spec:ConfirmSpec):Promise<'confirmed'|'cancelled'|'busy'>{

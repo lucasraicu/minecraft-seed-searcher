@@ -4,6 +4,12 @@ November 30, 2026 · Bedrock 1.26.60.6 · 18-pack device candidate
 
 The ordinary invitation, join, departure and reward-accounting paths passed automated checks. Three issues affect what a player can reasonably consent to or discover. An old application can enroll a player after an intervening membership, a shared base can inherit a public listing that its managers cannot turn off in its editor, and the weekly results screen omits individual winners.
 
+## December 1 local candidate
+
+The Server Card, teller and `!teams` open Teams. An officer can choose an online or offline registered player. Invitations and applications expire in seven days. A player can decline or withdraw. Joining starts a 24-hour grace period for a solo house. The joiner or a team manager can reclaim it privately for the team if a base slot is free. Team members can inspect shared bases. A manager controls publication. Returning former owners retain their officer role after an eligible leadership transfer.
+
+Current Wealth Crown winners split the Treasury-funded share of eligible collected fees and receive a tax-free market week. Each tied Wilderness-winning team receives a Hunting Cache item sized to its frozen roster. A current officer collects it and a current teammate opens it by placing a chest in their protected base. Older saved Charters and loose-item cache awards keep the original terms below. Auction winnings are separate items collected from the gazebo host. The following findings describe the November 30 device build. Final qualification and two-player acceptance of these local changes are pending.
+
 ## Where a player goes today
 
 | Player decision | Current route and consequence |

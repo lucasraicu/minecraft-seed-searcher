@@ -1,0 +1,110 @@
+{
+  "status": "PASS",
+  "run_id": "1fc405e486c0",
+  "image": {
+    "name": "bedrock-verification-poc:1.26.60.6-lraicu",
+    "id": "sha256:df504f2334db85a6cb4e69808e04e6d13d2c351358c7bcb51a9ab0bd277b18ba",
+    "prefix_verified": true
+  },
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "map-changed-tiles",
+    "phase": "changed_tiles",
+    "status": "PASS",
+    "errors": [],
+    "options": {
+      "altitude": "high",
+      "highY": 300,
+      "gameMode": "Survival"
+    },
+    "tiles": {
+      "place": 14,
+      "tnt": 49,
+      "underground": 9
+    },
+    "events": {
+      "placeAccepted": true,
+      "placedBlock": "minecraft:red_concrete",
+      "craterBlock": "minecraft:air",
+      "coveredTarget": "minecraft:grass_block",
+      "undergroundBreakAccepted": true,
+      "undergroundAfter": "minecraft:air"
+    },
+    "dirtyBefore": [],
+    "dirtyAfterEdits": [
+      14,
+      49
+    ],
+    "dirtyAfterRefresh": [],
+    "surveyor": {
+      "samples": 59,
+      "minY": 291.8074951171875,
+      "maxY": 300,
+      "gameModes": [
+        "Survival"
+      ]
+    },
+    "monsters": {
+      "before": {
+        "14": 0,
+        "49": 0
+      },
+      "duringMax": {
+        "14": 0,
+        "49": 0
+      }
+    },
+    "refresh": {
+      "seconds": 59.946,
+      "lastRun": {
+        "at": 1796257788325,
+        "mode": "changed",
+        "redrawn": 2,
+        "outcome": "complete"
+      },
+      "tps": {
+        "samples": 10,
+        "averageTps": 19.99600079984003,
+        "worstTps": 18.513375914097935
+      },
+      "lagAborts": 0
+    },
+    "preRefresh": {
+      "tps": {
+        "samples": 10,
+        "averageTps": 18.798759281887396,
+        "worstTps": 18.513375914097935
+      },
+      "lagBlockedSlots": 0,
+      "lagAborts": 0,
+      "skippedWhileRunning": 0,
+      "running": false,
+      "dirty": 2,
+      "maintenanceSwitch": null
+    }
+  },
+  "errors": [],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 118.63,
+    "cumulative_sec": 11636.53,
+    "cap_sec": 18197.36,
+    "exceeded": false,
+    "campaign_id": "client-polish-lraicu-2026-11-30"
+  },
+  "pairedBackupPath": "/Users/lraicu/minecraft-native/1.26.60.6/native-paired-backup-map-surveyor-c66466ebc3",
+  "pairedBackupManifestSha256": "33eca99b3d429ea53c7e49ca5bb97842c3671b3bb2eb80e1556f2169827d2664",
+  "imagePinned": {
+    "name": "bedrock-verification-poc:1.26.60.6-lraicu",
+    "id": "sha256:df504f2334db85a6cb4e69808e04e6d13d2c351358c7bcb51a9ab0bd277b18ba"
+  },
+  "nativeProfile": "lraicu",
+  "scratchPath": "/Users/lraicu/minecraft-native/1.26.60.6/competitive-2660-map_surveyor-8fe5ba168e",
+  "clientTested": false
+}

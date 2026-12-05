@@ -36,6 +36,17 @@ class IntegratedRunnerTests(unittest.TestCase):
     with self.assertRaises(AssertionError):runner.source_evidence(phase)
     manifest['inputs']['source/engine.ts']=runner.sha(source);manifest['excludedGeneratedGates'].append('source/engine.ts');path.write_text(json.dumps(manifest))
     with self.assertRaises(AssertionError):runner.source_evidence(phase)
+ def test_staged_land_archive_must_contain_current_production_modules(self):
+  import zipfile
+  with tempfile.TemporaryDirectory() as temp:
+   directory=Path(temp);pack=directory/'land.mcaddon';vendor=runner.ROOT/'server-addons/compatibility/vendor/landclaim/scripts'
+   required=['cache-placement.js','team-bases.js','database.js','departure-safety.js','protection-manager.js']
+   for stale in (False,True):
+    with zipfile.ZipFile(pack,'w') as z:
+     for name in required:z.writestr('Land BP/scripts/'+name,b'old' if stale and name=='team-bases.js' else (vendor/name).read_bytes())
+    if stale:
+     with self.assertRaisesRegex(ValueError,'team-bases'):runner.check_land_archive(pack,vendor)
+    else:runner.check_land_archive(pack,vendor)
  def test_generated_exclusions_match_the_qualification_verifier_exactly(self):
   path=HERE.parents[1]/'server-addons/economy/tools/generate_competitive_qualification.py';spec=importlib.util.spec_from_file_location('integrated_qualification_policy',path);policy=importlib.util.module_from_spec(spec);spec.loader.exec_module(policy)
   self.assertEqual(runner.GATES,policy.GENERATED_GATES)

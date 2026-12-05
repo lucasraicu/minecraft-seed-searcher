@@ -1,0 +1,53 @@
+{
+  "status": "FAIL",
+  "run_id": "6d05858f2747",
+  "image": {
+    "name": "bedrock-verification-poc:1.26.60.6-lraicu",
+    "id": "sha256:df504f2334db85a6cb4e69808e04e6d13d2c351358c7bcb51a9ab0bd277b18ba",
+    "prefix_verified": true
+  },
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "full-map-wall",
+    "phase": "wall_restore",
+    "status": "PASS",
+    "errors": [],
+    "origin": {
+      "x": 240,
+      "y": 70,
+      "z": 240
+    },
+    "restored": true,
+    "cells": 64,
+    "partialSource": "bbbca73268dab4d0be377aff651285a85ba9d01720600b7aaca8be2037d459f9",
+    "archive": "{\"zone\":\"[\\\"minecraft:overworld\\\",{\\\"x\\\":240,\\\"y\\\":70,\\\"z\\\":240},{\\\"x\\\":251,\\\"y\\\":82,\\\"z\\\":244},[{\\\"x\\\":245,\\\"y\\\":72,\\\"z\\\":243,\\\"typeId\\\":\\\"minecraft:cartography_table\\\",\\\"service\\\":\\\"map\\\"}]]\",\"rotation\":0,\"id\":\"-8589934590\"}"
+  },
+  "errors": [
+    "log_fatal_pattern: [2026-12-02 23:02:47:998 ERROR] [Scripting] [Central Bank & Player Economy] Error: Failed to get property 'name'.    at <anonymous> (main.js:22854)",
+    "log_fatal_pattern: [2026-12-02 23:02:47:998 ERROR] [Scripting] [Central Bank & Player Economy] Error: Failed to get property 'name'.    at afterGameplaySpawn (main.js:1933)",
+    "log_fatal_pattern: [2026-12-02 23:02:47:998 ERROR] [Scripting] [Twixxel's Stalkers [3.0.1]] Error: Failed to get property 'name'.    at isMapSurveyor (map-surveyor.js:3)",
+    "log_fatal_pattern: [2026-12-02 23:02:47:999 ERROR] [Scripting] [BedrockAdvancements] Error: Failed to get property 'name'.    at <anonymous> (core/events.js:33)",
+    "log_fatal_pattern: [2026-12-02 23:02:48:000 ERROR] [Scripting] [\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8] InvalidEntityError: Failed to call function 'getComponent' due to Entity being invalid (has the Entity been removed?).    at protectPlayerGraveKeys (grave.js:202)"
+  ],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 24.9,
+    "cumulative_sec": 11021.96,
+    "cap_sec": 17117.36,
+    "exceeded": false,
+    "campaign_id": "client-polish-lraicu-2026-11-30"
+  },
+  "imagePinned": {
+    "name": "bedrock-verification-poc:1.26.60.6-lraicu",
+    "id": "sha256:df504f2334db85a6cb4e69808e04e6d13d2c351358c7bcb51a9ab0bd277b18ba"
+  },
+  "nativeProfile": "lraicu",
+  "scratchPath": "/Users/lraicu/minecraft-native/1.26.60.6/competitive-2660-map_surveyor-cb27f0b4a9",
+  "clientTested": false
+}

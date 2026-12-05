@@ -10,11 +10,11 @@ BASE=ROOT.parent
 GATE='source/server-addons/economy/src/runtime/competitive_qualification.ts'
 GATES=(GATE,'source/server-addons/economy/src/runtime/bank_setup_evidence.ts','source/server-addons/economy/src/runtime/auction_qualification.ts')
 PROBE='behavior_packs/economy_probe/scripts/probe.js'
-SCOPE_MAP={'height':('arenaHeight',),'market':('catalog','cache','staffReserve'),'shelf':('shelf',),'policy':('policy',),'arena':('practice',)}
+SCOPE_MAP={'stall':('selfServe','teamLand'),'height':('arenaHeight',),'market':('catalog','cache','staffReserve'),'shelf':('shelf',),'policy':('policy',),'arena':('practice',)}
 ARENA_CASES=('ranked1v1','ranked2v2','casual1v1','casual2v2','ffa')
 def run_seconds(scope,grant):
  seconds=grant.get('scopeRunSecondsIncludingShutdown',{}).get(scope,grant['maximumRunSecondsIncludingShutdown'])
- assert type(seconds) is int and 6<=seconds<={'height':330,'arena':300,'shelf':255,'market':210,'policy':180}[scope],'Native wall allowance exceeds the scoped ceiling'
+ assert type(seconds) is int and 6<=seconds<={'stall':255,'height':330,'arena':300,'shelf':255,'market':210,'policy':180}[scope],'Native wall allowance exceeds the scoped ceiling'
  return seconds
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def load(name,path):
@@ -28,6 +28,24 @@ def probe_timeout(limit,shutdown_allowance=5):
  assert type(shutdown_allowance) is int and 5<=shutdown_allowance<limit,'Invalid shutdown allowance'
  return min(limit-shutdown_allowance,175)
 
+def check_land_archive(archive_path,vendor):
+ """Compare the modules under test with the actual BP in the archive before reserving a run."""
+ names=('cache-placement.js','team-bases.js','database.js','departure-safety.js','protection-manager.js')
+ found={}
+ def scan(data,nested=False):
+  with zipfile.ZipFile(io.BytesIO(data)) as pack:
+   for member in pack.namelist():
+    if not nested and member.endswith('.mcpack'):
+     scan(pack.read(member),True)
+    elif 'scripts' in Path(member).parts and Path(member).name in names:
+     name=Path(member).name
+     if name in found:raise ValueError('Duplicate Land Claim module in native candidate: '+name)
+     found[name]=pack.read(member)
+ scan(archive_path.read_bytes())
+ for name in names:
+  if found.get(name)!=(vendor/name).read_bytes():
+   raise ValueError('Rebuild the version-local Land Claim archive; stale or missing '+name)
+
 def source_evidence(phase):
  script=OUT/(phase+'.js');manifest_path=OUT/('SOURCE_'+phase+'.json');manifest=json.loads(manifest_path.read_text())
  assert manifest['phase']==phase and manifest['bundleSha256']==sha(script),'Integrated native bundle changed; rebuild'
@@ -35,6 +53,8 @@ def source_evidence(phase):
  inputs=dict(manifest['inputs'])
  for name,digest in inputs.items():
   path=(BASE/name).resolve();assert not Path(name).is_absolute() and path.is_relative_to(BASE.resolve()) and path.is_file() and not path.is_symlink() and sha(path)==digest,'Integrated native input changed: '+name
+ policy=load('integrated_menu_boundary',ROOT/'server-addons/economy/tools/generate_competitive_qualification.py')
+ policy.check_menu_boundary(manifest,inputs,BASE)
  inputs[str(manifest_path.relative_to(BASE))]=sha(manifest_path);inputs[str(script.relative_to(BASE))]=sha(script)
  return script,manifest_path,manifest,inputs
 def file_hashes(folder,roots=('worlds','behavior_packs','resource_packs','config')):
@@ -61,6 +81,8 @@ def main(args):
  helper=load('integrated_stopped_backup',ROOT/'reviews/colosseum-fix-implementation-2026-10-26/stopped_native_backup.py')
  policy=load('integrated_proof_policy',ROOT/'server-addons/economy/tools/generate_competitive_qualification.py')
  script,manifest_path,manifest,inputs=source_evidence(phase)
+ if scope in ('market','policy','stall'):
+  check_land_archive(OUT/'compatibility-dist/The land claim Addon[4.0.0].mcaddon',ROOT/'server-addons/compatibility/vendor/landclaim/scripts')
  grant_path=config.APPROVAL;grant=json.loads(grant_path.read_text());assert grant['campaignId']==CAMPAIGN
  inputs.update(config.profile_inputs())
  if args.execute:assert grant['approved'],'Native campaign not approved'
@@ -139,6 +161,20 @@ def main(args):
      if 'header' not in pack:continue
      prefix=name[:-len('manifest.json')];install(pack,{n[len(prefix):]:z.read(n) for n in z.namelist() if n.startswith(prefix) and not n.endswith('/')})
   for name in ('The land claim Addon[4.0.0].mcaddon','Gravestones V2.0.8.mcaddon'):archive((OUT/'compatibility-dist'/name).read_bytes())
+  if scope in ('market','stall'):
+   entries=[]
+   for path in (folder/'behavior_packs').glob('*/manifest.json'):
+    for module in json.loads(path.read_text()).get('modules',[]):
+     if module.get('type')=='script':
+      entry=(path.parent/module['entry']).resolve()
+      assert entry.is_relative_to(path.parent.resolve())
+      if (entry.parent/'cache-placement.js').is_file() and (entry.parent/'database.js').is_file():entries.append(entry)
+   assert len(entries)==1,'Rebuild the current Land Claim qualification archive before testing cache placement'
+   fixture_source=OUT/('market_cache_fixture.js' if scope=='market' else 'grace_plot_fixture.js')
+   entry=entries[0];fixture_file=entry.parent/('qualification-'+fixture_source.name)
+   assert not fixture_file.exists(),'Market cache fixture already exists'
+   fixture_file.write_bytes(fixture_source.read_bytes())
+   entry.write_text(entry.read_text()+'\nimport '+json.dumps('./'+fixture_file.name)+';\n')
   world_folder=folder/'worlds/Bedrock level'
   for category,name in [('behavior_packs','world_behavior_packs.json'),('resource_packs','world_resource_packs.json')]:(world_folder/name).write_text(json.dumps(rows[category]))
   if not seed:shutil.copyfile(fixture,world_folder/'level.dat')
@@ -147,7 +183,10 @@ def main(args):
  harness.setup_staging=setup
  harness.validate_receipt=lambda receipt:[] if receipt and receipt.get('status')=='PASS' and receipt.get('probe')=='competitive-integrated-v1' and receipt.get('phase')==phase and all(receipt.get('checks',{}).get(name) is True for name in required) else ['Incomplete current-source scoped observations']
  with harness.GlobalBDSLock():
-  grant=json.loads(grant_path.read_text());limit=run_seconds(scope,grant);assert grant['approved'] and grant['campaignId']==CAMPAIGN and grant['usedRuns']<grant['maximumRuns'] and grant['chargedSeconds']+limit<=grant['maximumAdditionalChargedSeconds']
+  grant=json.loads(grant_path.read_text());limit=run_seconds(scope,grant)
+  if scope=='stall':assert 'stall' in grant.get('scopeRunSecondsIncludingShutdown',{}),'New self-serve and team-land pair needs its own run allowance'
+  assert grant['usedRuns'] < grant['maximumRuns']-grant.get('minimumRemainingRetries',0),'Reserved retry attempts must stay available'
+  assert grant['approved'] and grant['campaignId']==CAMPAIGN and grant['usedRuns']<grant['maximumRuns'] and grant['chargedSeconds']+limit<=grant['maximumAdditionalChargedSeconds']
   assert not any(row['phase']==phase and row['status']=='PASS' and row.get('sourceManifestSha256')==sha(manifest_path) for row in grant['attempts']),'Stop after matching source-bound scoped PASS'
   harness.inspect_docker_image(harness.IMAGE_NAME,harness.EXPECTED_IMAGE_PREFIX)
   engine_packs=engine_pack_hashes(image)

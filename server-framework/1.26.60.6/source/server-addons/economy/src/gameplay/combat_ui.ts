@@ -1,3 +1,4 @@
+import {showConfirm,showMenu} from './ui/menu.js';
 /**
  * Central Bank & Player Economy — Combat & Wager UI Modal Forms
  *
@@ -254,6 +255,8 @@ export async function openColosseumDuelModal(
     return { canceled: true };
   }
 
+  const sessionToken=SessionManager.token(player);
+  const current=()=>player.isValid&&SessionManager.isCurrent(player,sessionToken);
   try {
     const modeOptions = ["1v1 Duel (2 fighters)", "2v2 Team Battle (4 fighters)"];
     const stakeOptions = [
@@ -266,10 +269,15 @@ export async function openColosseumDuelModal(
       .title("Colosseum Duel Setup")
       .dropdown("Select Duel Mode", modeOptions, { defaultValueIndex: 0 })
       .dropdown("Select Stake Tier", stakeOptions, { defaultValueIndex: 0 })
-      .toggle("Confirm arena rules & zero item loss", { defaultValue: true });
+      .toggle("I understand that gear wears and remaining items go to my gravestone", { defaultValue: false });
 
     const res: ModalFormResponse = await form.show(player);
-    if (res.canceled || !res.formValues || !player.isValid) {
+    if (res.canceled || !res.formValues || !current()) {
+      return { canceled: true };
+    }
+
+    if (res.formValues[2] !== true) {
+      player.sendMessage("§eReview the arena death and gear rules before joining.");
       return { canceled: true };
     }
 
@@ -298,7 +306,7 @@ export async function openColosseumDuelModal(
       breakdown,
     };
   } finally {
-    SessionManager.release(player);
+    if(SessionManager.isCurrent(player,sessionToken))SessionManager.release(player);
   }
 }
 
@@ -319,6 +327,8 @@ export async function openColosseumMainMenu(
     return;
   }
 
+  const sessionToken=SessionManager.token(player);
+  const current=()=>player.isValid&&SessionManager.isCurrent(player,sessionToken);
   try {
     const balText =
       options?.balance !== undefined
@@ -335,19 +345,13 @@ export async function openColosseumMainMenu(
       `§f${COLOSSEUM_RULES_DISCLAIMER}\n\n` +
       `§7Choose a wager tier or configure custom duel:`;
 
-    const form = new ActionFormData()
-      .title("Imperial Colosseum")
-      .body(body)
-      .button("§61v1 Duel (10c Stake)\n§7Pot 20c | Fee 2c | Winner 18c", "textures/items/iron_sword")
-      .button("§e2v2 Team Battle (10c Stake)\n§7Pot 40c | Fee 4c | Team 36c (18c ea)", "textures/items/gold_sword")
-      .button("§bConfigure Custom Duel...\n§7Choose 1v1/2v2 and 5c/10c/25c", "textures/items/paper")
-      .button("§aView All Stake Tiers & Purses\n§7Transparent economic breakdown", "textures/items/book_normal")
-      .button("Close", "textures/ui/cancel");
-
-    const res: ActionFormResponse = await form.show(player);
-    if (res.canceled || res.selection === undefined || !player.isValid) return;
-
-    if (res.selection === 0) {
+    const res=await showMenu(player,{area:'Imperial Colosseum',body:[body],exit:'close',buttons:[
+      {id:'solo',label:'1v1 Duel (10c Stake)',detail:'Pot 20c | Fee 2c | Winner 18c',icon:'textures/items/iron_sword'},
+      {id:'pairs',label:'2v2 Team Battle (10c Stake)',detail:'Pot 40c | Fee 4c | Team 36c (18c ea)',icon:'textures/items/gold_sword'},
+      {id:'custom',label:'Configure Custom Duel',detail:'Choose 1v1/2v2 and 5c/10c/25c'},
+      {id:'rules',label:'View All Stake Tiers & Purses',icon:'textures/items/book_normal'}]});
+    if(res.kind!=='selected'||!current())return;
+    if (res.id === 'solo') {
       if (options?.onQueue) {
         try {
           await options.onQueue("1v1", 10);
@@ -357,7 +361,7 @@ export async function openColosseumMainMenu(
       } else {
         player.sendMessage("§c[Colosseum] Service unavailable: matchmaking queue is currently offline.");
       }
-    } else if (res.selection === 1) {
+    } else if (res.id === 'pairs') {
       if (options?.onQueue) {
         try {
           await options.onQueue("2v2", 10);
@@ -367,15 +371,15 @@ export async function openColosseumMainMenu(
       } else {
         player.sendMessage("§c[Colosseum] Service unavailable: matchmaking queue is currently offline.");
       }
-    } else if (res.selection === 2) {
+    } else if (res.id === 'custom') {
       SessionManager.release(player);
       await openColosseumDuelModal(player, options?.onQueue);
-    } else if (res.selection === 3) {
+    } else if (res.id === 'rules') {
       SessionManager.release(player);
       await openColosseumEconomicsView(player, options);
     }
   } finally {
-    SessionManager.release(player);
+    if(SessionManager.isCurrent(player,sessionToken))SessionManager.release(player);
   }
 }
 
@@ -390,6 +394,8 @@ export async function openColosseumEconomicsView(player: Player, options?: Param
     return;
   }
 
+  const sessionToken=SessionManager.token(player);
+  const current=()=>player.isValid&&SessionManager.isCurrent(player,sessionToken);
   try {
     const b1_5 = getColosseumWagerBreakdown("1v1", 5);
     const b1_10 = getColosseumWagerBreakdown("1v1", 10);
@@ -414,19 +420,13 @@ export async function openColosseumEconomicsView(player: Player, options?: Param
       `§eSafety Guarantee:\n` +
       `§f${COLOSSEUM_RULES_DISCLAIMER}`;
 
-    const form = new ActionFormData()
-      .title("Colosseum Wager Economics")
-      .body(body)
-      .button("§b« Back to Colosseum", "textures/ui/arrow_left")
-      .button("Close", "textures/ui/cancel");
-
-    const res: ActionFormResponse = await form.show(player);
-    if (!res.canceled && res.selection === 0) {
+    const res=await showMenu(player,{area:'Colosseum Wager Economics',body:[body],buttons:[{id:'back',label:'Back to Colosseum',icon:'textures/ui/arrow_left'}],exit:'close'});
+    if(res.kind==='selected'&&res.id==='back'&&current()){
       SessionManager.release(player);
       await openColosseumMainMenu(player, options);
     }
   } finally {
-    SessionManager.release(player);
+    if(SessionManager.isCurrent(player,sessionToken))SessionManager.release(player);
   }
 }
 
@@ -578,6 +578,8 @@ export async function openBountyBoardMenu(
     return;
   }
 
+  const sessionToken=SessionManager.token(player);
+  const current=()=>player.isValid&&SessionManager.isCurrent(player,sessionToken);
   try {
     const active = context.activeContracts.filter((c) => c.status === "ACTIVE");
 
@@ -587,62 +589,39 @@ export async function openBountyBoardMenu(
       `§7Settlement: Hunter receives 100% of pot in wilderness. Outlaw surviving until 21:30 Chicago takes up to 75c.\n\n` +
       `§fActive Wanted Bounties (${active.length}):`;
 
-    const form = new ActionFormData()
-      .title("Royal Bounty Board")
-      .body(body);
-
-    for (const c of active) {
-      const expDate = new Date(c.expiryUtcMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      const targetName = sanitizePlayerDisplayName(c.targetAccountId);
-      form.button(
-        `§c⚔ §f${targetName} §7(Streak: §e${c.targetStreak}§7)\n§6Jackpot: ${c.totalPool}c §7(Civic: §a${c.civicPool}c §7| Pool: §e${c.playerPool}c§7) §7Exp: ${expDate}`,
-        "textures/items/iron_sword"
-      );
-    }
-
-    const postBtnIdx = active.length;
-    form.button("§a+ Post Bounty\n§7Add 10c-50c to a target's pool", "textures/items/gold_ingot");
-
-    const cancelBtnIdx = postBtnIdx + 1;
-    form.button("§eMy Posted Bounties\n§74-hour cancellation & refunds", "textures/items/paper");
-
-    const compassBtnIdx = cancelBtnIdx + 1;
-    form.button("§bPurchase Tracking Compass\n§72 coins (date-aware fee)", "textures/items/compass_item");
-
-    const closeBtnIdx = compassBtnIdx + 1;
-    form.button("Close", "textures/ui/cancel");
-
-    const res: ActionFormResponse = await form.show(player);
-    if (res.canceled || res.selection === undefined || !player.isValid) return;
-
-    if (res.selection === closeBtnIdx) return;
-
-    if (res.selection === postBtnIdx) {
+    const res=await showMenu(player,{area:'Royal Bounty Board',body:[body],exit:'close',buttons:[
+      ...active.map(c=>({id:'contract:'+c.contractId,label:sanitizePlayerDisplayName(c.targetAccountId)+' · Streak: '+c.targetStreak,
+        detail:'Jackpot: '+c.totalPool+'c · Civic: '+c.civicPool+'c · Pool: '+c.playerPool+'c · Expires '+new Date(c.expiryUtcMs).toISOString(),icon:'textures/items/iron_sword'})),
+      {id:'post',label:'Post Bounty',detail:'Add 10c–50c to a target’s pool',icon:'textures/items/gold_ingot'},
+      {id:'cancel',label:'My Posted Bounties',detail:'4-hour cancellation and refunds'},
+      {id:'compass',label:'Purchase Tracking Compass',detail:'2 coins',icon:'textures/items/compass_item'}]});
+    if(res.kind!=='selected'||!current())return;
+    if(res.id==='post'){
       SessionManager.release(player);
       await openPostBountyModal(player, context);
       return;
     }
 
-    if (res.selection === cancelBtnIdx) {
+    if (res.id==='cancel') {
       SessionManager.release(player);
       await openPosterCancellationMenu(player, context);
       return;
     }
 
-    if (res.selection === compassBtnIdx) {
+    if (res.id==='compass') {
       SessionManager.release(player);
       await openPurchaseCompassMenu(player, context);
       return;
     }
 
     // Selected an active bounty
-    const selectedContract = active[res.selection];
+    const selectedContract=active.find(c=>'contract:'+c.contractId===res.id);
     if (!selectedContract) return;
 
     SessionManager.release(player);
     await openBountyDetailsView(player, selectedContract, context);
   } finally {
-    SessionManager.release(player);
+    if(SessionManager.isCurrent(player,sessionToken))SessionManager.release(player);
   }
 }
 
@@ -661,6 +640,8 @@ export async function openBountyDetailsView(
     return;
   }
 
+  const sessionToken=SessionManager.token(player);
+  const current=()=>player.isValid&&SessionManager.isCurrent(player,sessionToken);
   try {
     const targetName = sanitizePlayerDisplayName(contract.targetAccountId);
     const expDate = new Date(contract.expiryUtcMs).toISOString().replace("T", " ").slice(0, 16);
@@ -678,25 +659,18 @@ export async function openBountyDetailsView(
       `• Remaining 50% player pool refunded to contributors.\n` +
       `• 4-Hour cancellation: Posters can cancel 4 hours after posting for full principal refund (retains 10% fee).`;
 
-    const form = new ActionFormData()
-      .title(`Target: ${targetName}`)
-      .body(body)
-      .button("§a+ Contribute to Pool", "textures/items/gold_ingot")
-      .button("§b« Back to Bounty Board", "textures/ui/arrow_left")
-      .button("Close", "textures/ui/cancel");
-
-    const res: ActionFormResponse = await form.show(player);
-    if (res.canceled || res.selection === undefined || !player.isValid) return;
-
-    if (res.selection === 0) {
+    const res=await showMenu(player,{area:'Target: '+targetName,body:[body],exit:'close',buttons:[
+      {id:'contribute',label:'Contribute to pool',icon:'textures/items/gold_ingot'},{id:'back',label:'Back to Bounty Board',icon:'textures/ui/arrow_left'}]});
+    if(res.kind!=='selected'||!current())return;
+    if(res.id==='contribute'){
       SessionManager.release(player);
       await openPostBountyModal(player, context, contract.targetAccountId);
-    } else if (res.selection === 1) {
+    } else if (res.id==='back') {
       SessionManager.release(player);
       await openBountyBoardMenu(player, context);
     }
   } finally {
-    SessionManager.release(player);
+    if(SessionManager.isCurrent(player,sessionToken))SessionManager.release(player);
   }
 }
 
@@ -715,6 +689,8 @@ export async function openPostBountyModal(
     return;
   }
 
+  const sessionToken=SessionManager.token(player);
+  const current=()=>player.isValid&&SessionManager.isCurrent(player,sessionToken);
   try {
     const targets = context.onlineWantedPlayers ?? [];
     const targetOptions = targets.length > 0 ? [...targets] : ["Enter target in text field below"];
@@ -739,7 +715,7 @@ export async function openPostBountyModal(
       .dropdown("Select Bounty Amount (10% fee applied)", amountOptions, { defaultValueIndex: 1 });
 
     const res: ModalFormResponse = await form.show(player);
-    if (res.canceled || !res.formValues || !player.isValid) return;
+    if (res.canceled || !res.formValues || !current()) return;
 
     const manualName = String(res.formValues[0] ?? "").trim();
     const dropdownIdx = Number(res.formValues[1]) || 0;
@@ -781,7 +757,7 @@ export async function openPostBountyModal(
       player.sendMessage("§c[Bounty Board] Service unavailable: bounty posting is currently offline.");
     }
   } finally {
-    SessionManager.release(player);
+    if(SessionManager.isCurrent(player,sessionToken))SessionManager.release(player);
   }
 }
 
@@ -799,6 +775,8 @@ export async function openPosterCancellationMenu(
     return;
   }
 
+  const sessionToken=SessionManager.token(player);
+  const current=()=>player.isValid&&SessionManager.isCurrent(player,sessionToken);
   try {
     const myContributions = (context.playerContributions ?? []).filter((c) => c.status === "ACTIVE");
     const now = Date.now();
@@ -810,45 +788,22 @@ export async function openPosterCancellationMenu(
       `• Refunds 100% principal (retains 10% non-refundable posting fee).\n` +
       `• Active contributions (${myContributions.length}):`;
 
-    const form = new ActionFormData()
-      .title("Bounty Cancellation")
-      .body(body);
-
-    for (const c of myContributions) {
-      const eligibility = checkBountyCancellationEligibility(c, now);
-      const targetName = sanitizePlayerDisplayName(c.targetAccountId);
-
-      if (eligibility.eligible) {
-        form.button(
-          `§a✓ [Cancel Ready] §f${targetName}\n§6Refund ${c.amount}c §7(Fee ${c.fee}c retained)`,
-          "textures/ui/check"
-        );
-      } else {
-        const remainingMin = Math.ceil(eligibility.remainingMs / 60_000);
-        form.button(
-          `§7🔒 [Locked] §7${targetName}\n§7${c.amount}c principal (Unlocks in ${remainingMin}m)`,
-          "textures/ui/lock"
-        );
-      }
-    }
-
-    const backBtnIdx = myContributions.length;
-    form.button("§b« Back to Bounty Board", "textures/ui/arrow_left");
-    const closeBtnIdx = backBtnIdx + 1;
-    form.button("Close", "textures/ui/cancel");
-
-    const res: ActionFormResponse = await form.show(player);
-    if (res.canceled || res.selection === undefined || !player.isValid) return;
-
-    if (res.selection === closeBtnIdx) return;
-    if (res.selection === backBtnIdx) {
+    const res=await showMenu(player,{area:'Bounty Cancellation',exit:'close',body:[body],buttons:[
+      ...myContributions.map(c=>{
+        const eligible=checkBountyCancellationEligibility(c,now),target=sanitizePlayerDisplayName(c.targetAccountId);
+        return {id:'contribution:'+c.contributionId,label:(eligible.eligible?'Cancel ready · ':'Locked · ')+target,
+          detail:eligible.eligible?'Refund '+c.amount+'c · Fee '+c.fee+'c retained':c.amount+'c principal · Unlocks in '+Math.ceil(eligible.remainingMs/60000)+'m',
+          icon:eligible.eligible?'textures/ui/check':'textures/ui/lock'};
+      }),{id:'back',label:'Back to Bounty Board',icon:'textures/ui/arrow_left'}]});
+    if(res.kind!=='selected'||!current())return;
+    if(res.id==='back'){
       SessionManager.release(player);
       await openBountyBoardMenu(player, context);
       return;
     }
 
     // Selected a contribution
-    const selected = myContributions[res.selection];
+    const selected=myContributions.find(row=>'contribution:'+row.contributionId===res.id);
     if (!selected) return;
 
     const eligibility = checkBountyCancellationEligibility(selected, now);
@@ -875,7 +830,7 @@ export async function openPosterCancellationMenu(
       player.sendMessage("§c[Bounty Board] Service unavailable: bounty cancellation is currently offline.");
     }
   } finally {
-    SessionManager.release(player);
+    if(SessionManager.isCurrent(player,sessionToken))SessionManager.release(player);
   }
 }
 
@@ -893,6 +848,8 @@ export async function openPurchaseCompassMenu(
     return;
   }
 
+  const sessionToken=SessionManager.token(player);
+  const current=()=>player.isValid&&SessionManager.isCurrent(player,sessionToken);
   try {
     const details = getTrackingCompassPurchaseDetails(Date.now());
     const balText =
@@ -911,14 +868,12 @@ export async function openPurchaseCompassMenu(
       `• Zero world entity block changes (pure HUD/compass navigation).\n\n` +
       `§fWould you like to purchase a Tracking Compass?`;
 
-    const form = new MessageFormData()
-      .title("Buy Tracking Compass")
-      .body(body)
-      .button1("§aPurchase (2 Coins)")
-      .button2("§cCancel");
-
-    const res: MessageFormResponse = await form.show(player);
-    if (res.canceled || res.selection !== 0 || !player.isValid) return;
+    const res = await showConfirm(player, {
+      area: "Buy Tracking Compass", screen: '',
+      lines: [body],
+      confirmLabel: "Purchase (2 Coins)"
+    });
+    if (res !== 'confirmed' || !current()) return;
 
     if (context.playerBalance !== undefined && context.playerBalance < TRACKING_COMPASS_COST) {
       player.sendMessage(`§c[Bounty Board] Insufficient funds: Tracking Compass costs 2 coins (you have ${context.playerBalance}c).`);
@@ -940,7 +895,7 @@ export async function openPurchaseCompassMenu(
       player.sendMessage("§c[Bounty Board] Service unavailable: compass purchasing is currently offline.");
     }
   } finally {
-    SessionManager.release(player);
+    if(SessionManager.isCurrent(player,sessionToken))SessionManager.release(player);
   }
 }
 
@@ -1001,6 +956,8 @@ export async function openMegaLotteryMenu(
     return;
   }
 
+  const sessionToken=SessionManager.token(player);
+  const current=()=>player.isValid&&SessionManager.isCurrent(player,sessionToken);
   try {
     const view = getMegaLotteryStatusView(context.roundState, context.userTickets);
     const balText =
@@ -1015,38 +972,21 @@ export async function openMegaLotteryMenu(
       `Your entries · ${view.userTickets}/${view.maxTickets}\nYour Balance: ${balText}§r\n` +
       `Players entered · ${view.distinctBuyerCount}/${view.quorumMin} needed\n\n` +
       (view.quorumMet?'Enough players have entered for the draw.':'If fewer than three players enter, everyone receives a full refund.');
-    const form = new ActionFormData()
-      .title("Saturday Mega Lottery")
-      .body(body);
-
-    let buyBtnIdx = -1;
-    if (view.remainingAllowed === 0) {
-      form.button("§7Maximum Tickets Reached (3/3)\n§7Ticket limit per round", "textures/ui/lock");
-    } else if (context.playerBalance !== undefined && context.playerBalance < view.ticketPrice) {
-      form.button("§7Insufficient Coins (10c required)\n§7Deposit diamonds at teller", "textures/ui/lock");
-    } else {
-      buyBtnIdx = 0;
-      form.button(
-        `§aBuy Tickets (10c each)\n§7Purchase up to ${view.remainingAllowed} ticket${view.remainingAllowed === 1 ? "" : "s"}`,
-        "textures/items/paper"
-      );
-    }
-
-    form.button("§eLottery Rules & Refund Terms\n§7Draw and refund times", "textures/items/book_normal");
-    form.button("Close", "textures/ui/cancel");
-
-    const res: ActionFormResponse = await form.show(player);
-    if (res.canceled || res.selection === undefined || !player.isValid) return;
-
-    if (res.selection === buyBtnIdx) {
+    const full=view.remainingAllowed===0,poor=context.playerBalance!==undefined&&context.playerBalance<view.ticketPrice;
+    const res=await showMenu(player,{area:'Saturday Mega Lottery',exit:'close',body:[body],buttons:[
+      {id:full||poor?'locked':'buy',label:full?'All 3 tickets purchased':poor?'Need 10 coins to enter':'Buy Tickets (10c each)',
+       detail:full?'Ticket limit per round':poor?'Deposit diamonds at teller':'Purchase up to '+view.remainingAllowed+' tickets',icon:full||poor?'textures/ui/lock':'textures/items/paper'},
+      {id:'rules',label:'Lottery Rules & Refund Terms',detail:'Draw and refund times',icon:'textures/items/book_normal'}]});
+    if(res.kind!=='selected'||!current())return;
+    if(res.id==='buy'){
       SessionManager.release(player);
       await openPurchaseMegaTicketsModal(player, context);
-    } else if (res.selection === 1) {
+    } else if (res.id==='rules') {
       SessionManager.release(player);
       await openMegaLotteryRulesView(player, context);
     }
   } finally {
-    SessionManager.release(player);
+    if(SessionManager.isCurrent(player,sessionToken))SessionManager.release(player);
   }
 }
 
@@ -1128,6 +1068,8 @@ export async function openMegaLotteryRulesView(
     return;
   }
 
+  const sessionToken=SessionManager.token(player);
+  const current=()=>player.isValid&&SessionManager.isCurrent(player,sessionToken);
   try {
     const body =
       `§6★ Mega Lottery Rules & Quorum Guarantee ★\n\n` +
@@ -1143,18 +1085,12 @@ export async function openMegaLotteryRulesView(
       `• If Quorum Met (≥3 buyers): Exactly 1 winning ticket is uniformly drawn. Winner receives 200 Coins from Royal Treasury.\n` +
       `• If Quorum Fails (<3 buyers): Round is cancelled immediately. 100% of all ticket payments are refunded to buyers. NO rollover, NO postponement.`;
 
-    const form = new ActionFormData()
-      .title("Mega Lottery Rules")
-      .body(body)
-      .button("§b« Back to Mega Lottery", "textures/ui/arrow_left")
-      .button("Close", "textures/ui/cancel");
-
-    const res: ActionFormResponse = await form.show(player);
-    if (!res.canceled && res.selection === 0 && player.isValid) {
+    const res=await showMenu(player,{area:'Mega Lottery Rules',body:[body],buttons:[{id:'back',label:'Back to Mega Lottery',icon:'textures/ui/arrow_left'}],exit:'close'});
+    if(res.kind==='selected'&&res.id==='back'&&current()){
       SessionManager.release(player);
       await openMegaLotteryMenu(player, context);
     }
   } finally {
-    SessionManager.release(player);
+    if(SessionManager.isCurrent(player,sessionToken))SessionManager.release(player);
   }
 }

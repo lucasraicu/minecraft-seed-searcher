@@ -169,6 +169,6 @@ export function playTransactionSuccessFeedback(
 export function notifyMarketStorageFull(player:Player,platform:EconomyPlatform,accountId:string):boolean {
  try{
   if(!player.isValid||platform.account(player)!==accountId||platform.marketStorageStatus?.(accountId)!=='FULL')return false;
-  player.sendMessage('§e[Market storage] All162slots in your three market double chests are occupied or reserved. Free space before adding more stock. Your separate request chest is unaffected.');return true;
+  player.sendMessage('§e[Market storage] All 162 slots in your three market double chests are occupied or reserved. Free space before adding more stock. Your separate request chest is unaffected.');return true;
  }catch{return false;}
 }

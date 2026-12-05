@@ -1,0 +1,2733 @@
+diff --git a/economy_bp/entities/map_archive.json b/economy_bp/entities/map_archive.json
+new file mode 100644
+index 0000000..9770a94
+--- /dev/null
++++ b/economy_bp/entities/map_archive.json
+@@ -0,0 +1,55 @@
++{
++  "format_version": "1.26.30",
++  "minecraft:entity": {
++    "description": {
++      "identifier": "economy:map_archive",
++      "is_spawnable": false,
++      "is_summonable": true
++    },
++    "components": {
++      "minecraft:type_family": {
++        "family": [
++          "economy_map_archive",
++          "inanimate"
++        ]
++      },
++      "minecraft:inventory": {
++        "container_type": "inventory",
++        "inventory_size": 64,
++        "can_be_siphoned_from": false,
++        "restrict_to_owner": true
++      },
++      "minecraft:health": {
++        "value": 1,
++        "max": 1
++      },
++      "minecraft:damage_sensor": {
++        "triggers": [
++          {
++            "cause": "all",
++            "deals_damage": "no"
++          }
++        ]
++      },
++      "minecraft:collision_box": {
++        "width": 0.01,
++        "height": 0.01
++      },
++      "minecraft:physics": {
++        "has_gravity": false,
++        "has_collision": false
++      },
++      "minecraft:pushable_by_entity": {
++        "presets": [
++          {
++            "push_mode": "none"
++          }
++        ]
++      },
++      "minecraft:knockback_resistance": {
++        "value": 1
++      },
++      "minecraft:persistent": {}
++    }
++  }
++}
+diff --git a/economy_bp/manifest.json b/economy_bp/manifest.json
+index d9204f4..6450e1f 100644
+--- a/economy_bp/manifest.json
++++ b/economy_bp/manifest.json
+@@ -54,6 +54,10 @@
+     {
+       "module_name": "@minecraft/server-ui",
+       "version": "2.4.0-beta"
++    },
++    {
++      "module_name": "@minecraft/server-gametest",
++      "version": "1.0.0-beta"
+     }
+   ]
+ }
+diff --git a/economy_rp/entity/map_archive.entity.json b/economy_rp/entity/map_archive.entity.json
+new file mode 100644
+index 0000000..09d2876
+--- /dev/null
++++ b/economy_rp/entity/map_archive.entity.json
+@@ -0,0 +1,20 @@
++{
++  "format_version": "1.10.0",
++  "minecraft:client_entity": {
++    "description": {
++      "identifier": "economy:map_archive",
++      "materials": {
++        "default": "entity_alphatest"
++      },
++      "textures": {
++        "default": "textures/entity/banner/banner"
++      },
++      "geometry": {
++        "default": "geometry.economy.display_extractor"
++      },
++      "render_controllers": [
++        "controller.render.default"
++      ]
++    }
++  }
++}
+diff --git a/economy_rp/ui/_ui_defs.json b/economy_rp/ui/_ui_defs.json
+new file mode 100644
+index 0000000..b02d24a
+--- /dev/null
++++ b/economy_rp/ui/_ui_defs.json
+@@ -0,0 +1 @@
++{"ui_defs":["ui/town_spike.json"]}
+diff --git a/economy_rp/ui/server_form.json b/economy_rp/ui/server_form.json
+new file mode 100644
+index 0000000..c14dd2a
+--- /dev/null
++++ b/economy_rp/ui/server_form.json
+@@ -0,0 +1,9 @@
++{
++  "namespace": "server_form",
++  "main_screen_content/server_form_factory": {
++    "control_ids": {
++      "long_form": "@town_spike.action_router",
++      "custom_form": "@town_spike.modal_router"
++    }
++  }
++}
+diff --git a/economy_rp/ui/town_spike.json b/economy_rp/ui/town_spike.json
+new file mode 100644
+index 0000000..1c99378
+--- /dev/null
++++ b/economy_rp/ui/town_spike.json
+@@ -0,0 +1,457 @@
++{
++  "namespace": "town_spike",
++  "action_router": {
++    "type": "panel",
++    "size": [
++      "100%",
++      "100%"
++    ],
++    "controls": [
++      {
++        "existing@server_form.long_form": {
++          "bindings": [
++            {
++              "binding_name": "#title_text"
++            },
++            {
++              "binding_type": "view",
++              "source_property_name": "((((#title_text - '§r§2§a§5§r') = #title_text) and ((#title_text - 'CUSTOMUI:BA') = #title_text)) and ((#title_text - '§r§2§6§a§r') = #title_text))",
++              "target_property_name": "#visible"
++            }
++          ]
++        }
++      },
++      {
++        "preview@common_dialogs.main_panel_no_buttons": {
++          "size": [
++            235,
++            190
++          ],
++          "max_size": [
++            "95%",
++            "92%"
++          ],
++          "$title_panel": "town_spike.title",
++          "$title_size": [
++            "100% - 15px",
++            14
++          ],
++          "$title_max_size": [
++            "100% - 15px",
++            14
++          ],
++          "$text_name": "#title_text",
++          "$title_text_binding_type": "none",
++          "$child_control": "server_form.long_form_panel",
++          "bindings": [
++            {
++              "binding_name": "#title_text"
++            },
++            {
++              "binding_type": "view",
++              "source_property_name": "(not ((#title_text - '§r§2§a§5§r') = #title_text))",
++              "target_property_name": "#visible"
++            }
++          ]
++        }
++      },
++      {
++        "market@common_dialogs.main_panel_no_buttons": {
++          "size": [
++            380,
++            195
++          ],
++          "max_size": [
++            "95%",
++            "92%"
++          ],
++          "$title_panel": "town_spike.market_title",
++          "$title_size": [
++            "100% - 15px",
++            14
++          ],
++          "$title_max_size": [
++            "100% - 15px",
++            14
++          ],
++          "$text_name": "#title_text",
++          "$title_text_binding_type": "none",
++          "$child_control": "town_spike.market_panel",
++          "bindings": [
++            {
++              "binding_name": "#title_text"
++            },
++            {
++              "binding_type": "view",
++              "source_property_name": "(not ((#title_text - '§r§2§6§a§r') = #title_text))",
++              "target_property_name": "#visible"
++            }
++          ]
++        }
++      }
++    ]
++  },
++  "modal_router": {
++    "type": "panel",
++    "size": [
++      "100%",
++      "100%"
++    ],
++    "controls": [
++      {
++        "existing@server_form.custom_form": {
++          "bindings": [
++            {
++              "binding_name": "#title_text"
++            },
++            {
++              "binding_type": "view",
++              "source_property_name": "((#title_text - '§r§2§a§5§r') = #title_text)",
++              "target_property_name": "#visible"
++            }
++          ]
++        }
++      },
++      {
++        "preview@common_dialogs.main_panel_no_buttons": {
++          "size": [
++            235,
++            190
++          ],
++          "max_size": [
++            "95%",
++            "92%"
++          ],
++          "$title_panel": "town_spike.title",
++          "$title_size": [
++            "100% - 15px",
++            14
++          ],
++          "$title_max_size": [
++            "100% - 15px",
++            14
++          ],
++          "$text_name": "#title_text",
++          "$title_text_binding_type": "none",
++          "$child_control": "server_form.custom_form_panel",
++          "bindings": [
++            {
++              "binding_name": "#title_text"
++            },
++            {
++              "binding_type": "view",
++              "source_property_name": "(not ((#title_text - '§r§2§a§5§r') = #title_text))",
++              "target_property_name": "#visible"
++            }
++          ]
++        }
++      }
++    ]
++  },
++  "title": {
++    "type": "panel",
++    "size": [
++      "100%",
++      14
++    ],
++    "controls": [
++      {
++        "bar": {
++          "type": "image",
++          "texture": "textures/ui/white",
++          "color": [
++            0.16,
++            0.27,
++            0.2
++          ],
++          "size": [
++            "100%",
++            "100%"
++          ]
++        }
++      },
++      {
++        "title": {
++          "type": "label",
++          "layer": 1,
++          "size": [
++            "100% - 8px",
++            "default"
++          ],
++          "anchor_from": "center",
++          "anchor_to": "center",
++          "text_alignment": "center",
++          "text": "#text",
++          "color": [
++            0.96,
++            0.88,
++            0.64
++          ],
++          "bindings": [
++            {
++              "binding_name": "#title_text"
++            },
++            {
++              "binding_type": "view",
++              "source_property_name": "(#title_text - '§r§2§a§5§r')",
++              "target_property_name": "#text"
++            }
++          ]
++        }
++      }
++    ]
++  },
++  "market_title": {
++    "type": "panel",
++    "size": [
++      "100%",
++      14
++    ],
++    "controls": [
++      {
++        "bar": {
++          "type": "image",
++          "texture": "textures/ui/white",
++          "color": [
++            0.16,
++            0.27,
++            0.2
++          ],
++          "size": [
++            "100%",
++            "100%"
++          ]
++        }
++      },
++      {
++        "title": {
++          "type": "label",
++          "layer": 1,
++          "size": [
++            "100% - 8px",
++            "default"
++          ],
++          "anchor_from": "center",
++          "anchor_to": "center",
++          "text_alignment": "center",
++          "text": "#text",
++          "color": [
++            0.96,
++            0.88,
++            0.64
++          ],
++          "bindings": [
++            {
++              "binding_name": "#title_text"
++            },
++            {
++              "binding_type": "view",
++              "source_property_name": "(#title_text - '§r§2§6§a§r')",
++              "target_property_name": "#text"
++            }
++          ]
++        }
++      }
++    ]
++  },
++  "market_panel": {
++    "type": "panel",
++    "size": [
++      "100%",
++      "100%"
++    ],
++    "controls": [
++      {
++        "background": {
++          "type": "image",
++          "texture": "textures/ui/white",
++          "color": [
++            0.13,
++            0.18,
++            0.15
++          ]
++        }
++      },
++      {
++        "seller": {
++          "type": "label",
++          "anchor_from": "top_left",
++          "anchor_to": "top_left",
++          "size": [
++            "26%",
++            "95%"
++          ],
++          "offset": [
++            5,
++            5
++          ],
++          "color": [
++            0.93,
++            0.9,
++            0.78
++          ],
++          "text": "#form_text",
++          "bindings": [
++            {
++              "binding_name": "#form_text"
++            }
++          ]
++        }
++      },
++      {
++        "cards": {
++          "type": "grid",
++          "anchor_from": "right_middle",
++          "anchor_to": "right_middle",
++          "size": [
++            "71%",
++            "96%"
++          ],
++          "grid_dimensions": [
++            3,
++            3
++          ],
++          "grid_item_template": "town_spike.market_card",
++          "collection_name": "form_buttons"
++        }
++      }
++    ]
++  },
++  "market_card": {
++    "type": "panel",
++    "size": [
++      "100%",
++      "100%"
++    ],
++    "bindings": [
++      {
++        "binding_type": "collection",
++        "binding_collection_name": "form_buttons",
++        "binding_name": "#form_button_text"
++      },
++      {
++        "binding_type": "view",
++        "source_property_name": "(not (#form_button_text = ''))",
++        "target_property_name": "#visible"
++      }
++    ],
++    "controls": [
++      {
++        "button@common_buttons.underline_button": {
++          "size": [
++            "100% - 3px",
++            "100% - 3px"
++          ],
++          "$pressed_button_name": "button.form_button_click",
++          "$button_text": "#null",
++          "$button_text_binding_type": "collection",
++          "$button_text_grid_collection_name": "form_buttons",
++          "default_control": "normal",
++          "hover_control": "focus",
++          "pressed_control": "pressed",
++          "bindings": [
++            {
++              "binding_type": "collection_details",
++              "binding_collection_name": "form_buttons"
++            }
++          ],
++          "controls": [
++            {
++              "normal": {
++                "type": "image",
++                "texture": "textures/ui/white",
++                "color": [
++                  0.22,
++                  0.29,
++                  0.24
++                ]
++              }
++            },
++            {
++              "focus": {
++                "type": "image",
++                "texture": "textures/ui/white",
++                "color": [
++                  0.3,
++                  0.41,
++                  0.29
++                ]
++              }
++            },
++            {
++              "pressed": {
++                "type": "image",
++                "texture": "textures/ui/white",
++                "color": [
++                  0.35,
++                  0.43,
++                  0.31
++                ]
++              }
++            },
++            {
++              "icon": {
++                "type": "image",
++                "size": [
++                  15,
++                  15
++                ],
++                "layer": 2,
++                "anchor_from": "top_middle",
++                "anchor_to": "top_middle",
++                "offset": [
++                  0,
++                  3
++                ],
++                "bindings": [
++                  {
++                    "binding_type": "collection",
++                    "binding_collection_name": "form_buttons",
++                    "binding_name": "#form_button_texture",
++                    "binding_name_override": "#texture"
++                  },
++                  {
++                    "binding_type": "collection",
++                    "binding_collection_name": "form_buttons",
++                    "binding_name": "#form_button_texture_file_system",
++                    "binding_name_override": "#texture_file_system"
++                  }
++                ]
++              }
++            },
++            {
++              "label": {
++                "type": "label",
++                "text": "#form_button_text",
++                "text_alignment": "center",
++                "size": [
++                  "100% - 4px",
++                  23
++                ],
++                "anchor_from": "bottom_middle",
++                "anchor_to": "bottom_middle",
++                "offset": [
++                  0,
++                  -2
++                ],
++                "layer": 2,
++                "color": [
++                  1,
++                  0.94,
++                  0.75
++                ],
++                "bindings": [
++                  {
++                    "binding_type": "collection",
++                    "binding_collection_name": "form_buttons",
++                    "binding_name": "#form_button_text"
++                  }
++                ]
++              }
++            }
++          ]
++        }
++      }
++    ]
++  }
++}
+diff --git a/src/core/map_survey.ts b/src/core/map_survey.ts
+new file mode 100644
+index 0000000..d5223ea
+--- /dev/null
++++ b/src/core/map_survey.ts
+@@ -0,0 +1,71 @@
++import { eveningWindow } from './competitive_policy.js';
++import { utcEpochToChicagoCivil } from './lottery_schedule.js';
++
++export interface SurveyRecord {
++  scheduledDay?: string;
++  checkpoint?: { wall: string; nextTile: number };
++  active?: { id: string; nextTile: number };
++}
++export interface SurveyConditions {
++  maintenance: boolean;
++  busy: boolean;
++  commissioned: boolean;
++}
++export interface SurveyStore {
++  read(): SurveyRecord;
++  save(value: SurveyRecord): void;
++}
++
++export function surveyTile(index: number, centerX: number, centerZ: number) {
++  if (!Number.isInteger(index) || index < 0 || index >= 64) throw Error('Invalid map tile');
++  const row=Math.floor(index/8), column=index%8;
++  const x=centerX-896+column*256, z=centerZ-896+row*256;
++  if (![x,z].every(n=>Number.isSafeInteger(n)&&Math.abs(n)<=30_000_000)) throw Error('Invalid map centre');
++  return {row:row+1,column:column+1,x,z};
++}
++
++/** The caller persists the claim before spawning and passes its id through every async visit. */
++export class MapSurveySchedule {
++  constructor(private readonly store:SurveyStore) {}
++
++  begin(mode:'manual'|'daily', now:number, startMinute:number, conditions:SurveyConditions, id:string):boolean {
++    if (!Number.isInteger(startMinute)||startMinute<0||startMinute>=1440||!id) throw Error('Invalid survey schedule');
++    const civil=utcEpochToChicagoCivil(now),record=this.store.read();
++    const daily=mode==='daily';
++    if(daily&&(record.scheduledDay===civil.dateKey||civil.hour*60+civil.minute!==startMinute))return false;
++    const blocked=record.active||conditions.maintenance||conditions.busy||!conditions.commissioned||eveningWindow(now).huntPaused;
++    if(blocked){
++      if(daily)this.store.save({...record,scheduledDay:civil.dateKey});
++      return false;
++    }
++    this.store.save({...record,...(daily?{scheduledDay:civil.dateKey}:{}),active:{id,nextTile:0}});
++    return true;
++  }
++
++  bindWall(id:string,wall:string):void {
++    const record=this.store.read();
++    if(!wall||record.active?.id!==id||record.active.nextTile!==0)throw Error('Map survey changed');
++    const nextTile=record.checkpoint?.wall===wall?record.checkpoint.nextTile:0;
++    this.store.save({...record,active:{id,nextTile},checkpoint:{wall,nextTile}});
++  }
++
++  finishTile(id:string,index:number):void {
++    const record=this.store.read();
++    if(record.active?.id!==id||record.active.nextTile!==index)throw Error('Map survey changed');
++    if(index===63){
++      const {active,checkpoint,...remaining}=record;
++      this.store.save(remaining);
++      return;
++    }
++    this.store.save({...record,active:{id,nextTile:index+1},
++      ...(record.checkpoint&&{checkpoint:{...record.checkpoint,nextTile:index+1}})});
++  }
++
++  stop(id:string):void {
++    const record=this.store.read();
++    if(record.active?.id===id){
++      const {active,...remaining}=record;
++      this.store.save(remaining);
++    }
++  }
++}
+diff --git a/src/core/map_wall_projection.ts b/src/core/map_wall_projection.ts
+new file mode 100644
+index 0000000..84a57bb
+--- /dev/null
++++ b/src/core/map_wall_projection.ts
+@@ -0,0 +1,21 @@
++type Point = Readonly<{x:number;y:number;z:number}>;
++type Position = Readonly<{x:number;z:number}>;
++
++/** The three frame block positions come from the commissioned monument. The border is half open. */
++export function projectWallMarker(northwest:Point, northeast:Point, southwest:Point, border:Position, point:Position) {
++  const col=(point.x-border.x+1024)/256, row=(point.z-border.z+1024)/256;
++  if (!(col>=0 && col<8 && row>=0 && row<8)) return undefined;
++  const rightX=(northeast.x-northwest.x)/7, rightZ=(northeast.z-northwest.z)/7;
++  if (northeast.y!==northwest.y || southwest.y!==northwest.y-7 ||
++      southwest.x!==northwest.x || southwest.z!==northwest.z ||
++      !Number.isInteger(rightX) || !Number.isInteger(rightZ) || Math.abs(rightX)+Math.abs(rightZ)!==1) {
++    throw Error('Expected a vertical eight-by-eight commissioned map wall');
++  }
++  // A south-facing frame lies near the north side of its block. Rotate that face with the wall.
++  const faceOffset=-0.38;
++  return {
++    x:northwest.x+.5+(col-.5)*rightX-faceOffset*rightZ,
++    y:northwest.y+1-row,
++    z:northwest.z+.5+(col-.5)*rightZ+faceOffset*rightX
++  };
++}
+diff --git a/src/gameplay/admin_ui.ts b/src/gameplay/admin_ui.ts
+index 3f46ed5..9cecc57 100644
+--- a/src/gameplay/admin_ui.ts
++++ b/src/gameplay/admin_ui.ts
+@@ -1,3 +1,4 @@
++import {SHOP_GRID_KEY,shopGridEnabled} from './ui/menu.js';
+ import {withListingStock} from './listing_shelf_transaction.js';
+ import {openCompetitionSetup} from './competition_setup.js';
+ import {openCivicSetup} from './civic_setup.js';
+@@ -133,11 +134,12 @@ export async function openAdminMenu(player:Player,platform:EconomyPlatform,resum
+       .button("§bTown & Civic Structures\n§7Mark town corners or register structures", "textures/items/compass_item")
+       .button("Get Admin Tool\n§7Resume this menu after building", "textures/items/compass_item")
+       .button("Start Crown Auction", "textures/items/gold_ingot")
++      .button(shopGridEnabled()?"Use stock shop list":"Enable shop grid", "textures/items/emerald")
+       .button("Close");
+ 
+ 
+    const response=await showAdminFormWithRetry(player,form);
+-   if(!response||response.selection===undefined||response.selection===12)return;
++   if(!response||response.selection===undefined||response.selection===13)return;
+    actionStarted=true;
+    switch(response.selection){
+     case 0: page=await handleDiagnosticsFlow(player,platform);break;
+@@ -152,6 +154,10 @@ export async function openAdminMenu(player:Player,platform:EconomyPlatform,resum
+     case 9: page='civic';break;
+     case 10: await changeMenuInventory(player,()=>issueAdminReopenTool(player));break;
+     case 11: await manageCrownCalendar(player, platform);break;
++    case 12:
++      if(!player.isValid||player.playerPermissionLevel!==PlayerPermissionLevel.Operator||!SessionManager.isCurrent(player,sessionToken))return;
++      world.setDynamicProperty(SHOP_GRID_KEY,!shopGridEnabled());
++      player.sendMessage(shopGridEnabled()?'Shop grid enabled.':'Stock shop list enabled.');return;
+     default:return;
+    }
+   }catch(error){
+diff --git a/src/gameplay/advancements.ts b/src/gameplay/advancements.ts
+index e3f6989..cda74f4 100644
+--- a/src/gameplay/advancements.ts
++++ b/src/gameplay/advancements.ts
+@@ -1,3 +1,4 @@
++import {gameplayPlayers,afterGameplaySpawn,isMapSurveyor} from '../runtime/map_surveyor_identity.js';
+ /**
+  * Central Bank & Player Economy — BedrockAdvancements (BA) Integration & Milestones Companion
+  * Corrected external client protocol matching BA 2.0.6 bridge specifications.
+@@ -217,7 +218,7 @@ export class BAClient {
+ 
+             if (!advId) return;
+ 
+-            const player = world.getAllPlayers().find((p) => {
++            const player = gameplayPlayers().find((p) => {
+               if (!p.isValid) return false;
+               if (playerId && p.id === playerId) return true;
+               if (!playerId && playerName && p.name === playerName) return true;
+@@ -638,7 +639,7 @@ export class ServerMilestonesCompanion {
+ 
+     // Block interaction listener (afterEvent to avoid phantom cancel triggers)
+     world.afterEvents.playerInteractWithBlock.subscribe((event) => {
+-      this.handleBlockInteraction(event.player, event.block);
++      if(!isMapSurveyor(event.player))this.handleBlockInteraction(event.player, event.block);
+     });
+ 
+     // Script event listener for registered external integration hooks
+@@ -648,7 +649,7 @@ export class ServerMilestonesCompanion {
+     });
+ 
+     // Player join hook to load persisted milestones and retry pending milestone #8
+-    world.afterEvents.playerSpawn.subscribe((event) => {
++    world.afterEvents.playerSpawn.subscribe((event) => afterGameplaySpawn(event.player,()=>{
+       if (event.initialSpawn && event.player.isValid) {
+         this.loadPlayerConfirmedMilestones(event.player);
+         system.runTimeout(() => {
+@@ -657,7 +658,7 @@ export class ServerMilestonesCompanion {
+           }
+         }, 20);
+       }
+-    });
++    }));
+   }
+ 
+   /**
+@@ -799,7 +800,7 @@ export class ServerMilestonesCompanion {
+   }
+ 
+   private retryAllPendingOnline(): void {
+-    for (const player of world.getAllPlayers()) {
++    for (const player of gameplayPlayers()) {
+       if (player.isValid) {
+         this.retryPendingMilestone(player);
+       }
+@@ -978,7 +979,7 @@ export class ServerMilestonesCompanion {
+     const currentTick = system.currentTick;
+     const activePlayerIds = new Set<string>();
+ 
+-    for (const player of world.getAllPlayers()) {
++    for (const player of gameplayPlayers()) {
+       if (!player.isValid) continue;
+       activePlayerIds.add(player.id);
+ 
+@@ -1158,9 +1159,9 @@ export class ServerMilestonesCompanion {
+         const pid = typeof parsed.playerId === "string" ? parsed.playerId : "";
+         const pname = typeof parsed.player === "string" ? parsed.player : "";
+         if (pid) {
+-          player = world.getAllPlayers().find((p) => p.id === pid);
++          player = gameplayPlayers().find((p) => p.id === pid);
+         } else if (pname) {
+-          player = world.getAllPlayers().find((p) => p.name === pname || p.id === pname);
++          player = gameplayPlayers().find((p) => p.name === pname || p.id === pname);
+         }
+       } catch {
+         // Not a JSON payload
+diff --git a/src/gameplay/arena_setup_ui.ts b/src/gameplay/arena_setup_ui.ts
+index cf84779..344d400 100644
+--- a/src/gameplay/arena_setup_ui.ts
++++ b/src/gameplay/arena_setup_ui.ts
+@@ -1,3 +1,4 @@
++import {gameplayPlayers} from '../runtime/map_surveyor_identity.js';
+ import {saveCivicZone} from '../runtime/civic_zones.js';
+ import {world,PlayerPermissionLevel,type Player} from '@minecraft/server';
+ import {ModalFormData,MessageFormData} from '@minecraft/server-ui';
+@@ -23,7 +24,7 @@ export function verifyPlacedArena(placement:ArenaPlacement):void {
+   if(!dimension.getBlock(p)?.isAir||!dimension.getBlock({...p,y:p.y+1})?.isAir||!dimension.getBlock({...p,y:p.y-1})?.isSolid)throw Error('A fighter or entryway standing position is unloaded, obstructed or unsupported');
+  }
+  // Bound the read-only survey to the43×43structure footprint and its height.
+- for(const player of world.getAllPlayers())if(player.dimension.id===placement.dimension&&player.location.x>=placement.origin.x&&player.location.x<placement.origin.x+43&&player.location.z>=placement.origin.z&&player.location.z<placement.origin.z+43&&player.location.y>=placement.origin.y&&player.location.y<placement.origin.y+ARENA_PROFILE.dimensions[1])throw Error('Everyone must leave the arena footprint before commissioning');
++ for(const player of gameplayPlayers())if(player.dimension.id===placement.dimension&&player.location.x>=placement.origin.x&&player.location.x<placement.origin.x+43&&player.location.z>=placement.origin.z&&player.location.z<placement.origin.z+43&&player.location.y>=placement.origin.y&&player.location.y<placement.origin.y+ARENA_PROFILE.dimensions[1])throw Error('Everyone must leave the arena footprint before commissioning');
+ }
+ export function persistArenaPlacement(placement:ArenaPlacement):void{
+  const geometry=arenaPlacementGeometry(placement);
+diff --git a/src/gameplay/bank_bay_labels.ts b/src/gameplay/bank_bay_labels.ts
+index 5d62d40..b5c2aae 100644
+--- a/src/gameplay/bank_bay_labels.ts
++++ b/src/gameplay/bank_bay_labels.ts
+@@ -1,3 +1,4 @@
++import {gameplayPlayers} from '../runtime/map_surveyor_identity.js';
+ import {world,system,TextPrimitive,type Player} from '@minecraft/server';
+ import {bankLabelViewers} from './bank_label_visibility.js';
+ import type {EconomyPlatform} from './types.js';
+@@ -75,5 +76,5 @@ export class BankBayLabelController {
+ let installed=false;
+ export function installBankBayLabels(platform:EconomyPlatform):void {
+   if(installed)return;installed=true;const controller=new BankBayLabelController();
+-  system.runInterval(()=>{try{controller.refresh(platform,world.getAllPlayers());}catch(error){controller.clear();console.warn(`[Bank bay labels] ${String(error)}`);}},40);
++  system.runInterval(()=>{try{controller.refresh(platform,gameplayPlayers());}catch(error){controller.clear();console.warn(`[Bank bay labels] ${String(error)}`);}},40);
+ }
+diff --git a/src/gameplay/bank_entry.ts b/src/gameplay/bank_entry.ts
+index 5694237..8656a34 100644
+--- a/src/gameplay/bank_entry.ts
++++ b/src/gameplay/bank_entry.ts
+@@ -1,3 +1,4 @@
++import {gameplayPlayers} from '../runtime/map_surveyor_identity.js';
+ import {world,system,type Player} from '@minecraft/server';
+ import type {BankState} from '../runtime/bank.js';
+ import {BANK_LAYOUT} from '../runtime/layout.js';
+@@ -41,7 +42,7 @@ export function installBankWelcome(platform:EconomyPlatform):void {
+   try{
+    const state=platform.bank.getState();
+    const bank=state?.structureHash===BANK_LAYOUT.structureHash?state:undefined;
+-   const players=world.getAllPlayers().filter(p=>p?.isValid);tracker.retain(new Set(players.map(p=>p.id)));
++   const players=gameplayPlayers().filter(p=>p?.isValid);tracker.retain(new Set(players.map(p=>p.id)));
+    for(const player of players){
+     if(!player.isValid)continue;
+     const crossing=tracker.observe(player.id,player.dimension.id,player.location,bank,Date.now());if(!crossing)continue;
+diff --git a/src/gameplay/bank_teller_labels.ts b/src/gameplay/bank_teller_labels.ts
+index 418dac2..060ff4e 100644
+--- a/src/gameplay/bank_teller_labels.ts
++++ b/src/gameplay/bank_teller_labels.ts
+@@ -1,3 +1,4 @@
++import {gameplayPlayers} from '../runtime/map_surveyor_identity.js';
+ import {world,system,TextPrimitive,type Player} from '@minecraft/server';
+ import type {EconomyPlatform} from './types.js';
+ import {bankLabelViewers} from './bank_label_visibility.js';
+@@ -27,5 +28,5 @@ export class BankTellerLabelController{
+ let installed=false;
+ export function installBankTellerLabels(platform:EconomyPlatform):void{
+  if(installed)return;installed=true;const controller=new BankTellerLabelController();
+- system.runInterval(()=>{try{controller.refresh(platform,world.getAllPlayers());}catch(error){controller.clear();console.warn(`[BANK_TELLER_LABELS] ${String(error)}`);}},20);
++ system.runInterval(()=>{try{controller.refresh(platform,gameplayPlayers());}catch(error){controller.clear();console.warn(`[BANK_TELLER_LABELS] ${String(error)}`);}},20);
+ }
+diff --git a/src/gameplay/bank_wall_screens.ts b/src/gameplay/bank_wall_screens.ts
+index 31faaa7..17ffa2a 100644
+--- a/src/gameplay/bank_wall_screens.ts
++++ b/src/gameplay/bank_wall_screens.ts
+@@ -1,3 +1,4 @@
++import {gameplayPlayers} from '../runtime/map_surveyor_identity.js';
+ import {BOARD_ICONS} from './board_icons.js';
+ import {friendlyItemName} from './item_presentation.js';
+ import {isRequestActive} from './request_activity.js';
+@@ -69,5 +70,5 @@ let installed=false;
+ export function installBankWallScreens(platform:EconomyPlatform):void{
+  if(installed)return;installed=true;
+  const controller=new BankWallScreenController();
+- system.runInterval(()=>{try{controller.refresh(platform,world.getAllPlayers());}catch(error){controller.clear();console.warn(`[BANK_SCREENS] ${String(error)}`);}},40);
++ system.runInterval(()=>{try{controller.refresh(platform,gameplayPlayers());}catch(error){controller.clear();console.warn(`[BANK_SCREENS] ${String(error)}`);}},40);
+ }
+diff --git a/src/gameplay/catalog_ui.ts b/src/gameplay/catalog_ui.ts
+index fbbdb4a..df179dd 100644
+--- a/src/gameplay/catalog_ui.ts
++++ b/src/gameplay/catalog_ui.ts
+@@ -8,7 +8,7 @@ import {quoteListing,type ListingQuote} from '../core/market_listing.js';
+ import {SessionManager,isPlayerInProximity} from './validation.js';
+ import {requireBankAccess} from './bank_access.js';
+ import {playTransactionSuccessFeedback} from './transaction_feedback.js';
+-import {WORDS,menuTitle,plain,tone,showMenu,showConfirm} from './ui/menu.js';
++import {shopGridEnabled,WORDS,menuTitle,plain,tone,showMenu,showConfirm} from './ui/menu.js';
+ const PAGE_SIZE=5;
+ export function describeMarketItem(preview:ItemPreview,quantity=preview.amount):string {
+  const rows=[`${quantity} × ${preview.nameTag?plain(preview.nameTag):friendlyItemName(preview.typeId)}`];
+@@ -34,11 +34,12 @@ export async function openShopCatalog(player:Player,platform:EconomyPlatform,sta
+  try{
+   while(true){
+    const live=current(),lots=live.lotIds.map(id=>platform.engine.getLedger().lots.get(id)).filter((lot):lot is LotRecord=>lot?.status==='ACTIVE');
+-   const pages=Math.max(1,Math.ceil(lots.length/PAGE_SIZE));page=Math.min(page,pages-1);const rows=lots.slice(page*PAGE_SIZE,page*PAGE_SIZE+PAGE_SIZE);
+-   const answer=await showMenu(player,{area:'Shop',screen:live.displayName,exit:'close',pager:{page,pages},
+-    body:[live.displayName,(preview?'Customer preview · ':'')+'Sold by '+plain(platform.engine.getAccount(live.ownerAccountId)?.displayName||'Merchant'),
++   const grid=shopGridEnabled(),size=grid?6:PAGE_SIZE;
++   const pages=Math.max(1,Math.ceil(lots.length/size));page=Math.min(page,pages-1);const rows=lots.slice(page*size,page*size+size);
++   const answer=await showMenu(player,{area:'Shop',screen:live.displayName,layout:grid?'grid':'list',exit:'close',pager:{page,pages},
++    body:grid?['Seller',plain(platform.engine.getAccount(live.ownerAccountId)?.displayName||'Merchant'),rows.length?'Each price buys the quantity shown.':'Nothing is for sale right now.']:[live.displayName,(preview?'Customer preview · ':'')+'Sold by '+plain(platform.engine.getAccount(live.ownerAccountId)?.displayName||'Merchant'),
+      rows.length?'Choose a listing to see details.':'Nothing is for sale right now.'],
+-    buttons:rows.map(lot=>({id:lot.lotId,label:title(lot),detail:`${lot.priceCoins} coins · ${pack(lot)?lot.catalog!.components.length+' items in pack':lot.count+' items'}`,icon:itemIcon(lot.itemPreview.typeId)}))
++    buttons:rows.map(lot=>({id:lot.lotId,label:title(lot),detail:grid?`${pack(lot)?'1 pack':lot.count} for ${lot.priceCoins} coins`:`${lot.priceCoins} coins · ${pack(lot)?lot.catalog!.components.length+' items in pack':lot.count+' items'}`,icon:itemIcon(lot.itemPreview.typeId)}))
+    });
+    if(answer.kind!=='selected'||answer.id==='exit')return;current();
+    if(answer.id==='previous'){page--;continue;}if(answer.id==='next'){page++;continue;}
+diff --git a/src/gameplay/civic_board_labels.ts b/src/gameplay/civic_board_labels.ts
+index 88efc09..4ebd6a7 100644
+--- a/src/gameplay/civic_board_labels.ts
++++ b/src/gameplay/civic_board_labels.ts
+@@ -1,3 +1,4 @@
++import {gameplayPlayers} from '../runtime/map_surveyor_identity.js';
+ import {world,system,TextPrimitive,type Player} from '@minecraft/server';
+ import {civicZones,contains} from '../runtime/civic_zones.js';
+ import {financialServices} from './financial_gameplay.js';
+@@ -27,4 +28,4 @@ export class CivicBoardLabelController{
+  }
+ }
+ let installed=false;
+-export function installCivicBoardLabels():void{if(installed)return;installed=true;const controller=new CivicBoardLabelController();system.runInterval(()=>{try{controller.refresh(world.getAllPlayers());}catch(error){controller.clear();console.warn(`[CIVIC_BOARD_LABELS] ${String(error)}`);}},40);}
++export function installCivicBoardLabels():void{if(installed)return;installed=true;const controller=new CivicBoardLabelController();system.runInterval(()=>{try{controller.refresh(gameplayPlayers());}catch(error){controller.clear();console.warn(`[CIVIC_BOARD_LABELS] ${String(error)}`);}},40);}
+diff --git a/src/gameplay/combat_integration.ts b/src/gameplay/combat_integration.ts
+index e2aec59..ab7847d 100644
+--- a/src/gameplay/combat_integration.ts
++++ b/src/gameplay/combat_integration.ts
+@@ -1,3 +1,4 @@
++import {gameplayPlayers,isMapSurveyor,isSurveyorDeparture,afterGameplaySpawn} from '../runtime/map_surveyor_identity.js';
+ import {arenaRelocationBlocksRuntime} from '../runtime/arena_relocation_state.js';
+ import {MeleeEvidence} from '../runtime/melee_evidence.js';
+ import {PhoenixInterceptions} from '../runtime/phoenix_interceptions.js';
+@@ -233,7 +234,7 @@ function findBedrockPlayer(playerId: string, customResolver?: (id: string) => Pl
+     if (custom) return custom;
+   }
+   try {
+-    for (const p of world.getAllPlayers()) {
++    for (const p of gameplayPlayers()) {
+       if (p.id === playerId || (activePlatform && activePlatform.account(p) === playerId)) return p;
+     }
+   } catch {
+@@ -1122,7 +1123,7 @@ export function installCombatAndBountySubsystem(
+     signal.subscribe(guarded);
+   };
+   try {
+-    for (const player of world.getAllPlayers()) registerSession(player);
++    for (const player of gameplayPlayers()) registerSession(player);
+     const before = world.beforeEvents as Record<string, any>;
+     const after = world.afterEvents as Record<string, any>;
+     subscribe(before.entityHurt, event => {
+@@ -1180,14 +1181,14 @@ export function installCombatAndBountySubsystem(
+       }catch(error){fail(error);}
+     });
+     subscribe(after.playerLeave,event => {
+-      if (!event.playerId || !lifecycle?.healthy) return;
++      if (!event.playerId || isSurveyorDeparture(event.playerId) || !lifecycle?.healthy) return;
+       const session = sessions.get(event.playerId);
+       sessions.delete(event.playerId);
+       try { lifecycle.disconnect(event.playerId,Date.now(),session?.token ?? `left_${event.playerId}_${Date.now()}`,financialServices()?.combatLog?.ownsWilderness===true); }
+       catch (err) { fail(err); }
+     });
+     if(typeof after.playerDimensionChange?.subscribe==='function')subscribe(after.playerDimensionChange,event=>{
+-      const player=event.player;if(!player?.id)return;const match=runtime.getPlayerActiveMatch(player.id);
++      const player=event.player;if(!player?.id||isMapSurveyor(player))return;const match=runtime.getPlayerActiveMatch(player.id);
+       if((match?.kind==='CASUAL'||match?.kind==='FFA')&&['QUEUED','STAGING','ACTIVE'].includes(match.state)){
+         try{const account=runtime.resolveAccountId(player.id);arenaPort.withdrawPractice?.(account);}catch(error){fail(error);}
+       }
+@@ -1208,7 +1209,7 @@ export function installCombatAndBountySubsystem(
+         }
+       }catch(error){fail(error);}
+     });
+-    subscribe(after.playerSpawn,event => {
++    subscribe(after.playerSpawn,event => afterGameplaySpawn(event.player,()=>{
+       if (!event.initialSpawn || !event.player?.id) return;
+       const session = registerSession(event.player);
+       system.run(() => {
+@@ -1218,7 +1219,7 @@ export function installCombatAndBountySubsystem(
+         try { lifecycle!.reconnect(event.player.id,guard,activeDependencies?.recoveryActions); }
+         catch (err) { fail(err); }
+       });
+-    });
++    }));
+     const boundaryGuard=system.runInterval(()=>{
+       // This guard examines only the at-most-eight fighters. Monetary readiness is
+       // checked by admission, damage and the existing service heartbeat; avoid
+diff --git a/src/gameplay/combat_log_native.ts b/src/gameplay/combat_log_native.ts
+index b263549..ce23bc2 100644
+--- a/src/gameplay/combat_log_native.ts
++++ b/src/gameplay/combat_log_native.ts
+@@ -1,3 +1,4 @@
++import {gameplayPlayers,isMapSurveyor,isSurveyorDeparture,afterGameplaySpawn} from '../runtime/map_surveyor_identity.js';
+ import {world,system,PlayerPermissionLevel,type Player} from '@minecraft/server';
+ import {CombatLogRecovery,type CombatLogRecord} from '../core/combat_log_recovery.js';
+ import {CombatLogCoordinator,type CombatLogNativeRequest} from './combat_log_coordinator.js';
+@@ -19,7 +20,7 @@ export function installCombatLogNative(state:Installed,qualification:()=>boolean
+  const supported=[before.playerLeave,after.playerLeave,after.playerSpawn,system.afterEvents.scriptEventReceive,shutdown]
+   .every(signal=>typeof signal?.subscribe==='function'&&typeof signal?.unsubscribe==='function');
+  const register=(player:Player)=>{if(player?.isValid)sessions.set(player.id,{player,token:`${boot}_${++serial}`});};
+- for(const player of world.getAllPlayers())register(player);
++ for(const player of gameplayPlayers())register(player);
+  const recovery=new CombatLogRecovery(state.gateway);
+  const qualified=()=>supported&&!stopping&&qualification();
+  const send=(action:string,request:CombatLogNativeRequest)=>world.getDimension('minecraft:overworld').runCommand('scriptevent economy:combat_log '+JSON.stringify({action,request}));
+@@ -54,11 +55,11 @@ export function installCombatLogNative(state:Installed,qualification:()=>boolean
+  const subscribe=(signal:any,callback:(event:any)=>void)=>{signal.subscribe(callback);state.stop.push(()=>signal.unsubscribe(callback));};
+  if(!supported)return;
+  subscribe(shutdown,()=>{stopping=true;coordinator.shutdown();});
+- subscribe(before.playerLeave,event=>{try{if(departingNames.size<256)departingNames.set(event.player.id,event.player.name);coordinator.beforeLeave(event.player.id);}catch(error){state.lastError=String(error);}});
+- subscribe(after.playerLeave,event=>{try{coordinator.afterLeave(event.playerId);}catch(error){state.lastError=String(error);}sessions.delete(event.playerId);system.run(()=>departingNames.delete(event.playerId));});
+- subscribe(after.playerSpawn,event=>{
++ subscribe(before.playerLeave,event=>{if(isMapSurveyor(event.player))return;try{if(departingNames.size<256)departingNames.set(event.player.id,event.player.name);coordinator.beforeLeave(event.player.id);}catch(error){state.lastError=String(error);}});
++ subscribe(after.playerLeave,event=>{if(isSurveyorDeparture(event.playerId))return;try{coordinator.afterLeave(event.playerId);}catch(error){state.lastError=String(error);}sessions.delete(event.playerId);system.run(()=>departingNames.delete(event.playerId));});
++ subscribe(after.playerSpawn,event=>afterGameplaySpawn(event.player,()=>{
+   register(event.player);system.run(()=>{try{coordinator.reconnect(event.player.id);}catch(error){state.lastError=String(error);}});
+- });
++ }));
+  subscribe(system.afterEvents.scriptEventReceive,event=>{
+   if(event.id==='economy:departure_safety_ack'){
+    if(event.sourceType!=='Server'||event.sourceEntity||event.sourceBlock||stopping)return;
+@@ -88,7 +89,7 @@ export function installCombatLogNative(state:Installed,qualification:()=>boolean
+     if(!notified.has(request.consequenceId)){
+      notified.add(request.consequenceId);
+      state.online.get(request.entityId)?.player.sendMessage('§e[Combat-log] Recovery is held safely for operator review: '+reason);
+-     for(const player of world.getAllPlayers())if(player.playerPermissionLevel===PlayerPermissionLevel.Operator)player.sendMessage('§e[Combat-log review] '+request.accountId+': '+reason);
++     for(const player of gameplayPlayers())if(player.playerPermissionLevel===PlayerPermissionLevel.Operator)player.sendMessage('§e[Combat-log review] '+request.accountId+': '+reason);
+     }
+     return;
+    }
+@@ -113,5 +114,5 @@ export function installCombatLogNative(state:Installed,qualification:()=>boolean
+    else if(record.executionEntityId)send('STATUS',combatLogRequest(record));
+   }catch(error){state.lastError=String(error);}
+  },40);state.stop.push(()=>{stopping=true;coordinator.shutdown();system.clearRun(interval);for(const entry of safetyRequests.values())system.clearRun(entry.timer);safetyRequests.clear();departingNames.clear();});
+- for(const player of world.getAllPlayers())system.run(()=>coordinator.reconnect(player.id));
++ for(const player of gameplayPlayers())system.run(()=>coordinator.reconnect(player.id));
+ }
+diff --git a/src/gameplay/crown_finance_adapter.ts b/src/gameplay/crown_finance_adapter.ts
+index 7ba6710..97f1341 100644
+--- a/src/gameplay/crown_finance_adapter.ts
++++ b/src/gameplay/crown_finance_adapter.ts
+@@ -1,3 +1,4 @@
++import {gameplayPlayers} from '../runtime/map_surveyor_identity.js';
+ import { crownPeekStatus, unlockCrownPeek } from '../core/crown_peek.js';
+ import { utcEpochToChicagoCivil } from '../core/lottery_schedule.js';
+ import {crownBidderEvidence} from '../core/auction_bid_evidence.js';
+@@ -27,7 +28,7 @@ export function crownFinancePort(player: Player, platform: EconomyPlatform,servi
+     try {
+       return (
+         player.isValid &&
+-        world.getAllPlayers().some((p) => p === player) &&
++        gameplayPlayers().some((p) => p === player) &&
+         platform.account(player) === boundAccount &&
+         platform.engine.getBankCommission()?.commissioned === true &&
+         !platform.bank.isMaintenance() &&
+diff --git a/src/gameplay/financial_gameplay.ts b/src/gameplay/financial_gameplay.ts
+index 4d2db2e..09945e3 100644
+--- a/src/gameplay/financial_gameplay.ts
++++ b/src/gameplay/financial_gameplay.ts
+@@ -1,3 +1,5 @@
++import {gameplayPlayers} from '../runtime/map_surveyor_identity.js';
++import { isMapSurveyor, SURVEYOR_NAME } from '../runtime/map_surveyor_identity.js';
+ import {installCacheItemUse} from './place_hunting_cache.js';
+ import {showProfile} from './profiles_ui.js';
+ import {bountyRow,bountyDetails,bountyRules,bountyTime} from './bounty_presentation.js';
+@@ -91,7 +93,7 @@ function name(state:Installed,account?:string):string {
+   return sanitizePlayerDisplayName(account?state.platform.engine.getAccount(account)?.displayName??'Player':'Player');
+ }
+ function validPlayer(state:Installed,player:Player,account:string):boolean {
+-  return player.isValid&&available(state)&&world.getAllPlayers().some(p=>p.id===player.id&&p===player)&&
++  return player.isValid&&available(state)&&gameplayPlayers().some(p=>p.id===player.id&&p===player)&&
+     state.platform.account(player)===account&&requireBankAccess(player,state.platform);
+ }
+ function broadcastReward(state:Installed,notice:Readonly<RewardNotice>):void {
+@@ -343,6 +345,7 @@ export function installFinancialGameplay(platform:EconomyPlatform,milestoneCount
+     return binding.player as unknown as RewardPlayer;
+   }));
+   const online=(player:Player,respawn:boolean)=>{
++    if(isMapSurveyor(player))return;
+     if(!player?.isValid||!available(state))return;
+     const account=platform.account(player);state.online.set(player.id,{account,player});
+     if(respawn){if(state.combat.newTermsVersion!==2&&!state.combat.isArenaAdmitted(account))cleanupPlayerBountyCompasses(player);combatEffectsFor(player).forgetAfterDeath();}
+@@ -380,7 +383,7 @@ export function installFinancialGameplay(platform:EconomyPlatform,milestoneCount
+       }
+     }
+   };
+-  for(const player of world.getAllPlayers())online(player,false);
++  for(const player of gameplayPlayers())online(player,false);
+   // A restarted match has no native combat proof to resume. Preserve original stakes via full cancellation refunds.
+   if(available(state)){
+     for(const match of state.combat.matches())if(match.state!=='GG')state.combat.settleArena(cancelMatch(match,'Server restart before committed result',Date.now()),Date.now());
+@@ -401,7 +404,10 @@ export function installFinancialGameplay(platform:EconomyPlatform,milestoneCount
+     signal.subscribe(fn);state.stop.push(()=>signal.unsubscribe(fn));return true;
+   };
+   const encounters=new CombatEncounters();
+-  subscribe(after.playerSpawn,event=>{try{online(event.player,!event.initialSpawn);}catch(error){state.lastError=String(error);}});
++  subscribe(after.playerSpawn,({player,initialSpawn})=>{
++    const register=()=>{try{if(player.isValid)online(player,!initialSpawn);}catch(error){state.lastError=String(error);}};
++    if(player.name===SURVEYOR_NAME)system.run(register);else register();
++  });
+   subscribe(after.playerLeave,event=>{
+     const binding=state.online.get(event.playerId);state.online.delete(event.playerId);if(binding)encounters.clear(binding.account);
+     if(binding&&available(state))try{state.combat.cancelQueue(binding.account,Date.now());}catch(error){state.lastError=String(error);}
+@@ -531,7 +537,7 @@ export function installFinancialGameplay(platform:EconomyPlatform,milestoneCount
+       if(forced&&state.combatLog)state.combatLog.coordinator.acknowledge(combatLogRequest(consequence),{death:true,financial:true});
+       if((!competitive&&attributed) || !state.combat.isWanted(target.account, now)){
+         for(const b of state.online.values())cleanupPlayerBountyCompasses(b.player,{target:target.account});
+-        for(const p of world.getAllPlayers())cleanupPlayerBountyCompasses(p,{target:target.account});
++        for(const p of gameplayPlayers())cleanupPlayerBountyCompasses(p,{target:target.account});
+       }
+     }catch(error){state.lastError=String(error);console.warn(`[ECONOMY_COMBAT] Pending death resolution fenced: ${String(error)}`);}
+   });
+@@ -593,19 +599,19 @@ export function installFinancialGameplay(platform:EconomyPlatform,milestoneCount
+   const passives=new StreakPassives();
+   const interval=system.runInterval(()=>{
+     if(!available(state))return;
+-    try { notifyTreasuryOperators(world.getAllPlayers(),platform.engine.getLedger().publicHolds.get(ROYAL_FREE_HOLD)?.coins??0,Date.now()); }
++    try { notifyTreasuryOperators(gameplayPlayers(),platform.engine.getLedger().publicHolds.get(ROYAL_FREE_HOLD)?.coins??0,Date.now()); }
+     catch(error) { console.warn(`[Treasury monitor] ${String(error)}`); }
+     try{
+       state.evening.tick();
+       if(state.weekly.launch()){
+         const refill=state.staffReserve.tick(Date.now());
+-        if(refill.notice)for(const player of world.getAllPlayers())if(player.isValid&&player.playerPermissionLevel===PlayerPermissionLevel.Operator)player.sendMessage(`§e[Treasury] ${refill.notice}`);
++        if(refill.notice)for(const player of gameplayPlayers())if(player.isValid&&player.playerPermissionLevel===PlayerPermissionLevel.Operator)player.sendMessage(`§e[Treasury] ${refill.notice}`);
+       }
+       state.combat.settleSavedArenaOutcomes(Date.now());
+       for(const record of state.combat.pendingPracticeReturns().slice(0,8)){
+         try{state.arena?.returnPractice?.(record);}catch(error){state.lastError=String(error);/* Protected pending state retains the exact return without native death or item replay. */}
+       }
+-      for(const player of world.getAllPlayers().slice(0,256))if(!state.online.has(player.id))online(player,false);
++      for(const player of gameplayPlayers().slice(0,256))if(!state.online.has(player.id))online(player,false);
+       state.lottery.tick(Date.now());state.combat.resolvePendingDeaths();state.combat.settleExpired(Date.now());
+       for(const auction of platform.engine.getLedger().auctions.values())if(auction.status==='OPEN'&&Date.now()>=(auction.settlementEpochMs??auction.endEpochMs)){
+         const result=platform.engine.settleCrownAuction(auction.id);if(!result.ok)throw Error(result.error.message);
+@@ -617,7 +623,7 @@ export function installFinancialGameplay(platform:EconomyPlatform,milestoneCount
+         const lot = opened.value;
+         const message = `Crown Auction: ${CROWN_LOTS[lot.day - 1].name}. Bidding closes ${chicagoTime(lot.endEpochMs)}.`;
+         world.sendMessage(message);
+-        for (const player of world.getAllPlayers()) if (player.isValid) showScreenNotice(player, message);
++        for (const player of gameplayPlayers()) if (player.isValid) showScreenNotice(player, message);
+       }
+       if(state.arena?.qualified){
+         const nextMatch=state.combat.advanceArenaQueue(Date.now(),account=>state.arena?.eligible(account)===true);
+@@ -633,7 +639,7 @@ export function installFinancialGameplay(platform:EconomyPlatform,milestoneCount
+           notice.kind==='WILDERNESS_PEACE'?'§aWilderness peace until 00:00 Chicago. Arena matches may continue.':
+           notice.kind==='HUNT_PAUSED'?'§eHunts pause until midnight. Ordinary wilderness PvP continues until 22:00 Chicago.':
+           '§aWilderness PvP and unexpired hunts have resumed. Contract deadlines stay unchanged.';
+-        for(const player of world.getAllPlayers().slice(0,256))if(player.isValid){
++        for(const player of gameplayPlayers().slice(0,256))if(player.isValid){
+           try{player.sendMessage(message);if(notice.kind==='CENTER_INVITATION')showScreenNotice(player,message);}catch{/* Informational notice; no financial delivery obligation. */}
+         }
+       }
+@@ -732,7 +738,7 @@ export function resetFinancialGameplayForTesting():void {
+ }
+ function financialError(player:Player,error:unknown):void {if(player.isValid)player.sendMessage(`§c[Bank] ${error instanceof Error?error.message:String(error)}`);}
+ function leaveArenaPractice(state:Installed,player:Player,account:string):void {
+-  if(!player.isValid||!world.getAllPlayers().some(p=>p===player)||state.platform.account(player)!==account)throw Error('Practice exit session changed');
++  if(!player.isValid||!gameplayPlayers().some(p=>p===player)||state.platform.account(player)!==account)throw Error('Practice exit session changed');
+   const match=state.combat.matches().find(m=>m.matchId===state.combat.profile(account).arenaMatch);
+   if(match){
+     if(match.kind!=='CASUAL'&&match.kind!=='FFA')throw Error('A ranked match cannot use the safe practice exit');
+diff --git a/src/gameplay/index.ts b/src/gameplay/index.ts
+index 7ac993c..56aded0 100644
+--- a/src/gameplay/index.ts
++++ b/src/gameplay/index.ts
+@@ -1,3 +1,5 @@
++import {gameplayPlayers,afterGameplaySpawn,installSurveyorProtection,isMapSurveyor} from '../runtime/map_surveyor_identity.js';
++import {installMapWallDots} from './map_wall_dots.js';
+ import {arenaAttendantAvailable,installArenaAttendant} from '../runtime/arena_attendant.js';
+ import {welcomeNewPlayer} from './start_guide.js';
+ import {installCivicBoardLabels} from './civic_board_labels.js';
+@@ -70,6 +72,8 @@ export function startGameplay(platform: EconomyPlatform): void {
+   installBankWallScreens(platform);
+   installStructureSignCleanup();
+   installBankTellerLabels(platform);
++  installSurveyorProtection();
++  installMapWallDots();
+   installGazeboHost();
+   installArenaAttendant();
+   installCivicBoardLabels();
+@@ -93,16 +97,16 @@ export function startGameplay(platform: EconomyPlatform): void {
+   // Initialize Colosseum, Bounty Board, and Royal Expansion Subsystem
+   world.afterEvents.gameRuleChange.subscribe(({rule,value})=>{
+     if(rule!=='keepInventory'||value!==false)return;
+-    for(const player of world.getAllPlayers()){
++    for(const player of gameplayPlayers()){
+       if(player.playerPermissionLevel===PlayerPermissionLevel.Operator)player.sendMessage(graveRetentionWarning);
+     }
+   });
+-  world.afterEvents.playerSpawn.subscribe(event=>{
++  world.afterEvents.playerSpawn.subscribe(event=>afterGameplaySpawn(event.player,()=>{
+     if(event.initialSpawn)welcomeNewPlayer(event.player);
+     if(event.initialSpawn&&event.player.playerPermissionLevel===PlayerPermissionLevel.Operator&&world.gameRules?.keepInventory===false)
+       event.player.sendMessage(graveRetentionWarning);
+     if(event.initialSpawn&&!isCombatSubsystemOperational())event.player.sendMessage('§eArena and combat services are waiting for native qualification, bank commissioning or arena setup.');
+-  });
++  }));
+   installFinancialGameplay(platform,player=>ALLOWED_MILESTONE_IDS.filter(id=>milestonesCompanion!.isMilestoneConfirmed(player,id)).length);
+   installCivicGuard(authorizedCivicArenaAttack);
+   const commissionedZone = loadCommissionedZoneConfig();
+@@ -113,6 +117,7 @@ export function startGameplay(platform: EconomyPlatform): void {
+ 
+   // 1. Teller NPC interaction listener
+   world.beforeEvents.playerInteractWithEntity.subscribe((event) => {
++    if(isMapSurveyor(event.player)){event.cancel=true;return;}
+     try {
+       if(arenaAttendantAvailable(event.player,event.target)){
+         event.cancel=true;const {player,target}=event;
+@@ -135,6 +140,7 @@ export function startGameplay(platform: EconomyPlatform): void {
+ 
+   // 2. Market stall chest & terminal lectern interaction listener
+   world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
++    if(isMapSurveyor(event.player)){event.cancel=true;return;}
+     try {
+       if(isStorefrontLinking(event.player.id))return;
+       const block = event.block;
+diff --git a/src/gameplay/map_setup_ui.ts b/src/gameplay/map_setup_ui.ts
+index e2c7c6c..091df26 100644
+--- a/src/gameplay/map_setup_ui.ts
++++ b/src/gameplay/map_setup_ui.ts
+@@ -1,3 +1,6 @@
++import {refreshMinute,refreshNow,setRefreshTime} from '../runtime/map_survey_controller.js';
++import {changeMenuInventory} from '../runtime/menu_inventory.js';
++import {archiveMap,archiveTileSlot,mapCopy,townMapArchive} from '../runtime/map_archive.js';
+ import {PlayerPermissionLevel,type Player} from '@minecraft/server';
+ import {ActionFormData,ModalFormData} from '@minecraft/server-ui';
+ import {mapCommission,initializeMapCommission,recordMapObservation,mapFramePoint} from '../runtime/map_commissioning.js';
+@@ -11,8 +14,8 @@ export async function openMapSetupGuide(player:Player,anchor:{dimension:string;x
+  try{
+   for(let step=0;step<80&&valid();step++){
+    const record=mapCommission(),reports=record?.reports??[],filled=reports.filter(row=>row.filled).length,locked=reports.filter(row=>row.locked).length,mounted=reports.filter(row=>row.mounted).length,restarted=reports.filter(row=>row.restartObserved).length;
+-   const home=new ActionFormData().title('Server Day 0 World Map').body(`8×8 final town snapshot. Viewed from the front: row1 is the northernmost row; each row runs west→east. Continue south down the wall. Northwest top-left, southeast bottom-right.\n\n${record?'Recorded observations':'Setup not yet started'}: ${filled}/64 filled · ${locked}/64 locked · ${mounted}/64 mounted · ${restarted}/64 checked after restart.\n\nThese are operator records. World data and client pixels still require independent verification. Do not freeze Day0 until final town placement is complete.`)
+-    .button('Preparation & Alignment').button('Mounting Grid');if(operator())home.button('Operator Setup');home.button('Close');
++   const home=new ActionFormData().title('Town Map Wall').body(`Start at the top left with the northwest tile. Work west to east across each row, then south to the next row.\n\n${filled}/64 filled · ${mounted}/64 mounted · ${restarted}/64 checked after restart.${locked?'\nLocked maps to replace for live updates: '+locked+'.':''}`)
++    .button('Preparation & Alignment').button('Mounting Grid');if(operator())home.button('Operator Setup').button('Refresh map now').button('Daily refresh time');home.button('Close');
+    const response=await home.show(player);if(response.canceled||response.selection===undefined||!valid())return;
+    if(response.selection===0){
+     await showMapGuide(player);continue;
+@@ -21,11 +24,22 @@ export async function openMapSetupGuide(player:Player,anchor:{dimension:string;x
+     const existing=mapCommission(),setup=await new ModalFormData().title('World Map Setup').dropdown('Monument clockwise rotation',['0°','90°','180°','270°'],{defaultValueIndex:(existing?.rotation??0)/90}).toggle('Final town placement is complete',{defaultValue:existing?.townFinalReported??false}).show(player);
+     if(setup.canceled||!setup.formValues||!operator())continue;
+     const rotation=([0,90,180,270] as const)[Number(setup.formValues[0])];if(rotation===undefined)throw Error('Choose a rotation');
+-    initializeMapCommission(player,rotation,existing?.revision??0,setup.formValues[1]===true);player.sendMessage('§aMap setup recorded. No world snapshot, map pixels or Day0 freeze was created.');continue;
++    initializeMapCommission(player,rotation,existing?.revision??0,setup.formValues[1]===true);player.sendMessage('§aMap wall setup saved. Open Mounting Grid to record the tiles.');continue;
++   }
++   if(response.selection===3&&operator()){
++    player.sendMessage('Checking the town map and server availability.');
++    void refreshNow().then(()=>{if(player.isValid)player.sendMessage('Map refresh complete.');})
++     .catch(error=>{if(player.isValid)player.sendMessage(String(error));});return;
++   }
++   if(response.selection===4&&operator()){
++    const minute=refreshMinute(),current=[Math.floor(minute/60),minute%60].map(v=>String(v).padStart(2,'0')).join(':');
++    const form=await new ModalFormData().title('Daily refresh time').textField('Chicago time (24-hour)','05:00',{defaultValue:current}).show(player);
++    if(!form.canceled&&form.formValues&&operator()){setRefreshTime(String(form.formValues[0]).trim());player.sendMessage('Daily refresh time saved.');}
++    continue;
+    }
+    if(response.selection!==1)return;
+    if(!record){player.sendMessage('§eAsk an Operator to set up the registered monument before using its mounting grid.');continue;}
+-   const rowForm=new ActionFormData().title('Mounting Rows').body('Row1contains the northernmost map coverage. Columns run west→east within each row.');
++   const rowForm=new ActionFormData().title('Mounting Rows').body('Row 1 contains the northernmost map coverage. Columns run west→east within each row.');
+    for(let row=1;row<=8;row++)rowForm.button(`Row ${row} · ${row===1?'Northern edge':row===8?'Southern edge':'continue south'} · ${reports.filter(cell=>cell.row===row&&cell.mounted).length}/8 mounted`);rowForm.button('Back');
+    const rowResponse=await rowForm.show(player);if(rowResponse.canceled||rowResponse.selection===undefined||rowResponse.selection<0||rowResponse.selection>7||!valid())continue;
+    const row=rowResponse.selection+1,columnForm=new ActionFormData().title(`Row ${row}: West → East`);
+@@ -33,8 +47,37 @@ export async function openMapSetupGuide(player:Player,anchor:{dimension:string;x
+    const cellResponse=await columnForm.show(player);if(cellResponse.canceled||cellResponse.selection===undefined||cellResponse.selection<0||cellResponse.selection>7||!valid())continue;
+    const column=cellResponse.selection+1,cell=record.reports.find(cell=>cell.row===row&&cell.column===column),point=mapFramePoint(record,row,column);
+    if(!operator()){await new ActionFormData().title(`Map Row ${row}, Column ${column}`).body(`Frame ${point.x},${point.y},${point.z}\n${cell?`Recorded map identity: ${cell.mapId}`:'This cell has no verified observation record.'}`).button('Back').show(player);continue;}
++   const action=await new ActionFormData().title(`Row ${row}, Column ${column}`)
++    .button('Record map observation').button('Archive held map').button('Collect mounting copy').button('Back').show(player);
++   if(action.canceled||action.selection===3||!operator())continue;
++   if(action.selection===1||action.selection===2){
++    const tile=archiveTileSlot(row,column),inv=player.getComponent('minecraft:inventory')?.container;
++    if(!inv)throw Error('Player inventory unavailable');
++    if(action.selection===1){
++     const heldSlot=player.selectedSlotIndex,held=inv.getItem(heldSlot);
++     if(held?.typeId!=='minecraft:filled_map'||held.amount!==1)throw Error('Select one filled map before archiving');
++     const confirm=await new ActionFormData().title('Archive held map?').body(`Your held map will move to the archive for row ${row}, column ${column}. You can collect a copy for the frame.`).button('Archive map').button('Back').show(player);
++     if(confirm.canceled||confirm.selection!==0||!operator())continue;
++     await changeMenuInventory(player,()=>{
++     if(!operator())throw Error('Reopen map setup');
++     if(player.selectedSlotIndex!==heldSlot)throw Error('Selected slot changed. Reopen this tile.');
++     archiveMap(townMapArchive(record,true),tile,inv,heldSlot);
++     });
++     player.sendMessage('Map archived for this tile.');
++    }else{
++     await changeMenuInventory(player,()=>{
++     if(!operator())throw Error('Reopen map setup');
++     let empty=0;while(empty<inv.size&&inv.getItem(empty))empty++;
++     if(empty===inv.size)throw Error('Free one inventory slot for the mounting copy');
++     inv.setItem(empty,mapCopy(townMapArchive(record,false),tile));
++     });
++     player.sendMessage(`Mount this copy in row ${row}, column ${column}.`);
++    }
++    continue;
++   }
++   if(action.selection!==0)continue;
+    const observation=await new ModalFormData().title(`Record Row ${row}, Column ${column}`).textField('Actual numeric map identity from world inspection','Leave blank if not yet known',{defaultValue:cell?.mapId??''})
+-    .toggle('Real map filled; zoom/orientation and adjacent edges checked',{defaultValue:cell?.filled??false}).toggle('Map locked after final survey',{defaultValue:cell?.locked??false}).toggle(`Mounted in frame ${point.x},${point.y},${point.z}`,{defaultValue:cell?.mounted??false}).toggle('Same map observed in this frame after restart',{defaultValue:cell?.restartObserved??false}).show(player);
++    .toggle('Filled and aligned with neighbouring maps',{defaultValue:cell?.filled??false}).toggle('Locked map (needs replacement for updates)',{defaultValue:cell?.locked??false}).toggle(`Mounted in frame ${point.x},${point.y},${point.z}`,{defaultValue:cell?.mounted??false}).toggle('Same map observed in this frame after restart',{defaultValue:cell?.restartObserved??false}).show(player);
+    if(observation.canceled||!observation.formValues||!operator())continue;
+    recordMapObservation(player,record.revision,{row,column,mapId:String(observation.formValues[0]??''),filled:observation.formValues[1]===true,locked:observation.formValues[2]===true,mounted:observation.formValues[3]===true,restartObserved:observation.formValues[4]===true});
+    player.sendMessage('§aMap observation recorded. Independent world-data and client verification is still required.');
+@@ -46,9 +89,9 @@ export async function openMapSetupGuide(player:Player,anchor:{dimension:string;x
+ /** The final-map procedure, one step per screen so each fits on a phone. */
+ const MAP_GUIDE:readonly string[]=[
+  'Finish the final town and register its boundaries and monument. Keep a paired world and pack backup.',
+- 'Survey 64 different real maps at one zoom and orientation. Check their native centres and edge continuity before locking: native map snapping sets the grid. Visiting waypoints does not fill map pixels.',
++ 'At the monument, choose Refresh map now. The surveyor crafts missing maps, fills each tile and keeps the originals in the archive.',
+  'Fill every map completely. Compare neighbouring edges and check all 64 identities differ. Keep the saved town border; don\'t grow to a 9×9 grid to hide alignment errors.',
+- 'Lock all 64 maps after the final survey. Mount rows north to south, each row west to east.',
++ 'Open Mounting Grid, choose a tile and collect its mounting copy. Leave it unlocked. Mount rows north to south and columns west to east.',
+  'On phone or iPad, check every frame\'s map identity, orientation, protection and pixels. Restart safely, then check all 64 again.',
+  'An empty monument or a checklist does not finish the map. Record a map identity only from a real world inspection; leave unknown cells blank.',
+ ];
+diff --git a/src/gameplay/map_wall_dots.ts b/src/gameplay/map_wall_dots.ts
+new file mode 100644
+index 0000000..207f70f
+--- /dev/null
++++ b/src/gameplay/map_wall_dots.ts
+@@ -0,0 +1,108 @@
++import {system,world,TextPrimitive} from '@minecraft/server';
++import {mapCommission,mapFramePoint} from '../runtime/map_commissioning.js';
++import {isMapSurveyor} from '../runtime/map_surveyor_identity.js';
++import {projectWallMarker} from '../core/map_wall_projection.js';
++
++export function installMapWallDots():void {
++  const shapes=new Map<string,TextPrimitive>();
++  let pending='',sentAt=0,sequence=0;
++  function retire(keep:Set<string>){
++    for(const [id,shape] of shapes)if(!keep.has(id)){
++      try{shape.remove();}catch{/* The dimension can already have discarded the primitive. */}
++      shapes.delete(id);
++    }
++  }
++  function scene(){
++    const record=mapCommission();
++    if(!record?.townFinalReported||record.reports.length!==64||record.reports.some(r=>!r.mounted||r.locked))return;
++    const first=mapFramePoint(record,1,1),last=mapFramePoint(record,1,8),bottom=mapFramePoint(record,8,1);
++    const players=world.getAllPlayers().filter(p=>p.isValid&&p.dimension.id==='minecraft:overworld'&&!isMapSurveyor(p));
++    const viewers=players.filter(p=>Math.hypot(p.location.x-(first.x+last.x+1)/2,
++      p.location.y-(first.y+bottom.y+1)/2,p.location.z-(first.z+last.z+1)/2)<=16);
++    if(viewers.length)return {first,last,bottom,players,viewers,rotation:record.rotation};
++  }
++  type BaseRow={id:number;name:string;x:number;z:number};
++  const labels=new Map<number,TextPrimitive>();
++  function retireLabels(keep:Set<number>){
++    for(const [id,label] of labels)if(!keep.has(id)){
++      try{label.remove();}catch{/* Already discarded. */}
++      labels.delete(id);
++    }
++  }
++  let bases:{request:string;tick:number;border:{x:number;z:number};parts:Map<number,BaseRow[]>;count?:number}|undefined;
++  system.afterEvents.scriptEventReceive.subscribe(event=>{
++    if(event.id!=='economy:map_wall_base_rows'||event.sourceType!=='Server'||event.sourceEntity||event.sourceBlock||!bases)return;
++    try{
++      const data=JSON.parse(event.message);
++      if(data.request!==bases.request||system.currentTick-bases.tick>=40)return;
++      if(!Number.isSafeInteger(data.pages)||data.pages<1||!Number.isSafeInteger(data.page)||data.page<0||data.page>=data.pages||
++        !Array.isArray(data.rows)||data.rows.length>16||bases.parts.has(data.page)||(bases.count!==undefined&&bases.count!==data.pages))throw Error('Invalid base directory page');
++      bases.count=data.pages;bases.parts.set(data.page,data.rows);
++      if(bases.parts.size!==data.pages)return;
++      const wall=scene(),keep=new Set<number>(),seen=new Set<number>();
++      if(wall){
++        const dimension=world.getDimension('minecraft:overworld');
++        for(const rows of bases.parts.values())for(const row of rows){
++          if(!Number.isSafeInteger(row.id)||row.id<1||seen.has(row.id)||typeof row.name!=='string'||!Number.isFinite(row.x)||!Number.isFinite(row.z))throw Error('Invalid base directory record');
++          seen.add(row.id);
++          const name=row.name.replace(/§.|[\u0000-\u001f\u007f]/gu,'').trim();
++          const pos=projectWallMarker(wall.first,wall.last,wall.bottom,bases.border,row);
++          if(!pos||!name)continue;
++          const location={dimension,...pos};let label=labels.get(row.id);
++          if(!label){
++            label=new TextPrimitive(location,name);label.defaultVisibleToAll=false;label.useRotation=true;
++            label.rotation={x:0,y:(540-wall.rotation)%360,z:0};label.depthTest=true;label.scale=.25;
++            label.visibleTo=wall.viewers;world.primitiveShapesManager.addText(label,dimension);labels.set(row.id,label);
++          }else{
++            label.setLocation(location);if(label.text!==name)label.setText(name);label.visibleTo=wall.viewers;
++          }
++          keep.add(row.id);
++        }
++      }
++      retireLabels(keep);bases=undefined;
++    }catch{bases=undefined;retireLabels(new Set());}
++  });
++  system.runInterval(()=>{
++    try{
++      const current=scene();
++      if(pending||!current)retire(new Set());
++      if(pending||bases||!current)retireLabels(new Set());
++      bases=undefined;
++      pending='';
++      if(!current)return;
++      sentAt=system.currentTick;pending='wall_'+sentAt+'_'+(++sequence);
++      system.sendScriptEvent('economy:map_wall_border',pending);
++    }catch{pending='';retire(new Set());}
++  },40);
++  system.afterEvents.scriptEventReceive.subscribe(event=>{
++    if(event.id!=='economy:map_wall_geometry'||event.sourceType!=='Server'||event.sourceEntity||event.sourceBlock||!pending||event.message.length>240)return;
++    try{
++      const border=JSON.parse(event.message);
++      if(border.request!==pending||!Number.isSafeInteger(border.x)||!Number.isSafeInteger(border.z)||system.currentTick-sentAt>=40)return;
++      if(border.x!==-64||border.z!==-64){pending='';retire(new Set());retireLabels(new Set());return;}
++      pending='';
++      const wall=scene(),keep=new Set<string>();
++      if(wall){
++        const dimension=world.getDimension('minecraft:overworld');
++        for(const player of wall.players){
++          const pos=projectWallMarker(wall.first,wall.last,wall.bottom,border,player.location);
++          if(!pos)continue;
++          const location={dimension,...pos};let dot=shapes.get(player.id);
++          if(!dot){
++            dot=new TextPrimitive(location,'●');dot.defaultVisibleToAll=false;dot.scale=.35;
++            dot.depthTest=true;dot.useRotation=true;dot.rotation={x:0,y:(540-wall.rotation)%360,z:0};
++            dot.backfaceVisible=true;dot.textBackfaceVisible=true;
++            dot.backgroundColorOverride={red:0,green:0,blue:0,alpha:0};
++            dot.visibleTo=wall.viewers;world.primitiveShapesManager.addText(dot,dimension);shapes.set(player.id,dot);
++          }else{dot.setLocation(location);dot.visibleTo=wall.viewers;}
++          keep.add(player.id);
++        }
++      }
++      retire(keep);
++      if(wall){
++        bases={request:border.request,tick:system.currentTick,border:{x:border.x,z:border.z},parts:new Map()};
++        system.sendScriptEvent('economy:map_wall_bases',border.request);
++      }else retireLabels(new Set());
++    }catch{retire(new Set());}
++  });
++}
+diff --git a/src/gameplay/portable_items.ts b/src/gameplay/portable_items.ts
+index b6fd824..de9e19c 100644
+--- a/src/gameplay/portable_items.ts
++++ b/src/gameplay/portable_items.ts
+@@ -1,3 +1,4 @@
++import { isMapSurveyor } from '../runtime/map_surveyor_identity.js';
+ import { EquipmentSlot, ItemLockMode, ItemStack, system, world, type Player } from "@minecraft/server";
+ import type { EconomyPlatform } from './types.js';
+ import { bindUnboundBankCards } from './bank_access.js';
+@@ -19,7 +20,7 @@ export function protectPortableItem(item: ItemStack | undefined): boolean {
+ 
+ export function protectPlayerPortableItems(player: Player): void {
+   try {
+-    if (!player.isValid) return;
++    if (!player.isValid || isMapSurveyor(player)) return;
+     const inventory = player.getComponent("minecraft:inventory")?.container;
+     if (inventory) {
+       for (let slot = 0; slot < inventory.size; slot++) {
+@@ -38,7 +39,7 @@ export function protectPlayerPortableItems(player: Player): void {
+ /** Issue missing access items in empty slots only; never drop or replace stock. */
+ export function ensurePlayerPortableItems(player: Player): void {
+   try {
+-    if (!player.isValid) return;
++    if (!player.isValid || isMapSurveyor(player)) return;
+     const inventory = player.getComponent("minecraft:inventory")?.container;
+     if (!inventory) return;
+     const present = new Set<string>();
+@@ -73,6 +74,7 @@ export function ensurePlayerPortableItems(player: Player): void {
+ }
+ 
+ function refreshPortableItems(player: Player, platform?: EconomyPlatform): void {
++  if (!player.isValid || isMapSurveyor(player)) return;
+   protectPlayerPortableItems(player);
+   ensurePlayerPortableItems(player);
+   if (platform?.engine.getConfig?.()?.storageBackend === 'cow') {
+diff --git a/src/gameplay/ui/menu.ts b/src/gameplay/ui/menu.ts
+index 7dc6ea4..1612b7f 100644
+--- a/src/gameplay/ui/menu.ts
++++ b/src/gameplay/ui/menu.ts
+@@ -1,4 +1,4 @@
+-import type {Player} from '@minecraft/server';
++import {world,type Player} from '@minecraft/server';
+ import {ActionFormData,FormCancelationReason,MessageFormData} from '@minecraft/server-ui';
+ 
+ /**
+@@ -56,6 +56,9 @@ export interface MenuSpec<K extends string=string>{
+ export type MenuId<K extends string>=K|'previous'|'next'|'exit';
+ export type MenuResult<K extends string>={kind:'selected';id:MenuId<K>}|{kind:'closed'}|{kind:'busy'};
+ 
++export const SHOP_GRID_KEY='economy:shop_grid_v1';
++export const shopGridEnabled=()=>world.getDynamicProperty(SHOP_GRID_KEY)===true;
++
+ const ROLE_ORDER:Readonly<Record<ButtonRole,number>>={primary:0,secondary:1,destructive:2};
+ 
+ /** Primary first, destructive after everything else, original order otherwise. */
+@@ -78,6 +81,22 @@ export function paginate<T>(items:readonly T[],page:number,size=PAGE_SIZE):Page<
+ 
+ /** Build the stock ActionFormData and the id behind each button index. */
+ export function buildMenu<K extends string>(spec:MenuSpec<K>):{form:ActionFormData;ids:MenuId<K>[]}{
++ if(spec.layout==='grid'&&spec.buttons.length<=6){
++  const form=new ActionFormData().title('§r§2§6§a§r'+menuTitle(spec.screen??spec.area));
++  const lines=[...(spec.body??[])];
++  if(spec.pager)lines.push(`Page ${spec.pager.page+1} of ${spec.pager.pages}`);
++  form.body(lines.join('\n'));
++  const ids:MenuId<K>[]=[];
++  const add=(label:string,id?:MenuId<K>,icon?:string)=>{
++   form.button(label,icon);if(id!==undefined)ids[ids.length]=id;else ids.length++;
++  };
++  for(const b of spec.buttons)add(buttonText(b),b.id,b.icon??'textures/items/paper');
++  while(ids.length<6)add('');
++  add(spec.exit==='close'?WORDS.close:WORDS.back,'exit','textures/ui/arrow_left');
++  if(spec.pager&&spec.pager.page>0)add(WORDS.previous,'previous','textures/ui/arrow_left');else add('');
++  if(spec.pager&&spec.pager.page<spec.pager.pages-1)add(WORDS.next,'next','textures/ui/arrow_right');else add('');
++  return {form,ids};
++ }
+  const form=new ActionFormData().title(menuTitle(spec.area,spec.screen));
+  const fullTitle=[spec.area,spec.screen].filter(Boolean).map(t=>plain(t!)).join(' · ');
+  const body=[...(Array.from(fullTitle).length>TITLE_MAX?[fullTitle]:[]),...(spec.body??[])];
+diff --git a/src/gameplay/vendor_milestone_bridges.ts b/src/gameplay/vendor_milestone_bridges.ts
+index 729eaf9..9341076 100644
+--- a/src/gameplay/vendor_milestone_bridges.ts
++++ b/src/gameplay/vendor_milestone_bridges.ts
+@@ -1,3 +1,4 @@
++import {gameplayPlayers} from '../runtime/map_surveyor_identity.js';
+ /**
+  * Central Bank & Player Economy — External Vendor Milestone Bridges
+  * Connects LandClaim (Milestone #4 Homestead / staking_your_claim),
+@@ -103,7 +104,7 @@ function cleanupDisconnectedAndStaleAwaiting(companion: ServerMilestonesCompanio
+   let activeIds: Set<string> | null = null;
+   try {
+     if (typeof world.getAllPlayers === "function") {
+-      const players = world.getAllPlayers();
++      const players = gameplayPlayers();
+       if (Array.isArray(players) && players.length > 0) {
+         activeIds = new Set(players.filter((p) => p && p.isValid).map((p) => p.id));
+       }
+diff --git a/src/gameplay/wealth_hud.ts b/src/gameplay/wealth_hud.ts
+index f08230e..7e70b55 100644
+--- a/src/gameplay/wealth_hud.ts
++++ b/src/gameplay/wealth_hud.ts
+@@ -1,3 +1,4 @@
++import {gameplayPlayers} from '../runtime/map_surveyor_identity.js';
+ import { ScriptEventSource, system, world, type Player } from "@minecraft/server";
+ import type { EconomyPlatform } from "./types.js";
+ import {applyHudNoticeMessage,hudNoticeActive,parseHudNoticeMessage,retainHudNotices} from '../runtime/hud_notice.js';
+@@ -11,12 +12,12 @@ export function installWealthHud(platform: EconomyPlatform): void {
+     if (event.id !== HUD_NOTICE_EVENT || event.sourceType !== ScriptEventSource.Server) return;
+     const message = parseHudNoticeMessage(event.message);
+     // Invalid notices do not change the display or player balances.
+-    if (!message || !world.getAllPlayers().some((player) => player.id === message.player)) return;
++    if (!message || !gameplayPlayers().some((player) => player.id === message.player)) return;
+     applyHudNoticeMessage(message);
+   });
+ 
+   system.runInterval(() => {
+-    const players = world.getAllPlayers();
++    const players = gameplayPlayers();
+     const online = new Set(players.map((player) => player.id));
+     retainHudNotices(online);
+     for (const player of players) {
+diff --git a/src/main.ts b/src/main.ts
+index 1cf33c3..fcf2856 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -1,5 +1,8 @@
+ /** World-local economy bootstrap. Commissioning is an explicit operator action. */
+-import { system, world } from "@minecraft/server";
++import {spawnSimulatedPlayer} from "@minecraft/server-gametest";
++import {installMapSurvey} from "./runtime/map_survey_controller.js";
++import {SURVEYOR_NAME} from "./runtime/map_surveyor_identity.js";
++import { GameMode, system, world } from "@minecraft/server";
+ import { createPlatform, startGameplay, registerGameplayCommands } from "./gameplay/index.js";
+ import { configureBankLayout } from "./runtime/bank.js";
+ import { BANK_LAYOUT } from "./runtime/layout.js";
+@@ -20,6 +23,8 @@ system.run(() => {
+     configureBankLayout(BANK_LAYOUT);
+     const platform = createPlatform();
+     startGameplay(platform);
++    void installMapSurvey(platform,(dimension,point)=>spawnSimulatedPlayer({dimension,...point},SURVEYOR_NAME,GameMode.Survival))
++      .catch(error=>console.warn("[Town Map] Startup failed: "+String(error)));
+     try {
+       const asset = world.structureManager.get(BANK_LAYOUT.name);
+       console.warn(`[ECONOMY_BANK_ASSET] ${JSON.stringify({ identifier: BANK_LAYOUT.name,
+diff --git a/src/map_gametest.d.ts b/src/map_gametest.d.ts
+new file mode 100644
+index 0000000..0ee7b2a
+--- /dev/null
++++ b/src/map_gametest.d.ts
+@@ -0,0 +1,5 @@
++declare module '@minecraft/server-gametest' {
++  export function spawnSimulatedPlayer(
++    position:import('@minecraft/server').DimensionLocation,name:string,mode:import('@minecraft/server').GameMode
++  ):import('./runtime/map_refresh.js').SurveyActor;
++}
+diff --git a/src/runtime/arena_attendant.ts b/src/runtime/arena_attendant.ts
+index 1875c6f..4669031 100644
+--- a/src/runtime/arena_attendant.ts
++++ b/src/runtime/arena_attendant.ts
+@@ -1,3 +1,4 @@
++import {gameplayPlayers} from './map_surveyor_identity.js';
+ import {world,system,type Entity,type Player,type Vector3} from '@minecraft/server';
+ import {arenaPoint} from './arena_geometry.js';
+ import {ARENA_PROFILE} from './arena_profile.js';
+@@ -59,7 +60,7 @@ export function installArenaAttendant():void{
+   try{
+    if(arenaRelocationBlocksRuntime()||!civicZones().some(z=>z.kind==='arena')){missing=undefined;return;}
+    const arena=savedArenaPlacement(),point=arenaPoint(arena.origin,arena.rotation,local);
+-   if(world.getAllPlayers().some(p=>p.isValid&&p.dimension.id===arena.dimension&&distance(p.location,point)<=64))
++   if(gameplayPlayers().some(p=>p.isValid&&p.dimension.id===arena.dimension&&distance(p.location,point)<=64))
+     reconcileArenaAttendant(point,arena.dimension);
+    else missing=undefined;
+   }catch{missing=undefined;}
+diff --git a/src/runtime/bank.ts b/src/runtime/bank.ts
+index 8bb1495..fca5699 100644
+--- a/src/runtime/bank.ts
++++ b/src/runtime/bank.ts
+@@ -1,3 +1,4 @@
++import {gameplayPlayers} from './map_surveyor_identity.js';
+ import {BANK_SETUP_TEMPLATE_SHA256} from './bank_setup_layout.js';
+ import {civicFixture} from './civic_zones.js';
+ import {showScreenNotice} from './hud_notice.js';
+@@ -999,7 +1000,7 @@ export function createBankRuntime(customLayout?: BankLayoutConfig): BankRuntime
+           requestBankProtection(state,true,layout);
+         }
+         const dim=state?world.getDimension(state.dimension):undefined;
+-        console.warn(`[BANK_RUNTIME_AUDIT] ${JSON.stringify({stateHash:state?.structureHash,layoutHash:layout.structureHash,stateMatches:state?stateMatchesLayout(state):false,rawCommissioned:world.getDynamicProperty('bedrock_econ:commissioned'),rawMaintenance:world.getDynamicProperty('bedrock_econ:maintenance_mode'),effectiveMaintenance:isMaintenance(),coreCommission:activeEngine?.getBankCommission(),protectionReady:state?bankProtectionReady(state,layout):false,storageReady:state?storageReady(state,layout.storagePairs):false,storageRegistry:world.getDynamicProperty('bedrock_econ:bank_storage_registry')!==undefined,tellers:dim?.getEntities({type:'economy:teller',tags:['economy:bank']}).map(e=>({location:e.location,authorized:isTeller(e)})),players:world.getAllPlayers().map(p=>({operator:isOperator(p),location:p.location,canMutate:canMutate(p),canUseTeller:canUseTeller(p)})),screens:world.primitiveShapesManager.getShapes().map(s=>({location:s.location,visibleTo:s.visibleTo.length,defaultVisibleToAll:s.defaultVisibleToAll,color:s.color}))})}`);
++        console.warn(`[BANK_RUNTIME_AUDIT] ${JSON.stringify({stateHash:state?.structureHash,layoutHash:layout.structureHash,stateMatches:state?stateMatchesLayout(state):false,rawCommissioned:world.getDynamicProperty('bedrock_econ:commissioned'),rawMaintenance:world.getDynamicProperty('bedrock_econ:maintenance_mode'),effectiveMaintenance:isMaintenance(),coreCommission:activeEngine?.getBankCommission(),protectionReady:state?bankProtectionReady(state,layout):false,storageReady:state?storageReady(state,layout.storagePairs):false,storageRegistry:world.getDynamicProperty('bedrock_econ:bank_storage_registry')!==undefined,tellers:dim?.getEntities({type:'economy:teller',tags:['economy:bank']}).map(e=>({location:e.location,authorized:isTeller(e)})),players:gameplayPlayers().map(p=>({operator:isOperator(p),location:p.location,canMutate:canMutate(p),canUseTeller:canUseTeller(p)})),screens:world.primitiveShapesManager.getShapes().map(s=>({location:s.location,visibleTo:s.visibleTo.length,defaultVisibleToAll:s.defaultVisibleToAll,color:s.color}))})}`);
+       }catch(error){console.warn(`[BANK_RUNTIME_AUDIT] ${String(error)}`);}});
+     });
+     system.afterEvents.scriptEventReceive.subscribe(event=>{
+@@ -1018,7 +1019,7 @@ export function createBankRuntime(customLayout?: BankLayoutConfig): BankRuntime
+         const state=getState();if(!state || getActiveLayout().layoutVersion!==2)return;
+         const landing={x:state.origin.x+16.5,y:state.origin.y+2,z:state.origin.z+15.5};
+         const dim=world.getDimension(state.dimension);
+-        for(const player of world.getAllPlayers()) {
++        for(const player of gameplayPlayers()) {
+           if(isOperator(player) || player.dimension.id!==state.dimension)continue;
+           const p=player.location;
+           if(p.x<state.bounds.min.x || p.x>state.bounds.max.x+1 || p.z<state.bounds.min.z || p.z>state.bounds.max.z+1)continue;
+diff --git a/src/runtime/inventory.ts b/src/runtime/inventory.ts
+index eba886e..454340f 100644
+--- a/src/runtime/inventory.ts
++++ b/src/runtime/inventory.ts
+@@ -1,3 +1,4 @@
++import {gameplayPlayers} from './map_surveyor_identity.js';
+ import {displaySampleIdentity} from './display_sample_identity.js';
+ import {canFitCheckout} from '../core/inventory_capacity.js';
+ import {
+@@ -37,7 +38,7 @@ export class MinecraftInventory implements InventoryPort<ItemStack> {
+       throw new Error('Invalid holderId: account ID must be a non-empty string');
+     }
+     const matching: Player[] = [];
+-    for (const p of world.getAllPlayers()) {
++    for (const p of gameplayPlayers()) {
+       if (p.getDynamicProperty('bedrock_econ:account_id') === holderId) {
+         matching.push(p);
+       }
+diff --git a/src/runtime/map_archive.ts b/src/runtime/map_archive.ts
+new file mode 100644
+index 0000000..c6f7223
+--- /dev/null
++++ b/src/runtime/map_archive.ts
+@@ -0,0 +1,50 @@
++import {world,type Container,type ItemStack} from '@minecraft/server';
++import {mapCommission,mapFramePoint,type MapCommissionRecord} from './map_commissioning.js';
++
++export const MAP_ARCHIVE_KEY='economy:town_map_archive_v1';
++const TYPE='economy:map_archive';
++
++export function archiveTileSlot(row:number,column:number):number{
++  if(!Number.isInteger(row)||row<1||row>8||!Number.isInteger(column)||column<1||column>8)throw Error('Choose a tile on the map wall');
++  return (row-1)*8+column-1;
++}
++export function mapCopy(archive:Container,slot:number):ItemStack{
++  const item=archive.getItem(slot);
++  if(item?.typeId!=='minecraft:filled_map'||item.amount!==1)throw Error('This tile needs one archived filled map');
++  return item.clone();
++}
++/** Keep all native map metadata; the supplied map may also be an existing original with framed copies. */
++export function archiveMap(archive:Container,slot:number,source:Container,sourceSlot:number):void{
++  if(archive.getItem(slot))throw Error('This tile already has an archived map');
++  const item=source.getItem(sourceSlot);
++  if(item?.typeId!=='minecraft:filled_map'||item.amount!==1)throw Error('Hold one filled map for this tile');
++  source.moveItem(sourceSlot,slot,archive);
++  if(source.getItem(sourceSlot)||archive.getItem(slot)?.typeId!=='minecraft:filled_map')throw Error('Inspect the tile and source slot before retrying');
++}
++
++export function townMapArchive(record:MapCommissionRecord,create:boolean):Container{
++  const current=mapCommission();
++  if(!current?.townFinalReported||current.zoneSignature!==record.zoneSignature||current.rotation!==record.rotation||current.revision!==record.revision)throw Error('Map setup changed. Reopen the wall.');
++  const dimension=world.getDimension('minecraft:overworld');
++  const frame=mapFramePoint(current,1,1),location={x:frame.x+.5,y:frame.y+.5,z:frame.z+.5};
++  if(!dimension.getBlock(frame))throw Error('Load the map monument before opening its archive');
++  const raw=world.getDynamicProperty(MAP_ARCHIVE_KEY);
++  let entity;
++  if(raw!==undefined){
++    if(typeof raw!=='string')throw Error('Map archive binding needs operator review');
++    const binding=JSON.parse(raw);
++    if(!binding||binding.zone!==current.zoneSignature||binding.rotation!==current.rotation||typeof binding.id!=='string')throw Error('Map archive is bound to another monument layout');
++    entity=world.getEntity(binding.id);
++    if(!entity?.isValid||entity.typeId!==TYPE||entity.dimension.id!==dimension.id||Math.hypot(entity.location.x-location.x,entity.location.y-location.y,entity.location.z-location.z)>.25)throw Error('Original map archive is unavailable. Inspect the monument.');
++  }else{
++    if(!create)throw Error('The town map archive has not been created');
++    if(dimension.getEntities({type:TYPE,location,maxDistance:2}).length)throw Error('An unbound archive needs inspection before setup');
++    entity=dimension.spawnEntity<string>(TYPE,location);
++    const value=JSON.stringify({zone:current.zoneSignature,rotation:current.rotation,id:entity.id});
++    world.setDynamicProperty(MAP_ARCHIVE_KEY,value);
++    if(world.getDynamicProperty(MAP_ARCHIVE_KEY)!==value)throw Error('Map archive binding did not save');
++  }
++  const container=entity.getComponent('minecraft:inventory')?.container;
++  if(container?.size!==64)throw Error('Map archive inventory unavailable');
++  return container;
++}
+diff --git a/src/runtime/map_commissioning.ts b/src/runtime/map_commissioning.ts
+index ead980a..99f3ea4 100644
+--- a/src/runtime/map_commissioning.ts
++++ b/src/runtime/map_commissioning.ts
+@@ -15,7 +15,7 @@ const signature=()=>{const value=zone();return JSON.stringify([value.dimension,v
+ export function mapCommission():MapCommissionRecord|undefined{
+  const raw=world.getDynamicProperty(KEY);if(raw===undefined)return;
+  const value=JSON.parse(String(raw)) as MapCommissionRecord;
+- if(value.version!==1||value.zoneSignature!==signature()||![0,90,180,270].includes(value.rotation)||!Number.isSafeInteger(value.revision)||value.revision<1||typeof value.townFinalReported!=='boolean'||!Array.isArray(value.reports)||value.reports.length>64||new Set(value.reports.map(row=>`${row.row}:${row.column}`)).size!==value.reports.length||new Set(value.reports.map(row=>row.mapId)).size!==value.reports.length||value.reports.some(row=>!Number.isSafeInteger(row.row)||row.row<1||row.row>8||!Number.isSafeInteger(row.column)||row.column<1||row.column>8||typeof row.mapId!=='string'||!validMapId(row.mapId)||row.mapId!==BigInt(row.mapId).toString()||[row.filled,row.locked,row.mounted,row.restartObserved].some(flag=>typeof flag!=='boolean')||row.locked&&!row.filled||row.mounted&&!row.locked||row.restartObserved&&!row.mounted||typeof row.operator!=='string'||!row.operator||!Number.isSafeInteger(row.at)||row.at<1))throw Error('Map commissioning record needs operator review');
++ if(value.version!==1||value.zoneSignature!==signature()||![0,90,180,270].includes(value.rotation)||!Number.isSafeInteger(value.revision)||value.revision<1||typeof value.townFinalReported!=='boolean'||!Array.isArray(value.reports)||value.reports.length>64||new Set(value.reports.map(row=>`${row.row}:${row.column}`)).size!==value.reports.length||new Set(value.reports.map(row=>row.mapId)).size!==value.reports.length||value.reports.some(row=>!Number.isSafeInteger(row.row)||row.row<1||row.row>8||!Number.isSafeInteger(row.column)||row.column<1||row.column>8||typeof row.mapId!=='string'||!validMapId(row.mapId)||row.mapId!==BigInt(row.mapId).toString()||[row.filled,row.locked,row.mounted,row.restartObserved].some(flag=>typeof flag!=='boolean')||(row.locked||row.mounted)&&!row.filled||row.restartObserved&&!row.mounted||typeof row.operator!=='string'||!row.operator||!Number.isSafeInteger(row.at)||row.at<1))throw Error('Map commissioning record needs operator review');
+  return value;
+ }
+ function save(value:MapCommissionRecord):void{const encoded=JSON.stringify(value);if(encoded.length>24000)throw Error('Map report exceeds its bound');world.setDynamicProperty(KEY,encoded);if(world.getDynamicProperty(KEY)!==encoded)throw Error('Map report save could not be verified');}
+@@ -39,6 +39,6 @@ export function recordMapObservation(player:Player,expectedRevision:number,repor
+  const mapId=String(report.mapId).trim();if(!validMapId(mapId))throw Error('Enter the actual numeric map identity from the world inspection record');const canonical=BigInt(mapId).toString();
+  if(record.reports.some(row=>row.mapId===canonical&&(row.row!==report.row||row.column!==report.column)))throw Error('This map identity is already assigned to another cell');
+  if([report.filled,report.locked,report.mounted,report.restartObserved].some(value=>typeof value!=='boolean'))throw Error('Record explicit map preparation observations');
+- if(report.locked&&!report.filled||report.mounted&&!report.locked||report.restartObserved&&!report.mounted)throw Error('Fill, align and lock before mounting; observe the mounted map after restart last');
++ if((report.locked||report.mounted)&&!report.filled||report.restartObserved&&!report.mounted)throw Error('Fill, align and mount the map before checking it after restart');
+  save({...record,revision:record.revision+1,reports:[...record.reports.filter(row=>row.row!==report.row||row.column!==report.column),{...report,mapId:canonical,operator:player.id,at:Date.now()}]});
+ }
+diff --git a/src/runtime/map_creation.ts b/src/runtime/map_creation.ts
+new file mode 100644
+index 0000000..41ea1f3
+--- /dev/null
++++ b/src/runtime/map_creation.ts
+@@ -0,0 +1,78 @@
++import {BlockPermutation,ItemStack,world,type Container,type Dimension,type Vector3} from '@minecraft/server';
++import type {SurveyActor} from './map_refresh.js';
++import {loadTerrain,SURVEY_TERRAIN_AREA} from './map_tile_terrain.js';
++import {archiveMap} from './map_archive.js';
++
++const stationKey='economy:map_crafter_station_v1';
++const parts=[
++  {dx:0,dy:0,dz:-1,type:'minecraft:barrel'},
++  {dx:0,dy:0,dz:0,type:'minecraft:crafter'},
++  {dx:0,dy:1,dz:0,type:'minecraft:hopper'},
++  {dx:1,dy:0,dz:0,type:'minecraft:redstone_block'},
++] as const;
++
++function blocks(d:Dimension,p:Vector3){
++  return parts.map(part=>{
++    const b=d.getBlock({x:p.x+part.dx,y:p.y+part.dy,z:p.z+part.dz});
++    if(!b)throw Error('Map crafting station chunk unavailable');
++    return b;
++  });
++}
++export function stationPosition(frame:Vector3):Vector3{
++  return {x:Math.floor(frame.x/16)*16+8,y:314,z:Math.floor(frame.z/16)*16+8};
++}
++export function savedMapStation():Vector3|undefined{
++  const raw=world.getDynamicProperty(stationKey);
++  if(raw===undefined)return;
++  if(typeof raw!=='string')throw Error('Invalid map crafting station record');
++  const pos=JSON.parse(raw);
++  if(!pos||pos.y!==314||![pos.x,pos.z].every(n=>Number.isSafeInteger(n)&&Math.abs(n)<30000000&&((n%16)+16)%16===8))throw Error('Invalid map crafting station coordinates');
++  return {x:pos.x,y:314,z:pos.z};
++}
++// The marker is written before placement. A crash midway can leave any subset of these four blocks.
++export function clearMapStation(dimension:Dimension,position:Vector3):void{
++  const marker=world.getDynamicProperty(stationKey);
++  if(marker===undefined)return;
++  if(marker!==JSON.stringify(position))throw Error('Map crafting station is bound to another location');
++  const cells=blocks(dimension,position);
++  if(cells.some((cell,i)=>!cell.isAir&&cell.typeId!==parts[i].type))throw Error('Map crafting station was modified; inspect it before recovery');
++  for(const b of cells.reverse())if(!b.isAir)b.setType('minecraft:air');
++  world.setDynamicProperty(stationKey,undefined);
++}
++
++export async function createArchivedMap(actor:SurveyActor,dimension:Dimension,archive:Container,slot:number,
++  tile:{x:number;z:number},station:Vector3,wait:(t:number)=>Promise<void>,check:()=>void):Promise<void>{
++  check();
++  if(archive.getItem(slot))throw Error('Map tile is already archived');
++  const areas=world.tickingAreaManager;
++  await loadTerrain(dimension,tile.x,tile.z,0);
++  let original:ItemStack;
++  try{
++    check();
++    const top=dimension.getTopmostBlock(tile);if(!top)throw Error('Map origin unavailable');
++    actor.teleport({x:tile.x+.5,y:Math.min(319,top.location.y+2),z:tile.z+.5},{dimension});
++    actor.setItem(new ItemStack('minecraft:empty_map',1),0,true);
++    actor.useItemInSlot(0);await wait(5);actor.stopUsingItem();await wait(20);
++    check();
++    const bag=actor.getComponent('minecraft:inventory')?.container;
++    if(!bag)throw Error('Surveyor inventory unavailable');
++    const slots=Array.from({length:bag.size},(_,i)=>i).filter(i=>bag.getItem(i)?.typeId==='minecraft:filled_map');
++    if(slots.length!==1)throw Error('Expected exactly one generated map');
++    original=bag.getItem(slots[0])!;bag.setItem(slots[0],undefined);
++  }finally{await areas.removeTickingArea(SURVEY_TERRAIN_AREA);}
++  check();
++  const [out,machine,hopper,power]=blocks(dimension,station);
++  if(world.getDynamicProperty(stationKey)!==undefined||[out,machine,hopper,power].some(b=>!b.isAir))throw Error('Map crafting space is occupied');
++  world.setDynamicProperty(stationKey,JSON.stringify(station));
++  try{
++    out.setType('minecraft:barrel');machine.setPermutation(BlockPermutation.resolve('minecraft:crafter',{orientation:'north_up'}));
++    hopper.setType('minecraft:hopper');
++    const input=hopper.getComponent('minecraft:inventory')?.container,output=out.getComponent('minecraft:inventory')?.container;
++    if(!input||!output)throw Error('Map crafting containers unavailable');
++    input.setItem(0,new ItemStack('minecraft:paper',4));input.setItem(1,original);input.setItem(2,new ItemStack('minecraft:paper',4));
++    for(let i=0;i<30&&input.emptySlotsCount!==input.size;i++){await wait(5);check();}
++    if(input.emptySlotsCount!==input.size)throw Error('Map crafter did not accept nine ingredients');
++    power.setType('minecraft:redstone_block');await wait(25);check();
++    archiveMap(archive,slot,output,0);
++  }finally{clearMapStation(dimension,station);}
++}
+diff --git a/src/runtime/map_refresh.ts b/src/runtime/map_refresh.ts
+new file mode 100644
+index 0000000..e7bc76c
+--- /dev/null
++++ b/src/runtime/map_refresh.ts
+@@ -0,0 +1,68 @@
++import {surveyMapTerrain} from './map_tile_terrain.js';
++import type {Container,Dimension,ItemStack,Player} from '@minecraft/server';
++import {MapSurveySchedule,surveyTile,type SurveyRecord} from '../core/map_survey.js';
++import {mapCopy} from './map_archive.js';
++import {isMapSurveyor,markMapSurveyor} from './map_surveyor_identity.js';
++
++export interface SurveyActor extends Player {
++  setItem(item:ItemStack,slot:number,selectSlot?:boolean):void;
++  disconnect():void;
++  useItemInSlot(slot:number):boolean;
++  stopUsingItem():void;
++}
++interface RefreshInputs {
++  schedule:MapSurveySchedule;
++  read:()=>SurveyRecord;
++  archive:Container;
++  center:{x:number;z:number};
++  dimension:Dimension;
++  spawn:()=>SurveyActor;
++  allowed:()=>boolean;
++  createMissing?:(actor:SurveyActor,slot:number,tile:{x:number;z:number},check:()=>void)=>Promise<void>;
++  wait:(ticks:number)=>Promise<void>;
++}
++
++// Keep the originals in the loaded monument archive and equip a copy for each terrain survey.
++export async function refreshArchivedWall(id:string,input:RefreshInputs):Promise<void>{
++  const {schedule,dimension,center}=input;
++  let actor:SurveyActor|undefined;
++  let completed=false;
++  function check(index:number){
++    const active=input.read().active;
++    if(active?.id!==id||active.nextTile!==index||!input.allowed())throw Error('Map refresh interrupted');
++  }
++  try{
++    const start=input.read().active?.nextTile;
++    if(start===undefined)throw Error('Missing map survey claim');
++    check(start);
++    // The controller holds the monument chunk for the duration of the run.
++    actor=input.spawn();
++    markMapSurveyor(actor);
++    for(let i=start;i<64;i++){
++      check(i);
++      actor.addEffect('invisibility',1200,{showParticles:false});
++      actor.addEffect('resistance',1200,{amplifier:4,showParticles:false});
++      actor.addEffect('slow_falling',1200,{showParticles:false});
++      const tile=surveyTile(i,center.x,center.z);
++      if(!input.archive.getItem(i)&&input.createMissing)await input.createMissing(actor,i,tile,()=>check(i));
++      await surveyMapTerrain(actor,dimension,mapCopy(input.archive,i),tile,input.wait,()=>check(i));
++      // Retain the final claim until the actor has disconnected successfully.
++      if(i<63)schedule.finishTile(id,i);
++    }
++    completed=true;
++  }finally{
++    if(actor?.isValid)actor.disconnect();
++    if(completed)schedule.finishTile(id,63);else schedule.stop(id);
++  }
++}
++
++// A previous process may have exited between spawning the actor and releasing its claim.
++export function recoverMapRefresh(record:SurveyRecord,schedule:MapSurveySchedule,players:Player[]):void{
++  for(const player of players){
++    if(!player.isValid||!isMapSurveyor(player))continue;
++    const actor=player as Partial<SurveyActor>;
++    if(typeof actor.disconnect!=='function')throw Error('Cannot disconnect the previous map surveyor');
++    actor.disconnect();
++  }
++  if(record.active)schedule.stop(record.active.id);
++}
+diff --git a/src/runtime/map_survey_controller.ts b/src/runtime/map_survey_controller.ts
+new file mode 100644
+index 0000000..09e78a9
+--- /dev/null
++++ b/src/runtime/map_survey_controller.ts
+@@ -0,0 +1,110 @@
++import {clearMapStation,createArchivedMap,savedMapStation,stationPosition} from './map_creation.js';
++import {SURVEY_TERRAIN_AREA} from './map_tile_terrain.js';
++import {system,world,type Dimension,type Vector3} from '@minecraft/server';
++import {eveningWindow} from '../core/competitive_policy.js';
++import {utcEpochToChicagoCivil} from '../core/lottery_schedule.js';
++import {MapSurveySchedule} from '../core/map_survey.js';
++import {mapCommission,mapFramePoint} from './map_commissioning.js';
++import {MAP_ARCHIVE_KEY,townMapArchive} from './map_archive.js';
++import {surveyStore} from './map_survey_store.js';
++import {recoverMapRefresh,refreshArchivedWall,type SurveyActor} from './map_refresh.js';
++import {isMapSurveyor} from './map_surveyor_identity.js';
++import type {EconomyPlatform} from './platform.js';
++
++const hourKey='economy:map_survey_minute_v1', area='economy_town_map_archive';
++const wait=(ticks:number)=>new Promise<void>(resolve=>system.runTimeout(resolve,ticks));
++export function refreshMinute():number{
++  const minute=world.getDynamicProperty(hourKey)??300;
++  if(typeof minute!=='number'||!Number.isInteger(minute)||minute<0||minute>=1440)throw Error('Invalid saved map refresh time');
++  return minute;
++}
++export function setRefreshTime(time:string):void{
++  if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))throw Error('Enter a Chicago time as HH:MM');
++  const [h,m]=time.split(':').map(Number);
++  world.setDynamicProperty(hourKey,h*60+m);
++}
++let manual:(()=>Promise<void>)|undefined;
++export function refreshNow():Promise<void>{
++  if(!manual)throw Error('Map surveyor startup is incomplete');
++  return manual();
++}
++
++export async function installMapSurvey(platform:EconomyPlatform,spawn:(d:Dimension,p:Vector3)=>SurveyActor):Promise<void>{
++  if(manual)throw Error('Map surveyor already installed');
++  const schedule=new MapSurveySchedule(surveyStore),areas=world.tickingAreaManager;
++  for(const owned of [area,SURVEY_TERRAIN_AREA])if(areas.getTickingArea(owned))await areas.removeTickingArea(owned);
++  recoverMapRefresh(surveyStore.read(),schedule,world.getAllPlayers());
++  const abandoned=savedMapStation();
++  if(abandoned){
++    const dimension=world.getDimension('minecraft:overworld');
++    await areas.createTickingArea(area,{dimension,from:abandoned,to:abandoned});
++    try{clearMapStation(dimension,abandoned);}finally{await areas.removeTickingArea(area);}
++  }
++  let sequence=0,lap=Date.now(),lag=false,running=false;
++  let pending:{id:string;resolve:(p:{x:number;z:number})=>void}|undefined;
++  system.afterEvents.scriptEventReceive.subscribe(event=>{
++    if(event.id!=='economy:map_wall_geometry'||!pending||event.sourceType!=='Server'||event.sourceEntity||event.sourceBlock||event.message.length>240)return;
++    try{
++      const data=JSON.parse(event.message);
++      if(data.request===pending.id&&Number.isSafeInteger(data.x)&&Number.isSafeInteger(data.z)){
++        pending.resolve({x:data.x,z:data.z});pending=undefined;
++      }
++    }catch{/* Ignore unrelated messages. */}
++  });
++  function border(id:string){
++    return new Promise<{x:number;z:number}>((resolve,reject)=>{
++      pending={id,resolve};
++      system.runTimeout(()=>{if(pending?.id===id){pending=undefined;reject(Error('World Border did not confirm the town bounds'));}},40);
++      system.sendScriptEvent('economy:map_wall_border',id);
++    });
++  }
++  function conditions(){
++    return {maintenance:platform.bank.isMaintenance()||!platform.services?.gateway.ready,
++      busy:lag||world.getAllPlayers().filter(p=>!isMapSurveyor(p)).length>=9,
++      commissioned:mapCommission()?.townFinalReported===true};
++  }
++  async function run(mode:'daily'|'manual'){
++    const minute=refreshMinute(),now=Date.now();
++    const civil=utcEpochToChicagoCivil(now);
++    if(mode==='daily'&&(civil.hour*60+civil.minute!==minute||surveyStore.read().scheduledDay===civil.dateKey))return;
++    const id='survey_'+system.currentTick+'_'+(++sequence);
++    if(running||!schedule.begin(mode,now,minute,conditions(),id)){
++      if(mode==='manual')throw Error('Refresh unavailable. Check town setup, maintenance, server load and evening hours.');
++      return;
++    }
++    running=true;
++    try{
++      const record=mapCommission()!,dimension=world.getDimension('minecraft:overworld'),point=mapFramePoint(record,1,1);
++      const center=await border(id);
++      if(center.x!==-64||center.z!==-64)throw Error('The map wall requires the final Overworld border centre at -64, -64');
++      await areas.createTickingArea(area,{dimension,from:point,to:point});
++      const allowed=()=>{
++        const state=conditions();
++        return state.commissioned&&mapCommission()?.revision===record.revision&&!state.maintenance&&!state.busy&&!eveningWindow(Date.now()).huntPaused;
++      };
++      const station=stationPosition(point);
++      clearMapStation(dimension,station);
++      const archive=townMapArchive(record,true);
++      const binding=world.getDynamicProperty(MAP_ARCHIVE_KEY);
++      if(typeof binding!=='string')throw Error('Map archive identity unavailable');
++      schedule.bindWall(id,JSON.stringify([binding,record.revision,center.x,center.z]));
++      await refreshArchivedWall(id,{schedule,read:surveyStore.read,center,archive,
++        createMissing:(actor,slot,tile,check)=>{
++          if(record.reports.some(cell=>cell.row===Math.floor(slot/8)+1&&cell.column===slot%8+1&&cell.mounted))
++            throw Error('Recover the original of this mounted tile before refreshing');
++          return createArchivedMap(actor,dimension,archive,slot,tile,station,wait,check);
++        },
++        dimension,allowed,wait,spawn:()=>spawn(dimension,{x:point.x+.5,y:point.y+1,z:point.z+.5})});
++    }finally{
++      try{
++        if(areas.getTickingArea(area))await areas.removeTickingArea(area);
++        recoverMapRefresh(surveyStore.read(),schedule,world.getAllPlayers());
++      }finally{running=false;}
++    }
++  }
++  manual=()=>run('manual');
++  system.runInterval(()=>{
++    const now=Date.now();lag=now-lap>1500;lap=now;
++    void run('daily').catch(error=>console.warn('[Town Map] '+String(error)));
++  },20);
++}
+diff --git a/src/runtime/map_survey_store.ts b/src/runtime/map_survey_store.ts
+new file mode 100644
+index 0000000..60cae0b
+--- /dev/null
++++ b/src/runtime/map_survey_store.ts
+@@ -0,0 +1,25 @@
++import {isValidDateKey} from '../core/lottery_schedule.js';
++import {world} from '@minecraft/server';
++import type {SurveyStore,SurveyRecord} from '../core/map_survey.js';
++
++const key='economy:map_survey_schedule_v1';
++export const surveyStore:SurveyStore={
++  read(){
++    const raw=world.getDynamicProperty(key);
++    if(raw===undefined)return {};
++    if(typeof raw!=='string')throw Error('Invalid saved map schedule');
++    const value:SurveyRecord=JSON.parse(raw);
++    if(!value||typeof value!=='object'||Array.isArray(value)||
++      (value.scheduledDay!==undefined&&(typeof value.scheduledDay!=='string'||!isValidDateKey(value.scheduledDay)))||
++      (value.checkpoint!==undefined&&(!value.checkpoint||typeof value.checkpoint.wall!=='string'||!value.checkpoint.wall||
++        !Number.isInteger(value.checkpoint.nextTile)||value.checkpoint.nextTile<0||value.checkpoint.nextTile>=64))||
++      (value.active!==undefined&&(!value.active||typeof value.active.id!=='string'||!value.active.id||
++        !Number.isInteger(value.active.nextTile)||value.active.nextTile<0||value.active.nextTile>=64)))throw Error('Invalid saved map schedule');
++    return value;
++  },
++  save(value){
++    const encoded=JSON.stringify(value);
++    world.setDynamicProperty(key,encoded);
++    if(world.getDynamicProperty(key)!==encoded)throw Error('Map survey claim did not save');
++  }
++};
+diff --git a/src/runtime/map_surveyor_identity.ts b/src/runtime/map_surveyor_identity.ts
+new file mode 100644
+index 0000000..2229782
+--- /dev/null
++++ b/src/runtime/map_surveyor_identity.ts
+@@ -0,0 +1,43 @@
++import {system,world,type Player} from '@minecraft/server';
++
++export const SURVEYOR_NAME = 'TownMapSurveyor';
++
++function marker(player: Player): string {
++  return 'economy:map_surveyor:' + player.id;
++}
++
++/** Other packs can verify the same actor-bound tag without sharing a property namespace. */
++export function isMapSurveyor(player: Player): boolean {
++  return player.name === SURVEYOR_NAME && player.hasTag(marker(player));
++}
++
++/** Call synchronously on the player returned by the native GameTest spawn. */
++export function markMapSurveyor(player: Player): void {
++  if (player.name !== SURVEYOR_NAME) throw Error('Unexpected map surveyor identity');
++  player.addTag(marker(player));
++  if (!isMapSurveyor(player)) throw Error('Map surveyor marking failed');
++}
++
++export function gameplayPlayers():Player[]{
++  return world.getAllPlayers().filter(player=>!isMapSurveyor(player));
++}
++
++export function afterGameplaySpawn(player:Player,work:()=>void):void{
++  if(player.name!==SURVEYOR_NAME){work();return;}
++  system.run(()=>{if(player.isValid&&!isMapSurveyor(player))work();});
++}
++
++const departures=new Set<string>();
++export function isSurveyorDeparture(id:string):boolean{return departures.has(id);}
++export function installSurveyorProtection():void{
++  world.beforeEvents.playerLeave.subscribe(({player})=>{
++    if(!isMapSurveyor(player))return;
++    departures.add(player.id);
++    const id=player.id;system.runTimeout(()=>departures.delete(id),20);
++  });
++  world.beforeEvents.entityHurt.subscribe(event=>{
++    const victim=event.hurtEntity,attacker=event.damageSource.damagingEntity;
++    if((victim.typeId==='minecraft:player'&&isMapSurveyor(victim as Player))||
++       (attacker?.typeId==='minecraft:player'&&isMapSurveyor(attacker as Player)))event.cancel=true;
++  });
++}
+diff --git a/src/runtime/map_tile_terrain.ts b/src/runtime/map_tile_terrain.ts
+new file mode 100644
+index 0000000..dafb2b9
+--- /dev/null
++++ b/src/runtime/map_tile_terrain.ts
+@@ -0,0 +1,97 @@
++import {system,world} from '@minecraft/server';
++import type {Dimension,ItemStack} from '@minecraft/server';
++import type {SurveyActor} from './map_refresh.js';
++
++export const SURVEY_TERRAIN_AREA='economy_town_map_terrain';
++
++// Keep ownership until a timed-out native request settles. A late completion
++// may remove only its own reservation, before another visit can acquire it.
++let loadingTerrain=false;
++export async function loadTerrain(dimension:Dimension,x:number,z:number,extent:number):Promise<void>{
++  const areas=world.tickingAreaManager;
++  if(loadingTerrain||areas.getTickingArea(SURVEY_TERRAIN_AREA))throw Error('Survey terrain is already reserved');
++  loadingTerrain=true;
++  let expired=false;
++  let timer:number|undefined;
++  try{
++    const deadline=new Promise<never>((_,reject)=>{
++      timer=system.runTimeout(()=>{
++        expired=true;
++        reject(Error('Survey terrain load timed out at '+x+', '+z));
++      },400);
++    });
++    const loading=areas.createTickingArea(SURVEY_TERRAIN_AREA,{dimension,
++      from:{x:Math.floor(x)-extent,y:-64,z:Math.floor(z)-extent},to:{x:Math.floor(x)+Math.max(0,extent-1),y:319,z:Math.floor(z)+Math.max(0,extent-1)}})
++      .then(()=>{if(expired)areas.removeTickingArea(SURVEY_TERRAIN_AREA);})
++      .finally(()=>{loadingTerrain=false;});
++    await Promise.race([loading,deadline]);
++  }finally{
++    if(timer!==undefined)system.clearRun(timer);
++    if(!expired)loadingTerrain=false;
++  }
++}
++
++// A nearby simulated player can load the full footprint itself. Check every
++// intersecting chunk, including both partially covered edge chunks.
++export function terrainLoaded(dimension:Dimension,x:number,z:number):boolean{
++  const firstX=Math.floor((Math.floor(x)-56)/16),lastX=Math.floor((Math.floor(x)+55)/16);
++  const firstZ=Math.floor((Math.floor(z)-56)/16),lastZ=Math.floor((Math.floor(z)+55)/16);
++  for(let cx=firstX;cx<=lastX;cx++){
++    for(let cz=firstZ;cz<=lastZ;cz++){
++      if(!dimension.isChunkLoaded({x:cx*16,y:64,z:cz*16}))return false;
++    }
++  }
++  return true;
++}
++
++async function approachTerrain(actor:SurveyActor,dimension:Dimension,x:number,z:number,
++  wait:(ticks:number)=>Promise<void>,check:()=>void):Promise<boolean>{
++  if(terrainLoaded(dimension,x,z))return true;
++  const center={x:Math.floor(x),y:64,z:Math.floor(z)};
++  const acquireCenter=!dimension.isChunkLoaded(center);
++  if(acquireCenter)await loadTerrain(dimension,x,z,0);
++  try{
++    check();
++    const top=dimension.getTopmostBlock(center);
++    if(!top)throw Error('Survey waypoint surface unavailable at '+x+', '+z);
++    actor.teleport({x,y:Math.min(319,top.location.y+2),z},{dimension});
++    for(let i=0;i<4;i++){
++      await wait(5);
++      check();
++      if(terrainLoaded(dimension,x,z))return true;
++    }
++    return false;
++  }finally{
++    if(acquireCenter)world.tickingAreaManager.removeTickingArea(SURVEY_TERRAIN_AREA);
++  }
++}
++
++// Native zoom-one maps updated only a 56×56-pixel area around a stationary holder.
++// Neighbouring stops overlap and the outer stops reach beyond the tile edges.
++export async function surveyMapTerrain(actor:SurveyActor,dimension:Dimension,map:ItemStack,
++  center:{x:number;z:number},wait:(ticks:number)=>Promise<void>,check:()=>void):Promise<void>{
++  const bag=actor.getComponent('minecraft:inventory')?.container;
++  if(!bag)throw Error('Surveyor inventory unavailable');
++  for(const dz of [-96,0,96]){
++    for(const dx of dz===0?[96,0,-96]:[-96,0,96]){
++      check();
++      bag.setItem(0,undefined);
++      const x=center.x+dx+.5,z=center.z+dz+.5;
++      const areas=world.tickingAreaManager;
++      const heldByPlayer=await approachTerrain(actor,dimension,x,z,wait,check);
++      if(!heldByPlayer)await loadTerrain(dimension,x,z,56);
++      try{
++        check();
++        const top=dimension.getTopmostBlock({x:Math.floor(x),z:Math.floor(z)});
++        if(!top)throw Error('Survey terrain failed to load');
++        actor.teleport({x,y:Math.min(319,top.location.y+2),z},{dimension});
++        actor.setItem(map,0,true);
++        await wait(40);
++        check();
++        if(heldByPlayer&&!terrainLoaded(dimension,x,z))throw Error('Survey terrain unloaded at '+x+', '+z);
++        if(!actor.isValid||actor.dimension.id!==dimension.id||Math.abs(actor.location.x-x)>1||
++          Math.abs(actor.location.z-z)>1||bag.getItem(0)?.typeId!=='minecraft:filled_map')throw Error('Surveyor lost position or map');
++      }finally{if(!heldByPlayer)areas.removeTickingArea(SURVEY_TERRAIN_AREA);}
++    }
++  }
++}
+diff --git a/src/runtime/platform.ts b/src/runtime/platform.ts
+index 593168c..169573c 100644
+--- a/src/runtime/platform.ts
++++ b/src/runtime/platform.ts
+@@ -1,3 +1,5 @@
++import {gameplayPlayers} from './map_surveyor_identity.js';
++import { isMapSurveyor } from './map_surveyor_identity.js';
+ import {StallSelection} from '../gameplay/stall_selection.js';
+ import {isNativeSelfServeQualified,isNativeArenaHeightMoveQualified,COMPETITIVE_NATIVE_PROOF_SHA256,isNativeHuntingCacheQualified,isNativeStaffReserveQualified,isNativePracticeQualified,isNativeShelfDisplayQualified,isNativeCatalogQualified,isNativeCompetitivePolicyQualified} from './competitive_qualification.js';
+ import { ListingGuardedInventory } from './listing_guarded_inventory.js';
+@@ -93,7 +95,7 @@ export function createPlatform(): EconomyPlatform {
+     shelfTickBusy=true;
+     void (async()=>{try{
+       const state=bank.getState();if(!state)return;const linked=new Set(storefrontBindings(state).map(binding=>binding.stallId));
+-      const players=world.getAllPlayers();
++      const players=gameplayPlayers();
+       for(const stall of engine.getLedger().stalls.values()){
+         if(stall.status!=='ACTIVE'||!linked.has(stall.stallId)||!players.some(player=>player.isValid&&player.dimension.id===stall.location.dimension&&Math.hypot(player.location.x-stall.location.x,player.location.z-stall.location.z)<32))continue;
+         try{await listingShelves.refresh(stall.stallId);}catch(error){console.warn(`[Listing shelf ${stall.stallId}] ${String(error)}`);}
+@@ -140,6 +142,7 @@ export function createPlatform(): EconomyPlatform {
+   }
+ 
+   function account(player: Player): string {
++    if(isMapSurveyor(player))throw Error('The map surveyor has no player account');
+     const playerProp = player.getDynamicProperty('bedrock_econ:account_id') as string | undefined;
+     const worldProp = world.getDynamicProperty(`bedrock_econ:player_binding:${player.id}`) as string | undefined;
+ 
+diff --git a/src/runtime/request_custody.ts b/src/runtime/request_custody.ts
+index e0f1e7e..6291bc2 100644
+--- a/src/runtime/request_custody.ts
++++ b/src/runtime/request_custody.ts
+@@ -1,3 +1,4 @@
++import {gameplayPlayers} from './map_surveyor_identity.js';
+ import {world,ItemStack,type Container} from '@minecraft/server';
+ import type {PlayerServices} from '../core/player_services.js';
+ import type {SpecialRequest,RequestItemSpec,RequestCustodyPort,RequestCustodyPlan} from '../core/special_requests_engine.js';
+@@ -7,7 +8,7 @@ interface StoredSlot {slot:number;fingerprint:string;}
+ interface TransferManifest {version:1;requestId:string;phase:'DELIVERY'|'COLLECTION';storage:StoredSlot[];moves:{from:number;to:number;count:number}[];}
+ const fingerprint=(item:ItemStack|undefined)=>item?itemFingerprint(item):undefined;
+ function playerInventory(account:string):Container {
+- const players=world.getAllPlayers().filter(p=>p.getDynamicProperty('bedrock_econ:account_id')===account);
++ const players=gameplayPlayers().filter(p=>p.getDynamicProperty('bedrock_econ:account_id')===account);
+  if(players.length!==1||world.getDynamicProperty(`bedrock_econ:account_binding:${account}`)!==players[0].id||world.getDynamicProperty(`bedrock_econ:player_binding:${players[0].id}`)!==account)throw Error('Authenticated player inventory is unavailable');
+  const inventory=players[0].getComponent('minecraft:inventory')?.container;
+  if(!players[0].isValid||!inventory)throw Error('Player inventory is unavailable');return inventory;
+diff --git a/src/runtime/shelf_displays.ts b/src/runtime/shelf_displays.ts
+index 8cadb6c..e49a338 100644
+--- a/src/runtime/shelf_displays.ts
++++ b/src/runtime/shelf_displays.ts
+@@ -1,3 +1,4 @@
++import {gameplayPlayers} from './map_surveyor_identity.js';
+ import {world,system,BlockPermutation,type Container,type Player,type Entity,type ItemStack} from '@minecraft/server';
+ import type {StoragePort} from '../core/ports.js';
+ import {utf8ByteLength} from '../core/storage.js';
+@@ -66,7 +67,7 @@ export class NativeShelfDisplays {
+   if(!ctx.owner)throw Error('This stall does not have an active sample owner');
+   if(current.bankId!==ctx.bankId||current.owner!==ctx.owner||current.binding.revision!==ctx.binding.revision||current.binding.slotId!==ctx.binding.slotId||
+    JSON.stringify(current.slot)!==JSON.stringify(ctx.slot)||JSON.stringify(current.workspace)!==JSON.stringify(ctx.workspace))throw Error('Display ownership, bank or fixture changed');
+-  if(player&&(!player.isValid||!world.getAllPlayers().some(p=>p===player)||this.account(player)!==ctx.owner||player.dimension.id!==ctx.bank.dimension||Math.hypot(player.location.x-ctx.slot.approach.x,player.location.y-ctx.slot.approach.y,player.location.z-ctx.slot.approach.z)>8))throw Error('Return to your own storefront before managing samples');
++  if(player&&(!player.isValid||!gameplayPlayers().some(p=>p===player)||this.account(player)!==ctx.owner||player.dimension.id!==ctx.bank.dimension||Math.hypot(player.location.x-ctx.slot.approach.x,player.location.y-ctx.slot.approach.y,player.location.z-ctx.slot.approach.z)>8))throw Error('Return to your own storefront before managing samples');
+   const dimension=world.getDimension(ctx.bank.dimension),counter=dimension.getBlock(ctx.slot.counter),shelf=dimension.getBlock(ctx.slot.shelf);
+   if(counter?.typeId!=='economy:market_stall'||shelf?.typeId!=='minecraft:birch_shelf'||shelf.permutation.getState('minecraft:cardinal_direction')!==ctx.slot.facing)throw Error('The linked counter and birch shelf are unavailable');
+  }
+diff --git a/src/runtime/structure_signs.ts b/src/runtime/structure_signs.ts
+index 193b848..f807d7f 100644
+--- a/src/runtime/structure_signs.ts
++++ b/src/runtime/structure_signs.ts
+@@ -1,3 +1,4 @@
++import {gameplayPlayers} from './map_surveyor_identity.js';
+ import {BlockVolume,SignSide,system,world,type Block,type Dimension} from '@minecraft/server';
+ import {civicZones,type CivicZone} from './civic_zones.js';
+ 
+@@ -78,7 +79,7 @@ export function installStructureSignCleanup():void{
+   try{
+    for(const zone of civicZones()){
+     if(zone.kind!=='nether_hub'||settled.has(zone.id))continue;
+-    const near=world.getAllPlayers().some(p=>p.dimension.id===zone.dimension&&p.location.x>=zone.min.x-16&&p.location.x<=zone.max.x+16&&p.location.z>=zone.min.z-16&&p.location.z<=zone.max.z+16);
++    const near=gameplayPlayers().some(p=>p.dimension.id===zone.dimension&&p.location.x>=zone.min.x-16&&p.location.x<=zone.max.x+16&&p.location.z>=zone.min.z-16&&p.location.z<=zone.max.z+16);
+     if(!near)continue;
+     let outcome:RemovalResult;
+     try{outcome=removeNetherHubSign(world.getDimension(zone.dimension),zone);}
+diff --git a/src/runtime/team_base_bridge.ts b/src/runtime/team_base_bridge.ts
+index 4e6a0d1..70b44d1 100644
+--- a/src/runtime/team_base_bridge.ts
++++ b/src/runtime/team_base_bridge.ts
+@@ -1,3 +1,4 @@
++import {gameplayPlayers} from './map_surveyor_identity.js';
+ import {showScreenNotice} from './hud_notice.js';
+ import {system,world,type ScoreboardObjective} from '@minecraft/server';
+ import type {TeamBasePort,BasePlot,BaseGrace} from '../core/team_bases.js';
+@@ -67,7 +68,7 @@ export function teamBaseBridge(platform:EconomyPlatform,gateway:FinancialGateway
+       const name=account.displayName?.toLowerCase();
+       if(name)names.set(name,(names.get(name)??0)+1);
+     }
+-    for(const player of world.getAllPlayers()){
++    for(const player of gameplayPlayers()){
+       const account=world.getDynamicProperty('bedrock_econ:player_binding:'+player.id);
+       const reverse=typeof account==='string'&&world.getDynamicProperty('bedrock_econ:account_binding:'+account);
+       desired.set('p|'+player.id,reverse===player.id?desired.get('a|'+account)??0:0);
+@@ -100,7 +101,7 @@ export function teamBaseBridge(platform:EconomyPlatform,gateway:FinancialGateway
+     }
+     for(const [key,value] of desired)board!.setScore(key,value);
+     board!.setScore('!ready',epoch);activeGrace=graces;
+-    lastEpoch=epoch;lastOnline=world.getAllPlayers().map(p=>p.id).sort().join(',');
++    lastEpoch=epoch;lastOnline=gameplayPlayers().map(p=>p.id).sort().join(',');
+   }
+   return {
+     plots:readPlots,nativeOwner:account=>world.getDynamicProperty('bedrock_econ:account_binding:'+account) as string|undefined,
+@@ -114,7 +115,7 @@ export function teamBaseBridge(platform:EconomyPlatform,gateway:FinancialGateway
+         try{
+           const epoch=scoreOf(world.scoreboard?.getObjective(LAND),'!epoch');
+           if(!epoch||!gateway.ready){if(lastEpoch)invalidate();return;}
+-          const online=world.getAllPlayers();
++          const online=gameplayPlayers();
+           if(Date.now()>=nextDeadline||lastEpoch!==epoch||lastOnline!==online.map(p=>p.id).sort().join(','))publish();
+           if(activeGrace.length||notified.size){
+             const active=new Set<string>(),now=Date.now();
+diff --git a/tests/gameplay/catalog_ui_test.ts b/tests/gameplay/catalog_ui_test.ts
+index f90dcb4..cca4be8 100644
+--- a/tests/gameplay/catalog_ui_test.ts
++++ b/tests/gameplay/catalog_ui_test.ts
+@@ -51,3 +51,20 @@ test('component delivery yields between durable claims and announces success onl
+  try{await forms(f,async()=>++actions<=2?{selection:0}:{canceled:true},async()=>({formValues:[0]}),async()=>({selection:0}));}finally{system.runTimeout=timeout;}
+  assert.equal(claims,2);assert.deepEqual(claimTicks,[2,3]);assert.ok(f.player.messagesSent.some(message=>message.includes('Purchased 1 complete pack')));
+ });
++
++import {world} from './mock_minecraft.js';
++import {SHOP_GRID_KEY} from '../../src/gameplay/ui/menu.js';
++test('six-card shop grid preserves real lot IDs and page when returning from item details',async()=>{
++ const f=fixture(7),get=world.getDynamicProperty;let step=0;
++ world.getDynamicProperty=key=>key===SHOP_GRID_KEY?true:get(key);
++ try{
++  await forms(f,async function(){
++   step++;
++   if(step===1){assert.equal(this.buttons.length,9);assert.match(this.buttons[5].text,/Pack 5/);return {selection:8};}
++   if(step===2){assert.match(this.bodyText!,/Page 2 of 2/);assert.match(this.buttons[0].text,/Pack 6/);assert.equal(this.buttons[1].text,'');return {selection:0};}
++   if(step===3){assert.match(this.bodyText!,/Original shield/);return {selection:1};}
++   assert.match(this.bodyText!,/Page 2 of 2/);return {selection:6};
++  },async()=>assert.fail('Unexpected quantity'),async()=>assert.fail('Unexpected purchase'));
++  assert.equal(step,4);assert.equal(f.calls.length,0);
++ }finally{world.getDynamicProperty=get;}
++});
+diff --git a/tests/gameplay/map_commissioning_test.ts b/tests/gameplay/map_commissioning_test.ts
+index c567e8c..c9acc2d 100644
+--- a/tests/gameplay/map_commissioning_test.ts
++++ b/tests/gameplay/map_commissioning_test.ts
+@@ -1,6 +1,7 @@
++import {installMapWallDots} from '../../src/gameplay/map_wall_dots.js';
+ import {test} from 'node:test';
+ import assert from 'node:assert/strict';
+-import {world,MockPlayer,PlayerPermissionLevel} from './mock_minecraft.js';
++import {world,system,TextPrimitive,MockPlayer,PlayerPermissionLevel} from './mock_minecraft.js';
+ import {CIVIC_KEY} from '../../src/runtime/civic_zones.js';
+ import {civicPlacementZone,civicProfile,civicTransform} from '../../src/runtime/civic_structures.js';
+ import {mapCommission,initializeMapCommission,recordMapObservation,mapFramePoint} from '../../src/runtime/map_commissioning.js';
+@@ -28,3 +29,91 @@ test('final map reports require final town placement and an unchanged registered
+   f.props.set(CIVIC_KEY,JSON.stringify([{...civicPlacementZone(f.p),min:{x:101,y:4,z:200}}]));assert.throws(()=>mapCommission(),/review/);
+  }finally{f.restore();}
+ });
++
++test('a filled unlocked map can be mounted and rechecked after restart',()=>{
++ const f=fixture();try{
++  initializeMapCommission(f.player as any,0,0,true);
++  recordMapObservation(f.player as any,1,{row:1,column:1,mapId:'-17',filled:true,locked:false,mounted:true,restartObserved:true});
++  const cell=mapCommission()!.reports[0];
++  assert.equal(cell.locked,false);assert.equal(cell.mounted,true);assert.equal(cell.restartObserved,true);
++ }finally{f.restore();}
++});
++
++test('wall dots move in place, disappear on disconnect, and expire when the border stops replying',()=>{
++ const f=fixture(),w=world as any,signal=system.afterEvents.scriptEventReceive;
++ const oldPlayers=w.getAllPlayers,oldManager=w.primitiveShapesManager,oldRun=system.runInterval,oldSend=system.sendScriptEvent;
++ const priorListeners=[...signal.listeners],shapes:TextPrimitive[]=[];
++ let update:Function=()=>{},reply=true,baseName='First team',published=true;
++ try{
++  initializeMapCommission(f.player as any,0,0,true);
++  for(let i=0;i<64;i++)recordMapObservation(f.player as any,i+1,{row:1+Math.floor(i/8),column:1+i%8,mapId:String(i+1),filled:true,locked:false,mounted:true,restartObserved:true});
++  const actor=(id:string,x:number,z:number)=>({id,name:id,isValid:true,dimension:{id:'minecraft:overworld'},location:{x,y:10,z}});
++  const viewer=actor('viewer',104,203),walker=actor('walker',-600,32);
++  const players=[viewer,walker];w.getAllPlayers=()=>players;
++  w.primitiveShapesManager={addText:(s:TextPrimitive)=>shapes.push(s)};
++  system.runInterval=fn=>{update=fn;return 1;};
++  system.sendScriptEvent=(id,request)=>{
++   if(!reply)return;
++   const geometry=id==='economy:map_wall_border';
++   const info=geometry?{request,x:-64,z:-64}:{request,pages:1,page:0,rows:published?[{id:31,name:baseName,x:0,z:0}]:[]};
++   for(const cb of signal.listeners)cb({id:geometry?'economy:map_wall_geometry':'economy:map_wall_base_rows',sourceType:'Server',message:JSON.stringify(info)});
++  };
++  installMapWallDots();update();
++  assert.equal(shapes.length,3);assert.equal(shapes[2].text,baseName);assert.deepEqual(shapes[1].visibleTo,[viewer]);
++  const start=shapes[1].location.x;walker.location.x+=256;baseName="Renamed team";update();
++  assert.equal(shapes.length,3);assert.equal(shapes[2].text,baseName);assert.equal(shapes[1].location.x,start+1);
++  players.pop();published=false;update();assert.equal(shapes[1].removed,true);assert.equal(shapes[2].removed,true);
++  reply=false;update();update();assert.equal(shapes[0].removed,true);
++ }finally{
++  w.getAllPlayers=oldPlayers;w.primitiveShapesManager=oldManager;
++  system.runInterval=oldRun;system.sendScriptEvent=oldSend;signal.listeners=priorListeners;f.restore();
++ }
++});
++
++import {archiveMap,archiveTileSlot,mapCopy,townMapArchive} from '../../src/runtime/map_archive.js';
++test('archive preserves native items, prevents replacement and refuses missing bound archives',()=>{
++ const f=fixture(),w=world as any,oldEntity=w.getEntity;
++ const inventory=()=>{const slots=new Map<number,any>();return {size:64,getItem:(i:number)=>slots.get(i),slots,moveItem(from:number,to:number,target:any){target.slots.set(to,slots.get(from));slots.delete(from);}};};
++ const archive=inventory(),source=inventory();
++ try{
++  initializeMapCommission(f.player as any,0,0,true);
++  const record=mapCommission()!,dimension=w.getDimension();
++  let spawns=0,available=true;
++  const entity={typeId:'economy:map_archive',id:'vault',isValid:true,location:{},dimension,getComponent:()=>({container:archive})};
++  Object.assign(dimension,{id:'minecraft:overworld',getEntities:()=>[],spawnEntity:(_type:string,point:object)=>{spawns++;entity.location=point;return entity;}});
++  w.getDimension=()=>dimension;w.getEntity=()=>available?entity:undefined;
++  assert.equal(townMapArchive(record,true),archive);
++  assert.equal(townMapArchive(record,false),archive);
++  available=false;assert.throws(()=>townMapArchive(record,true),/unavailable/);assert.equal(spawns,1);
++  const map={typeId:'minecraft:filled_map',amount:1,nativeId:'-8589934590',clone(){return {...this};}};
++  const slot=archiveTileSlot(8,8);assert.equal(slot,63);assert.throws(()=>archiveTileSlot(1,9));
++  source.slots.set(0,map);archiveMap(archive as any,slot,source as any,0);
++  assert.equal(source.getItem(0),undefined);assert.equal(archive.getItem(slot),map);
++  assert.deepEqual(mapCopy(archive as any,slot),map);assert.throws(()=>archiveMap(archive as any,slot,source as any,0),/already/);
++ }finally{w.getEntity=oldEntity;f.restore();}
++});
++
++import {installMapSurvey,refreshNow,setRefreshTime,refreshMinute} from '../../src/runtime/map_survey_controller.js';
++test('manual and daily refresh resolve the saved border and release the monument chunk on unavailable bound archive',async()=>{
++ const f=fixture(),w=world as any,oldAreas=w.tickingAreaManager,oldNow=Date.now;
++ const interval=system.runInterval,send=system.sendScriptEvent,signal=system.afterEvents.scriptEventReceive,listeners=[...signal.listeners];
++ let center=0,requests=0,loads=0,removals=0,loaded=false,clock:Function=()=>{};
++ try{
++  Date.now=()=>Date.UTC(2026,11,2,11);
++  initializeMapCommission(f.player as any,0,0,true);
++  setRefreshTime('05:00');assert.equal(refreshMinute(),300);assert.throws(()=>setRefreshTime('24:00'));
++  w.tickingAreaManager={getTickingArea:()=>loaded,createTickingArea:async()=>{loads++;loaded=true;},
++   removeTickingArea:async()=>{removals++;loaded=false;}};
++  system.runInterval=fn=>{clock=fn;return 1;};
++  system.sendScriptEvent=(id,request)=>{
++   assert.equal(id,'economy:map_wall_border');assert.match(request,/^survey_/);requests++;
++   for(const cb of signal.listeners)cb({id:'economy:map_wall_geometry',sourceType:'Server',message:JSON.stringify({request,x:center,z:center})});
++  };
++  await installMapSurvey({bank:{isMaintenance:()=>false},services:{gateway:{ready:true}}} as any,()=>{throw Error('Unexpected spawn');});
++  await assert.rejects(refreshNow(),/border centre/);assert.equal(loads,0);center=-64;
++  f.props.set('economy:town_map_archive_v1','null');
++  await assert.rejects(refreshNow(),/binding|bound/);
++  clock();await new Promise(resolve=>setImmediate(resolve));clock();
++  assert.equal(requests,3);assert.equal(loads,2);assert.equal(removals,2);
++ }finally{w.tickingAreaManager=oldAreas;Date.now=oldNow;system.runInterval=interval;system.sendScriptEvent=send;signal.listeners=listeners;f.restore();}
++});
+diff --git a/tests/gameplay/map_survey_schedule_test.ts b/tests/gameplay/map_survey_schedule_test.ts
+new file mode 100644
+index 0000000..469db4e
+--- /dev/null
++++ b/tests/gameplay/map_survey_schedule_test.ts
+@@ -0,0 +1,176 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { MapSurveySchedule, surveyTile, type SurveyRecord } from '../../src/core/map_survey.js';
++
++test('64 distinct tiles, one running survey, and no same-day retry after a busy 05:00 Chicago skip',()=>{
++  let record:SurveyRecord={};
++  const store={read:()=>record,save:(v:SurveyRecord)=>{record=v;}};
++  const schedule=new MapSurveySchedule(store);
++  const now=Date.UTC(2026,11,2,11); // 05:00 CST.
++  const ready={busy:false,maintenance:false,commissioned:true};
++  assert.equal(schedule.begin('daily',now-60000,300,ready,'early'),false);
++  assert.equal(schedule.begin('daily',now,300,{...ready,busy:true},'busy'),false);
++  assert.equal(schedule.begin('daily',now+30000,300,ready,'retry'),false);
++  assert.equal(schedule.begin('manual',now,300,ready,'operator'),true);
++  assert.equal(schedule.begin('manual',now,300,ready,'duplicate'),false);
++  schedule.stop('stale');
++  assert.throws(()=>schedule.finishTile('operator',1));
++  const points=[];
++  for(let i=0;i<64;i++){points.push(surveyTile(i,0,0));schedule.finishTile('operator',i);}
++  assert.equal(new Set(points.map(p=>p.x+','+p.z)).size,64);
++  assert.deepEqual(points[0],{row:1,column:1,x:-896,z:-896});
++  assert.deepEqual(points[63],{row:8,column:8,x:896,z:896});
++  assert.equal(record.active,undefined);
++});
++test('Chicago daylight saving, evening exclusion, maintenance, and stopped restart',()=>{
++  let record:SurveyRecord={};
++  const store={read:()=>record,save:(r:SurveyRecord)=>{record=r;}};
++  const s=new MapSurveySchedule(store),ready={busy:false,maintenance:false,commissioned:true};
++  assert.equal(s.begin('daily',Date.UTC(2026,6,2,10),300,ready,'day'),true);
++  new MapSurveySchedule(store).stop('day');
++  assert.equal(s.begin('daily',Date.UTC(2026,6,2,10),300,ready,'again'),false);
++  assert.equal(s.begin('manual',Date.UTC(2026,6,3,2,46),300,ready,'night'),false);
++  assert.equal(s.begin('manual',Date.UTC(2026,6,2,12),300,{...ready,maintenance:true},'maint'),false);
++});
++
++import {recoverMapRefresh,refreshArchivedWall} from '../../src/runtime/map_refresh.js';
++test('archived refresh visits all tile centres with native map copies and disconnects on interruption',async()=>{
++ for(const interrupt of [false,true]){
++  let record:SurveyRecord={},held:any,valid=true,visits=0;const points:number[][]=[],tags=new Set<string>();
++  const store={read:()=>record,save:(r:SurveyRecord)=>{record=r;}},schedule=new MapSurveySchedule(store);
++  const ready={busy:false,maintenance:false,commissioned:true};
++  schedule.begin('manual',Date.UTC(2026,11,2,11),300,ready,'run');
++  const dimension={id:'minecraft:overworld',isChunkLoaded:()=>false,getTopmostBlock:()=>({location:{y:70}})};
++  let loaded=false;
++  (world as any).tickingAreaManager={getTickingArea:()=>loaded,createTickingArea:async()=>{assert.equal(loaded,false);loaded=true;},
++   removeTickingArea:async()=>{assert.equal(loaded,true);loaded=false;}};
++  const bag={getItem:()=>held,setItem:(_:number,item:any)=>{held=item;}};
++  const actor={id:'surveyor',name:'TownMapSurveyor',dimension,get isValid(){return valid;},location:{x:0,y:0,z:0},
++   addTag:(tag:string)=>tags.add(tag),hasTag:(tag:string)=>tags.has(tag),addEffect:()=>{},
++   getComponent:()=>({container:bag}),setItem:(item:any)=>{held=item;},disconnect:()=>{valid=false;},
++   teleport(p:{x:number;y:number;z:number}){assert.equal(held,undefined);this.location=p;points.push([p.x,p.z]);}};
++  const archive={getItem:(i:number)=>({typeId:'minecraft:filled_map',amount:1,clone:()=>({typeId:'minecraft:filled_map',index:i})})};
++  const run=refreshArchivedWall('run',{schedule,read:store.read,center:{x:0,z:0},archive:archive as any,dimension:dimension as any,
++   spawn:()=>actor as any,allowed:()=>!interrupt||visits<3,wait:async ticks=>{if(ticks===5){assert.equal(held,undefined);return;}assert.equal(ticks,40);assert.equal(held.index,Math.floor(visits++/9));}});
++  if(interrupt)await assert.rejects(run,/interrupted/);else await run;
++  assert.equal(loaded,false);assert.equal(valid,false);assert.equal(record.active,undefined);assert.equal(visits,interrupt?3:576);
++  assert.deepEqual(points[0],[-991.5,-991.5]);if(!interrupt)assert.deepEqual(points.at(-1),[992.5,992.5]);
++ }
++});
++
++test('restart preserves the survey claim on cleanup failure and leaves ordinary players alone',()=>{
++ let record:SurveyRecord={active:{id:'old',nextTile:8},scheduledDay:'2026-12-02'};
++ const schedule=new MapSurveySchedule({read:()=>record,save:r=>{record=r;}});
++ const prior={name:'TownMapSurveyor',id:'oldActor',isValid:true,hasTag:(t:string)=>t.endsWith(':oldActor')};
++ assert.throws(()=>recoverMapRefresh(record,schedule,[prior as any]),/disconnect/);
++ assert.equal(record.active?.nextTile,8);
++ let disconnected=0;
++ recoverMapRefresh(record,schedule,[{...prior,hasTag:()=>false,disconnect:()=>assert.fail()} as any,
++  {...prior,disconnect:()=>{disconnected++;}} as any]);
++ assert.equal(disconnected,1);assert.deepEqual(record,{scheduledDay:'2026-12-02'});
++});
++
++import {surveyStore} from '../../src/runtime/map_survey_store.js';
++import {world} from './mock_minecraft.js';
++test('saved map progress survives a new scheduler and rejects corrupt tile indexes and dates',()=>{
++ const w=world as any,get=w.getDynamicProperty,set=w.setDynamicProperty;
++ let raw:unknown;
++ try{
++  w.getDynamicProperty=()=>raw;w.setDynamicProperty=(_key:string,v:unknown)=>{raw=v;};
++  const schedule=new MapSurveySchedule(surveyStore);
++  schedule.begin('daily',Date.UTC(2026,11,2,11),300,{busy:false,maintenance:false,commissioned:true},'a');
++  new MapSurveySchedule(surveyStore).finishTile('a',0);
++  assert.deepEqual(surveyStore.read(),{scheduledDay:'2026-12-02',active:{id:'a',nextTile:1}});
++  raw='{"scheduledDay":"2026-02-30"}';assert.throws(()=>surveyStore.read());
++  raw='{"active":{"id":"bad","nextTile":64}}';assert.throws(()=>surveyStore.read());
++ }finally{w.getDynamicProperty=get;w.setDynamicProperty=set;}
++});
++
++import {clearMapStation,stationPosition} from '../../src/runtime/map_creation.js';
++test('map crafting recovery clears only registered station blocks and protects changed construction',()=>{
++ const position=stationPosition({x:-17,y:60,z:31});assert.deepEqual(position,{x:-24,y:314,z:24});
++ const w=world as any,oldGet=w.getDynamicProperty,oldSet=w.setDynamicProperty;
++ let marker:any=JSON.stringify(position);
++ const make=(typeId:string)=>({typeId,get isAir(){return this.typeId==='minecraft:air';},setType(next:string){this.typeId=next;}});
++ const cells=[make('minecraft:barrel'),make('minecraft:crafter'),make('minecraft:stone'),make('minecraft:air')];
++ const d={getBlock:(v:any)=>cells[v.y>314?2:v.x>position.x?3:v.z<position.z?0:1]};
++ try{
++  w.getDynamicProperty=()=>marker;w.setDynamicProperty=(_k:string,v:any)=>{marker=v;};
++  assert.throws(()=>clearMapStation(d as any,position),/modified/);assert.equal(cells[0].typeId,'minecraft:barrel');
++  cells[2].setType('minecraft:hopper');clearMapStation(d as any,position);
++  assert.equal(marker,undefined);assert.ok(cells.every(b=>b.isAir));
++ }finally{w.getDynamicProperty=oldGet;w.setDynamicProperty=oldSet;}
++});
++
++import {loadTerrain,surveyMapTerrain} from '../../src/runtime/map_tile_terrain.js';
++import {system} from './mock_minecraft.js';
++test('a timed-out terrain load blocks reuse until its late completion removes the area',async()=>{
++ const w=world as any,s=system as any,previousAreas=w.tickingAreaManager,previousTimer=s.runTimeout;
++ let expire!:()=>void,finish!:()=>void,removals=0;
++ try{
++  s.runTimeout=(fn:()=>void)=>{expire=fn;return 1;};
++  w.tickingAreaManager={getTickingArea:()=>undefined,createTickingArea:()=>new Promise<void>(resolve=>{finish=resolve;}),
++   removeTickingArea:()=>{removals++;}};
++  const visit=()=>loadTerrain({} as any,160.5,64.5,56);
++  const first=visit();expire();await assert.rejects(first,/load timed out at/);
++  await assert.rejects(visit(),/reserved/);assert.equal(removals,0);
++  finish();await new Promise(resolve=>setImmediate(resolve));assert.equal(removals,1);
++  const next=visit();expire();await assert.rejects(next,/timed out/);
++  finish();await new Promise(resolve=>setImmediate(resolve));assert.equal(removals,2);
++ }finally{w.tickingAreaManager=previousAreas;s.runTimeout=previousTimer;}
++});
++
++test('a saved wall resumes only with the same archive, monument revision and geometry',()=>{
++ let state:SurveyRecord={};
++ const store={read:()=>state,save:(r:SurveyRecord)=>{state=r;}};
++ const ready={busy:false,maintenance:false,commissioned:true};
++ function start(id:string,wall:string){
++  const schedule=new MapSurveySchedule(store);
++  assert.equal(schedule.begin('manual',Date.UTC(2026,11,2,11),300,ready,id),true);
++  schedule.bindWall(id,wall);return schedule;
++ }
++ const original=start('first','original');
++ for(let i=0;i<36;i++)original.finishTile('first',i);
++ recoverMapRefresh(state,original,[]);
++ const resumed=start('second','original');
++ assert.equal(state.active?.nextTile,36);
++ assert.throws(()=>resumed.finishTile('first',36));
++ resumed.stop('second');
++ const replaced=start('third','replacement');
++ assert.equal(state.active?.nextTile,0);
++ for(let i=0;i<64;i++)replaced.finishTile('third',i);
++ assert.deepEqual(state,{});
++});
++
++test('an already loaded waypoint uses the player and checks every footprint chunk',async()=>{
++ const visits=new Set<string>(),location={x:0,y:70,z:0};let held:any;
++ const dimension={id:'minecraft:overworld',getTopmostBlock:()=>({location:{y:70}}),
++  isChunkLoaded:(p:{x:number;z:number})=>{visits.add(p.x+','+p.z);return true;}};
++ const actor={dimension,isValid:true,location,getComponent:()=>({container:{setItem:()=>{},getItem:()=>held}}),
++  setItem:(item:any)=>{held=item;},teleport:(p:typeof location)=>Object.assign(location,p)};
++ let waits=0;
++ await surveyMapTerrain(actor as any,dimension as any,{typeId:'minecraft:filled_map'} as any,
++  {x:64,z:64},async ticks=>{assert.equal(ticks,40);waits++;},()=>{});
++ assert.equal(waits,9);
++ assert.ok(visits.has('96,0')&&visits.has('208,112'));
++});
++
++test('a cold waypoint brings the empty-handed surveyor to its surface before waiting for neighbouring chunks',async()=>{
++ const w=world as any,original=w.tickingAreaManager;
++ let held:any,natural=false,loaded=false,approach=0,draw=0;
++ const position={x:0,y:0,z:0};
++ const dimension={id:'minecraft:overworld',isChunkLoaded:()=>natural,getTopmostBlock:()=>({location:{y:70}})};
++ const actor={dimension,isValid:true,location:position,getComponent:()=>({container:{setItem:(_:number,v:any)=>{held=v;},getItem:()=>held}}),
++  setItem:(item:any)=>{held=item;},teleport:(v:typeof position)=>Object.assign(position,v)};
++ w.tickingAreaManager={getTickingArea:()=>loaded,createTickingArea:async(_:string,opts:any)=>{
++  assert.equal(opts.from.x,opts.to.x);assert.equal(opts.from.z,opts.to.z);loaded=true;
++ },removeTickingArea:()=>{assert.equal(loaded,true);loaded=false;}};
++ try{
++  await surveyMapTerrain(actor as any,dimension as any,{typeId:'minecraft:filled_map'} as any,
++   {x:64,z:64},async ticks=>{
++    if(ticks===5){assert.equal(held,undefined);assert.equal(position.y,72);natural=true;approach++;}
++    else{assert.equal(loaded,false);assert.equal(held.typeId,'minecraft:filled_map');draw++;}
++   },()=>{});
++  assert.equal(approach,1);assert.equal(draw,9);
++ }finally{w.tickingAreaManager=original;}
++});
+diff --git a/tests/gameplay/map_surveyor_identity_test.ts b/tests/gameplay/map_surveyor_identity_test.ts
+new file mode 100644
+index 0000000..ce01038
+--- /dev/null
++++ b/tests/gameplay/map_surveyor_identity_test.ts
+@@ -0,0 +1,51 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import type { Player } from '@minecraft/server';
++import { isMapSurveyor, markMapSurveyor, SURVEYOR_NAME } from '../../src/runtime/map_surveyor_identity.js';
++import { ensurePlayerPortableItems, protectPlayerPortableItems } from '../../src/gameplay/portable_items.js';
++
++test('only the marked native actor skips starter items, including the periodic repair path', () => {
++  const tags = new Set<string>();
++  let inventoryReads = 0;
++  function player(id: string, name: string): Player {
++    return { id, name, isValid: true, hasTag: (tag: string) => tags.has(tag),
++      addTag: (tag: string) => tags.add(tag), getComponent: () => { inventoryReads++; } } as unknown as Player;
++  }
++  const surveyor = player('actor1', SURVEYOR_NAME);
++  const sameName = player('actor2', SURVEYOR_NAME);
++  assert.equal(isMapSurveyor(surveyor), false);
++  markMapSurveyor(surveyor);
++  ensurePlayerPortableItems(surveyor);
++  protectPlayerPortableItems(surveyor);
++  assert.equal(inventoryReads, 0);
++  assert.equal(isMapSurveyor(sameName), false);
++  ensurePlayerPortableItems(sameName);
++  assert.equal(inventoryReads, 1);
++  assert.throws(() => markMapSurveyor(player('actor3', 'OrdinaryPlayer')));
++});
++
++import {afterGameplaySpawn,gameplayPlayers,installSurveyorProtection,isSurveyorDeparture} from '../../src/runtime/map_surveyor_identity.js';
++import {world,system} from './mock_minecraft.js';
++test('the surveyor is omitted from gameplay rosters, damage, spawn and recorded departures',()=>{
++ const tagset=new Set<string>();
++ const survey={id:'map-probe',name:SURVEYOR_NAME,typeId:'minecraft:player',isValid:true,
++   hasTag:(s:string)=>tagset.has(s),addTag:(s:string)=>tagset.add(s)};
++ const human={...survey,id:'ordinary-uuid'};
++ const w=world as any,original=[w.getAllPlayers,w.beforeEvents.playerLeave,w.beforeEvents.entityHurt,system.run,system.runTimeout];
++ let left:Function=()=>{},hurt:Function=()=>{},expire:Function=()=>{};const queued:Function[]=[],spawns:string[]=[];
++ try{
++  w.getAllPlayers=()=>[survey,human];
++  system.run=fn=>{queued.push(fn);};system.runTimeout=fn=>{expire=fn;return 1;};
++  w.beforeEvents.playerLeave={subscribe:(fn:Function)=>{left=fn;}};
++  w.beforeEvents.entityHurt={subscribe:(fn:Function)=>{hurt=fn;}};
++  afterGameplaySpawn(survey as any,()=>spawns.push('survey'));afterGameplaySpawn(human as any,()=>spawns.push('human'));
++  markMapSurveyor(survey as any);queued.forEach(fn=>fn());
++  assert.deepEqual(spawns,['human']);assert.deepEqual(gameplayPlayers(),[human]);
++  installSurveyorProtection();
++  for(const [victim,attacker,canceled] of [[survey,human,true],[human,survey,true],[human,human,false]] as const){
++   const event={hurtEntity:victim,damageSource:{damagingEntity:attacker},cancel:false};hurt(event);assert.equal(event.cancel,canceled);
++  }
++  left({player:human});assert.equal(isSurveyorDeparture(human.id),false);
++  left({player:survey});assert.equal(isSurveyorDeparture(survey.id),true);expire();assert.equal(isSurveyorDeparture(survey.id),false);
++ }finally{[w.getAllPlayers,w.beforeEvents.playerLeave,w.beforeEvents.entityHurt,system.run,system.runTimeout]=original as any;}
++});
+diff --git a/tests/gameplay/map_wall_projection_test.ts b/tests/gameplay/map_wall_projection_test.ts
+new file mode 100644
+index 0000000..3d2f9bb
+--- /dev/null
++++ b/tests/gameplay/map_wall_projection_test.ts
+@@ -0,0 +1,22 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { projectWallMarker } from '../../src/core/map_wall_projection.js';
++import { civicTransform } from '../../src/runtime/civic_structures.js';
++import { CIVIC_CATALOG } from '../../src/runtime/civic_catalog.js';
++test('tile centres project onto the matching commissioned frame at all four rotations',()=>{
++  const map=CIVIC_CATALOG.map, origin={x:-75,y:64,z:12}, border={x:-400,z:320};
++  for (const rotation of [0,90,180,270] as const) {
++    const frame=(i:number)=>civicTransform(map.frames[i],origin,rotation,map.dimensions[0],map.dimensions[2]);
++    const project=(x:number,z:number)=>projectWallMarker(frame(0),frame(7),frame(56),border,{x,z});
++    for(let i=0;i<64;i++){
++      const dot=project(border.x-896+(i%8)*256,border.z-896+Math.floor(i/8)*256)!;
++      assert.deepEqual([Math.floor(dot.x),Math.floor(dot.y),Math.floor(dot.z)],Object.values({x:frame(i).x,y:frame(i).y,z:frame(i).z}));
++    }
++    const a=project(border.x-768-.01,border.z)!, b=project(border.x-768+.01,border.z)!;
++    assert.ok(Math.abs(Math.hypot(b.x-a.x,b.z-a.z)-.02/256)<1e-10);
++    assert.ok(project(border.x-1024,border.z-1024));
++    assert.equal(project(border.x+1024,border.z),undefined);
++    assert.equal(project(border.x,border.z-1024.01),undefined);
++    assert.equal(project(NaN,border.z),undefined);
++  }
++});
+diff --git a/tests/gameplay/mock_minecraft.ts b/tests/gameplay/mock_minecraft.ts
+index ca5b831..9ca5626 100644
+--- a/tests/gameplay/mock_minecraft.ts
++++ b/tests/gameplay/mock_minecraft.ts
+@@ -26,7 +26,7 @@ export class TextPrimitive{
+  public visibleTo:any[]=[];public defaultVisibleToAll=false;public color:any;
+  public removed=false;public useRotation=false;public rotation:any;public depthTest=false;public backfaceVisible=true;public textBackfaceVisible=true;public backgroundColorOverride:any;public scale=1;public lineGapHeight=0;
+  constructor(public location:any,public text:string){}
+- setText(text:string){this.text=text;}remove(){this.removed=true;}
++ setText(text:string){this.text=text;}setLocation(location:any){this.location=location;}remove(){this.removed=true;}
+ }
+ export enum EquipmentSlot { Head = "Head", Chest = "Chest", Legs = "Legs", Feet = "Feet", Offhand = "Offhand", Mainhand = "Mainhand" }
+ export enum ItemLockMode { none = "none", inventory = "inventory", slot = "slot" }
+diff --git a/tools/packaging/packager.py b/tools/packaging/packager.py
+index f824320..52d56fe 100644
+--- a/tools/packaging/packager.py
++++ b/tools/packaging/packager.py
+@@ -703,12 +703,11 @@ def build_packages(economy_dir: Path) -> dict:
+             "## 2. World Activation\n"
+             "Add the pack UUIDs to your world's `world_behavior_packs.json` and `world_resource_packs.json`.\n\n"
+             "## 3. Permissions Configuration (Guide Only)\n"
+-            "Do NOT overwrite existing server configurations. Ensure your server's\n"
+-            "`config/default/permissions.json` grants only the required runtime modules:\n"
+-            "  - `@minecraft/server`\n"
+-            "  - `@minecraft/server-ui`\n"
+-            "Do NOT grant elevated admin, gametest, or network modules (`@minecraft/server-admin`,\n"
+-            "`@minecraft/server-gametest`, `@minecraft/server-net`) unless required by other dedicated systems.\n\n"
++            "The map surveyor uses the GameTest module on Bedrock Dedicated Server.\n"
++            "Configure the Economy script module in "
++            "`config/0b5d4c36-7f8a-4e9d-1c23-4a5b6c7d8e9f/permissions.json`.\n"
++            "Its `allowed_modules` list needs `@minecraft/server`, `@minecraft/server-ui` "
++            "and `@minecraft/server-gametest`. Preserve existing settings when updating this file.\n\n"
+             "## 4. Bank Structure Verification\n"
+             "The empty bank template is loaded via identifier `economy:bank_empty`.\n"
+         )

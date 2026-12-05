@@ -811,7 +811,15 @@ world.afterEvents.entityDie.subscribe(e => {
                 if(nearby)setLocation=nearby
                 else bankPlacementPending=true
             } else if (!insideBank(dimension, setLocation) && (block.typeId === 'minecraft:lava' || block.typeId === 'minecraft:flowing_lava')) {
-                entity.runCommand(`fill ~1 ~1 ~1 ~-1 ~-1 ~-1 magma replace lava`)
+                for (let dx=-1; dx<=1; dx++) for (let dy=-1; dy<=1; dy++) for (let dz=-1; dz<=1; dz++) {
+                    const point={x:Math.floor(x)+dx,y:y+dy,z:Math.floor(z)+dz};
+                    if (insideBank(dimension,point)) continue;
+                    try {
+                        const liquid=dimension.getBlock(point)?.typeId;
+                        if (liquid==='minecraft:lava'||liquid==='minecraft:flowing_lava')
+                            dimension.setBlockType(point,'minecraft:magma');
+                    } catch { /* Unloaded edge cells cannot prevent grave recovery. */ }
+                }
             }
             if (insideBank(dimension, setLocation)) {
                 const safe = safeBankGraveLocation(dimension, setLocation)

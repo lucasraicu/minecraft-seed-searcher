@@ -1,4 +1,5 @@
 import {friendlyItemName,itemIcon,searchItemCatalog} from './item_presentation.js';
+import {changeMenuInventory} from '../runtime/menu_inventory.js';
 import {isRequestActive} from './request_activity.js';
 import {playTransactionSuccessFeedback} from './transaction_feedback.js';
 import {ItemStack,ItemTypes,type Player} from '@minecraft/server';
@@ -48,12 +49,15 @@ function requirements(item:RequestItemSpec):string[]{
  return lines;
 }
 
+function requestExampleId({typeId,maxDamage,enchantments}:RequestItemSpec):string {
+ return JSON.stringify([typeId,maxDamage??null,enchantments?Object.entries(enchantments).sort():null]);
+}
+
 /** One option per distinct request requirement: equal stacks collapse; damage and enchantment differences stay separate. */
 export function groupRequestExamples<T extends {spec:RequestItemSpec}>(examples:readonly T[]):T[]{
  const seen=new Set<string>(),out:T[]=[];
  for(const example of examples){
-  const {typeId,maxDamage,enchantments}=example.spec;
-  const key=JSON.stringify([typeId,maxDamage??null,enchantments?Object.entries(enchantments).sort():null]);
+  const key=requestExampleId(example.spec);
   if(!seen.has(key)){seen.add(key);out.push(example);}
  }
  return out;
@@ -100,20 +104,20 @@ async function selectItem(player:Player,valid:()=>boolean):Promise<RequestItemSp
   const view=paginate(options,page,6);page=view.page;
   const response=await showMenu(player,{area:AREA,screen:'Inventory example',pager:{page:view.page,pages:view.pages},
    body:['Requests match the shown enchantments exactly and accept damage no worse than the example.'],
-   buttons:view.items.map(example=>({id:String(options.indexOf(example)),label:example.label,detail:example.detail,icon:itemIcon(example.spec.typeId)}))});
+   buttons:view.items.map(example=>({id:requestExampleId(example.spec),label:example.label,detail:example.detail,icon:itemIcon(example.spec.typeId)}))});
   if(response.kind!=='selected'||response.id==='exit'||!valid())return;
   if(response.id==='previous'){page--;continue;}
   if(response.id==='next'){page++;continue;}
-  return options[Number(response.id)]?.spec;
+  return view.items.find(example=>requestExampleId(example.spec)===response.id)?.spec;
  }
  return;
 }
 
-export async function openSpecialRequestsMenu(player:Player,platform:EconomyPlatform,anchor:RequestBoardAnchor):Promise<void>{
+export async function openSpecialRequestsMenu(player:Player,platform:EconomyPlatform,anchor:RequestBoardAnchor,collect=false):Promise<void>{
  if(!player.isValid||!SessionManager.acquire(player,'special_requests'))return;
- const account=platform.account(player);
+ const account=platform.account(player),token=SessionManager.token(player);
  const valid=()=>{
-  if(!player.isValid||platform.account(player)!==account||!platform.bank.canMutate(player)||!isPlayerInProximity(player,anchor,8)||!requireBankAccess(player,platform))return false;
+  if(!player.isValid||!SessionManager.isCurrent(player,token)||platform.account(player)!==account||!platform.bank.canMutate(player)||!isPlayerInProximity(player,anchor,8)||!requireBankAccess(player,platform))return false;
   const block=player.dimension.getBlock(anchor);return block?.typeId==='economy:job_board'&&platform.bank.isTerminal(block);
  };
  try{
@@ -121,11 +125,11 @@ export async function openSpecialRequestsMenu(player:Player,platform:EconomyPlat
   const jobs=platform.requests,services=platform.services;
   if(!jobs||!services)throw Error('Item Requests are unavailable; ask an operator');
   const tier=services.binding(account)?.requestTier;
-  if(!tier)throw Error('Item Requests are not enabled. Visit a teller → Bank Card Services → Enable Item Requests (free).');
+  if(!tier)throw Error('Item Requests are not enabled. Visit a teller → Server Card Services → Enable Item Requests (free).');
   const mine=()=>jobs.all().filter(job=>job.poster===account);
   const openSlots=()=>mine().filter(job=>['OPEN','DELIVERY_INTENT'].includes(job.status)||(job.status==='HELD'&&job.rewardState==='FUNDED')).length;
   for(let round=0;round<20&&valid();round++){
-  const selected=await showMenu(player,{area:AREA,exit:'close',
+  const selected=collect&&round===0?{kind:'selected' as const,id:'mine'}:await showMenu(player,{area:AREA,exit:'close',
    body:['Ask for items and pay a reward when someone delivers the full amount.',tone('muted',`Your open requests: ${openSlots()} of ${tier}`)],
    buttons:[
     {id:'post',label:'Post a request',role:'primary',icon:'textures/items/paper'},
@@ -135,7 +139,7 @@ export async function openSpecialRequestsMenu(player:Player,platform:EconomyPlat
   if(selected.kind!=='selected'||selected.id==='exit'||!valid())return;
   if(selected.id==='post'){
    if(openSlots()>=tier){
-    throw Error(tier<5?`You have ${tier} open request. Upgrade to 5 at a teller (Bank Card Services, 10 coins), or wait for one to finish.`
+    throw Error(tier<5?`You have ${tier} open request. Upgrade to 5 at a teller (Server Card Services, 10 coins), or wait for one to finish.`
      :'You have 5 open requests, the maximum. Wait for one to be fulfilled, cancelled or expire.');
    }
    const item=await selectItem(player,valid);if(!item||!valid())return;
@@ -185,12 +189,18 @@ export async function openSpecialRequestsMenu(player:Player,platform:EconomyPlat
    const confirmed=await showConfirm(player,{area:AREA,...spec});
    if(confirmed!=='confirmed'||!valid())return;
    if(action==='cancel'){jobs.cancel(account,job.id,cancelSequence,job.revision,Date.now());player.sendMessage(`§aRequest cancelled. ${job.reward} coins refunded (held as a bank refund if your account is at its limit).§r`);}
-   else if(action==='collect'){jobs.collect(account,job.id,job.revision,Date.now());player.sendMessage(`§aCollected ${job.item.count} × ${itemName(job.item.typeId)}.§r`);}
-   else{jobs.fulfill(account,job.id,job.revision,Date.now());player.sendMessage(`§aDelivered. ${job.reward} coins are waiting for you at a teller.§r`);}
+   else{
+    await changeMenuInventory(player,()=>{
+     if(!valid())throw Error('The request session changed. Reopen the board.');
+     if(action==='collect')jobs.collect(account,job.id,job.revision,Date.now());
+     else jobs.fulfill(account,job.id,job.revision,Date.now());
+    });
+    player.sendMessage(action==='collect'?`§aCollected ${job.item.count} × ${itemName(job.item.typeId)}.§r`:`§aDelivered. ${job.reward} coins are waiting for you at a teller.§r`);
+   }
    playTransactionSuccessFeedback(player,platform,{opId:`${job.id}:${jobs.get(job.id).revision}`,accountId:account});
    return;
   }
   }
  }catch(error){if(player.isValid)player.sendMessage(`§cItem Requests: ${String(error).replace(/^Error: /,'')}§r`);}
- finally{SessionManager.release(player.id);}
+ finally{if(SessionManager.isCurrent(player,token))SessionManager.release(player.id);}
 }

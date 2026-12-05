@@ -17,11 +17,11 @@ PC and controller can wait; release stays "not client-qualified" until all four 
 
 ---
 
-## Before the first walkthrough
+## Setup for the final player walkthrough
 
-1. Join the fresh flat world as the setup operator. Open `/economy:admin` → **Bank Setup & Commission** → **Placement Preview**. Choose a clear footprint, review the survey, and select **Confirm Placement**. Run **Finish Bank Setup** and follow its prompts until it reports commissioning is complete. Use **Link Counter & Shelf** for the stalls you will test. Under **Structure Placement**, place the arena, bounty board and gazebo before checking their screens.
-2. Keep one account as the setup operator. New players on this candidate join as operators. After the second account has joined, use the Mac command below to make that tester a regular player. Replace `Test Gamertag` with their exact name. Check that the tester can open a player menu and is denied access to `/economy:admin`. Run the player-facing rows with that account.
-3. On devices with **Add Server**, enter the Mac’s current Wi-Fi address (run `ipconfig getifaddr en0` on the Mac) and UDP port **19142**. This world has LAN discovery disabled. If the PS5 cannot reach the server through your existing setup, mark that column **–** and record it as untested.
+1. The existing Central Town already has a commissioned bank, 40 linked stalls, arena, bounty board and gazebo. Verify those locations there. For a fresh flat world, join as setup operator. Open `/economy:admin` → **Bank Setup & Commission** → **Placement Preview**. Choose a clear footprint, review the survey, and select **Confirm Placement**. Run **Finish Bank Setup** and follow its prompts until it reports commissioning is complete. Use **Link Counter & Shelf** for the stalls you will test. Under **Structure Placement**, place the arena, bounty board and gazebo before checking their screens.
+2. Keep one account as the setup operator. Use member permissions for player-facing checks. If a tester joined with operator permission, use the Mac command below to make that tester a regular player. Replace `Test Gamertag` with their exact name. Check that the tester can open a player menu and is denied access to `/economy:admin`. Run the player-facing rows with that account.
+3. On devices with **Add Server**, use the address bound to the test container. The current town uses **100.64.128.103** over Tailscale and UDP port **19142**. A new flat test world may use a different binding. This world has LAN discovery disabled. If the PS5 cannot reach the server through your existing setup, mark that column **–** and record it as untested.
 
 ```bash
 /Applications/Docker.app/Contents/Resources/bin/docker exec device-18pack-test sh -c 'echo "deop \"Test Gamertag\"" > /srv/bds/poc-console'
@@ -43,9 +43,9 @@ PC and controller can wait; release stays "not client-qualified" until all four 
 
 | Check | Phone | Tablet | PC | PS5 |
 |---|---|---|---|---|
-| Teller: Deposit, Withdraw, Transfer, Collect earnings, Crown Auction, More services, Close | | | | |
+| On the final candidate, reach Deposit, Withdraw, Transfer and Collect earnings from the same scrolling teller menu. | | | | |
 | Teller body shows balance, pending earnings (only if any) and "1 diamond = 10 coins" | | | | |
-| More services: Activate or replace card, Bank Card Services, Recover items, Netherite template, Back | | | | |
+| Scroll the teller menu to reach card activation or replacement, card services, item recovery and the Netherite template. Visit the auction host to bid and collect a Crown Auction reward. | | | | |
 | Market Directory wall (left): readable from the entrance; using it opens the market | | | | |
 | Wealth Rankings wall (right): readable from the entrance; opens the rankings | | | | |
 | After a competition launches, the right wall alternates every 10 s between Wealth Rankings and Weekly Crowns. Watch a full 20 s cycle: both readable, nothing clipped | | | | |
@@ -60,10 +60,10 @@ PC and controller can wait; release stays "not client-qualified" until all four 
 |---|---|---|---|---|
 | Item icons show the real item (no brown books) | | | | |
 | Owner menu: My listings, List an item, Preview as customer, Stall settings, Close | | | | |
-| Stall settings: Rename, Upgrade, restocking/shelf if present, Pack, Quantity offers, Abandon (red, last) | | | | |
+| Stall settings include Rename, Upgrade and Abandon. Check restocking, shelf and pack controls where available. New and existing listings show a single base price. | | | | |
 | Shop list shows price per row; names readable (e.g. "Arrow", not "arrow") | | | | |
 | Purchase confirm shows price and balance after; button says "Buy for N coins" | | | | |
-| Bank card, grave key, achievements book and grave blocks can't be listed | | | | |
+| Server Card, grave key, achievements book and grave blocks can't be listed | | | | |
 
 ## 4. Item Requests board
 
@@ -189,6 +189,20 @@ Use an account that has not yet earned the milestone. Open **Server Milestones**
 
 The operator can switch the tester into Survival with `/gamemode survival "Test Gamertag"`.
 
+## Post-change phone and two-player checks
+
+Complete these together after the candidate is qualified and staged. Record the
+candidate version, device and account role before starting.
+
+| Check | Expected observation | Result |
+|---|---|---|
+| Add a second listing while another player watches the stall | The first item stays visible, the second appears and no hopper is visible from either side. | |
+| Create a pack from multiple stacks, go Back, then confirm | Selected quantities survive Back. The price applies to the whole pack and the cashier takes exactly the confirmed contents. | |
+| Buy two copies from a second account | Each costs the displayed base price. Buyer and seller see the correct delivery and earnings. | |
+| Collect a grave, make a teller withdrawal, fill a request and collect a reward | The inventory or equipment updates within about one second. Reopening each screen confirms the final count. | |
+| Start the Crown calendar as operator and open it as a member | The member sees today's lot and close time. A 50-coin peek reveals up to three later lots and reopening it that day is free. | |
+| Delete a restock template that has unused items | Its listing stays on sale. The seller can collect the unused stock from the teller. | |
+
 ## End the session
 
 From Terminal on the Mac, send Bedrock its stop command and wait for the process to exit. This keeps the world and container available for the next device.
@@ -199,3 +213,88 @@ From Terminal on the Mac, send Bedrock its stop command and wait for the process
 ```
 
 Resume the same world with `/Applications/Docker.app/Contents/Resources/bin/docker start device-18pack-test`.
+
+### Final player checks for the December 1 candidate
+
+Run on the packaged candidate after the outstanding native qualification. Record player, device, UI profile, GUI scale and observed result.
+
+- [ ] Open the Server Card, teller and gazebo. Find Teams, Land claims, Bounties, Ready to collect and Collect auction winnings. A second player only sees their own claims and collections.
+- [ ] At the teller, select Open a stall with two players. Each sees only their own particles and nearby position labels. Crouch on the same spot and confirm. Only the winner pays and receives the chosen shelf. Check step-off, cancel, timeout, rename and release.
+- [ ] Append stock to a partly filled shelf while the other player watches from the front and both sides. The first item stays in view. Check above the shelf for visible transfer machinery.
+- [ ] Compare a private team base with a published one. Open the directory and claim-boundary preview. Check the true far corners at walking height and confirm a second player sees no preview. Verify grace, reclaim, invitations and offline notices with the prepared clock fixtures.
+- [ ] Check the one-minute counterattack HUD from both accounts, including the last second. Try a legitimate hunter logout on a test account and an exempt protected-base logout. Confirm the winner receipt and losing hunter’s compass behaviour after rejoining.
+- [ ] Collect a new Hunting Cache with one free slot. Try it outside the team base and at a boundary. Place it inside, check the chest against the saved winning team size, and check the icon and label on the phone. A second collector or copied item cannot place a second chest.
+- [ ] Tap the entrance attendant and use the ranked/practice choices. Reopen the first-join guide with !help and inspect weekly winners, tied titles and profile privacy from both clients.
+- [ ] On the disposable UI-spike clone, record Pocket and Classic screenshots of the marked action and modal, an ordinary form, the VCMC voice screen and the actual Advancements tree. Check touch focus, text input, scroll and Back. Toggle the prototype off and reopen both test forms. Open `!uipreview stall`, tap each of the six cards and navigate to the single-listing second page. Check that empty cells cannot receive focus. In a candidate shop, enable the shop grid in Bank Administration, inspect one listed item and go Back. Open a second page, confirm the right item and price, then switch back to the stock list.
+- [ ] After the map spike passes the stopped-record test, inspect the mounted map on a phone before and after the white-to-red terrain change. Confirm frame orientation, the changed patch and the untouched adjacent patch with the same zoom.
+- [ ] Confirm that a renamed owner still receives the protected-base exemption and a different player using the old display name does not inherit ownership. Test an uncertain legacy house with an operator present.
+
+### Map wall overlay (final two-player session)
+
+Before the overlay check, the setup operator opens **Town Map Wall → Mounting Grid** and confirms that the candidate records all 64 tiles as mounted and unlocked. Match the signed map IDs to the stopped-world wall audit. Have one ordinary player stand within 16 blocks of the wall while the other player moves in the Overworld.
+
+- [ ] Watch the wall while another player crosses a tile edge, changes dimension and disconnects. Check the dot moves to the correct tile and disappears when appropriate.
+- [ ] Check a published solo base and a published team base. Each shows one readable name, including when a base spans two tiles. Check that a rename replaces the old label and making a base private removes it.
+
+- [ ] At the finished monument, check the northwest and southeast map corners against the final Overworld border. The corner blocks are (−1088, −1088) and (959, 959).
+
+## Post-Part-1 build (December 2) — run these first
+
+Build: the requalified candidate (runs 170–194) in the 18-pack order. Record device, GUI scale, Pocket/Classic profile and outcome for each row.
+
+- [ ] **Confirm the phone loaded this build's resource pack** (the Economy RP kept version 1.3.2 while its files changed, and `texturepack-required=false`): before testing, clear the phone's cached resource packs (Settings → Storage → cached packs), join, have an operator turn **Enable custom menus** on, and confirm one unmistakable new custom screen (the teller side panel with balance). Then switch back off and continue.
+- [ ] **Map controller started on both boots**: after the final capture boot and again after the restore boot, an operator opens Town Map Wall → **Refresh status** and it opens (a healthy Economy boot alone does not prove the map scheduler installed).
+- [ ] **Textures stored as JPEG data in .png files**: the Stalkers hunt flash and under-bed jumpscare (HUD) and the Clear Glass pack icon display correctly.
+- **Known issues in this build (custom menus ON only; fixed in the follow-up build):** the custom item-request confirm omits the maximum damage and exact enchantment conditions (the request still posts with them; use the stock confirm to review them), and the seller's shop preview loses its "Customer preview" label (purchases are still disabled there).
+
+- [ ] **Custom menus OFF (default).** Teller, a shop, a transfer, Land Claim and the VCMC voice menu open as normal stock windows. The Advancements tree keeps **its own** custom screen (that pack routes it there); pass = it renders and responds as before. The new resource-pack router is loaded even with the switch off; if any menu is blank or broken, stop and report (fallback: restore the previous `server_form.json` and `_ui_defs.json`).
+- [ ] **Changed-tile map refresh.** Place or break a surface block in a tile away from the town, then (operator) Town Map Wall → **Redraw changed tiles now**. The wall tile updates; **Refresh status** shows TPS, tiles waiting and the last run.
+- [ ] **Surveyor visibility** while a refresh runs: look from the ground and from high ground near the refreshing tile. Note any floating map, name tag, player-list entry or join/leave chat message.
+- [ ] **Night-skip** while a refresh runs: at night one player sleeps; the night must still skip. Record the result either way.
+- [ ] **TPS limits** (operator): Refresh status → Change TPS limits. Save valid values, confirm an invalid pair (stop not below start) is refused, and confirm the values survive a restart.
+- [ ] **Claim notices**: walk in and out across a claim edge (enter and leave), dig more than 35 blocks below the base level ("below protected depth" leave notice) and climb back up (enter notice).
+- [ ] **Claim overlap**: try to claim an area overlapping a neighbour's claim at a different height; it is refused before any confirm screen.
+- [ ] **Rename label**: a solo owner who changed gamertag logs in; the directory and wall label show the new name.
+- [ ] **Join-and-leave**: join and disconnect immediately; the operator confirms the server log has no spawn-handler errors.
+
+## Part B. Custom form layouts (draft rows; agent C build)
+
+Setup: the Economy RP from this build in the same 18-pack order. As the setup operator, open
+`/economy:admin` and choose **Enable custom menus** (the old "Enable shop grid" button). Use a
+member account for the rows below. Run each row twice on phone and tablet: **Pocket** and
+**Classic** UI profile, each at the **smallest** and the **largest** GUI scale. Mark P-min / P-max /
+C-min / C-max. PC (mouse/keyboard) and controller columns stay open until run.
+
+| # | Screen (how to open) | Check | Phone | Tablet | PC | Controller |
+|---|---|---|---|---|---|---|
+| B0.1 | Any marked menu | Content log has no JSON UI parse or binding errors after joining and opening a menu | | | | |
+| B0.2 | Any marked menu | Frame sits inside the safe area; the header shows the area icon and "CAPTION  Screen"; no marker characters or stray colour codes are visible | | | | |
+| B0.3 | Any marked menu | Esc / B / the close X closes the form and nothing is confirmed | | | | |
+| B0.4 | Kill switch | Choose **Use stock menus**, reopen the teller, a shop and a transfer: stock windows, same buttons and wording as Part A | | | | |
+| B0.5 | Coexistence | With custom menus on: a VCMC voice menu, an Advancements screen and an unmarked form (Land Claim, admin menu) look exactly as before | | | | |
+| B1.1 | Teller (use the teller) | Side panel: "Available balance", balance in gold, waiting earnings or a maintenance/setup notice; rows show icon, label and detail; list scrolls by drag/wheel; Close at bottom left | | | | |
+| B1.2 | Teller → Transfer coins | Recipient list in the template; Back works; paging buttons and "Page x of y" appear only with more than 8 recipients | | | | |
+| B1.3 | Transfer amount | Native text field inside our frame and header; keyboard opens; submit and close behave as stock | | | | |
+| B1.4 | Confirm transfer | Left: "Send to …", amount; right: Recipient, Transfer fee, Balance after rows; **Send coins** bottom left, **Cancel** bottom right; only Send coins sends | | | | |
+| B2.1 | Shop catalog (a linked counter) | Six cards with icon, name and "N for X coins"; long item names stay inside the card; Back left, page label and Next right | | | | |
+| B2.2 | Shop catalog, last page with 1 item | One card shows; the other five cells are blank and can't be focused or tapped; Previous page works | | | | |
+| B2.3 | Shop → card → details | Detail screen in the list template; Back returns to the same grid page | | | | |
+| B2.4 | Stall → My listings (owner) | Side panel stall name and listing count; rows show item and price | | | | |
+| B2.5 | Stall buyer list (stall_ui) | Side panel "Seller" and name; "not enough coins" detail readable | | | | |
+| B3.1 | Item Requests board | Side panel "Your open requests n of m"; three rows | | | | |
+| B3.2 | Open requests / My requests | Rows "N × Item" with reward and time left / status; empty state text shows in the side panel when there are none | | | | |
+| B3.3 | Post a request | Item search and amount modals inside our frame; confirm shows Reward held, slots, expiry rows | | | | |
+| B4.1 | Bounty board | Side panel "Wanted board / n active"; rows; Close | | | | |
+| B4.2 | Bounties → Targets | Side panel "Wanted players / n targets"; target rows with reward and expiry | | | | |
+| B4.3 | Bounties → Post a bounty | Dropdown modal inside our frame; confirm shows Reward, Posting fee, Balance after, Expires; **Pay N coins** left, Cancel right | | | | |
+| B4.4 | Bounties → My contributions → cancel | Destructive confirm: red-tinted **Cancel and refund**, **Keep bounty** on the other side | | | | |
+| B5.1 | Teams (no team) | Side panel "No team yet"; Create Team modal in our frame | | | | |
+| B5.2 | Teams (member/officer) | Side panel "Your role / Officer", member count; Leave/Disband row is red-tinted and last | | | | |
+| B5.3 | Teams confirms (leave, invite, apply) | Confirm template; body lines appear as rows on the right | | | | |
+| B6 | Generic screens (Crown Auction, Colosseum, lottery, profiles) | Template renders with their stock body in the side panel; long bodies scroll; nothing clipped | | | | |
+| B7.1 | Controller only | Initial focus lands on the first row / first card / the confirm action; D-pad moves predictably across the 3×2 grid and into the footer; B always cancels | | | | |
+| B7.2 | Mouse only | Hover highlight on rows, cards and footer buttons; wheel scrolls both columns | | | | |
+
+Not yet built (record as "–"): gravestone recovery grid and claim management (Land Claim/grave
+are vendor packs; they need a cross-pack switch first), player/team profile stat tiles,
+progress bars and trophy case.

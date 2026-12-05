@@ -4,6 +4,8 @@ import assert from'node:assert/strict';
 import {EconomyEngine}from'../../src/core/engine.js';
 import {CROWN_LOTS,crownAuctionWindow,crownDayAt,crownMinimumBid}from'../../src/core/auction_calendar.js';
 import {MockStoragePort,MockInventoryPort,MockEscrowPort}from'./mock_ports.js';
+import {unlockCrownPeek,crownPeekStatus} from '../../src/core/crown_peek.js';
+import {competitionWeek} from '../../src/core/competitive_policy.js';
 import {FinancialGateway}from'../../src/core/financial_gateway.js';
 import {WeeklyCompetition}from'../../src/core/weekly_competition.js';
 
@@ -19,6 +21,40 @@ function fixture(cap=1000){
   return {engine,storage,inventory,escrow,window,id:opened.value.id};
 }
 describe('Daily Crown Auction authoritative integration',()=>{
+  it('daily peeks survive restart, expire at Chicago midnight, and fund the Treasury and weekly tally once per buyer',()=>{
+    const f=fixture(), now=f.window.startEpochMs+1000, gateway=new FinancialGateway(f.engine);
+    const balance=f.engine.getAccount('alice')!.coins;
+    assert.equal(crownPeekStatus(gateway,'alice',now)?.unlocked,false);
+    assert.deepEqual(unlockCrownPeek(gateway,'alice',f.id,now),[2,3,4]);
+    const cold=new EconomyEngine(f.storage,f.escrow,f.inventory,{storageBackend:'cow',maxBalanceCoins:1000});
+    assert.ok(cold.initialize().ok);
+    const restored=new FinancialGateway(cold), tally='weekly:fees:'+competitionWeek(now).weekKey;
+    assert.deepEqual(unlockCrownPeek(restored,'alice',f.id,now+1),[2,3,4]);
+    assert.equal(cold.getAccount('alice')!.coins,balance-50);
+    assert.equal(cold.getLedger().publicHolds.get('royal:free')?.coins,50);
+    assert.deepEqual(restored.read(tally),{crownPeek:50});
+    assert.equal(crownPeekStatus(restored,'bob',now)?.unlocked,false);
+    assert.ok(cold.settleCrownAuction(f.id,f.window.settlementEpochMs).ok);
+    const day23=crownAuctionWindow('2026-10-26',23), open=cold.openCrownAuction(day23.startEpochMs);
+    if(!open.ok||!open.value)throw Error('Test lot unavailable');
+    assert.throws(()=>unlockCrownPeek(restored,'alice',f.id,day23.startEpochMs),/day changed/);
+    assert.deepEqual(unlockCrownPeek(restored,'alice',open.value.id,day23.startEpochMs),[24]);
+    assert.equal(cold.getAccount('alice')!.coins,balance-100);
+    assert.ok(cold.settleCrownAuction(open.value.id,day23.settlementEpochMs).ok);
+    const day24=crownAuctionWindow('2026-10-26',24);
+    assert.ok(cold.openCrownAuction(day24.startEpochMs).ok);
+    assert.equal(crownPeekStatus(restored,'alice',day24.startEpochMs),undefined);
+    assert.equal(cold.getDiagnostics().invariantHolds,true);
+  });
+  it('insufficient funds leave the peek locked and a started calendar stays locked after settlement',()=>{
+    const f=fixture(40), gateway=new FinancialGateway(f.engine);
+    assert.throws(()=>unlockCrownPeek(gateway,'alice',f.id,f.window.startEpochMs),/Insufficient/);
+    assert.equal(crownPeekStatus(gateway,'alice',f.window.startEpochMs)?.unlocked,false);
+    assert.equal(f.engine.getAccount('alice')!.coins,40);
+    assert.ok(f.engine.settleCrownAuction(f.id,f.window.settlementEpochMs).ok);
+    assert.equal(f.engine.configureCrownCalendar('operator','new','2026-11-01',f.window.settlementEpochMs).ok,false);
+    assert.equal(f.engine.getLedger().auctionCalendar?.calendarId,'season1');
+  });
   it('new competitive auctions close at22:00 while an already opened21:30promise survives activation and cold load',()=>{
     const f=fixture();new WeeklyCompetition(new FinancialGateway(f.engine)).activate('alice',f.window.startEpochMs+1,()=>{});
     assert.equal(f.engine.getLedger().auctions.get(f.id)!.timingPolicyVersion,2);

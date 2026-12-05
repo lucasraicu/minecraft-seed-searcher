@@ -9,3 +9,9 @@ export function arenaRelocationBlocksRuntime():boolean{
   return record.version!==1||record.phase!=='RESTART_REQUIRED'||record.bootNonce===ARENA_PROCESS_NONCE||typeof record.targetConfigurationSignature!=='string'||world.getDynamicProperty('bedrock_econ:combat_zone')!==record.targetConfigurationSignature;
  }catch{return true;}
 }
+
+export const ARENA_ATTENDANT_KEY='bedrock_econ:arena_attendant_v1';
+export function savedArenaAttendant(entity:{id:string;typeId:string}):boolean{
+ if(entity.typeId!=='economy:arena_attendant')return false;
+ try{return JSON.parse(String(world.getDynamicProperty(ARENA_ATTENDANT_KEY))).id===entity.id;}catch{return false;}
+}

@@ -1,3 +1,4 @@
+import {SHELF_BUSY_MESSAGE} from '../../server-addons/economy/src/runtime/listing_shelves.js';
 import {inventoryStockGroups} from '../../server-addons/economy/src/gameplay/inventory_stock.js';
 /** Disposable native acceptance of the actual market/registered-storage paths.
  * Seed items are qualification fixtures; no live player/world is accessed. */
@@ -21,9 +22,8 @@ async function waitForCatalogShelf(platform:EconomyPlatform,stall:string){
 }
 async function catalogShelfTransaction<T>(
  platform:EconomyPlatform,stall:string,guard:()=>void,action:()=>T,
- retries:Partial<Record<'quantityOffer'|'purchase',number>>,operation:'quantityOffer'|'purchase',
+ retries:Partial<Record<'quote'|'purchase',number>>,operation:'quote'|'purchase',
 ):Promise<T>{
- const busyMessage='Another shelf transaction is finishing; reopen to check the saved result';
  retries[operation]=0;
  for(let retry=0;;retry++){
   let guardEntered=false;
@@ -32,7 +32,7 @@ async function catalogShelfTransaction<T>(
    value=>({ok:true as const,value}), (error:unknown)=>({ok:false as const,error}));
   if(outcome.ok)return outcome.value;
   const error=outcome.error;
-  if(guardEntered||retry===3||!(error instanceof Error)||error.message!==busyMessage)throw error;
+  if(guardEntered||retry===3||!(error instanceof Error)||error.message!==SHELF_BUSY_MESSAGE)throw error;
   retries[operation]=retry+1;
   await new Promise<void>(resolve=>system.runTimeout(resolve,13));
  }
@@ -137,26 +137,28 @@ export async function qualifyCatalogService(platform:EconomyPlatform,seller:Play
  const guard=()=>assert(seller.isValid&&buyer.isValid&&platform.account(seller)===owner&&platform.account(buyer)===customer,'Catalog actors changed');
  const retries=receipt.catalogShelfRetries={};
  rememberCatalogKeys(lotKeys,lot);
- receipt.catalogShelfWaits={quantityOffer:await waitForCatalogShelf(platform,column.stallId)};
- const offer=await catalogShelfTransaction(platform,column.stallId,guard,()=>platform.engine.setQuantityOffers(owner,lotId,[{minimumCopies:2,totalCoins:38}],lot.revision),retries,'quantityOffer');
- assert(offer.ok,'Native quantity offer configuration failed: '+(!offer.ok&&offer.error.message));
+ receipt.catalogShelfWaits={quote:await waitForCatalogShelf(platform,column.stallId)};
  const buyerBefore=platform.engine.getAccount(customer)!.coins,sellerBefore=platform.engine.getAccount(owner)!.pendingCoins;
- assert(!platform.engine.setQuantityOffers(customer,lotId,[{minimumCopies:2,totalCoins:36}],platform.engine.getLedger().lots.get(lotId)!.revision).ok,'A nonowner changed native quantity offers');
- assert(!platform.engine.buyLot(customer,lotId,{copies:2,expectedRevision:0,expectedPrice:20,expectedTotal:38}).ok&&platform.engine.getAccount(customer)!.coins===buyerBefore&&platform.engine.getLedger().lots.get(lotId)!.catalog?.stock.length===2,'A stale native quote reserved goods or debited a wallet');
+ // Exercise the old client total with a current revision, separately from stale-revision rejection.
+ const rejected=await catalogShelfTransaction(platform,column.stallId,guard,()=>
+  platform.engine.buyLot(customer,lotId,{copies:2,expectedRevision:lot.revision,expectedPrice:20,expectedTotal:38}),retries,'quote');
+ assert(!rejected.ok&&rejected.error.code==='STALE_PRICE','Native checkout accepted a legacy discounted quote');
+ assert(!platform.engine.repriceLot(customer,lotId,18,lot.revision).ok,'A nonowner changed the base price');
+ assert(!platform.engine.buyLot(customer,lotId,{copies:2,expectedRevision:0,expectedPrice:20,expectedTotal:40}).ok&&platform.engine.getAccount(customer)!.coins===buyerBefore&&platform.engine.getLedger().lots.get(lotId)!.catalog?.stock.length===2,'A stale native quote reserved goods or debited a wallet');
  receipt.checks.nativeCatalogTierOwnerAccess=true;
  receipt.catalogShelfWaits.purchase=await waitForCatalogShelf(platform,column.stallId);
- const bought=await catalogShelfTransaction(platform,column.stallId,guard,()=>platform.engine.buyLot(customer,lotId,{copies:2,expectedRevision:platform.engine.getLedger().lots.get(lotId)!.revision,expectedPrice:20,expectedTotal:38}),retries,'purchase');assert(bought.ok,'Native discounted BUY failed: '+(!bought.ok&&bought.error.message));if(!bought.ok)return;
- assert(platform.engine.getAccount(customer)!.coins===buyerBefore-38&&platform.engine.getAccount(owner)!.pendingCoins===sellerBefore,'Native BUY paid a seller before all components delivered');
+ const bought=await catalogShelfTransaction(platform,column.stallId,guard,()=>platform.engine.buyLot(customer,lotId,{copies:2,expectedRevision:platform.engine.getLedger().lots.get(lotId)!.revision,expectedPrice:20,expectedTotal:40}),retries,'purchase');assert(bought.ok,'Native base-price BUY failed: '+(!bought.ok&&bought.error.message));if(!bought.ok)return;
+ assert(platform.engine.getAccount(customer)!.coins===buyerBefore-40&&platform.engine.getAccount(owner)!.pendingCoins===sellerBefore,'Native BUY paid a seller before all components delivered');
  let delivered=0;
  for(let i=0;i<12;i++){const claim=platform.engine.claimRecoveryItem(customer,bought.value.recoveryId!);assert(claim.ok,'Native component delivery failed: '+JSON.stringify(claim));if(!claim.ok)return;delivered+=claim.value.count;if(i<11)assert(platform.engine.getAccount(owner)!.pendingCoins===sellerBefore,'Native seller paid before final component');await wait();}
  assert(delivered===2*samples.reduce((sum,item)=>sum+item.amount,0),'Native pack quantity differs from all multiplied original components');
- assert(platform.engine.isSaleCompleted(bought.value.opId)&&platform.engine.getAccount(owner)!.pendingCoins===sellerBefore+37,'Native38coin payment did not settle37net after actual5percent carry');
+ assert(platform.engine.isSaleCompleted(bought.value.opId)&&platform.engine.getAccount(owner)!.pendingCoins===sellerBefore+38,'Native 40-coin payment did not settle 38 net after 5% tax');
  assert(platform.engine.claimRecoveryItem(customer,bought.value.recoveryId!).ok===false,'Native completed pack claim replayed');
  const shieldIdentity=itemFingerprint(originalShield),shields=Array.from({length:buyerInventory.size},(_,slot)=>buyerInventory.getItem(slot)).filter(item=>item&&itemFingerprint(item)===shieldIdentity);
  assert(shields.length===2,'Native damaged/named/lore/DP shields did not retain their original metadata');
  assert(platform.engine.getDiagnostics().invariantHolds,'Native catalog changed reserve conservation');
- receipt.checks.nativeSixComponentPackCheckout=true;receipt.checks.nativeQuantityOffersActualTax=true;receipt.checks.nativeCatalogCompletePackRestock=true;
- receipt.catalogCheckpoint={version:1,lotId,owner,customer,operationId:bought.value.opId,recoveryId:bought.value.recoveryId,delivered,charged:38,sellerPending:platform.engine.getAccount(owner)!.pendingCoins,buyerCoins:platform.engine.getAccount(customer)!.coins};
+ receipt.checks.nativeSixComponentPackCheckout=true;receipt.checks.nativeBasePriceActualTax=true;receipt.checks.nativeCatalogCompletePackRestock=true;
+ receipt.catalogCheckpoint={version:1,lotId,owner,customer,operationId:bought.value.opId,recoveryId:bought.value.recoveryId,delivered,charged:40,sellerPending:platform.engine.getAccount(owner)!.pendingCoins,buyerCoins:platform.engine.getAccount(customer)!.coins};
  receipt.catalogShelfWaits.finalCheck=await waitForCatalogShelf(platform,column.stallId);
  const escrow=new BankChestEscrow(new WorldStoragePort(),()=>state,BANK_LAYOUT.storagePairs);
  const emptyStall=escrow.isStallEmpty(column.stallId);

@@ -10,13 +10,26 @@ PROBE='behavior_packs/economy_probe/scripts/probe.js'
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def load(name,path):
  spec=importlib.util.spec_from_file_location(name,path);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
+def configure_script_permissions(folder):
+ modules=['@minecraft/server','@minecraft/server-ui','@minecraft/server-admin','@minecraft/server-net']
+ permissions=folder/'config/default/permissions.json'
+ permissions.parent.mkdir(parents=True,exist_ok=True)
+ permissions.write_text(json.dumps({'allowed_modules':modules}))
+ economy_manifest=folder/'behavior_packs/pack_8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d/manifest.json'
+ economy=json.loads(economy_manifest.read_text())
+ if any(dep.get('module_name')=='@minecraft/server-gametest' for dep in economy['dependencies']):
+  script_id,=[uuid.UUID(mod['uuid']) for mod in economy['modules'] if mod['type']=='script']
+  scoped=folder/'config'/str(script_id)/'permissions.json'
+  scoped.parent.mkdir(parents=True,exist_ok=True)
+  scoped.write_text(json.dumps({'allowed_modules':modules+['@minecraft/server-gametest']}))
+
 def main():
  parser=argparse.ArgumentParser();parser.add_argument('phase',choices=['capture','restore']);parser.add_argument('--execute',action='store_true');parser.add_argument('--restore',type=Path);parser.add_argument('--capture-result',type=Path);args=parser.parse_args();restoring=args.phase=='restore';phase='release_'+args.phase
  common=load('release_common',OUT/'integrated_native.py');helper=load('release_backup',ROOT/'reviews/colosseum-fix-implementation-2026-10-26/stopped_native_backup.py');proof=load('release_proof',ROOT/'server-addons/economy/tools/generate_competitive_qualification.py');bank=load('release_bank_proof',ROOT/'server-addons/economy/tools/generate_bank_setup.py');auction=load('release_auction_proof',ROOT/'server-addons/economy/tools/packaging/auction_qualification.py')
  config=common.config
  SCRATCH=config.SCRATCH
  CAMPAIGN=config.CAMPAIGN
- capabilities=proof.check();assert all(row['qualified'] for row in capabilities['features'].values()),'All seven current native feature proofs are required'
+ capabilities=proof.check();assert all(row['qualified'] for row in capabilities['features'].values()),'Missing current native proof for '+', '.join(name for name,row in capabilities['features'].items() if not row['qualified'])
  bank_capabilities=bank.check();assert bank_capabilities['qualified'],'Current native bank setup proof required';auction.check()
  stack_path=OUT/'RELEASE_STACK.json';stack=json.loads(stack_path.read_text());assert len(stack['packs'])==18 and stack['status']=='CANDIDATE_NOT_DEPLOYED'
  for name,digest in stack['inputs'].items():
@@ -66,7 +79,7 @@ const boots=Number(world.getDynamicProperty('qualification:production_stack_boot
    source=BASE/row['folder'];destination=folder/row['category']/('pack_'+row['uuid']);assert not destination.exists();shutil.copytree(source,destination);rows[row['category']].append({'pack_id':row['uuid'],'version':row['version']})
   world=folder/'worlds/Bedrock level';shutil.copyfile(fixture,world/'level.dat')
   for category,name in [('behavior_packs','world_behavior_packs.json'),('resource_packs','world_resource_packs.json')]:(world/name).write_text(json.dumps(rows[category]))
-  permissions=folder/'config/default/permissions.json';permissions.parent.mkdir(parents=True,exist_ok=True);permissions.write_text(json.dumps({'allowed_modules':['@minecraft/server','@minecraft/server-ui','@minecraft/server-admin','@minecraft/server-net']}))
+  configure_script_permissions(folder)
   properties=folder/'server.properties';properties.write_text(properties.read_text().replace('allow-cheats=false','allow-cheats=true'))
  harness.setup_staging=setup;harness.validate_receipt=lambda receipt:[] if receipt and receipt.get('probe')=='competitive-production-stack-v1' and receipt.get('status')=='PASS' and receipt.get('boots')==(2 if restoring else 1) and all(receipt.get('checks',{}).get(key) is True for key in ['productionCommands','productionAssets','nativeCombatEvents']) else ['Production stack observations incomplete']
  with harness.GlobalBDSLock():

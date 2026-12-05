@@ -417,8 +417,7 @@ describe("Caller Form Path Tests: Teller UI Cosmetic Feedback", () => {
       recoveryClaimDeliveredCount: 2, // Full delivery: 2 of 2
     });
 
-    queue.push({ canceled: false, selection: 5 }); // More services
-    queue.push({ canceled: false, selection: 2 }); // Recover items
+    queue.push({ canceled: false, selection: 6 }); // Recover items
     queue.push({ canceled: false, selection: 0 }); // Choose first pending item
     queue.push({ canceled: false, selection: 0 }); // Confirm Claim
 
@@ -447,8 +446,7 @@ describe("Caller Form Path Tests: Teller UI Cosmetic Feedback", () => {
       recoveryClaimDeliveredCount: 2, // Partial delivery: only 2 delivered out of 5
     });
 
-    queue.push({ canceled: false, selection: 5 }); // More services
-    queue.push({ canceled: false, selection: 2 }); // Recover items
+    queue.push({ canceled: false, selection: 6 }); // Recover items
     queue.push({ canceled: false, selection: 0 }); // Choose item
     queue.push({ canceled: false, selection: 0 }); // Confirm Claim
 

@@ -22,7 +22,13 @@ titles, readable colours, consistent Back/Close and no touch-only wording, but d
 through the helper. Part B's custom UI is applied in the helper, so these would keep the
 stock look until migrated.
 
-## Still built directly
+## December 1 working source
+
+The inventory now finds 113 shared-helper call sites, 58 direct action or message form constructors and 53 native input forms. The 58 comprise 56 operator/setup constructors and two in a standalone legacy Milestones pack. Its behavior UUID is absent from the selected 18-pack stack. The current player-facing paths in the table below have zero direct action or message constructors. These are source counts. Helpers shared by several menus count once. The packaged candidate needs its own inventory after native qualification. [Current source inventory](menu_coverage.json)
+
+The reviewed native exclusion is exactly `economy/src/gameplay/ui/menu_labels.ts`. It contains 15 button labels. Both consumers, the shared menu helper, inventory scheduling, money, item custody, storage and protection code remain in the native input closure. The validator checks literal syntax, expected keys, visible text, allowed imports and use only in label fields at probe build and proof validation. Historical evidence is preserved.
+
+## November 30 baseline
 
 ### Player-facing: migrate before Part B (about 97 screens)
 
@@ -47,9 +53,6 @@ setup; Land Claim admin; Stalkers config. These are rarely seen, mostly long tec
 flows, and their tests drive them by position. They have the house-style text fixes.
 They can migrate later, or stay native under Part B.
 
-## Recommendation
+## Package and device acceptance
 
-Migrate the player-facing screens onto the helper as the first step of Part B, before
-the custom UI work starts. Each screen gets the same treatment the request board had,
-with its tests updated, at roughly the same effort per screen. Keep the operator screens
-as listed exceptions.
+Re-run the same inventory on the next qualified release archive. Check the vendor forms, list scrolling and long names on the phone. The operator screens above remain the reviewed exceptions.

@@ -21,7 +21,7 @@ export function eveningWindow(now:number):EveningWindow {
     wildernessPeace:now>=cutoffAt,rosterLocked:saturday&&now>=warningAt,saturday};
 }
 /** New postings after the hunt pause receive two future hunting sessions. Each
- * closes at22:00; posting/fees never reopen tracking during the warning period. */
+ * closes at 22:00; posting/fees never reopen tracking during the warning period. */
 export function bountyScheduleForTerms(postedAt:number,version:CombatTermsVersion):{firstCutoff:number;resumeAt:number;expires:number} {
   personalCycleTerms(version);
   if(version===1)return calculateBountySchedule(postedAt);

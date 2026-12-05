@@ -1,3 +1,4 @@
+import {recordWeeklyFee} from './weekly_fees.js';
 import { FinancialGateway, type FinancialDraft, ROYAL_FREE_HOLD } from './financial_gateway.js';
 import { checkedCoins } from './financial_state.js';
 import { utcEpochToChicagoCivil, chicagoCivilToUtcEpoch, civilToDays, daysToCivil, dayOfWeek } from './lottery_schedule.js';
@@ -86,7 +87,7 @@ export class LotteryServices<TItem=unknown> {
       const existing=round.tickets.find(e=>e.accountId===accountId);
       if(!existing&&round.tickets.length>=256)throw new Error('Daily buyer capacity reached');
       if(round.tickets.reduce((sum,e)=>sum+e.tickets,0)+count>1000000)throw new Error('Daily ticket capacity reached');
-      draft.debit(accountId,count*5);draft.routeFee(count*5,now,'ticket');
+      draft.debit(accountId,count*5);draft.routeFee(count*5,'ticket',now);
       if(existing)existing.tickets+=count;else round.tickets.push({accountId,tickets:count});
       draft.state(`lottery:limit:${accountId}`,{date:civil.dateKey,tickets:bought+count});draft.state(DAILY,round);
       return {tickets:bought+count,cost:count*5,round:round.round};
@@ -135,7 +136,7 @@ export class LotteryServices<TItem=unknown> {
           const winner=evaluated.winnerAccountId!;
           const payment=draft.pay('mega:prize',winner,200,`claim:${current.roundId}:${winner}`);
           const refunds=draft.hold('mega:refunds')?.coins??0;
-          if(refunds)draft.move('mega:refunds',ROYAL_FREE_HOLD,'ROYAL_TREASURY',refunds);
+          if(refunds){draft.move('mega:refunds',ROYAL_FREE_HOLD,'ROYAL_TREASURY',refunds);recordWeeklyFee(draft.holds,refunds,now,'ticket');}
           next.megaPrizeClaims=0;next.megaRefundLiabilities=0;
           queueRewardNotice(draft,{id:current.roundId,kind:'MEGA',accountId:winner,amount:200,...payment,timestamp:now});
         } else {

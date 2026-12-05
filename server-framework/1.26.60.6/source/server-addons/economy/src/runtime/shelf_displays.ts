@@ -9,7 +9,7 @@ import {itemFingerprint} from './item_fingerprint.js';
 type Point={x:number;y:number;z:number};
 export interface ShelfDisplayContext {bankId:string;bank:BankState;owner:string;active:boolean;tier:5|10|20;stallId:string;binding:StorefrontBinding;slot:StorefrontSlot;workspace:{shelf:Point;input:Point};}
 interface Sample {identity:DisplaySampleIdentity;place:'SHELF'|'BUFFER';buffer?:string;sourceKey?:string;sourceOriginal?:string;}
-interface Pending {kind:'DEPOSIT'|'ROTATE'|'RETURN'|'BORROW'|'RECALL';nonce:string;hopper:boolean;workspace:string;workShelf?:boolean;workEmpty?:boolean;surfaceEmpty?:boolean;cloning?:boolean;cartId?:string;cartEmpty?:boolean;destinations?:Array<{id:string;slot:number}>;
+interface Pending {appendPhase?:'COPYING'|'STAGED'|'SWAPPING';kind:'DEPOSIT'|'ROTATE'|'RETURN'|'BORROW'|'RECALL';nonce:string;hopper:boolean;workspace:string;workShelf?:boolean;workEmpty?:boolean;surfaceEmpty?:boolean;cloning?:boolean;cartId?:string;cartEmpty?:boolean;destinations?:Array<{id:string;slot:number}>;
  added?:{id:string;sourceSlot:number;buffer:string};restoring?:{id:string;buffer?:string;kind?:'INPUT'|'CART';cartSlot?:number};}
 export interface ShelfDisplayRecord {version:1;bankId:string;stallId:string;owner:string;fixtureRevision:number;fixtureSlot:string;revision:number;nextSample:number;
  status:'READY'|'INTENT'|'HELD';cursor:number;nextRotationAt:number;samples:Sample[];pending?:Pending;reason?:string;}
@@ -39,6 +39,8 @@ export class NativeShelfDisplays {
     s.sourceKey!==undefined&&(!s.sourceKey.startsWith('esc_')||typeof s.sourceOriginal!=='string')||!['SHELF','BUFFER'].includes(s.place)||s.place==='BUFFER'&&!this.buffers(ctx.stallId).includes(s.buffer??'')))throw Error('Display ownership or custody journal is invalid');
   if(value.samples.length||value.pending){if(value.fixtureRevision!==ctx.binding.revision||value.fixtureSlot!==ctx.binding.slotId)throw Error('The display fixture changed while it still owns items');}
   if(value.status!=='READY'&&!value.pending||value.pending&&(!['DEPOSIT','ROTATE','RETURN','BORROW','RECALL'].includes(value.pending.kind)||typeof value.pending.nonce!=='string'||!value.pending.nonce||typeof value.pending.hopper!=='boolean'))throw Error('Display transfer evidence is missing');
+  if(value.pending?.appendPhase&&(value.pending.kind!=='BORROW'||!['COPYING','STAGED','SWAPPING'].includes(value.pending.appendPhase)||!value.pending.workShelf))
+   throw Error('Invalid private shelf append journal');
   if(value.pending&&value.pending.workspace!==JSON.stringify(ctx.workspace))throw Error('The saved private workspace changed; inspect existing custody');
   if(value.status==='READY'&&(value.pending||value.samples.filter(s=>s.place==='SHELF').length>3||value.samples.filter(s=>s.place==='BUFFER').length>6||
    new Set(value.samples.filter(s=>s.place==='BUFFER').map(s=>s.buffer)).size!==value.samples.filter(s=>s.place==='BUFFER').length))throw Error('Ready display positions are inconsistent');
@@ -196,15 +198,37 @@ export class NativeShelfDisplays {
   catch(error){if(record?.pending&&!this.failed.has(stall)){record.status='HELD';record.reason=String(error instanceof Error?error.message:error).slice(0,400);this.save(record);}throw error;}
   finally{this.busy.delete(stall);}
  }
+ private cloneShelf(ctx:ShelfDisplayContext,from:Point,to:Point,mode:'normal'|'move'):void {
+  if(![from.x,from.y,from.z,to.x,to.y,to.z].every(Number.isSafeInteger))throw Error('Invalid display transfer coordinates');
+  const dim=world.getDimension(ctx.bank.dimension),source=dim.getBlock(from);
+  if(source?.typeId!=='minecraft:birch_shelf'||source.permutation.getState('minecraft:cardinal_direction')!==ctx.slot.facing)throw Error('Display stage source changed');
+  const result=dim.runCommand(`clone ${from.x} ${from.y} ${from.z} ${from.x} ${from.y} ${from.z} ${to.x} ${to.y} ${to.z} replace ${mode}`);
+  if(result.successCount!==1||dim.getBlock(to)?.typeId!=='minecraft:birch_shelf'||mode==='move'&&!dim.getBlock(from)?.isAir)
+   throw Error('Display stage transfer needs recovery');
+ }
+ /** Only the public shelf can be recalled. Collapse any private stage before
+  * allowing the ordinary loan journal to examine or return physical items. */
+ private settleAppend(ctx:ShelfDisplayContext,record:ShelfDisplayRecord):void {
+  const pending=record.pending!,work=this.work(ctx);
+  if(!pending.appendPhase)return;
+  if(!work)throw Error('Private shelf stage is unloaded');
+  if(work.typeId==='minecraft:birch_shelf'){
+   pending.appendPhase='SWAPPING';this.save(record);
+   this.cloneShelf(ctx,ctx.workspace.shelf,ctx.slot.shelf,'move');
+  }else if(!work.isAir||pending.appendPhase==='STAGED')throw Error('Private shelf stage disappeared before cutover');
+  pending.workEmpty=true;pending.workShelf=false;delete pending.appendPhase;this.save(record);
+ }
  /** Borrowed display originals remain part of the exact listing stock. */
  async showListingStock(stall:string,keys:readonly string[]):Promise<void>{await this.run(stall,async(ctx,record)=>{
   if(!ctx.active)throw Error('Only active shops can display listing stock');
-  if(record.samples.length||record.pending||record.status!=='READY')throw Error('Recall listing originals or return legacy samples before changing the display');
+  const existing=record.samples.length;
+  if(record.pending||record.status!=='READY'||record.samples.some((sample,i)=>!sample.sourceKey||sample.place!=='SHELF'||sample.sourceKey!==keys[i]))
+   throw Error('Recall listing originals or return legacy samples before changing the display');
   if(!Array.isArray(keys)||keys.length>3||new Set(keys).size!==keys.length)throw Error('Choose up to three distinct listing components');
-  if(!keys.length)return;
+  if(keys.length===existing)return;
   this.escrow.reserveDisplayBuffers(stall);
   // Read every source before starting any effect. Old/ineligible selections fail before borrowing.
-  const selected=keys.map(key=>{if(!key.startsWith('esc_')||!this.escrow.owns(key,stall))throw Error('Choose stock owned by this storefront');const item=this.escrow.peek(key);if(!item)throw Error('Selected listing is sold out');const unit=item.clone();unit.amount=1;return {key,item,unit};});
+  const selected=keys.slice(existing).map(key=>{if(!key.startsWith('esc_')||!this.escrow.owns(key,stall))throw Error('Choose stock owned by this storefront');const item=this.escrow.peek(key);if(!item)throw Error('Selected listing is sold out');const unit=item.clone();unit.amount=1;return {key,item,unit};});
   this.begin(ctx,record,'BORROW');
   for(const selectedItem of selected){
    this.guard(ctx);const buffer=this.ownedBuffers(stall).find(key=>!this.escrow.inspectDisplay(key).item&&['RESERVED','WITHDRAWN'].includes(this.escrow.inspectDisplay(key).phase));if(!buffer)throw Error('No owned stock-display transit address is free');
@@ -215,7 +239,19 @@ export class NativeShelfDisplays {
    this.escrow.replaceOwned(buffer,itemFingerprint(actual),markDisplaySample(actual,identity));
    delete record.pending!.added;this.save(record);
   }
-  await this.cycle(ctx,record,[...record.samples]);
+  if(!existing){await this.cycle(ctx,record,[...record.samples]);return;}
+  const pending=record.pending!;
+  if(!this.work(ctx)?.isAir)throw Error('Private shelf stage is occupied');
+  pending.appendPhase='COPYING';pending.workShelf=true;pending.workEmpty=false;this.save(record);
+  this.cloneShelf(ctx,ctx.slot.shelf,ctx.workspace.shelf,'normal');
+  pending.appendPhase='STAGED';this.save(record);
+  const input=this.hopper(ctx,record);
+  if(input.emptySlotsCount!==input.size)throw Error('Private input already contains an item');
+  for(const [slot,sample] of record.samples.slice(existing).entries())this.escrow.moveDisplayOut(sample.buffer!,input,slot);
+  await this.push(ctx,record);this.guard(ctx);
+  this.settleAppend(ctx,record);
+  for(const sample of record.samples){sample.place='SHELF';delete sample.buffer;}
+  this.finish(ctx,record);
  });}
  /** Recall all displayed sale originals before finance/restock. Legacy inventory
   * samples use their separate original-owner return flow and are never converted. */
@@ -224,6 +260,7 @@ export class NativeShelfDisplays {
   if(record.status==='READY'){if(!record.samples.length)return;this.begin(ctx,record,'RECALL');}
   else if(!record.pending)throw Error('Saved stock recall evidence is missing');
   this.acquireWorkspace(ctx,record);
+  this.settleAppend(ctx,record);
   // Recover target-first split/return boundaries using only the original native addresses.
   for(const sample of [...record.samples]){
    const loan=this.escrow.stockLoans(stall).find(row=>row.key===sample.sourceKey&&row.loan.id===sample.identity.sampleId);

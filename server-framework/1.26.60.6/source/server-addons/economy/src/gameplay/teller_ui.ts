@@ -1,7 +1,12 @@
+import {menuLabels} from './ui/menu_labels.js';
+import {showConfirm,buildConfirm} from './ui/menu.js';
+import {communityLinks,openCommunityLink,type CommunityLink} from './community_links.js';
+import {openReadyToCollect} from './ready_to_collect.js';
+import {changeMenuInventory} from '../runtime/menu_inventory.js';
 import {openTemplateShop} from './template_shop_ui.js';
 /**
  * Central Bank & Player Economy — Teller Menus & Interactions
- * Implements deposit, withdrawal, bank card issuing,
+ * Implements deposit, withdrawal, server card issuing,
  * and recovery claims with strict session lifecycle and proximity checks.
  */
 
@@ -13,7 +18,7 @@ import {
   type MessageFormResponse,
   type ModalFormResponse,
 } from "@minecraft/server-ui";
-import { system,ItemStack, type Player } from "@minecraft/server";
+import { ItemStack, type Player } from "@minecraft/server";
 import type { EconomyPlatform, QuarantineRecord } from "./types.js";
 import {
   SessionManager,
@@ -25,11 +30,10 @@ import { showMenu, tone } from "./ui/menu.js";
 import { playTransactionSuccessFeedback } from "./transaction_feedback.js";
 import { BANK_CARD_OWNER_PROPERTY, bindUnboundBankCards, hasAccountBankCard } from './bank_access.js';
 import { handleTransferFlow } from './transfers_ui.js';
-import { openAuctionService } from './crown_finance_adapter.js';
 import { openPlayerServicesMenu } from './player_services_ui.js';
 import { showCapturedSaleNotice } from './sale_notices.js';
 
-// Per-player bank card issue cooldown tracking (60s)
+// Per-player server card issue cooldown tracking (60s)
 const cardIssueCooldowns = new Map<string, number>();
 const CARD_COOLDOWN_MS = 60_000;
 
@@ -41,17 +45,25 @@ const MAX_TELLER_ITERATIONS = 50;
  */
 export async function openTellerMenu(
   player: Player,
-  platform: EconomyPlatform
+  platform: EconomyPlatform,
+  initial?: 'earnings' | 'recover'
 ): Promise<void> {
   if (!player.isValid) return;
 
-  const sessionPlayerId = player.id;
   if (!SessionManager.acquire(player, "teller")) {
     player.sendMessage("§e[Central Bank] You already have an active menu open.");
     return;
   }
 
+  const token = SessionManager.token(player);
+  let community:CommunityLink|undefined;
+  let openCollections = false;
   try {
+    if(initial){
+      if(!platform.bank.canUseTeller(player))return;
+      const handler=initial==='earnings'?handleEarningsFlow:handleRecoveryFlow;
+      if(!await handler(player,platform,platform.account(player)))return;
+    }
     for (let iter = 0; iter < MAX_TELLER_ITERATIONS; iter++) {
       if (!player.isValid) return;
 
@@ -80,20 +92,28 @@ export async function openTellerMenu(
         statusHeader += "\n§e⚠ Bank teller services are currently restricted (verify proximity and gateway readiness).";
       }
 
-      type TellerChoice = 'deposit' | 'withdraw' | 'transfer' | 'earnings' | 'auction' | 'more';
+      type TellerChoice = 'openStall' | 'deposit' | 'withdraw' | 'transfer' | 'earnings' | 'card' | 'services' | 'recover' | 'template' | 'collect' | CommunityLink;
       const res = await showMenu<TellerChoice>(player, {
         area: 'Bank', screen: 'Teller', exit: 'close',
         body: [statusHeader],
         buttons: [
-          { id: 'deposit', label: 'Deposit diamonds', role: 'primary', detail: 'Diamonds → coins', icon: 'textures/items/diamond' },
-          { id: 'withdraw', label: 'Withdraw diamonds', detail: 'Coins → diamonds', icon: 'textures/items/diamond' },
-          { id: 'transfer', label: 'Transfer coins', detail: 'Send to another player', icon: 'textures/items/gold_nugget' },
-          { id: 'earnings', label: 'Collect earnings', detail: pending ? `${pending.toLocaleString()} coins waiting` : 'Nothing waiting', icon: 'textures/items/gold_ingot' },
-          { id: 'auction', label: 'Crown Auction', detail: 'Bid and collect rewards', icon: 'textures/items/gold_ingot' },
-          { id: 'more', label: 'More services', detail: 'Card, stalls, recovery, shop' },
+          { id: 'deposit', label: menuLabels.deposit, role: 'primary', detail: 'Diamonds → coins', icon: 'textures/items/diamond' },
+          { id: 'withdraw', label: menuLabels.withdraw, detail: 'Coins → diamonds', icon: 'textures/items/diamond' },
+          { id: 'transfer', label: menuLabels.transfer, detail: 'Send to another player', icon: 'textures/items/gold_nugget' },
+          { id: 'earnings', label: menuLabels.earnings, detail: pending ? `${pending.toLocaleString()} coins waiting` : 'Nothing waiting', icon: 'textures/items/gold_ingot' },
+          { id: 'card', label: menuLabels.activateCard, detail: 'Free · pair or replace a lost card', icon: 'textures/items/paper' },
+          { id: 'services', label: menuLabels.services, detail: 'Stalls, Item Requests, upgrades', icon: 'textures/items/paper' },
+          { id: 'recover', label: menuLabels.recovery, detail: 'Collect held or undelivered goods', icon: 'textures/blocks/chest_front' },
+          { id: 'template', label: menuLabels.template, detail: '100 coins each', icon: 'textures/items/netherite_upgrade_smithing_template' },
+          { id: 'collect', label: menuLabels.collect, detail: 'See everything waiting for you', icon: 'textures/blocks/chest_front' },
+          ...(platform.stallSelection&&![...platform.engine.getLedger().stalls.values()].some(stall=>stall.ownerAccountId===accountId)?[{id:'openStall' as const,label:menuLabels.openStall,detail:'Choose your position in the bank',icon:'textures/blocks/chest_front'}]:[]),
+          ...communityLinks,
         ],
       });
-      if (res.kind !== 'selected' || res.id === 'exit') return;
+      if (res.kind !== 'selected' || res.id === 'exit' || !SessionManager.isCurrent(player,token)) return;
+      community=communityLinks.find(link=>link.id===res.id)?.id;
+      if(community)break;
+      if(res.id==='collect'){openCollections=true;break;}
 
       let reopenTeller = false;
       switch (res.id) {
@@ -101,25 +121,11 @@ export async function openTellerMenu(
         case 'withdraw': reopenTeller = await handleWithdrawFlow(player, platform, accountId); break;
         case 'transfer': await handleTransferFlow(player, platform, 'teller'); break;
         case 'earnings': reopenTeller = await handleEarningsFlow(player, platform, accountId); break;
-        case 'auction': await openAuctionService(player, platform, false, true); break;
-        case 'more': {
-          type MoreChoice = 'card' | 'services' | 'recover' | 'template';
-          const more = await showMenu<MoreChoice>(player, {
-            area: 'Bank', screen: 'More services',
-            buttons: [
-              { id: 'card', label: 'Activate or replace card', detail: 'Free · pair or replace a lost card', icon: 'textures/items/paper' },
-              { id: 'services', label: 'Bank Card Services', detail: 'Stalls, Item Requests, upgrades', icon: 'textures/items/paper' },
-              { id: 'recover', label: 'Recover items', detail: 'Collect held or undelivered goods', icon: 'textures/blocks/chest_front' },
-              { id: 'template', label: 'Netherite Upgrade Template', detail: '100 coins each', icon: 'textures/items/netherite_upgrade_smithing_template' },
-            ],
-          });
-          if (more.kind !== 'selected' || more.id === 'exit') { reopenTeller = more.kind === 'selected'; break; }
-          if (more.id === 'card') reopenTeller = await handleCardIssueFlow(player, platform);
-          else if (more.id === 'services') await openPlayerServicesMenu(player, platform);
-          else if (more.id === 'recover') reopenTeller = await handleRecoveryFlow(player, platform, accountId);
-          else if (more.id === 'template') await openTemplateShop(player, platform);
-          break;
-        }
+        case 'card': reopenTeller = await handleCardIssueFlow(player, platform); break;
+        case 'openStall': platform.stallSelection?.start(player);break;
+        case 'services': await openPlayerServicesMenu(player, platform); break;
+        case 'recover': reopenTeller = await handleRecoveryFlow(player, platform, accountId); break;
+        case 'template': await openTemplateShop(player, platform); break;
       }
 
       if (!reopenTeller) {
@@ -127,8 +133,10 @@ export async function openTellerMenu(
       }
     }
   } finally {
-    SessionManager.release(sessionPlayerId);
+    if(SessionManager.isCurrent(player,token))SessionManager.release(player);
   }
+  if(community&&player.isValid)await openCommunityLink(player,community);
+  if(openCollections&&player.isValid)await openReadyToCollect(player,platform);
 }
 
 async function handleEarningsFlow(player: Player, platform: EconomyPlatform, accountId: string): Promise<boolean> {
@@ -136,16 +144,19 @@ async function handleEarningsFlow(player: Player, platform: EconomyPlatform, acc
     player.sendMessage("§cVisit the active teller downstairs to collect earnings.");
     return false;
   }
+  const token=SessionManager.token(player);
   const balance = platform.engine.getBalance(accountId);
   if (!balance.ok) { player.sendMessage(`§cBalance unavailable: ${balance.error.message}`); return false; }
   if (balance.value.pendingCoins === 0) {
     return (await showMessage(player, "No pending earnings", "You have collected all your earnings. New sales will appear here.", "Back to Teller")) === 0;
   }
-  const response = await new MessageFormData().title("Collect earnings")
-    .body(`Collect ${balance.value.pendingCoins.toLocaleString()} coins?\n\nAvailable after collection: ${balance.value.totalWealth.toLocaleString()} coins.\nYour total wealth and leaderboard rank stay the same.`)
-    .button1("Collect coins").button2("Cancel").show(player);
-  if (response.canceled || response.selection !== 0) return false;
-  if (!player.isValid || !platform.bank.canUseTeller(player)) {
+  const response = await showConfirm(player, {
+    area: "Collect earnings", screen: '',
+    lines: [`Collect ${balance.value.pendingCoins.toLocaleString()} coins?\n\nAvailable after collection: ${balance.value.totalWealth.toLocaleString()} coins.\nYour total wealth and leaderboard rank stay the same.`],
+    confirmLabel: "Collect coins"
+  });
+  if (response !== 'confirmed') return false;
+  if (!player.isValid || !SessionManager.isCurrent(player,token) || platform.account(player)!==accountId || !platform.bank.canUseTeller(player)) {
     player.sendMessage("§cCollection cancelled: return to the active teller downstairs."); return false;
   }
   const result = platform.engine.collectEarnings(accountId, balance.value.revision);
@@ -163,11 +174,20 @@ async function handleEarningsFlow(player: Player, platform: EconomyPlatform, acc
 /**
  * Handles diamond deposit flow.
  */
+function tellerInventoryAction<T>(player: Player, platform: EconomyPlatform, account: string, token: number | undefined, action: () => T) {
+  return changeMenuInventory(player, () => {
+    if (!player.isValid || !SessionManager.isCurrent(player, token) || platform.account(player) !== account || !platform.bank.canUseTeller(player))
+      throw Error('Teller access changed. Reopen the teller.');
+    return action();
+  });
+}
+
 async function handleDepositFlow(
   player: Player,
   platform: EconomyPlatform,
   accountId: string
 ): Promise<boolean> {
+  const token = SessionManager.token(player);
   if (!player.isValid) return false;
 
   if (!platform.bank.canUseTeller(player)) {
@@ -216,20 +236,16 @@ async function handleDepositFlow(
   const coinsCredited = depositQuantity * 10;
 
   // Confirmation screen
-  const confirmForm = new MessageFormData()
-    .title("Confirm Diamond Deposit")
-    .body(
-      `§eDeposit Summary:\n\n` +
+  const confirmRes = await showConfirm(player, {
+    area: "Confirm Diamond Deposit", screen: '',
+    lines: [`§eDeposit Summary:\n\n` +
       `§7Diamonds to Deposit: §b${depositQuantity} diamonds\n` +
       `§7Coins to Credit: §6+${coinsCredited} coins\n` +
       `§7Exchange Rate: §f1 diamond = 10 coins\n\n` +
-      `§fDo you confirm this exchange?`
-    )
-    .button1("§aConfirm Deposit")
-    .button2("§cCancel");
-
-  const confirmRes: MessageFormResponse = await confirmForm.show(player);
-  if (confirmRes.selection !== 0) {
+      `§fDo you confirm this exchange?`],
+    confirmLabel: "Confirm Deposit"
+  });
+  if (confirmRes !== 'confirmed') {
     player.sendMessage("§7Deposit cancelled.");
     return false;
   }
@@ -248,7 +264,7 @@ async function handleDepositFlow(
   }
 
   // Execute deposit via Engine
-  const result = platform.engine.deposit(accountId, depositQuantity);
+  const result = await tellerInventoryAction(player, platform, accountId, token, () => platform.engine.deposit(accountId, depositQuantity));
   if (!result.ok) {
     player.sendMessage(`§cDeposit failed: ${result.error.message}`);
     return false;
@@ -276,6 +292,7 @@ async function handleWithdrawFlow(
   platform: EconomyPlatform,
   accountId: string
 ): Promise<boolean> {
+  const token = SessionManager.token(player);
   if (!player.isValid) return false;
 
   if (!platform.bank.canUseTeller(player)) {
@@ -344,21 +361,17 @@ async function handleWithdrawFlow(
 
   const coinsToDebit = withdrawDiamonds * coinCostPerDiamond;
 
-  const confirmForm = new MessageFormData()
-    .title("Confirm Diamond Withdrawal")
-    .body(
-      `§eWithdrawal Summary:\n\n` +
+  const confirmRes = await showConfirm(player, {
+    area: "Confirm Diamond Withdrawal", screen: '',
+    lines: [`§eWithdrawal Summary:\n\n` +
       `§7Diamonds to Receive: §b${withdrawDiamonds} diamonds\n` +
       `§7Coins to Debit: §6-${coinsToDebit} coins\n` +
       (useFeePolicy ? `§7Included withdrawal fee: §6${withdrawDiamonds} coins\n` : '') +
       `§7Remaining Balance: §6${coins - coinsToDebit} coins\n\n` +
-      `§fDo you confirm this withdrawal?`
-    )
-    .button1("§aConfirm Withdrawal")
-    .button2("§cCancel");
-
-  const confirmRes: MessageFormResponse = await confirmForm.show(player);
-  if (confirmRes.selection !== 0) {
+      `§fDo you confirm this withdrawal?`],
+    confirmLabel: "Confirm Withdrawal"
+  });
+  if (confirmRes !== 'confirmed') {
     player.sendMessage("§7Withdrawal cancelled.");
     return false;
   }
@@ -377,8 +390,8 @@ async function handleWithdrawFlow(
   }
 
   // Execute withdrawal in Engine
-  const result = useFeePolicy ? platform.engine.withdrawDiamonds(accountId, withdrawDiamonds)
-    : platform.engine.withdraw(accountId, coinsToDebit);
+  const result = await tellerInventoryAction(player, platform, accountId, token, () => useFeePolicy
+    ? platform.engine.withdrawDiamonds(accountId, withdrawDiamonds) : platform.engine.withdraw(accountId, coinsToDebit));
   if (!result.ok) {
     player.sendMessage(`§cWithdrawal failed: ${result.error.message}`);
     return false;
@@ -400,7 +413,7 @@ async function handleWithdrawFlow(
 }
 
 /**
- * Handles Bank Card issuance with bounded cooldown and item space check.
+ * Handles Server Card issuance with bounded cooldown and item space check.
  */
 async function handleCardIssueFlow(
   player: Player,
@@ -411,26 +424,27 @@ async function handleCardIssueFlow(
     player.sendMessage(!platform.engine.getBankCommission?.()?.commissioned
       ? '§cThe bank is placed but setup is incomplete. Operator: /economy:admin → Bank Setup & Commission. Link the required storage and commission the bank; turning maintenance off alone does not activate services.'
       : platform.bank.isMaintenance()
-      ? '§cBank Card activation is paused while bank maintenance is enabled. Operator: /economy:admin → Maintenance Mode. All five tellers reopen together when the bank is ready.'
-      : '§cBank Card activation is unavailable. Stay within 8 blocks of a downstairs Bank Teller; bank commissioning, storage and protection must be ready.');
+      ? '§cServer Card activation is paused while bank maintenance is enabled. Operator: /economy:admin → Maintenance Mode. All five tellers reopen together when the bank is ready.'
+      : '§cServer Card activation is unavailable. Stay within 8 blocks of a downstairs Bank Teller; bank commissioning, storage and protection must be ready.');
     return false;
   }
 
   const accountId = platform.account(player);
   const activationRequired = platform.engine.getConfig?.()?.storageBackend === 'cow';
+  const token = SessionManager.token(player);
   if (activationRequired) {
     const activation = platform.engine.activateBankCard(accountId);
     if (!activation.ok) {
       player.sendMessage(`§c[Central Bank] Card activation could not be saved: ${activation.error.message}`);
       return false;
     }
-    try { bindUnboundBankCards(player, accountId); }
+    try { await tellerInventoryAction(player, platform, accountId, token, () => bindUnboundBankCards(player, accountId)); }
     catch {
       player.sendMessage('§e[Central Bank] Account activation is saved. Card pairing is pending; return to this teller when your inventory is accessible.');
       return false;
     }
     if (hasAccountBankCard(player, accountId)) {
-      player.sendMessage('§a[Central Bank] Your Bank Card is activated. No stall or storage column was assigned; enable a service at the teller when ready.');
+      player.sendMessage('§a[Central Bank] Your Server Card is activated. No stall or storage column was assigned; enable a service at the teller when ready.');
       return false;
     }
   }
@@ -442,13 +456,13 @@ async function handleCardIssueFlow(
     const backRes = await showMessage(
       player,
       "§cCard Issuance Cooldown",
-      `Please wait §e${remainingSec} seconds§7 before requesting another Bank Card.`,
+      `Please wait §e${remainingSec} seconds§7 before requesting another Server Card.`,
       "Back to Teller"
     );
     return backRes === 0;
   }
 
-  // Check if player already carries a bank card
+  // Check if player already carries a server card
   const alreadyHasCard = !activationRequired && platform.inventory.hasItem(
     platform.account(player),
     (item) => item.typeId === "economy:bank_card",
@@ -458,8 +472,8 @@ async function handleCardIssueFlow(
   if (alreadyHasCard) {
     const backRes = await showMessage(
       player,
-      "§eBank Card In Inventory",
-      "You already have a Central Bank Card in your inventory.\nCards are reusable and read-only.",
+      "§eServer Card In Inventory",
+      "You already have a Server Card in your inventory.\nCards are reusable and read-only.",
       "Back to Teller"
     );
     return backRes === 0;
@@ -469,15 +483,24 @@ async function handleCardIssueFlow(
     const cardStack = new ItemStack("economy:bank_card", 1);
     if (activationRequired) cardStack.setDynamicProperty(BANK_CARD_OWNER_PROPERTY, accountId);
     protectPortableItem(cardStack);
-    const delivery = platform.inventory.addItem(platform.account(player), cardStack);
+    const delivery = await tellerInventoryAction(player, platform, accountId, token, () => {
+      const hasCard = activationRequired ? hasAccountBankCard(player, accountId)
+        : platform.inventory.hasItem(accountId, item => item.typeId === 'economy:bank_card', 1);
+      if (hasCard) return undefined;
+      return platform.inventory.addItem(accountId, cardStack);
+    });
+    if (!delivery) {
+      player.sendMessage('§a[Central Bank] Your Server Card is already in your inventory.');
+      return false;
+    }
 
     if (!delivery.success || delivery.overflowCount > 0) {
       const backRes = await showMessage(
         player,
         "§cInventory Full",
         activationRequired
-          ? "Your account is activated, but your inventory has no empty slot for its Bank Card. Free a slot; card delivery and pairing will retry automatically. No stall or storage column was assigned."
-          : "Your inventory has no empty slots to receive the Bank Card.",
+          ? "Your account is activated, but your inventory has no empty slot for its Server Card. Free a slot; card delivery and pairing will retry automatically. No stall or storage column was assigned."
+          : "Your inventory has no empty slots to receive the Server Card.",
         "Back to Teller"
       );
       return backRes === 0;
@@ -485,11 +508,11 @@ async function handleCardIssueFlow(
 
     cardIssueCooldowns.set(player.id, now);
     player.sendMessage(
-      "§a[Central Bank] Bank Card issued! You can use it within the 2048x2048 Overworld zone to inspect your balance and stall listings."
+      "§a[Central Bank] Server Card issued! You can use it within the 2048x2048 Overworld zone to inspect your balance and stall listings."
     );
     return false;
   } catch {
-    player.sendMessage("§cUnable to issue Bank Card at this time.");
+    player.sendMessage("§cUnable to issue Server Card at this time.");
     return false;
   }
 }
@@ -518,45 +541,29 @@ async function handleRecoveryFlow(
     return backRes === 0;
   }
 
-  const form = new ActionFormData()
-    .title("Pending Item Recoveries")
-    .body(`§eFound §f${pending.length}§e quarantined item(s) awaiting claim:\nSelect an item to claim to your inventory:`);
-
-  for (const r of pending) {
-    const itemName = r.cargo?.name || r.itemPreview.nameTag || r.itemPreview.typeId;
-    form.button(`§f${itemName} x${r.count}\n§7Reason: ${r.reason}`, "textures/blocks/chest_front");
-  }
-  form.button("§b« Back to Teller", "textures/ui/arrow_left");
-
-  const res: ActionFormResponse = await form.show(player);
-  if (res.canceled || res.selection === undefined) return false;
-
-  if (res.selection === pending.length) {
-    return true;
-  }
-
-  const selectedEntry = pending[res.selection];
+  const res=await showMenu(player,{area:'Pending Item Recoveries',body:[`${pending.length} items awaiting collection`],
+    buttons:pending.map(r=>({id:'recovery:'+r.recoveryId,label:(r.cargo?.name||r.itemPreview.nameTag||r.itemPreview.typeId)+' x'+r.count,
+      detail:r.reason,icon:'textures/blocks/chest_front'}))});
+  if(res.kind!=='selected')return false;
+  if(res.id==='exit')return true;
+  const selectedEntry=pending.find(r=>'recovery:'+r.recoveryId===res.id);
   if (!selectedEntry) return false;
 
   const cargoDetails=selectedEntry.cargo?.components.map((component,index)=>{
     const remaining=selectedEntry.cargo!.pieces.filter(piece=>piece.component===index).reduce((sum,piece)=>sum+piece.count-piece.delivered,0);
     return remaining?`${remaining} × ${component.preview.nameTag||component.preview.typeId}${component.preview.damage!==undefined?` (damage ${component.preview.damage})`:''}`:'';
   }).filter(Boolean).join('\n');
-  const confirmForm = new MessageFormData()
-    .title("Claim Quarantined Item")
-    .body(
-      `§eItem Details:\n` +
+  const confirmRes = await showConfirm(player, {
+    area: "Claim Quarantined Item", screen: '',
+    lines: [`§eItem Details:\n` +
       `§7Item: §f${selectedEntry.cargo?.name || selectedEntry.itemPreview.nameTag || selectedEntry.itemPreview.typeId} x${selectedEntry.count}\n` +
       (cargoDetails?`${cargoDetails}\n\nAll remaining components need inventory space. Confirmed deliveries will not be repeated.\n`:'') +
       `§7Reason: §7${selectedEntry.reason}\n` +
       `§7Recovery ID: §7${selectedEntry.recoveryId}\n\n` +
-      `§fClaim this item into your inventory?`
-    )
-    .button1("§aClaim Item")
-    .button2("§cCancel");
-
-  const confirmRes: MessageFormResponse = await confirmForm.show(player);
-  if (confirmRes.selection !== 0) return false;
+      `§fClaim this item into your inventory?`],
+    confirmLabel: "Claim Item"
+  });
+  if (confirmRes !== 'confirmed') return false;
   if(!player.isValid||!SessionManager.isCurrent(player,recoveryToken)||platform.account(player)!==accountId)return false;
 
   // REACQUIRE AFTER AWAIT
@@ -572,7 +579,7 @@ async function handleRecoveryFlow(
       if(!player.isValid||!SessionManager.isCurrent(player,recoveryToken)||platform.account(player)!==accountId||!platform.bank.canUseTeller(player)){
         if(player.isValid)player.sendMessage(`§eRecovery paused after ${total} items. The remaining originals stay in your recovery vault.`);return false;
       }
-      const result=platform.engine.claimRecoveryItem(accountId,selectedEntry.recoveryId);
+      const result=await tellerInventoryAction(player,platform,accountId,recoveryToken,()=>platform.engine.claimRecoveryItem(accountId,selectedEntry.recoveryId));
       if(!result.ok){player.sendMessage(`§eRecovery paused after ${total} items: ${result.error.message}`);return false;}
       total+=result.value.count;
       if(result.value.count===0&&result.value.moreRemaining){player.sendMessage(`§eRecovery paused after ${total} items. Make inventory room before collecting the remaining originals.`);return false;}
@@ -580,12 +587,11 @@ async function handleRecoveryFlow(
         if(!result.value.blockedRemainder)playTransactionSuccessFeedback(player,platform,result.value,{sound:'note.harp'});
         player.sendMessage(result.value.blockedRemainder?`§eRetrieved ${total} confirmed items. The remaining component needs operator review.`:`§a[Recovery] Retrieved all ${total} remaining pack items.`);return false;
       }
-      await new Promise<void>(resolve=>system.runTimeout(resolve,1));
     }
     if(player.isValid)player.sendMessage('§eRecovery paused safely. Reopen Item Recovery for any remaining items.');return false;
   }
 
-  const claimRes = platform.engine.claimRecoveryItem(accountId, selectedEntry.recoveryId);
+  const claimRes = await tellerInventoryAction(player,platform,accountId,recoveryToken,()=>platform.engine.claimRecoveryItem(accountId,selectedEntry.recoveryId));
   if (!claimRes.ok) {
     player.sendMessage(`§cClaim failed: ${claimRes.error.message}`);
     return false;
@@ -609,7 +615,7 @@ async function showMessage(
   body: string,
   buttonText: string
 ): Promise<number | undefined> {
-  const form = new MessageFormData().title(title).body(body).button1(buttonText).button2("Close");
+  const form=buildConfirm({area:title,screen:'',lines:[body],confirmLabel:buttonText,cancelLabel:'Close'});
   const res: MessageFormResponse = await form.show(player);
   return res.selection;
 }

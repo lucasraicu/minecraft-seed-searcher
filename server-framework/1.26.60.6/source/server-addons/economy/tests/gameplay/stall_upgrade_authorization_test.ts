@@ -8,7 +8,7 @@
  * - Proximity safety: walking away (>8 blocks) during confirmation dialog rejects upgrade with no fee charged.
  * - Identity safety: authenticated player account change during dialog rejects upgrade with no fee charged.
  * - Bank conditions safety: bank maintenance or cannot mutate during dialog rejects upgrade with no fee charged.
- * - Bank card access safety: revoked bank card / access during dialog rejects upgrade with no fee charged.
+ * - Server Card access safety: revoked server card / access during dialog rejects upgrade with no fee charged.
  * - Stale quote prevention: intervening upgrade between quote and confirmation rejects with STALE_REVISION and NEVER charges 20 coins for 10->20.
  * - Cancel flow: user cancellation aborts cleanly with zero mutations.
  * - Insufficient funds at confirmation time fails closed.
@@ -285,14 +285,13 @@ describe("Stall Upgrade Authorization - Gameplay UI Flows", () => {
     const { player } = createFakePlayer({ x: 0, y: 0, z: 0 });
     const { platform, calls } = createFakePlatform({ initialTier: 20 });
 
-    // Selection 3 at tier 20 is Abandon Stall (since Upgrade is omitted!)
     // Queue cancel on the Abandon confirmation so nothing happens
-    // Main menu → Stall settings; at tier 20 settings are Rename, Pack, Offers, Abandon.
+    // Main menu → Stall settings; at tier 20 settings are Rename, Pack, Abandon.
     const shown: any[] = [];
     const original = ActionFormData.prototype.show;
     ActionFormData.prototype.show = async function (p: any) { shown.push(this); return original.call(this, p); };
     queueResponse({ canceled: false, selection: 3 }); // Stall settings
-    queueResponse({ canceled: false, selection: 3 }); // Abandon stall
+    queueResponse({ canceled: false, selection: 2 }); // Abandon stall
     queueResponse({ canceled: false, selection: 1 }); // Cancel on abandon
 
     await handleStallInteraction(player, {} as any, platform);
@@ -301,7 +300,8 @@ describe("Stall Upgrade Authorization - Gameplay UI Flows", () => {
     // upgradeStall must NOT have been called, and settings offer no upgrade at max tier.
     assert.equal(calls.upgradeStall.length, 0);
     assert.equal(shown[1].buttons.some((b: any) => /Upgrade/.test(b.text)), false);
-    assert.match(shown[1].buttons[3].text, /Abandon stall/);
+    assert.equal(shown[1].buttons.some((b: any) => /quantity offers/i.test(b.text)), false);
+    assert.match(shown[1].buttons[2].text, /Abandon stall/);
   });
 
   it("rejects upgrade when player walks away (>8 blocks) during confirmation", async () => {
@@ -367,7 +367,7 @@ describe("Stall Upgrade Authorization - Gameplay UI Flows", () => {
     assert.ok(messages.some((m) => m.includes("bank conditions changed")));
   });
 
-  it("rejects upgrade when bank card is removed during confirmation", async () => {
+  it("rejects upgrade when server card is removed during confirmation", async () => {
     formQueue.length = 0;
     const { player, messages } = createFakePlayer({ x: 0, y: 0, z: 0 });
     const { platform, stall, account, calls } = createFakePlatform({ initialTier: 5, initialCoins: 100 });
@@ -387,7 +387,7 @@ describe("Stall Upgrade Authorization - Gameplay UI Flows", () => {
     assert.equal(calls.upgradeStall.length, 0);
     assert.equal(stall.tier, 5);
     assert.equal(account.coins, 100);
-    assert.ok(messages.some((m) => m.includes("bank card or access revoked")));
+    assert.ok(messages.some((m) => m.includes("server card or access revoked")));
   });
 
   it("rejects stale upgrade dialog when intervening upgrade changed tier and does NOT charge 10->20", async () => {
@@ -438,7 +438,7 @@ describe("Stall Upgrade Authorization - Gameplay UI Flows", () => {
     const original = ActionFormData.prototype.show;
     ActionFormData.prototype.show = async function (p: any) { titles.push((this as any).titleText); return original.call(this, p); };
     queueResponse({ canceled: false, selection: 3 }); // Stall settings
-    queueResponse({ canceled: false, selection: 5 }); // Back (Rename, Upgrade, Pack, Offers, Abandon, Back)
+    queueResponse({ canceled: false, selection: 4 }); // Back (Rename, Upgrade, Pack, Abandon, Back)
     queueResponse({ canceled: true });                // close the stall menu
     try { await handleStallInteraction(player, {} as any, platform); }
     finally { ActionFormData.prototype.show = original; }

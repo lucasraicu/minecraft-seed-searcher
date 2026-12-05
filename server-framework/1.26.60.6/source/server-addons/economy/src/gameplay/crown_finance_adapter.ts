@@ -1,3 +1,5 @@
+import { crownPeekStatus, unlockCrownPeek } from '../core/crown_peek.js';
+import { utcEpochToChicagoCivil } from '../core/lottery_schedule.js';
 import {crownBidderEvidence} from '../core/auction_bid_evidence.js';
 import {prepareNativeCrownDelivery} from '../runtime/crown_delivery.js';
 import { world, type Player } from '@minecraft/server';
@@ -31,7 +33,7 @@ export function crownFinancePort(player: Player, platform: EconomyPlatform,servi
         !platform.bank.isMaintenance() &&
         platform.engine.getDiagnostics().healthy &&
         requireBankAccess(player, platform) &&
-        (service === 'claims' ? platform.bank.canUseTeller(player) : (platform.bank.cardAllowed(player)||serviceAccess?.()===true))
+        serviceAccess?.()===true
       );
     } catch {
       return false;
@@ -48,16 +50,20 @@ export function crownFinancePort(player: Player, platform: EconomyPlatform,servi
       allowed: allowed(service),
       reason:
         service === 'claims'
-          ? 'Return to a commissioned teller with your paired Bank Card.'
-          : 'Use your Bank Card within bank service range.',
+          ? 'Visit the auction host with your paired Server Card.'
+          : 'Visit the auction host with your paired Server Card.',
     }),
+    peek: (account, auctionId) => {
+      if (account !== boundAccount || !allowed('auction') || !platform.services) throw Error('Auction access changed.');
+      return unlockCrownPeek(platform.services.gateway, account, auctionId, Date.now());
+    },
     snapshot: (account) => {
       if (account !== boundAccount) throw Error('Claim owner mismatch');
       const acc = platform.engine.getAccount(account);
       if (!acc) throw Error('Bank account missing');
-      const auction = [...platform.engine.getLedger().auctions.values()].sort(
-        (a, b) => b.startEpochMs - a.startEpochMs
-      )[0];
+      const now = Date.now(), today = utcEpochToChicagoCivil(now).dateKey;
+      const auctions = platform.engine.getLedger().auctions;
+      const auction = [...auctions.values()].find(lot => utcEpochToChicagoCivil(lot.startEpochMs).dateKey === today);
       let supported = true;
       if (auction?.status === 'OPEN') {
         try {
@@ -72,6 +78,7 @@ export function crownFinancePort(player: Player, platform: EconomyPlatform,servi
         supported = false;
       }
       return {
+        peek: platform.services && crownPeekStatus(platform.services.gateway, account, now),
         activated: acc.bankCardActivated === true,
         availableCoins: acc.coins,
         maxBidCoins: supported
@@ -132,13 +139,13 @@ export function crownFinancePort(player: Player, platform: EconomyPlatform,servi
       return result.ok
         ? {
             ok: true,
-            message: `Bid of ${result.value.currentBid} coins reserved. Bidding closes at ${result.value.timingPolicyVersion===3?'22:00':'21:30'}; settlement at22:00 Chicago.`,
+            message: `Bid of ${result.value.currentBid} coins reserved. Bidding closes at ${result.value.timingPolicyVersion===3?'22:00':'21:30'}; settlement at 22:00 Chicago.`,
           }
         : { ok: false, message: result.error.message };
     },
     claim: (request) => {
       if (request.accountId !== boundAccount || !allowed('claims')) {
-        return { ok: false, message: 'Return to a teller with your paired card.' };
+        return { ok: false, message: 'Return to the auction host with your paired card.' };
       }
       const claim = platform.engine.getLedger().auctionClaims.get(request.claimId);
       if (!claim || claim.winnerAccountId !== boundAccount || claimRevision(claim) !== request.expectedRevision) {

@@ -1,5 +1,6 @@
 import { installBankBridge } from "./bank-bridge.js";
 import {installTeamBases} from './team-bases.js';
+import {installCachePlacement} from './cache-placement.js';
 import {installDepartureSafety} from './departure-safety.js';
 import { world, system } from "@minecraft/server";
 import { MENU_ITEMS, SCRIPT_EVENT_ID } from "./config.js";
@@ -9,7 +10,7 @@ import { showMainMenu } from "./ui-main.js";
 
 import { installMilestoneBridge } from "./milestone-bridge.js";
 
-system.run(() => { loadAllData(); installTeamBases(); installMilestoneBridge(); installBankBridge(); installDepartureSafety(); });
+system.run(() => { loadAllData(); installTeamBases(); installMilestoneBridge(); installBankBridge(); installDepartureSafety(); installCachePlacement(); });
 
 initializeProtection();
 

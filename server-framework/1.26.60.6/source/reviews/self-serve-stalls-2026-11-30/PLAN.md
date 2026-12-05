@@ -1,6 +1,6 @@
 # Self-serve stalls · plan
 
-**Status:** design decisions approved 2026-11-30 (see §10). Implementation is **not started** and waits until after physical device testing of the 18-pack candidate. It is Phase C5 of the after-device-testing plan (`reviews/client-polish-2026-11-30/PLAN.md`, Part C).
+**Status, December 1:** implemented in local candidate source. The picker, fee, race, recovery, legacy storefront and foreclosure checks have local automated coverage. Current-source native capture/restore and member-device acceptance remain pending. The existing town is running its earlier build.
 **Scope:** Economy only, 1.26.60.6 source. No change to the bank template, the 40 positions, the upstairs bays, prices or Land Claim.
 
 ## 1. Objective

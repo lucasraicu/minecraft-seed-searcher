@@ -45,7 +45,7 @@ export async function openStorefrontSetup(player:Player,platform:EconomyPlatform
       if(unit.canceled||unit.selection===undefined)return;current();
       if(unit.selection===3)break;
       if(unit.selection===2){
-        if(old&&platform.canRelinkStorefront?.(bay.stallId)!==true)throw Error('Return or resolve display samples before moving this storefront.');
+        if(old&&(platform.stallSelection?.placement.ownsBay(bay.stallId)||platform.canRelinkStorefront?.(bay.stallId)!==true))throw Error('Return or resolve display samples before moving this storefront.');
         const choose=new ActionFormData().title('Choose Storefront Position').body('Choose an available position. The numbered shop and its upstairs storage stay together.');
         for(const s of slots){const owner=bindings.find(b=>b.slotId===s.slotId);choose.button(`${s.slotId.replace('_',' ')}\n${owner?`Stall ${owner.bayNumber}`:'Available'}`);}
         const answer=await choose.show(player);if(answer.canceled||answer.selection===undefined)continue;current();
@@ -85,7 +85,7 @@ async function confirmLink(player:Player,platform:EconomyPlatform,intent:LinkInt
     if(response.canceled||response.selection!==0)return;current();
     if(Math.hypot(player.location.x-slot.counter.x,player.location.y-slot.counter.y,player.location.z-slot.counter.z)>8)throw Error('Return to this counter before confirming.');
     bindStorefront(state,{bayNumber:intent.bayNumber,slotId:intent.slotId,expectedRevision:intent.revision,operatorId:platform.account(player),now:Date.now()},current,
-      stallId=>platform.canRelinkStorefront?.(stallId)===true);
+      stallId=>!platform.stallSelection?.placement.ownsBay(stallId)&&platform.canRelinkStorefront?.(stallId)===true);
     requestBankProtection(state,false,BANK_LAYOUT);await wait(20);current();
     if(!bankProtectionReady(state,BANK_LAYOUT))throw Error('Link saved; fixture protection is awaiting acknowledgement. Keep maintenance on and check addon logs.');
     player.sendMessage(`§aStall ${intent.bayNumber} linked. Its counter and shelf open the same shop; raw shelf swaps stay blocked.`);

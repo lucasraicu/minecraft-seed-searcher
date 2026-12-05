@@ -1039,6 +1039,16 @@ player list and uses a slot (max players is 10). A few minutes of extra load dai
 cleanup after a failure or restart. Native capture of a refreshed map; device check
 that the wall shows a change made the day before.
 
+The approved final Overworld border centre is (−64, −64). At 1,024 blocks half-width it covers block coordinates −1,088 through 959 on each axis. The eight level-one tile centres on each axis run from −960 through 832 in steps of 256. Confirm the active final world uses this geometry before commissioning.
+
+### Live player dots and published base names (approved December 2)
+
+Show a moving dot for each online player within the mapped Overworld area. Update dots independently of the daily terrain survey. Remove the dot when its player leaves the area, changes dimension or disconnects. Exclude the surveyor.
+
+Show **one name per published base** at its location. Use the individual owner’s display name for a solo base and the team’s display name for a team base. Key the label by the stable base ID so a base crossing frame edges still has one label. Two distinct bases owned by the same team each get one label. Read current ownership and publication from Land Claim. Update the existing label after a rename or ownership change, and remove it if the base becomes private or is deleted.
+
+Check the overlay against the commissioned wall’s rotation and native map centres. During the final two-player session, have one player watch the wall while the other walks across a tile boundary. Verify dot movement, one readable name per base and removal of stale markers on phone and tablet.
+
 ## Order after device testing
 
 1. Fix anything device testing finds in the candidate.

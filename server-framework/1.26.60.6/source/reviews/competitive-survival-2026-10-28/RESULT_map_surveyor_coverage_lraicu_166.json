@@ -1,0 +1,39 @@
+{
+  "status": "FAIL",
+  "run_id": "36ee358021c3",
+  "image": {
+    "name": "bedrock-verification-poc:1.26.60.6-lraicu",
+    "id": "sha256:df504f2334db85a6cb4e69808e04e6d13d2c351358c7bcb51a9ab0bd277b18ba",
+    "prefix_verified": true
+  },
+  "container_started": true,
+  "server_started": true,
+  "receipt": null,
+  "errors": [
+    "log_fatal_pattern: [2026-12-03 00:46:05:456 ERROR] [Scripting] Plugin [BedrockWorldBorder - 4.1.0] - requesting dependency on beta APIs [@minecraft/server - 2.12.0-beta], but the Beta APIs experiment is not enabled.",
+    "log_fatal_pattern: [2026-12-03 00:46:05:456 ERROR] [Scripting] Plugin [Central Bank & Player Economy - 1.3.2] - requesting dependency on beta APIs [@minecraft/server - 2.12.0-beta], but the Beta APIs experiment is not enabled.",
+    "log_fatal_pattern: [2026-12-03 00:46:05:456 ERROR] [Scripting] Plugin [Economy Bedrock Probe Pack - 1.0.0] - requesting dependency on beta APIs [@minecraft/server - 2.12.0-beta], but the Beta APIs experiment is not enabled.",
+    "log_fatal_pattern: [2026-12-03 00:46:05:456 ERROR] [Scripting] Plugin [The land claim Addon[4.0.0] - 4.0.0] - requesting dependency on beta APIs [@minecraft/server - 2.12.0-beta], but the Beta APIs experiment is not enabled.",
+    "log_fatal_pattern: [2026-12-03 00:46:05:456 ERROR] [Scripting] Plugin [\u00a75VCMC \u00a79Server \u00a77v2.2.4 - 2.2.4] - requesting dependency on beta APIs [@minecraft/server - 2.12.0-beta], but the Beta APIs experiment is not enabled."
+  ],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 155.42,
+    "cumulative_sec": 11791.95,
+    "cap_sec": 18377.36,
+    "exceeded": false,
+    "campaign_id": "client-polish-lraicu-2026-11-30"
+  },
+  "imagePinned": {
+    "name": "bedrock-verification-poc:1.26.60.6-lraicu",
+    "id": "sha256:df504f2334db85a6cb4e69808e04e6d13d2c351358c7bcb51a9ab0bd277b18ba"
+  },
+  "nativeProfile": "lraicu",
+  "scratchPath": "/Users/lraicu/minecraft-native/1.26.60.6/competitive-2660-map_surveyor-6c2e575ad0",
+  "clientTested": false
+}

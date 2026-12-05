@@ -1,6 +1,7 @@
+import {changeMenuInventory} from '../runtime/menu_inventory.js';
 import {friendlyItemName,itemIcon} from './item_presentation.js';
 import {withListingStock} from './listing_shelf_transaction.js';
-import {openPackListing,openQuantityOffers,openStockListing} from './market_owner_ui.js';
+import {openPackListing,openStockListing} from './market_owner_ui.js';
 import {openShopCatalog} from './catalog_ui.js';
 import {openRestockMenu} from './restock_ui.js';
 import {openDisplaySamples} from './display_samples_ui.js';
@@ -107,7 +108,7 @@ export async function handleStallInteraction(
         return;
       }
       if (platform.services) {
-        player.sendMessage('§eVisit a bank teller → Bank Card Services to open your stall and receive your storage column.');
+        player.sendMessage('§eVisit a bank teller → Server Card Services to open your stall and receive your storage column.');
         return;
       }
       await handleClaimFlow(player, stallMeta.id, stallMeta.location, platform);
@@ -162,21 +163,17 @@ async function handleClaimFlow(
   }
 
   // Confirmation
-  const confirm = new MessageFormData()
-    .title("Confirm Stall Claim")
-    .body(
-      `§eClaim Details:\n\n` +
+  const confirmRes = await showConfirm(player, {
+    area: "Confirm Stall Claim", screen: '',
+    lines: [`§eClaim Details:\n\n` +
       `§7Stall ID: §f${stallId}\n` +
       `§7Shop Name: §f${sanitized}\n` +
       `§7Owner: §f${player.name}\n` +
       `§7Claim Fee: §610 coins §7(5 listing capacity)\n\n` +
-      `§fClaim this market stall?`
-    )
-    .button1("§aClaim Stall (10c)")
-    .button2("§cCancel");
-
-  const confirmRes: MessageFormResponse = await confirm.show(player);
-  if (confirmRes.selection !== 0) return;
+      `§fClaim this market stall?`],
+    confirmLabel: "Claim Stall (10c)"
+  });
+  if (confirmRes !== 'confirmed') return;
 
   // REACQUIRE AFTER AWAIT
   if (!player.isValid) return;
@@ -235,13 +232,12 @@ async function handleOwnerMenu(
     if (main.id === 'list') return handleOwnerCreateListing(player, stall, stallLocation, platform, milestonesCompanion);
     if (main.id === 'preview') { await openShopCatalog(player, platform, stall, stallLocation, true); return; }
 
-    type SettingsId = 'rename' | 'upgrade' | 'restock' | 'shelf' | 'pack' | 'offers' | 'abandon';
+    type SettingsId = 'rename' | 'upgrade' | 'restock' | 'shelf' | 'pack' | 'abandon';
     const buttons: MenuButton<SettingsId>[] = [{ id: 'rename', label: 'Rename stall', icon: 'textures/items/sign' }];
     if (canUpgrade) buttons.push({ id: 'upgrade', label: `Upgrade to ${nextTier} slots`, detail: platform.services ? 'Buy at a teller' : `${upgradeCost} coins`, icon: 'textures/items/emerald' });
     if (platform.restock) buttons.push({ id: 'restock', label: 'Automatic restocking', detail: 'Templates and buffer stock', icon: 'textures/blocks/chest_front' });
     if (platform.shelfDisplays) buttons.push({ id: 'shelf', label: 'Listing shelf', detail: 'Display stock, return samples', icon: 'textures/blocks/planks_birch' });
     buttons.push({ id: 'pack', label: 'Pack listings', detail: lockedCatalog ?? 'One price for mixed items' });
-    buttons.push({ id: 'offers', label: 'Quantity offers', detail: lockedCatalog ?? 'Up to three bulk prices' });
     buttons.push({ id: 'abandon', label: 'Abandon stall', role: 'destructive', detail: 'Close shop, return goods' });
     const settings = await showMenu(player, { area: 'Stall', screen: 'Settings', buttons });
     if (settings.kind !== 'selected') return;
@@ -249,12 +245,11 @@ async function handleOwnerMenu(
     switch (settings.id) {
       case 'rename': return handleOwnerRename(player, stall, stallLocation, platform);
       case 'upgrade':
-        if (platform.services) { player.sendMessage('§eBuy listing upgrades at a bank teller → Bank Card Services.§r'); return; }
+        if (platform.services) { player.sendMessage('§eBuy listing upgrades at a bank teller → Server Card Services.§r'); return; }
         return handleOwnerUpgradeCapacity(player, stall, stallLocation, platform, nextTier, upgradeCost);
       case 'restock': await openRestockMenu(player, platform, stall); return;
       case 'shelf': await openDisplaySamples(player, platform, stall); return;
       case 'pack': await openPackListing(player, platform, stall, stallLocation, milestonesCompanion); return;
-      case 'offers': await openQuantityOffers(player, platform, stall, stallLocation); return;
       case 'abandon': return handleOwnerAbandon(player, stall, stallLocation, platform);
     }
   }
@@ -297,20 +292,16 @@ async function handleOwnerUpgradeCapacity(
   const quotedCost = cost;
   const requestNonce = String((account.lastUpgradeSequence ?? 0) + 1);
 
-  const confirm = new MessageFormData()
-    .title("Confirm Capacity Upgrade")
-    .body(
-      `§eUpgrade Stall Listing Capacity\n\n` +
+  const res = await showConfirm(player, {
+    area: "Confirm Capacity Upgrade", screen: '',
+    lines: [`§eUpgrade Stall Listing Capacity\n\n` +
       `§7Current Capacity: §f${currentStallTier} lots\n` +
       `§7Upgraded Capacity: §a${quotedTier} lots\n` +
       `§7Upgrade Fee: §6${quotedCost} coins\n\n` +
-      `§fDeduct ${quotedCost} coins from your central bank balance to upgrade?`
-    )
-    .button1(`§aUpgrade (${quotedCost}c)`)
-    .button2("§cCancel");
-
-  const res = await confirm.show(player);
-  if (res.selection !== 0 || !player.isValid) return;
+      `§fDeduct ${quotedCost} coins from your central bank balance to upgrade?`],
+    confirmLabel: `Upgrade (${quotedCost}c)`
+  });
+  if (res !== 'confirmed' || !player.isValid) return;
 
   // REACQUIRE AFTER AWAIT
   if (!isPlayerInProximity(player, stallLocation, 8)) {
@@ -329,7 +320,7 @@ async function handleOwnerUpgradeCapacity(
   }
 
   if (!requireBankAccess(player, platform)) {
-    player.sendMessage("§cUpgrade failed: bank card or access revoked.");
+    player.sendMessage("§cUpgrade failed: server card or access revoked.");
     return;
   }
 
@@ -415,21 +406,11 @@ async function handleLotOptions(
   const stockSession=SessionManager.token(player);
   const itemName = lot.itemPreview.nameTag || friendlyItemName(lot.itemPreview.typeId);
 
-  const form = new ActionFormData()
-    .title(`Listing: ${itemName}`)
-    .body(
-      `§7Item: §f${itemName} x${lot.count}\n` +
-      `§7Current Price: §6${lot.priceCoins} coins\n` +
-      `§7Revision: §7${lot.revision}\n\n` +
-      `§fChoose an action:`
-    )
-    .button("§eReprice Lot\n§7Change coin price", "textures/items/gold_ingot")
-    .button("§cDelist Lot\n§7Return item to inventory", "textures/ui/cancel");
-
-  const res: ActionFormResponse = await form.show(player);
-  if (res.canceled || res.selection === undefined) return;
-
-  if (res.selection === 0) {
+  const res=await showMenu(player,{area:'Listing',screen:itemName,body:[itemName+' x'+lot.count,`Current price: ${lot.priceCoins} coins`],
+    buttons:[{id:'reprice',label:'Reprice lot',detail:'Change the coin price',icon:'textures/items/gold_ingot'},
+      {id:'delist',label:'Delist lot',detail:'Return the item to your inventory',role:'destructive',icon:'textures/ui/cancel'}]});
+  if(res.kind!=='selected')return;
+  if(res.id==='reprice'){
     // Reprice
     let draftPrice = String(lot.priceCoins);
     let validatedPrice: ReturnType<typeof validateIntegerText> = { valid: false, error: "" };
@@ -458,19 +439,15 @@ async function handleLotOptions(
     }
 
     if (!validatedPrice.valid) return;
-    const confirm = new MessageFormData()
-      .title("Confirm Reprice")
-      .body(
-        `§7Item: §f${itemName} x${lot.count}\n` +
+    const cRes = await showConfirm(player, {
+      area: "Confirm Reprice", screen: '',
+      lines: [`§7Item: §f${itemName} x${lot.count}\n` +
         `§7Old Price: §6${lot.priceCoins} coins (whole lot)\n` +
         `§7New Price: §6${validatedPrice.value} coins (whole lot)\n\n` +
-        `§fConfirm price update?`
-      )
-      .button1("§aUpdate Price")
-      .button2("§cCancel");
-
-    const cRes: MessageFormResponse = await confirm.show(player);
-    if (cRes.selection !== 0) return;
+        `§fConfirm price update?`],
+      confirmLabel: "Update Price"
+    });
+    if (cRes !== 'confirmed') return;
 
     // REACQUIRE AFTER AWAIT
     if (!player.isValid) return;
@@ -507,20 +484,16 @@ async function handleLotOptions(
 
     platform.bank.refreshDisplays();
     player.sendMessage(`§a[Market Stall] Lot repriced to §6${validatedPrice.value} coins§a.`);
-  } else if (res.selection === 1) {
+  } else if (res.id === 'delist') {
     // Delist
-    const confirm = new MessageFormData()
-      .title("Confirm Delist")
-      .body(
-        `§7Item: §f${itemName} x${lot.count}\n` +
+    const cRes = await showConfirm(player, {
+      area: "Confirm Delist", screen: '',
+      lines: [`§7Item: §f${itemName} x${lot.count}\n` +
         `§7Price: §6${lot.priceCoins} coins\n\n` +
-        `§fDelist this lot and return the items to your inventory?`
-      )
-      .button1("§cDelist Lot")
-      .button2("§7Cancel");
-
-    const cRes: MessageFormResponse = await confirm.show(player);
-    if (cRes.selection !== 0) return;
+        `§fDelist this lot and return the items to your inventory?`],
+      confirmLabel: "Delist Lot", destructive: true
+    });
+    if (cRes !== 'confirmed') return;
 
     // REACQUIRE AFTER AWAIT
     if (!player.isValid) return;
@@ -534,7 +507,7 @@ async function handleLotOptions(
     }
 
     const accountId = platform.account(player);
-    const delistRes = await withListingStock(platform,stall.stallId,()=>{if(!SessionManager.isCurrent(player,stockSession)||!player.isValid||platform.account(player)!==accountId||!platform.bank.canMutate(player)||!isPlayerInProximity(player,stallLocation,8)||!requireBankAccess(player,platform))throw Error('Shop session changed during stock recall');},()=>platform.engine.delistLot(accountId, lot.lotId, lot.revision));
+    const delistRes = await changeMenuInventory(player, () => withListingStock(platform,stall.stallId,()=>{if(!SessionManager.isCurrent(player,stockSession)||!player.isValid||platform.account(player)!==accountId||!platform.bank.canMutate(player)||!isPlayerInProximity(player,stallLocation,8)||!requireBankAccess(player,platform))throw Error('Shop session changed during stock recall');},()=>platform.engine.delistLot(accountId, lot.lotId, lot.revision)));
     if (!delistRes.ok) {
       player.sendMessage(`§cDelist failed: ${delistRes.error.message}`);
       return;
@@ -558,6 +531,8 @@ async function handleOwnerCreateListing(
   if (!player.isValid) return;
   if(platform.engine.getConfig().storageBackend==='cow'){await openStockListing(player,platform,stall,stallLocation,milestonesCompanion);return;}
 
+  const token = SessionManager.token(player);
+  const accountId = platform.account(player);
   const ledger = platform.engine.getLedger();
   const currentStall = ledger.stalls.get(stall.stallId) ?? stall;
   let activeLotCount = 0;
@@ -684,20 +659,16 @@ async function handleOwnerCreateListing(
 
     // Confirmation dialog
     const itemName = chosenSlotMeta.nameTag || friendlyItemName(chosenSlotMeta.typeId);
-    const confirm = new MessageFormData()
-      .title("Confirm Listing")
-      .body(
-        `§eListing Summary:\n\n` +
+    const confirmRes = await showConfirm(player, {
+      area: "Confirm Listing", screen: '',
+      lines: [`§eListing Summary:\n\n` +
         `§7Item: §f${itemName} x${listingQty}\n` +
         `§7Slot: §7${chosenSlotMeta.slot}\n` +
         `§7Price for Entire Lot: §6${listingPrice} coins (whole lot)\n\n` +
-        `§fPlace this lot into Central Bank escrow?`
-      )
-      .button1("§aConfirm Listing")
-      .button2("§cCancel");
-
-    const confirmRes: MessageFormResponse = await confirm.show(player);
-    if (confirmRes.selection !== 0) return;
+        `§fPlace this lot into Central Bank escrow?`],
+      confirmLabel: "Confirm Listing"
+    });
+    if (confirmRes !== 'confirmed') return;
 
     // CRITICAL RULE: REACQUIRE AFTER EVERY AWAIT
     if (!player.isValid) return;
@@ -710,25 +681,17 @@ async function handleOwnerCreateListing(
       return;
     }
 
-    const accountId = platform.account(player);
-    const freshStack = platform.inventory.selectStack(accountId, chosenSlotMeta.slot);
-    if (
-      !freshStack ||
-      !matchesOriginalItem(chosenSlotMeta.originalItem, freshStack) ||
-      freshStack.amount < listingQty
-    ) {
-      player.sendMessage("§cListing failed: the selected item slot was moved or modified.");
-      return;
-    }
-
-    const listRes = platform.engine.listLot(
-      accountId,
-      stall.stallId,
-      freshStack,
-      listingPrice,
-      listingQty
-    );
-
+    const listRes = await changeMenuInventory(player, () => {
+      if (!SessionManager.isCurrent(player, token) || platform.account(player) !== accountId ||
+          !isPlayerInProximity(player, stallLocation, 8) || !platform.bank.canMutate(player)) return undefined;
+      const freshStack = platform.inventory.selectStack(accountId, chosenSlotMeta.slot);
+      if (!freshStack || !matchesOriginalItem(chosenSlotMeta.originalItem, freshStack) || freshStack.amount < listingQty) {
+        player.sendMessage("§cListing failed: the selected item slot was moved or modified.");
+        return undefined;
+      }
+      return platform.engine.listLot(accountId, stall.stallId, freshStack, listingPrice, listingQty);
+    });
+    if (!listRes) return;
     if (!listRes.ok) {
       player.sendMessage(`§cListing failed: ${listRes.error.message}`);
       return;
@@ -821,20 +784,16 @@ async function handleOwnerAbandon(
   if (!player.isValid) return;
   const stockSession=SessionManager.token(player);
 
-  const confirm = new MessageFormData()
-    .title("⚠ Abandon Market Stall")
-    .body(
-      `§cClose this market stall? Ownership is released after all stored goods and recovery are resolved.\n\n` +
+  const res = await showConfirm(player, {
+    area: "⚠ Abandon Market Stall", screen: '',
+    lines: [`§cClose this market stall? Ownership is released after all stored goods and recovery are resolved.\n\n` +
       `§7All ${stall.lotIds.length} active listing(s) will be closed.\n` +
       `§7Unsold goods will be returned to your inventory or recovery vault.\n\n` +
       (platform.shelfDisplays?'§7Real display samples must return first. Keep room for the entire set; an unresolved transfer keeps this stall owned.\n\n':'')+
-      `§fAre you sure you want to abandon this stall?`
-    )
-    .button1("§cAbandon Stall")
-    .button2("§7Cancel");
-
-  const res: MessageFormResponse = await confirm.show(player);
-  if (res.selection !== 0) return;
+      `§fAre you sure you want to abandon this stall?`],
+    confirmLabel: "Abandon Stall", destructive: true
+  });
+  if (res !== 'confirmed') return;
 
   // REACQUIRE AFTER AWAIT
   if (!player.isValid) return;
@@ -851,16 +810,22 @@ async function handleOwnerAbandon(
   if(platform.shelfDisplays){
     try{
       const samples=platform.shelfDisplays.snapshot(stall.stallId);
-      if(samples.samples.length||samples.status!=='READY'||samples.pending)await platform.shelfDisplays.returnAll(stall.stallId,player);
+      if(samples.samples.length||samples.status!=='READY'||samples.pending)await changeMenuInventory(player,()=>{
+        if(!SessionManager.isCurrent(player,stockSession)||platform.account(player)!==accountId||
+           !platform.bank.canMutate(player)||!isPlayerInProximity(player,stallLocation,8)||
+           platform.engine.getLedger().stalls.get(stall.stallId)?.ownerAccountId!==accountId)throw Error('Shop session changed');
+        return platform.shelfDisplays!.returnAll(stall.stallId,player);
+      });
       platform.shelfDisplays.releaseEmptyBuffers(stall.stallId);
     }catch(error){player.sendMessage(`§eReturn the saved display samples before closing: ${String(error)}`);return;}
   }
-  const abandonRes = await withListingStock(platform,stall.stallId,()=>{if(!SessionManager.isCurrent(player,stockSession)||!player.isValid||platform.account(player)!==accountId||!platform.bank.canMutate(player)||!isPlayerInProximity(player,stallLocation,8))throw Error('Shop session changed during stock recall');},()=>platform.engine.abandonStall(accountId, stall.stallId));
+  const abandonRes = await changeMenuInventory(player, () => withListingStock(platform,stall.stallId,()=>{if(!SessionManager.isCurrent(player,stockSession)||!player.isValid||platform.account(player)!==accountId||!platform.bank.canMutate(player)||!isPlayerInProximity(player,stallLocation,8))throw Error('Shop session changed during stock recall');},()=>platform.engine.abandonStall(accountId, stall.stallId)));
   if (!abandonRes.ok) {
     player.sendMessage(`§cAbandon failed: ${abandonRes.error.message}`);
     return;
   }
 
+  platform.stallSelection?.reconcile();
   platform.bank.refreshDisplays();
   player.sendMessage("§e[Market Stall] You have abandoned this market stall. Unsold goods have been safely returned.");
 }
@@ -928,6 +893,9 @@ async function handleBuyerPurchaseConfirmation(
 ): Promise<void> {
   if (!player.isValid) return;
 
+  const token = SessionManager.token(player);
+  const expectedRevision = lot.revision;
+  const expectedPrice = lot.priceCoins;
   const buyerAccountId = platform.account(player);
   if (buyerAccountId === stall.ownerAccountId) {
     player.sendMessage("§cPurchase failed: you cannot purchase items from your own stall.");
@@ -998,11 +966,12 @@ async function handleBuyerPurchaseConfirmation(
   }
 
   // Execute buyLot with expectedRevision and expectedPrice checks
-  const buyRes = platform.engine.buyLot(freshBuyerAccountId, currentLot.lotId, {
-    expectedRevision: currentLot.revision,
-    expectedPrice: currentLot.priceCoins,
+  const buyRes = await changeMenuInventory(player, () => {
+    if (!SessionManager.isCurrent(player, token) || platform.account(player) !== buyerAccountId ||
+        !platform.bank.canMutate(player) || !isPlayerInProximity(player, stallLocation, 8)) return undefined;
+    return platform.engine.buyLot(buyerAccountId, lot.lotId, { expectedRevision, expectedPrice });
   });
-
+  if (!buyRes) return;
   if (!buyRes.ok) {
     player.sendMessage(`§cPurchase failed: ${buyRes.error.message}`);
     return;
@@ -1029,6 +998,5 @@ async function handleBuyerPurchaseConfirmation(
  * Utility helper to display a simple notice message.
  */
 async function showNotice(player: Player, title: string, body: string): Promise<void> {
-  const form = new MessageFormData().title(title).body(body).button1("OK").button2("Close");
-  await form.show(player);
+  await showMenu(player,{area:title,body:[body],buttons:[],exit:'close'});
 }

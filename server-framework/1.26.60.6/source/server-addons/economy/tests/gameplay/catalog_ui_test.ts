@@ -17,8 +17,8 @@ test('five-row catalog keeps its page when returning from full listing details a
  const f=fixture(11);let step=0;
  await forms(f,async function(){step++;if(step===1){assert.equal(this.buttons.filter(button=>button.text.startsWith('Pack ')).length,5);return {selection:5};}if(step===2){assert.match(this.bodyText!,/Page 2\/3/);return {selection:0};}if(step===3){assert.match(this.bodyText!,/64 × Arrow/);assert.match(this.bodyText!,/Original shield/);assert.match(this.bodyText!,/Damage: 7/);return {selection:1};}assert.match(this.bodyText!,/Page 2\/3/);return {canceled:true};},async()=>{throw Error('Browsing must not open quantity');},async()=>{throw Error('Browsing must not confirm payment');});assert.equal(f.calls.length,0);
 });
-test('three packs show every multiplied component, actual54coin total and46coin balance before explicit confirmation',async()=>{
- const f=fixture();let action=0,confirmation='';await forms(f,async function(){return ++action<=2?{selection:0}:{canceled:true};},async function(){assert.equal(this.controls[0].items.length,3);assert.match(this.controls[0].items[2],/54 coins/);return {formValues:[2]};},async function(){confirmation=this.bodyText!;return {selection:0};});assert.match(confirmation,/192 × Arrow/);assert.match(confirmation,/3 × Original shield/);assert.match(confirmation,/Total: 54 coins/);assert.match(confirmation,/Current balance: 100/);assert.match(confirmation,/Balance after purchase: 46/);assert.equal(f.calls.length,1);assert.deepEqual(f.calls[0].options,{copies:3,expectedRevision:1,expectedPrice:20,expectedTotal:54});
+test('three packs show every multiplied component, 60-coin total and 40-coin balance before explicit confirmation',async()=>{
+ const f=fixture();let action=0,confirmation='';await forms(f,async function(){return ++action<=2?{selection:0}:{canceled:true};},async function(){assert.equal(this.controls[0].items.length,3);assert.match(this.controls[0].items[2],/60 coins/);return {formValues:[2]};},async function(){confirmation=this.bodyText!;return {selection:0};});assert.match(confirmation,/192 × Arrow/);assert.match(confirmation,/3 × Original shield/);assert.match(confirmation,/Total: 60 coins/);assert.match(confirmation,/Current balance: 100/);assert.match(confirmation,/Balance after purchase: 40/);assert.equal(f.calls.length,1);assert.deepEqual(f.calls[0].options,{copies:3,expectedRevision:1,expectedPrice:20,expectedTotal:60});
 });
 test('the last copy goes directly to purchase confirmation and only charges after approval',async()=>{
  const f=fixture();
@@ -44,10 +44,10 @@ test('customer preview never exposes a purchase action, quantity entry or paymen
  const f=fixture();let action=0;await forms(f,async function(){action++;if(action===1)return {selection:0};if(action===2){assert.equal(this.buttons.length,1);assert.equal(this.buttons[0].text,'Back');return {selection:0};}return {canceled:true};},async()=>{throw Error('Preview cannot choose quantity');},async()=>{throw Error('Preview cannot pay');},true);assert.equal(f.calls.length,0);
 });
 test('component delivery yields between durable claims and announces success only after the original sale settles',async()=>{
- const f=fixture(),timeout=system.runTimeout;let claims=0,yields=0,actions=0;
+ const f=fixture(),timeout=system.runTimeout;let claims=0,yields=0,actions=0;const claimTicks:number[]=[];
  f.platform.engine.buyLot=()=>({ok:true,value:{opId:'pending_purchase',buyerAccountId:'buyer',priceCoins:20,count:65,deliveryPending:true,recoveryId:'recovery'}});
- f.platform.engine.claimRecoveryItem=()=>({ok:true,value:{count:++claims===1?64:1,moreRemaining:claims===1,blockedRemainder:false}});f.platform.engine.isSaleCompleted=()=>claims===2;
+ f.platform.engine.claimRecoveryItem=()=>{claimTicks.push(yields);return {ok:true,value:{count:++claims===1?64:1,moreRemaining:claims===1,blockedRemainder:false}};};f.platform.engine.isSaleCompleted=()=>claims===2;
  system.runTimeout=(callback:Function)=>{yields++;callback();return 1;};
  try{await forms(f,async()=>++actions<=2?{selection:0}:{canceled:true},async()=>({formValues:[0]}),async()=>({selection:0}));}finally{system.runTimeout=timeout;}
- assert.equal(claims,2);assert.equal(yields,1);assert.ok(f.player.messagesSent.some(message=>message.includes('Purchased 1 complete pack')));
+ assert.equal(claims,2);assert.deepEqual(claimTicks,[2,3]);assert.ok(f.player.messagesSent.some(message=>message.includes('Purchased 1 complete pack')));
 });

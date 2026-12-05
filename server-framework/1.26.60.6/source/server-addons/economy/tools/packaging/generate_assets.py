@@ -73,6 +73,20 @@ def generate_bank_card_16x16() -> bytes:
     return create_png(width, height, pixels)
 
 
+def generate_hunting_cache_16x16() -> bytes:
+    """Spruce prize chest with green straps and a brass arrow latch."""
+    sprite = (
+        "................", "................", "....########....", "..##hhggwwgg##..",
+        ".#hhwwggwwggww#.", ".#wwwwggwwggww#.", ".##############.", ".#hwwggoowggdd#.",
+        ".#hwwgooogggdd#.", ".#hwwggowwggdd#.", ".#wwwggwwwggdd#.", ".#dddggdddggdd#.",
+        ".##############.", "..##........##..", "................", "................",
+    )
+    palette = {".": (0, 0, 0, 0), "#": (42, 34, 30, 255), "w": (156, 100, 55, 255),
+               "h": (213, 155, 87, 255), "d": (102, 62, 43, 255),
+               "g": (65, 110, 65, 255), "o": (255, 211, 104, 255)}
+    return create_png(16, 16, [[palette[pixel] for pixel in row] for row in sprite])
+
+
 def generate_pack_icon_64x64(is_rp: bool = False) -> bytes:
     """Generate 64x64 pack icon with central bank vault motif."""
     width, height = 64, 64
@@ -145,6 +159,8 @@ def main():
     card_png = generate_bank_card_16x16()
     (items_dir / "bank_card.png").write_bytes(card_png)
     print(f"Generated {items_dir / 'bank_card.png'} ({len(card_png)} bytes)")
+
+    (items_dir / "hunting_cache.png").write_bytes(generate_hunting_cache_16x16())
 
     # Write pack icons
     bp_icon = generate_pack_icon_64x64(is_rp=False)

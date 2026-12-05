@@ -2,6 +2,10 @@
 
 # Protected shelf storefronts: buyer, seller and operator guide
 
+## Current candidate changes · December 1
+
+New weekly Wealth Crown results split a Treasury-backed share of eligible fees among winners and grant their frozen winning members a tax-free market week. Earlier saved Merchant Charters keep their capped rebate. New Wilderness Crown caches are collected as one item by a current winning team officer and placed in that team’s base by a current member. Each winning roster member adds 32 arrows, 32 cooked beef, 8 cobwebs, 2 golden apples, a shield and two ordinary three-minute potions (Swiftness and Fire Resistance). Existing loose-item cache awards retain their original terms. Crown Auction winners collect their specific auction lot at the gazebo. A seller can open a stall at the teller and choose its position. Packs have one price for all contents and new sales use base pricing. These changes are local pending native and device qualification. The dated sections below describe earlier releases and design decisions.
+
 Prepared 2026-10-28. This is a source-informed design proposal, not an installed feature or permission to remodel the current bank. Existing economy, ownership and custody records must be preserved.
 
 DECISION UPDATE2026-10-28: user accepts the offered defaults. Above-shelf owner labels,60second rotation, twenty-slot same-listing quantity discounts,20coin team-capped Merchant Charter,16cobweb cache replacement and ordinary3minute cache potions are now approved product decisions. This is still a design document, not installed-feature or deployment approval. The complete guide records the remaining numeric/operational parameters.
@@ -71,7 +75,7 @@ The commissioned bank currently blocks manual placement and breaking inside its 
 
 Bank protection already permits registered customer services while denying ordinary container access. Current stall interaction cancels the native container opening and schedules `handleStallInteraction`, which chooses the buyer or owner menu from authenticated account ownership. A shelf extension must use that same pattern.
 
-An ordinary buyer does NOT need OP status, bank-claim membership, a stall of their own, or an upstairs storage column. In the selected current bank runtime, they DO need an activated personal Bank Card, carried anywhere in inventory or offhand, plus enough available coins for a purchase. Activation and replacement are free at the teller. The card does not itself store money or grant building permissions.
+An ordinary buyer does NOT need OP status, bank-claim membership, a stall of their own, or an upstairs storage column. In the selected current bank runtime, they DO need an activated personal Server Card, carried anywhere in inventory or offhand, plus enough available coins for a purchase. Activation and replacement are free at the teller. The card does not itself store money or grant building permissions.
 
 A visitor can see samples without a card. Current direct stall-menu access requires the card; the proposed shelf route preserves that rule. Free cardless catalog browsing could be a later explicit UX change, not an assumed current feature.
 
@@ -97,7 +101,7 @@ Being allowed to interact means opening a service, not taking the block's invent
 
 ## 4. Buyer walkthrough
 
-1. Activate a Bank Card for free and carry it; deposit diamonds or otherwise obtain available coins.
+1. Activate a Server Card for free and carry it; deposit diamonds or otherwise obtain available coins.
 2. Walk through the public market. Shelf samples and seller labels help identify a shop's specialty.
 3. Tap its shelf OR barrel. Native hand/hotbar/container exchange is canceled. The same seller catalog opens.
 4. Inspect an active listing's real name, enchantments/durability or other supported metadata, quantity and WHOLE-LOT price. Samples do not prove exact stock or reserve it.
@@ -146,7 +150,7 @@ Acceptance for future implementation: test one/five/ten/twenty listings, packs b
 
 ## 5. Seller walkthrough
 
-1. Activate a card, then use Teller -> Bank Card Services to open a stall and allocate the appropriate storage column. Existing prices remain ten coins for five listings, another ten for ten, another twenty for twenty.
+1. Activate a card, then use Teller -> Server Card Services to open a stall and allocate the appropriate storage column. Existing prices remain ten coins for five listings, another ten for ten, another twenty for twenty.
 2. Carry goods to the stall and use List Item. Select the real stack, quantity and whole-lot price. The server moves the offered goods into registered upstairs custody; the barrel is not a chest to fill manually.
 3. Use the proposed Manage Display option to deposit up to three samples from your actual inventory. Deposit one item per sample by default; show the return/custody terms before confirmation.
 4. Set the shop name and sample choices. The sign says samples/showcase; customers see exact offers in the catalog. A sample is not automatically purchasable or a guarantee that an identical listing is active.
@@ -232,7 +236,7 @@ This is a walkthrough of the PROPOSED shelf extension with the current market ru
 
 **Alex, an ordinary non-OP seller:**
 
-1. Activates/carries an owned Bank Card, then pays the existing ten-coin opening fee at the teller for five listing slots. Their assigned column remains server-managed.
+1. Activates/carries an owned Server Card, then pays the existing ten-coin opening fee at the teller for five listing slots. Their assigned column remains server-managed.
 2. Names the stall `Alex's Trail Supplies`. Its shelf and barrel are linked to the same stall/account ID.
 3. Deposits one arrow, one cooked beef and one spare plain shield through Manage Display. These are genuine separate samples; a second shield is needed if one is also for sale. No direct hand-swapping.
 4. Lists actual goods through the owner menu:64arrows for20coins,16cooked beef for5coins,1plain shield for10coins. Three active listings occupy three of the five purchased listing slots. The goods move to the assigned registered market storage upstairs automatically.
@@ -240,7 +244,7 @@ This is a walkthrough of the PROPOSED shelf extension with the current market ru
 
 **Jordan, an ordinary non-OP buyer:**
 
-1. Carries an activated owned Bank Card and has50available coins. They need no stall, column, OP permission or bank-claim membership.
+1. Carries an activated owned Server Card and has50available coins. They need no stall, column, OP permission or bank-claim membership.
 2. Sees Alex's three samples and taps the shelf OR barrel. The native inventory/swap is canceled and Alex's buyer catalog opens.
 3. Selects `64 arrows —20coins`, inspects the real listing and confirms. This buys64arrows for20TOTAL, not20per arrow and not the one sample on the shelf.
 4. After valid native delivery/custody confirmation, Jordan has64new arrows and30available coins. Alex gains19pending sales coins;1coin of five-percent sales tax enters the existing fee-routing system. Pending earnings are Alex's money but need ordinary teller collection before spending. There is no extra shelf charge.

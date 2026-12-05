@@ -13,3 +13,7 @@ The world lists VCMC, Stalkers, and BedrockAdvancements consecutively in that or
 | Custom/modal form | Advancements routes this factory entry to `server_form.custom_form`. VCMC supplies the control, its voice host and its ordinary fallback. | VCMC supplies the custom-form definition. Stalkers ships no server-form file. |
 
 These conclusions come from the candidate's `ui/hud_screen.json` and `ui/server_form.json`. The native server can verify the ordered world lists and exact file contents. A Bedrock client renders the bindings.
+
+### December 1 disposable Economy prototype
+
+The staged Economy overlay targets the server-form factory. The test action and modal titles carry an invisible formatting marker. Their wrapper adds a green header around the native list or input panel. Unmarked forms continue through the original factory controls, including the Advancements tree and the VCMC voice screens. The spike stages successfully in a new directory and is disabled by default. The six-item shopping grid shown in the mockups is a proposed design. The prototype still needs actual Pocket and Classic comparison with the selected resource packs. [Prototype instructions](ui-spike/README.md)

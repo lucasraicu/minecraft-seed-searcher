@@ -11,13 +11,16 @@ export class ActionFormData extends Form{async show(){ui.seen.push(this);if(ui.a
 export class MessageFormData extends Form{async show(){ui.seen.push(this);if(ui.confirmHook)await ui.confirmHook();return ui.confirmations.shift()??{canceled:true};}}
 export const FormCancelationReason={UserBusy:'UserBusy',UserClosed:'UserClosed'};`);
 const menuStyle=uri(fs.readFileSync(new URL('../vendor/grave/scripts/menu-style.js',import.meta.url),'utf8').replace("'@minecraft/server-ui'",JSON.stringify(forms)));
+const inventoryHelper=uri(fs.readFileSync(new URL('../vendor/grave/scripts/menu-inventory.js',import.meta.url),'utf8'));
+const scheduler=uri('export const system={runTimeout:callback=>queueMicrotask(callback)}');
 const source=fs.readFileSync(new URL('../vendor/grave/scripts/grave-recovery-menu.js',import.meta.url),'utf8')
+ .replace("'@minecraft/server'",JSON.stringify(scheduler)).replace("'./menu-inventory.js'",JSON.stringify(inventoryHelper))
  .replace("'@minecraft/server-ui'",JSON.stringify(forms)).replace("'./grave-recovery.js'",JSON.stringify(recovery)).replace("'./menu-style.js'",JSON.stringify(menuStyle));
 const {openGraveRecovery}=await import(uri(source));
 function fixture(){
  ui.actions=[];ui.confirmations=[];ui.seen=[];ui.actionHook=ui.confirmHook=undefined;
  const contents=new Map([[0,{typeId:'minecraft:diamond',amount:3,isStackable:true,isStackableWith:other=>other.typeId==='minecraft:diamond'}]]),properties=new Map(),messages=[];
- const inventory={size:1,items:[],getItem(){return this.items[0];}};
+ const inventory={size:1,items:[],getItem(){return this.items[0];},setItem(slot,item){this.items[slot]=item;}};
  const container={size:1,getItem:slot=>{const value=contents.get(slot);return value?{...value}:undefined;},
   setItem:(slot,value)=>value?contents.set(slot,value):contents.delete(slot),
   transferItem(slot,to){if(!to.items.length){to.items.push(contents.get(slot));contents.delete(slot);}}};

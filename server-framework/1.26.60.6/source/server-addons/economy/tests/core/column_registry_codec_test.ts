@@ -1,10 +1,11 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readRegistryRecord,writeRegistryRecord,type RegistryRecordPort} from '../../src/core/column_registry_codec.js';
+import {MAX_HOLD_PAYLOAD_BYTES} from '../../src/core/financial_state.js';
 import {utf8ByteLength} from '../../src/core/storage.js';
 function fixture(){
  const values=new Map<string,unknown>();let dropHead=false;
- const port:RegistryRecordPort={get:key=>values.has(key)?JSON.parse(JSON.stringify(values.get(key))):undefined,set:(key,value)=>{if(dropHead&&key==='registry')return;const raw=JSON.stringify(value);assert.ok(utf8ByteLength(raw)<28000);values.set(key,JSON.parse(raw));},remove:key=>{values.delete(key);}};
+ const port:RegistryRecordPort={get:key=>values.has(key)?JSON.parse(JSON.stringify(values.get(key))):undefined,set:(key,value)=>{if(dropHead&&key==='registry')return;const raw=JSON.stringify(value);assert.ok(utf8ByteLength(JSON.stringify({version:1,data:value}))<=MAX_HOLD_PAYLOAD_BYTES);values.set(key,JSON.parse(raw));},remove:key=>{values.delete(key);}};
  return {values,port,drop:()=>{dropHead=true;},allow:()=>{dropHead=false;}};
 }
 test('a registry larger than a native string property round-trips exact Unicode, field order and all40columns through bounded pages',()=>{

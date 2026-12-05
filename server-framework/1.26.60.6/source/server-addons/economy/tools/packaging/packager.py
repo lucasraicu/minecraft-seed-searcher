@@ -346,6 +346,14 @@ def add_dir_to_zip(zf: zipfile.ZipFile, source_dir: Path, archive_prefix: str = 
                 # Generated, validated empty template is injected separately.
                 if posix_rel == "structures/bank.mcstructure":
                     continue
+                # Both callable namespaces have their own explicit paths. Omit a
+                # third flat export only when it contains exactly the same bytes.
+                if rel.parent == Path("structures"):
+                    namespaced = [p.parent / namespace / p.name for namespace in ("economy", "mystructure")]
+                    if all(alias.is_file() for alias in namespaced):
+                        data = p.read_bytes()
+                        if all(alias.read_bytes() == data for alias in namespaced):
+                            continue
             entries.append((posix_rel, p))
     entries.sort(key=lambda x: x[0])
     for posix_rel, p in entries:

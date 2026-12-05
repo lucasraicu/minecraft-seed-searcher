@@ -93,3 +93,28 @@ test('house style holds across Economy menus: plain titles, no unreadable colour
  }
  assert.deepEqual(problems,[]);
 });
+
+test('player copy uses Server Card and separates quantities from surrounding words',()=>{
+ const problems:string[]=[];
+ const glued=/\b(?:up to|for|until|needs|keep|and|last|every|all|at|saturday|enter|within|from|to)\d|\d(?:slots|seconds|minutes|hours|blocks|diamonds|characters|listing|members)\b/i;
+ for(const dir of ['src/core','src/gameplay','src/runtime']){
+  for(const file of readdirSync(dir).filter(file=>file.endsWith('.ts'))){
+   const lines=readFileSync(join(dir,file),'utf8').split('\n');
+   lines.forEach((line,i)=>{
+    if(/^\s*(?:\/\/|\*|\/\*)/.test(line))return;
+    for(const match of line.matchAll(/(['"`])((?:\\.|(?!\1).)*?)\1/g)){
+     if(/\bbank cards?\b/i.test(match[2])||glued.test(match[2].replace(/§[0-9a-fklmnor]/gi,'')))problems.push(file+':'+(i+1)+' '+match[2].slice(0,100));
+    }
+   });
+  }
+ }
+ for(const pack of ['economy_bp','economy_rp'])assert.match(readFileSync(pack+'/texts/en_US.lang','utf8'),/^item\.economy:bank_card\.name=Server Card$/m);
+ assert.deepEqual(problems,[]);
+});
+
+test('full long titles and both confirmation labels remain readable in the body',()=>{
+ const area='Northbank Trading and Delivery Office',action='Give Northbank Farm to LongPlayerName',cancel='Keep Northbank Farm and return to management';
+ const form=buildConfirm({area,screen:'Transfer',lines:['Review this transfer.'],confirmLabel:action,cancelLabel:cancel}) as any;
+ for(const value of [area+' · Transfer',action,cancel])assert.ok(form.bodyText.includes(value));
+ assert.ok((buildMenu({area,buttons:[]}).form as any).bodyText.includes(area));
+});

@@ -27,7 +27,7 @@ test('shared recall prevents concurrent buyers and stale guards stop financial e
  const f=fixture();try{
   await f.coordinator.refresh('s1');let allowed=true,actions=0;
   const first=f.coordinator.withStockReady('s1',()=>{if(!allowed)throw Error('Stale client');},()=>{actions++;});allowed=false;
-  await assert.rejects(f.coordinator.withStockReady('s1',()=>{},()=>{actions++;}),/Another shelf/);await assert.rejects(first,/Stale client/);assert.equal(actions,0);assert.equal(f.count(),4);assert.equal(f.escrow.stockLoans('s1').length,0);
+  await assert.rejects(f.coordinator.withStockReady('s1',()=>{},()=>{actions++;}),/shop is updating its display/);await assert.rejects(first,/Stale client/);assert.equal(actions,0);assert.equal(f.count(),4);assert.equal(f.escrow.stockLoans('s1').length,0);
  }finally{f.cleanup();}
 });
 test('rotation preserves every original, while tier5 has a fixed three-reference selection',async()=>{
@@ -73,10 +73,38 @@ test('restock refuses an in-flight native display before scheduling a recall, th
   f.service.recallListingStock=async id=>{recalls++;await recall(id);};
   const display=f.service.showListingStock('s1',['esc_lot0']);
   try{
-   await assert.rejects(f.coordinator.withStockReady('s1',()=>{},()=>{actions++;}),/Another shelf transaction/);
+   await assert.rejects(f.coordinator.withStockReady('s1',()=>{},()=>{actions++;}),/shop is updating its display/);
    assert.equal(recalls,0);assert.equal(actions,0);
   }finally{await display;}
   await f.coordinator.withStockReady('s1',()=>{},()=>{actions++;});
   assert.equal(recalls,1);assert.equal(actions,1);assert.equal(f.count(),1);
  }finally{f.cleanup();}
 });
+
+test('adding distinct stock leaves the displayed original in place while the sale guard remains closed',async()=>{
+ const f=fixture(2);try{
+  f.shop.lotIds.pop();await f.coordinator.refresh('s1');
+  const marker=f.shelfItems.getItem(0).getLore();
+  const recall=f.service.recallListingStock.bind(f.service);let recalls=0;
+  f.service.recallListingStock=async stall=>{recalls++;await recall(stall);};
+  await f.coordinator.withStockReady('s1',()=>{},()=>{
+   assert.equal(f.coordinator.ready('s1',true),true);assert.equal(f.coordinator.ready('s1'),false);
+   assert.deepEqual(f.shelfItems.getItem(0).getLore(),marker);f.shop.lotIds.push('lot1');
+  },true);
+  assert.equal(recalls,0);assert.deepEqual(f.shelfItems.getItem(0).getLore(),marker);
+  assert.equal(f.shelfItems.getItem(1).nameTag,'Original 1');assert.equal(f.count(),2);
+  assert.equal(f.surfaceWrites(),0);
+ }finally{f.cleanup();}
+});
+for(const mode of ['normal','move']){
+ test('restart after lost private stage '+mode+' reply returns each listing original exactly once',async()=>{
+  const f=fixture(2);try{
+   await f.service.showListingStock('s1',['esc_lot0']);
+   f.loseCloneReply(mode);
+   await assert.rejects(f.service.showListingStock('s1',['esc_lot0','esc_lot1']),/CLONE_REPLY_LOST/);
+   const cold=f.cold();await cold.recallListingStock('s1');await cold.recallListingStock('s1');
+   assert.equal(f.escrow.peek('esc_lot0').nameTag,'Original 0');assert.equal(f.escrow.peek('esc_lot1').nameTag,'Original 1');
+   assert.equal(f.count(),2);assert.equal(f.escrow.stockLoans('s1').length,0);assert.equal(f.surfaceWrites(),0);
+  }finally{f.cleanup();}
+ });
+}

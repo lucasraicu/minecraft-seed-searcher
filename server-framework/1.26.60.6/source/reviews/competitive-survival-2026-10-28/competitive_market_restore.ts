@@ -1,3 +1,4 @@
+import {verifyPlaceableCache} from './placeable_cache_service.js';
 import {world,system,GameMode,PlayerPermissionLevel,type Player} from '@minecraft/server';
 // @ts-ignore engine-only GameTest module, independently observed in the pinned image
 import * as gameTest from '@minecraft/server-gametest';
@@ -22,7 +23,7 @@ system.run(async()=>{
   // account with the same bidirectional binding checked by the production port.
   owner!.setDynamicProperty('bedrock_econ:account_id',accounts.seller);world.setDynamicProperty(`bedrock_econ:player_binding:${owner!.id}`,accounts.seller);world.setDynamicProperty(`bedrock_econ:account_binding:${accounts.seller}`,owner!.id);assert(platform.account(owner!)===accounts.seller,'Restored sample owner authentication failed');
   requestBankProtection(bank,false,BANK_LAYOUT);await wait(22);assert(bankProtectionReady(bank,BANK_LAYOUT),'Stopped market did not receive fresh native protection acknowledgements');platform.bank.setMaintenance(owner!,false);
-  verifyStoppedCatalogOriginals(platform,receipt);verifyStoppedCatalogRecovery(platform,receipt);verifyStoppedNativeCaches(platform,receipt);verifyStoppedStaffReserve(platform,receipt);await verifyStoppedNative193(platform,owner!,receipt);
+  verifyStoppedCatalogOriginals(platform,receipt);verifyStoppedCatalogRecovery(platform,receipt);verifyStoppedNativeCaches(platform,receipt);await verifyPlaceableCache(platform,receipt);verifyStoppedStaffReserve(platform,receipt);await verifyStoppedNative193(platform,owner!,receipt);
   assert(platform.engine.getDiagnostics().invariantHolds,'Stopped native market conservation failed');receipt.status='PASS';
  }catch(error){receipt.errors.push(String(error));receipt.errorStack=(error as Error)?.stack;}
  finally{try{(owner as any)?.disconnect();}catch{}console.warn('[ECONOMY_RECEIPT]'+JSON.stringify(receipt));}

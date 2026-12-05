@@ -1,3 +1,4 @@
+import type {CollectedSource} from './weekly_fees.js';
 import type { EconomyEngine } from './engine.js';
 import type { AccountRecord, StallRecord, LotRecord } from './types.js';
 import { checkedCoins, checkedCoinSum, jsonBytes, validateMonetaryState, validatePublicHold,
@@ -81,8 +82,8 @@ export class FinancialDraft {
     this.put(claimId,'PROTECTED_REFUND',coins,{kind:'ACCOUNT_PAYMENT',accountId},accountId);
     return {paidCoins:0,pendingCoins:coins,claimId};
   }
-  routeFee(coins:number,when=this.now,_source:'withdrawal'|'marketTax'|'ticket'|'other'='other'):void {
-    routeCollectedFee({monetary:this.monetary,publicHolds:this.holds},coins,when);
+  routeFee(coins:number,source:CollectedSource,when=this.now):void {
+    routeCollectedFee({monetary:this.monetary,publicHolds:this.holds},coins,when,source);
   }
   validate(reserveDiamonds:number):void {
     validateMonetaryState(this.monetary);

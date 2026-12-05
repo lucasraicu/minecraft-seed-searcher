@@ -20,7 +20,18 @@ export function shelfFixture(){
    setType(type:string){block.typeId=type;block.permutation=new BlockPermutation(type);block.container=undefined;if(type==='minecraft:air')shelves.delete(key);},getComponent:()=>block.container?{container:block.container}:undefined};blocks.set(key,block);
  }return blocks.get(key);};
  const counter={x:4,y:1,z:16},shelf={x:4,y:2,z:16},workspace={shelf:{x:18,y:24,z:21},input:{x:18,y:25,z:21}},top=at(workspace.input);shelves.set('4/2/16',shelfItems);at(counter).typeId='economy:market_stall';at(shelf).typeId='minecraft:birch_shelf';at(shelf).permutation=new BlockPermutation('minecraft:birch_shelf',{'minecraft:cardinal_direction':'east'});
- const dimension:any={id:'minecraft:overworld',getBlock:at,runCommand:(command:string)=>{const args=command.split(' '),source={x:+args[1],y:+args[2],z:+args[3]},target={x:+args[7],y:+args[8],z:+args[9]},from=shelves.get(`${source.x}/${source.y}/${source.z}`),to=shelves.get(`${target.x}/${target.y}/${target.z}`);assert.equal(args[0],'clone');assert.equal(args.at(-1),'move');assert.ok(from&&to);assert.equal(to.emptySlotsCount,to.size);for(let slot=0;slot<from.size;slot++)if(from.getItem(slot))from.moveItem(slot,slot,to);at(target).permutation=at(source).permutation;at(source).setType('minecraft:air');return {successCount:1};},getEntities:(query:any)=>entities.filter(entity=>entity.isValid&&(!query.maxDistance||Math.hypot(entity.location.x-query.location.x,entity.location.y-query.location.y,entity.location.z-query.location.z)<=query.maxDistance)),
+ let failClone:string|undefined;
+ const dimension:any={id:'minecraft:overworld',getBlock:at,runCommand:(command:string)=>{
+  const args=command.split(' '),source={x:+args[1],y:+args[2],z:+args[3]},target={x:+args[7],y:+args[8],z:+args[9]};
+  const mode=args.at(-1),from=shelves.get(`${source.x}/${source.y}/${source.z}`);
+  assert.equal(args[0],'clone');assert.ok(mode==='move'||mode==='normal');assert.ok(from);
+  at(target).setPermutation(at(source).permutation);
+  const to=shelves.get(`${target.x}/${target.y}/${target.z}`);
+  for(let slot=0;slot<from.size;slot++){to.setItem(slot,from.getItem(slot)?.clone());if(mode==='move')from.setItem(slot,undefined);}
+  if(mode==='move')at(source).setType('minecraft:air');
+  if(mode===failClone){failClone=undefined;throw Error('CLONE_REPLY_LOST');}
+  return {successCount:1};
+ },getEntities:(query:any)=>entities.filter(entity=>entity.isValid&&(!query.maxDistance||Math.hypot(entity.location.x-query.location.x,entity.location.y-query.location.y,entity.location.z-query.location.z)<=query.maxDistance)),
   spawnEntity:(type:string,location:any)=>{const dp=new Map(),tags=new Set(),entity:any={id:`cart_${++created}`,typeId:type,isValid:true,location,dimension,container:native(9),getComponent:()=>({container:entity.container}),
    getDynamicProperty:(key:string)=>dp.get(key),setDynamicProperty:(key:string,value:any)=>dp.set(key,value),addTag:(tag:string)=>tags.add(tag),teleport:(point:any)=>{entity.location={...point};},clearVelocity:()=>{},remove:()=>{entity.isValid=false;if(throwRemove){throwRemove=false;throw Error('NATIVE_REMOVE_REPLY_LOST');}}};entities.push(entity);return entity;}};
  const player:any={id:'owner',isValid:true,dimension,location:{x:5,y:1,z:16},getComponent:()=>({container:inventory})};world.getDimension=()=>dimension;world.getAllPlayers=()=>[player];(world as any).getEntity=(id:string)=>entities.find(e=>e.id===id&&e.isValid);
@@ -42,7 +53,7 @@ export function shelfFixture(){
  for(const method of ['reserve','deposit','withdraw','peek','has','isStallEmpty','hasFreeSlot','cloneItem'] as const)escrow[method]=(...args:any[])=>(registered[method] as Function).apply(registered,args);
  const context:any={bankId:'bank',bank:{dimension:dimension.id},owner:'a',active:true,tier:10,stallId:'s1',binding:{revision:1,slotId:'slot_1'},slot:{counter,shelf,approach:{x:5,y:1,z:16},facing:'east'},workspace};
  const create=()=>new NativeShelfDisplays(store,escrow,()=>context,()=>qualified,p=>p.id==='owner'?'a':'other');let service=create();
- return {service,player,inventory,shelfItems,store,escrow,entities,top,physical,context,containers,native,prepareDelivery:(key:string,target:any,evidence:any,guard:()=>void)=>registered.prepareNativeTransfer(key,target,evidence,guard),surfaceWrites:()=>surfaceWrites,advance:()=>{clock+=60001;},loseMoveReply:()=>{throwMove=true;},loseRemoveReply:()=>{throwRemove=true;},qualify:(value:boolean)=>{qualified=value;},
+ return {loseCloneReply:(mode:string)=>{failClone=mode;},service,player,inventory,shelfItems,store,escrow,entities,top,physical,context,containers,native,prepareDelivery:(key:string,target:any,evidence:any,guard:()=>void)=>registered.prepareNativeTransfer(key,target,evidence,guard),surfaceWrites:()=>surfaceWrites,advance:()=>{clock+=60001;},loseMoveReply:()=>{throwMove=true;},loseRemoveReply:()=>{throwRemove=true;},qualify:(value:boolean)=>{qualified=value;},
   cold:()=>{registered=stock();service=create();return service;},count:()=>containers.reduce((total,container)=>total+Array.from({length:container.size},(_,slot)=>container.getItem(slot)?.amount??0).reduce((a,b)=>a+b,0),0),
   cleanup:()=>{Date.now=originals.now;system.runTimeout=originals.timeout;(world as any).getEntity=originals.entity;world.getDimension=originals.dimension;world.getAllPlayers=originals.players;}};
 }

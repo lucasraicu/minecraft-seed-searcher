@@ -47,7 +47,7 @@ export class ItemStack {
   constructor(typeId, amount = 1) {
     this.typeId = typeId;
     this.amount = amount;
-    this.maxAmount = ['minecraft:wooden_shovel','minecraft:enchanted_book','minecraft:diamond_sword','minecraft:shield','minecraft:potion','economy:bounty_compass','economy:bank_card'].includes(typeId) ? 1 : 64;
+    this.maxAmount = ['minecraft:wooden_shovel','minecraft:enchanted_book','minecraft:diamond_sword','minecraft:shield','minecraft:potion','economy:bounty_compass','economy:bank_card','economy:hunting_cache'].includes(typeId) ? 1 : 64;
     this.nameTag = undefined;
     this._lore = [];
     this._dp = new Map();

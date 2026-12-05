@@ -2,6 +2,10 @@
 
 # Competitive survival: complete player and operator guide
 
+## Current candidate changes · December 1
+
+New weekly Wealth Crown results split a Treasury-backed share of eligible fees among winners and grant their frozen winning members a tax-free market week. Earlier saved Merchant Charters keep their capped rebate. New Wilderness Crown caches are collected as one item by a current winning team officer and placed in that team’s base by a current member. Each winning roster member adds 32 arrows, 32 cooked beef, 8 cobwebs, 2 golden apples, a shield and two ordinary three-minute potions (Swiftness and Fire Resistance). Existing loose-item cache awards retain their original terms. Crown Auction winners collect their specific auction lot at the gazebo. A seller can open a stall at the teller and choose its position. Packs have one price for all contents and new sales use base pricing. These changes are local pending native and device qualification. The dated sections below describe earlier releases and design decisions.
+
 Consolidated 2026-10-28. This brings together the teams, wilderness, arena, economy, evening events, weekly prizes, hunting cache and player-stall discussions.
 
 **Status:** implementation approved on 2026-10-28; features remain unavailable until source/native/client acceptance. This version-local guide incorporates the confirmed decisions in [the approved implementation plan](../../reviews/competitive-survival-2026-10-28/PLAN.md). On October 28, 2026, the user confirmed: “This all sounds good. I agree with ur defaults.” This accepts the defaults in the preceding decision list, including the Wealth Charter, completed cache, individual recognition, roster safeguards, safety rules and stall options. Existing contracts, goods, balances and recovery obligations must survive implementation. Section 19 identifies parameters for which no exact default was offered; approval does not invent those values. Runtime implementation, native qualification and deployment retain their applicable project gates.
@@ -202,7 +206,7 @@ Locked features remain visible. Selecting one explains the benefit, required tie
 
 ## 13. Owner menus, display samples and rotation
 
-An owner taps their shelf or counter to open management. Another player gets the buyer catalog. Existing Bank Card access rules continue; team membership grants no shop-management rights. The owner menu includes listings/repricing/delisting, new item listing, restocking, shop name, capacity upgrades and closure/returns. Add Manage Display, read-only customer preview and the appropriate locked/unlocked feature entries.
+An owner taps their shelf or counter to open management. Another player gets the buyer catalog. Existing Server Card access rules continue; team membership grants no shop-management rights. The owner menu includes listings/repricing/delisting, new item listing, restocking, shop name, capacity upgrades and closure/returns. Add Manage Display, read-only customer preview and the appropriate locked/unlocked feature entries.
 
 Through Manage Display, choose left/center/right samples from **real inventory items** and confirm their deposit. Samples remain owned and returnable, separate from goods for sale. Replacing a sample returns the original through supported recovery. Owners do not directly swap protected shelf contents. A rare item with no spare can be sold via its menu preview without creating a duplicate for decoration.
 
@@ -273,7 +277,7 @@ Keep owner controls out of buyer screens. No crowded display of twenty expanded 
 
 ## 17. Ordinary-player access and a complete purchase example
 
-Buyers and owners do not need OP or bank-claim membership. Under current access rules, each carries their own activated Bank Card in inventory/offhand; activation/replacement is free at the teller. A buyer needs sufficient available coins but no stall/storage column. Anyone can see physical samples; cardless menu browsing is not an assumed feature.
+Buyers and owners do not need OP or bank-claim membership. Under current access rules, each carries their own activated Server Card in inventory/offhand; activation/replacement is free at the teller. A buyer needs sufficient available coins but no stall/storage column. Anyone can see physical samples; cardless menu browsing is not an assumed feature.
 
 Alex pays 10 coins to open a five-listing stall, names it, deposits one display arrow and lists 64 sale arrows for an illustrative 20 coins. Alex deposits 128 reserve arrows through Restock. Total supplied arrows: **193** = one sample + 64 listed + 128 reserve.
 

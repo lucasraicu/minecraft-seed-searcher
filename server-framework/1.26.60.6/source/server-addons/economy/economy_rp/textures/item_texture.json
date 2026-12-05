@@ -13,6 +13,9 @@
     },
     "economy_admin_tool": {
       "textures": "textures/items/compass_item"
+    },
+    "economy_hunting_cache": {
+      "textures": "textures/items/hunting_cache"
     }
   }
 }
