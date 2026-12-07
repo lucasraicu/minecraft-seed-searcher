@@ -198,7 +198,6 @@ export const world = {
     gameRuleChange: new EventSignal(),
     playerSpawn: new EventSignal(),
     playerInventoryItemChange: new EventSignal(),
-    playerInventoryItemChange: new EventSignal(),
   },
   sendMessage: (msg: string) => {},
   getAllPlayers: () => [] as any[],

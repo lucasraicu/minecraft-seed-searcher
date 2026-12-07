@@ -19,9 +19,12 @@ import {
   handleFinancialCommand,
   getInstalledForTesting,
   deliverBountyCompass,
+  resetBountyTrackingForTesting,
   type ArenaAdmissionPort,
 } from '../../src/gameplay/financial_gameplay.js';
 import { hasPlayerBountyCompass } from '../../src/runtime/tracker_compass.js';
+import { activeHudDirection, resetHudDirectionsForTests } from '../../src/gameplay/wealth_hud.js';
+import { readTrackingSelection, writeTrackingSelection } from '../../src/gameplay/bounty_tracking.js';
 import { BANK_CARD_OWNER_PROPERTY } from '../../src/gameplay/bank_access.js';
 import { ROYAL_FREE_HOLD } from '../../src/core/financial_gateway.js';
 import { canRetryDelivery } from '../../src/core/hunt_issuance.js';
@@ -458,30 +461,34 @@ describe('Hunt Issuance & Delivery Gateway Integration', () => {
     assert.equal(calls,2);assert.equal(SessionManager.isBusy(f.hunterPlayer as any),false);
   });
 
-  it('installed tracker requires the delivered owner, episode and license, with no vanilla fallback',()=>{
+  it('installed tracker follows the Track selection and the accepted hunt, never a held item',()=>{
     let tick:(()=>void)|undefined;
     system.runInterval=(callback:any)=>{tick=callback;return 1;};
+    resetHudDirectionsForTests();
     const f=fixture();
     for(const player of [f.hunterPlayer,f.outlawPlayer]){
       const properties=new Map<string,unknown>();
       (player as any).getDynamicProperty=(key:string)=>properties.get(key);
-      (player as any).setDynamicProperty=(key:string,value:unknown)=>{properties.set(key,value);};
+      (player as any).setDynamicProperty=(key:string,value:unknown)=>{value===undefined?properties.delete(key):properties.set(key,value);};
       (player as any).getEffect=()=>undefined;
     }
+    (f.hunterPlayer as any).getRotation=()=>({x:0,y:0});
     f.installed.combat.postBounty(f.hunterAccount,f.outlawAccount,20,1,T);
-    const receipt=f.installed.combat.acceptHunt(f.hunterAccount,f.outlawAccount,1,T);
-    assert.equal(deliverBountyCompass(f.installed,f.hunterPlayer as any,f.hunterAccount,f.outlawAccount,'Outlaw',1,receipt.licenseId,false).delivered,true);
-    const item:any=f.hunterPlayer.inventoryItems[1];assert.ok(item);
-    (f.hunterPlayer as any).selectedSlotIndex=1;
-    const hud:string[]=[];
-    (f.hunterPlayer as any).onScreenDisplay={setActionBar:(text:string)=>hud.push(text)};
+    f.installed.combat.acceptHunt(f.hunterAccount,f.outlawAccount,1,T);
     let hp=3,absorption=false,privateParticles=0,publicParticles=0;
     const components=f.outlawPlayer.getComponent.bind(f.outlawPlayer);
     f.outlawPlayer.getComponent=((id:string)=>id==='minecraft:health'?{currentValue:hp}:components(id)) as any;
     (f.outlawPlayer as any).getEffect=(id:string)=>id==='absorption'&&absorption?{amplifier:0,duration:200}:undefined;
     (f.hunterPlayer as any).spawnParticle=()=>{privateParticles++;};
     (f.hunterPlayer.dimension as any).spawnParticle=()=>{publicParticles++;};
-    assert.ok(tick);tick();assert.equal(hud.length,1);
+    assert.ok(tick);
+    tick();
+    assert.equal(activeHudDirection(f.hunterPlayer.id),undefined,'an accepted hunt shows nothing until Track is chosen');
+    assert.equal(privateParticles,0,'no tracking work without a selected hunt');
+    // As the Track button does: write the selection and drop the per-session cache.
+    writeTrackingSelection(f.hunterPlayer as any,{target:f.outlawAccount,episode:1});resetBountyTrackingForTesting();
+    tick();
+    assert.match(activeHudDirection(f.hunterPlayer.id)!,/^§6Hunt §f.  §7~\d+ blocks · 0s old$/);
     assert.equal(privateParticles,1);assert.equal(publicParticles,0);
     for(const value of [8,NaN,0]){hp=value;tick();assert.equal(privateParticles,1);}
     hp=3;absorption=true;tick();assert.equal(privateParticles,1);
@@ -489,118 +496,178 @@ describe('Hunt Issuance & Delivery Gateway Integration', () => {
     f.installed.classify=()=> 'ARENA';tick();assert.equal(privateParticles,1);
     f.installed.classify=()=> 'WILDERNESS';
     delete (f.hunterPlayer as any).spawnParticle;tick();assert.equal(publicParticles,0);
-    for(const [key,value] of [['economy:hunter','foreign'],['economy:episode',2],['economy:license_id','stale']] as const){
-      const previous=item.getDynamicProperty(key);ItemStack.prototype.setDynamicProperty.call(item,key,value);
-      hud.length=0;tick();assert.equal(hud.length,0,key);
-      ItemStack.prototype.setDynamicProperty.call(item,key,previous);
+    // A selection for a different episode is not authorized: tracking stops and its row clears.
+    resetFinancialGameplayForTesting();
+    const g=fixture();
+    for(const player of [g.hunterPlayer]){
+      const properties=new Map<string,unknown>();
+      (player as any).getDynamicProperty=(key:string)=>properties.get(key);
+      (player as any).setDynamicProperty=(key:string,value:unknown)=>{value===undefined?properties.delete(key):properties.set(key,value);};
     }
-    f.hunterPlayer.inventoryItems[1]=new ItemStack('minecraft:compass',1) as any;
-    hud.length=0;tick();assert.equal(hud.length,0);
+    g.installed.combat.postBounty(g.hunterAccount,g.outlawAccount,20,1,T);
+    g.installed.combat.acceptHunt(g.hunterAccount,g.outlawAccount,1,T);
+    writeTrackingSelection(g.hunterPlayer as any,{target:g.outlawAccount,episode:2});
+    tick();
+    assert.equal(readTrackingSelection(g.hunterPlayer as any),undefined);
+    assert.equal(activeHudDirection(g.hunterPlayer.id),undefined);
+    assert.ok(g.hunterPlayer.messagesSent.some(m=>m.includes('Tracking ended')));
   });
 
-  it('preflight capacity check rejects before debit when hunter inventory is full', async () => {
-    // Inventory with 0 empty slots (all 36 slots full)
+  it('Rampage login and reconnect grant the free tracking entitlement with full or empty inventory', () => {
+    for (const slots of [1, 36]) {
+      resetFinancialGameplayForTesting();
+      const f = fixture(slots);
+      f.installed.combat.postBounty(f.hunterAccount, f.outlawAccount, 20, 1, T);
+      f.installed.gateway.transact({ issuer: 'seed_streak', sequence: 1, body: {}, now: T }, draft => {
+        draft.state(`combat:profile:${f.outlawAccount}`, {
+          streak: {
+            accountId: f.outlawAccount,
+            displayName: 'Outlaw',
+            currentStreak: 5,
+            killStreakBest: 5,
+            slayerKillsTotal: 5,
+            totalAscensions: 0,
+            activePerks: [],
+          },
+          elo: 1000,
+          arenaWins: 0,
+          arenaLosses: 0,
+          arenaDraws: 0,
+        });
+        return { ok: true };
+      });
+      const spawn = world.afterEvents.playerSpawn.listeners.at(-1)!;
+      const coins = f.engine.getAccount(f.hunterAccount)!.coins;
+      for (let join = 0; join < 2; join++) {
+        spawn({player: f.hunterPlayer, initialSpawn: true});
+        assert.equal(f.installed.combat.isAcceptedHunter(f.hunterAccount, f.outlawAccount, T, 1), true);
+        assert.equal(f.installed.combat.getIssuance(f.hunterAccount, f.outlawAccount, 1)?.status, 'READY');
+        assert.equal(f.engine.getAccount(f.hunterAccount)!.coins, coins);
+        assert.ok(!f.hunterPlayer.inventoryItems.some(item => item?.typeId === 'economy:bounty_compass'));
+      }
+    }
+  });
+
+  it('upgrade: a held compass from a valid acceptance is retired while acceptance, payment and issuance stay as saved', () => {
+    let tick:(()=>void)|undefined;
+    system.runInterval=(callback:any)=>{tick=callback;return 1;};
+    const f=fixture(30);
+    f.installed.combat.postBounty(f.hunterAccount,f.outlawAccount,20,1,T);
+    const receipt=f.installed.combat.acceptHunt(f.hunterAccount,f.outlawAccount,1,T);
+    assert.equal(deliverBountyCompass(f.installed,f.hunterPlayer as any,f.hunterAccount,f.outlawAccount,'Outlaw',1,receipt.licenseId,false).delivered,true);
+    const coins=f.engine.getAccount(f.hunterAccount)!.coins,saved=JSON.stringify(f.installed.combat.getIssuance(f.hunterAccount,f.outlawAccount,1));
+    assert.equal(hasPlayerBountyCompass(f.hunterPlayer as any,f.outlawAccount,f.hunterAccount,1),true);
+    assert.ok(tick);tick();
+    assert.equal(hasPlayerBountyCompass(f.hunterPlayer as any,f.outlawAccount,f.hunterAccount,1),false,'retired');
+    assert.ok(!(f.hunterPlayer as any).inventoryItems.some((item:any)=>item?.typeId==='economy:bounty_compass'));
+    assert.equal(f.installed.combat.isAcceptedHunter(f.hunterAccount,f.outlawAccount,T,1),true,'entitlement honored');
+    assert.equal(JSON.stringify(f.installed.combat.getIssuance(f.hunterAccount,f.outlawAccount,1)),saved);
+    assert.equal(f.engine.getAccount(f.hunterAccount)!.coins,coins);
+    tick();assert.equal(f.engine.getAccount(f.hunterAccount)!.coins,coins,'retry-safe');
+  });
+
+  it('a full inventory no longer blocks acceptance because no item is issued', async () => {
     const f = fixture(1); // slot 0 is bank card, slots 1-35 are dirt -> 0 empty slots
-
-    // Post a bounty on outlaw
     f.installed.combat.postBounty(f.hunterAccount, f.outlawAccount, 20, 1, T);
-
     const initialCoins = f.engine.getAccount(f.hunterAccount)!.coins;
-
     let formStep = 0;
     ActionFormData.prototype.show = async function () {
       formStep++;
-      if (formStep === 1) {
-        // Bounty board menu -> Browse targets (primary, first)
-        assert.equal(this.buttons[0].text.split('\n')[0],"Browse targets");
-        return { canceled: false, selection: 0 };
-      }
-      if (formStep === 2) {
-        // Targets list -> the outlaw
-        assert.equal(this.titleText,"Bounties · Targets");
-        return { canceled: false, selection: 0 };
-      }
-      if (formStep === 3) {
-        // Confirmation menu -> accept hunt (button index 0)
-        return { canceled: false, selection: 0 };
-      }
+      if (formStep === 1) { assert.equal(this.buttons[0].text.split('\n')[0],"Browse targets"); return { canceled: false, selection: 0 }; }
+      if (formStep === 2) { assert.equal(this.titleText,"Bounties · Targets"); return { canceled: false, selection: 0 }; }
+      if (formStep === 3) { assert.match(this.buttons[0].text,/^Accept hunt \(2 coins\)\n§7Starts tracking automatically/); return { canceled: false, selection: 0 }; }
       return { canceled: true };
     };
-
-    const handled = await handleFinancialCommand(f.hunterPlayer as any, '!bounty');
-    assert.equal(handled, true);
-    console.log('TEST 2 MESSAGES:', f.hunterPlayer.messagesSent);
-
-    // Coins NOT debited, no hunt license created
-    assert.equal(f.engine.getAccount(f.hunterAccount)!.coins, initialCoins);
-    assert.equal(f.installed.combat.isAcceptedHunter(f.hunterAccount, f.outlawAccount, T), false);
-    assert.ok(f.hunterPlayer.messagesSent.some(m => m.includes('Inventory is full')));
+    assert.equal(await handleFinancialCommand(f.hunterPlayer as any, '!bounty'), true);
+    assert.equal(formStep, 3, 'acceptance exits the menu so the tracker is visible');
+    assert.equal(f.engine.getAccount(f.hunterAccount)!.coins, initialCoins - 2, JSON.stringify(f.hunterPlayer.messagesSent));
+    assert.equal(f.installed.combat.isAcceptedHunter(f.hunterAccount, f.outlawAccount, T), true);
+    assert.equal(hasPlayerBountyCompass(f.hunterPlayer as any, f.outlawAccount), false);
+    assert.ok(!f.hunterPlayer.messagesSent.some(m => m.includes('Inventory is full')));
   });
 
-  it('successful paid acceptance debits 2 coins, witnesses delivery and records DELIVERED', async () => {
-    const f = fixture(30); // plenty of empty slots
+  it('successful paid acceptance debits 2 coins once and records the license without delivering a compass', async () => {
+    const f = fixture(30);
     f.installed.combat.postBounty(f.hunterAccount, f.outlawAccount, 20, 1, T);
-
     const initialCoins = f.engine.getAccount(f.hunterAccount)!.coins;
-
     let formStep = 0;
     ActionFormData.prototype.show = async function () {
       formStep++;
       if (formStep <= 3) return { canceled: false, selection: 0 }; // Browse targets → outlaw → accept
       return { canceled: true };
     };
-
-    const handled = await handleFinancialCommand(f.hunterPlayer as any, '!bounty');
-    assert.equal(handled, true);
-    console.log('TEST 2 MESSAGES:', f.hunterPlayer.messagesSent);
-
-    // 2 coins debited
-    assert.equal(
-      f.engine.getAccount(f.hunterAccount)!.coins,
-      initialCoins - 2,
-      'Messages: ' + JSON.stringify(f.hunterPlayer.messagesSent)
-    );
+    assert.equal(await handleFinancialCommand(f.hunterPlayer as any, '!bounty'), true);
+    assert.equal(f.engine.getAccount(f.hunterAccount)!.coins, initialCoins - 2, 'Messages: ' + JSON.stringify(f.hunterPlayer.messagesSent));
     assert.equal(f.installed.combat.isAcceptedHunter(f.hunterAccount, f.outlawAccount, T), true);
-
-    // Verify delivery witnessed in issuance record
     const issuance = f.installed.combat.getIssuance(f.hunterAccount, f.outlawAccount, 1);
     assert.ok(issuance);
-    assert.equal(issuance.status, 'DELIVERED');
+    assert.equal(issuance.status, 'READY');
     assert.equal(issuance.kind, 'PAID');
     assert.equal(issuance.cost, 2);
-    assert.ok(issuance.witness);
-    assert.equal(issuance.witness.typeId, 'economy:bounty_compass');
-    assert.equal(issuance.witness.target, f.outlawAccount);
-
-    // Verify physical item in player inventory
-    assert.equal(hasPlayerBountyCompass(f.hunterPlayer as any, f.outlawAccount, f.hunterAccount, 1), true);
+    assert.equal(hasPlayerBountyCompass(f.hunterPlayer as any, f.outlawAccount, f.hunterAccount, 1), false);
+    assert.ok(f.hunterPlayer.messagesSent.some(m => m.startsWith('§aNow tracking ')));
   });
 
-  it('duplicate menu click idempotency detects existing compass and does not double charge', async () => {
+  it('acceptance starts tracking, Stop clears it, and resuming does not charge again', async () => {
     const f = fixture(30);
+    const properties=new Map<string,unknown>();
+    (f.hunterPlayer as any).getDynamicProperty=(key:string)=>properties.get(key);
+    (f.hunterPlayer as any).setDynamicProperty=(key:string,value:unknown)=>{value===undefined?properties.delete(key):properties.set(key,value);};
     f.installed.combat.postBounty(f.hunterAccount, f.outlawAccount, 20, 1, T);
-
+    const labels:string[]=[];
     let formStep = 0;
     ActionFormData.prototype.show = async function () {
       formStep++;
-      return { canceled: false, selection: 0 }; // Browse targets → outlaw → accept
+      if (formStep === 3) labels.push(this.buttons[0].text.split('\n')[0]);
+      if (formStep <= 3) return { canceled: false, selection: 0 };
+      return { canceled: true };
     };
-
-    // First acceptance
-    await handleFinancialCommand(f.hunterPlayer as any, '!bounty');
+    const open = async () => { formStep = 0; await handleFinancialCommand(f.hunterPlayer as any, '!bounty'); };
+    await open();
     const coinsAfterFirst = f.engine.getAccount(f.hunterAccount)!.coins;
-
-    // Second click on the same hunt
-    formStep = 0;
-    await handleFinancialCommand(f.hunterPlayer as any, '!bounty');
-
-    // Coins unchanged, duplicate compass suppressed
-    assert.equal(f.engine.getAccount(f.hunterAccount)!.coins, coinsAfterFirst);
-    assert.ok(
-      f.hunterPlayer.messagesSent.some(m => m.includes('already have an active tracking compass')),
-      'Messages in test 3: ' + JSON.stringify(f.hunterPlayer.messagesSent)
-    );
+    await open();
+    await open();
+    await open();
+    assert.deepEqual(labels, ['Accept hunt (2 coins)', 'Stop tracking', 'Resume tracking', 'Stop tracking']);
+    assert.equal(f.engine.getAccount(f.hunterAccount)!.coins, coinsAfterFirst, 'no second charge');
+    const confirmations = f.hunterPlayer.messagesSent.filter(m => m === '§aNow tracking Outlaw.' || /^§aNow tracking /.test(m));
+    assert.equal(confirmations.length, 2, 'once per activation: accept and resume');
+    assert.equal(readTrackingSelection(f.hunterPlayer as any), undefined);
+    assert.ok(f.hunterPlayer.messagesSent.some(m => m.includes('Stopped tracking')));
+    assert.ok(!f.hunterPlayer.messagesSent.some(m => /tracking compass/.test(m)));
   });
+
+  for (const grantWhileOpen of [false, true]) {
+    it(grantWhileOpen ? 'a free entitlement granted while accepting still starts tracking' : 'Start free hunt tracks an already granted Rampage entitlement in one tap', async () => {
+      const f = fixture(30);
+      f.installed.combat.postBounty(f.hunterAccount, f.outlawAccount, 20, 1, T);
+      const bounty = f.installed.combat.bounties().find(b => b.target === f.outlawAccount)!;
+      const profile = f.installed.combat.profile(f.outlawAccount);
+      f.installed.gateway.transact({issuer: 'seed_streak', sequence: 1, body: {}, now: T}, draft => {
+        draft.state(`combat:profile:${f.outlawAccount}`, {...profile, streak: {...profile.streak, currentStreak: 5}});
+        return {ok: true};
+      });
+      const grant = () => f.installed.combat.acceptHunt(f.hunterAccount, f.outlawAccount, 1, T, true);
+      if (!grantWhileOpen) grant();
+      const coins = f.engine.getAccount(f.hunterAccount)!.coins;
+      let step = 0;
+      ActionFormData.prototype.show = async function () {
+        step++;
+        if (step === 3) {
+          const expected = grantWhileOpen ? 'Accept hunt (2 coins)' : 'Start free hunt';
+          assert.equal(this.buttons[0].text.split('\n')[0], expected);
+          if (grantWhileOpen) grant();
+        }
+        assert.ok(step <= 3);
+        return {canceled: false, selection: 0};
+      };
+      await handleFinancialCommand(f.hunterPlayer as any, '!bounty');
+      assert.equal(step, 3);
+      assert.deepEqual(readTrackingSelection(f.hunterPlayer as any), {target: f.outlawAccount, episode: bounty.episode});
+      assert.equal(f.engine.getAccount(f.hunterAccount)!.coins, coins);
+      assert.equal(f.hunterPlayer.messagesSent.filter(m => m.startsWith('§aNow tracking ')).length, 1);
+    });
+  }
 
   it('fault injection: addItem exception records AMBIGUOUS_BLOCKED and blocks retry', async () => {
     const f = fixture(30);

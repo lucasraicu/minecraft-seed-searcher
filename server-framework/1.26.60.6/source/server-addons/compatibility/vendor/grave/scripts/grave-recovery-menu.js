@@ -118,7 +118,7 @@ export async function openGraveRecovery(player, block, graves, hooks) {
                 } else {
                     player.sendMessage(`§aRecovered ${transferred} item${transferred === 1 ? '' : 's'}. Gravestone is now empty.`);
                 }
-            });
+            }, 'central_town/grave_inventory_refresh');
         } else return;
         const remaining=valid();
         if (remaining.every(value => value.contents.length === 0)) hooks.removeEmpty();

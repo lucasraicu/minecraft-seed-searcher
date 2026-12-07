@@ -4,7 +4,7 @@ import {installCachePlacement} from './cache-placement.js';
 import {installDepartureSafety} from './departure-safety.js';
 import { world, system } from "@minecraft/server";
 import { MENU_ITEMS, SCRIPT_EVENT_ID } from "./config.js";
-import { loadAllData, saveAllData, getPlayerData } from "./database.js";
+import { loadAllData, saveAllDataIfChanged, getPlayerData } from "./database.js";
 import { initializeProtection } from "./protection-manager.js";
 import { showMainMenu } from "./ui-main.js";
 
@@ -15,11 +15,12 @@ system.run(() => { loadAllData(); installTeamBases(); installMilestoneBridge(); 
 installMapBaseDirectory();
 initializeProtection();
 
-system.runInterval(saveAllData, 20 * 60);
+// Periodic and departure saves skip only a snapshot identical to the last one written this session.
+system.runInterval(saveAllDataIfChanged, 20 * 60);
 
 world.afterEvents.playerJoin.subscribe(ev => getPlayerData(ev.playerName));
 
-world.afterEvents.playerLeave.subscribe(ev => saveAllData());
+world.afterEvents.playerLeave.subscribe(ev => saveAllDataIfChanged());
 
 world.afterEvents.itemUse.subscribe(ev => {
     if (MENU_ITEMS.has(ev.itemStack?.typeId)) {

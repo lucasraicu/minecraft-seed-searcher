@@ -1,6 +1,8 @@
 import {system,world,type Player} from '@minecraft/server';
 
-export const SURVEYOR_NAME = 'TownMapSurveyor';
+import {MAP_SURVEYOR_NAME} from '../core/server_actor_names.js';
+
+export const SURVEYOR_NAME = MAP_SURVEYOR_NAME;
 
 function marker(player: Player): string {
   return 'economy:map_surveyor:' + player.id;

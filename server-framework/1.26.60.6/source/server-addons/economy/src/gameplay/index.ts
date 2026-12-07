@@ -40,7 +40,7 @@ import {
 } from "./chat_and_commands.js";
 import { setAdminMilestonesCompanion } from "./admin_recovery_tools.js";
 import { installVendorMilestoneBridges } from "./vendor_milestone_bridges.js";
-import { ALLOWED_MILESTONE_IDS,ServerMilestonesCompanion } from "./advancements.js";
+import { CURRENT_MILESTONE_IDS,ServerMilestonesCompanion } from "./advancements.js";
 import { installCombatAndBountySubsystem, loadCommissionedZoneConfig, productionCombatReadiness, isCombatSubsystemOperational } from "./combat_integration.js";
 import { installSaleNotices } from './sale_notices.js';
 import {installBankBayLabels} from './bank_bay_labels.js';
@@ -117,7 +117,7 @@ export function startGameplay(platform: EconomyPlatform): void {
 
   // Initialize milestones companion (#1 to #8)
   milestonesCompanion = new ServerMilestonesCompanion(platform);
-  installVendorMilestoneBridges(platform, milestonesCompanion);
+  installVendorMilestoneBridges(platform, milestonesCompanion, { stalkerEncounters: false });
   installFinancialMilestones(platform,milestonesCompanion);
   milestonesCompanion.initialize();
   setAdminMilestonesCompanion(milestonesCompanion);
@@ -141,7 +141,7 @@ export function startGameplay(platform: EconomyPlatform): void {
       event.player.sendMessage(graveRetentionWarning);
     if(event.initialSpawn&&!isCombatSubsystemOperational())event.player.sendMessage('§eArena and combat services are waiting for native qualification, bank commissioning or arena setup.');
   }));
-  installFinancialGameplay(platform,player=>ALLOWED_MILESTONE_IDS.filter(id=>milestonesCompanion!.isMilestoneConfirmed(player,id)).length);
+  installFinancialGameplay(platform,player=>CURRENT_MILESTONE_IDS.filter(id=>milestonesCompanion!.isMilestoneConfirmed(player,id)).length);
   installCivicGuard(authorizedCivicArenaAttack);
   const commissionedZone = loadCommissionedZoneConfig();
   installCombatAndBountySubsystem(platform, {

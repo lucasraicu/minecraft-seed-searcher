@@ -313,6 +313,14 @@ describe('Hunt Issuance & Delivery Lifecycle (Core)', () => {
     assert.equal(f.engine.getAccount('hunter1')!.coins, beforeHunterCoins);
     assert.equal(f.engine.getLedger().publicHolds.get(ROYAL_FREE_HOLD)?.coins ?? 0, beforeTreasuryCoins);
     assert.equal(f.service.isAcceptedHunter('hunter1', 'outlaw', T + 10), false);
+
+    // A paid acceptance blocked by the Treasury explains the count (fee included) and charges nothing.
+    assert.throws(
+      () => f.service.acceptHunt('hunter1', 'outlaw', 1, T + 11),
+      (error: Error) => /available \d+\. You were not charged\. .*!treasury/.test(error.message)
+    );
+    assert.equal(f.engine.getAccount('hunter1')!.coins, beforeHunterCoins);
+    assert.equal(f.engine.getLedger().publicHolds.get(ROYAL_FREE_HOLD)?.coins ?? 0, beforeTreasuryCoins);
   });
 });
 

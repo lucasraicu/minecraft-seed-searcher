@@ -219,3 +219,21 @@ test("teller delivery shares the cursor guard and durable record", () => {
   assert.equal(deliverProtectedServerCard(f.player as any), "REFUSED");
   assert.equal(f.writes(), 1);
 });
+
+test("a protection scan reads inventory capacity once and still visits and upgrades every slot", () => {
+  const slots = new Map([[3, new ItemStack("economy:bank_card")], [35, new ItemStack("effect99:key")], [0, new ItemStack("minecraft:dirt", 8)]]);
+  let sizeReads = 0, slotReads = 0, writes = 0;
+  const inventory = {
+    get size() { sizeReads++; return 36; },
+    getItem: (slot: number) => { slotReads++; return slots.get(slot); },
+    setItem: (slot: number, item: any) => { slots.set(slot, item); writes++; },
+  };
+  const player = { isValid: true, getComponent: (name: string) => name === "minecraft:inventory" ? { container: inventory } : { getEquipment: () => undefined } };
+  protectPlayerPortableItems(player as any);
+  assert.equal(sizeReads, 1, "capacity is read once per scan instead of once per slot");
+  assert.equal(slotReads, 36, "every slot is still visited");
+  assert.equal(writes, 2);
+  assert.equal(slots.get(3)?.keepOnDeath, true);
+  assert.equal(slots.get(35)?.keepOnDeath, true);
+  assert.equal(slots.get(0)?.keepOnDeath, false);
+});

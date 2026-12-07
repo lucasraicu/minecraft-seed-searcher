@@ -1,5 +1,7 @@
 # Server framework — Bedrock 1.26.60.6
 
+For the December 7 Build 58 checkpoint, use the [Build 58 reproduction guide](../../docs/central-town-device-findings/BUILD58-REPRODUCTION.md).
+
 New computer: follow the [Docker test-world installation and transfer procedure](../../docs/DOCKER_TEST_WORLD.md).
 Recorded running-state statements below describe historical verification; check
 Docker and the current host before assuming the test server is running now.

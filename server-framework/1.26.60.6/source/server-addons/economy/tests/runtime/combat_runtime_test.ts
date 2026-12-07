@@ -946,7 +946,7 @@ describe('Colosseum Combat Runtime & Zero-Loss Adapter', () => {
       assert.ok(mockEnv.fires.some(f => f.playerId === 'victim_1' && f.durationSeconds === 2.5));
     });
 
-    it('applies Slowness I (1.5s) on jump crits for streak 7+ attacker', () => {
+    it('applies Slowness I (2s) on jump crits for streak 7+ attacker', () => {
       const streak = { ...createInitialStreakState('thunder_player'), currentStreak: 7 };
       runtime.setStreakState('thunder_player', streak);
 
@@ -961,7 +961,8 @@ describe('Colosseum Combat Runtime & Zero-Loss Adapter', () => {
 
       const res = runtime.handlePlayerMeleeAttack(attack, START_TIME);
       assert.equal(res.hitEffects.inflictSlowness, true);
-      assert.equal(res.hitEffects.slownessDurationSeconds, 1.5);
+      assert.equal(res.hitEffects.slownessDurationSeconds, 2);
+      assert.ok(mockEnv.appliedEffects.some(e => e.playerId === 'victim_2' && e.effect === 'slowness' && e.durationTicks === 40));
       assert.equal(res.hitEffects.slownessLevel, 1);
 
       // Check environment applyEffect called for slowness
@@ -1308,14 +1309,26 @@ describe('Colosseum Combat Runtime & Zero-Loss Adapter', () => {
       assert.equal(restored?.pieces[3].damage, 0);
     });
 
-    it('applies passive Speed I and Night Vision in wilderness for streak 5+', () => {
+    it('applies passive Speed II and Night Vision in wilderness for streak 5+, without Strength before 7', () => {
       const streak5 = { ...createInitialStreakState('speedy'), currentStreak: 5 };
       runtime.setStreakState('speedy', streak5);
 
       runtime.applyWildernessPassiveBuffs('speedy');
 
-      assert.ok(mockEnv.appliedEffects.some(e => e.playerId === 'speedy' && e.effect === 'speed' && e.amplifier === 0));
+      assert.ok(mockEnv.appliedEffects.some(e => e.playerId === 'speedy' && e.effect === 'speed' && e.amplifier === 1));
       assert.ok(mockEnv.appliedEffects.some(e => e.playerId === 'speedy' && e.effect === 'night_vision' && e.amplifier === 0));
+      assert.ok(!mockEnv.appliedEffects.some(e => e.playerId === 'speedy' && e.effect === 'strength'));
+      assert.ok(!mockEnv.appliedEffects.some(e => e.playerId === 'speedy' && e.effect === 'absorption'));
+    });
+
+    it('adds passive Strength I in wilderness at streak 7+', () => {
+      const streak7 = { ...createInitialStreakState('strong'), currentStreak: 7 };
+      runtime.setStreakState('strong', streak7);
+
+      runtime.applyWildernessPassiveBuffs('strong');
+
+      assert.ok(mockEnv.appliedEffects.some(e => e.playerId === 'strong' && e.effect === 'speed' && e.amplifier === 1));
+      assert.ok(mockEnv.appliedEffects.some(e => e.playerId === 'strong' && e.effect === 'strength' && e.amplifier === 0));
     });
   });
 

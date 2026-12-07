@@ -1638,8 +1638,22 @@ export function installCombatAndBountySubsystem(
       }catch(error){fail(error);}
     },1);
     subscriptionCleanup.push(()=>system.clearRun(boundaryGuard));
+    // Empty-town fast path. With no gameplay player online and nothing in flight, the pass below
+    // changes nothing: runtime.tick, the lease, the HUD, cleanup and the flush are all no-ops. It
+    // would still run two full ledger audits (here and in scheduleFlush), so it is skipped. The first
+    // pass after anything changes, including a player joining, runs in full and refreshes
+    // lastOperationalReady; admissions and handlers check readiness themselves.
+    const emptyTownIdle = (): boolean => {
+      try {
+        if (gameplayPlayers().length > 0 || !runtime.isQuiescent() || pendingPhoenix.hasPending() ||
+          matchTimer.isShowing() || arenaLeasePublisher?.isActive()) return false;
+        const combat = financialServices()?.combat;
+        return !combat || !combat.arenaBusy(); // reservation, matches, spawn cleanup, practice returns
+      } catch { return false; }
+    };
     const interval = system.runInterval(() => {
       if (!current()) return;
+      if (emptyTownIdle()) return;
       const operational = isCombatSubsystemOperational();
       lastOperationalReady = operational;
       if (!operational) {

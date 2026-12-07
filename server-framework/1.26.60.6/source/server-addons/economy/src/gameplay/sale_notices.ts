@@ -23,12 +23,35 @@ export function publishNextCompletedSale(platform: EconomyPlatform): void {
   world.sendMessage(`§a[Market] ${publicText(sale.buyerDisplayName)} bought ${sale.count}× ${publicText(sale.itemDisplayName)} from ${publicText(sale.sellerDisplayName)} for ${sale.priceCoins} coins.`);
 }
 
+/**
+ * Whether the empty announcement poll may skip financial entry. Entering readiness (checkReady ->
+ * enterFinancial -> EveningCoordinator.beforeEntry) also advances evening/weekly settlement. The
+ * 20-tick financial gameplay interval (financial_gameplay.ts, `state.evening.tick()`) owns that work
+ * only while the Bank is commissioned and out of maintenance, so in any other state the poll keeps its
+ * original call. A pending durable sale always takes the original authoritative path.
+ */
+export function shouldEnterSaleAnnouncement(platform: EconomyPlatform): boolean {
+  try {
+    if (platform.engine.hasPendingSaleAnnouncement()) return true;
+    return platform.engine.getBankCommission()?.commissioned !== true || platform.bank.isMaintenance() !== false;
+  } catch {
+    return true; // An unreadable gate falls back to the original authoritative call.
+  }
+}
+
+/** One 10-tick announcement slice: skips the financial scope when nothing is pending and settlement is scheduled elsewhere. */
+export function pollSaleAnnouncement(platform: EconomyPlatform): void {
+  if (platform.engine.getConfig?.()?.storageBackend !== 'cow') return;
+  if (!shouldEnterSaleAnnouncement(platform)) return;
+  publishNextCompletedSale(platform);
+}
+
 export function installSaleNotices(platform: EconomyPlatform): void {
   world.afterEvents.playerSpawn.subscribe(({ player }) => system.run(() => {
     try { showCapturedSaleNotice(player, platform); } catch { /* Durable unread state is retried on teller/card access. */ }
   }));
   // One claim per slice bounds work; no taxes or private net values enter public chat.
   system.runInterval(() => {
-    try { publishNextCompletedSale(platform); } catch { /* A saved send attempt is never retried after an uncertain broadcast. */ }
+    try { pollSaleAnnouncement(platform); } catch { /* A saved send attempt is never retried after an uncertain broadcast. */ }
   }, 10);
 }

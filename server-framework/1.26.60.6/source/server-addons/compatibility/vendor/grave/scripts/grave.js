@@ -4,7 +4,7 @@ import { openGraveRecovery } from './grave-recovery-menu.js'
 import { ArenaRespawns } from './arena-respawn.js'
 import { CombatLogGraves } from './combat-log-recovery.js'
 import { createCombatLogPort } from './combat-log-port.js'
-import { world, EquipmentSlot, ItemLockMode, system, MolangVariableMap } from "@minecraft/server"
+import { world, EquipmentSlot, ItemLockMode, system, MolangVariableMap, ScriptEventSource } from "@minecraft/server"
 const equipmentSlots = [EquipmentSlot.Head, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Feet, EquipmentSlot.Offhand]
 const arenaRespawns = new ArenaRespawns(world);
 
@@ -211,7 +211,8 @@ function protectGraveKey(item) {
 
 function protectPlayerGraveKeys(player) {
     const inventory = player.getComponent('inventory').container
-    for (let slot = 0; slot < Math.min(36, inventory.size); slot++) {
+    // Capacity cannot change during this synchronous scan: read it once instead of once per slot.
+    for (let slot = 0, end = Math.min(36, inventory.size); slot < end; slot++) {
         const item = inventory.getItem(slot)
         if (protectGraveKey(item)) inventory.setItem(slot, item)
     }
@@ -342,6 +343,9 @@ world.afterEvents.playerSpawn.subscribe(({ player }) => {
     } catch (_) {}
 })
 
+// The stock nameplate range is 64 blocks on the pinned Bedrock build.
+const GRAVE_LABEL_RENDER_DISTANCE = 32;
+
 // The publisher's player-id tag controls ownership; names are display-only.
 function syncGraveOwnerLabel(grave, owner) {
     const saved = grave.getDynamicProperty("owner_name")
@@ -355,6 +359,8 @@ function syncGraveOwnerLabel(grave, owner) {
     const name = canonical || known || legacy
     const label = name ? `§e${name}'s Grave§r\n§7R.I.P` : "§eGravestone§r\n§7Owner name pending"
     if (grave.nameTag !== label) grave.nameTag = label
+    if (grave.nameplateRenderDistance !== GRAVE_LABEL_RENDER_DISTANCE)
+        grave.nameplateRenderDistance = GRAVE_LABEL_RENDER_DISTANCE
 }
 
 function graveInventories(block) {
@@ -553,18 +559,85 @@ function graveCardMessage(player, item) {
     return `§pUnclaimed grave: §c${target.x}, ${target.y}, ${target.z}\n§7Block distance: §f${distance}`
 }
 
+// Stacked HUD (device findings, December 5). While Economy's shared HUD writer is running it
+// announces itself every 5 seconds, and grave directions go to it as the row between the
+// balance line and the item tooltip. Without that announcement (Economy absent or older),
+// directions take the action bar through the shared arbitration client as before.
+const HUD_DIRECTION_EVENT = 'economy:hud_direction';
+const HUD_STACK_READY_EVENT = 'economy:hud_stack_ready';
+const HUD_STACK_STALE_TICKS = 300;
+const GRAVE_DIRECTION_TICKS = 30;
+let hudStackSeenAt;
+const directionShown = new Map();
+
+system.afterEvents?.scriptEventReceive?.subscribe?.((event) => {
+    if (event.id !== HUD_STACK_READY_EVENT) return;
+    if (event.sourceType !== ScriptEventSource.Server || event.sourceEntity || event.sourceBlock) return;
+    hudStackSeenAt = Number(system.currentTick) || 0;
+});
+
+function hudStackAvailable() {
+    return hudStackSeenAt !== undefined && (Number(system.currentTick) || 0) - hudStackSeenAt <= HUD_STACK_STALE_TICKS;
+}
+
+function sendHudDirection(player, text) {
+    const payload = JSON.stringify(text === undefined
+        ? { player: player.id, source: 'grave', clear: true }
+        : { player: player.id, source: 'grave', text, ticks: GRAVE_DIRECTION_TICKS });
+    try {
+        if (typeof system.sendScriptEvent === 'function') system.sendScriptEvent(HUD_DIRECTION_EVENT, payload);
+        else player.dimension.runCommand(`scriptevent ${HUD_DIRECTION_EVENT} ${payload}`);
+        return true;
+    } catch { return false; }
+}
+
+function showGraveDirections(player, item) {
+    let message;
+    try { message = graveCardMessage(player, item) }
+    catch { message = '§7Grave status is unavailable.\nYour card still opens your graves.' }
+    if (hudStackAvailable() && sendHudDirection(player, message)) {
+        directionShown.set(player.id, { stacked: true });
+        return;
+    }
+    // Standing directions: refreshed every second, yields to any event or critical notice.
+    const token = showHudNotice(player, message, 'direction', GRAVE_DIRECTION_TICKS);
+    if (token) directionShown.set(player.id, { stacked: false, token });
+}
+
+/** Clears grave directions as soon as the Grave Key is no longer selected. */
+function clearGraveDirections(player) {
+    const shown = directionShown.get(player.id);
+    if (!shown) return;
+    directionShown.delete(player.id);
+    if (shown.stacked) sendHudDirection(player, undefined);
+    else clearSharedHudNotice(player, shown.token);
+}
+
+function updateSelectedGraveDirections(player) {
+    try {
+        const item = player.getComponent('inventory')?.container?.getItem(player.selectedSlotIndex);
+        if (item?.typeId === 'effect99:key') showGraveDirections(player, item);
+        else clearGraveDirections(player);
+    } catch { /* A player may disconnect during the update. */ }
+}
+
+world.afterEvents.playerHotbarSelectedSlotChange?.subscribe?.(({player}) => updateSelectedGraveDirections(player));
+world.afterEvents.playerInventoryItemChange?.subscribe?.(({player, inventoryType, slot, beforeItemStack, itemStack}) => {
+    if (inventoryType === 'Hotbar' && slot === player.selectedSlotIndex &&
+        (beforeItemStack?.typeId === 'effect99:key' || itemStack?.typeId === 'effect99:key')) {
+        updateSelectedGraveDirections(player);
+    }
+});
+world.afterEvents.playerLeave?.subscribe?.(({ playerId }) => { directionShown.delete(playerId); });
+
 system.runInterval(() => {
     for (const player of world.getAllPlayers()) {
         try {
             protectPlayerGraveKeys(player);
             reloadAndRetryPendingRelease(player);
             const item = player.getComponent('inventory')?.container?.getItem(player.selectedSlotIndex);
-            if (item?.typeId !== 'effect99:key') continue;
-            let message;
-            try { message = graveCardMessage(player, item) }
-            catch { message = '§7Grave status is unavailable.\nYour card still opens your graves.' }
-            // Standing directions: refreshed every second, yields to any event or critical notice.
-            showHudNotice(player, message, 'direction', 30);
+            if (item?.typeId !== 'effect99:key') { clearGraveDirections(player); continue; }
+            showGraveDirections(player, item);
         } catch { /* A player may disconnect during the update. */ }
     }
 }, 20)
@@ -739,7 +812,13 @@ system.afterEvents.scriptEventReceive.subscribe(e => {
     if (entity.getDynamicProperty("bank_placement_pending") || insideBank(entity.dimension, entity.location)) return
     if (e.id === "grave:model") entity.runCommand(`setblock ~ ~ ~ ${graves[entity.getProperty("grave:model")]} [\"block:destructible\"=1]`)
     else if (e.id === "grave:immovable") {
-        entity.teleport(entity.getDynamicProperty("coords") ?? centerCoords(entity.location), { keepVelocity: false })
+        // Graves have no gravity, collision or push response, so one is normally exactly where it was
+        // last put. Teleporting it onto its own position every tick changes nothing but costs a native
+        // move and a movement packet, so only a grave displaced by more than 1 mm is moved back.
+        const target = entity.getDynamicProperty("coords") ?? centerCoords(entity.location)
+        const at = entity.location
+        if (Math.abs(at.x - target.x) > 0.001 || Math.abs(at.y - target.y) > 0.001 || Math.abs(at.z - target.z) > 0.001)
+            entity.teleport(target, { keepVelocity: false })
         syncGraveOwnerLabel(entity)
     }
 })

@@ -1,5 +1,5 @@
 import {world,system,type Entity,type EntityDamageSource} from '@minecraft/server';
-import {civicZones,contains,broadcastCivicZones,installCivicAcknowledgements,type CivicZone} from '../runtime/civic_zones.js';
+import {civicZonesView,contains,broadcastCivicZones,installCivicAcknowledgements,type CivicZone} from '../runtime/civic_zones.js';
 import {showScreenNotice} from '../runtime/hud_notice.js';
 import {CIVIC_ENTRY_SOUND,CIVIC_EXIT_SOUND} from './bank_entry.js';
 import {authorizedCivicArenaMagic,resolveAttackingPlayer} from './financial_gameplay.js';
@@ -23,7 +23,7 @@ export function resetCivicGuardForTesting():void{
 export function installCivicGuard(allowedArenaAttack:(attacker:Entity,victim:Entity)=>boolean,allowedArenaMagic:(victim:Entity,damageSource:EntityDamageSource)=>boolean=authorizedCivicArenaMagic):void{
  if(installed)return;installed=true;installCivicAcknowledgements();
  const known=new Map<string,Set<string>>(),noticeCooldown=new Map<string,number>();
- const removeHostile=(entity:Entity)=>{try{if(hostileEntity(entity)&&civicZones().some(z=>contains(z,entity.dimension.id,entity.location)))entity.remove();}catch{/* Entity may have despawned. */}};
+ const removeHostile=(entity:Entity)=>{try{if(hostileEntity(entity)&&civicZonesView().some(z=>contains(z,entity.dimension.id,entity.location)))entity.remove();}catch{/* Entity may have despawned. */}};
  const subscribe=(signal:any,handler:(event:any)=>void)=>{civicGuardCleanup.push(()=>signal?.unsubscribe?.(handler));signal.subscribe(handler);};
  subscribe(world.afterEvents.entitySpawn,(event:any)=>removeHostile(event.entity));
  subscribe(world.beforeEvents.entityHurt,(event:any)=>{
@@ -35,13 +35,13 @@ export function installCivicGuard(allowedArenaAttack:(attacker:Entity,victim:Ent
    const arenaMagicAuthorized=isMagic&&allowedArenaMagic(victim,damageSource)===true;
    const arenaAuthorized=!isMagic&&isSafeCivicArenaCombatSource(damageSource)&&attacker?allowedArenaAttack(attacker,victim)===true:false;
    // No damage to villagers/passives in town, including projectiles or environmental hazards.
-   if(civicDamageDenied(civicZones(),victim,source,arenaAuthorized,arenaMagicAuthorized))event.cancel=true;
+   if(civicDamageDenied(civicZonesView(),victim,source,arenaAuthorized,arenaMagicAuthorized))event.cancel=true;
   }catch{event.cancel=true;}
  });
  // Spawn and damage guards act immediately; survey walking arrivals every five ticks.
  // This is bounded to loaded registered areas and is not zero-tick pre-spawn cancellation.
  const hostileInterval=system.runInterval(()=>{
-  try{for(const z of civicZones()){
+  try{for(const z of civicZonesView()){
    const dimension=world.getDimension(z.dimension),volume={x:z.max.x-z.min.x+1,y:z.max.y-z.min.y+1,z:z.max.z-z.min.z+1};
    for(const families of [['monster'],['pntmc','mob']])for(const e of dimension.getEntities({location:z.min,volume,families}))removeHostile(e);
   }}catch(error){console.warn(`[CIVIC_GUARD] ${String(error)}`);}
@@ -51,7 +51,7 @@ export function installCivicGuard(allowedArenaAttack:(attacker:Entity,victim:Ent
  civicGuardCleanup.push(()=>system.clearRun(broadcastInterval));
  const noticeInterval=system.runInterval(()=>{
   try{
-   const zones=civicZones(),players=world.getAllPlayers().filter(p=>p?.isValid),live=new Set(players.map(p=>p.id));
+   const zones=civicZonesView(),players=world.getAllPlayers().filter(p=>p?.isValid),live=new Set(players.map(p=>p.id));
    for(const id of known.keys())if(!live.has(id))known.delete(id);
    for(const key of noticeCooldown.keys())if(!live.has(key.split('|')[0]))noticeCooldown.delete(key);
    for(const p of players){

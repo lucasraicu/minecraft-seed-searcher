@@ -17,7 +17,7 @@ const adapters = new Map([
   ['template_shop_ui.ts', 'prepareTemplatePurchase'],
   ['admin_ui.ts', 'issueAdminReopenTool'],
 ]);
-const callbacks = new Set(['changeMenuInventory', 'afterMenuInventoryChange', 'tellerInventoryAction']);
+const callbacks = new Map([['changeMenuInventory', 1], ['afterMenuInventoryChange', 2], ['tellerInventoryAction', 4]]);
 function unguardedCalls(filename, source) {
   const file = ts.createSourceFile(filename, source, ts.ScriptTarget.Latest, true);
   const issues = [];
@@ -34,7 +34,7 @@ function unguardedCalls(filename, source) {
       if (callbacks.has(name)) {
         // Only the deferred callback is guarded. Arguments evaluate immediately.
         node.arguments.forEach((arg, i) => visit(arg, guarded ||
-          (i === node.arguments.length - 1 && (ts.isArrowFunction(arg) || ts.isFunctionExpression(arg)))));
+          (i === callbacks.get(name) && (ts.isArrowFunction(arg) || ts.isFunctionExpression(arg)))));
         return;
       }
       if (writers.has(name) && !guarded)
@@ -57,4 +57,8 @@ test('a direct slot write or a transfer in an eagerly evaluated argument fails t
   assert.equal(unguardedCalls('new_ui.ts', 'function act(){ bag.setItem(0, item); }').length, 1);
   assert.equal(unguardedCalls('new_ui.ts', 'changeMenuInventory(p, engine.buyLot(id));').length, 1);
   assert.deepEqual(unguardedCalls('new_ui.ts', 'changeMenuInventory(p, () => engine.buyLot(id));'), []);
+  assert.deepEqual(unguardedCalls('grave.js',
+    'afterMenuInventoryChange(p, next, () => recoverGrave(), "empty");'), []);
+  assert.equal(unguardedCalls('grave.js',
+    'afterMenuInventoryChange(p, next, recoverGrave(), () => recoverGrave());').length, 2);
 });

@@ -105,7 +105,8 @@ function scanPortableInventory(player: Player, options: ScanOptions): IssuanceRe
     const emptySlots: number[] | undefined = options.issueMissing ? [] : undefined;
 
     if (inventory) {
-      for (let slot = 0; slot < inventory.size; slot++) {
+      // Capacity cannot change during this synchronous scan: read it once instead of once per slot.
+      for (let slot = 0, size = inventory.size; slot < size; slot++) {
         const item = inventory.getItem(slot);
         if (!item) {
           emptySlots?.push(slot);

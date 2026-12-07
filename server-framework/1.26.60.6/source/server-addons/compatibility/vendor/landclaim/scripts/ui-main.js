@@ -1,6 +1,7 @@
 import {publishedBase,baseScope,baseTeam,baseOwnerLabel,ownsBase} from './team-bases.js';
 import { system, world } from "@minecraft/server";
 import { ModalFormData } from "@minecraft/server-ui";
+import { MAX_PLAYER_CLAIM_SIZE } from "./config.js";
 import { ALL_DATA, isStorageReady, saveAllData, getPlayerData, getClaimAt } from "./database.js";
 import { isAdmin, forceShow, visualizeClaim } from "./utils.js";
 import { showAdminMenu, showAdminPlayerClaimList, showServerClaimsList } from "./ui-admin.js";
@@ -38,7 +39,7 @@ function canEditClaim(player, claim) {
 export async function showMainMenu(player) {
     if (!isStorageReady()) return player.sendMessage("§cClaim storage unavailable. Ask an operator to restore or reload it.");
     const action=await claimMenu(player,{area:'Land Claim Menu',exit:'close',
-        body:['Use a feather to mark two corners in the Overworld, up to 75 × 75 blocks. A solo player gets one protected base. Teams share up to two.'],
+        body:[`Use a feather to mark two corners in the Overworld, up to ${MAX_PLAYER_CLAIM_SIZE} × ${MAX_PLAYER_CLAIM_SIZE} blocks. A solo player gets one protected base. Teams share up to two.`],
         buttons:[
           {id:'create',label:'Create New Claim',detail:'Select two corner blocks',icon:'textures/ui/plus',role:'primary'},
           {id:'myClaims',label:'My Claims',detail:'View and manage your claims',icon:'textures/items/map_filled'},

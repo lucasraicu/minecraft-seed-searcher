@@ -102,6 +102,7 @@ interface SleepCandidate {
 }
 
 export const CONFIRMED_MILESTONES_PROPERTY = "server_milestones:confirmed";
+const LEGACY_STALKER_MILESTONE = "server_milestones:dont_blink";
 
 export const ALLOWED_MILESTONE_IDS: readonly string[] = [
   "server_milestones:welcome_to_smp",
@@ -114,7 +115,7 @@ export const ALLOWED_MILESTONE_IDS: readonly string[] = [
   "server_milestones:open_for_business",
   "server_milestones:market_maker",
   "server_milestones:special_delivery",
-  "server_milestones:dont_blink",
+  LEGACY_STALKER_MILESTONE,
   "server_milestones:central_banker",
   "server_milestones:back_in_stock",
   "server_milestones:help_wanted",
@@ -125,6 +126,7 @@ export const ALLOWED_MILESTONE_IDS: readonly string[] = [
 export const ALLOWED_MILESTONE_SET = new Set<string>(ALLOWED_MILESTONE_IDS);
 
 export const MAX_CONFIRMED_MILESTONES = ALLOWED_MILESTONE_IDS.length;
+export const CURRENT_MILESTONE_IDS = ALLOWED_MILESTONE_IDS.filter(id => id !== LEGACY_STALKER_MILESTONE);
 export const APPLICATION_UTF8_BUDGET = 1024;
 
 /**
@@ -495,9 +497,12 @@ export const SERVER_MILESTONES_DEFINITIONS: BADefinitions = {
       tab: "server_milestones",
       parent: "welcome_to_smp",
       title: "Don't Blink",
-      description: "Maintain eye contact with a Stalker mob in the Overworld until it retreats.",
+      description: "Legacy milestone earned during a Stalker encounter.",
       icon: "textures/items/ender_pearl",
       frame: "challenge",
+      hidden: true,
+      toast: false,
+      announce: false,
       criteria: { stalker_retreat: { trigger: "event", event: "server_milestones:dont_blink" } },
     },
     {
@@ -574,7 +579,7 @@ export const SERVER_MILESTONES_DEFINITIONS: BADefinitions = {
     "server_milestones:special_delivery.title": "Special Delivery",
     "server_milestones:special_delivery.description": "Fulfill and deliver your first paid eligible Special Request.",
     "server_milestones:dont_blink.title": "Don't Blink",
-    "server_milestones:dont_blink.description": "Maintain eye contact with a Stalker mob in the Overworld until it retreats.",
+    "server_milestones:dont_blink.description": "Legacy milestone earned during a Stalker encounter.",
     "server_milestones:central_banker.title": "Central Banker",
     "server_milestones:central_banker.description": "Accumulate 500 verified wealth coins across available, pending, and funded request rewards.",
     "server_milestones:back_in_stock.title": "Back in Stock",

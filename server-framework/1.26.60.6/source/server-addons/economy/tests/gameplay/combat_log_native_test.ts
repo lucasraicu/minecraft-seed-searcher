@@ -13,7 +13,8 @@ function fixture(){
   run:system.run,timeout:system.runTimeout,interval:system.runInterval,clear:system.clearRun,all:world.getAllPlayers,dimension:world.getDimension};
  const before={playerLeave:new Signal()},after={playerLeave:new Signal(),playerSpawn:new Signal()},shutdown=new Signal(),events=new Signal();
  (world as any).beforeEvents=before;(world as any).afterEvents=after;(system as any).beforeEvents={shutdown};(system as any).afterEvents={scriptEventReceive:events};
- system.run=((fn:()=>void)=>{queue.push(fn);return 1;}) as any;system.runInterval=(()=>1) as any;system.clearRun=(()=>{}) as any;
+ const intervals:Array<()=>void>=[];
+ system.run=((fn:()=>void)=>{queue.push(fn);return 1;}) as any;system.runInterval=((fn:()=>void)=>{intervals.push(fn);return 1;}) as any;system.clearRun=(()=>{}) as any;
  system.runTimeout=(()=>2) as any;
  let player:any={id:'original',name:'Victim',typeId:'minecraft:player',isValid:true,location:{x:10,y:65,z:20},dimension:{id:'minecraft:overworld'},sendMessage:()=>{}};
  (world as any).getAllPlayers=()=>[player];(world as any).getDimension=()=>({runCommand:(command:string)=>commands.push(command)});
@@ -22,7 +23,7 @@ function fixture(){
  const state={platform:{engine,account:()=> 'victim'},gateway,combat,online:new Map([[player.id,{account:'victim',player}]]),stop:[],classify:()=> 'WILDERNESS'} as unknown as Installed;
  const flush=()=>{let count=0;while(queue.length){assert.ok(++count<20,'Unexpected unbounded callback loop');queue.shift()!();}};
  installCombatLogNative(state,()=>true);flush();
- return {state,before,after,shutdown,events,commands,flush,
+ return {state,before,after,shutdown,events,commands,flush,intervals,
   safety(safe=false,change:(packet:any)=>void=()=>{},trusted=true){
    const command=commands.find(value=>value.startsWith('scriptevent economy:departure_safety '));assert.ok(command);
    const request=JSON.parse(command.slice(command.indexOf('{'))),packet={...request,checkedAt:Date.now(),safe,...(safe?{claimId:'home_1'}:{})};change(packet);
@@ -71,5 +72,36 @@ test('an invalid player at spawn time registers nothing and schedules no reconne
   const gone={id:'gone',typeId:'minecraft:player',isValid:false,get name():string{throw Error("Failed to get property 'name'");}};
   assert.doesNotThrow(()=>f.after.playerSpawn.emit({player:gone,initialSpawn:true}));f.flush();
   assert.equal(f.state.lastError,undefined);
+ }finally{f.cleanup();}
+});
+
+// Patch 10: the 40-tick reconciliation skips the full ledger audit unless an online player has a pending record.
+function countAudits(f:ReturnType<typeof fixture>){
+ let audits=0;const engine=f.state.gateway.engine,original=engine.getDiagnostics.bind(engine);
+ engine.getDiagnostics=(()=>{audits++;return original();}) as typeof engine.getDiagnostics;
+ return ()=>audits;
+}
+test('the 40-tick reconciliation runs no ledger audit when no online player has a pending combat-log record',()=>{
+ const f=fixture();try{
+  assert.equal(f.intervals.length,1);
+  const audits=countAudits(f);
+  f.intervals[0]();f.intervals[0]();
+  assert.equal(audits(),0);
+  assert.equal(f.commands.some(c=>c.includes('"action":"STATUS"')||c.includes('"action":"EXECUTE"')),false);
+ }finally{f.cleanup();}
+});
+test('a pending record for an online player still gets the audited reconciliation and its reconnect',()=>{
+ const f=fixture();try{
+  f.leave();f.flush();f.safety(false);
+  assert.equal(f.state.combatLog!.recovery.read('victim')!.phase,'READY');
+  // Rebind without the spawn event so only the interval can drive the reconnect.
+  const player={id:'reconnected',name:'Victim',typeId:'minecraft:player',isValid:true,location:{x:10,y:65,z:20},dimension:{id:'minecraft:overworld'},sendMessage:()=>{}};
+  (world as any).getAllPlayers=()=>[player];f.state.online.set(player.id,{account:'victim',player} as any);
+  const audits=countAudits(f),coordinator=f.state.combatLog!.coordinator,reconnects:string[]=[];
+  const reconnect=coordinator.reconnect.bind(coordinator);
+  coordinator.reconnect=((id:string)=>{reconnects.push(id);return reconnect(id);}) as typeof coordinator.reconnect;
+  f.intervals[0]();f.flush();
+  assert.ok(audits()>=1,'pending record: readiness is audited');
+  assert.deepEqual(reconnects,['reconnected'],'the interval drives the reconnect for the READY record');
  }finally{f.cleanup();}
 });

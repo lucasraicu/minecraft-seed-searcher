@@ -66,8 +66,8 @@ test('tiers 3, 5 and 7 apply their actual kill-effect recipe and read back hunge
   assert.equal(f.port.prepare({...f.record,streak,rewards:streakKillRewards(streak)!},1000)!.execute(),'APPLIED');
   assert.equal(f.attributes.get('minecraft:player.hunger')!.currentValue,20);
   assert.equal(f.attributes.get('minecraft:player.saturation')!.currentValue,20);
-  assert.deepEqual([...f.effects.entries()],streak===3?
-    [['speed',{amplifier:0,duration:100}]]:[['absorption',{amplifier:0,duration:600}]]);
+  // Tiers 5 and 7 refill hunger and saturation only; the on-kill absorption shield was removed.
+  assert.deepEqual([...f.effects.entries()],streak===3?[['speed',{amplifier:0,duration:100}]]:[]);
  }
 });
 test('default-off operator test overlay does not write a saved streak and spends its own test Phoenix once',()=>{

@@ -1,10 +1,50 @@
 import { describe,it } from 'node:test';
+import { Buffer } from 'node:buffer';
 import assert from 'node:assert/strict';
-import { checkedCoinSum,emptyMonetaryState,validateMonetaryState,validatePublicHold } from '../../src/core/financial_state.js';
+import { checkedCoinSum,createPublicHoldReadValidator,emptyMonetaryState,jsonBytes,MAX_HOLD_PAYLOAD_BYTES,validateMonetaryState,validatePublicHold,type PublicHoldRecord } from '../../src/core/financial_state.js';
 import { EconomyEngine } from '../../src/core/engine.js';
 import { MockStoragePort,MockInventoryPort,MockEscrowPort } from './mock_ports.js';
 
 describe('Persisted financial liabilities and burns',()=>{
+  it('counts UTF-8 bytes exactly across code-unit boundaries', () => {
+    const edges = [0, 0x7f, 0x80, 0x7ff, 0x800, 0xd7ff, 0xd800, 0xdbff, 0xdc00, 0xdfff, 0xe000, 0xffff];
+    assert.equal(jsonBytes(''), 0);
+    for (const left of edges) {
+      for (const right of edges) {
+        const text = String.fromCharCode(left, right) + 'a😃€';
+        assert.equal(jsonBytes(text), Buffer.byteLength(text, 'utf8'));
+      }
+    }
+  });
+  it('applies the public hold limit to bytes rather than UTF-16 length', () => {
+    const prefix = '{"version":1,"data":{"memo":"';
+    const suffix = '"}}';
+    const available = MAX_HOLD_PAYLOAD_BYTES - Buffer.byteLength(prefix + suffix);
+    const memo = 'é'.repeat(Math.floor(available / 2)) + 'x'.repeat(available % 2);
+    const hold = {holdId:'p',kind:'SERVICE_STATE',coins:0,status:'HELD',revision:1,createdAt:1};
+    assert.equal(validatePublicHold({...hold,payload:prefix+memo+suffix}).payload, prefix+memo+suffix);
+    assert.throws(() => validatePublicHold({...hold,payload:prefix+memo+'x'+suffix}), /payload exceeds limit/);
+  });
+  it('reuses only checked payload strings and validates other hold fields on every read', t => {
+    const payload = '{"version":1,"data":{"memo":"é😃"}}';
+    const hold: PublicHoldRecord = {holdId:'p',kind:'SERVICE_STATE',coins:0,status:'HELD',revision:1,createdAt:1,payload};
+    const read = createPublicHoldReadValidator();
+    const parse = JSON.parse;
+    const parses = t.mock.method(JSON, 'parse', parse);
+
+    assert.deepEqual(read(hold), read(hold));
+    assert.equal(parses.mock.callCount(), 1);
+    assert.deepEqual(validatePublicHold(hold), read(hold));
+    assert.equal(parses.mock.callCount(), 2, 'the full audit validates the payload again');
+    hold.coins = 1;
+    assert.throws(() => read(hold), /Service metadata cannot hide currency/);
+    hold.coins = 0;
+    hold.payload = '{"version":2,"data":{}}';
+    assert.throws(() => read(hold), /Invalid public hold payload/);
+    assert.throws(() => read(hold), /Invalid public hold payload/);
+    hold.payload = '{"version":1,"data":{}}';
+    assert.equal(read(hold).payload, hold.payload);
+  });
   it('rejects offsetting negative/fractional fields and total overflow',()=>{
     for(const bad of [-1,0.1,NaN,Infinity,'1'])assert.throws(()=>validateMonetaryState({...emptyMonetaryState(),ticketBurnCoins:bad}));
     assert.throws(()=>checkedCoinSum([Number.MAX_SAFE_INTEGER,1],'overflow'));

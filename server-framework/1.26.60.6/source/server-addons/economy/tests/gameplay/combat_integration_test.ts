@@ -1762,3 +1762,89 @@ test('host Start now, protected countdown, fail-closed cancellation, eight-playe
     system.runTimeout = oldRunTimeout;
   }
 });
+
+// Patch 08: empty-town fast path for the 20-tick combat heartbeat.
+function withCombatHeartbeat(fn: (ctx: ReturnType<typeof setupInstalledFfaArena>, heartbeat: () => void, setEmpty: (empty: boolean) => void) => void): void {
+  const saved = {
+    now: Date.now, interval: system.runInterval, clearRun: system.clearRun, timeout: system.runTimeout, players: world.getAllPlayers,
+    get: world.getDynamicProperty, set: (world as any).setDynamicProperty, ids: (world as any).getDynamicPropertyIds,
+    interact: (world.beforeEvents as any).playerInteractWithBlock, breakBlock: (world.beforeEvents as any).playerBreakBlock,
+    dim: (world.afterEvents as any).playerDimensionChange, script: (system.afterEvents as any).scriptEventReceive, dimension: (world as any).getDimension,
+  };
+  const intervals: Array<{ fn: () => void; ticks: number }> = [];
+  const props = new Map<string, unknown>();
+  Date.now = () => 1_000_000;
+  system.runInterval = ((fn: () => void, ticks: number) => { intervals.push({ fn, ticks }); return intervals.length; }) as any;
+  system.runTimeout = (() => 1) as any;
+  system.clearRun = () => {};
+  world.getDynamicProperty = (k: string) => props.get(k) as any;
+  (world as any).setDynamicProperty = (k: string, v: unknown) => (v === undefined ? props.delete(k) : props.set(k, v));
+  (world as any).getDynamicPropertyIds = () => [...props.keys()];
+  (world.beforeEvents as any).playerInteractWithBlock = new TestSignal();
+  (world.beforeEvents as any).playerBreakBlock = new TestSignal();
+  (world.afterEvents as any).playerDimensionChange = new TestSignal();
+  (system.afterEvents as any).scriptEventReceive = new TestSignal();
+  (world as any).getDimension = () => ({ getBlock: () => ({ isAir: true, isSolid: false, typeId: 'minecraft:air' }), runCommand: () => {} });
+  try {
+    const ctx = setupInstalledFfaArena({ useProductionReadiness: false });
+    const heartbeat = intervals.find(i => i.ticks === 20 && /emptyTownIdle/.test(String(i.fn)));
+    assert.ok(heartbeat, 'combat 20-tick heartbeat installed');
+    const players = ctx.players;
+    fn(ctx, heartbeat!.fn, empty => { (world as any).getAllPlayers = () => (empty ? [] : players); });
+  } finally {
+    resetCombatSubsystemForTesting();
+    resetFinancialGameplayForTesting();
+    Date.now = saved.now; system.runInterval = saved.interval; system.clearRun = saved.clearRun; system.runTimeout = saved.timeout;
+    world.getAllPlayers = saved.players; world.getDynamicProperty = saved.get; (world as any).setDynamicProperty = saved.set;
+    (world as any).getDynamicPropertyIds = saved.ids; (world.beforeEvents as any).playerInteractWithBlock = saved.interact;
+    (world.beforeEvents as any).playerBreakBlock = saved.breakBlock; (world.afterEvents as any).playerDimensionChange = saved.dim;
+    (system.afterEvents as any).scriptEventReceive = saved.script; (world as any).getDimension = saved.dimension;
+  }
+}
+
+test('combat heartbeat: an empty town with nothing in flight runs no readiness audit; a joining player restores the full pass', () => {
+  withCombatHeartbeat((ctx, heartbeat, setEmpty) => {
+    ctx.resetDiagCalls(); heartbeat();
+    const populated = ctx.getDiagCalls();
+    assert.ok(populated > 0, 'an occupied town still audits each pass');
+    setEmpty(true);
+    ctx.resetDiagCalls(); heartbeat(); heartbeat(); heartbeat();
+    assert.equal(ctx.getDiagCalls(), 0, 'empty idle town: no readiness audit');
+    setEmpty(false);
+    ctx.resetDiagCalls(); heartbeat();
+    assert.equal(ctx.getDiagCalls(), populated, 'first pass after a join is the full pass');
+  });
+});
+
+test('combat heartbeat: an empty town still runs the full pass while a combat tag or arena work is in flight', () => {
+  withCombatHeartbeat((ctx, heartbeat, setEmpty) => {
+    setEmpty(true);
+    const runtime = getCombatRuntime();
+    runtime.applyCombatTag(ctx.players[0].id, ctx.players[1].id, Date.now());
+    ctx.resetDiagCalls(); heartbeat();
+    assert.ok(ctx.getDiagCalls() > 0, 'an unexpired combat tag keeps the full pass (tag expiry runs there)');
+    Date.now = () => 1_000_000 + 10 * 60_000;
+    heartbeat();
+    assert.equal(runtime.isQuiescent(), true, 'the full pass expired the tag');
+    ctx.resetDiagCalls(); heartbeat();
+    assert.equal(ctx.getDiagCalls(), 0, 'then the empty town goes idle');
+    const busy = ctx.finance.combat.arenaBusy.bind(ctx.finance.combat);
+    ctx.finance.combat.arenaBusy = () => true;
+    ctx.resetDiagCalls(); heartbeat();
+    assert.ok(ctx.getDiagCalls() > 0, 'a reservation, match, cleanup or practice return keeps the full pass');
+    ctx.finance.combat.arenaBusy = busy;
+  });
+});
+
+test('combat heartbeat: a ledger that turns unhealthy while the town is empty is audited on the first pass after a join', () => {
+  withCombatHeartbeat((ctx, heartbeat, setEmpty) => {
+    setEmpty(true); heartbeat();
+    ctx.setDiagHealthy(false);
+    heartbeat();
+    assert.equal(isCombatSubsystemOperational(), false);
+    setEmpty(false);
+    ctx.resetDiagCalls(); heartbeat();
+    assert.ok(ctx.getDiagCalls() > 0, 'the joining pass audits and records the unhealthy ledger');
+    ctx.setDiagHealthy(true);
+  });
+});

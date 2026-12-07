@@ -143,7 +143,7 @@ test("bank card exposes pending separately and has no remote collection action",
   assert.match(seen[0].body, /Pending:.*10 coins/);
   assert.match(seen[0].body, /Total wealth:.*10 coins/);
   assert.ok(seen[0].buttons?.some(button => /Close/.test(button.text)));
-  assert.ok(seen[0].buttons?.every(button => /Close|Wealth Rankings|My profile|Ready to collect|Calendar|Rules Guide|Teams|Land claims|Bounties/.test(button.text)), "Portable card must expose only read-only navigation");
+  assert.ok(seen[0].buttons?.every(button => /Close|Wealth Rankings|My profile|Ready to collect|Calendar|Rules Guide|HUD Settings|Teams|Land claims|Bounties/.test(button.text)), "Portable card must expose only read-only financial navigation and personal settings");
 });
 
 test("bank card opens wealth rankings after releasing its session and never collects earnings", async () => {

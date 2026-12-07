@@ -62,6 +62,9 @@ import {
   ok,
 } from './types.js';
 
+/** Timing policy for newly opened Crown auctions; shared by openCrownAuction and its read-only due check. */
+const CROWN_TIMING_POLICY_VERSION=3;
+
 export interface FinancialEntryCoordinator {
   /** True only when the owner used the gateway readiness check and all subsequent
    * work was read-only or used guarded publications. */
@@ -817,13 +820,26 @@ export class EconomyEngine<TItem = unknown> {
     });
   });}
 
+  /** Read-only and audit-free. False only when openCrownAuction(now) would return ok(null) or the
+   * already-open auction without mutating: no calendar, no Crown day, outside the bidding window, or
+   * today's auction already exists. Any doubt answers true so the caller keeps the authoritative path. */
+  public crownAuctionOpenDue(now=Date.now()):boolean{
+    try{
+      const calendar=this.ledger.auctionCalendar;if(!calendar)return false;
+      const day=crownDayAt(calendar.firstChicagoDate,now);if(day===null)return false;
+      const window=crownAuctionWindow(calendar.firstChicagoDate,day,CROWN_TIMING_POLICY_VERSION);
+      if(now<window.startEpochMs||now>=window.endEpochMs)return false;
+      return !this.ledger.auctions.has(`crown:${calendar.calendarId}:${day}`);
+    }catch{return true;}
+  }
+
   public openCrownAuction(now=Date.now()):EconomyResult<CrownAuctionState|null>{ return this.withFinancialScope(()=>{
     const blocked=this.checkReady();if(blocked)return blocked;
     const calendar=this.ledger.auctionCalendar;if(!calendar)return ok(null);
     let day:number|null;
     try{day=crownDayAt(calendar.firstChicagoDate,now);}catch(error){return fail('INVALID_AMOUNT',String(error));}
     if(day===null)return ok(null);
-    const timingPolicyVersion=3;
+    const timingPolicyVersion=CROWN_TIMING_POLICY_VERSION;
     const window=crownAuctionWindow(calendar.firstChicagoDate,day,timingPolicyVersion);
     // A server starting after close does not silently create a backdated bidding window.
     if(now<window.startEpochMs||now>=window.endEpochMs)return ok(null);
@@ -2249,11 +2265,21 @@ export class EconomyEngine<TItem = unknown> {
     });
   }); }
 
+  private static unannouncedSale(record: OperationRecord): boolean {
+    return record.type === 'BUY' && record.details.saleCompleted === true && record.details.saleAnnouncementClaimed !== true;
+  }
+
+  /** Read-only hint for the announcement poll: true when a durable completed sale record has not been
+   * claimed. No readiness, lock or audit; claimNextSaleAnnouncement remains the authority. */
+  public hasPendingSaleAnnouncement(): boolean {
+    return this.ledger.operations.some(EconomyEngine.unannouncedSale);
+  }
+
   public claimNextSaleAnnouncement(): EconomyResult<SaleAnnouncement | null> { return this.withFinancialScope(() => {
     const blocked = this.checkReady();
     if (blocked) return blocked;
     return this.locker.withLocks(['global:sale-announcements'], () => {
-      const op = this.ledger.operations.find(record => record.type === 'BUY' && record.details.saleCompleted === true && record.details.saleAnnouncementClaimed !== true);
+      const op = this.ledger.operations.find(EconomyEngine.unannouncedSale);
       if (!op) return ok(null);
       const receipt = op.details.saleReceipt as import('./types.js').DetailedSaleReceipt | undefined;
       if (!receipt || receipt.saleId !== op.opId) return fail('CORRUPTED_DATA', 'Completed sale receipt missing; announcement held');

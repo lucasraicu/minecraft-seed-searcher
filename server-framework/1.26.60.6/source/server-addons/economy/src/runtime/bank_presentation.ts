@@ -2,6 +2,7 @@ import {BlockPermutation,world,type Block,type Dimension} from '@minecraft/serve
 import type {BankState} from './bank.js';
 import {BANK_LAYOUT} from './layout.js';
 import {BANK_SCREENS,BANK_FACADE_CLEANUP} from './bank_screens_layout.js';
+import {BANK_REGISTRATION_PROPERTY,writeBankRegistration} from './bank_registration.js';
 
 const BEFORE_SCREENS='66b94034a582b124c6fd75f362f86b37d46251872d95e892b387a78b9edb44e2';
 const BEFORE_FACADE='f422ba031a0e3ea617972f274add22061f24fbe19eb15af20da8fd71f5466253';
@@ -18,9 +19,9 @@ function cleanFacade(state:BankState,newHash:string,dimension:Dimension):BankSta
  const done:typeof changes=[];
  try{
   for(const change of changes){done.push(change);change.block.setPermutation(change.after);}
-  const next={...state,structureHash:newHash};world.setDynamicProperty('bedrock_econ:bank_state',JSON.stringify(next));
-  if(world.getDynamicProperty('bedrock_econ:bank_state')!==JSON.stringify(next))throw Error('Exterior template binding failed');return next;
- }catch(error){for(const change of done.reverse())try{change.block.setPermutation(change.before);}catch{}world.setDynamicProperty('bedrock_econ:bank_state',JSON.stringify(state));throw error;}
+  const next={...state,structureHash:newHash};writeBankRegistration(JSON.stringify(next));
+  if(world.getDynamicProperty(BANK_REGISTRATION_PROPERTY)!==JSON.stringify(next))throw Error('Exterior template binding failed');return next;
+ }catch(error){for(const change of done.reverse())try{change.block.setPermutation(change.before);}catch{}writeBankRegistration(JSON.stringify(state));throw error;}
 }
 function installScreens(state:BankState,newHash:string,dimension:Dimension):BankState{
  if(world.getDynamicProperty('bedrock_econ:maintenance_mode')!==true)throw Error('Enable maintenance before installing wall screens');
@@ -43,10 +44,10 @@ function installScreens(state:BankState,newHash:string,dimension:Dimension):Bank
  const done:typeof writes=[];
  try{
   for(const item of writes){done.push(item);item.block.setPermutation(item.after);}
-  const next={...state,structureHash:newHash};world.setDynamicProperty('bedrock_econ:bank_state',JSON.stringify(next));
-  if(world.getDynamicProperty('bedrock_econ:bank_state')!==JSON.stringify(next))throw Error('Screen presentation binding save failed');
+  const next={...state,structureHash:newHash};writeBankRegistration(JSON.stringify(next));
+  if(world.getDynamicProperty(BANK_REGISTRATION_PROPERTY)!==JSON.stringify(next))throw Error('Screen presentation binding save failed');
   return next;
- }catch(error){for(const item of done.reverse())try{item.block.setPermutation(item.before);}catch{}world.setDynamicProperty('bedrock_econ:bank_state',JSON.stringify(state));throw error;}
+ }catch(error){for(const item of done.reverse())try{item.block.setPermutation(item.before);}catch{}writeBankRegistration(JSON.stringify(state));throw error;}
 }
 
 export const PREVIOUS_BANK_PRESENTATION='88451233f56a096bce01d45979815906c7f0a95dc6c4d6fb87dc68a22054f982';
@@ -84,7 +85,7 @@ export function updateBankPresentation(state:BankState,newHash:string,dimension:
    applied.push(move);move.to.setPermutation(move.permutation);move.from.setPermutation(BlockPermutation.resolve('minecraft:air'));
   }
   const next={...state,structureHash:newHash};
-  world.setDynamicProperty('bedrock_econ:bank_state',JSON.stringify(next));
+  writeBankRegistration(JSON.stringify(next));
   return next;
  }catch(error){
   for(const move of applied.reverse())try{move.from.setPermutation(move.permutation);move.to.setPermutation(BlockPermutation.resolve('minecraft:air'));}catch{}

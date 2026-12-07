@@ -49,10 +49,13 @@ test('Stage 7A bountyRules formats labeled sections with true constants, active 
  assert.match(r2,/Cancellation & Retained Fees/);
  assert.match(r2,/10% posting fee is non-refundable and retained/);
  assert.match(r2,/unlock for manual cancellation after 4 hours/);
- assert.match(r2,/Hunting, Server Card & Compass/);
+ assert.match(r2,/Hunting, Server Card & Tracking/);
+ assert.match(r2,/includes a tracking license\. Acceptance starts tracking/);
+ assert.doesNotMatch(r2,/compass/i);
  assert.match(r2,/costs 2 coins/);
- assert.match(r2,/paired Server Card and leave 1 free inventory slot/);
- assert.match(r2,/30s \(5s at 7\+ streak\).*150 blocks/);
+ assert.match(r2,/Carry your paired Server Card\. Only accepted hunters/);
+ assert.doesNotMatch(r2,/free inventory slot/);
+ assert.match(r2,/arrow, approximate distance and sample age.*30s \(5s at 7\+ streak\).*150 blocks/);
  assert.match(r2,/pause 21:45–midnight \(00:00\) Chicago; wilderness peace starts at 22:00/);
  assert.match(r2,/Old saved contracts: existing contracts keep their recorded rules, saved 21:30 or 22:00 deadlines/);
  assert.match(r2,/25 coins for an eligible hunter; 50 coins on survival when funded \(\+25c reserve top-up\)/);

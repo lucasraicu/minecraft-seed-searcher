@@ -12,6 +12,7 @@
  * - Single authoritative calculation shared by daily announcements and terminal leaderboard.
  */
 
+import { hasServerActorName } from "../core/server_actor_names.js";
 import type { AccountRecord, DiagnosticsReport } from "../core/types.js";
 import type { EconomyPlatform } from "./types.js";
 import { truncateSurrogateSafe } from "./daily_wealth_announcements.js";
@@ -103,6 +104,7 @@ export function computeRankedWealthEntries(platform: EconomyPlatform): RankedWea
     for (const acc of accounts) {
       if (!acc || typeof acc.accountId !== 'string' || !acc.accountId) throw new Error('Invalid account identity');
 
+      if (hasServerActorName(acc.displayName)) continue;
       if (!Number.isSafeInteger(acc.coins) || acc.coins < 0 || !Number.isSafeInteger(acc.pendingCoins) || acc.pendingCoins < 0) throw new Error('Invalid account balance');
       const available = acc.coins;
       const pending = acc.pendingCoins;

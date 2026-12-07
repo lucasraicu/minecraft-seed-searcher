@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { MAX_PLAYER_CLAIM_SIZE } from '../scripts/config.js';
 
 function fixture(responses = [], others = []) {
   const forms = [], queued = [], messages = [];
@@ -34,7 +35,7 @@ function fixture(responses = [], others = []) {
   const context = vm.createContext({
     ALL_DATA: { claims: [claim] }, world: { getPlayers: () => [player, ...others], getDimension: id => ({ id }) },
     getClaimAt: () => undefined, FormCancelationReason: { UserBusy: 'UserBusy', UserClosed: 'UserClosed' },
-    ADMIN_TAG: 'Admin', system: { run: callback => queued.push(callback), runTimeout: cb => queueMicrotask(cb) },
+    ADMIN_TAG: 'Admin', MAX_PLAYER_CLAIM_SIZE, system: { run: callback => queued.push(callback), runTimeout: cb => queueMicrotask(cb) },
     isStorageReady: () => true, isAdmin: () => false, saveAllData: () => { saves++; return true; },
     ActionFormData, ModalFormData, MessageFormData,
   });

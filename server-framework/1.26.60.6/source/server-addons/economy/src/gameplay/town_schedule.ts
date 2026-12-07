@@ -41,7 +41,7 @@ import {
 } from '../core/mega_lottery.js';
 import {rosterLockReason} from '../core/teams.js';
 import type {EconomyPlatform} from './types.js';
-import {truncate} from './ui/menu.js';
+import {tone, truncate} from './ui/menu.js';
 
 const SHORT_WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
 const DAILY_FRIDAY_DAY = (DAILY_OFF_DAY_OF_WEEK + 6) % 7;
@@ -406,14 +406,14 @@ export function buildShortCalendarLines(snapshot: TownScheduleSnapshot): string[
         ? `Teams open · Weekly Crowns start ${formatChicagoDateTime(snapshot.launchFirstWeekStartAt)}`
         : 'Pre-competition (Original terms) · Teams open · Sat 21:45–00:00 lock';
   return [
-    `Current time: ${snapshot.chicagoClock}`,
-    `What's next: ${snapshot.whatsNext}`,
+    `Current time: ${tone('value', snapshot.chicagoClock)}`,
+    `What's next: ${tone('value', snapshot.whatsNext)}`,
     '',
-    `Combat & Arena: ${snapshot.evening.phaseLabel}`,
-    `Standings & Teams: ${teamsLine}`,
-    `Daily Lottery: ${snapshot.daily.statusLabel} (Sun–Fri 00:00–22:00)`,
-    `Mega Lottery: ${snapshot.mega.statusLabel}${snapshot.mega.phase === 'UNAVAILABLE' ? '' : ` (${MEGA_PRIZE_COINS}c before Sat 12:00)`}`,
-    `Crown Auction: ${snapshot.crown.statusLabel}`,
+    `Combat & Arena: ${tone(snapshot.evening.window.huntPaused ? 'warning' : 'text', snapshot.evening.phaseLabel)}`,
+    `Standings & Teams: ${tone(snapshot.evening.rosterLocked ? 'warning' : 'text', teamsLine)}`,
+    `${tone('value', 'Daily Lottery:')} ${snapshot.daily.statusLabel} ${tone('muted', '(Sun–Fri 00:00–22:00)')}`,
+    `${tone('value', 'Mega Lottery:')} ${snapshot.mega.statusLabel}${snapshot.mega.phase === 'UNAVAILABLE' ? '' : ` (${MEGA_PRIZE_COINS}c before Sat 12:00)`}`,
+    `${tone('value', 'Crown Auction:')} ${snapshot.crown.statusLabel}`,
   ];
 }
 
@@ -460,20 +460,20 @@ export function buildFullCalendarLines(snapshot: TownScheduleSnapshot): string[]
       ];
 
   return [
-    `Current time: ${snapshot.chicagoClock} (${LOTTERY_TIMEZONE})`,
-    `What's next: ${snapshot.whatsNext}`,
+    `Current time: ${tone('value', snapshot.chicagoClock)} (${LOTTERY_TIMEZONE})`,
+    `What's next: ${tone('value', snapshot.whatsNext)}`,
     '',
-    'Live Status Now:',
+    tone('value', 'Live Status Now:'),
     `• Daily (#${snapshot.daily.round}): ${snapshot.daily.statusLabel} · Pot ${snapshot.daily.potCoins} coins`,
     `• Mega: ${snapshot.mega.statusLabel}`,
     `• Crown: ${snapshot.crown.statusLabel}`,
     `• Combat: ${snapshot.evening.phaseLabel}`,
     `• Teams: ${teamsLive}`,
     '',
-    'Daily Cycle (America/Chicago):',
+    tone('value', 'Daily Cycle (America/Chicago):'),
     ...dailyCycleLines,
     '',
-    'Weekly Cycle (America/Chicago):',
+    tone('value', 'Weekly Cycle (America/Chicago):'),
     ...weeklyCompetitionLines,
   ];
 }

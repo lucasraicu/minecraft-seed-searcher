@@ -11,6 +11,10 @@ declare module 'node:test' {
   export function run(options?: any): any;
 }
 
+declare module 'node:buffer' {
+  export const Buffer: { byteLength(text: string, encoding?: 'utf8'): number };
+}
+
 declare module 'node:assert/strict' {
   export function equal(actual: unknown, expected: unknown, message?: string | Error): void;
   export function notEqual(actual: unknown, expected: unknown, message?: string | Error): void;

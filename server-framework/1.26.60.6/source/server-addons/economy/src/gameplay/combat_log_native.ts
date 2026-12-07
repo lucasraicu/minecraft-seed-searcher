@@ -103,8 +103,14 @@ export function installCombatLogNative(state:Installed,qualification:()=>boolean
    }
   }catch(error){state.lastError=String(error);console.warn('[Combat-log] Native acknowledgement held: '+String(error));}
  });
+ // Read-only and audit-free: the loop below acts only on an online binding whose saved record is not
+ // COMPLETE or EXEMPT. A record that cannot be read counts as pending so the full path handles it.
+ const pendingOnline=():boolean=>{
+  for(const binding of state.online.values()){try{if(recovery.blocksGameplay(binding.account))return true;}catch{return true;}}
+  return false;
+ };
  const interval=system.runInterval(()=>{
-  if(stopping||!state.gateway.ready)return;
+  if(stopping||!pendingOnline()||!state.gateway.ready)return;
   for(const binding of state.online.values())try{
    const record=recovery.read(binding.account);if(!record||record.phase==='COMPLETE'||record.phase==='EXEMPT')continue;
    if(record.safety?.status==='PENDING'&&!safetyRequests.has(record.safety.requestId)){

@@ -5,6 +5,7 @@ export class PhoenixInterceptions {
  private readonly pendingUses=new Map<string,{owner:string;leaseId:number}>();
  constructor(private readonly service:()=>PhoenixRecovery|undefined){}
  pending(entityId:string):boolean {return this.pendingUses.has(entityId);}
+ hasPending():boolean {return this.pendingUses.size>0;}
  reserve(entityId:string,owner:string):void {
   const service=this.service(),lease=service?.current(owner);
   if(!service||!lease||!service.authorized(owner)||this.pendingUses.has(entityId))throw Error('Phoenix interception has no current durable arming lease');

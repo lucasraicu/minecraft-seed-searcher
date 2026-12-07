@@ -72,6 +72,8 @@ export class MatchTimerHud{
     }
     this.sync(entries);
   }
+  /** True while any player still shows this timer, so a later sync([]) would release it. */
+  isShowing():boolean{return this.shown.size>0;}
   sync(entries:readonly ColosseumHudEntry[]):void{
     const seen=new Set<string>();
     for(const {player,text,priority=MATCH_TIMER_PRIORITY,ticks=MATCH_TIMER_TICKS} of entries){

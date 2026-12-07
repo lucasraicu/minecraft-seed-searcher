@@ -602,7 +602,8 @@ function receiveVendorProof(player:Player,key:string,proof:{encounterId:string}|
 
 export function installVendorMilestoneBridges(
   platform: EconomyPlatform,
-  companion: ServerMilestonesCompanion
+  companion: ServerMilestonesCompanion,
+  options: { stalkerEncounters: boolean }
 ): void {
   // Milestone #2: VCMC voice link
   companion.registerExternalHook("loud_and_clear", "economy:voice_linked", (player, raw) => {
@@ -821,15 +822,15 @@ export function installVendorMilestoneBridges(
     }
   );
 
-  // Milestone #11: Don't Blink (dont_blink) — Stalker eye-contact retreat with durable DP match
-  companion.registerExternalHook(
-    "dont_blink",
-    STALKER_EYE_CONTACT_EVENT_ID,
-    (player: Player, eventData: unknown): boolean => {
-      return verifyStalkerEyeContactRetreat(player, eventData, companion);
-    },
-    (player,data)=>receiveVendorProof(player,STALKER_EYE_CONTACT_PENDING_PROP,validateStalkerPendingProof(data,player.id))
-  );
+  // A retired encounter can still have durable proof awaiting acknowledgement.
+  if (options.stalkerEncounters) {
+    companion.registerExternalHook(
+      "dont_blink",
+      STALKER_EYE_CONTACT_EVENT_ID,
+      (player, data) => verifyStalkerEyeContactRetreat(player, data, companion),
+      (player,data)=>receiveVendorProof(player,STALKER_EYE_CONTACT_PENDING_PROP,validateStalkerPendingProof(data,player.id))
+    );
+  }
 
   // Milestone #16: Back from the Dead (back_from_the_dead) — Grave Key release with durable DP match
   companion.registerExternalHook(

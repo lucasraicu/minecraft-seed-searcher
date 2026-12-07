@@ -278,7 +278,24 @@ export class LotteryServices<TItem=unknown> {
       return {tickets:purchase.nextRound.accountTicketCounts[accountId],cost:purchase.costCoins};
     });
   }
+  /** Read-only and audit-free. False only when tick(now) would change nothing: the Daily round is
+   * saved and not yet due, no Mega round awaits its draw decision, and no new Mega round can open.
+   * It reads the same saved records as tick(); any read or validation failure answers true so tick()
+   * keeps its own readiness and error handling. */
+  hasDueWork(now:number):boolean {
+    try{
+      const daily=this.gateway.read<DailyRound>(DAILY);
+      if(!daily||now>=validateDaily(daily).nextDraw)return true;
+      const mega=this.megaClock();
+      if(mega&&(mega.status==='OPEN'||mega.status==='CLOSED_WAITING_DRAW')&&now>=mega.schedule.drawTargetEpochMs)return true;
+      const schedule=computeMegaRoundSchedule(now),fundingDeadline=megaFundingCloseEpochMs(schedule);
+      return now>=schedule.weekStartEpochMs&&now<fundingDeadline&&mega?.roundId!==schedule.roundId&&
+        (this.gateway.engine.getLedger().publicHolds.get(ROYAL_FREE_HOLD)?.coins??0)>=200;
+    }catch{return true;}
+  }
   tick(now:number):void {
+    // Quiet ticks skip the full ledger audit behind gateway.ready; due work still checks it first.
+    if(!this.hasDueWork(now))return;
     if(!this.gateway.ready)return;
     const daily=this.gateway.read<DailyRound>(DAILY);
     if(!daily||now>=validateDaily(daily).nextDraw) {

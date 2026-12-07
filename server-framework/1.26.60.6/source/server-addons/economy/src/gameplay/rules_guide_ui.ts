@@ -9,7 +9,8 @@ import {
 } from '../core/bounty_engine.js';
 import {personalCycleTerms} from '../core/competitive_policy.js';
 import {KILL_CREDIT_WINDOW_MS} from '../core/weekly_competition.js';
-import {ASCENSION_STREAK_THRESHOLD,STREAK_TIER_THUNDERCLAP_MIN} from '../core/streak_powers.js';
+import {TRACKER_LICENSE_COST} from '../runtime/tracker_compass.js';
+import {ASCENSION_STREAK_THRESHOLD,STREAK_TIER_RAMPAGE_MIN,STREAK_TIER_THUNDERCLAP_MIN,STREAK_TIER_WIND_TRAIL_MIN} from '../core/streak_powers.js';
 import {CROWN_LOTS} from '../core/auction_calendar.js';
 import {CROWN_PEEK_PRICE} from '../core/crown_peek.js';
 import {
@@ -186,9 +187,11 @@ export const RULES_CHAPTERS: readonly RulesChapter[] = [
         `• Current status: ${snapshot.evening.phaseLabel}`,
         `• The same opponent counts once every ${KILL_CREDIT_WINDOW_MS / 60_000} minutes. A valid accepted hunt can still pay.`,
         '',
+        `• Accepting a hunt at the Bounties NPC costs ${TRACKER_LICENSE_COST} coins and includes a tracking license. Acceptance starts tracking this target in your HUD with an arrow, approximate distance and sample age. Stop tracking hides it.`,
         `• Player bounties require a ${POSTING_FEE_PERCENT}% non-refundable fee (max pool ${MAX_PLAYER_POOL} coins); cancelled targets lock for ${cancelMin} minutes.`,
-        liveTerms? `• A funded Rampage at ${CIVIC_BOUNTY_REQUIRED_STREAK} eligible kills backs ${liveTerms.civicHunterCoins}c for a hunter or ${liveTerms.civicSurvivalCoins}c on survival. Free tracker licenses are available for funded bounties.`
+        liveTerms? `• A funded Rampage at ${CIVIC_BOUNTY_REQUIRED_STREAK} eligible kills backs ${liveTerms.civicHunterCoins}c for a hunter or ${liveTerms.civicSurvivalCoins}c on survival. Free tracking licenses are available for funded Rampage bounties.`
           : '• New bounty funding terms need staff review.',
+        `• Wilderness streak powers: ${STREAK_TIER_WIND_TRAIL_MIN}+ kills, Wind Trail and 5s of Speed I per eligible kill; ${STREAK_TIER_RAMPAGE_MIN}+ kills, Speed II, Night Vision and Flame Strikes; ${STREAK_TIER_THUNDERCLAP_MIN}+ kills, Strength I and jump criticals that slow for 2 seconds. From ${STREAK_TIER_WIND_TRAIL_MIN} kills, each eligible kill refills hunger and saturation. Powers are off in the Colosseum.`,
         `• ${STREAK_TIER_THUNDERCLAP_MIN}+ kill streak is eligible for one Phoenix charge in the wilderness. A verified charge can intercept one fatal hit and is inactive in the Colosseum.`,
         `• A streak of ${ASCENSION_STREAK_THRESHOLD} eligible kills retires your streak and settles any funded Ascension prize and active bounty under your saved terms.`,
         ...(liveTerms?[ `• New funded cycles reserve ${liveTerms.reserveCoins} coins and pay a base Ascension prize of ${liveTerms.ascensionCoins} coins.` ]:[]),
@@ -252,11 +255,10 @@ export const RULES_CHAPTERS: readonly RulesChapter[] = [
     lines: () => [
       tone('value', 'Server Packs & Mechanics'),
       '• Central Bank & Player Economy: Bank, stalls, requests, Server Card, Rules Guide, Lotteries, Crown Auction, Bounties, Colosseum & Weekly Crowns.',
-      '• Land Claim: Defaults 6 claims, 75x75 max, feather tool (settings may vary); open via compass, stick, or !claims.',
+      '• Land Claim: One solo base or two shared team bases, each up to 64 × 64 blocks. Use a feather to mark corners. Open with a compass, stick, or !claims.',
       '• Gravestones: Hit/mine your own grave or use your reusable Grave Key to recover items.',
       '• BedrockAdvancements: Milestones via Advancements book; lectern conversion respects Land Claim permissions.',
       '• WorldBorder: Fixed 2048x2048 Overworld and 1024x1024 Nether borders.',
-      '• Stalkers: Nighttime Overworld encounters; operator-only settings; terrain mutations disabled.',
       '• VCMC Server: Proximity voice & groups; group membership is session-only.',
       '• Visual Packs: Clear Glass and Brewing Potion Guide.',
     ],
@@ -264,6 +266,8 @@ export const RULES_CHAPTERS: readonly RulesChapter[] = [
 ];
 
 /** Preserve authored section breaks and group up to three short content lines. */
+export const GUIDE_NAV_ICON = 'textures/items/book_normal';
+
 export function rulesGuidePages(lines: readonly string[]): string[][] {
   const pages: string[][] = [];
   let page: string[] = [];
@@ -391,9 +395,10 @@ export async function openRulesGuide(
       const pages = rulesGuidePages(chapter.lines(snapshot, isCow));
       page = Math.min(page, pages.length - 1);
       const buttons: MenuButton<'previous' | 'next' | 'contents'>[] = [];
-      if (page > 0) buttons.push({id: 'previous', label: '◀ Previous', icon: 'textures/ui/arrow_left'});
-      if (page < pages.length - 1) buttons.push({id: 'next', label: 'Next ▶', icon: 'textures/ui/arrow_right'});
-      buttons.push({id: 'contents', label: 'Contents', icon: 'textures/items/book_normal'});
+      // Page controls share Contents' plain label style and book icon, so all three render at the same font and size.
+      if (page > 0) buttons.push({id: 'previous', label: 'Previous Page', icon: 'textures/ui/arrow_left'});
+      if (page < pages.length - 1) buttons.push({id: 'next', label: 'Next Page', icon: 'textures/ui/arrow_right'});
+      buttons.push({id: 'contents', label: 'Contents', icon: GUIDE_NAV_ICON});
       const chapterRes = await showMenuWithBusyRetry(
         player,
         {

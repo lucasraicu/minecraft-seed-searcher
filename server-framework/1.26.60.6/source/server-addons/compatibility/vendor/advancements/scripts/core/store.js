@@ -10,6 +10,8 @@ import { isMapSurveyor } from "./map-surveyor.js";
  */
 import { system, world } from "@minecraft/server";
 import { log } from "./log.js";
+import { passValue, checkedInPass } from "./pass.js";
+import { sessionIdentity } from "./identity.js";
 
 const PREFIX = "ba2:p:";
 const CHUNK_PREFIX = "ba2:pc:";
@@ -21,7 +23,8 @@ export class PlayerRecord {
    * @param {string} id
    * @param {object} raw
    */
-  constructor(id, raw = {}) {
+  constructor(id, raw = {}, available = true) {
+    this.available = available;
     this.id = id;
     this.name = raw.n ?? "";
     /** @type {Map<string, number>} advancement id -> completion time (ms) */
@@ -51,6 +54,7 @@ export class PlayerRecord {
   }
 
   addCriterion(advId, name) {
+    if (!this.available) return false;
     let set = this.criteria.get(advId);
     if (!set) {
       set = new Set();
@@ -59,28 +63,37 @@ export class PlayerRecord {
     if (set.has(name)) return false;
     set.add(name);
     this.dirty = true;
+    scheduleSave(this);
     return true;
   }
 
   removeCriterion(advId, name) {
+    if (!this.available) return false;
     const set = this.criteria.get(advId);
     if (!set || !set.delete(name)) return false;
     if (!set.size) this.criteria.delete(advId);
     this.dirty = true;
+    scheduleSave(this);
     return true;
   }
 
   setDone(advId, time = Date.now()) {
+    if (!this.available) return false;
     if (this.done.has(advId)) return false;
     this.done.set(advId, time);
     this.dirty = true;
+    scheduleSave(this);
     return true;
   }
 
   /** Removes completion and all criterion progress of an advancement. */
   reset(advId) {
+    if (!this.available) return false;
     const had = this.done.delete(advId) | this.criteria.delete(advId);
-    if (had) this.dirty = true;
+    if (had) {
+      this.dirty = true;
+      scheduleSave(this);
+    }
     return !!had;
   }
 
@@ -89,6 +102,7 @@ export class PlayerRecord {
   }
 
   setState(key, value) {
+    if (!this.available) return;
     if (value === undefined) this.state.delete(key);
     else this.state.set(key, value);
     this.dirty = true;
@@ -102,10 +116,12 @@ export class PlayerRecord {
   }
 
   clearAll() {
+    if (!this.available) return;
     this.done.clear();
     this.criteria.clear();
     this.state.clear();
     this.dirty = true;
+    scheduleSave(this);
   }
 
   toJSON() {
@@ -119,16 +135,45 @@ const EMPTY = new Set();
 
 /** @type {Map<string, PlayerRecord>} */
 const cache = new Map();
+/** Records whose stored copy could not be read. They are never written over; a rejoin retries the read. */
+/** @type {Set<PlayerRecord> | undefined} */
+let pendingSaves;
+
+/**
+ * Unlocks and criterion progress schedule an early save on the script queue. Counters in `state` change often
+ * and stay on the periodic flush (FLUSH_INTERVAL_TICKS), on leave and on shutdown.
+ */
+function scheduleSave(rec) {
+  if (cache.get(rec.id) !== rec) return;
+  if (!pendingSaves) {
+    pendingSaves = new Set();
+    try {
+      system.run(() => {
+        const due = pendingSaves;
+        pendingSaves = undefined;
+        for (const r of due ?? []) if (cache.get(r.id) === r) saveRecord(r);
+      });
+    } catch {
+      // The periodic flush still saves it.
+      pendingSaves = undefined;
+      return;
+    }
+  }
+  pendingSaves.add(rec);
+}
 
 function readRaw(id) {
   const head = world.getDynamicProperty(PREFIX + id);
-  if (typeof head !== "string" || !head) return undefined;
+  if (head === undefined) return undefined;
+  if (typeof head !== "string" || !head) throw new Error("invalid progress property");
   if (head[0] !== "#") return head;
-  const count = parseInt(head.slice(1), 10);
+  const count = Number(head.slice(1));
+  if (!/^#[1-9]\d*$/.test(head) || !Number.isSafeInteger(count)) throw new Error("invalid progress chunk header");
   let text = "";
   for (let i = 0; i < count; i++) {
     const part = world.getDynamicProperty(`${CHUNK_PREFIX}${id}:${i}`);
-    if (typeof part !== "string") return undefined;
+    // A stored record with a missing chunk is unreadable, not absent: it must never be replaced by an empty one.
+    if (typeof part !== "string") throw new Error(`missing chunk ${i} of ${count}`);
     text += part;
   }
   return text;
@@ -148,6 +193,19 @@ function writeRaw(id, text) {
   world.setDynamicProperty(PREFIX + id, `#${count}`);
 }
 
+function loadRecord(id) {
+  const text = readRaw(id);
+  if (text === undefined) return new PlayerRecord(id);
+  const raw = JSON.parse(text);
+  const dictionary = value => value !== null && typeof value === "object" && !Array.isArray(value);
+  if (!dictionary(raw) || (raw.n !== undefined && typeof raw.n !== "string")
+      || ["d", "c", "s"].some(key => raw[key] !== undefined && !dictionary(raw[key]))
+      || Object.values(raw.c ?? {}).some(values => !Array.isArray(values) || values.some(value => typeof value !== "string"))) {
+    throw new Error("invalid progress record");
+  }
+  return new PlayerRecord(id, raw);
+}
+
 /**
  * Loads (or creates) a player's record.
  * @param {string} id player id
@@ -156,14 +214,12 @@ function writeRaw(id, text) {
 export function getRecord(id) {
   let rec = cache.get(id);
   if (rec) return rec;
-  let raw = {};
   try {
-    const text = readRaw(id);
-    if (text) raw = JSON.parse(text);
+    rec = loadRecord(id);
   } catch (e) {
-    log.error(`Could not read progress for ${id}: ${e}`);
+    rec = new PlayerRecord(id, {}, false);
+    log.error(`Could not read progress for ${id}; the stored copy is kept and progress is unavailable: ${e}`);
   }
-  rec = new PlayerRecord(id, raw);
   cache.set(id, rec);
   return rec;
 }
@@ -177,24 +233,30 @@ export function peekRecord(id) {
   const cached = cache.get(id);
   if (cached) return cached;
   try {
-    const text = readRaw(id);
-    return new PlayerRecord(id, text ? JSON.parse(text) : {});
+    return loadRecord(id);
   } catch {
-    return new PlayerRecord(id, {});
+    return new PlayerRecord(id, {}, false);
   }
 }
 
 /** @param {import("@minecraft/server").Player} player */
 const ephemeral = new WeakSet();
 export function recordOf(player) {
-  if (isMapSurveyor(player)) {
+  // Inside a scheduler pass the surveyor check, id and name are read once per player and reused by
+  // every task; they cannot change during the pass. Outside a pass they are read live as before.
+  if (passValue(player, "surveyor", () => isMapSurveyor(player))) {
     const rec = new PlayerRecord(player.id);
     ephemeral.add(rec);
     return rec;
   }
-  const rec = getRecord(player.id);
-  if (rec.name !== player.name) {
-    rec.name = player.name;
+  // A player the scheduler confirmed online in this pass uses the id and name read once for the
+  // session (identity.js): the id is the same persistent key the record is saved under, and neither
+  // can change while connected. Any other caller reads them exactly as before.
+  const session = checkedInPass(player) ? sessionIdentity(player) : undefined;
+  const rec = getRecord(session ? session.id : passValue(player, "id", () => player.id));
+  const name = session ? session.name : passValue(player, "name", () => player.name);
+  if (rec.available && rec.name !== name) {
+    rec.name = name;
     rec.dirty = true;
   }
   return rec;
@@ -206,7 +268,7 @@ export function hasRecord(id) {
 }
 
 export function saveRecord(rec) {
-  if (!rec.dirty || ephemeral.has(rec)) return;
+  if (!rec.dirty || ephemeral.has(rec) || !rec.available) return;
   try {
     writeRaw(rec.id, JSON.stringify(rec.toJSON()));
     rec.dirty = false;

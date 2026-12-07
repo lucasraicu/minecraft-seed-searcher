@@ -1,6 +1,7 @@
 import { world, system } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
-import { ALL_DATA, isStorageReady, saveAllData, getPlayerData } from "./database.js";
+import { ALL_DATA, isStorageReady, saveAllData, getPlayerData, getBoundedClaimSize } from "./database.js";
+import { MAX_PLAYER_CLAIM_SIZE } from "./config.js";
 import { forceShow, isAdmin } from "./utils.js";
 import { adminsInClaimMode } from "./protection-manager.js";
 import { showMainMenu, showClaimEditor } from "./ui-main.js";
@@ -88,13 +89,22 @@ export async function showAdminPurgeSelect(player) {
     system.run(() => showAdminMenu(player));
 }
 
+function readClaimSize(input) {
+    const match = input.match(/^(\d+)x(\d+)$/i);
+    if (!match) return;
+    const size = { x: Number(match[1]), z: Number(match[2]) };
+    if (size.x < 1 || size.x > MAX_PLAYER_CLAIM_SIZE || size.z < 1 || size.z > MAX_PLAYER_CLAIM_SIZE) return;
+    return size;
+}
+
 export async function showAdminGlobalSettings(player) {
     if (!isStorageReady() || !player.isValid || !isAdmin(player)) return;
     const settings = ALL_DATA.globalSettings;
     const currentTool = settings.claimTool || "minecraft:feather";
+    const size = getBoundedClaimSize(settings.defaultMaxSize);
 
     const form = new ActionFormData().title("Global Default Settings")
-        .body(`These settings apply to new players.\n\nDefault Claim Limit: ${settings.defaultClaimLimit}\nDefault Max Size: ${settings.defaultMaxSize.x}x${settings.defaultMaxSize.z}\nClaim Tool Item: ${currentTool}`);
+        .body(`These settings apply to new players.\n\nDefault Claim Limit: ${settings.defaultClaimLimit}\nDefault Max Size: ${size.x}x${size.z}\nClaim Tool Item: ${currentTool}`);
 
     form.button("Set Default Claim Amount");
     form.button("Set Default Max Size");
@@ -160,17 +170,18 @@ async function showAdminGlobalDefaultAmountEditor(player) {
 
 async function showAdminGlobalDefaultSizeEditor(player) {
     if (!isStorageReady() || !player.isValid || !isAdmin(player)) return;
-    const form = new ModalFormData().title("Set Default Max Size").textField("Default Max Size (WidthxWidth):", "e.g. 75x75", { defaultValue: `${ALL_DATA.globalSettings.defaultMaxSize.x}x${ALL_DATA.globalSettings.defaultMaxSize.z}` });
+    const size = getBoundedClaimSize(ALL_DATA.globalSettings.defaultMaxSize);
+    const form = new ModalFormData().title("Set Default Max Size").textField("Default Max Size (Width × Length):", `e.g. ${MAX_PLAYER_CLAIM_SIZE}x${MAX_PLAYER_CLAIM_SIZE}`, { defaultValue: `${size.x}x${size.z}` });
     const res = await forceShow(player, form);
     if (!res) return;
     if (!isStorageReady() || !player.isValid || !isAdmin(player)) return;
     if (res.canceled || !res.formValues) return system.run(() => showAdminGlobalSettings(player));
-    const sizeMatch = res.formValues[0].match(/^(\d+)x(\d+)$/i);
-    if (!sizeMatch) {
-        player.sendMessage("§cInvalid format. Use WxW for size (e.g., 100x100).");
+    const newSize = readClaimSize(res.formValues[0]);
+    if (!newSize) {
+        player.sendMessage(`§cEnter width and length as WxL, up to ${MAX_PLAYER_CLAIM_SIZE} per side.`);
         return system.run(() => showAdminGlobalDefaultSizeEditor(player));
     }
-    ALL_DATA.globalSettings.defaultMaxSize = { x: parseInt(sizeMatch[1], 10), z: parseInt(sizeMatch[2], 10) };
+    ALL_DATA.globalSettings.defaultMaxSize = newSize;
     if (!saveAllData()) return player.sendMessage("§cClaim change was not saved. Storage is paused; ask an operator to restore or reload it.");
     player.sendMessage(`§aUpdated default max claim size for all new players.`);
     system.run(() => showAdminGlobalSettings(player));
@@ -233,7 +244,8 @@ export async function showAdminLimitPlayerSelect(player) {
 async function showAdminLimitMenu(player, targetName) {
     if (!isStorageReady() || !player.isValid || !isAdmin(player)) return;
     const pData = getPlayerData(targetName);
-    const form = new ActionFormData().title(`Set Limits for ${targetName}`).body(`Current Limits:\nClaim Count: ${pData.limits.claims}\nMax Size: ${pData.limits.maxSize.x}x${pData.limits.maxSize.z}`);
+    const size = getBoundedClaimSize(pData.limits.maxSize);
+    const form = new ActionFormData().title(`Set Limits for ${targetName}`).body(`Current Limits:\nClaim Count: ${pData.limits.claims}\nMax Size: ${size.x}x${size.z}`);
     form.button("Set Claim Amount").button("Set Max Claim Size").button("Back");
     const res = await forceShow(player, form);
     if (!res) return;
@@ -268,17 +280,18 @@ async function showAdminLimitAmountEditor(player, targetName) {
 async function showAdminLimitSizeEditor(player, targetName) {
     if (!isStorageReady() || !player.isValid || !isAdmin(player)) return;
     const pData = getPlayerData(targetName);
-    const form = new ModalFormData().title(`Set Max Size for ${targetName}`).textField("Max Size (WidthxWidth):", "e.g. 50x50", { defaultValue: `${pData.limits.maxSize.x}x${pData.limits.maxSize.z}` });
+    const size = getBoundedClaimSize(pData.limits.maxSize);
+    const form = new ModalFormData().title(`Set Max Size for ${targetName}`).textField("Max Size (Width × Length):", `e.g. ${MAX_PLAYER_CLAIM_SIZE}x${MAX_PLAYER_CLAIM_SIZE}`, { defaultValue: `${size.x}x${size.z}` });
     const res = await forceShow(player, form);
     if (!res) return;
     if (!isStorageReady() || !player.isValid || !isAdmin(player)) return;
     if (res.canceled || !res.formValues) return system.run(() => showAdminLimitMenu(player, targetName));
-    const sizeMatch = res.formValues[0].match(/^(\d+)x(\d+)$/i);
-    if (!sizeMatch) {
-        player.sendMessage("§cInvalid format. Use WxW for size (e.g., 100x100).");
+    const newSize = readClaimSize(res.formValues[0]);
+    if (!newSize) {
+        player.sendMessage(`§cEnter width and length as WxL, up to ${MAX_PLAYER_CLAIM_SIZE} per side.`);
         return system.run(() => showAdminLimitSizeEditor(player, targetName));
     }
-    pData.limits.maxSize = { x: parseInt(sizeMatch[1], 10), z: parseInt(sizeMatch[2], 10) };
+    pData.limits.maxSize = newSize;
     if (!saveAllData()) return player.sendMessage("§cClaim change was not saved. Storage is paused; ask an operator to restore or reload it.");
     player.sendMessage(`§aUpdated max claim size for ${targetName}.`);
     system.run(() => showAdminLimitMenu(player, targetName));

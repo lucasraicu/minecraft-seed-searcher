@@ -1,5 +1,5 @@
 import { world } from "@minecraft/server";
-import { DATA_KEY, DEFAULT_CLAIM_LIMIT, DEFAULT_MAX_CLAIM_SIZE_X, DEFAULT_MAX_CLAIM_SIZE_Z, CLAIM_DEPTH, DEFAULT_CLAIM_TOOL } from "./config.js";
+import { DATA_KEY, DEFAULT_CLAIM_LIMIT, DEFAULT_MAX_CLAIM_SIZE_X, DEFAULT_MAX_CLAIM_SIZE_Z, MAX_PLAYER_CLAIM_SIZE, CLAIM_DEPTH, DEFAULT_CLAIM_TOOL } from "./config.js";
 
 const CHUNK_CHAR_LIMIT = 7500;
 const SCHEMA_VERSION = 2;
@@ -187,6 +187,7 @@ function verifyOrWriteLegacyBackup(legacyString) {
 }
 
 export function loadAllData() {
+    lastSavedSnapshot = undefined; // the first save after a load always writes
     try {
         _isStorageFrozen = false;
         storageError = null;
@@ -366,6 +367,27 @@ export function loadAllData() {
 
 let claimWriteObserver;
 export function observeClaimWrites(observer){claimWriteObserver=observer;}
+/** Canonical snapshot text of the last successful save in this session; unset after load or a failure. */
+let lastSavedSnapshot;
+
+/**
+ * Periodic and departure saves. When the canonical snapshot equals the last one this session wrote,
+ * storage already holds exactly this data, so the generation flip, the identical chunk writes and the
+ * write observer (claim revision and directory refresh) are skipped. Any difference, including a
+ * first-time player record added by direct mutation, saves exactly as before. Uninitialized or frozen
+ * storage and an unserializable snapshot take the original saveAllData path and its refusal/logging.
+ */
+export function saveAllDataIfChanged() {
+    if (!isStorageInitialized || _isStorageFrozen || lastSavedSnapshot === undefined) return saveAllData();
+    let snapshot;
+    try {
+        snapshot = JSON.stringify(normalizeData(ALL_DATA));
+    } catch {
+        return saveAllData();
+    }
+    return snapshot === lastSavedSnapshot ? true : saveAllData();
+}
+
 export function saveAllData(verify = false) {
     if (!isStorageInitialized) {
         console.error('[Claims] Storage must be loaded successfully before saving.');
@@ -405,15 +427,21 @@ export function saveAllData(verify = false) {
         if (verify && world.getDynamicProperty(HEAD_KEY) !== headPayload) throw Error('Claim snapshot head did not read back');
 
         currentGeneration = nextGen;
+        lastSavedSnapshot = fullString;
         claimWriteObserver?.();
         return true;
     } catch (e) {
+        lastSavedSnapshot = undefined;
         _isStorageFrozen = true;
         claimWriteObserver?.();
         storageError = `Save failed: ${e?.message || e}`;
         console.error('[Claims] FAILED to save data snapshot; freezing storage to protect data:', e);
         return false;
     }
+}
+
+export function getBoundedClaimSize(size) {
+    return { x: Math.min(MAX_PLAYER_CLAIM_SIZE, size.x), z: Math.min(MAX_PLAYER_CLAIM_SIZE, size.z) };
 }
 
 export function getPlayerData(playerName) {
@@ -445,17 +473,20 @@ export function getClaimAt(location, dimensionId) {
     const blockZ = Math.floor(location.z);
     if (!Number.isFinite(blockX) || !Number.isFinite(blockZ)) return undefined;
 
-    return ALL_DATA.claims.filter(claim => {
+    // One pass instead of filter + sort: the smallest containing claim, and on equal areas the first
+    // in claim order (what the stable sort returned first).
+    let best, bestArea = Infinity;
+    for (const claim of ALL_DATA.claims) {
         const claimDim = claim.dimension || 'minecraft:overworld';
-        if (claimDim !== targetDim) return false;
+        if (claimDim !== targetDim) continue;
         const inXZ = blockX >= claim.min.x && blockX <= claim.max.x &&
             blockZ >= claim.min.z && blockZ <= claim.max.z;
-        if (!inXZ) return false;
-        if (typeof claim.baseY === 'number') {
-            return location.y >= (claim.baseY - CLAIM_DEPTH);
-        }
-        return true;
-    }).sort((a,b)=>(a.max.x-a.min.x+1)*(a.max.z-a.min.z+1)-(b.max.x-b.min.x+1)*(b.max.z-b.min.z+1))[0];
+        if (!inXZ) continue;
+        if (typeof claim.baseY === 'number' && !(location.y >= (claim.baseY - CLAIM_DEPTH))) continue;
+        const area = (claim.max.x - claim.min.x + 1) * (claim.max.z - claim.min.z + 1);
+        if (best === undefined || area < bestArea) { best = claim; bestArea = area; }
+    }
+    return best;
 }
 
 /*

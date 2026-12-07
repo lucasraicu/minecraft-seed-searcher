@@ -19,7 +19,7 @@ import {personalCycleTerms,type CombatTermsVersion} from './competitive_policy.j
  *    or tagged combat disconnect execution.
  * 4. killStreakBest is permanently recorded and NEVER resets (persists across deaths and Ascension).
  * 5. Rated Colosseum arena matches strictly suppress ALL streak perks: no Speed, no Night Vision,
- *    no Flame Strikes, no Absorption, no Slowness, and NO Phoenix Defiance.
+ *    no Strength, no Flame Strikes, no Slowness, and NO Phoenix Defiance.
  * 6. Pure, immutable, deterministic functions with zero Minecraft BDS runtime dependencies.
  */
 
@@ -46,14 +46,17 @@ export const MAX_ASCENSION_TOTAL_SWEEP_COINS = 300; // 200 Treasury + 50 Civic +
 export const TIER_3_KILL_SPEED_LEVEL = 1;
 export const TIER_3_KILL_SPEED_DURATION_SECONDS = 5.0;
 
-export const TIER_5_PASSIVE_SPEED_LEVEL = 1;
+export const TIER_5_PASSIVE_SPEED_LEVEL = 2; // Speed II while the streak is active
 export const TIER_5_FLAME_STRIKES_DURATION_SECONDS = 2.5;
-export const TIER_5_KILL_ABSORPTION_HEARTS = 2;
-export const TIER_5_KILL_ABSORPTION_HP = 4;
-export const TIER_5_KILL_ABSORPTION_DURATION_SECONDS = 30.0;
+// Rampage's on-kill absorption hearts are retired (owner decision, December 5). The constants stay at
+// zero so saved kill-reward records from earlier builds still validate and replay as recorded.
+export const TIER_5_KILL_ABSORPTION_HEARTS = 0;
+export const TIER_5_KILL_ABSORPTION_HP = 0;
+export const TIER_5_KILL_ABSORPTION_DURATION_SECONDS = 0;
 
+export const TIER_7_PASSIVE_STRENGTH_LEVEL = 1; // Strength I while the streak is active
 export const TIER_7_THUNDERCLAP_SLOWNESS_LEVEL = 1;
-export const TIER_7_THUNDERCLAP_SLOWNESS_DURATION_SECONDS = 1.5;
+export const TIER_7_THUNDERCLAP_SLOWNESS_DURATION_SECONDS = 2.0;
 
 export const PHOENIX_HP_RESTORED = 8; // 4 hearts = 8 HP
 export const PHOENIX_SPEED_LEVEL = 2; // Speed II
@@ -376,14 +379,16 @@ export function freezeStreakState(state: PlayerStreakState): PlayerStreakState {
  *
  * SPECIFICATION CONTRACT:
  * - Rated Colosseum arena matches strictly suppress ALL streak perks:
- *   no Speed, no Night Vision, no Flame Strikes, no Absorption, no Slowness, and NO Phoenix Defiance.
+ *   no Speed, no Night Vision, no Strength, no Flame Strikes, no Slowness, and NO Phoenix Defiance.
  * - In wilderness:
  *   - streak 0-2: No special powers.
- *   - streak 3-4: On kill Speed I (5s) + hunger refill; white wind trail.
- *   - streak 5-6: Speed I + Night Vision; Melee Flame Strikes (2.5s); On kill 2 absorption hearts (30s) + hunger refill.
- *                 Fiery aura + white wind trail. Civic bounty qualified.
- *   - streak 7-9: Jump crits inflict Slowness I (1.5s). Phoenix Defiance lifeline eligible. Hunter radar 5s overdrive.
- *                 Plus all streak 5-6 perks.
+ *   - streak 3-4: On kill Speed I (5s) + full hunger and saturation refill; white wind trail.
+ *   - streak 5-6: Speed II + Night Vision while active; Melee Flame Strikes (2.5s); on kill full hunger and
+ *                 saturation refill. White wind trail. Civic bounty qualified. (No absorption hearts, no fiery aura.)
+ *   - streak 7-9: Strength I while active. Jump crits inflict Slowness I (2s). Phoenix Defiance lifeline eligible.
+ *                 Hunter radar 5s overdrive. Plus all streak 5-6 perks.
+ * Strength is reported by passiveStrengthLevel(), not by this record, so saved recovery records keep
+ * the same fields and stay readable by earlier builds during a rollback.
  *   - streak 10+: All powers of streak 7-9 (prior to Ascension retirement).
  */
 export function evaluateEffectivePowers(
@@ -446,9 +451,10 @@ export function evaluateEffectivePowers(
     onKillSpeedDurationSeconds: tier3Plus && !tier5Plus ? TIER_3_KILL_SPEED_DURATION_SECONDS : 0,
     onKillHungerRefill: tier3Plus,
     onKillSaturationRefill: tier3Plus,
-    onKillAbsorptionHearts: tier5Plus ? TIER_5_KILL_ABSORPTION_HEARTS : 0,
-    onKillAbsorptionHp: tier5Plus ? TIER_5_KILL_ABSORPTION_HP : 0,
-    onKillAbsorptionDurationSeconds: tier5Plus ? TIER_5_KILL_ABSORPTION_DURATION_SECONDS : 0,
+    // Absorption hearts are retired at every tier.
+    onKillAbsorptionHearts: 0,
+    onKillAbsorptionHp: 0,
+    onKillAbsorptionDurationSeconds: 0,
 
     // Lifeline: eligible if streak >= 7 and not yet consumed
     phoenixDefianceEligible: tier7Plus && !phoenixConsumed,
@@ -460,9 +466,19 @@ export function evaluateEffectivePowers(
 
     // Cosmetics & Civics
     whiteWindTrail: tier3Plus,
-    fieryAura: tier5Plus,
+    // The fiery aura is retired at every tier; the field stays for saved-record compatibility.
+    fieryAura: false,
     civicBountyQualified: tier5Plus,
   });
+}
+
+/**
+ * Strength amplifier level granted while a wilderness streak is active: Strength I at 7+ kills,
+ * none below 7 or in the Colosseum.
+ */
+export function passiveStrengthLevel(streak: number, inArena: boolean): number {
+  if (inArena || typeof streak !== 'number' || !Number.isSafeInteger(streak)) return 0;
+  return streak >= STREAK_TIER_THUNDERCLAP_MIN ? TIER_7_PASSIVE_STRENGTH_LEVEL : 0;
 }
 
 /**
@@ -641,18 +657,18 @@ export function processArenaMatch(
 export function streakKillRewards(newStreak: number): KillRewards | null {
   if (newStreak >= ASCENSION_STREAK_THRESHOLD) return null;
   if (newStreak >= STREAK_TIER_RAMPAGE_MIN) {
-    // Streak 5+: 2 absorption hearts (4 HP) for 30s + hunger refill
+    // Streak 5+: full hunger and saturation refill. Passive Speed II is already active; no absorption.
     return Object.freeze({
-      speedGranted: false, // passive speed is already persistent at streak 5+
+      speedGranted: false,
       speedLevel: 0,
       speedDurationSeconds: 0,
       hungerRefilled: true,
       saturationRefilled: true,
-      absorptionGranted: true,
-      absorptionHearts: TIER_5_KILL_ABSORPTION_HEARTS,
-      absorptionHp: TIER_5_KILL_ABSORPTION_HP,
-      absorptionDurationSeconds: TIER_5_KILL_ABSORPTION_DURATION_SECONDS,
-      absorptionRefreshOnly: true, // refreshes duration, does not stack infinitely
+      absorptionGranted: false,
+      absorptionHearts: 0,
+      absorptionHp: 0,
+      absorptionDurationSeconds: 0,
+      absorptionRefreshOnly: false,
     });
   }
   if (newStreak >= STREAK_TIER_WIND_TRAIL_MIN) {
@@ -681,9 +697,9 @@ export function streakKillRewards(newStreak: number): KillRewards | null {
  * 2. Ineligible kills (non-bounty, arena, self-kills) produce zero changes.
  * 3. Kill rewards:
  *    - Streak 3-4: Speed I (5s) + full hunger/saturation refill.
- *    - Streak 5-6: 2 Golden Absorption Hearts (4 HP, 30s refresh, does not stack) + hunger refill.
+ *    - Streak 5-6: full hunger/saturation refill (passive Speed II and Night Vision are already active).
  *                  5th kill triggers Rampage announcement & 50-coin civic bounty qualification.
- *    - Streak 7-9: Jump crits slowness, Phoenix Defiance armed (if not yet consumed), radar overdrive.
+ *    - Streak 7-9: Strength I, jump-crit Slowness I (2s), Phoenix Defiance armed (if not yet consumed), radar overdrive.
  *    - Streak 10: Gladiator Ascension!
  *      - 200-Coin Ascension Jackpot from Royal Treasury.
  *      - Sweeps active bounty on player's head (50 civic + up to 50 player = up to 300 coins).

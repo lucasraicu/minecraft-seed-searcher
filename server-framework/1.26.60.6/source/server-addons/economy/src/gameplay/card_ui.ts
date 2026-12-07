@@ -6,7 +6,7 @@ import {communityLinks,openCommunityLink,type CommunityLink} from './community_l
  */
 
 import {openReadyToCollect} from './ready_to_collect.js';
-import { showMenu, type MenuSpec } from './ui/menu.js';
+import { plain, showMenu, tone, type MenuSpec } from './ui/menu.js';
 import {handleFinancialCommand} from './financial_gameplay.js';
 import { system, type Player } from "@minecraft/server";
 import type { EconomyPlatform, LotRecord } from "./types.js";
@@ -16,6 +16,7 @@ import { handleTransferFlow } from './transfers_ui.js';
 import { showCapturedSaleNotice } from './sale_notices.js';
 import { openRulesGuide } from './rules_guide_ui.js';
 import { buildServerCardStatusLines, buildShortCalendarLines, buildTownScheduleSnapshot } from './town_schedule.js';
+import { isWealthHudVisible, setWealthHudVisible } from './wealth_hud.js';
 
 const MAX_CARD_ITERATIONS = 50;
 
@@ -37,6 +38,34 @@ async function showCardMenuWithBusyRetry<K extends string>(
     if (attempt < maxAttempts && canContinue()) await delayTicks(5);
   }
   return { kind: 'busy' } as const;
+}
+
+async function openHudSettings(player: Player, platform: EconomyPlatform, canContinue: () => boolean): Promise<boolean> {
+  while (canContinue()) {
+    let visible: boolean;
+    try {
+      visible = isWealthHudVisible(player);
+    } catch {
+      player.sendMessage('§c[HUD Settings] Could not load your preference. Try again.');
+      return true;
+    }
+    const response = await showMenu(player, {
+      area: 'Server Card',
+      screen: 'HUD Settings',
+      exit: 'back',
+      body: [`Coins, Pending & Kill Streak: ${visible ? tone('success', 'On') : tone('muted', 'Off')}`],
+      buttons: [{ id: 'toggle', label: visible ? 'Turn off' : 'Turn on' }],
+    });
+    if (!canContinue() || response.kind !== 'selected') return false;
+    if (response.id === 'exit') return true;
+    try {
+      setWealthHudVisible(player, platform, !visible);
+    } catch {
+      player.sendMessage('§c[HUD Settings] Could not save your preference. Try again.');
+      return true;
+    }
+  }
+  return false;
 }
 
 /**
@@ -95,20 +124,20 @@ export async function openCardUI(
       }
 
       let bodyText =
-        `§7Account: §e${player.name}§r\n` +
-        `§7Available: §6${coins.toLocaleString()} coins§r\n` +
-        `§7Pending: §6${balRes.value.pendingCoins.toLocaleString()} coins §7(collect at the bank)\n` +
-        `§7Total wealth: §6${balRes.value.totalWealth.toLocaleString()} coins\n` +
-        `§7Withdrawable value: §b${diamonds.toLocaleString()} diamonds§r\n\n` +
+        `Account: ${tone('value', plain(player.name))}\n` +
+        `Available: ${tone('value', `${coins.toLocaleString()} coins`)}\n` +
+        `Pending: ${tone('value', `${balRes.value.pendingCoins.toLocaleString()} coins`)} ${tone('muted', '(collect at the bank)')}\n` +
+        `Total wealth: ${tone('value', `${balRes.value.totalWealth.toLocaleString()} coins`)}\n` +
+        `Withdrawable value: ${tone('value', `${diamonds.toLocaleString()} diamonds`)}\n\n` +
         `${buildServerCardStatusLines(scheduleSnapshot).join('\n')}\n\n` +
-        `§eActive Market Listings (${myLots.length} / ${platform.engine.getConfig().maxLotsPerStall}):\n`;
+        `${tone('value', `Active Market Listings (${myLots.length} / ${platform.engine.getConfig().maxLotsPerStall})`)}\n`;
 
       if (myLots.length === 0) {
-        bodyText += "§7(No active lots currently listed)\n";
+        bodyText += tone('muted', 'No active lots currently listed') + '\n';
       } else {
         for (const lot of myLots) {
-          const itemName = lot.itemPreview.nameTag || lot.itemPreview.typeId;
-          bodyText += ` §7• §f${itemName} x${lot.count} §7— §6${lot.priceCoins} coins §7[Stall ${lot.stallId}]\n`;
+          const itemName = plain(lot.itemPreview.nameTag || lot.itemPreview.typeId);
+          bodyText += ` • ${itemName} x${lot.count} — ${tone('value', `${lot.priceCoins} coins`)} ${tone('muted', `[Stall ${lot.stallId}]`)}\n`;
         }
       }
 
@@ -123,6 +152,7 @@ export async function openCardUI(
         {id:'collect',label:'Ready to collect',icon:'textures/blocks/chest_front'},
         {id:'calendar',label:'Calendar',detail:'Chicago schedule & live status',icon:'textures/items/clock_item'},
         {id:'rules_guide',label:'Rules Guide',detail:'Chapters & !rules recovery',icon:'textures/items/book_written'},
+        {id:'hud_settings',label:'HUD Settings',detail:'Show or hide the balance row'},
         ...communityLinks
       ]}, iter === 0, canContinue);
       if(!player.isValid||!SessionManager.isCurrent(player,token)||platform.account(player)!==accountId)return;
@@ -131,6 +161,10 @@ export async function openCardUI(
         return;
       }
       if(response.kind!=='selected'||response.id==='exit')return;
+      if(response.id==='hud_settings'){
+        if (!(await openHudSettings(player, platform, canContinue))) return;
+        continue;
+      }
       if(response.id==='rules_guide'){
         const nav=await openRulesGuide(player,platform,{callerOwnsSession:true});
         if(nav!=='back')return;

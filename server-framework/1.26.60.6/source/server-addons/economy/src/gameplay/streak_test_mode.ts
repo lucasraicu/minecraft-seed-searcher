@@ -80,4 +80,5 @@ function removeTestEffects(player: Player): void {
     owned.suppress('night_vision');
     owned.suppress('absorption');
   }
+  if (tier && tier >= 7) owned.suppress('strength');
 }

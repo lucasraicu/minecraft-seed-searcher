@@ -8,6 +8,7 @@ import {
   MockEntity
 } from '@minecraft/server';
 import { createBankRuntime, type BankState, type BankLayoutConfig } from '../../src/runtime/bank.js';
+import { BANK_REGISTRATION_PROPERTY, writeBankRegistration } from '../../src/runtime/bank_registration.js';
 import { STANDARD_WALLBOARD_OFFSETS } from '../../src/runtime/bank_access_policy.js';
 import { bankZoneId, requestBankProtection, bankProtectionReady, normalizeBankFixtures, invalidateBankProtection } from '../../src/runtime/bank_protection_bridge.js';
 import { ScriptEventSource } from '@minecraft/server';
@@ -95,6 +96,93 @@ function setupBankFixture() {
 describe('Bank Access Guard - 1-Tick Movement Enforcement', () => {
   beforeEach(() => {
     setupBankFixture();
+  });
+
+  it('skips registration reads on an empty guard tick and enforces on arrival', () => {
+    const rt = createBankRuntime(LAYOUT);
+    rt.installProtection();
+    const guard = [...system._intervals.values()][0];
+    assert.ok(guard);
+
+    const original = world.getDynamicProperty;
+    let reads = 0;
+    world.getDynamicProperty = (key: string) => {
+      if (key === 'bedrock_econ:bank_state') reads++;
+      return original.call(world, key);
+    };
+    try {
+      guard();
+      assert.equal(reads, 0);
+      const surveyor = createTestPlayer('TownMapSurveyor');
+      surveyor.addTag(`economy:map_surveyor:${surveyor.id}`);
+      mockHost.players = [surveyor];
+      guard();
+      assert.equal(reads, 0, 'a tagged surveyor does not activate the player guard');
+
+      const visitor = createTestPlayer('Arriving', false, { x: ORIGIN.x + 16, y: ORIGIN.y + 1, z: ORIGIN.z + 10 });
+      mockHost.players = [visitor];
+      guard();
+      assert.equal(reads, 1);
+      assert.deepEqual(visitor.location, { x: ORIGIN.x + 16.5, y: ORIGIN.y + 2, z: ORIGIN.z + 15.5 });
+      guard();
+      assert.equal(reads, 1, 'an occupied tick reuses the validated registration');
+    } finally {
+      world.getDynamicProperty = original;
+    }
+  });
+
+  it('leaves operators and players in other dimensions at their positions', () => {
+    const rt = createBankRuntime(LAYOUT);
+    rt.installProtection();
+    const position = { x: ORIGIN.x + 16, y: ORIGIN.y + 1, z: ORIGIN.z + 10 };
+    const operator = createTestPlayer('Operator', true, position);
+    const remote = createTestPlayer('Remote', false, position);
+    remote.dimension = world.getDimension('minecraft:nether');
+    mockHost.players = [operator, remote];
+
+    system._tick();
+    assert.deepEqual(operator.location, position);
+    assert.deepEqual(remote.location, position);
+    assert.deepEqual(operator.messages, []);
+    assert.deepEqual(remote.messages, []);
+  });
+
+  it('reloads registration on the next occupied tick after an uncertain write', () => {
+    const rt = createBankRuntime(LAYOUT);
+    rt.installProtection();
+    const guard = [...system._intervals.values()][0];
+    assert.ok(guard);
+    const visitor = createTestPlayer();
+    mockHost.players = [visitor];
+    guard();
+
+    const shift = 100;
+    const moved = {
+      ...STATE,
+      cx: STATE.cx + shift,
+      origin: { ...ORIGIN, x: ORIGIN.x + shift },
+      bounds: {
+        min: { ...BOUNDS.min, x: BOUNDS.min.x + shift },
+        max: { ...BOUNDS.max, x: BOUNDS.max.x + shift }
+      }
+    };
+    const original = world.setDynamicProperty;
+    world.setDynamicProperty = (key, value) => {
+      original.call(world, key, value);
+      if (key === BANK_REGISTRATION_PROPERTY) throw new Error('Lost write acknowledgement');
+    };
+    try {
+      assert.throws(() => writeBankRegistration(JSON.stringify(moved)), /Lost write acknowledgement/);
+    } finally {
+      world.setDynamicProperty = original;
+    }
+
+    mockHost.setBlock(DIM, { x: moved.origin.x + 16, y: ORIGIN.y + 1, z: ORIGIN.z + 15 }, 'minecraft:stone');
+    mockHost.setBlock(DIM, { x: moved.origin.x + 16, y: ORIGIN.y + 2, z: ORIGIN.z + 15 }, 'minecraft:air');
+    mockHost.setBlock(DIM, { x: moved.origin.x + 16, y: ORIGIN.y + 3, z: ORIGIN.z + 15 }, 'minecraft:air');
+    visitor.location = { x: moved.origin.x + 16, y: ORIGIN.y + 1, z: ORIGIN.z + 10 };
+    guard();
+    assert.deepEqual(visitor.location, { x: moved.origin.x + 16.5, y: ORIGIN.y + 2, z: ORIGIN.z + 15.5 });
   });
 
   it('allows non-OP visitor to walk freely in public concourse (local z >= 14) without teleport or messages', () => {

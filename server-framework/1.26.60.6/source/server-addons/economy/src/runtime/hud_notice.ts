@@ -59,6 +59,8 @@ export function releaseHudNotice(id:string,source:string,token?:object):boolean{
  leases.delete(id);return true;
 }
 
+export function releasePlayerHud(id: string): void { leases.delete(id); }
+
 export function hudNoticeActive(id:string):boolean{return current(id)!==undefined;}
 export function hudNoticeOwner(id:string):{priority:HudPriority;source:string}|undefined{
  const lease=current(id);return lease&&{priority:lease.priority,source:lease.source};

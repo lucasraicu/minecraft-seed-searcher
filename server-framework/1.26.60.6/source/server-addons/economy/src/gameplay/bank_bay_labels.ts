@@ -11,10 +11,16 @@ export class BankBayLabelController {
   private storefrontShapes=new Map<string,TextPrimitive>();private storefrontKey='';
   clear():void {for(const shape of [...this.shapes.values(),...this.storefrontShapes.values()])try{shape.remove();}catch{}this.shapes.clear();this.storefrontShapes.clear();this.storefrontKey='';this.originKey='';this.generation=-1;}
   refresh(platform:EconomyPlatform,players:readonly Player[]):void {
-    const bank=platform.bank.getState(),registry=platform.services?.registry();
-    if(!bank||bank.structureHash!==BANK_SETUP_TEMPLATE_SHA256||registry?.phase!=='READY'){this.clear();return;}
+    // Viewer gates run before the storage registry read (load + checksum): an empty town skips the Bank state
+    // read too, and a town with nobody in a label zone only reads the Bank state needed to classify them.
+    // Either way existing labels are cleared, exactly as the original did once it reached these checks.
+    if(!players.some(player=>player.isValid)){this.clear();return;}
+    const bank=platform.bank.getState();
+    if(!bank||bank.structureHash!==BANK_SETUP_TEMPLATE_SHA256){this.clear();return;}
     const staffViewers=bankLabelViewers(bank,players,'upstairs'),publicViewers=bankLabelViewers(bank,players,'public');
     if(!staffViewers.length&&!publicViewers.length){this.clear();return;}
+    const registry=platform.services?.registry();
+    if(registry?.phase!=='READY'){this.clear();return;}
     const dimension=world.getDimension(bank.dimension),key=JSON.stringify([bank.origin,bank.dimension]);
     if(key!==this.originKey)this.clear();this.originKey=key;
     const owners=new Map(platform.services!.ownership().map(row=>[row.columnId,row.accountId]));

@@ -114,6 +114,45 @@ export function runRestockCycle(deps: RestockIntervalDeps): number {
   return cursor;
 }
 
+/** Horizontal radius within which a viewer keeps a listing shelf display refreshed. */
+export const SHELF_VIEW_RADIUS=32;
+export interface ShelfRefreshTick {busy:boolean}
+export interface ShelfRefreshDeps {
+  qualified:()=>boolean;
+  players:()=>readonly Pick<Player,'isValid'|'dimension'|'location'>[];
+  stalls:()=>Iterable<{stallId:string;status:string;location:{dimension:string;x:number;z:number}}>;
+  bank:Pick<BankRuntime,'isMaintenance'|'getState'>;
+  gateway:Pick<FinancialGateway<ItemStack>,'ready'>;
+  refresh:(stallId:string)=>Promise<void>;
+  warn?:(message:string)=>void;
+}
+/**
+ * One 20-tick listing shelf pass (display only; sale, stock and custody gates live in the refresh and
+ * transaction paths). A shelf refreshes only when a valid player is within SHELF_VIEW_RADIUS of an ACTIVE
+ * stall, so the viewer test runs first on in-memory ledger stalls and live player positions: with no
+ * eligible viewer the pass returns before the Bank state read, maintenance check and ledger audit.
+ * With a viewer in range the original gates, Bank binding check and per-stall range recheck run unchanged.
+ */
+export function runShelfRefreshTick(tick:ShelfRefreshTick,deps:ShelfRefreshDeps):void{
+  if(tick.busy||!deps.qualified())return;
+  const players=deps.players().filter(player=>player.isValid);
+  if(!players.length)return;
+  const inView=(stall:{location:{dimension:string;x:number;z:number}})=>players.some(player=>player.isValid&&player.dimension.id===stall.location.dimension&&
+    Math.hypot(player.location.x-stall.location.x,player.location.z-stall.location.z)<SHELF_VIEW_RADIUS);
+  let viewed=false;
+  for(const stall of deps.stalls())if(stall.status==='ACTIVE'&&inView(stall)){viewed=true;break;}
+  if(!viewed||deps.bank.isMaintenance()||!deps.gateway.ready)return;
+  tick.busy=true;
+  const warn=deps.warn??(message=>console.warn(message));
+  void (async()=>{try{
+    const state=deps.bank.getState();if(!state)return;const linked=new Set(storefrontBindings(state).map(binding=>binding.stallId));
+    for(const stall of deps.stalls()){
+      if(stall.status!=='ACTIVE'||!linked.has(stall.stallId)||!inView(stall))continue;
+      try{await deps.refresh(stall.stallId);}catch(error){warn(`[Listing shelf ${stall.stallId}] ${String(error)}`);}
+    }
+  }finally{tick.busy=false;}})();
+}
+
 export function createPlatform(): EconomyPlatform {
   const storage = new WorldStoragePort();
   const bank = createBankRuntime();
@@ -150,18 +189,13 @@ export function createPlatform(): EconomyPlatform {
     if(!storefrontBindings(state).some(binding=>binding.stallId===stall))return escrow.stockReady(stall);
     return listingShelves.ready(stall,creating);
   }catch{return false;}});
-  let shelfTickBusy=false;
+  const shelfTick:ShelfRefreshTick={busy:false};
   system.runInterval(()=>{
-    if(shelfTickBusy||platform?.isNativeShelfDisplayQualified?.()!==true||platform?.isNativeCatalogQualified?.()!==true||bank.isMaintenance()||!services.gateway.ready)return;
-    shelfTickBusy=true;
-    void (async()=>{try{
-      const state=bank.getState();if(!state)return;const linked=new Set(storefrontBindings(state).map(binding=>binding.stallId));
-      const players=gameplayPlayers();
-      for(const stall of engine.getLedger().stalls.values()){
-        if(stall.status!=='ACTIVE'||!linked.has(stall.stallId)||!players.some(player=>player.isValid&&player.dimension.id===stall.location.dimension&&Math.hypot(player.location.x-stall.location.x,player.location.z-stall.location.z)<32))continue;
-        try{await listingShelves.refresh(stall.stallId);}catch(error){console.warn(`[Listing shelf ${stall.stallId}] ${String(error)}`);}
-      }
-    }finally{shelfTickBusy=false;}})();
+    runShelfRefreshTick(shelfTick,{
+      qualified:()=>platform?.isNativeShelfDisplayQualified?.()===true&&platform?.isNativeCatalogQualified?.()===true,
+      players:gameplayPlayers,stalls:()=>engine.getLedger().stalls.values(),
+      bank,gateway:services.gateway,refresh:stallId=>listingShelves.refresh(stallId),
+    });
   },20);
   bank.setEngine(engine);
   bank.installProtection();

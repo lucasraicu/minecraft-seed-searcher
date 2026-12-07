@@ -1,4 +1,4 @@
-import {MAX_CONFIRMED_MILESTONES} from './advancements.js';
+import {CURRENT_MILESTONE_IDS} from './advancements.js';
 import {profileProgress,type AdvancementCount} from './profile_progress.js';
 import type {Player} from '@minecraft/server';
 import {competitionWeek} from '../core/competitive_policy.js';
@@ -13,8 +13,9 @@ import {PAGE_SIZE,barStep,paginate,plain,showMenu,tone} from './ui/menu.js';
 export type ProfileSubject={kind:'player'|'team';id:string};
 interface ProfileView {name:string;lines:string[];teamId?:string;}
 const ROLE_ORDER:Readonly<Record<TeamRole,number>>={OWNER:0,OFFICER:1,MEMBER:2};
+const CURRENT_MILESTONE_COUNT = CURRENT_MILESTONE_IDS.length;
 function validMilestoneCount(value:unknown):number|undefined{
- return typeof value==='number'&&Number.isSafeInteger(value)&&value>=0&&value<=MAX_CONFIRMED_MILESTONES?value:undefined;
+ return typeof value==='number'&&Number.isSafeInteger(value)&&value>=0&&value<=CURRENT_MILESTONE_COUNT?value:undefined;
 }
 function validAdvancementCount(entry:AdvancementCount|undefined):entry is AdvancementCount{
  return entry!==undefined&&Number.isSafeInteger(entry.done)&&Number.isSafeInteger(entry.total)&&entry.total>=1&&entry.done>=0&&entry.done<=entry.total;
@@ -70,7 +71,7 @@ export function readProfile(state:Installed,viewer:string,subject:ProfileSubject
   const milestoneCounts=orderedMembers.map(m=>{const player=online.get(m.accountId);return player?validMilestoneCount(state.milestoneCount?.(player)):undefined;});
   const milestonesKnown=orderedMembers.length>0&&milestoneCounts.every((v):v is number=>v!==undefined);
   const milestonesDone=milestonesKnown?milestoneCounts.reduce((sum,v)=>sum+v,0):undefined;
-  const milestonesMax=milestonesKnown?MAX_CONFIRMED_MILESTONES*orderedMembers.length:undefined;
+  const milestonesMax=milestonesKnown?CURRENT_MILESTONE_COUNT*orderedMembers.length:undefined;
   const advCounts=orderedMembers.map(m=>progress.get(m.accountId));
   const advKnown=orderedMembers.length>0&&advCounts.every(validAdvancementCount);
   const advDone=advKnown?advCounts.reduce((sum,v)=>sum+v!.done,0):undefined;
@@ -119,10 +120,18 @@ export function readProfile(state:Installed,viewer:string,subject:ProfileSubject
   `Hall of Fame ascensions: ${s.totalAscensions}`,`Collected bounty trophies on record: ${trophies}`,
   wanted?`WANTED: ${wanted} coins`:'No active bounty',
   ...(viewer===id?['Your accepted hunts: '+(state.combat.acceptedHunts(id,now).map(h=>name(h.target)).join(', ')||'None')]:[]),
-  'Server milestones: '+(milestones===undefined?'Unavailable':`${milestones} of ${MAX_CONFIRMED_MILESTONES}`),
+  'Server milestones: '+(milestones===undefined?'Unavailable':`${milestones} of ${CURRENT_MILESTONE_COUNT}`),
   'Advancements: '+(validAdvancementCount(playerAdv)?`${playerAdv.done} of ${playerAdv.total}`:'Unavailable'),...crowns];
  return {name:name(id),lines,teamId};
 }
+function playerProfileDisplayLine(line:string):string{
+ if(line.startsWith('WANTED:'))return tone('warning',line);
+ const split=line.indexOf(': ');
+ if(split<0)return line;
+ const label=line.slice(0,split+2),value=line.slice(split+2);
+ return label+tone(value==='Unavailable'||value==='None'?'muted':'value',value);
+}
+
 export async function showProfile(player:Player,state:Installed,subject:ProfileSubject,valid:()=>boolean):Promise<'back'|'closed'>{
  const viewer=state.platform.account(player);let page=0;
  if(!valid())return 'closed';
@@ -140,7 +149,8 @@ export async function showProfile(player:Player,state:Installed,subject:ProfileS
   const view=readProfile(state,viewer,subject,Date.now(),progress);
   const list=paginate(view.lines,page,pageSize);page=list.page;
   const result=await showMenu(player,{area:subject.kind==='player'?'Player profile':'Team profile',screen:view.name,
-   body:[view.name,...list.items],pager:list,buttons:view.teamId?[{id:'team',label:'View team profile',icon:'textures/items/book_normal'}]:[]});
+   body:[tone('value',plain(view.name)),...(subject.kind==='player'?list.items.map(playerProfileDisplayLine):list.items)],
+   pager:list,buttons:view.teamId?[{id:'team',label:'View team profile',icon:'textures/items/book_normal'}]:[]});
   if(!valid()||state.platform.account(player)!==viewer||result.kind!=='selected')return 'closed';
   if(result.id==='exit')return 'back';
   if(result.id==='previous')page--;else if(result.id==='next')page++;

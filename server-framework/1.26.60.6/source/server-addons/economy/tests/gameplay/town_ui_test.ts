@@ -137,7 +137,23 @@ test('coexistence: only the factory entry changes; VCMC, Advancements and unmark
  assert.deepEqual(Object.keys(router).sort(),['main_screen_content/server_form_factory','namespace']);
  assert.equal(router.namespace,'server_form');
  assert.deepEqual(router['main_screen_content/server_form_factory'],{control_ids:{long_form:'@town_ui.action_router',custom_form:'@town_ui.modal_router'}});
- const rpFiles=existsSync(rpUiDir)?readdirSync(rpUiDir):[];assert.ok(!rpFiles.includes('hud_screen.json'));
+ const rpFiles=existsSync(rpUiDir)?readdirSync(rpUiDir):[];
+ const hud=JSON.parse(readFileSync(resolve(rpUiDir,'hud_screen.json'),'utf8'));
+ const popup='item_name_text_root/item_text_aligner/item_text_control/item_text_label';
+ assert.deepEqual(Object.keys(hud),['namespace',popup,'hud_actionbar_text']);
+ const bar=hud.hud_actionbar_text;
+ assert.equal(bar.anchor_from,'$ct_actionbar_anchor');
+ assert.equal(bar.anchor_to,'$ct_actionbar_anchor');
+ assert.equal(bar['$ct_actionbar_anchor|default'],'center');
+ assert.deepEqual(bar.variables.map((route: any)=>route['$ct_actionbar_anchor']),['bottom_middle','bottom_middle','center']);
+ assert.deepEqual(bar.variables.map((route: any)=>route['$ct_actionbar_offset']),[[0,-62],[0,-52],[0,'50%-65px']]);
+ assert.equal(hud.namespace,'hud');
+ const modification=hud[popup].modifications[0];
+ assert.equal(modification.array_name,'bindings');
+ assert.equal(modification.operation,'insert_back');
+ assert.equal(modification.value[0].target_property_name,'#visible');
+ for(const name of ['Server Card','Book of Advancements','Grave Key','Rules Guide'])
+   assert.ok(modification.value[0].source_property_name.includes(`(#text - '${name}')`));
  for(const retired of ['_ui_defs.json','server_form.json','town_ui.json','town_spike.json'])assert.ok(!rpFiles.includes(retired),`retired ${retired} must be absent from economy_rp/ui`);
  for(const file of [townUi,spike])for(const key of Object.keys(file)){
   const name=key.split('@')[0];

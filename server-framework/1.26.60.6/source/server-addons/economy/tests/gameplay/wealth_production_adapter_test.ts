@@ -87,6 +87,24 @@ describe("Authoritative Wealth Production Adapter & Cadence", () => {
     assert.equal(lb.entries[1].rank, 2);
   });
 
+  test("saved exact bot names are absent from wealth rankings while similar human names remain", () => {
+    const { platform } = mockEnv;
+    platform.engine.getLedger().accounts.clear();
+    const bot = platform.engine.getOrCreateAccount("old_server_actor", "TownMapSurveyor");
+    bot.coins = 1000;
+    const townSetup = platform.engine.getOrCreateAccount("town_setup_actor", "TownSetup");
+    townSetup.coins = 2000;
+    const human = platform.engine.getOrCreateAccount("offline_human", "TownMapSurveyorFan");
+    human.coins = 2;
+    const similarHuman = platform.engine.getOrCreateAccount("similar_human", "TownSetupFan");
+    similarHuman.coins = 1;
+
+    assert.deepEqual(computeRankedWealthEntries(platform).map(row => row.accountId), ["offline_human", "similar_human"]);
+    assert.deepEqual(getRankedLeaderboard(platform, true).entries.map(row => row.displayName), ["TownMapSurveyorFan", "TownSetupFan"]);
+    assert.equal(platform.engine.getLedger().accounts.get("old_server_actor")?.coins, 1000);
+    assert.equal(platform.engine.getLedger().accounts.get("town_setup_actor")?.coins, 2000);
+  });
+
   test("safe display name fallback NEVER outputs internal account IDs", () => {
     assert.equal(sanitizeSafeDisplayName(undefined), "Unknown");
     assert.equal(sanitizeSafeDisplayName(""), "Unknown");

@@ -2,13 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
+import {passValue, checkedInPass} from '../vendor/advancements/scripts/core/pass.js';
 import {isMapSurveyor,isGameplayPlayer} from '../vendor/advancements/scripts/core/map-surveyor.js';
 
 const marked={name:'TownMapSurveyor',id:'42',isValid:true,hasTag:tag=>tag==='economy:map_surveyor:42'};
 const human={...marked,id:'43'};
 function load(file,bindings) {
  const source=readFileSync(new URL('../vendor/advancements/scripts/core/'+file,import.meta.url),'utf8');
- const context=vm.createContext({isMapSurveyor,isGameplayPlayer,...bindings});
+ const context=vm.createContext({isMapSurveyor,isGameplayPlayer,passValue,checkedInPass,...bindings});
  vm.runInContext(source.replace(/^import .*;$/gm,'').replace(/^export /gm,''),context);
  return context;
 }

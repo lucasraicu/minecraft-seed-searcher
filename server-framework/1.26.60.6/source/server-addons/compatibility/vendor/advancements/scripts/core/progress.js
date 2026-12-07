@@ -39,7 +39,9 @@ export function onRevoke(fn) {
 /** Why the player can't make progress on `adv` right now, or undefined if they can. */
 export function blockedReason(player, adv) {
   if (isMapSurveyor(player)) return "map surveyor";
-  if (!isTabOpen(adv.tab, recordOf(player))) return isTabEnabled(adv.tab) ? `tab ${adv.tab} is locked for them (unlockedBy)` : `tab ${adv.tab} is switched off`;
+  const record = recordOf(player);
+  if (!record.available) return "saved advancement progress is unavailable";
+  if (!isTabOpen(adv.tab, record)) return isTabEnabled(adv.tab) ? `tab ${adv.tab} is locked for them (unlockedBy)` : `tab ${adv.tab} is switched off`;
   if (!getSetting("creativeProgress")) {
     try {
       if (player.getGameMode() === GameMode.Creative) return "they're in Creative and Creative progress is off";
@@ -99,7 +101,7 @@ export function awardCriterion(player, advId, criterion) {
   const record = recordOf(player);
   if (record.isDone(advId) || record.hasCriterion(advId, criterion)) return false;
   if (!canProgress(player, adv)) return false;
-  record.addCriterion(advId, criterion);
+  if (!record.addCriterion(advId, criterion)) return false;
   for (const fn of criterionListeners) guard(`criterion listener for ${advId}`, () => fn({ player, record, advancement: adv, criterion }));
   if (requirementsMet(record, adv)) finish(player, record, adv, "criteria");
   return true;
@@ -128,7 +130,7 @@ export function grant(target, advId, source = "api") {
   const player = typeof target === "string" ? undefined : target;
   if (isMapSurveyor(player) || (!player && world.getAllPlayers().some(p => p.id === target && isMapSurveyor(p)))) return false;
   const record = player ? recordOf(player) : getRecord(target);
-  if (record.isDone(advId)) return false;
+  if (!record.available || record.isDone(advId)) return false;
   for (const c of adv.criterionOrder) record.addCriterion(advId, c);
   return finish(player, record, adv, source);
 }
@@ -149,6 +151,7 @@ export function revoke(target, advId) {
 export function revokeCriterion(target, advId, criterion) {
   const id = typeof target === "string" ? target : target.id;
   const record = getRecord(id);
+  if (!record.available) return false;
   if (record.isDone(advId)) record.done.delete(advId);
   return record.removeCriterion(advId, criterion);
 }

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { MAX_PLAYER_CLAIM_SIZE } from '../scripts/config.js';
 
 function fixture() {
   const properties = new Map(), players = [], intervals = [], outlines = [];
@@ -15,7 +16,7 @@ function fixture() {
   const context = vm.createContext({ world, console, Map, Set, Date, Math,
     system: { run: callback => callback(), runInterval: callback => intervals.push(callback) },
     DATA_KEY: 'claims', DEFAULT_CLAIM_LIMIT: 3, DEFAULT_MAX_CLAIM_SIZE_X: 50,
-    DEFAULT_MAX_CLAIM_SIZE_Z: 50, DEFAULT_CLAIM_TOOL: 'minecraft:feather',
+    DEFAULT_MAX_CLAIM_SIZE_Z: 50, MAX_PLAYER_CLAIM_SIZE, DEFAULT_CLAIM_TOOL: 'minecraft:feather',
     CLAIM_DEPTH: 20, INSPECTOR_TOOL: 'minecraft:stick', CLICK_DELAY_MS: 0,
     PROTECTED_BLOCKS: new Set(['minecraft:chest']), SHOW_BORDER_PARTICLES_ON_ENTRY: false,
     HEAL_IN_CLAIMS: false, isAdmin: player => Boolean(player.admin),
@@ -159,6 +160,30 @@ test('an adjacent selection that shares no X/Z block still reaches the confirm s
   assert.equal(f.player.notices.some(message => /overlaps/.test(message)), false);
   assert.equal(f.forms.length, 1);
   assert.ok(f.player.notices.includes('§eClaim creation canceled.'));
+});
+
+test('solo and team claims enforce the inclusive 64-block cap even with a legacy size override', async () => {
+  for (const team of [0, 4]) {
+    const f = claimFixture({ team, manager: true, limit: team ? 2 : 1 });
+    f.ALL_DATA.players[f.player.name] = { limits: { claims: 6, maxSize: { x: 75, z: 75 } } };
+    const origin = { x: 100, y: 64, z: 100 };
+    for (const [x, z] of [[164, 163], [163, 164]]) {
+      f.select(origin, { x, y: 64, z });
+      assert.match(f.player.notices.at(-1), /max size is 64x64/);
+      f.context.confirmBaseSelection(f.player, origin, { x, z }, 64, false, team);
+      assert.match(f.player.notices.at(-1), /Claim limits changed/);
+    }
+    assert.equal(f.forms.length, 0);
+    assert.equal(f.ALL_DATA.claims.length, 1);
+
+    f.context.forceShow = async (player, form) => { f.forms.push(form); return { canceled: false, selection: 0 }; };
+    f.select(origin, { x: 163, y: 64, z: 163 });
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(f.forms.length, 1);
+    assert.equal(f.ALL_DATA.claims.length, 2);
+    assert.equal(f.ALL_DATA.claims.at(-1).max.x, 163);
+    assert.equal(f.ALL_DATA.claims.at(-1).max.z, 163);
+  }
 });
 
 test('a team member who is not owner or officer is refused a team base at selection and at confirmation', async () => {

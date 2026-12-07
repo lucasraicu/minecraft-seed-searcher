@@ -19,6 +19,7 @@ import { CombatServices } from '../../src/core/combat_services.js';
 import { LotteryServices } from '../../src/core/lottery_services.js';
 import { initializeChatAndBroadcasts } from '../../src/gameplay/chat_and_commands.js';
 import { openCardUI } from '../../src/gameplay/card_ui.js';
+import { isWealthHudVisible } from '../../src/gameplay/wealth_hud.js';
 import { openRulesGuide, RULES_CHAPTERS } from '../../src/gameplay/rules_guide_ui.js';
 import { buildTownScheduleSnapshot, buildFullCalendarLines, buildServerCardStatusLines } from '../../src/gameplay/town_schedule.js';
 import { isPlayerAttackAllowed } from '../../src/core/pvp_policy.js';
@@ -42,6 +43,34 @@ function fixture(operator=false){
   installFinancialGameplay(platform);
   return {player,platform,engine,storage,escrow,inventory,account,removeCard:()=>{owned=false;}};
 }
+test('an unactivated Server Card exposes persistent personal HUD settings', async () => {
+  const {platform, engine} = createMockPlatform();
+  const player = new MockPlayer('hud-settings', 'Alex');
+  const account = engine.getOrCreateAccount(platform.account(player as any), player.name);
+  player.inventoryItems[0] = {typeId: 'economy:bank_card', amount: 1} as any;
+  const titleAndButton = [
+    ['Server Card', 'HUD Settings'],
+    ['Server Card · HUD Settings', 'Turn off'],
+    ['Server Card · HUD Settings', 'Back'],
+    ['Server Card', 'Close'],
+  ];
+  ActionFormData.prototype.show = async function () {
+    const [title, button] = titleAndButton.shift()!;
+    assert.equal(this.titleText, title);
+    if (button === 'Turn off') assert.match(this.bodyText ?? '', /Kill Streak: §aOn§r/);
+    if (button === 'Back') assert.match(this.bodyText ?? '', /Kill Streak: §7Off§r/);
+    const selection = this.buttons.findIndex(row => row.text.split('\n')[0] === button);
+    assert.ok(selection >= 0, button);
+    return {canceled: false, selection};
+  };
+  await openCardUI(player as any, platform);
+  assert.equal(titleAndButton.length, 0);
+  assert.equal(player.getDynamicProperty('economy:show_wealth_hud'), false);
+  assert.equal(isWealthHudVisible(new MockPlayer('hud-settings-other', 'Sam') as any), true);
+  assert.ok(!engine.getAccount(account.id)?.bankCardActivated);
+  assert.equal(SessionManager.isBusy(player as any), false);
+});
+
 test('actual Daily command buys five tickets with a real account debit and durable quota instead of a fake success message',async()=>{
   const f=fixture();let formSeen=false;
   ActionFormData.prototype.show=async function(){assert.equal((this as any).buttons.length,9);assert.match((this as any).bodyText,/Bought today · 0\/5/);formSeen=true;return {canceled:false,selection:4};};
@@ -134,6 +163,7 @@ test('starter guide retries a busy first visit, remembers a shown guide and perm
  ActionFormData.prototype.show=async function(){
   shown++;
   assert.match(this.titleText,/Start here/);
+  assert.match(this.bodyText,/Coins, Pending & Kill Streak.*Server Card.*HUD Settings.*before bank activation/);
   return {canceled:true,cancelationReason:shown===1?'UserBusy':'UserClosed'} as any;
  };
  await openStartGuide(player as any,true);
@@ -542,6 +572,49 @@ test('Stage 5C !arena returns on Cancel and rejects native close, UserBusy, stal
  assert.ok(f.alice.messagesSent.some(m=>m.includes('Casual and FFA need native qualification')));
 });
 
+test('offline bot records stay out of Glory, Slayer and Hall of Fame player lists', async () => {
+ const f=multiArenaFixture();
+ f.state.deathProducer=true;
+ f.state.classify=()=>'WILDERNESS';
+ const savedPlayers=[
+  {id:'acc_saved_surveyor',name:'TownMapSurveyor',score:2000},
+  {id:'acc_saved_town_setup',name:'TownSetup',score:2100},
+  {id:'acc_saved_human',name:'TownMapSurveyorFan',score:1400},
+  {id:'acc_similar_human',name:'TownSetupFan',score:1450},
+ ];
+ for(const {id,name} of savedPlayers) f.engine.getOrCreateAccount(id,name);
+ f.state.gateway.transact({issuer:'standings_fixture',sequence:1,body:{},now:T},draft=>{
+  for(const {id,name,score} of savedPlayers){
+   const profile=f.state.combat.profile(id);
+   profile.elo=score;
+   profile.arenaWins=1;
+   profile.streak={...profile.streak,slayerKillsTotal:score,killStreakBest:10};
+   draft.state(`combat:profile:${id}`,profile);
+   draft.state(`combat:hall:${id}`,{accountId:id,displayName:name,inductionId:`award:${id}`,
+    timestamp:T,streakRetired:10,ascensionNumber:1,slayerKillsTotal:score,
+    treasuryRewardCoins:100,civicBountySweptCoins:0,playerBountySweptCoins:0,totalCoinsAwarded:100});
+  }
+  return {saved:true};
+ });
+
+ for(const command of ['!glory','!slayer','!bounty']){
+  const rows:string[]=[];
+  ActionFormData.prototype.show=async function(){
+   const buttons=(this.buttons||[]).map((button:any)=>button.text);
+   if(this.titleText==='Bounties'){
+    return {canceled:false,selection:buttons.findIndex(text=>text.startsWith('Hall of Fame'))} as any;
+   }
+   rows.push(...buttons);
+   return {canceled:true} as any;
+  };
+  assert.equal(await handleFinancialCommand(f.alice as any,command),true);
+  assert.ok(rows.some(text=>text.includes('TownMapSurveyorFan')),command);
+  assert.ok(rows.some(text=>text.includes('TownSetupFan')),command);
+  assert.ok(rows.every(text=>!/(?:TownMapSurveyor|TownSetup)(?!Fan)/.test(text)),command);
+ }
+ assert.equal(f.engine.getAccount('acc_saved_surveyor')?.displayName,'TownMapSurveyor');
+});
+
 test('Standalone !glory shows ranked draws and public cards while the attendant puts Rules first and keeps personal results',async()=>{
  const f=multiArenaFixture();
  // Match 1: Bob beats Carol (1v1, 5c) -> Bob 1016 (1W), Carol 984 (1L)
@@ -666,7 +739,7 @@ function bountyFixture(targetCount=10){
  };
 }
 
-test('Stage 6A !bounty Board, paged Targets, Back to same page, Hunt detail, compass delivery and Rules navigation',async()=>{
+test('Stage 6A !bounty Board, paged Targets, Back to same page, Hunt detail, tracking license and Rules navigation',async()=>{
  const f=bountyFixture(10);
  try{
   const {bountyTime}=await import('../../src/gameplay/bounty_presentation.js');
@@ -699,7 +772,7 @@ test('Stage 6A !bounty Board, paged Targets, Back to same page, Hunt detail, com
    'Bounties','Bounties · Rules & fees','Bounties','Bounties · Targets','Bounties · Targets','Bounties · Hunt Target08','Bounties · Targets','Bounties',
   ]);
   assert.match(visited[0].body,/10.*active bounties · 1 resolving/);
-  assert.match(visited[0].body,/Tracking compass: 2 coins.*choose Accept hunt/);
+  assert.match(visited[0].body,/Tracking license: 2 coins.*Accept a wanted player's hunt to start tracking automatically/);
   assert.ok(visited[0].icons.includes('textures/items/iron_sword'));
   assert.ok(visited[0].icons.includes('textures/items/gold_ingot'));
   assert.ok(visited[0].icons.includes('textures/items/gold_nugget'));
@@ -727,7 +800,7 @@ test('Stage 6A !bounty Board, paged Targets, Back to same page, Hunt detail, com
   await new Promise(resolve=>setTimeout(resolve,10));
   assert.equal(f.engine.getAccount('acc_alice')!.coins,aliceBefore-2,JSON.stringify(f.alice.messagesSent));
   assert.equal(f.state.combat.isAcceptedHunter('acc_alice','acc_t8',T),true);
-  assert.ok(f.bags.get('alice')!.some(item=>item?.typeId==='economy:bounty_compass'));
+  assert.ok(!f.bags.get('alice')!.some(item=>item?.typeId==='economy:bounty_compass'),'no compass is issued');
   assert.equal(SessionManager.isBusy(f.alice as any),false);
 
   visited.length=0;step=0;
@@ -742,9 +815,9 @@ test('Stage 6A !bounty Board, paged Targets, Back to same page, Hunt detail, com
    return {canceled:true,cancelationReason:'UserClosed'} as any;
   };
   assert.equal(await handleFinancialCommand(f.alice as any,'!bounty'),true);
-  assert.ok(visited[3].body.includes('You already hold the tracking compass'));
+  assert.ok(visited[3].body.includes('Accepted hunt: active. Tracking this target in your HUD.'));
   assert.equal(visited[3].buttons.includes('Accept hunt (2 coins)'),false);
-  assert.ok(visited[3].buttons.includes('Compass already active'));
+  assert.ok(visited[3].buttons.includes('Stop tracking'));
   assert.equal(f.engine.getAccount('acc_alice')!.coins,aliceBefore-2,JSON.stringify(f.alice.messagesSent));
   assert.equal(SessionManager.isBusy(f.alice as any),false);
  }finally{f.cleanup();}
@@ -1446,8 +1519,10 @@ test('Saturday heartbeat freezes first and keeps independent jobs moving after a
     (...args:TArgs):TResult => { assertCutoff(); jobs.push(key); return call(...args); };
   services.combat.resolvePendingDeaths = wrap('deaths', services.combat.resolvePendingDeaths.bind(services.combat));
   services.combat.settleExpired = wrap('bounties', services.combat.settleExpired.bind(services.combat));
-  f.engine.openCrownAuction = wrap('crown', f.engine.openCrownAuction.bind(f.engine));
-  services.combat.advanceArenaQueue = wrap('arena', services.combat.advanceArenaQueue.bind(services.combat));
+  // The loop reaches these steps through their read-only due checks; with nothing due it skips the
+  // audited calls, so the checks mark that the independent jobs still ran after the Mega fault.
+  f.engine.crownAuctionOpenDue = wrap('crown', f.engine.crownAuctionOpenDue.bind(f.engine));
+  services.combat.arenaQueueIdle = wrap('arena', services.combat.arenaQueueIdle.bind(services.combat));
   services.arena = {qualified:true, eligible:()=>true, admit:()=>{}};
   const due = services.lottery.mega()!.schedule.drawTargetEpochMs;
   Date.now = () => due;
@@ -1632,7 +1707,7 @@ test('Rules Guide (!rules, all chapters/Back/hand item, Add-ons & Packs, Server 
   Date.now=()=>T;
 
   // 3. !rules chat alias intercepts, retries UserBusy once, works outside 2048x2048/maintenance, visits all chapters + Back, and checks Add-ons & Packs
-  const forms:Array<{title:string;body:string;buttons:string[]}>=[];
+  const forms:Array<{title:string;body:string;buttons:string[];icons:string[]}>=[];
   let attempts=0;
   const chapterVisits:RulesChapterId[]=RULES_CHAPTERS.map(c=>c.id);
   let chapterIdx=0;
@@ -1642,7 +1717,7 @@ test('Rules Guide (!rules, all chapters/Back/hand item, Add-ons & Packs, Server 
    attempts++;
    if(attempts===1)return {canceled:true,cancelationReason:FormCancelationReason.UserBusy} as any;
    const btns=(this.buttons||[]).map((b:any)=>b.text.split('\n')[0]);
-   forms.push({title:this.titleText??'',body:this.bodyText??'',buttons:btns});
+   forms.push({title:this.titleText??'',body:this.bodyText??'',buttons:btns,icons:(this.buttons||[]).map((b:any)=>b.icon)});
    if(this.titleText==='Rules Guide'){
     if(chapterIdx<chapterVisits.length){
      const targetLabel=RULES_CHAPTERS[chapterIdx++].label;
@@ -1652,11 +1727,11 @@ test('Rules Guide (!rules, all chapters/Back/hand item, Add-ons & Packs, Server 
     return {canceled:false,selection:btns.indexOf('Close')} as any;
    }
    if(expectingChapter){
-    if(this.titleText==='Rules Guide · Voice chat (VCMC)'&&!triedPrevious&&btns.includes('◀ Previous')){
+    if(this.titleText==='Rules Guide · Voice chat (VCMC)'&&!triedPrevious&&btns.includes('Previous Page')){
      triedPrevious=true;
-     return {canceled:false,selection:btns.indexOf('◀ Previous')} as any;
+     return {canceled:false,selection:btns.indexOf('Previous Page')} as any;
     }
-    if(btns.includes('Next ▶'))return {canceled:false,selection:btns.indexOf('Next ▶')} as any;
+    if(btns.includes('Next Page'))return {canceled:false,selection:btns.indexOf('Next Page')} as any;
     expectingChapter=false;
     return {canceled:false,selection:btns.indexOf('Contents')} as any;
    }
@@ -1676,10 +1751,17 @@ test('Rules Guide (!rules, all chapters/Back/hand item, Add-ons & Packs, Server 
   assert.deepEqual(firstContents.buttons.slice(0,2),['Getting started','Voice chat (VCMC)']);
   const voice=forms.filter(x=>x.title==='Rules Guide · Voice chat (VCMC)');
   assert.match(voice[0].body,/1 \/ 5/);
-  assert.equal(voice[0].buttons.includes('◀ Previous'),false);
+  assert.equal(voice[0].buttons.includes('Previous Page'),false);
   assert.match(voice[1].body,/2 \/ 5/);
   assert.match(voice[2].body,/1 \/ 5/);
-  assert.equal(voice.at(-1)!.buttons.includes('Next ▶'),false);
+  assert.equal(voice.at(-1)!.buttons.includes('Next Page'),false);
+  // The arrow is the image beside the existing page label.
+  for(const form of [voice[0],voice[1],voice.at(-1)!]){
+   assert.ok(form.buttons.includes('Contents'));
+   for(const label of form.buttons)assert.doesNotMatch(label,/[◀▶←→]/);
+  }
+  assert.deepEqual(voice[1].buttons,['Previous Page','Next Page','Contents']);
+  assert.deepEqual(voice[1].icons,['textures/ui/arrow_left','textures/ui/arrow_right','textures/items/book_normal']);
   assert.match(voice.at(-1)!.body,/5 \/ 5/);
   assert.match(chapterBody('Voice chat (VCMC)'),/Server → Join a server/);
   for(const command of ['verify','menu','m','d','groups','groups-settings','book']){
@@ -1696,16 +1778,16 @@ test('Rules Guide (!rules, all chapters/Back/hand item, Add-ons & Packs, Server 
   for(const required of [
    'Server Packs & Mechanics',
    'Central Bank & Player Economy: Bank, stalls, requests',
-   'Land Claim: Defaults 6 claims, 75x75 max',
+   'Land Claim: One solo base or two shared team bases, each up to 64 × 64 blocks.',
    'Gravestones: Hit/mine your own grave',
    'BedrockAdvancements: Milestones via Advancements book',
    'WorldBorder: Fixed 2048x2048 Overworld and 1024x1024 Nether',
-   'Stalkers: Nighttime Overworld encounters',
    'VCMC Server: Proximity voice & groups',
    'Visual Packs: Clear Glass and Brewing Potion Guide.'
   ]){
    assert.ok(addons.includes(required),`Missing Add-ons & Packs line: ${required}`);
   }
+  assert.doesNotMatch(addons, /Stalkers: Nighttime Overworld encounters/);
   assert.equal(SessionManager.isBusy(f.player as any),false);
 
   // 4. Hand item (economy:rules_guide) works outside card range & retries UserBusy via itemUse handler

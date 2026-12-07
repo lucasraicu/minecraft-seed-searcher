@@ -37,7 +37,7 @@
  * 5. Wilderness Streak Powers Application & Arena Suppression:
  *    - Connected with streak_powers.ts:
  *      - Wilderness: apply Speed I and Night Vision for streaks 5+, Melee Flame Strikes (2.5s burn),
- *        jump-crit Slowness (1.5s), Phoenix Defiance fatal-hit interception (restores 8 HP, 4s Speed II,
+ *        jump-crit Slowness (2s), passive Strength I at 7+, Phoenix Defiance fatal-hit interception (restores 8 HP, 4s Speed II,
  *        pushes enemies ~5 blocks).
  *      - Arena: ALL streak perks, absorption, fire, speed, and Phoenix are STRICTLY SUPPRESSED.
  * 6. Equipment Custody Admission Gate:
@@ -80,6 +80,7 @@ import {
   StreakResetCause,
   createInitialStreakState,
   evaluateEffectivePowers,
+  passiveStrengthLevel,
   evaluateMeleeHit,
   canTriggerPhoenix,
   processPhoenixLifeline,
@@ -535,6 +536,14 @@ export class CombatRuntime {
 
   public getDeferredQueueLength(): number {
     return this.deferredMutations.length;
+  }
+
+  /** True when tick() and the persisted recovery state have nothing in flight: no match, staging,
+   * pending arena death or result, deferred mutation, combat tag or plaza restoration. */
+  public isQuiescent(): boolean {
+    return this.matches.size === 0 && this.stagedFfaPlayers.size === 0 && this.groupStaging.size === 0 &&
+      this.pendingArenaDeaths.size === 0 && this.unacknowledgedArenaResults.size === 0 &&
+      this.deferredMutations.length === 0 && this.combatTags.size === 0 && this.pendingPlazaRestorations.size === 0;
   }
 
   public processDeferredMutations(): number {
@@ -2206,7 +2215,7 @@ export class CombatRuntime {
       this.env?.setOnFire(event.targetId, hitEffects.igniteDurationSeconds);
     }
 
-    // Apply Thunderclap Crits (1.5s Slowness I)
+    // Apply Thunderclap Crits (2s Slowness I)
     if (hitEffects.inflictSlowness && hitEffects.slownessDurationSeconds > 0) {
       const durationTicks = Math.round(hitEffects.slownessDurationSeconds * 20);
       this.env?.applyEffect(event.targetId, 'slowness', durationTicks, hitEffects.slownessLevel - 1);
@@ -2297,12 +2306,17 @@ export class CombatRuntime {
     const powers = evaluateEffectivePowers(streak, false);
 
     if (powers.speedBuffLevel > 0) {
-      // Refresh passive Speed I
+      // Refresh passive Speed (Speed II from 5 kills)
       this.env?.applyEffect(playerId, 'speed', 600, powers.speedBuffLevel - 1);
     }
     if (powers.hasNightVision) {
       // Refresh passive Night Vision
       this.env?.applyEffect(playerId, 'night_vision', 600, 0);
+    }
+    const strength = passiveStrengthLevel(streak, false);
+    if (strength > 0) {
+      // Refresh passive Strength I from 7 kills
+      this.env?.applyEffect(playerId, 'strength', 600, strength - 1);
     }
   }
 
@@ -2311,6 +2325,7 @@ export class CombatRuntime {
     // External potion/beacon/addon effects do not become ours by sharing a type.
     this.env?.removeEffect(playerId, 'speed');
     this.env?.removeEffect(playerId, 'night_vision');
+    this.env?.removeEffect(playerId, 'strength');
     this.env?.removeEffect(playerId, 'slowness');
     this.env?.removeEffect(playerId, 'absorption');
   }

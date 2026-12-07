@@ -156,7 +156,7 @@ describe('Vendor Milestones 11 & 16 Full Lifecycle & Retry Tests', () => {
     return player;
   }
 
-  function setupFullBridge() {
+  function setupFullBridge(stalkerEncounters = true) {
     resetHarness();
     const bankState = { cx: 0, cz: 0 };
     const fakePlatform: any = {
@@ -169,7 +169,7 @@ describe('Vendor Milestones 11 & 16 Full Lifecycle & Retry Tests', () => {
     };
 
     const companion = new ServerMilestonesCompanion(fakePlatform);
-    installVendorMilestoneBridges(fakePlatform, companion);
+    installVendorMilestoneBridges(fakePlatform, companion, { stalkerEncounters });
     companion.initialize();
 
     return { companion, fakePlatform };
@@ -187,6 +187,30 @@ describe('Vendor Milestones 11 & 16 Full Lifecycle & Retry Tests', () => {
   });
 
   describe('Milestone #11: Don\'t Blink (Stalker eye-contact retreat) Lifecycle', () => {
+    it('ignores live encounters after retirement and honors previously stored proof', () => {
+      const { companion } = setupFullBridge(false);
+      const player = createTestPlayer('legacy-player', 'LegacyPlayer');
+      const id = 'server_milestones:dont_blink';
+      const proof = JSON.stringify({
+        version: 1, eventId: STALKER_EYE_CONTACT_EVENT_ID,
+        player: player.name, playerId: player.id, entityType: 'pntmc:cave_stalker', entityId: 'ent-1',
+        dimension: 'minecraft:overworld', durationTicks: 32, encounterId: 'pntmc:cave_stalker:ent-1:1000',
+        reason: 'eye_contact_retreat', timestamp: Date.now()
+      });
+
+      dispatchScriptEvent(STALKER_EYE_CONTACT_EVENT_ID, proof);
+      companion.retryPendingMilestone(player);
+      assert.equal(sentEvents.filter(event => event.id === 'ba:grant').length, 0);
+      assert.equal(player.getDynamicProperty(STALKER_EYE_CONTACT_PENDING_PROP), undefined);
+
+      player.setDynamicProperty(STALKER_EYE_CONTACT_PENDING_PROP, proof);
+      companion.retryPendingMilestone(player);
+      assert.equal(sentEvents.filter(event => event.id === 'ba:grant').length, 1);
+      dispatchScriptEvent('ba:completed', JSON.stringify({id, tab:'server_milestones', frame:'challenge', playerId:player.id, player:player.name}));
+      assert.equal(companion.loadPersistedMilestones(player).has(id), true);
+      assert.equal(player.getDynamicProperty(STALKER_EYE_CONTACT_PENDING_PROP), undefined);
+    });
+
     it('executes full happy path: durable pending -> live event -> ba.grant -> ba:completed -> local persistence -> pending clear', () => {
       const { companion } = setupFullBridge();
       const player = createTestPlayer('player-1', 'StalkerTarget');

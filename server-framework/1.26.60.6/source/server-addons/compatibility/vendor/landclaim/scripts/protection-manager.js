@@ -2,7 +2,7 @@ import { installHudNoticeClient, showSharedHudNotice, clearSharedHudNotice } fro
 installHudNoticeClient('landclaim');
 import {allocateBaseId,baseScope,baseTeam,baseOwnerLabel,ownsBase,mayUseBase,quotaClaims} from './team-bases.js';
 import { world, system, PlayerPermissionLevel } from "@minecraft/server";
-import { ALL_DATA, isStorageReady, saveAllData, getClaimAt, getPlayerData } from "./database.js";
+import { ALL_DATA, isStorageReady, saveAllData, getClaimAt, getPlayerData, getBoundedClaimSize } from "./database.js";
 import { isBankClaim, isAuthorizedBankFixtureBlock, isVerifiedBankZone, isAuthorizedBankRenovation } from "./bank-bridge.js";
 import { INSPECTOR_TOOL, CLICK_DELAY_MS, PROTECTED_BLOCKS, CLAIM_DEPTH, DEFAULT_CLAIM_TOOL, SHOW_BORDER_PARTICLES_ON_ENTRY, HEAL_IN_CLAIMS } from "./config.js";
 import { isAdmin, visualizeClaim } from "./utils.js";
@@ -514,7 +514,7 @@ function handleClaimTool(player, location) {
         const max = { x: Math.max(selection.pos1.x, selection.pos2.x), z: Math.max(selection.pos1.z, selection.pos2.z) };
         const sizeX = max.x - min.x + 1;
         const sizeZ = max.z - min.z + 1;
-        const maxSize = {x:Math.min(75,pData.limits.maxSize.x),z:Math.min(75,pData.limits.maxSize.z)};
+        const maxSize = getBoundedClaimSize(pData.limits.maxSize);
 
         if (!isAdminClaiming && (sizeX > maxSize.x || sizeZ > maxSize.z)) {
             return player.sendMessage(`§cClaim too large! Your max size is ${maxSize.x}x${maxSize.z}. This is ${sizeX}x${sizeZ}.`);
@@ -551,8 +551,8 @@ export function confirmBaseSelection(player,min,max,baseY,isAdminClaiming,expect
     const scope=isAdminClaiming?undefined:baseScope(player);
     if (!isStorageReady() || !player.isValid || player.dimension.id !== "minecraft:overworld" || (isAdminClaiming && !isAdmin(player))) return;
     // Confirm against current claims and limits after the asynchronous form.
-    const limitsNow = getPlayerData(player.name).limits;
-    if (!isAdminClaiming && (!scope||scope.team!==expectedTeam||(scope.team&&!scope.manager)||quotaClaims(player).length>=scope.limit||sizeX>Math.min(75,limitsNow.maxSize.x)||sizeZ>Math.min(75,limitsNow.maxSize.z))) {
+    const maxSize = getBoundedClaimSize(getPlayerData(player.name).limits.maxSize);
+    if (!isAdminClaiming && (!scope||scope.team!==expectedTeam||(scope.team&&!scope.manager)||quotaClaims(player).length>=scope.limit||sizeX>maxSize.x||sizeZ>maxSize.z)) {
         return player.sendMessage("§cClaim limits changed while this menu was open. Please select the area again.");
     }
     if (ALL_DATA.claims.some(c => (c.dimension || "minecraft:overworld") === "minecraft:overworld" && max.x >= c.min.x && min.x <= c.max.x && max.z >= c.min.z && min.z <= c.max.z)) {

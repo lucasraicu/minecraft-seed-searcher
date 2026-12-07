@@ -8,7 +8,7 @@ import type {TeamBasePort} from '../../src/core/team_bases.js';
 import {WeeklyCompetition} from '../../src/core/weekly_competition.js';
 import {CombatServices} from '../../src/core/combat_services.js';
 import {competitionWeek} from '../../src/core/competitive_policy.js';
-import {MAX_CONFIRMED_MILESTONES} from '../../src/gameplay/advancements.js';
+import {CURRENT_MILESTONE_IDS} from '../../src/gameplay/advancements.js';
 import {formatProgressBar,readProfile,showProfile} from '../../src/gameplay/profiles_ui.js';
 import {openTeamsMenu} from '../../src/gameplay/teams_ui.js';
 import {plain} from '../../src/gameplay/ui/menu.js';
@@ -139,8 +139,8 @@ test('team profile renders complete public data in section order with accurate m
   'Team wealth rank: #1',
   'Kills: 1 this week · 1 all time',
   'Team progress',
-  `Combined server milestones: 16 of ${MAX_CONFIRMED_MILESTONES*2}`,
-  '[█████░░░░░] 50%',
+  `Combined server milestones: 16 of ${CURRENT_MILESTONE_IDS.length*2}`,
+  '[█████░░░░░] 53%',
   'Combined Advancements: 60 of 150',
   '[████░░░░░░] 40%',
   'Trophies & championships',
@@ -257,7 +257,7 @@ test('Teams -> My profile -> View team profile and Weekly standings -> team row 
  ]);
  assert.equal(queries.length,3);
  assert.deepEqual(queries,[['native_a'],['native_a'],['native_a','native_b']]);
- assert.ok(seen[3].body.includes(`Combined server milestones: 16 of ${MAX_CONFIRMED_MILESTONES*2}`));
+ assert.ok(seen[3].body.includes(`Combined server milestones: 16 of ${CURRENT_MILESTONE_IDS.length*2}`));
  assert.ok(seen[3].body.includes('Combined Advancements: 60 of 150'));
  assert.equal(SessionManager.isBusy(f.pA as any),false);
 
@@ -324,7 +324,7 @@ test('player profile preserves existing fields and private hunt visibility bound
   const other=readProfile(f.state,'b',{kind:'player',id:'a'},T,new Map([['a',{done:3,total:75}]]));
   assert.equal(other.teamId,alpha);
   assert.ok(other.lines.includes('[ALP] Alpha · owner'));
-  assert.ok(other.lines.includes('Server milestones: 4 of 16'));
+  assert.ok(other.lines.includes('Server milestones: 4 of 15'));
   assert.ok(other.lines.includes('Advancements: 3 of 75'));
   assert.equal(other.lines.some(l=>l.includes('accepted hunts')),false);
  }finally{

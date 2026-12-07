@@ -122,7 +122,7 @@ try {
     assert(rp.modules.every(m => JSON.stringify(m.version) === version), 'RP modules must carry the RP header version');
     const dep = bp.dependencies.find(d => d.uuid === rp.header.uuid);
     assert(JSON.stringify(dep.version) === version, `BP must depend on RP ${version}, found ${JSON.stringify(dep.version)}`);
-    assert(version === '[1,3,7]', `RP version expected [1,3,7] for the device findings build, found ${version}`);
+    assert(version === '[1,3,13]', `RP version expected [1,3,13] for the device findings build, found ${version}`);
     const behaviorVersion = JSON.stringify(bp.header.version);
     assert(bp.modules.every(m => JSON.stringify(m.version) === behaviorVersion), 'BP modules must carry the BP header version');
     const behaviorDependency = rp.dependencies.find(d => d.uuid === bp.header.uuid);

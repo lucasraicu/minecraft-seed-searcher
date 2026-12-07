@@ -80,7 +80,8 @@ export function installCacheTokenCustody(state:CachePlacementServices,cache:Week
  const context={caches:cache,account:(p:Player)=>state.platform.account(p),teamOf:(account:string)=>state.teams.member(account).teamId};
  const holding=(p:Player)=>{try{const c=p.getComponent('minecraft:inventory')?.container;if(!c)return false;for(let i=0;i<c.size;i++)if(c.getItem(i)?.typeId===CACHE_TOKEN)return true;}catch{}return false;};
  const refresh=(p:Player)=>{
-  if(!p.isValid||!state.gateway.ready||!holding(p))return;
+  // Inventory scan first: gateway readiness runs a full ledger audit, so token-less players must never reach it.
+  if(!p.isValid||!holding(p)||!state.gateway.ready)return;
   try{const result=refreshCacheTokens(p,context);if(result.upgraded.length||result.retired.length||result.skipped.length)console.warn(`[HUNTING_CACHE] ${JSON.stringify({player:p.name,...result})}`);}
   catch(error){console.warn(`[HUNTING_CACHE] ${String(error)}`);}
  };

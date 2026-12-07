@@ -135,3 +135,21 @@ test('competition activation form requires the same operator session after confi
   await openCompetitionSetup(player as any,f.platform);assert.match(body,/2026-11-08/);assert.match(body,/Existing funded bounties/);assert.equal(f.state.weekly.launch(),undefined);assert.equal(f.state.combat.newTermsVersion,1);
  }finally{MessageFormData.prototype.show=show;SessionManager.release(player as any);}
 });
+test('a death cleans matching bounty compasses once per online player and leaves every other item (patch 16)',()=>{
+  const f=fixture();
+  for(const player of f.players)(world.afterEvents as any).playerSpawn.emit({player,initialSpawn:true});
+  const scans=new Map<string,number>(),bags=new Map<string,any[]>();
+  const compass=(target:string)=>({typeId:'economy:bounty_compass',getDynamicProperty:(key:string)=>key==='economy:target'?target:undefined});
+  for(const player of f.players){
+    const id=player.name.toLowerCase(),card={typeId:'economy:bank_card',getDynamicProperty:(key:string)=>key===BANK_CARD_OWNER_PROPERTY?id:undefined};
+    const bag=[card,player===f.a?compass('b'):player===f.players[2]?compass('a'):{typeId:'minecraft:compass'}];bags.set(id,bag);
+    (player as any).selectedSlotIndex=0;
+    player.getComponent=(key:string)=>key==='minecraft:inventory'?{container:{size:bag.length,
+      getItem:(slot:number)=>{if(slot===1)scans.set(id,(scans.get(id)??0)+1);return bag[slot];},setItem:(slot:number,item:any)=>{bag[slot]=item;}}} as any:undefined;
+  }
+  f.die(f.b);
+  assert.equal(bags.get('a')![1],undefined,'the compass tracking the dead player is removed');
+  assert.equal(bags.get('poster')![1]?.typeId,'economy:bounty_compass','a compass for another target is kept');
+  assert.equal(bags.get('admin')![1]?.typeId,'minecraft:compass','a regular compass is kept');
+  for(const id of ['a','poster','admin'])assert.equal(scans.get(id),1,`${id} is scanned once, not once per roster`);
+});

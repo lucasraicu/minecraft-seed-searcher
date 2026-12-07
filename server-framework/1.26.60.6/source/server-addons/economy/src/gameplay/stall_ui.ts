@@ -512,7 +512,24 @@ async function handleLotOptions(
     }
 
     const accountId = platform.account(player);
-    const delistRes = await changeMenuInventory(player, () => withListingStock(platform,stall.stallId,()=>{if(!SessionManager.isCurrent(player,stockSession)||!player.isValid||platform.account(player)!==accountId||!platform.bank.canMutate(player)||!isPlayerInProximity(player,stallLocation,8)||!requireBankAccess(player,platform))throw Error('Shop session changed during stock recall');},()=>platform.engine.delistLot(accountId, lot.lotId, lot.revision)));
+    const delistRes = await changeMenuInventory(player, afterTransfer => withListingStock(
+      platform,
+      stall.stallId,
+      () => {
+        if (!SessionManager.isCurrent(player, stockSession) || !player.isValid ||
+            platform.account(player) !== accountId || !platform.bank.canMutate(player) ||
+            !isPlayerInProximity(player, stallLocation, 8) || !requireBankAccess(player, platform)) {
+          throw Error('Shop session changed during stock recall');
+        }
+      },
+      () => {
+        try {
+          return platform.engine.delistLot(accountId, lot.lotId, lot.revision);
+        } finally {
+          afterTransfer();
+        }
+      }
+    ));
     if (!delistRes.ok) {
       player.sendMessage(`§cDelist failed: ${delistRes.error.message}`);
       return;

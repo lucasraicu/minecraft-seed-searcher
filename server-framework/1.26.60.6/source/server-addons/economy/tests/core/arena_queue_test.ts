@@ -138,7 +138,8 @@ test('free casual settlement never changes rated stats or balances and capacity/
   f.service.recordArenaDeath('b',defeatedAt);f.service.settleArena(recordKnockout(match,'b',defeatedAt),defeatedAt+6000);
   for(const account of ['a','b']){assert.equal(f.engine.getAccount(account)!.coins,1000);assert.equal(f.service.profile(account).elo,1000);assert.equal(f.service.profile(account).arenaWins,0);assert.equal(f.service.profile(account).arenaLosses,0);}
   assert.throws(()=>f.service.joinCasualArena('c','1v1',{...VITALS,health:0},f.seq('c'),defeatedAt+6001,()=>true),/valid native/);
-  assert.throws(()=>f.service.joinFfaPractice('c',VITALS,f.seq('c'),defeatedAt+6001,()=>false),/entrance consent/);
+  assert.throws(()=>f.service.joinFfaPractice('c',VITALS,f.seq('c'),defeatedAt+6001,()=>false),/current arena or combat obligations are unresolved/);
+  assert.equal(f.service.arenaLobby(defeatedAt+6001),undefined);
   assert.equal(f.engine.getDiagnostics().invariantHolds,true);
 });
 test('an interrupted ACTIVE practice round cancels without a winner and preserves verified safe returns across cold load',()=>{

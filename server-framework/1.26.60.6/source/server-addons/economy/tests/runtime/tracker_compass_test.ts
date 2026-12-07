@@ -35,6 +35,7 @@ import {
   isHoldingTrackerCompass,
   getHeldBountyCompassTarget,
   cleanupPlayerBountyCompasses,
+  cleanupPlayerBountyCompassesReport,
   renderTrackerCompassHud,
   playHeartbeatSound,
   applyAdrenalineSpeedEffect,
@@ -1168,5 +1169,67 @@ describe('Tracker Compass & Target Abilities Runtime Suite', () => {
       };
       assert.equal(hasPlayerBountyCompass(playerWithOffhandCompass, 'target_alice'), true);
     });
+  });
+});
+
+describe('bounty compass cleanup reads only what it needs (patch 16)', () => {
+  type Item = { typeId: string; getDynamicProperty?: (k: string) => unknown };
+  // The 56 matcher, verbatim, as the reference for every filter combination.
+  const original = (item: Item | undefined, filter?: { target?: string; hunter?: string; licenseId?: string; episode?: number }) => {
+    if (!item) return false;
+    const isCustomCompass = item.typeId === 'economy:bounty_compass';
+    const itemTarget = item.getDynamicProperty?.('economy:target') ?? item.getDynamicProperty?.('target');
+    const itemHunter = item.getDynamicProperty?.('economy:hunter') ?? item.getDynamicProperty?.('hunter');
+    const itemLicense = item.getDynamicProperty?.('economy:license_id') ?? item.getDynamicProperty?.('license_id');
+    const itemEpisode = item.getDynamicProperty?.('economy:episode') ?? item.getDynamicProperty?.('episode');
+    if (!isCustomCompass) return false;
+    if (filter?.target !== undefined && filter.target !== itemTarget) return false;
+    if (filter?.hunter !== undefined && filter.hunter !== itemHunter) return false;
+    if (filter?.licenseId !== undefined && filter.licenseId !== itemLicense) return false;
+    if (filter?.episode !== undefined && filter.episode !== itemEpisode) return false;
+    return true;
+  };
+  let reads = 0;
+  const item = (typeId: string, props: Record<string, unknown>): Item => ({ typeId, getDynamicProperty: (k: string) => { reads++; return props[k]; } });
+  const kinds: Item[] = [
+    item('minecraft:dirt', {}), item('minecraft:compass', { 'economy:target': 't1' }), item('minecraft:lodestone_compass', {}),
+    item('economy:bounty_compass', { 'economy:target': 't1', 'economy:hunter': 'h1', 'economy:license_id': 'L1', 'economy:episode': 1 }),
+    item('economy:bounty_compass', { 'economy:target': 't2', 'economy:hunter': 'h1', 'economy:license_id': 'L2', 'economy:episode': 2 }),
+    item('economy:bounty_compass', { target: 't1', hunter: 'h2', license_id: 'L1', episode: 1 }), // legacy keys only
+    item('economy:bounty_compass', { 'economy:target': 't1', target: 't2', 'economy:episode': 3 }), // current key wins
+    item('economy:bounty_compass', {}),
+  ];
+  const filters = [undefined, { target: 't1' }, { target: 't2' }, { hunter: 'h1' }, { hunter: 'h2', target: 't1' },
+    { licenseId: 'L1' }, { episode: 1 }, { episode: 3, target: 't1' }, { target: 't1', hunter: 'h1', licenseId: 'L1', episode: 1 }, { target: 'nobody' }];
+  const playerWith = (slots: Array<Item | undefined>, hands: Record<string, Item | undefined> = {}, failAt?: number) => ({
+    id: 'p', isValid: true, getComponent: (id: string) => id === 'minecraft:inventory' ? { container: { size: slots.length,
+      getItem: (i: number) => { if (i === failAt) throw Error('slot unreadable'); return slots[i]; }, setItem: (i: number, v?: Item) => { slots[i] = v; } } } :
+      id === 'minecraft:equippable' ? { getEquipment: (s: string) => hands[s], setEquipment: (s: string, v?: Item) => { hands[s] = v; } } : undefined,
+  }) as unknown as BedrockPlayerLike;
+
+  it('removes exactly the items the 56 matcher removed, for every filter', () => {
+    for (const filter of filters) {
+      const slots = [...kinds], hands: Record<string, Item | undefined> = { Offhand: kinds[3], Mainhand: kinds[5] };
+      const expected = [...kinds.map(k => original(k, filter)), original(hands.Offhand, filter), original(hands.Mainhand, filter)];
+      const removed = cleanupPlayerBountyCompasses(playerWith(slots, hands), filter);
+      const actual = [...slots.map(s => s === undefined), hands.Offhand === undefined, hands.Mainhand === undefined];
+      assert.deepEqual(actual, expected, JSON.stringify(filter));
+      assert.equal(removed, expected.filter(Boolean).length);
+    }
+  });
+
+  it('ordinary items and regular compasses cost no metadata reads', () => {
+    reads = 0;
+    const slots = Array.from({ length: 36 }, (_, i) => item(i % 3 ? 'minecraft:dirt' : 'minecraft:compass', { 'economy:target': 't1' }));
+    assert.equal(cleanupPlayerBountyCompasses(playerWith(slots, { Offhand: item('minecraft:shield', {}) }), { target: 't1' }), 0);
+    assert.equal(reads, 0, 'the 56 matcher made 8 reads per occupied slot and hand here');
+  });
+
+  it('reports a completed scan, and an unreadable slot or invalid player as incomplete', () => {
+    assert.deepEqual(cleanupPlayerBountyCompassesReport(playerWith([kinds[3], kinds[0]]), { target: 't1' }), { removed: 1, complete: true });
+    const slots = [kinds[3], kinds[0], kinds[3]];
+    assert.deepEqual(cleanupPlayerBountyCompassesReport(playerWith(slots, {}, 1), { target: 't1' }), { removed: 1, complete: false });
+    assert.ok(slots[2], 'the scan stopped at the unreadable slot, so a retry is still needed');
+    assert.deepEqual(cleanupPlayerBountyCompassesReport({ id: 'gone', isValid: false } as unknown as BedrockPlayerLike), { removed: 0, complete: false });
   });
 });

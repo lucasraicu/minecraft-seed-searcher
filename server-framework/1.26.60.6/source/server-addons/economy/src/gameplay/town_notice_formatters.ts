@@ -915,7 +915,7 @@ export function formatStreakMilestoneNotice(input: StreakMilestoneInput): TownNo
           audience: 'PRIVATE',
           role: 'PRIVATE_BRIEFING',
           recipientAccountId: input.accountId,
-          text: '§3[Killing Spree]§r 3-kill streak! Wind Trail unlocked. Eligible kills give 5s of Speed I and refill hunger.',
+          text: '§3[Killing Spree]§r 3-kill streak! Wind Trail unlocked. Eligible kills give 5s of Speed I and refill hunger and saturation.',
           sound: TOWN_UNLOCK_CHIME,
         },
         {
@@ -926,7 +926,7 @@ export function formatStreakMilestoneNotice(input: StreakMilestoneInput): TownNo
         {
           audience: 'PUBLIC',
           role: 'INFO_LINE',
-          text: '§7[Power-up Info] Wind Trail gives 5 seconds of Speed I and refills hunger after an eligible wilderness kill.',
+          text: '§7[Power-up Info] Wind Trail gives 5 seconds of Speed I and refills hunger and saturation after an eligible wilderness kill.',
         },
       ],
     };
@@ -966,7 +966,7 @@ export function formatStreakMilestoneNotice(input: StreakMilestoneInput): TownNo
           audience: 'PRIVATE',
           role: 'PRIVATE_BRIEFING',
           recipientAccountId: input.accountId,
-          text: '§3[Rampage]§r Speed I, Night Vision, and Flame Strikes unlocked. Eligible kills grant two temporary absorption hearts.',
+          text: '§3[Rampage]§r Speed II, Night Vision, and Flame Strikes unlocked. Eligible kills refill hunger and saturation.',
           sound: TOWN_UNLOCK_CHIME,
         },
         {
@@ -977,7 +977,7 @@ export function formatStreakMilestoneNotice(input: StreakMilestoneInput): TownNo
         {
           audience: 'PUBLIC',
           role: 'INFO_LINE',
-          text: '§7[Power-up Info] Flame Strikes briefly sets targets on fire with melee hits. Rampage also grants Speed I, Night Vision, and two temporary hearts after eligible wilderness kills.',
+          text: '§7[Power-up Info] Flame Strikes briefly sets targets on fire with melee hits. Rampage also grants Speed II and Night Vision while the streak lasts, and eligible wilderness kills refill hunger and saturation.',
         },
       ],
     };
@@ -998,7 +998,7 @@ export function formatStreakMilestoneNotice(input: StreakMilestoneInput): TownNo
           audience: 'PRIVATE',
           role: 'PRIVATE_BRIEFING',
           recipientAccountId: input.accountId,
-          text: `§3[Thunderclap]§r 7-kill streak! Jump critical hits now slow targets. This streak is eligible for Phoenix Defiance.${phoenixClause}`,
+          text: `§3[Thunderclap]§r 7-kill streak! Strength I unlocked, and jump critical hits now slow targets for 2 seconds. This streak is eligible for Phoenix Defiance.${phoenixClause}`,
           sound: TOWN_UNLOCK_CHIME,
         },
         {
@@ -1009,7 +1009,7 @@ export function formatStreakMilestoneNotice(input: StreakMilestoneInput): TownNo
         {
           audience: 'PUBLIC',
           role: 'INFO_LINE',
-          text: '§7[Power-up Info] Thunderclap briefly slows players hit by jump criticals. The streak is also eligible for Phoenix Defiance, which can intercept one fatal hit when armed.',
+          text: '§7[Power-up Info] Thunderclap grants Strength I while the streak lasts and slows players hit by jump criticals for 2 seconds. The streak is also eligible for Phoenix Defiance, which can intercept one fatal hit when armed.',
         },
       ],
     };

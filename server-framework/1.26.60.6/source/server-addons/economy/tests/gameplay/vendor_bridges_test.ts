@@ -18,7 +18,7 @@ describe('Vendor Milestone Bridges Consumer Tests', () => {
       },
     };
 
-    installVendorMilestoneBridges(fakePlatform, fakeCompanion);
+    installVendorMilestoneBridges(fakePlatform, fakeCompanion, { stalkerEncounters: true });
 
     return {
       hooks,

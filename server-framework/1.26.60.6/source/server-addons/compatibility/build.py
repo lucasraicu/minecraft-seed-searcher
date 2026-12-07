@@ -29,6 +29,11 @@ ADVANCEMENTS_ASSET_OVERLAYS = (
     "items/advancements_book.json",
     "loot_tables/blocks/advancement_lectern.json",
 )
+VENDOR_ASSET_OVERLAYS = {
+    None: ADVANCEMENTS_ASSET_OVERLAYS,
+    "advancements": ADVANCEMENTS_ASSET_OVERLAYS,
+    "grave": ("entities/grave_inventory.json", "loot_tables/central_town/grave_inventory_refresh.json"),
+}
 PROVENANCE_MANIFEST_FILENAME = "delta-provenance-manifest.json"
 
 
@@ -258,7 +263,7 @@ def inspect_vendor_overlays(vendor_dir: str) -> Dict[str, dict]:
     Each vendor overlay directory MUST:
       - contain manifest.json
       - manifest.json must be valid JSON with header.uuid
-      - contain only manifest.json and files under scripts/
+      - contain only manifest.json, files under scripts/, and approved vendor assets
       - have no path traversal
     Returns dict mapping vendor_name -> overlay_metadata.
     """
@@ -289,7 +294,7 @@ def inspect_vendor_overlays(vendor_dir: str) -> Dict[str, dict]:
                 f"Vendor overlay '{vendor_name}' missing required 'manifest.json'"
             )
 
-        # Walk directory and verify only manifest.json and scripts/** exist
+        # Permit script overrides and only the approved asset paths for each vendor.
         file_hashes: Dict[str, str] = {}
         file_bytes: Dict[str, bytes] = {}
         for root, dirs, files in os.walk(v_path, followlinks=False):
@@ -315,12 +320,12 @@ def inspect_vendor_overlays(vendor_dir: str) -> Dict[str, dict]:
                     pass
                 elif rel_p.startswith("scripts/"):
                     pass
-                elif vendor_name == "advancements" and rel_p in ADVANCEMENTS_ASSET_OVERLAYS:
+                elif rel_p in VENDOR_ASSET_OVERLAYS.get(vendor_name, ()):
                     pass
                 else:
                     raise UnsupportedOverlayError(
                         f"Vendor overlay '{vendor_name}' contains unsupported file '{rel_p}'. "
-                        "Only 'manifest.json', files under 'scripts/', and the approved Advancements assets are permitted."
+                        "Only 'manifest.json', files under 'scripts/', and approved vendor assets are permitted."
                     )
 
                 with open(full_p, "rb") as fp:
@@ -430,20 +435,17 @@ def overlay_archive_data(
     validate_path_safety(os.path.basename(orig_path))
 
     vendor_name = vendor_overlay.get("name")
+    asset_overlays = VENDOR_ASSET_OVERLAYS.get(vendor_name, ())
     for v_rel in vendor_overlay.get("files", {}).keys():
         validate_path_safety(v_rel)
         if v_rel == "manifest.json" or v_rel.startswith("scripts/"):
             pass
-        elif v_rel in ADVANCEMENTS_ASSET_OVERLAYS:
-            if vendor_name is not None and vendor_name != "advancements":
-                raise UnsupportedOverlayError(
-                    f"Vendor overlay '{vendor_name}' contains unsupported file '{v_rel}'. "
-                    "These asset overlays are only supported for 'advancements'."
-                )
+        elif v_rel in asset_overlays:
+            pass
         else:
             raise UnsupportedOverlayError(
-                f"Vendor overlay contains unsupported file '{v_rel}'. "
-                "Only 'manifest.json', files under 'scripts/', and the approved Advancements assets are permitted."
+                f"Vendor overlay '{vendor_name}' contains unsupported file '{v_rel}'. "
+                "Only 'manifest.json', files under 'scripts/', and approved vendor assets are permitted."
             )
 
     with zipfile.ZipFile(orig_path, "r") as zf:
@@ -530,7 +532,7 @@ def overlay_archive_data(
 
             scripts_prefix = bp_prefix + "scripts/"
             target_assets = {
-                bp_prefix + relative: relative for relative in ADVANCEMENTS_ASSET_OVERLAYS
+                bp_prefix + relative: relative for relative in asset_overlays
                 if relative in vendor_overlay.get("files", {})
             }
 
@@ -624,7 +626,7 @@ def overlay_archive_data(
 
                 n_scripts_prefix = n_bp_prefix + "scripts/"
                 target_assets = {
-                    n_bp_prefix + relative: relative for relative in ADVANCEMENTS_ASSET_OVERLAYS
+                    n_bp_prefix + relative: relative for relative in asset_overlays
                     if relative in vendor_overlay.get("files", {})
                 }
 

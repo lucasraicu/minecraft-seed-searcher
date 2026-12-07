@@ -327,7 +327,7 @@ export class CombatServices<TItem=unknown> {
         const needed=required-already;
         const freeHold=draft.hold(ROYAL_FREE_HOLD)?.coins??0;
         if(freeHold<needed){
-          throw new Error(`Insufficient royal treasury reserve to back hunt: required ${needed}, available ${freeHold}`);
+          throw new Error(`Insufficient royal treasury reserve to back hunt: required ${needed}, available ${freeHold}. You were not charged. Staff can add Treasury funds by depositing diamonds with !treasury.`);
         }
         draft.move(ROYAL_FREE_HOLD,streakReserveId(hunter),'ROYAL_TREASURY',needed,hunter);
       }
@@ -940,6 +940,13 @@ export class CombatServices<TItem=unknown> {
       }
       const matchId=this.reserveReadyArena(draft,current,now,eligible);draft.state('arena:queue',current);return {matchId:matchId??null};
     }).matchId??undefined;
+  }
+  /** Read-only and audit-free. True when no lobby is saved and the queue is empty: advanceArenaQueue()
+   * then returns without a transaction and there is no lobby to announce or cancel. Any read failure
+   * answers false so the caller keeps the authoritative path. */
+  arenaQueueIdle():boolean {
+    try{return !this.gateway.read<ArenaLobby>(ARENA_LOBBY)&&!this.gateway.read<ArenaQueue>('arena:queue')?.entries.length;}
+    catch{return false;}
   }
   /** The open lobby, for the attendant. Undefined when none is open. */
   arenaLobby(now:number):ArenaLobbyView|undefined {

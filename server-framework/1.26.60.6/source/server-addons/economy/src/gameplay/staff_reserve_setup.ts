@@ -35,7 +35,11 @@ export async function openStaffReserveSetup(player:Player,platform:EconomyPlatfo
     }
     if(menu.selection===0&&config){
       const inspected=inspectStaffReserveSite(platform,config);if(!inspected.container)throw Error('Registered staff chest is unavailable.');
-      player.sendMessage(`§e[Staff reserve] Registered single chest at ${config.x}, ${config.y}, ${config.z}; ${27-inspected.container.emptySlotsCount} occupied slots. Use only ordinary diamonds. Existing commitments remain separate.`);return;
+      if(inspected.source.sourceId!==config.sourceId)throw Error('The chest at the registered point no longer matches its registration.');
+      // Report the verified ordinary-diamond stock the refill would actually use, not just occupied slots.
+      const stock=reserve.verifiedStock();
+      if(stock.status!=='VERIFIED')throw Error(`Registered chest at ${config.x}, ${config.y}, ${config.z} holds something other than ordinary diamonds, or cannot be read. Refill stays blocked until it holds only ordinary diamonds.`);
+      player.sendMessage(`§e[Staff reserve] Verified registered single chest at ${config.x}, ${config.y}, ${config.z}: ${stock.diamonds} ordinary diamonds (${stock.diamonds!*10} coins of backing). Diamonds backing player balances and existing commitments remain separate.`);return;
     }
     if(platform.isNativeStaffReserveQualified?.()!==true)throw Error('Staff reserve placement and custody are awaiting native qualification. No chest or diamonds were changed.');
     const modal=await new ModalFormData().title('Choose Staff Chest Point')
@@ -46,7 +50,12 @@ export async function openStaffReserveSetup(player:Player,platform:EconomyPlatfo
     if(!x.valid||!y.valid||!z.valid)throw Error(!x.valid?x.error:!y.valid?y.error:!z.valid?z.error:'Enter three whole coordinates.');
     const point={x:x.value!,y:y.value!,z:z.value!},preview=inspectStaffReserveSite(platform,point,true);
     if(Math.hypot(player.location.x-point.x,player.location.y-point.y,player.location.z-point.z)>8)throw Error('Stand within 8 blocks of the selected staff chest point.');
-    if(config&&preview.source.sourceId===config.sourceId){player.sendMessage('§e[Staff reserve] This chest is already registered. Its stock and refill target were preserved.');return;}
+    if (config && preview.source.sourceId === config.sourceId) {
+      if (!preview.container || reserve.verifiedStock().status !== 'VERIFIED')
+        throw Error('The registered chest is missing, unreadable, or holds items other than ordinary diamonds.');
+      player.sendMessage('§e[Staff reserve] This chest is already registered. Its verified stock and refill target were preserved.');
+      return;
+    }
     if(!preview.empty)throw Error('Choose an empty chest. Stock it after registration.');
     if(config&&!inspectStaffReserveSite(platform,config).empty)throw Error('Empty the old staff chest before moving its registration. Never move customer goods.');
     const confirmation=await new MessageFormData().title('Register Staff Diamond Reserve').body(
@@ -58,6 +67,10 @@ export async function openStaffReserveSetup(player:Player,platform:EconomyPlatfo
     };
     const source=await prepareStaffReserveChest(platform,state!.gateway,platform.account(player),point,authorized);authorized();
     reserve.configure(platform.account(player),source,config?.revision??0,Date.now(),authorized);
-    player.sendMessage('§a[Staff reserve] Empty chest registered. Stock ordinary diamonds, then leave maintenance mode to allow verified refills.');
+    // Read the registration and the chest back before reporting success.
+    const saved=reserve.config(),verified=saved&&inspectStaffReserveSite(platform,saved);
+    if(!saved||saved.sourceId!==source.sourceId||!verified?.container||verified.source.sourceId!==source.sourceId||!verified.empty)
+      throw Error('The registration was saved but the chest could not be verified. Inspect the registered chest before stocking it.');
+    player.sendMessage(`§a[Staff reserve] Empty chest registered and verified at ${source.x}, ${source.y}, ${source.z}. Stock ordinary diamonds, then leave maintenance mode to allow verified refills.`);
   }catch(error){if(player.isValid)player.sendMessage(`§e[Staff reserve] ${String(error instanceof Error?error.message:error).slice(0,280)}`);}
 }

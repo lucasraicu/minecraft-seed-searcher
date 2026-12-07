@@ -27,36 +27,33 @@ function inventoryView(player) {
     return slots;
 }
 
-function redraw(player, slots) {
-    if (player.isValid === false) return;
-    for (const slot of slots) {
-        try {
-            if (typeof slot === 'number') {
-                const inventory = player.getComponent('minecraft:inventory')?.container;
-                if (inventory) inventory.setItem(slot, inventory.getItem(slot));
-            } else {
-                const equipment = player.getComponent('minecraft:equippable');
-                if (equipment) equipment.setEquipment(slot, equipment.getEquipment(slot));
-            }
-        } catch (error) { console.warn('[Inventory redraw]', String(error)); }
-    }
-}
-
-export async function afterMenuInventoryChange(player, nextTick, change) {
+export async function afterMenuInventoryChange(player, nextTick, change, lootTable = 'central_town/economy_inventory_refresh') {
     await new Promise(resolve => nextTick(resolve));
     if (player.isValid === false) throw Error('Player left before the inventory action.');
     const before = inventoryView(player);
-    try {
-        return await change();
-    } finally {
-        // A redraw failure must not turn a committed purchase into a retry.
+    let observed = false;
+    function afterTransfer() {
+        if (observed || player.isValid === false) return;
+        observed = true;
         try {
-            if (player.isValid !== false) {
-                const changed = [];
-                for (const [slot, state] of inventoryView(player))
-                    if (before.has(slot) && before.get(slot) !== state) changed.push(slot);
-                if (changed.length) nextTick(() => redraw(player, changed));
-            }
-        } catch (error) { console.warn('[Inventory redraw]', String(error)); }
+            const changed = [...inventoryView(player)].some(([slot, state]) => before.has(slot) && before.get(slot) !== state);
+            if (!changed) return;
+            nextTick(() => {
+                if (player.isValid === false) return;
+                try {
+                    // An empty loot table sends the current inventory, even when every slot is occupied.
+                    // The command gives no items and does not rewrite or reconstruct any stack.
+                    const result = player.runCommand('loot give @s loot "' + lootTable + '"');
+                    if (result.successCount !== 1) console.warn('[Inventory sync] Empty loot command failed');
+                } catch (error) { console.warn('[Inventory sync]', String(error)); }
+            });
+        } catch (error) { console.warn('[Inventory sync]', String(error)); }
+    }
+    try {
+        return await change(afterTransfer);
+    } finally {
+        // Async shelf operations can report the transfer before their display work finishes.
+        // Other operations use the final state, including any partial transfer before an error.
+        afterTransfer();
     }
 }
