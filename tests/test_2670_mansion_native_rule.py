@@ -121,7 +121,15 @@ def test_old_rule_is_bit_identical_to_pre_change_build(name):
         seeds, kw = _scenario(name)
         rows, diag = _sweep(p, seeds, **kw)
     n, anchors, ref_diag, sha = REFERENCE[name]
-    assert (len(rows), sum(len(a) for _, a in rows), diag, _digest(rows)) == (n, anchors, ref_diag, sha)
+    assert (len(rows), sum(len(a) for _, a in rows), _digest(rows)) == (n, anchors, sha)
+    if name == 'v3_random_survivors':
+        # M3f moves Stronghold discovery after Outpost, Pyramid and Ancient City.
+        # Only the Stronghold and Outpost stage diagnostics can change here.
+        assert diag[:4] == ref_diag[:4] and diag[6:] == ref_diag[6:]
+        assert 0 < diag[4] < diag[5] <= diag[3]
+        assert diag[4] < ref_diag[4] and diag[5] >= ref_diag[5]
+    else:
+        assert diag == ref_diag
 
 
 @pytest.mark.parametrize('value,expected', [(None, DARK_Y63), ('dark_forest_y63', DARK_Y63),
@@ -174,6 +182,39 @@ def test_game_rule_fixture_counts_pale_y63_mansions_through_anchor_path():
     assert len(pale) == len(rows[DARK_Y63, -1]) and {a[17][0] for a in pale} != dark_ids
     strip = lambda anchors: [a[:17] + a[18:] for a in anchors]  # drop the informational Y=63 ids
     assert strip(pale) == strip(rows[DARK_Y63, -1])
+
+
+@pytest.mark.parametrize('refine', [False, True], ids=['unrefined', 'refined'])
+def test_new_rule_stronghold_deferral_after_ancient_city(refine):
+    def run(p, seed, retention, **kwargs):
+        p.lib.nb_diag_reset()
+        with p.sweep([seed], threads=1, retention=retention, refine_centers=refine, **kwargs) as batch:
+            row = batch.pointer.results[0] if batch.pointer.result_count else None
+            anchors = [] if row is None else [_anchor_row(row.anchors[i]) for i in range(row.nanchors)]
+            discovery = None if row is None else int(row.discovery.n)
+        counters = p.ffi.new('uint64_t[12]')
+        p.lib.nb_diag_get(counters)
+        return anchors, discovery, list(counters)
+
+    # New M2 candidate in the canonical 1M window. The old rule rejects it.
+    new_seed = 3286420684344501695
+    old, _, _ = run(_prototype(DARK_Y63), new_seed, 'survivors')
+    p = _prototype(GAME)
+    compact, compact_discovery, diag = run(p, new_seed, 'survivors')
+    full, full_discovery, _ = run(p, new_seed, 'full')
+    assert not old and compact and compact == full
+    assert compact_discovery == full_discovery and compact_discovery > 0
+    assert diag[3:6] == [1, 1, 1]
+
+    # Pale Garden witnesses are admitted, but a missing City must short-circuit
+    # before Stronghold discovery only on the survivor path. Full retains it.
+    missing_city_and_dark_y63 = (1 << 4) | (1 << 27)
+    fixture = dict(fixtures=[(0, 0, -1)], fixture_masks=[missing_city_and_dark_y63])
+    compact, _, diag = run(p, 12345, 'survivors', **fixture)
+    full, discovery, _ = run(p, 12345, 'full', **fixture)
+    assert compact == full == []
+    assert diag[3:6] == [1, 0, 1]
+    assert discovery == 2
 
 
 def _per_seed(p, seeds, **kw):

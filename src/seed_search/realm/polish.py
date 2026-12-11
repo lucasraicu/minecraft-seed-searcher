@@ -7,7 +7,7 @@ import tempfile
 
 from .blueprint import evaluate_dynamic_seed
 from .capabilities import identity as computation_identity
-from .config import dynamic_v3_policy, validate_config
+from .config import dynamic_v3_policy, require_supported_policy, validate_config
 from .leaderboard import order_for
 from .top_tracker import Top50Tracker
 
@@ -60,6 +60,7 @@ def polish(source, output):
     validate_config(cfg)
     if not dynamic_v3_policy(cfg):
         raise ValueError('Exhaustive polish requires dynamic v3')
+    require_supported_policy(cfg, 'Exhaustive polish')
     tracker = Top50Tracker(capacity=100)
     for rank, raw in enumerate(records, 1):
         refined = evaluate_dynamic_seed(raw['index'], raw['seed'], cfg, short_circuit=False, center_grid_step=8)

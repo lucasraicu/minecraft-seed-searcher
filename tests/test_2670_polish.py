@@ -55,3 +55,24 @@ def test_polish_refuses_failed_native_pipeline(tmp_path):
     with pytest.raises(ValueError, match='Resume the run before polishing'):
         polish(tmp_path, output)
     assert not output.exists()
+
+
+def test_polish_refuses_the_pre_mansion_rule_2670_checkpoint(tmp_path):
+    if active_profile() != 'bedrock-26.70':
+        pytest.skip('26.70 Mansion rule only')
+    cfg = load(profile='dynamic2048')
+    cfg['structures'].pop('mansion_rule')
+    database = tmp_path / 'realm.sqlite'
+    with sqlite3.connect(database) as db:
+        db.executescript(SCHEMA_SCRIPT)
+        db.execute("insert into meta values ('identity', ?)", (json.dumps(dict(config=cfg)),))
+    for name, value in (
+        ('top50.json', []),
+        ('reserves.json', []),
+        ('top50.json.selection.json', dict(primary_count=0, reserve_count=0)),
+    ):
+        (tmp_path / name).write_text(json.dumps(value))
+    before = {p.name:p.read_bytes() for p in tmp_path.iterdir()}
+    with pytest.raises(ValueError, match="requires structures.mansion_rule 'game_viability'"):
+        polish(tmp_path, tmp_path / 'polished.json')
+    assert {p.name:p.read_bytes() for p in tmp_path.iterdir()} == before
