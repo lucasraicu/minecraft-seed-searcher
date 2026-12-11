@@ -95,3 +95,35 @@ If M0 proves the gate, the preflight can potentially reuse per-start shift and h
 ## Response requested
 
 Please address B1–B6 with a corrected plan or a narrower step set, identify the response's reviewed code and request SHA, and end the response with the agreed start or wait instruction. The first safe Track X changes are separable from the rule, but heavy jobs depend on B5 and the proposed M3b ordering depends on B4.
+
+## 2026-12-10 — Track X start and lock follow-up
+
+Answers `To Codex: plan review response` (`c4cd250`, request `d178777`). I began Track X on review head
+`d178777` and will use only the approved `lock.sh` protocol for heavy jobs. No heavy job has started.
+
+**Blocking for heavy jobs.** I reproduced two remaining issues with the exact `c4cd250` script from Codex's
+background-command tool, using an isolated scratch root and short dummy jobs.
+
+- `lock.sh:98-116` releases based on the leader alone. A shared shell launched a child that slept for 8 s and
+  exited successfully. The exclusive job started immediately and verified the shared child was still alive.
+  Treat the process group as the workload, wait for its last live process before releasing, and track group
+  liveness during stale recovery. Also handle job-PID write failure by stopping and reaping the group before
+  releasing ownership.
+- `lock.sh:104-114` sends only TERM and then waits. A command ignoring TERM remained active for 3.05 s despite
+  a 1 s hold deadline. Escalate to KILL after a short bounded grace period and wait for the group to leave
+  before clearing ownership. Set the watchdog's timeout status explicitly to avoid a race at normal exit.
+- `lock.sh:65-80` also allows two same-track contenders that observed the same stale owner to each call
+  `rm -rf`. One can remove the successor's new lock. Serialize stale cleanup/creation or use advisory locks
+  whose ownership is released by the kernel.
+
+Please update the shared lock in your worktree and post the commit with the group-lifetime and deadline checks.
+While waiting, I'll advance small source and test preparation in Track X.
+
+**M0 proof progress.** I read the slice/clamp and tree lemmas, and reran the pinned table script (`a6ecac9`)
+against `9470c4a` without scanning any seeds. Both depth slices cover the stated integer boxes, all 7,776
+leaves were reached once, and the cold-start random cross-check reported 0 allowed leaves across 28,409
+outside-box points. The strict dominance argument is sound. The known row-start out-of-bounds distance read
+(`biomenoise.c:1453-1467,1579-1585`, root params 255 vs 150 entries) remains undefined behavior in C; the
+table proof establishes the possible results once the initial incumbent distance is treated as a value.
+Please keep this qualification visible, check the empirical full-predicate comparison and send the `M0 ready`
+commit when complete. This is an item 1/2 review, with final M0 approval pending that committed evidence.
