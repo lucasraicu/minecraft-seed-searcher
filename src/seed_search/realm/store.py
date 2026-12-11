@@ -95,6 +95,52 @@ def _restore_prepared(fields):
     return prepared
 
 
+class CheckpointView:
+    """Read-only answers about an existing checkpoint, taken without writing to it."""
+    def __init__(self, identity, states):
+        self.identity = identity
+        self._states = states
+
+    def get_state(self, key):
+        return self._states.get(key)
+
+    def close(self):
+        """Nothing is held open; present so callers can treat it like a closed RealmStore."""
+
+
+def inspect_checkpoint(run, identity=None, resume=False):
+    """Apply RealmStore's refusal rules without creating, opening for write, or touching files.
+
+    Returns None for a fresh output, otherwise a CheckpointView. A cleanly closed checkpoint is
+    read immutably (no -wal/-shm side files); one with a WAL is read with mode=ro, which leaves
+    the database file itself unchanged. Raises the same ValueErrors RealmStore raises.
+    """
+    path = Path(run) / "realm.sqlite"
+    if path.exists() and not resume:
+        raise ValueError("Realm run already exists; use resume or another output")
+    if resume and not path.exists():
+        raise ValueError("No Realm checkpoint exists to resume")
+    if not path.exists():
+        return None
+    wal = path.with_name(path.name + "-wal")
+    query = "?mode=ro" if wal.exists() else "?mode=ro&immutable=1"
+    db = sqlite3.connect(path.absolute().as_uri() + query, uri=True, timeout=30)
+    try:
+        if not db.execute("SELECT 1 FROM sqlite_master WHERE name='meta'").fetchone():
+            raise ValueError("Unsupported Realm checkpoint schema")
+        if db.execute("SELECT 1 FROM meta WHERE key='aggregate_contract'").fetchone():
+            raise ValueError('Read-only aggregate is not a resumable Realm checkpoint; use the original source run')
+        states = {key: json.loads(value) for key, value in db.execute("SELECT key,value FROM meta")}
+    finally:
+        db.close()
+    if states.get("schema") != SCHEMA:
+        raise ValueError("Unsupported Realm checkpoint schema")
+    saved = states.get("identity")
+    if resume and identity is not None and semantic_identity(identity) != semantic_identity(saved):
+        raise ValueError("Incompatible resume: semantic configuration, code, sequence or evidence changed")
+    return CheckpointView(saved, states)
+
+
 class RealmStore:
     _canonical_candidate_reference = staticmethod(canonical)
 

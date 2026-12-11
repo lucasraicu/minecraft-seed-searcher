@@ -407,7 +407,7 @@ def treasure_bastion_bonus_v2(bastions,center,get_variant_fn,nether_half=None):
 
 class PaletteIndex:
     """Independent prefix counts over the fixed macro lattice for cheap windows."""
-    def __init__(self,sampler,policy,v2=False,overworld_half=None,nether_half=None):
+    def __init__(self,sampler,policy,v2=False,overworld_half=None,nether_half=None,v3=False):
         import numpy as np
         from ..backend import biome_name
         from .biomes import canonical
@@ -415,6 +415,9 @@ class PaletteIndex:
         from .sampling import grid_points
         self.np=np
         self.v2=v2
+        from .config import ICE_CAVES_ACTIVE
+        # Ice Caves are a v3 luxury under the 26.70 profile only.
+        self.ice_caves=bool(v3 and ICE_CAVES_ACTIVE)
         self.ow_half = policy.get('overworld_half', OVERWORLD_HALF if overworld_half is None else overworld_half)
         self.nw_half = policy.get('nether_half', NETHER_HALF if nether_half is None else nether_half)
         self.required_indices=[i for i,f in enumerate(PALETTE) if f in policy['required_families']]
@@ -465,7 +468,7 @@ class PaletteIndex:
         table=(DYNAMIC_V2_LUXURIES if self.v2 else DYNAMIC_LUXURIES)
         window=self.window(center)
         names=[members[0] for count,(_,members) in zip(window[13:23],table) if count]
-        if window[23]:names.append('ice_caves')
+        if self.ice_caves and window[23]:names.append('ice_caves')
         return names
 
     def scenic_pair(self,center):

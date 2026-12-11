@@ -399,6 +399,39 @@ def dynamic_v2_blueprint_config():
     return cfg
 
 
+# Bedrock 26.70: only the v3 dynamic2048 policy was recalibrated (Ice Caves luxury, monument
+# and shipwreck rules, ceiling). Other presets would silently inherit the 26.70 game pins, so
+# generation refuses them; stored records of any policy stay inspectable.
+SUPPORTED_2670_REVISION=DYNAMIC_V3_REVISION
+SUPPORTED_2670_DEPLOYMENT={'overworld_side_blocks':2048,'nether_side_blocks':1024}
+# Ice Caves exist only in the MC_26_60 Overworld biome table (26.70 profile) and score only in v3.
+ICE_CAVES_ACTIVE='overworld_biome_table' in _GAME
+
+
+def require_supported_policy(cfg,what='Generation'):
+    """Fail closed unless the resolved policy is supported by the loaded Bedrock profile.
+
+    Call it on the resolved configuration (after preset aliases, YAML and stored identities),
+    before any write. Under 26.52 every historical policy remains supported.
+    """
+    from ..profile import LEGACY_PROFILE
+    if BEDROCK_PROFILE==LEGACY_PROFILE:return
+    revision=cfg.get('screening_revision') if isinstance(cfg,dict) else None
+    deployment=cfg.get('deployment') if isinstance(cfg,dict) else None
+    if revision!=SUPPORTED_2670_REVISION or deployment!=SUPPORTED_2670_DEPLOYMENT:
+        raise ValueError(f'{what} under {BEDROCK_PROFILE} supports only the v3 dynamic2048 policy '
+                         f'({SUPPORTED_2670_REVISION}, 2048/1024 deployment); this configuration is '
+                         f'{revision or "a historical policy"}. Use a Bedrock 26.52 checkout for other presets.')
+
+
+def prediction_source():
+    """Provenance of the four-plane biome prediction under the loaded profile."""
+    if 'overworld_biome_table' not in _GAME:
+        return 'MC_26_50 3D biome prediction at four fixed Y planes; not actual surface/cave generation'
+    return (f"{_GAME['overworld_biome_table']} Overworld biome table (structures and Nether: {_GAME['backend_model']}) "
+            '3D biome prediction at four fixed Y planes; not actual surface/cave generation')
+
+
 def dynamic_v3_blueprint_config():
     """Active player-envelope policy (v3, 2048x2048 overworld, 1024x1024 nether)."""
     cfg=dynamic_v2_blueprint_config()

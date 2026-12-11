@@ -19,29 +19,67 @@ from time import monotonic
 
 from ..seeds import seed_from_index
 from .config import memory_budget_gib
-from .store import LIMIT, RealmStore, canonical, index_key
+from .store import LIMIT, RealmStore, canonical, index_key, inspect_checkpoint
 from .resources import disk_policy, disk_status, WorkspaceCapacityError
 
 THREAD_ENV = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "NUMEXPR_NUM_THREADS", "BLIS_NUM_THREADS")
 
 
 @contextmanager
-def _scan_lock(output):
-    """OS-released advisory lock prevents concurrent scanners stealing live leases."""
-    Path(output).mkdir(parents=True, exist_ok=True)
-    with (Path(output) / ".realm-scan.lock").open("a+") as lock:
+def _scan_lock(output, preflight=None, admit=None):
+    """OS-released advisory lock prevents concurrent scanners stealing live leases.
+
+    preflight is a read-only check of options and any existing checkpoint. When the output
+    already has a lock file it runs under that lock, which is taken without creating or
+    rewriting anything, so a refused launch leaves every file byte-identical. Otherwise (fresh
+    path or empty folder) there is nothing to lock yet and it runs first. Only after it passes
+    are the folder and lock file created and the pid written; preflight then runs once more
+    under the held lock, and admit performs the launch's first writes (compatibility.json).
+    """
+    output = Path(output)
+    lock_path = output / ".realm-scan.lock"
+    if preflight is not None:
+        if lock_path.is_file():
+            with lock_path.open("r") as probe:
+                try:
+                    fcntl.flock(probe.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError as exc:
+                    raise ValueError("Another Realm scanner owns this run") from exc
+                try:
+                    preflight()
+                finally:
+                    fcntl.flock(probe.fileno(), fcntl.LOCK_UN)
+        else:
+            preflight()
+    output.mkdir(parents=True, exist_ok=True)
+    with lock_path.open("a+") as lock:
         try:
             fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as exc:
             raise ValueError("Another Realm scanner owns this run") from exc
         try:
+            if preflight is not None:
+                preflight()
             lock.seek(0)
             lock.truncate()
             lock.write(str(os.getpid()))
             lock.flush()
+            if admit is not None:
+                admit()
             yield
         finally:
             fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
+
+
+def publish_compatibility(output, report):
+    """Atomically replace compatibility.json (write a temporary file, then rename)."""
+    path = Path(output) / "compatibility.json"
+    temp = path.with_name(f".compatibility.json.{os.getpid()}.tmp")
+    try:
+        temp.write_text(json.dumps(report, indent=2) + "\n")
+        os.replace(temp, path)
+    finally:
+        temp.unlink(missing_ok=True)
 
 
 @contextmanager
@@ -149,16 +187,22 @@ def process_tree_resources(root_pid=None):
         return {"available": False, "error": str(exc), "sampled_at": time.time()}
 
 
-def _scale_gate(cfg, output, count, allow_prediction_scale):
+def _scale_gate(cfg, output, count, allow_prediction_scale, report=None):
+    """Above pilot_limit, require explicit prediction scale and a report matching the pins.
+
+    With report=None the persisted compatibility.json is read; a launch that will publish a
+    report passes it here to validate it before anything is written.
+    """
     search = cfg["search"]
     if count <= search.get("pilot_limit", 1000):
         return
     if not allow_prediction_scale:
         raise ValueError("Scan exceeds pilot_limit; explicitly allow prediction scale and persist compatibility.json")
-    path = Path(output) / "compatibility.json"
-    if not path.is_file():
-        raise ValueError("Prediction scale requires persisted compatibility.json")
-    report = json.loads(path.read_text())
+    if report is None:
+        path = Path(output) / "compatibility.json"
+        if not path.is_file():
+            raise ValueError("Prediction scale requires persisted compatibility.json")
+        report = json.loads(path.read_text())
     if not isinstance(report, dict) or not isinstance(report.get("features"), dict):
         raise ValueError("Invalid persisted compatibility report")
     from .config import DEFAULT
@@ -175,7 +219,7 @@ def run_scan(cfg, output, count, start_index=0, workers=None, resume=False, iden
              evaluator="seed_search.realm.baseline:evaluate_seed", stop_after=None, progress=None,
              allow_prediction_scale=False, progress_interval_seconds=10, *, execution="python",
              native_build=None, native_threads=16, native_batch_size=4096, retention="full", max_misses=None,
-             catalog_root=None, catalog_sample_cap=100):
+             catalog_root=None, catalog_sample_cap=100, compatibility=None):
     """Run a finite interval; stop_after limits newly committed seeds in this invocation.
 
     A worker error stops dispatch, drains other submitted batches, and leaves the failed
@@ -187,6 +231,8 @@ def run_scan(cfg, output, count, start_index=0, workers=None, resume=False, iden
     Set progress_interval_seconds=0 for a callback on every committed batch.
     """
     if execution not in ('python','native'):raise ValueError('Unknown baseline executor')
+    from .config import require_supported_policy
+    require_supported_policy(cfg, 'A Realm scan')
     if execution=='native':
         if workers is not None:raise ValueError('Use native_threads for the native executor, not workers')
         if evaluator!='seed_search.realm.baseline:evaluate_seed':raise ValueError('Native execution requires the blueprint evaluator')
@@ -194,7 +240,7 @@ def run_scan(cfg, output, count, start_index=0, workers=None, resume=False, iden
         return run_native_scan(cfg,output,count,start_index,resume,identity,native_build=native_build,
             native_threads=native_threads,native_batch_size=native_batch_size,stop_after=stop_after,
             progress=progress,allow_prediction_scale=allow_prediction_scale,retention=retention,max_misses=max_misses,
-            catalog_root=catalog_root,catalog_sample_cap=catalog_sample_cap)
+            catalog_root=catalog_root,catalog_sample_cap=catalog_sample_cap,compatibility=compatibility)
     if catalog_root is not None:raise ValueError('Catalog harvesting currently requires execution=native')
     if native_build is not None or retention!='full' or max_misses:raise ValueError('Native build or compact retention requires execution=native')
     index_key(start_index)
@@ -233,10 +279,19 @@ def run_scan(cfg, output, count, start_index=0, workers=None, resume=False, iden
     target_gib, ceiling_gib, reserve_gib = memory_budget_gib(search, docker_reserve_default=8 if bds_enabled else 0)
     disk_limits=disk_policy(search)
     target, ceiling, docker_reserve = (value * (1 << 30) for value in (target_gib, ceiling_gib, reserve_gib))
-    _scale_gate(cfg, output, count, allow_prediction_scale)
     if identity is None:
         identity = {"config": cfg, "count": count, "start_index": start_index, "evaluator": evaluator}
-    with _scan_lock(output), RealmStore(output, identity, resume) as store:
+
+    def preflight():
+        inspect_checkpoint(output, identity, resume)
+        _scale_gate(cfg, output, count, allow_prediction_scale, report=compatibility)
+
+    def admit():
+        if compatibility is not None:
+            publish_compatibility(output, compatibility)
+        _scale_gate(cfg, output, count, allow_prediction_scale)
+
+    with _scan_lock(output, preflight, admit), RealmStore(output, identity, resume) as store:
         store.configure_range(start_index, start_index + count, search.get("batch_size", 32))
         recovered = store.recover_assignments()
         stats = store.get_state("worker_statistics") or {"batches": 0, "worker_seconds": 0.0, "workers": {}}

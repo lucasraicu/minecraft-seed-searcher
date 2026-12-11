@@ -12,6 +12,10 @@ _BDS = 'uses the in-search BDS verification adapter (1.26.52.3 tooling)'
 _HISTORICAL = 'uses a historical schema 3/4 search configuration'
 _CONFIG_FILES = 'checks the checked-in 26.52 configuration files under config/'
 _CATALOG = 'uses the public catalog'
+# Under 26.70 only the v3 dynamic2048 policy may generate (seed_search.realm.config.require_supported_policy).
+# These tests drive the scan engine, resume or terrain/verify commands with another policy; the engine is the
+# same code under both profiles and they still run under 26.52. tests/test_2670_guards_core.py covers 26.70.
+_PRESET = 'drives generation with a non-v3 search policy, which 26.70 refuses'
 LEGACY_ONLY = {
     'tests/catalog/test_harvest_bridge.py': _CATALOG,
     'tests/catalog/test_harvest_process_recovery.py::test_native_child_complete_checkpoint_reuses_features_and_sets_resources': _CATALOG,
@@ -94,6 +98,36 @@ LEGACY_ONLY = {
         'test_benchmark_rejects_unbounded_seed_count_before_sampling', 'test_config_rejects_invalid_search_settings',
         'test_empty_observation_packet_does_not_certify_model', 'test_other_game_version_not_accepted_as_target_evidence')},
     'tests/test_observations.py::test_corrected_user_fixture_uses_the_observed_coordinate_and_stays_pending': _HISTORICAL,
+    'tests/test_blueprint_batch_prototype.py::test_complete_realm_checkpoint_and_no_work_resume': _PRESET,
+    'tests/test_blueprint_coastal.py::test_cli_default_and_all_use_blueprint_active_variants': _PRESET,
+    'tests/test_master_resources.py::test_disk_failure_keeps_scan_coverage_retryable': _PRESET,
+    'tests/test_master_resources.py::test_memory_target_stops_dispatch_after_drain': _PRESET,
+    'tests/test_master_resources.py::test_python_scan_persists_disk_baseline_across_resume': _PRESET,
+    'tests/test_native_retention.py::test_public_native_resume_export_and_policy_guard': _PRESET,
+    'tests/test_native_retention.py::test_smaller_batches_split_recovered_native_leases': _PRESET,
+    'tests/test_native_throughput.py::test_compact_disk_growth_uses_completed_coverage_on_resume': _PRESET,
+    'tests/test_native_throughput.py::test_native_large_finite_range_requires_scale_and_resumes_without_large_run': _PRESET,
+    'tests/test_native_throughput.py::test_pipeline_failures_release_owned_buffers_and_recover': _PRESET,
+    'tests/test_native_throughput.py::test_pipeline_three_stages_and_exact_partial_resume': _PRESET,
+    'tests/test_personal_reserve.py::test_pipeline_synthetic_resume_rebuilds_caches': _PRESET,
+    'tests/test_personal_reserve.py::test_pruned_pipeline_retains_two_k_against_unpruned_fullsort': _PRESET,
+    'tests/test_realm_memory_policy.py::test_monitor_loss_stops_refill_and_keeps_committed_batches': _PRESET,
+    'tests/test_realm_memory_policy.py::test_monitor_unavailable_blocks_initial_dispatch_and_preserves_resume': _PRESET,
+    'tests/test_realm_memory_policy.py::test_wrong_returned_seed_leaves_lease_retryable': _PRESET,
+    'tests/test_realm_memory_policy.py::test_zero_docker_reserve_and_valid_default_budget': _PRESET,
+    'tests/test_realm_report_recovery.py::test_cli_blocks_generation_during_incomplete_revision_but_keeps_status': _PRESET,
+    'tests/test_realm_rescore_cli.py::test_baseline_resume_uses_original_compute_config_after_rescore': _PRESET,
+    'tests/test_realm_surface_verification.py::test_cli_saves_separate_surface_channel_preserving_pool_scores': _PRESET,
+    'tests/test_realm_terrain_work_cli.py::test_cli_explicit_pool_and_manual_expansion_flags_reach_scheduler': _PRESET,
+    'tests/test_realm_workers.py::test_concurrent_scanner_lock_releases_after_exit': _PRESET,
+    'tests/test_realm_workers.py::test_hard_worker_crash_and_resume': _PRESET,
+    'tests/test_realm_workers.py::test_manifest_real_worker_boundary_and_resume': _PRESET,
+    'tests/test_realm_workers.py::test_memory_ceiling_retains_retryable_checkpoint': _PRESET,
+    'tests/test_realm_workers.py::test_progress_throttle_precedes_database_aggregation': _PRESET,
+    'tests/test_realm_workers.py::test_scale_gate_and_resource_measurement': _PRESET,
+    'tests/test_realm_workers.py::test_sequential_signed_end_and_graceful_cancellation': _PRESET,
+    'tests/test_realm_workers.py::test_worker_reproducibility_bounds_and_resume': _PRESET,
+    'tests/test_two_group_config.py::test_v2_native_default_budget_and_mismatched_override': _PRESET,
     'tests/test_seeds.py::test_config_has_new_wood_requirement_and_bounded_grid': _HISTORICAL,
 }
 

@@ -11,7 +11,7 @@ import time
 from ..backend import biome_catalog, biome_name
 from .biomes import canonical
 from .blueprint import smart_score, score_uncertainty
-from .config import BLUEPRINT_CONTRACT, stronghold_after, locked_policy, origin_policy, two_group_policy, marine_baseline_policy
+from .config import BLUEPRINT_CONTRACT, prediction_source, stronghold_after, locked_policy, origin_policy, two_group_policy, marine_baseline_policy
 
 NAMES = ('mansion','jungle_temple','desert_pyramid','monument','ancient_city','village',
          'trial_chamber','ruined_portal','shipwreck','mineshaft','fortress','bastion','outpost')
@@ -89,7 +89,7 @@ def palette(c, bounds, policy, cache):
                         'samples':samples,'complete_defined_lattice':len(samples)==expected_points},
             'inventory_status':'COMPLETE' if len(samples)==expected_points else 'POSITIVE_WITNESSES',
             'surface_generation_verified':False,'cave_generation_verified':False,
-            'source':'MC_26_50 3D biome prediction at four fixed Y planes; not actual surface/cave generation',
+            'source':prediction_source(),
             'negative_meaning':'unseen families remain unknown; no exhaustive absence claim',
             'score':0,'uncertainty':{'domain':'prediction_model_only','score_interval':[0,0],
                                    'actual_generation_score_interval':[0,0],'exhaustive_verified':False}}

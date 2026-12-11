@@ -14,7 +14,7 @@ from ..backend import Backend, biome_name
 from ..seeds import parse_seed
 from .biomes import canonical, FAMILIES, WOOD
 from .bounds import square, native_bounds, nether_square, json_bounds, contains
-from .config import BLUEPRINT_CONTRACT, stronghold_after
+from .config import BLUEPRINT_CONTRACT, ICE_CAVES_ACTIVE, prediction_source, stronghold_after
 from .sampling import BiomeSampler, grid_points, dispersed_indices
 
 PALETTE={
@@ -70,7 +70,7 @@ def biome_palette(sampler,bounds,policy,*,complete=False):
                         'samples':samples,'complete_defined_lattice':len(samples)==len(points)},
             'inventory_status':'COMPLETE' if len(samples)==len(points) else 'POSITIVE_WITNESSES',
             'surface_generation_verified':False,'cave_generation_verified':False,
-            'source':'MC_26_50 3D biome prediction at four fixed Y planes; not actual surface/cave generation',
+            'source':prediction_source(),
             'negative_meaning':'unseen families remain unknown; no exhaustive absence claim',
             'score':0,'uncertainty':{'domain':'prediction_model_only','score_interval':[0,0],
                                    'actual_generation_score_interval':[0,0],'exhaustive_verified':False}}
@@ -490,7 +490,8 @@ DYNAMIC_V3_LUXURIES=(
 # Bedrock 26.70 profile: Ice Caves are a v3 luxury biome. They are underground, so they are
 # witnessed on the cave planes (Y=0/-48) inside the window, never on the Y=63 plane. The
 # native evaluator applies the same rule (native/blueprint_dynamic.inc, bit 10). Under the
-# 26.52 profile Ice Caves never generate, so 26.52 scores are unchanged.
+# 26.52 profile Ice Caves never generate, so 26.52 scores are unchanged; the luxury is also
+# gated on the profile (config.ICE_CAVES_ACTIVE) so a synthetic Ice Caves name cannot score there.
 ICE_CAVES_LUXURY_POINTS=25
 DYNAMIC_V3_CAVE_LUXURIES=((ICE_CAVES_LUXURY_POINTS,('ice_caves',)),)
 CAVE_LUXURY_Y=(-48,0)
@@ -499,7 +500,7 @@ CAVE_LUXURY_Y=(-48,0)
 def luxury_biome_names(samples):
     """Biome names that can earn v3 luxury points: Y=63 names plus cave-plane Ice Caves."""
     names=[s['biome'] for s in samples if s['coordinate'][1]==63 and s['biome']!='ice_caves']
-    if any(s['biome']=='ice_caves' and s['coordinate'][1] in CAVE_LUXURY_Y for s in samples):
+    if ICE_CAVES_ACTIVE and any(s['biome']=='ice_caves' and s['coordinate'][1] in CAVE_LUXURY_Y for s in samples):
         names.append('ice_caves')
     return names
 
@@ -675,7 +676,7 @@ def dynamic_v3_score(counts,biome_names=(),hub=0,scenic=0,village_spread=0,treas
     luxury=0
     names=set(biome_names)
     distinct_lux=0
-    for points,members in DYNAMIC_V3_LUXURIES+DYNAMIC_V3_CAVE_LUXURIES:
+    for points,members in DYNAMIC_V3_LUXURIES+(DYNAMIC_V3_CAVE_LUXURIES if ICE_CAVES_ACTIVE else ()):
         if names.intersection(members):
             luxury+=points
             distinct_lux+=1
@@ -792,7 +793,7 @@ def evaluate_dynamic_seed(index,seed,cfg,*,backend_factory=Backend,combined=True
             eligible=[type('Selected',(),{'center':tuple(replay_center)})()]
         selected=None;biomes=None;nether_biomes=None
         if replay_center is None and eligible:
-            palette_index=timed('biome_palette_4y',lambda:PaletteIndex(sampler,cfg['biomes'],v2=is_v2,overworld_half=ow_half,nether_half=nw_half))
+            palette_index=timed('biome_palette_4y',lambda:PaletteIndex(sampler,cfg['biomes'],v2=is_v2,overworld_half=ow_half,nether_half=nw_half,v3=is_v3))
             if is_v2:
                 def center_key_v2(item):
                     center=item.center

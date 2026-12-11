@@ -19,7 +19,7 @@ from seed_search.backend import biome_catalog, structure_type
 from seed_search.realm.blueprint import PALETTE, evaluate_seed, evaluate_dynamic_seed
 from seed_search.realm.biomes import canonical
 from seed_search.realm.bounds import native_bounds
-from seed_search.realm.config import BLUEPRINT_CONTRACT, validate_config, locked_policy, river_policy, LOCKED_ORDER, outpost_policy, origin_policy, two_group_policy, marine_baseline_policy, dynamic_policy, dynamic_v2_policy, dynamic_v3_policy, stronghold_after, baseline_requirements
+from seed_search.realm.config import BLUEPRINT_CONTRACT, validate_config, locked_policy, river_policy, LOCKED_ORDER, outpost_policy, origin_policy, two_group_policy, marine_baseline_policy, dynamic_policy, dynamic_v2_policy, dynamic_v3_policy, stronghold_after, baseline_requirements, ICE_CAVES_ACTIVE, require_supported_policy
 from seed_search.realm.capabilities import identity as production_identity
 from seed_search.realm.store import RealmStore
 from seed_search.realm.native_records import build_record
@@ -149,6 +149,7 @@ class Prototype:
                 raise ValueError('Biome selection requires a rebuilt native extension')
             self.policy.required_biome_mask=self.required_biome_mask
         is_v2=dynamic_v2_policy(cfg)
+        ice_caves_luxury=dynamic_v3_policy(cfg) and ICE_CAVES_ACTIVE
         for row in catalog:
             self.policy.biome_members[row['id']]=sum(1<<i for i,f in enumerate(self.families) if canonical(row['name']) in (PALETTE[f]|({'frozen_peaks'} if dynamic_policy(cfg) and f=='peaks' else set())))
             name=canonical(row['name'])
@@ -164,7 +165,7 @@ class Prototype:
                         int(name=='warm_ocean')<<7|
                         int(name=='ice_spikes')<<8|
                         int(name in ('savanna','savanna_plateau','windswept_savanna','shattered_savanna'))<<9|
-                        int(name=='ice_caves')<<10)  # 26.70 cave-plane luxury; native reads it on Y=0/-48 only
+                        int(ice_caves_luxury and name=='ice_caves')<<10)  # 26.70 v3 cave-plane luxury; native reads it on Y=0/-48 only
                 else:
                     self.policy.bonus_biome_members[row['id']]=(int(name=='cherry_grove')|
                         int(name in ('badlands','wooded_badlands','eroded_badlands'))<<1|
@@ -511,6 +512,7 @@ def persist_scan(prototype,run,count,*,run_key=0,threads=18,batch_size=256,resum
     """Bounded experimental scan using the complete existing RealmStore schema."""
     if isinstance(count,bool) or not isinstance(count,int) or not 1<=count<=100000:raise ValueError('Pilot count must be 1–100,000')
     if not 1<=batch_size<=16384:raise ValueError('Invalid native batch size')
+    require_supported_policy(prototype.cfg,'A native Realm pilot')
     cfg=json.loads(json.dumps(prototype.cfg));cfg['search']['run_key']=str(run_key)
     identity={'config':cfg,'prototype':prototype.identity,'count':count,'evidence_schema':'realm-full-records-v1'}
     wall=time.perf_counter();native=decode=persist=0.;batches=0
@@ -536,11 +538,22 @@ def persist_scan(prototype,run,count,*,run_key=0,threads=18,batch_size=256,resum
             'resume_note':'A resumed completed pilot does not measure new-input throughput'}
 
 
+# reserve.compatible_resume_identity rewrites nothing unless the Prototype class still has this
+# reviewed AST; checking that first avoids its read-only (but side-file creating) database open.
+_LEGACY_PROTOTYPE_AST_SHA256='3ee6a3f35a5e475d5b77e024958f2c779650d23c48d68bd0ff919f6069aa0b75'
+
+
+def _legacy_adapter_translation_possible():
+    import ast
+    node=next(n for n in ast.parse(Path(__file__).read_text()).body if isinstance(n,ast.ClassDef) and n.name=='Prototype')
+    return hashlib.sha256(ast.dump(node).encode()).hexdigest()==_LEGACY_PROTOTYPE_AST_SHA256
+
+
 def persist_pipeline(prototype,run,count,*,run_key=0,threads=30,batch_size=1024,
                      resume=False,encoded=True,max_prepared_bytes=256<<20,
                      stop_after=None,progress=None,start_index=0,identity=None,
                      allow_prediction_scale=False,production=False,inflight=3,retention="full",max_misses=0,
-                     prepare_on_writer=False,top_k=0):
+                     prepare_on_writer=False,top_k=0,compatibility=None):
     """Bounded native producer, record preparer and connection-owning writer.
 
     CFFI releases the GIL during generation. Record preparation runs on its own thread; SQLite stays on
@@ -575,20 +588,52 @@ def persist_pipeline(prototype,run,count,*,run_key=0,threads=30,batch_size=1024,
         raise ValueError('Invalid stop_after')
     if retention not in ('full','survivors'):raise ValueError('Unknown retention mode')
     if isinstance(max_misses,bool) or not isinstance(max_misses,int) or not 0<=max_misses<=25 or (retention=='full' and max_misses):raise ValueError('Invalid retention threshold')
-    from seed_search.realm.reserve import resume_policy
-    selection, bind_selection = resume_policy(run, top_k, resume)
+    require_supported_policy(prototype.cfg,'A native Realm scan')
+    from seed_search.realm.store import inspect_checkpoint
+    def checkpoint_preflight(identity=None):
+        # Read-only: the refusals below otherwise happen only after RealmStore has opened
+        # (and so written to) the checkpoint.
+        view=inspect_checkpoint(run,identity,resume)
+        if view is not None and resume:
+            previous=view.get_state('native_pipeline') or {}
+            if 'top_k' in previous and previous['top_k']!=top_k:
+                raise ValueError('Top-K capacity cannot change on resume; use a fresh run')
+        return view
+    view=checkpoint_preflight()
+    # reserve.resume_policy reads the same rows with sqlite mode=ro, which leaves -wal/-shm files
+    # behind on a refused launch; derive its answer from the immutable view instead.
+    from seed_search.realm.reserve import selection_policy
+    if not resume:
+        selection,bind_selection=selection_policy(top_k),True
+    else:
+        saved_identity=view.identity or {}
+        saved=saved_identity.get('top_selection')
+        if saved is None:saved=view.get_state('top_selection')
+        selection=selection_policy(top_k,saved=saved,historical=saved is None)
+        bind_selection='top_selection' in saved_identity
     cfg=json.loads(json.dumps(prototype.cfg));cfg['search']['run_key']=str(run_key)
     identity=identity or {'config':cfg,'prototype':prototype.identity,'count':count,'start_index':start_index,
                          'evidence_schema':'realm-full-records-v1','adapter':'owned-native-pipeline-v1'}
     identity={**identity,'retention':{'mode':retention,'max_misses':max_misses}}
     if bind_selection:identity['top_selection']=selection
-    if resume:
+    if resume and _legacy_adapter_translation_possible():
         from seed_search.realm.reserve import compatible_resume_identity
         identity=compatible_resume_identity(run,identity)
     if dynamic_v3_policy(cfg):
         identity['center_refinement']='native-grid-16-local-8-v1'
 
-    if production:_scale_gate(cfg,run,count,allow_prediction_scale)
+    def preflight():
+        view=checkpoint_preflight(identity)
+        if view is not None:
+            saved_selection=view.get_state('top_selection')
+            if saved_selection is not None and saved_selection!=selection:
+                raise ValueError('Candidate reserve policy cannot change on resume')
+        if production:_scale_gate(cfg,run,count,allow_prediction_scale,report=compatibility)
+    def admit():
+        if compatibility is not None:
+            from seed_search.realm.runner import publish_compatibility
+            publish_compatibility(run,compatibility)
+        if production:_scale_gate(cfg,run,count,allow_prediction_scale)
     os.environ.setdefault("KMP_BLOCKTIME", "0")
     limits=disk_policy(cfg['search'],retention=retention);_,ceiling,reserve=memory_budget_gib(cfg['search'])
     wall=time.perf_counter();cpu=time.process_time();service=Counter();latencies=deque(maxlen=4096);pending=deque()
@@ -655,7 +700,7 @@ def persist_pipeline(prototype,run,count,*,run_key=0,threads=30,batch_size=1024,
         future=None if prepare_on_writer else preparer.submit(prepare,native_future,first,end,store)
         pending.append((first,end,attempt,future,time.perf_counter(),native_future))
         dispatched+=end-first;max_pending=max(max_pending,len(pending));return True
-    with _scan_lock(run),_numerical_threads(),RealmStore(run,identity=identity,resume=resume) as store:
+    with _scan_lock(run,preflight,admit),_numerical_threads(),RealmStore(run,identity=identity,resume=resume) as store:
         previous_pipeline=store.get_state('native_pipeline') or {}
         if resume and 'top_k' in previous_pipeline and previous_pipeline['top_k']!=top_k:
             raise ValueError('Top-K capacity cannot change on resume; use a fresh run')
@@ -776,9 +821,10 @@ def persist_pipeline(prototype,run,count,*,run_key=0,threads=30,batch_size=1024,
 def run_native_scan(cfg,output,count,start_index=0,resume=False,identity=None,*,native_build=None,
                     native_threads=16,native_batch_size=4096,stop_after=None,progress=None,
                     allow_prediction_scale=False,retention="full",max_misses=None,top_k=None,
-                    catalog_root=None,catalog_sample_cap=100):
+                    catalog_root=None,catalog_sample_cap=100,compatibility=None):
     """Production opt-in; unsupported profiles fail before any input publication."""
     validate_config(cfg)
+    require_supported_policy(cfg,'A native Realm scan')
     validate_sequence_range(start_index, count, cfg['search'].get('sequence', 'permutation'))
     if max_misses is None:max_misses=cfg['search']['max_misses'] if retention=='survivors' and two_group_policy(cfg) else 0
     if two_group_policy(cfg) and retention=='survivors' and max_misses!=cfg['search']['max_misses']:
@@ -813,7 +859,7 @@ def run_native_scan(cfg,output,count,start_index=0,resume=False,identity=None,*,
     result=persist_pipeline(prototype,output,count,run_key=search['run_key'],threads=native_threads,
         batch_size=native_batch_size,resume=resume,stop_after=stop_after,progress=progress,
         start_index=start_index,identity=ident,allow_prediction_scale=allow_prediction_scale,production=True,retention=retention,max_misses=max_misses,
-        top_k=top_k)
+        top_k=top_k,compatibility=compatibility)
     status=result['status'];status['interrupted']=result['interrupted']
     if harvest is not None:status['catalog_harvest']=harvest
     if top_k>0:

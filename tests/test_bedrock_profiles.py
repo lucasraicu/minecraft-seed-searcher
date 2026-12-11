@@ -146,14 +146,16 @@ def test_build_reproduces_the_frozen_monument_predictions():
 
 
 def test_ice_caves_luxury_counts_only_on_the_cave_planes():
+    """Under 26.52 even a synthetic cave-plane Ice Caves sample earns nothing."""
     from seed_search.realm.blueprint import luxury_biome_names
+    icy = ['ice_caves'] if PROFILE == 'bedrock-26.70' else []
 
     def sample(biome, y):
         return {'biome': biome, 'coordinate': [0, y, 0]}
     assert luxury_biome_names([sample('ice_caves', 63)]) == []
     assert luxury_biome_names([sample('ice_caves', -16)]) == []
-    assert luxury_biome_names([sample('ice_caves', -48)]) == ['ice_caves']
-    assert luxury_biome_names([sample('ice_caves', 0), sample('ice_spikes', 63)]) == ['ice_spikes', 'ice_caves']
+    assert luxury_biome_names([sample('ice_caves', -48)]) == icy
+    assert luxury_biome_names([sample('ice_caves', 0), sample('ice_spikes', 63)]) == ['ice_spikes', *icy]
 
 
 def test_ice_caves_is_only_the_ice_caves_luxury_in_the_native_policy():
@@ -162,12 +164,12 @@ def test_ice_caves_is_only_the_ice_caves_luxury_in_the_native_policy():
     from seed_search.realm.native_batch import Prototype
     ids = {biome_name(i): i for i in range(256)}
     members = Prototype(None, dynamic_v3_blueprint_config()).policy.bonus_biome_members
-    assert members[ids['ice_caves']] == 1 << 10
+    assert members[ids['ice_caves']] == (1 << 10 if PROFILE == 'bedrock-26.70' else 0)
     assert all(not members[i] & (1 << 10) for name, i in ids.items() if name != 'ice_caves')
 
 
 def test_ice_caves_on_a_cave_plane_adds_its_luxury_points_on_rescore():
-    """A native v3 anchor whose Y=0 sample turns Ice Caves gains the 25-point luxury."""
+    """A native v3 anchor whose Y=0 sample turns Ice Caves gains the 25-point luxury (26.70 only)."""
     from seed_search.realm.blueprint import ICE_CAVES_LUXURY_POINTS
     from seed_search.realm.config import dynamic_v3_blueprint_config
     from seed_search.realm.native_batch import Prototype
@@ -183,5 +185,8 @@ def test_ice_caves_on_a_cave_plane_adds_its_luxury_points_on_rescore():
     sample['biome'] = 'ice_caves'
     rescored = _candidate_rescore(icy, cfg, 'profile-test')
     gained = rescored['ranking']['components']['luxury_biomes'] - plain['ranking']['components']['luxury_biomes']
+    if PROFILE != 'bedrock-26.70':
+        assert gained == 0 and rescored['baseline_score'] == plain['baseline_score']
+        return
     assert gained >= ICE_CAVES_LUXURY_POINTS
     assert rescored['baseline_score'] - plain['baseline_score'] == gained

@@ -12,8 +12,12 @@ from pathlib import Path
 import yaml
 from .config import dynamic_blueprint_config, dynamic_v2_blueprint_config, dynamic_v3_blueprint_config, marine_baseline_blueprint_config, two_group_blueprint_config, two_group_policy, origin_blueprint_config, outpost_blueprint_config, river_blueprint_config, locked_blueprint_config, default_config, blueprint_config, validate_config
 from .capabilities import report, identity as provider_identity
-from .store import RealmStore, canonical
+from .store import RealmStore, canonical, inspect_checkpoint
 from .reports import ranked, export, rescore
+
+# Commands that only read stored records; every other command predicts or launches generation
+# and must use a policy the loaded Bedrock profile supports.
+INSPECTION_COMMANDS={'status','results','calibration','rescore'}
 
 COMMANDS={'compatibility','baseline','scan','status','terrain','verify-terrain','verify-biomes','verify-realm','verify-caves','results','rescore','calibration','inventory','raw-scan','raw-siblings','raw-adaptive'}
 
@@ -74,6 +78,14 @@ def load(path=None, profile=None):
     return cfg
 
 
+def requested_profile(args):
+    """--profile is accepted before or after the subcommand; both must agree."""
+    top=getattr(args,'profile',None);nested=getattr(args,'subcommand_profile',None)
+    if top and nested and resolve_profile(top)!=resolve_profile(nested):
+        raise ValueError(f'Conflicting --profile values: {top!r} before and {nested!r} after the command')
+    return nested or top
+
+
 def make_identity(cfg,count,start):
     return {'schema':1,'config':cfg,'config_sha256':hashlib.sha256(canonical(cfg).encode()).hexdigest(),
             'backend':provider_identity(),'count':count,'start_index':start,'evaluator':'seed_search.realm.baseline:evaluate_seed'}
@@ -111,11 +123,9 @@ def run_benchmark(cfg,output,count,workers):
     for number in workers:
         run=root/f'workers-{number}'
         if (run/'realm.sqlite').exists():raise ValueError('Benchmark output exists; choose a fresh output directory')
-        run.mkdir(exist_ok=True)
-        (run/'compatibility.json').write_text(json.dumps(report(cfg),indent=2)+'\n')
         start=time.perf_counter()
         status=run_scan(cfg,run,count,workers=number,identity=make_identity(cfg,count,0),
-                        progress=progress_printer(),allow_prediction_scale=True)
+                        progress=progress_printer(),allow_prediction_scale=True,compatibility=report(cfg))
         wall=time.perf_counter()-start
         if status['completed_seeds']!=count or status.get('interrupted'):
             raise RuntimeError('Benchmark did not complete its exact input coverage; checkpoint retained')
@@ -248,18 +258,18 @@ def main(argv=None):
     parser.add_argument('--config')
     parser.add_argument('--profile', help='Blueprint configuration profile (e.g. dynamic2048, v3, dynamic1664)')
     sub=parser.add_subparsers(dest='command',required=True)
-    p=sub.add_parser('compatibility');p.add_argument('--output');p.add_argument('--profile')
-    p=sub.add_parser('doctor');p.add_argument('--output');p.add_argument('--profile')
-    p=sub.add_parser('benchmark');p.add_argument('--count',type=int,default=1000);p.add_argument('--workers',type=int,nargs='+',default=[1,12,16,18,24,30,36]);p.add_argument('--output',default='runs/realm-benchmark');p.add_argument('--profile')
+    p=sub.add_parser('compatibility');p.add_argument('--output');p.add_argument('--profile',dest='subcommand_profile')
+    p=sub.add_parser('doctor');p.add_argument('--output');p.add_argument('--profile',dest='subcommand_profile')
+    p=sub.add_parser('benchmark');p.add_argument('--count',type=int,default=1000);p.add_argument('--workers',type=int,nargs='+',default=[1,12,16,18,24,30,36]);p.add_argument('--output',default='runs/realm-benchmark');p.add_argument('--profile',dest='subcommand_profile')
     for name in ('baseline','search','scan'):
         p=sub.add_parser(name);p.add_argument('--count',type=int,required=True);p.add_argument('--start-index',type=int,default=0)
         p.add_argument('--output',required=True);p.add_argument('--workers',type=int);p.add_argument('--stop-after',type=int)
         p.add_argument('--dry-run',action='store_true')
         p.add_argument('--prediction-scale',action='store_true',help='Explicitly run larger prediction-only ranges after compatibility report; never certifies generation')
-        p.add_argument('--profile')
+        p.add_argument('--profile',dest='subcommand_profile')
         p.add_argument('--sequence', choices=['permutation', 'sequential', 'manifest', 'strided'], default=None, help='Seed sequence generator')
         p.add_argument('--low32', type=int, default=None, help='Lower 32-bit seed for strided sequence')
-    p=sub.add_parser('resume');p.add_argument('--run',required=True);p.add_argument('--workers',type=int);p.add_argument('--stop-after',type=int);p.add_argument('--prediction-scale',action='store_true');p.add_argument('--profile')
+    p=sub.add_parser('resume');p.add_argument('--run',required=True);p.add_argument('--workers',type=int);p.add_argument('--stop-after',type=int);p.add_argument('--prediction-scale',action='store_true');p.add_argument('--profile',dest='subcommand_profile')
     for command in ('baseline','search','scan','resume'):
         native=sub.choices[command]
         native.add_argument('--executor',choices=['python','native'],default=None)
@@ -308,8 +318,12 @@ def main(argv=None):
     args=parser.parse_args(argv)
     store=None
     try:
-        profile_arg = getattr(args, 'profile', None)
-        if hasattr(args,'run'):
+        profile_arg = requested_profile(args)
+        if args.command=='resume':
+            # A resume launch validates read-only first; RealmStore opens only inside run_scan.
+            store=inspect_checkpoint(args.run,resume=True)
+            cfg=store.identity['config']
+        elif hasattr(args,'run'):
             store=RealmStore(args.run,resume=True)
             cfg=store.identity['config']
             if args.config or profile_arg:
@@ -318,6 +332,9 @@ def main(argv=None):
                 if semantic_identity({'config':cfg})!=semantic_identity({'config':explicit}):raise ValueError('Run configuration differs from supplied Realm profile')
                 cfg=explicit
         else:cfg=load(args.config, profile_arg)
+        if args.command not in INSPECTION_COMMANDS:
+            from .config import require_supported_policy
+            require_supported_policy(cfg,f'realm {args.command}')
         if store and args.command in ('resume','terrain','verify-terrain','verify-biomes','verify-realm'):
             from .reports import ensure_score_revision_complete
             ensure_score_revision_complete(store)
@@ -334,7 +351,6 @@ def main(argv=None):
             from .runner import run_scan
             resume=args.command=='resume'
             run=Path(args.run if resume else args.output)
-            run.mkdir(parents=True,exist_ok=True)
             count=store.identity['count'] if resume else args.count
             first=store.identity['start_index'] if resume else args.start_index
             execution=args.executor or ((store.identity or {}).get('execution','python') if store else 'python')
@@ -364,21 +380,25 @@ def main(argv=None):
                     cfg['search']['low32']=args.low32
                 validate_config(cfg)
             ident=make_identity(cfg,count,first)
-            (run/'compatibility.json').write_text(json.dumps(report(cfg),indent=2)+'\n')
             if execution=='python' and (retention!='full' or misses):raise ValueError('Compact retention requires --executor native')
             if execution=='python' and any(v is not None for v in (args.native_build,args.native_threads,args.native_batch_size)):
                 raise ValueError('Native options require --executor native')
+            # Nothing is written here: run_scan validates options and any checkpoint read-only
+            # under the run lock, then publishes this report atomically before its scale gate.
+            compatibility=report(cfg)
             execution_options={'execution':execution,'native_build':native_build,'native_threads':native_threads,'native_batch_size':native_batch,'retention':retention,'max_misses':misses} if execution=='native' else {}
             if catalog_root is not None:execution_options.update(catalog_root=catalog_root,catalog_sample_cap=catalog_sample_cap)
             if store:store.close();store=None
             if getattr(args,'dry_run',False):
+                inspect_checkpoint(run,resume=resume)
                 result={'planned_seeds':count,'start_index':first,'workers':args.workers or cfg['search']['workers'],
                         'output':str(run.resolve()),'executed_seeds':0,'qualification':'predictions only',
                         'executor':execution,'retention':retention,'max_misses':misses,'above_pilot_limit':count>cfg['search']['pilot_limit'],'requires_explicit_prediction_scale':count>cfg['search']['pilot_limit']}
                 if catalog_root is not None:result['catalog_harvest']={'root':str(Path(catalog_root).absolute()),'sample_cap':catalog_sample_cap,'state':'dry_run_no_handoff'}
             else:
                 result=run_scan(cfg,run,count,first,args.workers,resume,ident,stop_after=args.stop_after,
-                                progress=progress_printer(),allow_prediction_scale=args.prediction_scale,**execution_options)
+                                progress=progress_printer(),allow_prediction_scale=args.prediction_scale,
+                                compatibility=compatibility,**execution_options)
                 with RealmStore(run,resume=True) as saved:
                     if saved.get_state('score_policy'):rescore(saved,saved.get_state('score_policy'))
         elif args.command=='inventory':
