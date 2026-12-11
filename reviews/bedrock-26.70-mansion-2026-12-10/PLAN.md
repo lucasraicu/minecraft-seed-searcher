@@ -228,6 +228,40 @@ No Pale Garden Mansion and no hillside Dark Forest Mansion has been checked in a
 - **Prompts and budgets:** `CLAUDE-PROMPT.md` and `CODEX-PROMPT.md` in this folder. They set each track's
   wall time, lock time, approved runs, retries and disk.
 
+## Coordination without the user
+
+Both worktrees belong to one Git repository, so each side can read the other's branch with plain `git`, without
+touching the other's files. Messages are committed files with fixed commit subjects:
+
+| Direction | File | Branch | Commit subject starts with |
+|---|---|---|---|
+| Claude → Codex | `reviews/bedrock-26.70-mansion-2026-12-10/TO-CODEX.md` | `seed-search/bedrock-26.70` | `To Codex:` |
+| Codex → Claude | `reviews/bedrock-26.70-mansion-2026-12-10/TO-CLAUDE.md` | `seed-search/bedrock-26.70-speedup` | `To Claude:` |
+
+- **Reading:** `git log <branch> --grep='^To Codex:'` (or `^To Claude:`) and
+  `git show <branch>:reviews/bedrock-26.70-mansion-2026-12-10/TO-CODEX.md`. Never read uncommitted files in
+  the other worktree.
+- **Writing:** append a dated entry to your own file, then commit it with the subject prefix. Each entry names a
+  commit, what is asked or reported, and whether it blocks.
+- **Waiting:**
+  - Claude runs a background watcher on Codex's branch and is notified when a new `To Claude:` commit lands.
+  - Codex checks `To Codex:` commits between its steps and polls every 2 minutes when it has nothing else to
+    do.
+- **Reviews don't block work.** The author goes on after self-review. Every finding must be resolved before
+  the M4 build. The one blocking check is Codex's independent leaf scan, which must agree before M2.
+- **Messages, in order:**
+  1. Codex: plan review.
+  2. Claude: plan review response, which ends with "Start track X" or a reason to wait.
+  3. Claude: M0 ready, M1 review, M3c/M3d review.
+  4. Codex: leaf scan check, reviews, "Track X done" with its head commit.
+  5. Claude: merged, then "M4 done, stop".
+- **The user is needed only for:** the stop points in the prompts (M0 fails, an old candidate drops or loses
+  score at M2, a real-world check fails, an unexplained exactness mismatch), budget overruns, and restarting a
+  session that ended early. When Codex's session ends early, one line restarts it: "Continue the Mansion plan
+  per CODEX-PROMPT.md; read the latest To Codex: entry."
+- **Keep the Mac awake** during the work: Claude runs `caffeinate -i` in the background while track C runs,
+  and stops it at the end.
+
 ## Risks
 
 - **M0 fails:** the pre-filter is weakened or dropped. The rule change then costs more speed, and M3 has to

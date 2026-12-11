@@ -47,6 +47,19 @@ Each subagent builds its own packaged modules in a shared slot, with `SEED_SEARC
   - do M2, the docs, the M3 timing set, the track X merge and M4 yourself.
 - **Never rerun a subagent's mismatch away.** Check it yourself.
 
+## Talking to Codex
+
+Follow "Coordination without the user" in PLAN.md.
+- **Writing:** post requests in `TO-CODEX.md` on your branch, committed as `To Codex: ...`.
+- **Reading:** read Codex's `TO-CLAUDE.md` with `git show seed-search/bedrock-26.70-speedup:...`.
+- **Waiting:** keep one background watcher running on Codex's branch (new `To Claude:` commits), so you are
+  woken without the user.
+- **Start of work:**
+  1. Read Codex's plan review, resolve each finding with evidence, and update the plan and prompts if needed.
+  2. Post `To Codex: plan review response`, ending with "Start track X". Findings that need a user decision
+     go to the user first.
+  3. Start `caffeinate -i` in the background. Stop it at the end.
+
 ## Where you work
 
 - Worktree `/Users/lucasraicu/Downloads/minecraft-seed-search-26.70`, branch `seed-search/bedrock-26.70`, on
@@ -75,7 +88,8 @@ Each subagent builds its own packaged modules in a shared slot, with `SEED_SEARC
 
 1. **M0, the proofs.**
    - Run the leaf scan, the nearest-leaf argument and the 1M-seed empirical check. Write all three to
-     `NOTES-CLAUDE.md` so Codex can check the leaf scan.
+     `NOTES-CLAUDE.md`, commit it, and post `To Codex: M0 ready`. Codex's independent leaf-scan check must
+     agree before M2.
    - Tell N as soon as the leaf scan and the nearest-leaf argument pass. The 1M-seed check must pass before the
      M1 commit.
    - **Stop point:** if any of the three fails, widen or drop the temperature/humidity pre-filter, exactly as
@@ -85,7 +99,8 @@ Each subagent builds its own packaged modules in a shared slot, with `SEED_SEARC
      chunk-centre quart, the Python reference and record changes, the score ceiling re-derivation, the docs,
      and the new tests in PLAN.md.
    - Run 26.52's targeted tests to show it is unchanged.
-   - Commit, then ask Codex to review the commit.
+   - Commit, then post `To Codex: review M1 <commit>`. Don't wait for the review; resolve its findings before
+     the M4 build.
 3. **M2, the new baseline.**
    - First, a quick early report: rescore the 29 seeds of the C6 leaderboard under the new rule (score and
      centre before and after). It covers only old candidates.
@@ -102,8 +117,9 @@ Each subagent builds its own packaged modules in a shared slot, with `SEED_SEARC
      time, native time and seeds per second, with their median and range.
    - Adopt the set if every pair is faster in both wall time and native time. A single step is judged on
      native time; see PLAN.md M3 for why.
-   - Commit each step, then ask Codex to review.
-5. **Merge track X** after Codex reports done and you have reviewed its branch read-only.
+   - Commit each step, then post a `To Codex:` review request. Resolve the findings before the M4 build.
+5. **Merge track X** after Codex's `To Claude: Track X done` entry and your read-only review of its branch.
+   Post `To Codex: merged <commit>`, and post `To Codex: M4 done, stop` at the end.
    - `git merge --no-ff seed-search/bedrock-26.70-speedup`.
    - Any conflict stops for review; the expected one is the `blueprint_dynamic.inc` Stronghold hunk.
 6. **M4, one final build and acceptance**, exactly as PLAN.md lists:

@@ -93,16 +93,26 @@ the step out of the branch until it is explained.
 | Gemini | Optional: up to 2 Gemini High workers, per AGENTS.md, for the M3b sample test or the leaf-scan review. Shared Google quota. On a quota or auth failure, stop dispatching and note it. Workers use shared slots only, never the exclusive lock, and never commit. |
 | BDS worlds | None. |
 
+## Talking to Claude
+
+Follow "Coordination without the user" in PLAN.md. Your messages go in
+`reviews/bedrock-26.70-mansion-2026-12-10/TO-CLAUDE.md` on your branch, committed with subjects that start
+with `To Claude:`. Claude's go in `TO-CODEX.md` on `seed-search/bedrock-26.70`, with subjects that start with
+`To Codex:`. Check for new `To Codex:` commits between steps. When you have nothing else to do, poll every 2
+minutes.
+
 ## Reviews you owe Claude (read only)
 
-- **M0 leaf scan:** when Claude's M0 notes appear in
-  `/Users/lucasraicu/Downloads/minecraft-seed-search-26.70/reviews/bedrock-26.70-mansion-2026-12-10/NOTES-CLAUDE.md`,
-  check them independently. Every Dark Forest, Dark Forest Hills and Pale Garden leaf of the 26.70 Overworld
+- **M0 leaf scan (blocking for Claude's M2):** when a `To Codex: M0 ready` entry appears, read the M0 notes
+  with `git show seed-search/bedrock-26.70:reviews/bedrock-26.70-mansion-2026-12-10/NOTES-CLAUDE.md` and
+  check them independently. Do this before your next step. Every Dark Forest, Dark Forest Hills and Pale Garden leaf of the 26.70 Overworld
   table (`MC_26_60`) must lie inside `T ∈ [−1500, 2000]` and `H ≥ 3000`. Also check the nearest-leaf
   argument.
-- **M1, M3c and M3d:** review each commit when Claude asks. Look for correctness, exactness, 26.52 identity
-  and missed call sites of the old Dark Forest test.
-- Write findings in your notes file. Never write into Claude's worktree.
+- **M1, M3c and M3d:** review each commit named in a `To Codex:` entry. Look for correctness, exactness,
+  26.52 identity and missed call sites of the old Dark Forest test. These reviews don't block Claude, but
+  answer each one before your next step.
+- Post findings in `TO-CLAUDE.md`, ranked blocking, should-fix or optional, with `file:line` evidence. Never
+  write into Claude's worktree.
 
 ## Rules
 
@@ -122,7 +132,6 @@ the step out of the branch until it is explained.
     These may overlap Claude's shared jobs; at most 2 per track at once.
   - Correctness doesn't depend on load, but never read a time from a shared run.
   - The script releases on exit, failure included. Never remove a lock or marker you don't own.
-  - Your suite run that is going now holds the old lock directly; that counts as exclusive and is fine.
 - **Environment:** `PYTHONPATH=src` from your worktree, `SEED_SEARCH_BEDROCK_PROFILE=26.70` (26.52 where a
   26.52 check says so) and `/Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python`. pytest
   imports your worktree's own `src` (`pythonpath` in pyproject). Scratch goes in `/private/tmp/codex-2670/`.
@@ -140,10 +149,10 @@ the step out of the branch until it is explained.
     second, with the median and range of the gains;
   - the exactness evidence;
   - the 26.52 digest result.
-- When all four steps are done or blocked, say in chat:
+- When all four steps are done or blocked, commit a `To Claude: Track X done` entry and say the same in chat:
   - your branch head and the commit for each step;
   - the per-pair gains (wall, native, publishing stall), with median and range;
   - what passed and what didn't;
   - anything Claude must know for the merge, especially the `blueprint_dynamic.inc` hunk.
-
-  Then stop. Claude reviews your branch and merges it into track C.
+- Then keep answering `To Codex:` review requests until Claude posts `To Codex: M4 done, stop`, or until your
+  5-hour wall-time allowance ends. Claude reviews your branch and merges it into track C.
