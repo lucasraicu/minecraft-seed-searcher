@@ -114,7 +114,7 @@ LEGACY_ONLY = {
     'tests/test_native_throughput.py::test_pipeline_failures_release_owned_buffers_and_recover': _PRESET,
     'tests/test_native_throughput.py::test_pipeline_three_stages_and_exact_partial_resume': _PRESET,
     'tests/test_personal_reserve.py::test_pipeline_synthetic_resume_rebuilds_caches': _PRESET,
-    'tests/test_personal_reserve.py::test_pruned_pipeline_retains_two_k_against_unpruned_fullsort': _PRESET,
+    'tests/test_personal_reserve.py::test_full_retention_keeps_all_evidence_and_ranks_two_k': _PRESET,
     'tests/test_realm_memory_policy.py::test_monitor_loss_stops_refill_and_keeps_committed_batches': _PRESET,
     'tests/test_realm_memory_policy.py::test_monitor_unavailable_blocks_initial_dispatch_and_preserves_resume': _PRESET,
     'tests/test_realm_memory_policy.py::test_wrong_returned_seed_leaves_lease_retryable': _PRESET,

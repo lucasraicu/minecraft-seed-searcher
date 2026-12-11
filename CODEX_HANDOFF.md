@@ -24,6 +24,7 @@ Exact prior handoff archived at reviews/gemini-remediation-execution-2026-10-26/
 
 ## C. Current approved decisions
 
+- **Server performance decision, December 6, 2026.** The owner selected build **57+18 at view distance 8** as the best current build and the baseline for future integration. Build 57 remains the matched comparison. Simulation distance is 4 and Lite is off. The signed-in device copy is `central-town-best-57-plus-18-view8` at `ioans-imac-pro.tailf1f04e.ts.net:19145`. The startup receipt confirms NetherNet signaling responds from the Tailscale IP. Authenticated device join and visibility are pending. [Performance results](docs/central-town-device-findings/PERFORMANCE-IMPLEMENTATION-RESULTS.md#combined-candidate-at-view-distance-8--december-6-2026)
 - Concrete amendment approved by user: “continue where you left off. I approve of your ammendment”. Plan: reviews/gemini-remediation-execution-2026-10-26/ARENA_DEATH_AND_GRAVE_RECOVERY_AMENDMENT.md. Includes global direct inventory recovery, owner-confirmed discard, actual arena deaths, XP/home-spawn preservation, additional300native seconds. No live deployment.
 - Arena1v1/2v2: full group receives3minutes together to accept at the operator-registered entrance block/bed. All accepted fighters teleport to verified pit positions; protected30second screen countdown; Fight only after actual ACTIVE transition. Missing acceptance or failed preparation refunds full stakes, no fee and no rated win/loss/draw. Dead fighter is eliminated;2v2 continues until one team is gone; same-tick opposing finals draw.
 - Temporary entrance respawn, previous/unset home spawn restored AFTER actual entrance respawn, even if match settled/disconnected/restarted. Arena XP exact preservation, no XP orbs. Owned graves retain actual items; eliminated player may collect while teammate fights but cannot rejoin.
@@ -92,6 +93,70 @@ Native failures retained: legacy/API/UI-major/subtype context diagnostics, unsaf
 `stopped_native_backup.py` now supports an explicit include_resource_packs mode that captures world+BP+RP+config+server.properties only after owned-container clean stop. Restore requires a marked disposable destination, rejects overlapping/symlink targets and replaces only the owned staging directories rather than merging stale newer pack files. Legacy world+BP artifacts remain readable with their narrower scope. Nine focused Python tests PASS `/tmp/arena-stopped-backup-tests.log` including tampering, missing RP root, duplicate file records, unclean stop/no copy, exact replacement, unmarked destination and symlink escape. No native capture or restore was executed for this update; stopped current arena world+BP+RP proof is still pending.
 
 ## I. Next executable work
+
+**Performance work.** The owner-approved December 6 build 57 chunk residency diagnostics and analysis are complete. New benchmarks require owner approval. Revisit Patch 18 only as part of a later bundle or at the owner’s request. If the owner authorizes a standalone decision, use at least three alternating build 57 and 57+18 pairs in one session, with Lite off, and report the mean and spread of the paired differences.
+
+The owner requested a Patch 18 diagnosis and a run schedule. The [December 6 schedule](docs/central-town-device-findings/PERFORMANCE-IMPLEMENTATION-PLAN.md#proposed-local-runs-for-view-distance-grave-card-and-patch-18) proposes six view-distance timing runs, three selected-Grave-Card profiles and six alternating Patch 18 timing runs. The [offline reanalysis](docs/central-town-device-findings/PERFORMANCE-IMPLEMENTATION-RESULTS.md#why-patch-18-missed-its-tps-estimate) confirms the targeted cache saving. The cause of the whole-server timing gap is unresolved. Execution awaits owner approval.
+
+The owner approved the [shorter 11-boot schedule](docs/central-town-device-findings/PERFORMANCE-IMPLEMENTATION-PLAN.md#recommended-shorter-queue) on December 6 and requested the analysis after completion. All 11 passed on the first attempt. Docker returned to four vCPUs at 5:04 AM Pacific. View 8 improved both pairs by 0.60–2.96 TPS. Patch 18 gained 0.16–0.70 TPS in three pairs, averaging 0.50 TPS at view 10. Grave Card navigation averaged about 0.54 capped ms per game tick with 50 holders. [Results and receipts](docs/central-town-device-findings/PERFORMANCE-IMPLEMENTATION-RESULTS.md#view-distance-patch-18-and-grave-card-results--december-6-2026)
+
+The owner-approved pair at view 8 passed on the first attempt. Build 57 measured 17.30 TPS and 57+18 measured 18.17, with 2.76 ms less tick-thread CPU time per tick. Earlier view-8 controls reached 17.89 and 18.13 TPS, which limits the precision of the one new pair. The owner selected 57+18 at view 8 as the best current build. The isolated Tailscale device copy is running. Use it for the visibility check. [Results and receipts](docs/central-town-device-findings/PERFORMANCE-IMPLEMENTATION-RESULTS.md#combined-candidate-at-view-distance-8--december-6-2026)
+
+The owner authorized build 58. The staged candidate is `.central-town-private/performance-implementation/build58/server/` with all six device patches, Patch 18 and view distance 8. Passed the isolated Bedrock smoke boot. The existing signed-in 57+18 device server continues on port 19145. A 45.39-second live sample with one player online measured 19.21 TPS. Benchmark bots use offline-mode accounts and require a separate test environment. Build 58 remains a device candidate pending phone tooltip and layout checks, production qualification gates and matched TPS measurements. [Build 58 review](docs/central-town-device-findings/DEVICE-PATCH-REVIEW.md#build-58-integration)
+
+The owner also requested half the floating grave-label range. Build 58 and its Grave archive now use 32 blocks, down from 64. A disposable native test verified one new grave and one upgraded after restart. [Build 58 review](docs/central-town-device-findings/DEVICE-PATCH-REVIEW.md#build-58-integration)
+
+The owner authorized the Build 58 signed-in device session. Container `central-town-build58-device` uses a writable copy of the sealed Build 58 fixture, with 6 behavior packs, 8 resource packs and Economy RP 1.3.8. Join at `ioans-imac-pro.tailf1f04e.ts.net:19146` over Tailscale. NetherNet signaling returned HTTP 200 and Economy started healthy with zero coin discrepancy. The 57+18 comparison stays available on 19145. Await device findings. [Launch receipt](.central-town-private/performance-implementation/build58/device-session/launch-receipt.json)
+
+The Build 58 device session measured 20.02 TPS with two players over 30.32 seconds. The older comparison measured 19.98 TPS with no players in the same interval. A matched 50-bot Build 58 comparison remains pending. The owner reported native item descriptions overlapping the stack and requested arrow icons, automatic bounty tracking on acceptance and quieter nearby alerts. The revised candidate is staged at `.central-town-private/performance-implementation/build58-device-followup/server/` and running as `central-town-build58-hud-device` on port **19147**. It loaded Economy resource pack 1.3.9, passed all 1,057 gameplay tests and booted with healthy Economy and zero scripting errors. The 19146 session was kept running for comparison. The phone rendering check remains pending. The owner may later compare stock BDS with Endstone. Chunkize is a separate pre-generation experiment. [Device follow-up](docs/central-town-device-findings/DEVICE-FINDINGS-IMPLEMENTATION-PLAN.md#build-58-device-follow-up--december-6)
+
+The recording from 15:32 Pacific showed the Rules Guide pushing the balance into **Use Item** on port 19147. Join port **19148** for the actual bottom-anchor candidate, staged in `.central-town-private/performance-implementation/build58-hud-anchor/server/`. Economy RP 1.3.11 pins the bottom edge for ordinary and bounty stacks through label appearance and expiry. Grave Key retains its original centered layout. All 1,058 gameplay tests passed. The server restarted cleanly and the NetherNet endpoint responds. Await a device check of the selection and fade transition. [Launch receipt](.central-town-private/performance-implementation/build58-hud-anchor/device-session/bottom-anchor-launch.json)
+
+The owner still saw the overlap after joining 19148. The server had RP 1.3.11 active with downloads optional. The latest diagnostic is **19149**, required resource packs and a temporary upper-right **HUD 1.3.12** marker. It uses a local copy of the action-bar variable for the anchor conditions. This is a resource-only change plus the copy's connection settings. Server startup and the signaling endpoint passed. Await confirmation of the marker and Rules Guide alignment. [Launch receipt](.central-town-private/performance-implementation/build58-hud-required/launch-receipt.json)
+
+The owner approved the 19149 layout and asked to lower the HUD. The follow-up was built from that variant and started on **19148** with required Economy RP **1.3.13**. It lowers the shared balance, bounty and Grave Key box by three UI pixels and removes the temporary marker. Passed 1,058 gameplay tests, pack validation and signed-in server startup. Await a device check of **Use Item** clearance. [Lower-position launch](.central-town-private/performance-implementation/build58-hud-lower/launch-receipt.json)
+
+The owner requested another three UI pixels of downward movement for both the box and **Use Item**. The shipped Bedrock HUD exposes the box position and a visibility binding for the contextual touch button. The item component controls the button's visibility and label. A button position is unavailable through these pack controls. Port **19148** continues to serve 1.3.13 to preserve the existing gap. Device-side placement for this specific contextual button remains unverified.
+
+The owner requested **HUD Settings** on the Server Card before bank activation. The Build 58 device session on **19148** now runs the updated Economy script from `.central-town-private/performance-implementation/build58-hud-settings/server/`. The switch defaults to on, saves to the player record, and hides the balance row while preserving item labels, directions and notices. The Server Card uses its existing territory limit. All 1,060 gameplay tests, typecheck, pack validation and the isolated BDS boot passed. The signed-in device server restarted healthy. Phone interaction remains unverified. [Launch receipt](.central-town-private/performance-implementation/build58-hud-settings/launch-receipt.json)
+
+The owner asked to mention the toggle in **Start Here**. The updated guide explains how to find **HUD Settings** on the Server Card before bank activation. The same text appears when reopening with `!help`. All 1,060 gameplay tests and the isolated BDS boot passed. The updated candidate is staged under `.central-town-private/performance-implementation/build58-hud-onboarding/server/`. The active 19148 session had players online. Install the candidate's Economy script during the next restart of the device session. [Smoke receipt](.central-town-private/performance-implementation/build58-hud-onboarding/smoke.json)
+
+Port **19148** now runs the Build 58 candidate staged under `.central-town-private/performance-implementation/build58-bounty-autotrack/`. Paid acceptance starts tracking and closes the board, including when a free entitlement arrives while the confirmation is open. An already-granted Rampage hunt has one **Start free hunt** action. The card home, profile, calendars and HUD settings use the house palette for values and status. The Start Here note is included. All 1,062 gameplay tests, pack validation and isolated BDS startup passed. The signed-in server booted healthy. Phone rendering is pending. [Build receipt](.central-town-private/performance-implementation/build58-bounty-autotrack/build-receipt.json)
+
+The owner requested a 50-bot spread comparison of this exact candidate on BDS, Endstone 0.11.15, then Endstone with a Chunkize 1.1.0 pregenerated world. The initial four-vCPU attempt with the device servers online failed the 0.25-core foreign-load gate on both engines. View distance 8, simulation distance 4 and minimum 80% TPS sampling coverage also apply to the later isolated campaign. [Initial queue](.central-town-private/performance-implementation/build58-bounty-autotrack/performance/queue.json)
+
+Chunkize 1.1.0 processed 14,161 overworld chunks on a copy while running Endstone 0.11.15. No temporary ticking areas remained after generation. A saved LevelDB census showed only 239 terrain chunks in the region versus 237 in the original. A separate 25-chunk test in a previously unsaved Overworld region saved zero. The rerun will reject the Chunkize arm at fixture verification until a generator produces a durably pregenerated world. [Full-region disk census](.central-town-private/performance-implementation/build58-bounty-autotrack/performance/chunkize-disk-census.json) · [Targeted disk census](.central-town-private/performance-implementation/build58-bounty-autotrack/performance/targeted-disk-probe/disk-census.json)
+
+The owner approved stopping the five device servers for the isolated comparison. The five stopped cleanly and Docker expanded to eight vCPUs. The first stock BDS attempt was rejected at the idle gate. The retry passed at **18.51 TPS**. Endstone passed on its first timing attempt at **19.19 TPS**, using **238.64 MiB** more private memory. Both accepted runs joined all 50 bots and reached **96.7%** steady probe coverage. The queue rejected Chunkize at fixture validation. Docker returned to four vCPUs and all five device servers restarted successfully. [Isolated queue](.central-town-private/performance-implementation/build58-bounty-autotrack/performance/queue-isolated.json)
+
+The owner also asked to investigate slow Gravestone collection, market delisting and Item Recovery. A read-only copy of the stopped 19148 save shows that the reported delist was a composite listing. Its 19 originals were staged to Item Recovery by design. The claim used native transfer evidence and reached CLAIMED with all 19 items delivered **50 ms after the claim intent timestamp**. A prior grave trace showed the server inventory changed **54 ms after Collect** while the phone showed the items several seconds later. A loopback protocol capture saw server readbacks within **49–98 ms** of form confirmation and received the initial inventory snapshot, but received no matching delivery slot updates even after requesting inventory open. Reconnect could not certify inventory continuity for the test identity. This narrows the delay to inventory synchronization or device display beyond the committed server transfer. Phone behavior remains open. All 67 focused tests passed. [Sanitized stopped-save receipt](.central-town-private/performance-implementation/build58-inventory-investigation/device-ledger-receipt.json) · [Protocol receipt](.central-town-private/performance-implementation/build58-inventory-investigation/wire-receipt.json)
+
+The follow-up reproduced missing inventory packets on stock **BDS 1.26.60.6** in a fresh world using only Script API writes. On an isolated Build 58 copy, the actual grave menu read back 11 in **98 ms**, a linked-stall ordinary delist read back 13 in **202 ms** with another **2.18 seconds** before the shelf workflow returned, and a two-component recovery read back all 19 in **345–349 ms**. The market probe substituted teller/position authorization for its offline test player and used the real menu, escrow and ledger. Full inventory preserved all 19 pending, and retries did not duplicate them. The client had no inventory update after opening its inventory and went **7.2 seconds** beyond pack claim without one. A guarded empty-main-slot `/replaceitem` flushed the original stacks and metadata in **11–26 ms**. Occupied slots and empty armor or offhand yielded no main-inventory refresh. All 65 focused tests, 1,038 gameplay tests and 367 runtime tests passed. Broader core and compatibility suites each had one unrelated failure in arena practice and Map Surveyor, respectively. The packaged Economy and Grave scripts matched port 19148. This was diagnostic work only. Phone rendering and authenticated reconnect remain open. [Verification receipt](.central-town-private/performance-implementation/build58-inventory-verification/verification.json)
+
+The owner approved four Build 58 fixes and asked for sequential builds, suites and TPS on both engines. Codex built Endstone first and stock BDS second with matching pack hashes. The native protocol probes verified inventory updates after grave collection with and without free slots, ordinary lot delisting before linked shelf redraw finished, and composite recovery with full-inventory refusal, preserved sword metadata, and no duplicate retry. The Arena Practice regression now checks the current rejection and proves it creates no lobby. The Build 58 Surveyor harness now imports the production scheduler helpers. The exact configured `TownMapSurveyor` account name is excluded from wealth, Glory, Slayer and Hall of Fame, including saved records. Similarly named humans remain eligible. The core (903), gameplay (1,064), compatibility (439), runtime (33 suites), bank (8 suites), structural pack (23) and competitive qualification unit (19) checks passed. Normal release packaging still requires fresh auction and bank/native evidence. The original Build 58 snapshot already fails its auction source hash check. The candidates are staged for diagnostic testing and were never installed on signed-in device servers. The strict Endstone preflight rejected foreign CPU load twice. With the existing device servers online, the subsequent sequential 50-bot runs passed the recorded in-use conditions at **19.09 TPS Endstone** and **15.44 TPS stock BDS**. All 50 joined and waited for terrain before each 75-second sample. The owner separately asked about stocked listings. Native catalog checkout bought two bundles with 16 items total for six coins and left 16 in stock. Both stock delists staged 27 originals, which were then received through Item Recovery. All native probes stopped cleanly. [Final verification and staged hashes](.central-town-private/performance-implementation/build58-both-setups/verification-final.json)
+
+The owner authorized stopping the five device containers to rerun the current stock BDS Build 58 candidate. All five stopped cleanly. The Docker VM changed from four to eight vCPUs with the same approximately 10 GB of assigned memory. The first attempt rejected 0.32 cores of background CPU load. The retry verified the candidate hashes and used the same pinned BDS binary, four server and four load-generator vCPUs, view distance 8, simulation distance 4, and 50-bot load as the prior 18.51 TPS run. It passed at **15.78 TPS**, **63.31 CPU ms/tick**, and **0.076 foreign CPU cores** during the 75-second steady sample with 96.7% coverage. The slower tick cost persisted in isolation. Session `92766` finished and restored Docker to four vCPUs. All five device servers restarted, reported ready, and the Economy reported healthy with zero discrepancies. [Benchmark receipt](.central-town-private/performance-implementation/build58-both-setups/stock-bds-isolated.i7PHME/result.json) · [Restoration receipt](.central-town-private/performance-implementation/build58-both-setups/stock-bds-isolated.i7PHME/restore.json)
+
+The requested earlier/current stock BDS Build 58 profile comparison completed in session `21769`. Both passed the strict eight-vCPU workload with the same saved world, effective properties, pinned 1.26.60.6 executable and 50 bots. Five intended pack files differed. The earlier build’s first attempt hit the foreign-load preflight. The accepted native windows measured **15.56 TPS / 64.15 CPU ms per tick** earlier and **14.97 / 66.72** current, with 7,242 and 7,249 samples and no lost events. Before perf attached, the short settled windows were **15.83 TPS earlier** and **16.60 TPS current**, so the older build also reproduced the low range and the order flipped across windows. Chunk-related named cost was **11.48 ms per tick** in both. The native scripting category rose **0.41 ms per tick** while the separate Script API sample was slightly lower in the current build by capped time. Most of the native increase (**2.22 of 2.57 ms per tick**) was in frames without enough symbols for attribution. The earlier **18.51 TPS** run has timing and CPU metrics but no callchains, so its faster result remains unexplained. Docker returned to four vCPUs and all five device servers restarted healthy. [Profile comparison](.central-town-private/performance-implementation/build58-both-setups/bds-profile-pair.DrWVKu/comparison.json) · [Historical controls and restoration](.central-town-private/performance-implementation/build58-both-setups/bds-profile-pair.DrWVKu/comparison-context.json)
+
+The direct Codex interleaved test of the two current inventory-fix Build 58 fixtures completed in the requested Endstone, BDS, BDS, Endstone, Endstone, BDS order. All six runs passed on the first attempt using the unchanged eight-vCPU 50-bot workload and runner image. Stock BDS returned to **18.10 median TPS** (17.96–18.70) and **55.23 CPU ms/tick** (53.42–55.64). Endstone reached **19.38 median TPS** (19.32–19.40) and **42.73 CPU ms/tick** (42.68–43.68), 12.50 ms/tick below stock. Verdict **(c)**. The earlier 63–67 ms/tick slowdown was transient. Host contention is consistent with the result, but its causal contribution was not isolated. The raw VM foreign-CPU metric was negative because its independently sampled CPU totals and process accounting left a negative residual. Host sidecars and original diagnostics are archived. No new profiles, fixture, code, harness or live-server changes. Docker returned to four vCPUs and all five device servers restarted healthy. [Summary and per-run receipts](.central-town-private/performance-implementation/build58-both-setups/engine-pair.kfeqq6f9/summary.json) · [Restore receipt](.central-town-private/performance-implementation/build58-both-setups/engine-pair.kfeqq6f9/restore.json)
+
+The owner requested a device test of the current Endstone Build 58 candidate. A separate copy of the benchmarked fixture is running on `ioans-imac-pro.tailf1f04e.ts.net:19150` with view distance 8 and simulation distance 4. The five pack hashes and Bedrock binary matched the staged build. The signed-in, allowlisted server reported ready, the Economy invariant held with zero discrepancies, and the NetherNet join endpoint returned HTTP 200. Ports 19145–19149 stayed up. Phone join and on-screen timing await the owner’s test. [Launch receipt](.central-town-private/performance-implementation/build58-both-setups/endstone/device-session/launch-receipt.json)
+
+The owner requested a stock BDS comparison for intermittent VCMC audio. The stock Build 58 device copy is running separately on `ioans-imac-pro.tailf1f04e.ts.net:19151` with the matching 4,572 behavior and resource pack files, required resource packs, view distance 8 and simulation distance 4. It is Peaceful with natural mob spawning off. The copy created its own VCMC room, and the server reported authenticated relay synchronization and healthy Economy. NetherNet returned HTTP 200, matching the older stock BDS ports. A signed-in join and two-way audio await device testing. [Launch receipt](.central-town-private/performance-implementation/build58-both-setups/bds/device-session/launch-receipt.json)
+
+The owner queued two fixes for both Build 58 engines. Cap player and team plots at 64 × 64 and exclude the exact `TownSetup` account name from human rankings. The active packs enforce one solo base or two shared team bases, despite the legacy count setting of six, and cap each plot at 75 × 75. Saved Economy records on both copies contain `TownSetup`. [Next fix checks](docs/central-town-device-findings/DEVICE-FINDINGS-IMPLEMENTATION-PLAN.md#next-fix-on-endstone-and-stock-bds)
+
+The owner approved both changes and explicitly kept the benchmarked Build 58 bounty tracking and Rules Guide behavior. The new Endstone and stock BDS builds use the pinned Build 58 source snapshot. Each differs from its parent by the same six runtime files. TypeScript, 1,064 gameplay checks and 440 compatibility checks passed. All four 50-bot runs passed using the existing four-vCPU in-use profile and isolated benchmark containers. Endstone averaged 19.23 TPS (19.19, 19.27). Stock BDS averaged 18.03 TPS (18.14, 17.93). The separate Endstone Spark run passed all 17 checks, saved join and steady profiles locally, and reported zero dropped samples. Named chunk ticking used 21.46% of steady main-thread sample weight, while 75.57% of steady leaf weight had unresolved native symbols. The Spark run is separate from the timing averages. The seven device containers remained online during the campaign. [Timing results](.central-town-private/performance-implementation/build58-both-setups/claim64-townsetup.bPp2jZ/tps-summary.json) · [Spark receipt](.central-town-private/performance-implementation/build58-both-setups/claim64-townsetup.bPp2jZ/spark/receipt.json)
+
+The owner approved a JavaScript CPU profile of the final Endstone fixture. The long capture produced two script-memory warnings. The short repeat captured the join burst and settled play with zero watchdog warnings, all 50 joined and a clean exit. The intentional capture commands excluded the repeat from the TPS comparison. Economy join registration used about 4.81 of 9.52 capped script seconds during the join burst. The Advancements location callback used about 2.3 capped ms/tick during settled play. The fixture seal matched and the device containers stayed online. [Verified profile and analysis](.central-town-private/performance-implementation/build58-both-setups/claim64-townsetup.bPp2jZ/script-profile-short.swbFl0/receipt.json)
+
+Branch review confirmed both the local and GitHub tips at `8a6d9256`. A private 220 MiB archive verified 11,222 files, including both staged Build 58 fixtures and the raw performance receipts. The five downloaded research packs moved to the private archive directory. The proposed 124-file source patch was replayed and tested in a separate checkout. Its Economy bundle rebuilt byte for byte, and TypeScript, pack validation, core, gameplay, compatibility, builder, bank and runtime suites passed. The owner approved the source sync. The active index now contains exactly the verified 124-file tree at `2305472465a7bd620b60019d8cb4bf20f2e2a707` and the separate worktree edits are preserved. The source checkpoint is ready to commit. Private review directory `build58-commit-review.W1gMxT`.
+
+On owner request the six current Build 58 pack scripts were also applied to both device copies. Endstone and stock BDS each booted with a healthy Economy, working signaling endpoint and ready VCMC relay. Both stopped cleanly at the owner's request, with their test saves preserved and all 4,572 pack hashes verified against the corresponding staged fixture. [Device patch receipts](.central-town-private/performance-implementation/build58-both-setups/device-patch.rOwJIF/summary.json) · [Final stopped state](.central-town-private/performance-implementation/build58-both-setups/device-patch.rOwJIF/requested-stop.json)
+
+The owner requested a portable Build 58 transfer with the pinned runner image and benchmark harness. The private review directory holds the sealed server archive, benchmark cache, Spark plugin, workload, overlays, replay tools and checksums. The image loaded with the exact pinned amd64 ID. The preflight verified both extracted fixture seals and found cached BDS with networking disabled. The checkpoint is commit `b566e7b0503b6058da45cc2f4070b785cd7644b6` on `central-town-imac-2026-12-05`. The owner explicitly approved publishing to the public origin. GitHub now serves the `central-town-build58` release with the three archives and checksum file. The public copies clear saved VCMC room credentials, allowlists and operator entries. Both sanitized worlds booted and stopped cleanly offline. The offline benchmark preflight passed and GitHub asset digests matched all four local release files. The private originals and incremental source bundle remain in the private review directory. The two updated device containers remain stopped. The release receipt is under `public-release/github-release-receipt.json` in that review directory. [Reproduction guide](docs/central-town-device-findings/BUILD58-REPRODUCTION.md) · [Build 58 release](https://github.com/lucasraicu/minecraft-seed-searcher/releases/tag/central-town-build58)
 
 1. Durable outcome/retry source and scoped native result evidence are verified/archived; generated qualification.json now reflects current610/455/14suite evidence, native actual-death amendment and open gates. Development package consistency is verified. Next audit failure/restart/2v2 cases and remaining original requirements; do not rewrite old PASS hashes to fit new edits.
 2. Finish arena result/cleanup failure and restart cases, native2v2/physical-input acceptance. Existing151.36remainder cannot fit a normal run+140reserve. Prepared ARENA_FINAL_NATIVE_VERIFICATION_BATCH.md requests400additional seconds →cap5957.79, at most8runs of40seconds, for 2v2/armor, simultaneous finals/disconnect, stopped world+BP+RP arena recovery and targeted fixes only. User subsequently explicitly approved: “ok go ahead and keep working. i fully approve”. Approval JSON now cap5957.79/additional1600, batch maximum8runs<=40sec enforced under GlobalBDSLock. Runs and exact charges remain in the shared ledger. See latest progress below.
@@ -1649,3 +1714,573 @@ preserves its full writable town, the prior rollback pair, the pinned Docker
 image, the frozen predecessor, qualification history and the latest owner
 inputs. The six recent follow-ups remain open. Grave-delay work is deferred.
 The original town and live deployment remain outside the test setup.
+
+The private tar arrived on the iMac on December 5. Verified all 13 transfer
+checksums, the Git bundle's checkpoint commit, the pinned linux/amd64 OCI
+image and config, and the 5,133 restored server and 5,136 rollback file
+checksums. The transfer tar and extracted package are in the owner-only
+`.central-town-private/transfer/` directory in this checkout, excluded from Git locally.
+The bundle clone, recovery tree, rollback, and writable server are under
+`.central-town-private/`.
+
+`central-town-imac-test` started at 03:39 Pacific on Bedrock 1.26.60.6 with
+4 CPUs and an 8 GiB container limit. Raised Docker Desktop's VM allocation to
+10 GiB to provide headroom. Verified exactly 7 behavior and 9 resource packs,
+both port bindings on the iMac's Tailscale address, local TCP connectivity, and
+healthy Economy startup with a valid invariant, zero coin discrepancy, and
+registered commands. The endpoint and mount are in the private launch notes.
+An allowlisted device connected and spawned at 03:48 Pacific, confirming the
+private endpoint. A 10-second `time query gametime` sample with one player
+online measured 18.3 TPS at `view-distance=32`.
+
+At the owner's request, ended the first session early with a clean Bedrock
+stop at 03:56 Pacific (exit 0). Started `central-town-imac-test-view10` from
+the same saved test directory on the same tailnet endpoint. Only the view cap
+changed in `server.properties`. Bedrock confirmed `view-distance=10` and
+`tick-distance=4`; the 4 CPU / 8 GiB limits, port bindings, local TCP connection,
+and healthy Economy startup were reverified. Recorded the 10-chunk view cap in
+the iMac setup instructions for future test builds. An allowlisted player
+reconnected and spawned. At 04:01 Pacific, one player was online for all four
+console samples, yielding 276 ticks in 14.997 seconds (18.40 TPS). The earlier
+32-chunk sample had one player and measured 18.3 TPS over 10 seconds. These
+short samples do not establish a performance gain. Grave-delay work remains
+deferred.
+
+### Central Town unattended performance baseline · December 5, 2026
+
+Owner approved the BDS baseline, then a spread-50 comparison with Endstone and
+Spark, and explicitly authorized stopping the current test server so only one
+Bedrock instance runs at a time. The six December 5 items and grave-delay remain
+deferred. This operational benchmark is separate from the qualification ledger.
+Private receipts and executable test setup are in
+`.central-town-private/baseline-spread50.2J1UvS/`.
+
+The unchanged BDS test container yielded 73 samples across 6 minutes at zero
+players, 18.50 overall TPS and 17.51 slowest 5-second interval, with peak measured
+container RAM 7.57% of 8 GiB and no watchdog, OOM, script errors or player count
+changes in that window. BDS exported a local 120-second JS CPU profile, read and
+summarized privately. Raw sampling attributed the most self time to
+`World::getDynamicProperty` and `jsonBytes` in `main.js`; this was an idle profile.
+Stopped `central-town-imac-test-view10` through the Bedrock console, exit 0. Its
+working directory and original configuration are preserved. Verified all 5,133
+stopped #374 town files, 7 behavior and 9 resource references, and verified the
+sealed seed. Bench commit `9724d832f7f28b307cd923f98cb2f1753bcc4d45`; protocol
+2225 loadbot built from that snapshot. The bot smoke and timed rows are pending.
+Benchmark runs use disposable copies and a Docker container with no published
+ports and network mode `none`. Keep the temporary Docker Desktop CPU change
+separate from server resources and restore the original setting after testing.
+
+The first smoke exposed the saved server's legacy `white-list=true`; the offline
+benchmark templates disable both allowlist spellings on disposable copies only.
+The second smoke joined all four bots, but the in-game World Border returned the
+upstream 640-block grid to spawn. The 2,048-square border and exact pack bytes
+were preserved. The accepted smoke and campaign use 8 columns, 224-block cell
+spacing, and origin -784, retaining the upstream join, walk, settle, and steady
+settings for the 50-bot runs. Simulation areas are separate and some view areas
+can overlap. The official fresh-world gate is intentionally reported by the
+unmodified upstream metrics and every other gate is required for local acceptance.
+
+First timed BDS run `20261205T125807Z-bds@1.26.60.6-r1-ae6e` accepted: 50 joined,
+50 server-verified cells, no drops or decode errors, 90-second steady at 11.5037
+TPS and 86.8971 tick-thread CPU ms/tick, 905.0969 MiB average private process
+memory, healthy Economy, exit 0. Lowest 5-second TPS during load was 2.9795.
+The outer wrapper read a rewritten shell file at the end of the run; the run
+itself finished and its saved receipt was independently validated without a
+repeat. Resumed the campaign at Endstone preflight. Docker VM was temporarily
+raised from 4 to 8 vCPUs for four server and four bot/harness vCPUs, with memory
+unchanged. All benchmark launches use the same 8 GiB container cap and one
+disposable server at a time. Restore the original VM CPU count after the campaign.
+
+Endstone four-bot smoke accepted. First matched Endstone 50-bot run
+`20261205T131118Z-endstone@0.11.15-r1-dc1c` accepted on the same verified BDS
+binary and town: 12.9120 steady TPS, 77.1998 tick-thread CPU ms/tick,
+1166.6756 MiB average private BDS process memory, 3.3919 lowest five-second
+load TPS, 50 separate cells and no drops, healthy Economy and clean stop.
+Timed repeats use Endstone without Spark loaded. Remaining four timed runs
+and the separate 50-bot BDS script and Endstone/Spark captures are queued in
+`campaign-resume.log`. No active server beyond the one benchmark container.
+
+Campaign complete. Three accepted private 50-bot repeats per engine, all with
+50 separately verified cells, no failed joins, drops, or decoding errors,
+healthy Economy startup, the locked BDS executable, and clean server exit 0.
+BDS median 11.4592 TPS, 87.2026 tick-thread CPU ms/tick, 917.4828 MiB private
+process memory. Endstone median 13.2277 TPS, 75.4570 CPU ms/tick, 1163.5429 MiB.
+BDS loaded script and Spark native profiles captured locally on separate
+50-bot runs and verified by checksum. Spark's console-probe coverage was
+below the TPS reporting threshold; its native capture is valid and excluded
+from the six-run timing comparison. Spark exposed chunk ticking and allocator
+frames, with multiple heavy BDS frames unresolved. In both script captures the
+largest individual stack is World::getDynamicProperty → getState → the recurring
+Bank restricted-zone enforcement callback. The separate public-hold invariant
+serializer is another hotspot. These are profiling findings for later work.
+No add-on changes, promotion, logged findings implementation or grave-delay work.
+
+Verified all 5,133 sealed fixture files again. No running Docker containers
+remain. Restored Docker Desktop to 4 vCPUs and kept its 10 GiB allocation.
+The original iMac BDS test instance is stopped cleanly at the owner's direction.
+Private comparison CSV, diagnostics, raw logs and hashes are under the
+performance baseline directory recorded above.
+
+### iMac file consolidation · December 5, 2026
+
+Moved the transfer, recovery tree, bundle clone, stopped server, benchmarks,
+downloaded Endstone/Spark assets and research cache into the worktree’s
+`.central-town-private/` directory. The directory is owner-only and excluded
+by the local Git configuration. Current benchmark scripts resolve the moved
+paths relative to their own directory. The old home path is a symlink for
+the stopped Docker containers’ existing mounts. Docker images stay in
+Docker’s image store. Historical receipts retain their recorded paths.
+
+### Full Spark diagnostic · December 5, 2026
+
+Ran Spark 0.6.3 with Endstone 0.11.15 and the sealed Central Town spread-50
+fixture. The first attempt stopped before bots joined because the harness
+expected the single-thread startup message. Updated it to accept Spark's
+all-threads startup message and reran. Run
+`20261205T145032Z-endstone@0.11.15-r2-419d` verified all 50 bots in 50 cells,
+zero drops or decode errors, a 90-second steady window, and server exit 0.
+
+Saved and decoded two local profiles. The join and terrain capture ran 338.6
+seconds at a 10 ms sampling interval across 31 thread groups. The server-thread
+capture ran 104.3 seconds at 4 ms and covered the full steady window. Both
+showed chunk ticking and allocations, and the largest server-thread frame in
+both remained an unresolved Bedrock address. During this profiled run the
+lowest five-second load interval was 3.33 TPS and steady play was 13.09 TPS.
+The six original timing runs remain the comparison baseline.
+
+The profiles, summaries, checksums and run receipt are in
+`.central-town-private/baseline-spread50.2J1UvS/results/spark-full-endstone-2/`.
+Reverified all 5,133 fixture files and the original benchmark checksums.
+Restored Docker Desktop to 4 vCPUs and 10 GiB. The original server and the
+diagnostic container are stopped.
+
+### Performance pack research · December 5, 2026
+
+Compared the four new root archives with the #374 pack stack, both BDS script
+profiles, the final Spark diagnostics and six unprofiled spread-50 runs.
+[Review and proposed measurements](docs/central-town-device-findings/PERFORMANCE-PACK-REVIEW.md).
+The per-tick Bank state read and repeated public-hold validation lead the server
+investigation. Stalkers textures and WorldBorder particle sheets are device-test
+candidates. Two particle packs override the stall locator. No runtime or pack
+changes, new benchmarks, installation or deployment were part of this review.
+
+### Performance implementation plan · December 5, 2026
+
+[Performance plan](docs/central-town-device-findings/PERFORMANCE-IMPLEMENTATION-PLAN.md)
+records the server changes, paired Stalkers removal, proposed legacy handling
+for Don't Blink, optional client RP, benchmark arms and restore criteria.
+The separate device findings backlog is deferred by the owner. Planning only.
+Bridge status reports zero running workers and the existing quota pause from
+`9253bd6a978c`. No dispatch or resume. Independent High critique and owner
+implementation approval remain pending under the normal workflow.
+
+Clarified that the plan delivers one `Central-Town-Lite.mcpack` plus a
+compatibility report for the exact archive and ordered town stack. Acceptance
+requires zero duplicate paths or resource definitions in Lite, documented
+intentional overrides, zero unresolved conflicts and phone/iPad checks.
+
+Traced additional BDS script stacks to Hunting Cache token polling, per-player
+financial milestone retries, listing shelf refresh, sale announcement polling
+and Bank bay labels. Added fixes and regression checks to the performance plan.
+BedrockAdvancements dispatch, grave immobility events and VCMC coordinate
+reporting have separate diagnostic leads. The earlier device fixes and
+reported grave collection delay remain deferred. No runtime changes or new runs.
+
+### Performance implementation approved · December 5, 2026
+
+The owner approved the plan, a matched spread-50 check after every change, and
+direct Codex implementation after the same-account quota check returned 0%.
+The active goal covers the full performance plan and device/restore
+qualification. Use `.central-town-private/performance-implementation/successor/`
+as the source copy. The stopped #374 fixture passed all 5,133 transfer hashes.
+BDS control repeat 41 is running with the approved benchmark settings. The
+iPhone and iPad both appear unavailable in device discovery.
+[Running results and profiler coverage](docs/central-town-device-findings/PERFORMANCE-IMPLEMENTATION-RESULTS.md).
+
+Run 41 accepted 50/50 in distinct cells and measured 11.4866 steady TPS,
+86.9228 CPU ms/tick and 912.3696 private MiB. Run 42 is measuring the
+empty-player guard shortcut. Run 43 stages a separately tested cache
+candidate and starts only after 42 passes acceptance. Full recovered build
+regenerated stale native flags differently from #374 before source edits.
+Performance-only arms carry the #374 generation of those flags to preserve
+workload behavior. Exact-source native proof remains a release requirement.
+The owner requested a prompt to hand five isolated follow-on patches to
+Claude Code. Codex owns patch integration, sequential benchmarks and packaging.
+
+Run 42 accepted 50/50 and measured 11.5653 TPS, 86.4175 CPU ms/tick. That
+single run establishes no loaded gain. The guard test confirmed zero idle
+registration reads. Run 43 is underway. Runs 44–52 are built, checksummed,
+and queued serially behind accepted predecessors. Run 47 tests the 37 KB
+WorldBorder-only Lite prototype against run 46. Run 48 compares against 46
+again with Lite inactive. The staged Stalkers removal passed 1,001 gameplay
+checks. All five Claude proposals were reviewed and staged individually.
+Codex replaced the milestone patch's generation-based shared ledger verdict
+with audit-on-potential-award, which preserves a fresh verdict for each award.
+Original files and reports remain under `performance-implementation/claude-work`.
+
+Run 43 joined 50/50 and stopped cleanly, but sampling covered only 88.9% of
+the steady window. Run 53 is an unchanged retry. Run 44 now waits for that
+receipt. Run 43 has no accepted steady TPS. No sampling threshold changes.
+
+The owner asked to benchmark the five Claude fixes together. Cancelled the
+idle launchers for per-patch runs 48–52 and queued the combined build as
+run 52 after 47 finishes. The printed comparison for the combined set is
+run 52 versus run 46, with Lite inactive in both. Focused checks for each
+change passed. The intermediate fixture and source hashes are retained.
+
+Run 53 passed at 11.3743 steady TPS with the unchanged Bank-cache build.
+Run 44 passed at 13.0046 TPS and 76.8410 CPU ms/tick. Its only source
+change versus 53 was the exact UTF-8 counter. Lite was disabled in both.
+Terrain p90 also dropped from 54.555 to 42.556 seconds, so preserve both
+receipts when interpreting the single-run gain. Run 45 is active. The
+remaining order is 46 Stalkers removal, 47 Lite relative to 46, 52 five
+Claude fixes relative to 46, then the cold restore of the control.
+
+The owner asked about shorter future runs. Validated the inherited
+`central-town-spread50-screen.toml` workload in the private harness. It
+uses the existing 50-bot grid and 60-second chunk-rate criterion, with a
+90-second minimum settle, 240-second cap, 75-second steady window and
+2.5-second probe cadence. It has no timing result yet. Run a matched short
+control before using the screening preset for candidate comparisons. The
+current campaign keeps the full timing procedure.
+
+Offline replay over 10 completed chunk histories projects a short-arm
+duration of 5:00–5:32 through steady measurement, plus shutdown. Added
+`performance-implementation/run-comparison.py` for Terminal use after this
+campaign. It runs a control and a candidate sequentially and writes a private
+JSON comparison after both pass. Dry runs resolved the fixtures in both
+engines, and a simulated execution created the report from recorded receipts.
+It also refused to start while the current Docker benchmark was running.
+The goal service reports `usageLimited`. The current run chain and cold
+restore remain in local command sessions and preserve their own logs. A
+physical device pass and exact-source release qualification remain pending.
+
+Run 45 passed at 15.1645 steady TPS, 65.8869 CPU ms/tick, and 34.237 s
+terrain p90. Both it and run 44 had Lite disabled and no Claude patches.
+Run 46 started automatically after acceptance. After the queued cold
+restore, shell session 77748 verifies 4,773 restored static stack files and
+all 5,133 original transfer files before restoring Docker's original four
+vCPUs. Its three logs are listed in the performance-implementation checks.
+
+Run 46 passed at 15.9508 steady TPS and 837.41 private MiB after removing
+Stalkers. Run 47 is active with all 50 bots joined. The Terminal example uses
+the already-staged Stalkers-free stack as the control for a future comparison
+with the five Claude fixes. The current queue requires no owner command.
+
+### Claude Round 2 review and approved grave timer · December 5, 2026
+
+Lite run 47 joined 50/50 and shut down cleanly but yielded no accepted
+steady TPS because 17 probe replies covered under 90% of the window. The
+queue correctly stopped. Claude reported some host-side unit tests overlapping
+runs 46 and 47. Their terrain time and tick CPU were close. Do not present
+Lite as qualified. The accepted control for the first Claude batch is run 46.
+Started the already-approved run 52 separately in shell session 48378. The
+original rollback and Docker cleanup sessions still follow that receipt.
+
+The owner delivered `claude-work/round2/` and explicitly approved 13b at one
+second. Dry-applied all 06–13a patches against their actual base paths. Staged
+the timer by itself as `arms/54-grave-timer`, differing from run 52 in one
+of 4,930 files. The exact Grave asset path was added to the isolated builder in
+`round2-integration/server-addons/compatibility`. The 19 Python builder tests
+passed and two archive rebuilds were identical. A separate diagnostic restore
+copy emits a native receipt for the 20-tick cadence, displacement, label, and
+inventory checks. Shell session 64848 waits until rollback and the original
+four Docker vCPUs have been restored, then starts that offline probe.
+
+Staged review fixture `55-round2-review` with 06, 08, 10, 11 and 13a. Economy
+typechecks and focused tests are queued in session 80947 after 52 ends. The
+five Grave script tests passed. Keep 07's longer unflagged fault revocation,
+09's fault-time cursor advance, and the long biome cache out of the default
+candidate. The narrowed Advancements triggers still need live award checks.
+Prepared matched short-preset commands against 52 for both 54 and 55. Leave
+live deployment, hardware acceptance and exact-source release proof pending.
+[Round 2 review and run commands](docs/central-town-device-findings/PERFORMANCE-IMPLEMENTATION-RESULTS.md).
+
+Run 52 joined 50/50, held healthy Economy and shut down cleanly. TPS coverage
+failed, as on 47. Its 59.8313 CPU ms/tick is usable descriptive data. Use a
+fresh 46/52 pair with the same denser probes for a TPS comparison. Resumed
+the independent control restore in session 74774 after the old gate rejected
+52's partial timing. The 55 review fixture passed both strict TypeScript
+configs, all nine focused core cases, 85 focused gameplay cases and five
+Grave script cases. No Round 2 TPS timing or live gameplay proof yet.
+
+The exact control checkpoint with its original NetherNet config stalled in
+the network-isolated container. Using fresh checkpoint copies established
+that unauthenticated RakNet also needs the already-used offline allow-list
+settings. `restored-374-local` passed with the benchmark's offline RakNet
+settings, network none, original matching pack assets and healthy Economy.
+All 4,773 static stack files and all 5,133 original transfer files reverified.
+Docker returned to 4 vCPUs. Native `grave-timer-probe` passed on BDS
+1.26.60.6 at ticks 20, 40 and 60, with position, label, and inventory verified.
+All these containers are stopped. The next measurements are the 46/52 retry,
+54 timer comparison, and 55 Round 2 review comparison. The new timings are
+prepared but have no receipts yet. No production deployment.
+
+The owner selected run 52 as the server candidate with all five first-round
+Claude fixes, Stalkers removed, and Lite deferred as an optional client
+archive. Rechecked all five focused receipts and the exact Economy bytes
+against the independent rebuild. The staged activation lists match run 46
+with 6 BP and 8 RP. Neither Stalkers UUID nor the Lite UUID is installed or
+activated in the selected fixture. Qualify future server runs on this stack.
+
+Owner confirmed all five first-round fixes stay in the build regardless of
+the earlier TPS comparison. The only requested benchmark now is the grave
+timer pair, `52-bank-labels` versus `54-grave-timer`, before handing over the
+Round 2 integration base. Started both serially under session 70583 using
+the 2.5-second screen preset, with a shell exit trap to restore Docker's
+four vCPUs. The local campaign log is `checks/grave-timer-matched-comparison.log`.
+Round 2 patches 06–13a remain in review staging.
+
+The only requested 50-bot pair finished and passed. Run 100 control was
+15.3515 steady TPS, 65.0702 CPU ms/tick, and 96.75% probe coverage. Run 101
+timer was 16.9254 TPS, 59.0508 CPU ms/tick, and 93.35% coverage. Both used
+identical saved LevelDBs with six persisted grave actors. Ticking grave count
+and run-to-run repeatability were unmeasured. Docker returned to 4 vCPUs.
+Packaged `artifacts/central-town-round2-base.zip` from arm 54 with exact
+active pack bytes, activation lists, source patches, and receipts. SHA-256
+`3a3120a77451e751993ca78ba7fc922bf31e5cbc8b11f2bcc936b0d3444f2227`.
+Use arm 54 and this archive as the Round 2 integration base. The preserved
+first-round Economy bundle, one-second timer, and Stalkers withdrawal are
+included. Lite is optional and stays off. Production release proof remains
+future work.
+
+Read Claude's Round 2 addendum before further integration. Claude withdrew
+07 and 09 and split 12 into 12a surveyor/piglin and held 12b biome reuse.
+Independently applied 12a alone to a scratch copy of the arm 54 Advancements
+pack. Both supplied tests and the piglin script syntax check passed.
+12a+12b reproduced the original 12 byte-for-byte. Native piglin awards and
+departed-player dispatch remain live checks. Future candidate composition is
+06/08/10/11/12a/13a on 54, which already carries 13b. The addendum's 18–19
+TPS is a prediction. The revised measurement plan includes matched spread
+and cluster timing, multiple minutes of empty-town sampling, active grave
+and event counts, and a separate capped BDS script profile. No new native
+run or integration was started for this acknowledgement.
+
+### Round 2 candidate and authorized Docker queue · December 5, 2026
+
+Owner approved the seven-session schedule and 80% TPS probe coverage for it.
+Assembled `arms/56-round2` from 54 with 06/08/10/11/12a/13a. Exact control
+comparison verified 4,930 files and the expected four script deltas. Strict
+TypeScript, 19 builder tests, 12a focused tests, and syntax checks passed.
+The independent 56 rebuild differed from 55 by one generated source path
+comment. The matching 56 runtime is staged. Sent the owner
+`docs/central-town-device-findings/CLAUDE-ROUND-2-CANDIDATE-REVIEW.md` before
+starting Docker. It gives Claude the exact source and runtime paths.
+
+Detached PID 81133 runs `run-round2-campaign.py` with its seven prepared
+jobs. State is `round2-campaign/queue.json`, with `campaign.log`, per-job
+launcher logs and diagnostics receipts. Job IDs 120–126 use private Docker
+containers with the exact snapshot mounts, isolated network, and 80%
+coverage scoped by the Round 2 harness mode. Timing uses four spread/plaza
+arms and two zero-player arms. The separate profile boot captures BDS
+script sampling and then counts live grave events. Docker cleanup restores
+four vCPUs. Wait for the owner's signal before interpreting the results.
+
+Read Claude's `claude-work/round2/REVIEW-56.md` and confirmed consistency
+with the verified six-patch fixture. Claude independently reported 100/100
+gameplay, 35/35 core, 7/7 pack, and both typechecks. The review found no
+timing blocker and explained the fresh readiness check before arena lease
+publication. Cosmetic esbuild helper renames stay with the exact timed
+bytes. The run 1 spread control had started, with six later jobs queued.
+
+Registered the owner's one-shot 4:20 p.m. Pacific local analysis job on
+December 5. The launchd calendar trigger was verified for 16:20 with label
+`local.central-town.round2-analysis-20261205`. It reads the collected receipts,
+calculates accepted matched deltas, saves `round2-campaign/scheduled-analysis-1620.md`,
+and requests a macOS notification. The scheduled script uses no model calls.
+
+### Final add-on performance review · December 5, 2026
+
+Reviewed the six active behavior packs and eight active resource packs in
+arm 56 against the earlier optimization list. Reweighted both pre-patch
+BDS profiles with capped adjacent deltas, checked both 100/101 server logs,
+and replayed the installed compass cleanup, shared potion tracker and claim
+save functions with synthetic inputs. The review records the verified call
+counts, low-risk inventory loop change, native grave ticking question and
+gameplay acceptance cases. See
+`docs/central-town-device-findings/ADDON-PERFORMANCE-AUDIT.md`.
+These are review findings. No gameplay files or timing fixtures changed,
+and no additional timing run, integration or deployment was started.
+
+### Round 2 performance analysis · December 5, 2026
+
+All seven Docker jobs passed and the campaign finished at 4:07 p.m. Pacific.
+On the owner's request analyzed the receipts immediately. Spread 50 was
+16.5076 → 16.7492 TPS with tick CPU 60.5324 → 59.5989 ms. Plaza 50 was
+19.2955 → 19.6104 TPS with 34.6198 → 33.5217 ms. The idle arms both held
+20 TPS, with 3.4978 → 3.1428 ms. All timing coverage exceeded 96%.
+The instrumented run logged one watchdog memory warning, then stopped
+cleanly. The post-profile count saw six graves, 360 immovability events in
+1,200 ticks. The unprofiled census confirmed presence and returned no count.
+The capped profile identifies Advancements per-player work at 43–50% of
+the current captured script samples, with ledger diagnostics at 0.65–0.82
+capped seconds. Keep 56 for live qualification. The seven runs did not
+exercise all targeted gameplay paths or grant production release proof.
+[Round 2 results and profile](docs/central-town-device-findings/PERFORMANCE-IMPLEMENTATION-RESULTS.md#round-2-results).
+
+### Round 3 integration and 6 p.m. analysis · December 5, 2026
+
+Owner requested integration once Claude's Round 3 handoff is finished,
+local Docker runs, and analysis at 6 p.m. Pacific. The delivery location is
+`performance-implementation/claude-work/round3/`. At the start of review it
+contained evolving scratch trees and an empty `patches/` directory. Use
+the completed report and patch set to establish scope, and verify on an
+isolated source and world copy. Leave civic and WorldBorder behavior in
+their Round 2 state. No live deployment is in scope.
+
+Prepared the local Round 3 runner to compare against `56-round2` on the
+matched spread-50, plaza-50, and zero-player workloads, followed by a
+separate BDS profile and grave event count. Preserve the 2.5-second cadence
+and apply the standard 90% coverage check for Round 3. Record exact fixture
+hashes, test affected inventory, claim persistence, advancement and grave
+paths, and verify any grave chunk-loading change separately. Keep measured
+TPS distinct from burst and lifecycle checks the bots do not exercise.
+
+Verified the one-shot launchd trigger `local.central-town.round3-analysis-20261205`
+at 18:00 Pacific. It saves the available results to
+`round3-campaign/scheduled-analysis-1800.md` and requests a macOS notification.
+It reports incomplete work explicitly if the queue is still running or the
+handoff has not arrived. The report uses no model calls.
+
+Claude's finished report and all eight patch files arrived at about 4:35 p.m.
+Integrated 14, 15, 16a, 16b, 17 and 12b onto `56-round2` as disposable arm
+`57-round3`, with source under `round3-integration/candidate-source/`.
+Fixture reconciliation found 11 expected script and entity changes, including
+one new file. Both TypeScript configs, 21 focused gameplay tests, 53 tracker
+tests and 11 pack tests passed independently. Rebuilt the three compatibility
+archives and verified their changed payloads match the fixture. Native probe
+`round3-grave-validation` passed loaded-grave cadence, displacement, label
+repair and inventory checks. Cold recovery of an unloaded grave and actual
+claim/compass events remain separate gameplay qualification.
+
+Started the seven local Docker jobs at 4:37 p.m. in detached PID 88622,
+session receipts 130–136. Verified the spread control container is running
+and the other six jobs are queued. The one-shot 6 p.m. report remains armed.
+[Round 3 integration record](docs/central-town-device-findings/PERFORMANCE-IMPLEMENTATION-RESULTS.md#round-3-integration-and-timing).
+
+All seven Round 3 Docker runs passed, ending at 5:13 p.m. Pacific on
+December 5 with Docker restored to four vCPUs. The 6 p.m. launchd job started
+but remained stalled in Python file open with no report. On December 6,
+generated the report and capped BDS output directly and cleared the stale
+one-shot. Matched spread was 18.5275 → 18.6905 TPS, plaza 19.8469 → 19.7804,
+and idle about 20 with tick CPU 3.1584 → 2.0854 ms. All fixture deltas and
+workload hashes reverified. One profiling-only watchdog high-memory warning.
+The grave census found four emitters, 61 events in 1,200 ticks, five loaded at
+the end. Native patch 17 isolation and unloaded-grave recovery remain open.
+[Round 3 results](docs/central-town-device-findings/PERFORMANCE-IMPLEMENTATION-RESULTS.md#round-3-results).
+
+### Device HUD plan update · December 6, 2026
+
+The owner asked to plan itemless bounty tracking in the existing stacked HUD.
+The plan replaces the animated compass proposal with a bearing from the last
+authorized sample, a private green activation confirmation and a dimension
+notice with the last sampled position when available. Grave directions have
+priority while the key is selected. Runtime and device verification are pending.
+[Device implementation plan](docs/central-town-device-findings/DEVICE-FINDINGS-IMPLEMENTATION-PLAN.md#bounty-tracking-in-the-stacked-hud--december-6).
+
+### Round 3 follow-up plan · December 6, 2026
+
+Owner approved a reduced serial queue on build 57. Run 05 samples standalone
+BDS under spread-50 first, followed by one untimed Lite delivery check and
+two grave/claim functional boots. Reuse the Round 3 script diagnostic and
+Claude's offline read-count harness. Bounties are out of scope, and Grave Card
+load is deferred unless profiling justifies it. Phone/iPad validation remains
+pending. Standalone CPU-clock sampling passed preflight and started. The
+functional queue waits for Docker to return to four CPUs.
+[Follow-up run plan](docs/central-town-device-findings/PERFORMANCE-IMPLEMENTATION-PLAN.md#round-3-follow-up--december-6-2026).
+
+The reduced queue finished on the disposable build 57 copies. Standalone perf
+recorded 8,691 tick-thread samples with 97.26% TPS probe span. The strongest
+named engine path was LevelChunk::tickImpl, with 61.11% of weighted samples
+unassigned after applying same-build anchors. The untimed Lite client verified
+its active stack and 34 files. Warm and cold grave checks recovered 14 and
+20 items with exact metadata and the original owner. Land Claim record, edit and lookup checks
+passed after cold reboot. Early probe failures were resolved with stable
+client identities and corrected lifecycle assertions. Docker is back at four
+vCPUs with no campaign containers running. Mobile Lite acceptance is pending.
+[Follow-up results](docs/central-town-device-findings/PERFORMANCE-IMPLEMENTATION-RESULTS.md#round-3-follow-up-results).
+
+### Patch 18 review · December 6, 2026
+
+Claude submitted Patch 18 for Advancements session identity and in-check
+position/dimension reuse. Applied the exact patch to disposable build 57
+pack and overlay copies. The six changed files agree. Reproduced 8/8 targeted
+and 4/4 legacy scheduler tests and the reported read counts. Local BDS smoke
+confirmed the same Player reference across queries and across 21 ticks, and
+listed zero ticking areas after boot.
+[Independent patch review](docs/central-town-device-findings/PERFORMANCE-IMPLEMENTATION-RESULTS.md#patch-18-review--december-6-2026).
+
+The approved `round4-patch18-campaign` ran one unprofiled spread-50 pair and
+one separate 90-second candidate script capture, with Lite off and a 90%
+minimum probe span. The candidate differed from the pinned build 57 fixture
+only in the six verified Advancements paths.
+
+All three jobs passed their measurement gates on the first attempt. Runs
+150–151 measured 16.7689 versus 15.5969 TPS and 59.5872 versus 64.0753
+tick-thread CPU ms/tick. Join-to-terrain time and the loading trough also
+worsened in the candidate run. The added identity helper uses cached lookups
+and leave cleanup without adding a per-tick loop or changing terrain
+delivery. One pair is inconclusive. Its 1.17 TPS gap is smaller than the
+1.92 TPS spread across build 57's unprofiled campaigns (18.69 and 16.77).
+Build 56 separately measured 16.75 and 18.53 TPS across campaigns.
+
+The six-player fixture reduced name reads from 709 to 11, ID reads from 271
+to 50 and position reads from 464 to 120. The 12 awards occurred on the same
+ticks and saved progress matched byte for byte. All eight Patch 18 tests and
+all four legacy scheduler tests passed. The BDS profile's targeted name-read
+stack fell from 1.71–2.57 capped seconds to 0.008–0.011. The scheduler
+comparison uses separate captures with unequal game-tick counts, about
+1,579 on the candidate and 1,896 on build 57. Each capture logged one
+high-memory warning.
+
+Patch 18's potential saving of roughly 1–1.5 ms per tick is an estimate
+against about 59 ms of tick-thread CPU and about 10 ms attributable to
+scripting and its native calls. Chunk ticking accounted for about 10 ms per
+tick around `LevelChunk::tickImpl`, and 61% of native samples were unassigned.
+Docker is back at four vCPUs and the queue is closed.
+[Patch 18 benchmark results](docs/central-town-device-findings/PERFORMANCE-IMPLEMENTATION-RESULTS.md#patch-18-benchmark--december-6-2026).
+
+### Chunk residency diagnostics approved · December 6, 2026
+
+The owner requested local Docker chunk work and analysis after completion.
+The serial `chunk-residency-campaign` runs 90-second standalone BDS
+tick-thread profiles on fresh copies of the same sealed build 57 save.
+Both workloads use 50 walking bots and identical settings. Grid spacing
+and origin differ. A read-only loaded-chunk census runs after each capture.
+Lite is off. Patch 18 stays separate. The wide run is active and the
+compact run is queued.
+
+The chunk residency Docker queue finished and returned Docker to four vCPUs.
+Run 162 measured 17.75 TPS, 56.23 CPU ms/tick and 2,854 loaded Overworld
+chunks. Compact runs 163 and 173 measured 19.86–19.90 TPS, 34.40–36.35
+CPU ms/tick and 492–519 loaded chunks. Stock placement checks rejected both
+compact runs for shared planned cells. Actual positions, settled terrain and
+coverage validated their use for the compact comparison. Named chunk stacks
+explain about 8.1 ms/tick of the 19.9–21.8 difference. One anonymous native
+callchain accounts for a further 10.1–10.9 ms/tick difference. Scripting was
+close across layouts. BDS reported zero ticking areas in each run. Server
+settings and pack behavior were left as in build 57. The requested diagnostics
+are closed. Additional campaigns still require owner approval.
+[Chunk residency results](docs/central-town-device-findings/PERFORMANCE-IMPLEMENTATION-RESULTS.md#chunk-residency-diagnostics--december-6-2026).
+
+### Six device follow-ups reviewed · December 6, 2026
+
+Review only, on a disposable copy of build 57 source. All six numbered patches
+applied and all 30 changed files matched the submission. Reproduced the Rampage
+login compass issuance, stale cross-dimension tracking, advancement persistence
+and reward failures, and incorrect Treasury fee text. The same-site staff chest
+reuse branch also bypasses stock verification. Integration is on hold pending
+corrections. Patch 18's eight session tests passed on the rebased comparison.
+The four device persistence tests need a VM update when Patch 18 is present.
+[Review, test results and remaining device checks](docs/central-town-device-findings/DEVICE-PATCH-REVIEW.md).
+
+### Build 58 pack audit and proposed 26.70 port · December 9, 2026
+
+The latest checkpoint is `b566e7b`, release `central-town-build58`. The owner requested an audit and a local upgrade plan assuming no new publisher packs. Both sealed 1.26.60.6 fixture stacks matched the released per-file inventory for all 6 active BPs and 8 RPs (858 files per engine). The official Linux 1.26.70.3 ZIP and executable were hashed. Four BPs declare a superseded server beta. In scratch directories the unchanged Economy source passed both its original SDK control and a clean target-beta typecheck. The target stable SDK produced 31 diagnostics. The plan covers all 14 entries, stock BDS first, migrated saves, client checks and rollback.
+
+Direct audit only. No 26.70 server was started or deployed. Antigravity had zero running workers and reported an existing shared-account quota pause from task `9253bd6a978c`. No review task was submitted and no resume was attempted. The independent High critique awaits confirmed same-account readiness. Significant implementation awaits approval. Local Docker container listing also returned a daemon HTTP 500 during inspection; recheck the daemon before any authorized runtime work.
+[Pack audit and plan](docs/central-town-device-findings/BUILD58-BEDROCK-26.70-PACK-AUDIT.md) · [Verified pack inventory](docs/central-town-device-findings/BUILD58-PACK-INVENTORY.json)
+
+## Combined checkout for winter break · December 11, 2026
+
+This checkout brings together the Central Town Build 58 source for Bedrock 1.26.60.6 and the Bedrock 26.70 seed search. The seed-search worktree’s complete [handoff](CODEX_HANDOFF_SEED_SEARCH.md) is preserved separately. The [Build 58 reproduction guide](docs/central-town-device-findings/BUILD58-REPRODUCTION.md) identifies the private archives required to restore the tested server. The [pack upgrade plan](docs/central-town-device-findings/BUILD58-BEDROCK-26.70-PACK-AUDIT.md) covers the 26.70 port. Pre-Build 58 civic board label source and test snapshots are under [docs/history/pre-build58-civic-board](docs/history/pre-build58-civic-board).

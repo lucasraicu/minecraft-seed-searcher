@@ -18,6 +18,13 @@ grave investigation. Arena Ready and refunds are already in this candidate.
 
 ## Verify and restore
 
+On this iMac, the verified transfer, recovery tree, writable test server,
+benchmark results and Endstone downloads are in `.central-town-private/`
+at the worktree root. The directory is excluded from Git locally. The
+existing stopped containers reach `test-server/` through the compatibility
+symlink at `~/central-town-imac-private`. For new containers use the
+worktree path for the bind mount.
+
 1. Keep the transfer folder private. It includes player saves, allowlist and
    operator IDs, logs, and screen footage. In that folder run
    `shasum -a 256 -c SHA256SUMS`. Use the directory as a sealed source for
@@ -60,6 +67,11 @@ Record Docker VM and
 container resource settings. Start with the previous 4 vCPU / 4 GiB limits for
 an apples-to-apples smoke test. The iMac's 64 GB is host capacity and the
 container limit is a separate setting.
+
+For future iMac test builds, verify the restored server tree against its
+inventory first. Then set `view-distance=10` in the writable copy's
+`server.properties` and retain `tick-distance=4`. Check both values in the
+Bedrock startup log. Apply this setting to the test copy only.
 
 Use the copied world's existing NetherNet configuration and the iMac's actual
 tailnet address. The #374 configuration had container port 19132 and host port

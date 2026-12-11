@@ -1,0 +1,503 @@
+{
+  "checkpoint": "central-town-build58",
+  "git_commit": "b566e7b0503b6058da45cc2f4070b785cd7644b6",
+  "baseline_bds": "1.26.60.6",
+  "target_bds": "1.26.70.3",
+  "world": "Central Town Device Test",
+  "verified_against": [
+    "stock BDS Build 58 fixture",
+    "Endstone 0.11.15 Build 58 fixture",
+    "published Build 58 per-file manifest"
+  ],
+  "source_release_archive_sha256": "3335cacf8e7bbbbd0b50745509e6f1443bb3a650c48988e9cf9cdfc58cf1a6a0",
+  "activation_file_sha256": {
+    "world_behavior_packs.json": "58cbdd0725eba51870db159b65ab941dfa69611e0de5be64e01bb98a41035ccb",
+    "world_resource_packs.json": "d6ea4bf6c34209c4594cc62c8c0b5b727287644af6a266dd0bac0d364b8c566f"
+  },
+  "tree_hash_method": "Sort files by pack-relative POSIX path, ascending. Feed each UTF-8 path, one NUL byte and the raw 32-byte SHA-256 of its unchanged file contents into a single SHA-256. Include all files, including dotfiles.",
+  "behavior_packs": [
+    {
+      "position": 1,
+      "name": "Gravestones",
+      "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+      "version": [
+        1,
+        0,
+        0
+      ],
+      "min_engine_version": [
+        1,
+        21,
+        0
+      ],
+      "module_uuids": [
+        "487f6e23-afa7-490d-a124-023449f8a641",
+        "0ca4aec2-207b-4670-80e7-090020e99bb4"
+      ],
+      "script_entry": "scripts/grave.js",
+      "dependencies": [
+        {
+          "module_name": "@minecraft/server",
+          "version": "2.10.0"
+        },
+        {
+          "uuid": "b17af4d5-486d-480e-8d1f-f864c9a33a20",
+          "version": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "module_name": "@minecraft/server-ui",
+          "version": "2.2.0"
+        }
+      ],
+      "files": 28,
+      "bytes": 162690,
+      "tree_sha256": "cdba10a52f149e00c5d9040b72f6077222a27a17262d03fc0e3c7a345fdb053e"
+    },
+    {
+      "position": 2,
+      "name": "VCMC Server",
+      "uuid": "3960504b-f277-484b-9c7b-c865e19bc50e",
+      "version": [
+        2,
+        2,
+        4
+      ],
+      "min_engine_version": [
+        1,
+        26,
+        60
+      ],
+      "module_uuids": [
+        "e1bcc5eb-5c3f-4b21-bd19-165642d62b24"
+      ],
+      "script_entry": "scripts/logic.js",
+      "dependencies": [
+        {
+          "uuid": "73f2c582-9ff0-4fc1-a7a7-8c77bb18f44c",
+          "version": [
+            2,
+            2,
+            4
+          ]
+        },
+        {
+          "module_name": "@minecraft/server",
+          "version": "2.12.0-beta"
+        },
+        {
+          "module_name": "@minecraft/server-net",
+          "version": "beta"
+        },
+        {
+          "module_name": "@minecraft/server-ui",
+          "version": "2.0.0"
+        }
+      ],
+      "files": 8,
+      "bytes": 633915,
+      "tree_sha256": "22927646760788e912607122f90a3f34beaf33454b41ffcbc45b7215a0102286"
+    },
+    {
+      "position": 3,
+      "name": "Land Claim",
+      "uuid": "3a50d43c-7306-4b15-8e24-7f925e365105",
+      "version": [
+        4,
+        0,
+        0
+      ],
+      "min_engine_version": [
+        1,
+        26,
+        60
+      ],
+      "module_uuids": [
+        "6bf982cf-f966-4e4e-8011-45cc0d6d3ec5",
+        "244cee87-4ede-4604-8cbe-be452e1c86cc"
+      ],
+      "script_entry": "scripts/main.js",
+      "dependencies": [
+        {
+          "module_name": "@minecraft/server",
+          "version": "2.12.0-beta"
+        },
+        {
+          "module_name": "@minecraft/server-ui",
+          "version": "2.4.0-beta"
+        },
+        {
+          "uuid": "c99fc491-08bc-4c78-9fd3-378352949a2c",
+          "version": [
+            4,
+            0,
+            0
+          ]
+        }
+      ],
+      "files": 19,
+      "bytes": 505941,
+      "tree_sha256": "60da7e52f946f82b77ba7a246ed0d02399609d2ce67e05733f330ef567847eb6"
+    },
+    {
+      "position": 4,
+      "name": "BedrockWorldBorder",
+      "uuid": "3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab",
+      "version": [
+        4,
+        1,
+        0
+      ],
+      "min_engine_version": [
+        1,
+        26,
+        60
+      ],
+      "module_uuids": [
+        "8bfa6b92-4109-4122-ba4f-aca99d125001"
+      ],
+      "script_entry": "scripts/main.js",
+      "dependencies": [
+        {
+          "module_name": "@minecraft/server",
+          "version": "2.12.0-beta"
+        },
+        {
+          "module_name": "@minecraft/server-ui",
+          "version": "2.2.0"
+        },
+        {
+          "uuid": "a7f3c8e2-5d91-4b3a-9c6f-2e8d4a1b7f9c",
+          "version": [
+            4,
+            1,
+            0
+          ]
+        }
+      ],
+      "files": 17,
+      "bytes": 251512,
+      "tree_sha256": "eebcca8afcf399535cdc6a380a54ca7567a7984b2e66d345892ac96cd1d3dc85"
+    },
+    {
+      "position": 5,
+      "name": "Central Bank Economy",
+      "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+      "version": [
+        1,
+        3,
+        4
+      ],
+      "min_engine_version": [
+        1,
+        26,
+        60
+      ],
+      "module_uuids": [
+        "9a4c3b25-6e7f-4d8c-0b12-3f4a5b6c7d8e",
+        "0b5d4c36-7f8a-4e9d-1c23-4a5b6c7d8e9f"
+      ],
+      "script_entry": "scripts/main.js",
+      "dependencies": [
+        {
+          "uuid": "1c6e5d47-8a9b-4f0e-2d34-5a6b7c8d9e0a",
+          "version": [
+            1,
+            3,
+            13
+          ]
+        },
+        {
+          "module_name": "@minecraft/server",
+          "version": "2.12.0-beta"
+        },
+        {
+          "module_name": "@minecraft/server-ui",
+          "version": "2.4.0-beta"
+        },
+        {
+          "module_name": "@minecraft/server-gametest",
+          "version": "1.0.0-beta"
+        }
+      ],
+      "files": 35,
+      "bytes": 4542404,
+      "tree_sha256": "bcc80e56e6b761f1cc7fe15f3dbabf24b07dc7f0323220d0d41333891198c23c"
+    },
+    {
+      "position": 6,
+      "name": "BedrockAdvancements",
+      "uuid": "b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c",
+      "version": [
+        2,
+        0,
+        6
+      ],
+      "min_engine_version": [
+        1,
+        26,
+        0
+      ],
+      "module_uuids": [
+        "d9f5a6b3-8e2c-4d71-b3f8-9c5e7a2d4f8b",
+        "f2a7c8d4-6b3e-4f92-a5c1-8d4f9e2b7a6c"
+      ],
+      "script_entry": "scripts/main.js",
+      "dependencies": [
+        {
+          "module_name": "@minecraft/server",
+          "version": "2.10.0"
+        },
+        {
+          "module_name": "@minecraft/server-ui",
+          "version": "2.2.0"
+        },
+        {
+          "uuid": "c7d8e9f1-4a5b-6c2d-3e4f-9a8b7c6d5e4f",
+          "version": [
+            2,
+            0,
+            6
+          ]
+        }
+      ],
+      "files": 66,
+      "bytes": 752809,
+      "tree_sha256": "945ad683c257cfcdd42d0179260af8fdcac61dcc58e8411f5f6f0d7ea4830f58"
+    }
+  ],
+  "resource_packs": [
+    {
+      "position": 1,
+      "name": "Central Bank Economy",
+      "uuid": "1c6e5d47-8a9b-4f0e-2d34-5a6b7c8d9e0a",
+      "version": [
+        1,
+        3,
+        13
+      ],
+      "min_engine_version": [
+        1,
+        26,
+        60
+      ],
+      "module_uuids": [
+        "2d7f6e58-9b0c-401f-3e45-6b7c8d9e0a1b"
+      ],
+      "script_entry": null,
+      "dependencies": [
+        {
+          "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+          "version": [
+            1,
+            3,
+            4
+          ]
+        }
+      ],
+      "files": 43,
+      "bytes": 18459,
+      "tree_sha256": "7615bc6eb48f184efa74ca0944d50432149b4e4d11b3cb5cf5abc40737bcc389"
+    },
+    {
+      "position": 2,
+      "name": "Clear Glass",
+      "uuid": "5499ad8a-8bd0-43a5-9751-c0f89a841aa4",
+      "version": [
+        0,
+        0,
+        1
+      ],
+      "min_engine_version": [
+        1,
+        17,
+        0
+      ],
+      "module_uuids": [
+        "5ea6e49c-6331-476d-97ab-5637ffb62fdc"
+      ],
+      "script_entry": null,
+      "dependencies": [],
+      "files": 25,
+      "bytes": 325546,
+      "tree_sha256": "c92f224095041ac9d22d8d0726d44a67890764ee34d0e4b6aac6451b4a563227"
+    },
+    {
+      "position": 3,
+      "name": "VCMC",
+      "uuid": "73f2c582-9ff0-4fc1-a7a7-8c77bb18f44c",
+      "version": [
+        2,
+        2,
+        4
+      ],
+      "min_engine_version": [
+        1,
+        21,
+        0
+      ],
+      "module_uuids": [
+        "d28bdf47-719d-41af-b4bc-95c7d819f34d"
+      ],
+      "script_entry": null,
+      "dependencies": [],
+      "files": 48,
+      "bytes": 82030,
+      "tree_sha256": "281f4f4903a04ea0a4273807c180701ab2bf42d17136be49432f3e50d5dccfb3"
+    },
+    {
+      "position": 4,
+      "name": "BedrockAdvancements",
+      "uuid": "c7d8e9f1-4a5b-6c2d-3e4f-9a8b7c6d5e4f",
+      "version": [
+        2,
+        0,
+        6
+      ],
+      "min_engine_version": [
+        1,
+        26,
+        0
+      ],
+      "module_uuids": [
+        "e8f9a1b2-5c6d-3e4f-7a8b-9c1d2e3f4a5b"
+      ],
+      "script_entry": null,
+      "dependencies": [
+        {
+          "uuid": "b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c",
+          "version": [
+            2,
+            0,
+            6
+          ]
+        }
+      ],
+      "files": 364,
+      "bytes": 3284669,
+      "tree_sha256": "a1cfbd02c543968d589aaba51e9cb24e0b2bc10d69665ecdeda88593b5afc820"
+    },
+    {
+      "position": 5,
+      "name": "BedrockWorldBorder",
+      "uuid": "a7f3c8e2-5d91-4b3a-9c6f-2e8d4a1b7f9c",
+      "version": [
+        4,
+        1,
+        0
+      ],
+      "min_engine_version": [
+        1,
+        26,
+        50
+      ],
+      "module_uuids": [
+        "b9e2f7a1-6c4d-4e8b-a3f5-1d9c8b2e6a4f"
+      ],
+      "script_entry": null,
+      "dependencies": [
+        {
+          "uuid": "3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab",
+          "version": [
+            4,
+            1,
+            0
+          ]
+        }
+      ],
+      "files": 150,
+      "bytes": 1114167,
+      "tree_sha256": "7c615d4fb15895d01e4b53027f25550ed2454fc1359fc2297daef2046275f0ef"
+    },
+    {
+      "position": 6,
+      "name": "Gravestones",
+      "uuid": "b17af4d5-486d-480e-8d1f-f864c9a33a20",
+      "version": [
+        1,
+        0,
+        0
+      ],
+      "min_engine_version": [
+        1,
+        21,
+        0
+      ],
+      "module_uuids": [
+        "d495b00f-f996-41d7-b57c-0cf4f77e297b"
+      ],
+      "script_entry": null,
+      "dependencies": [
+        {
+          "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+          "version": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "files": 30,
+      "bytes": 100357,
+      "tree_sha256": "e85f59d31702f2a8f5cb9ac133b4fddbd89833cd1d8e1942f6045971bfc3e2f6"
+    },
+    {
+      "position": 7,
+      "name": "Land Claim",
+      "uuid": "c99fc491-08bc-4c78-9fd3-378352949a2c",
+      "version": [
+        4,
+        0,
+        0
+      ],
+      "min_engine_version": [
+        1,
+        26,
+        0
+      ],
+      "module_uuids": [
+        "8ced863a-83bc-4d4e-9df8-91bbbdb8b687"
+      ],
+      "script_entry": null,
+      "dependencies": [
+        {
+          "uuid": "3a50d43c-7306-4b15-8e24-7f925e365105",
+          "version": [
+            4,
+            0,
+            0
+          ]
+        }
+      ],
+      "files": 4,
+      "bytes": 301158,
+      "tree_sha256": "90e215eb2d48e9934af696c92bedc15445a51e731383eed951cce9479b717390"
+    },
+    {
+      "position": 8,
+      "name": "Brewing Potion Guide",
+      "uuid": "d4a9f04d-9f14-4b2c-a2a1-c7e612381c33",
+      "version": [
+        1,
+        5,
+        0
+      ],
+      "min_engine_version": [
+        1,
+        21,
+        100
+      ],
+      "module_uuids": [
+        "d76e058e-99aa-45b1-872e-bf7b2d6b23da"
+      ],
+      "script_entry": null,
+      "dependencies": [],
+      "files": 21,
+      "bytes": 221343,
+      "tree_sha256": "f556a10007a50043616334f693003eef14961eea551ba138649e9a4a6184f1a1"
+    }
+  ]
+}

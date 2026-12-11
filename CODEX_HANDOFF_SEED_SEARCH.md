@@ -982,3 +982,94 @@ Controller follow-up complete. The final archive is /Users/lucasraicu/Downloads/
 - **Approval:** the user asked for the split plan and authorized the local plan commit ("after the plan is written, you can commit"). **Implementation is not yet approved.** The mansion speed-up needs its own later approval.
 - **Antigravity (user, 2026-12-10):** "codex can use antigravity since we have quota now". Codex may use Gemini High workers for X1–X4 under the worker rules in `FIX-PLAN.md`. Claude uses none.
 - **Next:** user approval; then C0 baseline (matched build set and results), C1–C5 and X1–X5 in parallel, then C6 integration and acceptance.
+
+### Personal search 26.70 workstream C — 2026-12-10 (Claude Code, direct; no Gemini workers)
+
+- **Approval:** user approved workstream C ("I approve workstream C of the Bedrock 26.70 fix plan. Implement it, working in parallel with Codex"). Rules: `CLAUDE-IMPLEMENTATION-PROMPT.md`, `FIX-PLAN.md`, `PLAN-CLAUDE.md`. Local commits on `seed-search/bedrock-26.70` only; C6 waits for the user to say Codex has finished.
+- **C0 done:** baseline set `runs/bedrock-26.70/baseline-2026-12-10/` (README, MANIFEST, results, scripts). Digests 26.70 `132911…`, 26.52 `c7a613…` (branch = main). Suites: 26.52 31/2,415/6, 26.70 31/2,247/174, same 31 failure IDs. 20M rehearsal 300.81 s, 29 candidates.
+- **C1–C5 committed:** `0ef0300` C2, `7747728` C3+C4, `e3ee8af` C5, `9d7110d` C1 (branch head). Digests unchanged from C0. 26.52 suite: same 31 failures. 26.70: 39 intended preset refusals added to the 26.52-only list in `tests/conftest.py`. C1 verdict inconclusive (0 competing paired cells; 0 windows lost or gained); **user decision pending**, recommendation: keep the policy, no change made.
+- **X review:** `261022d` reviewed read-only, no blocking findings; merge head `65e104c` reviewed and correct. Codex cross-reviewed `9d7110d` and found four refusal-path problems; fixed in the next commit (C head `da301c5`), with 13 new tests and both full suites equal to C0 (31 failures, same IDs) and both digests unchanged. User decisions (2026-12-10, "yes to all 3"): keep the C1 cave requirement; skip X's 22 legacy tests under 26.70 via the 26.52-only list; Claude may fix `reserve.py`'s read-only opens at C6. Codex rechecked `da301c5` (fixed; one more terrain refusal fixed in `93d7faf`). C6 starts after Codex's final check of `93d7faf`. **Next:** C6 merge (`--no-ff`, local), conftest skips for X's 22 legacy-provider tests, RESULTS §10, rebuild, full acceptance under the heavy lock.
+- **Notes and requests:** `reviews/bedrock-26.70-upgrade-2026-12-10/NOTES-CLAUDE.md`.
+- **C6 done (2026-12-10):** X `65e104c` merged locally as `ff38230`; release commit **`a7b632f`** on `seed-search/bedrock-26.70` (not pushed). Acceptance vs C0: both 120-seed digests equal; 20M rehearsal (29 seeds) and 1M window equal except the planned `biomes/source` label; full suites keep the 31 baseline failures (3 more intended X refusals moved to the 26.52-only list with user approval); OpenMP, polish and two-seed shard qualification pass. Results: RESULTS.md §11; artifacts `runs/bedrock-26.70/acceptance-c6-2026-12-10/`.
+- **Open follow-ups (not blocking):** `scripts/merge_runs.py` (X) leaves an empty destination folder on refusal and `-wal`/`-shm` beside clean sources; optional idle-reclamation test reactivation under 26.70 (Codex suggestion, unowned file).
+- **Next (needs approval):** mansion/Stronghold speed-up. Proposed first step only: a throwaway stage profile on the 20M range; any code change needs the user's approval of the exact shortcut and its test (FIX-PLAN).
+
+### Mansion rule and speed-up — Codex continuation, December 10, 2026
+
+- The user authorized Codex to take over both tracks, edit and merge locally, and run four disposable BDS
+  worlds within a 1,200-second cap. Original release `a7b632f`; handoff and addenda at `df5be07` and
+  `7552f90`. Preserve the unrelated untracked Claude prompt and earlier handoff sections.
+- Track X complete at merge input `171dba0` and handoff `2515b6b`. M3a, M3e and M3f pass.
+  M3b dropped because cached leaf ties can change. Both profile digests match and 5M pairs were exact.
+  Median old-rule wall time fell 15.08%; the 20M live top-5 cutoff and reserves matched.
+  Original Hydrogen High reviews `3bc165dfafca`, `95053b2dd1d0`, `16ccb97ec759` and follow-up
+  reviews `927ac418ee4d`, `7a0ecaa1c5e6`, `411861d683c6` completed with reviewed responses.
+  The records review found a standalone polish generation-guard gap to correct at integration.
+- Track C M2 report `9c4ff4a`. Both digests, 1M window and 29-seed rescore verified. The inherited
+  20M scan found 47 candidates in 379.57 s, versus 29 in 306.45 s under the old rule. The 29 keep
+  their scores, centers and radial keys. Four BDS 1.26.70.3 worlds matched all locates and frozen
+  probes in 44.72 s total; the separate mansion budget ledger is outside Git in the seedcheck runtime.
+- M3c and M3d exactness verified independently and via the two Codex assignments (`m3c`,
+  `m3d_resume`; earlier `m3d` interrupted by usage). Canonical 1M reports have 5 candidates and 62
+  matching receipts each. The combined four paired 5M runs use `mansion/c-acceptance` at `4098ab1`
+  against M2 at `151bf9c`. The exclusive lock C started at 23:38:25 PST. Find evidence in
+  `runs/bedrock-26.70/mansion-track-c/` including `m3-combined-timing.log`.
+- M3c/M3d adopted locally as `c143c02` and `b819536`. All four paired 5M runs were exact, with
+  median wall and native reductions of 0.99% and 0.83%. Track X `171dba0` merged as `801e129`.
+  `dfe94af` adds the standalone polish generation guard and the curated combined-path tests.
+- M4 builds successful in this 26.70 worktree and the separate final 26.52 git checkout. All 47 curated
+  tests, both pinned digests, 259-input 1/8-thread OpenMP and two-seed shard qualification passed.
+  Three alternating paired 20M runs started 23:53:22 PST under the exclusive C lock and
+  2,700-second cap. Evidence under `runs/bedrock-26.70/mansion-track-c/m4/`.
+- All three final 20M runs match M2’s 47 candidates and 1,221 receipts; all controls match
+  C6’s 29 candidates and 1,221 receipts. Median candidate yield +58.08%, wall time +2.52%,
+  native time +4.73%, publish time −44.78%. The interruption killed the wrapper and its old
+  caffeinate while the job group continued. After it finished, the C lock script recovered
+  its own stale marker. Mac sleep prevention was restored.
+- Astra's read-only full-release review surfaced open issues independent of these benchmark
+  inputs. The user can have another chat produce isolated patches. No audit fixes integrated.
+  The user waived finalist reranking. Both final suites ran in parallel. 26.70 passed 2,465
+  tests with 226 skips, and 26.52 passed 2,563 with 128 skips. Both reproduced all 31 baseline
+  failure IDs and messages. See `m4/suite-comparison.log`, `m4/post.log` and
+  `timing/m4-final/accepted.json` under the evidence directory.
+- Mansion plan verification finished. RESULTS §13 is committed as `ece5cd5` on
+  `seed-search/bedrock-26.70`. Broader release audit fixes are pending in their own scope.
+  No push. This handoff and the unrelated untracked Claude implementation prompt remain local.
+
+
+### Bedrock 26.70 release audit integration — December 11, 2026
+
+- The user approved correcting and locally integrating the supplied audit patch, two subagents,
+  both full suites and a short active-cutoff check. The source patch SHA-256 is
+  `6cb448d6afb33aeb11863aaeb7d3c59a14c0c1294a008a48e35cfe525e611540`.
+- Raw worker used the existing reference counter for the four-family v3 geometry and capped
+  counts after return. Legacy optimized modes are preserved. All 18 raw tests passed on both
+  profiles. Shard worker fixed range claims in fixtures and enabled scan digest checks in
+  generated fresh-shard commands. All 31 worker tests passed including altered-score refusal.
+  Both worked in separate worktrees and finished. Neither committed or merged.
+- The integrated change is `26e6a94` on local `seed-search/bedrock-26.70`. Staging passed
+  all 211 focused tests. Integrated build reproduced both 120-seed reference digests and
+  passed 12 active-cutoff scenarios across packaged/private builds and 1/8 threads. The
+  larger check used 559 inputs and preserved all 20 winner/reserve ranks, pruning only 18
+  below-cutoff candidates. The 393-point tie displaced the reserve on radial key. Both
+  full suites started at 01:00:18 PST. Evidence is under
+  `runs/bedrock-26.70/audit-integration-2026-12-11/`. No 20M scans, BDS runs or push.
+- First full run matched the 26.70 baseline. The 26.52 run exposed eight legacy custom
+  Python-worker regressions from the stricter game guard and one test that expected full
+  retention to prune. Follow-up `361d3f2` accepts unpinned legacy custom evaluators while
+  checking supplied pins and tests full retention’s complete evidence against an independent
+  oracle. Independent post-fix tests passed 21 on 26.52 and 3 on 26.70. Both final full suites
+  started from `361d3f2` at 01:18:55 PST, using the same verified native source fingerprints.
+  Final suite artifacts are under `audit-integration-2026-12-11/final/`.
+- Both full reruns on `361d3f2` completed. The original nine 26.52 differences cleared.
+  Final totals had 32 failures on 26.52 and 33 on 26.70 versus the 31 baseline. All differences
+  come from the renamed full-retention test still using its old ID in the legacy-only registry
+  in `tests/conftest.py:117`. Both profiles fail the registry consistency test, and 26.70 also
+  runs the historical fixture that should be skipped. The user asked for rerun status and to
+  defer the Central Town/main merge. No combined merge or additional source edits.
+- User authorized the one-line registry correction and targeted verification. The 26.52
+  registry and full-retention tests both passed. On 26.70 the registry passed and the
+  full-retention fixture was skipped as intended. This addresses every difference from
+  the last full-suite baseline comparison. Targeted results are in
+  `audit-integration-2026-12-11/registry-check/`. No full suite, 20M scan or BDS rerun.
+  The registry correction is a local edit. `main` and the Central Town branch are unchanged.
