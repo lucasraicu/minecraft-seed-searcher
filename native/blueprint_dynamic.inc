@@ -984,6 +984,65 @@ static int nb_mansion_humidity_quart(const BiomeNoise *bn,int qx,int qz) {
 static int nb_mansion_prefilter(const BiomeNoise *bn,int x,int z) {
     return isDarkForestPossible(bn,nb_mansion_quart(x),nb_mansion_quart(z));
 }
+/* M3c: early necessary rejection with ALL raw Mansion starts, before any noise
+ * setup (26.70 game-rule v3 only). Returns 1 only when the original filtered
+ * path below is certain to return 0; returns 0 ("undecided") on every error, so
+ * the original order alone decides which errors are exposed.
+ *
+ * Why it is exact. The filtered list F (starts passing the chunk-centre
+ * pre-filter) is a subset of the list A of all starts, and when the original
+ * path reaches the bounds check, |F| >= goal > 0 (it returns 0 otherwise).
+ * - The Nether pairs, nether/bastion goals and every error of
+ *   nb_dynamic_raw_bounds_core depend only on the seed and the policy, not on
+ *   the Mansion list, so both passes see the same ones.
+ * - For a non-empty list, the core's envelope is the bounding box of the union,
+ *   over Nether-feasible cells (independent of Mansions), of each start's
+ *   clipped, 8-aligned rectangle. Adding starts only adds rectangles, so with
+ *   F non-empty: F overlaps => A overlaps, and env(A) contains env(F).
+ * - Slot 0 counts list members inside the envelope: |F in env(F)| <= |A in env(A)|.
+ *   The other slots count structure starts inside the envelope with
+ *   nb_raw_atleast, which is monotone in the box (a larger box iterates a
+ *   superset of regions and accepts a superset of starts); its only error
+ *   (no structure config) does not depend on the box.
+ * So a rejection with A implies a rejection with F, at the same or an earlier
+ * check, and never an error the original order would not reach. The pass with A
+ * only rejects: the envelope, the counts and dark_mansions that later stages use
+ * still come from the original filtered path. Guard: the core treats an empty
+ * Mansion list as "no Mansion constraint", so this pass runs only for a
+ * positive goal with at least goal starts. */
+static int nb_preflight_early_reject(NBWorker *w,const Pos *mansions,int nm,int mansion_goal) {
+    if(mansion_goal<=0||!mansions||nm<mansion_goal)return 0;
+    int fort[512],bast[512],pairs[768],nf=0,nb=0,env[4];
+    int max_c = 2000 - w->p->overworld_half;
+    int nw_bound = floordiv(max_c, 8) + w->p->nether_half;
+    int n=ss_nether_raw_pair(w->ctx,-nw_bound,-nw_bound,nw_bound-1,nw_bound-1,pairs,256);
+    if(n<0)return 0;
+    for(int i=0;i<n;i++) {
+        int *points=pairs[3*i+2]?fort:bast;int at=pairs[3*i+2]?nf++:nb++;
+        points[2*at]=pairs[3*i];points[2*at+1]=pairs[3*i+1];
+    }
+    int mansion_overlap=0;
+    int possible=nb_dynamic_raw_bounds_core(fort,nf,bast,nb,w->p->nether_goal,w->p->bastion_goal,env,
+                                           mansions,nm,mansion_goal,&mansion_overlap,
+                                           w->p->overworld_half,w->p->nether_half);
+    if(possible<0)return 0;
+    if(!possible||!mansion_overlap)return 1;
+    const int slots[5]={12,0,6,4,5};
+    for(int j=0;j<5;j++) {
+        int slot=slots[j];
+        int goal=(w->p->flexible_mask&(1u<<slot))?w->p->floors[slot]:(slot==12?w->p->outpost_goal:w->p->goals[slot]);
+        if(goal<=0)continue;
+        int ok;
+        if(slot==0) {
+            int count=0;
+            for(int m=0;m<nm;m++)
+                if(inside(mansions[m],env[0],env[1],env[2],env[3]))count++;
+            ok=count>=goal;
+        } else ok=nb_raw_atleast(w,w->p->types[slot],env,goal);
+        if(ok<0)return 0;if(!ok)return 1;
+    }
+    return 0;
+}
 static int nb_dynamic_raw_preflight(NBWorker *w,int *feasible,Pos *dark_mansions_out,int *nm_dark_out) {
     if(dark_mansions_out&&nm_dark_out)*nm_dark_out=0;
     if(w->fixture||!NB_DYNAMIC_PREFLIGHT)return 1;
@@ -1002,6 +1061,10 @@ static int nb_dynamic_raw_preflight(NBWorker *w,int *feasible,Pos *dark_mansions
             }
           }
         if(nm<mansion_goal)return 0;
+#if SS_BEDROCK_2670
+        if(w->p->mansion_rule==NB_MANSION_RULE_GAME && w->p->overworld_half==1024 &&
+           nb_preflight_early_reject(w,mansions,nm,mansion_goal))return 0;
+#endif
         if(w->p->mansion_rule==NB_MANSION_RULE_GAME) {
             /* Game rule: the Y=63 Voronoi witness is not a necessary condition;
              * the chunk-centre quart pre-filter is. Same staging as below. */
