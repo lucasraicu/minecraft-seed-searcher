@@ -246,3 +246,10 @@ chunk-centre pre-filter in `nb_pair` and the M3a mirror in `nb_mansion_humidity_
 `tests/test_2670_mansion_m3d.py` passes 3 of 3. The exactness comparisons and the targeted tests were not run:
 rerun them with `lock.sh shared C … -- zsh runs/bedrock-26.70/mansion-track-c/m3d/job.sh` in the `-c-python`
 worktree. The O2 reuse was not done.
+
+**Addendum (N stopped):** `mansion/m3c` head `72fd2c9` (WIP). It adds `nb_preflight_early_reject`, with the
+exactness argument as a comment, and its gated call; the tests are in `tests/test_2670_mansion_m3c.py`. Against
+M1, the direct native sweeps match exactly: 2×16,384 refined survivors, 4,096 full-retention seeds and the
+29 leaders, with all 12 diag counters equal. Not finished: the property test, the targeted tests and the
+`summarize_run.py` scan comparisons. The logs are `n-m3c-scans.log` and `n-m3c-tests.log`, and the scans are
+in `n-scan-m1/` and `n-scan-m3c/`, all under `runs/bedrock-26.70/mansion-track-c/` in the `-c-native` worktree.
