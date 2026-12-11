@@ -197,7 +197,14 @@ def test_refined_sweep_applies_cutoff_and_retains_provenance():
                 assert a['center_selection']['fine_points']>0
 
 
-@pytest.mark.parametrize('rule',['dark_forest_y63','game_viability'])
+def _game_rule_profile():
+    from seed_search.profile import LEGACY_PROFILE, loaded_profile
+    return loaded_profile()!=LEGACY_PROFILE
+
+
+@pytest.mark.parametrize('rule',['dark_forest_y63',
+    pytest.param('game_viability',marks=pytest.mark.skipif(not _game_rule_profile(),
+        reason='Bedrock 26.70 only: the 26.52 preset keeps the historical Mansion rule'))])
 def test_count_raster_respects_filtered_mansions_and_custom_goals(rule):
     p,inp,owned,inventory,palette,variants=make_case()
     inp.macro[0].mansion_ids[0]=p.policy.pale_id
