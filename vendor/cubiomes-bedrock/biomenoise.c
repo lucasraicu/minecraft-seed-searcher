@@ -947,13 +947,10 @@ void setBiomeSeed(BiomeNoise *bn, uint64_t seed, int large)
 
 int isDarkForestPossible(const BiomeNoise *bn, int x, int z)
 {
-    double xs[4] = { (double)x, (double)z, 0, 0 };
-    double ys[4] = { 0,         (double)x, 0, 0 };
-    double zs[4] = { (double)z, 0,         0, 0 };
-    double shift[4];
-    sampleDoublePerlin_4x(&bn->climate[NP_SHIFT], xs, ys, zs, shift);
-    double px = x + shift[0] * 4.0;
-    double pz = z + shift[1] * 4.0;
+    double shift_x = sampleDoublePerlin(&bn->climate[NP_SHIFT], x, 0, z);
+    double shift_z = sampleDoublePerlin(&bn->climate[NP_SHIFT], z, x, 0);
+    double px = x + shift_x * 4.0;
+    double pz = z + shift_z * 4.0;
 
     float t = (float)sampleDoublePerlin(&bn->climate[NP_TEMPERATURE], px, 0, pz);
     int64_t T = (int64_t)(10000.0F * t);
@@ -978,13 +975,10 @@ int isMansionDarkForestHumidityPossible(const BiomeNoise *bn, uint64_t sha, int 
 {
     int x4, y4, z4;
     voronoiAccess3D(sha, blockX, 63, blockZ, &x4, &y4, &z4);
-    double xs[4] = { (double)x4, (double)z4, 0, 0 };
-    double ys[4] = { 0,          (double)x4, 0, 0 };
-    double zs[4] = { (double)z4, 0,          0, 0 };
-    double shift[4];
-    sampleDoublePerlin_4x(&bn->climate[NP_SHIFT], xs, ys, zs, shift);
-    double px = x4 + shift[0] * 4.0;
-    double pz = z4 + shift[1] * 4.0;
+    double shift_x = sampleDoublePerlin(&bn->climate[NP_SHIFT], x4, 0, z4);
+    double shift_z = sampleDoublePerlin(&bn->climate[NP_SHIFT], z4, x4, 0);
+    double px = x4 + shift_x * 4.0;
+    double pz = z4 + shift_z * 4.0;
     float h = (float)sampleDoublePerlin(&bn->climate[NP_HUMIDITY], px, 0, pz);
     int64_t H = (int64_t)(10000.0F * h);
     return (H >= 3000);
@@ -1218,13 +1212,10 @@ static int sampleBiomeNoiseCore(const BiomeNoise *bn, int64_t *np, int x, double
     double px = x, pz = z;
     if (!(sample_flags & SAMPLE_NO_SHIFT))
     {
-        double xs[4] = { (double)x, (double)z, 0, 0 };
-        double ys[4] = { 0,         (double)x, 0, 0 };
-        double zs[4] = { (double)z, 0,         0, 0 };
-        double shift[4];
-        sampleDoublePerlin_4x(&bn->climate[NP_SHIFT], xs, ys, zs, shift);
-        px += shift[0] * 4.0;
-        pz += shift[1] * 4.0;
+        double shift_x = sampleDoublePerlin(&bn->climate[NP_SHIFT], x, 0, z);
+        double shift_z = sampleDoublePerlin(&bn->climate[NP_SHIFT], z, x, 0);
+        px += shift_x * 4.0;
+        pz += shift_z * 4.0;
     }
 
     c = sampleDoublePerlin(&bn->climate[NP_CONTINENTALNESS], px, 0, pz);

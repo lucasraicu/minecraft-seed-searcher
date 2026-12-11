@@ -4,7 +4,7 @@
   "source_archive_sha256": "289f3407e32a0fa980a296d057f3b54ba3c56b684f72ade2e5efbe487a8d3e99",
   "files": {
     "LICENSE": "894d391566a3bb235b1df6c278960b2083769076b0199a0a367c771b05a74120",
-    "biomenoise.c": "b2e1e9ba3034141332a77ef6858502d830dfa438cc32547467572932472c65fb",
+    "biomenoise.c": "d76828d6da6f9f92cc89a4b28d27fc769628831aa5f76b175d72cadcca1267c5",
     "biomenoise.h": "2c525d07bcf26872d16c5a032cab44cb98dc0e432af0d7bca2e413101b26ad65",
     "biomes.c": "61cd1c00a30de610f2f86974db32e6c1a2c688bdacd285aa6228a930942fc92e",
     "biomes.h": "3231c509e8129d2f6782e8dcfa83fc4e039e688fdf5c0c6e24cbdaea17fe45a4",
@@ -174,6 +174,19 @@
         "generator.h": {
           "upstream_sha256": "6f0a9ffef0a977cbf2ceb5c541dec513e14b4d65afbe008ad06efa3333b3e0f0",
           "patched_sha256": "5b366ec16199ef8f8c27660f7c51bab93cae625815b1c154aea0296b488fe06b"
+        }
+      }
+    },
+    {
+      "id": "skip-unused-biome-shift-samples-v1",
+      "reason": "Use the two existing scalar coordinate-shift samples directly at each call site that discards the other two results.",
+      "base_commit": "9470c4a",
+      "target_commit": "1513071",
+      "evidence": "Track X staged climate-grid parity, Ice Caves tests and C6 window.",
+      "files": {
+        "biomenoise.c": {
+          "upstream_sha256": "b2e1e9ba3034141332a77ef6858502d830dfa438cc32547467572932472c65fb",
+          "patched_sha256": "d76828d6da6f9f92cc89a4b28d27fc769628831aa5f76b175d72cadcca1267c5"
         }
       }
     }

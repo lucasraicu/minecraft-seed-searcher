@@ -7,6 +7,8 @@ and the score-revision label are removed before comparing; nothing else is.
 import copy
 import json
 import sqlite3
+import time
+from types import SimpleNamespace
 
 import pytest
 
@@ -213,6 +215,7 @@ def test_reference_scenario_and_counted_writes(tmp_path, native_build, monkeypat
     assert reference['candidates'] >= set(SEEDS) - NON_CANDIDATES - {'2193657833129296644'}
     assert not reference['candidates'] & NON_CANDIDATES
     monkeypatch.setattr(native_batch, 'PROGRESS_SECONDS', 0)
+    monkeypatch.setattr(native_batch, 'LEADERBOARD_PUBLISH_SECONDS', 0)
     spy = _Spy(monkeypatch)
     ticks = []
     result = _scan(tmp_path/'run', native_build, progress=ticks.append)
@@ -227,6 +230,53 @@ def test_reference_scenario_and_counted_writes(tmp_path, native_build, monkeypat
     assert len(ticks) == len(SEEDS)
     # The board fills at index 4, so later sweeps get a cutoff (index 7 rises to 370).
     assert spy.cutoffs[:2] == [None, None] and spy.cutoffs[-1] is not None
+
+
+def test_publish_interval_leaves_progress_and_final_board_unchanged(tmp_path, native_build, monkeypatch):
+    now = 0
+    complete = RealmStore.complete_prepared
+    publish = Top50Tracker.publish
+    writes = []
+
+    def tick_after_commit(store, *args, **kwargs):
+        nonlocal now
+        result = complete(store, *args, **kwargs)
+        now += 10
+        return result
+
+    def record_publish(tracker, path, db, *, force=False):
+        wrote = publish(tracker, path, db, force=force)
+        if wrote:
+            writes.append((now, force))
+        return wrote
+
+    monkeypatch.setattr(native_batch, 'time', SimpleNamespace(
+        perf_counter=lambda: now, process_time=time.process_time,
+    ))
+    monkeypatch.setattr(RealmStore, 'complete_prepared', tick_after_commit)
+    monkeypatch.setattr(Top50Tracker, 'publish', record_publish)
+
+    periodic_writes = {}
+    boards = {}
+    for interval in (10, 60):
+        now = 0
+        writes.clear()
+        ticks = []
+        monkeypatch.setattr(native_batch, 'LEADERBOARD_PUBLISH_SECONDS', interval)
+        run = tmp_path / str(interval)
+        _scan(run, native_build, progress=lambda status: ticks.append(now))
+        assert ticks == list(range(10, 10 * len(SEEDS) + 1, 10))
+        assert writes[0] == (0, True)
+        assert writes[-1] == (10 * len(SEEDS), True)
+        periodic_writes[interval] = [when for when, forced in writes if not forced]
+        boards[interval] = _published(run)
+
+    assert boards[10] == boards[60]
+    if _cfg()['game']['target_version'] == '26.70':
+        assert periodic_writes[60] == [60]
+        assert len(periodic_writes[10]) > len(periodic_writes[60])
+    else:
+        assert periodic_writes[60] == periodic_writes[10]
 
 
 def test_interrupted_resume_equals_reference(tmp_path, native_build, monkeypatch, reference):
@@ -258,6 +308,7 @@ def test_partial_publish_is_reported_and_repaired_on_resume(tmp_path, native_bui
             _scan(run, native_build)
     else:
         monkeypatch.setattr(native_batch, 'PROGRESS_SECONDS', 0)
+        monkeypatch.setattr(native_batch, 'LEADERBOARD_PUBLISH_SECONDS', 0)
         save = Top50Tracker.save_to_json
 
         def broken_save(tracker, path):

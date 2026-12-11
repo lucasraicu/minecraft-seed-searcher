@@ -1203,6 +1203,7 @@ static int nb_eval_dynamic(NBWorker *w,uint64_t seed,NBResult *r) {
     int ow_half=w->p->overworld_half>0?w->p->overworld_half:832;
     int nether_half=w->p->nether_half>0?w->p->nether_half:416;
     int is_v3=ow_half==1024;
+    const int defer_discovery=SS_BEDROCK_2670 && is_v3 && w->p->retention;
     int max_c=2000-ow_half;
     int min_c=-max_c;
     int nw_bound=floordiv(max_c,8)+nether_half;
@@ -1273,7 +1274,7 @@ static int nb_eval_dynamic(NBWorker *w,uint64_t seed,NBResult *r) {
     #pragma omp atomic
 #endif
     g_diag_pass_mansion_macro++;
-    if(w->p->retention) {
+    if(w->p->retention && !defer_discovery) {
         code=nb_dynamic_discovery(w,r,ow);if(code)goto done;
         if(!r->discovery.n)goto done;
 #ifdef _OPENMP
@@ -1296,6 +1297,16 @@ static int nb_eval_dynamic(NBWorker *w,uint64_t seed,NBResult *r) {
         stage=nb_time();code=nb_pair(w,k,feasible,&macro[k]);if(code)goto done;
         r->stage_seconds[k+1]+=nb_time()-stage;
         if(macro[k].viable.n<w->p->floors[k])goto done;
+        /* Discover after the Ancient City floor and before any score bound
+         * uses the Stronghold count. */
+        if(defer_discovery && k==4) {
+            code=nb_dynamic_discovery(w,r,ow);if(code)goto done;
+            if(!r->discovery.n)goto done;
+#ifdef _OPENMP
+            #pragma omp atomic
+#endif
+            g_diag_pass_stronghold_macro++;
+        }
     }
     stage=nb_time();
     applySeed(&w->ctx->nether,DIM_NETHER,seed);
