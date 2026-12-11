@@ -1,0 +1,228 @@
+# Mansion rule and Mansion speed-up (Bedrock 26.70): plan
+
+December 10, 2026 · branch `seed-search/bedrock-26.70` at release `a7b632f` · author Claude · reviewer Codex
+(read-only)
+
+## Goal
+
+1. **Rule (decided by the user, 2026-12-10):** under 26.70 a Woodland Mansion counts when the game's own
+   viability rule accepts it. That rule allows Dark Forest and Pale Garden. This replaces the search's extra
+   requirement of Dark Forest at the start, Y=63, which also wrongly dropped Dark Forest Mansions on hills
+   (Y=63 is a cave there).
+2. **Speed:** make the Mansion work and the first filter (about 62% of CPU, see the profile below) as fast as
+   possible without changing any result of the new rule.
+3. **26.52 does not change:** the 120-seed digest, the scores and the suite stay identical to `main`.
+
+## Facts this plan relies on (checked in the code)
+
+| Fact | Where |
+|---|---|
+| Game rule: `isViableStructurePos(Mansion)` checks a 32-block area around the chunk centre at quart Y `(approx height + 23 − 32) >> 2`: 4 corners, then a 17×17 grid, all of it Dark Forest, Dark Forest Hills or (MC ≥ 1.21.60) Pale Garden | `vendor/cubiomes-bedrock/finders.c:1860-1884`, `areBiomesViable` at `:786-844` |
+| The search's extra rule (Dark Forest at the start, Y=63) is applied in 9 places | native: count `blueprint_dynamic.inc:85-88`, centroid `:291`, radial `:303`, refinement `:779,:817`, audit `:1049-1075`, batch `blueprint_batch.inc:193`; Python: `blueprint.py:95-107`, `native_records.py:41-47` |
+| First filter: Mansion positions, then humidity noise setup and `H ≥ 3000`, then temperature setup and `T ∈ [−1500, 2000]`, all at the Voronoi cell of (start, 63); only then the integer Nether and structure-bound checks | `blueprint_dynamic.inc:966-1033`, `biomenoise.c:948-991` |
+| Temperature and humidity are sampled at y = 0, so they don't depend on height | `biomenoise.c:957-966` |
+| Every biome lookup computes the shift noise through `sampleDoublePerlin_4x`: 4 scalar calls, of which 2 sample (0,0,0) and are discarded | `noise.c:616-623`, `biomenoise.c:1219-1226` and 2 more places |
+| Profile of `a7b632f`, 20M seeds (Codex, step 0): first filter 1,509 s (22%), Mansion audit 299 s (4.4%), Mansion check 2,477 s (36%, of which 71% of entrants fail inside); total about 6,858 worker CPU-seconds | `minecraft-seed-search-26.70-codex/runs/bedrock-26.70/speedup-profile/` |
+| Leaderboard publishing starves the native workers 4.28% of elapsed time | Codex speed-up trace |
+
+## Order: two tracks in parallel
+
+- **Track C (Claude):** M0 proofs → M1 rule → M2 new baseline → M3c/M3d (the speed-ups that depend on the rule).
+- **Track X (Codex):** the speed-ups that don't depend on the Mansion rule: M3a, M3b, M3e and M3f, on
+  `seed-search/bedrock-26.70-speedup`. Each is exact against today's release `a7b632f`, so they can be verified
+  now against Claude's acceptance outputs in `runs/bedrock-26.70/acceptance-c6-2026-12-10/`.
+- **Merge:** Claude merges track X into track C. M4 then requires the combined build to reproduce M2's output
+  exactly.
+- **Shared file:** `native/blueprint_dynamic.inc` is edited by both tracks:
+  - track C: the Mansion predicate, the first filter and the audit;
+  - track X: one call moved, for the Stronghold step.
+  
+  The hunks don't overlap. Any merge conflict stops for review.
+
+### M0. Proofs before code (about 1 h)
+
+1. **Leaf scan:** list every leaf of the 26.70 Overworld table (`MC_26_60`) that is Dark Forest, Dark Forest
+   Hills or Pale Garden. Confirm that each one lies inside `T ∈ [−1500, 2000]` and `H ≥ 3000`.
+2. **Nearest-leaf argument:** the game picks the nearest leaf. Confirm that the surface leaves cover the whole
+   parameter space at surface depth, so a point outside that box always has a closer, containing leaf of
+   another biome.
+   - If either 1 or 2 fails, the temperature/humidity pre-filter (M1, M3c) must be widened or dropped; nothing
+     is guessed.
+3. **Empirical check:** on 1M seeds, compare the pre-filter with the full game check at the same grid point for
+   every Mansion. The pre-filter must never reject a Mansion the full check accepts.
+
+### M1. The rule (about 3–4 h, one commit)
+
+- **Configuration:** a new policy field, `structures.mansion_rule`:
+  - `"game_viability"`: default for the 26.70 v3 preset;
+  - `"dark_forest_y63"`: default under 26.52 and for every historical preset.
+  
+  It is part of the configuration identity, so older 26.70 runs can't be resumed. They need a fresh scan
+  anyway since C4. `require_supported_policy` accepts only `game_viability` under 26.70.
+- **Native:** one predicate, `nb_mansion_counts(policy, id)`, replaces the 9 `mansion_ids[i] != dark_id` tests.
+  Under the game rule it is always true; under the old rule it is the old test.
+- **First filter and audit, game rule only:**
+  - Keep the cheap pre-filter, but take temperature and humidity at a quart the game check itself samples
+    (the chunk-centre quart), instead of at the Voronoi cell of (start, 63). It stays a necessary condition
+    by M0.
+  - The audit's Y=63 biome lookup is dropped.
+- **Python reference (`blueprint.py`) and records (`native_records.py`):**
+  - Under the game rule, `predicted_viable` is no longer filtered.
+  - `anchor_biome_policy` says "Game Mansion viability: Dark Forest or Pale Garden".
+  - The Y=63 witness stays as information only.
+- **Scores and bounds:** the Mansion bonus counts all viable Mansions. The C3 ceiling (625) already covers
+  the maximum Mansion bonus; a test re-derives it.
+- **Docs:** `MASTER_SEED_BLUEPRINT.md` (Mansion row) and `RESULTS.md` §2 and §9.
+
+### M2. New baseline (about 20 min, heavy lock)
+
+- 20M rehearsal, 1M window [1M, 2M) and the 120-seed digest under 26.70 with the new rule. These become the
+  baseline for M3.
+- **Report against `a7b632f`:**
+  - candidates gained and lost;
+  - every old candidate's score and centre before and after;
+  - how many Mansions per candidate are Pale Garden or hillside Dark Forest.
+- **Expected:** every old candidate survives with a score at least as high (the new rule only adds
+  Mansions), and new candidates appear. Any old candidate that drops out or loses score is explained
+  before M3.
+
+### M3. Speed-ups (each exact, committed separately)
+
+Each step:
+- **Exactness:** the 1M window (15 s) after every step. The 5M timed runs below double as the exactness check:
+  each run on the new code must be identical to its paired run on the reference (`a7b632f` for track X, M2 for
+  track C), covering all fields except timing metrics, receipts included. Both digests are unchanged. The
+  top-5 run (cutoff active) is also identical for M3e and M3f. The 20M check happens once, in M4, on the
+  final build.
+- **Timing:** 4 alternating paired 5M runs per track (about 75 s each, about 10 min a set): one set for track
+  X's combined steps against `a7b632f`, and one for track C's against M2. Report the median and the spread.
+  Adopt if the median gain is larger than the spread; the changes are exact, so there is no 5% minimum. 5M is
+  noisier than 20M; these sets only need to show the direction and rough size. The number reported to the
+  user comes from the final 20M test in M4. Measure steps one at a time only if a combined result disappoints.
+- **Lock use:** each hold of the heavy lock runs the build, the window, the timed and exactness runs, and the
+  targeted tests together, so the other track waits less often. Full suites run only in M4.
+
+Track X: rule-independent, verified against `a7b632f`.
+
+| Step | Change | Why it is exact | Estimate |
+|---|---|---|---|
+| a | Shift noise: 2 scalar calls instead of `sampleDoublePerlin_4x` (wherever the last two results are unused) | the dropped calls are pure and their results unused | 5–8% |
+| b | `areBiomesViable` sample order: corners, centre, edge midpoints, stride 4, stride 2, rest | every point must match, so order can't change the answer; errors still return "not viable" | 5–15% (also speeds up Monuments) |
+| e | Leaderboard publishing: periodic publishes at most every 60 s (startup and completion still forced) | the final files are identical; only in-progress updates are less frequent | about 4% |
+| f | Stronghold move: in the v3 survivor path, `nb_dynamic_discovery` runs right after the Ancient City floor passes instead of right after the Mansion check (Codex's preserved patch). Full retention keeps it early. | already measured exact on `a7b632f`: identical receipts in 6 runs of 20M, identical 1M window and top-5 cutoff path | 3.94% measured; likely more under the new rule, since about 25% more seeds pass the Mansion stage |
+
+Track C: after M2, verified against M2.
+
+| Step | Change | Why it is exact | Estimate |
+|---|---|---|---|
+| c | First filter: run the integer checks (Nether pairs, structure bounds and counts) before the noise setup, using all Mansion positions; re-check with the filtered Mansions after the noise | exact only if the bounds check can never fail with more Mansions; a test proves this over random inputs, and the code is reviewed for it | 2–8% |
+| d | Mansion check: the cheap temperature/humidity test at the chunk-centre quart before the full grid | a necessary condition by M0 | measure |
+
+**Not in this plan:**
+- a temperature/humidity-first sampler that would skip the other noises inside the biome lookup (the
+  nearest-leaf risk near edges);
+- SIMD across the grid;
+- compiler flags.
+
+Reconsider only if M3 falls short.
+
+The other ideas Codex tested are dropped:
+- the Y=63 Mansion reuse is obsolete under the new rule;
+- moving the Nether check earlier gains nothing (it rejects 4.2% of its entrants, 2.4 CPU-seconds in total);
+- compiler flags gain nothing and risk results that differ between machines.
+
+### M4. One final build and acceptance (about 1 h, heavy lock)
+
+The steps stay as separate commits for review, but they are built and accepted together:
+1. **One build** of the merged tree, with every speed-up and the rule: the packaged modules, the private
+   OpenMP build, and a 26.52 build from a git checkout.
+2. **Consistency across files:** the native code, the Python reference (`blueprint.py`), the record builder
+   (`native_records.py`), the config and the docs describe the same Mansion rule.
+   - The native/Python parity tests enforce it.
+   - A grep confirms no `dark_id` Mansion test remains outside the old-rule branch.
+3. **Total speed, final build against today's release `a7b632f`:** 3 alternating paired 20M runs (about
+   30 min). Report:
+   - seeds per second (median and spread), plus native compute and publishing time separately;
+   - candidates found per hour, because the new rule lets more seeds through and so does more work per seed;
+     this is the number that matters for the search;
+   - the breakdown: track X alone (from its benchmark), the rule alone (M2 against `a7b632f`), and the total.
+4. **Exactness and the rest:**
+   - Digests:
+     - 26.52 equal to `main`;
+     - 26.70 equal to M2's.
+   - 20M rehearsal identical to M2. This is the first 20M exactness check of the speed-ups; it covers
+     track X and track C together under the new rule.
+   - OpenMP 1/8-thread check.
+   - Two-seed shard qualification. Its expected fields are re-derived under the new rule, if they change.
+   - Polish runs over all candidates.
+   - Both full suites (the 31 baseline failure IDs and messages; new tests listed below), run at the same
+     time in their separate copies: about 14 min instead of 28. Any failure is rerun alone before it counts;
+     a failure that repeats alone is real and goes to the user with its output.
+
+## New tests
+
+- **Rule selection:** 26.70 v3 uses `game_viability`, and 26.52 and every historical preset use `dark_forest_y63`.
+  `require_supported_policy` refuses the old rule under 26.70.
+- **A hillside Dark Forest Mansion** (Y=63 is a cave) counts under the game rule and not under the old rule;
+  same for a Pale Garden Mansion. Natural seeds are taken from Gemini's 5,000-seed sample.
+- **Mixed area:** a Mansion with a non-allowed biome anywhere in the area is refused, as in the game rule.
+- **Native and Python reference agree** on these seeds: counts, centres, scores, radial keys.
+- **Pre-filter soundness:** for every Mansion in a fixed sample, the pre-filter never rejects one the full check
+  accepts.
+- **`areBiomesViable`:** the new order returns the same answer as the old order on a fixed sample of Mansion and
+  Monument sites, including failures.
+- **First-filter bounds:** more Mansions never turn a pass into a fail (property test).
+- **Publishing:** the final `top50.json`, `reserves.json` and selection are identical with a 10 s and a 60 s
+  interval.
+
+## Real-world check (needs a world budget from the user)
+
+No Pale Garden Mansion and no hillside Dark Forest Mansion has been checked in a real 1.26.70.3 world.
+Proposed: 4 worlds (2 Pale Garden, 2 hillside Dark Forest Mansions), with frozen queries: `/locate` the
+Mansion and read the biome around it. That's about 4 attempts and roughly 15 minutes of server time. Without
+it, the final Christmas seed's Mansion is checked in game anyway.
+
+## Who does what
+
+- **Claude (track C):**
+  - implements M0, M1, M2, M3c, M3d, the merge and M4;
+  - files: `native/blueprint_dynamic.inc` (Mansion predicate, first filter, audit), `native/blueprint_batch.inc`,
+    `config.py`, `blueprint.py`, `native_records.py` and tests;
+  - read-only review of track X before the merge.
+- **Codex (track X):**
+  - implements M3a, M3b, M3e and M3f on `seed-search/bedrock-26.70-speedup`;
+  - files: `vendor/cubiomes-bedrock/{noise,biomenoise,finders}.c`, the Stronghold call in
+    `native/blueprint_dynamic.inc`, and the publish interval in `native_batch.py` (Claude's C2 code, so
+    Claude reviews it);
+  - read-only review of M1 and of M3c/M3d, and an independent check of M0's leaf scan.
+- **Heavy jobs:** both tracks share the heavy lock.
+- **Helpers:** no subagents or Gemini workers for Claude. Codex may use up to 2 Gemini High workers, per
+  AGENTS.md.
+- **Prompts and budgets:** `CLAUDE-PROMPT.md` and `CODEX-PROMPT.md` in this folder. They set each track's
+  wall time, lock time, approved runs, retries and disk.
+
+## Risks
+
+- **M0 fails:** the pre-filter is weakened or dropped. The rule change then costs more speed, and M3 has to
+  recover it.
+- **The new rule admits more Mansions,** so about 25% more seeds pass the Mansion stage and the later stages do
+  more work. Per-seed speed drops a few percent before M3. Candidates per hour should rise.
+- **The cubiomes Mansion rule is a model.** At rare biome boundaries the model and the game disagreed. The real
+  world check, or the final seed check, covers this.
+- **Merging the tracks:** track X is verified against the old rule. After the merge, M4 checks the combined
+  build against M2 (the new rule), so any interaction shows up there. The Stronghold move needs the most care,
+  because the new rule changes which seeds reach it.
+
+## Time (wall clock, both tracks in parallel)
+
+| From go | Track C (Claude) | Track X (Codex) |
+|---|---|---|
+| 0–3 h | M0 proofs, M1 rule change and tests | M3a, M3b, M3e, M3f with window checks against `a7b632f` |
+| 3–3.5 h | M2 new baseline | combined paired 5M benchmark and exactness (4 pairs) |
+| 3.5–5 h | M3c, M3d and their 5M benchmark; Claude reviews track X | review of M1 and M3c/M3d |
+| 5–6 h | merge, one final build, M4 acceptance and the 20M total speed test (suites once, at the end, together) | |
+
+About 4–6 hours. The tracks sometimes wait for each other on the heavy lock; the estimate includes that.
+
+**Not used to save time:** pytest-xdist (it would mean installing into main's environment, which is off
+limits), fewer threads, or skipping any suite, digest or the final 20M checks.
