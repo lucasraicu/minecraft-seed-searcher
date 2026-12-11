@@ -499,3 +499,63 @@ explicit profile or config, and the Python scan API accepted a v3 config pinned 
 refusals that wrote before refusing. All six are fixed, each with a test that fails on the reviewed code. Claude
 reviewed X read-only and found no blocking issue; Codex addressed its three suggestions.
 
+## 12. Top-50 native filter experiment (2026-12-10)
+
+**Keep the release ordering.** Deferring full Stronghold discovery until immediately after the Ancient City floor in the 26.70 v3 survivor path preserved the measured results. Its median throughput gain missed the 5% adoption threshold. The experimental patch and build are retained in the Codex worktree’s local artifacts.
+
+### Stage profile
+
+The instrumented release processed [0, 20M) in 288.51 s at 34 threads and batches of 16,384. Native batches accounted for 269.64 s elapsed and 6,881.71 worker CPU seconds. Python record reconstruction took 3.15 s, range preparation took 1.52 s, and leaderboard publishing took 25.30 s. Pipeline timings overlap. Entry and pass counts are exact. CPU for preflight through Outpost is extrapolated from 1-in-16 samples. All later calls were timed.
+
+| Stage | Entered | Passed | Worker CPU s |
+|---|---:|---:|---:|
+| Raw preflight | 20,000,000 | 5,549,243 | 1,509.00 |
+| Mansion dark audit | 5,549,243 | 2,851,372 | 299.30 |
+| Mansion pair | 2,851,372 | 822,513 | 2,477.31 |
+| Stronghold | 822,513 | 695,445 | 504.16 |
+| Outpost | 695,445 | 537,143 | 101.10 |
+| Desert Pyramid | 537,143 | 105,338 | 269.84 |
+| Ancient City | 105,338 | 47,688 | 119.70 |
+| Jungle Temple | 47,688 | 47,688 | 27.72 |
+| Ocean Monument | 47,688 | 33,847 | 320.11 |
+| Nether | 33,847 | 32,417 | 2.38 |
+| Village | 32,417 | 28,751 | 54.05 |
+| Shipwreck | 28,751 | 27,914 | 516.57 |
+| Trial Chamber | 27,914 | 27,914 | 17.26 |
+| Ruined Portal | 27,914 | 27,914 | 1.29 |
+| Mineshaft | 27,914 | 27,914 | 582.71 |
+| Center search | 27,914 | 29 | 54.95 |
+| Center refinement and cutoff | 29 | 29 | 0.15 |
+| Native record build | 29 | 29 | <0.01 |
+| Pre-mineshaft, macro, and cell coarse prunes | 0 each | 0 each | 0 |
+
+The profile projected 5.44% higher throughput after Ancient City and about 4.6% after Monument or Nether. The wall-time pairs below supersede the model. Nether rejected 1,430 of 33,847 entrants and cost 2.38 worker CPU seconds at its current position. A separate 100k-seed probe projected 4.2–4.5% end-to-end improvement for reusing exact Mansion Y=63 checks and deferring other viability. Of 73,228 starts whose exact Y=63 witness was outside Dark Forest, 155 were viable Mansions under the structure predicate, so a shortcut must still account for their inventory evidence. The experiment changed only Stronghold ordering. The builds used portable O3 with identical flags and OpenMP runtime.
+
+### Three alternating 20M pairs
+
+Both arms used the same top-50 configuration, including 50 reserves. The releases ran in control/candidate order within each pair. The median throughput gain is the ratio of arm medians. Per-arm spread is the full range of runs.
+
+| Arm | Elapsed runs (s) | Median elapsed (s) | Elapsed spread (s) | Median native (s) | Median publish (s) | Median seeds/s |
+|---|---|---:|---:|---:|---:|---:|
+| Control | 295.41, 304.27, 302.21 | 302.21 | 8.86 | 281.44 | 28.78 | 66,179 |
+| Candidate | 290.75, 296.33, 289.31 | 290.75 | 7.02 | 270.63 | 28.82 | 68,787 |
+
+Median throughput increased **3.94%**. Pair gains were 1.60%, 2.68%, 4.46%, a spread of 2.86 percentage points. Control and candidate throughput spreads were 2.98% and 2.38% of their medians. The median improvement exceeded those spreads and fell below 5%. External process timing gave the same decision, with medians of 303.01 s for the release and 291.57 s for the trial.
+
+### Publishing and pipeline waits
+
+A separate release-control run traced the existing writer and producer. Total elapsed time was 310.88 s and native batches took 288.42 s. The writer spent 30.81 s across 18 publishes, including 27.67 s on periodic publishes. During periodic publishing there was a ready batch waiting for the writer for 24.04 s. Across individual ready batches, those overlapping waits summed to 56.59 batch-seconds. The native team exhausted its queued work with undispatched seeds remaining for **13.31 s (4.28% of elapsed time)**. This crossed the 3% threshold. Forced startup and final publishes took less than 0.01 s and 3.14 s on the elapsed path, respectively. Counting those separately identified costs and the observed worker idle time gives 5.29% of elapsed time. This tracing ran outside the timed pairs.
+
+### Exactness evidence
+
+| Check | Result |
+|---|---|
+| 26.70 top-50, six 20M runs and release reference | Same 29 candidates, centers, score components, radial keys, ordered leaderboard, complete coverage and all 1,221 receipt texts per run. |
+| 26.70 1M window [1M, 2M) | Same three candidates and same receipt texts as the release. |
+| Top-5 cutoff run | Same ordered five winners and five reserves, same retained records and receipt texts. Final cutoff 464. Natural real-score tests passed one point below, at, and one point above the cutoff in survivor mode, with and without center refinement. |
+| 120-seed digests | 26.70 `132911622e63907aae61aa2bbaadb204cc8f04cb7d10aa9db1d702f3db03bb1c` and 26.52 `c7a613e693cf10e8a0cd5ff98108e03f9785e6ac2cfed1b485dc3c763990fb9c`. |
+| Full suites | 26.70 had 2,324 passes and 225 skips. 26.52 had 2,497 passes and 52 skips. Both reproduced all 31 baseline failure IDs and messages, with absolute checkout paths normalized. Both excluded the two count-pilot test files. The first 26.70 pass lacked the scratch private-build fixture. The full rerun used the matching fixture. |
+| OpenMP | All three modules loaded the Codex worktree’s runtime. The 259-input smoke test matched at 1 and 8 threads, including receipts. |
+| Shard qualification | Seed `-8282482395026432135`, center `[-56,-640]`, score 393, radial key 830461648. Two shards and one combined scan had equal coverage and candidate semantics. |
+
+The v3 receipt records selected evaluation anchors, so `discovered_anchors` and `input_decisions_sha256` stayed identical. Raw database range digests differed only where stored records include runtime metrics. Local artifacts are under `runs/bedrock-26.70/speedup-profile/` and `runs/bedrock-26.70/speedup-acceptance/` in the Codex worktree. The experimental artifacts are `experimental-checkout/`, `candidate.patch`, and `native-candidate/identity.json` under the acceptance directory. The review branch keeps the release implementation.
