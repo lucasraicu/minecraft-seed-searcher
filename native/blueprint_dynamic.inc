@@ -133,6 +133,22 @@ static int nb_dynamic_subset(NBWorker *w,const NBObservation *src,NBObservation 
 #define NB_PALETTE_PLANES 23
 #define NB_V3_LUXURIES 10
 #endif
+/* Upper bound on how far a v3 score can rise above its native core, used by the three coarse
+ * cutoff exits of the unrefined path: luxuries with the variety bonus (26.70: 265 + 25 = 290,
+ * 26.52 without Ice Caves: 240 + 25 = 265), optional awards outside the native core (swamp hut,
+ * trail ruins and igloo 50 each, ocean ruins 20, buried treasure 30 = 200), and hub 45 + Nether
+ * core 20 + scenic pair 25 + village spread 25 + treasure Bastion 20 = 135. */
+#if SS_BEDROCK_2670
+#define NB_V3_ABOVE_CORE_MAX 625
+#else
+#define NB_V3_ABOVE_CORE_MAX 600
+#endif
+int nb_v3_above_core_max(void) { return NB_V3_ABOVE_CORE_MAX; }
+/* The coarse exits' test: prune only when even the maximum possible score stays strictly
+ * below the cutoff (a score equal to the cutoff is kept). v2 keeps its own bound of 389. */
+int nb_dynamic_coarse_prunes(int is_v3, int core_bound, int cutoff) {
+    return core_bound + (is_v3 ? NB_V3_ABOVE_CORE_MAX : 389) < cutoff;
+}
 /* Prefix tables retain all defined lattice witnesses and Y=63 luxury bonuses.
  * Structure viability is not a substitute for a sampled biome witness. */
 static int nb_dynamic_palette_prefix(NBWorker *w,int **out) {
@@ -1192,8 +1208,7 @@ static int nb_eval_dynamic(NBWorker *w,uint64_t seed,NBResult *r) {
             macro_counts[9] = 20; /* Maximum possible mineshaft score saturation */
             int max_core = is_v3 ? nb_dynamic_v3_core_bonus(macro_counts, r->discovery.n)
                                  : nb_dynamic_v2_core_bonus(macro_counts, r->discovery.n);
-            int max_potential = max_core + (is_v3 ? 600 : 389);
-            if(max_potential < w->p->cutoff_score) {
+            if(nb_dynamic_coarse_prunes(is_v3, max_core, w->p->cutoff_score)) {
                 goto done;
             }
         }
@@ -1211,8 +1226,7 @@ static int nb_eval_dynamic(NBWorker *w,uint64_t seed,NBResult *r) {
         for(int k=0;k<13;k++) macro_counts[k] = macro[k].viable.n;
         int max_core = is_v3 ? nb_dynamic_v3_core_bonus(macro_counts, r->discovery.n)
                              : nb_dynamic_v2_core_bonus(macro_counts, r->discovery.n);
-        int max_potential = max_core + (is_v3 ? 600 : 389);
-        if(max_potential < w->p->cutoff_score) {
+        if(nb_dynamic_coarse_prunes(is_v3, max_core, w->p->cutoff_score)) {
             goto done;
         }
     }
@@ -1295,8 +1309,7 @@ static int nb_eval_dynamic(NBWorker *w,uint64_t seed,NBResult *r) {
         int cell_core = is_v3 ? nb_dynamic_v3_core_bonus(counts, strong)
                               : nb_dynamic_v2_core_bonus(counts, strong);
         if(!w->p->refine_centers && w->p->cutoff_score > 0 && w->p->dynamic_v2) {
-            int cell_max_potential = cell_core + (is_v3 ? 600 : 389);
-            if(cell_max_potential < w->p->cutoff_score) continue;
+            if(nb_dynamic_coarse_prunes(is_v3, cell_core, w->p->cutoff_score)) continue;
         }
         seed_had_floor=1;
         int64_t sx,sz;int weight;

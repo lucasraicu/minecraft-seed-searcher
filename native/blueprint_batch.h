@@ -113,3 +113,5 @@ int nb_dynamic_raw_bounds(const int *fort, int nf, const int *bast, int nb, int 
 
 void nb_diag_reset(void);
 void nb_diag_get(uint64_t *out);
+int nb_v3_above_core_max(void);
+int nb_dynamic_coarse_prunes(int is_v3, int core_bound, int cutoff);

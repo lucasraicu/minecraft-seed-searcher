@@ -19,13 +19,21 @@ from seed_search.seeds import seed_from_index
 IDS={row['name']:row['id'] for row in biome_catalog()}
 
 
+def openmp_prefix():
+    """This checkout's OpenMP install: SEED_SEARCH_OPENMP_PREFIX, then the worktree's own copy
+    (runs/bedrock-26.70/openmp/install), then the historical location; None builds serial."""
+    import os
+    candidates=[Path(os.environ['SEED_SEARCH_OPENMP_PREFIX'])] if os.environ.get('SEED_SEARCH_OPENMP_PREFIX') else []
+    candidates+=[ROOT/'runs/bedrock-26.70/openmp/install',ROOT/'runs/master-implementation-2026-10-10/openmp/install']
+    return next((p for p in candidates if (p/'include/omp.h').is_file()),None)
+
+
 @pytest.fixture(scope='module')
 def prototype(tmp_path_factory):
     output=tmp_path_factory.mktemp('native-blueprint')
     production=ROOT/'src/seed_search/_native.abi3.so'
     before=hashlib.sha256(production.read_bytes()).hexdigest()
-    prefix=ROOT/'runs/master-implementation-2026-10-10/openmp/install'
-    identity=build(output,prefix if (prefix/'include/omp.h').is_file() else None)
+    identity=build(output,openmp_prefix())
     assert not identity['production_extension_replaced']
     assert hashlib.sha256(production.read_bytes()).hexdigest()==before
     yield Prototype(output,blueprint_config())

@@ -31,6 +31,7 @@ from seed_search.seeds import seed_from_index
 def get_v3_prototype(cfg: Dict[str, Any]) -> Prototype:
     """Helper to instantiate prototype using optimized native build."""
     candidate_dirs = [
+        ROOT / "runs/bedrock-26.70/native-openmp",  # this worktree's private build (either profile)
         ROOT / "runs/dynamic-baseline-2048/native-refinement-2026-10-16",
         ROOT / "runs/dynamic-baseline-2048/native-fixed-2026-10-16",
         ROOT / "runs/dynamic-baseline-2048/native",
