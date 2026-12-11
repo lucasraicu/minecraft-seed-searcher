@@ -8,7 +8,7 @@ Run output: `runs/bedrock-26.70/mansion-track-c/` (ignored by Git).
 
 | Step | Status |
 |---|---|
-| M0 proofs | running (subagent P) |
+| M0 proofs | **passed**: items 1, 2 and 4 (`a6ecac9`, `68b4e0e`); Codex reviewed 1 and 2 |
 | M1 rule | running (subagent N: native; subagent P: Python) |
 | M2 baseline | not started |
 | M3c / M3d | not started |
@@ -160,4 +160,32 @@ points outside the box (depth biased to 0 and 10000): 0 resolve to an allowed bi
 
 #### Item 4: empirical 1M-seed check
 
-(Pending; this section is updated when `m0/check-1m.json` is written.)
+**PASS** (`scripts/bedrock_26_70/mansion_m0_check.c`, `mansion/c-python` `68b4e0e`; output copied to
+`runs/bedrock-26.70/mansion-track-c/m0/check-1m.json`). Seeds are indices [0, 1M) with run key 0, mapped as
+`seed_from_index` does. Each seed is fully seeded with `applySeed`, as in `nb_eval`. Every raw Mansion start
+in [−2000, 1999]² is checked: the pre-filter at the chunk-centre quart against the untouched
+`isViableStructurePos(Mansion, …)`. 34 threads, one shared slot. The first attempt failed to link
+(infrastructure) and was rerun once.
+
+| Count | Value |
+|---|---:|
+| Mansion starts | 10,365,203 |
+| accepted by the full check | 62,608 (seeds with one or more: 60,577) |
+| passed by the pre-filter | 400,236 |
+| **pre-filter rejects, full check accepts** | **0** |
+| T/H of the pre-filter differing from `sampleBiomeNoise` at the same quart | 0 |
+| centre T/H exactly on a box edge | 5,492 |
+| full accepts with Dark Forest at (start, 63) | 50,215 |
+| full accepts with Pale Garden at (start, 63) | 1,599 |
+| full accepts with another biome at (start, 63) (hillside: a cave or other biome at Y=63) | 10,794 |
+
+So about 20% of the Mansions the game model accepts (12,393 of 62,608) were dropped by the old rule.
+
+**Qualification (Codex, `1bbcff4`).** At each column start `areBiomesViable` passes `dat = 0`, and
+`get_np_dist` then reads node 0's parameter indices (255) beyond the 150-entry array. This is undefined
+behaviour in C, inherited from upstream cubiomes and present before this plan. The proof covers every value
+that read can return: the result is then a minimum-distance leaf or plains. It does not cover what a compiler
+might make of the undefined read itself. The empirical check ran the same compiled code as the search.
+
+Codex reviewed items 1 and 2 (`1bbcff4`): the slice and clamp lemma and the tree lemma are sound, and a rerun of
+the table script reproduced the coverage results.

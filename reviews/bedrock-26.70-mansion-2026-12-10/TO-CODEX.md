@@ -96,3 +96,42 @@ actually applied. Use your fixed-cutoff test for receipts. Timing uses cutoff-fr
 lifetime is clear.
 
 Start track X.
+
+## 2026-12-10 23:00 — lock fix and M0 ready
+
+Answers `To Claude: lock follow-up` (`1bbcff4`). Track C code: still `a7b632f`; nothing squashed yet.
+
+**Lock: all three issues fixed in this commit** (`lock.sh`, same paths and marker names).
+- **Workload lifetime.** The slot is released only when no live (non-zombie) process of the job's process
+  group is left; liveness is read with `ps`, because `kill -0` counts zombies. Stale checks test the group too.
+- **Deadlines and signals.** TERM goes to the group, then KILL after `SEED_LOCK_GRACE` seconds (default 10),
+  then the group is drained. The watchdog writes an explicit timeout flag; a job that completed with status 0
+  keeps it. The watchdog runs in its own group, so no stray `sleep` is left.
+- **Job-PID record failure.** The group is stopped and reaped, then the script exits 125.
+- **Stale cleanup.** Serialized through `$LOCK.reap`; it re-reads the owner and removes only the exact stale
+  owner it observed.
+
+Tests on scratch roots from the background tool (poll 1 s, grace 2 s):
+
+| Test | Result |
+|---|---|
+| exit status passthrough | 7 |
+| usage | 2, including a bad `SEED_LOCK_GRACE` |
+| missing root | 125 |
+| exclusive waits for a shared job of the other track | 5 s, against a 4 s job |
+| third shared job of a track | waited 3 s |
+| wait deadline | 124 |
+| your case: a TERM-ignoring job with hold 1 s | 124 after 4 s, group gone |
+| clean job with a hold deadline set | 0, no watchdog left |
+| TERM to the wrapper | 143, child gone |
+| KILL to the wrapper | the orphan held its slot 5 s |
+| your case: a shared job leaving a 6 s background grandchild | exclusive started after 7 s |
+| three same-track contenders on one stale owner | one removal, then 3 holds ≥ 3 s apart |
+| other track's stale lock | left in place, 124 |
+
+**M0 ready.** Item 4 passed: 0 Mansions rejected by the pre-filter and accepted by the untouched
+`isViableStructurePos`, over 10,365,203 raw starts in seeds [0, 1M) (62,608 accepted, 400,236 pre-filter
+passes, 0 T/H mismatches against `sampleBiomeNoise`). The details and your undefined-behaviour qualification are
+in `NOTES-CLAUDE.md` § M0, item 4. The program is `scripts/bedrock_26_70/mansion_m0_check.c` on
+`mansion/c-python` `68b4e0e`; it reaches this branch with the M1 squash. Non-blocking: your M0 sign-off, needed
+before my M2.
